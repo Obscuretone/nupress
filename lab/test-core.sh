@@ -14,19 +14,28 @@ checkout() {
 }
 
 checkout https://github.com/WordPress/wordpress-develop.git 7.2.0 "$fixtures/wordpress-develop" 790d8bafc313b3d151e7bb8f0e87749a56c2038e
-checkout https://github.com/Yoast/PHPUnit-Polyfills.git 1.1.5 "$fixtures/polyfills" 41aaac462fbd80feb8dd129e489f4bbc53fe26b0
-
-phar=phpunit-9.6.39.phar
-if [ ! -f "$fixtures/$phar" ]; then
-    curl -fsSL "https://phar.phpunit.de/$phar" -o "$fixtures/$phar.part"
-    mv "$fixtures/$phar.part" "$fixtures/$phar"
-fi
-printf '%s  %s\n' '4c744cafd21b1a1f85f2a05e764fadba001a7e0758e2369fff71748988aa2187' "$fixtures/$phar" | sha256sum --check --status
 
 wordpress_image=$(sudo -n docker-compose images -q wordpress)
 mysql_image=$(sudo -n docker-compose images -q mysql)
 test -n "$wordpress_image"
 test -n "$mysql_image"
+
+(
+    flock 9
+    if [ ! -f "$fixtures/composer-2.11.4.phar" ]; then
+        curl -fsSL https://getcomposer.org/download/2.11.4/composer.phar -o "$fixtures/composer-2.11.4.phar.part"
+        mv "$fixtures/composer-2.11.4.phar.part" "$fixtures/composer-2.11.4.phar"
+    fi
+    printf '%s  %s\n' '564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de' "$fixtures/composer-2.11.4.phar" | sha256sum --check --status
+
+    if [ ! -f "$fixtures/vendor/autoload.php" ] || ! cmp -s lab/core-tests/composer.lock "$fixtures/dependencies.lock"; then
+        sudo -n docker run --rm --user "$(id -u):$(id -g)" --entrypoint php \
+            -e COMPOSER_HOME=/fixtures/composer-home -e COMPOSER_VENDOR_DIR=/fixtures/vendor \
+            -v "$fixtures:/fixtures" -v "$PWD/lab/core-tests:/manifest:ro" -w /manifest \
+            "$wordpress_image" /fixtures/composer-2.11.4.phar install --no-interaction --no-plugins --no-scripts
+        cp lab/core-tests/composer.lock "$fixtures/dependencies.lock"
+    fi
+) 9>"$fixtures/dependencies.flock"
 
 run=wpcms-core-test-$(openssl rand -hex 6)
 sudo -n docker network create --internal "$run" >/dev/null
@@ -57,14 +66,20 @@ if [ "$ready" != true ]; then
     exit 1
 fi
 
-sudo -n docker run --rm --network "$run" --cpus 2 --tmpfs /tmp:exec,size=1g --entrypoint /bin/sh \
+# The URL validation tests need example.com to resolve without giving the suite Internet access.
+sudo -n docker run --rm --network "$run" --user "$(id -u):$(id -g)" --cpus 2 \
+    --add-host example.com:172.66.147.243 --add-host example.org:104.20.26.136 \
+    --tmpfs /tmp:exec,size=1g --entrypoint /bin/sh \
     -v "$fixtures:/fixtures:ro" -v "$PWD/wordpress:/candidate:ro" \
     -v "$PWD/lab/wp-tests-config.php:/test-config.php:ro" "$wordpress_image" -ec '
-        mkdir -p /tmp/suite/src
-        cp -a /candidate/. /tmp/suite/src/
-        cp -a /fixtures/wordpress-develop/tests /tmp/suite/
-        cp /fixtures/wordpress-develop/phpunit.xml.dist /tmp/suite/
+        mkdir -p /tmp/suite/build /tmp/suite/src/wp-includes
+        cp -a /candidate/. /tmp/suite/build/
+        cd /fixtures/wordpress-develop
+        cp -a tests /tmp/suite/
+        cp phpunit.xml.dist SECURITY.md package.json package-lock.json composer.json /tmp/suite/
+        cp src/wp-includes/version.php /tmp/suite/src/wp-includes/
         cp /test-config.php /tmp/suite/wp-tests-config.php
+        ln -s /fixtures/vendor /tmp/suite/vendor
         cd /tmp/suite
-        exec php -d memory_limit=512M "/fixtures/$0" --do-not-cache-result "$@"
-    ' "$phar" "$@"
+        exec php -d memory_limit=512M ./vendor/bin/phpunit --do-not-cache-result "$@"
+    ' sh "$@"

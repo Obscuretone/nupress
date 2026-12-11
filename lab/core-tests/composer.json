@@ -1,0 +1,7 @@
+{
+    "require-dev": {
+        "composer/ca-bundle": "1.6.0",
+        "phpunit/phpunit": "9.6.39",
+        "yoast/phpunit-polyfills": "1.1.5"
+    }
+}
