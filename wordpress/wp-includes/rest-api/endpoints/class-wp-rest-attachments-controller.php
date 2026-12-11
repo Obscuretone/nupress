@@ -26,6 +26,14 @@
  */
 class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
+	/** @var callable Factory for the response request used during finalization. */
+	private $wp_rest_request_factory = array( WP_REST_Request_Factory::class, 'create' );
+
+	public function __construct( $post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null, ?callable $create_request = null ) {
+		$this->wp_rest_request_factory = $create_request ?? $this->wp_rest_request_factory;
+		parent::__construct( $post_type, $instance_dependencies, $create_post_query, $create_response );
+	}
+
 	/**
 	 * Whether the controller supports batching.
 	 *
@@ -3540,7 +3548,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			WP_Post_Functions::delete_post_meta( $attachment_id, self::META_KEY_SIDELOAD_FILE_NAME, WP_Formatting_Functions::wp_slash( $file_name ) );
 		}
 
-		$response_request = new WP_REST_Request(
+		$response_request = ( $this->wp_rest_request_factory )(
 			WP_REST_Server::READABLE,
 			WP_REST_Api_Functions::rest_get_route_for_post( $attachment_id )
 		);

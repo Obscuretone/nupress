@@ -416,16 +416,18 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_ensure_request() */
-	public static function rest_ensure_request( $request ) {
+	public static function rest_ensure_request( $request, ?callable $create_request = null ) {
+		$create_request ??= array( WP_REST_Request_Factory::class, 'create' );
+
 		if ( $request instanceof WP_REST_Request ) {
 			return $request;
 		}
 
 		if ( is_string( $request ) ) {
-			return new WP_REST_Request( 'GET', $request );
+			return $create_request( 'GET', $request );
 		}
 
-		return new WP_REST_Request( 'GET', '', $request );
+		return $create_request( 'GET', '', $request );
 	}
 
 	/** @see rest_ensure_response() */
@@ -1767,7 +1769,9 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_preload_api_request() */
-	public static function rest_preload_api_request( $memo, $path ) {
+	public static function rest_preload_api_request( $memo, $path, ?callable $create_request = null ) {
+		$create_request ??= array( WP_REST_Request_Factory::class, 'create' );
+
 		/*
 		 * array_reduce() doesn't support passing an array in PHP 5.2,
 		 * so we need to make sure we start with one.
@@ -1809,7 +1813,7 @@ class WP_REST_Api_Functions {
 				$path_parts['path'];
 		}
 
-		$request = new WP_REST_Request( $method, $path_parts['path'] );
+		$request = $create_request( $method, $path_parts['path'] );
 		if ( ! empty( $path_parts['query'] ) ) {
 			parse_str( $path_parts['query'], $query_params );
 			$request->set_query_params( $query_params );

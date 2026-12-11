@@ -29,7 +29,7 @@ final class WP_Block_Factory {
 	}
 
 	public static function create_pattern_directory_request(): WP_REST_Request {
-		return new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
+		return WP_REST_Request_Factory::create( 'GET', '/wp/v2/pattern-directory/patterns' );
 	}
 
 	public static function create_parser( $parser_class ): object {

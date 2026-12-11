@@ -1139,7 +1139,7 @@ class WP_REST_Request implements ArrayAccess {
 
 		$request = false;
 		if ( ! empty( $route ) ) {
-			$request = new WP_REST_Request( 'GET', $route );
+			$request = WP_REST_Request_Factory::create( 'GET', $route );
 			$request->set_query_params( $query_params );
 		}
 

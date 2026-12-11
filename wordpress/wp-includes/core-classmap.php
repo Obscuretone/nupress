@@ -506,6 +506,7 @@ return array(
 	'wp_rest_post_types_controller' => 'wp-includes/rest-api/endpoints/class-wp-rest-post-types-controller.php',
 	'wp_rest_posts_controller' => 'wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php',
 	'wp_rest_request' => 'wp-includes/rest-api/class-wp-rest-request.php',
+	'wp_rest_request_factory' => 'wp-includes/rest-api/class-wp-rest-request-factory.php',
 	'wp_rest_response' => 'wp-includes/rest-api/class-wp-rest-response.php',
 	'wp_rest_response_factory' => 'wp-includes/rest-api/class-wp-rest-response-factory.php',
 	'wp_rest_revision_meta_fields' => 'wp-includes/rest-api/fields/class-wp-rest-revision-meta-fields.php',

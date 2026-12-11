@@ -47,6 +47,9 @@
  */
 #[AllowDynamicProperties]
 class WP_REST_Server {
+	/** @var callable Factory for REST request objects. */
+	protected $wp_rest_request_factory = array( WP_REST_Request_Factory::class, 'create' );
+
 	/** @var callable Factory for REST response objects. */
 	protected $wp_rest_response_factory = array( WP_REST_Response_Factory::class, 'create' );
 
@@ -157,7 +160,8 @@ class WP_REST_Server {
 	 *
 	 * @since 4.4.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null, ?callable $create_request = null ) {
+		$this->wp_rest_request_factory = $create_request ?? $this->wp_rest_request_factory;
 		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -434,7 +438,7 @@ class WP_REST_Server {
 			$path = ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PATH_INFO'] ?? '/';
 		}
 
-		$request = new WP_REST_Request( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_METHOD'], $path );
+		$request = ( $this->wp_rest_request_factory )( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_METHOD'], $path );
 
 		$request->set_query_params( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' ) ) );
 		$request->set_body_params( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' ) ) );
@@ -1948,7 +1952,7 @@ class WP_REST_Server {
 				continue;
 			}
 
-			$single_request = new WP_REST_Request( $args['method'] ?? 'POST', $parsed_url['path'] );
+			$single_request = ( $this->wp_rest_request_factory )( $args['method'] ?? 'POST', $parsed_url['path'] );
 
 			if ( ! empty( $parsed_url['query'] ) ) {
 				$query_args = array();
