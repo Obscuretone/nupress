@@ -47,6 +47,13 @@
  */
 #[AllowDynamicProperties]
 class WP_REST_Server {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'current_user' ) );
+	}
+
 
 	/**
 	 * Alias for GET transport method.
@@ -147,7 +154,9 @@ class WP_REST_Server {
 	 *
 	 * @since 4.4.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->endpoints = array(
 			// Meta endpoints.
 			'/'         => array(
@@ -338,7 +347,7 @@ class WP_REST_Server {
 		}
 
 		/* @var WP_User|null $current_user */
-		global $current_user;
+		$current_user =& ( $this->wp_instance_dependencies()['current_user'] )( 'current_user' );
 
 		if ( $current_user instanceof WP_User && ! $current_user->exists() ) {
 			/*
@@ -364,8 +373,8 @@ class WP_REST_Server {
 		$jsonp_enabled = apply_filters( 'rest_jsonp_enabled', true );
 
 		$jsonp_callback = false;
-		if ( isset( $_GET['_jsonp'] ) ) {
-			$jsonp_callback = $_GET['_jsonp'];
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_jsonp'] ) ) {
+			$jsonp_callback = ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_jsonp'];
 		}
 
 		$content_type = ( $jsonp_callback && $jsonp_enabled ) ? 'application/javascript' : 'application/json';
@@ -418,15 +427,15 @@ class WP_REST_Server {
 		}
 
 		if ( empty( $path ) ) {
-			$path = $_SERVER['PATH_INFO'] ?? '/';
+			$path = ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PATH_INFO'] ?? '/';
 		}
 
-		$request = new WP_REST_Request( $_SERVER['REQUEST_METHOD'], $path );
+		$request = new WP_REST_Request( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_METHOD'], $path );
 
-		$request->set_query_params( WP_Formatting_Functions::wp_unslash( $_GET ) );
-		$request->set_body_params( WP_Formatting_Functions::wp_unslash( $_POST ) );
-		$request->set_file_params( $_FILES );
-		$request->set_headers( $this->get_headers( WP_Formatting_Functions::wp_unslash( $_SERVER ) ) );
+		$request->set_query_params( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' ) ) );
+		$request->set_body_params( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' ) ) );
+		$request->set_file_params( ( $this->wp_instance_dependencies()['@request'] )()->data( 'files' ) );
+		$request->set_headers( $this->get_headers( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' ) ) ) );
 		$request->set_body( self::get_raw_data() );
 
 		/*
@@ -435,10 +444,10 @@ class WP_REST_Server {
 		 * header.
 		 */
 		$method_overridden = false;
-		if ( isset( $_GET['_method'] ) ) {
-			$request->set_method( $_GET['_method'] );
-		} elseif ( isset( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ) ) {
-			$request->set_method( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] );
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_method'] ) ) {
+			$request->set_method( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_method'] );
+		} elseif ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_X_HTTP_METHOD_OVERRIDE'] ) ) {
+			$request->set_method( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_X_HTTP_METHOD_OVERRIDE'] );
 			$method_overridden = true;
 		}
 
@@ -512,8 +521,8 @@ class WP_REST_Server {
 		$result = apply_filters( 'rest_post_dispatch', WP_REST_Api_Functions::rest_ensure_response( $result ), $this, $request );
 
 		// Wrap the response in an envelope if asked for.
-		if ( isset( $_GET['_envelope'] ) ) {
-			$embed  = isset( $_GET['_embed'] ) ? WP_REST_Api_Functions::rest_parse_embed_param( $_GET['_embed'] ) : false;
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_envelope'] ) ) {
+			$embed  = isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_embed'] ) ? WP_REST_Api_Functions::rest_parse_embed_param( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_embed'] ) : false;
 			$result = $this->envelope_response( $result, $embed );
 		}
 
@@ -569,7 +578,7 @@ class WP_REST_Server {
 			}
 
 			// Embed links inside the request.
-			$embed  = isset( $_GET['_embed'] ) ? WP_REST_Api_Functions::rest_parse_embed_param( $_GET['_embed'] ) : false;
+			$embed  = isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_embed'] ) ? WP_REST_Api_Functions::rest_parse_embed_param( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_embed'] ) : false;
 			$result = $this->response_to_data( $result, $embed );
 
 			/**
