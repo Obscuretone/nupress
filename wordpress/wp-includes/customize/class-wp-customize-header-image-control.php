@@ -15,6 +15,13 @@
  * @see WP_Customize_Image_Control
  */
 class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'custom_image_header' ) );
+	}
+
 
 	/**
 	 * Customize control type.
@@ -47,7 +54,9 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 */
-	public function __construct( $manager ) {
+	public function __construct( $manager, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		parent::__construct(
 			$manager,
 			'header_image',
@@ -106,7 +115,7 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 	 * @global Custom_Image_Header $custom_image_header
 	 */
 	public function prepare_control() {
-		global $custom_image_header;
+		$custom_image_header =& ( $this->wp_instance_dependencies()['custom_image_header'] )( 'custom_image_header' );
 		if ( empty( $custom_image_header ) ) {
 			return;
 		}

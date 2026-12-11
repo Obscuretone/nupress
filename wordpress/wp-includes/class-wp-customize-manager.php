@@ -5464,7 +5464,7 @@ final class WP_Customize_Manager {
 			)
 		);
 
-		$this->add_control( new WP_Customize_Header_Image_Control( $this ) );
+		$this->add_control( new WP_Customize_Header_Image_Control( $this, _wp_compose_instance_dependencies( array( 'custom_image_header' ) ) ) );
 
 		$this->selective_refresh->add_partial(
 			'custom_header',
