@@ -13,6 +13,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Upgrader {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_filesystem', 'wp_theme_directories' ) );
+	}
+
 
 	/**
 	 * The error/notification strings used to update the user on the progress.
@@ -103,7 +110,9 @@ class WP_Upgrader {
 	 * @param WP_Upgrader_Skin $skin The upgrader skin to use. Default is a WP_Upgrader_Skin
 	 *                               instance.
 	 */
-	public function __construct( $skin = null ) {
+	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		if ( null === $skin ) {
 			$this->skin = new WP_Upgrader_Skin();
 		} else {
@@ -197,7 +206,7 @@ class WP_Upgrader {
 	 * @return bool|WP_Error True if able to connect, false or a WP_Error otherwise.
 	 */
 	public function fs_connect( $directories = array(), $allow_relaxed_file_ownership = false ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$credentials = $this->skin->request_filesystem_credentials( false, $directories[0], $allow_relaxed_file_ownership );
 		if ( false === $credentials ) {
@@ -334,7 +343,7 @@ class WP_Upgrader {
 	 * @return string|WP_Error The path to the unpacked contents, or a WP_Error on failure.
 	 */
 	public function unpack_package( $package, $delete_package = true ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$this->skin->feedback( 'unpack_package' );
 
@@ -433,7 +442,7 @@ class WP_Upgrader {
 	 * @return true|WP_Error True upon success, WP_Error on failure.
 	 */
 	public function clear_destination( $remote_destination ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$files = $wp_filesystem->dirlist( $remote_destination, true, true );
 
@@ -502,7 +511,8 @@ class WP_Upgrader {
 	 * @return array|WP_Error The result (also stored in `WP_Upgrader::$result`), or a WP_Error on failure.
 	 */
 	public function install_package( $args = array() ) {
-		global $wp_filesystem, $wp_theme_directories;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
+		$wp_theme_directories =& ( $this->wp_instance_dependencies()['wp_theme_directories'] )( 'wp_theme_directories' );
 
 		$defaults = array(
 			'source'                      => '', // Please always pass this.
@@ -999,7 +1009,7 @@ class WP_Upgrader {
 	 * @param bool $enable True to enable maintenance mode, false to disable.
 	 */
 	public function maintenance_mode( $enable = false ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		if ( ! $wp_filesystem ) {
 			if ( ! function_exists( 'WP_Filesystem' ) ) {
@@ -1115,7 +1125,7 @@ class WP_Upgrader {
 	 * @return bool|WP_Error True on success, false on early exit, otherwise WP_Error.
 	 */
 	public function move_to_temp_backup_dir( $args ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		if ( empty( $args['slug'] ) || empty( $args['src'] ) || empty( $args['dir'] ) ) {
 			return false;
@@ -1191,7 +1201,7 @@ class WP_Upgrader {
 	 * @return bool|WP_Error True on success, false on early exit, otherwise WP_Error.
 	 */
 	public function restore_temp_backup( array $temp_backups = array() ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$errors = new WP_Error();
 
@@ -1260,7 +1270,7 @@ class WP_Upgrader {
 	 * @return bool|WP_Error True on success, false on early exit, otherwise WP_Error.
 	 */
 	public function delete_temp_backup( array $temp_backups = array() ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$errors = new WP_Error();
 
