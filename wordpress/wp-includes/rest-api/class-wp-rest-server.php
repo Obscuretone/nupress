@@ -372,7 +372,7 @@ class WP_REST_Server {
 		$this->send_header( 'Content-Type', $content_type . '; charset=' . \get_option( 'blog_charset' ) );
 		$this->send_header( 'X-Robots-Tag', 'noindex' );
 
-		$api_root = WP_REST_Api_Functions::get_rest_url();
+		$api_root = \get_rest_url();
 		if ( ! empty( $api_root ) ) {
 			$this->send_header( 'Link', '<' . WP_Formatting_Functions::sanitize_url( $api_root ) . '>; rel="https://api.w.org/"' );
 		}
@@ -741,7 +741,7 @@ class WP_REST_Server {
 			return null;
 		}
 
-		$server = WP_REST_Api_Functions::rest_get_server();
+		$server = \rest_get_server();
 		$match  = $server->match_request_to_handler( $request );
 
 		if ( WP_Load_Functions::is_wp_error( $match ) ) {

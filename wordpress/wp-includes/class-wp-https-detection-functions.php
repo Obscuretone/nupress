@@ -119,7 +119,7 @@ class WP_HTTPS_Detection_Functions {
 		// 2. Check if HTML includes the site's REST API link.
 		if ( WP_Plugin_Functions::has_action( 'wp_head', 'rest_output_link_wp_head' ) ) {
 			// Try both HTTPS and HTTP since the URL depends on context.
-			$pattern = preg_replace( '#^https?:(?=//)#', '', WP_Formatting_Functions::esc_url( WP_REST_Api_Functions::get_rest_url() ) ); // See rest_output_link_wp_head().
+			$pattern = preg_replace( '#^https?:(?=//)#', '', WP_Formatting_Functions::esc_url( \get_rest_url() ) ); // See rest_output_link_wp_head().
 			return str_contains( $html, $pattern );
 		}
 

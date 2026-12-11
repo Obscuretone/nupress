@@ -60,7 +60,9 @@ function register_rest_route( $route_namespace, $route, $args = array(), $overri
  * }
  */
 function register_rest_field( $object_type, $attribute, $args = array() ) {
-	return WP_REST_Api_Functions::register_rest_field( $object_type, $attribute, $args );
+	global $wp_rest_additional_fields;
+
+	return WP_REST_Api_Functions::register_rest_field( $wp_rest_additional_fields, $object_type, $attribute, $args );
 }
 
 /**
@@ -72,7 +74,9 @@ function register_rest_field( $object_type, $attribute, $args = array() ) {
  * @global WP $wp Current WordPress environment instance.
  */
 function rest_api_init() {
-	return WP_REST_Api_Functions::rest_api_init();
+	global $wp, $wp_rewrite;
+
+	return WP_REST_Api_Functions::rest_api_init( $wp, $wp_rewrite );
 }
 
 /**
@@ -84,7 +88,9 @@ function rest_api_init() {
  * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
  */
 function rest_api_register_rewrites() {
-	return WP_REST_Api_Functions::rest_api_register_rewrites();
+	global $wp_rewrite;
+
+	return WP_REST_Api_Functions::rest_api_register_rewrites( $wp_rewrite );
 }
 
 /**
@@ -116,7 +122,9 @@ function create_initial_rest_routes() {
  * @global WP $wp Current WordPress environment instance.
  */
 function rest_api_loaded() {
-	return WP_REST_Api_Functions::rest_api_loaded();
+	global $wp, $wp_rest_server;
+
+	return WP_REST_Api_Functions::rest_api_loaded( $wp, $wp_rest_server, $wp_rest_server );
 }
 
 /**
@@ -148,7 +156,9 @@ function rest_get_url_prefix() {
  * @phpstan-return non-falsy-string
  */
 function get_rest_url( $blog_id = null, $path = '/', $scheme = 'rest' ) {
-	return WP_REST_Api_Functions::get_rest_url( $blog_id, $path, $scheme );
+	global $wp_rewrite;
+
+	return WP_REST_Api_Functions::get_rest_url( $wp_rewrite, $_SERVER, $blog_id, $path, $scheme );
 }
 
 /**
@@ -194,7 +204,9 @@ function rest_do_request( $request ) {
  * @return WP_REST_Server REST server instance.
  */
 function rest_get_server() {
-	return WP_REST_Api_Functions::rest_get_server();
+	global $wp_rest_server;
+
+	return WP_REST_Api_Functions::rest_get_server( $wp_rest_server );
 }
 
 /**
@@ -282,7 +294,7 @@ function rest_handle_doing_it_wrong( $function_name, $message, $version ) {
  * @return mixed Response data.
  */
 function rest_send_cors_headers( $value, $result = null, $request = null, $server = null ) {
-	return WP_REST_Api_Functions::rest_send_cors_headers( $value, $result, $request, $server );
+	return WP_REST_Api_Functions::rest_send_cors_headers( $_SERVER, $value, $result, $request, $server );
 }
 
 /**
@@ -413,7 +425,9 @@ function rest_output_link_header() {
  * @return WP_Error|mixed|bool WP_Error if the cookie is invalid, the $result, otherwise true.
  */
 function rest_cookie_check_errors( $result ) {
-	return WP_REST_Api_Functions::rest_cookie_check_errors( $result );
+	global $wp_rest_auth_cookie, $wp_rest_server;
+
+	return WP_REST_Api_Functions::rest_cookie_check_errors( $wp_rest_auth_cookie, $_REQUEST, $_SERVER, $wp_rest_server, $result );
 }
 
 /**
@@ -427,7 +441,9 @@ function rest_cookie_check_errors( $result ) {
  * @global mixed $wp_rest_auth_cookie
  */
 function rest_cookie_collect_status() {
-	return WP_REST_Api_Functions::rest_cookie_collect_status();
+	global $wp_rest_auth_cookie;
+
+	return WP_REST_Api_Functions::rest_cookie_collect_status( $wp_rest_auth_cookie );
 }
 
 /**
@@ -443,7 +459,9 @@ function rest_cookie_collect_status() {
  * @param array    $app_password  The Application Password used to authenticate.
  */
 function rest_application_password_collect_status( $user_or_error, $app_password = array() ) {
-	return WP_REST_Api_Functions::rest_application_password_collect_status( $user_or_error, $app_password );
+	global $wp_rest_application_password_status, $wp_rest_application_password_uuid;
+
+	return WP_REST_Api_Functions::rest_application_password_collect_status( $wp_rest_application_password_status, $wp_rest_application_password_uuid, $user_or_error, $app_password );
 }
 
 /**
@@ -456,7 +474,9 @@ function rest_application_password_collect_status( $user_or_error, $app_password
  * @return string|null The Application Password UUID, or null if Application Passwords was not used.
  */
 function rest_get_authenticated_app_password() {
-	return WP_REST_Api_Functions::rest_get_authenticated_app_password();
+	global $wp_rest_application_password_uuid;
+
+	return WP_REST_Api_Functions::rest_get_authenticated_app_password( $wp_rest_application_password_uuid );
 }
 
 /**
@@ -471,7 +491,9 @@ function rest_get_authenticated_app_password() {
  * @return WP_Error|null|true WP_Error if the application password is invalid, the $result, otherwise true.
  */
 function rest_application_password_check_errors( $result ) {
-	return WP_REST_Api_Functions::rest_application_password_check_errors( $result );
+	global $wp_rest_application_password_status;
+
+	return WP_REST_Api_Functions::rest_application_password_check_errors( $wp_rest_application_password_status, $result );
 }
 
 /**
@@ -1229,5 +1251,7 @@ function rest_convert_error_to_response( $error ) {
  * @return bool True if a REST endpoint request is currently being handled, false otherwise.
  */
 function wp_is_rest_endpoint() {
-	return WP_REST_Api_Functions::wp_is_rest_endpoint();
+	global $wp_rest_server;
+
+	return WP_REST_Api_Functions::wp_is_rest_endpoint( $wp_rest_server );
 }

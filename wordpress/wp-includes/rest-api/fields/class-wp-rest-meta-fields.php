@@ -56,7 +56,7 @@ abstract class WP_REST_Meta_Fields {
 	public function register_field() {
 		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.6.0' );
 
-		WP_REST_Api_Functions::register_rest_field(
+		\register_rest_field(
 			$this->get_rest_field_type(),
 			'meta',
 			array(

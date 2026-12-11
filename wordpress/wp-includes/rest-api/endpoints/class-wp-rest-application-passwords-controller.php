@@ -514,7 +514,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 			return $user;
 		}
 
-		$uuid = WP_REST_Api_Functions::rest_get_authenticated_app_password();
+		$uuid = \rest_get_authenticated_app_password();
 
 		if ( ! $uuid ) {
 			return new WP_Error(

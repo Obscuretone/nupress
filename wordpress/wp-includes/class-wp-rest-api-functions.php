@@ -7,9 +7,7 @@
 
 class WP_REST_Api_Functions {
 	/** @see register_rest_field() */
-	public static function register_rest_field( $object_type, $attribute, $args = array() ) {
-		global $wp_rest_additional_fields;
-
+	public static function register_rest_field( &$wp_rest_additional_fields, $object_type, $attribute, $args = array() ) {
 		$defaults = array(
 			'get_callback'    => null,
 			'update_callback' => null,
@@ -26,17 +24,14 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_api_init() */
-	public static function rest_api_init() {
-		WP_REST_Api_Functions::rest_api_register_rewrites();
+	public static function rest_api_init( &$wp, &$wp_rewrite ) {
+		WP_REST_Api_Functions::rest_api_register_rewrites( $wp_rewrite );
 
-		global $wp;
 		$wp->add_query_var( 'rest_route' );
 	}
 
 	/** @see rest_api_register_rewrites() */
-	public static function rest_api_register_rewrites() {
-		global $wp_rewrite;
-
+	public static function rest_api_register_rewrites( &$wp_rewrite ) {
 		\add_rewrite_rule( '^' . WP_REST_Api_Functions::rest_get_url_prefix() . '/?$', 'index.php?rest_route=/', 'top' );
 		\add_rewrite_rule( '^' . WP_REST_Api_Functions::rest_get_url_prefix() . '/(.*)?', 'index.php?rest_route=/$matches[1]', 'top' );
 		\add_rewrite_rule( '^' . $wp_rewrite->index . '/' . WP_REST_Api_Functions::rest_get_url_prefix() . '/?$', 'index.php?rest_route=/', 'top' );
@@ -250,26 +245,26 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_api_loaded() */
-	public static function rest_api_loaded() {
+	public static function rest_api_loaded( &$wp_dependency_wp, &$wp_dependency_wp_rest_server, &$wp_rest_server ) {
 		/*
 		 * Admin screens call wp() for list queries; they are never REST entry points.
 		 * Check WP_ADMIN rather than is_admin(), which follows the current screen.
 		 */
-		if ( empty( $GLOBALS['wp']->query_vars['rest_route'] ) || defined( 'WP_ADMIN' ) ) {
+		if ( empty( $wp_dependency_wp->query_vars['rest_route'] ) || defined( 'WP_ADMIN' ) ) {
 			return;
 		}
 
 		// Short-circuit before define()/die() if a REST dispatch is already in flight.
 		// serve_request() enforces this too; guarding here avoids the trailing die().
-		if ( isset( $GLOBALS['wp_rest_server'] )
-			&& $GLOBALS['wp_rest_server'] instanceof WP_REST_Server
-			&& $GLOBALS['wp_rest_server']->is_dispatching()
+		if ( isset( $wp_dependency_wp_rest_server )
+			&& $wp_dependency_wp_rest_server instanceof WP_REST_Server
+			&& $wp_dependency_wp_rest_server->is_dispatching()
 		) {
 			return;
 		}
 
 		// Return an error message if query_var is not a string.
-		if ( ! is_string( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+		if ( ! is_string( $wp_dependency_wp->query_vars['rest_route'] ) ) {
 			$rest_type_error = new WP_Error(
 				'rest_path_invalid_type',
 				__( 'The REST route parameter must be a string.' ),
@@ -287,10 +282,10 @@ class WP_REST_Api_Functions {
 		define( 'REST_REQUEST', true );
 
 		// Initialize the server.
-		$server = WP_REST_Api_Functions::rest_get_server();
+		$server = WP_REST_Api_Functions::rest_get_server( $wp_rest_server );
 
 		// Fire off the request.
-		$route = WP_Formatting_Functions::untrailingslashit( $GLOBALS['wp']->query_vars['rest_route'] );
+		$route = WP_Formatting_Functions::untrailingslashit( $wp_dependency_wp->query_vars['rest_route'] );
 		if ( empty( $route ) ) {
 			$route = '/';
 		}
@@ -313,7 +308,7 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see get_rest_url() */
-	public static function get_rest_url( $blog_id = null, $path = '/', $scheme = 'rest' ) {
+	public static function get_rest_url( &$wp_dependency_wp_rewrite, &$request_server, $blog_id = null, $path = '/', $scheme = 'rest' ) {
 		if ( empty( $path ) ) {
 			$path = '/';
 		}
@@ -321,7 +316,7 @@ class WP_REST_Api_Functions {
 		$path = '/' . ltrim( $path, '/' );
 
 		if ( WP_Load_Functions::is_multisite() && WP_MS_Blogs_Functions::get_blog_option( $blog_id, 'permalink_structure' ) || \get_option( 'permalink_structure' ) ) {
-			global $wp_rewrite;
+			$wp_rewrite =& $wp_dependency_wp_rewrite;
 
 			if ( $wp_rewrite->using_index_permalinks() ) {
 				$url = WP_Link_Template_Functions::get_home_url( $blog_id, $wp_rewrite->index . '/' . WP_REST_Api_Functions::rest_get_url_prefix(), $scheme );
@@ -343,9 +338,9 @@ class WP_REST_Api_Functions {
 			$url = \add_query_arg( 'rest_route', $path, $url );
 		}
 
-		if ( WP_Load_Functions::is_ssl() && isset( $_SERVER['SERVER_NAME'] ) ) {
+		if ( WP_Load_Functions::is_ssl() && isset( $request_server['SERVER_NAME'] ) ) {
 			// If the current host is the same as the REST URL host, force the REST URL scheme to HTTPS.
-			if ( parse_url( WP_Link_Template_Functions::get_home_url( $blog_id ), PHP_URL_HOST ) === $_SERVER['SERVER_NAME'] ) {
+			if ( parse_url( WP_Link_Template_Functions::get_home_url( $blog_id ), PHP_URL_HOST ) === $request_server['SERVER_NAME'] ) {
 				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 		}
@@ -378,20 +373,18 @@ class WP_REST_Api_Functions {
 
 	/** @see rest_url() */
 	public static function rest_url( $path = '', $scheme = 'rest' ) {
-		return WP_REST_Api_Functions::get_rest_url( null, $path, $scheme );
+		return \get_rest_url( null, $path, $scheme );
 	}
 
 	/** @see rest_do_request() */
 	public static function rest_do_request( $request ) {
 		$request = WP_REST_Api_Functions::rest_ensure_request( $request );
-		return WP_REST_Api_Functions::rest_get_server()->dispatch( $request );
+		return \rest_get_server()->dispatch( $request );
 	}
 
 	/** @see rest_get_server() */
-	public static function rest_get_server() {
+	public static function rest_get_server( &$wp_rest_server ) {
 		/* @var WP_REST_Server $wp_rest_server */
-		global $wp_rest_server;
-
 		if ( empty( $wp_rest_server ) ) {
 			/**
 			 * Filters the REST Server Class.
@@ -684,7 +677,7 @@ class WP_REST_Api_Functions {
 
 	/** @see rest_output_link_wp_head() */
 	public static function rest_output_link_wp_head() {
-		$api_root = WP_REST_Api_Functions::get_rest_url();
+		$api_root = \get_rest_url();
 
 		if ( empty( $api_root ) ) {
 			return;
@@ -709,7 +702,7 @@ class WP_REST_Api_Functions {
 			return;
 		}
 
-		$api_root = WP_REST_Api_Functions::get_rest_url();
+		$api_root = \get_rest_url();
 
 		if ( empty( $api_root ) ) {
 			return;
@@ -732,12 +725,10 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_cookie_check_errors() */
-	public static function rest_cookie_check_errors( $result ) {
+	public static function rest_cookie_check_errors( &$wp_rest_auth_cookie, &$request_parameters, &$request_server, &$wp_rest_server, $result ) {
 		if ( ! empty( $result ) ) {
 			return $result;
 		}
-
-		global $wp_rest_auth_cookie;
 
 		/*
 		 * Is cookie authentication being used? (If we get an auth
@@ -751,10 +742,10 @@ class WP_REST_Api_Functions {
 		// Determine if there is a nonce.
 		$nonce = null;
 
-		if ( isset( $_REQUEST['_wpnonce'] ) ) {
-			$nonce = $_REQUEST['_wpnonce'];
-		} elseif ( isset( $_SERVER['HTTP_X_WP_NONCE'] ) ) {
-			$nonce = $_SERVER['HTTP_X_WP_NONCE'];
+		if ( isset( $request_parameters['_wpnonce'] ) ) {
+			$nonce = $request_parameters['_wpnonce'];
+		} elseif ( isset( $request_server['HTTP_X_WP_NONCE'] ) ) {
+			$nonce = $request_server['HTTP_X_WP_NONCE'];
 		}
 
 		if ( null === $nonce ) {
@@ -772,15 +763,13 @@ class WP_REST_Api_Functions {
 		}
 
 		// Send a refreshed nonce in header.
-		WP_REST_Api_Functions::rest_get_server()->send_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
+		WP_REST_Api_Functions::rest_get_server( $wp_rest_server )->send_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 
 		return true;
 	}
 
 	/** @see rest_cookie_collect_status() */
-	public static function rest_cookie_collect_status() {
-		global $wp_rest_auth_cookie;
-
+	public static function rest_cookie_collect_status( &$wp_rest_auth_cookie ) {
 		$status_type = WP_Plugin_Functions::current_action();
 
 		if ( 'auth_cookie_valid' !== $status_type ) {
@@ -792,9 +781,7 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_application_password_collect_status() */
-	public static function rest_application_password_collect_status( $user_or_error, $app_password = array() ) {
-		global $wp_rest_application_password_status, $wp_rest_application_password_uuid;
-
+	public static function rest_application_password_collect_status( &$wp_rest_application_password_status, &$wp_rest_application_password_uuid, $user_or_error, $app_password = array() ) {
 		$wp_rest_application_password_status = $user_or_error;
 
 		if ( empty( $app_password['uuid'] ) ) {
@@ -805,16 +792,12 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_get_authenticated_app_password() */
-	public static function rest_get_authenticated_app_password() {
-		global $wp_rest_application_password_uuid;
-
+	public static function rest_get_authenticated_app_password( &$wp_rest_application_password_uuid ) {
 		return $wp_rest_application_password_uuid;
 	}
 
 	/** @see rest_application_password_check_errors() */
-	public static function rest_application_password_check_errors( $result ) {
-		global $wp_rest_application_password_status;
-
+	public static function rest_application_password_check_errors( &$wp_rest_application_password_status, $result ) {
 		if ( ! empty( $result ) ) {
 			return $result;
 		}
@@ -1830,7 +1813,7 @@ class WP_REST_Api_Functions {
 
 		$response = WP_REST_Api_Functions::rest_do_request( $request );
 		if ( 200 === $response->status ) {
-			$server = WP_REST_Api_Functions::rest_get_server();
+			$server = \rest_get_server();
 			/** This filter is documented in wp-includes/rest-api/class-wp-rest-server.php */
 			$response = apply_filters( 'rest_post_dispatch', WP_REST_Api_Functions::rest_ensure_response( $response ), $server, $request );
 			$embed    = $request->has_param( '_embed' ) ? WP_REST_Api_Functions::rest_parse_embed_param( $request['_embed'] ) : false;
@@ -2185,10 +2168,8 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see wp_is_rest_endpoint() */
-	public static function wp_is_rest_endpoint() {
+	public static function wp_is_rest_endpoint( &$wp_rest_server ) {
 		/* @var WP_REST_Server $wp_rest_server */
-		global $wp_rest_server;
-
 		// Check whether this is a standalone REST request.
 		$is_rest_endpoint = WP_Functions_Functions::wp_is_serving_rest_request();
 		if ( ! $is_rest_endpoint ) {
@@ -2330,12 +2311,12 @@ class WP_REST_Api_Functions {
 		}
 
 		$full_route = '/' . $clean_namespace . '/' . trim( $route, '/' );
-		WP_REST_Api_Functions::rest_get_server()->register_route( $clean_namespace, $full_route, $args, $override );
+		\rest_get_server()->register_route( $clean_namespace, $full_route, $args, $override );
 		return true;
 	}
 
 	/** @see rest_send_cors_headers() */
-	public static function rest_send_cors_headers( $value, $result = null, $request = null, $server = null ) {
+	public static function rest_send_cors_headers( &$request_server, $value, $result = null, $request = null, $server = null ) {
 		$origin = WP_HTTP_Functions::get_http_origin();
 
 		if ( $origin ) {
@@ -2430,7 +2411,7 @@ class WP_REST_Api_Functions {
 			if ( ! headers_sent() ) {
 				header( 'Vary: Origin', false );
 			}
-		} elseif ( ! headers_sent() && 'GET' === $_SERVER['REQUEST_METHOD'] && ! is_user_logged_in() ) {
+		} elseif ( ! headers_sent() && 'GET' === $request_server['REQUEST_METHOD'] && ! is_user_logged_in() ) {
 			header( 'Vary: Origin', false );
 		}
 
@@ -2873,7 +2854,7 @@ class WP_REST_Api_Functions {
 
 	/** @see rest_output_rsd() */
 	public static function rest_output_rsd() {
-		$api_root = WP_REST_Api_Functions::get_rest_url();
+		$api_root = \get_rest_url();
 
 		if ( empty( $api_root ) ) {
 			return;

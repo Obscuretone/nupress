@@ -3496,7 +3496,7 @@ class WP_Deprecated_Functions {
 			$settings = WP_Theme_JSON_Resolver::get_merged_data()->get_settings();
 
 			// If in the editor, add webfonts defined in variations.
-			if ( WP_Load_Functions::is_admin() || WP_REST_Api_Functions::wp_is_rest_endpoint() ) {
+			if ( WP_Load_Functions::is_admin() || \wp_is_rest_endpoint() ) {
 				$variations = WP_Theme_JSON_Resolver::get_style_variations();
 				foreach ( $variations as $variation ) {
 					// Skip if fontFamilies are not defined in the variation.

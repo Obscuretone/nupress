@@ -189,7 +189,7 @@ class WP_Script_Loader_Functions {
 			'wp-api-fetch',
 			sprintf(
 				'wp.apiFetch.use( wp.apiFetch.createRootURLMiddleware( "%s" ) );',
-				WP_Formatting_Functions::sanitize_url( WP_REST_Api_Functions::get_rest_url() )
+				WP_Formatting_Functions::sanitize_url( \get_rest_url() )
 			),
 			'after'
 		);
@@ -635,7 +635,7 @@ class WP_Script_Loader_Functions {
 			'wp-api-request',
 			'wpApiSettings',
 			array(
-				'root'          => WP_Formatting_Functions::sanitize_url( WP_REST_Api_Functions::get_rest_url() ),
+				'root'          => WP_Formatting_Functions::sanitize_url( \get_rest_url() ),
 				'nonce'         => WP_Load_Functions::wp_installing() ? '' : wp_create_nonce( 'wp_rest' ),
 				'versionString' => 'wp/v2/',
 			)
@@ -2596,7 +2596,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see wp_should_load_separate_core_block_assets() */
 	public static function wp_should_load_separate_core_block_assets() {
-		if ( WP_Load_Functions::is_admin() || \is_feed() || WP_REST_Api_Functions::wp_is_rest_endpoint() ) {
+		if ( WP_Load_Functions::is_admin() || \is_feed() || \wp_is_rest_endpoint() ) {
 			return false;
 		}
 
@@ -2616,7 +2616,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see wp_should_load_block_assets_on_demand() */
 	public static function wp_should_load_block_assets_on_demand() {
-		if ( WP_Load_Functions::is_admin() || \is_feed() || WP_REST_Api_Functions::wp_is_rest_endpoint() ) {
+		if ( WP_Load_Functions::is_admin() || \is_feed() || \wp_is_rest_endpoint() ) {
 			return false;
 		}
 
