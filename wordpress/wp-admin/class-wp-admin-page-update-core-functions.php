@@ -7,8 +7,7 @@
 
 class WP_Admin_Page_Update_Core_Functions {
 	/** @see list_core_update() */
-	public static function list_core_update( $update ) {
-		global $wp_local_package, $wpdb;
+	public static function list_core_update( &$wp_local_package, &$wpdb, $update ) {
 		static $first_pass = true;
 
 		$wp_version     = WP_Functions_Functions::wp_get_wp_version();
@@ -200,7 +199,7 @@ class WP_Admin_Page_Update_Core_Functions {
 			echo '<ul id="dismissed-updates" class="core-updates dismissed">';
 			foreach ( (array) $dismissed as $update ) {
 				echo '<li>';
-				WP_Admin_Page_Update_Core_Functions::list_core_update( $update );
+				\list_core_update( $update );
 				echo '</li>';
 			}
 			echo '</ul>';
@@ -469,9 +468,9 @@ class WP_Admin_Page_Update_Core_Functions {
 	}
 
 	/** @see do_dismiss_core_update() */
-	public static function do_dismiss_core_update() {
-		$version = $_POST['version'] ?? false;
-		$locale  = $_POST['locale'] ?? 'en_US';
+	public static function do_dismiss_core_update( &$request_post ) {
+		$version = $request_post['version'] ?? false;
+		$locale  = $request_post['locale'] ?? 'en_US';
 		$update  = WP_Admin_Update_Functions::find_core_update( $version, $locale );
 		if ( ! $update ) {
 			return;
@@ -482,9 +481,9 @@ class WP_Admin_Page_Update_Core_Functions {
 	}
 
 	/** @see do_undismiss_core_update() */
-	public static function do_undismiss_core_update() {
-		$version = $_POST['version'] ?? false;
-		$locale  = $_POST['locale'] ?? 'en_US';
+	public static function do_undismiss_core_update( &$request_post ) {
+		$version = $request_post['version'] ?? false;
+		$locale  = $request_post['locale'] ?? 'en_US';
 		$update  = WP_Admin_Update_Functions::find_core_update( $version, $locale );
 		if ( ! $update ) {
 			return;
@@ -530,7 +529,7 @@ class WP_Admin_Page_Update_Core_Functions {
 		echo '<ul class="core-updates">';
 		foreach ( (array) $updates as $update ) {
 			echo '<li>';
-			WP_Admin_Page_Update_Core_Functions::list_core_update( $update );
+			\list_core_update( $update );
 			echo '</li>';
 		}
 		echo '</ul>';
@@ -552,9 +551,9 @@ class WP_Admin_Page_Update_Core_Functions {
 	}
 
 	/** @see core_auto_updates_settings() */
-	public static function core_auto_updates_settings() {
-		if ( isset( $_GET['core-major-auto-updates-saved'] ) ) {
-			if ( 'enabled' === $_GET['core-major-auto-updates-saved'] ) {
+	public static function core_auto_updates_settings( &$request_get ) {
+		if ( isset( $request_get['core-major-auto-updates-saved'] ) ) {
+			if ( 'enabled' === $request_get['core-major-auto-updates-saved'] ) {
 				$notice_text = __( 'Automatic updates for all WordPress versions have been enabled. Thank you!' );
 				WP_Functions_Functions::wp_admin_notice(
 					$notice_text,
@@ -563,7 +562,7 @@ class WP_Admin_Page_Update_Core_Functions {
 						'dismissible' => true,
 					)
 				);
-			} elseif ( 'disabled' === $_GET['core-major-auto-updates-saved'] ) {
+			} elseif ( 'disabled' === $request_get['core-major-auto-updates-saved'] ) {
 				$notice_text = __( 'WordPress will only receive automatic security and maintenance releases from now on.' );
 				WP_Functions_Functions::wp_admin_notice(
 					$notice_text,
@@ -877,9 +876,7 @@ class WP_Admin_Page_Update_Core_Functions {
 	}
 
 	/** @see do_core_upgrade() */
-	public static function do_core_upgrade( $reinstall = false ) {
-		global $wp_filesystem;
-
+	public static function do_core_upgrade( &$wp_filesystem, &$request_post, $reinstall = false ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 		if ( $reinstall ) {
@@ -889,8 +886,8 @@ class WP_Admin_Page_Update_Core_Functions {
 		}
 		$url = WP_Functions_Functions::wp_nonce_url( $url, 'upgrade-core' );
 
-		$version = $_POST['version'] ?? false;
-		$locale  = $_POST['locale'] ?? 'en_US';
+		$version = $request_post['version'] ?? false;
+		$locale  = $request_post['locale'] ?? 'en_US';
 		$update  = WP_Admin_Update_Functions::find_core_update( $version, $locale );
 		if ( ! $update ) {
 			return;

@@ -34,7 +34,9 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) && ! WP_Capa
  * @param object $update
  */
 function list_core_update( $update ) {
-	return WP_Admin_Page_Update_Core_Functions::list_core_update( $update );
+	global $wp_local_package, $wpdb;
+
+	return WP_Admin_Page_Update_Core_Functions::list_core_update( $wp_local_package, $wpdb, $update );
 }
 
 /**
@@ -61,7 +63,7 @@ function core_upgrade_preamble() {
  * @since 5.6.0
  */
 function core_auto_updates_settings() {
-	return WP_Admin_Page_Update_Core_Functions::core_auto_updates_settings();
+	return WP_Admin_Page_Update_Core_Functions::core_auto_updates_settings( $_GET );
 }
 
 /**
@@ -101,7 +103,9 @@ function list_translation_updates() {
  * @param bool $reinstall Optional. Whether to reinstall WordPress. Default false.
  */
 function do_core_upgrade( $reinstall = false ) {
-	return WP_Admin_Page_Update_Core_Functions::do_core_upgrade( $reinstall );
+	global $wp_filesystem;
+
+	return WP_Admin_Page_Update_Core_Functions::do_core_upgrade( $wp_filesystem, $_POST, $reinstall );
 }
 
 /**
@@ -110,7 +114,7 @@ function do_core_upgrade( $reinstall = false ) {
  * @since 2.7.0
  */
 function do_dismiss_core_update() {
-	return WP_Admin_Page_Update_Core_Functions::do_dismiss_core_update();
+	return WP_Admin_Page_Update_Core_Functions::do_dismiss_core_update( $_POST );
 }
 
 /**
@@ -119,7 +123,7 @@ function do_dismiss_core_update() {
  * @since 2.7.0
  */
 function do_undismiss_core_update() {
-	return WP_Admin_Page_Update_Core_Functions::do_undismiss_core_update();
+	return WP_Admin_Page_Update_Core_Functions::do_undismiss_core_update( $_POST );
 }
 
 $action = $_GET['action'] ?? 'upgrade-core';
@@ -281,7 +285,7 @@ if ( 'upgrade-core' === $action ) {
 	echo '</p>';
 
 	if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
-		WP_Admin_Page_Update_Core_Functions::core_auto_updates_settings();
+		\core_auto_updates_settings();
 		WP_Admin_Page_Update_Core_Functions::core_upgrade_preamble();
 	}
 	if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
@@ -322,9 +326,9 @@ if ( 'upgrade-core' === $action ) {
 
 	// Do the (un)dismiss actions before headers, so that they can redirect.
 	if ( isset( $_POST['dismiss'] ) ) {
-		WP_Admin_Page_Update_Core_Functions::do_dismiss_core_update();
+		\do_dismiss_core_update();
 	} elseif ( isset( $_POST['undismiss'] ) ) {
-		WP_Admin_Page_Update_Core_Functions::do_undismiss_core_update();
+		\do_undismiss_core_update();
 	}
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
@@ -335,7 +339,7 @@ if ( 'upgrade-core' === $action ) {
 	}
 
 	if ( isset( $_POST['upgrade'] ) ) {
-		WP_Admin_Page_Update_Core_Functions::do_core_upgrade( $reinstall );
+		\do_core_upgrade( $reinstall );
 	}
 
 	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
