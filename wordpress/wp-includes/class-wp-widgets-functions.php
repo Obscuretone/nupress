@@ -404,7 +404,7 @@ class WP_Widgets_Functions {
 	}
 
 	/** @see wp_convert_widget_settings() */
-	public static function wp_convert_widget_settings( &$wp_dependency__wp_sidebars_widgets, $base_name, $option_name, $settings ) {
+	public static function wp_convert_widget_settings( callable $get_sidebars_widgets, $base_name, $option_name, $settings ) {
 		// This test may need expanding.
 		$single  = false;
 		$changed = false;
@@ -430,10 +430,7 @@ class WP_Widgets_Functions {
 			if ( WP_Load_Functions::is_admin() ) {
 				$sidebars_widgets = \get_option( 'sidebars_widgets' );
 			} else {
-				if ( empty( $wp_dependency__wp_sidebars_widgets ) ) {
-					$wp_dependency__wp_sidebars_widgets = \get_option( 'sidebars_widgets', array() );
-				}
-				$sidebars_widgets = &$wp_dependency__wp_sidebars_widgets;
+				$sidebars_widgets =& $get_sidebars_widgets();
 			}
 
 			foreach ( (array) $sidebars_widgets as $index => $sidebar ) {

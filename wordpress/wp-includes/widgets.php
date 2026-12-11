@@ -623,9 +623,14 @@ function wp_get_widget_defaults() {
  * @return array The array of widget settings converted to multi-widget format.
  */
 function wp_convert_widget_settings( $base_name, $option_name, $settings ) {
-	global $_wp_sidebars_widgets;
+	$get_sidebars_widgets = static function & () {
+		if ( empty( $GLOBALS['_wp_sidebars_widgets'] ) ) {
+			$GLOBALS['_wp_sidebars_widgets'] = get_option( 'sidebars_widgets', array() );
+		}
+		return $GLOBALS['_wp_sidebars_widgets'];
+	};
 
-	return WP_Widgets_Functions::wp_convert_widget_settings( $_wp_sidebars_widgets, $base_name, $option_name, $settings );
+	return WP_Widgets_Functions::wp_convert_widget_settings( $get_sidebars_widgets, $base_name, $option_name, $settings );
 }
 
 /**
