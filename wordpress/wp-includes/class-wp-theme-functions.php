@@ -719,7 +719,7 @@ class WP_Theme_Functions {
 			$size_array = array( $width, $height );
 
 			if ( is_array( $image_meta ) ) {
-				$srcset = WP_Media_Functions::wp_calculate_image_srcset( $size_array, $header->url, $image_meta, $header->attachment_id );
+				$srcset = \wp_calculate_image_srcset( $size_array, $header->url, $image_meta, $header->attachment_id );
 
 				if ( ! empty( $attr['sizes'] ) ) {
 					$sizes = $attr['sizes'];
@@ -736,7 +736,7 @@ class WP_Theme_Functions {
 
 		$attr = array_merge(
 			$attr,
-			WP_Media_Functions::wp_get_loading_optimization_attributes( 'img', $attr, 'get_header_image_tag' )
+			\wp_get_loading_optimization_attributes( 'img', $attr, 'get_header_image_tag' )
 		);
 
 		/*

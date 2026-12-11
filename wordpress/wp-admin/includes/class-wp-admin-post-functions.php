@@ -1402,7 +1402,7 @@ class WP_Admin_Post_Functions {
 
 	/** @see _wp_post_thumbnail_html() */
 	public static function _wp_post_thumbnail_html( $thumbnail_id = null, $post = null ) {
-		$_wp_additional_image_sizes = WP_Media_Functions::wp_get_additional_image_sizes();
+		$_wp_additional_image_sizes = \wp_get_additional_image_sizes();
 
 		$post               = \get_post( $post );
 		$post_type_object   = \get_post_type_object( $post->post_type );

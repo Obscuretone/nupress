@@ -1580,7 +1580,7 @@ class WP_REST_Server {
 		);
 
 		// Add media processing settings for users who can upload files.
-		if ( WP_Media_Functions::wp_is_client_side_media_processing_enabled() && WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
+		if ( \wp_is_client_side_media_processing_enabled() && WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 			$available = array_merge( $available, WP_Media_Functions::_wp_get_client_side_media_image_settings() );
 		}
 

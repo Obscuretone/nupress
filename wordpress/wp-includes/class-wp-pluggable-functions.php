@@ -1795,7 +1795,7 @@ class WP_Pluggable_Functions {
 		}
 
 		// Update args with loading optimized attributes.
-		$loading_optimization_attr = WP_Media_Functions::wp_get_loading_optimization_attributes( 'img', $args, 'get_avatar' );
+		$loading_optimization_attr = \wp_get_loading_optimization_attributes( 'img', $args, 'get_avatar' );
 
 		$args = array_merge( $args, $loading_optimization_attr );
 

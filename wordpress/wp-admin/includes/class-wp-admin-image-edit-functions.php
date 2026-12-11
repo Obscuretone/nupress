@@ -161,7 +161,7 @@ class WP_Admin_Image_Edit_Functions {
 
 	/** @see wp_save_image() */
 	public static function wp_save_image( $post_id ) {
-		$_wp_additional_image_sizes = WP_Media_Functions::wp_get_additional_image_sizes();
+		$_wp_additional_image_sizes = \wp_get_additional_image_sizes();
 
 		$return  = new stdClass();
 		$success = false;

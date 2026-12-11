@@ -3248,7 +3248,7 @@ class WP_Deprecated_Functions {
 	public static function wp_start_cross_origin_isolation_output_buffer(): void {
 		WP_Functions_Functions::_deprecated_function( 'wp_start_cross_origin_isolation_output_buffer', '7.2.0', 'wp_send_document_isolation_policy_header()' );
 
-		WP_Media_Functions::wp_send_document_isolation_policy_header();
+		\wp_send_document_isolation_policy_header();
 	}
 
 	/** @see wp_add_crossorigin_attributes() */

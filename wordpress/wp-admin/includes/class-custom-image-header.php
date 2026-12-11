@@ -187,7 +187,7 @@ class Custom_Image_Header {
 		$step = $this->step();
 
 		if ( ( 1 === $step || 3 === $step ) ) {
-			WP_Media_Functions::wp_enqueue_media();
+			\wp_enqueue_media();
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'custom-header' );
 			if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'header-text' ) ) {
 				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-color-picker' );

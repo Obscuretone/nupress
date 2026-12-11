@@ -66,7 +66,7 @@ class WP_Customize_Media_Control extends WP_Customize_Control {
 	 * @since 4.2.0 Moved from WP_Customize_Upload_Control.
 	 */
 	public function enqueue() {
-		WP_Media_Functions::wp_enqueue_media();
+		\wp_enqueue_media();
 	}
 
 	/**

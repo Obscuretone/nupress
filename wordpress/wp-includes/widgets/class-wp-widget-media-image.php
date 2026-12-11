@@ -247,7 +247,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 				'height' => $instance['height'],
 			);
 
-			$loading_optimization_attr = WP_Media_Functions::wp_get_loading_optimization_attributes(
+			$loading_optimization_attr = \wp_get_loading_optimization_attributes(
 				'img',
 				$attr,
 				'widget_media_image'

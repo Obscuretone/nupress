@@ -2045,7 +2045,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$post_ids = array();
 		// For each URL, try to find its corresponding post ID.
 		foreach ( $wp_request_post['urls'] as $url ) {
-			$post_id = WP_Media_Functions::attachment_url_to_postid( $url );
+			$post_id = \attachment_url_to_postid( $url );
 			if ( ! empty( $post_id ) ) {
 				$post_ids[] = $post_id;
 			}

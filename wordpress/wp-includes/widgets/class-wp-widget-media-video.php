@@ -132,7 +132,7 @@ class WP_Widget_Media_Video extends WP_Widget_Media {
 		if ( $attachment || preg_match( $youtube_pattern, $src ) || preg_match( $vimeo_pattern, $src ) ) {
 			WP_Plugin_Functions::add_filter( 'wp_video_shortcode', array( $this, 'inject_video_max_width_style' ) );
 
-			echo WP_Media_Functions::wp_video_shortcode(
+			echo \wp_video_shortcode(
 				array_merge(
 					$instance,
 					compact( 'src' )

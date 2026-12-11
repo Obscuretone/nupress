@@ -462,7 +462,7 @@ class WP_Admin_Media_Functions {
 			$post = $GLOBALS['post_ID'];
 		}
 
-		WP_Media_Functions::wp_enqueue_media( array( 'post' => $post ) );
+		\wp_enqueue_media( array( 'post' => $post ) );
 
 		$img = '<span class="wp-media-buttons-icon" aria-hidden="true"></span> ';
 
@@ -3286,7 +3286,7 @@ class WP_Admin_Media_Functions {
 				$attr['poster'] = \wp_get_attachment_url( $thumb_id );
 			}
 
-			echo WP_Media_Functions::wp_video_shortcode( $attr );
+			echo \wp_video_shortcode( $attr );
 
 		elseif ( isset( $thumb_url[0] ) ) :
 			?>

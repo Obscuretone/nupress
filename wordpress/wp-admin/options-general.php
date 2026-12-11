@@ -135,7 +135,7 @@ $tagline_description = sprintf(
 <th scope="row"><?php _e( 'Site Icon' ); ?></th>
 <td>
 	<?php
-	WP_Media_Functions::wp_enqueue_media();
+	\wp_enqueue_media();
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'site-icon' );
 
 	$classes_for_upload_button = 'upload-button button-hero button';

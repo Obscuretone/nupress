@@ -112,7 +112,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			)
 		);
 
-		if ( WP_Media_Functions::wp_is_client_side_media_processing_enabled() ) {
+		if ( \wp_is_client_side_media_processing_enabled() ) {
 			WP_REST_Api_Functions::register_rest_route(
 				$this->namespace,
 				'/' . $this->rest_base . '/(?P<id>[\d]+)/sideload',
@@ -447,7 +447,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * to skip sub sizes on a site without it does not make an unsupported
 		 * image type any more usable.
 		 */
-		if ( WP_Media_Functions::wp_is_client_side_media_processing_enabled() && false === $request['generate_sub_sizes'] ) {
+		if ( \wp_is_client_side_media_processing_enabled() && false === $request['generate_sub_sizes'] ) {
 			$prevent_unsupported_uploads = false;
 		}
 

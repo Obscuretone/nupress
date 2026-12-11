@@ -331,7 +331,7 @@ if ( WP_Theme_Functions::wp_is_block_theme() && $editor_settings['supportsTempla
 /**
  * Scripts
  */
-WP_Media_Functions::wp_enqueue_media(
+\wp_enqueue_media(
 	array(
 		'post' => $post->ID,
 	)

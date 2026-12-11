@@ -29,7 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *                 }>
  */
 function wp_get_additional_image_sizes() {
-	return WP_Media_Functions::wp_get_additional_image_sizes();
+	global $_wp_additional_image_sizes;
+
+	return WP_Media_Functions::wp_get_additional_image_sizes( $_wp_additional_image_sizes );
 }
 
 /**
@@ -65,7 +67,9 @@ function wp_get_additional_image_sizes() {
  * }
  */
 function image_constrain_size_for_editor( $width, $height, $size = 'medium', $context = null ) {
-	return WP_Media_Functions::image_constrain_size_for_editor( $width, $height, $size, $context );
+	global $content_width;
+
+	return WP_Media_Functions::image_constrain_size_for_editor( $content_width, $width, $height, $size, $context );
 }
 
 /**
@@ -142,7 +146,9 @@ function image_downsize( $id, $size = 'medium' ) {
  * @phpstan-param array{ 'left'|'center'|'right', 'top'|'center'|'bottom' }|bool $crop
  */
 function add_image_size( $name, $width = 0, $height = 0, $crop = false ) {
-	return WP_Media_Functions::add_image_size( $name, $width, $height, $crop );
+	global $_wp_additional_image_sizes;
+
+	return WP_Media_Functions::add_image_size( $_wp_additional_image_sizes, $name, $width, $height, $crop );
 }
 
 /**
@@ -168,7 +174,9 @@ function has_image_size( $name ) {
  * @return bool True if the image size was successfully removed, false on failure.
  */
 function remove_image_size( $name ) {
-	return WP_Media_Functions::remove_image_size( $name );
+	global $_wp_additional_image_sizes;
+
+	return WP_Media_Functions::remove_image_size( $_wp_additional_image_sizes, $name );
 }
 
 /**
@@ -563,7 +571,7 @@ function wp_get_attachment_image_srcset( $attachment_id, $size = 'medium', $imag
  * @return string|false The 'srcset' attribute value. False on error or when only one source exists.
  */
 function wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id = 0 ) {
-	return WP_Media_Functions::wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id );
+	return WP_Media_Functions::wp_calculate_image_srcset( $_SERVER, $size_array, $image_src, $image_meta, $attachment_id );
 }
 
 /**
@@ -1023,7 +1031,9 @@ function wp_playlist_scripts( $type ) {
  * @return string Playlist output. Empty string if the passed type is unsupported.
  */
 function wp_playlist_shortcode( $attr ) {
-	return WP_Media_Functions::wp_playlist_shortcode( $attr );
+	global $content_width;
+
+	return WP_Media_Functions::wp_playlist_shortcode( $content_width, $attr );
 }
 \add_shortcode( 'playlist', 'wp_playlist_shortcode' );
 
@@ -1130,7 +1140,9 @@ function wp_get_video_extensions() {
  * @return string|null HTML content to display video.
  */
 function wp_video_shortcode( $attr, $content = '' ) {
-	return WP_Media_Functions::wp_video_shortcode( $attr, $content );
+	global $content_width;
+
+	return WP_Media_Functions::wp_video_shortcode( $content_width, $attr, $content );
 }
 \add_shortcode( 'video', 'wp_video_shortcode' );
 
@@ -1374,7 +1386,7 @@ function _wp_image_editor_choose( $args = array() ) {
  * @since 3.4.0
  */
 function wp_plupload_default_settings() {
-	return WP_Media_Functions::wp_plupload_default_settings();
+	return WP_Media_Functions::wp_plupload_default_settings( $_SERVER );
 }
 
 /**
@@ -1447,7 +1459,9 @@ function wp_prepare_attachment_for_js( $attachment ) {
  * }
  */
 function wp_enqueue_media( $args = array() ) {
-	return WP_Media_Functions::wp_enqueue_media( $args );
+	global $content_width, $wpdb, $wp_locale;
+
+	return WP_Media_Functions::wp_enqueue_media( $content_width, $wpdb, $wp_locale, $_SERVER, $args );
 }
 
 /**
@@ -1558,7 +1572,9 @@ function wp_maybe_generate_attachment_metadata( $attachment ) {
  * @return int The found post ID, or 0 on failure.
  */
 function attachment_url_to_postid( $url ) {
-	return WP_Media_Functions::attachment_url_to_postid( $url );
+	global $wpdb;
+
+	return WP_Media_Functions::attachment_url_to_postid( $wpdb, $url );
 }
 
 /**
@@ -1715,7 +1731,9 @@ function wp_get_webp_info( $filename ) {
  * @return array Loading optimization attributes.
  */
 function wp_get_loading_optimization_attributes( $tag_name, $attr, $context ) {
-	return WP_Media_Functions::wp_get_loading_optimization_attributes( $tag_name, $attr, $context );
+	global $wp_query;
+
+	return WP_Media_Functions::wp_get_loading_optimization_attributes( $wp_query, $tag_name, $attr, $context );
 }
 
 /**
@@ -1801,7 +1819,7 @@ function wp_get_image_editor_output_format( $filename, $mime_type ) {
  * @return bool Whether client-side media processing is enabled.
  */
 function wp_is_client_side_media_processing_enabled(): bool {
-	return WP_Media_Functions::wp_is_client_side_media_processing_enabled();
+	return WP_Media_Functions::wp_is_client_side_media_processing_enabled( $_SERVER );
 }
 
 /**
@@ -1823,7 +1841,7 @@ function wp_set_client_side_media_processing_flag(): void {
  * @return int|null The major Chrome version, or null if not a Chromium browser.
  */
 function wp_get_chromium_major_version(): ?int {
-	return WP_Media_Functions::wp_get_chromium_major_version();
+	return WP_Media_Functions::wp_get_chromium_major_version( $_SERVER );
 }
 
 /**
@@ -1866,7 +1884,9 @@ function wp_is_document_isolation_policy_supported(): bool {
  * @return bool Whether the Document-Isolation-Policy header was sent.
  */
 function wp_set_up_cross_origin_isolation(): bool {
-	return WP_Media_Functions::wp_set_up_cross_origin_isolation();
+	global $pagenow, $_wp_cross_origin_isolated;
+
+	return WP_Media_Functions::wp_set_up_cross_origin_isolation( $pagenow, $_GET, $_SERVER, $_wp_cross_origin_isolated );
 }
 
 /**
@@ -1887,7 +1907,7 @@ function wp_set_up_cross_origin_isolation(): bool {
  * @phpstan-return 'grid'|'list'
  */
 function wp_get_media_library_mode(): string {
-	return WP_Media_Functions::wp_get_media_library_mode();
+	return WP_Media_Functions::wp_get_media_library_mode( $_GET );
 }
 
 /**
@@ -2022,7 +2042,9 @@ function wp_enqueue_media_new_upload(): void {
  *              support Document-Isolation-Policy or headers were already sent.
  */
 function wp_send_document_isolation_policy_header(): bool {
-	return WP_Media_Functions::wp_send_document_isolation_policy_header();
+	global $_wp_cross_origin_isolated;
+
+	return WP_Media_Functions::wp_send_document_isolation_policy_header( $_wp_cross_origin_isolated );
 }
 
 /**
@@ -2045,6 +2067,8 @@ function wp_send_document_isolation_policy_header(): bool {
  * @return bool True when the response will be cross-origin isolated.
  */
 function wp_is_cross_origin_isolated_request(): bool {
-	return WP_Media_Functions::wp_is_cross_origin_isolated_request();
+	global $_wp_cross_origin_isolated;
+
+	return WP_Media_Functions::wp_is_cross_origin_isolated_request( $_wp_cross_origin_isolated );
 }
 

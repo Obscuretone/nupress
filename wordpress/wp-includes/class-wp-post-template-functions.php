@@ -1172,7 +1172,7 @@ class WP_Post_Template_Functions {
 			if ( WP_Post_Thumbnail_Template_Functions::has_post_thumbnail() ) {
 				$atts['poster'] = \wp_get_attachment_url( WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id() );
 			}
-			$p = WP_Media_Functions::wp_video_shortcode( $atts );
+			$p = \wp_video_shortcode( $atts );
 		} elseif ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
 			$p = WP_Media_Functions::wp_audio_shortcode( array( 'src' => \wp_get_attachment_url() ) );
 		} else {

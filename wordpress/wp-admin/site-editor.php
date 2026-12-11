@@ -227,7 +227,7 @@ WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-edit-site' );
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-format-library' );
 WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-edit-site' );
 WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-format-library' );
-WP_Media_Functions::wp_enqueue_media();
+\wp_enqueue_media();
 
 if (
 	WP_Theme_Functions::current_theme_supports( 'wp-block-styles' ) &&

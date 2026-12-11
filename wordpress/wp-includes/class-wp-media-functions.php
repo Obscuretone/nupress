@@ -7,9 +7,7 @@
 
 class WP_Media_Functions {
 	/** @see wp_get_additional_image_sizes() */
-	public static function wp_get_additional_image_sizes() {
-		global $_wp_additional_image_sizes;
-
+	public static function wp_get_additional_image_sizes( &$_wp_additional_image_sizes ) {
 		if ( ! $_wp_additional_image_sizes ) {
 			$_wp_additional_image_sizes = array();
 		}
@@ -18,10 +16,8 @@ class WP_Media_Functions {
 	}
 
 	/** @see image_constrain_size_for_editor() */
-	public static function image_constrain_size_for_editor( $width, $height, $size = 'medium', $context = null ) {
-		global $content_width;
-
-		$_wp_additional_image_sizes = WP_Media_Functions::wp_get_additional_image_sizes();
+	public static function image_constrain_size_for_editor( &$content_width, $width, $height, $size = 'medium', $context = null ) {
+		$_wp_additional_image_sizes = \wp_get_additional_image_sizes();
 
 		if ( ! $context ) {
 			$context = WP_Load_Functions::is_admin() ? 'edit' : 'display';
@@ -186,7 +182,7 @@ class WP_Media_Functions {
 
 		if ( $img_url ) {
 			// We have the actual image size, but might need to further constrain it if content_width is narrower.
-			list( $width, $height ) = WP_Media_Functions::image_constrain_size_for_editor( $width, $height, $size );
+			list( $width, $height ) = \image_constrain_size_for_editor( $width, $height, $size );
 
 			return array( $img_url, $width, $height, $is_intermediate );
 		}
@@ -195,9 +191,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see add_image_size() */
-	public static function add_image_size( $name, $width = 0, $height = 0, $crop = false ) {
-		global $_wp_additional_image_sizes;
-
+	public static function add_image_size( &$_wp_additional_image_sizes, $name, $width = 0, $height = 0, $crop = false ) {
 		$_wp_additional_image_sizes[ $name ] = array(
 			'width'  => WP_Load_Functions::absint( $width ),
 			'height' => WP_Load_Functions::absint( $height ),
@@ -207,14 +201,12 @@ class WP_Media_Functions {
 
 	/** @see has_image_size() */
 	public static function has_image_size( $name ) {
-		$sizes = WP_Media_Functions::wp_get_additional_image_sizes();
+		$sizes = \wp_get_additional_image_sizes();
 		return isset( $sizes[ $name ] );
 	}
 
 	/** @see remove_image_size() */
-	public static function remove_image_size( $name ) {
-		global $_wp_additional_image_sizes;
-
+	public static function remove_image_size( &$_wp_additional_image_sizes, $name ) {
 		if ( isset( $_wp_additional_image_sizes[ $name ] ) ) {
 			unset( $_wp_additional_image_sizes[ $name ] );
 			return true;
@@ -225,7 +217,7 @@ class WP_Media_Functions {
 
 	/** @see set_post_thumbnail_size() */
 	public static function set_post_thumbnail_size( $width = 0, $height = 0, $crop = false ) {
-		WP_Media_Functions::add_image_size( 'post-thumbnail', $width, $height, $crop );
+		\add_image_size( 'post-thumbnail', $width, $height, $crop );
 	}
 
 	/** @see get_image_tag() */
@@ -579,7 +571,7 @@ class WP_Media_Functions {
 			}
 
 			// Constrain the width and height attributes to the requested values.
-			list( $data['width'], $data['height'] ) = WP_Media_Functions::image_constrain_size_for_editor( $data['width'], $data['height'], $size );
+			list( $data['width'], $data['height'] ) = \image_constrain_size_for_editor( $data['width'], $data['height'], $size );
 
 		} elseif ( ! empty( $imagedata['sizes'][ $size ] ) ) {
 			$data = $imagedata['sizes'][ $size ];
@@ -616,7 +608,7 @@ class WP_Media_Functions {
 	/** @see get_intermediate_image_sizes() */
 	public static function get_intermediate_image_sizes() {
 		$default_sizes    = array( 'thumbnail', 'medium', 'medium_large', 'large' );
-		$additional_sizes = WP_Media_Functions::wp_get_additional_image_sizes();
+		$additional_sizes = \wp_get_additional_image_sizes();
 
 		if ( ! empty( $additional_sizes ) ) {
 			$default_sizes = array_merge( $default_sizes, array_keys( $additional_sizes ) );
@@ -635,7 +627,7 @@ class WP_Media_Functions {
 
 	/** @see wp_get_registered_image_subsizes() */
 	public static function wp_get_registered_image_subsizes(): array {
-		$additional_sizes = WP_Media_Functions::wp_get_additional_image_sizes();
+		$additional_sizes = \wp_get_additional_image_sizes();
 		$all_sizes        = array();
 
 		foreach ( WP_Media_Functions::get_intermediate_image_sizes() as $size_name ) {
@@ -830,7 +822,7 @@ class WP_Media_Functions {
 				$attr['height'] = $height;
 			}
 
-			$loading_optimization_attr = WP_Media_Functions::wp_get_loading_optimization_attributes(
+			$loading_optimization_attr = \wp_get_loading_optimization_attributes(
 				'img',
 				$attr,
 				$context
@@ -863,7 +855,7 @@ class WP_Media_Functions {
 
 				if ( is_array( $image_meta ) ) {
 					$size_array = array( WP_Load_Functions::absint( $width ), WP_Load_Functions::absint( $height ) );
-					$srcset     = WP_Media_Functions::wp_calculate_image_srcset( $size_array, $src, $image_meta, $attachment_id );
+					$srcset     = \wp_calculate_image_srcset( $size_array, $src, $image_meta, $attachment_id );
 					$sizes      = WP_Media_Functions::wp_calculate_image_sizes( $size_array, $src, $image_meta, $attachment_id );
 
 					if ( $srcset && ( $sizes || ! empty( $attr['sizes'] ) ) ) {
@@ -997,11 +989,11 @@ class WP_Media_Functions {
 			WP_Load_Functions::absint( $image[2] ),
 		);
 
-		return WP_Media_Functions::wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id );
+		return \wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id );
 	}
 
 	/** @see wp_calculate_image_srcset() */
-	public static function wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id = 0 ) {
+	public static function wp_calculate_image_srcset( &$request_server, $size_array, $image_src, $image_meta, $attachment_id = 0 ) {
 		/**
 		 * Pre-filters the image meta to be able to fix inconsistencies in the stored data.
 		 *
@@ -1077,7 +1069,7 @@ class WP_Media_Functions {
 				$domain .= ':' . $parsed['port'];
 			}
 
-			if ( $_SERVER['HTTP_HOST'] === $domain ) {
+			if ( $request_server['HTTP_HOST'] === $domain ) {
 				$image_baseurl = WP_Link_Template_Functions::set_url_scheme( $image_baseurl, 'https' );
 			}
 		}
@@ -1402,7 +1394,7 @@ class WP_Media_Functions {
 			}
 		}
 
-		$srcset = WP_Media_Functions::wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id );
+		$srcset = \wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id );
 
 		if ( $srcset ) {
 			// Check if there is already a 'sizes' attribute.
@@ -1669,7 +1661,7 @@ class WP_Media_Functions {
 		 * This must occur before the conditional check below so that even images
 		 * that are ineligible for being lazy-loaded are considered.
 		 */
-		$optimization_attrs = WP_Media_Functions::wp_get_loading_optimization_attributes(
+		$optimization_attrs = \wp_get_loading_optimization_attributes(
 			'img',
 			array(
 				'src'           => $src,
@@ -1865,7 +1857,7 @@ class WP_Media_Functions {
 		 * Get loading attribute value to use. This must occur before the conditional check below so that even iframes that
 		 * are ineligible for being lazy-loaded are considered.
 		 */
-		$optimization_attrs = WP_Media_Functions::wp_get_loading_optimization_attributes(
+		$optimization_attrs = \wp_get_loading_optimization_attributes(
 			'iframe',
 			array(
 				/*
@@ -2609,8 +2601,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_video_shortcode() */
-	public static function wp_video_shortcode( $attr, $content = '' ) {
-		global $content_width;
+	public static function wp_video_shortcode( &$content_width, $attr, $content = '' ) {
 		$post_id = \get_post() ? WP_Post_Template_Functions::get_the_ID() : 0;
 
 		static $instance = 0;
@@ -3111,7 +3102,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_plupload_default_settings() */
-	public static function wp_plupload_default_settings() {
+	public static function wp_plupload_default_settings( &$request_server ) {
 		$wp_scripts = \wp_scripts();
 
 		$data = $wp_scripts->get_data( 'wp-plupload', 'data' );
@@ -3145,8 +3136,8 @@ class WP_Media_Functions {
 		 * See #29602.
 		 */
 		if ( WP_Vars_Functions::wp_is_mobile()
-			&& str_contains( $_SERVER['HTTP_USER_AGENT'], 'OS 7_' )
-			&& str_contains( $_SERVER['HTTP_USER_AGENT'], 'like Mac OS X' )
+			&& str_contains( $request_server['HTTP_USER_AGENT'], 'OS 7_' )
+			&& str_contains( $request_server['HTTP_USER_AGENT'], 'like Mac OS X' )
 		) {
 			$defaults['multi_selection'] = false;
 		}
@@ -3353,7 +3344,7 @@ class WP_Media_Functions {
 					 * We have the actual image size, but might need to further constrain it if content_width is narrower.
 					 * Thumbnail, medium, and full sizes are also checked against the site's height/width options.
 					 */
-					list( $width, $height ) = WP_Media_Functions::image_constrain_size_for_editor( $size_meta['width'], $size_meta['height'], $size, 'edit' );
+					list( $width, $height ) = \image_constrain_size_for_editor( $size_meta['width'], $size_meta['height'], $size, 'edit' );
 
 					$sizes[ $size ] = array(
 						'height'      => $height,
@@ -3748,9 +3739,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see attachment_url_to_postid() */
-	public static function attachment_url_to_postid( $url ) {
-		global $wpdb;
-
+	public static function attachment_url_to_postid( &$wpdb, $url ) {
 		/**
 		 * Filters the attachment ID to allow short-circuit the function.
 		 *
@@ -3905,9 +3894,9 @@ class WP_Media_Functions {
 	/** @see _wp_add_additional_image_sizes() */
 	public static function _wp_add_additional_image_sizes() {
 		// 2x medium_large size.
-		WP_Media_Functions::add_image_size( '1536x1536', 1536, 1536 );
+		\add_image_size( '1536x1536', 1536, 1536 );
 		// 2x large size.
-		WP_Media_Functions::add_image_size( '2048x2048', 2048, 2048 );
+		\add_image_size( '2048x2048', 2048, 2048 );
 	}
 
 	/** @see wp_show_heic_upload_error() */
@@ -3975,9 +3964,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_get_loading_optimization_attributes() */
-	public static function wp_get_loading_optimization_attributes( $tag_name, $attr, $context ) {
-		global $wp_query;
-
+	public static function wp_get_loading_optimization_attributes( &$wp_query, $tag_name, $attr, $context ) {
 		/**
 		 * Filters whether to short-circuit loading optimization attributes.
 		 *
@@ -4349,9 +4336,9 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_is_client_side_media_processing_enabled() */
-	public static function wp_is_client_side_media_processing_enabled(): bool {
+	public static function wp_is_client_side_media_processing_enabled( &$request_server ): bool {
 		// This is due to SharedArrayBuffer requiring a secure context.
-		$host    = strtolower( (string) strtok( $_SERVER['HTTP_HOST'] ?? '', ':' ) );
+		$host    = strtolower( (string) strtok( $request_server['HTTP_HOST'] ?? '', ':' ) );
 		$enabled = ( WP_Load_Functions::is_ssl() || 'localhost' === $host || str_ends_with( $host, '.localhost' ) );
 
 		/**
@@ -4366,7 +4353,7 @@ class WP_Media_Functions {
 
 	/** @see wp_set_client_side_media_processing_flag() */
 	public static function wp_set_client_side_media_processing_flag(): void {
-		if ( ! WP_Media_Functions::wp_is_client_side_media_processing_enabled() ) {
+		if ( ! \wp_is_client_side_media_processing_enabled() ) {
 			return;
 		}
 
@@ -4378,11 +4365,11 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_get_chromium_major_version() */
-	public static function wp_get_chromium_major_version(): ?int {
-		if ( empty( $_SERVER['HTTP_USER_AGENT'] ) ) {
+	public static function wp_get_chromium_major_version( &$request_server ): ?int {
+		if ( empty( $request_server['HTTP_USER_AGENT'] ) ) {
 			return null;
 		}
-		if ( preg_match( '#Chrome/(\d+)#', $_SERVER['HTTP_USER_AGENT'], $matches ) ) {
+		if ( preg_match( '#Chrome/(\d+)#', $request_server['HTTP_USER_AGENT'], $matches ) ) {
 			return (int) $matches[1];
 		}
 		return null;
@@ -4390,14 +4377,14 @@ class WP_Media_Functions {
 
 	/** @see wp_is_document_isolation_policy_supported() */
 	public static function wp_is_document_isolation_policy_supported(): bool {
-		$chromium_version = WP_Media_Functions::wp_get_chromium_major_version();
+		$chromium_version = \wp_get_chromium_major_version();
 
 		return null !== $chromium_version && $chromium_version >= 137;
 	}
 
 	/** @see wp_set_up_cross_origin_isolation() */
-	public static function wp_set_up_cross_origin_isolation(): bool {
-		if ( ! WP_Media_Functions::wp_is_client_side_media_processing_enabled() ) {
+	public static function wp_set_up_cross_origin_isolation( &$pagenow, &$request_get, &$request_server, &$_wp_cross_origin_isolated ): bool {
+		if ( ! WP_Media_Functions::wp_is_client_side_media_processing_enabled( $request_server ) ) {
 			return false;
 		}
 
@@ -4407,7 +4394,7 @@ class WP_Media_Functions {
 			return false;
 		}
 
-		$is_media_screen = 'media' === $screen->id || ( 'upload' === $screen->id && 'grid' === WP_Media_Functions::wp_get_media_library_mode() );
+		$is_media_screen = 'media' === $screen->id || ( 'upload' === $screen->id && 'grid' === WP_Media_Functions::wp_get_media_library_mode( $request_get ) );
 
 		if (
 			! $is_media_screen &&
@@ -4427,10 +4414,8 @@ class WP_Media_Functions {
 		 * working if the header set-up is ever moved to an earlier hook (such as
 		 * admin_init) where the screen is not yet available.
 		 */
-		global $pagenow;
-
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( 'site-editor.php' === $pagenow && ! WP_Theme_Functions::wp_is_block_theme() && ( ! isset( $_GET['p'] ) || '/' === $_GET['p'] ) ) {
+		if ( 'site-editor.php' === $pagenow && ! WP_Theme_Functions::wp_is_block_theme() && ( ! isset( $request_get['p'] ) || '/' === $request_get['p'] ) ) {
 			return false;
 		}
 
@@ -4439,7 +4424,7 @@ class WP_Media_Functions {
 		 * DIP isolates the document into its own agent cluster,
 		 * which blocks same-origin iframe access that these editors rely on.
 		 */
-		if ( ! $is_media_screen && isset( $_GET['action'] ) && 'edit' !== $_GET['action'] ) {
+		if ( ! $is_media_screen && isset( $request_get['action'] ) && 'edit' !== $request_get['action'] ) {
 			return false;
 		}
 
@@ -4448,17 +4433,17 @@ class WP_Media_Functions {
 			return false;
 		}
 
-		return WP_Media_Functions::wp_send_document_isolation_policy_header();
+		return WP_Media_Functions::wp_send_document_isolation_policy_header( $_wp_cross_origin_isolated );
 	}
 
 	/** @see wp_get_media_library_mode() */
-	public static function wp_get_media_library_mode(): string {
+	public static function wp_get_media_library_mode( &$request_get ): string {
 		$valid_modes = array( 'grid', 'list' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['mode'] ) && in_array( $_GET['mode'], $valid_modes, true ) ) {
+		if ( isset( $request_get['mode'] ) && in_array( $request_get['mode'], $valid_modes, true ) ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			return $_GET['mode'];
+			return $request_get['mode'];
 		}
 
 		$mode = \get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() );
@@ -4534,9 +4519,9 @@ class WP_Media_Functions {
 	/** @see _wp_enqueue_media_upload_pipeline_script() */
 	public static function _wp_enqueue_media_upload_pipeline_script( string $handle ): void {
 		if (
-			! WP_Media_Functions::wp_is_client_side_media_processing_enabled() ||
+			! \wp_is_client_side_media_processing_enabled() ||
 			! WP_Media_Functions::wp_is_document_isolation_policy_supported() ||
-			! WP_Media_Functions::wp_is_cross_origin_isolated_request()
+			! \wp_is_cross_origin_isolated_request()
 		) {
 			return;
 		}
@@ -4581,9 +4566,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_send_document_isolation_policy_header() */
-	public static function wp_send_document_isolation_policy_header(): bool {
-		global $_wp_cross_origin_isolated;
-
+	public static function wp_send_document_isolation_policy_header( &$_wp_cross_origin_isolated ): bool {
 		if ( headers_sent() || ! WP_Media_Functions::wp_is_document_isolation_policy_supported() ) {
 			return false;
 		}
@@ -4596,9 +4579,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_is_cross_origin_isolated_request() */
-	public static function wp_is_cross_origin_isolated_request(): bool {
-		global $_wp_cross_origin_isolated;
-
+	public static function wp_is_cross_origin_isolated_request( &$_wp_cross_origin_isolated ): bool {
 		return true === $_wp_cross_origin_isolated;
 	}
 
@@ -4653,8 +4634,7 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_playlist_shortcode() */
-	public static function wp_playlist_shortcode( $attr ) {
-		global $content_width;
+	public static function wp_playlist_shortcode( &$content_width, $attr ) {
 		$post = \get_post();
 
 		static $instance = 0;
@@ -4978,13 +4958,11 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_enqueue_media() */
-	public static function wp_enqueue_media( $args = array() ) {
+	public static function wp_enqueue_media( &$content_width, &$wpdb, &$wp_locale, &$request_server, $args = array() ) {
 		// Enqueue me just once per page, please.
 		if ( WP_Plugin_Functions::did_action( 'wp_enqueue_media' ) ) {
 			return;
 		}
-
-		global $content_width, $wpdb, $wp_locale;
 
 		$defaults = array(
 			'post' => null,
@@ -5368,7 +5346,7 @@ class WP_Media_Functions {
 		}
 		// Prefetched for the block editor by wp_prefetch_admin_assets(), which needs updating if this changes.
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'imgareaselect' );
-		WP_Media_Functions::wp_plupload_default_settings();
+		WP_Media_Functions::wp_plupload_default_settings( $request_server );
 
 		WP_Media_Template_Functions::register_legacy_functions();
 		WP_Plugin_Functions::add_action( 'admin_footer', 'wp_print_media_templates' );

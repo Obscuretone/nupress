@@ -87,7 +87,7 @@ if ( ! $thumbnail_support && 'attachment' === $post_type && $post->post_mime_typ
 
 if ( $thumbnail_support ) {
 	WP_General_Template_Functions::add_thickbox();
-	WP_Media_Functions::wp_enqueue_media( array( 'post' => $post->ID ) );
+	\wp_enqueue_media( array( 'post' => $post->ID ) );
 }
 
 // Add the local autosave notice HTML.

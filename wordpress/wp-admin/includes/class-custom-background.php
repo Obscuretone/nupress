@@ -118,7 +118,7 @@ class Custom_Background {
 			'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 		);
 
-		WP_Media_Functions::wp_enqueue_media();
+		\wp_enqueue_media();
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'custom-background' );
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-color-picker' );
 	}

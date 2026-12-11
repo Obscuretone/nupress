@@ -404,7 +404,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 * @since 4.8.0
 	 */
 	public function enqueue_admin_scripts() {
-		WP_Media_Functions::wp_enqueue_media();
+		\wp_enqueue_media();
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-widgets' );
 	}
 

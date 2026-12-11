@@ -56,7 +56,7 @@ class WP_Customize_Upload_Control extends WP_Customize_Media_Control {
 		$value = $this->value();
 		if ( $value ) {
 			// Get the attachment model for the existing file.
-			$attachment_id = WP_Media_Functions::attachment_url_to_postid( $value );
+			$attachment_id = \attachment_url_to_postid( $value );
 			if ( $attachment_id ) {
 				$this->json['attachment'] = WP_Media_Functions::wp_prepare_attachment_for_js( $attachment_id );
 			}

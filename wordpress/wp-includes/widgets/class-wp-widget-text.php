@@ -433,7 +433,7 @@ class WP_Widget_Text extends WP_Widget {
 	 */
 	public function enqueue_admin_scripts() {
 		WP_General_Template_Functions::wp_enqueue_editor();
-		WP_Media_Functions::wp_enqueue_media();
+		\wp_enqueue_media();
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'text-widgets' );
 		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'text-widgets', sprintf( 'wp.textWidgets.idBases.push( %s );', WP_Functions_Functions::wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) );
 		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'text-widgets', 'wp.textWidgets.init();', 'after' );

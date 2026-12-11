@@ -70,7 +70,7 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 	 * @since 3.9.0
 	 */
 	public function enqueue() {
-		WP_Media_Functions::wp_enqueue_media();
+		\wp_enqueue_media();
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-views' );
 
 		$this->prepare_control();

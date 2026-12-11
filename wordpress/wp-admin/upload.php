@@ -138,7 +138,7 @@ if ( isset( $_GET['mode'] ) && in_array( $_GET['mode'], $modes, true ) ) {
 }
 
 if ( 'grid' === $mode ) {
-	WP_Media_Functions::wp_enqueue_media();
+	\wp_enqueue_media();
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-grid' );
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media' );
 
