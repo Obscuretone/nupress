@@ -31,11 +31,11 @@ final class WP_Block_Type_Registry {
 	private static $instance = null;
 
 	/** @var callable Factory for validated registrations. */
-	private $create_type = array( WP_Block_Factory::class, 'create_type' );
+	private $create_type;
 
 	/** @param callable|null $create_type Factory for validated registrations. */
 	public function __construct( ?callable $create_type = null ) {
-		$this->create_type = $create_type ?? $this->create_type;
+		$this->create_type = $create_type ?? array( WP_Block_Factory::class, 'create_type' );
 	}
 
 	/**
@@ -182,6 +182,9 @@ final class WP_Block_Type_Registry {
 	}
 
 	public function __wakeup() {
+		// Restore the default factory without trusting serialized callbacks.
+		$this->__construct();
+
 		if ( ! $this->registered_block_types ) {
 			return;
 		}

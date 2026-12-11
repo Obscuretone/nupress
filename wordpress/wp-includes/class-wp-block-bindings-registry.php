@@ -45,11 +45,11 @@ final class WP_Block_Bindings_Registry {
 	);
 
 	/** @var callable Factory for validated registrations. */
-	private $create_source = array( WP_Block_Factory::class, 'create_binding_source' );
+	private $create_source;
 
 	/** @param callable|null $create_source Factory for validated registrations. */
 	public function __construct( ?callable $create_source = null ) {
-		$this->create_source = $create_source ?? $this->create_source;
+		$this->create_source = $create_source ?? array( WP_Block_Factory::class, 'create_binding_source' );
 	}
 
 	/**
@@ -256,6 +256,9 @@ final class WP_Block_Bindings_Registry {
 	 * @since 6.5.0
 	 */
 	public function __wakeup() {
+		// Restore the default factory without trusting serialized callbacks.
+		$this->__construct();
+
 		if ( ! $this->sources ) {
 			return;
 		}

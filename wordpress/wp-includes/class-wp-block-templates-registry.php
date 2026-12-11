@@ -33,13 +33,14 @@ final class WP_Block_Templates_Registry {
 	 *
 	 * @since 6.7.0
 	 *
-	 * @param string $template_name Template name including namespace.
-	 * @param array  $args          Optional. Array of template arguments.
+	 * @param string        $template_name   Template name including namespace.
+	 * @param array         $args            Optional. Array of template arguments.
+	 * @param callable|null $create_template Optional factory for the registered template.
 	 * @return WP_Block_Template|WP_Error The registered template on success, or WP_Error on failure.
 	 *
 	 * @phpstan-param lowercase-string&non-falsy-string $template_name
 	 */
-	public function register( $template_name, $args = array() ) {
+	public function register( $template_name, $args = array(), ?callable $create_template = null ) {
 
 		$template = null;
 
@@ -72,7 +73,8 @@ final class WP_Block_Templates_Registry {
 			list( $plugin, $slug )  = explode( '//', $template_name );
 			$default_template_types = WP_Block_Template_Utils_Functions::get_default_block_template_types();
 
-			$template              = new WP_Block_Template();
+			$create_template      ??= array( WP_Block_Template_Factory::class, 'create_template' );
+			$template              = $create_template();
 			$template->id          = $theme_name . '//' . $slug;
 			$template->theme       = $theme_name;
 			$template->plugin      = $plugin;
