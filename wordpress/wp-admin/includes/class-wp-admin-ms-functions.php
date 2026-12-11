@@ -7,7 +7,7 @@
 
 class WP_Admin_MS_Functions {
 	/** @see check_upload_size() */
-	public static function check_upload_size( $file ) {
+	public static function check_upload_size( &$request_post, $file ) {
 		if ( WP_Option_Functions::get_site_option( 'upload_space_check_disabled' ) ) {
 			return $file;
 		}
@@ -37,7 +37,7 @@ class WP_Admin_MS_Functions {
 			$file['error'] = __( 'You have used your space quota. Please delete files before uploading.' );
 		}
 
-		if ( $file['error'] > 0 && ! isset( $_POST['html-upload'] ) && ! WP_Load_Functions::wp_doing_ajax() ) {
+		if ( $file['error'] > 0 && ! isset( $request_post['html-upload'] ) && ! WP_Load_Functions::wp_doing_ajax() ) {
 			WP_Functions_Functions::wp_die( $file['error'] . ' <a href="javascript:history.go(-1)">' . __( 'Back' ) . '</a>' );
 		}
 
@@ -110,9 +110,7 @@ class WP_Admin_MS_Functions {
 	}
 
 	/** @see wpmu_delete_user() */
-	public static function wpmu_delete_user( $id ) {
-		global $wpdb;
-
+	public static function wpmu_delete_user( &$wpdb, $id ) {
 		if ( ! is_numeric( $id ) ) {
 			return false;
 		}
@@ -576,9 +574,7 @@ class WP_Admin_MS_Functions {
 	}
 
 	/** @see site_admin_notice() */
-	public static function site_admin_notice() {
-		global $wp_db_version, $pagenow;
-
+	public static function site_admin_notice( &$wp_db_version, &$pagenow ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upgrade_network' ) ) {
 			return false;
 		}
@@ -714,9 +710,7 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 	}
 
 	/** @see confirm_delete_users() */
-	public static function confirm_delete_users( $users ) {
-		global $wpdb;
-
+	public static function confirm_delete_users( &$wpdb, $users ) {
 		$current_user = wp_get_current_user();
 		if ( ! is_array( $users ) || empty( $users ) ) {
 			return false;
@@ -926,7 +920,7 @@ jQuery( function($) {
 	}
 
 	/** @see network_edit_site_nav() */
-	public static function network_edit_site_nav( $args = array() ) {
+	public static function network_edit_site_nav( &$request_get, &$wp_dependency_pagenow, $args = array() ) {
 
 		/**
 		 * Filters the links that appear on site-editing network pages.
@@ -977,7 +971,7 @@ jQuery( function($) {
 		$parsed_args = WP_Functions_Functions::wp_parse_args(
 			$args,
 			array(
-				'blog_id'  => isset( $_GET['blog_id'] ) ? (int) $_GET['blog_id'] : 0,
+				'blog_id'  => isset( $request_get['blog_id'] ) ? (int) $request_get['blog_id'] : 0,
 				'links'    => $links,
 				'selected' => 'site-info',
 			)
@@ -1001,7 +995,7 @@ jQuery( function($) {
 			$aria_current = '';
 
 			// Selected is set by the parent OR assumed by the $pagenow global.
-			if ( $parsed_args['selected'] === $link_id || $link['url'] === $GLOBALS['pagenow'] ) {
+			if ( $parsed_args['selected'] === $link_id || $link['url'] === $wp_dependency_pagenow ) {
 				$classes[]    = 'nav-tab-active';
 				$aria_current = ' aria-current="page"';
 			}
@@ -1074,7 +1068,7 @@ jQuery( function($) {
 		 * @return array The `$_FILES` array element with 'error' key set if file exceeds quota. 'error' is empty otherwise.
 		 */
 		function check_upload_size( $file ) {
-			return WP_Admin_MS_Functions::check_upload_size( $file );
+			return WP_Admin_MS_Functions::check_upload_size( $_POST, $file );
 		}
 
 		/**
@@ -1108,7 +1102,9 @@ jQuery( function($) {
 		 * @return bool True if the user was deleted, false otherwise.
 		 */
 		function wpmu_delete_user( $id ) {
-			return WP_Admin_MS_Functions::wpmu_delete_user( $id );
+			global $wpdb;
+
+			return WP_Admin_MS_Functions::wpmu_delete_user( $wpdb, $id );
 		}
 
 		/**
@@ -1227,7 +1223,9 @@ jQuery( function($) {
 		 * @return void|false Void on success. False if the current user is not a super admin.
 		 */
 		function site_admin_notice() {
-			return WP_Admin_MS_Functions::site_admin_notice();
+			global $wp_db_version, $pagenow;
+
+			return WP_Admin_MS_Functions::site_admin_notice( $wp_db_version, $pagenow );
 		}
 
 		/**
@@ -1291,7 +1289,9 @@ jQuery( function($) {
 		 * @return bool
 		 */
 		function confirm_delete_users( $users ) {
-			return WP_Admin_MS_Functions::confirm_delete_users( $users );
+			global $wpdb;
+
+			return WP_Admin_MS_Functions::confirm_delete_users( $wpdb, $users );
 		}
 
 		/**
@@ -1319,7 +1319,9 @@ jQuery( function($) {
 		 * }
 		 */
 		function network_edit_site_nav( $args = array() ) {
-			return WP_Admin_MS_Functions::network_edit_site_nav( $args );
+			global $pagenow;
+
+			return WP_Admin_MS_Functions::network_edit_site_nav( $_GET, $pagenow, $args );
 		}
 
 		/**

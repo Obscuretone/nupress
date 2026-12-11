@@ -246,7 +246,7 @@ var current_site_id = <?php echo WP_Load_Functions::absint( $id ); ?>;
 <p class="edit-site-actions"><a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $id, '/' ) ); ?>"><?php _e( 'Visit' ); ?></a> | <a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_admin_url( $id ) ); ?>"><?php _e( 'Dashboard' ); ?></a></p>
 <?php
 
-WP_Admin_MS_Functions::network_edit_site_nav(
+\network_edit_site_nav(
 	array(
 		'blog_id'  => $id,
 		'selected' => 'site-users',

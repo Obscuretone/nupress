@@ -96,7 +96,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 <?php
 
-WP_Admin_MS_Functions::network_edit_site_nav(
+\network_edit_site_nav(
 	array(
 		'blog_id'  => $id,
 		'selected' => 'site-settings',

@@ -37,7 +37,7 @@ if ( isset( $_GET['action'] ) ) {
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 
 				echo '<div class="wrap">';
-				WP_Admin_MS_Functions::confirm_delete_users( $_POST['allusers'] );
+				\confirm_delete_users( $_POST['allusers'] );
 				echo '</div>';
 
 				require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -73,7 +73,7 @@ if ( isset( $_GET['action'] ) ) {
 								require_once ABSPATH . 'wp-admin/admin-header.php';
 
 								echo '<div class="wrap">';
-								WP_Admin_MS_Functions::confirm_delete_users( $allusers );
+								\confirm_delete_users( $allusers );
 								echo '</div>';
 
 								require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -238,7 +238,7 @@ if ( isset( $_GET['action'] ) ) {
 					if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
 						continue;
 					}
-					WP_Admin_MS_Functions::wpmu_delete_user( $id );
+					\wpmu_delete_user( $id );
 					++$i;
 				}
 			}
