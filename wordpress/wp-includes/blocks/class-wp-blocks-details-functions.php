@@ -7,7 +7,9 @@
 
 class WP_Blocks_Details_Functions {
 	/** @see block_core_details_set_img_fetchpriority_low() */
-	public static function block_core_details_set_img_fetchpriority_low( $block_content, array $block ): string {
+	public static function block_core_details_set_img_fetchpriority_low( $block_content, array $block, ?callable $create_processor = null ): string {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( ! is_string( $block_content ) ) {
 			return '';
 		}
@@ -17,7 +19,7 @@ class WP_Blocks_Details_Functions {
 			return $block_content;
 		}
 
-		$tags = new WP_HTML_Tag_Processor( $block_content );
+		$tags = $create_processor( $block_content );
 		while ( $tags->next_tag( 'IMG' ) ) {
 			$tags->set_attribute( 'fetchpriority', 'low' );
 		}

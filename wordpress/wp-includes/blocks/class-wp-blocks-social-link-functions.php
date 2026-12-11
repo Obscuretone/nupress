@@ -7,7 +7,9 @@
 
 class WP_Blocks_Social_Link_Functions {
 	/** @see render_block_core_social_link() */
-	public static function render_block_core_social_link( $attributes, $content, $block ) {
+	public static function render_block_core_social_link( $attributes, $content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$open_in_new_tab = $block->context['openInNewTab'] ?? false;
 
 		$label_attr = $attributes['label'] ?? null;
@@ -60,7 +62,7 @@ class WP_Blocks_Social_Link_Functions {
 		$link .= '<span class="wp-block-social-link-label' . ( $show_labels ? '' : ' screen-reader-text' ) . '">' . WP_Formatting_Functions::esc_html( $text ) . '</span>';
 		$link .= '</a></li>';
 
-		$processor = new WP_HTML_Tag_Processor( $link );
+		$processor = $create_processor( $link );
 		$processor->next_tag( 'a' );
 		if ( $open_in_new_tab ) {
 			$processor->set_attribute( 'rel', trim( $rel . ' noopener nofollow' ) );

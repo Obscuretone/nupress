@@ -7,8 +7,10 @@
 
 class WP_Blocks_Button_Functions {
 	/** @see render_block_core_button() */
-	public static function render_block_core_button( $attributes, $content ) {
-		$p = new WP_HTML_Tag_Processor( $content );
+	public static function render_block_core_button( $attributes, $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
+		$p = $create_processor( $content );
 
 		/*
 		 * The button block can render an `<a>` or `<button>` and also has a
@@ -76,7 +78,7 @@ class WP_Blocks_Button_Functions {
 			$styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'background' => $background_styles ) );
 
 			if ( ! empty( $styles['css'] ) ) {
-				$processor = new WP_HTML_Tag_Processor( $content );
+				$processor = $create_processor( $content );
 				while ( $processor->next_tag() ) {
 					if ( $tag !== $processor->get_tag() ) {
 						continue;
@@ -131,7 +133,7 @@ class WP_Blocks_Button_Functions {
 
 			$is_percentage = str_ends_with( $resolved_width, '%' );
 
-			$processor = new WP_HTML_Tag_Processor( $content );
+			$processor = $create_processor( $content );
 			// Target the outer wrapper div.
 			if ( $processor->next_tag( array( 'class_name' => 'wp-block-button' ) ) ) {
 				$processor->add_class( 'has-custom-width' );

@@ -147,13 +147,15 @@ class WP_Blocks_Image_Functions {
 	}
 
 	/** @see block_core_image_render_lightbox() */
-	public static function block_core_image_render_lightbox( $block_content, array $block, WP_Block $block_instance ) {
+	public static function block_core_image_render_lightbox( $block_content, array $block, WP_Block $block_instance, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		/*
 		 * If there's no IMG tag in the block then return the given block content
 		 * as-is. There's nothing that this code can knowingly modify to add the
 		 * lightbox behavior.
 		 */
-		$processor = new WP_HTML_Tag_Processor( $block_content );
+		$processor = $create_processor( $block_content );
 
 		if ( $processor->next_tag( 'figure' ) ) {
 			$processor->set_bookmark( 'figure' );

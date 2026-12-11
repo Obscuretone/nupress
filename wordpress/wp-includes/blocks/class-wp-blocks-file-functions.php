@@ -7,7 +7,9 @@
 
 class WP_Blocks_File_Functions {
 	/** @see render_block_core_file() */
-	public static function render_block_core_file( $attributes, $content ) {
+	public static function render_block_core_file( $attributes, $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( empty( $attributes['displayPreview'] ) ) {
 			return $content;
 		}
@@ -15,7 +17,7 @@ class WP_Blocks_File_Functions {
 		// If it's interactive, enqueue the script module and add the directives.
 		WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/file/view' );
 
-		$processor = new WP_HTML_Tag_Processor( $content );
+		$processor = $create_processor( $content );
 		if ( $processor->next_tag() ) {
 			$processor->set_attribute( 'data-wp-interactive', 'core/file' );
 		}

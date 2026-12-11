@@ -7,12 +7,14 @@
 
 class WP_Blocks_Accordion_Item_Functions {
 	/** @see block_core_accordion_item_render() */
-	public static function block_core_accordion_item_render( array $attributes, string $content ): string {
+	public static function block_core_accordion_item_render( array $attributes, string $content, ?callable $create_processor = null ): string {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( '' === $content ) {
 			return $content;
 		}
 
-		$p         = new WP_HTML_Tag_Processor( $content );
+		$p         = $create_processor( $content );
 		$unique_id = WP_Functions_Functions::wp_unique_id( 'accordion-item-' );
 
 		// Initialize the state of the item on the server using a closure,
@@ -58,7 +60,7 @@ class WP_Blocks_Accordion_Item_Functions {
 		 * prevent the image from not being available when the item is expanded.
 		 */
 		if ( ! $attributes['openByDefault'] ) {
-			$processor = new WP_HTML_Tag_Processor( $content );
+			$processor = $create_processor( $content );
 			while ( $processor->next_tag( 'IMG' ) ) {
 				$processor->set_attribute( 'fetchpriority', 'low' );
 			}

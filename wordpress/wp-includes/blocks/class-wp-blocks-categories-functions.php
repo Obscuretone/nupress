@@ -7,7 +7,9 @@
 
 class WP_Blocks_Categories_Functions {
 	/** @see render_block_core_categories() */
-	public static function render_block_core_categories( $attributes, $content, $block ) {
+	public static function render_block_core_categories( $attributes, $content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		static $block_id = 0;
 		++$block_id;
 
@@ -69,7 +71,7 @@ class WP_Blocks_Categories_Functions {
 			$type           = 'list';
 
 			if ( ! empty( $block->context['enhancedPagination'] ) ) {
-				$p = new WP_HTML_Tag_Processor( $items_markup );
+				$p = $create_processor( $items_markup );
 				while ( $p->next_tag( 'a' ) ) {
 					$p->set_attribute( 'data-wp-on--click', 'core/query::actions.navigate' );
 				}

@@ -7,12 +7,14 @@
 
 class WP_Blocks_Accordion_Functions {
 	/** @see render_block_core_accordion() */
-	public static function render_block_core_accordion( $attributes, $content ) {
+	public static function render_block_core_accordion( $attributes, $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( ! $content ) {
 			return $content;
 		}
 
-		$p         = new WP_HTML_Tag_Processor( $content );
+		$p         = $create_processor( $content );
 		$autoclose = $attributes['autoclose'] ? 'true' : 'false';
 
 		if ( $p->next_tag( array( 'class_name' => 'wp-block-accordion' ) ) ) {

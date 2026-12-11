@@ -7,12 +7,14 @@
 
 class WP_Blocks_Heading_Functions {
 	/** @see block_core_heading_render() */
-	public static function block_core_heading_render( $attributes, $content ) {
+	public static function block_core_heading_render( $attributes, $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( ! $content ) {
 			return $content;
 		}
 
-		$p = new WP_HTML_Tag_Processor( $content );
+		$p = $create_processor( $content );
 
 		$header_tags = array( 'H1', 'H2', 'H3', 'H4', 'H5', 'H6' );
 		while ( $p->next_tag() ) {

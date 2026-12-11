@@ -7,7 +7,9 @@
 
 class WP_Blocks_Icon_Functions {
 	/** @see render_block_core_icon() */
-	public static function render_block_core_icon( $attributes ) {
+	public static function render_block_core_icon( $attributes, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( empty( $attributes['icon'] ) || ! is_string( $attributes['icon'] ) ) {
 			return;
 		}
@@ -119,7 +121,7 @@ class WP_Blocks_Icon_Functions {
 			return;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( $svg );
+		$processor = $create_processor( $svg );
 		if ( $processor->next_tag( 'svg' ) ) {
 			if ( ! empty( $styles['css'] ) ) {
 				// Merge with the SVG's intrinsic style (e.g. `fill: none` on

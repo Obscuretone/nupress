@@ -7,7 +7,9 @@
 
 class WP_Blocks_Search_Functions {
 	/** @see render_block_core_search() */
-	public static function render_block_core_search( $attributes ) {
+	public static function render_block_core_search( $attributes, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		// Older versions of the Search block defaulted the label and buttonText
 		// attributes to `__( 'Search' )` meaning that many posts contain `<!--
 		// wp:search /-->`. Support these by defaulting an undefined label and
@@ -41,7 +43,7 @@ class WP_Blocks_Search_Functions {
 		$open_by_default = false;
 
 		$label_inner_html = empty( $attributes['label'] ) ? __( 'Search' ) : WP_Kses_Functions::wp_kses_post( $attributes['label'] );
-		$label            = new WP_HTML_Tag_Processor( sprintf( '<label %1$s>%2$s</label>', $inline_styles['label'], $label_inner_html ) );
+		$label            = $create_processor( sprintf( '<label %1$s>%2$s</label>', $inline_styles['label'], $label_inner_html ) );
 		if ( $label->next_tag() ) {
 			$label->set_attribute( 'for', $input_id );
 			$label->add_class( 'wp-block-search__label' );
@@ -54,7 +56,7 @@ class WP_Blocks_Search_Functions {
 			}
 		}
 
-		$input         = new WP_HTML_Tag_Processor( sprintf( '<input type="search" name="s" required %s/>', $inline_styles['input'] ) );
+		$input         = $create_processor( sprintf( '<input type="search" name="s" required %s/>', $inline_styles['input'] ) );
 		$input_classes = array( 'wp-block-search__input' );
 		if ( ! $is_button_inside && ! empty( $border_color_classes ) ) {
 			$input_classes[] = $border_color_classes;
@@ -123,7 +125,7 @@ class WP_Blocks_Search_Functions {
 
 			// Include the button element class.
 			$button_classes[] = WP_Theme_Functions::wp_theme_get_element_class_name( 'button' );
-			$button           = new WP_HTML_Tag_Processor( sprintf( '<button type="submit" %s>%s</button>', $inline_styles['button'], $button_internal_markup ) );
+			$button           = $create_processor( sprintf( '<button type="submit" %s>%s</button>', $inline_styles['button'], $button_internal_markup ) );
 
 			if ( $button->next_tag() ) {
 				$button->add_class( implode( ' ', $button_classes ) );

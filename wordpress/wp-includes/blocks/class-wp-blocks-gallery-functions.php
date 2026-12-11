@@ -348,7 +348,9 @@ class WP_Blocks_Gallery_Functions {
 	}
 
 	/** @see block_core_gallery_render() */
-	public static function block_core_gallery_render( $attributes, $content, $block ) {
+	public static function block_core_gallery_render( $attributes, $content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		/*
 		 * Reads global styles once per request. wp_get_global_styles() has no cache
 		 * of its own, so without this static each gallery would merge the theme.json
@@ -433,7 +435,7 @@ class WP_Blocks_Gallery_Functions {
 			$content = sprintf( '<figure %s>%s%s</figure>', $wrapper_attributes, $images_markup, $content );
 		}
 
-		$processed_content = new WP_HTML_Tag_Processor( $content );
+		$processed_content = $create_processor( $content );
 		$processed_content->next_tag();
 
 		$style_attr = is_array( $attributes['style'] ?? null )
@@ -625,7 +627,7 @@ class WP_Blocks_Gallery_Functions {
 		if ( ! empty( $image_ids ) ) {
 			$total          = count( $image_ids );
 			$lightbox_index = 0;
-			$processor      = new WP_HTML_Tag_Processor( $updated_content );
+			$processor      = $create_processor( $updated_content );
 			$processor->next_tag();
 			$processor->set_attribute( 'data-wp-interactive', 'core/gallery' );
 			$processor->set_attribute(

@@ -7,7 +7,9 @@
 
 class WP_Blocks_Media_Text_Functions {
 	/** @see render_block_core_media_text() */
-	public static function render_block_core_media_text( $attributes, $content ) {
+	public static function render_block_core_media_text( $attributes, $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( false === $attributes['useFeaturedImage'] ) {
 			return $content;
 		}
@@ -35,7 +37,7 @@ class WP_Blocks_Media_Text_Functions {
 			: '50% 50%';
 		$unique_id   = 'wp-block-media-text__media-' . WP_Functions_Functions::wp_unique_id();
 
-		$block_tag_processor = new WP_HTML_Tag_Processor( $content );
+		$block_tag_processor = $create_processor( $content );
 		$block_query         = array(
 			'tag_name'   => 'div',
 			'class_name' => 'wp-block-media-text',
@@ -51,7 +53,7 @@ class WP_Blocks_Media_Text_Functions {
 
 		$content = $block_tag_processor->get_updated_html();
 
-		$media_tag_processor   = new WP_HTML_Tag_Processor( $content );
+		$media_tag_processor   = $create_processor( $content );
 		$wrapping_figure_query = array(
 			'tag_name'   => 'figure',
 			'class_name' => 'wp-block-media-text__media',
@@ -86,7 +88,7 @@ class WP_Blocks_Media_Text_Functions {
 			$content
 		);
 
-		$image_tag_processor = new WP_HTML_Tag_Processor( $content );
+		$image_tag_processor = $create_processor( $content );
 		if ( $image_tag_processor->next_tag(
 			array(
 				'tag_name' => 'figure',

@@ -7,7 +7,9 @@
 
 class WP_Blocks_Site_Logo_Functions {
 	/** @see render_block_core_site_logo() */
-	public static function render_block_core_site_logo( $attributes ) {
+	public static function render_block_core_site_logo( $attributes, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$adjust_width_height_filter = static function ( $image ) use ( $attributes ) {
 			if ( empty( $attributes['width'] ) || empty( $image ) || ! $image[1] || ! $image[2] ) {
 				return $image;
@@ -34,7 +36,7 @@ class WP_Blocks_Site_Logo_Functions {
 		if ( $attributes['isLink'] && '_blank' === $attributes['linkTarget'] ) {
 			// Add the link target after the rel="home".
 			// Add an aria-label for informing that the page opens in a new tab.
-			$processor = new WP_HTML_Tag_Processor( $custom_logo );
+			$processor = $create_processor( $custom_logo );
 			$processor->next_tag( 'a' );
 			if ( 'home' === $processor->get_attribute( 'rel' ) ) {
 				$processor->set_attribute( 'aria-label', __( '(Home link, opens in a new tab)' ) );

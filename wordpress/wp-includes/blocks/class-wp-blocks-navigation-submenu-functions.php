@@ -30,7 +30,9 @@ class WP_Blocks_Navigation_Submenu_Functions {
 	}
 
 	/** @see render_block_core_navigation_submenu() */
-	public static function render_block_core_navigation_submenu( $attributes, $content, $block ) {
+	public static function render_block_core_navigation_submenu( $attributes, $content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		// Check if this navigation item should render based on post status.
 		if ( defined( 'IS_GUTENBERG_PLUGIN' ) && IS_GUTENBERG_PLUGIN ) {
 			$should_render = gutenberg_block_core_shared_navigation_item_should_render( $attributes, $block );
@@ -242,7 +244,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 			}
 
 			if ( strpos( $inner_blocks_html, 'current-menu-item' ) ) {
-				$tag_processor = new WP_HTML_Tag_Processor( $html );
+				$tag_processor = $create_processor( $html );
 				while ( $tag_processor->next_tag( array( 'class_name' => 'wp-block-navigation-item' ) ) ) {
 					$tag_processor->add_class( 'current-menu-ancestor' );
 				}

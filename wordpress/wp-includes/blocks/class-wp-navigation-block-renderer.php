@@ -187,7 +187,7 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block_List $inner_blocks The list of inner blocks.
 	 * @return string Returns the html for the inner blocks of the navigation block.
 	 */
-	private static function get_inner_blocks_html( $attributes, $inner_blocks ) {
+	private static function get_inner_blocks_html( $attributes, $inner_blocks, callable $create_processor ) {
 		$has_submenus   = static::has_submenus( $inner_blocks );
 		$is_interactive = static::is_interactive( $attributes, $inner_blocks );
 
@@ -211,7 +211,7 @@ class WP_Navigation_Block_Renderer {
 			if ( '' === $inner_block_markup ) {
 				continue;
 			}
-			$p            = new WP_HTML_Tag_Processor( $inner_block_markup );
+			$p            = $create_processor( $inner_block_markup );
 			$is_list_item = $p->next_tag( 'LI' );
 
 			if ( $is_list_item && ! $is_list_open ) {
@@ -236,7 +236,7 @@ class WP_Navigation_Block_Renderer {
 
 		// Add directives to the submenu if needed.
 		if ( $has_submenus && $is_interactive ) {
-			$tags              = new WP_HTML_Tag_Processor( $inner_blocks_html );
+			$tags              = $create_processor( $inner_blocks_html );
 			$inner_blocks_html = WP_Blocks_Navigation_Functions::block_core_navigation_add_directives_to_submenu( $tags, $attributes );
 		}
 
@@ -672,7 +672,7 @@ class WP_Navigation_Block_Renderer {
 	 * @param string        $inner_blocks_html The markup for the inner blocks.
 	 * @return string Returns the container markup.
 	 */
-	private static function get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html ) {
+	private static function get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, callable $create_processor ) {
 		$is_interactive  = static::is_interactive( $attributes, $inner_blocks );
 		$colors          = WP_Blocks_Navigation_Functions::block_core_navigation_build_css_colors( $attributes );
 		$modal_unique_id = WP_Functions_Functions::wp_unique_id( 'modal-' );
@@ -697,7 +697,7 @@ class WP_Navigation_Block_Renderer {
 			$has_custom_overlay_close_block = WP_Blocks_Navigation_Functions::block_core_navigation_overlay_html_has_close_block( $overlay_blocks_html );
 			// Add Interactivity API directives to the overlay close block if present.
 			if ( $has_custom_overlay_close_block && $is_interactive ) {
-				$tags                = new WP_HTML_Tag_Processor( $overlay_blocks_html );
+				$tags                = $create_processor( $overlay_blocks_html );
 				$overlay_blocks_html = WP_Blocks_Navigation_Functions::block_core_navigation_add_directives_to_overlay_close( $tags );
 			}
 			// Images in the overlay are hidden until the menu is opened. Pre-set
@@ -918,10 +918,10 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block_List $inner_blocks The list of inner blocks.
 	 * @return string Returns the navigation wrapper markup.
 	 */
-	private static function get_inner_block_markup( $attributes, $inner_blocks ) {
-		$inner_blocks_html = static::get_inner_blocks_html( $attributes, $inner_blocks );
+	private static function get_inner_block_markup( $attributes, $inner_blocks, callable $create_processor ) {
+		$inner_blocks_html = static::get_inner_blocks_html( $attributes, $inner_blocks, $create_processor );
 		if ( static::is_responsive( $attributes ) ) {
-			return static::get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html );
+			return static::get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, $create_processor );
 		}
 		return $inner_blocks_html;
 	}
@@ -965,7 +965,9 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block $block      The parsed block.
 	 * @return string Returns the navigation block markup.
 	 */
-	public static function render( $attributes, $content, $block ) {
+	public static function render( $attributes, $content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		/**
 		 * Deprecated:
 		 * The rgbTextColor and rgbBackgroundColor attributes
@@ -1006,7 +1008,7 @@ class WP_Navigation_Block_Renderer {
 			'<%1$s %2$s>%3$s</%1$s>',
 			$tag_name,
 			static::get_nav_attributes( $attributes, $inner_blocks ),
-			static::get_inner_block_markup( $attributes, $inner_blocks )
+			static::get_inner_block_markup( $attributes, $inner_blocks, $create_processor )
 		);
 	}
 }

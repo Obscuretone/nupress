@@ -7,7 +7,9 @@
 
 class WP_Blocks_Loginout_Functions {
 	/** @see render_block_core_loginout() */
-	public static function render_block_core_loginout( &$request_server, $attributes ) {
+	public static function render_block_core_loginout( &$request_server, $attributes, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 
 		/*
 		 * Build the redirect URL. This current url fetching logic matches with the core.
@@ -33,7 +35,7 @@ class WP_Blocks_Loginout_Functions {
 			$contents = \wp_login_form( array( 'echo' => false ) );
 
 			if ( \wp_is_block_theme() ) {
-				$processor = new WP_HTML_Tag_Processor( $contents );
+				$processor = $create_processor( $contents );
 
 				while ( $processor->next_tag( 'input' ) ) {
 					if ( 'submit' === $processor->get_attribute( 'type' ) && 'wp-submit' === $processor->get_attribute( 'name' ) ) {

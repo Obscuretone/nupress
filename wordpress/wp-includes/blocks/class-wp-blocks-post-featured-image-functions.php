@@ -7,7 +7,9 @@
 
 class WP_Blocks_Post_Featured_Image_Functions {
 	/** @see render_block_core_post_featured_image() */
-	public static function render_block_core_post_featured_image( $attributes, $content, $block ) {
+	public static function render_block_core_post_featured_image( $attributes, $content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( ! isset( $block->context['postId'] ) ) {
 			return '';
 		}
@@ -74,7 +76,7 @@ class WP_Blocks_Post_Featured_Image_Functions {
 		if ( $attributes['useFirstImageFromPost'] && ! $featured_image ) {
 			$content_post = \get_post( $post_ID );
 			$content      = $content_post->post_content;
-			$processor    = new WP_HTML_Tag_Processor( $content );
+			$processor    = $create_processor( $content );
 
 			/*
 			 * Transfer the image tag from the post into a new text snippet.
@@ -90,7 +92,7 @@ class WP_Blocks_Post_Featured_Image_Functions {
 			 * code with that canonical code.
 			 */
 			if ( $processor->next_tag( 'img' ) ) {
-				$tag_html = new WP_HTML_Tag_Processor( '<img>' );
+				$tag_html = $create_processor( '<img>' );
 				$tag_html->next_tag();
 				foreach ( $processor->get_attribute_names_with_prefix( '' ) as $name ) {
 					$tag_html->set_attribute( $name, $processor->get_attribute( $name ) );

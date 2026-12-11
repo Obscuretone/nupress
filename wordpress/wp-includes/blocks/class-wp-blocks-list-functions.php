@@ -7,12 +7,14 @@
 
 class WP_Blocks_List_Functions {
 	/** @see block_core_list_render() */
-	public static function block_core_list_render( $attributes, $content ) {
+	public static function block_core_list_render( $attributes, $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( ! $content ) {
 			return $content;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( $content );
+		$processor = $create_processor( $content );
 
 		$list_tags = array( 'OL', 'UL' );
 		while ( $processor->next_tag() ) {

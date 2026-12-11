@@ -7,7 +7,9 @@
 
 class WP_Blocks_Video_Functions {
 	/** @see render_block_core_video() */
-	public static function render_block_core_video( array $attributes, string $content ): string {
+	public static function render_block_core_video( array $attributes, string $content, ?callable $create_processor = null ): string {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		// If the content lacks any video tag (either <video> or <VIDEO>), abort. Note that str_contains() is case-sensitive.
 		if ( stripos( $content, '<video' ) === false ) {
 			return $content;
@@ -25,7 +27,7 @@ class WP_Blocks_Video_Functions {
 		 * it is sourced from the `video` element and so is never stored in the block
 		 * comment delimiter the server parses.
 		 */
-		$autoplay_processor = new WP_HTML_Tag_Processor( $content );
+		$autoplay_processor = $create_processor( $content );
 		if (
 			$autoplay_processor->next_tag( array( 'tag_name' => 'VIDEO' ) ) &&
 			null !== $autoplay_processor->get_attribute( 'autoplay' )
@@ -63,7 +65,7 @@ class WP_Blocks_Video_Functions {
 		}
 
 		// Locate the VIDEO tag to add the dimensions.
-		$p = new WP_HTML_Tag_Processor( $content );
+		$p = $create_processor( $content );
 		if ( ! $p->next_tag( array( 'tag_name' => 'VIDEO' ) ) ) {
 			return $content;
 		}

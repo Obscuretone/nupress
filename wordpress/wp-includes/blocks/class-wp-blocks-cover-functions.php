@@ -7,7 +7,9 @@
 
 class WP_Blocks_Cover_Functions {
 	/** @see render_block_core_cover() */
-	public static function render_block_core_cover( $attributes, $content ) {
+	public static function render_block_core_cover( $attributes, $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		// The view module decides whether a background video may play, so it is
 		// only needed for the two video background types.
 		if (
@@ -33,7 +35,7 @@ class WP_Blocks_Cover_Functions {
 			if ( $oembed_html ) {
 				// Read the iframe src with the HTML API, which returns the attribute
 				// value decoded, so `&amp;` in the query string becomes `&`.
-				$oembed_processor = new WP_HTML_Tag_Processor( $oembed_html );
+				$oembed_processor = $create_processor( $oembed_html );
 				$iframe_src       = $oembed_processor->next_tag( 'IFRAME' )
 					? $oembed_processor->get_attribute( 'src' )
 					: null;
@@ -132,7 +134,7 @@ class WP_Blocks_Cover_Functions {
 					);
 
 					// Use the HTML API to find and replace the figure.wp-block-embed element.
-					$processor = new WP_HTML_Tag_Processor( $content );
+					$processor = $create_processor( $content );
 
 					if ( $processor->next_tag(
 						array(
@@ -166,7 +168,7 @@ class WP_Blocks_Cover_Functions {
 			isset( $attributes['backgroundType'] ) &&
 			'video' === $attributes['backgroundType']
 		) {
-			$processor = new WP_HTML_Tag_Processor( $content );
+			$processor = $create_processor( $content );
 
 			if ( $processor->next_tag(
 				array(
@@ -221,7 +223,7 @@ class WP_Blocks_Cover_Functions {
 
 			$current_thumbnail_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id();
 
-			$processor = new WP_HTML_Tag_Processor( '<div></div>' );
+			$processor = $create_processor( '<div></div>' );
 			$processor->next_tag();
 
 			$current_alt = trim( strip_tags( WP_Post_Functions::get_post_meta( $current_thumbnail_id, '_wp_attachment_image_alt', true ) ) );

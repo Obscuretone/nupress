@@ -7,7 +7,9 @@
 
 class WP_Blocks_Tab_Panel_Functions {
 	/** @see block_core_tab_panel_render() */
-	public static function block_core_tab_panel_render( array $attributes, string $content, \WP_Block $block ): string {
+	public static function block_core_tab_panel_render( array $attributes, string $content, \WP_Block $block, ?callable $create_processor = null ): string {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$tabs_id = $block->context['core/tabs-id'] ?? '';
 
 		static $tab_counters = array();
@@ -19,7 +21,7 @@ class WP_Blocks_Tab_Panel_Functions {
 		$tab_number = $tab_counters[ $tabs_id ];
 		++$tab_counters[ $tabs_id ];
 
-		$tag_processor = new WP_HTML_Tag_Processor( $content );
+		$tag_processor = $create_processor( $content );
 		$tag_processor->next_tag( array( 'class_name' => 'wp-block-tab-panel' ) );
 
 		// Use the user's custom anchor if present, otherwise fall back to

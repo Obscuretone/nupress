@@ -50,7 +50,9 @@ class WP_Blocks_Tabs_Functions {
 	}
 
 	/** @see block_core_tabs_render_block_callback() */
-	public static function block_core_tabs_render_block_callback( array $attributes, string $content, \WP_Block $block ): string {
+	public static function block_core_tabs_render_block_callback( array $attributes, string $content, \WP_Block $block, ?callable $create_processor = null ): string {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$active_tab_index = $attributes['activeTabIndex'] ?? 0;
 		$tabs_list        = $block->context['core/tabs-list'] ?? array();
 		$tabs_id          = $block->context['core/tabs-id'] ?? null;
@@ -60,7 +62,7 @@ class WP_Blocks_Tabs_Functions {
 			return '';
 		}
 
-		$tag_processor = new WP_HTML_Tag_Processor( $content );
+		$tag_processor = $create_processor( $content );
 
 		$tag_processor->next_tag( array( 'class_name' => 'wp-block-tabs' ) );
 		$tag_processor->set_attribute( 'data-wp-interactive', 'core/tabs' );

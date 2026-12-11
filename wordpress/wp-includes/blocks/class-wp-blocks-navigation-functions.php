@@ -59,8 +59,10 @@ class WP_Blocks_Navigation_Functions {
 	}
 
 	/** @see block_core_navigation_overlay_html_has_close_block() */
-	public static function block_core_navigation_overlay_html_has_close_block( $html ) {
-		$tags = new WP_HTML_Tag_Processor( $html );
+	public static function block_core_navigation_overlay_html_has_close_block( $html, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
+		$tags = $create_processor( $html );
 		return $tags->next_tag(
 			array(
 				'tag_name'   => 'BUTTON',
@@ -85,8 +87,10 @@ class WP_Blocks_Navigation_Functions {
 	}
 
 	/** @see block_core_navigation_set_overlay_image_fetch_priority() */
-	public static function block_core_navigation_set_overlay_image_fetch_priority( string $overlay_blocks_html ): string {
-		$tags = new WP_HTML_Tag_Processor( $overlay_blocks_html );
+	public static function block_core_navigation_set_overlay_image_fetch_priority( string $overlay_blocks_html, ?callable $create_processor = null ): string {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
+		$tags = $create_processor( $overlay_blocks_html );
 		while ( $tags->next_tag( 'IMG' ) ) {
 			$tags->set_attribute( 'fetchpriority', 'low' );
 		}
@@ -387,7 +391,9 @@ class WP_Blocks_Navigation_Functions {
 	}
 
 	/** @see block_core_navigation_add_support_classes_to_container() */
-	public static function block_core_navigation_add_support_classes_to_container( $block_content, $block ) {
+	public static function block_core_navigation_add_support_classes_to_container( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( 'core/navigation' !== ( $block['blockName'] ?? null ) || empty( $block_content ) ) {
 			return $block_content;
 		}
@@ -421,7 +427,7 @@ class WP_Blocks_Navigation_Functions {
 			);
 		}
 
-		$processor = new WP_HTML_Tag_Processor( $block_content );
+		$processor = $create_processor( $block_content );
 		if ( ! $processor->next_tag() ) {
 			return $block_content;
 		}

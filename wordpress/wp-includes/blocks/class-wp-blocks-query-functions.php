@@ -7,7 +7,9 @@
 
 class WP_Blocks_Query_Functions {
 	/** @see render_block_core_query() */
-	public static function render_block_core_query( $attributes, $content, $block ) {
+	public static function render_block_core_query( $attributes, $content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$is_interactive = isset( $attributes['enhancedPagination'] )
 			&& true === $attributes['enhancedPagination']
 			&& isset( $attributes['queryId'] )
@@ -18,7 +20,7 @@ class WP_Blocks_Query_Functions {
 		if ( $is_interactive ) {
 			WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/query/view' );
 
-			$p = new WP_HTML_Tag_Processor( $content );
+			$p = $create_processor( $content );
 			if ( $p->next_tag() ) {
 				// Add the necessary directives.
 				$p->set_attribute( 'data-wp-interactive', 'core/query' );

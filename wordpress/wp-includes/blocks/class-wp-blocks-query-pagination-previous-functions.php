@@ -7,7 +7,9 @@
 
 class WP_Blocks_Query_Pagination_Previous_Functions {
 	/** @see render_block_core_query_pagination_previous() */
-	public static function render_block_core_query_pagination_previous( &$request_get, $attributes, $content, $block ) {
+	public static function render_block_core_query_pagination_previous( &$request_get, $attributes, $content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
 		$enhanced_pagination = (bool) ( $block->context['enhancedPagination'] ?? false );
 		$max_page            = (int) ( $block->context['query']['pages'] ?? 0 );
@@ -52,7 +54,7 @@ class WP_Blocks_Query_Pagination_Previous_Functions {
 		}
 
 		if ( $enhanced_pagination && isset( $content ) ) {
-			$p = new WP_HTML_Tag_Processor( $content );
+			$p = $create_processor( $content );
 			if ( $p->next_tag(
 				array(
 					'tag_name'   => 'a',
