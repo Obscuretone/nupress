@@ -140,7 +140,9 @@ function validate_email( $email, $check_domain = true) {
  * @param string $deprecated Unused.
  */
 function get_blog_list( $start = 0, $num = 10, $deprecated = '' ) {
-	return WP_MS_Deprecated_Functions::get_blog_list( $start, $num, $deprecated );
+	global $wpdb;
+
+	return WP_MS_Deprecated_Functions::get_blog_list( $wpdb, $start, $num, $deprecated );
 }
 
 /**
@@ -176,7 +178,7 @@ function get_most_active_blogs( $num = 10, $display = true ) {
  * @return never
  */
 function wpmu_admin_do_redirect( $url = '' ) {
-	return WP_MS_Deprecated_Functions::wpmu_admin_do_redirect( $url );
+	return WP_MS_Deprecated_Functions::wpmu_admin_do_redirect( $_GET, $_POST, $_SERVER, $url );
 }
 
 /**
@@ -221,7 +223,7 @@ function get_user_id_from_string( $email_or_login ) {
  * @return string
  */
 function get_blogaddress_by_domain( $domain, $path ) {
-	return WP_MS_Deprecated_Functions::get_blogaddress_by_domain( $domain, $path );
+	return WP_MS_Deprecated_Functions::get_blogaddress_by_domain( $_SERVER, $domain, $path );
 }
 
 /**
@@ -253,7 +255,9 @@ function create_empty_blog( $domain, $path, $weblog_title, $site_id = 1 ) {
  * @return array|false The network admins.
  */
 function get_admin_users_for_domain( $domain = '', $path = '' ) {
-	return WP_MS_Deprecated_Functions::get_admin_users_for_domain( $domain, $path );
+	global $wpdb;
+
+	return WP_MS_Deprecated_Functions::get_admin_users_for_domain( $wpdb, $domain, $path );
 }
 
 /**
@@ -297,7 +301,9 @@ function wp_get_sites( $args = array() ) {
  * @return bool
  */
 function is_user_option_local( $key, $user_id = 0, $blog_id = 0 ) {
-	return WP_MS_Deprecated_Functions::is_user_option_local( $key, $user_id, $blog_id );
+	global $wpdb;
+
+	return WP_MS_Deprecated_Functions::is_user_option_local( $wpdb, $key, $user_id, $blog_id );
 }
 
 /**
@@ -336,7 +342,9 @@ function insert_blog($domain, $path, $site_id) {
  * @param string $blog_title The title of the new site.
  */
 function install_blog( $blog_id, $blog_title = '' ) {
-	return WP_MS_Deprecated_Functions::install_blog( $blog_id, $blog_title );
+	global $wpdb, $wp_roles;
+
+	return WP_MS_Deprecated_Functions::install_blog( $wpdb, $wp_roles, $blog_id, $blog_title );
 }
 
 /**
@@ -354,7 +362,9 @@ function install_blog( $blog_id, $blog_title = '' ) {
  * @param int $user_id
  */
 function install_blog_defaults( $blog_id, $user_id ) {
-	return WP_MS_Deprecated_Functions::install_blog_defaults( $blog_id, $user_id );
+	global $wpdb;
+
+	return WP_MS_Deprecated_Functions::install_blog_defaults( $wpdb, $blog_id, $user_id );
 }
 
 /**
@@ -377,7 +387,9 @@ function install_blog_defaults( $blog_id, $user_id ) {
  * @return int   The initially passed $value.
  */
 function update_user_status( $id, $pref, $value, $deprecated = null ) {
-	return WP_MS_Deprecated_Functions::update_user_status( $id, $pref, $value, $deprecated );
+	global $wpdb;
+
+	return WP_MS_Deprecated_Functions::update_user_status( $wpdb, $id, $pref, $value, $deprecated );
 }
 
 /**

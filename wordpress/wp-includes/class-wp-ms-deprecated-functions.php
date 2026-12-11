@@ -64,10 +64,9 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see get_blog_list() */
-	public static function get_blog_list( $start = 0, $num = 10, $deprecated = '' ) {
+	public static function get_blog_list( &$wpdb, $start = 0, $num = 10, $deprecated = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'get_blog_list', '3.0.0', 'wp_get_sites()' );
 
-		global $wpdb;
 		$blogs = $wpdb->get_results( $wpdb->prepare( "SELECT blog_id, domain, path FROM $wpdb->blogs WHERE site_id = %d AND public = '1' AND archived = '0' AND mature = '0' AND spam = '0' AND deleted = '0' ORDER BY registered DESC", WP_Load_Functions::get_current_network_id() ), ARRAY_A );
 
 		$blog_list = array();
@@ -91,7 +90,7 @@ class WP_MS_Deprecated_Functions {
 	public static function get_most_active_blogs( $num = 10, $display = true ) {
 		WP_Functions_Functions::_deprecated_function( 'get_most_active_blogs', '3.0.0' );
 
-		$blogs = WP_MS_Deprecated_Functions::get_blog_list( 0, 'all', false ); // $blog_id -> $details
+		$blogs = \get_blog_list( 0, 'all', false ); // $blog_id -> $details
 		if ( is_array( $blogs ) ) {
 			reset( $blogs );
 			$most_active = array();
@@ -123,16 +122,16 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see wpmu_admin_do_redirect() */
-	public static function wpmu_admin_do_redirect( $url = '' ) {
+	public static function wpmu_admin_do_redirect( &$request_get, &$request_post, &$request_server, $url = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'wpmu_admin_do_redirect', '3.3.0', 'wp_redirect()' );
 
 		$ref = '';
-		if ( isset( $_GET['ref'] ) && isset( $_POST['ref'] ) && $_GET['ref'] !== $_POST['ref'] ) {
+		if ( isset( $request_get['ref'] ) && isset( $request_post['ref'] ) && $request_get['ref'] !== $request_post['ref'] ) {
 			WP_Functions_Functions::wp_die( __( 'A variable mismatch has been detected.' ), __( 'Sorry, you are not allowed to view this item.' ), 400 );
-		} elseif ( isset( $_POST['ref'] ) ) {
-			$ref = $_POST['ref'];
-		} elseif ( isset( $_GET['ref'] ) ) {
-			$ref = $_GET['ref'];
+		} elseif ( isset( $request_post['ref'] ) ) {
+			$ref = $request_post['ref'];
+		} elseif ( isset( $request_get['ref'] ) ) {
+			$ref = $request_get['ref'];
 		}
 
 		if ( $ref ) {
@@ -140,19 +139,19 @@ class WP_MS_Deprecated_Functions {
 			wp_redirect( $ref );
 			exit;
 		}
-		if ( ! empty( $_SERVER['HTTP_REFERER'] ) ) {
-			wp_redirect( $_SERVER['HTTP_REFERER'] );
+		if ( ! empty( $request_server['HTTP_REFERER'] ) ) {
+			wp_redirect( $request_server['HTTP_REFERER'] );
 			exit;
 		}
 
 		$url = WP_MS_Deprecated_Functions::wpmu_admin_redirect_add_updated_param( $url );
-		if ( isset( $_GET['redirect'] ) && isset( $_POST['redirect'] ) && $_GET['redirect'] !== $_POST['redirect'] ) {
+		if ( isset( $request_get['redirect'] ) && isset( $request_post['redirect'] ) && $request_get['redirect'] !== $request_post['redirect'] ) {
 			WP_Functions_Functions::wp_die( __( 'A variable mismatch has been detected.' ), __( 'Sorry, you are not allowed to view this item.' ), 400 );
-		} elseif ( isset( $_GET['redirect'] ) ) {
-			if ( str_starts_with( $_GET['redirect'], 's_' ) )
-				$url .= '&action=blogs&s='. WP_Formatting_Functions::esc_html( substr( $_GET['redirect'], 2 ) );
-		} elseif ( isset( $_POST['redirect'] ) ) {
-			$url = WP_MS_Deprecated_Functions::wpmu_admin_redirect_add_updated_param( $_POST['redirect'] );
+		} elseif ( isset( $request_get['redirect'] ) ) {
+			if ( str_starts_with( $request_get['redirect'], 's_' ) )
+				$url .= '&action=blogs&s='. WP_Formatting_Functions::esc_html( substr( $request_get['redirect'], 2 ) );
+		} elseif ( isset( $request_post['redirect'] ) ) {
+			$url = WP_MS_Deprecated_Functions::wpmu_admin_redirect_add_updated_param( $request_post['redirect'] );
 		}
 		wp_redirect( $url );
 		exit;
@@ -188,13 +187,13 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see get_blogaddress_by_domain() */
-	public static function get_blogaddress_by_domain( $domain, $path ) {
+	public static function get_blogaddress_by_domain( &$request_server, $domain, $path ) {
 		WP_Functions_Functions::_deprecated_function( 'get_blogaddress_by_domain', '3.7.0' );
 
 		if ( WP_MS_Load_Functions::is_subdomain_install() ) {
 			$url = "http://" . $domain.$path;
 		} else {
-			if ( $domain != $_SERVER['HTTP_HOST'] ) {
+			if ( $domain != $request_server['HTTP_HOST'] ) {
 				$blogname = substr( $domain, 0, strpos( $domain, '.' ) );
 				$url = 'http://' . substr( $domain, strpos( $domain, '.' ) + 1 ) . $path;
 				// We're not installing the main blog.
@@ -228,17 +227,15 @@ class WP_MS_Deprecated_Functions {
 			return __( '<strong>Error:</strong> There was a problem creating site entry.' );
 
 		\switch_to_blog($blog_id);
-		WP_MS_Deprecated_Functions::install_blog($blog_id);
+		\install_blog($blog_id);
 		\restore_current_blog();
 
 		return $blog_id;
 	}
 
 	/** @see get_admin_users_for_domain() */
-	public static function get_admin_users_for_domain( $domain = '', $path = '' ) {
+	public static function get_admin_users_for_domain( &$wpdb, $domain = '', $path = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'get_admin_users_for_domain', '4.4.0' );
-
-		global $wpdb;
 
 		if ( ! $domain ) {
 			$network_id = WP_Load_Functions::get_current_network_id();
@@ -308,9 +305,7 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see is_user_option_local() */
-	public static function is_user_option_local( $key, $user_id = 0, $blog_id = 0 ) {
-		global $wpdb;
-
+	public static function is_user_option_local( &$wpdb, $key, $user_id = 0, $blog_id = 0 ) {
 		WP_Functions_Functions::_deprecated_function( 'is_user_option_local', '4.9.0' );
 
 		$current_user = wp_get_current_user();
@@ -343,9 +338,7 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see update_user_status() */
-	public static function update_user_status( $id, $pref, $value, $deprecated = null ) {
-		global $wpdb;
-
+	public static function update_user_status( &$wpdb, $id, $pref, $value, $deprecated = null ) {
 		WP_Functions_Functions::_deprecated_function( 'update_user_status', '5.3.0', 'wp_update_user()' );
 
 		if ( null !== $deprecated ) {
@@ -378,9 +371,7 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see install_blog() */
-	public static function install_blog( $blog_id, $blog_title = '' ) {
-		global $wpdb, $wp_roles;
-
+	public static function install_blog( &$wpdb, &$wp_roles, $blog_id, $blog_title = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'install_blog', '5.1.0' );
 
 		// Cast for security.
@@ -435,9 +426,7 @@ class WP_MS_Deprecated_Functions {
 	}
 
 	/** @see install_blog_defaults() */
-	public static function install_blog_defaults( $blog_id, $user_id ) {
-		global $wpdb;
-
+	public static function install_blog_defaults( &$wpdb, $blog_id, $user_id ) {
 		WP_Functions_Functions::_deprecated_function( 'install_blog_defaults', 'MU' );
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
