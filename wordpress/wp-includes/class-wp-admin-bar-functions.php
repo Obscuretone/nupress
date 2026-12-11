@@ -795,13 +795,13 @@ class WP_Admin_Bar_Functions {
 				&& ( $post_type_object )
 				&& ( $post_type_object->public )
 				&& ( $post_type_object->show_in_admin_bar )
-				&& ( WP_Link_Template_Functions::get_post_type_archive_link( $post_type_object->name ) )
+				&& ( \get_post_type_archive_link( $post_type_object->name ) )
 				&& ! ( 'post' === $post_type_object->name && 'posts' === WP_Option_Functions::get_option( 'show_on_front' ) ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'id'    => 'archive',
 						'title' => $post_type_object->labels->view_items,
-						'href'  => WP_Link_Template_Functions::get_post_type_archive_link( $current_screen->post_type ),
+						'href'  => \get_post_type_archive_link( $current_screen->post_type ),
 					)
 				);
 			} elseif ( 'term' === $current_screen->base && isset( $tag ) && is_object( $tag ) && ! WP_Load_Functions::is_wp_error( $tag ) ) {

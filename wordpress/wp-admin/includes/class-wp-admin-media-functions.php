@@ -632,7 +632,7 @@ class WP_Admin_Media_Functions {
 			if ( ! empty( $attachment['url'] ) ) {
 				$rel = '';
 
-				if ( str_contains( $attachment['url'], 'attachment_id' ) || WP_Link_Template_Functions::get_attachment_link( $send_id ) === $attachment['url'] ) {
+				if ( str_contains( $attachment['url'], 'attachment_id' ) || \get_attachment_link( $send_id ) === $attachment['url'] ) {
 					$rel = " rel='attachment wp-att-" . WP_Formatting_Functions::esc_attr( $send_id ) . "'";
 				}
 
@@ -1004,7 +1004,7 @@ class WP_Admin_Media_Functions {
 	public static function image_link_input_fields( $post, $url_type = '' ) {
 
 		$file = \wp_get_attachment_url( $post->ID );
-		$link = WP_Link_Template_Functions::get_attachment_link( $post->ID );
+		$link = \get_attachment_link( $post->ID );
 
 		if ( empty( $url_type ) ) {
 			$url_type = WP_Option_Functions::get_user_setting( 'urlbutton', 'post' );
@@ -1060,7 +1060,7 @@ class WP_Admin_Media_Functions {
 			$align = ! empty( $attachment['align'] ) ? $attachment['align'] : 'none';
 			$size  = ! empty( $attachment['image-size'] ) ? $attachment['image-size'] : 'medium';
 			$alt   = ! empty( $attachment['image_alt'] ) ? $attachment['image_alt'] : '';
-			$rel   = ( str_contains( $url, 'attachment_id' ) || WP_Link_Template_Functions::get_attachment_link( $attachment_id ) === $url );
+			$rel   = ( str_contains( $url, 'attachment_id' ) || \get_attachment_link( $attachment_id ) === $url );
 
 			return WP_Admin_Media_Functions::get_image_send_to_editor( $attachment_id, $attachment['post_excerpt'], $attachment['post_title'], $align, $url, $rel, $size, $alt );
 		}

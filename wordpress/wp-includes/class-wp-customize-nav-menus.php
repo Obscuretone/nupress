@@ -201,7 +201,7 @@ final class WP_Customize_Nav_Menus {
 					'type'           => 'post_type_archive',
 					'type_label'     => __( 'Post Type Archive' ),
 					'object'         => $object_name,
-					'url'            => WP_Link_Template_Functions::get_post_type_archive_link( $object_name ),
+					'url'            => \get_post_type_archive_link( $object_name ),
 				);
 			}
 

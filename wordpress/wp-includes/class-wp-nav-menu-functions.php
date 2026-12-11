@@ -694,7 +694,7 @@ class WP_Nav_Menu_Functions {
 					$menu_item->type_label = __( 'Post Type Archive' );
 					$post_content          = WP_Formatting_Functions::wp_trim_words( $menu_item->post_content, 200 );
 					$post_type_description = ( '' === $post_content ) ? $post_type_description : $post_content;
-					$menu_item->url        = WP_Link_Template_Functions::get_post_type_archive_link( $menu_item->object );
+					$menu_item->url        = \get_post_type_archive_link( $menu_item->object );
 
 				} elseif ( 'taxonomy' === $menu_item->type ) {
 					$object = \get_taxonomy( $menu_item->object );

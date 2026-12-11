@@ -2528,7 +2528,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$url = empty( $attachment['url'] ) ? '' : $attachment['url'];
-		$rel = ( str_contains( $url, 'attachment_id' ) || WP_Link_Template_Functions::get_attachment_link( $id ) === $url );
+		$rel = ( str_contains( $url, 'attachment_id' ) || \get_attachment_link( $id ) === $url );
 
 		WP_Plugin_Functions::remove_filter( 'media_send_to_editor', 'image_media_send_to_editor' );
 

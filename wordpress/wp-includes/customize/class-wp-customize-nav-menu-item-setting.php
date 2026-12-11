@@ -638,7 +638,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		} elseif ( 'taxonomy' === $post->type && ! empty( $post->object ) && ! empty( $post->object_id ) ) {
 			$post->url = \get_term_link( (int) $post->object_id, $post->object );
 		} elseif ( 'post_type_archive' === $post->type && ! empty( $post->object ) ) {
-			$post->url = WP_Link_Template_Functions::get_post_type_archive_link( $post->object );
+			$post->url = \get_post_type_archive_link( $post->object );
 		}
 		if ( WP_Load_Functions::is_wp_error( $post->url ) ) {
 			$post->url = '';

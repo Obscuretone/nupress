@@ -19,7 +19,7 @@ class WP_Blocks_Comments_Pagination_Numbers_Functions {
 		$current = ! empty( $comment_vars['paged'] ) ? $comment_vars['paged'] : null;
 
 		// Render links.
-		$content = WP_Link_Template_Functions::paginate_comments_links(
+		$content = \paginate_comments_links(
 			array(
 				'total'     => $total,
 				'current'   => $current,

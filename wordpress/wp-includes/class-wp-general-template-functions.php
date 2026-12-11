@@ -1455,7 +1455,7 @@ class WP_General_Template_Functions {
 			if ( $results ) {
 				$after = $parsed_args['after'];
 				foreach ( (array) $results as $result ) {
-					$url = WP_Link_Template_Functions::get_month_link( $result->year, $result->month );
+					$url = \get_month_link( $result->year, $result->month );
 					if ( 'post' !== $parsed_args['post_type'] ) {
 						$url = \add_query_arg( 'post_type', $parsed_args['post_type'], $url );
 					}
@@ -1480,7 +1480,7 @@ class WP_General_Template_Functions {
 			if ( $results ) {
 				$after = $parsed_args['after'];
 				foreach ( (array) $results as $result ) {
-					$url = WP_Link_Template_Functions::get_year_link( $result->year );
+					$url = \get_year_link( $result->year );
 					if ( 'post' !== $parsed_args['post_type'] ) {
 						$url = \add_query_arg( 'post_type', $parsed_args['post_type'], $url );
 					}
@@ -1505,7 +1505,7 @@ class WP_General_Template_Functions {
 				$after       = $parsed_args['after'];
 				$date_format = WP_Option_Functions::get_option( 'date_format' );
 				foreach ( (array) $results as $result ) {
-					$url = WP_Link_Template_Functions::get_day_link( $result->year, $result->month, $result->dayofmonth );
+					$url = \get_day_link( $result->year, $result->month, $result->dayofmonth );
 					if ( 'post' !== $parsed_args['post_type'] ) {
 						$url = \add_query_arg( 'post_type', $parsed_args['post_type'], $url );
 					}
@@ -2077,7 +2077,7 @@ class WP_General_Template_Functions {
 				'<link rel="alternate" type="%s" title="%s" href="%s" />' . "\n",
 				WP_Feed_Functions::feed_content_type(),
 				WP_Formatting_Functions::esc_attr( sprintf( $args['feedtitle'], WP_General_Template_Functions::get_bloginfo( 'name' ), $args['separator'] ) ),
-				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_feed_link() )
+				WP_Formatting_Functions::esc_url( \get_feed_link() )
 			);
 		}
 
@@ -2093,7 +2093,7 @@ class WP_General_Template_Functions {
 				'<link rel="alternate" type="%s" title="%s" href="%s" />' . "\n",
 				WP_Feed_Functions::feed_content_type(),
 				WP_Formatting_Functions::esc_attr( sprintf( $args['comstitle'], WP_General_Template_Functions::get_bloginfo( 'name' ), $args['separator'] ) ),
-				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_feed_link( 'comments_' . WP_Feed_Functions::get_default_feed() ) )
+				WP_Formatting_Functions::esc_url( \get_feed_link( 'comments_' . WP_Feed_Functions::get_default_feed() ) )
 			);
 		}
 	}
@@ -2318,7 +2318,7 @@ class WP_General_Template_Functions {
 					WP_General_Template_Functions::get_search_query( false )
 				);
 
-				$href = WP_Link_Template_Functions::get_search_feed_link();
+				$href = \get_search_feed_link();
 			}
 		}
 
@@ -3180,7 +3180,7 @@ class WP_General_Template_Functions {
 		global $wp_query, $wp_rewrite;
 
 		// Setting up default values based on the current URL.
-		$pagenum_link = html_entity_decode( WP_Link_Template_Functions::get_pagenum_link() );
+		$pagenum_link = html_entity_decode( \get_pagenum_link() );
 		$url_parts    = explode( '?', $pagenum_link );
 
 		// Get max pages and current page out of the current query, if available.
@@ -3203,7 +3203,7 @@ class WP_General_Template_Functions {
 
 		// URL base depends on permalink settings.
 		$format  = $wp_rewrite->using_index_permalinks() && ! strpos( $pagenum_link, 'index.php' ) ? 'index.php/' : '';
-		$format .= $wp_rewrite->using_permalinks() ? WP_Link_Template_Functions::user_trailingslashit( $wp_rewrite->pagination_base . '/%#%', 'paged' ) : '?paged=%#%';
+		$format .= $wp_rewrite->using_permalinks() ? \user_trailingslashit( $wp_rewrite->pagination_base . '/%#%', 'paged' ) : '?paged=%#%';
 		if ( $wp_rewrite->using_permalinks() && ! $wp_rewrite->use_trailing_slashes ) {
 			$format = '/' . ltrim( $format, '/' );
 		}
@@ -3772,22 +3772,22 @@ class WP_General_Template_Functions {
 				$output = WP_Option_Functions::get_option( 'blogdescription' );
 				break;
 			case 'rdf_url':
-				$output = WP_Link_Template_Functions::get_feed_link( 'rdf' );
+				$output = \get_feed_link( 'rdf' );
 				break;
 			case 'rss_url':
-				$output = WP_Link_Template_Functions::get_feed_link( 'rss' );
+				$output = \get_feed_link( 'rss' );
 				break;
 			case 'rss2_url':
-				$output = WP_Link_Template_Functions::get_feed_link( 'rss2' );
+				$output = \get_feed_link( 'rss2' );
 				break;
 			case 'atom_url':
-				$output = WP_Link_Template_Functions::get_feed_link( 'atom' );
+				$output = \get_feed_link( 'atom' );
 				break;
 			case 'comments_atom_url':
-				$output = WP_Link_Template_Functions::get_feed_link( 'comments_atom' );
+				$output = \get_feed_link( 'comments_atom' );
 				break;
 			case 'comments_rss2_url':
-				$output = WP_Link_Template_Functions::get_feed_link( 'comments_rss2' );
+				$output = \get_feed_link( 'comments_rss2' );
 				break;
 			case 'pingback_url':
 				$output = WP_Link_Template_Functions::site_url( 'xmlrpc.php' );
@@ -4152,7 +4152,7 @@ class WP_General_Template_Functions {
 				$label            = sprintf( __( 'Posts published on %s' ), $date_format );
 				$calendar_output .= sprintf(
 					'<a href="%s" aria-label="%s">%s</a>',
-					WP_Link_Template_Functions::get_day_link( $thisyear, $thismonth, $day ),
+					\get_day_link( $thisyear, $thismonth, $day ),
 					WP_Formatting_Functions::esc_attr( $label ),
 					$day
 				);
@@ -4181,7 +4181,7 @@ class WP_General_Template_Functions {
 		if ( $previous ) {
 			$calendar_output .= "\n\t\t" . sprintf(
 				'<span class="wp-calendar-nav-prev"><a href="%1$s">&laquo; %2$s</a></span>',
-				WP_Link_Template_Functions::get_month_link( $previous->year, $previous->month ),
+				\get_month_link( $previous->year, $previous->month ),
 				$wp_locale->get_month_abbrev( $wp_locale->get_month( $previous->month ) )
 			);
 		} else {
@@ -4193,7 +4193,7 @@ class WP_General_Template_Functions {
 		if ( $next ) {
 			$calendar_output .= "\n\t\t" . sprintf(
 				'<span class="wp-calendar-nav-next"><a href="%1$s">%2$s &raquo;</a></span>',
-				WP_Link_Template_Functions::get_month_link( $next->year, $next->month ),
+				\get_month_link( $next->year, $next->month ),
 				$wp_locale->get_month_abbrev( $wp_locale->get_month( $next->month ) )
 			);
 		} else {

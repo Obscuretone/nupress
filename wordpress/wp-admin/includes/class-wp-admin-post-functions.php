@@ -1035,7 +1035,7 @@ class WP_Admin_Post_Functions {
 			}
 
 			$link    = $link_matches[0][ $key ];
-			$replace = str_replace( $url_match[0], 'href=' . $quote . WP_Link_Template_Functions::get_attachment_link( $url_id ) . $quote, $link );
+			$replace = str_replace( $url_match[0], 'href=' . $quote . \get_attachment_link( $url_id ) . $quote, $link );
 
 			$content = str_replace( $link, $replace, $content );
 		}

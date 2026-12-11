@@ -764,9 +764,9 @@ class WP_Post_Template_Functions {
 			if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) || in_array( $post->post_status, array( 'draft', 'pending' ), true ) ) {
 				$url = \add_query_arg( 'page', $i, WP_Link_Template_Functions::get_permalink() );
 			} elseif ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID ) {
-				$url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . WP_Link_Template_Functions::user_trailingslashit( "$wp_rewrite->pagination_base/" . $i, 'single_paged' );
+				$url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . \user_trailingslashit( "$wp_rewrite->pagination_base/" . $i, 'single_paged' );
 			} else {
-				$url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . WP_Link_Template_Functions::user_trailingslashit( $i, 'single_paged' );
+				$url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . \user_trailingslashit( $i, 'single_paged' );
 			}
 		}
 
@@ -1098,7 +1098,7 @@ class WP_Post_Template_Functions {
 		$url = \wp_get_attachment_url( $_post->ID );
 
 		if ( $permalink ) {
-			$url = WP_Link_Template_Functions::get_attachment_link( $_post->ID );
+			$url = \get_attachment_link( $_post->ID );
 		}
 
 		if ( $text ) {

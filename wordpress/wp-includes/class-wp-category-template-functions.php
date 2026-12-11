@@ -247,7 +247,7 @@ class WP_Category_Template_Functions {
 
 						// Grab the first one.
 						if ( ! empty( $_object_type->has_archive ) ) {
-							$posts_page = WP_Link_Template_Functions::get_post_type_archive_link( $object_type );
+							$posts_page = \get_post_type_archive_link( $object_type );
 							break;
 						}
 					}

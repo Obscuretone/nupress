@@ -55,8 +55,8 @@ do_action( 'rss_tag_pre', 'atom-comments' );
 	<id><?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_post_comments_feed_link( '', 'atom' ) ); ?></id>
 <?php elseif ( \is_search() ) : ?>
 	<link rel="alternate" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" href="<?php echo WP_Link_Template_Functions::home_url() . '?s=' . WP_General_Template_Functions::get_search_query(); ?>" />
-	<link rel="self" type="application/atom+xml" href="<?php echo WP_Link_Template_Functions::get_search_comments_feed_link( '', 'atom' ); ?>" />
-	<id><?php echo WP_Link_Template_Functions::get_search_comments_feed_link( '', 'atom' ); ?></id>
+	<link rel="self" type="application/atom+xml" href="<?php echo \get_search_comments_feed_link( '', 'atom' ); ?>" />
+	<id><?php echo \get_search_comments_feed_link( '', 'atom' ); ?></id>
 <?php else : ?>
 	<link rel="alternate" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" href="<?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?>" />
 	<link rel="self" type="application/atom+xml" href="<?php WP_Feed_Functions::bloginfo_rss( 'comments_atom_url' ); ?>" />

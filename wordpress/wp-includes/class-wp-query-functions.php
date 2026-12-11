@@ -147,9 +147,9 @@ class WP_Query_Functions {
 			$link = WP_Link_Template_Functions::get_permalink( $id );
 
 			if ( \get_query_var( 'paged' ) > 1 ) {
-				$link = WP_Link_Template_Functions::user_trailingslashit( WP_Formatting_Functions::trailingslashit( $link ) . 'page/' . \get_query_var( 'paged' ) );
+				$link = \user_trailingslashit( WP_Formatting_Functions::trailingslashit( $link ) . 'page/' . \get_query_var( 'paged' ) );
 			} elseif ( \is_embed() ) {
-				$link = WP_Link_Template_Functions::user_trailingslashit( WP_Formatting_Functions::trailingslashit( $link ) . 'embed' );
+				$link = \user_trailingslashit( WP_Formatting_Functions::trailingslashit( $link ) . 'embed' );
 			}
 
 			/**

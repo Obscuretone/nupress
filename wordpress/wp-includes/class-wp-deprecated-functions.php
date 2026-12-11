@@ -944,7 +944,7 @@ class WP_Deprecated_Functions {
 			return __('Missing Attachment');
 
 		if ( $permalink )
-			$url = WP_Link_Template_Functions::get_attachment_link($_post->ID);
+			$url = \get_attachment_link($_post->ID);
 
 		$post_title = WP_Formatting_Functions::esc_attr($_post->post_title);
 
@@ -1438,7 +1438,7 @@ class WP_Deprecated_Functions {
 	public static function get_index_rel_link() {
 		WP_Functions_Functions::_deprecated_function( 'get_index_rel_link', '3.3.0' );
 
-		$link = "<link rel='index' title='" . WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_bloginfo( 'name', 'display' ) ) . "' href='" . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::user_trailingslashit( WP_General_Template_Functions::get_bloginfo( 'url', 'display' ) ) ) . "' />\n";
+		$link = "<link rel='index' title='" . WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_bloginfo( 'name', 'display' ) ) . "' href='" . WP_Formatting_Functions::esc_url( \user_trailingslashit( WP_General_Template_Functions::get_bloginfo( 'url', 'display' ) ) ) . "' />\n";
 		return apply_filters( "index_rel_link", $link );
 	}
 

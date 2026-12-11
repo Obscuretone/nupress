@@ -30,7 +30,7 @@ class WP_Blocks_Comments_Pagination_Next_Functions {
 			$label .= $pagination_arrow;
 		}
 
-		$next_comments_link = WP_Link_Template_Functions::get_next_comments_link( $label, $max_page, $comment_vars['paged'] ?? null );
+		$next_comments_link = \get_next_comments_link( $label, $max_page, $comment_vars['paged'] ?? null );
 
 		WP_Plugin_Functions::remove_filter( 'next_posts_link_attributes', $filter_link_attributes );
 

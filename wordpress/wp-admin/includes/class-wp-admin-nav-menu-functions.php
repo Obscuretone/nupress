@@ -1073,7 +1073,7 @@ class WP_Admin_Nav_Menu_Functions {
 								'post_title'   => $post_type->labels->archives,
 								'post_type'    => 'nav_menu_item',
 								'type'         => 'post_type_archive',
-								'url'          => WP_Link_Template_Functions::get_post_type_archive_link( $post_type_name ),
+								'url'          => \get_post_type_archive_link( $post_type_name ),
 							)
 						);
 					}

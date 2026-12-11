@@ -3278,7 +3278,7 @@ class WP_Taxonomy_Functions {
 			} else {
 				$termlink = str_replace( "%$taxonomy%", $slug, $termlink );
 			}
-			$termlink = WP_Link_Template_Functions::home_url( WP_Link_Template_Functions::user_trailingslashit( $termlink, 'category' ) );
+			$termlink = WP_Link_Template_Functions::home_url( \user_trailingslashit( $termlink, 'category' ) );
 		}
 
 		// Back compat filters.

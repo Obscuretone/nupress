@@ -526,7 +526,7 @@ class WP_Comment_Template_Functions {
 		}
 
 		if ( $wp_rewrite->using_permalinks() ) {
-			$comment_link = WP_Link_Template_Functions::user_trailingslashit( $comment_link, 'comment' );
+			$comment_link = \user_trailingslashit( $comment_link, 'comment' );
 		}
 
 		$comment_link = $comment_link . '#comment-' . $comment->comment_ID;
@@ -779,7 +779,7 @@ class WP_Comment_Template_Functions {
 	/** @see get_trackback_url() */
 	public static function get_trackback_url() {
 		if ( WP_Option_Functions::get_option( 'permalink_structure' ) ) {
-			$trackback_url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . WP_Link_Template_Functions::user_trailingslashit( 'trackback', 'single_trackback' );
+			$trackback_url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . \user_trailingslashit( 'trackback', 'single_trackback' );
 		} else {
 			$trackback_url = WP_Option_Functions::get_option( 'siteurl' ) . '/wp-trackback.php?p=' . WP_Post_Template_Functions::get_the_ID();
 		}

@@ -254,7 +254,7 @@ class WP_Blocks_Gallery_Functions {
 				break;
 			case 'attachment':
 			case 'post':
-				$attrs['href']            = WP_Link_Template_Functions::get_attachment_link( $attachment_id );
+				$attrs['href']            = \get_attachment_link( $attachment_id );
 				$attrs['linkDestination'] = 'attachment';
 				break;
 			case 'lightbox':

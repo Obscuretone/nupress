@@ -3237,7 +3237,7 @@ class WP_Media_Functions {
 			'title'         => $attachment->post_title,
 			'filename'      => WP_Formatting_Functions::wp_basename( WP_Post_Functions::get_attached_file( $attachment->ID ) ),
 			'url'           => WP_Formatting_Functions::esc_url_raw( $attachment_url ),
-			'link'          => WP_Link_Template_Functions::get_attachment_link( $attachment->ID ),
+			'link'          => \get_attachment_link( $attachment->ID ),
 			'alt'           => WP_Post_Functions::get_post_meta( $attachment->ID, '_wp_attachment_image_alt', true ),
 			'author'        => $attachment->post_author,
 			'description'   => $attachment->post_content,

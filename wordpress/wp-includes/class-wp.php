@@ -883,7 +883,7 @@ class WP {
 				static fn ( array $matches ): string => rawurlencode( $matches[0] ),
 				WP_Formatting_Functions::wp_unslash( $this->request )
 			);
-			$requested_path = WP_Link_Template_Functions::user_trailingslashit( $requested_path );
+			$requested_path = \user_trailingslashit( $requested_path );
 
 			// PATHINFO permalinks are prefixed by the index file, which PATH_INFO does not include.
 			if ( '' !== $wp_rewrite->root && ! str_starts_with( $requested_path, $wp_rewrite->root ) ) {

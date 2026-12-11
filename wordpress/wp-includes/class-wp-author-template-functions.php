@@ -180,7 +180,7 @@ class WP_Author_Template_Functions {
 				}
 			}
 			$link = str_replace( '%author%', $author_nicename, $link );
-			$link = WP_Link_Template_Functions::home_url( WP_Link_Template_Functions::user_trailingslashit( $link ) );
+			$link = WP_Link_Template_Functions::home_url( \user_trailingslashit( $link ) );
 		}
 
 		/**

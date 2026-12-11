@@ -40,7 +40,7 @@ class WP_Blocks_Query_Pagination_Next_Functions {
 			if ( $max_page > $wp_query->max_num_pages ) {
 				$max_page = $wp_query->max_num_pages;
 			}
-			$content = WP_Link_Template_Functions::get_next_posts_link( $label, $max_page );
+			$content = \get_next_posts_link( $label, $max_page );
 			WP_Plugin_Functions::remove_filter( 'next_posts_link_attributes', $filter_link_attributes );
 		} elseif ( ! $max_page || $max_page > $page ) {
 			$custom_query           = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );

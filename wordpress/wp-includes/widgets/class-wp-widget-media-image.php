@@ -269,7 +269,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 		if ( 'file' === $instance['link_type'] ) {
 			$url = $attachment ? \wp_get_attachment_url( $attachment->ID ) : $instance['url'];
 		} elseif ( $attachment && 'post' === $instance['link_type'] ) {
-			$url = WP_Link_Template_Functions::get_attachment_link( $attachment->ID );
+			$url = \get_attachment_link( $attachment->ID );
 		} elseif ( 'custom' === $instance['link_type'] && ! empty( $instance['link_url'] ) ) {
 			$url = $instance['link_url'];
 		}

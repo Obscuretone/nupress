@@ -108,7 +108,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 
 			// Add post type archive link if applicable.
 			$post_type_object = \get_post_type_object( $post_type );
-			$archive_link     = WP_Link_Template_Functions::get_post_type_archive_link( $post_type );
+			$archive_link     = \get_post_type_archive_link( $post_type );
 			if ( $archive_link && WP_Formatting_Functions::untrailingslashit( WP_Link_Template_Functions::home_url() ) !== WP_Formatting_Functions::untrailingslashit( $archive_link ) ) {
 				$label = $post_type_object->labels->archives;
 				if ( 'post' === $post_type && $page_for_posts ) {
@@ -237,7 +237,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 	public static function block_core_breadcrumbs_create_item( $text, $is_paged = false ) {
 		$item = array( 'label' => $text );
 		if ( $is_paged ) {
-			$item['url'] = WP_Link_Template_Functions::get_pagenum_link( 1 );
+			$item['url'] = \get_pagenum_link( 1 );
 		}
 		return $item;
 	}
@@ -317,14 +317,14 @@ class WP_Blocks_Breadcrumbs_Functions {
 					// Year is linked if we have month.
 					$breadcrumb_items[] = array(
 						'label' => $year,
-						'url'   => WP_Link_Template_Functions::get_year_link( $year ),
+						'url'   => \get_year_link( $year ),
 					);
 
 					if ( $day ) {
 						// Month is linked if we have day.
 						$breadcrumb_items[] = array(
 							'label' => WP_Functions_Functions::date_i18n( 'F', mktime( 0, 0, 0, $month, 1, $year ) ),
-							'url'   => WP_Link_Template_Functions::get_month_link( $year, $month ),
+							'url'   => \get_month_link( $year, $month ),
 						);
 						// Add day (current if not paginated, link if paginated).
 						$breadcrumb_items[] = WP_Blocks_Breadcrumbs_Functions::block_core_breadcrumbs_create_item(
