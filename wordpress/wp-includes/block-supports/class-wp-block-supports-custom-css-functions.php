@@ -132,7 +132,7 @@ class WP_Block_Supports_Custom_Css_Functions {
 		if ( ! WP_Functions_Wp_Styles_Functions::wp_style_is( $handle, 'registered' ) ) {
 			WP_Functions_Wp_Styles_Functions::wp_register_style( $handle, false, array( 'wp-block-library', 'global-styles' ) );
 		}
-		$after_styles = WP_Functions_Wp_Styles_Functions::wp_styles()->get_data( $handle, 'after' );
+		$after_styles = \wp_styles()->get_data( $handle, 'after' );
 		if ( ! is_array( $after_styles ) ) {
 			$after_styles = array();
 		}

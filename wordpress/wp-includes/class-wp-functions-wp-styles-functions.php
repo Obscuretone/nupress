@@ -7,9 +7,7 @@
 
 class WP_Functions_Wp_Styles_Functions {
 	/** @see wp_styles() */
-	public static function wp_styles() {
-		global $wp_styles;
-
+	public static function wp_styles( &$wp_styles ) {
 		if ( ! ( $wp_styles instanceof WP_Styles ) ) {
 			$wp_styles = new WP_Styles();
 		}
@@ -19,13 +17,11 @@ class WP_Functions_Wp_Styles_Functions {
 
 	/** @see wp_style_add_data() */
 	public static function wp_style_add_data( $handle, $key, $value ) {
-		return WP_Functions_Wp_Styles_Functions::wp_styles()->add_data( $handle, $key, $value );
+		return \wp_styles()->add_data( $handle, $key, $value );
 	}
 
 	/** @see wp_print_styles() */
-	public static function wp_print_styles( $handles = false ) {
-		global $wp_styles;
-
+	public static function wp_print_styles( &$wp_styles, $handles = false ) {
 		if ( '' === $handles ) { // For 'wp_head'.
 			$handles = false;
 		}
@@ -47,7 +43,7 @@ class WP_Functions_Wp_Styles_Functions {
 			}
 		}
 
-		return WP_Functions_Wp_Styles_Functions::wp_styles()->do_items( $handles );
+		return WP_Functions_Wp_Styles_Functions::wp_styles( $wp_styles )->do_items( $handles );
 	}
 
 	/** @see wp_add_inline_style() */
@@ -68,28 +64,28 @@ class WP_Functions_Wp_Styles_Functions {
 			$data = trim( (string) preg_replace( '#<style[^>]*>(.*)</style>#is', '$1', $data ) );
 		}
 
-		return WP_Functions_Wp_Styles_Functions::wp_styles()->add_inline_style( $handle, $data );
+		return \wp_styles()->add_inline_style( $handle, $data );
 	}
 
 	/** @see wp_register_style() */
 	public static function wp_register_style( $handle, $src, $deps = array(), $ver = false, $media = 'all' ) {
 		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_register_style', $handle );
 
-		return WP_Functions_Wp_Styles_Functions::wp_styles()->add( $handle, $src, $deps, $ver, $media );
+		return \wp_styles()->add( $handle, $src, $deps, $ver, $media );
 	}
 
 	/** @see wp_deregister_style() */
 	public static function wp_deregister_style( $handle ) {
 		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_deregister_style', $handle );
 
-		WP_Functions_Wp_Styles_Functions::wp_styles()->remove( $handle );
+		\wp_styles()->remove( $handle );
 	}
 
 	/** @see wp_enqueue_style() */
 	public static function wp_enqueue_style( $handle, $src = '', $deps = array(), $ver = false, $media = 'all' ) {
 		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_enqueue_style', $handle );
 
-		$wp_styles = WP_Functions_Wp_Styles_Functions::wp_styles();
+		$wp_styles = \wp_styles();
 
 		if ( $src ) {
 			$_handle = explode( '?', $handle );
@@ -103,14 +99,14 @@ class WP_Functions_Wp_Styles_Functions {
 	public static function wp_dequeue_style( $handle ) {
 		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_dequeue_style', $handle );
 
-		WP_Functions_Wp_Styles_Functions::wp_styles()->dequeue( $handle );
+		\wp_styles()->dequeue( $handle );
 	}
 
 	/** @see wp_style_is() */
 	public static function wp_style_is( $handle, $status = 'enqueued' ) {
 		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_style_is', $handle );
 
-		return (bool) WP_Functions_Wp_Styles_Functions::wp_styles()->query( $handle, $status );
+		return (bool) \wp_styles()->query( $handle, $status );
 	}
 
 	/** Registers the public functions declared by functions.wp-styles.php. */
@@ -133,7 +129,9 @@ class WP_Functions_Wp_Styles_Functions {
 		 * @return WP_Styles WP_Styles instance.
 		 */
 		function wp_styles() {
-			return WP_Functions_Wp_Styles_Functions::wp_styles();
+			global $wp_styles;
+
+			return WP_Functions_Wp_Styles_Functions::wp_styles( $wp_styles );
 		}
 
 		/**
@@ -151,7 +149,9 @@ class WP_Functions_Wp_Styles_Functions {
 		 * @return string[] On success, an array of handles of processed WP_Dependencies items; otherwise, an empty array.
 		 */
 		function wp_print_styles( $handles = false ) {
-			return WP_Functions_Wp_Styles_Functions::wp_print_styles( $handles );
+			global $wp_styles;
+
+			return WP_Functions_Wp_Styles_Functions::wp_print_styles( $wp_styles, $handles );
 		}
 
 		/**

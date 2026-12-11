@@ -1652,7 +1652,7 @@ class WP_Media_Functions {
 		WP_Functions_Wp_Styles_Functions::wp_add_inline_style( $handle, 'img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}' );
 
 		// Make sure inline style is printed first since it was previously printed at wp_head priority 1 and this preserves the CSS cascade.
-		array_unshift( WP_Functions_Wp_Styles_Functions::wp_styles()->queue, $handle );
+		array_unshift( \wp_styles()->queue, $handle );
 	}
 
 	/** @see wp_img_tag_add_loading_optimization_attrs() */

@@ -1956,7 +1956,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see print_admin_styles() */
 	public static function print_admin_styles() {
-		$wp_styles = WP_Functions_Wp_Styles_Functions::wp_styles();
+		$wp_styles = \wp_styles();
 		$wp_styles->do_items( false );
 
 		/**
@@ -2225,7 +2225,7 @@ class WP_Script_Loader_Functions {
 		foreach (
 			array(
 				'script' => array( WP_Functions_Wp_Scripts_Functions::wp_scripts(), $script_roots ),
-				'style'  => array( WP_Functions_Wp_Styles_Functions::wp_styles(), $style_roots ),
+				'style'  => array( \wp_styles(), $style_roots ),
 			)
 			as $as => list( $dependencies, $roots )
 		) {
@@ -3342,7 +3342,7 @@ class WP_Script_Loader_Functions {
 		 * which would be common.css.
 		 */
 		$placeholder = sprintf( '/*%s*/', uniqid( 'wp_block_styles_on_demand_placeholder:' ) );
-		$dependency  = WP_Functions_Wp_Styles_Functions::wp_styles()->query( 'wp-block-library', 'registered' );
+		$dependency  = \wp_styles()->query( 'wp-block-library', 'registered' );
 		if ( $dependency ) {
 			if ( ! isset( $dependency->extra['after'] ) ) {
 				WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'wp-block-library', $placeholder );
@@ -3382,25 +3382,25 @@ class WP_Script_Loader_Functions {
 			 * First print all styles related to core blocks which should be inserted right after the wp-block-library stylesheet
 			 * to preserve the CSS cascade. The logic in this `if` statement is derived from `wp_print_styles()`.
 			 */
-			$enqueued_core_block_styles = array_values( array_intersect( $all_core_block_style_handles, WP_Functions_Wp_Styles_Functions::wp_styles()->queue ) );
+			$enqueued_core_block_styles = array_values( array_intersect( $all_core_block_style_handles, \wp_styles()->queue ) );
 			if ( count( $enqueued_core_block_styles ) > 0 ) {
 				ob_start();
-				WP_Functions_Wp_Styles_Functions::wp_styles()->do_items( $enqueued_core_block_styles );
+				\wp_styles()->do_items( $enqueued_core_block_styles );
 				$printed_core_block_styles = (string) ob_get_clean();
 			}
 
 			// Capture non-core block styles so they can get printed at the point where wp_enqueue_registered_block_scripts_and_styles() runs.
-			$enqueued_other_block_styles = array_values( array_intersect( $all_other_block_style_handles, WP_Functions_Wp_Styles_Functions::wp_styles()->queue ) );
+			$enqueued_other_block_styles = array_values( array_intersect( $all_other_block_style_handles, \wp_styles()->queue ) );
 			if ( count( $enqueued_other_block_styles ) > 0 ) {
 				ob_start();
-				WP_Functions_Wp_Styles_Functions::wp_styles()->do_items( $enqueued_other_block_styles );
+				\wp_styles()->do_items( $enqueued_other_block_styles );
 				$printed_other_block_styles = (string) ob_get_clean();
 			}
 
 			// Capture the global-styles so that it can be printed at the point where wp_enqueue_global_styles() runs.
 			if ( WP_Functions_Wp_Styles_Functions::wp_style_is( 'global-styles' ) ) {
 				ob_start();
-				WP_Functions_Wp_Styles_Functions::wp_styles()->do_items( array( 'global-styles' ) );
+				\wp_styles()->do_items( array( 'global-styles' ) );
 				$printed_global_styles = (string) ob_get_clean();
 			}
 
@@ -3410,7 +3410,7 @@ class WP_Script_Loader_Functions {
 			 * late styles are printed (since they are being hoisted anyway).
 			 */
 			ob_start();
-			WP_Functions_Wp_Styles_Functions::wp_styles()->do_footer_items();
+			\wp_styles()->do_footer_items();
 			$printed_late_styles = (string) ob_get_clean();
 		};
 
@@ -3559,7 +3559,7 @@ class WP_Script_Loader_Functions {
 					if ( count( $css_text_around_placeholder ) === 2 ) {
 						$css_text = $css_text_around_placeholder[0];
 						if ( '' !== trim( $css_text ) ) {
-							$inlined_src = WP_Functions_Wp_Styles_Functions::wp_styles()->get_data( 'wp-block-library', 'inlined_src' );
+							$inlined_src = \wp_styles()->get_data( 'wp-block-library', 'inlined_src' );
 							if ( $inlined_src ) {
 								$css_text .= sprintf(
 									"\n/*# sourceURL=%s */\n",

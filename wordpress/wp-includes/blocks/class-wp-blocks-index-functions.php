@@ -24,7 +24,7 @@ class WP_Blocks_Index_Functions {
 
 		$blocks_url   = WP_Link_Template_Functions::includes_url( 'blocks/' );
 		$suffix       = WP_Script_Loader_Functions::wp_scripts_get_suffix();
-		$wp_styles    = WP_Functions_Wp_Styles_Functions::wp_styles();
+		$wp_styles    = \wp_styles();
 		$style_fields = array(
 			'style'       => 'style',
 			'editorStyle' => 'editor',

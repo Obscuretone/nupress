@@ -210,7 +210,7 @@ final class _WP_Editors {
 		echo '<div id="wp-' . $editor_id_attr . '-wrap" class="' . $wrap_class . '">';
 
 		if ( self::$editor_buttons_css ) {
-			WP_Functions_Wp_Styles_Functions::wp_print_styles( 'editor-buttons' );
+			\wp_print_styles( 'editor-buttons' );
 			self::$editor_buttons_css = false;
 		}
 

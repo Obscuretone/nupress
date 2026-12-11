@@ -314,7 +314,7 @@ class WP_Block_Editor_Functions {
 		}
 
 		ob_start();
-		WP_Functions_Wp_Styles_Functions::wp_print_styles();
+		\wp_print_styles();
 		WP_Fonts_Functions::wp_print_font_faces();
 		WP_Fonts_Functions::wp_print_font_faces_from_style_variations();
 		$styles = ob_get_clean();

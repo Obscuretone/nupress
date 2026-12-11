@@ -3525,10 +3525,10 @@ class WP_General_Template_Functions {
 		// For backward compatibility.
 		$handle = str_starts_with( $file, 'css/' ) ? substr( $file, 4 ) : $file;
 
-		if ( WP_Functions_Wp_Styles_Functions::wp_styles()->query( $handle ) ) {
+		if ( \wp_styles()->query( $handle ) ) {
 			if ( $force_echo || WP_Plugin_Functions::did_action( 'wp_print_styles' ) ) {
 				// We already printed the style queue. Print this one immediately.
-				WP_Functions_Wp_Styles_Functions::wp_print_styles( $handle );
+				\wp_print_styles( $handle );
 			} else {
 				// Add to style queue.
 				WP_Functions_Wp_Styles_Functions::wp_enqueue_style( $handle );

@@ -97,7 +97,7 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 		foreach ( WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue as $script ) {
 			WP_Functions_Wp_Scripts_Functions::wp_dequeue_script( $script );
 		}
-		foreach ( WP_Functions_Wp_Styles_Functions::wp_styles()->queue as $style ) {
+		foreach ( \wp_styles()->queue as $style ) {
 			WP_Functions_Wp_Styles_Functions::wp_dequeue_style( $style );
 		}
 

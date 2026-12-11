@@ -3261,7 +3261,7 @@ class WP_Deprecated_Functions {
 	public static function _print_styles(): void {
 		WP_Functions_Functions::_deprecated_function( '_print_styles', '7.2.0' );
 
-		$wp_styles = WP_Functions_Wp_Styles_Functions::wp_styles();
+		$wp_styles = \wp_styles();
 
 		if ( ! empty( $wp_styles->print_html ) ) {
 			echo $wp_styles->print_html;
