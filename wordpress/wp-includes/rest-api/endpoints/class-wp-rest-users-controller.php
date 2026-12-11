@@ -971,7 +971,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		// Include user admin functions to get access to wp_delete_user().
 		WP_Admin_User_Functions::register_legacy_functions();
 
-		$result = WP_Admin_User_Functions::wp_delete_user( $id, $reassign );
+		$result = \wp_delete_user( $id, $reassign );
 
 		if ( ! $result ) {
 			return new WP_Error(

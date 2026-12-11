@@ -230,10 +230,10 @@ switch ( $wp_list_table->current_action() ) {
 
 			switch ( $_REQUEST['delete_option'][ $id ] ) {
 				case 'delete':
-					WP_Admin_User_Functions::wp_delete_user( $id );
+					\wp_delete_user( $id );
 					break;
 				case 'reassign':
-					WP_Admin_User_Functions::wp_delete_user( $id, $_REQUEST['reassign_user'][ $id ] );
+					\wp_delete_user( $id, $_REQUEST['reassign_user'][ $id ] );
 					break;
 			}
 

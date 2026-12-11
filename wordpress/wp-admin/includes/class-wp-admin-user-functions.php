@@ -8,11 +8,11 @@
 class WP_Admin_User_Functions {
 	/** @see add_user() */
 	public static function add_user() {
-		return WP_Admin_User_Functions::edit_user();
+		return \edit_user();
 	}
 
 	/** @see edit_user() */
-	public static function edit_user( $user_id = 0 ) {
+	public static function edit_user( &$request_post, $user_id = 0 ) {
 		$wp_roles = WP_Capabilities_Functions::wp_roles();
 		$user     = new stdClass();
 		$user_id  = (int) $user_id;
@@ -25,23 +25,23 @@ class WP_Admin_User_Functions {
 			$update = false;
 		}
 
-		if ( ! $update && isset( $_POST['user_login'] ) ) {
-			$user->user_login = WP_Formatting_Functions::sanitize_user( WP_Formatting_Functions::wp_unslash( $_POST['user_login'] ), true );
+		if ( ! $update && isset( $request_post['user_login'] ) ) {
+			$user->user_login = WP_Formatting_Functions::sanitize_user( WP_Formatting_Functions::wp_unslash( $request_post['user_login'] ), true );
 		}
 
 		$errors = new WP_Error();
 
 		$pass1 = '';
 		$pass2 = '';
-		if ( isset( $_POST['pass1'] ) ) {
-			$pass1 = trim( $_POST['pass1'] );
+		if ( isset( $request_post['pass1'] ) ) {
+			$pass1 = trim( $request_post['pass1'] );
 		}
-		if ( isset( $_POST['pass2'] ) ) {
-			$pass2 = trim( $_POST['pass2'] );
+		if ( isset( $request_post['pass2'] ) ) {
+			$pass2 = trim( $request_post['pass2'] );
 		}
 
-		if ( isset( $_POST['role'] ) && WP_Capabilities_Functions::current_user_can( 'promote_users' ) && ( ! $user_id || WP_Capabilities_Functions::current_user_can( 'promote_user', $user_id ) ) ) {
-			$new_role = WP_Formatting_Functions::sanitize_text_field( $_POST['role'] );
+		if ( isset( $request_post['role'] ) && WP_Capabilities_Functions::current_user_can( 'promote_users' ) && ( ! $user_id || WP_Capabilities_Functions::current_user_can( 'promote_user', $user_id ) ) ) {
+			$new_role = WP_Formatting_Functions::sanitize_text_field( $request_post['role'] );
 
 			// If the new role isn't editable by the logged-in user die with error.
 			$editable_roles = WP_Admin_User_Functions::get_editable_roles();
@@ -64,48 +64,48 @@ class WP_Admin_User_Functions {
 			}
 		}
 
-		if ( isset( $_POST['email'] ) ) {
-			$maybe_email = WP_Formatting_Functions::wp_unslash( $_POST['email'] );
+		if ( isset( $request_post['email'] ) ) {
+			$maybe_email = WP_Formatting_Functions::wp_unslash( $request_post['email'] );
 			if ( is_string( $maybe_email ) && WP_Formatting_Functions::is_email( $maybe_email ) ) {
 				$user->user_email = $maybe_email;
 			} else {
 				$errors->add( 'invalid_email', __( '<strong>Error:</strong> The email address is not correct.' ), array( 'form-field' => 'email' ) );
 			}
 		}
-		if ( isset( $_POST['url'] ) ) {
-			if ( empty( $_POST['url'] ) || 'http://' === $_POST['url'] ) {
+		if ( isset( $request_post['url'] ) ) {
+			if ( empty( $request_post['url'] ) || 'http://' === $request_post['url'] ) {
 				$user->user_url = '';
 			} else {
-				$user->user_url = WP_Formatting_Functions::sanitize_url( $_POST['url'] );
+				$user->user_url = WP_Formatting_Functions::sanitize_url( $request_post['url'] );
 				$protocols      = implode( '|', array_map( 'preg_quote', WP_Functions_Functions::wp_allowed_protocols() ) );
 				$user->user_url = preg_match( '/^(' . $protocols . '):/is', $user->user_url ) ? $user->user_url : 'http://' . $user->user_url;
 			}
 		}
-		if ( isset( $_POST['first_name'] ) ) {
-			$user->first_name = WP_Formatting_Functions::sanitize_text_field( $_POST['first_name'] );
+		if ( isset( $request_post['first_name'] ) ) {
+			$user->first_name = WP_Formatting_Functions::sanitize_text_field( $request_post['first_name'] );
 		}
-		if ( isset( $_POST['last_name'] ) ) {
-			$user->last_name = WP_Formatting_Functions::sanitize_text_field( $_POST['last_name'] );
+		if ( isset( $request_post['last_name'] ) ) {
+			$user->last_name = WP_Formatting_Functions::sanitize_text_field( $request_post['last_name'] );
 		}
-		if ( isset( $_POST['nickname'] ) ) {
-			$user->nickname = WP_Formatting_Functions::sanitize_text_field( $_POST['nickname'] );
+		if ( isset( $request_post['nickname'] ) ) {
+			$user->nickname = WP_Formatting_Functions::sanitize_text_field( $request_post['nickname'] );
 		}
-		if ( isset( $_POST['display_name'] ) ) {
-			$user->display_name = WP_Formatting_Functions::sanitize_text_field( $_POST['display_name'] );
+		if ( isset( $request_post['display_name'] ) ) {
+			$user->display_name = WP_Formatting_Functions::sanitize_text_field( $request_post['display_name'] );
 		}
 
-		if ( isset( $_POST['description'] ) ) {
-			$user->description = trim( $_POST['description'] );
+		if ( isset( $request_post['description'] ) ) {
+			$user->description = trim( $request_post['description'] );
 		}
 
 		foreach ( WP_User_Functions::wp_get_user_contact_methods( $user ) as $method => $name ) {
-			if ( isset( $_POST[ $method ] ) ) {
-				$user->$method = WP_Formatting_Functions::sanitize_text_field( $_POST[ $method ] );
+			if ( isset( $request_post[ $method ] ) ) {
+				$user->$method = WP_Formatting_Functions::sanitize_text_field( $request_post[ $method ] );
 			}
 		}
 
-		if ( isset( $_POST['locale'] ) ) {
-			$locale = WP_Formatting_Functions::sanitize_text_field( $_POST['locale'] );
+		if ( isset( $request_post['locale'] ) ) {
+			$locale = WP_Formatting_Functions::sanitize_text_field( $request_post['locale'] );
 			if ( 'site-default' === $locale ) {
 				$locale = '';
 			} elseif ( '' === $locale ) {
@@ -124,17 +124,17 @@ class WP_Admin_User_Functions {
 		}
 
 		if ( $update ) {
-			$user->rich_editing         = isset( $_POST['rich_editing'] ) && 'false' === $_POST['rich_editing'] ? 'false' : 'true';
-			$user->syntax_highlighting  = isset( $_POST['syntax_highlighting'] ) && 'false' === $_POST['syntax_highlighting'] ? 'false' : 'true';
-			$user->infinite_scrolling   = isset( $_POST['infinite_scrolling'] ) && 'false' === $_POST['infinite_scrolling'] ? 'false' : 'true';
-			$user->admin_color          = isset( $_POST['admin_color'] ) ? WP_Formatting_Functions::sanitize_text_field( $_POST['admin_color'] ) : 'modern';
-			$user->show_admin_bar_front = isset( $_POST['admin_bar_front'] ) ? 'true' : 'false';
+			$user->rich_editing         = isset( $request_post['rich_editing'] ) && 'false' === $request_post['rich_editing'] ? 'false' : 'true';
+			$user->syntax_highlighting  = isset( $request_post['syntax_highlighting'] ) && 'false' === $request_post['syntax_highlighting'] ? 'false' : 'true';
+			$user->infinite_scrolling   = isset( $request_post['infinite_scrolling'] ) && 'false' === $request_post['infinite_scrolling'] ? 'false' : 'true';
+			$user->admin_color          = isset( $request_post['admin_color'] ) ? WP_Formatting_Functions::sanitize_text_field( $request_post['admin_color'] ) : 'modern';
+			$user->show_admin_bar_front = isset( $request_post['admin_bar_front'] ) ? 'true' : 'false';
 		}
 
-		$user->comment_shortcuts = isset( $_POST['comment_shortcuts'] ) && 'true' === $_POST['comment_shortcuts'] ? 'true' : '';
+		$user->comment_shortcuts = isset( $request_post['comment_shortcuts'] ) && 'true' === $request_post['comment_shortcuts'] ? 'true' : '';
 
 		$user->use_ssl = 0;
-		if ( ! empty( $_POST['use_ssl'] ) ) {
+		if ( ! empty( $request_post['use_ssl'] ) ) {
 			$user->use_ssl = 1;
 		}
 
@@ -178,7 +178,7 @@ class WP_Admin_User_Functions {
 			$user->user_pass = $pass1;
 		}
 
-		if ( ! $update && isset( $_POST['user_login'] ) && ! WP_User_Functions::validate_username( $_POST['user_login'] ) ) {
+		if ( ! $update && isset( $request_post['user_login'] ) && ! WP_User_Functions::validate_username( $request_post['user_login'] ) ) {
 			$errors->add( 'user_login', __( '<strong>Error:</strong> This username is invalid because it uses illegal characters. Please enter a valid username.' ) );
 		}
 
@@ -224,7 +224,7 @@ class WP_Admin_User_Functions {
 			$user_id = WP_User_Functions::wp_update_user( $user );
 		} else {
 			$user_id = WP_User_Functions::wp_insert_user( $user );
-			$notify  = isset( $_POST['send_user_notification'] ) ? 'both' : 'admin';
+			$notify  = isset( $request_post['send_user_notification'] ) ? 'both' : 'admin';
 
 			/**
 			 * Fires after a new user has been created.
@@ -268,8 +268,7 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see get_users_drafts() */
-	public static function get_users_drafts( $user_id ) {
-		global $wpdb;
+	public static function get_users_drafts( &$wpdb, $user_id ) {
 		$query = $wpdb->prepare( "SELECT ID, post_title FROM $wpdb->posts WHERE post_type = 'post' AND post_status = 'draft' AND post_author = %d ORDER BY post_modified DESC", $user_id );
 
 		/**
@@ -284,9 +283,7 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see wp_delete_user() */
-	public static function wp_delete_user( $id, $reassign = null ) {
-		global $wpdb;
-
+	public static function wp_delete_user( &$wpdb, $id, $reassign = null ) {
 		if ( ! is_numeric( $id ) ) {
 			return false;
 		}
@@ -416,8 +413,7 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see default_password_nag_handler() */
-	public static function default_password_nag_handler( $errors = false ) {
-		global $user_ID;
+	public static function default_password_nag_handler( &$user_ID, &$request_get, $errors = false ) {
 		// Short-circuit it.
 		if ( ! WP_User_Functions::get_user_option( 'default_password_nag' ) ) {
 			return;
@@ -425,7 +421,7 @@ class WP_Admin_User_Functions {
 
 		// get_user_setting() = JS-saved UI setting. Else no-js-fallback code.
 		if ( 'hide' === WP_Option_Functions::get_user_setting( 'default_password_nag' )
-			|| isset( $_GET['default_password_nag'] ) && '0' === $_GET['default_password_nag']
+			|| isset( $request_get['default_password_nag'] ) && '0' === $request_get['default_password_nag']
 		) {
 			WP_Option_Functions::delete_user_setting( 'default_password_nag' );
 			WP_User_Functions::update_user_meta( $user_ID, 'default_password_nag', false );
@@ -449,9 +445,7 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see default_password_nag() */
-	public static function default_password_nag() {
-		global $pagenow;
-
+	public static function default_password_nag( &$pagenow ) {
 		// Short-circuit it.
 		if ( 'profile.php' === $pagenow || ! WP_User_Functions::get_user_option( 'default_password_nag' ) ) {
 			return;
@@ -483,9 +477,9 @@ class WP_Admin_User_Functions {
 	}
 
 	/** @see admin_created_user_email() */
-	public static function admin_created_user_email( $text ) {
+	public static function admin_created_user_email( &$request_parameters, $text ) {
 		$roles = WP_Admin_User_Functions::get_editable_roles();
-		$role  = $roles[ $_REQUEST['role'] ];
+		$role  = $roles[ $request_parameters['role'] ];
 
 		if ( '' !== WP_General_Template_Functions::get_bloginfo( 'name' ) ) {
 			$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_General_Template_Functions::get_bloginfo( 'name' ), ENT_QUOTES );
@@ -658,7 +652,7 @@ Please click the following link to activate your user account:
 		 * @return int|WP_Error User ID of the updated user or WP_Error on failure.
 		 */
 		function edit_user( $user_id = 0 ) {
-			return WP_Admin_User_Functions::edit_user( $user_id );
+			return WP_Admin_User_Functions::edit_user( $_POST, $user_id );
 		}
 
 		/**
@@ -704,7 +698,9 @@ Please click the following link to activate your user account:
 		 * @return object[] The user's draft posts, with 'ID' and 'post_title' keys.
 		 */
 		function get_users_drafts( $user_id ) {
-			return WP_Admin_User_Functions::get_users_drafts( $user_id );
+			global $wpdb;
+
+			return WP_Admin_User_Functions::get_users_drafts( $wpdb, $user_id );
 		}
 
 		/**
@@ -727,7 +723,9 @@ Please click the following link to activate your user account:
 		 * @return bool True when finished.
 		 */
 		function wp_delete_user( $id, $reassign = null ) {
-			return WP_Admin_User_Functions::wp_delete_user( $id, $reassign );
+			global $wpdb;
+
+			return WP_Admin_User_Functions::wp_delete_user( $wpdb, $id, $reassign );
 		}
 
 		/**
@@ -749,7 +747,9 @@ Please click the following link to activate your user account:
 		 * @param false $errors Deprecated.
 		 */
 		function default_password_nag_handler( $errors = false ) {
-			return WP_Admin_User_Functions::default_password_nag_handler( $errors );
+			global $user_ID;
+
+			return WP_Admin_User_Functions::default_password_nag_handler( $user_ID, $_GET, $errors );
 		}
 
 		/**
@@ -768,7 +768,9 @@ Please click the following link to activate your user account:
 		 * @global string $pagenow The filename of the current screen.
 		 */
 		function default_password_nag() {
-			return WP_Admin_User_Functions::default_password_nag();
+			global $pagenow;
+
+			return WP_Admin_User_Functions::default_password_nag( $pagenow );
 		}
 
 		/**
@@ -791,7 +793,7 @@ Please click the following link to activate your user account:
 		 * @return string User site invitation email message.
 		 */
 		function admin_created_user_email( $text ) {
-			return WP_Admin_User_Functions::admin_created_user_email( $text );
+			return WP_Admin_User_Functions::admin_created_user_email( $_REQUEST, $text );
 		}
 
 		/**

@@ -180,7 +180,7 @@ switch ( $action ) {
 		}
 
 		// Update the user.
-		$errors = WP_Admin_User_Functions::edit_user( $user_id );
+		$errors = \edit_user( $user_id );
 
 		// Grant or revoke super admin status if requested.
 		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::is_network_admin()

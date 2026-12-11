@@ -204,7 +204,7 @@ Please click the following link to confirm the invite:
 	}
 
 	if ( ! WP_Load_Functions::is_multisite() ) {
-		$user_id = WP_Admin_User_Functions::edit_user();
+		$user_id = \edit_user();
 
 		if ( WP_Load_Functions::is_wp_error( $user_id ) ) {
 			$add_user_errors = $user_id;

@@ -1176,7 +1176,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_die( -1 );
 		}
 
-		$user_id = WP_Admin_User_Functions::edit_user();
+		$user_id = \edit_user();
 
 		if ( ! $user_id ) {
 			WP_Functions_Functions::wp_die( 0 );
