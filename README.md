@@ -1,6 +1,6 @@
-# WordPress modernization lab
+# nupress
 
-This private fork starts at the upstream WordPress 7.2 release. Each `chapter/` branch builds on the previous chapter. Test observable behavior before and after each source change.
+nupress is a private CMS fork based on the upstream WordPress 7.2 release. Each `chapter/` branch builds on the previous chapter. Test observable behavior before and after each source change.
 
 ## Chapter 1 — Legacy applications
 
