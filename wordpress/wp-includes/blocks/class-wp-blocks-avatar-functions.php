@@ -63,7 +63,7 @@ class WP_Blocks_Avatar_Functions {
 			}
 			return sprintf( '<div %1$s>%2$s</div>', $wrapper_attributes, $avatar_block );
 		}
-		$comment = WP_Comment_Functions::get_comment( $block->context['commentId'] );
+		$comment = \get_comment( $block->context['commentId'] );
 		if ( ! $comment ) {
 			return '';
 		}

@@ -636,7 +636,7 @@ class WP_Deprecated_Functions {
 	/** @see get_commentdata() */
 	public static function get_commentdata( $comment_id, $no_cache = 0, $include_unapproved = false ) {
 		WP_Functions_Functions::_deprecated_function( 'get_commentdata', '2.7.0', 'get_comment()' );
-		return WP_Comment_Functions::get_comment($comment_id, ARRAY_A);
+		return \get_comment($comment_id, ARRAY_A);
 	}
 
 	/** @see get_catname() */

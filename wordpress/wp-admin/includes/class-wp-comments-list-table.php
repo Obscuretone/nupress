@@ -66,7 +66,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @phpstan-return non-falsy-string
 	 */
 	public function floated_admin_avatar( $name, $comment_id ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 		$avatar  = get_avatar( $comment, 32, 'mystery' );
 		return "$avatar $name";
 	}
@@ -980,7 +980,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 		echo '</div>';
 
 		if ( $comment->comment_parent ) {
-			$parent = WP_Comment_Functions::get_comment( $comment->comment_parent );
+			$parent = \get_comment( $comment->comment_parent );
 
 			if ( $parent ) {
 				$parent_link = WP_Formatting_Functions::esc_url( \get_comment_link( $parent ) );

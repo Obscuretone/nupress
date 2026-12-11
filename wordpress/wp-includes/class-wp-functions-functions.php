@@ -4759,13 +4759,13 @@ EOD;
 				continue;
 			}
 
-			$del_comment = WP_Comment_Functions::get_comment( $comment_id );
+			$del_comment = \get_comment( $comment_id );
 
 			if ( ! $del_comment || 'trash' !== $del_comment->comment_approved ) {
 				WP_Comment_Functions::delete_comment_meta( $comment_id, '_wp_trash_meta_time' );
 				WP_Comment_Functions::delete_comment_meta( $comment_id, '_wp_trash_meta_status' );
 			} else {
-				WP_Comment_Functions::wp_delete_comment( $del_comment );
+				\wp_delete_comment( $del_comment );
 			}
 		}
 	}

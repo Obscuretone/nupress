@@ -3592,7 +3592,7 @@ class WP_Post_Functions {
 			$trackback_urls = explode( ',', $tb_list );
 			foreach ( (array) $trackback_urls as $tb_url ) {
 				$tb_url = trim( $tb_url );
-				WP_Comment_Functions::trackback( $tb_url, WP_Formatting_Functions::wp_unslash( $postdata['post_title'] ), $excerpt, $post_id );
+				\trackback( $tb_url, WP_Formatting_Functions::wp_unslash( $postdata['post_title'] ), $excerpt, $post_id );
 			}
 		}
 	}
@@ -3873,7 +3873,7 @@ class WP_Post_Functions {
 
 		$comment_ids = $wpdb->get_col( $wpdb->prepare( "SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d ORDER BY comment_ID DESC", $post_id ) );
 		foreach ( $comment_ids as $comment_id ) {
-			WP_Comment_Functions::wp_delete_comment( $comment_id, true );
+			\wp_delete_comment( $comment_id, true );
 		}
 
 		WP_Comment_Functions::wp_defer_comment_counting( false );
@@ -5447,7 +5447,7 @@ class WP_Post_Functions {
 		);
 
 		foreach ( $comment_ids as $comment_id ) {
-			WP_Comment_Functions::wp_delete_comment( $comment_id, true );
+			\wp_delete_comment( $comment_id, true );
 		}
 
 		WP_Comment_Functions::wp_defer_comment_counting( false );

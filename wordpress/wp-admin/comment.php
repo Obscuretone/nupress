@@ -39,7 +39,7 @@ if ( isset( $_GET['dt'] ) ) {
 
 if ( isset( $_REQUEST['c'] ) ) {
 	$comment_id = WP_Load_Functions::absint( $_REQUEST['c'] );
-	$comment    = WP_Comment_Functions::get_comment( $comment_id );
+	$comment    = \get_comment( $comment_id );
 
 	// Prevent actions on a comment associated with a trashed post.
 	if ( $comment && 'trash' === WP_Post_Functions::get_post_status( $comment->comment_post_ID ) ) {
@@ -212,7 +212,7 @@ switch ( $action ) {
 		echo $post_link;
 
 		if ( $comment->comment_parent ) {
-			$parent      = WP_Comment_Functions::get_comment( $comment->comment_parent );
+			$parent      = \get_comment( $comment->comment_parent );
 			$parent_link = WP_Formatting_Functions::esc_url( \get_comment_link( $parent ) );
 			$name        = WP_Comment_Template_Functions::get_comment_author( $parent );
 			printf(
@@ -288,7 +288,7 @@ switch ( $action ) {
 
 		$noredir = isset( $_REQUEST['noredir'] );
 
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 		if ( ! $comment ) {
 			WP_Admin_Comment_Functions::comment_footer_die( __( 'Invalid comment ID.' ) . sprintf( ' <a href="%s">' . __( 'Go back' ) . '</a>.', 'edit-comments.php' ) );
 		}
@@ -310,7 +310,7 @@ switch ( $action ) {
 
 		switch ( $action ) {
 			case 'deletecomment':
-				WP_Comment_Functions::wp_delete_comment( $comment );
+				\wp_delete_comment( $comment );
 				$redir = \add_query_arg( array( 'deleted' => '1' ), $redir );
 				break;
 			case 'trashcomment':
@@ -342,11 +342,11 @@ switch ( $action ) {
 				$redir = \add_query_arg( array( 'unspammed' => '1' ), $redir );
 				break;
 			case 'approvecomment':
-				WP_Comment_Functions::wp_set_comment_status( $comment, 'approve' );
+				\wp_set_comment_status( $comment, 'approve' );
 				$redir = \add_query_arg( array( 'approved' => 1 ), $redir );
 				break;
 			case 'unapprovecomment':
-				WP_Comment_Functions::wp_set_comment_status( $comment, 'hold' );
+				\wp_set_comment_status( $comment, 'hold' );
 				$redir = \add_query_arg( array( 'unapproved' => 1 ), $redir );
 				break;
 		}

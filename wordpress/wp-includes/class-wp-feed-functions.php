@@ -144,7 +144,7 @@ class WP_Feed_Functions {
 
 	/** @see get_comment_guid() */
 	public static function get_comment_guid( $comment_id = null ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( ! is_object( $comment ) ) {
 			return false;

@@ -51,7 +51,7 @@ class WP_Admin_Comment_Functions {
 		}
 
 		$comment_id = (int) $_POST['comment_ID'];
-		$comment    = WP_Comment_Functions::get_comment( $comment_id );
+		$comment    = \get_comment( $comment_id );
 
 		// Reactions are only validated on creation. Removing one is a delete.
 		if ( $comment && 'reaction' === $comment->comment_type ) {
@@ -108,7 +108,7 @@ class WP_Admin_Comment_Functions {
 					return new WP_Error( 'comment_parent_invalid', __( 'A comment cannot be a reply to itself.' ) );
 				}
 
-				$parent              = WP_Comment_Functions::get_comment( $comment_parent );
+				$parent              = \get_comment( $comment_parent );
 				$parent_status       = $parent ? WP_Comment_Functions::wp_get_comment_status( $parent ) : false;
 				$comment_status      = $_POST['comment_approved'] ?? $comment->comment_approved;
 				$comment_is_approved = in_array( $comment_status, array( 1, '1', 'approve' ), true );
@@ -137,7 +137,7 @@ class WP_Admin_Comment_Functions {
 					$ancestors[ $ancestor->comment_ID ] = true;
 					++$parent_depth;
 
-					$ancestor = WP_Comment_Functions::get_comment( $ancestor->comment_parent );
+					$ancestor = \get_comment( $ancestor->comment_parent );
 				}
 
 				$max_thread_depth = (int) WP_Option_Functions::get_option( 'thread_comments_depth' );
@@ -179,7 +179,7 @@ class WP_Admin_Comment_Functions {
 			$kept_parent = (int) ( isset( $_POST['comment_parent'] ) && is_numeric( $_POST['comment_parent'] ) ? $_POST['comment_parent'] : $comment->comment_parent );
 
 			if ( $kept_parent ) {
-				$parent = WP_Comment_Functions::get_comment( $kept_parent );
+				$parent = \get_comment( $kept_parent );
 
 				if ( ! $parent || (int) $parent->comment_post_ID !== $comment_post_id ) {
 					return new WP_Error( 'comment_parent_invalid', __( 'Invalid parent comment.' ) );
@@ -209,12 +209,12 @@ class WP_Admin_Comment_Functions {
 			$_POST['comment_date'] = "$aa-$mm-$jj $hh:$mn:$ss";
 		}
 
-		return WP_Comment_Functions::wp_update_comment( $_POST, true );
+		return \wp_update_comment( $_POST, true );
 	}
 
 	/** @see get_comment_to_edit() */
 	public static function get_comment_to_edit( $id ) {
-		$comment = WP_Comment_Functions::get_comment( $id );
+		$comment = \get_comment( $id );
 		if ( ! $comment ) {
 			return false;
 		}
@@ -282,7 +282,7 @@ class WP_Admin_Comment_Functions {
 
 	/** @see floated_admin_avatar() */
 	public static function floated_admin_avatar( $name ) {
-		$avatar = get_avatar( WP_Comment_Functions::get_comment(), 32, 'mystery' );
+		$avatar = get_avatar( \get_comment(), 32, 'mystery' );
 		return "$avatar $name";
 	}
 

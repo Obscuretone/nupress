@@ -123,7 +123,7 @@ while ( \have_comments() ) :
 			<thr:in-reply-to ref="<?php WP_Post_Template_Functions::the_guid(); ?>" href="<?php WP_Feed_Functions::the_permalink_rss(); ?>" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" />
 			<?php
 		else : // This comment is in reply to another comment.
-			$parent_comment = WP_Comment_Functions::get_comment( $comment->comment_parent );
+			$parent_comment = \get_comment( $comment->comment_parent );
 			/*
 			 * The rel attribute below and the id tag above should be GUIDs,
 			 * but WP doesn't create them for comments (unlike posts).

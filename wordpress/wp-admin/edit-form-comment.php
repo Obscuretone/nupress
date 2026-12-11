@@ -204,7 +204,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 $parent_display = __( 'None' );
 
 if ( $comment->comment_parent ) {
-	$parent = WP_Comment_Functions::get_comment( $comment->comment_parent );
+	$parent = \get_comment( $comment->comment_parent );
 
 	if ( $parent ) {
 		$parent_display = sprintf(

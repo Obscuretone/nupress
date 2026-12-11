@@ -1163,7 +1163,7 @@ class WP_Link_Template_Functions {
 
 	/** @see get_edit_comment_link() */
 	public static function get_edit_comment_link( $comment_id = 0, $context = 'display' ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( ! is_object( $comment ) || ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID ) ) {
 			return null;
@@ -1195,7 +1195,7 @@ class WP_Link_Template_Functions {
 
 	/** @see edit_comment_link() */
 	public static function edit_comment_link( $text = null, $before = '', $after = '' ) {
-		$comment = WP_Comment_Functions::get_comment();
+		$comment = \get_comment();
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID ) ) {
 			return;
@@ -2010,7 +2010,7 @@ class WP_Link_Template_Functions {
 		}
 
 		if ( empty( $max_page ) ) {
-			$max_page = WP_Comment_Functions::get_comment_pages_count();
+			$max_page = \get_comment_pages_count();
 		}
 
 		if ( $next_page > $max_page ) {
@@ -2095,7 +2095,7 @@ class WP_Link_Template_Functions {
 		if ( ! $page ) {
 			$page = 1;
 		}
-		$max_page = WP_Comment_Functions::get_comment_pages_count();
+		$max_page = \get_comment_pages_count();
 		$defaults = array(
 			'base'         => \add_query_arg( 'cpage', '%#%' ),
 			'format'       => '',
@@ -2124,7 +2124,7 @@ class WP_Link_Template_Functions {
 		$navigation = '';
 
 		// Are there comments to navigate through?
-		if ( WP_Comment_Functions::get_comment_pages_count() > 1 ) {
+		if ( \get_comment_pages_count() > 1 ) {
 			// Make sure the nav element has an aria-label attribute: fallback to the screen reader text.
 			if ( ! empty( $args['screen_reader_text'] ) && empty( $args['aria_label'] ) ) {
 				$args['aria_label'] = $args['screen_reader_text'];
@@ -2925,7 +2925,7 @@ class WP_Link_Template_Functions {
 		$email      = false;
 
 		if ( is_object( $id_or_email ) && isset( $id_or_email->comment_ID ) ) {
-			$id_or_email = WP_Comment_Functions::get_comment( $id_or_email );
+			$id_or_email = \get_comment( $id_or_email );
 		}
 
 		// Process the user identifier.

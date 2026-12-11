@@ -3740,7 +3740,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getComment', $args, $this );
 
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 		if ( ! $comment ) {
 			return new IXR_Error( 404, __( 'Invalid comment ID.' ) );
 		}
@@ -3903,7 +3903,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->error;
 		}
 
-		if ( ! WP_Comment_Functions::get_comment( $comment_id ) ) {
+		if ( ! \get_comment( $comment_id ) ) {
 			return new IXR_Error( 404, __( 'Invalid comment ID.' ) );
 		}
 
@@ -3914,7 +3914,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.deleteComment', $args, $this );
 
-		$status = WP_Comment_Functions::wp_delete_comment( $comment_id );
+		$status = \wp_delete_comment( $comment_id );
 
 		if ( true === $status ) {
 			/**
@@ -3971,7 +3971,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->error;
 		}
 
-		$existing_comment = WP_Comment_Functions::get_comment( $comment_id );
+		$existing_comment = \get_comment( $comment_id );
 
 		if ( ! $existing_comment ) {
 			return new IXR_Error( 404, __( 'Invalid comment ID.' ) );
@@ -4028,7 +4028,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			$comment['comment_author_email'] = $content_struct['author_email'];
 		}
 
-		$result = WP_Comment_Functions::wp_update_comment( $comment, true );
+		$result = \wp_update_comment( $comment, true );
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return new IXR_Error( 500, $result->get_error_message() );
 		}
@@ -4183,7 +4183,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.newComment', $args, $this );
 
-		$comment_id = WP_Comment_Functions::wp_new_comment( $comment, true );
+		$comment_id = \wp_new_comment( $comment, true );
 		if ( WP_Load_Functions::is_wp_error( $comment_id ) ) {
 			return new IXR_Error( 403, $comment_id->get_error_message() );
 		}
@@ -7348,7 +7348,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			'remote_source_original'
 		);
 
-		$comment_id = WP_Comment_Functions::wp_new_comment( $commentdata );
+		$comment_id = \wp_new_comment( $commentdata );
 
 		if ( WP_Load_Functions::is_wp_error( $comment_id ) ) {
 			return $this->pingback_error( 0, $comment_id->get_error_message() );

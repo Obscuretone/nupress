@@ -17,7 +17,7 @@ class WP_Blocks_Comment_Reply_Link_Functions {
 			return '';
 		}
 
-		$comment = WP_Comment_Functions::get_comment( $block->context['commentId'] );
+		$comment = \get_comment( $block->context['commentId'] );
 		if ( empty( $comment ) ) {
 			return '';
 		}
@@ -29,7 +29,7 @@ class WP_Blocks_Comment_Reply_Link_Functions {
 		// Compute comment's depth iterating over its ancestors.
 		while ( ! empty( $parent_id ) ) {
 			++$depth;
-			$parent_id = WP_Comment_Functions::get_comment( $parent_id )->comment_parent;
+			$parent_id = \get_comment( $parent_id )->comment_parent;
 		}
 
 		$comment_reply_link = WP_Comment_Template_Functions::get_comment_reply_link(

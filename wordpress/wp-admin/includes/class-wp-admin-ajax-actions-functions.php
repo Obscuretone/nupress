@@ -312,7 +312,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		// JS didn't send us everything we need to know. Just die with success message.
 		if ( ! $total || ! $per_page || ! $page || ! $url ) {
 			$time           = time();
-			$comment        = WP_Comment_Functions::get_comment( $comment_id );
+			$comment        = \get_comment( $comment_id );
 			$comment_status = '';
 			$comment_link   = '';
 
@@ -395,7 +395,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		// The time since the last comment count.
 		$time    = time();
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 		$counts  = WP_Comment_Functions::wp_count_comments();
 
 		$response = new WP_Ajax_Response(
@@ -555,7 +555,7 @@ class WP_Admin_Ajax_Actions_Functions {
 	public static function wp_ajax_delete_comment( &$wp_request_post ) {
 		$id = isset( $wp_request_post['id'] ) ? (int) $wp_request_post['id'] : 0;
 
-		$comment = WP_Comment_Functions::get_comment( $id );
+		$comment = \get_comment( $id );
 
 		if ( ! $comment ) {
 			\wp_die( time() );
@@ -604,7 +604,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				$delta = 1;
 			}
 		} elseif ( isset( $wp_request_post['delete'] ) && '1' === $wp_request_post['delete'] ) {
-			$result = WP_Comment_Functions::wp_delete_comment( $comment );
+			$result = \wp_delete_comment( $comment );
 		} else {
 			\wp_die( -1 );
 		}
@@ -774,7 +774,7 @@ class WP_Admin_Ajax_Actions_Functions {
 	/** @see wp_ajax_dim_comment() */
 	public static function wp_ajax_dim_comment( &$wp_request_post ) {
 		$id      = isset( $wp_request_post['id'] ) ? (int) $wp_request_post['id'] : 0;
-		$comment = WP_Comment_Functions::get_comment( $id );
+		$comment = \get_comment( $id );
 
 		if ( ! $comment ) {
 			$response = new WP_Ajax_Response(
@@ -803,9 +803,9 @@ class WP_Admin_Ajax_Actions_Functions {
 		check_ajax_referer( "approve-comment_$id" );
 
 		if ( in_array( $current, array( 'unapproved', 'spam' ), true ) ) {
-			$result = WP_Comment_Functions::wp_set_comment_status( $comment, 'approve', true );
+			$result = \wp_set_comment_status( $comment, 'approve', true );
 		} else {
-			$result = WP_Comment_Functions::wp_set_comment_status( $comment, 'hold', true );
+			$result = \wp_set_comment_status( $comment, 'hold', true );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
@@ -965,7 +965,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID ) && 0 === $comment->comment_approved ) {
 				continue;
 			}
-			WP_Comment_Functions::get_comment( $comment );
+			\get_comment( $comment );
 			$wp_list_table->single_row( $comment );
 		}
 		$comment_list_item = ob_get_clean();
@@ -1011,7 +1011,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$checkbox      = ( isset( $wp_request_post['checkbox'] ) && '1' === $wp_request_post['checkbox'] ) ? 1 : 0;
 		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( $checkbox ? 'WP_Comments_List_Table' : 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
 
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( empty( $comment->comment_ID ) ) {
 			\wp_die( -1 );
@@ -4325,7 +4325,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		// A comment on another post cannot be the parent.
 		if ( $comment_parent ) {
-			$parent = WP_Comment_Functions::get_comment( $comment_parent );
+			$parent = \get_comment( $comment_parent );
 
 			if ( $parent && (int) $parent->comment_post_ID !== $comment_post_id ) {
 				$comment_parent = 0;
@@ -4350,26 +4350,26 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		// Automatically approve parent comment.
 		if ( ! empty( $wp_request_post['approve_parent'] ) ) {
-			$parent = WP_Comment_Functions::get_comment( $comment_parent );
+			$parent = \get_comment( $comment_parent );
 
 			if ( $parent && '0' === $parent->comment_approved && (int) $parent->comment_post_ID === $comment_post_id ) {
 				if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $parent->comment_ID ) ) {
 					\wp_die( -1 );
 				}
 
-				if ( WP_Comment_Functions::wp_set_comment_status( $parent, 'approve' ) ) {
+				if ( \wp_set_comment_status( $parent, 'approve' ) ) {
 					$comment_auto_approved = true;
 				}
 			}
 		}
 
-		$comment_id = WP_Comment_Functions::wp_new_comment( $commentdata );
+		$comment_id = \wp_new_comment( $commentdata );
 
 		if ( WP_Load_Functions::is_wp_error( $comment_id ) ) {
 			\wp_die( $comment_id->get_error_message() );
 		}
 
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( ! $comment ) {
 			\wp_die( 1 );

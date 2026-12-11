@@ -1166,7 +1166,7 @@ class WP_Admin_Upgrade_Functions {
 		);
 
 		foreach ( $comments as $comment ) {
-			WP_Comment_Functions::wp_delete_comment( $comment->comment_ID, true );
+			\wp_delete_comment( $comment->comment_ID, true );
 		}
 	}
 

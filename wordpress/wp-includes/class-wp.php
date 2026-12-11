@@ -488,7 +488,7 @@ class WP {
 				)
 			) {
 				$wp_last_modified_post    = WP_Functions_Functions::mysql2date( $date_format, WP_Post_Functions::get_lastpostmodified( 'GMT' ), false );
-				$wp_last_modified_comment = WP_Functions_Functions::mysql2date( $date_format, WP_Comment_Functions::get_lastcommentmodified( 'GMT' ), false );
+				$wp_last_modified_comment = WP_Functions_Functions::mysql2date( $date_format, \get_lastcommentmodified( 'GMT' ), false );
 
 				if ( strtotime( $wp_last_modified_post ) > strtotime( $wp_last_modified_comment ) ) {
 					$wp_last_modified = $wp_last_modified_post;

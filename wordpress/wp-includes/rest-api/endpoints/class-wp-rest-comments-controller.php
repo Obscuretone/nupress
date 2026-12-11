@@ -449,7 +449,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		$id      = (int) $id;
-		$comment = WP_Comment_Functions::get_comment( $id );
+		$comment = \get_comment( $id );
 		if ( empty( $comment ) ) {
 			return $error;
 		}
@@ -757,7 +757,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 
 			// Reaction parent must exist and be a note.
-			$parent_comment = WP_Comment_Functions::get_comment( $request['parent'] );
+			$parent_comment = \get_comment( $request['parent'] );
 			if ( ! $parent_comment || 'note' !== $parent_comment->comment_type ) {
 				return new WP_Error(
 					'rest_comment_invalid_parent',
@@ -980,7 +980,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$prepared_comment['comment_approved'] =
 			in_array( $prepared_comment['comment_type'], array( 'note', 'reaction' ), true ) ?
 			'1' :
-			WP_Comment_Functions::wp_allow_comment( $prepared_comment, true );
+			\wp_allow_comment( $prepared_comment, true );
 
 		if ( WP_Load_Functions::is_wp_error( $prepared_comment['comment_approved'] ) ) {
 			$error_code    = $prepared_comment['comment_approved']->get_error_code();
@@ -1023,7 +1023,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return $prepared_comment;
 		}
 
-		$comment_id = WP_Comment_Functions::wp_insert_comment( WP_Comment_Functions::wp_filter_comment( WP_Formatting_Functions::wp_slash( (array) $prepared_comment ) ) );
+		$comment_id = \wp_insert_comment( WP_Comment_Functions::wp_filter_comment( WP_Formatting_Functions::wp_slash( (array) $prepared_comment ) ) );
 
 		if ( ! $comment_id ) {
 			return new WP_Error(
@@ -1070,7 +1070,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			if ( ! empty( $duplicates ) ) {
 				$survivor_id = array_shift( $duplicates );
 				foreach ( $duplicates as $duplicate_id ) {
-					WP_Comment_Functions::wp_delete_comment( $duplicate_id, true );
+					\wp_delete_comment( $duplicate_id, true );
 				}
 				$comment_id = $survivor_id;
 			}
@@ -1085,7 +1085,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$this->handle_status_param( $request['status'], $comment_id );
 		}
 
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		/**
 		 * Fires after a comment is created or updated via the REST API.
@@ -1341,7 +1341,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				);
 			}
 
-			$updated = WP_Comment_Functions::wp_update_comment( WP_Formatting_Functions::wp_slash( (array) $prepared_args ), true );
+			$updated = \wp_update_comment( WP_Formatting_Functions::wp_slash( (array) $prepared_args ), true );
 
 			if ( WP_Load_Functions::is_wp_error( $updated ) ) {
 				return new WP_Error(
@@ -1356,7 +1356,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$comment = WP_Comment_Functions::get_comment( $id );
+		$comment = \get_comment( $id );
 
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php */
 		do_action( 'rest_insert_comment', $comment, $request, false );
@@ -1420,7 +1420,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 
 			// Reactions on a resolved thread are frozen, like adding new ones.
-			$note = WP_Comment_Functions::get_comment( $comment->comment_parent );
+			$note = \get_comment( $comment->comment_parent );
 			if ( $note instanceof WP_Comment && $this->is_thread_resolved( $note ) ) {
 				return new WP_Error(
 					'rest_cannot_delete',
@@ -1465,7 +1465,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( $force ) {
 			$previous = $this->prepare_item_for_response( $comment, $request );
-			$result   = WP_Comment_Functions::wp_delete_comment( $comment->comment_ID, true );
+			$result   = \wp_delete_comment( $comment->comment_ID, true );
 			$response = new WP_REST_Response();
 			$response->set_data(
 				array(
@@ -1493,7 +1493,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 
 			$result   = WP_Comment_Functions::wp_trash_comment( $comment->comment_ID );
-			$comment  = WP_Comment_Functions::get_comment( $comment->comment_ID );
+			$comment  = \get_comment( $comment->comment_ID );
 			$response = $this->prepare_item_for_response( $comment, $request );
 		}
 
@@ -2317,11 +2317,11 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			case 'approved':
 			case 'approve':
 			case '1':
-				$changed = WP_Comment_Functions::wp_set_comment_status( $comment_id, 'approve' );
+				$changed = \wp_set_comment_status( $comment_id, 'approve' );
 				break;
 			case 'hold':
 			case '0':
-				$changed = WP_Comment_Functions::wp_set_comment_status( $comment_id, 'hold' );
+				$changed = \wp_set_comment_status( $comment_id, 'hold' );
 				break;
 			case 'spam':
 				$changed = WP_Comment_Functions::wp_spam_comment( $comment_id );
@@ -2770,7 +2770,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the parent is valid, error object otherwise.
 	 */
 	private function check_note_parent( int $parent_id, int $post_id ) {
-		$parent = WP_Comment_Functions::get_comment( $parent_id );
+		$parent = \get_comment( $parent_id );
 
 		if (
 			! $parent ||
@@ -2801,7 +2801,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$thread_root = $note;
 		$visited     = array( (int) $thread_root->comment_ID => true );
 		while ( $thread_root->comment_parent ) {
-			$ancestor = WP_Comment_Functions::get_comment( $thread_root->comment_parent );
+			$ancestor = \get_comment( $thread_root->comment_parent );
 
 			// Stop at a missing ancestor or a corrupt, cyclic chain.
 			if ( ! $ancestor || isset( $visited[ (int) $ancestor->comment_ID ] ) ) {

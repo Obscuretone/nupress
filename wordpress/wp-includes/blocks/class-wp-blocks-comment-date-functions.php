@@ -12,7 +12,7 @@ class WP_Blocks_Comment_Date_Functions {
 			return '';
 		}
 
-		$comment = WP_Comment_Functions::get_comment( $block->context['commentId'] );
+		$comment = \get_comment( $block->context['commentId'] );
 		if ( empty( $comment ) ) {
 			return '';
 		}

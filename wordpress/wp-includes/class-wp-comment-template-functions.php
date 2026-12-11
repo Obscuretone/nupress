@@ -8,7 +8,7 @@
 class WP_Comment_Template_Functions {
 	/** @see get_comment_author() */
 	public static function get_comment_author( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( ! empty( $comment->comment_ID ) ) {
 			$comment_id = $comment->comment_ID;
@@ -44,7 +44,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see comment_author() */
 	public static function comment_author( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		$comment_author = WP_Comment_Template_Functions::get_comment_author( $comment );
 
@@ -62,7 +62,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_author_email() */
 	public static function get_comment_author_email( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		/**
 		 * Filters the comment author's returned email address.
@@ -79,7 +79,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see comment_author_email() */
 	public static function comment_author_email( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		$comment_author_email = WP_Comment_Template_Functions::get_comment_author_email( $comment );
 
@@ -105,7 +105,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_author_email_link() */
 	public static function get_comment_author_email_link( $link_text = '', $before = '', $after = '', $comment = null ) {
-		$comment = WP_Comment_Functions::get_comment( $comment );
+		$comment = \get_comment( $comment );
 
 		/**
 		 * Filters the comment author's email for display.
@@ -138,7 +138,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_author_link() */
 	public static function get_comment_author_link( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( ! empty( $comment->comment_ID ) ) {
 			$comment_id = $comment->comment_ID;
@@ -207,7 +207,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_author_url() */
 	public static function get_comment_author_url( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		$comment_author_url = '';
 		$comment_id         = 0;
@@ -234,7 +234,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see comment_author_url() */
 	public static function comment_author_url( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		$comment_author_url = WP_Comment_Template_Functions::get_comment_author_url( $comment );
 
@@ -299,7 +299,7 @@ class WP_Comment_Template_Functions {
 	public static function get_comment_class( &$comment_alt, &$comment_depth, &$comment_thread_alt, $css_class = '', $comment_id = null, $post = null ) {
 		$classes = array();
 
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 		if ( ! $comment ) {
 			return $classes;
 		}
@@ -378,7 +378,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_date() */
 	public static function get_comment_date( $format = '', $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( null === $comment ) {
 			// For backward compatibility, failures go through the filter below.
@@ -408,7 +408,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_excerpt() */
 	public static function get_comment_excerpt( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( ! \post_password_required( $comment->comment_post_ID ) ) {
 			$comment_text = strip_tags( str_replace( array( "\n", "\r" ), ' ', $comment->comment_content ) );
@@ -445,7 +445,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see comment_excerpt() */
 	public static function comment_excerpt( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		$comment_excerpt = WP_Comment_Template_Functions::get_comment_excerpt( $comment );
 
@@ -463,7 +463,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_link() */
 	public static function get_comment_link( &$wp_rewrite, &$in_comment_loop, $comment = null, $args = array() ) {
-		$comment = WP_Comment_Functions::get_comment( $comment );
+		$comment = \get_comment( $comment );
 
 		// Back-compat.
 		if ( ! is_array( $args ) ) {
@@ -504,7 +504,7 @@ class WP_Comment_Template_Functions {
 					$cpage = (int) \get_query_var( 'cpage' );
 				} else {
 					// Requires a database hit, so we only do it when we can't figure out from context.
-					$cpage = WP_Comment_Functions::get_page_of_comment( $comment->comment_ID, $args );
+					$cpage = \get_page_of_comment( $comment->comment_ID, $args );
 				}
 			}
 
@@ -645,12 +645,12 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_text() */
 	public static function get_comment_text( $comment_id = 0, $args = array() ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		$comment_text = $comment->comment_content;
 
 		if ( \is_comment_feed() && $comment->comment_parent ) {
-			$parent = WP_Comment_Functions::get_comment( $comment->comment_parent );
+			$parent = \get_comment( $comment->comment_parent );
 			if ( $parent ) {
 				$parent_link = WP_Formatting_Functions::esc_url( \get_comment_link( $parent ) );
 				$name        = WP_Comment_Template_Functions::get_comment_author( $parent );
@@ -679,7 +679,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see comment_text() */
 	public static function comment_text( $comment_id = 0, $args = array() ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		$comment_text = WP_Comment_Template_Functions::get_comment_text( $comment, $args );
 
@@ -699,7 +699,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_time() */
 	public static function get_comment_time( $format = '', $gmt = false, $translate = true, $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( null === $comment ) {
 			return '';
@@ -733,7 +733,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_type() */
 	public static function get_comment_type( $comment_id = 0 ) {
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		if ( '' === $comment->comment_type ) {
 			$comment->comment_type = 'comment';
@@ -936,7 +936,7 @@ class WP_Comment_Template_Functions {
 			return null;
 		}
 
-		$comment = WP_Comment_Functions::get_comment( $comment );
+		$comment = \get_comment( $comment );
 
 		if ( empty( $comment ) ) {
 			return null;
@@ -1186,7 +1186,7 @@ class WP_Comment_Template_Functions {
 		}
 
 		// Sets the global so that template tags can be used in the comment form.
-		$comment = WP_Comment_Functions::get_comment( $reply_to_id );
+		$comment = \get_comment( $reply_to_id );
 
 		if ( $link_to_parent ) {
 			$comment_author = sprintf(
@@ -1216,7 +1216,7 @@ class WP_Comment_Template_Functions {
 		 * Bail out if it does not exist, is not approved, or its
 		 * `comment_post_ID` does not match the given post ID.
 		 */
-		$comment = WP_Comment_Functions::get_comment( $reply_to_id );
+		$comment = \get_comment( $reply_to_id );
 
 		if (
 			! $comment instanceof WP_Comment ||
@@ -1305,7 +1305,7 @@ class WP_Comment_Template_Functions {
 					if ( is_user_logged_in() ) {
 						$comment_args['include_unapproved'] = array( WP_User_Functions::get_current_user_id() );
 					} else {
-						$unapproved_email = WP_Comment_Functions::wp_get_unapproved_comment_author_email();
+						$unapproved_email = \wp_get_unapproved_comment_author_email();
 
 						if ( $unapproved_email ) {
 							$comment_args['include_unapproved'] = array( $unapproved_email );
@@ -1387,7 +1387,7 @@ class WP_Comment_Template_Functions {
 				$parsed_args['page'] = \get_query_var( 'cpage' );
 			} else {
 				$threaded            = ( -1 !== (int) $parsed_args['max_depth'] );
-				$parsed_args['page'] = ( 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ) ? WP_Comment_Functions::get_comment_pages_count( $_comments, $parsed_args['per_page'], $threaded ) : 1;
+				$parsed_args['page'] = ( 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ) ? \get_comment_pages_count( $_comments, $parsed_args['per_page'], $threaded ) : 1;
 				\set_query_var( 'cpage', $parsed_args['page'] );
 			}
 		}
@@ -1422,7 +1422,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_author_IP() */
 	public static function get_comment_author_IP( $comment_id = 0 ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 
 		/**
 		 * Filters the comment author's returned IP address.
@@ -1444,7 +1444,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_ID() */
 	public static function get_comment_ID() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-		$comment = WP_Comment_Functions::get_comment();
+		$comment = \get_comment();
 
 		$comment_id = ! empty( $comment->comment_ID ) ? $comment->comment_ID : '0';
 
@@ -1552,7 +1552,7 @@ class WP_Comment_Template_Functions {
 		}
 
 		$post_id       = $post->ID;
-		$commenter     = WP_Comment_Functions::wp_get_current_commenter();
+		$commenter     = \wp_get_current_commenter();
 		$user          = wp_get_current_user();
 		$user_identity = $user->exists() ? $user->display_name : '';
 
@@ -1968,7 +1968,7 @@ class WP_Comment_Template_Functions {
 		/*
 		 * Comment author information fetched from the comment cookies.
 		 */
-		$commenter = WP_Comment_Functions::wp_get_current_commenter();
+		$commenter = \wp_get_current_commenter();
 
 		/*
 		 * The name of the current comment author escaped for use in attributes.
@@ -2004,7 +2004,7 @@ class WP_Comment_Template_Functions {
 		if ( is_user_logged_in() ) {
 			$comment_args['include_unapproved'] = array( WP_User_Functions::get_current_user_id() );
 		} else {
-			$unapproved_email = WP_Comment_Functions::wp_get_unapproved_comment_author_email();
+			$unapproved_email = \wp_get_unapproved_comment_author_email();
 
 			if ( $unapproved_email ) {
 				$comment_args['include_unapproved'] = array( $unapproved_email );
@@ -2140,7 +2140,7 @@ class WP_Comment_Template_Functions {
 		$overridden_cpage = false;
 
 		if ( '' === \get_query_var( 'cpage' ) && $wp_query->max_num_comment_pages > 1 ) {
-			\set_query_var( 'cpage', 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ? WP_Comment_Functions::get_comment_pages_count() : 1 );
+			\set_query_var( 'cpage', 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ? \get_comment_pages_count() : 1 );
 			$overridden_cpage = true;
 		}
 

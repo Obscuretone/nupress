@@ -689,7 +689,7 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$comment = WP_Comment_Functions::get_comment( $args[0] );
+				$comment = \get_comment( $args[0] );
 				if ( ! $comment ) {
 					$caps[] = 'do_not_allow';
 					break;

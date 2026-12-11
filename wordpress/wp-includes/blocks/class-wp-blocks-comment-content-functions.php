@@ -12,8 +12,8 @@ class WP_Blocks_Comment_Content_Functions {
 			return '';
 		}
 
-		$comment            = WP_Comment_Functions::get_comment( $block->context['commentId'] );
-		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
+		$comment            = \get_comment( $block->context['commentId'] );
+		$commenter          = \wp_get_current_commenter();
 		$show_pending_links = isset( $commenter['comment_author'] ) && $commenter['comment_author'];
 		if ( empty( $comment ) ) {
 			return '';
@@ -30,7 +30,7 @@ class WP_Blocks_Comment_Content_Functions {
 
 		$moderation_note = '';
 		if ( '0' === $comment->comment_approved ) {
-			$commenter = WP_Comment_Functions::wp_get_current_commenter();
+			$commenter = \wp_get_current_commenter();
 
 			if ( $commenter['comment_author_email'] ) {
 				$moderation_note = __( 'Your comment is awaiting moderation.' );

@@ -2922,7 +2922,7 @@ class WP_Query {
 				$comment_ids = $wpdb->get_col( $comments_request );
 				wp_cache_set_salted( $cache_key, $comment_ids, 'comment-queries', $last_changed );
 			}
-			WP_Comment_Functions::_prime_comment_caches( $comment_ids );
+			\_prime_comment_caches( $comment_ids );
 
 			// Convert to WP_Comment.
 			/** @var WP_Comment[] */
@@ -3592,7 +3592,7 @@ class WP_Query {
 				$comment_ids = $wpdb->get_col( $comments_request );
 				wp_cache_set_salted( $comment_cache_key, $comment_ids, 'comment-queries', $comment_last_changed );
 			}
-			WP_Comment_Functions::_prime_comment_caches( $comment_ids );
+			\_prime_comment_caches( $comment_ids );
 
 			// Convert to WP_Comment.
 			/** @var WP_Comment[] */

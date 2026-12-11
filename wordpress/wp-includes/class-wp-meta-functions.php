@@ -1269,7 +1269,7 @@ class WP_Meta_Functions {
 				break;
 
 			case 'comment':
-				$comment = WP_Comment_Functions::get_comment( $object_id );
+				$comment = \get_comment( $object_id );
 				if ( ! $comment ) {
 					break;
 				}

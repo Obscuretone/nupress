@@ -83,11 +83,11 @@ if ( $doaction ) {
 
 		switch ( $doaction ) {
 			case 'approve':
-				WP_Comment_Functions::wp_set_comment_status( $comment_id, 'approve' );
+				\wp_set_comment_status( $comment_id, 'approve' );
 				++$approved;
 				break;
 			case 'unapprove':
-				WP_Comment_Functions::wp_set_comment_status( $comment_id, 'hold' );
+				\wp_set_comment_status( $comment_id, 'hold' );
 				++$unapproved;
 				break;
 			case 'spam':
@@ -107,7 +107,7 @@ if ( $doaction ) {
 				++$untrashed;
 				break;
 			case 'delete':
-				WP_Comment_Functions::wp_delete_comment( $comment_id );
+				\wp_delete_comment( $comment_id );
 				++$deleted;
 				break;
 		}
@@ -389,7 +389,7 @@ if ( isset( $_REQUEST['approved'] )
 		}
 
 		if ( $same > 0 ) {
-			$comment = WP_Comment_Functions::get_comment( $same );
+			$comment = \get_comment( $same );
 			if ( $comment ) {
 				switch ( $comment->comment_approved ) {
 					case '1':

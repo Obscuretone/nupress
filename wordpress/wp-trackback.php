@@ -152,7 +152,7 @@ if ( ! empty( $trackback_url ) && ! empty( $title ) ) {
 		'comment_type'
 	);
 
-	$result = WP_Comment_Functions::wp_new_comment( $commentdata );
+	$result = \wp_new_comment( $commentdata );
 
 	if ( WP_Load_Functions::is_wp_error( $result ) ) {
 		WP_Page_Wp_Trackback_Functions::trackback_response( 1, $result->get_error_message() );

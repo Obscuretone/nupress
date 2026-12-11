@@ -275,7 +275,7 @@ class Walker_Comment extends Walker {
 	 * @return string Filtered text of the current comment.
 	 */
 	public function filter_comment_text( $comment_text, $comment ) {
-		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
+		$commenter          = \wp_get_current_commenter();
 		$show_pending_links = ! empty( $commenter['comment_author'] );
 
 		if ( $comment && '0' === $comment->comment_approved && ! $show_pending_links ) {
@@ -305,7 +305,7 @@ class Walker_Comment extends Walker {
 			$add_below = 'div-comment';
 		}
 
-		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
+		$commenter          = \wp_get_current_commenter();
 		$show_pending_links = isset( $commenter['comment_author'] ) && $commenter['comment_author'];
 
 		if ( $commenter['comment_author_email'] ) {
@@ -409,7 +409,7 @@ class Walker_Comment extends Walker {
 	protected function html5_comment( $comment, $depth, $args ) {
 		$tag = ( 'div' === $args['style'] ) ? 'div' : 'li';
 
-		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
+		$commenter          = \wp_get_current_commenter();
 		$show_pending_links = ! empty( $commenter['comment_author'] );
 
 		if ( $commenter['comment_author_email'] ) {

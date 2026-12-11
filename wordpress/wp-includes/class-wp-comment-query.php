@@ -502,12 +502,12 @@ class WP_Comment_Query {
 			return $this->comments;
 		}
 
-		WP_Comment_Functions::_prime_comment_caches( $comment_ids, false );
+		\_prime_comment_caches( $comment_ids, false );
 
 		// Fetch full comment objects from the primed cache.
 		$_comments = array();
 		foreach ( $comment_ids as $comment_id ) {
-			$_comment = WP_Comment_Functions::get_comment( $comment_id );
+			$_comment = \get_comment( $comment_id );
 			if ( $_comment ) {
 				$_comments[] = $_comment;
 			}
@@ -1119,12 +1119,12 @@ class WP_Comment_Query {
 			$descendant_ids = array_merge( $descendant_ids, $levels[ $i ] );
 		}
 
-		WP_Comment_Functions::_prime_comment_caches( $descendant_ids, $this->query_vars['update_comment_meta_cache'] );
+		\_prime_comment_caches( $descendant_ids, $this->query_vars['update_comment_meta_cache'] );
 
 		// Assemble a flat array of all comments + descendants.
 		$all_comments = $comments;
 		foreach ( $descendant_ids as $descendant_id ) {
-			$descendant = WP_Comment_Functions::get_comment( $descendant_id );
+			$descendant = \get_comment( $descendant_id );
 			if ( $descendant instanceof WP_Comment ) {
 				$all_comments[] = $descendant;
 			}
@@ -1135,7 +1135,7 @@ class WP_Comment_Query {
 			$threaded_comments = array();
 			$ref               = array();
 			foreach ( $all_comments as $k => $c ) {
-				$_c = WP_Comment_Functions::get_comment( $c->comment_ID );
+				$_c = \get_comment( $c->comment_ID );
 
 				// If the comment isn't in the reference array, it goes in the top level of the thread.
 				if ( ! isset( $ref[ $c->comment_parent ] ) ) {

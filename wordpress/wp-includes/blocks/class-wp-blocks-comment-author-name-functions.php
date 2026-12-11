@@ -12,8 +12,8 @@ class WP_Blocks_Comment_Author_Name_Functions {
 			return '';
 		}
 
-		$comment            = WP_Comment_Functions::get_comment( $block->context['commentId'] );
-		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
+		$comment            = \get_comment( $block->context['commentId'] );
+		$commenter          = \wp_get_current_commenter();
 		$show_pending_links = isset( $commenter['comment_author'] ) && $commenter['comment_author'];
 		if ( empty( $comment ) ) {
 			return '';

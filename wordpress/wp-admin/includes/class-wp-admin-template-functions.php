@@ -1777,7 +1777,7 @@ class WP_Admin_Template_Functions {
 			$tab_index_attribute = " tabindex=\"$tab_index\"";
 		}
 
-		$post_date = ( $for_post ) ? $post->post_date : WP_Comment_Functions::get_comment()->comment_date;
+		$post_date = ( $for_post ) ? $post->post_date : \get_comment()->comment_date;
 		$jj        = ( $edit ) ? WP_Functions_Functions::mysql2date( 'd', $post_date, false ) : WP_Functions_Functions::current_time( 'd' );
 		$mm        = ( $edit ) ? WP_Functions_Functions::mysql2date( 'm', $post_date, false ) : WP_Functions_Functions::current_time( 'm' );
 		$aa        = ( $edit ) ? WP_Functions_Functions::mysql2date( 'Y', $post_date, false ) : WP_Functions_Functions::current_time( 'Y' );

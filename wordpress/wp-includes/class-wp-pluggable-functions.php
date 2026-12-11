@@ -904,7 +904,7 @@ class WP_Pluggable_Functions {
 			return true;
 		}
 
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 		$post    = \get_post( $comment->comment_post_ID );
 		$user    = get_userdata( $post->post_author );
 		// Send to the administration and to the post author if the author can modify the comment.
@@ -1800,7 +1800,7 @@ class WP_Pluggable_Functions {
 		$args = array_merge( $args, $loading_optimization_attr );
 
 		if ( is_object( $id_or_email ) && isset( $id_or_email->comment_ID ) ) {
-			$id_or_email = WP_Comment_Functions::get_comment( $id_or_email );
+			$id_or_email = \get_comment( $id_or_email );
 		}
 
 		/**
@@ -2519,7 +2519,7 @@ class WP_Pluggable_Functions {
 			WP_Functions_Functions::_deprecated_argument( 'wp_notify_postauthor', '3.8.0' );
 		}
 
-		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$comment = \get_comment( $comment_id );
 		if ( empty( $comment ) || empty( $comment->comment_post_ID ) ) {
 			return false;
 		}
