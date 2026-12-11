@@ -53,12 +53,12 @@ class WP_Themes_List_Table extends WP_List_Table {
 	public function prepare_items() {
 		$themes = \wp_get_themes( array( 'allowed' => true ) );
 
-		if ( ! empty( $_REQUEST['s'] ) ) {
-			$this->search_terms = array_unique( array_filter( array_map( 'trim', explode( ',', strtolower( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) ) ) ) );
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) {
+			$this->search_terms = array_unique( array_filter( array_map( 'trim', explode( ',', strtolower( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) ) ) ) );
 		}
 
-		if ( ! empty( $_REQUEST['features'] ) ) {
-			$this->features = $_REQUEST['features'];
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['features'] ) ) {
+			$this->features = $this->list_table_state()->request->data( 'parameters' )['features'];
 		}
 
 		if ( $this->search_terms || $this->features ) {
@@ -356,7 +356,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 	 * @param array $extra_args
 	 */
 	public function _js_vars( $extra_args = array() ) {
-		$search_string = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
+		$search_string = isset( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) : '';
 
 		$args = array(
 			'search'      => $search_string,
