@@ -522,7 +522,7 @@ class WP_Block_Supports_States_Functions {
 	}
 
 	/** @see wp_render_block_states_support() */
-	public static function wp_render_block_states_support( $block_content, $block, ?callable $create_processor = null ) {
+	public static function wp_render_block_states_support( $block_content, $block, ?callable $create_processor = null, ?callable $create_declarations = null ) {
 		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
 
 		if ( empty( $block['blockName'] ) || empty( $block_content ) ) {
@@ -687,7 +687,8 @@ class WP_Block_Supports_States_Functions {
 		foreach ( $css_rules as $rule ) {
 			$declarations                 = $rule['declarations'];
 			$important_declaration_values = WP_Block_Supports_States_Functions::wp_get_state_declarations_with_background_resets( $declarations );
-			$important_declarations       = new WP_Style_Engine_CSS_Declarations();
+			$create_declarations ??= array( WP_Block_Factory::class, 'create_style_declarations' );
+			$important_declarations       = $create_declarations();
 			foreach ( $important_declaration_values as $property => $value ) {
 				$important_declarations->add_declaration(
 					$property,

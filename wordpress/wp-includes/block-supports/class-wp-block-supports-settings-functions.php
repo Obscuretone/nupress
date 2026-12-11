@@ -42,7 +42,7 @@ class WP_Block_Supports_Settings_Functions {
 	}
 
 	/** @see _wp_add_block_level_preset_styles() */
-	public static function _wp_add_block_level_preset_styles( $pre_render, $block ) {
+	public static function _wp_add_block_level_preset_styles( $pre_render, $block, ?callable $create_theme_json = null ) {
 		// Return early if the block does not support descendent block styles.
 		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 		if ( ! WP_Blocks_Functions::block_has_support( $block_type, '__experimentalSettings', false ) ) {
@@ -85,7 +85,8 @@ class WP_Block_Supports_Settings_Functions {
 				'settings' => $block_settings,
 			)
 		);
-		$theme_json_object = new WP_Theme_JSON( $theme_json_shape );
+		$create_theme_json ??= array( WP_Block_Factory::class, 'create_theme_json' );
+		$theme_json_object = $create_theme_json( $theme_json_shape );
 
 		$styles = '';
 

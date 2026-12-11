@@ -248,14 +248,15 @@ class WP_Block_Supports_Custom_Css_Functions {
 	}
 
 	/** @see wp_strip_custom_css_from_blocks() */
-	public static function wp_strip_custom_css_from_blocks( $content ) {
+	public static function wp_strip_custom_css_from_blocks( $content, ?callable $create_parser = null ) {
 		if ( ! WP_Blocks_Functions::has_blocks( $content ) ) {
 			return $content;
 		}
 
 		$unslashed = stripslashes( $content );
 
-		$parser           = new WP_Block_Parser();
+		$create_parser ??= array( WP_Block_Factory::class, 'create_parser' );
+		$parser           = $create_parser( WP_Block_Parser::class );
 		$parser->document = $unslashed;
 		$parser->offset   = 0;
 		$end              = strlen( $unslashed );

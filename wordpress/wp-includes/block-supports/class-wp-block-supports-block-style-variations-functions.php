@@ -46,7 +46,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 	}
 
 	/** @see wp_render_block_style_variation_support_styles() */
-	public static function wp_render_block_style_variation_support_styles( $parsed_block ) {
+	public static function wp_render_block_style_variation_support_styles( $parsed_block, ?callable $create_theme_json = null ) {
 		$classes    = $parsed_block['attrs']['className'] ?? null;
 		$variations = WP_Block_Supports_Block_Style_Variations_Functions::wp_get_block_style_variation_name_from_class( $classes );
 
@@ -136,7 +136,8 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 		$styles_registry = WP_Block_Styles_Registry::get_instance();
 		$styles_registry->register( $parsed_block['blockName'], array( 'name' => $variation_instance ) );
 
-		$variation_theme_json = new WP_Theme_JSON( $config, 'blocks' );
+		$create_theme_json ??= array( WP_Block_Factory::class, 'create_theme_json' );
+		$variation_theme_json = $create_theme_json( $config, 'blocks' );
 		$variation_styles     = $variation_theme_json->get_stylesheet(
 			array( 'styles' ),
 			array( 'custom' ),
