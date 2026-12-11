@@ -114,7 +114,7 @@ class WP_Error_Protection_Functions {
 		}
 
 		if ( ! is_object( $handler ) || ! is_callable( array( $handler, 'handle' ) ) ) {
-			$handler = new WP_Fatal_Error_Handler();
+			$handler = new WP_Fatal_Error_Handler( _wp_compose_instance_dependencies( array( '@has' ) ) );
 		}
 
 		register_shutdown_function( array( $handler, 'handle' ) );

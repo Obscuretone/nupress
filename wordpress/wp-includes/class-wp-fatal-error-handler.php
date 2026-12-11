@@ -18,6 +18,17 @@
  */
 #[AllowDynamicProperties]
 class WP_Fatal_Error_Handler {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@has' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 
 	/**
 	 * Runs the shutdown handler.
@@ -45,7 +56,7 @@ class WP_Fatal_Error_Handler {
 				return;
 			}
 
-			if ( ! isset( $GLOBALS['wp_locale'] ) && function_exists( 'load_default_textdomain' ) ) {
+			if ( ! ( $this->wp_instance_dependencies()['@has'] )( 'wp_locale' ) && function_exists( 'load_default_textdomain' ) ) {
 				WP_L10n_Functions::load_default_textdomain();
 			}
 
