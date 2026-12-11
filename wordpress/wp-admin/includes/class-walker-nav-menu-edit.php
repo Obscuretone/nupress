@@ -15,6 +15,19 @@
  * @see Walker_Nav_Menu
  */
 class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', '_wp_nav_menu_max_depth' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		parent::__construct();
+	}
+
 	/**
 	 * Starts the list before the elements are added.
 	 *
@@ -58,7 +71,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 	 * @param int      $current_object_id Optional. ID of the current menu item. Default 0.
 	 */
 	public function start_el( &$output, $data_object, $depth = 0, $args = null, $current_object_id = 0 ) {
-		global $_wp_nav_menu_max_depth;
+		$_wp_nav_menu_max_depth =& ( $this->wp_instance_dependencies()['_wp_nav_menu_max_depth'] )( '_wp_nav_menu_max_depth' );
 
 		// Restores the more descriptive, specific name for use within this method.
 		$menu_item = $data_object;
@@ -98,7 +111,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 		$classes = array(
 			'menu-item menu-item-depth-' . $depth,
 			'menu-item-' . WP_Formatting_Functions::esc_attr( $menu_item->object ),
-			'menu-item-edit-' . ( ( isset( $_GET['edit-menu-item'] ) && $item_id === $_GET['edit-menu-item'] ) ? 'active' : 'inactive' ),
+			'menu-item-edit-' . ( ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['edit-menu-item'] ) && $item_id === ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['edit-menu-item'] ) ? 'active' : 'inactive' ),
 		);
 
 		$title = $menu_item->title;
@@ -167,7 +180,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 							?>
 						</span>
 						<?php
-						if ( isset( $_GET['edit-menu-item'] ) && $item_id === $_GET['edit-menu-item'] ) {
+						if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['edit-menu-item'] ) && $item_id === ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['edit-menu-item'] ) {
 							$edit_url = WP_Link_Template_Functions::admin_url( 'nav-menus.php' );
 						} else {
 							$edit_url = \add_query_arg(
