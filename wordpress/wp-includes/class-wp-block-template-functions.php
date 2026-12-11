@@ -7,8 +7,8 @@
 
 class WP_Block_Template_Functions {
 	/** @see _add_template_loader_filters() */
-	public static function _add_template_loader_filters() {
-		if ( isset( $_GET['_wp-find-template'] ) && WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
+	public static function _add_template_loader_filters( &$request_get ) {
+		if ( isset( $request_get['_wp-find-template'] ) && WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
 			WP_Plugin_Functions::add_action( 'pre_get_posts', '_resolve_template_for_new_post' );
 		}
 	}
@@ -33,9 +33,7 @@ class WP_Block_Template_Functions {
 	}
 
 	/** @see locate_block_template() */
-	public static function locate_block_template( $template, $type, array $templates ) {
-		global $_wp_current_template_content, $_wp_current_template_id;
-
+	public static function locate_block_template( &$_wp_current_template_content, &$_wp_current_template_id, &$request_get, $template, $type, array $templates ) {
 		if ( ! WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
 			return $template;
 		}
@@ -83,7 +81,7 @@ class WP_Block_Template_Functions {
 			} elseif ( ! empty( $block_template->content ) ) {
 				$_wp_current_template_content = $block_template->content;
 			}
-			if ( isset( $_GET['_wp-find-template'] ) ) {
+			if ( isset( $request_get['_wp-find-template'] ) ) {
 				WP_Functions_Functions::wp_send_json_success( $block_template );
 			}
 		} else {
@@ -92,7 +90,7 @@ class WP_Block_Template_Functions {
 			}
 
 			if ( 'index' === $type ) {
-				if ( isset( $_GET['_wp-find-template'] ) ) {
+				if ( isset( $request_get['_wp-find-template'] ) ) {
 					WP_Functions_Functions::wp_send_json_error( array( 'message' => __( 'No matching template found.' ) ) );
 				}
 			} else {
@@ -118,9 +116,7 @@ class WP_Block_Template_Functions {
 	}
 
 	/** @see get_the_block_template_html() */
-	public static function get_the_block_template_html() {
-		global $_wp_current_template_id, $_wp_current_template_content, $wp_embed, $wp_query;
-
+	public static function get_the_block_template_html( &$_wp_current_template_id, &$_wp_current_template_content, &$wp_embed, &$wp_query ) {
 		if ( ! $_wp_current_template_content ) {
 			if ( is_user_logged_in() ) {
 				return '<h1>' . esc_html__( 'No matching template found' ) . '</h1>';
@@ -390,7 +386,7 @@ class WP_Block_Template_Functions {
 		 * @since 5.9.0
 		 */
 		function _add_template_loader_filters() {
-			return WP_Block_Template_Functions::_add_template_loader_filters();
+			return WP_Block_Template_Functions::_add_template_loader_filters( $_GET );
 		}
 
 		/**
@@ -422,7 +418,9 @@ class WP_Block_Template_Functions {
 		 * @return string The path to the Site Editor template canvas file, or the fallback PHP template.
 		 */
 		function locate_block_template( $template, $type, array $templates ) {
-			return WP_Block_Template_Functions::locate_block_template( $template, $type, $templates );
+			global $_wp_current_template_content, $_wp_current_template_id;
+
+			return WP_Block_Template_Functions::locate_block_template( $_wp_current_template_content, $_wp_current_template_id, $_GET, $template, $type, $templates );
 		}
 
 		/**
@@ -467,7 +465,9 @@ class WP_Block_Template_Functions {
 		 * @return string Block template markup.
 		 */
 		function get_the_block_template_html() {
-			return WP_Block_Template_Functions::get_the_block_template_html();
+			global $_wp_current_template_id, $_wp_current_template_content, $wp_embed, $wp_query;
+
+			return WP_Block_Template_Functions::get_the_block_template_html( $_wp_current_template_id, $_wp_current_template_content, $wp_embed, $wp_query );
 		}
 
 		/**

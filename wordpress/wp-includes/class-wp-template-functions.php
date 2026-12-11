@@ -50,7 +50,7 @@ class WP_Template_Functions {
 
 		$template = WP_Template_Functions::locate_template( $templates );
 
-		$template = WP_Block_Template_Functions::locate_block_template( $template, $type, $templates );
+		$template = \locate_block_template( $template, $type, $templates );
 
 		/**
 		 * Filters the path of the queried template by type.

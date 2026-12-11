@@ -9,7 +9,7 @@
  * Get the template HTML.
  * This needs to run before <head> so that blocks can add scripts and styles in wp_head().
  */
-$template_html = WP_Block_Template_Functions::get_the_block_template_html();
+$template_html = \get_the_block_template_html();
 ?><!DOCTYPE html>
 <html <?php WP_General_Template_Functions::language_attributes(); ?>>
 <head>
