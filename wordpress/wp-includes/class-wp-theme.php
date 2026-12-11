@@ -25,6 +25,13 @@
  */
 #[AllowDynamicProperties]
 final class WP_Theme implements ArrayAccess {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) );
+	}
+
 
 	/**
 	 * Whether the theme has been marked as updateable.
@@ -267,8 +274,10 @@ final class WP_Theme implements ArrayAccess {
 	 * @param string        $theme_root Theme root.
 	 * @param WP_Theme|null $_child     If this theme is a parent theme, the child may be passed for validation purposes.
 	 */
-	public function __construct( $theme_dir, $theme_root, $_child = null ) {
-		global $wp_theme_directories;
+	public function __construct( $theme_dir, $theme_root, $_child = null, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		$wp_theme_directories =& ( $this->wp_instance_dependencies()['wp_theme_directories'] )( 'wp_theme_directories' );
 
 		// Initialize caching on first run.
 		if ( ! isset( self::$persistently_cache ) ) {
@@ -482,7 +491,7 @@ final class WP_Theme implements ArrayAccess {
 						'template'               => $this->template,
 					)
 				);
-				$this->parent = new WP_Theme( $this->template, $this->theme_root, $this );
+				$this->parent = new WP_Theme( $this->template, $this->theme_root, $this, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
 				return;
 			}
 		}
@@ -536,7 +545,7 @@ final class WP_Theme implements ArrayAccess {
 				return;
 			}
 			// Set the parent. Pass the current instance so we can do the checks above and assess errors.
-			$this->parent = new WP_Theme( $this->template, $theme_root_template ?? $this->theme_root, $this );
+			$this->parent = new WP_Theme( $this->template, $theme_root_template ?? $this->theme_root, $this, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
 		}
 
 		if ( WP_Error_Protection_Functions::wp_paused_themes()->get( $this->stylesheet ) && ( ! WP_Load_Functions::is_wp_error( $this->errors ) || ! isset( $this->errors->errors['theme_paused'] ) ) ) {

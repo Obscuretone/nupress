@@ -56,7 +56,7 @@ class WP_Theme_Functions {
 			if ( isset( $_themes[ $theme_root['theme_root'] . '/' . $theme ] ) ) {
 				$themes[ $theme ] = $_themes[ $theme_root['theme_root'] . '/' . $theme ];
 			} else {
-				$themes[ $theme ] = new WP_Theme( $theme, $theme_root['theme_root'] );
+				$themes[ $theme ] = new WP_Theme( $theme, $theme_root['theme_root'], null, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
 
 				$_themes[ $theme_root['theme_root'] . '/' . $theme ] = $themes[ $theme ];
 			}
@@ -88,7 +88,7 @@ class WP_Theme_Functions {
 			}
 		}
 
-		return new WP_Theme( $stylesheet, $theme_root );
+		return new WP_Theme( $stylesheet, $theme_root, null, _wp_compose_instance_dependencies( array( 'wp_theme_directories' ) ) );
 	}
 
 	/** @see wp_clean_themes_cache() */
