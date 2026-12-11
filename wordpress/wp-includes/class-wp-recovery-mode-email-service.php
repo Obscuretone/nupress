@@ -14,6 +14,13 @@
 #[AllowDynamicProperties]
 final class WP_Recovery_Mode_Email_Service {
 
+	/** @var WP_Request_Environment|null Request data used by the service. */
+	private $request_environment;
+
+	private function get_request_environment(): WP_Request_Environment {
+		return $this->request_environment ??= _wp_request_environment();
+	}
+
 	const RATE_LIMIT_OPTION = 'recovery_mode_email_last_sent';
 
 	/**
@@ -30,8 +37,11 @@ final class WP_Recovery_Mode_Email_Service {
 	 * @since 5.2.0
 	 *
 	 * @param WP_Recovery_Mode_Link_Service $link_service
+	 * @param WP_Request_Environment|null $request_environment Optional. The request data to use.
 	 */
-	public function __construct( WP_Recovery_Mode_Link_Service $link_service ) {
+	public function __construct( WP_Recovery_Mode_Link_Service $link_service, ?WP_Request_Environment $request_environment = null ) {
+		$this->request_environment = $request_environment;
+
 		$this->link_service = $link_service;
 	}
 
@@ -187,7 +197,7 @@ When seeking help with this issue, you may be asked for some of the following in
 				$cause ? "\n{$cause}\n" : "\n",
 				$details,
 				WP_Link_Template_Functions::home_url( '/' ),
-				WP_Link_Template_Functions::home_url( $_SERVER['REQUEST_URI'] ),
+				WP_Link_Template_Functions::home_url( $this->get_request_environment()->data( 'server' )['REQUEST_URI'] ),
 				$support,
 				implode( "\r\n", $debug ),
 			),
