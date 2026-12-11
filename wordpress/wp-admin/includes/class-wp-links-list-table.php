@@ -51,12 +51,15 @@ class WP_Links_List_Table extends WP_List_Table {
 	 * @global string $order   The direction to order the links.
 	 */
 	public function prepare_items() {
-		global $cat_id, $s, $orderby, $order;
+		$cat_id =& $this->list_table_state()->value( 'cat_id' );
+		$s =& $this->list_table_state()->value( 's' );
+		$orderby =& $this->list_table_state()->value( 'orderby' );
+		$order =& $this->list_table_state()->value( 'order' );
 
-		$cat_id  = ! empty( $_REQUEST['cat_id'] ) ? WP_Load_Functions::absint( $_REQUEST['cat_id'] ) : 0;
-		$orderby = ! empty( $_REQUEST['orderby'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['orderby'] ) : '';
-		$order   = ! empty( $_REQUEST['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['order'] ) : '';
-		$s       = ! empty( $_REQUEST['s'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['s'] ) : '';
+		$cat_id  = ! empty( $this->list_table_state()->request->data( 'parameters' )['cat_id'] ) ? WP_Load_Functions::absint( $this->list_table_state()->request->data( 'parameters' )['cat_id'] ) : 0;
+		$orderby = ! empty( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) : '';
+		$order   = ! empty( $this->list_table_state()->request->data( 'parameters' )['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['order'] ) : '';
+		$s       = ! empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['s'] ) : '';
 
 		$args = array(
 			'hide_invisible' => 0,
@@ -103,7 +106,7 @@ class WP_Links_List_Table extends WP_List_Table {
 	 * @param string $which The location: 'top' or 'bottom'.
 	 */
 	protected function extra_tablenav( $which ) {
-		global $cat_id;
+		$cat_id =& $this->list_table_state()->value( 'cat_id' );
 
 		if ( 'top' !== $which ) {
 			return;
@@ -237,7 +240,7 @@ class WP_Links_List_Table extends WP_List_Table {
 	 * @param object $link The current link object.
 	 */
 	public function column_categories( $link ) {
-		global $cat_id;
+		$cat_id =& $this->list_table_state()->value( 'cat_id' );
 
 		$cat_names = array();
 		foreach ( $link->link_category as $category ) {
