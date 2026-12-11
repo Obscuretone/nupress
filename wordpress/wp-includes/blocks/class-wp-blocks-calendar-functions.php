@@ -7,9 +7,7 @@
 
 class WP_Blocks_Calendar_Functions {
 	/** @see render_block_core_calendar() */
-	public static function render_block_core_calendar( $attributes ) {
-		global $monthnum, $year;
-
+	public static function render_block_core_calendar( &$monthnum, &$year, $attributes ) {
 		// Calendar shouldn't be rendered
 		// when there are no published posts on the site.
 		if ( ! WP_Blocks_Calendar_Functions::block_core_calendar_has_published_posts() ) {
@@ -94,12 +92,11 @@ class WP_Blocks_Calendar_Functions {
 		}
 
 		// No cache hit, let's update the cache and return the cached value.
-		return WP_Blocks_Calendar_Functions::block_core_calendar_update_has_published_posts();
+		return \block_core_calendar_update_has_published_posts();
 	}
 
 	/** @see block_core_calendar_update_has_published_posts() */
-	public static function block_core_calendar_update_has_published_posts() {
-		global $wpdb;
+	public static function block_core_calendar_update_has_published_posts( &$wpdb ) {
 		$has_published_posts = (bool) $wpdb->get_var( "SELECT 1 as test FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' LIMIT 1" );
 		\update_option( 'wp_calendar_block_has_published_posts', $has_published_posts );
 		return $has_published_posts;
@@ -113,7 +110,7 @@ class WP_Blocks_Calendar_Functions {
 			return;
 		}
 
-		WP_Blocks_Calendar_Functions::block_core_calendar_update_has_published_posts();
+		\block_core_calendar_update_has_published_posts();
 	}
 
 	/** @see block_core_calendar_update_has_published_post_on_transition_post_status() */
@@ -130,6 +127,6 @@ class WP_Blocks_Calendar_Functions {
 			return;
 		}
 
-		WP_Blocks_Calendar_Functions::block_core_calendar_update_has_published_posts();
+		\block_core_calendar_update_has_published_posts();
 	}
 }

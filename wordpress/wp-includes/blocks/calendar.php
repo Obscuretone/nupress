@@ -18,7 +18,9 @@
  * @return string Returns the block content.
  */
 function render_block_core_calendar( $attributes ) {
-	return WP_Blocks_Calendar_Functions::render_block_core_calendar( $attributes );
+	global $monthnum, $year;
+
+	return WP_Blocks_Calendar_Functions::render_block_core_calendar( $monthnum, $year, $attributes );
 }
 
 /**
@@ -57,7 +59,9 @@ function block_core_calendar_has_published_posts() {
  * @return bool Has any published posts or not.
  */
 function block_core_calendar_update_has_published_posts() {
-	return WP_Blocks_Calendar_Functions::block_core_calendar_update_has_published_posts();
+	global $wpdb;
+
+	return WP_Blocks_Calendar_Functions::block_core_calendar_update_has_published_posts( $wpdb );
 }
 
 // We only want to register these functions and actions when
