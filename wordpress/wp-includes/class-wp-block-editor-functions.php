@@ -657,7 +657,7 @@ class WP_Block_Editor_Functions {
 		// Restore the original $post, $wp_scripts, $wp_styles, and $wp_script_modules instances.
 		$post = $original_post;
 		if ( ! empty( $post ) ) {
-			WP_Query_Functions::setup_postdata( $post );
+			\setup_postdata( $post );
 		}
 		$wp_scripts        = $original_wp_scripts;
 		$wp_styles         = $original_wp_styles;

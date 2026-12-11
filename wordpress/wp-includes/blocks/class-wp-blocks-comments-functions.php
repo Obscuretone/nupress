@@ -28,7 +28,7 @@ class WP_Blocks_Comments_Functions {
 
 		$post_before = $post;
 		$post        = WP_Post_Functions::get_post( $post_id );
-		WP_Query_Functions::setup_postdata( $post );
+		\setup_postdata( $post );
 
 		ob_start();
 

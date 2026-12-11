@@ -626,7 +626,7 @@ class WP_Admin_Export_Functions {
 
 				// Begin Loop.
 				foreach ( $posts as $post ) {
-					WP_Query_Functions::setup_postdata( $post );
+					\setup_postdata( $post );
 
 					/**
 					 * Filters the post title used for WXR exports.

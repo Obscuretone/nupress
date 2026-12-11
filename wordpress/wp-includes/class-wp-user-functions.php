@@ -795,7 +795,7 @@ class WP_User_Functions {
 			'capability__not_in'      => array(),
 		);
 
-		$defaults['selected'] = WP_Query_Functions::is_author() ? WP_Query_Functions::get_query_var( 'author' ) : 0;
+		$defaults['selected'] = \is_author() ? \get_query_var( 'author' ) : 0;
 
 		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 

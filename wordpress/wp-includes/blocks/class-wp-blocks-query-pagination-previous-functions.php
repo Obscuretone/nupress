@@ -39,7 +39,7 @@ class WP_Blocks_Query_Pagination_Previous_Functions {
 			$block_query     = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
 			$block_max_pages = $block_query->max_num_pages;
 			$total           = ! $max_page || $max_page > $block_max_pages ? $block_max_pages : $max_page;
-			WP_Query_Functions::wp_reset_postdata();
+			\wp_reset_postdata();
 
 			if ( 1 < $page && $page <= $total ) {
 				$content = sprintf(

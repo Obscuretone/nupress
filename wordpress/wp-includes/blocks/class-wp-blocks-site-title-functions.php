@@ -24,7 +24,7 @@ class WP_Blocks_Site_Title_Functions {
 		}
 
 		if ( $attributes['isLink'] ) {
-			$aria_current = ! WP_Query_Functions::is_paged() && ( WP_Query_Functions::is_front_page() || WP_Query_Functions::is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== WP_Query_Functions::get_queried_object_id() ) ) ? ' aria-current="page"' : '';
+			$aria_current = ! \is_paged() && ( \is_front_page() || \is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== \get_queried_object_id() ) ) ? ' aria-current="page"' : '';
 			$link_target  = ! empty( $attributes['linkTarget'] ) ? $attributes['linkTarget'] : '_self';
 
 			$site_title = sprintf(

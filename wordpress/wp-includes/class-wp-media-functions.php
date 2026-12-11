@@ -2209,7 +2209,7 @@ class WP_Media_Functions {
 			return '';
 		}
 
-		if ( WP_Query_Functions::is_feed() ) {
+		if ( \is_feed() ) {
 			$output = "\n";
 			foreach ( $attachments as $att_id => $attachment ) {
 				if ( ! empty( $atts['link'] ) ) {
@@ -4140,7 +4140,7 @@ class WP_Media_Functions {
 			if ( isset( $header_enforced_contexts[ $context ] ) ) {
 				$maybe_in_viewport    = true;
 				$maybe_increase_count = true;
-			} elseif ( ! WP_Load_Functions::is_admin() && WP_Query_Functions::in_the_loop() && WP_Query_Functions::is_main_query() ) {
+			} elseif ( ! WP_Load_Functions::is_admin() && \in_the_loop() && \is_main_query() ) {
 				/*
 				 * Get the content media count, since this is a main query
 				 * content element. This is accomplished by "increasing"
@@ -4751,7 +4751,7 @@ class WP_Media_Functions {
 			return '';
 		}
 
-		if ( WP_Query_Functions::is_feed() ) {
+		if ( \is_feed() ) {
 			$output = "\n";
 			foreach ( $attachments as $att_id => $attachment ) {
 				$output .= WP_Post_Template_Functions::wp_get_attachment_link( $att_id ) . "\n";

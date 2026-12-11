@@ -52,8 +52,8 @@ do_action( 'rss_tag_pre', 'atom' );
 	 */
 	do_action( 'atom_head' );
 
-	while ( WP_Query_Functions::have_posts() ) :
-		WP_Query_Functions::the_post();
+	while ( \have_posts() ) :
+		\the_post();
 		?>
 	<entry>
 		<author>

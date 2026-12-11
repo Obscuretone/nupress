@@ -456,7 +456,7 @@ class WP_Nav_Menu_Template_Functions {
 				// If the menu item corresponds to the currently queried post type archive.
 			} elseif (
 				'post_type_archive' === $menu_item->type
-				&& WP_Query_Functions::is_post_type_archive( array( $menu_item->object ) )
+				&& \is_post_type_archive( array( $menu_item->object ) )
 			) {
 				$classes[]                   = 'current-menu-item';
 				$menu_items[ $key ]->current = true;
@@ -515,7 +515,7 @@ class WP_Nav_Menu_Template_Functions {
 					$active_object              = $menu_item->object;
 
 					// Give front page item the 'current-menu-item' class when extra query arguments are involved.
-				} elseif ( $item_url === $front_page_url && WP_Query_Functions::is_front_page() ) {
+				} elseif ( $item_url === $front_page_url && \is_front_page() ) {
 					$classes[] = 'current-menu-item';
 				}
 

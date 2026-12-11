@@ -35,10 +35,10 @@ do_action( 'rss_tag_pre', 'rss2-comments' );
 <channel>
 	<title>
 	<?php
-	if ( WP_Query_Functions::is_singular() ) {
+	if ( \is_singular() ) {
 		/* translators: Comments feed title. %s: Post title. */
 		printf( WP_Formatting_Functions::ent2ncr( __( 'Comments on: %s' ) ), WP_Feed_Functions::get_the_title_rss() );
-	} elseif ( WP_Query_Functions::is_search() ) {
+	} elseif ( \is_search() ) {
 		/* translators: Comments feed title. 1: Site title, 2: Search query. */
 		printf( WP_Formatting_Functions::ent2ncr( __( 'Comments for %1$s searching on %2$s' ) ), WP_Feed_Functions::get_bloginfo_rss( 'name' ), WP_General_Template_Functions::get_search_query() );
 	} else {
@@ -48,7 +48,7 @@ do_action( 'rss_tag_pre', 'rss2-comments' );
 	?>
 	</title>
 	<atom:link href="<?php WP_Feed_Functions::self_link(); ?>" rel="self" type="application/rss+xml" />
-	<link><?php ( WP_Query_Functions::is_single() ) ? WP_Feed_Functions::the_permalink_rss() : WP_Feed_Functions::bloginfo_rss( 'url' ); ?></link>
+	<link><?php ( \is_single() ) ? WP_Feed_Functions::the_permalink_rss() : WP_Feed_Functions::bloginfo_rss( 'url' ); ?></link>
 	<description><?php WP_Feed_Functions::bloginfo_rss( 'description' ); ?></description>
 	<lastBuildDate><?php echo WP_Feed_Functions::get_feed_build_date( 'r' ); ?></lastBuildDate>
 	<sy:updatePeriod>
@@ -71,8 +71,8 @@ do_action( 'rss_tag_pre', 'rss2-comments' );
 	 */
 	do_action( 'commentsrss2_head' );
 
-	while ( WP_Query_Functions::have_comments() ) :
-		WP_Query_Functions::the_comment();
+	while ( \have_comments() ) :
+		\the_comment();
 		$comment_post = WP_Post_Functions::get_post( $comment->comment_post_ID );
 		/**
 		 * @global WP_Post $post Global post object.
@@ -82,7 +82,7 @@ do_action( 'rss_tag_pre', 'rss2-comments' );
 	<item>
 		<title>
 		<?php
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			$title = WP_Post_Template_Functions::get_the_title( $comment_post->ID );
 			/** This filter is documented in wp-includes/feed.php */
 			$title = apply_filters( 'the_title_rss', $title );

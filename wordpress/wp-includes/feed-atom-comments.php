@@ -33,10 +33,10 @@ do_action( 'rss_tag_pre', 'atom-comments' );
 >
 	<title type="text">
 	<?php
-	if ( WP_Query_Functions::is_singular() ) {
+	if ( \is_singular() ) {
 		/* translators: Comments feed title. %s: Post title. */
 		printf( WP_Formatting_Functions::ent2ncr( __( 'Comments on %s' ) ), WP_Feed_Functions::get_the_title_rss() );
-	} elseif ( WP_Query_Functions::is_search() ) {
+	} elseif ( \is_search() ) {
 		/* translators: Comments feed title. 1: Site title, 2: Search query. */
 		printf( WP_Formatting_Functions::ent2ncr( __( 'Comments for %1$s searching on %2$s' ) ), WP_Feed_Functions::get_bloginfo_rss( 'name' ), WP_General_Template_Functions::get_search_query() );
 	} else {
@@ -49,11 +49,11 @@ do_action( 'rss_tag_pre', 'atom-comments' );
 
 	<updated><?php echo WP_Feed_Functions::get_feed_build_date( 'Y-m-d\TH:i:s\Z' ); ?></updated>
 
-<?php if ( WP_Query_Functions::is_singular() ) : ?>
+<?php if ( \is_singular() ) : ?>
 	<link rel="alternate" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" href="<?php WP_Feed_Functions::comments_link_feed(); ?>" />
 	<link rel="self" type="application/atom+xml" href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_post_comments_feed_link( '', 'atom' ) ); ?>" />
 	<id><?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_post_comments_feed_link( '', 'atom' ) ); ?></id>
-<?php elseif ( WP_Query_Functions::is_search() ) : ?>
+<?php elseif ( \is_search() ) : ?>
 	<link rel="alternate" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" href="<?php echo WP_Link_Template_Functions::home_url() . '?s=' . WP_General_Template_Functions::get_search_query(); ?>" />
 	<link rel="self" type="application/atom+xml" href="<?php echo WP_Link_Template_Functions::get_search_comments_feed_link( '', 'atom' ); ?>" />
 	<id><?php echo WP_Link_Template_Functions::get_search_comments_feed_link( '', 'atom' ); ?></id>
@@ -71,8 +71,8 @@ do_action( 'rss_tag_pre', 'atom-comments' );
 	do_action( 'comments_atom_head' );
 ?>
 <?php
-while ( WP_Query_Functions::have_comments() ) :
-	WP_Query_Functions::the_comment();
+while ( \have_comments() ) :
+	\the_comment();
 	$comment_post = WP_Post_Functions::get_post( $comment->comment_post_ID );
 	/**
 	 * @global WP_Post $post Global post object.
@@ -82,7 +82,7 @@ while ( WP_Query_Functions::have_comments() ) :
 	<entry>
 		<title>
 		<?php
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			$title = WP_Post_Template_Functions::get_the_title( $comment_post->ID );
 			/** This filter is documented in wp-includes/feed.php */
 			$title = apply_filters( 'the_title_rss', $title );

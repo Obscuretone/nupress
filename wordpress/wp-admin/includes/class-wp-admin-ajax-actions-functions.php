@@ -2871,7 +2871,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			if ( ! $post || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 				WP_Functions_Functions::wp_send_json_error();
 			}
-			WP_Query_Functions::setup_postdata( $post );
+			\setup_postdata( $post );
 		} elseif ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) { // See WP_oEmbed_Controller::get_proxy_item_permissions_check().
 			WP_Functions_Functions::wp_send_json_error();
 		}
@@ -3026,7 +3026,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				WP_Functions_Functions::wp_send_json_error();
 			}
 		} else {
-			WP_Query_Functions::setup_postdata( $post );
+			\setup_postdata( $post );
 		}
 
 		$parsed = \do_shortcode( $shortcode );

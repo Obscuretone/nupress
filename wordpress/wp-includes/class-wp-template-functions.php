@@ -102,7 +102,7 @@ class WP_Template_Functions {
 
 	/** @see get_archive_template() */
 	public static function get_archive_template() {
-		$post_types = array_filter( (array) WP_Query_Functions::get_query_var( 'post_type' ) );
+		$post_types = array_filter( (array) \get_query_var( 'post_type' ) );
 
 		$templates = array();
 
@@ -117,7 +117,7 @@ class WP_Template_Functions {
 
 	/** @see get_post_type_archive_template() */
 	public static function get_post_type_archive_template() {
-		$post_type = WP_Query_Functions::get_query_var( 'post_type' );
+		$post_type = \get_query_var( 'post_type' );
 		if ( is_array( $post_type ) ) {
 			$post_type = reset( $post_type );
 		}
@@ -132,7 +132,7 @@ class WP_Template_Functions {
 
 	/** @see get_author_template() */
 	public static function get_author_template() {
-		$author = WP_Query_Functions::get_queried_object();
+		$author = \get_queried_object();
 
 		$templates = array();
 
@@ -147,7 +147,7 @@ class WP_Template_Functions {
 
 	/** @see get_category_template() */
 	public static function get_category_template() {
-		$category = WP_Query_Functions::get_queried_object();
+		$category = \get_queried_object();
 
 		$templates = array();
 
@@ -168,7 +168,7 @@ class WP_Template_Functions {
 
 	/** @see get_tag_template() */
 	public static function get_tag_template() {
-		$tag = WP_Query_Functions::get_queried_object();
+		$tag = \get_queried_object();
 
 		$templates = array();
 
@@ -189,7 +189,7 @@ class WP_Template_Functions {
 
 	/** @see get_taxonomy_template() */
 	public static function get_taxonomy_template() {
-		$term = WP_Query_Functions::get_queried_object();
+		$term = \get_queried_object();
 
 		$templates = array();
 
@@ -238,16 +238,16 @@ class WP_Template_Functions {
 
 	/** @see get_page_template() */
 	public static function get_page_template() {
-		$id       = WP_Query_Functions::get_queried_object_id();
+		$id       = \get_queried_object_id();
 		$template = WP_Post_Template_Functions::get_page_template_slug();
-		$pagename = WP_Query_Functions::get_query_var( 'pagename' );
+		$pagename = \get_query_var( 'pagename' );
 
 		if ( ! $pagename && $id ) {
 			/*
 			 * If a static page is set as the front page, $pagename will not be set.
 			 * Retrieve it from the queried object.
 			 */
-			$post = WP_Query_Functions::get_queried_object();
+			$post = \get_queried_object();
 			if ( $post ) {
 				$pagename = $post->post_name;
 			}
@@ -279,7 +279,7 @@ class WP_Template_Functions {
 
 	/** @see get_single_template() */
 	public static function get_single_template() {
-		$object = WP_Query_Functions::get_queried_object();
+		$object = \get_queried_object();
 
 		$templates = array();
 
@@ -305,7 +305,7 @@ class WP_Template_Functions {
 
 	/** @see get_embed_template() */
 	public static function get_embed_template() {
-		$object = WP_Query_Functions::get_queried_object();
+		$object = \get_queried_object();
 
 		$templates = array();
 
@@ -329,7 +329,7 @@ class WP_Template_Functions {
 
 	/** @see get_attachment_template() */
 	public static function get_attachment_template() {
-		$attachment = WP_Query_Functions::get_queried_object();
+		$attachment = \get_queried_object();
 
 		$templates = array();
 

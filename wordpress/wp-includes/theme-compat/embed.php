@@ -12,9 +12,9 @@
 
 WP_General_Template_Functions::get_header( 'embed' );
 
-if ( WP_Query_Functions::have_posts() ) :
-	while ( WP_Query_Functions::have_posts() ) :
-		WP_Query_Functions::the_post();
+if ( \have_posts() ) :
+	while ( \have_posts() ) :
+		\the_post();
 		WP_General_Template_Functions::get_template_part( 'embed', 'content' );
 	endwhile;
 else :

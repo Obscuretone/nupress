@@ -159,7 +159,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 			$post = WP_Post_Functions::get_post( $post_id );
 
 			// Set up postdata since this will be needed if post_id was set.
-			WP_Query_Functions::setup_postdata( $post );
+			\setup_postdata( $post );
 		}
 
 		$registry   = WP_Block_Type_Registry::get_instance();

@@ -1277,7 +1277,7 @@ class WP_Admin_Bar_Functions {
 			return false;
 		}
 
-		if ( WP_Query_Functions::is_embed() ) {
+		if ( \is_embed() ) {
 			return false;
 		}
 

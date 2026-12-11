@@ -31,7 +31,7 @@ WP_Functions_Functions::_deprecated_file(
 
 	<?php
 	// Checks to see whether it needs a sidebar.
-	if ( empty( $withcomments ) && ! WP_Query_Functions::is_single() ) {
+	if ( empty( $withcomments ) && ! \is_single() ) {
 		?>
 	#page { background: url("<?php WP_General_Template_Functions::bloginfo( 'stylesheet_directory' ); ?>/images/kubrickbg-<?php WP_General_Template_Functions::bloginfo( 'text_direction' ); ?>.jpg") repeat-y top; border: none; }
 <?php } else { // No sidebar. ?>
@@ -42,7 +42,7 @@ WP_Functions_Functions::_deprecated_file(
 <?php } ?>
 
 <?php
-if ( WP_Query_Functions::is_singular() ) {
+if ( \is_singular() ) {
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'comment-reply' );
 }
 ?>

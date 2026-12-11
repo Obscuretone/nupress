@@ -42,7 +42,7 @@ class WP_Deprecated_Functions {
 		// Since the old style loop is being used, advance the query iterator here.
 		$wp_query->next_post();
 
-		WP_Query_Functions::setup_postdata( WP_Post_Functions::get_post() );
+		\setup_postdata( WP_Post_Functions::get_post() );
 	}
 
 	/** @see the_category_ID() */
@@ -2505,7 +2505,7 @@ class WP_Deprecated_Functions {
 		 */
 		if ( 'the_content' === $context || 'the_post_thumbnail' === $context ) {
 			// Only elements within the main query loop have special handling.
-			if ( WP_Load_Functions::is_admin() || ! WP_Query_Functions::in_the_loop() || ! WP_Query_Functions::is_main_query() ) {
+			if ( WP_Load_Functions::is_admin() || ! \in_the_loop() || ! \is_main_query() ) {
 				return 'lazy';
 			}
 

@@ -277,7 +277,7 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @return bool Whether the list table has items to display.
 	 */
 	public function has_items() {
-		return WP_Query_Functions::have_posts();
+		return \have_posts();
 	}
 
 	/**
@@ -761,8 +761,8 @@ class WP_Media_List_Table extends WP_List_Table {
 
 		WP_Plugin_Functions::add_filter( 'the_title', 'esc_html' );
 
-		while ( WP_Query_Functions::have_posts() ) :
-			WP_Query_Functions::the_post();
+		while ( \have_posts() ) :
+			\the_post();
 
 			if ( $this->is_trash && 'trash' !== $post->post_status
 				|| ! $this->is_trash && 'trash' === $post->post_status

@@ -83,7 +83,7 @@ $blog_name = WP_Formatting_Functions::wp_slash( $blog_name );
  */
 global $wpdb, $posts;
 
-if ( WP_Query_Functions::is_single() || WP_Query_Functions::is_page() ) {
+if ( \is_single() || \is_page() ) {
 	$post_id = $posts[0]->ID;
 }
 

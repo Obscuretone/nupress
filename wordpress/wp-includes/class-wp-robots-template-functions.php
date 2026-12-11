@@ -50,7 +50,7 @@ class WP_Robots_Template_Functions {
 
 	/** @see wp_robots_noindex_embeds() */
 	public static function wp_robots_noindex_embeds( array $robots ) {
-		if ( WP_Query_Functions::is_embed() ) {
+		if ( \is_embed() ) {
 			return WP_Robots_Template_Functions::wp_robots_no_robots( $robots );
 		}
 
@@ -59,7 +59,7 @@ class WP_Robots_Template_Functions {
 
 	/** @see wp_robots_noindex_search() */
 	public static function wp_robots_noindex_search( array $robots ) {
-		if ( WP_Query_Functions::is_search() ) {
+		if ( \is_search() ) {
 			return WP_Robots_Template_Functions::wp_robots_no_robots( $robots );
 		}
 

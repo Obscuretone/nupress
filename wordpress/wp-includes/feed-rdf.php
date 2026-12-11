@@ -58,8 +58,8 @@ do_action( 'rss_tag_pre', 'rdf' );
 	<items>
 		<rdf:Seq>
 		<?php
-		while ( WP_Query_Functions::have_posts() ) :
-			WP_Query_Functions::the_post();
+		while ( \have_posts() ) :
+			\the_post();
 			?>
 			<rdf:li rdf:resource="<?php WP_Feed_Functions::the_permalink_rss(); ?>"/>
 		<?php endwhile; ?>
@@ -67,9 +67,9 @@ do_action( 'rss_tag_pre', 'rdf' );
 	</items>
 </channel>
 <?php
-WP_Query_Functions::rewind_posts();
-while ( WP_Query_Functions::have_posts() ) :
-	WP_Query_Functions::the_post();
+\rewind_posts();
+while ( \have_posts() ) :
+	\the_post();
 	?>
 <item rdf:about="<?php WP_Feed_Functions::the_permalink_rss(); ?>">
 	<title><?php WP_Feed_Functions::the_title_rss(); ?></title>

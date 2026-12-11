@@ -8,7 +8,7 @@
 class WP_Blocks_Post_Navigation_Link_Functions {
 	/** @see render_block_core_post_navigation_link() */
 	public static function render_block_core_post_navigation_link( $attributes, $content ) {
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			return '';
 		}
 

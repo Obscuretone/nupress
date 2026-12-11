@@ -1325,7 +1325,7 @@ class WP_Blocks_Functions {
 			if ( $per_page > 0 ) {
 				$comment_args['number'] = $per_page;
 
-				$page = (int) WP_Query_Functions::get_query_var( 'cpage' );
+				$page = (int) \get_query_var( 'cpage' );
 				if ( $page ) {
 					$comment_args['paged'] = $page;
 				} elseif ( 'oldest' === $default_page ) {

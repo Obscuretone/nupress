@@ -2620,7 +2620,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see wp_should_load_separate_core_block_assets() */
 	public static function wp_should_load_separate_core_block_assets() {
-		if ( WP_Load_Functions::is_admin() || WP_Query_Functions::is_feed() || WP_REST_Api_Functions::wp_is_rest_endpoint() ) {
+		if ( WP_Load_Functions::is_admin() || \is_feed() || WP_REST_Api_Functions::wp_is_rest_endpoint() ) {
 			return false;
 		}
 
@@ -2640,7 +2640,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see wp_should_load_block_assets_on_demand() */
 	public static function wp_should_load_block_assets_on_demand() {
-		if ( WP_Load_Functions::is_admin() || WP_Query_Functions::is_feed() || WP_REST_Api_Functions::wp_is_rest_endpoint() ) {
+		if ( WP_Load_Functions::is_admin() || \is_feed() || WP_REST_Api_Functions::wp_is_rest_endpoint() ) {
 			return false;
 		}
 
@@ -3328,7 +3328,7 @@ class WP_Script_Loader_Functions {
 	/** @see wp_hoist_late_printed_styles() */
 	public static function wp_hoist_late_printed_styles(): void {
 		// Skip the embed template on-demand styles aren't relevant, and there is no wp_head action.
-		if ( WP_Query_Functions::is_embed() ) {
+		if ( \is_embed() ) {
 			return;
 		}
 

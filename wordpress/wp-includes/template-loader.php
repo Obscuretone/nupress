@@ -38,7 +38,7 @@ if ( 'HEAD' === $_SERVER['REQUEST_METHOD'] && apply_filters( 'exit_on_http_head'
 }
 
 // Process feeds and trackbacks even if not using themes.
-if ( WP_Query_Functions::is_robots() ) {
+if ( \is_robots() ) {
 	/**
 	 * Fired when the template loader determines a robots.txt request.
 	 *
@@ -46,7 +46,7 @@ if ( WP_Query_Functions::is_robots() ) {
 	 */
 	do_action( 'do_robots' );
 	return;
-} elseif ( WP_Query_Functions::is_favicon() ) {
+} elseif ( \is_favicon() ) {
 	/**
 	 * Fired when the template loader determines a favicon.ico request.
 	 *
@@ -54,10 +54,10 @@ if ( WP_Query_Functions::is_robots() ) {
 	 */
 	do_action( 'do_favicon' );
 	return;
-} elseif ( WP_Query_Functions::is_feed() ) {
+} elseif ( \is_feed() ) {
 	WP_Functions_Functions::do_feed();
 	return;
-} elseif ( WP_Query_Functions::is_trackback() ) {
+} elseif ( \is_trackback() ) {
 	require ABSPATH . 'wp-trackback.php';
 	return;
 }

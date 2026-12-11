@@ -211,7 +211,7 @@ class WP_Blocks_Cover_Functions {
 
 			$image = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail( null, $attributes['sizeSlug'] ?? 'post-thumbnail', $attr );
 		} else {
-			if ( WP_Query_Functions::in_the_loop() ) {
+			if ( \in_the_loop() ) {
 				WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache();
 			}
 			$current_featured_image = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail_url( null, $attributes['sizeSlug'] ?? 'full' );

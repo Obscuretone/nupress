@@ -398,7 +398,7 @@ class WP_Admin_Dashboard_Functions {
 			return false;
 		}
 
-		WP_Query_Functions::wp_reset_postdata();
+		\wp_reset_postdata();
 
 		return true;
 	}

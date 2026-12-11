@@ -207,7 +207,7 @@ class WP_Widget_Text extends WP_Widget {
 	 * @return array Attributes.
 	 */
 	public function _filter_gallery_shortcode_attrs( $attrs ) {
-		if ( ! WP_Query_Functions::is_singular() && empty( $attrs['id'] ) && empty( $attrs['include'] ) ) {
+		if ( ! \is_singular() && empty( $attrs['id'] ) && empty( $attrs['include'] ) ) {
 			$attrs['id'] = -1;
 		}
 		return $attrs;
@@ -258,9 +258,9 @@ class WP_Widget_Text extends WP_Widget {
 
 		// Override global $post so filters (and shortcodes) apply in a consistent context.
 		$original_post = $post;
-		if ( WP_Query_Functions::is_singular() ) {
+		if ( \is_singular() ) {
 			// Make sure post is always the queried object on singular queries (not from another sub-query that failed to clean up the global $post).
-			$post = WP_Query_Functions::get_queried_object();
+			$post = \get_queried_object();
 		} else {
 			// Nullify the $post global during widget rendering to prevent shortcodes from running with the unexpected context on archive queries.
 			$post = null;

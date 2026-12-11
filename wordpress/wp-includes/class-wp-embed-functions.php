@@ -200,7 +200,7 @@ class WP_Embed_Functions {
 
 		$output = '';
 
-		if ( WP_Query_Functions::is_singular() && WP_Post_Functions::is_post_embeddable() ) {
+		if ( \is_singular() && WP_Post_Functions::is_post_embeddable() ) {
 			$output .= '<link rel="alternate" title="' . _x( 'oEmbed (JSON)', 'oEmbed resource link name' ) . '" type="application/json+oembed" href="' . WP_Formatting_Functions::esc_url( WP_Embed_Functions::get_oembed_endpoint_url( WP_Link_Template_Functions::get_permalink() ) ) . '" />' . "\n";
 
 			if ( class_exists( 'SimpleXMLElement' ) ) {
@@ -712,7 +712,7 @@ class WP_Embed_Functions {
 
 	/** @see wp_embed_excerpt_more() */
 	public static function wp_embed_excerpt_more( $more_string ) {
-		if ( ! WP_Query_Functions::is_embed() ) {
+		if ( ! \is_embed() ) {
 			return $more_string;
 		}
 
@@ -741,7 +741,7 @@ class WP_Embed_Functions {
 
 	/** @see wp_embed_excerpt_attachment() */
 	public static function wp_embed_excerpt_attachment( $content ) {
-		if ( WP_Query_Functions::is_attachment() ) {
+		if ( \is_attachment() ) {
 			return WP_Post_Template_Functions::prepend_attachment( '' );
 		}
 
@@ -844,7 +844,7 @@ class WP_Embed_Functions {
 
 	/** @see print_embed_comments_button() */
 	public static function print_embed_comments_button() {
-		if ( WP_Query_Functions::is_404() || ! ( WP_Comment_Template_Functions::get_comments_number() || WP_Comment_Template_Functions::comments_open() ) ) {
+		if ( \is_404() || ! ( WP_Comment_Template_Functions::get_comments_number() || WP_Comment_Template_Functions::comments_open() ) ) {
 			return;
 		}
 		?>
@@ -869,7 +869,7 @@ class WP_Embed_Functions {
 
 	/** @see print_embed_sharing_button() */
 	public static function print_embed_sharing_button() {
-		if ( WP_Query_Functions::is_404() ) {
+		if ( \is_404() ) {
 			return;
 		}
 		?>
@@ -883,7 +883,7 @@ class WP_Embed_Functions {
 
 	/** @see print_embed_sharing_dialog() */
 	public static function print_embed_sharing_dialog() {
-		if ( WP_Query_Functions::is_404() ) {
+		if ( \is_404() ) {
 			return;
 		}
 

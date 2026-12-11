@@ -501,7 +501,7 @@ class WP_Comment_Template_Functions {
 
 			if ( '' === $cpage ) {
 				if ( ! empty( $in_comment_loop ) ) {
-					$cpage = (int) WP_Query_Functions::get_query_var( 'cpage' );
+					$cpage = (int) \get_query_var( 'cpage' );
 				} else {
 					// Requires a database hit, so we only do it when we can't figure out from context.
 					$cpage = WP_Comment_Functions::get_page_of_comment( $comment->comment_ID, $args );
@@ -649,7 +649,7 @@ class WP_Comment_Template_Functions {
 
 		$comment_text = $comment->comment_content;
 
-		if ( WP_Query_Functions::is_comment_feed() && $comment->comment_parent ) {
+		if ( \is_comment_feed() && $comment->comment_parent ) {
 			$parent = WP_Comment_Functions::get_comment( $comment->comment_parent );
 			if ( $parent ) {
 				$parent_link = WP_Formatting_Functions::esc_url( \get_comment_link( $parent ) );
@@ -1288,12 +1288,12 @@ class WP_Comment_Template_Functions {
 			 * perform a separate comment query and allow Walker_Comment to paginate.
 			 */
 			if ( $parsed_args['page'] || $parsed_args['per_page'] ) {
-				$current_cpage = (int) WP_Query_Functions::get_query_var( 'cpage' );
+				$current_cpage = (int) \get_query_var( 'cpage' );
 				if ( ! $current_cpage ) {
 					$current_cpage = 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ? 1 : $wp_query->max_num_comment_pages;
 				}
 
-				$current_per_page = (int) WP_Query_Functions::get_query_var( 'comments_per_page' );
+				$current_per_page = (int) \get_query_var( 'comments_per_page' );
 				if ( (int) $parsed_args['page'] !== $current_cpage || (int) $parsed_args['per_page'] !== $current_per_page ) {
 					$comment_args = array(
 						'post_id' => WP_Post_Template_Functions::get_the_ID(),
@@ -1345,7 +1345,7 @@ class WP_Comment_Template_Functions {
 
 				if ( $wp_query->max_num_comment_pages ) {
 					$default_comments_page = WP_Option_Functions::get_option( 'default_comments_page' );
-					$cpage                 = (int) WP_Query_Functions::get_query_var( 'cpage' );
+					$cpage                 = (int) \get_query_var( 'cpage' );
 
 					if ( 'newest' === $default_comments_page ) {
 						$parsed_args['cpage'] = $cpage;
@@ -1366,7 +1366,7 @@ class WP_Comment_Template_Functions {
 		}
 
 		if ( '' === $parsed_args['per_page'] && WP_Option_Functions::get_option( 'page_comments' ) ) {
-			$parsed_args['per_page'] = WP_Query_Functions::get_query_var( 'comments_per_page' );
+			$parsed_args['per_page'] = \get_query_var( 'comments_per_page' );
 		}
 
 		if ( empty( $parsed_args['per_page'] ) ) {
@@ -1384,11 +1384,11 @@ class WP_Comment_Template_Functions {
 
 		if ( '' === $parsed_args['page'] ) {
 			if ( empty( $overridden_cpage ) ) {
-				$parsed_args['page'] = WP_Query_Functions::get_query_var( 'cpage' );
+				$parsed_args['page'] = \get_query_var( 'cpage' );
 			} else {
 				$threaded            = ( -1 !== (int) $parsed_args['max_depth'] );
 				$parsed_args['page'] = ( 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ) ? WP_Comment_Functions::get_comment_pages_count( $_comments, $parsed_args['per_page'], $threaded ) : 1;
-				WP_Query_Functions::set_query_var( 'cpage', $parsed_args['page'] );
+				\set_query_var( 'cpage', $parsed_args['page'] );
 			}
 		}
 
@@ -1955,7 +1955,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see comments_template() */
 	public static function comments_template( &$wp_query, &$withcomments, &$post, &$wpdb, &$id, &$comment, &$user_login, &$user_identity, &$overridden_cpage, &$wp_stylesheet_path, &$wp_template_path, $file = '/comments.php', $separate_comments = false ) {
-		if ( ! ( WP_Query_Functions::is_single() || WP_Query_Functions::is_page() || $withcomments ) || empty( $post ) ) {
+		if ( ! ( \is_single() || \is_page() || $withcomments ) || empty( $post ) ) {
 			return;
 		}
 
@@ -2013,13 +2013,13 @@ class WP_Comment_Template_Functions {
 
 		$per_page = 0;
 		if ( WP_Option_Functions::get_option( 'page_comments' ) ) {
-			$per_page = (int) WP_Query_Functions::get_query_var( 'comments_per_page' );
+			$per_page = (int) \get_query_var( 'comments_per_page' );
 			if ( 0 === $per_page ) {
 				$per_page = (int) WP_Option_Functions::get_option( 'comments_per_page' );
 			}
 
 			$comment_args['number'] = $per_page;
-			$page                   = (int) WP_Query_Functions::get_query_var( 'cpage' );
+			$page                   = (int) \get_query_var( 'cpage' );
 
 			if ( $page ) {
 				$comment_args['offset'] = ( $page - 1 ) * $per_page;
@@ -2139,8 +2139,8 @@ class WP_Comment_Template_Functions {
 
 		$overridden_cpage = false;
 
-		if ( '' === WP_Query_Functions::get_query_var( 'cpage' ) && $wp_query->max_num_comment_pages > 1 ) {
-			WP_Query_Functions::set_query_var( 'cpage', 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ? WP_Comment_Functions::get_comment_pages_count() : 1 );
+		if ( '' === \get_query_var( 'cpage' ) && $wp_query->max_num_comment_pages > 1 ) {
+			\set_query_var( 'cpage', 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ? WP_Comment_Functions::get_comment_pages_count() : 1 );
 			$overridden_cpage = true;
 		}
 

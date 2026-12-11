@@ -14,7 +14,7 @@ class WP_Blocks_Term_Name_Functions {
 		if ( isset( $block->context['termId'] ) && isset( $block->context['taxonomy'] ) ) {
 			$term = WP_Taxonomy_Functions::get_term( $block->context['termId'], $block->context['taxonomy'] );
 		} else {
-			$term = WP_Query_Functions::get_queried_object();
+			$term = \get_queried_object();
 			if ( ! $term instanceof WP_Term ) {
 				$term = null;
 			}

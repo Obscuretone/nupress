@@ -1040,7 +1040,7 @@ class WP_Functions_Functions {
 	public static function do_feed() {
 		global $wp_query;
 
-		$feed = WP_Query_Functions::get_query_var( 'feed' );
+		$feed = \get_query_var( 'feed' );
 
 		// Remove the pad, if present.
 		$feed = preg_replace( '/^_+/', '', $feed );
@@ -2789,9 +2789,9 @@ class WP_Functions_Functions {
 			$callback = apply_filters( 'wp_die_xmlrpc_handler', '_xmlrpc_wp_die_handler' );
 		} elseif ( WP_Load_Functions::wp_is_xml_request()
 			|| isset( $wp_query ) &&
-				( function_exists( 'is_feed' ) && WP_Query_Functions::is_feed()
-				|| function_exists( 'is_comment_feed' ) && WP_Query_Functions::is_comment_feed()
-				|| function_exists( 'is_trackback' ) && WP_Query_Functions::is_trackback() ) ) {
+				( function_exists( 'is_feed' ) && \is_feed()
+				|| function_exists( 'is_comment_feed' ) && \is_comment_feed()
+				|| function_exists( 'is_trackback' ) && \is_trackback() ) ) {
 			/**
 			 * Filters the callback for killing WordPress execution for XML requests.
 			 *
@@ -6629,7 +6629,7 @@ All at ###SITENAME###
 	public static function wp_post_preview_js() {
 		global $post;
 
-		if ( ! WP_Query_Functions::is_preview() || empty( $post ) ) {
+		if ( ! \is_preview() || empty( $post ) ) {
 			return;
 		}
 

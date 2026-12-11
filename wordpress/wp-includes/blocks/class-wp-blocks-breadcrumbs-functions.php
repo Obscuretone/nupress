@@ -8,20 +8,20 @@
 class WP_Blocks_Breadcrumbs_Functions {
 	/** @see render_block_core_breadcrumbs() */
 	public static function render_block_core_breadcrumbs( $attributes, $content, $block ) {
-		$is_front_page = WP_Query_Functions::is_front_page();
+		$is_front_page = \is_front_page();
 
 		if ( ! $attributes['showOnHomePage'] && $is_front_page ) {
 			return '';
 		}
 
-		$is_home          = WP_Query_Functions::is_home();
+		$is_home          = \is_home();
 		$page_for_posts   = WP_Option_Functions::get_option( 'page_for_posts' );
 		$breadcrumb_items = array();
 
 		if ( $attributes['showHomeItem'] ) {
 			// We make `home` a link if not on front page, or if front page
 			// is set to a custom page and is paged.
-			if ( ! $is_front_page || ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) WP_Query_Functions::get_query_var( 'page' ) > 1 ) ) {
+			if ( ! $is_front_page || ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) \get_query_var( 'page' ) > 1 ) ) {
 				$breadcrumb_items[] = array(
 					'label' => __( 'Home' ),
 					'url'   => WP_Link_Template_Functions::home_url( '/' ),
@@ -44,10 +44,10 @@ class WP_Blocks_Breadcrumbs_Functions {
 			// Handle front page.
 			// This check is explicitly nested in order not to execute the `else` branch.
 			// If front page is set to custom page and is paged, add the page number.
-			if ( (int) WP_Query_Functions::get_query_var( 'page' ) > 1 ) {
+			if ( (int) \get_query_var( 'page' ) > 1 ) {
 				$breadcrumb_items[] = WP_Blocks_Breadcrumbs_Functions::block_core_breadcrumbs_create_page_number_item( 'page' );
 			}
-		} elseif ( WP_Query_Functions::is_search() ) {
+		} elseif ( \is_search() ) {
 			// Handle search results.
 			$is_paged = WP_Blocks_Breadcrumbs_Functions::block_core_breadcrumbs_is_paged();
 			/* translators: %s: search query */
@@ -57,12 +57,12 @@ class WP_Blocks_Breadcrumbs_Functions {
 			if ( $is_paged ) {
 				$breadcrumb_items[] = WP_Blocks_Breadcrumbs_Functions::block_core_breadcrumbs_create_page_number_item();
 			}
-		} elseif ( WP_Query_Functions::is_404() ) {
+		} elseif ( \is_404() ) {
 			// Handle 404 pages.
 			$breadcrumb_items[] = array(
 				'label' => __( 'Page not found' ),
 			);
-		} elseif ( WP_Query_Functions::is_archive() ) {
+		} elseif ( \is_archive() ) {
 			// Handle archive pages (taxonomy, post type, date, author archives).
 			$archive_breadcrumbs = WP_Blocks_Breadcrumbs_Functions::block_core_breadcrumbs_get_archive_breadcrumbs();
 			if ( ! empty( $archive_breadcrumbs ) ) {
@@ -127,7 +127,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 			}
 
 			// Add post title: linked when viewing a paginated page, plain text otherwise.
-			$is_paged = (int) WP_Query_Functions::get_query_var( 'page' ) > 1 || (int) WP_Query_Functions::get_query_var( 'cpage' ) > 1;
+			$is_paged = (int) \get_query_var( 'page' ) > 1 || (int) \get_query_var( 'cpage' ) > 1;
 			$title    = WP_Blocks_Breadcrumbs_Functions::block_core_breadcrumbs_get_post_title( $post );
 
 			if ( $is_paged ) {
@@ -136,7 +136,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 					'url'        => WP_Link_Template_Functions::get_permalink( $post ),
 					'allow_html' => true,
 				);
-				$breadcrumb_items[] = WP_Blocks_Breadcrumbs_Functions::block_core_breadcrumbs_create_page_number_item( (int) WP_Query_Functions::get_query_var( 'cpage' ) > 1 ? 'cpage' : 'page' );
+				$breadcrumb_items[] = WP_Blocks_Breadcrumbs_Functions::block_core_breadcrumbs_create_page_number_item( (int) \get_query_var( 'cpage' ) > 1 ? 'cpage' : 'page' );
 			} else {
 				$breadcrumb_items[] = array(
 					'label'      => $title,
@@ -206,13 +206,13 @@ class WP_Blocks_Breadcrumbs_Functions {
 
 	/** @see block_core_breadcrumbs_is_paged() */
 	public static function block_core_breadcrumbs_is_paged() {
-		$paged = (int) WP_Query_Functions::get_query_var( 'paged' );
+		$paged = (int) \get_query_var( 'paged' );
 		return $paged > 1;
 	}
 
 	/** @see block_core_breadcrumbs_create_page_number_item() */
 	public static function block_core_breadcrumbs_create_page_number_item( $query_var = 'paged' ) {
-		$paged = (int) WP_Query_Functions::get_query_var( $query_var );
+		$paged = (int) \get_query_var( $query_var );
 
 		if ( 'cpage' === $query_var ) {
 			return array(
@@ -294,15 +294,15 @@ class WP_Blocks_Breadcrumbs_Functions {
 		$breadcrumb_items = array();
 
 		// Date archive (check first since it doesn't have a queried object).
-		if ( WP_Query_Functions::is_date() ) {
-			$year  = WP_Query_Functions::get_query_var( 'year' );
-			$month = WP_Query_Functions::get_query_var( 'monthnum' );
-			$day   = WP_Query_Functions::get_query_var( 'day' );
+		if ( \is_date() ) {
+			$year  = \get_query_var( 'year' );
+			$month = \get_query_var( 'monthnum' );
+			$day   = \get_query_var( 'day' );
 
 			// Fallback to 'm' query var for plain permalinks.
 			// Plain permalinks use ?m=YYYYMMDD format instead of separate query vars.
 			if ( ! $year ) {
-				$m = WP_Query_Functions::get_query_var( 'm' );
+				$m = \get_query_var( 'm' );
 				if ( $m ) {
 					$year  = substr( $m, 0, 4 );
 					$month = substr( $m, 4, 2 );
@@ -356,7 +356,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 		}
 
 		// For other archive types, we need a queried object.
-		$queried_object = WP_Query_Functions::get_queried_object();
+		$queried_object = \get_queried_object();
 
 		if ( ! $queried_object ) {
 			return array();
@@ -380,9 +380,9 @@ class WP_Blocks_Breadcrumbs_Functions {
 				$term->name,
 				$is_paged
 			);
-		} elseif ( WP_Query_Functions::is_post_type_archive() ) {
+		} elseif ( \is_post_type_archive() ) {
 			// Post type archive.
-			$post_type = WP_Query_Functions::get_query_var( 'post_type' );
+			$post_type = \get_query_var( 'post_type' );
 			if ( is_array( $post_type ) ) {
 				$post_type = reset( $post_type );
 			}
@@ -398,7 +398,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 					$is_paged
 				);
 			}
-		} elseif ( WP_Query_Functions::is_author() ) {
+		} elseif ( \is_author() ) {
 			// Author archive.
 			$author = $queried_object;
 			// Add author (current if not paginated, link if paginated).

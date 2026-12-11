@@ -270,10 +270,10 @@ class WP_Category_Template_Functions {
 				}
 			}
 
-			if ( empty( $parsed_args['current_category'] ) && ( WP_Query_Functions::is_category() || WP_Query_Functions::is_tax() || WP_Query_Functions::is_tag() ) ) {
-				$current_term_object = WP_Query_Functions::get_queried_object();
+			if ( empty( $parsed_args['current_category'] ) && ( \is_category() || \is_tax() || \is_tag() ) ) {
+				$current_term_object = \get_queried_object();
 				if ( $current_term_object && $parsed_args['taxonomy'] === $current_term_object->taxonomy ) {
-					$parsed_args['current_category'] = WP_Query_Functions::get_queried_object_id();
+					$parsed_args['current_category'] = \get_queried_object_id();
 				}
 			}
 
@@ -673,8 +673,8 @@ class WP_Category_Template_Functions {
 
 	/** @see term_description() */
 	public static function term_description( $term = 0, $deprecated = null ) {
-		if ( ! $term && ( WP_Query_Functions::is_tax() || WP_Query_Functions::is_tag() || WP_Query_Functions::is_category() ) ) {
-			$term = WP_Query_Functions::get_queried_object();
+		if ( ! $term && ( \is_tax() || \is_tag() || \is_category() ) ) {
+			$term = \get_queried_object();
 			if ( $term ) {
 				$term = $term->term_id;
 			}
@@ -917,7 +917,7 @@ class WP_Category_Template_Functions {
 			'aria_describedby'  => '',
 		);
 
-		$defaults['selected'] = ( WP_Query_Functions::is_category() ) ? WP_Query_Functions::get_query_var( 'cat' ) : 0;
+		$defaults['selected'] = ( \is_category() ) ? \get_query_var( 'cat' ) : 0;
 
 		// Back compat.
 		if ( isset( $args['type'] ) && 'link' === $args['type'] ) {

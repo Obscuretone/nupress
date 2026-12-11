@@ -53,7 +53,7 @@ class WP_Blocks_Query_Pagination_Next_Functions {
 					$label
 				);
 			}
-			WP_Query_Functions::wp_reset_postdata(); // Restore original Post Data.
+			\wp_reset_postdata(); // Restore original Post Data.
 		}
 
 		if ( $enhanced_pagination && isset( $content ) ) {

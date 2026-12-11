@@ -32,7 +32,7 @@ class WP_Blocks_Avatar_Functions {
 			} elseif ( isset( $block->context['postId'] ) ) {
 				$author_id = WP_Post_Functions::get_post_field( 'post_author', $block->context['postId'] );
 			} else {
-				$author_id = WP_Query_Functions::get_query_var( 'author' );
+				$author_id = \get_query_var( 'author' );
 			}
 
 			if ( empty( $author_id ) ) {

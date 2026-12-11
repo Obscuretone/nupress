@@ -1132,7 +1132,7 @@ Name: %3$s'
 
 	/** @see maybe_redirect_404() */
 	public static function maybe_redirect_404() {
-		if ( WP_Functions_Functions::is_main_site() && WP_Query_Functions::is_404() && defined( 'NOBLOGREDIRECT' ) ) {
+		if ( WP_Functions_Functions::is_main_site() && \is_404() && defined( 'NOBLOGREDIRECT' ) ) {
 			/**
 			 * Filters the redirect URL for 404s on the main site.
 			 *

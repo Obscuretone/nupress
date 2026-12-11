@@ -2101,12 +2101,12 @@ class WP_REST_Api_Functions {
 
 	/** @see rest_get_queried_resource_route() */
 	public static function rest_get_queried_resource_route() {
-		if ( WP_Query_Functions::is_singular() ) {
-			$route = WP_REST_Api_Functions::rest_get_route_for_post( WP_Query_Functions::get_queried_object() );
-		} elseif ( WP_Query_Functions::is_category() || WP_Query_Functions::is_tag() || WP_Query_Functions::is_tax() ) {
-			$route = WP_REST_Api_Functions::rest_get_route_for_term( WP_Query_Functions::get_queried_object() );
-		} elseif ( WP_Query_Functions::is_author() ) {
-			$route = '/wp/v2/users/' . WP_Query_Functions::get_queried_object_id();
+		if ( \is_singular() ) {
+			$route = WP_REST_Api_Functions::rest_get_route_for_post( \get_queried_object() );
+		} elseif ( \is_category() || \is_tag() || \is_tax() ) {
+			$route = WP_REST_Api_Functions::rest_get_route_for_term( \get_queried_object() );
+		} elseif ( \is_author() ) {
+			$route = '/wp/v2/users/' . \get_queried_object_id();
 		} else {
 			$route = '';
 		}

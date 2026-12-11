@@ -537,7 +537,7 @@ class WP {
 			}
 		}
 
-		if ( WP_Query_Functions::is_singular() ) {
+		if ( \is_singular() ) {
 			$post = $wp_query->post ?? null;
 
 			// Only set X-Pingback for single posts that allow pings.
@@ -677,7 +677,7 @@ class WP {
 		}
 
 		if ( $wp_query->is_author() ) {
-			$GLOBALS['authordata'] = get_userdata( WP_Query_Functions::get_queried_object_id() );
+			$GLOBALS['authordata'] = get_userdata( \get_queried_object_id() );
 		}
 	}
 
@@ -795,7 +795,7 @@ class WP {
 		WP_Plugin_Functions::remove_filter( 'posts_fields', 'wp_random_content_posts_fields', 20 );
 		WP_Plugin_Functions::remove_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20 );
 
-		if ( ! WP_Query_Functions::wp_is_random_content_query( $wp_the_query ) ) {
+		if ( ! \wp_is_random_content_query( $wp_the_query ) ) {
 			/*
 			 * A random content rewrite rule has no archive to display, so a home or archive
 			 * request is a 404 when none of the queried post types are randomable.
@@ -997,7 +997,7 @@ class WP {
 		}
 
 		// If we've already issued a 404, bail.
-		if ( WP_Query_Functions::is_404() ) {
+		if ( \is_404() ) {
 			return;
 		}
 
@@ -1005,14 +1005,14 @@ class WP {
 
 		// Never 404 here for the admin, robots, favicon, or sitemaps.
 		// Sitemap routes send their own status in WP_Sitemaps::render_sitemaps().
-		if ( WP_Load_Functions::is_admin() || WP_Query_Functions::is_robots() || WP_Query_Functions::is_favicon() || WP_Query_Functions::is_sitemap() ) {
+		if ( WP_Load_Functions::is_admin() || \is_robots() || \is_favicon() || \is_sitemap() ) {
 			$set_404 = false;
 
 			// If posts were found, check for paged content.
 		} elseif ( $wp_query->posts ) {
 			$content_found = true;
 
-			if ( WP_Query_Functions::is_singular() ) {
+			if ( \is_singular() ) {
 				$post = $wp_query->post ?? null;
 				$next = '<!--nextpage-->';
 
@@ -1038,15 +1038,15 @@ class WP {
 			}
 
 			// We will 404 for paged queries, as no posts were found.
-		} elseif ( ! WP_Query_Functions::is_paged() ) {
-			$author = WP_Query_Functions::get_query_var( 'author' );
+		} elseif ( ! \is_paged() ) {
+			$author = \get_query_var( 'author' );
 
 			// Don't 404 for authors without posts as long as they matched an author on this site.
-			if ( WP_Query_Functions::is_author() && is_numeric( $author ) && $author > 0 && WP_User_Functions::is_user_member_of_blog( $author )
+			if ( \is_author() && is_numeric( $author ) && $author > 0 && WP_User_Functions::is_user_member_of_blog( $author )
 				// Don't 404 for these queries if they matched an object.
-				|| ( WP_Query_Functions::is_tag() || WP_Query_Functions::is_category() || WP_Query_Functions::is_tax() || WP_Query_Functions::is_post_type_archive() ) && WP_Query_Functions::get_queried_object()
+				|| ( \is_tag() || \is_category() || \is_tax() || \is_post_type_archive() ) && \get_queried_object()
 				// Don't 404 for these queries either.
-				|| WP_Query_Functions::is_home() || WP_Query_Functions::is_search() || WP_Query_Functions::is_feed()
+				|| \is_home() || \is_search() || \is_feed()
 			) {
 				$set_404 = false;
 			}

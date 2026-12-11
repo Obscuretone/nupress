@@ -864,7 +864,7 @@ class WP_Link_Template_Functions {
 	/** @see edit_term_link() */
 	public static function edit_term_link( $link = '', $before = '', $after = '', $term = null, $display = true ) {
 		if ( is_null( $term ) ) {
-			$term = WP_Query_Functions::get_queried_object();
+			$term = \get_queried_object();
 		} else {
 			$term = WP_Taxonomy_Functions::get_term( $term );
 		}
@@ -1330,7 +1330,7 @@ class WP_Link_Template_Functions {
 	/** @see get_adjacent_post_rel_link() */
 	public static function get_adjacent_post_rel_link( $title = '%title', $in_same_term = false, $excluded_terms = '', $previous = true, $taxonomy = 'category' ) {
 		$post = WP_Post_Functions::get_post();
-		if ( $previous && WP_Query_Functions::is_attachment() && $post ) {
+		if ( $previous && \is_attachment() && $post ) {
 			$post = WP_Post_Functions::get_post( $post->post_parent );
 		} else {
 			$post = WP_Link_Template_Functions::get_adjacent_post( $in_same_term, $excluded_terms, $previous, $taxonomy );
@@ -1388,7 +1388,7 @@ class WP_Link_Template_Functions {
 
 	/** @see adjacent_posts_rel_link_wp_head() */
 	public static function adjacent_posts_rel_link_wp_head() {
-		if ( ! WP_Query_Functions::is_single() || WP_Query_Functions::is_attachment() ) {
+		if ( ! \is_single() || \is_attachment() ) {
 			return;
 		}
 		WP_Link_Template_Functions::adjacent_posts_rel_link();
@@ -1482,7 +1482,7 @@ class WP_Link_Template_Functions {
 
 	/** @see get_adjacent_post_link() */
 	public static function get_adjacent_post_link( $format, $link, $in_same_term = false, $excluded_terms = '', $previous = true, $taxonomy = 'category' ) {
-		if ( $previous && WP_Query_Functions::is_attachment() ) {
+		if ( $previous && \is_attachment() ) {
 			$post = WP_Post_Functions::get_post( WP_Post_Functions::get_post()->post_parent );
 		} else {
 			$post = WP_Link_Template_Functions::get_adjacent_post( $in_same_term, $excluded_terms, $previous, $taxonomy );
@@ -1621,7 +1621,7 @@ class WP_Link_Template_Functions {
 	public static function get_next_posts_page_link( $max_page = 0 ) {
 		global $paged;
 
-		if ( ! WP_Query_Functions::is_single() ) {
+		if ( ! \is_single() ) {
 			if ( ! $paged ) {
 				$paged = 1;
 			}
@@ -1666,7 +1666,7 @@ class WP_Link_Template_Functions {
 			$label = __( 'Next Page &raquo;' );
 		}
 
-		if ( ! WP_Query_Functions::is_single() && ( $next_page <= $max_page ) ) {
+		if ( ! \is_single() && ( $next_page <= $max_page ) ) {
 			/**
 			 * Filters the anchor tag attributes for the next posts page link.
 			 *
@@ -1696,7 +1696,7 @@ class WP_Link_Template_Functions {
 	public static function get_previous_posts_page_link() {
 		global $paged;
 
-		if ( ! WP_Query_Functions::is_single() ) {
+		if ( ! \is_single() ) {
 			$previous_page = (int) $paged - 1;
 
 			if ( $previous_page < 1 ) {
@@ -1729,7 +1729,7 @@ class WP_Link_Template_Functions {
 			$label = __( '&laquo; Previous Page' );
 		}
 
-		if ( ! WP_Query_Functions::is_single() && $paged > 1 ) {
+		if ( ! \is_single() && $paged > 1 ) {
 			/**
 			 * Filters the anchor tag attributes for the previous posts page link.
 			 *
@@ -1761,7 +1761,7 @@ class WP_Link_Template_Functions {
 
 		$return = '';
 
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			$defaults = array(
 				'sep'      => ' &#8212; ',
 				'prelabel' => __( '&laquo; Previous Page' ),
@@ -1770,7 +1770,7 @@ class WP_Link_Template_Functions {
 			$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 			$max_num_pages = $wp_query->max_num_pages;
-			$paged         = WP_Query_Functions::get_query_var( 'paged' );
+			$paged         = \get_query_var( 'paged' );
 
 			// Only have sep if there's both prev and next results.
 			if ( $paged < 2 || $paged >= $max_num_pages ) {
@@ -2030,12 +2030,12 @@ class WP_Link_Template_Functions {
 	public static function get_next_comments_link( $label = '', $max_page = 0, $page = null ) {
 		global $wp_query;
 
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			return null;
 		}
 
 		if ( is_null( $page ) ) {
-			$page = WP_Query_Functions::get_query_var( 'cpage' );
+			$page = \get_query_var( 'cpage' );
 		}
 
 		if ( ! $page ) {
@@ -2084,12 +2084,12 @@ class WP_Link_Template_Functions {
 
 	/** @see get_previous_comments_link() */
 	public static function get_previous_comments_link( $label = '', $page = null ) {
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			return null;
 		}
 
 		if ( is_null( $page ) ) {
-			$page = WP_Query_Functions::get_query_var( 'cpage' );
+			$page = \get_query_var( 'cpage' );
 		}
 
 		if ( (int) $page <= 1 ) {
@@ -2128,11 +2128,11 @@ class WP_Link_Template_Functions {
 	public static function paginate_comments_links( $args = array() ) {
 		global $wp_rewrite;
 
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			return null;
 		}
 
-		$page = WP_Query_Functions::get_query_var( 'cpage' );
+		$page = \get_query_var( 'cpage' );
 		if ( ! $page ) {
 			$page = 1;
 		}
@@ -2692,8 +2692,8 @@ class WP_Link_Template_Functions {
 		$canonical_url = WP_Link_Template_Functions::get_permalink( $post );
 
 		// If a canonical is being generated for the current page, make sure it has pagination if needed.
-		if ( WP_Query_Functions::get_queried_object_id() === $post->ID ) {
-			$page = WP_Query_Functions::get_query_var( 'page', 0 );
+		if ( \get_queried_object_id() === $post->ID ) {
+			$page = \get_query_var( 'page', 0 );
 			if ( $page >= 2 ) {
 				if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) ) {
 					$canonical_url = WP_Functions_Functions::add_query_arg( 'page', $page, $canonical_url );
@@ -2702,7 +2702,7 @@ class WP_Link_Template_Functions {
 				}
 			}
 
-			$cpage = WP_Query_Functions::get_query_var( 'cpage', 0 );
+			$cpage = \get_query_var( 'cpage', 0 );
 			if ( $cpage ) {
 				$canonical_url = WP_Link_Template_Functions::get_comments_pagenum_link( $cpage );
 			}
@@ -2721,11 +2721,11 @@ class WP_Link_Template_Functions {
 
 	/** @see rel_canonical() */
 	public static function rel_canonical() {
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			return;
 		}
 
-		$id = WP_Query_Functions::get_queried_object_id();
+		$id = \get_queried_object_id();
 
 		if ( 0 === $id ) {
 			return;
@@ -2760,8 +2760,8 @@ class WP_Link_Template_Functions {
 		}
 
 		$post_id = 0;
-		if ( 'query' === $context && WP_Query_Functions::is_singular() ) {
-			$post_id = WP_Query_Functions::get_queried_object_id();
+		if ( 'query' === $context && \is_singular() ) {
+			$post_id = \get_queried_object_id();
 			$post    = WP_Post_Functions::get_post( $post_id );
 		} elseif ( 'post' === $context ) {
 			$post = WP_Post_Functions::get_post( $id );

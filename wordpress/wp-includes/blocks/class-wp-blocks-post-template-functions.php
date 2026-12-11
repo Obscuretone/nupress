@@ -42,7 +42,7 @@ class WP_Blocks_Post_Template_Functions {
 			 * Since this is a nested query, it should start at the beginning, therefore rewind posts.
 			 * Otherwise, the main query loop has not started yet and this block is responsible for doing so.
 			 */
-			if ( WP_Query_Functions::in_the_loop() ) {
+			if ( \in_the_loop() ) {
 				$query = clone $wp_query;
 				$query->rewind_posts();
 			} else {
@@ -120,7 +120,7 @@ class WP_Blocks_Post_Template_Functions {
 		 * from a secondary query loop back to the main query loop.
 		 * Since we use two custom loops, it's safest to always restore.
 		*/
-		WP_Query_Functions::wp_reset_postdata();
+		\wp_reset_postdata();
 
 		return sprintf(
 			'<ul %1$s>%2$s</ul>',

@@ -29,7 +29,7 @@ if ( \post_password_required() ) { ?>
 
 <!-- You can start editing here. -->
 
-<?php if ( WP_Query_Functions::have_comments() ) : ?>
+<?php if ( \have_comments() ) : ?>
 	<h3 id="comments">
 		<?php
 		if ( '1' === WP_Comment_Template_Functions::get_comments_number() ) {

@@ -232,7 +232,7 @@ class WP_Blocks_Page_List_Functions {
 		$active_page_ancestor_ids = array();
 
 		foreach ( (array) $all_pages as $page ) {
-			$is_active = ! empty( $page->ID ) && ( WP_Query_Functions::get_queried_object_id() === $page->ID );
+			$is_active = ! empty( $page->ID ) && ( \get_queried_object_id() === $page->ID );
 
 			if ( $is_active ) {
 				$active_page_ancestor_ids = WP_Post_Functions::get_post_ancestors( $page->ID );

@@ -197,7 +197,7 @@ class WP_Blocks_Latest_Posts_Functions {
 		// restore to the main query post rather than the outer rendering post.
 		$post = $previous_post;
 		if ( $previous_post instanceof WP_Post ) {
-			WP_Query_Functions::setup_postdata( $previous_post );
+			\setup_postdata( $previous_post );
 		}
 
 		WP_Plugin_Functions::remove_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );

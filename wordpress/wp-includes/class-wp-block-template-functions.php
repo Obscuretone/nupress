@@ -154,12 +154,12 @@ class WP_Block_Template_Functions {
 		if (
 			$_wp_current_template_id &&
 			str_starts_with( $_wp_current_template_id, WP_Theme_Functions::get_stylesheet() . '//' ) &&
-			WP_Query_Functions::is_singular() &&
+			\is_singular() &&
 			1 === $wp_query->post_count &&
-			WP_Query_Functions::have_posts()
+			\have_posts()
 		) {
-			while ( WP_Query_Functions::have_posts() ) {
-				WP_Query_Functions::the_post();
+			while ( \have_posts() ) {
+				\the_post();
 				$content = WP_Blocks_Functions::do_blocks( $content );
 			}
 		} else {

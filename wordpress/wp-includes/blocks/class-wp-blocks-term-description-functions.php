@@ -16,7 +16,7 @@ class WP_Blocks_Term_Description_Functions {
 			if ( $term && ! WP_Load_Functions::is_wp_error( $term ) ) {
 				$term_description = WP_Taxonomy_Functions::get_term_field( 'description', $term );
 			}
-		} elseif ( WP_Query_Functions::is_category() || WP_Query_Functions::is_tag() || WP_Query_Functions::is_tax() ) {
+		} elseif ( \is_category() || \is_tag() || \is_tax() ) {
 			$term_description = WP_Category_Template_Functions::term_description();
 		}
 

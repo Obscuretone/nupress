@@ -75,7 +75,7 @@ class WP_Blocks_Query_Pagination_Numbers_Functions {
 				$paginate_args['add_args'] = array( 'paged' => $paged );
 			}
 			$content = WP_General_Template_Functions::paginate_links( $paginate_args );
-			WP_Query_Functions::wp_reset_postdata(); // Restore original Post Data.
+			\wp_reset_postdata(); // Restore original Post Data.
 			$wp_query = $prev_wp_query;
 		}
 

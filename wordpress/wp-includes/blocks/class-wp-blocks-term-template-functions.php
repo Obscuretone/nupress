@@ -23,11 +23,11 @@ class WP_Blocks_Term_Template_Functions {
 
 		$inherit_query = isset( $query['inherit'] )
 			&& $query['inherit']
-			&& ( WP_Query_Functions::is_tax() || WP_Query_Functions::is_category() || WP_Query_Functions::is_tag() );
+			&& ( \is_tax() || \is_category() || \is_tag() );
 
 		if ( $inherit_query ) {
 			// Get the current term and taxonomy from the queried object.
-			$queried_object = WP_Query_Functions::get_queried_object();
+			$queried_object = \get_queried_object();
 
 			// For hierarchical taxonomies, show children of the current term.
 			// For non-hierarchical taxonomies, show all terms (don't set parent).

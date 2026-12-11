@@ -1674,7 +1674,7 @@ final class WP_Abilities_Content {
 	private function set_up_post_context( WP_Post $post ): void {
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Temporarily mirrors REST post context for rendering.
 		$GLOBALS['post'] = $post;
-		WP_Query_Functions::setup_postdata( $post );
+		\setup_postdata( $post );
 	}
 
 	/**
@@ -1712,7 +1712,7 @@ final class WP_Abilities_Content {
 			if ( $previous_post instanceof WP_Post ) {
 				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores the previous global post context.
 				$GLOBALS['post'] = $previous_post;
-				WP_Query_Functions::setup_postdata( $previous_post );
+				\setup_postdata( $previous_post );
 			}
 		} finally {
 			if ( $restore_saved_values ) {

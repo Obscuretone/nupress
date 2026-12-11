@@ -81,8 +81,8 @@ do_action( 'rss_tag_pre', 'rss2' );
 	 */
 	do_action( 'rss2_head' );
 
-	while ( WP_Query_Functions::have_posts() ) :
-		WP_Query_Functions::the_post();
+	while ( \have_posts() ) :
+		\the_post();
 		?>
 	<item>
 		<title><?php WP_Feed_Functions::the_title_rss(); ?></title>

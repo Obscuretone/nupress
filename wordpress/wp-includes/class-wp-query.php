@@ -4984,7 +4984,7 @@ class WP_Query {
 		 * Force full post content when viewing the permalink for the $post,
 		 * or when on an RSS feed. Otherwise respect the 'more' tag.
 		 */
-		if ( WP_Query_Functions::get_queried_object_id() === $post->ID && ( $this->is_page() || $this->is_single() ) ) {
+		if ( \get_queried_object_id() === $post->ID && ( $this->is_page() || $this->is_single() ) ) {
 			$more = 1;
 		} elseif ( $this->is_feed() ) {
 			$more = 1;

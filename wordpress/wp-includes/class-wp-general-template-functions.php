@@ -662,7 +662,7 @@ class WP_General_Template_Functions {
 
 			$unlink_homepage_logo = (bool) WP_Theme_Functions::get_theme_support( 'custom-logo', 'unlink-homepage-logo' );
 
-			if ( $unlink_homepage_logo && WP_Query_Functions::is_front_page() && ! WP_Query_Functions::is_paged() ) {
+			if ( $unlink_homepage_logo && \is_front_page() && ! \is_paged() ) {
 				/*
 				 * If on the home page, set the logo alt attribute to an empty string,
 				 * as the image is decorative and doesn't need its purpose to be described.
@@ -699,14 +699,14 @@ class WP_General_Template_Functions {
 			// Check that we have a proper HTML img element.
 			if ( $image ) {
 
-				if ( $unlink_homepage_logo && WP_Query_Functions::is_front_page() && ! WP_Query_Functions::is_paged() ) {
+				if ( $unlink_homepage_logo && \is_front_page() && ! \is_paged() ) {
 					// If on the home page, don't link the logo to home.
 					$html = sprintf(
 						'<span class="custom-logo-link">%1$s</span>',
 						$image
 					);
 				} else {
-					$aria_current = ! WP_Query_Functions::is_paged() && ( WP_Query_Functions::is_front_page() || WP_Query_Functions::is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== WP_Query_Functions::get_queried_object_id() ) ) ? ' aria-current="page"' : '';
+					$aria_current = ! \is_paged() && ( \is_front_page() || \is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== \get_queried_object_id() ) ) ? ' aria-current="page"' : '';
 
 					$html = sprintf(
 						'<a href="%1$s" class="custom-logo-link" rel="home"%2$s>%3$s</a>',
@@ -770,61 +770,61 @@ class WP_General_Template_Functions {
 		);
 
 		// If it's a 404 page, use a "Page not found" title.
-		if ( WP_Query_Functions::is_404() ) {
+		if ( \is_404() ) {
 			$title['title'] = __( 'Page not found' );
 
 			// If it's a search, use a dynamic search results title.
-		} elseif ( WP_Query_Functions::is_search() ) {
+		} elseif ( \is_search() ) {
 			/* translators: %s: Search query. */
 			$title['title'] = sprintf( __( 'Search Results for &#8220;%s&#8221;' ), WP_General_Template_Functions::get_search_query() );
 
 			// If on the front page, use the site title.
-		} elseif ( WP_Query_Functions::is_front_page() ) {
+		} elseif ( \is_front_page() ) {
 			$title['title'] = WP_General_Template_Functions::get_bloginfo( 'name', 'display' );
 
 			// If on a post type archive, use the post type archive title.
-		} elseif ( WP_Query_Functions::is_post_type_archive() ) {
+		} elseif ( \is_post_type_archive() ) {
 			$title['title'] = WP_General_Template_Functions::post_type_archive_title( '', false );
 
 			// If on a taxonomy archive, use the term title.
-		} elseif ( WP_Query_Functions::is_tax() ) {
+		} elseif ( \is_tax() ) {
 			$title['title'] = WP_General_Template_Functions::single_term_title( '', false );
 
 			/*
 			* If we're on the blog page that is not the homepage
 			* or a single post of any post type, use the post title.
 			*/
-		} elseif ( WP_Query_Functions::is_home() || WP_Query_Functions::is_singular() ) {
+		} elseif ( \is_home() || \is_singular() ) {
 			$title['title'] = WP_General_Template_Functions::single_post_title( '', false );
 
 			// If on a category or tag archive, use the term title.
-		} elseif ( WP_Query_Functions::is_category() || WP_Query_Functions::is_tag() ) {
+		} elseif ( \is_category() || \is_tag() ) {
 			$title['title'] = WP_General_Template_Functions::single_term_title( '', false );
 
 			// If on an author archive, use the author's display name.
-		} elseif ( WP_Query_Functions::is_author() && WP_Query_Functions::get_queried_object() ) {
-			$author         = WP_Query_Functions::get_queried_object();
+		} elseif ( \is_author() && \get_queried_object() ) {
+			$author         = \get_queried_object();
 			$title['title'] = $author->display_name;
 
 			// If it's a date archive, use the date as the title.
-		} elseif ( WP_Query_Functions::is_year() ) {
+		} elseif ( \is_year() ) {
 			$title['title'] = WP_General_Template_Functions::get_the_date( _x( 'Y', 'yearly archives date format' ) );
 
-		} elseif ( WP_Query_Functions::is_month() ) {
+		} elseif ( \is_month() ) {
 			$title['title'] = WP_General_Template_Functions::get_the_date( _x( 'F Y', 'monthly archives date format' ) );
 
-		} elseif ( WP_Query_Functions::is_day() ) {
+		} elseif ( \is_day() ) {
 			$title['title'] = WP_General_Template_Functions::get_the_date();
 		}
 
 		// Add a page number if necessary.
-		if ( ( $paged >= 2 || $page >= 2 ) && ! WP_Query_Functions::is_404() ) {
+		if ( ( $paged >= 2 || $page >= 2 ) && ! \is_404() ) {
 			/* translators: %s: Page number. */
 			$title['page'] = sprintf( __( 'Page %s' ), max( $paged, $page ) );
 		}
 
 		// Append the description or site title to give context.
-		if ( WP_Query_Functions::is_front_page() ) {
+		if ( \is_front_page() ) {
 			$title['tagline'] = WP_General_Template_Functions::get_bloginfo( 'description', 'display' );
 		} else {
 			$title['site'] = WP_General_Template_Functions::get_bloginfo( 'name', 'display' );
@@ -882,23 +882,23 @@ class WP_General_Template_Functions {
 	public static function wp_title( $sep = '&raquo;', $display = true, $seplocation = '' ) {
 		global $wp_locale;
 
-		$m        = WP_Query_Functions::get_query_var( 'm' );
-		$year     = WP_Query_Functions::get_query_var( 'year' );
-		$monthnum = WP_Query_Functions::get_query_var( 'monthnum' );
-		$day      = WP_Query_Functions::get_query_var( 'day' );
-		$search   = WP_Query_Functions::get_query_var( 's' );
+		$m        = \get_query_var( 'm' );
+		$year     = \get_query_var( 'year' );
+		$monthnum = \get_query_var( 'monthnum' );
+		$day      = \get_query_var( 'day' );
+		$search   = \get_query_var( 's' );
 		$title    = '';
 
 		$t_sep = '%WP_TITLE_SEP%'; // Temporary separator, for accurate flipping, if necessary.
 
 		// If there is a post.
-		if ( WP_Query_Functions::is_single() || ( WP_Query_Functions::is_home() && ! WP_Query_Functions::is_front_page() ) || ( WP_Query_Functions::is_page() && ! WP_Query_Functions::is_front_page() ) ) {
+		if ( \is_single() || ( \is_home() && ! \is_front_page() ) || ( \is_page() && ! \is_front_page() ) ) {
 			$title = WP_General_Template_Functions::single_post_title( '', false );
 		}
 
 		// If there's a post type archive.
-		if ( WP_Query_Functions::is_post_type_archive() ) {
-			$post_type = WP_Query_Functions::get_query_var( 'post_type' );
+		if ( \is_post_type_archive() ) {
+			$post_type = \get_query_var( 'post_type' );
 			if ( is_array( $post_type ) ) {
 				$post_type = reset( $post_type );
 			}
@@ -909,13 +909,13 @@ class WP_General_Template_Functions {
 		}
 
 		// If there's a category or tag.
-		if ( WP_Query_Functions::is_category() || WP_Query_Functions::is_tag() ) {
+		if ( \is_category() || \is_tag() ) {
 			$title = WP_General_Template_Functions::single_term_title( '', false );
 		}
 
 		// If there's a taxonomy.
-		if ( WP_Query_Functions::is_tax() ) {
-			$term = WP_Query_Functions::get_queried_object();
+		if ( \is_tax() ) {
+			$term = \get_queried_object();
 			if ( $term ) {
 				$tax   = WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy );
 				$title = WP_General_Template_Functions::single_term_title( $tax->labels->name . $t_sep, false );
@@ -923,20 +923,20 @@ class WP_General_Template_Functions {
 		}
 
 		// If there's an author.
-		if ( WP_Query_Functions::is_author() && ! WP_Query_Functions::is_post_type_archive() ) {
-			$author = WP_Query_Functions::get_queried_object();
+		if ( \is_author() && ! \is_post_type_archive() ) {
+			$author = \get_queried_object();
 			if ( $author ) {
 				$title = $author->display_name;
 			}
 		}
 
 		// Post type archives with has_archive should override terms.
-		if ( WP_Query_Functions::is_post_type_archive() && $post_type_object->has_archive ) {
+		if ( \is_post_type_archive() && $post_type_object->has_archive ) {
 			$title = WP_General_Template_Functions::post_type_archive_title( '', false );
 		}
 
 		// If there's a month.
-		if ( WP_Query_Functions::is_archive() && ! empty( $m ) ) {
+		if ( \is_archive() && ! empty( $m ) ) {
 			$my_year  = substr( $m, 0, 4 );
 			$my_month = substr( $m, 4, 2 );
 			$my_day   = (int) substr( $m, 6, 2 );
@@ -946,7 +946,7 @@ class WP_General_Template_Functions {
 		}
 
 		// If there's a year.
-		if ( WP_Query_Functions::is_archive() && ! empty( $year ) ) {
+		if ( \is_archive() && ! empty( $year ) ) {
 			$title = $year;
 			if ( ! empty( $monthnum ) ) {
 				$title .= $t_sep . $wp_locale->get_month( $monthnum );
@@ -957,13 +957,13 @@ class WP_General_Template_Functions {
 		}
 
 		// If it's a search.
-		if ( WP_Query_Functions::is_search() ) {
+		if ( \is_search() ) {
 			/* translators: 1: Separator, 2: Search query. */
 			$title = sprintf( __( 'Search Results %1$s %2$s' ), $t_sep, strip_tags( $search ) );
 		}
 
 		// If it's a 404 page.
-		if ( WP_Query_Functions::is_404() ) {
+		if ( \is_404() ) {
 			$title = __( 'Page not found' );
 		}
 
@@ -1016,7 +1016,7 @@ class WP_General_Template_Functions {
 
 	/** @see single_post_title() */
 	public static function single_post_title( $prefix = '', $display = true ) {
-		$_post = WP_Query_Functions::get_queried_object();
+		$_post = \get_queried_object();
 
 		if ( ! isset( $_post->post_title ) ) {
 			return null;
@@ -1041,11 +1041,11 @@ class WP_General_Template_Functions {
 
 	/** @see post_type_archive_title() */
 	public static function post_type_archive_title( $prefix = '', $display = true ) {
-		if ( ! WP_Query_Functions::is_post_type_archive() ) {
+		if ( ! \is_post_type_archive() ) {
 			return null;
 		}
 
-		$post_type = WP_Query_Functions::get_query_var( 'post_type' );
+		$post_type = \get_query_var( 'post_type' );
 		if ( is_array( $post_type ) ) {
 			$post_type = reset( $post_type );
 		}
@@ -1089,13 +1089,13 @@ class WP_General_Template_Functions {
 
 	/** @see single_term_title() */
 	public static function single_term_title( $prefix = '', $display = true ) {
-		$term = WP_Query_Functions::get_queried_object();
+		$term = \get_queried_object();
 
 		if ( ! $term ) {
 			return null;
 		}
 
-		if ( WP_Query_Functions::is_category() ) {
+		if ( \is_category() ) {
 			/**
 			 * Filters the category archive page title.
 			 *
@@ -1104,7 +1104,7 @@ class WP_General_Template_Functions {
 			 * @param string $term_name Category name for archive being displayed.
 			 */
 			$term_name = apply_filters( 'single_cat_title', $term->name );
-		} elseif ( WP_Query_Functions::is_tag() ) {
+		} elseif ( \is_tag() ) {
 			/**
 			 * Filters the tag archive page title.
 			 *
@@ -1113,7 +1113,7 @@ class WP_General_Template_Functions {
 			 * @param string $term_name Tag name for archive being displayed.
 			 */
 			$term_name = apply_filters( 'single_tag_title', $term->name );
-		} elseif ( WP_Query_Functions::is_tax() ) {
+		} elseif ( \is_tax() ) {
 			/**
 			 * Filters the custom taxonomy archive page title.
 			 *
@@ -1141,9 +1141,9 @@ class WP_General_Template_Functions {
 	public static function single_month_title( $prefix = '', $display = true ) {
 		global $wp_locale;
 
-		$m        = WP_Query_Functions::get_query_var( 'm' );
-		$year     = WP_Query_Functions::get_query_var( 'year' );
-		$monthnum = WP_Query_Functions::get_query_var( 'monthnum' );
+		$m        = \get_query_var( 'm' );
+		$year     = \get_query_var( 'year' );
+		$monthnum = \get_query_var( 'monthnum' );
 
 		if ( ! empty( $monthnum ) && ! empty( $year ) ) {
 			$my_year  = $year;
@@ -1182,52 +1182,52 @@ class WP_General_Template_Functions {
 		$title  = __( 'Archives' );
 		$prefix = '';
 
-		if ( WP_Query_Functions::is_category() ) {
+		if ( \is_category() ) {
 			$title  = WP_General_Template_Functions::single_cat_title( '', false );
 			$prefix = _x( 'Category:', 'category archive title prefix' );
-		} elseif ( WP_Query_Functions::is_tag() ) {
+		} elseif ( \is_tag() ) {
 			$title  = WP_General_Template_Functions::single_tag_title( '', false );
 			$prefix = _x( 'Tag:', 'tag archive title prefix' );
-		} elseif ( WP_Query_Functions::is_author() ) {
+		} elseif ( \is_author() ) {
 			$title  = \get_the_author();
 			$prefix = _x( 'Author:', 'author archive title prefix' );
-		} elseif ( WP_Query_Functions::is_year() ) {
+		} elseif ( \is_year() ) {
 			/* translators: See https://www.php.net/manual/datetime.format.php */
 			$title  = WP_General_Template_Functions::get_the_date( _x( 'Y', 'yearly archives date format' ) );
 			$prefix = _x( 'Year:', 'date archive title prefix' );
-		} elseif ( WP_Query_Functions::is_month() ) {
+		} elseif ( \is_month() ) {
 			/* translators: See https://www.php.net/manual/datetime.format.php */
 			$title  = WP_General_Template_Functions::get_the_date( _x( 'F Y', 'monthly archives date format' ) );
 			$prefix = _x( 'Month:', 'date archive title prefix' );
-		} elseif ( WP_Query_Functions::is_day() ) {
+		} elseif ( \is_day() ) {
 			/* translators: See https://www.php.net/manual/datetime.format.php */
 			$title  = WP_General_Template_Functions::get_the_date( _x( 'F j, Y', 'daily archives date format' ) );
 			$prefix = _x( 'Day:', 'date archive title prefix' );
-		} elseif ( WP_Query_Functions::is_tax( 'post_format' ) ) {
-			if ( WP_Query_Functions::is_tax( 'post_format', 'post-format-aside' ) ) {
+		} elseif ( \is_tax( 'post_format' ) ) {
+			if ( \is_tax( 'post_format', 'post-format-aside' ) ) {
 				$title = _x( 'Asides', 'post format archive title' );
-			} elseif ( WP_Query_Functions::is_tax( 'post_format', 'post-format-gallery' ) ) {
+			} elseif ( \is_tax( 'post_format', 'post-format-gallery' ) ) {
 				$title = _x( 'Galleries', 'post format archive title' );
-			} elseif ( WP_Query_Functions::is_tax( 'post_format', 'post-format-image' ) ) {
+			} elseif ( \is_tax( 'post_format', 'post-format-image' ) ) {
 				$title = _x( 'Images', 'post format archive title' );
-			} elseif ( WP_Query_Functions::is_tax( 'post_format', 'post-format-video' ) ) {
+			} elseif ( \is_tax( 'post_format', 'post-format-video' ) ) {
 				$title = _x( 'Videos', 'post format archive title' );
-			} elseif ( WP_Query_Functions::is_tax( 'post_format', 'post-format-quote' ) ) {
+			} elseif ( \is_tax( 'post_format', 'post-format-quote' ) ) {
 				$title = _x( 'Quotes', 'post format archive title' );
-			} elseif ( WP_Query_Functions::is_tax( 'post_format', 'post-format-link' ) ) {
+			} elseif ( \is_tax( 'post_format', 'post-format-link' ) ) {
 				$title = _x( 'Links', 'post format archive title' );
-			} elseif ( WP_Query_Functions::is_tax( 'post_format', 'post-format-status' ) ) {
+			} elseif ( \is_tax( 'post_format', 'post-format-status' ) ) {
 				$title = _x( 'Statuses', 'post format archive title' );
-			} elseif ( WP_Query_Functions::is_tax( 'post_format', 'post-format-audio' ) ) {
+			} elseif ( \is_tax( 'post_format', 'post-format-audio' ) ) {
 				$title = _x( 'Audio', 'post format archive title' );
-			} elseif ( WP_Query_Functions::is_tax( 'post_format', 'post-format-chat' ) ) {
+			} elseif ( \is_tax( 'post_format', 'post-format-chat' ) ) {
 				$title = _x( 'Chats', 'post format archive title' );
 			}
-		} elseif ( WP_Query_Functions::is_post_type_archive() ) {
+		} elseif ( \is_post_type_archive() ) {
 			$title  = WP_General_Template_Functions::post_type_archive_title( '', false );
 			$prefix = _x( 'Archives:', 'post type archive title prefix' );
-		} elseif ( WP_Query_Functions::is_tax() ) {
-			$queried_object = WP_Query_Functions::get_queried_object();
+		} elseif ( \is_tax() ) {
+			$queried_object = \get_queried_object();
 			if ( $queried_object ) {
 				$tax    = WP_Taxonomy_Functions::get_taxonomy( $queried_object->taxonomy );
 				$title  = WP_General_Template_Functions::single_term_title( '', false );
@@ -1281,9 +1281,9 @@ class WP_General_Template_Functions {
 
 	/** @see get_the_archive_description() */
 	public static function get_the_archive_description() {
-		if ( WP_Query_Functions::is_author() ) {
+		if ( \is_author() ) {
 			$description = \get_the_author_meta( 'description' );
-		} elseif ( WP_Query_Functions::is_post_type_archive() ) {
+		} elseif ( \is_post_type_archive() ) {
 			$description = WP_General_Template_Functions::get_the_post_type_description();
 		} else {
 			$description = WP_Category_Template_Functions::term_description();
@@ -1301,7 +1301,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_the_post_type_description() */
 	public static function get_the_post_type_description() {
-		$post_type = WP_Query_Functions::get_query_var( 'post_type' );
+		$post_type = \get_query_var( 'post_type' );
 
 		if ( is_array( $post_type ) ) {
 			$post_type = reset( $post_type );
@@ -1372,10 +1372,10 @@ class WP_General_Template_Functions {
 			'echo'            => 1,
 			'order'           => 'DESC',
 			'post_type'       => 'post',
-			'year'            => WP_Query_Functions::get_query_var( 'year' ),
-			'monthnum'        => WP_Query_Functions::get_query_var( 'monthnum' ),
-			'day'             => WP_Query_Functions::get_query_var( 'day' ),
-			'w'               => WP_Query_Functions::get_query_var( 'w' ),
+			'year'            => \get_query_var( 'year' ),
+			'monthnum'        => \get_query_var( 'monthnum' ),
+			'day'             => \get_query_var( 'day' ),
+			'w'               => \get_query_var( 'w' ),
 		);
 
 		/**
@@ -1464,7 +1464,7 @@ class WP_General_Template_Functions {
 					if ( $parsed_args['show_post_count'] ) {
 						$parsed_args['after'] = '&nbsp;(' . $result->posts . ')' . $after;
 					}
-					$selected = WP_Query_Functions::is_archive() && (string) $parsed_args['year'] === $result->year && (string) $parsed_args['monthnum'] === $result->month;
+					$selected = \is_archive() && (string) $parsed_args['year'] === $result->year && (string) $parsed_args['monthnum'] === $result->month;
 					$output  .= WP_General_Template_Functions::get_archives_link( $url, $text, $parsed_args['format'], $parsed_args['before'], $parsed_args['after'], $selected );
 				}
 			}
@@ -1488,7 +1488,7 @@ class WP_General_Template_Functions {
 					if ( $parsed_args['show_post_count'] ) {
 						$parsed_args['after'] = '&nbsp;(' . $result->posts . ')' . $after;
 					}
-					$selected = WP_Query_Functions::is_archive() && (string) $parsed_args['year'] === $result->year;
+					$selected = \is_archive() && (string) $parsed_args['year'] === $result->year;
 					$output  .= WP_General_Template_Functions::get_archives_link( $url, $text, $parsed_args['format'], $parsed_args['before'], $parsed_args['after'], $selected );
 				}
 			}
@@ -1514,7 +1514,7 @@ class WP_General_Template_Functions {
 					if ( $parsed_args['show_post_count'] ) {
 						$parsed_args['after'] = '&nbsp;(' . $result->posts . ')' . $after;
 					}
-					$selected = WP_Query_Functions::is_archive() && (string) $parsed_args['year'] === $result->year && (string) $parsed_args['monthnum'] === $result->month && (string) $parsed_args['day'] === $result->dayofmonth;
+					$selected = \is_archive() && (string) $parsed_args['year'] === $result->year && (string) $parsed_args['monthnum'] === $result->month && (string) $parsed_args['day'] === $result->dayofmonth;
 					$output  .= WP_General_Template_Functions::get_archives_link( $url, $text, $parsed_args['format'], $parsed_args['before'], $parsed_args['after'], $selected );
 				}
 			}
@@ -1554,7 +1554,7 @@ class WP_General_Template_Functions {
 						if ( $parsed_args['show_post_count'] ) {
 							$parsed_args['after'] = '&nbsp;(' . $result->posts . ')' . $after;
 						}
-						$selected = WP_Query_Functions::is_archive() && (string) $parsed_args['year'] === $result->yr && (string) $parsed_args['w'] === $result->week;
+						$selected = \is_archive() && (string) $parsed_args['year'] === $result->yr && (string) $parsed_args['w'] === $result->week;
 						$output  .= WP_General_Template_Functions::get_archives_link( $url, $text, $parsed_args['format'], $parsed_args['before'], $parsed_args['after'], $selected );
 					}
 				}
@@ -2134,8 +2134,8 @@ class WP_General_Template_Functions {
 		 * The template conditionals are referring to the global query, so the queried object is used rather than
 		 * depending on a global $post being set.
 		 */
-		$queried_object = WP_Query_Functions::get_queried_object();
-		if ( WP_Query_Functions::is_singular() && $queried_object instanceof WP_Post ) {
+		$queried_object = \get_queried_object();
+		if ( \is_singular() && $queried_object instanceof WP_Post ) {
 			$post = $queried_object;
 
 			/** This filter is documented in wp-includes/general-template.php */
@@ -2175,7 +2175,7 @@ class WP_General_Template_Functions {
 					$href = $feed_link;
 				}
 			}
-		} elseif ( WP_Query_Functions::is_post_type_archive() ) {
+		} elseif ( \is_post_type_archive() ) {
 			/**
 			 * Filters whether to display the post type archive feed link.
 			 *
@@ -2186,7 +2186,7 @@ class WP_General_Template_Functions {
 			$show_post_type_archive_feed = apply_filters( 'feed_links_extra_show_post_type_archive_feed', true );
 
 			if ( $show_post_type_archive_feed ) {
-				$post_type = WP_Query_Functions::get_query_var( 'post_type' );
+				$post_type = \get_query_var( 'post_type' );
 
 				if ( is_array( $post_type ) ) {
 					$post_type = reset( $post_type );
@@ -2203,7 +2203,7 @@ class WP_General_Template_Functions {
 
 				$href = WP_Link_Template_Functions::get_post_type_archive_feed_link( $post_type_obj->name );
 			}
-		} elseif ( WP_Query_Functions::is_category() ) {
+		} elseif ( \is_category() ) {
 			/**
 			 * Filters whether to display the category feed link.
 			 *
@@ -2214,7 +2214,7 @@ class WP_General_Template_Functions {
 			$show_category_feed = apply_filters( 'feed_links_extra_show_category_feed', true );
 
 			if ( $show_category_feed ) {
-				$term = WP_Query_Functions::get_queried_object();
+				$term = \get_queried_object();
 
 				if ( $term ) {
 					$title = sprintf(
@@ -2227,7 +2227,7 @@ class WP_General_Template_Functions {
 					$href = WP_Link_Template_Functions::get_category_feed_link( $term->term_id );
 				}
 			}
-		} elseif ( WP_Query_Functions::is_tag() ) {
+		} elseif ( \is_tag() ) {
 			/**
 			 * Filters whether to display the tag feed link.
 			 *
@@ -2238,7 +2238,7 @@ class WP_General_Template_Functions {
 			$show_tag_feed = apply_filters( 'feed_links_extra_show_tag_feed', true );
 
 			if ( $show_tag_feed ) {
-				$term = WP_Query_Functions::get_queried_object();
+				$term = \get_queried_object();
 
 				if ( $term ) {
 					$title = sprintf(
@@ -2251,7 +2251,7 @@ class WP_General_Template_Functions {
 					$href = WP_Link_Template_Functions::get_tag_feed_link( $term->term_id );
 				}
 			}
-		} elseif ( WP_Query_Functions::is_tax() ) {
+		} elseif ( \is_tax() ) {
 			/**
 			 * Filters whether to display the custom taxonomy feed link.
 			 *
@@ -2262,7 +2262,7 @@ class WP_General_Template_Functions {
 			$show_tax_feed = apply_filters( 'feed_links_extra_show_tax_feed', true );
 
 			if ( $show_tax_feed ) {
-				$term = WP_Query_Functions::get_queried_object();
+				$term = \get_queried_object();
 
 				if ( $term ) {
 					$tax = WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy );
@@ -2278,7 +2278,7 @@ class WP_General_Template_Functions {
 					$href = WP_Link_Template_Functions::get_term_feed_link( $term->term_id, $term->taxonomy );
 				}
 			}
-		} elseif ( WP_Query_Functions::is_author() ) {
+		} elseif ( \is_author() ) {
 			/**
 			 * Filters whether to display the author feed link.
 			 *
@@ -2289,7 +2289,7 @@ class WP_General_Template_Functions {
 			$show_author_feed = apply_filters( 'feed_links_extra_show_author_feed', true );
 
 			if ( $show_author_feed ) {
-				$author_id = (int) WP_Query_Functions::get_query_var( 'author' );
+				$author_id = (int) \get_query_var( 'author' );
 
 				$title = sprintf(
 					$args['authortitle'],
@@ -2300,7 +2300,7 @@ class WP_General_Template_Functions {
 
 				$href = WP_Link_Template_Functions::get_author_feed_link( $author_id );
 			}
-		} elseif ( WP_Query_Functions::is_search() ) {
+		} elseif ( \is_search() ) {
 			/**
 			 * Filters whether to display the search results feed link.
 			 *
@@ -3114,7 +3114,7 @@ class WP_General_Template_Functions {
 		 *
 		 * @param mixed $search Contents of the search query variable.
 		 */
-		$query = apply_filters( 'get_search_query', WP_Query_Functions::get_query_var( 's' ) );
+		$query = apply_filters( 'get_search_query', \get_query_var( 's' ) );
 
 		if ( $escaped ) {
 			$query = WP_Formatting_Functions::esc_attr( $query );
@@ -3185,7 +3185,7 @@ class WP_General_Template_Functions {
 
 		// Get max pages and current page out of the current query, if available.
 		$total   = $wp_query->max_num_pages;
-		$current = WP_Query_Functions::get_query_var( 'paged' ) ? (int) WP_Query_Functions::get_query_var( 'paged' ) : 1;
+		$current = \get_query_var( 'paged' ) ? (int) \get_query_var( 'paged' ) : 1;
 
 		/*
 		 * Ensures sites not using trailing slashes get links in the form

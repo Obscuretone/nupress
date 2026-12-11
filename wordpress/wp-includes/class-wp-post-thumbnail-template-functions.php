@@ -130,7 +130,7 @@ class WP_Post_Thumbnail_Template_Functions {
 			 */
 			do_action( 'begin_fetch_post_thumbnail_html', $post->ID, $post_thumbnail_id, $size );
 
-			if ( WP_Query_Functions::in_the_loop() ) {
+			if ( \in_the_loop() ) {
 				WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache();
 			}
 

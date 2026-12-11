@@ -27,8 +27,8 @@ echo '<?xml version="1.0" encoding="' . WP_Option_Functions::get_option( 'blog_c
 	?>
 
 <?php
-while ( WP_Query_Functions::have_posts() ) :
-	WP_Query_Functions::the_post();
+while ( \have_posts() ) :
+	\the_post();
 	?>
 	<item>
 		<title><?php WP_Feed_Functions::the_title_rss(); ?></title>

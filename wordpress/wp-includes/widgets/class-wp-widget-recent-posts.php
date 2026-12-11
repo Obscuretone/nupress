@@ -114,7 +114,7 @@ class WP_Widget_Recent_Posts extends WP_Widget {
 				$title        = ( ! empty( $post_title ) ) ? $post_title : __( '(no title)' );
 				$aria_current = '';
 
-				if ( WP_Query_Functions::get_queried_object_id() === $recent_post->ID ) {
+				if ( \get_queried_object_id() === $recent_post->ID ) {
 					$aria_current = ' aria-current="page"';
 				}
 				?>

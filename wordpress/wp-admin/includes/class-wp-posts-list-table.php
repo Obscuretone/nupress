@@ -212,7 +212,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return bool
 	 */
 	public function has_items() {
-		return WP_Query_Functions::have_posts();
+		return \have_posts();
 	}
 
 	/**
@@ -1513,7 +1513,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$this->current_level = $level;
 
 		$GLOBALS['post'] = $post;
-		WP_Query_Functions::setup_postdata( $post );
+		\setup_postdata( $post );
 
 		$classes = 'iedit author-' . ( WP_User_Functions::get_current_user_id() === (int) $post->post_author ? 'self' : 'other' );
 

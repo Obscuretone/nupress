@@ -165,10 +165,10 @@ class WP_Blocks_Navigation_Link_Functions {
 
 		$css_classes = trim( implode( ' ', $classes ) );
 		$kind        = empty( $attributes['kind'] ) ? 'post_type' : str_replace( '-', '_', $attributes['kind'] );
-		$is_active   = ! empty( $attributes['id'] ) && WP_Query_Functions::get_queried_object_id() === (int) $attributes['id'] && ! empty( WP_Query_Functions::get_queried_object()->$kind );
+		$is_active   = ! empty( $attributes['id'] ) && \get_queried_object_id() === (int) $attributes['id'] && ! empty( \get_queried_object()->$kind );
 
-		if ( WP_Query_Functions::is_post_type_archive() && ! empty( $attributes['url'] ) ) {
-			$queried_archive_link = WP_Link_Template_Functions::get_post_type_archive_link( WP_Query_Functions::get_queried_object()->name );
+		if ( \is_post_type_archive() && ! empty( $attributes['url'] ) ) {
+			$queried_archive_link = WP_Link_Template_Functions::get_post_type_archive_link( \get_queried_object()->name );
 			if ( $attributes['url'] === $queried_archive_link ) {
 				$is_active = true;
 			}

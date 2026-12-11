@@ -9,8 +9,8 @@ class WP_Blocks_Query_Title_Functions {
 	/** @see render_block_core_query_title() */
 	public static function render_block_core_query_title( $attributes, $content, $block ) {
 		$type       = $attributes['type'] ?? null;
-		$is_archive = WP_Query_Functions::is_archive();
-		$is_search  = WP_Query_Functions::is_search();
+		$is_archive = \is_archive();
+		$is_search  = \is_search();
 		$post_type  = $block->context['query']['postType'] ?? WP_Post_Functions::get_post_type();
 
 		if ( ! $type ||

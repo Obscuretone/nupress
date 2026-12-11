@@ -1886,7 +1886,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		$GLOBALS['post'] = $post;
 
-		WP_Query_Functions::setup_postdata( $post );
+		\setup_postdata( $post );
 
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {

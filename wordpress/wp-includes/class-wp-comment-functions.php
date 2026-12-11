@@ -710,7 +710,7 @@ class WP_Comment_Functions {
 			return 1;
 		}
 
-		$per_page ??= (int) WP_Query_Functions::get_query_var( 'comments_per_page' );
+		$per_page ??= (int) \get_query_var( 'comments_per_page' );
 
 		if ( 0 === $per_page ) {
 			$per_page = (int) WP_Option_Functions::get_option( 'comments_per_page' );
@@ -755,7 +755,7 @@ class WP_Comment_Functions {
 		// Order of precedence: 1. `$args['per_page']`, 2. 'comments_per_page' query_var, 3. 'comments_per_page' option.
 		if ( WP_Option_Functions::get_option( 'page_comments' ) ) {
 			if ( '' === $args['per_page'] ) {
-				$args['per_page'] = WP_Query_Functions::get_query_var( 'comments_per_page' );
+				$args['per_page'] = \get_query_var( 'comments_per_page' );
 			}
 
 			if ( '' === $args['per_page'] ) {

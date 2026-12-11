@@ -12,7 +12,7 @@ class WP_Blocks_Media_Text_Functions {
 			return $content;
 		}
 
-		if ( WP_Query_Functions::in_the_loop() ) {
+		if ( \in_the_loop() ) {
 			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache();
 		}
 

@@ -625,7 +625,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 		$GLOBALS['post'] = $post;
 
-		WP_Query_Functions::setup_postdata( $post );
+		\setup_postdata( $post );
 
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
@@ -767,7 +767,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	private function restore_post_data( ?WP_Post $previous_post ): void {
 		if ( $previous_post ) {
 			$GLOBALS['post'] = $previous_post;
-			WP_Query_Functions::setup_postdata( $previous_post );
+			\setup_postdata( $previous_post );
 			return;
 		}
 
@@ -778,7 +778,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		 * that it is a no-op when the main query has no post, in which case only
 		 * the global post below is cleared.
 		 */
-		WP_Query_Functions::wp_reset_postdata();
+		\wp_reset_postdata();
 
 		/*
 		 * Assigned rather than unset so that any `global $post` binding made before

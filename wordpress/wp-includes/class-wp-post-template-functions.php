@@ -178,7 +178,7 @@ class WP_Post_Template_Functions {
 		if ( null === $post && WP_Plugin_Functions::did_action( 'the_post' ) ) {
 			$elements = compact( 'page', 'more', 'preview', 'pages', 'multipage' );
 		} else {
-			$elements = WP_Query_Functions::generate_postdata( $_post );
+			$elements = \generate_postdata( $_post );
 		}
 
 		if ( null === $more_link_text ) {
@@ -343,13 +343,13 @@ class WP_Post_Template_Functions {
 		}
 
 		// Post thumbnails.
-		if ( WP_Theme_Functions::current_theme_supports( 'post-thumbnails' ) && WP_Post_Thumbnail_Template_Functions::has_post_thumbnail( $post->ID ) && ! WP_Query_Functions::is_attachment( $post ) && ! $post_password_required ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'post-thumbnails' ) && WP_Post_Thumbnail_Template_Functions::has_post_thumbnail( $post->ID ) && ! \is_attachment( $post ) && ! $post_password_required ) {
 			$classes[] = 'has-post-thumbnail';
 		}
 
 		// Sticky for Sticky Posts.
 		if ( WP_Post_Functions::is_sticky( $post->ID ) ) {
-			if ( WP_Query_Functions::is_home() && ! WP_Query_Functions::is_paged() ) {
+			if ( \is_home() && ! \is_paged() ) {
 				$classes[] = 'sticky';
 			} elseif ( WP_Load_Functions::is_admin() ) {
 				$classes[] = 'status-sticky';
@@ -431,36 +431,36 @@ class WP_Post_Template_Functions {
 			$classes[] = 'rtl';
 		}
 
-		if ( WP_Query_Functions::is_front_page() ) {
+		if ( \is_front_page() ) {
 			$classes[] = 'home';
 		}
-		if ( WP_Query_Functions::is_home() ) {
+		if ( \is_home() ) {
 			$classes[] = 'blog';
 		}
-		if ( WP_Query_Functions::is_privacy_policy() ) {
+		if ( \is_privacy_policy() ) {
 			$classes[] = 'privacy-policy';
 		}
-		if ( WP_Query_Functions::is_archive() ) {
+		if ( \is_archive() ) {
 			$classes[] = 'archive';
 		}
-		if ( WP_Query_Functions::is_date() ) {
+		if ( \is_date() ) {
 			$classes[] = 'date';
 		}
-		if ( WP_Query_Functions::is_search() ) {
+		if ( \is_search() ) {
 			$classes[] = 'search';
 			$classes[] = $wp_query->posts ? 'search-results' : 'search-no-results';
 		}
-		if ( WP_Query_Functions::is_paged() ) {
+		if ( \is_paged() ) {
 			$classes[] = 'paged';
 		}
-		if ( WP_Query_Functions::is_attachment() ) {
+		if ( \is_attachment() ) {
 			$classes[] = 'attachment';
 		}
-		if ( WP_Query_Functions::is_404() ) {
+		if ( \is_404() ) {
 			$classes[] = 'error404';
 		}
 
-		if ( WP_Query_Functions::is_singular() ) {
+		if ( \is_singular() ) {
 			$post      = $wp_query->get_queried_object();
 			$post_id   = $post->ID;
 			$post_type = $post->post_type;
@@ -481,7 +481,7 @@ class WP_Post_Template_Functions {
 				$classes[] = "{$post_type}-template-default";
 			}
 
-			if ( WP_Query_Functions::is_single() ) {
+			if ( \is_single() ) {
 				$classes[] = 'single';
 				if ( isset( $post->post_type ) ) {
 					$classes[] = 'single-' . WP_Formatting_Functions::sanitize_html_class( $post->post_type, $post_id );
@@ -500,12 +500,12 @@ class WP_Post_Template_Functions {
 				}
 			}
 
-			if ( WP_Query_Functions::is_attachment() ) {
+			if ( \is_attachment() ) {
 				$mime_type   = WP_Post_Functions::get_post_mime_type( $post_id );
 				$mime_prefix = array( 'application/', 'image/', 'text/', 'audio/', 'video/', 'music/' );
 				$classes[]   = 'attachmentid-' . $post_id;
 				$classes[]   = 'attachment-' . str_replace( $mime_prefix, '', $mime_type );
-			} elseif ( WP_Query_Functions::is_page() ) {
+			} elseif ( \is_page() ) {
 				$classes[] = 'page';
 				$classes[] = 'page-id-' . $post_id;
 
@@ -523,22 +523,22 @@ class WP_Post_Template_Functions {
 					$classes[] = 'parent-pageid-' . $post->post_parent;
 				}
 			}
-		} elseif ( WP_Query_Functions::is_archive() ) {
-			if ( WP_Query_Functions::is_post_type_archive() ) {
+		} elseif ( \is_archive() ) {
+			if ( \is_post_type_archive() ) {
 				$classes[] = 'post-type-archive';
-				$post_type = WP_Query_Functions::get_query_var( 'post_type' );
+				$post_type = \get_query_var( 'post_type' );
 				if ( is_array( $post_type ) ) {
 					$post_type = reset( $post_type );
 				}
 				$classes[] = 'post-type-archive-' . WP_Formatting_Functions::sanitize_html_class( $post_type );
-			} elseif ( WP_Query_Functions::is_author() ) {
+			} elseif ( \is_author() ) {
 				$author    = $wp_query->get_queried_object();
 				$classes[] = 'author';
 				if ( isset( $author->user_nicename ) ) {
 					$classes[] = 'author-' . WP_Formatting_Functions::sanitize_html_class( $author->user_nicename, $author->ID );
 					$classes[] = 'author-' . $author->ID;
 				}
-			} elseif ( WP_Query_Functions::is_category() ) {
+			} elseif ( \is_category() ) {
 				$cat       = $wp_query->get_queried_object();
 				$classes[] = 'category';
 				if ( isset( $cat->term_id ) ) {
@@ -550,7 +550,7 @@ class WP_Post_Template_Functions {
 					$classes[] = 'category-' . $cat_class;
 					$classes[] = 'category-' . $cat->term_id;
 				}
-			} elseif ( WP_Query_Functions::is_tag() ) {
+			} elseif ( \is_tag() ) {
 				$tag       = $wp_query->get_queried_object();
 				$classes[] = 'tag';
 				if ( isset( $tag->term_id ) ) {
@@ -562,7 +562,7 @@ class WP_Post_Template_Functions {
 					$classes[] = 'tag-' . $tag_class;
 					$classes[] = 'tag-' . $tag->term_id;
 				}
-			} elseif ( WP_Query_Functions::is_tax() ) {
+			} elseif ( \is_tax() ) {
 				$term = $wp_query->get_queried_object();
 				if ( isset( $term->term_id ) ) {
 					$term_class = WP_Formatting_Functions::sanitize_html_class( $term->slug, $term->term_id );
@@ -605,24 +605,24 @@ class WP_Post_Template_Functions {
 			$page = $wp_query->get( 'paged' );
 		}
 
-		if ( $page && $page > 1 && ! WP_Query_Functions::is_404() ) {
+		if ( $page && $page > 1 && ! \is_404() ) {
 			$classes[] = 'paged-' . $page;
 
-			if ( WP_Query_Functions::is_single() ) {
+			if ( \is_single() ) {
 				$classes[] = 'single-paged-' . $page;
-			} elseif ( WP_Query_Functions::is_page() ) {
+			} elseif ( \is_page() ) {
 				$classes[] = 'page-paged-' . $page;
-			} elseif ( WP_Query_Functions::is_category() ) {
+			} elseif ( \is_category() ) {
 				$classes[] = 'category-paged-' . $page;
-			} elseif ( WP_Query_Functions::is_tag() ) {
+			} elseif ( \is_tag() ) {
 				$classes[] = 'tag-paged-' . $page;
-			} elseif ( WP_Query_Functions::is_date() ) {
+			} elseif ( \is_date() ) {
 				$classes[] = 'date-paged-' . $page;
-			} elseif ( WP_Query_Functions::is_author() ) {
+			} elseif ( \is_author() ) {
 				$classes[] = 'author-paged-' . $page;
-			} elseif ( WP_Query_Functions::is_search() ) {
+			} elseif ( \is_search() ) {
 				$classes[] = 'search-paged-' . $page;
-			} elseif ( WP_Query_Functions::is_post_type_archive() ) {
+			} elseif ( \is_post_type_archive() ) {
 				$classes[] = 'post-type-paged-' . $page;
 			}
 		}
@@ -770,7 +770,7 @@ class WP_Post_Template_Functions {
 			}
 		}
 
-		if ( WP_Query_Functions::is_preview() ) {
+		if ( \is_preview() ) {
 
 			if ( ( 'draft' !== $post->post_status ) && isset( $request_get['preview_id'], $request_get['preview_nonce'] ) ) {
 				$query_args['preview_id']    = WP_Formatting_Functions::wp_unslash( $request_get['preview_id'] );
@@ -909,10 +909,10 @@ class WP_Post_Template_Functions {
 				$output .= '<li class="pagenav">' . $parsed_args['title_li'] . '<ul>';
 			}
 			$wp_query =& $wp_dependency_wp_query;
-			if ( WP_Query_Functions::is_page() || WP_Query_Functions::is_attachment() || $wp_query->is_posts_page ) {
-				$current_page = WP_Query_Functions::get_queried_object_id();
-			} elseif ( WP_Query_Functions::is_singular() ) {
-				$queried_object = WP_Query_Functions::get_queried_object();
+			if ( \is_page() || \is_attachment() || $wp_query->is_posts_page ) {
+				$current_page = \get_queried_object_id();
+			} elseif ( \is_singular() ) {
+				$queried_object = \get_queried_object();
 				if ( WP_Post_Functions::is_post_type_hierarchical( $queried_object->post_type ) ) {
 					$current_page = $queried_object->ID;
 				}
@@ -1001,7 +1001,7 @@ class WP_Post_Template_Functions {
 				$text = $args['show_home'];
 			}
 			$class = '';
-			if ( WP_Query_Functions::is_front_page() && ! WP_Query_Functions::is_paged() ) {
+			if ( \is_front_page() && ! \is_paged() ) {
 				$class = 'class="current_page_item"';
 			}
 			$menu .= '<li ' . $class . '><a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url( '/' ) ) . '">' . $args['link_before'] . $text . $args['link_after'] . '</a></li>';
@@ -1270,11 +1270,11 @@ class WP_Post_Template_Functions {
 
 	/** @see is_page_template() */
 	public static function is_page_template( $template = '' ) {
-		if ( ! WP_Query_Functions::is_singular() ) {
+		if ( ! \is_singular() ) {
 			return false;
 		}
 
-		$page_template = WP_Post_Template_Functions::get_page_template_slug( WP_Query_Functions::get_queried_object_id() );
+		$page_template = WP_Post_Template_Functions::get_page_template_slug( \get_queried_object_id() );
 
 		if ( empty( $template ) ) {
 			return (bool) $page_template;

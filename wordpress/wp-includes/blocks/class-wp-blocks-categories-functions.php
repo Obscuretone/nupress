@@ -42,7 +42,7 @@ class WP_Blocks_Categories_Functions {
 			);
 
 			// Pre-select the current term using query var.
-			$args['selected'] = WP_Query_Functions::get_query_var( $taxonomy->query_var );
+			$args['selected'] = \get_query_var( $taxonomy->query_var );
 
 			$show_label     = empty( $attributes['showLabel'] ) ? ' screen-reader-text' : '';
 			$default_label  = $taxonomy->label;
