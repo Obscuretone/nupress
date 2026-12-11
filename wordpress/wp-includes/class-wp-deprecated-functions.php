@@ -2137,14 +2137,14 @@ class WP_Deprecated_Functions {
 	public static function add_option_whitelist( $new_options, $options = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'add_option_whitelist', '5.5.0', 'add_allowed_options()' );
 
-		return WP_Admin_Plugin_Functions::add_allowed_options( $new_options, $options );
+		return \add_allowed_options( $new_options, $options );
 	}
 
 	/** @see remove_option_whitelist() */
 	public static function remove_option_whitelist( $del_options, $options = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'remove_option_whitelist', '5.5.0', 'remove_allowed_options()' );
 
-		return WP_Admin_Plugin_Functions::remove_allowed_options( $del_options, $options );
+		return \remove_allowed_options( $del_options, $options );
 	}
 
 	/** @see wp_slash_strings_only() */

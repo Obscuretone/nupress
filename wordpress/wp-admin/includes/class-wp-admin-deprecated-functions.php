@@ -559,7 +559,7 @@ class WP_Admin_Deprecated_Functions {
 
 		$_wp_last_object_menu++;
 
-		return WP_Admin_Plugin_Functions::add_menu_page($page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url, $_wp_last_object_menu);
+		return \add_menu_page($page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url, $_wp_last_object_menu);
 	}
 
 	/** @see add_utility_page() */
@@ -570,7 +570,7 @@ class WP_Admin_Deprecated_Functions {
 
 		$_wp_last_utility_menu++;
 
-		return WP_Admin_Plugin_Functions::add_menu_page($page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url, $_wp_last_utility_menu);
+		return \add_menu_page($page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url, $_wp_last_utility_menu);
 	}
 
 	/** @see post_form_autocomplete_off() */

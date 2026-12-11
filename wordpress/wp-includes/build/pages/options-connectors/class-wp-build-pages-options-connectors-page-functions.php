@@ -211,7 +211,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 	<head>
 		<meta charset="<?php WP_General_Template_Functions::bloginfo( 'charset' ); ?>">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title><?php echo WP_Formatting_Functions::esc_html( WP_Admin_Plugin_Functions::get_admin_page_title() ); ?></title>
+		<title><?php echo WP_Formatting_Functions::esc_html( \get_admin_page_title() ); ?></title>
 		<style>
 			html {
 				background: #f1f1f1;
@@ -252,7 +252,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 		// END see wp-admin/admin-header.php
 		?>
 		<div class="wrap hide-if-js" style="margin: 20px;">
-			<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( WP_Admin_Plugin_Functions::get_admin_page_title() ); ?></h1>
+			<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( \get_admin_page_title() ); ?></h1>
 			<?php
 				WP_Functions_Functions::wp_admin_notice(
 					__( 'This screen requires JavaScript. Enable JavaScript in your browser settings and reload the page.' ),

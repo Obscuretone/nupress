@@ -283,7 +283,7 @@ class WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions {
 		}
 	</style>
 	<div class="wrap hide-if-js">
-		<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( WP_Admin_Plugin_Functions::get_admin_page_title() ); ?></h1>
+		<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( \get_admin_page_title() ); ?></h1>
 		<?php
 			WP_Functions_Functions::wp_admin_notice(
 				__( 'This screen requires JavaScript. Enable JavaScript in your browser settings and reload the page.' ),

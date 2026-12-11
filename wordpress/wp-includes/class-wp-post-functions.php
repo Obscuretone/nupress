@@ -1473,7 +1473,7 @@ class WP_Post_Functions {
 			if ( ! $ptype_obj->show_in_menu || true === $ptype_obj->show_in_menu ) {
 				continue;
 			}
-			WP_Admin_Plugin_Functions::add_submenu_page( $ptype_obj->show_in_menu, $ptype_obj->labels->name, $ptype_obj->labels->all_items, $ptype_obj->cap->edit_posts, "edit.php?post_type=$ptype" );
+			\add_submenu_page( $ptype_obj->show_in_menu, $ptype_obj->labels->name, $ptype_obj->labels->all_items, $ptype_obj->cap->edit_posts, "edit.php?post_type=$ptype" );
 		}
 	}
 

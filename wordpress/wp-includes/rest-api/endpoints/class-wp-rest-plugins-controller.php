@@ -550,7 +550,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		}
 
 		$prepared = $this->prepare_item_for_response( $data, $request );
-		$deleted  = WP_Admin_Plugin_Functions::delete_plugins( array( $request['plugin'] ) );
+		$deleted  = \delete_plugins( array( $request['plugin'] ) );
 
 		if ( WP_Load_Functions::is_wp_error( $deleted ) ) {
 			$deleted->add_data( array( 'status' => 500 ) );
@@ -752,7 +752,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$activated = WP_Admin_Plugin_Functions::activate_plugin( $plugin, '', $network_activate );
+		$activated = \activate_plugin( $plugin, '', $network_activate );
 
 		if ( WP_Load_Functions::is_wp_error( $activated ) ) {
 			$activated->add_data( array( 'status' => 500 ) );

@@ -3192,8 +3192,8 @@ class WP_Script_Loader_Functions {
 
 				if ( preg_match( '/\.php($|\?)/', $menu_slug ) || WP_HTTP_Functions::wp_http_validate_url( $menu_slug ) ) {
 					$menu_url = $menu_slug;
-				} elseif ( ! empty( WP_Admin_Plugin_Functions::menu_page_url( $menu_slug, false ) ) ) {
-					$menu_url = WP_HTML_Decoder::decode_attribute( WP_Admin_Plugin_Functions::menu_page_url( $menu_slug, false ) );
+				} elseif ( ! empty( \menu_page_url( $menu_slug, false ) ) ) {
+					$menu_url = WP_HTML_Decoder::decode_attribute( \menu_page_url( $menu_slug, false ) );
 				}
 
 				if ( $menu_url ) {
@@ -3216,8 +3216,8 @@ class WP_Script_Loader_Functions {
 
 						if ( preg_match( '/\.php($|\?)/', $submenu_slug ) || WP_HTTP_Functions::wp_http_validate_url( $submenu_slug ) ) {
 							$submenu_url = $submenu_slug;
-						} elseif ( ! empty( WP_Admin_Plugin_Functions::menu_page_url( $submenu_slug, false ) ) ) {
-							$submenu_url = WP_HTML_Decoder::decode_attribute( WP_Admin_Plugin_Functions::menu_page_url( $submenu_slug, false ) );
+						} elseif ( ! empty( \menu_page_url( $submenu_slug, false ) ) ) {
+							$submenu_url = WP_HTML_Decoder::decode_attribute( \menu_page_url( $submenu_slug, false ) );
 						}
 						if ( $submenu_url ) {
 							$menu_commands[] = array(

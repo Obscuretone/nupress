@@ -291,7 +291,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 				 */
 				$plugins['active'][ $plugin_file ] = $plugin_data;
 
-				if ( ! $screen->in_admin( 'network' ) && WP_Admin_Plugin_Functions::is_plugin_paused( $plugin_file ) ) {
+				if ( ! $screen->in_admin( 'network' ) && \is_plugin_paused( $plugin_file ) ) {
 					$plugins['paused'][ $plugin_file ] = $plugin_data;
 				}
 			} else {
@@ -1014,7 +1014,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 						}
 					}
 
-					if ( WP_Capabilities_Functions::current_user_can( 'resume_plugin', $plugin_file ) && WP_Admin_Plugin_Functions::is_plugin_paused( $plugin_file ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( 'resume_plugin', $plugin_file ) && \is_plugin_paused( $plugin_file ) ) {
 						$resume_url = 'plugins.php?action=resume' .
 							'&amp;plugin=' . urlencode( $plugin_file ) .
 							'&amp;plugin_status=' . $context .
@@ -1217,7 +1217,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			$class .= ' update';
 		}
 
-		$paused = ! $screen->in_admin( 'network' ) && WP_Admin_Plugin_Functions::is_plugin_paused( $plugin_file );
+		$paused = ! $screen->in_admin( 'network' ) && \is_plugin_paused( $plugin_file );
 
 		if ( $paused ) {
 			$class .= ' paused';
@@ -1380,7 +1380,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 						printf( '<p><span class="dashicons dashicons-warning"></span> <strong>%s</strong></p>', $notice_text );
 
-						$error = WP_Admin_Plugin_Functions::wp_get_plugin_error( $plugin_file );
+						$error = \wp_get_plugin_error( $plugin_file );
 
 						if ( false !== $error ) {
 							printf( '<div class="error-display"><p>%s</p></div>', WP_Error_Protection_Functions::wp_get_extension_error_description( $error ) );

@@ -3255,7 +3255,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			);
 		}
 
-		$activated = WP_Admin_Plugin_Functions::activate_plugin( $status['plugin'] );
+		$activated = \activate_plugin( $status['plugin'] );
 
 		if ( WP_Load_Functions::is_wp_error( $activated ) ) {
 			$status['errorMessage'] = $activated->get_error_message();
@@ -3321,7 +3321,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
-		$result = WP_Admin_Plugin_Functions::delete_plugins( array( $plugin ) );
+		$result = \delete_plugins( array( $plugin ) );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			$status['errorMessage'] = $result->get_error_message();

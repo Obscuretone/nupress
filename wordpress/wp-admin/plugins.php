@@ -65,7 +65,7 @@ if ( $action ) {
 
 			check_admin_referer( 'activate-plugin_' . $plugin );
 
-			$result = WP_Admin_Plugin_Functions::activate_plugin( $plugin, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true&plugin=' . urlencode( $plugin ) ), WP_Load_Functions::is_network_admin() );
+			$result = \activate_plugin( $plugin, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true&plugin=' . urlencode( $plugin ) ), WP_Load_Functions::is_network_admin() );
 			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				if ( 'unexpected_output' === $result->get_error_code() ) {
 					$redirect = WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true&charsout=' . strlen( $result->get_error_data() ) . '&plugin=' . urlencode( $plugin ) . "&plugin_status=$status&paged=$page&s=$s" );
@@ -435,7 +435,7 @@ if ( $action ) {
 				$plugins_to_delete = count( $plugins );
 			} // End if verify-delete.
 
-			$delete_result = WP_Admin_Plugin_Functions::delete_plugins( $plugins );
+			$delete_result = \delete_plugins( $plugins );
 
 			// Store the result in an option rather than a URL param due to object type & length.
 			// Cannot use transient/cache, as that could get flushed if any plugin flushes data on uninstall/delete.

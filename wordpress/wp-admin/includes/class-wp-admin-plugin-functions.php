@@ -410,13 +410,13 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see activate_plugin() */
-	public static function activate_plugin( $plugin, $redirect = '', $network_wide = false, $silent = false ) {
+	public static function activate_plugin( &$request_get, $plugin, $redirect = '', $network_wide = false, $silent = false ) {
 		$plugin = WP_Plugin_Functions::plugin_basename( trim( $plugin ) );
 
 		if ( WP_Load_Functions::is_multisite() && ( $network_wide || WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin ) ) ) {
 			$network_wide        = true;
 			$current             = WP_Option_Functions::get_site_option( 'active_sitewide_plugins', array() );
-			$_GET['networkwide'] = 1; // Back compat for plugins looking for this value.
+			$request_get['networkwide'] = 1; // Back compat for plugins looking for this value.
 		} else {
 			$current = \get_option( 'active_plugins', array() );
 		}
@@ -619,7 +619,7 @@ class WP_Admin_Plugin_Functions {
 			if ( ! empty( $redirect ) ) {
 				$redirect = \add_query_arg( 'plugin', $plugin, $redirect );
 			}
-			$result = WP_Admin_Plugin_Functions::activate_plugin( $plugin, $redirect, $network_wide, $silent );
+			$result = \activate_plugin( $plugin, $redirect, $network_wide, $silent );
 			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				$errors[ $plugin ] = $result;
 			}
@@ -826,14 +826,12 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see add_menu_page() */
-	public static function add_menu_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '', $position = null ) {
-		global $menu, $admin_page_hooks, $_registered_pages, $_parent_pages;
-
+	public static function add_menu_page( &$menu, &$admin_page_hooks, &$_registered_pages, &$_parent_pages, &$parent_file, &$submenu, &$pagenow, &$typenow, &$_wp_real_parent_file, &$_wp_menu_nopriv, &$_wp_submenu_nopriv, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '', $position = null ) {
 		$menu_slug = WP_Plugin_Functions::plugin_basename( $menu_slug );
 
 		$admin_page_hooks[ $menu_slug ] = WP_Formatting_Functions::sanitize_title( $menu_title );
 
-		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $menu_slug, '' );
+		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv, $menu_slug, '' );
 
 		if ( ! empty( $callback ) && ! empty( $hookname ) && WP_Capabilities_Functions::current_user_can( $capability ) ) {
 			WP_Plugin_Functions::add_action( $hookname, $callback );
@@ -890,10 +888,7 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see add_submenu_page() */
-	public static function add_submenu_page( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		global $submenu, $menu, $_wp_real_parent_file, $_wp_submenu_nopriv,
-			$_wp_nopriv_pages, $_registered_pages, $_parent_pages;
-
+	public static function add_submenu_page( &$submenu, &$menu, &$_wp_real_parent_file, &$_wp_submenu_nopriv, &$_wp_nopriv_pages, &$_registered_pages, &$_parent_pages, &$admin_page_hooks, &$parent_file, &$pagenow, &$typenow, &$_wp_menu_nopriv, $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
 		$menu_slug   = WP_Plugin_Functions::plugin_basename( $menu_slug );
 		$parent_slug = WP_Plugin_Functions::plugin_basename( $parent_slug );
 
@@ -963,7 +958,7 @@ class WP_Admin_Plugin_Functions {
 		// Sort the parent array.
 		ksort( $submenu[ $parent_slug ] );
 
-		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $menu_slug, $parent_slug );
+		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv, $menu_slug, $parent_slug );
 		if ( ! empty( $callback ) && ! empty( $hookname ) ) {
 			WP_Plugin_Functions::add_action( $hookname, $callback );
 		}
@@ -975,7 +970,7 @@ class WP_Admin_Plugin_Functions {
 		 * See wp-admin/admin.php for redirect from edit.php to tools.php.
 		 */
 		if ( 'tools.php' === $parent_slug ) {
-			$_registered_pages[ WP_Admin_Plugin_Functions::get_plugin_page_hookname( $menu_slug, 'edit.php' ) ] = true;
+			$_registered_pages[ WP_Admin_Plugin_Functions::get_plugin_page_hookname( $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv, $menu_slug, 'edit.php' ) ] = true;
 		}
 
 		// No parent as top level.
@@ -986,22 +981,22 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see add_management_page() */
 	public static function add_management_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'tools.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'tools.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_options_page() */
 	public static function add_options_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'options-general.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'options-general.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_theme_page() */
 	public static function add_theme_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'themes.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'themes.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_plugins_page() */
 	public static function add_plugins_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'plugins.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'plugins.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_users_page() */
@@ -1011,43 +1006,41 @@ class WP_Admin_Plugin_Functions {
 		} else {
 			$parent = 'profile.php';
 		}
-		return WP_Admin_Plugin_Functions::add_submenu_page( $parent, $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( $parent, $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_dashboard_page() */
 	public static function add_dashboard_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'index.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'index.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_posts_page() */
 	public static function add_posts_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'edit.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'edit.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_media_page() */
 	public static function add_media_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'upload.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'upload.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_links_page() */
 	public static function add_links_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'link-manager.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'link-manager.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_pages_page() */
 	public static function add_pages_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'edit.php?post_type=page', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'edit.php?post_type=page', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_comments_page() */
 	public static function add_comments_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return WP_Admin_Plugin_Functions::add_submenu_page( 'edit-comments.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return \add_submenu_page( 'edit-comments.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see remove_menu_page() */
-	public static function remove_menu_page( $menu_slug ) {
-		global $menu;
-
+	public static function remove_menu_page( &$menu, $menu_slug ) {
 		foreach ( $menu as $i => $item ) {
 			if ( $menu_slug === $item[2] ) {
 				unset( $menu[ $i ] );
@@ -1059,9 +1052,7 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see remove_submenu_page() */
-	public static function remove_submenu_page( $menu_slug, $submenu_slug ) {
-		global $submenu;
-
+	public static function remove_submenu_page( &$submenu, $menu_slug, $submenu_slug ) {
 		if ( ! isset( $submenu[ $menu_slug ] ) ) {
 			return false;
 		}
@@ -1077,9 +1068,7 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see menu_page_url() */
-	public static function menu_page_url( $menu_slug, $display = true ) {
-		global $_parent_pages;
-
+	public static function menu_page_url( &$_parent_pages, $menu_slug, $display = true ) {
 		if ( isset( $_parent_pages[ $menu_slug ] ) ) {
 			$parent_slug = $_parent_pages[ $menu_slug ];
 
@@ -1102,10 +1091,7 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see get_admin_page_parent() */
-	public static function get_admin_page_parent( $parent_page = '' ) {
-		global $parent_file, $menu, $submenu, $pagenow, $typenow,
-			$plugin_page, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv;
-
+	public static function get_admin_page_parent( &$parent_file, &$menu, &$submenu, &$pagenow, &$typenow, &$plugin_page, &$_wp_real_parent_file, &$_wp_menu_nopriv, &$_wp_submenu_nopriv, $parent_page = '' ) {
 		if ( ! empty( $parent_page ) && 'admin.php' !== $parent_page ) {
 			return $_wp_real_parent_file[ $parent_page ] ?? $parent_page;
 		}
@@ -1156,16 +1142,14 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see get_admin_page_title() */
-	public static function get_admin_page_title() {
-		global $title, $menu, $submenu, $pagenow, $typenow, $plugin_page;
-
+	public static function get_admin_page_title( &$title, &$menu, &$submenu, &$pagenow, &$typenow, &$plugin_page, &$request_get, &$parent_file, &$_wp_real_parent_file, &$_wp_menu_nopriv, &$_wp_submenu_nopriv ) {
 		if ( ! empty( $title ) ) {
 			return $title;
 		}
 
 		$hook = WP_Admin_Plugin_Functions::get_plugin_page_hook( $plugin_page, $pagenow );
 
-		$parent  = WP_Admin_Plugin_Functions::get_admin_page_parent();
+		$parent  = WP_Admin_Plugin_Functions::get_admin_page_parent( $parent_file, $menu, $submenu, $pagenow, $typenow, $plugin_page, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv );
 		$parent1 = $parent;
 
 		if ( empty( $parent ) ) {
@@ -1198,7 +1182,7 @@ class WP_Admin_Plugin_Functions {
 							return $submenu_array[3];
 					}
 
-					if ( $submenu_array[2] !== $pagenow || isset( $_GET['page'] ) ) { // Not the current page.
+					if ( $submenu_array[2] !== $pagenow || isset( $request_get['page'] ) ) { // Not the current page.
 						continue;
 					}
 
@@ -1230,7 +1214,7 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see get_plugin_page_hook() */
 	public static function get_plugin_page_hook( $plugin_page, $parent_page ) {
-		$hook = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $plugin_page, $parent_page );
+		$hook = \get_plugin_page_hookname( $plugin_page, $parent_page );
 		if ( WP_Plugin_Functions::has_action( $hook ) ) {
 			return $hook;
 		} else {
@@ -1239,15 +1223,12 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see wp_admin_page_exists() */
-	public static function wp_admin_page_exists(): bool {
-		global $plugin_page, $_registered_pages, $_wp_menu_nopriv, $_wp_submenu_nopriv,
-			$_wp_nopriv_pages;
-
+	public static function wp_admin_page_exists( &$plugin_page, &$_registered_pages, &$_wp_menu_nopriv, &$_wp_submenu_nopriv, &$_wp_nopriv_pages, &$admin_page_hooks, &$parent_file, &$menu, &$submenu, &$pagenow, &$typenow, &$_wp_real_parent_file ): bool {
 		if ( ! isset( $plugin_page ) ) {
 			return true;
 		}
 
-		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $plugin_page, WP_Admin_Plugin_Functions::get_admin_page_parent() );
+		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv, $plugin_page, WP_Admin_Plugin_Functions::get_admin_page_parent( $parent_file, $menu, $submenu, $pagenow, $typenow, $plugin_page, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv ) );
 
 		if ( isset( $_registered_pages[ $hookname ] ) ) {
 			return true;
@@ -1265,10 +1246,8 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see get_plugin_page_hookname() */
-	public static function get_plugin_page_hookname( $plugin_page, $parent_page ) {
-		global $admin_page_hooks;
-
-		$parent = WP_Admin_Plugin_Functions::get_admin_page_parent( $parent_page );
+	public static function get_plugin_page_hookname( &$admin_page_hooks, &$parent_file, &$menu, &$submenu, &$pagenow, &$typenow, &$_wp_real_parent_file, &$_wp_menu_nopriv, &$_wp_submenu_nopriv, $plugin_page, $parent_page ) {
+		$parent = \get_admin_page_parent( $parent_page );
 
 		$page_type = 'admin';
 		if ( empty( $parent_page ) || 'admin.php' === $parent_page || isset( $admin_page_hooks[ $plugin_page ] ) ) {
@@ -1287,11 +1266,8 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see user_can_access_admin_page() */
-	public static function user_can_access_admin_page(): bool {
-		global $pagenow, $menu, $submenu, $_wp_menu_nopriv, $_wp_submenu_nopriv,
-			$plugin_page, $_registered_pages;
-
-		$parent = WP_Admin_Plugin_Functions::get_admin_page_parent();
+	public static function user_can_access_admin_page( &$pagenow, &$menu, &$submenu, &$_wp_menu_nopriv, &$_wp_submenu_nopriv, &$plugin_page, &$_registered_pages, &$parent_file, &$typenow, &$_wp_real_parent_file, &$admin_page_hooks ): bool {
+		$parent = WP_Admin_Plugin_Functions::get_admin_page_parent( $parent_file, $menu, $submenu, $pagenow, $typenow, $plugin_page, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv );
 
 		if ( ! isset( $plugin_page ) && isset( $_wp_submenu_nopriv[ $parent ][ $pagenow ] ) ) {
 			return false;
@@ -1302,7 +1278,7 @@ class WP_Admin_Plugin_Functions {
 				return false;
 			}
 
-			$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $plugin_page, $parent );
+			$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv, $plugin_page, $parent );
 
 			if ( ! isset( $_registered_pages[ $hookname ] ) ) {
 				return false;
@@ -1359,20 +1335,18 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see option_update_filter() */
-	public static function option_update_filter( $options ) {
-		global $new_allowed_options;
-
+	public static function option_update_filter( &$new_allowed_options, &$wp_dependency_allowed_options, $options ) {
 		if ( is_array( $new_allowed_options ) ) {
-			$options = WP_Admin_Plugin_Functions::add_allowed_options( $new_allowed_options, $options );
+			$options = WP_Admin_Plugin_Functions::add_allowed_options( $wp_dependency_allowed_options, $new_allowed_options, $options );
 		}
 
 		return $options;
 	}
 
 	/** @see add_allowed_options() */
-	public static function add_allowed_options( $new_options, $options = '' ) {
+	public static function add_allowed_options( &$wp_dependency_allowed_options, $new_options, $options = '' ) {
 		if ( '' === $options ) {
-			global $allowed_options;
+			$allowed_options =& $wp_dependency_allowed_options;
 		} else {
 			$allowed_options = $options;
 		}
@@ -1395,9 +1369,9 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see remove_allowed_options() */
-	public static function remove_allowed_options( $del_options, $options = '' ) {
+	public static function remove_allowed_options( &$wp_dependency_allowed_options, $del_options, $options = '' ) {
 		if ( '' === $options ) {
-			global $allowed_options;
+			$allowed_options =& $wp_dependency_allowed_options;
 		} else {
 			$allowed_options = $options;
 		}
@@ -1465,8 +1439,8 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see is_plugin_paused() */
-	public static function is_plugin_paused( $plugin ) {
-		if ( ! isset( $GLOBALS['_paused_plugins'] ) ) {
+	public static function is_plugin_paused( &$wp_dependency__paused_plugins, $plugin ) {
+		if ( ! isset( $wp_dependency__paused_plugins ) ) {
 			return false;
 		}
 
@@ -1476,22 +1450,22 @@ class WP_Admin_Plugin_Functions {
 
 		list( $plugin ) = explode( '/', $plugin );
 
-		return array_key_exists( $plugin, $GLOBALS['_paused_plugins'] );
+		return array_key_exists( $plugin, $wp_dependency__paused_plugins );
 	}
 
 	/** @see wp_get_plugin_error() */
-	public static function wp_get_plugin_error( $plugin ) {
-		if ( ! isset( $GLOBALS['_paused_plugins'] ) ) {
+	public static function wp_get_plugin_error( &$wp_dependency__paused_plugins, $plugin ) {
+		if ( ! isset( $wp_dependency__paused_plugins ) ) {
 			return false;
 		}
 
 		list( $plugin ) = explode( '/', $plugin );
 
-		if ( ! array_key_exists( $plugin, $GLOBALS['_paused_plugins'] ) ) {
+		if ( ! array_key_exists( $plugin, $wp_dependency__paused_plugins ) ) {
 			return false;
 		}
 
-		return $GLOBALS['_paused_plugins'][ $plugin ];
+		return $wp_dependency__paused_plugins[ $plugin ];
 	}
 
 	/** @see resume_plugin() */
@@ -1530,8 +1504,8 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see paused_plugins_notice() */
-	public static function paused_plugins_notice() {
-		if ( 'plugins.php' === $GLOBALS['pagenow'] ) {
+	public static function paused_plugins_notice( &$wp_dependency_pagenow, &$wp_dependency__paused_plugins ) {
+		if ( 'plugins.php' === $wp_dependency_pagenow ) {
 			return;
 		}
 
@@ -1539,7 +1513,7 @@ class WP_Admin_Plugin_Functions {
 			return;
 		}
 
-		if ( ! isset( $GLOBALS['_paused_plugins'] ) || empty( $GLOBALS['_paused_plugins'] ) ) {
+		if ( ! isset( $wp_dependency__paused_plugins ) || empty( $wp_dependency__paused_plugins ) ) {
 			return;
 		}
 
@@ -1557,8 +1531,8 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see deactivated_plugins_notice() */
-	public static function deactivated_plugins_notice() {
-		if ( 'plugins.php' === $GLOBALS['pagenow'] ) {
+	public static function deactivated_plugins_notice( &$wp_dependency_pagenow, &$wp_dependency_wp_version ) {
+		if ( 'plugins.php' === $wp_dependency_pagenow ) {
 			return;
 		}
 
@@ -1596,7 +1570,7 @@ class WP_Admin_Plugin_Functions {
 					__( '%1$s %2$s was deactivated due to incompatibility with WordPress %3$s, please upgrade to %1$s %4$s or later.' ),
 					$plugin['plugin_name'],
 					$plugin['version_deactivated'],
-					$GLOBALS['wp_version'],
+					$wp_dependency_wp_version,
 					$plugin['version_compatible']
 				);
 			} else {
@@ -1605,7 +1579,7 @@ class WP_Admin_Plugin_Functions {
 					__( '%1$s %2$s was deactivated due to incompatibility with WordPress %3$s.' ),
 					$plugin['plugin_name'],
 					! empty( $plugin['version_deactivated'] ) ? $plugin['version_deactivated'] : '',
-					$GLOBALS['wp_version'],
+					$wp_dependency_wp_version,
 					$plugin['version_compatible']
 				);
 			}
@@ -1632,9 +1606,7 @@ class WP_Admin_Plugin_Functions {
 	}
 
 	/** @see delete_plugins() */
-	public static function delete_plugins( $plugins, $deprecated = '' ) {
-		global $wp_filesystem;
-
+	public static function delete_plugins( &$wp_filesystem, $plugins, $deprecated = '' ) {
 		if ( empty( $plugins ) ) {
 			return false;
 		}
@@ -2159,7 +2131,7 @@ class WP_Admin_Plugin_Functions {
 		 * @return null|WP_Error Null on success, WP_Error on invalid file.
 		 */
 		function activate_plugin( $plugin, $redirect = '', $network_wide = false, $silent = false ) {
-			return WP_Admin_Plugin_Functions::activate_plugin( $plugin, $redirect, $network_wide, $silent );
+			return WP_Admin_Plugin_Functions::activate_plugin( $_GET, $plugin, $redirect, $network_wide, $silent );
 		}
 
 		/**
@@ -2217,7 +2189,9 @@ class WP_Admin_Plugin_Functions {
 		 * @phpstan-return ( $plugins is empty ? false : true|null|WP_Error )
 		 */
 		function delete_plugins( $plugins, $deprecated = '' ) {
-			return WP_Admin_Plugin_Functions::delete_plugins( $plugins, $deprecated );
+			global $wp_filesystem;
+
+			return WP_Admin_Plugin_Functions::delete_plugins( $wp_filesystem, $plugins, $deprecated );
 		}
 
 		/**
@@ -2333,7 +2307,9 @@ class WP_Admin_Plugin_Functions {
 		 * @phpstan-param ''|(callable(): mixed)|null $callback
 		 */
 		function add_menu_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '', $position = null ) {
-			return WP_Admin_Plugin_Functions::add_menu_page( $page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url, $position );
+			global $menu, $admin_page_hooks, $_registered_pages, $_parent_pages, $parent_file, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv;
+
+			return WP_Admin_Plugin_Functions::add_menu_page( $menu, $admin_page_hooks, $_registered_pages, $_parent_pages, $parent_file, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv, $page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url, $position );
 		}
 
 		/**
@@ -2373,7 +2349,9 @@ class WP_Admin_Plugin_Functions {
 		 * @phpstan-param ''|(callable(): mixed)|null $callback
 		 */
 		function add_submenu_page( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-			return WP_Admin_Plugin_Functions::add_submenu_page( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+			global $submenu, $menu, $_wp_real_parent_file, $_wp_submenu_nopriv, $_wp_nopriv_pages, $_registered_pages, $_parent_pages, $admin_page_hooks, $parent_file, $pagenow, $typenow, $_wp_menu_nopriv;
+
+			return WP_Admin_Plugin_Functions::add_submenu_page( $submenu, $menu, $_wp_real_parent_file, $_wp_submenu_nopriv, $_wp_nopriv_pages, $_registered_pages, $_parent_pages, $admin_page_hooks, $parent_file, $pagenow, $typenow, $_wp_menu_nopriv, $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 		}
 
 		/**
@@ -2689,7 +2667,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return array|false The removed menu on success, false if not found.
 		 */
 		function remove_menu_page( $menu_slug ) {
-			return WP_Admin_Plugin_Functions::remove_menu_page( $menu_slug );
+			global $menu;
+
+			return WP_Admin_Plugin_Functions::remove_menu_page( $menu, $menu_slug );
 		}
 
 		/**
@@ -2710,7 +2690,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return array|false The removed submenu on success, false if not found.
 		 */
 		function remove_submenu_page( $menu_slug, $submenu_slug ) {
-			return WP_Admin_Plugin_Functions::remove_submenu_page( $menu_slug, $submenu_slug );
+			global $submenu;
+
+			return WP_Admin_Plugin_Functions::remove_submenu_page( $submenu, $menu_slug, $submenu_slug );
 		}
 
 		/**
@@ -2727,7 +2709,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return string The menu page URL.
 		 */
 		function menu_page_url( $menu_slug, $display = true ) {
-			return WP_Admin_Plugin_Functions::menu_page_url( $menu_slug, $display );
+			global $_parent_pages;
+
+			return WP_Admin_Plugin_Functions::menu_page_url( $_parent_pages, $menu_slug, $display );
 		}
 
 		/**
@@ -2750,7 +2734,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return string The parent file of the current admin page.
 		 */
 		function get_admin_page_parent( $parent_page = '' ) {
-			return WP_Admin_Plugin_Functions::get_admin_page_parent( $parent_page );
+			global $parent_file, $menu, $submenu, $pagenow, $typenow, $plugin_page, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv;
+
+			return WP_Admin_Plugin_Functions::get_admin_page_parent( $parent_file, $menu, $submenu, $pagenow, $typenow, $plugin_page, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv, $parent_page );
 		}
 
 		/**
@@ -2768,7 +2754,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return string The title of the current admin page.
 		 */
 		function get_admin_page_title() {
-			return WP_Admin_Plugin_Functions::get_admin_page_title();
+			global $title, $menu, $submenu, $pagenow, $typenow, $plugin_page, $parent_file, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv;
+
+			return WP_Admin_Plugin_Functions::get_admin_page_title( $title, $menu, $submenu, $pagenow, $typenow, $plugin_page, $_GET, $parent_file, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv );
 		}
 
 		/**
@@ -2806,7 +2794,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return bool True if the admin page exists, false otherwise.
 		 */
 		function wp_admin_page_exists(): bool {
-			return WP_Admin_Plugin_Functions::wp_admin_page_exists();
+			global $plugin_page, $_registered_pages, $_wp_menu_nopriv, $_wp_submenu_nopriv, $_wp_nopriv_pages, $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file;
+
+			return WP_Admin_Plugin_Functions::wp_admin_page_exists( $plugin_page, $_registered_pages, $_wp_menu_nopriv, $_wp_submenu_nopriv, $_wp_nopriv_pages, $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file );
 		}
 
 		/**
@@ -2824,7 +2814,9 @@ class WP_Admin_Plugin_Functions {
 		 * @phpstan-return non-falsy-string
 		 */
 		function get_plugin_page_hookname( $plugin_page, $parent_page ) {
-			return WP_Admin_Plugin_Functions::get_plugin_page_hookname( $plugin_page, $parent_page );
+			global $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv;
+
+			return WP_Admin_Plugin_Functions::get_plugin_page_hookname( $admin_page_hooks, $parent_file, $menu, $submenu, $pagenow, $typenow, $_wp_real_parent_file, $_wp_menu_nopriv, $_wp_submenu_nopriv, $plugin_page, $parent_page );
 		}
 
 		/**
@@ -2843,7 +2835,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return bool True if the current user can access the admin page, false otherwise.
 		 */
 		function user_can_access_admin_page(): bool {
-			return WP_Admin_Plugin_Functions::user_can_access_admin_page();
+			global $pagenow, $menu, $submenu, $_wp_menu_nopriv, $_wp_submenu_nopriv, $plugin_page, $_registered_pages, $parent_file, $typenow, $_wp_real_parent_file, $admin_page_hooks;
+
+			return WP_Admin_Plugin_Functions::user_can_access_admin_page( $pagenow, $menu, $submenu, $_wp_menu_nopriv, $_wp_submenu_nopriv, $plugin_page, $_registered_pages, $parent_file, $typenow, $_wp_real_parent_file, $admin_page_hooks );
 		}
 
 		/**
@@ -2861,7 +2855,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return array Updated allowed options.
 		 */
 		function option_update_filter( $options ) {
-			return WP_Admin_Plugin_Functions::option_update_filter( $options );
+			global $new_allowed_options, $allowed_options;
+
+			return WP_Admin_Plugin_Functions::option_update_filter( $new_allowed_options, $allowed_options, $options );
 		}
 
 		/**
@@ -2876,7 +2872,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return array Updated allowed options.
 		 */
 		function add_allowed_options( $new_options, $options = '' ) {
-			return WP_Admin_Plugin_Functions::add_allowed_options( $new_options, $options );
+			global $allowed_options;
+
+			return WP_Admin_Plugin_Functions::add_allowed_options( $allowed_options, $new_options, $options );
 		}
 
 		/**
@@ -2891,7 +2889,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return array Updated allowed options.
 		 */
 		function remove_allowed_options( $del_options, $options = '' ) {
-			return WP_Admin_Plugin_Functions::remove_allowed_options( $del_options, $options );
+			global $allowed_options;
+
+			return WP_Admin_Plugin_Functions::remove_allowed_options( $allowed_options, $del_options, $options );
 		}
 
 		/**
@@ -2975,7 +2975,9 @@ class WP_Admin_Plugin_Functions {
 		 * @return bool True, if in the list of paused plugins. False, if not in the list.
 		 */
 		function is_plugin_paused( $plugin ) {
-			return WP_Admin_Plugin_Functions::is_plugin_paused( $plugin );
+			global $_paused_plugins;
+
+			return WP_Admin_Plugin_Functions::is_plugin_paused( $_paused_plugins, $plugin );
 		}
 
 		/**
@@ -2990,7 +2992,9 @@ class WP_Admin_Plugin_Functions {
 		 *                     or false if none was recorded.
 		 */
 		function wp_get_plugin_error( $plugin ) {
-			return WP_Admin_Plugin_Functions::wp_get_plugin_error( $plugin );
+			global $_paused_plugins;
+
+			return WP_Admin_Plugin_Functions::wp_get_plugin_error( $_paused_plugins, $plugin );
 		}
 
 		/**
@@ -3023,7 +3027,9 @@ class WP_Admin_Plugin_Functions {
 		 * @global WP_Paused_Extensions_Storage $_paused_plugins
 		 */
 		function paused_plugins_notice() {
-			return WP_Admin_Plugin_Functions::paused_plugins_notice();
+			global $pagenow, $_paused_plugins;
+
+			return WP_Admin_Plugin_Functions::paused_plugins_notice( $pagenow, $_paused_plugins );
 		}
 
 		/**
@@ -3039,7 +3045,9 @@ class WP_Admin_Plugin_Functions {
 		 * @global string $wp_version The WordPress version string.
 		 */
 		function deactivated_plugins_notice() {
-			return WP_Admin_Plugin_Functions::deactivated_plugins_notice();
+			global $pagenow, $wp_version;
+
+			return WP_Admin_Plugin_Functions::deactivated_plugins_notice( $pagenow, $wp_version );
 		}
 	}
 }

@@ -37,7 +37,7 @@ if ( empty( $current_screen ) ) {
 	WP_Admin_Screen_Functions::set_current_screen();
 }
 
-WP_Admin_Plugin_Functions::get_admin_page_title();
+\get_admin_page_title();
 $title = strip_tags( $title );
 
 if ( WP_Load_Functions::is_network_admin() ) {

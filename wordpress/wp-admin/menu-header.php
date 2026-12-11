@@ -52,7 +52,7 @@ $parent_file = apply_filters( 'parent_file', $parent_file );
  */
 $submenu_file = apply_filters( 'submenu_file', $submenu_file, $parent_file );
 
-WP_Admin_Plugin_Functions::get_admin_page_parent();
+\get_admin_page_parent();
 
 /**
  * Display menu.
