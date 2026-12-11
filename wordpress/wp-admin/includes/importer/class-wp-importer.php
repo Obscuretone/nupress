@@ -9,6 +9,17 @@
 
 #[AllowDynamicProperties]
 class WP_Importer {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_actions', 'wpdb' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 
 	/**
 	 * Returns array with imported permalinks from WordPress database.
@@ -20,7 +31,7 @@ class WP_Importer {
 	 * @return array
 	 */
 	public function get_imported_posts( $importer_name, $blog_id ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$hashtable = array();
 
@@ -63,7 +74,7 @@ class WP_Importer {
 	 * @return int
 	 */
 	public function count_imported_posts( $importer_name, $blog_id ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$count = 0;
 
@@ -92,7 +103,7 @@ class WP_Importer {
 	 * @return array
 	 */
 	public function get_imported_comments( $blog_id ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$hashtable = array();
 
@@ -284,7 +295,8 @@ class WP_Importer {
 	 * @global int[] $wp_actions Stores the number of times each action was triggered.
 	 */
 	public function stop_the_insanity() {
-		global $wpdb, $wp_actions;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
+		$wp_actions =& ( $this->wp_instance_dependencies()['wp_actions'] )( 'wp_actions' );
 		// Or define( 'WP_IMPORTING', true );
 		$wpdb->queries = array();
 		// Reset $wp_actions to keep it from growing out of control.
