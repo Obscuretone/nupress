@@ -602,7 +602,7 @@ class WP_MS_Blogs_Functions {
 			'no_found_rows' => false,
 		);
 
-		$q             = new WP_Site_Query( $args );
+		$q             = new WP_Site_Query( $args, '_wp_current_database' );
 		$counts['all'] = $q->found_sites;
 
 		$_args    = $args;

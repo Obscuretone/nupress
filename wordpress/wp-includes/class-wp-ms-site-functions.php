@@ -331,7 +331,7 @@ class WP_MS_Site_Functions {
 
 	/** @see get_sites() */
 	public static function get_sites( $args = array() ) {
-		$query = new WP_Site_Query();
+		$query = new WP_Site_Query( '', '_wp_current_database' );
 
 		return $query->query( $args );
 	}

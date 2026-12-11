@@ -17,6 +17,9 @@
 #[AllowDynamicProperties]
 class WP_Site_Query {
 
+	/** @var callable Provides the active database connection by reference. */
+	private $database;
+
 	/**
 	 * SQL for database query.
 	 *
@@ -184,8 +187,11 @@ class WP_Site_Query {
 	 *     @type array           $meta_query             An associative array of WP_Meta_Query arguments.
 	 *                                                   See WP_Meta_Query::__construct() for accepted values.
 	 * }
+	 * @param callable|null $database Supplies the database connection by reference.
 	 */
-	public function __construct( $query = '' ) {
+	public function __construct( $query = '', ?callable $database = null ) {
+		$this->database = $database ?? '_wp_current_database';
+
 		$this->query_var_defaults = array(
 			'fields'                 => '',
 			'ID'                     => '',
@@ -283,13 +289,11 @@ class WP_Site_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @return WP_Site[]|int[]|int List of WP_Site objects, a list of site IDs when 'fields' is set to 'ids',
 	 *                             or the number of sites when 'count' is passed as a query var.
 	 */
 	public function get_sites() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$this->parse_query();
 
@@ -439,12 +443,10 @@ class WP_Site_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @return int|array A single count of site IDs if a count query. An array of site IDs if a full query.
 	 */
 	protected function get_site_ids() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$order = $this->parse_order( $this->query_vars['order'] );
 
@@ -737,7 +739,7 @@ class WP_Site_Query {
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	private function set_found_sites() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		if ( $this->query_vars['number'] && ! $this->query_vars['no_found_rows'] ) {
 			/**
@@ -759,14 +761,12 @@ class WP_Site_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string   $search  Search string.
 	 * @param string[] $columns Array of columns to search.
 	 * @return string Search SQL.
 	 */
 	protected function get_search_sql( $search, $columns ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		if ( str_contains( $search, '*' ) ) {
 			$like = '%' . implode( '%', array_map( array( $wpdb, 'esc_like' ), explode( '*', $search ) ) ) . '%';
@@ -787,13 +787,11 @@ class WP_Site_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string $orderby Alias for the field to order by.
 	 * @return string|false Value to used in the ORDER clause. False otherwise.
 	 */
 	protected function parse_orderby( $orderby ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$parsed = false;
 
