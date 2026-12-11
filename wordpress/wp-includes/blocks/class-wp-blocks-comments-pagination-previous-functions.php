@@ -21,12 +21,12 @@ class WP_Blocks_Comments_Pagination_Previous_Functions {
 		$filter_link_attributes = static function () {
 			return get_block_wrapper_attributes();
 		};
-		WP_Plugin_Functions::add_filter( 'previous_comments_link_attributes', $filter_link_attributes );
+		\add_filter( 'previous_comments_link_attributes', $filter_link_attributes );
 
 		$comment_vars           = WP_Blocks_Functions::build_comment_query_vars_from_block( $block );
 		$previous_comments_link = WP_Link_Template_Functions::get_previous_comments_link( $label, $comment_vars['paged'] ?? null );
 
-		WP_Plugin_Functions::remove_filter( 'previous_comments_link_attributes', $filter_link_attributes );
+		\remove_filter( 'previous_comments_link_attributes', $filter_link_attributes );
 
 		if ( ! isset( $previous_comments_link ) ) {
 			return '';

@@ -24,9 +24,9 @@ class WP_Blocks_Query_Title_Functions {
 		if ( $is_archive ) {
 			$show_prefix = $attributes['showPrefix'] ?? true;
 			if ( ! $show_prefix ) {
-				WP_Plugin_Functions::add_filter( 'get_the_archive_title_prefix', '__return_empty_string', 1 );
+				\add_filter( 'get_the_archive_title_prefix', '__return_empty_string', 1 );
 				$title = WP_General_Template_Functions::get_the_archive_title();
-				WP_Plugin_Functions::remove_filter( 'get_the_archive_title_prefix', '__return_empty_string', 1 );
+				\remove_filter( 'get_the_archive_title_prefix', '__return_empty_string', 1 );
 			} else {
 				$title = WP_General_Template_Functions::get_the_archive_title();
 			}

@@ -464,11 +464,11 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		$this->original_nav_menu_term_id = $this->_original_value['nav_menu_term_id'];
 		$this->_previewed_blog_id        = WP_Load_Functions::get_current_blog_id();
 
-		WP_Plugin_Functions::add_filter( 'wp_get_nav_menu_items', array( $this, 'filter_wp_get_nav_menu_items' ), 10, 3 );
+		\add_filter( 'wp_get_nav_menu_items', array( $this, 'filter_wp_get_nav_menu_items' ), 10, 3 );
 
 		$sort_callback = array( __CLASS__, 'sort_wp_get_nav_menu_items' );
-		if ( ! WP_Plugin_Functions::has_filter( 'wp_get_nav_menu_items', $sort_callback ) ) {
-			WP_Plugin_Functions::add_filter( 'wp_get_nav_menu_items', array( __CLASS__, 'sort_wp_get_nav_menu_items' ), 1000, 3 );
+		if ( ! \has_filter( 'wp_get_nav_menu_items', $sort_callback ) ) {
+			\add_filter( 'wp_get_nav_menu_items', array( __CLASS__, 'sort_wp_get_nav_menu_items' ), 1000, 3 );
 		}
 
 		// @todo Add get_post_metadata filters for plugins to add their data.
@@ -780,7 +780,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		// Update the cached value.
 		$this->value = $value;
 
-		WP_Plugin_Functions::add_filter( 'customize_save_response', array( $this, 'amend_customize_save_response' ) );
+		\add_filter( 'customize_save_response', array( $this, 'amend_customize_save_response' ) );
 
 		if ( $is_delete ) {
 			// If the current setting post is a placeholder, a delete request is a no-op.

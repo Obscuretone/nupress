@@ -48,20 +48,20 @@ class WP_REST_Api_Functions {
 		if ( WP_Functions_Functions::wp_is_serving_rest_request() ) {
 			// Deprecated reporting.
 			WP_Plugin_Functions::add_action( 'deprecated_function_run', 'rest_handle_deprecated_function', 10, 3 );
-			WP_Plugin_Functions::add_filter( 'deprecated_function_trigger_error', '__return_false' );
+			\add_filter( 'deprecated_function_trigger_error', '__return_false' );
 			WP_Plugin_Functions::add_action( 'deprecated_argument_run', 'rest_handle_deprecated_argument', 10, 3 );
-			WP_Plugin_Functions::add_filter( 'deprecated_argument_trigger_error', '__return_false' );
+			\add_filter( 'deprecated_argument_trigger_error', '__return_false' );
 			WP_Plugin_Functions::add_action( 'doing_it_wrong_run', 'rest_handle_doing_it_wrong', 10, 3 );
-			WP_Plugin_Functions::add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
+			\add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
 		}
 
 		// Default serving.
-		WP_Plugin_Functions::add_filter( 'rest_pre_serve_request', 'rest_send_cors_headers', 10, 4 );
-		WP_Plugin_Functions::add_filter( 'rest_post_dispatch', 'rest_send_allow_header', 10, 3 );
-		WP_Plugin_Functions::add_filter( 'rest_post_dispatch', 'rest_filter_response_fields', 10, 3 );
+		\add_filter( 'rest_pre_serve_request', 'rest_send_cors_headers', 10, 4 );
+		\add_filter( 'rest_post_dispatch', 'rest_send_allow_header', 10, 3 );
+		\add_filter( 'rest_post_dispatch', 'rest_filter_response_fields', 10, 3 );
 
-		WP_Plugin_Functions::add_filter( 'rest_pre_dispatch', 'rest_handle_options_request', 10, 3 );
-		WP_Plugin_Functions::add_filter( 'rest_index', 'rest_add_application_passwords_to_index' );
+		\add_filter( 'rest_pre_dispatch', 'rest_handle_options_request', 10, 3 );
+		\add_filter( 'rest_index', 'rest_add_application_passwords_to_index' );
 	}
 
 	/** @see create_initial_rest_routes() */
@@ -767,7 +767,7 @@ class WP_REST_Api_Functions {
 		$result = wp_verify_nonce( $nonce, 'wp_rest' );
 
 		if ( ! $result ) {
-			WP_Plugin_Functions::add_filter( 'rest_send_nocache_headers', '__return_true', 20 );
+			\add_filter( 'rest_send_nocache_headers', '__return_true', 20 );
 			return new WP_Error( 'rest_cookie_invalid_nonce', __( 'Cookie check failed' ), array( 'status' => 403 ) );
 		}
 
@@ -2257,7 +2257,7 @@ class WP_REST_Api_Functions {
 			);
 		}
 
-		if ( ! WP_Plugin_Functions::did_action( 'rest_api_init' ) ) {
+		if ( ! \did_action( 'rest_api_init' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				'register_rest_route',
 				sprintf(

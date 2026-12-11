@@ -44,7 +44,7 @@ class WP_Widget_Block extends WP_Widget {
 		);
 		parent::__construct( 'block', __( 'Block' ), $widget_ops, $control_ops );
 
-		WP_Plugin_Functions::add_filter( 'is_wide_widget_in_customizer', array( $this, 'set_is_wide_widget_in_customizer' ), 10, 2 );
+		\add_filter( 'is_wide_widget_in_customizer', array( $this, 'set_is_wide_widget_in_customizer' ), 10, 2 );
 	}
 
 	/**

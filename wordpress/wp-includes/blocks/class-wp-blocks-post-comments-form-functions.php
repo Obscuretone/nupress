@@ -25,13 +25,13 @@ class WP_Blocks_Post_Comments_Form_Functions {
 		}
 		$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => implode( ' ', $classes ) ) );
 
-		WP_Plugin_Functions::add_filter( 'comment_form_defaults', 'post_comments_form_block_form_defaults' );
+		\add_filter( 'comment_form_defaults', 'post_comments_form_block_form_defaults' );
 
 		ob_start();
 		WP_Comment_Template_Functions::comment_form( array(), $block->context['postId'] );
 		$form = ob_get_clean();
 
-		WP_Plugin_Functions::remove_filter( 'comment_form_defaults', 'post_comments_form_block_form_defaults' );
+		\remove_filter( 'comment_form_defaults', 'post_comments_form_block_form_defaults' );
 
 		// We use the outermost wrapping `<div />` returned by `comment_form()`
 		// which is identified by its default classname `comment-respond` to inject

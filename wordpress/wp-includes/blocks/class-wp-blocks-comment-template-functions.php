@@ -32,7 +32,7 @@ class WP_Blocks_Comment_Template_Functions {
 			 * Use an early priority to so that other 'render_block_context' filters
 			 * have access to the values.
 			 */
-			WP_Plugin_Functions::add_filter( 'render_block_context', $filter_block_context, 1 );
+			\add_filter( 'render_block_context', $filter_block_context, 1 );
 
 			/*
 			 * We construct a new WP_Block instance from the parsed block so that
@@ -40,7 +40,7 @@ class WP_Blocks_Comment_Template_Functions {
 			 */
 			$block_content = ( new WP_Block( $block->parsed_block ) )->render( array( 'dynamic' => false ) );
 
-			WP_Plugin_Functions::remove_filter( 'render_block_context', $filter_block_context, 1 );
+			\remove_filter( 'render_block_context', $filter_block_context, 1 );
 
 			$children = $comment->get_children();
 

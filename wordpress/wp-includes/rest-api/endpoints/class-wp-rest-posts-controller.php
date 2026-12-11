@@ -452,7 +452,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Allow access to all password protected posts if the context is edit.
 		if ( 'edit' === $request['context'] ) {
-			WP_Plugin_Functions::add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
+			\add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
 		}
 
 		$posts = array();
@@ -482,7 +482,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Reset filter.
 		if ( 'edit' === $request['context'] ) {
-			WP_Plugin_Functions::remove_filter( 'post_password_required', array( $this, 'check_password_required' ) );
+			\remove_filter( 'post_password_required', array( $this, 'check_password_required' ) );
 		}
 
 		$page        = (int) ( $query_args['paged'] ?? 0 );
@@ -603,7 +603,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Allow access to all password protected posts if the context is edit.
 		if ( 'edit' === $request['context'] ) {
-			WP_Plugin_Functions::add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
+			\add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
 		}
 
 		if ( $post ) {
@@ -1975,13 +1975,13 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			$data['title']['raw'] = $post->post_title;
 		}
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.rendered', $fields ) ) {
-			WP_Plugin_Functions::add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			WP_Plugin_Functions::add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			\add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			\add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 
 			$data['title']['rendered'] = WP_Post_Template_Functions::get_the_title( $post->ID );
 
-			WP_Plugin_Functions::remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			WP_Plugin_Functions::remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			\remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			\remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 		}
 
 		$has_password_filter = false;
@@ -1989,7 +1989,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		if ( $this->can_access_password_content( $post, $request ) ) {
 			$this->password_check_passed[ $post->ID ] = true;
 			// Allow access to the post, permissions already checked before.
-			WP_Plugin_Functions::add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
+			\add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
 
 			$has_password_filter = true;
 		}
@@ -2018,7 +2018,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 					return $excerpt_length;
 				};
 
-				WP_Plugin_Functions::add_filter(
+				\add_filter(
 					'excerpt_length',
 					$override_excerpt_length,
 					PHP_INT_MAX
@@ -2038,7 +2038,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 
 			if ( isset( $override_excerpt_length ) ) {
-				WP_Plugin_Functions::remove_filter(
+				\remove_filter(
 					'excerpt_length',
 					$override_excerpt_length,
 					PHP_INT_MAX
@@ -2048,7 +2048,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		if ( $has_password_filter ) {
 			// Reset filter.
-			WP_Plugin_Functions::remove_filter( 'post_password_required', array( $this, 'check_password_required' ) );
+			\remove_filter( 'post_password_required', array( $this, 'check_password_required' ) );
 		}
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'author', $fields ) ) {

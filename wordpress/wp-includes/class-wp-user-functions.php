@@ -71,7 +71,7 @@ class WP_User_Functions {
 		// XXX ugly hack to pass this to wp_authenticate_cookie().
 		$auth_secure_cookie = $secure_cookie;
 
-		WP_Plugin_Functions::add_filter( 'authenticate', 'wp_authenticate_cookie', 30, 3 );
+		\add_filter( 'authenticate', 'wp_authenticate_cookie', 30, 3 );
 
 		$user = wp_authenticate( $credentials['user_login'], $credentials['user_password'] );
 

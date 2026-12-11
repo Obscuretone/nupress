@@ -623,7 +623,7 @@ class WP_Admin_Page_Update_Core_Functions {
 		}
 
 		// Is the UI overridden by a plugin using the `allow_major_auto_core_updates` filter?
-		if ( WP_Plugin_Functions::has_filter( 'allow_major_auto_core_updates' ) ) {
+		if ( \has_filter( 'allow_major_auto_core_updates' ) ) {
 			$can_set_update_option = false;
 		}
 
@@ -929,7 +929,7 @@ class WP_Admin_Page_Update_Core_Functions {
 			$update->response = 'reinstall';
 		}
 
-		WP_Plugin_Functions::add_filter( 'update_feedback', 'show_message' );
+		\add_filter( 'update_feedback', 'show_message' );
 
 		$upgrader = new Core_Upgrader();
 		$result   = $upgrader->upgrade(

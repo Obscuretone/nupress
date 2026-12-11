@@ -414,7 +414,7 @@ class WP_Recovery_Mode {
 
 		foreach ( $network_plugins as $plugin ) {
 			// wp_get_active_network_plugins() returns full paths, while the slug is relative to the plugins directory.
-			$plugin = WP_Plugin_Functions::plugin_basename( $plugin );
+			$plugin = \plugin_basename( $plugin );
 
 			if ( $plugin === $extension['slug'] || str_starts_with( $plugin, $extension['slug'] . '/' ) ) {
 				return true;

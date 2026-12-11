@@ -129,7 +129,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 
 		// Turn off filter that excludes block nodes. They are needed here for the variation's inner block types.
 		if ( ! WP_Load_Functions::is_admin() ) {
-			WP_Plugin_Functions::remove_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
+			\remove_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
 		}
 
 		// Temporarily prevent variation instance from being sanitized while processing theme.json.
@@ -152,7 +152,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 
 		// Restore filter that excludes block nodes.
 		if ( ! WP_Load_Functions::is_admin() ) {
-			WP_Plugin_Functions::add_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
+			\add_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
 		}
 
 		if ( empty( $variation_styles ) ) {

@@ -1380,7 +1380,7 @@ class WP_Block_Template_Utils_Functions {
 		}
 
 		$hooked_blocks = WP_Blocks_Functions::get_hooked_blocks();
-		if ( empty( $hooked_blocks ) && ! WP_Plugin_Functions::has_filter( 'hooked_block_types' ) ) {
+		if ( empty( $hooked_blocks ) && ! \has_filter( 'hooked_block_types' ) ) {
 			return $changes;
 		}
 

@@ -143,7 +143,7 @@ if ( 'grid' === $mode ) {
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media' );
 
 	// Remove the error parameter added by deprecation of wp-admin/media.php.
-	WP_Plugin_Functions::add_filter(
+	\add_filter(
 		'removable_query_args',
 		function () {
 			return array( 'error' );

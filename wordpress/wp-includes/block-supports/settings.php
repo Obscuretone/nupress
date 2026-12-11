@@ -54,5 +54,5 @@ function _wp_add_block_level_preset_styles( $pre_render, $block ) {
 	return WP_Block_Supports_Settings_Functions::_wp_add_block_level_preset_styles( $pre_render, $block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block', '_wp_add_block_level_presets_class', 10, 2 );
-WP_Plugin_Functions::add_filter( 'pre_render_block', '_wp_add_block_level_preset_styles', 10, 2 );
+\add_filter( 'render_block', '_wp_add_block_level_presets_class', 10, 2 );
+\add_filter( 'pre_render_block', '_wp_add_block_level_preset_styles', 10, 2 );

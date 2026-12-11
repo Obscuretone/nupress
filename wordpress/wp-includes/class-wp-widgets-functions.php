@@ -1191,7 +1191,7 @@ class WP_Widgets_Functions {
 		);
 		$widget   = array_merge( $widget, $options );
 
-		if ( is_callable( $output_callback ) && ( ! isset( $wp_registered_widgets[ $id ] ) || WP_Plugin_Functions::did_action( 'widgets_init' ) ) ) {
+		if ( is_callable( $output_callback ) && ( ! isset( $wp_registered_widgets[ $id ] ) || \did_action( 'widgets_init' ) ) ) {
 
 			/**
 			 * Fires once for each registered widget.
@@ -1221,7 +1221,7 @@ class WP_Widgets_Functions {
 			return;
 		}
 
-		if ( isset( $wp_registered_widget_controls[ $id ] ) && ! WP_Plugin_Functions::did_action( 'widgets_init' ) ) {
+		if ( isset( $wp_registered_widget_controls[ $id ] ) && ! \did_action( 'widgets_init' ) ) {
 			return;
 		}
 
@@ -1282,7 +1282,7 @@ class WP_Widgets_Functions {
 			return;
 		}
 
-		if ( isset( $wp_registered_widget_controls[ $id ] ) && ! WP_Plugin_Functions::did_action( 'widgets_init' ) ) {
+		if ( isset( $wp_registered_widget_controls[ $id ] ) && ! \did_action( 'widgets_init' ) ) {
 			return;
 		}
 

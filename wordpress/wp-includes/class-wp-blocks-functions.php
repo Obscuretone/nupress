@@ -419,9 +419,9 @@ class WP_Blocks_Functions {
 		}
 
 		// `apply_block_hooks_to_content` is called above. Ensure it is not called again as a filter.
-		$priority = WP_Plugin_Functions::has_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object' );
+		$priority = \has_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object' );
 		if ( false !== $priority ) {
-			WP_Plugin_Functions::remove_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', $priority );
+			\remove_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', $priority );
 		}
 
 		/** This filter is documented in wp-includes/post-template.php */
@@ -432,7 +432,7 @@ class WP_Blocks_Functions {
 
 		// Restore the filter if it was set initially.
 		if ( false !== $priority ) {
-			WP_Plugin_Functions::add_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', $priority );
+			\add_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', $priority );
 		}
 
 		return $response;
@@ -1171,10 +1171,10 @@ class WP_Blocks_Functions {
 		}
 
 		// If there are blocks in this content, we shouldn't run wpautop() on it later.
-		$priority = WP_Plugin_Functions::has_filter( 'the_content', 'wpautop' );
-		if ( false !== $priority && WP_Plugin_Functions::doing_filter( 'the_content' ) && WP_Blocks_Functions::has_blocks( $content ) ) {
-			WP_Plugin_Functions::remove_filter( 'the_content', 'wpautop', $priority );
-			WP_Plugin_Functions::add_filter( 'the_content', '_restore_wpautop_hook', $priority + 1 );
+		$priority = \has_filter( 'the_content', 'wpautop' );
+		if ( false !== $priority && \doing_filter( 'the_content' ) && WP_Blocks_Functions::has_blocks( $content ) ) {
+			\remove_filter( 'the_content', 'wpautop', $priority );
+			\add_filter( 'the_content', '_restore_wpautop_hook', $priority + 1 );
 		}
 
 		return $output;
@@ -1182,10 +1182,10 @@ class WP_Blocks_Functions {
 
 	/** @see _restore_wpautop_hook() */
 	public static function _restore_wpautop_hook( $content ) {
-		$current_priority = WP_Plugin_Functions::has_filter( 'the_content', '_restore_wpautop_hook' );
+		$current_priority = \has_filter( 'the_content', '_restore_wpautop_hook' );
 
-		WP_Plugin_Functions::add_filter( 'the_content', 'wpautop', $current_priority - 1 );
-		WP_Plugin_Functions::remove_filter( 'the_content', '_restore_wpautop_hook', $current_priority );
+		\add_filter( 'the_content', 'wpautop', $current_priority - 1 );
+		\remove_filter( 'the_content', '_restore_wpautop_hook', $current_priority );
 
 		return $content;
 	}
@@ -1384,12 +1384,12 @@ class WP_Blocks_Functions {
 
 	/** @see _wp_footnotes_kses_init_filters() */
 	public static function _wp_footnotes_kses_init_filters() {
-		WP_Plugin_Functions::add_filter( 'sanitize_post_meta_footnotes', '_wp_filter_post_meta_footnotes' );
+		\add_filter( 'sanitize_post_meta_footnotes', '_wp_filter_post_meta_footnotes' );
 	}
 
 	/** @see _wp_footnotes_remove_filters() */
 	public static function _wp_footnotes_remove_filters() {
-		WP_Plugin_Functions::remove_filter( 'sanitize_post_meta_footnotes', '_wp_filter_post_meta_footnotes' );
+		\remove_filter( 'sanitize_post_meta_footnotes', '_wp_filter_post_meta_footnotes' );
 	}
 
 	/** @see _wp_footnotes_kses_init() */
@@ -1563,7 +1563,7 @@ class WP_Blocks_Functions {
 
 		$before_block_visitor = '_inject_theme_attribute_in_template_part_block';
 		$after_block_visitor  = null;
-		if ( ! empty( $hooked_blocks ) || WP_Plugin_Functions::has_filter( 'hooked_block_types' ) ) {
+		if ( ! empty( $hooked_blocks ) || \has_filter( 'hooked_block_types' ) ) {
 			$before_block_visitor = WP_Blocks_Functions::make_before_block_visitor( $hooked_blocks, $context, $callback );
 			$after_block_visitor  = WP_Blocks_Functions::make_after_block_visitor( $hooked_blocks, $context, $callback );
 		}
@@ -1630,13 +1630,13 @@ class WP_Blocks_Functions {
 			}
 			return $hooked_block_types;
 		};
-		WP_Plugin_Functions::add_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
+		\add_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
 		$content = WP_Blocks_Functions::traverse_and_serialize_blocks(
 			WP_Blocks_Functions::parse_blocks( $content ),
 			$before_block_visitor,
 			$after_block_visitor
 		);
-		WP_Plugin_Functions::remove_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
+		\remove_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
 
 		return $content;
 	}
@@ -1723,9 +1723,9 @@ class WP_Blocks_Functions {
 		};
 
 		// Apply Block Hooks.
-		WP_Plugin_Functions::add_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX, 3 );
+		\add_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX, 3 );
 		$content = WP_Blocks_Functions::apply_block_hooks_to_content( $content, $post, $callback );
-		WP_Plugin_Functions::remove_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX );
+		\remove_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX );
 
 		if ( null !== $ignored_hooked_blocks_at_root ) {
 			// Check wrapper block's metadata for ignored hooked blocks at the root level, and populate the reference parameter if needed.

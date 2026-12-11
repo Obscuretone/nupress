@@ -520,7 +520,7 @@ switch ( $action ) {
 			exit;
 		}
 
-		WP_Plugin_Functions::add_filter( 'screen_options_show_screen', '__return_false' );
+		\add_filter( 'screen_options_show_screen', '__return_false' );
 
 		if ( isset( $_POST['menu-locations'] ) ) {
 			check_admin_referer( 'save-menu-locations' );
@@ -684,7 +684,7 @@ function wp_nav_menu_max_depth( $classes ) {
 	return WP_Admin_Page_Nav_Menus_Functions::wp_nav_menu_max_depth( $classes );
 }
 
-WP_Plugin_Functions::add_filter( 'admin_body_class', 'wp_nav_menu_max_depth' );
+\add_filter( 'admin_body_class', 'wp_nav_menu_max_depth' );
 
 WP_Admin_Nav_Menu_Functions::wp_nav_menu_setup();
 \wp_initial_nav_menu_meta_boxes();

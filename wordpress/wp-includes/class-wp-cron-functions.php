@@ -892,7 +892,7 @@ class WP_Cron_Functions {
 	/** @see wp_cron() */
 	public static function wp_cron(): void {
 		if ( defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON ) {
-			if ( WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+			if ( \did_action( 'wp_loaded' ) ) {
 				WP_Cron_Functions::_wp_cron();
 			} else {
 				WP_Plugin_Functions::add_action( 'wp_loaded', '_wp_cron', 20 );

@@ -80,7 +80,7 @@ final class WP_Privacy_Policy_Content {
 		 * has not been populated yet, so use the cached result from the last
 		 * execution instead.
 		 */
-		if ( ! WP_Plugin_Functions::did_action( 'admin_init' ) ) {
+		if ( ! \did_action( 'admin_init' ) ) {
 			return 'changed' === $cached;
 		}
 

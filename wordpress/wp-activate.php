@@ -101,7 +101,7 @@ function wpmu_activate_stylesheet() {
 }
 WP_Plugin_Functions::add_action( 'wp_head', 'wpmu_activate_stylesheet' );
 WP_Plugin_Functions::add_action( 'wp_head', 'wp_strict_cross_origin_referrer' );
-WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_sensitive_page' );
+\add_filter( 'wp_robots', 'wp_robots_sensitive_page' );
 
 WP_General_Template_Functions::get_header( 'wp-activate' );
 

@@ -175,7 +175,7 @@ class WP_Post_Template_Functions {
 		 * Use the globals if the $post parameter was not specified,
 		 * but only after they have been set up in setup_postdata().
 		 */
-		if ( null === $post && WP_Plugin_Functions::did_action( 'the_post' ) ) {
+		if ( null === $post && \did_action( 'the_post' ) ) {
 			$elements = compact( 'page', 'more', 'preview', 'pages', 'multipage' );
 		} else {
 			$elements = \generate_postdata( $_post );

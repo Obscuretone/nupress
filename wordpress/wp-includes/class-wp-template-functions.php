@@ -463,7 +463,7 @@ class WP_Template_Functions {
 		 *
 		 * @param bool $use_output_buffer Whether an output buffer is started.
 		 */
-		return (bool) apply_filters( 'wp_should_output_buffer_template_for_enhancement', WP_Plugin_Functions::has_filter( 'wp_template_enhancement_output_buffer' ) || WP_Plugin_Functions::has_action( 'wp_finalized_template_enhancement_output_buffer' ) );
+		return (bool) apply_filters( 'wp_should_output_buffer_template_for_enhancement', \has_filter( 'wp_template_enhancement_output_buffer' ) || WP_Plugin_Functions::has_action( 'wp_finalized_template_enhancement_output_buffer' ) );
 	}
 
 	/** @see wp_start_template_enhancement_output_buffer() */

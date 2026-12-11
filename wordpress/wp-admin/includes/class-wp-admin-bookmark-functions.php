@@ -241,9 +241,9 @@ class WP_Admin_Bookmark_Functions {
 			return;
 		}
 
-		WP_Plugin_Functions::add_filter( 'pre_option_link_manager_enabled', '__return_true', 100 );
+		\add_filter( 'pre_option_link_manager_enabled', '__return_true', 100 );
 		$really_can_manage_links = WP_Capabilities_Functions::current_user_can( 'manage_links' );
-		WP_Plugin_Functions::remove_filter( 'pre_option_link_manager_enabled', '__return_true', 100 );
+		\remove_filter( 'pre_option_link_manager_enabled', '__return_true', 100 );
 
 		if ( $really_can_manage_links ) {
 			$plugins = WP_Admin_Plugin_Functions::get_plugins();

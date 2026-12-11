@@ -97,7 +97,7 @@ class WP_Site_Health_Auto_Updates {
 	 */
 	public function test_wp_version_check_attached() {
 		if ( ( ! WP_Load_Functions::is_multisite() || WP_Functions_Functions::is_main_site() && WP_Load_Functions::is_network_admin() )
-			&& ! WP_Plugin_Functions::has_filter( 'wp_version_check', 'wp_version_check' )
+			&& ! \has_filter( 'wp_version_check', 'wp_version_check' )
 		) {
 			return array(
 				'description' => sprintf(

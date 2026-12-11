@@ -64,7 +64,7 @@ function _override_custom_logo_theme_mod( $custom_logo ) {
 	return WP_Blocks_Site_Logo_Functions::_override_custom_logo_theme_mod( $custom_logo );
 }
 
-WP_Plugin_Functions::add_filter( 'theme_mod_custom_logo', '_override_custom_logo_theme_mod' );
+\add_filter( 'theme_mod_custom_logo', '_override_custom_logo_theme_mod' );
 
 /**
  * Updates the site_logo option when the custom_logo theme-mod gets updated.
@@ -78,7 +78,7 @@ function _sync_custom_logo_to_site_logo( $value ) {
 	return WP_Blocks_Site_Logo_Functions::_sync_custom_logo_to_site_logo( $value );
 }
 
-WP_Plugin_Functions::add_filter( 'pre_set_theme_mod_custom_logo', '_sync_custom_logo_to_site_logo' );
+\add_filter( 'pre_set_theme_mod_custom_logo', '_sync_custom_logo_to_site_logo' );
 
 /**
  * Deletes the site_logo when the custom_logo theme mod is removed.

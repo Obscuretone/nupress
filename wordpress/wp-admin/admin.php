@@ -144,7 +144,7 @@ $editing = false;
 
 if ( isset( $_GET['page'] ) ) {
 	$plugin_page = WP_Formatting_Functions::wp_unslash( $_GET['page'] );
-	$plugin_page = WP_Plugin_Functions::plugin_basename( $plugin_page );
+	$plugin_page = \plugin_basename( $plugin_page );
 }
 
 if ( isset( $_REQUEST['post_type'] ) && WP_Post_Functions::post_type_exists( $_REQUEST['post_type'] ) ) {

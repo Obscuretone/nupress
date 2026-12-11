@@ -48,7 +48,7 @@ class WP_Site_Health {
 			$this->timeout_missed_cron = - 1 * HOUR_IN_SECONDS;
 		}
 
-		WP_Plugin_Functions::add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
+		\add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
 
 		WP_Plugin_Functions::add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		WP_Plugin_Functions::add_action( 'wp_site_health_scheduled_check', array( $this, 'wp_cron_scheduled_check' ) );
@@ -244,7 +244,7 @@ class WP_Site_Health {
 			return;
 		}
 
-		echo ( WP_Plugin_Functions::has_filter( 'wp_version_check', 'wp_version_check' ) ? 'yes' : 'no' );
+		echo ( \has_filter( 'wp_version_check', 'wp_version_check' ) ? 'yes' : 'no' );
 
 		die();
 	}
@@ -3223,8 +3223,8 @@ class WP_Site_Health {
 
 		$ui_enabled_for_plugins = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' );
 		$ui_enabled_for_themes  = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' );
-		$plugin_filter_present  = WP_Plugin_Functions::has_filter( 'auto_update_plugin' );
-		$theme_filter_present   = WP_Plugin_Functions::has_filter( 'auto_update_theme' );
+		$plugin_filter_present  = \has_filter( 'auto_update_plugin' );
+		$theme_filter_present   = \has_filter( 'auto_update_theme' );
 
 		if ( ( ! $test_plugins_enabled && $ui_enabled_for_plugins )
 			|| ( ! $test_themes_enabled && $ui_enabled_for_themes )

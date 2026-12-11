@@ -217,13 +217,13 @@ class WP_Customize_Setting {
 		}
 
 		if ( $this->validate_callback ) {
-			WP_Plugin_Functions::add_filter( "customize_validate_{$this->id}", $this->validate_callback, 10, 3 );
+			\add_filter( "customize_validate_{$this->id}", $this->validate_callback, 10, 3 );
 		}
 		if ( $this->sanitize_callback ) {
-			WP_Plugin_Functions::add_filter( "customize_sanitize_{$this->id}", $this->sanitize_callback, 10, 2 );
+			\add_filter( "customize_sanitize_{$this->id}", $this->sanitize_callback, 10, 2 );
 		}
 		if ( $this->sanitize_js_callback ) {
-			WP_Plugin_Functions::add_filter( "customize_sanitize_js_{$this->id}", $this->sanitize_js_callback, 10, 2 );
+			\add_filter( "customize_sanitize_js_{$this->id}", $this->sanitize_js_callback, 10, 2 );
 		}
 
 		if ( 'option' === $this->type || 'theme_mod' === $this->type ) {
@@ -383,23 +383,23 @@ class WP_Customize_Setting {
 		switch ( $this->type ) {
 			case 'theme_mod':
 				if ( ! $is_multidimensional ) {
-					WP_Plugin_Functions::add_filter( "theme_mod_{$id_base}", array( $this, '_preview_filter' ) );
+					\add_filter( "theme_mod_{$id_base}", array( $this, '_preview_filter' ) );
 				} else {
 					if ( empty( self::$aggregated_multidimensionals[ $this->type ][ $id_base ]['previewed_instances'] ) ) {
 						// Only add this filter once for this ID base.
-						WP_Plugin_Functions::add_filter( "theme_mod_{$id_base}", $multidimensional_filter );
+						\add_filter( "theme_mod_{$id_base}", $multidimensional_filter );
 					}
 					self::$aggregated_multidimensionals[ $this->type ][ $id_base ]['previewed_instances'][ $this->id ] = $this;
 				}
 				break;
 			case 'option':
 				if ( ! $is_multidimensional ) {
-					WP_Plugin_Functions::add_filter( "pre_option_{$id_base}", array( $this, '_preview_filter' ) );
+					\add_filter( "pre_option_{$id_base}", array( $this, '_preview_filter' ) );
 				} else {
 					if ( empty( self::$aggregated_multidimensionals[ $this->type ][ $id_base ]['previewed_instances'] ) ) {
 						// Only add these filters once for this ID base.
-						WP_Plugin_Functions::add_filter( "option_{$id_base}", $multidimensional_filter );
-						WP_Plugin_Functions::add_filter( "default_option_{$id_base}", $multidimensional_filter );
+						\add_filter( "option_{$id_base}", $multidimensional_filter );
+						\add_filter( "default_option_{$id_base}", $multidimensional_filter );
 					}
 					self::$aggregated_multidimensionals[ $this->type ][ $id_base ]['previewed_instances'][ $this->id ] = $this;
 				}

@@ -334,13 +334,13 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			$data['title']['raw'] = $post->post_title;
 		}
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.rendered', $fields ) ) {
-			WP_Plugin_Functions::add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			WP_Plugin_Functions::add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			\add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			\add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 
 			$data['title']['rendered'] = WP_Post_Template_Functions::get_the_title( $post->ID );
 
-			WP_Plugin_Functions::remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			WP_Plugin_Functions::remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			\remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			\remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 		}
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'settings', $fields ) ) {

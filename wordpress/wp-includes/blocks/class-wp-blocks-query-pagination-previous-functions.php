@@ -32,9 +32,9 @@ class WP_Blocks_Query_Pagination_Previous_Functions {
 				return $wrapper_attributes;
 			};
 
-			WP_Plugin_Functions::add_filter( 'previous_posts_link_attributes', $filter_link_attributes );
+			\add_filter( 'previous_posts_link_attributes', $filter_link_attributes );
 			$content = \get_previous_posts_link( $label );
-			WP_Plugin_Functions::remove_filter( 'previous_posts_link_attributes', $filter_link_attributes );
+			\remove_filter( 'previous_posts_link_attributes', $filter_link_attributes );
 		} else {
 			$block_query     = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
 			$block_max_pages = $block_query->max_num_pages;

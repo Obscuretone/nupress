@@ -776,7 +776,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 			return false;
 		}
 
-		$validated = WP_Functions_Functions::validate_file( WP_Plugin_Functions::plugin_basename( $file ) );
+		$validated = WP_Functions_Functions::validate_file( \plugin_basename( $file ) );
 
 		return 0 === $validated;
 	}
@@ -790,7 +790,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 * @return string
 	 */
 	public function sanitize_plugin_param( $file ) {
-		return WP_Plugin_Functions::plugin_basename( WP_Formatting_Functions::sanitize_text_field( $file . '.php' ) );
+		return \plugin_basename( WP_Formatting_Functions::sanitize_text_field( $file . '.php' ) );
 	}
 
 	/**

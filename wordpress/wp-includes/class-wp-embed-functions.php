@@ -62,7 +62,7 @@ class WP_Embed_Functions {
 
 	/** @see wp_oembed_add_provider() */
 	public static function wp_oembed_add_provider( $format, $provider, $regex = false ) {
-		if ( WP_Plugin_Functions::did_action( 'plugins_loaded' ) ) {
+		if ( \did_action( 'plugins_loaded' ) ) {
 			$oembed                       = WP_Embed_Functions::_wp_oembed_get_object();
 			$oembed->providers[ $format ] = array( $provider, $regex );
 		} else {
@@ -72,7 +72,7 @@ class WP_Embed_Functions {
 
 	/** @see wp_oembed_remove_provider() */
 	public static function wp_oembed_remove_provider( $format ) {
-		if ( WP_Plugin_Functions::did_action( 'plugins_loaded' ) ) {
+		if ( \did_action( 'plugins_loaded' ) ) {
 			$oembed = WP_Embed_Functions::_wp_oembed_get_object();
 
 			if ( isset( $oembed->providers[ $format ] ) ) {

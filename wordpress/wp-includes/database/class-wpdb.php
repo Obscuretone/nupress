@@ -1184,7 +1184,7 @@ class wpdb {
 
 		if ( ! $success ) {
 			$this->ready = false;
-			if ( ! WP_Plugin_Functions::did_action( 'template_redirect' ) ) {
+			if ( ! \did_action( 'template_redirect' ) ) {
 				WP_Load_Functions::wp_load_translations_early();
 
 				$message = '<h1>' . __( 'Cannot select database' ) . "</h1>\n";
@@ -2160,7 +2160,7 @@ class wpdb {
 		 * If template_redirect has already happened, it's too late for wp_die()/dead_db().
 		 * Let's just return and hope for the best.
 		 */
-		if ( WP_Plugin_Functions::did_action( 'template_redirect' ) ) {
+		if ( \did_action( 'template_redirect' ) ) {
 			return false;
 		}
 
@@ -2425,8 +2425,8 @@ class wpdb {
 		 * Add the filter to remove the placeholder escaper. Uses priority 0, so that anything
 		 * else attached to this filter will receive the query with the placeholder string removed.
 		 */
-		if ( false === WP_Plugin_Functions::has_filter( 'query', array( $this, 'remove_placeholder_escape' ) ) ) {
-			WP_Plugin_Functions::add_filter( 'query', array( $this, 'remove_placeholder_escape' ), 0 );
+		if ( false === \has_filter( 'query', array( $this, 'remove_placeholder_escape' ) ) ) {
+			\add_filter( 'query', array( $this, 'remove_placeholder_escape' ), 0 );
 		}
 
 		return $placeholder;

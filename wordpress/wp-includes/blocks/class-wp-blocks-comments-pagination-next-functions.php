@@ -22,7 +22,7 @@ class WP_Blocks_Comments_Pagination_Next_Functions {
 		$filter_link_attributes = static function () {
 			return get_block_wrapper_attributes();
 		};
-		WP_Plugin_Functions::add_filter( 'next_comments_link_attributes', $filter_link_attributes );
+		\add_filter( 'next_comments_link_attributes', $filter_link_attributes );
 
 		// Escaping early as the pagination arrow usually returns HTML and shouldn't be escaped.
 		$label = WP_Formatting_Functions::esc_html( $label );
@@ -32,7 +32,7 @@ class WP_Blocks_Comments_Pagination_Next_Functions {
 
 		$next_comments_link = \get_next_comments_link( $label, $max_page, $comment_vars['paged'] ?? null );
 
-		WP_Plugin_Functions::remove_filter( 'next_posts_link_attributes', $filter_link_attributes );
+		\remove_filter( 'next_posts_link_attributes', $filter_link_attributes );
 
 		if ( ! isset( $next_comments_link ) ) {
 			return '';

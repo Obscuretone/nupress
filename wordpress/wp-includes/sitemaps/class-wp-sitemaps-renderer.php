@@ -289,7 +289,7 @@ class WP_Sitemaps_Renderer {
 	 */
 	private function check_for_simple_xml_availability() {
 		if ( ! class_exists( 'SimpleXMLElement' ) ) {
-			WP_Plugin_Functions::add_filter(
+			\add_filter(
 				'wp_die_handler',
 				static function () {
 					return '_xml_wp_die_handler';

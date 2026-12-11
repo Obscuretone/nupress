@@ -56,15 +56,15 @@ class WP_Fonts_Functions {
 		 * directly and when the upload directory is filtered in the Font Face
 		 * REST API endpoint.
 		 */
-		WP_Plugin_Functions::add_filter( 'upload_dir', '_wp_filter_font_directory' );
+		\add_filter( 'upload_dir', '_wp_filter_font_directory' );
 		$font_dir = WP_Functions_Functions::wp_upload_dir( null, $create_dir, false );
-		WP_Plugin_Functions::remove_filter( 'upload_dir', '_wp_filter_font_directory' );
+		\remove_filter( 'upload_dir', '_wp_filter_font_directory' );
 		return $font_dir;
 	}
 
 	/** @see _wp_filter_font_directory() */
 	public static function _wp_filter_font_directory( $font_dir ) {
-		if ( WP_Plugin_Functions::doing_filter( 'font_dir' ) ) {
+		if ( \doing_filter( 'font_dir' ) ) {
 			// Avoid an infinite loop.
 			return $font_dir;
 		}

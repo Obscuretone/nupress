@@ -40,7 +40,7 @@ class WP_Admin_Plugin_Functions {
 
 		// If no text domain is defined fall back to the plugin slug.
 		if ( ! $plugin_data['TextDomain'] ) {
-			$plugin_slug = dirname( WP_Plugin_Functions::plugin_basename( $plugin_file ) );
+			$plugin_slug = dirname( \plugin_basename( $plugin_file ) );
 			if ( '.' !== $plugin_slug && ! str_contains( $plugin_slug, '/' ) ) {
 				$plugin_data['TextDomain'] = $plugin_slug;
 			}
@@ -60,7 +60,7 @@ class WP_Admin_Plugin_Functions {
 	public static function _get_plugin_data_markup_translate( $plugin_file, $plugin_data, $markup = true, $translate = true ) {
 
 		// Sanitize the plugin filename to a WP_PLUGIN_DIR relative path.
-		$plugin_file = WP_Plugin_Functions::plugin_basename( $plugin_file );
+		$plugin_file = \plugin_basename( $plugin_file );
 
 		// Translate fields.
 		if ( $translate ) {
@@ -146,7 +146,7 @@ class WP_Admin_Plugin_Functions {
 		$plugin_file = WP_PLUGIN_DIR . '/' . $plugin;
 		$dir         = dirname( $plugin_file );
 
-		$plugin_files = array( WP_Plugin_Functions::plugin_basename( $plugin_file ) );
+		$plugin_files = array( \plugin_basename( $plugin_file ) );
 
 		if ( is_dir( $dir ) && WP_PLUGIN_DIR !== $dir ) {
 
@@ -237,7 +237,7 @@ class WP_Admin_Plugin_Functions {
 				continue;
 			}
 
-			$wp_plugins[ WP_Plugin_Functions::plugin_basename( $plugin_file ) ] = $plugin_data;
+			$wp_plugins[ \plugin_basename( $plugin_file ) ] = $plugin_data;
 		}
 
 		uasort( $wp_plugins, '_sort_uname_callback' );
@@ -400,7 +400,7 @@ class WP_Admin_Plugin_Functions {
 	/** @see is_network_only_plugin() */
 	public static function is_network_only_plugin( $plugin ) {
 		// Normalize the path the same way activate_plugin() does, so both agree on the file.
-		$plugin = WP_Plugin_Functions::plugin_basename( trim( $plugin ) );
+		$plugin = \plugin_basename( trim( $plugin ) );
 
 		$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
 		if ( $plugin_data ) {
@@ -411,7 +411,7 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see activate_plugin() */
 	public static function activate_plugin( &$request_get, $plugin, $redirect = '', $network_wide = false, $silent = false ) {
-		$plugin = WP_Plugin_Functions::plugin_basename( trim( $plugin ) );
+		$plugin = \plugin_basename( trim( $plugin ) );
 
 		if ( WP_Load_Functions::is_multisite() && ( $network_wide || WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin ) ) ) {
 			$network_wide        = true;
@@ -523,7 +523,7 @@ class WP_Admin_Plugin_Functions {
 		$do_network = false;
 
 		foreach ( (array) $plugins as $plugin ) {
-			$plugin = WP_Plugin_Functions::plugin_basename( trim( $plugin ) );
+			$plugin = \plugin_basename( trim( $plugin ) );
 			if ( ! WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) ) {
 				continue;
 			}
@@ -815,7 +815,7 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see is_uninstallable_plugin() */
 	public static function is_uninstallable_plugin( $plugin ) {
-		$file = WP_Plugin_Functions::plugin_basename( $plugin );
+		$file = \plugin_basename( $plugin );
 
 		$uninstallable_plugins = (array) \get_option( 'uninstall_plugins' );
 		if ( isset( $uninstallable_plugins[ $file ] ) || file_exists( WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php' ) ) {
@@ -827,7 +827,7 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see add_menu_page() */
 	public static function add_menu_page( &$menu, &$admin_page_hooks, &$_registered_pages, &$_parent_pages, &$parent_file, &$submenu, &$pagenow, &$typenow, &$_wp_real_parent_file, &$_wp_menu_nopriv, &$_wp_submenu_nopriv, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '', $position = null ) {
-		$menu_slug = WP_Plugin_Functions::plugin_basename( $menu_slug );
+		$menu_slug = \plugin_basename( $menu_slug );
 
 		$admin_page_hooks[ $menu_slug ] = WP_Formatting_Functions::sanitize_title( $menu_title );
 
@@ -889,8 +889,8 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see add_submenu_page() */
 	public static function add_submenu_page( &$submenu, &$menu, &$_wp_real_parent_file, &$_wp_submenu_nopriv, &$_wp_nopriv_pages, &$_registered_pages, &$_parent_pages, &$admin_page_hooks, &$parent_file, &$pagenow, &$typenow, &$_wp_menu_nopriv, $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		$menu_slug   = WP_Plugin_Functions::plugin_basename( $menu_slug );
-		$parent_slug = WP_Plugin_Functions::plugin_basename( $parent_slug );
+		$menu_slug   = \plugin_basename( $menu_slug );
+		$parent_slug = \plugin_basename( $parent_slug );
 
 		if ( isset( $_wp_real_parent_file[ $parent_slug ] ) ) {
 			$parent_slug = $_wp_real_parent_file[ $parent_slug ];
@@ -1418,7 +1418,7 @@ class WP_Admin_Plugin_Functions {
 				'4.9.7'
 			);
 			return;
-		} elseif ( ! WP_Plugin_Functions::doing_action( 'admin_init' ) && ! WP_Plugin_Functions::did_action( 'admin_init' ) ) {
+		} elseif ( ! WP_Plugin_Functions::doing_action( 'admin_init' ) && ! \did_action( 'admin_init' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				'wp_add_privacy_policy_content',
 				sprintf(
@@ -1762,7 +1762,7 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see uninstall_plugin() */
 	public static function uninstall_plugin( $plugin ) {
-		$file = WP_Plugin_Functions::plugin_basename( $plugin );
+		$file = \plugin_basename( $plugin );
 
 		$uninstallable_plugins = (array) \get_option( 'uninstall_plugins' );
 
@@ -1785,7 +1785,7 @@ class WP_Admin_Plugin_Functions {
 
 			define( 'WP_UNINSTALL_PLUGIN', $file );
 
-			WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
+			\wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
 			include_once WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php';
 
 			return true;
@@ -1797,7 +1797,7 @@ class WP_Admin_Plugin_Functions {
 			\update_option( 'uninstall_plugins', $uninstallable_plugins );
 			unset( $uninstallable_plugins );
 
-			WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
+			\wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
 			include_once WP_PLUGIN_DIR . '/' . $file;
 
 			WP_Plugin_Functions::add_action( "uninstall_{$file}", $callable );
@@ -1821,7 +1821,7 @@ class WP_Admin_Plugin_Functions {
 			define( 'WP_SANDBOX_SCRAPING', true );
 		}
 
-		WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
+		\wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
 		include_once WP_PLUGIN_DIR . '/' . $plugin;
 	}
 

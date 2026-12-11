@@ -74,7 +74,7 @@ class WP_Site_Icon {
 	 */
 	public function __construct() {
 		WP_Plugin_Functions::add_action( 'delete_attachment', array( $this, 'delete_attachment_data' ) );
-		WP_Plugin_Functions::add_filter( 'get_post_metadata', array( $this, 'get_post_metadata' ), 10, 4 );
+		\add_filter( 'get_post_metadata', array( $this, 'get_post_metadata' ), 10, 4 );
 	}
 
 	/**
@@ -231,7 +231,7 @@ class WP_Site_Icon {
 			$site_icon_id = (int) \get_option( 'site_icon' );
 
 			if ( $post_id === $site_icon_id ) {
-				WP_Plugin_Functions::add_filter( 'intermediate_image_sizes', array( $this, 'intermediate_image_sizes' ) );
+				\add_filter( 'intermediate_image_sizes', array( $this, 'intermediate_image_sizes' ) );
 			}
 		}
 

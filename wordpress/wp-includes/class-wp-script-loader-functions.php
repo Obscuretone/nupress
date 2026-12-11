@@ -72,9 +72,9 @@ class WP_Script_Loader_Functions {
 			);
 		}
 
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->add_inline_script( 'lodash', 'window.lodash = _.noConflict();' );
+		\did_action( 'init' ) && $scripts->add_inline_script( 'lodash', 'window.lodash = _.noConflict();' );
 
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->add_inline_script(
+		\did_action( 'init' ) && $scripts->add_inline_script(
 			'moment',
 			sprintf(
 				"moment.updateLocale( '%s', %s );",
@@ -488,7 +488,7 @@ class WP_Script_Loader_Functions {
 		\wp_register_tinymce_scripts( $scripts );
 		WP_Script_Loader_Functions::wp_default_packages_scripts( $scripts );
 
-		if ( WP_Plugin_Functions::did_action( 'init' ) ) {
+		if ( \did_action( 'init' ) ) {
 			\wp_default_packages_inline_scripts( $scripts );
 		}
 	}
@@ -536,7 +536,7 @@ class WP_Script_Loader_Functions {
 		$scripts->default_dirs    = array( '/wp-admin/js/', '/wp-includes/js/' ); // Deprecated, but still set for plugins that read it.
 
 		$scripts->add( 'utils', "/wp-includes/js/utils$suffix.js" );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'utils',
 			'userSettings',
 			array(
@@ -554,7 +554,7 @@ class WP_Script_Loader_Functions {
 			'bulk_action' => 'action',
 			'changeit'    => 'new_role',
 		);
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'common',
 			'bulkActionObserverIds',
 			/**
@@ -577,7 +577,7 @@ class WP_Script_Loader_Functions {
 		$scripts->add( 'sack', "/wp-includes/js/tw-sack$suffix.js", array(), '1.6.1', 1 );
 
 		$scripts->add( 'quicktags', "/wp-includes/js/quicktags$suffix.js", array(), false, 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'quicktags',
 			'quicktagsL10n',
 			array(
@@ -620,7 +620,7 @@ class WP_Script_Loader_Functions {
 		$scripts->add( 'clipboard', "/wp-includes/js/clipboard$suffix.js", array(), '2.0.11', 1 );
 
 		$scripts->add( 'wp-ajax-response', "/wp-includes/js/wp-ajax-response$suffix.js", array( 'jquery', 'wp-a11y' ), false, 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'wp-ajax-response',
 			'wpAjax',
 			array(
@@ -631,7 +631,7 @@ class WP_Script_Loader_Functions {
 
 		$scripts->add( 'wp-api-request', "/wp-includes/js/api-request$suffix.js", array( 'jquery' ), false, 1 );
 		// `wpApiSettings` is also used by `wp-api`, which depends on this script.
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'wp-api-request',
 			'wpApiSettings',
 			array(
@@ -647,7 +647,7 @@ class WP_Script_Loader_Functions {
 		$scripts->add( 'autosave', "/wp-includes/js/autosave$suffix.js", array( 'heartbeat' ), false, 1 );
 
 		$scripts->add( 'heartbeat', "/wp-includes/js/heartbeat$suffix.js", array( 'jquery', 'wp-hooks' ), false, 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'heartbeat',
 			'heartbeatSettings',
 			/**
@@ -776,7 +776,7 @@ class WP_Script_Loader_Functions {
 		$scripts->add( 'jquery-masonry', '/wp-includes/js/jquery/jquery.masonry.min.js', array( 'jquery', 'masonry' ), '3.1.2b', 1 );
 
 		$scripts->add( 'thickbox', '/wp-includes/js/thickbox/thickbox.js', array( 'jquery' ), '3.1-20121105', 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'thickbox',
 			'thickboxL10n',
 			array(
@@ -835,26 +835,26 @@ class WP_Script_Loader_Functions {
 		}
 
 		$scripts->add( 'plupload-handlers', "/wp-includes/js/plupload/handlers$suffix.js", array( 'clipboard', 'jquery', 'plupload', 'underscore', 'wp-a11y', 'wp-i18n' ) );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize( 'plupload-handlers', 'pluploadL10n', $uploader_l10n );
+		\did_action( 'init' ) && $scripts->localize( 'plupload-handlers', 'pluploadL10n', $uploader_l10n );
 
 		$scripts->add( 'wp-plupload', "/wp-includes/js/plupload/wp-plupload$suffix.js", array( 'plupload', 'jquery', 'media-models' ), false, 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize( 'wp-plupload', 'pluploadL10n', $uploader_l10n );
+		\did_action( 'init' ) && $scripts->localize( 'wp-plupload', 'pluploadL10n', $uploader_l10n );
 
 		$scripts->add( 'comment-reply', "/wp-includes/js/comment-reply$suffix.js", array(), false, 1 );
-		if ( WP_Plugin_Functions::did_action( 'init' ) ) {
+		if ( \did_action( 'init' ) ) {
 			$scripts->add_data( 'comment-reply', 'strategy', 'async' );
 			$scripts->add_data( 'comment-reply', 'fetchpriority', 'low' ); // In Chrome this is automatically low due to the async strategy, but in Firefox and Safari the priority is normal/medium.
 		}
 
 		// Not used in core, obsolete. Registered for backward compatibility.
 		$scripts->add( 'json2', "/wp-includes/js/json2$suffix.js", array(), '2015-05-03' );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->add_data( 'json2', 'conditional', '_required-conditional-dependency_' );
+		\did_action( 'init' ) && $scripts->add_data( 'json2', 'conditional', '_required-conditional-dependency_' );
 
 		$scripts->add( 'underscore', "/wp-includes/js/underscore$dev_suffix.js", array(), '1.13.8', 1 );
 		$scripts->add( 'backbone', "/wp-includes/js/backbone$dev_suffix.js", array( 'underscore', 'jquery' ), '1.6.1', 1 );
 
 		$scripts->add( 'wp-util', "/wp-includes/js/wp-util$suffix.js", array( 'underscore', 'jquery' ), false, 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'wp-util',
 			'_wpUtilSettings',
 			array(
@@ -874,7 +874,7 @@ class WP_Script_Loader_Functions {
 		$scripts->add( 'mediaelement-core', "/wp-includes/js/mediaelement/mediaelement-and-player$suffix.js", array(), '4.2.17', 1 );
 		$scripts->add( 'mediaelement-migrate', "/wp-includes/js/mediaelement/mediaelement-migrate$suffix.js", array(), false, 1 );
 
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->add_inline_script(
+		\did_action( 'init' ) && $scripts->add_inline_script(
 			'mediaelement-core',
 			sprintf(
 				'var mejsL10n = %s;',
@@ -973,7 +973,7 @@ class WP_Script_Loader_Functions {
 			/** This filter is documented in wp-includes/media.php */
 			'videoShortcodeLibrary' => apply_filters( 'wp_video_shortcode_library', 'mediaelement' ),
 		);
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'mediaelement',
 			'_wpmejsSettings',
 			/**
@@ -1000,7 +1000,7 @@ class WP_Script_Loader_Functions {
 		$scripts->add( 'wp-playlist', "/wp-includes/js/mediaelement/wp-playlist$suffix.js", array( 'wp-util', 'backbone', 'mediaelement' ), false, 1 );
 
 		$scripts->add( 'zxcvbn-async', "/wp-includes/js/zxcvbn-async$suffix.js", array(), '1.0' );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'zxcvbn-async',
 			'_zxcvbnSettings',
 			array(
@@ -1009,7 +1009,7 @@ class WP_Script_Loader_Functions {
 		);
 
 		$scripts->add( 'password-strength-meter', "/wp-admin/js/password-strength-meter$suffix.js", array( 'jquery', 'zxcvbn-async' ), false, 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'password-strength-meter',
 			'pwsL10n',
 			array(
@@ -1035,7 +1035,7 @@ class WP_Script_Loader_Functions {
 		$scripts->add( 'user-profile', "/wp-admin/js/user-profile$suffix.js", array( 'clipboard', 'jquery', 'password-strength-meter', 'wp-util', 'wp-a11y' ), false, 1 );
 		$scripts->set_translations( 'user-profile' );
 		$user_id = isset( $request_get['user_id'] ) ? (int) $request_get['user_id'] : 0;
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'user-profile',
 			'userProfileL10n',
 			array(
@@ -1052,7 +1052,7 @@ class WP_Script_Loader_Functions {
 
 		$scripts->add( 'wplink', "/wp-includes/js/wplink$suffix.js", array( 'common', 'jquery', 'wp-a11y', 'wp-i18n' ), false, 1 );
 		$scripts->set_translations( 'wplink' );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'wplink',
 			'wpLinkL10n',
 			array(
@@ -1085,7 +1085,7 @@ class WP_Script_Loader_Functions {
 		$scripts->add( 'customize-models', '/wp-includes/js/customize-models.js', array( 'underscore', 'backbone' ), false, 1 );
 		$scripts->add( 'customize-views', '/wp-includes/js/customize-views.js', array( 'jquery', 'underscore', 'imgareaselect', 'customize-models', 'media-editor', 'media-views' ), false, 1 );
 		$scripts->add( 'customize-controls', "/wp-admin/js/customize-controls$suffix.js", array( 'customize-base', 'wp-a11y', 'wp-util', 'jquery-ui-core' ), false, 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'customize-controls',
 			'_wpCustomizeControlsL10n',
 			array(
@@ -1178,7 +1178,7 @@ class WP_Script_Loader_Functions {
 
 		$scripts->add( 'shortcode', "/wp-includes/js/shortcode$suffix.js", array( 'underscore' ), false, 1 );
 		$scripts->add( 'media-models', "/wp-includes/js/media-models$suffix.js", array( 'wp-backbone' ), false, 1 );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+		\did_action( 'init' ) && $scripts->localize(
 			'media-models',
 			'_wpMediaModelsL10n',
 			array(
@@ -1190,7 +1190,7 @@ class WP_Script_Loader_Functions {
 		);
 
 		$scripts->add( 'wp-embed', "/wp-includes/js/wp-embed$suffix.js" );
-		WP_Plugin_Functions::did_action( 'init' ) && $scripts->add_data( 'wp-embed', 'strategy', 'defer' );
+		\did_action( 'init' ) && $scripts->add_data( 'wp-embed', 'strategy', 'defer' );
 
 		/*
 		 * To enqueue media-views or media-editor, call wp_enqueue_media().
@@ -1212,7 +1212,7 @@ class WP_Script_Loader_Functions {
 
 			$scripts->add( 'admin-comments', "/wp-admin/js/edit-comments$suffix.js", array( 'wp-lists', 'quicktags', 'jquery-query', 'wp-a11y' ), false, 1 );
 			$scripts->set_translations( 'admin-comments' );
-			WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+			\did_action( 'init' ) && $scripts->localize(
 				'admin-comments',
 				'adminCommentsSettings',
 				array(
@@ -1277,7 +1277,7 @@ class WP_Script_Loader_Functions {
 
 			$scripts->add( 'updates', "/wp-admin/js/updates$suffix.js", array( 'common', 'jquery', 'wp-util', 'wp-a11y', 'wp-sanitize', 'wp-i18n' ), false, 1 );
 			$scripts->set_translations( 'updates' );
-			WP_Plugin_Functions::did_action( 'init' ) && $scripts->localize(
+			\did_action( 'init' ) && $scripts->localize(
 				'updates',
 				'_wpUpdatesSettings',
 				array(
@@ -1514,7 +1514,7 @@ class WP_Script_Loader_Functions {
 		);
 
 		$styles->add( 'wp-view-transitions-admin', false );
-		WP_Plugin_Functions::did_action( 'init' ) && $styles->add_inline_style( 'wp-view-transitions-admin', WP_View_Transitions_Functions::wp_get_view_transitions_admin_css() );
+		\did_action( 'init' ) && $styles->add_inline_style( 'wp-view-transitions-admin', WP_View_Transitions_Functions::wp_get_view_transitions_admin_css() );
 
 		$package_styles = array(
 			'block-editor'         => array( 'wp-components', 'wp-preferences' ),
@@ -1853,7 +1853,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see print_head_scripts() */
 	public static function print_head_scripts() {
-		if ( ! WP_Plugin_Functions::did_action( 'wp_print_scripts' ) ) {
+		if ( ! \did_action( 'wp_print_scripts' ) ) {
 			/** This action is documented in wp-includes/functions.wp-scripts.php */
 			do_action( 'wp_print_scripts' );
 		}
@@ -1898,7 +1898,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see wp_print_head_scripts() */
 	public static function wp_print_head_scripts( &$wp_scripts ) {
-		if ( ! WP_Plugin_Functions::did_action( 'wp_print_scripts' ) ) {
+		if ( ! \did_action( 'wp_print_scripts' ) ) {
 			/** This action is documented in wp-includes/functions.wp-scripts.php */
 			do_action( 'wp_print_scripts' );
 		}
@@ -1986,7 +1986,7 @@ class WP_Script_Loader_Functions {
 		 * script handling the request, and a plugin serving the login screen at a URL of its own runs
 		 * wp-login.php from another script, such as index.php.
 		 */
-		$on_login = (bool) WP_Plugin_Functions::did_action( 'login_init' );
+		$on_login = (bool) \did_action( 'login_init' );
 
 		if ( ! $on_login ) {
 			/*
@@ -2524,7 +2524,7 @@ class WP_Script_Loader_Functions {
 		 * This removes the CSS from the global-styles stylesheet and adds it to the inline CSS for each block.
 		 * This filter must be registered before calling wp_get_global_stylesheet();
 		 */
-		WP_Plugin_Functions::add_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
+		\add_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
 
 		$stylesheet = WP_Global_Styles_And_Settings_Functions::wp_get_global_stylesheet();
 
@@ -2705,7 +2705,7 @@ class WP_Script_Loader_Functions {
 
 					// If the site loads block styles on demand, enqueue the stylesheet on render.
 					if ( WP_Script_Loader_Functions::wp_should_load_block_assets_on_demand() ) {
-						WP_Plugin_Functions::add_filter(
+						\add_filter(
 							'render_block',
 							static function ( $html, $block ) use ( $block_name, $style_properties ) {
 								if ( $block['blockName'] === $block_name ) {
@@ -3048,7 +3048,7 @@ class WP_Script_Loader_Functions {
 			return $content;
 		};
 
-		$hook = WP_Plugin_Functions::did_action( 'wp_enqueue_scripts' ) ? 'wp_footer' : 'wp_enqueue_scripts';
+		$hook = \did_action( 'wp_enqueue_scripts' ) ? 'wp_footer' : 'wp_enqueue_scripts';
 		if ( WP_Script_Loader_Functions::wp_should_load_block_assets_on_demand() ) {
 			/**
 			 * Callback function to register and enqueue styles.
@@ -3073,7 +3073,7 @@ class WP_Script_Loader_Functions {
 			 * which is why in this case, using an anonymous function
 			 * was deemed acceptable.
 			 */
-			WP_Plugin_Functions::add_filter( 'render_block', $callback_separate, 10, 2 );
+			\add_filter( 'render_block', $callback_separate, 10, 2 );
 			return;
 		}
 
@@ -3086,7 +3086,7 @@ class WP_Script_Loader_Functions {
 		 * which is why in this case, using an anonymous function
 		 * was deemed acceptable.
 		 */
-		WP_Plugin_Functions::add_filter( $hook, $callback );
+		\add_filter( $hook, $callback );
 
 		// Enqueue assets in the editor.
 		WP_Plugin_Functions::add_action( 'enqueue_block_assets', $callback );
@@ -3263,7 +3263,7 @@ class WP_Script_Loader_Functions {
 		 * `wp_template_enhancement_output_buffer` filters added, but do so at priority zero so that applications which
 		 * wish to stream responses can more easily turn this off.
 		 */
-		WP_Plugin_Functions::add_filter( 'wp_should_output_buffer_template_for_enhancement', '__return_true', 0 );
+		\add_filter( 'wp_should_output_buffer_template_for_enhancement', '__return_true', 0 );
 
 		// If a site has opted out of the template enhancement output buffer, then bail.
 		if ( ! WP_Template_Functions::wp_should_output_buffer_template_for_enhancement() ) {
@@ -3278,7 +3278,7 @@ class WP_Script_Loader_Functions {
 		 * this to be easily overridden by themes which wish to opt out. If a site has explicitly opted out of loading
 		 * separate block styles, then abort.
 		 */
-		WP_Plugin_Functions::add_filter( 'should_load_separate_core_block_assets', '__return_true', 0 );
+		\add_filter( 'should_load_separate_core_block_assets', '__return_true', 0 );
 		if ( ! WP_Script_Loader_Functions::wp_should_load_separate_core_block_assets() ) {
 			return;
 		}
@@ -3288,7 +3288,7 @@ class WP_Script_Loader_Functions {
 		 * As above, a priority of zero allows for this to be easily overridden by themes which wish to opt out. If a site
 		 * has explicitly opted out of loading block styles on demand, then abort.
 		 */
-		WP_Plugin_Functions::add_filter( 'should_load_block_assets_on_demand', '__return_true', 0 );
+		\add_filter( 'should_load_block_assets_on_demand', '__return_true', 0 );
 		if ( ! WP_Script_Loader_Functions::wp_should_load_block_assets_on_demand() ) {
 			return;
 		}
@@ -3412,7 +3412,7 @@ class WP_Script_Loader_Functions {
 		}
 
 		// Replace placeholder with the captured late styles.
-		WP_Plugin_Functions::add_filter(
+		\add_filter(
 			'wp_template_enhancement_output_buffer',
 			static function ( $buffer ) use ( $placeholder, &$printed_core_block_styles, &$printed_other_block_styles, &$printed_global_styles, &$printed_late_styles ) {
 

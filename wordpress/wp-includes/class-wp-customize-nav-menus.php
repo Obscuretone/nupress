@@ -48,8 +48,8 @@ final class WP_Customize_Nav_Menus {
 
 		// See https://github.com/xwp/wp-customize-snapshots/blob/962586659688a5b1fd9ae93618b7ce2d4e7a421c/php/class-customize-snapshot-manager.php#L469-L499
 		WP_Plugin_Functions::add_action( 'customize_register', array( $this, 'customize_register' ), 11 );
-		WP_Plugin_Functions::add_filter( 'customize_dynamic_setting_args', array( $this, 'filter_dynamic_setting_args' ), 10, 2 );
-		WP_Plugin_Functions::add_filter( 'customize_dynamic_setting_class', array( $this, 'filter_dynamic_setting_class' ), 10, 3 );
+		\add_filter( 'customize_dynamic_setting_args', array( $this, 'filter_dynamic_setting_args' ), 10, 2 );
+		\add_filter( 'customize_dynamic_setting_class', array( $this, 'filter_dynamic_setting_class' ), 10, 3 );
 		WP_Plugin_Functions::add_action( 'customize_save_nav_menus_created_posts', array( $this, 'save_nav_menus_created_posts' ) );
 
 		// Skip remaining hooks when the user can't manage nav menus anyway.
@@ -57,7 +57,7 @@ final class WP_Customize_Nav_Menus {
 			return;
 		}
 
-		WP_Plugin_Functions::add_filter( 'customize_refresh_nonces', array( $this, 'filter_nonces' ) );
+		\add_filter( 'customize_refresh_nonces', array( $this, 'filter_nonces' ) );
 		WP_Plugin_Functions::add_action( 'wp_ajax_load-available-menu-items-customizer', array( $this, 'ajax_load_available_items' ) );
 		WP_Plugin_Functions::add_action( 'wp_ajax_search-available-menu-items-customizer', array( $this, 'ajax_search_available_items' ) );
 		WP_Plugin_Functions::add_action( 'wp_ajax_customize-nav-menus-insert-auto-draft', array( $this, 'ajax_insert_auto_draft_post' ) );
@@ -68,7 +68,7 @@ final class WP_Customize_Nav_Menus {
 		WP_Plugin_Functions::add_action( 'customize_preview_init', array( $this, 'make_auto_draft_status_previewable' ) );
 
 		// Selective Refresh partials.
-		WP_Plugin_Functions::add_filter( 'customize_dynamic_partial_args', array( $this, 'customize_dynamic_partial_args' ), 10, 2 );
+		\add_filter( 'customize_dynamic_partial_args', array( $this, 'customize_dynamic_partial_args' ), 10, 2 );
 	}
 
 	/**
@@ -740,8 +740,8 @@ final class WP_Customize_Nav_Menus {
 			$setting = $this->manager->get_setting( $setting_id );
 			if ( $setting ) {
 				$setting->transport = 'postMessage';
-				WP_Plugin_Functions::remove_filter( "customize_sanitize_{$setting_id}", 'absint' );
-				WP_Plugin_Functions::add_filter( "customize_sanitize_{$setting_id}", array( $this, 'intval_base10' ) );
+				\remove_filter( "customize_sanitize_{$setting_id}", 'absint' );
+				\add_filter( "customize_sanitize_{$setting_id}", array( $this, 'intval_base10' ) );
 			} else {
 				$this->manager->add_setting(
 					$setting_id,
@@ -981,9 +981,9 @@ final class WP_Customize_Nav_Menus {
 		$postarr['meta_input']['_customize_changeset_uuid']  = $this->manager->changeset_uuid();
 		unset( $postarr['post_name'] );
 
-		WP_Plugin_Functions::add_filter( 'wp_insert_post_empty_content', '__return_false', 1000 );
+		\add_filter( 'wp_insert_post_empty_content', '__return_false', 1000 );
 		$r = \wp_insert_post( WP_Formatting_Functions::wp_slash( $postarr ), true );
-		WP_Plugin_Functions::remove_filter( 'wp_insert_post_empty_content', '__return_false', 1000 );
+		\remove_filter( 'wp_insert_post_empty_content', '__return_false', 1000 );
 
 		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			return $r;
@@ -1346,10 +1346,10 @@ final class WP_Customize_Nav_Menus {
 	 */
 	public function customize_preview_init() {
 		WP_Plugin_Functions::add_action( 'wp_enqueue_scripts', array( $this, 'customize_preview_enqueue_deps' ) );
-		WP_Plugin_Functions::add_filter( 'wp_nav_menu_args', array( $this, 'filter_wp_nav_menu_args' ), 1000 );
-		WP_Plugin_Functions::add_filter( 'wp_nav_menu', array( $this, 'filter_wp_nav_menu' ), 10, 2 );
+		\add_filter( 'wp_nav_menu_args', array( $this, 'filter_wp_nav_menu_args' ), 1000 );
+		\add_filter( 'wp_nav_menu', array( $this, 'filter_wp_nav_menu' ), 10, 2 );
 		WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'export_preview_data' ), 1 );
-		WP_Plugin_Functions::add_filter( 'customize_render_partials_response', array( $this, 'export_partial_rendered_nav_menu_instances' ) );
+		\add_filter( 'customize_render_partials_response', array( $this, 'export_partial_rendered_nav_menu_instances' ) );
 	}
 
 	/**

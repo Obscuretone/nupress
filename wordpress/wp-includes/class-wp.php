@@ -620,7 +620,7 @@ class WP {
 			}
 		}
 
-		if ( WP_Plugin_Functions::has_filter( 'query_string' ) ) {  // Don't bother filtering and parsing if no plugins are hooked in.
+		if ( \has_filter( 'query_string' ) ) {  // Don't bother filtering and parsing if no plugins are hooked in.
 			/**
 			 * Filters the query string before parsing.
 			 *
@@ -780,20 +780,20 @@ class WP {
 		}
 
 		WP_Plugin_Functions::add_action( 'pre_get_posts', 'wp_random_content_pre_get_posts', 20 );
-		WP_Plugin_Functions::add_filter( 'posts_where', 'wp_random_content_posts_where', 20, 2 );
-		WP_Plugin_Functions::add_filter( 'posts_orderby', 'wp_random_content_posts_orderby', 20, 2 );
-		WP_Plugin_Functions::add_filter( 'post_limits', 'wp_random_content_post_limits', 20, 2 );
-		WP_Plugin_Functions::add_filter( 'posts_fields', 'wp_random_content_posts_fields', 20, 2 );
-		WP_Plugin_Functions::add_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20, 2 );
+		\add_filter( 'posts_where', 'wp_random_content_posts_where', 20, 2 );
+		\add_filter( 'posts_orderby', 'wp_random_content_posts_orderby', 20, 2 );
+		\add_filter( 'post_limits', 'wp_random_content_post_limits', 20, 2 );
+		\add_filter( 'posts_fields', 'wp_random_content_posts_fields', 20, 2 );
+		\add_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20, 2 );
 
 		$this->query_posts();
 
 		WP_Plugin_Functions::remove_action( 'pre_get_posts', 'wp_random_content_pre_get_posts', 20 );
-		WP_Plugin_Functions::remove_filter( 'posts_where', 'wp_random_content_posts_where', 20 );
-		WP_Plugin_Functions::remove_filter( 'posts_orderby', 'wp_random_content_posts_orderby', 20 );
-		WP_Plugin_Functions::remove_filter( 'post_limits', 'wp_random_content_post_limits', 20 );
-		WP_Plugin_Functions::remove_filter( 'posts_fields', 'wp_random_content_posts_fields', 20 );
-		WP_Plugin_Functions::remove_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20 );
+		\remove_filter( 'posts_where', 'wp_random_content_posts_where', 20 );
+		\remove_filter( 'posts_orderby', 'wp_random_content_posts_orderby', 20 );
+		\remove_filter( 'post_limits', 'wp_random_content_post_limits', 20 );
+		\remove_filter( 'posts_fields', 'wp_random_content_posts_fields', 20 );
+		\remove_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20 );
 
 		if ( ! \wp_is_random_content_query( $wp_the_query ) ) {
 			/*

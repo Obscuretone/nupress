@@ -562,7 +562,7 @@ class WP_Query_Functions {
 			return false;
 		}
 
-		if ( 'pre_get_posts' === WP_Plugin_Functions::current_filter() ) {
+		if ( 'pre_get_posts' === \current_filter() ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				'is_main_query',
 				sprintf(

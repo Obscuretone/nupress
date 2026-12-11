@@ -417,7 +417,7 @@ class WP_Connectors_Functions {
 		}
 
 		if ( '' === $option ) {
-			$option = str_replace( 'sanitize_option_', '', (string) WP_Plugin_Functions::current_filter() );
+			$option = str_replace( 'sanitize_option_', '', (string) \current_filter() );
 		}
 
 		$stored = \get_option( $option );

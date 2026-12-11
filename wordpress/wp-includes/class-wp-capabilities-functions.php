@@ -599,7 +599,7 @@ class WP_Capabilities_Functions {
 				if ( $meta_key ) {
 					$allowed = ! WP_Meta_Functions::is_protected_meta( $meta_key, $object_type );
 
-					if ( WP_Plugin_Functions::has_filter( "auth_{$object_type}_meta_{$meta_key}_for_{$object_subtype}" ) ) {
+					if ( \has_filter( "auth_{$object_type}_meta_{$meta_key}_for_{$object_subtype}" ) ) {
 
 						/**
 						 * Filters whether the user is allowed to edit a specific meta key of a specific object type and subtype.

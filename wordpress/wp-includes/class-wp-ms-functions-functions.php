@@ -1231,7 +1231,7 @@ Name: %3$s'
 	/** @see welcome_user_msg_filter() */
 	public static function welcome_user_msg_filter( $text ) {
 		if ( ! $text ) {
-			WP_Plugin_Functions::remove_filter( 'site_option_welcome_user_email', 'welcome_user_msg_filter' );
+			\remove_filter( 'site_option_welcome_user_email', 'welcome_user_msg_filter' );
 
 			/* translators: Do not translate USERNAME, PASSWORD, LOGINLINK, SITE_NAME: those are placeholders. */
 			$text = __(

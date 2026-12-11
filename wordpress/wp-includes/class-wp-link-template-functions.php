@@ -2368,7 +2368,7 @@ class WP_Link_Template_Functions {
 		$url = WP_Link_Template_Functions::set_url_scheme( $url );
 
 		if ( ! empty( $plugin ) && is_string( $plugin ) ) {
-			$folder = dirname( WP_Plugin_Functions::plugin_basename( $plugin ) );
+			$folder = dirname( \plugin_basename( $plugin ) );
 			if ( '.' !== $folder ) {
 				$url .= '/' . ltrim( $folder, '/' );
 			}

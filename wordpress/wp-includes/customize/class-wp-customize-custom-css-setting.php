@@ -85,7 +85,7 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 			return false;
 		}
 		$this->is_previewed = true;
-		WP_Plugin_Functions::add_filter( 'wp_get_custom_css', array( $this, 'filter_previewed_wp_get_custom_css' ), 9, 2 );
+		\add_filter( 'wp_get_custom_css', array( $this, 'filter_previewed_wp_get_custom_css' ), 9, 2 );
 		return true;
 	}
 

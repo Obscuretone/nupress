@@ -563,7 +563,7 @@ do_action( 'edit_form_top', $post );
 		$sample_permalink_html = $post_type_object->public ? WP_Admin_Post_Functions::get_sample_permalink_html( $post->ID ) : '';
 
 		// As of 4.4, the Get Shortlink button is hidden by default.
-		if ( WP_Plugin_Functions::has_filter( 'pre_get_shortlink' ) || WP_Plugin_Functions::has_filter( 'get_shortlink' ) ) {
+		if ( \has_filter( 'pre_get_shortlink' ) || \has_filter( 'get_shortlink' ) ) {
 			$shortlink = WP_Link_Template_Functions::wp_get_shortlink( $post->ID, 'post' );
 
 			if ( ! empty( $shortlink ) && $shortlink !== $permalink && WP_Link_Template_Functions::home_url( '?page_id=' . $post->ID ) !== $permalink ) {

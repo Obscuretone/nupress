@@ -291,7 +291,7 @@ $default         = \get_option( 'avatar_default', 'mystery' );
 $avatar_list     = '';
 
 // Force avatars on to display these choices.
-WP_Plugin_Functions::add_filter( 'pre_option_show_avatars', '__return_true', 100 );
+\add_filter( 'pre_option_show_avatars', '__return_true', 100 );
 
 foreach ( $avatar_defaults as $default_key => $default_name ) {
 	$selected     = ( $default === $default_key ) ? 'checked="checked" ' : '';
@@ -301,7 +301,7 @@ foreach ( $avatar_defaults as $default_key => $default_name ) {
 	$avatar_list .= '<br />';
 }
 
-WP_Plugin_Functions::remove_filter( 'pre_option_show_avatars', '__return_true', 100 );
+\remove_filter( 'pre_option_show_avatars', '__return_true', 100 );
 
 /**
  * Filters the HTML output of the default avatar list.

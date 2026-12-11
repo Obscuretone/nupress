@@ -178,7 +178,7 @@ class WP_List_Table {
 
 		$this->screen = WP_Admin_Template_Functions::convert_to_screen( $args['screen'] );
 
-		WP_Plugin_Functions::add_filter( "manage_{$this->screen->id}_columns", array( $this, 'get_columns' ), 0 );
+		\add_filter( "manage_{$this->screen->id}_columns", array( $this, 'get_columns' ), 0 );
 
 		if ( ! $args['plural'] ) {
 			$args['plural'] = $this->screen->base;

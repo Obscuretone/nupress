@@ -91,7 +91,7 @@ class WP_Metadata_Lazyloader {
 			$this->pending_objects[ $object_type ][ $object_id ] ??= 1;
 		}
 
-		WP_Plugin_Functions::add_filter( $type_settings['filter'], $type_settings['callback'], 10, 5 );
+		\add_filter( $type_settings['filter'], $type_settings['callback'], 10, 5 );
 
 		/**
 		 * Fires after objects are added to the metadata lazy-load queue.
@@ -121,7 +121,7 @@ class WP_Metadata_Lazyloader {
 		$type_settings = $this->settings[ $object_type ];
 
 		$this->pending_objects[ $object_type ] = array();
-		WP_Plugin_Functions::remove_filter( $type_settings['filter'], $type_settings['callback'] );
+		\remove_filter( $type_settings['filter'], $type_settings['callback'] );
 	}
 
 	/**

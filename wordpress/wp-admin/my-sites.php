@@ -164,7 +164,7 @@ else :
 	?>
 	</ul>
 	<?php
-	if ( count( $blogs ) > 1 || WP_Plugin_Functions::has_action( 'myblogs_allblogs_options' ) || WP_Plugin_Functions::has_filter( 'myblogs_options' ) ) {
+	if ( count( $blogs ) > 1 || WP_Plugin_Functions::has_action( 'myblogs_allblogs_options' ) || \has_filter( 'myblogs_options' ) ) {
 		?>
 		<input type="hidden" name="action" value="updateblogsettings" />
 		<?php

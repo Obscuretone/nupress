@@ -17,8 +17,8 @@ class WP_Functions_Wp_Scripts_Functions {
 
 	/** @see _wp_scripts_maybe_doing_it_wrong() */
 	public static function _wp_scripts_maybe_doing_it_wrong( $function_name, $handle = '' ) {
-		if ( WP_Plugin_Functions::did_action( 'init' ) || WP_Plugin_Functions::did_action( 'wp_enqueue_scripts' )
-			|| WP_Plugin_Functions::did_action( 'admin_enqueue_scripts' ) || WP_Plugin_Functions::did_action( 'login_enqueue_scripts' )
+		if ( \did_action( 'init' ) || \did_action( 'wp_enqueue_scripts' )
+			|| \did_action( 'admin_enqueue_scripts' ) || \did_action( 'login_enqueue_scripts' )
 		) {
 			return;
 		}
@@ -138,7 +138,7 @@ class WP_Functions_Wp_Scripts_Functions {
 		 * Do not allow accidental or negligent de-registering of critical scripts in the admin.
 		 * Show minimal remorse if the correct hook is used.
 		 */
-		$current_filter = WP_Plugin_Functions::current_filter();
+		$current_filter = \current_filter();
 		if ( ( WP_Load_Functions::is_admin() && 'admin_enqueue_scripts' !== $current_filter ) ||
 			( 'wp-login.php' === $pagenow && 'login_enqueue_scripts' !== $current_filter )
 		) {

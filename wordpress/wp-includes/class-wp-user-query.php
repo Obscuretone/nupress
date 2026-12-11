@@ -782,7 +782,7 @@ class WP_User_Query {
 	public function query() {
 		global $wpdb;
 
-		if ( ! WP_Plugin_Functions::did_action( 'plugins_loaded' ) ) {
+		if ( ! \did_action( 'plugins_loaded' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				'WP_User_Query::query',
 				sprintf(

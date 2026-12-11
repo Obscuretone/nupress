@@ -51,7 +51,7 @@ WP_Plugin_Functions::add_action( 'init', 'register_block_core_comments' );
 function comments_block_form_defaults( $fields ) {
 	return WP_Blocks_Comments_Functions::comments_block_form_defaults( $fields );
 }
-WP_Plugin_Functions::add_filter( 'comment_form_defaults', 'comments_block_form_defaults' );
+\add_filter( 'comment_form_defaults', 'comments_block_form_defaults' );
 
 /**
  * Enqueues styles from the legacy `core/post-comments` block. These styles are

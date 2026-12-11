@@ -93,7 +93,7 @@ if ( WP_Load_Functions::wp_using_themes() ) {
 
 		if ( $template ) {
 			if ( 'is_attachment' === $tag ) {
-				WP_Plugin_Functions::remove_filter( 'the_content', 'prepend_attachment' );
+				\remove_filter( 'the_content', 'prepend_attachment' );
 			}
 
 			break;

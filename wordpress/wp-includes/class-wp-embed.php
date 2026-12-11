@@ -30,17 +30,17 @@ class WP_Embed {
 	 */
 	public function __construct() {
 		// Hack to get the [embed] shortcode to run before wpautop().
-		WP_Plugin_Functions::add_filter( 'the_content', array( $this, 'run_shortcode' ), 8 );
-		WP_Plugin_Functions::add_filter( 'widget_text_content', array( $this, 'run_shortcode' ), 8 );
-		WP_Plugin_Functions::add_filter( 'widget_block_content', array( $this, 'run_shortcode' ), 8 );
+		\add_filter( 'the_content', array( $this, 'run_shortcode' ), 8 );
+		\add_filter( 'widget_text_content', array( $this, 'run_shortcode' ), 8 );
+		\add_filter( 'widget_block_content', array( $this, 'run_shortcode' ), 8 );
 
 		// Shortcode placeholder for strip_shortcodes().
 		\add_shortcode( 'embed', '__return_false' );
 
 		// Attempts to embed all URLs in a post.
-		WP_Plugin_Functions::add_filter( 'the_content', array( $this, 'autoembed' ), 8 );
-		WP_Plugin_Functions::add_filter( 'widget_text_content', array( $this, 'autoembed' ), 8 );
-		WP_Plugin_Functions::add_filter( 'widget_block_content', array( $this, 'autoembed' ), 8 );
+		\add_filter( 'the_content', array( $this, 'autoembed' ), 8 );
+		\add_filter( 'widget_text_content', array( $this, 'autoembed' ), 8 );
+		\add_filter( 'widget_block_content', array( $this, 'autoembed' ), 8 );
 
 		// After a post is saved, cache oEmbed items via Ajax.
 		WP_Plugin_Functions::add_action( 'edit_form_advanced', array( $this, 'maybe_run_ajax_cache' ) );
@@ -315,7 +315,7 @@ class WP_Embed {
 				WP_Post_Functions::update_post_meta( $post_id, $cachekey, '{{unknown}}' );
 			}
 		} else {
-			$has_kses = false !== WP_Plugin_Functions::has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+			$has_kses = false !== \has_filter( 'content_save_pre', 'wp_filter_post_kses' );
 
 			if ( $has_kses ) {
 				// Prevent KSES from corrupting JSON in post_content.

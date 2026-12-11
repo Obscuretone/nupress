@@ -28,7 +28,7 @@ class WP_Blocks_Post_Excerpt_Functions {
 		 * This hook needs to be applied before the excerpt is retrieved with get_the_excerpt.
 		 * Otherwise, the read more link filter from the theme is not removed.
 		 */
-		WP_Plugin_Functions::add_filter( 'excerpt_more', $filter_excerpt_more );
+		\add_filter( 'excerpt_more', $filter_excerpt_more );
 
 		/*
 		 * The purpose of the excerpt length setting is to limit the length of both
@@ -42,11 +42,11 @@ class WP_Blocks_Post_Excerpt_Functions {
 		 * apply the user's desired length.
 		 */
 		$excerpt_length = $attributes['excerptLength'];
-		WP_Plugin_Functions::add_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
+		\add_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
 
 		$excerpt = WP_Post_Template_Functions::get_the_excerpt( $block->context['postId'] );
 
-		WP_Plugin_Functions::remove_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
+		\remove_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
 
 		if ( isset( $excerpt_length ) ) {
 			$excerpt = WP_Formatting_Functions::wp_trim_words( $excerpt, $excerpt_length );
@@ -71,7 +71,7 @@ class WP_Blocks_Post_Excerpt_Functions {
 			$separator = '' === $excerpt ? '' : ' ';
 			$content  .= $separator . $more_text . '</p>';
 		}
-		WP_Plugin_Functions::remove_filter( 'excerpt_more', $filter_excerpt_more );
+		\remove_filter( 'excerpt_more', $filter_excerpt_more );
 		return sprintf( '<div %1$s>%2$s</div>', $wrapper_attributes, $content );
 	}
 

@@ -198,17 +198,17 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 			return true;
 		}
 
-		if ( 'upgrader_process_complete' === WP_Plugin_Functions::current_filter() ) {
+		if ( 'upgrader_process_complete' === \current_filter() ) {
 			$this->skin->feedback( 'starting_upgrade' );
 		}
 
 		// Remove any existing upgrade filters from the plugin/theme upgraders #WP29425 & #WP29230.
-		WP_Plugin_Functions::remove_all_filters( 'upgrader_pre_install' );
-		WP_Plugin_Functions::remove_all_filters( 'upgrader_clear_destination' );
-		WP_Plugin_Functions::remove_all_filters( 'upgrader_post_install' );
-		WP_Plugin_Functions::remove_all_filters( 'upgrader_source_selection' );
+		\remove_all_filters( 'upgrader_pre_install' );
+		\remove_all_filters( 'upgrader_clear_destination' );
+		\remove_all_filters( 'upgrader_post_install' );
+		\remove_all_filters( 'upgrader_source_selection' );
 
-		WP_Plugin_Functions::add_filter( 'upgrader_source_selection', array( $this, 'check_package' ), 10, 2 );
+		\add_filter( 'upgrader_source_selection', array( $this, 'check_package' ), 10, 2 );
 
 		$this->skin->header();
 
@@ -323,7 +323,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		$this->skin->footer();
 
 		// Clean up our hooks, in case something else does an upgrade on this connection.
-		WP_Plugin_Functions::remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+		\remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 
 		if ( $parsed_args['clear_update_cache'] ) {
 			WP_Update_Functions::wp_clean_update_cache();

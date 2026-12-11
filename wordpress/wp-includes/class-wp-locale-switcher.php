@@ -59,8 +59,8 @@ class WP_Locale_Switcher {
 	 * @since 4.7.0
 	 */
 	public function init() {
-		WP_Plugin_Functions::add_filter( 'locale', array( $this, 'filter_locale' ) );
-		WP_Plugin_Functions::add_filter( 'determine_locale', array( $this, 'filter_locale' ) );
+		\add_filter( 'locale', array( $this, 'filter_locale' ) );
+		\add_filter( 'determine_locale', array( $this, 'filter_locale' ) );
 	}
 
 	/**

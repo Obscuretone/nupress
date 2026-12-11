@@ -386,8 +386,8 @@ final class WP_Customize_Manager {
 		WP_Plugin_Functions::add_action( 'wp_ajax_customize_trash', array( $this, 'handle_changeset_trash_request' ) );
 		WP_Plugin_Functions::add_action( 'wp_ajax_customize_refresh_nonces', array( $this, 'refresh_nonces' ) );
 		WP_Plugin_Functions::add_action( 'wp_ajax_customize_load_themes', array( $this, 'handle_load_themes_request' ) );
-		WP_Plugin_Functions::add_filter( 'heartbeat_settings', array( $this, 'add_customize_screen_to_heartbeat_settings' ) );
-		WP_Plugin_Functions::add_filter( 'heartbeat_received', array( $this, 'check_changeset_lock_with_heartbeat' ), 10, 3 );
+		\add_filter( 'heartbeat_settings', array( $this, 'add_customize_screen_to_heartbeat_settings' ) );
+		\add_filter( 'heartbeat_received', array( $this, 'check_changeset_lock_with_heartbeat' ), 10, 3 );
 		WP_Plugin_Functions::add_action( 'wp_ajax_customize_override_changeset_lock', array( $this, 'handle_override_changeset_lock_request' ) );
 		WP_Plugin_Functions::add_action( 'wp_ajax_customize_dismiss_autosave_or_lock', array( $this, 'handle_dismiss_autosave_or_lock_request' ) );
 
@@ -402,7 +402,7 @@ final class WP_Customize_Manager {
 		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'render_control_templates' ), 1 );
 
 		// Export header video settings with the partial response.
-		WP_Plugin_Functions::add_filter( 'customize_render_partials_response', array( $this, 'export_header_video_settings' ), 10, 3 );
+		\add_filter( 'customize_render_partials_response', array( $this, 'export_header_video_settings' ), 10, 3 );
 
 		// Export the settings to JS via the _wpCustomizeSettings variable.
 		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'customize_pane_settings' ), 1000 );
@@ -692,17 +692,17 @@ final class WP_Customize_Manager {
 		$this->previewing = true;
 
 		if ( ! $this->is_theme_active() ) {
-			WP_Plugin_Functions::add_filter( 'template', array( $this, 'get_template' ) );
-			WP_Plugin_Functions::add_filter( 'stylesheet', array( $this, 'get_stylesheet' ) );
-			WP_Plugin_Functions::add_filter( 'pre_option_current_theme', array( $this, 'current_theme' ) );
+			\add_filter( 'template', array( $this, 'get_template' ) );
+			\add_filter( 'stylesheet', array( $this, 'get_stylesheet' ) );
+			\add_filter( 'pre_option_current_theme', array( $this, 'current_theme' ) );
 
 			// @link: https://core.trac.wordpress.org/ticket/20027
-			WP_Plugin_Functions::add_filter( 'pre_option_stylesheet', array( $this, 'get_stylesheet' ) );
-			WP_Plugin_Functions::add_filter( 'pre_option_template', array( $this, 'get_template' ) );
+			\add_filter( 'pre_option_stylesheet', array( $this, 'get_stylesheet' ) );
+			\add_filter( 'pre_option_template', array( $this, 'get_template' ) );
 
 			// Handle custom theme roots.
-			WP_Plugin_Functions::add_filter( 'pre_option_stylesheet_root', array( $this, 'get_stylesheet_root' ) );
-			WP_Plugin_Functions::add_filter( 'pre_option_template_root', array( $this, 'get_template_root' ) );
+			\add_filter( 'pre_option_stylesheet_root', array( $this, 'get_stylesheet_root' ) );
+			\add_filter( 'pre_option_template_root', array( $this, 'get_template_root' ) );
 		}
 
 		/**
@@ -730,17 +730,17 @@ final class WP_Customize_Manager {
 		$this->previewing = false;
 
 		if ( ! $this->is_theme_active() ) {
-			WP_Plugin_Functions::remove_filter( 'template', array( $this, 'get_template' ) );
-			WP_Plugin_Functions::remove_filter( 'stylesheet', array( $this, 'get_stylesheet' ) );
-			WP_Plugin_Functions::remove_filter( 'pre_option_current_theme', array( $this, 'current_theme' ) );
+			\remove_filter( 'template', array( $this, 'get_template' ) );
+			\remove_filter( 'stylesheet', array( $this, 'get_stylesheet' ) );
+			\remove_filter( 'pre_option_current_theme', array( $this, 'current_theme' ) );
 
 			// @link: https://core.trac.wordpress.org/ticket/20027
-			WP_Plugin_Functions::remove_filter( 'pre_option_stylesheet', array( $this, 'get_stylesheet' ) );
-			WP_Plugin_Functions::remove_filter( 'pre_option_template', array( $this, 'get_template' ) );
+			\remove_filter( 'pre_option_stylesheet', array( $this, 'get_stylesheet' ) );
+			\remove_filter( 'pre_option_template', array( $this, 'get_template' ) );
 
 			// Handle custom theme roots.
-			WP_Plugin_Functions::remove_filter( 'pre_option_stylesheet_root', array( $this, 'get_stylesheet_root' ) );
-			WP_Plugin_Functions::remove_filter( 'pre_option_template_root', array( $this, 'get_template_root' ) );
+			\remove_filter( 'pre_option_stylesheet_root', array( $this, 'get_stylesheet_root' ) );
+			\remove_filter( 'pre_option_template_root', array( $this, 'get_template_root' ) );
 		}
 
 		/**
@@ -1644,7 +1644,7 @@ final class WP_Customize_Manager {
 		}
 
 		if ( ! empty( $this->pending_starter_content_settings_ids ) ) {
-			if ( WP_Plugin_Functions::did_action( 'customize_register' ) ) {
+			if ( \did_action( 'customize_register' ) ) {
 				$this->_save_starter_content_changeset();
 			} else {
 				WP_Plugin_Functions::add_action( 'customize_register', array( $this, '_save_starter_content_changeset' ), 1000 );
@@ -1925,8 +1925,8 @@ final class WP_Customize_Manager {
 			header( 'X-Robots: noindex, nofollow, noarchive' );
 			header( 'X-Robots-Tag: noindex, nofollow, noarchive' );
 		}
-		WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_no_robots' );
-		WP_Plugin_Functions::add_filter( 'wp_headers', array( $this, 'filter_iframe_security_headers' ) );
+		\add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		\add_filter( 'wp_headers', array( $this, 'filter_iframe_security_headers' ) );
 
 		/*
 		 * If preview is being served inside the customizer preview iframe, and
@@ -1946,14 +1946,14 @@ final class WP_Customize_Manager {
 
 		$this->prepare_controls();
 
-		WP_Plugin_Functions::add_filter( 'wp_redirect', array( $this, 'add_state_query_params' ) );
+		\add_filter( 'wp_redirect', array( $this, 'add_state_query_params' ) );
 
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-preview' );
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'customize-preview' );
 		WP_Plugin_Functions::add_action( 'wp_head', array( $this, 'customize_preview_loading_style' ) );
 		WP_Plugin_Functions::add_action( 'wp_head', array( $this, 'remove_frameless_preview_messenger_channel' ) );
 		WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'customize_preview_settings' ), 20 );
-		WP_Plugin_Functions::add_filter( 'get_edit_post_link', '__return_empty_string' );
+		\add_filter( 'get_edit_post_link', '__return_empty_string' );
 
 		/**
 		 * Fires once the Customizer preview has initialized and JavaScript
@@ -2954,25 +2954,25 @@ final class WP_Customize_Manager {
 		}
 
 		$this->store_changeset_revision = $allow_revision;
-		WP_Plugin_Functions::add_filter( 'wp_save_post_revision_post_has_changed', array( $this, '_filter_revision_post_has_changed' ), 5, 3 );
+		\add_filter( 'wp_save_post_revision_post_has_changed', array( $this, '_filter_revision_post_has_changed' ), 5, 3 );
 
 		/*
 		 * Update the changeset post. The publish_customize_changeset action will cause the settings in the
 		 * changeset to be saved via WP_Customize_Setting::save(). Updating a post with publish status will
 		 * trigger WP_Customize_Manager::publish_changeset_values().
 		 */
-		WP_Plugin_Functions::add_filter( 'wp_insert_post_data', array( $this, 'preserve_insert_changeset_post_content' ), 5, 3 );
+		\add_filter( 'wp_insert_post_data', array( $this, 'preserve_insert_changeset_post_content' ), 5, 3 );
 		if ( $changeset_post_id ) {
 			if ( $args['autosave'] && 'auto-draft' !== WP_Post_Functions::get_post_status( $changeset_post_id ) ) {
 				// See _wp_translate_postdata() for why this is required as it will use the edit_post meta capability.
-				WP_Plugin_Functions::add_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10, 4 );
+				\add_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10, 4 );
 
 				$post_array['post_ID']   = $post_array['ID'];
 				$post_array['post_type'] = 'customize_changeset';
 
 				$r = \wp_create_post_autosave( WP_Formatting_Functions::wp_slash( $post_array ) );
 
-				WP_Plugin_Functions::remove_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10 );
+				\remove_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10 );
 			} else {
 				$post_array['edit_date'] = true; // Prevent date clearing.
 
@@ -2992,11 +2992,11 @@ final class WP_Customize_Manager {
 				$this->_changeset_post_id = $r; // Update cached post ID for the loaded changeset.
 			}
 		}
-		WP_Plugin_Functions::remove_filter( 'wp_insert_post_data', array( $this, 'preserve_insert_changeset_post_content' ), 5 );
+		\remove_filter( 'wp_insert_post_data', array( $this, 'preserve_insert_changeset_post_content' ), 5 );
 
 		$this->_changeset_data = null; // Reset so WP_Customize_Manager::changeset_data() will re-populate with updated contents.
 
-		WP_Plugin_Functions::remove_filter( 'wp_save_post_revision_post_has_changed', array( $this, '_filter_revision_post_has_changed' ) );
+		\remove_filter( 'wp_save_post_revision_post_has_changed', array( $this, '_filter_revision_post_has_changed' ) );
 
 		$response = array(
 			'setting_validities' => $setting_validities,
@@ -3590,7 +3590,7 @@ final class WP_Customize_Manager {
 		wp_set_current_user( $original_user_id );
 
 		// Update the stashed theme mod settings, removing the active theme's stashed settings, if activated.
-		if ( WP_Plugin_Functions::did_action( 'switch_theme' ) ) {
+		if ( \did_action( 'switch_theme' ) ) {
 			$other_theme_mod_settings = $theme_mod_settings;
 			unset( $other_theme_mod_settings[ $this->get_stylesheet() ] );
 			$this->update_stashed_theme_mod_settings( $other_theme_mod_settings );

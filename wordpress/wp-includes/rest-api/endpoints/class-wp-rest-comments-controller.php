@@ -2378,7 +2378,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$requested_post    = ! empty( $request['post'] ) && ( ! is_array( $request['post'] ) || 1 === count( $request['post'] ) );
 		$requested_comment = ! empty( $request['id'] );
 		if ( ( $requested_post || $requested_comment ) && $posts_controller->can_access_password_content( $post, $request ) ) {
-			WP_Plugin_Functions::add_filter( 'post_password_required', '__return_false' );
+			\add_filter( 'post_password_required', '__return_false' );
 
 			$has_password_filter = true;
 		}
@@ -2390,7 +2390,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( $has_password_filter ) {
-			WP_Plugin_Functions::remove_filter( 'post_password_required', '__return_false' );
+			\remove_filter( 'post_password_required', '__return_false' );
 		}
 
 		return $result;

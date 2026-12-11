@@ -27,7 +27,7 @@ class WP_Blocks_Latest_Posts_Functions {
 		);
 
 		$block_core_latest_posts_excerpt_length = $attributes['excerptLength'];
-		WP_Plugin_Functions::add_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );
+		\add_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );
 
 		$categories = $attributes['categories'] ?? null;
 		if ( ! empty( $categories ) && is_array( $categories ) ) {
@@ -200,7 +200,7 @@ class WP_Blocks_Latest_Posts_Functions {
 			\setup_postdata( $previous_post );
 		}
 
-		WP_Plugin_Functions::remove_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );
+		\remove_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );
 
 		$layout             = $attributes['layout'] ?? array();
 		$legacy_layout_type = (

@@ -136,7 +136,7 @@ $body_class = 'wp-core-ui wp-customizer js';
 
 if ( WP_Vars_Functions::wp_is_mobile() ) :
 	$body_class .= ' mobile';
-	WP_Plugin_Functions::add_filter( 'admin_viewport_meta', '_customizer_mobile_viewport_meta' );
+	\add_filter( 'admin_viewport_meta', '_customizer_mobile_viewport_meta' );
 endif;
 
 if ( $wp_customize->is_ios() ) {

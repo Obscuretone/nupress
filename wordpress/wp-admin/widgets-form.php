@@ -20,7 +20,7 @@ if ( isset( $_GET['widgets-access'] ) ) {
 }
 
 if ( 'on' === $widgets_access ) {
-	WP_Plugin_Functions::add_filter( 'admin_body_class', 'wp_widgets_access_body_class' );
+	\add_filter( 'admin_body_class', 'wp_widgets_access_body_class' );
 } else {
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-widgets' );
 

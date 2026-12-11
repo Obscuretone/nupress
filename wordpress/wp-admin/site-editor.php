@@ -49,7 +49,7 @@ $current_screen = \get_current_screen();
 $current_screen->is_block_editor( true );
 
 // Default to is-fullscreen-mode to avoid jumps in the UI.
-WP_Plugin_Functions::add_filter(
+\add_filter(
 	'admin_body_class',
 	static function ( $classes ) {
 		return "$classes is-fullscreen-mode";

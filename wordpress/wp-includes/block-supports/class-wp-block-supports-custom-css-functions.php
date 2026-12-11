@@ -330,14 +330,14 @@ class WP_Block_Supports_Custom_Css_Functions {
 
 	/** @see wp_custom_css_kses_init_filters() */
 	public static function wp_custom_css_kses_init_filters() {
-		WP_Plugin_Functions::add_filter( 'content_save_pre', 'wp_strip_custom_css_from_blocks', 8 );
-		WP_Plugin_Functions::add_filter( 'content_filtered_save_pre', 'wp_strip_custom_css_from_blocks', 8 );
+		\add_filter( 'content_save_pre', 'wp_strip_custom_css_from_blocks', 8 );
+		\add_filter( 'content_filtered_save_pre', 'wp_strip_custom_css_from_blocks', 8 );
 	}
 
 	/** @see wp_custom_css_remove_filters() */
 	public static function wp_custom_css_remove_filters() {
-		WP_Plugin_Functions::remove_filter( 'content_save_pre', 'wp_strip_custom_css_from_blocks', 8 );
-		WP_Plugin_Functions::remove_filter( 'content_filtered_save_pre', 'wp_strip_custom_css_from_blocks', 8 );
+		\remove_filter( 'content_save_pre', 'wp_strip_custom_css_from_blocks', 8 );
+		\remove_filter( 'content_filtered_save_pre', 'wp_strip_custom_css_from_blocks', 8 );
 	}
 
 	/** @see wp_custom_css_kses_init() */

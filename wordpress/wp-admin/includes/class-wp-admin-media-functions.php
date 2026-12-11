@@ -2409,7 +2409,7 @@ class WP_Admin_Media_Functions {
 
 		if ( $id ) {
 			if ( ! WP_Load_Functions::is_wp_error( $id ) ) {
-				WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
+				\add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
 				echo WP_Admin_Media_Functions::get_media_items( $id, $errors );
 			} else {
 				echo '<div id="media-upload-error">' . WP_Formatting_Functions::esc_html( $id->get_error_message() ) . '</div></div>';
@@ -2620,7 +2620,7 @@ class WP_Admin_Media_Functions {
 	</tr></thead>
 	</table>
 	<div id="media-items">
-		<?php WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
+		<?php \add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
 		<?php echo WP_Admin_Media_Functions::get_media_items( $post_id, $errors ); ?>
 	</div>
 
@@ -2922,7 +2922,7 @@ class WP_Admin_Media_Functions {
 		?>
 
 	<div id="media-items">
-		<?php WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
+		<?php \add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
 		<?php echo WP_Admin_Media_Functions::get_media_items( null, $errors ); ?>
 	</div>
 	<p class="ml-submit">

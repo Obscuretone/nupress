@@ -94,11 +94,11 @@ class WP_Shortcodes_Functions {
 		}
 
 		// Ensure this context is only added once if shortcodes are nested.
-		$has_filter   = WP_Plugin_Functions::has_filter( 'wp_get_attachment_image_context', '_filter_do_shortcode_context' );
+		$has_filter   = \has_filter( 'wp_get_attachment_image_context', '_filter_do_shortcode_context' );
 		$filter_added = false;
 
 		if ( ! $has_filter ) {
-			$filter_added = WP_Plugin_Functions::add_filter( 'wp_get_attachment_image_context', '_filter_do_shortcode_context' );
+			$filter_added = \add_filter( 'wp_get_attachment_image_context', '_filter_do_shortcode_context' );
 		}
 
 		$content = self::do_shortcodes_in_html_tags( $shortcode_tags, $content, $ignore_html, $tagnames );
@@ -114,7 +114,7 @@ class WP_Shortcodes_Functions {
 
 		// Only remove the filter if it was added in this scope.
 		if ( $filter_added ) {
-			WP_Plugin_Functions::remove_filter( 'wp_get_attachment_image_context', '_filter_do_shortcode_context' );
+			\remove_filter( 'wp_get_attachment_image_context', '_filter_do_shortcode_context' );
 		}
 
 		return $content;

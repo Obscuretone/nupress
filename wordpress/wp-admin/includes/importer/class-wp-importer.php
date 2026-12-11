@@ -224,7 +224,7 @@ class WP_Importer {
 		$head = false
 	) {
 		// Increase the timeout.
-		WP_Plugin_Functions::add_filter( 'http_request_timeout', array( $this, 'bump_request_timeout' ) );
+		\add_filter( 'http_request_timeout', array( $this, 'bump_request_timeout' ) );
 
 		$headers = array();
 		$args    = array();

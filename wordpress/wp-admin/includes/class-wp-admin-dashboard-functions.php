@@ -17,7 +17,7 @@ class WP_Admin_Dashboard_Functions {
 		$check_browser = WP_Admin_Dashboard_Functions::wp_check_browser_version( $request_server );
 
 		if ( $check_browser && $check_browser['upgrade'] ) {
-			WP_Plugin_Functions::add_filter( 'postbox_classes_dashboard_dashboard_browser_nag', 'dashboard_browser_nag_class' );
+			\add_filter( 'postbox_classes_dashboard_dashboard_browser_nag', 'dashboard_browser_nag_class' );
 
 			if ( $check_browser['insecure'] ) {
 				WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_browser_nag', __( 'You are using an insecure browser!' ), 'wp_dashboard_browser_nag' );
@@ -32,7 +32,7 @@ class WP_Admin_Dashboard_Functions {
 		if ( $check_php && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 			// If "not acceptable" the widget will be shown.
 			if ( isset( $check_php['is_acceptable'] ) && ! $check_php['is_acceptable'] ) {
-				WP_Plugin_Functions::add_filter( 'postbox_classes_dashboard_dashboard_php_nag', 'dashboard_php_nag_class' );
+				\add_filter( 'postbox_classes_dashboard_dashboard_php_nag', 'dashboard_php_nag_class' );
 
 				if ( $check_php['is_lower_than_future_minimum'] ) {
 					WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_php_nag', __( 'PHP Update Required' ), 'wp_dashboard_php_nag' );

@@ -759,7 +759,7 @@ class WP_Media_List_Table extends WP_List_Table {
 
 		$this->comment_pending_count = WP_Admin_Comment_Functions::get_pending_comments_num( $post_ids );
 
-		WP_Plugin_Functions::add_filter( 'the_title', 'esc_html' );
+		\add_filter( 'the_title', 'esc_html' );
 
 		while ( \have_posts() ) :
 			\the_post();

@@ -1390,7 +1390,7 @@ final class WP_Abilities_Content {
 		$password_required = \post_password_required( $post );
 		$unlock_password   = $password_required && $can_edit;
 		$previous_context  = $this->get_post_context();
-		$the_post_fired    = WP_Plugin_Functions::did_action( 'the_post' ) > 0;
+		$the_post_fired    = \did_action( 'the_post' ) > 0;
 
 		/*
 		 * The filter unlocks only posts the current user can edit, mirroring the REST posts
@@ -1411,13 +1411,13 @@ final class WP_Abilities_Content {
 		try {
 			$this->set_up_post_context( $post );
 			if ( $unlock_password ) {
-				WP_Plugin_Functions::add_filter( 'post_password_required', $allow_password_content, 10, 2 );
+				\add_filter( 'post_password_required', $allow_password_content, 10, 2 );
 			}
 
 			return $this->build_post_fields( $post, $fields, $can_edit, $password_required && ! $can_edit );
 		} finally {
 			if ( $unlock_password ) {
-				WP_Plugin_Functions::remove_filter( 'post_password_required', $allow_password_content, 10 );
+				\remove_filter( 'post_password_required', $allow_password_content, 10 );
 			}
 
 			$this->restore_post_context( $previous_context, $the_post_fired );
@@ -1574,8 +1574,8 @@ final class WP_Abilities_Content {
 		$strip = static function (): string {
 			return '%s';
 		};
-		WP_Plugin_Functions::add_filter( 'protected_title_format', $strip );
-		WP_Plugin_Functions::add_filter( 'private_title_format', $strip );
+		\add_filter( 'protected_title_format', $strip );
+		\add_filter( 'private_title_format', $strip );
 
 		/*
 		 * The format filters are removed in a finally block so a throw from a title
@@ -1590,8 +1590,8 @@ final class WP_Abilities_Content {
 			 */
 			return is_string( $title ) ? $title : '';
 		} finally {
-			WP_Plugin_Functions::remove_filter( 'protected_title_format', $strip );
-			WP_Plugin_Functions::remove_filter( 'private_title_format', $strip );
+			\remove_filter( 'protected_title_format', $strip );
+			\remove_filter( 'private_title_format', $strip );
 		}
 	}
 

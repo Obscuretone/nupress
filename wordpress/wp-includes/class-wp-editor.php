@@ -274,7 +274,7 @@ final class _WP_Editors {
 
 		// Prepare the content for the Visual or Code editor, only when TinyMCE is used (back-compat).
 		if ( self::$this_tinymce ) {
-			WP_Plugin_Functions::add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
+			\add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
 		}
 
 		/**
@@ -290,14 +290,14 @@ final class _WP_Editors {
 
 		// Remove the filter as the next editor on the same page may not need it.
 		if ( self::$this_tinymce ) {
-			WP_Plugin_Functions::remove_filter( 'the_editor_content', 'format_for_editor' );
+			\remove_filter( 'the_editor_content', 'format_for_editor' );
 		}
 
 		// Back-compat for the `htmledit_pre` and `richedit_pre` filters.
-		if ( 'html' === $default_editor && WP_Plugin_Functions::has_filter( 'htmledit_pre' ) ) {
+		if ( 'html' === $default_editor && \has_filter( 'htmledit_pre' ) ) {
 			/** This filter is documented in wp-includes/deprecated.php */
 			$content = WP_Plugin_Functions::apply_filters_deprecated( 'htmledit_pre', array( $content ), '4.3.0', 'format_for_editor' );
-		} elseif ( 'tinymce' === $default_editor && WP_Plugin_Functions::has_filter( 'richedit_pre' ) ) {
+		} elseif ( 'tinymce' === $default_editor && \has_filter( 'richedit_pre' ) ) {
 			/** This filter is documented in wp-includes/deprecated.php */
 			$content = WP_Plugin_Functions::apply_filters_deprecated( 'richedit_pre', array( $content ), '4.3.0', 'format_for_editor' );
 		}
@@ -907,7 +907,7 @@ final class _WP_Editors {
 	 */
 	public static function enqueue_default_editor() {
 		// We are past the point where scripts can be enqueued properly.
-		if ( WP_Plugin_Functions::did_action( 'wp_enqueue_editor' ) ) {
+		if ( \did_action( 'wp_enqueue_editor' ) ) {
 			return;
 		}
 

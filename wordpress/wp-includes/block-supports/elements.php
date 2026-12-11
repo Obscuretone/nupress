@@ -100,5 +100,5 @@ function wp_render_elements_class_name( $block_content, $block ) {
 	return WP_Block_Supports_Elements_Functions::wp_render_elements_class_name( $block_content, $block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_elements_class_name', 10, 2 );
-WP_Plugin_Functions::add_filter( 'render_block_data', 'wp_render_elements_support_styles', 10, 1 );
+\add_filter( 'render_block', 'wp_render_elements_class_name', 10, 2 );
+\add_filter( 'render_block_data', 'wp_render_elements_support_styles', 10, 1 );

@@ -300,7 +300,7 @@ final class WP_Abilities_Registry {
 	 * @return WP_Abilities_Registry|null The main registry instance, or null when `init` action has not fired.
 	 */
 	public static function get_instance(): ?self {
-		if ( ! WP_Plugin_Functions::did_action( 'init' ) ) {
+		if ( ! \did_action( 'init' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(

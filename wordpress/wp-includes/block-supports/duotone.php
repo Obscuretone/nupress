@@ -41,8 +41,8 @@ WP_Block_Supports::get_instance()->register(
 );
 
 // Add classnames to blocks using duotone support.
-WP_Plugin_Functions::add_filter( 'render_block', array( 'WP_Duotone', 'render_duotone_support' ), 10, 3 );
-WP_Plugin_Functions::add_filter( 'render_block_core/image', array( 'WP_Duotone', 'restore_image_outer_container' ), 10, 1 );
+\add_filter( 'render_block', array( 'WP_Duotone', 'render_duotone_support' ), 10, 3 );
+\add_filter( 'render_block_core/image', array( 'WP_Duotone', 'restore_image_outer_container' ), 10, 1 );
 
 // Enqueue styles.
 // Block styles (core-block-supports-inline-css) before the style engine (wp_enqueue_stored_styles).
@@ -54,7 +54,7 @@ WP_Plugin_Functions::add_action( 'wp_enqueue_scripts', array( 'WP_Duotone', 'out
 WP_Plugin_Functions::add_action( 'wp_footer', array( 'WP_Duotone', 'output_footer_assets' ), 10 );
 
 // Add styles and SVGs for use in the editor via the EditorStyles component.
-WP_Plugin_Functions::add_filter( 'block_editor_settings_all', array( 'WP_Duotone', 'add_editor_settings' ), 10 );
+\add_filter( 'block_editor_settings_all', array( 'WP_Duotone', 'add_editor_settings' ), 10 );
 
 // Migrate the old experimental duotone support flag.
-WP_Plugin_Functions::add_filter( 'block_type_metadata_settings', array( 'WP_Duotone', 'migrate_experimental_duotone_support_flag' ), 10, 2 );
+\add_filter( 'block_type_metadata_settings', array( 'WP_Duotone', 'migrate_experimental_duotone_support_flag' ), 10, 2 );

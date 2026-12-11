@@ -30,46 +30,46 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Strip, trim, kses, special chars for string saves.
 foreach ( array( 'pre_term_name', 'pre_comment_author_name', 'pre_link_name', 'pre_link_target', 'pre_link_rel', 'pre_user_display_name', 'pre_user_first_name', 'pre_user_last_name', 'pre_user_nickname' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'sanitize_text_field' );
-	WP_Plugin_Functions::add_filter( $filter, 'wp_filter_kses' );
-	WP_Plugin_Functions::add_filter( $filter, '_wp_specialchars', 30 );
+	\add_filter( $filter, 'sanitize_text_field' );
+	\add_filter( $filter, 'wp_filter_kses' );
+	\add_filter( $filter, '_wp_specialchars', 30 );
 }
 
 // Strip, kses, special chars for string display.
 foreach ( array( 'term_name', 'comment_author_name', 'link_name', 'link_target', 'link_rel', 'user_display_name', 'user_first_name', 'user_last_name', 'user_nickname' ) as $filter ) {
 	if ( WP_Load_Functions::is_admin() ) {
 		// These are expensive. Run only on admin pages for defense in depth.
-		WP_Plugin_Functions::add_filter( $filter, 'sanitize_text_field' );
-		WP_Plugin_Functions::add_filter( $filter, 'wp_kses_data' );
+		\add_filter( $filter, 'sanitize_text_field' );
+		\add_filter( $filter, 'wp_kses_data' );
 	}
-	WP_Plugin_Functions::add_filter( $filter, '_wp_specialchars', 30 );
+	\add_filter( $filter, '_wp_specialchars', 30 );
 }
 
 // Kses only for textarea saves.
 foreach ( array( 'pre_term_description', 'pre_link_description', 'pre_link_notes', 'pre_user_description' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'wp_filter_kses' );
+	\add_filter( $filter, 'wp_filter_kses' );
 }
 
 // Kses only for textarea admin displays.
 if ( WP_Load_Functions::is_admin() ) {
 	foreach ( array( 'term_description', 'link_description', 'link_notes', 'user_description' ) as $filter ) {
-		WP_Plugin_Functions::add_filter( $filter, 'wp_kses_data' );
+		\add_filter( $filter, 'wp_kses_data' );
 	}
-	WP_Plugin_Functions::add_filter( 'comment_text', 'wp_kses_post' );
+	\add_filter( 'comment_text', 'wp_kses_post' );
 }
 
 // Email saves.
 foreach ( array( 'pre_comment_author_email', 'pre_user_email' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'trim' );
-	WP_Plugin_Functions::add_filter( $filter, 'sanitize_email' );
-	WP_Plugin_Functions::add_filter( $filter, 'wp_filter_kses' );
+	\add_filter( $filter, 'trim' );
+	\add_filter( $filter, 'sanitize_email' );
+	\add_filter( $filter, 'wp_filter_kses' );
 }
 
 // Email admin display.
 foreach ( array( 'comment_author_email', 'user_email' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'sanitize_email' );
+	\add_filter( $filter, 'sanitize_email' );
 	if ( WP_Load_Functions::is_admin() ) {
-		WP_Plugin_Functions::add_filter( $filter, 'wp_kses_data' );
+		\add_filter( $filter, 'wp_kses_data' );
 	}
 }
 
@@ -82,37 +82,37 @@ foreach ( array(
 	'pre_link_rss',
 	'pre_post_guid',
 ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'wp_strip_all_tags' );
-	WP_Plugin_Functions::add_filter( $filter, 'sanitize_url' );
-	WP_Plugin_Functions::add_filter( $filter, 'wp_filter_kses' );
+	\add_filter( $filter, 'wp_strip_all_tags' );
+	\add_filter( $filter, 'sanitize_url' );
+	\add_filter( $filter, 'wp_filter_kses' );
 }
 
 // Display URL.
 foreach ( array( 'user_url', 'link_url', 'link_image', 'link_rss', 'comment_url', 'post_guid' ) as $filter ) {
 	if ( WP_Load_Functions::is_admin() ) {
-		WP_Plugin_Functions::add_filter( $filter, 'wp_strip_all_tags' );
+		\add_filter( $filter, 'wp_strip_all_tags' );
 	}
-	WP_Plugin_Functions::add_filter( $filter, 'esc_url' );
+	\add_filter( $filter, 'esc_url' );
 	if ( WP_Load_Functions::is_admin() ) {
-		WP_Plugin_Functions::add_filter( $filter, 'wp_kses_data' );
+		\add_filter( $filter, 'wp_kses_data' );
 	}
 }
 
 // Slugs.
-WP_Plugin_Functions::add_filter( 'pre_term_slug', 'sanitize_title' );
-WP_Plugin_Functions::add_filter( 'wp_insert_post_data', '_wp_customize_changeset_filter_insert_post_data', 10, 2 );
+\add_filter( 'pre_term_slug', 'sanitize_title' );
+\add_filter( 'wp_insert_post_data', '_wp_customize_changeset_filter_insert_post_data', 10, 2 );
 
 // Keys.
 foreach ( array( 'pre_post_type', 'pre_post_status', 'pre_post_comment_status', 'pre_post_ping_status' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'sanitize_key' );
+	\add_filter( $filter, 'sanitize_key' );
 }
 
 // Mime types.
-WP_Plugin_Functions::add_filter( 'pre_post_mime_type', 'sanitize_mime_type' );
-WP_Plugin_Functions::add_filter( 'post_mime_type', 'sanitize_mime_type' );
+\add_filter( 'pre_post_mime_type', 'sanitize_mime_type' );
+\add_filter( 'post_mime_type', 'sanitize_mime_type' );
 
 // Meta.
-WP_Plugin_Functions::add_filter( 'register_meta_args', '_wp_register_meta_args_allowed_list', 10, 2 );
+\add_filter( 'register_meta_args', '_wp_register_meta_args_allowed_list', 10, 2 );
 
 // Counts.
 WP_Plugin_Functions::add_action( 'admin_init', 'wp_schedule_update_user_counts' );
@@ -138,14 +138,14 @@ WP_Plugin_Functions::add_action( 'remove_user_role', 'wp_cache_set_users_last_ch
 WP_Plugin_Functions::add_action( 'added_term_meta', 'wp_cache_set_terms_last_changed' );
 WP_Plugin_Functions::add_action( 'updated_term_meta', 'wp_cache_set_terms_last_changed' );
 WP_Plugin_Functions::add_action( 'deleted_term_meta', 'wp_cache_set_terms_last_changed' );
-WP_Plugin_Functions::add_filter( 'get_term_metadata', 'wp_check_term_meta_support_prefilter' );
-WP_Plugin_Functions::add_filter( 'add_term_metadata', 'wp_check_term_meta_support_prefilter' );
-WP_Plugin_Functions::add_filter( 'update_term_metadata', 'wp_check_term_meta_support_prefilter' );
-WP_Plugin_Functions::add_filter( 'delete_term_metadata', 'wp_check_term_meta_support_prefilter' );
-WP_Plugin_Functions::add_filter( 'get_term_metadata_by_mid', 'wp_check_term_meta_support_prefilter' );
-WP_Plugin_Functions::add_filter( 'update_term_metadata_by_mid', 'wp_check_term_meta_support_prefilter' );
-WP_Plugin_Functions::add_filter( 'delete_term_metadata_by_mid', 'wp_check_term_meta_support_prefilter' );
-WP_Plugin_Functions::add_filter( 'update_term_metadata_cache', 'wp_check_term_meta_support_prefilter' );
+\add_filter( 'get_term_metadata', 'wp_check_term_meta_support_prefilter' );
+\add_filter( 'add_term_metadata', 'wp_check_term_meta_support_prefilter' );
+\add_filter( 'update_term_metadata', 'wp_check_term_meta_support_prefilter' );
+\add_filter( 'delete_term_metadata', 'wp_check_term_meta_support_prefilter' );
+\add_filter( 'get_term_metadata_by_mid', 'wp_check_term_meta_support_prefilter' );
+\add_filter( 'update_term_metadata_by_mid', 'wp_check_term_meta_support_prefilter' );
+\add_filter( 'delete_term_metadata_by_mid', 'wp_check_term_meta_support_prefilter' );
+\add_filter( 'update_term_metadata_cache', 'wp_check_term_meta_support_prefilter' );
 
 // Comment meta.
 WP_Plugin_Functions::add_action( 'added_comment_meta', 'wp_cache_set_comments_last_changed' );
@@ -155,129 +155,129 @@ WP_Plugin_Functions::add_action( 'init', 'wp_create_initial_comment_meta' );
 
 // Places to balance tags on input.
 foreach ( array( 'content_save_pre', 'excerpt_save_pre', 'comment_save_pre', 'pre_comment_content' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'convert_invalid_entities' );
-	WP_Plugin_Functions::add_filter( $filter, 'balanceTags', 50 );
+	\add_filter( $filter, 'convert_invalid_entities' );
+	\add_filter( $filter, 'balanceTags', 50 );
 }
 
 // Format strings for display.
 foreach ( array( 'comment_author', 'term_name', 'link_name', 'link_description', 'link_notes', 'bloginfo', 'wp_title', 'document_title', 'widget_title' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'wptexturize' );
-	WP_Plugin_Functions::add_filter( $filter, 'convert_chars' );
-	WP_Plugin_Functions::add_filter( $filter, 'esc_html' );
+	\add_filter( $filter, 'wptexturize' );
+	\add_filter( $filter, 'convert_chars' );
+	\add_filter( $filter, 'esc_html' );
 }
 
 // Format WordPress.
 foreach ( array( 'the_content', 'the_title', 'wp_title', 'document_title' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'capital_P_dangit', 11 );
+	\add_filter( $filter, 'capital_P_dangit', 11 );
 }
-WP_Plugin_Functions::add_filter( 'comment_text', 'capital_P_dangit', 31 );
+\add_filter( 'comment_text', 'capital_P_dangit', 31 );
 
 // Format titles.
 foreach ( array( 'single_post_title', 'single_cat_title', 'single_tag_title', 'single_month_title', 'nav_menu_attr_title', 'nav_menu_description' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'wptexturize' );
-	WP_Plugin_Functions::add_filter( $filter, 'strip_tags' );
+	\add_filter( $filter, 'wptexturize' );
+	\add_filter( $filter, 'strip_tags' );
 }
 
 // Format text area for display.
 foreach ( array( 'term_description', 'get_the_post_type_description' ) as $filter ) {
-	WP_Plugin_Functions::add_filter( $filter, 'wptexturize' );
-	WP_Plugin_Functions::add_filter( $filter, 'convert_chars' );
-	WP_Plugin_Functions::add_filter( $filter, 'wpautop' );
-	WP_Plugin_Functions::add_filter( $filter, 'shortcode_unautop' );
+	\add_filter( $filter, 'wptexturize' );
+	\add_filter( $filter, 'convert_chars' );
+	\add_filter( $filter, 'wpautop' );
+	\add_filter( $filter, 'shortcode_unautop' );
 }
 
 // Format for RSS.
-WP_Plugin_Functions::add_filter( 'term_name_rss', 'convert_chars' );
+\add_filter( 'term_name_rss', 'convert_chars' );
 
 // Pre save hierarchy.
-WP_Plugin_Functions::add_filter( 'wp_insert_post_parent', 'wp_check_post_hierarchy_for_loops', 10, 2 );
-WP_Plugin_Functions::add_filter( 'wp_update_term_parent', 'wp_check_term_hierarchy_for_loops', 10, 3 );
+\add_filter( 'wp_insert_post_parent', 'wp_check_post_hierarchy_for_loops', 10, 2 );
+\add_filter( 'wp_update_term_parent', 'wp_check_term_hierarchy_for_loops', 10, 3 );
 
 // Display filters.
-WP_Plugin_Functions::add_filter( 'the_title', 'wptexturize' );
-WP_Plugin_Functions::add_filter( 'the_title', 'convert_chars' );
-WP_Plugin_Functions::add_filter( 'the_title', 'trim' );
+\add_filter( 'the_title', 'wptexturize' );
+\add_filter( 'the_title', 'convert_chars' );
+\add_filter( 'the_title', 'trim' );
 
-WP_Plugin_Functions::add_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', 8 ); // BEFORE do_blocks().
-WP_Plugin_Functions::add_filter( 'the_content', 'do_blocks', 9 );
-WP_Plugin_Functions::add_filter( 'the_content', 'wptexturize' );
-WP_Plugin_Functions::add_filter( 'the_content', 'convert_smilies', 20 );
-WP_Plugin_Functions::add_filter( 'the_content', 'wpautop' );
-WP_Plugin_Functions::add_filter( 'the_content', 'shortcode_unautop' );
-WP_Plugin_Functions::add_filter( 'the_content', 'prepend_attachment' );
-WP_Plugin_Functions::add_filter( 'the_content', 'wp_replace_insecure_home_url' );
-WP_Plugin_Functions::add_filter( 'the_content', 'do_shortcode', 11 ); // AFTER wpautop().
-WP_Plugin_Functions::add_filter( 'the_content', 'wp_filter_content_tags', 12 ); // Runs after do_shortcode().
+\add_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', 8 ); // BEFORE do_blocks().
+\add_filter( 'the_content', 'do_blocks', 9 );
+\add_filter( 'the_content', 'wptexturize' );
+\add_filter( 'the_content', 'convert_smilies', 20 );
+\add_filter( 'the_content', 'wpautop' );
+\add_filter( 'the_content', 'shortcode_unautop' );
+\add_filter( 'the_content', 'prepend_attachment' );
+\add_filter( 'the_content', 'wp_replace_insecure_home_url' );
+\add_filter( 'the_content', 'do_shortcode', 11 ); // AFTER wpautop().
+\add_filter( 'the_content', 'wp_filter_content_tags', 12 ); // Runs after do_shortcode().
 
-WP_Plugin_Functions::add_filter( 'the_excerpt', 'wptexturize' );
-WP_Plugin_Functions::add_filter( 'the_excerpt', 'convert_smilies' );
-WP_Plugin_Functions::add_filter( 'the_excerpt', 'convert_chars' );
-WP_Plugin_Functions::add_filter( 'the_excerpt', 'wpautop' );
-WP_Plugin_Functions::add_filter( 'the_excerpt', 'shortcode_unautop' );
-WP_Plugin_Functions::add_filter( 'the_excerpt', 'wp_replace_insecure_home_url' );
-WP_Plugin_Functions::add_filter( 'the_excerpt', 'wp_filter_content_tags', 12 );
-WP_Plugin_Functions::add_filter( 'get_the_excerpt', 'wp_trim_excerpt', 10, 2 );
+\add_filter( 'the_excerpt', 'wptexturize' );
+\add_filter( 'the_excerpt', 'convert_smilies' );
+\add_filter( 'the_excerpt', 'convert_chars' );
+\add_filter( 'the_excerpt', 'wpautop' );
+\add_filter( 'the_excerpt', 'shortcode_unautop' );
+\add_filter( 'the_excerpt', 'wp_replace_insecure_home_url' );
+\add_filter( 'the_excerpt', 'wp_filter_content_tags', 12 );
+\add_filter( 'get_the_excerpt', 'wp_trim_excerpt', 10, 2 );
 
-WP_Plugin_Functions::add_filter( 'the_post_thumbnail_caption', 'wptexturize' );
-WP_Plugin_Functions::add_filter( 'the_post_thumbnail_caption', 'convert_smilies' );
-WP_Plugin_Functions::add_filter( 'the_post_thumbnail_caption', 'convert_chars' );
+\add_filter( 'the_post_thumbnail_caption', 'wptexturize' );
+\add_filter( 'the_post_thumbnail_caption', 'convert_smilies' );
+\add_filter( 'the_post_thumbnail_caption', 'convert_chars' );
 
-WP_Plugin_Functions::add_filter( 'comment_text', 'wptexturize' );
-WP_Plugin_Functions::add_filter( 'comment_text', 'convert_chars' );
-WP_Plugin_Functions::add_filter( 'comment_text', 'make_clickable', 9 );
-WP_Plugin_Functions::add_filter( 'comment_text', 'force_balance_tags', 25 );
-WP_Plugin_Functions::add_filter( 'comment_text', 'convert_smilies', 20 );
-WP_Plugin_Functions::add_filter( 'comment_text', 'wpautop', 30 );
+\add_filter( 'comment_text', 'wptexturize' );
+\add_filter( 'comment_text', 'convert_chars' );
+\add_filter( 'comment_text', 'make_clickable', 9 );
+\add_filter( 'comment_text', 'force_balance_tags', 25 );
+\add_filter( 'comment_text', 'convert_smilies', 20 );
+\add_filter( 'comment_text', 'wpautop', 30 );
 
-WP_Plugin_Functions::add_filter( 'comment_excerpt', 'convert_chars' );
+\add_filter( 'comment_excerpt', 'convert_chars' );
 
-WP_Plugin_Functions::add_filter( 'list_cats', 'wptexturize' );
+\add_filter( 'list_cats', 'wptexturize' );
 
-WP_Plugin_Functions::add_filter( 'wp_sprintf', 'wp_sprintf_l', 10, 2 );
+\add_filter( 'wp_sprintf', 'wp_sprintf_l', 10, 2 );
 
-WP_Plugin_Functions::add_filter( 'widget_text', 'balanceTags' );
-WP_Plugin_Functions::add_filter( 'widget_text_content', 'capital_P_dangit', 11 );
-WP_Plugin_Functions::add_filter( 'widget_text_content', 'wptexturize' );
-WP_Plugin_Functions::add_filter( 'widget_text_content', 'convert_smilies', 20 );
-WP_Plugin_Functions::add_filter( 'widget_text_content', 'wpautop' );
-WP_Plugin_Functions::add_filter( 'widget_text_content', 'shortcode_unautop' );
-WP_Plugin_Functions::add_filter( 'widget_text_content', 'wp_replace_insecure_home_url' );
-WP_Plugin_Functions::add_filter( 'widget_text_content', 'do_shortcode', 11 ); // Runs after wpautop(); note that $post global will be null when shortcodes run.
-WP_Plugin_Functions::add_filter( 'widget_text_content', 'wp_filter_content_tags', 12 ); // Runs after do_shortcode().
+\add_filter( 'widget_text', 'balanceTags' );
+\add_filter( 'widget_text_content', 'capital_P_dangit', 11 );
+\add_filter( 'widget_text_content', 'wptexturize' );
+\add_filter( 'widget_text_content', 'convert_smilies', 20 );
+\add_filter( 'widget_text_content', 'wpautop' );
+\add_filter( 'widget_text_content', 'shortcode_unautop' );
+\add_filter( 'widget_text_content', 'wp_replace_insecure_home_url' );
+\add_filter( 'widget_text_content', 'do_shortcode', 11 ); // Runs after wpautop(); note that $post global will be null when shortcodes run.
+\add_filter( 'widget_text_content', 'wp_filter_content_tags', 12 ); // Runs after do_shortcode().
 
-WP_Plugin_Functions::add_filter( 'widget_block_content', 'do_blocks', 9 );
-WP_Plugin_Functions::add_filter( 'widget_block_content', 'do_shortcode', 11 );
-WP_Plugin_Functions::add_filter( 'widget_block_content', 'wp_filter_content_tags', 12 ); // Runs after do_shortcode().
+\add_filter( 'widget_block_content', 'do_blocks', 9 );
+\add_filter( 'widget_block_content', 'do_shortcode', 11 );
+\add_filter( 'widget_block_content', 'wp_filter_content_tags', 12 ); // Runs after do_shortcode().
 
-WP_Plugin_Functions::add_filter( 'block_type_metadata', 'wp_migrate_old_typography_shape' );
+\add_filter( 'block_type_metadata', 'wp_migrate_old_typography_shape' );
 
-WP_Plugin_Functions::add_filter( 'wp_get_custom_css', 'wp_replace_insecure_home_url' );
+\add_filter( 'wp_get_custom_css', 'wp_replace_insecure_home_url' );
 
 // RSS filters.
-WP_Plugin_Functions::add_filter( 'the_title_rss', 'strip_tags' );
-WP_Plugin_Functions::add_filter( 'the_title_rss', 'ent2ncr', 8 );
-WP_Plugin_Functions::add_filter( 'the_title_rss', 'esc_html' );
-WP_Plugin_Functions::add_filter( 'the_content_rss', 'ent2ncr', 8 );
-WP_Plugin_Functions::add_filter( 'the_content_feed', 'wp_staticize_emoji' );
-WP_Plugin_Functions::add_filter( 'the_content_feed', '_oembed_filter_feed_content' );
-WP_Plugin_Functions::add_filter( 'the_excerpt_rss', 'convert_chars' );
-WP_Plugin_Functions::add_filter( 'the_excerpt_rss', 'ent2ncr', 8 );
-WP_Plugin_Functions::add_filter( 'comment_author_rss', 'ent2ncr', 8 );
-WP_Plugin_Functions::add_filter( 'comment_text_rss', 'ent2ncr', 8 );
-WP_Plugin_Functions::add_filter( 'comment_text_rss', 'esc_html' );
-WP_Plugin_Functions::add_filter( 'comment_text_rss', 'wp_staticize_emoji' );
-WP_Plugin_Functions::add_filter( 'bloginfo_rss', 'ent2ncr', 8 );
-WP_Plugin_Functions::add_filter( 'the_author', 'ent2ncr', 8 );
-WP_Plugin_Functions::add_filter( 'the_guid', 'esc_url' );
+\add_filter( 'the_title_rss', 'strip_tags' );
+\add_filter( 'the_title_rss', 'ent2ncr', 8 );
+\add_filter( 'the_title_rss', 'esc_html' );
+\add_filter( 'the_content_rss', 'ent2ncr', 8 );
+\add_filter( 'the_content_feed', 'wp_staticize_emoji' );
+\add_filter( 'the_content_feed', '_oembed_filter_feed_content' );
+\add_filter( 'the_excerpt_rss', 'convert_chars' );
+\add_filter( 'the_excerpt_rss', 'ent2ncr', 8 );
+\add_filter( 'comment_author_rss', 'ent2ncr', 8 );
+\add_filter( 'comment_text_rss', 'ent2ncr', 8 );
+\add_filter( 'comment_text_rss', 'esc_html' );
+\add_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+\add_filter( 'bloginfo_rss', 'ent2ncr', 8 );
+\add_filter( 'the_author', 'ent2ncr', 8 );
+\add_filter( 'the_guid', 'esc_url' );
 
 // Email filters.
-WP_Plugin_Functions::add_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+\add_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
 
 // Robots filters.
-WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_noindex' );
-WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_noindex_embeds' );
-WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_noindex_search' );
-WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_max_image_preview_large' );
+\add_filter( 'wp_robots', 'wp_robots_noindex' );
+\add_filter( 'wp_robots', 'wp_robots_noindex_embeds' );
+\add_filter( 'wp_robots', 'wp_robots_noindex_search' );
+\add_filter( 'wp_robots', 'wp_robots_max_image_preview_large' );
 
 // Mark site as no longer fresh.
 foreach (
@@ -296,42 +296,42 @@ foreach (
 }
 
 // Misc filters.
-WP_Plugin_Functions::add_filter( 'wp_default_autoload_value', 'wp_filter_default_autoload_value_via_option_size', 5, 4 ); // Allow the value to be overridden at the default priority.
-WP_Plugin_Functions::add_filter( 'option_ping_sites', 'privacy_ping_filter' );
-WP_Plugin_Functions::add_filter( 'option_blog_charset', '_wp_specialchars' ); // IMPORTANT: This must not be wp_specialchars() or esc_html() or it'll cause an infinite loop.
-WP_Plugin_Functions::add_filter( 'option_blog_charset', '_canonical_charset' );
-WP_Plugin_Functions::add_filter( 'option_home', '_config_wp_home' );
-WP_Plugin_Functions::add_filter( 'option_siteurl', '_config_wp_siteurl' );
-WP_Plugin_Functions::add_filter( 'tiny_mce_before_init', '_mce_set_direction' );
-WP_Plugin_Functions::add_filter( 'teeny_mce_before_init', '_mce_set_direction' );
-WP_Plugin_Functions::add_filter( 'pre_kses', 'wp_pre_kses_less_than' );
-WP_Plugin_Functions::add_filter( 'pre_kses', 'wp_pre_kses_block_attributes', 10, 3 );
-WP_Plugin_Functions::add_filter( 'wp_kses_force_legacy_parser', '__return_false' );
-WP_Plugin_Functions::add_filter( 'sanitize_title', 'sanitize_title_with_dashes', 10, 3 );
+\add_filter( 'wp_default_autoload_value', 'wp_filter_default_autoload_value_via_option_size', 5, 4 ); // Allow the value to be overridden at the default priority.
+\add_filter( 'option_ping_sites', 'privacy_ping_filter' );
+\add_filter( 'option_blog_charset', '_wp_specialchars' ); // IMPORTANT: This must not be wp_specialchars() or esc_html() or it'll cause an infinite loop.
+\add_filter( 'option_blog_charset', '_canonical_charset' );
+\add_filter( 'option_home', '_config_wp_home' );
+\add_filter( 'option_siteurl', '_config_wp_siteurl' );
+\add_filter( 'tiny_mce_before_init', '_mce_set_direction' );
+\add_filter( 'teeny_mce_before_init', '_mce_set_direction' );
+\add_filter( 'pre_kses', 'wp_pre_kses_less_than' );
+\add_filter( 'pre_kses', 'wp_pre_kses_block_attributes', 10, 3 );
+\add_filter( 'wp_kses_force_legacy_parser', '__return_false' );
+\add_filter( 'sanitize_title', 'sanitize_title_with_dashes', 10, 3 );
 WP_Plugin_Functions::add_action( 'check_comment_flood', 'check_comment_flood_db', 10, 4 );
-WP_Plugin_Functions::add_filter( 'comment_flood_filter', 'wp_throttle_comment_flood', 10, 3 );
-WP_Plugin_Functions::add_filter( 'pre_comment_content', 'wp_rel_ugc', 15 );
+\add_filter( 'comment_flood_filter', 'wp_throttle_comment_flood', 10, 3 );
+\add_filter( 'pre_comment_content', 'wp_rel_ugc', 15 );
 
 // Note mention chips in comment content: allow `span` through comment kses,
 // then reduce its classes to the mention tokens right after `wp_filter_kses`.
-WP_Plugin_Functions::add_filter( 'wp_kses_allowed_html', '_wp_kses_allow_note_mention_span', 10, 2 );
-WP_Plugin_Functions::add_filter( 'pre_comment_content', '_wp_kses_sanitize_note_mention_classes', 11 );
-WP_Plugin_Functions::add_filter( 'comment_email', 'antispambot' );
-WP_Plugin_Functions::add_filter( 'option_tag_base', '_wp_filter_taxonomy_base' );
-WP_Plugin_Functions::add_filter( 'option_category_base', '_wp_filter_taxonomy_base' );
-WP_Plugin_Functions::add_filter( 'option_wp_random_base', '_wp_filter_taxonomy_base' );
-WP_Plugin_Functions::add_filter( 'the_posts', '_close_comments_for_old_posts', 10, 2 );
-WP_Plugin_Functions::add_filter( 'comments_open', '_close_comments_for_old_post', 10, 2 );
-WP_Plugin_Functions::add_filter( 'pings_open', '_close_comments_for_old_post', 10, 2 );
-WP_Plugin_Functions::add_filter( 'editable_slug', 'urldecode' );
-WP_Plugin_Functions::add_filter( 'editable_slug', 'esc_textarea' );
-WP_Plugin_Functions::add_filter( 'pingback_ping_source_uri', 'pingback_ping_source_uri' );
-WP_Plugin_Functions::add_filter( 'xmlrpc_pingback_error', 'xmlrpc_pingback_error' );
-WP_Plugin_Functions::add_filter( 'title_save_pre', 'trim' );
+\add_filter( 'wp_kses_allowed_html', '_wp_kses_allow_note_mention_span', 10, 2 );
+\add_filter( 'pre_comment_content', '_wp_kses_sanitize_note_mention_classes', 11 );
+\add_filter( 'comment_email', 'antispambot' );
+\add_filter( 'option_tag_base', '_wp_filter_taxonomy_base' );
+\add_filter( 'option_category_base', '_wp_filter_taxonomy_base' );
+\add_filter( 'option_wp_random_base', '_wp_filter_taxonomy_base' );
+\add_filter( 'the_posts', '_close_comments_for_old_posts', 10, 2 );
+\add_filter( 'comments_open', '_close_comments_for_old_post', 10, 2 );
+\add_filter( 'pings_open', '_close_comments_for_old_post', 10, 2 );
+\add_filter( 'editable_slug', 'urldecode' );
+\add_filter( 'editable_slug', 'esc_textarea' );
+\add_filter( 'pingback_ping_source_uri', 'pingback_ping_source_uri' );
+\add_filter( 'xmlrpc_pingback_error', 'xmlrpc_pingback_error' );
+\add_filter( 'title_save_pre', 'trim' );
 
 WP_Plugin_Functions::add_action( 'transition_comment_status', '_clear_modified_cache_on_transition_comment_status', 10, 2 );
 
-WP_Plugin_Functions::add_filter( 'http_request_host_is_external', 'allowed_http_request_hosts', 10, 2 );
+\add_filter( 'http_request_host_is_external', 'allowed_http_request_hosts', 10, 2 );
 
 // REST API filters.
 WP_Plugin_Functions::add_action( 'xmlrpc_rsd_apis', 'rest_output_rsd' );
@@ -344,8 +344,8 @@ WP_Plugin_Functions::add_action( 'auth_cookie_bad_hash', 'rest_cookie_collect_st
 WP_Plugin_Functions::add_action( 'auth_cookie_valid', 'rest_cookie_collect_status' );
 WP_Plugin_Functions::add_action( 'application_password_failed_authentication', 'rest_application_password_collect_status' );
 WP_Plugin_Functions::add_action( 'application_password_did_authenticate', 'rest_application_password_collect_status', 10, 2 );
-WP_Plugin_Functions::add_filter( 'rest_authentication_errors', 'rest_application_password_check_errors', 90 );
-WP_Plugin_Functions::add_filter( 'rest_authentication_errors', 'rest_cookie_check_errors', 100 );
+\add_filter( 'rest_authentication_errors', 'rest_application_password_check_errors', 90 );
+\add_filter( 'rest_authentication_errors', 'rest_cookie_check_errors', 100 );
 
 // Application password notifications.
 WP_Plugin_Functions::add_action( 'wp_create_application_password', 'wp_application_password_created_notification', 10, 2 );
@@ -390,7 +390,7 @@ if (
 	// Unapproved comment preview.
 	( isset( $_GET['unapproved'] ) && isset( $_GET['moderation-hash'] ) )
 ) {
-	WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_no_robots' );
+	\add_filter( 'wp_robots', 'wp_robots_no_robots' );
 }
 
 // Login actions.
@@ -436,7 +436,7 @@ WP_Plugin_Functions::add_action( 'do_all_pings', 'generic_ping', 10, 0 );
 // Disable pings (pingbacks, trackbacks, and ping service notifications) in non-production environments.
 WP_Plugin_Functions::add_action( 'do_all_pings', 'wp_maybe_disable_outgoing_pings_for_environment', 1, 0 );
 WP_Plugin_Functions::add_action( 'pre_trackback_post', 'wp_maybe_disable_trackback_for_environment', 10, 0 );
-WP_Plugin_Functions::add_filter( 'xmlrpc_methods', 'wp_maybe_disable_xmlrpc_pingback_for_environment' );
+\add_filter( 'xmlrpc_methods', 'wp_maybe_disable_xmlrpc_pingback_for_environment' );
 
 WP_Plugin_Functions::add_action( 'do_robots', 'do_robots' );
 WP_Plugin_Functions::add_action( 'do_favicon', 'do_favicon' );
@@ -458,10 +458,10 @@ WP_Plugin_Functions::add_action( 'comment_form', 'wp_comment_form_unfiltered_htm
 // Privacy.
 WP_Plugin_Functions::add_action( 'user_request_action_confirmed', '_wp_privacy_account_request_confirmed' );
 WP_Plugin_Functions::add_action( 'user_request_action_confirmed', '_wp_privacy_send_request_confirmation_notification', 12 ); // After request marked as completed.
-WP_Plugin_Functions::add_filter( 'wp_privacy_personal_data_exporters', 'wp_register_comment_personal_data_exporter' );
-WP_Plugin_Functions::add_filter( 'wp_privacy_personal_data_exporters', 'wp_register_media_personal_data_exporter' );
-WP_Plugin_Functions::add_filter( 'wp_privacy_personal_data_exporters', 'wp_register_user_personal_data_exporter', 1 );
-WP_Plugin_Functions::add_filter( 'wp_privacy_personal_data_erasers', 'wp_register_comment_personal_data_eraser' );
+\add_filter( 'wp_privacy_personal_data_exporters', 'wp_register_comment_personal_data_exporter' );
+\add_filter( 'wp_privacy_personal_data_exporters', 'wp_register_media_personal_data_exporter' );
+\add_filter( 'wp_privacy_personal_data_exporters', 'wp_register_user_personal_data_exporter', 1 );
+\add_filter( 'wp_privacy_personal_data_erasers', 'wp_register_comment_personal_data_eraser' );
 WP_Plugin_Functions::add_action( 'init', 'wp_schedule_delete_old_privacy_export_files' );
 WP_Plugin_Functions::add_action( 'wp_privacy_delete_old_export_files', 'wp_privacy_delete_old_export_files' );
 WP_Plugin_Functions::add_action( 'init', 'wp_schedule_personal_data_cleanup_requests' );
@@ -510,30 +510,30 @@ WP_Plugin_Functions::add_action( 'init', '_show_post_preview' );
 WP_Plugin_Functions::add_action( 'wp_head', 'wp_post_preview_js', 1 );
 
 // Timezone.
-WP_Plugin_Functions::add_filter( 'pre_option_gmt_offset', 'wp_timezone_override_offset' );
+\add_filter( 'pre_option_gmt_offset', 'wp_timezone_override_offset' );
 
 // If the upgrade hasn't run yet, assume link manager is used.
-WP_Plugin_Functions::add_filter( 'default_option_link_manager_enabled', '__return_true' );
+\add_filter( 'default_option_link_manager_enabled', '__return_true' );
 
 // This option no longer exists; tell plugins we always support auto-embedding.
-WP_Plugin_Functions::add_filter( 'pre_option_embed_autourls', '__return_true' );
+\add_filter( 'pre_option_embed_autourls', '__return_true' );
 
 // Default settings for heartbeat.
-WP_Plugin_Functions::add_filter( 'heartbeat_settings', 'wp_heartbeat_settings' );
+\add_filter( 'heartbeat_settings', 'wp_heartbeat_settings' );
 
 // Check if the user is logged out.
 WP_Plugin_Functions::add_action( 'admin_enqueue_scripts', 'wp_auth_check_load' );
-WP_Plugin_Functions::add_filter( 'heartbeat_send', 'wp_auth_check' );
-WP_Plugin_Functions::add_filter( 'heartbeat_nopriv_send', 'wp_auth_check' );
+\add_filter( 'heartbeat_send', 'wp_auth_check' );
+\add_filter( 'heartbeat_nopriv_send', 'wp_auth_check' );
 
 // Default authentication filters.
-WP_Plugin_Functions::add_filter( 'authenticate', 'wp_authenticate_username_password', 20, 3 );
-WP_Plugin_Functions::add_filter( 'authenticate', 'wp_authenticate_email_password', 20, 3 );
-WP_Plugin_Functions::add_filter( 'authenticate', 'wp_authenticate_application_password', 20, 3 );
-WP_Plugin_Functions::add_filter( 'authenticate', 'wp_authenticate_spam_check', 99 );
-WP_Plugin_Functions::add_filter( 'determine_current_user', 'wp_validate_auth_cookie' );
-WP_Plugin_Functions::add_filter( 'determine_current_user', 'wp_validate_logged_in_cookie', 20 );
-WP_Plugin_Functions::add_filter( 'determine_current_user', 'wp_validate_application_password', 20 );
+\add_filter( 'authenticate', 'wp_authenticate_username_password', 20, 3 );
+\add_filter( 'authenticate', 'wp_authenticate_email_password', 20, 3 );
+\add_filter( 'authenticate', 'wp_authenticate_application_password', 20, 3 );
+\add_filter( 'authenticate', 'wp_authenticate_spam_check', 99 );
+\add_filter( 'determine_current_user', 'wp_validate_auth_cookie' );
+\add_filter( 'determine_current_user', 'wp_validate_logged_in_cookie', 20 );
+\add_filter( 'determine_current_user', 'wp_validate_application_password', 20 );
 
 // Split term updates.
 WP_Plugin_Functions::add_action( 'admin_init', '_wp_check_for_scheduled_split_terms' );
@@ -559,7 +559,7 @@ WP_Plugin_Functions::add_action( 'edit_user_created_user', 'wp_send_new_user_not
 WP_Plugin_Functions::add_action( 'init', 'rest_api_init' );
 WP_Plugin_Functions::add_action( 'rest_api_init', 'rest_api_default_filters', 10, 1 );
 WP_Plugin_Functions::add_action( 'rest_api_init', 'register_initial_settings', 10 );
-WP_Plugin_Functions::add_filter( 'rest_pre_update_setting', 'rest_restrict_privacy_policy_page_setting_update', 10, 2 );
+\add_filter( 'rest_pre_update_setting', 'rest_restrict_privacy_policy_page_setting_update', 10, 2 );
 WP_Plugin_Functions::add_action( 'rest_api_init', 'create_initial_rest_routes', 99 );
 WP_Plugin_Functions::add_action( 'parse_request', 'rest_api_loaded' );
 
@@ -612,11 +612,11 @@ WP_Plugin_Functions::add_action( 'wp_trash_post', '_reset_front_page_settings_fo
 WP_Plugin_Functions::add_action( 'change_locale', 'create_initial_post_types' );
 
 // Post Formats.
-WP_Plugin_Functions::add_filter( 'request', '_post_format_request' );
-WP_Plugin_Functions::add_filter( 'term_link', '_post_format_link', 10, 3 );
-WP_Plugin_Functions::add_filter( 'get_post_format', '_post_format_get_term' );
-WP_Plugin_Functions::add_filter( 'get_terms', '_post_format_get_terms', 10, 3 );
-WP_Plugin_Functions::add_filter( 'wp_get_object_terms', '_post_format_wp_get_object_terms' );
+\add_filter( 'request', '_post_format_request' );
+\add_filter( 'term_link', '_post_format_link', 10, 3 );
+\add_filter( 'get_post_format', '_post_format_get_term' );
+\add_filter( 'get_terms', '_post_format_get_terms', 10, 3 );
+\add_filter( 'wp_get_object_terms', '_post_format_wp_get_object_terms' );
 
 // KSES.
 WP_Plugin_Functions::add_action( 'init', 'kses_init' );
@@ -659,7 +659,7 @@ WP_Plugin_Functions::add_action( 'enqueue_block_editor_assets', 'wp_enqueue_bloc
 WP_Plugin_Functions::add_action( 'enqueue_block_editor_assets', 'wp_enqueue_global_styles_css_custom_properties' );
 WP_Plugin_Functions::add_action( 'enqueue_block_editor_assets', '_wp_enqueue_auto_register_blocks' );
 WP_Plugin_Functions::add_action( 'wp_print_scripts', 'wp_just_in_time_script_localization' );
-WP_Plugin_Functions::add_filter( 'print_scripts_array', 'wp_prototype_before_jquery' );
+\add_filter( 'print_scripts_array', 'wp_prototype_before_jquery' );
 WP_Plugin_Functions::add_action( 'customize_controls_print_styles', 'wp_resource_hints', 1 );
 WP_Plugin_Functions::add_action( 'admin_head', 'wp_check_widget_editor_deps' );
 
@@ -672,7 +672,7 @@ WP_Plugin_Functions::add_action( 'wp_enqueue_scripts', 'wp_enqueue_stored_styles
 WP_Plugin_Functions::add_action( 'wp_footer', 'wp_enqueue_stored_styles', 1 );
 
 WP_Plugin_Functions::add_action( 'wp_default_styles', 'wp_default_styles' );
-WP_Plugin_Functions::add_filter( 'style_loader_src', 'wp_style_loader_src', 10, 2 );
+\add_filter( 'style_loader_src', 'wp_style_loader_src', 10, 2 );
 
 WP_Plugin_Functions::add_action( 'wp_head', 'wp_enqueue_img_auto_sizes_contain_css_fix', 0 ); // Must run before wp_print_auto_sizes_contain_css_fix().
 WP_Plugin_Functions::add_action( 'wp_head', 'wp_print_auto_sizes_contain_css_fix', 1 ); // Retained for backwards-compatibility. Unhooked by wp_enqueue_img_auto_sizes_contain_css_fix().
@@ -686,14 +686,14 @@ WP_Plugin_Functions::add_action( 'wp_footer', 'wp_maybe_inline_styles', 1 ); // 
 // Footnotes Block.
 WP_Plugin_Functions::add_action( 'init', '_wp_footnotes_kses_init' );
 WP_Plugin_Functions::add_action( 'set_current_user', '_wp_footnotes_kses_init' );
-WP_Plugin_Functions::add_filter( 'force_filtered_html_on_import', '_wp_footnotes_force_filtered_html_on_import_filter', 999 );
+\add_filter( 'force_filtered_html_on_import', '_wp_footnotes_force_filtered_html_on_import_filter', 999 );
 
 /*
  * Disable "Post Attributes" for wp_navigation post type. The attributes are
  * also conditionally enabled when a site has custom templates. Block Theme
  * templates can be available for every post type.
  */
-WP_Plugin_Functions::add_filter( 'theme_wp_navigation_templates', '__return_empty_array' );
+\add_filter( 'theme_wp_navigation_templates', '__return_empty_array' );
 
 // Taxonomy.
 WP_Plugin_Functions::add_action( 'init', 'create_initial_taxonomies', 0 ); // Highest priority.
@@ -707,7 +707,7 @@ WP_Plugin_Functions::add_action( 'template_redirect', 'wp_redirect_admin_locatio
 WP_Plugin_Functions::add_action( 'wp_playlist_scripts', 'wp_playlist_scripts' );
 WP_Plugin_Functions::add_action( 'customize_controls_enqueue_scripts', 'wp_plupload_default_settings' );
 WP_Plugin_Functions::add_action( 'plugins_loaded', '_wp_add_additional_image_sizes', 0 );
-WP_Plugin_Functions::add_filter( 'plupload_default_settings', 'wp_show_heic_upload_error' );
+\add_filter( 'plupload_default_settings', 'wp_show_heic_upload_error' );
 WP_Plugin_Functions::add_action( 'delete_attachment', '_wp_delete_edit_root_attachment_id' );
 
 // Client-side media processing.
@@ -720,8 +720,8 @@ WP_Plugin_Functions::add_action( 'load-widgets.php', 'wp_set_up_cross_origin_iso
 WP_Plugin_Functions::add_action( 'load-upload.php', 'wp_set_up_cross_origin_isolation' );
 WP_Plugin_Functions::add_action( 'load-media-new.php', 'wp_set_up_cross_origin_isolation' );
 // Nav menu.
-WP_Plugin_Functions::add_filter( 'nav_menu_item_id', '_nav_menu_item_id_use_once', 10, 2 );
-WP_Plugin_Functions::add_filter( 'nav_menu_css_class', 'wp_nav_menu_remove_menu_item_has_children_class', 10, 4 );
+\add_filter( 'nav_menu_item_id', '_nav_menu_item_id_use_once', 10, 2 );
+\add_filter( 'nav_menu_css_class', 'wp_nav_menu_remove_menu_item_has_children_class', 10, 4 );
 
 // Widgets.
 WP_Plugin_Functions::add_action( 'after_setup_theme', 'wp_setup_widgets_block_editor', 1 );
@@ -744,17 +744,17 @@ WP_Plugin_Functions::add_action( 'in_admin_header', 'wp_admin_bar_render', 0 );
 
 // Former admin filters that can also be hooked on the front end.
 WP_Plugin_Functions::add_action( 'media_buttons', 'media_buttons' );
-WP_Plugin_Functions::add_filter( 'image_send_to_editor', 'image_add_caption', 20, 8 );
-WP_Plugin_Functions::add_filter( 'media_send_to_editor', 'image_media_send_to_editor', 10, 3 );
+\add_filter( 'image_send_to_editor', 'image_add_caption', 20, 8 );
+\add_filter( 'media_send_to_editor', 'image_media_send_to_editor', 10, 3 );
 
 // Embeds.
 WP_Plugin_Functions::add_action( 'rest_api_init', 'wp_oembed_register_route' );
-WP_Plugin_Functions::add_filter( 'rest_pre_serve_request', '_oembed_rest_pre_serve_request', 10, 4 );
+\add_filter( 'rest_pre_serve_request', '_oembed_rest_pre_serve_request', 10, 4 );
 
 WP_Plugin_Functions::add_action( 'wp_head', 'wp_oembed_add_discovery_links', 4 ); // Printed after feed_links() and feed_links_extra().
 WP_Plugin_Functions::add_action( 'wp_head', 'wp_oembed_add_discovery_links' ); // Unhooked the first time that wp_oembed_add_discovery_links() runs for back-compat.
 WP_Plugin_Functions::add_action( 'wp_head', 'wp_oembed_add_host_js' ); // Back-compat for sites disabling oEmbed host JS by removing action.
-WP_Plugin_Functions::add_filter( 'embed_oembed_html', 'wp_maybe_enqueue_oembed_host_js' );
+\add_filter( 'embed_oembed_html', 'wp_maybe_enqueue_oembed_host_js' );
 
 WP_Plugin_Functions::add_action( 'embed_head', 'enqueue_embed_scripts', 1 );
 WP_Plugin_Functions::add_action( 'embed_head', 'print_emoji_detection_script' );
@@ -774,26 +774,26 @@ WP_Plugin_Functions::add_action( 'embed_footer', 'print_embed_sharing_dialog' );
 WP_Plugin_Functions::add_action( 'embed_footer', 'print_embed_scripts' );
 WP_Plugin_Functions::add_action( 'embed_footer', 'wp_print_footer_scripts', 20 );
 
-WP_Plugin_Functions::add_filter( 'excerpt_more', 'wp_embed_excerpt_more', 20 );
-WP_Plugin_Functions::add_filter( 'the_excerpt_embed', 'wptexturize' );
-WP_Plugin_Functions::add_filter( 'the_excerpt_embed', 'convert_chars' );
-WP_Plugin_Functions::add_filter( 'the_excerpt_embed', 'wpautop' );
-WP_Plugin_Functions::add_filter( 'the_excerpt_embed', 'shortcode_unautop' );
-WP_Plugin_Functions::add_filter( 'the_excerpt_embed', 'wp_embed_excerpt_attachment' );
+\add_filter( 'excerpt_more', 'wp_embed_excerpt_more', 20 );
+\add_filter( 'the_excerpt_embed', 'wptexturize' );
+\add_filter( 'the_excerpt_embed', 'convert_chars' );
+\add_filter( 'the_excerpt_embed', 'wpautop' );
+\add_filter( 'the_excerpt_embed', 'shortcode_unautop' );
+\add_filter( 'the_excerpt_embed', 'wp_embed_excerpt_attachment' );
 
-WP_Plugin_Functions::add_filter( 'oembed_dataparse', 'wp_filter_oembed_iframe_title_attribute', 5, 3 );
-WP_Plugin_Functions::add_filter( 'oembed_dataparse', 'wp_filter_oembed_result', 10, 3 );
-WP_Plugin_Functions::add_filter( 'oembed_response_data', 'get_oembed_response_data_rich', 10, 4 );
-WP_Plugin_Functions::add_filter( 'pre_oembed_result', 'wp_filter_pre_oembed_result', 10, 3 );
+\add_filter( 'oembed_dataparse', 'wp_filter_oembed_iframe_title_attribute', 5, 3 );
+\add_filter( 'oembed_dataparse', 'wp_filter_oembed_result', 10, 3 );
+\add_filter( 'oembed_response_data', 'get_oembed_response_data_rich', 10, 4 );
+\add_filter( 'pre_oembed_result', 'wp_filter_pre_oembed_result', 10, 3 );
 
 // Capabilities.
-WP_Plugin_Functions::add_filter( 'user_has_cap', 'wp_maybe_grant_install_languages_cap', 1 );
-WP_Plugin_Functions::add_filter( 'user_has_cap', 'wp_maybe_grant_resume_extensions_caps', 1 );
-WP_Plugin_Functions::add_filter( 'user_has_cap', 'wp_maybe_grant_site_health_caps', 1, 4 );
+\add_filter( 'user_has_cap', 'wp_maybe_grant_install_languages_cap', 1 );
+\add_filter( 'user_has_cap', 'wp_maybe_grant_resume_extensions_caps', 1 );
+\add_filter( 'user_has_cap', 'wp_maybe_grant_site_health_caps', 1, 4 );
 
 // Block templates post type and rendering.
-WP_Plugin_Functions::add_filter( 'render_block_context', '_block_template_render_without_post_block_context' );
-WP_Plugin_Functions::add_filter( 'pre_wp_unique_post_slug', 'wp_filter_wp_template_unique_post_slug', 10, 5 );
+\add_filter( 'render_block_context', '_block_template_render_without_post_block_context' );
+\add_filter( 'pre_wp_unique_post_slug', 'wp_filter_wp_template_unique_post_slug', 10, 5 );
 WP_Plugin_Functions::add_action( 'save_post_wp_template_part', 'wp_set_unique_slug_on_create_template_part' );
 WP_Plugin_Functions::add_action( 'wp_enqueue_scripts', 'wp_enqueue_block_template_skip_link' );
 WP_Plugin_Functions::add_action( 'wp_footer', 'the_block_template_skip_link' ); // Retained for backwards-compatibility. Unhooked by wp_enqueue_block_template_skip_link().
@@ -801,13 +801,13 @@ WP_Plugin_Functions::add_action( 'after_setup_theme', 'wp_enable_block_templates
 WP_Plugin_Functions::add_action( 'wp_loaded', '_add_template_loader_filters' );
 
 // wp_navigation post type.
-WP_Plugin_Functions::add_filter( 'rest_wp_navigation_item_schema', array( 'WP_Navigation_Fallback', 'update_wp_navigation_post_schema' ) );
+\add_filter( 'rest_wp_navigation_item_schema', array( 'WP_Navigation_Fallback', 'update_wp_navigation_post_schema' ) );
 
 // Fluid typography.
-WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_typography_support', 10, 2 );
+\add_filter( 'render_block', 'wp_render_typography_support', 10, 2 );
 
 // Inline note markers.
-WP_Plugin_Functions::add_filter( 'render_block', 'wp_strip_inline_note_markers' );
+\add_filter( 'render_block', 'wp_strip_inline_note_markers' );
 
 // User preferences.
 WP_Plugin_Functions::add_action( 'init', 'wp_register_persisted_preferences_meta' );
@@ -816,7 +816,7 @@ WP_Plugin_Functions::add_action( 'init', 'wp_register_persisted_preferences_meta
 WP_Plugin_Functions::add_action( 'init', 'wp_create_initial_post_meta' );
 
 // Include revisioned meta when considering whether a post revision has changed.
-WP_Plugin_Functions::add_filter( 'wp_save_post_revision_post_has_changed', 'wp_check_revisioned_meta_fields_have_changed', 10, 3 );
+\add_filter( 'wp_save_post_revision_post_has_changed', 'wp_check_revisioned_meta_fields_have_changed', 10, 3 );
 
 // Save revisioned post meta immediately after a revision is saved
 WP_Plugin_Functions::add_action( '_wp_put_post_revision', 'wp_save_revisioned_meta_fields', 10, 2 );
@@ -838,28 +838,28 @@ WP_Plugin_Functions::add_action( 'init', '_wp_register_default_icon_collections'
 WP_Plugin_Functions::add_action( 'init', '_wp_register_default_icons' );
 
 // Add ignoredHookedBlocks metadata attribute to the template and template part post types.
-WP_Plugin_Functions::add_filter( 'rest_pre_insert_wp_template', 'inject_ignored_hooked_blocks_metadata_attributes' );
-WP_Plugin_Functions::add_filter( 'rest_pre_insert_wp_template_part', 'inject_ignored_hooked_blocks_metadata_attributes' );
+\add_filter( 'rest_pre_insert_wp_template', 'inject_ignored_hooked_blocks_metadata_attributes' );
+\add_filter( 'rest_pre_insert_wp_template_part', 'inject_ignored_hooked_blocks_metadata_attributes' );
 
 // View Config API.
 foreach ( array( 'page', 'wp_block', 'wp_template_part', 'wp_template', 'attachment' ) as $post_type ) {
 	// Base definitions run before the default priority, so third-party
 	// callbacks registered at the default compose on top of them
 	// regardless of registration order.
-	WP_Plugin_Functions::add_filter(
+	\add_filter(
 		"get_entity_view_config_posttype_{$post_type}",
 		"_wp_get_entity_view_config_posttype_{$post_type}",
 		5
 	);
 }
-WP_Plugin_Functions::add_filter( 'get_entity_view_config_root_site', '_wp_get_entity_view_config_root_site', 5 );
+\add_filter( 'get_entity_view_config_root_site', '_wp_get_entity_view_config_root_site', 5 );
 
 // Entity Actions API.
 WP_Plugin_Functions::add_action( 'admin_footer', '_wp_add_entity_action_modules_to_editor_script', 10, 0 );
-WP_Plugin_Functions::add_filter( 'block_editor_rest_api_preload_paths', '_wp_preload_entity_actions', 10, 2 );
+\add_filter( 'block_editor_rest_api_preload_paths', '_wp_preload_entity_actions', 10, 2 );
 
 // Entity Fields API.
 WP_Plugin_Functions::add_action( 'admin_footer', '_wp_add_entity_field_modules_to_editor_script', 10, 0 );
-WP_Plugin_Functions::add_filter( 'block_editor_rest_api_preload_paths', '_wp_preload_entity_fields', 10, 2 );
+\add_filter( 'block_editor_rest_api_preload_paths', '_wp_preload_entity_fields', 10, 2 );
 
 unset( $filter, $action, $post_type );

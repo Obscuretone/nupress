@@ -387,7 +387,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Filter query clauses to include filenames.
 		if ( isset( $query_args['s'] ) ) {
-			WP_Plugin_Functions::add_filter( 'wp_allow_query_attachment_by_filename', '__return_true' );
+			\add_filter( 'wp_allow_query_attachment_by_filename', '__return_true' );
 		}
 
 		return $query_args;
@@ -541,20 +541,20 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Handle generate_sub_sizes parameter.
 		if ( false === $request['generate_sub_sizes'] ) {
-			WP_Plugin_Functions::add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 100 );
-			WP_Plugin_Functions::add_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
+			\add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 100 );
+			\add_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
 			// Disable server-side EXIF rotation so the client can handle it.
 			// This preserves the original orientation value in the metadata.
-			WP_Plugin_Functions::add_filter( 'wp_image_maybe_exif_rotate', '__return_false', 100 );
+			\add_filter( 'wp_image_maybe_exif_rotate', '__return_false', 100 );
 			// Disable server-side "big image" downscaling; the client supplies its
 			// own scaled version via the sideload endpoint. Scaling here would
 			// create a conflicting "-scaled" file and orphan the full-size upload.
-			WP_Plugin_Functions::add_filter( 'big_image_size_threshold', '__return_false', 100 );
+			\add_filter( 'big_image_size_threshold', '__return_false', 100 );
 		}
 
 		// Handle convert_format parameter.
 		if ( false === $request['convert_format'] ) {
-			WP_Plugin_Functions::add_filter( 'image_editor_output_format', '__return_empty_array', 100 );
+			\add_filter( 'image_editor_output_format', '__return_empty_array', 100 );
 		}
 
 		$insert = $this->insert_attachment( $request );
@@ -721,13 +721,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		};
 
 		if ( $max_size > 0 ) {
-			WP_Plugin_Functions::add_filter( 'http_request_args', $limit_response_size );
+			\add_filter( 'http_request_args', $limit_response_size );
 		}
 
 		$tmp_file = WP_Admin_File_Functions::download_url( $url );
 
 		if ( $max_size > 0 ) {
-			WP_Plugin_Functions::remove_filter( 'http_request_args', $limit_response_size );
+			\remove_filter( 'http_request_args', $limit_response_size );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $tmp_file ) ) {
@@ -796,11 +796,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @since 7.1.0
 	 */
 	private function remove_client_side_media_processing_filters(): void {
-		WP_Plugin_Functions::remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 100 );
-		WP_Plugin_Functions::remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
-		WP_Plugin_Functions::remove_filter( 'wp_image_maybe_exif_rotate', '__return_false', 100 );
-		WP_Plugin_Functions::remove_filter( 'image_editor_output_format', '__return_empty_array', 100 );
-		WP_Plugin_Functions::remove_filter( 'big_image_size_threshold', '__return_false', 100 );
+		\remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 100 );
+		\remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
+		\remove_filter( 'wp_image_maybe_exif_rotate', '__return_false', 100 );
+		\remove_filter( 'image_editor_output_format', '__return_empty_array', 100 );
+		\remove_filter( 'big_image_size_threshold', '__return_false', 100 );
 	}
 
 	/**
@@ -1562,7 +1562,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				);
 
 				// The filter might have been added by ::create_item().
-				WP_Plugin_Functions::remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
+				\remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
 
 				/** This filter is documented in wp-admin/includes/image.php */
 				$fallback_sizes = apply_filters( 'fallback_intermediate_image_sizes', $fallback_sizes, $metadata );
@@ -2878,13 +2878,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				return is_string( $filetypes ) ? $filetypes . ' ' . str_replace( '|', ' ', $output_extensions ) : $filetypes;
 			};
 
-			WP_Plugin_Functions::add_filter( 'site_option_upload_filetypes', $filter_filetypes );
-			WP_Plugin_Functions::add_filter( 'default_site_option_upload_filetypes', $filter_filetypes );
+			\add_filter( 'site_option_upload_filetypes', $filter_filetypes );
+			\add_filter( 'default_site_option_upload_filetypes', $filter_filetypes );
 		}
 
 		if ( false === $request['convert_format'] ) {
 			// Prevent image conversion as that is done client-side.
-			WP_Plugin_Functions::add_filter( 'image_editor_output_format', '__return_empty_array', 100 );
+			\add_filter( 'image_editor_output_format', '__return_empty_array', 100 );
 		}
 
 		// Get the file via $_FILES or raw data.
@@ -2902,7 +2902,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			return self::filter_wp_unique_filename( $filename, $dir, $number, $attachment_filename );
 		};
 
-		WP_Plugin_Functions::add_filter( 'wp_unique_filename', $filter_filename, 10, 6 );
+		\add_filter( 'wp_unique_filename', $filter_filename, 10, 6 );
 
 		// Pin the upload to the attachment's own directory, rather than deriving
 		// it from the parent post's date as media_handle_upload() does for a
@@ -2921,7 +2921,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			return $uploads;
 		};
 
-		WP_Plugin_Functions::add_filter( 'upload_dir', $filter_upload_dir, 100 );
+		\add_filter( 'upload_dir', $filter_upload_dir, 100 );
 
 		if ( ! empty( $files ) ) {
 			$file = $this->upload_from_file( $files, $headers );
@@ -2929,13 +2929,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$file = $this->upload_from_data( $request->get_body(), $headers );
 		}
 
-		WP_Plugin_Functions::remove_filter( 'wp_unique_filename', $filter_filename );
-		WP_Plugin_Functions::remove_filter( 'image_editor_output_format', '__return_empty_array', 100 );
-		WP_Plugin_Functions::remove_filter( 'upload_dir', $filter_upload_dir, 100 );
+		\remove_filter( 'wp_unique_filename', $filter_filename );
+		\remove_filter( 'image_editor_output_format', '__return_empty_array', 100 );
+		\remove_filter( 'upload_dir', $filter_upload_dir, 100 );
 
 		if ( null !== $filter_filetypes ) {
-			WP_Plugin_Functions::remove_filter( 'site_option_upload_filetypes', $filter_filetypes );
-			WP_Plugin_Functions::remove_filter( 'default_site_option_upload_filetypes', $filter_filetypes );
+			\remove_filter( 'site_option_upload_filetypes', $filter_filetypes );
+			\remove_filter( 'default_site_option_upload_filetypes', $filter_filetypes );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $file ) ) {

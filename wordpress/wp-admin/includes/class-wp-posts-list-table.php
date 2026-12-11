@@ -798,7 +798,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$posts = $wp_query->posts;
 		}
 
-		WP_Plugin_Functions::add_filter( 'the_title', 'esc_html' );
+		\add_filter( 'the_title', 'esc_html' );
 
 		if ( $this->hierarchical_display ) {
 			$this->_display_rows_hierarchical( $posts, $this->get_pagenum(), $per_page );

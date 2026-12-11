@@ -107,12 +107,12 @@ class WP_Blocks_Image_Functions {
 			 * if the way the blocks are rendered changes, or if a new kind of filter is
 			 * introduced.
 			 */
-			WP_Plugin_Functions::add_filter( 'render_block_core/image', 'block_core_image_render_lightbox', 15, 3 );
+			\add_filter( 'render_block_core/image', 'block_core_image_render_lightbox', 15, 3 );
 		} else {
 			/*
 			 * Remove the filter if previously added by other Image blocks.
 			 */
-			WP_Plugin_Functions::remove_filter( 'render_block_core/image', 'block_core_image_render_lightbox', 15 );
+			\remove_filter( 'render_block_core/image', 'block_core_image_render_lightbox', 15 );
 		}
 
 		$output = $processor->get_updated_html();

@@ -362,7 +362,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			'users'       => __( 'Users' ),
 		);
 
-		if ( WP_Plugin_Functions::has_filter( 'wpmublogsaction' ) ) {
+		if ( \has_filter( 'wpmublogsaction' ) ) {
 			$sites_columns['plugins'] = __( 'Actions' );
 		}
 
@@ -536,7 +536,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 * @param array $blog Current site.
 	 */
 	public function column_plugins( $blog ) {
-		if ( WP_Plugin_Functions::has_filter( 'wpmublogsaction' ) ) {
+		if ( \has_filter( 'wpmublogsaction' ) ) {
 			/**
 			 * Fires inside the auxiliary 'Actions' column of the Sites list table.
 			 *

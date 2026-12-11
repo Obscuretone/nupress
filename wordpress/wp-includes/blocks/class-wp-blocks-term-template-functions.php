@@ -83,13 +83,13 @@ class WP_Blocks_Term_Template_Functions {
 			};
 
 			// Use an early priority to so that other 'render_block_context' filters have access to the values.
-			WP_Plugin_Functions::add_filter( 'render_block_context', $filter_block_context, 1 );
+			\add_filter( 'render_block_context', $filter_block_context, 1 );
 
 			// Render the inner blocks of the Term Template block with `dynamic` set to `false` to prevent calling
 			// `render_callback` and ensure that no wrapper markup is included.
 			$block_content = ( new WP_Block( $block_instance ) )->render( array( 'dynamic' => false ) );
 
-			WP_Plugin_Functions::remove_filter( 'render_block_context', $filter_block_context, 1 );
+			\remove_filter( 'render_block_context', $filter_block_context, 1 );
 
 			// Wrap the render inner blocks in a `li` element with the appropriate term classes.
 			$term_classes = "wp-block-term term-{$term->term_id} {$term->taxonomy} taxonomy-{$term->taxonomy}";

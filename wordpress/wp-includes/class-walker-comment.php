@@ -186,7 +186,7 @@ class Walker_Comment extends Walker {
 		}
 
 		if ( 'comment' === $comment->comment_type ) {
-			WP_Plugin_Functions::add_filter( 'comment_text', array( $this, 'filter_comment_text' ), 40, 2 );
+			\add_filter( 'comment_text', array( $this, 'filter_comment_text' ), 40, 2 );
 		}
 
 		if ( ( 'pingback' === $comment->comment_type || 'trackback' === $comment->comment_type ) && $args['short_ping'] ) {
@@ -204,7 +204,7 @@ class Walker_Comment extends Walker {
 		}
 
 		if ( 'comment' === $comment->comment_type ) {
-			WP_Plugin_Functions::remove_filter( 'comment_text', array( $this, 'filter_comment_text' ), 40 );
+			\remove_filter( 'comment_text', array( $this, 'filter_comment_text' ), 40 );
 		}
 	}
 

@@ -128,7 +128,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		$this->init();
 		$this->install_strings();
 
-		WP_Plugin_Functions::add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+		\add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 
 		if ( $parsed_args['clear_update_cache'] ) {
 			// Clear cache so wp_update_plugins() knows about the new plugin.
@@ -149,7 +149,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		);
 
 		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9 );
-		WP_Plugin_Functions::remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+		\remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 
 		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) ) {
 			return $this->result;
@@ -213,10 +213,10 @@ class Plugin_Upgrader extends WP_Upgrader {
 		// Get the URL to the zip file.
 		$upgrade_data = $current->response[ $plugin ];
 
-		WP_Plugin_Functions::add_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ), 10, 2 );
-		WP_Plugin_Functions::add_filter( 'upgrader_pre_install', array( $this, 'active_before' ), 10, 2 );
-		WP_Plugin_Functions::add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
-		WP_Plugin_Functions::add_filter( 'upgrader_post_install', array( $this, 'active_after' ), 10, 2 );
+		\add_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ), 10, 2 );
+		\add_filter( 'upgrader_pre_install', array( $this, 'active_before' ), 10, 2 );
+		\add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
+		\add_filter( 'upgrader_post_install', array( $this, 'active_after' ), 10, 2 );
 		/*
 		 * There's a Trac ticket to move up the directory for zips which are made a bit differently, useful for non-.org plugins.
 		 * 'source_selection' => array( $this, 'source_selection' ),
@@ -247,10 +247,10 @@ class Plugin_Upgrader extends WP_Upgrader {
 
 		// Cleanup our hooks, in case something else does an upgrade on this connection.
 		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9 );
-		WP_Plugin_Functions::remove_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ) );
-		WP_Plugin_Functions::remove_filter( 'upgrader_pre_install', array( $this, 'active_before' ) );
-		WP_Plugin_Functions::remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ) );
-		WP_Plugin_Functions::remove_filter( 'upgrader_post_install', array( $this, 'active_after' ) );
+		\remove_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ) );
+		\remove_filter( 'upgrader_pre_install', array( $this, 'active_before' ) );
+		\remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ) );
+		\remove_filter( 'upgrader_post_install', array( $this, 'active_after' ) );
 
 		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) ) {
 			return $this->result;
@@ -301,7 +301,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 
 		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
-		WP_Plugin_Functions::add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
+		\add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
 
 		$this->skin->header();
 
@@ -379,7 +379,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 				$this->skin->error( $result );
 				$this->skin->after();
 			} else {
-				WP_Plugin_Functions::add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+				\add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 				$result = $this->run(
 					array(
 						'package'           => $upgrade_data->package,
@@ -397,7 +397,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 						),
 					)
 				);
-				WP_Plugin_Functions::remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+				\remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 			}
 
 			$results[ $plugin ] = $result;
@@ -430,7 +430,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		$this->skin->footer();
 
 		// Cleanup our hooks, in case something else does an upgrade on this connection.
-		WP_Plugin_Functions::remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ) );
+		\remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ) );
 
 		/*
 		 * Ensure any future auto-update failures trigger a failure email by removing

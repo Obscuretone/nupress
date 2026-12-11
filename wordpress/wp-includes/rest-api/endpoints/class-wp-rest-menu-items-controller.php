@@ -523,16 +523,16 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.rendered', $fields ) ) {
-			WP_Plugin_Functions::add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			WP_Plugin_Functions::add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			\add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			\add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 
 			/** This filter is documented in wp-includes/post-template.php */
 			$title = apply_filters( 'the_title', $menu_item->title, $menu_item->ID );
 
 			$data['title']['rendered'] = $title;
 
-			WP_Plugin_Functions::remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			WP_Plugin_Functions::remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			\remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			\remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 		}
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'status', $fields ) ) {

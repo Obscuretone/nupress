@@ -1957,7 +1957,7 @@ class WP_Query {
 		 * @param bool $allow_query_attachment_by_filename Whether or not to include filenames.
 		 */
 		$this->allow_query_attachment_by_filename = apply_filters( 'wp_allow_query_attachment_by_filename', false );
-		WP_Plugin_Functions::remove_all_filters( 'wp_allow_query_attachment_by_filename' );
+		\remove_all_filters( 'wp_allow_query_attachment_by_filename' );
 
 		// Parse meta query.
 		$this->meta_query = new WP_Meta_Query();

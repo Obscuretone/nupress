@@ -9,7 +9,7 @@ class WP_MS_Default_Constants_Functions {
 	/** @see ms_upload_constants() */
 	public static function ms_upload_constants() {
 		// This filter is attached in ms-default-filters.php but that file is not included during SHORTINIT.
-		WP_Plugin_Functions::add_filter( 'default_site_option_ms_files_rewriting', '__return_true' );
+		\add_filter( 'default_site_option_ms_files_rewriting', '__return_true' );
 
 		if ( ! WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) ) {
 			return;

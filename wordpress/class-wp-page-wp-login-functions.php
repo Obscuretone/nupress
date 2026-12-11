@@ -15,7 +15,7 @@ class WP_Page_Wp_Login_Functions {
 		}
 
 		// Don't index any of these forms.
-		WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_sensitive_page' );
+		\add_filter( 'wp_robots', 'wp_robots_sensitive_page' );
 		WP_Plugin_Functions::add_action( 'login_head', 'wp_strict_cross_origin_referrer' );
 
 		WP_Plugin_Functions::add_action( 'login_head', 'wp_login_viewport_meta' );

@@ -21,7 +21,7 @@ if ( isset( $_GET['tab'] ) && 'policyguide' === $_GET['tab'] ) {
 // Used in the HTML title tag.
 $title = __( 'Privacy' );
 
-WP_Plugin_Functions::add_filter(
+\add_filter(
 	'admin_body_class',
 	static function ( $body_class ) {
 		$body_class .= ' privacy-settings ';

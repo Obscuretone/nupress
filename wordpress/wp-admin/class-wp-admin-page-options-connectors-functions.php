@@ -25,7 +25,7 @@ class WP_Admin_Page_Options_Connectors_Functions {
 			}
 			// core-data's plugin entity uses the basename with `.php` stripped
 			// as the record key (see routes/connectors-home/use-connector-plugin.ts).
-			$basename        = preg_replace( '/\.php$/', '', WP_Plugin_Functions::plugin_basename( $connector_data['plugin']['file'] ) );
+			$basename        = preg_replace( '/\.php$/', '', \plugin_basename( $connector_data['plugin']['file'] ) );
 			$preload_paths[] = '/wp/v2/plugins/' . $basename . '?context=edit';
 		}
 

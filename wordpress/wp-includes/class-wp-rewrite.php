@@ -1684,7 +1684,7 @@ class WP_Rewrite {
 
 		$this->rewrite_rules();
 
-		if ( ! WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+		if ( ! \did_action( 'wp_loaded' ) ) {
 			/*
 			 * It is not safe to save the results right now, as the rules may be partial.
 			 * Need to give all rules the chance to register.
@@ -2046,7 +2046,7 @@ class WP_Rewrite {
 		static $do_hard_later = null;
 
 		// Prevent this action from running before everyone has registered their rewrites.
-		if ( ! WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+		if ( ! \did_action( 'wp_loaded' ) ) {
 			WP_Plugin_Functions::add_action( 'wp_loaded', array( $this, 'flush_rules' ) );
 			$do_hard_later = ( isset( $do_hard_later ) ) ? $do_hard_later || $hard : $hard;
 			return;

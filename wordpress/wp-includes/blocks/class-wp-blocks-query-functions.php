@@ -104,14 +104,14 @@ class WP_Blocks_Query_Functions {
 					array_pop( $enhanced_query_stack );
 
 					if ( empty( $enhanced_query_stack ) ) {
-						WP_Plugin_Functions::remove_filter( 'render_block_core/query', $render_query_callback );
+						\remove_filter( 'render_block_core/query', $render_query_callback );
 						$render_query_callback = null;
 					}
 
 					return $content;
 				};
 
-				WP_Plugin_Functions::add_filter( 'render_block_core/query', $render_query_callback, 10, 2 );
+				\add_filter( 'render_block_core/query', $render_query_callback, 10, 2 );
 			}
 		} elseif (
 			! empty( $enhanced_query_stack ) &&

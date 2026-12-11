@@ -341,7 +341,7 @@ class WP_Update_Functions {
 		$doing_cron = WP_Load_Functions::wp_doing_cron();
 
 		// Check for update on a different schedule, depending on the page.
-		switch ( WP_Plugin_Functions::current_filter() ) {
+		switch ( \current_filter() ) {
 			case 'upgrader_process_complete':
 				$timeout = 0;
 				break;
@@ -937,7 +937,7 @@ class WP_Update_Functions {
 		$doing_cron = WP_Load_Functions::wp_doing_cron();
 
 		// Check for update on a different schedule, depending on the page.
-		switch ( WP_Plugin_Functions::current_filter() ) {
+		switch ( \current_filter() ) {
 			case 'upgrader_process_complete':
 				$timeout = 0;
 				break;

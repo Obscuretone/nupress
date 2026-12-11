@@ -131,11 +131,11 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 
 		if ( in_array( WP_REST_Search_Controller::PROP_TITLE, $fields, true ) ) {
 			if ( \post_type_supports( $post->post_type, 'title' ) ) {
-				WP_Plugin_Functions::add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-				WP_Plugin_Functions::add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+				\add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+				\add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 				$data[ WP_REST_Search_Controller::PROP_TITLE ] = WP_Post_Template_Functions::get_the_title( $post->ID );
-				WP_Plugin_Functions::remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-				WP_Plugin_Functions::remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+				\remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+				\remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 			} else {
 				$data[ WP_REST_Search_Controller::PROP_TITLE ] = '';
 			}

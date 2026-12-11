@@ -101,7 +101,7 @@ final class WP_Customize_Widgets {
 		$this->manager = $manager;
 
 		// See https://github.com/xwp/wp-customize-snapshots/blob/962586659688a5b1fd9ae93618b7ce2d4e7a421c/php/class-customize-snapshot-manager.php#L420-L449
-		WP_Plugin_Functions::add_filter( 'customize_dynamic_setting_args', array( $this, 'filter_customize_dynamic_setting_args' ), 10, 2 );
+		\add_filter( 'customize_dynamic_setting_args', array( $this, 'filter_customize_dynamic_setting_args' ), 10, 2 );
 		WP_Plugin_Functions::add_action( 'widgets_init', array( $this, 'register_settings' ), 95 );
 		WP_Plugin_Functions::add_action( 'customize_register', array( $this, 'schedule_customize_register' ), 1 );
 
@@ -118,15 +118,15 @@ final class WP_Customize_Widgets {
 		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'print_footer_scripts' ) );
 		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'output_widget_control_templates' ) );
 		WP_Plugin_Functions::add_action( 'customize_preview_init', array( $this, 'customize_preview_init' ) );
-		WP_Plugin_Functions::add_filter( 'customize_refresh_nonces', array( $this, 'refresh_nonces' ) );
-		WP_Plugin_Functions::add_filter( 'should_load_block_editor_scripts_and_styles', array( $this, 'should_load_block_editor_scripts_and_styles' ) );
+		\add_filter( 'customize_refresh_nonces', array( $this, 'refresh_nonces' ) );
+		\add_filter( 'should_load_block_editor_scripts_and_styles', array( $this, 'should_load_block_editor_scripts_and_styles' ) );
 
 		WP_Plugin_Functions::add_action( 'dynamic_sidebar', array( $this, 'tally_rendered_widgets' ) );
-		WP_Plugin_Functions::add_filter( 'is_active_sidebar', array( $this, 'tally_sidebars_via_is_active_sidebar_calls' ), 10, 2 );
-		WP_Plugin_Functions::add_filter( 'dynamic_sidebar_has_widgets', array( $this, 'tally_sidebars_via_dynamic_sidebar_calls' ), 10, 2 );
+		\add_filter( 'is_active_sidebar', array( $this, 'tally_sidebars_via_is_active_sidebar_calls' ), 10, 2 );
+		\add_filter( 'dynamic_sidebar_has_widgets', array( $this, 'tally_sidebars_via_dynamic_sidebar_calls' ), 10, 2 );
 
 		// Selective Refresh.
-		WP_Plugin_Functions::add_filter( 'customize_dynamic_partial_args', array( $this, 'customize_dynamic_partial_args' ), 10, 2 );
+		\add_filter( 'customize_dynamic_partial_args', array( $this, 'customize_dynamic_partial_args' ), 10, 2 );
 		WP_Plugin_Functions::add_action( 'customize_preview_init', array( $this, 'selective_refresh_init' ) );
 	}
 
@@ -275,13 +275,13 @@ final class WP_Customize_Widgets {
 		}
 
 		$this->old_sidebars_widgets = \wp_get_sidebars_widgets();
-		WP_Plugin_Functions::add_filter( 'customize_value_old_sidebars_widgets_data', array( $this, 'filter_customize_value_old_sidebars_widgets_data' ) );
+		\add_filter( 'customize_value_old_sidebars_widgets_data', array( $this, 'filter_customize_value_old_sidebars_widgets_data' ) );
 		$this->manager->set_post_value( 'old_sidebars_widgets_data', $this->old_sidebars_widgets ); // Override any value cached in changeset.
 
 		// retrieve_widgets() looks at the global $sidebars_widgets.
 		$sidebars_widgets = $this->old_sidebars_widgets;
 		$sidebars_widgets = \retrieve_widgets( 'customize' );
-		WP_Plugin_Functions::add_filter( 'option_sidebars_widgets', array( $this, 'filter_option_sidebars_widgets_for_theme_switch' ), 1 );
+		\add_filter( 'option_sidebars_widgets', array( $this, 'filter_option_sidebars_widgets_for_theme_switch' ), 1 );
 		// Reset global cache var used by wp_get_sidebars_widgets().
 		unset( $GLOBALS['_wp_sidebars_widgets'] );
 	}
@@ -374,7 +374,7 @@ final class WP_Customize_Widgets {
 
 		$use_widgets_block_editor = WP_Widgets_Functions::wp_use_widgets_block_editor();
 
-		WP_Plugin_Functions::add_filter( 'sidebars_widgets', array( $this, 'preview_sidebars_widgets' ), 1 );
+		\add_filter( 'sidebars_widgets', array( $this, 'preview_sidebars_widgets' ), 1 );
 
 		$sidebars_widgets = array_merge(
 			array( 'wp_inactive_widgets' => array() ),
@@ -1581,7 +1581,7 @@ final class WP_Customize_Widgets {
 		 * Make sure that other setting changes have previewed since this widget
 		 * may depend on them (e.g. Menus being present for Navigation Menu widget).
 		 */
-		if ( ! WP_Plugin_Functions::did_action( 'customize_preview_init' ) ) {
+		if ( ! \did_action( 'customize_preview_init' ) ) {
 			foreach ( $this->manager->settings() as $setting ) {
 				if ( $setting->id !== $setting_id ) {
 					$setting->preview();
@@ -1797,8 +1797,8 @@ final class WP_Customize_Widgets {
 		if ( ! WP_Theme_Functions::current_theme_supports( 'customize-selective-refresh-widgets' ) ) {
 			return;
 		}
-		WP_Plugin_Functions::add_filter( 'dynamic_sidebar_params', array( $this, 'filter_dynamic_sidebar_params' ) );
-		WP_Plugin_Functions::add_filter( 'wp_kses_allowed_html', array( $this, 'filter_wp_kses_allowed_data_attributes' ) );
+		\add_filter( 'dynamic_sidebar_params', array( $this, 'filter_dynamic_sidebar_params' ) );
+		\add_filter( 'wp_kses_allowed_html', array( $this, 'filter_wp_kses_allowed_data_attributes' ) );
 		WP_Plugin_Functions::add_action( 'dynamic_sidebar_before', array( $this, 'start_dynamic_sidebar' ) );
 		WP_Plugin_Functions::add_action( 'dynamic_sidebar_after', array( $this, 'end_dynamic_sidebar' ) );
 	}
@@ -2030,7 +2030,7 @@ final class WP_Customize_Widgets {
 		$this->rendering_widget_id = $widget_id;
 
 		$filter_callback = array( $this, 'filter_sidebars_widgets_for_rendering_widget' );
-		WP_Plugin_Functions::add_filter( 'sidebars_widgets', $filter_callback, 1000 );
+		\add_filter( 'sidebars_widgets', $filter_callback, 1000 );
 
 		// Render the widget.
 		ob_start();
@@ -2039,7 +2039,7 @@ final class WP_Customize_Widgets {
 		$container = ob_get_clean();
 
 		// Reset variables for next partial render.
-		WP_Plugin_Functions::remove_filter( 'sidebars_widgets', $filter_callback, 1000 );
+		\remove_filter( 'sidebars_widgets', $filter_callback, 1000 );
 
 		$this->context_sidebar_instance_number = null;
 		$this->rendering_sidebar_id            = null;
@@ -2132,7 +2132,7 @@ final class WP_Customize_Widgets {
 
 		$this->_is_capturing_option_updates = true;
 
-		WP_Plugin_Functions::add_filter( 'pre_update_option', array( $this, 'capture_filter_pre_update_option' ), 10, 3 );
+		\add_filter( 'pre_update_option', array( $this, 'capture_filter_pre_update_option' ), 10, 3 );
 	}
 
 	/**
@@ -2151,7 +2151,7 @@ final class WP_Customize_Widgets {
 		}
 
 		if ( ! isset( $this->_captured_options[ $option_name ] ) ) {
-			WP_Plugin_Functions::add_filter( "pre_option_{$option_name}", array( $this, 'capture_filter_pre_get_option' ) );
+			\add_filter( "pre_option_{$option_name}", array( $this, 'capture_filter_pre_get_option' ) );
 		}
 
 		$this->_captured_options[ $option_name ] = $new_value;
@@ -2168,7 +2168,7 @@ final class WP_Customize_Widgets {
 	 * @return mixed Filtered option value.
 	 */
 	public function capture_filter_pre_get_option( $value ) {
-		$option_name = preg_replace( '/^pre_option_/', '', WP_Plugin_Functions::current_filter() );
+		$option_name = preg_replace( '/^pre_option_/', '', \current_filter() );
 
 		if ( isset( $this->_captured_options[ $option_name ] ) ) {
 			$value = $this->_captured_options[ $option_name ];
@@ -2190,10 +2190,10 @@ final class WP_Customize_Widgets {
 			return;
 		}
 
-		WP_Plugin_Functions::remove_filter( 'pre_update_option', array( $this, 'capture_filter_pre_update_option' ), 10 );
+		\remove_filter( 'pre_update_option', array( $this, 'capture_filter_pre_update_option' ), 10 );
 
 		foreach ( array_keys( $this->_captured_options ) as $option_name ) {
-			WP_Plugin_Functions::remove_filter( "pre_option_{$option_name}", array( $this, 'capture_filter_pre_get_option' ) );
+			\remove_filter( "pre_option_{$option_name}", array( $this, 'capture_filter_pre_get_option' ) );
 		}
 
 		$this->_captured_options            = array();

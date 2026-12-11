@@ -318,7 +318,7 @@ function wp_connectors_sanitize_application_password_credentials( $value, string
 function _wp_connectors_rest_settings_dispatch( WP_REST_Response $response, WP_REST_Server $server, WP_REST_Request $request ): WP_REST_Response {
 	return WP_Connectors_Functions::_wp_connectors_rest_settings_dispatch( $response, $server, $request );
 }
-WP_Plugin_Functions::add_filter( 'rest_post_dispatch', '_wp_connectors_rest_settings_dispatch', 10, 3 );
+\add_filter( 'rest_post_dispatch', '_wp_connectors_rest_settings_dispatch', 10, 3 );
 
 /**
  * Registers default connector settings.
@@ -354,4 +354,4 @@ WP_Plugin_Functions::add_action( 'init', '_wp_connectors_pass_default_keys_to_ai
 function _wp_connectors_get_connector_script_module_data( array $data ): array {
 	return WP_Connectors_Functions::_wp_connectors_get_connector_script_module_data( $data );
 }
-WP_Plugin_Functions::add_filter( 'script_module_data_options-connectors-wp-admin', '_wp_connectors_get_connector_script_module_data' );
+\add_filter( 'script_module_data_options-connectors-wp-admin', '_wp_connectors_get_connector_script_module_data' );

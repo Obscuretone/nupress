@@ -128,7 +128,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 		}
 
 		// Prevent dumping out all attachments from the media library.
-		WP_Plugin_Functions::add_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
+		\add_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
 
 		$instance = array_merge( $this->default_instance, $instance );
 
@@ -162,7 +162,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 
 		// Restore post global.
 		$post = $original_post;
-		WP_Plugin_Functions::remove_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
+		\remove_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
 
 		// Inject the Text widget's container class name alongside this widget's class name for theme styling compatibility.
 		$args['before_widget'] = preg_replace( '/(?<=\sclass=["\'])/', 'widget_text ', $args['before_widget'] );

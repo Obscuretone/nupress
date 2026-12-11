@@ -83,7 +83,7 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 			<?php
 			break;
 		case 2:
-			WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_single_attachment_fields_to_edit', 10, 2 );
+			\add_filter( 'attachment_fields_to_edit', 'media_single_attachment_fields_to_edit', 10, 2 );
 			echo WP_Admin_Media_Functions::get_media_item(
 				$id,
 				array(
@@ -93,7 +93,7 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 			);
 			break;
 		default:
-			WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
+			\add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
 			echo WP_Admin_Media_Functions::get_media_item( $id );
 			break;
 	}

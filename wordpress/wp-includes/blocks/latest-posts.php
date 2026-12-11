@@ -76,4 +76,4 @@ WP_Plugin_Functions::add_action( 'init', 'register_block_core_latest_posts' );
 function block_core_latest_posts_migrate_categories( $block ) {
 	return WP_Blocks_Latest_Posts_Functions::block_core_latest_posts_migrate_categories( $block );
 }
-WP_Plugin_Functions::add_filter( 'render_block_data', 'block_core_latest_posts_migrate_categories' );
+\add_filter( 'render_block_data', 'block_core_latest_posts_migrate_categories' );

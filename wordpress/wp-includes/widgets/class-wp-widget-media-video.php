@@ -130,7 +130,7 @@ class WP_Widget_Media_Video extends WP_Widget_Media {
 		$vimeo_pattern   = '#^https?://(.+\.)?vimeo\.com/.*#';
 
 		if ( $attachment || preg_match( $youtube_pattern, $src ) || preg_match( $vimeo_pattern, $src ) ) {
-			WP_Plugin_Functions::add_filter( 'wp_video_shortcode', array( $this, 'inject_video_max_width_style' ) );
+			\add_filter( 'wp_video_shortcode', array( $this, 'inject_video_max_width_style' ) );
 
 			echo \wp_video_shortcode(
 				array_merge(
@@ -140,7 +140,7 @@ class WP_Widget_Media_Video extends WP_Widget_Media {
 				$instance['content']
 			);
 
-			WP_Plugin_Functions::remove_filter( 'wp_video_shortcode', array( $this, 'inject_video_max_width_style' ) );
+			\remove_filter( 'wp_video_shortcode', array( $this, 'inject_video_max_width_style' ) );
 		} else {
 			echo $this->inject_video_max_width_style( WP_Embed_Functions::wp_oembed_get( $src ) );
 		}

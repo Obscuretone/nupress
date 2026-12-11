@@ -4944,7 +4944,7 @@ EOD;
 			$protocols = array( 'http', 'https', 'ftp', 'ftps', 'mailto', 'news', 'irc', 'irc6', 'ircs', 'gopher', 'nntp', 'feed', 'telnet', 'mms', 'rtsp', 'sms', 'svn', 'tel', 'fax', 'xmpp', 'webcal', 'urn' );
 		}
 
-		if ( ! WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+		if ( ! \did_action( 'wp_loaded' ) ) {
 			/**
 			 * Filters the list of protocols allowed in HTML attributes.
 			 *
@@ -6380,7 +6380,7 @@ All at ###SITENAME###
 			$message  .= "\n<p><a href='javascript:history.back()'>$back_text</a></p>";
 		}
 
-		if ( ! WP_Plugin_Functions::did_action( 'admin_head' ) ) :
+		if ( ! \did_action( 'admin_head' ) ) :
 			if ( ! headers_sent() ) {
 				header( "Content-Type: text/html; charset={$parsed_args['charset']}" );
 				WP_Functions_Functions::status_header( $parsed_args['response'] );
@@ -6407,10 +6407,10 @@ All at ###SITENAME###
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<?php
 			if ( function_exists( 'wp_robots' ) && function_exists( 'wp_robots_no_robots' ) && function_exists( 'add_filter' ) ) {
-				WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_no_robots' );
+				\add_filter( 'wp_robots', 'wp_robots_no_robots' );
 				// Prevent warnings because of $wp_query not existing.
-				WP_Plugin_Functions::remove_filter( 'wp_robots', 'wp_robots_noindex_embeds' );
-				WP_Plugin_Functions::remove_filter( 'wp_robots', 'wp_robots_noindex_search' );
+				\remove_filter( 'wp_robots', 'wp_robots_noindex_embeds' );
+				\remove_filter( 'wp_robots', 'wp_robots_noindex_search' );
 				WP_Robots_Template_Functions::wp_robots();
 			}
 			?>

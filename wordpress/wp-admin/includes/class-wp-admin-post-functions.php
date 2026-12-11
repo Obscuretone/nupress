@@ -1195,7 +1195,7 @@ class WP_Admin_Post_Functions {
 
 		// Filter query clauses to include filenames.
 		if ( isset( $q['s'] ) ) {
-			WP_Plugin_Functions::add_filter( 'wp_allow_query_attachment_by_filename', '__return_true' );
+			\add_filter( 'wp_allow_query_attachment_by_filename', '__return_true' );
 		}
 
 		return $q;

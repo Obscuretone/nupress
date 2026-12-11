@@ -37,9 +37,9 @@ class WP_Blocks_Comments_Functions {
 		 * Ideally this deprecation is removed from Core.
 		 * In the meantime, this removes it from the output.
 		 */
-		WP_Plugin_Functions::add_filter( 'deprecated_file_trigger_error', '__return_false' );
+		\add_filter( 'deprecated_file_trigger_error', '__return_false' );
 		\comments_template();
-		WP_Plugin_Functions::remove_filter( 'deprecated_file_trigger_error', '__return_false' );
+		\remove_filter( 'deprecated_file_trigger_error', '__return_false' );
 
 		$output = ob_get_clean();
 		$post   = $post_before;

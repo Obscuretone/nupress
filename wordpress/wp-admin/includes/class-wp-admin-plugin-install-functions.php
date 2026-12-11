@@ -466,7 +466,7 @@ class WP_Admin_Plugin_Install_Functions {
 
 	/** @see display_plugins_table() */
 	public static function display_plugins_table( &$wp_list_table, &$request_get ) {
-		switch ( WP_Plugin_Functions::current_filter() ) {
+		switch ( \current_filter() ) {
 			case 'install_plugins_beta':
 				printf(
 					/* translators: %s: URL to "Features as Plugins" page. */

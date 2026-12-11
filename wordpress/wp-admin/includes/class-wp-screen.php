@@ -1327,7 +1327,7 @@ final class WP_Screen {
 		}
 
 		// This needs a submit button.
-		WP_Plugin_Functions::add_filter( 'screen_options_show_submit', '__return_true' );
+		\add_filter( 'screen_options_show_submit', '__return_true' );
 
 		?>
 		<fieldset class="screen-options">
@@ -1381,7 +1381,7 @@ final class WP_Screen {
 		}
 
 		// This needs a submit button.
-		WP_Plugin_Functions::add_filter( 'screen_options_show_submit', '__return_true' );
+		\add_filter( 'screen_options_show_submit', '__return_true' );
 		?>
 		<fieldset class="metabox-prefs view-mode">
 			<legend><?php _e( 'View mode' ); ?></legend>

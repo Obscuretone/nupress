@@ -919,7 +919,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 					$plugins = WP_Load_Functions::wp_get_active_and_valid_plugins();
 
 					foreach ( $plugins as $plugin_file ) {
-						$plugin_basename = WP_Plugin_Functions::plugin_basename( $plugin_file );
+						$plugin_basename = \plugin_basename( $plugin_file );
 						// Split basename by '/' to get the plugin slug.
 						list( $plugin_slug, ) = explode( '/', $plugin_basename );
 
@@ -940,7 +940,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 				 * compatibility with templates that were registered before the plugin attribute was added.
 				 */
 				$plugins         = WP_Admin_Plugin_Functions::get_plugins();
-				$plugin_basename = WP_Plugin_Functions::plugin_basename( WP_Formatting_Functions::sanitize_text_field( $template_object->theme . '.php' ) );
+				$plugin_basename = \plugin_basename( WP_Formatting_Functions::sanitize_text_field( $template_object->theme . '.php' ) );
 				if ( isset( $plugins[ $plugin_basename ] ) && isset( $plugins[ $plugin_basename ]['Name'] ) ) {
 					return $plugins[ $plugin_basename ]['Name'];
 				}

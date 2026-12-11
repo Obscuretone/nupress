@@ -107,7 +107,7 @@ $default_actions = array(
 );
 
 // Validate action so as to default to the login screen.
-if ( ! in_array( $action, $default_actions, true ) && false === WP_Plugin_Functions::has_filter( 'login_form_' . $action ) ) {
+if ( ! in_array( $action, $default_actions, true ) && false === \has_filter( 'login_form_' . $action ) ) {
 	$action = 'login';
 }
 

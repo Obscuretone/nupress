@@ -517,7 +517,7 @@ class WP_Load_Functions {
 		}
 
 		foreach ( $plugins as $index => $plugin ) {
-			list( $plugin ) = explode( '/', WP_Plugin_Functions::plugin_basename( $plugin ) );
+			list( $plugin ) = explode( '/', \plugin_basename( $plugin ) );
 
 			if ( array_key_exists( $plugin, $paused_plugins ) ) {
 				unset( $plugins[ $index ] );
@@ -555,7 +555,7 @@ class WP_Load_Functions {
 
 			// If no active and valid themes exist, skip loading themes.
 			if ( empty( $themes ) ) {
-				WP_Plugin_Functions::add_filter( 'wp_using_themes', '__return_false' );
+				\add_filter( 'wp_using_themes', '__return_false' );
 			}
 		}
 
@@ -1406,7 +1406,7 @@ class WP_Load_Functions {
 
 		$loaded = true;
 
-		if ( function_exists( 'did_action' ) && WP_Plugin_Functions::did_action( 'init' ) ) {
+		if ( function_exists( 'did_action' ) && \did_action( 'init' ) ) {
 			return;
 		}
 

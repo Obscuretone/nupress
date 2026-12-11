@@ -496,7 +496,7 @@ class WP_MS_Blogs_Functions {
 			return;
 		}
 
-		if ( ! WP_Plugin_Functions::did_action( 'init' ) ) {
+		if ( ! \did_action( 'init' ) ) {
 			return;
 		}
 

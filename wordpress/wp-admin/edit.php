@@ -148,7 +148,7 @@ if ( $doaction ) {
 			$untrashed = 0;
 
 			if ( isset( $_GET['doaction'] ) && ( 'undo' === $_GET['doaction'] ) ) {
-				WP_Plugin_Functions::add_filter( 'wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10, 3 );
+				\add_filter( 'wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10, 3 );
 			}
 
 			foreach ( (array) $post_ids as $post_id ) {
@@ -164,7 +164,7 @@ if ( $doaction ) {
 			}
 			$sendback = \add_query_arg( 'untrashed', $untrashed, $sendback );
 
-			WP_Plugin_Functions::remove_filter( 'wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10 );
+			\remove_filter( 'wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10 );
 
 			break;
 		case 'delete':

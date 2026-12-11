@@ -478,7 +478,7 @@ class WP_Entity_Actions_Registry {
 			return;
 		}
 
-		if ( ! WP_Plugin_Functions::did_action( 'init' ) || WP_Plugin_Functions::doing_action( 'init' ) ) {
+		if ( ! \did_action( 'init' ) || WP_Plugin_Functions::doing_action( 'init' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The registered actions cannot be read until the `init` action has completed: the post types and supports they derive from are registered on `init`. Read them once `init` has completed, or hook `wp_entity_actions_api_init`.' ),

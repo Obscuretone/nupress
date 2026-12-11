@@ -180,7 +180,7 @@ class WP_Admin_Nav_Menu_Functions {
 		WP_Admin_Nav_Menu_Functions::wp_nav_menu_taxonomy_meta_boxes();
 
 		// Register advanced menu items (columns).
-		WP_Plugin_Functions::add_filter( 'manage_nav-menus_columns', 'wp_nav_menu_manage_columns' );
+		\add_filter( 'manage_nav-menus_columns', 'wp_nav_menu_manage_columns' );
 
 		// If first time editing, disable advanced items by default.
 		if ( false === \get_user_option( 'managenav-menuscolumnshidden' ) ) {

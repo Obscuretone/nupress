@@ -3503,7 +3503,7 @@ class WP_General_Template_Functions {
 		$handle = str_starts_with( $file, 'css/' ) ? substr( $file, 4 ) : $file;
 
 		if ( \wp_styles()->query( $handle ) ) {
-			if ( $force_echo || WP_Plugin_Functions::did_action( 'wp_print_styles' ) ) {
+			if ( $force_echo || \did_action( 'wp_print_styles' ) ) {
 				// We already printed the style queue. Print this one immediately.
 				\wp_print_styles( $handle );
 			} else {
@@ -3582,7 +3582,7 @@ class WP_General_Template_Functions {
 	public static function get_the_generator( $type = '' ) {
 		if ( empty( $type ) ) {
 
-			$current_filter = WP_Plugin_Functions::current_filter();
+			$current_filter = \current_filter();
 			if ( empty( $current_filter ) ) {
 				return null;
 			}

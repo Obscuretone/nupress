@@ -172,7 +172,7 @@ function wp_add_parent_layout_to_parsed_block( $parsed_block, $source_block, $pa
 	return WP_Block_Supports_Layout_Functions::wp_add_parent_layout_to_parsed_block( $parsed_block, $source_block, $parent_block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block_data', 'wp_add_parent_layout_to_parsed_block', 10, 3 );
+\add_filter( 'render_block_data', 'wp_add_parent_layout_to_parsed_block', 10, 3 );
 
 // Register the block support.
 WP_Block_Supports::get_instance()->register(
@@ -181,7 +181,7 @@ WP_Block_Supports::get_instance()->register(
 		'register_attribute' => 'wp_register_layout_support',
 	)
 );
-WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_layout_support_flag', 10, 2 );
+\add_filter( 'render_block', 'wp_render_layout_support_flag', 10, 2 );
 
 /**
  * For themes without theme.json file, make sure
@@ -200,7 +200,7 @@ function wp_restore_group_inner_container( $block_content, $block ) {
 	return WP_Block_Supports_Layout_Functions::wp_restore_group_inner_container( $block_content, $block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block_core/group', 'wp_restore_group_inner_container', 10, 2 );
+\add_filter( 'render_block_core/group', 'wp_restore_group_inner_container', 10, 2 );
 
 /**
  * For themes without theme.json file, make sure
@@ -218,4 +218,4 @@ function wp_restore_image_outer_container( $block_content, $block ) {
 	return WP_Block_Supports_Layout_Functions::wp_restore_image_outer_container( $block_content, $block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block_core/image', 'wp_restore_image_outer_container', 10, 2 );
+\add_filter( 'render_block_core/image', 'wp_restore_image_outer_container', 10, 2 );

@@ -21,4 +21,4 @@ function wp_render_block_visibility_support( $block_content, $block ) {
 	return WP_Block_Supports_Block_Visibility_Functions::wp_render_block_visibility_support( $block_content, $block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_block_visibility_support', 10, 2 );
+\add_filter( 'render_block', 'wp_render_block_visibility_support', 10, 2 );

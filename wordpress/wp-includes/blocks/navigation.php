@@ -312,7 +312,7 @@ function block_core_navigation_add_support_classes_to_container( $block_content,
 	return WP_Blocks_Navigation_Functions::block_core_navigation_add_support_classes_to_container( $block_content, $block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block', 'block_core_navigation_add_support_classes_to_container', 11, 2 );
+\add_filter( 'render_block', 'block_core_navigation_add_support_classes_to_container', 11, 2 );
 
 /**
  * Filter that changes the parsed attribute values of navigation blocks contain typographic presets to contain the values directly.
@@ -327,7 +327,7 @@ function block_core_navigation_typographic_presets_backcompatibility( $parsed_bl
 	return WP_Blocks_Navigation_Functions::block_core_navigation_typographic_presets_backcompatibility( $parsed_block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block_data', 'block_core_navigation_typographic_presets_backcompatibility' );
+\add_filter( 'render_block_data', 'block_core_navigation_typographic_presets_backcompatibility' );
 
 /**
  * Turns menu item data into a nested array of parsed blocks

@@ -250,10 +250,10 @@ class WP_Widget_Text extends WP_Widget {
 		 * and it applies after wpautop() to prevent corrupting HTML output added by the shortcode. When do_shortcode() is
 		 * added to 'widget_text_content' then do_shortcode() will be manually called when in legacy mode as well.
 		 */
-		$widget_text_do_shortcode_priority       = WP_Plugin_Functions::has_filter( 'widget_text', 'do_shortcode' );
+		$widget_text_do_shortcode_priority       = \has_filter( 'widget_text', 'do_shortcode' );
 		$should_suspend_legacy_shortcode_support = ( $is_visual_text_widget && false !== $widget_text_do_shortcode_priority );
 		if ( $should_suspend_legacy_shortcode_support ) {
-			WP_Plugin_Functions::remove_filter( 'widget_text', 'do_shortcode', $widget_text_do_shortcode_priority );
+			\remove_filter( 'widget_text', 'do_shortcode', $widget_text_do_shortcode_priority );
 		}
 
 		// Override global $post so filters (and shortcodes) apply in a consistent context.
@@ -267,7 +267,7 @@ class WP_Widget_Text extends WP_Widget {
 		}
 
 		// Prevent dumping out all attachments from the media library.
-		WP_Plugin_Functions::add_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
+		\add_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
 
 		/**
 		 * Filters the content of the Text widget.
@@ -310,7 +310,7 @@ class WP_Widget_Text extends WP_Widget {
 			 * core filter for 'widget_text_content' has been removed, or if do_shortcode() has already
 			 * been applied via a plugin adding do_shortcode() to 'widget_text' filters.
 			 */
-			if ( WP_Plugin_Functions::has_filter( 'widget_text_content', 'do_shortcode' ) && ! $widget_text_do_shortcode_priority ) {
+			if ( \has_filter( 'widget_text_content', 'do_shortcode' ) && ! $widget_text_do_shortcode_priority ) {
 				if ( ! empty( $instance['filter'] ) ) {
 					$text = WP_Formatting_Functions::shortcode_unautop( $text );
 				}
@@ -320,11 +320,11 @@ class WP_Widget_Text extends WP_Widget {
 
 		// Restore post global.
 		$post = $original_post;
-		WP_Plugin_Functions::remove_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
+		\remove_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
 
 		// Undo suspension of legacy plugin-supplied shortcode handling.
 		if ( $should_suspend_legacy_shortcode_support ) {
-			WP_Plugin_Functions::add_filter( 'widget_text', 'do_shortcode', $widget_text_do_shortcode_priority );
+			\add_filter( 'widget_text', 'do_shortcode', $widget_text_do_shortcode_priority );
 		}
 
 		echo $args['before_widget'];
@@ -464,7 +464,7 @@ class WP_Widget_Text extends WP_Widget {
 			<?php
 
 			if ( \user_can_richedit() ) {
-				WP_Plugin_Functions::add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
+				\add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
 				$default_editor = 'tinymce';
 			} else {
 				$default_editor = 'html';
@@ -475,7 +475,7 @@ class WP_Widget_Text extends WP_Widget {
 
 			// Reset filter addition.
 			if ( \user_can_richedit() ) {
-				WP_Plugin_Functions::remove_filter( 'the_editor_content', 'format_for_editor' );
+				\remove_filter( 'the_editor_content', 'format_for_editor' );
 			}
 
 			// Prevent premature closing of textarea in case format_for_editor() didn't apply or the_editor_content filter did a wrong thing.

@@ -118,7 +118,9 @@ $wp_current_filter ??= array();
  * @return true Always returns true.
  */
 function add_filter( $hook_name, $callback, $priority = 10, $accepted_args = 1 ) {
-	return WP_Plugin_Functions::add_filter( $hook_name, $callback, $priority, $accepted_args );
+	global $wp_filter;
+
+	return WP_Plugin_Functions::add_filter( $wp_filter, $hook_name, $callback, $priority, $accepted_args );
 }
 
 /**
@@ -163,7 +165,9 @@ function add_filter( $hook_name, $callback, $priority = 10, $accepted_args = 1 )
  * @return mixed The filtered value after all hooked functions are applied to it.
  */
 function apply_filters( $hook_name, $value, ...$args ) {
-	return WP_Plugin_Functions::apply_filters( $hook_name, $value, ...$args );
+	global $wp_filter, $wp_filters, $wp_current_filter;
+
+	return WP_Plugin_Functions::apply_filters( $wp_filter, $wp_filters, $wp_current_filter, $hook_name, $value, ...$args );
 }
 
 /**
@@ -183,7 +187,9 @@ function apply_filters( $hook_name, $value, ...$args ) {
  * @return mixed The filtered value after all hooked functions are applied to it.
  */
 function apply_filters_ref_array( $hook_name, $args ) {
-	return WP_Plugin_Functions::apply_filters_ref_array( ...func_get_args() );
+	global $wp_filter, $wp_filters, $wp_current_filter;
+
+	return WP_Plugin_Functions::apply_filters_ref_array( $wp_filter, $wp_filters, $wp_current_filter, ...func_get_args() );
 }
 
 /**
@@ -218,7 +224,9 @@ function apply_filters_ref_array( $hook_name, $args ) {
  * )
  */
 function has_filter( $hook_name, $callback = false, $priority = false ) {
-	return WP_Plugin_Functions::has_filter( $hook_name, $callback, $priority );
+	global $wp_filter;
+
+	return WP_Plugin_Functions::has_filter( $wp_filter, $hook_name, $callback, $priority );
 }
 
 /**
@@ -245,7 +253,9 @@ function has_filter( $hook_name, $callback = false, $priority = false ) {
  * @phpstan-param callable|string|array{0: string|object, 1: string} $callback
  */
 function remove_filter( $hook_name, $callback, $priority = 10 ) {
-	return WP_Plugin_Functions::remove_filter( $hook_name, $callback, $priority );
+	global $wp_filter;
+
+	return WP_Plugin_Functions::remove_filter( $wp_filter, $hook_name, $callback, $priority );
 }
 
 /**
@@ -261,7 +271,9 @@ function remove_filter( $hook_name, $callback, $priority = 10 ) {
  * @return true Always returns true.
  */
 function remove_all_filters( $hook_name, $priority = false ) {
-	return WP_Plugin_Functions::remove_all_filters( $hook_name, $priority );
+	global $wp_filter;
+
+	return WP_Plugin_Functions::remove_all_filters( $wp_filter, $hook_name, $priority );
 }
 
 /**
@@ -274,7 +286,9 @@ function remove_all_filters( $hook_name, $priority = false ) {
  * @return string|false Hook name of the current filter, false if no filter is running.
  */
 function current_filter() {
-	return WP_Plugin_Functions::current_filter();
+	global $wp_current_filter;
+
+	return WP_Plugin_Functions::current_filter( $wp_current_filter );
 }
 
 /**
@@ -299,7 +313,9 @@ function current_filter() {
  * @return bool Whether the filter is currently in the stack.
  */
 function doing_filter( $hook_name = null ) {
-	return WP_Plugin_Functions::doing_filter( $hook_name );
+	global $wp_current_filter;
+
+	return WP_Plugin_Functions::doing_filter( $wp_current_filter, $hook_name );
 }
 
 /**
@@ -313,7 +329,9 @@ function doing_filter( $hook_name = null ) {
  * @return int The number of times the filter hook has been applied.
  */
 function did_filter( $hook_name ) {
-	return WP_Plugin_Functions::did_filter( $hook_name );
+	global $wp_filters;
+
+	return WP_Plugin_Functions::did_filter( $wp_filters, $hook_name );
 }
 
 /**
@@ -379,7 +397,9 @@ function add_action( $hook_name, $callback, $priority = 10, $accepted_args = 1 )
  * @no-named-arguments
  */
 function do_action( $hook_name, ...$arg ) {
-	return WP_Plugin_Functions::do_action( $hook_name, ...$arg );
+	global $wp_filter, $wp_actions, $wp_current_filter;
+
+	return WP_Plugin_Functions::do_action( $wp_filter, $wp_actions, $wp_current_filter, $hook_name, ...$arg );
 }
 
 /**
@@ -398,7 +418,9 @@ function do_action( $hook_name, ...$arg ) {
  * @param list<mixed> $args      The arguments supplied to the functions hooked to `$hook_name`.
  */
 function do_action_ref_array( $hook_name, $args ) {
-	return WP_Plugin_Functions::do_action_ref_array( ...func_get_args() );
+	global $wp_filter, $wp_actions, $wp_current_filter;
+
+	return WP_Plugin_Functions::do_action_ref_array( $wp_filter, $wp_actions, $wp_current_filter, ...func_get_args() );
 }
 
 /**
@@ -521,7 +543,9 @@ function doing_action( $hook_name = null ) {
  * @return int The number of times the action hook has been fired.
  */
 function did_action( $hook_name ) {
-	return WP_Plugin_Functions::did_action( $hook_name );
+	global $wp_actions;
+
+	return WP_Plugin_Functions::did_action( $wp_actions, $hook_name );
 }
 
 /**
@@ -593,7 +617,9 @@ function do_action_deprecated( $hook_name, $args, $version, $replacement = '', $
  * @return string The name of a plugin.
  */
 function plugin_basename( $file ) {
-	return WP_Plugin_Functions::plugin_basename( $file );
+	global $wp_plugin_paths;
+
+	return WP_Plugin_Functions::plugin_basename( $wp_plugin_paths, $file );
 }
 
 /**
@@ -611,7 +637,9 @@ function plugin_basename( $file ) {
  * @return bool Whether the path was able to be registered.
  */
 function wp_register_plugin_realpath( $file ) {
-	return WP_Plugin_Functions::wp_register_plugin_realpath( $file );
+	global $wp_plugin_paths;
+
+	return WP_Plugin_Functions::wp_register_plugin_realpath( $wp_plugin_paths, $file );
 }
 
 /**
@@ -737,7 +765,9 @@ function register_uninstall_hook( $file, $callback ) {
  * @param list<mixed> $args The collected parameters from the hook that was called.
  */
 function _wp_call_all_hook( $args ) {
-	return WP_Plugin_Functions::_wp_call_all_hook( $args );
+	global $wp_filter;
+
+	return WP_Plugin_Functions::_wp_call_all_hook( $wp_filter, $args );
 }
 
 /**

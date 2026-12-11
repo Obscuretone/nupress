@@ -865,9 +865,9 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 	 * @return array|WP_Error Array containing uploaded file attributes on success, or WP_Error object on failure.
 	 */
 	protected function handle_font_file_upload( $file ) {
-		WP_Plugin_Functions::add_filter( 'upload_mimes', array( 'WP_Font_Utils', 'get_allowed_font_mime_types' ) );
+		\add_filter( 'upload_mimes', array( 'WP_Font_Utils', 'get_allowed_font_mime_types' ) );
 		// Filter the upload directory to return the fonts directory.
-		WP_Plugin_Functions::add_filter( 'upload_dir', '_wp_filter_font_directory' );
+		\add_filter( 'upload_dir', '_wp_filter_font_directory' );
 
 		$overrides = array(
 			'upload_error_handler' => array( $this, 'handle_font_file_upload_error' ),
@@ -884,8 +884,8 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 
 		$uploaded_file = WP_Admin_File_Functions::wp_handle_upload( $file, $overrides );
 
-		WP_Plugin_Functions::remove_filter( 'upload_dir', '_wp_filter_font_directory' );
-		WP_Plugin_Functions::remove_filter( 'upload_mimes', array( 'WP_Font_Utils', 'get_allowed_font_mime_types' ) );
+		\remove_filter( 'upload_dir', '_wp_filter_font_directory' );
+		\remove_filter( 'upload_mimes', array( 'WP_Font_Utils', 'get_allowed_font_mime_types' ) );
 
 		return $uploaded_file;
 	}

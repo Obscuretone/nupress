@@ -576,7 +576,7 @@ class WP_Entity_Fields_Registry {
 			return;
 		}
 
-		if ( ! WP_Plugin_Functions::did_action( 'init' ) || WP_Plugin_Functions::doing_action( 'init' ) ) {
+		if ( ! \did_action( 'init' ) || WP_Plugin_Functions::doing_action( 'init' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(

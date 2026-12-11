@@ -937,7 +937,7 @@ class WP_L10n_Functions {
 			return false;
 		}
 
-		if ( ! WP_Plugin_Functions::doing_action( 'after_setup_theme' ) && ! WP_Plugin_Functions::did_action( 'after_setup_theme' ) ) {
+		if ( ! WP_Plugin_Functions::doing_action( 'after_setup_theme' ) && ! \did_action( 'after_setup_theme' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				'_load_textdomain_just_in_time',
 				sprintf(

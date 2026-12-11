@@ -218,7 +218,7 @@ class WP_Block_Template_Functions {
 			return;
 		}
 
-		WP_Plugin_Functions::remove_filter( 'pre_get_posts', '_resolve_template_for_new_post' );
+		\remove_filter( 'pre_get_posts', '_resolve_template_for_new_post' );
 
 		// Pages.
 		$page_id = $wp_query->query['page_id'] ?? null;

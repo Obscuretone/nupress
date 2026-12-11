@@ -478,8 +478,8 @@ class WP_Admin_Bar {
 		 * On the front end, add a link to reach the toolbar when it is rendered in the footer
 		 * by themes without 'wp_body_open' support, or to skip it when it precedes the content.
 		 */
-		$skip_to_toolbar   = ! WP_Load_Functions::is_admin() && ! WP_Plugin_Functions::did_action( 'wp_body_open' );
-		$skip_past_toolbar = ! WP_Load_Functions::is_admin() && WP_Plugin_Functions::did_action( 'wp_body_open' ) && ! WP_Plugin_Functions::doing_action( 'wp_footer' );
+		$skip_to_toolbar   = ! WP_Load_Functions::is_admin() && ! \did_action( 'wp_body_open' );
+		$skip_past_toolbar = ! WP_Load_Functions::is_admin() && \did_action( 'wp_body_open' ) && ! WP_Plugin_Functions::doing_action( 'wp_footer' );
 
 		?>
 		<div id="wpadminbar" class="<?php echo $class; ?>">

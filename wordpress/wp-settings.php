@@ -546,7 +546,7 @@ unset( $mu_plugin, $_wp_plugin_file );
 // Load network activated plugins.
 if ( WP_Load_Functions::is_multisite() ) {
 	foreach ( WP_MS_Load_Functions::wp_get_active_network_plugins() as $network_plugin ) {
-		WP_Plugin_Functions::wp_register_plugin_realpath( $network_plugin );
+		\wp_register_plugin_realpath( $network_plugin );
 
 		$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( $network_plugin, false, false );
 
@@ -612,7 +612,7 @@ if ( ! WP_Load_Functions::is_multisite() && WP_Error_Protection_Functions::wp_is
 
 // Load active plugins.
 foreach ( WP_Load_Functions::wp_get_active_and_valid_plugins() as $plugin ) {
-	WP_Plugin_Functions::wp_register_plugin_realpath( $plugin );
+	\wp_register_plugin_realpath( $plugin );
 
 	$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( $plugin, false, false );
 

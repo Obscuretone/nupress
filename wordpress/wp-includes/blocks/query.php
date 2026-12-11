@@ -45,4 +45,4 @@ function block_core_query_disable_enhanced_pagination( $parsed_block ) {
 	return WP_Blocks_Query_Functions::block_core_query_disable_enhanced_pagination( $parsed_block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block_data', 'block_core_query_disable_enhanced_pagination', 10, 1 );
+\add_filter( 'render_block_data', 'block_core_query_disable_enhanced_pagination', 10, 1 );

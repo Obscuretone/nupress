@@ -34,7 +34,7 @@ function block_core_tabs_generate_tabs_list( array $innerblocks = array(), strin
 function block_core_tabs_provide_context( array $context, array $parsed_block ): array {
 	return WP_Blocks_Tabs_Functions::block_core_tabs_provide_context( $context, $parsed_block );
 }
-WP_Plugin_Functions::add_filter( 'render_block_context', 'block_core_tabs_provide_context', 10, 2 );
+\add_filter( 'render_block_context', 'block_core_tabs_provide_context', 10, 2 );
 
 /**
  * Render callback for core/tabs.

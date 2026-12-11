@@ -283,10 +283,10 @@ class WP_Block_Editor_Functions {
 		 * We don't want to load EDITOR scripts in the iframe, only enqueue
 		 * front-end assets for the content.
 		 */
-		WP_Plugin_Functions::add_filter( 'should_load_block_editor_scripts_and_styles', '__return_false' );
+		\add_filter( 'should_load_block_editor_scripts_and_styles', '__return_false' );
 		/** This action is documented in wp-includes/script-loader.php */
 		do_action( 'enqueue_block_assets' );
-		WP_Plugin_Functions::remove_filter( 'should_load_block_editor_scripts_and_styles', '__return_false' );
+		\remove_filter( 'should_load_block_editor_scripts_and_styles', '__return_false' );
 
 		$block_registry = WP_Block_Type_Registry::get_instance();
 

@@ -32,7 +32,7 @@ if ( WP_Load_Functions::is_multisite() ) {
 }
 
 if ( WP_Load_Functions::is_multisite() ) {
-	WP_Plugin_Functions::add_filter( 'wpmu_signup_user_notification_email', 'admin_created_user_email' );
+	\add_filter( 'wpmu_signup_user_notification_email', 'admin_created_user_email' );
 }
 
 if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
@@ -230,8 +230,8 @@ Please click the following link to confirm the invite:
 			$new_user_login = apply_filters( 'pre_user_login', WP_Formatting_Functions::sanitize_user( WP_Formatting_Functions::wp_unslash( $_REQUEST['user_login'] ), true ) );
 
 			if ( isset( $_POST['noconfirmation'] ) && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
-				WP_Plugin_Functions::add_filter( 'wpmu_signup_user_notification', '__return_false' );  // Disable confirmation email.
-				WP_Plugin_Functions::add_filter( 'wpmu_welcome_user_notification', '__return_false' ); // Disable welcome email.
+				\add_filter( 'wpmu_signup_user_notification', '__return_false' );  // Disable confirmation email.
+				\add_filter( 'wpmu_welcome_user_notification', '__return_false' ); // Disable welcome email.
 			}
 
 			WP_Admin_MS_Functions::wp_ensure_editable_role( $_REQUEST['role'] );

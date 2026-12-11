@@ -2265,7 +2265,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		// Filter query clauses to include filenames.
 		if ( isset( $query['s'] ) ) {
-			WP_Plugin_Functions::add_filter( 'wp_allow_query_attachment_by_filename', '__return_true' );
+			\add_filter( 'wp_allow_query_attachment_by_filename', '__return_true' );
 		}
 
 		/**
@@ -2530,7 +2530,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$url = empty( $attachment['url'] ) ? '' : $attachment['url'];
 		$rel = ( str_contains( $url, 'attachment_id' ) || \get_attachment_link( $id ) === $url );
 
-		WP_Plugin_Functions::remove_filter( 'media_send_to_editor', 'image_media_send_to_editor' );
+		\remove_filter( 'media_send_to_editor', 'image_media_send_to_editor' );
 
 		if ( str_starts_with( $post->post_mime_type, 'image' ) ) {
 			$align = $attachment['align'] ?? 'none';
@@ -3118,7 +3118,7 @@ class WP_Admin_Ajax_Actions_Functions {
 					WP_Functions_Functions::wp_delete_file( $cropped );
 
 					// Additional sizes in wp_prepare_attachment_for_js().
-					WP_Plugin_Functions::add_filter( 'image_size_names_choose', array( $wp_site_icon, 'additional_sizes' ) );
+					\add_filter( 'image_size_names_choose', array( $wp_site_icon, 'additional_sizes' ) );
 					break;
 				}
 
@@ -3129,12 +3129,12 @@ class WP_Admin_Ajax_Actions_Functions {
 				$attachment = WP_Admin_Image_Functions::wp_copy_parent_attachment_properties( $cropped, $attachment_id, $context );
 
 				// Update the attachment.
-				WP_Plugin_Functions::add_filter( 'intermediate_image_sizes_advanced', array( $wp_site_icon, 'additional_sizes' ) );
+				\add_filter( 'intermediate_image_sizes_advanced', array( $wp_site_icon, 'additional_sizes' ) );
 				$attachment_id = $wp_site_icon->insert_attachment( $attachment, $cropped );
-				WP_Plugin_Functions::remove_filter( 'intermediate_image_sizes_advanced', array( $wp_site_icon, 'additional_sizes' ) );
+				\remove_filter( 'intermediate_image_sizes_advanced', array( $wp_site_icon, 'additional_sizes' ) );
 
 				// Additional sizes in wp_prepare_attachment_for_js().
-				WP_Plugin_Functions::add_filter( 'image_size_names_choose', array( $wp_site_icon, 'additional_sizes' ) );
+				\add_filter( 'image_size_names_choose', array( $wp_site_icon, 'additional_sizes' ) );
 				break;
 
 			default:
@@ -3279,7 +3279,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			);
 		}
 
-		$plugin = WP_Plugin_Functions::plugin_basename( WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $wp_request_post['plugin'] ) ) );
+		$plugin = \plugin_basename( WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $wp_request_post['plugin'] ) ) );
 
 		$status = array(
 			'delete' => 'plugin',
@@ -4289,8 +4289,8 @@ class WP_Admin_Ajax_Actions_Functions {
 				if ( wp_create_nonce( 'unfiltered-html-comment' ) !== $wp_request_post['_wp_unfiltered_html_comment'] ) {
 					WP_Kses_Functions::kses_remove_filters(); // Start with a clean slate.
 					WP_Kses_Functions::kses_init_filters();   // Set up the filters.
-					WP_Plugin_Functions::remove_filter( 'pre_comment_content', 'wp_filter_post_kses' );
-					WP_Plugin_Functions::add_filter( 'pre_comment_content', 'wp_filter_kses' );
+					\remove_filter( 'pre_comment_content', 'wp_filter_post_kses' );
+					\add_filter( 'pre_comment_content', 'wp_filter_kses' );
 				}
 			}
 		} else {
@@ -5044,7 +5044,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			);
 		}
 
-		$plugin = WP_Plugin_Functions::plugin_basename( WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $wp_request_post['plugin'] ) ) );
+		$plugin = \plugin_basename( WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $wp_request_post['plugin'] ) ) );
 
 		$status = array(
 			'update'     => 'plugin',

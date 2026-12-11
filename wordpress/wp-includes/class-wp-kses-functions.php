@@ -1533,7 +1533,7 @@ class WP_Kses_Functions {
 		if ( ! is_string( $content ) ) {
 			$content = '';
 		}
-		if ( false === WP_Plugin_Functions::has_filter( 'pre_comment_content', 'wp_filter_kses' ) ) {
+		if ( false === \has_filter( 'pre_comment_content', 'wp_filter_kses' ) ) {
 			return $content;
 		}
 
@@ -2362,12 +2362,12 @@ REGEX;
 
 	/** @see wp_filter_kses() */
 	public static function wp_filter_kses( $data ) {
-		return addslashes( \wp_kses( stripslashes( $data ), WP_Plugin_Functions::current_filter() ) );
+		return addslashes( \wp_kses( stripslashes( $data ), \current_filter() ) );
 	}
 
 	/** @see wp_kses_data() */
 	public static function wp_kses_data( $data ) {
-		return \wp_kses( $data, WP_Plugin_Functions::current_filter() );
+		return \wp_kses( $data, \current_filter() );
 	}
 
 	/** @see wp_filter_post_kses() */
@@ -2419,42 +2419,42 @@ REGEX;
 	/** @see kses_init_filters() */
 	public static function kses_init_filters() {
 		// Normal filtering.
-		WP_Plugin_Functions::add_filter( 'title_save_pre', 'wp_filter_kses' );
+		\add_filter( 'title_save_pre', 'wp_filter_kses' );
 
 		// Comment filtering.
 		if ( WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
-			WP_Plugin_Functions::add_filter( 'pre_comment_content', 'wp_filter_post_kses' );
+			\add_filter( 'pre_comment_content', 'wp_filter_post_kses' );
 		} else {
-			WP_Plugin_Functions::add_filter( 'pre_comment_content', 'wp_filter_kses' );
+			\add_filter( 'pre_comment_content', 'wp_filter_kses' );
 		}
 
 		// Global Styles filtering: Global Styles filters should be executed before normal post_kses HTML filters.
-		WP_Plugin_Functions::add_filter( 'content_save_pre', 'wp_filter_global_styles_post', 9 );
-		WP_Plugin_Functions::add_filter( 'content_filtered_save_pre', 'wp_filter_global_styles_post', 9 );
+		\add_filter( 'content_save_pre', 'wp_filter_global_styles_post', 9 );
+		\add_filter( 'content_filtered_save_pre', 'wp_filter_global_styles_post', 9 );
 
 		// Post filtering.
-		WP_Plugin_Functions::add_filter( 'content_save_pre', 'wp_filter_post_kses' );
-		WP_Plugin_Functions::add_filter( 'excerpt_save_pre', 'wp_filter_post_kses' );
-		WP_Plugin_Functions::add_filter( 'content_filtered_save_pre', 'wp_filter_post_kses' );
+		\add_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		\add_filter( 'excerpt_save_pre', 'wp_filter_post_kses' );
+		\add_filter( 'content_filtered_save_pre', 'wp_filter_post_kses' );
 	}
 
 	/** @see kses_remove_filters() */
 	public static function kses_remove_filters() {
 		// Normal filtering.
-		WP_Plugin_Functions::remove_filter( 'title_save_pre', 'wp_filter_kses' );
+		\remove_filter( 'title_save_pre', 'wp_filter_kses' );
 
 		// Comment filtering.
-		WP_Plugin_Functions::remove_filter( 'pre_comment_content', 'wp_filter_post_kses' );
-		WP_Plugin_Functions::remove_filter( 'pre_comment_content', 'wp_filter_kses' );
+		\remove_filter( 'pre_comment_content', 'wp_filter_post_kses' );
+		\remove_filter( 'pre_comment_content', 'wp_filter_kses' );
 
 		// Global Styles filtering.
-		WP_Plugin_Functions::remove_filter( 'content_save_pre', 'wp_filter_global_styles_post', 9 );
-		WP_Plugin_Functions::remove_filter( 'content_filtered_save_pre', 'wp_filter_global_styles_post', 9 );
+		\remove_filter( 'content_save_pre', 'wp_filter_global_styles_post', 9 );
+		\remove_filter( 'content_filtered_save_pre', 'wp_filter_global_styles_post', 9 );
 
 		// Post filtering.
-		WP_Plugin_Functions::remove_filter( 'content_save_pre', 'wp_filter_post_kses' );
-		WP_Plugin_Functions::remove_filter( 'excerpt_save_pre', 'wp_filter_post_kses' );
-		WP_Plugin_Functions::remove_filter( 'content_filtered_save_pre', 'wp_filter_post_kses' );
+		\remove_filter( 'content_save_pre', 'wp_filter_post_kses' );
+		\remove_filter( 'excerpt_save_pre', 'wp_filter_post_kses' );
+		\remove_filter( 'content_filtered_save_pre', 'wp_filter_post_kses' );
 	}
 
 	/** @see kses_init() */

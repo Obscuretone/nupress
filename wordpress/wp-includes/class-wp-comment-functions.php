@@ -598,7 +598,7 @@ class WP_Comment_Functions {
 
 	/** @see check_comment_flood_db() */
 	public static function check_comment_flood_db() {
-		WP_Plugin_Functions::add_filter( 'wp_is_comment_flood', 'wp_check_comment_flood', 10, 5 );
+		\add_filter( 'wp_is_comment_flood', 'wp_check_comment_flood', 10, 5 );
 	}
 
 	/** @see wp_check_comment_flood() */
@@ -1937,12 +1937,12 @@ class WP_Comment_Functions {
 		}
 
 		$filter_comment = false;
-		if ( ! WP_Plugin_Functions::has_filter( 'pre_comment_content', 'wp_filter_kses' ) ) {
+		if ( ! \has_filter( 'pre_comment_content', 'wp_filter_kses' ) ) {
 			$filter_comment = ! WP_Capabilities_Functions::user_can( $comment['user_id'] ?? 0, 'unfiltered_html' );
 		}
 
 		if ( $filter_comment ) {
-			WP_Plugin_Functions::add_filter( 'pre_comment_content', 'wp_filter_kses' );
+			\add_filter( 'pre_comment_content', 'wp_filter_kses' );
 		}
 
 		// Escape data pulled from DB.
@@ -1956,7 +1956,7 @@ class WP_Comment_Functions {
 		$commentarr = WP_Comment_Functions::wp_filter_comment( $commentarr );
 
 		if ( $filter_comment ) {
-			WP_Plugin_Functions::remove_filter( 'pre_comment_content', 'wp_filter_kses' );
+			\remove_filter( 'pre_comment_content', 'wp_filter_kses' );
 		}
 
 		// Now extract the merged array.
@@ -2664,8 +2664,8 @@ class WP_Comment_Functions {
 				) {
 					WP_Kses_Functions::kses_remove_filters(); // Start with a clean slate.
 					WP_Kses_Functions::kses_init_filters();   // Set up the filters.
-					WP_Plugin_Functions::remove_filter( 'pre_comment_content', 'wp_filter_post_kses' );
-					WP_Plugin_Functions::add_filter( 'pre_comment_content', 'wp_filter_kses' );
+					\remove_filter( 'pre_comment_content', 'wp_filter_post_kses' );
+					\add_filter( 'pre_comment_content', 'wp_filter_kses' );
 				}
 			}
 		} else {

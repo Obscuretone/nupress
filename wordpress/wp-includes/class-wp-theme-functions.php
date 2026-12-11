@@ -1863,7 +1863,7 @@ class WP_Theme_Functions {
 
 		switch ( $feature ) {
 			case 'custom-header':
-				if ( ! WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+				if ( ! \did_action( 'wp_loaded' ) ) {
 					break;
 				}
 				$support = WP_Theme_Functions::get_theme_support( 'custom-header' );
@@ -1877,7 +1877,7 @@ class WP_Theme_Functions {
 				break;
 
 			case 'custom-background':
-				if ( ! WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+				if ( ! \did_action( 'wp_loaded' ) ) {
 					break;
 				}
 				$support = WP_Theme_Functions::get_theme_support( 'custom-background' );
@@ -2217,7 +2217,7 @@ class WP_Theme_Functions {
 			);
 		}
 
-		if ( ! WP_Plugin_Functions::did_action( 'customize_register' ) ) {
+		if ( ! \did_action( 'customize_register' ) ) {
 			/*
 			 * When running from CLI or Cron, the customize_register action will need
 			 * to be triggered in order for core, themes, and plugins to register their
@@ -2879,7 +2879,7 @@ class WP_Theme_Functions {
 			// Ensure that 'title-tag' is accessible in the admin.
 			case 'title-tag':
 				// Can be called in functions.php but must happen before wp_loaded, i.e. not in header.php.
-				if ( WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+				if ( \did_action( 'wp_loaded' ) ) {
 					WP_Functions_Functions::_doing_it_wrong(
 						"add_theme_support( 'title-tag' )",
 						sprintf(
@@ -3423,13 +3423,13 @@ class WP_Theme_Functions {
 		WP_Theme_Functions::add_theme_support( 'html5', array( 'comment-form', 'comment-list', 'search-form', 'gallery', 'caption', 'style', 'script' ) );
 		WP_Theme_Functions::add_theme_support( 'automatic-feed-links' );
 
-		WP_Plugin_Functions::add_filter( 'should_load_separate_core_block_assets', '__return_true' );
-		WP_Plugin_Functions::add_filter( 'should_load_block_assets_on_demand', '__return_true' );
+		\add_filter( 'should_load_separate_core_block_assets', '__return_true' );
+		\add_filter( 'should_load_block_assets_on_demand', '__return_true' );
 
 		/*
 		 * Remove the Customizer's Menus panel when block theme is active.
 		 */
-		WP_Plugin_Functions::add_filter(
+		\add_filter(
 			'customize_panel_active',
 			static function ( $active, WP_Customize_Panel $panel ) {
 				if (

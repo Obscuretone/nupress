@@ -67,7 +67,7 @@ function wp_render_dimensions_support( $block_content, $block ) {
 	return WP_Block_Supports_Dimensions_Functions::wp_render_dimensions_support( $block_content, $block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_dimensions_support', 10, 2 );
+\add_filter( 'render_block', 'wp_render_dimensions_support', 10, 2 );
 
 // Register the block support.
 WP_Block_Supports::get_instance()->register(

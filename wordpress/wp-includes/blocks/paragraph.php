@@ -25,7 +25,7 @@ function block_core_paragraph_add_class( $block_content ) {
 	return WP_Blocks_Paragraph_Functions::block_core_paragraph_add_class( $block_content );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block_core/paragraph', 'block_core_paragraph_add_class' );
+\add_filter( 'render_block_core/paragraph', 'block_core_paragraph_add_class' );
 
 /**
  * Registers the `core/paragraph` block on server.

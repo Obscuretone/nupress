@@ -2431,7 +2431,7 @@ class WP_Option_Functions {
 
 	/** @see _wp_register_initial_settings_for_abilities() */
 	public static function _wp_register_initial_settings_for_abilities( &$new_allowed_options ): void {
-		if ( WP_Plugin_Functions::did_action( 'rest_api_init' ) && ! WP_Plugin_Functions::doing_action( 'rest_api_init' ) ) {
+		if ( \did_action( 'rest_api_init' ) && ! WP_Plugin_Functions::doing_action( 'rest_api_init' ) ) {
 			return;
 		}
 
@@ -2524,10 +2524,10 @@ class WP_Option_Functions {
 		$new_allowed_options[ $option_group ][] = $option_name;
 
 		if ( ! empty( $args['sanitize_callback'] ) ) {
-			WP_Plugin_Functions::add_filter( "sanitize_option_{$option_name}", $args['sanitize_callback'] );
+			\add_filter( "sanitize_option_{$option_name}", $args['sanitize_callback'] );
 		}
 		if ( array_key_exists( 'default', $args ) ) {
-			WP_Plugin_Functions::add_filter( "default_option_{$option_name}", 'filter_default_option', 10, 3 );
+			\add_filter( "default_option_{$option_name}", 'filter_default_option', 10, 3 );
 		}
 
 		/**
@@ -2598,18 +2598,18 @@ class WP_Option_Functions {
 					'<code>register_setting()</code>'
 				)
 			);
-			WP_Plugin_Functions::remove_filter( "sanitize_option_{$option_name}", $deprecated );
+			\remove_filter( "sanitize_option_{$option_name}", $deprecated );
 		}
 
 		if ( isset( $wp_registered_settings[ $option_name ] ) ) {
 			// Remove the sanitize callback if one was set during registration.
 			if ( ! empty( $wp_registered_settings[ $option_name ]['sanitize_callback'] ) ) {
-				WP_Plugin_Functions::remove_filter( "sanitize_option_{$option_name}", $wp_registered_settings[ $option_name ]['sanitize_callback'] );
+				\remove_filter( "sanitize_option_{$option_name}", $wp_registered_settings[ $option_name ]['sanitize_callback'] );
 			}
 
 			// Remove the default filter if a default was provided during registration.
 			if ( array_key_exists( 'default', $wp_registered_settings[ $option_name ] ) ) {
-				WP_Plugin_Functions::remove_filter( "default_option_{$option_name}", 'filter_default_option', 10 );
+				\remove_filter( "default_option_{$option_name}", 'filter_default_option', 10 );
 			}
 
 			/**

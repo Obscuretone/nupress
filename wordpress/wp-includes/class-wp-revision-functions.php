@@ -636,9 +636,9 @@ class WP_Revision_Functions {
 			$post->post_excerpt = $preview->post_excerpt;
 		}
 
-		WP_Plugin_Functions::add_filter( 'get_the_terms', '_wp_preview_terms_filter', 10, 3 );
-		WP_Plugin_Functions::add_filter( 'get_post_metadata', '_wp_preview_post_thumbnail_filter', 10, 3 );
-		WP_Plugin_Functions::add_filter( 'get_post_metadata', '_wp_preview_meta_filter', 10, 4 );
+		\add_filter( 'get_the_terms', '_wp_preview_terms_filter', 10, 3 );
+		\add_filter( 'get_post_metadata', '_wp_preview_post_thumbnail_filter', 10, 3 );
+		\add_filter( 'get_post_metadata', '_wp_preview_meta_filter', 10, 4 );
 
 		return $post;
 	}
@@ -652,7 +652,7 @@ class WP_Revision_Functions {
 				\wp_die( __( 'Sorry, you are not allowed to preview drafts.' ), 403 );
 			}
 
-			WP_Plugin_Functions::add_filter( 'the_preview', '_set_preview' );
+			\add_filter( 'the_preview', '_set_preview' );
 		}
 	}
 

@@ -10,7 +10,7 @@ class WP_Taxonomy_Functions {
 	public static function create_initial_taxonomies( &$wp_rewrite, &$wp_taxonomies, &$_wp_suspend_cache_invalidation, &$wpdb ) {
 		WP_Taxonomy::reset_default_labels();
 
-		if ( ! WP_Plugin_Functions::did_action( 'init' ) ) {
+		if ( ! \did_action( 'init' ) ) {
 			$rewrite = array(
 				'category'    => false,
 				'post_tag'    => false,

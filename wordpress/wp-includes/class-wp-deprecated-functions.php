@@ -2350,7 +2350,7 @@ class WP_Deprecated_Functions {
 	/** @see _filter_query_attachment_filenames() */
 	public static function _filter_query_attachment_filenames( $clauses ) {
 		WP_Functions_Functions::_deprecated_function( '_filter_query_attachment_filenames', '6.0.3', 'add_filter( "wp_allow_query_attachment_by_filename", "__return_true" )' );
-		WP_Plugin_Functions::remove_filter( 'posts_clauses', '_filter_query_attachment_filenames' );
+		\remove_filter( 'posts_clauses', '_filter_query_attachment_filenames' );
 		return $clauses;
 	}
 
@@ -2460,7 +2460,7 @@ class WP_Deprecated_Functions {
 			 * Without this clause, they would already be counted below which skews the number and can result in the first
 			 * post content image being lazy-loaded only because there are images elsewhere in the post content.
 			 */
-			if ( WP_Plugin_Functions::doing_filter( 'the_content' ) ) {
+			if ( \doing_filter( 'the_content' ) ) {
 				return false;
 			}
 
@@ -2473,7 +2473,7 @@ class WP_Deprecated_Functions {
 				 * except when the footer has already started which can happen when the current template
 				 * does not include any loop.
 				 */
-				&& WP_Plugin_Functions::did_action( 'get_header' ) && ! WP_Plugin_Functions::did_action( 'get_footer' )
+				&& \did_action( 'get_header' ) && ! \did_action( 'get_footer' )
 			) {
 				return false;
 			}

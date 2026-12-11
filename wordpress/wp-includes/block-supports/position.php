@@ -54,4 +54,4 @@ WP_Block_Supports::get_instance()->register(
 		'register_attribute' => 'wp_register_position_support',
 	)
 );
-WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_position_support', 10, 2 );
+\add_filter( 'render_block', 'wp_render_position_support', 10, 2 );

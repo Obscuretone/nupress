@@ -47,5 +47,5 @@ function block_core_post_excerpt_excerpt_length() {
 }
 
 if ( WP_Load_Functions::is_admin() ) {
-	WP_Plugin_Functions::add_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
+	\add_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
 }

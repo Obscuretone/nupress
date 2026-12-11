@@ -97,7 +97,7 @@ if ( isset( $_GET['action'] ) ) {
 
 			error_reporting( E_CORE_ERROR | E_CORE_WARNING | E_COMPILE_ERROR | E_ERROR | E_WARNING | E_PARSE | E_USER_ERROR | E_USER_WARNING | E_RECOVERABLE_ERROR );
 			ini_set( 'display_errors', true ); // Ensure that fatal errors are displayed.
-			WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
+			\wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
 			include WP_PLUGIN_DIR . '/' . $plugin;
 		}
 		\iframe_footer();

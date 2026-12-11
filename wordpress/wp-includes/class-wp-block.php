@@ -529,7 +529,7 @@ class WP_Block {
 	public function render( $options = array() ) {
 		global $post;
 
-		$before_wp_enqueue_scripts_count = WP_Plugin_Functions::did_action( 'wp_enqueue_scripts' );
+		$before_wp_enqueue_scripts_count = \did_action( 'wp_enqueue_scripts' );
 
 		// Capture the current assets queues.
 		$before_styles_queue         = \wp_styles()->queue;
@@ -747,7 +747,7 @@ class WP_Block {
 		 * in which all of its enqueued assets are targeting wp_footer. In this case, nothing would be printed, but this
 		 * shouldn't indicate that the just-enqueued assets should be dequeued due to it being an empty block.
 		 */
-		$just_did_wp_enqueue_scripts = ( WP_Plugin_Functions::did_action( 'wp_enqueue_scripts' ) !== $before_wp_enqueue_scripts_count );
+		$just_did_wp_enqueue_scripts = ( \did_action( 'wp_enqueue_scripts' ) !== $before_wp_enqueue_scripts_count );
 
 		$has_new_styles         = ( $before_styles_queue !== $after_styles_queue );
 		$has_new_scripts        = ( $before_scripts_queue !== $after_scripts_queue );

@@ -517,7 +517,7 @@ class WP_Admin_Export_Functions {
 		function wxr_filter_postmeta( $return_me, $meta_key ) {
 			return WP_Admin_Export_Functions::wxr_filter_postmeta( $return_me, $meta_key );
 		}
-		WP_Plugin_Functions::add_filter( 'wxr_export_skip_postmeta', 'wxr_filter_postmeta', 10, 2 );
+		\add_filter( 'wxr_export_skip_postmeta', 'wxr_filter_postmeta', 10, 2 );
 
 		echo '<?xml version="1.0" encoding="' . \get_bloginfo( 'charset' ) . "\" ?>\n";
 

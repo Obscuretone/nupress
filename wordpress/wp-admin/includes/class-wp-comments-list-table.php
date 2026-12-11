@@ -41,7 +41,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 		$post_id = isset( $_REQUEST['p'] ) ? WP_Load_Functions::absint( $_REQUEST['p'] ) : 0;
 
 		if ( \get_option( 'show_avatars' ) ) {
-			WP_Plugin_Functions::add_filter( 'comment_author', array( $this, 'floated_admin_avatar' ), 10, 2 );
+			\add_filter( 'comment_author', array( $this, 'floated_admin_avatar' ), 10, 2 );
 		}
 
 		parent::__construct(

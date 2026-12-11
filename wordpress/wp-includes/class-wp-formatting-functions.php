@@ -2177,7 +2177,7 @@ class WP_Formatting_Functions {
 		}
 
 		// Apply "ugc" when in comment context.
-		if ( 'comment_text' === WP_Plugin_Functions::current_filter() ) {
+		if ( 'comment_text' === \current_filter() ) {
 			$rel_parts[] = 'ugc';
 		}
 
@@ -2866,13 +2866,13 @@ class WP_Formatting_Functions {
 			 * within the excerpt are stripped out. Modifying the tags here
 			 * is wasteful and can lead to bugs in the image counting logic.
 			 */
-			$filter_image_removed = WP_Plugin_Functions::remove_filter( 'the_content', 'wp_filter_content_tags', 12 );
+			$filter_image_removed = \remove_filter( 'the_content', 'wp_filter_content_tags', 12 );
 
 			/*
 			 * Temporarily unhook do_blocks() since excerpt_remove_blocks( $text )
 			 * handles block rendering needed for excerpt.
 			 */
-			$filter_block_removed = WP_Plugin_Functions::remove_filter( 'the_content', 'do_blocks', 9 );
+			$filter_block_removed = \remove_filter( 'the_content', 'do_blocks', 9 );
 
 			/** This filter is documented in wp-includes/post-template.php */
 			$text = apply_filters( 'the_content', $text );
@@ -2880,7 +2880,7 @@ class WP_Formatting_Functions {
 
 			// Restore the original filter if removed.
 			if ( $filter_block_removed ) {
-				WP_Plugin_Functions::add_filter( 'the_content', 'do_blocks', 9 );
+				\add_filter( 'the_content', 'do_blocks', 9 );
 			}
 
 			/*
@@ -2889,7 +2889,7 @@ class WP_Formatting_Functions {
 			 * which is generally used for the filter callback in WordPress core.
 			 */
 			if ( $filter_image_removed ) {
-				WP_Plugin_Functions::add_filter( 'the_content', 'wp_filter_content_tags', 12 );
+				\add_filter( 'the_content', 'wp_filter_content_tags', 12 );
 			}
 
 			/* translators: Maximum number of words used in a post excerpt. */
@@ -3895,9 +3895,9 @@ EOF;
 		 * `filter_block_content` is expected to call `wp_kses`. Temporarily remove
 		 * the filter to avoid recursion.
 		 */
-		WP_Plugin_Functions::remove_filter( 'pre_kses', 'wp_pre_kses_block_attributes', 10 );
+		\remove_filter( 'pre_kses', 'wp_pre_kses_block_attributes', 10 );
 		$content = WP_Blocks_Functions::filter_block_content( $content, $allowed_html, $allowed_protocols );
-		WP_Plugin_Functions::add_filter( 'pre_kses', 'wp_pre_kses_block_attributes', 10, 3 );
+		\add_filter( 'pre_kses', 'wp_pre_kses_block_attributes', 10, 3 );
 
 		return $content;
 	}
@@ -4207,7 +4207,7 @@ EOF;
 	/** @see capital_P_dangit() */
 	public static function capital_P_dangit( $text ) {
 		// Simple replacement for titles.
-		$current_filter = WP_Plugin_Functions::current_filter();
+		$current_filter = \current_filter();
 		if ( 'the_title' === $current_filter || 'wp_title' === $current_filter ) {
 			return str_replace( 'Wordpress', 'WordPress', $text );
 		}
@@ -4357,13 +4357,13 @@ EOF;
 		$printed = true;
 
 		if ( WP_Load_Functions::is_admin() ) {
-			if ( WP_Plugin_Functions::did_action( 'admin_print_footer_scripts' ) ) {
+			if ( \did_action( 'admin_print_footer_scripts' ) ) {
 				WP_Formatting_Functions::_print_emoji_detection_script();
 			} else {
 				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', '_print_emoji_detection_script' );
 			}
 		} else {
-			if ( WP_Plugin_Functions::did_action( 'wp_print_footer_scripts' ) ) {
+			if ( \did_action( 'wp_print_footer_scripts' ) ) {
 				WP_Formatting_Functions::_print_emoji_detection_script();
 			} else {
 				WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', '_print_emoji_detection_script' );

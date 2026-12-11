@@ -123,7 +123,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 		 */
 		WP_Plugin_Functions::add_action( 'admin_footer-widgets.php', array( $this, 'render_control_template_scripts' ) );
 
-		WP_Plugin_Functions::add_filter( 'display_media_states', array( $this, 'display_media_state' ), 10, 2 );
+		\add_filter( 'display_media_states', array( $this, 'display_media_state' ), 10, 2 );
 	}
 
 	/**

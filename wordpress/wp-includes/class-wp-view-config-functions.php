@@ -647,7 +647,7 @@ class WP_View_Config_Functions {
 						$plugins = WP_Load_Functions::wp_get_active_and_valid_plugins();
 
 						foreach ( $plugins as $plugin_file ) {
-							$plugin_basename      = WP_Plugin_Functions::plugin_basename( $plugin_file );
+							$plugin_basename      = \plugin_basename( $plugin_file );
 							list( $plugin_slug, ) = explode( '/', $plugin_basename );
 
 							if ( $plugin_slug === $template->plugin ) {
@@ -668,7 +668,7 @@ class WP_View_Config_Functions {
 					 */
 					if ( '' === $plugin_name ) {
 						$plugins         = WP_Admin_Plugin_Functions::get_plugins();
-						$plugin_basename = WP_Plugin_Functions::plugin_basename( WP_Formatting_Functions::sanitize_text_field( $template->theme . '.php' ) );
+						$plugin_basename = \plugin_basename( WP_Formatting_Functions::sanitize_text_field( $template->theme . '.php' ) );
 						if ( isset( $plugins[ $plugin_basename ] ) && isset( $plugins[ $plugin_basename ]['Name'] ) ) {
 							$plugin_name = $plugins[ $plugin_basename ]['Name'];
 						} else {

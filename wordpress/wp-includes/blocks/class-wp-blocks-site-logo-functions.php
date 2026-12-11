@@ -16,11 +16,11 @@ class WP_Blocks_Site_Logo_Functions {
 			return array( $image[0], (int) $attributes['width'], (int) $height );
 		};
 
-		WP_Plugin_Functions::add_filter( 'wp_get_attachment_image_src', $adjust_width_height_filter );
+		\add_filter( 'wp_get_attachment_image_src', $adjust_width_height_filter );
 
 		$custom_logo = WP_General_Template_Functions::get_custom_logo();
 
-		WP_Plugin_Functions::remove_filter( 'wp_get_attachment_image_src', $adjust_width_height_filter );
+		\remove_filter( 'wp_get_attachment_image_src', $adjust_width_height_filter );
 
 		if ( empty( $custom_logo ) ) {
 			return ''; // Return early if no custom logo is set, avoiding extraneous wrapper div.

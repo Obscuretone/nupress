@@ -51,7 +51,7 @@ $parent_file = 'options-general.php';
 function _wp_connectors_preload_paths( array $preload_paths ): array {
 	return WP_Admin_Page_Options_Connectors_Functions::_wp_connectors_preload_paths( $preload_paths );
 }
-WP_Plugin_Functions::add_filter( 'wp_options_connectors_wp_admin_preload_paths', '_wp_connectors_preload_paths' );
+\add_filter( 'wp_options_connectors_wp_admin_preload_paths', '_wp_connectors_preload_paths' );
 
 // Used to install connector plugins when filesystem credentials are required.
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );

@@ -86,7 +86,7 @@ class WP_Sitemaps {
 		$this->register_sitemaps();
 
 		// Add additional action callbacks.
-		WP_Plugin_Functions::add_filter( 'robots_txt', array( $this, 'add_robots' ), 0, 2 );
+		\add_filter( 'robots_txt', array( $this, 'add_robots' ), 0, 2 );
 	}
 
 	/**

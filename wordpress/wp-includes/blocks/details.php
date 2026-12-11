@@ -21,7 +21,7 @@ function block_core_details_set_img_fetchpriority_low( $block_content, array $bl
 	return WP_Blocks_Details_Functions::block_core_details_set_img_fetchpriority_low( $block_content, $block );
 }
 
-WP_Plugin_Functions::add_filter( 'render_block_core/details', 'block_core_details_set_img_fetchpriority_low', 10, 2 );
+\add_filter( 'render_block_core/details', 'block_core_details_set_img_fetchpriority_low', 10, 2 );
 
 /**
  * Registers the `core/details` block on server.

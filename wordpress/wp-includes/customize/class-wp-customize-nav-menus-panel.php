@@ -34,7 +34,7 @@ class WP_Customize_Nav_Menus_Panel extends WP_Customize_Panel {
 	public function render_screen_options() {
 		// Adds the screen options.
 		require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
-		WP_Plugin_Functions::add_filter( 'manage_nav-menus_columns', 'wp_nav_menu_manage_columns' );
+		\add_filter( 'manage_nav-menus_columns', 'wp_nav_menu_manage_columns' );
 
 		// Display screen options.
 		$screen = WP_Screen::get( 'nav-menus.php' );

@@ -98,7 +98,7 @@ class WP_Admin_Widgets_Functions {
 
 	/** @see wp_list_widget_controls() */
 	public static function wp_list_widget_controls( $sidebar, $sidebar_name = '' ) {
-		WP_Plugin_Functions::add_filter( 'dynamic_sidebar_params', 'wp_list_widget_controls_dynamic_sidebar' );
+		\add_filter( 'dynamic_sidebar_params', 'wp_list_widget_controls_dynamic_sidebar' );
 
 		$description = \wp_sidebar_description( $sidebar );
 

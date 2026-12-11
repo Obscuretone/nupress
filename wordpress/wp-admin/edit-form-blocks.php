@@ -29,7 +29,7 @@ $current_screen = \get_current_screen();
 $current_screen->is_block_editor( true );
 
 // Default to is-fullscreen-mode to avoid jumps in the UI.
-WP_Plugin_Functions::add_filter(
+\add_filter(
 	'admin_body_class',
 	static function ( $classes ) {
 		return "$classes is-fullscreen-mode";
@@ -44,7 +44,7 @@ WP_Plugin_Functions::remove_action( 'admin_print_scripts', 'print_emoji_detectio
 /*
  * Block editor implements its own Options menu for toggling Document Panels.
  */
-WP_Plugin_Functions::add_filter( 'screen_options_show_screen', '__return_false' );
+\add_filter( 'screen_options_show_screen', '__return_false' );
 
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'heartbeat' );
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-edit-post' );

@@ -1445,7 +1445,7 @@ class WP_Media_Functions {
 	/** @see wp_filter_content_tags() */
 	public static function wp_filter_content_tags( $content, $context = null ) {
 		if ( null === $context ) {
-			$context = WP_Plugin_Functions::current_filter();
+			$context = \current_filter();
 		}
 
 		$add_iframe_loading_attr = WP_Media_Functions::wp_lazy_loading_enabled( 'iframe', $context );
@@ -1915,12 +1915,12 @@ class WP_Media_Functions {
 
 	/** @see _wp_post_thumbnail_class_filter_add() */
 	public static function _wp_post_thumbnail_class_filter_add( $attr ) {
-		WP_Plugin_Functions::add_filter( 'wp_get_attachment_image_attributes', '_wp_post_thumbnail_class_filter' );
+		\add_filter( 'wp_get_attachment_image_attributes', '_wp_post_thumbnail_class_filter' );
 	}
 
 	/** @see _wp_post_thumbnail_class_filter_remove() */
 	public static function _wp_post_thumbnail_class_filter_remove( $attr ) {
-		WP_Plugin_Functions::remove_filter( 'wp_get_attachment_image_attributes', '_wp_post_thumbnail_class_filter' );
+		\remove_filter( 'wp_get_attachment_image_attributes', '_wp_post_thumbnail_class_filter' );
 	}
 
 	/** @see _wp_post_thumbnail_context_filter() */
@@ -1930,12 +1930,12 @@ class WP_Media_Functions {
 
 	/** @see _wp_post_thumbnail_context_filter_add() */
 	public static function _wp_post_thumbnail_context_filter_add() {
-		WP_Plugin_Functions::add_filter( 'wp_get_attachment_image_context', '_wp_post_thumbnail_context_filter' );
+		\add_filter( 'wp_get_attachment_image_context', '_wp_post_thumbnail_context_filter' );
 	}
 
 	/** @see _wp_post_thumbnail_context_filter_remove() */
 	public static function _wp_post_thumbnail_context_filter_remove() {
-		WP_Plugin_Functions::remove_filter( 'wp_get_attachment_image_context', '_wp_post_thumbnail_context_filter' );
+		\remove_filter( 'wp_get_attachment_image_context', '_wp_post_thumbnail_context_filter' );
 	}
 
 	/** @see img_caption_shortcode() */
@@ -2500,7 +2500,7 @@ class WP_Media_Functions {
 		 */
 		$library = apply_filters( 'wp_audio_shortcode_library', 'mediaelement' );
 
-		if ( 'mediaelement' === $library && WP_Plugin_Functions::did_action( 'init' ) ) {
+		if ( 'mediaelement' === $library && \did_action( 'init' ) ) {
 			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-mediaelement' );
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-mediaelement' );
 		}
@@ -2721,7 +2721,7 @@ class WP_Media_Functions {
 		 * @param string $library Media library used for the video shortcode.
 		 */
 		$library = apply_filters( 'wp_video_shortcode_library', 'mediaelement' );
-		if ( 'mediaelement' === $library && WP_Plugin_Functions::did_action( 'init' ) ) {
+		if ( 'mediaelement' === $library && \did_action( 'init' ) ) {
 			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-mediaelement' );
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-mediaelement' );
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'mediaelement-vimeo' );
@@ -4009,9 +4009,9 @@ class WP_Media_Functions {
 		 * high priority.
 		 */
 		if (
-			'the_content' !== $context && WP_Plugin_Functions::doing_filter( 'the_content' ) ||
-			'widget_text_content' !== $context && WP_Plugin_Functions::doing_filter( 'widget_text_content' ) ||
-			'widget_block_content' !== $context && WP_Plugin_Functions::doing_filter( 'widget_block_content' )
+			'the_content' !== $context && \doing_filter( 'the_content' ) ||
+			'widget_text_content' !== $context && \doing_filter( 'widget_text_content' ) ||
+			'widget_block_content' !== $context && \doing_filter( 'widget_block_content' )
 		) {
 			/** This filter is documented in wp-includes/media.php */
 			return apply_filters( 'wp_get_loading_optimization_attributes', $loading_attrs, $tag_name, $attr, $context );
@@ -4153,7 +4153,7 @@ class WP_Media_Functions {
 				 * except when the footer has already started which can happen when the current template
 				 * does not include any loop.
 				 */
-				&& WP_Plugin_Functions::did_action( 'get_header' ) && ! WP_Plugin_Functions::did_action( 'get_footer' )
+				&& \did_action( 'get_header' ) && ! \did_action( 'get_footer' )
 			) {
 				$maybe_in_viewport    = true;
 				$maybe_increase_count = true;
@@ -4960,7 +4960,7 @@ class WP_Media_Functions {
 	/** @see wp_enqueue_media() */
 	public static function wp_enqueue_media( &$content_width, &$wpdb, &$wp_locale, &$request_server, $args = array() ) {
 		// Enqueue me just once per page, please.
-		if ( WP_Plugin_Functions::did_action( 'wp_enqueue_media' ) ) {
+		if ( \did_action( 'wp_enqueue_media' ) ) {
 			return;
 		}
 
