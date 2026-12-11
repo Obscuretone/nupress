@@ -395,7 +395,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		);
 
 		if ( $language_packs ) {
-			$lp_upgrader = new Language_Pack_Upgrader( $skin );
+			$lp_upgrader = new Language_Pack_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 
 			// Install all applicable language packs for the plugin.
 			$lp_upgrader->bulk_upgrade( $language_packs );

@@ -492,7 +492,7 @@ class WP_Automatic_Updater {
 				break;
 			case 'translation':
 				/** @phpstan-var Translation_Update_Offer $item */
-				$upgrader = new Language_Pack_Upgrader( $skin );
+				$upgrader = new Language_Pack_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 				$context  = WP_CONTENT_DIR; // WP_LANG_DIR;
 				break;
 		}

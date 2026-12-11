@@ -17,6 +17,19 @@
  * @see WP_Upgrader
  */
 class Language_Pack_Upgrader extends WP_Upgrader {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_filesystem' ) );
+	}
+
+	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		parent::__construct( $skin );
+	}
+
 
 	/**
 	 * Result of the language pack upgrade.
@@ -107,7 +120,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 			);
 		}
 
-		$lp_upgrader = new Language_Pack_Upgrader( $skin );
+		$lp_upgrader = new Language_Pack_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$lp_upgrader->bulk_upgrade( $language_updates );
 	}
 
@@ -175,7 +188,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 	 *                             false or WP_Error for initial errors.
 	 */
 	public function bulk_upgrade( $language_updates = array(), $args = array() ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$defaults    = array(
 			'clear_update_cache' => true,
@@ -347,7 +360,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 	 * @return string|WP_Error The source as passed, or a WP_Error object on failure.
 	 */
 	public function check_package( $source, $remote_source ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		if ( WP_Load_Functions::is_wp_error( $source ) ) {
 			return $source;
@@ -432,7 +445,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 	 * @return bool|WP_Error True upon success, WP_Error on failure.
 	 */
 	public function clear_destination( $remote_destination ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$language_update    = $this->skin->language_update;
 		$language_directory = WP_LANG_DIR . '/'; // Local path for use with glob().
