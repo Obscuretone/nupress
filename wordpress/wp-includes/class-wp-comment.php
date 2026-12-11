@@ -256,8 +256,8 @@ final class WP_Comment {
 	 * @phpstan-param int|decimal-int-string $id
 	 * @return WP_Comment|false Comment object, otherwise false.
 	 */
-	public static function get_instance( $id ) {
-		global $wpdb;
+	public static function get_instance( $id, $wpdb = null ) {
+		$wpdb ??= _wp_current_database();
 
 		$comment_id = (int) $id;
 		if ( ! $comment_id ) {
