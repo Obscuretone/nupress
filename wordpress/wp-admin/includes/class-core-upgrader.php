@@ -175,7 +175,7 @@ class Core_Upgrader extends WP_Upgrader {
 			return new WP_Error( 'copy_failed_space', $this->strings['copy_failed_space'] );
 		}
 
-		$result = WP_Admin_Update_Core_Functions::update_core( $working_dir, $wp_dir );
+		$result = \update_core( $working_dir, $wp_dir );
 
 		// In the event of an issue, we may be able to roll back.
 		if ( $parsed_args['attempt_rollback'] && $current->packages->rollback && ! $parsed_args['do_rollback'] ) {

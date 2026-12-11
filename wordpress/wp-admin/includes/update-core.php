@@ -1375,7 +1375,9 @@ $_new_bundled_files = array(
  * @return string|WP_Error New WordPress version on success, WP_Error on failure.
  */
 function update_core( $from, $to ) {
-	return WP_Admin_Update_Core_Functions::update_core( $from, $to );
+	global $wp_filesystem, $_old_files, $_old_requests_files, $_new_bundled_files, $wpdb, $wp_version, $wp_theme_directories;
+
+	return WP_Admin_Update_Core_Functions::update_core( $wp_filesystem, $_old_files, $_old_requests_files, $_new_bundled_files, $wpdb, $wp_version, $wp_theme_directories, $from, $to );
 }
 
 /**
@@ -1399,7 +1401,9 @@ function update_core( $from, $to ) {
  * @param string $to Path to old WordPress installation.
  */
 function _preload_old_requests_classes_and_interfaces( $to ) {
-	return WP_Admin_Update_Core_Functions::_preload_old_requests_classes_and_interfaces( $to );
+	global $_old_requests_files, $wp_filesystem, $wp_version;
+
+	return WP_Admin_Update_Core_Functions::_preload_old_requests_classes_and_interfaces( $_old_requests_files, $wp_filesystem, $wp_version, $to );
 }
 
 /**
@@ -1416,7 +1420,9 @@ function _preload_old_requests_classes_and_interfaces( $to ) {
  * @param string $new_version
  */
 function _redirect_to_about_wordpress( $new_version ) {
-	return WP_Admin_Update_Core_Functions::_redirect_to_about_wordpress( $new_version );
+	global $wp_version, $pagenow, $action;
+
+	return WP_Admin_Update_Core_Functions::_redirect_to_about_wordpress( $wp_version, $pagenow, $action, $new_version );
 }
 
 /**
@@ -1428,7 +1434,9 @@ function _redirect_to_about_wordpress( $new_version ) {
  * @global WP_Filesystem_Base $wp_filesystem
  */
 function _upgrade_422_remove_genericons() {
-	return WP_Admin_Update_Core_Functions::_upgrade_422_remove_genericons();
+	global $wp_theme_directories, $wp_filesystem;
+
+	return WP_Admin_Update_Core_Functions::_upgrade_422_remove_genericons( $wp_theme_directories, $wp_filesystem );
 }
 
 /**

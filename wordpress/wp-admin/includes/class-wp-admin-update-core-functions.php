@@ -7,9 +7,7 @@
 
 class WP_Admin_Update_Core_Functions {
 	/** @see _upgrade_422_remove_genericons() */
-	public static function _upgrade_422_remove_genericons() {
-		global $wp_theme_directories, $wp_filesystem;
-
+	public static function _upgrade_422_remove_genericons( &$wp_theme_directories, &$wp_filesystem ) {
 		// A list of the affected files using the filesystem absolute paths.
 		$affected_files = array();
 
@@ -112,9 +110,7 @@ class WP_Admin_Update_Core_Functions {
 	}
 
 	/** @see update_core() */
-	public static function update_core( $from, $to ) {
-		global $wp_filesystem, $_old_files, $_old_requests_files, $_new_bundled_files, $wpdb;
-
+	public static function update_core( &$wp_filesystem, &$_old_files, &$_old_requests_files, &$_new_bundled_files, &$wpdb, &$wp_dependency_wp_version, &$wp_theme_directories, $from, $to ) {
 		/*
 		 * Give core update script an additional 300 seconds (5 minutes)
 		 * to finish updating large files when running on slower servers.
@@ -129,7 +125,7 @@ class WP_Admin_Update_Core_Functions {
 		 * and replaced to ensure the code is in memory if needed.
 		 */
 		$_old_files = array_merge( $_old_files, array_values( $_old_requests_files ) );
-		WP_Admin_Update_Core_Functions::_preload_old_requests_classes_and_interfaces( $to );
+		\_preload_old_requests_classes_and_interfaces( $to );
 
 		/**
 		 * Filters feedback messages displayed during the core update process.
@@ -202,7 +198,7 @@ class WP_Admin_Update_Core_Functions {
 
 		$php_version    = PHP_VERSION;
 		$mysql_version  = $wpdb->db_version();
-		$old_wp_version = $GLOBALS['wp_version']; // The version of WordPress we're updating from.
+		$old_wp_version = $wp_dependency_wp_version; // The version of WordPress we're updating from.
 		/*
 		 * Note: str_contains() is not used here, as this file is included
 		 * when updating from older WordPress versions, in which case
@@ -641,7 +637,7 @@ class WP_Admin_Update_Core_Functions {
 		}
 
 		// Remove any Genericons example.html's from the filesystem.
-		WP_Admin_Update_Core_Functions::_upgrade_422_remove_genericons();
+		WP_Admin_Update_Core_Functions::_upgrade_422_remove_genericons( $wp_theme_directories, $wp_filesystem );
 
 		// Deactivate the REST API plugin if its version is 2.0 Beta 4 or lower.
 		WP_Admin_Update_Core_Functions::_upgrade_440_force_deactivate_incompatible_plugins();
@@ -689,9 +685,7 @@ class WP_Admin_Update_Core_Functions {
 	}
 
 	/** @see _preload_old_requests_classes_and_interfaces() */
-	public static function _preload_old_requests_classes_and_interfaces( $to ) {
-		global $_old_requests_files, $wp_filesystem, $wp_version;
-
+	public static function _preload_old_requests_classes_and_interfaces( &$_old_requests_files, &$wp_filesystem, &$wp_version, $to ) {
 		/*
 		 * Requests was introduced in WordPress 4.6.
 		 *
@@ -727,9 +721,7 @@ class WP_Admin_Update_Core_Functions {
 	}
 
 	/** @see _redirect_to_about_wordpress() */
-	public static function _redirect_to_about_wordpress( $new_version ) {
-		global $wp_version, $pagenow, $action;
-
+	public static function _redirect_to_about_wordpress( &$wp_version, &$pagenow, &$action, $new_version ) {
 		if ( version_compare( $wp_version, '3.4-RC1', '>=' ) ) {
 			return;
 		}
