@@ -738,7 +738,7 @@ do_action( 'setup_theme' );
 
 // Define the template related constants and globals.
 WP_Default_Constants_Functions::wp_templating_constants();
-WP_Template_Functions::wp_set_template_globals();
+\wp_set_template_globals();
 
 // Load the default text localization domain.
 WP_L10n_Functions::load_default_textdomain();

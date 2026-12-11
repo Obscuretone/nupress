@@ -48,7 +48,7 @@ class WP_Template_Functions {
 		 */
 		$templates = apply_filters( "{$type}_template_hierarchy", $templates );
 
-		$template = WP_Template_Functions::locate_template( $templates );
+		$template = \locate_template( $templates );
 
 		$template = \locate_block_template( $template, $type, $templates );
 
@@ -352,17 +352,13 @@ class WP_Template_Functions {
 	}
 
 	/** @see wp_set_template_globals() */
-	public static function wp_set_template_globals() {
-		global $wp_stylesheet_path, $wp_template_path;
-
+	public static function wp_set_template_globals( &$wp_stylesheet_path, &$wp_template_path ) {
 		$wp_stylesheet_path = WP_Theme_Functions::get_stylesheet_directory();
 		$wp_template_path   = WP_Theme_Functions::get_template_directory();
 	}
 
 	/** @see _wp_is_template_path_allowed() */
-	public static function _wp_is_template_path_allowed( $path ) {
-		global $wp_stylesheet_path, $wp_template_path;
-
+	public static function _wp_is_template_path_allowed( &$wp_stylesheet_path, &$wp_template_path, $path ) {
 		// A file path that exists and does not contain `..` is allowed.
 		if ( 0 === preg_match( '#(?:^|/)\.\.[. ]*(?:/|$)#', wp_normalize_path( $path ) ) ) {
 			return true;
@@ -410,11 +406,9 @@ class WP_Template_Functions {
 	}
 
 	/** @see locate_template() */
-	public static function locate_template( $template_names, $load = false, $load_once = true, $args = array() ) {
-		global $wp_stylesheet_path, $wp_template_path;
-
+	public static function locate_template( &$wp_stylesheet_path, &$wp_template_path, $template_names, $load = false, $load_once = true, $args = array() ) {
 		if ( ! isset( $wp_stylesheet_path ) || ! isset( $wp_template_path ) ) {
-			WP_Template_Functions::wp_set_template_globals();
+			WP_Template_Functions::wp_set_template_globals( $wp_stylesheet_path, $wp_template_path );
 		}
 
 		$is_child_theme = \is_child_theme();
@@ -434,7 +428,7 @@ class WP_Template_Functions {
 				continue;
 			}
 
-			if ( WP_Template_Functions::_wp_is_template_path_allowed( $candidate ) ) {
+			if ( WP_Template_Functions::_wp_is_template_path_allowed( $wp_stylesheet_path, $wp_template_path, $candidate ) ) {
 				$located = $candidate;
 				break;
 			}
@@ -1204,7 +1198,9 @@ class WP_Template_Functions {
 		 * @global string $wp_template_path   Path to current theme's template directory.
 		 */
 		function wp_set_template_globals() {
-			return WP_Template_Functions::wp_set_template_globals();
+			global $wp_stylesheet_path, $wp_template_path;
+
+			return WP_Template_Functions::wp_set_template_globals( $wp_stylesheet_path, $wp_template_path );
 		}
 
 		/**
@@ -1220,7 +1216,9 @@ class WP_Template_Functions {
 		 * @return bool Whether the template may be loaded.
 		 */
 		function _wp_is_template_path_allowed( $path ) {
-			return WP_Template_Functions::_wp_is_template_path_allowed( $path );
+			global $wp_stylesheet_path, $wp_template_path;
+
+			return WP_Template_Functions::_wp_is_template_path_allowed( $wp_stylesheet_path, $wp_template_path, $path );
 		}
 
 		/**
@@ -1246,7 +1244,9 @@ class WP_Template_Functions {
 		 * @return string The template filename if one is located.
 		 */
 		function locate_template( $template_names, $load = false, $load_once = true, $args = array() ) {
-			return WP_Template_Functions::locate_template( $template_names, $load, $load_once, $args );
+			global $wp_stylesheet_path, $wp_template_path;
+
+			return WP_Template_Functions::locate_template( $wp_stylesheet_path, $wp_template_path, $template_names, $load, $load_once, $args );
 		}
 
 		/**

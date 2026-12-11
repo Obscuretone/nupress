@@ -2578,7 +2578,7 @@ class WP_Theme_Functions {
 		 * context to ensure templates will be loaded from the new theme.
 		 */
 		if ( ! WP_Load_Functions::is_multisite() || ! \ms_is_switched() ) {
-			WP_Template_Functions::wp_set_template_globals();
+			\wp_set_template_globals();
 		}
 
 		// Clear pattern caches.

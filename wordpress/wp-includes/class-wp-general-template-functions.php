@@ -28,7 +28,7 @@ class WP_General_Template_Functions {
 
 		$templates[] = 'header.php';
 
-		if ( ! WP_Template_Functions::locate_template( $templates, true, true, $args ) ) {
+		if ( ! \locate_template( $templates, true, true, $args ) ) {
 			return false;
 		}
 	}
@@ -55,7 +55,7 @@ class WP_General_Template_Functions {
 
 		$templates[] = 'footer.php';
 
-		if ( ! WP_Template_Functions::locate_template( $templates, true, true, $args ) ) {
+		if ( ! \locate_template( $templates, true, true, $args ) ) {
 			return false;
 		}
 	}
@@ -82,7 +82,7 @@ class WP_General_Template_Functions {
 
 		$templates[] = 'sidebar.php';
 
-		if ( ! WP_Template_Functions::locate_template( $templates, true, true, $args ) ) {
+		if ( ! \locate_template( $templates, true, true, $args ) ) {
 			return false;
 		}
 	}
@@ -127,7 +127,7 @@ class WP_General_Template_Functions {
 		 */
 		do_action( 'get_template_part', $slug, $name, $templates, $args );
 
-		if ( ! WP_Template_Functions::locate_template( $templates, true, false, $args ) ) {
+		if ( ! \locate_template( $templates, true, false, $args ) ) {
 			return false;
 		}
 	}
@@ -4294,7 +4294,7 @@ class WP_General_Template_Functions {
 		 */
 		$format = apply_filters( 'search_form_format', $format, $args );
 
-		$search_form_template = WP_Template_Functions::locate_template( 'searchform.php' );
+		$search_form_template = \locate_template( 'searchform.php' );
 
 		if ( '' !== $search_form_template ) {
 			ob_start();
