@@ -38,4 +38,12 @@ add_filter( "lab_preflight", static function ( $value ) { return $value . "-filt
 if ( "initial-filtered" !== apply_filters( "lab_preflight", "initial" ) ) { exit( 1 ); }
 '
 printf '%s\n' 'PASS standalone plugin hooks can register and apply a filter.'
+
+php -d display_errors=stderr -r '
+require "/core/wp-includes/load.php";
+require "/core/wp-includes/l10n.php";
+$_SERVER["SERVER_PROTOCOL"] = "HTTP/2";
+if ( "HTTP/2" !== wp_get_server_protocol() || "posts" !== _n_noop( "post", "posts" )["plural"] ) { exit( 1 ); }
+'
+printf '%s\n' 'PASS standalone bootstrap and translation helpers load.'
 SH

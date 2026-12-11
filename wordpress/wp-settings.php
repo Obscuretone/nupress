@@ -34,7 +34,6 @@ global $wp_version, $wp_db_version, $tinymce_version, $required_php_version, $re
 require ABSPATH . WPINC . '/version.php';
 require ABSPATH . WPINC . '/compat-utf8.php';
 require ABSPATH . WPINC . '/compat.php';
-require_once ABSPATH . WPINC . '/autoload.php';
 require ABSPATH . WPINC . '/load.php';
 
 // Check the server requirements.
