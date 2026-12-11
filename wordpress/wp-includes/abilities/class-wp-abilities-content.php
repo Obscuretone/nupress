@@ -35,6 +35,9 @@ declare( strict_types = 1 );
  */
 final class WP_Abilities_Content {
 
+	/** @var callable Factory for post queries. */
+	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
+
 	/**
 	 * The ability category used for content abilities.
 	 *
@@ -95,7 +98,8 @@ final class WP_Abilities_Content {
 	private $loop_state;
 
 	/** @param array<string, callable>|null $loop_state Loop-state operations. */
-	public function __construct( ?array $loop_state = null ) {
+	public function __construct( ?array $loop_state = null, ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->loop_state = $loop_state ?? _wp_compose_instance_dependencies( array( '@key_exists', '@read', '@set', '@unset', 'wp_actions' ) );
 	}
 
@@ -645,7 +649,7 @@ final class WP_Abilities_Content {
 			return $this->prepare_output( array(), 0, 0 );
 		}
 
-		$query = new WP_Query( $query_args, _wp_query_dependencies() );
+		$query = ( $this->wp_post_query_factory )( $query_args );
 		$total = $this->get_query_total( $query, $query_args, $page );
 
 		/*
@@ -777,7 +781,7 @@ final class WP_Abilities_Content {
 		$count_args['update_post_term_cache'] = false;
 		unset( $count_args['paged'] );
 
-		$count_query = new WP_Query( $count_args, _wp_query_dependencies() );
+		$count_query = ( $this->wp_post_query_factory )( $count_args );
 
 		return (int) $count_query->found_posts;
 	}

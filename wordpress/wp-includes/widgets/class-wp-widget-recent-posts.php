@@ -16,12 +16,16 @@
  */
 class WP_Widget_Recent_Posts extends WP_Widget {
 
+	/** @var callable Factory for post queries. */
+	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
+
 	/**
 	 * Sets up a new Recent Posts widget instance.
 	 *
 	 * @since 2.8.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$widget_ops = array(
 			'classname'                   => 'widget_recent_entries',
 			'description'                 => __( 'Your site&#8217;s most recent Posts.' ),
@@ -58,7 +62,7 @@ class WP_Widget_Recent_Posts extends WP_Widget {
 		}
 		$show_date = $instance['show_date'] ?? false;
 
-		$r = new WP_Query(
+		$r = ( $this->wp_post_query_factory )(
 			/**
 			 * Filters the arguments for the Recent Posts widget.
 			 *
@@ -79,8 +83,7 @@ class WP_Widget_Recent_Posts extends WP_Widget {
 					'ignore_sticky_posts' => true,
 				),
 				$instance
-			),
-			_wp_query_dependencies()
+			)
 		);
 
 		if ( ! $r->have_posts() ) {

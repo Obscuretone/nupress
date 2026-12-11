@@ -15,6 +15,9 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Posts_Controller extends WP_REST_Controller {
+
+	/** @var callable Factory for post queries. */
+	protected $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -61,7 +64,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $post_type Post type.
 	 */
-	public function __construct( $post_type, ?array $instance_dependencies = null ) {
+	public function __construct( $post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->post_type = $post_type;
@@ -456,7 +460,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 		$query_args = $this->prepare_items_query( $args, $request );
 
-		$posts_query  = new WP_Query( '', _wp_query_dependencies() );
+		$posts_query  = ( $this->wp_post_query_factory )( '' );
 		$query_result = $posts_query->query( $query_args );
 
 		// Allow access to all password protected posts if the context is edit.
@@ -501,7 +505,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			// Out-of-bounds, run the query without pagination/offset to get the total count.
 			unset( $query_args['paged'] );
 
-			$count_query                          = new WP_Query( '', _wp_query_dependencies() );
+			$count_query                          = ( $this->wp_post_query_factory )( '' );
 			$query_args['fields']                 = 'ids';
 			$query_args['posts_per_page']         = 1;
 			$query_args['update_post_meta_cache'] = false;

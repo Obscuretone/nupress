@@ -8,6 +8,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Embed {
+
+	/** @var callable Factory for post queries. */
+	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -35,7 +38,8 @@ class WP_Embed {
 	/**
 	 * Constructor
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		// Hack to get the [embed] shortcode to run before wpautop().
@@ -518,7 +522,7 @@ class WP_Embed {
 			return $oembed_post_id;
 		}
 
-		$oembed_post_query = new WP_Query(
+		$oembed_post_query = ( $this->wp_post_query_factory )(
 			array(
 				'post_type'              => 'oembed_cache',
 				'post_status'            => 'publish',
@@ -529,8 +533,7 @@ class WP_Embed {
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
 				'lazy_load_term_meta'    => false,
-			),
-			_wp_query_dependencies()
+			)
 		);
 
 		if ( ! empty( $oembed_post_query->posts ) ) {

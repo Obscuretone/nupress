@@ -16,12 +16,16 @@
  */
 class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 
+	/** @var callable Factory for post queries. */
+	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
+
 	/**
 	 * Constructor.
 	 *
 	 * @since 5.0.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->type = 'post';
 
 		// Support all public post types except attachments.
@@ -92,7 +96,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 		 */
 		$query_args = apply_filters( 'rest_post_search_query', $query_args, $request );
 
-		$query = new WP_Query( '', _wp_query_dependencies() );
+		$query = ( $this->wp_post_query_factory )( '' );
 		$posts = $query->query( $query_args );
 		// Querying the whole post object will warm the object cache, avoiding an extra query per result.
 		$found_ids = WP_Functions_Functions::wp_list_pluck( $posts, 'ID' );

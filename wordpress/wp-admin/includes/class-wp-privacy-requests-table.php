@@ -9,6 +9,14 @@
 
 abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 
+	/** @var callable Factory for post queries. */
+	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
+
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null, ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
+		parent::__construct( $args, $list_table_state );
+	}
+
 	/**
 	 * Action name for the requests this table will work with. Classes
 	 * which inherit from WP_Privacy_Requests_Table should define this.
@@ -394,7 +402,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 			$args['post_status'] = $filter_status;
 		}
 
-		$requests_query = new WP_Query( $args, _wp_query_dependencies() );
+		$requests_query = ( $this->wp_post_query_factory )( $args );
 		$requests       = $requests_query->posts;
 
 		foreach ( $requests as $request ) {

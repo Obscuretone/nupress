@@ -182,15 +182,14 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		$settings = $request->get_param( 'font_family_settings' );
 
 		// Check that the font family slug is unique.
-		$query = new WP_Query(
+		$query = ( $this->wp_post_query_factory )(
 			array(
 				'post_type'              => $this->post_type,
 				'posts_per_page'         => 1,
 				'name'                   => $settings['slug'],
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-			),
-			_wp_query_dependencies()
+			)
 		);
 		if ( ! empty( $query->posts ) ) {
 			return new WP_Error(
@@ -460,7 +459,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 	 * @return int[] Array of child font face post IDs.
 	 */
 	protected function get_font_face_ids( $font_family_id ) {
-		$query = new WP_Query(
+		$query = ( $this->wp_post_query_factory )(
 			array(
 				'fields'                 => 'ids',
 				'post_parent'            => $font_family_id,
@@ -470,8 +469,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 				'orderby'                => 'id',
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-			),
-			_wp_query_dependencies()
+			)
 		);
 
 		return $query->posts;

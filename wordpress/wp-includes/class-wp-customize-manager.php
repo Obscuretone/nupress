@@ -22,6 +22,9 @@
  */
 #[AllowDynamicProperties]
 final class WP_Customize_Manager {
+
+	/** @var callable Factory for post queries. */
+	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -266,7 +269,8 @@ final class WP_Customize_Manager {
 	 *     @type bool              $autosaved          If data from a changeset's autosaved revision should be loaded if it exists. Defaults to false.
 	 * }
 	 */
-	public function __construct( $args = array(), ?array $instance_dependencies = null ) {
+	public function __construct( $args = array(), ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 
@@ -1010,7 +1014,7 @@ final class WP_Customize_Manager {
 			return $changeset_post_id;
 		}
 
-		$changeset_post_query = new WP_Query(
+		$changeset_post_query = ( $this->wp_post_query_factory )(
 			array(
 				'post_type'              => 'customize_changeset',
 				'post_status'            => \get_post_stati(),
@@ -1021,8 +1025,7 @@ final class WP_Customize_Manager {
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
 				'lazy_load_term_meta'    => false,
-			),
-			_wp_query_dependencies()
+			)
 		);
 		if ( ! empty( $changeset_post_query->posts ) ) {
 			// Note: 'fields'=>'ids' is not being used in order to cache the post object as it will be needed.
@@ -1332,14 +1335,13 @@ final class WP_Customize_Manager {
 		// Re-use auto-draft starter content posts referenced in the current customized state.
 		$existing_starter_content_posts = array();
 		if ( ! empty( $starter_content_auto_draft_post_ids ) ) {
-			$existing_posts_query = new WP_Query(
+			$existing_posts_query = ( $this->wp_post_query_factory )(
 				array(
 					'post__in'       => $starter_content_auto_draft_post_ids,
 					'post_status'    => 'auto-draft',
 					'post_type'      => $post_types,
 					'posts_per_page' => -1,
-				),
-				_wp_query_dependencies()
+				)
 			);
 			foreach ( $existing_posts_query->posts as $existing_post ) {
 				$post_name = $existing_post->post_name;
@@ -1352,14 +1354,13 @@ final class WP_Customize_Manager {
 
 		// Re-use non-auto-draft posts.
 		if ( ! empty( $all_post_slugs ) ) {
-			$existing_posts_query = new WP_Query(
+			$existing_posts_query = ( $this->wp_post_query_factory )(
 				array(
 					'post_name__in'  => $all_post_slugs,
 					'post_status'    => array_diff( \get_post_stati(), array( 'auto-draft' ) ),
 					'post_type'      => 'any',
 					'posts_per_page' => -1,
-				),
-				_wp_query_dependencies()
+				)
 			);
 			foreach ( $existing_posts_query->posts as $existing_post ) {
 				$key = $existing_post->post_type . ':' . $existing_post->post_name;

@@ -335,15 +335,14 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 		$file_params = $request->get_file_params();
 
 		// Check that the necessary font face properties are unique.
-		$query = new WP_Query(
+		$query = ( $this->wp_post_query_factory )(
 			array(
 				'post_type'              => $this->post_type,
 				'posts_per_page'         => 1,
 				'title'                  => WP_Font_Utils::get_font_face_slug( $settings ),
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-			),
-			_wp_query_dependencies()
+			)
 		);
 		if ( ! empty( $query->posts ) ) {
 			return new WP_Error(

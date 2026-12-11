@@ -18,6 +18,9 @@
  */
 #[AllowDynamicProperties]
 final class WP_Customize_Nav_Menus {
+
+	/** @var callable Factory for post queries. */
+	private $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -49,7 +52,8 @@ final class WP_Customize_Nav_Menus {
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 */
-	public function __construct( $manager, ?array $instance_dependencies = null ) {
+	public function __construct( $manager, ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->manager                     = $manager;
@@ -393,7 +397,7 @@ final class WP_Customize_Nav_Menus {
 		// Prepend list of posts with nav_menus_created_posts search results on first page.
 		$nav_menus_created_posts_setting = $this->manager->get_setting( 'nav_menus_created_posts' );
 		if ( 1 === $args['pagenum'] && $nav_menus_created_posts_setting && count( $nav_menus_created_posts_setting->value() ) > 0 ) {
-			$stub_post_query = new WP_Query(
+			$stub_post_query = ( $this->wp_post_query_factory )(
 				array_merge(
 					$query,
 					array(
@@ -401,14 +405,13 @@ final class WP_Customize_Nav_Menus {
 						'post__in'       => $nav_menus_created_posts_setting->value(),
 						'posts_per_page' => -1,
 					)
-				),
-				_wp_query_dependencies()
+				)
 			);
 			$posts           = array_merge( $posts, $stub_post_query->posts );
 		}
 
 		// Query posts.
-		$get_posts = new WP_Query( $query, _wp_query_dependencies() );
+		$get_posts = ( $this->wp_post_query_factory )( $query );
 		$posts     = array_merge( $posts, $get_posts->posts );
 
 		// Create items for posts.

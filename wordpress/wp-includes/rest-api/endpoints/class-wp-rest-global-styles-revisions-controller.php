@@ -47,8 +47,8 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type = 'wp_global_styles' ) {
-		parent::__construct( $parent_post_type );
+	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null ) {
+		parent::__construct( $parent_post_type, null, $create_post_query );
 		$post_type_object  = \get_post_type_object( $parent_post_type );
 		$parent_controller = $post_type_object->get_rest_controller();
 
@@ -196,7 +196,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 				$query_args['update_post_meta_cache'] = false;
 			}
 
-			$revisions_query = new WP_Query( '', _wp_query_dependencies() );
+			$revisions_query = ( $this->wp_post_query_factory )( '' );
 			$revisions       = $revisions_query->query( $query_args );
 			$offset          = isset( $query_args['offset'] ) ? (int) $query_args['offset'] : 0;
 			$page            = isset( $query_args['paged'] ) ? (int) $query_args['paged'] : 0;
@@ -206,7 +206,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 				// Out-of-bounds, run the query without pagination/offset to get the total count.
 				unset( $query_args['paged'], $query_args['offset'] );
 
-				$count_query                          = new WP_Query( '', _wp_query_dependencies() );
+				$count_query                          = ( $this->wp_post_query_factory )( '' );
 				$query_args['fields']                 = 'ids';
 				$query_args['posts_per_page']         = 1;
 				$query_args['update_post_meta_cache'] = false;

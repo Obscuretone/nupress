@@ -15,6 +15,9 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Revisions_Controller extends WP_REST_Controller {
+
+	/** @var callable Factory for post queries. */
+	protected $wp_post_query_factory = array( WP_Query_Factory::class, 'create_post_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -63,7 +66,8 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type, ?array $instance_dependencies = null ) {
+	public function __construct( $parent_post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->parent_post_type = $parent_post_type;
@@ -326,7 +330,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 			}
 			$query_args = $this->prepare_items_query( $args, $request );
 
-			$revisions_query = new WP_Query( '', _wp_query_dependencies() );
+			$revisions_query = ( $this->wp_post_query_factory )( '' );
 			$revisions       = $revisions_query->query( $query_args );
 			$offset          = isset( $query_args['offset'] ) ? (int) $query_args['offset'] : 0;
 			$page            = isset( $query_args['paged'] ) ? (int) $query_args['paged'] : 0;
@@ -336,7 +340,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 				// Out-of-bounds, run the query without pagination/offset to get the total count.
 				unset( $query_args['paged'], $query_args['offset'] );
 
-				$count_query                          = new WP_Query( '', _wp_query_dependencies() );
+				$count_query                          = ( $this->wp_post_query_factory )( '' );
 				$query_args['fields']                 = 'ids';
 				$query_args['posts_per_page']         = 1;
 				$query_args['update_post_meta_cache'] = false;
