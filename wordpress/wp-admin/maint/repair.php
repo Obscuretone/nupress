@@ -12,13 +12,13 @@ require_once dirname( __DIR__, 2 ) . '/wp-load.php';
 header( 'Content-Type: text/html; charset=utf-8' );
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?>>
+<html <?php WP_General_Template_Functions::language_attributes(); ?>>
 <head>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta name="robots" content="noindex,nofollow" />
 	<title><?php _e( 'WordPress &rsaquo; Database Repair' ); ?></title>
-	<?php wp_admin_css( 'install', true ); ?>
+	<?php WP_General_Template_Functions::wp_admin_css( 'install', true ); ?>
 </head>
 <body class="wp-core-ui admin-color-modern">
 <p id="logo"><?php _e( 'WordPress' ); ?></p>
@@ -165,7 +165,7 @@ if ( ! defined( 'WP_ALLOW_REPAIR' ) || ! WP_ALLOW_REPAIR ) {
 		foreach ( $problems as $table => $problem ) {
 			$problem_output .= "$table: $problem\n";
 		}
-		echo '<p><textarea name="errors" id="errors" rows="20" cols="60">' . esc_textarea( $problem_output ) . '</textarea></p>';
+		echo '<p><textarea name="errors" id="errors" rows="20" cols="60">' . WP_Formatting_Functions::esc_textarea( $problem_output ) . '</textarea></p>';
 	} else {
 		echo '<p>' . __( 'Repairs complete. Please remove the following line from wp-config.php to prevent this page from being used by unauthorized users.' ) . "</p><p><code>define('WP_ALLOW_REPAIR', true);</code></p>";
 	}

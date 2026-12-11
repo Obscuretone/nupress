@@ -8,15 +8,15 @@
 
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
-if ( ! current_user_can( 'edit_posts' ) ) {
-	wp_die(
+if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit comments.' ) . '</p>',
 		403
 	);
 }
 
-$wp_list_table = _get_list_table( 'WP_Comments_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Comments_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 
 $doaction = $wp_list_table->current_action();
@@ -30,8 +30,8 @@ if ( $doaction ) {
 		 */
 		global $wpdb;
 
-		$comment_status = wp_unslash( $_REQUEST['comment_status'] );
-		$delete_time    = wp_unslash( $_REQUEST['pagegen_timestamp'] );
+		$comment_status = WP_Formatting_Functions::wp_unslash( $_REQUEST['comment_status'] );
+		$delete_time    = WP_Formatting_Functions::wp_unslash( $_REQUEST['pagegen_timestamp'] );
 		$comment_ids    = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT comment_ID FROM $wpdb->comments
@@ -46,8 +46,8 @@ if ( $doaction ) {
 		$doaction    = $_REQUEST['action'];
 	} elseif ( isset( $_REQUEST['ids'] ) ) {
 		$comment_ids = array_map( 'absint', explode( ',', $_REQUEST['ids'] ) );
-	} elseif ( wp_get_referer() ) {
-		wp_safe_redirect( wp_get_referer() );
+	} elseif ( WP_Functions_Functions::wp_get_referer() ) {
+		wp_safe_redirect( WP_Functions_Functions::wp_get_referer() );
 		exit;
 	}
 
@@ -59,7 +59,7 @@ if ( $doaction ) {
 	$untrashed  = 0;
 	$deleted    = 0;
 
-	$redirect_to = remove_query_arg(
+	$redirect_to = WP_Functions_Functions::remove_query_arg(
 		array(
 			'trashed',
 			'untrashed',
@@ -70,94 +70,94 @@ if ( $doaction ) {
 			'unapproved',
 			'ids',
 		),
-		wp_get_referer()
+		WP_Functions_Functions::wp_get_referer()
 	);
-	$redirect_to = add_query_arg( 'paged', $pagenum, $redirect_to );
+	$redirect_to = WP_Functions_Functions::add_query_arg( 'paged', $pagenum, $redirect_to );
 
-	wp_defer_comment_counting( true );
+	WP_Comment_Functions::wp_defer_comment_counting( true );
 
 	foreach ( $comment_ids as $comment_id ) { // Check the permissions on each.
-		if ( ! current_user_can( 'edit_comment', $comment_id ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment_id ) ) {
 			continue;
 		}
 
 		switch ( $doaction ) {
 			case 'approve':
-				wp_set_comment_status( $comment_id, 'approve' );
+				WP_Comment_Functions::wp_set_comment_status( $comment_id, 'approve' );
 				++$approved;
 				break;
 			case 'unapprove':
-				wp_set_comment_status( $comment_id, 'hold' );
+				WP_Comment_Functions::wp_set_comment_status( $comment_id, 'hold' );
 				++$unapproved;
 				break;
 			case 'spam':
-				wp_spam_comment( $comment_id );
+				WP_Comment_Functions::wp_spam_comment( $comment_id );
 				++$spammed;
 				break;
 			case 'unspam':
-				wp_unspam_comment( $comment_id );
+				WP_Comment_Functions::wp_unspam_comment( $comment_id );
 				++$unspammed;
 				break;
 			case 'trash':
-				wp_trash_comment( $comment_id );
+				WP_Comment_Functions::wp_trash_comment( $comment_id );
 				++$trashed;
 				break;
 			case 'untrash':
-				wp_untrash_comment( $comment_id );
+				WP_Comment_Functions::wp_untrash_comment( $comment_id );
 				++$untrashed;
 				break;
 			case 'delete':
-				wp_delete_comment( $comment_id );
+				WP_Comment_Functions::wp_delete_comment( $comment_id );
 				++$deleted;
 				break;
 		}
 	}
 
 	if ( ! in_array( $doaction, array( 'approve', 'unapprove', 'spam', 'unspam', 'trash', 'delete' ), true ) ) {
-		$screen = get_current_screen()->id;
+		$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
 
 		/** This action is documented in wp-admin/edit.php */
 		$redirect_to = apply_filters( "handle_bulk_actions-{$screen}", $redirect_to, $doaction, $comment_ids ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
 	}
 
-	wp_defer_comment_counting( false );
+	WP_Comment_Functions::wp_defer_comment_counting( false );
 
 	if ( $approved ) {
-		$redirect_to = add_query_arg( 'approved', $approved, $redirect_to );
+		$redirect_to = WP_Functions_Functions::add_query_arg( 'approved', $approved, $redirect_to );
 	}
 	if ( $unapproved ) {
-		$redirect_to = add_query_arg( 'unapproved', $unapproved, $redirect_to );
+		$redirect_to = WP_Functions_Functions::add_query_arg( 'unapproved', $unapproved, $redirect_to );
 	}
 	if ( $spammed ) {
-		$redirect_to = add_query_arg( 'spammed', $spammed, $redirect_to );
+		$redirect_to = WP_Functions_Functions::add_query_arg( 'spammed', $spammed, $redirect_to );
 	}
 	if ( $unspammed ) {
-		$redirect_to = add_query_arg( 'unspammed', $unspammed, $redirect_to );
+		$redirect_to = WP_Functions_Functions::add_query_arg( 'unspammed', $unspammed, $redirect_to );
 	}
 	if ( $trashed ) {
-		$redirect_to = add_query_arg( 'trashed', $trashed, $redirect_to );
+		$redirect_to = WP_Functions_Functions::add_query_arg( 'trashed', $trashed, $redirect_to );
 	}
 	if ( $untrashed ) {
-		$redirect_to = add_query_arg( 'untrashed', $untrashed, $redirect_to );
+		$redirect_to = WP_Functions_Functions::add_query_arg( 'untrashed', $untrashed, $redirect_to );
 	}
 	if ( $deleted ) {
-		$redirect_to = add_query_arg( 'deleted', $deleted, $redirect_to );
+		$redirect_to = WP_Functions_Functions::add_query_arg( 'deleted', $deleted, $redirect_to );
 	}
 	if ( $trashed || $spammed ) {
-		$redirect_to = add_query_arg( 'ids', implode( ',', $comment_ids ), $redirect_to );
+		$redirect_to = WP_Functions_Functions::add_query_arg( 'ids', implode( ',', $comment_ids ), $redirect_to );
 	}
 
 	wp_safe_redirect( $redirect_to );
 	exit;
 } elseif ( ! empty( $_GET['_wp_http_referer'] ) ) {
-	wp_redirect( remove_query_arg( array( '_wp_http_referer', '_wpnonce' ), wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
+	wp_redirect( WP_Functions_Functions::remove_query_arg( array( '_wp_http_referer', '_wpnonce' ), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
 	exit;
 }
 
 $wp_list_table->prepare_items();
 
-wp_enqueue_script( 'admin-comments' );
-enqueue_comment_hotkeys_js();
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-comments' );
+WP_Admin_Comment_Functions::enqueue_comment_hotkeys_js();
 
 /**
  * @global int $post_id
@@ -165,15 +165,15 @@ enqueue_comment_hotkeys_js();
 global $post_id;
 
 if ( $post_id ) {
-	$comments_count      = wp_count_comments( $post_id );
-	$draft_or_post_title = wp_html_excerpt( _draft_or_post_title( $post_id ), 50, '&hellip;' );
+	$comments_count      = WP_Comment_Functions::wp_count_comments( $post_id );
+	$draft_or_post_title = WP_Formatting_Functions::wp_html_excerpt( WP_Admin_Template_Functions::_draft_or_post_title( $post_id ), 50, '&hellip;' );
 
 	if ( $comments_count->moderated > 0 ) {
 		// Used in the HTML title tag.
 		$title = sprintf(
 			/* translators: 1: Comments count, 2: Post title. */
 			__( 'Comments (%1$s) on &#8220;%2$s&#8221;' ),
-			number_format_i18n( $comments_count->moderated ),
+			WP_Functions_Functions::number_format_i18n( $comments_count->moderated ),
 			$draft_or_post_title
 		);
 	} else {
@@ -185,14 +185,14 @@ if ( $post_id ) {
 		);
 	}
 } else {
-	$comments_count = wp_count_comments();
+	$comments_count = WP_Comment_Functions::wp_count_comments();
 
 	if ( $comments_count->moderated > 0 ) {
 		// Used in the HTML title tag.
 		$title = sprintf(
 			/* translators: %s: Comments count. */
 			__( 'Comments (%s)' ),
-			number_format_i18n( $comments_count->moderated )
+			WP_Functions_Functions::number_format_i18n( $comments_count->moderated )
 		);
 	} else {
 		// Used in the HTML title tag.
@@ -200,9 +200,9 @@ if ( $post_id ) {
 	}
 }
 
-add_screen_option( 'per_page' );
+WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -210,7 +210,7 @@ get_current_screen()->add_help_tab(
 				'<p>' . __( 'You can manage comments made on your site similar to the way you manage posts and other content. This screen is customizable in the same ways as other management screens, and you can act on comments using the on-hover action links or the bulk actions.' ) . '</p>',
 	)
 );
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'moderating-comments',
 		'title'   => __( 'Moderating Comments' ),
@@ -224,7 +224,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/comments-screen/">Documentation on Comments</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/understand-comment-spam/">Documentation on Comment Spam</a>' ) . '</p>' .
@@ -232,7 +232,7 @@ get_current_screen()->set_help_sidebar(
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter comments list' ),
 		'heading_pagination' => __( 'Comments list navigation' ),
@@ -252,8 +252,8 @@ if ( $post_id ) {
 		__( 'Comments on &#8220;%s&#8221;' ),
 		sprintf(
 			'<a href="%1$s">%2$s</a>',
-			get_edit_post_link( $post_id ),
-			wp_html_excerpt( _draft_or_post_title( $post_id ), 50, '&hellip;' )
+			WP_Link_Template_Functions::get_edit_post_link( $post_id ),
+			WP_Formatting_Functions::wp_html_excerpt( WP_Admin_Template_Functions::_draft_or_post_title( $post_id ), 50, '&hellip;' )
 		)
 	);
 } else {
@@ -264,12 +264,12 @@ if ( $post_id ) {
 
 <?php
 if ( $post_id ) {
-	$post_type_object = get_post_type_object( get_post_type( $post_id ) );
+	$post_type_object = WP_Post_Functions::get_post_type_object( WP_Post_Functions::get_post_type( $post_id ) );
 
 	if ( $post_type_object ) {
 		printf(
 			'<a href="%1$s" class="comments-view-item-link">%2$s</a>',
-			get_permalink( $post_id ),
+			WP_Link_Template_Functions::get_permalink( $post_id ),
 			$post_type_object->labels->view_item
 		);
 	}
@@ -280,7 +280,7 @@ if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
 	printf(
 		/* translators: %s: Search query. */
 		__( 'Search results for: %s' ),
-		'<strong>' . esc_html( wp_unslash( $_REQUEST['s'] ) ) . '</strong>'
+		'<strong>' . WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) . '</strong>'
 	);
 	echo '</span>';
 }
@@ -301,7 +301,7 @@ if ( isset( $_REQUEST['error'] ) ) {
 			break;
 	}
 	if ( $error_msg ) {
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$error_msg,
 			array(
 				'id'                 => 'moderated',
@@ -345,7 +345,7 @@ if ( isset( $_REQUEST['approved'] )
 				$spammed
 			) . sprintf(
 				' <a href="%1$s">%2$s</a><br />',
-				esc_url( wp_nonce_url( "edit-comments.php?doaction=undo&action=unspam&ids=$ids", 'bulk-comments' ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( "edit-comments.php?doaction=undo&action=unspam&ids=$ids", 'bulk-comments' ) ),
 				__( 'Undo' )
 			);
 		}
@@ -367,7 +367,7 @@ if ( isset( $_REQUEST['approved'] )
 				$trashed
 			) . sprintf(
 				' <a href="%1$s">%2$s</a><br />',
-				esc_url( wp_nonce_url( "edit-comments.php?doaction=undo&action=untrash&ids=$ids", 'bulk-comments' ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( "edit-comments.php?doaction=undo&action=untrash&ids=$ids", 'bulk-comments' ) ),
 				__( 'Undo' )
 			);
 		}
@@ -389,27 +389,27 @@ if ( isset( $_REQUEST['approved'] )
 		}
 
 		if ( $same > 0 ) {
-			$comment = get_comment( $same );
+			$comment = WP_Comment_Functions::get_comment( $same );
 			if ( $comment ) {
 				switch ( $comment->comment_approved ) {
 					case '1':
 						$messages[] = __( 'This comment is already approved.' ) . sprintf(
 							' <a href="%1$s">%2$s</a>',
-							esc_url( admin_url( "comment.php?action=editcomment&c=$same" ) ),
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( "comment.php?action=editcomment&c=$same" ) ),
 							__( 'Edit comment' )
 						);
 						break;
 					case 'trash':
 						$messages[] = __( 'This comment is already in the Trash.' ) . sprintf(
 							' <a href="%1$s">%2$s</a>',
-							esc_url( admin_url( 'edit-comments.php?comment_status=trash' ) ),
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'edit-comments.php?comment_status=trash' ) ),
 							__( 'View Trash' )
 						);
 						break;
 					case 'spam':
 						$messages[] = __( 'This comment is already marked as spam.' ) . sprintf(
 							' <a href="%1$s">%2$s</a>',
-							esc_url( admin_url( "comment.php?action=editcomment&c=$same" ) ),
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( "comment.php?action=editcomment&c=$same" ) ),
 							__( 'Edit comment' )
 						);
 						break;
@@ -417,7 +417,7 @@ if ( isset( $_REQUEST['approved'] )
 			}
 		}
 
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			implode( "<br />\n", $messages ),
 			array(
 				'id'                 => 'moderated',
@@ -436,17 +436,17 @@ if ( isset( $_REQUEST['approved'] )
 <?php $wp_list_table->search_box( __( 'Search Comments' ), 'comment' ); ?>
 
 <?php if ( $post_id ) : ?>
-<input type="hidden" name="p" value="<?php echo esc_attr( (int) $post_id ); ?>" />
+<input type="hidden" name="p" value="<?php echo WP_Formatting_Functions::esc_attr( (int) $post_id ); ?>" />
 <?php endif; ?>
-<input type="hidden" name="comment_status" value="<?php echo esc_attr( $comment_status ); ?>" />
-<input type="hidden" name="pagegen_timestamp" value="<?php echo esc_attr( current_time( 'mysql', true ) ); ?>" />
+<input type="hidden" name="comment_status" value="<?php echo WP_Formatting_Functions::esc_attr( $comment_status ); ?>" />
+<input type="hidden" name="pagegen_timestamp" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Functions_Functions::current_time( 'mysql', true ) ); ?>" />
 
-<input type="hidden" name="_total" value="<?php echo esc_attr( $wp_list_table->get_pagination_arg( 'total_items' ) ); ?>" />
-<input type="hidden" name="_per_page" value="<?php echo esc_attr( $wp_list_table->get_pagination_arg( 'per_page' ) ); ?>" />
-<input type="hidden" name="_page" value="<?php echo esc_attr( $wp_list_table->get_pagination_arg( 'page' ) ); ?>" />
+<input type="hidden" name="_total" value="<?php echo WP_Formatting_Functions::esc_attr( $wp_list_table->get_pagination_arg( 'total_items' ) ); ?>" />
+<input type="hidden" name="_per_page" value="<?php echo WP_Formatting_Functions::esc_attr( $wp_list_table->get_pagination_arg( 'per_page' ) ); ?>" />
+<input type="hidden" name="_page" value="<?php echo WP_Formatting_Functions::esc_attr( $wp_list_table->get_pagination_arg( 'page' ) ); ?>" />
 
 <?php if ( isset( $_REQUEST['paged'] ) ) { ?>
-	<input type="hidden" name="paged" value="<?php echo esc_attr( absint( $_REQUEST['paged'] ) ); ?>" />
+	<input type="hidden" name="paged" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Load_Functions::absint( $_REQUEST['paged'] ) ); ?>" />
 <?php } ?>
 
 <?php $wp_list_table->display(); ?>
@@ -456,6 +456,6 @@ if ( isset( $_REQUEST['approved'] )
 <div id="ajax-response"></div>
 
 <?php
-wp_comment_reply( '-1', true, 'detail' );
-wp_comment_trashnotice();
+WP_Admin_Template_Functions::wp_comment_reply( '-1', true, 'detail' );
+WP_Admin_Template_Functions::wp_comment_trashnotice();
 require_once ABSPATH . 'wp-admin/admin-footer.php'; ?>

@@ -11,21 +11,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$widgets_access = get_user_setting( 'widgets_access' );
+$widgets_access = WP_Option_Functions::get_user_setting( 'widgets_access' );
 if ( isset( $_GET['widgets-access'] ) ) {
 	check_admin_referer( 'widgets-access' );
 
 	$widgets_access = 'on' === $_GET['widgets-access'] ? 'on' : 'off';
-	set_user_setting( 'widgets_access', $widgets_access );
+	WP_Option_Functions::set_user_setting( 'widgets_access', $widgets_access );
 }
 
 if ( 'on' === $widgets_access ) {
-	add_filter( 'admin_body_class', 'wp_widgets_access_body_class' );
+	WP_Plugin_Functions::add_filter( 'admin_body_class', 'wp_widgets_access_body_class' );
 } else {
-	wp_enqueue_script( 'admin-widgets' );
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-widgets' );
 
-	if ( wp_is_mobile() ) {
-		wp_enqueue_script( 'jquery-touch-punch' );
+	if ( WP_Vars_Functions::wp_is_mobile() ) {
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery-touch-punch' );
 	}
 }
 
@@ -37,7 +37,7 @@ if ( 'on' === $widgets_access ) {
  */
 do_action( 'sidebar_admin_setup' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -46,7 +46,7 @@ get_current_screen()->add_help_tab(
 	<p>' . __( 'The Available Widgets section contains all the widgets you can choose from. Once you drag a widget into a sidebar, it will open to allow you to configure its settings. When you are happy with the widget settings, click the Save button and the widget will go live on your site. If you click Delete, it will remove the widget.' ) . '</p>',
 	)
 );
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'removing-reusing',
 		'title'   => __( 'Removing and Reusing' ),
@@ -56,7 +56,7 @@ get_current_screen()->add_help_tab(
 	<p>' . __( 'Enabling Accessibility Mode, via Screen Options, allows you to use Add and Edit buttons instead of using drag and drop.' ) . '</p>',
 	)
 );
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'missing-widgets',
 		'title'   => __( 'Missing Widgets' ),
@@ -66,17 +66,17 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/appearance-widgets-screen-classic-editor/">Documentation on Widgets</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
 // These are the widgets grouped by sidebar.
-$sidebars_widgets = wp_get_sidebars_widgets();
+$sidebars_widgets = WP_Widgets_Functions::wp_get_sidebars_widgets();
 
 if ( empty( $sidebars_widgets ) ) {
-	$sidebars_widgets = wp_get_widget_defaults();
+	$sidebars_widgets = WP_Widgets_Functions::wp_get_widget_defaults();
 }
 
 foreach ( $sidebars_widgets as $sidebar_id => $widgets ) {
@@ -84,9 +84,9 @@ foreach ( $sidebars_widgets as $sidebar_id => $widgets ) {
 		continue;
 	}
 
-	if ( ! is_registered_sidebar( $sidebar_id ) ) {
+	if ( ! WP_Widgets_Functions::is_registered_sidebar( $sidebar_id ) ) {
 		if ( ! empty( $widgets ) ) { // Register the inactive_widgets area as sidebar.
-			register_sidebar(
+			WP_Widgets_Functions::register_sidebar(
 				array(
 					'name'          => __( 'Inactive Sidebar (not used)' ),
 					'id'            => $sidebar_id,
@@ -105,7 +105,7 @@ foreach ( $sidebars_widgets as $sidebar_id => $widgets ) {
 }
 
 // Register the inactive_widgets area as sidebar.
-register_sidebar(
+WP_Widgets_Functions::register_sidebar(
 	array(
 		'name'          => __( 'Inactive Widgets' ),
 		'id'            => 'wp_inactive_widgets',
@@ -118,7 +118,7 @@ register_sidebar(
 	)
 );
 
-retrieve_widgets();
+WP_Widgets_Functions::retrieve_widgets();
 
 // We're saving a widget without JS.
 if ( isset( $_POST['savewidget'] ) || isset( $_POST['removewidget'] ) ) {
@@ -145,7 +145,7 @@ if ( isset( $_POST['savewidget'] ) || isset( $_POST['removewidget'] ) ) {
 	if ( isset( $_POST['removewidget'] ) && $_POST['removewidget'] ) {
 
 		if ( ! in_array( $widget_id, $sidebar, true ) ) {
-			wp_redirect( admin_url( 'widgets.php?error=0' ) );
+			wp_redirect( WP_Link_Template_Functions::admin_url( 'widgets.php?error=0' ) );
 			exit;
 		}
 
@@ -196,8 +196,8 @@ if ( isset( $_POST['savewidget'] ) || isset( $_POST['removewidget'] ) ) {
 		array_splice( $sidebars_widgets[ $sidebar_id ], $position, 0, $widget_id );
 	}
 
-	wp_set_sidebars_widgets( $sidebars_widgets );
-	wp_redirect( admin_url( 'widgets.php?message=0' ) );
+	WP_Widgets_Functions::wp_set_sidebars_widgets( $sidebars_widgets );
+	wp_redirect( WP_Link_Template_Functions::admin_url( 'widgets.php?message=0' ) );
 	exit;
 }
 
@@ -210,16 +210,16 @@ if ( isset( $_POST['removeinactivewidgets'] ) ) {
 			$pieces       = explode( '-', $widget_id );
 			$multi_number = array_pop( $pieces );
 			$id_base      = implode( '-', $pieces );
-			$widget       = get_option( 'widget_' . $id_base );
+			$widget       = WP_Option_Functions::get_option( 'widget_' . $id_base );
 			unset( $widget[ $multi_number ] );
-			update_option( 'widget_' . $id_base, $widget );
+			WP_Option_Functions::update_option( 'widget_' . $id_base, $widget );
 			unset( $sidebars_widgets['wp_inactive_widgets'][ $key ] );
 		}
 
-		wp_set_sidebars_widgets( $sidebars_widgets );
+		WP_Widgets_Functions::wp_set_sidebars_widgets( $sidebars_widgets );
 	}
 
-	wp_redirect( admin_url( 'widgets.php?message=0' ) );
+	wp_redirect( WP_Link_Template_Functions::admin_url( 'widgets.php?message=0' ) );
 	exit;
 }
 
@@ -252,11 +252,11 @@ if ( isset( $_GET['editwidget'] ) && $_GET['editwidget'] ) {
 		$control          = $wp_registered_widget_controls[ $widget_id ];
 		$control_callback = $control['callback'];
 	} elseif ( ! isset( $wp_registered_widget_controls[ $widget_id ] ) && isset( $wp_registered_widgets[ $widget_id ] ) ) {
-		$name = esc_html( strip_tags( $wp_registered_widgets[ $widget_id ]['name'] ) );
+		$name = WP_Formatting_Functions::esc_html( strip_tags( $wp_registered_widgets[ $widget_id ]['name'] ) );
 	}
 
 	if ( ! isset( $name ) ) {
-		$name = esc_html( strip_tags( $control['name'] ) );
+		$name = WP_Formatting_Functions::esc_html( strip_tags( $control['name'] ) );
 	}
 
 	if ( ! isset( $sidebar ) ) {
@@ -276,7 +276,7 @@ if ( isset( $_GET['editwidget'] ) && $_GET['editwidget'] ) {
 	require_once ABSPATH . 'wp-admin/admin-header.php';
 	?>
 	<div class="wrap">
-	<h1><?php echo esc_html( $title ); ?></h1>
+	<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 	<div class="editwidget"<?php echo $width; ?>>
 	<h2>
 	<?php
@@ -301,8 +301,8 @@ if ( isset( $_GET['editwidget'] ) && $_GET['editwidget'] ) {
 	<table class="widefat"><thead><tr><th><?php _e( 'Sidebar' ); ?></th><th><?php _e( 'Position' ); ?></th></tr></thead><tbody>
 	<?php
 	foreach ( $wp_registered_sidebars as $sidebar_name => $sidebar_data ) {
-		echo "\t\t<tr><td><label><input type='radio' name='sidebar' value='" . esc_attr( $sidebar_name ) . "'" .
-			checked( $sidebar_name, $sidebar, false ) . " /> $sidebar_data[name]</label></td><td>";
+		echo "\t\t<tr><td><label><input type='radio' name='sidebar' value='" . WP_Formatting_Functions::esc_attr( $sidebar_name ) . "'" .
+			WP_General_Template_Functions::checked( $sidebar_name, $sidebar, false ) . " /> $sidebar_data[name]</label></td><td>";
 
 		if ( 'wp_inactive_widgets' === $sidebar_name || str_starts_with( $sidebar_name, 'orphaned_widgets' ) ) {
 			echo '&nbsp;';
@@ -326,7 +326,7 @@ if ( isset( $_GET['editwidget'] ) && $_GET['editwidget'] ) {
 
 			for ( $i = 1; $i <= $widget_count; $i++ ) {
 				if ( in_array( $widget_id, $sidebars_widgets[ $sidebar_name ], true ) ) {
-					$selected = selected( $i, $key + 1, false );
+					$selected = WP_General_Template_Functions::selected( $i, $key + 1, false );
 				}
 
 				echo "\t\t<option value='$i'$selected> $i </option>\n";
@@ -353,11 +353,11 @@ if ( isset( $_GET['editwidget'] ) && $_GET['editwidget'] ) {
 			<?php endif; ?>
 		</div>
 		<div class="right-actions">
-			<?php submit_button( __( 'Save Widget' ), 'primary alignright', 'savewidget', false ); ?>
-			<input type="hidden" name="widget-id" class="widget-id" value="<?php echo esc_attr( $widget_id ); ?>" />
-			<input type="hidden" name="id_base" class="id_base" value="<?php echo esc_attr( $id_base ); ?>" />
-			<input type="hidden" name="multi_number" class="multi_number" value="<?php echo esc_attr( $multi_number ); ?>" />
-			<?php wp_nonce_field( "save-delete-widget-$widget_id" ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Save Widget' ), 'primary alignright', 'savewidget', false ); ?>
+			<input type="hidden" name="widget-id" class="widget-id" value="<?php echo WP_Formatting_Functions::esc_attr( $widget_id ); ?>" />
+			<input type="hidden" name="id_base" class="id_base" value="<?php echo WP_Formatting_Functions::esc_attr( $id_base ); ?>" />
+			<input type="hidden" name="multi_number" class="multi_number" value="<?php echo WP_Formatting_Functions::esc_attr( $multi_number ); ?>" />
+			<?php WP_Functions_Functions::wp_nonce_field( "save-delete-widget-$widget_id" ); ?>
 		</div>
 	</div>
 
@@ -384,21 +384,21 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <div class="wrap">
 <h1 class="wp-heading-inline">
 <?php
-echo esc_html( $title );
+echo WP_Formatting_Functions::esc_html( $title );
 ?>
 </h1>
 
 <?php
-if ( current_user_can( 'customize' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 	printf(
 		' <a class="page-title-action hide-if-no-customize" href="%1$s">%2$s</a>',
-		esc_url(
-			add_query_arg(
+		WP_Formatting_Functions::esc_url(
+			WP_Functions_Functions::add_query_arg(
 				array(
 					array( 'autofocus' => array( 'panel' => 'widgets' ) ),
-					'return' => urlencode( remove_query_arg( wp_removable_query_args(), wp_unslash( $_SERVER['REQUEST_URI'] ) ) ),
+					'return' => urlencode( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ),
 				),
-				admin_url( 'customize.php' )
+				WP_Link_Template_Functions::admin_url( 'customize.php' )
 			)
 		),
 		__( 'Manage with Live Preview' )
@@ -415,7 +415,7 @@ $nonce = wp_create_nonce( 'widgets-access' );
 
 <?php
 if ( isset( $_GET['message'] ) && isset( $messages[ $_GET['message'] ] ) ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$messages[ $_GET['message'] ],
 		array(
 			'id'                 => 'message',
@@ -425,7 +425,7 @@ if ( isset( $_GET['message'] ) && isset( $messages[ $_GET['message'] ] ) ) {
 	);
 }
 if ( isset( $_GET['error'] ) && isset( $errors[ $_GET['error'] ] ) ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$errors[ $_GET['error'] ],
 		array(
 			'id'                 => 'message',
@@ -463,7 +463,7 @@ do_action( 'widgets_admin_page' );
 				<p class="description"><?php _e( 'To activate a widget drag it to a sidebar or click on it. To deactivate a widget and delete its settings, drag it back.' ); ?></p>
 			</div>
 			<div id="widget-list">
-				<?php wp_list_widgets(); ?>
+				<?php WP_Admin_Widgets_Functions::wp_list_widgets(); ?>
 			</div>
 			<br class='clear' />
 		</div>
@@ -482,9 +482,9 @@ foreach ( $wp_registered_sidebars as $sidebar => $registered_sidebar ) {
 
 		$is_inactive_widgets = 'wp_inactive_widgets' === $registered_sidebar['id'];
 		?>
-		<div class="<?php echo esc_attr( $wrap_class ); ?>">
+		<div class="<?php echo WP_Formatting_Functions::esc_attr( $wrap_class ); ?>">
 			<div class="widget-holder inactive">
-				<?php wp_list_widget_controls( $registered_sidebar['id'], $registered_sidebar['name'] ); ?>
+				<?php WP_Admin_Widgets_Functions::wp_list_widget_controls( $registered_sidebar['id'], $registered_sidebar['name'] ); ?>
 
 				<?php if ( $is_inactive_widgets ) { ?>
 				<div class="remove-inactive-widgets">
@@ -497,11 +497,11 @@ foreach ( $wp_registered_sidebars as $sidebar => $registered_sidebar ) {
 								$attributes['disabled'] = '';
 							}
 
-							submit_button( __( 'Clear Inactive Widgets' ), 'delete', 'removeinactivewidgets', false, $attributes );
+							WP_Admin_Template_Functions::submit_button( __( 'Clear Inactive Widgets' ), 'delete', 'removeinactivewidgets', false, $attributes );
 							?>
 							<span class="spinner"></span>
 						</p>
-						<?php wp_nonce_field( 'remove-inactive-widgets', '_wpnonce_remove_inactive_widgets' ); ?>
+						<?php WP_Functions_Functions::wp_nonce_field( 'remove-inactive-widgets', '_wpnonce_remove_inactive_widgets' ); ?>
 					</form>
 				</div>
 				<?php } ?>
@@ -556,10 +556,10 @@ foreach ( $theme_sidebars as $sidebar => $registered_sidebar ) {
 	}
 
 	?>
-	<div class="<?php echo esc_attr( $wrap_class ); ?>">
+	<div class="<?php echo WP_Formatting_Functions::esc_attr( $wrap_class ); ?>">
 		<?php
 		// Show the control forms for each of the widgets in this sidebar.
-		wp_list_widget_controls( $sidebar, $registered_sidebar['name'] );
+		WP_Admin_Widgets_Functions::wp_list_widget_controls( $sidebar, $registered_sidebar['name'] );
 		?>
 	</div>
 	<?php
@@ -572,7 +572,7 @@ foreach ( $theme_sidebars as $sidebar => $registered_sidebar ) {
 </div>
 </div>
 <form method="post">
-<?php wp_nonce_field( 'save-sidebar-widgets', '_wpnonce_widgets', false ); ?>
+<?php WP_Functions_Functions::wp_nonce_field( 'save-sidebar-widgets', '_wpnonce_widgets', false ); ?>
 </form>
 <br class="clear" />
 </div>

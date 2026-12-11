@@ -6,7 +6,7 @@
  * @subpackage Administration
  */
 
-if ( is_network_admin() ) {
+if ( WP_Load_Functions::is_network_admin() ) {
 
 	/**
 	 * Fires before the administration menu loads in the Network Admin.
@@ -17,7 +17,7 @@ if ( is_network_admin() ) {
 	 * @access private
 	 */
 	do_action( '_network_admin_menu' );
-} elseif ( is_user_admin() ) {
+} elseif ( WP_Load_Functions::is_user_admin() ) {
 
 	/**
 	 * Fires before the administration menu loads in the User Admin.
@@ -56,7 +56,7 @@ foreach ( $menu as $menu_page ) {
 		// Handle post_type=post|page|foo pages.
 		$hook_name = substr( $menu_page[2], 0, $pos );
 		$hook_args = substr( $menu_page[2], $pos + 1 );
-		wp_parse_str( $hook_args, $hook_args );
+		WP_Formatting_Functions::wp_parse_str( $hook_args, $hook_args );
 
 		// Set the hook name to be the post type.
 		if ( isset( $hook_args['post_type'] ) ) {
@@ -69,7 +69,7 @@ foreach ( $menu as $menu_page ) {
 		$hook_name = basename( $menu_page[2], '.php' );
 	}
 
-	$hook_name = sanitize_title( $hook_name );
+	$hook_name = WP_Formatting_Functions::sanitize_title( $hook_name );
 
 	if ( isset( $compat[ $hook_name ] ) ) {
 		$hook_name = $compat[ $hook_name ];
@@ -86,7 +86,7 @@ $_wp_menu_nopriv    = array();
 // Loop over submenus and remove pages for which the user does not have privs.
 foreach ( $submenu as $parent => $sub ) {
 	foreach ( $sub as $index => $data ) {
-		if ( ! current_user_can( $data[1] ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( $data[1] ) ) {
 			unset( $submenu[ $parent ][ $index ] );
 			$_wp_submenu_nopriv[ $parent ][ $data[2] ] = true;
 		}
@@ -136,7 +136,7 @@ foreach ( $menu as $id => $data ) {
 }
 unset( $id, $data, $subs, $first_sub, $old_parent, $new_parent );
 
-if ( is_network_admin() ) {
+if ( WP_Load_Functions::is_network_admin() ) {
 
 	/**
 	 * Fires before the administration menu loads in the Network Admin.
@@ -146,7 +146,7 @@ if ( is_network_admin() ) {
 	 * @param string $context Empty context.
 	 */
 	do_action( 'network_admin_menu', '' );
-} elseif ( is_user_admin() ) {
+} elseif ( WP_Load_Functions::is_user_admin() ) {
 
 	/**
 	 * Fires before the administration menu loads in the User Admin.
@@ -173,7 +173,7 @@ if ( is_network_admin() ) {
  * that the user does not have. Run re-parent loop again.
  */
 foreach ( $menu as $id => $data ) {
-	if ( ! current_user_can( $data[1] ) ) {
+	if ( ! WP_Capabilities_Functions::current_user_can( $data[1] ) ) {
 		$_wp_menu_nopriv[ $data[2] ] = true;
 	}
 
@@ -313,7 +313,7 @@ if ( ! empty( $menu ) && 'wp-menu-separator' === $menu[ $last_menu_key ][4] ) {
 }
 unset( $last_menu_key );
 
-if ( ! wp_admin_page_exists() ) {
+if ( ! WP_Admin_Plugin_Functions::wp_admin_page_exists() ) {
 
 	/**
 	 * Fires when a request is made to access an admin page that does not exist.
@@ -322,8 +322,8 @@ if ( ! wp_admin_page_exists() ) {
 	 */
 	do_action( 'wp_admin_page_not_found' );
 
-	wp_die( __( 'The requested page does not exist.' ), 404 );
-} elseif ( ! user_can_access_admin_page() ) {
+	WP_Functions_Functions::wp_die( __( 'The requested page does not exist.' ), 404 );
+} elseif ( ! WP_Admin_Plugin_Functions::user_can_access_admin_page() ) {
 
 	/**
 	 * Fires when access to an admin page is denied.
@@ -332,7 +332,7 @@ if ( ! wp_admin_page_exists() ) {
 	 */
 	do_action( 'admin_page_access_denied' );
 
-	wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
-$menu = add_menu_classes( $menu );
+$menu = WP_Admin_Menu_Functions::add_menu_classes( $menu );

@@ -8,32 +8,32 @@
 class WP_Admin_Bookmark_Functions {
 	/** @see add_link() */
 	public static function add_link() {
-		return edit_link();
+		return WP_Admin_Bookmark_Functions::edit_link();
 	}
 
 	/** @see edit_link() */
 	public static function edit_link( $link_id = 0 ) {
-		if ( ! current_user_can( 'manage_links' ) ) {
-			wp_die(
+		if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
+			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to edit the links for this site.' ) . '</p>',
 				403
 			);
 		}
 
-		$_POST['link_url']   = esc_url( $_POST['link_url'] );
-		$_POST['link_name']  = esc_html( $_POST['link_name'] );
-		$_POST['link_image'] = esc_html( $_POST['link_image'] );
-		$_POST['link_rss']   = esc_url( $_POST['link_rss'] );
+		$_POST['link_url']   = WP_Formatting_Functions::esc_url( $_POST['link_url'] );
+		$_POST['link_name']  = WP_Formatting_Functions::esc_html( $_POST['link_name'] );
+		$_POST['link_image'] = WP_Formatting_Functions::esc_html( $_POST['link_image'] );
+		$_POST['link_rss']   = WP_Formatting_Functions::esc_url( $_POST['link_rss'] );
 		if ( ! isset( $_POST['link_visible'] ) || 'N' !== $_POST['link_visible'] ) {
 			$_POST['link_visible'] = 'Y';
 		}
 
 		if ( ! empty( $link_id ) ) {
 			$_POST['link_id'] = $link_id;
-			return wp_update_link( $_POST );
+			return WP_Admin_Bookmark_Functions::wp_update_link( $_POST );
 		} else {
-			return wp_insert_link( $_POST );
+			return WP_Admin_Bookmark_Functions::wp_insert_link( $_POST );
 		}
 	}
 
@@ -41,13 +41,13 @@ class WP_Admin_Bookmark_Functions {
 	public static function get_default_link_to_edit() {
 		$link = new stdClass();
 		if ( isset( $_GET['linkurl'] ) ) {
-			$link->link_url = esc_url( wp_unslash( $_GET['linkurl'] ) );
+			$link->link_url = WP_Formatting_Functions::esc_url( WP_Formatting_Functions::wp_unslash( $_GET['linkurl'] ) );
 		} else {
 			$link->link_url = '';
 		}
 
 		if ( isset( $_GET['name'] ) ) {
-			$link->link_name = esc_attr( wp_unslash( $_GET['name'] ) );
+			$link->link_name = WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $_GET['name'] ) );
 		} else {
 			$link->link_name = '';
 		}
@@ -69,7 +69,7 @@ class WP_Admin_Bookmark_Functions {
 		 */
 		do_action( 'delete_link', $link_id );
 
-		wp_delete_object_term_relationships( $link_id, 'link_category' );
+		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $link_id, 'link_category' );
 
 		$wpdb->delete( $wpdb->links, array( 'link_id' => $link_id ) );
 
@@ -82,15 +82,15 @@ class WP_Admin_Bookmark_Functions {
 		 */
 		do_action( 'deleted_link', $link_id );
 
-		clean_bookmark_cache( $link_id );
+		WP_Bookmark_Functions::clean_bookmark_cache( $link_id );
 
 		return true;
 	}
 
 	/** @see wp_get_link_cats() */
 	public static function wp_get_link_cats( $link_id = 0 ) {
-		$cats = wp_get_object_terms( $link_id, 'link_category', array( 'fields' => 'ids' ) );
-		if ( is_wp_error( $cats ) ) {
+		$cats = WP_Taxonomy_Functions::wp_get_object_terms( $link_id, 'link_category', array( 'fields' => 'ids' ) );
+		if ( WP_Load_Functions::is_wp_error( $cats ) ) {
 			return $cats;
 		}
 		return array_unique( $cats );
@@ -98,7 +98,7 @@ class WP_Admin_Bookmark_Functions {
 
 	/** @see get_link_to_edit() */
 	public static function get_link_to_edit( $link ) {
-		return get_bookmark( $link, OBJECT, 'edit' );
+		return WP_Bookmark_Functions::get_bookmark( $link, OBJECT, 'edit' );
 	}
 
 	/** @see wp_insert_link() */
@@ -112,8 +112,8 @@ class WP_Admin_Bookmark_Functions {
 			'link_rating' => 0,
 		);
 
-		$parsed_args = wp_parse_args( $linkdata, $defaults );
-		$parsed_args = wp_unslash( sanitize_bookmark( $parsed_args, 'db' ) );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $linkdata, $defaults );
+		$parsed_args = WP_Formatting_Functions::wp_unslash( WP_Bookmark_Functions::sanitize_bookmark( $parsed_args, 'db' ) );
 
 		$link_id   = $parsed_args['link_id'];
 		$link_name = $parsed_args['link_name'];
@@ -140,17 +140,17 @@ class WP_Admin_Bookmark_Functions {
 		$link_image       = ( ! empty( $parsed_args['link_image'] ) ) ? $parsed_args['link_image'] : '';
 		$link_target      = ( ! empty( $parsed_args['link_target'] ) ) ? $parsed_args['link_target'] : '';
 		$link_visible     = ( ! empty( $parsed_args['link_visible'] ) ) ? $parsed_args['link_visible'] : 'Y';
-		$link_owner       = ( ! empty( $parsed_args['link_owner'] ) ) ? $parsed_args['link_owner'] : get_current_user_id();
+		$link_owner       = ( ! empty( $parsed_args['link_owner'] ) ) ? $parsed_args['link_owner'] : WP_User_Functions::get_current_user_id();
 		$link_notes       = ( ! empty( $parsed_args['link_notes'] ) ) ? $parsed_args['link_notes'] : '';
 		$link_description = ( ! empty( $parsed_args['link_description'] ) ) ? $parsed_args['link_description'] : '';
 		$link_rss         = ( ! empty( $parsed_args['link_rss'] ) ) ? $parsed_args['link_rss'] : '';
 		$link_rel         = ( ! empty( $parsed_args['link_rel'] ) ) ? $parsed_args['link_rel'] : '';
 		$link_category    = ( ! empty( $parsed_args['link_category'] ) ) ? $parsed_args['link_category'] : array();
-		$link_updated     = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', 0 ) );
+		$link_updated     = gmdate( 'Y-m-d H:i:s', WP_Functions_Functions::current_time( 'timestamp', 0 ) );
 
 		// Make sure we set a valid category.
 		if ( ! is_array( $link_category ) || 0 === count( $link_category ) ) {
-			$link_category = array( get_option( 'default_link_category' ) );
+			$link_category = array( WP_Option_Functions::get_option( 'default_link_category' ) );
 		}
 
 		if ( $update ) {
@@ -172,7 +172,7 @@ class WP_Admin_Bookmark_Functions {
 			$link_id = (int) $wpdb->insert_id;
 		}
 
-		wp_set_link_cats( $link_id, $link_category );
+		WP_Admin_Bookmark_Functions::wp_set_link_cats( $link_id, $link_category );
 
 		if ( $update ) {
 			/**
@@ -193,7 +193,7 @@ class WP_Admin_Bookmark_Functions {
 			 */
 			do_action( 'add_link', $link_id );
 		}
-		clean_bookmark_cache( $link_id );
+		WP_Bookmark_Functions::clean_bookmark_cache( $link_id );
 
 		return $link_id;
 	}
@@ -202,25 +202,25 @@ class WP_Admin_Bookmark_Functions {
 	public static function wp_set_link_cats( $link_id = 0, $link_categories = array() ) {
 		// If $link_categories isn't already an array, make it one:
 		if ( ! is_array( $link_categories ) || 0 === count( $link_categories ) ) {
-			$link_categories = array( get_option( 'default_link_category' ) );
+			$link_categories = array( WP_Option_Functions::get_option( 'default_link_category' ) );
 		}
 
 		$link_categories = array_map( 'intval', $link_categories );
 		$link_categories = array_unique( $link_categories );
 
-		wp_set_object_terms( $link_id, $link_categories, 'link_category' );
+		WP_Taxonomy_Functions::wp_set_object_terms( $link_id, $link_categories, 'link_category' );
 
-		clean_bookmark_cache( $link_id );
+		WP_Bookmark_Functions::clean_bookmark_cache( $link_id );
 	}
 
 	/** @see wp_update_link() */
 	public static function wp_update_link( $linkdata ) {
 		$link_id = (int) $linkdata['link_id'];
 
-		$link = get_bookmark( $link_id, ARRAY_A );
+		$link = WP_Bookmark_Functions::get_bookmark( $link_id, ARRAY_A );
 
 		// Escape data pulled from DB.
-		$link = wp_slash( $link );
+		$link = WP_Formatting_Functions::wp_slash( $link );
 
 		// Passed link category list overwrites existing category list if not empty.
 		if ( isset( $linkdata['link_category'] ) && is_array( $linkdata['link_category'] )
@@ -235,7 +235,7 @@ class WP_Admin_Bookmark_Functions {
 		$linkdata                  = array_merge( $link, $linkdata );
 		$linkdata['link_category'] = $link_cats;
 
-		return wp_insert_link( $linkdata );
+		return WP_Admin_Bookmark_Functions::wp_insert_link( $linkdata );
 	}
 
 	/** @see wp_link_manager_disabled_message() */
@@ -246,47 +246,47 @@ class WP_Admin_Bookmark_Functions {
 			return;
 		}
 
-		add_filter( 'pre_option_link_manager_enabled', '__return_true', 100 );
-		$really_can_manage_links = current_user_can( 'manage_links' );
-		remove_filter( 'pre_option_link_manager_enabled', '__return_true', 100 );
+		WP_Plugin_Functions::add_filter( 'pre_option_link_manager_enabled', '__return_true', 100 );
+		$really_can_manage_links = WP_Capabilities_Functions::current_user_can( 'manage_links' );
+		WP_Plugin_Functions::remove_filter( 'pre_option_link_manager_enabled', '__return_true', 100 );
 
 		if ( $really_can_manage_links ) {
-			$plugins = get_plugins();
+			$plugins = WP_Admin_Plugin_Functions::get_plugins();
 
 			if ( empty( $plugins['link-manager/link-manager.php'] ) ) {
-				if ( current_user_can( 'install_plugins' ) ) {
-					$install_url = wp_nonce_url(
-						self_admin_url( 'update.php?action=install-plugin&plugin=link-manager' ),
+				if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
+					$install_url = WP_Functions_Functions::wp_nonce_url(
+						WP_Link_Template_Functions::self_admin_url( 'update.php?action=install-plugin&plugin=link-manager' ),
 						'install-plugin_link-manager'
 					);
 
-					wp_die(
+					WP_Functions_Functions::wp_die(
 						sprintf(
 							/* translators: %s: A link to install the Link Manager plugin. */
 							__( 'If you are looking to use the link manager, please install the <a href="%s">Link Manager plugin</a>.' ),
-							esc_url( $install_url )
+							WP_Formatting_Functions::esc_url( $install_url )
 						)
 					);
 				}
-			} elseif ( is_plugin_inactive( 'link-manager/link-manager.php' ) ) {
-				if ( current_user_can( 'activate_plugins' ) ) {
-					$activate_url = wp_nonce_url(
-						self_admin_url( 'plugins.php?action=activate&plugin=link-manager/link-manager.php' ),
+			} elseif ( WP_Admin_Plugin_Functions::is_plugin_inactive( 'link-manager/link-manager.php' ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
+					$activate_url = WP_Functions_Functions::wp_nonce_url(
+						WP_Link_Template_Functions::self_admin_url( 'plugins.php?action=activate&plugin=link-manager/link-manager.php' ),
 						'activate-plugin_link-manager/link-manager.php'
 					);
 
-					wp_die(
+					WP_Functions_Functions::wp_die(
 						sprintf(
 							/* translators: %s: A link to activate the Link Manager plugin. */
 							__( 'Please activate the <a href="%s">Link Manager plugin</a> to use the link manager.' ),
-							esc_url( $activate_url )
+							WP_Formatting_Functions::esc_url( $activate_url )
 						)
 					);
 				}
 			}
 		}
 
-		wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
 	}
 
 	/** Registers the public functions declared by bookmark.php. */

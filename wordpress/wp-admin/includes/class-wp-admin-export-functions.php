@@ -21,12 +21,12 @@ class WP_Admin_Export_Functions {
 
 	/** @see wxr_site_url() */
 	public static function wxr_site_url() {
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			// Multisite: the base URL.
-			return network_home_url();
+			return WP_Link_Template_Functions::network_home_url();
 		} else {
 			// WordPress (single site): the site URL.
-			return get_bloginfo_rss( 'url' );
+			return WP_Feed_Functions::get_bloginfo_rss( 'url' );
 		}
 	}
 
@@ -36,7 +36,7 @@ class WP_Admin_Export_Functions {
 			return;
 		}
 
-		echo '<wp:cat_name>' . wxr_cdata( $category->name ) . "</wp:cat_name>\n";
+		echo '<wp:cat_name>' . WP_Admin_Export_Functions::wxr_cdata( $category->name ) . "</wp:cat_name>\n";
 	}
 
 	/** @see wxr_category_description() */
@@ -45,7 +45,7 @@ class WP_Admin_Export_Functions {
 			return;
 		}
 
-		echo '<wp:category_description>' . wxr_cdata( $category->description ) . "</wp:category_description>\n";
+		echo '<wp:category_description>' . WP_Admin_Export_Functions::wxr_cdata( $category->description ) . "</wp:category_description>\n";
 	}
 
 	/** @see wxr_tag_name() */
@@ -54,7 +54,7 @@ class WP_Admin_Export_Functions {
 			return;
 		}
 
-		echo '<wp:tag_name>' . wxr_cdata( $tag->name ) . "</wp:tag_name>\n";
+		echo '<wp:tag_name>' . WP_Admin_Export_Functions::wxr_cdata( $tag->name ) . "</wp:tag_name>\n";
 	}
 
 	/** @see wxr_tag_description() */
@@ -63,7 +63,7 @@ class WP_Admin_Export_Functions {
 			return;
 		}
 
-		echo '<wp:tag_description>' . wxr_cdata( $tag->description ) . "</wp:tag_description>\n";
+		echo '<wp:tag_description>' . WP_Admin_Export_Functions::wxr_cdata( $tag->description ) . "</wp:tag_description>\n";
 	}
 
 	/** @see wxr_term_name() */
@@ -72,7 +72,7 @@ class WP_Admin_Export_Functions {
 			return;
 		}
 
-		echo '<wp:term_name>' . wxr_cdata( $term->name ) . "</wp:term_name>\n";
+		echo '<wp:term_name>' . WP_Admin_Export_Functions::wxr_cdata( $term->name ) . "</wp:term_name>\n";
 	}
 
 	/** @see wxr_term_description() */
@@ -81,7 +81,7 @@ class WP_Admin_Export_Functions {
 			return;
 		}
 
-		echo "\t\t<wp:term_description>" . wxr_cdata( $term->description ) . "</wp:term_description>\n";
+		echo "\t\t<wp:term_description>" . WP_Admin_Export_Functions::wxr_cdata( $term->description ) . "</wp:term_description>\n";
 	}
 
 	/** @see wxr_term_meta() */
@@ -104,7 +104,7 @@ class WP_Admin_Export_Functions {
 			 * @param object $meta     Current meta object.
 			 */
 			if ( ! apply_filters( 'wxr_export_skip_termmeta', false, $meta->meta_key, $meta ) ) {
-				printf( "\t\t<wp:termmeta>\n\t\t\t<wp:meta_key>%s</wp:meta_key>\n\t\t\t<wp:meta_value>%s</wp:meta_value>\n\t\t</wp:termmeta>\n", wxr_cdata( $meta->meta_key ), wxr_cdata( $meta->meta_value ) );
+				printf( "\t\t<wp:termmeta>\n\t\t\t<wp:meta_key>%s</wp:meta_key>\n\t\t\t<wp:meta_value>%s</wp:meta_value>\n\t\t</wp:termmeta>\n", WP_Admin_Export_Functions::wxr_cdata( $meta->meta_key ), WP_Admin_Export_Functions::wxr_cdata( $meta->meta_value ) );
 			}
 		}
 	}
@@ -138,18 +138,18 @@ class WP_Admin_Export_Functions {
 		foreach ( $authors as $author ) {
 			echo "\t<wp:author>";
 			echo '<wp:author_id>' . (int) $author->ID . '</wp:author_id>';
-			echo '<wp:author_login>' . wxr_cdata( $author->user_login ) . '</wp:author_login>';
-			echo '<wp:author_email>' . wxr_cdata( $author->user_email ) . '</wp:author_email>';
-			echo '<wp:author_display_name>' . wxr_cdata( $author->display_name ) . '</wp:author_display_name>';
-			echo '<wp:author_first_name>' . wxr_cdata( $author->first_name ) . '</wp:author_first_name>';
-			echo '<wp:author_last_name>' . wxr_cdata( $author->last_name ) . '</wp:author_last_name>';
+			echo '<wp:author_login>' . WP_Admin_Export_Functions::wxr_cdata( $author->user_login ) . '</wp:author_login>';
+			echo '<wp:author_email>' . WP_Admin_Export_Functions::wxr_cdata( $author->user_email ) . '</wp:author_email>';
+			echo '<wp:author_display_name>' . WP_Admin_Export_Functions::wxr_cdata( $author->display_name ) . '</wp:author_display_name>';
+			echo '<wp:author_first_name>' . WP_Admin_Export_Functions::wxr_cdata( $author->first_name ) . '</wp:author_first_name>';
+			echo '<wp:author_last_name>' . WP_Admin_Export_Functions::wxr_cdata( $author->last_name ) . '</wp:author_last_name>';
 			echo "</wp:author>\n";
 		}
 	}
 
 	/** @see wxr_nav_menu_terms() */
 	public static function wxr_nav_menu_terms() {
-		$nav_menus = wp_get_nav_menus();
+		$nav_menus = WP_Nav_Menu_Functions::wp_get_nav_menus();
 		if ( empty( $nav_menus ) || ! is_array( $nav_menus ) ) {
 			return;
 		}
@@ -158,24 +158,24 @@ class WP_Admin_Export_Functions {
 			echo "\t<wp:term>";
 			echo '<wp:term_id>' . (int) $menu->term_id . '</wp:term_id>';
 			echo '<wp:term_taxonomy>nav_menu</wp:term_taxonomy>';
-			echo '<wp:term_slug>' . wxr_cdata( $menu->slug ) . '</wp:term_slug>';
-			wxr_term_name( $menu );
+			echo '<wp:term_slug>' . WP_Admin_Export_Functions::wxr_cdata( $menu->slug ) . '</wp:term_slug>';
+			WP_Admin_Export_Functions::wxr_term_name( $menu );
 			echo "</wp:term>\n";
 		}
 	}
 
 	/** @see wxr_post_taxonomy() */
 	public static function wxr_post_taxonomy() {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
-		$taxonomies = get_object_taxonomies( $post->post_type );
+		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type );
 		if ( empty( $taxonomies ) ) {
 			return;
 		}
-		$terms = wp_get_object_terms( $post->ID, $taxonomies );
+		$terms = WP_Taxonomy_Functions::wp_get_object_terms( $post->ID, $taxonomies );
 
 		foreach ( (array) $terms as $term ) {
-			echo "\t\t<category domain=\"{$term->taxonomy}\" nicename=\"{$term->slug}\">" . wxr_cdata( $term->name ) . "</category>\n";
+			echo "\t\t<category domain=\"{$term->taxonomy}\" nicename=\"{$term->slug}\">" . WP_Admin_Export_Functions::wxr_cdata( $term->name ) . "</category>\n";
 		}
 	}
 
@@ -199,7 +199,7 @@ class WP_Admin_Export_Functions {
 			'end_date'   => false,
 			'status'     => false,
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		/**
 		 * Fires at the beginning of an export, before any headers are sent.
@@ -210,7 +210,7 @@ class WP_Admin_Export_Functions {
 		 */
 		do_action( 'export_wp', $args );
 
-		$sitename = sanitize_key( get_bloginfo( 'name' ) );
+		$sitename = WP_Formatting_Functions::sanitize_key( WP_General_Template_Functions::get_bloginfo( 'name' ) );
 		if ( ! empty( $sitename ) ) {
 			$sitename .= '.';
 		}
@@ -229,17 +229,17 @@ class WP_Admin_Export_Functions {
 
 		header( 'Content-Description: File Transfer' );
 		header( 'Content-Disposition: attachment; filename=' . $filename );
-		header( 'Content-Type: text/xml; charset=' . get_option( 'blog_charset' ), true );
+		header( 'Content-Type: text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
 
-		if ( 'all' !== $args['content'] && post_type_exists( $args['content'] ) ) {
-			$ptype = get_post_type_object( $args['content'] );
+		if ( 'all' !== $args['content'] && WP_Post_Functions::post_type_exists( $args['content'] ) ) {
+			$ptype = WP_Post_Functions::get_post_type_object( $args['content'] );
 			if ( ! $ptype->can_export ) {
 				$args['content'] = 'post';
 			}
 
 			$where = $wpdb->prepare( "{$wpdb->posts}.post_type = %s", $args['content'] );
 		} else {
-			$post_types = get_post_types( array( 'can_export' => true ) );
+			$post_types = WP_Post_Functions::get_post_types( array( 'can_export' => true ) );
 			$esses      = array_fill( 0, count( $post_types ), '%s' );
 
 			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
@@ -254,7 +254,7 @@ class WP_Admin_Export_Functions {
 
 		$join = '';
 		if ( $args['category'] && 'post' === $args['content'] ) {
-			$term = term_exists( $args['category'], 'category' );
+			$term = WP_Taxonomy_Functions::term_exists( $args['category'], 'category' );
 			if ( $term ) {
 				$join   = "INNER JOIN {$wpdb->term_relationships} ON ({$wpdb->posts}.ID = {$wpdb->term_relationships}.object_id)";
 				$where .= $wpdb->prepare( " AND {$wpdb->term_relationships}.term_taxonomy_id = %d", $term['term_taxonomy_id'] );
@@ -336,15 +336,15 @@ class WP_Admin_Export_Functions {
 		$tags  = array();
 		$terms = array();
 		if ( isset( $term ) && $term ) {
-			$cat  = get_term( $term['term_id'], 'category' );
+			$cat  = WP_Taxonomy_Functions::get_term( $term['term_id'], 'category' );
 			$cats = array( $cat->term_id => $cat );
 			unset( $term, $cat );
 		} elseif ( 'all' === $args['content'] ) {
-			$categories = (array) get_categories( array( 'get' => 'all' ) );
-			$tags       = (array) get_tags( array( 'get' => 'all' ) );
+			$categories = (array) WP_Category_Functions::get_categories( array( 'get' => 'all' ) );
+			$tags       = (array) WP_Category_Functions::get_tags( array( 'get' => 'all' ) );
 
-			$custom_taxonomies = get_taxonomies( array( '_builtin' => false ) );
-			$custom_terms      = (array) get_terms(
+			$custom_taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( '_builtin' => false ) );
+			$custom_terms      = (array) WP_Taxonomy_Functions::get_terms(
 				array(
 					'taxonomy' => $custom_taxonomies,
 					'get'      => 'all',
@@ -517,9 +517,9 @@ class WP_Admin_Export_Functions {
 		function wxr_filter_postmeta( $return_me, $meta_key ) {
 			return WP_Admin_Export_Functions::wxr_filter_postmeta( $return_me, $meta_key );
 		}
-		add_filter( 'wxr_export_skip_postmeta', 'wxr_filter_postmeta', 10, 2 );
+		WP_Plugin_Functions::add_filter( 'wxr_export_skip_postmeta', 'wxr_filter_postmeta', 10, 2 );
 
-		echo '<?xml version="1.0" encoding="' . get_bloginfo( 'charset' ) . "\" ?>\n";
+		echo '<?xml version="1.0" encoding="' . WP_General_Template_Functions::get_bloginfo( 'charset' ) . "\" ?>\n";
 
 		?>
 <!-- This is a WordPress eXtended RSS file generated by WordPress as an export of your site. -->
@@ -539,7 +539,7 @@ class WP_Admin_Export_Functions {
 <!-- 7. WordPress will then import each of the posts, pages, comments, categories, etc. -->
 <!--    contained in this file into your site. -->
 
-	<?php the_generator( 'export' ); ?>
+	<?php WP_General_Template_Functions::the_generator( 'export' ); ?>
 <rss version="2.0"
 	xmlns:excerpt="http://wordpress.org/export/<?php echo WXR_VERSION; ?>/excerpt/"
 	xmlns:content="http://purl.org/rss/1.0/modules/content/"
@@ -549,56 +549,56 @@ class WP_Admin_Export_Functions {
 >
 
 <channel>
-	<title><?php bloginfo_rss( 'name' ); ?></title>
-	<link><?php bloginfo_rss( 'url' ); ?></link>
-	<description><?php bloginfo_rss( 'description' ); ?></description>
+	<title><?php WP_Feed_Functions::bloginfo_rss( 'name' ); ?></title>
+	<link><?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?></link>
+	<description><?php WP_Feed_Functions::bloginfo_rss( 'description' ); ?></description>
 	<pubDate><?php echo gmdate( 'D, d M Y H:i:s +0000' ); ?></pubDate>
-	<language><?php bloginfo_rss( 'language' ); ?></language>
+	<language><?php WP_Feed_Functions::bloginfo_rss( 'language' ); ?></language>
 	<wp:wxr_version><?php echo WXR_VERSION; ?></wp:wxr_version>
-	<wp:base_site_url><?php echo wxr_site_url(); ?></wp:base_site_url>
-	<wp:base_blog_url><?php bloginfo_rss( 'url' ); ?></wp:base_blog_url>
+	<wp:base_site_url><?php echo WP_Admin_Export_Functions::wxr_site_url(); ?></wp:base_site_url>
+	<wp:base_blog_url><?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?></wp:base_blog_url>
 
-	<?php wxr_authors_list( $post_ids ); ?>
+	<?php WP_Admin_Export_Functions::wxr_authors_list( $post_ids ); ?>
 
 	<?php foreach ( $cats as $c ) : ?>
 	<wp:category>
 		<wp:term_id><?php echo (int) $c->term_id; ?></wp:term_id>
-		<wp:category_nicename><?php echo wxr_cdata( $c->slug ); ?></wp:category_nicename>
-		<wp:category_parent><?php echo wxr_cdata( $c->parent ? $cats[ $c->parent ]->slug : '' ); ?></wp:category_parent>
+		<wp:category_nicename><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->slug ); ?></wp:category_nicename>
+		<wp:category_parent><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->parent ? $cats[ $c->parent ]->slug : '' ); ?></wp:category_parent>
 		<?php
-			wxr_cat_name( $c );
-			wxr_category_description( $c );
-			wxr_term_meta( $c );
+			WP_Admin_Export_Functions::wxr_cat_name( $c );
+			WP_Admin_Export_Functions::wxr_category_description( $c );
+			WP_Admin_Export_Functions::wxr_term_meta( $c );
 			?>
 	</wp:category>
 	<?php endforeach; ?>
 	<?php foreach ( $tags as $t ) : ?>
 	<wp:tag>
 		<wp:term_id><?php echo (int) $t->term_id; ?></wp:term_id>
-		<wp:tag_slug><?php echo wxr_cdata( $t->slug ); ?></wp:tag_slug>
+		<wp:tag_slug><?php echo WP_Admin_Export_Functions::wxr_cdata( $t->slug ); ?></wp:tag_slug>
 		<?php
-			wxr_tag_name( $t );
-			wxr_tag_description( $t );
-			wxr_term_meta( $t );
+			WP_Admin_Export_Functions::wxr_tag_name( $t );
+			WP_Admin_Export_Functions::wxr_tag_description( $t );
+			WP_Admin_Export_Functions::wxr_term_meta( $t );
 			?>
 	</wp:tag>
 	<?php endforeach; ?>
 	<?php foreach ( $terms as $t ) : ?>
 	<wp:term>
 		<wp:term_id><?php echo (int) $t->term_id; ?></wp:term_id>
-		<wp:term_taxonomy><?php echo wxr_cdata( $t->taxonomy ); ?></wp:term_taxonomy>
-		<wp:term_slug><?php echo wxr_cdata( $t->slug ); ?></wp:term_slug>
-		<wp:term_parent><?php echo wxr_cdata( $t->parent ? $terms[ $t->parent ]->slug : '' ); ?></wp:term_parent>
+		<wp:term_taxonomy><?php echo WP_Admin_Export_Functions::wxr_cdata( $t->taxonomy ); ?></wp:term_taxonomy>
+		<wp:term_slug><?php echo WP_Admin_Export_Functions::wxr_cdata( $t->slug ); ?></wp:term_slug>
+		<wp:term_parent><?php echo WP_Admin_Export_Functions::wxr_cdata( $t->parent ? $terms[ $t->parent ]->slug : '' ); ?></wp:term_parent>
 		<?php
-			wxr_term_name( $t );
-			wxr_term_description( $t );
-			wxr_term_meta( $t );
+			WP_Admin_Export_Functions::wxr_term_name( $t );
+			WP_Admin_Export_Functions::wxr_term_description( $t );
+			WP_Admin_Export_Functions::wxr_term_meta( $t );
 			?>
 	</wp:term>
 	<?php endforeach; ?>
 	<?php
 		if ( 'all' === $args['content'] ) {
-			wxr_nav_menu_terms();
+			WP_Admin_Export_Functions::wxr_nav_menu_terms();
 		}
 		?>
 
@@ -626,7 +626,7 @@ class WP_Admin_Export_Functions {
 
 				// Begin Loop.
 				foreach ( $posts as $post ) {
-					setup_postdata( $post );
+					WP_Query_Functions::setup_postdata( $post );
 
 					/**
 					 * Filters the post title used for WXR exports.
@@ -635,7 +635,7 @@ class WP_Admin_Export_Functions {
 					 *
 					 * @param string $post_title Title of the current post.
 					 */
-					$title = wxr_cdata( apply_filters( 'the_title_export', $post->post_title ) );
+					$title = WP_Admin_Export_Functions::wxr_cdata( apply_filters( 'the_title_export', $post->post_title ) );
 
 					/**
 					 * Filters the post content used for WXR exports.
@@ -644,7 +644,7 @@ class WP_Admin_Export_Functions {
 					 *
 					 * @param string $post_content Content of the current post.
 					 */
-					$content = wxr_cdata( apply_filters( 'the_content_export', $post->post_content ) );
+					$content = WP_Admin_Export_Functions::wxr_cdata( apply_filters( 'the_content_export', $post->post_content ) );
 
 					/**
 					 * Filters the post excerpt used for WXR exports.
@@ -653,37 +653,37 @@ class WP_Admin_Export_Functions {
 					 *
 					 * @param string $post_excerpt Excerpt for the current post.
 					 */
-					$excerpt = wxr_cdata( apply_filters( 'the_excerpt_export', $post->post_excerpt ) );
+					$excerpt = WP_Admin_Export_Functions::wxr_cdata( apply_filters( 'the_excerpt_export', $post->post_excerpt ) );
 
-					$is_sticky = is_sticky( $post->ID ) ? 1 : 0;
+					$is_sticky = WP_Post_Functions::is_sticky( $post->ID ) ? 1 : 0;
 					?>
 	<item>
 		<title><?php echo $title; ?></title>
-		<link><?php the_permalink_rss(); ?></link>
-		<pubDate><?php echo mysql2date( 'D, d M Y H:i:s +0000', get_post_time( 'Y-m-d H:i:s', true ), false ); ?></pubDate>
-		<dc:creator><?php echo wxr_cdata( get_the_author_meta( 'login' ) ); ?></dc:creator>
-		<guid isPermaLink="false"><?php the_guid(); ?></guid>
+		<link><?php WP_Feed_Functions::the_permalink_rss(); ?></link>
+		<pubDate><?php echo WP_Functions_Functions::mysql2date( 'D, d M Y H:i:s +0000', WP_General_Template_Functions::get_post_time( 'Y-m-d H:i:s', true ), false ); ?></pubDate>
+		<dc:creator><?php echo WP_Admin_Export_Functions::wxr_cdata( WP_Author_Template_Functions::get_the_author_meta( 'login' ) ); ?></dc:creator>
+		<guid isPermaLink="false"><?php WP_Post_Template_Functions::the_guid(); ?></guid>
 		<description></description>
 		<content:encoded><?php echo $content; ?></content:encoded>
 		<excerpt:encoded><?php echo $excerpt; ?></excerpt:encoded>
 		<wp:post_id><?php echo (int) $post->ID; ?></wp:post_id>
-		<wp:post_date><?php echo wxr_cdata( $post->post_date ); ?></wp:post_date>
-		<wp:post_date_gmt><?php echo wxr_cdata( $post->post_date_gmt ); ?></wp:post_date_gmt>
-		<wp:post_modified><?php echo wxr_cdata( $post->post_modified ); ?></wp:post_modified>
-		<wp:post_modified_gmt><?php echo wxr_cdata( $post->post_modified_gmt ); ?></wp:post_modified_gmt>
-		<wp:comment_status><?php echo wxr_cdata( $post->comment_status ); ?></wp:comment_status>
-		<wp:ping_status><?php echo wxr_cdata( $post->ping_status ); ?></wp:ping_status>
-		<wp:post_name><?php echo wxr_cdata( $post->post_name ); ?></wp:post_name>
-		<wp:status><?php echo wxr_cdata( $post->post_status ); ?></wp:status>
+		<wp:post_date><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_date ); ?></wp:post_date>
+		<wp:post_date_gmt><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_date_gmt ); ?></wp:post_date_gmt>
+		<wp:post_modified><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_modified ); ?></wp:post_modified>
+		<wp:post_modified_gmt><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_modified_gmt ); ?></wp:post_modified_gmt>
+		<wp:comment_status><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->comment_status ); ?></wp:comment_status>
+		<wp:ping_status><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->ping_status ); ?></wp:ping_status>
+		<wp:post_name><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_name ); ?></wp:post_name>
+		<wp:status><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_status ); ?></wp:status>
 		<wp:post_parent><?php echo (int) $post->post_parent; ?></wp:post_parent>
 		<wp:menu_order><?php echo (int) $post->menu_order; ?></wp:menu_order>
-		<wp:post_type><?php echo wxr_cdata( $post->post_type ); ?></wp:post_type>
-		<wp:post_password><?php echo wxr_cdata( $post->post_password ); ?></wp:post_password>
+		<wp:post_type><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_type ); ?></wp:post_type>
+		<wp:post_password><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_password ); ?></wp:post_password>
 		<wp:is_sticky><?php echo (int) $is_sticky; ?></wp:is_sticky>
 				<?php	if ( 'attachment' === $post->post_type ) : ?>
-		<wp:attachment_url><?php echo wxr_cdata( wp_get_attachment_url( $post->ID ) ); ?></wp:attachment_url>
+		<wp:attachment_url><?php echo WP_Admin_Export_Functions::wxr_cdata( WP_Post_Functions::wp_get_attachment_url( $post->ID ) ); ?></wp:attachment_url>
 	<?php endif; ?>
-				<?php wxr_post_taxonomy(); ?>
+				<?php WP_Admin_Export_Functions::wxr_post_taxonomy(); ?>
 				<?php
 					$postmeta = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->postmeta WHERE post_id = %d", $post->ID ) );
 					foreach ( $postmeta as $meta ) :
@@ -704,8 +704,8 @@ class WP_Admin_Export_Functions {
 						}
 						?>
 		<wp:postmeta>
-		<wp:meta_key><?php echo wxr_cdata( $meta->meta_key ); ?></wp:meta_key>
-		<wp:meta_value><?php echo wxr_cdata( $meta->meta_value ); ?></wp:meta_value>
+		<wp:meta_key><?php echo WP_Admin_Export_Functions::wxr_cdata( $meta->meta_key ); ?></wp:meta_key>
+		<wp:meta_value><?php echo WP_Admin_Export_Functions::wxr_cdata( $meta->meta_value ); ?></wp:meta_value>
 		</wp:postmeta>
 					<?php
 		endforeach;
@@ -721,15 +721,15 @@ class WP_Admin_Export_Functions {
 						?>
 		<wp:comment>
 			<wp:comment_id><?php echo (int) $c->comment_ID; ?></wp:comment_id>
-			<wp:comment_author><?php echo wxr_cdata( $c->comment_author ); ?></wp:comment_author>
-			<wp:comment_author_email><?php echo wxr_cdata( $c->comment_author_email ); ?></wp:comment_author_email>
-			<wp:comment_author_url><?php echo sanitize_url( $c->comment_author_url ); ?></wp:comment_author_url>
-			<wp:comment_author_IP><?php echo wxr_cdata( $c->comment_author_IP ); ?></wp:comment_author_IP>
-			<wp:comment_date><?php echo wxr_cdata( $c->comment_date ); ?></wp:comment_date>
-			<wp:comment_date_gmt><?php echo wxr_cdata( $c->comment_date_gmt ); ?></wp:comment_date_gmt>
-			<wp:comment_content><?php echo wxr_cdata( $c->comment_content ); ?></wp:comment_content>
-			<wp:comment_approved><?php echo wxr_cdata( $c->comment_approved ); ?></wp:comment_approved>
-			<wp:comment_type><?php echo wxr_cdata( $c->comment_type ); ?></wp:comment_type>
+			<wp:comment_author><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->comment_author ); ?></wp:comment_author>
+			<wp:comment_author_email><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->comment_author_email ); ?></wp:comment_author_email>
+			<wp:comment_author_url><?php echo WP_Formatting_Functions::sanitize_url( $c->comment_author_url ); ?></wp:comment_author_url>
+			<wp:comment_author_IP><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->comment_author_IP ); ?></wp:comment_author_IP>
+			<wp:comment_date><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->comment_date ); ?></wp:comment_date>
+			<wp:comment_date_gmt><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->comment_date_gmt ); ?></wp:comment_date_gmt>
+			<wp:comment_content><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->comment_content ); ?></wp:comment_content>
+			<wp:comment_approved><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->comment_approved ); ?></wp:comment_approved>
+			<wp:comment_type><?php echo WP_Admin_Export_Functions::wxr_cdata( $c->comment_type ); ?></wp:comment_type>
 			<wp:comment_parent><?php echo (int) $c->comment_parent; ?></wp:comment_parent>
 			<wp:comment_user_id><?php echo (int) $c->user_id; ?></wp:comment_user_id>
 					<?php
@@ -752,8 +752,8 @@ class WP_Admin_Export_Functions {
 							}
 							?>
 	<wp:commentmeta>
-	<wp:meta_key><?php echo wxr_cdata( $meta->meta_key ); ?></wp:meta_key>
-			<wp:meta_value><?php echo wxr_cdata( $meta->meta_value ); ?></wp:meta_value>
+	<wp:meta_key><?php echo WP_Admin_Export_Functions::wxr_cdata( $meta->meta_key ); ?></wp:meta_key>
+			<wp:meta_value><?php echo WP_Admin_Export_Functions::wxr_cdata( $meta->meta_value ); ?></wp:meta_value>
 			</wp:commentmeta>
 					<?php	endforeach; ?>
 		</wp:comment>

@@ -27,11 +27,11 @@ if ( ! empty( $link_id ) ) {
 
 WP_Admin_Meta_Boxes_Functions::register_legacy_functions();
 
-add_meta_box( 'linksubmitdiv', __( 'Save' ), 'link_submit_meta_box', null, 'side', 'core' );
-add_meta_box( 'linkcategorydiv', __( 'Categories' ), 'link_categories_meta_box', null, 'normal', 'core' );
-add_meta_box( 'linktargetdiv', __( 'Target' ), 'link_target_meta_box', null, 'normal', 'core' );
-add_meta_box( 'linkxfndiv', __( 'Link Relationship (XFN)' ), 'link_xfn_meta_box', null, 'normal', 'core' );
-add_meta_box( 'linkadvanceddiv', __( 'Advanced' ), 'link_advanced_meta_box', null, 'normal', 'core' );
+WP_Admin_Template_Functions::add_meta_box( 'linksubmitdiv', __( 'Save' ), 'link_submit_meta_box', null, 'side', 'core' );
+WP_Admin_Template_Functions::add_meta_box( 'linkcategorydiv', __( 'Categories' ), 'link_categories_meta_box', null, 'normal', 'core' );
+WP_Admin_Template_Functions::add_meta_box( 'linktargetdiv', __( 'Target' ), 'link_target_meta_box', null, 'normal', 'core' );
+WP_Admin_Template_Functions::add_meta_box( 'linkxfndiv', __( 'Link Relationship (XFN)' ), 'link_xfn_meta_box', null, 'normal', 'core' );
+WP_Admin_Template_Functions::add_meta_box( 'linkadvanceddiv', __( 'Advanced' ), 'link_advanced_meta_box', null, 'normal', 'core' );
 
 /** This action is documented in wp-admin/includes/meta-boxes.php */
 do_action( 'add_meta_boxes', 'link', $link );
@@ -52,7 +52,7 @@ do_action( 'do_meta_boxes', 'link', 'advanced', $link );
 /** This action is documented in wp-admin/includes/meta-boxes.php */
 do_action( 'do_meta_boxes', 'link', 'side', $link );
 
-add_screen_option(
+WP_Admin_Screen_Functions::add_screen_option(
 	'layout_columns',
 	array(
 		'max'     => 2,
@@ -60,7 +60,7 @@ add_screen_option(
 	)
 );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -71,7 +71,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://codex.wordpress.org/Links_Add_New_Screen">Documentation on Creating Links</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -83,7 +83,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <div class="wrap">
 <h1 class="wp-heading-inline">
 <?php
-echo esc_html( $title );
+echo WP_Formatting_Functions::esc_html( $title );
 ?>
 </h1>
 
@@ -93,7 +93,7 @@ echo esc_html( $title );
 
 <?php
 if ( isset( $_GET['added'] ) ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		__( 'Link added.' ),
 		array(
 			'id'                 => 'message',
@@ -104,25 +104,25 @@ if ( isset( $_GET['added'] ) ) {
 }
 ?>
 
-<form name="<?php echo esc_attr( $form_name ); ?>" id="<?php echo esc_attr( $form_name ); ?>" method="post" action="link.php">
+<form name="<?php echo WP_Formatting_Functions::esc_attr( $form_name ); ?>" id="<?php echo WP_Formatting_Functions::esc_attr( $form_name ); ?>" method="post" action="link.php">
 <?php
 if ( ! empty( $link_added ) ) {
 	echo $link_added;
 }
 
-wp_nonce_field( $nonce_action );
-wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
-wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
+WP_Functions_Functions::wp_nonce_field( $nonce_action );
+WP_Functions_Functions::wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
+WP_Functions_Functions::wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
 ?>
 
 <div id="poststuff">
 
-<div id="post-body" class="metabox-holder columns-<?php echo ( 1 === get_current_screen()->get_columns() ) ? '1' : '2'; ?>">
+<div id="post-body" class="metabox-holder columns-<?php echo ( 1 === WP_Admin_Screen_Functions::get_current_screen()->get_columns() ) ? '1' : '2'; ?>">
 <div id="post-body-content">
 <div id="namediv" class="postbox">
 <h2 class="postbox-header"><label for="link_name"><?php _ex( 'Name', 'link name' ); ?></label></h2>
 <div class="inside">
-	<input type="text" name="link_name" size="30" maxlength="255" value="<?php echo esc_attr( $link->link_name ); ?>" id="link_name" />
+	<input type="text" name="link_name" size="30" maxlength="255" value="<?php echo WP_Formatting_Functions::esc_attr( $link->link_name ); ?>" id="link_name" />
 	<p><?php _e( 'Example: Nifty blogging software' ); ?></p>
 </div>
 </div>
@@ -130,7 +130,7 @@ wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
 <div id="addressdiv" class="postbox">
 <h2 class="postbox-header"><label for="link_url"><?php _e( 'Web Address' ); ?></label></h2>
 <div class="inside">
-	<input type="text" name="link_url" size="30" maxlength="255" class="code" value="<?php echo esc_url( $link->link_url ); ?>" id="link_url" />
+	<input type="text" name="link_url" size="30" maxlength="255" class="code" value="<?php echo WP_Formatting_Functions::esc_url( $link->link_url ); ?>" id="link_url" />
 	<p><?php _e( 'Example: <code>https://wordpress.org/</code> &#8212; do not forget the <code>https://</code>' ); ?></p>
 </div>
 </div>
@@ -138,7 +138,7 @@ wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
 <div id="descriptiondiv" class="postbox">
 <h2 class="postbox-header"><label for="link_description"><?php _e( 'Description' ); ?></label></h2>
 <div class="inside">
-	<input type="text" name="link_description" size="30" maxlength="255" value="<?php echo isset( $link->link_description ) ? esc_attr( $link->link_description ) : ''; ?>" id="link_description" />
+	<input type="text" name="link_description" size="30" maxlength="255" value="<?php echo isset( $link->link_description ) ? WP_Formatting_Functions::esc_attr( $link->link_description ) : ''; ?>" id="link_description" />
 	<p><?php _e( 'This will be shown when someone hovers over the link in the blogroll, or optionally below the link.' ); ?></p>
 </div>
 </div>
@@ -149,16 +149,16 @@ wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
 
 /** This action is documented in wp-admin/includes/meta-boxes.php */
 do_action( 'submitlink_box' );
-$side_meta_boxes = do_meta_boxes( 'link', 'side', $link );
+$side_meta_boxes = WP_Admin_Template_Functions::do_meta_boxes( 'link', 'side', $link );
 
 ?>
 </div>
 <div id="postbox-container-2" class="postbox-container">
 <?php
 
-do_meta_boxes( null, 'normal', $link );
+WP_Admin_Template_Functions::do_meta_boxes( null, 'normal', $link );
 
-do_meta_boxes( null, 'advanced', $link );
+WP_Admin_Template_Functions::do_meta_boxes( null, 'advanced', $link );
 
 ?>
 </div>

@@ -17,27 +17,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 global $comment;
 ?>
 <form name="post" action="comment.php" method="post" id="post">
-<?php wp_nonce_field( 'update-comment_' . $comment->comment_ID ); ?>
+<?php WP_Functions_Functions::wp_nonce_field( 'update-comment_' . $comment->comment_ID ); ?>
 <div class="wrap">
 <h1><?php _e( 'Edit Comment' ); ?></h1>
 
 <div id="poststuff">
 <input type="hidden" name="action" value="editedcomment" />
-<input type="hidden" name="comment_ID" value="<?php echo esc_attr( $comment->comment_ID ); ?>" />
-<input type="hidden" name="comment_post_ID" value="<?php echo esc_attr( $comment->comment_post_ID ); ?>" />
+<input type="hidden" name="comment_ID" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_ID ); ?>" />
+<input type="hidden" name="comment_post_ID" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_post_ID ); ?>" />
 
 <div id="post-body" class="metabox-holder columns-2">
 <div id="post-body-content" class="edit-form-section edit-comment-section">
 <?php
-if ( 'approved' === wp_get_comment_status( $comment ) && $comment->comment_post_ID > 0 ) :
-	$comment_link = get_comment_link( $comment );
+if ( 'approved' === WP_Comment_Functions::wp_get_comment_status( $comment ) && $comment->comment_post_ID > 0 ) :
+	$comment_link = WP_Comment_Template_Functions::get_comment_link( $comment );
 	?>
 <div class="inside">
 	<div id="comment-link-box">
 		<strong><?php _ex( 'Permalink:', 'comment' ); ?></strong>
 		<span id="sample-permalink">
-			<a href="<?php echo esc_url( $comment_link ); ?>">
-				<?php echo esc_html( $comment_link ); ?>
+			<a href="<?php echo WP_Formatting_Functions::esc_url( $comment_link ); ?>">
+				<?php echo WP_Formatting_Functions::esc_html( $comment_link ); ?>
 			</a>
 		</span>
 	</div>
@@ -57,18 +57,18 @@ if ( 'approved' === wp_get_comment_status( $comment ) && $comment->comment_post_
 <tbody>
 <tr>
 	<td class="first"><label for="name"><?php _e( 'Name' ); ?></label></td>
-	<td><input type="text" name="newcomment_author" size="30" value="<?php echo esc_attr( $comment->comment_author ); ?>" id="name" /></td>
+	<td><input type="text" name="newcomment_author" size="30" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_author ); ?>" id="name" /></td>
 </tr>
 <tr>
 	<td class="first"><label for="email"><?php _e( 'Email' ); ?></label></td>
 	<td>
-		<input type="text" name="newcomment_author_email" size="30" class="code" value="<?php echo esc_attr( $comment->comment_author_email ); ?>" id="email" />
+		<input type="text" name="newcomment_author_email" size="30" class="code" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_author_email ); ?>" id="email" />
 	</td>
 </tr>
 <tr>
 	<td class="first"><label for="newcomment_author_url"><?php _e( 'URL' ); ?></label></td>
 	<td>
-		<input type="text" id="newcomment_author_url" name="newcomment_author_url" size="30" class="code" value="<?php echo esc_url( $comment->comment_author_url ); ?>" />
+		<input type="text" id="newcomment_author_url" name="newcomment_author_url" size="30" class="code" value="<?php echo WP_Formatting_Functions::esc_url( $comment->comment_author_url ); ?>" />
 	</td>
 </tr>
 </tbody>
@@ -86,7 +86,7 @@ if ( 'approved' === wp_get_comment_status( $comment ) && $comment->comment_post_
 </label>
 <?php
 	$quicktags_settings = array( 'buttons' => 'strong,em,link,block,del,ins,img,ul,ol,li,code,close' );
-	wp_editor(
+	WP_General_Template_Functions::wp_editor(
 		$comment->comment_content,
 		'content',
 		array(
@@ -95,7 +95,7 @@ if ( 'approved' === wp_get_comment_status( $comment ) && $comment->comment_post_
 			'quicktags'     => $quicktags_settings,
 		)
 	);
-	wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
+	WP_Functions_Functions::wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
 	?>
 </div>
 </div><!-- /post-body-content -->
@@ -133,9 +133,9 @@ switch ( $comment->comment_approved ) {
 	_e( 'Comment status' );
 	?>
 </legend>
-<label><input type="radio"<?php checked( $comment->comment_approved, '1' ); ?> name="comment_status" value="1" /><?php _ex( 'Approved', 'comment status' ); ?></label><br />
-<label><input type="radio"<?php checked( $comment->comment_approved, '0' ); ?> name="comment_status" value="0" /><?php _ex( 'Pending', 'comment status' ); ?></label><br />
-<label><input type="radio"<?php checked( $comment->comment_approved, 'spam' ); ?> name="comment_status" value="spam" /><?php _ex( 'Spam', 'comment status' ); ?></label>
+<label><input type="radio"<?php WP_General_Template_Functions::checked( $comment->comment_approved, '1' ); ?> name="comment_status" value="1" /><?php _ex( 'Approved', 'comment status' ); ?></label><br />
+<label><input type="radio"<?php WP_General_Template_Functions::checked( $comment->comment_approved, '0' ); ?> name="comment_status" value="0" /><?php _ex( 'Pending', 'comment status' ); ?></label><br />
+<label><input type="radio"<?php WP_General_Template_Functions::checked( $comment->comment_approved, 'spam' ); ?> name="comment_status" value="spam" /><?php _ex( 'Spam', 'comment status' ); ?></label>
 </fieldset>
 </div><!-- .misc-pub-section -->
 
@@ -145,9 +145,9 @@ $submitted = sprintf(
 	/* translators: 1: Comment date, 2: Comment time. */
 	__( '%1$s at %2$s' ),
 	/* translators: Publish box date format, see https://www.php.net/manual/datetime.format.php */
-	date_i18n( _x( 'M j, Y', 'publish box date format' ), strtotime( $comment->comment_date ) ),
+	WP_Functions_Functions::date_i18n( _x( 'M j, Y', 'publish box date format' ), strtotime( $comment->comment_date ) ),
 	/* translators: Publish box time format, see https://www.php.net/manual/datetime.format.php */
-	date_i18n( _x( 'H:i', 'publish box time format' ), strtotime( $comment->comment_date ) )
+	WP_Functions_Functions::date_i18n( _x( 'H:i', 'publish box time format' ), strtotime( $comment->comment_date ) )
 );
 ?>
 <span id="timestamp">
@@ -175,18 +175,18 @@ printf( __( 'Submitted on: %s' ), '<b>' . $submitted . '</b>' );
  */
 global $action;
 
-touch_time( ( 'editcomment' === $action ), 0 );
+WP_Admin_Template_Functions::touch_time( ( 'editcomment' === $action ), 0 );
 ?>
 </fieldset>
 </div>
 
 <?php
 $post_id = $comment->comment_post_ID;
-if ( current_user_can( 'edit_post', $post_id ) ) {
-	$post_link  = "<a href='" . esc_url( get_edit_post_link( $post_id ) ) . "'>";
-	$post_link .= esc_html( get_the_title( $post_id ) ) . '</a>';
+if ( WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
+	$post_link  = "<a href='" . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_post_link( $post_id ) ) . "'>";
+	$post_link .= WP_Formatting_Functions::esc_html( WP_Post_Template_Functions::get_the_title( $post_id ) ) . '</a>';
 } else {
-	$post_link = esc_html( get_the_title( $post_id ) );
+	$post_link = WP_Formatting_Functions::esc_html( WP_Post_Template_Functions::get_the_title( $post_id ) );
 }
 ?>
 
@@ -204,28 +204,28 @@ if ( current_user_can( 'edit_post', $post_id ) ) {
 $parent_display = __( 'None' );
 
 if ( $comment->comment_parent ) {
-	$parent = get_comment( $comment->comment_parent );
+	$parent = WP_Comment_Functions::get_comment( $comment->comment_parent );
 
 	if ( $parent ) {
 		$parent_display = sprintf(
 			'<a href="%s">%s</a>',
-			esc_url( get_comment_link( $parent ) ),
-			esc_html( get_comment_author( $parent ) )
+			WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $parent ) ),
+			WP_Formatting_Functions::esc_html( WP_Comment_Template_Functions::get_comment_author( $parent ) )
 		);
 	}
 }
 
 // The parent can only be changed when threaded comments are enabled.
-$comment_threading_enabled = get_option( 'thread_comments' );
+$comment_threading_enabled = WP_Option_Functions::get_option( 'thread_comments' );
 
 if ( $comment_threading_enabled ) {
-	$max_thread_depth = (int) get_option( 'thread_comments_depth' );
+	$max_thread_depth = (int) WP_Option_Functions::get_option( 'thread_comments_depth' );
 
 	// Pending comments may be nested under pending parents, but approved comments require publicly visible parents.
 	$parent_statuses = '1' === $comment->comment_approved ? 'approve' : array( 'approve', 'hold' );
 
 	// Limit the number of comments to keep memory usage and the size of the dropdown reasonable on busy posts.
-	$post_comments = get_comments(
+	$post_comments = WP_Comment_Functions::get_comments(
 		array(
 			'post_id' => $comment->comment_post_ID,
 			'type'    => 'comment',
@@ -314,7 +314,7 @@ printf(
 </legend>
 <label for="comment_parent"><?php _e( 'Parent comment' ); ?></label>
 <select name="comment_parent" id="comment_parent">
-	<option value="0"<?php selected( 0, (int) $comment->comment_parent ); ?>>
+	<option value="0"<?php WP_General_Template_Functions::selected( 0, (int) $comment->comment_parent ); ?>>
 		<?php
 		/* translators: Option in the parent comment dropdown, meaning the comment has no parent. */
 		_e( 'None (top-level comment)' );
@@ -342,16 +342,16 @@ printf(
 		$option_label = sprintf(
 			/* translators: 1: Comment author, 2: Comment excerpt. */
 			__( '%1$s: %2$s' ),
-			get_comment_author( $post_comment ),
-			wp_html_excerpt( get_comment_excerpt( $post_comment ), 50, '…' )
+			WP_Comment_Template_Functions::get_comment_author( $post_comment ),
+			WP_Formatting_Functions::wp_html_excerpt( WP_Comment_Template_Functions::get_comment_excerpt( $post_comment ), 50, '…' )
 		);
 
 		printf(
 			"\t<option value='%d' data-author='%s'%s>%s</option>\n",
 			$post_comment_id,
-			esc_attr( get_comment_author( $post_comment ) ),
-			selected( $post_comment_id, (int) $comment->comment_parent, false ),
-			esc_html( $option_label )
+			WP_Formatting_Functions::esc_attr( WP_Comment_Template_Functions::get_comment_author( $post_comment ) ),
+			WP_General_Template_Functions::selected( $post_comment_id, (int) $comment->comment_parent, false ),
+			WP_Formatting_Functions::esc_html( $option_label )
 		);
 	}
 
@@ -360,20 +360,20 @@ printf(
 		$option_label = sprintf(
 			/* translators: 1: Comment author, 2: Comment excerpt. */
 			__( '%1$s: %2$s' ),
-			get_comment_author( $parent ),
-			wp_html_excerpt( get_comment_excerpt( $parent ), 50, '…' )
+			WP_Comment_Template_Functions::get_comment_author( $parent ),
+			WP_Formatting_Functions::wp_html_excerpt( WP_Comment_Template_Functions::get_comment_excerpt( $parent ), 50, '…' )
 		);
 
 		printf(
 			"\t<option value='%d' data-author='%s' selected>%s</option>\n",
 			(int) $comment->comment_parent,
-			esc_attr( get_comment_author( $parent ) ),
-			esc_html( $option_label )
+			WP_Formatting_Functions::esc_attr( WP_Comment_Template_Functions::get_comment_author( $parent ) ),
+			WP_Formatting_Functions::esc_html( $option_label )
 		);
 	}
 	?>
 </select>
-<input type="hidden" id="hidden_comment_parent" value="<?php echo esc_attr( $comment->comment_parent ); ?>" />
+<input type="hidden" id="hidden_comment_parent" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_parent ); ?>" />
 <p>
 <a href="#edit_comment_parent" class="save-comment-parent hide-if-no-js button"><?php _e( 'OK' ); ?></a>
 <a href="#edit_comment_parent" class="cancel-comment-parent hide-if-no-js button-cancel"><?php _e( 'Cancel' ); ?></a>
@@ -400,10 +400,10 @@ printf(
 
 <div id="major-publishing-actions">
 <div id="delete-action">
-<?php echo "<a class='submitdelete deletion' href='" . wp_nonce_url( 'comment.php?action=' . ( ! EMPTY_TRASH_DAYS ? 'deletecomment' : 'trashcomment' ) . "&amp;c=$comment->comment_ID&amp;_wp_original_http_referer=" . urlencode( wp_get_referer() ), 'delete-comment_' . $comment->comment_ID ) . "'>" . ( ! EMPTY_TRASH_DAYS ? __( 'Delete Permanently' ) : __( 'Move to Trash' ) ) . "</a>\n"; ?>
+<?php echo "<a class='submitdelete deletion' href='" . WP_Functions_Functions::wp_nonce_url( 'comment.php?action=' . ( ! EMPTY_TRASH_DAYS ? 'deletecomment' : 'trashcomment' ) . "&amp;c=$comment->comment_ID&amp;_wp_original_http_referer=" . urlencode( WP_Functions_Functions::wp_get_referer() ), 'delete-comment_' . $comment->comment_ID ) . "'>" . ( ! EMPTY_TRASH_DAYS ? __( 'Delete Permanently' ) : __( 'Move to Trash' ) ) . "</a>\n"; ?>
 </div>
 <div id="publishing-action">
-<?php submit_button( __( 'Update' ), 'primary large', 'save', false ); ?>
+<?php WP_Admin_Template_Functions::submit_button( __( 'Update' ), 'primary large', 'save', false ); ?>
 </div>
 <div class="clear"></div>
 </div>
@@ -426,16 +426,16 @@ do_action( 'add_meta_boxes', 'comment', $comment );
  */
 do_action( 'add_meta_boxes_comment', $comment );
 
-do_meta_boxes( null, 'normal', $comment );
+WP_Admin_Template_Functions::do_meta_boxes( null, 'normal', $comment );
 
-$referer = wp_get_referer();
+$referer = WP_Functions_Functions::wp_get_referer();
 ?>
 </div>
 
-<input type="hidden" name="c" value="<?php echo esc_attr( $comment->comment_ID ); ?>" />
-<input type="hidden" name="p" value="<?php echo esc_attr( $comment->comment_post_ID ); ?>" />
-<input name="referredby" type="hidden" id="referredby" value="<?php echo $referer ? esc_url( $referer ) : ''; ?>" />
-<?php wp_original_referer_field( true, 'previous' ); ?>
+<input type="hidden" name="c" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_ID ); ?>" />
+<input type="hidden" name="p" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_post_ID ); ?>" />
+<input name="referredby" type="hidden" id="referredby" value="<?php echo $referer ? WP_Formatting_Functions::esc_url( $referer ) : ''; ?>" />
+<?php WP_Functions_Functions::wp_original_referer_field( true, 'previous' ); ?>
 <input type="hidden" name="noredir" value="1" />
 
 </div><!-- /post-body -->
@@ -443,7 +443,7 @@ $referer = wp_get_referer();
 </div>
 </form>
 
-<?php if ( ! wp_is_mobile() ) : ?>
+<?php if ( ! WP_Vars_Functions::wp_is_mobile() ) : ?>
 <script>
 try{document.post.name.focus();}catch(e){}
 </script>

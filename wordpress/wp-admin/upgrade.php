@@ -17,11 +17,11 @@ define( 'WP_INSTALLING', true );
 /** Load WordPress Bootstrap */
 require dirname( __DIR__ ) . '/wp-load.php';
 
-nocache_headers();
+WP_Functions_Functions::nocache_headers();
 
 require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-delete_site_transient( 'update_core' );
+WP_Option_Functions::delete_site_transient( 'update_core' );
 
 $step = $_GET['step'] ?? 0;
 
@@ -69,41 +69,41 @@ if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) )
 	}
 }
 
-header( 'Content-Type: ' . get_option( 'html_type' ) . '; charset=' . get_option( 'blog_charset' ) );
+header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?>>
+<html <?php WP_General_Template_Functions::language_attributes(); ?>>
 <head>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta http-equiv="Content-Type" content="<?php bloginfo( 'html_type' ); ?>; charset=<?php echo get_option( 'blog_charset' ); ?>" />
+	<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php echo WP_Option_Functions::get_option( 'blog_charset' ); ?>" />
 	<meta name="robots" content="noindex,nofollow" />
 	<title><?php _e( 'WordPress &rsaquo; Update' ); ?></title>
-	<?php wp_admin_css( 'install', true ); ?>
+	<?php WP_General_Template_Functions::wp_admin_css( 'install', true ); ?>
 </head>
 <body class="wp-core-ui admin-color-modern">
 <p id="logo"><?php _e( 'WordPress' ); ?></p>
 
-<?php if ( (int) get_option( 'db_version' ) === $wp_db_version || ! is_blog_installed() ) : ?>
+<?php if ( (int) WP_Option_Functions::get_option( 'db_version' ) === $wp_db_version || ! WP_Functions_Functions::is_blog_installed() ) : ?>
 
 <h1><?php _e( 'No Update Required' ); ?></h1>
 <p><?php _e( 'Your WordPress database is already up to date!' ); ?></p>
-<p class="step"><a class="button button-large" href="<?php echo esc_url( get_option( 'home' ) ); ?>/"><?php _e( 'Continue' ); ?></a></p>
+<p class="step"><a class="button button-large" href="<?php echo WP_Formatting_Functions::esc_url( WP_Option_Functions::get_option( 'home' ) ); ?>/"><?php _e( 'Continue' ); ?></a></p>
 
 	<?php
 elseif ( ! $php_compat || ! $mysql_compat ) :
 	$version_url = sprintf(
 		/* translators: %s: WordPress version. */
-		esc_url( __( 'https://wordpress.org/documentation/wordpress-version/version-%s/' ) ),
-		sanitize_title( $wp_version )
+		WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/documentation/wordpress-version/version-%s/' ) ),
+		WP_Formatting_Functions::sanitize_title( $wp_version )
 	);
 
 	$php_update_message = '</p><p>' . sprintf(
 		/* translators: %s: URL to Update PHP page. */
 		__( '<a href="%s">Learn more about updating PHP</a>.' ),
-		esc_url( wp_get_update_php_url() )
+		WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 	);
 
-	$annotation = wp_get_update_php_annotation();
+	$annotation = WP_Functions_Functions::wp_get_update_php_annotation();
 
 	if ( $annotation ) {
 		$php_update_message .= '</p><p><em>' . $annotation . '</em>';
@@ -146,9 +146,9 @@ elseif ( count( $missing_extensions ) > 0 ) :
 else :
 	switch ( $step ) :
 		case 0:
-			$goback = wp_get_referer();
+			$goback = WP_Functions_Functions::wp_get_referer();
 			if ( $goback ) {
-				$goback = sanitize_url( $goback );
+				$goback = WP_Formatting_Functions::sanitize_url( $goback );
 				$goback = urlencode( $goback );
 			}
 			?>
@@ -161,9 +161,9 @@ else :
 		case 1:
 			wp_upgrade();
 
-			$backto = ! empty( $_GET['backto'] ) ? wp_unslash( urldecode( $_GET['backto'] ) ) : __get_option( 'home' ) . '/';
-			$backto = esc_url( $backto );
-			$backto = wp_validate_redirect( $backto, __get_option( 'home' ) . '/' );
+			$backto = ! empty( $_GET['backto'] ) ? WP_Formatting_Functions::wp_unslash( urldecode( $_GET['backto'] ) ) : WP_Admin_Upgrade_Functions::__get_option( 'home' ) . '/';
+			$backto = WP_Formatting_Functions::esc_url( $backto );
+			$backto = wp_validate_redirect( $backto, WP_Admin_Upgrade_Functions::__get_option( 'home' ) . '/' );
 			?>
 	<h1><?php _e( 'Update Complete' ); ?></h1>
 	<p><?php _e( 'Your WordPress database has been successfully updated!' ); ?></p>

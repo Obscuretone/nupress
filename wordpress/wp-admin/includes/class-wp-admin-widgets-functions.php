@@ -19,7 +19,7 @@ class WP_Admin_Widgets_Functions {
 				continue;
 			}
 
-			$sidebar = is_active_widget( $widget['callback'], $widget['id'], false, false );
+			$sidebar = WP_Widgets_Functions::is_active_widget( $widget['callback'], $widget['id'], false, false );
 			$done[]  = $widget['callback'];
 
 			$widget['params'][0] ??= array();
@@ -33,7 +33,7 @@ class WP_Admin_Widgets_Functions {
 			if ( isset( $wp_registered_widget_controls[ $widget['id'] ]['id_base'] ) && isset( $widget['params'][0]['number'] ) ) {
 				$id_base            = $wp_registered_widget_controls[ $widget['id'] ]['id_base'];
 				$args['_temp_id']   = "$id_base-__i__";
-				$args['_multi_num'] = next_widget_id_number( $id_base );
+				$args['_multi_num'] = WP_Admin_Widgets_Functions::next_widget_id_number( $id_base );
 				$args['_add']       = 'multi';
 			} else {
 				$args['_add'] = 'single';
@@ -46,9 +46,9 @@ class WP_Admin_Widgets_Functions {
 				0 => $args,
 				1 => $widget['params'][0],
 			);
-			$sidebar_args = wp_list_widget_controls_dynamic_sidebar( $control_args );
+			$sidebar_args = WP_Admin_Widgets_Functions::wp_list_widget_controls_dynamic_sidebar( $control_args );
 
-			wp_widget_control( ...$sidebar_args );
+			WP_Admin_Widgets_Functions::wp_widget_control( ...$sidebar_args );
 		}
 	}
 
@@ -102,11 +102,11 @@ class WP_Admin_Widgets_Functions {
 
 	/** @see wp_list_widget_controls() */
 	public static function wp_list_widget_controls( $sidebar, $sidebar_name = '' ) {
-		add_filter( 'dynamic_sidebar_params', 'wp_list_widget_controls_dynamic_sidebar' );
+		WP_Plugin_Functions::add_filter( 'dynamic_sidebar_params', 'wp_list_widget_controls_dynamic_sidebar' );
 
-		$description = wp_sidebar_description( $sidebar );
+		$description = WP_Widgets_Functions::wp_sidebar_description( $sidebar );
 
-		echo '<div id="' . esc_attr( $sidebar ) . '" class="widgets-sortables">';
+		echo '<div id="' . WP_Formatting_Functions::esc_attr( $sidebar ) . '" class="widgets-sortables">';
 
 		if ( $sidebar_name ) {
 			$add_to = sprintf(
@@ -115,12 +115,12 @@ class WP_Admin_Widgets_Functions {
 				$sidebar_name
 			);
 			?>
-		<div class="sidebar-name" data-add-to="<?php echo esc_attr( $add_to ); ?>">
+		<div class="sidebar-name" data-add-to="<?php echo WP_Formatting_Functions::esc_attr( $add_to ); ?>">
 			<button type="button" class="handlediv hide-if-no-js" aria-expanded="true">
-				<span class="screen-reader-text"><?php echo esc_html( $sidebar_name ); ?></span>
+				<span class="screen-reader-text"><?php echo WP_Formatting_Functions::esc_html( $sidebar_name ); ?></span>
 				<span class="toggle-indicator" aria-hidden="true"></span>
 			</button>
-			<h2><?php echo esc_html( $sidebar_name ); ?> <span class="spinner"></span></h2>
+			<h2><?php echo WP_Formatting_Functions::esc_html( $sidebar_name ); ?> <span class="spinner"></span></h2>
 		</div>
 		<?php
 		}
@@ -133,7 +133,7 @@ class WP_Admin_Widgets_Functions {
 		<?php
 		}
 
-		dynamic_sidebar( $sidebar );
+		WP_Widgets_Functions::dynamic_sidebar( $sidebar );
 
 		echo '</div>';
 	}
@@ -189,7 +189,7 @@ class WP_Admin_Widgets_Functions {
 		$wp_registered_widgets[ $widget_id ]['callback'] = $wp_registered_widgets[ $widget_id ]['_callback'];
 		unset( $wp_registered_widgets[ $widget_id ]['_callback'] );
 
-		$widget_title = esc_html( strip_tags( $sidebar_args['widget_name'] ) );
+		$widget_title = WP_Formatting_Functions::esc_html( strip_tags( $sidebar_args['widget_name'] ) );
 		$has_form     = 'noform';
 
 		echo $sidebar_args['before_widget'];
@@ -211,7 +211,7 @@ class WP_Admin_Widgets_Functions {
 			</span>
 			<span class="toggle-indicator" aria-hidden="true"></span>
 		</button>
-		<a class="widget-control-edit hide-if-js" href="<?php echo esc_url( add_query_arg( $query_arg ) ); ?>">
+		<a class="widget-control-edit hide-if-js" href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $query_arg ) ); ?>">
 			<span class="edit"><?php _ex( 'Edit', 'widget' ); ?></span>
 			<span class="add"><?php _ex( 'Add', 'widget' ); ?></span>
 			<span class="screen-reader-text"><?php echo $widget_title; ?></span>
@@ -236,13 +236,13 @@ class WP_Admin_Widgets_Functions {
 		}
 		?>
 	<?php echo $after_widget_content; ?>
-	<input type="hidden" name="widget-id" class="widget-id" value="<?php echo esc_attr( $id_format ); ?>" />
-	<input type="hidden" name="id_base" class="id_base" value="<?php echo esc_attr( $id_base ); ?>" />
-	<input type="hidden" name="widget-width" class="widget-width" value="<?php echo esc_attr( $width ); ?>" />
-	<input type="hidden" name="widget-height" class="widget-height" value="<?php echo esc_attr( $height ); ?>" />
-	<input type="hidden" name="widget_number" class="widget_number" value="<?php echo esc_attr( $widget_number ); ?>" />
-	<input type="hidden" name="multi_number" class="multi_number" value="<?php echo esc_attr( $multi_number ); ?>" />
-	<input type="hidden" name="add_new" class="add_new" value="<?php echo esc_attr( $add_new ); ?>" />
+	<input type="hidden" name="widget-id" class="widget-id" value="<?php echo WP_Formatting_Functions::esc_attr( $id_format ); ?>" />
+	<input type="hidden" name="id_base" class="id_base" value="<?php echo WP_Formatting_Functions::esc_attr( $id_base ); ?>" />
+	<input type="hidden" name="widget-width" class="widget-width" value="<?php echo WP_Formatting_Functions::esc_attr( $width ); ?>" />
+	<input type="hidden" name="widget-height" class="widget-height" value="<?php echo WP_Formatting_Functions::esc_attr( $height ); ?>" />
+	<input type="hidden" name="widget_number" class="widget_number" value="<?php echo WP_Formatting_Functions::esc_attr( $widget_number ); ?>" />
+	<input type="hidden" name="multi_number" class="multi_number" value="<?php echo WP_Formatting_Functions::esc_attr( $multi_number ); ?>" />
+	<input type="hidden" name="add_new" class="add_new" value="<?php echo WP_Formatting_Functions::esc_attr( $add_new ); ?>" />
 
 	<div class="widget-control-actions">
 		<div class="alignleft">
@@ -252,7 +252,7 @@ class WP_Admin_Widgets_Functions {
 			</span>
 		</div>
 		<div class="alignright<?php echo $noform_class; ?>">
-			<?php submit_button( __( 'Save' ), 'primary widget-control-save right', 'savewidget', false, array( 'id' => 'widget-' . esc_attr( $id_format ) . '-savewidget' ) ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Save' ), 'primary widget-control-save right', 'savewidget', false, array( 'id' => 'widget-' . WP_Formatting_Functions::esc_attr( $id_format ) . '-savewidget' ) ); ?>
 			<span class="spinner"></span>
 		</div>
 	</div>
@@ -261,7 +261,7 @@ class WP_Admin_Widgets_Functions {
 
 	<div class="widget-description">
 	<?php
-		$widget_description = wp_widget_description( $widget_id );
+		$widget_description = WP_Widgets_Functions::wp_widget_description( $widget_id );
 		echo ( $widget_description ) ? "$widget_description\n" : "$widget_title\n";
 		?>
 	</div>

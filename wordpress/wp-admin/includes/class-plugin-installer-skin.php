@@ -49,7 +49,7 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 			'title'     => '',
 			'overwrite' => '',
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->type      = $args['type'];
 		$this->url       = $args['url'];
@@ -109,32 +109,32 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 
 		$install_actions = array();
 
-		$from = isset( $_GET['from'] ) ? wp_unslash( $_GET['from'] ) : 'plugins';
+		$from = isset( $_GET['from'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['from'] ) : 'plugins';
 
 		if ( 'import' === $from ) {
 			$install_actions['activate_plugin'] = sprintf(
 				'<a class="button button-primary" href="%s" target="_parent">%s</a>',
-				wp_nonce_url( 'plugins.php?action=activate&amp;from=import&amp;plugin=' . urlencode( $plugin_file ), 'activate-plugin_' . $plugin_file ),
+				WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=activate&amp;from=import&amp;plugin=' . urlencode( $plugin_file ), 'activate-plugin_' . $plugin_file ),
 				__( 'Activate Plugin &amp; Run Importer' )
 			);
 		} elseif ( 'press-this' === $from ) {
 			$install_actions['activate_plugin'] = sprintf(
 				'<a class="button button-primary" href="%s" target="_parent">%s</a>',
-				wp_nonce_url( 'plugins.php?action=activate&amp;from=press-this&amp;plugin=' . urlencode( $plugin_file ), 'activate-plugin_' . $plugin_file ),
+				WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=activate&amp;from=press-this&amp;plugin=' . urlencode( $plugin_file ), 'activate-plugin_' . $plugin_file ),
 				__( 'Activate Plugin &amp; Go to Press This' )
 			);
 		} else {
 			$install_actions['activate_plugin'] = sprintf(
 				'<a class="button button-primary" href="%s" target="_parent">%s</a>',
-				wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . urlencode( $plugin_file ), 'activate-plugin_' . $plugin_file ),
+				WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . urlencode( $plugin_file ), 'activate-plugin_' . $plugin_file ),
 				__( 'Activate Plugin' )
 			);
 		}
 
-		if ( is_multisite() && current_user_can( 'manage_network_plugins' ) ) {
+		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
 			$install_actions['network_activate'] = sprintf(
 				'<a class="button button-primary" href="%s" target="_parent">%s</a>',
-				wp_nonce_url( 'plugins.php?action=activate&amp;networkwide=1&amp;plugin=' . urlencode( $plugin_file ), 'activate-plugin_' . $plugin_file ),
+				WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=activate&amp;networkwide=1&amp;plugin=' . urlencode( $plugin_file ), 'activate-plugin_' . $plugin_file ),
 				_x( 'Network Activate', 'plugin' )
 			);
 			unset( $install_actions['activate_plugin'] );
@@ -143,32 +143,32 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 		if ( 'import' === $from ) {
 			$install_actions['importers_page'] = sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				admin_url( 'import.php' ),
+				WP_Link_Template_Functions::admin_url( 'import.php' ),
 				__( 'Go to Importers' )
 			);
 		} elseif ( 'web' === $this->type ) {
 			$install_actions['plugins_page'] = sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				self_admin_url( 'plugin-install.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'plugin-install.php' ),
 				__( 'Go to Plugin Installer' )
 			);
 		} elseif ( 'upload' === $this->type && 'plugins' === $from ) {
 			$install_actions['plugins_page'] = sprintf(
 				'<a href="%s">%s</a>',
-				self_admin_url( 'plugin-install.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'plugin-install.php' ),
 				__( 'Go to Plugin Installer' )
 			);
 		} else {
 			$install_actions['plugins_page'] = sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				self_admin_url( 'plugins.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'plugins.php' ),
 				__( 'Go to Plugins page' )
 			);
 		}
 
-		if ( ! $this->result || is_wp_error( $this->result ) ) {
+		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) ) {
 			unset( $install_actions['activate_plugin'], $install_actions['network_activate'] );
-		} elseif ( ! current_user_can( 'activate_plugin', $plugin_file ) || is_plugin_active( $plugin_file ) ) {
+		} elseif ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin_file ) || WP_Admin_Plugin_Functions::is_plugin_active( $plugin_file ) ) {
 			unset( $install_actions['activate_plugin'] );
 		}
 
@@ -198,7 +198,7 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 	 * @return bool Whether the plugin can be overwritten and HTML was outputted.
 	 */
 	private function do_overwrite() {
-		if ( 'upload' !== $this->type || ! is_wp_error( $this->result ) || 'folder_exists' !== $this->result->get_error_code() ) {
+		if ( 'upload' !== $this->type || ! WP_Load_Functions::is_wp_error( $this->result ) || 'folder_exists' !== $this->result->get_error_code() ) {
 			return false;
 		}
 
@@ -206,7 +206,7 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 		$folder = ltrim( substr( $folder, strlen( WP_PLUGIN_DIR ) ), '/' );
 
 		$current_plugin_data = false;
-		$all_plugins         = get_plugins();
+		$all_plugins         = WP_Admin_Plugin_Functions::get_plugins();
 
 		foreach ( $all_plugins as $plugin => $plugin_data ) {
 			if ( strrpos( $plugin, $folder ) !== 0 ) {
@@ -249,9 +249,9 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 			$diff_field   = ( 'Version' !== $field && $new_value !== $old_value );
 			$diff_version = ( 'Version' === $field && $this->is_downgrading );
 
-			$table .= '<tr><td class="name-label">' . $label . '</td><td>' . wp_strip_all_tags( $old_value ) . '</td>';
+			$table .= '<tr><td class="name-label">' . $label . '</td><td>' . WP_Formatting_Functions::wp_strip_all_tags( $old_value ) . '</td>';
 			$table .= ( $diff_field || $diff_version ) ? '<td class="warning">' : '<td>';
-			$table .= wp_strip_all_tags( $new_value ) . '</td></tr>';
+			$table .= WP_Formatting_Functions::wp_strip_all_tags( $new_value ) . '</td></tr>';
 		}
 
 		$table .= '</tbody></table>';
@@ -276,7 +276,7 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 		$requires_php = $new_plugin_data['RequiresPHP'] ?? null;
 		$requires_wp  = $new_plugin_data['RequiresWP'] ?? null;
 
-		if ( ! is_php_version_compatible( $requires_php ) ) {
+		if ( ! WP_Functions_Functions::is_php_version_compatible( $requires_php ) ) {
 			$error = sprintf(
 				/* translators: 1: Current PHP version, 2: Version required by the uploaded plugin. */
 				__( 'The PHP version on your server is %1$s, however the uploaded plugin requires %2$s.' ),
@@ -284,19 +284,19 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 				$requires_php
 			);
 
-			$blocked_message .= '<li>' . esc_html( $error ) . '</li>';
+			$blocked_message .= '<li>' . WP_Formatting_Functions::esc_html( $error ) . '</li>';
 			$can_update       = false;
 		}
 
-		if ( ! is_wp_version_compatible( $requires_wp ) ) {
+		if ( ! WP_Functions_Functions::is_wp_version_compatible( $requires_wp ) ) {
 			$error = sprintf(
 				/* translators: 1: Current WordPress version, 2: Version required by the uploaded plugin. */
 				__( 'Your WordPress version is %1$s, however the uploaded plugin requires %2$s.' ),
-				esc_html( wp_get_wp_version() ),
+				WP_Formatting_Functions::esc_html( WP_Functions_Functions::wp_get_wp_version() ),
 				$requires_wp
 			);
 
-			$blocked_message .= '<li>' . esc_html( $error ) . '</li>';
+			$blocked_message .= '<li>' . WP_Formatting_Functions::esc_html( $error ) . '</li>';
 			$can_update       = false;
 		}
 
@@ -323,18 +323,18 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 
 			$install_actions['overwrite_plugin'] = sprintf(
 				'<a class="button button-primary update-from-upload-overwrite" href="%s" target="_parent">%s</a>',
-				wp_nonce_url( add_query_arg( 'overwrite', $overwrite, $this->url ), 'plugin-upload' ),
+				WP_Functions_Functions::wp_nonce_url( WP_Functions_Functions::add_query_arg( 'overwrite', $overwrite, $this->url ), 'plugin-upload' ),
 				_x( 'Replace current with uploaded', 'plugin' )
 			);
 		} else {
 			echo $blocked_message;
 		}
 
-		$cancel_url = add_query_arg( 'action', 'upload-plugin-cancel-overwrite', $this->url );
+		$cancel_url = WP_Functions_Functions::add_query_arg( 'action', 'upload-plugin-cancel-overwrite', $this->url );
 
 		$install_actions['plugins_page'] = sprintf(
 			'<a class="button" href="%s">%s</a>',
-			wp_nonce_url( $cancel_url, 'plugin-upload-cancel-overwrite' ),
+			WP_Functions_Functions::wp_nonce_url( $cancel_url, 'plugin-upload-cancel-overwrite' ),
 			__( 'Cancel and go back' )
 		);
 

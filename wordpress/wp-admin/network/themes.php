@@ -10,11 +10,11 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_network_themes' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to manage network themes.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage network themes.' ) );
 }
 
-$wp_list_table = _get_list_table( 'WP_MS_Themes_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_MS_Themes_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 
 $action = $wp_list_table->current_action();
@@ -31,8 +31,8 @@ $temp_args = array(
 	'disabled-auto-update',
 );
 
-$_SERVER['REQUEST_URI'] = remove_query_arg( $temp_args, $_SERVER['REQUEST_URI'] );
-$referer                = remove_query_arg( $temp_args, wp_get_referer() );
+$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( $temp_args, $_SERVER['REQUEST_URI'] );
+$referer                = WP_Functions_Functions::remove_query_arg( $temp_args, WP_Functions_Functions::wp_get_referer() );
 
 if ( $action ) {
 	switch ( $action ) {
@@ -40,35 +40,35 @@ if ( $action ) {
 			check_admin_referer( 'enable-theme_' . $_GET['theme'] );
 			WP_Theme::network_enable_theme( $_GET['theme'] );
 			if ( ! str_contains( $referer, '/network/themes.php' ) ) {
-				wp_redirect( network_admin_url( 'themes.php?enabled=1' ) );
+				wp_redirect( WP_Link_Template_Functions::network_admin_url( 'themes.php?enabled=1' ) );
 			} else {
-				wp_safe_redirect( add_query_arg( 'enabled', 1, $referer ) );
+				wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'enabled', 1, $referer ) );
 			}
 			exit;
 		case 'disable':
 			check_admin_referer( 'disable-theme_' . $_GET['theme'] );
 			WP_Theme::network_disable_theme( $_GET['theme'] );
-			wp_safe_redirect( add_query_arg( 'disabled', '1', $referer ) );
+			wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'disabled', '1', $referer ) );
 			exit;
 		case 'enable-selected':
 			check_admin_referer( 'bulk-themes' );
 			$themes = isset( $_POST['checked'] ) ? (array) $_POST['checked'] : array();
 			if ( empty( $themes ) ) {
-				wp_safe_redirect( add_query_arg( 'error', 'none', $referer ) );
+				wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'error', 'none', $referer ) );
 				exit;
 			}
 			WP_Theme::network_enable_theme( (array) $themes );
-			wp_safe_redirect( add_query_arg( 'enabled', count( $themes ), $referer ) );
+			wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'enabled', count( $themes ), $referer ) );
 			exit;
 		case 'disable-selected':
 			check_admin_referer( 'bulk-themes' );
 			$themes = isset( $_POST['checked'] ) ? (array) $_POST['checked'] : array();
 			if ( empty( $themes ) ) {
-				wp_safe_redirect( add_query_arg( 'error', 'none', $referer ) );
+				wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'error', 'none', $referer ) );
 				exit;
 			}
 			WP_Theme::network_disable_theme( (array) $themes );
-			wp_safe_redirect( add_query_arg( 'disabled', count( $themes ), $referer ) );
+			wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'disabled', count( $themes ), $referer ) );
 			exit;
 		case 'update-selected':
 			check_admin_referer( 'bulk-themes' );
@@ -88,18 +88,18 @@ if ( $action ) {
 			require_once ABSPATH . 'wp-admin/admin-header.php';
 
 			echo '<div class="wrap">';
-			echo '<h1>' . esc_html( $title ) . '</h1>';
+			echo '<h1>' . WP_Formatting_Functions::esc_html( $title ) . '</h1>';
 
-			$url = self_admin_url( 'update.php?action=update-selected-themes&amp;themes=' . urlencode( implode( ',', $themes ) ) );
-			$url = wp_nonce_url( $url, 'bulk-update-themes' );
+			$url = WP_Link_Template_Functions::self_admin_url( 'update.php?action=update-selected-themes&amp;themes=' . urlencode( implode( ',', $themes ) ) );
+			$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-themes' );
 
 			echo "<iframe src='$url' style='width: 100%; height:100%; min-height:850px;'></iframe>";
 			echo '</div>';
 			require_once ABSPATH . 'wp-admin/admin-footer.php';
 			exit;
 		case 'delete-selected':
-			if ( ! current_user_can( 'delete_themes' ) ) {
-				wp_die( __( 'Sorry, you are not allowed to delete themes for this site.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete themes for this site.' ) );
 			}
 
 			check_admin_referer( 'bulk-themes' );
@@ -107,20 +107,20 @@ if ( $action ) {
 			$themes = isset( $_REQUEST['checked'] ) ? (array) $_REQUEST['checked'] : array();
 
 			if ( empty( $themes ) ) {
-				wp_safe_redirect( add_query_arg( 'error', 'none', $referer ) );
+				wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'error', 'none', $referer ) );
 				exit;
 			}
 
-			$themes = array_diff( $themes, array( get_option( 'stylesheet' ), get_option( 'template' ) ) );
+			$themes = array_diff( $themes, array( WP_Option_Functions::get_option( 'stylesheet' ), WP_Option_Functions::get_option( 'template' ) ) );
 
 			if ( empty( $themes ) ) {
-				wp_safe_redirect( add_query_arg( 'error', 'main', $referer ) );
+				wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'error', 'main', $referer ) );
 				exit;
 			}
 
 			$theme_info = array();
 			foreach ( $themes as $key => $theme ) {
-				$theme_info[ $theme ] = wp_get_theme( $theme );
+				$theme_info[ $theme ] = WP_Theme_Functions::wp_get_theme( $theme );
 			}
 
 			require ABSPATH . 'wp-admin/update.php';
@@ -128,7 +128,7 @@ if ( $action ) {
 			$parent_file = 'themes.php';
 
 			if ( ! isset( $_REQUEST['verify-delete'] ) ) {
-				wp_enqueue_script( 'jquery' );
+				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery' );
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 				$themes_to_delete = count( $themes );
 				?>
@@ -136,7 +136,7 @@ if ( $action ) {
 				<?php if ( 1 === $themes_to_delete ) : ?>
 					<h1><?php _e( 'Delete Theme' ); ?></h1>
 					<?php
-					wp_admin_notice(
+					WP_Functions_Functions::wp_admin_notice(
 						'<strong>' . __( 'Caution:' ) . '</strong> ' . __( 'This theme may be active on other sites in the network.' ),
 						array(
 							'additional_classes' => array( 'error' ),
@@ -147,7 +147,7 @@ if ( $action ) {
 				<?php else : ?>
 					<h1><?php _e( 'Delete Themes' ); ?></h1>
 					<?php
-					wp_admin_notice(
+					WP_Functions_Functions::wp_admin_notice(
 						'<strong>' . __( 'Caution:' ) . '</strong> ' . __( 'These themes may be active on other sites in the network.' ),
 						array(
 							'additional_classes' => array( 'error' ),
@@ -173,28 +173,28 @@ if ( $action ) {
 				<?php else : ?>
 					<p><?php _e( 'Are you sure you want to delete these themes?' ); ?></p>
 				<?php endif; ?>
-				<form method="post" action="<?php echo esc_url( $_SERVER['REQUEST_URI'] ); ?>" style="display:inline;">
+				<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( $_SERVER['REQUEST_URI'] ); ?>" style="display:inline;">
 					<input type="hidden" name="verify-delete" value="1" />
 					<input type="hidden" name="action" value="delete-selected" />
 					<?php
 
 					foreach ( (array) $themes as $theme ) {
-						echo '<input type="hidden" name="checked[]" value="' . esc_attr( $theme ) . '" />';
+						echo '<input type="hidden" name="checked[]" value="' . WP_Formatting_Functions::esc_attr( $theme ) . '" />';
 					}
 
-					wp_nonce_field( 'bulk-themes' );
+					WP_Functions_Functions::wp_nonce_field( 'bulk-themes' );
 
 					if ( 1 === $themes_to_delete ) {
-						submit_button( __( 'Yes, delete this theme' ), '', 'submit', false );
+						WP_Admin_Template_Functions::submit_button( __( 'Yes, delete this theme' ), '', 'submit', false );
 					} else {
-						submit_button( __( 'Yes, delete these themes' ), '', 'submit', false );
+						WP_Admin_Template_Functions::submit_button( __( 'Yes, delete these themes' ), '', 'submit', false );
 					}
 
 					?>
 				</form>
-				<?php $referer = wp_get_referer(); ?>
-				<form method="post" action="<?php echo $referer ? esc_url( $referer ) : ''; ?>" style="display:inline;">
-					<?php submit_button( __( 'No, return me to the theme list' ), '', 'submit', false ); ?>
+				<?php $referer = WP_Functions_Functions::wp_get_referer(); ?>
+				<form method="post" action="<?php echo $referer ? WP_Formatting_Functions::esc_url( $referer ) : ''; ?>" style="display:inline;">
+					<?php WP_Admin_Template_Functions::submit_button( __( 'No, return me to the theme list' ), '', 'submit', false ); ?>
 				</form>
 				</div>
 				<?php
@@ -204,17 +204,17 @@ if ( $action ) {
 			} // End if verify-delete.
 
 			foreach ( $themes as $theme ) {
-				$delete_result = delete_theme(
+				$delete_result = WP_Admin_Theme_Functions::delete_theme(
 					$theme,
-					esc_url(
-						add_query_arg(
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'verify-delete' => 1,
 								'action'        => 'delete-selected',
 								'checked'       => $_REQUEST['checked'],
 								'_wpnonce'      => $_REQUEST['_wpnonce'],
 							),
-							network_admin_url( 'themes.php' )
+							WP_Link_Template_Functions::network_admin_url( 'themes.php' )
 						)
 					)
 				);
@@ -222,13 +222,13 @@ if ( $action ) {
 
 			$paged = ( $_REQUEST['paged'] ) ? $_REQUEST['paged'] : 1;
 			wp_redirect(
-				add_query_arg(
+				WP_Functions_Functions::add_query_arg(
 					array(
 						'deleted' => count( $themes ),
 						'paged'   => $paged,
 						's'       => $s,
 					),
-					network_admin_url( 'themes.php' )
+					WP_Link_Template_Functions::network_admin_url( 'themes.php' )
 				)
 			);
 			exit;
@@ -236,8 +236,8 @@ if ( $action ) {
 		case 'disable-auto-update':
 		case 'enable-auto-update-selected':
 		case 'disable-auto-update-selected':
-			if ( ! ( current_user_can( 'update_themes' ) && wp_is_auto_update_enabled_for_type( 'theme' ) ) ) {
-				wp_die( __( 'Sorry, you are not allowed to change themes automatic update settings.' ) );
+			if ( ! ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to change themes automatic update settings.' ) );
 			}
 
 			if ( 'enable-auto-update' === $action || 'disable-auto-update' === $action ) {
@@ -245,55 +245,55 @@ if ( $action ) {
 			} else {
 				if ( empty( $_POST['checked'] ) ) {
 					// Nothing to do.
-					wp_safe_redirect( add_query_arg( 'error', 'none', $referer ) );
+					wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'error', 'none', $referer ) );
 					exit;
 				}
 
 				check_admin_referer( 'bulk-themes' );
 			}
 
-			$auto_updates = (array) get_site_option( 'auto_update_themes', array() );
+			$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
 
 			if ( 'enable-auto-update' === $action ) {
 				$auto_updates[] = $_GET['theme'];
 				$auto_updates   = array_unique( $auto_updates );
-				$referer        = add_query_arg( 'enabled-auto-update', 1, $referer );
+				$referer        = WP_Functions_Functions::add_query_arg( 'enabled-auto-update', 1, $referer );
 			} elseif ( 'disable-auto-update' === $action ) {
 				$auto_updates = array_diff( $auto_updates, array( $_GET['theme'] ) );
-				$referer      = add_query_arg( 'disabled-auto-update', 1, $referer );
+				$referer      = WP_Functions_Functions::add_query_arg( 'disabled-auto-update', 1, $referer );
 			} else {
 				// Bulk enable/disable.
-				$themes = (array) wp_unslash( $_POST['checked'] );
+				$themes = (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] );
 
 				if ( 'enable-auto-update-selected' === $action ) {
 					$auto_updates = array_merge( $auto_updates, $themes );
 					$auto_updates = array_unique( $auto_updates );
-					$referer      = add_query_arg( 'enabled-auto-update', count( $themes ), $referer );
+					$referer      = WP_Functions_Functions::add_query_arg( 'enabled-auto-update', count( $themes ), $referer );
 				} else {
 					$auto_updates = array_diff( $auto_updates, $themes );
-					$referer      = add_query_arg( 'disabled-auto-update', count( $themes ), $referer );
+					$referer      = WP_Functions_Functions::add_query_arg( 'disabled-auto-update', count( $themes ), $referer );
 				}
 			}
 
-			$all_items = wp_get_themes();
+			$all_items = WP_Theme_Functions::wp_get_themes();
 
 			// Remove themes that don't exist or have been deleted since the option was last updated.
 			$auto_updates = array_intersect( $auto_updates, array_keys( $all_items ) );
 
-			update_site_option( 'auto_update_themes', $auto_updates );
+			WP_Option_Functions::update_site_option( 'auto_update_themes', $auto_updates );
 
 			wp_safe_redirect( $referer );
 			exit;
 		default:
 			$themes = isset( $_POST['checked'] ) ? (array) $_POST['checked'] : array();
 			if ( empty( $themes ) ) {
-				wp_safe_redirect( add_query_arg( 'error', 'none', $referer ) );
+				wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'error', 'none', $referer ) );
 				exit;
 			}
 			check_admin_referer( 'bulk-themes' );
 
 			/** This action is documented in wp-admin/network/site-themes.php */
-			$referer = apply_filters( 'handle_network_bulk_actions-' . get_current_screen()->id, $referer, $action, $themes, 0 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+			$referer = apply_filters( 'handle_network_bulk_actions-' . WP_Admin_Screen_Functions::get_current_screen()->id, $referer, $action, $themes, 0 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
 
 			wp_safe_redirect( $referer );
 			exit;
@@ -302,11 +302,11 @@ if ( $action ) {
 
 $wp_list_table->prepare_items();
 
-add_thickbox();
+WP_General_Template_Functions::add_thickbox();
 
-add_screen_option( 'per_page' );
+WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -319,8 +319,8 @@ get_current_screen()->add_help_tab(
 
 $help_sidebar_autoupdates = '';
 
-if ( current_user_can( 'update_themes' ) && wp_is_auto_update_enabled_for_type( 'theme' ) ) {
-	get_current_screen()->add_help_tab(
+if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) ) {
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'plugins-themes-auto-updates',
 			'title'   => __( 'Auto-updates' ),
@@ -333,14 +333,14 @@ if ( current_user_can( 'update_themes' ) && wp_is_auto_update_enabled_for_type( 
 	$help_sidebar_autoupdates = '<p>' . __( '<a href="https://wordpress.org/documentation/article/plugins-themes-auto-updates/">Documentation on Auto-updates</a>' ) . '</p>';
 }
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://codex.wordpress.org/Network_Admin_Themes_Screen">Documentation on Network Themes</a>' ) . '</p>' .
 	$help_sidebar_autoupdates .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter themes list' ),
 		'heading_pagination' => __( 'Themes list navigation' ),
@@ -352,17 +352,17 @@ get_current_screen()->set_screen_reader_content(
 $title       = __( 'Themes' );
 $parent_file = 'themes.php';
 
-wp_enqueue_script( 'updates' );
-wp_enqueue_script( 'theme-preview' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'theme-preview' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 ?>
 
 <div class="wrap">
-<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
+<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
-<?php if ( current_user_can( 'install_themes' ) ) : ?>
+<?php if ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) : ?>
 	<a href="theme-install.php" class="page-title-action"><?php echo esc_html__( 'Add Theme' ); ?></a>
 <?php endif; ?>
 
@@ -372,7 +372,7 @@ if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
 	printf(
 		/* translators: %s: Search query. */
 		__( 'Search results for: %s' ),
-		'<strong>' . esc_html( $s ) . '</strong>'
+		'<strong>' . WP_Formatting_Functions::esc_html( $s ) . '</strong>'
 	);
 	echo '</span>';
 }
@@ -385,58 +385,58 @@ $message = '';
 $type    = 'success';
 
 if ( isset( $_GET['enabled'] ) ) {
-	$enabled = absint( $_GET['enabled'] );
+	$enabled = WP_Load_Functions::absint( $_GET['enabled'] );
 	if ( 1 === $enabled ) {
 		$message = __( 'Theme enabled.' );
 	} else {
 		$message = sprintf(
 			/* translators: %s: Number of themes. */
 			_n( '%s theme enabled.', '%s themes enabled.', $enabled ),
-			number_format_i18n( $enabled )
+			WP_Functions_Functions::number_format_i18n( $enabled )
 		);
 	}
 } elseif ( isset( $_GET['disabled'] ) ) {
-	$disabled = absint( $_GET['disabled'] );
+	$disabled = WP_Load_Functions::absint( $_GET['disabled'] );
 	if ( 1 === $disabled ) {
 		$message = __( 'Theme disabled.' );
 	} else {
 		$message = sprintf(
 			/* translators: %s: Number of themes. */
 			_n( '%s theme disabled.', '%s themes disabled.', $disabled ),
-			number_format_i18n( $disabled )
+			WP_Functions_Functions::number_format_i18n( $disabled )
 		);
 	}
 } elseif ( isset( $_GET['deleted'] ) ) {
-	$deleted = absint( $_GET['deleted'] );
+	$deleted = WP_Load_Functions::absint( $_GET['deleted'] );
 	if ( 1 === $deleted ) {
 		$message = __( 'Theme deleted.' );
 	} else {
 		$message = sprintf(
 			/* translators: %s: Number of themes. */
 			_n( '%s theme deleted.', '%s themes deleted.', $deleted ),
-			number_format_i18n( $deleted )
+			WP_Functions_Functions::number_format_i18n( $deleted )
 		);
 	}
 } elseif ( isset( $_GET['enabled-auto-update'] ) ) {
-	$enabled = absint( $_GET['enabled-auto-update'] );
+	$enabled = WP_Load_Functions::absint( $_GET['enabled-auto-update'] );
 	if ( 1 === $enabled ) {
 		$message = __( 'Theme will be auto-updated.' );
 	} else {
 		$message = sprintf(
 			/* translators: %s: Number of themes. */
 			_n( '%s theme will be auto-updated.', '%s themes will be auto-updated.', $enabled ),
-			number_format_i18n( $enabled )
+			WP_Functions_Functions::number_format_i18n( $enabled )
 		);
 	}
 } elseif ( isset( $_GET['disabled-auto-update'] ) ) {
-	$disabled = absint( $_GET['disabled-auto-update'] );
+	$disabled = WP_Load_Functions::absint( $_GET['disabled-auto-update'] );
 	if ( 1 === $disabled ) {
 		$message = __( 'Theme will no longer be auto-updated.' );
 	} else {
 		$message = sprintf(
 			/* translators: %s: Number of themes. */
 			_n( '%s theme will no longer be auto-updated.', '%s themes will no longer be auto-updated.', $disabled ),
-			number_format_i18n( $disabled )
+			WP_Functions_Functions::number_format_i18n( $disabled )
 		);
 	}
 } elseif ( isset( $_GET['error'] ) && 'none' === $_GET['error'] ) {
@@ -448,7 +448,7 @@ if ( isset( $_GET['enabled'] ) ) {
 }
 
 if ( '' !== $message ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$message,
 		array(
 			'type'        => $type,
@@ -472,8 +472,8 @@ if ( 'broken' === $status ) {
 ?>
 
 <form id="bulk-action-form" method="post">
-<input type="hidden" name="theme_status" value="<?php echo esc_attr( $status ); ?>" />
-<input type="hidden" name="paged" value="<?php echo esc_attr( $page ); ?>" />
+<input type="hidden" name="theme_status" value="<?php echo WP_Formatting_Functions::esc_attr( $status ); ?>" />
+<input type="hidden" name="paged" value="<?php echo WP_Formatting_Functions::esc_attr( $page ); ?>" />
 
 <?php $wp_list_table->display(); ?>
 </form>
@@ -481,8 +481,8 @@ if ( 'broken' === $status ) {
 </div>
 
 <?php
-wp_print_request_filesystem_credentials_modal();
-wp_print_admin_notice_templates();
-wp_print_update_row_templates();
+WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
+WP_Admin_Update_Functions::wp_print_admin_notice_templates();
+WP_Admin_Update_Functions::wp_print_update_row_templates();
 
 require_once ABSPATH . 'wp-admin/admin-footer.php';

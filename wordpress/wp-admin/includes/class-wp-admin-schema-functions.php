@@ -17,7 +17,7 @@ class WP_Admin_Schema_Functions {
 		}
 
 		// Engage multisite if in the middle of turning it on from network.php.
-		$is_multisite = is_multisite() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK );
+		$is_multisite = WP_Load_Functions::is_multisite() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK );
 
 		/*
 		 * Indexes have a maximum size of 767 bytes. Historically, we haven't need to be concerned about that.
@@ -322,7 +322,7 @@ CREATE TABLE $wpdb->signups (
 	public static function populate_options( array $options = array() ) {
 		global $wpdb, $wp_db_version, $wp_current_db_version;
 
-		$guessurl = wp_guess_url();
+		$guessurl = WP_Functions_Functions::wp_guess_url();
 		/**
 		 * Fires before creating WordPress options and populating their default values.
 		 *
@@ -333,7 +333,7 @@ CREATE TABLE $wpdb->signups (
 		// If WP_DEFAULT_THEME doesn't exist, fall back to the latest core default theme.
 		$stylesheet = WP_DEFAULT_THEME;
 		$template   = WP_DEFAULT_THEME;
-		$theme      = wp_get_theme( WP_DEFAULT_THEME );
+		$theme      = WP_Theme_Functions::wp_get_theme( WP_DEFAULT_THEME );
 		if ( ! $theme->exists() ) {
 			$theme = WP_Theme::get_core_default_theme();
 		}
@@ -529,17 +529,17 @@ CREATE TABLE $wpdb->signups (
 		);
 
 		// 3.3.0
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			$defaults['initial_db_version'] = ! empty( $wp_current_db_version ) && $wp_current_db_version < $wp_db_version
 				? $wp_current_db_version : $wp_db_version;
 		}
 
 		// 3.0.0 multisite.
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			$defaults['permalink_structure'] = '/%year%/%monthnum%/%day%/%postname%/';
 		}
 
-		$options = wp_parse_args( $options, $defaults );
+		$options = WP_Functions_Functions::wp_parse_args( $options, $defaults );
 
 		// Set autoload to no for these options.
 		$fat_options = array(
@@ -570,7 +570,7 @@ CREATE TABLE $wpdb->signups (
 				$insert .= ', ';
 			}
 
-			$value = maybe_serialize( sanitize_option( $option, $value ) );
+			$value = WP_Functions_Functions::maybe_serialize( WP_Formatting_Functions::sanitize_option( $option, $value ) );
 
 			$insert .= $wpdb->prepare( '(%s, %s, %s)', $option, $value, $autoload );
 		}
@@ -580,8 +580,8 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		// In case it is set, but blank, update "home".
-		if ( ! __get_option( 'home' ) ) {
-			update_option( 'home', $guessurl );
+		if ( ! WP_Admin_Upgrade_Functions::__get_option( 'home' ) ) {
+			WP_Option_Functions::update_option( 'home', $guessurl );
 		}
 
 		// Delete unused options.
@@ -664,37 +664,37 @@ CREATE TABLE $wpdb->signups (
 			'advanced_edit',
 		);
 		foreach ( $unusedoptions as $option ) {
-			delete_option( $option );
+			WP_Option_Functions::delete_option( $option );
 		}
 
 		// Delete obsolete magpie stuff.
 		$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name REGEXP '^rss_[0-9a-f]{32}(_ts)?$'" );
 
 		// Clear expired transients.
-		delete_expired_transients( true );
+		WP_Option_Functions::delete_expired_transients( true );
 	}
 
 	/** @see populate_roles() */
 	public static function populate_roles() {
-		$wp_roles = wp_roles();
+		$wp_roles = WP_Capabilities_Functions::wp_roles();
 
 		// Disable role updates to the database while populating roles.
 		$original_use_db  = $wp_roles->use_db;
 		$wp_roles->use_db = false;
 
 		// Populate roles
-		populate_roles_160();
-		populate_roles_210();
-		populate_roles_230();
-		populate_roles_250();
-		populate_roles_260();
-		populate_roles_270();
-		populate_roles_280();
-		populate_roles_300();
+		WP_Admin_Schema_Functions::populate_roles_160();
+		WP_Admin_Schema_Functions::populate_roles_210();
+		WP_Admin_Schema_Functions::populate_roles_230();
+		WP_Admin_Schema_Functions::populate_roles_250();
+		WP_Admin_Schema_Functions::populate_roles_260();
+		WP_Admin_Schema_Functions::populate_roles_270();
+		WP_Admin_Schema_Functions::populate_roles_280();
+		WP_Admin_Schema_Functions::populate_roles_300();
 
 		// Save the updated roles to the database.
 		if ( $original_use_db ) {
-			update_option( $wp_roles->role_key, $wp_roles->roles, true );
+			WP_Option_Functions::update_option( $wp_roles->role_key, $wp_roles->roles, true );
 		}
 
 		// Restore original value for writing to database.
@@ -704,14 +704,14 @@ CREATE TABLE $wpdb->signups (
 	/** @see populate_roles_160() */
 	public static function populate_roles_160() {
 		// Add roles.
-		add_role( 'administrator', 'Administrator' );
-		add_role( 'editor', 'Editor' );
-		add_role( 'author', 'Author' );
-		add_role( 'contributor', 'Contributor' );
-		add_role( 'subscriber', 'Subscriber' );
+		WP_Capabilities_Functions::add_role( 'administrator', 'Administrator' );
+		WP_Capabilities_Functions::add_role( 'editor', 'Editor' );
+		WP_Capabilities_Functions::add_role( 'author', 'Author' );
+		WP_Capabilities_Functions::add_role( 'contributor', 'Contributor' );
+		WP_Capabilities_Functions::add_role( 'subscriber', 'Subscriber' );
 
 		// Add caps for Administrator role.
-		$role = get_role( 'administrator' );
+		$role = WP_Capabilities_Functions::get_role( 'administrator' );
 		$role->add_cap( 'switch_themes' );
 		$role->add_cap( 'edit_themes' );
 		$role->add_cap( 'activate_plugins' );
@@ -744,7 +744,7 @@ CREATE TABLE $wpdb->signups (
 		$role->add_cap( 'level_0' );
 
 		// Add caps for Editor role.
-		$role = get_role( 'editor' );
+		$role = WP_Capabilities_Functions::get_role( 'editor' );
 		$role->add_cap( 'moderate_comments' );
 		$role->add_cap( 'manage_categories' );
 		$role->add_cap( 'manage_links' );
@@ -766,7 +766,7 @@ CREATE TABLE $wpdb->signups (
 		$role->add_cap( 'level_0' );
 
 		// Add caps for Author role.
-		$role = get_role( 'author' );
+		$role = WP_Capabilities_Functions::get_role( 'author' );
 		$role->add_cap( 'upload_files' );
 		$role->add_cap( 'edit_posts' );
 		$role->add_cap( 'edit_published_posts' );
@@ -777,14 +777,14 @@ CREATE TABLE $wpdb->signups (
 		$role->add_cap( 'level_0' );
 
 		// Add caps for Contributor role.
-		$role = get_role( 'contributor' );
+		$role = WP_Capabilities_Functions::get_role( 'contributor' );
 		$role->add_cap( 'edit_posts' );
 		$role->add_cap( 'read' );
 		$role->add_cap( 'level_1' );
 		$role->add_cap( 'level_0' );
 
 		// Add caps for Subscriber role.
-		$role = get_role( 'subscriber' );
+		$role = WP_Capabilities_Functions::get_role( 'subscriber' );
 		$role->add_cap( 'read' );
 		$role->add_cap( 'level_0' );
 	}
@@ -793,7 +793,7 @@ CREATE TABLE $wpdb->signups (
 	public static function populate_roles_210() {
 		$roles = array( 'administrator', 'editor' );
 		foreach ( $roles as $role ) {
-			$role = get_role( $role );
+			$role = WP_Capabilities_Functions::get_role( $role );
 			if ( empty( $role ) ) {
 				continue;
 			}
@@ -815,19 +815,19 @@ CREATE TABLE $wpdb->signups (
 			$role->add_cap( 'read_private_pages' );
 		}
 
-		$role = get_role( 'administrator' );
+		$role = WP_Capabilities_Functions::get_role( 'administrator' );
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'delete_users' );
 			$role->add_cap( 'create_users' );
 		}
 
-		$role = get_role( 'author' );
+		$role = WP_Capabilities_Functions::get_role( 'author' );
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'delete_posts' );
 			$role->add_cap( 'delete_published_posts' );
 		}
 
-		$role = get_role( 'contributor' );
+		$role = WP_Capabilities_Functions::get_role( 'contributor' );
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'delete_posts' );
 		}
@@ -835,7 +835,7 @@ CREATE TABLE $wpdb->signups (
 
 	/** @see populate_roles_230() */
 	public static function populate_roles_230() {
-		$role = get_role( 'administrator' );
+		$role = WP_Capabilities_Functions::get_role( 'administrator' );
 
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'unfiltered_upload' );
@@ -844,7 +844,7 @@ CREATE TABLE $wpdb->signups (
 
 	/** @see populate_roles_250() */
 	public static function populate_roles_250() {
-		$role = get_role( 'administrator' );
+		$role = WP_Capabilities_Functions::get_role( 'administrator' );
 
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'edit_dashboard' );
@@ -853,7 +853,7 @@ CREATE TABLE $wpdb->signups (
 
 	/** @see populate_roles_260() */
 	public static function populate_roles_260() {
-		$role = get_role( 'administrator' );
+		$role = WP_Capabilities_Functions::get_role( 'administrator' );
 
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'update_plugins' );
@@ -863,7 +863,7 @@ CREATE TABLE $wpdb->signups (
 
 	/** @see populate_roles_270() */
 	public static function populate_roles_270() {
-		$role = get_role( 'administrator' );
+		$role = WP_Capabilities_Functions::get_role( 'administrator' );
 
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'install_plugins' );
@@ -873,7 +873,7 @@ CREATE TABLE $wpdb->signups (
 
 	/** @see populate_roles_280() */
 	public static function populate_roles_280() {
-		$role = get_role( 'administrator' );
+		$role = WP_Capabilities_Functions::get_role( 'administrator' );
 
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'install_themes' );
@@ -882,7 +882,7 @@ CREATE TABLE $wpdb->signups (
 
 	/** @see populate_roles_300() */
 	public static function populate_roles_300() {
-		$role = get_role( 'administrator' );
+		$role = WP_Capabilities_Functions::get_role( 'administrator' );
 
 		if ( ! empty( $role ) ) {
 			$role->add_cap( 'update_core' );
@@ -924,8 +924,8 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		// Check for network collision.
-		if ( is_multisite() ) {
-			if ( get_network( $network_id ) ) {
+		if ( WP_Load_Functions::is_multisite() ) {
+			if ( WP_MS_Network_Functions::get_network( $network_id ) ) {
 				$errors->add( 'siteid_exists', __( 'The network already exists.' ) );
 			}
 		} else {
@@ -936,7 +936,7 @@ CREATE TABLE $wpdb->signups (
 			}
 		}
 
-		if ( ! is_email( $email ) ) {
+		if ( ! WP_Formatting_Functions::is_email( $email ) ) {
 			$errors->add( 'invalid_email', __( 'You must provide a valid email address.' ) );
 		}
 
@@ -964,7 +964,7 @@ CREATE TABLE $wpdb->signups (
 			);
 		}
 
-		populate_network_meta(
+		WP_Admin_Schema_Functions::populate_network_meta(
 			$network_id,
 			array(
 				'admin_email'       => $email,
@@ -974,8 +974,8 @@ CREATE TABLE $wpdb->signups (
 		);
 
 		// Remove the cron event since Recovery Mode is not used in Multisite.
-		if ( wp_next_scheduled( 'recovery_mode_clean_expired_keys' ) ) {
-			wp_clear_scheduled_hook( 'recovery_mode_clean_expired_keys' );
+		if ( WP_Cron_Functions::wp_next_scheduled( 'recovery_mode_clean_expired_keys' ) ) {
+			WP_Cron_Functions::wp_clear_scheduled_hook( 'recovery_mode_clean_expired_keys' );
 		}
 
 		/*
@@ -985,7 +985,7 @@ CREATE TABLE $wpdb->signups (
 		 * these steps since the main site of the new network has not yet been
 		 * created.
 		 */
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			$current_site            = new stdClass();
 			$current_site->domain    = $domain;
 			$current_site->path      = $path;
@@ -997,7 +997,7 @@ CREATE TABLE $wpdb->signups (
 					'blog_id'    => 1,
 					'domain'     => $domain,
 					'path'       => $path,
-					'registered' => current_time( 'mysql' ),
+					'registered' => WP_Functions_Functions::current_time( 'mysql' ),
 				)
 			);
 			$current_site->blog_id = $wpdb->insert_id;
@@ -1012,8 +1012,8 @@ CREATE TABLE $wpdb->signups (
 				)
 			);
 
-			update_user_meta( $site_user_id, 'source_domain', $domain );
-			update_user_meta( $site_user_id, 'primary_blog', $current_site->blog_id );
+			WP_User_Functions::update_user_meta( $site_user_id, 'source_domain', $domain );
+			WP_User_Functions::update_user_meta( $site_user_id, 'primary_blog', $current_site->blog_id );
 
 			// Unable to use update_network_option() while populating the network.
 			$wpdb->insert(
@@ -1031,7 +1031,7 @@ CREATE TABLE $wpdb->signups (
 				$wp_rewrite->set_permalink_structure( '/blog/%year%/%monthnum%/%day%/%postname%/' );
 			}
 
-			flush_rewrite_rules();
+			WP_Rewrite_Functions::flush_rewrite_rules();
 
 			/**
 			 * Fires after a network is created when converting a single site to multisite.
@@ -1054,16 +1054,16 @@ CREATE TABLE $wpdb->signups (
 			$vhost_ok = false;
 			$errstr   = '';
 			$hostname = substr( md5( time() ), 0, 6 ) . '.' . $domain; // Very random hostname!
-			$page     = wp_remote_get(
+			$page     = WP_HTTP_Functions::wp_remote_get(
 				'http://' . $hostname,
 				array(
 					'timeout'     => 5,
 					'httpversion' => '1.1',
 				)
 			);
-			if ( is_wp_error( $page ) ) {
+			if ( WP_Load_Functions::is_wp_error( $page ) ) {
 				$errstr = $page->get_error_message();
-			} elseif ( 200 === wp_remote_retrieve_response_code( $page ) ) {
+			} elseif ( 200 === WP_HTTP_Functions::wp_remote_retrieve_response_code( $page ) ) {
 					$vhost_ok = true;
 			}
 
@@ -1129,8 +1129,8 @@ CREATE TABLE $wpdb->signups (
 			$email = $site_user->user_email;
 		}
 
-		$template       = get_option( 'template' );
-		$stylesheet     = get_option( 'stylesheet' );
+		$template       = WP_Option_Functions::get_option( 'template' );
+		$stylesheet     = WP_Option_Functions::get_option( 'stylesheet' );
 		$allowed_themes = array( $stylesheet => true );
 
 		if ( $template !== $stylesheet ) {
@@ -1142,7 +1142,7 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		// If WP_DEFAULT_THEME doesn't exist, also include the latest core default theme.
-		if ( ! wp_get_theme( WP_DEFAULT_THEME )->exists() ) {
+		if ( ! WP_Theme_Functions::wp_get_theme( WP_DEFAULT_THEME )->exists() ) {
 			$core_default = WP_Theme::get_core_default_theme();
 			if ( $core_default ) {
 				$allowed_themes[ $core_default->get_stylesheet() ] = true;
@@ -1150,14 +1150,14 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		if ( function_exists( 'clean_network_cache' ) ) {
-			clean_network_cache( $network_id );
+			WP_MS_Network_Functions::clean_network_cache( $network_id );
 		} else {
 			wp_cache_delete( $network_id, 'networks' );
 		}
 
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			$site_admins = array( $site_user->user_login );
-			$users       = get_users(
+			$users       = WP_User_Functions::get_users(
 				array(
 					'fields' => array( 'user_login' ),
 					'role'   => 'administrator',
@@ -1171,7 +1171,7 @@ CREATE TABLE $wpdb->signups (
 				$site_admins = array_unique( $site_admins );
 			}
 		} else {
-			$site_admins = get_site_option( 'site_admins' );
+			$site_admins = WP_Option_Functions::get_site_option( 'site_admins' );
 		}
 
 		/* translators: Do not translate USERNAME, SITE_NAME, BLOG_URL, PASSWORD: those are placeholders. */
@@ -1193,7 +1193,7 @@ We hope you enjoy your new site. Thanks!
 		);
 
 		$allowed_file_types = array();
-		$all_mime_types     = get_allowed_mime_types();
+		$all_mime_types     = WP_Functions_Functions::get_allowed_mime_types();
 
 		foreach ( $all_mime_types as $ext => $mime ) {
 			array_push( $allowed_file_types, ...explode( '|', $ext ) );
@@ -1216,21 +1216,21 @@ We hope you enjoy your new site. Thanks!
 			/* translators: %s: Site link. */
 			'first_post'                  => __( 'Welcome to %s. This is your first post. Edit or delete it, then start writing!' ),
 			// @todo - Network admins should have a method of editing the network siteurl (used for cookie hash).
-			'siteurl'                     => get_option( 'siteurl' ) . '/',
+			'siteurl'                     => WP_Option_Functions::get_option( 'siteurl' ) . '/',
 			'add_new_users'               => '0',
-			'upload_space_check_disabled' => is_multisite() ? get_site_option( 'upload_space_check_disabled' ) : '1',
+			'upload_space_check_disabled' => WP_Load_Functions::is_multisite() ? WP_Option_Functions::get_site_option( 'upload_space_check_disabled' ) : '1',
 			'subdomain_install'           => $subdomain_install,
-			'ms_files_rewriting'          => is_multisite() ? get_site_option( 'ms_files_rewriting' ) : '0',
-			'user_count'                  => get_site_option( 'user_count' ),
-			'initial_db_version'          => get_option( 'initial_db_version' ),
+			'ms_files_rewriting'          => WP_Load_Functions::is_multisite() ? WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) : '0',
+			'user_count'                  => WP_Option_Functions::get_site_option( 'user_count' ),
+			'initial_db_version'          => WP_Option_Functions::get_option( 'initial_db_version' ),
 			'active_sitewide_plugins'     => array(),
-			'WPLANG'                      => get_locale(),
+			'WPLANG'                      => WP_L10n_Functions::get_locale(),
 		);
 		if ( ! $subdomain_install ) {
 			$sitemeta['illegal_names'][] = 'blog';
 		}
 
-		$sitemeta = wp_parse_args( $meta, $sitemeta );
+		$sitemeta = WP_Functions_Functions::wp_parse_args( $meta, $sitemeta );
 
 		/**
 		 * Filters meta for a network on creation.
@@ -1261,7 +1261,7 @@ We hope you enjoy your new site. Thanks!
 
 		$site_id = (int) $site_id;
 
-		if ( ! is_site_meta_supported() ) {
+		if ( ! WP_Functions_Functions::is_site_meta_supported() ) {
 			return;
 		}
 
@@ -1293,7 +1293,7 @@ We hope you enjoy your new site. Thanks!
 		$wpdb->query( "INSERT INTO $wpdb->blogmeta ( blog_id, meta_key, meta_value ) VALUES " . $insert ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
 		wp_cache_delete( $site_id, 'blog_meta' );
-		wp_cache_set_sites_last_changed();
+		WP_MS_Site_Functions::wp_cache_set_sites_last_changed();
 	}
 
 	/** @see install_network() */
@@ -1302,6 +1302,6 @@ We hope you enjoy your new site. Thanks!
 			define( 'WP_INSTALLING_NETWORK', true );
 		}
 
-		dbDelta( wp_get_db_schema( 'global' ) );
+		WP_Admin_Upgrade_Functions::dbDelta( WP_Admin_Schema_Functions::wp_get_db_schema( 'global' ) );
 	}
 }

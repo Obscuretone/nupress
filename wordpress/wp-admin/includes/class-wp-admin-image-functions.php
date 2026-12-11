@@ -10,43 +10,43 @@ class WP_Admin_Image_Functions {
 	public static function wp_crop_image( $src, $src_x, $src_y, $src_w, $src_h, $dst_w, $dst_h, $src_abs = false, $dst_file = false ) {
 		$src_file = $src;
 		if ( is_numeric( $src ) ) { // Handle int as attachment ID.
-			$src_file = get_attached_file( $src );
+			$src_file = WP_Post_Functions::get_attached_file( $src );
 
 			if ( ! file_exists( $src_file ) ) {
 				/*
 				 * If the file doesn't exist, attempt a URL fopen on the src link.
 				 * This can occur with certain file replication plugins.
 				 */
-				$src = _load_image_to_edit_path( $src, 'full' );
+				$src = WP_Admin_Image_Functions::_load_image_to_edit_path( $src, 'full' );
 			} else {
 				$src = $src_file;
 			}
 		}
 
-		$editor = wp_get_image_editor( $src );
-		if ( is_wp_error( $editor ) ) {
+		$editor = WP_Media_Functions::wp_get_image_editor( $src );
+		if ( WP_Load_Functions::is_wp_error( $editor ) ) {
 			return $editor;
 		}
 
 		$src = $editor->crop( $src_x, $src_y, $src_w, $src_h, $dst_w, $dst_h, $src_abs );
-		if ( is_wp_error( $src ) ) {
+		if ( WP_Load_Functions::is_wp_error( $src ) ) {
 			return $src;
 		}
 
 		if ( ! $dst_file ) {
-			$dst_file = str_replace( wp_basename( $src_file ), 'cropped-' . wp_basename( $src_file ), $src_file );
+			$dst_file = str_replace( WP_Formatting_Functions::wp_basename( $src_file ), 'cropped-' . WP_Formatting_Functions::wp_basename( $src_file ), $src_file );
 		}
 
 		/*
 		 * The directory containing the original file may no longer exist when
 		 * using a replication plugin.
 		 */
-		wp_mkdir_p( dirname( $dst_file ) );
+		WP_Functions_Functions::wp_mkdir_p( dirname( $dst_file ) );
 
-		$dst_file = dirname( $dst_file ) . '/' . wp_unique_filename( dirname( $dst_file ), wp_basename( $dst_file ) );
+		$dst_file = dirname( $dst_file ) . '/' . WP_Functions_Functions::wp_unique_filename( dirname( $dst_file ), WP_Formatting_Functions::wp_basename( $dst_file ) );
 
 		$result = $editor->save( $dst_file );
-		if ( is_wp_error( $result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return $result;
 		}
 
@@ -59,12 +59,12 @@ class WP_Admin_Image_Functions {
 
 	/** @see wp_get_missing_image_subsizes() */
 	public static function wp_get_missing_image_subsizes( $attachment_id ) {
-		if ( ! wp_attachment_is_image( $attachment_id ) ) {
+		if ( ! WP_Post_Functions::wp_attachment_is_image( $attachment_id ) ) {
 			return array();
 		}
 
-		$registered_sizes = wp_get_registered_image_subsizes();
-		$image_meta       = wp_get_attachment_metadata( $attachment_id );
+		$registered_sizes = WP_Media_Functions::wp_get_registered_image_subsizes();
+		$image_meta       = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
 
 		// Meta error?
 		if ( empty( $image_meta ) ) {
@@ -73,8 +73,8 @@ class WP_Admin_Image_Functions {
 
 		// Use the originally uploaded image dimensions as full_width and full_height.
 		if ( ! empty( $image_meta['original_image'] ) ) {
-			$image_file = wp_get_original_image_path( $attachment_id );
-			$imagesize  = wp_getimagesize( $image_file );
+			$image_file = WP_Post_Functions::wp_get_original_image_path( $attachment_id );
+			$imagesize  = WP_Media_Functions::wp_getimagesize( $image_file );
 		}
 
 		if ( ! empty( $imagesize ) ) {
@@ -89,7 +89,7 @@ class WP_Admin_Image_Functions {
 
 		// Skip registered sizes that are too large for the uploaded image.
 		foreach ( $registered_sizes as $size_name => $size_data ) {
-			if ( image_resize_dimensions( $full_width, $full_height, $size_data['width'], $size_data['height'], $size_data['crop'] ) ) {
+			if ( WP_Media_Functions::image_resize_dimensions( $full_width, $full_height, $size_data['width'], $size_data['height'], $size_data['crop'] ) ) {
 				$possible_sizes[ $size_name ] = $size_data;
 			}
 		}
@@ -122,8 +122,8 @@ class WP_Admin_Image_Functions {
 
 	/** @see wp_update_image_subsizes() */
 	public static function wp_update_image_subsizes( $attachment_id ) {
-		$image_meta = wp_get_attachment_metadata( $attachment_id );
-		$image_file = wp_get_original_image_path( $attachment_id );
+		$image_meta = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
+		$image_file = WP_Post_Functions::wp_get_original_image_path( $attachment_id );
 
 		if ( empty( $image_meta ) || ! is_array( $image_meta ) ) {
 			/*
@@ -131,26 +131,26 @@ class WP_Admin_Image_Functions {
 			 * If there is an uploaded file, make all sub-sizes and generate all of the attachment meta.
 			 */
 			if ( ! empty( $image_file ) ) {
-				$image_meta = wp_create_image_subsizes( $image_file, $attachment_id );
+				$image_meta = WP_Admin_Image_Functions::wp_create_image_subsizes( $image_file, $attachment_id );
 			} else {
 				return new WP_Error( 'invalid_attachment', __( 'The attached file cannot be found.' ) );
 			}
 		} else {
-			$missing_sizes = wp_get_missing_image_subsizes( $attachment_id );
+			$missing_sizes = WP_Admin_Image_Functions::wp_get_missing_image_subsizes( $attachment_id );
 
 			if ( empty( $missing_sizes ) ) {
 				return $image_meta;
 			}
 
 			// This also updates the image meta.
-			$image_meta = _wp_make_subsizes( $missing_sizes, $image_file, $image_meta, $attachment_id );
+			$image_meta = WP_Admin_Image_Functions::_wp_make_subsizes( $missing_sizes, $image_file, $image_meta, $attachment_id );
 		}
 
 		/** This filter is documented in wp-admin/includes/image.php */
 		$image_meta = apply_filters( 'wp_generate_attachment_metadata', $image_meta, $attachment_id, 'update' );
 
 		// Save the updated metadata.
-		wp_update_attachment_metadata( $attachment_id, $image_meta );
+		WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $image_meta );
 
 		return $image_meta;
 	}
@@ -160,27 +160,27 @@ class WP_Admin_Image_Functions {
 		$new_file = $saved_data['path'];
 
 		// Update the attached file meta.
-		update_attached_file( $attachment_id, $new_file );
+		WP_Post_Functions::update_attached_file( $attachment_id, $new_file );
 
 		// Width and height of the new image.
 		$image_meta['width']  = $saved_data['width'];
 		$image_meta['height'] = $saved_data['height'];
 
 		// Make the file path relative to the upload dir.
-		$image_meta['file'] = _wp_relative_upload_path( $new_file );
+		$image_meta['file'] = WP_Post_Functions::_wp_relative_upload_path( $new_file );
 
 		// Add image file size.
-		$image_meta['filesize'] = wp_filesize( $new_file );
+		$image_meta['filesize'] = WP_Functions_Functions::wp_filesize( $new_file );
 
 		// Store the original image file name in image_meta.
-		$image_meta['original_image'] = wp_basename( $original_file );
+		$image_meta['original_image'] = WP_Formatting_Functions::wp_basename( $original_file );
 
 		return $image_meta;
 	}
 
 	/** @see wp_create_image_subsizes() */
 	public static function wp_create_image_subsizes( $file, $attachment_id ) {
-		$imagesize = wp_getimagesize( $file );
+		$imagesize = WP_Media_Functions::wp_getimagesize( $file );
 
 		if ( empty( $imagesize ) ) {
 			// File is not an image.
@@ -191,13 +191,13 @@ class WP_Admin_Image_Functions {
 		$image_meta = array(
 			'width'    => $imagesize[0],
 			'height'   => $imagesize[1],
-			'file'     => _wp_relative_upload_path( $file ),
-			'filesize' => wp_filesize( $file ),
+			'file'     => WP_Post_Functions::_wp_relative_upload_path( $file ),
+			'filesize' => WP_Functions_Functions::wp_filesize( $file ),
 			'sizes'    => array(),
 		);
 
 		// Fetch additional metadata from EXIF/IPTC.
-		$exif_meta = wp_read_image_metadata( $file );
+		$exif_meta = WP_Admin_Image_Functions::wp_read_image_metadata( $file );
 
 		if ( $exif_meta ) {
 			$image_meta['image_meta'] = $exif_meta;
@@ -238,7 +238,7 @@ class WP_Admin_Image_Functions {
 			$scale_down = true;
 		} else {
 			// The image may need to be converted regardless of its dimensions.
-			$output_format = wp_get_image_editor_output_format( $file, $imagesize['mime'] );
+			$output_format = WP_Media_Functions::wp_get_image_editor_output_format( $file, $imagesize['mime'] );
 
 			if (
 				is_array( $output_format ) &&
@@ -250,9 +250,9 @@ class WP_Admin_Image_Functions {
 		}
 
 		if ( $scale_down || $convert ) {
-			$editor = wp_get_image_editor( $file );
+			$editor = WP_Media_Functions::wp_get_image_editor( $file );
 
-			if ( is_wp_error( $editor ) ) {
+			if ( WP_Load_Functions::is_wp_error( $editor ) ) {
 				// This image cannot be edited.
 				return $image_meta;
 			}
@@ -268,12 +268,12 @@ class WP_Admin_Image_Functions {
 			$rotated = null;
 
 			// If there is EXIF data, rotate according to EXIF Orientation.
-			if ( ! is_wp_error( $resized ) && is_array( $exif_meta ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $resized ) && is_array( $exif_meta ) ) {
 				$resized = $editor->maybe_exif_rotate();
 				$rotated = $resized; // bool true or WP_Error
 			}
 
-			if ( ! is_wp_error( $resized ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $resized ) ) {
 				/*
 				 * Append "-scaled" to the image file name. It will look like "my_image-scaled.jpg".
 				 * This doesn't affect the sub-sizes names as they are generated from the original image (for best quality).
@@ -287,8 +287,8 @@ class WP_Admin_Image_Functions {
 					$saved = $editor->save();
 				}
 
-				if ( ! is_wp_error( $saved ) ) {
-					$image_meta = _wp_image_meta_replace_original( $saved, $file, $image_meta, $attachment_id );
+				if ( ! WP_Load_Functions::is_wp_error( $saved ) ) {
+					$image_meta = WP_Admin_Image_Functions::_wp_image_meta_replace_original( $saved, $file, $image_meta, $attachment_id );
 
 					// If the image was rotated update the stored EXIF data.
 					if ( true === $rotated && ! empty( $image_meta['image_meta']['orientation'] ) ) {
@@ -302,9 +302,9 @@ class WP_Admin_Image_Functions {
 			}
 		} elseif ( ! empty( $exif_meta['orientation'] ) && 1 !== (int) $exif_meta['orientation'] ) {
 			// Rotate the whole original image if there is EXIF data and "orientation" is not 1.
-			$editor = wp_get_image_editor( $file );
+			$editor = WP_Media_Functions::wp_get_image_editor( $file );
 
-			if ( is_wp_error( $editor ) ) {
+			if ( WP_Load_Functions::is_wp_error( $editor ) ) {
 				// This image cannot be edited.
 				return $image_meta;
 			}
@@ -316,8 +316,8 @@ class WP_Admin_Image_Functions {
 				// Append `-rotated` to the image file name.
 				$saved = $editor->save( $editor->generate_filename( 'rotated' ) );
 
-				if ( ! is_wp_error( $saved ) ) {
-					$image_meta = _wp_image_meta_replace_original( $saved, $file, $image_meta, $attachment_id );
+				if ( ! WP_Load_Functions::is_wp_error( $saved ) ) {
+					$image_meta = WP_Admin_Image_Functions::_wp_image_meta_replace_original( $saved, $file, $image_meta, $attachment_id );
 
 					// Update the stored EXIF data.
 					if ( ! empty( $image_meta['image_meta']['orientation'] ) ) {
@@ -334,9 +334,9 @@ class WP_Admin_Image_Functions {
 		 * At this point the file was uploaded and moved to the uploads directory
 		 * but the image sub-sizes haven't been created yet and the `sizes` array is empty.
 		 */
-		wp_update_attachment_metadata( $attachment_id, $image_meta );
+		WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $image_meta );
 
-		$new_sizes = wp_get_registered_image_subsizes();
+		$new_sizes = WP_Media_Functions::wp_get_registered_image_subsizes();
 
 		/**
 		 * Filters the image sizes automatically generated when uploading an image.
@@ -351,7 +351,7 @@ class WP_Admin_Image_Functions {
 		 */
 		$new_sizes = apply_filters( 'intermediate_image_sizes_advanced', $new_sizes, $image_meta, $attachment_id );
 
-		return _wp_make_subsizes( $new_sizes, $file, $image_meta, $attachment_id );
+		return WP_Admin_Image_Functions::_wp_make_subsizes( $new_sizes, $file, $image_meta, $attachment_id );
 	}
 
 	/** @see _wp_make_subsizes() */
@@ -396,9 +396,9 @@ class WP_Admin_Image_Functions {
 
 		$new_sizes = array_filter( array_merge( $priority, $new_sizes ) );
 
-		$editor = wp_get_image_editor( $file );
+		$editor = WP_Media_Functions::wp_get_image_editor( $file );
 
-		if ( is_wp_error( $editor ) ) {
+		if ( WP_Load_Functions::is_wp_error( $editor ) ) {
 			// The image cannot be edited.
 			return $image_meta;
 		}
@@ -407,7 +407,7 @@ class WP_Admin_Image_Functions {
 		if ( ! empty( $image_meta['image_meta'] ) ) {
 			$rotated = $editor->maybe_exif_rotate();
 
-			if ( is_wp_error( $rotated ) ) {
+			if ( WP_Load_Functions::is_wp_error( $rotated ) ) {
 				// TODO: Log errors.
 			}
 		}
@@ -416,12 +416,12 @@ class WP_Admin_Image_Functions {
 			foreach ( $new_sizes as $new_size_name => $new_size_data ) {
 				$new_size_meta = $editor->make_subsize( $new_size_data );
 
-				if ( is_wp_error( $new_size_meta ) ) {
+				if ( WP_Load_Functions::is_wp_error( $new_size_meta ) ) {
 					// TODO: Log errors.
 				} else {
 					// Save the size meta value.
 					$image_meta['sizes'][ $new_size_name ] = $new_size_meta;
-					wp_update_attachment_metadata( $attachment_id, $image_meta );
+					WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $image_meta );
 				}
 			}
 		} else {
@@ -430,7 +430,7 @@ class WP_Admin_Image_Functions {
 
 			if ( ! empty( $created_sizes ) ) {
 				$image_meta['sizes'] = array_merge( $image_meta['sizes'], $created_sizes );
-				wp_update_attachment_metadata( $attachment_id, $image_meta );
+				WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $image_meta );
 			}
 		}
 
@@ -439,15 +439,15 @@ class WP_Admin_Image_Functions {
 
 	/** @see wp_copy_parent_attachment_properties() */
 	public static function wp_copy_parent_attachment_properties( $cropped, $parent_attachment_id, $context = '' ) {
-		$parent          = get_post( $parent_attachment_id );
-		$parent_url      = wp_get_attachment_url( $parent->ID );
-		$parent_basename = wp_basename( $parent_url );
-		$url             = str_replace( wp_basename( $parent_url ), wp_basename( $cropped ), $parent_url );
+		$parent          = WP_Post_Functions::get_post( $parent_attachment_id );
+		$parent_url      = WP_Post_Functions::wp_get_attachment_url( $parent->ID );
+		$parent_basename = WP_Formatting_Functions::wp_basename( $parent_url );
+		$url             = str_replace( WP_Formatting_Functions::wp_basename( $parent_url ), WP_Formatting_Functions::wp_basename( $cropped ), $parent_url );
 
-		$size       = wp_getimagesize( $cropped );
+		$size       = WP_Media_Functions::wp_getimagesize( $cropped );
 		$image_type = $size ? $size['mime'] : 'image/jpeg';
 
-		$sanitized_post_title = sanitize_file_name( $parent->post_title );
+		$sanitized_post_title = WP_Formatting_Functions::sanitize_file_name( $parent->post_title );
 		$use_original_title   = (
 			( '' !== trim( $parent->post_title ) ) &&
 			/*
@@ -460,7 +460,7 @@ class WP_Admin_Image_Functions {
 		$use_original_description = ( '' !== trim( $parent->post_content ) );
 
 		$attachment = array(
-			'post_title'     => $use_original_title ? $parent->post_title : wp_basename( $cropped ),
+			'post_title'     => $use_original_title ? $parent->post_title : WP_Formatting_Functions::wp_basename( $cropped ),
 			'post_content'   => $use_original_description ? $parent->post_content : $url,
 			'post_mime_type' => $image_type,
 			'guid'           => $url,
@@ -475,7 +475,7 @@ class WP_Admin_Image_Functions {
 		// Copy the image alt text attribute from the original image.
 		if ( '' !== trim( $parent->_wp_attachment_image_alt ) ) {
 			$attachment['meta_input'] = array(
-				'_wp_attachment_image_alt' => wp_slash( $parent->_wp_attachment_image_alt ),
+				'_wp_attachment_image_alt' => WP_Formatting_Functions::wp_slash( $parent->_wp_attachment_image_alt ),
 			);
 		}
 
@@ -486,21 +486,21 @@ class WP_Admin_Image_Functions {
 
 	/** @see wp_generate_attachment_metadata() */
 	public static function wp_generate_attachment_metadata( $attachment_id, $file ) {
-		$attachment = get_post( $attachment_id );
+		$attachment = WP_Post_Functions::get_post( $attachment_id );
 
 		$metadata  = array();
 		$support   = false;
-		$mime_type = get_post_mime_type( $attachment );
+		$mime_type = WP_Post_Functions::get_post_mime_type( $attachment );
 
-		if ( 'image/heic' === $mime_type || ( preg_match( '!^image/!', $mime_type ) && file_is_displayable_image( $file ) ) ) {
+		if ( 'image/heic' === $mime_type || ( preg_match( '!^image/!', $mime_type ) && WP_Admin_Image_Functions::file_is_displayable_image( $file ) ) ) {
 			// Make thumbnails and other intermediate sizes.
-			$metadata = wp_create_image_subsizes( $file, $attachment_id );
-		} elseif ( wp_attachment_is( 'video', $attachment ) ) {
-			$metadata = wp_read_video_metadata( $file );
-			$support  = current_theme_supports( 'post-thumbnails', 'attachment:video' ) || post_type_supports( 'attachment:video', 'thumbnail' );
-		} elseif ( wp_attachment_is( 'audio', $attachment ) ) {
-			$metadata = wp_read_audio_metadata( $file );
-			$support  = current_theme_supports( 'post-thumbnails', 'attachment:audio' ) || post_type_supports( 'attachment:audio', 'thumbnail' );
+			$metadata = WP_Admin_Image_Functions::wp_create_image_subsizes( $file, $attachment_id );
+		} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $attachment ) ) {
+			$metadata = WP_Admin_Media_Functions::wp_read_video_metadata( $file );
+			$support  = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' ) || WP_Post_Functions::post_type_supports( 'attachment:video', 'thumbnail' );
+		} elseif ( WP_Post_Functions::wp_attachment_is( 'audio', $attachment ) ) {
+			$metadata = WP_Admin_Media_Functions::wp_read_audio_metadata( $file );
+			$support  = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' ) || WP_Post_Functions::post_type_supports( 'attachment:audio', 'thumbnail' );
 		}
 
 		/*
@@ -515,7 +515,7 @@ class WP_Admin_Image_Functions {
 		if ( $support && ! empty( $metadata['image']['data'] ) ) {
 			// Check for existing cover.
 			$hash   = md5( $metadata['image']['data'] );
-			$posts  = get_posts(
+			$posts  = WP_Post_Functions::get_posts(
 				array(
 					'fields'         => 'ids',
 					'post_type'      => 'attachment',
@@ -529,7 +529,7 @@ class WP_Admin_Image_Functions {
 			$exists = reset( $posts );
 
 			if ( ! empty( $exists ) ) {
-				update_post_meta( $attachment_id, '_thumbnail_id', $exists );
+				WP_Post_Functions::update_post_meta( $attachment_id, '_thumbnail_id', $exists );
 			} else {
 				$ext = '.jpg';
 				switch ( $metadata['image']['mime'] ) {
@@ -543,8 +543,8 @@ class WP_Admin_Image_Functions {
 						$ext = '.webp';
 						break;
 				}
-				$basename = str_replace( '.', '-', wp_basename( $file ) ) . '-image' . $ext;
-				$uploaded = wp_upload_bits( $basename, null, $metadata['image']['data'] );
+				$basename = str_replace( '.', '-', WP_Formatting_Functions::wp_basename( $file ) ) . '-image' . $ext;
+				$uploaded = WP_Functions_Functions::wp_upload_bits( $basename, null, $metadata['image']['data'] );
 				if ( false === $uploaded['error'] ) {
 					$image_attachment = array(
 						'post_mime_type' => $metadata['image']['mime'],
@@ -568,11 +568,11 @@ class WP_Admin_Image_Functions {
 					 */
 					$image_attachment = apply_filters( 'attachment_thumbnail_args', $image_attachment, $metadata, $uploaded );
 
-					$sub_attachment_id = wp_insert_attachment( $image_attachment, $uploaded['file'] );
-					add_post_meta( $sub_attachment_id, '_cover_hash', $hash );
-					$attach_data = wp_generate_attachment_metadata( $sub_attachment_id, $uploaded['file'] );
-					wp_update_attachment_metadata( $sub_attachment_id, $attach_data );
-					update_post_meta( $attachment_id, '_thumbnail_id', $sub_attachment_id );
+					$sub_attachment_id = WP_Post_Functions::wp_insert_attachment( $image_attachment, $uploaded['file'] );
+					WP_Post_Functions::add_post_meta( $sub_attachment_id, '_cover_hash', $hash );
+					$attach_data = WP_Admin_Image_Functions::wp_generate_attachment_metadata( $sub_attachment_id, $uploaded['file'] );
+					WP_Post_Functions::wp_update_attachment_metadata( $sub_attachment_id, $attach_data );
+					WP_Post_Functions::update_post_meta( $attachment_id, '_thumbnail_id', $sub_attachment_id );
 				}
 			}
 		} elseif ( 'application/pdf' === $mime_type ) {
@@ -594,7 +594,7 @@ class WP_Admin_Image_Functions {
 			 */
 			$fallback_sizes = apply_filters( 'fallback_intermediate_image_sizes', $fallback_sizes, $metadata );
 
-			$registered_sizes = wp_get_registered_image_subsizes();
+			$registered_sizes = WP_Media_Functions::wp_get_registered_image_subsizes();
 			$merged_sizes     = array_intersect_key( $registered_sizes, array_flip( $fallback_sizes ) );
 
 			// Force thumbnails to be soft crops.
@@ -604,22 +604,22 @@ class WP_Admin_Image_Functions {
 
 			// Only load PDFs in an image editor if we're processing sizes.
 			if ( ! empty( $merged_sizes ) ) {
-				$editor = wp_get_image_editor( $file );
+				$editor = WP_Media_Functions::wp_get_image_editor( $file );
 
-				if ( ! is_wp_error( $editor ) ) { // No support for this type of file.
+				if ( ! WP_Load_Functions::is_wp_error( $editor ) ) { // No support for this type of file.
 					/*
 					 * PDFs may have the same file filename as JPEGs.
 					 * Ensure the PDF preview image does not overwrite any JPEG images that already exist.
 					 */
 					$dirname      = dirname( $file ) . '/';
 					$ext          = '.' . pathinfo( $file, PATHINFO_EXTENSION );
-					$preview_file = $dirname . wp_unique_filename( $dirname, wp_basename( $file, $ext ) . '-pdf.jpg' );
+					$preview_file = $dirname . WP_Functions_Functions::wp_unique_filename( $dirname, WP_Formatting_Functions::wp_basename( $file, $ext ) . '-pdf.jpg' );
 
 					$uploaded = $editor->save( $preview_file, 'image/jpeg' );
 					unset( $editor );
 
 					// Resize based on the full size image, rather than the source.
-					if ( ! is_wp_error( $uploaded ) ) {
+					if ( ! WP_Load_Functions::is_wp_error( $uploaded ) ) {
 						$image_file = $uploaded['path'];
 						unset( $uploaded['path'] );
 
@@ -628,10 +628,10 @@ class WP_Admin_Image_Functions {
 						);
 
 						// Save the meta data before any image post-processing errors could happen.
-						wp_update_attachment_metadata( $attachment_id, $metadata );
+						WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $metadata );
 
 						// Create sub-sizes saving the image meta after each.
-						$metadata = _wp_make_subsizes( $merged_sizes, $image_file, $metadata, $attachment_id );
+						$metadata = WP_Admin_Image_Functions::_wp_make_subsizes( $merged_sizes, $image_file, $metadata, $attachment_id );
 					}
 				}
 			}
@@ -642,7 +642,7 @@ class WP_Admin_Image_Functions {
 
 		// Capture file size for cases where it has not been captured yet, such as PDFs.
 		if ( ! isset( $metadata['filesize'] ) && file_exists( $file ) ) {
-			$metadata['filesize'] = wp_filesize( $file );
+			$metadata['filesize'] = WP_Functions_Functions::wp_filesize( $file );
 		}
 
 		/**
@@ -707,7 +707,7 @@ class WP_Admin_Image_Functions {
 			return false;
 		}
 
-		$image_size = wp_getimagesize( $file );
+		$image_size = WP_Media_Functions::wp_getimagesize( $file );
 
 		if ( false === $image_size ) {
 			return false;
@@ -744,7 +744,7 @@ class WP_Admin_Image_Functions {
 		 * as caption, description etc.
 		 */
 		if ( is_callable( 'iptcparse' ) ) {
-			wp_getimagesize( $file, $info );
+			WP_Media_Functions::wp_getimagesize( $file, $info );
 
 			if ( ! empty( $info['APP13'] ) ) {
 				// Don't silence errors when in debug mode, unless running unit tests.
@@ -775,9 +775,9 @@ class WP_Admin_Image_Functions {
 				if ( ! empty( $iptc['2#120'][0] ) ) { // Description / legacy caption.
 					$caption = trim( $iptc['2#120'][0] );
 
-					mbstring_binary_safe_encoding();
+					WP_Functions_Functions::mbstring_binary_safe_encoding();
 					$caption_length = strlen( $caption );
-					reset_mbstring_encoding();
+					WP_Functions_Functions::reset_mbstring_encoding();
 
 					if ( empty( $meta['title'] ) && $caption_length < 80 ) {
 						// Assume the title is stored in 2:120 if it's short.
@@ -807,7 +807,7 @@ class WP_Admin_Image_Functions {
 			}
 		}
 
-		$meta['alt'] = wp_get_image_alttext( $file );
+		$meta['alt'] = WP_Admin_Image_Functions::wp_get_image_alttext( $file );
 
 		$exif = array();
 
@@ -855,9 +855,9 @@ class WP_Admin_Image_Functions {
 			}
 
 			if ( $exif_description ) {
-				mbstring_binary_safe_encoding();
+				WP_Functions_Functions::mbstring_binary_safe_encoding();
 				$description_length = strlen( $exif_description );
-				reset_mbstring_encoding();
+				WP_Functions_Functions::reset_mbstring_encoding();
 				if ( empty( $meta['title'] ) && $description_length < 80 ) {
 					// Assume the title is stored in ImageDescription.
 					$meta['title'] = $exif_description;
@@ -906,18 +906,18 @@ class WP_Admin_Image_Functions {
 				$meta['copyright'] = trim( $exif['Copyright'] );
 			}
 			if ( ! empty( $exif['FNumber'] ) && is_scalar( $exif['FNumber'] ) ) {
-				$meta['aperture'] = round( wp_exif_frac2dec( $exif['FNumber'] ), 2 );
+				$meta['aperture'] = round( WP_Admin_Image_Functions::wp_exif_frac2dec( $exif['FNumber'] ), 2 );
 			}
 			if ( ! empty( $exif['Model'] ) ) {
 				$meta['camera'] = trim( $exif['Model'] );
 			}
 			if ( empty( $meta['created_timestamp'] ) && ! empty( $exif['DateTimeDigitized'] ) ) {
-				$meta['created_timestamp'] = wp_exif_date2ts( $exif['DateTimeDigitized'] );
+				$meta['created_timestamp'] = WP_Admin_Image_Functions::wp_exif_date2ts( $exif['DateTimeDigitized'] );
 			}
 			if ( ! empty( $exif['FocalLength'] ) ) {
 				$meta['focal_length'] = (string) $exif['FocalLength'];
 				if ( is_scalar( $exif['FocalLength'] ) ) {
-					$meta['focal_length'] = (string) wp_exif_frac2dec( $exif['FocalLength'] );
+					$meta['focal_length'] = (string) WP_Admin_Image_Functions::wp_exif_frac2dec( $exif['FocalLength'] );
 				}
 			}
 			if ( ! empty( $exif['ISOSpeedRatings'] ) ) {
@@ -927,7 +927,7 @@ class WP_Admin_Image_Functions {
 			if ( ! empty( $exif['ExposureTime'] ) ) {
 				$meta['shutter_speed'] = (string) $exif['ExposureTime'];
 				if ( is_scalar( $exif['ExposureTime'] ) ) {
-					$meta['shutter_speed'] = (string) wp_exif_frac2dec( $exif['ExposureTime'] );
+					$meta['shutter_speed'] = (string) WP_Admin_Image_Functions::wp_exif_frac2dec( $exif['ExposureTime'] );
 				}
 			}
 			if ( ! empty( $exif['Orientation'] ) ) {
@@ -947,7 +947,7 @@ class WP_Admin_Image_Functions {
 			}
 		}
 
-		$meta = wp_kses_post_deep( $meta );
+		$meta = WP_Kses_Functions::wp_kses_post_deep( $meta );
 
 		/**
 		 * Filters the array of meta data read from an image's exif data.
@@ -1012,7 +1012,7 @@ class WP_Admin_Image_Functions {
 			$node = $node_list->item( 0 );
 
 			// Get the site's locale.
-			$locale = get_locale();
+			$locale = WP_L10n_Functions::get_locale();
 
 			// Get the alt text accessibility alternative most appropriate for the site language.
 			// There are 3 possibilities:
@@ -1036,7 +1036,7 @@ class WP_Admin_Image_Functions {
 
 	/** @see file_is_valid_image() */
 	public static function file_is_valid_image( $path ) {
-		$size = wp_getimagesize( $path );
+		$size = WP_Media_Functions::wp_getimagesize( $path );
 		return ! empty( $size );
 	}
 
@@ -1044,7 +1044,7 @@ class WP_Admin_Image_Functions {
 	public static function file_is_displayable_image( $path ) {
 		$displayable_image_types = array( IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_BMP, IMAGETYPE_ICO, IMAGETYPE_WEBP, IMAGETYPE_AVIF );
 
-		$info = wp_getimagesize( $path );
+		$info = WP_Media_Functions::wp_getimagesize( $path );
 		if ( empty( $info ) ) {
 			$result = false;
 		} elseif ( ! in_array( $info[2], $displayable_image_types, true ) ) {
@@ -1066,7 +1066,7 @@ class WP_Admin_Image_Functions {
 
 	/** @see load_image_to_edit() */
 	public static function load_image_to_edit( $attachment_id, $mime_type, $size = 'full' ) {
-		$filepath = _load_image_to_edit_path( $attachment_id, $size );
+		$filepath = WP_Admin_Image_Functions::_load_image_to_edit_path( $attachment_id, $size );
 		if ( empty( $filepath ) ) {
 			return false;
 		}
@@ -1092,7 +1092,7 @@ class WP_Admin_Image_Functions {
 				break;
 		}
 
-		if ( is_gd_image( $image ) ) {
+		if ( WP_Media_Functions::is_gd_image( $image ) ) {
 			/**
 			 * Filters the current image being loaded for editing.
 			 *
@@ -1116,14 +1116,14 @@ class WP_Admin_Image_Functions {
 
 	/** @see _load_image_to_edit_path() */
 	public static function _load_image_to_edit_path( $attachment_id, $size = 'full' ) {
-		$filepath = get_attached_file( $attachment_id );
+		$filepath = WP_Post_Functions::get_attached_file( $attachment_id );
 
 		if ( $filepath && file_exists( $filepath ) ) {
 			if ( 'full' !== $size ) {
-				$data = image_get_intermediate_size( $attachment_id, $size );
+				$data = WP_Media_Functions::image_get_intermediate_size( $attachment_id, $size );
 
 				if ( $data ) {
-					$filepath = path_join( dirname( $filepath ), $data['file'] );
+					$filepath = WP_Functions_Functions::path_join( dirname( $filepath ), $data['file'] );
 
 					/**
 					 * Filters the path to an attachment's file when editing the image.
@@ -1153,7 +1153,7 @@ class WP_Admin_Image_Functions {
 			 * @param string|int[] $size          Requested image size. Can be any registered image size name, or
 			 *                                    an array of width and height values in pixels (in that order).
 			 */
-			$filepath = apply_filters( 'load_image_to_edit_attachmenturl', wp_get_attachment_url( $attachment_id ), $attachment_id, $size );
+			$filepath = apply_filters( 'load_image_to_edit_attachmenturl', WP_Post_Functions::wp_get_attachment_url( $attachment_id ), $attachment_id, $size );
 		}
 
 		/**
@@ -1171,22 +1171,22 @@ class WP_Admin_Image_Functions {
 
 	/** @see _copy_image_file() */
 	public static function _copy_image_file( $attachment_id ) {
-		$dst_file = get_attached_file( $attachment_id );
+		$dst_file = WP_Post_Functions::get_attached_file( $attachment_id );
 		$src_file = $dst_file;
 
 		if ( ! file_exists( $src_file ) ) {
-			$src_file = _load_image_to_edit_path( $attachment_id );
+			$src_file = WP_Admin_Image_Functions::_load_image_to_edit_path( $attachment_id );
 		}
 
 		if ( $src_file ) {
-			$dst_file = str_replace( wp_basename( $dst_file ), 'copy-' . wp_basename( $dst_file ), $dst_file );
-			$dst_file = dirname( $dst_file ) . '/' . wp_unique_filename( dirname( $dst_file ), wp_basename( $dst_file ) );
+			$dst_file = str_replace( WP_Formatting_Functions::wp_basename( $dst_file ), 'copy-' . WP_Formatting_Functions::wp_basename( $dst_file ), $dst_file );
+			$dst_file = dirname( $dst_file ) . '/' . WP_Functions_Functions::wp_unique_filename( dirname( $dst_file ), WP_Formatting_Functions::wp_basename( $dst_file ) );
 
 			/*
 			 * The directory containing the original file may no longer
 			 * exist when using a replication plugin.
 			 */
-			wp_mkdir_p( dirname( $dst_file ) );
+			WP_Functions_Functions::wp_mkdir_p( dirname( $dst_file ) );
 
 			if ( ! copy( $src_file, $dst_file ) ) {
 				$dst_file = false;

@@ -53,9 +53,9 @@ class WP_Privacy_Data_Removal_Requests_List_Table extends WP_Privacy_Requests_Ta
 			$nonce         = wp_create_nonce( 'wp-privacy-erase-personal-data-' . $request_id );
 
 			$remove_data_markup = '<span class="remove-personal-data force-remove-personal-data" ' .
-				'data-erasers-count="' . esc_attr( $erasers_count ) . '" ' .
-				'data-request-id="' . esc_attr( $request_id ) . '" ' .
-				'data-nonce="' . esc_attr( $nonce ) .
+				'data-erasers-count="' . WP_Formatting_Functions::esc_attr( $erasers_count ) . '" ' .
+				'data-request-id="' . WP_Formatting_Functions::esc_attr( $request_id ) . '" ' .
+				'data-nonce="' . WP_Formatting_Functions::esc_attr( $nonce ) .
 				'">';
 
 			$remove_data_markup .= '<span class="remove-personal-data-idle"><button type="button" class="button-link remove-personal-data-handle">' . __( 'Force erase personal data' ) . '</button></span>' .
@@ -72,19 +72,19 @@ class WP_Privacy_Data_Removal_Requests_List_Table extends WP_Privacy_Requests_Ta
 			$complete_request_markup  = '<span>';
 			$complete_request_markup .= sprintf(
 				'<a href="%s" class="complete-request" aria-label="%s">%s</a>',
-				esc_url(
-					wp_nonce_url(
-						add_query_arg(
+				WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::wp_nonce_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'action'     => 'complete',
 								'request_id' => array( $request_id ),
 							),
-							admin_url( 'erase-personal-data.php' )
+							WP_Link_Template_Functions::admin_url( 'erase-personal-data.php' )
 						),
 						'bulk-privacy_requests'
 					)
 				),
-				esc_attr(
+				WP_Formatting_Functions::esc_attr(
 					sprintf(
 						/* translators: %s: Request email. */
 						__( 'Mark export request for &#8220;%s&#8221; as completed.' ),
@@ -100,7 +100,7 @@ class WP_Privacy_Data_Removal_Requests_List_Table extends WP_Privacy_Requests_Ta
 			$row_actions['complete-request'] = $complete_request_markup;
 		}
 
-		return sprintf( '<a href="%1$s">%2$s</a> %3$s', esc_url( 'mailto:' . $item->email ), esc_html( $item->email ), $this->row_actions( $row_actions ) );
+		return sprintf( '<a href="%1$s">%2$s</a> %3$s', WP_Formatting_Functions::esc_url( 'mailto:' . $item->email ), WP_Formatting_Functions::esc_html( $item->email ), $this->row_actions( $row_actions ) );
 	}
 
 	/**
@@ -126,9 +126,9 @@ class WP_Privacy_Data_Removal_Requests_List_Table extends WP_Privacy_Requests_Ta
 
 				echo '<div class="remove-personal-data" ' .
 					'data-force-erase="1" ' .
-					'data-erasers-count="' . esc_attr( $erasers_count ) . '" ' .
-					'data-request-id="' . esc_attr( $request_id ) . '" ' .
-					'data-nonce="' . esc_attr( $nonce ) .
+					'data-erasers-count="' . WP_Formatting_Functions::esc_attr( $erasers_count ) . '" ' .
+					'data-request-id="' . WP_Formatting_Functions::esc_attr( $request_id ) . '" ' .
+					'data-nonce="' . WP_Formatting_Functions::esc_attr( $nonce ) .
 					'">';
 
 				?>
@@ -145,14 +145,14 @@ class WP_Privacy_Data_Removal_Requests_List_Table extends WP_Privacy_Requests_Ta
 				echo '<button type="submit" class="button-link" name="privacy_action_email_retry[' . $item->ID . ']" id="privacy_action_email_retry[' . $item->ID . ']">' . __( 'Retry' ) . '</button>';
 				break;
 			case 'request-completed':
-				echo '<a href="' . esc_url(
-					wp_nonce_url(
-						add_query_arg(
+				echo '<a href="' . WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::wp_nonce_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'action'     => 'delete',
 								'request_id' => array( $item->ID ),
 							),
-							admin_url( 'erase-personal-data.php' )
+							WP_Link_Template_Functions::admin_url( 'erase-personal-data.php' )
 						),
 						'bulk-privacy_requests'
 					)

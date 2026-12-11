@@ -9,19 +9,19 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_options' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
 }
 
 // Used in the HTML title tag.
 $title       = __( 'Reading Settings' );
 $parent_file = 'options-general.php';
 // Check whether the blog_privacy_selector action is in use, for later reuse.
-$has_action_blog_privacy_selector = has_action( 'blog_privacy_selector' );
+$has_action_blog_privacy_selector = WP_Plugin_Functions::has_action( 'blog_privacy_selector' );
 
-add_action( 'admin_head', 'options_reading_add_js' );
+WP_Plugin_Functions::add_action( 'admin_head', 'options_reading_add_js' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -40,7 +40,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'site-visibility',
 		'title'   => $has_action_blog_privacy_selector ? __( 'Site visibility' ) : __( 'Search engine visibility' ),
@@ -50,7 +50,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/settings-reading-screen/">Documentation on Reading Settings</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -60,28 +60,28 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 ?>
 
 <div class="wrap">
-<h1><?php echo esc_html( $title ); ?></h1>
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 <form method="post" action="options.php">
 <?php
-settings_fields( 'reading' );
+WP_Admin_Plugin_Functions::settings_fields( 'reading' );
 
-if ( ! is_utf8_charset() ) {
-	add_settings_field( 'blog_charset', __( 'Encoding for pages and feeds' ), 'options_reading_blog_charset', 'reading', 'default', array( 'label_for' => 'blog_charset' ) );
+if ( ! WP_Functions_Functions::is_utf8_charset() ) {
+	WP_Admin_Template_Functions::add_settings_field( 'blog_charset', __( 'Encoding for pages and feeds' ), 'options_reading_blog_charset', 'reading', 'default', array( 'label_for' => 'blog_charset' ) );
 }
 ?>
 
-<?php if ( ! get_pages() ) : ?>
+<?php if ( ! WP_Post_Functions::get_pages() ) : ?>
 <input name="show_on_front" type="hidden" value="posts" />
 <table class="form-table" role="presentation">
 	<?php
-	if ( 'posts' !== get_option( 'show_on_front' ) ) :
-		update_option( 'show_on_front', 'posts' );
+	if ( 'posts' !== WP_Option_Functions::get_option( 'show_on_front' ) ) :
+		WP_Option_Functions::update_option( 'show_on_front', 'posts' );
 	endif;
 
 else :
-	if ( 'page' === get_option( 'show_on_front' ) && ! get_option( 'page_on_front' ) && ! get_option( 'page_for_posts' ) ) {
-		update_option( 'show_on_front', 'posts' );
+	if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && ! WP_Option_Functions::get_option( 'page_on_front' ) && ! WP_Option_Functions::get_option( 'page_for_posts' ) ) {
+		WP_Option_Functions::update_option( 'show_on_front', 'posts' );
 	}
 
 	$your_homepage_displays_title = __( 'Your homepage displays' );
@@ -92,12 +92,12 @@ else :
 <td id="front-static-pages"><fieldset>
 	<legend class="screen-reader-text"><span><?php echo $your_homepage_displays_title; ?></span></legend>
 	<p><label>
-		<input name="show_on_front" type="radio" value="posts" <?php checked( 'posts', get_option( 'show_on_front' ) ); ?> />
+		<input name="show_on_front" type="radio" value="posts" <?php WP_General_Template_Functions::checked( 'posts', WP_Option_Functions::get_option( 'show_on_front' ) ); ?> />
 		<?php _e( 'Your latest posts' ); ?>
 	</label>
 	</p>
 	<p><label>
-		<input name="show_on_front" type="radio" value="page" <?php checked( 'page', get_option( 'show_on_front' ) ); ?> />
+		<input name="show_on_front" type="radio" value="page" <?php WP_General_Template_Functions::checked( 'page', WP_Option_Functions::get_option( 'show_on_front' ) ); ?> />
 		<?php
 		printf(
 			/* translators: %s: URL to Pages screen. */
@@ -113,13 +113,13 @@ else :
 	printf(
 		/* translators: %s: Select field to choose the front page. */
 		__( 'Homepage: %s' ),
-		wp_dropdown_pages(
+		WP_Post_Template_Functions::wp_dropdown_pages(
 			array(
 				'name'              => 'page_on_front',
 				'echo'              => 0,
 				'show_option_none'  => __( '&mdash; Select &mdash;' ),
 				'option_none_value' => '0',
-				'selected'          => get_option( 'page_on_front' ),
+				'selected'          => WP_Option_Functions::get_option( 'page_on_front' ),
 			)
 		)
 	);
@@ -130,13 +130,13 @@ else :
 	printf(
 		/* translators: %s: Select field to choose the page for posts. */
 		__( 'Posts page: %s' ),
-		wp_dropdown_pages(
+		WP_Post_Template_Functions::wp_dropdown_pages(
 			array(
 				'name'              => 'page_for_posts',
 				'echo'              => 0,
 				'show_option_none'  => __( '&mdash; Select &mdash;' ),
 				'option_none_value' => '0',
-				'selected'          => get_option( 'page_for_posts' ),
+				'selected'          => WP_Option_Functions::get_option( 'page_for_posts' ),
 			)
 		)
 	);
@@ -144,10 +144,10 @@ else :
 </label></li>
 </ul>
 	<?php
-	if ( 'page' === get_option( 'show_on_front' )
-		&& get_option( 'page_for_posts' ) === get_option( 'page_on_front' )
+	if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' )
+		&& WP_Option_Functions::get_option( 'page_for_posts' ) === WP_Option_Functions::get_option( 'page_on_front' )
 	) :
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			__( '<strong>Warning:</strong> these pages should not be the same!' ),
 			array(
 				'type'               => 'warning',
@@ -157,13 +157,13 @@ else :
 		);
 	endif;
 
-	$privacy_policy_page = get_option( 'wp_page_for_privacy_policy' );
+	$privacy_policy_page = WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 	if ( $privacy_policy_page
-		&& ( get_option( 'page_for_posts' ) === $privacy_policy_page
-			|| get_option( 'page_on_front' ) === $privacy_policy_page )
+		&& ( WP_Option_Functions::get_option( 'page_for_posts' ) === $privacy_policy_page
+			|| WP_Option_Functions::get_option( 'page_on_front' ) === $privacy_policy_page )
 	) :
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			__( '<strong>Warning:</strong> these pages should not be the same as your Privacy Policy page!' ),
 			array(
 				'type'               => 'warning',
@@ -179,12 +179,12 @@ else :
 <tr>
 <th scope="row"><label for="posts_per_page"><?php _e( 'Number of recent posts shown on archive pages' ); ?></label></th>
 <td>
-<input name="posts_per_page" type="number" step="1" min="1" id="posts_per_page" value="<?php form_option( 'posts_per_page' ); ?>" class="small-text" />
+<input name="posts_per_page" type="number" step="1" min="1" id="posts_per_page" value="<?php WP_Option_Functions::form_option( 'posts_per_page' ); ?>" class="small-text" />
 </td>
 </tr>
 <tr>
 <th scope="row"><label for="posts_per_rss"><?php _e( 'Number of recent items shown in syndication feeds' ); ?></label></th>
-<td><input name="posts_per_rss" type="number" step="1" min="1" id="posts_per_rss" value="<?php form_option( 'posts_per_rss' ); ?>" class="small-text" /></td>
+<td><input name="posts_per_rss" type="number" step="1" min="1" id="posts_per_rss" value="<?php WP_Option_Functions::form_option( 'posts_per_rss' ); ?>" class="small-text" /></td>
 </tr>
 
 <?php $rss_use_excerpt_title = __( 'For each post in a feed, include' ); ?>
@@ -192,9 +192,9 @@ else :
 <th scope="row"><?php echo $rss_use_excerpt_title; ?> </th>
 <td><fieldset aria-describedby="rss-use-excerpt-description">
 	<legend class="screen-reader-text"><?php echo $rss_use_excerpt_title; ?></legend>
-	<input id="rss-use-full-text" name="rss_use_excerpt" type="radio" value="0" <?php checked( 0, get_option( 'rss_use_excerpt' ) ); ?> />
+	<input id="rss-use-full-text" name="rss_use_excerpt" type="radio" value="0" <?php WP_General_Template_Functions::checked( 0, WP_Option_Functions::get_option( 'rss_use_excerpt' ) ); ?> />
 	<label for="rss-use-full-text"><?php _e( 'Full text' ); ?></label><br />
-	<input id="rss-use-excerpt" name="rss_use_excerpt" type="radio" value="1" <?php checked( 1, get_option( 'rss_use_excerpt' ) ); ?> />
+	<input id="rss-use-excerpt" name="rss_use_excerpt" type="radio" value="1" <?php WP_General_Template_Functions::checked( 1, WP_Option_Functions::get_option( 'rss_use_excerpt' ) ); ?> />
 	<label for="rss-use-excerpt"><?php _e( 'Excerpt' ); ?></label>
 	<p class="description" id="rss-use-excerpt-description">
 		<?php
@@ -217,9 +217,9 @@ $fieldset_aria_describedby   = $has_action_blog_privacy_selector ? ' aria-descri
 <td><fieldset<?php echo $fieldset_aria_describedby; ?>>
 	<legend class="screen-reader-text"><span><?php echo $blog_privacy_selector_title; ?></span></legend>
 <?php if ( $has_action_blog_privacy_selector ) : ?>
-	<input id="blog-public" type="radio" name="blog_public" value="1" <?php checked( '1', get_option( 'blog_public' ) ); ?> />
+	<input id="blog-public" type="radio" name="blog_public" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'blog_public' ) ); ?> />
 	<label for="blog-public"><?php _e( 'Allow search engines to index this site' ); ?></label><br />
-	<input id="blog-norobots" type="radio" name="blog_public" value="0" <?php checked( '0', get_option( 'blog_public' ) ); ?> />
+	<input id="blog-norobots" type="radio" name="blog_public" value="0" <?php WP_General_Template_Functions::checked( '0', WP_Option_Functions::get_option( 'blog_public' ) ); ?> />
 	<label for="blog-norobots"><?php _e( 'Discourage search engines from indexing this site' ); ?></label>
 	<p id="option-site-visibility-description" class="description"><?php _e( 'Note: Neither of these options blocks access to your site &mdash; it is up to search engines to honor your request.' ); ?></p>
 	<?php
@@ -240,19 +240,19 @@ $fieldset_aria_describedby   = $has_action_blog_privacy_selector ? ' aria-descri
 	do_action( 'blog_privacy_selector' );
 	?>
 <?php else : ?>
-	<input name="blog_public" type="checkbox" id="blog_public" aria-describedby="option-site-visibility" value="0" <?php checked( '0', get_option( 'blog_public' ) ); ?> />
+	<input name="blog_public" type="checkbox" id="blog_public" aria-describedby="option-site-visibility" value="0" <?php WP_General_Template_Functions::checked( '0', WP_Option_Functions::get_option( 'blog_public' ) ); ?> />
 	<label for="blog_public"><?php _e( 'Discourage search engines from indexing this site' ); ?></label>
 	<p id="option-site-visibility-description" class="description"><?php _e( 'It is up to search engines to honor this request.' ); ?></p>
 <?php endif; ?>
 </fieldset></td>
 </tr>
 
-<?php do_settings_fields( 'reading', 'default' ); ?>
+<?php WP_Admin_Template_Functions::do_settings_fields( 'reading', 'default' ); ?>
 </table>
 
-<?php do_settings_sections( 'reading' ); ?>
+<?php WP_Admin_Template_Functions::do_settings_sections( 'reading' ); ?>
 
-<?php submit_button(); ?>
+<?php WP_Admin_Template_Functions::submit_button(); ?>
 </form>
 </div>
 <?php require_once ABSPATH . 'wp-admin/admin-footer.php'; ?>

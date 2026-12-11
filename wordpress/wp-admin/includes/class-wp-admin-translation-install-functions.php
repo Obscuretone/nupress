@@ -8,16 +8,16 @@
 class WP_Admin_Translation_Install_Functions {
 	/** @see wp_get_available_translations() */
 	public static function wp_get_available_translations() {
-		if ( ! wp_installing() ) {
-			$translations = get_site_transient( 'available_translations' );
+		if ( ! WP_Load_Functions::wp_installing() ) {
+			$translations = WP_Option_Functions::get_site_transient( 'available_translations' );
 			if ( false !== $translations ) {
 				return $translations;
 			}
 		}
 
-		$api = translations_api( 'core', array( 'version' => wp_get_wp_version() ) );
+		$api = WP_Admin_Translation_Install_Functions::translations_api( 'core', array( 'version' => WP_Functions_Functions::wp_get_wp_version() ) );
 
-		if ( is_wp_error( $api ) || empty( $api['translations'] ) ) {
+		if ( WP_Load_Functions::is_wp_error( $api ) || empty( $api['translations'] ) ) {
 			return array();
 		}
 
@@ -28,7 +28,7 @@ class WP_Admin_Translation_Install_Functions {
 		}
 
 		if ( ! defined( 'WP_INSTALLING' ) ) {
-			set_site_transient( 'available_translations', $translations, 3 * HOUR_IN_SECONDS );
+			WP_Option_Functions::set_site_transient( 'available_translations', $translations, 3 * HOUR_IN_SECONDS );
 		}
 
 		return $translations;
@@ -38,7 +38,7 @@ class WP_Admin_Translation_Install_Functions {
 	public static function wp_install_language_form( $languages ) {
 		global $wp_local_package;
 
-		$installed_languages = get_available_languages();
+		$installed_languages = WP_L10n_Functions::get_available_languages();
 
 		echo "<label for='language'>Select a default language</label>\n";
 		echo "<select size='14' name='language' id='language'>\n";
@@ -50,11 +50,11 @@ class WP_Admin_Translation_Install_Functions {
 				$language = $languages[ $wp_local_package ];
 				printf(
 					'<option value="%s" lang="%s" data-continue="%s"%s>%s</option>' . "\n",
-					esc_attr( $language['language'] ),
-					esc_attr( current( $language['iso'] ) ),
-					esc_attr( $language['strings']['continue'] ? $language['strings']['continue'] : 'Continue' ),
+					WP_Formatting_Functions::esc_attr( $language['language'] ),
+					WP_Formatting_Functions::esc_attr( current( $language['iso'] ) ),
+					WP_Formatting_Functions::esc_attr( $language['strings']['continue'] ? $language['strings']['continue'] : 'Continue' ),
 					in_array( $language['language'], $installed_languages, true ) ? ' data-installed="1"' : '',
-					esc_html( $language['native_name'] )
+					WP_Formatting_Functions::esc_html( $language['native_name'] )
 				);
 
 				unset( $languages[ $wp_local_package ] );
@@ -64,11 +64,11 @@ class WP_Admin_Translation_Install_Functions {
 		foreach ( $languages as $language ) {
 			printf(
 				'<option value="%s" lang="%s" data-continue="%s"%s>%s</option>' . "\n",
-				esc_attr( $language['language'] ),
-				esc_attr( current( $language['iso'] ) ),
-				esc_attr( $language['strings']['continue'] ? $language['strings']['continue'] : 'Continue' ),
+				WP_Formatting_Functions::esc_attr( $language['language'] ),
+				WP_Formatting_Functions::esc_attr( current( $language['iso'] ) ),
+				WP_Formatting_Functions::esc_attr( $language['strings']['continue'] ? $language['strings']['continue'] : 'Continue' ),
 				in_array( $language['language'], $installed_languages, true ) ? ' data-installed="1"' : '',
-				esc_html( $language['native_name'] )
+				WP_Formatting_Functions::esc_html( $language['native_name'] )
 			);
 		}
 		echo "</select>\n";
@@ -95,16 +95,16 @@ class WP_Admin_Translation_Install_Functions {
 		if ( false === $res ) {
 			$url      = 'http://api.wordpress.org/translations/' . $type . '/1.0/';
 			$http_url = $url;
-			$ssl      = wp_http_supports( array( 'ssl' ) );
+			$ssl      = WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) );
 			if ( $ssl ) {
-				$url = set_url_scheme( $url, 'https' );
+				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 
 			$options = array(
 				'timeout' => 3,
 				'body'    => array(
-					'wp_version' => wp_get_wp_version(),
-					'locale'     => get_locale(),
+					'wp_version' => WP_Functions_Functions::wp_get_wp_version(),
+					'locale'     => WP_L10n_Functions::get_locale(),
 					'version'    => $args['version'], // Version of plugin, theme or core.
 				),
 			);
@@ -113,10 +113,10 @@ class WP_Admin_Translation_Install_Functions {
 				$options['body']['slug'] = $args['slug']; // Plugin or theme slug.
 			}
 
-			$request = wp_remote_post( $url, $options );
+			$request = WP_HTTP_Functions::wp_remote_post( $url, $options );
 
-			if ( $ssl && is_wp_error( $request ) ) {
-				wp_trigger_error(
+			if ( $ssl && WP_Load_Functions::is_wp_error( $request ) ) {
+				WP_Functions_Functions::wp_trigger_error(
 					'translations_api',
 					sprintf(
 						/* translators: %s: Support forums URL. */
@@ -126,10 +126,10 @@ class WP_Admin_Translation_Install_Functions {
 					headers_sent() || WP_DEBUG ? E_USER_WARNING : E_USER_NOTICE
 				);
 
-				$request = wp_remote_post( $http_url, $options );
+				$request = WP_HTTP_Functions::wp_remote_post( $http_url, $options );
 			}
 
-			if ( is_wp_error( $request ) ) {
+			if ( WP_Load_Functions::is_wp_error( $request ) ) {
 				$res = new WP_Error(
 					'translations_api_failed',
 					sprintf(
@@ -140,7 +140,7 @@ class WP_Admin_Translation_Install_Functions {
 					$request->get_error_message()
 				);
 			} else {
-				$res = json_decode( wp_remote_retrieve_body( $request ), true );
+				$res = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $request ), true );
 				if ( ! is_object( $res ) && ! is_array( $res ) ) {
 					$res = new WP_Error(
 						'translations_api_failed',
@@ -149,7 +149,7 @@ class WP_Admin_Translation_Install_Functions {
 							__( 'An unexpected error occurred. Something may be wrong with WordPress.org or this server&#8217;s configuration. If you continue to have problems, please try the <a href="%s">support forums</a>.' ),
 							__( 'https://wordpress.org/support/forums/' )
 						),
-						wp_remote_retrieve_body( $request )
+						WP_HTTP_Functions::wp_remote_retrieve_body( $request )
 					);
 				}
 			}
@@ -187,16 +187,16 @@ class WP_Admin_Translation_Install_Functions {
 	/** @see wp_download_language_pack() */
 	public static function wp_download_language_pack( $download ) {
 		// Check if the translation is already installed.
-		if ( in_array( $download, get_available_languages(), true ) ) {
+		if ( in_array( $download, WP_L10n_Functions::get_available_languages(), true ) ) {
 			return $download;
 		}
 
-		if ( ! wp_is_file_mod_allowed( 'download_language_pack' ) ) {
+		if ( ! WP_Load_Functions::wp_is_file_mod_allowed( 'download_language_pack' ) ) {
 			return false;
 		}
 
 		// Confirm the translation is one we can download.
-		$translations = wp_get_available_translations();
+		$translations = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 		if ( ! $translations ) {
 			return false;
 		}
@@ -218,7 +218,7 @@ class WP_Admin_Translation_Install_Functions {
 		$translation->type = 'core';
 		$result            = $upgrader->upgrade( $translation, array( 'clear_update_cache' => false ) );
 
-		if ( ! $result || is_wp_error( $result ) ) {
+		if ( ! $result || WP_Load_Functions::is_wp_error( $result ) ) {
 			return false;
 		}
 
@@ -227,7 +227,7 @@ class WP_Admin_Translation_Install_Functions {
 
 	/** @see wp_can_install_language_pack() */
 	public static function wp_can_install_language_pack() {
-		if ( ! wp_is_file_mod_allowed( 'can_install_language_pack' ) ) {
+		if ( ! WP_Load_Functions::wp_is_file_mod_allowed( 'can_install_language_pack' ) ) {
 			return false;
 		}
 
@@ -238,7 +238,7 @@ class WP_Admin_Translation_Install_Functions {
 
 		$check = $upgrader->fs_connect( array( WP_CONTENT_DIR, WP_LANG_DIR ) );
 
-		if ( ! $check || is_wp_error( $check ) ) {
+		if ( ! $check || WP_Load_Functions::is_wp_error( $check ) ) {
 			return false;
 		}
 

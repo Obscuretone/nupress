@@ -12,8 +12,8 @@ define( 'IFRAME_REQUEST', true );
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'customize' ) ) {
-	wp_die(
+if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to customize this site.' ) . '</p>',
 		403
@@ -27,10 +27,10 @@ if ( ! current_user_can( 'customize' ) ) {
 global $wp_scripts, $wp_customize;
 
 if ( $wp_customize->changeset_post_id() ) {
-	$changeset_post = get_post( $wp_customize->changeset_post_id() );
+	$changeset_post = WP_Post_Functions::get_post( $wp_customize->changeset_post_id() );
 
-	if ( ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post->ID ) ) {
-		wp_die(
+	if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post->ID ) ) {
+		WP_Functions_Functions::wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to edit this changeset.' ) . '</p>',
 			403
@@ -39,7 +39,7 @@ if ( $wp_customize->changeset_post_id() ) {
 
 	$missed_schedule = (
 		'future' === $changeset_post->post_status &&
-		get_post_time( 'G', true, $changeset_post ) < time()
+		WP_General_Template_Functions::get_post_time( 'G', true, $changeset_post ) < time()
 	);
 	if ( $missed_schedule ) {
 		/*
@@ -60,34 +60,34 @@ if ( $wp_customize->changeset_post_id() ) {
 		);
 		ob_start();
 		?>
-		<?php wp_print_scripts( array( 'wp-util' ) ); ?>
+		<?php WP_Functions_Wp_Scripts_Functions::wp_print_scripts( array( 'wp-util' ) ); ?>
 		<script>
-			wp.ajax.post( 'customize_save', <?php echo wp_json_encode( $request_args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
+			wp.ajax.post( 'customize_save', <?php echo WP_Functions_Functions::wp_json_encode( $request_args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
 		</script>
 		<?php
 		$script = ob_get_clean();
 
-		wp_die(
+		WP_Functions_Functions::wp_die(
 			'<h1>' . __( 'Your scheduled changes just published' ) . '</h1>' .
-			'<p><a href="' . esc_url( remove_query_arg( 'changeset_uuid' ) ) . '">' . __( 'Customize New Changes' ) . '</a></p>' . $script,
+			'<p><a href="' . WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( 'changeset_uuid' ) ) . '">' . __( 'Customize New Changes' ) . '</a></p>' . $script,
 			200
 		);
 	}
 
-	if ( in_array( get_post_status( $changeset_post->ID ), array( 'publish', 'trash' ), true ) ) {
-		wp_die(
+	if ( in_array( WP_Post_Functions::get_post_status( $changeset_post->ID ), array( 'publish', 'trash' ), true ) ) {
+		WP_Functions_Functions::wp_die(
 			'<h1>' . __( 'An error occurred while saving your changeset.' ) . '</h1>' .
 			'<p>' . __( 'Please try again or start a new changeset. This changeset cannot be further modified.' ) . '</p>' .
-			'<p><a href="' . esc_url( remove_query_arg( 'changeset_uuid' ) ) . '">' . __( 'Customize New Changes' ) . '</a></p>',
+			'<p><a href="' . WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( 'changeset_uuid' ) ) . '">' . __( 'Customize New Changes' ) . '</a></p>',
 			403
 		);
 	}
 }
 
-$url       = ! empty( $_REQUEST['url'] ) ? esc_url_raw( wp_unslash( $_REQUEST['url'] ) ) : '';
-$return    = ! empty( $_REQUEST['return'] ) ? esc_url_raw( wp_unslash( $_REQUEST['return'] ) ) : '';
+$url       = ! empty( $_REQUEST['url'] ) ? WP_Formatting_Functions::esc_url_raw( WP_Formatting_Functions::wp_unslash( $_REQUEST['url'] ) ) : '';
+$return    = ! empty( $_REQUEST['return'] ) ? WP_Formatting_Functions::esc_url_raw( WP_Formatting_Functions::wp_unslash( $_REQUEST['return'] ) ) : '';
 $autofocus = ! empty( $_REQUEST['autofocus'] ) && is_array( $_REQUEST['autofocus'] )
-	? array_map( 'sanitize_text_field', wp_unslash( $_REQUEST['autofocus'] ) )
+	? array_map( 'sanitize_text_field', WP_Formatting_Functions::wp_unslash( $_REQUEST['autofocus'] ) )
 	: array();
 
 if ( ! empty( $url ) ) {
@@ -101,18 +101,18 @@ if ( ! empty( $autofocus ) ) {
 }
 
 // Let's roll.
-header( 'Content-Type: ' . get_option( 'html_type' ) . '; charset=' . get_option( 'blog_charset' ) );
+header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
 
-wp_user_settings();
-_wp_admin_html_begin();
+WP_Option_Functions::wp_user_settings();
+WP_Admin_Template_Functions::_wp_admin_html_begin();
 
 $registered             = $wp_scripts->registered;
 $wp_scripts             = new WP_Scripts();
 $wp_scripts->registered = $registered;
 
-add_action( 'customize_controls_print_scripts', 'print_head_scripts', 20 );
-add_action( 'customize_controls_print_footer_scripts', '_wp_footer_scripts' );
-add_action( 'customize_controls_print_styles', 'print_admin_styles', 20 );
+WP_Plugin_Functions::add_action( 'customize_controls_print_scripts', 'print_head_scripts', 20 );
+WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', '_wp_footer_scripts' );
+WP_Plugin_Functions::add_action( 'customize_controls_print_styles', 'print_admin_styles', 20 );
 
 /**
  * Fires when Customizer controls are initialized, before scripts are enqueued.
@@ -121,9 +121,9 @@ add_action( 'customize_controls_print_styles', 'print_admin_styles', 20 );
  */
 do_action( 'customize_controls_init' );
 
-wp_enqueue_script( 'heartbeat' );
-wp_enqueue_script( 'customize-controls' );
-wp_enqueue_style( 'customize-controls' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'heartbeat' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-controls' );
+WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'customize-controls' );
 
 /**
  * Fires when enqueuing Customizer control scripts.
@@ -134,33 +134,33 @@ do_action( 'customize_controls_enqueue_scripts' );
 
 $body_class = 'wp-core-ui wp-customizer js';
 
-if ( wp_is_mobile() ) :
+if ( WP_Vars_Functions::wp_is_mobile() ) :
 	$body_class .= ' mobile';
-	add_filter( 'admin_viewport_meta', '_customizer_mobile_viewport_meta' );
+	WP_Plugin_Functions::add_filter( 'admin_viewport_meta', '_customizer_mobile_viewport_meta' );
 endif;
 
 if ( $wp_customize->is_ios() ) {
 	$body_class .= ' ios';
 }
 
-if ( is_rtl() ) {
+if ( WP_L10n_Functions::is_rtl() ) {
 	$body_class .= ' rtl';
 }
-$body_class .= ' locale-' . sanitize_html_class( strtolower( str_replace( '_', '-', get_user_locale() ) ) );
-$admin_color = get_user_option( 'admin_color' );
-$body_class .= ' admin-color-' . sanitize_html_class( is_string( $admin_color ) ? $admin_color : '', 'modern' );
+$body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
+$admin_color = WP_User_Functions::get_user_option( 'admin_color' );
+$body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( is_string( $admin_color ) ? $admin_color : '', 'modern' );
 
-if ( wp_use_widgets_block_editor() ) {
+if ( WP_Widgets_Functions::wp_use_widgets_block_editor() ) {
 	$body_class .= ' wp-embed-responsive';
 }
 
 $admin_title = sprintf( $wp_customize->get_document_title_template(), __( 'Loading&hellip;' ) );
 
 ?>
-<title><?php echo esc_html( $admin_title ); ?></title>
+<title><?php echo WP_Formatting_Functions::esc_html( $admin_title ); ?></title>
 
 <script>
-var ajaxurl = <?php echo wp_json_encode( admin_url( 'admin-ajax.php', 'relative' ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>,
+var ajaxurl = <?php echo WP_Functions_Functions::wp_json_encode( WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>,
 	pagenow = 'customize';
 </script>
 
@@ -193,18 +193,18 @@ if ( is_string( $additional_body_class ) && '' !== $additional_body_class ) {
 }
 ?>
 </head>
-<body class="<?php echo esc_attr( $body_class ); ?>">
+<body class="<?php echo WP_Formatting_Functions::esc_attr( $body_class ); ?>">
 <div class="wp-full-overlay expanded">
 	<form id="customize-controls" class="wrap wp-full-overlay-sidebar">
 		<div id="customize-header-actions" class="wp-full-overlay-header">
 			<?php
-			$compatible_wp  = is_wp_version_compatible( $wp_customize->theme()->get( 'RequiresWP' ) );
-			$compatible_php = is_php_version_compatible( $wp_customize->theme()->get( 'RequiresPHP' ) );
+			$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $wp_customize->theme()->get( 'RequiresWP' ) );
+			$compatible_php = WP_Functions_Functions::is_php_version_compatible( $wp_customize->theme()->get( 'RequiresPHP' ) );
 			?>
 			<?php if ( $compatible_wp && $compatible_php ) : ?>
 				<?php $save_text = $wp_customize->is_theme_active() ? __( 'Publish' ) : __( 'Activate &amp; Publish' ); ?>
 				<div id="customize-save-button-wrapper" class="customize-save-button-wrapper" >
-					<?php submit_button( $save_text, 'primary compact save', 'save', false ); ?>
+					<?php WP_Admin_Template_Functions::submit_button( $save_text, 'primary compact save', 'save', false ); ?>
 					<button id="publish-settings" class="publish-settings button-primary button-compact button dashicons dashicons-admin-generic" aria-label="<?php esc_attr_e( 'Publish Settings' ); ?>" aria-expanded="false" disabled></button>
 				</div>
 			<?php else : ?>
@@ -218,7 +218,7 @@ if ( is_string( $additional_body_class ) && '' !== $additional_body_class ) {
 				<span class="controls"><?php _e( 'Customize' ); ?></span>
 				<span class="preview"><?php echo esc_html_x( 'Preview', 'noun' ); ?></span>
 			</button>
-			<a class="customize-controls-close" href="<?php echo esc_url( $wp_customize->get_return_url() ); ?>">
+			<a class="customize-controls-close" href="<?php echo WP_Formatting_Functions::esc_url( $wp_customize->get_return_url() ); ?>">
 				<span class="screen-reader-text">
 					<?php
 					/* translators: Hidden accessibility text. */
@@ -239,12 +239,12 @@ if ( is_string( $additional_body_class ) && '' !== $additional_body_class ) {
 				<ul></ul>
 			</div>
 			<div class="wp-full-overlay-sidebar-content" tabindex="-1">
-				<div id="customize-info" class="accordion-section customize-info" data-block-theme="<?php echo (int) wp_is_block_theme(); ?>">
+				<div id="customize-info" class="accordion-section customize-info" data-block-theme="<?php echo (int) WP_Theme_Functions::wp_is_block_theme(); ?>">
 					<div class="accordion-section-title">
 						<h2 class="preview-notice">
 						<?php
 							/* translators: %s: The site/panel title in the Customizer. */
-							printf( __( 'You are customizing %s' ), '<strong class="panel-title site-title">' . get_bloginfo( 'name', 'display' ) . '</strong>' );
+							printf( __( 'You are customizing %s' ), '<strong class="panel-title site-title">' . WP_General_Template_Functions::get_bloginfo( 'name', 'display' ) . '</strong>' );
 						?>
 						</h2>
 						<button type="button" class="customize-help-toggle dashicons dashicons-editor-help" aria-expanded="false"><span class="screen-reader-text">
@@ -294,8 +294,8 @@ if ( is_string( $additional_body_class ) && '' !== $additional_body_class ) {
 							$class .= ' active';
 						}
 						?>
-						<button type="button" class="<?php echo esc_attr( $class ); ?>" aria-pressed="<?php echo $active ? 'true' : 'false'; ?>" data-device="<?php echo esc_attr( $device ); ?>">
-							<span class="devices__preview-label"><?php echo esc_html( $settings['label'] ); ?></span>
+						<button type="button" class="<?php echo WP_Formatting_Functions::esc_attr( $class ); ?>" aria-pressed="<?php echo $active ? 'true' : 'false'; ?>" data-device="<?php echo WP_Formatting_Functions::esc_attr( $device ); ?>">
+							<span class="devices__preview-label"><?php echo WP_Formatting_Functions::esc_html( $settings['label'] ); ?></span>
 						</button>
 					<?php endforeach; ?>
 				</div>

@@ -55,32 +55,32 @@ final class WP_Privacy_Policy_Content {
 	 */
 	public static function text_change_check() {
 
-		$policy_page_id = (int) get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 		// The site doesn't have a privacy policy.
 		if ( empty( $policy_page_id ) ) {
 			return false;
 		}
 
-		if ( ! current_user_can( 'edit_post', $policy_page_id ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $policy_page_id ) ) {
 			return false;
 		}
 
-		$old = (array) get_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
+		$old = (array) WP_Post_Functions::get_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
 
 		// Updates are not relevant if the user has not reviewed any suggestions yet.
 		if ( empty( $old ) ) {
 			return false;
 		}
 
-		$cached = get_option( '_wp_suggested_policy_text_has_changed' );
+		$cached = WP_Option_Functions::get_option( '_wp_suggested_policy_text_has_changed' );
 
 		/*
 		 * When this function is called before `admin_init`, `self::$policy_content`
 		 * has not been populated yet, so use the cached result from the last
 		 * execution instead.
 		 */
-		if ( ! did_action( 'admin_init' ) ) {
+		if ( ! WP_Plugin_Functions::did_action( 'admin_init' ) ) {
 			return 'changed' === $cached;
 		}
 
@@ -112,7 +112,7 @@ final class WP_Privacy_Policy_Content {
 			 * A plugin was activated or deactivated, or some policy text has changed.
 			 * Show a notice on the relevant screens to inform the admin.
 			 */
-			add_action( 'admin_notices', array( 'WP_Privacy_Policy_Content', 'policy_text_changed_notice' ) );
+			WP_Plugin_Functions::add_action( 'admin_notices', array( 'WP_Privacy_Policy_Content', 'policy_text_changed_notice' ) );
 			$state = 'changed';
 		} else {
 			$state = 'not-changed';
@@ -120,7 +120,7 @@ final class WP_Privacy_Policy_Content {
 
 		// Cache the result for use before `admin_init` (see above).
 		if ( $cached !== $state ) {
-			update_option( '_wp_suggested_policy_text_has_changed', $state, false );
+			WP_Option_Functions::update_option( '_wp_suggested_policy_text_has_changed', $state, false );
 		}
 
 		return 'changed' === $state;
@@ -132,7 +132,7 @@ final class WP_Privacy_Policy_Content {
 	 * @since 4.9.6
 	 */
 	public static function policy_text_changed_notice() {
-		$screen = get_current_screen()->id;
+		$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
 
 		if ( 'privacy' !== $screen ) {
 			return;
@@ -141,10 +141,10 @@ final class WP_Privacy_Policy_Content {
 		$privacy_message = sprintf(
 			/* translators: %s: Privacy Policy Guide URL. */
 			__( 'The suggested privacy policy text has changed. Please <a href="%s">review the guide</a> and update your privacy policy.' ),
-			esc_url( admin_url( 'privacy-policy-guide.php?tab=policyguide' ) )
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'privacy-policy-guide.php?tab=policyguide' ) )
 		);
 
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$privacy_message,
 			array(
 				'type'               => 'warning',
@@ -163,14 +163,14 @@ final class WP_Privacy_Policy_Content {
 	 * @param int $post_id The ID of the updated post.
 	 */
 	public static function _policy_page_updated( $post_id ) {
-		$policy_page_id = (int) get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 		if ( ! $policy_page_id || $policy_page_id !== (int) $post_id ) {
 			return;
 		}
 
 		// Remove updated|removed status.
-		$old          = (array) get_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
+		$old          = (array) WP_Post_Functions::get_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
 		$done         = array();
 		$update_cache = false;
 
@@ -195,10 +195,10 @@ final class WP_Privacy_Policy_Content {
 		}
 
 		if ( $update_cache ) {
-			delete_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
+			WP_Post_Functions::delete_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
 			// Update the cache.
 			foreach ( $done as $data ) {
-				add_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content', $data );
+				WP_Post_Functions::add_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content', $data );
 			}
 		}
 	}
@@ -213,7 +213,7 @@ final class WP_Privacy_Policy_Content {
 	 * @return array The privacy policy text/information added by core and plugins.
 	 */
 	public static function get_suggested_policy_text() {
-		$policy_page_id = (int) get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 		$checked        = array();
 		$time           = time();
 		$update_cache   = false;
@@ -221,7 +221,7 @@ final class WP_Privacy_Policy_Content {
 		$old            = array();
 
 		if ( $policy_page_id ) {
-			$old = (array) get_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
+			$old = (array) WP_Post_Functions::get_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
 		}
 
 		// Check for no-changes and updates.
@@ -291,10 +291,10 @@ final class WP_Privacy_Policy_Content {
 		}
 
 		if ( $update_cache && $policy_page_id ) {
-			delete_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
+			WP_Post_Functions::delete_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content' );
 			// Update the cache.
 			foreach ( $checked as $data ) {
-				add_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content', $data );
+				WP_Post_Functions::add_post_meta( $policy_page_id, '_wp_suggested_privacy_policy_content', $data );
 			}
 		}
 
@@ -315,23 +315,23 @@ final class WP_Privacy_Policy_Content {
 		if ( is_null( $post ) ) {
 			global $post;
 		} else {
-			$post = get_post( $post );
+			$post = WP_Post_Functions::get_post( $post );
 		}
 
 		if ( ! ( $post instanceof WP_Post ) ) {
 			return;
 		}
 
-		if ( ! current_user_can( 'manage_privacy_options' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'manage_privacy_options' ) ) {
 			return;
 		}
 
-		$current_screen = get_current_screen();
-		$policy_page_id = (int) get_option( 'wp_page_for_privacy_policy' );
+		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 		// If the privacy policy page has been deleted, reset the option and bail.
-		if ( $policy_page_id && ! get_post( $policy_page_id ) ) {
-			update_option( 'wp_page_for_privacy_policy', 0 );
+		if ( $policy_page_id && ! WP_Post_Functions::get_post( $policy_page_id ) ) {
+			WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', 0 );
 			return;
 		}
 
@@ -340,21 +340,21 @@ final class WP_Privacy_Policy_Content {
 		}
 
 		$message = __( 'Need help putting together your new Privacy Policy page? Check out the guide for recommendations on what content to include, along with policies suggested by your plugins and theme.' );
-		$url     = esc_url( admin_url( 'options-privacy.php?tab=policyguide' ) );
+		$url     = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-privacy.php?tab=policyguide' ) );
 		$label   = __( 'View Privacy Policy Guide.' );
 
-		if ( get_current_screen()->is_block_editor() ) {
-			wp_enqueue_script( 'wp-notices' );
+		if ( WP_Admin_Screen_Functions::get_current_screen()->is_block_editor() ) {
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-notices' );
 			$action = array(
 				'url'   => $url,
 				'label' => $label,
 			);
-			wp_add_inline_script(
+			WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 				'wp-notices',
 				sprintf(
 					'wp.data.dispatch( "core/notices" ).createWarningNotice( "%s", { actions: [ %s ], isDismissible: false } )',
 					$message,
-					wp_json_encode( $action, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+					WP_Functions_Functions::wp_json_encode( $action, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 				),
 				'after'
 			);
@@ -366,7 +366,7 @@ final class WP_Privacy_Policy_Content {
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
 			);
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$message,
 				array(
 					'type'               => 'warning',
@@ -394,13 +394,13 @@ final class WP_Privacy_Policy_Content {
 			$removed = '';
 			if ( ! empty( $section['removed'] ) ) {
 				$badge_class = ' red';
-				$date        = date_i18n( $date_format, $section['removed'] );
+				$date        = WP_Functions_Functions::date_i18n( $date_format, $section['removed'] );
 				/* translators: %s: Date of plugin deactivation. */
 				$badge_title = sprintf( __( 'Removed %s.' ), $date );
 
 				/* translators: %s: Date of plugin deactivation. */
 				$removed = sprintf( __( 'You deactivated this plugin on %s and may no longer need this policy.' ), $date );
-				$removed = wp_get_admin_notice(
+				$removed = WP_Functions_Functions::wp_get_admin_notice(
 					$removed,
 					array(
 						'type'               => 'info',
@@ -409,12 +409,12 @@ final class WP_Privacy_Policy_Content {
 				);
 			} elseif ( ! empty( $section['updated'] ) ) {
 				$badge_class = ' blue';
-				$date        = date_i18n( $date_format, $section['updated'] );
+				$date        = WP_Functions_Functions::date_i18n( $date_format, $section['updated'] );
 				/* translators: %s: Date of privacy policy text update. */
 				$badge_title = sprintf( __( 'Updated %s.' ), $date );
 			}
 
-			$plugin_name = esc_html( $section['plugin_name'] );
+			$plugin_name = WP_Formatting_Functions::esc_html( $section['plugin_name'] );
 			?>
 			<h4 class="privacy-settings-accordion-heading">
 				<button aria-expanded="false" class="privacy-settings-accordion-trigger" aria-controls="privacy-settings-accordion-block-<?php echo $i; ?>" type="button">
@@ -481,7 +481,7 @@ final class WP_Privacy_Policy_Content {
 			$strings[] = '<p class="privacy-policy-tutorial">' . __( 'The amount of information you may be required to show will vary depending on your local or national business regulations. You may, for example, be required to display a physical address, a registered address, or your company registration number.' ) . '</p>';
 		} else {
 			/* translators: Default privacy policy text. %s: Site URL. */
-			$strings[] = '<p>' . $suggested_text . sprintf( __( 'Our website address is: %s.' ), get_bloginfo( 'url', 'display' ) ) . '</p>';
+			$strings[] = '<p>' . $suggested_text . sprintf( __( 'Our website address is: %s.' ), WP_General_Template_Functions::get_bloginfo( 'url', 'display' ) ) . '</p>';
 		}
 
 		if ( $description ) {
@@ -692,7 +692,7 @@ final class WP_Privacy_Policy_Content {
 		 * @param bool     $description Whether policy descriptions should be included.
 		 * @param bool     $blocks      Whether the content should be formatted for the block editor.
 		 */
-		return apply_filters_deprecated(
+		return WP_Plugin_Functions::apply_filters_deprecated(
 			'wp_get_default_privacy_policy_content',
 			array( $content, $strings, $description, $blocks ),
 			'5.7.0',
@@ -707,6 +707,6 @@ final class WP_Privacy_Policy_Content {
 	 */
 	public static function add_suggested_content() {
 		$content = self::get_default_content( false, false );
-		wp_add_privacy_policy_content( __( 'WordPress' ), $content );
+		WP_Admin_Plugin_Functions::wp_add_privacy_policy_content( __( 'WordPress' ), $content );
 	}
 }

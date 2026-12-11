@@ -11,7 +11,7 @@ class WP_Admin_Theme_Install_Functions {
 		global $wp_list_table;
 
 		if ( ! isset( $wp_list_table ) ) {
-			$wp_list_table = _get_list_table( 'WP_Theme_Install_List_Table' );
+			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
 		$wp_list_table->prepare_items();
 		$wp_list_table->display();
@@ -21,48 +21,48 @@ class WP_Admin_Theme_Install_Functions {
 	public static function install_theme_information() {
 		global $wp_list_table;
 
-		$theme = themes_api( 'theme_information', array( 'slug' => wp_unslash( $_REQUEST['theme'] ) ) );
+		$theme = WP_Admin_Theme_Functions::themes_api( 'theme_information', array( 'slug' => WP_Formatting_Functions::wp_unslash( $_REQUEST['theme'] ) ) );
 
-		if ( is_wp_error( $theme ) ) {
-			wp_die( $theme );
+		if ( WP_Load_Functions::is_wp_error( $theme ) ) {
+			WP_Functions_Functions::wp_die( $theme );
 		}
 
-		iframe_header( __( 'Theme Installation' ) );
+		WP_Admin_Template_Functions::iframe_header( __( 'Theme Installation' ) );
 		if ( ! isset( $wp_list_table ) ) {
-			$wp_list_table = _get_list_table( 'WP_Theme_Install_List_Table' );
+			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
 		$wp_list_table->theme_installer_single( $theme );
-		iframe_footer();
+		WP_Admin_Template_Functions::iframe_footer();
 		exit;
 	}
 
 	/** @see install_themes_feature_list() */
 	public static function install_themes_feature_list() {
-		_deprecated_function( 'install_themes_feature_list', '3.1.0', 'get_theme_feature_list()' );
+		WP_Functions_Functions::_deprecated_function( 'install_themes_feature_list', '3.1.0', 'get_theme_feature_list()' );
 
-		$cache = get_transient( 'wporg_theme_feature_list' );
+		$cache = WP_Option_Functions::get_transient( 'wporg_theme_feature_list' );
 		if ( ! $cache ) {
-			set_transient( 'wporg_theme_feature_list', array(), 3 * HOUR_IN_SECONDS );
+			WP_Option_Functions::set_transient( 'wporg_theme_feature_list', array(), 3 * HOUR_IN_SECONDS );
 		}
 
 		if ( $cache ) {
 			return $cache;
 		}
 
-		$feature_list = themes_api( 'feature_list', array() );
-		if ( is_wp_error( $feature_list ) ) {
+		$feature_list = WP_Admin_Theme_Functions::themes_api( 'feature_list', array() );
+		if ( WP_Load_Functions::is_wp_error( $feature_list ) ) {
 			return array();
 		}
 
-		set_transient( 'wporg_theme_feature_list', $feature_list, 3 * HOUR_IN_SECONDS );
+		WP_Option_Functions::set_transient( 'wporg_theme_feature_list', $feature_list, 3 * HOUR_IN_SECONDS );
 
 		return $feature_list;
 	}
 
 	/** @see install_theme_search_form() */
 	public static function install_theme_search_form( $type_selector = true ) {
-		$type = isset( $_REQUEST['type'] ) ? wp_unslash( $_REQUEST['type'] ) : 'term';
-		$term = isset( $_REQUEST['s'] ) ? wp_unslash( $_REQUEST['s'] ) : '';
+		$type = isset( $_REQUEST['type'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['type'] ) : 'term';
+		$term = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) : '';
 		if ( ! $type_selector ) {
 			echo '<p class="install-help">' . __( 'Search for themes by keyword.' ) . '</p>';
 		}
@@ -77,9 +77,9 @@ class WP_Admin_Theme_Install_Functions {
 			?>
 	</label>
 	<select	name="type" id="typeselector">
-	<option value="term" <?php selected( 'term', $type ); ?>><?php _e( 'Keyword' ); ?></option>
-	<option value="author" <?php selected( 'author', $type ); ?>><?php _e( 'Author' ); ?></option>
-	<option value="tag" <?php selected( 'tag', $type ); ?>><?php _ex( 'Tag', 'Theme Installer' ); ?></option>
+	<option value="term" <?php WP_General_Template_Functions::selected( 'term', $type ); ?>><?php _e( 'Keyword' ); ?></option>
+	<option value="author" <?php WP_General_Template_Functions::selected( 'author', $type ); ?>><?php _e( 'Author' ); ?></option>
+	<option value="tag" <?php WP_General_Template_Functions::selected( 'tag', $type ); ?>><?php _ex( 'Tag', 'Theme Installer' ); ?></option>
 	</select>
 	<label class="screen-reader-text" for="s">
 		<?php
@@ -107,15 +107,15 @@ class WP_Admin_Theme_Install_Functions {
 			?>
 	</label>
 	<?php endif; ?>
-	<input type="search" name="s" id="s" size="30" value="<?php echo esc_attr( $term ); ?>" autofocus="autofocus" />
-	<?php submit_button( __( 'Search' ), '', 'search', false ); ?>
+	<input type="search" name="s" id="s" size="30" value="<?php echo WP_Formatting_Functions::esc_attr( $term ); ?>" autofocus="autofocus" />
+	<?php WP_Admin_Template_Functions::submit_button( __( 'Search' ), '', 'search', false ); ?>
 </form>
 	<?php
 	}
 
 	/** @see install_themes_dashboard() */
 	public static function install_themes_dashboard() {
-		install_theme_search_form( false );
+		WP_Admin_Theme_Install_Functions::install_theme_search_form( false );
 		?>
 <h4><?php _e( 'Feature Filter' ); ?></h4>
 <p class="install-help"><?php _e( 'Find a theme based on specific features.' ); ?></p>
@@ -123,17 +123,17 @@ class WP_Admin_Theme_Install_Functions {
 <form method="get">
 	<input type="hidden" name="tab" value="search" />
 	<?php
-		$feature_list = get_theme_feature_list();
+		$feature_list = WP_Admin_Theme_Functions::get_theme_feature_list();
 		echo '<div class="feature-filter">';
 
 		foreach ( (array) $feature_list as $feature_name => $features ) {
-			$feature_name = esc_html( $feature_name );
+			$feature_name = WP_Formatting_Functions::esc_html( $feature_name );
 			echo '<div class="feature-name">' . $feature_name . '</div>';
 
 			echo '<ol class="feature-group">';
 			foreach ( $features as $feature => $feature_name ) {
-				$feature_name = esc_html( $feature_name );
-				$feature      = esc_attr( $feature );
+				$feature_name = WP_Formatting_Functions::esc_html( $feature_name );
+				$feature      = WP_Formatting_Functions::esc_attr( $feature );
 				?>
 
 <li>
@@ -150,7 +150,7 @@ class WP_Admin_Theme_Install_Functions {
 
 </div>
 <br class="clear" />
-	<?php submit_button( __( 'Find Themes' ), '', 'search' ); ?>
+	<?php WP_Admin_Template_Functions::submit_button( __( 'Find Themes' ), '', 'search' ); ?>
 </form>
 	<?php
 	}
@@ -159,8 +159,8 @@ class WP_Admin_Theme_Install_Functions {
 	public static function install_themes_upload() {
 		?>
 <p class="install-help"><?php _e( 'If you have a theme in a .zip format, you may install or update it by uploading it here.' ); ?></p>
-<form method="post" enctype="multipart/form-data" class="wp-upload-form" action="<?php echo esc_url( self_admin_url( 'update.php?action=upload-theme' ) ); ?>">
-	<?php wp_nonce_field( 'theme-upload' ); ?>
+<form method="post" enctype="multipart/form-data" class="wp-upload-form" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'update.php?action=upload-theme' ) ); ?>">
+	<?php WP_Functions_Functions::wp_nonce_field( 'theme-upload' ); ?>
 	<label class="screen-reader-text" for="themezip">
 		<?php
 			/* translators: Hidden accessibility text. */
@@ -168,17 +168,17 @@ class WP_Admin_Theme_Install_Functions {
 			?>
 	</label>
 	<input type="file" id="themezip" name="themezip" accept=".zip" />
-	<?php submit_button( _x( 'Install Now', 'theme' ), '', 'install-theme-submit', false ); ?>
+	<?php WP_Admin_Template_Functions::submit_button( _x( 'Install Now', 'theme' ), '', 'install-theme-submit', false ); ?>
 </form>
 	<?php
 	}
 
 	/** @see display_theme() */
 	public static function display_theme( $theme ) {
-		_deprecated_function( 'display_theme', '3.4.0' );
+		WP_Functions_Functions::_deprecated_function( 'display_theme', '3.4.0' );
 		global $wp_list_table;
 		if ( ! isset( $wp_list_table ) ) {
-			$wp_list_table = _get_list_table( 'WP_Theme_Install_List_Table' );
+			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
 		$wp_list_table->prepare_items();
 		$wp_list_table->single_row( $theme );

@@ -28,7 +28,7 @@ class WP_Admin_Options_Functions {
 	jQuery( function($) {
 		var $siteName = $( '#wp-admin-bar-site-name' ).children( 'a' ).first(),
 			$siteIconPreview = $('#site-icon-preview-site-title'),
-			homeURL = ( <?php echo wp_json_encode( get_home_url(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> || '' ).replace( /^(https?:\/\/)?(www\.)?/, '' );
+			homeURL = ( <?php echo WP_Functions_Functions::wp_json_encode( WP_Link_Template_Functions::get_home_url(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> || '' ).replace( /^(https?:\/\/)?(www\.)?/, '' );
 
 		$( '#blogname' ).on( 'input', function() {
 			var title = $.trim( $( this ).val() ) || homeURL,
@@ -117,7 +117,7 @@ class WP_Admin_Options_Functions {
 
 	/** @see options_reading_blog_charset() */
 	public static function options_reading_blog_charset() {
-		echo '<input name="blog_charset" type="text" id="blog_charset" value="' . esc_attr( get_option( 'blog_charset' ) ) . '" class="regular-text" />';
+		echo '<input name="blog_charset" type="text" id="blog_charset" value="' . WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( 'blog_charset' ) ) . '" class="regular-text" />';
 		echo '<p class="description">' . __( 'The <a href="https://wordpress.org/documentation/article/wordpress-glossary/#character-set">character encoding</a> of your site (UTF-8 is recommended)' ) . '</p>';
 	}
 

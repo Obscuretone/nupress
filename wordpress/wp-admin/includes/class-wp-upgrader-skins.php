@@ -8,7 +8,7 @@
  * @deprecated 4.7.0
  */
 
-_deprecated_file( basename( __FILE__ ), '4.7.0', 'class-wp-upgrader.php' );
+WP_Functions_Functions::_deprecated_file( basename( __FILE__ ), '4.7.0', 'class-wp-upgrader.php' );
 
 /** WP_Upgrader_Skin class */
 class_exists( 'WP_Upgrader_Skin' );

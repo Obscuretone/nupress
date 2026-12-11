@@ -38,7 +38,7 @@ function wp_get_db_schema( $scope = 'all', $blog_id = null ) {
 }
 
 // Populate for back compat.
-$wp_queries = wp_get_db_schema( 'all' );
+$wp_queries = WP_Admin_Schema_Functions::wp_get_db_schema( 'all' );
 
 /**
  * Create WordPress options and set the default values.

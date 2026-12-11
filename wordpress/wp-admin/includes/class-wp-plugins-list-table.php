@@ -59,18 +59,18 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 		$status = 'all';
 		if ( isset( $_REQUEST['plugin_status'] ) ) {
-			$status = sanitize_key( $_REQUEST['plugin_status'] );
+			$status = WP_Formatting_Functions::sanitize_key( $_REQUEST['plugin_status'] );
 		}
 
 		if ( isset( $_REQUEST['s'] ) ) {
-			$_SERVER['REQUEST_URI'] = add_query_arg( 's', wp_unslash( $_REQUEST['s'] ) );
+			$_SERVER['REQUEST_URI'] = WP_Functions_Functions::add_query_arg( 's', WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) );
 		}
 
 		$page = $this->get_pagenum();
 
-		$this->show_autoupdates = wp_is_auto_update_enabled_for_type( 'plugin' )
-			&& current_user_can( 'update_plugins' )
-			&& ( ! is_multisite() || $this->screen->in_admin( 'network' ) );
+		$this->show_autoupdates = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' )
+			&& WP_Capabilities_Functions::current_user_can( 'update_plugins' )
+			&& ( ! WP_Load_Functions::is_multisite() || $this->screen->in_admin( 'network' ) );
 	}
 
 	/**
@@ -94,7 +94,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return bool Whether the current user can activate plugins.
 	 */
 	public function ajax_user_can() {
-		return current_user_can( 'activate_plugins' );
+		return WP_Capabilities_Functions::current_user_can( 'activate_plugins' );
 	}
 
 	/**
@@ -113,8 +113,8 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	public function prepare_items() {
 		global $status, $plugins, $totals, $page, $orderby, $order, $s;
 
-		$orderby = ! empty( $_REQUEST['orderby'] ) ? sanitize_text_field( $_REQUEST['orderby'] ) : '';
-		$order   = ! empty( $_REQUEST['order'] ) ? sanitize_text_field( $_REQUEST['order'] ) : '';
+		$orderby = ! empty( $_REQUEST['orderby'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['orderby'] ) : '';
+		$order   = ! empty( $_REQUEST['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['order'] ) : '';
 
 		/**
 		 * Filters the full array of plugins to list in the Plugins list table.
@@ -125,7 +125,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		 *
 		 * @param array $all_plugins An array of plugins to display in the list table.
 		 */
-		$all_plugins = apply_filters( 'all_plugins', get_plugins() );
+		$all_plugins = apply_filters( 'all_plugins', WP_Admin_Plugin_Functions::get_plugins() );
 
 		$plugins = array(
 			'all'                => $all_plugins,
@@ -139,7 +139,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			'paused'             => array(),
 		);
 		if ( $this->show_autoupdates ) {
-			$auto_updates = (array) get_site_option( 'auto_update_plugins', array() );
+			$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_plugins', array() );
 
 			$plugins['auto-update-enabled']  = array();
 			$plugins['auto-update-disabled'] = array();
@@ -147,7 +147,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 		$screen = $this->screen;
 
-		if ( ! is_multisite() || ( $screen->in_admin( 'network' ) && current_user_can( 'manage_network_plugins' ) ) ) {
+		if ( ! WP_Load_Functions::is_multisite() || ( $screen->in_admin( 'network' ) && WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) ) {
 
 			/**
 			 * Filters whether to display the advanced plugins list table.
@@ -165,16 +165,16 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			 * @param string $type The plugin type. Accepts 'mustuse', 'dropins'.
 			 */
 			if ( apply_filters( 'show_advanced_plugins', true, 'mustuse' ) ) {
-				$plugins['mustuse'] = get_mu_plugins();
+				$plugins['mustuse'] = WP_Admin_Plugin_Functions::get_mu_plugins();
 			}
 
 			/** This action is documented in wp-admin/includes/class-wp-plugins-list-table.php */
 			if ( apply_filters( 'show_advanced_plugins', true, 'dropins' ) ) {
-				$plugins['dropins'] = get_dropins();
+				$plugins['dropins'] = WP_Admin_Plugin_Functions::get_dropins();
 			}
 
-			if ( current_user_can( 'update_plugins' ) ) {
-				$current = get_site_transient( 'update_plugins' );
+			if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
+				$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 				foreach ( (array) $plugins['all'] as $plugin_file => $plugin_data ) {
 					if ( isset( $current->response[ $plugin_file ] ) ) {
 						$plugins['all'][ $plugin_file ]['update'] = true;
@@ -185,7 +185,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		}
 
 		if ( ! $screen->in_admin( 'network' ) ) {
-			$show = current_user_can( 'manage_network_plugins' );
+			$show = WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' );
 			/**
 			 * Filters whether to display network-active plugins alongside plugins active for the current site.
 			 *
@@ -203,9 +203,9 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		}
 
 		if ( $screen->in_admin( 'network' ) ) {
-			$recently_activated = get_site_option( 'recently_activated', array() );
+			$recently_activated = WP_Option_Functions::get_site_option( 'recently_activated', array() );
 		} else {
-			$recently_activated = get_option( 'recently_activated', array() );
+			$recently_activated = WP_Option_Functions::get_option( 'recently_activated', array() );
 		}
 
 		foreach ( $recently_activated as $key => $time ) {
@@ -215,12 +215,12 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		}
 
 		if ( $screen->in_admin( 'network' ) ) {
-			update_site_option( 'recently_activated', $recently_activated );
+			WP_Option_Functions::update_site_option( 'recently_activated', $recently_activated );
 		} else {
-			update_option( 'recently_activated', $recently_activated, false );
+			WP_Option_Functions::update_option( 'recently_activated', $recently_activated, false );
 		}
 
-		$plugin_info = get_site_transient( 'update_plugins' );
+		$plugin_info = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
 		foreach ( (array) $plugins['all'] as $plugin_file => $plugin_data ) {
 			// Extra info if known. array_merge() ensures $plugin_data has precedence if keys collide.
@@ -252,9 +252,9 @@ class WP_Plugins_List_Table extends WP_List_Table {
 				'compatibility' => new stdClass(),
 			);
 
-			$filter_payload = (object) wp_parse_args( $plugin_data, $filter_payload );
+			$filter_payload = (object) WP_Functions_Functions::wp_parse_args( $plugin_data, $filter_payload );
 
-			$auto_update_forced = wp_is_auto_update_forced_for_item( 'plugin', null, $filter_payload );
+			$auto_update_forced = WP_Admin_Update_Functions::wp_is_auto_update_forced_for_item( 'plugin', null, $filter_payload );
 
 			if ( ! is_null( $auto_update_forced ) ) {
 				$plugin_data['auto-update-forced'] = $auto_update_forced;
@@ -267,7 +267,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			}
 
 			// Filter into individual sections.
-			if ( is_multisite() && ! $screen->in_admin( 'network' ) && is_network_only_plugin( $plugin_file ) && ! is_plugin_active( $plugin_file ) ) {
+			if ( WP_Load_Functions::is_multisite() && ! $screen->in_admin( 'network' ) && WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin_file ) && ! WP_Admin_Plugin_Functions::is_plugin_active( $plugin_file ) ) {
 				if ( $show_network_active ) {
 					// On the non-network screen, show inactive network-only plugins if allowed.
 					$plugins['inactive'][ $plugin_file ] = $plugin_data;
@@ -275,7 +275,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 					// On the non-network screen, filter out network-only plugins as long as they're not individually active.
 					unset( $plugins['all'][ $plugin_file ] );
 				}
-			} elseif ( ! $screen->in_admin( 'network' ) && is_plugin_active_for_network( $plugin_file ) ) {
+			} elseif ( ! $screen->in_admin( 'network' ) && WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin_file ) ) {
 				if ( $show_network_active ) {
 					// On the non-network screen, show network-active plugins if allowed.
 					$plugins['active'][ $plugin_file ] = $plugin_data;
@@ -283,15 +283,15 @@ class WP_Plugins_List_Table extends WP_List_Table {
 					// On the non-network screen, filter out network-active plugins.
 					unset( $plugins['all'][ $plugin_file ] );
 				}
-			} elseif ( ( ! $screen->in_admin( 'network' ) && is_plugin_active( $plugin_file ) )
-				|| ( $screen->in_admin( 'network' ) && is_plugin_active_for_network( $plugin_file ) ) ) {
+			} elseif ( ( ! $screen->in_admin( 'network' ) && WP_Admin_Plugin_Functions::is_plugin_active( $plugin_file ) )
+				|| ( $screen->in_admin( 'network' ) && WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin_file ) ) ) {
 				/*
 				 * On the non-network screen, populate the active list with plugins that are individually activated.
 				 * On the network admin screen, populate the active list with plugins that are network-activated.
 				 */
 				$plugins['active'][ $plugin_file ] = $plugin_data;
 
-				if ( ! $screen->in_admin( 'network' ) && is_plugin_paused( $plugin_file ) ) {
+				if ( ! $screen->in_admin( 'network' ) && WP_Admin_Plugin_Functions::is_plugin_paused( $plugin_file ) ) {
 					$plugins['paused'][ $plugin_file ] = $plugin_data;
 				}
 			} else {
@@ -343,7 +343,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		$this->items = array();
 		foreach ( $plugins[ $status ] as $plugin_file => $plugin_data ) {
 			// Translate, don't apply markup, sanitize HTML.
-			$this->items[ $plugin_file ] = _get_plugin_data_markup_translate( $plugin_file, $plugin_data, false, true );
+			$this->items[ $plugin_file ] = WP_Admin_Plugin_Functions::_get_plugin_data_markup_translate( $plugin_file, $plugin_data, false, true );
 		}
 
 		$total_this_page = $totals[ $status ];
@@ -353,12 +353,12 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			$js_plugins[ $key ] = array_keys( $list );
 		}
 
-		wp_localize_script(
+		WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 			'updates',
 			'_wpUpdatesItemCounts',
 			array(
 				'plugins' => $js_plugins,
-				'totals'  => wp_get_update_data(),
+				'totals'  => WP_Update_Functions::wp_get_update_data(),
 			)
 		);
 
@@ -450,14 +450,14 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		global $plugins;
 
 		if ( ! empty( $_REQUEST['s'] ) ) {
-			$s = esc_html( urldecode( wp_unslash( $_REQUEST['s'] ) ) );
+			$s = WP_Formatting_Functions::esc_html( urldecode( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) );
 
 			/* translators: %s: Plugin search term. */
 			printf( __( 'No plugins found for: %s.' ), '<strong>' . $s . '</strong>' );
 
 			// We assume that somebody who can install plugins in multisite is experienced enough to not need this helper link.
-			if ( ! is_multisite() && current_user_can( 'install_plugins' ) ) {
-				echo ' <a href="' . esc_url( admin_url( 'plugin-install.php?tab=search&s=' . urlencode( $s ) ) ) . '">' . __( 'Search for plugins in the WordPress Plugin Directory.' ) . '</a>';
+			if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
+				echo ' <a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'plugin-install.php?tab=search&s=' . urlencode( $s ) ) ) . '">' . __( 'Search for plugins in the WordPress Plugin Directory.' ) . '</a>';
 			}
 		} elseif ( ! empty( $plugins['all'] ) ) {
 			_e( 'No plugins found.' );
@@ -482,16 +482,16 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		$input_id = $input_id . '-search-input';
 
 		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			echo '<input type="hidden" name="orderby" value="' . esc_attr( $_REQUEST['orderby'] ) . '" />';
+			echo '<input type="hidden" name="orderby" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['orderby'] ) . '" />';
 		}
 		if ( ! empty( $_REQUEST['order'] ) ) {
-			echo '<input type="hidden" name="order" value="' . esc_attr( $_REQUEST['order'] ) . '" />';
+			echo '<input type="hidden" name="order" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['order'] ) . '" />';
 		}
 		?>
 		<p class="search-box">
-			<label for="<?php echo esc_attr( $input_id ); ?>"><?php echo $text; ?></label>
-			<input type="search" id="<?php echo esc_attr( $input_id ); ?>" class="wp-filter-search" name="s" value="<?php _admin_search_query(); ?>" />
-			<?php submit_button( $text, 'hide-if-js', '', false, array( 'id' => 'search-submit' ) ); ?>
+			<label for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>"><?php echo $text; ?></label>
+			<input type="search" id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" class="wp-filter-search" name="s" value="<?php WP_Admin_Template_Functions::_admin_search_query(); ?>" />
+			<?php WP_Admin_Template_Functions::submit_button( $text, 'hide-if-js', '', false, array( 'id' => 'search-submit' ) ); ?>
 		</p>
 		<?php
 	}
@@ -647,17 +647,17 @@ class WP_Plugins_List_Table extends WP_List_Table {
 					if ( empty( $text ) || ! is_string( $text ) ) {
 						$text = $type;
 					}
-					$text = esc_html( $text ) . ' ' . sprintf(
+					$text = WP_Formatting_Functions::esc_html( $text ) . ' ' . sprintf(
 						'<span class="count">(%s)</span>',
-						number_format_i18n( $count )
+						WP_Functions_Functions::number_format_i18n( $count )
 					);
 					break;
 			}
 
 			if ( 'search' !== $type ) {
 				$status_links[ $type ] = array(
-					'url'     => add_query_arg( 'plugin_status', $type, 'plugins.php' ),
-					'label'   => sprintf( $text, number_format_i18n( $count ) ),
+					'url'     => WP_Functions_Functions::add_query_arg( 'plugin_status', $type, 'plugins.php' ),
+					'label'   => sprintf( $text, WP_Functions_Functions::number_format_i18n( $count ) ),
 					'current' => $type === $status,
 				);
 			}
@@ -688,12 +688,12 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			$actions['deactivate-selected'] = $this->screen->in_admin( 'network' ) ? _x( 'Network Deactivate', 'plugin' ) : _x( 'Deactivate', 'plugin' );
 		}
 
-		if ( ! is_multisite() || $this->screen->in_admin( 'network' ) ) {
-			if ( current_user_can( 'update_plugins' ) ) {
+		if ( ! WP_Load_Functions::is_multisite() || $this->screen->in_admin( 'network' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
 				$actions['update-selected'] = __( 'Update' );
 			}
 
-			if ( current_user_can( 'delete_plugins' ) && ( 'active' !== $status ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) && ( 'active' !== $status ) ) {
 				$actions['delete-selected'] = __( 'Delete' );
 			}
 
@@ -749,7 +749,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		echo '<div class="alignleft actions">';
 
 		if ( 'recently_activated' === $status ) {
-			submit_button( __( 'Clear List' ), '', 'clear-recent-list', false );
+			WP_Admin_Template_Functions::submit_button( __( 'Clear List' ), '', 'clear-recent-list', false );
 		} elseif ( 'top' === $which && 'mustuse' === $status ) {
 			echo '<p>' . sprintf(
 				/* translators: %s: mu-plugins directory name. */
@@ -793,7 +793,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	public function display_rows() {
 		global $status;
 
-		if ( is_multisite() && ! $this->screen->in_admin( 'network' ) && in_array( $status, array( 'mustuse', 'dropins' ), true ) ) {
+		if ( WP_Load_Functions::is_multisite() && ! $this->screen->in_admin( 'network' ) && in_array( $status, array( 'mustuse', 'dropins' ), true ) ) {
 			return;
 		}
 
@@ -821,7 +821,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 		list( $plugin_file, $plugin_data ) = $item;
 
-		$plugin_slug    = $plugin_data['slug'] ?? sanitize_title( $plugin_data['Name'] );
+		$plugin_slug    = $plugin_data['slug'] ?? WP_Formatting_Functions::sanitize_title( $plugin_data['Name'] );
 		$plugin_id_attr = $plugin_slug;
 
 		// Ensure the ID attribute is unique.
@@ -851,8 +851,8 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		$requires_php = $plugin_data['RequiresPHP'] ?? null;
 		$requires_wp  = $plugin_data['RequiresWP'] ?? null;
 
-		$compatible_php = is_php_version_compatible( $requires_php );
-		$compatible_wp  = is_wp_version_compatible( $requires_wp );
+		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
+		$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requires_wp );
 
 		$has_dependents          = WP_Plugin_Dependencies::has_dependents( $plugin_file );
 		$has_active_dependents   = WP_Plugin_Dependencies::has_active_dependents( $plugin_file );
@@ -862,7 +862,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		if ( 'mustuse' === $context ) {
 			$is_active = true;
 		} elseif ( 'dropins' === $context ) {
-			$dropins     = _get_dropins();
+			$dropins     = WP_Admin_Plugin_Functions::_get_dropins();
 			$plugin_name = $plugin_file;
 
 			if ( $plugin_file !== $plugin_data['Name'] ) {
@@ -891,16 +891,16 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			}
 		} else {
 			if ( $screen->in_admin( 'network' ) ) {
-				$is_active = is_plugin_active_for_network( $plugin_file );
+				$is_active = WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin_file );
 			} else {
-				$is_active               = is_plugin_active( $plugin_file );
-				$restrict_network_active = ( is_multisite() && is_plugin_active_for_network( $plugin_file ) );
-				$restrict_network_only   = ( is_multisite() && is_network_only_plugin( $plugin_file ) && ! $is_active );
+				$is_active               = WP_Admin_Plugin_Functions::is_plugin_active( $plugin_file );
+				$restrict_network_active = ( WP_Load_Functions::is_multisite() && WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin_file ) );
+				$restrict_network_only   = ( WP_Load_Functions::is_multisite() && WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin_file ) && ! $is_active );
 			}
 
 			if ( $screen->in_admin( 'network' ) ) {
 				if ( $is_active ) {
-					if ( current_user_can( 'manage_network_plugins' ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
 						if ( $has_active_dependents ) {
 							$actions['deactivate'] = __( 'Network Deactivate' ) .
 								'<span class="screen-reader-text">' .
@@ -916,16 +916,16 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 							$actions['deactivate'] = sprintf(
 								'<a href="%s" id="deactivate-%s" aria-label="%s">%s</a>',
-								wp_nonce_url( $deactivate_url, 'deactivate-plugin_' . $plugin_file ),
-								esc_attr( $plugin_id_attr ),
+								WP_Functions_Functions::wp_nonce_url( $deactivate_url, 'deactivate-plugin_' . $plugin_file ),
+								WP_Formatting_Functions::esc_attr( $plugin_id_attr ),
 								/* translators: %s: Plugin name. */
-								esc_attr( sprintf( _x( 'Network Deactivate %s', 'plugin' ), $plugin_data['Name'] ) ),
+								WP_Formatting_Functions::esc_attr( sprintf( _x( 'Network Deactivate %s', 'plugin' ), $plugin_data['Name'] ) ),
 								_x( 'Network Deactivate', 'plugin' )
 							);
 						}
 					}
 				} else {
-					if ( current_user_can( 'manage_network_plugins' ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
 						if ( $compatible_php && $compatible_wp ) {
 							if ( $has_unmet_dependencies ) {
 								$actions['activate'] = _x( 'Network Activate', 'plugin' ) .
@@ -941,10 +941,10 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 								$actions['activate'] = sprintf(
 									'<a href="%s" id="activate-%s" class="edit" aria-label="%s">%s</a>',
-									wp_nonce_url( $activate_url, 'activate-plugin_' . $plugin_file ),
-									esc_attr( $plugin_id_attr ),
+									WP_Functions_Functions::wp_nonce_url( $activate_url, 'activate-plugin_' . $plugin_file ),
+									WP_Formatting_Functions::esc_attr( $plugin_id_attr ),
 									/* translators: %s: Plugin name. */
-									esc_attr( sprintf( _x( 'Network Activate %s', 'plugin' ), $plugin_data['Name'] ) ),
+									WP_Formatting_Functions::esc_attr( sprintf( _x( 'Network Activate %s', 'plugin' ), $plugin_data['Name'] ) ),
 									_x( 'Network Activate', 'plugin' )
 								);
 							}
@@ -956,7 +956,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 						}
 					}
 
-					if ( current_user_can( 'delete_plugins' ) && ! is_plugin_active( $plugin_file ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) && ! WP_Admin_Plugin_Functions::is_plugin_active( $plugin_file ) ) {
 						if ( $has_dependents && ! $has_circular_dependency ) {
 							$actions['delete'] = __( 'Delete' ) .
 								'<span class="screen-reader-text">' .
@@ -971,10 +971,10 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 							$actions['delete'] = sprintf(
 								'<a href="%s" id="delete-%s" class="delete" aria-label="%s">%s</a>',
-								wp_nonce_url( $delete_url, 'bulk-plugins' ),
-								esc_attr( $plugin_id_attr ),
+								WP_Functions_Functions::wp_nonce_url( $delete_url, 'bulk-plugins' ),
+								WP_Formatting_Functions::esc_attr( $plugin_id_attr ),
 								/* translators: %s: Plugin name. */
-								esc_attr( sprintf( _x( 'Delete %s', 'plugin' ), $plugin_data['Name'] ) ),
+								WP_Formatting_Functions::esc_attr( sprintf( _x( 'Delete %s', 'plugin' ), $plugin_data['Name'] ) ),
 								__( 'Delete' )
 							);
 						}
@@ -990,7 +990,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 						'network_only' => __( 'Network Only' ),
 					);
 				} elseif ( $is_active ) {
-					if ( current_user_can( 'deactivate_plugin', $plugin_file ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( 'deactivate_plugin', $plugin_file ) ) {
 						if ( $has_active_dependents ) {
 							$actions['deactivate'] = __( 'Deactivate' ) .
 								'<span class="screen-reader-text">' .
@@ -1005,16 +1005,16 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 							$actions['deactivate'] = sprintf(
 								'<a href="%s" id="deactivate-%s" aria-label="%s">%s</a>',
-								wp_nonce_url( $deactivate_url, 'deactivate-plugin_' . $plugin_file ),
-								esc_attr( $plugin_id_attr ),
+								WP_Functions_Functions::wp_nonce_url( $deactivate_url, 'deactivate-plugin_' . $plugin_file ),
+								WP_Formatting_Functions::esc_attr( $plugin_id_attr ),
 								/* translators: %s: Plugin name. */
-								esc_attr( sprintf( _x( 'Deactivate %s', 'plugin' ), $plugin_data['Name'] ) ),
+								WP_Formatting_Functions::esc_attr( sprintf( _x( 'Deactivate %s', 'plugin' ), $plugin_data['Name'] ) ),
 								__( 'Deactivate' )
 							);
 						}
 					}
 
-					if ( current_user_can( 'resume_plugin', $plugin_file ) && is_plugin_paused( $plugin_file ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( 'resume_plugin', $plugin_file ) && WP_Admin_Plugin_Functions::is_plugin_paused( $plugin_file ) ) {
 						$resume_url = 'plugins.php?action=resume' .
 							'&amp;plugin=' . urlencode( $plugin_file ) .
 							'&amp;plugin_status=' . $context .
@@ -1023,15 +1023,15 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 						$actions['resume'] = sprintf(
 							'<a href="%s" id="resume-%s" class="resume-link" aria-label="%s">%s</a>',
-							wp_nonce_url( $resume_url, 'resume-plugin_' . $plugin_file ),
-							esc_attr( $plugin_id_attr ),
+							WP_Functions_Functions::wp_nonce_url( $resume_url, 'resume-plugin_' . $plugin_file ),
+							WP_Formatting_Functions::esc_attr( $plugin_id_attr ),
 							/* translators: %s: Plugin name. */
-							esc_attr( sprintf( _x( 'Resume %s', 'plugin' ), $plugin_data['Name'] ) ),
+							WP_Formatting_Functions::esc_attr( sprintf( _x( 'Resume %s', 'plugin' ), $plugin_data['Name'] ) ),
 							__( 'Resume' )
 						);
 					}
 				} else {
-					if ( current_user_can( 'activate_plugin', $plugin_file ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin_file ) ) {
 						if ( $compatible_php && $compatible_wp ) {
 							if ( $has_unmet_dependencies ) {
 								$actions['activate'] = _x( 'Activate', 'plugin' ) .
@@ -1047,10 +1047,10 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 								$actions['activate'] = sprintf(
 									'<a href="%s" id="activate-%s" class="edit" aria-label="%s">%s</a>',
-									wp_nonce_url( $activate_url, 'activate-plugin_' . $plugin_file ),
-									esc_attr( $plugin_id_attr ),
+									WP_Functions_Functions::wp_nonce_url( $activate_url, 'activate-plugin_' . $plugin_file ),
+									WP_Formatting_Functions::esc_attr( $plugin_id_attr ),
 									/* translators: %s: Plugin name. */
-									esc_attr( sprintf( _x( 'Activate %s', 'plugin' ), $plugin_data['Name'] ) ),
+									WP_Formatting_Functions::esc_attr( sprintf( _x( 'Activate %s', 'plugin' ), $plugin_data['Name'] ) ),
 									_x( 'Activate', 'plugin' )
 								);
 							}
@@ -1062,7 +1062,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 						}
 					}
 
-					if ( ! is_multisite() && current_user_can( 'delete_plugins' ) ) {
+					if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) ) {
 						if ( $has_dependents && ! $has_circular_dependency ) {
 							$actions['delete'] = __( 'Delete' ) .
 								'<span class="screen-reader-text">' .
@@ -1077,10 +1077,10 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 							$actions['delete'] = sprintf(
 								'<a href="%s" id="delete-%s" class="delete" aria-label="%s">%s</a>',
-								wp_nonce_url( $delete_url, 'bulk-plugins' ),
-								esc_attr( $plugin_id_attr ),
+								WP_Functions_Functions::wp_nonce_url( $delete_url, 'bulk-plugins' ),
+								WP_Formatting_Functions::esc_attr( $plugin_id_attr ),
 								/* translators: %s: Plugin name. */
-								esc_attr( sprintf( _x( 'Delete %s', 'plugin' ), $plugin_data['Name'] ) ),
+								WP_Formatting_Functions::esc_attr( sprintf( _x( 'Delete %s', 'plugin' ), $plugin_data['Name'] ) ),
 								__( 'Delete' )
 							);
 						}
@@ -1199,7 +1199,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 				$checkbox_id,
 				/* translators: Hidden accessibility text. %s: Plugin name. */
 				sprintf( __( 'Select %s' ), $plugin_data['Name'] ),
-				esc_attr( $plugin_file )
+				WP_Formatting_Functions::esc_attr( $plugin_file )
 			);
 		}
 
@@ -1217,26 +1217,26 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			$class .= ' update';
 		}
 
-		$paused = ! $screen->in_admin( 'network' ) && is_plugin_paused( $plugin_file );
+		$paused = ! $screen->in_admin( 'network' ) && WP_Admin_Plugin_Functions::is_plugin_paused( $plugin_file );
 
 		if ( $paused ) {
 			$class .= ' paused';
 		}
 
-		if ( is_uninstallable_plugin( $plugin_file ) ) {
+		if ( WP_Admin_Plugin_Functions::is_uninstallable_plugin( $plugin_file ) ) {
 			$class .= ' is-uninstallable';
 		}
 
 		printf(
 			'<tr class="%s" data-slug="%s" data-plugin="%s">',
-			esc_attr( $class ),
-			esc_attr( $plugin_slug ),
-			esc_attr( $plugin_file )
+			WP_Formatting_Functions::esc_attr( $class ),
+			WP_Formatting_Functions::esc_attr( $plugin_slug ),
+			WP_Formatting_Functions::esc_attr( $plugin_file )
 		);
 
 		list( $columns, $hidden, $sortable, $primary ) = $this->get_column_info();
 
-		$auto_updates = (array) get_site_option( 'auto_update_plugins', array() );
+		$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_plugins', array() );
 
 		foreach ( $columns as $column_name => $column_display_name ) {
 			$extra_classes = '';
@@ -1249,7 +1249,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 					echo "<td class='check-column'>$checkbox</td>";
 					break;
 				case 'name':
-					echo "<th scope='row' class='plugin-title column-primary' aria-label='" . esc_attr( $plugin_name ) . "'><strong>$plugin_name</strong>";
+					echo "<th scope='row' class='plugin-title column-primary' aria-label='" . WP_Formatting_Functions::esc_attr( $plugin_name ) . "'><strong>$plugin_name</strong>";
 					echo $this->row_actions( $actions, true );
 					echo '</th>';
 					break;
@@ -1279,18 +1279,18 @@ class WP_Plugins_List_Table extends WP_List_Table {
 					}
 
 					// Details link using API info, if available.
-					if ( isset( $plugin_data['slug'] ) && current_user_can( 'install_plugins' ) ) {
+					if ( isset( $plugin_data['slug'] ) && WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 						$plugin_meta[] = sprintf(
 							'<a href="%s" class="thickbox open-plugin-details-modal" aria-label="%s" data-title="%s">%s</a>',
-							esc_url(
-								network_admin_url(
+							WP_Formatting_Functions::esc_url(
+								WP_Link_Template_Functions::network_admin_url(
 									'plugin-install.php?tab=plugin-information&plugin=' . $plugin_data['slug'] .
 									'&TB_iframe=true&width=600&height=550'
 								)
 							),
 							/* translators: %s: Plugin name. */
-							esc_attr( sprintf( __( 'More information about %s' ), $plugin_name ) ),
-							esc_attr( $plugin_name ),
+							WP_Formatting_Functions::esc_attr( sprintf( __( 'More information about %s' ), $plugin_name ) ),
+							WP_Formatting_Functions::esc_attr( $plugin_name ),
 							__( 'View details' )
 						);
 					} elseif ( ! empty( $plugin_data['PluginURI'] ) ) {
@@ -1299,8 +1299,8 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 						$plugin_meta[] = sprintf(
 							'<a href="%s" aria-label="%s">%s</a>',
-							esc_url( $plugin_data['PluginURI'] ),
-							esc_attr( $aria_label ),
+							WP_Formatting_Functions::esc_url( $plugin_data['PluginURI'] ),
+							WP_Formatting_Functions::esc_attr( $aria_label ),
 							__( 'Visit plugin site' )
 						);
 					}
@@ -1380,10 +1380,10 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 						printf( '<p><span class="dashicons dashicons-warning"></span> <strong>%s</strong></p>', $notice_text );
 
-						$error = wp_get_plugin_error( $plugin_file );
+						$error = WP_Admin_Plugin_Functions::wp_get_plugin_error( $plugin_file );
 
 						if ( false !== $error ) {
-							printf( '<div class="error-display"><p>%s</p></div>', wp_get_extension_error_description( $error ) );
+							printf( '<div class="error-display"><p>%s</p></div>', WP_Error_Protection_Functions::wp_get_extension_error_description( $error ) );
 						}
 					}
 
@@ -1428,14 +1428,14 @@ class WP_Plugins_List_Table extends WP_List_Table {
 						'plugin_status' => $status,
 					);
 
-					$url = add_query_arg( $query_args, 'plugins.php' );
+					$url = WP_Functions_Functions::add_query_arg( $query_args, 'plugins.php' );
 
 					if ( 'unavailable' === $action ) {
 						$html[] = '<span class="label">' . $text . '</span>';
 					} else {
 						$html[] = sprintf(
 							'<a href="%s" class="toggle-auto-update aria-button-if-js" data-wp-action="%s">',
-							wp_nonce_url( $url, 'updates' ),
+							WP_Functions_Functions::wp_nonce_url( $url, 'updates' ),
 							$action
 						);
 
@@ -1446,7 +1446,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 
 					if ( ! empty( $plugin_data['update'] ) ) {
 						if ( null === $this->auto_update_message ) {
-							$this->auto_update_message = wp_get_auto_update_message( 'plugin' );
+							$this->auto_update_message = WP_Admin_Update_Functions::wp_get_auto_update_message( 'plugin' );
 						}
 
 						$html[] = sprintf(
@@ -1473,7 +1473,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 					 */
 					echo apply_filters( 'plugin_auto_update_setting_html', $html, $plugin_file, $plugin_data );
 
-					wp_admin_notice(
+					WP_Functions_Functions::wp_admin_notice(
 						'',
 						array(
 							'type'               => 'error',
@@ -1511,56 +1511,56 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		if ( ! $compatible_php || ! $compatible_wp ) {
 			printf(
 				'<tr class="plugin-update-tr"><td colspan="%s" class="plugin-update colspanchange">',
-				esc_attr( $this->get_column_count() )
+				WP_Formatting_Functions::esc_attr( $this->get_column_count() )
 			);
 
 			$incompatible_message = '';
 			if ( ! $compatible_php && ! $compatible_wp ) {
 				$incompatible_message .= __( 'This plugin does not work with your versions of WordPress and PHP.' );
-				if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 					$incompatible_message .= sprintf(
 						/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
 						' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
-						self_admin_url( 'update-core.php' ),
-						esc_url( wp_get_update_php_url() )
+						WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
+						WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 					);
-					$incompatible_message .= wp_update_php_annotation( '</p><p><em>', '</em>', false );
-				} elseif ( current_user_can( 'update_core' ) ) {
+					$incompatible_message .= WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>', false );
+				} elseif ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 					$incompatible_message .= sprintf(
 						/* translators: %s: URL to WordPress Updates screen. */
 						' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-						self_admin_url( 'update-core.php' )
+						WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 					);
-				} elseif ( current_user_can( 'update_php' ) ) {
+				} elseif ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 					$incompatible_message .= sprintf(
 						/* translators: %s: URL to Update PHP page. */
 						' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-						esc_url( wp_get_update_php_url() )
+						WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 					);
-					$incompatible_message .= wp_update_php_annotation( '</p><p><em>', '</em>', false );
+					$incompatible_message .= WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>', false );
 				}
 			} elseif ( ! $compatible_wp ) {
 				$incompatible_message .= __( 'This plugin does not work with your version of WordPress.' );
-				if ( current_user_can( 'update_core' ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 					$incompatible_message .= sprintf(
 						/* translators: %s: URL to WordPress Updates screen. */
 						' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-						self_admin_url( 'update-core.php' )
+						WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 					);
 				}
 			} elseif ( ! $compatible_php ) {
 				$incompatible_message .= __( 'This plugin does not work with your version of PHP.' );
-				if ( current_user_can( 'update_php' ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 					$incompatible_message .= sprintf(
 						/* translators: %s: URL to Update PHP page. */
 						' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-						esc_url( wp_get_update_php_url() )
+						WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 					);
-					$incompatible_message .= wp_update_php_annotation( '</p><p><em>', '</em>', false );
+					$incompatible_message .= WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>', false );
 				}
 			}
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$incompatible_message,
 				array(
 					'type'               => 'error',
@@ -1639,26 +1639,26 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		$dependency_note = '';
 
 		if ( $this->screen->in_admin( 'network' ) ) {
-			$is_network_active = is_plugin_active_for_network( $dependency );
+			$is_network_active = WP_Admin_Plugin_Functions::is_plugin_active_for_network( $dependency );
 
-			if ( $is_network_active && current_user_can( 'manage_network_plugins' ) && WP_Plugin_Dependencies::has_active_dependents( $dependency ) ) {
+			if ( $is_network_active && WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) && WP_Plugin_Dependencies::has_active_dependents( $dependency ) ) {
 				$dependency_note = __( 'Note: This plugin cannot be deactivated until the plugins that require it are deactivated.' );
-			} elseif ( ! $is_network_active && ! is_plugin_active( $dependency ) && current_user_can( 'delete_plugins' ) && ! WP_Plugin_Dependencies::has_circular_dependency( $dependency ) ) {
+			} elseif ( ! $is_network_active && ! WP_Admin_Plugin_Functions::is_plugin_active( $dependency ) && WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) && ! WP_Plugin_Dependencies::has_circular_dependency( $dependency ) ) {
 				$dependency_note = __( 'Note: This plugin cannot be deleted until the plugins that require it are deleted.' );
 			}
 		} else {
-			$is_active = is_plugin_active( $dependency );
+			$is_active = WP_Admin_Plugin_Functions::is_plugin_active( $dependency );
 
-			if ( $is_active && ! is_plugin_active_for_network( $dependency ) && current_user_can( 'deactivate_plugin', $dependency ) && WP_Plugin_Dependencies::has_active_dependents( $dependency ) ) {
+			if ( $is_active && ! WP_Admin_Plugin_Functions::is_plugin_active_for_network( $dependency ) && WP_Capabilities_Functions::current_user_can( 'deactivate_plugin', $dependency ) && WP_Plugin_Dependencies::has_active_dependents( $dependency ) ) {
 				$dependency_note = __( 'Note: This plugin cannot be deactivated until the plugins that require it are deactivated.' );
-			} elseif ( ! $is_active && ! is_multisite() && current_user_can( 'delete_plugins' ) && ! WP_Plugin_Dependencies::has_circular_dependency( $dependency ) ) {
+			} elseif ( ! $is_active && ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) && ! WP_Plugin_Dependencies::has_circular_dependency( $dependency ) ) {
 				$dependency_note = __( 'Note: This plugin cannot be deleted until the plugins that require it are deleted.' );
 			}
 		}
 
 		$dependency_notice = '';
 		if ( '' !== $dependency_note ) {
-			$dependency_notice = wp_get_admin_notice(
+			$dependency_notice = WP_Functions_Functions::wp_get_admin_notice(
 				$dependency_note,
 				array(
 					'type'               => 'warning',
@@ -1667,7 +1667,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			);
 		}
 
-		$comma       = wp_get_list_item_separator();
+		$comma       = WP_L10n_Functions::wp_get_list_item_separator();
 		$required_by = sprintf(
 			/* translators: %s: List of dependencies. */
 			__( '<strong>Required by:</strong> %s' ),
@@ -1700,8 +1700,8 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			$links[] = $this->get_dependency_view_details_link( $name, $slug );
 		}
 
-		$is_active = is_multisite() ? is_plugin_active_for_network( $dependent ) : is_plugin_active( $dependent );
-		$comma     = wp_get_list_item_separator();
+		$is_active = WP_Load_Functions::is_multisite() ? WP_Admin_Plugin_Functions::is_plugin_active_for_network( $dependent ) : WP_Admin_Plugin_Functions::is_plugin_active( $dependent );
+		$comma     = WP_L10n_Functions::wp_get_list_item_separator();
 		$requires  = sprintf(
 			/* translators: %s: List of dependency names. */
 			__( '<strong>Requires:</strong> %s' ),
@@ -1716,7 +1716,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			} else {
 				$error_message = __( 'This plugin cannot be activated because required plugins are missing or inactive.' );
 			}
-			$notice = wp_get_admin_notice(
+			$notice = WP_Functions_Functions::wp_get_admin_notice(
 				$error_message,
 				array(
 					'type'               => 'error',
@@ -1765,7 +1765,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return string A 'View details' link for the plugin.
 	 */
 	protected function get_view_details_link( $name, $slug ) {
-		$url = add_query_arg(
+		$url = WP_Functions_Functions::add_query_arg(
 			array(
 				'tab'       => 'plugin-information',
 				'plugin'    => $slug,
@@ -1773,17 +1773,17 @@ class WP_Plugins_List_Table extends WP_List_Table {
 				'width'     => '600',
 				'height'    => '550',
 			),
-			network_admin_url( 'plugin-install.php' )
+			WP_Link_Template_Functions::network_admin_url( 'plugin-install.php' )
 		);
 
-		$name_attr = esc_attr( $name );
+		$name_attr = WP_Formatting_Functions::esc_attr( $name );
 		return sprintf(
 			"<a href='%s' class='thickbox open-plugin-details-modal' aria-label='%s' data-title='%s'>%s</a>",
-			esc_url( $url ),
+			WP_Formatting_Functions::esc_url( $url ),
 			/* translators: %s: Plugin name. */
 			sprintf( __( 'More information about %s' ), $name_attr ),
 			$name_attr,
-			esc_html( $name )
+			WP_Formatting_Functions::esc_html( $name )
 		);
 	}
 }

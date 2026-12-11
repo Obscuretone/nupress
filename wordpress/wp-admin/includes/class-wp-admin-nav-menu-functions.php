@@ -23,40 +23,40 @@ class WP_Admin_Nav_Menu_Functions {
 		}
 
 		if ( 'get-post-item' === $type ) {
-			if ( post_type_exists( $object_type ) ) {
+			if ( WP_Post_Functions::post_type_exists( $object_type ) ) {
 				if ( isset( $request['ID'] ) ) {
 					$object_id = (int) $request['ID'];
 
 					if ( 'markup' === $response_format ) {
-						echo walk_nav_menu_tree(
-							array_map( 'wp_setup_nav_menu_item', array( get_post( $object_id ) ) ),
+						echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
+							array_map( 'wp_setup_nav_menu_item', array( WP_Post_Functions::get_post( $object_id ) ) ),
 							0,
 							(object) $args
 						);
 					} elseif ( 'json' === $response_format ) {
-						echo wp_json_encode(
+						echo WP_Functions_Functions::wp_json_encode(
 							array(
 								'ID'         => $object_id,
-								'post_title' => get_the_title( $object_id ),
-								'post_type'  => get_post_type( $object_id ),
+								'post_title' => WP_Post_Template_Functions::get_the_title( $object_id ),
+								'post_type'  => WP_Post_Functions::get_post_type( $object_id ),
 							)
 						);
 						echo "\n";
 					}
 				}
-			} elseif ( taxonomy_exists( $object_type ) ) {
+			} elseif ( WP_Taxonomy_Functions::taxonomy_exists( $object_type ) ) {
 				if ( isset( $request['ID'] ) ) {
 					$object_id = (int) $request['ID'];
 
 					if ( 'markup' === $response_format ) {
-						echo walk_nav_menu_tree(
-							array_map( 'wp_setup_nav_menu_item', array( get_term( $object_id, $object_type ) ) ),
+						echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
+							array_map( 'wp_setup_nav_menu_item', array( WP_Taxonomy_Functions::get_term( $object_id, $object_type ) ) ),
 							0,
 							(object) $args
 						);
 					} elseif ( 'json' === $response_format ) {
-						$post_obj = get_term( $object_id, $object_type );
-						echo wp_json_encode(
+						$post_obj = WP_Taxonomy_Functions::get_term( $object_id, $object_type );
+						echo WP_Functions_Functions::wp_json_encode(
 							array(
 								'ID'         => $object_id,
 								'post_title' => $post_obj->name,
@@ -68,8 +68,8 @@ class WP_Admin_Nav_Menu_Functions {
 				}
 			}
 		} elseif ( preg_match( '/quick-search-(posttype|taxonomy)-([a-zA-Z0-9_-]*\b)/', $type, $matches ) ) {
-			if ( 'posttype' === $matches[1] && get_post_type_object( $matches[2] ) ) {
-				$post_type_obj = _wp_nav_menu_meta_box_object( get_post_type_object( $matches[2] ) );
+			if ( 'posttype' === $matches[1] && WP_Post_Functions::get_post_type_object( $matches[2] ) ) {
+				$post_type_obj = WP_Admin_Nav_Menu_Functions::_wp_nav_menu_meta_box_object( WP_Post_Functions::get_post_type_object( $matches[2] ) );
 				$query_args    = array(
 					'no_found_rows'          => true,
 					'update_post_meta_cache' => false,
@@ -113,16 +113,16 @@ class WP_Admin_Nav_Menu_Functions {
 
 					if ( 'markup' === $response_format ) {
 						$var_by_ref = $post->ID;
-						echo walk_nav_menu_tree(
-							array_map( 'wp_setup_nav_menu_item', array( get_post( $var_by_ref ) ) ),
+						echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
+							array_map( 'wp_setup_nav_menu_item', array( WP_Post_Functions::get_post( $var_by_ref ) ) ),
 							0,
 							(object) $args
 						);
 					} elseif ( 'json' === $response_format ) {
-						echo wp_json_encode(
+						echo WP_Functions_Functions::wp_json_encode(
 							array(
 								'ID'         => $post->ID,
-								'post_title' => get_the_title( $post->ID ),
+								'post_title' => WP_Post_Template_Functions::get_the_title( $post->ID ),
 								'post_type'  => $matches[2],
 							)
 						);
@@ -130,7 +130,7 @@ class WP_Admin_Nav_Menu_Functions {
 					}
 				}
 			} elseif ( 'taxonomy' === $matches[1] ) {
-				$terms = get_terms(
+				$terms = WP_Taxonomy_Functions::get_terms(
 					array(
 						'taxonomy'   => $matches[2],
 						'name__like' => $query,
@@ -139,19 +139,19 @@ class WP_Admin_Nav_Menu_Functions {
 					)
 				);
 
-				if ( empty( $terms ) || is_wp_error( $terms ) ) {
+				if ( empty( $terms ) || WP_Load_Functions::is_wp_error( $terms ) ) {
 					return;
 				}
 
 				foreach ( (array) $terms as $term ) {
 					if ( 'markup' === $response_format ) {
-						echo walk_nav_menu_tree(
+						echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
 							array_map( 'wp_setup_nav_menu_item', array( $term ) ),
 							0,
 							(object) $args
 						);
 					} elseif ( 'json' === $response_format ) {
-						echo wp_json_encode(
+						echo WP_Functions_Functions::wp_json_encode(
 							array(
 								'ID'         => $term->term_id,
 								'post_title' => $term->name,
@@ -168,8 +168,8 @@ class WP_Admin_Nav_Menu_Functions {
 	/** @see wp_nav_menu_setup() */
 	public static function wp_nav_menu_setup() {
 		// Register meta boxes.
-		wp_nav_menu_post_type_meta_boxes();
-		add_meta_box(
+		WP_Admin_Nav_Menu_Functions::wp_nav_menu_post_type_meta_boxes();
+		WP_Admin_Template_Functions::add_meta_box(
 			'add-custom-links',
 			__( 'Custom Links' ),
 			'wp_nav_menu_item_link_meta_box',
@@ -177,15 +177,15 @@ class WP_Admin_Nav_Menu_Functions {
 			'side',
 			'default'
 		);
-		wp_nav_menu_taxonomy_meta_boxes();
+		WP_Admin_Nav_Menu_Functions::wp_nav_menu_taxonomy_meta_boxes();
 
 		// Register advanced menu items (columns).
-		add_filter( 'manage_nav-menus_columns', 'wp_nav_menu_manage_columns' );
+		WP_Plugin_Functions::add_filter( 'manage_nav-menus_columns', 'wp_nav_menu_manage_columns' );
 
 		// If first time editing, disable advanced items by default.
-		if ( false === get_user_option( 'managenav-menuscolumnshidden' ) ) {
+		if ( false === WP_User_Functions::get_user_option( 'managenav-menuscolumnshidden' ) ) {
 			$user = wp_get_current_user();
-			update_user_meta(
+			WP_User_Functions::update_user_meta(
 				$user->ID,
 				'managenav-menuscolumnshidden',
 				array(
@@ -203,7 +203,7 @@ class WP_Admin_Nav_Menu_Functions {
 	public static function wp_initial_nav_menu_meta_boxes() {
 		global $wp_meta_boxes;
 
-		if ( get_user_option( 'metaboxhidden_nav-menus' ) !== false || ! is_array( $wp_meta_boxes ) ) {
+		if ( WP_User_Functions::get_user_option( 'metaboxhidden_nav-menus' ) !== false || ! is_array( $wp_meta_boxes ) ) {
 			return;
 		}
 
@@ -223,12 +223,12 @@ class WP_Admin_Nav_Menu_Functions {
 		}
 
 		$user = wp_get_current_user();
-		update_user_meta( $user->ID, 'metaboxhidden_nav-menus', $hidden_meta_boxes );
+		WP_User_Functions::update_user_meta( $user->ID, 'metaboxhidden_nav-menus', $hidden_meta_boxes );
 	}
 
 	/** @see wp_nav_menu_post_type_meta_boxes() */
 	public static function wp_nav_menu_post_type_meta_boxes() {
-		$post_types = get_post_types( array( 'show_in_nav_menus' => true ), 'object' );
+		$post_types = WP_Post_Functions::get_post_types( array( 'show_in_nav_menus' => true ), 'object' );
 
 		if ( ! $post_types ) {
 			return;
@@ -253,7 +253,7 @@ class WP_Admin_Nav_Menu_Functions {
 				$id = $post_type->name;
 				// Give pages a higher priority.
 				$priority = ( 'page' === $post_type->name ? 'core' : 'default' );
-				add_meta_box(
+				WP_Admin_Template_Functions::add_meta_box(
 					"add-post-type-{$id}",
 					$post_type->labels->name,
 					'wp_nav_menu_item_post_type_meta_box',
@@ -268,7 +268,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 	/** @see wp_nav_menu_taxonomy_meta_boxes() */
 	public static function wp_nav_menu_taxonomy_meta_boxes() {
-		$taxonomies = get_taxonomies( array( 'show_in_nav_menus' => true ), 'object' );
+		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'show_in_nav_menus' => true ), 'object' );
 
 		if ( ! $taxonomies ) {
 			return;
@@ -280,7 +280,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 			if ( $tax ) {
 				$id = $tax->name;
-				add_meta_box(
+				WP_Admin_Template_Functions::add_meta_box(
 					"add-{$id}",
 					$tax->labels->name,
 					'wp_nav_menu_item_taxonomy_meta_box',
@@ -301,7 +301,7 @@ class WP_Admin_Nav_Menu_Functions {
 			return false;
 		}
 
-		return disabled( $nav_menu_selected_id, 0, $display );
+		return WP_General_Template_Functions::disabled( $nav_menu_selected_id, 0, $display );
 	}
 
 	/** @see wp_save_nav_menu_items() */
@@ -309,7 +309,7 @@ class WP_Admin_Nav_Menu_Functions {
 		$menu_id     = (int) $menu_id;
 		$items_saved = array();
 
-		if ( 0 === $menu_id || is_nav_menu( $menu_id ) ) {
+		if ( 0 === $menu_id || WP_Nav_Menu_Functions::is_nav_menu( $menu_id ) ) {
 
 			// Loop through all the menu items' POST values.
 			foreach ( (array) $menu_data as $_possible_db_id => $_item_object_data ) {
@@ -358,7 +358,7 @@ class WP_Admin_Nav_Menu_Functions {
 					'menu-item-xfn'         => $_item_object_data['menu-item-xfn'] ?? '',
 				);
 
-				$items_saved[] = wp_update_nav_menu_item( $menu_id, $_actual_db_id, $args );
+				$items_saved[] = WP_Nav_Menu_Functions::wp_update_nav_menu_item( $menu_id, $_actual_db_id, $args );
 
 			}
 		}
@@ -402,11 +402,11 @@ class WP_Admin_Nav_Menu_Functions {
 
 	/** @see wp_get_nav_menu_to_edit() */
 	public static function wp_get_nav_menu_to_edit( $menu_id = 0 ) {
-		$menu = wp_get_nav_menu_object( $menu_id );
+		$menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $menu_id );
 
 		// If the menu exists, get its items.
-		if ( is_nav_menu( $menu ) ) {
-			$menu_items = wp_get_nav_menu_items( $menu->term_id, array( 'post_status' => 'any' ) );
+		if ( WP_Nav_Menu_Functions::is_nav_menu( $menu ) ) {
+			$menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu->term_id, array( 'post_status' => 'any' ) );
 			$result     = '<div id="menu-instructions" class="post-body-plain';
 			$result    .= ( ! empty( $menu_items ) ) ? ' menu-instructions-inactive">' : '">';
 			$result    .= '<p>' . __( 'Add menu items from the column on the left.' ) . '</p>';
@@ -457,7 +457,7 @@ class WP_Admin_Nav_Menu_Functions {
 					'type'               => 'info',
 					'additional_classes' => array( 'notice-alt', 'inline' ),
 				);
-				$result     .= wp_get_admin_notice( $message, $notice_args );
+				$result     .= WP_Functions_Functions::wp_get_admin_notice( $message, $notice_args );
 			}
 
 			if ( $some_invalid_menu_items ) {
@@ -466,11 +466,11 @@ class WP_Admin_Nav_Menu_Functions {
 					'type'               => 'error',
 					'additional_classes' => array( 'notice-alt', 'inline' ),
 				);
-				$result     .= wp_get_admin_notice( $message, $notice_args );
+				$result     .= WP_Functions_Functions::wp_get_admin_notice( $message, $notice_args );
 			}
 
 			$result .= '<ul class="menu" id="menu-to-edit"> ';
-			$result .= walk_nav_menu_tree(
+			$result .= WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
 				array_map( 'wp_setup_nav_menu_item', $menu_items ),
 				0,
 				(object) array( 'walker' => $walker )
@@ -478,7 +478,7 @@ class WP_Admin_Nav_Menu_Functions {
 			$result .= ' </ul> ';
 
 			return $result;
-		} elseif ( is_wp_error( $menu ) ) {
+		} elseif ( WP_Load_Functions::is_wp_error( $menu ) ) {
 			return $menu;
 		}
 
@@ -516,13 +516,13 @@ class WP_Admin_Nav_Menu_Functions {
 		);
 
 		foreach ( (array) $menu_items_to_delete as $menu_item_id ) {
-			wp_delete_post( $menu_item_id, true );
+			WP_Post_Functions::wp_delete_post( $menu_item_id, true );
 		}
 	}
 
 	/** @see wp_nav_menu_update_menu_items() */
 	public static function wp_nav_menu_update_menu_items( $nav_menu_selected_id, $nav_menu_selected_title ) {
-		$unsorted_menu_items = wp_get_nav_menu_items(
+		$unsorted_menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items(
 			$nav_menu_selected_id,
 			array(
 				'orderby'     => 'ID',
@@ -556,7 +556,7 @@ class WP_Admin_Nav_Menu_Functions {
 			'menu-item-xfn',
 		);
 
-		wp_defer_term_counting( true );
+		WP_Taxonomy_Functions::wp_defer_term_counting( true );
 
 		// Loop through all the menu items' POST variables.
 		if ( ! empty( $_POST['menu-item-db-id'] ) ) {
@@ -572,14 +572,14 @@ class WP_Admin_Nav_Menu_Functions {
 					$args[ $field ] = $_POST[ $field ][ $_key ] ?? '';
 				}
 
-				$menu_item_db_id = wp_update_nav_menu_item(
+				$menu_item_db_id = WP_Nav_Menu_Functions::wp_update_nav_menu_item(
 					$nav_menu_selected_id,
 					( (int) $_POST['menu-item-db-id'][ $_key ] !== $_key ? 0 : $_key ),
 					$args
 				);
 
-				if ( is_wp_error( $menu_item_db_id ) ) {
-					$messages[] = wp_get_admin_notice(
+				if ( WP_Load_Functions::is_wp_error( $menu_item_db_id ) ) {
+					$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 						$menu_item_db_id->get_error_message(),
 						array(
 							'id'                 => 'message',
@@ -595,15 +595,15 @@ class WP_Admin_Nav_Menu_Functions {
 		// Remove menu items from the menu that weren't in $_POST.
 		if ( ! empty( $menu_items ) ) {
 			foreach ( array_keys( $menu_items ) as $menu_item_id ) {
-				if ( is_nav_menu_item( $menu_item_id ) ) {
-					wp_delete_post( $menu_item_id );
+				if ( WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_id ) ) {
+					WP_Post_Functions::wp_delete_post( $menu_item_id );
 				}
 			}
 		}
 
 		// Store 'auto-add' pages.
 		$auto_add        = ! empty( $_POST['auto-add-pages'] );
-		$nav_menu_option = (array) get_option( 'nav_menu_options' );
+		$nav_menu_option = (array) WP_Option_Functions::get_option( 'nav_menu_options' );
 
 		$nav_menu_option['auto_add'] ??= array();
 
@@ -621,12 +621,12 @@ class WP_Admin_Nav_Menu_Functions {
 		// Remove non-existent/deleted menus.
 		$nav_menu_option['auto_add'] = array_intersect(
 			$nav_menu_option['auto_add'],
-			wp_get_nav_menus( array( 'fields' => 'ids' ) )
+			WP_Nav_Menu_Functions::wp_get_nav_menus( array( 'fields' => 'ids' ) )
 		);
 
-		update_option( 'nav_menu_options', $nav_menu_option, false );
+		WP_Option_Functions::update_option( 'nav_menu_options', $nav_menu_option, false );
 
-		wp_defer_term_counting( false );
+		WP_Taxonomy_Functions::wp_defer_term_counting( false );
 
 		/** This action is documented in wp-includes/nav-menu.php */
 		do_action( 'wp_update_nav_menu', $nav_menu_selected_id, array() );
@@ -639,7 +639,7 @@ class WP_Admin_Nav_Menu_Functions {
 			'additional_classes' => array( 'updated' ),
 		);
 
-		$messages[] = wp_get_admin_notice( $message, $notice_args );
+		$messages[] = WP_Functions_Functions::wp_get_admin_notice( $message, $notice_args );
 
 		unset( $menu_items, $unsorted_menu_items );
 
@@ -673,7 +673,7 @@ class WP_Admin_Nav_Menu_Functions {
 				// Build the new array value from leaf to trunk.
 				for ( $i = count( $array_bits ) - 1; $i >= 0; $i-- ) {
 					if ( count( $array_bits ) - 1 === $i ) {
-						$new_post_data[ $array_bits[ $i ] ] = wp_slash( $post_input_data->value );
+						$new_post_data[ $array_bits[ $i ] ] = WP_Formatting_Functions::wp_slash( $post_input_data->value );
 					} else {
 						$new_post_data = array( $array_bits[ $i ] => $new_post_data );
 					}
@@ -696,7 +696,7 @@ class WP_Admin_Nav_Menu_Functions {
 		<p id="menu-item-url-wrap" class="wp-clearfix">
 			<label for="custom-menu-item-url"><?php _e( 'URL' ); ?></label>
 			<input id="custom-menu-item-url" name="menu-item[<?php echo $_nav_menu_placeholder; ?>][menu-item-url]"
-				type="text"<?php wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
+				type="text"<?php WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
 				class="code menu-item-textbox form-required" placeholder="https://"
 			/>
 			<span id="custom-url-error" class="error-message" style="display: none;"><?php _e( 'Please provide a valid link.' ); ?></span>
@@ -705,7 +705,7 @@ class WP_Admin_Nav_Menu_Functions {
 		<p id="menu-item-name-wrap" class="wp-clearfix">
 			<label for="custom-menu-item-name"><?php _e( 'Link Text' ); ?></label>
 			<input id="custom-menu-item-name" name="menu-item[<?php echo $_nav_menu_placeholder; ?>][menu-item-title]"
-				type="text"<?php wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
+				type="text"<?php WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
 				class="regular-text menu-item-textbox"
 			/>
 		</p>
@@ -713,7 +713,7 @@ class WP_Admin_Nav_Menu_Functions {
 		<p class="button-controls button-controls-customlinkdiv">
 			<span class="add-to-menu">
 				<input id="submit-customlinkdiv" name="add-custom-menu-item"
-					type="submit"<?php wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
+					type="submit"<?php WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
 					class="button submit-add-to-menu right" value="<?php esc_attr_e( 'Add to Menu' ); ?>"
 				/>
 				<span class="spinner"></span>
@@ -729,12 +729,12 @@ class WP_Admin_Nav_Menu_Functions {
 		global $_nav_menu_placeholder, $nav_menu_selected_id;
 
 		$post_type_name = $box['args']->name;
-		$post_type      = get_post_type_object( $post_type_name );
+		$post_type      = WP_Post_Functions::get_post_type_object( $post_type_name );
 		$tab_name       = $post_type_name . '-tab';
 
 		// Paginate browsing for large numbers of post objects.
 		$per_page = 50;
-		$pagenum  = isset( $_REQUEST[ $tab_name ] ) && isset( $_REQUEST['paged'] ) ? absint( $_REQUEST['paged'] ) : 1;
+		$pagenum  = isset( $_REQUEST[ $tab_name ] ) && isset( $_REQUEST['paged'] ) ? WP_Load_Functions::absint( $_REQUEST['paged'] ) : 1;
 		$offset   = 0 < $pagenum ? $per_page * ( $pagenum - 1 ) : 0;
 
 		$args = array(
@@ -761,12 +761,12 @@ class WP_Admin_Nav_Menu_Functions {
 			$suppress_page_ids = array();
 
 			// Insert Front Page or custom Home link.
-			$front_page = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+			$front_page = 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ? (int) WP_Option_Functions::get_option( 'page_on_front' ) : 0;
 
 			$front_page_obj = null;
 
 			if ( ! empty( $front_page ) ) {
-				$front_page_obj = get_post( $front_page );
+				$front_page_obj = WP_Post_Functions::get_post( $front_page );
 			}
 
 			if ( $front_page_obj ) {
@@ -786,17 +786,17 @@ class WP_Admin_Nav_Menu_Functions {
 					'post_title'    => _x( 'Home', 'nav menu home label' ),
 					'post_type'     => 'nav_menu_item',
 					'type'          => 'custom',
-					'url'           => home_url( '/' ),
+					'url'           => WP_Link_Template_Functions::home_url( '/' ),
 				);
 
 				$important_pages[] = $front_page_obj;
 			}
 
 			// Insert Posts Page.
-			$posts_page = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_for_posts' ) : 0;
+			$posts_page = 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ? (int) WP_Option_Functions::get_option( 'page_for_posts' ) : 0;
 
 			if ( ! empty( $posts_page ) ) {
-				$posts_page_obj = get_post( $posts_page );
+				$posts_page_obj = WP_Post_Functions::get_post( $posts_page );
 
 				if ( $posts_page_obj ) {
 					$front_page_obj->posts_page = true;
@@ -807,10 +807,10 @@ class WP_Admin_Nav_Menu_Functions {
 			}
 
 			// Insert Privacy Policy Page.
-			$privacy_policy_page_id = (int) get_option( 'wp_page_for_privacy_policy' );
+			$privacy_policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 			if ( ! empty( $privacy_policy_page_id ) ) {
-				$privacy_policy_page = get_post( $privacy_policy_page_id );
+				$privacy_policy_page = WP_Post_Functions::get_post( $privacy_policy_page_id );
 
 				if ( $privacy_policy_page instanceof WP_Post && 'publish' === $privacy_policy_page->post_status ) {
 					$privacy_policy_page->privacy_policy_page = true;
@@ -845,9 +845,9 @@ class WP_Admin_Nav_Menu_Functions {
 
 		$num_pages = $get_posts->max_num_pages;
 
-		$page_links = paginate_links(
+		$page_links = WP_General_Template_Functions::paginate_links(
 			array(
-				'base'               => add_query_arg(
+				'base'               => WP_Functions_Functions::add_query_arg(
 					array(
 						$tab_name     => 'all',
 						'paged'       => '%#%',
@@ -866,7 +866,7 @@ class WP_Admin_Nav_Menu_Functions {
 		);
 
 		$db_fields = false;
-		if ( is_post_type_hierarchical( $post_type_name ) ) {
+		if ( WP_Post_Functions::is_post_type_hierarchical( $post_type_name ) ) {
 			$db_fields = array(
 				'parent' => 'post_parent',
 				'id'     => 'ID',
@@ -899,44 +899,44 @@ class WP_Admin_Nav_Menu_Functions {
 		$search_url      = '';
 
 		if ( $nav_menu_selected_id ) {
-			$most_recent_url = add_query_arg( $tab_name, 'most-recent', remove_query_arg( $removed_args ) );
-			$view_all_url    = add_query_arg( $tab_name, 'all', remove_query_arg( $removed_args ) );
-			$search_url      = add_query_arg( $tab_name, 'search', remove_query_arg( $removed_args ) );
+			$most_recent_url = WP_Functions_Functions::add_query_arg( $tab_name, 'most-recent', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$view_all_url    = WP_Functions_Functions::add_query_arg( $tab_name, 'all', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$search_url      = WP_Functions_Functions::add_query_arg( $tab_name, 'search', WP_Functions_Functions::remove_query_arg( $removed_args ) );
 		}
 		?>
-	<div id="<?php echo esc_attr( "posttype-{$post_type_name}" ); ?>" class="posttypediv">
-		<ul id="<?php echo esc_attr( "posttype-{$post_type_name}-tabs" ); ?>" class="posttype-tabs add-menu-item-tabs">
+	<div id="<?php echo WP_Formatting_Functions::esc_attr( "posttype-{$post_type_name}" ); ?>" class="posttypediv">
+		<ul id="<?php echo WP_Formatting_Functions::esc_attr( "posttype-{$post_type_name}-tabs" ); ?>" class="posttype-tabs add-menu-item-tabs">
 			<li <?php echo ( 'most-recent' === $current_tab ? ' class="tabs"' : '' ); ?>>
 				<a class="nav-tab-link"
-					data-type="<?php echo esc_attr( "tabs-panel-posttype-{$post_type_name}-most-recent" ); ?>"
-					href="<?php echo esc_url( $most_recent_url . "#tabs-panel-posttype-{$post_type_name}-most-recent" ); ?>"
+					data-type="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-posttype-{$post_type_name}-most-recent" ); ?>"
+					href="<?php echo WP_Formatting_Functions::esc_url( $most_recent_url . "#tabs-panel-posttype-{$post_type_name}-most-recent" ); ?>"
 				>
 					<?php _e( 'Most Recent' ); ?>
 				</a>
 			</li>
 			<li <?php echo ( 'all' === $current_tab ? ' class="tabs"' : '' ); ?>>
 				<a class="nav-tab-link"
-					data-type="<?php echo esc_attr( "{$post_type_name}-all" ); ?>"
-					href="<?php echo esc_url( $view_all_url . "#{$post_type_name}-all" ); ?>"
+					data-type="<?php echo WP_Formatting_Functions::esc_attr( "{$post_type_name}-all" ); ?>"
+					href="<?php echo WP_Formatting_Functions::esc_url( $view_all_url . "#{$post_type_name}-all" ); ?>"
 				>
 					<?php _e( 'View All' ); ?>
 				</a>
 			</li>
 			<li <?php echo ( 'search' === $current_tab ? ' class="tabs"' : '' ); ?>>
 				<a class="nav-tab-link"
-					data-type="<?php echo esc_attr( "tabs-panel-posttype-{$post_type_name}-search" ); ?>"
-					href="<?php echo esc_url( $search_url . "#tabs-panel-posttype-{$post_type_name}-search" ); ?>"
+					data-type="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-posttype-{$post_type_name}-search" ); ?>"
+					href="<?php echo WP_Formatting_Functions::esc_url( $search_url . "#tabs-panel-posttype-{$post_type_name}-search" ); ?>"
 				>
 					<?php _e( 'Search' ); ?>
 				</a>
 			</li>
 		</ul><!-- .posttype-tabs -->
 
-		<div id="<?php echo esc_attr( "tabs-panel-posttype-{$post_type_name}-most-recent" ); ?>"
+		<div id="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-posttype-{$post_type_name}-most-recent" ); ?>"
 			class="tabs-panel <?php echo ( 'most-recent' === $current_tab ? 'tabs-panel-active' : 'tabs-panel-inactive' ); ?>"
 			role="region" aria-label="<?php esc_attr_e( 'Most Recent' ); ?>" tabindex="0"
 		>
-			<ul id="<?php echo esc_attr( "{$post_type_name}checklist-most-recent" ); ?>"
+			<ul id="<?php echo WP_Formatting_Functions::esc_attr( "{$post_type_name}checklist-most-recent" ); ?>"
 				class="categorychecklist form-no-clear"
 			>
 				<?php
@@ -979,7 +979,7 @@ class WP_Admin_Nav_Menu_Functions {
 						$recent_args
 					);
 
-					echo walk_nav_menu_tree(
+					echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
 						array_map( 'wp_setup_nav_menu_item', $most_recent ),
 						0,
 						(object) $args
@@ -988,14 +988,14 @@ class WP_Admin_Nav_Menu_Functions {
 			</ul>
 		</div><!-- /.tabs-panel -->
 
-		<div id="<?php echo esc_attr( "tabs-panel-posttype-{$post_type_name}-search" ); ?>"
+		<div id="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-posttype-{$post_type_name}-search" ); ?>"
 			class="tabs-panel <?php echo ( 'search' === $current_tab ? 'tabs-panel-active' : 'tabs-panel-inactive' ); ?>"
-			role="region" aria-label="<?php echo esc_attr( $post_type->labels->search_items ); ?>" tabindex="0"
+			role="region" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $post_type->labels->search_items ); ?>" tabindex="0"
 		>
 			<?php
 				if ( isset( $_REQUEST[ "quick-search-posttype-{$post_type_name}" ] ) ) {
-					$searched       = esc_attr( $_REQUEST[ "quick-search-posttype-{$post_type_name}" ] );
-					$search_results = get_posts(
+					$searched       = WP_Formatting_Functions::esc_attr( $_REQUEST[ "quick-search-posttype-{$post_type_name}" ] );
+					$search_results = WP_Post_Functions::get_posts(
 						array(
 							's'         => $searched,
 							'post_type' => $post_type_name,
@@ -1009,20 +1009,20 @@ class WP_Admin_Nav_Menu_Functions {
 				}
 				?>
 			<p class="quick-search-wrap">
-				<label for="<?php echo esc_attr( "quick-search-posttype-{$post_type_name}" ); ?>" class="screen-reader-text">
+				<label for="<?php echo WP_Formatting_Functions::esc_attr( "quick-search-posttype-{$post_type_name}" ); ?>" class="screen-reader-text">
 					<?php
 						/* translators: Hidden accessibility text. */
 						_e( 'Search' );
 						?>
 				</label>
-				<input type="search"<?php wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
+				<input type="search"<?php WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
 					class="quick-search" value="<?php echo $searched; ?>"
-					name="<?php echo esc_attr( "quick-search-posttype-{$post_type_name}" ); ?>"
-					id="<?php echo esc_attr( "quick-search-posttype-{$post_type_name}" ); ?>"
+					name="<?php echo WP_Formatting_Functions::esc_attr( "quick-search-posttype-{$post_type_name}" ); ?>"
+					id="<?php echo WP_Formatting_Functions::esc_attr( "quick-search-posttype-{$post_type_name}" ); ?>"
 				/>
 				<span class="spinner"></span>
 				<?php
-					submit_button(
+					WP_Admin_Template_Functions::submit_button(
 						__( 'Search' ),
 						'small quick-search-submit hide-if-js',
 						'submit',
@@ -1032,20 +1032,20 @@ class WP_Admin_Nav_Menu_Functions {
 					?>
 			</p>
 
-			<ul id="<?php echo esc_attr( "{$post_type_name}-search-checklist" ); ?>"
-				data-wp-lists="<?php echo esc_attr( "list:{$post_type_name}" ); ?>"
+			<ul id="<?php echo WP_Formatting_Functions::esc_attr( "{$post_type_name}-search-checklist" ); ?>"
+				data-wp-lists="<?php echo WP_Formatting_Functions::esc_attr( "list:{$post_type_name}" ); ?>"
 				class="categorychecklist form-no-clear"
 			>
-			<?php if ( ! empty( $search_results ) && ! is_wp_error( $search_results ) ) : ?>
+			<?php if ( ! empty( $search_results ) && ! WP_Load_Functions::is_wp_error( $search_results ) ) : ?>
 				<?php
 					$args['walker'] = $walker;
-					echo walk_nav_menu_tree(
+					echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
 						array_map( 'wp_setup_nav_menu_item', $search_results ),
 						0,
 						(object) $args
 					);
 					?>
-			<?php elseif ( is_wp_error( $search_results ) ) : ?>
+			<?php elseif ( WP_Load_Functions::is_wp_error( $search_results ) ) : ?>
 				<li><?php echo $search_results->get_error_message(); ?></li>
 			<?php elseif ( ! empty( $searched ) ) : ?>
 				<li><?php _e( 'No results found.' ); ?></li>
@@ -1053,9 +1053,9 @@ class WP_Admin_Nav_Menu_Functions {
 			</ul>
 		</div><!-- /.tabs-panel -->
 
-		<div id="<?php echo esc_attr( "{$post_type_name}-all" ); ?>"
+		<div id="<?php echo WP_Formatting_Functions::esc_attr( "{$post_type_name}-all" ); ?>"
 			class="tabs-panel tabs-panel-view-all <?php echo ( 'all' === $current_tab ? 'tabs-panel-active' : 'tabs-panel-inactive' ); ?>"
-			role="region" aria-label="<?php echo esc_attr( $post_type->labels->all_items ); ?>" tabindex="0"
+			role="region" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $post_type->labels->all_items ); ?>" tabindex="0"
 		>
 			<?php if ( ! empty( $page_links ) ) : ?>
 				<div class="add-menu-item-pagelinks">
@@ -1063,8 +1063,8 @@ class WP_Admin_Nav_Menu_Functions {
 				</div>
 			<?php endif; ?>
 
-			<ul id="<?php echo esc_attr( "{$post_type_name}checklist" ); ?>"
-				data-wp-lists="<?php echo esc_attr( "list:{$post_type_name}" ); ?>"
+			<ul id="<?php echo WP_Formatting_Functions::esc_attr( "{$post_type_name}checklist" ); ?>"
+				data-wp-lists="<?php echo WP_Formatting_Functions::esc_attr( "list:{$post_type_name}" ); ?>"
 				class="categorychecklist form-no-clear"
 			>
 				<?php
@@ -1083,7 +1083,7 @@ class WP_Admin_Nav_Menu_Functions {
 								'post_title'   => $post_type->labels->archives,
 								'post_type'    => 'nav_menu_item',
 								'type'         => 'post_type_archive',
-								'url'          => get_post_type_archive_link( $post_type_name ),
+								'url'          => WP_Link_Template_Functions::get_post_type_archive_link( $post_type_name ),
 							)
 						);
 					}
@@ -1117,7 +1117,7 @@ class WP_Admin_Nav_Menu_Functions {
 						$post_type
 					);
 
-					$checkbox_items = walk_nav_menu_tree(
+					$checkbox_items = WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
 						array_map( 'wp_setup_nav_menu_item', $posts ),
 						0,
 						(object) $args
@@ -1134,18 +1134,18 @@ class WP_Admin_Nav_Menu_Functions {
 			<?php endif; ?>
 		</div><!-- /.tabs-panel -->
 
-		<p class="button-controls" data-items-type="<?php echo esc_attr( "posttype-{$post_type_name}" ); ?>">
+		<p class="button-controls" data-items-type="<?php echo WP_Formatting_Functions::esc_attr( "posttype-{$post_type_name}" ); ?>">
 			<span class="list-controls hide-if-no-js">
-				<input type="checkbox"<?php wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
-					id="<?php echo esc_attr( $tab_name ); ?>" class="select-all"
+				<input type="checkbox"<?php WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
+					id="<?php echo WP_Formatting_Functions::esc_attr( $tab_name ); ?>" class="select-all"
 				/>
-				<label for="<?php echo esc_attr( $tab_name ); ?>"><?php _e( 'Select All' ); ?></label>
+				<label for="<?php echo WP_Formatting_Functions::esc_attr( $tab_name ); ?>"><?php _e( 'Select All' ); ?></label>
 			</span>
 
 			<span class="add-to-menu">
-				<input type="submit"<?php wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
+				<input type="submit"<?php WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
 					class="button submit-add-to-menu right" value="<?php esc_attr_e( 'Add to Menu' ); ?>"
-					name="add-post-type-menu-item" id="<?php echo esc_attr( "submit-posttype-{$post_type_name}" ); ?>"
+					name="add-post-type-menu-item" id="<?php echo WP_Formatting_Functions::esc_attr( "submit-posttype-{$post_type_name}" ); ?>"
 				/>
 				<span class="spinner"></span>
 			</span>
@@ -1160,12 +1160,12 @@ class WP_Admin_Nav_Menu_Functions {
 		global $nav_menu_selected_id;
 
 		$taxonomy_name = $box['args']->name;
-		$taxonomy      = get_taxonomy( $taxonomy_name );
+		$taxonomy      = WP_Taxonomy_Functions::get_taxonomy( $taxonomy_name );
 		$tab_name      = $taxonomy_name . '-tab';
 
 		// Paginate browsing for large numbers of objects.
 		$per_page = 50;
-		$pagenum  = isset( $_REQUEST[ $tab_name ] ) && isset( $_REQUEST['paged'] ) ? absint( $_REQUEST['paged'] ) : 1;
+		$pagenum  = isset( $_REQUEST[ $tab_name ] ) && isset( $_REQUEST['paged'] ) ? WP_Load_Functions::absint( $_REQUEST['paged'] ) : 1;
 		$offset   = 0 < $pagenum ? $per_page * ( $pagenum - 1 ) : 0;
 
 		$args = array(
@@ -1182,15 +1182,15 @@ class WP_Admin_Nav_Menu_Functions {
 			'pad_counts'   => false,
 		);
 
-		$terms = get_terms( $args );
+		$terms = WP_Taxonomy_Functions::get_terms( $args );
 
-		if ( ! $terms || is_wp_error( $terms ) ) {
+		if ( ! $terms || WP_Load_Functions::is_wp_error( $terms ) ) {
 			echo '<p>' . __( 'No items.' ) . '</p>';
 			return;
 		}
 
 		$num_pages = (int) ceil(
-			(int) wp_count_terms(
+			(int) WP_Taxonomy_Functions::wp_count_terms(
 				array_merge(
 					$args,
 					array(
@@ -1201,9 +1201,9 @@ class WP_Admin_Nav_Menu_Functions {
 			) / $per_page
 		);
 
-		$page_links = paginate_links(
+		$page_links = WP_General_Template_Functions::paginate_links(
 			array(
-				'base'               => add_query_arg(
+				'base'               => WP_Functions_Functions::add_query_arg(
 					array(
 						$tab_name     => 'all',
 						'paged'       => '%#%',
@@ -1222,7 +1222,7 @@ class WP_Admin_Nav_Menu_Functions {
 		);
 
 		$db_fields = false;
-		if ( is_taxonomy_hierarchical( $taxonomy_name ) ) {
+		if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy_name ) ) {
 			$db_fields = array(
 				'parent' => 'parent',
 				'id'     => 'term_id',
@@ -1255,48 +1255,48 @@ class WP_Admin_Nav_Menu_Functions {
 		$search_url    = '';
 
 		if ( $nav_menu_selected_id ) {
-			$most_used_url = add_query_arg( $tab_name, 'most-used', remove_query_arg( $removed_args ) );
-			$view_all_url  = add_query_arg( $tab_name, 'all', remove_query_arg( $removed_args ) );
-			$search_url    = add_query_arg( $tab_name, 'search', remove_query_arg( $removed_args ) );
+			$most_used_url = WP_Functions_Functions::add_query_arg( $tab_name, 'most-used', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$view_all_url  = WP_Functions_Functions::add_query_arg( $tab_name, 'all', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$search_url    = WP_Functions_Functions::add_query_arg( $tab_name, 'search', WP_Functions_Functions::remove_query_arg( $removed_args ) );
 		}
 		?>
-	<div id="<?php echo esc_attr( "taxonomy-{$taxonomy_name}" ); ?>" class="taxonomydiv">
-		<ul id="<?php echo esc_attr( "taxonomy-{$taxonomy_name}-tabs" ); ?>" class="taxonomy-tabs add-menu-item-tabs">
+	<div id="<?php echo WP_Formatting_Functions::esc_attr( "taxonomy-{$taxonomy_name}" ); ?>" class="taxonomydiv">
+		<ul id="<?php echo WP_Formatting_Functions::esc_attr( "taxonomy-{$taxonomy_name}-tabs" ); ?>" class="taxonomy-tabs add-menu-item-tabs">
 			<li <?php echo ( 'most-used' === $current_tab ? ' class="tabs"' : '' ); ?>>
 				<a class="nav-tab-link"
-					data-type="<?php echo esc_attr( "tabs-panel-{$taxonomy_name}-pop" ); ?>"
-					href="<?php echo esc_url( $most_used_url . "#tabs-panel-{$taxonomy_name}-pop" ); ?>"
+					data-type="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-{$taxonomy_name}-pop" ); ?>"
+					href="<?php echo WP_Formatting_Functions::esc_url( $most_used_url . "#tabs-panel-{$taxonomy_name}-pop" ); ?>"
 				>
-					<?php echo esc_html( $taxonomy->labels->most_used ); ?>
+					<?php echo WP_Formatting_Functions::esc_html( $taxonomy->labels->most_used ); ?>
 				</a>
 			</li>
 			<li <?php echo ( 'all' === $current_tab ? ' class="tabs"' : '' ); ?>>
 				<a class="nav-tab-link"
-					data-type="<?php echo esc_attr( "tabs-panel-{$taxonomy_name}-all" ); ?>"
-					href="<?php echo esc_url( $view_all_url . "#tabs-panel-{$taxonomy_name}-all" ); ?>"
+					data-type="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-{$taxonomy_name}-all" ); ?>"
+					href="<?php echo WP_Formatting_Functions::esc_url( $view_all_url . "#tabs-panel-{$taxonomy_name}-all" ); ?>"
 				>
 					<?php _e( 'View All' ); ?>
 				</a>
 			</li>
 			<li <?php echo ( 'search' === $current_tab ? ' class="tabs"' : '' ); ?>>
 				<a class="nav-tab-link"
-					data-type="<?php echo esc_attr( "tabs-panel-search-taxonomy-{$taxonomy_name}" ); ?>"
-					href="<?php echo esc_url( $search_url . "#tabs-panel-search-taxonomy-{$taxonomy_name}" ); ?>"
+					data-type="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-search-taxonomy-{$taxonomy_name}" ); ?>"
+					href="<?php echo WP_Formatting_Functions::esc_url( $search_url . "#tabs-panel-search-taxonomy-{$taxonomy_name}" ); ?>"
 				>
 					<?php _e( 'Search' ); ?>
 				</a>
 			</li>
 		</ul><!-- .taxonomy-tabs -->
 
-		<div id="<?php echo esc_attr( "tabs-panel-{$taxonomy_name}-pop" ); ?>"
+		<div id="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-{$taxonomy_name}-pop" ); ?>"
 			class="tabs-panel <?php echo ( 'most-used' === $current_tab ? 'tabs-panel-active' : 'tabs-panel-inactive' ); ?>"
-			role="region" aria-label="<?php echo esc_attr( $taxonomy->labels->most_used ); ?>" tabindex="0"
+			role="region" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->labels->most_used ); ?>" tabindex="0"
 		>
-			<ul id="<?php echo esc_attr( "{$taxonomy_name}checklist-pop" ); ?>"
+			<ul id="<?php echo WP_Formatting_Functions::esc_attr( "{$taxonomy_name}checklist-pop" ); ?>"
 				class="categorychecklist form-no-clear"
 			>
 				<?php
-					$popular_terms = get_terms(
+					$popular_terms = WP_Taxonomy_Functions::get_terms(
 						array(
 							'taxonomy'     => $taxonomy_name,
 							'orderby'      => 'count',
@@ -1307,7 +1307,7 @@ class WP_Admin_Nav_Menu_Functions {
 					);
 
 					$args['walker'] = $walker;
-					echo walk_nav_menu_tree(
+					echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
 						array_map( 'wp_setup_nav_menu_item', $popular_terms ),
 						0,
 						(object) $args
@@ -1316,9 +1316,9 @@ class WP_Admin_Nav_Menu_Functions {
 			</ul>
 		</div><!-- /.tabs-panel -->
 
-		<div id="<?php echo esc_attr( "tabs-panel-{$taxonomy_name}-all" ); ?>"
+		<div id="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-{$taxonomy_name}-all" ); ?>"
 			class="tabs-panel tabs-panel-view-all <?php echo ( 'all' === $current_tab ? 'tabs-panel-active' : 'tabs-panel-inactive' ); ?>"
-			role="region" aria-label="<?php echo esc_attr( $taxonomy->labels->all_items ); ?>" tabindex="0"
+			role="region" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->labels->all_items ); ?>" tabindex="0"
 		>
 			<?php if ( ! empty( $page_links ) ) : ?>
 				<div class="add-menu-item-pagelinks">
@@ -1326,13 +1326,13 @@ class WP_Admin_Nav_Menu_Functions {
 				</div>
 			<?php endif; ?>
 
-			<ul id="<?php echo esc_attr( "{$taxonomy_name}checklist" ); ?>"
-				data-wp-lists="<?php echo esc_attr( "list:{$taxonomy_name}" ); ?>"
+			<ul id="<?php echo WP_Formatting_Functions::esc_attr( "{$taxonomy_name}checklist" ); ?>"
+				data-wp-lists="<?php echo WP_Formatting_Functions::esc_attr( "list:{$taxonomy_name}" ); ?>"
 				class="categorychecklist form-no-clear"
 			>
 				<?php
 					$args['walker'] = $walker;
-					echo walk_nav_menu_tree(
+					echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
 						array_map( 'wp_setup_nav_menu_item', $terms ),
 						0,
 						(object) $args
@@ -1347,13 +1347,13 @@ class WP_Admin_Nav_Menu_Functions {
 			<?php endif; ?>
 		</div><!-- /.tabs-panel -->
 
-		<div id="<?php echo esc_attr( "tabs-panel-search-taxonomy-{$taxonomy_name}" ); ?>"
+		<div id="<?php echo WP_Formatting_Functions::esc_attr( "tabs-panel-search-taxonomy-{$taxonomy_name}" ); ?>"
 			class="tabs-panel <?php echo ( 'search' === $current_tab ? 'tabs-panel-active' : 'tabs-panel-inactive' ); ?>"
-			role="region" aria-label="<?php echo esc_attr( $taxonomy->labels->search_items ); ?>" tabindex="0">
+			role="region" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->labels->search_items ); ?>" tabindex="0">
 			<?php
 				if ( isset( $_REQUEST[ "quick-search-taxonomy-{$taxonomy_name}" ] ) ) {
-					$searched       = esc_attr( $_REQUEST[ "quick-search-taxonomy-{$taxonomy_name}" ] );
-					$search_results = get_terms(
+					$searched       = WP_Formatting_Functions::esc_attr( $_REQUEST[ "quick-search-taxonomy-{$taxonomy_name}" ] );
+					$search_results = WP_Taxonomy_Functions::get_terms(
 						array(
 							'taxonomy'     => $taxonomy_name,
 							'name__like'   => $searched,
@@ -1369,7 +1369,7 @@ class WP_Admin_Nav_Menu_Functions {
 				}
 				?>
 			<p class="quick-search-wrap">
-				<label for="<?php echo esc_attr( "quick-search-taxonomy-{$taxonomy_name}" ); ?>" class="screen-reader-text">
+				<label for="<?php echo WP_Formatting_Functions::esc_attr( "quick-search-taxonomy-{$taxonomy_name}" ); ?>" class="screen-reader-text">
 					<?php
 						/* translators: Hidden accessibility text. */
 						_e( 'Search' );
@@ -1377,12 +1377,12 @@ class WP_Admin_Nav_Menu_Functions {
 				</label>
 				<input type="search"
 					class="quick-search" value="<?php echo $searched; ?>"
-					name="<?php echo esc_attr( "quick-search-taxonomy-{$taxonomy_name}" ); ?>"
-					id="<?php echo esc_attr( "quick-search-taxonomy-{$taxonomy_name}" ); ?>"
+					name="<?php echo WP_Formatting_Functions::esc_attr( "quick-search-taxonomy-{$taxonomy_name}" ); ?>"
+					id="<?php echo WP_Formatting_Functions::esc_attr( "quick-search-taxonomy-{$taxonomy_name}" ); ?>"
 				/>
 				<span class="spinner"></span>
 				<?php
-					submit_button(
+					WP_Admin_Template_Functions::submit_button(
 						__( 'Search' ),
 						'small quick-search-submit hide-if-js',
 						'submit',
@@ -1392,20 +1392,20 @@ class WP_Admin_Nav_Menu_Functions {
 					?>
 			</p>
 
-			<ul id="<?php echo esc_attr( "{$taxonomy_name}-search-checklist" ); ?>"
-				data-wp-lists="<?php echo esc_attr( "list:{$taxonomy_name}" ); ?>"
+			<ul id="<?php echo WP_Formatting_Functions::esc_attr( "{$taxonomy_name}-search-checklist" ); ?>"
+				data-wp-lists="<?php echo WP_Formatting_Functions::esc_attr( "list:{$taxonomy_name}" ); ?>"
 				class="categorychecklist form-no-clear"
 			>
-			<?php if ( ! empty( $search_results ) && ! is_wp_error( $search_results ) ) : ?>
+			<?php if ( ! empty( $search_results ) && ! WP_Load_Functions::is_wp_error( $search_results ) ) : ?>
 				<?php
 					$args['walker'] = $walker;
-					echo walk_nav_menu_tree(
+					echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
 						array_map( 'wp_setup_nav_menu_item', $search_results ),
 						0,
 						(object) $args
 					);
 					?>
-			<?php elseif ( is_wp_error( $search_results ) ) : ?>
+			<?php elseif ( WP_Load_Functions::is_wp_error( $search_results ) ) : ?>
 				<li><?php echo $search_results->get_error_message(); ?></li>
 			<?php elseif ( ! empty( $searched ) ) : ?>
 				<li><?php _e( 'No results found.' ); ?></li>
@@ -1413,18 +1413,18 @@ class WP_Admin_Nav_Menu_Functions {
 			</ul>
 		</div><!-- /.tabs-panel -->
 
-		<p class="button-controls" data-items-type="<?php echo esc_attr( "taxonomy-{$taxonomy_name}" ); ?>">
+		<p class="button-controls" data-items-type="<?php echo WP_Formatting_Functions::esc_attr( "taxonomy-{$taxonomy_name}" ); ?>">
 			<span class="list-controls hide-if-no-js">
-				<input type="checkbox"<?php wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
-					id="<?php echo esc_attr( $tab_name ); ?>" class="select-all"
+				<input type="checkbox"<?php WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
+					id="<?php echo WP_Formatting_Functions::esc_attr( $tab_name ); ?>" class="select-all"
 				/>
-				<label for="<?php echo esc_attr( $tab_name ); ?>"><?php _e( 'Select All' ); ?></label>
+				<label for="<?php echo WP_Formatting_Functions::esc_attr( $tab_name ); ?>"><?php _e( 'Select All' ); ?></label>
 			</span>
 
 			<span class="add-to-menu">
-				<input type="submit"<?php wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
+				<input type="submit"<?php WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id ); ?>
 					class="button submit-add-to-menu right" value="<?php esc_attr_e( 'Add to Menu' ); ?>"
-					name="add-taxonomy-menu-item" id="<?php echo esc_attr( "submit-taxonomy-{$taxonomy_name}" ); ?>"
+					name="add-taxonomy-menu-item" id="<?php echo WP_Formatting_Functions::esc_attr( "submit-taxonomy-{$taxonomy_name}" ); ?>"
 				/>
 				<span class="spinner"></span>
 			</span>

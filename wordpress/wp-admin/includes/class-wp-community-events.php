@@ -52,7 +52,7 @@ class WP_Community_Events {
 	 * }
 	 */
 	public function __construct( $user_id, $user_location = false ) {
-		$this->user_id       = absint( $user_id );
+		$this->user_id       = WP_Load_Functions::absint( $user_id );
 		$this->user_location = $user_location;
 	}
 
@@ -100,18 +100,18 @@ class WP_Community_Events {
 
 		$api_url                    = 'http://api.wordpress.org/events/1.0/';
 		$request_args               = $this->get_request_args( $location_search, $timezone );
-		$request_args['user-agent'] = 'WordPress/' . $wp_version . '; ' . home_url( '/' );
+		$request_args['user-agent'] = 'WordPress/' . $wp_version . '; ' . WP_Link_Template_Functions::home_url( '/' );
 
-		if ( wp_http_supports( array( 'ssl' ) ) ) {
-			$api_url = set_url_scheme( $api_url, 'https' );
+		if ( WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) ) ) {
+			$api_url = WP_Link_Template_Functions::set_url_scheme( $api_url, 'https' );
 		}
 
-		$response       = wp_remote_get( $api_url, $request_args );
-		$response_code  = wp_remote_retrieve_response_code( $response );
-		$response_body  = json_decode( wp_remote_retrieve_body( $response ), true );
+		$response       = WP_HTTP_Functions::wp_remote_get( $api_url, $request_args );
+		$response_code  = WP_HTTP_Functions::wp_remote_retrieve_response_code( $response );
+		$response_body  = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $response ), true );
 		$response_error = null;
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			$response_error = $response;
 		} elseif ( 200 !== $response_code ) {
 			$response_error = new WP_Error(
@@ -126,7 +126,7 @@ class WP_Community_Events {
 			);
 		}
 
-		if ( is_wp_error( $response_error ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response_error ) ) {
 			return $response_error;
 		} else {
 			$expiration = false;
@@ -196,7 +196,7 @@ class WP_Community_Events {
 			$args['latitude']  = $this->user_location['latitude'];
 			$args['longitude'] = $this->user_location['longitude'];
 		} else {
-			$args['locale'] = get_user_locale( $this->user_id );
+			$args['locale'] = WP_L10n_Functions::get_user_locale( $this->user_id );
 
 			if ( $timezone ) {
 				$args['timezone'] = $timezone;
@@ -270,7 +270,7 @@ class WP_Community_Events {
 			return false;
 		}
 
-		$anon_ip = wp_privacy_anonymize_ip( $client_ip, true );
+		$anon_ip = WP_Functions_Functions::wp_privacy_anonymize_ip( $client_ip, true );
 
 		if ( '0.0.0.0' === $anon_ip || '::' === $anon_ip ) {
 			return false;
@@ -333,10 +333,10 @@ class WP_Community_Events {
 	protected function cache_events( $events, $expiration = false ) {
 		$set              = false;
 		$transient_key    = $this->get_events_transient_key( $events['location'] );
-		$cache_expiration = $expiration ? absint( $expiration ) : HOUR_IN_SECONDS * 12;
+		$cache_expiration = $expiration ? WP_Load_Functions::absint( $expiration ) : HOUR_IN_SECONDS * 12;
 
 		if ( $transient_key ) {
-			$set = set_site_transient( $transient_key, $events, $cache_expiration );
+			$set = WP_Option_Functions::set_site_transient( $transient_key, $events, $cache_expiration );
 		}
 
 		return $set;
@@ -358,7 +358,7 @@ class WP_Community_Events {
 			return false;
 		}
 
-		$cached_response = get_site_transient( $transient_key );
+		$cached_response = WP_Option_Functions::get_site_transient( $transient_key );
 		if ( isset( $cached_response['events'] ) ) {
 			$cached_response['events'] = $this->trim_events( $cached_response['events'] );
 		}
@@ -381,7 +381,7 @@ class WP_Community_Events {
 	 * @return array The response with dates and times formatted.
 	 */
 	protected function format_event_data_time( $response_body ) {
-		_deprecated_function( __METHOD__, '5.5.2' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.5.2' );
 
 		if ( isset( $response_body['events'] ) ) {
 			foreach ( $response_body['events'] as $key => $event ) {
@@ -394,17 +394,17 @@ class WP_Community_Events {
 				 * are available, without having to open the link.
 				 */
 				/* translators: Date format for upcoming events on the dashboard. Include the day of the week. See https://www.php.net/manual/datetime.format.php */
-				$formatted_date = date_i18n( __( 'l, M j, Y' ), $timestamp );
-				$formatted_time = date_i18n( get_option( 'time_format' ), $timestamp );
+				$formatted_date = WP_Functions_Functions::date_i18n( __( 'l, M j, Y' ), $timestamp );
+				$formatted_time = WP_Functions_Functions::date_i18n( WP_Option_Functions::get_option( 'time_format' ), $timestamp );
 
 				if ( isset( $event['end_date'] ) ) {
 					$end_timestamp      = strtotime( $event['end_date'] );
-					$formatted_end_date = date_i18n( __( 'l, M j, Y' ), $end_timestamp );
+					$formatted_end_date = WP_Functions_Functions::date_i18n( __( 'l, M j, Y' ), $end_timestamp );
 
 					if ( 'meetup' !== $event['type'] && $formatted_end_date !== $formatted_date ) {
 						/* translators: Upcoming events month format. See https://www.php.net/manual/datetime.format.php */
-						$start_month = date_i18n( _x( 'F', 'upcoming events month format' ), $timestamp );
-						$end_month   = date_i18n( _x( 'F', 'upcoming events month format' ), $end_timestamp );
+						$start_month = WP_Functions_Functions::date_i18n( _x( 'F', 'upcoming events month format' ), $timestamp );
+						$end_month   = WP_Functions_Functions::date_i18n( _x( 'F', 'upcoming events month format' ), $end_timestamp );
 
 						if ( $start_month === $end_month ) {
 							$formatted_date = sprintf(
@@ -412,24 +412,24 @@ class WP_Community_Events {
 								__( '%1$s %2$d–%3$d, %4$d' ),
 								$start_month,
 								/* translators: Upcoming events day format. See https://www.php.net/manual/datetime.format.php */
-								date_i18n( _x( 'j', 'upcoming events day format' ), $timestamp ),
-								date_i18n( _x( 'j', 'upcoming events day format' ), $end_timestamp ),
+								WP_Functions_Functions::date_i18n( _x( 'j', 'upcoming events day format' ), $timestamp ),
+								WP_Functions_Functions::date_i18n( _x( 'j', 'upcoming events day format' ), $end_timestamp ),
 								/* translators: Upcoming events year format. See https://www.php.net/manual/datetime.format.php */
-								date_i18n( _x( 'Y', 'upcoming events year format' ), $timestamp )
+								WP_Functions_Functions::date_i18n( _x( 'Y', 'upcoming events year format' ), $timestamp )
 							);
 						} else {
 							$formatted_date = sprintf(
 								/* translators: Date string for upcoming events. 1: Starting month, 2: Starting day, 3: Ending month, 4: Ending day, 5: Year. */
 								__( '%1$s %2$d – %3$s %4$d, %5$d' ),
 								$start_month,
-								date_i18n( _x( 'j', 'upcoming events day format' ), $timestamp ),
+								WP_Functions_Functions::date_i18n( _x( 'j', 'upcoming events day format' ), $timestamp ),
 								$end_month,
-								date_i18n( _x( 'j', 'upcoming events day format' ), $end_timestamp ),
-								date_i18n( _x( 'Y', 'upcoming events year format' ), $timestamp )
+								WP_Functions_Functions::date_i18n( _x( 'j', 'upcoming events day format' ), $end_timestamp ),
+								WP_Functions_Functions::date_i18n( _x( 'Y', 'upcoming events year format' ), $timestamp )
 							);
 						}
 
-						$formatted_date = wp_maybe_decline_date( $formatted_date, 'F j, Y' );
+						$formatted_date = WP_Functions_Functions::wp_maybe_decline_date( $formatted_date, 'F j, Y' );
 					}
 				}
 
@@ -486,7 +486,7 @@ class WP_Community_Events {
 
 		$future_wordcamps    = array_values( $future_wordcamps ); // Remove gaps in indices.
 		$trimmed_events      = array_slice( $future_events, 0, 3 );
-		$trimmed_event_types = wp_list_pluck( $trimmed_events, 'type' );
+		$trimmed_event_types = WP_Functions_Functions::wp_list_pluck( $trimmed_events, 'type' );
 
 		// Make sure the soonest upcoming WordCamp is pinned in the list.
 		if ( $future_wordcamps && ! in_array( 'wordcamp', $trimmed_event_types, true ) ) {
@@ -508,7 +508,7 @@ class WP_Community_Events {
 	 *                        log entry.
 	 */
 	protected function maybe_log_events_response( $message, $details ) {
-		_deprecated_function( __METHOD__, '4.9.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.9.0' );
 
 		if ( ! WP_DEBUG_LOG ) {
 			return;
@@ -519,7 +519,7 @@ class WP_Community_Events {
 				'%s: %s. Details: %s',
 				__METHOD__,
 				trim( $message, '.' ),
-				wp_json_encode( $details )
+				WP_Functions_Functions::wp_json_encode( $details )
 			)
 		);
 	}

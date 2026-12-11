@@ -54,7 +54,7 @@ class WP_Admin_Media_Functions {
 	/** @see the_media_upload_tabs() */
 	public static function the_media_upload_tabs() {
 		global $redir_tab;
-		$tabs    = media_upload_tabs();
+		$tabs    = WP_Admin_Media_Functions::media_upload_tabs();
 		$default = 'type';
 
 		if ( ! empty( $tabs ) ) {
@@ -76,7 +76,7 @@ class WP_Admin_Media_Functions {
 					$class = " class='current'";
 				}
 
-				$href = add_query_arg(
+				$href = WP_Functions_Functions::add_query_arg(
 					array(
 						'tab'            => $callback,
 						's'              => false,
@@ -85,8 +85,8 @@ class WP_Admin_Media_Functions {
 						'm'              => false,
 					)
 				);
-				$link = "<a href='" . esc_url( $href ) . "'$class>$text</a>";
-				echo "\t<li id='" . esc_attr( "tab-$callback" ) . "'>$link</li>\n";
+				$link = "<a href='" . WP_Formatting_Functions::esc_url( $href ) . "'$class>$text</a>";
+				echo "\t<li id='" . WP_Formatting_Functions::esc_attr( "tab-$callback" ) . "'>$link</li>\n";
 			}
 
 			echo "</ul>\n";
@@ -96,11 +96,11 @@ class WP_Admin_Media_Functions {
 	/** @see get_image_send_to_editor() */
 	public static function get_image_send_to_editor( $id, $caption, $title, $align, $url = '', $rel = false, $size = 'medium', $alt = '' ) {
 
-		$html = get_image_tag( $id, $alt, '', $align, $size );
+		$html = WP_Media_Functions::get_image_tag( $id, $alt, '', $align, $size );
 
 		if ( $rel ) {
 			if ( is_string( $rel ) ) {
-				$rel = ' rel="' . esc_attr( $rel ) . '"';
+				$rel = ' rel="' . WP_Formatting_Functions::esc_attr( $rel ) . '"';
 			} else {
 				$rel = ' rel="attachment wp-att-' . (int) $id . '"';
 			}
@@ -109,7 +109,7 @@ class WP_Admin_Media_Functions {
 		}
 
 		if ( $url ) {
-			$html = '<a href="' . esc_url( $url ) . '"' . $rel . '>' . $html . '</a>';
+			$html = '<a href="' . WP_Formatting_Functions::esc_url( $url ) . '"' . $rel . '>' . $html . '</a>';
 		}
 
 		/**
@@ -207,10 +207,10 @@ class WP_Admin_Media_Functions {
 
 	/** @see media_send_to_editor() */
 	public static function media_send_to_editor( $html ) {
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			sprintf(
 				'( window.dialogArguments || opener || parent || top ).send_to_editor( %s );',
-				wp_json_encode( $html, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( $html, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			)
 		);
 		exit;
@@ -218,8 +218,8 @@ class WP_Admin_Media_Functions {
 
 	/** @see media_handle_upload() */
 	public static function media_handle_upload( $file_id, $post_id, $post_data = array(), $overrides = array( 'test_form' => false ) ) {
-		$time = current_time( 'mysql' );
-		$post = get_post( $post_id );
+		$time = WP_Functions_Functions::current_time( 'mysql' );
+		$post = WP_Post_Functions::get_post( $post_id );
 
 		if ( $post ) {
 			// The post date doesn't usually matter for pages, so don't backdate this upload.
@@ -228,7 +228,7 @@ class WP_Admin_Media_Functions {
 			}
 		}
 
-		$file = wp_handle_upload( $_FILES[ $file_id ], $overrides, $time );
+		$file = WP_Admin_File_Functions::wp_handle_upload( $_FILES[ $file_id ], $overrides, $time );
 
 		if ( isset( $file['error'] ) ) {
 			return new WP_Error( 'upload_error', $file['error'] );
@@ -236,18 +236,18 @@ class WP_Admin_Media_Functions {
 
 		$name = $_FILES[ $file_id ]['name'];
 		$ext  = pathinfo( $name, PATHINFO_EXTENSION );
-		$name = wp_basename( $name, ".$ext" );
+		$name = WP_Formatting_Functions::wp_basename( $name, ".$ext" );
 
 		$url     = $file['url'];
 		$type    = $file['type'];
 		$file    = $file['file'];
-		$title   = sanitize_text_field( $name );
+		$title   = WP_Formatting_Functions::sanitize_text_field( $name );
 		$content = '';
 		$excerpt = '';
 		$alt     = '';
 
 		if ( preg_match( '#^audio#', $type ) ) {
-			$meta = wp_read_audio_metadata( $file );
+			$meta = WP_Admin_Media_Functions::wp_read_audio_metadata( $file );
 
 			if ( ! empty( $meta['title'] ) ) {
 				$title = $meta['title'];
@@ -295,14 +295,14 @@ class WP_Admin_Media_Functions {
 						$content .= ' ' . sprintf(
 							/* translators: Audio file track information. 1: Audio track number, 2: Total audio tracks. */
 							__( 'Track %1$s of %2$s.' ),
-							number_format_i18n( $track_number[0] ),
-							number_format_i18n( $track_number[1] )
+							WP_Functions_Functions::number_format_i18n( $track_number[0] ),
+							WP_Functions_Functions::number_format_i18n( $track_number[1] )
 						);
 					} else {
 						$content .= ' ' . sprintf(
 							/* translators: Audio file track information. %s: Audio track number. */
 							__( 'Track %s.' ),
-							number_format_i18n( $track_number[0] )
+							WP_Functions_Functions::number_format_i18n( $track_number[0] )
 						);
 					}
 				}
@@ -315,10 +315,10 @@ class WP_Admin_Media_Functions {
 
 			// Use image exif/iptc data for title and caption defaults if possible.
 		} elseif ( str_starts_with( $type, 'image/' ) ) {
-			$image_meta = wp_read_image_metadata( $file );
+			$image_meta = WP_Admin_Image_Functions::wp_read_image_metadata( $file );
 
 			if ( $image_meta ) {
-				if ( trim( $image_meta['title'] ) && ! is_numeric( sanitize_title( $image_meta['title'] ) ) ) {
+				if ( trim( $image_meta['title'] ) && ! is_numeric( WP_Formatting_Functions::sanitize_title( $image_meta['title'] ) ) ) {
 					$title = $image_meta['title'];
 				}
 
@@ -349,13 +349,13 @@ class WP_Admin_Media_Functions {
 		unset( $attachment['ID'] );
 
 		// Save the data.
-		$attachment_id = wp_insert_attachment( $attachment, $file, $post_id, true );
+		$attachment_id = WP_Post_Functions::wp_insert_attachment( $attachment, $file, $post_id, true );
 
 		if ( trim( $alt ) ) {
-			update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
+			WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_image_alt', WP_Formatting_Functions::sanitize_text_field( $alt ) );
 		}
 
-		if ( ! is_wp_error( $attachment_id ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $attachment_id ) ) {
 			/*
 			 * Set a custom header with the attachment_id.
 			 * Used by the browser/client to resume creating image sub-sizes after a PHP fatal error.
@@ -368,7 +368,7 @@ class WP_Admin_Media_Functions {
 			 * The image sub-sizes are created during wp_generate_attachment_metadata().
 			 * This is generally slow and may cause timeouts or out of memory errors.
 			 */
-			wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $file ) );
+			WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, WP_Admin_Image_Functions::wp_generate_attachment_metadata( $attachment_id, $file ) );
 		}
 
 		return $attachment_id;
@@ -381,15 +381,15 @@ class WP_Admin_Media_Functions {
 		if ( isset( $post_data['post_date'] ) && substr( $post_data['post_date'], 0, 4 ) > 0 ) {
 			$time = $post_data['post_date'];
 		} else {
-			$post = get_post( $post_id );
+			$post = WP_Post_Functions::get_post( $post_id );
 			if ( $post && substr( $post->post_date, 0, 4 ) > 0 ) {
 				$time = $post->post_date;
 			} else {
-				$time = current_time( 'mysql' );
+				$time = WP_Functions_Functions::current_time( 'mysql' );
 			}
 		}
 
-		$file = wp_handle_sideload( $file_array, $overrides, $time );
+		$file = WP_Admin_File_Functions::wp_handle_sideload( $file_array, $overrides, $time );
 
 		if ( isset( $file['error'] ) ) {
 			return new WP_Error( 'upload_error', $file['error'] );
@@ -398,15 +398,15 @@ class WP_Admin_Media_Functions {
 		$url     = $file['url'];
 		$type    = $file['type'];
 		$file    = $file['file'];
-		$title   = preg_replace( '/\.[^.]+$/', '', wp_basename( $file ) );
+		$title   = preg_replace( '/\.[^.]+$/', '', WP_Formatting_Functions::wp_basename( $file ) );
 		$content = '';
 		$alt     = '';
 
 		// Use image exif/iptc data for title and caption defaults if possible.
-		$image_meta = wp_read_image_metadata( $file );
+		$image_meta = WP_Admin_Image_Functions::wp_read_image_metadata( $file );
 
 		if ( $image_meta ) {
-			if ( trim( $image_meta['title'] ) && ! is_numeric( sanitize_title( $image_meta['title'] ) ) ) {
+			if ( trim( $image_meta['title'] ) && ! is_numeric( WP_Formatting_Functions::sanitize_title( $image_meta['title'] ) ) ) {
 				$title = $image_meta['title'];
 			}
 
@@ -438,14 +438,14 @@ class WP_Admin_Media_Functions {
 		unset( $attachment['ID'] );
 
 		// Save the attachment metadata.
-		$attachment_id = wp_insert_attachment( $attachment, $file, $post_id, true );
+		$attachment_id = WP_Post_Functions::wp_insert_attachment( $attachment, $file, $post_id, true );
 
 		if ( trim( $alt ) ) {
-			update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
+			WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_image_alt', WP_Formatting_Functions::sanitize_text_field( $alt ) );
 		}
 
-		if ( ! is_wp_error( $attachment_id ) ) {
-			wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $file ) );
+		if ( ! WP_Load_Functions::is_wp_error( $attachment_id ) ) {
+			WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, WP_Admin_Image_Functions::wp_generate_attachment_metadata( $attachment_id, $file ) );
 		}
 
 		return $attachment_id;
@@ -456,13 +456,13 @@ class WP_Admin_Media_Functions {
 		static $instance = 0;
 		++$instance;
 
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
 		if ( ! $post && ! empty( $GLOBALS['post_ID'] ) ) {
 			$post = $GLOBALS['post_ID'];
 		}
 
-		wp_enqueue_media( array( 'post' => $post ) );
+		WP_Media_Functions::wp_enqueue_media( array( 'post' => $post ) );
 
 		$img = '<span class="wp-media-buttons-icon" aria-hidden="true"></span> ';
 
@@ -471,7 +471,7 @@ class WP_Admin_Media_Functions {
 		printf(
 			'<button type="button"%s class="button insert-media add_media" data-editor="%s" aria-haspopup="dialog" aria-controls="wp-media-modal">%s</button>',
 			$id_attribute,
-			esc_attr( $editor_id ),
+			WP_Formatting_Functions::esc_attr( $editor_id ),
 			$img . __( 'Add Media' )
 		);
 
@@ -485,7 +485,7 @@ class WP_Admin_Media_Functions {
 		 *
 		 * @param string $string Media buttons context. Default empty.
 		 */
-		$legacy_filter = apply_filters_deprecated( 'media_buttons_context', array( '' ), '3.5.0', 'media_buttons' );
+		$legacy_filter = WP_Plugin_Functions::apply_filters_deprecated( 'media_buttons_context', array( '' ), '3.5.0', 'media_buttons' );
 
 		if ( $legacy_filter ) {
 			// #WP22559. Close <a> if a plugin started by closing <a> to open their own <a> tag.
@@ -504,14 +504,14 @@ class WP_Admin_Media_Functions {
 			$post_id = $post_ID;
 		}
 
-		$upload_iframe_src = add_query_arg( 'post_id', (int) $post_id, admin_url( 'media-upload.php' ) );
+		$upload_iframe_src = WP_Functions_Functions::add_query_arg( 'post_id', (int) $post_id, WP_Link_Template_Functions::admin_url( 'media-upload.php' ) );
 
 		if ( $type && 'media' !== $type ) {
-			$upload_iframe_src = add_query_arg( 'type', $type, $upload_iframe_src );
+			$upload_iframe_src = WP_Functions_Functions::add_query_arg( 'type', $type, $upload_iframe_src );
 		}
 
 		if ( ! empty( $tab ) ) {
-			$upload_iframe_src = add_query_arg( 'tab', $tab, $upload_iframe_src );
+			$upload_iframe_src = WP_Functions_Functions::add_query_arg( 'tab', $tab, $upload_iframe_src );
 		}
 
 		/**
@@ -531,7 +531,7 @@ class WP_Admin_Media_Functions {
 		 */
 		$upload_iframe_src = apply_filters( "{$type}_upload_iframe_src", $upload_iframe_src );
 
-		return add_query_arg( 'TB_iframe', true, $upload_iframe_src );
+		return WP_Functions_Functions::add_query_arg( 'TB_iframe', true, $upload_iframe_src );
 	}
 
 	/** @see media_upload_form_handler() */
@@ -546,10 +546,10 @@ class WP_Admin_Media_Functions {
 
 		if ( ! empty( $_POST['attachments'] ) ) {
 			foreach ( $_POST['attachments'] as $attachment_id => $attachment ) {
-				$post  = get_post( $attachment_id, ARRAY_A );
+				$post  = WP_Post_Functions::get_post( $attachment_id, ARRAY_A );
 				$_post = $post;
 
-				if ( ! current_user_can( 'edit_post', $attachment_id ) ) {
+				if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $attachment_id ) ) {
 					continue;
 				}
 
@@ -588,13 +588,13 @@ class WP_Admin_Media_Functions {
 				$post = apply_filters( 'attachment_fields_to_save', $post, $attachment );
 
 				if ( isset( $attachment['image_alt'] ) ) {
-					$image_alt = wp_unslash( $attachment['image_alt'] );
+					$image_alt = WP_Formatting_Functions::wp_unslash( $attachment['image_alt'] );
 
-					if ( get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) !== $image_alt ) {
-						$image_alt = wp_strip_all_tags( $image_alt, true );
+					if ( WP_Post_Functions::get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) !== $image_alt ) {
+						$image_alt = WP_Formatting_Functions::wp_strip_all_tags( $image_alt, true );
 
 						// update_post_meta() expects slashed.
-						update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $image_alt ) );
+						WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_image_alt', WP_Formatting_Functions::wp_slash( $image_alt ) );
 					}
 				}
 
@@ -604,19 +604,19 @@ class WP_Admin_Media_Functions {
 				}
 
 				if ( $post != $_post ) {
-					wp_update_post( $post );
+					WP_Post_Functions::wp_update_post( $post );
 				}
 
-				foreach ( get_attachment_taxonomies( $post ) as $t ) {
+				foreach ( WP_Media_Functions::get_attachment_taxonomies( $post ) as $t ) {
 					if ( isset( $attachment[ $t ] ) ) {
-						wp_set_object_terms( $attachment_id, array_map( 'trim', preg_split( '/,+/', $attachment[ $t ] ) ), $t, false );
+						WP_Taxonomy_Functions::wp_set_object_terms( $attachment_id, array_map( 'trim', preg_split( '/,+/', $attachment[ $t ] ) ), $t, false );
 					}
 				}
 			}
 		}
 
 		if ( isset( $_POST['insert-gallery'] ) || isset( $_POST['update-gallery'] ) ) {
-			wp_print_inline_script_tag(
+			WP_Script_Loader_Functions::wp_print_inline_script_tag(
 				<<<'JS'
 				( window.dialogArguments || opener || parent || top ).tb_remove();
 			JS
@@ -626,14 +626,14 @@ class WP_Admin_Media_Functions {
 		}
 
 		if ( isset( $send_id ) ) {
-			$attachment = wp_unslash( $_POST['attachments'][ $send_id ] );
+			$attachment = WP_Formatting_Functions::wp_unslash( $_POST['attachments'][ $send_id ] );
 			$html       = $attachment['post_title'] ?? '';
 
 			if ( ! empty( $attachment['url'] ) ) {
 				$rel = '';
 
-				if ( str_contains( $attachment['url'], 'attachment_id' ) || get_attachment_link( $send_id ) === $attachment['url'] ) {
-					$rel = " rel='attachment wp-att-" . esc_attr( $send_id ) . "'";
+				if ( str_contains( $attachment['url'], 'attachment_id' ) || WP_Link_Template_Functions::get_attachment_link( $send_id ) === $attachment['url'] ) {
+					$rel = " rel='attachment wp-att-" . WP_Formatting_Functions::esc_attr( $send_id ) . "'";
 				}
 
 				$html = "<a href='{$attachment['url']}'$rel>$html</a>";
@@ -652,7 +652,7 @@ class WP_Admin_Media_Functions {
 			 */
 			$html = apply_filters( 'media_send_to_editor', $html, $send_id, $attachment );
 
-			media_send_to_editor( $html );
+			WP_Admin_Media_Functions::media_send_to_editor( $html );
 		}
 
 		return $errors;
@@ -666,10 +666,10 @@ class WP_Admin_Media_Functions {
 		if ( isset( $_POST['html-upload'] ) && ! empty( $_FILES ) ) {
 			check_admin_referer( 'media-form' );
 			// Upload File button was clicked.
-			$id = media_handle_upload( 'async-upload', $_REQUEST['post_id'] );
+			$id = WP_Admin_Media_Functions::media_handle_upload( 'async-upload', $_REQUEST['post_id'] );
 			unset( $_FILES );
 
-			if ( is_wp_error( $id ) ) {
+			if ( WP_Load_Functions::is_wp_error( $id ) ) {
 				$errors['upload_error'] = $id;
 				$id                     = false;
 			}
@@ -683,20 +683,20 @@ class WP_Admin_Media_Functions {
 			}
 
 			if ( isset( $_POST['media_type'] ) && 'image' !== $_POST['media_type'] ) {
-				$title = esc_html( wp_unslash( $_POST['title'] ) );
+				$title = WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_unslash( $_POST['title'] ) );
 				if ( empty( $title ) ) {
-					$title = esc_html( wp_basename( $src ) );
+					$title = WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_basename( $src ) );
 				}
 
 				if ( $title && $src ) {
-					$html = "<a href='" . esc_url( $src ) . "'>$title</a>";
+					$html = "<a href='" . WP_Formatting_Functions::esc_url( $src ) . "'>$title</a>";
 				}
 
 				$type = 'file';
 				$ext  = preg_replace( '/^.+?\.([^.]+)$/', '$1', $src );
 
 				if ( $ext ) {
-					$ext_type = wp_ext2type( $ext );
+					$ext_type = WP_Functions_Functions::wp_ext2type( $ext );
 					if ( 'audio' === $ext_type || 'video' === $ext_type ) {
 						$type = $ext_type;
 					}
@@ -720,18 +720,18 @@ class WP_Admin_Media_Functions {
 				 * @param string $src   Media source URL.
 				 * @param string $title Media title.
 				 */
-				$html = apply_filters( "{$type}_send_to_editor_url", $html, sanitize_url( $src ), $title );
+				$html = apply_filters( "{$type}_send_to_editor_url", $html, WP_Formatting_Functions::sanitize_url( $src ), $title );
 			} else {
 				$align = '';
-				$alt   = esc_attr( wp_unslash( $_POST['alt'] ) );
+				$alt   = WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $_POST['alt'] ) );
 
 				if ( isset( $_POST['align'] ) ) {
-					$align = esc_attr( wp_unslash( $_POST['align'] ) );
+					$align = WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $_POST['align'] ) );
 					$class = " class='align$align'";
 				}
 
 				if ( ! empty( $src ) ) {
-					$html = "<img src='" . esc_url( $src ) . "' alt='$alt'$class />";
+					$html = "<img src='" . WP_Formatting_Functions::esc_url( $src ) . "' alt='$alt'$class />";
 				}
 
 				/**
@@ -745,20 +745,20 @@ class WP_Admin_Media_Functions {
 				 * @param string $align The image alignment. Default 'alignnone'. Possible values include
 				 *                      'alignleft', 'aligncenter', 'alignright', 'alignnone'.
 				 */
-				$html = apply_filters( 'image_send_to_editor_url', $html, sanitize_url( $src ), $alt, $align );
+				$html = apply_filters( 'image_send_to_editor_url', $html, WP_Formatting_Functions::sanitize_url( $src ), $alt, $align );
 			}
 
-			media_send_to_editor( $html );
+			WP_Admin_Media_Functions::media_send_to_editor( $html );
 		}
 
 		if ( isset( $_POST['save'] ) ) {
 			$errors['upload_notice'] = __( 'Saved.' );
-			wp_enqueue_script( 'admin-gallery' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-gallery' );
 
-			return wp_iframe( 'media_upload_gallery_form', $errors );
+			return WP_Admin_Media_Functions::wp_iframe( 'media_upload_gallery_form', $errors );
 
 		} elseif ( ! empty( $_POST ) ) {
-			$return = media_upload_form_handler();
+			$return = WP_Admin_Media_Functions::media_upload_form_handler();
 
 			if ( is_string( $return ) ) {
 				return $return;
@@ -776,10 +776,10 @@ class WP_Admin_Media_Functions {
 				$type = $_GET['type'];
 			}
 
-			return wp_iframe( 'media_upload_type_url_form', $type, $errors, $id );
+			return WP_Admin_Media_Functions::wp_iframe( 'media_upload_type_url_form', $type, $errors, $id );
 		}
 
-		return wp_iframe( 'media_upload_type_form', 'image', $errors, $id );
+		return WP_Admin_Media_Functions::wp_iframe( 'media_upload_type_form', 'image', $errors, $id );
 	}
 
 	/** @see media_sideload_image() */
@@ -817,34 +817,34 @@ class WP_Admin_Media_Functions {
 			}
 
 			$file_array         = array();
-			$file_array['name'] = wp_basename( $matches[0] );
+			$file_array['name'] = WP_Formatting_Functions::wp_basename( $matches[0] );
 
 			// Download file to temp location.
-			$file_array['tmp_name'] = download_url( $file );
+			$file_array['tmp_name'] = WP_Admin_File_Functions::download_url( $file );
 
 			// If error storing temporarily, return the error.
-			if ( is_wp_error( $file_array['tmp_name'] ) ) {
+			if ( WP_Load_Functions::is_wp_error( $file_array['tmp_name'] ) ) {
 				return $file_array['tmp_name'];
 			}
 
 			// Do the validation and storage stuff.
-			$id = media_handle_sideload( $file_array, $post_id, $desc );
+			$id = WP_Admin_Media_Functions::media_handle_sideload( $file_array, $post_id, $desc );
 
 			// If error storing permanently, unlink.
-			if ( is_wp_error( $id ) ) {
+			if ( WP_Load_Functions::is_wp_error( $id ) ) {
 				@unlink( $file_array['tmp_name'] );
 				return $id;
 			}
 
 			// Store the original attachment source in meta.
-			add_post_meta( $id, '_source_url', $file );
+			WP_Post_Functions::add_post_meta( $id, '_source_url', $file );
 
 			// If attachment ID was requested, return it.
 			if ( 'id' === $return_type ) {
 				return $id;
 			}
 
-			$src = wp_get_attachment_url( $id );
+			$src = WP_Post_Functions::wp_get_attachment_url( $id );
 		}
 
 		// Finally, check to make sure the file has been saved, then return the HTML.
@@ -853,7 +853,7 @@ class WP_Admin_Media_Functions {
 				return $src;
 			}
 
-			$alt  = isset( $desc ) ? esc_attr( $desc ) : '';
+			$alt  = isset( $desc ) ? WP_Formatting_Functions::esc_attr( $desc ) : '';
 			$html = "<img src='$src' alt='$alt' />";
 
 			return $html;
@@ -867,7 +867,7 @@ class WP_Admin_Media_Functions {
 		$errors = array();
 
 		if ( ! empty( $_POST ) ) {
-			$return = media_upload_form_handler();
+			$return = WP_Admin_Media_Functions::media_upload_form_handler();
 
 			if ( is_string( $return ) ) {
 				return $return;
@@ -878,8 +878,8 @@ class WP_Admin_Media_Functions {
 			}
 		}
 
-		wp_enqueue_script( 'admin-gallery' );
-		return wp_iframe( 'media_upload_gallery_form', $errors );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-gallery' );
+		return WP_Admin_Media_Functions::wp_iframe( 'media_upload_gallery_form', $errors );
 	}
 
 	/** @see media_upload_library() */
@@ -887,7 +887,7 @@ class WP_Admin_Media_Functions {
 		$errors = array();
 
 		if ( ! empty( $_POST ) ) {
-			$return = media_upload_form_handler();
+			$return = WP_Admin_Media_Functions::media_upload_form_handler();
 
 			if ( is_string( $return ) ) {
 				return $return;
@@ -897,14 +897,14 @@ class WP_Admin_Media_Functions {
 			}
 		}
 
-		return wp_iframe( 'media_upload_library_form', $errors );
+		return WP_Admin_Media_Functions::wp_iframe( 'media_upload_library_form', $errors );
 	}
 
 	/** @see image_align_input_fields() */
 	public static function image_align_input_fields( $post, $checked = '' ) {
 
 		if ( empty( $checked ) ) {
-			$checked = get_user_setting( 'align', 'none' );
+			$checked = WP_Option_Functions::get_user_setting( 'align', 'none' );
 		}
 
 		$alignments = array(
@@ -921,7 +921,7 @@ class WP_Admin_Media_Functions {
 		$output = array();
 
 		foreach ( $alignments as $name => $label ) {
-			$name     = esc_attr( $name );
+			$name     = WP_Formatting_Functions::esc_attr( $name );
 			$output[] = "<input type='radio' name='attachments[{$post->ID}][align]' id='image-align-{$name}-{$post->ID}' value='$name'" .
 				( $checked === $name ? " checked='checked'" : '' ) .
 				" /><label for='image-align-{$name}-{$post->ID}' class='align image-align-{$name}-label'>$label</label>";
@@ -951,13 +951,13 @@ class WP_Admin_Media_Functions {
 		);
 
 		if ( empty( $check ) ) {
-			$check = get_user_setting( 'imgsize', 'medium' );
+			$check = WP_Option_Functions::get_user_setting( 'imgsize', 'medium' );
 		}
 
 		$output = array();
 
 		foreach ( $size_names as $size => $label ) {
-			$downsize = image_downsize( $post->ID, $size );
+			$downsize = WP_Media_Functions::image_downsize( $post->ID, $size );
 			$checked  = '';
 
 			// Is this size selectable?
@@ -980,7 +980,7 @@ class WP_Admin_Media_Functions {
 				$checked = " checked='checked'";
 			}
 
-			$html = "<div class='image-size-item'><input type='radio' " . disabled( $enabled, false, false ) . "name='attachments[$post->ID][image-size]' id='{$css_id}' value='{$size}'$checked />";
+			$html = "<div class='image-size-item'><input type='radio' " . WP_General_Template_Functions::disabled( $enabled, false, false ) . "name='attachments[$post->ID][image-size]' id='{$css_id}' value='{$size}'$checked />";
 
 			$html .= "<label for='{$css_id}'>$label</label>";
 
@@ -1003,11 +1003,11 @@ class WP_Admin_Media_Functions {
 	/** @see image_link_input_fields() */
 	public static function image_link_input_fields( $post, $url_type = '' ) {
 
-		$file = wp_get_attachment_url( $post->ID );
-		$link = get_attachment_link( $post->ID );
+		$file = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+		$link = WP_Link_Template_Functions::get_attachment_link( $post->ID );
 
 		if ( empty( $url_type ) ) {
-			$url_type = get_user_setting( 'urlbutton', 'post' );
+			$url_type = WP_Option_Functions::get_user_setting( 'urlbutton', 'post' );
 		}
 
 		$url = '';
@@ -1019,10 +1019,10 @@ class WP_Admin_Media_Functions {
 		}
 
 		return "
-	<input type='text' class='text urlfield' name='attachments[$post->ID][url]' value='" . esc_attr( $url ) . "' /><br />
+	<input type='text' class='text urlfield' name='attachments[$post->ID][url]' value='" . WP_Formatting_Functions::esc_attr( $url ) . "' /><br />
 	<button type='button' class='button urlnone' data-link-url=''>" . __( 'None' ) . "</button>
-	<button type='button' class='button urlfile' data-link-url='" . esc_url( $file ) . "'>" . __( 'File URL' ) . "</button>
-	<button type='button' class='button urlpost' data-link-url='" . esc_url( $link ) . "'>" . __( 'Attachment Post URL' ) . '</button>
+	<button type='button' class='button urlfile' data-link-url='" . WP_Formatting_Functions::esc_url( $file ) . "'>" . __( 'File URL' ) . "</button>
+	<button type='button' class='button urlpost' data-link-url='" . WP_Formatting_Functions::esc_url( $link ) . "'>" . __( 'Attachment Post URL' ) . '</button>
 ';
 	}
 
@@ -1053,16 +1053,16 @@ class WP_Admin_Media_Functions {
 
 	/** @see image_media_send_to_editor() */
 	public static function image_media_send_to_editor( $html, $attachment_id, $attachment ) {
-		$post = get_post( $attachment_id );
+		$post = WP_Post_Functions::get_post( $attachment_id );
 
 		if ( str_starts_with( $post->post_mime_type, 'image' ) ) {
 			$url   = $attachment['url'];
 			$align = ! empty( $attachment['align'] ) ? $attachment['align'] : 'none';
 			$size  = ! empty( $attachment['image-size'] ) ? $attachment['image-size'] : 'medium';
 			$alt   = ! empty( $attachment['image_alt'] ) ? $attachment['image_alt'] : '';
-			$rel   = ( str_contains( $url, 'attachment_id' ) || get_attachment_link( $attachment_id ) === $url );
+			$rel   = ( str_contains( $url, 'attachment_id' ) || WP_Link_Template_Functions::get_attachment_link( $attachment_id ) === $url );
 
-			return get_image_send_to_editor( $attachment_id, $attachment['post_excerpt'], $attachment['post_title'], $align, $url, $rel, $size, $alt );
+			return WP_Admin_Media_Functions::get_image_send_to_editor( $attachment_id, $attachment['post_excerpt'], $attachment['post_title'], $align, $url, $rel, $size, $alt );
 		}
 
 		return $html;
@@ -1071,16 +1071,16 @@ class WP_Admin_Media_Functions {
 	/** @see get_attachment_fields_to_edit() */
 	public static function get_attachment_fields_to_edit( $post, $errors = null ) {
 		if ( is_int( $post ) ) {
-			$post = get_post( $post );
+			$post = WP_Post_Functions::get_post( $post );
 		}
 
 		if ( is_array( $post ) ) {
 			$post = new WP_Post( (object) $post );
 		}
 
-		$image_url = wp_get_attachment_url( $post->ID );
+		$image_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
 
-		$edit_post = sanitize_post( $post, 'edit' );
+		$edit_post = WP_Post_Functions::sanitize_post( $post, 'edit' );
 
 		$form_fields = array(
 			'post_title'   => array(
@@ -1091,7 +1091,7 @@ class WP_Admin_Media_Functions {
 			'post_excerpt' => array(
 				'label' => __( 'Caption' ),
 				'input' => 'html',
-				'html'  => wp_caption_input_textarea( $edit_post ),
+				'html'  => WP_Admin_Media_Functions::wp_caption_input_textarea( $edit_post ),
 			),
 			'post_content' => array(
 				'label' => __( 'Description' ),
@@ -1101,7 +1101,7 @@ class WP_Admin_Media_Functions {
 			'url'          => array(
 				'label' => __( 'Link URL' ),
 				'input' => 'html',
-				'html'  => image_link_input_fields( $post, get_option( 'image_default_link_type' ) ),
+				'html'  => WP_Admin_Media_Functions::image_link_input_fields( $post, WP_Option_Functions::get_option( 'image_default_link_type' ) ),
 				'helps' => __( 'Enter a link URL or click above for presets.' ),
 			),
 			'menu_order'   => array(
@@ -1111,14 +1111,14 @@ class WP_Admin_Media_Functions {
 			'image_url'    => array(
 				'label' => __( 'File URL' ),
 				'input' => 'html',
-				'html'  => "<input type='text' class='text urlfield' readonly='readonly' name='attachments[$post->ID][url]' value='" . esc_attr( $image_url ) . "' /><br />",
-				'value' => wp_get_attachment_url( $post->ID ),
+				'html'  => "<input type='text' class='text urlfield' readonly='readonly' name='attachments[$post->ID][url]' value='" . WP_Formatting_Functions::esc_attr( $image_url ) . "' /><br />",
+				'value' => WP_Post_Functions::wp_get_attachment_url( $post->ID ),
 				'helps' => __( 'Location of the uploaded file.' ),
 			),
 		);
 
-		foreach ( get_attachment_taxonomies( $post ) as $taxonomy ) {
-			$t = (array) get_taxonomy( $taxonomy );
+		foreach ( WP_Media_Functions::get_attachment_taxonomies( $post ) as $taxonomy ) {
+			$t = (array) WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 			if ( ! $t['public'] || ! $t['show_ui'] ) {
 				continue;
@@ -1132,10 +1132,10 @@ class WP_Admin_Media_Functions {
 				$t['args'] = array();
 			}
 
-			$terms = get_object_term_cache( $post->ID, $taxonomy );
+			$terms = WP_Taxonomy_Functions::get_object_term_cache( $post->ID, $taxonomy );
 
 			if ( false === $terms ) {
-				$terms = wp_get_object_terms( $post->ID, $taxonomy, $t['args'] );
+				$terms = WP_Taxonomy_Functions::wp_get_object_terms( $post->ID, $taxonomy, $t['args'] );
 			}
 
 			$values = array();
@@ -1159,7 +1159,7 @@ class WP_Admin_Media_Functions {
 
 		// This was formerly in image_attachment_fields_to_edit().
 		if ( str_starts_with( $post->post_mime_type, 'image' ) ) {
-			$alt = get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
+			$alt = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
 
 			if ( empty( $alt ) ) {
 				$alt = '';
@@ -1176,10 +1176,10 @@ class WP_Admin_Media_Functions {
 			$form_fields['align'] = array(
 				'label' => __( 'Alignment' ),
 				'input' => 'html',
-				'html'  => image_align_input_fields( $post, get_option( 'image_default_align' ) ),
+				'html'  => WP_Admin_Media_Functions::image_align_input_fields( $post, WP_Option_Functions::get_option( 'image_default_align' ) ),
 			);
 
-			$form_fields['image-size'] = image_size_input_fields( $post, get_option( 'image_default_size', 'medium' ) );
+			$form_fields['image-size'] = WP_Admin_Media_Functions::image_size_input_fields( $post, WP_Option_Functions::get_option( 'image_default_size', 'medium' ) );
 
 		} else {
 			unset( $form_fields['image_alt'] );
@@ -1203,12 +1203,12 @@ class WP_Admin_Media_Functions {
 		$attachments = array();
 
 		if ( $post_id ) {
-			$post = get_post( $post_id );
+			$post = WP_Post_Functions::get_post( $post_id );
 
 			if ( $post && 'attachment' === $post->post_type ) {
 				$attachments = array( $post->ID => $post );
 			} else {
-				$attachments = get_children(
+				$attachments = WP_Post_Functions::get_children(
 					array(
 						'post_parent' => $post_id,
 						'post_type'   => 'attachment',
@@ -1231,7 +1231,7 @@ class WP_Admin_Media_Functions {
 				continue;
 			}
 
-			$item = get_media_item( $id, array( 'errors' => $errors[ $id ] ?? null ) );
+			$item = WP_Admin_Media_Functions::get_media_item( $id, array( 'errors' => $errors[ $id ] ?? null ) );
 
 			if ( $item ) {
 				$output .= "\n<div id='media-item-$id' class='media-item child-of-$attachment->post_parent preloaded'><div class='progress hidden'><div class='bar'></div></div><div id='media-upload-error-$id' class='hidden'></div><div class='filename hidden'></div>$item\n</div>";
@@ -1249,25 +1249,25 @@ class WP_Admin_Media_Functions {
 		$attachment_id = (int) $attachment_id;
 
 		if ( $attachment_id ) {
-			$thumb_url = wp_get_attachment_image_src( $attachment_id, 'thumbnail', true );
+			$thumb_url = WP_Media_Functions::wp_get_attachment_image_src( $attachment_id, 'thumbnail', true );
 
 			if ( $thumb_url ) {
 				$thumb_url = $thumb_url[0];
 			}
 		}
 
-		$post            = get_post( $attachment_id );
+		$post            = WP_Post_Functions::get_post( $attachment_id );
 		$current_post_id = ! empty( $_GET['post_id'] ) ? (int) $_GET['post_id'] : 0;
 
 		$default_args = array(
 			'errors'     => null,
-			'send'       => $current_post_id ? post_type_supports( get_post_type( $current_post_id ), 'editor' ) : true,
+			'send'       => $current_post_id ? WP_Post_Functions::post_type_supports( WP_Post_Functions::get_post_type( $current_post_id ), 'editor' ) : true,
 			'delete'     => true,
 			'toggle'     => true,
 			'show_title' => true,
 		);
 
-		$parsed_args = wp_parse_args( $args, $default_args );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $default_args );
 
 		/**
 		 * Filters the arguments used to retrieve an image for the edit image form.
@@ -1283,16 +1283,16 @@ class WP_Admin_Media_Functions {
 		$toggle_on  = __( 'Show' );
 		$toggle_off = __( 'Hide' );
 
-		$file     = get_attached_file( $post->ID );
-		$filename = esc_html( wp_basename( $file ) );
-		$title    = esc_attr( $post->post_title );
+		$file     = WP_Post_Functions::get_attached_file( $post->ID );
+		$filename = WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_basename( $file ) );
+		$title    = WP_Formatting_Functions::esc_attr( $post->post_title );
 
-		$post_mime_types = get_post_mime_types();
-		$matched_types   = wp_match_mime_types( array_keys( $post_mime_types ), $post->post_mime_type );
+		$post_mime_types = WP_Post_Functions::get_post_mime_types();
+		$matched_types   = WP_Post_Functions::wp_match_mime_types( array_keys( $post_mime_types ), $post->post_mime_type );
 		$type            = array_key_first( $matched_types ) ?? '';
-		$type_html       = "<input type='hidden' id='type-of-$attachment_id' value='" . esc_attr( $type ) . "' />";
+		$type_html       = "<input type='hidden' id='type-of-$attachment_id' value='" . WP_Formatting_Functions::esc_attr( $type ) . "' />";
 
-		$form_fields = get_attachment_fields_to_edit( $post, $parsed_args['errors'] );
+		$form_fields = WP_Admin_Media_Functions::get_attachment_fields_to_edit( $post, $parsed_args['errors'] );
 
 		if ( $parsed_args['toggle'] ) {
 			$class        = empty( $parsed_args['errors'] ) ? 'startclosed' : 'startopen';
@@ -1305,7 +1305,7 @@ class WP_Admin_Media_Functions {
 		}
 
 		$display_title = ( ! empty( $title ) ) ? $title : $filename; // $title shouldn't ever be empty, but just in case.
-		$display_title = $parsed_args['show_title'] ? "<div class='filename new'><span class='title'>" . wp_html_excerpt( $display_title, 60, '&hellip;' ) . '</span></div>' : '';
+		$display_title = $parsed_args['show_title'] ? "<div class='filename new'><span class='title'>" . WP_Formatting_Functions::wp_html_excerpt( $display_title, 60, '&hellip;' ) . '</span></div>' : '';
 
 		$gallery = ( ( isset( $_REQUEST['tab'] ) && 'gallery' === $_REQUEST['tab'] ) || ( isset( $redir_tab ) && 'gallery' === $redir_tab ) );
 		$order   = '';
@@ -1313,9 +1313,9 @@ class WP_Admin_Media_Functions {
 		foreach ( $form_fields as $key => $val ) {
 			if ( 'menu_order' === $key ) {
 				if ( $gallery ) {
-					$order = "<div class='menu_order'> <input class='menu_order_input' type='text' id='attachments[$attachment_id][menu_order]' name='attachments[$attachment_id][menu_order]' value='" . esc_attr( $val['value'] ) . "' /></div>";
+					$order = "<div class='menu_order'> <input class='menu_order_input' type='text' id='attachments[$attachment_id][menu_order]' name='attachments[$attachment_id][menu_order]' value='" . WP_Formatting_Functions::esc_attr( $val['value'] ) . "' /></div>";
 				} else {
-					$order = "<input type='hidden' name='attachments[$attachment_id][menu_order]' value='" . esc_attr( $val['value'] ) . "' />";
+					$order = "<input type='hidden' name='attachments[$attachment_id][menu_order]' value='" . WP_Formatting_Functions::esc_attr( $val['value'] ) . "' />";
 				}
 
 				unset( $form_fields['menu_order'] );
@@ -1324,7 +1324,7 @@ class WP_Admin_Media_Functions {
 		}
 
 		$media_dims = '';
-		$meta       = wp_get_attachment_metadata( $post->ID );
+		$meta       = WP_Post_Functions::wp_get_attachment_metadata( $post->ID );
 
 		if ( isset( $meta['width'], $meta['height'] ) ) {
 			/* translators: 1: A number of pixels wide, 2: A number of pixels tall. */
@@ -1343,12 +1343,12 @@ class WP_Admin_Media_Functions {
 
 		$image_edit_button = '';
 
-		if ( wp_attachment_is_image( $post->ID ) && wp_image_editor_supports( array( 'mime_type' => $post->post_mime_type ) ) ) {
+		if ( WP_Post_Functions::wp_attachment_is_image( $post->ID ) && WP_Media_Functions::wp_image_editor_supports( array( 'mime_type' => $post->post_mime_type ) ) ) {
 			$nonce             = wp_create_nonce( "image_editor-$post->ID" );
 			$image_edit_button = "<input type='button' id='imgedit-open-btn-$post->ID' onclick='imageEdit.open( $post->ID, \"$nonce\" )' class='button' value='" . esc_attr__( 'Edit Image' ) . "' /> <span class='spinner'></span>";
 		}
 
-		$attachment_url = get_permalink( $attachment_id );
+		$attachment_url = WP_Link_Template_Functions::get_permalink( $attachment_id );
 
 		$item = "
 		$type_html
@@ -1365,7 +1365,7 @@ class WP_Admin_Media_Functions {
 			<td>
 			<p><strong>" . __( 'File name:' ) . "</strong> $filename</p>
 			<p><strong>" . __( 'File type:' ) . "</strong> $post->post_mime_type</p>
-			<p><strong>" . __( 'Upload date:' ) . '</strong> ' . mysql2date( __( 'F j, Y' ), $post->post_date ) . '</p>';
+			<p><strong>" . __( 'Upload date:' ) . '</strong> ' . WP_Functions_Functions::mysql2date( __( 'F j, Y' ), $post->post_date ) . '</p>';
 
 		if ( ! empty( $media_dims ) ) {
 			$item .= '<p><strong>' . __( 'Dimensions:' ) . "</strong> $media_dims</p>\n";
@@ -1379,7 +1379,7 @@ class WP_Admin_Media_Functions {
 		<tr><td colspan='2' class='imgedit-response' id='imgedit-response-$post->ID'></td></tr>\n
 		<tr><td style='display:none' colspan='2' class='image-editor' id='image-editor-$post->ID'></td></tr>\n
 		<tr><td colspan='2'><p class='media-types media-types-required-info'>" .
-				wp_required_field_message() .
+				WP_General_Template_Functions::wp_required_field_message() .
 			"</p></td></tr>\n";
 
 		$defaults = array(
@@ -1390,24 +1390,24 @@ class WP_Admin_Media_Functions {
 		);
 
 		if ( $parsed_args['send'] ) {
-			$parsed_args['send'] = get_submit_button( __( 'Insert into Post' ), '', "send[$attachment_id]", false );
+			$parsed_args['send'] = WP_Admin_Template_Functions::get_submit_button( __( 'Insert into Post' ), '', "send[$attachment_id]", false );
 		}
 
 		$delete = empty( $parsed_args['delete'] ) ? '' : $parsed_args['delete'];
-		if ( $delete && current_user_can( 'delete_post', $attachment_id ) ) {
+		if ( $delete && WP_Capabilities_Functions::current_user_can( 'delete_post', $attachment_id ) ) {
 			if ( ! EMPTY_TRASH_DAYS ) {
-				$delete = "<a href='" . wp_nonce_url( "post.php?action=delete&amp;post=$attachment_id", 'delete-post_' . $attachment_id ) . "' id='del[$attachment_id]' class='delete-permanently'>" . __( 'Delete Permanently' ) . '</a>';
+				$delete = "<a href='" . WP_Functions_Functions::wp_nonce_url( "post.php?action=delete&amp;post=$attachment_id", 'delete-post_' . $attachment_id ) . "' id='del[$attachment_id]' class='delete-permanently'>" . __( 'Delete Permanently' ) . '</a>';
 			} elseif ( ! MEDIA_TRASH ) {
 				$delete = "<a href='#' class='del-link' onclick=\"document.getElementById('del_attachment_$attachment_id').style.display='block';return false;\">" . __( 'Delete' ) . "</a>
 				<div id='del_attachment_$attachment_id' class='del-attachment' style='display:none;'>" .
 					/* translators: %s: File name. */
 					'<p>' . sprintf( __( 'You are about to delete %s.' ), '<strong>' . $filename . '</strong>' ) . "</p>
-				<a href='" . wp_nonce_url( "post.php?action=delete&amp;post=$attachment_id", 'delete-post_' . $attachment_id ) . "' id='del[$attachment_id]' class='button'>" . __( 'Continue' ) . "</a>
+				<a href='" . WP_Functions_Functions::wp_nonce_url( "post.php?action=delete&amp;post=$attachment_id", 'delete-post_' . $attachment_id ) . "' id='del[$attachment_id]' class='button'>" . __( 'Continue' ) . "</a>
 				<a href='#' class='button' onclick=\"this.parentNode.style.display='none';return false;\">" . __( 'Cancel' ) . '</a>
 				</div>';
 			} else {
-				$delete = "<a href='" . wp_nonce_url( "post.php?action=trash&amp;post=$attachment_id", 'trash-post_' . $attachment_id ) . "' id='del[$attachment_id]' class='delete'>" . __( 'Move to Trash' ) . "</a>
-			<a href='" . wp_nonce_url( "post.php?action=untrash&amp;post=$attachment_id", 'untrash-post_' . $attachment_id ) . "' id='undo[$attachment_id]' class='undo hidden'>" . __( 'Undo' ) . '</a>';
+				$delete = "<a href='" . WP_Functions_Functions::wp_nonce_url( "post.php?action=trash&amp;post=$attachment_id", 'trash-post_' . $attachment_id ) . "' id='del[$attachment_id]' class='delete'>" . __( 'Move to Trash' ) . "</a>
+			<a href='" . WP_Functions_Functions::wp_nonce_url( "post.php?action=untrash&amp;post=$attachment_id", 'untrash-post_' . $attachment_id ) . "' id='undo[$attachment_id]' class='undo hidden'>" . __( 'Undo' ) . '</a>';
 			}
 		} else {
 			$delete = '';
@@ -1417,22 +1417,22 @@ class WP_Admin_Media_Functions {
 		$calling_post_id = 0;
 
 		if ( isset( $_GET['post_id'] ) ) {
-			$calling_post_id = absint( $_GET['post_id'] );
+			$calling_post_id = WP_Load_Functions::absint( $_GET['post_id'] );
 		} elseif ( ! empty( $_POST ) ) { // Like for async-upload where $_GET['post_id'] isn't set.
 			$calling_post_id = $post->post_parent;
 		}
 
 		if ( 'image' === $type && $calling_post_id
-			&& current_theme_supports( 'post-thumbnails', get_post_type( $calling_post_id ) )
-			&& post_type_supports( get_post_type( $calling_post_id ), 'thumbnail' )
-			&& get_post_thumbnail_id( $calling_post_id ) !== $attachment_id
+			&& WP_Theme_Functions::current_theme_supports( 'post-thumbnails', WP_Post_Functions::get_post_type( $calling_post_id ) )
+			&& WP_Post_Functions::post_type_supports( WP_Post_Functions::get_post_type( $calling_post_id ), 'thumbnail' )
+			&& WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $calling_post_id ) !== $attachment_id
 		) {
 
-			$calling_post             = get_post( $calling_post_id );
-			$calling_post_type_object = get_post_type_object( $calling_post->post_type );
+			$calling_post             = WP_Post_Functions::get_post( $calling_post_id );
+			$calling_post_type_object = WP_Post_Functions::get_post_type_object( $calling_post->post_type );
 
 			$ajax_nonce = wp_create_nonce( "set_post_thumbnail-$calling_post_id" );
-			$thumbnail  = "<a class='wp-post-thumbnail' id='wp-post-thumbnail-" . $attachment_id . "' href='#' onclick='WPSetAsThumbnail(\"$attachment_id\", \"$ajax_nonce\");return false;'>" . esc_html( $calling_post_type_object->labels->use_featured_image ) . '</a>';
+			$thumbnail  = "<a class='wp-post-thumbnail' id='wp-post-thumbnail-" . $attachment_id . "' href='#' onclick='WPSetAsThumbnail(\"$attachment_id\", \"$ajax_nonce\");return false;'>" . WP_Formatting_Functions::esc_html( $calling_post_type_object->labels->use_featured_image ) . '</a>';
 		}
 
 		if ( ( $parsed_args['send'] || $thumbnail || $delete ) && ! isset( $form_fields['buttons'] ) ) {
@@ -1459,7 +1459,7 @@ class WP_Admin_Media_Functions {
 				continue;
 			}
 
-			$required      = $field['required'] ? ' ' . wp_required_field_indicator() : '';
+			$required      = $field['required'] ? ' ' . WP_General_Template_Functions::wp_required_field_indicator() : '';
 			$required_attr = $field['required'] ? ' required' : '';
 			$class         = $id;
 			$class        .= $field['required'] ? ' form-required' : '';
@@ -1469,14 +1469,14 @@ class WP_Admin_Media_Functions {
 			if ( ! empty( $field[ $field['input'] ] ) ) {
 				$item .= $field[ $field['input'] ];
 			} elseif ( 'textarea' === $field['input'] ) {
-				if ( 'post_content' === $id && user_can_richedit() ) {
+				if ( 'post_content' === $id && WP_General_Template_Functions::user_can_richedit() ) {
 					// Sanitize_post() skips the post_content when user_can_richedit.
 					$field['value'] = htmlspecialchars( $field['value'], ENT_QUOTES );
 				}
 				// Post_excerpt is already escaped by sanitize_post() in get_attachment_fields_to_edit().
 				$item .= "<textarea id='$name' name='$name'{$required_attr}>" . $field['value'] . '</textarea>';
 			} else {
-				$item .= "<input type='text' class='text' id='$name' name='$name' value='" . esc_attr( $field['value'] ) . "'{$required_attr} />";
+				$item .= "<input type='text' class='text' id='$name' name='$name' value='" . WP_Formatting_Functions::esc_attr( $field['value'] ) . "'{$required_attr} />";
 			}
 
 			if ( ! empty( $field['helps'] ) ) {
@@ -1515,7 +1515,7 @@ class WP_Admin_Media_Functions {
 		$item .= "\t</table>\n";
 
 		foreach ( $hidden_fields as $name => $value ) {
-			$item .= "\t<input type='hidden' name='$name' id='$name' value='" . esc_attr( $value ) . "' />\n";
+			$item .= "\t<input type='hidden' name='$name' id='$name' value='" . WP_Formatting_Functions::esc_attr( $value ) . "' />\n";
 		}
 
 		if ( $post->post_parent < 1 && isset( $_REQUEST['post_id'] ) ) {
@@ -1529,16 +1529,16 @@ class WP_Admin_Media_Functions {
 
 	/** @see get_compat_media_markup() */
 	public static function get_compat_media_markup( $attachment_id, $args = null ) {
-		$post = get_post( $attachment_id );
+		$post = WP_Post_Functions::get_post( $attachment_id );
 
 		$default_args = array(
 			'errors'   => null,
 			'in_modal' => false,
 		);
 
-		$user_can_edit = current_user_can( 'edit_post', $attachment_id );
+		$user_can_edit = WP_Capabilities_Functions::current_user_can( 'edit_post', $attachment_id );
 
-		$args = wp_parse_args( $args, $default_args );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $default_args );
 
 		/** This filter is documented in wp-admin/includes/media.php */
 		$args = apply_filters( 'get_media_item_args', $args );
@@ -1546,8 +1546,8 @@ class WP_Admin_Media_Functions {
 		$form_fields = array();
 
 		if ( $args['in_modal'] ) {
-			foreach ( get_attachment_taxonomies( $post ) as $taxonomy ) {
-				$t = (array) get_taxonomy( $taxonomy );
+			foreach ( WP_Media_Functions::get_attachment_taxonomies( $post ) as $taxonomy ) {
+				$t = (array) WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 				if ( ! $t['public'] || ! $t['show_ui'] ) {
 					continue;
@@ -1561,10 +1561,10 @@ class WP_Admin_Media_Functions {
 					$t['args'] = array();
 				}
 
-				$terms = get_object_term_cache( $post->ID, $taxonomy );
+				$terms = WP_Taxonomy_Functions::get_object_term_cache( $post->ID, $taxonomy );
 
 				if ( false === $terms ) {
-					$terms = wp_get_object_terms( $post->ID, $taxonomy, $t['args'] );
+					$terms = WP_Taxonomy_Functions::wp_get_object_terms( $post->ID, $taxonomy, $t['args'] );
 				}
 
 				$values = array();
@@ -1644,7 +1644,7 @@ class WP_Admin_Media_Functions {
 			}
 
 			$readonly      = ! $user_can_edit && ! empty( $field['taxonomy'] ) ? " readonly='readonly' " : '';
-			$required      = $field['required'] ? ' ' . wp_required_field_indicator() : '';
+			$required      = $field['required'] ? ' ' . WP_General_Template_Functions::wp_required_field_indicator() : '';
 			$required_attr = $field['required'] ? ' required' : '';
 			$class         = 'compat-field-' . $id;
 			$class        .= $field['required'] ? ' form-required' : '';
@@ -1656,13 +1656,13 @@ class WP_Admin_Media_Functions {
 			if ( ! empty( $field[ $field['input'] ] ) ) {
 				$item .= $field[ $field['input'] ];
 			} elseif ( 'textarea' === $field['input'] ) {
-				if ( 'post_content' === $id && user_can_richedit() ) {
+				if ( 'post_content' === $id && WP_General_Template_Functions::user_can_richedit() ) {
 					// sanitize_post() skips the post_content when user_can_richedit.
 					$field['value'] = htmlspecialchars( $field['value'], ENT_QUOTES );
 				}
 				$item .= "<textarea id='$id_attr' name='$name'{$required_attr}>" . $field['value'] . '</textarea>';
 			} else {
-				$item .= "<input type='text' class='text' id='$id_attr' name='$name' value='" . esc_attr( $field['value'] ) . "' $readonly{$required_attr} />";
+				$item .= "<input type='text' class='text' id='$id_attr' name='$name' value='" . WP_Formatting_Functions::esc_attr( $field['value'] ) . "' $readonly{$required_attr} />";
 			}
 
 			if ( ! empty( $field['helps'] ) ) {
@@ -1700,17 +1700,17 @@ class WP_Admin_Media_Functions {
 
 		if ( $item ) {
 			$item = '<p class="media-types media-types-required-info">' .
-				wp_required_field_message() .
+				WP_General_Template_Functions::wp_required_field_message() .
 				'</p>' .
 				'<table class="compat-attachment-fields">' . $item . '</table>';
 		}
 
 		foreach ( $hidden_fields as $hidden_field => $value ) {
-			$item .= '<input type="hidden" name="' . esc_attr( $hidden_field ) . '" value="' . esc_attr( $value ) . '" />' . "\n";
+			$item .= '<input type="hidden" name="' . WP_Formatting_Functions::esc_attr( $hidden_field ) . '" value="' . WP_Formatting_Functions::esc_attr( $value ) . '" />' . "\n";
 		}
 
 		if ( $item ) {
-			$item = '<input type="hidden" name="attachments[' . $attachment_id . '][menu_order]" value="' . esc_attr( $post->menu_order ) . '" />' . $item;
+			$item = '<input type="hidden" name="attachments[' . $attachment_id . '][menu_order]" value="' . WP_Formatting_Functions::esc_attr( $post->menu_order ) . '" />' . $item;
 		}
 
 		return array(
@@ -1723,13 +1723,13 @@ class WP_Admin_Media_Functions {
 	public static function media_upload_header() {
 		$post_id = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
 
-		wp_print_inline_script_tag(
-			sprintf( 'var post_id = %s;', wp_json_encode( $post_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) )
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
+			sprintf( 'var post_id = %s;', WP_Functions_Functions::wp_json_encode( $post_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) )
 		);
 
 		if ( empty( $_GET['chromeless'] ) ) {
 			echo '<div id="media-upload-header">';
-			the_media_upload_tabs();
+			WP_Admin_Media_Functions::the_media_upload_tabs();
 			echo '</div>';
 		}
 	}
@@ -1749,7 +1749,7 @@ class WP_Admin_Media_Functions {
 			$caption = '';
 		}
 
-		$default_align = get_option( 'image_default_align' );
+		$default_align = WP_Option_Functions::get_option( 'image_default_align' );
 
 		if ( empty( $default_align ) ) {
 			$default_align = 'none';
@@ -1764,14 +1764,14 @@ class WP_Admin_Media_Functions {
 		}
 
 		return '
-	<p class="media-types"><label><input type="radio" name="media_type" value="image" id="image-only"' . checked( 'image-only', $view, false ) . ' /> ' . __( 'Image' ) . '</label> &nbsp; &nbsp; <label><input type="radio" name="media_type" value="generic" id="not-image"' . checked( 'not-image', $view, false ) . ' /> ' . __( 'Audio, Video, or Other File' ) . '</label></p>
+	<p class="media-types"><label><input type="radio" name="media_type" value="image" id="image-only"' . WP_General_Template_Functions::checked( 'image-only', $view, false ) . ' /> ' . __( 'Image' ) . '</label> &nbsp; &nbsp; <label><input type="radio" name="media_type" value="generic" id="not-image"' . WP_General_Template_Functions::checked( 'not-image', $view, false ) . ' /> ' . __( 'Audio, Video, or Other File' ) . '</label></p>
 	<p class="media-types media-types-required-info">' .
-			wp_required_field_message() .
+			WP_General_Template_Functions::wp_required_field_message() .
 		'</p>
 	<table class="describe ' . $table_class . '"><tbody>
 		<tr>
 			<th scope="row" class="label" style="width:130px;">
-				<label for="src"><span class="alignleft">' . __( 'URL' ) . '</span> ' . wp_required_field_indicator() . '</label>
+				<label for="src"><span class="alignleft">' . __( 'URL' ) . '</span> ' . WP_General_Template_Functions::wp_required_field_indicator() . '</label>
 				<span class="alignright" id="status_img"></span>
 			</th>
 			<td class="field"><input id="src" name="src" value="" type="text" required onblur="addExtImage.getImageData()" /></td>
@@ -1779,7 +1779,7 @@ class WP_Admin_Media_Functions {
 
 		<tr>
 			<th scope="row" class="label">
-				<label for="title"><span class="alignleft">' . __( 'Title' ) . '</span> ' . wp_required_field_indicator() . '</label>
+				<label for="title"><span class="alignleft">' . __( 'Title' ) . '</span> ' . WP_General_Template_Functions::wp_required_field_indicator() . '</label>
 			</th>
 			<td class="field"><input id="title" name="title" value="" type="text" required /></td>
 		</tr>
@@ -1788,7 +1788,7 @@ class WP_Admin_Media_Functions {
 
 		<tr class="image-only">
 			<th scope="row" class="label">
-				<label for="alt"><span class="alignleft">' . __( 'Alternative Text' ) . '</span> ' . wp_required_field_indicator() . '</label>
+				<label for="alt"><span class="alignleft">' . __( 'Alternative Text' ) . '</span> ' . WP_General_Template_Functions::wp_required_field_indicator() . '</label>
 			</th>
 			<td class="field"><input id="alt" name="alt" value="" type="text" required />
 			<p class="help">' . __( 'Alt text for the image, e.g. &#8220;The Mona Lisa&#8221;' ) . '</p></td>
@@ -1827,7 +1827,7 @@ class WP_Admin_Media_Functions {
 		<tr class="not-image">
 			<td></td>
 			<td>
-				' . get_submit_button( __( 'Insert into Post' ), '', 'insertonlybutton', false ) . '
+				' . WP_Admin_Template_Functions::get_submit_button( __( 'Insert into Post' ), '', 'insertonlybutton', false ) . '
 			</td>
 		</tr>
 	</tbody></table>';
@@ -1841,7 +1841,7 @@ class WP_Admin_Media_Functions {
 		echo '<p>' . sprintf(
 			/* translators: %s: Allowed space allocation. */
 			__( 'Sorry, you have used your space allocation of %s. Please delete some files to upload more files.' ),
-			size_format( get_space_allowed() * MB_IN_BYTES )
+			WP_Functions_Functions::size_format( WP_MS_Functions_Functions::get_space_allowed() * MB_IN_BYTES )
 		) . '</p>';
 	}
 
@@ -1851,7 +1851,7 @@ class WP_Admin_Media_Functions {
 			if ( ! empty( $data[ $version ]['comments'] ) ) {
 				foreach ( $data[ $version ]['comments'] as $key => $list ) {
 					if ( 'length' !== $key && ! empty( $list ) ) {
-						$metadata[ $key ] = is_array( $list ) ? wp_kses_post_deep( reset( $list ) ) : wp_kses_post( $list );
+						$metadata[ $key ] = is_array( $list ) ? WP_Kses_Functions::wp_kses_post_deep( reset( $list ) ) : WP_Kses_Functions::wp_kses_post( $list );
 						// Fix bug in byte stream analysis.
 						if ( 'terms_of_use' === $key && str_starts_with( $metadata[ $key ], 'yright notice.' ) ) {
 							$metadata[ $key ] = 'Cop' . $metadata[ $key ];
@@ -1926,8 +1926,8 @@ class WP_Admin_Media_Functions {
 			return;
 		}
 
-		if ( ! current_user_can( 'edit_post', $parent_id ) ) {
-			wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $parent_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		$ids = array();
@@ -1935,7 +1935,7 @@ class WP_Admin_Media_Functions {
 		foreach ( (array) $_REQUEST['media'] as $attachment_id ) {
 			$attachment_id = (int) $attachment_id;
 
-			if ( ! current_user_can( 'edit_post', $attachment_id ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $attachment_id ) ) {
 				continue;
 			}
 
@@ -1965,20 +1965,20 @@ class WP_Admin_Media_Functions {
 				 */
 				do_action( 'wp_media_attach_action', $action, $attachment_id, $parent_id );
 
-				clean_attachment_cache( $attachment_id );
+				WP_Post_Functions::clean_attachment_cache( $attachment_id );
 			}
 
 			$location = 'upload.php';
-			$referer  = wp_get_referer();
+			$referer  = WP_Functions_Functions::wp_get_referer();
 
 			if ( $referer ) {
 				if ( str_contains( $referer, 'upload.php' ) ) {
-					$location = remove_query_arg( array( 'attached', 'detach' ), $referer );
+					$location = WP_Functions_Functions::remove_query_arg( array( 'attached', 'detach' ), $referer );
 				}
 			}
 
 			$key      = 'attach' === $action ? 'attached' : 'detach';
-			$location = add_query_arg( array( $key => $result ), $location );
+			$location = WP_Functions_Functions::add_query_arg( array( $key => $result ), $location );
 
 			wp_redirect( $location );
 			exit;
@@ -1989,21 +1989,21 @@ class WP_Admin_Media_Functions {
 	public static function wp_iframe( $content_func, ...$args ) {
 		global $body_id;
 
-		_wp_admin_html_begin();
+		WP_Admin_Template_Functions::_wp_admin_html_begin();
 		?>
-	<title><?php bloginfo( 'name' ); ?> &rsaquo; <?php _e( 'Uploads' ); ?> &#8212; <?php _e( 'WordPress' ); ?></title>
+	<title><?php WP_General_Template_Functions::bloginfo( 'name' ); ?> &rsaquo; <?php _e( 'Uploads' ); ?> &#8212; <?php _e( 'WordPress' ); ?></title>
 	<?php
 
-		wp_enqueue_style( 'colors' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'colors' );
 		// Check callback name for 'media'.
 		if (
 			( is_array( $content_func ) && ! empty( $content_func[1] ) && str_starts_with( (string) $content_func[1], 'media' ) ) ||
 			( ! is_array( $content_func ) && str_starts_with( $content_func, 'media' ) )
 		) {
-			wp_enqueue_style( 'deprecated-media' );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'deprecated-media' );
 		}
 
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			function addLoadEvent( func ) {
 			if ( typeof jQuery !== 'undefined' ) {
@@ -2022,15 +2022,15 @@ class WP_Admin_Media_Functions {
 		}
 		JS
 		);
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			sprintf(
 				'Object.assign( window, %s );',
-				wp_json_encode(
+				WP_Functions_Functions::wp_json_encode(
 					array(
-						'ajaxurl'   => admin_url( 'admin-ajax.php', 'relative' ),
+						'ajaxurl'   => WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ),
 						'pagenow'   => 'media-upload-popup',
 						'adminpage' => 'media-upload-popup',
-						'isRtl'     => (int) is_rtl(),
+						'isRtl'     => (int) WP_L10n_Functions::is_rtl(),
 					),
 					JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
 				)
@@ -2091,9 +2091,9 @@ class WP_Admin_Media_Functions {
 
 		?>
 	</head>
-	<body<?php echo $body_id_attr; ?> class="wp-core-ui no-js <?php echo 'admin-color-' . sanitize_html_class( get_user_option( 'admin_color' ), 'modern' ); ?>">
+	<body<?php echo $body_id_attr; ?> class="wp-core-ui no-js <?php echo 'admin-color-' . WP_Formatting_Functions::sanitize_html_class( WP_User_Functions::get_user_option( 'admin_color' ), 'modern' ); ?>">
 	<?php
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			document.body.className = document.body.className.replace( 'no-js', 'js' );
 		JS
@@ -2104,7 +2104,7 @@ class WP_Admin_Media_Functions {
 		/** This action is documented in wp-admin/admin-footer.php */
 		do_action( 'admin_print_footer_scripts' );
 
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			if ( typeof wpOnload === 'function' ) {
 			wpOnload();
@@ -2121,7 +2121,7 @@ class WP_Admin_Media_Functions {
 	public static function media_upload_form( $errors = null ) {
 		global $type, $tab;
 
-		if ( ! _device_can_upload() ) {
+		if ( ! WP_Functions_Functions::_device_can_upload() ) {
 			echo '<p>' . sprintf(
 				/* translators: %s: https://apps.wordpress.org/ */
 				__( 'The web browser on your device cannot be used to upload files. You may be able to use the <a href="%s">native app for your device</a> instead.' ),
@@ -2130,12 +2130,12 @@ class WP_Admin_Media_Functions {
 			return;
 		}
 
-		$upload_action_url = admin_url( 'async-upload.php' );
+		$upload_action_url = WP_Link_Template_Functions::admin_url( 'async-upload.php' );
 		$post_id           = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
 		$_type             = $type ?? '';
 		$_tab              = $tab ?? '';
 
-		$max_upload_size = wp_max_upload_size();
+		$max_upload_size = WP_Media_Functions::wp_max_upload_size();
 		if ( ! $max_upload_size ) {
 			$max_upload_size = 0;
 		}
@@ -2153,7 +2153,7 @@ class WP_Admin_Media_Functions {
 	<div id="media-upload-error">
 	<?php
 
-		if ( isset( $errors['upload_error'] ) && is_wp_error( $errors['upload_error'] ) ) {
+		if ( isset( $errors['upload_error'] ) && WP_Load_Functions::is_wp_error( $errors['upload_error'] ) ) {
 			echo $errors['upload_error']->get_error_message();
 		}
 
@@ -2161,7 +2161,7 @@ class WP_Admin_Media_Functions {
 	</div>
 	<?php
 
-		if ( is_multisite() && ! is_upload_space_available() ) {
+		if ( WP_Load_Functions::is_multisite() && ! WP_MS_Functions_Functions::is_upload_space_available() ) {
 			/**
 			 * Fires when an upload will exceed the defined upload space quota for a network site.
 			 *
@@ -2216,7 +2216,7 @@ class WP_Admin_Media_Functions {
 		 * See #29602.
 		 */
 		if (
-			wp_is_mobile() &&
+			WP_Vars_Functions::wp_is_mobile() &&
 			str_contains( $_SERVER['HTTP_USER_AGENT'], 'OS 7_' ) &&
 			str_contains( $_SERVER['HTTP_USER_AGENT'], 'like Mac OS X' )
 		) {
@@ -2228,12 +2228,12 @@ class WP_Admin_Media_Functions {
 
 		if ( $prevent_unsupported_uploads ) {
 			// Check if WebP images can be edited.
-			if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+			if ( ! WP_Media_Functions::wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
 				$plupload_init['webp_upload_error'] = true;
 			}
 
 			// Check if AVIF images can be edited.
-			if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/avif' ) ) ) {
+			if ( ! WP_Media_Functions::wp_image_editor_supports( array( 'mime_type' => 'image/avif' ) ) ) {
 				$plupload_init['avif_upload_error'] = true;
 			}
 		}
@@ -2248,22 +2248,22 @@ class WP_Admin_Media_Functions {
 		$plupload_init = apply_filters( 'plupload_init', $plupload_init );
 
 		// Verify size is an int. If not return default value.
-		$large_size_h = absint( get_option( 'large_size_h' ) );
+		$large_size_h = WP_Load_Functions::absint( WP_Option_Functions::get_option( 'large_size_h' ) );
 
 		if ( ! $large_size_h ) {
 			$large_size_h = 1024;
 		}
 
-		$large_size_w = absint( get_option( 'large_size_w' ) );
+		$large_size_w = WP_Load_Functions::absint( WP_Option_Functions::get_option( 'large_size_w' ) );
 
 		if ( ! $large_size_w ) {
 			$large_size_w = 1024;
 		}
 
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			sprintf(
 				'Object.assign( window, %s );',
-				wp_json_encode(
+				WP_Functions_Functions::wp_json_encode(
 					array(
 						'resize_height'  => $large_size_h,
 						'resize_width'   => $large_size_w,
@@ -2322,7 +2322,7 @@ class WP_Admin_Media_Functions {
 				?>
 		</label>
 		<input type="file" name="async-upload" id="async-upload" />
-		<?php submit_button( _x( 'Upload', 'verb' ), 'primary', 'html-upload', false ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( _x( 'Upload', 'verb' ), 'primary', 'html-upload', false ); ?>
 		<a href="#" onclick="try{top.tb_remove();}catch(e){}; return false;"><?php _e( 'Cancel' ); ?></a>
 	</p>
 	<div class="clear"></div>
@@ -2340,7 +2340,7 @@ class WP_Admin_Media_Functions {
 <p class="max-upload-size">
 	<?php
 		/* translators: %s: Maximum allowed file size. */
-		printf( __( 'Maximum upload file size: %s.' ), esc_html( size_format( $max_upload_size ) ) );
+		printf( __( 'Maximum upload file size: %s.' ), WP_Formatting_Functions::esc_html( WP_Functions_Functions::size_format( $max_upload_size ) ) );
 		?>
 </p>
 	<?php
@@ -2358,11 +2358,11 @@ class WP_Admin_Media_Functions {
 	/** @see media_upload_type_form() */
 	public static function media_upload_type_form( $type = 'file', $errors = null, $id = null ) {
 
-		media_upload_header();
+		WP_Admin_Media_Functions::media_upload_header();
 
 		$post_id = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
 
-		$form_action_url = admin_url( "media-upload.php?type=$type&tab=type&post_id=$post_id" );
+		$form_action_url = WP_Link_Template_Functions::admin_url( "media-upload.php?type=$type&tab=type&post_id=$post_id" );
 
 		/**
 		 * Filters the media upload form action URL.
@@ -2375,22 +2375,22 @@ class WP_Admin_Media_Functions {
 		$form_action_url = apply_filters( 'media_upload_form_url', $form_action_url, $type );
 		$form_class      = 'media-upload-form type-form validate';
 
-		if ( get_user_setting( 'uploader' ) ) {
+		if ( WP_Option_Functions::get_user_setting( 'uploader' ) ) {
 			$form_class .= ' html-uploader';
 		}
 
 		?>
-	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="<?php echo $type; ?>-form">
-		<?php submit_button( '', 'hidden', 'save', false ); ?>
+	<form enctype="multipart/form-data" method="post" action="<?php echo WP_Formatting_Functions::esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="<?php echo $type; ?>-form">
+		<?php WP_Admin_Template_Functions::submit_button( '', 'hidden', 'save', false ); ?>
 	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
-		<?php wp_nonce_field( 'media-form' ); ?>
+		<?php WP_Functions_Functions::wp_nonce_field( 'media-form' ); ?>
 
 	<h3 class="media-title"><?php _e( 'Add media files from your computer' ); ?></h3>
 
-	<?php media_upload_form( $errors ); ?>
+	<?php WP_Admin_Media_Functions::media_upload_form( $errors ); ?>
 
 	<?php
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			jQuery( function ( $ ) {
 			var preloaded = $( '.media-item.preloaded' );
@@ -2408,11 +2408,11 @@ class WP_Admin_Media_Functions {
 	<?php
 
 		if ( $id ) {
-			if ( ! is_wp_error( $id ) ) {
-				add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
-				echo get_media_items( $id, $errors );
+			if ( ! WP_Load_Functions::is_wp_error( $id ) ) {
+				WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
+				echo WP_Admin_Media_Functions::get_media_items( $id, $errors );
 			} else {
-				echo '<div id="media-upload-error">' . esc_html( $id->get_error_message() ) . '</div></div>';
+				echo '<div id="media-upload-error">' . WP_Formatting_Functions::esc_html( $id->get_error_message() ) . '</div></div>';
 				exit;
 			}
 		}
@@ -2421,7 +2421,7 @@ class WP_Admin_Media_Functions {
 	</div>
 
 	<p class="savebutton ml-submit">
-		<?php submit_button( __( 'Save all changes' ), '', 'save', false ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Save all changes' ), '', 'save', false ); ?>
 	</p>
 	</form>
 	<?php
@@ -2433,23 +2433,23 @@ class WP_Admin_Media_Functions {
 			$type = 'image';
 		}
 
-		media_upload_header();
+		WP_Admin_Media_Functions::media_upload_header();
 
 		$post_id = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
 
-		$form_action_url = admin_url( "media-upload.php?type=$type&tab=type&post_id=$post_id" );
+		$form_action_url = WP_Link_Template_Functions::admin_url( "media-upload.php?type=$type&tab=type&post_id=$post_id" );
 		/** This filter is documented in wp-admin/includes/media.php */
 		$form_action_url = apply_filters( 'media_upload_form_url', $form_action_url, $type );
 		$form_class      = 'media-upload-form type-form validate';
 
-		if ( get_user_setting( 'uploader' ) ) {
+		if ( WP_Option_Functions::get_user_setting( 'uploader' ) ) {
 			$form_class .= ' html-uploader';
 		}
 
 		?>
-	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="<?php echo $type; ?>-form">
+	<form enctype="multipart/form-data" method="post" action="<?php echo WP_Formatting_Functions::esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="<?php echo $type; ?>-form">
 	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
-		<?php wp_nonce_field( 'media-form' ); ?>
+		<?php WP_Functions_Functions::wp_nonce_field( 'media-form' ); ?>
 
 	<h3 class="media-title"><?php _e( 'Insert media from another website' ); ?></h3>
 
@@ -2510,7 +2510,7 @@ class WP_Admin_Media_Functions {
 		document.getElementById('go_button').style.color = '#bbb';
 		if ( ! document.forms[0].src.value )
 			document.getElementById('status_img').innerHTML = '';
-		else document.getElementById('status_img').innerHTML = '<img src="<?php echo esc_url( admin_url( 'images/no.png' ) ); ?>" alt="" />';
+		else document.getElementById('status_img').innerHTML = '<img src="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'images/no.png' ) ); ?>" alt="" />';
 	},
 
 	updateImageData : function() {
@@ -2519,7 +2519,7 @@ class WP_Admin_Media_Functions {
 		t.width = t.preloadImg.width;
 		t.height = t.preloadImg.height;
 		document.getElementById('go_button').style.color = '#333';
-		document.getElementById('status_img').innerHTML = '<img src="<?php echo esc_url( admin_url( 'images/yes.png' ) ); ?>" alt="" />';
+		document.getElementById('status_img').innerHTML = '<img src="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'images/yes.png' ) ); ?>" alt="" />';
 	},
 
 	getImageData : function() {
@@ -2533,7 +2533,7 @@ class WP_Admin_Media_Functions {
 			return false;
 		}
 
-		document.getElementById('status_img').innerHTML = '<img src="<?php echo esc_url( admin_url( 'images/spinner-2x.gif' ) ); ?>" alt="" width="16" height="16" />';
+		document.getElementById('status_img').innerHTML = '<img src="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'images/spinner-2x.gif' ) ); ?>" alt="" width="16" height="16" />';
 		t.preloadImg = new Image();
 		t.preloadImg.onload = t.updateImageData;
 		t.preloadImg.onerror = t.resetImageData;
@@ -2547,7 +2547,7 @@ class WP_Admin_Media_Functions {
 		});
 	} );
 	</script>
-	<?php wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( (string) ob_get_clean() ) ); ?>
+	<?php WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( (string) ob_get_clean() ) ); ?>
 
 	<div id="media-items">
 	<div class="media-item media-blank">
@@ -2559,7 +2559,7 @@ class WP_Admin_Media_Functions {
 		 *
 		 * @param string $form_html The insert from URL form HTML.
 		 */
-		echo apply_filters( 'type_url_form_media', wp_media_insert_url_form( $type ) );
+		echo apply_filters( 'type_url_form_media', WP_Admin_Media_Functions::wp_media_insert_url_form( $type ) );
 
 		?>
 	</div>
@@ -2573,19 +2573,19 @@ class WP_Admin_Media_Functions {
 		global $redir_tab, $type;
 
 		$redir_tab = 'gallery';
-		media_upload_header();
+		WP_Admin_Media_Functions::media_upload_header();
 
 		$post_id         = (int) $_REQUEST['post_id'];
-		$form_action_url = admin_url( "media-upload.php?type=$type&tab=gallery&post_id=$post_id" );
+		$form_action_url = WP_Link_Template_Functions::admin_url( "media-upload.php?type=$type&tab=gallery&post_id=$post_id" );
 		/** This filter is documented in wp-admin/includes/media.php */
 		$form_action_url = apply_filters( 'media_upload_form_url', $form_action_url, $type );
 		$form_class      = 'media-upload-form validate';
 
-		if ( get_user_setting( 'uploader' ) ) {
+		if ( WP_Option_Functions::get_user_setting( 'uploader' ) ) {
 			$form_class .= ' html-uploader';
 		}
 
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			jQuery( function ( $ ) {
 			var preloaded = $( '.media-item.preloaded' );
@@ -2610,8 +2610,8 @@ class WP_Admin_Media_Functions {
 	<a href="#" id="desc"><?php _e( 'Descending' ); ?></a> |
 	<a href="#" id="clear"><?php _ex( 'Clear', 'verb' ); ?></a>
 	</div>
-	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="gallery-form">
-		<?php wp_nonce_field( 'media-form' ); ?>
+	<form enctype="multipart/form-data" method="post" action="<?php echo WP_Formatting_Functions::esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="gallery-form">
+		<?php WP_Functions_Functions::wp_nonce_field( 'media-form' ); ?>
 	<table class="widefat">
 	<thead><tr>
 	<th><?php _e( 'Media' ); ?></th>
@@ -2620,13 +2620,13 @@ class WP_Admin_Media_Functions {
 	</tr></thead>
 	</table>
 	<div id="media-items">
-		<?php add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
-		<?php echo get_media_items( $post_id, $errors ); ?>
+		<?php WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
+		<?php echo WP_Admin_Media_Functions::get_media_items( $post_id, $errors ); ?>
 	</div>
 
 	<p class="ml-submit">
 		<?php
-			submit_button(
+			WP_Admin_Template_Functions::submit_button(
 				__( 'Save all changes' ),
 				'savebutton',
 				'save',
@@ -2638,8 +2638,8 @@ class WP_Admin_Media_Functions {
 			);
 			?>
 	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
-	<input type="hidden" name="type" value="<?php echo esc_attr( $GLOBALS['type'] ); ?>" />
-	<input type="hidden" name="tab" value="<?php echo esc_attr( $GLOBALS['tab'] ); ?>" />
+	<input type="hidden" name="type" value="<?php echo WP_Formatting_Functions::esc_attr( $GLOBALS['type'] ); ?>" />
+	<input type="hidden" name="tab" value="<?php echo WP_Formatting_Functions::esc_attr( $GLOBALS['tab'] ); ?>" />
 	</p>
 
 	<div id="gallery-settings" style="display:none;">
@@ -2726,16 +2726,16 @@ class WP_Admin_Media_Functions {
 	public static function media_upload_library_form( $errors ) {
 		global $wpdb, $wp_query, $wp_locale, $type, $tab, $post_mime_types;
 
-		media_upload_header();
+		WP_Admin_Media_Functions::media_upload_header();
 
 		$post_id = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
 
-		$form_action_url = admin_url( "media-upload.php?type=$type&tab=library&post_id=$post_id" );
+		$form_action_url = WP_Link_Template_Functions::admin_url( "media-upload.php?type=$type&tab=library&post_id=$post_id" );
 		/** This filter is documented in wp-admin/includes/media.php */
 		$form_action_url = apply_filters( 'media_upload_form_url', $form_action_url, $type );
 		$form_class      = 'media-upload-form validate';
 
-		if ( get_user_setting( 'uploader' ) ) {
+		if ( WP_Option_Functions::get_user_setting( 'uploader' ) ) {
 			$form_class .= ' html-uploader';
 		}
 
@@ -2750,15 +2750,15 @@ class WP_Admin_Media_Functions {
 			$q['offset'] = 0;
 		}
 
-		list($post_mime_types, $avail_post_mime_types) = wp_edit_attachments_query( $q );
+		list($post_mime_types, $avail_post_mime_types) = WP_Admin_Post_Functions::wp_edit_attachments_query( $q );
 
 		?>
 	<form id="filter" method="get">
-	<input type="hidden" name="type" value="<?php echo esc_attr( $type ); ?>" />
-	<input type="hidden" name="tab" value="<?php echo esc_attr( $tab ); ?>" />
+	<input type="hidden" name="type" value="<?php echo WP_Formatting_Functions::esc_attr( $type ); ?>" />
+	<input type="hidden" name="tab" value="<?php echo WP_Formatting_Functions::esc_attr( $tab ); ?>" />
 	<input type="hidden" name="post_id" value="<?php echo (int) $post_id; ?>" />
-	<input type="hidden" name="post_mime_type" value="<?php echo isset( $_GET['post_mime_type'] ) ? esc_attr( $_GET['post_mime_type'] ) : ''; ?>" />
-	<input type="hidden" name="context" value="<?php echo isset( $_GET['context'] ) ? esc_attr( $_GET['context'] ) : ''; ?>" />
+	<input type="hidden" name="post_mime_type" value="<?php echo isset( $_GET['post_mime_type'] ) ? WP_Formatting_Functions::esc_attr( $_GET['post_mime_type'] ) : ''; ?>" />
+	<input type="hidden" name="context" value="<?php echo isset( $_GET['context'] ) ? WP_Formatting_Functions::esc_attr( $_GET['context'] ) : ''; ?>" />
 
 	<p id="media-search" class="search-box">
 		<label class="screen-reader-text" for="media-search-input">
@@ -2767,15 +2767,15 @@ class WP_Admin_Media_Functions {
 				_e( 'Search Media:' );
 				?>
 		</label>
-		<input type="search" id="media-search-input" name="s" value="<?php the_search_query(); ?>" />
-		<?php submit_button( __( 'Search Media' ), '', '', false ); ?>
+		<input type="search" id="media-search-input" name="s" value="<?php WP_General_Template_Functions::the_search_query(); ?>" />
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Search Media' ), '', '', false ); ?>
 	</p>
 
 	<ul class="subsubsub">
 		<?php
 			$type_links = array();
-			$_num_posts = (array) wp_count_attachments();
-			$matches    = wp_match_mime_types( array_keys( $post_mime_types ), array_keys( $_num_posts ) );
+			$_num_posts = (array) WP_Post_Functions::wp_count_attachments();
+			$matches    = WP_Post_Functions::wp_match_mime_types( array_keys( $post_mime_types ), array_keys( $_num_posts ) );
 			foreach ( $matches as $_type => $reals ) {
 				foreach ( $reals as $real ) {
 					if ( isset( $num_posts[ $_type ] ) ) {
@@ -2788,15 +2788,15 @@ class WP_Admin_Media_Functions {
 			// If available type specified by media button clicked, filter by that type.
 			if ( empty( $_GET['post_mime_type'] ) && ! empty( $num_posts[ $type ] ) ) {
 				$_GET['post_mime_type']                        = $type;
-				list($post_mime_types, $avail_post_mime_types) = wp_edit_attachments_query();
+				list($post_mime_types, $avail_post_mime_types) = WP_Admin_Post_Functions::wp_edit_attachments_query();
 			}
 			if ( empty( $_GET['post_mime_type'] ) || 'all' === $_GET['post_mime_type'] ) {
 				$class = ' class="current"';
 			} else {
 				$class = '';
 			}
-			$type_links[] = '<li><a href="' . esc_url(
-				add_query_arg(
+			$type_links[] = '<li><a href="' . WP_Formatting_Functions::esc_url(
+				WP_Functions_Functions::add_query_arg(
 					array(
 						'post_mime_type' => 'all',
 						'paged'          => false,
@@ -2807,22 +2807,22 @@ class WP_Admin_Media_Functions {
 			foreach ( $post_mime_types as $mime_type => $label ) {
 				$class = '';
 
-				if ( ! wp_match_mime_types( $mime_type, $avail_post_mime_types ) ) {
+				if ( ! WP_Post_Functions::wp_match_mime_types( $mime_type, $avail_post_mime_types ) ) {
 					continue;
 				}
 
-				if ( isset( $_GET['post_mime_type'] ) && wp_match_mime_types( $mime_type, $_GET['post_mime_type'] ) ) {
+				if ( isset( $_GET['post_mime_type'] ) && WP_Post_Functions::wp_match_mime_types( $mime_type, $_GET['post_mime_type'] ) ) {
 					$class = ' class="current"';
 				}
 
-				$type_links[] = '<li><a href="' . esc_url(
-					add_query_arg(
+				$type_links[] = '<li><a href="' . WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::add_query_arg(
 						array(
 							'post_mime_type' => $mime_type,
 							'paged'          => false,
 						)
 					)
-				) . '"' . $class . '>' . sprintf( translate_nooped_plural( $label[2], $num_posts[ $mime_type ] ), '<span id="' . $mime_type . '-counter">' . number_format_i18n( $num_posts[ $mime_type ] ) . '</span>' ) . '</a>';
+				) . '"' . $class . '>' . sprintf( WP_L10n_Functions::translate_nooped_plural( $label[2], $num_posts[ $mime_type ] ), '<span id="' . $mime_type . '-counter">' . WP_Functions_Functions::number_format_i18n( $num_posts[ $mime_type ] ) . '</span>' ) . '</a>';
 			}
 			/**
 			 * Filters the media upload mime type list items.
@@ -2841,9 +2841,9 @@ class WP_Admin_Media_Functions {
 	<div class="tablenav">
 
 		<?php
-			$page_links = paginate_links(
+			$page_links = WP_General_Template_Functions::paginate_links(
 				array(
-					'base'      => add_query_arg( 'paged', '%#%' ),
+					'base'      => WP_Functions_Functions::add_query_arg( 'paged', '%#%' ),
 					'format'    => '',
 					'prev_text' => __( '&laquo;' ),
 					'next_text' => __( '&raquo;' ),
@@ -2872,29 +2872,29 @@ class WP_Admin_Media_Functions {
 			if ( $month_count && ( 1 !== $month_count || 0 !== (int) $months[0]->month ) ) {
 				?>
 			<select name='m'>
-				<option<?php selected( $selected_month, 0 ); ?> value='0'><?php _e( 'All dates' ); ?></option>
+				<option<?php WP_General_Template_Functions::selected( $selected_month, 0 ); ?> value='0'><?php _e( 'All dates' ); ?></option>
 			<?php
 				foreach ( $months as $arc_row ) {
 					if ( 0 === (int) $arc_row->year ) {
 						continue;
 					}
 
-					$month = zeroise( $arc_row->month, 2 );
+					$month = WP_Formatting_Functions::zeroise( $arc_row->month, 2 );
 					$year  = $arc_row->year;
 
 					printf(
 						"<option %s value='%s'>%s</option>\n",
-						selected( $selected_month, $year . $month, false ),
-						esc_attr( $year . $month ),
+						WP_General_Template_Functions::selected( $selected_month, $year . $month, false ),
+						WP_Formatting_Functions::esc_attr( $year . $month ),
 						/* translators: 1: Month name, 2: 4-digit year. */
-						esc_html( sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $month ), $year ) )
+						WP_Formatting_Functions::esc_html( sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $month ), $year ) )
 					);
 				}
 				?>
 			</select>
 		<?php } ?>
 
-		<?php submit_button( __( 'Filter &#187;' ), 'compact', 'post-query-submit', false ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Filter &#187;' ), 'compact', 'post-query-submit', false ); ?>
 
 	</div>
 
@@ -2902,11 +2902,11 @@ class WP_Admin_Media_Functions {
 	</div>
 	</form>
 
-	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="library-form">
-	<?php wp_nonce_field( 'media-form' ); ?>
+	<form enctype="multipart/form-data" method="post" action="<?php echo WP_Formatting_Functions::esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="library-form">
+	<?php WP_Functions_Functions::wp_nonce_field( 'media-form' ); ?>
 
 	<?php
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			jQuery( function ( $ ) {
 			var preloaded = $( '.media-item.preloaded' );
@@ -2922,11 +2922,11 @@ class WP_Admin_Media_Functions {
 		?>
 
 	<div id="media-items">
-		<?php add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
-		<?php echo get_media_items( null, $errors ); ?>
+		<?php WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
+		<?php echo WP_Admin_Media_Functions::get_media_items( null, $errors ); ?>
 	</div>
 	<p class="ml-submit">
-		<?php submit_button( __( 'Save all changes' ), 'savebutton', 'save', false ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Save all changes' ), 'savebutton', 'save', false ); ?>
 	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
 	</p>
 	</form>
@@ -2965,12 +2965,12 @@ class WP_Admin_Media_Functions {
 
 	/** @see media_upload_max_image_resize() */
 	public static function media_upload_max_image_resize() {
-		$checked = get_user_setting( 'upload_resize' ) ? ' checked="true"' : '';
+		$checked = WP_Option_Functions::get_user_setting( 'upload_resize' ) ? ' checked="true"' : '';
 		$a       = '';
 		$end     = '';
 
-		if ( current_user_can( 'manage_options' ) ) {
-			$a   = '<a href="' . esc_url( admin_url( 'options-media.php' ) ) . '" target="_blank">';
+		if ( WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
+			$a   = '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-media.php' ) ) . '" target="_blank">';
 			$end = '</a>';
 		}
 
@@ -2979,7 +2979,7 @@ class WP_Admin_Media_Functions {
 	<input name="image_resize" type="checkbox" id="image_resize" value="true"<?php echo $checked; ?> />
 	<?php
 		/* translators: 1: Link start tag, 2: Link end tag, 3: Width, 4: Height. */
-		printf( __( 'Scale images to match the large size selected in %1$simage options%2$s (%3$d &times; %4$d).' ), $a, $end, (int) get_option( 'large_size_w', '1024' ), (int) get_option( 'large_size_h', '1024' ) );
+		printf( __( 'Scale images to match the large size selected in %1$simage options%2$s (%3$d &times; %4$d).' ), $a, $end, (int) WP_Option_Functions::get_option( 'large_size_w', '1024' ), (int) WP_Option_Functions::get_option( 'large_size_h', '1024' ) );
 
 		?>
 	</label></p>
@@ -2988,14 +2988,14 @@ class WP_Admin_Media_Functions {
 
 	/** @see attachment_submitbox_metadata() */
 	public static function attachment_submitbox_metadata() {
-		$post          = get_post();
+		$post          = WP_Post_Functions::get_post();
 		$attachment_id = $post->ID;
 
-		$file     = get_attached_file( $attachment_id );
-		$filename = esc_html( wp_basename( $file ) );
+		$file     = WP_Post_Functions::get_attached_file( $attachment_id );
+		$filename = WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_basename( $file ) );
 
 		$media_dims = '';
-		$meta       = wp_get_attachment_metadata( $attachment_id );
+		$meta       = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
 
 		if ( isset( $meta['width'], $meta['height'] ) ) {
 			/* translators: 1: A number of pixels wide, 2: A number of pixels tall. */
@@ -3004,7 +3004,7 @@ class WP_Admin_Media_Functions {
 		/** This filter is documented in wp-admin/includes/media.php */
 		$media_dims = apply_filters( 'media_meta', $media_dims, $post );
 
-		$att_url = wp_get_attachment_url( $attachment_id );
+		$att_url = WP_Post_Functions::wp_get_attachment_url( $attachment_id );
 
 		$author = new WP_User( $post->post_author );
 
@@ -3013,7 +3013,7 @@ class WP_Admin_Media_Functions {
 
 		if ( $author->exists() ) {
 			$uploaded_by_name = $author->display_name ? $author->display_name : $author->nickname;
-			$uploaded_by_link = get_edit_user_link( $author->ID );
+			$uploaded_by_link = WP_Link_Template_Functions::get_edit_user_link( $author->ID );
 		}
 		?>
 	<div class="misc-pub-section misc-pub-uploadedby word-wrap-break-word">
@@ -3026,10 +3026,10 @@ class WP_Admin_Media_Functions {
 
 	<?php
 		if ( $post->post_parent ) {
-			$post_parent = get_post( $post->post_parent );
-			if ( $post_parent && current_user_can( 'read_post', $post_parent->ID ) ) {
+			$post_parent = WP_Post_Functions::get_post( $post->post_parent );
+			if ( $post_parent && WP_Capabilities_Functions::current_user_can( 'read_post', $post_parent->ID ) ) {
 				$uploaded_to_title = $post_parent->post_title ? $post_parent->post_title : __( '(no title)' );
-				$uploaded_to_link  = get_edit_post_link( $post->post_parent, 'raw' );
+				$uploaded_to_link  = WP_Link_Template_Functions::get_edit_post_link( $post->post_parent, 'raw' );
 				?>
 			<div class="misc-pub-section misc-pub-uploadedto">
 				<?php if ( $uploaded_to_link ) { ?>
@@ -3045,14 +3045,14 @@ class WP_Admin_Media_Functions {
 
 	<div class="misc-pub-section misc-pub-attachment">
 		<label for="attachment_url"><?php _e( 'File URL:' ); ?></label>
-		<input type="text" class="widefat urlfield ltr" readonly="readonly" name="attachment_url" id="attachment_url" value="<?php echo esc_attr( $att_url ); ?>" />
+		<input type="text" class="widefat urlfield ltr" readonly="readonly" name="attachment_url" id="attachment_url" value="<?php echo WP_Formatting_Functions::esc_attr( $att_url ); ?>" />
 		<span class="copy-to-clipboard-container">
 			<button type="button" class="button copy-attachment-url edit-media" data-clipboard-target="#attachment_url"><?php _e( 'Copy URL to clipboard' ); ?></button>
 			<span class="success hidden" aria-hidden="true"><?php _e( 'Copied!' ); ?></span>
 		</span>
 	</div>
 	<div class="misc-pub-section misc-pub-download">
-		<a href="<?php echo esc_url( $att_url ); ?>" download><?php _e( 'Download file' ); ?></a>
+		<a href="<?php echo WP_Formatting_Functions::esc_url( $att_url ); ?>" download><?php _e( 'Download file' ); ?></a>
 	</div>
 	<div class="misc-pub-section misc-pub-filename">
 		<?php _e( 'File name:' ); ?> <strong><?php echo $filename; ?></strong>
@@ -3062,8 +3062,8 @@ class WP_Admin_Media_Functions {
 		<strong>
 		<?php
 
-			if ( preg_match( '/^.*?\.(\w+)$/', get_attached_file( $post->ID ), $matches ) ) {
-				echo esc_html( strtoupper( $matches[1] ) );
+			if ( preg_match( '/^.*?\.(\w+)$/', WP_Post_Functions::get_attached_file( $post->ID ), $matches ) ) {
+				echo WP_Formatting_Functions::esc_html( strtoupper( $matches[1] ) );
 				list( $mime_type ) = explode( '/', $post->post_mime_type );
 				if ( 'image' !== $mime_type && ! empty( $meta['mime_type'] ) ) {
 					if ( "$mime_type/" . strtolower( $matches[1] ) !== $meta['mime_type'] ) {
@@ -3085,13 +3085,13 @@ class WP_Admin_Media_Functions {
 		if ( isset( $meta['filesize'] ) && is_numeric( $meta['filesize'] ) && (int) $meta['filesize'] > 0 ) {
 			$file_size = (int) $meta['filesize'];
 		} elseif ( is_string( $file ) && '' !== $file && is_readable( $file ) ) {
-			$file_size = wp_filesize( $file );
+			$file_size = WP_Functions_Functions::wp_filesize( $file );
 		}
 
 		if ( ! empty( $file_size ) ) {
 			?>
 		<div class="misc-pub-section misc-pub-filesize">
-			<?php _e( 'File size:' ); ?> <strong><?php echo size_format( $file_size ); ?></strong>
+			<?php _e( 'File size:' ); ?> <strong><?php echo WP_Functions_Functions::size_format( $file_size ); ?></strong>
 		</div>
 		<?php
 		}
@@ -3122,7 +3122,7 @@ class WP_Admin_Media_Functions {
 				}
 
 				?>
-			<div class="misc-pub-section misc-pub-mime-meta misc-pub-<?php echo sanitize_html_class( $key ); ?>">
+			<div class="misc-pub-section misc-pub-mime-meta misc-pub-<?php echo WP_Formatting_Functions::sanitize_html_class( $key ); ?>">
 				<?php echo $label; ?>
 				<strong>
 				<?php
@@ -3131,14 +3131,14 @@ class WP_Admin_Media_Functions {
 						case 'bitrate':
 							echo round( $meta['bitrate'] / 1000 ) . 'kb/s';
 							if ( ! empty( $meta['bitrate_mode'] ) ) {
-								echo ' ' . strtoupper( esc_html( $meta['bitrate_mode'] ) );
+								echo ' ' . strtoupper( WP_Formatting_Functions::esc_html( $meta['bitrate_mode'] ) );
 							}
 							break;
 						case 'length_formatted':
-							echo human_readable_duration( $meta['length_formatted'] );
+							echo WP_Functions_Functions::human_readable_duration( $meta['length_formatted'] );
 							break;
 						default:
-							echo esc_html( $meta[ $key ] );
+							echo WP_Formatting_Functions::esc_html( $meta[ $key ] );
 							break;
 					}
 
@@ -3173,8 +3173,8 @@ class WP_Admin_Media_Functions {
 				}
 
 				?>
-			<div class="misc-pub-section misc-pub-audio misc-pub-<?php echo sanitize_html_class( $key ); ?>">
-				<?php echo $label; ?> <strong><?php echo esc_html( $meta['audio'][ $key ] ); ?></strong>
+			<div class="misc-pub-section misc-pub-audio misc-pub-<?php echo WP_Formatting_Functions::sanitize_html_class( $key ); ?>">
+				<?php echo $label; ?> <strong><?php echo WP_Formatting_Functions::esc_html( $meta['audio'][ $key ] ); ?></strong>
 			</div>
 			<?php
 			}
@@ -3192,8 +3192,8 @@ class WP_Admin_Media_Functions {
 			?>
 		<div class="misc-pub-section misc-pub-original-image word-wrap-break-word">
 			<?php _e( 'Original image:' ); ?>
-			<a href="<?php echo esc_url( wp_get_original_image_url( $attachment_id ) ); ?>">
-				<strong><?php echo esc_html( wp_basename( wp_get_original_image_path( $attachment_id ) ) ); ?></strong>
+			<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Post_Functions::wp_get_original_image_url( $attachment_id ) ); ?>">
+				<strong><?php echo WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_basename( WP_Post_Functions::wp_get_original_image_path( $attachment_id ) ) ); ?></strong>
 			</a>
 		</div>
 		<?php
@@ -3212,19 +3212,19 @@ class WP_Admin_Media_Functions {
 		$attachment_id = (int) $post->ID;
 
 		if ( $attachment_id ) {
-			$thumb_url = wp_get_attachment_image_src( $attachment_id, array( 900, 450 ), true );
+			$thumb_url = WP_Media_Functions::wp_get_attachment_image_src( $attachment_id, array( 900, 450 ), true );
 		}
 
-		$alt_text = get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
+		$alt_text = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
 
-		$att_url = wp_get_attachment_url( $post->ID );
+		$att_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
 		?>
 	<div class="wp_attachment_holder wp-clearfix">
 	<?php
 
-		if ( wp_attachment_is_image( $post->ID ) ) :
+		if ( WP_Post_Functions::wp_attachment_is_image( $post->ID ) ) :
 			$image_edit_button = '';
-			if ( wp_image_editor_supports( array( 'mime_type' => $post->post_mime_type ) ) ) {
+			if ( WP_Media_Functions::wp_image_editor_supports( array( 'mime_type' => $post->post_mime_type ) ) ) {
 				$nonce             = wp_create_nonce( "image_editor-$post->ID" );
 				$image_edit_button = "<input type='button' id='imgedit-open-btn-$post->ID' onclick='imageEdit.open( $post->ID, \"$nonce\" )' class='button' value='" . esc_attr__( 'Edit Image' ) . "' /> <span class='spinner'></span>";
 			}
@@ -3242,30 +3242,30 @@ class WP_Admin_Media_Functions {
 		<div class="imgedit-response" id="imgedit-response-<?php echo $attachment_id; ?>"></div>
 
 		<div<?php echo $open_style; ?> class="wp_attachment_image wp-clearfix" id="media-head-<?php echo $attachment_id; ?>">
-			<p id="thumbnail-head-<?php echo $attachment_id; ?>"><img class="thumbnail" src="<?php echo set_url_scheme( $thumb_url[0] ); ?>" style="max-width:100%" alt="" /></p>
+			<p id="thumbnail-head-<?php echo $attachment_id; ?>"><img class="thumbnail" src="<?php echo WP_Link_Template_Functions::set_url_scheme( $thumb_url[0] ); ?>" style="max-width:100%" alt="" /></p>
 			<p><?php echo $image_edit_button; ?></p>
 		</div>
 		<div<?php echo $not_open_style; ?> class="image-editor" id="image-editor-<?php echo $attachment_id; ?>">
 		<?php
 
 			if ( $open ) {
-				wp_image_editor( $attachment_id );
+				WP_Admin_Image_Edit_Functions::wp_image_editor( $attachment_id );
 			}
 
 			?>
 		</div>
 		<?php
-		elseif ( $attachment_id && wp_attachment_is( 'audio', $post ) ) :
+		elseif ( $attachment_id && WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) :
 
-			wp_maybe_generate_attachment_metadata( $post );
+			WP_Media_Functions::wp_maybe_generate_attachment_metadata( $post );
 
-			echo wp_audio_shortcode( array( 'src' => $att_url ) );
+			echo WP_Media_Functions::wp_audio_shortcode( array( 'src' => $att_url ) );
 
-		elseif ( $attachment_id && wp_attachment_is( 'video', $post ) ) :
+		elseif ( $attachment_id && WP_Post_Functions::wp_attachment_is( 'video', $post ) ) :
 
-			wp_maybe_generate_attachment_metadata( $post );
+			WP_Media_Functions::wp_maybe_generate_attachment_metadata( $post );
 
-			$meta = wp_get_attachment_metadata( $attachment_id );
+			$meta = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
 			$w    = ! empty( $meta['width'] ) ? min( $meta['width'], 640 ) : 0;
 			$h    = ! empty( $meta['height'] ) ? $meta['height'] : 0;
 
@@ -3280,19 +3280,19 @@ class WP_Admin_Media_Functions {
 				$attr['height'] = $h;
 			}
 
-			$thumb_id = get_post_thumbnail_id( $attachment_id );
+			$thumb_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $attachment_id );
 
 			if ( ! empty( $thumb_id ) ) {
-				$attr['poster'] = wp_get_attachment_url( $thumb_id );
+				$attr['poster'] = WP_Post_Functions::wp_get_attachment_url( $thumb_id );
 			}
 
-			echo wp_video_shortcode( $attr );
+			echo WP_Media_Functions::wp_video_shortcode( $attr );
 
 		elseif ( isset( $thumb_url[0] ) ) :
 			?>
 		<div class="wp_attachment_image wp-clearfix" id="media-head-<?php echo $attachment_id; ?>">
 			<p id="thumbnail-head-<?php echo $attachment_id; ?>">
-				<img class="thumbnail" src="<?php echo set_url_scheme( $thumb_url[0] ); ?>" style="max-width:100%" alt="" />
+				<img class="thumbnail" src="<?php echo WP_Link_Template_Functions::set_url_scheme( $thumb_url[0] ); ?>" style="max-width:100%" alt="" />
 			</p>
 		</div>
 		<?php
@@ -3316,7 +3316,7 @@ class WP_Admin_Media_Functions {
 	<?php if ( str_starts_with( $post->post_mime_type, 'image' ) ) : ?>
 		<p class="attachment-alt-text">
 			<label for="attachment_alt"><strong><?php _e( 'Alternative Text' ); ?></strong></label><br />
-			<textarea class="widefat" name="_wp_attachment_image_alt" id="attachment_alt" aria-describedby="alt-text-description"><?php echo esc_attr( $alt_text ); ?></textarea>
+			<textarea class="widefat" name="_wp_attachment_image_alt" id="attachment_alt" aria-describedby="alt-text-description"><?php echo WP_Formatting_Functions::esc_attr( $alt_text ); ?></textarea>
 		</p>
 		<p class="attachment-alt-text-description" id="alt-text-description">
 		<?php
@@ -3325,7 +3325,7 @@ class WP_Admin_Media_Functions {
 				/* translators: 1: Link to tutorial, 2: Additional link attributes, 3: Accessibility text. */
 				__( '<a href="%1$s" %2$s>Learn how to describe the purpose of the image%3$s</a>. Leave empty if the image is purely decorative.' ),
 				/* translators: Localized tutorial, if one exists. W3C Web Accessibility Initiative link has list of existing translations. */
-				esc_url( __( 'https://www.w3.org/WAI/tutorials/images/decision-tree/' ) ),
+				WP_Formatting_Functions::esc_url( __( 'https://www.w3.org/WAI/tutorials/images/decision-tree/' ) ),
 				'target="_blank"',
 				sprintf(
 					'<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span>',
@@ -3341,7 +3341,7 @@ class WP_Admin_Media_Functions {
 		<p>
 			<label for="attachment_caption"><strong>
 				<?php
-					if ( wp_attachment_is( 'image', $post ) ) {
+					if ( WP_Post_Functions::wp_attachment_is( 'image', $post ) ) {
 						esc_html_e( 'Image Caption' );
 					} else {
 						esc_html_e( 'Short Description' );
@@ -3380,12 +3380,12 @@ class WP_Admin_Media_Functions {
 
 		?>
 	</label>
-	<?php wp_editor( format_to_edit( $post->post_content ), 'attachment_content', $editor_args ); ?>
+	<?php WP_General_Template_Functions::wp_editor( WP_Formatting_Functions::format_to_edit( $post->post_content ), 'attachment_content', $editor_args ); ?>
 
 	</div>
 	<?php
 
-		$extras = get_compat_media_markup( $post->ID );
+		$extras = WP_Admin_Media_Functions::get_compat_media_markup( $post->ID );
 		echo $extras['item'];
 		echo '<input type="hidden" id="image-edit-context" value="edit-attachment" />' . "\n";
 	}
@@ -3399,7 +3399,7 @@ class WP_Admin_Media_Functions {
 		$metadata = array();
 
 		if ( ! defined( 'GETID3_TEMP_DIR' ) ) {
-			define( 'GETID3_TEMP_DIR', get_temp_dir() );
+			define( 'GETID3_TEMP_DIR', WP_Functions_Functions::get_temp_dir() );
 		}
 
 		if ( ! class_exists( 'getID3', false ) ) {
@@ -3469,12 +3469,12 @@ class WP_Admin_Media_Functions {
 			$metadata['audio'] = $data['audio'];
 		}
 
-		$created_timestamp = wp_get_media_creation_timestamp( $data );
+		$created_timestamp = WP_Admin_Media_Functions::wp_get_media_creation_timestamp( $data );
 		if ( false !== $created_timestamp ) {
 			$metadata['created_timestamp'] = $created_timestamp;
 		}
 
-		wp_add_id3_tag_data( $metadata, $data );
+		WP_Admin_Media_Functions::wp_add_id3_tag_data( $metadata, $data );
 
 		$file_format = $metadata['fileformat'] ?? null;
 
@@ -3504,7 +3504,7 @@ class WP_Admin_Media_Functions {
 		$metadata = array();
 
 		if ( ! defined( 'GETID3_TEMP_DIR' ) ) {
-			define( 'GETID3_TEMP_DIR', get_temp_dir() );
+			define( 'GETID3_TEMP_DIR', WP_Functions_Functions::get_temp_dir() );
 		}
 
 		if ( ! class_exists( 'getID3', false ) ) {
@@ -3543,14 +3543,14 @@ class WP_Admin_Media_Functions {
 		}
 
 		if ( empty( $metadata['created_timestamp'] ) ) {
-			$created_timestamp = wp_get_media_creation_timestamp( $data );
+			$created_timestamp = WP_Admin_Media_Functions::wp_get_media_creation_timestamp( $data );
 
 			if ( false !== $created_timestamp ) {
 				$metadata['created_timestamp'] = $created_timestamp;
 			}
 		}
 
-		wp_add_id3_tag_data( $metadata, $data );
+		WP_Admin_Media_Functions::wp_add_id3_tag_data( $metadata, $data );
 
 		$file_format = $metadata['fileformat'] ?? null;
 

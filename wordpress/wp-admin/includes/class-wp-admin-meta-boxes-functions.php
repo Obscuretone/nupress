@@ -12,8 +12,8 @@ class WP_Admin_Meta_Boxes_Functions {
 
 		$post_id          = (int) $post->ID;
 		$post_type        = $post->post_type;
-		$post_type_object = get_post_type_object( $post_type );
-		$can_publish      = current_user_can( $post_type_object->cap->publish_posts );
+		$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+		$can_publish      = WP_Capabilities_Functions::current_user_can( $post_type_object->cap->publish_posts );
 		?>
 <div class="submitbox" id="submitpost">
 
@@ -21,7 +21,7 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	<?php // Hidden submit button early on so that the browser chooses the right button when form is submitted with Return key. ?>
 	<div style="display:none;">
-		<?php submit_button( __( 'Save' ), '', 'save' ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Save' ), '', 'save' ); ?>
 	</div>
 
 	<div id="minor-publishing-actions">
@@ -42,11 +42,11 @@ class WP_Admin_Meta_Boxes_Functions {
 		</div>
 
 		<?php
-			if ( is_post_type_viewable( $post_type_object ) ) :
+			if ( WP_Post_Functions::is_post_type_viewable( $post_type_object ) ) :
 				?>
 			<div id="preview-action">
 				<?php
-					$preview_link = esc_url( get_preview_post_link( $post ) );
+					$preview_link = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_preview_post_link( $post ) );
 					if ( 'publish' === $post->post_status ) {
 						$preview_button_text = __( 'Preview Changes' );
 					} else {
@@ -119,7 +119,7 @@ class WP_Admin_Meta_Boxes_Functions {
 				</span></a>
 
 				<div id="post-status-select" class="hide-if-js">
-					<input type="hidden" name="hidden_post_status" id="hidden_post_status" value="<?php echo esc_attr( ( 'auto-draft' === $post->post_status ) ? 'draft' : $post->post_status ); ?>" />
+					<input type="hidden" name="hidden_post_status" id="hidden_post_status" value="<?php echo WP_Formatting_Functions::esc_attr( ( 'auto-draft' === $post->post_status ) ? 'draft' : $post->post_status ); ?>" />
 					<label for="post_status" class="screen-reader-text">
 						<?php
 							/* translators: Hidden accessibility text. */
@@ -128,17 +128,17 @@ class WP_Admin_Meta_Boxes_Functions {
 					</label>
 					<select name="post_status" id="post_status">
 						<?php if ( 'publish' === $post->post_status ) : ?>
-							<option<?php selected( $post->post_status, 'publish' ); ?> value='publish'><?php _e( 'Published' ); ?></option>
+							<option<?php WP_General_Template_Functions::selected( $post->post_status, 'publish' ); ?> value='publish'><?php _e( 'Published' ); ?></option>
 						<?php elseif ( 'private' === $post->post_status ) : ?>
-							<option<?php selected( $post->post_status, 'private' ); ?> value='publish'><?php _e( 'Privately Published' ); ?></option>
+							<option<?php WP_General_Template_Functions::selected( $post->post_status, 'private' ); ?> value='publish'><?php _e( 'Privately Published' ); ?></option>
 						<?php elseif ( 'future' === $post->post_status ) : ?>
-							<option<?php selected( $post->post_status, 'future' ); ?> value='future'><?php _e( 'Scheduled' ); ?></option>
+							<option<?php WP_General_Template_Functions::selected( $post->post_status, 'future' ); ?> value='future'><?php _e( 'Scheduled' ); ?></option>
 						<?php endif; ?>
-							<option<?php selected( $post->post_status, 'pending' ); ?> value='pending'><?php _e( 'Pending Review' ); ?></option>
+							<option<?php WP_General_Template_Functions::selected( $post->post_status, 'pending' ); ?> value='pending'><?php _e( 'Pending Review' ); ?></option>
 						<?php if ( 'auto-draft' === $post->post_status ) : ?>
-							<option<?php selected( $post->post_status, 'auto-draft' ); ?> value='draft'><?php _e( 'Draft' ); ?></option>
+							<option<?php WP_General_Template_Functions::selected( $post->post_status, 'auto-draft' ); ?> value='draft'><?php _e( 'Draft' ); ?></option>
 						<?php else : ?>
-							<option<?php selected( $post->post_status, 'draft' ); ?> value='draft'><?php _e( 'Draft' ); ?></option>
+							<option<?php WP_General_Template_Functions::selected( $post->post_status, 'draft' ); ?> value='draft'><?php _e( 'Draft' ); ?></option>
 						<?php endif; ?>
 					</select>
 					<a href="#post_status" class="save-post-status hide-if-no-js button"><?php _e( 'OK' ); ?></a>
@@ -160,7 +160,7 @@ class WP_Admin_Meta_Boxes_Functions {
 					} elseif ( ! empty( $post->post_password ) ) {
 						$visibility       = 'password';
 						$visibility_trans = __( 'Password protected' );
-					} elseif ( 'post' === $post_type && is_sticky( $post_id ) ) {
+					} elseif ( 'post' === $post_type && WP_Post_Functions::is_sticky( $post_id ) ) {
 						$visibility       = 'public';
 						$visibility_trans = __( 'Public, Sticky' );
 					} else {
@@ -168,7 +168,7 @@ class WP_Admin_Meta_Boxes_Functions {
 						$visibility_trans = __( 'Public' );
 					}
 
-					echo esc_html( $visibility_trans );
+					echo WP_Formatting_Functions::esc_html( $visibility_trans );
 					?>
 			</span>
 
@@ -181,22 +181,22 @@ class WP_Admin_Meta_Boxes_Functions {
 				</span></a>
 
 				<div id="post-visibility-select" class="hide-if-js">
-					<input type="hidden" name="hidden_post_password" id="hidden-post-password" value="<?php echo esc_attr( $post->post_password ); ?>" />
+					<input type="hidden" name="hidden_post_password" id="hidden-post-password" value="<?php echo WP_Formatting_Functions::esc_attr( $post->post_password ); ?>" />
 					<?php if ( 'post' === $post_type ) : ?>
-						<input type="checkbox" style="display:none" name="hidden_post_sticky" id="hidden-post-sticky" value="sticky" <?php checked( is_sticky( $post_id ) ); ?> />
+						<input type="checkbox" style="display:none" name="hidden_post_sticky" id="hidden-post-sticky" value="sticky" <?php WP_General_Template_Functions::checked( WP_Post_Functions::is_sticky( $post_id ) ); ?> />
 					<?php endif; ?>
 
-					<input type="hidden" name="hidden_post_visibility" id="hidden-post-visibility" value="<?php echo esc_attr( $visibility ); ?>" />
-					<input type="radio" name="visibility" id="visibility-radio-public" value="public" <?php checked( $visibility, 'public' ); ?> /> <label for="visibility-radio-public" class="selectit"><?php _e( 'Public' ); ?></label><br />
+					<input type="hidden" name="hidden_post_visibility" id="hidden-post-visibility" value="<?php echo WP_Formatting_Functions::esc_attr( $visibility ); ?>" />
+					<input type="radio" name="visibility" id="visibility-radio-public" value="public" <?php WP_General_Template_Functions::checked( $visibility, 'public' ); ?> /> <label for="visibility-radio-public" class="selectit"><?php _e( 'Public' ); ?></label><br />
 
-					<?php if ( 'post' === $post_type && current_user_can( 'edit_others_posts' ) ) : ?>
-						<span id="sticky-span"><input id="sticky" name="sticky" type="checkbox" value="sticky" <?php checked( is_sticky( $post_id ) ); ?> /> <label for="sticky" class="selectit"><?php _e( 'Stick this post to the front page' ); ?></label><br /></span>
+					<?php if ( 'post' === $post_type && WP_Capabilities_Functions::current_user_can( 'edit_others_posts' ) ) : ?>
+						<span id="sticky-span"><input id="sticky" name="sticky" type="checkbox" value="sticky" <?php WP_General_Template_Functions::checked( WP_Post_Functions::is_sticky( $post_id ) ); ?> /> <label for="sticky" class="selectit"><?php _e( 'Stick this post to the front page' ); ?></label><br /></span>
 					<?php endif; ?>
 
-					<input type="radio" name="visibility" id="visibility-radio-password" value="password" <?php checked( $visibility, 'password' ); ?> /> <label for="visibility-radio-password" class="selectit"><?php _e( 'Password protected' ); ?></label><br />
-					<span id="password-span"><label for="post_password"><?php _e( 'Password:' ); ?></label> <input type="text" name="post_password" id="post_password" class="ltr" value="<?php echo esc_attr( $post->post_password ); ?>"  maxlength="255" /><br /></span>
+					<input type="radio" name="visibility" id="visibility-radio-password" value="password" <?php WP_General_Template_Functions::checked( $visibility, 'password' ); ?> /> <label for="visibility-radio-password" class="selectit"><?php _e( 'Password protected' ); ?></label><br />
+					<span id="password-span"><label for="post_password"><?php _e( 'Password:' ); ?></label> <input type="text" name="post_password" id="post_password" class="ltr" value="<?php echo WP_Formatting_Functions::esc_attr( $post->post_password ); ?>"  maxlength="255" /><br /></span>
 
-					<input type="radio" name="visibility" id="visibility-radio-private" value="private" <?php checked( $visibility, 'private' ); ?> /> <label for="visibility-radio-private" class="selectit"><?php _e( 'Private' ); ?></label><br />
+					<input type="radio" name="visibility" id="visibility-radio-private" value="private" <?php WP_General_Template_Functions::checked( $visibility, 'private' ); ?> /> <label for="visibility-radio-private" class="selectit"><?php _e( 'Private' ); ?></label><br />
 
 					<p>
 						<a href="#visibility" class="save-post-visibility hide-if-no-js button"><?php _e( 'OK' ); ?></a>
@@ -232,15 +232,15 @@ class WP_Admin_Meta_Boxes_Functions {
 				}
 				$date = sprintf(
 					$date_string,
-					date_i18n( $date_format, strtotime( $post->post_date ) ),
-					date_i18n( $time_format, strtotime( $post->post_date ) )
+					WP_Functions_Functions::date_i18n( $date_format, strtotime( $post->post_date ) ),
+					WP_Functions_Functions::date_i18n( $time_format, strtotime( $post->post_date ) )
 				);
 			} else { // Draft (no saves, and thus no date specified).
 				$stamp = __( 'Publish <b>immediately</b>' );
 				$date  = sprintf(
 					$date_string,
-					date_i18n( $date_format, strtotime( current_time( 'mysql' ) ) ),
-					date_i18n( $time_format, strtotime( current_time( 'mysql' ) ) )
+					WP_Functions_Functions::date_i18n( $date_format, strtotime( WP_Functions_Functions::current_time( 'mysql' ) ) ),
+					WP_Functions_Functions::date_i18n( $time_format, strtotime( WP_Functions_Functions::current_time( 'mysql' ) ) )
 				);
 			}
 
@@ -249,9 +249,9 @@ class WP_Admin_Meta_Boxes_Functions {
 			<div class="misc-pub-section misc-pub-revisions">
 				<?php
 					/* translators: Post revisions heading. %s: The number of available revisions. */
-					printf( __( 'Revisions: %s' ), '<b>' . number_format_i18n( $args['args']['revisions_count'] ) . '</b>' );
+					printf( __( 'Revisions: %s' ), '<b>' . WP_Functions_Functions::number_format_i18n( $args['args']['revisions_count'] ) . '</b>' );
 					?>
-				<a class="hide-if-no-js" href="<?php echo esc_url( get_edit_post_link( $args['args']['revision_id'] ) ); ?>"><span aria-hidden="true"><?php _ex( 'Browse', 'revisions' ); ?></span> <span class="screen-reader-text">
+				<a class="hide-if-no-js" href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_post_link( $args['args']['revision_id'] ) ); ?>"><span aria-hidden="true"><?php _ex( 'Browse', 'revisions' ); ?></span> <span class="screen-reader-text">
 					<?php
 						/* translators: Hidden accessibility text. */
 						_e( 'Browse revisions' );
@@ -283,25 +283,25 @@ class WP_Admin_Meta_Boxes_Functions {
 							_e( 'Date and time' );
 							?>
 					</legend>
-					<?php touch_time( ( 'edit' === $action ), 1 ); ?>
+					<?php WP_Admin_Template_Functions::touch_time( ( 'edit' === $action ), 1 ); ?>
 				</fieldset>
 			</div>
 			<?php
 			endif;
 
-			if ( 'draft' === $post->post_status && get_post_meta( $post_id, '_customize_changeset_uuid', true ) ) :
+			if ( 'draft' === $post->post_status && WP_Post_Functions::get_post_meta( $post_id, '_customize_changeset_uuid', true ) ) :
 				$message = sprintf(
 					/* translators: %s: URL to the Customizer. */
 					__( 'This draft comes from your <a href="%s">unpublished customization changes</a>. You can edit, but there is no need to publish now. It will be published automatically with those changes.' ),
-					esc_url(
-						add_query_arg(
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::add_query_arg(
 							'changeset_uuid',
-							rawurlencode( get_post_meta( $post_id, '_customize_changeset_uuid', true ) ),
-							admin_url( 'customize.php' )
+							rawurlencode( WP_Post_Functions::get_post_meta( $post_id, '_customize_changeset_uuid', true ) ),
+							WP_Link_Template_Functions::admin_url( 'customize.php' )
 						)
 					)
 				);
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					$message,
 					array(
 						'type'               => 'info',
@@ -339,14 +339,14 @@ class WP_Admin_Meta_Boxes_Functions {
 		?>
 	<div id="delete-action">
 		<?php
-			if ( current_user_can( 'delete_post', $post_id ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
 				if ( ! EMPTY_TRASH_DAYS ) {
 					$delete_text = __( 'Delete permanently' );
 				} else {
 					$delete_text = __( 'Move to Trash' );
 				}
 				?>
-			<a class="submitdelete deletion" href="<?php echo get_delete_post_link( $post_id ); ?>"><?php echo $delete_text; ?></a>
+			<a class="submitdelete deletion" href="<?php echo WP_Link_Template_Functions::get_delete_post_link( $post_id ); ?>"><?php echo $delete_text; ?></a>
 			<?php
 			}
 			?>
@@ -360,24 +360,24 @@ class WP_Admin_Meta_Boxes_Functions {
 					if ( ! empty( $post->post_date_gmt ) && time() < strtotime( $post->post_date_gmt . ' +0000' ) ) :
 						?>
 					<input name="original_publish" type="hidden" id="original_publish" value="<?php echo esc_attr_x( 'Schedule', 'post action/button label' ); ?>" />
-					<?php submit_button( _x( 'Schedule', 'post action/button label' ), 'primary large', 'publish', false ); ?>
+					<?php WP_Admin_Template_Functions::submit_button( _x( 'Schedule', 'post action/button label' ), 'primary large', 'publish', false ); ?>
 					<?php
 					else :
 						?>
 					<input name="original_publish" type="hidden" id="original_publish" value="<?php esc_attr_e( 'Publish' ); ?>" />
-					<?php submit_button( __( 'Publish' ), 'primary large', 'publish', false ); ?>
+					<?php WP_Admin_Template_Functions::submit_button( __( 'Publish' ), 'primary large', 'publish', false ); ?>
 					<?php
 					endif;
 				else :
 					?>
 				<input name="original_publish" type="hidden" id="original_publish" value="<?php esc_attr_e( 'Submit for Review' ); ?>" />
-				<?php submit_button( __( 'Submit for Review' ), 'primary large', 'publish', false ); ?>
+				<?php WP_Admin_Template_Functions::submit_button( __( 'Submit for Review' ), 'primary large', 'publish', false ); ?>
 				<?php
 				endif;
 			} else {
 				?>
 			<input name="original_publish" type="hidden" id="original_publish" value="<?php esc_attr_e( 'Update' ); ?>" />
-			<?php submit_button( __( 'Update' ), 'primary large', 'save', false, array( 'id' => 'publish' ) ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Update' ), 'primary large', 'save', false, array( 'id' => 'publish' ) ); ?>
 			<?php
 			}
 			?>
@@ -398,7 +398,7 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	<?php // Hidden submit button early on so that the browser chooses the right button when form is submitted with Return key. ?>
 <div style="display:none;">
-	<?php submit_button( __( 'Save' ), '', 'save' ); ?>
+	<?php WP_Admin_Template_Functions::submit_button( __( 'Save' ), '', 'save' ); ?>
 </div>
 
 
@@ -410,9 +410,9 @@ class WP_Admin_Meta_Boxes_Functions {
 					/* translators: Publish box date string. 1: Date, 2: Time. */
 					__( '%1$s at %2$s' ),
 					/* translators: Publish box date format, see https://www.php.net/manual/datetime.format.php */
-					date_i18n( _x( 'M j, Y', 'publish box date format' ), strtotime( $post->post_date ) ),
+					WP_Functions_Functions::date_i18n( _x( 'M j, Y', 'publish box date format' ), strtotime( $post->post_date ) ),
 					/* translators: Publish box time format, see https://www.php.net/manual/datetime.format.php */
-					date_i18n( _x( 'H:i', 'publish box time format' ), strtotime( $post->post_date ) )
+					WP_Functions_Functions::date_i18n( _x( 'H:i', 'publish box time format' ), strtotime( $post->post_date ) )
 				);
 				/* translators: Attachment information. %s: Date the attachment was uploaded. */
 				printf( __( 'Uploaded on: %s' ), '<b>' . $uploaded_on . '</b>' );
@@ -439,11 +439,11 @@ class WP_Admin_Meta_Boxes_Functions {
 <div id="major-publishing-actions">
 	<div id="delete-action">
 	<?php
-		if ( current_user_can( 'delete_post', $post->ID ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'delete_post', $post->ID ) ) {
 			if ( EMPTY_TRASH_DAYS && MEDIA_TRASH ) {
 				printf(
 					'<a class="submitdelete deletion" href="%1$s">%2$s</a>',
-					get_delete_post_link( $post->ID ),
+					WP_Link_Template_Functions::get_delete_post_link( $post->ID ),
 					__( 'Move to Trash' )
 				);
 			} else {
@@ -452,7 +452,7 @@ class WP_Admin_Meta_Boxes_Functions {
 				printf(
 					'<a class="submitdelete deletion"%1$s href="%2$s">%3$s</a>',
 					$show_confirmation,
-					get_delete_post_link( $post->ID, '', true ),
+					WP_Link_Template_Functions::get_delete_post_link( $post->ID, '', true ),
 					__( 'Delete permanently' )
 				);
 			}
@@ -475,11 +475,11 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	/** @see post_format_meta_box() */
 	public static function post_format_meta_box( $post, $box ) {
-		if ( current_theme_supports( 'post-formats' ) && post_type_supports( $post->post_type, 'post-formats' ) ) :
-			$post_formats = get_theme_support( 'post-formats' );
+		if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) :
+			$post_formats = WP_Theme_Functions::get_theme_support( 'post-formats' );
 
 			if ( is_array( $post_formats[0] ) ) :
-				$post_format = get_post_format( $post->ID );
+				$post_format = WP_Post_Formats_Functions::get_post_format( $post->ID );
 				if ( ! $post_format ) {
 					$post_format = '0';
 				}
@@ -496,9 +496,9 @@ class WP_Admin_Meta_Boxes_Functions {
 					_e( 'Post Formats' );
 					?>
 			</legend>
-			<input type="radio" name="post_format" class="post-format" id="post-format-0" value="0" <?php checked( $post_format, '0' ); ?> /> <label for="post-format-0" class="post-format-icon post-format-standard"><?php echo get_post_format_string( 'standard' ); ?></label>
+			<input type="radio" name="post_format" class="post-format" id="post-format-0" value="0" <?php WP_General_Template_Functions::checked( $post_format, '0' ); ?> /> <label for="post-format-0" class="post-format-icon post-format-standard"><?php echo WP_Post_Formats_Functions::get_post_format_string( 'standard' ); ?></label>
 			<?php foreach ( $post_formats[0] as $format ) : ?>
-			<br /><input type="radio" name="post_format" class="post-format" id="post-format-<?php echo esc_attr( $format ); ?>" value="<?php echo esc_attr( $format ); ?>" <?php checked( $post_format, $format ); ?> /> <label for="post-format-<?php echo esc_attr( $format ); ?>" class="post-format-icon post-format-<?php echo esc_attr( $format ); ?>"><?php echo esc_html( get_post_format_string( $format ) ); ?></label>
+			<br /><input type="radio" name="post_format" class="post-format" id="post-format-<?php echo WP_Formatting_Functions::esc_attr( $format ); ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $format ); ?>" <?php WP_General_Template_Functions::checked( $post_format, $format ); ?> /> <label for="post-format-<?php echo WP_Formatting_Functions::esc_attr( $format ); ?>" class="post-format-icon post-format-<?php echo WP_Formatting_Functions::esc_attr( $format ); ?>"><?php echo WP_Formatting_Functions::esc_html( WP_Post_Formats_Functions::get_post_format_string( $format ) ); ?></label>
 			<?php endforeach; ?>
 		</fieldset>
 	</div>
@@ -515,12 +515,12 @@ class WP_Admin_Meta_Boxes_Functions {
 		} else {
 			$args = $box['args'];
 		}
-		$parsed_args           = wp_parse_args( $args, $defaults );
-		$tax_name              = esc_attr( $parsed_args['taxonomy'] );
-		$taxonomy              = get_taxonomy( $parsed_args['taxonomy'] );
-		$user_can_assign_terms = current_user_can( $taxonomy->cap->assign_terms );
+		$parsed_args           = WP_Functions_Functions::wp_parse_args( $args, $defaults );
+		$tax_name              = WP_Formatting_Functions::esc_attr( $parsed_args['taxonomy'] );
+		$taxonomy              = WP_Taxonomy_Functions::get_taxonomy( $parsed_args['taxonomy'] );
+		$user_can_assign_terms = WP_Capabilities_Functions::current_user_can( $taxonomy->cap->assign_terms );
 		$comma                 = _x( ',', 'tag delimiter' );
-		$terms_to_edit         = get_terms_to_edit( $post->ID, $tax_name );
+		$terms_to_edit         = WP_Admin_Taxonomy_Functions::get_terms_to_edit( $post->ID, $tax_name );
 		if ( ! is_string( $terms_to_edit ) ) {
 			$terms_to_edit = '';
 		}
@@ -529,7 +529,7 @@ class WP_Admin_Meta_Boxes_Functions {
 	<div class="jaxtag">
 	<div class="nojs-tags hide-if-js">
 		<label for="tax-input-<?php echo $tax_name; ?>"><?php echo $taxonomy->labels->add_or_remove_items; ?></label>
-		<p><textarea name="<?php echo "tax_input[$tax_name]"; ?>" rows="3" cols="20" class="the-tags" id="tax-input-<?php echo $tax_name; ?>" <?php disabled( ! $user_can_assign_terms ); ?> aria-describedby="new-tag-<?php echo $tax_name; ?>-desc"><?php echo str_replace( ',', $comma . ' ', $terms_to_edit ); // textarea_escaped by esc_attr() ?></textarea></p>
+		<p><textarea name="<?php echo "tax_input[$tax_name]"; ?>" rows="3" cols="20" class="the-tags" id="tax-input-<?php echo $tax_name; ?>" <?php WP_General_Template_Functions::disabled( ! $user_can_assign_terms ); ?> aria-describedby="new-tag-<?php echo $tax_name; ?>-desc"><?php echo str_replace( ',', $comma . ' ', $terms_to_edit ); // textarea_escaped by esc_attr() ?></textarea></p>
 	</div>
 	<?php if ( $user_can_assign_terms ) : ?>
 	<div class="ajaxtag hide-if-no-js">
@@ -558,19 +558,19 @@ class WP_Admin_Meta_Boxes_Functions {
 		} else {
 			$args = $box['args'];
 		}
-		$parsed_args = wp_parse_args( $args, $defaults );
-		$tax_name    = esc_attr( $parsed_args['taxonomy'] );
-		$taxonomy    = get_taxonomy( $parsed_args['taxonomy'] );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
+		$tax_name    = WP_Formatting_Functions::esc_attr( $parsed_args['taxonomy'] );
+		$taxonomy    = WP_Taxonomy_Functions::get_taxonomy( $parsed_args['taxonomy'] );
 		?>
 	<div id="taxonomy-<?php echo $tax_name; ?>" class="categorydiv">
 		<ul id="<?php echo $tax_name; ?>-tabs" class="category-tabs" role="tablist">
 			<li class="tabs"><a href="#<?php echo $tax_name; ?>-all" role="tab" aria-selected="true" aria-controls="<?php echo $tax_name; ?>-all"><?php echo $taxonomy->labels->all_items; ?></a></li>
-			<li class="hide-if-no-js"><a href="#<?php echo $tax_name; ?>-pop" role="tab" aria-controls="<?php echo $tax_name; ?>-pop"><?php echo esc_html( $taxonomy->labels->most_used ); ?></a></li>
+			<li class="hide-if-no-js"><a href="#<?php echo $tax_name; ?>-pop" role="tab" aria-controls="<?php echo $tax_name; ?>-pop"><?php echo WP_Formatting_Functions::esc_html( $taxonomy->labels->most_used ); ?></a></li>
 		</ul>
 
 		<div id="<?php echo $tax_name; ?>-pop" class="tabs-panel" style="display: none;" role="tabpanel">
 			<ul id="<?php echo $tax_name; ?>checklist-pop" class="categorychecklist form-no-clear" >
-				<?php $popular_ids = wp_popular_terms_checklist( $tax_name ); ?>
+				<?php $popular_ids = WP_Admin_Template_Functions::wp_popular_terms_checklist( $tax_name ); ?>
 			</ul>
 		</div>
 
@@ -582,7 +582,7 @@ class WP_Admin_Meta_Boxes_Functions {
 				?>
 			<ul id="<?php echo $tax_name; ?>checklist" data-wp-lists="list:<?php echo $tax_name; ?>" class="categorychecklist form-no-clear">
 				<?php
-					wp_terms_checklist(
+					WP_Admin_Template_Functions::wp_terms_checklist(
 						$post->ID,
 						array(
 							'taxonomy'     => $tax_name,
@@ -592,7 +592,7 @@ class WP_Admin_Meta_Boxes_Functions {
 					?>
 			</ul>
 		</div>
-	<?php if ( current_user_can( $taxonomy->cap->edit_terms ) ) : ?>
+	<?php if ( WP_Capabilities_Functions::current_user_can( $taxonomy->cap->edit_terms ) ) : ?>
 			<div id="<?php echo $tax_name; ?>-adder" class="wp-hidden-children">
 				<a id="<?php echo $tax_name; ?>-add-toggle" href="#<?php echo $tax_name; ?>-add" class="hide-if-no-js taxonomy-add-new">
 					<?php
@@ -602,7 +602,7 @@ class WP_Admin_Meta_Boxes_Functions {
 				</a>
 				<p id="<?php echo $tax_name; ?>-add" class="category-add wp-hidden-child">
 					<label class="screen-reader-text" for="new<?php echo $tax_name; ?>"><?php echo $taxonomy->labels->add_new_item; ?></label>
-					<input type="text" name="new<?php echo $tax_name; ?>" id="new<?php echo $tax_name; ?>" class="form-required form-input-tip" value="<?php echo esc_attr( $taxonomy->labels->new_item_name ); ?>" aria-required="true" />
+					<input type="text" name="new<?php echo $tax_name; ?>" id="new<?php echo $tax_name; ?>" class="form-required form-input-tip" value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->labels->new_item_name ); ?>" aria-required="true" />
 					<label class="screen-reader-text" for="new<?php echo $tax_name; ?>_parent">
 						<?php echo $taxonomy->labels->parent_item_colon; ?>
 					</label>
@@ -642,10 +642,10 @@ class WP_Admin_Meta_Boxes_Functions {
 						 */
 						$parent_dropdown_args = apply_filters( 'post_edit_category_parent_dropdown_args', $parent_dropdown_args );
 
-						wp_dropdown_categories( $parent_dropdown_args );
+						WP_Category_Template_Functions::wp_dropdown_categories( $parent_dropdown_args );
 						?>
-					<input type="button" id="<?php echo $tax_name; ?>-add-submit" data-wp-lists="add:<?php echo $tax_name; ?>checklist:<?php echo $tax_name; ?>-add" class="button category-add-submit" value="<?php echo esc_attr( $taxonomy->labels->add_new_item ); ?>" />
-					<?php wp_nonce_field( 'add-' . $tax_name, '_ajax_nonce-add-' . $tax_name, false ); ?>
+					<input type="button" id="<?php echo $tax_name; ?>-add-submit" data-wp-lists="add:<?php echo $tax_name; ?>checklist:<?php echo $tax_name; ?>-add" class="button category-add-submit" value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->labels->add_new_item ); ?>" />
+					<?php WP_Functions_Functions::wp_nonce_field( 'add-' . $tax_name, '_ajax_nonce-add-' . $tax_name, false ); ?>
 					<span id="<?php echo $tax_name; ?>-ajax-response"></span>
 				</p>
 			</div>
@@ -678,13 +678,13 @@ class WP_Admin_Meta_Boxes_Functions {
 	/** @see post_trackback_meta_box() */
 	public static function post_trackback_meta_box( $post ) {
 		$form_trackback = '<input type="text" name="trackback_url" id="trackback_url" class="code" value="' .
-			esc_attr( str_replace( "\n", ' ', $post->to_ping ) ) . '" aria-describedby="trackback-url-desc" />';
+			WP_Formatting_Functions::esc_attr( str_replace( "\n", ' ', $post->to_ping ) ) . '" aria-describedby="trackback-url-desc" />';
 
 		if ( '' !== $post->pinged ) {
 			$pings          = '<p>' . __( 'Already pinged:' ) . '</p><ul>';
 			$already_pinged = explode( "\n", trim( $post->pinged ) );
 			foreach ( $already_pinged as $pinged_url ) {
-				$pings .= "\n\t<li>" . esc_html( $pinged_url ) . '</li>';
+				$pings .= "\n\t<li>" . WP_Formatting_Functions::esc_html( $pinged_url ) . '</li>';
 			}
 			$pings .= '</ul>';
 		}
@@ -716,14 +716,14 @@ class WP_Admin_Meta_Boxes_Functions {
 <div id="postcustomstuff">
 <div id="ajax-response"></div>
 	<?php
-		$metadata = has_meta( $post->ID );
+		$metadata = WP_Admin_Post_Functions::has_meta( $post->ID );
 		foreach ( $metadata as $key => $value ) {
-			if ( is_protected_meta( $metadata[ $key ]['meta_key'], 'post' ) || ! current_user_can( 'edit_post_meta', $post->ID, $metadata[ $key ]['meta_key'] ) ) {
+			if ( WP_Meta_Functions::is_protected_meta( $metadata[ $key ]['meta_key'], 'post' ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post_meta', $post->ID, $metadata[ $key ]['meta_key'] ) ) {
 				unset( $metadata[ $key ] );
 			}
 		}
-		list_meta( $metadata );
-		meta_form( $post );
+		WP_Admin_Template_Functions::list_meta( $metadata );
+		WP_Admin_Template_Functions::meta_form( $post );
 		?>
 </div>
 <p>
@@ -743,8 +743,8 @@ class WP_Admin_Meta_Boxes_Functions {
 		?>
 <input name="advanced_view" type="hidden" value="1" />
 <p class="meta-options">
-	<label for="comment_status" class="selectit"><input name="comment_status" type="checkbox" id="comment_status" value="open" <?php checked( $post->comment_status, 'open' ); ?> /> <?php _e( 'Allow comments' ); ?></label><br />
-	<label for="ping_status" class="selectit"><input name="ping_status" type="checkbox" id="ping_status" value="open" <?php checked( $post->ping_status, 'open' ); ?> />
+	<label for="comment_status" class="selectit"><input name="comment_status" type="checkbox" id="comment_status" value="open" <?php WP_General_Template_Functions::checked( $post->comment_status, 'open' ); ?> /> <?php _e( 'Allow comments' ); ?></label><br />
+	<label for="ping_status" class="selectit"><input name="ping_status" type="checkbox" id="ping_status" value="open" <?php WP_General_Template_Functions::checked( $post->ping_status, 'open' ); ?> />
 		<?php
 			printf(
 				/* translators: %s: Documentation URL. */
@@ -775,25 +775,25 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	/** @see post_comment_meta_box() */
 	public static function post_comment_meta_box( $post ) {
-		wp_nonce_field( 'get-comments', 'add_comment_nonce', false );
+		WP_Functions_Functions::wp_nonce_field( 'get-comments', 'add_comment_nonce', false );
 		?>
 	<p class="hide-if-no-js" id="add-new-comment"><button type="button" class="button" onclick="window.commentReply && commentReply.addcomment(<?php echo $post->ID; ?>);"><?php _e( 'Add Comment' ); ?></button></p>
 	<?php
 
-		$total         = get_comments(
+		$total         = WP_Comment_Functions::get_comments(
 			array(
 				'post_id' => $post->ID,
 				'count'   => true,
 				'orderby' => 'none',
 			)
 		);
-		$wp_list_table = _get_list_table( 'WP_Post_Comments_List_Table' );
+		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Post_Comments_List_Table' );
 		$wp_list_table->display( true );
 
 		if ( 1 > $total ) {
 			echo '<p id="no-comments">' . __( 'No comments yet.' ) . '</p>';
 		} else {
-			$hidden = get_hidden_meta_boxes( get_current_screen() );
+			$hidden = WP_Admin_Screen_Functions::get_hidden_meta_boxes( WP_Admin_Screen_Functions::get_current_screen() );
 			if ( ! in_array( 'commentsdiv', $hidden, true ) ) {
 				?>
 			<script>jQuery(function(){commentsBox.get(<?php echo $total; ?>, 10);});</script>
@@ -805,7 +805,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		<?php
 		}
 
-		wp_comment_trashnotice();
+		WP_Admin_Template_Functions::wp_comment_trashnotice();
 	}
 
 	/** @see post_slug_meta_box() */
@@ -818,7 +818,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		/* translators: Hidden accessibility text. */
 		_e( 'Slug' );
 		?>
-</label><input name="post_name" type="text" class="large-text" id="post_name" value="<?php echo esc_attr( $editable_slug ); ?>" />
+</label><input name="post_name" type="text" class="large-text" id="post_name" value="<?php echo WP_Formatting_Functions::esc_attr( $editable_slug ); ?>" />
 	<?php
 	}
 
@@ -826,7 +826,7 @@ class WP_Admin_Meta_Boxes_Functions {
 	public static function post_author_meta_box( $post ) {
 		global $user_ID;
 
-		$post_type_object = get_post_type_object( $post->post_type );
+		$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
 		?>
 <label class="screen-reader-text" for="post_author_override">
 	<?php
@@ -835,7 +835,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		?>
 </label>
 	<?php
-		wp_dropdown_users(
+		WP_User_Functions::wp_dropdown_users(
 			array(
 				'capability'       => array( $post_type_object->cap->edit_posts ),
 				'name'             => 'post_author_override',
@@ -848,12 +848,12 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	/** @see post_revisions_meta_box() */
 	public static function post_revisions_meta_box( $post ) {
-		wp_list_post_revisions( $post );
+		WP_Post_Template_Functions::wp_list_post_revisions( $post );
 	}
 
 	/** @see page_attributes_meta_box() */
 	public static function page_attributes_meta_box( $post ) {
-		if ( is_post_type_hierarchical( $post->post_type ) ) :
+		if ( WP_Post_Functions::is_post_type_hierarchical( $post->post_type ) ) :
 			$dropdown_args = array(
 				'post_type'        => $post->post_type,
 				'exclude_tree'     => $post->ID,
@@ -875,7 +875,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			 * @param WP_Post $post          The current post.
 			 */
 			$dropdown_args = apply_filters( 'page_attributes_dropdown_pages_args', $dropdown_args, $post );
-			$pages         = wp_dropdown_pages( $dropdown_args );
+			$pages         = WP_Post_Template_Functions::wp_dropdown_pages( $dropdown_args );
 			if ( ! empty( $pages ) ) :
 				?>
 <p class="post-attributes-label-wrapper parent-id-label-wrapper"><label class="post-attributes-label" for="parent_id"><?php _e( 'Parent' ); ?></label></p>
@@ -884,7 +884,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			endif; // End empty pages check.
 		endif;  // End hierarchical check.
 
-		if ( count( get_page_templates( $post ) ) > 0 && (int) get_option( 'page_for_posts' ) !== $post->ID ) :
+		if ( count( WP_Admin_Theme_Functions::get_page_templates( $post ) ) > 0 && (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== $post->ID ) :
 			$template = ! empty( $post->page_template ) ? $post->page_template : false;
 			?>
 <p class="post-attributes-label-wrapper page-template-label-wrapper"><label class="post-attributes-label" for="page_template"><?php _e( 'Template' ); ?></label>
@@ -914,13 +914,13 @@ class WP_Admin_Meta_Boxes_Functions {
 			 */
 			$default_title = apply_filters( 'default_page_template_title', __( 'Default template' ), 'meta-box' );
 			?>
-<option value="default"><?php echo esc_html( $default_title ); ?></option>
-		<?php page_template_dropdown( $template, $post->post_type ); ?>
+<option value="default"><?php echo WP_Formatting_Functions::esc_html( $default_title ); ?></option>
+		<?php WP_Admin_Template_Functions::page_template_dropdown( $template, $post->post_type ); ?>
 </select>
 <?php endif; ?>
-	<?php if ( post_type_supports( $post->post_type, 'page-attributes' ) ) : ?>
+	<?php if ( WP_Post_Functions::post_type_supports( $post->post_type, 'page-attributes' ) ) : ?>
 <p class="post-attributes-label-wrapper menu-order-label-wrapper"><label class="post-attributes-label" for="menu_order"><?php _e( 'Order' ); ?></label></p>
-<input name="menu_order" type="text" size="4" id="menu_order" value="<?php echo esc_attr( $post->menu_order ); ?>" />
+<input name="menu_order" type="text" size="4" id="menu_order" value="<?php echo WP_Formatting_Functions::esc_attr( $post->menu_order ); ?>" />
 		<?php
 			/**
 			 * Fires before the help hint text in the 'Page Attributes' meta box.
@@ -931,7 +931,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			 */
 			do_action( 'page_attributes_misc_attributes', $post );
 			?>
-		<?php if ( 'page' === $post->post_type && get_current_screen()->get_help_tabs() ) : ?>
+		<?php if ( 'page' === $post->post_type && WP_Admin_Screen_Functions::get_current_screen()->get_help_tabs() ) : ?>
 <p class="post-attributes-help-text"><?php _e( 'Need help? Use the Help tab above the screen title.' ); ?></p>
 			<?php
 		endif;
@@ -947,7 +947,7 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	<?php // Hidden submit button early on so that the browser chooses the right button when form is submitted with Return key. ?>
 <div style="display:none;">
-	<?php submit_button( __( 'Save' ), '', 'save', false ); ?>
+	<?php WP_Admin_Template_Functions::submit_button( __( 'Save' ), '', 'save', false ); ?>
 </div>
 
 <div id="minor-publishing-actions">
@@ -960,7 +960,7 @@ class WP_Admin_Meta_Boxes_Functions {
 
 <div id="misc-publishing-actions">
 <div class="misc-pub-section misc-pub-private">
-	<label for="link_private" class="selectit"><input id="link_private" name="link_visible" type="checkbox" value="N" <?php checked( $link->link_visible, 'N' ); ?> /> <?php _e( 'Keep this link private' ); ?></label>
+	<label for="link_private" class="selectit"><input id="link_private" name="link_visible" type="checkbox" value="N" <?php WP_General_Template_Functions::checked( $link->link_visible, 'N' ); ?> /> <?php _e( 'Keep this link private' ); ?></label>
 </div>
 </div>
 
@@ -973,12 +973,12 @@ class WP_Admin_Meta_Boxes_Functions {
 		?>
 <div id="delete-action">
 	<?php
-		if ( ! empty( $_GET['action'] ) && 'edit' === $_GET['action'] && current_user_can( 'manage_links' ) ) {
+		if ( ! empty( $_GET['action'] ) && 'edit' === $_GET['action'] && WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
 			printf(
 				'<a class="submitdelete deletion" href="%s" onclick="return confirm( \'%s\' );">%s</a>',
-				wp_nonce_url( "link.php?action=delete&amp;link_id=$link->link_id", 'delete-bookmark_' . $link->link_id ),
+				WP_Functions_Functions::wp_nonce_url( "link.php?action=delete&amp;link_id=$link->link_id", 'delete-bookmark_' . $link->link_id ),
 				/* translators: %s: Link name. */
-				esc_js( sprintf( __( "You are about to delete this link '%s'\n  'Cancel' to stop, 'OK' to delete." ), $link->link_name ) ),
+				WP_Formatting_Functions::esc_js( sprintf( __( "You are about to delete this link '%s'\n  'Cancel' to stop, 'OK' to delete." ), $link->link_name ) ),
 				__( 'Delete' )
 			);
 		}
@@ -1020,9 +1020,9 @@ class WP_Admin_Meta_Boxes_Functions {
 		<ul id="categorychecklist" data-wp-lists="list:category" class="categorychecklist form-no-clear">
 			<?php
 				if ( isset( $link->link_id ) ) {
-					wp_link_category_checklist( $link->link_id );
+					WP_Admin_Template_Functions::wp_link_category_checklist( $link->link_id );
 				} else {
-					wp_link_category_checklist();
+					WP_Admin_Template_Functions::wp_link_category_checklist();
 				}
 				?>
 		</ul>
@@ -1030,7 +1030,7 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	<div id="categories-pop" class="tabs-panel" style="display: none;" role="tabpanel">
 		<ul id="categorychecklist-pop" class="categorychecklist form-no-clear">
-			<?php wp_popular_terms_checklist( 'link_category' ); ?>
+			<?php WP_Admin_Template_Functions::wp_popular_terms_checklist( 'link_category' ); ?>
 		</ul>
 	</div>
 
@@ -1045,7 +1045,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			</label>
 			<input type="text" name="newcat" id="newcat" class="form-required form-input-tip" value="<?php esc_attr_e( 'New category name' ); ?>" aria-required="true" />
 			<input type="button" id="link-category-add-submit" data-wp-lists="add:categorychecklist:link-category-add" class="button" value="<?php esc_attr_e( 'Add' ); ?>" />
-			<?php wp_nonce_field( 'add-link-category', '_ajax_nonce', false ); ?>
+			<?php WP_Functions_Functions::wp_nonce_field( 'add-link-category', '_ajax_nonce', false ); ?>
 			<span id="category-ajax-response"></span>
 		</p>
 	</div>
@@ -1077,7 +1077,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		global $link;
 
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( 'xfn_check', '2.5.0' ); // Never implemented.
+			WP_Functions_Functions::_deprecated_argument( 'xfn_check', '2.5.0' ); // Never implemented.
 		}
 
 		$link_rel  = $link->link_rel ?? '';
@@ -1123,7 +1123,7 @@ class WP_Admin_Meta_Boxes_Functions {
 <table class="links-table">
 	<tr>
 		<th scope="row"><label for="link_rel"><?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'rel:' ); ?></label></th>
-		<td><input type="text" name="link_rel" id="link_rel" value="<?php echo ( isset( $link->link_rel ) ? esc_attr( $link->link_rel ) : '' ); ?>" /></td>
+		<td><input type="text" name="link_rel" id="link_rel" value="<?php echo ( isset( $link->link_rel ) ? WP_Formatting_Functions::esc_attr( $link->link_rel ) : '' ); ?>" /></td>
 	</tr>
 	<?php $identity_group_title = /* translators: xfn: https://gmpg.org/xfn/ */ __( 'identity' ); ?>
 	<tr>
@@ -1131,7 +1131,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $identity_group_title; ?></span></legend>
 			<label for="me">
-			<input type="checkbox" name="identity" value="me" id="me" <?php xfn_check( 'identity', 'me' ); ?> />
+			<input type="checkbox" name="identity" value="me" id="me" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'identity', 'me' ); ?> />
 			<?php _e( 'another web address of mine' ); ?></label>
 		</fieldset></td>
 	</tr>
@@ -1141,16 +1141,16 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $friendship_group_title; ?></span></legend>
 			<label for="contact">
-			<input class="valinp" type="radio" name="friendship" value="contact" id="contact" <?php xfn_check( 'friendship', 'contact' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'contact' ); ?>
+			<input class="valinp" type="radio" name="friendship" value="contact" id="contact" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'friendship', 'contact' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'contact' ); ?>
 			</label>
 			<label for="acquaintance">
-			<input class="valinp" type="radio" name="friendship" value="acquaintance" id="acquaintance" <?php xfn_check( 'friendship', 'acquaintance' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'acquaintance' ); ?>
+			<input class="valinp" type="radio" name="friendship" value="acquaintance" id="acquaintance" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'friendship', 'acquaintance' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'acquaintance' ); ?>
 			</label>
 			<label for="friend">
-			<input class="valinp" type="radio" name="friendship" value="friend" id="friend" <?php xfn_check( 'friendship', 'friend' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'friend' ); ?>
+			<input class="valinp" type="radio" name="friendship" value="friend" id="friend" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'friendship', 'friend' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'friend' ); ?>
 			</label>
 			<label for="friendship">
-			<input name="friendship" type="radio" class="valinp" value="" id="friendship" <?php xfn_check( 'friendship' ); ?> />&nbsp;<?php /* translators: xfn (friendship relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
+			<input name="friendship" type="radio" class="valinp" value="" id="friendship" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'friendship' ); ?> />&nbsp;<?php /* translators: xfn (friendship relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1160,7 +1160,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $physical_group_title; ?></span></legend>
 			<label for="met">
-			<input class="valinp" type="checkbox" name="physical" value="met" id="met" <?php xfn_check( 'physical', 'met' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'met' ); ?>
+			<input class="valinp" type="checkbox" name="physical" value="met" id="met" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'physical', 'met' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'met' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1170,10 +1170,10 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $professional_group_title; ?></span></legend>
 			<label for="co-worker">
-			<input class="valinp" type="checkbox" name="professional" value="co-worker" id="co-worker" <?php xfn_check( 'professional', 'co-worker' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'co-worker' ); ?>
+			<input class="valinp" type="checkbox" name="professional" value="co-worker" id="co-worker" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'professional', 'co-worker' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'co-worker' ); ?>
 			</label>
 			<label for="colleague">
-			<input class="valinp" type="checkbox" name="professional" value="colleague" id="colleague" <?php xfn_check( 'professional', 'colleague' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'colleague' ); ?>
+			<input class="valinp" type="checkbox" name="professional" value="colleague" id="colleague" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'professional', 'colleague' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'colleague' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1183,13 +1183,13 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $geographical_group_title; ?></span></legend>
 			<label for="co-resident">
-			<input class="valinp" type="radio" name="geographical" value="co-resident" id="co-resident" <?php xfn_check( 'geographical', 'co-resident' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'co-resident' ); ?>
+			<input class="valinp" type="radio" name="geographical" value="co-resident" id="co-resident" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'geographical', 'co-resident' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'co-resident' ); ?>
 			</label>
 			<label for="neighbor">
-			<input class="valinp" type="radio" name="geographical" value="neighbor" id="neighbor" <?php xfn_check( 'geographical', 'neighbor' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'neighbor' ); ?>
+			<input class="valinp" type="radio" name="geographical" value="neighbor" id="neighbor" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'geographical', 'neighbor' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'neighbor' ); ?>
 			</label>
 			<label for="geographical">
-			<input class="valinp" type="radio" name="geographical" value="" id="geographical" <?php xfn_check( 'geographical' ); ?> />&nbsp;<?php /* translators: xfn (geographical relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
+			<input class="valinp" type="radio" name="geographical" value="" id="geographical" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'geographical' ); ?> />&nbsp;<?php /* translators: xfn (geographical relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1199,22 +1199,22 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $family_group_title; ?></span></legend>
 			<label for="child">
-			<input class="valinp" type="radio" name="family" value="child" id="child" <?php xfn_check( 'family', 'child' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'child' ); ?>
+			<input class="valinp" type="radio" name="family" value="child" id="child" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'child' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'child' ); ?>
 			</label>
 			<label for="kin">
-			<input class="valinp" type="radio" name="family" value="kin" id="kin" <?php xfn_check( 'family', 'kin' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'kin' ); ?>
+			<input class="valinp" type="radio" name="family" value="kin" id="kin" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'kin' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'kin' ); ?>
 			</label>
 			<label for="parent">
-			<input class="valinp" type="radio" name="family" value="parent" id="parent" <?php xfn_check( 'family', 'parent' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'parent' ); ?>
+			<input class="valinp" type="radio" name="family" value="parent" id="parent" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'parent' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'parent' ); ?>
 			</label>
 			<label for="sibling">
-			<input class="valinp" type="radio" name="family" value="sibling" id="sibling" <?php xfn_check( 'family', 'sibling' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'sibling' ); ?>
+			<input class="valinp" type="radio" name="family" value="sibling" id="sibling" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'sibling' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'sibling' ); ?>
 			</label>
 			<label for="spouse">
-			<input class="valinp" type="radio" name="family" value="spouse" id="spouse" <?php xfn_check( 'family', 'spouse' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'spouse' ); ?>
+			<input class="valinp" type="radio" name="family" value="spouse" id="spouse" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'spouse' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'spouse' ); ?>
 			</label>
 			<label for="family">
-			<input class="valinp" type="radio" name="family" value="" id="family" <?php xfn_check( 'family' ); ?> />&nbsp;<?php /* translators: xfn (family relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
+			<input class="valinp" type="radio" name="family" value="" id="family" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family' ); ?> />&nbsp;<?php /* translators: xfn (family relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1224,16 +1224,16 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $romantic_group_title; ?></span></legend>
 			<label for="muse">
-			<input class="valinp" type="checkbox" name="romantic" value="muse" id="muse" <?php xfn_check( 'romantic', 'muse' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'muse' ); ?>
+			<input class="valinp" type="checkbox" name="romantic" value="muse" id="muse" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'romantic', 'muse' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'muse' ); ?>
 			</label>
 			<label for="crush">
-			<input class="valinp" type="checkbox" name="romantic" value="crush" id="crush" <?php xfn_check( 'romantic', 'crush' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'crush' ); ?>
+			<input class="valinp" type="checkbox" name="romantic" value="crush" id="crush" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'romantic', 'crush' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'crush' ); ?>
 			</label>
 			<label for="date">
-			<input class="valinp" type="checkbox" name="romantic" value="date" id="date" <?php xfn_check( 'romantic', 'date' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'date' ); ?>
+			<input class="valinp" type="checkbox" name="romantic" value="date" id="date" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'romantic', 'date' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'date' ); ?>
 			</label>
 			<label for="romantic">
-			<input class="valinp" type="checkbox" name="romantic" value="sweetheart" id="romantic" <?php xfn_check( 'romantic', 'sweetheart' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'sweetheart' ); ?>
+			<input class="valinp" type="checkbox" name="romantic" value="sweetheart" id="romantic" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'romantic', 'sweetheart' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'sweetheart' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1249,11 +1249,11 @@ class WP_Admin_Meta_Boxes_Functions {
 <table class="links-table" cellpadding="0">
 	<tr>
 		<th scope="row"><label for="link_image"><?php _e( 'Image Address' ); ?></label></th>
-		<td><input type="text" name="link_image" class="code" id="link_image" maxlength="255" value="<?php echo ( isset( $link->link_image ) ? esc_attr( $link->link_image ) : '' ); ?>" /></td>
+		<td><input type="text" name="link_image" class="code" id="link_image" maxlength="255" value="<?php echo ( isset( $link->link_image ) ? WP_Formatting_Functions::esc_attr( $link->link_image ) : '' ); ?>" /></td>
 	</tr>
 	<tr>
 		<th scope="row"><label for="rss_uri"><?php _e( 'RSS Address' ); ?></label></th>
-		<td><input name="link_rss" class="code" type="text" id="rss_uri" maxlength="255" value="<?php echo ( isset( $link->link_rss ) ? esc_attr( $link->link_rss ) : '' ); ?>" /></td>
+		<td><input name="link_rss" class="code" type="text" id="rss_uri" maxlength="255" value="<?php echo ( isset( $link->link_rss ) ? WP_Formatting_Functions::esc_attr( $link->link_rss ) : '' ); ?>" /></td>
 	</tr>
 	<tr>
 		<th scope="row">
@@ -1287,18 +1287,18 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	/** @see post_thumbnail_meta_box() */
 	public static function post_thumbnail_meta_box( $post ) {
-		$thumbnail_id = get_post_meta( $post->ID, '_thumbnail_id', true );
-		echo _wp_post_thumbnail_html( $thumbnail_id, $post->ID );
+		$thumbnail_id = WP_Post_Functions::get_post_meta( $post->ID, '_thumbnail_id', true );
+		echo WP_Admin_Post_Functions::_wp_post_thumbnail_html( $thumbnail_id, $post->ID );
 	}
 
 	/** @see attachment_id3_data_meta_box() */
 	public static function attachment_id3_data_meta_box( $post ) {
 		$meta = array();
 		if ( ! empty( $post->ID ) ) {
-			$meta = wp_get_attachment_metadata( $post->ID );
+			$meta = WP_Post_Functions::wp_get_attachment_metadata( $post->ID );
 		}
 
-		foreach ( wp_get_attachment_id3_keys( $post, 'edit' ) as $key => $label ) :
+		foreach ( WP_Media_Functions::wp_get_attachment_id3_keys( $post, 'edit' ) as $key => $label ) :
 			$value = '';
 			if ( ! empty( $meta[ $key ] ) ) {
 				$value = $meta[ $key ];
@@ -1306,7 +1306,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			?>
 	<p>
 		<label for="title"><?php echo $label; ?></label><br />
-		<input type="text" name="id3_<?php echo esc_attr( $key ); ?>" id="id3_<?php echo esc_attr( $key ); ?>" class="large-text" value="<?php echo esc_attr( $value ); ?>" />
+		<input type="text" name="id3_<?php echo WP_Formatting_Functions::esc_attr( $key ); ?>" id="id3_<?php echo WP_Formatting_Functions::esc_attr( $key ); ?>" class="large-text" value="<?php echo WP_Formatting_Functions::esc_attr( $value ); ?>" />
 	</p>
 		<?php
 		endforeach;
@@ -1315,67 +1315,67 @@ class WP_Admin_Meta_Boxes_Functions {
 	/** @see register_and_do_post_meta_boxes() */
 	public static function register_and_do_post_meta_boxes( $post ) {
 		$post_type        = $post->post_type;
-		$post_type_object = get_post_type_object( $post_type );
+		$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 
-		$thumbnail_support = current_theme_supports( 'post-thumbnails', $post_type ) && post_type_supports( $post_type, 'thumbnail' );
+		$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && WP_Post_Functions::post_type_supports( $post_type, 'thumbnail' );
 		if ( ! $thumbnail_support && 'attachment' === $post_type && $post->post_mime_type ) {
-			if ( wp_attachment_is( 'audio', $post ) ) {
-				$thumbnail_support = post_type_supports( 'attachment:audio', 'thumbnail' ) || current_theme_supports( 'post-thumbnails', 'attachment:audio' );
-			} elseif ( wp_attachment_is( 'video', $post ) ) {
-				$thumbnail_support = post_type_supports( 'attachment:video', 'thumbnail' ) || current_theme_supports( 'post-thumbnails', 'attachment:video' );
+			if ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
+				$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+			} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post ) ) {
+				$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
 			}
 		}
 
 		$publish_callback_args = array( '__back_compat_meta_box' => true );
 
-		if ( post_type_supports( $post_type, 'revisions' ) && 'auto-draft' !== $post->post_status ) {
-			$revisions = wp_get_latest_revision_id_and_total_count( $post->ID );
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'revisions' ) && 'auto-draft' !== $post->post_status ) {
+			$revisions = WP_Revision_Functions::wp_get_latest_revision_id_and_total_count( $post->ID );
 
 			// We should aim to show the revisions meta box only when there are revisions.
-			if ( ! is_wp_error( $revisions ) && $revisions['count'] > 1 ) {
+			if ( ! WP_Load_Functions::is_wp_error( $revisions ) && $revisions['count'] > 1 ) {
 				$publish_callback_args = array(
 					'revisions_count'        => $revisions['count'],
 					'revision_id'            => $revisions['latest_id'],
 					'__back_compat_meta_box' => true,
 				);
 
-				add_meta_box( 'revisionsdiv', __( 'Revisions' ), 'post_revisions_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+				WP_Admin_Template_Functions::add_meta_box( 'revisionsdiv', __( 'Revisions' ), 'post_revisions_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 			}
 		}
 
 		if ( 'attachment' === $post_type ) {
-			wp_enqueue_script( 'image-edit' );
-			wp_enqueue_style( 'imgareaselect' );
-			add_meta_box( 'submitdiv', __( 'Save' ), 'attachment_submit_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
-			add_action( 'edit_form_after_title', 'edit_form_image_editor' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'image-edit' );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'imgareaselect' );
+			WP_Admin_Template_Functions::add_meta_box( 'submitdiv', __( 'Save' ), 'attachment_submit_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
+			WP_Plugin_Functions::add_action( 'edit_form_after_title', 'edit_form_image_editor' );
 
-			if ( wp_attachment_is( 'audio', $post ) ) {
-				add_meta_box( 'attachment-id3', __( 'Metadata' ), 'attachment_id3_data_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+			if ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
+				WP_Admin_Template_Functions::add_meta_box( 'attachment-id3', __( 'Metadata' ), 'attachment_id3_data_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 			}
 		} else {
-			add_meta_box( 'submitdiv', __( 'Publish' ), 'post_submit_meta_box', null, 'side', 'core', $publish_callback_args );
+			WP_Admin_Template_Functions::add_meta_box( 'submitdiv', __( 'Publish' ), 'post_submit_meta_box', null, 'side', 'core', $publish_callback_args );
 		}
 
-		if ( current_theme_supports( 'post-formats' ) && post_type_supports( $post_type, 'post-formats' ) ) {
-			add_meta_box( 'formatdiv', _x( 'Format', 'post format' ), 'post_format_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
+		if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && WP_Post_Functions::post_type_supports( $post_type, 'post-formats' ) ) {
+			WP_Admin_Template_Functions::add_meta_box( 'formatdiv', _x( 'Format', 'post format' ), 'post_format_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		// All taxonomies.
-		foreach ( get_object_taxonomies( $post ) as $tax_name ) {
-			$taxonomy = get_taxonomy( $tax_name );
+		foreach ( WP_Taxonomy_Functions::get_object_taxonomies( $post ) as $tax_name ) {
+			$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $tax_name );
 			if ( ! $taxonomy->show_ui || false === $taxonomy->meta_box_cb ) {
 				continue;
 			}
 
 			$label = $taxonomy->labels->name;
 
-			if ( ! is_taxonomy_hierarchical( $tax_name ) ) {
+			if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $tax_name ) ) {
 				$tax_meta_box_id = 'tagsdiv-' . $tax_name;
 			} else {
 				$tax_meta_box_id = $tax_name . 'div';
 			}
 
-			add_meta_box(
+			WP_Admin_Template_Functions::add_meta_box(
 				$tax_meta_box_id,
 				$label,
 				$taxonomy->meta_box_cb,
@@ -1389,24 +1389,24 @@ class WP_Admin_Meta_Boxes_Functions {
 			);
 		}
 
-		if ( post_type_supports( $post_type, 'page-attributes' ) || count( get_page_templates( $post ) ) > 0 ) {
-			add_meta_box( 'pageparentdiv', $post_type_object->labels->attributes, 'page_attributes_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'page-attributes' ) || count( WP_Admin_Theme_Functions::get_page_templates( $post ) ) > 0 ) {
+			WP_Admin_Template_Functions::add_meta_box( 'pageparentdiv', $post_type_object->labels->attributes, 'page_attributes_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
-		if ( $thumbnail_support && current_user_can( 'upload_files' ) ) {
-			add_meta_box( 'postimagediv', esc_html( $post_type_object->labels->featured_image ), 'post_thumbnail_meta_box', null, 'side', 'low', array( '__back_compat_meta_box' => true ) );
+		if ( $thumbnail_support && WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
+			WP_Admin_Template_Functions::add_meta_box( 'postimagediv', WP_Formatting_Functions::esc_html( $post_type_object->labels->featured_image ), 'post_thumbnail_meta_box', null, 'side', 'low', array( '__back_compat_meta_box' => true ) );
 		}
 
-		if ( post_type_supports( $post_type, 'excerpt' ) ) {
-			add_meta_box( 'postexcerpt', __( 'Excerpt' ), 'post_excerpt_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'excerpt' ) ) {
+			WP_Admin_Template_Functions::add_meta_box( 'postexcerpt', __( 'Excerpt' ), 'post_excerpt_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
-		if ( post_type_supports( $post_type, 'trackbacks' ) ) {
-			add_meta_box( 'trackbacksdiv', __( 'Send Trackbacks' ), 'post_trackback_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'trackbacks' ) ) {
+			WP_Admin_Template_Functions::add_meta_box( 'trackbacksdiv', __( 'Send Trackbacks' ), 'post_trackback_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
-		if ( post_type_supports( $post_type, 'custom-fields' ) ) {
-			add_meta_box(
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'custom-fields' ) ) {
+			WP_Admin_Template_Functions::add_meta_box(
 				'postcustom',
 				__( 'Custom Fields' ),
 				'post_custom_meta_box',
@@ -1414,7 +1414,7 @@ class WP_Admin_Meta_Boxes_Functions {
 				'normal',
 				'core',
 				array(
-					'__back_compat_meta_box'             => ! (bool) get_user_meta( get_current_user_id(), 'enable_custom_fields', true ),
+					'__back_compat_meta_box'             => ! (bool) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'enable_custom_fields', true ),
 					'__block_editor_compatible_meta_box' => true,
 				)
 			);
@@ -1428,17 +1428,17 @@ class WP_Admin_Meta_Boxes_Functions {
 		 *
 		 * @param WP_Post $post Post object.
 		 */
-		do_action_deprecated( 'dbx_post_advanced', array( $post ), '3.7.0', 'add_meta_boxes' );
+		WP_Plugin_Functions::do_action_deprecated( 'dbx_post_advanced', array( $post ), '3.7.0', 'add_meta_boxes' );
 
 		/*
 		 * Allow the Discussion meta box to show up if the post type supports comments,
 		 * or if comments or pings are open.
 		 */
-		if ( comments_open( $post ) || pings_open( $post ) || post_type_supports( $post_type, 'comments' ) ) {
-			add_meta_box( 'commentstatusdiv', __( 'Discussion' ), 'post_comment_status_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+		if ( WP_Comment_Template_Functions::comments_open( $post ) || WP_Comment_Template_Functions::pings_open( $post ) || WP_Post_Functions::post_type_supports( $post_type, 'comments' ) ) {
+			WP_Admin_Template_Functions::add_meta_box( 'commentstatusdiv', __( 'Discussion' ), 'post_comment_status_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
-		$statuses = get_post_stati( array( 'public' => true ) );
+		$statuses = WP_Post_Functions::get_post_stati( array( 'public' => true ) );
 
 		if ( empty( $statuses ) ) {
 			$statuses = array( 'publish' );
@@ -1446,22 +1446,22 @@ class WP_Admin_Meta_Boxes_Functions {
 
 		$statuses[] = 'private';
 
-		if ( in_array( get_post_status( $post ), $statuses, true ) ) {
+		if ( in_array( WP_Post_Functions::get_post_status( $post ), $statuses, true ) ) {
 			/*
 			 * If the post type support comments, or the post has comments,
 			 * allow the Comments meta box.
 			 */
-			if ( comments_open( $post ) || pings_open( $post ) || $post->comment_count > 0 || post_type_supports( $post_type, 'comments' ) ) {
-				add_meta_box( 'commentsdiv', __( 'Comments' ), 'post_comment_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+			if ( WP_Comment_Template_Functions::comments_open( $post ) || WP_Comment_Template_Functions::pings_open( $post ) || $post->comment_count > 0 || WP_Post_Functions::post_type_supports( $post_type, 'comments' ) ) {
+				WP_Admin_Template_Functions::add_meta_box( 'commentsdiv', __( 'Comments' ), 'post_comment_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 			}
 		}
 
-		if ( ! ( 'pending' === get_post_status( $post ) && ! current_user_can( $post_type_object->cap->publish_posts ) ) ) {
-			add_meta_box( 'slugdiv', __( 'Slug' ), 'post_slug_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+		if ( ! ( 'pending' === WP_Post_Functions::get_post_status( $post ) && ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->publish_posts ) ) ) {
+			WP_Admin_Template_Functions::add_meta_box( 'slugdiv', __( 'Slug' ), 'post_slug_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
-		if ( post_type_supports( $post_type, 'author' ) && current_user_can( $post_type_object->cap->edit_others_posts ) ) {
-			add_meta_box( 'authordiv', __( 'Author' ), 'post_author_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'author' ) && WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_others_posts ) ) {
+			WP_Admin_Template_Functions::add_meta_box( 'authordiv', __( 'Author' ), 'post_author_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		/**

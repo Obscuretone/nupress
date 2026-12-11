@@ -8,7 +8,7 @@
 class WP_Admin_Misc_Functions {
 	/** @see got_mod_rewrite() */
 	public static function got_mod_rewrite() {
-		$got_rewrite = apache_mod_loaded( 'mod_rewrite', true );
+		$got_rewrite = WP_Functions_Functions::apache_mod_loaded( 'mod_rewrite', true );
 
 		/**
 		 * Filters whether Apache and mod_rewrite are present.
@@ -27,7 +27,7 @@ class WP_Admin_Misc_Functions {
 
 	/** @see got_url_rewrite() */
 	public static function got_url_rewrite() {
-		$got_url_rewrite = ( got_mod_rewrite() || $GLOBALS['is_nginx'] || $GLOBALS['is_caddy'] || iis7_supports_permalinks() );
+		$got_url_rewrite = ( WP_Admin_Misc_Functions::got_mod_rewrite() || $GLOBALS['is_nginx'] || $GLOBALS['is_caddy'] || WP_Functions_Functions::iis7_supports_permalinks() );
 
 		/**
 		 * Filters whether URL rewriting is available.
@@ -97,7 +97,7 @@ class WP_Admin_Misc_Functions {
 			$insertion = explode( "\n", $insertion );
 		}
 
-		$switched_locale = switch_to_locale( get_locale() );
+		$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
 
 		$instructions = sprintf(
 			/* translators: 1: Marker. */
@@ -126,7 +126,7 @@ Any changes to the directives between these markers will be overwritten.'
 		$instructions = apply_filters( 'insert_with_markers_inline_instructions', $instructions, $marker );
 
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 
 		$insertion = array_merge( $instructions, $insertion );
@@ -211,7 +211,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 	/** @see update_recently_edited() */
 	public static function update_recently_edited( $file ) {
-		$oldfiles = (array) get_option( 'recently_edited' );
+		$oldfiles = (array) WP_Option_Functions::get_option( 'recently_edited' );
 
 		if ( $oldfiles ) {
 			$oldfiles   = array_reverse( $oldfiles );
@@ -226,7 +226,7 @@ Any changes to the directives between these markers will be overwritten.'
 			$oldfiles[] = $file;
 		}
 
-		update_option( 'recently_edited', $oldfiles );
+		WP_Option_Functions::update_option( 'recently_edited', $oldfiles );
 	}
 
 	/** @see wp_make_theme_file_tree() */
@@ -267,14 +267,14 @@ Any changes to the directives between these markers will be overwritten.'
 
 	/** @see update_home_siteurl() */
 	public static function update_home_siteurl( $old_value, $value ) {
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
-		if ( is_multisite() && ms_is_switched() ) {
-			delete_option( 'rewrite_rules' );
+		if ( WP_Load_Functions::is_multisite() && WP_MS_Blogs_Functions::ms_is_switched() ) {
+			WP_Option_Functions::delete_option( 'rewrite_rules' );
 		} else {
-			flush_rewrite_rules();
+			WP_Rewrite_Functions::flush_rewrite_rules();
 		}
 	}
 
@@ -295,7 +295,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 	/** @see show_message() */
 	public static function show_message( $message ) {
-		if ( is_wp_error( $message ) ) {
+		if ( WP_Load_Functions::is_wp_error( $message ) ) {
 			if ( $message->get_error_data() && is_string( $message->get_error_data() ) ) {
 				$message = $message->get_error_message() . ': ' . $message->get_error_data();
 			} else {
@@ -304,7 +304,7 @@ Any changes to the directives between these markers will be overwritten.'
 		}
 
 		echo "<p>$message</p>\n";
-		wp_ob_end_flush_all();
+		WP_Functions_Functions::wp_ob_end_flush_all();
 		flush();
 	}
 
@@ -385,7 +385,7 @@ Any changes to the directives between these markers will be overwritten.'
 		$option = $_POST['wp_screen_options']['option'];
 		$value  = $_POST['wp_screen_options']['value'];
 
-		if ( sanitize_key( $option ) !== $option ) {
+		if ( WP_Formatting_Functions::sanitize_key( $option ) !== $option ) {
 			return;
 		}
 
@@ -393,9 +393,9 @@ Any changes to the directives between these markers will be overwritten.'
 		$type       = str_replace( 'edit_', '', $map_option );
 		$type       = str_replace( '_per_page', '', $type );
 
-		if ( in_array( $type, get_taxonomies(), true ) ) {
+		if ( in_array( $type, WP_Taxonomy_Functions::get_taxonomies(), true ) ) {
 			$map_option = 'edit_tags_per_page';
-		} elseif ( in_array( $type, get_post_types(), true ) ) {
+		} elseif ( in_array( $type, WP_Post_Functions::get_post_types(), true ) ) {
 			$map_option = 'edit_per_page';
 		} else {
 			$option = str_replace( '-', '_', $option );
@@ -476,12 +476,12 @@ Any changes to the directives between these markers will be overwritten.'
 				break;
 		}
 
-		update_user_meta( $user->ID, $option, $value );
+		WP_User_Functions::update_user_meta( $user->ID, $option, $value );
 
-		$url = remove_query_arg( array( 'pagenum', 'apage', 'paged' ), wp_get_referer() );
+		$url = WP_Functions_Functions::remove_query_arg( array( 'pagenum', 'apage', 'paged' ), WP_Functions_Functions::wp_get_referer() );
 
 		if ( isset( $_POST['mode'] ) ) {
-			$url = add_query_arg( array( 'mode' => $_POST['mode'] ), $url );
+			$url = WP_Functions_Functions::add_query_arg( array( 'mode' => $_POST['mode'] ), $url );
 		}
 
 		wp_safe_redirect( $url );
@@ -539,7 +539,7 @@ Any changes to the directives between these markers will be overwritten.'
 			$parent = $child->parentNode;
 			$parent->removeChild( $child );
 			$doc->formatOutput = true;
-			saveDomDocument( $doc, $filename );
+			WP_Admin_Misc_Functions::saveDomDocument( $doc, $filename );
 		}
 
 		return true;
@@ -620,7 +620,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 		$doc->encoding     = 'UTF-8';
 		$doc->formatOutput = true;
-		saveDomDocument( $doc, $filename );
+		WP_Admin_Misc_Functions::saveDomDocument( $doc, $filename );
 
 		return true;
 	}
@@ -629,7 +629,7 @@ Any changes to the directives between these markers will be overwritten.'
 	public static function wp_color_scheme_settings() {
 		global $_wp_admin_css_colors;
 
-		$color_scheme = get_user_option( 'admin_color' );
+		$color_scheme = WP_User_Functions::get_user_option( 'admin_color' );
 
 		// It's possible to have a color scheme set that is no longer registered.
 		if ( empty( $_wp_admin_css_colors[ $color_scheme ] ) ) {
@@ -649,15 +649,15 @@ Any changes to the directives between these markers will be overwritten.'
 			);
 		}
 
-		echo '<script>var _wpColorScheme = ' . wp_json_encode( array( 'icons' => $icon_colors ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ";</script>\n";
+		echo '<script>var _wpColorScheme = ' . WP_Functions_Functions::wp_json_encode( array( 'icons' => $icon_colors ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ";</script>\n";
 	}
 
 	/** @see wp_color_scheme_menu_icon_styles() */
 	public static function wp_color_scheme_menu_icon_styles() {
-		$styles = _wp_get_color_scheme_menu_icon_styles( get_user_option( 'admin_color' ) );
+		$styles = WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( WP_User_Functions::get_user_option( 'admin_color' ) );
 
 		if ( '' !== $styles ) {
-			wp_add_inline_style( 'admin-menu', $styles );
+			WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'admin-menu', $styles );
 		}
 	}
 
@@ -671,7 +671,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 		// The core schemes have no stylesheet of their own, or one from the core colors directory.
 		$url = $_wp_admin_css_colors[ $color_scheme ]->url;
-		if ( ! is_string( $url ) || '' === $url || str_starts_with( $url, admin_url( 'css/colors/' ) ) ) {
+		if ( ! is_string( $url ) || '' === $url || str_starts_with( $url, WP_Link_Template_Functions::admin_url( 'css/colors/' ) ) ) {
 			return '';
 		}
 
@@ -679,7 +679,7 @@ Any changes to the directives between these markers will be overwritten.'
 		$focus_selector   = '#adminmenu li:hover div.wp-menu-image,#adminmenu li a:focus div.wp-menu-image,#adminmenu li.opensub div.wp-menu-image';
 		$current_selector = '#adminmenu li.wp-has-current-submenu div.wp-menu-image,#adminmenu li.wp-has-current-submenu:hover div.wp-menu-image,#adminmenu a.wp-has-current-submenu:hover div.wp-menu-image,#adminmenu a.current:hover div.wp-menu-image,#adminmenu li.current div.wp-menu-image,#adminmenu li.wp-has-current-submenu a:focus div.wp-menu-image,#adminmenu li.wp-has-current-submenu.opensub div.wp-menu-image';
 
-		$icon_colors = array_map( 'sanitize_hex_color', wp_parse_args( (array) $_wp_admin_css_colors[ $color_scheme ]->icon_colors, array_fill_keys( array( 'base', 'focus', 'current' ), '' ) ) );
+		$icon_colors = array_map( 'sanitize_hex_color', WP_Functions_Functions::wp_parse_args( (array) $_wp_admin_css_colors[ $color_scheme ]->icon_colors, array_fill_keys( array( 'base', 'focus', 'current' ), '' ) ) );
 
 		// Without icon colors, the icons follow the text color that the scheme gives to the menu links.
 		if ( ! $icon_colors['base'] || ! $icon_colors['focus'] || ! $icon_colors['current'] ) {
@@ -706,7 +706,7 @@ Any changes to the directives between these markers will be overwritten.'
 			return;
 		}
 
-		echo '<meta name="viewport" content="' . esc_attr( $viewport_meta ) . '">';
+		echo '<meta name="viewport" content="' . WP_Formatting_Functions::esc_attr( $viewport_meta ) . '">';
 	}
 
 	/** @see _customizer_mobile_viewport_meta() */
@@ -720,27 +720,27 @@ Any changes to the directives between these markers will be overwritten.'
 
 		if ( array_key_exists( 'wp-check-locked-posts', $data ) && is_array( $data['wp-check-locked-posts'] ) ) {
 			foreach ( $data['wp-check-locked-posts'] as $key ) {
-				$post_id = absint( substr( $key, 5 ) );
+				$post_id = WP_Load_Functions::absint( substr( $key, 5 ) );
 
 				if ( ! $post_id ) {
 					continue;
 				}
 
-				$user_id = wp_check_post_lock( $post_id );
+				$user_id = WP_Admin_Post_Functions::wp_check_post_lock( $post_id );
 
 				if ( $user_id ) {
 					$user = get_userdata( $user_id );
 
-					if ( $user && current_user_can( 'edit_post', $post_id ) ) {
+					if ( $user && WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 						$send = array(
 							'name' => $user->display_name,
 							/* translators: %s: User's display name. */
 							'text' => sprintf( __( '%s is currently editing' ), $user->display_name ),
 						);
 
-						if ( get_option( 'show_avatars' ) ) {
-							$send['avatar_src']    = get_avatar_url( $user->ID, array( 'size' => 18 ) );
-							$send['avatar_src_2x'] = get_avatar_url( $user->ID, array( 'size' => 36 ) );
+						if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+							$send['avatar_src']    = WP_Link_Template_Functions::get_avatar_url( $user->ID, array( 'size' => 18 ) );
+							$send['avatar_src_2x'] = WP_Link_Template_Functions::get_avatar_url( $user->ID, array( 'size' => 36 ) );
 						}
 
 						$checked[ $key ] = $send;
@@ -762,17 +762,17 @@ Any changes to the directives between these markers will be overwritten.'
 			$received = $data['wp-refresh-post-lock'];
 			$send     = array();
 
-			$post_id = absint( $received['post_id'] );
+			$post_id = WP_Load_Functions::absint( $received['post_id'] );
 
 			if ( ! $post_id ) {
 				return $response;
 			}
 
-			if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 				return $response;
 			}
 
-			$user_id = wp_check_post_lock( $post_id );
+			$user_id = WP_Admin_Post_Functions::wp_check_post_lock( $post_id );
 			$user    = get_userdata( $user_id );
 
 			if ( $user ) {
@@ -782,14 +782,14 @@ Any changes to the directives between these markers will be overwritten.'
 					'text' => sprintf( __( '%s has taken over and is currently editing.' ), $user->display_name ),
 				);
 
-				if ( get_option( 'show_avatars' ) ) {
-					$error['avatar_src']    = get_avatar_url( $user->ID, array( 'size' => 64 ) );
-					$error['avatar_src_2x'] = get_avatar_url( $user->ID, array( 'size' => 128 ) );
+				if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+					$error['avatar_src']    = WP_Link_Template_Functions::get_avatar_url( $user->ID, array( 'size' => 64 ) );
+					$error['avatar_src_2x'] = WP_Link_Template_Functions::get_avatar_url( $user->ID, array( 'size' => 128 ) );
 				}
 
 				$send['lock_error'] = $error;
 			} else {
-				$new_lock = wp_set_post_lock( $post_id );
+				$new_lock = WP_Admin_Post_Functions::wp_set_post_lock( $post_id );
 
 				if ( $new_lock ) {
 					$send['new_lock'] = implode( ':', $new_lock );
@@ -809,13 +809,13 @@ Any changes to the directives between these markers will be overwritten.'
 
 			$response['wp-refresh-post-nonces'] = array( 'check' => 1 );
 
-			$post_id = absint( $received['post_id'] );
+			$post_id = WP_Load_Functions::absint( $received['post_id'] );
 
 			if ( ! $post_id ) {
 				return $response;
 			}
 
-			if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 				return $response;
 			}
 
@@ -846,7 +846,7 @@ Any changes to the directives between these markers will be overwritten.'
 			return $response;
 		}
 
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 			return $response;
 		}
 
@@ -885,9 +885,9 @@ Any changes to the directives between these markers will be overwritten.'
 	/** @see heartbeat_autosave() */
 	public static function heartbeat_autosave( $response, $data ) {
 		if ( ! empty( $data['wp_autosave'] ) ) {
-			$saved = wp_autosave( $data['wp_autosave'] );
+			$saved = WP_Admin_Post_Functions::wp_autosave( $data['wp_autosave'] );
 
-			if ( is_wp_error( $saved ) ) {
+			if ( WP_Load_Functions::is_wp_error( $saved ) ) {
 				$response['wp_autosave'] = array(
 					'success' => false,
 					'message' => $saved->get_error_message(),
@@ -903,7 +903,7 @@ Any changes to the directives between these markers will be overwritten.'
 				$response['wp_autosave'] = array(
 					'success' => true,
 					/* translators: %s: Date and time. */
-					'message' => sprintf( __( 'Draft saved at %s.' ), date_i18n( $draft_saved_date_format ) ),
+					'message' => sprintf( __( 'Draft saved at %s.' ), WP_Functions_Functions::date_i18n( $draft_saved_date_format ) ),
 				);
 			}
 		}
@@ -913,7 +913,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 	/** @see update_option_new_admin_email() */
 	public static function update_option_new_admin_email( $old_value, $value ) {
-		if ( get_option( 'admin_email' ) === $value || ! is_email( $value ) ) {
+		if ( WP_Option_Functions::get_option( 'admin_email' ) === $value || ! WP_Formatting_Functions::is_email( $value ) ) {
 			return;
 		}
 
@@ -922,9 +922,9 @@ Any changes to the directives between these markers will be overwritten.'
 			'hash'     => $hash,
 			'newemail' => $value,
 		);
-		update_option( 'adminhash', $new_admin_email, false );
+		WP_Option_Functions::update_option( 'adminhash', $new_admin_email, false );
 
-		$switched_locale = switch_to_user_locale( get_current_user_id() );
+		$switched_locale = WP_L10n_Functions::switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 
 		/* translators: Do not translate USERNAME, ADMIN_URL, EMAIL, SITENAME, SITEURL: those are placeholders. */
 		$email_text = __(
@@ -973,15 +973,15 @@ All at ###SITENAME###
 
 		$current_user = wp_get_current_user();
 		$content      = str_replace( '###USERNAME###', $current_user->user_login, $content );
-		$content      = str_replace( '###ADMIN_URL###', esc_url( self_admin_url( 'options.php?adminhash=' . $hash ) ), $content );
+		$content      = str_replace( '###ADMIN_URL###', WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'options.php?adminhash=' . $hash ) ), $content );
 		$content      = str_replace( '###EMAIL###', $value, $content );
-		$content      = str_replace( '###SITENAME###', wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ), $content );
-		$content      = str_replace( '###SITEURL###', home_url(), $content );
+		$content      = str_replace( '###SITENAME###', WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES ), $content );
+		$content      = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $content );
 
-		if ( '' !== get_option( 'blogname' ) ) {
-			$site_title = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+		if ( '' !== WP_Option_Functions::get_option( 'blogname' ) ) {
+			$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
 		} else {
-			$site_title = parse_url( home_url(), PHP_URL_HOST );
+			$site_title = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST );
 		}
 
 		$subject = sprintf(
@@ -1002,13 +1002,13 @@ All at ###SITENAME###
 		wp_mail( $value, $subject, $content );
 
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 	}
 
 	/** @see _wp_privacy_settings_filter_draft_page_titles() */
 	public static function _wp_privacy_settings_filter_draft_page_titles( $title, $page ) {
-		if ( 'draft' === $page->post_status && 'privacy' === get_current_screen()->id ) {
+		if ( 'draft' === $page->post_status && 'privacy' === WP_Admin_Screen_Functions::get_current_screen()->id ) {
 			/* translators: %s: Page title. */
 			$title = sprintf( __( '%s (Draft)' ), $title );
 		}
@@ -1021,30 +1021,30 @@ All at ###SITENAME###
 		$version = PHP_VERSION;
 		$key     = md5( $version );
 
-		$response = get_site_transient( 'php_check_' . $key );
+		$response = WP_Option_Functions::get_site_transient( 'php_check_' . $key );
 
 		if ( false === $response ) {
 			$url = 'http://api.wordpress.org/core/serve-happy/1.0/';
 
-			if ( wp_http_supports( array( 'ssl' ) ) ) {
-				$url = set_url_scheme( $url, 'https' );
+			if ( WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) ) ) {
+				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 
-			$url = add_query_arg( 'php_version', $version, $url );
+			$url = WP_Functions_Functions::add_query_arg( 'php_version', $version, $url );
 
-			$response = wp_remote_get( $url );
+			$response = WP_HTTP_Functions::wp_remote_get( $url );
 
-			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			if ( WP_Load_Functions::is_wp_error( $response ) || 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
 				return false;
 			}
 
-			$response = json_decode( wp_remote_retrieve_body( $response ), true );
+			$response = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $response ), true );
 
 			if ( ! is_array( $response ) ) {
 				return false;
 			}
 
-			set_site_transient( 'php_check_' . $key, $response, WEEK_IN_SECONDS );
+			WP_Option_Functions::set_site_transient( 'php_check_' . $key, $response, WEEK_IN_SECONDS );
 		}
 
 		if ( isset( $response['is_acceptable'] ) && $response['is_acceptable'] ) {
@@ -1089,45 +1089,45 @@ All at ###SITENAME###
 				++$index;
 
 				if ( ! is_array( $theme_file ) ) {
-					wp_print_theme_file_tree( $theme_file, $level, $index, $size );
+					WP_Admin_Misc_Functions::wp_print_theme_file_tree( $theme_file, $level, $index, $size );
 					continue;
 				}
 				?>
 			<li role="treeitem" aria-expanded="true" tabindex="-1"
-				aria-level="<?php echo esc_attr( $level ); ?>"
-				aria-setsize="<?php echo esc_attr( $size ); ?>"
-				aria-posinset="<?php echo esc_attr( $index ); ?>">
-				<span class="folder-label"><?php echo esc_html( $label ); ?> <span class="screen-reader-text">
+				aria-level="<?php echo WP_Formatting_Functions::esc_attr( $level ); ?>"
+				aria-setsize="<?php echo WP_Formatting_Functions::esc_attr( $size ); ?>"
+				aria-posinset="<?php echo WP_Formatting_Functions::esc_attr( $index ); ?>">
+				<span class="folder-label"><?php echo WP_Formatting_Functions::esc_html( $label ); ?> <span class="screen-reader-text">
 					<?php
 						/* translators: Hidden accessibility text. */
 						_e( 'folder' );
 						?>
 				</span><span aria-hidden="true" class="icon"></span></span>
-				<ul role="group" class="tree-folder"><?php wp_print_theme_file_tree( $theme_file, $level + 1, $index, $size ); ?></ul>
+				<ul role="group" class="tree-folder"><?php WP_Admin_Misc_Functions::wp_print_theme_file_tree( $theme_file, $level + 1, $index, $size ); ?></ul>
 			</li>
 			<?php
 			endforeach;
 		} else {
 			$filename = $tree;
-			$url      = add_query_arg(
+			$url      = WP_Functions_Functions::add_query_arg(
 				array(
 					'file'  => rawurlencode( $tree ),
 					'theme' => rawurlencode( $stylesheet ),
 				),
-				self_admin_url( 'theme-editor.php' )
+				WP_Link_Template_Functions::self_admin_url( 'theme-editor.php' )
 			);
 			?>
-		<li role="none" class="<?php echo esc_attr( $relative_file === $filename ? 'current-file' : '' ); ?>">
-			<a role="treeitem" tabindex="<?php echo esc_attr( $relative_file === $filename ? '0' : '-1' ); ?>"
-				href="<?php echo esc_url( $url ); ?>"
-				aria-level="<?php echo esc_attr( $level ); ?>"
-				aria-setsize="<?php echo esc_attr( $size ); ?>"
-				aria-posinset="<?php echo esc_attr( $index ); ?>">
+		<li role="none" class="<?php echo WP_Formatting_Functions::esc_attr( $relative_file === $filename ? 'current-file' : '' ); ?>">
+			<a role="treeitem" tabindex="<?php echo WP_Formatting_Functions::esc_attr( $relative_file === $filename ? '0' : '-1' ); ?>"
+				href="<?php echo WP_Formatting_Functions::esc_url( $url ); ?>"
+				aria-level="<?php echo WP_Formatting_Functions::esc_attr( $level ); ?>"
+				aria-setsize="<?php echo WP_Formatting_Functions::esc_attr( $size ); ?>"
+				aria-posinset="<?php echo WP_Formatting_Functions::esc_attr( $index ); ?>">
 				<?php
-					$file_description = esc_html( get_file_description( $filename ) );
+					$file_description = WP_Formatting_Functions::esc_html( WP_Admin_File_Functions::get_file_description( $filename ) );
 
-					if ( $file_description !== $filename && wp_basename( $filename ) !== $file_description ) {
-						$file_description .= '<br /><span class="nonessential">(' . esc_html( $filename ) . ')</span>';
+					if ( $file_description !== $filename && WP_Formatting_Functions::wp_basename( $filename ) !== $file_description ) {
+						$file_description .= '<br /><span class="nonessential">(' . WP_Formatting_Functions::esc_html( $filename ) . ')</span>';
 					}
 
 					if ( $relative_file === $filename ) {
@@ -1154,44 +1154,44 @@ All at ###SITENAME###
 				++$index;
 
 				if ( ! is_array( $plugin_file ) ) {
-					wp_print_plugin_file_tree( $plugin_file, $label, $level, $index, $size );
+					WP_Admin_Misc_Functions::wp_print_plugin_file_tree( $plugin_file, $label, $level, $index, $size );
 					continue;
 				}
 				?>
 			<li role="treeitem" aria-expanded="true" tabindex="-1"
-				aria-level="<?php echo esc_attr( $level ); ?>"
-				aria-setsize="<?php echo esc_attr( $size ); ?>"
-				aria-posinset="<?php echo esc_attr( $index ); ?>">
-				<span class="folder-label"><?php echo esc_html( $label ); ?> <span class="screen-reader-text">
+				aria-level="<?php echo WP_Formatting_Functions::esc_attr( $level ); ?>"
+				aria-setsize="<?php echo WP_Formatting_Functions::esc_attr( $size ); ?>"
+				aria-posinset="<?php echo WP_Formatting_Functions::esc_attr( $index ); ?>">
+				<span class="folder-label"><?php echo WP_Formatting_Functions::esc_html( $label ); ?> <span class="screen-reader-text">
 					<?php
 						/* translators: Hidden accessibility text. */
 						_e( 'folder' );
 						?>
 				</span><span aria-hidden="true" class="icon"></span></span>
-				<ul role="group" class="tree-folder"><?php wp_print_plugin_file_tree( $plugin_file, '', $level + 1, $index, $size ); ?></ul>
+				<ul role="group" class="tree-folder"><?php WP_Admin_Misc_Functions::wp_print_plugin_file_tree( $plugin_file, '', $level + 1, $index, $size ); ?></ul>
 			</li>
 			<?php
 			endforeach;
 		} else {
-			$url = add_query_arg(
+			$url = WP_Functions_Functions::add_query_arg(
 				array(
 					'file'   => rawurlencode( $tree ),
 					'plugin' => rawurlencode( $plugin ),
 				),
-				self_admin_url( 'plugin-editor.php' )
+				WP_Link_Template_Functions::self_admin_url( 'plugin-editor.php' )
 			);
 			?>
-		<li role="none" class="<?php echo esc_attr( $file === $tree ? 'current-file' : '' ); ?>">
-			<a role="treeitem" tabindex="<?php echo esc_attr( $file === $tree ? '0' : '-1' ); ?>"
-				href="<?php echo esc_url( $url ); ?>"
-				aria-level="<?php echo esc_attr( $level ); ?>"
-				aria-setsize="<?php echo esc_attr( $size ); ?>"
-				aria-posinset="<?php echo esc_attr( $index ); ?>">
+		<li role="none" class="<?php echo WP_Formatting_Functions::esc_attr( $file === $tree ? 'current-file' : '' ); ?>">
+			<a role="treeitem" tabindex="<?php echo WP_Formatting_Functions::esc_attr( $file === $tree ? '0' : '-1' ); ?>"
+				href="<?php echo WP_Formatting_Functions::esc_url( $url ); ?>"
+				aria-level="<?php echo WP_Formatting_Functions::esc_attr( $level ); ?>"
+				aria-setsize="<?php echo WP_Formatting_Functions::esc_attr( $size ); ?>"
+				aria-posinset="<?php echo WP_Formatting_Functions::esc_attr( $index ); ?>">
 				<?php
 					if ( $file === $tree ) {
-						echo '<span class="notice notice-info">' . esc_html( $label ) . '</span>';
+						echo '<span class="notice notice-info">' . WP_Formatting_Functions::esc_html( $label ) . '</span>';
 					} else {
-						echo esc_html( $label );
+						echo WP_Formatting_Functions::esc_html( $label );
 					}
 					?>
 			</a>
@@ -1230,7 +1230,7 @@ All at ###SITENAME###
 			);
 		}
 
-		$current_color = get_user_option( 'admin_color', $user_id );
+		$current_color = WP_User_Functions::get_user_option( 'admin_color', $user_id );
 
 		if ( empty( $current_color ) || ! isset( $_wp_admin_css_colors[ $current_color ] ) ) {
 			$current_color = 'modern';
@@ -1239,21 +1239,21 @@ All at ###SITENAME###
 	<fieldset id="color-picker" class="scheme-list">
 		<legend class="screen-reader-text"><span><?php _e( 'Administration Color Scheme' ); ?></span></legend>
 		<?php
-			wp_nonce_field( 'save-color-scheme', 'color-nonce', false );
+			WP_Functions_Functions::wp_nonce_field( 'save-color-scheme', 'color-nonce', false );
 			foreach ( $_wp_admin_css_colors as $color => $color_info ) :
 
 				?>
 			<div class="color-option <?php echo ( $color === $current_color ) ? 'selected' : ''; ?>">
-				<input name="admin_color" id="admin_color_<?php echo esc_attr( $color ); ?>" type="radio" value="<?php echo esc_attr( $color ); ?>" <?php checked( $color, $current_color ); ?> />
-				<input type="hidden" class="css_url" value="<?php echo esc_url( $color_info->url ); ?>" />
-				<input type="hidden" class="icon_colors" value="<?php echo esc_attr( wp_json_encode( array( 'icons' => $color_info->icon_colors ) ) ); ?>" />
-				<input type="hidden" class="menu_icon_styles" value="<?php echo esc_attr( _wp_get_color_scheme_menu_icon_styles( $color ) ); ?>" />
-				<label for="admin_color_<?php echo esc_attr( $color ); ?>"><?php echo esc_html( $color_info->name ); ?></label>
+				<input name="admin_color" id="admin_color_<?php echo WP_Formatting_Functions::esc_attr( $color ); ?>" type="radio" value="<?php echo WP_Formatting_Functions::esc_attr( $color ); ?>" <?php WP_General_Template_Functions::checked( $color, $current_color ); ?> />
+				<input type="hidden" class="css_url" value="<?php echo WP_Formatting_Functions::esc_url( $color_info->url ); ?>" />
+				<input type="hidden" class="icon_colors" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Functions_Functions::wp_json_encode( array( 'icons' => $color_info->icon_colors ) ) ); ?>" />
+				<input type="hidden" class="menu_icon_styles" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( $color ) ); ?>" />
+				<label for="admin_color_<?php echo WP_Formatting_Functions::esc_attr( $color ); ?>"><?php echo WP_Formatting_Functions::esc_html( $color_info->name ); ?></label>
 				<div class="color-palette">
 				<?php
 					foreach ( $color_info->colors as $html_color ) {
 						?>
-					<div class="color-palette-shade" style="background-color: <?php echo esc_attr( $html_color ); ?>">&nbsp;</div>
+					<div class="color-palette-shade" style="background-color: <?php echo WP_Formatting_Functions::esc_attr( $html_color ); ?>">&nbsp;</div>
 					<?php
 					}
 					?>
@@ -1269,15 +1269,15 @@ All at ###SITENAME###
 
 	/** @see wp_admin_canonical_url() */
 	public static function wp_admin_canonical_url() {
-		$removable_query_args = wp_removable_query_args();
+		$removable_query_args = WP_Functions_Functions::wp_removable_query_args();
 
 		if ( empty( $removable_query_args ) ) {
 			return;
 		}
 
 		// Ensure we're using an absolute URL.
-		$current_url  = set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
-		$filtered_url = remove_query_arg( $removable_query_args, $current_url );
+		$current_url  = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+		$filtered_url = WP_Functions_Functions::remove_query_arg( $removable_query_args, $current_url );
 
 		/**
 		 * Filters the admin canonical URL value.
@@ -1288,7 +1288,7 @@ All at ###SITENAME###
 		 */
 		$filtered_url = apply_filters( 'wp_admin_canonical_url', $filtered_url );
 		?>
-	<link id="wp-admin-canonical" rel="canonical" href="<?php echo esc_url( $filtered_url ); ?>" />
+	<link id="wp-admin-canonical" rel="canonical" href="<?php echo WP_Formatting_Functions::esc_url( $filtered_url ); ?>" />
 	<script>
 		if ( window.history.replaceState ) {
 			window.history.replaceState( null, null, document.getElementById( 'wp-admin-canonical' ).href + window.location.hash );
@@ -1312,14 +1312,14 @@ All at ###SITENAME###
 	public static function save_mod_rewrite_rules() {
 		global $wp_rewrite;
 
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			return null;
 		}
 
 		// Ensure get_home_path() is declared.
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		$home_path     = get_home_path();
+		$home_path     = WP_Admin_File_Functions::get_home_path();
 		$htaccess_file = $home_path . '.htaccess';
 
 		/*
@@ -1329,10 +1329,10 @@ All at ###SITENAME###
 		if ( ! file_exists( $htaccess_file ) && is_writable( $home_path ) && $wp_rewrite->using_mod_rewrite_permalinks()
 			|| is_writable( $htaccess_file )
 		) {
-			if ( got_mod_rewrite() ) {
+			if ( WP_Admin_Misc_Functions::got_mod_rewrite() ) {
 				$rules = explode( "\n", $wp_rewrite->mod_rewrite_rules() );
 
-				return insert_with_markers( $htaccess_file, 'WordPress', $rules );
+				return WP_Admin_Misc_Functions::insert_with_markers( $htaccess_file, 'WordPress', $rules );
 			}
 		}
 
@@ -1343,27 +1343,27 @@ All at ###SITENAME###
 	public static function iis7_save_url_rewrite_rules() {
 		global $wp_rewrite;
 
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			return null;
 		}
 
 		// Ensure get_home_path() is declared.
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		$home_path       = get_home_path();
+		$home_path       = WP_Admin_File_Functions::get_home_path();
 		$web_config_file = $home_path . 'web.config';
 
 		// Using win_is_writable() instead of is_writable() because of a bug in Windows PHP.
-		if ( iis7_supports_permalinks()
-			&& ( ! file_exists( $web_config_file ) && win_is_writable( $home_path ) && $wp_rewrite->using_mod_rewrite_permalinks()
-				|| win_is_writable( $web_config_file ) )
+		if ( WP_Functions_Functions::iis7_supports_permalinks()
+			&& ( ! file_exists( $web_config_file ) && WP_Functions_Functions::win_is_writable( $home_path ) && $wp_rewrite->using_mod_rewrite_permalinks()
+				|| WP_Functions_Functions::win_is_writable( $web_config_file ) )
 		) {
 			$rule = $wp_rewrite->iis7_url_rewrite_rules( false );
 
 			if ( ! empty( $rule ) ) {
-				return iis7_add_rewrite_rule( $web_config_file, $rule );
+				return WP_Admin_Misc_Functions::iis7_add_rewrite_rule( $web_config_file, $rule );
 			} else {
-				return iis7_delete_rewrite_rule( $web_config_file );
+				return WP_Admin_Misc_Functions::iis7_delete_rewrite_rule( $web_config_file );
 			}
 		}
 

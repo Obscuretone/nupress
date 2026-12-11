@@ -9,20 +9,20 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( is_multisite() && ! is_network_admin() ) {
-	wp_redirect( network_admin_url( 'theme-editor.php' ) );
+if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'theme-editor.php' ) );
 	exit;
 }
 
-if ( ! current_user_can( 'edit_themes' ) ) {
-	wp_die( '<p>' . __( 'Sorry, you are not allowed to edit templates for this site.' ) . '</p>' );
+if ( ! WP_Capabilities_Functions::current_user_can( 'edit_themes' ) ) {
+	WP_Functions_Functions::wp_die( '<p>' . __( 'Sorry, you are not allowed to edit templates for this site.' ) . '</p>' );
 }
 
 // Used in the HTML title tag.
 $title       = __( 'Edit Themes' );
 $parent_file = 'themes.php';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -43,11 +43,11 @@ get_current_screen()->add_help_tab(
 					__( 'Upgrading to a newer version of the same theme will override changes made here. To avoid this, consider creating a <a href="%s">child theme</a> instead.' ),
 					__( 'https://developer.wordpress.org/themes/advanced-topics/child-themes/' )
 				) . '</p>' .
-				( is_network_admin() ? '<p>' . __( 'Any edits to files from this screen will be reflected on all sites in the network.' ) . '</p>' : '' ),
+				( WP_Load_Functions::is_network_admin() ? '<p>' . __( 'Any edits to files from this screen will be reflected on all sites in the network.' ) . '</p>' : '' ),
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://developer.wordpress.org/themes/">Documentation on Theme Development</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/appearance-theme-file-editor-screen/">Documentation on Editing Themes</a>' ) . '</p>' .
@@ -56,31 +56,31 @@ get_current_screen()->set_help_sidebar(
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-$action = ! empty( $_REQUEST['action'] ) ? sanitize_text_field( $_REQUEST['action'] ) : '';
-$theme  = ! empty( $_REQUEST['theme'] ) ? sanitize_text_field( $_REQUEST['theme'] ) : '';
-$file   = ! empty( $_REQUEST['file'] ) ? sanitize_text_field( $_REQUEST['file'] ) : '';
+$action = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['action'] ) : '';
+$theme  = ! empty( $_REQUEST['theme'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['theme'] ) : '';
+$file   = ! empty( $_REQUEST['file'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['file'] ) : '';
 $error  = ! empty( $_REQUEST['error'] );
 
 if ( $theme ) {
 	$stylesheet = $theme;
 } else {
-	$stylesheet = get_stylesheet();
+	$stylesheet = WP_Theme_Functions::get_stylesheet();
 }
 
-$theme = wp_get_theme( $stylesheet );
+$theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
 
 if ( ! $theme->exists() ) {
-	wp_die( __( 'The requested theme does not exist.' ) );
+	WP_Functions_Functions::wp_die( __( 'The requested theme does not exist.' ) );
 }
 
 if ( $theme->errors() && 'theme_no_stylesheet' === $theme->errors()->get_error_code() ) {
-	wp_die( __( 'The requested theme does not exist.' ) . ' ' . $theme->errors()->get_error_message() );
+	WP_Functions_Functions::wp_die( __( 'The requested theme does not exist.' ) . ' ' . $theme->errors()->get_error_message() );
 }
 
 $allowed_files = array();
 $style_files   = array();
 
-$file_types = wp_get_theme_file_editable_extensions( $theme );
+$file_types = WP_Admin_File_Functions::wp_get_theme_file_editable_extensions( $theme );
 
 foreach ( $file_types as $type ) {
 	switch ( $type ) {
@@ -110,34 +110,34 @@ if ( empty( $file ) ) {
 	$relative_file = 'style.css';
 	$file          = $allowed_files['style.css'];
 } else {
-	$relative_file = wp_unslash( $file );
+	$relative_file = WP_Formatting_Functions::wp_unslash( $file );
 	$file          = $theme->get_stylesheet_directory() . '/' . $relative_file;
 }
 
-validate_file_to_edit( $file, $allowed_files );
+WP_Admin_File_Functions::validate_file_to_edit( $file, $allowed_files );
 
 // Handle fallback editing of file when JavaScript is not available.
 $edit_error     = null;
 $posted_content = null;
 
 if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-	$edit_result = wp_edit_theme_plugin_file( wp_unslash( $_POST ) );
+	$edit_result = WP_Admin_File_Functions::wp_edit_theme_plugin_file( WP_Formatting_Functions::wp_unslash( $_POST ) );
 
-	if ( is_wp_error( $edit_result ) ) {
+	if ( WP_Load_Functions::is_wp_error( $edit_result ) ) {
 		$edit_error = $edit_result;
 
 		if ( check_ajax_referer( 'edit-theme_' . $stylesheet . '_' . $relative_file, 'nonce', false ) && isset( $_POST['newcontent'] ) ) {
-			$posted_content = wp_unslash( $_POST['newcontent'] );
+			$posted_content = WP_Formatting_Functions::wp_unslash( $_POST['newcontent'] );
 		}
 	} else {
 		wp_redirect(
-			add_query_arg(
+			WP_Functions_Functions::add_query_arg(
 				array(
 					'a'     => 1, // This means "success" for some reason.
 					'theme' => $stylesheet,
 					'file'  => $relative_file,
 				),
-				admin_url( 'theme-editor.php' )
+				WP_Link_Template_Functions::admin_url( 'theme-editor.php' )
 			)
 		);
 		exit;
@@ -145,15 +145,15 @@ if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 }
 
 $settings = array(
-	'codeEditor' => wp_enqueue_code_editor( compact( 'file' ) ),
+	'codeEditor' => WP_General_Template_Functions::wp_enqueue_code_editor( compact( 'file' ) ),
 );
-wp_enqueue_script( 'wp-theme-plugin-editor' );
-wp_add_inline_script( 'wp-theme-plugin-editor', sprintf( 'jQuery( function( $ ) { wp.themePluginEditor.init( $( "#template" ), %s ); } )', wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) );
-wp_add_inline_script( 'wp-theme-plugin-editor', 'wp.themePluginEditor.themeOrPlugin = "theme";' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-theme-plugin-editor' );
+WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'wp-theme-plugin-editor', sprintf( 'jQuery( function( $ ) { wp.themePluginEditor.init( $( "#template" ), %s ); } )', WP_Functions_Functions::wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) );
+WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'wp-theme-plugin-editor', 'wp.themePluginEditor.themeOrPlugin = "theme";' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-update_recently_edited( $file );
+WP_Admin_Misc_Functions::update_recently_edited( $file );
 
 if ( ! is_file( $file ) ) {
 	$error = true;
@@ -167,31 +167,31 @@ if ( ! empty( $posted_content ) ) {
 	$content = fread( $f, filesize( $file ) );
 
 	if ( str_ends_with( $file, '.php' ) ) {
-		$functions = wp_doc_link_parse( $content );
+		$functions = WP_Admin_Misc_Functions::wp_doc_link_parse( $content );
 
 		if ( ! empty( $functions ) ) {
 			$docs_select  = '<select name="docs-list" id="docs-list">';
 			$docs_select .= '<option value="">' . esc_html__( 'Function Name&hellip;' ) . '</option>';
 
 			foreach ( $functions as $function ) {
-				$docs_select .= '<option value="' . esc_attr( $function ) . '">' . esc_html( $function ) . '()</option>';
+				$docs_select .= '<option value="' . WP_Formatting_Functions::esc_attr( $function ) . '">' . WP_Formatting_Functions::esc_html( $function ) . '()</option>';
 			}
 
 			$docs_select .= '</select>';
 		}
 	}
 
-	$content = esc_textarea( $content );
+	$content = WP_Formatting_Functions::esc_textarea( $content );
 }
 
 $file_show = array_search( $file, array_filter( $allowed_files ), true );
 ?>
 <div class="wrap">
-<h1><?php echo esc_html( $title ); ?></h1>
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 <?php
 if ( isset( $_GET['a'] ) ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		__( 'File edited successfully.' ),
 		array(
 			'id'                 => 'message',
@@ -199,11 +199,11 @@ if ( isset( $_GET['a'] ) ) {
 			'additional_classes' => array( 'updated' ),
 		)
 	);
-} elseif ( is_wp_error( $edit_error ) ) {
-	$error_code = esc_html( $edit_error->get_error_message() ? $edit_error->get_error_message() : $edit_error->get_error_code() );
+} elseif ( WP_Load_Functions::is_wp_error( $edit_error ) ) {
+	$error_code = WP_Formatting_Functions::esc_html( $edit_error->get_error_message() ? $edit_error->get_error_message() : $edit_error->get_error_code() );
 	$message    = '<p>' . __( 'There was an error while trying to update the file. You may need to fix something and try updating again.' ) . '</p>
 	<pre>' . $error_code . '</pre>';
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$message,
 		array(
 			'type' => 'error',
@@ -213,23 +213,23 @@ if ( isset( $_GET['a'] ) ) {
 }
 
 if ( preg_match( '/\.css$/', $file ) ) {
-	if ( ! wp_is_block_theme() && current_user_can( 'customize' ) ) {
+	if ( ! WP_Theme_Functions::wp_is_block_theme() && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 		$message = '<p><strong>' . __( 'Did you know?' ) . '</strong></p><p>' . sprintf(
 			/* translators: %s: Link to add custom CSS section in either the Customizer (classic themes) or Site Editor (block themes). */
 			__( 'There is no need to change your CSS here &mdash; you can edit and live preview CSS changes in the <a href="%s">built-in CSS editor</a>.' ),
-			esc_url( add_query_arg( 'autofocus[section]', 'custom_css', admin_url( 'customize.php' ) ) )
+			WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'autofocus[section]', 'custom_css', WP_Link_Template_Functions::admin_url( 'customize.php' ) ) )
 		) . '</p>';
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$message,
 			array(
 				'type' => 'info',
 				'id'   => 'message',
 			)
 		);
-	} elseif ( wp_is_block_theme() && current_user_can( 'edit_theme_options' ) ) {
-		$site_editor_url = admin_url(
-			add_query_arg(
-				urlencode_deep(
+	} elseif ( WP_Theme_Functions::wp_is_block_theme() && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+		$site_editor_url = WP_Link_Template_Functions::admin_url(
+			WP_Functions_Functions::add_query_arg(
+				WP_Formatting_Functions::urlencode_deep(
 					array(
 						'p'       => '/styles',
 						'section' => '/css',
@@ -242,9 +242,9 @@ if ( preg_match( '/\.css$/', $file ) ) {
 		$message = '<p><strong>' . __( 'Did you know?' ) . '</strong></p><p>' . sprintf(
 			/* translators: %s: Link to add custom CSS section in either the Customizer (classic themes) or Site Editor (block themes). */
 			__( 'There is no need to change your CSS here &mdash; you can edit and live preview CSS changes in the <a href="%s">built-in CSS editor</a>.' ),
-			esc_url( $site_editor_url )
+			WP_Formatting_Functions::esc_url( $site_editor_url )
 		) . '</p>';
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$message,
 			array(
 				'type' => 'info',
@@ -255,7 +255,7 @@ if ( preg_match( '/\.css$/', $file ) ) {
 	if ( file_exists( preg_replace( '/\.css$/', '.min.css', $file ) ) ) {
 		$message = '<p><strong>' . __( 'There is a minified version of this stylesheet.' ) . '</strong></p><p>' .
 			__( 'It is likely that this unminified stylesheet will not be served to visitors.' ) . '</p>';
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$message,
 			array(
 				'type' => 'warning',
@@ -270,7 +270,7 @@ if ( preg_match( '/\.css$/', $file ) ) {
 <div class="alignleft">
 <h2>
 	<?php
-	if ( wp_get_theme()->get( 'Name' ) === $theme->display( 'Name' ) ) {
+	if ( WP_Theme_Functions::wp_get_theme()->get( 'Name' ) === $theme->display( 'Name' ) ) {
 		/* translators: %s: Theme name. */
 		printf( __( 'Editing %s (active)' ), '<strong>' . $theme->display( 'Name' ) . '</strong>' );
 	} else {
@@ -283,7 +283,7 @@ if ( preg_match( '/\.css$/', $file ) ) {
 printf(
 	/* translators: %s: File path. */
 	' <span><strong>' . __( 'File: %s' ) . '</strong></span>',
-	esc_html( $file_show )
+	WP_Formatting_Functions::esc_html( $file_show )
 );
 ?>
 </div>
@@ -292,17 +292,17 @@ printf(
 		<label for="theme" id="theme-plugin-editor-selector"><?php _e( 'Select theme to edit:' ); ?> </label>
 		<select name="theme" id="theme">
 		<?php
-		foreach ( wp_get_themes( array( 'errors' => null ) ) as $a_stylesheet => $a_theme ) {
+		foreach ( WP_Theme_Functions::wp_get_themes( array( 'errors' => null ) ) as $a_stylesheet => $a_theme ) {
 			if ( $a_theme->errors() && 'theme_no_stylesheet' === $a_theme->errors()->get_error_code() ) {
 				continue;
 			}
 
 			$selected = ( $a_stylesheet === $stylesheet ) ? ' selected="selected"' : '';
-			echo "\n\t" . '<option value="' . esc_attr( $a_stylesheet ) . '"' . $selected . '>' . $a_theme->display( 'Name' ) . '</option>';
+			echo "\n\t" . '<option value="' . WP_Formatting_Functions::esc_attr( $a_stylesheet ) . '"' . $selected . '>' . $a_theme->display( 'Name' ) . '</option>';
 		}
 		?>
 		</select>
-		<?php submit_button( __( 'Select' ), '', 'Submit', false ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Select' ), '', 'Submit', false ); ?>
 	</form>
 </div>
 <br class="clear" />
@@ -310,7 +310,7 @@ printf(
 
 <?php
 if ( $theme->errors() ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		'<strong>' . __( 'This theme is broken.' ) . '</strong> ' . $theme->errors()->get_error_message(),
 		array(
 			'additional_classes' => array( 'error' ),
@@ -330,7 +330,7 @@ if ( $theme->errors() ) {
 					__( 'This child theme inherits templates from a parent theme, %s.' ),
 					sprintf(
 						'<a href="%s">%s</a>',
-						self_admin_url( 'theme-editor.php?theme=' . urlencode( $theme->get_template() ) ),
+						WP_Link_Template_Functions::self_admin_url( 'theme-editor.php?theme=' . urlencode( $theme->get_template() ) ),
 						$theme->parent()->display( 'Name' )
 					)
 				);
@@ -339,7 +339,7 @@ if ( $theme->errors() ) {
 		<?php endif; ?>
 		<li role="treeitem" tabindex="-1" aria-expanded="true" aria-level="1" aria-posinset="1" aria-setsize="1">
 			<ul role="group">
-				<?php wp_print_theme_file_tree( wp_make_theme_file_tree( $allowed_files ) ); ?>
+				<?php WP_Admin_Misc_Functions::wp_print_theme_file_tree( WP_Admin_Misc_Functions::wp_make_theme_file_tree( $allowed_files ) ); ?>
 			</ul>
 		</li>
 	</ul>
@@ -347,7 +347,7 @@ if ( $theme->errors() ) {
 
 <?php
 if ( $error ) :
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		__( 'File does not exist! Please double check the name and try again.' ),
 		array(
 			'additional_classes' => array( 'error' ),
@@ -356,30 +356,30 @@ if ( $error ) :
 else :
 	?>
 	<form name="template" id="template" action="theme-editor.php" method="post">
-		<?php wp_nonce_field( 'edit-theme_' . $stylesheet . '_' . $relative_file, 'nonce' ); ?>
+		<?php WP_Functions_Functions::wp_nonce_field( 'edit-theme_' . $stylesheet . '_' . $relative_file, 'nonce' ); ?>
 		<div>
 			<label for="newcontent" id="theme-plugin-editor-label"><?php _e( 'Selected file content:' ); ?></label>
 			<textarea cols="70" rows="30" name="newcontent" id="newcontent" aria-describedby="editor-keyboard-trap-help-1 editor-keyboard-trap-help-2 editor-keyboard-trap-help-3 editor-keyboard-trap-help-4"><?php echo $content; ?></textarea>
 			<input type="hidden" name="action" value="update" />
-			<input type="hidden" name="file" value="<?php echo esc_attr( $relative_file ); ?>" />
-			<input type="hidden" name="theme" value="<?php echo esc_attr( $theme->get_stylesheet() ); ?>" />
+			<input type="hidden" name="file" value="<?php echo WP_Formatting_Functions::esc_attr( $relative_file ); ?>" />
+			<input type="hidden" name="theme" value="<?php echo WP_Formatting_Functions::esc_attr( $theme->get_stylesheet() ); ?>" />
 		</div>
 
 		<?php if ( ! empty( $functions ) ) : ?>
 			<div id="documentation" class="hide-if-no-js">
 				<label for="docs-list"><?php _e( 'Documentation:' ); ?></label>
 				<?php echo $docs_select; ?>
-				<input disabled id="docs-lookup" type="button" class="button" value="<?php esc_attr_e( 'Look Up' ); ?>" onclick="if ( '' !== jQuery('#docs-list').val() ) { window.open( 'https://api.wordpress.org/core/handbook/1.0/?function=' + escape( jQuery( '#docs-list' ).val() ) + '&amp;locale=<?php echo urlencode( get_user_locale() ); ?>&amp;version=<?php echo urlencode( get_bloginfo( 'version' ) ); ?>&amp;redirect=true'); }" />
+				<input disabled id="docs-lookup" type="button" class="button" value="<?php esc_attr_e( 'Look Up' ); ?>" onclick="if ( '' !== jQuery('#docs-list').val() ) { window.open( 'https://api.wordpress.org/core/handbook/1.0/?function=' + escape( jQuery( '#docs-list' ).val() ) + '&amp;locale=<?php echo urlencode( WP_L10n_Functions::get_user_locale() ); ?>&amp;version=<?php echo urlencode( WP_General_Template_Functions::get_bloginfo( 'version' ) ); ?>&amp;redirect=true'); }" />
 			</div>
 		<?php endif; ?>
 
 		<div>
 			<div class="editor-notices">
 				<?php
-				if ( is_child_theme() && $theme->get_stylesheet() === get_template() ) :
+				if ( WP_Theme_Functions::is_child_theme() && $theme->get_stylesheet() === WP_Theme_Functions::get_template() ) :
 					$message  = ( is_writable( $file ) ) ? '<strong>' . __( 'Caution:' ) . '</strong> ' : '';
 					$message .= __( 'This is a file in your current parent theme.' );
-					wp_admin_notice(
+					WP_Functions_Functions::wp_admin_notice(
 						$message,
 						array(
 							'type'               => 'warning',
@@ -393,7 +393,7 @@ else :
 			if ( is_writable( $file ) ) {
 				?>
 				<p class="submit">
-					<?php submit_button( __( 'Update File' ), 'primary', 'submit', false ); ?>
+					<?php WP_Admin_Template_Functions::submit_button( __( 'Update File' ), 'primary', 'submit', false ); ?>
 					<span class="spinner"></span>
 				</p>
 				<?php
@@ -413,7 +413,7 @@ else :
 			?>
 		</div>
 
-		<?php wp_print_file_editor_templates(); ?>
+		<?php WP_Admin_File_Functions::wp_print_file_editor_templates(); ?>
 	</form>
 	<?php
 endif; // End if $error.
@@ -421,14 +421,14 @@ endif; // End if $error.
 <br class="clear" />
 </div>
 <?php
-$dismissed_pointers = explode( ',', (string) get_user_meta( get_current_user_id(), 'dismissed_wp_pointers', true ) );
+$dismissed_pointers = explode( ',', (string) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'dismissed_wp_pointers', true ) );
 if ( ! in_array( 'theme_editor_notice', $dismissed_pointers, true ) ) {
 	// Get a back URL.
-	$referer = wp_get_referer();
+	$referer = WP_Functions_Functions::wp_get_referer();
 
 	$excluded_referer_basenames = array( 'theme-editor.php', 'wp-login.php' );
 
-	$return_url = admin_url( '/' );
+	$return_url = WP_Link_Template_Functions::admin_url( '/' );
 	if ( $referer ) {
 		$referer_path = parse_url( $referer, PHP_URL_PATH );
 		if ( is_string( $referer_path ) && ! in_array( basename( $referer_path ), $excluded_referer_basenames, true ) ) {
@@ -453,7 +453,7 @@ if ( ! in_array( 'theme_editor_notice', $dismissed_pointers, true ) ) {
 							printf(
 								/* translators: %s: Link to documentation on child themes. */
 								__( 'If you need to tweak more than your theme&#8217;s CSS, you might want to try <a href="%s">making a child theme</a>.' ),
-								esc_url( __( 'https://developer.wordpress.org/themes/advanced-topics/child-themes/' ) )
+								WP_Formatting_Functions::esc_url( __( 'https://developer.wordpress.org/themes/advanced-topics/child-themes/' ) )
 							);
 							echo '</p>';
 						}
@@ -461,7 +461,7 @@ if ( ! in_array( 'theme_editor_notice', $dismissed_pointers, true ) ) {
 					<p><?php _e( 'If you decide to go ahead with direct edits anyway, use a file manager to create a copy with a new name and hang on to the original. That way, you can re-enable a functional version if something goes wrong.' ); ?></p>
 				</div>
 				<p>
-					<a class="button file-editor-warning-go-back" href="<?php echo esc_url( $return_url ); ?>"><?php _e( 'Go back' ); ?></a>
+					<a class="button file-editor-warning-go-back" href="<?php echo WP_Formatting_Functions::esc_url( $return_url ); ?>"><?php _e( 'Go back' ); ?></a>
 					<button type="button" class="file-editor-warning-dismiss button button-primary"><?php _e( 'I understand' ); ?></button>
 				</p>
 			</div>

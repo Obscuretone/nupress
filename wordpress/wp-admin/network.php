@@ -15,18 +15,18 @@ define( 'WP_INSTALLING_NETWORK', true );
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'setup_network' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'setup_network' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
 }
 
-if ( is_multisite() ) {
-	if ( ! is_network_admin() ) {
-		wp_redirect( network_admin_url( 'setup.php' ) );
+if ( WP_Load_Functions::is_multisite() ) {
+	if ( ! WP_Load_Functions::is_network_admin() ) {
+		wp_redirect( WP_Link_Template_Functions::network_admin_url( 'setup.php' ) );
 		exit;
 	}
 
 	if ( ! defined( 'MULTISITE' ) ) {
-		wp_die( __( 'The Network creation panel is not for WordPress MU networks.' ) );
+		WP_Functions_Functions::wp_die( __( 'The Network creation panel is not for WordPress MU networks.' ) );
 	}
 }
 
@@ -37,8 +37,8 @@ foreach ( $wpdb->tables( 'ms_global' ) as $table => $prefixed_table ) {
 	$wpdb->$table = $prefixed_table;
 }
 
-if ( ! network_domain_check() && ( ! defined( 'WP_ALLOW_MULTISITE' ) || ! WP_ALLOW_MULTISITE ) ) {
-	wp_die(
+if ( ! WP_Admin_Network_Functions::network_domain_check() && ( ! defined( 'WP_ALLOW_MULTISITE' ) || ! WP_ALLOW_MULTISITE ) ) {
+	WP_Functions_Functions::wp_die(
 		sprintf(
 			/* translators: 1: WP_ALLOW_MULTISITE, 2: wp-config.php */
 			__( 'You must define the %1$s constant as true in your %2$s file to allow creation of a Network.' ),
@@ -48,7 +48,7 @@ if ( ! network_domain_check() && ( ! defined( 'WP_ALLOW_MULTISITE' ) || ! WP_ALL
 	);
 }
 
-if ( is_network_admin() ) {
+if ( WP_Load_Functions::is_network_admin() ) {
 	// Used in the HTML title tag.
 	$title       = __( 'Network Setup' );
 	$parent_file = 'settings.php';
@@ -68,7 +68,7 @@ $network_help = '<p>' . __( 'This screen allows you to configure a network as ha
 	'<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/multisite/create-network/">Documentation on Creating a Network</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/tools-network-screen/">Documentation on the Network Screen</a>' ) . '</p>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'network',
 		'title'   => __( 'Network' ),
@@ -76,7 +76,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/multisite/create-network/">Documentation on Creating a Network</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/tools-network-screen/">Documentation on the Network Screen</a>' ) . '</p>' .
@@ -86,7 +86,7 @@ get_current_screen()->set_help_sidebar(
 require_once ABSPATH . 'wp-admin/admin-header.php';
 ?>
 <div class="wrap">
-<h1><?php echo esc_html( $title ); ?></h1>
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 <?php
 if ( $_POST ) {
@@ -96,26 +96,26 @@ if ( $_POST ) {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	// Create network tables.
 	install_network();
-	$base              = parse_url( trailingslashit( get_option( 'home' ) ), PHP_URL_PATH );
-	$subdomain_install = allow_subdomain_install() ? ! empty( $_POST['subdomain_install'] ) : false;
-	if ( ! network_domain_check() ) {
-		$result = populate_network( 1, get_clean_basedomain(), sanitize_email( $_POST['email'] ), wp_unslash( $_POST['sitename'] ), $base, $subdomain_install );
-		if ( is_wp_error( $result ) ) {
+	$base              = parse_url( WP_Formatting_Functions::trailingslashit( WP_Option_Functions::get_option( 'home' ) ), PHP_URL_PATH );
+	$subdomain_install = WP_Admin_Network_Functions::allow_subdomain_install() ? ! empty( $_POST['subdomain_install'] ) : false;
+	if ( ! WP_Admin_Network_Functions::network_domain_check() ) {
+		$result = WP_Admin_Schema_Functions::populate_network( 1, WP_Admin_Network_Functions::get_clean_basedomain(), WP_Formatting_Functions::sanitize_email( $_POST['email'] ), WP_Formatting_Functions::wp_unslash( $_POST['sitename'] ), $base, $subdomain_install );
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			if ( 1 === count( $result->get_error_codes() ) && 'no_wildcard_dns' === $result->get_error_code() ) {
-				network_step2( $result );
+				WP_Admin_Network_Functions::network_step2( $result );
 			} else {
-				network_step1( $result );
+				WP_Admin_Network_Functions::network_step1( $result );
 			}
 		} else {
-			network_step2();
+			WP_Admin_Network_Functions::network_step2();
 		}
 	} else {
-		network_step2();
+		WP_Admin_Network_Functions::network_step2();
 	}
-} elseif ( is_multisite() || network_domain_check() ) {
-	network_step2();
+} elseif ( WP_Load_Functions::is_multisite() || WP_Admin_Network_Functions::network_domain_check() ) {
+	WP_Admin_Network_Functions::network_step2();
 } else {
-	network_step1();
+	WP_Admin_Network_Functions::network_step1();
 }
 ?>
 </div>

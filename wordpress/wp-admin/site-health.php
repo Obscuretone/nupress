@@ -9,7 +9,7 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-$action = ! empty( $_REQUEST['action'] ) ? sanitize_text_field( $_REQUEST['action'] ) : '';
+$action = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['action'] ) : '';
 
 $tabs = array(
 	/* translators: Tab heading for Site Health Status page. */
@@ -41,15 +41,15 @@ $current_tab = $_GET['tab'] ?? '';
 $title = sprintf(
 	// translators: %s: The currently displayed tab.
 	__( 'Site Health - %s' ),
-	( isset( $tabs[ $current_tab ] ) ? esc_html( $tabs[ $current_tab ] ) : esc_html( reset( $tabs ) ) )
+	( isset( $tabs[ $current_tab ] ) ? WP_Formatting_Functions::esc_html( $tabs[ $current_tab ] ) : WP_Formatting_Functions::esc_html( reset( $tabs ) ) )
 );
 
-if ( ! current_user_can( 'view_site_health_checks' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to access site health information.' ), '', 403 );
+if ( ! WP_Capabilities_Functions::current_user_can( 'view_site_health_checks' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access site health information.' ), '', 403 );
 }
 
-wp_enqueue_style( 'site-health' );
-wp_enqueue_script( 'site-health' );
+WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'site-health' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'site-health' );
 
 if ( ! class_exists( 'WP_Site_Health' ) ) {
 	class_exists( 'WP_Site_Health' );
@@ -58,23 +58,23 @@ if ( ! class_exists( 'WP_Site_Health' ) ) {
 if ( 'update_https' === $action ) {
 	check_admin_referer( 'wp_update_https' );
 
-	if ( ! current_user_can( 'update_https' ) ) {
-		wp_die( __( 'Sorry, you are not allowed to update this site to HTTPS.' ), 403 );
+	if ( ! WP_Capabilities_Functions::current_user_can( 'update_https' ) ) {
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site to HTTPS.' ), 403 );
 	}
 
-	if ( ! wp_is_https_supported() ) {
-		wp_die( __( 'It looks like HTTPS is not supported for your website at this point.' ) );
+	if ( ! WP_HTTPS_Detection_Functions::wp_is_https_supported() ) {
+		WP_Functions_Functions::wp_die( __( 'It looks like HTTPS is not supported for your website at this point.' ) );
 	}
 
-	$result = wp_update_urls_to_https();
+	$result = WP_HTTPS_Migration_Functions::wp_update_urls_to_https();
 
-	wp_redirect( add_query_arg( 'https_updated', (int) $result, wp_get_referer() ) );
+	wp_redirect( WP_Functions_Functions::add_query_arg( 'https_updated', (int) $result, WP_Functions_Functions::wp_get_referer() ) );
 	exit;
 }
 
 $health_check_site_status = WP_Site_Health::get_instance();
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -85,7 +85,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/site-health-screen/">Documentation on Site Health tool</a>' ) . '</p>'
 );
@@ -105,7 +105,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	<?php
 	if ( isset( $_GET['https_updated'] ) ) {
 		if ( $_GET['https_updated'] ) {
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				__( 'Site URLs switched to HTTPS.' ),
 				array(
 					'type'        => 'success',
@@ -114,7 +114,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				)
 			);
 		} else {
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				__( 'Site URLs could not be switched to HTTPS.' ),
 				array(
 					'type'        => 'error',
@@ -153,16 +153,16 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 		foreach ( $tabs_slice as $slug => $label ) {
 			printf(
 				'<a href="%s" class="health-check-tab %s">%s</a>',
-				esc_url(
-					add_query_arg(
+				WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::add_query_arg(
 						array(
 							'tab' => $slug,
 						),
-						admin_url( 'site-health.php' )
+						WP_Link_Template_Functions::admin_url( 'site-health.php' )
 					)
 				),
 				( $current_tab === $slug ? 'active' : '' ),
-				esc_html( $label )
+				WP_Formatting_Functions::esc_html( $label )
 			);
 		}
 		?>
@@ -184,16 +184,16 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					foreach ( $tabs_slice as $slug => $label ) {
 						printf(
 							'<a href="%s" class="health-check-tab %s">%s</a>',
-							esc_url(
-								add_query_arg(
+							WP_Formatting_Functions::esc_url(
+								WP_Functions_Functions::add_query_arg(
 									array(
 										'tab' => $slug,
 									),
-									admin_url( 'site-health.php' )
+									WP_Link_Template_Functions::admin_url( 'site-health.php' )
 								)
 							),
 							( isset( $_GET['tab'] ) && $_GET['tab'] === $slug ? 'active' : '' ),
-							esc_html( $label )
+							WP_Formatting_Functions::esc_html( $label )
 						);
 					}
 					?>
@@ -222,7 +222,7 @@ if ( isset( $_GET['tab'] ) && ! empty( $_GET['tab'] ) ) {
 	require_once ABSPATH . 'wp-admin/admin-footer.php';
 	return;
 } else {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		__( 'The Site Health check requires JavaScript.' ),
 		array(
 			'type'               => 'error',

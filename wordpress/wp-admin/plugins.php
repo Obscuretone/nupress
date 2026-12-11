@@ -17,17 +17,17 @@ require_once __DIR__ . '/admin.php';
  */
 global $status, $page, $plugins, $user_ID;
 
-if ( ! current_user_can( 'activate_plugins' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to manage plugins for this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage plugins for this site.' ) );
 }
 
-$wp_list_table = _get_list_table( 'WP_Plugins_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Plugins_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 
 $action = $wp_list_table->current_action();
 
-$plugin = isset( $_REQUEST['plugin'] ) ? wp_unslash( $_REQUEST['plugin'] ) : '';
-$s      = isset( $_REQUEST['s'] ) ? urlencode( wp_unslash( $_REQUEST['s'] ) ) : '';
+$plugin = isset( $_REQUEST['plugin'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['plugin'] ) : '';
+$s      = isset( $_REQUEST['s'] ) ? urlencode( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
 
 // Clean up request URI from temporary args for screen options/paging uri's to work as expected.
 $query_args_to_remove = array(
@@ -44,9 +44,9 @@ $query_args_to_remove = array(
 	'_error_nonce',
 );
 
-$_SERVER['REQUEST_URI'] = remove_query_arg( $query_args_to_remove, $_SERVER['REQUEST_URI'] );
+$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( $query_args_to_remove, $_SERVER['REQUEST_URI'] );
 
-wp_enqueue_script( 'updates' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 
 WP_Plugin_Dependencies::initialize();
 
@@ -54,111 +54,111 @@ if ( $action ) {
 
 	switch ( $action ) {
 		case 'activate':
-			if ( ! current_user_can( 'activate_plugin', $plugin ) ) {
-				wp_die( __( 'Sorry, you are not allowed to activate this plugin.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to activate this plugin.' ) );
 			}
 
-			if ( is_multisite() && ! is_network_admin() && is_network_only_plugin( $plugin ) ) {
-				wp_redirect( self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+			if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() && WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin ) ) {
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
 			check_admin_referer( 'activate-plugin_' . $plugin );
 
-			$result = activate_plugin( $plugin, self_admin_url( 'plugins.php?error=true&plugin=' . urlencode( $plugin ) ), is_network_admin() );
-			if ( is_wp_error( $result ) ) {
+			$result = WP_Admin_Plugin_Functions::activate_plugin( $plugin, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true&plugin=' . urlencode( $plugin ) ), WP_Load_Functions::is_network_admin() );
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				if ( 'unexpected_output' === $result->get_error_code() ) {
-					$redirect = self_admin_url( 'plugins.php?error=true&charsout=' . strlen( $result->get_error_data() ) . '&plugin=' . urlencode( $plugin ) . "&plugin_status=$status&paged=$page&s=$s" );
-					wp_redirect( add_query_arg( '_error_nonce', wp_create_nonce( 'plugin-activation-error_' . $plugin ), $redirect ) );
+					$redirect = WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true&charsout=' . strlen( $result->get_error_data() ) . '&plugin=' . urlencode( $plugin ) . "&plugin_status=$status&paged=$page&s=$s" );
+					wp_redirect( WP_Functions_Functions::add_query_arg( '_error_nonce', wp_create_nonce( 'plugin-activation-error_' . $plugin ), $redirect ) );
 					exit;
 				} else {
-					wp_die( $result );
+					WP_Functions_Functions::wp_die( $result );
 				}
 			}
 
-			if ( ! is_network_admin() ) {
-				$recent = (array) get_option( 'recently_activated' );
+			if ( ! WP_Load_Functions::is_network_admin() ) {
+				$recent = (array) WP_Option_Functions::get_option( 'recently_activated' );
 				unset( $recent[ $plugin ] );
-				update_option( 'recently_activated', $recent, false );
+				WP_Option_Functions::update_option( 'recently_activated', $recent, false );
 			} else {
-				$recent = (array) get_site_option( 'recently_activated' );
+				$recent = (array) WP_Option_Functions::get_site_option( 'recently_activated' );
 				unset( $recent[ $plugin ] );
-				update_site_option( 'recently_activated', $recent );
+				WP_Option_Functions::update_site_option( 'recently_activated', $recent );
 			}
 
 			if ( isset( $_GET['from'] ) && 'import' === $_GET['from'] ) {
 				// Overrides the ?error=true one above and redirects to the Imports page, stripping the -importer suffix.
-				wp_redirect( self_admin_url( 'import.php?import=' . str_replace( '-importer', '', dirname( $plugin ) ) ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( 'import.php?import=' . str_replace( '-importer', '', dirname( $plugin ) ) ) );
 			} elseif ( isset( $_GET['from'] ) && 'press-this' === $_GET['from'] ) {
-				wp_redirect( self_admin_url( 'press-this.php' ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( 'press-this.php' ) );
 			} else {
 				// Overrides the ?error=true one above.
-				wp_redirect( self_admin_url( "plugins.php?activate=true&plugin_status=$status&paged=$page&s=$s" ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?activate=true&plugin_status=$status&paged=$page&s=$s" ) );
 			}
 			exit;
 
 		case 'activate-selected':
-			if ( ! current_user_can( 'activate_plugins' ) ) {
-				wp_die( __( 'Sorry, you are not allowed to activate plugins for this site.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to activate plugins for this site.' ) );
 			}
 
 			check_admin_referer( 'bulk-plugins' );
 
-			$plugins = isset( $_POST['checked'] ) ? (array) wp_unslash( $_POST['checked'] ) : array();
+			$plugins = isset( $_POST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] ) : array();
 
-			if ( is_network_admin() ) {
+			if ( WP_Load_Functions::is_network_admin() ) {
 				foreach ( $plugins as $i => $plugin ) {
 					// Only activate plugins which are not already network activated.
-					if ( is_plugin_active_for_network( $plugin ) ) {
+					if ( WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin ) ) {
 						unset( $plugins[ $i ] );
 					}
 				}
 			} else {
 				foreach ( $plugins as $i => $plugin ) {
 					// Only activate plugins which are not already active and are not network-only when on Multisite.
-					if ( is_plugin_active( $plugin ) || ( is_multisite() && is_network_only_plugin( $plugin ) ) ) {
+					if ( WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) || ( WP_Load_Functions::is_multisite() && WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin ) ) ) {
 						unset( $plugins[ $i ] );
 					}
 					// Only activate plugins which the user can activate.
-					if ( ! current_user_can( 'activate_plugin', $plugin ) ) {
+					if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin ) ) {
 						unset( $plugins[ $i ] );
 					}
 				}
 			}
 
 			if ( empty( $plugins ) ) {
-				wp_redirect( self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
-			activate_plugins( $plugins, self_admin_url( 'plugins.php?error=true' ), is_network_admin() );
+			WP_Admin_Plugin_Functions::activate_plugins( $plugins, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true' ), WP_Load_Functions::is_network_admin() );
 
-			if ( ! is_network_admin() ) {
-				$recent = (array) get_option( 'recently_activated' );
+			if ( ! WP_Load_Functions::is_network_admin() ) {
+				$recent = (array) WP_Option_Functions::get_option( 'recently_activated' );
 			} else {
-				$recent = (array) get_site_option( 'recently_activated' );
+				$recent = (array) WP_Option_Functions::get_site_option( 'recently_activated' );
 			}
 
 			foreach ( $plugins as $plugin ) {
 				unset( $recent[ $plugin ] );
 			}
 
-			if ( ! is_network_admin() ) {
-				update_option( 'recently_activated', $recent, false );
+			if ( ! WP_Load_Functions::is_network_admin() ) {
+				WP_Option_Functions::update_option( 'recently_activated', $recent, false );
 			} else {
-				update_site_option( 'recently_activated', $recent );
+				WP_Option_Functions::update_site_option( 'recently_activated', $recent );
 			}
 
-			wp_redirect( self_admin_url( "plugins.php?activate-multi=true&plugin_status=$status&paged=$page&s=$s" ) );
+			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?activate-multi=true&plugin_status=$status&paged=$page&s=$s" ) );
 			exit;
 
 		case 'update-selected':
 			check_admin_referer( 'bulk-plugins' );
 
 			if ( isset( $_GET['plugins'] ) ) {
-				$plugins = explode( ',', wp_unslash( $_GET['plugins'] ) );
+				$plugins = explode( ',', WP_Formatting_Functions::wp_unslash( $_GET['plugins'] ) );
 			} elseif ( isset( $_POST['checked'] ) ) {
-				$plugins = (array) wp_unslash( $_POST['checked'] );
+				$plugins = (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] );
 			} else {
 				$plugins = array();
 			}
@@ -167,14 +167,14 @@ if ( $action ) {
 			$title       = __( 'Update Plugins' );
 			$parent_file = 'plugins.php';
 
-			wp_enqueue_script( 'updates' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 			require_once ABSPATH . 'wp-admin/admin-header.php';
 
 			echo '<div class="wrap">';
-			echo '<h1>' . esc_html( $title ) . '</h1>';
+			echo '<h1>' . WP_Formatting_Functions::esc_html( $title ) . '</h1>';
 
-			$url = self_admin_url( 'update.php?action=update-selected&amp;plugins=' . urlencode( implode( ',', $plugins ) ) );
-			$url = wp_nonce_url( $url, 'bulk-update-plugins' );
+			$url = WP_Link_Template_Functions::self_admin_url( 'update.php?action=update-selected&amp;plugins=' . urlencode( implode( ',', $plugins ) ) );
+			$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-plugins' );
 
 			echo "<iframe src='$url' style='width: 100%; height:100%; min-height:850px;'></iframe>";
 			echo '</div>';
@@ -182,15 +182,15 @@ if ( $action ) {
 			exit;
 
 		case 'error_scrape':
-			if ( ! current_user_can( 'activate_plugin', $plugin ) ) {
-				wp_die( __( 'Sorry, you are not allowed to activate this plugin.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to activate this plugin.' ) );
 			}
 
 			check_admin_referer( 'plugin-activation-error_' . $plugin );
 
-			$valid = validate_plugin( $plugin );
-			if ( is_wp_error( $valid ) ) {
-				wp_die( $valid );
+			$valid = WP_Admin_Plugin_Functions::validate_plugin( $plugin );
+			if ( WP_Load_Functions::is_wp_error( $valid ) ) {
+				WP_Functions_Functions::wp_die( $valid );
 			}
 
 			if ( ! WP_DEBUG ) {
@@ -199,48 +199,48 @@ if ( $action ) {
 
 			ini_set( 'display_errors', true ); // Ensure that fatal errors are displayed.
 			// Go back to "sandbox" scope so we get the same errors as before.
-			plugin_sandbox_scrape( $plugin );
+			WP_Admin_Plugin_Functions::plugin_sandbox_scrape( $plugin );
 			/** This action is documented in wp-admin/includes/plugin.php */
-			do_action( "activate_{$plugin}", is_network_admin() );
+			do_action( "activate_{$plugin}", WP_Load_Functions::is_network_admin() );
 			exit;
 
 		case 'deactivate':
-			if ( ! current_user_can( 'deactivate_plugin', $plugin ) ) {
-				wp_die( __( 'Sorry, you are not allowed to deactivate this plugin.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'deactivate_plugin', $plugin ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to deactivate this plugin.' ) );
 			}
 
 			check_admin_referer( 'deactivate-plugin_' . $plugin );
 
-			if ( ! is_network_admin() && is_plugin_active_for_network( $plugin ) ) {
-				wp_redirect( self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+			if ( ! WP_Load_Functions::is_network_admin() && WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin ) ) {
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
-			deactivate_plugins( $plugin, false, is_network_admin() );
+			WP_Admin_Plugin_Functions::deactivate_plugins( $plugin, false, WP_Load_Functions::is_network_admin() );
 
-			if ( ! is_network_admin() ) {
-				update_option( 'recently_activated', array( $plugin => time() ) + (array) get_option( 'recently_activated' ), false );
+			if ( ! WP_Load_Functions::is_network_admin() ) {
+				WP_Option_Functions::update_option( 'recently_activated', array( $plugin => time() ) + (array) WP_Option_Functions::get_option( 'recently_activated' ), false );
 			} else {
-				update_site_option( 'recently_activated', array( $plugin => time() ) + (array) get_site_option( 'recently_activated' ) );
+				WP_Option_Functions::update_site_option( 'recently_activated', array( $plugin => time() ) + (array) WP_Option_Functions::get_site_option( 'recently_activated' ) );
 			}
 
 			if ( headers_sent() ) {
-				echo "<meta http-equiv='refresh' content='" . esc_attr( "0;url=plugins.php?deactivate=true&plugin_status=$status&paged=$page&s=$s" ) . "' />";
+				echo "<meta http-equiv='refresh' content='" . WP_Formatting_Functions::esc_attr( "0;url=plugins.php?deactivate=true&plugin_status=$status&paged=$page&s=$s" ) . "' />";
 			} else {
-				wp_redirect( self_admin_url( "plugins.php?deactivate=true&plugin_status=$status&paged=$page&s=$s" ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?deactivate=true&plugin_status=$status&paged=$page&s=$s" ) );
 			}
 			exit;
 
 		case 'deactivate-selected':
-			if ( ! current_user_can( 'deactivate_plugins' ) ) {
-				wp_die( __( 'Sorry, you are not allowed to deactivate plugins for this site.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'deactivate_plugins' ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to deactivate plugins for this site.' ) );
 			}
 
 			check_admin_referer( 'bulk-plugins' );
 
-			$plugins = isset( $_POST['checked'] ) ? (array) wp_unslash( $_POST['checked'] ) : array();
+			$plugins = isset( $_POST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] ) : array();
 			// Do not deactivate plugins which are already deactivated.
-			if ( is_network_admin() ) {
+			if ( WP_Load_Functions::is_network_admin() ) {
 				$plugins = array_filter( $plugins, 'is_plugin_active_for_network' );
 			} else {
 				$plugins = array_filter( $plugins, 'is_plugin_active' );
@@ -248,49 +248,49 @@ if ( $action ) {
 
 				foreach ( $plugins as $i => $plugin ) {
 					// Only deactivate plugins which the user can deactivate.
-					if ( ! current_user_can( 'deactivate_plugin', $plugin ) ) {
+					if ( ! WP_Capabilities_Functions::current_user_can( 'deactivate_plugin', $plugin ) ) {
 						unset( $plugins[ $i ] );
 					}
 				}
 			}
 			if ( empty( $plugins ) ) {
-				wp_redirect( self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
-			deactivate_plugins( $plugins, false, is_network_admin() );
+			WP_Admin_Plugin_Functions::deactivate_plugins( $plugins, false, WP_Load_Functions::is_network_admin() );
 
 			$deactivated = array();
 			foreach ( $plugins as $plugin ) {
 				$deactivated[ $plugin ] = time();
 			}
 
-			if ( ! is_network_admin() ) {
-				update_option( 'recently_activated', $deactivated + (array) get_option( 'recently_activated' ), false );
+			if ( ! WP_Load_Functions::is_network_admin() ) {
+				WP_Option_Functions::update_option( 'recently_activated', $deactivated + (array) WP_Option_Functions::get_option( 'recently_activated' ), false );
 			} else {
-				update_site_option( 'recently_activated', $deactivated + (array) get_site_option( 'recently_activated' ) );
+				WP_Option_Functions::update_site_option( 'recently_activated', $deactivated + (array) WP_Option_Functions::get_site_option( 'recently_activated' ) );
 			}
 
-			wp_redirect( self_admin_url( "plugins.php?deactivate-multi=true&plugin_status=$status&paged=$page&s=$s" ) );
+			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?deactivate-multi=true&plugin_status=$status&paged=$page&s=$s" ) );
 			exit;
 
 		case 'delete-selected':
-			if ( ! current_user_can( 'delete_plugins' ) ) {
-				wp_die( __( 'Sorry, you are not allowed to delete plugins for this site.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_plugins' ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete plugins for this site.' ) );
 			}
 
 			check_admin_referer( 'bulk-plugins' );
 
 			// $_POST = from the plugin form; $_GET = from the FTP details screen.
-			$plugins = isset( $_REQUEST['checked'] ) ? (array) wp_unslash( $_REQUEST['checked'] ) : array();
+			$plugins = isset( $_REQUEST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_REQUEST['checked'] ) : array();
 			if ( empty( $plugins ) ) {
-				wp_redirect( self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
 			$plugins = array_filter( $plugins, 'is_plugin_inactive' ); // Do not allow to delete activated plugins.
 			if ( empty( $plugins ) ) {
-				wp_redirect( self_admin_url( "plugins.php?error=true&main=true&plugin_status=$status&paged=$page&s=$s" ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?error=true&main=true&plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
@@ -298,7 +298,7 @@ if ( $action ) {
 			// validate_file() returns truthy for invalid files.
 			$invalid_plugin_files = array_filter( $plugins, 'validate_file' );
 			if ( $invalid_plugin_files ) {
-				wp_redirect( self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
+				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
@@ -307,7 +307,7 @@ if ( $action ) {
 			$parent_file = 'plugins.php';
 
 			if ( ! isset( $_REQUEST['verify-delete'] ) ) {
-				wp_enqueue_script( 'jquery' );
+				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery' );
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 
 				?>
@@ -321,21 +321,21 @@ if ( $action ) {
 					$plugin_slug = dirname( $plugin );
 
 					if ( '.' === $plugin_slug ) {
-						$data = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
+						$data = WP_Admin_Plugin_Functions::get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
 						if ( $data ) {
 							$plugin_info[ $plugin ]                     = $data;
-							$plugin_info[ $plugin ]['is_uninstallable'] = is_uninstallable_plugin( $plugin );
+							$plugin_info[ $plugin ]['is_uninstallable'] = WP_Admin_Plugin_Functions::is_uninstallable_plugin( $plugin );
 							if ( ! $plugin_info[ $plugin ]['Network'] ) {
 								$have_non_network_plugins = true;
 							}
 						}
 					} else {
 						// Get plugins list from that folder.
-						$folder_plugins = get_plugins( '/' . $plugin_slug );
+						$folder_plugins = WP_Admin_Plugin_Functions::get_plugins( '/' . $plugin_slug );
 						if ( $folder_plugins ) {
 							foreach ( $folder_plugins as $plugin_file => $data ) {
-								$plugin_info[ $plugin_file ]                     = _get_plugin_data_markup_translate( $plugin_file, $data );
-								$plugin_info[ $plugin_file ]['is_uninstallable'] = is_uninstallable_plugin( $plugin );
+								$plugin_info[ $plugin_file ]                     = WP_Admin_Plugin_Functions::_get_plugin_data_markup_translate( $plugin_file, $data );
+								$plugin_info[ $plugin_file ]['is_uninstallable'] = WP_Admin_Plugin_Functions::is_uninstallable_plugin( $plugin );
 								if ( ! $plugin_info[ $plugin_file ]['Network'] ) {
 									$have_non_network_plugins = true;
 								}
@@ -350,9 +350,9 @@ if ( $action ) {
 				<?php if ( 1 === $plugins_to_delete ) : ?>
 					<h1><?php _e( 'Delete Plugin' ); ?></h1>
 					<?php
-					if ( $have_non_network_plugins && is_network_admin() ) :
+					if ( $have_non_network_plugins && WP_Load_Functions::is_network_admin() ) :
 						$maybe_active_plugin = '<strong>' . __( 'Caution:' ) . '</strong> ' . __( 'This plugin may be active on other sites in the network.' );
-						wp_admin_notice(
+						WP_Functions_Functions::wp_admin_notice(
 							$maybe_active_plugin,
 							array(
 								'additional_classes' => array( 'error' ),
@@ -364,9 +364,9 @@ if ( $action ) {
 				<?php else : ?>
 					<h1><?php _e( 'Delete Plugins' ); ?></h1>
 					<?php
-					if ( $have_non_network_plugins && is_network_admin() ) :
+					if ( $have_non_network_plugins && WP_Load_Functions::is_network_admin() ) :
 						$maybe_active_plugins = '<strong>' . __( 'Caution:' ) . '</strong> ' . __( 'These plugins may be active on other sites in the network.' );
-						wp_admin_notice(
+						WP_Functions_Functions::wp_admin_notice(
 							$maybe_active_plugins,
 							array(
 								'additional_classes' => array( 'error' ),
@@ -405,26 +405,26 @@ if ( $action ) {
 
 				?>
 				</p>
-				<form method="post" action="<?php echo esc_url( $_SERVER['REQUEST_URI'] ); ?>" style="display:inline;">
+				<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( $_SERVER['REQUEST_URI'] ); ?>" style="display:inline;">
 					<input type="hidden" name="verify-delete" value="1" />
 					<input type="hidden" name="action" value="delete-selected" />
 					<?php
 
 					foreach ( (array) $plugins as $plugin ) {
-						echo '<input type="hidden" name="checked[]" value="' . esc_attr( $plugin ) . '" />';
+						echo '<input type="hidden" name="checked[]" value="' . WP_Formatting_Functions::esc_attr( $plugin ) . '" />';
 					}
 
 					?>
-					<?php wp_nonce_field( 'bulk-plugins' ); ?>
-					<?php submit_button( $data_to_delete ? __( 'Yes, delete these files and data' ) : __( 'Yes, delete these files' ), '', 'submit', false ); ?>
+					<?php WP_Functions_Functions::wp_nonce_field( 'bulk-plugins' ); ?>
+					<?php WP_Admin_Template_Functions::submit_button( $data_to_delete ? __( 'Yes, delete these files and data' ) : __( 'Yes, delete these files' ), '', 'submit', false ); ?>
 				</form>
 				<?php
 
-				$referer = wp_get_referer();
+				$referer = WP_Functions_Functions::wp_get_referer();
 
 				?>
-				<form method="post" action="<?php echo $referer ? esc_url( $referer ) : ''; ?>" style="display:inline;">
-					<?php submit_button( __( 'No, return me to the plugin list' ), '', 'submit', false ); ?>
+				<form method="post" action="<?php echo $referer ? WP_Formatting_Functions::esc_url( $referer ) : ''; ?>" style="display:inline;">
+					<?php WP_Admin_Template_Functions::submit_button( __( 'No, return me to the plugin list' ), '', 'submit', false ); ?>
 				</form>
 				</div>
 				<?php
@@ -435,53 +435,53 @@ if ( $action ) {
 				$plugins_to_delete = count( $plugins );
 			} // End if verify-delete.
 
-			$delete_result = delete_plugins( $plugins );
+			$delete_result = WP_Admin_Plugin_Functions::delete_plugins( $plugins );
 
 			// Store the result in an option rather than a URL param due to object type & length.
 			// Cannot use transient/cache, as that could get flushed if any plugin flushes data on uninstall/delete.
-			update_option( 'plugins_delete_result_' . $user_ID, $delete_result, false );
-			wp_redirect( self_admin_url( "plugins.php?deleted=$plugins_to_delete&plugin_status=$status&paged=$page&s=$s" ) );
+			WP_Option_Functions::update_option( 'plugins_delete_result_' . $user_ID, $delete_result, false );
+			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?deleted=$plugins_to_delete&plugin_status=$status&paged=$page&s=$s" ) );
 			exit;
 		case 'clear-recent-list':
-			if ( ! is_network_admin() ) {
-				update_option( 'recently_activated', array(), false );
+			if ( ! WP_Load_Functions::is_network_admin() ) {
+				WP_Option_Functions::update_option( 'recently_activated', array(), false );
 			} else {
-				update_site_option( 'recently_activated', array() );
+				WP_Option_Functions::update_site_option( 'recently_activated', array() );
 			}
 
 			break;
 		case 'resume':
-			if ( is_multisite() ) {
+			if ( WP_Load_Functions::is_multisite() ) {
 				return;
 			}
 
-			if ( ! current_user_can( 'resume_plugin', $plugin ) ) {
-				wp_die( __( 'Sorry, you are not allowed to resume this plugin.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'resume_plugin', $plugin ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to resume this plugin.' ) );
 			}
 
 			check_admin_referer( 'resume-plugin_' . $plugin );
 
-			$result = resume_plugin( $plugin, self_admin_url( "plugins.php?error=resuming&plugin_status=$status&paged=$page&s=$s" ) );
+			$result = WP_Admin_Plugin_Functions::resume_plugin( $plugin, WP_Link_Template_Functions::self_admin_url( "plugins.php?error=resuming&plugin_status=$status&paged=$page&s=$s" ) );
 
-			if ( is_wp_error( $result ) ) {
-				wp_die( $result );
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
+				WP_Functions_Functions::wp_die( $result );
 			}
 
-			wp_redirect( self_admin_url( "plugins.php?resume=true&plugin_status=$status&paged=$page&s=$s" ) );
+			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?resume=true&plugin_status=$status&paged=$page&s=$s" ) );
 			exit;
 		case 'enable-auto-update':
 		case 'disable-auto-update':
 		case 'enable-auto-update-selected':
 		case 'disable-auto-update-selected':
-			if ( ! current_user_can( 'update_plugins' ) || ! wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
-				wp_die( __( 'Sorry, you are not allowed to manage plugins automatic updates.' ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) || ! WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage plugins automatic updates.' ) );
 			}
 
-			if ( is_multisite() && ! is_network_admin() ) {
-				wp_die( __( 'Please connect to your network admin to manage plugins automatic updates.' ) );
+			if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+				WP_Functions_Functions::wp_die( __( 'Please connect to your network admin to manage plugins automatic updates.' ) );
 			}
 
-			$redirect = self_admin_url( "plugins.php?plugin_status={$status}&paged={$page}&s={$s}" );
+			$redirect = WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status={$status}&paged={$page}&s={$s}" );
 
 			if ( 'enable-auto-update' === $action || 'disable-auto-update' === $action ) {
 				if ( empty( $plugin ) ) {
@@ -499,17 +499,17 @@ if ( $action ) {
 				check_admin_referer( 'bulk-plugins' );
 			}
 
-			$auto_updates = (array) get_site_option( 'auto_update_plugins', array() );
+			$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_plugins', array() );
 
 			if ( 'enable-auto-update' === $action ) {
 				$auto_updates[] = $plugin;
 				$auto_updates   = array_unique( $auto_updates );
-				$redirect       = add_query_arg( array( 'enabled-auto-update' => 'true' ), $redirect );
+				$redirect       = WP_Functions_Functions::add_query_arg( array( 'enabled-auto-update' => 'true' ), $redirect );
 			} elseif ( 'disable-auto-update' === $action ) {
 				$auto_updates = array_diff( $auto_updates, array( $plugin ) );
-				$redirect     = add_query_arg( array( 'disabled-auto-update' => 'true' ), $redirect );
+				$redirect     = WP_Functions_Functions::add_query_arg( array( 'disabled-auto-update' => 'true' ), $redirect );
 			} else {
-				$plugins = (array) wp_unslash( $_POST['checked'] );
+				$plugins = (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] );
 
 				if ( 'enable-auto-update-selected' === $action ) {
 					$new_auto_updates = array_merge( $auto_updates, $plugins );
@@ -528,16 +528,16 @@ if ( $action ) {
 				}
 
 				$auto_updates = $new_auto_updates;
-				$redirect     = add_query_arg( $query_args, $redirect );
+				$redirect     = WP_Functions_Functions::add_query_arg( $query_args, $redirect );
 			}
 
 			/** This filter is documented in wp-admin/includes/class-wp-plugins-list-table.php */
-			$all_items = apply_filters( 'all_plugins', get_plugins() );
+			$all_items = apply_filters( 'all_plugins', WP_Admin_Plugin_Functions::get_plugins() );
 
 			// Remove plugins that don't exist or have been deleted since the option was last updated.
 			$auto_updates = array_intersect( $auto_updates, array_keys( $all_items ) );
 
-			update_site_option( 'auto_update_plugins', $auto_updates );
+			WP_Option_Functions::update_site_option( 'auto_update_plugins', $auto_updates );
 
 			wp_redirect( $redirect );
 			exit;
@@ -545,9 +545,9 @@ if ( $action ) {
 			if ( isset( $_POST['checked'] ) ) {
 				check_admin_referer( 'bulk-plugins' );
 
-				$screen   = get_current_screen()->id;
-				$sendback = wp_get_referer();
-				$plugins  = isset( $_POST['checked'] ) ? (array) wp_unslash( $_POST['checked'] ) : array();
+				$screen   = WP_Admin_Screen_Functions::get_current_screen()->id;
+				$sendback = WP_Functions_Functions::wp_get_referer();
+				$plugins  = isset( $_POST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] ) : array();
 
 				/** This action is documented in wp-admin/edit.php */
 				$sendback = apply_filters( "handle_bulk_actions-{$screen}", $sendback, $action, $plugins ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
@@ -560,12 +560,12 @@ if ( $action ) {
 
 $wp_list_table->prepare_items();
 
-wp_enqueue_script( 'plugin-install' );
-add_thickbox();
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plugin-install' );
+WP_General_Template_Functions::add_thickbox();
 
-add_screen_option( 'per_page', array( 'default' => 999 ) );
+WP_Admin_Screen_Functions::add_screen_option( 'per_page', array( 'default' => 999 ) );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -579,7 +579,7 @@ get_current_screen()->add_help_tab(
 				) . '</p>',
 	)
 );
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'compatibility-problems',
 		'title'   => __( 'Troubleshooting' ),
@@ -595,8 +595,8 @@ get_current_screen()->add_help_tab(
 
 $help_sidebar_autoupdates = '';
 
-if ( current_user_can( 'update_plugins' ) && wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
-	get_current_screen()->add_help_tab(
+if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'plugins-themes-auto-updates',
 			'title'   => __( 'Auto-updates' ),
@@ -610,8 +610,8 @@ if ( current_user_can( 'update_plugins' ) && wp_is_auto_update_enabled_for_type(
 	$help_sidebar_autoupdates = '<p>' . __( '<a href="https://wordpress.org/documentation/article/plugins-themes-auto-updates/">Documentation on Auto-updates</a>' ) . '</p>';
 }
 
-if ( current_user_can( 'install_plugins' ) ) {
-	get_current_screen()->add_help_tab(
+if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'plugins-dependencies',
 			'title'   => __( 'Dependencies' ),
@@ -623,14 +623,14 @@ if ( current_user_can( 'install_plugins' ) ) {
 	);
 }
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/manage-plugins/">Documentation on Managing Plugins</a>' ) . '</p>' .
 	$help_sidebar_autoupdates .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter plugins list' ),
 		'heading_pagination' => __( 'Plugins list navigation' ),
@@ -644,16 +644,16 @@ $parent_file = 'plugins.php';
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-$invalid = validate_active_plugins();
+$invalid = WP_Admin_Plugin_Functions::validate_active_plugins();
 if ( ! empty( $invalid ) ) {
 	foreach ( $invalid as $plugin_file => $error ) {
 		$deactivated_message = sprintf(
 			/* translators: 1: Plugin file, 2: Error message. */
 			__( 'The plugin %1$s has been deactivated due to an error: %2$s' ),
-			'<code>' . esc_html( $plugin_file ) . '</code>',
-			esc_html( $error->get_error_message() )
+			'<code>' . WP_Formatting_Functions::esc_html( $plugin_file ) . '</code>',
+			WP_Formatting_Functions::esc_html( $error->get_error_message() )
 		);
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$deactivated_message,
 			array(
 				'id'                 => 'message',
@@ -693,19 +693,19 @@ if ( isset( $_GET['error'] ) ) {
 	if ( ! isset( $_GET['main'] ) && ! isset( $_GET['charsout'] )
 		&& isset( $_GET['_error_nonce'] ) && wp_verify_nonce( $_GET['_error_nonce'], 'plugin-activation-error_' . $plugin )
 	) {
-		$iframe_url = add_query_arg(
+		$iframe_url = WP_Functions_Functions::add_query_arg(
 			array(
 				'action'   => 'error_scrape',
 				'plugin'   => urlencode( $plugin ),
 				'_wpnonce' => urlencode( $_GET['_error_nonce'] ),
 			),
-			admin_url( 'plugins.php' )
+			WP_Link_Template_Functions::admin_url( 'plugins.php' )
 		);
 
-		$errmsg .= '<iframe style="border:0" width="100%" height="70px" src="' . esc_url( $iframe_url ) . '"></iframe>';
+		$errmsg .= '<iframe style="border:0" width="100%" height="70px" src="' . WP_Formatting_Functions::esc_url( $iframe_url ) . '"></iframe>';
 	}
 
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$errmsg,
 		array(
 			'id'                 => 'message',
@@ -714,17 +714,17 @@ if ( isset( $_GET['error'] ) ) {
 	);
 
 } elseif ( isset( $_GET['deleted'] ) ) {
-	$delete_result = get_option( 'plugins_delete_result_' . $user_ID );
+	$delete_result = WP_Option_Functions::get_option( 'plugins_delete_result_' . $user_ID );
 	// Delete it once we're done.
-	delete_option( 'plugins_delete_result_' . $user_ID );
+	WP_Option_Functions::delete_option( 'plugins_delete_result_' . $user_ID );
 
-	if ( is_wp_error( $delete_result ) ) {
+	if ( WP_Load_Functions::is_wp_error( $delete_result ) ) {
 		$plugin_not_deleted_message = sprintf(
 			/* translators: %s: Error message. */
 			__( 'Plugin could not be deleted due to an error: %s' ),
-			esc_html( $delete_result->get_error_message() )
+			WP_Formatting_Functions::esc_html( $delete_result->get_error_message() )
 		);
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$plugin_not_deleted_message,
 			array(
 				'id'                 => 'message',
@@ -738,26 +738,26 @@ if ( isset( $_GET['error'] ) ) {
 		} else {
 			$plugins_deleted_message = __( 'The selected plugins have been deleted.' );
 		}
-		wp_admin_notice( $plugins_deleted_message, $updated_notice_args );
+		WP_Functions_Functions::wp_admin_notice( $plugins_deleted_message, $updated_notice_args );
 	}
 } elseif ( isset( $_GET['activate'] ) ) {
-	wp_admin_notice( __( 'Plugin activated.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Plugin activated.' ), $updated_notice_args );
 } elseif ( isset( $_GET['activate-multi'] ) ) {
-	wp_admin_notice( __( 'Selected plugins activated.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Selected plugins activated.' ), $updated_notice_args );
 } elseif ( isset( $_GET['deactivate'] ) ) {
-	wp_admin_notice( __( 'Plugin deactivated.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Plugin deactivated.' ), $updated_notice_args );
 } elseif ( isset( $_GET['deactivate-multi'] ) ) {
-	wp_admin_notice( __( 'Selected plugins deactivated.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Selected plugins deactivated.' ), $updated_notice_args );
 } elseif ( isset( $_GET['resume'] ) ) {
-	wp_admin_notice( __( 'Plugin resumed.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Plugin resumed.' ), $updated_notice_args );
 } elseif ( isset( $_GET['enabled-auto-update'] ) ) {
-	wp_admin_notice( __( 'Plugin will be auto-updated.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Plugin will be auto-updated.' ), $updated_notice_args );
 } elseif ( isset( $_GET['disabled-auto-update'] ) ) {
-	wp_admin_notice( __( 'Plugin will no longer be auto-updated.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Plugin will no longer be auto-updated.' ), $updated_notice_args );
 } elseif ( isset( $_GET['enabled-auto-update-multi'] ) ) {
-	wp_admin_notice( __( 'Selected plugins will be auto-updated.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Selected plugins will be auto-updated.' ), $updated_notice_args );
 } elseif ( isset( $_GET['disabled-auto-update-multi'] ) ) {
-	wp_admin_notice( __( 'Selected plugins will no longer be auto-updated.' ), $updated_notice_args );
+	WP_Functions_Functions::wp_admin_notice( __( 'Selected plugins will no longer be auto-updated.' ), $updated_notice_args );
 }
 ?>
 
@@ -766,14 +766,14 @@ if ( isset( $_GET['error'] ) ) {
 <div class="wrap">
 <h1 class="wp-heading-inline">
 <?php
-echo esc_html( $title );
+echo WP_Formatting_Functions::esc_html( $title );
 ?>
 </h1>
 
 <?php
-if ( ( ! is_multisite() || is_network_admin() ) && current_user_can( 'install_plugins' ) ) {
+if ( ( ! WP_Load_Functions::is_multisite() || WP_Load_Functions::is_network_admin() ) && WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 	?>
-	<a href="<?php echo esc_url( self_admin_url( 'plugin-install.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add Plugin' ); ?></a>
+	<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'plugin-install.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add Plugin' ); ?></a>
 	<?php
 }
 
@@ -782,7 +782,7 @@ if ( strlen( $s ) ) {
 	printf(
 		/* translators: %s: Search query. */
 		__( 'Search results for: %s' ),
-		'<strong>' . esc_html( urldecode( $s ) ) . '</strong>'
+		'<strong>' . WP_Formatting_Functions::esc_html( urldecode( $s ) ) . '</strong>'
 	);
 	echo '</span>';
 }
@@ -814,8 +814,8 @@ do_action( 'pre_current_active_plugins', $plugins['all'] );
 
 <form method="post" id="bulk-action-form">
 
-<input type="hidden" name="plugin_status" value="<?php echo esc_attr( $status ); ?>" />
-<input type="hidden" name="paged" value="<?php echo esc_attr( $page ); ?>" />
+<input type="hidden" name="plugin_status" value="<?php echo WP_Formatting_Functions::esc_attr( $status ); ?>" />
+<input type="hidden" name="paged" value="<?php echo WP_Formatting_Functions::esc_attr( $page ); ?>" />
 
 <?php $wp_list_table->display(); ?>
 </form>
@@ -824,8 +824,8 @@ do_action( 'pre_current_active_plugins', $plugins['all'] );
 </div>
 
 <?php
-wp_print_request_filesystem_credentials_modal();
-wp_print_admin_notice_templates();
-wp_print_update_row_templates();
+WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
+WP_Admin_Update_Functions::wp_print_admin_notice_templates();
+WP_Admin_Update_Functions::wp_print_update_row_templates();
 
 require_once ABSPATH . 'wp-admin/admin-footer.php';

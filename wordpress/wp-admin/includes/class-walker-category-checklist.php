@@ -105,19 +105,19 @@ class Walker_Category_Checklist extends Walker {
 				'<div class="' . $inner_class . '" data-term-id=' . $category->term_id .
 				' tabindex="0" role="checkbox" aria-checked="' . $aria_checked . '">' .
 				/** This filter is documented in wp-includes/category-template.php */
-				esc_html( apply_filters( 'the_category', $category->name, '', '' ) ) . '</div>';
+				WP_Formatting_Functions::esc_html( apply_filters( 'the_category', $category->name, '', '' ) ) . '</div>';
 		} else {
 			$is_selected         = in_array( $category->term_id, $args['selected_cats'], true );
 			$is_disabled         = ! empty( $args['disabled'] );
-			$li_element_id       = wp_unique_prefixed_id( "in-{$taxonomy}-{$category->term_id}-" );
-			$checkbox_element_id = wp_unique_prefixed_id( "in-{$taxonomy}-{$category->term_id}-" );
+			$li_element_id       = WP_Functions_Functions::wp_unique_prefixed_id( "in-{$taxonomy}-{$category->term_id}-" );
+			$checkbox_element_id = WP_Functions_Functions::wp_unique_prefixed_id( "in-{$taxonomy}-{$category->term_id}-" );
 
-			$output .= "\n<li id='" . esc_attr( $li_element_id ) . "'$class>" .
-				'<label class="selectit"><input value="' . $category->term_id . '" type="checkbox" name="' . $name . '[]" id="' . esc_attr( $checkbox_element_id ) . '"' .
-				checked( $is_selected, true, false ) .
-				disabled( $is_disabled, true, false ) . ' /> ' .
+			$output .= "\n<li id='" . WP_Formatting_Functions::esc_attr( $li_element_id ) . "'$class>" .
+				'<label class="selectit"><input value="' . $category->term_id . '" type="checkbox" name="' . $name . '[]" id="' . WP_Formatting_Functions::esc_attr( $checkbox_element_id ) . '"' .
+				WP_General_Template_Functions::checked( $is_selected, true, false ) .
+				WP_General_Template_Functions::disabled( $is_disabled, true, false ) . ' /> ' .
 				/** This filter is documented in wp-includes/category-template.php */
-				esc_html( apply_filters( 'the_category', $category->name, '', '' ) ) . '</label>';
+				WP_Formatting_Functions::esc_html( apply_filters( 'the_category', $category->name, '', '' ) ) . '</label>';
 		}
 	}
 

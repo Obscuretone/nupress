@@ -11,14 +11,14 @@ define( 'WP_LOAD_IMPORTERS', true );
 /** Load WordPress Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'import' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to import content into this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'import' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to import content into this site.' ) );
 }
 
 // Used in the HTML title tag.
 $title = __( 'Import' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -27,15 +27,15 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/tools-import-screen/">Documentation on Import</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-if ( current_user_can( 'install_plugins' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 	// List of popular importer plugins from the WordPress.org API.
-	$popular_importers = wp_get_popular_importers();
+	$popular_importers = WP_Admin_Import_Functions::wp_get_popular_importers();
 } else {
 	$popular_importers = array();
 }
@@ -44,30 +44,30 @@ if ( current_user_can( 'install_plugins' ) ) {
 if ( ! empty( $_GET['invalid'] ) && isset( $popular_importers[ $_GET['invalid'] ] ) ) {
 	$importer_id = $popular_importers[ $_GET['invalid'] ]['importer-id'];
 	if ( $importer_id !== $_GET['invalid'] ) { // Prevent redirect loops.
-		wp_redirect( admin_url( 'admin.php?import=' . $importer_id ) );
+		wp_redirect( WP_Link_Template_Functions::admin_url( 'admin.php?import=' . $importer_id ) );
 		exit;
 	}
 	unset( $importer_id );
 }
 
-add_thickbox();
-wp_enqueue_script( 'plugin-install' );
-wp_enqueue_script( 'updates' );
+WP_General_Template_Functions::add_thickbox();
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plugin-install' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 $parent_file = 'tools.php';
 ?>
 
 <div class="wrap">
-<h1><?php echo esc_html( $title ); ?></h1>
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 <?php
 if ( ! empty( $_GET['invalid'] ) ) :
 	$importer_not_installed = '<strong>' . __( 'Error:' ) . '</strong> ' . sprintf(
 		/* translators: %s: Importer slug. */
 		__( 'The %s importer is invalid or is not installed.' ),
-		'<strong>' . esc_html( $_GET['invalid'] ) . '</strong>'
+		'<strong>' . WP_Formatting_Functions::esc_html( $_GET['invalid'] ) . '</strong>'
 	);
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$importer_not_installed,
 		array(
 			'additional_classes' => array( 'error' ),
@@ -79,7 +79,7 @@ endif;
 
 <?php
 // Registered (already installed) importers. They're stored in the global $wp_importers.
-$importers = get_importers();
+$importers = WP_Admin_Import_Functions::get_importers();
 
 // If a popular importer is not registered, create a dummy registration that links to the plugin installer.
 foreach ( $popular_importers as $pop_importer => $pop_data ) {
@@ -116,25 +116,25 @@ if ( empty( $importers ) ) {
 
 			if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_slug ) ) {
 				// Looks like an importer is installed, but not active.
-				$plugins = get_plugins( '/' . $plugin_slug );
+				$plugins = WP_Admin_Plugin_Functions::get_plugins( '/' . $plugin_slug );
 				if ( ! empty( $plugins ) ) {
 					$plugin_file = $plugin_slug . '/' . array_key_first( $plugins );
-					$url         = wp_nonce_url(
-						add_query_arg(
+					$url         = WP_Functions_Functions::wp_nonce_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'action' => 'activate',
 								'plugin' => $plugin_file,
 								'from'   => 'import',
 							),
-							admin_url( 'plugins.php' )
+							WP_Link_Template_Functions::admin_url( 'plugins.php' )
 						),
 						'activate-plugin_' . $plugin_file
 					);
 					$action      = sprintf(
 						'<a href="%s" aria-label="%s">%s</a>',
-						esc_url( $url ),
+						WP_Formatting_Functions::esc_url( $url ),
 						/* translators: %s: Importer name. */
-						esc_attr( sprintf( __( 'Run %s' ), $data[0] ) ),
+						WP_Formatting_Functions::esc_attr( sprintf( __( 'Run %s' ), $data[0] ) ),
 						__( 'Run Importer' )
 					);
 
@@ -143,55 +143,55 @@ if ( empty( $importers ) ) {
 			}
 
 			if ( empty( $action ) ) {
-				if ( is_main_site() ) {
-					$url    = wp_nonce_url(
-						add_query_arg(
+				if ( WP_Functions_Functions::is_main_site() ) {
+					$url    = WP_Functions_Functions::wp_nonce_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'action' => 'install-plugin',
 								'plugin' => $plugin_slug,
 								'from'   => 'import',
 							),
-							self_admin_url( 'update.php' )
+							WP_Link_Template_Functions::self_admin_url( 'update.php' )
 						),
 						'install-plugin_' . $plugin_slug
 					);
 					$action = sprintf(
 						'<a href="%1$s" class="install-now" data-slug="%2$s" data-name="%3$s" aria-label="%4$s">%5$s</a>',
-						esc_url( $url ),
-						esc_attr( $plugin_slug ),
-						esc_attr( $data[0] ),
+						WP_Formatting_Functions::esc_url( $url ),
+						WP_Formatting_Functions::esc_attr( $plugin_slug ),
+						WP_Formatting_Functions::esc_attr( $data[0] ),
 						/* translators: %s: Importer name. */
-						esc_attr( sprintf( _x( 'Install %s now', 'plugin' ), $data[0] ) ),
+						WP_Formatting_Functions::esc_attr( sprintf( _x( 'Install %s now', 'plugin' ), $data[0] ) ),
 						_x( 'Install Now', 'plugin' )
 					);
 				} else {
 					$action = sprintf(
 						/* translators: %s: URL to Import screen on the main site. */
 						__( 'This importer is not installed. Please install importers from <a href="%s">the main site</a>.' ),
-						get_admin_url( get_current_network_id(), 'import.php' )
+						WP_Link_Template_Functions::get_admin_url( WP_Load_Functions::get_current_network_id(), 'import.php' )
 					);
 				}
 			}
 		} else {
-			$url    = add_query_arg(
+			$url    = WP_Functions_Functions::add_query_arg(
 				array(
 					'import' => $importer_id,
 				),
-				self_admin_url( 'admin.php' )
+				WP_Link_Template_Functions::self_admin_url( 'admin.php' )
 			);
 			$action = sprintf(
 				'<a href="%1$s" aria-label="%2$s">%3$s</a>',
-				esc_url( $url ),
+				WP_Formatting_Functions::esc_url( $url ),
 				/* translators: %s: Importer name. */
-				esc_attr( sprintf( __( 'Run %s' ), $data[0] ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Run %s' ), $data[0] ) ),
 				__( 'Run Importer' )
 			);
 
 			$is_plugin_installed = true;
 		}
 
-		if ( ! $is_plugin_installed && is_main_site() ) {
-			$url     = add_query_arg(
+		if ( ! $is_plugin_installed && WP_Functions_Functions::is_main_site() ) {
+			$url     = WP_Functions_Functions::add_query_arg(
 				array(
 					'tab'       => 'plugin-information',
 					'plugin'    => $plugin_slug,
@@ -200,13 +200,13 @@ if ( empty( $importers ) ) {
 					'width'     => 600,
 					'height'    => 550,
 				),
-				network_admin_url( 'plugin-install.php' )
+				WP_Link_Template_Functions::network_admin_url( 'plugin-install.php' )
 			);
 			$action .= sprintf(
 				' | <a href="%1$s" class="thickbox open-plugin-details-modal" aria-label="%2$s">%3$s</a>',
-				esc_url( $url ),
+				WP_Formatting_Functions::esc_url( $url ),
 				/* translators: %s: Importer name. */
-				esc_attr( sprintf( __( 'More information about %s' ), $data[0] ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'More information about %s' ), $data[0] ) ),
 				__( 'Details' )
 			);
 		}
@@ -227,11 +227,11 @@ if ( empty( $importers ) ) {
 	<?php
 }
 
-if ( current_user_can( 'install_plugins' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 	echo '<p>' . sprintf(
 		/* translators: %s: URL to Add Plugins screen. */
 		__( 'If the importer you need is not listed, <a href="%s">search the plugin directory</a> to see if an importer is available.' ),
-		esc_url( network_admin_url( 'plugin-install.php?tab=search&type=tag&s=importer' ) )
+		WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'plugin-install.php?tab=search&type=tag&s=importer' ) )
 	) . '</p>';
 }
 
@@ -246,7 +246,7 @@ do_action( 'import_filters' );
 </div>
 
 <?php
-wp_print_request_filesystem_credentials_modal();
-wp_print_admin_notice_templates();
+WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
+WP_Admin_Update_Functions::wp_print_admin_notice_templates();
 
 require_once ABSPATH . 'wp-admin/admin-footer.php';

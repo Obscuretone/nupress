@@ -23,8 +23,8 @@ $title       = __( 'Settings' );
 $this_file   = 'options.php';
 $parent_file = 'options-general.php';
 
-$action      = ! empty( $_REQUEST['action'] ) ? sanitize_text_field( $_REQUEST['action'] ) : '';
-$option_page = ! empty( $_REQUEST['option_page'] ) ? sanitize_text_field( $_REQUEST['option_page'] ) : '';
+$action      = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['action'] ) : '';
+$option_page = ! empty( $_REQUEST['option_page'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['option_page'] ) : '';
 
 $capability = 'manage_options';
 
@@ -46,8 +46,8 @@ if ( empty( $option_page ) ) {
  */
 $capability = apply_filters( "option_page_capability_{$option_page}", $capability );
 
-if ( ! current_user_can( $capability ) ) {
-	wp_die(
+if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to manage options for this site.' ) . '</p>',
 		403
@@ -56,17 +56,17 @@ if ( ! current_user_can( $capability ) ) {
 
 // Handle admin email change requests.
 if ( ! empty( $_GET['adminhash'] ) ) {
-	$new_admin_details = get_option( 'adminhash' );
-	$redirect          = add_query_arg( array( 'updated' => 'false' ), 'options-general.php' );
+	$new_admin_details = WP_Option_Functions::get_option( 'adminhash' );
+	$redirect          = WP_Functions_Functions::add_query_arg( array( 'updated' => 'false' ), 'options-general.php' );
 
 	if ( is_array( $new_admin_details )
 		&& hash_equals( $new_admin_details['hash'], $_GET['adminhash'] )
 		&& ! empty( $new_admin_details['newemail'] )
 	) {
-		update_option( 'admin_email', $new_admin_details['newemail'] );
-		delete_option( 'adminhash' );
-		delete_option( 'new_admin_email' );
-		$redirect = add_query_arg(
+		WP_Option_Functions::update_option( 'admin_email', $new_admin_details['newemail'] );
+		WP_Option_Functions::delete_option( 'adminhash' );
+		WP_Option_Functions::delete_option( 'new_admin_email' );
+		$redirect = WP_Functions_Functions::add_query_arg(
 			array(
 				'updated'             => 'true',
 				'admin_email_updated' => 'true',
@@ -75,18 +75,18 @@ if ( ! empty( $_GET['adminhash'] ) ) {
 		);
 	}
 
-	wp_redirect( admin_url( $redirect ) );
+	wp_redirect( WP_Link_Template_Functions::admin_url( $redirect ) );
 	exit;
 } elseif ( ! empty( $_GET['dismiss'] ) && 'new_admin_email' === $_GET['dismiss'] ) {
-	check_admin_referer( 'dismiss-' . get_current_blog_id() . '-new_admin_email' );
-	delete_option( 'adminhash' );
-	delete_option( 'new_admin_email' );
-	wp_redirect( admin_url( 'options-general.php?updated=true' ) );
+	check_admin_referer( 'dismiss-' . WP_Load_Functions::get_current_blog_id() . '-new_admin_email' );
+	WP_Option_Functions::delete_option( 'adminhash' );
+	WP_Option_Functions::delete_option( 'new_admin_email' );
+	wp_redirect( WP_Link_Template_Functions::admin_url( 'options-general.php?updated=true' ) );
 	exit;
 }
 
-if ( is_multisite() && ! current_user_can( 'manage_network_options' ) && 'update' !== $action ) {
-	wp_die(
+if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) && 'update' !== $action ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to delete these items.' ) . '</p>',
 		403
@@ -179,16 +179,16 @@ if ( apply_filters( 'enable_post_by_email_configuration', true ) ) {
 	$allowed_options['writing'][] = 'mailserver_pass';
 }
 
-if ( ! is_utf8_charset() ) {
+if ( ! WP_Functions_Functions::is_utf8_charset() ) {
 	$allowed_options['reading'][] = 'blog_charset';
 }
 
-if ( get_site_option( 'initial_db_version' ) < 32453 ) {
+if ( WP_Option_Functions::get_site_option( 'initial_db_version' ) < 32453 ) {
 	$allowed_options['writing'][] = 'use_smilies';
 	$allowed_options['writing'][] = 'use_balanceTags';
 }
 
-if ( ! is_multisite() ) {
+if ( ! WP_Load_Functions::is_multisite() ) {
 	if ( ! defined( 'WP_SITEURL' ) ) {
 		$allowed_options['general'][] = 'siteurl';
 	}
@@ -199,7 +199,7 @@ if ( ! is_multisite() ) {
 	$allowed_options['general'][] = 'users_can_register';
 	$allowed_options['general'][] = 'default_role';
 
-	if ( '1' === get_option( 'blog_public' ) ) {
+	if ( '1' === WP_Option_Functions::get_option( 'blog_public' ) ) {
 		$allowed_options['writing'][] = 'ping_sites';
 	}
 
@@ -210,8 +210,8 @@ if ( ! is_multisite() ) {
 	 * or upload_path is not the default ('wp-content/uploads' or empty),
 	 * they can be edited, otherwise they're locked.
 	 */
-	if ( get_option( 'upload_url_path' )
-		|| get_option( 'upload_path' ) && 'wp-content/uploads' !== get_option( 'upload_path' )
+	if ( WP_Option_Functions::get_option( 'upload_url_path' )
+		|| WP_Option_Functions::get_option( 'upload_path' ) && 'wp-content/uploads' !== WP_Option_Functions::get_option( 'upload_path' )
 	) {
 		$allowed_options['media'][] = 'upload_path';
 		$allowed_options['media'][] = 'upload_url_path';
@@ -226,7 +226,7 @@ if ( ! is_multisite() ) {
  *
  * @param array $allowed_options The allowed options list.
  */
-$allowed_options = apply_filters_deprecated(
+$allowed_options = WP_Plugin_Functions::apply_filters_deprecated(
 	'whitelist_options',
 	array( $allowed_options ),
 	'5.5.0',
@@ -253,20 +253,20 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 	}
 
 	if ( ! isset( $allowed_options[ $option_page ] ) ) {
-		wp_die(
+		WP_Functions_Functions::wp_die(
 			sprintf(
 				/* translators: %s: The options page name. */
 				__( '<strong>Error:</strong> The %s options page is not in the allowed options list.' ),
-				'<code>' . esc_html( $option_page ) . '</code>'
+				'<code>' . WP_Formatting_Functions::esc_html( $option_page ) . '</code>'
 			)
 		);
 	}
 
 	if ( 'options' === $option_page ) {
-		if ( is_multisite() && ! current_user_can( 'manage_network_options' ) ) {
-			wp_die( __( 'Sorry, you are not allowed to modify unregistered settings for this site.' ) );
+		if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to modify unregistered settings for this site.' ) );
 		}
-		$options = isset( $_POST['page_options'] ) ? explode( ',', wp_unslash( $_POST['page_options'] ) ) : null;
+		$options = isset( $_POST['page_options'] ) ? explode( ',', WP_Formatting_Functions::wp_unslash( $_POST['page_options'] ) ) : null;
 	} else {
 		$options = $allowed_options[ $option_page ];
 	}
@@ -274,13 +274,13 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 	if ( 'general' === $option_page ) {
 		// Handle custom date/time formats.
 		if ( ! empty( $_POST['date_format'] ) && isset( $_POST['date_format_custom'] )
-			&& '\c\u\s\t\o\m' === wp_unslash( $_POST['date_format'] )
+			&& '\c\u\s\t\o\m' === WP_Formatting_Functions::wp_unslash( $_POST['date_format'] )
 		) {
 			$_POST['date_format'] = $_POST['date_format_custom'];
 		}
 
 		if ( ! empty( $_POST['time_format'] ) && isset( $_POST['time_format_custom'] )
-			&& '\c\u\s\t\o\m' === wp_unslash( $_POST['time_format'] )
+			&& '\c\u\s\t\o\m' === WP_Formatting_Functions::wp_unslash( $_POST['time_format'] )
 		) {
 			$_POST['time_format'] = $_POST['time_format_custom'];
 		}
@@ -292,16 +292,16 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 			$_POST['timezone_string'] = '';
 		} elseif ( isset( $_POST['timezone_string'] ) && ! in_array( $_POST['timezone_string'], timezone_identifiers_list( DateTimeZone::ALL_WITH_BC ), true ) ) {
 			// Reset to the current value.
-			$current_timezone_string = get_option( 'timezone_string' );
+			$current_timezone_string = WP_Option_Functions::get_option( 'timezone_string' );
 
 			if ( ! empty( $current_timezone_string ) ) {
 				$_POST['timezone_string'] = $current_timezone_string;
 			} else {
-				$_POST['gmt_offset']      = get_option( 'gmt_offset' );
+				$_POST['gmt_offset']      = WP_Option_Functions::get_option( 'gmt_offset' );
 				$_POST['timezone_string'] = '';
 			}
 
-			add_settings_error(
+			WP_Admin_Template_Functions::add_settings_error(
 				'general',
 				'settings_updated',
 				__( 'The timezone you have entered is not valid. Please select a valid timezone.' ),
@@ -310,11 +310,11 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 		}
 
 		// Handle translation installation.
-		if ( ! empty( $_POST['WPLANG'] ) && current_user_can( 'install_languages' ) ) {
+		if ( ! empty( $_POST['WPLANG'] ) && WP_Capabilities_Functions::current_user_can( 'install_languages' ) ) {
 			WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
-			if ( wp_can_install_language_pack() ) {
-				$language = wp_download_language_pack( $_POST['WPLANG'] );
+			if ( WP_Admin_Translation_Install_Functions::wp_can_install_language_pack() ) {
+				$language = WP_Admin_Translation_Install_Functions::wp_download_language_pack( $_POST['WPLANG'] );
 				if ( $language ) {
 					$_POST['WPLANG'] = $language;
 				}
@@ -323,17 +323,17 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 	}
 
 	if ( $options ) {
-		$user_language_old = get_user_locale();
+		$user_language_old = WP_L10n_Functions::get_user_locale();
 
 		foreach ( $options as $option ) {
 			if ( $unregistered ) {
-				_deprecated_argument(
+				WP_Functions_Functions::_deprecated_argument(
 					'options.php',
 					'2.7.0',
 					sprintf(
 						/* translators: 1: The option/setting, 2: Documentation URL. */
 						__( 'The %1$s setting is unregistered. Unregistered settings are deprecated. See <a href="%2$s">documentation on the Settings API</a>.' ),
-						'<code>' . esc_html( $option ) . '</code>',
+						'<code>' . WP_Formatting_Functions::esc_html( $option ) . '</code>',
 						__( 'https://developer.wordpress.org/plugins/settings/settings-api/' )
 					)
 				);
@@ -346,9 +346,9 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 				if ( ! is_array( $value ) ) {
 					$value = trim( $value );
 				}
-				$value = wp_unslash( $value );
+				$value = WP_Formatting_Functions::wp_unslash( $value );
 			}
-			update_option( $option, $value );
+			WP_Option_Functions::update_option( $option, $value );
 		}
 
 		/*
@@ -357,12 +357,12 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 		 * used as a fallback in get_user_locale().
 		 */
 		unset( $GLOBALS['locale'] );
-		$user_language_new = get_user_locale();
+		$user_language_new = WP_L10n_Functions::get_user_locale();
 		if ( $user_language_old !== $user_language_new ) {
-			load_default_textdomain( $user_language_new );
+			WP_L10n_Functions::load_default_textdomain( $user_language_new );
 		}
 	} else {
-		add_settings_error( 'general', 'settings_updated', __( 'Settings save failed.' ), 'error' );
+		WP_Admin_Template_Functions::add_settings_error( 'general', 'settings_updated', __( 'Settings save failed.' ), 'error' );
 	}
 
 	/*
@@ -370,14 +370,14 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 	 */
 
 	// If no settings errors were registered add a general 'updated' message.
-	if ( ! count( get_settings_errors() ) ) {
-		add_settings_error( 'general', 'settings_updated', __( 'Settings saved.' ), 'success' );
+	if ( ! count( WP_Admin_Template_Functions::get_settings_errors() ) ) {
+		WP_Admin_Template_Functions::add_settings_error( 'general', 'settings_updated', __( 'Settings saved.' ), 'success' );
 	}
 
-	set_transient( 'settings_errors', get_settings_errors(), 30 ); // 30 seconds.
+	WP_Option_Functions::set_transient( 'settings_errors', WP_Admin_Template_Functions::get_settings_errors(), 30 ); // 30 seconds.
 
 	// Redirect back to the settings page that was submitted.
-	$goback = add_query_arg( 'settings-updated', 'true', wp_get_referer() );
+	$goback = WP_Functions_Functions::add_query_arg( 'settings-updated', 'true', WP_Functions_Functions::wp_get_referer() );
 	wp_redirect( $goback );
 	exit;
 }
@@ -389,7 +389,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	<h1><?php esc_html_e( 'All Settings' ); ?></h1>
 
 	<?php
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		'<strong>' . __( 'Warning:' ) . '</strong> ' . __( 'This page allows direct access to your site settings. You can break things here. Please be cautious!' ),
 		array(
 			'type' => 'warning',
@@ -397,7 +397,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	);
 	?>
 	<form name="form" action="options.php" method="post" id="all-options">
-		<?php wp_nonce_field( 'options-options' ); ?>
+		<?php WP_Functions_Functions::wp_nonce_field( 'options-options' ); ?>
 		<input type="hidden" name="action" value="update" />
 		<input type="hidden" name="option_page" value="options" />
 		<table class="form-table" role="presentation">
@@ -424,10 +424,10 @@ foreach ( (array) $options as $option ) :
 		$disabled = true;
 	}
 
-	if ( is_serialized( $option->option_value ) ) {
-		if ( is_serialized_string( $option->option_value ) ) {
+	if ( WP_Functions_Functions::is_serialized( $option->option_value ) ) {
+		if ( WP_Functions_Functions::is_serialized_string( $option->option_value ) ) {
 			// This is a serialized string, so we should display it.
-			$value               = maybe_unserialize( $option->option_value );
+			$value               = WP_Functions_Functions::maybe_unserialize( $option->option_value );
 			$options_to_update[] = $option->option_name;
 		} else {
 			$value    = 'SERIALIZED DATA';
@@ -437,7 +437,7 @@ foreach ( (array) $options as $option ) :
 		&& str_ends_with( $option->option_name, '_api_key' )
 	) {
 		// Mask connector API keys and prevent updates from this screen.
-		$value    = _wp_connectors_mask_api_key( $option->option_value );
+		$value    = WP_Connectors_Functions::_wp_connectors_mask_api_key( $option->option_value );
 		$disabled = true;
 	} else {
 		$value               = $option->option_value;
@@ -450,23 +450,23 @@ foreach ( (array) $options as $option ) :
 		$class .= ' disabled';
 	}
 
-	$name = esc_attr( $option->option_name );
+	$name = WP_Formatting_Functions::esc_attr( $option->option_name );
 	?>
 <tr>
-	<th scope="row"><label for="<?php echo $name; ?>"><?php echo esc_html( $option->option_name ); ?></label></th>
+	<th scope="row"><label for="<?php echo $name; ?>"><?php echo WP_Formatting_Functions::esc_html( $option->option_name ); ?></label></th>
 <td>
 	<?php if ( str_contains( $value, "\n" ) ) : ?>
-		<textarea class="<?php echo $class; ?>" name="<?php echo $name; ?>" id="<?php echo $name; ?>" cols="30" rows="5"><?php echo esc_textarea( $value ); ?></textarea>
+		<textarea class="<?php echo $class; ?>" name="<?php echo $name; ?>" id="<?php echo $name; ?>" cols="30" rows="5"><?php echo WP_Formatting_Functions::esc_textarea( $value ); ?></textarea>
 	<?php else : ?>
-		<input class="regular-text <?php echo $class; ?>" type="text" name="<?php echo $name; ?>" id="<?php echo $name; ?>" value="<?php echo esc_attr( $value ); ?>"<?php disabled( $disabled, true ); ?> />
+		<input class="regular-text <?php echo $class; ?>" type="text" name="<?php echo $name; ?>" id="<?php echo $name; ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $value ); ?>"<?php WP_General_Template_Functions::disabled( $disabled, true ); ?> />
 	<?php endif; ?></td>
 </tr>
 <?php endforeach; ?>
 </table>
 
-<input type="hidden" name="page_options" value="<?php echo esc_attr( implode( ',', $options_to_update ) ); ?>" />
+<input type="hidden" name="page_options" value="<?php echo WP_Formatting_Functions::esc_attr( implode( ',', $options_to_update ) ); ?>" />
 
-<?php submit_button( __( 'Save Changes' ), 'primary', 'Update' ); ?>
+<?php WP_Admin_Template_Functions::submit_button( __( 'Save Changes' ), 'primary', 'Update' ); ?>
 
 </form>
 </div>

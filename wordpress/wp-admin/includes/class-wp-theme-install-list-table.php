@@ -22,7 +22,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	 * @return bool Whether the user can install themes.
 	 */
 	public function ajax_user_can() {
-		return current_user_can( 'install_themes' );
+		return WP_Capabilities_Functions::current_user_can( 'install_themes' );
 	}
 
 	/**
@@ -37,12 +37,12 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 
 		global $tabs, $tab, $paged, $type, $theme_field_defaults;
 
-		$tab = ! empty( $_REQUEST['tab'] ) ? sanitize_text_field( $_REQUEST['tab'] ) : '';
+		$tab = ! empty( $_REQUEST['tab'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['tab'] ) : '';
 
 		$search_terms  = array();
 		$search_string = '';
 		if ( ! empty( $_REQUEST['s'] ) ) {
-			$search_string = strtolower( wp_unslash( $_REQUEST['s'] ) );
+			$search_string = strtolower( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) );
 			$search_terms  = array_unique( array_filter( array_map( 'trim', explode( ',', $search_string ) ) ) );
 		}
 
@@ -94,7 +94,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 
 		switch ( $tab ) {
 			case 'search':
-				$type = isset( $_REQUEST['type'] ) ? wp_unslash( $_REQUEST['type'] ) : 'term';
+				$type = isset( $_REQUEST['type'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['type'] ) : 'term';
 				switch ( $type ) {
 					case 'tag':
 						$args['tag'] = array_map( 'sanitize_key', $search_terms );
@@ -113,7 +113,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 					$_REQUEST['type'] = 'tag';
 				}
 
-				add_action( 'install_themes_table_header', 'install_theme_search_form', 10, 0 );
+				WP_Plugin_Functions::add_action( 'install_themes_table_header', 'install_theme_search_form', 10, 0 );
 				break;
 
 			case 'featured':
@@ -153,10 +153,10 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			return;
 		}
 
-		$api = themes_api( 'query_themes', $args );
+		$api = WP_Admin_Theme_Functions::themes_api( 'query_themes', $args );
 
-		if ( is_wp_error( $api ) ) {
-			wp_die( '<p>' . $api->get_error_message() . '</p> <p><a href="#" onclick="document.location.reload(); return false;">' . __( 'Try Again' ) . '</a></p>' );
+		if ( WP_Load_Functions::is_wp_error( $api ) ) {
+			WP_Functions_Functions::wp_die( '<p>' . $api->get_error_message() . '</p> <p><a href="#" onclick="document.location.reload(); return false;">' . __( 'Try Again' ) . '</a></p>' );
 		}
 
 		$this->items = $api->themes;
@@ -187,7 +187,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 		$display_tabs = array();
 		foreach ( (array) $tabs as $action => $text ) {
 			$display_tabs[ 'theme-install-' . $action ] = array(
-				'url'     => self_admin_url( 'theme-install.php?tab=' . $action ),
+				'url'     => WP_Link_Template_Functions::self_admin_url( 'theme-install.php?tab=' . $action ),
 				'label'   => $text,
 				'current' => $action === $tab,
 			);
@@ -204,7 +204,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	 * @since 3.1.0
 	 */
 	public function display() {
-		wp_nonce_field( 'fetch-list-' . get_class( $this ), '_ajax_fetch_list_nonce' );
+		WP_Functions_Functions::wp_nonce_field( 'fetch-list-' . get_class( $this ), '_ajax_fetch_list_nonce' );
 		?>
 		<div class="tablenav top themes">
 			<div class="alignleft actions">
@@ -279,35 +279,35 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			return;
 		}
 
-		$name   = wp_kses( $theme->name, $themes_allowedtags );
-		$author = wp_kses( $theme->author, $themes_allowedtags );
+		$name   = WP_Kses_Functions::wp_kses( $theme->name, $themes_allowedtags );
+		$author = WP_Kses_Functions::wp_kses( $theme->author, $themes_allowedtags );
 
 		/* translators: %s: Theme name. */
 		$preview_title = sprintf( __( 'Preview &#8220;%s&#8221;' ), $name );
-		$preview_url   = add_query_arg(
+		$preview_url   = WP_Functions_Functions::add_query_arg(
 			array(
 				'tab'   => 'theme-information',
 				'theme' => $theme->slug,
 			),
-			self_admin_url( 'theme-install.php' )
+			WP_Link_Template_Functions::self_admin_url( 'theme-install.php' )
 		);
 
 		$actions = array();
 
-		$install_url = add_query_arg(
+		$install_url = WP_Functions_Functions::add_query_arg(
 			array(
 				'action' => 'install-theme',
 				'theme'  => $theme->slug,
 			),
-			self_admin_url( 'update.php' )
+			WP_Link_Template_Functions::self_admin_url( 'update.php' )
 		);
 
-		$update_url = add_query_arg(
+		$update_url = WP_Functions_Functions::add_query_arg(
 			array(
 				'action' => 'upgrade-theme',
 				'theme'  => $theme->slug,
 			),
-			self_admin_url( 'update.php' )
+			WP_Link_Template_Functions::self_admin_url( 'update.php' )
 		);
 
 		$status = $this->_get_theme_status( $theme );
@@ -316,9 +316,9 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			case 'update_available':
 				$actions[] = sprintf(
 					'<a class="install-now" href="%s" aria-label="%s">%s</a>',
-					esc_url( wp_nonce_url( $update_url, 'upgrade-theme_' . $theme->slug ) ),
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( $update_url, 'upgrade-theme_' . $theme->slug ) ),
 					/* translators: %s: Theme version. */
-					esc_attr( sprintf( __( 'Update to version %s' ), $theme->version ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Update to version %s' ), $theme->version ) ),
 					__( 'Update' )
 				);
 				break;
@@ -333,9 +333,9 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			default:
 				$actions[] = sprintf(
 					'<a class="install-now" href="%s" aria-label="%s">%s</a>',
-					esc_url( wp_nonce_url( $install_url, 'install-theme_' . $theme->slug ) ),
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( $install_url, 'install-theme_' . $theme->slug ) ),
 					/* translators: %s: Theme name. */
-					esc_attr( sprintf( _x( 'Install %s', 'theme' ), $name ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( _x( 'Install %s', 'theme' ), $name ) ),
 					_x( 'Install Now', 'theme' )
 				);
 				break;
@@ -343,8 +343,8 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 
 		$actions[] = sprintf(
 			'<a class="install-theme-preview" href="%s" aria-label="%s">%s</a>',
-			esc_url( $preview_url ),
-			esc_attr( $preview_title ),
+			WP_Formatting_Functions::esc_url( $preview_url ),
+			WP_Formatting_Functions::esc_attr( $preview_title ),
 			_x( 'Preview', 'verb' )
 		);
 
@@ -361,8 +361,8 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 		$actions = apply_filters( 'theme_install_actions', $actions, $theme );
 
 		?>
-		<a class="screenshot install-theme-preview" href="<?php echo esc_url( $preview_url ); ?>" aria-label="<?php echo esc_attr( $preview_title ); ?>">
-			<img src="<?php echo esc_url( $theme->screenshot_url . '?ver=' . $theme->version ); ?>" width="150" alt="" />
+		<a class="screenshot install-theme-preview" href="<?php echo WP_Formatting_Functions::esc_url( $preview_url ); ?>" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $preview_title ); ?>">
+			<img src="<?php echo WP_Formatting_Functions::esc_url( $theme->screenshot_url . '?ver=' . $theme->version ); ?>" width="150" alt="" />
 		</a>
 
 		<h3><?php echo $name; ?></h3>
@@ -425,7 +425,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 				<?php $this->install_theme_info( $theme ); ?>
 			</div>
 			<div class="wp-full-overlay-main">
-				<iframe src="<?php echo esc_url( $theme->preview_url ); ?>"></iframe>
+				<iframe src="<?php echo WP_Formatting_Functions::esc_url( $theme->preview_url ); ?>"></iframe>
 			</div>
 		</div>
 		<?php
@@ -445,23 +445,23 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			return;
 		}
 
-		$name   = wp_kses( $theme->name, $themes_allowedtags );
-		$author = wp_kses( $theme->author, $themes_allowedtags );
+		$name   = WP_Kses_Functions::wp_kses( $theme->name, $themes_allowedtags );
+		$author = WP_Kses_Functions::wp_kses( $theme->author, $themes_allowedtags );
 
-		$install_url = add_query_arg(
+		$install_url = WP_Functions_Functions::add_query_arg(
 			array(
 				'action' => 'install-theme',
 				'theme'  => $theme->slug,
 			),
-			self_admin_url( 'update.php' )
+			WP_Link_Template_Functions::self_admin_url( 'update.php' )
 		);
 
-		$update_url = add_query_arg(
+		$update_url = WP_Functions_Functions::add_query_arg(
 			array(
 				'action' => 'upgrade-theme',
 				'theme'  => $theme->slug,
 			),
-			self_admin_url( 'update.php' )
+			WP_Link_Template_Functions::self_admin_url( 'update.php' )
 		);
 
 		$status = $this->_get_theme_status( $theme );
@@ -473,9 +473,9 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			case 'update_available':
 				printf(
 					'<a class="theme-install button button-primary" href="%s" aria-label="%s">%s</a>',
-					esc_url( wp_nonce_url( $update_url, 'upgrade-theme_' . $theme->slug ) ),
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( $update_url, 'upgrade-theme_' . $theme->slug ) ),
 					/* translators: %s: Theme version. */
-					esc_attr( sprintf( __( 'Update to version %s' ), $theme->version ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Update to version %s' ), $theme->version ) ),
 					__( 'Update' )
 				);
 				break;
@@ -490,7 +490,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			default:
 				printf(
 					'<a class="theme-install button button-primary" href="%s">%s</a>',
-					esc_url( wp_nonce_url( $install_url, 'install-theme_' . $theme->slug ) ),
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( $install_url, 'install-theme_' . $theme->slug ) ),
 					__( 'Install' )
 				);
 				break;
@@ -504,11 +504,11 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			?>
 			</span>
 			<?php if ( isset( $theme->screenshot_url ) ) : ?>
-				<img class="theme-screenshot" src="<?php echo esc_url( $theme->screenshot_url . '?ver=' . $theme->version ); ?>" alt="" />
+				<img class="theme-screenshot" src="<?php echo WP_Formatting_Functions::esc_url( $theme->screenshot_url . '?ver=' . $theme->version ); ?>" alt="" />
 			<?php endif; ?>
 			<div class="theme-details">
 				<?php
-				wp_star_rating(
+				WP_Admin_Template_Functions::wp_star_rating(
 					array(
 						'rating' => $theme->rating,
 						'type'   => 'percent',
@@ -518,13 +518,13 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 				?>
 				<div class="theme-version">
 					<strong><?php _e( 'Version:' ); ?> </strong>
-					<?php echo wp_kses( $theme->version, $themes_allowedtags ); ?>
+					<?php echo WP_Kses_Functions::wp_kses( $theme->version, $themes_allowedtags ); ?>
 				</div>
 				<div class="theme-description">
-					<?php echo wp_kses( $theme->description, $themes_allowedtags ); ?>
+					<?php echo WP_Kses_Functions::wp_kses( $theme->description, $themes_allowedtags ); ?>
 				</div>
 			</div>
-			<input class="theme-preview-url" type="hidden" value="<?php echo esc_url( $theme->preview_url ); ?>" />
+			<input class="theme-preview-url" type="hidden" value="<?php echo WP_Formatting_Functions::esc_url( $theme->preview_url ); ?>" />
 		</div>
 		<?php
 	}
@@ -555,7 +555,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	private function _get_theme_status( $theme ) {
 		$status = 'install';
 
-		$installed_theme = wp_get_theme( $theme->slug );
+		$installed_theme = WP_Theme_Functions::wp_get_theme( $theme->slug );
 		if ( $installed_theme->exists() ) {
 			if ( version_compare( $installed_theme->get( 'Version' ), $theme->version, '=' ) ) {
 				$status = 'latest_installed';

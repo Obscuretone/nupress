@@ -51,7 +51,7 @@ class Theme_Upgrader_Skin extends WP_Upgrader_Skin {
 			'nonce' => '',
 			'title' => __( 'Update Theme' ),
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->theme = $args['theme'];
 
@@ -73,41 +73,41 @@ class Theme_Upgrader_Skin extends WP_Upgrader_Skin {
 			$stylesheet = $this->upgrader->result['destination_name'];
 			$template   = $theme_info->get_template();
 
-			$activate_link = add_query_arg(
+			$activate_link = WP_Functions_Functions::add_query_arg(
 				array(
 					'action'     => 'activate',
 					'template'   => urlencode( $template ),
 					'stylesheet' => urlencode( $stylesheet ),
 				),
-				admin_url( 'themes.php' )
+				WP_Link_Template_Functions::admin_url( 'themes.php' )
 			);
-			$activate_link = wp_nonce_url( $activate_link, 'switch-theme_' . $stylesheet );
+			$activate_link = WP_Functions_Functions::wp_nonce_url( $activate_link, 'switch-theme_' . $stylesheet );
 
-			$customize_url = add_query_arg(
+			$customize_url = WP_Functions_Functions::add_query_arg(
 				array(
 					'theme'  => urlencode( $stylesheet ),
-					'return' => urlencode( admin_url( 'themes.php' ) ),
+					'return' => urlencode( WP_Link_Template_Functions::admin_url( 'themes.php' ) ),
 				),
-				admin_url( 'customize.php' )
+				WP_Link_Template_Functions::admin_url( 'customize.php' )
 			);
 
-			if ( get_stylesheet() === $stylesheet ) {
-				if ( current_user_can( 'edit_theme_options' ) && current_user_can( 'customize' ) ) {
+			if ( WP_Theme_Functions::get_stylesheet() === $stylesheet ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 					$update_actions['preview'] = sprintf(
 						'<a href="%s" class="hide-if-no-customize load-customize">' .
 						'<span aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
-						esc_url( $customize_url ),
+						WP_Formatting_Functions::esc_url( $customize_url ),
 						__( 'Customize' ),
 						/* translators: Hidden accessibility text. %s: Theme name. */
 						sprintf( __( 'Customize &#8220;%s&#8221;' ), $name )
 					);
 				}
-			} elseif ( current_user_can( 'switch_themes' ) ) {
-				if ( current_user_can( 'edit_theme_options' ) && current_user_can( 'customize' ) ) {
+			} elseif ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 					$update_actions['preview'] = sprintf(
 						'<a href="%s" class="hide-if-no-customize load-customize">' .
 						'<span aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
-						esc_url( $customize_url ),
+						WP_Formatting_Functions::esc_url( $customize_url ),
 						__( 'Live Preview' ),
 						/* translators: Hidden accessibility text. %s: Theme name. */
 						sprintf( __( 'Live Preview &#8220;%s&#8221;' ), $name )
@@ -117,21 +117,21 @@ class Theme_Upgrader_Skin extends WP_Upgrader_Skin {
 				$update_actions['activate'] = sprintf(
 					'<a href="%s" class="activatelink">' .
 					'<span aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
-					esc_url( $activate_link ),
+					WP_Formatting_Functions::esc_url( $activate_link ),
 					_x( 'Activate', 'theme' ),
 					/* translators: Hidden accessibility text. %s: Theme name. */
 					sprintf( _x( 'Activate &#8220;%s&#8221;', 'theme' ), $name )
 				);
 			}
 
-			if ( ! $this->result || is_wp_error( $this->result ) || is_network_admin() ) {
+			if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) || WP_Load_Functions::is_network_admin() ) {
 				unset( $update_actions['preview'], $update_actions['activate'] );
 			}
 		}
 
 		$update_actions['themes_page'] = sprintf(
 			'<a href="%s" target="_parent">%s</a>',
-			self_admin_url( 'themes.php' ),
+			WP_Link_Template_Functions::self_admin_url( 'themes.php' ),
 			__( 'Go to Themes page' )
 		);
 

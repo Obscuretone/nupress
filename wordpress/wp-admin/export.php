@@ -9,8 +9,8 @@
 /** Load WordPress Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'export' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to export the content of this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'export' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to export the content of this site.' ) );
 }
 
 /** Load WordPress export API */
@@ -27,9 +27,9 @@ $title = __( 'Export' );
 function export_add_js() {
 	return WP_Admin_Page_Export_Functions::export_add_js();
 }
-add_action( 'admin_head', 'export_add_js' );
+WP_Plugin_Functions::add_action( 'admin_head', 'export_add_js' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -38,7 +38,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/tools-export-screen/">Documentation on Export</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -104,7 +104,7 @@ if ( isset( $_GET['download'] ) ) {
 	 */
 	$args = apply_filters( 'export_args', $args );
 
-	export_wp( $args );
+	WP_Admin_Export_Functions::export_wp( $args );
 	die();
 }
 
@@ -126,7 +126,7 @@ function export_date_options( $post_type = 'post' ) {
 ?>
 
 <div class="wrap">
-<h1><?php echo esc_html( $title ); ?></h1>
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 <p><?php _e( 'When you click the button below WordPress will create an XML file for you to save to your computer.' ); ?></p>
 <p><?php _e( 'This format, which is called WordPress eXtended RSS or WXR, will contain your posts, pages, comments, custom fields, categories, and tags.' ); ?></p>
@@ -149,14 +149,14 @@ function export_date_options( $post_type = 'post' ) {
 <ul id="post-filters" class="export-filters">
 	<li>
 		<label><span class="label-responsive"><?php _e( 'Categories:' ); ?></span>
-		<?php wp_dropdown_categories( array( 'show_option_all' => __( 'All' ) ) ); ?>
+		<?php WP_Category_Template_Functions::wp_dropdown_categories( array( 'show_option_all' => __( 'All' ) ) ); ?>
 		</label>
 	</li>
 	<li>
 		<label><span class="label-responsive"><?php _e( 'Authors:' ); ?></span>
 		<?php
 		$authors = $wpdb->get_col( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type = 'post'" );
-		wp_dropdown_users(
+		WP_User_Functions::wp_dropdown_users(
 			array(
 				'include'         => $authors,
 				'name'            => 'post_author',
@@ -179,12 +179,12 @@ function export_date_options( $post_type = 'post' ) {
 		<label for="post-start-date" class="label-responsive"><?php _e( 'Start date:' ); ?></label>
 		<select name="post_start_date" id="post-start-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php export_date_options(); ?>
+			<?php WP_Admin_Page_Export_Functions::export_date_options(); ?>
 		</select>
 		<label for="post-end-date" class="label-responsive"><?php _e( 'End date:' ); ?></label>
 		<select name="post_end_date" id="post-end-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php export_date_options(); ?>
+			<?php WP_Admin_Page_Export_Functions::export_date_options(); ?>
 		</select>
 		</fieldset>
 	</li>
@@ -193,10 +193,10 @@ function export_date_options( $post_type = 'post' ) {
 		<select name="post_status" id="post-status">
 			<option value="0"><?php _e( 'All' ); ?></option>
 			<?php
-			$post_statuses = get_post_stati( array( 'internal' => false ), 'objects' );
+			$post_statuses = WP_Post_Functions::get_post_stati( array( 'internal' => false ), 'objects' );
 			foreach ( $post_statuses as $status ) :
 				?>
-			<option value="<?php echo esc_attr( $status->name ); ?>"><?php echo esc_html( $status->label ); ?></option>
+			<option value="<?php echo WP_Formatting_Functions::esc_attr( $status->name ); ?>"><?php echo WP_Formatting_Functions::esc_html( $status->label ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</li>
@@ -208,7 +208,7 @@ function export_date_options( $post_type = 'post' ) {
 		<label><span class="label-responsive"><?php _e( 'Authors:' ); ?></span>
 		<?php
 		$authors = $wpdb->get_col( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_type = 'page'" );
-		wp_dropdown_users(
+		WP_User_Functions::wp_dropdown_users(
 			array(
 				'include'         => $authors,
 				'name'            => 'page_author',
@@ -231,12 +231,12 @@ function export_date_options( $post_type = 'post' ) {
 		<label for="page-start-date" class="label-responsive"><?php _e( 'Start date:' ); ?></label>
 		<select name="page_start_date" id="page-start-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php export_date_options( 'page' ); ?>
+			<?php WP_Admin_Page_Export_Functions::export_date_options( 'page' ); ?>
 		</select>
 		<label for="page-end-date" class="label-responsive"><?php _e( 'End date:' ); ?></label>
 		<select name="page_end_date" id="page-end-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php export_date_options( 'page' ); ?>
+			<?php WP_Admin_Page_Export_Functions::export_date_options( 'page' ); ?>
 		</select>
 		</fieldset>
 	</li>
@@ -245,14 +245,14 @@ function export_date_options( $post_type = 'post' ) {
 		<select name="page_status" id="page-status">
 			<option value="0"><?php _e( 'All' ); ?></option>
 			<?php foreach ( $post_statuses as $status ) : ?>
-			<option value="<?php echo esc_attr( $status->name ); ?>"><?php echo esc_html( $status->label ); ?></option>
+			<option value="<?php echo WP_Formatting_Functions::esc_attr( $status->name ); ?>"><?php echo WP_Formatting_Functions::esc_html( $status->label ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</li>
 </ul>
 
 <?php
-foreach ( get_post_types(
+foreach ( WP_Post_Functions::get_post_types(
 	array(
 		'_builtin'   => false,
 		'can_export' => true,
@@ -260,7 +260,7 @@ foreach ( get_post_types(
 	'objects'
 ) as $post_type ) :
 	?>
-<p><label><input type="radio" name="content" value="<?php echo esc_attr( $post_type->name ); ?>" /> <?php echo esc_html( $post_type->label ); ?></label></p>
+<p><label><input type="radio" name="content" value="<?php echo WP_Formatting_Functions::esc_attr( $post_type->name ); ?>" /> <?php echo WP_Formatting_Functions::esc_html( $post_type->label ); ?></label></p>
 <?php endforeach; ?>
 
 <p><label><input type="radio" name="content" value="attachment" /> <?php _e( 'Media' ); ?></label></p>
@@ -276,12 +276,12 @@ foreach ( get_post_types(
 		<label for="attachment-start-date" class="label-responsive"><?php _e( 'Start date:' ); ?></label>
 		<select name="attachment_start_date" id="attachment-start-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php export_date_options( 'attachment' ); ?>
+			<?php WP_Admin_Page_Export_Functions::export_date_options( 'attachment' ); ?>
 		</select>
 		<label for="attachment-end-date" class="label-responsive"><?php _e( 'End date:' ); ?></label>
 		<select name="attachment_end_date" id="attachment-end-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php export_date_options( 'attachment' ); ?>
+			<?php WP_Admin_Page_Export_Functions::export_date_options( 'attachment' ); ?>
 		</select>
 		</fieldset>
 	</li>
@@ -297,7 +297,7 @@ foreach ( get_post_types(
 do_action( 'export_filters' );
 ?>
 
-<?php submit_button( __( 'Download Export File' ) ); ?>
+<?php WP_Admin_Template_Functions::submit_button( __( 'Download Export File' ) ); ?>
 </form>
 </div>
 

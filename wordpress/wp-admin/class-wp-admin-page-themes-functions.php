@@ -8,7 +8,7 @@
 class WP_Admin_Page_Themes_Functions {
 	/** @see wp_theme_auto_update_setting_template() */
 	public static function wp_theme_auto_update_setting_template() {
-		$notice   = wp_get_admin_notice(
+		$notice   = WP_Functions_Functions::wp_get_admin_notice(
 			'',
 			array(
 				'type'               => 'error',
@@ -38,7 +38,7 @@ class WP_Admin_Page_Themes_Functions {
 				<# } else { #>
 					<span class="auto-update-time hidden">
 				<# } #>
-				<br />' . wp_get_auto_update_message( 'theme' ) . '</span>
+				<br />' . WP_Admin_Update_Functions::wp_get_auto_update_message( 'theme' ) . '</span>
 			<# } #>
 			' . $notice . '
 		</div>

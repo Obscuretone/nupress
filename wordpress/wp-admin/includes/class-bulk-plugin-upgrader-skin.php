@@ -73,17 +73,17 @@ class Bulk_Plugin_Upgrader_Skin extends Bulk_Upgrader_Skin {
 		$update_actions = array(
 			'plugins_page' => sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				self_admin_url( 'plugins.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'plugins.php' ),
 				__( 'Go to Plugins page' )
 			),
 			'updates_page' => sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				self_admin_url( 'update-core.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
 				__( 'Go to WordPress Updates page' )
 			),
 		);
 
-		if ( ! current_user_can( 'activate_plugins' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
 			unset( $update_actions['plugins_page'] );
 		}
 

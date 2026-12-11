@@ -49,7 +49,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 			'title'     => '',
 			'overwrite' => '',
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->type      = $args['type'];
 		$this->url       = $args['url'];
@@ -117,41 +117,41 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 		$stylesheet = $this->upgrader->result['destination_name'];
 		$template   = $theme_info->get_template();
 
-		$activate_link = add_query_arg(
+		$activate_link = WP_Functions_Functions::add_query_arg(
 			array(
 				'action'     => 'activate',
 				'template'   => urlencode( $template ),
 				'stylesheet' => urlencode( $stylesheet ),
 			),
-			admin_url( 'themes.php' )
+			WP_Link_Template_Functions::admin_url( 'themes.php' )
 		);
-		$activate_link = wp_nonce_url( $activate_link, 'switch-theme_' . $stylesheet );
+		$activate_link = WP_Functions_Functions::wp_nonce_url( $activate_link, 'switch-theme_' . $stylesheet );
 
 		$install_actions = array();
 
-		if ( current_user_can( 'edit_theme_options' ) && ( $theme_info->is_block_theme() || current_user_can( 'customize' ) ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) && ( $theme_info->is_block_theme() || WP_Capabilities_Functions::current_user_can( 'customize' ) ) ) {
 			if ( $theme_info->is_block_theme() ) {
-				$customize_url = add_query_arg(
+				$customize_url = WP_Functions_Functions::add_query_arg(
 					array(
 						'wp_theme_preview' => urlencode( $stylesheet ),
-						'return'           => urlencode( admin_url( 'web' === $this->type ? 'theme-install.php' : 'themes.php' ) ),
+						'return'           => urlencode( WP_Link_Template_Functions::admin_url( 'web' === $this->type ? 'theme-install.php' : 'themes.php' ) ),
 					),
-					admin_url( 'site-editor.php' )
+					WP_Link_Template_Functions::admin_url( 'site-editor.php' )
 				);
 			} else {
-				$customize_url = add_query_arg(
+				$customize_url = WP_Functions_Functions::add_query_arg(
 					array(
 						'theme'  => urlencode( $stylesheet ),
-						'return' => urlencode( admin_url( 'web' === $this->type ? 'theme-install.php' : 'themes.php' ) ),
+						'return' => urlencode( WP_Link_Template_Functions::admin_url( 'web' === $this->type ? 'theme-install.php' : 'themes.php' ) ),
 					),
-					admin_url( 'customize.php' )
+					WP_Link_Template_Functions::admin_url( 'customize.php' )
 				);
 			}
 
 			$install_actions['preview'] = sprintf(
 				'<a href="%s" class="hide-if-no-customize load-customize">' .
 				'<span aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
-				esc_url( $customize_url ),
+				WP_Formatting_Functions::esc_url( $customize_url ),
 				__( 'Live Preview' ),
 				/* translators: Hidden accessibility text. %s: Theme name. */
 				sprintf( __( 'Live Preview &#8220;%s&#8221;' ), $name )
@@ -161,16 +161,16 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 		$install_actions['activate'] = sprintf(
 			'<a href="%s" class="activatelink">' .
 			'<span aria-hidden="true">%s</span><span class="screen-reader-text">%s</span></a>',
-			esc_url( $activate_link ),
+			WP_Formatting_Functions::esc_url( $activate_link ),
 			_x( 'Activate', 'theme' ),
 			/* translators: Hidden accessibility text. %s: Theme name. */
 			sprintf( _x( 'Activate &#8220;%s&#8221;', 'theme' ), $name )
 		);
 
-		if ( is_network_admin() && current_user_can( 'manage_network_themes' ) ) {
+		if ( WP_Load_Functions::is_network_admin() && WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
 			$install_actions['network_enable'] = sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				esc_url( wp_nonce_url( 'themes.php?action=enable&amp;theme=' . urlencode( $stylesheet ), 'enable-theme_' . $stylesheet ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( 'themes.php?action=enable&amp;theme=' . urlencode( $stylesheet ), 'enable-theme_' . $stylesheet ) ),
 				__( 'Network Enable' )
 			);
 		}
@@ -178,20 +178,20 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 		if ( 'web' === $this->type ) {
 			$install_actions['themes_page'] = sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				self_admin_url( 'theme-install.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'theme-install.php' ),
 				__( 'Go to Theme Installer' )
 			);
-		} elseif ( current_user_can( 'switch_themes' ) || current_user_can( 'edit_theme_options' ) ) {
+		} elseif ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) || WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			$install_actions['themes_page'] = sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				self_admin_url( 'themes.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'themes.php' ),
 				__( 'Go to Themes page' )
 			);
 		}
 
-		if ( ! $this->result || is_wp_error( $this->result ) || is_network_admin() || ! current_user_can( 'switch_themes' ) ) {
+		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) || WP_Load_Functions::is_network_admin() || ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 			unset( $install_actions['activate'], $install_actions['preview'] );
-		} elseif ( get_option( 'template' ) === $stylesheet ) {
+		} elseif ( WP_Option_Functions::get_option( 'template' ) === $stylesheet ) {
 			unset( $install_actions['activate'] );
 		}
 
@@ -219,7 +219,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 	 * @return bool Whether the theme can be overwritten and HTML was outputted.
 	 */
 	private function do_overwrite() {
-		if ( 'upload' !== $this->type || ! is_wp_error( $this->result ) || 'folder_exists' !== $this->result->get_error_code() ) {
+		if ( 'upload' !== $this->type || ! WP_Load_Functions::is_wp_error( $this->result ) || 'folder_exists' !== $this->result->get_error_code() ) {
 			return false;
 		}
 
@@ -227,7 +227,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 		$folder = rtrim( $folder, '/' );
 
 		$current_theme_data = false;
-		$all_themes         = wp_get_themes( array( 'errors' => null ) );
+		$all_themes         = WP_Theme_Functions::wp_get_themes( array( 'errors' => null ) );
 
 		foreach ( $all_themes as $theme ) {
 			$stylesheet_dir = wp_normalize_path( $theme->get_stylesheet_directory() );
@@ -248,7 +248,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 		echo '<h2 class="update-from-upload-heading">' . esc_html__( 'This theme is already installed.' ) . '</h2>';
 
 		// Check errors for active theme.
-		if ( is_wp_error( $current_theme_data->errors() ) ) {
+		if ( WP_Load_Functions::is_wp_error( $current_theme_data->errors() ) ) {
 			$this->feedback( 'current_theme_has_errors', $current_theme_data->errors()->get_error_message() );
 		}
 
@@ -294,9 +294,9 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 				$new_value     .= ' ' . __( '(not found)' );
 			}
 
-			$table .= '<tr><td class="name-label">' . $label . '</td><td>' . wp_strip_all_tags( $old_value ) . '</td>';
+			$table .= '<tr><td class="name-label">' . $label . '</td><td>' . WP_Formatting_Functions::wp_strip_all_tags( $old_value ) . '</td>';
 			$table .= ( $diff_field || $diff_version || $invalid_parent ) ? '<td class="warning">' : '<td>';
-			$table .= wp_strip_all_tags( $new_value ) . '</td></tr>';
+			$table .= WP_Formatting_Functions::wp_strip_all_tags( $new_value ) . '</td></tr>';
 		}
 
 		$table .= '</tbody></table>';
@@ -321,7 +321,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 		$requires_php = $new_theme_data['RequiresPHP'] ?? null;
 		$requires_wp  = $new_theme_data['RequiresWP'] ?? null;
 
-		if ( ! is_php_version_compatible( $requires_php ) ) {
+		if ( ! WP_Functions_Functions::is_php_version_compatible( $requires_php ) ) {
 			$error = sprintf(
 				/* translators: 1: Current PHP version, 2: Version required by the uploaded theme. */
 				__( 'The PHP version on your server is %1$s, however the uploaded theme requires %2$s.' ),
@@ -329,19 +329,19 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 				$requires_php
 			);
 
-			$blocked_message .= '<li>' . esc_html( $error ) . '</li>';
+			$blocked_message .= '<li>' . WP_Formatting_Functions::esc_html( $error ) . '</li>';
 			$can_update       = false;
 		}
 
-		if ( ! is_wp_version_compatible( $requires_wp ) ) {
+		if ( ! WP_Functions_Functions::is_wp_version_compatible( $requires_wp ) ) {
 			$error = sprintf(
 				/* translators: 1: Current WordPress version, 2: Version required by the uploaded theme. */
 				__( 'Your WordPress version is %1$s, however the uploaded theme requires %2$s.' ),
-				esc_html( wp_get_wp_version() ),
+				WP_Formatting_Functions::esc_html( WP_Functions_Functions::wp_get_wp_version() ),
 				$requires_wp
 			);
 
-			$blocked_message .= '<li>' . esc_html( $error ) . '</li>';
+			$blocked_message .= '<li>' . WP_Formatting_Functions::esc_html( $error ) . '</li>';
 			$can_update       = false;
 		}
 
@@ -368,18 +368,18 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 
 			$install_actions['overwrite_theme'] = sprintf(
 				'<a class="button button-primary update-from-upload-overwrite" href="%s" target="_parent">%s</a>',
-				wp_nonce_url( add_query_arg( 'overwrite', $overwrite, $this->url ), 'theme-upload' ),
+				WP_Functions_Functions::wp_nonce_url( WP_Functions_Functions::add_query_arg( 'overwrite', $overwrite, $this->url ), 'theme-upload' ),
 				_x( 'Replace installed with uploaded', 'theme' )
 			);
 		} else {
 			echo $blocked_message;
 		}
 
-		$cancel_url = add_query_arg( 'action', 'upload-theme-cancel-overwrite', $this->url );
+		$cancel_url = WP_Functions_Functions::add_query_arg( 'action', 'upload-theme-cancel-overwrite', $this->url );
 
 		$install_actions['themes_page'] = sprintf(
 			'<a class="button" href="%s" target="_parent">%s</a>',
-			wp_nonce_url( $cancel_url, 'theme-upload-cancel-overwrite' ),
+			WP_Functions_Functions::wp_nonce_url( $cancel_url, 'theme-upload-cancel-overwrite' ),
 			__( 'Cancel and go back' )
 		);
 

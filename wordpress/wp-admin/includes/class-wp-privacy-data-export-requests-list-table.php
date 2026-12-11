@@ -48,9 +48,9 @@ class WP_Privacy_Data_Export_Requests_List_Table extends WP_Privacy_Requests_Tab
 		$nonce           = wp_create_nonce( 'wp-privacy-export-personal-data-' . $request_id );
 
 		$download_data_markup = '<span class="export-personal-data" ' .
-			'data-exporters-count="' . esc_attr( $exporters_count ) . '" ' .
-			'data-request-id="' . esc_attr( $request_id ) . '" ' .
-			'data-nonce="' . esc_attr( $nonce ) .
+			'data-exporters-count="' . WP_Formatting_Functions::esc_attr( $exporters_count ) . '" ' .
+			'data-request-id="' . WP_Formatting_Functions::esc_attr( $request_id ) . '" ' .
+			'data-nonce="' . WP_Formatting_Functions::esc_attr( $nonce ) .
 			'">';
 
 		$download_data_markup .= '<span class="export-personal-data-idle"><button type="button" class="button-link export-personal-data-handle">' . __( 'Download personal data' ) . '</button></span>' .
@@ -66,19 +66,19 @@ class WP_Privacy_Data_Export_Requests_List_Table extends WP_Privacy_Requests_Tab
 			$complete_request_markup  = '<span>';
 			$complete_request_markup .= sprintf(
 				'<a href="%s" class="complete-request" aria-label="%s">%s</a>',
-				esc_url(
-					wp_nonce_url(
-						add_query_arg(
+				WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::wp_nonce_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'action'     => 'complete',
 								'request_id' => array( $request_id ),
 							),
-							admin_url( 'export-personal-data.php' )
+							WP_Link_Template_Functions::admin_url( 'export-personal-data.php' )
 						),
 						'bulk-privacy_requests'
 					)
 				),
-				esc_attr(
+				WP_Formatting_Functions::esc_attr(
 					sprintf(
 						/* translators: %s: Request email. */
 						__( 'Mark export request for &#8220;%s&#8221; as completed.' ),
@@ -94,7 +94,7 @@ class WP_Privacy_Data_Export_Requests_List_Table extends WP_Privacy_Requests_Tab
 			$row_actions['complete-request'] = $complete_request_markup;
 		}
 
-		return sprintf( '<a href="%1$s">%2$s</a> %3$s', esc_url( 'mailto:' . $item->email ), esc_html( $item->email ), $this->row_actions( $row_actions ) );
+		return sprintf( '<a href="%1$s">%2$s</a> %3$s', WP_Formatting_Functions::esc_url( 'mailto:' . $item->email ), WP_Formatting_Functions::esc_html( $item->email ), $this->row_actions( $row_actions ) );
 	}
 
 	/**
@@ -120,9 +120,9 @@ class WP_Privacy_Data_Export_Requests_List_Table extends WP_Privacy_Requests_Tab
 
 				echo '<div class="export-personal-data" ' .
 					'data-send-as-email="1" ' .
-					'data-exporters-count="' . esc_attr( $exporters_count ) . '" ' .
-					'data-request-id="' . esc_attr( $request_id ) . '" ' .
-					'data-nonce="' . esc_attr( $nonce ) .
+					'data-exporters-count="' . WP_Formatting_Functions::esc_attr( $exporters_count ) . '" ' .
+					'data-request-id="' . WP_Formatting_Functions::esc_attr( $request_id ) . '" ' .
+					'data-nonce="' . WP_Formatting_Functions::esc_attr( $nonce ) .
 					'">';
 
 				?>
@@ -138,14 +138,14 @@ class WP_Privacy_Data_Export_Requests_List_Table extends WP_Privacy_Requests_Tab
 				echo '<button type="submit" class="button-link" name="privacy_action_email_retry[' . $item->ID . ']" id="privacy_action_email_retry[' . $item->ID . ']">' . __( 'Retry' ) . '</button>';
 				break;
 			case 'request-completed':
-				echo '<a href="' . esc_url(
-					wp_nonce_url(
-						add_query_arg(
+				echo '<a href="' . WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::wp_nonce_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'action'     => 'delete',
 								'request_id' => array( $item->ID ),
 							),
-							admin_url( 'export-personal-data.php' )
+							WP_Link_Template_Functions::admin_url( 'export-personal-data.php' )
 						),
 						'bulk-privacy_requests'
 					)

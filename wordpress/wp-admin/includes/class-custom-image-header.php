@@ -67,12 +67,12 @@ class Custom_Image_Header {
 		$this->admin_header_callback    = $admin_header_callback;
 		$this->admin_image_div_callback = $admin_image_div_callback;
 
-		add_action( 'admin_menu', array( $this, 'init' ) );
+		WP_Plugin_Functions::add_action( 'admin_menu', array( $this, 'init' ) );
 
-		add_action( 'customize_save_after', array( $this, 'customize_set_last_used' ) );
-		add_action( 'wp_ajax_custom-header-crop', array( $this, 'ajax_header_crop' ) );
-		add_action( 'wp_ajax_custom-header-add', array( $this, 'ajax_header_add' ) );
-		add_action( 'wp_ajax_custom-header-remove', array( $this, 'ajax_header_remove' ) );
+		WP_Plugin_Functions::add_action( 'customize_save_after', array( $this, 'customize_set_last_used' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_custom-header-crop', array( $this, 'ajax_header_crop' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_custom-header-add', array( $this, 'ajax_header_add' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_custom-header-remove', array( $this, 'ajax_header_remove' ) );
 	}
 
 	/**
@@ -81,7 +81,7 @@ class Custom_Image_Header {
 	 * @since 2.1.0
 	 */
 	public function init() {
-		$page = add_theme_page(
+		$page = WP_Admin_Plugin_Functions::add_theme_page(
 			_x( 'Header', 'custom image header' ),
 			_x( 'Header', 'custom image header' ),
 			'edit_theme_options',
@@ -93,14 +93,14 @@ class Custom_Image_Header {
 			return;
 		}
 
-		add_action( "admin_print_scripts-{$page}", array( $this, 'js_includes' ) );
-		add_action( "admin_print_styles-{$page}", array( $this, 'css_includes' ) );
-		add_action( "admin_head-{$page}", array( $this, 'help' ) );
-		add_action( "admin_head-{$page}", array( $this, 'take_action' ), 50 );
-		add_action( "admin_head-{$page}", array( $this, 'js' ), 50 );
+		WP_Plugin_Functions::add_action( "admin_print_scripts-{$page}", array( $this, 'js_includes' ) );
+		WP_Plugin_Functions::add_action( "admin_print_styles-{$page}", array( $this, 'css_includes' ) );
+		WP_Plugin_Functions::add_action( "admin_head-{$page}", array( $this, 'help' ) );
+		WP_Plugin_Functions::add_action( "admin_head-{$page}", array( $this, 'take_action' ), 50 );
+		WP_Plugin_Functions::add_action( "admin_head-{$page}", array( $this, 'js' ), 50 );
 
 		if ( $this->admin_header_callback ) {
-			add_action( "admin_head-{$page}", $this->admin_header_callback, 51 );
+			WP_Plugin_Functions::add_action( "admin_head-{$page}", $this->admin_header_callback, 51 );
 		}
 	}
 
@@ -110,7 +110,7 @@ class Custom_Image_Header {
 	 * @since 3.0.0
 	 */
 	public function help() {
-		get_current_screen()->add_help_tab(
+		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'overview',
 				'title'   => __( 'Overview' ),
@@ -120,7 +120,7 @@ class Custom_Image_Header {
 			)
 		);
 
-		get_current_screen()->add_help_tab(
+		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'set-header-image',
 				'title'   => __( 'Header Image' ),
@@ -132,7 +132,7 @@ class Custom_Image_Header {
 			)
 		);
 
-		get_current_screen()->add_help_tab(
+		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'set-header-text',
 				'title'   => __( 'Header Text' ),
@@ -140,7 +140,7 @@ class Custom_Image_Header {
 					'<p>' . sprintf(
 						/* translators: %s: URL to General Settings screen. */
 						__( 'For most themes, the header text is your Site Title and Tagline, as defined in the <a href="%s">General Settings</a> section.' ),
-						admin_url( 'options-general.php' )
+						WP_Link_Template_Functions::admin_url( 'options-general.php' )
 					) .
 					'</p>' .
 					'<p>' . __( 'In the Header Text section of this page, you can choose whether to display this text or hide it. You can also choose a color for the text by clicking the Select Color button and either typing in a legitimate HTML hex value, e.g. &#8220;#ff0000&#8221; for red, or by choosing a color using the color picker.' ) . '</p>' .
@@ -148,7 +148,7 @@ class Custom_Image_Header {
 			)
 		);
 
-		get_current_screen()->set_help_sidebar(
+		WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 			'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 			'<p>' . __( '<a href="https://codex.wordpress.org/Appearance_Header_Screen">Documentation on Custom Header</a>' ) . '</p>' .
 			'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -187,13 +187,13 @@ class Custom_Image_Header {
 		$step = $this->step();
 
 		if ( ( 1 === $step || 3 === $step ) ) {
-			wp_enqueue_media();
-			wp_enqueue_script( 'custom-header' );
-			if ( current_theme_supports( 'custom-header', 'header-text' ) ) {
-				wp_enqueue_script( 'wp-color-picker' );
+			WP_Media_Functions::wp_enqueue_media();
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'custom-header' );
+			if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'header-text' ) ) {
+				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-color-picker' );
 			}
 		} elseif ( 2 === $step ) {
-			wp_enqueue_script( 'imgareaselect' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'imgareaselect' );
 		}
 	}
 
@@ -205,10 +205,10 @@ class Custom_Image_Header {
 	public function css_includes() {
 		$step = $this->step();
 
-		if ( ( 1 === $step || 3 === $step ) && current_theme_supports( 'custom-header', 'header-text' ) ) {
-			wp_enqueue_style( 'wp-color-picker' );
+		if ( ( 1 === $step || 3 === $step ) && WP_Theme_Functions::current_theme_supports( 'custom-header', 'header-text' ) ) {
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-color-picker' );
 		} elseif ( 2 === $step ) {
-			wp_enqueue_style( 'imgareaselect' );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'imgareaselect' );
 		}
 	}
 
@@ -218,7 +218,7 @@ class Custom_Image_Header {
 	 * @since 2.6.0
 	 */
 	public function take_action() {
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return;
 		}
 
@@ -247,7 +247,7 @@ class Custom_Image_Header {
 		if ( isset( $_POST['text-color'] ) && ! isset( $_POST['display-header-text'] ) ) {
 			check_admin_referer( 'custom-header-options', '_wpnonce-custom-header-options' );
 
-			set_theme_mod( 'header_textcolor', 'blank' );
+			WP_Theme_Functions::set_theme_mod( 'header_textcolor', 'blank' );
 		} elseif ( isset( $_POST['text-color'] ) ) {
 			check_admin_referer( 'custom-header-options', '_wpnonce-custom-header-options' );
 
@@ -256,9 +256,9 @@ class Custom_Image_Header {
 			$color = preg_replace( '/[^0-9a-fA-F]/', '', $_POST['text-color'] );
 
 			if ( strlen( $color ) === 6 || strlen( $color ) === 3 ) {
-				set_theme_mod( 'header_textcolor', $color );
+				WP_Theme_Functions::set_theme_mod( 'header_textcolor', $color );
 			} elseif ( ! $color ) {
-				set_theme_mod( 'header_textcolor', 'blank' );
+				WP_Theme_Functions::set_theme_mod( 'header_textcolor', 'blank' );
 			}
 		}
 
@@ -290,8 +290,8 @@ class Custom_Image_Header {
 		}
 
 		$this->default_headers    = $_wp_default_headers;
-		$template_directory_uri   = get_template_directory_uri();
-		$stylesheet_directory_uri = get_stylesheet_directory_uri();
+		$template_directory_uri   = WP_Theme_Functions::get_template_directory_uri();
+		$stylesheet_directory_uri = WP_Theme_Functions::get_stylesheet_directory_uri();
 
 		foreach ( array_keys( $this->default_headers ) as $header ) {
 			$this->default_headers[ $header ]['url'] = sprintf(
@@ -323,13 +323,13 @@ class Custom_Image_Header {
 		if ( 'default' === $type ) {
 			$headers = $this->default_headers;
 		} else {
-			$headers = get_uploaded_header_images();
+			$headers = WP_Theme_Functions::get_uploaded_header_images();
 			$type    = 'uploaded';
 		}
 
 		if ( 1 < count( $headers ) ) {
 			echo '<div class="random-header">';
-			echo '<label><input name="default-header" type="radio" value="random-' . $type . '-image"' . checked( is_random_header_image( $type ), true, false ) . ' />';
+			echo '<label><input name="default-header" type="radio" value="random-' . $type . '-image"' . WP_General_Template_Functions::checked( WP_Theme_Functions::is_random_header_image( $type ), true, false ) . ' />';
 			_e( '<strong>Random:</strong> Show a different image on each page.' );
 			echo '</label>';
 			echo '</div>';
@@ -343,12 +343,12 @@ class Custom_Image_Header {
 			$header_alt_text  = empty( $header['alt_text'] ) ? '' : $header['alt_text'];
 
 			echo '<div class="default-header">';
-			echo '<label><input name="default-header" type="radio" value="' . esc_attr( $header_key ) . '" ' . checked( $header_url, get_theme_mod( 'header_image' ), false ) . ' />';
+			echo '<label><input name="default-header" type="radio" value="' . WP_Formatting_Functions::esc_attr( $header_key ) . '" ' . WP_General_Template_Functions::checked( $header_url, WP_Theme_Functions::get_theme_mod( 'header_image' ), false ) . ' />';
 			$width = '';
 			if ( ! empty( $header['attachment_id'] ) ) {
 				$width = ' width="230"';
 			}
-			echo '<img src="' . esc_url( set_url_scheme( $header_thumbnail ) ) . '" alt="' . esc_attr( $header_alt_text ) . '"' . $width . ' /></label>';
+			echo '<img src="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::set_url_scheme( $header_thumbnail ) ) . '" alt="' . WP_Formatting_Functions::esc_attr( $header_alt_text ) . '"' . $width . ' /></label>';
 			echo '</div>';
 		}
 
@@ -363,7 +363,7 @@ class Custom_Image_Header {
 	public function js() {
 		$step = $this->step();
 
-		if ( ( 1 === $step || 3 === $step ) && current_theme_supports( 'custom-header', 'header-text' ) ) {
+		if ( ( 1 === $step || 3 === $step ) && WP_Theme_Functions::current_theme_supports( 'custom-header', 'header-text' ) ) {
 			$this->js_1();
 		} elseif ( 2 === $step ) {
 			$this->js_2();
@@ -377,8 +377,8 @@ class Custom_Image_Header {
 	 */
 	public function js_1() {
 		$default_color = '';
-		if ( current_theme_supports( 'custom-header', 'default-text-color' ) ) {
-			$default_color = get_theme_support( 'custom-header', 'default-text-color' );
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'default-text-color' ) ) {
+			$default_color = WP_Theme_Functions::get_theme_support( 'custom-header', 'default-text-color' );
 			if ( $default_color && ! str_contains( $default_color, '#' ) ) {
 				$default_color = '#' . $default_color;
 			}
@@ -386,7 +386,7 @@ class Custom_Image_Header {
 		?>
 <script>
 (function($){
-	var default_color = '<?php echo esc_js( $default_color ); ?>',
+	var default_color = '<?php echo WP_Formatting_Functions::esc_js( $default_color ); ?>',
 		header_text_fields;
 
 	function pickColor(color) {
@@ -422,7 +422,7 @@ class Custom_Image_Header {
 			}
 		});
 		$('#display-header-text').click( toggle_text );
-		<?php if ( ! display_header_text() ) : ?>
+		<?php if ( ! WP_Theme_Functions::display_header_text() ) : ?>
 		toggle_text();
 		<?php endif; ?>
 	} );
@@ -448,8 +448,8 @@ class Custom_Image_Header {
 	}
 
 	jQuery( function() {
-		var xinit = <?php echo absint( get_theme_support( 'custom-header', 'width' ) ); ?>;
-		var yinit = <?php echo absint( get_theme_support( 'custom-header', 'height' ) ); ?>;
+		var xinit = <?php echo WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) ); ?>;
+		var yinit = <?php echo WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ) ); ?>;
 		var ratio = xinit / yinit;
 		var ximg = jQuery('img#upload').width();
 		var yimg = jQuery('img#upload').height();
@@ -473,21 +473,21 @@ class Custom_Image_Header {
 			x2: xinit,
 			y2: yinit,
 			<?php
-			if ( ! current_theme_supports( 'custom-header', 'flex-height' )
-				&& ! current_theme_supports( 'custom-header', 'flex-width' )
+			if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' )
+				&& ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' )
 			) {
 				?>
 			aspectRatio: xinit + ':' + yinit,
 				<?php
 			}
-			if ( ! current_theme_supports( 'custom-header', 'flex-height' ) ) {
+			if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' ) ) {
 				?>
-			maxHeight: <?php echo get_theme_support( 'custom-header', 'height' ); ?>,
+			maxHeight: <?php echo WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ); ?>,
 				<?php
 			}
-			if ( ! current_theme_supports( 'custom-header', 'flex-width' ) ) {
+			if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' ) ) {
 				?>
-			maxWidth: <?php echo get_theme_support( 'custom-header', 'width' ); ?>,
+			maxWidth: <?php echo WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ); ?>,
 				<?php
 			}
 			?>
@@ -520,13 +520,13 @@ class Custom_Image_Header {
 <h1><?php _e( 'Custom Header' ); ?></h1>
 
 		<?php
-		if ( current_user_can( 'customize' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 			$message = sprintf(
 				/* translators: %s: URL to header image configuration in Customizer. */
 				__( 'You can now manage and live-preview Custom Header in the <a href="%s">Customizer</a>.' ),
-				admin_url( 'customize.php?autofocus[control]=header_image' )
+				WP_Link_Template_Functions::admin_url( 'customize.php?autofocus[control]=header_image' )
 			);
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$message,
 				array(
 					'type'               => 'info',
@@ -539,9 +539,9 @@ class Custom_Image_Header {
 			$updated_message = sprintf(
 				/* translators: %s: Home URL. */
 				__( 'Header updated. <a href="%s">Visit your site</a> to see how it looks.' ),
-				esc_url( home_url( '/' ) )
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url( '/' ) )
 			);
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$updated_message,
 				array(
 					'id'                 => 'message',
@@ -556,7 +556,7 @@ class Custom_Image_Header {
 <table class="form-table" role="presentation">
 <tbody>
 
-		<?php if ( get_custom_header() || display_header_text() ) : ?>
+		<?php if ( WP_Theme_Functions::get_custom_header() || WP_Theme_Functions::display_header_text() ) : ?>
 <tr>
 <th scope="row"><?php echo esc_html_x( 'Preview', 'noun' ); ?></th>
 <td>
@@ -564,11 +564,11 @@ class Custom_Image_Header {
 			if ( $this->admin_image_div_callback ) {
 				call_user_func( $this->admin_image_div_callback );
 			} else {
-				$custom_header = get_custom_header();
-				$header_image  = get_header_image();
+				$custom_header = WP_Theme_Functions::get_custom_header();
+				$header_image  = WP_Theme_Functions::get_header_image();
 
 				if ( $header_image ) {
-					$header_image_style = 'background-image:url(' . esc_url( $header_image ) . ');';
+					$header_image_style = 'background-image:url(' . WP_Formatting_Functions::esc_url( $header_image ) . ');';
 				} else {
 					$header_image_style = '';
 				}
@@ -580,114 +580,114 @@ class Custom_Image_Header {
 					$header_image_style .= 'height:' . $custom_header->height . 'px;';
 				}
 				?>
-	<div id="headimg" style="<?php echo esc_attr( $header_image_style ); ?>">
+	<div id="headimg" style="<?php echo WP_Formatting_Functions::esc_attr( $header_image_style ); ?>">
 				<?php
-				if ( display_header_text() ) {
-					$style = ' style="color:#' . get_header_textcolor() . ';"';
+				if ( WP_Theme_Functions::display_header_text() ) {
+					$style = ' style="color:#' . WP_Theme_Functions::get_header_textcolor() . ';"';
 				} else {
 					$style = ' style="display:none;"';
 				}
 				?>
-		<h1><a id="name" class="displaying-header-text" <?php echo $style; ?> onclick="return false;" href="<?php bloginfo( 'url' ); ?>" tabindex="-1"><?php bloginfo( 'name' ); ?></a></h1>
-		<div id="desc" class="displaying-header-text" <?php echo $style; ?>><?php bloginfo( 'description' ); ?></div>
+		<h1><a id="name" class="displaying-header-text" <?php echo $style; ?> onclick="return false;" href="<?php WP_General_Template_Functions::bloginfo( 'url' ); ?>" tabindex="-1"><?php WP_General_Template_Functions::bloginfo( 'name' ); ?></a></h1>
+		<div id="desc" class="displaying-header-text" <?php echo $style; ?>><?php WP_General_Template_Functions::bloginfo( 'description' ); ?></div>
 	</div>
 			<?php } ?>
 </td>
 </tr>
 		<?php endif; ?>
 
-		<?php if ( current_user_can( 'upload_files' ) && current_theme_supports( 'custom-header', 'uploads' ) ) : ?>
+		<?php if ( WP_Capabilities_Functions::current_user_can( 'upload_files' ) && WP_Theme_Functions::current_theme_supports( 'custom-header', 'uploads' ) ) : ?>
 <tr>
 <th scope="row"><?php _e( 'Select Image' ); ?></th>
 <td>
 	<p><?php _e( 'You can select an image to be shown at the top of your site by uploading from your computer or choosing from your media library. After selecting an image you will be able to crop it.' ); ?><br />
 			<?php
-			if ( ! current_theme_supports( 'custom-header', 'flex-height' )
-				&& ! current_theme_supports( 'custom-header', 'flex-width' )
+			if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' )
+				&& ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' )
 			) {
 				printf(
 					/* translators: 1: Image width in pixels, 2: Image height in pixels. */
 					__( 'Images of exactly <strong>%1$d &times; %2$d pixels</strong> will be used as-is.' ) . '<br />',
-					get_theme_support( 'custom-header', 'width' ),
-					get_theme_support( 'custom-header', 'height' )
+					WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ),
+					WP_Theme_Functions::get_theme_support( 'custom-header', 'height' )
 				);
-			} elseif ( current_theme_supports( 'custom-header', 'flex-height' ) ) {
-				if ( ! current_theme_supports( 'custom-header', 'flex-width' ) ) {
+			} elseif ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' ) ) {
+				if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' ) ) {
 					printf(
 						/* translators: %s: Size in pixels. */
 						__( 'Images should be at least %s wide.' ) . ' ',
 						sprintf(
 							/* translators: %d: Custom header width. */
 							'<strong>' . __( '%d pixels' ) . '</strong>',
-							get_theme_support( 'custom-header', 'width' )
+							WP_Theme_Functions::get_theme_support( 'custom-header', 'width' )
 						)
 					);
 				}
-			} elseif ( current_theme_supports( 'custom-header', 'flex-width' ) ) {
-				if ( ! current_theme_supports( 'custom-header', 'flex-height' ) ) {
+			} elseif ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' ) ) {
+				if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' ) ) {
 					printf(
 						/* translators: %s: Size in pixels. */
 						__( 'Images should be at least %s tall.' ) . ' ',
 						sprintf(
 							/* translators: %d: Custom header height. */
 							'<strong>' . __( '%d pixels' ) . '</strong>',
-							get_theme_support( 'custom-header', 'height' )
+							WP_Theme_Functions::get_theme_support( 'custom-header', 'height' )
 						)
 					);
 				}
 			}
 
-			if ( current_theme_supports( 'custom-header', 'flex-height' )
-				|| current_theme_supports( 'custom-header', 'flex-width' )
+			if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' )
+				|| WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' )
 			) {
-				if ( current_theme_supports( 'custom-header', 'width' ) ) {
+				if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'width' ) ) {
 					printf(
 						/* translators: %s: Size in pixels. */
 						__( 'Suggested width is %s.' ) . ' ',
 						sprintf(
 							/* translators: %d: Custom header width. */
 							'<strong>' . __( '%d pixels' ) . '</strong>',
-							get_theme_support( 'custom-header', 'width' )
+							WP_Theme_Functions::get_theme_support( 'custom-header', 'width' )
 						)
 					);
 				}
 
-				if ( current_theme_supports( 'custom-header', 'height' ) ) {
+				if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'height' ) ) {
 					printf(
 						/* translators: %s: Size in pixels. */
 						__( 'Suggested height is %s.' ) . ' ',
 						sprintf(
 							/* translators: %d: Custom header height. */
 							'<strong>' . __( '%d pixels' ) . '</strong>',
-							get_theme_support( 'custom-header', 'height' )
+							WP_Theme_Functions::get_theme_support( 'custom-header', 'height' )
 						)
 					);
 				}
 			}
 			?>
 	</p>
-	<form enctype="multipart/form-data" id="upload-form" class="wp-upload-form" method="post" action="<?php echo esc_url( add_query_arg( 'step', 2 ) ); ?>">
+	<form enctype="multipart/form-data" id="upload-form" class="wp-upload-form" method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'step', 2 ) ); ?>">
 	<p>
 		<label for="upload"><?php _e( 'Choose an image from your computer:' ); ?></label><br />
 		<input type="file" id="upload" name="import" />
 		<input type="hidden" name="action" value="save" />
-			<?php wp_nonce_field( 'custom-header-upload', '_wpnonce-custom-header-upload' ); ?>
-			<?php submit_button( _x( 'Upload', 'verb' ), '', 'submit', false ); ?>
+			<?php WP_Functions_Functions::wp_nonce_field( 'custom-header-upload', '_wpnonce-custom-header-upload' ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( _x( 'Upload', 'verb' ), '', 'submit', false ); ?>
 	</p>
 			<?php
-			$modal_update_href = add_query_arg(
+			$modal_update_href = WP_Functions_Functions::add_query_arg(
 				array(
 					'page'                          => 'custom-header',
 					'step'                          => 2,
 					'_wpnonce-custom-header-upload' => wp_create_nonce( 'custom-header-upload' ),
 				),
-				admin_url( 'themes.php' )
+				WP_Link_Template_Functions::admin_url( 'themes.php' )
 			);
 			?>
 	<p>
 		<label for="choose-from-library-link"><?php _e( 'Or choose an image from your media library:' ); ?></label><br />
 		<button id="choose-from-library-link" class="button"
-			data-update-link="<?php echo esc_url( $modal_update_href ); ?>"
+			data-update-link="<?php echo WP_Formatting_Functions::esc_url( $modal_update_href ); ?>"
 			data-choose="<?php esc_attr_e( 'Choose a Custom Header' ); ?>"
 			data-update="<?php esc_attr_e( 'Set as header' ); ?>"><?php _e( 'Choose Image' ); ?></button>
 	</p>
@@ -698,11 +698,11 @@ class Custom_Image_Header {
 </tbody>
 </table>
 
-<form method="post" action="<?php echo esc_url( add_query_arg( 'step', 1 ) ); ?>">
-		<?php submit_button( null, 'screen-reader-text', 'save-header-options', false ); ?>
+<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'step', 1 ) ); ?>">
+		<?php WP_Admin_Template_Functions::submit_button( null, 'screen-reader-text', 'save-header-options', false ); ?>
 <table class="form-table" role="presentation">
 <tbody>
-		<?php if ( get_uploaded_header_images() ) : ?>
+		<?php if ( WP_Theme_Functions::get_uploaded_header_images() ) : ?>
 <tr>
 <th scope="row"><?php _e( 'Uploaded Images' ); ?></th>
 <td>
@@ -719,7 +719,7 @@ class Custom_Image_Header {
 <tr>
 <th scope="row"><?php _e( 'Default Images' ); ?></th>
 <td>
-			<?php if ( current_theme_supports( 'custom-header', 'uploads' ) ) : ?>
+			<?php if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'uploads' ) ) : ?>
 	<p><?php _e( 'If you do not want to upload your own image, you can use one of these cool headers, or show a random one.' ); ?></p>
 	<?php else : ?>
 	<p><?php _e( 'You can use one of these cool headers or show a random one on each page.' ); ?></p>
@@ -731,38 +731,38 @@ class Custom_Image_Header {
 </tr>
 			<?php
 	endif;
-		if ( get_header_image() ) :
+		if ( WP_Theme_Functions::get_header_image() ) :
 			?>
 <tr>
 <th scope="row"><?php _e( 'Remove Image' ); ?></th>
 <td>
 	<p><?php _e( 'This will remove the header image. You will not be able to restore any customizations.' ); ?></p>
-			<?php submit_button( __( 'Remove Header Image' ), '', 'removeheader', false ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Remove Header Image' ), '', 'removeheader', false ); ?>
 </td>
 </tr>
 			<?php
 	endif;
 
 		$default_image = sprintf(
-			get_theme_support( 'custom-header', 'default-image' ),
-			get_template_directory_uri(),
-			get_stylesheet_directory_uri()
+			WP_Theme_Functions::get_theme_support( 'custom-header', 'default-image' ),
+			WP_Theme_Functions::get_template_directory_uri(),
+			WP_Theme_Functions::get_stylesheet_directory_uri()
 		);
 
-		if ( $default_image && get_header_image() !== $default_image ) :
+		if ( $default_image && WP_Theme_Functions::get_header_image() !== $default_image ) :
 			?>
 <tr>
 <th scope="row"><?php _e( 'Reset Image' ); ?></th>
 <td>
 	<p><?php _e( 'This will restore the original header image. You will not be able to restore any customizations.' ); ?></p>
-			<?php submit_button( __( 'Restore Original Header Image' ), '', 'resetheader', false ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Restore Original Header Image' ), '', 'resetheader', false ); ?>
 </td>
 </tr>
 	<?php endif; ?>
 </tbody>
 </table>
 
-		<?php if ( current_theme_supports( 'custom-header', 'header-text' ) ) : ?>
+		<?php if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'header-text' ) ) : ?>
 
 <h2><?php _e( 'Header Text' ); ?></h2>
 
@@ -772,7 +772,7 @@ class Custom_Image_Header {
 <th scope="row"><?php _e( 'Header Text' ); ?></th>
 <td>
 	<p>
-	<label><input type="checkbox" name="display-header-text" id="display-header-text"<?php checked( display_header_text() ); ?> /> <?php _e( 'Show header text with your image.' ); ?></label>
+	<label><input type="checkbox" name="display-header-text" id="display-header-text"<?php WP_General_Template_Functions::checked( WP_Theme_Functions::display_header_text() ); ?> /> <?php _e( 'Show header text with your image.' ); ?></label>
 	</p>
 </td>
 </tr>
@@ -783,24 +783,24 @@ class Custom_Image_Header {
 	<p>
 			<?php
 			$default_color = '';
-			if ( current_theme_supports( 'custom-header', 'default-text-color' ) ) {
-				$default_color = get_theme_support( 'custom-header', 'default-text-color' );
+			if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'default-text-color' ) ) {
+				$default_color = WP_Theme_Functions::get_theme_support( 'custom-header', 'default-text-color' );
 				if ( $default_color && ! str_contains( $default_color, '#' ) ) {
 					$default_color = '#' . $default_color;
 				}
 			}
 
-			$default_color_attr = $default_color ? ' data-default-color="' . esc_attr( $default_color ) . '"' : '';
+			$default_color_attr = $default_color ? ' data-default-color="' . WP_Formatting_Functions::esc_attr( $default_color ) . '"' : '';
 
-			$header_textcolor = display_header_text() ? get_header_textcolor() : get_theme_support( 'custom-header', 'default-text-color' );
+			$header_textcolor = WP_Theme_Functions::display_header_text() ? WP_Theme_Functions::get_header_textcolor() : WP_Theme_Functions::get_theme_support( 'custom-header', 'default-text-color' );
 			if ( $header_textcolor && ! str_contains( $header_textcolor, '#' ) ) {
 				$header_textcolor = '#' . $header_textcolor;
 			}
 
-			echo '<input type="text" name="text-color" id="text-color" value="' . esc_attr( $header_textcolor ) . '"' . $default_color_attr . ' />';
+			echo '<input type="text" name="text-color" id="text-color" value="' . WP_Formatting_Functions::esc_attr( $header_textcolor ) . '"' . $default_color_attr . ' />';
 			if ( $default_color ) {
 				/* translators: %s: Default text color. */
-				echo ' <span class="description hide-if-js">' . sprintf( _x( 'Default: %s', 'color' ), esc_html( $default_color ) ) . '</span>';
+				echo ' <span class="description hide-if-js">' . sprintf( _x( 'Default: %s', 'color' ), WP_Formatting_Functions::esc_html( $default_color ) ) . '</span>';
 			}
 			?>
 	</p>
@@ -818,10 +818,10 @@ endif;
 		 */
 		do_action( 'custom_header_options' );
 
-		wp_nonce_field( 'custom-header-options', '_wpnonce-custom-header-options' );
+		WP_Functions_Functions::wp_nonce_field( 'custom-header-options', '_wpnonce-custom-header-options' );
 		?>
 
-		<?php submit_button( null, 'primary', 'save-header-options' ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( null, 'primary', 'save-header-options' ); ?>
 </form>
 </div>
 
@@ -836,8 +836,8 @@ endif;
 	public function step_2() {
 		check_admin_referer( 'custom-header-upload', '_wpnonce-custom-header-upload' );
 
-		if ( ! current_theme_supports( 'custom-header', 'uploads' ) ) {
-			wp_die(
+		if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'uploads' ) ) {
+			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'An error occurred while processing your header image.' ) . '</h1>' .
 				'<p>' . __( 'The active theme does not support uploading a custom header image. Please ensure your theme supports custom headers and try again.' ) . '</p>',
 				403
@@ -845,9 +845,9 @@ endif;
 		}
 
 		if ( empty( $_POST ) && isset( $_GET['file'] ) ) {
-			$attachment_id = absint( $_GET['file'] );
-			$file          = get_attached_file( $attachment_id, true );
-			$url           = wp_get_attachment_image_src( $attachment_id, 'full' );
+			$attachment_id = WP_Load_Functions::absint( $_GET['file'] );
+			$file          = WP_Post_Functions::get_attached_file( $attachment_id, true );
+			$url           = WP_Media_Functions::wp_get_attachment_image_src( $attachment_id, 'full' );
 			$url           = $url[0];
 		} else {
 			$data          = $this->step_2_manage_upload();
@@ -857,9 +857,9 @@ endif;
 		}
 
 		if ( file_exists( $file ) ) {
-			list( $width, $height, $type, $attr ) = wp_getimagesize( $file );
+			list( $width, $height, $type, $attr ) = WP_Media_Functions::wp_getimagesize( $file );
 		} else {
-			$data   = wp_get_attachment_metadata( $attachment_id );
+			$data   = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
 			$height = isset( $data['height'] ) ? (int) $data['height'] : 0;
 			$width  = isset( $data['width'] ) ? (int) $data['width'] : 0;
 			unset( $data );
@@ -868,25 +868,25 @@ endif;
 		$max_width = 0;
 
 		// For flex, limit size of image displayed to 1500px unless theme says otherwise.
-		if ( current_theme_supports( 'custom-header', 'flex-width' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' ) ) {
 			$max_width = 1500;
 		}
 
-		if ( current_theme_supports( 'custom-header', 'max-width' ) ) {
-			$max_width = max( $max_width, get_theme_support( 'custom-header', 'max-width' ) );
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'max-width' ) ) {
+			$max_width = max( $max_width, WP_Theme_Functions::get_theme_support( 'custom-header', 'max-width' ) );
 		}
 
-		$max_width = max( $max_width, get_theme_support( 'custom-header', 'width' ) );
+		$max_width = max( $max_width, WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) );
 
 		// If flexible height isn't supported and the image is the exact right size.
-		if ( ! current_theme_supports( 'custom-header', 'flex-height' )
-			&& ! current_theme_supports( 'custom-header', 'flex-width' )
-			&& (int) get_theme_support( 'custom-header', 'width' ) === $width
-			&& (int) get_theme_support( 'custom-header', 'height' ) === $height
+		if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' )
+			&& ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' )
+			&& (int) WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) === $width
+			&& (int) WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ) === $height
 		) {
 			// Add the metadata.
 			if ( file_exists( $file ) ) {
-				wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $file ) );
+				WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, WP_Admin_Image_Functions::wp_generate_attachment_metadata( $attachment_id, $file ) );
 			}
 
 			$this->set_header_image( compact( 'url', 'attachment_id', 'width', 'height' ) );
@@ -907,7 +907,7 @@ endif;
 		} elseif ( $width > $max_width ) {
 			$oitar = $width / $max_width;
 
-			$image = wp_crop_image(
+			$image = WP_Admin_Image_Functions::wp_crop_image(
 				$attachment_id,
 				0,
 				0,
@@ -916,17 +916,17 @@ endif;
 				$max_width,
 				$height / $oitar,
 				false,
-				str_replace( wp_basename( $file ), 'midsize-' . wp_basename( $file ), $file )
+				str_replace( WP_Formatting_Functions::wp_basename( $file ), 'midsize-' . WP_Formatting_Functions::wp_basename( $file ), $file )
 			);
 
-			if ( ! $image || is_wp_error( $image ) ) {
-				wp_die( __( 'Image could not be processed. Please go back and try again.' ), __( 'Image Processing Error' ) );
+			if ( ! $image || WP_Load_Functions::is_wp_error( $image ) ) {
+				WP_Functions_Functions::wp_die( __( 'Image could not be processed. Please go back and try again.' ), __( 'Image Processing Error' ) );
 			}
 
 			/** This filter is documented in wp-admin/includes/class-custom-image-header.php */
 			$image = apply_filters( 'wp_create_file_in_uploads', $image, $attachment_id ); // For replication.
 
-			$url    = str_replace( wp_basename( $url ), wp_basename( $image ), $url );
+			$url    = str_replace( WP_Formatting_Functions::wp_basename( $url ), WP_Formatting_Functions::wp_basename( $image ), $url );
 			$width  = $width / $oitar;
 			$height = $height / $oitar;
 		} else {
@@ -937,33 +937,33 @@ endif;
 <div class="wrap">
 <h1><?php _e( 'Crop Header Image' ); ?></h1>
 
-<form method="post" action="<?php echo esc_url( add_query_arg( 'step', 3 ) ); ?>">
+<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'step', 3 ) ); ?>">
 	<p class="hide-if-no-js"><?php _e( 'Choose the part of the image you want to use as your header.' ); ?></p>
 	<p class="hide-if-js"><strong><?php _e( 'You need JavaScript to choose a part of the image.' ); ?></strong></p>
 
 	<div id="crop_image" style="position: relative">
-		<img src="<?php echo esc_url( $url ); ?>" id="upload" width="<?php echo esc_attr( $width ); ?>" height="<?php echo esc_attr( $height ); ?>" alt="" />
+		<img src="<?php echo WP_Formatting_Functions::esc_url( $url ); ?>" id="upload" width="<?php echo WP_Formatting_Functions::esc_attr( $width ); ?>" height="<?php echo WP_Formatting_Functions::esc_attr( $height ); ?>" alt="" />
 	</div>
 
 	<input type="hidden" name="x1" id="x1" value="0" />
 	<input type="hidden" name="y1" id="y1" value="0" />
-	<input type="hidden" name="width" id="width" value="<?php echo esc_attr( $width ); ?>" />
-	<input type="hidden" name="height" id="height" value="<?php echo esc_attr( $height ); ?>" />
-	<input type="hidden" name="attachment_id" id="attachment_id" value="<?php echo esc_attr( $attachment_id ); ?>" />
-	<input type="hidden" name="oitar" id="oitar" value="<?php echo esc_attr( $oitar ); ?>" />
+	<input type="hidden" name="width" id="width" value="<?php echo WP_Formatting_Functions::esc_attr( $width ); ?>" />
+	<input type="hidden" name="height" id="height" value="<?php echo WP_Formatting_Functions::esc_attr( $height ); ?>" />
+	<input type="hidden" name="attachment_id" id="attachment_id" value="<?php echo WP_Formatting_Functions::esc_attr( $attachment_id ); ?>" />
+	<input type="hidden" name="oitar" id="oitar" value="<?php echo WP_Formatting_Functions::esc_attr( $oitar ); ?>" />
 		<?php if ( empty( $_POST ) && isset( $_GET['file'] ) ) { ?>
 	<input type="hidden" name="create-new-attachment" value="true" />
 	<?php } ?>
-		<?php wp_nonce_field( 'custom-header-crop-image' ); ?>
+		<?php WP_Functions_Functions::wp_nonce_field( 'custom-header-crop-image' ); ?>
 
 	<p class="submit">
-		<?php submit_button( __( 'Crop and Publish' ), 'primary', 'submit', false ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Crop and Publish' ), 'primary', 'submit', false ); ?>
 		<?php
 		if ( 1 === $oitar
-			&& ( current_theme_supports( 'custom-header', 'flex-height' )
-				|| current_theme_supports( 'custom-header', 'flex-width' ) )
+			&& ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' )
+				|| WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' ) )
 		) {
-			submit_button( __( 'Skip Cropping, Publish Image as Is' ), '', 'skip-cropping', false );
+			WP_Admin_Template_Functions::submit_button( __( 'Skip Cropping, Publish Image as Is' ), '', 'skip-cropping', false );
 		}
 		?>
 	</p>
@@ -982,22 +982,22 @@ endif;
 		$overrides = array( 'test_form' => false );
 
 		$uploaded_file = $_FILES['import'];
-		$wp_filetype   = wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'] );
+		$wp_filetype   = WP_Functions_Functions::wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'] );
 
-		if ( ! wp_match_mime_types( 'image', $wp_filetype['type'] ) ) {
-			wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
+		if ( ! WP_Post_Functions::wp_match_mime_types( 'image', $wp_filetype['type'] ) ) {
+			WP_Functions_Functions::wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
 		}
 
-		$file = wp_handle_upload( $uploaded_file, $overrides );
+		$file = WP_Admin_File_Functions::wp_handle_upload( $uploaded_file, $overrides );
 
 		if ( isset( $file['error'] ) ) {
-			wp_die( $file['error'], __( 'Image Upload Error' ) );
+			WP_Functions_Functions::wp_die( $file['error'], __( 'Image Upload Error' ) );
 		}
 
 		$url      = $file['url'];
 		$type     = $file['type'];
 		$file     = $file['file'];
-		$filename = wp_basename( $file );
+		$filename = WP_Formatting_Functions::wp_basename( $file );
 
 		// Construct the attachment array.
 		$attachment = array(
@@ -1009,7 +1009,7 @@ endif;
 		);
 
 		// Save the data.
-		$attachment_id = wp_insert_attachment( $attachment, $file );
+		$attachment_id = WP_Post_Functions::wp_insert_attachment( $attachment, $file );
 
 		return compact( 'attachment_id', 'file', 'filename', 'url', 'type' );
 	}
@@ -1024,8 +1024,8 @@ endif;
 	public function step_3() {
 		check_admin_referer( 'custom-header-crop-image' );
 
-		if ( ! current_theme_supports( 'custom-header', 'uploads' ) ) {
-			wp_die(
+		if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'uploads' ) ) {
+			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'An error occurred while processing your header image.' ) . '</h1>' .
 				'<p>' . __( 'The active theme does not support uploading a custom header image. Please ensure your theme supports custom headers and try again.' ) . '</p>',
 				403
@@ -1033,10 +1033,10 @@ endif;
 		}
 
 		if ( ! empty( $_POST['skip-cropping'] )
-			&& ! current_theme_supports( 'custom-header', 'flex-height' )
-			&& ! current_theme_supports( 'custom-header', 'flex-width' )
+			&& ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' )
+			&& ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' )
 		) {
-			wp_die(
+			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'An error occurred while processing your header image.' ) . '</h1>' .
 				'<p>' . __( 'The active theme does not support a flexible sized header image.' ) . '</p>',
 				403
@@ -1050,8 +1050,8 @@ endif;
 			$_POST['height'] = $_POST['height'] * $_POST['oitar'];
 		}
 
-		$attachment_id = absint( $_POST['attachment_id'] );
-		$original      = get_attached_file( $attachment_id );
+		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
+		$original      = WP_Post_Functions::get_attached_file( $attachment_id );
 
 		$dimensions = $this->get_header_dimensions(
 			array(
@@ -1063,7 +1063,7 @@ endif;
 		$width      = $dimensions['dst_width'];
 
 		if ( empty( $_POST['skip-cropping'] ) ) {
-			$cropped = wp_crop_image(
+			$cropped = WP_Admin_Image_Functions::wp_crop_image(
 				$attachment_id,
 				(int) $_POST['x1'],
 				(int) $_POST['y1'],
@@ -1073,19 +1073,19 @@ endif;
 				$height
 			);
 		} elseif ( ! empty( $_POST['create-new-attachment'] ) ) {
-			$cropped = _copy_image_file( $attachment_id );
+			$cropped = WP_Admin_Image_Functions::_copy_image_file( $attachment_id );
 		} else {
-			$cropped = get_attached_file( $attachment_id );
+			$cropped = WP_Post_Functions::get_attached_file( $attachment_id );
 		}
 
-		if ( ! $cropped || is_wp_error( $cropped ) ) {
-			wp_die( __( 'Image could not be processed. Please go back and try again.' ), __( 'Image Processing Error' ) );
+		if ( ! $cropped || WP_Load_Functions::is_wp_error( $cropped ) ) {
+			WP_Functions_Functions::wp_die( __( 'Image could not be processed. Please go back and try again.' ), __( 'Image Processing Error' ) );
 		}
 
 		/** This filter is documented in wp-admin/includes/class-custom-image-header.php */
 		$cropped = apply_filters( 'wp_create_file_in_uploads', $cropped, $attachment_id ); // For replication.
 
-		$attachment = wp_copy_parent_attachment_properties( $cropped, $attachment_id, 'custom-header' );
+		$attachment = WP_Admin_Image_Functions::wp_copy_parent_attachment_properties( $cropped, $attachment_id, 'custom-header' );
 
 		if ( ! empty( $_POST['create-new-attachment'] ) ) {
 			unset( $attachment['ID'] );
@@ -1094,17 +1094,17 @@ endif;
 		// Update the attachment.
 		$attachment_id = $this->insert_attachment( $attachment, $cropped );
 
-		$url = wp_get_attachment_url( $attachment_id );
+		$url = WP_Post_Functions::wp_get_attachment_url( $attachment_id );
 		$this->set_header_image( compact( 'url', 'attachment_id', 'width', 'height' ) );
 
 		// Cleanup.
-		$medium = str_replace( wp_basename( $original ), 'midsize-' . wp_basename( $original ), $original );
+		$medium = str_replace( WP_Formatting_Functions::wp_basename( $original ), 'midsize-' . WP_Formatting_Functions::wp_basename( $original ), $original );
 		if ( file_exists( $medium ) ) {
-			wp_delete_file( $medium );
+			WP_Functions_Functions::wp_delete_file( $medium );
 		}
 
 		if ( empty( $_POST['create-new-attachment'] ) && empty( $_POST['skip-cropping'] ) ) {
-			wp_delete_file( $original );
+			WP_Functions_Functions::wp_delete_file( $original );
 		}
 
 		return $this->finished();
@@ -1126,8 +1126,8 @@ endif;
 	 * @since 2.1.0
 	 */
 	public function admin_page() {
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
-			wp_die( __( 'Sorry, you are not allowed to customize headers.' ) );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to customize headers.' ) );
 		}
 
 		$step = $this->step();
@@ -1186,32 +1186,32 @@ endif;
 				return;
 			}
 
-			$choice['url'] = sanitize_url( $choice['url'] );
+			$choice['url'] = WP_Formatting_Functions::sanitize_url( $choice['url'] );
 
 			$header_image_data = (object) array(
 				'attachment_id' => $choice['attachment_id'],
 				'url'           => $choice['url'],
 				'thumbnail_url' => $choice['url'],
-				'height'        => absint( $choice['height'] ),
-				'width'         => absint( $choice['width'] ),
+				'height'        => WP_Load_Functions::absint( $choice['height'] ),
+				'width'         => WP_Load_Functions::absint( $choice['width'] ),
 			);
 
-			update_post_meta( $choice['attachment_id'], '_wp_attachment_is_custom_header', get_stylesheet() );
+			WP_Post_Functions::update_post_meta( $choice['attachment_id'], '_wp_attachment_is_custom_header', WP_Theme_Functions::get_stylesheet() );
 
-			set_theme_mod( 'header_image', $choice['url'] );
-			set_theme_mod( 'header_image_data', $header_image_data );
+			WP_Theme_Functions::set_theme_mod( 'header_image', $choice['url'] );
+			WP_Theme_Functions::set_theme_mod( 'header_image_data', $header_image_data );
 
 			return;
 		}
 
 		if ( in_array( $choice, array( 'remove-header', 'random-default-image', 'random-uploaded-image' ), true ) ) {
-			set_theme_mod( 'header_image', $choice );
-			remove_theme_mod( 'header_image_data' );
+			WP_Theme_Functions::set_theme_mod( 'header_image', $choice );
+			WP_Theme_Functions::remove_theme_mod( 'header_image_data' );
 
 			return;
 		}
 
-		$uploaded = get_uploaded_header_images();
+		$uploaded = WP_Theme_Functions::get_uploaded_header_images();
 
 		if ( $uploaded && isset( $uploaded[ $choice ] ) ) {
 			$header_image_data = $uploaded[ $choice ];
@@ -1224,14 +1224,14 @@ endif;
 			}
 		}
 
-		$header_image_data['url'] = sanitize_url( $header_image_data['url'] );
+		$header_image_data['url'] = WP_Formatting_Functions::sanitize_url( $header_image_data['url'] );
 
 		if ( isset( $header_image_data['thumbnail_url'] ) ) {
-			$header_image_data['thumbnail_url'] = sanitize_url( $header_image_data['thumbnail_url'] );
+			$header_image_data['thumbnail_url'] = WP_Formatting_Functions::sanitize_url( $header_image_data['thumbnail_url'] );
 		}
 
-		set_theme_mod( 'header_image', $header_image_data['url'] );
-		set_theme_mod( 'header_image_data', $header_image_data );
+		WP_Theme_Functions::set_theme_mod( 'header_image', $header_image_data['url'] );
+		WP_Theme_Functions::set_theme_mod( 'header_image_data', $header_image_data );
 	}
 
 	/**
@@ -1252,14 +1252,14 @@ endif;
 	 */
 	final public function reset_header_image() {
 		$this->process_default_headers();
-		$default = get_theme_support( 'custom-header', 'default-image' );
+		$default = WP_Theme_Functions::get_theme_support( 'custom-header', 'default-image' );
 
 		if ( ! $default ) {
 			$this->remove_header_image();
 			return;
 		}
 
-		$default = sprintf( $default, get_template_directory_uri(), get_stylesheet_directory_uri() );
+		$default = sprintf( $default, WP_Theme_Functions::get_template_directory_uri(), WP_Theme_Functions::get_stylesheet_directory_uri() );
 
 		$default_data = array();
 		foreach ( $this->default_headers as $header => $details ) {
@@ -1269,8 +1269,8 @@ endif;
 			}
 		}
 
-		set_theme_mod( 'header_image', $default );
-		set_theme_mod( 'header_image_data', (object) $default_data );
+		WP_Theme_Functions::set_theme_mod( 'header_image', $default );
+		WP_Theme_Functions::set_theme_mod( 'header_image_data', (object) $default_data );
 	}
 
 	/**
@@ -1283,13 +1283,13 @@ endif;
 	 */
 	final public function get_header_dimensions( $dimensions ) {
 		$max_width       = 0;
-		$width           = absint( $dimensions['width'] );
-		$height          = absint( $dimensions['height'] );
-		$theme_height    = get_theme_support( 'custom-header', 'height' );
-		$theme_width     = get_theme_support( 'custom-header', 'width' );
-		$has_flex_width  = current_theme_supports( 'custom-header', 'flex-width' );
-		$has_flex_height = current_theme_supports( 'custom-header', 'flex-height' );
-		$has_max_width   = current_theme_supports( 'custom-header', 'max-width' );
+		$width           = WP_Load_Functions::absint( $dimensions['width'] );
+		$height          = WP_Load_Functions::absint( $dimensions['height'] );
+		$theme_height    = WP_Theme_Functions::get_theme_support( 'custom-header', 'height' );
+		$theme_width     = WP_Theme_Functions::get_theme_support( 'custom-header', 'width' );
+		$has_flex_width  = WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' );
+		$has_flex_height = WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' );
+		$has_max_width   = WP_Theme_Functions::current_theme_supports( 'custom-header', 'max-width' );
 		$dst             = array(
 			'dst_height' => null,
 			'dst_width'  => null,
@@ -1301,12 +1301,12 @@ endif;
 		}
 
 		if ( $has_max_width ) {
-			$max_width = max( $max_width, get_theme_support( 'custom-header', 'max-width' ) );
+			$max_width = max( $max_width, WP_Theme_Functions::get_theme_support( 'custom-header', 'max-width' ) );
 		}
 		$max_width = max( $max_width, $theme_width );
 
 		if ( $has_flex_height && ( ! $has_flex_width || $width > $max_width ) ) {
-			$dst['dst_height'] = absint( $height * ( $max_width / $width ) );
+			$dst['dst_height'] = WP_Load_Functions::absint( $height * ( $max_width / $width ) );
 		} elseif ( $has_flex_height && $has_flex_width ) {
 			$dst['dst_height'] = $height;
 		} else {
@@ -1314,7 +1314,7 @@ endif;
 		}
 
 		if ( $has_flex_width && ( ! $has_flex_height || $width > $max_width ) ) {
-			$dst['dst_width'] = absint( $width * ( $max_width / $width ) );
+			$dst['dst_width'] = WP_Load_Functions::absint( $width * ( $max_width / $width ) );
 		} elseif ( $has_flex_width && $has_flex_height ) {
 			$dst['dst_width'] = $width;
 		} else {
@@ -1335,17 +1335,17 @@ endif;
 	 * @return array An array with attachment object data.
 	 */
 	final public function create_attachment_object( $cropped, $parent_attachment_id ) {
-		_deprecated_function( __METHOD__, '6.5.0', 'wp_copy_parent_attachment_properties()' );
-		$parent     = get_post( $parent_attachment_id );
-		$parent_url = wp_get_attachment_url( $parent->ID );
-		$url        = str_replace( wp_basename( $parent_url ), wp_basename( $cropped ), $parent_url );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.5.0', 'wp_copy_parent_attachment_properties()' );
+		$parent     = WP_Post_Functions::get_post( $parent_attachment_id );
+		$parent_url = WP_Post_Functions::wp_get_attachment_url( $parent->ID );
+		$url        = str_replace( WP_Formatting_Functions::wp_basename( $parent_url ), WP_Formatting_Functions::wp_basename( $cropped ), $parent_url );
 
-		$size       = wp_getimagesize( $cropped );
+		$size       = WP_Media_Functions::wp_getimagesize( $cropped );
 		$image_type = ( $size ) ? $size['mime'] : 'image/jpeg';
 
 		$attachment = array(
 			'ID'             => $parent_attachment_id,
-			'post_title'     => wp_basename( $cropped ),
+			'post_title'     => WP_Formatting_Functions::wp_basename( $cropped ),
 			'post_mime_type' => $image_type,
 			'guid'           => $url,
 			'context'        => 'custom-header',
@@ -1368,8 +1368,8 @@ endif;
 		$parent_id = $attachment['post_parent'] ?? null;
 		unset( $attachment['post_parent'] );
 
-		$attachment_id = wp_insert_attachment( $attachment, $cropped );
-		$metadata      = wp_generate_attachment_metadata( $attachment_id, $cropped );
+		$attachment_id = WP_Post_Functions::wp_insert_attachment( $attachment, $cropped );
+		$metadata      = WP_Admin_Image_Functions::wp_generate_attachment_metadata( $attachment_id, $cropped );
 
 		// If this is a crop, save the original attachment ID as metadata.
 		if ( $parent_id ) {
@@ -1387,7 +1387,7 @@ endif;
 		 */
 		$metadata = apply_filters( 'wp_header_image_attachment_metadata', $metadata );
 
-		wp_update_attachment_metadata( $attachment_id, $metadata );
+		WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $metadata );
 
 		return $attachment_id;
 	}
@@ -1403,12 +1403,12 @@ endif;
 	public function ajax_header_crop() {
 		check_ajax_referer( 'image_editor-' . $_POST['id'], 'nonce' );
 
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
-			wp_send_json_error();
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		if ( ! current_theme_supports( 'custom-header', 'uploads' ) ) {
-			wp_send_json_error();
+		if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'uploads' ) ) {
+			WP_Functions_Functions::wp_send_json_error();
 		}
 
 		$crop_details = $_POST['cropDetails'];
@@ -1420,9 +1420,9 @@ endif;
 			)
 		);
 
-		$attachment_id = absint( $_POST['id'] );
+		$attachment_id = WP_Load_Functions::absint( $_POST['id'] );
 
-		$cropped = wp_crop_image(
+		$cropped = WP_Admin_Image_Functions::wp_crop_image(
 			$attachment_id,
 			(int) $crop_details['x1'],
 			(int) $crop_details['y1'],
@@ -1432,14 +1432,14 @@ endif;
 			(int) $dimensions['dst_height']
 		);
 
-		if ( ! $cropped || is_wp_error( $cropped ) ) {
-			wp_send_json_error( array( 'message' => __( 'Image could not be processed. Please go back and try again.' ) ) );
+		if ( ! $cropped || WP_Load_Functions::is_wp_error( $cropped ) ) {
+			WP_Functions_Functions::wp_send_json_error( array( 'message' => __( 'Image could not be processed. Please go back and try again.' ) ) );
 		}
 
 		/** This filter is documented in wp-admin/includes/class-custom-image-header.php */
 		$cropped = apply_filters( 'wp_create_file_in_uploads', $cropped, $attachment_id ); // For replication.
 
-		$attachment = wp_copy_parent_attachment_properties( $cropped, $attachment_id, 'custom-header' );
+		$attachment = WP_Admin_Image_Functions::wp_copy_parent_attachment_properties( $cropped, $attachment_id, 'custom-header' );
 
 		$previous = $this->get_previous_crop( $attachment );
 
@@ -1452,12 +1452,12 @@ endif;
 		$new_attachment_id = $this->insert_attachment( $attachment, $cropped );
 
 		$attachment['attachment_id'] = $new_attachment_id;
-		$attachment['url']           = wp_get_attachment_url( $new_attachment_id );
+		$attachment['url']           = WP_Post_Functions::wp_get_attachment_url( $new_attachment_id );
 
 		$attachment['width']  = $dimensions['dst_width'];
 		$attachment['height'] = $dimensions['dst_height'];
 
-		wp_send_json_success( $attachment );
+		WP_Functions_Functions::wp_send_json_success( $attachment );
 	}
 
 	/**
@@ -1474,20 +1474,20 @@ endif;
 	public function ajax_header_add() {
 		check_ajax_referer( 'header-add', 'nonce' );
 
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
-			wp_send_json_error();
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$attachment_id = absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
 		if ( $attachment_id < 1 ) {
-			wp_send_json_error();
+			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$key = '_wp_attachment_custom_header_last_used_' . get_stylesheet();
-		update_post_meta( $attachment_id, $key, time() );
-		update_post_meta( $attachment_id, '_wp_attachment_is_custom_header', get_stylesheet() );
+		$key = '_wp_attachment_custom_header_last_used_' . WP_Theme_Functions::get_stylesheet();
+		WP_Post_Functions::update_post_meta( $attachment_id, $key, time() );
+		WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_is_custom_header', WP_Theme_Functions::get_stylesheet() );
 
-		wp_send_json_success();
+		WP_Functions_Functions::wp_send_json_success();
 	}
 
 	/**
@@ -1504,20 +1504,20 @@ endif;
 	public function ajax_header_remove() {
 		check_ajax_referer( 'header-remove', 'nonce' );
 
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
-			wp_send_json_error();
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$attachment_id = absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
 		if ( $attachment_id < 1 ) {
-			wp_send_json_error();
+			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$key = '_wp_attachment_custom_header_last_used_' . get_stylesheet();
-		delete_post_meta( $attachment_id, $key );
-		delete_post_meta( $attachment_id, '_wp_attachment_is_custom_header', get_stylesheet() );
+		$key = '_wp_attachment_custom_header_last_used_' . WP_Theme_Functions::get_stylesheet();
+		WP_Post_Functions::delete_post_meta( $attachment_id, $key );
+		WP_Post_Functions::delete_post_meta( $attachment_id, '_wp_attachment_is_custom_header', WP_Theme_Functions::get_stylesheet() );
 
-		wp_send_json_success();
+		WP_Functions_Functions::wp_send_json_success();
 	}
 
 	/**
@@ -1542,8 +1542,8 @@ endif;
 		}
 
 		$attachment_id = $data['attachment_id'];
-		$key           = '_wp_attachment_custom_header_last_used_' . get_stylesheet();
-		update_post_meta( $attachment_id, $key, time() );
+		$key           = '_wp_attachment_custom_header_last_used_' . WP_Theme_Functions::get_stylesheet();
+		WP_Post_Functions::update_post_meta( $attachment_id, $key, time() );
 	}
 
 	/**
@@ -1557,13 +1557,13 @@ endif;
 		$this->process_default_headers();
 
 		// Get the default image if there is one.
-		$default = get_theme_support( 'custom-header', 'default-image' );
+		$default = WP_Theme_Functions::get_theme_support( 'custom-header', 'default-image' );
 
 		if ( ! $default ) { // If not, easy peasy.
 			return $this->default_headers;
 		}
 
-		$default = sprintf( $default, get_template_directory_uri(), get_stylesheet_directory_uri() );
+		$default = sprintf( $default, WP_Theme_Functions::get_template_directory_uri(), WP_Theme_Functions::get_stylesheet_directory_uri() );
 
 		$already_has_default = false;
 
@@ -1598,13 +1598,13 @@ endif;
 	 * @return array Uploaded header images.
 	 */
 	public function get_uploaded_header_images() {
-		$header_images = get_uploaded_header_images();
-		$timestamp_key = '_wp_attachment_custom_header_last_used_' . get_stylesheet();
+		$header_images = WP_Theme_Functions::get_uploaded_header_images();
+		$timestamp_key = '_wp_attachment_custom_header_last_used_' . WP_Theme_Functions::get_stylesheet();
 		$alt_text_key  = '_wp_attachment_image_alt';
 
 		foreach ( $header_images as &$header_image ) {
-			$header_image['timestamp'] = get_post_meta( $header_image['attachment_id'], $timestamp_key, true );
-			$header_image['alt_text']  = get_post_meta( $header_image['attachment_id'], $alt_text_key, true );
+			$header_image['timestamp'] = WP_Post_Functions::get_post_meta( $header_image['attachment_id'], $timestamp_key, true );
+			$header_image['alt_text']  = WP_Post_Functions::get_post_meta( $header_image['attachment_id'], $alt_text_key, true );
 		}
 
 		return $header_images;

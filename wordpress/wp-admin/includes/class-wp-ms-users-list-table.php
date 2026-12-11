@@ -23,7 +23,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 * @return bool Whether the current user can perform an Ajax action.
 	 */
 	public function ajax_user_can() {
-		return current_user_can( 'manage_network_users' );
+		return WP_Capabilities_Functions::current_user_can( 'manage_network_users' );
 	}
 
 	/**
@@ -37,7 +37,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	public function prepare_items() {
 		global $usersearch, $role;
 
-		$usersearch = isset( $_REQUEST['s'] ) ? wp_unslash( trim( $_REQUEST['s'] ) ) : '';
+		$usersearch = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['s'] ) ) : '';
 
 		$users_per_page = $this->get_items_per_page( 'users_network_per_page' );
 
@@ -53,7 +53,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 			'fields'  => 'all_with_meta',
 		);
 
-		if ( wp_is_large_network( 'users' ) ) {
+		if ( WP_MS_Functions_Functions::wp_is_large_network( 'users' ) ) {
 			$args['search'] = ltrim( $args['search'], '*' );
 		} elseif ( '' !== $args['search'] ) {
 			$args['search'] = trim( $args['search'], '*' );
@@ -61,7 +61,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		}
 
 		if ( 'super' === $role ) {
-			$args['login__in'] = get_super_admins();
+			$args['login__in'] = WP_Capabilities_Functions::get_super_admins();
 		}
 
 		/*
@@ -69,7 +69,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		 * show only the latest users with no paging in order to avoid
 		 * expensive count queries.
 		 */
-		if ( ! $usersearch && wp_is_large_network( 'users' ) ) {
+		if ( ! $usersearch && WP_MS_Functions_Functions::wp_is_large_network( 'users' ) ) {
 			if ( ! isset( $_REQUEST['orderby'] ) ) {
 				$_GET['orderby']     = 'id';
 				$_REQUEST['orderby'] = 'id';
@@ -114,7 +114,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 */
 	protected function get_bulk_actions() {
 		$actions = array();
-		if ( current_user_can( 'delete_users' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
 			$actions['delete'] = __( 'Delete' );
 		}
 		$actions['spam']    = _x( 'Mark as spam', 'user' );
@@ -144,13 +144,13 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	protected function get_views() {
 		global $role;
 
-		$total_users  = get_user_count();
-		$super_admins = get_super_admins();
+		$total_users  = WP_User_Functions::get_user_count();
+		$super_admins = WP_Capabilities_Functions::get_super_admins();
 		$total_admins = count( $super_admins );
 
 		$role_links        = array();
 		$role_links['all'] = array(
-			'url'     => network_admin_url( 'users.php' ),
+			'url'     => WP_Link_Template_Functions::network_admin_url( 'users.php' ),
 			'label'   => sprintf(
 				/* translators: Number of users. */
 				_nx(
@@ -159,13 +159,13 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 					$total_users,
 					'users'
 				),
-				number_format_i18n( $total_users )
+				WP_Functions_Functions::number_format_i18n( $total_users )
 			),
 			'current' => 'super' !== $role,
 		);
 
 		$role_links['super'] = array(
-			'url'     => network_admin_url( 'users.php?role=super' ),
+			'url'     => WP_Link_Template_Functions::network_admin_url( 'users.php?role=super' ),
 			'label'   => sprintf(
 				/* translators: Number of users. */
 				_n(
@@ -173,7 +173,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 					'Super Admins <span class="count">(%s)</span>',
 					$total_admins
 				),
-				number_format_i18n( $total_admins )
+				WP_Functions_Functions::number_format_i18n( $total_admins )
 			),
 			'current' => 'super' === $role,
 		);
@@ -238,16 +238,16 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$user = $item;
 
-		if ( is_super_admin( $user->ID ) ) {
+		if ( WP_Capabilities_Functions::is_super_admin( $user->ID ) ) {
 			return;
 		}
 		?>
-		<input type="checkbox" id="blog_<?php echo $user->ID; ?>" name="allusers[]" value="<?php echo esc_attr( $user->ID ); ?>" />
+		<input type="checkbox" id="blog_<?php echo $user->ID; ?>" name="allusers[]" value="<?php echo WP_Formatting_Functions::esc_attr( $user->ID ); ?>" />
 		<label for="blog_<?php echo $user->ID; ?>">
 			<span class="screen-reader-text">
 			<?php
 			/* translators: Hidden accessibility text. %s: User login. */
-			printf( __( 'Select %s' ), esc_html( $user->user_login ) );
+			printf( __( 'Select %s' ), WP_Formatting_Functions::esc_html( $user->user_login ) );
 			?>
 			</span>
 		</label>
@@ -273,16 +273,16 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 * @param WP_User $user The current WP_User object.
 	 */
 	public function column_username( $user ) {
-		$super_admins = get_super_admins();
+		$super_admins = WP_Capabilities_Functions::get_super_admins();
 		$avatar       = get_avatar( $user->user_email, 32 );
 
 		echo $avatar;
 
-		if ( current_user_can( 'edit_user', $user->ID ) ) {
-			$edit_link = esc_url( add_query_arg( 'wp_http_referer', urlencode( wp_unslash( $_SERVER['REQUEST_URI'] ) ), get_edit_user_link( $user->ID ) ) );
-			$edit      = "<a href=\"{$edit_link}\">" . esc_html( $user->user_login ) . '</a>';
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
+			$edit_link = WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user->ID ) ) );
+			$edit      = "<a href=\"{$edit_link}\">" . WP_Formatting_Functions::esc_html( $user->user_login ) . '</a>';
 		} else {
-			$edit = esc_html( $user->user_login );
+			$edit = WP_Formatting_Functions::esc_html( $user->user_login );
 		}
 
 		?>
@@ -333,7 +333,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 * @param WP_User $user The current WP_User object.
 	 */
 	public function column_email( $user ) {
-		echo "<a href='" . esc_url( "mailto:$user->user_email" ) . "'>$user->user_email</a>";
+		echo "<a href='" . WP_Formatting_Functions::esc_url( "mailto:$user->user_email" ) . "'>$user->user_email</a>";
 	}
 
 	/**
@@ -344,7 +344,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 * @param WP_User $user The current WP_User object.
 	 */
 	public function column_registered( $user ) {
-		echo mysql2date( __( 'Y/m/d g:i:s a' ), $user->user_registered );
+		echo WP_Functions_Functions::mysql2date( __( 'Y/m/d g:i:s a' ), $user->user_registered );
 	}
 
 	/**
@@ -372,13 +372,13 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 * @param WP_User $user The current WP_User object.
 	 */
 	public function column_blogs( $user ) {
-		$blogs = get_blogs_of_user( $user->ID, true );
+		$blogs = WP_User_Functions::get_blogs_of_user( $user->ID, true );
 		if ( ! is_array( $blogs ) ) {
 			return;
 		}
 
 		foreach ( $blogs as $site ) {
-			if ( ! can_edit_network( $site->site_id ) ) {
+			if ( ! WP_Admin_MS_Functions::can_edit_network( $site->site_id ) ) {
 				continue;
 			}
 
@@ -400,16 +400,16 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 
 			if ( is_array( $site_classes ) && ! empty( $site_classes ) ) {
 				$site_classes = array_map( 'sanitize_html_class', array_unique( $site_classes ) );
-				echo '<span class="' . esc_attr( implode( ' ', $site_classes ) ) . '">';
+				echo '<span class="' . WP_Formatting_Functions::esc_attr( implode( ' ', $site_classes ) ) . '">';
 			} else {
 				echo '<span>';
 			}
 
-			echo '<a href="' . esc_url( network_admin_url( 'site-info.php?id=' . $site->userblog_id ) ) . '">' . str_replace( '.' . get_network()->domain, '', $site->domain . $path ) . '</a>';
+			echo '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . $site->userblog_id ) ) . '">' . str_replace( '.' . WP_MS_Network_Functions::get_network()->domain, '', $site->domain . $path ) . '</a>';
 			echo ' <small class="row-actions">';
 
 			$actions         = array();
-			$actions['edit'] = '<a href="' . esc_url( network_admin_url( 'site-info.php?id=' . $site->userblog_id ) ) . '">' . __( 'Edit' ) . '</a>';
+			$actions['edit'] = '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . $site->userblog_id ) ) . '">' . __( 'Edit' ) . '</a>';
 
 			$class = '';
 			if ( 1 === (int) $site->spam ) {
@@ -425,7 +425,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 				$class .= 'site-archived ';
 			}
 
-			$actions['view'] = '<a class="' . $class . '" href="' . esc_url( get_home_url( $site->userblog_id ) ) . '">' . __( 'View' ) . '</a>';
+			$actions['view'] = '<a class="' . $class . '" href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $site->userblog_id ) ) . '">' . __( 'View' ) . '</a>';
 
 			/**
 			 * Filters the action links displayed next the sites a user belongs to
@@ -541,16 +541,16 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$user = $item;
 
-		$super_admins = get_super_admins();
+		$super_admins = WP_Capabilities_Functions::get_super_admins();
 		$actions      = array();
 
-		if ( current_user_can( 'edit_user', $user->ID ) ) {
-			$edit_link       = esc_url( add_query_arg( 'wp_http_referer', urlencode( wp_unslash( $_SERVER['REQUEST_URI'] ) ), get_edit_user_link( $user->ID ) ) );
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
+			$edit_link       = WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user->ID ) ) );
 			$actions['edit'] = '<a href="' . $edit_link . '">' . __( 'Edit' ) . '</a>';
 		}
 
-		if ( current_user_can( 'delete_user', $user->ID ) && ! in_array( $user->user_login, $super_admins, true ) ) {
-			$actions['delete'] = '<a href="' . esc_url( network_admin_url( add_query_arg( '_wp_http_referer', urlencode( wp_unslash( $_SERVER['REQUEST_URI'] ) ), wp_nonce_url( 'users.php', 'deleteuser' ) . '&amp;action=deleteuser&amp;id=' . $user->ID ) ) ) . '" class="delete">' . __( 'Delete' ) . '</a>';
+		if ( WP_Capabilities_Functions::current_user_can( 'delete_user', $user->ID ) && ! in_array( $user->user_login, $super_admins, true ) ) {
+			$actions['delete'] = '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( WP_Functions_Functions::add_query_arg( '_wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Functions_Functions::wp_nonce_url( 'users.php', 'deleteuser' ) . '&amp;action=deleteuser&amp;id=' . $user->ID ) ) ) . '" class="delete">' . __( 'Delete' ) . '</a>';
 		}
 
 		/**

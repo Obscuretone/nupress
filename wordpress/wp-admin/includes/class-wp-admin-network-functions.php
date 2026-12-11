@@ -19,7 +19,7 @@ class WP_Admin_Network_Functions {
 
 	/** @see allow_subdomain_install() */
 	public static function allow_subdomain_install() {
-		$home   = get_option( 'home' );
+		$home   = WP_Option_Functions::get_option( 'home' );
 		$domain = parse_url( $home, PHP_URL_HOST );
 		if ( parse_url( $home, PHP_URL_PATH ) || 'localhost' === $domain || preg_match( '|^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$|', $domain ) ) {
 			return false;
@@ -58,11 +58,11 @@ class WP_Admin_Network_Functions {
 
 	/** @see get_clean_basedomain() */
 	public static function get_clean_basedomain() {
-		$existing_domain = network_domain_check();
+		$existing_domain = WP_Admin_Network_Functions::network_domain_check();
 		if ( $existing_domain ) {
 			return $existing_domain;
 		}
-		$domain = preg_replace( '|https?://|', '', get_option( 'siteurl' ) );
+		$domain = preg_replace( '|https?://|', '', WP_Option_Functions::get_option( 'siteurl' ) );
 		$slash  = strpos( $domain, '/' );
 		if ( $slash ) {
 			$domain = substr( $domain, 0, $slash );
@@ -74,24 +74,24 @@ class WP_Admin_Network_Functions {
 	public static function network_step2( $errors = false ) {
 		global $wpdb, $is_nginx;
 
-		$hostname          = get_clean_basedomain();
-		$slashed_home      = trailingslashit( get_option( 'home' ) );
+		$hostname          = WP_Admin_Network_Functions::get_clean_basedomain();
+		$slashed_home      = WP_Formatting_Functions::trailingslashit( WP_Option_Functions::get_option( 'home' ) );
 		$base              = parse_url( $slashed_home, PHP_URL_PATH );
 		$document_root_fix = str_replace( '\\', '/', realpath( $_SERVER['DOCUMENT_ROOT'] ) );
 		$abspath_fix       = str_replace( '\\', '/', ABSPATH );
-		$home_path         = str_starts_with( $abspath_fix, $document_root_fix ) ? $document_root_fix . $base : get_home_path();
+		$home_path         = str_starts_with( $abspath_fix, $document_root_fix ) ? $document_root_fix . $base : WP_Admin_File_Functions::get_home_path();
 		$wp_siteurl_subdir = preg_replace( '#^' . preg_quote( $home_path, '#' ) . '#', '', $abspath_fix );
-		$rewrite_base      = ! empty( $wp_siteurl_subdir ) ? ltrim( trailingslashit( $wp_siteurl_subdir ), '/' ) : '';
+		$rewrite_base      = ! empty( $wp_siteurl_subdir ) ? ltrim( WP_Formatting_Functions::trailingslashit( $wp_siteurl_subdir ), '/' ) : '';
 
 		$location_of_wp_config = $abspath_fix;
 		if ( ! file_exists( ABSPATH . 'wp-config.php' ) && file_exists( dirname( ABSPATH ) . '/wp-config.php' ) ) {
 			$location_of_wp_config = dirname( $abspath_fix );
 		}
-		$location_of_wp_config = trailingslashit( $location_of_wp_config );
+		$location_of_wp_config = WP_Formatting_Functions::trailingslashit( $location_of_wp_config );
 
 		// Wildcard DNS message.
-		if ( is_wp_error( $errors ) ) {
-			wp_admin_notice(
+		if ( WP_Load_Functions::is_wp_error( $errors ) ) {
+			WP_Functions_Functions::wp_admin_notice(
 				$errors->get_error_message(),
 				array(
 					'additional_classes' => array( 'error' ),
@@ -100,21 +100,21 @@ class WP_Admin_Network_Functions {
 		}
 
 		if ( $_POST ) {
-			if ( allow_subdomain_install() ) {
-				$subdomain_install = allow_subdirectory_install() ? ! empty( $_POST['subdomain_install'] ) : true;
+			if ( WP_Admin_Network_Functions::allow_subdomain_install() ) {
+				$subdomain_install = WP_Admin_Network_Functions::allow_subdirectory_install() ? ! empty( $_POST['subdomain_install'] ) : true;
 			} else {
 				$subdomain_install = false;
 			}
 		} else {
-			if ( is_multisite() ) {
-				$subdomain_install = is_subdomain_install();
+			if ( WP_Load_Functions::is_multisite() ) {
+				$subdomain_install = WP_MS_Load_Functions::is_subdomain_install();
 				?>
 	<p><?php _e( 'The original configuration steps are shown here for reference.' ); ?></p>
 			<?php
 			} else {
 				$subdomain_install = (bool) $wpdb->get_var( "SELECT meta_value FROM $wpdb->sitemeta WHERE site_id = 1 AND meta_key = 'subdomain_install'" );
 
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					'<strong>' . __( 'Warning:' ) . '</strong> ' . __( 'An existing WordPress network was detected.' ),
 					array(
 						'additional_classes' => array( 'error' ),
@@ -130,7 +130,7 @@ class WP_Admin_Network_Functions {
 		$subdir_replacement_01 = $subdomain_install ? '' : '$1';
 		$subdir_replacement_12 = $subdomain_install ? '$1' : '$2';
 
-		if ( $_POST || ! is_multisite() ) {
+		if ( $_POST || ! WP_Load_Functions::is_multisite() ) {
 			?>
 		<h2><?php esc_html_e( 'Enabling the Network' ); ?></h2>
 		<p><?php _e( 'Complete the following steps to enable the features for creating a network of sites.' ); ?></p>
@@ -163,7 +163,7 @@ class WP_Admin_Network_Functions {
 				);
 			}
 
-			wp_admin_notice( $notice_message, $notice_args );
+			WP_Functions_Functions::wp_admin_notice( $notice_message, $notice_args );
 		}
 		?>
 	<ol>
@@ -219,13 +219,13 @@ define( 'BLOG_ID_CURRENT_SITE', 1 );
 
 			if ( ! empty( $keys_salts ) ) {
 				$keys_salts_str = '';
-				$from_api       = wp_remote_get( 'https://api.wordpress.org/secret-key/1.1/salt/' );
-				if ( is_wp_error( $from_api ) ) {
+				$from_api       = WP_HTTP_Functions::wp_remote_get( 'https://api.wordpress.org/secret-key/1.1/salt/' );
+				if ( WP_Load_Functions::is_wp_error( $from_api ) ) {
 					foreach ( $keys_salts as $c => $v ) {
 						$keys_salts_str .= "\ndefine( '$c', '" . wp_generate_password( 64, true, true ) . "' );";
 					}
 				} else {
-					$from_api = explode( "\n", wp_remote_retrieve_body( $from_api ) );
+					$from_api = explode( "\n", WP_HTTP_Functions::wp_remote_retrieve_body( $from_api ) );
 					foreach ( $keys_salts as $c => $v ) {
 						$keys_salts_str .= "\ndefine( '$c', '" . substr( array_shift( $from_api ), 28, 64 ) . "' );";
 					}
@@ -251,13 +251,13 @@ define( 'BLOG_ID_CURRENT_SITE', 1 );
 			<?php _e( 'To make your installation more secure, you should also add:' ); ?>
 		</p>
 		<p class="configuration-rules-label"><label for="network-wpconfig-authentication"><?php _e( 'Network configuration authentication keys' ); ?></label></p>
-		<textarea id="network-wpconfig-authentication" class="code" readonly="readonly" cols="100" rows="<?php echo $num_keys_salts; ?>" aria-describedby="network-wpconfig-authentication-description"><?php echo esc_textarea( $keys_salts_str ); ?></textarea>
+		<textarea id="network-wpconfig-authentication" class="code" readonly="readonly" cols="100" rows="<?php echo $num_keys_salts; ?>" aria-describedby="network-wpconfig-authentication-description"><?php echo WP_Formatting_Functions::esc_textarea( $keys_salts_str ); ?></textarea>
 			<?php
 			}
 			?>
 		</li>
 	<?php
-		if ( iis7_supports_permalinks() ) :
+		if ( WP_Functions_Functions::iis7_supports_permalinks() ) :
 			// IIS doesn't support RewriteBase, all your RewriteBase are belong to us.
 			$iis_subdir_match       = ltrim( $base, '/' ) . $subdir_match;
 			$iis_rewrite_base       = ltrim( $base, '/' ) . $rewrite_base;
@@ -272,7 +272,7 @@ define( 'BLOG_ID_CURRENT_SITE', 1 );
                     <match url="^index\.php$" ignoreCase="false" />
                     <action type="None" />
                 </rule>';
-			if ( is_multisite() && get_site_option( 'ms_files_rewriting' ) ) {
+			if ( WP_Load_Functions::is_multisite() && WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) ) {
 				$web_config_file .= '
                 <rule name="WordPress Rule for Files" stopProcessing="true">
                     <match url="^' . $iis_subdir_match . 'files/(.+)" ignoreCase="false" />
@@ -331,7 +331,7 @@ define( 'BLOG_ID_CURRENT_SITE', 1 );
 					);
 					?>
 			</label></p>
-			<textarea id="network-webconfig-rules" class="code" readonly="readonly" cols="100" rows="20" aria-describedby="network-webconfig-rules-description"><?php echo esc_textarea( $web_config_file ); ?></textarea>
+			<textarea id="network-webconfig-rules" class="code" readonly="readonly" cols="100" rows="20" aria-describedby="network-webconfig-rules-description"><?php echo WP_Formatting_Functions::esc_textarea( $web_config_file ); ?></textarea>
 		</li>
 	</ol>
 
@@ -349,7 +349,7 @@ define( 'BLOG_ID_CURRENT_SITE', 1 );
 		else : // End $is_nginx. Construct an .htaccess file instead:
 
 			$ms_files_rewriting = '';
-			if ( is_multisite() && get_site_option( 'ms_files_rewriting' ) ) {
+			if ( WP_Load_Functions::is_multisite() && WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) ) {
 				$ms_files_rewriting  = "\n# uploaded files\nRewriteRule ^";
 				$ms_files_rewriting .= $subdir_match . "files/(.+) {$rewrite_base}" . WPINC . "/ms-files.php?file={$subdir_replacement_12} [L]" . "\n";
 			}
@@ -393,16 +393,16 @@ EOF;
 					);
 					?>
 			</label></p>
-			<textarea id="network-htaccess-rules" class="code" readonly="readonly" cols="100" rows="<?php echo substr_count( $htaccess_file, "\n" ) + 1; ?>" aria-describedby="network-htaccess-rules-description"><?php echo esc_textarea( $htaccess_file ); ?></textarea>
+			<textarea id="network-htaccess-rules" class="code" readonly="readonly" cols="100" rows="<?php echo substr_count( $htaccess_file, "\n" ) + 1; ?>" aria-describedby="network-htaccess-rules-description"><?php echo WP_Formatting_Functions::esc_textarea( $htaccess_file ); ?></textarea>
 		</li>
 	</ol>
 
 		<?php
 		endif; // End IIS/Nginx/Apache code branches.
 
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			?>
-		<p><?php _e( 'Once you complete these steps, your network is enabled and configured. You will have to log in again.' ); ?> <a href="<?php echo esc_url( wp_login_url() ); ?>"><?php _e( 'Log In' ); ?></a></p>
+		<p><?php _e( 'Once you complete these steps, your network is enabled and configured. You will have to log in again.' ); ?> <a href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log In' ); ?></a></p>
 		<?php
 		}
 	}
@@ -419,7 +419,7 @@ EOF;
 				'<code>DO_NOT_UPGRADE_GLOBAL_TABLES</code>'
 			);
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$cannot_define_constant_message,
 				array(
 					'additional_classes' => array( 'error' ),
@@ -431,13 +431,13 @@ EOF;
 			die();
 		}
 
-		$active_plugins = get_option( 'active_plugins' );
+		$active_plugins = WP_Option_Functions::get_option( 'active_plugins' );
 		if ( ! empty( $active_plugins ) ) {
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				'<strong>' . __( 'Warning:' ) . '</strong> ' . sprintf(
 					/* translators: %s: URL to Plugins screen. */
 					__( 'Please <a href="%s">deactivate your plugins</a> before enabling the Network feature.' ),
-					admin_url( 'plugins.php?plugin_status=active' )
+					WP_Link_Template_Functions::admin_url( 'plugins.php?plugin_status=active' )
 				),
 				array( 'type' => 'warning' )
 			);
@@ -448,19 +448,19 @@ EOF;
 		}
 
 		// Strip standard port from hostname.
-		$hostname = preg_replace( '/(?::80|:443)$/', '', get_clean_basedomain() );
+		$hostname = preg_replace( '/(?::80|:443)$/', '', WP_Admin_Network_Functions::get_clean_basedomain() );
 
 		echo '<form method="post">';
 
-		wp_nonce_field( 'install-network-1' );
+		WP_Functions_Functions::wp_nonce_field( 'install-network-1' );
 
 		$error_codes = array();
-		if ( is_wp_error( $errors ) ) {
+		if ( WP_Load_Functions::is_wp_error( $errors ) ) {
 			$network_created_error_message = '<p><strong>' . __( 'Error:' ) . '</strong> ' . __( 'The network could not be created.' ) . '</p>';
 			foreach ( $errors->get_error_messages() as $error ) {
 				$network_created_error_message .= "<p>$error</p>";
 			}
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$network_created_error_message,
 				array(
 					'additional_classes' => array( 'error' ),
@@ -474,13 +474,13 @@ EOF;
 			$site_name = $_POST['sitename'];
 		} else {
 			/* translators: %s: Default network title. */
-			$site_name = sprintf( __( '%s Sites' ), get_option( 'blogname' ) );
+			$site_name = sprintf( __( '%s Sites' ), WP_Option_Functions::get_option( 'blogname' ) );
 		}
 
 		if ( ! empty( $_POST['email'] ) && ! in_array( 'invalid_email', $error_codes, true ) ) {
 			$admin_email = $_POST['email'];
 		} else {
-			$admin_email = get_option( 'admin_email' );
+			$admin_email = WP_Option_Functions::get_option( 'admin_email' );
 		}
 		?>
 	<p><?php _e( 'Welcome to the Network installation process!' ); ?></p>
@@ -489,13 +489,13 @@ EOF;
 
 		if ( isset( $_POST['subdomain_install'] ) ) {
 			$subdomain_install = (bool) $_POST['subdomain_install'];
-		} elseif ( apache_mod_loaded( 'mod_rewrite' ) ) { // Assume nothing.
+		} elseif ( WP_Functions_Functions::apache_mod_loaded( 'mod_rewrite' ) ) { // Assume nothing.
 			$subdomain_install = true;
-		} elseif ( ! allow_subdirectory_install() ) {
+		} elseif ( ! WP_Admin_Network_Functions::allow_subdirectory_install() ) {
 			$subdomain_install = true;
 		} else {
 			$subdomain_install = false;
-			$got_mod_rewrite   = got_mod_rewrite();
+			$got_mod_rewrite   = WP_Admin_Misc_Functions::got_mod_rewrite();
 			$message_class     = '';
 			$message           = '';
 
@@ -526,7 +526,7 @@ EOF;
 					'https://www.google.com/search?q=apache+mod_rewrite'
 				) . '</p>';
 
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					$message,
 					array(
 						'additional_classes' => array( $message_class, 'inline' ),
@@ -536,7 +536,7 @@ EOF;
 			}
 		}
 
-		if ( allow_subdomain_install() && allow_subdirectory_install() ) :
+		if ( WP_Admin_Network_Functions::allow_subdomain_install() && WP_Admin_Network_Functions::allow_subdirectory_install() ) :
 			?>
 		<h2><?php esc_html_e( 'Addresses of Sites in your Network' ); ?></h2>
 		<p><?php _e( 'Please choose whether you would like sites in your WordPress network to use sub-domains or sub-directories.' ); ?>
@@ -545,7 +545,7 @@ EOF;
 		<?php // @todo Link to an MS readme? ?>
 		<table class="form-table" role="presentation">
 			<tr>
-				<th><label><input type="radio" name="subdomain_install" value="1"<?php checked( $subdomain_install ); ?> /> <?php _e( 'Sub-domains' ); ?></label></th>
+				<th><label><input type="radio" name="subdomain_install" value="1"<?php WP_General_Template_Functions::checked( $subdomain_install ); ?> /> <?php _e( 'Sub-domains' ); ?></label></th>
 				<td>
 				<?php
 					printf(
@@ -557,7 +557,7 @@ EOF;
 				</td>
 			</tr>
 			<tr>
-				<th><label><input type="radio" name="subdomain_install" value="0"<?php checked( ! $subdomain_install ); ?> /> <?php _e( 'Sub-directories' ); ?></label></th>
+				<th><label><input type="radio" name="subdomain_install" value="0"<?php WP_General_Template_Functions::checked( ! $subdomain_install ); ?> /> <?php _e( 'Sub-directories' ); ?></label></th>
 				<td>
 				<?php
 					printf(
@@ -573,10 +573,10 @@ EOF;
 		<?php
 		endif;
 
-		if ( WP_CONTENT_DIR !== ABSPATH . 'wp-content' && ( allow_subdirectory_install() || ! allow_subdomain_install() ) ) {
+		if ( WP_CONTENT_DIR !== ABSPATH . 'wp-content' && ( WP_Admin_Network_Functions::allow_subdirectory_install() || ! WP_Admin_Network_Functions::allow_subdomain_install() ) ) {
 			$subdirectory_warning_message  = '<strong>' . __( 'Warning:' ) . '</strong> ';
 			$subdirectory_warning_message .= __( 'Subdirectory networks may not be fully compatible with custom wp-content directories.' );
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$subdirectory_warning_message,
 				array(
 					'additional_classes' => array( 'error', 'inline' ),
@@ -629,26 +629,26 @@ EOF;
 							'<code>localhost.localdomain</code>'
 						);
 						// Uh oh:
-					if ( ! allow_subdirectory_install() ) {
+					if ( ! WP_Admin_Network_Functions::allow_subdirectory_install() ) {
 						echo ' <strong>' . __( 'Warning:' ) . ' ' . __( 'The main site in a sub-directory installation will need to use a modified permalink structure, potentially breaking existing links.' ) . '</strong>';
 					}
 					?>
 				</td>
 			</tr>
-		<?php elseif ( ! allow_subdomain_install() ) : ?>
+		<?php elseif ( ! WP_Admin_Network_Functions::allow_subdomain_install() ) : ?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Sub-directory Installation' ); ?></th>
 				<td>
 				<?php
 						_e( 'Because your installation is in a directory, the sites in your WordPress network must use sub-directories.' );
 						// Uh oh:
-					if ( ! allow_subdirectory_install() ) {
+					if ( ! WP_Admin_Network_Functions::allow_subdirectory_install() ) {
 						echo ' <strong>' . __( 'Warning:' ) . ' ' . __( 'The main site in a sub-directory installation will need to use a modified permalink structure, potentially breaking existing links.' ) . '</strong>';
 					}
 					?>
 				</td>
 			</tr>
-		<?php elseif ( ! allow_subdirectory_install() ) : ?>
+		<?php elseif ( ! WP_Admin_Network_Functions::allow_subdirectory_install() ) : ?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Sub-domain Installation' ); ?></th>
 				<td>
@@ -676,7 +676,7 @@ EOF;
 			<tr>
 				<th scope='row'><label for="sitename"><?php esc_html_e( 'Network Title' ); ?></label></th>
 				<td>
-					<input name='sitename' id='sitename' type='text' size='45' aria-describedby='sitename-desc' value='<?php echo esc_attr( $site_name ); ?>' />
+					<input name='sitename' id='sitename' type='text' size='45' aria-describedby='sitename-desc' value='<?php echo WP_Formatting_Functions::esc_attr( $site_name ); ?>' />
 					<p class="description" id="sitename-desc">
 						<?php _e( 'What would you like to call your network?' ); ?>
 					</p>
@@ -685,14 +685,14 @@ EOF;
 			<tr>
 				<th scope='row'><label for="email"><?php esc_html_e( 'Network Admin Email' ); ?></label></th>
 				<td>
-					<input name='email' id='email' type='text' size='45' aria-describedby='email-desc' value='<?php echo esc_attr( $admin_email ); ?>' />
+					<input name='email' id='email' type='text' size='45' aria-describedby='email-desc' value='<?php echo WP_Formatting_Functions::esc_attr( $admin_email ); ?>' />
 					<p class="description" id="email-desc">
 						<?php _e( 'Your email address.' ); ?>
 					</p>
 				</td>
 			</tr>
 		</table>
-		<?php submit_button( __( 'Install' ), 'primary', 'submit' ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Install' ), 'primary', 'submit' ); ?>
 	</form>
 	<?php
 	}

@@ -9,15 +9,15 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'export_others_personal_data' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to export personal data on this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'export_others_personal_data' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to export personal data on this site.' ) );
 }
 
 // Used in the HTML title tag.
 $title = __( 'Export Personal Data' );
 
 // Contextual help - choose Help on the top right of admin panel to preview this.
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -29,7 +29,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'default-data',
 		'title'   => __( 'Default Data' ),
@@ -46,10 +46,10 @@ get_current_screen()->add_help_tab(
 $privacy_policy_guide = '<p>' . sprintf(
 	/* translators: %s: URL to Privacy Policy Guide screen. */
 	__( 'If you are not sure, check the plugin documentation or contact the plugin author to see if the plugin collects data and if it supports the Data Exporter tool. This information may be available in the <a href="%s">Privacy Policy Guide</a>.' ),
-	admin_url( 'options-privacy.php?tab=policyguide' )
+	WP_Link_Template_Functions::admin_url( 'options-privacy.php?tab=policyguide' )
 ) . '</p>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'plugin-data',
 		'title'   => __( 'Plugin Data' ),
@@ -60,21 +60,21 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/tools-export-personal-data-screen/">Documentation on Export Personal Data</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
 // Handle list table actions.
-_wp_personal_data_handle_actions();
+WP_Admin_Privacy_Tools_Functions::_wp_personal_data_handle_actions();
 
 // Cleans up failed and expired requests before displaying the list table.
-_wp_personal_data_cleanup_requests();
+WP_Admin_Privacy_Tools_Functions::_wp_personal_data_cleanup_requests();
 
-wp_enqueue_script( 'privacy-tools' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'privacy-tools' );
 
-add_screen_option(
+WP_Admin_Screen_Functions::add_screen_option(
 	'per_page',
 	array(
 		'default' => 20,
@@ -87,7 +87,7 @@ $_list_table_args = array(
 	'singular' => 'privacy_request',
 );
 
-$requests_table = _get_list_table( 'WP_Privacy_Data_Export_Requests_List_Table', $_list_table_args );
+$requests_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Privacy_Data_Export_Requests_List_Table', $_list_table_args );
 
 $requests_table->screen->set_screen_reader_content(
 	array(
@@ -108,9 +108,9 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	<p><?php _e( 'This tool helps site owners comply with local laws and regulations by exporting known data for a given user in a .zip file.' ); ?></p>
 	<hr class="wp-header-end" />
 
-	<?php settings_errors(); ?>
+	<?php WP_Admin_Template_Functions::settings_errors(); ?>
 
-	<form action="<?php echo esc_url( admin_url( 'export-personal-data.php' ) ); ?>" method="post" class="wp-privacy-request-form">
+	<form action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'export-personal-data.php' ) ); ?>" method="post" class="wp-privacy-request-form">
 		<h2><?php esc_html_e( 'Add Data Export Request' ); ?></h2>
 		<div class="wp-privacy-request-form-field">
 		<table class="form-table">
@@ -135,10 +135,10 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				</tr>
 			</table>
 			<p class="submit">
-				<?php submit_button( __( 'Send Request' ), 'secondary', 'submit', false ); ?>
+				<?php WP_Admin_Template_Functions::submit_button( __( 'Send Request' ), 'secondary', 'submit', false ); ?>
 			</p>
 		</div>
-		<?php wp_nonce_field( 'personal-data-request' ); ?>
+		<?php WP_Functions_Functions::wp_nonce_field( 'personal-data-request' ); ?>
 		<input type="hidden" name="action" value="add_export_personal_data_request" />
 		<input type="hidden" name="type_of_action" value="export_personal_data" />
 	</form>
@@ -148,9 +148,9 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 	<form class="search-form wp-clearfix">
 		<?php $requests_table->search_box( __( 'Search Requests' ), 'requests' ); ?>
-		<input type="hidden" name="filter-status" value="<?php echo isset( $_REQUEST['filter-status'] ) ? esc_attr( sanitize_text_field( $_REQUEST['filter-status'] ) ) : ''; ?>" />
-		<input type="hidden" name="orderby" value="<?php echo isset( $_REQUEST['orderby'] ) ? esc_attr( sanitize_text_field( $_REQUEST['orderby'] ) ) : ''; ?>" />
-		<input type="hidden" name="order" value="<?php echo isset( $_REQUEST['order'] ) ? esc_attr( sanitize_text_field( $_REQUEST['order'] ) ) : ''; ?>" />
+		<input type="hidden" name="filter-status" value="<?php echo isset( $_REQUEST['filter-status'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::sanitize_text_field( $_REQUEST['filter-status'] ) ) : ''; ?>" />
+		<input type="hidden" name="orderby" value="<?php echo isset( $_REQUEST['orderby'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::sanitize_text_field( $_REQUEST['orderby'] ) ) : ''; ?>" />
+		<input type="hidden" name="order" value="<?php echo isset( $_REQUEST['order'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::sanitize_text_field( $_REQUEST['order'] ) ) : ''; ?>" />
 	</form>
 
 	<form method="post">

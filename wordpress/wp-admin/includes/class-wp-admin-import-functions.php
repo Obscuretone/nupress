@@ -23,7 +23,7 @@ class WP_Admin_Import_Functions {
 	/** @see register_importer() */
 	public static function register_importer( $id, $name, $description, $callback ) {
 		global $wp_importers;
-		if ( is_wp_error( $callback ) ) {
+		if ( WP_Load_Functions::is_wp_error( $callback ) ) {
 			return $callback;
 		}
 		$wp_importers[ $id ] = array( $name, $description, $callback );
@@ -31,7 +31,7 @@ class WP_Admin_Import_Functions {
 
 	/** @see wp_import_cleanup() */
 	public static function wp_import_cleanup( $id ) {
-		wp_delete_attachment( $id );
+		WP_Post_Functions::wp_delete_attachment( $id );
 	}
 
 	/** @see wp_import_handle_upload() */
@@ -53,7 +53,7 @@ class WP_Admin_Import_Functions {
 			'test_type' => false,
 		);
 		$_FILES['import']['name'] .= '.txt';
-		$upload                    = wp_handle_upload( $_FILES['import'], $overrides );
+		$upload                    = WP_Admin_File_Functions::wp_handle_upload( $_FILES['import'], $overrides );
 
 		if ( isset( $upload['error'] ) ) {
 			return $upload;
@@ -61,7 +61,7 @@ class WP_Admin_Import_Functions {
 
 		// Construct the attachment array.
 		$attachment = array(
-			'post_title'     => wp_basename( $upload['file'] ),
+			'post_title'     => WP_Formatting_Functions::wp_basename( $upload['file'] ),
 			'post_content'   => $upload['url'],
 			'post_mime_type' => $upload['type'],
 			'guid'           => $upload['url'],
@@ -70,13 +70,13 @@ class WP_Admin_Import_Functions {
 		);
 
 		// Save the data.
-		$id = wp_insert_attachment( $attachment, $upload['file'] );
+		$id = WP_Post_Functions::wp_insert_attachment( $attachment, $upload['file'] );
 
 		/*
 		 * Schedule a cleanup for one day from now in case of failed
 		 * import or missing wp_import_cleanup() call.
 		 */
-		wp_schedule_single_event( time() + DAY_IN_SECONDS, 'importer_scheduled_cleanup', array( $id ) );
+		WP_Cron_Functions::wp_schedule_single_event( time() + DAY_IN_SECONDS, 'importer_scheduled_cleanup', array( $id ) );
 
 		return array(
 			'file' => $upload['file'],
@@ -86,29 +86,29 @@ class WP_Admin_Import_Functions {
 
 	/** @see wp_get_popular_importers() */
 	public static function wp_get_popular_importers() {
-		$locale            = get_user_locale();
-		$cache_key         = 'popular_importers_' . md5( $locale . wp_get_wp_version() );
-		$popular_importers = get_site_transient( $cache_key );
+		$locale            = WP_L10n_Functions::get_user_locale();
+		$cache_key         = 'popular_importers_' . md5( $locale . WP_Functions_Functions::wp_get_wp_version() );
+		$popular_importers = WP_Option_Functions::get_site_transient( $cache_key );
 
 		if ( ! $popular_importers ) {
-			$url     = add_query_arg(
+			$url     = WP_Functions_Functions::add_query_arg(
 				array(
 					'locale'  => $locale,
-					'version' => wp_get_wp_version(),
+					'version' => WP_Functions_Functions::wp_get_wp_version(),
 				),
 				'http://api.wordpress.org/core/importers/1.1/'
 			);
-			$options = array( 'user-agent' => 'WordPress/' . wp_get_wp_version() . '; ' . home_url( '/' ) );
+			$options = array( 'user-agent' => 'WordPress/' . WP_Functions_Functions::wp_get_wp_version() . '; ' . WP_Link_Template_Functions::home_url( '/' ) );
 
-			if ( wp_http_supports( array( 'ssl' ) ) ) {
-				$url = set_url_scheme( $url, 'https' );
+			if ( WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) ) ) {
+				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 
-			$response          = wp_remote_get( $url, $options );
-			$popular_importers = json_decode( wp_remote_retrieve_body( $response ), true );
+			$response          = WP_HTTP_Functions::wp_remote_get( $url, $options );
+			$popular_importers = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $response ), true );
 
 			if ( is_array( $popular_importers ) ) {
-				set_site_transient( $cache_key, $popular_importers, 2 * DAY_IN_SECONDS );
+				WP_Option_Functions::set_site_transient( $cache_key, $popular_importers, 2 * DAY_IN_SECONDS );
 			} else {
 				$popular_importers = false;
 			}
@@ -122,10 +122,10 @@ class WP_Admin_Import_Functions {
 
 			foreach ( $popular_importers['importers'] as &$importer ) {
 				// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText
-				$importer['description'] = translate( $importer['description'] );
+				$importer['description'] = WP_L10n_Functions::translate( $importer['description'] );
 				if ( 'WordPress' !== $importer['name'] ) {
 					// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText
-					$importer['name'] = translate( $importer['name'] );
+					$importer['name'] = WP_L10n_Functions::translate( $importer['name'] );
 				}
 			}
 			return $popular_importers['importers'];

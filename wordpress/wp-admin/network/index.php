@@ -13,8 +13,8 @@ require_once __DIR__ . '/admin.php';
 /** Load WordPress dashboard API */
 WP_Admin_Dashboard_Functions::register_legacy_functions();
 
-if ( ! current_user_can( 'manage_network' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 // Used in the HTML title tag.
@@ -28,7 +28,7 @@ $overview .= '<li>' . __( 'Install and activate themes or plugins' ) . '</li>';
 $overview .= '<li>' . __( 'Update your network' ) . '</li>';
 $overview .= '<li>' . __( 'Modify global network settings' ) . '</li></ul>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -43,7 +43,7 @@ $quick_tasks .= '<p>' . __( 'To search for a user or site, use the search boxes.
 $quick_tasks .= '<ul><li>' . __( 'To search for a user, <strong>enter an email address or username</strong>. Use a wildcard to search for a partial username, such as user&#42;.' ) . '</li>';
 $quick_tasks .= '<li>' . __( 'To search for a site, <strong>enter the path or domain</strong>.' ) . '</li></ul>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'quick-tasks',
 		'title'   => __( 'Quick Tasks' ),
@@ -51,28 +51,28 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/multisite/admin/">Documentation on the Network Admin</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forum/multisite/">Support forums</a>' ) . '</p>'
 );
 
-wp_dashboard_setup();
+WP_Admin_Dashboard_Functions::wp_dashboard_setup();
 
-wp_enqueue_script( 'dashboard' );
-wp_enqueue_script( 'plugin-install' );
-add_thickbox();
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'dashboard' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plugin-install' );
+WP_General_Template_Functions::add_thickbox();
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 ?>
 
 <div class="wrap">
-<h1><?php echo esc_html( $title ); ?></h1>
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 <div id="dashboard-widgets-wrap">
 
-<?php wp_dashboard(); ?>
+<?php WP_Admin_Dashboard_Functions::wp_dashboard(); ?>
 
 <div class="clear"></div>
 </div><!-- dashboard-widgets-wrap -->
@@ -80,5 +80,5 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 </div><!-- wrap -->
 
 <?php
-wp_print_community_events_templates();
+WP_Admin_Dashboard_Functions::wp_print_community_events_templates();
 require_once ABSPATH . 'wp-admin/admin-footer.php';

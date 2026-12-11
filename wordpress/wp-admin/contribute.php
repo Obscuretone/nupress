@@ -38,7 +38,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 	<div class="about__section has-2-columns is-wider-right">
 		<div class="column">
-			<img src="<?php echo esc_url( admin_url( 'images/contribute-main.svg?ver=6.5' ) ); ?>" alt="" width="290" height="290" />
+			<img src="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'images/contribute-main.svg?ver=6.5' ) ); ?>" alt="" width="290" height="290" />
 		</div>
 		<div class="column is-vertically-aligned-center">
 			<p><?php _e( 'Do you use WordPress for work, for personal projects, or even just for fun? You can help shape the long-term success of the open source project that powers millions of websites around the world.' ); ?></p>
@@ -70,12 +70,12 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			</ul>
 		</div>
 		<div class="column">
-			<img src="<?php echo esc_url( admin_url( 'images/contribute-no-code.svg?ver=6.5' ) ); ?>" alt="" width="290" height="290" />
+			<img src="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'images/contribute-no-code.svg?ver=6.5' ) ); ?>" alt="" width="290" height="290" />
 		</div>
 	</div>
 	<div class="about__section has-2-columns is-wider-right">
 		<div class="column">
-			<img src="<?php echo esc_url( admin_url( 'images/contribute-code.svg?ver=6.5' ) ); ?>" alt="" width="290" height="290" />
+			<img src="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'images/contribute-code.svg?ver=6.5' ) ); ?>" alt="" width="290" height="290" />
 		</div>
 		<div class="column is-vertically-aligned-center">
 			<h2 class="is-smaller-heading"><?php _e( 'Code-based contribution' ); ?></h2>
@@ -98,7 +98,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 		<div class="column">
 			<h2><?php _e( 'Shape the future of the web with WordPress' ); ?></h2>
 			<p><?php _e( 'Finding the area that aligns with your skills and interests is the first step toward meaningful contribution. With more than 20 Make WordPress teams working on different parts of the open source WordPress project, there&#8217;s a place for everyone, no matter what your skill set is.' ); ?></p>
-			<p><a href="<?php echo esc_url( __( 'https://make.wordpress.org/contribute/' ) ); ?>"><?php _e( 'Find your team &rarr;' ); ?></a></p>
+			<p><a href="<?php echo WP_Formatting_Functions::esc_url( __( 'https://make.wordpress.org/contribute/' ) ); ?>"><?php _e( 'Find your team &rarr;' ); ?></a></p>
 		</div>
 	</div>
 

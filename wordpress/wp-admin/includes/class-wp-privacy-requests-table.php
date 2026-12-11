@@ -62,7 +62,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 			$pagenow = 'erase-personal-data';
 		}
 
-		return admin_url( $pagenow . '.php' );
+		return WP_Link_Template_Functions::admin_url( $pagenow . '.php' );
 	}
 
 	/**
@@ -129,7 +129,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 			ARRAY_A
 		);
 
-		$counts = array_fill_keys( get_post_stati(), 0 );
+		$counts = array_fill_keys( WP_Post_Functions::get_post_stati(), 0 );
 
 		foreach ( $results as $row ) {
 			$counts[ $row['post_status'] ] = $row['num_posts'];
@@ -149,11 +149,11 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	 * @return string[] An array of HTML links keyed by their view.
 	 */
 	protected function get_views() {
-		$current_status = isset( $_REQUEST['filter-status'] ) ? sanitize_text_field( $_REQUEST['filter-status'] ) : '';
-		$statuses       = _wp_privacy_statuses();
+		$current_status = isset( $_REQUEST['filter-status'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['filter-status'] ) : '';
+		$statuses       = WP_Post_Functions::_wp_privacy_statuses();
 		$views          = array();
 		$counts         = $this->get_request_counts();
-		$total_requests = absint( array_sum( (array) $counts ) );
+		$total_requests = WP_Load_Functions::absint( array_sum( (array) $counts ) );
 
 		// Normalized admin URL.
 		$admin_url = $this->get_admin_url();
@@ -166,36 +166,36 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				$total_requests,
 				'requests'
 			),
-			number_format_i18n( $total_requests )
+			WP_Functions_Functions::number_format_i18n( $total_requests )
 		);
 
 		$views['all'] = array(
-			'url'     => esc_url( $admin_url ),
+			'url'     => WP_Formatting_Functions::esc_url( $admin_url ),
 			'label'   => $status_label,
 			'current' => empty( $current_status ),
 		);
 
 		foreach ( $statuses as $status => $label ) {
-			$post_status = get_post_status_object( $status );
+			$post_status = WP_Post_Functions::get_post_status_object( $status );
 			if ( ! $post_status ) {
 				continue;
 			}
 
-			$total_status_requests = absint( $counts->{$status} );
+			$total_status_requests = WP_Load_Functions::absint( $counts->{$status} );
 
 			if ( ! $total_status_requests ) {
 				continue;
 			}
 
 			$status_label = sprintf(
-				translate_nooped_plural( $post_status->label_count, $total_status_requests ),
-				number_format_i18n( $total_status_requests )
+				WP_L10n_Functions::translate_nooped_plural( $post_status->label_count, $total_status_requests ),
+				WP_Functions_Functions::number_format_i18n( $total_status_requests )
 			);
 
-			$status_link = add_query_arg( 'filter-status', $status, $admin_url );
+			$status_link = WP_Functions_Functions::add_query_arg( 'filter-status', $status, $admin_url );
 
 			$views[ $status ] = array(
-				'url'     => esc_url( $status_link ),
+				'url'     => WP_Formatting_Functions::esc_url( $status_link ),
 				'label'   => $status_label,
 				'current' => $status === $current_status,
 			);
@@ -227,7 +227,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	 */
 	public function process_bulk_action() {
 		$action      = $this->current_action();
-		$request_ids = isset( $_REQUEST['request_id'] ) ? wp_parse_id_list( wp_unslash( $_REQUEST['request_id'] ) ) : array();
+		$request_ids = isset( $_REQUEST['request_id'] ) ? WP_Functions_Functions::wp_parse_id_list( WP_Formatting_Functions::wp_unslash( $_REQUEST['request_id'] ) ) : array();
 
 		if ( empty( $request_ids ) ) {
 			return;
@@ -241,9 +241,9 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 		switch ( $action ) {
 			case 'resend':
 				foreach ( $request_ids as $request_id ) {
-					$resend = _wp_privacy_resend_request( $request_id );
+					$resend = WP_Admin_Privacy_Tools_Functions::_wp_privacy_resend_request( $request_id );
 
-					if ( $resend && ! is_wp_error( $resend ) ) {
+					if ( $resend && ! WP_Load_Functions::is_wp_error( $resend ) ) {
 						++$count;
 					} else {
 						++$failures;
@@ -251,7 +251,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				}
 
 				if ( $failures ) {
-					add_settings_error(
+					WP_Admin_Template_Functions::add_settings_error(
 						'bulk_action',
 						'bulk_action',
 						sprintf(
@@ -268,7 +268,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				}
 
 				if ( $count ) {
-					add_settings_error(
+					WP_Admin_Template_Functions::add_settings_error(
 						'bulk_action',
 						'bulk_action',
 						sprintf(
@@ -288,14 +288,14 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 
 			case 'complete':
 				foreach ( $request_ids as $request_id ) {
-					$result = _wp_privacy_completed_request( $request_id );
+					$result = WP_Admin_Privacy_Tools_Functions::_wp_privacy_completed_request( $request_id );
 
-					if ( $result && ! is_wp_error( $result ) ) {
+					if ( $result && ! WP_Load_Functions::is_wp_error( $result ) ) {
 						++$count;
 					}
 				}
 
-				add_settings_error(
+				WP_Admin_Template_Functions::add_settings_error(
 					'bulk_action',
 					'bulk_action',
 					sprintf(
@@ -313,7 +313,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 
 			case 'delete':
 				foreach ( $request_ids as $request_id ) {
-					if ( wp_delete_post( $request_id, true ) ) {
+					if ( WP_Post_Functions::wp_delete_post( $request_id, true ) ) {
 						++$count;
 					} else {
 						++$failures;
@@ -321,7 +321,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				}
 
 				if ( $failures ) {
-					add_settings_error(
+					WP_Admin_Template_Functions::add_settings_error(
 						'bulk_action',
 						'bulk_action',
 						sprintf(
@@ -338,7 +338,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				}
 
 				if ( $count ) {
-					add_settings_error(
+					WP_Admin_Template_Functions::add_settings_error(
 						'bulk_action',
 						'bulk_action',
 						sprintf(
@@ -371,9 +371,9 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 			'post_type'      => $this->post_type,
 			'post_name__in'  => array( $this->request_type ),
 			'posts_per_page' => $posts_per_page,
-			'offset'         => isset( $_REQUEST['paged'] ) ? max( 0, absint( $_REQUEST['paged'] ) - 1 ) * $posts_per_page : 0,
+			'offset'         => isset( $_REQUEST['paged'] ) ? max( 0, WP_Load_Functions::absint( $_REQUEST['paged'] ) - 1 ) * $posts_per_page : 0,
 			'post_status'    => 'any',
-			's'              => isset( $_REQUEST['s'] ) ? sanitize_text_field( $_REQUEST['s'] ) : '',
+			's'              => isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['s'] ) : '',
 		);
 
 		$orderby_mapping = array(
@@ -390,7 +390,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 		}
 
 		if ( ! empty( $_REQUEST['filter-status'] ) ) {
-			$filter_status       = isset( $_REQUEST['filter-status'] ) ? sanitize_text_field( $_REQUEST['filter-status'] ) : '';
+			$filter_status       = isset( $_REQUEST['filter-status'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['filter-status'] ) : '';
 			$args['post_status'] = $filter_status;
 		}
 
@@ -398,7 +398,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 		$requests       = $requests_query->posts;
 
 		foreach ( $requests as $request ) {
-			$this->items[] = wp_get_user_request( $request->ID );
+			$this->items[] = WP_User_Functions::wp_get_user_request( $request->ID );
 		}
 
 		$this->items = array_filter( $this->items );
@@ -423,9 +423,9 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 		return sprintf(
 			'<input type="checkbox" name="request_id[]" id="requester_%1$s" value="%1$s" />' .
 			'<label for="requester_%1$s"><span class="screen-reader-text">%2$s</span></label><span class="spinner"></span>',
-			esc_attr( $item->ID ),
+			WP_Formatting_Functions::esc_attr( $item->ID ),
 			/* translators: Hidden accessibility text. %s: Email address. */
-			sprintf( __( 'Select %s' ), esc_html( $item->email ) )
+			sprintf( __( 'Select %s' ), WP_Formatting_Functions::esc_html( $item->email ) )
 		);
 	}
 
@@ -439,8 +439,8 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	 *                     otherwise it displays the markup.
 	 */
 	public function column_status( $item ) {
-		$status        = get_post_status( $item->ID );
-		$status_object = get_post_status_object( $status );
+		$status        = WP_Post_Functions::get_post_status( $item->ID );
+		$status_object = WP_Post_Functions::get_post_status_object( $status );
 
 		if ( ! $status_object || empty( $status_object->label ) ) {
 			return '-';
@@ -457,8 +457,8 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				break;
 		}
 
-		echo '<span class="status-label status-' . esc_attr( $status ) . '">';
-		echo esc_html( $status_object->label );
+		echo '<span class="status-label status-' . WP_Formatting_Functions::esc_attr( $status ) . '">';
+		echo WP_Formatting_Functions::esc_html( $status_object->label );
 
 		if ( $timestamp ) {
 			echo '<span class="status-date">' . $this->get_timestamp_as_date( $timestamp ) . '</span>';
@@ -485,16 +485,16 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 
 		if ( $time_diff >= 0 && $time_diff < DAY_IN_SECONDS ) {
 			/* translators: %s: Human-readable time difference. */
-			return sprintf( __( '%s ago' ), human_time_diff( $timestamp ) );
+			return sprintf( __( '%s ago' ), WP_Formatting_Functions::human_time_diff( $timestamp ) );
 		}
 
 		return sprintf(
 			/* translators: 1: privacy request date format, 2: privacy request time format. */
 			__( '%1$s at %2$s' ),
 			/* translators: privacy request date format. See https://www.php.net/manual/en/datetime.format.php */
-			date_i18n( __( 'Y/m/d' ), $timestamp ),
+			WP_Functions_Functions::date_i18n( __( 'Y/m/d' ), $timestamp ),
 			/* translators: privacy request time format. See https://www.php.net/manual/en/datetime.format.php */
-			date_i18n( __( 'g:i a' ), $timestamp )
+			WP_Functions_Functions::date_i18n( __( 'g:i a' ), $timestamp )
 		);
 	}
 
@@ -551,7 +551,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	 * @return string Email column markup.
 	 */
 	public function column_email( $item ) {
-		return sprintf( '<a href="%1$s">%2$s</a> %3$s', esc_url( 'mailto:' . $item->email ), esc_html( $item->email ), $this->row_actions( array() ) );
+		return sprintf( '<a href="%1$s">%2$s</a> %3$s', WP_Formatting_Functions::esc_url( 'mailto:' . $item->email ), WP_Formatting_Functions::esc_html( $item->email ), $this->row_actions( array() ) );
 	}
 
 	/**
@@ -573,7 +573,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	public function single_row( $item ) {
 		$status = $item->status;
 
-		echo '<tr id="request-' . esc_attr( $item->ID ) . '" class="status-' . esc_attr( $status ) . '">';
+		echo '<tr id="request-' . WP_Formatting_Functions::esc_attr( $item->ID ) . '" class="status-' . WP_Formatting_Functions::esc_attr( $status ) . '">';
 		$this->single_row_columns( $item );
 		echo '</tr>';
 	}

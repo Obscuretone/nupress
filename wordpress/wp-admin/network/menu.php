@@ -17,17 +17,17 @@ $menu[2] = array( __( 'Dashboard' ), 'manage_network', 'index.php', '', 'menu-to
 
 $submenu['index.php'][0] = array( __( 'Home' ), 'read', 'index.php' );
 
-if ( current_user_can( 'update_core' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 	$cap = 'update_core';
-} elseif ( current_user_can( 'update_plugins' ) ) {
+} elseif ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
 	$cap = 'update_plugins';
-} elseif ( current_user_can( 'update_themes' ) ) {
+} elseif ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
 	$cap = 'update_themes';
 } else {
 	$cap = 'update_languages';
 }
 
-$update_data = wp_get_update_data();
+$update_data = WP_Update_Functions::wp_get_update_data();
 if ( $update_data['counts']['total'] ) {
 	$submenu['index.php'][10] = array(
 		sprintf(
@@ -36,7 +36,7 @@ if ( $update_data['counts']['total'] ) {
 			sprintf(
 				'<span class="update-plugins count-%s"><span class="update-count">%s</span></span>',
 				$update_data['counts']['total'],
-				number_format_i18n( $update_data['counts']['total'] )
+				WP_Functions_Functions::number_format_i18n( $update_data['counts']['total'] )
 			)
 		),
 		$cap,
@@ -61,7 +61,7 @@ $menu[10]                 = array( __( 'Users' ), 'manage_network_users', 'users
 $submenu['users.php'][5]  = array( __( 'All Users' ), 'manage_network_users', 'users.php' );
 $submenu['users.php'][10] = array( __( 'Add User' ), 'create_users', 'user-new.php' );
 
-if ( current_user_can( 'update_themes' ) && $update_data['counts']['themes'] ) {
+if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && $update_data['counts']['themes'] ) {
 	$menu[15] = array(
 		sprintf(
 			/* translators: %s: Number of available theme updates. */
@@ -69,7 +69,7 @@ if ( current_user_can( 'update_themes' ) && $update_data['counts']['themes'] ) {
 			sprintf(
 				'<span class="update-plugins count-%s"><span class="theme-count">%s</span></span>',
 				$update_data['counts']['themes'],
-				number_format_i18n( $update_data['counts']['themes'] )
+				WP_Functions_Functions::number_format_i18n( $update_data['counts']['themes'] )
 			)
 		),
 		'manage_network_themes',
@@ -86,7 +86,7 @@ $submenu['themes.php'][5]  = array( __( 'Installed Themes' ), 'manage_network_th
 $submenu['themes.php'][10] = array( __( 'Add Theme' ), 'install_themes', 'theme-install.php' );
 $submenu['themes.php'][15] = array( __( 'Theme File Editor' ), 'edit_themes', 'theme-editor.php' );
 
-if ( current_user_can( 'update_plugins' ) && $update_data['counts']['plugins'] ) {
+if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) && $update_data['counts']['plugins'] ) {
 	$menu[20] = array(
 		sprintf(
 			/* translators: %s: Number of available plugin updates. */
@@ -94,7 +94,7 @@ if ( current_user_can( 'update_plugins' ) && $update_data['counts']['plugins'] )
 			sprintf(
 				'<span class="update-plugins count-%s"><span class="plugin-count">%s</span></span>',
 				$update_data['counts']['plugins'],
-				number_format_i18n( $update_data['counts']['plugins'] )
+				WP_Functions_Functions::number_format_i18n( $update_data['counts']['plugins'] )
 			)
 		),
 		'manage_network_plugins',

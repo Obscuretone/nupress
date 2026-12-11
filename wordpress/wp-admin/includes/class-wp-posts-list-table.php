@@ -81,9 +81,9 @@ class WP_Posts_List_Table extends WP_List_Table {
 		);
 
 		$post_type        = $this->screen->post_type;
-		$post_type_object = get_post_type_object( $post_type );
+		$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 
-		$exclude_states = get_post_stati(
+		$exclude_states = WP_Post_Functions::get_post_stati(
 			array(
 				'show_in_admin_all_list' => false,
 			)
@@ -97,19 +97,19 @@ class WP_Posts_List_Table extends WP_List_Table {
 				AND post_status NOT IN ( '" . implode( "','", $exclude_states ) . "' )
 				AND post_author = %d",
 				$post_type,
-				get_current_user_id()
+				WP_User_Functions::get_current_user_id()
 			)
 		);
 
 		if ( $this->user_posts_count
-			&& ! current_user_can( $post_type_object->cap->edit_others_posts )
+			&& ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_others_posts )
 			&& empty( $_REQUEST['post_status'] ) && empty( $_REQUEST['all_posts'] )
 			&& empty( $_REQUEST['author'] ) && empty( $_REQUEST['show_sticky'] )
 		) {
-			$_GET['author'] = get_current_user_id();
+			$_GET['author'] = WP_User_Functions::get_current_user_id();
 		}
 
-		$sticky_posts = get_option( 'sticky_posts' );
+		$sticky_posts = WP_Option_Functions::get_option( 'sticky_posts' );
 
 		if ( 'post' === $post_type && $sticky_posts ) {
 			$sticky_posts = implode( ', ', array_map( 'absint', (array) $sticky_posts ) );
@@ -142,7 +142,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return bool
 	 */
 	public function ajax_user_can() {
-		return current_user_can( get_post_type_object( $this->screen->post_type )->cap->edit_posts );
+		return WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( $this->screen->post_type )->cap->edit_posts );
 	}
 
 	/**
@@ -156,16 +156,16 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 		if ( ! empty( $_REQUEST['mode'] ) ) {
 			$mode = 'excerpt' === $_REQUEST['mode'] ? 'excerpt' : 'list';
-			set_user_setting( 'posts_list_mode', $mode );
+			WP_Option_Functions::set_user_setting( 'posts_list_mode', $mode );
 		} else {
-			$mode = get_user_setting( 'posts_list_mode', 'list' );
+			$mode = WP_Option_Functions::get_user_setting( 'posts_list_mode', 'list' );
 		}
 
 		// Is going to call wp().
-		$avail_post_stati = wp_edit_posts_query();
+		$avail_post_stati = WP_Admin_Post_Functions::wp_edit_posts_query();
 
 		$this->set_hierarchical_display(
-			is_post_type_hierarchical( $this->screen->post_type )
+			WP_Post_Functions::is_post_type_hierarchical( $this->screen->post_type )
 			&& 'menu_order title' === $wp_query->query['orderby']
 		);
 
@@ -180,19 +180,19 @@ class WP_Posts_List_Table extends WP_List_Table {
 		} elseif ( $wp_query->found_posts || $this->get_pagenum() === 1 ) {
 			$total_items = $wp_query->found_posts;
 		} else {
-			$post_counts = (array) wp_count_posts( $post_type, 'readable' );
+			$post_counts = (array) WP_Post_Functions::wp_count_posts( $post_type, 'readable' );
 
 			if ( isset( $_REQUEST['post_status'] ) && in_array( $_REQUEST['post_status'], $avail_post_stati, true ) ) {
 				$total_items = $post_counts[ $_REQUEST['post_status'] ];
 			} elseif ( isset( $_REQUEST['show_sticky'] ) && $_REQUEST['show_sticky'] ) {
 				$total_items = $this->sticky_posts_count;
-			} elseif ( isset( $_GET['author'] ) && get_current_user_id() === (int) $_GET['author'] ) {
+			} elseif ( isset( $_GET['author'] ) && WP_User_Functions::get_current_user_id() === (int) $_GET['author'] ) {
 				$total_items = $this->user_posts_count;
 			} else {
 				$total_items = array_sum( $post_counts );
 
 				// Subtract post types that are not included in the admin all list.
-				foreach ( get_post_stati( array( 'show_in_admin_all_list' => false ) ) as $state ) {
+				foreach ( WP_Post_Functions::get_post_stati( array( 'show_in_admin_all_list' => false ) ) as $state ) {
 					$total_items -= $post_counts[ $state ];
 				}
 			}
@@ -212,16 +212,16 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return bool
 	 */
 	public function has_items() {
-		return have_posts();
+		return WP_Query_Functions::have_posts();
 	}
 
 	/**
 	 */
 	public function no_items() {
 		if ( isset( $_REQUEST['post_status'] ) && 'trash' === $_REQUEST['post_status'] ) {
-			echo get_post_type_object( $this->screen->post_type )->labels->not_found_in_trash;
+			echo WP_Post_Functions::get_post_type_object( $this->screen->post_type )->labels->not_found_in_trash;
 		} else {
-			echo get_post_type_object( $this->screen->post_type )->labels->not_found;
+			echo WP_Post_Functions::get_post_type_object( $this->screen->post_type )->labels->not_found;
 		}
 	}
 
@@ -256,7 +256,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return string The formatted link string.
 	 */
 	protected function get_edit_link( $args, $link_text, $css_class = '' ) {
-		$url = add_query_arg( $args, 'edit.php' );
+		$url = WP_Functions_Functions::add_query_arg( $args, 'edit.php' );
 
 		$class_html   = '';
 		$aria_current = '';
@@ -264,7 +264,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		if ( ! empty( $css_class ) ) {
 			$class_html = sprintf(
 				' class="%s"',
-				esc_attr( $css_class )
+				WP_Formatting_Functions::esc_attr( $css_class )
 			);
 
 			if ( 'current' === $css_class ) {
@@ -274,7 +274,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 		return sprintf(
 			'<a href="%s"%s%s>%s</a>',
-			esc_url( $url ),
+			WP_Formatting_Functions::esc_url( $url ),
 			$class_html,
 			$aria_current,
 			$link_text
@@ -296,15 +296,15 @@ class WP_Posts_List_Table extends WP_List_Table {
 		}
 
 		$status_links = array();
-		$num_posts    = wp_count_posts( $post_type, 'readable' );
+		$num_posts    = WP_Post_Functions::wp_count_posts( $post_type, 'readable' );
 		$total_posts  = array_sum( (array) $num_posts );
 
-		$current_user_id = get_current_user_id();
+		$current_user_id = WP_User_Functions::get_current_user_id();
 		$all_args        = array( 'post_type' => $post_type );
 		$mine            = '';
 
 		// Subtract post types that are not included in the admin all list.
-		foreach ( get_post_stati( array( 'show_in_admin_all_list' => false ) ) as $state ) {
+		foreach ( WP_Post_Functions::get_post_stati( array( 'show_in_admin_all_list' => false ) ) as $state ) {
 			$total_posts -= $num_posts->$state;
 		}
 
@@ -322,11 +322,11 @@ class WP_Posts_List_Table extends WP_List_Table {
 					$this->user_posts_count,
 					'posts'
 				),
-				number_format_i18n( $this->user_posts_count )
+				WP_Functions_Functions::number_format_i18n( $this->user_posts_count )
 			);
 
 			$mine = array(
-				'url'     => esc_url( add_query_arg( $mine_args, 'edit.php' ) ),
+				'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $mine_args, 'edit.php' ) ),
 				'label'   => $mine_inner_html,
 				'current' => isset( $_GET['author'] ) && ( $current_user_id === (int) $_GET['author'] ),
 			);
@@ -342,11 +342,11 @@ class WP_Posts_List_Table extends WP_List_Table {
 				$total_posts,
 				'posts'
 			),
-			number_format_i18n( $total_posts )
+			WP_Functions_Functions::number_format_i18n( $total_posts )
 		);
 
 		$status_links['all'] = array(
-			'url'     => esc_url( add_query_arg( $all_args, 'edit.php' ) ),
+			'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $all_args, 'edit.php' ) ),
 			'label'   => $all_inner_html,
 			'current' => $this->is_base_request() || isset( $_REQUEST['all_posts'] ),
 		);
@@ -355,7 +355,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$status_links['mine'] = $mine;
 		}
 
-		foreach ( get_post_stati( array( 'show_in_admin_status_list' => true ), 'objects' ) as $status ) {
+		foreach ( WP_Post_Functions::get_post_stati( array( 'show_in_admin_status_list' => true ), 'objects' ) as $status ) {
 			$status_name = $status->name;
 
 			if ( ! in_array( $status_name, $avail_post_stati, true ) || empty( $num_posts->$status_name ) ) {
@@ -368,12 +368,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 			);
 
 			$status_label = sprintf(
-				translate_nooped_plural( $status->label_count, $num_posts->$status_name ),
-				number_format_i18n( $num_posts->$status_name )
+				WP_L10n_Functions::translate_nooped_plural( $status->label_count, $num_posts->$status_name ),
+				WP_Functions_Functions::number_format_i18n( $num_posts->$status_name )
 			);
 
 			$status_links[ $status_name ] = array(
-				'url'     => esc_url( add_query_arg( $status_args, 'edit.php' ) ),
+				'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $status_args, 'edit.php' ) ),
 				'label'   => $status_label,
 				'current' => isset( $_REQUEST['post_status'] ) && $status_name === $_REQUEST['post_status'],
 			);
@@ -393,12 +393,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 					$this->sticky_posts_count,
 					'posts'
 				),
-				number_format_i18n( $this->sticky_posts_count )
+				WP_Functions_Functions::number_format_i18n( $this->sticky_posts_count )
 			);
 
 			$sticky_link = array(
 				'sticky' => array(
-					'url'     => esc_url( add_query_arg( $sticky_args, 'edit.php' ) ),
+					'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $sticky_args, 'edit.php' ) ),
 					'label'   => $sticky_inner_html,
 					'current' => ! empty( $_REQUEST['show_sticky'] ),
 				),
@@ -417,9 +417,9 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 */
 	protected function get_bulk_actions() {
 		$actions       = array();
-		$post_type_obj = get_post_type_object( $this->screen->post_type );
+		$post_type_obj = WP_Post_Functions::get_post_type_object( $this->screen->post_type );
 
-		if ( current_user_can( $post_type_obj->cap->edit_posts ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( $post_type_obj->cap->edit_posts ) ) {
 			if ( $this->is_trash ) {
 				$actions['untrash'] = __( 'Restore' );
 			} else {
@@ -427,7 +427,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			}
 		}
 
-		if ( current_user_can( $post_type_obj->cap->delete_posts ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( $post_type_obj->cap->delete_posts ) ) {
 			if ( $this->is_trash || ! EMPTY_TRASH_DAYS ) {
 				$actions['delete'] = __( 'Delete permanently' );
 			} else {
@@ -462,9 +462,9 @@ class WP_Posts_List_Table extends WP_List_Table {
 			return;
 		}
 
-		if ( is_object_in_taxonomy( $post_type, 'category' ) ) {
+		if ( WP_Taxonomy_Functions::is_object_in_taxonomy( $post_type, 'category' ) ) {
 			$dropdown_options = array(
-				'show_option_all' => get_taxonomy( 'category' )->labels->all_items,
+				'show_option_all' => WP_Taxonomy_Functions::get_taxonomy( 'category' )->labels->all_items,
 				'hide_empty'      => 0,
 				'hierarchical'    => 1,
 				'show_count'      => 0,
@@ -472,9 +472,9 @@ class WP_Posts_List_Table extends WP_List_Table {
 				'selected'        => $cat,
 			);
 
-			echo '<label class="screen-reader-text" for="cat">' . get_taxonomy( 'category' )->labels->filter_by_item . '</label>';
+			echo '<label class="screen-reader-text" for="cat">' . WP_Taxonomy_Functions::get_taxonomy( 'category' )->labels->filter_by_item . '</label>';
 
-			wp_dropdown_categories( $dropdown_options );
+			WP_Category_Template_Functions::wp_dropdown_categories( $dropdown_options );
 		}
 	}
 
@@ -500,12 +500,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 		}
 
 		// Return if the post type doesn't have post formats or if we're in the Trash.
-		if ( ! is_object_in_taxonomy( $post_type, 'post_format' ) || $this->is_trash ) {
+		if ( ! WP_Taxonomy_Functions::is_object_in_taxonomy( $post_type, 'post_format' ) || $this->is_trash ) {
 			return;
 		}
 
 		// Make sure the dropdown shows only formats with a post count greater than 0.
-		$used_post_formats = get_terms(
+		$used_post_formats = WP_Taxonomy_Functions::get_terms(
 			array(
 				'taxonomy'   => 'post_format',
 				'hide_empty' => true,
@@ -526,20 +526,20 @@ class WP_Posts_List_Table extends WP_List_Table {
 			?>
 		</label>
 		<select name="post_format" id="filter-by-format">
-			<option<?php selected( $displayed_post_format, '' ); ?> value=""><?php _e( 'All formats' ); ?></option>
+			<option<?php WP_General_Template_Functions::selected( $displayed_post_format, '' ); ?> value=""><?php _e( 'All formats' ); ?></option>
 			<?php
 			foreach ( $used_post_formats as $used_post_format ) {
 				// Post format slug.
 				$slug = str_replace( 'post-format-', '', $used_post_format->slug );
 				// Pretty, translated version of the post format slug.
-				$pretty_name = get_post_format_string( $slug );
+				$pretty_name = WP_Post_Formats_Functions::get_post_format_string( $slug );
 
 				// Skip the standard post format.
 				if ( 'standard' === $slug ) {
 					continue;
 				}
 				?>
-				<option<?php selected( $displayed_post_format, $slug ); ?> value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $pretty_name ); ?></option>
+				<option<?php WP_General_Template_Functions::selected( $displayed_post_format, $slug ); ?> value="<?php echo WP_Formatting_Functions::esc_attr( $slug ); ?>"><?php echo WP_Formatting_Functions::esc_html( $pretty_name ); ?></option>
 				<?php
 			}
 			?>
@@ -582,14 +582,14 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 			if ( ! empty( $output ) ) {
 				echo $output;
-				submit_button( _x( 'Filter', 'verb' ), 'compact', 'filter_action', false, array( 'id' => 'post-query-submit' ) );
+				WP_Admin_Template_Functions::submit_button( _x( 'Filter', 'verb' ), 'compact', 'filter_action', false, array( 'id' => 'post-query-submit' ) );
 			}
 		}
 
 		if ( $this->is_trash && $this->has_items()
-			&& current_user_can( get_post_type_object( $this->screen->post_type )->cap->edit_others_posts )
+			&& WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( $this->screen->post_type )->cap->edit_others_posts )
 		) {
-			submit_button( __( 'Empty Trash' ), 'apply', 'delete_all', false );
+			WP_Admin_Template_Functions::submit_button( __( 'Empty Trash' ), 'apply', 'delete_all', false );
 		}
 		?>
 		</div>
@@ -630,14 +630,14 @@ class WP_Posts_List_Table extends WP_List_Table {
 	protected function get_table_classes() {
 		global $mode;
 
-		$mode_class = esc_attr( 'table-view-' . $mode );
+		$mode_class = WP_Formatting_Functions::esc_attr( 'table-view-' . $mode );
 
 		return array(
 			'widefat',
 			'fixed',
 			'striped',
 			$mode_class,
-			is_post_type_hierarchical( $this->screen->post_type ) ? 'pages' : 'posts',
+			WP_Post_Functions::is_post_type_hierarchical( $this->screen->post_type ) ? 'pages' : 'posts',
 		);
 	}
 
@@ -654,12 +654,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 		/* translators: Posts screen column name. */
 		$posts_columns['title'] = _x( 'Title', 'column name' );
 
-		if ( post_type_supports( $post_type, 'author' ) ) {
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'author' ) ) {
 			$posts_columns['author'] = __( 'Author' );
 		}
 
-		$taxonomies = get_object_taxonomies( $post_type, 'objects' );
-		$taxonomies = wp_filter_object_list( $taxonomies, array( 'show_admin_column' => true ), 'and', 'name' );
+		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post_type, 'objects' );
+		$taxonomies = WP_Functions_Functions::wp_filter_object_list( $taxonomies, array( 'show_admin_column' => true ), 'and', 'name' );
 
 		/**
 		 * Filters the taxonomy columns in the Posts list table.
@@ -689,12 +689,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 				$column_key = 'taxonomy-' . $taxonomy;
 			}
 
-			$posts_columns[ $column_key ] = get_taxonomy( $taxonomy )->labels->name;
+			$posts_columns[ $column_key ] = WP_Taxonomy_Functions::get_taxonomy( $taxonomy )->labels->name;
 		}
 
 		$post_status = ! empty( $_REQUEST['post_status'] ) ? $_REQUEST['post_status'] : 'all';
 
-		if ( post_type_supports( $post_type, 'comments' )
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'comments' )
 			&& ! in_array( $post_status, array( 'pending', 'draft', 'future' ), true )
 		) {
 			$posts_columns['comments'] = sprintf(
@@ -798,7 +798,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$posts = $wp_query->posts;
 		}
 
-		add_filter( 'the_title', 'esc_html' );
+		WP_Plugin_Functions::add_filter( 'the_title', 'esc_html' );
 
 		if ( $this->hierarchical_display ) {
 			$this->_display_rows_hierarchical( $posts, $this->get_pagenum(), $per_page );
@@ -821,10 +821,10 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$post_ids[] = $a_post->ID;
 		}
 
-		if ( post_type_supports( $post_type, 'comments' ) ) {
-			$this->comment_pending_count = get_pending_comments_num( $post_ids );
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'comments' ) ) {
+			$this->comment_pending_count = WP_Admin_Comment_Functions::get_pending_comments_num( $post_ids );
 		}
-		update_post_author_caches( $posts );
+		WP_Post_Functions::update_post_author_caches( $posts );
 
 		foreach ( $posts as $post ) {
 			$this->single_row( $post, $level );
@@ -844,7 +844,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$level = 0;
 
 		if ( ! $pages ) {
-			$pages = get_pages( array( 'sort_column' => 'menu_order' ) );
+			$pages = WP_Post_Functions::get_pages( array( 'sort_column' => 'menu_order' ) );
 
 			if ( ! $pages ) {
 				return;
@@ -867,7 +867,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 				if ( $page->post_parent === $page->ID ) {
 					$page->post_parent = 0;
 					$wpdb->update( $wpdb->posts, array( 'post_parent' => 0 ), array( 'ID' => $page->ID ) );
-					clean_post_cache( $page );
+					WP_Post_Functions::clean_post_cache( $page );
 				}
 
 				if ( $page->post_parent > 0 ) {
@@ -919,9 +919,9 @@ class WP_Posts_List_Table extends WP_List_Table {
 		}
 
 		$ids = array_keys( $to_display );
-		_prime_post_caches( $ids );
+		WP_Post_Functions::_prime_post_caches( $ids );
 		$_posts = array_map( 'get_post', $ids );
-		update_post_author_caches( $_posts );
+		WP_Post_Functions::update_post_author_caches( $_posts );
 
 		if ( ! isset( $GLOBALS['post'] ) ) {
 			$GLOBALS['post'] = reset( $ids );
@@ -974,7 +974,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 						$parent_id = $my_parent->ID;
 					}
 
-					$my_parent    = get_post( $parent_id );
+					$my_parent    = WP_Post_Functions::get_post( $parent_id );
 					$my_parents[] = $my_parent;
 
 					if ( ! $my_parent->post_parent ) {
@@ -1021,20 +1021,20 @@ class WP_Posts_List_Table extends WP_List_Table {
 		global $mode;
 
 		if ( 'excerpt' === $mode
-			|| '' !== get_the_title( $post )
-			|| post_password_required( $post )
-			|| ! current_user_can( 'read_post', $post->ID )
+			|| '' !== WP_Post_Template_Functions::get_the_title( $post )
+			|| WP_Post_Template_Functions::post_password_required( $post )
+			|| ! WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID )
 		) {
 			return '';
 		}
 
-		$excerpt = get_the_excerpt( $post );
+		$excerpt = WP_Post_Template_Functions::get_the_excerpt( $post );
 
 		if ( '' === $excerpt || ! is_string( $excerpt ) ) {
 			return '';
 		}
 
-		return esc_html( wp_trim_words( $excerpt, 15 ) );
+		return WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_trim_words( $excerpt, 15 ) );
 	}
 
 	/**
@@ -1050,7 +1050,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$post = $item;
 
-		$show = current_user_can( 'edit_post', $post->ID );
+		$show = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 
 		/**
 		 * Filters whether to show the bulk edit checkbox for a post in its list table.
@@ -1064,7 +1064,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		 */
 		if ( apply_filters( 'wp_list_table_show_post_checkbox', $show, $post ) ) :
 
-			$post_title = _draft_or_post_title();
+			$post_title = WP_Admin_Template_Functions::_draft_or_post_title();
 
 			// If the post has no title, try adding part of the excerpt.
 			$no_title_excerpt = $this->get_no_title_excerpt( $post );
@@ -1072,8 +1072,8 @@ class WP_Posts_List_Table extends WP_List_Table {
 				$post_title .= ' ' . $no_title_excerpt;
 			}
 			?>
-			<input id="cb-select-<?php the_ID(); ?>" type="checkbox" name="post[]" value="<?php the_ID(); ?>" />
-			<label for="cb-select-<?php the_ID(); ?>">
+			<input id="cb-select-<?php WP_Post_Template_Functions::the_ID(); ?>" type="checkbox" name="post[]" value="<?php WP_Post_Template_Functions::the_ID(); ?>" />
+			<label for="cb-select-<?php WP_Post_Template_Functions::the_ID(); ?>">
 				<span class="screen-reader-text">
 				<?php
 					/* translators: %s: Post title. */
@@ -1107,7 +1107,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 */
 	protected function _column_title( $post, $classes, $data, $primary ) {
 		$aria_label = $this->get_primary_column_aria_label( $post );
-		$aria_attr  = ( '' !== $aria_label ) ? ' aria-label="' . esc_attr( $aria_label ) . '"' : '';
+		$aria_attr  = ( '' !== $aria_label ) ? ' aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '"' : '';
 		echo '<th scope="row" class="' . $classes . ' page-title" ', $data, $aria_attr, '>';
 		echo $this->column_title( $post );
 		echo $this->handle_row_actions( $post, 'title', $primary );
@@ -1149,7 +1149,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 				$find_main_page = (int) $post->post_parent;
 
 				while ( $find_main_page > 0 ) {
-					$parent = get_post( $find_main_page );
+					$parent = WP_Post_Functions::get_post( $find_main_page );
 
 					if ( is_null( $parent ) ) {
 						break;
@@ -1166,16 +1166,16 @@ class WP_Posts_List_Table extends WP_List_Table {
 			}
 		}
 
-		$can_edit_post = current_user_can( 'edit_post', $post->ID );
+		$can_edit_post = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 
 		if ( $can_edit_post && 'trash' !== $post->post_status ) {
-			$lock_holder = wp_check_post_lock( $post->ID );
+			$lock_holder = WP_Admin_Post_Functions::wp_check_post_lock( $post->ID );
 
 			if ( $lock_holder ) {
 				$lock_holder   = get_userdata( $lock_holder );
 				$locked_avatar = get_avatar( $lock_holder->ID, 18 );
 				/* translators: %s: User's display name. */
-				$locked_text = esc_html( sprintf( __( '%s is currently editing' ), $lock_holder->display_name ) );
+				$locked_text = WP_Formatting_Functions::esc_html( sprintf( __( '%s is currently editing' ), $lock_holder->display_name ) );
 			} else {
 				$locked_avatar = '';
 				$locked_text   = '';
@@ -1193,32 +1193,32 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$hierarchy_nolink  = '';
 
 		if ( $post->post_parent ) {
-			$parent = get_post( $post->post_parent );
+			$parent = WP_Post_Functions::get_post( $post->post_parent );
 
 			if ( $parent ) {
 				/** This filter is documented in wp-includes/post-template.php */
 				$parent_title = apply_filters( 'the_title', $parent->post_title, $parent->ID );
 
 				$hierarchy_id      = 'post-hierarchy-' . $post->ID;
-				$described_by_attr = sprintf( ' aria-describedby="%s"', esc_attr( $hierarchy_id ) );
+				$described_by_attr = sprintf( ' aria-describedby="%s"', WP_Formatting_Functions::esc_attr( $hierarchy_id ) );
 				$hierarchy_linked  = sprintf(
 					'<span id="%1$s" class="hidden">%2$s</span>',
-					esc_attr( $hierarchy_id ),
+					WP_Formatting_Functions::esc_attr( $hierarchy_id ),
 					/* translators: %s: Parent post title. */
-					esc_html( sprintf( __( 'Child of %s' ), wp_strip_all_tags( $parent_title ) ) )
+					WP_Formatting_Functions::esc_html( sprintf( __( 'Child of %s' ), WP_Formatting_Functions::wp_strip_all_tags( $parent_title ) ) )
 				);
 				$hierarchy_nolink = sprintf(
 					'<span id="%1$s" class="screen-reader-text"> (%2$s)</span>',
-					esc_attr( $hierarchy_id ),
+					WP_Formatting_Functions::esc_attr( $hierarchy_id ),
 					/* translators: %s: Parent post title. */
-					esc_html( sprintf( __( 'Child of %s' ), wp_strip_all_tags( $parent_title ) ) )
+					WP_Formatting_Functions::esc_html( sprintf( __( 'Child of %s' ), WP_Formatting_Functions::wp_strip_all_tags( $parent_title ) ) )
 				);
 			}
 		}
 
 		echo '<strong>';
 
-		$title = _draft_or_post_title();
+		$title = WP_Admin_Template_Functions::_draft_or_post_title();
 
 		// If the post has no title, try adding part of the excerpt.
 		$no_title_excerpt = $this->get_no_title_excerpt( $post );
@@ -1230,7 +1230,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			printf(
 				'%1$s<a class="row-title" href="%2$s"%3$s>%4$s</a>%5$s',
 				$pad,
-				get_edit_post_link( $post->ID ),
+				WP_Link_Template_Functions::get_edit_post_link( $post->ID ),
 				$described_by_attr,
 				$title,
 				$hierarchy_linked
@@ -1243,23 +1243,23 @@ class WP_Posts_List_Table extends WP_List_Table {
 				$hierarchy_nolink
 			);
 		}
-		_post_states( $post );
+		WP_Admin_Template_Functions::_post_states( $post );
 
 		if ( isset( $parent_name ) ) {
-			$post_type_object = get_post_type_object( $post->post_type );
-			echo ' | ' . $post_type_object->labels->parent_item_colon . ' ' . esc_html( $parent_name );
+			$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
+			echo ' | ' . $post_type_object->labels->parent_item_colon . ' ' . WP_Formatting_Functions::esc_html( $parent_name );
 		}
 
 		echo "</strong>\n";
 
 		if ( 'excerpt' === $mode
-			&& ! is_post_type_hierarchical( $this->screen->post_type )
-			&& current_user_can( 'read_post', $post->ID )
+			&& ! WP_Post_Functions::is_post_type_hierarchical( $this->screen->post_type )
+			&& WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID )
 		) {
-			if ( post_password_required( $post ) ) {
-				echo '<span class="protected-post-excerpt">' . esc_html( get_the_excerpt() ) . '</span>';
+			if ( WP_Post_Template_Functions::post_password_required( $post ) ) {
+				echo '<span class="protected-post-excerpt">' . WP_Formatting_Functions::esc_html( WP_Post_Template_Functions::get_the_excerpt() ) . '</span>';
 			} else {
-				echo esc_html( get_the_excerpt() );
+				echo WP_Formatting_Functions::esc_html( WP_Post_Template_Functions::get_the_excerpt() );
 			}
 		}
 
@@ -1267,7 +1267,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$quick_edit_enabled = apply_filters( 'quick_edit_enabled_for_post_type', true, $post->post_type );
 
 		if ( $quick_edit_enabled ) {
-			get_inline_data( $post );
+			WP_Admin_Template_Functions::get_inline_data( $post );
 		}
 	}
 
@@ -1291,12 +1291,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 				/* translators: 1: Post date, 2: Post time. */
 				__( '%1$s at %2$s' ),
 				/* translators: Post date format. See https://www.php.net/manual/datetime.format.php */
-				get_the_time( __( 'Y/m/d' ), $post ),
+				WP_General_Template_Functions::get_the_time( __( 'Y/m/d' ), $post ),
 				/* translators: Post time format. See https://www.php.net/manual/datetime.format.php */
-				get_the_time( __( 'g:i a' ), $post )
+				WP_General_Template_Functions::get_the_time( __( 'g:i a' ), $post )
 			);
 
-			$time      = get_post_timestamp( $post );
+			$time      = WP_General_Template_Functions::get_post_timestamp( $post );
 			$time_diff = time() - $time;
 		}
 
@@ -1372,14 +1372,14 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @param WP_Post $post The current WP_Post object.
 	 */
 	public function column_author( $post ) {
-		$author = get_the_author();
+		$author = WP_Author_Template_Functions::get_the_author();
 
 		if ( ! empty( $author ) ) {
 			$args = array(
 				'post_type' => $post->post_type,
-				'author'    => get_the_author_meta( 'ID' ),
+				'author'    => WP_Author_Template_Functions::get_the_author_meta( 'ID' ),
 			);
-			echo $this->get_edit_link( $args, esc_html( $author ) );
+			echo $this->get_edit_link( $args, WP_Formatting_Functions::esc_html( $author ) );
 		} else {
 			echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . __( '(no author)' ) . '</span>';
 		}
@@ -1409,8 +1409,8 @@ class WP_Posts_List_Table extends WP_List_Table {
 		}
 
 		if ( $taxonomy ) {
-			$taxonomy_object = get_taxonomy( $taxonomy );
-			$terms           = get_the_terms( $post->ID, $taxonomy );
+			$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+			$terms           = WP_Category_Template_Functions::get_the_terms( $post->ID, $taxonomy );
 
 			if ( is_array( $terms ) ) {
 				$term_links = array();
@@ -1429,7 +1429,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 						$posts_in_term_qv['term']     = $t->slug;
 					}
 
-					$label = esc_html( sanitize_term_field( 'name', $t->name, $t->term_id, $taxonomy, 'display' ) );
+					$label = WP_Formatting_Functions::esc_html( WP_Taxonomy_Functions::sanitize_term_field( 'name', $t->name, $t->term_id, $taxonomy, 'display' ) );
 
 					$term_links[] = $this->get_edit_link( $posts_in_term_qv, $label );
 				}
@@ -1445,14 +1445,14 @@ class WP_Posts_List_Table extends WP_List_Table {
 				 */
 				$term_links = apply_filters( 'post_column_taxonomy_links', $term_links, $taxonomy, $terms );
 
-				echo implode( wp_get_list_item_separator(), $term_links );
+				echo implode( WP_L10n_Functions::wp_get_list_item_separator(), $term_links );
 			} else {
 				echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . $taxonomy_object->labels->no_terms . '</span>';
 			}
 			return;
 		}
 
-		if ( is_post_type_hierarchical( $post->post_type ) ) {
+		if ( WP_Post_Functions::is_post_type_hierarchical( $post->post_type ) ) {
 
 			/**
 			 * Fires in each custom column on the Posts list table.
@@ -1507,30 +1507,30 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @param int         $level
 	 */
 	public function single_row( $post, $level = 0 ) {
-		$global_post = get_post();
+		$global_post = WP_Post_Functions::get_post();
 
-		$post                = get_post( $post );
+		$post                = WP_Post_Functions::get_post( $post );
 		$this->current_level = $level;
 
 		$GLOBALS['post'] = $post;
-		setup_postdata( $post );
+		WP_Query_Functions::setup_postdata( $post );
 
-		$classes = 'iedit author-' . ( get_current_user_id() === (int) $post->post_author ? 'self' : 'other' );
+		$classes = 'iedit author-' . ( WP_User_Functions::get_current_user_id() === (int) $post->post_author ? 'self' : 'other' );
 
-		$lock_holder = wp_check_post_lock( $post->ID );
+		$lock_holder = WP_Admin_Post_Functions::wp_check_post_lock( $post->ID );
 
 		if ( $lock_holder ) {
 			$classes .= ' wp-locked';
 		}
 
 		if ( $post->post_parent ) {
-			$count    = count( get_post_ancestors( $post->ID ) );
+			$count    = count( WP_Post_Functions::get_post_ancestors( $post->ID ) );
 			$classes .= ' level-' . $count;
 		} else {
 			$classes .= ' level-0';
 		}
 		?>
-		<tr id="post-<?php echo $post->ID; ?>" class="<?php echo implode( ' ', get_post_class( $classes, $post->ID ) ); ?>">
+		<tr id="post-<?php echo $post->ID; ?>" class="<?php echo implode( ' ', WP_Post_Template_Functions::get_post_class( $classes, $post->ID ) ); ?>">
 			<?php $this->single_row_columns( $post ); ?>
 		</tr>
 		<?php
@@ -1568,17 +1568,17 @@ class WP_Posts_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$post = $item;
 
-		$post_type_object = get_post_type_object( $post->post_type );
-		$can_edit_post    = current_user_can( 'edit_post', $post->ID );
+		$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
+		$can_edit_post    = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 		$actions          = array();
-		$title            = _draft_or_post_title();
+		$title            = WP_Admin_Template_Functions::_draft_or_post_title();
 
 		if ( $can_edit_post && 'trash' !== $post->post_status ) {
 			$actions['edit'] = sprintf(
 				'<a href="%s" aria-label="%s">%s</a>',
-				get_edit_post_link( $post->ID ),
+				WP_Link_Template_Functions::get_edit_post_link( $post->ID ),
 				/* translators: %s: Post title. */
-				esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $title ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $title ) ),
 				__( 'Edit' )
 			);
 
@@ -1596,27 +1596,27 @@ class WP_Posts_List_Table extends WP_List_Table {
 				$actions['inline hide-if-no-js'] = sprintf(
 					'<button type="button" class="button-link editinline" aria-label="%s" aria-expanded="false">%s</button>',
 					/* translators: %s: Post title. */
-					esc_attr( sprintf( __( 'Quick edit &#8220;%s&#8221; inline' ), $title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Quick edit &#8220;%s&#8221; inline' ), $title ) ),
 					__( 'Quick&nbsp;Edit' )
 				);
 			}
 		}
 
-		if ( current_user_can( 'delete_post', $post->ID ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'delete_post', $post->ID ) ) {
 			if ( 'trash' === $post->post_status ) {
 				$actions['untrash'] = sprintf(
 					'<a href="%s" aria-label="%s">%s</a>',
-					wp_nonce_url( admin_url( sprintf( $post_type_object->_edit_link . '&amp;action=untrash', $post->ID ) ), 'untrash-post_' . $post->ID ),
+					WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( sprintf( $post_type_object->_edit_link . '&amp;action=untrash', $post->ID ) ), 'untrash-post_' . $post->ID ),
 					/* translators: %s: Post title. */
-					esc_attr( sprintf( __( 'Restore &#8220;%s&#8221; from the Trash' ), $title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Restore &#8220;%s&#8221; from the Trash' ), $title ) ),
 					__( 'Restore' )
 				);
 			} elseif ( EMPTY_TRASH_DAYS ) {
 				$actions['trash'] = sprintf(
 					'<a href="%s" class="submitdelete" aria-label="%s">%s</a>',
-					get_delete_post_link( $post->ID ),
+					WP_Link_Template_Functions::get_delete_post_link( $post->ID ),
 					/* translators: %s: Post title. */
-					esc_attr( sprintf( __( 'Move &#8220;%s&#8221; to the Trash' ), $title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Move &#8220;%s&#8221; to the Trash' ), $title ) ),
 					_x( 'Trash', 'verb' )
 				);
 			}
@@ -1624,32 +1624,32 @@ class WP_Posts_List_Table extends WP_List_Table {
 			if ( 'trash' === $post->post_status || ! EMPTY_TRASH_DAYS ) {
 				$actions['delete'] = sprintf(
 					'<a href="%s" class="submitdelete" aria-label="%s">%s</a>',
-					get_delete_post_link( $post->ID, '', true ),
+					WP_Link_Template_Functions::get_delete_post_link( $post->ID, '', true ),
 					/* translators: %s: Post title. */
-					esc_attr( sprintf( __( 'Delete &#8220;%s&#8221; permanently' ), $title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Delete &#8220;%s&#8221; permanently' ), $title ) ),
 					__( 'Delete Permanently' )
 				);
 			}
 		}
 
-		if ( is_post_type_viewable( $post_type_object ) ) {
+		if ( WP_Post_Functions::is_post_type_viewable( $post_type_object ) ) {
 			if ( in_array( $post->post_status, array( 'pending', 'draft', 'future' ), true ) ) {
 				if ( $can_edit_post ) {
-					$preview_link    = get_preview_post_link( $post );
+					$preview_link    = WP_Link_Template_Functions::get_preview_post_link( $post );
 					$actions['view'] = sprintf(
 						'<a href="%s" rel="bookmark" aria-label="%s">%s</a>',
-						esc_url( $preview_link ),
+						WP_Formatting_Functions::esc_url( $preview_link ),
 						/* translators: %s: Post title. */
-						esc_attr( sprintf( __( 'Preview &#8220;%s&#8221;' ), $title ) ),
+						WP_Formatting_Functions::esc_attr( sprintf( __( 'Preview &#8220;%s&#8221;' ), $title ) ),
 						_x( 'Preview', 'verb' )
 					);
 				}
 			} elseif ( 'trash' !== $post->post_status ) {
 				$actions['view'] = sprintf(
 					'<a href="%s" rel="bookmark" aria-label="%s">%s</a>',
-					get_permalink( $post->ID ),
+					WP_Link_Template_Functions::get_permalink( $post->ID ),
 					/* translators: %s: Post title. */
-					esc_attr( sprintf( __( 'View &#8220;%s&#8221;' ), $title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'View &#8220;%s&#8221;' ), $title ) ),
 					__( 'View' )
 				);
 			}
@@ -1660,12 +1660,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 				'<button type="button" class="wp-list-reusable-blocks__export button-link" data-id="%s" aria-label="%s">%s</button>',
 				$post->ID,
 				/* translators: %s: Post title. */
-				esc_attr( sprintf( __( 'Export &#8220;%s&#8221; as JSON' ), $title ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Export &#8220;%s&#8221; as JSON' ), $title ) ),
 				__( 'Export as JSON' )
 			);
 		}
 
-		if ( is_post_type_hierarchical( $post->post_type ) ) {
+		if ( WP_Post_Functions::is_post_type_hierarchical( $post->post_type ) ) {
 
 			/**
 			 * Filters the array of row action links on the Pages list table.
@@ -1712,15 +1712,15 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 		$screen = $this->screen;
 
-		$post             = get_default_post_to_edit( $screen->post_type );
-		$post_type_object = get_post_type_object( $screen->post_type );
+		$post             = WP_Admin_Post_Functions::get_default_post_to_edit( $screen->post_type );
+		$post_type_object = WP_Post_Functions::get_post_type_object( $screen->post_type );
 
-		$taxonomy_names          = get_object_taxonomies( $screen->post_type );
+		$taxonomy_names          = WP_Taxonomy_Functions::get_object_taxonomies( $screen->post_type );
 		$hierarchical_taxonomies = array();
 		$flat_taxonomies         = array();
 
 		foreach ( $taxonomy_names as $taxonomy_name ) {
-			$taxonomy = get_taxonomy( $taxonomy_name );
+			$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy_name );
 
 			$show_in_quick_edit = $taxonomy->show_in_quick_edit;
 
@@ -1745,7 +1745,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		}
 
 		$m            = ( isset( $mode ) && 'excerpt' === $mode ) ? 'excerpt' : 'list';
-		$can_publish  = current_user_can( $post_type_object->cap->publish_posts );
+		$can_publish  = WP_Capabilities_Functions::current_user_can( $post_type_object->cap->publish_posts );
 		$core_columns = array(
 			'cb'         => true,
 			'date'       => true,
@@ -1778,7 +1778,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 				<legend class="inline-edit-legend" id="<?php echo $bulk ? 'bulk' : 'quick'; ?>-edit-legend"><?php echo $bulk ? __( 'Bulk Edit' ) : __( 'Quick Edit' ); ?></legend>
 				<div class="inline-edit-col">
 
-				<?php if ( post_type_supports( $screen->post_type, 'title' ) ) : ?>
+				<?php if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'title' ) ) : ?>
 
 					<?php if ( $bulk ) : ?>
 
@@ -1793,7 +1793,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 							<span class="input-text-wrap"><input type="text" name="post_title" class="ptitle" value="" /></span>
 						</label>
 
-						<?php if ( is_post_type_viewable( $screen->post_type ) ) : ?>
+						<?php if ( WP_Post_Functions::is_post_type_viewable( $screen->post_type ) ) : ?>
 
 							<label>
 								<span class="title"><?php _e( 'Slug' ); ?></span>
@@ -1809,20 +1809,20 @@ class WP_Posts_List_Table extends WP_List_Table {
 				<?php if ( ! $bulk ) : ?>
 					<fieldset class="inline-edit-date">
 						<legend><span class="title"><?php _e( 'Date' ); ?></span></legend>
-						<?php touch_time( 1, 1, 0, 1 ); ?>
+						<?php WP_Admin_Template_Functions::touch_time( 1, 1, 0, 1 ); ?>
 					</fieldset>
 					<br class="clear" />
 				<?php endif; // $bulk ?>
 
 				<?php
-				if ( post_type_supports( $screen->post_type, 'author' ) ) {
+				if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'author' ) ) {
 					$authors_dropdown = '';
 
-					if ( current_user_can( $post_type_object->cap->edit_others_posts ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_others_posts ) ) {
 						$dropdown_name  = 'post_author';
 						$dropdown_class = 'authors';
-						if ( wp_is_large_user_count() ) {
-							$authors_dropdown = sprintf( '<select name="%s" class="%s hidden"></select>', esc_attr( $dropdown_name ), esc_attr( $dropdown_class ) );
+						if ( WP_User_Functions::wp_is_large_user_count() ) {
+							$authors_dropdown = sprintf( '<select name="%s" class="%s hidden"></select>', WP_Formatting_Functions::esc_attr( $dropdown_name ), WP_Formatting_Functions::esc_attr( $dropdown_class ) );
 						} else {
 							$users_opt = array(
 								'hide_if_only_one_author' => false,
@@ -1850,7 +1850,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 							 */
 							$users_opt = apply_filters( 'quick_edit_dropdown_authors_args', $users_opt, $bulk );
 
-							$authors = wp_dropdown_users( $users_opt );
+							$authors = WP_User_Functions::wp_dropdown_users( $users_opt );
 
 							if ( $authors ) {
 								$authors_dropdown  = '<label class="inline-edit-author">';
@@ -1899,10 +1899,10 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 					<?php foreach ( $hierarchical_taxonomies as $taxonomy ) : ?>
 
-						<span class="title inline-edit-categories-label"><?php echo esc_html( $taxonomy->labels->name ); ?></span>
-						<input type="hidden" name="<?php echo ( 'category' === $taxonomy->name ) ? 'post_category[]' : 'tax_input[' . esc_attr( $taxonomy->name ) . '][]'; ?>" value="0" />
-						<ul class="cat-checklist <?php echo esc_attr( $taxonomy->name ); ?>-checklist">
-							<?php wp_terms_checklist( 0, array( 'taxonomy' => $taxonomy->name ) ); ?>
+						<span class="title inline-edit-categories-label"><?php echo WP_Formatting_Functions::esc_html( $taxonomy->labels->name ); ?></span>
+						<input type="hidden" name="<?php echo ( 'category' === $taxonomy->name ) ? 'post_category[]' : 'tax_input[' . WP_Formatting_Functions::esc_attr( $taxonomy->name ) . '][]'; ?>" value="0" />
+						<ul class="cat-checklist <?php echo WP_Formatting_Functions::esc_attr( $taxonomy->name ); ?>-checklist">
+							<?php WP_Admin_Template_Functions::wp_terms_checklist( 0, array( 'taxonomy' => $taxonomy->name ) ); ?>
 						</ul>
 
 					<?php endforeach; // $hierarchical_taxonomies as $taxonomy ?>
@@ -1916,12 +1916,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 				<div class="inline-edit-col">
 
 				<?php
-				if ( post_type_supports( $screen->post_type, 'author' ) && $bulk ) {
+				if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'author' ) && $bulk ) {
 					echo $authors_dropdown;
 				}
 				?>
 
-				<?php if ( post_type_supports( $screen->post_type, 'page-attributes' ) ) : ?>
+				<?php if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'page-attributes' ) ) : ?>
 
 					<?php if ( $post_type_object->hierarchical ) : ?>
 
@@ -1955,7 +1955,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 							 */
 							$dropdown_args = apply_filters( 'quick_edit_dropdown_pages_args', $dropdown_args, $bulk );
 
-							wp_dropdown_pages( $dropdown_args );
+							WP_Post_Template_Functions::wp_dropdown_pages( $dropdown_args );
 							?>
 						</label>
 
@@ -1972,7 +1972,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 				<?php endif; // post_type_supports( ... 'page-attributes' ) ?>
 
-				<?php if ( 0 < count( get_page_templates( null, $screen->post_type ) ) ) : ?>
+				<?php if ( 0 < count( WP_Admin_Theme_Functions::get_page_templates( null, $screen->post_type ) ) ) : ?>
 
 					<label>
 						<span class="title"><?php _e( 'Template' ); ?></span>
@@ -1984,8 +1984,8 @@ class WP_Posts_List_Table extends WP_List_Table {
 							/** This filter is documented in wp-admin/includes/meta-boxes.php */
 							$default_title = apply_filters( 'default_page_template_title', __( 'Default template' ), 'quick-edit' );
 							?>
-							<option value="default"><?php echo esc_html( $default_title ); ?></option>
-							<?php page_template_dropdown( '', $screen->post_type ); ?>
+							<option value="default"><?php echo WP_Formatting_Functions::esc_html( $default_title ); ?></option>
+							<?php WP_Admin_Template_Functions::page_template_dropdown( '', $screen->post_type ); ?>
 						</select>
 					</label>
 
@@ -1995,14 +1995,14 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 					<?php foreach ( $flat_taxonomies as $taxonomy ) : ?>
 
-						<?php if ( current_user_can( $taxonomy->cap->assign_terms ) ) : ?>
-							<?php $taxonomy_name = esc_attr( $taxonomy->name ); ?>
+						<?php if ( WP_Capabilities_Functions::current_user_can( $taxonomy->cap->assign_terms ) ) : ?>
+							<?php $taxonomy_name = WP_Formatting_Functions::esc_attr( $taxonomy->name ); ?>
 							<div class="inline-edit-tags-wrap">
 							<label class="inline-edit-tags">
-								<span class="title"><?php echo esc_html( $taxonomy->labels->name ); ?></span>
-								<textarea data-wp-taxonomy="<?php echo $taxonomy_name; ?>" cols="22" rows="1" name="tax_input[<?php echo esc_attr( $taxonomy->name ); ?>]" class="tax_input_<?php echo esc_attr( $taxonomy->name ); ?>" aria-describedby="inline-edit-<?php echo esc_attr( $taxonomy->name ); ?>-desc"></textarea>
+								<span class="title"><?php echo WP_Formatting_Functions::esc_html( $taxonomy->labels->name ); ?></span>
+								<textarea data-wp-taxonomy="<?php echo $taxonomy_name; ?>" cols="22" rows="1" name="tax_input[<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->name ); ?>]" class="tax_input_<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->name ); ?>" aria-describedby="inline-edit-<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->name ); ?>-desc"></textarea>
 							</label>
-							<p class="howto" id="inline-edit-<?php echo esc_attr( $taxonomy->name ); ?>-desc"><?php echo esc_html( $taxonomy->labels->separate_items_with_commas ); ?></p>
+							<p class="howto" id="inline-edit-<?php echo WP_Formatting_Functions::esc_attr( $taxonomy->name ); ?>-desc"><?php echo WP_Formatting_Functions::esc_html( $taxonomy->labels->separate_items_with_commas ); ?></p>
 							</div>
 						<?php endif; // current_user_can( 'assign_terms' ) ?>
 
@@ -2010,13 +2010,13 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 				<?php endif; // count( $flat_taxonomies ) && ! $bulk ?>
 
-				<?php if ( post_type_supports( $screen->post_type, 'comments' ) || post_type_supports( $screen->post_type, 'trackbacks' ) ) : ?>
+				<?php if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'comments' ) || WP_Post_Functions::post_type_supports( $screen->post_type, 'trackbacks' ) ) : ?>
 
 					<?php if ( $bulk ) : ?>
 
 						<div class="inline-edit-group wp-clearfix">
 
-						<?php if ( post_type_supports( $screen->post_type, 'comments' ) ) : ?>
+						<?php if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'comments' ) ) : ?>
 
 							<label class="alignleft">
 								<span class="title"><?php _e( 'Comments' ); ?></span>
@@ -2029,7 +2029,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 						<?php endif; ?>
 
-						<?php if ( post_type_supports( $screen->post_type, 'trackbacks' ) ) : ?>
+						<?php if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'trackbacks' ) ) : ?>
 
 							<label class="alignright">
 								<span class="title"><?php _e( 'Pings' ); ?></span>
@@ -2048,7 +2048,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 						<div class="inline-edit-group wp-clearfix">
 
-						<?php if ( post_type_supports( $screen->post_type, 'comments' ) ) : ?>
+						<?php if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'comments' ) ) : ?>
 
 							<label class="alignleft">
 								<input type="checkbox" name="comment_status" value="open" />
@@ -2057,7 +2057,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 						<?php endif; ?>
 
-						<?php if ( post_type_supports( $screen->post_type, 'trackbacks' ) ) : ?>
+						<?php if ( WP_Post_Functions::post_type_supports( $screen->post_type, 'trackbacks' ) ) : ?>
 
 							<label class="alignleft">
 								<input type="checkbox" name="ping_status" value="open" />
@@ -2109,14 +2109,14 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 								foreach ( $inline_edit_statuses as $inline_status_value => $inline_status_text ) :
 									?>
-									<option value="<?php echo esc_attr( $inline_status_value ); ?>"><?php echo esc_attr( $inline_status_text ); ?></option>
+									<option value="<?php echo WP_Formatting_Functions::esc_attr( $inline_status_value ); ?>"><?php echo WP_Formatting_Functions::esc_attr( $inline_status_text ); ?></option>
 									<?php
 								endforeach;
 								?>
 							</select>
 						</label>
 
-						<?php if ( 'post' === $screen->post_type && $can_publish && current_user_can( $post_type_object->cap->edit_others_posts ) ) : ?>
+						<?php if ( 'post' === $screen->post_type && $can_publish && WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_others_posts ) ) : ?>
 
 							<?php if ( $bulk ) : ?>
 
@@ -2142,17 +2142,17 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 					</div>
 
-				<?php if ( $bulk && current_theme_supports( 'post-formats' ) && post_type_supports( $screen->post_type, 'post-formats' ) ) : ?>
-					<?php $post_formats = get_theme_support( 'post-formats' ); ?>
+				<?php if ( $bulk && WP_Theme_Functions::current_theme_supports( 'post-formats' ) && WP_Post_Functions::post_type_supports( $screen->post_type, 'post-formats' ) ) : ?>
+					<?php $post_formats = WP_Theme_Functions::get_theme_support( 'post-formats' ); ?>
 
 					<label class="alignleft">
 						<span class="title"><?php _ex( 'Format', 'post format' ); ?></span>
 						<select name="post_format">
 							<option value="-1"><?php _e( '&mdash; No Change &mdash;' ); ?></option>
-							<option value="0"><?php echo get_post_format_string( 'standard' ); ?></option>
+							<option value="0"><?php echo WP_Post_Formats_Functions::get_post_format_string( 'standard' ); ?></option>
 							<?php if ( is_array( $post_formats[0] ) ) : ?>
 								<?php foreach ( $post_formats[0] as $format ) : ?>
-									<option value="<?php echo esc_attr( $format ); ?>"><?php echo esc_html( get_post_format_string( $format ) ); ?></option>
+									<option value="<?php echo WP_Formatting_Functions::esc_attr( $format ); ?>"><?php echo WP_Formatting_Functions::esc_html( WP_Post_Formats_Functions::get_post_format_string( $format ) ); ?></option>
 								<?php endforeach; ?>
 							<?php endif; ?>
 						</select>
@@ -2200,10 +2200,10 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 			<div class="submit inline-edit-save">
 				<?php if ( ! $bulk ) : ?>
-					<?php wp_nonce_field( 'inlineeditnonce', '_inline_edit', false ); ?>
+					<?php WP_Functions_Functions::wp_nonce_field( 'inlineeditnonce', '_inline_edit', false ); ?>
 					<button type="button" class="button button-primary save"><?php _e( 'Update' ); ?></button>
 				<?php else : ?>
-					<?php submit_button( __( 'Update' ), 'primary', 'bulk_edit', false ); ?>
+					<?php WP_Admin_Template_Functions::submit_button( __( 'Update' ), 'primary', 'bulk_edit', false ); ?>
 				<?php endif; ?>
 
 				<button type="button" class="button cancel"><?php _e( 'Cancel' ); ?></button>
@@ -2212,14 +2212,14 @@ class WP_Posts_List_Table extends WP_List_Table {
 					<span class="spinner"></span>
 				<?php endif; ?>
 
-				<input type="hidden" name="post_view" value="<?php echo esc_attr( $m ); ?>" />
-				<input type="hidden" name="screen" value="<?php echo esc_attr( $screen->id ); ?>" />
-				<?php if ( ! $bulk && ! post_type_supports( $screen->post_type, 'author' ) ) : ?>
-					<input type="hidden" name="post_author" value="<?php echo esc_attr( $post->post_author ); ?>" />
+				<input type="hidden" name="post_view" value="<?php echo WP_Formatting_Functions::esc_attr( $m ); ?>" />
+				<input type="hidden" name="screen" value="<?php echo WP_Formatting_Functions::esc_attr( $screen->id ); ?>" />
+				<?php if ( ! $bulk && ! WP_Post_Functions::post_type_supports( $screen->post_type, 'author' ) ) : ?>
+					<input type="hidden" name="post_author" value="<?php echo WP_Formatting_Functions::esc_attr( $post->post_author ); ?>" />
 				<?php endif; ?>
 
 				<?php
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					'<p class="error"></p>',
 					array(
 						'type'               => 'error',

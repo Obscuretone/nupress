@@ -14,10 +14,10 @@ require_once __DIR__ . '/admin.php';
 $parent_file  = 'edit.php';
 $submenu_file = 'edit.php';
 
-$action = ! empty( $_REQUEST['action'] ) ? sanitize_text_field( $_REQUEST['action'] ) : '';
+$action = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['action'] ) : '';
 
 if ( isset( $_GET['post'] ) && isset( $_POST['post_ID'] ) && (int) $_GET['post'] !== (int) $_POST['post_ID'] ) {
-	wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
+	WP_Functions_Functions::wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
 } elseif ( isset( $_GET['post'] ) ) {
 	$post_id = (int) $_GET['post'];
 } elseif ( isset( $_POST['post_ID'] ) ) {
@@ -35,16 +35,16 @@ $post_ID = $post_id;
 global $post_type, $post_type_object, $post;
 
 if ( $post_id ) {
-	$post = get_post( $post_id );
+	$post = WP_Post_Functions::get_post( $post_id );
 }
 
 if ( $post ) {
 	$post_type        = $post->post_type;
-	$post_type_object = get_post_type_object( $post_type );
+	$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 }
 
 if ( isset( $_POST['post_type'] ) && $post && $post_type !== $_POST['post_type'] ) {
-	wp_die( __( 'A post type mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
+	WP_Functions_Functions::wp_die( __( 'A post type mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
 }
 
 if ( isset( $_POST['deletepost'] ) ) {
@@ -53,20 +53,20 @@ if ( isset( $_POST['deletepost'] ) ) {
 	$action = 'preview';
 }
 
-$sendback = wp_get_referer();
+$sendback = WP_Functions_Functions::wp_get_referer();
 if ( ! $sendback ||
 	str_contains( $sendback, 'post.php' ) ||
 	str_contains( $sendback, 'post-new.php' ) ) {
 	if ( 'attachment' === $post_type ) {
-		$sendback = admin_url( 'upload.php' );
+		$sendback = WP_Link_Template_Functions::admin_url( 'upload.php' );
 	} else {
-		$sendback = admin_url( 'edit.php' );
+		$sendback = WP_Link_Template_Functions::admin_url( 'edit.php' );
 		if ( ! empty( $post_type ) ) {
-			$sendback = add_query_arg( 'post_type', $post_type, $sendback );
+			$sendback = WP_Functions_Functions::add_query_arg( 'post_type', $post_type, $sendback );
 		}
 	}
 } else {
-	$sendback = remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'ids' ), $sendback );
+	$sendback = WP_Functions_Functions::remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'ids' ), $sendback );
 }
 
 switch ( $action ) {
@@ -82,30 +82,30 @@ switch ( $action ) {
 			$error_msg = __( 'Unable to submit this form, please refresh and try again.' );
 		}
 
-		if ( ! current_user_can( get_post_type_object( 'post' )->cap->create_posts ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) ) {
 			exit;
 		}
 
 		if ( $error_msg ) {
-			return wp_dashboard_quick_press( $error_msg );
+			return WP_Admin_Dashboard_Functions::wp_dashboard_quick_press( $error_msg );
 		}
 
-		$post = get_post( $_REQUEST['post_ID'] );
+		$post = WP_Post_Functions::get_post( $_REQUEST['post_ID'] );
 		check_admin_referer( 'add-' . $post->post_type );
 
-		$_POST['comment_status'] = get_default_comment_status( $post->post_type );
-		$_POST['ping_status']    = get_default_comment_status( $post->post_type, 'pingback' );
+		$_POST['comment_status'] = WP_Comment_Functions::get_default_comment_status( $post->post_type );
+		$_POST['ping_status']    = WP_Comment_Functions::get_default_comment_status( $post->post_type, 'pingback' );
 
 		$quickdraft_post_title   = trim( $_POST['post_title'] );
 		$quickdraft_post_content = trim( $_POST['content'] );
 
 		if ( empty( $quickdraft_post_title ) && empty( $quickdraft_post_content ) ) {
-			return wp_dashboard_quick_press( __( 'Cannot create a draft post with empty title and content.' ) );
+			return WP_Admin_Dashboard_Functions::wp_dashboard_quick_press( __( 'Cannot create a draft post with empty title and content.' ) );
 		}
 
 		// Wrap Quick Draft content in a Paragraph block.
 		if (
-			use_block_editor_for_post_type( $post->post_type ) &&
+			WP_Post_Functions::use_block_editor_for_post_type( $post->post_type ) &&
 			! empty( $quickdraft_post_content ) &&
 			! str_contains( $quickdraft_post_content, '<!-- wp:paragraph -->' )
 		) {
@@ -116,49 +116,49 @@ switch ( $action ) {
 			);
 		}
 
-		edit_post();
-		wp_dashboard_quick_press( __( 'Draft created successfully.' ), 'success' );
+		WP_Admin_Post_Functions::edit_post();
+		WP_Admin_Dashboard_Functions::wp_dashboard_quick_press( __( 'Draft created successfully.' ), 'success' );
 		exit;
 
 	case 'postajaxpost':
 	case 'post':
 		check_admin_referer( 'add-' . $post_type );
-		$post_id = 'postajaxpost' === $action ? edit_post() : write_post();
-		redirect_post( $post_id );
+		$post_id = 'postajaxpost' === $action ? WP_Admin_Post_Functions::edit_post() : WP_Admin_Post_Functions::write_post();
+		WP_Admin_Post_Functions::redirect_post( $post_id );
 		exit;
 
 	case 'edit':
 		$editing = true;
 
 		if ( empty( $post_id ) ) {
-			wp_redirect( admin_url( 'post.php' ) );
+			wp_redirect( WP_Link_Template_Functions::admin_url( 'post.php' ) );
 			exit;
 		}
 
 		if ( ! $post ) {
-			wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ), 404 );
+			WP_Functions_Functions::wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ), 404 );
 		}
 
 		if ( ! $post_type_object ) {
-			wp_die( __( 'Invalid post type.' ), 400 );
+			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
-		if ( ! in_array( $typenow, get_post_types( array( 'show_ui' => true ) ), true ) ) {
-			wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ), 403 );
+		if ( ! in_array( $typenow, WP_Post_Functions::get_post_types( array( 'show_ui' => true ) ), true ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ), 403 );
 		}
 
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
-			wp_die( __( 'Sorry, you are not allowed to edit this item.' ), 403 );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this item.' ), 403 );
 		}
 
 		if ( 'trash' === $post->post_status ) {
-			wp_die( __( 'You cannot edit this item because it is in the Trash. Please restore it and try again.' ), 409 );
+			WP_Functions_Functions::wp_die( __( 'You cannot edit this item because it is in the Trash. Please restore it and try again.' ), 409 );
 		}
 
 		if ( ! empty( $_GET['get-post-lock'] ) ) {
 			check_admin_referer( 'lock-post_' . $post_id );
-			wp_set_post_lock( $post_id );
-			wp_redirect( get_edit_post_link( $post_id, 'url' ) );
+			WP_Admin_Post_Functions::wp_set_post_lock( $post_id );
+			wp_redirect( WP_Link_Template_Functions::get_edit_post_link( $post_id, 'url' ) );
 			exit;
 		}
 
@@ -195,24 +195,24 @@ switch ( $action ) {
 			break;
 		}
 
-		if ( use_block_editor_for_post( $post ) ) {
+		if ( WP_Post_Functions::use_block_editor_for_post( $post ) ) {
 			require ABSPATH . 'wp-admin/edit-form-blocks.php';
 			break;
 		}
 
-		if ( ! wp_check_post_lock( $post->ID ) ) {
-			$active_post_lock = wp_set_post_lock( $post->ID );
+		if ( ! WP_Admin_Post_Functions::wp_check_post_lock( $post->ID ) ) {
+			$active_post_lock = WP_Admin_Post_Functions::wp_set_post_lock( $post->ID );
 
 			if ( 'attachment' !== $post_type ) {
-				wp_enqueue_script( 'autosave' );
+				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'autosave' );
 			}
 		}
 
-		$post = get_post( $post_id, OBJECT, 'edit' );
+		$post = WP_Post_Functions::get_post( $post_id, OBJECT, 'edit' );
 
-		if ( post_type_supports( $post_type, 'comments' ) ) {
-			wp_enqueue_script( 'admin-comments' );
-			enqueue_comment_hotkeys_js();
+		if ( WP_Post_Functions::post_type_supports( $post_type, 'comments' ) ) {
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-comments' );
+			WP_Admin_Comment_Functions::enqueue_comment_hotkeys_js();
 		}
 
 		require ABSPATH . 'wp-admin/edit-form-advanced.php';
@@ -227,23 +227,23 @@ switch ( $action ) {
 		$_POST['post_type'] = 'attachment';
 
 		// Update the thumbnail filename.
-		$newmeta          = wp_get_attachment_metadata( $post_id, true );
-		$newmeta['thumb'] = wp_basename( $_POST['thumb'] );
+		$newmeta          = WP_Post_Functions::wp_get_attachment_metadata( $post_id, true );
+		$newmeta['thumb'] = WP_Formatting_Functions::wp_basename( $_POST['thumb'] );
 
-		wp_update_attachment_metadata( $post_id, $newmeta );
+		WP_Post_Functions::wp_update_attachment_metadata( $post_id, $newmeta );
 
 		// Intentional fall-through to trigger the edit_post() call.
 	case 'editpost':
 		check_admin_referer( 'update-post_' . $post_id );
 
-		$post_id = edit_post();
+		$post_id = WP_Admin_Post_Functions::edit_post();
 
 		// Session cookie flag that the post was saved.
 		if ( isset( $_COOKIE['wp-saving-post'] ) && $_COOKIE['wp-saving-post'] === $post_id . '-check' ) {
-			setcookie( 'wp-saving-post', $post_id . '-saved', time() + DAY_IN_SECONDS, ADMIN_COOKIE_PATH, COOKIE_DOMAIN, is_ssl() );
+			setcookie( 'wp-saving-post', $post_id . '-saved', time() + DAY_IN_SECONDS, ADMIN_COOKIE_PATH, COOKIE_DOMAIN, WP_Load_Functions::is_ssl() );
 		}
 
-		redirect_post( $post_id ); // Send user on their way while we keep working.
+		WP_Admin_Post_Functions::redirect_post( $post_id ); // Send user on their way while we keep working.
 
 		exit;
 
@@ -251,30 +251,30 @@ switch ( $action ) {
 		check_admin_referer( 'trash-post_' . $post_id );
 
 		if ( ! $post ) {
-			wp_die( __( 'The item you are trying to move to the Trash no longer exists.' ), 410 );
+			WP_Functions_Functions::wp_die( __( 'The item you are trying to move to the Trash no longer exists.' ), 410 );
 		}
 
 		if ( ! $post_type_object ) {
-			wp_die( __( 'Invalid post type.' ), 400 );
+			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
-		if ( ! current_user_can( 'delete_post', $post_id ) ) {
-			wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ), 403 );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ), 403 );
 		}
 
-		$user_id = wp_check_post_lock( $post_id );
+		$user_id = WP_Admin_Post_Functions::wp_check_post_lock( $post_id );
 		if ( $user_id ) {
 			$user = get_userdata( $user_id );
 			/* translators: %s: User's display name. */
-			wp_die( sprintf( __( 'You cannot move this item to the Trash. %s is currently editing.' ), $user->display_name ), 409 );
+			WP_Functions_Functions::wp_die( sprintf( __( 'You cannot move this item to the Trash. %s is currently editing.' ), $user->display_name ), 409 );
 		}
 
-		if ( ! wp_trash_post( $post_id ) ) {
-			wp_die( __( 'Error in moving the item to Trash.' ), 500 );
+		if ( ! WP_Post_Functions::wp_trash_post( $post_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Error in moving the item to Trash.' ), 500 );
 		}
 
 		wp_redirect(
-			add_query_arg(
+			WP_Functions_Functions::add_query_arg(
 				array(
 					'trashed' => 1,
 					'ids'     => $post_id,
@@ -288,22 +288,22 @@ switch ( $action ) {
 		check_admin_referer( 'untrash-post_' . $post_id );
 
 		if ( ! $post ) {
-			wp_die( __( 'The item you are trying to restore from the Trash no longer exists.' ), 410 );
+			WP_Functions_Functions::wp_die( __( 'The item you are trying to restore from the Trash no longer exists.' ), 410 );
 		}
 
 		if ( ! $post_type_object ) {
-			wp_die( __( 'Invalid post type.' ), 400 );
+			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
-		if ( ! current_user_can( 'delete_post', $post_id ) ) {
-			wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ), 403 );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ), 403 );
 		}
 
-		if ( ! wp_untrash_post( $post_id ) ) {
-			wp_die( __( 'Error in restoring the item from Trash.' ), 500 );
+		if ( ! WP_Post_Functions::wp_untrash_post( $post_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Error in restoring the item from Trash.' ), 500 );
 		}
 
-		$sendback = add_query_arg(
+		$sendback = WP_Functions_Functions::add_query_arg(
 			array(
 				'untrashed' => 1,
 				'ids'       => $post_id,
@@ -317,35 +317,35 @@ switch ( $action ) {
 		check_admin_referer( 'delete-post_' . $post_id );
 
 		if ( ! $post ) {
-			wp_die( __( 'This item has already been deleted.' ), 410 );
+			WP_Functions_Functions::wp_die( __( 'This item has already been deleted.' ), 410 );
 		}
 
 		if ( ! $post_type_object ) {
-			wp_die( __( 'Invalid post type.' ), 400 );
+			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
-		if ( ! current_user_can( 'delete_post', $post_id ) ) {
-			wp_die( __( 'Sorry, you are not allowed to delete this item.' ), 403 );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete this item.' ), 403 );
 		}
 
 		if ( 'attachment' === $post->post_type ) {
 			$force = ( ! MEDIA_TRASH );
-			if ( ! wp_delete_attachment( $post_id, $force ) ) {
-				wp_die( __( 'Error in deleting the attachment.' ), 500 );
+			if ( ! WP_Post_Functions::wp_delete_attachment( $post_id, $force ) ) {
+				WP_Functions_Functions::wp_die( __( 'Error in deleting the attachment.' ), 500 );
 			}
 		} else {
-			if ( ! wp_delete_post( $post_id, true ) ) {
-				wp_die( __( 'Error in deleting the item.' ), 500 );
+			if ( ! WP_Post_Functions::wp_delete_post( $post_id, true ) ) {
+				WP_Functions_Functions::wp_die( __( 'Error in deleting the item.' ), 500 );
 			}
 		}
 
-		wp_redirect( add_query_arg( 'deleted', 1, $sendback ) );
+		wp_redirect( WP_Functions_Functions::add_query_arg( 'deleted', 1, $sendback ) );
 		exit;
 
 	case 'preview':
 		check_admin_referer( 'update-post_' . $post_id );
 
-		$url = post_preview();
+		$url = WP_Admin_Post_Functions::post_preview();
 
 		wp_redirect( $url );
 		exit;
@@ -353,13 +353,13 @@ switch ( $action ) {
 	case 'toggle-custom-fields':
 		check_admin_referer( 'toggle-custom-fields', 'toggle-custom-fields-nonce' );
 
-		$current_user_id = get_current_user_id();
+		$current_user_id = WP_User_Functions::get_current_user_id();
 		if ( $current_user_id ) {
-			$enable_custom_fields = (bool) get_user_meta( $current_user_id, 'enable_custom_fields', true );
-			update_user_meta( $current_user_id, 'enable_custom_fields', ! $enable_custom_fields );
+			$enable_custom_fields = (bool) WP_User_Functions::get_user_meta( $current_user_id, 'enable_custom_fields', true );
+			WP_User_Functions::update_user_meta( $current_user_id, 'enable_custom_fields', ! $enable_custom_fields );
 		}
 
-		wp_safe_redirect( wp_get_referer() );
+		wp_safe_redirect( WP_Functions_Functions::wp_get_referer() );
 		exit;
 
 	default:
@@ -374,7 +374,7 @@ switch ( $action ) {
 		 */
 		do_action( "post_action_{$action}", $post_id );
 
-		wp_redirect( admin_url( 'edit.php' ) );
+		wp_redirect( WP_Link_Template_Functions::admin_url( 'edit.php' ) );
 		exit;
 } // End switch.
 

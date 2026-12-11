@@ -38,7 +38,7 @@ class WP_Links_List_Table extends WP_List_Table {
 	 * @return bool
 	 */
 	public function ajax_user_can() {
-		return current_user_can( 'manage_links' );
+		return WP_Capabilities_Functions::current_user_can( 'manage_links' );
 	}
 
 	/**
@@ -50,10 +50,10 @@ class WP_Links_List_Table extends WP_List_Table {
 	public function prepare_items() {
 		global $cat_id, $s, $orderby, $order;
 
-		$cat_id  = ! empty( $_REQUEST['cat_id'] ) ? absint( $_REQUEST['cat_id'] ) : 0;
-		$orderby = ! empty( $_REQUEST['orderby'] ) ? sanitize_text_field( $_REQUEST['orderby'] ) : '';
-		$order   = ! empty( $_REQUEST['order'] ) ? sanitize_text_field( $_REQUEST['order'] ) : '';
-		$s       = ! empty( $_REQUEST['s'] ) ? sanitize_text_field( $_REQUEST['s'] ) : '';
+		$cat_id  = ! empty( $_REQUEST['cat_id'] ) ? WP_Load_Functions::absint( $_REQUEST['cat_id'] ) : 0;
+		$orderby = ! empty( $_REQUEST['orderby'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['orderby'] ) : '';
+		$order   = ! empty( $_REQUEST['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['order'] ) : '';
+		$s       = ! empty( $_REQUEST['s'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['s'] ) : '';
 
 		$args = array(
 			'hide_invisible' => 0,
@@ -73,7 +73,7 @@ class WP_Links_List_Table extends WP_List_Table {
 			$args['order'] = $order;
 		}
 
-		$this->items = get_bookmarks( $args );
+		$this->items = WP_Bookmark_Functions::get_bookmarks( $args );
 	}
 
 	/**
@@ -112,18 +112,18 @@ class WP_Links_List_Table extends WP_List_Table {
 				'selected'        => $cat_id,
 				'name'            => 'cat_id',
 				'taxonomy'        => 'link_category',
-				'show_option_all' => get_taxonomy( 'link_category' )->labels->all_items,
+				'show_option_all' => WP_Taxonomy_Functions::get_taxonomy( 'link_category' )->labels->all_items,
 				'hide_empty'      => true,
 				'hierarchical'    => 1,
 				'show_count'      => 0,
 				'orderby'         => 'name',
 			);
 
-			echo '<label class="screen-reader-text" for="cat_id">' . get_taxonomy( 'link_category' )->labels->filter_by_item . '</label>';
+			echo '<label class="screen-reader-text" for="cat_id">' . WP_Taxonomy_Functions::get_taxonomy( 'link_category' )->labels->filter_by_item . '</label>';
 
-			wp_dropdown_categories( $dropdown_options );
+			WP_Category_Template_Functions::wp_dropdown_categories( $dropdown_options );
 
-			submit_button( _x( 'Filter', 'verb' ), 'compact', 'filter_action', false, array( 'id' => 'post-query-submit' ) );
+			WP_Admin_Template_Functions::submit_button( _x( 'Filter', 'verb' ), 'compact', 'filter_action', false, array( 'id' => 'post-query-submit' ) );
 			?>
 		</div>
 		<?php
@@ -182,7 +182,7 @@ class WP_Links_List_Table extends WP_List_Table {
 		$link = $item;
 
 		?>
-		<input type="checkbox" name="linkcheck[]" id="cb-select-<?php echo $link->link_id; ?>" value="<?php echo esc_attr( $link->link_id ); ?>" />
+		<input type="checkbox" name="linkcheck[]" id="cb-select-<?php echo $link->link_id; ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $link->link_id ); ?>" />
 		<label for="cb-select-<?php echo $link->link_id; ?>">
 			<span class="screen-reader-text">
 			<?php
@@ -202,12 +202,12 @@ class WP_Links_List_Table extends WP_List_Table {
 	 * @param object $link The current link object.
 	 */
 	public function column_name( $link ) {
-		$edit_link = get_edit_bookmark_link( $link );
+		$edit_link = WP_Link_Template_Functions::get_edit_bookmark_link( $link );
 		printf(
 			'<strong><a class="row-title" href="%s" aria-label="%s">%s</a></strong>',
 			$edit_link,
 			/* translators: %s: Link name. */
-			esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $link->link_name ) ),
+			WP_Formatting_Functions::esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $link->link_name ) ),
 			$link->link_name
 		);
 	}
@@ -220,7 +220,7 @@ class WP_Links_List_Table extends WP_List_Table {
 	 * @param object $link The current link object.
 	 */
 	public function column_url( $link ) {
-		$short_url = url_shorten( $link->link_url );
+		$short_url = WP_Formatting_Functions::url_shorten( $link->link_url );
 		echo "<a href='$link->link_url'>$short_url</a>";
 	}
 
@@ -238,8 +238,8 @@ class WP_Links_List_Table extends WP_List_Table {
 
 		$cat_names = array();
 		foreach ( $link->link_category as $category ) {
-			$cat = get_term( $category, 'link_category', OBJECT, 'display' );
-			if ( is_wp_error( $cat ) ) {
+			$cat = WP_Taxonomy_Functions::get_term( $category, 'link_category', OBJECT, 'display' );
+			if ( WP_Load_Functions::is_wp_error( $cat ) ) {
 				echo $cat->get_error_message();
 			}
 			$cat_name = $cat->name;
@@ -319,9 +319,9 @@ class WP_Links_List_Table extends WP_List_Table {
 	 */
 	public function display_rows() {
 		foreach ( $this->items as $link ) {
-			$link                = sanitize_bookmark( $link );
-			$link->link_name     = esc_attr( $link->link_name );
-			$link->link_category = wp_get_link_cats( $link->link_id );
+			$link                = WP_Bookmark_Functions::sanitize_bookmark( $link );
+			$link->link_name     = WP_Formatting_Functions::esc_attr( $link->link_name );
+			$link->link_category = WP_Admin_Bookmark_Functions::wp_get_link_cats( $link->link_id );
 			?>
 		<tr id="link-<?php echo $link->link_id; ?>">
 			<?php $this->single_row_columns( $link ); ?>
@@ -350,15 +350,15 @@ class WP_Links_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$link = $item;
 
-		$edit_link = get_edit_bookmark_link( $link );
+		$edit_link = WP_Link_Template_Functions::get_edit_bookmark_link( $link );
 
 		$actions           = array();
 		$actions['edit']   = '<a href="' . $edit_link . '">' . __( 'Edit' ) . '</a>';
 		$actions['delete'] = sprintf(
 			'<a class="submitdelete" href="%s" onclick="return confirm( \'%s\' );">%s</a>',
-			wp_nonce_url( "link.php?action=delete&amp;link_id=$link->link_id", 'delete-bookmark_' . $link->link_id ),
+			WP_Functions_Functions::wp_nonce_url( "link.php?action=delete&amp;link_id=$link->link_id", 'delete-bookmark_' . $link->link_id ),
 			/* translators: %s: Link name. */
-			esc_js( sprintf( __( "You are about to delete this link '%s'\n  'Cancel' to stop, 'OK' to delete." ), $link->link_name ) ),
+			WP_Formatting_Functions::esc_js( sprintf( __( "You are about to delete this link '%s'\n  'Cancel' to stop, 'OK' to delete." ), $link->link_name ) ),
 			__( 'Delete' )
 		);
 
@@ -377,8 +377,8 @@ class WP_Links_List_Table extends WP_List_Table {
 	 * @return string The link name.
 	 */
 	protected function get_primary_column_aria_label( $link ) {
-		$link_name = html_entity_decode( $link->link_name, ENT_QUOTES, get_bloginfo( 'charset' ) );
-		$link_name = wp_strip_all_tags( $link_name );
+		$link_name = html_entity_decode( $link->link_name, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$link_name = WP_Formatting_Functions::wp_strip_all_tags( $link_name );
 
 		return $link_name;
 	}

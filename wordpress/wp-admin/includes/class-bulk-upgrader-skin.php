@@ -47,7 +47,7 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 			'url'   => '',
 			'nonce' => '',
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		parent::__construct( $args );
 	}
@@ -130,11 +130,11 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 			$this->error = $this->upgrader->strings[ $errors ];
 		}
 
-		if ( is_wp_error( $errors ) ) {
+		if ( WP_Load_Functions::is_wp_error( $errors ) ) {
 			$messages = array();
 			foreach ( $errors->get_error_messages() as $emessage ) {
 				if ( $errors->get_error_data() && is_string( $errors->get_error_data() ) ) {
-					$messages[] = $emessage . ' ' . esc_html( strip_tags( $errors->get_error_data() ) );
+					$messages[] = $emessage . ' ' . WP_Formatting_Functions::esc_html( strip_tags( $errors->get_error_data() ) );
 				} else {
 					$messages[] = $emessage;
 				}
@@ -146,11 +146,11 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 				jQuery( selector ).hide();
 			}
 			JS;
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			sprintf(
 				'( %s )( %s );',
 				$js_function,
-				wp_json_encode( '.waiting-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( '.waiting-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			)
 		);
 	}
@@ -188,15 +188,15 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 				jQuery( selector ).css( 'display', 'inline-block' );
 			}
 			JS;
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			sprintf(
 				'( %s )( %s );',
 				$js_function,
-				wp_json_encode( '.waiting-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( '.waiting-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			)
 		);
 		// This progress messages div gets moved via JavaScript when clicking on "More details.".
-		echo '<div class="update-messages hide-if-js" id="progress-' . esc_attr( $this->upgrader->update_current ) . '"><p>';
+		echo '<div class="update-messages hide-if-js" id="progress-' . WP_Formatting_Functions::esc_attr( $this->upgrader->update_current ) . '"><p>';
 		$this->flush_output();
 	}
 
@@ -215,7 +215,7 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 			} else {
 				$after_error_message = sprintf( $this->upgrader->strings['skin_update_failed'], $title );
 			}
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$after_error_message,
 				array(
 					'additional_classes' => array( 'error' ),
@@ -227,17 +227,17 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 					jQuery( selector ).show();
 				}
 				JS;
-			wp_print_inline_script_tag(
+			WP_Script_Loader_Functions::wp_print_inline_script_tag(
 				sprintf(
 					'( %s )( %s );',
 					$js_function,
-					wp_json_encode( '#progress-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+					WP_Functions_Functions::wp_json_encode( '#progress-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 				)
 			);
 		}
-		if ( $this->result && ! is_wp_error( $this->result ) ) {
+		if ( $this->result && ! WP_Load_Functions::is_wp_error( $this->result ) ) {
 			if ( ! $this->error ) {
-				echo '<div class="updated js-update-details" data-update-details="progress-' . esc_attr( $this->upgrader->update_current ) . '">' .
+				echo '<div class="updated js-update-details" data-update-details="progress-' . WP_Formatting_Functions::esc_attr( $this->upgrader->update_current ) . '">' .
 					'<p>' . sprintf( $this->upgrader->strings['skin_update_successful'], $title ) .
 					' <button type="button" class="hide-if-no-js button-link js-update-details-toggle" aria-expanded="false">' . __( 'More details.' ) . '<span class="dashicons dashicons-arrow-down" aria-hidden="true"></span></button>' .
 					'</p></div>';
@@ -248,11 +248,11 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 					jQuery( selector ).hide();
 				}
 				JS;
-			wp_print_inline_script_tag(
+			WP_Script_Loader_Functions::wp_print_inline_script_tag(
 				sprintf(
 					'( %s )( %s );',
 					$js_function,
-					wp_json_encode( '.waiting-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+					WP_Functions_Functions::wp_json_encode( '.waiting-' . $this->upgrader->update_current, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 				)
 			);
 		}
@@ -277,7 +277,7 @@ class Bulk_Upgrader_Skin extends WP_Upgrader_Skin {
 	 * @since 3.0.0
 	 */
 	public function flush_output() {
-		wp_ob_end_flush_all();
+		WP_Functions_Functions::wp_ob_end_flush_all();
 		flush();
 	}
 }

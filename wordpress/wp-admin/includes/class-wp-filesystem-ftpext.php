@@ -185,7 +185,7 @@ class WP_Filesystem_FTPext extends WP_Filesystem_Base {
 			return false;
 		}
 
-		$tempfile   = wp_tempnam( $file );
+		$tempfile   = WP_Admin_File_Functions::wp_tempnam( $file );
 		$temphandle = fopen( $tempfile, 'w+' );
 
 		if ( ! $temphandle ) {
@@ -240,7 +240,7 @@ class WP_Filesystem_FTPext extends WP_Filesystem_Base {
 	 * @return bool True on success, false on failure.
 	 */
 	public function put_contents( $file, $contents, $mode = false ) {
-		$tempfile   = wp_tempnam( $file );
+		$tempfile   = WP_Admin_File_Functions::wp_tempnam( $file );
 		$temphandle = fopen( $tempfile, 'wb+' );
 
 		if ( ! $temphandle ) {
@@ -248,12 +248,12 @@ class WP_Filesystem_FTPext extends WP_Filesystem_Base {
 			return false;
 		}
 
-		mbstring_binary_safe_encoding();
+		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
 		$data_length   = strlen( $contents );
 		$bytes_written = fwrite( $temphandle, $contents );
 
-		reset_mbstring_encoding();
+		WP_Functions_Functions::reset_mbstring_encoding();
 
 		if ( $data_length !== $bytes_written ) {
 			fclose( $temphandle );
@@ -284,7 +284,7 @@ class WP_Filesystem_FTPext extends WP_Filesystem_Base {
 		$cwd = ftp_pwd( $this->link );
 
 		if ( $cwd ) {
-			$cwd = trailingslashit( $cwd );
+			$cwd = WP_Formatting_Functions::trailingslashit( $cwd );
 		}
 
 		return $cwd;
@@ -458,11 +458,11 @@ class WP_Filesystem_FTPext extends WP_Filesystem_Base {
 			return ftp_rmdir( $this->link, $file );
 		}
 
-		$filelist = $this->dirlist( trailingslashit( $file ) );
+		$filelist = $this->dirlist( WP_Formatting_Functions::trailingslashit( $file ) );
 
 		if ( ! empty( $filelist ) ) {
 			foreach ( $filelist as $delete_file ) {
-				$this->delete( trailingslashit( $file ) . $delete_file['name'], $recursive, $delete_file['type'] );
+				$this->delete( WP_Formatting_Functions::trailingslashit( $file ) . $delete_file['name'], $recursive, $delete_file['type'] );
 			}
 		}
 
@@ -524,7 +524,7 @@ class WP_Filesystem_FTPext extends WP_Filesystem_Base {
 			return false;
 		}
 
-		$result = @ftp_chdir( $this->link, trailingslashit( $path ) );
+		$result = @ftp_chdir( $this->link, WP_Formatting_Functions::trailingslashit( $path ) );
 
 		if ( ! $this->link ) {
 			return false;
@@ -633,7 +633,7 @@ class WP_Filesystem_FTPext extends WP_Filesystem_Base {
 	 * @return bool True on success, false on failure.
 	 */
 	public function mkdir( $path, $chmod = false, $chown = false, $chgrp = false ) {
-		$path = untrailingslashit( $path );
+		$path = WP_Formatting_Functions::untrailingslashit( $path );
 
 		if ( empty( $path ) ) {
 			return false;
@@ -866,7 +866,7 @@ class WP_Filesystem_FTPext extends WP_Filesystem_Base {
 			$dirlist[ $entry['name'] ] = $entry;
 		}
 
-		$path = trailingslashit( $path );
+		$path = WP_Formatting_Functions::trailingslashit( $path );
 		$ret  = array();
 
 		foreach ( (array) $dirlist as $struc ) {

@@ -45,7 +45,7 @@ class WP_Admin_Page_Menu_Header_Functions {
 			}
 
 			if ( ! empty( $item[4] ) ) {
-				$class[] = esc_attr( $item[4] );
+				$class[] = WP_Formatting_Functions::esc_attr( $item[4] );
 			}
 
 			$class     = ' class="' . implode( ' ', $class ) . '"';
@@ -71,7 +71,7 @@ class WP_Admin_Page_Menu_Header_Functions {
 			 * with the Dashicons font.
 			 */
 			if ( ! empty( $item[6] ) ) {
-				$img       = '<img src="' . esc_url( $item[6] ) . '" alt="" />';
+				$img       = '<img src="' . WP_Formatting_Functions::esc_url( $item[6] ) . '" alt="" />';
 				$icon_name = WP_Icons_Registry::get_instance()->get_admin_icon_name_for_dashicon( $item[6] ) ?? $item[6];
 
 				if ( 'none' === $item[6] || 'div' === $item[6] ) {
@@ -79,16 +79,16 @@ class WP_Admin_Page_Menu_Header_Functions {
 				} elseif ( str_starts_with( $item[6], 'data:image/svg+xml;base64,' ) ) {
 					$img = '<br />';
 					// The value is base64-encoded data, so esc_attr() is used here instead of esc_url().
-					$img_style = ' style="background-image:url(\'' . esc_attr( $item[6] ) . '\')"';
+					$img_style = ' style="background-image:url(\'' . WP_Formatting_Functions::esc_attr( $item[6] ) . '\')"';
 					$img_class = ' svg';
-				} elseif ( wp_is_valid_icon_name( $icon_name ) ) {
+				} elseif ( WP_Icons_Functions::wp_is_valid_icon_name( $icon_name ) ) {
 					$img  = '<br />';
-					$icon = wp_get_icon( $icon_name );
+					$icon = WP_Icons_Functions::wp_get_icon( $icon_name );
 					if ( '' !== $icon ) {
 						$img       = $icon;
 						$img_class = ' dashicons-before svg-icon';
 					} elseif ( ! WP_Icons_Registry::get_instance()->is_registered( $icon_name ) ) {
-						_doing_it_wrong(
+						WP_Functions_Functions::_doing_it_wrong(
 							'_wp_menu_output',
 							sprintf(
 								/* translators: 1: Icon name, 2: Admin menu item slug. */
@@ -101,11 +101,11 @@ class WP_Admin_Page_Menu_Header_Functions {
 					}
 				} elseif ( str_starts_with( $item[6], 'dashicons-' ) ) {
 					$img       = '<br />';
-					$img_class = ' dashicons-before ' . sanitize_html_class( $item[6] );
+					$img_class = ' dashicons-before ' . WP_Formatting_Functions::sanitize_html_class( $item[6] );
 				}
 			}
 
-			$title = wptexturize( $item[0] );
+			$title = WP_Formatting_Functions::wptexturize( $item[0] );
 
 			// Hide separators from screen readers.
 			if ( $is_separator ) {
@@ -118,7 +118,7 @@ class WP_Admin_Page_Menu_Header_Functions {
 				echo '<div class="separator"></div>';
 			} elseif ( $submenu_as_parent && ! empty( $submenu_items ) ) {
 				$submenu_items = array_values( $submenu_items );  // Re-index.
-				$menu_hook     = get_plugin_page_hook( $submenu_items[0][2], $item[2] );
+				$menu_hook     = WP_Admin_Plugin_Functions::get_plugin_page_hook( $submenu_items[0][2], $item[2] );
 				$menu_file     = $submenu_items[0][2];
 				$pos           = strpos( $menu_file, '?' );
 
@@ -136,8 +136,8 @@ class WP_Admin_Page_Menu_Header_Functions {
 				} else {
 					echo "\n\t<a href='{$submenu_items[0][2]}'$class $aria_attributes><div class='wp-menu-image$img_class'$img_style aria-hidden='true'>$img</div><div class='wp-menu-name'>$title</div></a>";
 				}
-			} elseif ( ! empty( $item[2] ) && current_user_can( $item[1] ) ) {
-				$menu_hook = get_plugin_page_hook( $item[2], 'admin.php' );
+			} elseif ( ! empty( $item[2] ) && WP_Capabilities_Functions::current_user_can( $item[1] ) ) {
+				$menu_hook = WP_Admin_Plugin_Functions::get_plugin_page_hook( $item[2], 'admin.php' );
 				$menu_file = $item[2];
 				$pos       = strpos( $menu_file, '?' );
 
@@ -165,7 +165,7 @@ class WP_Admin_Page_Menu_Header_Functions {
 
 				// 0 = menu_title, 1 = capability, 2 = menu_slug, 3 = page_title, 4 = classes.
 				foreach ( $submenu_items as $sub_key => $sub_item ) {
-					if ( ! current_user_can( $sub_item[1] ) ) {
+					if ( ! WP_Capabilities_Functions::current_user_can( $sub_item[1] ) ) {
 						continue;
 					}
 
@@ -206,19 +206,19 @@ class WP_Admin_Page_Menu_Header_Functions {
 					}
 
 					if ( ! empty( $sub_item[4] ) ) {
-						$class[] = esc_attr( $sub_item[4] );
+						$class[] = WP_Formatting_Functions::esc_attr( $sub_item[4] );
 					}
 
 					$class = $class ? ' class="' . implode( ' ', $class ) . '"' : '';
 
-					$menu_hook = get_plugin_page_hook( $sub_item[2], $item[2] );
+					$menu_hook = WP_Admin_Plugin_Functions::get_plugin_page_hook( $sub_item[2], $item[2] );
 					$sub_file  = $sub_item[2];
 					$pos       = strpos( $sub_file, '?' );
 					if ( false !== $pos ) {
 						$sub_file = substr( $sub_file, 0, $pos );
 					}
 
-					$title = wptexturize( $sub_item[0] );
+					$title = WP_Formatting_Functions::wptexturize( $sub_item[0] );
 
 					if ( ! empty( $menu_hook )
 						|| ( ( 'index.php' !== $sub_item[2] )
@@ -227,12 +227,12 @@ class WP_Admin_Page_Menu_Header_Functions {
 					) {
 						// If admin.php is the current page or if the parent exists as a file in the plugins or admin directory.
 						if ( ( ! $admin_is_parent && file_exists( WP_PLUGIN_DIR . "/$menu_file" ) && ! is_dir( WP_PLUGIN_DIR . "/{$item[2]}" ) ) || file_exists( $menu_file ) ) {
-							$sub_item_url = add_query_arg( array( 'page' => $sub_item[2] ), $item[2] );
+							$sub_item_url = WP_Functions_Functions::add_query_arg( array( 'page' => $sub_item[2] ), $item[2] );
 						} else {
-							$sub_item_url = add_query_arg( array( 'page' => $sub_item[2] ), 'admin.php' );
+							$sub_item_url = WP_Functions_Functions::add_query_arg( array( 'page' => $sub_item[2] ), 'admin.php' );
 						}
 
-						$sub_item_url = esc_url( $sub_item_url );
+						$sub_item_url = WP_Formatting_Functions::esc_url( $sub_item_url );
 						echo "<li$class><a href='$sub_item_url'$class$aria_attributes>$title</a></li>";
 					} else {
 						echo "<li$class><a href='{$sub_item[2]}'$class$aria_attributes>$title</a></li>";
@@ -245,7 +245,7 @@ class WP_Admin_Page_Menu_Header_Functions {
 
 		echo '<li id="collapse-menu" class="hide-if-no-js">' .
 			'<button type="button" id="collapse-button" aria-label="' . esc_attr__( 'Collapse Main Menu' ) . '" aria-expanded="true">' .
-			'<span class="collapse-button-icon" aria-hidden="true">' . wp_get_icon( 'core-admin/chevron-left' ) . '</span>' .
+			'<span class="collapse-button-icon" aria-hidden="true">' . WP_Icons_Functions::wp_get_icon( 'core-admin/chevron-left' ) . '</span>' .
 			'<span class="collapse-button-label">' . __( 'Collapse Menu' ) . '</span>' .
 			'</button></li>';
 	}

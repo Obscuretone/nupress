@@ -27,7 +27,7 @@ class WP_Admin_Menu_Functions {
 			++$i;
 
 			if ( 0 === $order ) { // Dashboard is always shown/single.
-				$menu[0][4] = add_cssclass( 'menu-top-first', $top[4] );
+				$menu[0][4] = WP_Admin_Menu_Functions::add_cssclass( 'menu-top-first', $top[4] );
 				$last_order = 0;
 				continue;
 			}
@@ -36,7 +36,7 @@ class WP_Admin_Menu_Functions {
 				$first_item = true;
 				$classes    = $menu[ $last_order ][4];
 
-				$menu[ $last_order ][4] = add_cssclass( 'menu-top-last', $classes );
+				$menu[ $last_order ][4] = WP_Admin_Menu_Functions::add_cssclass( 'menu-top-last', $classes );
 				continue;
 			}
 
@@ -44,13 +44,13 @@ class WP_Admin_Menu_Functions {
 				$first_item = false;
 				$classes    = $menu[ $order ][4];
 
-				$menu[ $order ][4] = add_cssclass( 'menu-top-first', $classes );
+				$menu[ $order ][4] = WP_Admin_Menu_Functions::add_cssclass( 'menu-top-first', $classes );
 			}
 
 			if ( $i === $items_count ) { // Last item.
 				$classes = $menu[ $order ][4];
 
-				$menu[ $order ][4] = add_cssclass( 'menu-top-last', $classes );
+				$menu[ $order ][4] = WP_Admin_Menu_Functions::add_cssclass( 'menu-top-last', $classes );
 			}
 
 			$last_order = $order;

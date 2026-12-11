@@ -31,20 +31,20 @@ $menu[2] = array( __( 'Dashboard' ), 'read', 'index.php', '', 'menu-top menu-top
 
 $submenu['index.php'][0] = array( __( 'Home' ), 'read', 'index.php' );
 
-if ( is_multisite() ) {
+if ( WP_Load_Functions::is_multisite() ) {
 	$submenu['index.php'][5] = array( __( 'My Sites' ), 'read', 'my-sites.php' );
 }
 
-if ( ! is_multisite() || current_user_can( 'update_core' ) ) {
-	$update_data = wp_get_update_data();
+if ( ! WP_Load_Functions::is_multisite() || WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
+	$update_data = WP_Update_Functions::wp_get_update_data();
 }
 
-if ( ! is_multisite() ) {
-	if ( current_user_can( 'update_core' ) ) {
+if ( ! WP_Load_Functions::is_multisite() ) {
+	if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 		$capability = 'update_core';
-	} elseif ( current_user_can( 'update_plugins' ) ) {
+	} elseif ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
 		$capability = 'update_plugins';
-	} elseif ( current_user_can( 'update_themes' ) ) {
+	} elseif ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
 		$capability = 'update_themes';
 	} else {
 		$capability = 'update_languages';
@@ -57,7 +57,7 @@ if ( ! is_multisite() ) {
 			sprintf(
 				'<span class="update-plugins count-%s"><span class="update-count">%s</span></span>',
 				$update_data['counts']['total'],
-				number_format_i18n( $update_data['counts']['total'] )
+				WP_Functions_Functions::number_format_i18n( $update_data['counts']['total'] )
 			)
 		),
 		$capability,
@@ -77,12 +77,12 @@ $menu[10] = array( __( 'Media' ), 'upload_files', 'upload.php', '', 'menu-top me
 	$submenu['upload.php'][10] = array( __( 'Add Media File' ), 'upload_files', 'media-new.php' );
 	$submenu_index             = 15;
 
-foreach ( get_taxonomies_for_attachments( 'objects' ) as $taxonomy ) {
+foreach ( WP_Media_Functions::get_taxonomies_for_attachments( 'objects' ) as $taxonomy ) {
 	if ( ! $taxonomy->show_ui || ! $taxonomy->show_in_menu ) {
 			continue;
 	}
 
-	$submenu['upload.php'][ $submenu_index++ ] = array( esc_attr( $taxonomy->labels->menu_name ), $taxonomy->cap->manage_terms, 'edit-tags.php?taxonomy=' . $taxonomy->name . '&amp;post_type=attachment' );
+	$submenu['upload.php'][ $submenu_index++ ] = array( WP_Formatting_Functions::esc_attr( $taxonomy->labels->menu_name ), $taxonomy->cap->manage_terms, 'edit-tags.php?taxonomy=' . $taxonomy->name . '&amp;post_type=attachment' );
 }
 
 	unset( $taxonomy, $submenu_index );
@@ -96,16 +96,16 @@ $menu[15] = array( __( 'Links' ), 'manage_links', 'link-manager.php', '', 'menu-
 // $menu[20] = Pages.
 
 // Avoid the comment count query for users who cannot edit_posts.
-if ( current_user_can( 'edit_posts' ) ) {
-	$awaiting_moderation      = wp_count_comments();
+if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
+	$awaiting_moderation      = WP_Comment_Functions::wp_count_comments();
 	$awaiting_moderation      = $awaiting_moderation->moderated;
-	$awaiting_moderation_i18n = number_format_i18n( $awaiting_moderation );
+	$awaiting_moderation_i18n = WP_Functions_Functions::number_format_i18n( $awaiting_moderation );
 	/* translators: %s: Number of comments. */
 	$awaiting_moderation_text = sprintf( _n( '%s Comment in moderation', '%s Comments in moderation', $awaiting_moderation ), $awaiting_moderation_i18n );
 
 	$menu[25] = array(
 		/* translators: %s: Number of comments. */
-		sprintf( __( 'Comments %s' ), '<span class="awaiting-mod count-' . absint( $awaiting_moderation ) . '"><span class="pending-count" aria-hidden="true">' . $awaiting_moderation_i18n . '</span><span class="comments-in-moderation-text screen-reader-text">' . $awaiting_moderation_text . '</span></span>' ),
+		sprintf( __( 'Comments %s' ), '<span class="awaiting-mod count-' . WP_Load_Functions::absint( $awaiting_moderation ) . '"><span class="pending-count" aria-hidden="true">' . $awaiting_moderation_i18n . '</span><span class="comments-in-moderation-text screen-reader-text">' . $awaiting_moderation_text . '</span></span>' ),
 		'edit_posts',
 		'edit-comments.php',
 		'',
@@ -121,7 +121,7 @@ $submenu['edit-comments.php'][0] = array( __( 'All Comments' ), 'edit_posts', 'e
 
 $_wp_last_object_menu = 25; // The index of the last top-level menu in the object menu group.
 
-$post_types = (array) get_post_types(
+$post_types = (array) WP_Post_Functions::get_post_types(
 	array(
 		'show_ui'      => true,
 		'_builtin'     => false,
@@ -131,7 +131,7 @@ $post_types = (array) get_post_types(
 $builtin    = array( 'post', 'page' );
 
 foreach ( array_merge( $builtin, $post_types ) as $post_type ) {
-	$post_type_obj = get_post_type_object( $post_type );
+	$post_type_obj = WP_Post_Functions::get_post_type_object( $post_type );
 
 	// Check if it should be a submenu.
 	if ( true !== $post_type_obj->show_in_menu ) {
@@ -141,7 +141,7 @@ foreach ( array_merge( $builtin, $post_types ) as $post_type ) {
 	$post_type_menu_position = is_int( $post_type_obj->menu_position )
 		? $post_type_obj->menu_position
 		: ++$_wp_last_object_menu; // If we're to use $_wp_last_object_menu, increment it first.
-	$post_type_for_id        = sanitize_html_class( $post_type );
+	$post_type_for_id        = WP_Formatting_Functions::sanitize_html_class( $post_type );
 
 	$menu_icon = 'dashicons-admin-post';
 	if ( is_string( $post_type_obj->menu_icon ) ) {
@@ -149,11 +149,11 @@ foreach ( array_merge( $builtin, $post_types ) as $post_type ) {
 		if ( 'none' === $post_type_obj->menu_icon || 'div' === $post_type_obj->menu_icon
 			|| str_starts_with( $post_type_obj->menu_icon, 'data:image/svg+xml;base64,' )
 			|| str_starts_with( $post_type_obj->menu_icon, 'dashicons-' )
-			|| wp_is_valid_icon_name( $post_type_obj->menu_icon )
+			|| WP_Icons_Functions::wp_is_valid_icon_name( $post_type_obj->menu_icon )
 		) {
 			$menu_icon = $post_type_obj->menu_icon;
 		} else {
-			$menu_icon = esc_url( $post_type_obj->menu_icon );
+			$menu_icon = WP_Formatting_Functions::esc_url( $post_type_obj->menu_icon );
 		}
 	} elseif ( in_array( $post_type, $builtin, true ) ) {
 		$menu_icon = 'dashicons-admin-' . $post_type;
@@ -187,18 +187,18 @@ foreach ( array_merge( $builtin, $post_types ) as $post_type ) {
 		++$post_type_menu_position;
 	}
 
-	$menu[ $post_type_menu_position ] = array( esc_attr( $post_type_obj->labels->menu_name ), $post_type_obj->cap->edit_posts, $post_type_file, '', $menu_class, $post_type_menu_id, $menu_icon );
+	$menu[ $post_type_menu_position ] = array( WP_Formatting_Functions::esc_attr( $post_type_obj->labels->menu_name ), $post_type_obj->cap->edit_posts, $post_type_file, '', $menu_class, $post_type_menu_id, $menu_icon );
 	$submenu[ $post_type_file ][5]    = array( $post_type_obj->labels->all_items, $post_type_obj->cap->edit_posts, $post_type_file );
 	$submenu[ $post_type_file ][10]   = array( $post_type_obj->labels->add_new_item, $post_type_obj->cap->create_posts, $post_new_file );
 
 	$submenu_index = 15;
 
-	foreach ( get_taxonomies( array(), 'objects' ) as $taxonomy ) {
+	foreach ( WP_Taxonomy_Functions::get_taxonomies( array(), 'objects' ) as $taxonomy ) {
 		if ( ! $taxonomy->show_ui || ! $taxonomy->show_in_menu || ! in_array( $post_type, (array) $taxonomy->object_type, true ) ) {
 			continue;
 		}
 
-		$submenu[ $post_type_file ][ $submenu_index++ ] = array( esc_attr( $taxonomy->labels->menu_name ), $taxonomy->cap->manage_terms, sprintf( $edit_tags_file, $taxonomy->name ) );
+		$submenu[ $post_type_file ][ $submenu_index++ ] = array( WP_Formatting_Functions::esc_attr( $taxonomy->labels->menu_name ), $taxonomy->cap->manage_terms, sprintf( $edit_tags_file, $taxonomy->name ) );
 	}
 }
 
@@ -206,34 +206,34 @@ unset( $post_type, $post_type_obj, $post_type_for_id, $post_type_menu_position, 
 
 $menu[59] = array( '', 'read', 'separator2', '', 'wp-menu-separator' );
 
-$appearance_capability = current_user_can( 'switch_themes' ) ? 'switch_themes' : 'edit_theme_options';
+$appearance_capability = WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ? 'switch_themes' : 'edit_theme_options';
 
 $menu[60] = array( __( 'Appearance' ), $appearance_capability, 'themes.php', '', 'menu-top menu-icon-appearance', 'menu-appearance', 'dashicons-admin-appearance' );
 
 $count = '';
-if ( ! is_multisite() && current_user_can( 'update_themes' ) ) {
+if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
 	if ( ! isset( $update_data ) ) {
-		$update_data = wp_get_update_data();
+		$update_data = WP_Update_Functions::wp_get_update_data();
 	}
 
 	$count = sprintf(
 		'<span class="update-plugins count-%s"><span class="theme-count">%s</span></span>',
 		$update_data['counts']['themes'],
-		number_format_i18n( $update_data['counts']['themes'] )
+		WP_Functions_Functions::number_format_i18n( $update_data['counts']['themes'] )
 	);
 }
 
 	/* translators: %s: Number of available theme updates. */
 	$submenu['themes.php'][5] = array( sprintf( __( 'Themes %s' ), $count ), $appearance_capability, 'themes.php' );
 
-if ( ! is_multisite() ) {
+if ( ! WP_Load_Functions::is_multisite() ) {
 	$submenu['themes.php'][6] = array( __( 'Add Theme' ), 'install_themes', 'theme-install.php', '', 'hide-if-no-js' );
 }
 
-if ( wp_is_block_theme() ) {
+if ( WP_Theme_Functions::wp_is_block_theme() ) {
 	$submenu['themes.php'][7] = array( _x( 'Editor', 'site editor menu item' ), 'edit_theme_options', 'site-editor.php' );
 } else {
-	$supports_stylebook = ( current_theme_supports( 'editor-styles' ) || wp_theme_has_theme_json() );
+	$supports_stylebook = ( WP_Theme_Functions::current_theme_supports( 'editor-styles' ) || WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() );
 
 	if ( $supports_stylebook ) {
 		$submenu['themes.php'][7] = array( _x( 'Design', 'design menu item' ), 'edit_theme_options', 'site-editor.php' );
@@ -245,34 +245,34 @@ if ( wp_is_block_theme() ) {
 // Font Library menu item.
 $submenu['themes.php'][10] = array( __( 'Fonts' ), 'edit_theme_options', 'font-library.php' );
 
-$customize_url = add_query_arg( 'return', urlencode( remove_query_arg( wp_removable_query_args(), wp_unslash( $_SERVER['REQUEST_URI'] ) ) ), 'customize.php' );
+$customize_url = WP_Functions_Functions::add_query_arg( 'return', urlencode( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ), 'customize.php' );
 
 // Hide Customize link on block themes unless a plugin or theme
 // is using 'customize_register' to add a setting.
-if ( ! wp_is_block_theme() || has_action( 'customize_register' ) ) {
-	$submenu['themes.php'][8] = array( __( 'Customize' ), 'customize', esc_url( $customize_url ), '', 'hide-if-no-customize' );
+if ( ! WP_Theme_Functions::wp_is_block_theme() || WP_Plugin_Functions::has_action( 'customize_register' ) ) {
+	$submenu['themes.php'][8] = array( __( 'Customize' ), 'customize', WP_Formatting_Functions::esc_url( $customize_url ), '', 'hide-if-no-customize' );
 }
 
-if ( current_theme_supports( 'menus' ) || current_theme_supports( 'widgets' ) ) {
+if ( WP_Theme_Functions::current_theme_supports( 'menus' ) || WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
 	$submenu['themes.php'][11] = array( __( 'Menus' ), 'edit_theme_options', 'nav-menus.php' );
 }
 
-if ( current_theme_supports( 'custom-header' ) && current_user_can( 'customize' ) ) {
-	$customize_header_url      = add_query_arg( array( 'autofocus' => array( 'control' => 'header_image' ) ), $customize_url );
-	$submenu['themes.php'][15] = array( _x( 'Header', 'custom image header' ), $appearance_capability, esc_url( $customize_header_url ), '', 'hide-if-no-customize' );
+if ( WP_Theme_Functions::current_theme_supports( 'custom-header' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
+	$customize_header_url      = WP_Functions_Functions::add_query_arg( array( 'autofocus' => array( 'control' => 'header_image' ) ), $customize_url );
+	$submenu['themes.php'][15] = array( _x( 'Header', 'custom image header' ), $appearance_capability, WP_Formatting_Functions::esc_url( $customize_header_url ), '', 'hide-if-no-customize' );
 }
 
-if ( current_theme_supports( 'custom-background' ) && current_user_can( 'customize' ) ) {
-	$customize_background_url  = add_query_arg( array( 'autofocus' => array( 'control' => 'background_image' ) ), $customize_url );
-	$submenu['themes.php'][20] = array( _x( 'Background', 'custom background' ), $appearance_capability, esc_url( $customize_background_url ), '', 'hide-if-no-customize' );
+if ( WP_Theme_Functions::current_theme_supports( 'custom-background' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
+	$customize_background_url  = WP_Functions_Functions::add_query_arg( array( 'autofocus' => array( 'control' => 'background_image' ) ), $customize_url );
+	$submenu['themes.php'][20] = array( _x( 'Background', 'custom background' ), $appearance_capability, WP_Formatting_Functions::esc_url( $customize_background_url ), '', 'hide-if-no-customize' );
 }
 
 unset( $customize_url, $appearance_capability );
 
 // Add 'Theme File Editor' to the bottom of the Appearance (non-block themes) or Tools (block themes) menu.
-if ( ! is_multisite() ) {
+if ( ! WP_Load_Functions::is_multisite() ) {
 	// Must use API on the admin_menu hook, direct modification is only possible on/before the _admin_menu hook.
-	add_action( 'admin_menu', '_add_themes_utility_last', 101 );
+	WP_Plugin_Functions::add_action( 'admin_menu', '_add_themes_utility_last', 101 );
 }
 /**
  * Adds the 'Theme File Editor' menu item to the bottom of the Appearance (non-block themes)
@@ -299,14 +299,14 @@ function _add_plugin_file_editor_to_tools() {
 }
 
 $count = '';
-if ( ! is_multisite() && current_user_can( 'update_plugins' ) ) {
+if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
 	if ( ! isset( $update_data ) ) {
-		$update_data = wp_get_update_data();
+		$update_data = WP_Update_Functions::wp_get_update_data();
 	}
 	$count = sprintf(
 		'<span class="update-plugins count-%s"><span class="plugin-count">%s</span></span>',
 		$update_data['counts']['plugins'],
-		number_format_i18n( $update_data['counts']['plugins'] )
+		WP_Functions_Functions::number_format_i18n( $update_data['counts']['plugins'] )
 	);
 }
 
@@ -315,11 +315,11 @@ $menu[65] = array( sprintf( __( 'Plugins %s' ), $count ), 'activate_plugins', 'p
 
 $submenu['plugins.php'][5] = array( __( 'Installed Plugins' ), 'activate_plugins', 'plugins.php' );
 
-if ( ! is_multisite() ) {
+if ( ! WP_Load_Functions::is_multisite() ) {
 	$submenu['plugins.php'][10] = array( __( 'Add Plugin' ), 'install_plugins', 'plugin-install.php' );
-	if ( wp_is_block_theme() ) {
+	if ( WP_Theme_Functions::wp_is_block_theme() ) {
 		// Place the menu item below the Theme File Editor menu item.
-		add_action( 'admin_menu', '_add_plugin_file_editor_to_tools', 101 );
+		WP_Plugin_Functions::add_action( 'admin_menu', '_add_plugin_file_editor_to_tools', 101 );
 	} else {
 		$submenu['plugins.php'][15] = array( __( 'Plugin File Editor' ), 'edit_plugins', 'plugin-editor.php' );
 	}
@@ -327,18 +327,18 @@ if ( ! is_multisite() ) {
 
 unset( $update_data );
 
-if ( current_user_can( 'list_users' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 	$menu[70] = array( __( 'Users' ), 'list_users', 'users.php', '', 'menu-top menu-icon-users', 'menu-users', 'dashicons-admin-users' );
 } else {
 	$menu[70] = array( __( 'Profile' ), 'read', 'profile.php', '', 'menu-top menu-icon-users', 'menu-users', 'dashicons-admin-users' );
 }
 
-if ( current_user_can( 'list_users' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 	$_wp_real_parent_file['profile.php'] = 'users.php'; // Back-compat for plugins adding submenus to profile.php.
 	$submenu['users.php'][5]             = array( __( 'All Users' ), 'list_users', 'users.php' );
-	if ( current_user_can( 'create_users' ) ) {
+	if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 		$submenu['users.php'][10] = array( __( 'Add User' ), 'create_users', 'user-new.php' );
-	} elseif ( is_multisite() ) {
+	} elseif ( WP_Load_Functions::is_multisite() ) {
 		$submenu['users.php'][10] = array( __( 'Add User' ), 'promote_users', 'user-new.php' );
 	}
 
@@ -346,16 +346,16 @@ if ( current_user_can( 'list_users' ) ) {
 } else {
 	$_wp_real_parent_file['users.php'] = 'profile.php';
 	$submenu['profile.php'][5]         = array( __( 'Profile' ), 'read', 'profile.php' );
-	if ( current_user_can( 'create_users' ) ) {
+	if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 		$submenu['profile.php'][10] = array( __( 'Add User' ), 'create_users', 'user-new.php' );
-	} elseif ( is_multisite() ) {
+	} elseif ( WP_Load_Functions::is_multisite() ) {
 		$submenu['profile.php'][10] = array( __( 'Add User' ), 'promote_users', 'user-new.php' );
 	}
 }
 
 $site_health_count = '';
-if ( ! is_multisite() && current_user_can( 'view_site_health_checks' ) ) {
-	$get_issues = get_transient( 'health-check-site-status-result' );
+if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'view_site_health_checks' ) ) {
+	$get_issues = WP_Option_Functions::get_transient( 'health-check-site-status-result' );
 
 	$issue_counts = array();
 
@@ -374,7 +374,7 @@ if ( ! is_multisite() && current_user_can( 'view_site_health_checks' ) ) {
 	$site_health_count = sprintf(
 		'<span class="menu-counter site-health-counter count-%s"><span class="count">%s</span></span>',
 		$issue_counts['critical'],
-		number_format_i18n( $issue_counts['critical'] )
+		WP_Functions_Functions::number_format_i18n( $issue_counts['critical'] )
 	);
 }
 
@@ -386,10 +386,10 @@ $menu[75]                     = array( __( 'Tools' ), 'edit_posts', 'tools.php',
 	$submenu['tools.php'][20] = array( sprintf( __( 'Site Health %s' ), $site_health_count ), 'view_site_health_checks', 'site-health.php' );
 	$submenu['tools.php'][25] = array( __( 'Export Personal Data' ), 'export_others_personal_data', 'export-personal-data.php' );
 	$submenu['tools.php'][30] = array( __( 'Erase Personal Data' ), 'erase_others_personal_data', 'erase-personal-data.php' );
-if ( is_multisite() && ! is_main_site() && '1' !== get_site()->deleted ) {
+if ( WP_Load_Functions::is_multisite() && ! WP_Functions_Functions::is_main_site() && '1' !== WP_MS_Site_Functions::get_site()->deleted ) {
 	$submenu['tools.php'][35] = array( __( 'Delete Site' ), 'delete_site', 'ms-delete-site.php' );
 }
-if ( ! is_multisite() && defined( 'WP_ALLOW_MULTISITE' ) && WP_ALLOW_MULTISITE ) {
+if ( ! WP_Load_Functions::is_multisite() && defined( 'WP_ALLOW_MULTISITE' ) && WP_ALLOW_MULTISITE ) {
 	$submenu['tools.php'][50] = array( __( 'Network Setup' ), 'setup_network', 'network.php' );
 }
 

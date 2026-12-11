@@ -362,7 +362,7 @@ class WP_Filesystem_SSH2 extends WP_Filesystem_Base {
 			return false;
 		}
 
-		return trailingslashit( trim( $cwd ) );
+		return WP_Formatting_Functions::trailingslashit( trim( $cwd ) );
 	}
 
 	/**
@@ -760,7 +760,7 @@ class WP_Filesystem_SSH2 extends WP_Filesystem_Base {
 		if ( ! $this->sftp_link ) {
 			return false;
 		}
-		$path = untrailingslashit( $path );
+		$path = WP_Formatting_Functions::untrailingslashit( $path );
 
 		if ( empty( $path ) ) {
 			return false;
@@ -857,7 +857,7 @@ class WP_Filesystem_SSH2 extends WP_Filesystem_Base {
 			return false;
 		}
 
-		$path = trailingslashit( $path );
+		$path = WP_Formatting_Functions::trailingslashit( $path );
 
 		while ( false !== ( $entry = $dir->read() ) ) {
 			$struc         = array();

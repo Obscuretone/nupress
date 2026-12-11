@@ -153,7 +153,7 @@ class WP_Importer {
 			if ( empty( $parsed['path'] ) ) {
 				$parsed['path'] = '/';
 			}
-			$blogs = get_sites(
+			$blogs = WP_MS_Site_Functions::get_sites(
 				array(
 					'domain' => $parsed['host'],
 					'number' => 1,
@@ -169,8 +169,8 @@ class WP_Importer {
 		}
 
 		if ( function_exists( 'is_multisite' ) ) {
-			if ( is_multisite() ) {
-				switch_to_blog( $blog_id );
+			if ( WP_Load_Functions::is_multisite() ) {
+				WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
 			}
 		}
 
@@ -185,7 +185,7 @@ class WP_Importer {
 		if ( is_numeric( $user_id ) ) {
 			$user_id = (int) $user_id;
 		} else {
-			$user_id = (int) username_exists( $user_id );
+			$user_id = (int) WP_User_Functions::username_exists( $user_id );
 		}
 
 		if ( ! $user_id || ! wp_set_current_user( $user_id ) ) {
@@ -224,7 +224,7 @@ class WP_Importer {
 		$head = false
 	) {
 		// Increase the timeout.
-		add_filter( 'http_request_timeout', array( $this, 'bump_request_timeout' ) );
+		WP_Plugin_Functions::add_filter( 'http_request_timeout', array( $this, 'bump_request_timeout' ) );
 
 		$headers = array();
 		$args    = array();
@@ -237,7 +237,7 @@ class WP_Importer {
 
 		$args['headers'] = $headers;
 
-		return wp_safe_remote_request( $url, $args );
+		return WP_HTTP_Functions::wp_safe_remote_request( $url, $args );
 	}
 
 	/**
@@ -257,7 +257,7 @@ class WP_Importer {
 	 */
 	public function is_user_over_quota() {
 		if ( function_exists( 'upload_is_user_over_quota' ) ) {
-			if ( upload_is_user_over_quota() ) {
+			if ( WP_Admin_MS_Functions::upload_is_user_over_quota() ) {
 				return true;
 			}
 		}

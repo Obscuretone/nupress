@@ -68,12 +68,12 @@ class Plugin_Upgrader_Skin extends WP_Upgrader_Skin {
 			'nonce'  => '',
 			'title'  => __( 'Update Plugin' ),
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->plugin = $args['plugin'];
 
-		$this->plugin_active         = is_plugin_active( $this->plugin );
-		$this->plugin_network_active = is_plugin_active_for_network( $this->plugin );
+		$this->plugin_active         = WP_Admin_Plugin_Functions::is_plugin_active( $this->plugin );
+		$this->plugin_network_active = WP_Admin_Plugin_Functions::is_plugin_active_for_network( $this->plugin );
 
 		parent::__construct( $args );
 	}
@@ -85,12 +85,12 @@ class Plugin_Upgrader_Skin extends WP_Upgrader_Skin {
 	 */
 	public function after() {
 		$this->plugin = $this->upgrader->plugin_info();
-		if ( ! empty( $this->plugin ) && ! is_wp_error( $this->result ) && $this->plugin_active ) {
+		if ( ! empty( $this->plugin ) && ! WP_Load_Functions::is_wp_error( $this->result ) && $this->plugin_active ) {
 			// Currently used only when JS is off for a single plugin update?
 			printf(
 				'<iframe title="%s" style="border:0;overflow:hidden" width="100%%" height="170" src="%s"></iframe>',
 				esc_attr__( 'Update progress' ),
-				wp_nonce_url( 'update.php?action=activate-plugin&networkwide=' . $this->plugin_network_active . '&plugin=' . urlencode( $this->plugin ), 'activate-plugin_' . $this->plugin )
+				WP_Functions_Functions::wp_nonce_url( 'update.php?action=activate-plugin&networkwide=' . $this->plugin_network_active . '&plugin=' . urlencode( $this->plugin ), 'activate-plugin_' . $this->plugin )
 			);
 		}
 
@@ -99,17 +99,17 @@ class Plugin_Upgrader_Skin extends WP_Upgrader_Skin {
 		$update_actions = array(
 			'activate_plugin' => sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . urlencode( $this->plugin ), 'activate-plugin_' . $this->plugin ),
+				WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . urlencode( $this->plugin ), 'activate-plugin_' . $this->plugin ),
 				__( 'Activate Plugin' )
 			),
 			'plugins_page'    => sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				self_admin_url( 'plugins.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'plugins.php' ),
 				__( 'Go to Plugins page' )
 			),
 		);
 
-		if ( $this->plugin_active || ! $this->result || is_wp_error( $this->result ) || ! current_user_can( 'activate_plugin', $this->plugin ) ) {
+		if ( $this->plugin_active || ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) || ! WP_Capabilities_Functions::current_user_can( 'activate_plugin', $this->plugin ) ) {
 			unset( $update_actions['activate_plugin'] );
 		}
 

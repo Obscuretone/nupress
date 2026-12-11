@@ -13,25 +13,25 @@ require_once __DIR__ . '/admin.php';
 /* translators: Page title of the About WordPress page in the admin. */
 $title = _x( 'About', 'page title' );
 
-list( $display_version ) = explode( '-', wp_get_wp_version() );
+list( $display_version ) = explode( '-', WP_Functions_Functions::wp_get_wp_version() );
 $display_major_version   = '7.2';
 
 $release_notes_url = sprintf(
 	/* translators: %s: WordPress version number. */
 	__( 'https://wordpress.org/documentation/wordpress-version/version-%s/' ),
-	sanitize_title( $display_major_version )
+	WP_Formatting_Functions::sanitize_title( $display_major_version )
 );
 
 $field_guide_url = sprintf(
 	/* translators: %s: WordPress version number. */
 	__( 'https://make.wordpress.org/core/wordpress-%s-field-guide/' ),
-	sanitize_title( $display_major_version )
+	WP_Formatting_Functions::sanitize_title( $display_major_version )
 );
 
 $release_page_url = sprintf(
 	/* translators: %s: WordPress version number. */
 	__( 'https://wordpress.org/download/releases/%s/' ),
-	sanitize_title( $display_major_version )
+	WP_Formatting_Functions::sanitize_title( $display_major_version )
 );
 
 $version_text = sprintf(
@@ -46,7 +46,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 		<div class="about__header">
 			<div class="about__header-title">
-				<h1><?php echo esc_html( $version_text ); ?></h1>
+				<h1><?php echo WP_Formatting_Functions::esc_html( $version_text ); ?></h1>
 			</div>
 		</div>
 
@@ -174,7 +174,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			</div>
 			<div class="column aligncenter">
 				<div class="about__image">
-					<a href="<?php echo esc_url( $release_page_url ); ?>" class="button button-primary button-hero"><?php _e( 'See everything new' ); ?></a>
+					<a href="<?php echo WP_Formatting_Functions::esc_url( $release_page_url ); ?>" class="button button-primary button-hero"><?php _e( 'See everything new' ); ?></a>
 				</div>
 			</div>
 		</div>
@@ -183,7 +183,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 		<div class="about__section has-3-columns">
 			<div class="column about__image is-vertically-aligned-top is-left-padding-zero">
-				<img src="<?php echo esc_url( admin_url( 'images/about-release-badge.svg?ver=7.2' ) ); ?>" alt="<?php echo esc_attr( $version_text ); ?>" height="280" width="280" />
+				<img src="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'images/about-release-badge.svg?ver=7.2' ) ); ?>" alt="<?php echo WP_Formatting_Functions::esc_attr( $version_text ); ?>" height="280" width="280" />
 			</div>
 			<div class="column is-vertically-aligned-center is-right-padding-zero" style="grid-column-end:span 2">
 				<h3>
@@ -217,7 +217,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					</svg>
 				</div>
 				<h4 style="margin-top: calc(var(--gap) / 2); margin-bottom: calc(var(--gap) / 2);">
-					<a href="<?php echo esc_url( $release_notes_url ); ?>">
+					<a href="<?php echo WP_Formatting_Functions::esc_url( $release_notes_url ); ?>">
 						<?php
 						printf(
 							/* translators: %s: WordPress version number. */
@@ -244,7 +244,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					</svg>
 				</div>
 				<h4 style="margin-top: calc(var(--gap) / 2); margin-bottom: calc(var(--gap) / 2);">
-					<a href="<?php echo esc_url( $field_guide_url ); ?>">
+					<a href="<?php echo WP_Formatting_Functions::esc_url( $field_guide_url ); ?>">
 						<?php
 						printf(
 							/* translators: %s: WordPress version number. */
@@ -270,18 +270,18 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 		<div class="return-to-dashboard">
 			<?php
-			if ( isset( $_GET['updated'] ) && current_user_can( 'update_core' ) ) {
+			if ( isset( $_GET['updated'] ) && WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 				printf(
 					'<a href="%1$s">%2$s</a> | ',
-					esc_url( self_admin_url( 'update-core.php' ) ),
-					is_multisite() ? __( 'Go to Updates' ) : __( 'Go to Dashboard &rarr; Updates' )
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'update-core.php' ) ),
+					WP_Load_Functions::is_multisite() ? __( 'Go to Updates' ) : __( 'Go to Dashboard &rarr; Updates' )
 				);
 			}
 
 			printf(
 				'<a href="%1$s">%2$s</a>',
-				esc_url( self_admin_url() ),
-				is_blog_admin() ? __( 'Go to Dashboard &rarr; Home' ) : __( 'Go to Dashboard' )
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url() ),
+				WP_Load_Functions::is_blog_admin() ? __( 'Go to Dashboard &rarr; Home' ) : __( 'Go to Dashboard' )
 			);
 			?>
 		</div>

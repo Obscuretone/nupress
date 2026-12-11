@@ -10,78 +10,78 @@ class WP_Admin_Dashboard_Functions {
 	public static function wp_dashboard_setup() {
 		global $wp_registered_widgets, $wp_registered_widget_controls, $wp_dashboard_control_callbacks;
 
-		$screen = get_current_screen();
+		$screen = WP_Admin_Screen_Functions::get_current_screen();
 
 		/* Register Widgets and Controls */
 		$wp_dashboard_control_callbacks = array();
 
 		// Browser version
-		$check_browser = wp_check_browser_version();
+		$check_browser = WP_Admin_Dashboard_Functions::wp_check_browser_version();
 
 		if ( $check_browser && $check_browser['upgrade'] ) {
-			add_filter( 'postbox_classes_dashboard_dashboard_browser_nag', 'dashboard_browser_nag_class' );
+			WP_Plugin_Functions::add_filter( 'postbox_classes_dashboard_dashboard_browser_nag', 'dashboard_browser_nag_class' );
 
 			if ( $check_browser['insecure'] ) {
-				wp_add_dashboard_widget( 'dashboard_browser_nag', __( 'You are using an insecure browser!' ), 'wp_dashboard_browser_nag' );
+				WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_browser_nag', __( 'You are using an insecure browser!' ), 'wp_dashboard_browser_nag' );
 			} else {
-				wp_add_dashboard_widget( 'dashboard_browser_nag', __( 'Your browser is out of date!' ), 'wp_dashboard_browser_nag' );
+				WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_browser_nag', __( 'Your browser is out of date!' ), 'wp_dashboard_browser_nag' );
 			}
 		}
 
 		// PHP Version.
-		$check_php = wp_check_php_version();
+		$check_php = WP_Admin_Misc_Functions::wp_check_php_version();
 
-		if ( $check_php && current_user_can( 'update_php' ) ) {
+		if ( $check_php && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 			// If "not acceptable" the widget will be shown.
 			if ( isset( $check_php['is_acceptable'] ) && ! $check_php['is_acceptable'] ) {
-				add_filter( 'postbox_classes_dashboard_dashboard_php_nag', 'dashboard_php_nag_class' );
+				WP_Plugin_Functions::add_filter( 'postbox_classes_dashboard_dashboard_php_nag', 'dashboard_php_nag_class' );
 
 				if ( $check_php['is_lower_than_future_minimum'] ) {
-					wp_add_dashboard_widget( 'dashboard_php_nag', __( 'PHP Update Required' ), 'wp_dashboard_php_nag' );
+					WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_php_nag', __( 'PHP Update Required' ), 'wp_dashboard_php_nag' );
 				} else {
-					wp_add_dashboard_widget( 'dashboard_php_nag', __( 'PHP Update Recommended' ), 'wp_dashboard_php_nag' );
+					WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_php_nag', __( 'PHP Update Recommended' ), 'wp_dashboard_php_nag' );
 				}
 			}
 		}
 
 		// Site Health.
-		if ( current_user_can( 'view_site_health_checks' ) && ! is_network_admin() ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'view_site_health_checks' ) && ! WP_Load_Functions::is_network_admin() ) {
 			if ( ! class_exists( 'WP_Site_Health' ) ) {
 				class_exists( 'WP_Site_Health' );
 			}
 
 			WP_Site_Health::get_instance();
 
-			wp_enqueue_style( 'site-health' );
-			wp_enqueue_script( 'site-health' );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'site-health' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'site-health' );
 
-			wp_add_dashboard_widget( 'dashboard_site_health', __( 'Site Health Status' ), 'wp_dashboard_site_health' );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_site_health', __( 'Site Health Status' ), 'wp_dashboard_site_health' );
 		}
 
 		// Right Now.
-		if ( is_blog_admin() && current_user_can( 'edit_posts' ) ) {
-			wp_add_dashboard_widget( 'dashboard_right_now', __( 'At a Glance' ), 'wp_dashboard_right_now' );
+		if ( WP_Load_Functions::is_blog_admin() && WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_right_now', __( 'At a Glance' ), 'wp_dashboard_right_now' );
 		}
 
-		if ( is_network_admin() ) {
-			wp_add_dashboard_widget( 'network_dashboard_right_now', __( 'Right Now' ), 'wp_network_dashboard_right_now' );
+		if ( WP_Load_Functions::is_network_admin() ) {
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'network_dashboard_right_now', __( 'Right Now' ), 'wp_network_dashboard_right_now' );
 		}
 
 		// Activity Widget.
-		if ( is_blog_admin() ) {
-			wp_add_dashboard_widget( 'dashboard_activity', __( 'Activity' ), 'wp_dashboard_site_activity' );
+		if ( WP_Load_Functions::is_blog_admin() ) {
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_activity', __( 'Activity' ), 'wp_dashboard_site_activity' );
 		}
 
 		// QuickPress Widget.
-		if ( is_blog_admin() && current_user_can( get_post_type_object( 'post' )->cap->create_posts ) ) {
+		if ( WP_Load_Functions::is_blog_admin() && WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) ) {
 			$quick_draft_title = sprintf( '<span class="hide-if-no-js">%1$s</span> <span class="hide-if-js">%2$s</span>', __( 'Quick Draft' ), __( 'Your Recent Drafts' ) );
-			wp_add_dashboard_widget( 'dashboard_quick_press', $quick_draft_title, 'wp_dashboard_quick_press' );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_quick_press', $quick_draft_title, 'wp_dashboard_quick_press' );
 		}
 
 		// WordPress Events and News.
-		wp_add_dashboard_widget( 'dashboard_primary', __( 'WordPress Events and News' ), 'wp_dashboard_events_news' );
+		WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_primary', __( 'WordPress Events and News' ), 'wp_dashboard_events_news' );
 
-		if ( is_network_admin() ) {
+		if ( WP_Load_Functions::is_network_admin() ) {
 
 			/**
 			 * Fires after core widgets for the Network Admin dashboard have been registered.
@@ -98,7 +98,7 @@ class WP_Admin_Dashboard_Functions {
 			 * @param string[] $dashboard_widgets An array of dashboard widget IDs.
 			 */
 			$dashboard_widgets = apply_filters( 'wp_network_dashboard_widgets', array() );
-		} elseif ( is_user_admin() ) {
+		} elseif ( WP_Load_Functions::is_user_admin() ) {
 
 			/**
 			 * Fires after core widgets for the User Admin dashboard have been registered.
@@ -136,15 +136,15 @@ class WP_Admin_Dashboard_Functions {
 
 		foreach ( $dashboard_widgets as $widget_id ) {
 			$name = empty( $wp_registered_widgets[ $widget_id ]['all_link'] ) ? $wp_registered_widgets[ $widget_id ]['name'] : $wp_registered_widgets[ $widget_id ]['name'] . " <a href='{$wp_registered_widgets[$widget_id]['all_link']}' class='edit-box open-box'>" . __( 'View all' ) . '</a>';
-			wp_add_dashboard_widget( $widget_id, $name, $wp_registered_widgets[ $widget_id ]['callback'], $wp_registered_widget_controls[ $widget_id ]['callback'] );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $widget_id, $name, $wp_registered_widgets[ $widget_id ]['callback'], $wp_registered_widget_controls[ $widget_id ]['callback'] );
 		}
 
 		if ( 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['widget_id'] ) ) {
 			check_admin_referer( 'edit-dashboard-widget_' . $_POST['widget_id'], 'dashboard-widget-nonce' );
 			ob_start(); // Hack - but the same hack wp-admin/widgets.php uses.
-			wp_dashboard_trigger_widget_control( $_POST['widget_id'] );
+			WP_Admin_Dashboard_Functions::wp_dashboard_trigger_widget_control( $_POST['widget_id'] );
 			ob_end_clean();
-			wp_redirect( remove_query_arg( 'edit' ) );
+			wp_redirect( WP_Functions_Functions::remove_query_arg( 'edit' ) );
 			exit;
 		}
 
@@ -159,7 +159,7 @@ class WP_Admin_Dashboard_Functions {
 	public static function wp_add_dashboard_widget( $widget_id, $widget_name, $callback, $control_callback = null, $callback_args = null, $context = 'normal', $priority = 'core' ) {
 		global $wp_dashboard_control_callbacks;
 
-		$screen = get_current_screen();
+		$screen = WP_Admin_Screen_Functions::get_current_screen();
 
 		$private_callback_args = array( '__widget_basename' => $widget_name );
 
@@ -169,16 +169,16 @@ class WP_Admin_Dashboard_Functions {
 			$callback_args = array_merge( $callback_args, $private_callback_args );
 		}
 
-		if ( $control_callback && is_callable( $control_callback ) && current_user_can( 'edit_dashboard' ) ) {
+		if ( $control_callback && is_callable( $control_callback ) && WP_Capabilities_Functions::current_user_can( 'edit_dashboard' ) ) {
 			$wp_dashboard_control_callbacks[ $widget_id ] = $control_callback;
 
 			if ( isset( $_GET['edit'] ) && $widget_id === $_GET['edit'] ) {
-				list($url)    = explode( '#', add_query_arg( 'edit', false ), 2 );
-				$widget_name .= ' <span class="postbox-title-action"><a href="' . esc_url( $url ) . '">' . __( 'Cancel' ) . '</a></span>';
+				list($url)    = explode( '#', WP_Functions_Functions::add_query_arg( 'edit', false ), 2 );
+				$widget_name .= ' <span class="postbox-title-action"><a href="' . WP_Formatting_Functions::esc_url( $url ) . '">' . __( 'Cancel' ) . '</a></span>';
 				$callback     = '_wp_dashboard_control_callback';
 			} else {
-				list($url)    = explode( '#', add_query_arg( 'edit', $widget_id ), 2 );
-				$widget_name .= ' <span class="postbox-title-action"><a href="' . esc_url( "$url#$widget_id" ) . '" class="edit-box open-box">' . __( 'Configure' ) . '</a></span>';
+				list($url)    = explode( '#', WP_Functions_Functions::add_query_arg( 'edit', $widget_id ), 2 );
+				$widget_name .= ' <span class="postbox-title-action"><a href="' . WP_Formatting_Functions::esc_url( "$url#$widget_id" ) . '" class="edit-box open-box">' . __( 'Configure' ) . '</a></span>';
 			}
 		}
 
@@ -202,16 +202,16 @@ class WP_Admin_Dashboard_Functions {
 			$priority = 'core';
 		}
 
-		add_meta_box( $widget_id, $widget_name, $callback, $screen, $context, $priority, $callback_args );
+		WP_Admin_Template_Functions::add_meta_box( $widget_id, $widget_name, $callback, $screen, $context, $priority, $callback_args );
 	}
 
 	/** @see _wp_dashboard_control_callback() */
 	public static function _wp_dashboard_control_callback( $dashboard, $meta_box ) {
 		echo '<form method="post" class="dashboard-widget-control-form wp-clearfix">';
-		wp_dashboard_trigger_widget_control( $meta_box['id'] );
-		wp_nonce_field( 'edit-dashboard-widget_' . $meta_box['id'], 'dashboard-widget-nonce' );
-		echo '<input type="hidden" name="widget_id" value="' . esc_attr( $meta_box['id'] ) . '" />';
-		submit_button( __( 'Save Changes' ) );
+		WP_Admin_Dashboard_Functions::wp_dashboard_trigger_widget_control( $meta_box['id'] );
+		WP_Functions_Functions::wp_nonce_field( 'edit-dashboard-widget_' . $meta_box['id'], 'dashboard-widget-nonce' );
+		echo '<input type="hidden" name="widget_id" value="' . WP_Formatting_Functions::esc_attr( $meta_box['id'] ) . '" />';
+		WP_Admin_Template_Functions::submit_button( __( 'Save Changes' ) );
 		echo '</form>';
 	}
 
@@ -221,7 +221,7 @@ class WP_Admin_Dashboard_Functions {
 			$query_args = array(
 				'post_type'      => 'post',
 				'post_status'    => 'draft',
-				'author'         => get_current_user_id(),
+				'author'         => WP_User_Functions::get_current_user_id(),
 				'posts_per_page' => 4,
 				'orderby'        => 'modified',
 				'order'          => 'DESC',
@@ -236,7 +236,7 @@ class WP_Admin_Dashboard_Functions {
 			 */
 			$query_args = apply_filters( 'dashboard_recent_drafts_query_args', $query_args );
 
-			$drafts = get_posts( $query_args );
+			$drafts = WP_Post_Functions::get_posts( $query_args );
 			if ( ! $drafts ) {
 				echo '<div class="no-drafts">';
 				echo '<p>' . __( 'There are no recent drafts.' ) . '</p>';
@@ -250,7 +250,7 @@ class WP_Admin_Dashboard_Functions {
 		if ( count( $drafts ) > 3 ) {
 			printf(
 				'<p class="view-all"><a href="%s">%s</a></p>' . "\n",
-				esc_url( admin_url( 'edit.php?post_status=draft' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'edit.php?post_status=draft' ) ),
 				__( 'View all drafts' )
 			);
 		}
@@ -263,21 +263,21 @@ class WP_Admin_Dashboard_Functions {
 
 		$drafts = array_slice( $drafts, 0, 3 );
 		foreach ( $drafts as $draft ) {
-			$url   = get_edit_post_link( $draft->ID );
-			$title = _draft_or_post_title( $draft->ID );
+			$url   = WP_Link_Template_Functions::get_edit_post_link( $draft->ID );
+			$title = WP_Admin_Template_Functions::_draft_or_post_title( $draft->ID );
 
 			echo "<li>\n";
 			printf(
 				'<div class="draft-title"><a href="%s" aria-label="%s">%s</a><time datetime="%s">%s</time></div>',
-				esc_url( $url ),
+				WP_Formatting_Functions::esc_url( $url ),
 				/* translators: %s: Post title. */
-				esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $title ) ),
-				esc_html( $title ),
-				get_the_time( 'c', $draft ),
-				get_the_time( __( 'F j, Y' ), $draft )
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $title ) ),
+				WP_Formatting_Functions::esc_html( $title ),
+				WP_General_Template_Functions::get_the_time( 'c', $draft ),
+				WP_General_Template_Functions::get_the_time( __( 'F j, Y' ), $draft )
 			);
 
-			$the_content = wp_trim_words( $draft->post_content, $draft_length );
+			$the_content = WP_Formatting_Functions::wp_trim_words( $draft->post_content, $draft_length );
 
 			if ( $the_content ) {
 				echo '<p class="draft-content">' . $the_content . '</p>';
@@ -294,7 +294,7 @@ class WP_Admin_Dashboard_Functions {
 
 		echo '<div id="activity-widget">';
 
-		$future_posts = wp_dashboard_recent_posts(
+		$future_posts = WP_Admin_Dashboard_Functions::wp_dashboard_recent_posts(
 			array(
 				'max'    => 5,
 				'status' => 'future',
@@ -303,7 +303,7 @@ class WP_Admin_Dashboard_Functions {
 				'id'     => 'future-posts',
 			)
 		);
-		$recent_posts = wp_dashboard_recent_posts(
+		$recent_posts = WP_Admin_Dashboard_Functions::wp_dashboard_recent_posts(
 			array(
 				'max'    => 5,
 				'status' => 'publish',
@@ -313,7 +313,7 @@ class WP_Admin_Dashboard_Functions {
 			)
 		);
 
-		$recent_comments = wp_dashboard_recent_comments();
+		$recent_comments = WP_Admin_Dashboard_Functions::wp_dashboard_recent_comments();
 
 		if ( ! $future_posts && ! $recent_posts && ! $recent_comments ) {
 			echo '<div class="no-activity">';
@@ -356,41 +356,41 @@ class WP_Admin_Dashboard_Functions {
 
 			echo '<ul>';
 
-			$today    = current_time( 'Y-m-d' );
-			$tomorrow = current_datetime()->modify( '+1 day' )->format( 'Y-m-d' );
-			$year     = current_time( 'Y' );
+			$today    = WP_Functions_Functions::current_time( 'Y-m-d' );
+			$tomorrow = WP_Functions_Functions::current_datetime()->modify( '+1 day' )->format( 'Y-m-d' );
+			$year     = WP_Functions_Functions::current_time( 'Y' );
 
 			while ( $posts->have_posts() ) {
 				$posts->the_post();
 
-				$time = get_the_time( 'U' );
+				$time = WP_General_Template_Functions::get_the_time( 'U' );
 
 				if ( ! is_int( $time ) ) {
 					/* translators: Date and time format for recent posts on the dashboard, from a different calendar year, see https://www.php.net/manual/datetime.format.php */
-					$date = get_the_date( __( 'M jS Y' ) );
+					$date = WP_General_Template_Functions::get_the_date( __( 'M jS Y' ) );
 				} elseif ( gmdate( 'Y-m-d', $time ) === $today ) {
 					$date = __( 'Today' );
 				} elseif ( gmdate( 'Y-m-d', $time ) === $tomorrow ) {
 					$date = __( 'Tomorrow' );
 				} elseif ( gmdate( 'Y', $time ) !== $year ) {
 					/* translators: Date and time format for recent posts on the dashboard, from a different calendar year, see https://www.php.net/manual/datetime.format.php */
-					$date = date_i18n( __( 'M jS Y' ), $time );
+					$date = WP_Functions_Functions::date_i18n( __( 'M jS Y' ), $time );
 				} else {
 					/* translators: Date and time format for recent posts on the dashboard, see https://www.php.net/manual/datetime.format.php */
-					$date = date_i18n( __( 'M jS' ), $time );
+					$date = WP_Functions_Functions::date_i18n( __( 'M jS' ), $time );
 				}
 
 				// Use the post edit link for those who can edit, the permalink otherwise.
-				$recent_post_link = current_user_can( 'edit_post', get_the_ID() ) ? get_edit_post_link() : get_permalink();
+				$recent_post_link = WP_Capabilities_Functions::current_user_can( 'edit_post', WP_Post_Template_Functions::get_the_ID() ) ? WP_Link_Template_Functions::get_edit_post_link() : WP_Link_Template_Functions::get_permalink();
 
-				$draft_or_post_title = _draft_or_post_title();
+				$draft_or_post_title = WP_Admin_Template_Functions::_draft_or_post_title();
 				printf(
 					'<li><span>%1$s</span> <a href="%2$s" aria-label="%3$s">%4$s</a></li>',
 					/* translators: 1: Relative date, 2: Time. */
-					sprintf( _x( '%1$s, %2$s', 'dashboard' ), $date, get_the_time() ),
+					sprintf( _x( '%1$s, %2$s', 'dashboard' ), $date, WP_General_Template_Functions::get_the_time() ),
 					$recent_post_link,
 					/* translators: %s: Post title. */
-					esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $draft_or_post_title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $draft_or_post_title ) ),
 					$draft_or_post_title
 				);
 			}
@@ -402,7 +402,7 @@ class WP_Admin_Dashboard_Functions {
 			return false;
 		}
 
-		wp_reset_postdata();
+		WP_Query_Functions::wp_reset_postdata();
 
 		return true;
 	}
@@ -417,22 +417,22 @@ class WP_Admin_Dashboard_Functions {
 			'offset' => 0,
 		);
 
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			$comments_query['status'] = 'approve';
 		}
 
 		$comments_count = 0;
 		do {
-			$possible = get_comments( $comments_query );
+			$possible = WP_Comment_Functions::get_comments( $comments_query );
 
 			if ( empty( $possible ) || ! is_array( $possible ) ) {
 				break;
 			}
 
 			foreach ( $possible as $comment ) {
-				if ( ! current_user_can( 'edit_post', $comment->comment_post_ID )
-					&& ( post_password_required( $comment->comment_post_ID )
-						|| ! current_user_can( 'read_post', $comment->comment_post_ID ) )
+				if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $comment->comment_post_ID )
+					&& ( WP_Post_Template_Functions::post_password_required( $comment->comment_post_ID )
+						|| ! WP_Capabilities_Functions::current_user_can( 'read_post', $comment->comment_post_ID ) )
 				) {
 					// The user has no access to the post and thus cannot see the comments.
 					continue;
@@ -456,20 +456,20 @@ class WP_Admin_Dashboard_Functions {
 
 			echo '<ul id="the-comment-list" data-wp-lists="list:comment">';
 			foreach ( $comments as $comment ) {
-				_wp_dashboard_recent_comments_row( $comment );
+				WP_Admin_Dashboard_Functions::_wp_dashboard_recent_comments_row( $comment );
 			}
 			echo '</ul>';
 
-			if ( current_user_can( 'edit_posts' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 				echo '<h3 class="screen-reader-text">' .
 					/* translators: Hidden accessibility text. */
 					__( 'View more comments' ) .
 				'</h3>';
-				_get_list_table( 'WP_Comments_List_Table' )->views();
+				WP_Admin_List_Table_Functions::_get_list_table( 'WP_Comments_List_Table' )->views();
 			}
 
-			wp_comment_reply( -1, false, 'dashboard', false );
-			wp_comment_trashnotice();
+			WP_Admin_Template_Functions::wp_comment_reply( -1, false, 'dashboard', false );
+			WP_Admin_Template_Functions::wp_comment_trashnotice();
 
 			echo '</div>';
 		} else {
@@ -480,9 +480,9 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard_rss_output() */
 	public static function wp_dashboard_rss_output( $widget_id ) {
-		$widgets = get_option( 'dashboard_widget_options' );
+		$widgets = WP_Option_Functions::get_option( 'dashboard_widget_options' );
 		echo '<div class="rss-widget">';
-		wp_widget_rss_output( $widgets[ $widget_id ] );
+		WP_Widgets_Functions::wp_widget_rss_output( $widgets[ $widget_id ] );
 		echo '</div>';
 	}
 
@@ -507,7 +507,7 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard_rss_control() */
 	public static function wp_dashboard_rss_control( $widget_id, $form_inputs = array() ) {
-		$widget_options = get_option( 'dashboard_widget_options' );
+		$widget_options = WP_Option_Functions::get_option( 'dashboard_widget_options' );
 
 		if ( ! $widget_options ) {
 			$widget_options = array();
@@ -520,14 +520,14 @@ class WP_Admin_Dashboard_Functions {
 		$widget_options[ $widget_id ]['number'] = $number;
 
 		if ( 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['widget-rss'][ $number ] ) ) {
-			$_POST['widget-rss'][ $number ]         = wp_unslash( $_POST['widget-rss'][ $number ] );
-			$widget_options[ $widget_id ]           = wp_widget_rss_process( $_POST['widget-rss'][ $number ] );
+			$_POST['widget-rss'][ $number ]         = WP_Formatting_Functions::wp_unslash( $_POST['widget-rss'][ $number ] );
+			$widget_options[ $widget_id ]           = WP_Widgets_Functions::wp_widget_rss_process( $_POST['widget-rss'][ $number ] );
 			$widget_options[ $widget_id ]['number'] = $number;
 
 			// Title is optional. If blank, fill it if possible.
 			if ( ! $widget_options[ $widget_id ]['title'] && isset( $_POST['widget-rss'][ $number ]['title'] ) ) {
-				$rss = fetch_feed( $widget_options[ $widget_id ]['url'] );
-				if ( is_wp_error( $rss ) ) {
+				$rss = WP_Feed_Functions::fetch_feed( $widget_options[ $widget_id ]['url'] );
+				if ( WP_Load_Functions::is_wp_error( $rss ) ) {
 					$widget_options[ $widget_id ]['title'] = htmlentities( __( 'Unknown Feed' ) );
 				} else {
 					$widget_options[ $widget_id ]['title'] = htmlentities( strip_tags( $rss->get_title() ) );
@@ -536,14 +536,14 @@ class WP_Admin_Dashboard_Functions {
 				}
 			}
 
-			update_option( 'dashboard_widget_options', $widget_options, false );
+			WP_Option_Functions::update_option( 'dashboard_widget_options', $widget_options, false );
 
-			$locale    = get_user_locale();
+			$locale    = WP_L10n_Functions::get_user_locale();
 			$cache_key = 'dash_v2_' . md5( $widget_id . '_' . $locale );
-			delete_transient( $cache_key );
+			WP_Option_Functions::delete_transient( $cache_key );
 		}
 
-		wp_widget_rss_form( $widget_options[ $widget_id ], $form_inputs );
+		WP_Widgets_Functions::wp_widget_rss_form( $widget_options[ $widget_id ], $form_inputs );
 	}
 
 	/** @see wp_dashboard_primary() */
@@ -633,7 +633,7 @@ class WP_Admin_Dashboard_Functions {
 			),
 		);
 
-		wp_dashboard_cached_rss_widget( 'dashboard_primary', 'wp_dashboard_primary_output', $feeds );
+		WP_Admin_Dashboard_Functions::wp_dashboard_cached_rss_widget( 'dashboard_primary', 'wp_dashboard_primary_output', $feeds );
 	}
 
 	/** @see wp_dashboard_primary_output() */
@@ -641,7 +641,7 @@ class WP_Admin_Dashboard_Functions {
 		foreach ( $feeds as $type => $args ) {
 			$args['type'] = $type;
 			echo '<div class="rss-widget">';
-				wp_widget_rss_output( $args['url'], $args );
+				WP_Widgets_Functions::wp_widget_rss_output( $args['url'], $args );
 			echo '</div>';
 		}
 	}
@@ -651,7 +651,7 @@ class WP_Admin_Dashboard_Functions {
 		global $is_IE;
 
 		$notice   = '';
-		$response = wp_check_browser_version();
+		$response = WP_Admin_Dashboard_Functions::wp_check_browser_version();
 
 		if ( $response ) {
 			if ( $is_IE ) {
@@ -660,44 +660,44 @@ class WP_Admin_Dashboard_Functions {
 				$msg = sprintf(
 					/* translators: %s: Browser name and link. */
 					__( "It looks like you're using an insecure version of %s. Using an outdated browser makes your computer unsafe. For the best WordPress experience, please update your browser." ),
-					sprintf( '<a href="%s">%s</a>', esc_url( $response['update_url'] ), esc_html( $response['name'] ) )
+					sprintf( '<a href="%s">%s</a>', WP_Formatting_Functions::esc_url( $response['update_url'] ), WP_Formatting_Functions::esc_html( $response['name'] ) )
 				);
 			} else {
 				$msg = sprintf(
 					/* translators: %s: Browser name and link. */
 					__( "It looks like you're using an old version of %s. For the best WordPress experience, please update your browser." ),
-					sprintf( '<a href="%s">%s</a>', esc_url( $response['update_url'] ), esc_html( $response['name'] ) )
+					sprintf( '<a href="%s">%s</a>', WP_Formatting_Functions::esc_url( $response['update_url'] ), WP_Formatting_Functions::esc_html( $response['name'] ) )
 				);
 			}
 
 			$browser_nag_class = '';
 			if ( ! empty( $response['img_src'] ) ) {
-				$img_src = ( is_ssl() && ! empty( $response['img_src_ssl'] ) ) ? $response['img_src_ssl'] : $response['img_src'];
+				$img_src = ( WP_Load_Functions::is_ssl() && ! empty( $response['img_src_ssl'] ) ) ? $response['img_src_ssl'] : $response['img_src'];
 
-				$notice           .= '<div class="alignright browser-icon"><img src="' . esc_url( $img_src ) . '" alt="" /></div>';
+				$notice           .= '<div class="alignright browser-icon"><img src="' . WP_Formatting_Functions::esc_url( $img_src ) . '" alt="" /></div>';
 				$browser_nag_class = ' has-browser-icon';
 			}
 			$notice .= "<p class='browser-update-nag{$browser_nag_class}'>{$msg}</p>";
 
 			$browsehappy = 'https://browsehappy.com/';
-			$locale      = get_user_locale();
+			$locale      = WP_L10n_Functions::get_user_locale();
 			if ( 'en_US' !== $locale ) {
-				$browsehappy = add_query_arg( 'locale', $locale, $browsehappy );
+				$browsehappy = WP_Functions_Functions::add_query_arg( 'locale', $locale, $browsehappy );
 			}
 
 			if ( $is_IE ) {
 				$msg_browsehappy = sprintf(
 					/* translators: %s: Browse Happy URL. */
 					__( 'Learn how to <a href="%s" class="update-browser-link">browse happy</a>' ),
-					esc_url( $browsehappy )
+					WP_Formatting_Functions::esc_url( $browsehappy )
 				);
 			} else {
 				$msg_browsehappy = sprintf(
 					/* translators: 1: Browser update URL, 2: Browser name, 3: Browse Happy URL. */
 					__( '<a href="%1$s" class="update-browser-link">Update %2$s</a> or learn how to <a href="%3$s" class="browse-happy-link">browse happy</a>' ),
-					esc_attr( $response['update_url'] ),
-					esc_html( $response['name'] ),
-					esc_url( $browsehappy )
+					WP_Formatting_Functions::esc_attr( $response['update_url'] ),
+					WP_Formatting_Functions::esc_html( $response['name'] ),
+					WP_Formatting_Functions::esc_url( $browsehappy )
 				);
 			}
 
@@ -720,7 +720,7 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see dashboard_browser_nag_class() */
 	public static function dashboard_browser_nag_class( $classes ) {
-		$response = wp_check_browser_version();
+		$response = WP_Admin_Dashboard_Functions::wp_check_browser_version();
 
 		if ( $response && $response['insecure'] ) {
 			$classes[] = 'browser-insecure';
@@ -737,22 +737,22 @@ class WP_Admin_Dashboard_Functions {
 
 		$key = md5( $_SERVER['HTTP_USER_AGENT'] );
 
-		$response = get_site_transient( 'browser_' . $key );
+		$response = WP_Option_Functions::get_site_transient( 'browser_' . $key );
 
 		if ( false === $response ) {
 			$url     = 'http://api.wordpress.org/core/browse-happy/1.1/';
 			$options = array(
 				'body'       => array( 'useragent' => $_SERVER['HTTP_USER_AGENT'] ),
-				'user-agent' => 'WordPress/' . wp_get_wp_version() . '; ' . home_url( '/' ),
+				'user-agent' => 'WordPress/' . WP_Functions_Functions::wp_get_wp_version() . '; ' . WP_Link_Template_Functions::home_url( '/' ),
 			);
 
-			if ( wp_http_supports( array( 'ssl' ) ) ) {
-				$url = set_url_scheme( $url, 'https' );
+			if ( WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) ) ) {
+				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 
-			$response = wp_remote_post( $url, $options );
+			$response = WP_HTTP_Functions::wp_remote_post( $url, $options );
 
-			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			if ( WP_Load_Functions::is_wp_error( $response ) || 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
 				return false;
 			}
 
@@ -768,13 +768,13 @@ class WP_Admin_Dashboard_Functions {
 			 *  'img_src' - string - An image representing the browser
 			 *  'img_src_ssl' - string - An image (over SSL) representing the browser
 			 */
-			$response = json_decode( wp_remote_retrieve_body( $response ), true );
+			$response = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $response ), true );
 
 			if ( ! is_array( $response ) ) {
 				return false;
 			}
 
-			set_site_transient( 'browser_' . $key, $response, WEEK_IN_SECONDS );
+			WP_Option_Functions::set_site_transient( 'browser_' . $key, $response, WEEK_IN_SECONDS );
 		}
 
 		return $response;
@@ -782,7 +782,7 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see dashboard_php_nag_class() */
 	public static function dashboard_php_nag_class( $classes ) {
-		$response = wp_check_php_version();
+		$response = WP_Admin_Misc_Functions::wp_check_php_version();
 
 		if ( ! $response ) {
 			return $classes;
@@ -799,8 +799,8 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard() */
 	public static function wp_dashboard() {
-		$screen      = get_current_screen();
-		$columns     = absint( $screen->get_columns() );
+		$screen      = WP_Admin_Screen_Functions::get_current_screen();
+		$columns     = WP_Load_Functions::absint( $screen->get_columns() );
 		$columns_css = '';
 
 		if ( $columns ) {
@@ -809,22 +809,22 @@ class WP_Admin_Dashboard_Functions {
 		?>
 <div id="dashboard-widgets" class="metabox-holder<?php echo $columns_css; ?>">
 	<div id="postbox-container-1" class="postbox-container">
-	<?php do_meta_boxes( $screen->id, 'normal', '' ); ?>
+	<?php WP_Admin_Template_Functions::do_meta_boxes( $screen->id, 'normal', '' ); ?>
 	</div>
 	<div id="postbox-container-2" class="postbox-container">
-	<?php do_meta_boxes( $screen->id, 'side', '' ); ?>
+	<?php WP_Admin_Template_Functions::do_meta_boxes( $screen->id, 'side', '' ); ?>
 	</div>
 	<div id="postbox-container-3" class="postbox-container">
-	<?php do_meta_boxes( $screen->id, 'column3', '' ); ?>
+	<?php WP_Admin_Template_Functions::do_meta_boxes( $screen->id, 'column3', '' ); ?>
 	</div>
 	<div id="postbox-container-4" class="postbox-container">
-	<?php do_meta_boxes( $screen->id, 'column4', '' ); ?>
+	<?php WP_Admin_Template_Functions::do_meta_boxes( $screen->id, 'column4', '' ); ?>
 	</div>
 </div>
 
 	<?php
-		wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
-		wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
+		WP_Functions_Functions::wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
+		WP_Functions_Functions::wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
 	}
 
 	/** @see wp_dashboard_right_now() */
@@ -835,7 +835,7 @@ class WP_Admin_Dashboard_Functions {
 	<?php
 		// Posts and Pages.
 		foreach ( array( 'post', 'page' ) as $post_type ) {
-			$num_posts = wp_count_posts( $post_type );
+			$num_posts = WP_Post_Functions::wp_count_posts( $post_type );
 
 			if ( $num_posts && $num_posts->publish ) {
 				if ( 'post' === $post_type ) {
@@ -846,42 +846,42 @@ class WP_Admin_Dashboard_Functions {
 					$text = _n( '%s Published page', '%s Published pages', $num_posts->publish );
 				}
 
-				$text             = sprintf( $text, number_format_i18n( $num_posts->publish ) );
-				$post_type_object = get_post_type_object( $post_type );
-				$icon             = wp_get_icon( 'post' === $post_type ? 'core-admin/pin' : 'core-admin/page', array( 'size' => 20 ) );
+				$text             = sprintf( $text, WP_Functions_Functions::number_format_i18n( $num_posts->publish ) );
+				$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+				$icon             = WP_Icons_Functions::wp_get_icon( 'post' === $post_type ? 'core-admin/pin' : 'core-admin/page', array( 'size' => 20 ) );
 
-				if ( $post_type_object && current_user_can( $post_type_object->cap->edit_posts ) ) {
-					$url = add_query_arg(
+				if ( $post_type_object && WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_posts ) ) {
+					$url = WP_Functions_Functions::add_query_arg(
 						array(
 							'post_status' => 'publish',
 							'post_type'   => $post_type,
 						),
-						admin_url( 'edit.php' )
+						WP_Link_Template_Functions::admin_url( 'edit.php' )
 					);
-					printf( '<li class="%1$s-count"><a href="%2$s">%3$s%4$s</a></li>', $post_type, esc_url( $url ), $icon, esc_html( $text ) );
+					printf( '<li class="%1$s-count"><a href="%2$s">%3$s%4$s</a></li>', $post_type, WP_Formatting_Functions::esc_url( $url ), $icon, WP_Formatting_Functions::esc_html( $text ) );
 				} else {
-					printf( '<li class="%1$s-count"><span>%2$s%3$s</span></li>', $post_type, $icon, esc_html( $text ) );
+					printf( '<li class="%1$s-count"><span>%2$s%3$s</span></li>', $post_type, $icon, WP_Formatting_Functions::esc_html( $text ) );
 				}
 			}
 		}
 
 		// Comments.
-		$num_comm = wp_count_comments();
+		$num_comm = WP_Comment_Functions::wp_count_comments();
 
 		if ( $num_comm && ( $num_comm->approved || $num_comm->moderated ) ) {
 			/* translators: %s: Number of comments. */
-			$text = sprintf( _n( '%s Comment', '%s Comments', $num_comm->approved ), number_format_i18n( $num_comm->approved ) );
+			$text = sprintf( _n( '%s Comment', '%s Comments', $num_comm->approved ), WP_Functions_Functions::number_format_i18n( $num_comm->approved ) );
 			?>
 		<li class="comment-count">
-			<a href="edit-comments.php"><?php echo wp_get_icon( 'core-admin/comment', array( 'size' => 20 ) ); ?><span class="comments-count-text"><?php echo $text; ?></span></a>
+			<a href="edit-comments.php"><?php echo WP_Icons_Functions::wp_get_icon( 'core-admin/comment', array( 'size' => 20 ) ); ?><span class="comments-count-text"><?php echo $text; ?></span></a>
 		</li>
 		<?php
-			$moderated_comments_count_i18n = number_format_i18n( $num_comm->moderated );
+			$moderated_comments_count_i18n = WP_Functions_Functions::number_format_i18n( $num_comm->moderated );
 			/* translators: %s: Number of comments. */
 			$text = sprintf( _n( '%s Comment in moderation', '%s Comments in moderation', $num_comm->moderated ), $moderated_comments_count_i18n );
 			?>
 		<li class="comment-mod-count<?php echo ! $num_comm->moderated ? ' hidden' : ''; ?>">
-			<a href="edit-comments.php?comment_status=moderated"><?php echo wp_get_icon( 'core-admin/post-comments', array( 'size' => 20 ) ); ?><span class="comments-in-moderation-text"><?php echo $text; ?></span></a>
+			<a href="edit-comments.php?comment_status=moderated"><?php echo WP_Icons_Functions::wp_get_icon( 'core-admin/post-comments', array( 'size' => 20 ) ); ?><span class="comments-in-moderation-text"><?php echo $text; ?></span></a>
 		</li>
 		<?php
 		}
@@ -906,11 +906,11 @@ class WP_Admin_Dashboard_Functions {
 		?>
 	</ul>
 	<?php
-		update_right_now_message();
+		WP_Admin_Update_Functions::update_right_now_message();
 
 		// Check if search engines are asked not to index this site.
-		if ( ! is_network_admin() && ! is_user_admin()
-			&& current_user_can( 'manage_options' ) && ! get_option( 'blog_public' )
+		if ( ! WP_Load_Functions::is_network_admin() && ! WP_Load_Functions::is_user_admin()
+			&& WP_Capabilities_Functions::current_user_can( 'manage_options' ) && ! WP_Option_Functions::get_option( 'blog_public' )
 		) {
 
 			/**
@@ -940,7 +940,7 @@ class WP_Admin_Dashboard_Functions {
 
 			$title_attr = '' === $title ? '' : " title='$title'";
 
-			$icon = wp_get_icon( 'core-admin/info', array( 'size' => 20 ) );
+			$icon = WP_Icons_Functions::wp_get_icon( 'core-admin/info', array( 'size' => 20 ) );
 			echo "<p class='search-engines-info'><a href='options-reading.php'$title_attr>$icon$content</a></p>";
 		}
 		?>
@@ -985,20 +985,20 @@ class WP_Admin_Dashboard_Functions {
 	public static function wp_network_dashboard_right_now() {
 		$actions = array();
 
-		if ( current_user_can( 'create_sites' ) ) {
-			$actions['create-site'] = '<a href="' . network_admin_url( 'site-new.php' ) . '">' . __( 'Create a New Site' ) . '</a>';
+		if ( WP_Capabilities_Functions::current_user_can( 'create_sites' ) ) {
+			$actions['create-site'] = '<a href="' . WP_Link_Template_Functions::network_admin_url( 'site-new.php' ) . '">' . __( 'Create a New Site' ) . '</a>';
 		}
-		if ( current_user_can( 'create_users' ) ) {
-			$actions['create-user'] = '<a href="' . network_admin_url( 'user-new.php' ) . '">' . __( 'Create a New User' ) . '</a>';
+		if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
+			$actions['create-user'] = '<a href="' . WP_Link_Template_Functions::network_admin_url( 'user-new.php' ) . '">' . __( 'Create a New User' ) . '</a>';
 		}
 
-		$c_users = get_user_count();
-		$c_blogs = get_blog_count();
+		$c_users = WP_User_Functions::get_user_count();
+		$c_blogs = WP_MS_Functions_Functions::get_blog_count();
 
 		/* translators: %s: Number of users on the network. */
-		$user_text = sprintf( _n( '%s user', '%s users', $c_users ), number_format_i18n( $c_users ) );
+		$user_text = sprintf( _n( '%s user', '%s users', $c_users ), WP_Functions_Functions::number_format_i18n( $c_users ) );
 		/* translators: %s: Number of sites on the network. */
-		$blog_text = sprintf( _n( '%s site', '%s sites', $c_blogs ), number_format_i18n( $c_blogs ) );
+		$blog_text = sprintf( _n( '%s site', '%s sites', $c_blogs ), WP_Functions_Functions::number_format_i18n( $c_blogs ) );
 
 		/* translators: 1: Text indicating the number of sites on the network, 2: Text indicating the number of users on the network. */
 		$sentence = sprintf( __( 'You have %1$s and %2$s.' ), $blog_text, $user_text );
@@ -1027,7 +1027,7 @@ class WP_Admin_Dashboard_Functions {
 			do_action( 'wpmuadminresult' );
 		?>
 
-	<form action="<?php echo esc_url( network_admin_url( 'users.php' ) ); ?>" method="get">
+	<form action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'users.php' ) ); ?>" method="get">
 		<p>
 			<label class="screen-reader-text" for="search-users">
 				<?php
@@ -1036,11 +1036,11 @@ class WP_Admin_Dashboard_Functions {
 					?>
 			</label>
 			<input type="search" name="s" value="" size="30" autocomplete="off" id="search-users" />
-			<?php submit_button( __( 'Search Users' ), '', false, false, array( 'id' => 'submit_users' ) ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Search Users' ), '', false, false, array( 'id' => 'submit_users' ) ); ?>
 		</p>
 	</form>
 
-	<form action="<?php echo esc_url( network_admin_url( 'sites.php' ) ); ?>" method="get">
+	<form action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'sites.php' ) ); ?>" method="get">
 		<p>
 			<label class="screen-reader-text" for="search-sites">
 				<?php
@@ -1049,7 +1049,7 @@ class WP_Admin_Dashboard_Functions {
 					?>
 			</label>
 			<input type="search" name="s" value="" size="30" autocomplete="off" id="search-sites" />
-			<?php submit_button( __( 'Search Sites' ), '', false, false, array( 'id' => 'submit_sites' ) ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Search Sites' ), '', false, false, array( 'id' => 'submit_sites' ) ); ?>
 		</p>
 	</form>
 	<?php
@@ -1072,42 +1072,42 @@ class WP_Admin_Dashboard_Functions {
 	public static function wp_dashboard_quick_press( $message = false, $notice_type = 'error' ) {
 		global $post_ID;
 
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return;
 		}
 
 		// Check if a new auto-draft (= no new post_ID) is needed or if the old can be used.
-		$last_post_id = (int) get_user_option( 'dashboard_quick_press_last_post_id' ); // Get the last post_ID.
+		$last_post_id = (int) WP_User_Functions::get_user_option( 'dashboard_quick_press_last_post_id' ); // Get the last post_ID.
 
 		if ( $last_post_id ) {
-			$post = get_post( $last_post_id );
+			$post = WP_Post_Functions::get_post( $last_post_id );
 
 			if ( empty( $post ) || 'auto-draft' !== $post->post_status ) { // auto-draft doesn't exist anymore.
-				$post = get_default_post_to_edit( 'post', true );
-				update_user_option( get_current_user_id(), 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
+				$post = WP_Admin_Post_Functions::get_default_post_to_edit( 'post', true );
+				WP_User_Functions::update_user_option( WP_User_Functions::get_current_user_id(), 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
 			} else {
 				$post->post_title = ''; // Remove the auto draft title.
 			}
 		} else {
-			$post            = get_default_post_to_edit( 'post', true );
-			$user_id         = get_current_user_id();
-			$user_blogs      = get_blogs_of_user( $user_id );
-			$current_blog_id = get_current_blog_id();
+			$post            = WP_Admin_Post_Functions::get_default_post_to_edit( 'post', true );
+			$user_id         = WP_User_Functions::get_current_user_id();
+			$user_blogs      = WP_User_Functions::get_blogs_of_user( $user_id );
+			$current_blog_id = WP_Load_Functions::get_current_blog_id();
 
 			// Don't create an option if this is a super admin who does not belong to this site.
 			if ( isset( $user_blogs[ $current_blog_id ] ) ) {
-				update_user_option( $user_id, 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
+				WP_User_Functions::update_user_option( $user_id, 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
 			}
 		}
 
 		$post_ID = (int) $post->ID;
 		?>
 
-	<form name="post" action="<?php echo esc_url( admin_url( 'post.php' ) ); ?>" method="post" id="quick-press" class="hide-if-no-js">
+	<form name="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'post.php' ) ); ?>" method="post" id="quick-press" class="hide-if-no-js">
 
 		<?php
 			if ( $message ) {
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					$message,
 					array(
 						'type'       => $notice_type,
@@ -1138,14 +1138,14 @@ class WP_Admin_Dashboard_Functions {
 			<input type="hidden" name="action" id="quickpost-action" value="post-quickdraft-save" />
 			<input type="hidden" name="post_ID" value="<?php echo $post_ID; ?>" />
 			<input type="hidden" name="post_type" value="post" />
-			<?php wp_nonce_field( 'add-post' ); ?>
-			<?php submit_button( __( 'Save Draft' ), 'primary', 'save', false, array( 'id' => 'save-post' ) ); ?>
+			<?php WP_Functions_Functions::wp_nonce_field( 'add-post' ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Save Draft' ), 'primary', 'save', false, array( 'id' => 'save-post' ) ); ?>
 			<br class="clear" />
 		</p>
 
 	</form>
 	<?php
-		wp_dashboard_recent_drafts();
+		WP_Admin_Dashboard_Functions::wp_dashboard_recent_drafts();
 	}
 
 	/** @see _wp_dashboard_recent_comments_row() */
@@ -1153,15 +1153,15 @@ class WP_Admin_Dashboard_Functions {
 		$GLOBALS['comment'] = clone $comment;
 
 		if ( $comment->comment_post_ID > 0 ) {
-			$comment_post_title = _draft_or_post_title( $comment->comment_post_ID );
-			$comment_post_url   = get_the_permalink( $comment->comment_post_ID );
-			$comment_post_link  = '<a href="' . esc_url( $comment_post_url ) . '">' . $comment_post_title . '</a>';
+			$comment_post_title = WP_Admin_Template_Functions::_draft_or_post_title( $comment->comment_post_ID );
+			$comment_post_url   = WP_Link_Template_Functions::get_the_permalink( $comment->comment_post_ID );
+			$comment_post_link  = '<a href="' . WP_Formatting_Functions::esc_url( $comment_post_url ) . '">' . $comment_post_title . '</a>';
 		} else {
 			$comment_post_link = '';
 		}
 
 		$actions_string = '';
-		if ( current_user_can( 'edit_comment', $comment->comment_ID ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID ) ) {
 			// Pre-order it: Approve | Reply | Edit | Spam | Trash.
 			$actions = array(
 				'approve'   => '',
@@ -1174,8 +1174,8 @@ class WP_Admin_Dashboard_Functions {
 				'view'      => '',
 			);
 
-			$approve_nonce = esc_html( '_wpnonce=' . wp_create_nonce( 'approve-comment_' . $comment->comment_ID ) );
-			$del_nonce     = esc_html( '_wpnonce=' . wp_create_nonce( 'delete-comment_' . $comment->comment_ID ) );
+			$approve_nonce = WP_Formatting_Functions::esc_html( '_wpnonce=' . wp_create_nonce( 'approve-comment_' . $comment->comment_ID ) );
+			$del_nonce     = WP_Formatting_Functions::esc_html( '_wpnonce=' . wp_create_nonce( 'delete-comment_' . $comment->comment_ID ) );
 
 			$action_string = 'comment.php?action=%s&p=' . $comment->comment_post_ID . '&c=' . $comment->comment_ID . '&%s';
 
@@ -1187,7 +1187,7 @@ class WP_Admin_Dashboard_Functions {
 
 			$actions['approve'] = sprintf(
 				'<a href="%s" data-wp-lists="%s" class="vim-a aria-button-if-js" aria-label="%s">%s</a>',
-				esc_url( $approve_url ),
+				WP_Formatting_Functions::esc_url( $approve_url ),
 				"dim:the-comment-list:comment-{$comment->comment_ID}:unapproved:e7e7d3:e7e7d3:new=approved",
 				esc_attr__( 'Approve this comment' ),
 				__( 'Approve' )
@@ -1195,7 +1195,7 @@ class WP_Admin_Dashboard_Functions {
 
 			$actions['unapprove'] = sprintf(
 				'<a href="%s" data-wp-lists="%s" class="vim-u aria-button-if-js" aria-label="%s">%s</a>',
-				esc_url( $unapprove_url ),
+				WP_Formatting_Functions::esc_url( $unapprove_url ),
 				"dim:the-comment-list:comment-{$comment->comment_ID}:unapproved:e7e7d3:e7e7d3:new=unapproved",
 				esc_attr__( 'Unapprove this comment' ),
 				__( 'Unapprove' )
@@ -1219,7 +1219,7 @@ class WP_Admin_Dashboard_Functions {
 
 			$actions['spam'] = sprintf(
 				'<a href="%s" data-wp-lists="%s" class="vim-s vim-destructive aria-button-if-js" aria-label="%s">%s</a>',
-				esc_url( $spam_url ),
+				WP_Formatting_Functions::esc_url( $spam_url ),
 				"delete:the-comment-list:comment-{$comment->comment_ID}::spam=1",
 				esc_attr__( 'Mark this comment as spam' ),
 				/* translators: "Mark as spam" link. */
@@ -1229,7 +1229,7 @@ class WP_Admin_Dashboard_Functions {
 			if ( ! EMPTY_TRASH_DAYS ) {
 				$actions['delete'] = sprintf(
 					'<a href="%s" data-wp-lists="%s" class="delete vim-d vim-destructive aria-button-if-js" aria-label="%s">%s</a>',
-					esc_url( $delete_url ),
+					WP_Formatting_Functions::esc_url( $delete_url ),
 					"delete:the-comment-list:comment-{$comment->comment_ID}::trash=1",
 					esc_attr__( 'Delete this comment permanently' ),
 					__( 'Delete Permanently' )
@@ -1237,7 +1237,7 @@ class WP_Admin_Dashboard_Functions {
 			} else {
 				$actions['trash'] = sprintf(
 					'<a href="%s" data-wp-lists="%s" class="delete vim-d vim-destructive aria-button-if-js" aria-label="%s">%s</a>',
-					esc_url( $trash_url ),
+					WP_Formatting_Functions::esc_url( $trash_url ),
 					"delete:the-comment-list:comment-{$comment->comment_ID}::trash=1",
 					esc_attr__( 'Move this comment to the Trash' ),
 					_x( 'Trash', 'verb' )
@@ -1246,7 +1246,7 @@ class WP_Admin_Dashboard_Functions {
 
 			$actions['view'] = sprintf(
 				'<a class="comment-link" href="%s" aria-label="%s">%s</a>',
-				esc_url( get_comment_link( $comment ) ),
+				WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ),
 				esc_attr__( 'View this comment' ),
 				__( 'View' )
 			);
@@ -1281,12 +1281,12 @@ class WP_Admin_Dashboard_Functions {
 		}
 		?>
 
-		<li id="comment-<?php echo $comment->comment_ID; ?>" <?php comment_class( array( 'comment-item', wp_get_comment_status( $comment ) ), $comment ); ?>>
+		<li id="comment-<?php echo $comment->comment_ID; ?>" <?php WP_Comment_Template_Functions::comment_class( array( 'comment-item', WP_Comment_Functions::wp_get_comment_status( $comment ) ), $comment ); ?>>
 
 			<?php
 				$comment_row_class = '';
 
-				if ( get_option( 'show_avatars' ) ) {
+				if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
 					echo get_avatar( $comment, 50, 'mystery' );
 					$comment_row_class .= ' has-avatar';
 				}
@@ -1302,7 +1302,7 @@ class WP_Admin_Dashboard_Functions {
 						printf(
 							/* translators: 1: Comment author, 2: Post link, 3: Notification if the comment is pending. */
 							__( 'From %1$s on %2$s %3$s' ),
-							'<cite class="comment-author">' . get_comment_author_link( $comment ) . '</cite>',
+							'<cite class="comment-author">' . WP_Comment_Template_Functions::get_comment_author_link( $comment ) . '</cite>',
 							$comment_post_link,
 							'<span class="approve">' . __( '[Pending]' ) . '</span>'
 						);
@@ -1310,7 +1310,7 @@ class WP_Admin_Dashboard_Functions {
 						printf(
 							/* translators: 1: Comment author, 2: Notification if the comment is pending. */
 							__( 'From %1$s %2$s' ),
-							'<cite class="comment-author">' . get_comment_author_link( $comment ) . '</cite>',
+							'<cite class="comment-author">' . WP_Comment_Template_Functions::get_comment_author_link( $comment ) . '</cite>',
 							'<span class="approve">' . __( '[Pending]' ) . '</span>'
 						);
 					}
@@ -1329,7 +1329,7 @@ class WP_Admin_Dashboard_Functions {
 						default:
 							$type = ucwords( $comment->comment_type );
 					}
-					$type = esc_html( $type );
+					$type = WP_Formatting_Functions::esc_html( $type );
 					?>
 			<div class="dashboard-comment-wrap has-row-actions">
 			<p class="comment-meta">
@@ -1353,10 +1353,10 @@ class WP_Admin_Dashboard_Functions {
 					}
 					?>
 			</p>
-			<p class="comment-author"><?php comment_author_link( $comment ); ?></p>
+			<p class="comment-author"><?php WP_Comment_Template_Functions::comment_author_link( $comment ); ?></p>
 
 			<?php endif; // comment_type ?>
-			<blockquote><p><?php comment_excerpt( $comment ); ?></p></blockquote>
+			<blockquote><p><?php WP_Comment_Template_Functions::comment_excerpt( $comment ); ?></p></blockquote>
 			<?php if ( $actions_string ) : ?>
 			<p class="row-actions"><?php echo $actions_string; ?></p>
 			<?php endif; ?>
@@ -1368,11 +1368,11 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard_cached_rss_widget() */
 	public static function wp_dashboard_cached_rss_widget( $widget_id, $callback, $check_urls = array(), ...$args ) {
-		$doing_ajax = wp_doing_ajax();
+		$doing_ajax = WP_Load_Functions::wp_doing_ajax();
 		$loading    = '<p class="widget-loading hide-if-no-js">' . __( 'Loading&hellip;' ) . '</p>';
 
 		if ( empty( $check_urls ) ) {
-			$widgets = get_option( 'dashboard_widget_options' );
+			$widgets = WP_Option_Functions::get_option( 'dashboard_widget_options' );
 
 			if ( empty( $widgets[ $widget_id ]['url'] ) && ! $doing_ajax ) {
 				echo $loading;
@@ -1382,9 +1382,9 @@ class WP_Admin_Dashboard_Functions {
 			$check_urls = array( $widgets[ $widget_id ]['url'] );
 		}
 
-		$locale    = get_user_locale();
+		$locale    = WP_L10n_Functions::get_user_locale();
 		$cache_key = 'dash_v2_' . md5( $widget_id . '_' . $locale );
-		$output    = get_transient( $cache_key );
+		$output    = WP_Option_Functions::get_transient( $cache_key );
 
 		if ( false !== $output ) {
 			echo $output;
@@ -1401,7 +1401,7 @@ class WP_Admin_Dashboard_Functions {
 			ob_start();
 			call_user_func_array( $callback, $args );
 			// Default lifetime in cache of 12 hours (same as the feeds).
-			set_transient( $cache_key, ob_get_flush(), 12 * HOUR_IN_SECONDS );
+			WP_Option_Functions::set_transient( $cache_key, ob_get_flush(), 12 * HOUR_IN_SECONDS );
 		}
 
 		return true;
@@ -1409,12 +1409,12 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard_events_news() */
 	public static function wp_dashboard_events_news() {
-		wp_print_community_events_markup();
+		WP_Admin_Dashboard_Functions::wp_print_community_events_markup();
 
 		?>
 
 	<div class="wordpress-news hide-if-no-js">
-		<?php wp_dashboard_primary(); ?>
+		<?php WP_Admin_Dashboard_Functions::wp_dashboard_primary(); ?>
 	</div>
 
 	<p class="community-events-footer">
@@ -1446,7 +1446,7 @@ class WP_Admin_Dashboard_Functions {
 				printf(
 					'<a href="%1$s" target="_blank">%2$s <span class="screen-reader-text"> %3$s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a>',
 					/* translators: If a Rosetta site exists (e.g. https://es.wordpress.org/news/), then use that. Otherwise, leave untranslated. */
-					esc_url( _x( 'https://wordpress.org/news/', 'Events and News dashboard widget' ) ),
+					WP_Formatting_Functions::esc_url( _x( 'https://wordpress.org/news/', 'Events and News dashboard widget' ) ),
 					__( 'News' ),
 					/* translators: Hidden accessibility text. */
 					__( '(opens in a new tab)' )
@@ -1463,7 +1463,7 @@ class WP_Admin_Dashboard_Functions {
 		$community_events_notice .= '<p class="community-events-error-occurred" aria-hidden="true">' . __( 'An error occurred. Please try again.' ) . '</p>';
 		$community_events_notice .= '<p class="community-events-could-not-locate" aria-hidden="true"></p>';
 
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$community_events_notice,
 			array(
 				'type'               => 'error',
@@ -1488,7 +1488,7 @@ class WP_Admin_Dashboard_Functions {
 				</button>
 			</p>
 
-			<form class="community-events-form" aria-hidden="true" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" method="post">
+			<form class="community-events-form" aria-hidden="true" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'admin-ajax.php' ) ); ?>" method="post">
 				<label for="community-events-location">
 					<?php _e( 'City:' ); ?>
 				</label>
@@ -1504,7 +1504,7 @@ class WP_Admin_Dashboard_Functions {
 					?>
 				<input id="community-events-location" class="regular-text" type="text" name="community-events-location" placeholder="<?php esc_attr_e( 'Cincinnati' ); ?>" />
 
-				<?php submit_button( __( 'Submit' ), 'secondary', 'community-events-submit', false ); ?>
+				<?php WP_Admin_Template_Functions::submit_button( __( 'Submit' ), 'secondary', 'community-events-submit', false ); ?>
 
 				<button class="community-events-cancel button-link" type="button" aria-expanded="false">
 					<?php _e( 'Cancel' ); ?>
@@ -1621,14 +1621,14 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard_quota() */
 	public static function wp_dashboard_quota() {
-		if ( ! is_multisite() || ! current_user_can( 'upload_files' )
-			|| get_site_option( 'upload_space_check_disabled' )
+		if ( ! WP_Load_Functions::is_multisite() || ! WP_Capabilities_Functions::current_user_can( 'upload_files' )
+			|| WP_Option_Functions::get_site_option( 'upload_space_check_disabled' )
 		) {
 			return true;
 		}
 
-		$quota = get_space_allowed();
-		$used  = get_space_used();
+		$quota = WP_MS_Functions_Functions::get_space_allowed();
+		$used  = WP_MS_Functions_Functions::get_space_used();
 
 		if ( $used > $quota ) {
 			$percentused = '100';
@@ -1649,12 +1649,12 @@ class WP_Admin_Dashboard_Functions {
 				$text = sprintf(
 					/* translators: %s: Number of megabytes. */
 					__( '%s MB Space Allowed' ),
-					number_format_i18n( $quota )
+					WP_Functions_Functions::number_format_i18n( $quota )
 				);
 				printf(
 					'<a href="%1$s">%2$s%3$s<span class="screen-reader-text"> (%4$s)</span></a>',
-					esc_url( admin_url( 'upload.php' ) ),
-					wp_get_icon( 'core-admin/media', array( 'size' => 20 ) ),
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) ),
+					WP_Icons_Functions::wp_get_icon( 'core-admin/media', array( 'size' => 20 ) ),
 					$text,
 					/* translators: Hidden accessibility text. */
 					__( 'Manage Uploads' )
@@ -1665,13 +1665,13 @@ class WP_Admin_Dashboard_Functions {
 				$text = sprintf(
 					/* translators: 1: Number of megabytes, 2: Percentage. */
 					__( '%1$s MB (%2$s%%) Space Used' ),
-					number_format_i18n( $used, 2 ),
+					WP_Functions_Functions::number_format_i18n( $used, 2 ),
 					$percentused
 				);
 				printf(
 					'<a href="%1$s" class="musublink">%2$s%3$s<span class="screen-reader-text"> (%4$s)</span></a>',
-					esc_url( admin_url( 'upload.php' ) ),
-					wp_get_icon( $used_class ? 'core-admin/error' : 'core-admin/media', array( 'size' => 20 ) ),
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) ),
+					WP_Icons_Functions::wp_get_icon( $used_class ? 'core-admin/error' : 'core-admin/media', array( 'size' => 20 ) ),
 					$text,
 					/* translators: Hidden accessibility text. */
 					__( 'Manage Uploads' )
@@ -1686,7 +1686,7 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard_php_nag() */
 	public static function wp_dashboard_php_nag() {
-		$response = wp_check_php_version();
+		$response = WP_Admin_Misc_Functions::wp_check_php_version();
 
 		if ( ! $response ) {
 			return;
@@ -1742,7 +1742,7 @@ class WP_Admin_Dashboard_Functions {
 		<?php
 			printf(
 				'<a class="button button-primary" href="%1$s" target="_blank">%2$s<span class="screen-reader-text"> %3$s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a>',
-				esc_url( wp_get_update_php_url() ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() ),
 				__( 'Learn more about updating PHP' ),
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
@@ -1751,13 +1751,13 @@ class WP_Admin_Dashboard_Functions {
 	</p>
 	<?php
 
-		wp_update_php_annotation();
-		wp_direct_php_update_button();
+		WP_Functions_Functions::wp_update_php_annotation();
+		WP_Functions_Functions::wp_direct_php_update_button();
 	}
 
 	/** @see wp_dashboard_site_health() */
 	public static function wp_dashboard_site_health() {
-		$get_issues = get_transient( 'health-check-site-status-result' );
+		$get_issues = WP_Option_Functions::get_transient( 'health-check-site-status-result' );
 
 		$issue_counts = array();
 
@@ -1799,7 +1799,7 @@ class WP_Admin_Dashboard_Functions {
 						printf(
 							/* translators: %s: URL to Site Health screen. */
 							__( 'Site health checks will automatically run periodically to gather information about your site. You can also <a href="%s">visit the Site Health screen</a> to gather information about your site now.' ),
-							esc_url( admin_url( 'site-health.php' ) )
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'site-health.php' ) )
 						);
 						?>
 				</p>
@@ -1830,7 +1830,7 @@ class WP_Admin_Dashboard_Functions {
 								$issues_total
 							),
 							$issues_total,
-							esc_url( admin_url( 'site-health.php' ) )
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'site-health.php' ) )
 						);
 						?>
 				</p>
@@ -1846,9 +1846,9 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_welcome_panel() */
 	public static function wp_welcome_panel() {
-		list( $display_version ) = explode( '-', wp_get_wp_version() );
-		$can_customize           = current_user_can( 'customize' );
-		$is_block_theme          = wp_is_block_theme();
+		list( $display_version ) = explode( '-', WP_Functions_Functions::wp_get_wp_version() );
+		$can_customize           = WP_Capabilities_Functions::current_user_can( 'customize' );
+		$is_block_theme          = WP_Theme_Functions::wp_is_block_theme();
 		?>
 	<div class="welcome-panel-content">
 	<div class="welcome-panel-header-wrap">
@@ -1858,10 +1858,10 @@ class WP_Admin_Dashboard_Functions {
 			</div>
 			<h2><?php _e( 'Welcome to WordPress!' ); ?></h2>
 			<p>
-				<a href="<?php echo esc_url( admin_url( 'about.php' ) ); ?>">
+				<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'about.php' ) ); ?>">
 				<?php
 						/* translators: %s: Current WordPress version. */
-						printf( __( 'Learn more about the %s version.' ), esc_html( $display_version ) );
+						printf( __( 'Learn more about the %s version.' ), WP_Formatting_Functions::esc_html( $display_version ) );
 					?>
 				</a>
 			</p>
@@ -1876,7 +1876,7 @@ class WP_Admin_Dashboard_Functions {
 			<div class="welcome-panel-column-content">
 				<h3><?php _e( 'Author rich content with blocks and patterns' ); ?></h3>
 				<p><?php _e( 'Block patterns are pre-configured block layouts. Use them to get inspired or create new pages in a flash.' ); ?></p>
-				<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=page' ) ); ?>"><?php _e( 'Add a new page' ); ?></a>
+				<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'post-new.php?post_type=page' ) ); ?>"><?php _e( 'Add a new page' ); ?></a>
 			</div>
 		</div>
 		<div class="welcome-panel-column">
@@ -1888,12 +1888,12 @@ class WP_Admin_Dashboard_Functions {
 			<?php if ( $is_block_theme ) : ?>
 				<h3><?php _e( 'Customize your entire site with block themes' ); ?></h3>
 				<p><?php _e( 'Design everything on your site &#8212; from the header down to the footer, all using blocks and patterns.' ); ?></p>
-				<a href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php _e( 'Open site editor' ); ?></a>
+				<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'site-editor.php' ) ); ?>"><?php _e( 'Open site editor' ); ?></a>
 			<?php else : ?>
 				<h3><?php _e( 'Start Customizing' ); ?></h3>
 				<p><?php _e( 'Configure your site&#8217;s logo, header, menus, and more in the Customizer.' ); ?></p>
 				<?php if ( $can_customize ) : ?>
-					<a class="load-customize hide-if-no-customize" href="<?php echo wp_customize_url(); ?>"><?php _e( 'Open the Customizer' ); ?></a>
+					<a class="load-customize hide-if-no-customize" href="<?php echo WP_Theme_Functions::wp_customize_url(); ?>"><?php _e( 'Open the Customizer' ); ?></a>
 				<?php endif; ?>
 			<?php endif; ?>
 			</div>
@@ -1907,11 +1907,11 @@ class WP_Admin_Dashboard_Functions {
 			<?php if ( $is_block_theme ) : ?>
 				<h3><?php _e( 'Switch up your site&#8217;s look & feel with Styles' ); ?></h3>
 				<p><?php _e( 'Tweak your site, or give it a whole new look! Get creative &#8212; how about a new color palette or font?' ); ?></p>
-				<a href="<?php echo esc_url( add_query_arg( 'p', rawurlencode( '/styles' ), admin_url( 'site-editor.php' ) ) ); ?>"><?php _e( 'Edit styles' ); ?></a>
+				<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'p', rawurlencode( '/styles' ), WP_Link_Template_Functions::admin_url( 'site-editor.php' ) ) ); ?>"><?php _e( 'Edit styles' ); ?></a>
 			<?php else : ?>
 				<h3><?php _e( 'Discover a new way to build your site.' ); ?></h3>
 				<p><?php _e( 'There is a new kind of WordPress theme, called a block theme, that lets you build the site you&#8217;ve always wanted &#8212; with blocks and styles.' ); ?></p>
-				<a href="<?php echo esc_url( __( 'https://wordpress.org/documentation/article/block-themes/' ) ); ?>"><?php _e( 'Learn about block themes' ); ?></a>
+				<a href="<?php echo WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/documentation/article/block-themes/' ) ); ?>"><?php _e( 'Learn about block themes' ); ?></a>
 			<?php endif; ?>
 			</div>
 		</div>

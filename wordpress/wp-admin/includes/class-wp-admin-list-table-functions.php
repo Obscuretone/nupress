@@ -51,9 +51,9 @@ class WP_Admin_List_Table_Functions {
 			}
 
 			if ( isset( $args['screen'] ) ) {
-				$args['screen'] = convert_to_screen( $args['screen'] );
+				$args['screen'] = WP_Admin_Template_Functions::convert_to_screen( $args['screen'] );
 			} elseif ( isset( $GLOBALS['hook_suffix'] ) ) {
-				$args['screen'] = get_current_screen();
+				$args['screen'] = WP_Admin_Screen_Functions::get_current_screen();
 			} else {
 				$args['screen'] = null;
 			}

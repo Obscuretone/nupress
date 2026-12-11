@@ -123,16 +123,16 @@ class Plugin_Upgrader extends WP_Upgrader {
 			'clear_update_cache' => true,
 			'overwrite_package'  => false, // Do not overwrite files.
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->init();
 		$this->install_strings();
 
-		add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+		WP_Plugin_Functions::add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 
 		if ( $parsed_args['clear_update_cache'] ) {
 			// Clear cache so wp_update_plugins() knows about the new plugin.
-			add_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9, 0 );
+			WP_Plugin_Functions::add_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9, 0 );
 		}
 
 		$this->run(
@@ -148,15 +148,15 @@ class Plugin_Upgrader extends WP_Upgrader {
 			)
 		);
 
-		remove_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9 );
-		remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9 );
+		WP_Plugin_Functions::remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 
-		if ( ! $this->result || is_wp_error( $this->result ) ) {
+		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) ) {
 			return $this->result;
 		}
 
 		// Force refresh of plugin update information.
-		wp_clean_plugins_cache( $parsed_args['clear_update_cache'] );
+		WP_Admin_Plugin_Functions::wp_clean_plugins_cache( $parsed_args['clear_update_cache'] );
 
 		if ( $parsed_args['overwrite_package'] ) {
 			/**
@@ -196,12 +196,12 @@ class Plugin_Upgrader extends WP_Upgrader {
 		$defaults    = array(
 			'clear_update_cache' => true,
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->init();
 		$this->upgrade_strings();
 
-		$current = get_site_transient( 'update_plugins' );
+		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 		if ( ! isset( $current->response[ $plugin ] ) ) {
 			$this->skin->before();
 			$this->skin->set_result( false );
@@ -213,17 +213,17 @@ class Plugin_Upgrader extends WP_Upgrader {
 		// Get the URL to the zip file.
 		$upgrade_data = $current->response[ $plugin ];
 
-		add_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ), 10, 2 );
-		add_filter( 'upgrader_pre_install', array( $this, 'active_before' ), 10, 2 );
-		add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
-		add_filter( 'upgrader_post_install', array( $this, 'active_after' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'upgrader_pre_install', array( $this, 'active_before' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
+		WP_Plugin_Functions::add_filter( 'upgrader_post_install', array( $this, 'active_after' ), 10, 2 );
 		/*
 		 * There's a Trac ticket to move up the directory for zips which are made a bit differently, useful for non-.org plugins.
 		 * 'source_selection' => array( $this, 'source_selection' ),
 		 */
 		if ( $parsed_args['clear_update_cache'] ) {
 			// Clear cache so wp_update_plugins() knows about the new plugin.
-			add_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9, 0 );
+			WP_Plugin_Functions::add_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9, 0 );
 		}
 
 		$this->run(
@@ -246,28 +246,28 @@ class Plugin_Upgrader extends WP_Upgrader {
 		);
 
 		// Cleanup our hooks, in case something else does an upgrade on this connection.
-		remove_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9 );
-		remove_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ) );
-		remove_filter( 'upgrader_pre_install', array( $this, 'active_before' ) );
-		remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ) );
-		remove_filter( 'upgrader_post_install', array( $this, 'active_after' ) );
+		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_clean_plugins_cache', 9 );
+		WP_Plugin_Functions::remove_filter( 'upgrader_pre_install', array( $this, 'deactivate_plugin_before_upgrade' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_pre_install', array( $this, 'active_before' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_post_install', array( $this, 'active_after' ) );
 
-		if ( ! $this->result || is_wp_error( $this->result ) ) {
+		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) ) {
 			return $this->result;
 		}
 
 		// Force refresh of plugin update information.
-		wp_clean_plugins_cache( $parsed_args['clear_update_cache'] );
+		WP_Admin_Plugin_Functions::wp_clean_plugins_cache( $parsed_args['clear_update_cache'] );
 
 		/*
 		 * Ensure any future auto-update failures trigger a failure email by removing
 		 * the last failure notification from the list when plugins update successfully.
 		 */
-		$past_failure_emails = get_option( 'auto_plugin_theme_update_emails', array() );
+		$past_failure_emails = WP_Option_Functions::get_option( 'auto_plugin_theme_update_emails', array() );
 
 		if ( isset( $past_failure_emails[ $plugin ] ) ) {
 			unset( $past_failure_emails[ $plugin ] );
-			update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
+			WP_Option_Functions::update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
 		}
 
 		return true;
@@ -288,20 +288,20 @@ class Plugin_Upgrader extends WP_Upgrader {
 	 * @return array|false An array of results indexed by plugin file, or false if unable to connect to the filesystem.
 	 */
 	public function bulk_upgrade( $plugins, $args = array() ) {
-		$wp_version = wp_get_wp_version();
+		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		$defaults    = array(
 			'clear_update_cache' => true,
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->init();
 		$this->bulk = true;
 		$this->upgrade_strings();
 
-		$current = get_site_transient( 'update_plugins' );
+		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
-		add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
+		WP_Plugin_Functions::add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ), 10, 4 );
 
 		$this->skin->header();
 
@@ -320,9 +320,9 @@ class Plugin_Upgrader extends WP_Upgrader {
 		 * - a plugin with an update available is currently active.
 		 * @todo For multisite, maintenance mode should only kick in for individual sites if at all possible.
 		 */
-		$maintenance = ( is_multisite() && ! empty( $plugins ) );
+		$maintenance = ( WP_Load_Functions::is_multisite() && ! empty( $plugins ) );
 		foreach ( $plugins as $plugin ) {
-			$maintenance = $maintenance || ( is_plugin_active( $plugin ) && isset( $current->response[ $plugin ] ) );
+			$maintenance = $maintenance || ( WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) && isset( $current->response[ $plugin ] ) );
 		}
 		if ( $maintenance ) {
 			$this->maintenance_mode( true );
@@ -334,7 +334,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		$this->update_current = 0;
 		foreach ( $plugins as $plugin ) {
 			++$this->update_current;
-			$this->skin->plugin_info = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin, false, true );
+			$this->skin->plugin_info = WP_Admin_Plugin_Functions::get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin, false, true );
 
 			if ( ! isset( $current->response[ $plugin ] ) ) {
 				$this->skin->set_result( 'up_to_date' );
@@ -348,9 +348,9 @@ class Plugin_Upgrader extends WP_Upgrader {
 			// Get the URL to the zip file.
 			$upgrade_data = $current->response[ $plugin ];
 
-			$this->skin->plugin_active = is_plugin_active( $plugin );
+			$this->skin->plugin_active = WP_Admin_Plugin_Functions::is_plugin_active( $plugin );
 
-			if ( isset( $upgrade_data->requires ) && ! is_wp_version_compatible( $upgrade_data->requires ) ) {
+			if ( isset( $upgrade_data->requires ) && ! WP_Functions_Functions::is_wp_version_compatible( $upgrade_data->requires ) ) {
 				$result = new WP_Error(
 					'incompatible_wp_required_version',
 					sprintf(
@@ -364,7 +364,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 				$this->skin->before();
 				$this->skin->error( $result );
 				$this->skin->after();
-			} elseif ( isset( $upgrade_data->requires_php ) && ! is_php_version_compatible( $upgrade_data->requires_php ) ) {
+			} elseif ( isset( $upgrade_data->requires_php ) && ! WP_Functions_Functions::is_php_version_compatible( $upgrade_data->requires_php ) ) {
 				$result = new WP_Error(
 					'incompatible_php_required_version',
 					sprintf(
@@ -379,7 +379,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 				$this->skin->error( $result );
 				$this->skin->after();
 			} else {
-				add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+				WP_Plugin_Functions::add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 				$result = $this->run(
 					array(
 						'package'           => $upgrade_data->package,
@@ -397,7 +397,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 						),
 					)
 				);
-				remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+				WP_Plugin_Functions::remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 			}
 
 			$results[ $plugin ] = $result;
@@ -411,7 +411,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		$this->maintenance_mode( false );
 
 		// Force refresh of plugin update information.
-		wp_clean_plugins_cache( $parsed_args['clear_update_cache'] );
+		WP_Admin_Plugin_Functions::wp_clean_plugins_cache( $parsed_args['clear_update_cache'] );
 
 		/** This action is documented in wp-admin/includes/class-wp-upgrader.php */
 		do_action(
@@ -430,24 +430,24 @@ class Plugin_Upgrader extends WP_Upgrader {
 		$this->skin->footer();
 
 		// Cleanup our hooks, in case something else does an upgrade on this connection.
-		remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_plugin' ) );
 
 		/*
 		 * Ensure any future auto-update failures trigger a failure email by removing
 		 * the last failure notification from the list when plugins update successfully.
 		 */
-		$past_failure_emails = get_option( 'auto_plugin_theme_update_emails', array() );
+		$past_failure_emails = WP_Option_Functions::get_option( 'auto_plugin_theme_update_emails', array() );
 
 		foreach ( $results as $plugin => $result ) {
 			// Maintain last failure notification when plugins failed to update manually.
-			if ( ! $result || is_wp_error( $result ) || ! isset( $past_failure_emails[ $plugin ] ) ) {
+			if ( ! $result || WP_Load_Functions::is_wp_error( $result ) || ! isset( $past_failure_emails[ $plugin ] ) ) {
 				continue;
 			}
 
 			unset( $past_failure_emails[ $plugin ] );
 		}
 
-		update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
+		WP_Option_Functions::update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
 
 		return $results;
 	}
@@ -467,14 +467,14 @@ class Plugin_Upgrader extends WP_Upgrader {
 	public function check_package( $source ) {
 		global $wp_filesystem;
 
-		$wp_version            = wp_get_wp_version();
+		$wp_version            = WP_Functions_Functions::wp_get_wp_version();
 		$this->new_plugin_data = array();
 
-		if ( is_wp_error( $source ) ) {
+		if ( WP_Load_Functions::is_wp_error( $source ) ) {
 			return $source;
 		}
 
-		$working_directory = str_replace( $wp_filesystem->wp_content_dir(), trailingslashit( WP_CONTENT_DIR ), $source );
+		$working_directory = str_replace( $wp_filesystem->wp_content_dir(), WP_Formatting_Functions::trailingslashit( WP_CONTENT_DIR ), $source );
 		if ( ! is_dir( $working_directory ) ) { // Confidence check, if the above fails, let's not prevent installation.
 			return $source;
 		}
@@ -483,7 +483,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		$files = glob( $working_directory . '*.php' );
 		if ( $files ) {
 			foreach ( $files as $file ) {
-				$new_plugin_data = get_plugin_data( $file, false, false );
+				$new_plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( $file, false, false );
 				if ( ! empty( $new_plugin_data['Name'] ) ) {
 					$this->new_plugin_data = $new_plugin_data;
 					break;
@@ -498,7 +498,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		$requires_php = $new_plugin_data['RequiresPHP'] ?? null;
 		$requires_wp  = $new_plugin_data['RequiresWP'] ?? null;
 
-		if ( ! is_php_version_compatible( $requires_php ) ) {
+		if ( ! WP_Functions_Functions::is_php_version_compatible( $requires_php ) ) {
 			$error = sprintf(
 				/* translators: 1: Current PHP version, 2: Version required by the uploaded plugin. */
 				__( 'The PHP version on your server is %1$s, however the uploaded plugin requires %2$s.' ),
@@ -509,7 +509,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 			return new WP_Error( 'incompatible_php_required_version', $this->strings['incompatible_archive'], $error );
 		}
 
-		if ( ! is_wp_version_compatible( $requires_wp ) ) {
+		if ( ! WP_Functions_Functions::is_wp_version_compatible( $requires_wp ) ) {
 			$error = sprintf(
 				/* translators: 1: Current WordPress version, 2: Version required by the uploaded plugin. */
 				__( 'Your WordPress version is %1$s, however the uploaded plugin requires %2$s.' ),
@@ -541,7 +541,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		}
 
 		// Ensure to pass with leading slash.
-		$plugin = get_plugins( '/' . $this->result['destination_name'] );
+		$plugin = WP_Admin_Plugin_Functions::get_plugins( '/' . $this->result['destination_name'] );
 		if ( empty( $plugin ) ) {
 			return false;
 		}
@@ -564,12 +564,12 @@ class Plugin_Upgrader extends WP_Upgrader {
 	 */
 	public function deactivate_plugin_before_upgrade( $response, $plugin ) {
 
-		if ( is_wp_error( $response ) ) { // Bypass.
+		if ( WP_Load_Functions::is_wp_error( $response ) ) { // Bypass.
 			return $response;
 		}
 
 		// When in cron (background updates) don't deactivate the plugin, as we require a browser to reactivate it.
-		if ( wp_doing_cron() ) {
+		if ( WP_Load_Functions::wp_doing_cron() ) {
 			return $response;
 		}
 
@@ -578,9 +578,9 @@ class Plugin_Upgrader extends WP_Upgrader {
 			return new WP_Error( 'bad_request', $this->strings['bad_request'] );
 		}
 
-		if ( is_plugin_active( $plugin ) ) {
+		if ( WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) ) {
 			// Deactivate the plugin silently, Prevent deactivation hooks from running.
-			deactivate_plugins( $plugin, true );
+			WP_Admin_Plugin_Functions::deactivate_plugins( $plugin, true );
 		}
 
 		return $response;
@@ -598,19 +598,19 @@ class Plugin_Upgrader extends WP_Upgrader {
 	 * @return bool|WP_Error The original `$response` parameter or WP_Error.
 	 */
 	public function active_before( $response, $plugin ) {
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
 		// Only enable maintenance mode when in cron (background update).
-		if ( ! wp_doing_cron() ) {
+		if ( ! WP_Load_Functions::wp_doing_cron() ) {
 			return $response;
 		}
 
 		$plugin = $plugin['plugin'] ?? '';
 
 		// Only run if plugin is active.
-		if ( ! is_plugin_active( $plugin ) ) {
+		if ( ! WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) ) {
 			return $response;
 		}
 
@@ -634,19 +634,19 @@ class Plugin_Upgrader extends WP_Upgrader {
 	 * @return bool|WP_Error The original `$response` parameter or WP_Error.
 	 */
 	public function active_after( $response, $plugin ) {
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
 		// Only disable maintenance mode when in cron (background update).
-		if ( ! wp_doing_cron() ) {
+		if ( ! WP_Load_Functions::wp_doing_cron() ) {
 			return $response;
 		}
 
 		$plugin = $plugin['plugin'] ?? '';
 
 		// Only run if plugin is active.
-		if ( ! is_plugin_active( $plugin ) ) {
+		if ( ! WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) ) {
 			return $response;
 		}
 
@@ -678,7 +678,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 	public function delete_old_plugin( $removed, $local_destination, $remote_destination, $plugin ) {
 		global $wp_filesystem;
 
-		if ( is_wp_error( $removed ) ) {
+		if ( WP_Load_Functions::is_wp_error( $removed ) ) {
 			return $removed; // Pass errors through.
 		}
 
@@ -688,7 +688,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		}
 
 		$plugins_dir     = $wp_filesystem->wp_plugins_dir();
-		$this_plugin_dir = trailingslashit( dirname( $plugins_dir . $plugin ) );
+		$this_plugin_dir = WP_Formatting_Functions::trailingslashit( dirname( $plugins_dir . $plugin ) );
 
 		if ( ! $wp_filesystem->exists( $this_plugin_dir ) ) { // If it's already vanished.
 			return $removed;

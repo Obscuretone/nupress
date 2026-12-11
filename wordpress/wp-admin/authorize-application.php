@@ -26,26 +26,26 @@ if ( isset( $_POST['action'] ) && 'authorize_application_password' === $_POST['a
 		if ( $reject_url ) {
 			$redirect = $reject_url;
 		} else {
-			$redirect = admin_url();
+			$redirect = WP_Link_Template_Functions::admin_url();
 		}
 	} elseif ( isset( $_POST['approve'] ) ) {
 		$created = WP_Application_Passwords::create_new_application_password(
-			get_current_user_id(),
+			WP_User_Functions::get_current_user_id(),
 			array(
 				'name'   => $app_name,
 				'app_id' => $app_id,
 			)
 		);
 
-		if ( is_wp_error( $created ) ) {
+		if ( WP_Load_Functions::is_wp_error( $created ) ) {
 			$error = $created;
 		} else {
 			list( $new_password ) = $created;
 
 			if ( $success_url ) {
-				$redirect = add_query_arg(
+				$redirect = WP_Functions_Functions::add_query_arg(
 					array(
-						'site_url'   => urlencode( site_url() ),
+						'site_url'   => urlencode( WP_Link_Template_Functions::site_url() ),
 						'user_login' => urlencode( wp_get_current_user()->user_login ),
 						'password'   => urlencode( $new_password ),
 					),
@@ -72,7 +72,7 @@ $success_url = ! empty( $_REQUEST['success_url'] ) ? $_REQUEST['success_url'] : 
 if ( ! empty( $_REQUEST['reject_url'] ) ) {
 	$reject_url = $_REQUEST['reject_url'];
 } elseif ( $success_url ) {
-	$reject_url = add_query_arg( 'success', 'false', $success_url );
+	$reject_url = WP_Functions_Functions::add_query_arg( 'success', 'false', $success_url );
 } else {
 	$reject_url = null;
 }
@@ -80,54 +80,54 @@ if ( ! empty( $_REQUEST['reject_url'] ) ) {
 $user = wp_get_current_user();
 
 $request  = compact( 'app_name', 'app_id', 'success_url', 'reject_url' );
-$is_valid = wp_is_authorize_application_password_request_valid( $request, $user );
+$is_valid = WP_Admin_User_Functions::wp_is_authorize_application_password_request_valid( $request, $user );
 
-if ( is_wp_error( $is_valid ) ) {
-	wp_die(
+if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
+	WP_Functions_Functions::wp_die(
 		__( 'The Authorize Application request is not allowed.' ) . ' ' . implode( ' ', $is_valid->get_error_messages() ),
 		__( 'Cannot Authorize Application' )
 	);
 }
 
-if ( wp_is_site_protected_by_basic_auth( 'front' ) ) {
-	wp_die(
+if ( WP_Load_Functions::wp_is_site_protected_by_basic_auth( 'front' ) ) {
+	WP_Functions_Functions::wp_die(
 		__( 'Your website appears to use Basic Authentication, which is not currently compatible with application passwords.' ),
 		__( 'Cannot Authorize Application' ),
 		array(
 			'response'  => 501,
 			'link_text' => __( 'Go Back' ),
-			'link_url'  => $reject_url ? add_query_arg( 'error', 'disabled', $reject_url ) : admin_url(),
+			'link_url'  => $reject_url ? WP_Functions_Functions::add_query_arg( 'error', 'disabled', $reject_url ) : WP_Link_Template_Functions::admin_url(),
 		)
 	);
 }
 
-if ( ! wp_is_application_passwords_available_for_user( $user ) ) {
-	if ( wp_is_application_passwords_available() ) {
+if ( ! WP_User_Functions::wp_is_application_passwords_available_for_user( $user ) ) {
+	if ( WP_User_Functions::wp_is_application_passwords_available() ) {
 		$message = __( 'Application passwords are not available for your account. Please contact the site administrator for assistance.' );
 	} else {
 		$message = __( 'Application passwords are not available.' );
 	}
 
-	wp_die(
+	WP_Functions_Functions::wp_die(
 		$message,
 		__( 'Cannot Authorize Application' ),
 		array(
 			'response'  => 501,
 			'link_text' => __( 'Go Back' ),
-			'link_url'  => $reject_url ? add_query_arg( 'error', 'disabled', $reject_url ) : admin_url(),
+			'link_url'  => $reject_url ? WP_Functions_Functions::add_query_arg( 'error', 'disabled', $reject_url ) : WP_Link_Template_Functions::admin_url(),
 		)
 	);
 }
 
-wp_enqueue_script( 'auth-app' );
-wp_localize_script(
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'auth-app' );
+WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 	'auth-app',
 	'authApp',
 	array(
-		'site_url'   => site_url(),
+		'site_url'   => WP_Link_Template_Functions::site_url(),
 		'user_login' => $user->user_login,
 		'success'    => $success_url,
-		'reject'     => $reject_url ? $reject_url : admin_url(),
+		'reject'     => $reject_url ? $reject_url : WP_Link_Template_Functions::admin_url(),
 	)
 );
 
@@ -135,11 +135,11 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 ?>
 <div class="wrap">
-	<h1><?php echo esc_html( $title ); ?></h1>
+	<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 	<?php
-	if ( is_wp_error( $error ) ) {
-		wp_admin_notice(
+	if ( WP_Load_Functions::is_wp_error( $error ) ) {
+		WP_Functions_Functions::wp_admin_notice(
 			$error->get_error_message(),
 			array(
 				'type' => 'error',
@@ -156,7 +156,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				printf(
 					/* translators: %s: Application name. */
 					__( 'Would you like to give the application identifying itself as %s access to your account? You should only do this if you trust the application in question.' ),
-					'<strong>' . esc_html( $app_name ) . '</strong>'
+					'<strong>' . WP_Formatting_Functions::esc_html( $app_name ) . '</strong>'
 				);
 				?>
 			</p>
@@ -165,8 +165,8 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 		<?php endif; ?>
 
 		<?php
-		if ( is_multisite() ) {
-			$blogs       = get_blogs_of_user( $user->ID, true );
+		if ( WP_Load_Functions::is_multisite() ) {
+			$blogs       = WP_User_Functions::get_blogs_of_user( $user->ID, true );
 			$blogs_count = count( $blogs );
 
 			if ( $blogs_count > 1 ) {
@@ -180,7 +180,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 						$blogs_count
 					);
 
-					if ( is_super_admin() ) {
+					if ( WP_Capabilities_Functions::is_super_admin() ) {
 						/* translators: 1: URL to my-sites.php, 2: Number of sites the user has. */
 						$message = _n(
 							'This will grant access to <a href="%1$s">the %2$s site on the network as you have Super Admin rights</a>.',
@@ -191,8 +191,8 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 					printf(
 						$message,
-						admin_url( 'my-sites.php' ),
-						number_format_i18n( $blogs_count )
+						WP_Link_Template_Functions::admin_url( 'my-sites.php' ),
+						WP_Functions_Functions::number_format_i18n( $blogs_count )
 					);
 					?>
 				</p>
@@ -207,10 +207,10 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				<label for="new-application-password-value">' . sprintf(
 				/* translators: %s: Application name. */
 				esc_html__( 'Your new password for %s is:' ),
-				'<strong>' . esc_html( $app_name ) . '</strong>'
+				'<strong>' . WP_Formatting_Functions::esc_html( $app_name ) . '</strong>'
 			) . '
 				</label>
-				<input id="new-application-password-value" type="text" class="code" readonly="readonly" value="' . esc_attr( WP_Application_Passwords::chunk_password( $new_password ) ) . '" />
+				<input id="new-application-password-value" type="text" class="code" readonly="readonly" value="' . WP_Formatting_Functions::esc_attr( WP_Application_Passwords::chunk_password( $new_password ) ) . '" />
 			</p>
 			<p>' . __( 'Be sure to save this in a safe location. You will not be able to retrieve it.' ) . '</p>';
 			$args = array(
@@ -218,7 +218,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				'additional_classes' => array( 'notice-alt', 'below-h2' ),
 				'paragraph_wrap'     => false,
 			);
-			wp_admin_notice( $message, $args );
+			WP_Functions_Functions::wp_admin_notice( $message, $args );
 
 			/**
 			 * Fires in the Authorize Application Password new password section in the no-JS version.
@@ -236,16 +236,16 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			do_action( 'wp_authorize_application_password_form_approved_no_js', $new_password, $request, $user );
 		else :
 			?>
-			<form action="<?php echo esc_url( admin_url( 'authorize-application.php' ) ); ?>" method="post" class="form-wrap">
-				<?php wp_nonce_field( 'authorize_application_password' ); ?>
+			<form action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'authorize-application.php' ) ); ?>" method="post" class="form-wrap">
+				<?php WP_Functions_Functions::wp_nonce_field( 'authorize_application_password' ); ?>
 				<input type="hidden" name="action" value="authorize_application_password" />
-				<input type="hidden" name="app_id" value="<?php echo esc_attr( $app_id ); ?>" />
-				<input type="hidden" name="success_url" value="<?php echo esc_url( $success_url ); ?>" />
-				<input type="hidden" name="reject_url" value="<?php echo esc_url( $reject_url ); ?>" />
+				<input type="hidden" name="app_id" value="<?php echo WP_Formatting_Functions::esc_attr( $app_id ); ?>" />
+				<input type="hidden" name="success_url" value="<?php echo WP_Formatting_Functions::esc_url( $success_url ); ?>" />
+				<input type="hidden" name="reject_url" value="<?php echo WP_Formatting_Functions::esc_url( $reject_url ); ?>" />
 
 				<div class="form-field">
 					<label for="app_name"><?php _e( 'New Application Password Name' ); ?></label>
-					<input type="text" id="app_name" name="app_name" value="<?php echo esc_attr( $app_name ); ?>" required />
+					<input type="text" id="app_name" name="app_name" value="<?php echo WP_Formatting_Functions::esc_attr( $app_name ); ?>" required />
 				</div>
 
 				<?php
@@ -267,7 +267,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				?>
 
 				<?php
-				submit_button(
+				WP_Admin_Template_Functions::submit_button(
 					__( 'Yes, I approve of this connection' ),
 					'primary',
 					'approve',
@@ -283,10 +283,10 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 						printf(
 							/* translators: %s: The URL the user is being redirected to. */
 							__( 'You will be sent to %s' ),
-							'<strong><code>' . esc_html(
-								add_query_arg(
+							'<strong><code>' . WP_Formatting_Functions::esc_html(
+								WP_Functions_Functions::add_query_arg(
 									array(
-										'site_url'   => site_url(),
+										'site_url'   => WP_Link_Template_Functions::site_url(),
 										'user_login' => $user->user_login,
 										'password'   => '[------]',
 									),
@@ -301,7 +301,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				</p>
 
 				<?php
-				submit_button(
+				WP_Admin_Template_Functions::submit_button(
 					__( 'No, I do not approve of this connection' ),
 					'secondary',
 					'reject',
@@ -317,7 +317,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 						printf(
 							/* translators: %s: The URL the user is being redirected to. */
 							__( 'You will be sent to %s' ),
-							'<strong><code>' . esc_html( $reject_url ) . '</code></strong>'
+							'<strong><code>' . WP_Formatting_Functions::esc_html( $reject_url ) . '</code></strong>'
 						);
 					} else {
 						_e( 'You will be returned to the WordPress Dashboard, and no changes will be made.' );

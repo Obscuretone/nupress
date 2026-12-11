@@ -118,7 +118,7 @@ class WP_Filesystem_Base {
 	 * @return string|false The location of the remote path, or false on failure.
 	 */
 	public function wp_themes_dir( $theme = false ) {
-		$theme_root = get_theme_root( is_string( $theme ) ? $theme : '' );
+		$theme_root = WP_Theme_Functions::get_theme_root( is_string( $theme ) ? $theme : '' );
 
 		// Account for relative theme roots.
 		if ( '/themes' === $theme_root || ! is_dir( $theme_root ) ) {
@@ -155,7 +155,7 @@ class WP_Filesystem_Base {
 	 * @return string|false The location of the remote path, or false on failure.
 	 */
 	public function find_base_dir( $base = '.', $verbose = false ) {
-		_deprecated_function( __FUNCTION__, '2.7.0', 'WP_Filesystem_Base::abspath() or WP_Filesystem_Base::wp_*_dir()' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '2.7.0', 'WP_Filesystem_Base::abspath() or WP_Filesystem_Base::wp_*_dir()' );
 		$this->verbose = $verbose;
 		return $this->abspath();
 	}
@@ -176,7 +176,7 @@ class WP_Filesystem_Base {
 	 * @return string|false The location of the remote path, or false on failure.
 	 */
 	public function get_base_dir( $base = '.', $verbose = false ) {
-		_deprecated_function( __FUNCTION__, '2.7.0', 'WP_Filesystem_Base::abspath() or WP_Filesystem_Base::wp_*_dir()' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '2.7.0', 'WP_Filesystem_Base::abspath() or WP_Filesystem_Base::wp_*_dir()' );
 		$this->verbose = $verbose;
 		return $this->abspath();
 	}
@@ -214,7 +214,7 @@ class WP_Filesystem_Base {
 				if ( $folder === $dir ) {
 					/** @var string $constant_value */
 					$constant_value = constant( $constant );
-					return trailingslashit( $constant_value );
+					return WP_Formatting_Functions::trailingslashit( $constant_value );
 				}
 			}
 
@@ -227,8 +227,8 @@ class WP_Filesystem_Base {
 				if ( 0 === stripos( $folder, $dir ) ) { // $folder starts with $dir.
 					/** @var string $constant_value */
 					$constant_value   = constant( $constant );
-					$potential_folder = (string) preg_replace( '#^' . preg_quote( $dir, '#' ) . '/#i', trailingslashit( $constant_value ), $folder );
-					$potential_folder = trailingslashit( $potential_folder );
+					$potential_folder = (string) preg_replace( '#^' . preg_quote( $dir, '#' ) . '/#i', WP_Formatting_Functions::trailingslashit( $constant_value ), $folder );
+					$potential_folder = WP_Formatting_Functions::trailingslashit( $potential_folder );
 
 					if ( $this->is_dir( $potential_folder ) ) {
 						$this->cache[ $folder ] = $potential_folder;
@@ -240,7 +240,7 @@ class WP_Filesystem_Base {
 		} elseif ( 'direct' === $this->method ) {
 			$folder = str_replace( '\\', '/', $folder ); // Windows path sanitization.
 
-			return trailingslashit( $folder );
+			return WP_Formatting_Functions::trailingslashit( $folder );
 		}
 
 		$folder = (string) preg_replace( '|^([a-z]{1}):|i', '', $folder ); // Strip out Windows drive letter if it's there.
@@ -251,7 +251,7 @@ class WP_Filesystem_Base {
 		}
 
 		if ( $this->exists( $folder ) ) { // Folder exists at that absolute path.
-			$folder                 = trailingslashit( $folder );
+			$folder                 = WP_Formatting_Functions::trailingslashit( $folder );
 			$this->cache[ $folder ] = $folder;
 
 			return $folder;
@@ -281,10 +281,10 @@ class WP_Filesystem_Base {
 	public function search_for_folder( $folder, $base = '.', $loop = false ) {
 		if ( empty( $base ) || '.' === $base ) {
 			$cwd  = $this->cwd();
-			$base = is_string( $cwd ) ? trailingslashit( $cwd ) : '/';
+			$base = is_string( $cwd ) ? WP_Formatting_Functions::trailingslashit( $cwd ) : '/';
 		}
 
-		$folder = untrailingslashit( $folder );
+		$folder = WP_Formatting_Functions::untrailingslashit( $folder );
 
 		if ( $this->verbose ) {
 			/* translators: 1: Folder to locate, 2: Folder to start searching from. */
@@ -313,7 +313,7 @@ class WP_Filesystem_Base {
 			if ( isset( $files[ $key ] ) ) {
 
 				// Let's try that folder:
-				$newdir = trailingslashit( path_join( $base, $key ) );
+				$newdir = WP_Formatting_Functions::trailingslashit( WP_Functions_Functions::path_join( $base, $key ) );
 
 				if ( $this->verbose ) {
 					/* translators: %s: Directory name. */
@@ -340,7 +340,7 @@ class WP_Filesystem_Base {
 				printf( "\n" . __( 'Found %s' ) . "<br />\n", $base . $last_path );
 			}
 
-			return trailingslashit( $base . $last_path );
+			return WP_Formatting_Functions::trailingslashit( $base . $last_path );
 		}
 
 		/*

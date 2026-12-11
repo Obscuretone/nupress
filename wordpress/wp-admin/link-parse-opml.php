@@ -55,8 +55,8 @@ function endElement( $parser, $tag_name ) {
 
 // Create an XML parser.
 if ( ! function_exists( 'xml_parser_create' ) ) {
-	wp_trigger_error( '', __( "PHP's XML extension is not available. Please contact your hosting provider to enable PHP's XML extension." ) );
-	wp_die( __( "PHP's XML extension is not available. Please contact your hosting provider to enable PHP's XML extension." ) );
+	WP_Functions_Functions::wp_trigger_error( '', __( "PHP's XML extension is not available. Please contact your hosting provider to enable PHP's XML extension." ) );
+	WP_Functions_Functions::wp_die( __( "PHP's XML extension is not available. Please contact your hosting provider to enable PHP's XML extension." ) );
 }
 
 $xml_parser = xml_parser_create();

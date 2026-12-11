@@ -8,7 +8,7 @@
 class WP_Admin_Template_Functions {
 	/** @see wp_category_checklist() */
 	public static function wp_category_checklist( $post_id = 0, $descendants_and_self = 0, $selected_cats = false, $popular_cats = false, $walker = null, $checked_ontop = true ) {
-		wp_terms_checklist(
+		WP_Admin_Template_Functions::wp_terms_checklist(
 			$post_id,
 			array(
 				'taxonomy'             => 'category',
@@ -45,7 +45,7 @@ class WP_Admin_Template_Functions {
 		 */
 		$params = apply_filters( 'wp_terms_checklist_args', $args, $post_id );
 
-		$parsed_args = wp_parse_args( $params, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $params, $defaults );
 
 		if ( empty( $parsed_args['walker'] ) || ! ( $parsed_args['walker'] instanceof Walker ) ) {
 			$walker = new Walker_Category_Checklist();
@@ -58,15 +58,15 @@ class WP_Admin_Template_Functions {
 
 		$args = array( 'taxonomy' => $taxonomy );
 
-		$tax              = get_taxonomy( $taxonomy );
-		$args['disabled'] = ! current_user_can( $tax->cap->assign_terms );
+		$tax              = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$args['disabled'] = ! WP_Capabilities_Functions::current_user_can( $tax->cap->assign_terms );
 
 		$args['list_only'] = ! empty( $parsed_args['list_only'] );
 
 		if ( is_array( $parsed_args['selected_cats'] ) ) {
 			$args['selected_cats'] = array_map( 'intval', $parsed_args['selected_cats'] );
 		} elseif ( $post_id ) {
-			$args['selected_cats'] = wp_get_object_terms( $post_id, $taxonomy, array_merge( $args, array( 'fields' => 'ids' ) ) );
+			$args['selected_cats'] = WP_Taxonomy_Functions::wp_get_object_terms( $post_id, $taxonomy, array_merge( $args, array( 'fields' => 'ids' ) ) );
 		} else {
 			$args['selected_cats'] = array();
 		}
@@ -74,7 +74,7 @@ class WP_Admin_Template_Functions {
 		if ( is_array( $parsed_args['popular_cats'] ) ) {
 			$args['popular_cats'] = array_map( 'intval', $parsed_args['popular_cats'] );
 		} else {
-			$args['popular_cats'] = get_terms(
+			$args['popular_cats'] = WP_Taxonomy_Functions::get_terms(
 				array(
 					'taxonomy'     => $taxonomy,
 					'fields'       => 'ids',
@@ -87,7 +87,7 @@ class WP_Admin_Template_Functions {
 		}
 
 		if ( $descendants_and_self ) {
-			$categories = (array) get_terms(
+			$categories = (array) WP_Taxonomy_Functions::get_terms(
 				array(
 					'taxonomy'     => $taxonomy,
 					'child_of'     => $descendants_and_self,
@@ -95,10 +95,10 @@ class WP_Admin_Template_Functions {
 					'hide_empty'   => 0,
 				)
 			);
-			$self       = get_term( $descendants_and_self, $taxonomy );
+			$self       = WP_Taxonomy_Functions::get_term( $descendants_and_self, $taxonomy );
 			array_unshift( $categories, $self );
 		} else {
-			$categories = (array) get_terms(
+			$categories = (array) WP_Taxonomy_Functions::get_terms(
 				array(
 					'taxonomy' => $taxonomy,
 					'get'      => 'all',
@@ -143,7 +143,7 @@ class WP_Admin_Template_Functions {
 		$checked_categories = array();
 
 		if ( $link_id ) {
-			$checked_categories = wp_get_link_cats( $link_id );
+			$checked_categories = WP_Admin_Bookmark_Functions::wp_get_link_cats( $link_id );
 			// No selected categories, strange.
 			if ( ! count( $checked_categories ) ) {
 				$checked_categories[] = $default;
@@ -152,7 +152,7 @@ class WP_Admin_Template_Functions {
 			$checked_categories[] = $default;
 		}
 
-		$categories = get_terms(
+		$categories = WP_Taxonomy_Functions::get_terms(
 			array(
 				'taxonomy'   => 'link_category',
 				'orderby'    => 'name',
@@ -168,7 +168,7 @@ class WP_Admin_Template_Functions {
 			$cat_id = $category->term_id;
 
 			/** This filter is documented in wp-includes/category-template.php */
-			$name    = esc_html( apply_filters( 'the_category', $category->name, '', '' ) );
+			$name    = WP_Formatting_Functions::esc_html( apply_filters( 'the_category', $category->name, '', '' ) );
 			$checked = in_array( $cat_id, $checked_categories, true ) ? ' checked="checked"' : '';
 			echo '<li id="link-category-', $cat_id, '"><label for="in-link-category-', $cat_id, '" class="selectit"><input value="', $cat_id, '" type="checkbox" name="link_category[]" id="in-link-category-', $cat_id, '"', $checked, '/> ', $name, '</label></li>';
 		}
@@ -176,12 +176,12 @@ class WP_Admin_Template_Functions {
 
 	/** @see get_inline_data() */
 	public static function get_inline_data( $post ) {
-		$post_type_object = get_post_type_object( $post->post_type );
-		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+		$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 			return;
 		}
 
-		$title = esc_textarea( trim( $post->post_title ) );
+		$title = WP_Formatting_Functions::esc_textarea( trim( $post->post_title ) );
 
 		/** This filter is documented in wp-admin/edit-tag-form.php */
 		$editable_slug = apply_filters( 'editable_slug', $post->post_name, $post );
@@ -191,31 +191,31 @@ class WP_Admin_Template_Functions {
 	<div class="post_title">' . $title . '</div>
 	<div class="post_name">' . $editable_slug . '</div>
 	<div class="post_author">' . $post->post_author . '</div>
-	<div class="comment_status">' . esc_html( $post->comment_status ) . '</div>
-	<div class="ping_status">' . esc_html( $post->ping_status ) . '</div>
-	<div class="_status">' . esc_html( $post->post_status ) . '</div>
-	<div class="jj">' . mysql2date( 'd', $post->post_date, false ) . '</div>
-	<div class="mm">' . mysql2date( 'm', $post->post_date, false ) . '</div>
-	<div class="aa">' . mysql2date( 'Y', $post->post_date, false ) . '</div>
-	<div class="hh">' . mysql2date( 'H', $post->post_date, false ) . '</div>
-	<div class="mn">' . mysql2date( 'i', $post->post_date, false ) . '</div>
-	<div class="ss">' . mysql2date( 's', $post->post_date, false ) . '</div>
-	<div class="post_password">' . esc_html( $post->post_password ) . '</div>';
+	<div class="comment_status">' . WP_Formatting_Functions::esc_html( $post->comment_status ) . '</div>
+	<div class="ping_status">' . WP_Formatting_Functions::esc_html( $post->ping_status ) . '</div>
+	<div class="_status">' . WP_Formatting_Functions::esc_html( $post->post_status ) . '</div>
+	<div class="jj">' . WP_Functions_Functions::mysql2date( 'd', $post->post_date, false ) . '</div>
+	<div class="mm">' . WP_Functions_Functions::mysql2date( 'm', $post->post_date, false ) . '</div>
+	<div class="aa">' . WP_Functions_Functions::mysql2date( 'Y', $post->post_date, false ) . '</div>
+	<div class="hh">' . WP_Functions_Functions::mysql2date( 'H', $post->post_date, false ) . '</div>
+	<div class="mn">' . WP_Functions_Functions::mysql2date( 'i', $post->post_date, false ) . '</div>
+	<div class="ss">' . WP_Functions_Functions::mysql2date( 's', $post->post_date, false ) . '</div>
+	<div class="post_password">' . WP_Formatting_Functions::esc_html( $post->post_password ) . '</div>';
 
 		if ( $post_type_object->hierarchical ) {
 			echo '<div class="post_parent">' . $post->post_parent . '</div>';
 		}
 
-		echo '<div class="page_template">' . ( $post->page_template ? esc_html( $post->page_template ) : 'default' ) . '</div>';
+		echo '<div class="page_template">' . ( $post->page_template ? WP_Formatting_Functions::esc_html( $post->page_template ) : 'default' ) . '</div>';
 
-		if ( post_type_supports( $post->post_type, 'page-attributes' ) ) {
+		if ( WP_Post_Functions::post_type_supports( $post->post_type, 'page-attributes' ) ) {
 			echo '<div class="menu_order">' . $post->menu_order . '</div>';
 		}
 
-		$taxonomy_names = get_object_taxonomies( $post->post_type );
+		$taxonomy_names = WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type );
 
 		foreach ( $taxonomy_names as $taxonomy_name ) {
-			$taxonomy = get_taxonomy( $taxonomy_name );
+			$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy_name );
 
 			if ( ! $taxonomy->show_in_quick_edit ) {
 				continue;
@@ -223,34 +223,34 @@ class WP_Admin_Template_Functions {
 
 			if ( $taxonomy->hierarchical ) {
 
-				$terms = get_object_term_cache( $post->ID, $taxonomy_name );
+				$terms = WP_Taxonomy_Functions::get_object_term_cache( $post->ID, $taxonomy_name );
 				if ( false === $terms ) {
-					$terms = wp_get_object_terms( $post->ID, $taxonomy_name );
-					wp_cache_add( $post->ID, wp_list_pluck( $terms, 'term_id' ), $taxonomy_name . '_relationships' );
+					$terms = WP_Taxonomy_Functions::wp_get_object_terms( $post->ID, $taxonomy_name );
+					wp_cache_add( $post->ID, WP_Functions_Functions::wp_list_pluck( $terms, 'term_id' ), $taxonomy_name . '_relationships' );
 				}
-				$term_ids = empty( $terms ) ? array() : wp_list_pluck( $terms, 'term_id' );
+				$term_ids = empty( $terms ) ? array() : WP_Functions_Functions::wp_list_pluck( $terms, 'term_id' );
 
 				echo '<div class="post_category" id="' . $taxonomy_name . '_' . $post->ID . '">' . implode( ',', $term_ids ) . '</div>';
 
 			} else {
 
-				$terms_to_edit = get_terms_to_edit( $post->ID, $taxonomy_name );
+				$terms_to_edit = WP_Admin_Taxonomy_Functions::get_terms_to_edit( $post->ID, $taxonomy_name );
 				if ( ! is_string( $terms_to_edit ) ) {
 					$terms_to_edit = '';
 				}
 
 				echo '<div class="tags_input" id="' . $taxonomy_name . '_' . $post->ID . '">'
-					. esc_html( str_replace( ',', ', ', $terms_to_edit ) ) . '</div>';
+					. WP_Formatting_Functions::esc_html( str_replace( ',', ', ', $terms_to_edit ) ) . '</div>';
 
 			}
 		}
 
 		if ( ! $post_type_object->hierarchical ) {
-			echo '<div class="sticky">' . ( is_sticky( $post->ID ) ? 'sticky' : '' ) . '</div>';
+			echo '<div class="sticky">' . ( WP_Post_Functions::is_sticky( $post->ID ) ? 'sticky' : '' ) . '</div>';
 		}
 
-		if ( post_type_supports( $post->post_type, 'post-formats' ) ) {
-			echo '<div class="post_format">' . esc_html( get_post_format( $post->ID ) ) . '</div>';
+		if ( WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) {
+			echo '<div class="post_format">' . WP_Formatting_Functions::esc_html( WP_Post_Formats_Functions::get_post_format( $post->ID ) ) . '</div>';
 		}
 
 		/**
@@ -270,7 +270,7 @@ class WP_Admin_Template_Functions {
 	public static function _list_meta_row( $entry, &$count ) {
 		static $update_nonce = '';
 
-		if ( is_protected_meta( $entry['meta_key'], 'post' ) ) {
+		if ( WP_Meta_Functions::is_protected_meta( $entry['meta_key'], 'post' ) ) {
 			return '';
 		}
 
@@ -281,10 +281,10 @@ class WP_Admin_Template_Functions {
 		$r = '';
 		++$count;
 
-		if ( is_serialized( $entry['meta_value'] ) ) {
-			if ( is_serialized_string( $entry['meta_value'] ) ) {
+		if ( WP_Functions_Functions::is_serialized( $entry['meta_value'] ) ) {
+			if ( WP_Functions_Functions::is_serialized_string( $entry['meta_value'] ) ) {
 				// This is a serialized string, so we should display it.
-				$entry['meta_value'] = maybe_unserialize( $entry['meta_value'] );
+				$entry['meta_value'] = WP_Functions_Functions::maybe_unserialize( $entry['meta_value'] );
 			} else {
 				// This is a serialized array/object so we should NOT display it.
 				--$count;
@@ -292,8 +292,8 @@ class WP_Admin_Template_Functions {
 			}
 		}
 
-		$entry['meta_key']   = esc_attr( $entry['meta_key'] );
-		$entry['meta_value'] = esc_textarea( $entry['meta_value'] ); // Using a <textarea />.
+		$entry['meta_key']   = WP_Formatting_Functions::esc_attr( $entry['meta_key'] );
+		$entry['meta_value'] = WP_Formatting_Functions::esc_textarea( $entry['meta_value'] ); // Using a <textarea />.
 		$entry['meta_id']    = (int) $entry['meta_id'];
 
 		$delete_nonce = wp_create_nonce( 'delete-meta_' . $entry['meta_id'] );
@@ -305,11 +305,11 @@ class WP_Admin_Template_Functions {
 		"</label><input name='meta[{$entry['meta_id']}][key]' id='meta-{$entry['meta_id']}-key' type='text' size='20' value='{$entry['meta_key']}' />";
 
 		$r .= "\n\t\t<div class='submit'>";
-		$r .= get_submit_button( __( 'Delete' ), 'deletemeta small', "deletemeta[{$entry['meta_id']}]", false, array( 'data-wp-lists' => "delete:the-list:meta-{$entry['meta_id']}::_ajax_nonce=$delete_nonce" ) );
+		$r .= WP_Admin_Template_Functions::get_submit_button( __( 'Delete' ), 'deletemeta small', "deletemeta[{$entry['meta_id']}]", false, array( 'data-wp-lists' => "delete:the-list:meta-{$entry['meta_id']}::_ajax_nonce=$delete_nonce" ) );
 		$r .= "\n\t\t";
-		$r .= get_submit_button( __( 'Update' ), 'updatemeta small', "meta-{$entry['meta_id']}-submit", false, array( 'data-wp-lists' => "add:the-list:meta-{$entry['meta_id']}::_ajax_nonce-add-meta=$update_nonce" ) );
+		$r .= WP_Admin_Template_Functions::get_submit_button( __( 'Update' ), 'updatemeta small', "meta-{$entry['meta_id']}-submit", false, array( 'data-wp-lists' => "add:the-list:meta-{$entry['meta_id']}::_ajax_nonce-add-meta=$update_nonce" ) );
 		$r .= '</div>';
-		$r .= wp_nonce_field( 'change-meta', '_ajax_nonce', false, false );
+		$r .= WP_Functions_Functions::wp_nonce_field( 'change-meta', '_ajax_nonce', false, false );
 		$r .= '</td>';
 
 		$r .= "\n\t\t<td><label class='screen-reader-text' for='meta-{$entry['meta_id']}-value'>" .
@@ -321,13 +321,13 @@ class WP_Admin_Template_Functions {
 
 	/** @see page_template_dropdown() */
 	public static function page_template_dropdown( $default_template = '', $post_type = 'page' ) {
-		$templates = get_page_templates( null, $post_type );
+		$templates = WP_Admin_Theme_Functions::get_page_templates( null, $post_type );
 
 		ksort( $templates );
 
 		foreach ( array_keys( $templates ) as $template ) {
-			$selected = selected( $default_template, $templates[ $template ], false );
-			echo "\n\t<option value='" . esc_attr( $templates[ $template ] ) . "' $selected>" . esc_html( $template ) . '</option>';
+			$selected = WP_General_Template_Functions::selected( $default_template, $templates[ $template ], false );
+			echo "\n\t<option value='" . WP_Formatting_Functions::esc_attr( $templates[ $template ] ) . "' $selected>" . WP_Formatting_Functions::esc_html( $template ) . '</option>';
 		}
 	}
 
@@ -335,7 +335,7 @@ class WP_Admin_Template_Functions {
 	public static function parent_dropdown( $default_page = 0, $parent_page = 0, $level = 0, $post = null ) {
 		global $wpdb;
 
-		$post  = get_post( $post );
+		$post  = WP_Post_Functions::get_post( $post );
 		$items = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT ID, post_parent, post_title
@@ -354,10 +354,10 @@ class WP_Admin_Template_Functions {
 				}
 
 				$pad      = str_repeat( '&nbsp;', $level * 3 );
-				$selected = selected( $default_page, $item->ID, false );
+				$selected = WP_General_Template_Functions::selected( $default_page, $item->ID, false );
 
-				echo "\n\t<option class='level-$level' value='$item->ID' $selected>$pad " . esc_html( $item->post_title ) . '</option>';
-				parent_dropdown( $default_page, $item->ID, $level + 1 );
+				echo "\n\t<option class='level-$level' value='$item->ID' $selected>$pad " . WP_Formatting_Functions::esc_html( $item->post_title ) . '</option>';
+				WP_Admin_Template_Functions::parent_dropdown( $default_page, $item->ID, $level + 1 );
 			}
 		} else {
 			return false;
@@ -369,16 +369,16 @@ class WP_Admin_Template_Functions {
 		$r = '';
 
 		if ( null === $editable_roles ) {
-			$editable_roles = array_reverse( get_editable_roles() );
+			$editable_roles = array_reverse( WP_Admin_User_Functions::get_editable_roles() );
 		}
 
 		foreach ( $editable_roles as $role => $details ) {
-			$name = translate_user_role( $details['name'] );
+			$name = WP_L10n_Functions::translate_user_role( $details['name'] );
 			// Preselect specified role.
 			if ( $selected === $role ) {
-				$r .= "\n\t<option selected='selected' value='" . esc_attr( $role ) . "'>$name</option>";
+				$r .= "\n\t<option selected='selected' value='" . WP_Formatting_Functions::esc_attr( $role ) . "'>$name</option>";
 			} else {
-				$r .= "\n\t<option value='" . esc_attr( $role ) . "'>$name</option>";
+				$r .= "\n\t<option value='" . WP_Formatting_Functions::esc_attr( $role ) . "'>$name</option>";
 			}
 		}
 
@@ -390,12 +390,12 @@ class WP_Admin_Template_Functions {
 		global $wp_meta_boxes;
 
 		if ( empty( $screen ) ) {
-			$screen = get_current_screen();
+			$screen = WP_Admin_Screen_Functions::get_current_screen();
 		} elseif ( is_string( $screen ) ) {
-			$screen = convert_to_screen( $screen );
+			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		} elseif ( is_array( $screen ) ) {
 			foreach ( $screen as $single_screen ) {
-				add_meta_box( $id, $title, $callback, $single_screen, $context, $priority, $callback_args );
+				WP_Admin_Template_Functions::add_meta_box( $id, $title, $callback, $single_screen, $context, $priority, $callback_args );
 			}
 		}
 
@@ -467,8 +467,8 @@ class WP_Admin_Template_Functions {
 
 	/** @see do_block_editor_incompatible_meta_box() */
 	public static function do_block_editor_incompatible_meta_box( $data_object, $box ) {
-		$plugin  = _get_plugin_from_callback( $box['old_callback'] );
-		$plugins = get_plugins();
+		$plugin  = WP_Admin_Template_Functions::_get_plugin_from_callback( $box['old_callback'] );
+		$plugins = WP_Admin_Plugin_Functions::get_plugins();
 		echo '<p>';
 		if ( $plugin ) {
 			/* translators: %s: The name of the plugin that generated this meta box. */
@@ -479,40 +479,40 @@ class WP_Admin_Template_Functions {
 		echo '</p>';
 
 		if ( empty( $plugins['classic-editor/classic-editor.php'] ) ) {
-			if ( current_user_can( 'install_plugins' ) ) {
-				$install_url = wp_nonce_url(
-					self_admin_url( 'plugin-install.php?tab=favorites&user=wordpressdotorg&save=0' ),
-					'save_wporg_username_' . get_current_user_id()
+			if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
+				$install_url = WP_Functions_Functions::wp_nonce_url(
+					WP_Link_Template_Functions::self_admin_url( 'plugin-install.php?tab=favorites&user=wordpressdotorg&save=0' ),
+					'save_wporg_username_' . WP_User_Functions::get_current_user_id()
 				);
 
 				echo '<p>';
 				/* translators: %s: A link to install the Classic Editor plugin. */
-				printf( __( 'Please install the <a href="%s">Classic Editor plugin</a> to use this meta box.' ), esc_url( $install_url ) );
+				printf( __( 'Please install the <a href="%s">Classic Editor plugin</a> to use this meta box.' ), WP_Formatting_Functions::esc_url( $install_url ) );
 				echo '</p>';
 			}
-		} elseif ( is_plugin_inactive( 'classic-editor/classic-editor.php' ) ) {
-			if ( current_user_can( 'activate_plugins' ) ) {
-				$activate_url = wp_nonce_url(
-					self_admin_url( 'plugins.php?action=activate&plugin=classic-editor/classic-editor.php' ),
+		} elseif ( WP_Admin_Plugin_Functions::is_plugin_inactive( 'classic-editor/classic-editor.php' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
+				$activate_url = WP_Functions_Functions::wp_nonce_url(
+					WP_Link_Template_Functions::self_admin_url( 'plugins.php?action=activate&plugin=classic-editor/classic-editor.php' ),
 					'activate-plugin_classic-editor/classic-editor.php'
 				);
 
 				echo '<p>';
 				/* translators: %s: A link to activate the Classic Editor plugin. */
-				printf( __( 'Please activate the <a href="%s">Classic Editor plugin</a> to use this meta box.' ), esc_url( $activate_url ) );
+				printf( __( 'Please activate the <a href="%s">Classic Editor plugin</a> to use this meta box.' ), WP_Formatting_Functions::esc_url( $activate_url ) );
 				echo '</p>';
 			}
 		} elseif ( $data_object instanceof WP_Post ) {
-			$edit_url = add_query_arg(
+			$edit_url = WP_Functions_Functions::add_query_arg(
 				array(
 					'classic-editor'         => '',
 					'classic-editor__forget' => '',
 				),
-				get_edit_post_link( $data_object )
+				WP_Link_Template_Functions::get_edit_post_link( $data_object )
 			);
 			echo '<p>';
 			/* translators: %s: A link to use the Classic Editor plugin. */
-			printf( __( 'Please open the <a href="%s">classic editor</a> to use this meta box.' ), esc_url( $edit_url ) );
+			printf( __( 'Please open the <a href="%s">classic editor</a> to use this meta box.' ), WP_Formatting_Functions::esc_url( $edit_url ) );
 			echo '</p>';
 		}
 	}
@@ -543,7 +543,7 @@ class WP_Admin_Template_Functions {
 				$filename = str_replace( $plugin_dir, '', $filename );
 				$filename = preg_replace( '|^/([^/]*/).*$|', '\\1', $filename );
 
-				$plugins = get_plugins();
+				$plugins = WP_Admin_Plugin_Functions::get_plugins();
 
 				foreach ( $plugins as $name => $plugin ) {
 					if ( str_starts_with( $name, $filename ) ) {
@@ -562,28 +562,28 @@ class WP_Admin_Template_Functions {
 		static $already_sorted = false;
 
 		if ( empty( $screen ) ) {
-			$screen = get_current_screen();
+			$screen = WP_Admin_Screen_Functions::get_current_screen();
 		} elseif ( is_string( $screen ) ) {
-			$screen = convert_to_screen( $screen );
+			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
 
 		$page = $screen->id;
 
-		$hidden = get_hidden_meta_boxes( $screen );
+		$hidden = WP_Admin_Screen_Functions::get_hidden_meta_boxes( $screen );
 
-		printf( '<div id="%s-sortables" class="meta-box-sortables">', esc_attr( $context ) );
+		printf( '<div id="%s-sortables" class="meta-box-sortables">', WP_Formatting_Functions::esc_attr( $context ) );
 
 		/*
 		 * Grab the ones the user has manually sorted.
 		 * Pull them out of their previous context/priority and into the one the user chose.
 		 */
-		$sorted = get_user_option( "meta-box-order_$page" );
+		$sorted = WP_User_Functions::get_user_option( "meta-box-order_$page" );
 
 		if ( ! $already_sorted && $sorted ) {
 			foreach ( $sorted as $box_context => $ids ) {
 				foreach ( explode( ',', $ids ) as $id ) {
 					if ( $id && 'dashboard_browser_nag' !== $id ) {
-						add_meta_box( $id, null, null, $screen, $box_context, 'sorted' );
+						WP_Admin_Template_Functions::add_meta_box( $id, null, null, $screen, $box_context, 'sorted' );
 					}
 				}
 			}
@@ -628,7 +628,7 @@ class WP_Admin_Template_Functions {
 						++$i;
 						// get_hidden_meta_boxes() doesn't apply in the block editor.
 						$hidden_class = ( ! $screen->is_block_editor() && in_array( $box['id'], $hidden, true ) ) ? ' hide-if-js' : '';
-						echo '<div id="' . $box['id'] . '" class="postbox ' . postbox_classes( $box['id'], $page ) . $hidden_class . '" ' . ' role="region" aria-label="' . esc_attr( wp_strip_all_tags( $box['title'] ) ) . '">' . "\n";
+						echo '<div id="' . $box['id'] . '" class="postbox ' . WP_Admin_Post_Functions::postbox_classes( $box['id'], $page ) . $hidden_class . '" ' . ' role="region" aria-label="' . WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_strip_all_tags( $box['title'] ) ) . '">' . "\n";
 
 						echo '<div class="postbox-header">';
 						echo '<h2 class="hndle" id="' . $box['id'] . '-title">';
@@ -661,7 +661,7 @@ class WP_Admin_Template_Functions {
 								'id'     => $box['id'] . '-handle-order-higher-description',
 								'button' => $move_up_button,
 							);
-							echo wp_get_tooltip( __( 'Move up' ), $move_up_args );
+							echo WP_General_Template_Functions::wp_get_tooltip( __( 'Move up' ), $move_up_args );
 
 							$move_down_button = '<button type="button" class="handle-order-lower" aria-describedby="' . $box['id'] . '-title">
 							<span class="screen-reader-text">' . __( 'Move down' ) . '</span>
@@ -671,7 +671,7 @@ class WP_Admin_Template_Functions {
 								'id'     => $box['id'] . '-handle-order-lower-description',
 								'button' => $move_down_button,
 							);
-							echo wp_get_tooltip( __( 'Move down' ), $move_down_args );
+							echo WP_General_Template_Functions::wp_get_tooltip( __( 'Move down' ), $move_down_args );
 
 							$show_hide_button = '<button type="button" class="handlediv" aria-expanded="true" aria-describedby="' . $box['id'] . '-title">
 							<span class="screen-reader-text">' . __( 'Show or hide panel' ) . '</span>
@@ -681,7 +681,7 @@ class WP_Admin_Template_Functions {
 								'id'     => $box['id'] . '-handlediv',
 								'button' => $show_hide_button,
 							);
-							echo wp_get_tooltip( __( 'Show or hide panel' ), $show_hide_args );
+							echo WP_General_Template_Functions::wp_get_tooltip( __( 'Show or hide panel' ), $show_hide_args );
 
 							echo '</div>';
 						}
@@ -690,14 +690,14 @@ class WP_Admin_Template_Functions {
 						echo '<div class="inside">' . "\n";
 
 						if ( WP_DEBUG && ! $block_compatible && 'edit' === $screen->parent_base && ! $screen->is_block_editor() && ! isset( $_GET['meta-box-loader'] ) ) {
-							$plugin = _get_plugin_from_callback( $box['callback'] );
+							$plugin = WP_Admin_Template_Functions::_get_plugin_from_callback( $box['callback'] );
 							if ( $plugin ) {
 								$meta_box_not_compatible_message = sprintf(
 									/* translators: %s: The name of the plugin that generated this meta box. */
 									__( 'This meta box, from the %s plugin, is not compatible with the block editor.' ),
 									"<strong>{$plugin['Name']}</strong>"
 								);
-								wp_admin_notice(
+								WP_Functions_Functions::wp_admin_notice(
 									$meta_box_not_compatible_message,
 									array(
 										'additional_classes' => array( 'error', 'inline' ),
@@ -724,12 +724,12 @@ class WP_Admin_Template_Functions {
 		global $wp_meta_boxes;
 
 		if ( empty( $screen ) ) {
-			$screen = get_current_screen();
+			$screen = WP_Admin_Screen_Functions::get_current_screen();
 		} elseif ( is_string( $screen ) ) {
-			$screen = convert_to_screen( $screen );
+			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		} elseif ( is_array( $screen ) ) {
 			foreach ( $screen as $single_screen ) {
-				remove_meta_box( $id, $single_screen, $context );
+				WP_Admin_Template_Functions::remove_meta_box( $id, $single_screen, $context );
 			}
 		}
 
@@ -759,10 +759,10 @@ class WP_Admin_Template_Functions {
 			'section_class'  => '',
 		);
 
-		$section = wp_parse_args( $args, $defaults );
+		$section = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( 'misc' === $page ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'add_settings_section',
 				'3.0.0',
 				sprintf(
@@ -775,7 +775,7 @@ class WP_Admin_Template_Functions {
 		}
 
 		if ( 'privacy' === $page ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'add_settings_section',
 				'3.5.0',
 				sprintf(
@@ -795,7 +795,7 @@ class WP_Admin_Template_Functions {
 		global $wp_settings_fields;
 
 		if ( 'misc' === $page ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'add_settings_field',
 				'3.0.0',
 				sprintf(
@@ -808,7 +808,7 @@ class WP_Admin_Template_Functions {
 		}
 
 		if ( 'privacy' === $page ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'add_settings_field',
 				'3.5.0',
 				sprintf(
@@ -839,15 +839,15 @@ class WP_Admin_Template_Functions {
 		foreach ( (array) $wp_settings_sections[ $page ] as $section ) {
 			if ( '' !== $section['before_section'] ) {
 				if ( '' !== $section['section_class'] ) {
-					echo wp_kses_post( sprintf( $section['before_section'], esc_attr( $section['section_class'] ) ) );
+					echo WP_Kses_Functions::wp_kses_post( sprintf( $section['before_section'], WP_Formatting_Functions::esc_attr( $section['section_class'] ) ) );
 				} else {
-					echo wp_kses_post( $section['before_section'] );
+					echo WP_Kses_Functions::wp_kses_post( $section['before_section'] );
 				}
 			}
 
 			if ( $section['title'] ) {
-				$unique_id = wp_unique_id( 'wp-settings-section-' . $section['id'] . '-' );
-				echo '<h2 id="' . esc_attr( $unique_id ) . '">' . $section['title'] . "</h2>\n";
+				$unique_id = WP_Functions_Functions::wp_unique_id( 'wp-settings-section-' . $section['id'] . '-' );
+				echo '<h2 id="' . WP_Formatting_Functions::esc_attr( $unique_id ) . '">' . $section['title'] . "</h2>\n";
 			}
 
 			if ( $section['callback'] ) {
@@ -856,12 +856,12 @@ class WP_Admin_Template_Functions {
 
 			if ( isset( $wp_settings_fields[ $page ][ $section['id'] ] ) ) {
 				echo '<table class="form-table" role="presentation">';
-				do_settings_fields( $page, $section['id'] );
+				WP_Admin_Template_Functions::do_settings_fields( $page, $section['id'] );
 				echo '</table>';
 			}
 
 			if ( '' !== $section['after_section'] ) {
-				echo wp_kses_post( $section['after_section'] );
+				echo WP_Kses_Functions::wp_kses_post( $section['after_section'] );
 			}
 		}
 	}
@@ -878,13 +878,13 @@ class WP_Admin_Template_Functions {
 			$class = '';
 
 			if ( ! empty( $field['args']['class'] ) ) {
-				$class = ' class="' . esc_attr( $field['args']['class'] ) . '"';
+				$class = ' class="' . WP_Formatting_Functions::esc_attr( $field['args']['class'] ) . '"';
 			}
 
 			echo "<tr{$class}>";
 
 			if ( ! empty( $field['args']['label_for'] ) ) {
-				echo '<th scope="row"><label for="' . esc_attr( $field['args']['label_for'] ) . '">' . $field['title'] . '</label></th>';
+				echo '<th scope="row"><label for="' . WP_Formatting_Functions::esc_attr( $field['args']['label_for'] ) . '">' . $field['title'] . '</label></th>';
 			} else {
 				echo '<th scope="row">' . $field['title'] . '</th>';
 			}
@@ -918,13 +918,13 @@ class WP_Admin_Template_Functions {
 		 * any settings errors you want to show by default.
 		 */
 		if ( $sanitize ) {
-			sanitize_option( $setting, get_option( $setting ) );
+			WP_Formatting_Functions::sanitize_option( $setting, WP_Option_Functions::get_option( $setting ) );
 		}
 
 		// If settings were passed back from options.php then use them.
-		if ( isset( $_GET['settings-updated'] ) && $_GET['settings-updated'] && get_transient( 'settings_errors' ) ) {
-			$wp_settings_errors = array_merge( (array) $wp_settings_errors, get_transient( 'settings_errors' ) );
-			delete_transient( 'settings_errors' );
+		if ( isset( $_GET['settings-updated'] ) && $_GET['settings-updated'] && WP_Option_Functions::get_transient( 'settings_errors' ) ) {
+			$wp_settings_errors = array_merge( (array) $wp_settings_errors, WP_Option_Functions::get_transient( 'settings_errors' ) );
+			WP_Option_Functions::delete_transient( 'settings_errors' );
 		}
 
 		// Check global in case errors have been added on this pageload.
@@ -955,7 +955,7 @@ class WP_Admin_Template_Functions {
 			return;
 		}
 
-		$settings_errors = get_settings_errors( $setting, $sanitize );
+		$settings_errors = WP_Admin_Template_Functions::get_settings_errors( $setting, $sanitize );
 
 		if ( empty( $settings_errors ) ) {
 			return;
@@ -992,7 +992,7 @@ class WP_Admin_Template_Functions {
 				$details['code'],
 			);
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				"<strong>{$details['message']}</strong>",
 				array(
 					'type'               => $type,
@@ -1008,34 +1008,34 @@ class WP_Admin_Template_Functions {
 
 	/** @see the_post_password() */
 	public static function the_post_password() {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 		if ( isset( $post->post_password ) ) {
-			echo esc_attr( $post->post_password );
+			echo WP_Formatting_Functions::esc_attr( $post->post_password );
 		}
 	}
 
 	/** @see _draft_or_post_title() */
 	public static function _draft_or_post_title( $post = 0 ) {
-		$title = get_the_title( $post );
+		$title = WP_Post_Template_Functions::get_the_title( $post );
 		if ( empty( $title ) ) {
 			$title = __( '(no title)' );
 		}
-		return esc_html( $title );
+		return WP_Formatting_Functions::esc_html( $title );
 	}
 
 	/** @see _admin_search_query() */
 	public static function _admin_search_query() {
-		echo isset( $_REQUEST['s'] ) ? esc_attr( wp_unslash( $_REQUEST['s'] ) ) : '';
+		echo isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
 	}
 
 	/** @see _post_states() */
 	public static function _post_states( $post, $display = true ) {
-		$post_states      = get_post_states( $post );
+		$post_states      = WP_Admin_Template_Functions::get_post_states( $post );
 		$post_states_html = '';
 
 		if ( ! empty( $post_states ) ) {
 			$state_count = count( $post_states );
-			$separator   = wp_get_list_item_separator();
+			$separator   = WP_L10n_Functions::wp_get_list_item_separator();
 
 			$i = 0;
 
@@ -1088,12 +1088,12 @@ class WP_Admin_Template_Functions {
 		}
 
 		if ( 'draft' === $post->post_status ) {
-			if ( get_post_meta( $post->ID, '_customize_changeset_uuid', true ) ) {
+			if ( WP_Post_Functions::get_post_meta( $post->ID, '_customize_changeset_uuid', true ) ) {
 				$post_states[] = __( 'Customization Draft' );
 			} elseif ( 'draft' !== $post_status ) {
 				$post_states['draft'] = _x( 'Draft', 'post status' );
 			}
-		} elseif ( 'trash' === $post->post_status && get_post_meta( $post->ID, '_customize_changeset_uuid', true ) ) {
+		} elseif ( 'trash' === $post->post_status && WP_Post_Functions::get_post_meta( $post->ID, '_customize_changeset_uuid', true ) ) {
 			$post_states[] = _x( 'Customization Draft', 'post status' );
 		}
 
@@ -1101,7 +1101,7 @@ class WP_Admin_Template_Functions {
 			$post_states['pending'] = _x( 'Pending', 'post status' );
 		}
 
-		if ( is_sticky( $post->ID ) ) {
+		if ( WP_Post_Functions::is_sticky( $post->ID ) ) {
 			$post_states['sticky'] = _x( 'Sticky', 'post status' );
 		}
 
@@ -1109,17 +1109,17 @@ class WP_Admin_Template_Functions {
 			$post_states['scheduled'] = _x( 'Scheduled', 'post status' );
 		}
 
-		if ( 'page' === get_option( 'show_on_front' ) ) {
-			if ( (int) get_option( 'page_on_front' ) === $post->ID ) {
+		if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ) {
+			if ( (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID ) {
 				$post_states['page_on_front'] = _x( 'Front Page', 'page label' );
 			}
 
-			if ( (int) get_option( 'page_for_posts' ) === $post->ID ) {
+			if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID ) {
 				$post_states['page_for_posts'] = _x( 'Posts Page', 'page label' );
 			}
 		}
 
-		if ( (int) get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
+		if ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
 			$post_states['page_for_privacy_policy'] = _x( 'Privacy Policy Page', 'page label' );
 		}
 
@@ -1141,12 +1141,12 @@ class WP_Admin_Template_Functions {
 
 	/** @see _media_states() */
 	public static function _media_states( $post, $display = true ) {
-		$media_states        = get_media_states( $post );
+		$media_states        = WP_Admin_Template_Functions::get_media_states( $post );
 		$media_states_string = '';
 
 		if ( ! empty( $media_states ) ) {
 			$state_count = count( $media_states );
-			$separator   = wp_get_list_item_separator();
+			$separator   = WP_L10n_Functions::wp_get_list_item_separator();
 
 			$i = 0;
 
@@ -1173,59 +1173,59 @@ class WP_Admin_Template_Functions {
 		static $header_images;
 
 		$media_states = array();
-		$stylesheet   = get_option( 'stylesheet' );
+		$stylesheet   = WP_Option_Functions::get_option( 'stylesheet' );
 
-		if ( current_theme_supports( 'custom-header' ) ) {
-			$meta_header = get_post_meta( $post->ID, '_wp_attachment_is_custom_header', true );
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-header' ) ) {
+			$meta_header = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_is_custom_header', true );
 
-			if ( is_random_header_image() ) {
+			if ( WP_Theme_Functions::is_random_header_image() ) {
 				if ( ! isset( $header_images ) ) {
-					$header_images = wp_list_pluck( get_uploaded_header_images(), 'attachment_id' );
+					$header_images = WP_Functions_Functions::wp_list_pluck( WP_Theme_Functions::get_uploaded_header_images(), 'attachment_id' );
 				}
 
 				if ( $meta_header === $stylesheet && in_array( $post->ID, $header_images, true ) ) {
 					$media_states[] = __( 'Header Image' );
 				}
 			} else {
-				$header_image = get_header_image();
+				$header_image = WP_Theme_Functions::get_header_image();
 
 				// Display "Header Image" if the image was ever used as a header image.
-				if ( ! empty( $meta_header ) && $meta_header === $stylesheet && wp_get_attachment_url( $post->ID ) !== $header_image ) {
+				if ( ! empty( $meta_header ) && $meta_header === $stylesheet && WP_Post_Functions::wp_get_attachment_url( $post->ID ) !== $header_image ) {
 					$media_states[] = __( 'Header Image' );
 				}
 
 				// Display "Current Header Image" if the image is currently the header image.
-				if ( $header_image && wp_get_attachment_url( $post->ID ) === $header_image ) {
+				if ( $header_image && WP_Post_Functions::wp_get_attachment_url( $post->ID ) === $header_image ) {
 					$media_states[] = __( 'Current Header Image' );
 				}
 			}
 
-			if ( get_theme_support( 'custom-header', 'video' ) && has_header_video() ) {
-				$mods = get_theme_mods();
+			if ( WP_Theme_Functions::get_theme_support( 'custom-header', 'video' ) && WP_Theme_Functions::has_header_video() ) {
+				$mods = WP_Theme_Functions::get_theme_mods();
 				if ( isset( $mods['header_video'] ) && $post->ID === $mods['header_video'] ) {
 					$media_states[] = __( 'Current Header Video' );
 				}
 			}
 		}
 
-		if ( current_theme_supports( 'custom-background' ) ) {
-			$meta_background = get_post_meta( $post->ID, '_wp_attachment_is_custom_background', true );
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-background' ) ) {
+			$meta_background = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_is_custom_background', true );
 
 			if ( ! empty( $meta_background ) && $meta_background === $stylesheet ) {
 				$media_states[] = __( 'Background Image' );
 
-				$background_image = get_background_image();
-				if ( $background_image && wp_get_attachment_url( $post->ID ) === $background_image ) {
+				$background_image = WP_Theme_Functions::get_background_image();
+				if ( $background_image && WP_Post_Functions::wp_get_attachment_url( $post->ID ) === $background_image ) {
 					$media_states[] = __( 'Current Background Image' );
 				}
 			}
 		}
 
-		if ( (int) get_option( 'site_icon' ) === $post->ID ) {
+		if ( (int) WP_Option_Functions::get_option( 'site_icon' ) === $post->ID ) {
 			$media_states[] = __( 'Site Icon' );
 		}
 
-		if ( (int) get_theme_mod( 'custom_logo' ) === $post->ID ) {
+		if ( (int) WP_Theme_Functions::get_theme_mod( 'custom_logo' ) === $post->ID ) {
 			$media_states[] = __( 'Logo' );
 		}
 
@@ -1244,7 +1244,7 @@ class WP_Admin_Template_Functions {
 
 	/** @see submit_button() */
 	public static function submit_button( $text = '', $type = 'primary', $name = 'submit', $wrap = true, $other_attributes = '' ) {
-		echo get_submit_button( $text, $type, $name, $wrap, $other_attributes );
+		echo WP_Admin_Template_Functions::get_submit_button( $text, $type, $name, $wrap, $other_attributes );
 	}
 
 	/** @see get_submit_button() */
@@ -1279,18 +1279,18 @@ class WP_Admin_Template_Functions {
 		$attributes = '';
 		if ( is_array( $other_attributes ) ) {
 			foreach ( $other_attributes as $attribute => $value ) {
-				$attributes .= $attribute . '="' . esc_attr( $value ) . '" '; // Trailing space is important.
+				$attributes .= $attribute . '="' . WP_Formatting_Functions::esc_attr( $value ) . '" '; // Trailing space is important.
 			}
 		} elseif ( ! empty( $other_attributes ) ) { // Attributes provided as a string.
 			$attributes = $other_attributes;
 		}
 
 		// Don't output empty name and id attributes.
-		$name_attr = $name ? ' name="' . esc_attr( $name ) . '"' : '';
-		$id_attr   = $id ? ' id="' . esc_attr( $id ) . '"' : '';
+		$name_attr = $name ? ' name="' . WP_Formatting_Functions::esc_attr( $name ) . '"' : '';
+		$id_attr   = $id ? ' id="' . WP_Formatting_Functions::esc_attr( $id ) . '"' : '';
 
-		$button  = '<input type="submit"' . $name_attr . $id_attr . ' class="' . esc_attr( $class );
-		$button .= '" value="' . esc_attr( $text ) . '" ' . $attributes . ' />';
+		$button  = '<input type="submit"' . $name_attr . $id_attr . ' class="' . WP_Formatting_Functions::esc_attr( $class );
+		$button .= '" value="' . WP_Formatting_Functions::esc_attr( $text ) . '" ' . $attributes . ' />';
 
 		if ( $wrap ) {
 			$button = '<p class="submit">' . $button . '</p>';
@@ -1302,7 +1302,7 @@ class WP_Admin_Template_Functions {
 	/** @see convert_to_screen() */
 	public static function convert_to_screen( $hook_name ) {
 		if ( ! class_exists( 'WP_Screen' ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'convert_to_screen(), add_meta_box()',
 				sprintf(
 					/* translators: 1: wp-admin/includes/template.php, 2: add_meta_box(), 3: add_meta_boxes */
@@ -1331,7 +1331,7 @@ class WP_Admin_Template_Functions {
 		$local_storage_message .= __( 'This will replace the current editor content with the last backup version. You can use undo and redo in the editor to get the old content back or to return to the restored version.' );
 		$local_storage_message .= '</p>';
 
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$local_storage_message,
 			array(
 				'id'                 => 'local-storage-notice',
@@ -1350,7 +1350,7 @@ class WP_Admin_Template_Functions {
 			'number' => 0,
 			'echo'   => true,
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		// Non-English decimal places when the $rating is coming from a string.
 		$rating = (float) str_replace( ',', '.', $parsed_args['rating'] );
@@ -1368,10 +1368,10 @@ class WP_Admin_Template_Functions {
 		if ( $parsed_args['number'] ) {
 			/* translators: Hidden accessibility text. 1: The rating, 2: The number of ratings. */
 			$format = _n( '%1$s rating based on %2$s rating', '%1$s rating based on %2$s ratings', $parsed_args['number'] );
-			$title  = sprintf( $format, number_format_i18n( $rating, 1 ), number_format_i18n( $parsed_args['number'] ) );
+			$title  = sprintf( $format, WP_Functions_Functions::number_format_i18n( $rating, 1 ), WP_Functions_Functions::number_format_i18n( $parsed_args['number'] ) );
 		} else {
 			/* translators: Hidden accessibility text. %s: The rating. */
-			$title = sprintf( __( '%s rating' ), number_format_i18n( $rating, 1 ) );
+			$title = sprintf( __( '%s rating' ), WP_Functions_Functions::number_format_i18n( $rating, 1 ) );
 		}
 
 		$output  = '<div class="star-rating">';
@@ -1390,7 +1390,7 @@ class WP_Admin_Template_Functions {
 
 	/** @see _wp_posts_page_notice() */
 	public static function _wp_posts_page_notice() {
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			__( 'You are currently editing the page that shows your latest posts.' ),
 			array(
 				'type'               => 'warning',
@@ -1401,7 +1401,7 @@ class WP_Admin_Template_Functions {
 
 	/** @see _wp_block_editor_posts_page_notice() */
 	public static function _wp_block_editor_posts_page_notice() {
-		wp_add_inline_script(
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 			'wp-notices',
 			sprintf(
 				'wp.data.dispatch( "core/notices" ).createWarningNotice( "%s", { isDismissible: false } )',
@@ -1413,15 +1413,15 @@ class WP_Admin_Template_Functions {
 
 	/** @see wp_popular_terms_checklist() */
 	public static function wp_popular_terms_checklist( $taxonomy, $default_term = 0, $number = 10, $display = true ) {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
 		if ( $post && $post->ID ) {
-			$checked_terms = wp_get_object_terms( $post->ID, $taxonomy, array( 'fields' => 'ids' ) );
+			$checked_terms = WP_Taxonomy_Functions::wp_get_object_terms( $post->ID, $taxonomy, array( 'fields' => 'ids' ) );
 		} else {
 			$checked_terms = array();
 		}
 
-		$terms = get_terms(
+		$terms = WP_Taxonomy_Functions::get_terms(
 			array(
 				'taxonomy'     => $taxonomy,
 				'orderby'      => 'count',
@@ -1431,7 +1431,7 @@ class WP_Admin_Template_Functions {
 			)
 		);
 
-		$tax = get_taxonomy( $taxonomy );
+		$tax = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 		$popular_ids = array();
 
@@ -1448,10 +1448,10 @@ class WP_Admin_Template_Functions {
 
 		<li id="<?php echo $id; ?>" class="popular-category">
 			<label class="selectit">
-				<input id="in-<?php echo $id; ?>" type="checkbox" <?php echo $checked; ?> value="<?php echo (int) $term->term_id; ?>" <?php disabled( ! current_user_can( $tax->cap->assign_terms ) ); ?> />
+				<input id="in-<?php echo $id; ?>" type="checkbox" <?php echo $checked; ?> value="<?php echo (int) $term->term_id; ?>" <?php WP_General_Template_Functions::disabled( ! WP_Capabilities_Functions::current_user_can( $tax->cap->assign_terms ) ); ?> />
 				<?php
 					/** This filter is documented in wp-includes/category-template.php */
-					echo esc_html( apply_filters( 'the_category', $term->name, '', '' ) );
+					echo WP_Formatting_Functions::esc_html( apply_filters( 'the_category', $term->name, '', '' ) );
 					?>
 			</label>
 		</li>
@@ -1496,9 +1496,9 @@ class WP_Admin_Template_Functions {
 
 		if ( ! $wp_list_table ) {
 			if ( 'single' === $mode ) {
-				$wp_list_table = _get_list_table( 'WP_Post_Comments_List_Table' );
+				$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Post_Comments_List_Table' );
 			} else {
-				$wp_list_table = _get_list_table( 'WP_Comments_List_Table' );
+				$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Comments_List_Table' );
 			}
 		}
 
@@ -1525,7 +1525,7 @@ class WP_Admin_Template_Functions {
 	</label>
 	<?php
 		$quicktags_settings = array( 'buttons' => 'strong,em,link,block,del,ins,img,ul,ol,li,code,close' );
-		wp_editor(
+		WP_General_Template_Functions::wp_editor(
 			'',
 			'replycontent',
 			array(
@@ -1565,7 +1565,7 @@ class WP_Admin_Template_Functions {
 			<span class="waiting spinner"></span>
 		</p>
 		<?php
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				'<p class="error"></p>',
 				array(
 					'type'               => 'error',
@@ -1582,11 +1582,11 @@ class WP_Admin_Template_Functions {
 	<input type="hidden" name="status" id="status" value="" />
 	<input type="hidden" name="position" id="position" value="<?php echo $position; ?>" />
 	<input type="hidden" name="checkbox" id="checkbox" value="<?php echo $checkbox ? 1 : 0; ?>" />
-	<input type="hidden" name="mode" id="mode" value="<?php echo esc_attr( $mode ); ?>" />
+	<input type="hidden" name="mode" id="mode" value="<?php echo WP_Formatting_Functions::esc_attr( $mode ); ?>" />
 	<?php
-			wp_nonce_field( 'replyto-comment', '_ajax_nonce-replyto-comment', false );
-		if ( current_user_can( 'unfiltered_html' ) ) {
-			wp_nonce_field( 'unfiltered-html-comment', '_wp_unfiltered_html_comment', false );
+			WP_Functions_Functions::wp_nonce_field( 'replyto-comment', '_ajax_nonce-replyto-comment', false );
+		if ( WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
+			WP_Functions_Functions::wp_nonce_field( 'unfiltered-html-comment', '_wp_unfiltered_html_comment', false );
 		}
 		?>
 	</fieldset>
@@ -1653,7 +1653,7 @@ class WP_Admin_Template_Functions {
 	<tbody id='the-list' data-wp-lists='list:meta'>
 	<?php
 		foreach ( $meta as $entry ) {
-			echo _list_meta_row( $entry, $count );
+			echo WP_Admin_Template_Functions::_list_meta_row( $entry, $count );
 		}
 		?>
 	</tbody>
@@ -1664,7 +1664,7 @@ class WP_Admin_Template_Functions {
 	/** @see meta_form() */
 	public static function meta_form( $post = null ) {
 		global $wpdb;
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		/**
 		 * Filters values for the meta key dropdown in the Custom Fields meta box.
@@ -1725,10 +1725,10 @@ class WP_Admin_Template_Functions {
 <option value="#NONE#"><?php _e( '&mdash; Select &mdash;' ); ?></option>
 		<?php
 			foreach ( $keys as $key ) {
-				if ( is_protected_meta( $key, 'post' ) || ! current_user_can( 'add_post_meta', $post->ID, $key ) ) {
+				if ( WP_Meta_Functions::is_protected_meta( $key, 'post' ) || ! WP_Capabilities_Functions::current_user_can( 'add_post_meta', $post->ID, $key ) ) {
 					continue;
 				}
-				echo "\n<option value='" . esc_attr( $key ) . "'>" . esc_html( $key ) . '</option>';
+				echo "\n<option value='" . WP_Formatting_Functions::esc_attr( $key ) . "'>" . WP_Formatting_Functions::esc_html( $key ) . '</option>';
 			}
 			?>
 </select>
@@ -1741,14 +1741,14 @@ class WP_Admin_Template_Functions {
 <?php } ?>
 </td>
 <td><textarea id="metavalue" name="metavalue" rows="2" cols="25"></textarea>
-	<?php wp_nonce_field( 'add-meta', '_ajax_nonce-add-meta', false ); ?>
+	<?php WP_Functions_Functions::wp_nonce_field( 'add-meta', '_ajax_nonce-add-meta', false ); ?>
 </td>
 </tr>
 </tbody>
 </table>
 <div class="submit add-custom-field">
 	<?php
-		submit_button(
+		WP_Admin_Template_Functions::submit_button(
 			__( 'Add Custom Field' ),
 			'',
 			'addmeta',
@@ -1766,7 +1766,7 @@ class WP_Admin_Template_Functions {
 	/** @see touch_time() */
 	public static function touch_time( $edit = 1, $for_post = 1, $tab_index = 0, $multi = 0 ) {
 		global $wp_locale;
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
 		if ( $for_post ) {
 			$edit = ! ( in_array( $post->post_status, array( 'draft', 'pending' ), true ) && ( ! $post->post_date_gmt || '0000-00-00 00:00:00' === $post->post_date_gmt ) );
@@ -1777,28 +1777,28 @@ class WP_Admin_Template_Functions {
 			$tab_index_attribute = " tabindex=\"$tab_index\"";
 		}
 
-		$post_date = ( $for_post ) ? $post->post_date : get_comment()->comment_date;
-		$jj        = ( $edit ) ? mysql2date( 'd', $post_date, false ) : current_time( 'd' );
-		$mm        = ( $edit ) ? mysql2date( 'm', $post_date, false ) : current_time( 'm' );
-		$aa        = ( $edit ) ? mysql2date( 'Y', $post_date, false ) : current_time( 'Y' );
-		$hh        = ( $edit ) ? mysql2date( 'H', $post_date, false ) : current_time( 'H' );
-		$mn        = ( $edit ) ? mysql2date( 'i', $post_date, false ) : current_time( 'i' );
-		$ss        = ( $edit ) ? mysql2date( 's', $post_date, false ) : current_time( 's' );
+		$post_date = ( $for_post ) ? $post->post_date : WP_Comment_Functions::get_comment()->comment_date;
+		$jj        = ( $edit ) ? WP_Functions_Functions::mysql2date( 'd', $post_date, false ) : WP_Functions_Functions::current_time( 'd' );
+		$mm        = ( $edit ) ? WP_Functions_Functions::mysql2date( 'm', $post_date, false ) : WP_Functions_Functions::current_time( 'm' );
+		$aa        = ( $edit ) ? WP_Functions_Functions::mysql2date( 'Y', $post_date, false ) : WP_Functions_Functions::current_time( 'Y' );
+		$hh        = ( $edit ) ? WP_Functions_Functions::mysql2date( 'H', $post_date, false ) : WP_Functions_Functions::current_time( 'H' );
+		$mn        = ( $edit ) ? WP_Functions_Functions::mysql2date( 'i', $post_date, false ) : WP_Functions_Functions::current_time( 'i' );
+		$ss        = ( $edit ) ? WP_Functions_Functions::mysql2date( 's', $post_date, false ) : WP_Functions_Functions::current_time( 's' );
 
-		$cur_jj = current_time( 'd' );
-		$cur_mm = current_time( 'm' );
-		$cur_aa = current_time( 'Y' );
-		$cur_hh = current_time( 'H' );
-		$cur_mn = current_time( 'i' );
+		$cur_jj = WP_Functions_Functions::current_time( 'd' );
+		$cur_mm = WP_Functions_Functions::current_time( 'm' );
+		$cur_aa = WP_Functions_Functions::current_time( 'Y' );
+		$cur_hh = WP_Functions_Functions::current_time( 'H' );
+		$cur_mn = WP_Functions_Functions::current_time( 'i' );
 
 		$month = '<label><span class="screen-reader-text">' .
 			/* translators: Hidden accessibility text. */
 			__( 'Month' ) .
 		'</span><select class="form-required" ' . ( $multi ? '' : 'id="mm" ' ) . 'name="mm"' . $tab_index_attribute . ">\n";
 		for ( $i = 1; $i < 13; $i = $i + 1 ) {
-			$monthnum  = zeroise( $i, 2 );
+			$monthnum  = WP_Formatting_Functions::zeroise( $i, 2 );
 			$monthtext = $wp_locale->get_month_abbrev( $wp_locale->get_month( $i ) );
-			$month    .= "\t\t\t" . '<option value="' . $monthnum . '" data-text="' . $monthtext . '" ' . selected( $monthnum, $mm, false ) . '>';
+			$month    .= "\t\t\t" . '<option value="' . $monthnum . '" data-text="' . $monthtext . '" ' . WP_General_Template_Functions::selected( $monthnum, $mm, false ) . '>';
 			/* translators: 1: Month number (01, 02, etc.), 2: Month abbreviation. */
 			$month .= sprintf( __( '%1$s-%2$s' ), $monthnum, $monthtext ) . "</option>\n";
 		}
@@ -1869,13 +1869,13 @@ class WP_Admin_Template_Functions {
 		 *
 		 * @param int $max_upload_size Allowed upload size. Default 1 MB.
 		 */
-		$bytes      = apply_filters( 'import_upload_size_limit', wp_max_upload_size() );
-		$size       = size_format( $bytes );
-		$upload_dir = wp_upload_dir();
+		$bytes      = apply_filters( 'import_upload_size_limit', WP_Media_Functions::wp_max_upload_size() );
+		$size       = WP_Functions_Functions::size_format( $bytes );
+		$upload_dir = WP_Functions_Functions::wp_upload_dir();
 		if ( ! empty( $upload_dir['error'] ) ) :
 			$upload_directory_error  = '<p>' . __( 'Before you can upload your import file, you will need to fix the following error:' ) . '</p>';
 			$upload_directory_error .= '<p><strong>' . $upload_dir['error'] . '</strong></p>';
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$upload_directory_error,
 				array(
 					'additional_classes' => array( 'error' ),
@@ -1884,7 +1884,7 @@ class WP_Admin_Template_Functions {
 			);
 		else :
 			?>
-<form enctype="multipart/form-data" id="import-upload-form" method="post" class="wp-upload-form" action="<?php echo esc_url( wp_nonce_url( $action, 'import-upload' ) ); ?>">
+<form enctype="multipart/form-data" id="import-upload-form" method="post" class="wp-upload-form" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( $action, 'import-upload' ) ); ?>">
 <p>
 		<?php
 			printf(
@@ -1898,7 +1898,7 @@ class WP_Admin_Template_Functions {
 <input type="hidden" name="action" value="save" />
 <input type="hidden" name="max_file_size" value="<?php echo $bytes; ?>" />
 </p>
-		<?php submit_button( __( 'Upload file and import' ), 'primary' ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Upload file and import' ), 'primary' ); ?>
 </form>
 		<?php
 		endif;
@@ -1908,17 +1908,17 @@ class WP_Admin_Template_Functions {
 	public static function do_accordion_sections( $screen, $context, $data_object ) {
 		global $wp_meta_boxes;
 
-		wp_enqueue_script( 'accordion' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'accordion' );
 
 		if ( empty( $screen ) ) {
-			$screen = get_current_screen();
+			$screen = WP_Admin_Screen_Functions::get_current_screen();
 		} elseif ( is_string( $screen ) ) {
-			$screen = convert_to_screen( $screen );
+			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
 
 		$page = $screen->id;
 
-		$hidden = get_hidden_meta_boxes( $screen );
+		$hidden = WP_Admin_Screen_Functions::get_hidden_meta_boxes( $screen );
 		?>
 	<div id="side-sortables" class="accordion-container">
 		<ul class="outer-border">
@@ -1945,16 +1945,16 @@ class WP_Admin_Template_Functions {
 							$aria_expanded = 'true';
 						}
 						?>
-					<li class="control-section accordion-section <?php echo $hidden_class; ?> <?php echo $open_class; ?> <?php echo esc_attr( $box['id'] ); ?>" id="<?php echo esc_attr( $box['id'] ); ?>">
+					<li class="control-section accordion-section <?php echo $hidden_class; ?> <?php echo $open_class; ?> <?php echo WP_Formatting_Functions::esc_attr( $box['id'] ); ?>" id="<?php echo WP_Formatting_Functions::esc_attr( $box['id'] ); ?>">
 						<h3 class="accordion-section-title hndle">
-							<button type="button" class="accordion-trigger" aria-expanded="<?php echo $aria_expanded; ?>" aria-controls="<?php echo esc_attr( $box['id'] ); ?>-content">
+							<button type="button" class="accordion-trigger" aria-expanded="<?php echo $aria_expanded; ?>" aria-controls="<?php echo WP_Formatting_Functions::esc_attr( $box['id'] ); ?>-content">
 								<span class="accordion-title">
-									<?php echo esc_html( $box['title'] ); ?>
+									<?php echo WP_Formatting_Functions::esc_html( $box['title'] ); ?>
 									<span class="dashicons dashicons-arrow-down" aria-hidden="true"></span>
 								</span>
 							</button>
 						</h3>
-						<div class="accordion-section-content <?php postbox_classes( $box['id'], $page ); ?>" id="<?php echo esc_attr( $box['id'] ); ?>-content">
+						<div class="accordion-section-content <?php WP_Admin_Post_Functions::postbox_classes( $box['id'], $page ); ?>" id="<?php echo WP_Formatting_Functions::esc_attr( $box['id'] ); ?>-content">
 							<div class="inside">
 								<?php call_user_func( $box['callback'], $data_object, $box ); ?>
 							</div><!-- .inside -->
@@ -1988,10 +1988,10 @@ class WP_Admin_Template_Functions {
 		<div class="find-box-inside">
 			<div class="find-box-search">
 				<?php if ( $found_action ) { ?>
-					<input type="hidden" name="found_action" value="<?php echo esc_attr( $found_action ); ?>" />
+					<input type="hidden" name="found_action" value="<?php echo WP_Formatting_Functions::esc_attr( $found_action ); ?>" />
 				<?php } ?>
 				<input type="hidden" name="affected" id="affected" value="" />
-				<?php wp_nonce_field( 'find-posts', '_ajax_nonce', false ); ?>
+				<?php WP_Functions_Functions::wp_nonce_field( 'find-posts', '_ajax_nonce', false ); ?>
 				<label class="screen-reader-text" for="find-posts-input">
 					<?php
 						/* translators: Hidden accessibility text. */
@@ -2006,7 +2006,7 @@ class WP_Admin_Template_Functions {
 			<div id="find-posts-response"></div>
 		</div>
 		<div class="find-box-buttons">
-			<?php submit_button( __( 'Select' ), 'primary alignright', 'find-posts-submit', false ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Select' ), 'primary alignright', 'find-posts-submit', false ); ?>
 			<div class="clear"></div>
 		</div>
 	</div>
@@ -2017,22 +2017,22 @@ class WP_Admin_Template_Functions {
 	public static function iframe_header( $title = '', $deprecated = false ) {
 		global $hook_suffix, $admin_body_class, $body_id, $wp_locale;
 
-		show_admin_bar( false );
+		WP_Admin_Bar_Functions::show_admin_bar( false );
 
 		$admin_body_class = preg_replace( '/[^a-z0-9_-]+/i', '-', $hook_suffix );
 
-		$current_screen = get_current_screen();
+		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
 
-		header( 'Content-Type: ' . get_option( 'html_type' ) . '; charset=' . get_option( 'blog_charset' ) );
-		_wp_admin_html_begin();
+		header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+		WP_Admin_Template_Functions::_wp_admin_html_begin();
 		?>
-<title><?php bloginfo( 'name' ); ?> &rsaquo; <?php echo $title; ?> &#8212; <?php _e( 'WordPress' ); ?></title>
+<title><?php WP_General_Template_Functions::bloginfo( 'name' ); ?> &rsaquo; <?php echo $title; ?> &#8212; <?php _e( 'WordPress' ); ?></title>
 	<?php
-		wp_enqueue_style( 'colors' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'colors' );
 
 		// Print the global admin inline scripts through the script tag API so the
 		// `wp_inline_script_attributes` filter (e.g. a CSP nonce) applies.
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			function addLoadEvent( func ) {
 			if ( typeof jQuery !== 'undefined' ) {
@@ -2055,18 +2055,18 @@ class WP_Admin_Template_Functions {
 		}
 		JS
 		);
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			sprintf(
 				'Object.assign( window, %s );',
-				wp_json_encode(
+				WP_Functions_Functions::wp_json_encode(
 					array(
-						'ajaxurl'            => admin_url( 'admin-ajax.php', 'relative' ),
+						'ajaxurl'            => WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ),
 						'pagenow'            => $current_screen->id ?? '',
 						'typenow'            => $current_screen->post_type ?? '',
 						'adminpage'          => $admin_body_class,
 						'thousandsSeparator' => $wp_locale->number_format['thousands_sep'],
 						'decimalPoint'       => $wp_locale->number_format['decimal_point'],
-						'isRtl'              => (int) is_rtl(),
+						'isRtl'              => (int) WP_L10n_Functions::is_rtl(),
 					),
 					JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
 				)
@@ -2094,10 +2094,10 @@ class WP_Admin_Template_Functions {
 		/** This action is documented in wp-admin/admin-header.php */
 		do_action( 'admin_head' );
 
-		$admin_body_class .= ' locale-' . sanitize_html_class( strtolower( str_replace( '_', '-', get_user_locale() ) ) );
-		$admin_body_class .= ' admin-color-' . sanitize_html_class( get_user_option( 'admin_color' ), 'modern' );
+		$admin_body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
+		$admin_body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( WP_User_Functions::get_user_option( 'admin_color' ), 'modern' );
 
-		if ( is_rtl() ) {
+		if ( WP_L10n_Functions::is_rtl() ) {
 			$admin_body_class .= ' rtl';
 		}
 
@@ -2110,9 +2110,9 @@ class WP_Admin_Template_Functions {
 		$admin_body_classes = apply_filters( 'admin_body_class', '' );
 		$admin_body_classes = ltrim( $admin_body_classes . ' ' . $admin_body_class );
 		?>
-<body <?php echo $admin_body_id; ?>class="wp-admin wp-core-ui no-js iframe <?php echo esc_attr( $admin_body_classes ); ?>">
+<body <?php echo $admin_body_id; ?>class="wp-admin wp-core-ui no-js iframe <?php echo WP_Formatting_Functions::esc_attr( $admin_body_classes ); ?>">
 	<?php
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			document.body.className = document.body.className.replace( 'no-js', 'js' );
 		JS
@@ -2145,7 +2145,7 @@ class WP_Admin_Template_Functions {
 		?>
 	</div>
 	<?php
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'
 			if ( typeof wpOnload === 'function' ) {
 			wpOnload();
@@ -2162,7 +2162,7 @@ class WP_Admin_Template_Functions {
 	public static function _wp_admin_html_begin() {
 		global $is_IE;
 
-		$admin_html_class = ( is_admin_bar_showing() ) ? 'wp-toolbar' : '';
+		$admin_html_class = ( WP_Admin_Bar_Functions::is_admin_bar_showing() ) ? 'wp-toolbar' : '';
 
 		if ( $is_IE ) {
 			header( 'X-UA-Compatible: IE=edge' );
@@ -2179,11 +2179,11 @@ class WP_Admin_Template_Functions {
 		 */
 		do_action( 'admin_xml_ns' );
 
-		language_attributes();
+		WP_General_Template_Functions::language_attributes();
 		?>
 >
 <head>
-<meta http-equiv="Content-Type" content="<?php bloginfo( 'html_type' ); ?>; charset=<?php echo get_option( 'blog_charset' ); ?>" />
+<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php echo WP_Option_Functions::get_option( 'blog_charset' ); ?>" />
 	<?php
 	}
 }

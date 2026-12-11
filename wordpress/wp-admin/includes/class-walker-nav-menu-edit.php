@@ -66,7 +66,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 		$_wp_nav_menu_max_depth = $depth > $_wp_nav_menu_max_depth ? $depth : $_wp_nav_menu_max_depth;
 
 		ob_start();
-		$item_id      = esc_attr( $menu_item->ID );
+		$item_id      = WP_Formatting_Functions::esc_attr( $menu_item->ID );
 		$removed_args = array(
 			'action',
 			'customlink-tab',
@@ -79,17 +79,17 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 		$original_title = false;
 
 		if ( 'taxonomy' === $menu_item->type ) {
-			$original_object = get_term( (int) $menu_item->object_id, $menu_item->object );
-			if ( $original_object && ! is_wp_error( $original_object ) ) {
+			$original_object = WP_Taxonomy_Functions::get_term( (int) $menu_item->object_id, $menu_item->object );
+			if ( $original_object && ! WP_Load_Functions::is_wp_error( $original_object ) ) {
 				$original_title = $original_object->name;
 			}
 		} elseif ( 'post_type' === $menu_item->type ) {
-			$original_object = get_post( $menu_item->object_id );
+			$original_object = WP_Post_Functions::get_post( $menu_item->object_id );
 			if ( $original_object ) {
-				$original_title = get_the_title( $original_object->ID );
+				$original_title = WP_Post_Template_Functions::get_the_title( $original_object->ID );
 			}
 		} elseif ( 'post_type_archive' === $menu_item->type ) {
-			$original_object = get_post_type_object( $menu_item->object );
+			$original_object = WP_Post_Functions::get_post_type_object( $menu_item->object );
 			if ( $original_object ) {
 				$original_title = $original_object->labels->archives;
 			}
@@ -97,7 +97,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 
 		$classes = array(
 			'menu-item menu-item-depth-' . $depth,
-			'menu-item-' . esc_attr( $menu_item->object ),
+			'menu-item-' . WP_Formatting_Functions::esc_attr( $menu_item->object ),
 			'menu-item-edit-' . ( ( isset( $_GET['edit-menu-item'] ) && $item_id === $_GET['edit-menu-item'] ) ? 'active' : 'inactive' ),
 		);
 
@@ -126,22 +126,22 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 				<div class="menu-item-handle">
 					<label class="item-title" for="menu-item-checkbox-<?php echo $item_id; ?>">
 						<input id="menu-item-checkbox-<?php echo $item_id; ?>" type="checkbox" class="menu-item-checkbox" data-menu-item-id="<?php echo $item_id; ?>" disabled="disabled" />
-						<span class="menu-item-title"><?php echo esc_html( $title ); ?></span>
+						<span class="menu-item-title"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></span>
 						<span class="is-submenu" <?php echo $submenu_text; ?>><?php _e( 'sub item' ); ?></span>
 					</label>
 					<span class="item-controls">
-						<span class="item-type"><?php echo esc_html( $menu_item->type_label ); ?></span>
+						<span class="item-type"><?php echo WP_Formatting_Functions::esc_html( $menu_item->type_label ); ?></span>
 						<span class="item-order hide-if-js">
 							<?php
 							printf(
 								'<a href="%s" class="item-move-up" aria-label="%s">&#8593;</a>',
-								wp_nonce_url(
-									add_query_arg(
+								WP_Functions_Functions::wp_nonce_url(
+									WP_Functions_Functions::add_query_arg(
 										array(
 											'action'    => 'move-up-menu-item',
 											'menu-item' => $item_id,
 										),
-										remove_query_arg( $removed_args, admin_url( 'nav-menus.php' ) )
+										WP_Functions_Functions::remove_query_arg( $removed_args, WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) )
 									),
 									'move-menu_item'
 								),
@@ -152,13 +152,13 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 							<?php
 							printf(
 								'<a href="%s" class="item-move-down" aria-label="%s">&#8595;</a>',
-								wp_nonce_url(
-									add_query_arg(
+								WP_Functions_Functions::wp_nonce_url(
+									WP_Functions_Functions::add_query_arg(
 										array(
 											'action'    => 'move-down-menu-item',
 											'menu-item' => $item_id,
 										),
-										remove_query_arg( $removed_args, admin_url( 'nav-menus.php' ) )
+										WP_Functions_Functions::remove_query_arg( $removed_args, WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) )
 									),
 									'move-menu_item'
 								),
@@ -168,20 +168,20 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 						</span>
 						<?php
 						if ( isset( $_GET['edit-menu-item'] ) && $item_id === $_GET['edit-menu-item'] ) {
-							$edit_url = admin_url( 'nav-menus.php' );
+							$edit_url = WP_Link_Template_Functions::admin_url( 'nav-menus.php' );
 						} else {
-							$edit_url = add_query_arg(
+							$edit_url = WP_Functions_Functions::add_query_arg(
 								array(
 									'edit-menu-item' => $item_id,
 								),
-								remove_query_arg( $removed_args, admin_url( 'nav-menus.php#menu-item-settings-' . $item_id ) )
+								WP_Functions_Functions::remove_query_arg( $removed_args, WP_Link_Template_Functions::admin_url( 'nav-menus.php#menu-item-settings-' . $item_id ) )
 							);
 						}
 
 						printf(
 							'<a class="item-edit" id="edit-%s" href="%s" aria-label="%s"><span class="screen-reader-text">%s</span></a>',
 							$item_id,
-							esc_url( $edit_url ),
+							WP_Formatting_Functions::esc_url( $edit_url ),
 							esc_attr__( 'Edit menu item' ),
 							/* translators: Hidden accessibility text. */
 							__( 'Edit' )
@@ -196,7 +196,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 					<p class="field-url description description-wide">
 						<label for="edit-menu-item-url-<?php echo $item_id; ?>">
 							<?php _e( 'URL' ); ?><br />
-							<input type="text" id="edit-menu-item-url-<?php echo $item_id; ?>" class="widefat code edit-menu-item-url" name="menu-item-url[<?php echo $item_id; ?>]" value="<?php echo esc_url( $menu_item->url ); ?>" />
+							<input type="text" id="edit-menu-item-url-<?php echo $item_id; ?>" class="widefat code edit-menu-item-url" name="menu-item-url[<?php echo $item_id; ?>]" value="<?php echo WP_Formatting_Functions::esc_url( $menu_item->url ); ?>" />
 						</label>
 					</p>
 				<?php endif; ?>
@@ -214,7 +214,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 				</p>
 				<p class="field-link-target description">
 					<label for="edit-menu-item-target-<?php echo $item_id; ?>">
-						<input type="checkbox" id="edit-menu-item-target-<?php echo $item_id; ?>" value="_blank" name="menu-item-target[<?php echo $item_id; ?>]"<?php checked( $menu_item->target, '_blank' ); ?> />
+						<input type="checkbox" id="edit-menu-item-target-<?php echo $item_id; ?>" value="_blank" name="menu-item-target[<?php echo $item_id; ?>]"<?php WP_General_Template_Functions::checked( $menu_item->target, '_blank' ); ?> />
 						<?php _e( 'Open link in a new tab' ); ?>
 					</label>
 				</p>
@@ -235,7 +235,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 				<p class="field-description description description-wide">
 					<label for="edit-menu-item-description-<?php echo $item_id; ?>">
 						<?php _e( 'Description' ); ?><br />
-						<textarea id="edit-menu-item-description-<?php echo $item_id; ?>" class="widefat edit-menu-item-description" rows="3" cols="20" name="menu-item-description[<?php echo $item_id; ?>]"><?php echo esc_textarea( $menu_item->description ); // textarea_escaped ?></textarea>
+						<textarea id="edit-menu-item-description-<?php echo $item_id; ?>" class="widefat edit-menu-item-description" rows="3" cols="20" name="menu-item-description[<?php echo $item_id; ?>]"><?php echo WP_Formatting_Functions::esc_textarea( $menu_item->description ); // textarea_escaped ?></textarea>
 						<span class="description"><?php _e( 'The description will be displayed in the menu if the active theme supports it.' ); ?></span>
 					</label>
 				</p>
@@ -294,7 +294,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 						<p class="link-to-original">
 							<?php
 							/* translators: %s: Link to menu item's original object. */
-							printf( __( 'Original: %s' ), '<a href="' . esc_url( $menu_item->url ) . '">' . esc_html( $original_title ) . '</a>' );
+							printf( __( 'Original: %s' ), '<a href="' . WP_Formatting_Functions::esc_url( $menu_item->url ) . '">' . WP_Formatting_Functions::esc_html( $original_title ) . '</a>' );
 							?>
 						</p>
 					<?php endif; ?>
@@ -303,13 +303,13 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 					printf(
 						'<a class="item-delete submitdelete deletion" id="delete-%s" href="%s">%s</a>',
 						$item_id,
-						wp_nonce_url(
-							add_query_arg(
+						WP_Functions_Functions::wp_nonce_url(
+							WP_Functions_Functions::add_query_arg(
 								array(
 									'action'    => 'delete-menu-item',
 									'menu-item' => $item_id,
 								),
-								admin_url( 'nav-menus.php' )
+								WP_Link_Template_Functions::admin_url( 'nav-menus.php' )
 							),
 							'delete-menu_item_' . $item_id
 						),
@@ -321,13 +321,13 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 					printf(
 						'<a class="item-cancel submitcancel hide-if-no-js" id="cancel-%s" href="%s#menu-item-settings-%s">%s</a>',
 						$item_id,
-						esc_url(
-							add_query_arg(
+						WP_Formatting_Functions::esc_url(
+							WP_Functions_Functions::add_query_arg(
 								array(
 									'edit-menu-item' => $item_id,
 									'cancel'         => time(),
 								),
-								admin_url( 'nav-menus.php' )
+								WP_Link_Template_Functions::admin_url( 'nav-menus.php' )
 							)
 						),
 						$item_id,
@@ -337,11 +337,11 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 				</div>
 
 				<input class="menu-item-data-db-id" type="hidden" name="menu-item-db-id[<?php echo $item_id; ?>]" value="<?php echo $item_id; ?>" />
-				<input class="menu-item-data-object-id" type="hidden" name="menu-item-object-id[<?php echo $item_id; ?>]" value="<?php echo esc_attr( $menu_item->object_id ); ?>" />
-				<input class="menu-item-data-object" type="hidden" name="menu-item-object[<?php echo $item_id; ?>]" value="<?php echo esc_attr( $menu_item->object ); ?>" />
-				<input class="menu-item-data-parent-id" type="hidden" name="menu-item-parent-id[<?php echo $item_id; ?>]" value="<?php echo esc_attr( $menu_item->menu_item_parent ); ?>" />
-				<input class="menu-item-data-position" type="hidden" name="menu-item-position[<?php echo $item_id; ?>]" value="<?php echo esc_attr( $menu_item->menu_order ); ?>" />
-				<input class="menu-item-data-type" type="hidden" name="menu-item-type[<?php echo $item_id; ?>]" value="<?php echo esc_attr( $menu_item->type ); ?>" />
+				<input class="menu-item-data-object-id" type="hidden" name="menu-item-object-id[<?php echo $item_id; ?>]" value="<?php echo WP_Formatting_Functions::esc_attr( $menu_item->object_id ); ?>" />
+				<input class="menu-item-data-object" type="hidden" name="menu-item-object[<?php echo $item_id; ?>]" value="<?php echo WP_Formatting_Functions::esc_attr( $menu_item->object ); ?>" />
+				<input class="menu-item-data-parent-id" type="hidden" name="menu-item-parent-id[<?php echo $item_id; ?>]" value="<?php echo WP_Formatting_Functions::esc_attr( $menu_item->menu_item_parent ); ?>" />
+				<input class="menu-item-data-position" type="hidden" name="menu-item-position[<?php echo $item_id; ?>]" value="<?php echo WP_Formatting_Functions::esc_attr( $menu_item->menu_order ); ?>" />
+				<input class="menu-item-data-type" type="hidden" name="menu-item-type[<?php echo $item_id; ?>]" value="<?php echo WP_Formatting_Functions::esc_attr( $menu_item->type ); ?>" />
 			</div><!-- .menu-item-settings-->
 			<ul class="menu-item-transport"></ul>
 		<?php

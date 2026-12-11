@@ -17,20 +17,20 @@ if ( ! defined( 'WP_ADMIN' ) ) {
 require_once dirname( __DIR__ ) . '/wp-load.php';
 
 /** Allow for cross-domain requests (from the front end). */
-send_origin_headers();
+WP_HTTP_Functions::send_origin_headers();
 
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
-nocache_headers();
+WP_Functions_Functions::nocache_headers();
 
 /** This action is documented in wp-admin/admin.php */
 do_action( 'admin_init' );
 
-$action = ! empty( $_REQUEST['action'] ) ? sanitize_text_field( $_REQUEST['action'] ) : '';
+$action = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['action'] ) : '';
 
 // Reject invalid parameters.
 if ( ! is_scalar( $action ) ) {
-	wp_die( '', 400 );
+	WP_Functions_Functions::wp_die( '', 400 );
 }
 
 if ( ! is_user_logged_in() ) {
@@ -43,8 +43,8 @@ if ( ! is_user_logged_in() ) {
 		do_action( 'admin_post_nopriv' );
 	} else {
 		// If no action is registered, return a Bad Request response.
-		if ( ! has_action( "admin_post_nopriv_{$action}" ) ) {
-			wp_die( '', 400 );
+		if ( ! WP_Plugin_Functions::has_action( "admin_post_nopriv_{$action}" ) ) {
+			WP_Functions_Functions::wp_die( '', 400 );
 		}
 
 		/**
@@ -67,8 +67,8 @@ if ( ! is_user_logged_in() ) {
 		do_action( 'admin_post' );
 	} else {
 		// If no action is registered, return a Bad Request response.
-		if ( ! has_action( "admin_post_{$action}" ) ) {
-			wp_die( '', 400 );
+		if ( ! WP_Plugin_Functions::has_action( "admin_post_{$action}" ) ) {
+			WP_Functions_Functions::wp_die( '', 400 );
 		}
 
 		/**

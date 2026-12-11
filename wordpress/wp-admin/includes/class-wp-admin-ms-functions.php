@@ -8,7 +8,7 @@
 class WP_Admin_MS_Functions {
 	/** @see check_upload_size() */
 	public static function check_upload_size( $file ) {
-		if ( get_site_option( 'upload_space_check_disabled' ) ) {
+		if ( WP_Option_Functions::get_site_option( 'upload_space_check_disabled' ) ) {
 			return $file;
 		}
 
@@ -20,7 +20,7 @@ class WP_Admin_MS_Functions {
 			return $file;
 		}
 
-		$space_left = get_upload_space_available();
+		$space_left = WP_MS_Functions_Functions::get_upload_space_available();
 
 		$file_size = filesize( $file['tmp_name'] );
 		if ( $space_left < $file_size ) {
@@ -28,17 +28,17 @@ class WP_Admin_MS_Functions {
 			$file['error'] = sprintf( __( 'Not enough space to upload. %s KB needed.' ), number_format( ( $file_size - $space_left ) / KB_IN_BYTES ) );
 		}
 
-		if ( $file_size > ( KB_IN_BYTES * get_site_option( 'fileupload_maxk', 1500 ) ) ) {
+		if ( $file_size > ( KB_IN_BYTES * WP_Option_Functions::get_site_option( 'fileupload_maxk', 1500 ) ) ) {
 			/* translators: %s: Maximum allowed file size in kilobytes. */
-			$file['error'] = sprintf( __( 'This file is too big. Files must be less than %s KB in size.' ), get_site_option( 'fileupload_maxk', 1500 ) );
+			$file['error'] = sprintf( __( 'This file is too big. Files must be less than %s KB in size.' ), WP_Option_Functions::get_site_option( 'fileupload_maxk', 1500 ) );
 		}
 
-		if ( upload_is_user_over_quota( false ) ) {
+		if ( WP_Admin_MS_Functions::upload_is_user_over_quota( false ) ) {
 			$file['error'] = __( 'You have used your space quota. Please delete files before uploading.' );
 		}
 
-		if ( $file['error'] > 0 && ! isset( $_POST['html-upload'] ) && ! wp_doing_ajax() ) {
-			wp_die( $file['error'] . ' <a href="javascript:history.go(-1)">' . __( 'Back' ) . '</a>' );
+		if ( $file['error'] > 0 && ! isset( $_POST['html-upload'] ) && ! WP_Load_Functions::wp_doing_ajax() ) {
+			WP_Functions_Functions::wp_die( $file['error'] . ' <a href="javascript:history.go(-1)">' . __( 'Back' ) . '</a>' );
 		}
 
 		return $file;
@@ -49,14 +49,14 @@ class WP_Admin_MS_Functions {
 		$blog_id = (int) $blog_id;
 
 		$switch = false;
-		if ( get_current_blog_id() !== $blog_id ) {
+		if ( WP_Load_Functions::get_current_blog_id() !== $blog_id ) {
 			$switch = true;
-			switch_to_blog( $blog_id );
+			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
 		}
 
-		$blog = get_site( $blog_id );
+		$blog = WP_MS_Site_Functions::get_site( $blog_id );
 
-		$current_network = get_network();
+		$current_network = WP_MS_Network_Functions::get_network();
 
 		// If a full blog object is not available, do not destroy anything.
 		if ( $drop && ! $blog ) {
@@ -65,26 +65,26 @@ class WP_Admin_MS_Functions {
 
 		// Don't destroy the initial, main, or root blog.
 		if ( $drop
-			&& ( 1 === $blog_id || is_main_site( $blog_id )
+			&& ( 1 === $blog_id || WP_Functions_Functions::is_main_site( $blog_id )
 				|| ( $blog->path === $current_network->path && $blog->domain === $current_network->domain ) )
 		) {
 			$drop = false;
 		}
 
-		$upload_path = trim( get_option( 'upload_path' ) );
+		$upload_path = trim( WP_Option_Functions::get_option( 'upload_path' ) );
 
 		// If ms_files_rewriting is enabled and upload_path is empty, wp_upload_dir is not reliable.
-		if ( $drop && get_site_option( 'ms_files_rewriting' ) && empty( $upload_path ) ) {
+		if ( $drop && WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) && empty( $upload_path ) ) {
 			$drop = false;
 		}
 
 		if ( $drop ) {
-			wp_delete_site( $blog_id );
+			WP_MS_Site_Functions::wp_delete_site( $blog_id );
 		} else {
 			/** This action is documented in wp-includes/ms-site.php */
-			do_action_deprecated( 'delete_blog', array( $blog_id, false ), '5.1.0' );
+			WP_Plugin_Functions::do_action_deprecated( 'delete_blog', array( $blog_id, false ), '5.1.0' );
 
-			$users = get_users(
+			$users = WP_User_Functions::get_users(
 				array(
 					'blog_id' => $blog_id,
 					'fields'  => 'ids',
@@ -94,18 +94,18 @@ class WP_Admin_MS_Functions {
 			// Remove users from this blog.
 			if ( ! empty( $users ) ) {
 				foreach ( $users as $user_id ) {
-					remove_user_from_blog( $user_id, $blog_id );
+					WP_MS_Functions_Functions::remove_user_from_blog( $user_id, $blog_id );
 				}
 			}
 
-			update_blog_status( $blog_id, 'deleted', 1 );
+			WP_MS_Blogs_Functions::update_blog_status( $blog_id, 'deleted', 1 );
 
 			/** This action is documented in wp-includes/ms-site.php */
-			do_action_deprecated( 'deleted_blog', array( $blog_id, false ), '5.1.0' );
+			WP_Plugin_Functions::do_action_deprecated( 'deleted_blog', array( $blog_id, false ), '5.1.0' );
 		}
 
 		if ( $switch ) {
-			restore_current_blog();
+			WP_MS_Blogs_Functions::restore_current_blog();
 		}
 	}
 
@@ -125,7 +125,7 @@ class WP_Admin_MS_Functions {
 		}
 
 		// Global super-administrators are protected, and cannot be deleted.
-		$_super_admins = get_super_admins();
+		$_super_admins = WP_Capabilities_Functions::get_super_admins();
 		if ( in_array( $user->user_login, $_super_admins, true ) ) {
 			return false;
 		}
@@ -141,16 +141,16 @@ class WP_Admin_MS_Functions {
 		 */
 		do_action( 'wpmu_delete_user', $id, $user );
 
-		$blogs = get_blogs_of_user( $id );
+		$blogs = WP_User_Functions::get_blogs_of_user( $id );
 
 		if ( ! empty( $blogs ) ) {
 			foreach ( $blogs as $blog ) {
-				switch_to_blog( $blog->userblog_id );
-				remove_user_from_blog( $id, $blog->userblog_id );
+				WP_MS_Blogs_Functions::switch_to_blog( $blog->userblog_id );
+				WP_MS_Functions_Functions::remove_user_from_blog( $id, $blog->userblog_id );
 
 				$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d", $id ) );
 				foreach ( (array) $post_ids as $post_id ) {
-					wp_delete_post( $post_id );
+					WP_Post_Functions::wp_delete_post( $post_id );
 				}
 
 				// Clean links.
@@ -158,22 +158,22 @@ class WP_Admin_MS_Functions {
 
 				if ( $link_ids ) {
 					foreach ( $link_ids as $link_id ) {
-						wp_delete_link( $link_id );
+						WP_Admin_Bookmark_Functions::wp_delete_link( $link_id );
 					}
 				}
 
-				restore_current_blog();
+				WP_MS_Blogs_Functions::restore_current_blog();
 			}
 		}
 
 		$meta = $wpdb->get_col( $wpdb->prepare( "SELECT umeta_id FROM $wpdb->usermeta WHERE user_id = %d", $id ) );
 		foreach ( $meta as $mid ) {
-			delete_metadata_by_mid( 'user', $mid );
+			WP_Meta_Functions::delete_metadata_by_mid( 'user', $mid );
 		}
 
 		$wpdb->delete( $wpdb->users, array( 'ID' => $id ) );
 
-		clean_user_cache( $user );
+		WP_User_Functions::clean_user_cache( $user );
 
 		/** This action is documented in wp-admin/includes/user.php */
 		do_action( 'deleted_user', $id, null, $user );
@@ -183,22 +183,22 @@ class WP_Admin_MS_Functions {
 
 	/** @see upload_is_user_over_quota() */
 	public static function upload_is_user_over_quota( $display_message = true ) {
-		if ( get_site_option( 'upload_space_check_disabled' ) ) {
+		if ( WP_Option_Functions::get_site_option( 'upload_space_check_disabled' ) ) {
 			return false;
 		}
 
-		$space_allowed = get_space_allowed();
+		$space_allowed = WP_MS_Functions_Functions::get_space_allowed();
 		if ( ! is_numeric( $space_allowed ) ) {
 			$space_allowed = 10; // Default space allowed is 10 MB.
 		}
-		$space_used = get_space_used();
+		$space_used = WP_MS_Functions_Functions::get_space_used();
 
 		if ( ( $space_allowed - $space_used ) < 0 ) {
 			if ( $display_message ) {
 				printf(
 					/* translators: %s: Allowed space allocation. */
 					__( 'Sorry, you have used your space allocation of %s. Please delete some files to upload more files.' ),
-					size_format( $space_allowed * MB_IN_BYTES )
+					WP_Functions_Functions::size_format( $space_allowed * MB_IN_BYTES )
 				);
 			}
 			return true;
@@ -209,12 +209,12 @@ class WP_Admin_MS_Functions {
 
 	/** @see display_space_usage() */
 	public static function display_space_usage() {
-		$space_allowed = get_space_allowed();
-		$space_used    = get_space_used();
+		$space_allowed = WP_MS_Functions_Functions::get_space_allowed();
+		$space_used    = WP_MS_Functions_Functions::get_space_used();
 
 		$percent_used = ( $space_used / $space_allowed ) * 100;
 
-		$space = size_format( $space_allowed * MB_IN_BYTES );
+		$space = WP_Functions_Functions::size_format( $space_allowed * MB_IN_BYTES );
 		?>
 	<strong>
 	<?php
@@ -227,18 +227,18 @@ class WP_Admin_MS_Functions {
 
 	/** @see fix_import_form_size() */
 	public static function fix_import_form_size( $size ) {
-		if ( upload_is_user_over_quota( false ) ) {
+		if ( WP_Admin_MS_Functions::upload_is_user_over_quota( false ) ) {
 			return 0;
 		}
-		$available = get_upload_space_available();
+		$available = WP_MS_Functions_Functions::get_upload_space_available();
 		return min( $size, $available );
 	}
 
 	/** @see upload_space_setting() */
 	public static function upload_space_setting( $id ) {
-		switch_to_blog( $id );
-		$quota = get_option( 'blog_upload_space' );
-		restore_current_blog();
+		WP_MS_Blogs_Functions::switch_to_blog( $id );
+		$quota = WP_Option_Functions::get_option( 'blog_upload_space' );
+		WP_MS_Blogs_Functions::restore_current_blog();
 
 		if ( ! $quota ) {
 			$quota = '';
@@ -250,7 +250,7 @@ class WP_Admin_MS_Functions {
 		<td>
 			<input type="number" step="1" min="0" style="width: 100px"
 				name="option[blog_upload_space]" id="blog-upload-space-number"
-				aria-describedby="blog-upload-space-desc" value="<?php echo esc_attr( $quota ); ?>" />
+				aria-describedby="blog-upload-space-desc" value="<?php echo WP_Formatting_Functions::esc_attr( $quota ); ?>" />
 			<span id="blog-upload-space-desc"><span class="screen-reader-text">
 				<?php
 					/* translators: Hidden accessibility text. */
@@ -271,7 +271,7 @@ class WP_Admin_MS_Functions {
 			return false;
 		}
 
-		clean_user_cache( $user );
+		WP_User_Functions::clean_user_cache( $user );
 
 		return $id;
 	}
@@ -481,20 +481,20 @@ class WP_Admin_MS_Functions {
 
 	/** @see _access_denied_splash() */
 	public static function _access_denied_splash() {
-		if ( ! is_user_logged_in() || is_network_admin() ) {
+		if ( ! is_user_logged_in() || WP_Load_Functions::is_network_admin() ) {
 			return;
 		}
 
-		$blogs = get_blogs_of_user( get_current_user_id() );
+		$blogs = WP_User_Functions::get_blogs_of_user( WP_User_Functions::get_current_user_id() );
 
-		if ( wp_list_filter( $blogs, array( 'userblog_id' => get_current_blog_id() ) ) ) {
+		if ( WP_Functions_Functions::wp_list_filter( $blogs, array( 'userblog_id' => WP_Load_Functions::get_current_blog_id() ) ) ) {
 			return;
 		}
 
-		$blog_name = get_bloginfo( 'name' );
+		$blog_name = WP_General_Template_Functions::get_bloginfo( 'name' );
 
 		if ( empty( $blogs ) ) {
-			wp_die(
+			WP_Functions_Functions::wp_die(
 				sprintf(
 					/* translators: 1: Site title. */
 					__( 'You attempted to access the "%1$s" dashboard, but you do not currently have privileges on this site. If you believe you should be able to access the "%1$s" dashboard, please contact your network administrator.' ),
@@ -517,19 +517,19 @@ class WP_Admin_MS_Functions {
 		foreach ( $blogs as $blog ) {
 			$output .= '<tr>';
 			$output .= "<td>{$blog->blogname}</td>";
-			$output .= '<td><a href="' . esc_url( get_admin_url( $blog->userblog_id ) ) . '">' . __( 'Visit Dashboard' ) . '</a> | ' .
-				'<a href="' . esc_url( get_home_url( $blog->userblog_id ) ) . '">' . __( 'View Site' ) . '</a></td>';
+			$output .= '<td><a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_admin_url( $blog->userblog_id ) ) . '">' . __( 'Visit Dashboard' ) . '</a> | ' .
+				'<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $blog->userblog_id ) ) . '">' . __( 'View Site' ) . '</a></td>';
 			$output .= '</tr>';
 		}
 
 		$output .= '</table>';
 
-		wp_die( $output, 403 );
+		WP_Functions_Functions::wp_die( $output, 403 );
 	}
 
 	/** @see check_import_new_users() */
 	public static function check_import_new_users( $permission ) {
-		return current_user_can( 'manage_network_users' );
+		return WP_Capabilities_Functions::current_user_can( 'manage_network_users' );
 	}
 
 	/** @see mu_dropdown_languages() */
@@ -543,19 +543,19 @@ class WP_Admin_MS_Functions {
 			if ( 'en_US' === $code_lang ) { // American English.
 				$flag          = true;
 				$ae            = __( 'American English' );
-				$output[ $ae ] = '<option value="' . esc_attr( $code_lang ) . '"' . selected( $current, $code_lang, false ) . '> ' . $ae . '</option>';
+				$output[ $ae ] = '<option value="' . WP_Formatting_Functions::esc_attr( $code_lang ) . '"' . WP_General_Template_Functions::selected( $current, $code_lang, false ) . '> ' . $ae . '</option>';
 			} elseif ( 'en_GB' === $code_lang ) { // British English.
 				$flag          = true;
 				$be            = __( 'British English' );
-				$output[ $be ] = '<option value="' . esc_attr( $code_lang ) . '"' . selected( $current, $code_lang, false ) . '> ' . $be . '</option>';
+				$output[ $be ] = '<option value="' . WP_Formatting_Functions::esc_attr( $code_lang ) . '"' . WP_General_Template_Functions::selected( $current, $code_lang, false ) . '> ' . $be . '</option>';
 			} else {
-				$translated            = format_code_lang( $code_lang );
-				$output[ $translated ] = '<option value="' . esc_attr( $code_lang ) . '"' . selected( $current, $code_lang, false ) . '> ' . esc_html( $translated ) . '</option>';
+				$translated            = WP_Admin_MS_Functions::format_code_lang( $code_lang );
+				$output[ $translated ] = '<option value="' . WP_Formatting_Functions::esc_attr( $code_lang ) . '"' . WP_General_Template_Functions::selected( $current, $code_lang, false ) . '> ' . WP_Formatting_Functions::esc_html( $translated ) . '</option>';
 			}
 		}
 
 		if ( false === $flag ) { // WordPress English.
-			$output[] = '<option value=""' . selected( $current, '', false ) . '>' . __( 'English' ) . '</option>';
+			$output[] = '<option value=""' . WP_General_Template_Functions::selected( $current, '', false ) . '>' . __( 'English' ) . '</option>';
 		}
 
 		// Order by name.
@@ -579,7 +579,7 @@ class WP_Admin_MS_Functions {
 	public static function site_admin_notice() {
 		global $wp_db_version, $pagenow;
 
-		if ( ! current_user_can( 'upgrade_network' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'upgrade_network' ) ) {
 			return false;
 		}
 
@@ -587,14 +587,14 @@ class WP_Admin_MS_Functions {
 			return;
 		}
 
-		if ( (int) get_site_option( 'wpmu_upgrade_site' ) !== $wp_db_version ) {
+		if ( (int) WP_Option_Functions::get_site_option( 'wpmu_upgrade_site' ) !== $wp_db_version ) {
 			$upgrade_network_message = sprintf(
 				/* translators: %s: URL to Upgrade Network screen. */
 				__( 'Thank you for updating! Please visit the <a href="%s">Upgrade Network</a> page to update all your sites.' ),
-				esc_url( network_admin_url( 'upgrade.php' ) )
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'upgrade.php' ) )
 			);
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$upgrade_network_message,
 				array(
 					'type'               => 'warning',
@@ -607,7 +607,7 @@ class WP_Admin_MS_Functions {
 
 	/** @see avoid_blog_page_permalink_collision() */
 	public static function avoid_blog_page_permalink_collision( $data, $postarr ) {
-		if ( is_subdomain_install() ) {
+		if ( WP_MS_Load_Functions::is_subdomain_install() ) {
 			return $data;
 		}
 		if ( 'page' !== $data['post_type'] ) {
@@ -616,7 +616,7 @@ class WP_Admin_MS_Functions {
 		if ( ! isset( $data['post_name'] ) || '' === $data['post_name'] ) {
 			return $data;
 		}
-		if ( ! is_main_site() ) {
+		if ( ! WP_Functions_Functions::is_main_site() ) {
 			return $data;
 		}
 		if ( isset( $data['post_parent'] ) && $data['post_parent'] ) {
@@ -626,7 +626,7 @@ class WP_Admin_MS_Functions {
 		$post_name = $data['post_name'];
 		$c         = 0;
 
-		while ( $c < 10 && get_id_from_blogname( $post_name ) ) {
+		while ( $c < 10 && WP_MS_Blogs_Functions::get_id_from_blogname( $post_name ) ) {
 			$post_name .= mt_rand( 1, 10 );
 			++$c;
 		}
@@ -647,8 +647,8 @@ class WP_Admin_MS_Functions {
 		<th scope="row"><label for="primary_blog"><?php _e( 'Primary Site' ); ?></label></th>
 		<td>
 		<?php
-			$all_blogs    = get_blogs_of_user( get_current_user_id() );
-			$primary_blog = (int) get_user_meta( get_current_user_id(), 'primary_blog', true );
+			$all_blogs    = WP_User_Functions::get_blogs_of_user( WP_User_Functions::get_current_user_id() );
+			$primary_blog = (int) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'primary_blog', true );
 			if ( count( $all_blogs ) > 1 ) {
 				$found = false;
 				?>
@@ -659,7 +659,7 @@ class WP_Admin_MS_Functions {
 							$found = true;
 						}
 						?>
-					<option value="<?php echo $blog->userblog_id; ?>"<?php selected( $primary_blog, $blog->userblog_id ); ?>><?php echo esc_url( get_home_url( $blog->userblog_id ) ); ?></option>
+					<option value="<?php echo $blog->userblog_id; ?>"<?php WP_General_Template_Functions::selected( $primary_blog, $blog->userblog_id ); ?>><?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $blog->userblog_id ) ); ?></option>
 					<?php
 					}
 					?>
@@ -667,13 +667,13 @@ class WP_Admin_MS_Functions {
 			<?php
 				if ( ! $found ) {
 					$blog = reset( $all_blogs );
-					update_user_meta( get_current_user_id(), 'primary_blog', $blog->userblog_id );
+					WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'primary_blog', $blog->userblog_id );
 				}
 			} elseif ( 1 === count( $all_blogs ) ) {
 				$blog = reset( $all_blogs );
-				echo esc_url( get_home_url( $blog->userblog_id ) );
+				echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $blog->userblog_id ) );
 				if ( $blog->userblog_id !== $primary_blog ) { // Set the primary blog again if it's out of sync with blog list.
-					update_user_meta( get_current_user_id(), 'primary_blog', $blog->userblog_id );
+					WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'primary_blog', $blog->userblog_id );
 				}
 			} else {
 				_e( 'Not available' );
@@ -687,7 +687,7 @@ class WP_Admin_MS_Functions {
 
 	/** @see can_edit_network() */
 	public static function can_edit_network( $network_id ) {
-		if ( get_current_network_id() === (int) $network_id ) {
+		if ( WP_Load_Functions::get_current_network_id() === (int) $network_id ) {
 			$result = true;
 		} else {
 			$result = false;
@@ -708,7 +708,7 @@ class WP_Admin_MS_Functions {
 	public static function _thickbox_path_admin_subfolder() {
 		?>
 <script>
-var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnimation.gif', 'relative' ) ); ?>";
+var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Template_Functions::includes_url( 'js/thickbox/loadingAnimation.gif', 'relative' ) ); ?>";
 </script>
 	<?php
 	}
@@ -734,8 +734,8 @@ var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnima
 	<form action="users.php?action=dodelete" method="post" class="delete-and-reassign-users-form">
 	<input type="hidden" name="dodelete" />
 	<?php
-		wp_nonce_field( 'ms-users-delete' );
-		$site_admins = get_super_admins();
+		WP_Functions_Functions::wp_nonce_field( 'ms-users-delete' );
+		$site_admins = WP_Capabilities_Functions::get_super_admins();
 		?>
 	<table class="form-table" role="presentation">
 	<?php
@@ -743,33 +743,33 @@ var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnima
 			if ( '' !== $user_id && '0' !== $user_id ) {
 				$delete_user = get_userdata( $user_id );
 
-				if ( ! current_user_can( 'delete_user', $delete_user->ID ) ) {
-					wp_die(
+				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $delete_user->ID ) ) {
+					WP_Functions_Functions::wp_die(
 						sprintf(
 							/* translators: %s: User login. */
 							__( 'Warning! User %s cannot be deleted.' ),
-							esc_html( $delete_user->user_login )
+							WP_Formatting_Functions::esc_html( $delete_user->user_login )
 						)
 					);
 				}
 
 				if ( in_array( $delete_user->user_login, $site_admins, true ) ) {
-					wp_die(
+					WP_Functions_Functions::wp_die(
 						sprintf(
 							/* translators: %s: User login. */
 							__( 'Warning! User cannot be deleted. The user %s is a network administrator.' ),
-							'<em>' . esc_html( $delete_user->user_login ) . '</em>'
+							'<em>' . WP_Formatting_Functions::esc_html( $delete_user->user_login ) . '</em>'
 						)
 					);
 				}
 
 				?>
 			<tr>
-				<th scope="row"><?php echo esc_html( $delete_user->user_login ); ?>
-					<?php echo '<input type="hidden" name="user[]" value="' . esc_attr( $user_id ) . '" />' . "\n"; ?>
+				<th scope="row"><?php echo WP_Formatting_Functions::esc_html( $delete_user->user_login ); ?>
+					<?php echo '<input type="hidden" name="user[]" value="' . WP_Formatting_Functions::esc_attr( $user_id ) . '" />' . "\n"; ?>
 				</th>
 			<?php
-				$blogs = get_blogs_of_user( $user_id, true );
+				$blogs = WP_User_Functions::get_blogs_of_user( $user_id, true );
 
 				if ( ! empty( $blogs ) ) {
 					?>
@@ -778,14 +778,14 @@ var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnima
 					printf(
 						/* translators: 1: User login, 2: User ID. */
 						__( '%1$s (ID #%2$s): What should be done with the content owned by this user?' ),
-						'<strong>' . esc_html( $delete_user->user_login ) . '</strong>',
+						'<strong>' . WP_Formatting_Functions::esc_html( $delete_user->user_login ) . '</strong>',
 						$user_id
 					);
 					?>
 				</legend>
 				<?php
 					foreach ( (array) $blogs as $key => $details ) {
-						$blog_users = get_users(
+						$blog_users = WP_User_Functions::get_users(
 							array(
 								'blog_id' => $details->userblog_id,
 								'fields'  => array( 'ID' ),
@@ -793,11 +793,11 @@ var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnima
 							)
 						);
 
-						$blog_users = wp_list_pluck( $blog_users, 'ID' );
+						$blog_users = WP_Functions_Functions::wp_list_pluck( $blog_users, 'ID' );
 
 						if ( is_array( $blog_users ) && ! empty( $blog_users ) ) {
-							$user_site = "<a href='" . esc_url( get_home_url( $details->userblog_id ) ) . "'>{$details->blogname}</a>";
-							switch_to_blog( $details->userblog_id );
+							$user_site = "<a href='" . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $details->userblog_id ) ) . "'>{$details->blogname}</a>";
+							WP_MS_Blogs_Functions::switch_to_blog( $details->userblog_id );
 							/** This filter is documented in wp-admin/users.php */
 							$user_has_content = (bool) apply_filters( 'users_have_additional_content', false, array( $delete_user->ID ) );
 
@@ -822,7 +822,7 @@ var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnima
 									$user_has_content = true;
 								}
 							}
-							restore_current_blog();
+							WP_MS_Blogs_Functions::restore_current_blog();
 
 							if ( ! $user_has_content ) {
 								?>
@@ -832,7 +832,7 @@ var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnima
 								printf( __( 'Site: %s' ), $user_site );
 								?>
 							</p>
-							<input type="hidden" id="delete_option_<?php echo esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>" name="delete[<?php echo $details->userblog_id . '][' . $delete_user->ID; ?>]" value="delete" required />
+							<input type="hidden" id="delete_option_<?php echo WP_Formatting_Functions::esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>" name="delete[<?php echo $details->userblog_id . '][' . $delete_user->ID; ?>]" value="delete" required />
 							<p><?php _e( 'This user does not have any content.' ); ?></p>
 							<?php
 							} else {
@@ -846,16 +846,16 @@ var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnima
 								</legend>
 								<ul>
 									<li>
-										<input type="radio" id="delete_option_<?php echo esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>" name="delete[<?php echo $details->userblog_id . '][' . $delete_user->ID; ?>]" value="delete" required />
-										<label for="delete_option_<?php echo esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>"><?php _e( 'Delete all content.' ); ?></label>
+										<input type="radio" id="delete_option_<?php echo WP_Formatting_Functions::esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>" name="delete[<?php echo $details->userblog_id . '][' . $delete_user->ID; ?>]" value="delete" required />
+										<label for="delete_option_<?php echo WP_Formatting_Functions::esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>"><?php _e( 'Delete all content.' ); ?></label>
 									</li>
 									<li>
-										<input type="radio" id="reassign_option_<?php echo esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>" name="delete[<?php echo $details->userblog_id . '][' . $delete_user->ID; ?>]" value="reassign" required />
-										<label for="reassign_option_<?php echo esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>"><?php _e( 'Attribute all content to another user.' ); ?></label>
+										<input type="radio" id="reassign_option_<?php echo WP_Formatting_Functions::esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>" name="delete[<?php echo $details->userblog_id . '][' . $delete_user->ID; ?>]" value="reassign" required />
+										<label for="reassign_option_<?php echo WP_Formatting_Functions::esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>"><?php _e( 'Attribute all content to another user.' ); ?></label>
 
-										<label for="reassign_user_<?php echo esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>" class="screen-reader-text"><?php _e( 'Select a user to attribute the content to.' ); ?></label>
+										<label for="reassign_user_<?php echo WP_Formatting_Functions::esc_attr( $details->userblog_id . '_' . $delete_user->ID ); ?>" class="screen-reader-text"><?php _e( 'Select a user to attribute the content to.' ); ?></label>
 										<?php
-											wp_dropdown_users(
+											WP_User_Functions::wp_dropdown_users(
 												array(
 													'show_option_none' => __( 'Select a user' ),
 													'name'    => "blog[$user_id][$key]",
@@ -898,7 +898,7 @@ var tb_pathToImage = "<?php echo esc_js( includes_url( 'js/thickbox/loadingAnima
 		<?php
 		endif;
 
-		submit_button( __( 'Confirm Deletion' ), 'primary', 'submit', false, array( 'id' => 'confirm-users-deletion' ) );
+		WP_Admin_Template_Functions::submit_button( __( 'Confirm Deletion' ), 'primary', 'submit', false, array( 'id' => 'confirm-users-deletion' ) );
 		?>
 	</form>
 	<?php
@@ -974,7 +974,7 @@ jQuery( function($) {
 		);
 
 		// Parse arguments.
-		$parsed_args = wp_parse_args(
+		$parsed_args = WP_Functions_Functions::wp_parse_args(
 			$args,
 			array(
 				'blog_id'  => isset( $_GET['blog_id'] ) ? (int) $_GET['blog_id'] : 0,
@@ -990,7 +990,7 @@ jQuery( function($) {
 		foreach ( $parsed_args['links'] as $link_id => $link ) {
 
 			// Skip link if user can't access.
-			if ( ! current_user_can( $link['cap'], $parsed_args['blog_id'] ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( $link['cap'], $parsed_args['blog_id'] ) ) {
 				continue;
 			}
 
@@ -1010,10 +1010,10 @@ jQuery( function($) {
 			$esc_classes = implode( ' ', $classes );
 
 			// Get the URL for this link.
-			$url = add_query_arg( array( 'id' => $parsed_args['blog_id'] ), network_admin_url( $link['url'] ) );
+			$url = WP_Functions_Functions::add_query_arg( array( 'id' => $parsed_args['blog_id'] ), WP_Link_Template_Functions::network_admin_url( $link['url'] ) );
 
 			// Add link to nav links.
-			$screen_links[ $link_id ] = '<a href="' . esc_url( $url ) . '" id="' . esc_attr( $link_id ) . '" class="' . $esc_classes . '"' . $aria_current . '>' . esc_html( $link['label'] ) . '</a>';
+			$screen_links[ $link_id ] = '<a href="' . WP_Formatting_Functions::esc_url( $url ) . '" id="' . WP_Formatting_Functions::esc_attr( $link_id ) . '" class="' . $esc_classes . '"' . $aria_current . '>' . WP_Formatting_Functions::esc_html( $link['label'] ) . '</a>';
 		}
 
 		// All done!
@@ -1034,7 +1034,7 @@ jQuery( function($) {
 				'<p>' . sprintf(
 					/* translators: %s: URL to Network Themes screen. */
 					__( '<strong>Themes</strong> &mdash; This area shows themes that are not already enabled across the network. Enabling a theme in this menu makes it accessible to this site. It does not activate the theme, but allows it to show in the site&#8217;s Appearance menu. To enable a theme for the entire network, see the <a href="%s">Network Themes</a> screen.' ),
-					network_admin_url( 'themes.php' )
+					WP_Link_Template_Functions::network_admin_url( 'themes.php' )
 				) . '</p>' .
 				'<p>' . __( '<strong>Settings</strong> &mdash; This page shows a list of all settings associated with this site. Some are created by WordPress and others are created by plugins you activate. Note that some fields are grayed out and say Serialized Data. You cannot modify these values due to the way the setting is stored in the database.' ) . '</p>',
 		);
@@ -1049,9 +1049,9 @@ jQuery( function($) {
 
 	/** @see wp_ensure_editable_role() */
 	public static function wp_ensure_editable_role( $role ) {
-		$roles = get_editable_roles();
+		$roles = WP_Admin_User_Functions::get_editable_roles();
 		if ( ! isset( $roles[ $role ] ) ) {
-			wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
 		}
 	}
 

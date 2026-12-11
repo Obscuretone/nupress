@@ -45,7 +45,7 @@ class Language_Pack_Upgrader_Skin extends WP_Upgrader_Skin {
 			'title'              => __( 'Update Translations' ),
 			'skip_header_footer' => false,
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		if ( $args['skip_header_footer'] ) {
 			$this->done_header            = true;
 			$this->done_footer            = true;
@@ -102,7 +102,7 @@ class Language_Pack_Upgrader_Skin extends WP_Upgrader_Skin {
 		$update_actions = array(
 			'updates_page' => sprintf(
 				'<a href="%s" target="_parent">%s</a>',
-				self_admin_url( 'update-core.php' ),
+				WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
 				__( 'Go to WordPress Updates page' )
 			),
 		);

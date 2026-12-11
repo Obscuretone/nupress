@@ -10,21 +10,21 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! $taxnow ) {
-	wp_die( __( 'Invalid taxonomy.' ) );
+	WP_Functions_Functions::wp_die( __( 'Invalid taxonomy.' ) );
 }
 
-$tax = get_taxonomy( $taxnow );
+$tax = WP_Taxonomy_Functions::get_taxonomy( $taxnow );
 
 if ( ! $tax ) {
-	wp_die( __( 'Invalid taxonomy.' ) );
+	WP_Functions_Functions::wp_die( __( 'Invalid taxonomy.' ) );
 }
 
-if ( ! in_array( $tax->name, get_taxonomies( array( 'show_ui' => true ) ), true ) ) {
-	wp_die( __( 'Sorry, you are not allowed to edit terms in this taxonomy.' ) );
+if ( ! in_array( $tax->name, WP_Taxonomy_Functions::get_taxonomies( array( 'show_ui' => true ) ), true ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit terms in this taxonomy.' ) );
 }
 
-if ( ! current_user_can( $tax->cap->manage_terms ) ) {
-	wp_die(
+if ( ! WP_Capabilities_Functions::current_user_can( $tax->cap->manage_terms ) ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to manage terms in this taxonomy.' ) . '</p>',
 		403
@@ -38,7 +38,7 @@ if ( ! current_user_can( $tax->cap->manage_terms ) ) {
  */
 global $post_type;
 
-$wp_list_table = _get_list_table( 'WP_Terms_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Terms_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 
 $title = $tax->labels->name;
@@ -54,7 +54,7 @@ if ( 'post' !== $post_type ) {
 	$submenu_file = "edit-tags.php?taxonomy=$taxonomy";
 }
 
-add_screen_option(
+WP_Admin_Screen_Functions::add_screen_option(
 	'per_page',
 	array(
 		'default' => 20,
@@ -62,7 +62,7 @@ add_screen_option(
 	)
 );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_pagination' => $tax->labels->items_list_navigation,
 		'heading_list'       => $tax->labels->items_list,
@@ -70,29 +70,29 @@ get_current_screen()->set_screen_reader_content(
 );
 
 $location = false;
-$referer  = wp_get_referer();
+$referer  = WP_Functions_Functions::wp_get_referer();
 if ( ! $referer ) { // For POST requests.
-	$referer = wp_unslash( $_SERVER['REQUEST_URI'] );
+	$referer = WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] );
 }
-$referer = remove_query_arg( array( '_wp_http_referer', '_wpnonce', 'error', 'message', 'paged' ), $referer );
+$referer = WP_Functions_Functions::remove_query_arg( array( '_wp_http_referer', '_wpnonce', 'error', 'message', 'paged' ), $referer );
 switch ( $wp_list_table->current_action() ) {
 
 	case 'add-tag':
 		check_admin_referer( 'add-tag', '_wpnonce_add-tag' );
 
-		if ( ! current_user_can( $tax->cap->edit_terms ) ) {
-			wp_die(
+		if ( ! WP_Capabilities_Functions::current_user_can( $tax->cap->edit_terms ) ) {
+			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to create terms in this taxonomy.' ) . '</p>',
 				403
 			);
 		}
 
-		$ret = wp_insert_term( $_POST['tag-name'], $taxonomy, $_POST );
-		if ( $ret && ! is_wp_error( $ret ) ) {
-			$location = add_query_arg( 'message', 1, $referer );
+		$ret = WP_Taxonomy_Functions::wp_insert_term( $_POST['tag-name'], $taxonomy, $_POST );
+		if ( $ret && ! WP_Load_Functions::is_wp_error( $ret ) ) {
+			$location = WP_Functions_Functions::add_query_arg( 'message', 1, $referer );
 		} else {
-			$location = add_query_arg(
+			$location = WP_Functions_Functions::add_query_arg(
 				array(
 					'error'   => true,
 					'message' => 4,
@@ -111,28 +111,28 @@ switch ( $wp_list_table->current_action() ) {
 		$tag_ID = (int) $_REQUEST['tag_ID'];
 		check_admin_referer( 'delete-tag_' . $tag_ID );
 
-		if ( ! current_user_can( 'delete_term', $tag_ID ) ) {
-			wp_die(
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_term', $tag_ID ) ) {
+			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to delete this item.' ) . '</p>',
 				403
 			);
 		}
 
-		wp_delete_term( $tag_ID, $taxonomy );
+		WP_Taxonomy_Functions::wp_delete_term( $tag_ID, $taxonomy );
 
-		$location = add_query_arg( 'message', 2, $referer );
+		$location = WP_Functions_Functions::add_query_arg( 'message', 2, $referer );
 
 		// When deleting a term, prevent the action from redirecting back to a term that no longer exists.
-		$location = remove_query_arg( array( 'tag_ID', 'action' ), $location );
+		$location = WP_Functions_Functions::remove_query_arg( array( 'tag_ID', 'action' ), $location );
 
 		break;
 
 	case 'bulk-delete':
 		check_admin_referer( 'bulk-tags' );
 
-		if ( ! current_user_can( $tax->cap->delete_terms ) ) {
-			wp_die(
+		if ( ! WP_Capabilities_Functions::current_user_can( $tax->cap->delete_terms ) ) {
+			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to delete these items.' ) . '</p>',
 				403
@@ -141,10 +141,10 @@ switch ( $wp_list_table->current_action() ) {
 
 		$tags = (array) $_REQUEST['delete_tags'];
 		foreach ( $tags as $tag_ID ) {
-			wp_delete_term( $tag_ID, $taxonomy );
+			WP_Taxonomy_Functions::wp_delete_term( $tag_ID, $taxonomy );
 		}
 
-		$location = add_query_arg( 'message', 6, $referer );
+		$location = WP_Functions_Functions::add_query_arg( 'message', 6, $referer );
 
 		break;
 
@@ -154,38 +154,38 @@ switch ( $wp_list_table->current_action() ) {
 		}
 
 		$term_id = (int) $_REQUEST['tag_ID'];
-		$term    = get_term( $term_id );
+		$term    = WP_Taxonomy_Functions::get_term( $term_id );
 
 		if ( ! $term instanceof WP_Term ) {
-			wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
+			WP_Functions_Functions::wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
 		}
 
-		wp_redirect( sanitize_url( get_edit_term_link( $term_id, $taxonomy, $post_type ) ) );
+		wp_redirect( WP_Formatting_Functions::sanitize_url( WP_Link_Template_Functions::get_edit_term_link( $term_id, $taxonomy, $post_type ) ) );
 		exit;
 
 	case 'editedtag':
 		$tag_ID = (int) $_POST['tag_ID'];
 		check_admin_referer( 'update-tag_' . $tag_ID );
 
-		if ( ! current_user_can( 'edit_term', $tag_ID ) ) {
-			wp_die(
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_term', $tag_ID ) ) {
+			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to edit this item.' ) . '</p>',
 				403
 			);
 		}
 
-		$tag = get_term( $tag_ID, $taxonomy );
+		$tag = WP_Taxonomy_Functions::get_term( $tag_ID, $taxonomy );
 		if ( ! $tag ) {
-			wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
+			WP_Functions_Functions::wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
 		}
 
-		$ret = wp_update_term( $tag_ID, $taxonomy, $_POST );
+		$ret = WP_Taxonomy_Functions::wp_update_term( $tag_ID, $taxonomy, $_POST );
 
-		if ( $ret && ! is_wp_error( $ret ) ) {
-			$location = add_query_arg( 'message', 3, $referer );
+		if ( $ret && ! WP_Load_Functions::is_wp_error( $ret ) ) {
+			$location = WP_Functions_Functions::add_query_arg( 'message', 3, $referer );
 		} else {
-			$location = add_query_arg(
+			$location = WP_Functions_Functions::add_query_arg(
 				array(
 					'error'   => true,
 					'message' => 5,
@@ -200,7 +200,7 @@ switch ( $wp_list_table->current_action() ) {
 		}
 		check_admin_referer( 'bulk-tags' );
 
-		$screen = get_current_screen()->id;
+		$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
 		$tags   = (array) $_REQUEST['delete_tags'];
 
 		/** This action is documented in wp-admin/edit.php */
@@ -209,15 +209,15 @@ switch ( $wp_list_table->current_action() ) {
 }
 
 if ( ! $location && ! empty( $_REQUEST['_wp_http_referer'] ) ) {
-	$location = remove_query_arg( array( '_wp_http_referer', '_wpnonce' ), wp_unslash( $_SERVER['REQUEST_URI'] ) );
+	$location = WP_Functions_Functions::remove_query_arg( array( '_wp_http_referer', '_wpnonce' ), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
 }
 
 if ( $location ) {
 	if ( $pagenum > 1 ) {
-		$location = add_query_arg( 'paged', $pagenum, $location ); // $pagenum takes care of $total_pages.
+		$location = WP_Functions_Functions::add_query_arg( 'paged', $pagenum, $location ); // $pagenum takes care of $total_pages.
 	}
 	if ( 1 === $pagenum ) {
-		$location = remove_query_arg( 'paged', $location );
+		$location = WP_Functions_Functions::remove_query_arg( 'paged', $location );
 	}
 
 	/**
@@ -236,13 +236,13 @@ $wp_list_table->prepare_items();
 $total_pages = $wp_list_table->get_pagination_arg( 'total_pages' );
 
 if ( $pagenum > $total_pages && $total_pages > 0 ) {
-	wp_redirect( add_query_arg( 'paged', $total_pages ) );
+	wp_redirect( WP_Functions_Functions::add_query_arg( 'paged', $total_pages ) );
 	exit;
 }
 
-wp_enqueue_script( 'admin-tags' );
-if ( current_user_can( $tax->cap->edit_terms ) ) {
-	wp_enqueue_script( 'inline-edit-tax' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-tags' );
+if ( WP_Capabilities_Functions::current_user_can( $tax->cap->edit_terms ) ) {
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'inline-edit-tax' );
 }
 
 if ( 'category' === $taxonomy || 'link_category' === $taxonomy || 'post_tag' === $taxonomy ) {
@@ -265,7 +265,7 @@ if ( 'category' === $taxonomy || 'link_category' === $taxonomy || 'post_tag' ===
 		$help .= '<p>' . __( 'What&#8217;s the difference between categories and tags? Normally, tags are ad-hoc keywords that identify important information in your post (names, subjects, etc) that may or may not recur in other posts, while categories are pre-determined sections. If you think of your site like a book, the categories are like the Table of Contents and the tags are like the terms in the index.' ) . '</p>';
 	}
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -293,7 +293,7 @@ if ( 'category' === $taxonomy || 'link_category' === $taxonomy || 'post_tag' ===
 		'</ul>' .
 		'<p>' . __( 'You can change the display of this screen using the Screen Options tab to set how many items are displayed per screen and to display/hide columns in the table.' ) . '</p>';
 
-		get_current_screen()->add_help_tab(
+		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'adding-terms',
 				'title'   => 'category' === $taxonomy ? __( 'Adding Categories' ) : __( 'Adding Tags' ),
@@ -314,7 +314,7 @@ if ( 'category' === $taxonomy || 'link_category' === $taxonomy || 'post_tag' ===
 
 	$help .= '<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>';
 
-	get_current_screen()->set_help_sidebar( $help );
+	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar( $help );
 
 	unset( $help );
 }
@@ -324,16 +324,16 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 // Also used by the Edit Tag form.
 require_once ABSPATH . 'wp-admin/includes/edit-tag-messages.php';
 
-if ( is_plugin_active( 'wpcat2tag-importer/wpcat2tag-importer.php' ) ) {
-	$import_link = admin_url( 'admin.php?import=wpcat2tag' );
+if ( WP_Admin_Plugin_Functions::is_plugin_active( 'wpcat2tag-importer/wpcat2tag-importer.php' ) ) {
+	$import_link = WP_Link_Template_Functions::admin_url( 'admin.php?import=wpcat2tag' );
 } else {
-	$import_link = admin_url( 'import.php' );
+	$import_link = WP_Link_Template_Functions::admin_url( 'import.php' );
 }
 
 ?>
 
 <div class="wrap nosubsub">
-<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
+<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 <?php
 if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
@@ -341,7 +341,7 @@ if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
 	printf(
 		/* translators: %s: Search query. */
 		__( 'Search results for: %s' ),
-		'<strong>' . esc_html( wp_unslash( $_REQUEST['s'] ) ) . '</strong>'
+		'<strong>' . WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) . '</strong>'
 	);
 	echo '</span>';
 }
@@ -353,7 +353,7 @@ if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
 $class = ( isset( $_REQUEST['error'] ) ) ? 'error' : 'updated';
 
 if ( $message ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$message,
 		array(
 			'id'                 => 'message',
@@ -362,21 +362,21 @@ if ( $message ) {
 		)
 	);
 
-	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'message', 'error' ), $_SERVER['REQUEST_URI'] );
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'message', 'error' ), $_SERVER['REQUEST_URI'] );
 }
 ?>
 <div id="ajax-response"></div>
 
 <form class="search-form wp-clearfix" method="get">
-<input type="hidden" name="taxonomy" value="<?php echo esc_attr( $taxonomy ); ?>" />
-<input type="hidden" name="post_type" value="<?php echo esc_attr( $post_type ); ?>" />
+<input type="hidden" name="taxonomy" value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy ); ?>" />
+<input type="hidden" name="post_type" value="<?php echo WP_Formatting_Functions::esc_attr( $post_type ); ?>" />
 
 <?php $wp_list_table->search_box( $tax->labels->search_items, 'tag' ); ?>
 
 </form>
 
 <?php
-$can_edit_terms = current_user_can( $tax->cap->edit_terms );
+$can_edit_terms = WP_Capabilities_Functions::current_user_can( $tax->cap->edit_terms );
 
 if ( $can_edit_terms ) {
 	?>
@@ -395,7 +395,7 @@ if ( $can_edit_terms ) {
 		 *
 		 * @param object $arg Optional arguments cast to an object.
 		 */
-		do_action_deprecated( 'add_category_form_pre', array( (object) array( 'parent' => 0 ) ), '3.0.0', '{$taxonomy}_pre_add_form' );
+		WP_Plugin_Functions::do_action_deprecated( 'add_category_form_pre', array( (object) array( 'parent' => 0 ) ), '3.0.0', '{$taxonomy}_pre_add_form' );
 	} elseif ( 'link_category' === $taxonomy ) {
 		/**
 		 * Fires before the link category form.
@@ -405,7 +405,7 @@ if ( $can_edit_terms ) {
 		 *
 		 * @param object $arg Optional arguments cast to an object.
 		 */
-		do_action_deprecated( 'add_link_category_form_pre', array( (object) array( 'parent' => 0 ) ), '3.0.0', '{$taxonomy}_pre_add_form' );
+		WP_Plugin_Functions::do_action_deprecated( 'add_link_category_form_pre', array( (object) array( 'parent' => 0 ) ), '3.0.0', '{$taxonomy}_pre_add_form' );
 	} else {
 		/**
 		 * Fires before the Add Tag form.
@@ -415,7 +415,7 @@ if ( $can_edit_terms ) {
 		 *
 		 * @param string $taxonomy The taxonomy slug.
 		 */
-		do_action_deprecated( 'add_tag_form_pre', array( $taxonomy ), '3.0.0', '{$taxonomy}_pre_add_form' );
+		WP_Plugin_Functions::do_action_deprecated( 'add_tag_form_pre', array( $taxonomy ), '3.0.0', '{$taxonomy}_pre_add_form' );
 	}
 
 	/**
@@ -455,10 +455,10 @@ if ( $can_edit_terms ) {
 	?>
 >
 <input type="hidden" name="action" value="add-tag" />
-<input type="hidden" name="screen" value="<?php echo esc_attr( $current_screen->id ); ?>" />
-<input type="hidden" name="taxonomy" value="<?php echo esc_attr( $taxonomy ); ?>" />
-<input type="hidden" name="post_type" value="<?php echo esc_attr( $post_type ); ?>" />
-	<?php wp_nonce_field( 'add-tag', '_wpnonce_add-tag' ); ?>
+<input type="hidden" name="screen" value="<?php echo WP_Formatting_Functions::esc_attr( $current_screen->id ); ?>" />
+<input type="hidden" name="taxonomy" value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy ); ?>" />
+<input type="hidden" name="post_type" value="<?php echo WP_Formatting_Functions::esc_attr( $post_type ); ?>" />
+	<?php WP_Functions_Functions::wp_nonce_field( 'add-tag', '_wpnonce_add-tag' ); ?>
 
 <div class="form-field form-required term-name-wrap">
 	<label for="tag-name"><?php _ex( 'Name', 'term name' ); ?></label>
@@ -470,9 +470,9 @@ if ( $can_edit_terms ) {
 	<input name="slug" id="tag-slug" type="text" value="" size="40" aria-describedby="slug-description" />
 	<p id="slug-description"><?php echo $tax->labels->slug_field_description; ?></p>
 </div>
-	<?php if ( is_taxonomy_hierarchical( $taxonomy ) ) : ?>
+	<?php if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) : ?>
 <div class="form-field term-parent-wrap">
-	<label for="parent"><?php echo esc_html( $tax->labels->parent_item ); ?></label>
+	<label for="parent"><?php echo WP_Formatting_Functions::esc_html( $tax->labels->parent_item ); ?></label>
 		<?php
 		$dropdown_args = array(
 			'hide_empty'       => 0,
@@ -509,7 +509,7 @@ if ( $can_edit_terms ) {
 
 		$dropdown_args['aria_describedby'] = 'parent-description';
 
-		wp_dropdown_categories( $dropdown_args );
+		WP_Category_Template_Functions::wp_dropdown_categories( $dropdown_args );
 		?>
 		<?php if ( 'category' === $taxonomy ) : ?>
 		<p id="parent-description"><?php _e( 'Categories, unlike tags, can have a hierarchy. You might have a Jazz category, and under that have children categories for Bebop and Big Band. Totally optional.' ); ?></p>
@@ -525,7 +525,7 @@ if ( $can_edit_terms ) {
 </div>
 
 	<?php
-	if ( ! is_taxonomy_hierarchical( $taxonomy ) ) {
+	if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
 		/**
 		 * Fires after the Add Tag form fields for non-hierarchical taxonomies.
 		 *
@@ -553,7 +553,7 @@ if ( $can_edit_terms ) {
 	do_action( "{$taxonomy}_add_form_fields", $taxonomy );
 	?>
 	<p class="submit">
-		<?php submit_button( $tax->labels->add_new_item, 'primary', 'submit', false ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( $tax->labels->add_new_item, 'primary', 'submit', false ); ?>
 		<span class="spinner"></span>
 	</p>
 	<?php
@@ -566,7 +566,7 @@ if ( $can_edit_terms ) {
 		 *
 		 * @param object $arg Optional arguments cast to an object.
 		 */
-		do_action_deprecated( 'edit_category_form', array( (object) array( 'parent' => 0 ) ), '3.0.0', '{$taxonomy}_add_form' );
+		WP_Plugin_Functions::do_action_deprecated( 'edit_category_form', array( (object) array( 'parent' => 0 ) ), '3.0.0', '{$taxonomy}_add_form' );
 	} elseif ( 'link_category' === $taxonomy ) {
 		/**
 		 * Fires at the end of the Edit Link form.
@@ -576,7 +576,7 @@ if ( $can_edit_terms ) {
 		 *
 		 * @param object $arg Optional arguments cast to an object.
 		 */
-		do_action_deprecated( 'edit_link_category_form', array( (object) array( 'parent' => 0 ) ), '3.0.0', '{$taxonomy}_add_form' );
+		WP_Plugin_Functions::do_action_deprecated( 'edit_link_category_form', array( (object) array( 'parent' => 0 ) ), '3.0.0', '{$taxonomy}_add_form' );
 	} else {
 		/**
 		 * Fires at the end of the Add Tag form.
@@ -586,7 +586,7 @@ if ( $can_edit_terms ) {
 		 *
 		 * @param string $taxonomy The taxonomy slug.
 		 */
-		do_action_deprecated( 'add_tag_form', array( $taxonomy ), '3.0.0', '{$taxonomy}_add_form' );
+		WP_Plugin_Functions::do_action_deprecated( 'add_tag_form', array( $taxonomy ), '3.0.0', '{$taxonomy}_add_form' );
 	}
 
 	/**
@@ -616,8 +616,8 @@ if ( $can_edit_terms ) {
 <?php $wp_list_table->views(); ?>
 
 <form id="posts-filter" method="post">
-<input type="hidden" name="taxonomy" value="<?php echo esc_attr( $taxonomy ); ?>" />
-<input type="hidden" name="post_type" value="<?php echo esc_attr( $post_type ); ?>" />
+<input type="hidden" name="taxonomy" value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy ); ?>" />
+<input type="hidden" name="post_type" value="<?php echo WP_Formatting_Functions::esc_attr( $post_type ); ?>" />
 
 <?php $wp_list_table->display(); ?>
 
@@ -631,30 +631,30 @@ if ( $can_edit_terms ) {
 		/* translators: %s: Default category. */
 		__( 'Deleting a category does not delete the posts in that category. Instead, posts that were only assigned to the deleted category are set to the default category %s. The default category cannot be deleted.' ),
 		/** This filter is documented in wp-includes/category-template.php */
-		'<strong>' . apply_filters( 'the_category', get_cat_name( get_option( 'default_category' ) ), '', '' ) . '</strong>'
+		'<strong>' . apply_filters( 'the_category', WP_Category_Functions::get_cat_name( WP_Option_Functions::get_option( 'default_category' ) ), '', '' ) . '</strong>'
 	);
 	?>
 </p>
-	<?php if ( current_user_can( 'import' ) ) : ?>
+	<?php if ( WP_Capabilities_Functions::current_user_can( 'import' ) ) : ?>
 	<p>
 		<?php
 		printf(
 			/* translators: %s: URL to Categories to Tags Converter tool. */
 			__( 'Categories can be selectively converted to tags using the <a href="%s">category to tag converter</a>.' ),
-			esc_url( $import_link )
+			WP_Formatting_Functions::esc_url( $import_link )
 		);
 		?>
 	</p>
 	<?php endif; ?>
 </div>
-<?php elseif ( 'post_tag' === $taxonomy && current_user_can( 'import' ) ) : ?>
+<?php elseif ( 'post_tag' === $taxonomy && WP_Capabilities_Functions::current_user_can( 'import' ) ) : ?>
 <div class="form-wrap edit-term-notes">
 <p>
 	<?php
 	printf(
 		/* translators: %s: URL to Categories to Tags Converter tool. */
 		__( 'Tags can be selectively converted to categories using the <a href="%s">tag to category converter</a>.' ),
-		esc_url( $import_link )
+		WP_Formatting_Functions::esc_url( $import_link )
 	);
 	?>
 	</p>
@@ -688,7 +688,7 @@ if ( $can_edit_terms ) {
 
 </div><!-- /wrap -->
 
-<?php if ( ! wp_is_mobile() ) : ?>
+<?php if ( ! WP_Vars_Functions::wp_is_mobile() ) : ?>
 <script>
 try{document.forms.addtag['tag-name'].focus();}catch(e){}
 </script>

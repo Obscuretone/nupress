@@ -54,7 +54,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		}
 
 		// Nothing to do?
-		$language_updates = wp_get_translation_updates();
+		$language_updates = WP_Update_Functions::wp_get_translation_updates();
 		if ( ! $language_updates ) {
 			return;
 		}
@@ -68,12 +68,12 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 			return;
 		}
 
-		$deferred_updates = wp_get_deferred_translation_updates( $language_updates );
+		$deferred_updates = WP_Update_Functions::wp_get_deferred_translation_updates( $language_updates );
 
 		foreach ( $language_updates as $key => $language_update ) {
 			$update = ! empty( $language_update->autoupdate );
 
-			if ( $update && wp_is_translation_update_deferred( $language_update, $deferred_updates ) ) {
+			if ( $update && WP_Update_Functions::wp_is_translation_update_deferred( $language_update, $deferred_updates ) ) {
 				$update = false;
 			}
 
@@ -180,13 +180,13 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		$defaults    = array(
 			'clear_update_cache' => true,
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->init();
 		$this->upgrade_strings();
 
 		if ( ! $language_updates ) {
-			$language_updates = wp_get_translation_updates();
+			$language_updates = WP_Update_Functions::wp_get_translation_updates();
 		}
 
 		if ( empty( $language_updates ) ) {
@@ -198,17 +198,17 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 			return true;
 		}
 
-		if ( 'upgrader_process_complete' === current_filter() ) {
+		if ( 'upgrader_process_complete' === WP_Plugin_Functions::current_filter() ) {
 			$this->skin->feedback( 'starting_upgrade' );
 		}
 
 		// Remove any existing upgrade filters from the plugin/theme upgraders #WP29425 & #WP29230.
-		remove_all_filters( 'upgrader_pre_install' );
-		remove_all_filters( 'upgrader_clear_destination' );
-		remove_all_filters( 'upgrader_post_install' );
-		remove_all_filters( 'upgrader_source_selection' );
+		WP_Plugin_Functions::remove_all_filters( 'upgrader_pre_install' );
+		WP_Plugin_Functions::remove_all_filters( 'upgrader_clear_destination' );
+		WP_Plugin_Functions::remove_all_filters( 'upgrader_post_install' );
+		WP_Plugin_Functions::remove_all_filters( 'upgrader_source_selection' );
 
-		add_filter( 'upgrader_source_selection', array( $this, 'check_package' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'upgrader_source_selection', array( $this, 'check_package' ), 10, 2 );
 
 		$this->skin->header();
 
@@ -274,7 +274,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 			}
 
 			if ( is_array( $result ) ) {
-				$successful_update_ids[ wp_get_translation_update_id( $language_update ) ] = true;
+				$successful_update_ids[ WP_Update_Functions::wp_get_translation_update_id( $language_update ) ] = true;
 			}
 
 			$language_updates_results[] = array(
@@ -286,19 +286,19 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		}
 
 		if ( $successful_update_ids ) {
-			$deferred_updates = wp_get_deferred_translation_updates();
+			$deferred_updates = WP_Update_Functions::wp_get_deferred_translation_updates();
 			$remaining        = array_diff_key( $deferred_updates, $successful_update_ids );
 
 			if ( $remaining !== $deferred_updates ) {
-				wp_set_deferred_translation_updates( $remaining );
+				WP_Update_Functions::wp_set_deferred_translation_updates( $remaining );
 			}
 		}
 
 		// Remove upgrade hooks which are not required for translation updates.
-		remove_action( 'upgrader_process_complete', array( 'Language_Pack_Upgrader', 'async_upgrade' ), 20 );
-		remove_action( 'upgrader_process_complete', 'wp_version_check' );
-		remove_action( 'upgrader_process_complete', 'wp_update_plugins' );
-		remove_action( 'upgrader_process_complete', 'wp_update_themes' );
+		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', array( 'Language_Pack_Upgrader', 'async_upgrade' ), 20 );
+		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_version_check' );
+		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_update_plugins' );
+		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_update_themes' );
 
 		/** This action is documented in wp-admin/includes/class-wp-upgrader.php */
 		do_action(
@@ -313,20 +313,20 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 		);
 
 		// Re-add upgrade hooks.
-		add_action( 'upgrader_process_complete', array( 'Language_Pack_Upgrader', 'async_upgrade' ), 20 );
-		add_action( 'upgrader_process_complete', 'wp_version_check', 10, 0 );
-		add_action( 'upgrader_process_complete', 'wp_update_plugins', 10, 0 );
-		add_action( 'upgrader_process_complete', 'wp_update_themes', 10, 0 );
+		WP_Plugin_Functions::add_action( 'upgrader_process_complete', array( 'Language_Pack_Upgrader', 'async_upgrade' ), 20 );
+		WP_Plugin_Functions::add_action( 'upgrader_process_complete', 'wp_version_check', 10, 0 );
+		WP_Plugin_Functions::add_action( 'upgrader_process_complete', 'wp_update_plugins', 10, 0 );
+		WP_Plugin_Functions::add_action( 'upgrader_process_complete', 'wp_update_themes', 10, 0 );
 
 		$this->skin->bulk_footer();
 
 		$this->skin->footer();
 
 		// Clean up our hooks, in case something else does an upgrade on this connection.
-		remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 
 		if ( $parsed_args['clear_update_cache'] ) {
-			wp_clean_update_cache();
+			WP_Update_Functions::wp_clean_update_cache();
 		}
 
 		return $results;
@@ -349,7 +349,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 	public function check_package( $source, $remote_source ) {
 		global $wp_filesystem;
 
-		if ( is_wp_error( $source ) ) {
+		if ( WP_Load_Functions::is_wp_error( $source ) ) {
 			return $source;
 		}
 
@@ -405,13 +405,13 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 				return 'WordPress'; // Not translated.
 
 			case 'theme':
-				$theme = wp_get_theme( $update->slug );
+				$theme = WP_Theme_Functions::wp_get_theme( $update->slug );
 				if ( $theme->exists() ) {
 					return $theme->get( 'Name' );
 				}
 				break;
 			case 'plugin':
-				$plugin_data = get_plugins( '/' . $update->slug );
+				$plugin_data = WP_Admin_Plugin_Functions::get_plugins( '/' . $update->slug );
 				$plugin_data = reset( $plugin_data );
 				if ( $plugin_data ) {
 					return $plugin_data['Name'];

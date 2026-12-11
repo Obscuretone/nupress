@@ -21,7 +21,7 @@ global $wp_db_version;
 $title       = __( 'Upgrade Network' );
 $parent_file = 'upgrade.php';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -32,7 +32,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/multisite/admin/#network-admin-updates-screen">Documentation on Upgrade Network</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -40,8 +40,8 @@ get_current_screen()->set_help_sidebar(
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-if ( ! current_user_can( 'upgrade_network' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+if ( ! WP_Capabilities_Functions::current_user_can( 'upgrade_network' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 echo '<div class="wrap">';
@@ -54,15 +54,15 @@ switch ( $action ) {
 		$n = ( isset( $_GET['n'] ) ) ? (int) $_GET['n'] : 0;
 
 		if ( $n < 5 ) {
-			update_site_option( 'wpmu_upgrade_site', $wp_db_version );
+			WP_Option_Functions::update_site_option( 'wpmu_upgrade_site', $wp_db_version );
 		}
 
-		$site_ids = get_sites(
+		$site_ids = WP_MS_Site_Functions::get_sites(
 			array(
 				'spam'                   => 0,
 				'deleted'                => 0,
 				'archived'               => 0,
-				'network_id'             => get_current_network_id(),
+				'network_id'             => WP_Load_Functions::get_current_network_id(),
 				'number'                 => 5,
 				'offset'                 => $n,
 				'fields'                 => 'ids',
@@ -77,14 +77,14 @@ switch ( $action ) {
 		}
 		echo '<ul>';
 		foreach ( (array) $site_ids as $site_id ) {
-			switch_to_blog( $site_id );
-			$siteurl     = site_url();
-			$upgrade_url = admin_url( 'upgrade.php?step=upgrade_db' );
-			restore_current_blog();
+			WP_MS_Blogs_Functions::switch_to_blog( $site_id );
+			$siteurl     = WP_Link_Template_Functions::site_url();
+			$upgrade_url = WP_Link_Template_Functions::admin_url( 'upgrade.php?step=upgrade_db' );
+			WP_MS_Blogs_Functions::restore_current_blog();
 
 			echo "<li>$siteurl</li>";
 
-			$response = wp_remote_get(
+			$response = WP_HTTP_Functions::wp_remote_get(
 				$upgrade_url,
 				array(
 					'timeout'     => 120,
@@ -93,8 +93,8 @@ switch ( $action ) {
 				)
 			);
 
-			if ( is_wp_error( $response ) ) {
-				wp_die(
+			if ( WP_Load_Functions::is_wp_error( $response ) ) {
+				WP_Functions_Functions::wp_die(
 					sprintf(
 						/* translators: 1: Site URL, 2: Server error message. */
 						__( 'Warning! Problem updating %1$s. Your server may not be able to connect to sites running on it. Error message: %2$s' ),
@@ -136,7 +136,7 @@ switch ( $action ) {
 		break;
 	case 'show':
 	default:
-		if ( (int) get_site_option( 'wpmu_upgrade_site' ) !== $wp_db_version ) :
+		if ( (int) WP_Option_Functions::get_site_option( 'wpmu_upgrade_site' ) !== $wp_db_version ) :
 			?>
 		<h2><?php _e( 'Database Update Required' ); ?></h2>
 		<p><?php _e( 'WordPress has been updated! Next and final step is to individually upgrade the sites in your network.' ); ?></p>

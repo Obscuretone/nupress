@@ -35,7 +35,7 @@ global $hook_suffix;
 		$text = sprintf(
 			/* translators: %s: https://wordpress.org/ */
 			__( 'Thank you for creating with <a href="%s">WordPress</a>.' ),
-			esc_url( __( 'https://wordpress.org/' ) )
+			WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/' ) )
 		);
 
 		/**
@@ -108,7 +108,7 @@ do_action( "admin_footer-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConv
 
 <div class="clear"></div></div><!-- wpwrap -->
 <?php
-wp_print_inline_script_tag(
+WP_Script_Loader_Functions::wp_print_inline_script_tag(
 	<<<'JS'
 	if ( typeof wpOnload === 'function' ) {
 		wpOnload();

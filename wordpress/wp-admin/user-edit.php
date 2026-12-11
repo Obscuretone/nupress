@@ -19,9 +19,9 @@ WP_Admin_Translation_Install_Functions::register_legacy_functions();
  */
 global $wpdb, $_wp_admin_css_colors, $wp_roles;
 
-$action          = ! empty( $_REQUEST['action'] ) ? sanitize_text_field( $_REQUEST['action'] ) : '';
-$user_id         = ! empty( $_REQUEST['user_id'] ) ? absint( $_REQUEST['user_id'] ) : 0;
-$wp_http_referer = ! empty( $_REQUEST['wp_http_referer'] ) ? sanitize_url( $_REQUEST['wp_http_referer'] ) : '';
+$action          = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['action'] ) : '';
+$user_id         = ! empty( $_REQUEST['user_id'] ) ? WP_Load_Functions::absint( $_REQUEST['user_id'] ) : 0;
+$wp_http_referer = ! empty( $_REQUEST['wp_http_referer'] ) ? WP_Formatting_Functions::sanitize_url( $_REQUEST['wp_http_referer'] ) : '';
 
 $current_user = wp_get_current_user();
 
@@ -32,15 +32,15 @@ if ( ! defined( 'IS_PROFILE_PAGE' ) ) {
 if ( ! $user_id && IS_PROFILE_PAGE ) {
 	$user_id = $current_user->ID;
 } elseif ( ! $user_id && ! IS_PROFILE_PAGE ) {
-	wp_die( __( 'Invalid user ID.' ) );
+	WP_Functions_Functions::wp_die( __( 'Invalid user ID.' ) );
 } elseif ( ! get_userdata( $user_id ) ) {
-	wp_die( __( 'Invalid user ID.' ) );
+	WP_Functions_Functions::wp_die( __( 'Invalid user ID.' ) );
 }
 
-wp_enqueue_script( 'user-profile' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-profile' );
 
-if ( wp_is_application_passwords_available_for_user( $user_id ) ) {
-	wp_enqueue_script( 'application-passwords' );
+if ( WP_User_Functions::wp_is_application_passwords_available_for_user( $user_id ) ) {
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'application-passwords' );
 }
 
 if ( IS_PROFILE_PAGE ) {
@@ -52,13 +52,13 @@ if ( IS_PROFILE_PAGE ) {
 	$title = __( 'Edit User %s' );
 }
 
-if ( current_user_can( 'edit_users' ) && ! IS_PROFILE_PAGE ) {
+if ( WP_Capabilities_Functions::current_user_can( 'edit_users' ) && ! IS_PROFILE_PAGE ) {
 	$submenu_file = 'users.php';
 } else {
 	$submenu_file = 'profile.php';
 }
 
-if ( current_user_can( 'edit_users' ) && ! is_user_admin() ) {
+if ( WP_Capabilities_Functions::current_user_can( 'edit_users' ) && ! WP_Load_Functions::is_user_admin() ) {
 	$parent_file = 'users.php';
 } else {
 	$parent_file = 'profile.php';
@@ -72,7 +72,7 @@ $profile_help = '<p>' . __( 'Your profile contains information about you (your &
 	'<p>' . __( 'Required fields are indicated; the rest are optional. Profile information will only be displayed if your theme is set up to do so.' ) . '</p>' .
 	'<p>' . __( 'Remember to click the Update Profile button when you are finished.' ) . '</p>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -80,15 +80,15 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/users-your-profile-screen/">Documentation on User Profiles</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-$wp_http_referer = remove_query_arg( array( 'update', 'delete_count', 'user_id' ), $wp_http_referer );
+$wp_http_referer = WP_Functions_Functions::remove_query_arg( array( 'update', 'delete_count', 'user_id' ), $wp_http_referer );
 
-$user_can_edit = current_user_can( 'edit_posts' ) || current_user_can( 'edit_pages' );
+$user_can_edit = WP_Capabilities_Functions::current_user_can( 'edit_posts' ) || WP_Capabilities_Functions::current_user_can( 'edit_pages' );
 
 /**
  * Filters whether to allow administrators on Multisite to edit every user.
@@ -103,12 +103,12 @@ $user_can_edit = current_user_can( 'edit_posts' ) || current_user_can( 'edit_pag
  *
  * @param bool $allow Whether to allow editing of any user. Default true.
  */
-if ( is_multisite()
-	&& ! current_user_can( 'manage_network_users' )
+if ( WP_Load_Functions::is_multisite()
+	&& ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' )
 	&& $user_id !== $current_user->ID
 	&& ! apply_filters( 'enable_edit_any_user_configuration', true )
 ) {
-	wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
 }
 
 /**
@@ -118,25 +118,25 @@ global $wpdb;
 
 // Execute confirmed email change. See send_confirmation_on_profile_email().
 if ( IS_PROFILE_PAGE && isset( $_GET['newuseremail'] ) && $current_user->ID ) {
-	$new_email = get_user_meta( $current_user->ID, '_new_email', true );
+	$new_email = WP_User_Functions::get_user_meta( $current_user->ID, '_new_email', true );
 	if ( $new_email && hash_equals( $new_email['hash'], $_GET['newuseremail'] ) ) {
 		$user             = new stdClass();
 		$user->ID         = $current_user->ID;
-		$user->user_email = esc_html( trim( $new_email['newemail'] ) );
-		if ( is_multisite() && $wpdb->get_var( $wpdb->prepare( "SELECT user_login FROM {$wpdb->signups} WHERE user_login = %s", $current_user->user_login ) ) ) {
+		$user->user_email = WP_Formatting_Functions::esc_html( trim( $new_email['newemail'] ) );
+		if ( WP_Load_Functions::is_multisite() && $wpdb->get_var( $wpdb->prepare( "SELECT user_login FROM {$wpdb->signups} WHERE user_login = %s", $current_user->user_login ) ) ) {
 			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->signups} SET user_email = %s WHERE user_login = %s", $user->user_email, $current_user->user_login ) );
 		}
-		wp_update_user( $user );
-		delete_user_meta( $current_user->ID, '_new_email' );
-		wp_redirect( add_query_arg( array( 'updated' => 'true' ), self_admin_url( 'profile.php' ) ) );
+		WP_User_Functions::wp_update_user( $user );
+		WP_User_Functions::delete_user_meta( $current_user->ID, '_new_email' );
+		wp_redirect( WP_Functions_Functions::add_query_arg( array( 'updated' => 'true' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
 		die();
 	} else {
-		wp_redirect( add_query_arg( array( 'error' => 'new-email' ), self_admin_url( 'profile.php' ) ) );
+		wp_redirect( WP_Functions_Functions::add_query_arg( array( 'error' => 'new-email' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
 	}
 } elseif ( IS_PROFILE_PAGE && ! empty( $_GET['dismiss'] ) && $current_user->ID . '_new_email' === $_GET['dismiss'] ) {
 	check_admin_referer( 'dismiss-' . $current_user->ID . '_new_email' );
-	delete_user_meta( $current_user->ID, '_new_email' );
-	wp_redirect( add_query_arg( array( 'updated' => 'true' ), self_admin_url( 'profile.php' ) ) );
+	WP_User_Functions::delete_user_meta( $current_user->ID, '_new_email' );
+	wp_redirect( WP_Functions_Functions::add_query_arg( array( 'updated' => 'true' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
 	die();
 }
 
@@ -144,8 +144,8 @@ switch ( $action ) {
 	case 'update':
 		check_admin_referer( 'update-user_' . $user_id );
 
-		if ( ! current_user_can( 'edit_user', $user_id ) ) {
-			wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
 		}
 
 		if ( IS_PROFILE_PAGE ) {
@@ -171,29 +171,29 @@ switch ( $action ) {
 		}
 
 		// Update the email address in signups, if present.
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			$user = get_userdata( $user_id );
 
-			if ( $user->user_login && isset( $_POST['email'] ) && is_email( $_POST['email'] ) && $wpdb->get_var( $wpdb->prepare( "SELECT user_login FROM {$wpdb->signups} WHERE user_login = %s", $user->user_login ) ) ) {
+			if ( $user->user_login && isset( $_POST['email'] ) && WP_Formatting_Functions::is_email( $_POST['email'] ) && $wpdb->get_var( $wpdb->prepare( "SELECT user_login FROM {$wpdb->signups} WHERE user_login = %s", $user->user_login ) ) ) {
 				$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->signups} SET user_email = %s WHERE user_login = %s", $_POST['email'], $user_login ) );
 			}
 		}
 
 		// Update the user.
-		$errors = edit_user( $user_id );
+		$errors = WP_Admin_User_Functions::edit_user( $user_id );
 
 		// Grant or revoke super admin status if requested.
-		if ( is_multisite() && is_network_admin()
-			&& ! IS_PROFILE_PAGE && current_user_can( 'manage_network_options' )
-			&& ! isset( $super_admins ) && empty( $_POST['super_admin'] ) === is_super_admin( $user_id )
+		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::is_network_admin()
+			&& ! IS_PROFILE_PAGE && WP_Capabilities_Functions::current_user_can( 'manage_network_options' )
+			&& ! isset( $super_admins ) && empty( $_POST['super_admin'] ) === WP_Capabilities_Functions::is_super_admin( $user_id )
 		) {
-			empty( $_POST['super_admin'] ) ? revoke_super_admin( $user_id ) : grant_super_admin( $user_id );
+			empty( $_POST['super_admin'] ) ? WP_Capabilities_Functions::revoke_super_admin( $user_id ) : WP_Capabilities_Functions::grant_super_admin( $user_id );
 		}
 
-		if ( ! is_wp_error( $errors ) ) {
-			$redirect = add_query_arg( 'updated', true, get_edit_user_link( $user_id ) );
+		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
+			$redirect = WP_Functions_Functions::add_query_arg( 'updated', true, WP_Link_Template_Functions::get_edit_user_link( $user_id ) );
 			if ( $wp_http_referer ) {
-				$redirect = add_query_arg( 'wp_http_referer', urlencode( $wp_http_referer ), $redirect );
+				$redirect = WP_Functions_Functions::add_query_arg( 'wp_http_referer', urlencode( $wp_http_referer ), $redirect );
 			}
 			wp_redirect( $redirect );
 			exit;
@@ -201,10 +201,10 @@ switch ( $action ) {
 
 		// Intentional fall-through to display $errors.
 	default:
-		$profile_user = get_user_to_edit( $user_id );
+		$profile_user = WP_Admin_User_Functions::get_user_to_edit( $user_id );
 
-		if ( ! current_user_can( 'edit_user', $user_id ) ) {
-			wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user_id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
 		}
 
 		$title    = sprintf( $title, $profile_user->display_name );
@@ -214,9 +214,9 @@ switch ( $action ) {
 		?>
 
 		<?php
-		if ( ! IS_PROFILE_PAGE && is_super_admin( $profile_user->ID ) && current_user_can( 'manage_network_options' ) ) :
+		if ( ! IS_PROFILE_PAGE && WP_Capabilities_Functions::is_super_admin( $profile_user->ID ) && WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) ) :
 			$message = '<strong>' . __( 'Important:' ) . '</strong> ' . __( 'This user has super admin privileges.' );
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$message,
 				array(
 					'type' => 'info',
@@ -233,11 +233,11 @@ switch ( $action ) {
 			if ( $wp_http_referer && ! str_contains( $wp_http_referer, 'user-new.php' ) && ! IS_PROFILE_PAGE ) :
 				$message .= sprintf(
 					'<p><a href="%1$s">%2$s</a></p>',
-					esc_url( wp_validate_redirect( sanitize_url( $wp_http_referer ), self_admin_url( 'users.php' ) ) ),
+					WP_Formatting_Functions::esc_url( wp_validate_redirect( WP_Formatting_Functions::sanitize_url( $wp_http_referer ), WP_Link_Template_Functions::self_admin_url( 'users.php' ) ) ),
 					__( '&larr; Go to Users' )
 				);
 			endif;
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$message,
 				array(
 					'id'                 => 'message',
@@ -253,7 +253,7 @@ switch ( $action ) {
 			if ( 'new-email' === $_GET['error'] ) :
 				$message = __( 'Error while saving the new email address. Please try again.' );
 			endif;
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$message,
 				array(
 					'type' => 'error',
@@ -261,8 +261,8 @@ switch ( $action ) {
 			);
 		endif;
 
-		if ( isset( $errors ) && is_wp_error( $errors ) ) {
-			wp_admin_notice(
+		if ( isset( $errors ) && WP_Load_Functions::is_wp_error( $errors ) ) {
+			WP_Functions_Functions::wp_admin_notice(
 				implode( "</p>\n<p>", $errors->get_error_messages() ),
 				array(
 					'additional_classes' => array( 'error' ),
@@ -273,26 +273,26 @@ switch ( $action ) {
 
 		<div class="wrap" id="profile-page">
 			<h1 class="wp-heading-inline">
-				<?php echo esc_html( $title ); ?>
+				<?php echo WP_Formatting_Functions::esc_html( $title ); ?>
 			</h1>
 
 			<?php
 			if ( IS_PROFILE_PAGE ) {
-				new_user_email_admin_notice();
+				WP_User_Functions::new_user_email_admin_notice();
 			}
 			?>
 
 			<?php if ( ! IS_PROFILE_PAGE ) : ?>
-				<?php if ( current_user_can( 'create_users' ) ) : ?>
+				<?php if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) : ?>
 					<a href="user-new.php" class="page-title-action"><?php echo esc_html__( 'Add User' ); ?></a>
-				<?php elseif ( is_multisite() && current_user_can( 'promote_users' ) ) : ?>
+				<?php elseif ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) : ?>
 					<a href="user-new.php" class="page-title-action"><?php echo esc_html__( 'Add Existing User' ); ?></a>
 				<?php endif; ?>
 			<?php endif; ?>
 
 			<hr class="wp-header-end">
 
-			<form id="your-profile" action="<?php echo esc_url( self_admin_url( IS_PROFILE_PAGE ? 'profile.php' : 'user-edit.php' ) ); ?>" method="post" novalidate="novalidate"
+			<form id="your-profile" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( IS_PROFILE_PAGE ? 'profile.php' : 'user-edit.php' ) ); ?>" method="post" novalidate="novalidate"
 				<?php
 				/**
 				 * Fires inside the your-profile form tag on the user editing screen.
@@ -302,13 +302,13 @@ switch ( $action ) {
 				do_action( 'user_edit_form_tag' );
 				?>
 				>
-				<?php wp_nonce_field( 'update-user_' . $user_id ); ?>
+				<?php WP_Functions_Functions::wp_nonce_field( 'update-user_' . $user_id ); ?>
 				<?php if ( $wp_http_referer ) : ?>
-					<input type="hidden" name="wp_http_referer" value="<?php echo esc_url( $wp_http_referer ); ?>" />
+					<input type="hidden" name="wp_http_referer" value="<?php echo WP_Formatting_Functions::esc_url( $wp_http_referer ); ?>" />
 				<?php endif; ?>
 				<p>
 					<input type="hidden" name="from" value="profile" />
-					<input type="hidden" name="checkuser_id" value="<?php echo get_current_user_id(); ?>" />
+					<input type="hidden" name="checkuser_id" value="<?php echo WP_User_Functions::get_current_user_id(); ?>" />
 				</p>
 
 				<h2><?php _e( 'Personal Options' ); ?></h2>
@@ -318,7 +318,7 @@ switch ( $action ) {
 						<tr class="user-rich-editing-wrap">
 							<th scope="row"><?php _e( 'Visual Editor' ); ?></th>
 							<td>
-								<label for="rich_editing"><input name="rich_editing" type="checkbox" id="rich_editing" value="false" <?php checked( 'false', $profile_user->rich_editing ); ?> />
+								<label for="rich_editing"><input name="rich_editing" type="checkbox" id="rich_editing" value="false" <?php WP_General_Template_Functions::checked( 'false', $profile_user->rich_editing ); ?> />
 									<?php _e( 'Disable the visual editor when writing' ); ?>
 								</label>
 							</td>
@@ -328,13 +328,13 @@ switch ( $action ) {
 					<?php
 					$show_syntax_highlighting_preference = (
 					// For Custom HTML widget and Additional CSS in Customizer.
-					user_can( $profile_user, 'edit_theme_options' )
+					WP_Capabilities_Functions::user_can( $profile_user, 'edit_theme_options' )
 					||
 					// Edit plugins.
-					user_can( $profile_user, 'edit_plugins' )
+					WP_Capabilities_Functions::user_can( $profile_user, 'edit_plugins' )
 					||
 					// Edit themes.
-					user_can( $profile_user, 'edit_themes' )
+					WP_Capabilities_Functions::user_can( $profile_user, 'edit_themes' )
 					);
 					?>
 
@@ -342,14 +342,14 @@ switch ( $action ) {
 					<tr class="user-syntax-highlighting-wrap">
 						<th scope="row"><?php _e( 'Syntax Highlighting' ); ?></th>
 						<td>
-							<label for="syntax_highlighting"><input name="syntax_highlighting" type="checkbox" id="syntax_highlighting" value="false" <?php checked( 'false', $profile_user->syntax_highlighting ); ?> />
+							<label for="syntax_highlighting"><input name="syntax_highlighting" type="checkbox" id="syntax_highlighting" value="false" <?php WP_General_Template_Functions::checked( 'false', $profile_user->syntax_highlighting ); ?> />
 								<?php _e( 'Disable syntax highlighting when editing code' ); ?>
 							</label>
 						</td>
 					</tr>
 					<?php endif; ?>
 
-					<?php if ( count( $_wp_admin_css_colors ) > 1 && has_action( 'admin_color_scheme_picker' ) ) : ?>
+					<?php if ( count( $_wp_admin_css_colors ) > 1 && WP_Plugin_Functions::has_action( 'admin_color_scheme_picker' ) ) : ?>
 					<tr class="user-admin-color-wrap">
 						<th scope="row"><?php _e( 'Administration Color Scheme' ); ?></th>
 						<td>
@@ -376,7 +376,7 @@ switch ( $action ) {
 						<th scope="row"><?php _e( 'Keyboard Shortcuts' ); ?></th>
 						<td>
 							<label for="comment_shortcuts">
-								<input type="checkbox" name="comment_shortcuts" id="comment_shortcuts" value="true" <?php checked( 'true', $profile_user->comment_shortcuts ); ?> />
+								<input type="checkbox" name="comment_shortcuts" id="comment_shortcuts" value="true" <?php WP_General_Template_Functions::checked( 'true', $profile_user->comment_shortcuts ); ?> />
 								<?php _e( 'Enable keyboard shortcuts for comment moderation.' ); ?>
 							</label>
 							<?php _e( '<a href="https://wordpress.org/documentation/article/keyboard-shortcuts-classic-editor/#keyboard-shortcuts-for-comments">Documentation on Keyboard Shortcuts</a>' ); ?>
@@ -388,17 +388,17 @@ switch ( $action ) {
 						<th scope="row"><?php _e( 'Toolbar' ); ?></th>
 						<td>
 							<label for="admin_bar_front">
-								<input name="admin_bar_front" type="checkbox" id="admin_bar_front" value="1"<?php checked( _get_admin_bar_pref( 'front', $profile_user->ID ) ); ?> />
+								<input name="admin_bar_front" type="checkbox" id="admin_bar_front" value="1"<?php WP_General_Template_Functions::checked( WP_Admin_Bar_Functions::_get_admin_bar_pref( 'front', $profile_user->ID ) ); ?> />
 								<?php _e( 'Show Toolbar when viewing site' ); ?>
 							</label><br />
 						</td>
 					</tr>
 
-					<?php if ( user_can( $profile_user, 'upload_files' ) ) : ?>
+					<?php if ( WP_Capabilities_Functions::user_can( $profile_user, 'upload_files' ) ) : ?>
 					<tr class="user-infinite-scrolling-wrap">
 						<th scope="row"><?php _e( 'Infinite Scrolling' ); ?></th>
 						<td>
-							<label for="infinite_scrolling"><input name="infinite_scrolling" type="checkbox" id="infinite_scrolling" value="false" <?php checked( 'false', $profile_user->infinite_scrolling ); ?> />
+							<label for="infinite_scrolling"><input name="infinite_scrolling" type="checkbox" id="infinite_scrolling" value="false" <?php WP_General_Template_Functions::checked( 'false', $profile_user->infinite_scrolling ); ?> />
 								<?php _e( 'Disable infinite scrolling in the Media Library grid view' ); ?>
 							</label>
 						</td>
@@ -406,8 +406,8 @@ switch ( $action ) {
 					<?php endif; ?>
 
 					<?php
-					$languages                = get_available_languages();
-					$can_install_translations = current_user_can( 'install_languages' ) && wp_can_install_language_pack();
+					$languages                = WP_L10n_Functions::get_available_languages();
+					$can_install_translations = WP_Capabilities_Functions::current_user_can( 'install_languages' ) && WP_Admin_Translation_Install_Functions::wp_can_install_language_pack();
 					?>
 					<?php if ( $languages || $can_install_translations ) : ?>
 					<tr class="user-language-wrap">
@@ -425,7 +425,7 @@ switch ( $action ) {
 								$user_locale = 'site-default';
 							}
 
-							wp_dropdown_languages(
+							WP_L10n_Functions::wp_dropdown_languages(
 								array(
 									'name'      => 'locale',
 									'id'        => 'locale',
@@ -472,21 +472,21 @@ switch ( $action ) {
 				<table class="form-table" role="presentation">
 					<tr class="user-user-login-wrap">
 						<th><label for="user_login"><?php _e( 'Username' ); ?></label></th>
-						<td><input type="text" name="user_login" id="user_login" aria-describedby="user-login-description" value="<?php echo esc_attr( $profile_user->user_login ); ?>" readonly="readonly" class="regular-text ltr" /> <span class="description" id="user-login-description"><?php _e( 'Usernames cannot be changed.' ); ?></span></td>
+						<td><input type="text" name="user_login" id="user_login" aria-describedby="user-login-description" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->user_login ); ?>" readonly="readonly" class="regular-text ltr" /> <span class="description" id="user-login-description"><?php _e( 'Usernames cannot be changed.' ); ?></span></td>
 					</tr>
 
-					<?php if ( ! IS_PROFILE_PAGE && ! is_network_admin() && current_user_can( 'promote_user', $profile_user->ID ) ) : ?>
+					<?php if ( ! IS_PROFILE_PAGE && ! WP_Load_Functions::is_network_admin() && WP_Capabilities_Functions::current_user_can( 'promote_user', $profile_user->ID ) ) : ?>
 						<tr class="user-role-wrap">
 							<th><label for="role"><?php _e( 'Role' ); ?></label></th>
 							<td>
 								<select name="role" id="role">
 									<?php
 									// Compare user role against currently editable roles.
-									$user_roles = array_intersect( array_values( $profile_user->roles ), array_keys( get_editable_roles() ) );
+									$user_roles = array_intersect( array_values( $profile_user->roles ), array_keys( WP_Admin_User_Functions::get_editable_roles() ) );
 									$user_role  = reset( $user_roles );
 
 									// Print the full list of roles with the primary one selected.
-									wp_dropdown_roles( $user_role );
+									WP_Admin_Template_Functions::wp_dropdown_roles( $user_role );
 
 									// Print the 'no role' option. Make it selected if the user has no role yet.
 									if ( $user_role ) {
@@ -500,11 +500,11 @@ switch ( $action ) {
 						</tr>
 					<?php endif; // End if ! IS_PROFILE_PAGE. ?>
 
-					<?php if ( is_multisite() && is_network_admin() && ! IS_PROFILE_PAGE && ! isset( $super_admins ) ) : ?>
+					<?php if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::is_network_admin() && ! IS_PROFILE_PAGE && ! isset( $super_admins ) ) : ?>
 						<tr class="user-super-admin-wrap">
 							<th><?php _e( 'Super Admin' ); ?></th>
 							<td>
-								<p><label><input type="checkbox" id="super_admin" name="super_admin"<?php checked( is_super_admin( $profile_user->ID ) ); ?> /> <?php _e( 'Grant this user super admin privileges for the Network.' ); ?></label></p>
+								<p><label><input type="checkbox" id="super_admin" name="super_admin"<?php WP_General_Template_Functions::checked( WP_Capabilities_Functions::is_super_admin( $profile_user->ID ) ); ?> /> <?php _e( 'Grant this user super admin privileges for the Network.' ); ?></label></p>
 							</td>
 						</tr>
 					<?php endif; ?>
@@ -513,9 +513,9 @@ switch ( $action ) {
 						<th><label for="first_name"><?php _e( 'First Name' ); ?></label></th>
 						<td>
 						<?php if ( IS_PROFILE_PAGE ) : ?>
-							<input type="text" name="first_name" id="first_name" value="<?php echo esc_attr( $profile_user->first_name ); ?>" autocomplete="given-name" class="regular-text" />
+							<input type="text" name="first_name" id="first_name" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->first_name ); ?>" autocomplete="given-name" class="regular-text" />
 						<?php else : ?>
-							<input type="text" name="first_name" id="first_name" value="<?php echo esc_attr( $profile_user->first_name ); ?>" class="regular-text" />
+							<input type="text" name="first_name" id="first_name" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->first_name ); ?>" class="regular-text" />
 						<?php endif; ?>
 						</td>
 					</tr>
@@ -524,9 +524,9 @@ switch ( $action ) {
 						<th><label for="last_name"><?php _e( 'Last Name' ); ?></label></th>
 						<td>
 						<?php if ( IS_PROFILE_PAGE ) : ?>
-							<input type="text" name="last_name" id="last_name" value="<?php echo esc_attr( $profile_user->last_name ); ?>" autocomplete="family-name" class="regular-text" />
+							<input type="text" name="last_name" id="last_name" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->last_name ); ?>" autocomplete="family-name" class="regular-text" />
 						<?php else : ?>
-							<input type="text" name="last_name" id="last_name" value="<?php echo esc_attr( $profile_user->last_name ); ?>" class="regular-text" />
+							<input type="text" name="last_name" id="last_name" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->last_name ); ?>" class="regular-text" />
 						<?php endif; ?>
 						</td>
 					</tr>
@@ -535,9 +535,9 @@ switch ( $action ) {
 						<th><label for="nickname"><?php _e( 'Nickname' ); ?> <span class="description"><?php _e( '(required)' ); ?></span></label></th>
 						<td>
 						<?php if ( IS_PROFILE_PAGE ) : ?>
-							<input type="text" name="nickname" id="nickname" value="<?php echo esc_attr( $profile_user->nickname ); ?>" autocomplete="nickname" class="regular-text" />
+							<input type="text" name="nickname" id="nickname" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->nickname ); ?>" autocomplete="nickname" class="regular-text" />
 						<?php else : ?>
-							<input type="text" name="nickname" id="nickname" value="<?php echo esc_attr( $profile_user->nickname ); ?>" class="regular-text" />
+							<input type="text" name="nickname" id="nickname" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->nickname ); ?>" class="regular-text" />
 						<?php endif; ?>
 						</td>
 					</tr>
@@ -575,7 +575,7 @@ switch ( $action ) {
 
 								?>
 								<?php foreach ( $public_display as $id => $item ) : ?>
-									<option <?php selected( $profile_user->display_name, $item ); ?>><?php echo esc_html( $item ); ?></option>
+									<option <?php WP_General_Template_Functions::selected( $profile_user->display_name, $item ); ?>><?php echo WP_Formatting_Functions::esc_html( $item ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</td>
@@ -589,29 +589,29 @@ switch ( $action ) {
 						<th><label for="email"><?php _e( 'Email' ); ?> <span class="description"><?php _e( '(required)' ); ?></span></label></th>
 						<td>
 							<?php if ( $profile_user->ID === $current_user->ID ) : ?>
-								<input type="email" name="email" id="email" aria-describedby="email-description" value="<?php echo esc_attr( $profile_user->user_email ); ?>" autocomplete="email" class="regular-text ltr" />
+								<input type="email" name="email" id="email" aria-describedby="email-description" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->user_email ); ?>" autocomplete="email" class="regular-text ltr" />
 								<p class="description" id="email-description">
 									<?php _e( 'If you change this, an email will be sent at your new address to confirm it. <strong>The new address will not become active until confirmed.</strong>' ); ?>
 								</p>
 							<?php else : ?>
-								<input type="email" name="email" id="email" value="<?php echo esc_attr( $profile_user->user_email ); ?>" class="regular-text ltr" />
+								<input type="email" name="email" id="email" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->user_email ); ?>" class="regular-text ltr" />
 							<?php endif; ?>
 
 							<?php
-							$new_email = get_user_meta( $current_user->ID, '_new_email', true );
+							$new_email = WP_User_Functions::get_user_meta( $current_user->ID, '_new_email', true );
 							if ( $new_email && $new_email['newemail'] !== $current_user->user_email && $profile_user->ID === $current_user->ID ) :
 
 								$pending_change_message = sprintf(
 									/* translators: %s: New email. */
 									__( 'There is a pending change of your email to %s.' ),
-									'<code>' . esc_html( $new_email['newemail'] ) . '</code>'
+									'<code>' . WP_Formatting_Functions::esc_html( $new_email['newemail'] ) . '</code>'
 								);
 								$pending_change_message .= sprintf(
 									' <a href="%1$s">%2$s</a>',
-									esc_url( wp_nonce_url( self_admin_url( 'profile.php?dismiss=' . $current_user->ID . '_new_email' ), 'dismiss-' . $current_user->ID . '_new_email' ) ),
+									WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::self_admin_url( 'profile.php?dismiss=' . $current_user->ID . '_new_email' ), 'dismiss-' . $current_user->ID . '_new_email' ) ),
 									_x( 'Cancel request', 'user email change' )
 								);
-								wp_admin_notice(
+								WP_Functions_Functions::wp_admin_notice(
 									$pending_change_message,
 									array(
 										'type' => 'info',
@@ -625,10 +625,10 @@ switch ( $action ) {
 
 					<tr class="user-url-wrap">
 						<th><label for="url"><?php _e( 'Website' ); ?></label></th>
-						<td><input type="url" name="url" id="url" value="<?php echo esc_attr( $profile_user->user_url ); ?>" class="regular-text code" /></td>
+						<td><input type="url" name="url" id="url" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->user_url ); ?>" class="regular-text code" /></td>
 					</tr>
 
-					<?php foreach ( wp_get_user_contact_methods( $profile_user ) as $name => $desc ) : ?>
+					<?php foreach ( WP_User_Functions::wp_get_user_contact_methods( $profile_user ) as $name => $desc ) : ?>
 					<tr class="user-<?php echo $name; ?>-wrap">
 						<th>
 							<label for="<?php echo $name; ?>">
@@ -648,7 +648,7 @@ switch ( $action ) {
 							</label>
 						</th>
 						<td>
-							<input type="text" name="<?php echo $name; ?>" id="<?php echo $name; ?>" value="<?php echo esc_attr( $profile_user->$name ); ?>" class="regular-text" />
+							<input type="text" name="<?php echo $name; ?>" id="<?php echo $name; ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->$name ); ?>" class="regular-text" />
 						</td>
 					</tr>
 					<?php endforeach; ?>
@@ -663,7 +663,7 @@ switch ( $action ) {
 						<p class="description" id="description-description"><?php _e( 'Share a little biographical information to fill out your profile. This may be shown publicly.' ); ?></p></td>
 					</tr>
 
-					<?php if ( get_option( 'show_avatars' ) ) : ?>
+					<?php if ( WP_Option_Functions::get_option( 'show_avatars' ) ) : ?>
 						<tr class="user-profile-picture">
 							<th><?php _e( 'Profile Picture' ); ?></th>
 							<td>
@@ -722,7 +722,7 @@ switch ( $action ) {
 									<button type="button" class="button wp-generate-pw hide-if-no-js" aria-expanded="false"><?php _e( 'Set New Password' ); ?></button>
 									<div class="wp-pwd hide-if-js">
 										<div class="password-input-wrapper">
-											<input type="password" name="pass1" id="pass1" class="regular-text ltr" value="" autocomplete="new-password" spellcheck="false" data-pw="<?php echo esc_attr( wp_generate_password( 24 ) ); ?>" aria-describedby="pass-strength-result" />
+											<input type="password" name="pass1" id="pass1" class="regular-text ltr" value="" autocomplete="new-password" spellcheck="false" data-pw="<?php echo WP_Formatting_Functions::esc_attr( wp_generate_password( 24 ) ); ?>" aria-describedby="pass-strength-result" />
 											<div style="display:none" id="pass-strength-result" aria-live="polite"></div>
 										</div>
 										<button type="button" class="button wp-hide-pw user-new-password-toggle hide-if-no-js" data-toggle="0" aria-label="<?php esc_attr_e( 'Hide password' ); ?>">
@@ -759,7 +759,7 @@ switch ( $action ) {
 							<?php endif; // End Show Password Fields. ?>
 
 							<?php // Allow admins to send reset password link. ?>
-							<?php if ( ! IS_PROFILE_PAGE && true === wp_is_password_reset_allowed_for_user( $profile_user ) ) : ?>
+							<?php if ( ! IS_PROFILE_PAGE && true === WP_User_Functions::wp_is_password_reset_allowed_for_user( $profile_user ) ) : ?>
 								<tr class="user-generate-reset-link-wrap hide-if-no-js">
 									<th><?php _e( 'Password Reset' ); ?></th>
 									<td>
@@ -773,7 +773,7 @@ switch ( $action ) {
 											printf(
 												/* translators: %s: User's display name. */
 												__( 'Send %s a link to reset their password. This will not change their password, nor will it force a change.' ),
-												esc_html( $profile_user->display_name )
+												WP_Formatting_Functions::esc_html( $profile_user->display_name )
 											);
 											?>
 										</p>
@@ -809,7 +809,7 @@ switch ( $action ) {
 										<p class="description" id="sessions-description">
 											<?php
 											/* translators: %s: User's display name. */
-											printf( __( 'Log %s out of all locations.' ), esc_html( $profile_user->display_name ) );
+											printf( __( 'Log %s out of all locations.' ), WP_Formatting_Functions::esc_html( $profile_user->display_name ) );
 											?>
 										</p>
 									</td>
@@ -817,14 +817,14 @@ switch ( $action ) {
 							<?php endif; ?>
 						</table>
 
-					<?php if ( wp_is_application_passwords_available_for_user( $user_id ) || ! wp_is_application_passwords_supported() ) : ?>
+					<?php if ( WP_User_Functions::wp_is_application_passwords_available_for_user( $user_id ) || ! WP_User_Functions::wp_is_application_passwords_supported() ) : ?>
 						<div class="application-passwords hide-if-no-js" id="application-passwords-section">
 							<h2><?php _e( 'Application Passwords' ); ?></h2>
 							<p><?php _e( 'Application passwords allow authentication via non-interactive systems, such as XML-RPC or the REST API, without providing your actual password. Application passwords can be easily revoked. They cannot be used for traditional logins to your website.' ); ?></p>
-							<?php if ( wp_is_application_passwords_available_for_user( $user_id ) ) : ?>
+							<?php if ( WP_User_Functions::wp_is_application_passwords_available_for_user( $user_id ) ) : ?>
 								<?php
-								if ( is_multisite() ) :
-									$blogs       = get_blogs_of_user( $user_id, true );
+								if ( WP_Load_Functions::is_multisite() ) :
+									$blogs       = WP_User_Functions::get_blogs_of_user( $user_id, true );
 									$blogs_count = count( $blogs );
 
 									if ( $blogs_count > 1 ) :
@@ -838,7 +838,7 @@ switch ( $action ) {
 												$blogs_count
 											);
 
-											if ( is_super_admin( $user_id ) ) {
+											if ( WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 												/* translators: 1: URL to my-sites.php, 2: Number of sites the user has. */
 												$message = _n(
 													'Application passwords grant access to <a href="%1$s">the %2$s site on the network as you have Super Admin rights</a>.',
@@ -849,8 +849,8 @@ switch ( $action ) {
 
 											printf(
 												$message,
-												admin_url( 'my-sites.php' ),
-												number_format_i18n( $blogs_count )
+												WP_Link_Template_Functions::admin_url( 'my-sites.php' ),
+												WP_Functions_Functions::number_format_i18n( $blogs_count )
 											);
 											?>
 										</p>
@@ -859,7 +859,7 @@ switch ( $action ) {
 								endif;
 								?>
 
-								<?php if ( ! wp_is_site_protected_by_basic_auth( 'front' ) ) : ?>
+								<?php if ( ! WP_Load_Functions::wp_is_site_protected_by_basic_auth( 'front' ) ) : ?>
 									<div class="create-application-password form-wrap">
 										<div class="form-field">
 											<label for="new_application_password_name"><?php _e( 'New Application Password Name' ); ?></label>
@@ -882,7 +882,7 @@ switch ( $action ) {
 									</div>
 									<?php
 								else :
-									wp_admin_notice(
+									WP_Functions_Functions::wp_admin_notice(
 										__( 'Your website appears to use Basic Authentication, which is not currently compatible with Application Passwords.' ),
 										array(
 											'type' => 'error',
@@ -894,12 +894,12 @@ switch ( $action ) {
 
 								<div class="application-passwords-list-table-wrapper">
 									<?php
-									$application_passwords_list_table = _get_list_table( 'WP_Application_Passwords_List_Table', array( 'screen' => 'application-passwords-user' ) );
+									$application_passwords_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Application_Passwords_List_Table', array( 'screen' => 'application-passwords-user' ) );
 									$application_passwords_list_table->prepare_items();
 									$application_passwords_list_table->display();
 									?>
 								</div>
-							<?php elseif ( ! wp_is_application_passwords_supported() ) : ?>
+							<?php elseif ( ! WP_User_Functions::wp_is_application_passwords_supported() ) : ?>
 								<p><?php _e( 'The application password feature requires HTTPS, which is not enabled on this site.' ); ?></p>
 								<p>
 									<?php
@@ -988,9 +988,9 @@ switch ( $action ) {
 				<?php endif; // End Display Additional Capabilities. ?>
 
 				<input type="hidden" name="action" value="update" />
-				<input type="hidden" name="user_id" id="user_id" value="<?php echo esc_attr( $user_id ); ?>" />
+				<input type="hidden" name="user_id" id="user_id" value="<?php echo WP_Formatting_Functions::esc_attr( $user_id ); ?>" />
 
-				<?php submit_button( IS_PROFILE_PAGE ? __( 'Update Profile' ) : __( 'Update User' ) ); ?>
+				<?php WP_Admin_Template_Functions::submit_button( IS_PROFILE_PAGE ? __( 'Update Profile' ) : __( 'Update User' ) ); ?>
 
 			</form>
 		</div>

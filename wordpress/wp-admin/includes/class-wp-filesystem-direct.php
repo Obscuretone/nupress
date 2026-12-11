@@ -72,13 +72,13 @@ class WP_Filesystem_Direct extends WP_Filesystem_Base {
 			return false;
 		}
 
-		mbstring_binary_safe_encoding();
+		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
 		$data_length = strlen( $contents );
 
 		$bytes_written = fwrite( $fp, $contents );
 
-		reset_mbstring_encoding();
+		WP_Functions_Functions::reset_mbstring_encoding();
 
 		fclose( $fp );
 
@@ -139,7 +139,7 @@ class WP_Filesystem_Direct extends WP_Filesystem_Base {
 		}
 
 		// Is a directory, and we want recursive.
-		$file     = trailingslashit( $file );
+		$file     = WP_Formatting_Functions::trailingslashit( $file );
 		$filelist = $this->dirlist( $file );
 		if ( false === $filelist ) {
 			return false;
@@ -196,7 +196,7 @@ class WP_Filesystem_Direct extends WP_Filesystem_Base {
 		}
 
 		// Is a directory, and we want recursive.
-		$file     = trailingslashit( $file );
+		$file     = WP_Formatting_Functions::trailingslashit( $file );
 		$filelist = $this->dirlist( $file );
 
 		foreach ( (array) $filelist as $filename => $filemeta ) {
@@ -415,7 +415,7 @@ class WP_Filesystem_Direct extends WP_Filesystem_Base {
 		}
 
 		// At this point it's a folder, and we're in recursive mode.
-		$file     = trailingslashit( $file );
+		$file     = WP_Formatting_Functions::trailingslashit( $file );
 		$filelist = $this->dirlist( $file, true );
 
 		$retval = true;
@@ -573,7 +573,7 @@ class WP_Filesystem_Direct extends WP_Filesystem_Base {
 	 */
 	public function mkdir( $path, $chmod = false, $chown = false, $chgrp = false ) {
 		// Safe mode fails with a trailing slash under certain PHP versions.
-		$path = untrailingslashit( $path );
+		$path = WP_Formatting_Functions::untrailingslashit( $path );
 
 		if ( empty( $path ) ) {
 			return false;
@@ -668,7 +668,7 @@ class WP_Filesystem_Direct extends WP_Filesystem_Base {
 			return false;
 		}
 
-		$path = trailingslashit( $path );
+		$path = WP_Formatting_Functions::trailingslashit( $path );
 		$ret  = array();
 
 		while ( false !== ( $entry = $dir->read() ) ) {

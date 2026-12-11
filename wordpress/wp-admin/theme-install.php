@@ -10,14 +10,14 @@
 require_once __DIR__ . '/admin.php';
 require ABSPATH . 'wp-admin/includes/theme-install.php';
 
-$tab = ! empty( $_REQUEST['tab'] ) ? sanitize_text_field( $_REQUEST['tab'] ) : '';
+$tab = ! empty( $_REQUEST['tab'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['tab'] ) : '';
 
-if ( ! current_user_can( 'install_themes' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
 }
 
-if ( is_multisite() && ! is_network_admin() ) {
-	wp_redirect( network_admin_url( 'theme-install.php' ) );
+if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'theme-install.php' ) );
 	exit;
 }
 
@@ -25,11 +25,11 @@ if ( is_multisite() && ! is_network_admin() ) {
 $title       = __( 'Add Themes' );
 $parent_file = 'themes.php';
 
-if ( ! is_network_admin() ) {
+if ( ! WP_Load_Functions::is_network_admin() ) {
 	$submenu_file = 'theme-install.php';
 }
 
-$installed_themes = search_theme_directories();
+$installed_themes = WP_Theme_Functions::search_theme_directories();
 
 if ( false === $installed_themes ) {
 	$installed_themes = array();
@@ -42,16 +42,16 @@ foreach ( $installed_themes as $theme_slug => $theme_data ) {
 	}
 }
 
-wp_localize_script(
+WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 	'theme',
 	'_wpThemeSettings',
 	array(
 		'themes'          => false,
 		'settings'        => array(
 			'isInstall'  => true,
-			'canInstall' => current_user_can( 'install_themes' ),
-			'installURI' => current_user_can( 'install_themes' ) ? self_admin_url( 'theme-install.php' ) : null,
-			'adminUrl'   => parse_url( self_admin_url(), PHP_URL_PATH ),
+			'canInstall' => WP_Capabilities_Functions::current_user_can( 'install_themes' ),
+			'installURI' => WP_Capabilities_Functions::current_user_can( 'install_themes' ) ? WP_Link_Template_Functions::self_admin_url( 'theme-install.php' ) : null,
+			'adminUrl'   => parse_url( WP_Link_Template_Functions::self_admin_url(), PHP_URL_PATH ),
 		),
 		'l10n'            => array(
 			'addNew'              => __( 'Add Theme' ),
@@ -75,12 +75,12 @@ wp_localize_script(
 			'selectFeatureFilter' => __( 'Select one or more Theme features to filter by' ),
 		),
 		'installedThemes' => array_keys( $installed_themes ),
-		'activeTheme'     => get_stylesheet(),
+		'activeTheme'     => WP_Theme_Functions::get_stylesheet(),
 	)
 );
 
-wp_enqueue_script( 'theme' );
-wp_enqueue_script( 'updates' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'theme' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 
 if ( $tab ) {
 	/**
@@ -119,7 +119,7 @@ $help_overview =
 		'<code>/wp-content/themes</code>'
 	) . '</p>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -131,7 +131,7 @@ $help_installing =
 	'<p>' . __( 'Once you have generated a list of themes, you can preview and install any of them. Click on the thumbnail of the theme you are interested in previewing. It will open up in a full-screen Preview page to give you a better idea of how that theme will look.' ) . '</p>' .
 	'<p>' . __( 'To install the theme so you can preview it with your site&#8217;s content and customize its theme options, click the "Install" button at the top of the left-hand pane. The theme files will be downloaded to your website automatically. When this is complete, the theme is now available for activation, which you can do by clicking the "Activate" link, or by navigating to your Manage Themes screen and clicking the "Live Preview" link under any installed theme&#8217;s thumbnail image.' ) . '</p>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'installing',
 		'title'   => __( 'Previewing and Installing' ),
@@ -144,7 +144,7 @@ $help_block_themes =
 	'<p>' . __( 'A block theme is a theme that uses blocks for all parts of a site including navigation menus, header, content, and site footer. These themes are built for the features that allow you to edit and customize all parts of your site.' ) . '</p>' .
 	'<p>' . __( 'With a block theme, you can place and edit blocks without affecting your content by customizing or creating new templates.' ) . '</p>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'block_themes',
 		'title'   => __( 'Block themes' ),
@@ -152,7 +152,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/appearance-themes-screen/#install-themes">Documentation on Adding New Themes</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/block-themes/">Documentation on Block Themes</a>' ) . '</p>' .
@@ -163,7 +163,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 ?>
 <div class="wrap">
-	<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
+	<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 	<?php
 
@@ -177,7 +177,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	 * @param string[] $tabs Associative array of the tabs shown on the Add Themes screen. Default is 'upload'.
 	 */
 	$tabs = apply_filters( 'install_themes_tabs', array( 'upload' => __( 'Upload Theme' ) ) );
-	if ( ! empty( $tabs['upload'] ) && current_user_can( 'upload_themes' ) ) {
+	if ( ! empty( $tabs['upload'] ) && WP_Capabilities_Functions::current_user_can( 'upload_themes' ) ) {
 		echo ' <button type="button" class="upload-view-toggle page-title-action hide-if-no-js" aria-expanded="false">' . __( 'Upload Theme' ) . '</button>';
 	}
 	?>
@@ -185,7 +185,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	<hr class="wp-header-end">
 
 	<?php
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		__( 'The Theme Installer screen requires JavaScript.' ),
 		array(
 			'additional_classes' => array( 'error', 'hide-if-js' ),
@@ -194,7 +194,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	?>
 
 	<div class="upload-theme">
-	<?php install_themes_upload(); ?>
+	<?php WP_Admin_Theme_Install_Functions::install_themes_upload(); ?>
 	</div>
 
 	<h2 class="screen-reader-text hide-if-no-js">
@@ -222,20 +222,20 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 		<div class="favorites-form">
 			<?php
-			$action = 'save_wporg_username_' . get_current_user_id();
-			if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( wp_unslash( $_GET['_wpnonce'] ), $action ) ) {
-				$user = isset( $_GET['user'] ) ? wp_unslash( $_GET['user'] ) : get_user_option( 'wporg_favorites' );
-				update_user_meta( get_current_user_id(), 'wporg_favorites', $user );
+			$action = 'save_wporg_username_' . WP_User_Functions::get_current_user_id();
+			if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( WP_Formatting_Functions::wp_unslash( $_GET['_wpnonce'] ), $action ) ) {
+				$user = isset( $_GET['user'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['user'] ) : WP_User_Functions::get_user_option( 'wporg_favorites' );
+				WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'wporg_favorites', $user );
 			} else {
-				$user = get_user_option( 'wporg_favorites' );
+				$user = WP_User_Functions::get_user_option( 'wporg_favorites' );
 			}
 			?>
 			<p class="install-help"><?php _e( 'If you have marked themes as favorites on WordPress.org, you can browse them here.' ); ?></p>
 
 			<p class="favorites-username">
 				<label for="wporg-username-input"><?php _e( 'Your WordPress.org username:' ); ?></label>
-				<input type="hidden" id="wporg-username-nonce" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $action ) ); ?>" />
-				<input type="search" id="wporg-username-input" value="<?php echo esc_attr( $user ); ?>" />
+				<input type="hidden" id="wporg-username-nonce" name="_wpnonce" value="<?php echo WP_Formatting_Functions::esc_attr( wp_create_nonce( $action ) ); ?>" />
+				<input type="search" id="wporg-username-input" value="<?php echo WP_Formatting_Functions::esc_attr( $user ); ?>" />
 				<input type="button" class="button favorites-form-submit" value="<?php esc_attr_e( 'Get Favorites' ); ?>" />
 			</p>
 		</div>
@@ -248,16 +248,16 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 		<?php
 		// Use the core list, rather than the .org API, due to inconsistencies
 		// and to ensure tags are translated.
-		$feature_list = get_theme_feature_list( false );
+		$feature_list = WP_Admin_Theme_Functions::get_theme_feature_list( false );
 
 		foreach ( $feature_list as $feature_group => $features ) {
 			echo '<fieldset class="filter-group">';
-			echo '<legend>' . esc_html( $feature_group ) . '</legend>';
+			echo '<legend>' . WP_Formatting_Functions::esc_html( $feature_group ) . '</legend>';
 			echo '<div class="filter-group-feature">';
 			foreach ( $features as $feature => $feature_name ) {
-				$feature = esc_attr( $feature );
+				$feature = WP_Formatting_Functions::esc_attr( $feature );
 				echo '<input type="checkbox" id="filter-id-' . $feature . '" value="' . $feature . '" /> ';
-				echo '<label for="filter-id-' . $feature . '">' . esc_html( $feature_name ) . '</label>';
+				echo '<label for="filter-id-' . $feature . '">' . WP_Formatting_Functions::esc_html( $feature_name ) . '</label>';
 			}
 			echo '</div>';
 			echo '</fieldset>';
@@ -325,7 +325,7 @@ if ( $tab ) {
 
 	<# if ( data.installed ) { #>
 		<?php
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			_x( 'Installed', 'theme' ),
 			array(
 				'type'               => 'success',
@@ -340,50 +340,50 @@ if ( $tab ) {
 			<# if ( ! data.compatible_wp && ! data.compatible_php ) { #>
 				<?php
 				_e( 'This theme does not work with your versions of WordPress and PHP.' );
-				if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 					printf(
 						/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
 						' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
-						self_admin_url( 'update-core.php' ),
-						esc_url( wp_get_update_php_url() )
+						WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
+						WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 					);
-					wp_update_php_annotation( '</p><p><em>', '</em>' );
-				} elseif ( current_user_can( 'update_core' ) ) {
+					WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
+				} elseif ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 					printf(
 						/* translators: %s: URL to WordPress Updates screen. */
 						' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-						self_admin_url( 'update-core.php' )
+						WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 					);
-				} elseif ( current_user_can( 'update_php' ) ) {
+				} elseif ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 					printf(
 						/* translators: %s: URL to Update PHP page. */
 						' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-						esc_url( wp_get_update_php_url() )
+						WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 					);
-					wp_update_php_annotation( '</p><p><em>', '</em>' );
+					WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 				}
 				?>
 			<# } else if ( ! data.compatible_wp ) { #>
 				<?php
 				_e( 'This theme does not work with your version of WordPress.' );
-				if ( current_user_can( 'update_core' ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 					printf(
 						/* translators: %s: URL to WordPress Updates screen. */
 						' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-						self_admin_url( 'update-core.php' )
+						WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 					);
 				}
 				?>
 			<# } else if ( ! data.compatible_php ) { #>
 				<?php
 				_e( 'This theme does not work with your version of PHP.' );
-				if ( current_user_can( 'update_php' ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 					printf(
 						/* translators: %s: URL to Update PHP page. */
 						' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-						esc_url( wp_get_update_php_url() )
+						WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 					);
-					wp_update_php_annotation( '</p><p><em>', '</em>' );
+					WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 				}
 				?>
 			<# } #>
@@ -414,7 +414,7 @@ if ( $tab ) {
 					?>
 					<# if ( data.activate_url ) { #>
 						<# if ( ! data.active ) { #>
-							<a class="button button-primary button-compact activate" href="{{ data.activate_url }}" aria-label="<?php echo esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
+							<a class="button button-primary button-compact activate" href="{{ data.activate_url }}" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
 						<# } else { #>
 							<button type="button" class="button button-primary button-compact disabled" aria-disabled="true"><?php _ex( 'Activated', 'theme' ); ?></button>
 						<# } #>
@@ -436,7 +436,7 @@ if ( $tab ) {
 					$aria_label = sprintf( _x( 'Cannot Activate %s', 'theme' ), '{{ data.name }}' );
 					?>
 					<# if ( data.activate_url ) { #>
-						<button type="button" class="button button-primary button-compact disabled" aria-label="<?php echo esc_attr( $aria_label ); ?>" aria-disabled="true"><?php _ex( 'Cannot Activate', 'theme' ); ?></button>
+						<button type="button" class="button button-primary button-compact disabled" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $aria_label ); ?>" aria-disabled="true"><?php _ex( 'Cannot Activate', 'theme' ); ?></button>
 					<# } #>
 					<# if ( data.customize_url ) { #>
 						<button type="button" class="button button-compact disabled" aria-disabled="true"><?php _e( 'Live Preview' ); ?></button>
@@ -450,14 +450,14 @@ if ( $tab ) {
 					/* translators: %s: Theme name. */
 					$aria_label = sprintf( _x( 'Install %s', 'theme' ), '{{ data.name }}' );
 					?>
-					<a class="button button-primary button-compact theme-install" data-name="{{ data.name }}" data-slug="{{ data.id }}" href="{{ data.install_url }}" aria-label="<?php echo esc_attr( $aria_label ); ?>"><?php _e( 'Install' ); ?></a>
+					<a class="button button-primary button-compact theme-install" data-name="{{ data.name }}" data-slug="{{ data.id }}" href="{{ data.install_url }}" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $aria_label ); ?>"><?php _e( 'Install' ); ?></a>
 					<button class="button button-compact preview install-theme-preview"><?php echo esc_html_x( 'Preview', 'verb' ); ?></button>
 				<# } else { #>
 					<?php
 					/* translators: %s: Theme name. */
 					$aria_label = sprintf( _x( 'Cannot Install %s', 'theme' ), '{{ data.name }}' );
 					?>
-					<button type="button" class="button button-primary button-compact disabled" data-name="{{ data.name }}" aria-label="<?php echo esc_attr( $aria_label ); ?>" aria-disabled="true"><?php _ex( 'Cannot Install', 'theme' ); ?></button>
+					<button type="button" class="button button-primary button-compact disabled" data-name="{{ data.name }}" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $aria_label ); ?>" aria-disabled="true"><?php _ex( 'Cannot Install', 'theme' ); ?></button>
 					<button type="button" class="button button-compact disabled" aria-disabled="true"><?php echo esc_html_x( 'Preview', 'verb' ); ?></button>
 				<# } #>
 			<# } #>
@@ -493,7 +493,7 @@ if ( $tab ) {
 					$aria_label = sprintf( _x( 'Activate %s', 'theme' ), '{{ data.name }}' );
 					?>
 					<# if ( ! data.active ) { #>
-						<a class="button button-primary activate" href="{{ data.activate_url }}" aria-label="<?php echo esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
+						<a class="button button-primary activate" href="{{ data.activate_url }}" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
 					<# } else { #>
 						<button type="button" class="button button-primary disabled" aria-disabled="true"><?php _ex( 'Activated', 'theme' ); ?></button>
 					<# } #>
@@ -549,50 +549,50 @@ if ( $tab ) {
 								<# if ( ! data.compatible_wp && ! data.compatible_php ) { #>
 									<?php
 									_e( 'This theme does not work with your versions of WordPress and PHP.' );
-									if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+									if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 										printf(
 											/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
 											' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
-											self_admin_url( 'update-core.php' ),
-											esc_url( wp_get_update_php_url() )
+											WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
+											WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 										);
-										wp_update_php_annotation( '</p><p><em>', '</em>' );
-									} elseif ( current_user_can( 'update_core' ) ) {
+										WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
+									} elseif ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 										printf(
 											/* translators: %s: URL to WordPress Updates screen. */
 											' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-											self_admin_url( 'update-core.php' )
+											WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 										);
-									} elseif ( current_user_can( 'update_php' ) ) {
+									} elseif ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 										printf(
 											/* translators: %s: URL to Update PHP page. */
 											' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-											esc_url( wp_get_update_php_url() )
+											WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 										);
-										wp_update_php_annotation( '</p><p><em>', '</em>' );
+										WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 									}
 									?>
 								<# } else if ( ! data.compatible_wp ) { #>
 									<?php
 									_e( 'This theme does not work with your version of WordPress.' );
-									if ( current_user_can( 'update_core' ) ) {
+									if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 										printf(
 											/* translators: %s: URL to WordPress Updates screen. */
 											' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-											self_admin_url( 'update-core.php' )
+											WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 										);
 									}
 									?>
 								<# } else if ( ! data.compatible_php ) { #>
 									<?php
 									_e( 'This theme does not work with your version of PHP.' );
-									if ( current_user_can( 'update_php' ) ) {
+									if ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 										printf(
 											/* translators: %s: URL to Update PHP page. */
 											' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-											esc_url( wp_get_update_php_url() )
+											WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 										);
-										wp_update_php_annotation( '</p><p><em>', '</em>' );
+										WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 									}
 									?>
 								<# } #>
@@ -616,7 +616,7 @@ if ( $tab ) {
 </script>
 
 <?php
-wp_print_request_filesystem_credentials_modal();
-wp_print_admin_notice_templates();
+WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
+WP_Admin_Update_Functions::wp_print_admin_notice_templates();
 
 require_once ABSPATH . 'wp-admin/admin-footer.php';

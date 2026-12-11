@@ -76,7 +76,7 @@ class Core_Upgrader extends WP_Upgrader {
 			'do_rollback'                  => false,
 			'allow_relaxed_file_ownership' => false,
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->init();
 		$this->upgrade_strings();
@@ -87,11 +87,11 @@ class Core_Upgrader extends WP_Upgrader {
 		}
 
 		$res = $this->fs_connect( array( ABSPATH, WP_CONTENT_DIR ), $parsed_args['allow_relaxed_file_ownership'] );
-		if ( ! $res || is_wp_error( $res ) ) {
+		if ( ! $res || WP_Load_Functions::is_wp_error( $res ) ) {
 			return $res;
 		}
 
-		$wp_dir = trailingslashit( $wp_filesystem->abspath() );
+		$wp_dir = WP_Formatting_Functions::trailingslashit( $wp_filesystem->abspath() );
 
 		$partial = true;
 		if ( $parsed_args['do_rollback'] ) {
@@ -131,13 +131,13 @@ class Core_Upgrader extends WP_Upgrader {
 		 * Allow for signature soft-fail.
 		 * WARNING: This may be removed in the future.
 		 */
-		if ( is_wp_error( $download ) && $download->get_error_data( 'softfail-filename' ) ) {
+		if ( WP_Load_Functions::is_wp_error( $download ) && $download->get_error_data( 'softfail-filename' ) ) {
 			// Output the failure error as a normal feedback, and not as an error:
 			/** This filter is documented in wp-admin/includes/update-core.php */
 			apply_filters( 'update_feedback', $download->get_error_message() );
 
 			// Report this failure back to WordPress.org for debugging purposes.
-			wp_version_check(
+			WP_Update_Functions::wp_version_check(
 				array(
 					'signature_failure_code' => $download->get_error_code(),
 					'signature_failure_data' => $download->get_error_data(),
@@ -148,13 +148,13 @@ class Core_Upgrader extends WP_Upgrader {
 			$download = $download->get_error_data( 'softfail-filename' );
 		}
 
-		if ( is_wp_error( $download ) ) {
+		if ( WP_Load_Functions::is_wp_error( $download ) ) {
 			WP_Upgrader::release_lock( 'core_updater' );
 			return $download;
 		}
 
 		$working_dir = $this->unpack_package( $download );
-		if ( is_wp_error( $working_dir ) ) {
+		if ( WP_Load_Functions::is_wp_error( $working_dir ) ) {
 			WP_Upgrader::release_lock( 'core_updater' );
 			return $working_dir;
 		}
@@ -167,7 +167,7 @@ class Core_Upgrader extends WP_Upgrader {
 		}
 		$wp_filesystem->chmod( $wp_dir . 'wp-admin/includes/update-core.php', FS_CHMOD_FILE );
 
-		wp_opcache_invalidate( ABSPATH . 'wp-admin/includes/update-core.php' );
+		WP_Admin_File_Functions::wp_opcache_invalidate( ABSPATH . 'wp-admin/includes/update-core.php' );
 		require_once ABSPATH . 'wp-admin/includes/update-core.php';
 
 		if ( ! function_exists( 'update_core' ) ) {
@@ -175,12 +175,12 @@ class Core_Upgrader extends WP_Upgrader {
 			return new WP_Error( 'copy_failed_space', $this->strings['copy_failed_space'] );
 		}
 
-		$result = update_core( $working_dir, $wp_dir );
+		$result = WP_Admin_Update_Core_Functions::update_core( $working_dir, $wp_dir );
 
 		// In the event of an issue, we may be able to roll back.
 		if ( $parsed_args['attempt_rollback'] && $current->packages->rollback && ! $parsed_args['do_rollback'] ) {
 			$try_rollback = false;
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				$error_code = $result->get_error_code();
 				/*
 				 * Not all errors are equal. These codes are critical: copy_failed__copy_dir,
@@ -228,29 +228,29 @@ class Core_Upgrader extends WP_Upgrader {
 		);
 
 		// Clear the current updates.
-		delete_site_transient( 'update_core' );
+		WP_Option_Functions::delete_site_transient( 'update_core' );
 
 		if ( ! $parsed_args['do_rollback'] ) {
 			$stats = array(
 				'update_type'      => $current->response,
 				'success'          => true,
 				'fs_method'        => $wp_filesystem->method,
-				'fs_method_forced' => defined( 'FS_METHOD' ) || has_filter( 'filesystem_method' ),
+				'fs_method_forced' => defined( 'FS_METHOD' ) || WP_Plugin_Functions::has_filter( 'filesystem_method' ),
 				'fs_method_direct' => ! empty( $GLOBALS['_wp_filesystem_direct_method'] ) ? $GLOBALS['_wp_filesystem_direct_method'] : '',
 				'time_taken'       => time() - $start_time,
 				'reported'         => $wp_version,
 				'attempted'        => $current->version,
 			);
 
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				$stats['success'] = false;
 				// Did a rollback occur?
 				if ( ! empty( $try_rollback ) ) {
 					$stats['error_code'] = $original_result->get_error_code();
 					$stats['error_data'] = $original_result->get_error_data();
 					// Was the rollback successful? If not, collect its error too.
-					$stats['rollback'] = ! is_wp_error( $rollback_result );
-					if ( is_wp_error( $rollback_result ) ) {
+					$stats['rollback'] = ! WP_Load_Functions::is_wp_error( $rollback_result );
+					if ( WP_Load_Functions::is_wp_error( $rollback_result ) ) {
 						$stats['rollback_code'] = $rollback_result->get_error_code();
 						$stats['rollback_data'] = $rollback_result->get_error_data();
 					}
@@ -260,7 +260,7 @@ class Core_Upgrader extends WP_Upgrader {
 				}
 			}
 
-			wp_version_check( $stats );
+			WP_Update_Functions::wp_version_check( $stats );
 		}
 
 		WP_Upgrader::release_lock( 'core_updater' );
@@ -285,9 +285,9 @@ class Core_Upgrader extends WP_Upgrader {
 		$current_is_development_version = (bool) strpos( $wp_version, '-' );
 
 		// Defaults:
-		$upgrade_dev   = get_site_option( 'auto_update_core_dev', 'enabled' ) === 'enabled';
-		$upgrade_minor = get_site_option( 'auto_update_core_minor', 'enabled' ) === 'enabled';
-		$upgrade_major = get_site_option( 'auto_update_core_major', 'unset' ) === 'enabled';
+		$upgrade_dev   = WP_Option_Functions::get_site_option( 'auto_update_core_dev', 'enabled' ) === 'enabled';
+		$upgrade_minor = WP_Option_Functions::get_site_option( 'auto_update_core_minor', 'enabled' ) === 'enabled';
+		$upgrade_major = WP_Option_Functions::get_site_option( 'auto_update_core_major', 'unset' ) === 'enabled';
 
 		// WP_AUTO_UPDATE_CORE = true (all), 'beta', 'rc', 'development', 'branch-development', 'minor', false.
 		if ( defined( 'WP_AUTO_UPDATE_CORE' ) ) {
@@ -321,7 +321,7 @@ class Core_Upgrader extends WP_Upgrader {
 			return false;
 		}
 
-		$failure_data = get_site_option( 'auto_core_update_failed' );
+		$failure_data = WP_Option_Functions::get_site_option( 'auto_core_update_failed' );
 		if ( $failure_data ) {
 			// If this was a critical update failure, cannot update.
 			if ( ! empty( $failure_data['critical'] ) ) {
@@ -403,7 +403,7 @@ class Core_Upgrader extends WP_Upgrader {
 	public function check_files() {
 		global $wp_version, $wp_local_package;
 
-		$checksums = get_core_checksums( $wp_version, $wp_local_package ?? 'en_US' );
+		$checksums = WP_Admin_Update_Functions::get_core_checksums( $wp_version, $wp_local_package ?? 'en_US' );
 
 		if ( ! is_array( $checksums ) ) {
 			return false;

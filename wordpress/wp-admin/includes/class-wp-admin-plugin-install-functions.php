@@ -9,18 +9,18 @@ class WP_Admin_Plugin_Install_Functions {
 	/** @see install_popular_tags() */
 	public static function install_popular_tags( $args = array() ) {
 		$key  = md5( serialize( $args ) );
-		$tags = get_site_transient( 'poptags_' . $key );
+		$tags = WP_Option_Functions::get_site_transient( 'poptags_' . $key );
 		if ( false !== $tags ) {
 			return $tags;
 		}
 
-		$tags = plugins_api( 'hot_tags', $args );
+		$tags = WP_Admin_Plugin_Install_Functions::plugins_api( 'hot_tags', $args );
 
-		if ( is_wp_error( $tags ) ) {
+		if ( WP_Load_Functions::is_wp_error( $tags ) ) {
 			return $tags;
 		}
 
-		set_site_transient( 'poptags_' . $key, $tags, 3 * HOUR_IN_SECONDS );
+		WP_Option_Functions::set_site_transient( 'poptags_' . $key, $tags, 3 * HOUR_IN_SECONDS );
 
 		return $tags;
 	}
@@ -42,15 +42,15 @@ class WP_Admin_Plugin_Install_Functions {
 		 * Check to see if this plugin is known to be installed,
 		 * and has an update awaiting it.
 		 */
-		$update_plugins = get_site_transient( 'update_plugins' );
+		$update_plugins = WP_Option_Functions::get_site_transient( 'update_plugins' );
 		if ( isset( $update_plugins->response ) ) {
 			foreach ( (array) $update_plugins->response as $file => $plugin ) {
 				if ( $plugin->slug === $api->slug ) {
 					$status      = 'update_available';
 					$update_file = $file;
 					$version     = $plugin->new_version;
-					if ( current_user_can( 'update_plugins' ) ) {
-						$url = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . $update_file ), 'upgrade-plugin_' . $update_file );
+					if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
+						$url = WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . $update_file ), 'upgrade-plugin_' . $update_file );
 					}
 					break;
 				}
@@ -59,10 +59,10 @@ class WP_Admin_Plugin_Install_Functions {
 
 		if ( 'install' === $status ) {
 			if ( is_dir( WP_PLUGIN_DIR . '/' . $api->slug ) ) {
-				$installed_plugin = get_plugins( '/' . $api->slug );
+				$installed_plugin = WP_Admin_Plugin_Functions::get_plugins( '/' . $api->slug );
 				if ( empty( $installed_plugin ) ) {
-					if ( current_user_can( 'install_plugins' ) ) {
-						$url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=' . $api->slug ), 'install-plugin_' . $api->slug );
+					if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
+						$url = WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::self_admin_url( 'update.php?action=install-plugin&plugin=' . $api->slug ), 'install-plugin_' . $api->slug );
 					}
 				} else {
 					$key = array_keys( $installed_plugin );
@@ -81,21 +81,21 @@ class WP_Admin_Plugin_Install_Functions {
 					} else {
 						// If the above update check failed, then that probably means that the update checker has out-of-date information, force a refresh.
 						if ( ! $loop ) {
-							delete_site_transient( 'update_plugins' );
-							wp_update_plugins();
-							return install_plugin_install_status( $api, true );
+							WP_Option_Functions::delete_site_transient( 'update_plugins' );
+							WP_Update_Functions::wp_update_plugins();
+							return WP_Admin_Plugin_Install_Functions::install_plugin_install_status( $api, true );
 						}
 					}
 				}
 			} else {
 				// "install" & no directory with that slug.
-				if ( current_user_can( 'install_plugins' ) ) {
-					$url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=' . $api->slug ), 'install-plugin_' . $api->slug );
+				if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
+					$url = WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::self_admin_url( 'update.php?action=install-plugin&plugin=' . $api->slug ), 'install-plugin_' . $api->slug );
 				}
 			}
 		}
 		if ( isset( $_GET['from'] ) ) {
-			$url .= '&amp;from=' . urlencode( wp_unslash( $_GET['from'] ) );
+			$url .= '&amp;from=' . urlencode( WP_Formatting_Functions::wp_unslash( $_GET['from'] ) );
 		}
 
 		$file = $update_file;
@@ -106,12 +106,12 @@ class WP_Admin_Plugin_Install_Functions {
 	public static function wp_get_plugin_action_button( $name, $data, $compatible_php, $compatible_wp ) {
 		$button           = '';
 		$data             = (object) $data;
-		$status           = install_plugin_install_status( $data );
+		$status           = WP_Admin_Plugin_Install_Functions::install_plugin_install_status( $data );
 		$requires_plugins = $data->requires_plugins ?? array();
 
 		// Determine the status of plugin dependencies.
-		$installed_plugins                   = get_plugins();
-		$active_plugins                      = get_option( 'active_plugins', array() );
+		$installed_plugins                   = WP_Admin_Plugin_Functions::get_plugins();
+		$active_plugins                      = WP_Option_Functions::get_option( 'active_plugins', array() );
 		$plugin_dependencies_count           = count( $requires_plugins );
 		$installed_plugin_dependencies_count = 0;
 		$active_plugin_dependencies_count    = 0;
@@ -131,18 +131,18 @@ class WP_Admin_Plugin_Install_Functions {
 		$all_plugin_dependencies_installed = $installed_plugin_dependencies_count === $plugin_dependencies_count;
 		$all_plugin_dependencies_active    = $active_plugin_dependencies_count === $plugin_dependencies_count;
 
-		if ( current_user_can( 'install_plugins' ) || current_user_can( 'update_plugins' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) || WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
 			switch ( $status['status'] ) {
 				case 'install':
 					if ( $status['url'] ) {
 						if ( $compatible_php && $compatible_wp && $all_plugin_dependencies_installed && ! empty( $data->download_link ) ) {
 							$button = sprintf(
 								'<a class="install-now button button-compact" data-slug="%s" href="%s" aria-label="%s" data-name="%s" role="button">%s</a>',
-								esc_attr( $data->slug ),
-								esc_url( $status['url'] ),
+								WP_Formatting_Functions::esc_attr( $data->slug ),
+								WP_Formatting_Functions::esc_url( $status['url'] ),
 								/* translators: %s: Plugin name and version. */
-								esc_attr( sprintf( _x( 'Install %s now', 'plugin' ), $name ) ),
-								esc_attr( $name ),
+								WP_Formatting_Functions::esc_attr( sprintf( _x( 'Install %s now', 'plugin' ), $name ) ),
+								WP_Formatting_Functions::esc_attr( $name ),
 								_x( 'Install Now', 'plugin' )
 							);
 						} else {
@@ -159,12 +159,12 @@ class WP_Admin_Plugin_Install_Functions {
 						if ( $compatible_php && $compatible_wp ) {
 							$button = sprintf(
 								'<a class="update-now button button-compact aria-button-if-js" data-plugin="%s" data-slug="%s" href="%s" aria-label="%s" data-name="%s" role="button">%s</a>',
-								esc_attr( $status['file'] ),
-								esc_attr( $data->slug ),
-								esc_url( $status['url'] ),
+								WP_Formatting_Functions::esc_attr( $status['file'] ),
+								WP_Formatting_Functions::esc_attr( $data->slug ),
+								WP_Formatting_Functions::esc_url( $status['url'] ),
 								/* translators: %s: Plugin name and version. */
-								esc_attr( sprintf( _x( 'Update %s now', 'plugin' ), $name ) ),
-								esc_attr( $name ),
+								WP_Formatting_Functions::esc_attr( sprintf( _x( 'Update %s now', 'plugin' ), $name ) ),
+								WP_Formatting_Functions::esc_attr( $name ),
 								_x( 'Update Now', 'plugin' )
 							);
 						} else {
@@ -178,45 +178,45 @@ class WP_Admin_Plugin_Install_Functions {
 
 				case 'latest_installed':
 				case 'newer_installed':
-					if ( is_plugin_active( $status['file'] ) ) {
+					if ( WP_Admin_Plugin_Functions::is_plugin_active( $status['file'] ) ) {
 						$button = sprintf(
 							'<button type="button" class="button button-compact button-disabled" disabled="disabled">%s</button>',
 							_x( 'Active', 'plugin' )
 						);
-					} elseif ( current_user_can( 'activate_plugin', $status['file'] ) ) {
+					} elseif ( WP_Capabilities_Functions::current_user_can( 'activate_plugin', $status['file'] ) ) {
 						if ( $compatible_php && $compatible_wp && $all_plugin_dependencies_active ) {
 							$button_text = _x( 'Activate', 'plugin' );
 							/* translators: %s: Plugin name. */
 							$button_label = _x( 'Activate %s', 'plugin' );
-							$activate_url = add_query_arg(
+							$activate_url = WP_Functions_Functions::add_query_arg(
 								array(
 									'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $status['file'] ),
 									'action'   => 'activate',
 									'plugin'   => $status['file'],
 								),
-								network_admin_url( 'plugins.php' )
+								WP_Link_Template_Functions::network_admin_url( 'plugins.php' )
 							);
 
-							if ( is_network_admin() ) {
+							if ( WP_Load_Functions::is_network_admin() ) {
 								$button_text = _x( 'Network Activate', 'plugin' );
 								/* translators: %s: Plugin name. */
 								$button_label = _x( 'Network Activate %s', 'plugin' );
-								$activate_url = add_query_arg( array( 'networkwide' => 1 ), $activate_url );
+								$activate_url = WP_Functions_Functions::add_query_arg( array( 'networkwide' => 1 ), $activate_url );
 							}
 
 							$button = sprintf(
 								'<a href="%1$s" data-name="%2$s" data-slug="%3$s" data-plugin="%4$s" class="button button-compact button-primary activate-now" aria-label="%5$s" role="button">%6$s</a>',
-								esc_url( $activate_url ),
-								esc_attr( $name ),
-								esc_attr( $data->slug ),
-								esc_attr( $status['file'] ),
-								esc_attr( sprintf( $button_label, $name ) ),
+								WP_Formatting_Functions::esc_url( $activate_url ),
+								WP_Formatting_Functions::esc_attr( $name ),
+								WP_Formatting_Functions::esc_attr( $data->slug ),
+								WP_Formatting_Functions::esc_attr( $status['file'] ),
+								WP_Formatting_Functions::esc_attr( sprintf( $button_label, $name ) ),
 								$button_text
 							);
 						} else {
 							$button = sprintf(
 								'<button type="button" class="button button-compact button-disabled" disabled="disabled">%s</button>',
-								is_network_admin() ? _x( 'Network Activate', 'plugin' ) : _x( 'Activate', 'plugin' )
+								WP_Load_Functions::is_network_admin() ? _x( 'Network Activate', 'plugin' ) : _x( 'Activate', 'plugin' )
 							);
 						}
 					} else {
@@ -242,8 +242,8 @@ class WP_Admin_Plugin_Install_Functions {
 			$args->per_page ??= 24;
 		}
 
-		$args->locale     ??= get_user_locale();
-		$args->wp_version ??= substr( wp_get_wp_version(), 0, 3 ); // x.y
+		$args->locale     ??= WP_L10n_Functions::get_user_locale();
+		$args->wp_version ??= substr( WP_Functions_Functions::wp_get_wp_version(), 0, 3 ); // x.y
 
 		/**
 		 * Filters the WordPress.org Plugin Installation API arguments.
@@ -276,7 +276,7 @@ class WP_Admin_Plugin_Install_Functions {
 		if ( false === $res ) {
 
 			$url = 'http://api.wordpress.org/plugins/info/1.2/';
-			$url = add_query_arg(
+			$url = WP_Functions_Functions::add_query_arg(
 				array(
 					'action'  => $action,
 					'request' => $args,
@@ -285,20 +285,20 @@ class WP_Admin_Plugin_Install_Functions {
 			);
 
 			$http_url = $url;
-			$ssl      = wp_http_supports( array( 'ssl' ) );
+			$ssl      = WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) );
 			if ( $ssl ) {
-				$url = set_url_scheme( $url, 'https' );
+				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 
 			$http_args = array(
 				'timeout'    => 15,
-				'user-agent' => 'WordPress/' . wp_get_wp_version() . '; ' . home_url( '/' ),
+				'user-agent' => 'WordPress/' . WP_Functions_Functions::wp_get_wp_version() . '; ' . WP_Link_Template_Functions::home_url( '/' ),
 			);
-			$request   = wp_remote_get( $url, $http_args );
+			$request   = WP_HTTP_Functions::wp_remote_get( $url, $http_args );
 
-			if ( $ssl && is_wp_error( $request ) ) {
-				if ( ! wp_is_json_request() ) {
-					wp_trigger_error(
+			if ( $ssl && WP_Load_Functions::is_wp_error( $request ) ) {
+				if ( ! WP_Load_Functions::wp_is_json_request() ) {
+					WP_Functions_Functions::wp_trigger_error(
 						'plugins_api',
 						sprintf(
 							/* translators: %s: Support forums URL. */
@@ -309,10 +309,10 @@ class WP_Admin_Plugin_Install_Functions {
 					);
 				}
 
-				$request = wp_remote_get( $http_url, $http_args );
+				$request = WP_HTTP_Functions::wp_remote_get( $http_url, $http_args );
 			}
 
-			if ( is_wp_error( $request ) ) {
+			if ( WP_Load_Functions::is_wp_error( $request ) ) {
 				$res = new WP_Error(
 					'plugins_api_failed',
 					sprintf(
@@ -323,7 +323,7 @@ class WP_Admin_Plugin_Install_Functions {
 					$request->get_error_message()
 				);
 			} else {
-				$res = json_decode( wp_remote_retrieve_body( $request ), true );
+				$res = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $request ), true );
 				if ( is_array( $res ) ) {
 					// Object casting is required in order to match the info/1.0 format.
 					$res = (object) $res;
@@ -335,7 +335,7 @@ class WP_Admin_Plugin_Install_Functions {
 							__( 'An unexpected error occurred. Something may be wrong with WordPress.org or this server&#8217;s configuration. If you continue to have problems, please try the <a href="%s">support forums</a>.' ),
 							__( 'https://wordpress.org/support/forums/' )
 						),
-						wp_remote_retrieve_body( $request )
+						WP_HTTP_Functions::wp_remote_retrieve_body( $request )
 					);
 				}
 
@@ -343,7 +343,7 @@ class WP_Admin_Plugin_Install_Functions {
 					$res = new WP_Error( 'plugins_api_failed', $res->error );
 				}
 			}
-		} elseif ( ! is_wp_error( $res ) ) {
+		} elseif ( ! WP_Load_Functions::is_wp_error( $res ) ) {
 			$res->external = true;
 		}
 
@@ -361,7 +361,7 @@ class WP_Admin_Plugin_Install_Functions {
 
 	/** @see install_dashboard() */
 	public static function install_dashboard() {
-		display_plugins_table();
+		WP_Admin_Plugin_Install_Functions::display_plugins_table();
 		?>
 
 	<div class="plugins-popular-tags-wrapper">
@@ -369,26 +369,26 @@ class WP_Admin_Plugin_Install_Functions {
 	<p><?php _e( 'You may also browse based on the most popular tags in the Plugin Directory:' ); ?></p>
 	<?php
 
-		$api_tags = install_popular_tags();
+		$api_tags = WP_Admin_Plugin_Install_Functions::install_popular_tags();
 
 		echo '<p class="popular-tags">';
-		if ( is_wp_error( $api_tags ) ) {
+		if ( WP_Load_Functions::is_wp_error( $api_tags ) ) {
 			echo $api_tags->get_error_message();
 		} else {
 			// Set up the tags in a way which can be interpreted by wp_generate_tag_cloud().
 			$tags = array();
 			foreach ( (array) $api_tags as $tag ) {
-				$url                  = self_admin_url( 'plugin-install.php?tab=search&type=tag&s=' . urlencode( $tag['name'] ) );
+				$url                  = WP_Link_Template_Functions::self_admin_url( 'plugin-install.php?tab=search&type=tag&s=' . urlencode( $tag['name'] ) );
 				$data                 = array(
-					'link'  => esc_url( $url ),
+					'link'  => WP_Formatting_Functions::esc_url( $url ),
 					'name'  => $tag['name'],
 					'slug'  => $tag['slug'],
-					'id'    => sanitize_title_with_dashes( $tag['name'] ),
+					'id'    => WP_Formatting_Functions::sanitize_title_with_dashes( $tag['name'] ),
 					'count' => $tag['count'],
 				);
 				$tags[ $tag['name'] ] = (object) $data;
 			}
-			echo wp_generate_tag_cloud(
+			echo WP_Category_Template_Functions::wp_generate_tag_cloud(
 				$tags,
 				array(
 					/* translators: %s: Number of plugins. */
@@ -403,13 +403,13 @@ class WP_Admin_Plugin_Install_Functions {
 
 	/** @see install_search_form() */
 	public static function install_search_form( $deprecated = true ) {
-		$type = isset( $_REQUEST['type'] ) ? wp_unslash( $_REQUEST['type'] ) : 'term';
-		$term = isset( $_REQUEST['s'] ) ? urldecode( wp_unslash( $_REQUEST['s'] ) ) : '';
+		$type = isset( $_REQUEST['type'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['type'] ) : 'term';
+		$term = isset( $_REQUEST['s'] ) ? urldecode( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
 		?>
 	<form class="search-form search-plugins" method="get">
 		<input type="hidden" name="tab" value="search" />
 		<label for="search-plugins"><?php _e( 'Search Plugins' ); ?></label>
-		<input type="search" name="s" id="search-plugins" value="<?php echo esc_attr( $term ); ?>" class="wp-filter-search" />
+		<input type="search" name="s" id="search-plugins" value="<?php echo WP_Formatting_Functions::esc_attr( $term ); ?>" class="wp-filter-search" />
 		<label class="screen-reader-text" for="typeselector">
 			<?php
 				/* translators: Hidden accessibility text. */
@@ -417,11 +417,11 @@ class WP_Admin_Plugin_Install_Functions {
 				?>
 		</label>
 		<select name="type" id="typeselector">
-			<option value="term"<?php selected( 'term', $type ); ?>><?php _e( 'Keyword' ); ?></option>
-			<option value="author"<?php selected( 'author', $type ); ?>><?php _e( 'Author' ); ?></option>
-			<option value="tag"<?php selected( 'tag', $type ); ?>><?php _ex( 'Tag', 'Plugin Installer' ); ?></option>
+			<option value="term"<?php WP_General_Template_Functions::selected( 'term', $type ); ?>><?php _e( 'Keyword' ); ?></option>
+			<option value="author"<?php WP_General_Template_Functions::selected( 'author', $type ); ?>><?php _e( 'Author' ); ?></option>
+			<option value="tag"<?php WP_General_Template_Functions::selected( 'tag', $type ); ?>><?php _ex( 'Tag', 'Plugin Installer' ); ?></option>
 		</select>
-		<?php submit_button( __( 'Search Plugins' ), 'hide-if-js', false, false, array( 'id' => 'search-submit' ) ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( __( 'Search Plugins' ), 'hide-if-js', false, false, array( 'id' => 'search-submit' ) ); ?>
 	</form>
 	<?php
 	}
@@ -431,8 +431,8 @@ class WP_Admin_Plugin_Install_Functions {
 		?>
 <div class="upload-plugin">
 	<p class="install-help"><?php _e( 'If you have a plugin in a .zip format, you may install or update it by uploading it here.' ); ?></p>
-	<form method="post" enctype="multipart/form-data" class="wp-upload-form" action="<?php echo esc_url( self_admin_url( 'update.php?action=upload-plugin' ) ); ?>">
-		<?php wp_nonce_field( 'plugin-upload' ); ?>
+	<form method="post" enctype="multipart/form-data" class="wp-upload-form" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'update.php?action=upload-plugin' ) ); ?>">
+		<?php WP_Functions_Functions::wp_nonce_field( 'plugin-upload' ); ?>
 		<label class="screen-reader-text" for="pluginzip">
 			<?php
 				/* translators: Hidden accessibility text. */
@@ -440,7 +440,7 @@ class WP_Admin_Plugin_Install_Functions {
 				?>
 		</label>
 		<input type="file" id="pluginzip" name="pluginzip" accept=".zip" />
-		<?php submit_button( _x( 'Install Now', 'plugin' ), '', 'install-plugin-submit', false ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( _x( 'Install Now', 'plugin' ), '', 'install-plugin-submit', false ); ?>
 	</form>
 </div>
 	<?php
@@ -448,17 +448,17 @@ class WP_Admin_Plugin_Install_Functions {
 
 	/** @see install_plugins_favorites_form() */
 	public static function install_plugins_favorites_form() {
-		$user   = get_user_option( 'wporg_favorites' );
-		$action = 'save_wporg_username_' . get_current_user_id();
+		$user   = WP_User_Functions::get_user_option( 'wporg_favorites' );
+		$action = 'save_wporg_username_' . WP_User_Functions::get_current_user_id();
 		?>
 	<p><?php _e( 'If you have marked plugins as favorites on WordPress.org, you can browse them here.' ); ?></p>
 	<form method="get">
 		<input type="hidden" name="tab" value="favorites" />
 		<p class="favorites-username">
 			<label for="user"><?php _e( 'Your WordPress.org username:' ); ?></label>
-			<input type="search" id="user" name="user" value="<?php echo esc_attr( $user ); ?>" />
+			<input type="search" id="user" name="user" value="<?php echo WP_Formatting_Functions::esc_attr( $user ); ?>" />
 			<input type="submit" class="button" value="<?php esc_attr_e( 'Get Favorites' ); ?>" />
-			<input type="hidden" id="wporg-username-nonce" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $action ) ); ?>" />
+			<input type="hidden" id="wporg-username-nonce" name="_wpnonce" value="<?php echo WP_Formatting_Functions::esc_attr( wp_create_nonce( $action ) ); ?>" />
 		</p>
 	</form>
 	<?php
@@ -468,7 +468,7 @@ class WP_Admin_Plugin_Install_Functions {
 	public static function display_plugins_table() {
 		global $wp_list_table;
 
-		switch ( current_filter() ) {
+		switch ( WP_Plugin_Functions::current_filter() ) {
 			case 'install_plugins_beta':
 				printf(
 					/* translators: %s: URL to "Features as Plugins" page. */
@@ -483,7 +483,7 @@ class WP_Admin_Plugin_Install_Functions {
 				echo '<p>' . __( 'These suggestions are based on the plugins you and other users have installed.' ) . '</p>';
 				break;
 			case 'install_plugins_favorites':
-				if ( empty( $_GET['user'] ) && ! get_user_option( 'wporg_favorites' ) ) {
+				if ( empty( $_GET['user'] ) && ! WP_User_Functions::get_user_option( 'wporg_favorites' ) ) {
 					return;
 				}
 				break;
@@ -503,15 +503,15 @@ class WP_Admin_Plugin_Install_Functions {
 			return;
 		}
 
-		$api = plugins_api(
+		$api = WP_Admin_Plugin_Install_Functions::plugins_api(
 			'plugin_information',
 			array(
-				'slug' => wp_unslash( $_REQUEST['plugin'] ),
+				'slug' => WP_Formatting_Functions::wp_unslash( $_REQUEST['plugin'] ),
 			)
 		);
 
-		if ( is_wp_error( $api ) ) {
-			wp_die( $api );
+		if ( WP_Load_Functions::is_wp_error( $api ) ) {
+			WP_Functions_Functions::wp_die( $api );
 		}
 
 		$plugins_allowedtags = array(
@@ -559,24 +559,24 @@ class WP_Admin_Plugin_Install_Functions {
 
 		// Sanitize HTML.
 		foreach ( (array) $api->sections as $section_name => $content ) {
-			$api->sections[ $section_name ] = wp_kses( $content, $plugins_allowedtags );
+			$api->sections[ $section_name ] = WP_Kses_Functions::wp_kses( $content, $plugins_allowedtags );
 		}
 
 		foreach ( array( 'version', 'author', 'requires', 'tested', 'homepage', 'downloaded', 'slug' ) as $key ) {
 			if ( isset( $api->$key ) ) {
-				$api->$key = wp_kses( $api->$key, $plugins_allowedtags );
+				$api->$key = WP_Kses_Functions::wp_kses( $api->$key, $plugins_allowedtags );
 			}
 		}
 
-		$_tab = esc_attr( $tab );
+		$_tab = WP_Formatting_Functions::esc_attr( $tab );
 
 		// Default to the Description tab, Do not translate, API returns English.
-		$section = isset( $_REQUEST['section'] ) ? wp_unslash( $_REQUEST['section'] ) : 'description';
+		$section = isset( $_REQUEST['section'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['section'] ) : 'description';
 		if ( empty( $section ) || ! isset( $api->sections[ $section ] ) ) {
 			$section = array_key_first( (array) $api->sections );
 		}
 
-		iframe_header( __( 'Plugin Installation' ) );
+		WP_Admin_Template_Functions::iframe_header( __( 'Plugin Installation' ) );
 
 		$_with_banner = '';
 
@@ -587,11 +587,11 @@ class WP_Admin_Plugin_Install_Functions {
 			?>
 		<style>
 			#plugin-information-title.with-banner {
-				background-image: url( <?php echo esc_url( $low ); ?> );
+				background-image: url( <?php echo WP_Formatting_Functions::esc_url( $low ); ?> );
 			}
 			@media only screen and ( -webkit-min-device-pixel-ratio: 1.5 ) {
 				#plugin-information-title.with-banner {
-					background-image: url( <?php echo esc_url( $high ); ?> );
+					background-image: url( <?php echo WP_Formatting_Functions::esc_url( $high ); ?> );
 				}
 			}
 		</style>
@@ -614,14 +614,14 @@ class WP_Admin_Plugin_Install_Functions {
 			}
 
 			$class       = ( $section_name === $section ) ? ' class="current"' : '';
-			$href        = add_query_arg(
+			$href        = WP_Functions_Functions::add_query_arg(
 				array(
 					'tab'     => $tab,
 					'section' => $section_name,
 				)
 			);
-			$href        = esc_url( $href );
-			$san_section = esc_attr( $section_name );
+			$href        = WP_Formatting_Functions::esc_url( $href );
+			$san_section = WP_Formatting_Functions::esc_attr( $section_name );
 			echo "\t<a name='$san_section' href='$href' $class>$title</a>\n";
 		}
 
@@ -634,12 +634,12 @@ class WP_Admin_Plugin_Install_Functions {
 			<?php if ( ! empty( $api->version ) ) { ?>
 				<li><strong><?php _e( 'Version:' ); ?></strong> <?php echo $api->version; ?></li>
 			<?php } if ( ! empty( $api->author ) ) { ?>
-				<li><strong><?php _e( 'Author:' ); ?></strong> <?php echo links_add_target( $api->author, '_blank' ); ?></li>
+				<li><strong><?php _e( 'Author:' ); ?></strong> <?php echo WP_Formatting_Functions::links_add_target( $api->author, '_blank' ); ?></li>
 			<?php } if ( ! empty( $api->last_updated ) ) { ?>
 				<li><strong><?php _e( 'Last Updated:' ); ?></strong>
 					<?php
 						/* translators: %s: Human-readable time difference. */
-						printf( __( '%s ago' ), human_time_diff( strtotime( $api->last_updated ) ) );
+						printf( __( '%s ago' ), WP_Formatting_Functions::human_time_diff( strtotime( $api->last_updated ) ) );
 						?>
 				</li>
 			<?php } if ( ! empty( $api->requires ) ) { ?>
@@ -668,27 +668,27 @@ class WP_Admin_Plugin_Install_Functions {
 						printf(
 							/* translators: %s: Number of millions. */
 							_nx( '%s+ Million', '%s+ Million', $active_installs_millions, 'Active plugin installations' ),
-							number_format_i18n( $active_installs_millions )
+							WP_Functions_Functions::number_format_i18n( $active_installs_millions )
 						);
 					} elseif ( $api->active_installs < 10 ) {
 						_ex( 'Less Than 10', 'Active plugin installations' );
 					} else {
-						echo number_format_i18n( $api->active_installs ) . '+';
+						echo WP_Functions_Functions::number_format_i18n( $api->active_installs ) . '+';
 					}
 					?>
 				</li>
 			<?php } if ( ! empty( $api->slug ) && empty( $api->external ) ) { ?>
-				<li><a target="_blank" href="<?php echo esc_url( __( 'https://wordpress.org/plugins/' ) . $api->slug ); ?>/"><?php _e( 'WordPress.org Plugin Page &#187;' ); ?></a></li>
+				<li><a target="_blank" href="<?php echo WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/plugins/' ) . $api->slug ); ?>/"><?php _e( 'WordPress.org Plugin Page &#187;' ); ?></a></li>
 			<?php } if ( ! empty( $api->homepage ) ) { ?>
-				<li><a target="_blank" href="<?php echo esc_url( $api->homepage ); ?>"><?php _e( 'Plugin Homepage &#187;' ); ?></a></li>
+				<li><a target="_blank" href="<?php echo WP_Formatting_Functions::esc_url( $api->homepage ); ?>"><?php _e( 'Plugin Homepage &#187;' ); ?></a></li>
 			<?php } if ( ! empty( $api->donate_link ) && empty( $api->contributors ) ) { ?>
-				<li><a target="_blank" href="<?php echo esc_url( $api->donate_link ); ?>"><?php _e( 'Donate to this plugin &#187;' ); ?></a></li>
+				<li><a target="_blank" href="<?php echo WP_Formatting_Functions::esc_url( $api->donate_link ); ?>"><?php _e( 'Donate to this plugin &#187;' ); ?></a></li>
 			<?php } ?>
 		</ul>
 		<?php if ( ! empty( $api->rating ) ) { ?>
 			<h3><?php _e( 'Average Rating' ); ?></h3>
 			<?php
-				wp_star_rating(
+				WP_Admin_Template_Functions::wp_star_rating(
 					array(
 						'rating' => $api->rating,
 						'type'   => 'percent',
@@ -701,7 +701,7 @@ class WP_Admin_Plugin_Install_Functions {
 					printf(
 						/* translators: %s: Number of ratings. */
 						_n( '(based on %s rating)', '(based on %s ratings)', $api->num_ratings ),
-						number_format_i18n( $api->num_ratings )
+						WP_Functions_Functions::number_format_i18n( $api->num_ratings )
 					);
 					?>
 			</p>
@@ -716,7 +716,7 @@ class WP_Admin_Plugin_Install_Functions {
 				foreach ( $api->ratings as $key => $ratecount ) {
 					// Avoid div-by-zero.
 					$_rating    = $api->num_ratings ? ( $ratecount / $api->num_ratings ) : 0;
-					$aria_label = esc_attr(
+					$aria_label = WP_Formatting_Functions::esc_attr(
 						sprintf(
 							/* translators: 1: Number of stars (used to determine singular/plural), 2: Number of reviews. */
 							_n(
@@ -725,7 +725,7 @@ class WP_Admin_Plugin_Install_Functions {
 								$key
 							),
 							$key,
-							number_format_i18n( $ratecount )
+							WP_Functions_Functions::number_format_i18n( $ratecount )
 						)
 					);
 					?>
@@ -744,7 +744,7 @@ class WP_Admin_Plugin_Install_Functions {
 						<span class="counter-back">
 							<span class="counter-bar" style="width: <?php echo 92 * $_rating; ?>px;"></span>
 						</span>
-					<span class="counter-count" aria-hidden="true"><?php echo number_format_i18n( $ratecount ); ?></span>
+					<span class="counter-count" aria-hidden="true"><?php echo WP_Functions_Functions::number_format_i18n( $ratecount ); ?></span>
 				</div>
 				<?php
 				}
@@ -759,17 +759,17 @@ class WP_Admin_Plugin_Install_Functions {
 						if ( ! $contrib_name ) {
 							$contrib_name = $contrib_username;
 						}
-						$contrib_name = esc_html( $contrib_name );
+						$contrib_name = WP_Formatting_Functions::esc_html( $contrib_name );
 
-						$contrib_profile = esc_url( $contrib_details['profile'] );
-						$contrib_avatar  = esc_url( add_query_arg( 's', '36', $contrib_details['avatar'] ) );
+						$contrib_profile = WP_Formatting_Functions::esc_url( $contrib_details['profile'] );
+						$contrib_avatar  = WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 's', '36', $contrib_details['avatar'] ) );
 
 						echo "<li><a href='{$contrib_profile}' target='_blank'><img src='{$contrib_avatar}' width='18' height='18' alt='' />{$contrib_name}</a></li>";
 					}
 					?>
 			</ul>
 					<?php if ( ! empty( $api->donate_link ) ) { ?>
-				<a target="_blank" href="<?php echo esc_url( $api->donate_link ); ?>"><?php _e( 'Donate to this plugin &#187;' ); ?></a>
+				<a target="_blank" href="<?php echo WP_Formatting_Functions::esc_url( $api->donate_link ); ?>"><?php _e( 'Donate to this plugin &#187;' ); ?></a>
 			<?php } ?>
 				<?php } ?>
 	</div>
@@ -778,25 +778,25 @@ class WP_Admin_Plugin_Install_Functions {
 		$requires_php = $api->requires_php ?? null;
 		$requires_wp  = $api->requires ?? null;
 
-		$compatible_php = is_php_version_compatible( $requires_php );
-		$compatible_wp  = is_wp_version_compatible( $requires_wp );
-		$tested_wp      = ( empty( $api->tested ) || version_compare( get_bloginfo( 'version' ), $api->tested, '<=' ) );
+		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
+		$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requires_wp );
+		$tested_wp      = ( empty( $api->tested ) || version_compare( WP_General_Template_Functions::get_bloginfo( 'version' ), $api->tested, '<=' ) );
 
 		if ( ! $compatible_php ) {
 			$compatible_php_notice_message  = '<p>';
 			$compatible_php_notice_message .= __( '<strong>Error:</strong> This plugin <strong>requires a newer version of PHP</strong>.' );
 
-			if ( current_user_can( 'update_php' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 				$compatible_php_notice_message .= sprintf(
 					/* translators: %s: URL to Update PHP page. */
 					' ' . __( '<a href="%s" target="_blank">Click here to learn more about updating PHP</a>.' ),
-					esc_url( wp_get_update_php_url() )
-				) . wp_update_php_annotation( '</p><p><em>', '</em>', false );
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
+				) . WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>', false );
 			} else {
 				$compatible_php_notice_message .= '</p>';
 			}
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$compatible_php_notice_message,
 				array(
 					'type'               => 'error',
@@ -807,7 +807,7 @@ class WP_Admin_Plugin_Install_Functions {
 		}
 
 		if ( ! $tested_wp ) {
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				__( '<strong>Warning:</strong> This plugin <strong>has not been tested</strong> with your current version of WordPress.' ),
 				array(
 					'type'               => 'warning',
@@ -816,15 +816,15 @@ class WP_Admin_Plugin_Install_Functions {
 			);
 		} elseif ( ! $compatible_wp ) {
 			$compatible_wp_notice_message = __( '<strong>Error:</strong> This plugin <strong>requires a newer version of WordPress</strong>.' );
-			if ( current_user_can( 'update_core' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 				$compatible_wp_notice_message .= sprintf(
 					/* translators: %s: URL to WordPress Updates screen. */
 					' ' . __( '<a href="%s" target="_parent">Click here to update WordPress</a>.' ),
-					esc_url( self_admin_url( 'update-core.php' ) )
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'update-core.php' ) )
 				);
 			}
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$compatible_wp_notice_message,
 				array(
 					'type'               => 'error',
@@ -834,10 +834,10 @@ class WP_Admin_Plugin_Install_Functions {
 		}
 
 		foreach ( (array) $api->sections as $section_name => $content ) {
-			$content = links_add_base_url( $content, 'https://wordpress.org/plugins/' . $api->slug . '/' );
-			$content = links_add_target( $content, '_blank' );
+			$content = WP_Formatting_Functions::links_add_base_url( $content, 'https://wordpress.org/plugins/' . $api->slug . '/' );
+			$content = WP_Formatting_Functions::links_add_target( $content, '_blank' );
 
-			$san_section = esc_attr( $section_name );
+			$san_section = WP_Formatting_Functions::esc_attr( $section_name );
 
 			$display = ( $section_name === $section ) ? 'block' : 'none';
 
@@ -849,22 +849,22 @@ class WP_Admin_Plugin_Install_Functions {
 		echo "</div>\n";
 		echo "</div>\n"; // #plugin-information-scrollable
 		echo "<div id='$tab-footer'>\n";
-		if ( ! empty( $api->download_link ) && ( current_user_can( 'install_plugins' ) || current_user_can( 'update_plugins' ) ) ) {
-			$button = wp_get_plugin_action_button( $api->name, $api, $compatible_php, $compatible_wp );
+		if ( ! empty( $api->download_link ) && ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) || WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) ) {
+			$button = WP_Admin_Plugin_Install_Functions::wp_get_plugin_action_button( $api->name, $api, $compatible_php, $compatible_wp );
 			$button = str_replace( 'class="', 'class="right ', $button );
 
 			if ( ! str_contains( $button, _x( 'Activate', 'plugin' ) ) ) {
 				$button = str_replace( 'class="', 'id="plugin_install_from_iframe" class="', $button );
 			}
 
-			echo wp_kses_post( $button );
+			echo WP_Kses_Functions::wp_kses_post( $button );
 		}
 		echo "</div>\n";
 
-		wp_print_request_filesystem_credentials_modal();
-		wp_print_admin_notice_templates();
+		WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
+		WP_Admin_Update_Functions::wp_print_admin_notice_templates();
 
-		iframe_footer();
+		WP_Admin_Template_Functions::iframe_footer();
 		exit;
 	}
 

@@ -228,7 +228,7 @@ final class WP_Screen {
 		}
 
 		// For those pesky meta boxes.
-		if ( $hook_name && post_type_exists( $hook_name ) ) {
+		if ( $hook_name && WP_Post_Functions::post_type_exists( $hook_name ) ) {
 			$post_type = $id;
 			$id        = 'post'; // Changes later. Ends up being $base.
 		} else {
@@ -251,13 +251,13 @@ final class WP_Screen {
 				$in_admin = 'user';
 			}
 
-			$id = sanitize_key( $id );
+			$id = WP_Formatting_Functions::sanitize_key( $id );
 			if ( 'edit-comments' !== $id && 'edit-tags' !== $id && str_starts_with( $id, 'edit-' ) ) {
 				$maybe = substr( $id, 5 );
-				if ( taxonomy_exists( $maybe ) ) {
+				if ( WP_Taxonomy_Functions::taxonomy_exists( $maybe ) ) {
 					$id       = 'edit-tags';
 					$taxonomy = $maybe;
-				} elseif ( post_type_exists( $maybe ) ) {
+				} elseif ( WP_Post_Functions::post_type_exists( $maybe ) ) {
 					$id        = 'edit';
 					$post_type = $maybe;
 				}
@@ -287,16 +287,16 @@ final class WP_Screen {
 		// If this is the current screen, see if we can be more accurate for post types and taxonomies.
 		if ( ! $hook_name ) {
 			if ( isset( $_REQUEST['post_type'] ) ) {
-				$post_type = post_type_exists( $_REQUEST['post_type'] ) ? $_REQUEST['post_type'] : false;
+				$post_type = WP_Post_Functions::post_type_exists( $_REQUEST['post_type'] ) ? $_REQUEST['post_type'] : false;
 			}
 			if ( isset( $_REQUEST['taxonomy'] ) ) {
-				$taxonomy = taxonomy_exists( $_REQUEST['taxonomy'] ) ? $_REQUEST['taxonomy'] : false;
+				$taxonomy = WP_Taxonomy_Functions::taxonomy_exists( $_REQUEST['taxonomy'] ) ? $_REQUEST['taxonomy'] : false;
 			}
 
 			switch ( $base ) {
 				case 'post':
 					if ( isset( $_GET['post'] ) && isset( $_POST['post_ID'] ) && (int) $_GET['post'] !== (int) $_POST['post_ID'] ) {
-						wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
+						WP_Functions_Functions::wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
 					} elseif ( isset( $_GET['post'] ) ) {
 						$post_id = (int) $_GET['post'];
 					} elseif ( isset( $_POST['post_ID'] ) ) {
@@ -306,7 +306,7 @@ final class WP_Screen {
 					}
 
 					if ( $post_id ) {
-						$post = get_post( $post_id );
+						$post = WP_Post_Functions::get_post( $post_id );
 						if ( $post ) {
 							$post_type = $post->post_type;
 
@@ -314,14 +314,14 @@ final class WP_Screen {
 							$replace_editor = apply_filters( 'replace_editor', false, $post );
 
 							if ( ! $replace_editor ) {
-								$is_block_editor = use_block_editor_for_post( $post );
+								$is_block_editor = WP_Post_Functions::use_block_editor_for_post( $post );
 							}
 						}
 					}
 					break;
 				case 'edit-tags':
 				case 'term':
-					if ( null === $post_type && is_object_in_taxonomy( 'post', $taxonomy ? $taxonomy : 'post_tag' ) ) {
+					if ( null === $post_type && WP_Taxonomy_Functions::is_object_in_taxonomy( 'post', $taxonomy ? $taxonomy : 'post_tag' ) ) {
 						$post_type = 'post';
 					}
 					break;
@@ -339,7 +339,7 @@ final class WP_Screen {
 
 				// When creating a new post, use the default block editor support value for the post type.
 				if ( empty( $post_id ) ) {
-					$is_block_editor = use_block_editor_for_post_type( $post_type );
+					$is_block_editor = WP_Post_Functions::use_block_editor_for_post_type( $post_type );
 				}
 
 				$id = $post_type;
@@ -358,7 +358,7 @@ final class WP_Screen {
 				// The edit-tags ID does not contain the post type. Look for it in the request.
 				if ( null === $post_type ) {
 					$post_type = 'post';
-					if ( isset( $_REQUEST['post_type'] ) && post_type_exists( $_REQUEST['post_type'] ) ) {
+					if ( isset( $_REQUEST['post_type'] ) && WP_Post_Functions::post_type_exists( $_REQUEST['post_type'] ) ) {
 						$post_type = $_REQUEST['post_type'];
 					}
 				}
@@ -377,7 +377,7 @@ final class WP_Screen {
 
 		if ( isset( self::$_registry[ $id ] ) ) {
 			$screen = self::$_registry[ $id ];
-			if ( get_current_screen() === $screen ) {
+			if ( WP_Admin_Screen_Functions::get_current_screen() === $screen ) {
 				return $screen;
 			}
 		} else {
@@ -638,9 +638,9 @@ final class WP_Screen {
 			'callback' => false,
 			'priority' => 10,
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
-		$args['id'] = sanitize_html_class( $args['id'] );
+		$args['id'] = WP_Formatting_Functions::sanitize_html_class( $args['id'] );
 
 		// Ensure we have an ID and title.
 		if ( ! $args['id'] || ! $args['title'] ) {
@@ -763,7 +763,7 @@ final class WP_Screen {
 			'heading_pagination' => __( 'Items list navigation' ),
 			'heading_list'       => __( 'Items list' ),
 		);
-		$content  = wp_parse_args( $content, $defaults );
+		$content  = WP_Functions_Functions::wp_parse_args( $content, $defaults );
 
 		$this->_screen_reader_content = $content;
 	}
@@ -799,7 +799,7 @@ final class WP_Screen {
 		 * @param array     $old_compat_help Old contextual help.
 		 * @param WP_Screen $screen          Current WP_Screen instance.
 		 */
-		self::$_old_compat_help = apply_filters_deprecated(
+		self::$_old_compat_help = WP_Plugin_Functions::apply_filters_deprecated(
 			'contextual_help_list',
 			array( self::$_old_compat_help, $this ),
 			'3.3.0',
@@ -820,7 +820,7 @@ final class WP_Screen {
 		 * @param string    $screen_id Screen ID.
 		 * @param WP_Screen $screen    Current WP_Screen instance.
 		 */
-		$old_help = apply_filters_deprecated(
+		$old_help = WP_Plugin_Functions::apply_filters_deprecated(
 			'contextual_help',
 			array( $old_help, $this->id, $this ),
 			'3.3.0',
@@ -840,7 +840,7 @@ final class WP_Screen {
 			 *
 			 * @param string $old_help_default Default contextual help text.
 			 */
-			$default_help = apply_filters_deprecated(
+			$default_help = WP_Plugin_Functions::apply_filters_deprecated(
 				'default_contextual_help',
 				array( '' ),
 				'3.3.0',
@@ -872,7 +872,7 @@ final class WP_Screen {
 		?>
 		<div id="screen-meta" class="metabox-prefs">
 
-			<div id="contextual-help-wrap" class="<?php echo esc_attr( $help_class ); ?>" tabindex="-1" aria-label="<?php esc_attr_e( 'Contextual Help Tab' ); ?>">
+			<div id="contextual-help-wrap" class="<?php echo WP_Formatting_Functions::esc_attr( $help_class ); ?>" tabindex="-1" aria-label="<?php esc_attr_e( 'Contextual Help Tab' ); ?>">
 				<div id="contextual-help-back"></div>
 				<div id="contextual-help-columns">
 					<div class="contextual-help-tabs">
@@ -884,9 +884,9 @@ final class WP_Screen {
 							$panel_id = "tab-panel-{$tab['id']}";
 							?>
 
-							<li id="<?php echo esc_attr( $link_id ); ?>"<?php echo $class; ?>>
-								<a href="<?php echo esc_url( "#$panel_id" ); ?>" aria-controls="<?php echo esc_attr( $panel_id ); ?>">
-									<?php echo esc_html( $tab['title'] ); ?>
+							<li id="<?php echo WP_Formatting_Functions::esc_attr( $link_id ); ?>"<?php echo $class; ?>>
+								<a href="<?php echo WP_Formatting_Functions::esc_url( "#$panel_id" ); ?>" aria-controls="<?php echo WP_Formatting_Functions::esc_attr( $panel_id ); ?>">
+									<?php echo WP_Formatting_Functions::esc_html( $tab['title'] ); ?>
 								</a>
 							</li>
 							<?php
@@ -909,7 +909,7 @@ final class WP_Screen {
 							$panel_id = "tab-panel-{$tab['id']}";
 							?>
 
-							<div id="<?php echo esc_attr( $panel_id ); ?>" class="<?php echo $classes; ?>">
+							<div id="<?php echo WP_Formatting_Functions::esc_attr( $panel_id ); ?>" class="<?php echo $classes; ?>">
 								<?php
 								// Print tab content.
 								echo $tab['content'];
@@ -949,7 +949,7 @@ final class WP_Screen {
 		}
 
 		if ( $this->get_option( 'layout_columns' ) ) {
-			$this->columns = (int) get_user_option( "screen_layout_$this->id" );
+			$this->columns = (int) WP_User_Functions::get_user_option( "screen_layout_$this->id" );
 
 			$layout_columns = (int) $this->get_option( 'layout_columns', 'default' );
 			if ( ! $this->columns && $layout_columns ) {
@@ -1000,7 +1000,7 @@ final class WP_Screen {
 			return $this->_show_screen_options;
 		}
 
-		$columns = get_column_headers( $this );
+		$columns = WP_Admin_Screen_Functions::get_column_headers( $this );
 
 		$show_screen = ! empty( $wp_meta_boxes[ $this->id ] ) || $columns || $this->get_option( 'per_page' );
 
@@ -1015,7 +1015,7 @@ final class WP_Screen {
 
 		if ( 'post' === $this->base ) {
 			$additional_settings .= '<span class="editor-expand hidden">';
-			$additional_settings .= '<input type="checkbox" id="editor-expand-toggle"' . checked( get_user_setting( 'editor_expand', 'on' ), 'on', false ) . ' />';
+			$additional_settings .= '<input type="checkbox" id="editor-expand-toggle"' . WP_General_Template_Functions::checked( WP_Option_Functions::get_user_setting( 'editor_expand', 'on' ), 'on', false ) . ' />';
 			$additional_settings .= '<label for="editor-expand-toggle">' . __( 'Enable full-height editor and distraction-free functionality.' ) . '</label>';
 			$additional_settings .= '</span>';
 		}
@@ -1073,7 +1073,7 @@ final class WP_Screen {
 	 * }
 	 */
 	public function render_screen_options( $options = array() ) {
-		$options = wp_parse_args(
+		$options = WP_Functions_Functions::wp_parse_args(
 			$options,
 			array(
 				'wrap' => true,
@@ -1094,7 +1094,7 @@ final class WP_Screen {
 		// Don't output the form and nonce for the widgets accessibility mode links.
 		if ( 'widgets' !== $this->base ) {
 			$form_start = "\n<form id='adv-settings' method='post'>\n";
-			$form_end   = "\n" . wp_nonce_field( 'screen-options-nonce', 'screenoptionnonce', false, false ) . "\n</form>\n";
+			$form_end   = "\n" . WP_Functions_Functions::wp_nonce_field( 'screen-options-nonce', 'screenoptionnonce', false, false ) . "\n</form>\n";
 		}
 
 		echo $wrapper_start . $form_start;
@@ -1118,7 +1118,7 @@ final class WP_Screen {
 		$show_button = apply_filters( 'screen_options_show_submit', false, $this );
 
 		if ( $show_button ) {
-			submit_button( __( 'Apply' ), 'primary', 'screen-options-apply', true );
+			WP_Admin_Template_Functions::submit_button( __( 'Apply' ), 'primary', 'screen-options-apply', true );
 		}
 
 		echo $form_end . $wrapper_end;
@@ -1150,20 +1150,20 @@ final class WP_Screen {
 		<div class="metabox-prefs-container">
 		<?php
 
-		meta_box_prefs( $this );
+		WP_Admin_Screen_Functions::meta_box_prefs( $this );
 
-		if ( 'dashboard' === $this->id && has_action( 'welcome_panel' ) && current_user_can( 'edit_theme_options' ) ) {
+		if ( 'dashboard' === $this->id && WP_Plugin_Functions::has_action( 'welcome_panel' ) && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			if ( isset( $_GET['welcome'] ) ) {
 				$welcome_checked = empty( $_GET['welcome'] ) ? 0 : 1;
-				update_user_meta( get_current_user_id(), 'show_welcome_panel', $welcome_checked );
+				WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'show_welcome_panel', $welcome_checked );
 			} else {
-				$welcome_checked = (int) get_user_meta( get_current_user_id(), 'show_welcome_panel', true );
-				if ( 2 === $welcome_checked && wp_get_current_user()->user_email !== get_option( 'admin_email' ) ) {
+				$welcome_checked = (int) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'show_welcome_panel', true );
+				if ( 2 === $welcome_checked && wp_get_current_user()->user_email !== WP_Option_Functions::get_option( 'admin_email' ) ) {
 					$welcome_checked = false;
 				}
 			}
 			echo '<label for="wp_welcome_panel-hide">';
-			echo '<input type="checkbox" id="wp_welcome_panel-hide"' . checked( (bool) $welcome_checked, true, false ) . ' />';
+			echo '<input type="checkbox" id="wp_welcome_panel-hide"' . WP_General_Template_Functions::checked( (bool) $welcome_checked, true, false ) . ' />';
 			echo _x( 'Welcome', 'Welcome panel' ) . "</label>\n";
 		}
 		?>
@@ -1180,7 +1180,7 @@ final class WP_Screen {
 	 * @return string Meta box reordering option markup.
 	 */
 	private function get_meta_box_reordering_option() {
-		return '<input class="meta-box-reordering-toggle" name="meta-box-reordering" type="checkbox" id="meta-box-reordering" value="enabled"' . checked( wp_is_meta_box_reordering_enabled(), true, false ) . ' />'
+		return '<input class="meta-box-reordering-toggle" name="meta-box-reordering" type="checkbox" id="meta-box-reordering" value="enabled"' . WP_General_Template_Functions::checked( WP_Admin_Screen_Functions::wp_is_meta_box_reordering_enabled(), true, false ) . ' />'
 			. '<label for="meta-box-reordering">' . __( 'Allow screen elements to be rearranged' ) . '</label>';
 	}
 
@@ -1206,8 +1206,8 @@ final class WP_Screen {
 	 */
 	public function render_list_table_columns_preferences() {
 
-		$columns = get_column_headers( $this );
-		$hidden  = get_hidden_columns( $this );
+		$columns = WP_Admin_Screen_Functions::get_column_headers( $this );
+		$hidden  = WP_Admin_Screen_Functions::get_hidden_columns( $this );
 
 		if ( ! $columns ) {
 			return;
@@ -1235,11 +1235,11 @@ final class WP_Screen {
 			 * reader text. Make sure to strip tags from the Comments column
 			 * title and any other custom column title plugins might add.
 			 */
-			$title = wp_strip_all_tags( $title );
+			$title = WP_Formatting_Functions::wp_strip_all_tags( $title );
 
 			$id = "$column-hide";
 			echo '<label>';
-			echo '<input class="hide-column-tog" name="' . $id . '" type="checkbox" id="' . $id . '" value="' . $column . '"' . checked( ! in_array( $column, $hidden, true ), true, false ) . ' />';
+			echo '<input class="hide-column-tog" name="' . $id . '" type="checkbox" id="' . $id . '" value="' . $column . '"' . WP_General_Template_Functions::checked( ! in_array( $column, $hidden, true ), true, false ) . ' />';
 			echo "$title</label>\n";
 		}
 		?>
@@ -1265,12 +1265,12 @@ final class WP_Screen {
 		<legend class="screen-layout"><?php _e( 'Layout' ); ?></legend>
 		<?php for ( $i = 1; $i <= $num; ++$i ) : ?>
 			<label class="columns-prefs-<?php echo $i; ?>">
-			<input type='radio' name='screen_columns' value='<?php echo esc_attr( $i ); ?>' <?php checked( $screen_layout_columns, $i ); ?> />
+			<input type='radio' name='screen_columns' value='<?php echo WP_Formatting_Functions::esc_attr( $i ); ?>' <?php WP_General_Template_Functions::checked( $screen_layout_columns, $i ); ?> />
 			<?php
 				printf(
 					/* translators: %s: Number of columns on the page. */
 					_n( '%s column', '%s columns', $i ),
-					number_format_i18n( $i )
+					WP_Functions_Functions::number_format_i18n( $i )
 				);
 			?>
 			</label>
@@ -1299,7 +1299,7 @@ final class WP_Screen {
 			$option = str_replace( '-', '_', "{$this->id}_per_page" );
 		}
 
-		$per_page = (int) get_user_option( $option );
+		$per_page = (int) WP_User_Functions::get_user_option( $option );
 		if ( empty( $per_page ) || $per_page < 1 ) {
 			$per_page = $this->get_option( 'per_page', 'default' );
 			if ( ! $per_page ) {
@@ -1327,18 +1327,18 @@ final class WP_Screen {
 		}
 
 		// This needs a submit button.
-		add_filter( 'screen_options_show_submit', '__return_true' );
+		WP_Plugin_Functions::add_filter( 'screen_options_show_submit', '__return_true' );
 
 		?>
 		<fieldset class="screen-options">
 		<legend><?php _e( 'Pagination' ); ?></legend>
 			<?php if ( $per_page_label ) : ?>
-				<label for="<?php echo esc_attr( $option ); ?>"><?php echo $per_page_label; ?></label>
+				<label for="<?php echo WP_Formatting_Functions::esc_attr( $option ); ?>"><?php echo $per_page_label; ?></label>
 				<input type="number" step="1" min="1" max="999" class="screen-per-page small-text" name="wp_screen_options[value]"
-					id="<?php echo esc_attr( $option ); ?>"
-					value="<?php echo esc_attr( $per_page ); ?>" />
+					id="<?php echo WP_Formatting_Functions::esc_attr( $option ); ?>"
+					value="<?php echo WP_Formatting_Functions::esc_attr( $per_page ); ?>" />
 			<?php endif; ?>
-				<input type="hidden" name="wp_screen_options[option]" value="<?php echo esc_attr( $option ); ?>" />
+				<input type="hidden" name="wp_screen_options[option]" value="<?php echo WP_Formatting_Functions::esc_attr( $option ); ?>" />
 		</fieldset>
 		<?php
 	}
@@ -1353,14 +1353,14 @@ final class WP_Screen {
 	public function render_view_mode() {
 		global $mode;
 
-		$screen = get_current_screen();
+		$screen = WP_Admin_Screen_Functions::get_current_screen();
 
 		// Currently only enabled for posts and comments lists.
 		if ( 'edit' !== $screen->base && 'edit-comments' !== $screen->base ) {
 			return;
 		}
 
-		$view_mode_post_types = get_post_types( array( 'show_ui' => true ) );
+		$view_mode_post_types = WP_Post_Functions::get_post_types( array( 'show_ui' => true ) );
 
 		/**
 		 * Filters the post types that have different view mode options.
@@ -1377,20 +1377,20 @@ final class WP_Screen {
 		}
 
 		if ( ! isset( $mode ) ) {
-			$mode = get_user_setting( 'posts_list_mode', 'list' );
+			$mode = WP_Option_Functions::get_user_setting( 'posts_list_mode', 'list' );
 		}
 
 		// This needs a submit button.
-		add_filter( 'screen_options_show_submit', '__return_true' );
+		WP_Plugin_Functions::add_filter( 'screen_options_show_submit', '__return_true' );
 		?>
 		<fieldset class="metabox-prefs view-mode">
 			<legend><?php _e( 'View mode' ); ?></legend>
 			<label for="list-view-mode">
-				<input id="list-view-mode" type="radio" name="mode" value="list" <?php checked( 'list', $mode ); ?> />
+				<input id="list-view-mode" type="radio" name="mode" value="list" <?php WP_General_Template_Functions::checked( 'list', $mode ); ?> />
 				<?php _e( 'Compact view' ); ?>
 			</label>
 			<label for="excerpt-view-mode">
-				<input id="excerpt-view-mode" type="radio" name="mode" value="excerpt" <?php checked( 'excerpt', $mode ); ?> />
+				<input id="excerpt-view-mode" type="radio" name="mode" value="excerpt" <?php WP_General_Template_Functions::checked( 'excerpt', $mode ); ?> />
 				<?php _e( 'Extended view' ); ?>
 			</label>
 		</fieldset>

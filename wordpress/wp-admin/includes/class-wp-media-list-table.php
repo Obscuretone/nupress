@@ -72,7 +72,7 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @return bool Whether the user can upload files.
 	 */
 	public function ajax_user_can() {
-		return current_user_can( 'upload_files' );
+		return WP_Capabilities_Functions::current_user_can( 'upload_files' );
 	}
 
 	/**
@@ -97,7 +97,7 @@ class WP_Media_List_Table extends WP_List_Table {
 		 */
 		$not_in = array();
 
-		$crons = _get_cron_array();
+		$crons = WP_Cron_Functions::_get_cron_array();
 
 		if ( is_array( $crons ) ) {
 			foreach ( $crons as $cron ) {
@@ -119,7 +119,7 @@ class WP_Media_List_Table extends WP_List_Table {
 			$_REQUEST['post__not_in'] = $not_in;
 		}
 
-		list( $post_mime_types, $avail_post_mime_types ) = wp_edit_attachments_query( $_REQUEST );
+		list( $post_mime_types, $avail_post_mime_types ) = WP_Admin_Post_Functions::wp_edit_attachments_query( $_REQUEST );
 
 		$this->is_trash = isset( $_REQUEST['attachment-filter'] ) && 'trash' === $_REQUEST['attachment-filter'];
 
@@ -131,8 +131,8 @@ class WP_Media_List_Table extends WP_List_Table {
 			)
 		);
 		if ( $wp_query->posts ) {
-			update_post_thumbnail_cache( $wp_query );
-			update_post_parent_caches( $wp_query->posts );
+			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $wp_query );
+			WP_Post_Functions::update_post_parent_caches( $wp_query->posts );
 		}
 	}
 
@@ -154,25 +154,25 @@ class WP_Media_List_Table extends WP_List_Table {
 
 		$type_links['all'] = sprintf(
 			'<option value=""%s>%s</option>',
-			selected( $filter, true, false ),
+			WP_General_Template_Functions::selected( $filter, true, false ),
 			__( 'All media items' )
 		);
 
 		foreach ( $post_mime_types as $mime_type => $label ) {
-			if ( ! wp_match_mime_types( $mime_type, $avail_post_mime_types ) ) {
+			if ( ! WP_Post_Functions::wp_match_mime_types( $mime_type, $avail_post_mime_types ) ) {
 				continue;
 			}
 
-			$selected = selected(
+			$selected = WP_General_Template_Functions::selected(
 				$filter && str_starts_with( $filter, 'post_mime_type:' ) &&
-					wp_match_mime_types( $mime_type, str_replace( 'post_mime_type:', '', $filter ) ),
+					WP_Post_Functions::wp_match_mime_types( $mime_type, str_replace( 'post_mime_type:', '', $filter ) ),
 				true,
 				false
 			);
 
 			$type_links[ $mime_type ] = sprintf(
 				'<option value="post_mime_type:%s"%s>%s</option>',
-				esc_attr( $mime_type ),
+				WP_Formatting_Functions::esc_attr( $mime_type ),
 				$selected,
 				$label[0]
 			);
@@ -182,14 +182,14 @@ class WP_Media_List_Table extends WP_List_Table {
 
 		$type_links['mine'] = sprintf(
 			'<option value="mine"%s>%s</option>',
-			selected( 'mine' === $filter, true, false ),
+			WP_General_Template_Functions::selected( 'mine' === $filter, true, false ),
 			_x( 'Mine', 'media items' )
 		);
 
 		if ( $this->is_trash || ( defined( 'MEDIA_TRASH' ) && MEDIA_TRASH ) ) {
 			$type_links['trash'] = sprintf(
 				'<option value="trash"%s>%s</option>',
-				selected( 'trash' === $filter, true, false ),
+				WP_General_Template_Functions::selected( 'trash' === $filter, true, false ),
 				_x( 'Trash', 'attachment filter' )
 			);
 		}
@@ -242,12 +242,12 @@ class WP_Media_List_Table extends WP_List_Table {
 			/** This action is documented in wp-admin/includes/class-wp-posts-list-table.php */
 			do_action( 'restrict_manage_posts', $this->screen->post_type, $which );
 
-			submit_button( _x( 'Filter', 'verb' ), 'compact', 'filter_action', false, array( 'id' => 'post-query-submit' ) );
+			WP_Admin_Template_Functions::submit_button( _x( 'Filter', 'verb' ), 'compact', 'filter_action', false, array( 'id' => 'post-query-submit' ) );
 
 			if ( $this->is_trash && $this->has_items()
-				&& current_user_can( 'edit_others_posts' )
+				&& WP_Capabilities_Functions::current_user_can( 'edit_others_posts' )
 			) {
-				submit_button( __( 'Empty Trash' ), 'apply compact', 'delete_all', false );
+				WP_Admin_Template_Functions::submit_button( __( 'Empty Trash' ), 'apply compact', 'delete_all', false );
 			}
 			?>
 		</div>
@@ -277,7 +277,7 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @return bool Whether the list table has items to display.
 	 */
 	public function has_items() {
-		return have_posts();
+		return WP_Query_Functions::have_posts();
 	}
 
 	/**
@@ -350,7 +350,7 @@ class WP_Media_List_Table extends WP_List_Table {
 					esc_html_e( 'Search Media' );
 					?>
 					</label>
-					<input type="search" id="media-search-input" class="search" name="s" value="<?php _admin_search_query(); ?>">
+					<input type="search" id="media-search-input" class="search" name="s" value="<?php WP_Admin_Template_Functions::_admin_search_query(); ?>">
 					<input id="search-submit" type="submit" class="button button-compact" value="<?php esc_attr_e( 'Search Media' ); ?>">
 				</p>
 			</div>
@@ -368,8 +368,8 @@ class WP_Media_List_Table extends WP_List_Table {
 		$posts_columns['title']  = _x( 'File', 'column name' );
 		$posts_columns['author'] = __( 'Author' );
 
-		$taxonomies = get_taxonomies_for_attachments( 'objects' );
-		$taxonomies = wp_filter_object_list( $taxonomies, array( 'show_admin_column' => true ), 'and', 'name' );
+		$taxonomies = WP_Media_Functions::get_taxonomies_for_attachments( 'objects' );
+		$taxonomies = WP_Functions_Functions::wp_filter_object_list( $taxonomies, array( 'show_admin_column' => true ), 'and', 'name' );
 
 		/**
 		 * Filters the taxonomy columns for attachments in the Media list table.
@@ -391,14 +391,14 @@ class WP_Media_List_Table extends WP_List_Table {
 				$column_key = 'taxonomy-' . $taxonomy;
 			}
 
-			$posts_columns[ $column_key ] = get_taxonomy( $taxonomy )->labels->name;
+			$posts_columns[ $column_key ] = WP_Taxonomy_Functions::get_taxonomy( $taxonomy )->labels->name;
 		}
 
 		/* translators: Column name. */
 		if ( ! $this->detached ) {
 			$posts_columns['parent'] = _x( 'Uploaded to', 'column name' );
 
-			if ( post_type_supports( 'attachment', 'comments' ) && get_option( 'wp_attachment_pages_enabled' ) ) {
+			if ( WP_Post_Functions::post_type_supports( 'attachment', 'comments' ) && WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ) ) {
 				$posts_columns['comments'] = sprintf(
 					'<span class="vers comment-grey-bubble" title="%1$s" aria-hidden="true"></span><span class="screen-reader-text">%2$s</span>',
 					esc_attr__( 'Comments' ),
@@ -448,14 +448,14 @@ class WP_Media_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$post = $item;
 
-		if ( current_user_can( 'edit_post', $post->ID ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 			?>
 			<input type="checkbox" name="media[]" id="cb-select-<?php echo $post->ID; ?>" value="<?php echo $post->ID; ?>" />
 			<label for="cb-select-<?php echo $post->ID; ?>">
 				<span class="screen-reader-text">
 				<?php
 				/* translators: Hidden accessibility text. %s: Attachment title. */
-				printf( __( 'Select %s' ), _draft_or_post_title() );
+				printf( __( 'Select %s' ), WP_Admin_Template_Functions::_draft_or_post_title() );
 				?>
 				</span>
 			</label>
@@ -475,23 +475,23 @@ class WP_Media_List_Table extends WP_List_Table {
 
 		$attachment_id = $post->ID;
 
-		if ( has_post_thumbnail( $post ) ) {
-			$thumbnail_id = get_post_thumbnail_id( $post );
+		if ( WP_Post_Thumbnail_Template_Functions::has_post_thumbnail( $post ) ) {
+			$thumbnail_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post );
 
 			if ( ! empty( $thumbnail_id ) ) {
 				$attachment_id = $thumbnail_id;
 			}
 		}
 
-		$title      = _draft_or_post_title();
-		$thumb      = wp_get_attachment_image( $attachment_id, array( 60, 60 ), true, array( 'alt' => '' ) );
+		$title      = WP_Admin_Template_Functions::_draft_or_post_title();
+		$thumb      = WP_Media_Functions::wp_get_attachment_image( $attachment_id, array( 60, 60 ), true, array( 'alt' => '' ) );
 		$link_start = '';
 		$link_end   = '';
 
-		if ( current_user_can( 'edit_post', $post->ID ) && ! $this->is_trash ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) && ! $this->is_trash ) {
 			$link_start = sprintf(
 				'<a href="%s">',
-				get_edit_post_link( $post->ID ),
+				WP_Link_Template_Functions::get_edit_post_link( $post->ID ),
 			);
 			$link_end   = '</a>';
 		}
@@ -504,13 +504,13 @@ class WP_Media_List_Table extends WP_List_Table {
 
 			if ( $thumb ) :
 				?>
-				<span class="media-icon <?php echo sanitize_html_class( $mime . '-icon' ); ?>"><?php echo $thumb; ?></span>
+				<span class="media-icon <?php echo WP_Formatting_Functions::sanitize_html_class( $mime . '-icon' ); ?>"><?php echo $thumb; ?></span>
 				<?php
 			endif;
 
 			echo $title . $link_end;
 
-			_media_states( $post );
+			WP_Admin_Template_Functions::_media_states( $post );
 			?>
 		</strong>
 		<p class="filename">
@@ -521,8 +521,8 @@ class WP_Media_List_Table extends WP_List_Table {
 				?>
 			</span>
 			<?php
-			$file = get_attached_file( $post->ID );
-			echo esc_html( wp_basename( $file ) );
+			$file = WP_Post_Functions::get_attached_file( $post->ID );
+			echo WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_basename( $file ) );
 			?>
 		</p>
 		<?php
@@ -537,13 +537,13 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @param WP_Post $post The current WP_Post object.
 	 */
 	public function column_author( $post ) {
-		$author = get_the_author();
+		$author = WP_Author_Template_Functions::get_the_author();
 
 		if ( ! empty( $author ) ) {
 			printf(
 				'<a href="%s">%s</a>',
-				esc_url( add_query_arg( array( 'author' => get_the_author_meta( 'ID' ) ), 'upload.php' ) ),
-				esc_html( $author )
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( array( 'author' => WP_Author_Template_Functions::get_the_author_meta( 'ID' ) ), 'upload.php' ) ),
+				WP_Formatting_Functions::esc_html( $author )
 			);
 		} else {
 			echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . __( '(no author)' ) . '</span>';
@@ -559,9 +559,9 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @param WP_Post $post The current WP_Post object.
 	 */
 	public function column_desc( $post ) {
-		_deprecated_function( __METHOD__, '6.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.2.0' );
 
-		echo has_excerpt() ? $post->post_excerpt : '';
+		echo WP_Post_Template_Functions::has_excerpt() ? $post->post_excerpt : '';
 	}
 
 	/**
@@ -575,14 +575,14 @@ class WP_Media_List_Table extends WP_List_Table {
 		if ( '0000-00-00 00:00:00' === $post->post_date ) {
 			$h_time = __( 'Unpublished' );
 		} else {
-			$time      = get_post_timestamp( $post );
+			$time      = WP_General_Template_Functions::get_post_timestamp( $post );
 			$time_diff = time() - $time;
 
 			if ( $time && $time_diff > 0 && $time_diff < DAY_IN_SECONDS ) {
 				/* translators: %s: Human-readable time difference. */
-				$h_time = sprintf( __( '%s ago' ), human_time_diff( $time ) );
+				$h_time = sprintf( __( '%s ago' ), WP_Formatting_Functions::human_time_diff( $time ) );
 			} else {
-				$h_time = get_the_time( __( 'Y/m/d' ), $post );
+				$h_time = WP_General_Template_Functions::get_the_time( __( 'Y/m/d' ), $post );
 			}
 		}
 
@@ -606,28 +606,28 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @param WP_Post $post The current WP_Post object.
 	 */
 	public function column_parent( $post ) {
-		$user_can_edit = current_user_can( 'edit_post', $post->ID );
+		$user_can_edit = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 
 		if ( $post->post_parent > 0 ) {
-			$parent = get_post( $post->post_parent );
+			$parent = WP_Post_Functions::get_post( $post->post_parent );
 		} else {
 			$parent = false;
 		}
 
 		if ( $parent ) {
-			$title       = _draft_or_post_title( $post->post_parent );
-			$parent_type = get_post_type_object( $parent->post_type );
+			$title       = WP_Admin_Template_Functions::_draft_or_post_title( $post->post_parent );
+			$parent_type = WP_Post_Functions::get_post_type_object( $parent->post_type );
 
-			if ( $parent_type && $parent_type->show_ui && current_user_can( 'edit_post', $post->post_parent ) ) {
-				printf( '<strong><a href="%s">%s</a></strong>', get_edit_post_link( $post->post_parent ), $title );
-			} elseif ( $parent_type && current_user_can( 'read_post', $post->post_parent ) ) {
+			if ( $parent_type && $parent_type->show_ui && WP_Capabilities_Functions::current_user_can( 'edit_post', $post->post_parent ) ) {
+				printf( '<strong><a href="%s">%s</a></strong>', WP_Link_Template_Functions::get_edit_post_link( $post->post_parent ), $title );
+			} elseif ( $parent_type && WP_Capabilities_Functions::current_user_can( 'read_post', $post->post_parent ) ) {
 				printf( '<strong>%s</strong>', $title );
 			} else {
 				_e( '(Private post)' );
 			}
 
 			if ( $user_can_edit ) :
-				$detach_url = add_query_arg(
+				$detach_url = WP_Functions_Functions::add_query_arg(
 					array(
 						'parent_post_id' => $post->post_parent,
 						'media[]'        => $post->ID,
@@ -639,7 +639,7 @@ class WP_Media_List_Table extends WP_List_Table {
 					'<br /><a href="%s" class="hide-if-no-js detach-from-parent" aria-label="%s">%s</a>',
 					$detach_url,
 					/* translators: %s: Title of the post the attachment is attached to. */
-					esc_attr( sprintf( __( 'Detach from &#8220;%s&#8221;' ), $title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Detach from &#8220;%s&#8221;' ), $title ) ),
 					__( 'Detach' )
 				);
 			endif;
@@ -648,12 +648,12 @@ class WP_Media_List_Table extends WP_List_Table {
 			?>
 			<?php
 			if ( $user_can_edit ) {
-				$title = _draft_or_post_title( $post->post_parent );
+				$title = WP_Admin_Template_Functions::_draft_or_post_title( $post->post_parent );
 				printf(
 					'<br /><a href="#the-list" onclick="findPosts.open( \'media[]\', \'%s\' ); return false;" class="hide-if-no-js aria-button-if-js" aria-label="%s">%s</a>',
 					$post->ID,
 					/* translators: %s: Attachment title. */
-					esc_attr( sprintf( __( 'Attach &#8220;%s&#8221; to existing content' ), $title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Attach &#8220;%s&#8221; to existing content' ), $title ) ),
 					__( 'Attach' )
 				);
 			}
@@ -673,7 +673,7 @@ class WP_Media_List_Table extends WP_List_Table {
 		if ( isset( $this->comment_pending_count[ $post->ID ] ) ) {
 			$pending_comments = $this->comment_pending_count[ $post->ID ];
 		} else {
-			$pending_comments = get_pending_comments_num( $post->ID );
+			$pending_comments = WP_Admin_Comment_Functions::get_pending_comments_num( $post->ID );
 		}
 
 		$this->comments_bubble( $post->ID, $pending_comments );
@@ -705,7 +705,7 @@ class WP_Media_List_Table extends WP_List_Table {
 		}
 
 		if ( $taxonomy ) {
-			$terms = get_the_terms( $post->ID, $taxonomy );
+			$terms = WP_Category_Template_Functions::get_the_terms( $post->ID, $taxonomy );
 
 			if ( is_array( $terms ) ) {
 				$output = array();
@@ -717,14 +717,14 @@ class WP_Media_List_Table extends WP_List_Table {
 
 					$output[] = sprintf(
 						'<a href="%s">%s</a>',
-						esc_url( add_query_arg( $posts_in_term_qv, 'upload.php' ) ),
-						esc_html( sanitize_term_field( 'name', $t->name, $t->term_id, $taxonomy, 'display' ) )
+						WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $posts_in_term_qv, 'upload.php' ) ),
+						WP_Formatting_Functions::esc_html( WP_Taxonomy_Functions::sanitize_term_field( 'name', $t->name, $t->term_id, $taxonomy, 'display' ) )
 					);
 				}
 
-				echo implode( wp_get_list_item_separator(), $output );
+				echo implode( WP_L10n_Functions::wp_get_list_item_separator(), $output );
 			} else {
-				echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . get_taxonomy( $taxonomy )->labels->no_terms . '</span>';
+				echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . WP_Taxonomy_Functions::get_taxonomy( $taxonomy )->labels->no_terms . '</span>';
 			}
 
 			return;
@@ -754,15 +754,15 @@ class WP_Media_List_Table extends WP_List_Table {
 	public function display_rows() {
 		global $post, $wp_query;
 
-		$post_ids = wp_list_pluck( $wp_query->posts, 'ID' );
+		$post_ids = WP_Functions_Functions::wp_list_pluck( $wp_query->posts, 'ID' );
 		reset( $wp_query->posts );
 
-		$this->comment_pending_count = get_pending_comments_num( $post_ids );
+		$this->comment_pending_count = WP_Admin_Comment_Functions::get_pending_comments_num( $post_ids );
 
-		add_filter( 'the_title', 'esc_html' );
+		WP_Plugin_Functions::add_filter( 'the_title', 'esc_html' );
 
-		while ( have_posts() ) :
-			the_post();
+		while ( WP_Query_Functions::have_posts() ) :
+			WP_Query_Functions::the_post();
 
 			if ( $this->is_trash && 'trash' !== $post->post_status
 				|| ! $this->is_trash && 'trash' === $post->post_status
@@ -770,7 +770,7 @@ class WP_Media_List_Table extends WP_List_Table {
 				continue;
 			}
 
-			$post_owner = ( get_current_user_id() === (int) $post->post_author ) ? 'self' : 'other';
+			$post_owner = ( WP_User_Functions::get_current_user_id() === (int) $post->post_author ) ? 'self' : 'other';
 			?>
 			<tr id="post-<?php echo $post->ID; ?>" class="<?php echo trim( ' author-' . $post_owner . ' status-' . $post->post_status ); ?>">
 				<?php $this->single_row_columns( $post ); ?>
@@ -802,31 +802,31 @@ class WP_Media_List_Table extends WP_List_Table {
 	private function _get_row_actions( $post, $att_title ) {
 		$actions = array();
 
-		if ( ! $this->is_trash && current_user_can( 'edit_post', $post->ID ) ) {
+		if ( ! $this->is_trash && WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 			$actions['edit'] = sprintf(
 				'<a href="%s" aria-label="%s">%s</a>',
-				esc_url( get_edit_post_link( $post->ID ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_post_link( $post->ID ) ),
 				/* translators: %s: Attachment title. */
-				esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $att_title ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $att_title ) ),
 				__( 'Edit' )
 			);
 		}
 
-		if ( current_user_can( 'delete_post', $post->ID ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'delete_post', $post->ID ) ) {
 			if ( $this->is_trash ) {
 				$actions['untrash'] = sprintf(
 					'<a href="%s" class="submitdelete aria-button-if-js" aria-label="%s">%s</a>',
-					esc_url( wp_nonce_url( "post.php?action=untrash&amp;post=$post->ID", 'untrash-post_' . $post->ID ) ),
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( "post.php?action=untrash&amp;post=$post->ID", 'untrash-post_' . $post->ID ) ),
 					/* translators: %s: Attachment title. */
-					esc_attr( sprintf( __( 'Restore &#8220;%s&#8221; from the Trash' ), $att_title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Restore &#8220;%s&#8221; from the Trash' ), $att_title ) ),
 					__( 'Restore' )
 				);
 			} elseif ( EMPTY_TRASH_DAYS && MEDIA_TRASH ) {
 				$actions['trash'] = sprintf(
 					'<a href="%s" class="submitdelete aria-button-if-js" aria-label="%s">%s</a>',
-					esc_url( wp_nonce_url( "post.php?action=trash&amp;post=$post->ID", 'trash-post_' . $post->ID ) ),
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( "post.php?action=trash&amp;post=$post->ID", 'trash-post_' . $post->ID ) ),
 					/* translators: %s: Attachment title. */
-					esc_attr( sprintf( __( 'Move &#8220;%s&#8221; to the Trash' ), $att_title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Move &#8220;%s&#8221; to the Trash' ), $att_title ) ),
 					_x( 'Trash', 'verb' )
 				);
 			}
@@ -836,26 +836,26 @@ class WP_Media_List_Table extends WP_List_Table {
 
 				$actions['delete'] = sprintf(
 					'<a href="%s" class="submitdelete aria-button-if-js"%s aria-label="%s">%s</a>',
-					esc_url( wp_nonce_url( "post.php?action=delete&amp;post=$post->ID", 'delete-post_' . $post->ID ) ),
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( "post.php?action=delete&amp;post=$post->ID", 'delete-post_' . $post->ID ) ),
 					$show_confirmation,
 					/* translators: %s: Attachment title. */
-					esc_attr( sprintf( __( 'Delete &#8220;%s&#8221; permanently' ), $att_title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Delete &#8220;%s&#8221; permanently' ), $att_title ) ),
 					__( 'Delete Permanently' )
 				);
 			}
 		}
 
-		$attachment_url = wp_get_attachment_url( $post->ID );
+		$attachment_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
 
 		if ( ! $this->is_trash ) {
-			$permalink = get_permalink( $post->ID );
+			$permalink = WP_Link_Template_Functions::get_permalink( $post->ID );
 
 			if ( $permalink ) {
 				$actions['view'] = sprintf(
 					'<a href="%s" aria-label="%s" rel="bookmark">%s</a>',
-					esc_url( $permalink ),
+					WP_Formatting_Functions::esc_url( $permalink ),
 					/* translators: %s: Attachment title. */
-					esc_attr( sprintf( __( 'View &#8220;%s&#8221;' ), $att_title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'View &#8220;%s&#8221;' ), $att_title ) ),
 					__( 'View' )
 				);
 			}
@@ -863,9 +863,9 @@ class WP_Media_List_Table extends WP_List_Table {
 			if ( $attachment_url ) {
 				$actions['copy'] = sprintf(
 					'<span class="copy-to-clipboard-container"><button type="button" class="button-link copy-attachment-url media-library" data-clipboard-text="%s" aria-label="%s">%s</button><span class="success hidden" aria-hidden="true">%s</span></span>',
-					esc_url( $attachment_url ),
+					WP_Formatting_Functions::esc_url( $attachment_url ),
 					/* translators: %s: Attachment title. */
-					esc_attr( sprintf( __( 'Copy &#8220;%s&#8221; URL to clipboard' ), $att_title ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Copy &#8220;%s&#8221; URL to clipboard' ), $att_title ) ),
 					__( 'Copy URL' ),
 					__( 'Copied!' )
 				);
@@ -875,19 +875,19 @@ class WP_Media_List_Table extends WP_List_Table {
 		if ( $attachment_url ) {
 			$actions['download'] = sprintf(
 				'<a href="%s" aria-label="%s" download>%s</a>',
-				esc_url( $attachment_url ),
+				WP_Formatting_Functions::esc_url( $attachment_url ),
 				/* translators: %s: Attachment title. */
-				esc_attr( sprintf( __( 'Download &#8220;%s&#8221;' ), $att_title ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Download &#8220;%s&#8221;' ), $att_title ) ),
 				__( 'Download file' )
 			);
 		}
 
-		if ( $this->detached && current_user_can( 'edit_post', $post->ID ) ) {
+		if ( $this->detached && WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 			$actions['attach'] = sprintf(
 				'<a href="#the-list" onclick="findPosts.open( \'media[]\', \'%s\' ); return false;" class="hide-if-no-js aria-button-if-js" aria-label="%s">%s</a>',
 				$post->ID,
 				/* translators: %s: Attachment title. */
-				esc_attr( sprintf( __( 'Attach &#8220;%s&#8221; to existing content' ), $att_title ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Attach &#8220;%s&#8221; to existing content' ), $att_title ) ),
 				__( 'Attach' )
 			);
 		}
@@ -927,7 +927,7 @@ class WP_Media_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$post = $item;
 
-		$att_title = _draft_or_post_title();
+		$att_title = WP_Admin_Template_Functions::_draft_or_post_title();
 		$actions   = $this->_get_row_actions( $post, $att_title );
 
 		return $this->row_actions( $actions );
@@ -946,8 +946,8 @@ class WP_Media_List_Table extends WP_List_Table {
 	 */
 	protected function get_primary_column_aria_label( $post ) {
 		// The title may contain HTML. The printed aria-label uses esc_attr() later.
-		$attachment_title = html_entity_decode( _draft_or_post_title( $post ), ENT_QUOTES, get_bloginfo( 'charset' ) );
-		$attachment_title = wp_strip_all_tags( $attachment_title );
+		$attachment_title = html_entity_decode( WP_Admin_Template_Functions::_draft_or_post_title( $post ), ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$attachment_title = WP_Formatting_Functions::wp_strip_all_tags( $attachment_title );
 
 		return $attachment_title;
 	}

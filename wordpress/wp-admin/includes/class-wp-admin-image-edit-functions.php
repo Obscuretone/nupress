@@ -14,9 +14,9 @@ class WP_Admin_Image_Edit_Functions {
 
 	/** @see _crop_image_resource() */
 	public static function _crop_image_resource( $img, $x, $y, $w, $h ) {
-		$dst = wp_imagecreatetruecolor( $w, $h );
+		$dst = WP_Media_Functions::wp_imagecreatetruecolor( $w, $h );
 
-		if ( is_gd_image( $dst ) ) {
+		if ( WP_Media_Functions::is_gd_image( $dst ) ) {
 			if ( imagecopy( $dst, $img, 0, 0, $x, $y, $w, $h ) ) {
 				if ( PHP_VERSION_ID < 80000 ) { // imagedestroy() has no effect as of PHP 8.0.
 					imagedestroy( $img );
@@ -31,19 +31,19 @@ class WP_Admin_Image_Edit_Functions {
 
 	/** @see stream_preview_image() */
 	public static function stream_preview_image( $post_id ) {
-		$post = get_post( $post_id );
+		$post = WP_Post_Functions::get_post( $post_id );
 
-		wp_raise_memory_limit( 'admin' );
+		WP_Functions_Functions::wp_raise_memory_limit( 'admin' );
 
-		$img = wp_get_image_editor( _load_image_to_edit_path( $post_id ) );
+		$img = WP_Media_Functions::wp_get_image_editor( WP_Admin_Image_Functions::_load_image_to_edit_path( $post_id ) );
 
-		if ( is_wp_error( $img ) ) {
+		if ( WP_Load_Functions::is_wp_error( $img ) ) {
 			return false;
 		}
 
-		$changes = ! empty( $_REQUEST['history'] ) ? json_decode( wp_unslash( $_REQUEST['history'] ) ) : null;
+		$changes = ! empty( $_REQUEST['history'] ) ? json_decode( WP_Formatting_Functions::wp_unslash( $_REQUEST['history'] ) ) : null;
 		if ( $changes ) {
-			$img = image_edit_apply_changes( $img, $changes );
+			$img = WP_Admin_Image_Edit_Functions::image_edit_apply_changes( $img, $changes );
 		}
 
 		// Scale the image.
@@ -51,22 +51,22 @@ class WP_Admin_Image_Edit_Functions {
 		$w    = $size['width'];
 		$h    = $size['height'];
 
-		$ratio = _image_get_preview_ratio( $w, $h );
+		$ratio = WP_Admin_Image_Edit_Functions::_image_get_preview_ratio( $w, $h );
 		$w2    = max( 1, $w * $ratio );
 		$h2    = max( 1, $h * $ratio );
 
-		if ( is_wp_error( $img->resize( $w2, $h2 ) ) ) {
+		if ( WP_Load_Functions::is_wp_error( $img->resize( $w2, $h2 ) ) ) {
 			return false;
 		}
 
-		return wp_stream_image( $img, $post->post_mime_type, $post_id );
+		return WP_Admin_Image_Edit_Functions::wp_stream_image( $img, $post->post_mime_type, $post_id );
 	}
 
 	/** @see wp_restore_image() */
 	public static function wp_restore_image( $post_id ) {
-		$meta             = wp_get_attachment_metadata( $post_id );
-		$file             = get_attached_file( $post_id );
-		$backup_sizes     = get_post_meta( $post_id, '_wp_attachment_backup_sizes', true );
+		$meta             = WP_Post_Functions::wp_get_attachment_metadata( $post_id );
+		$file             = WP_Post_Functions::get_attached_file( $post_id );
+		$backup_sizes     = WP_Post_Functions::get_post_meta( $post_id, '_wp_attachment_backup_sizes', true );
 		$old_backup_sizes = $backup_sizes;
 		$restored         = false;
 		$msg              = new stdClass();
@@ -80,7 +80,7 @@ class WP_Admin_Image_Edit_Functions {
 
 		$parts         = pathinfo( $file );
 		$suffix        = time() . rand( 100, 999 );
-		$default_sizes = get_intermediate_image_sizes();
+		$default_sizes = WP_Media_Functions::get_intermediate_image_sizes();
 
 		if ( isset( $backup_sizes['full-orig'] ) && is_array( $backup_sizes['full-orig'] ) ) {
 			$data = $backup_sizes['full-orig'];
@@ -89,7 +89,7 @@ class WP_Admin_Image_Edit_Functions {
 				if ( defined( 'IMAGE_EDIT_OVERWRITE' ) && IMAGE_EDIT_OVERWRITE ) {
 					// Delete only if it's an edited image.
 					if ( preg_match( '/-e[0-9]{13}\./', $parts['basename'] ) ) {
-						wp_delete_file( $file );
+						WP_Functions_Functions::wp_delete_file( $file );
 					}
 				} elseif ( isset( $meta['width'], $meta['height'] ) ) {
 					$backup_sizes[ "full-$suffix" ] = array(
@@ -101,10 +101,10 @@ class WP_Admin_Image_Edit_Functions {
 				}
 			}
 
-			$restored_file = path_join( $parts['dirname'], $data['file'] );
-			$restored      = update_attached_file( $post_id, $restored_file );
+			$restored_file = WP_Functions_Functions::path_join( $parts['dirname'], $data['file'] );
+			$restored      = WP_Post_Functions::update_attached_file( $post_id, $restored_file );
 
-			$meta['file']   = _wp_relative_upload_path( $restored_file );
+			$meta['file']   = WP_Post_Functions::_wp_relative_upload_path( $restored_file );
 			$meta['width']  = $data['width'];
 			$meta['height'] = $data['height'];
 			if ( isset( $data['filesize'] ) ) {
@@ -125,8 +125,8 @@ class WP_Admin_Image_Edit_Functions {
 					if ( defined( 'IMAGE_EDIT_OVERWRITE' ) && IMAGE_EDIT_OVERWRITE ) {
 						// Delete only if it's an edited image.
 						if ( preg_match( '/-e[0-9]{13}-/', $meta['sizes'][ $default_size ]['file'] ) ) {
-							$delete_file = path_join( $parts['dirname'], $meta['sizes'][ $default_size ]['file'] );
-							wp_delete_file( $delete_file );
+							$delete_file = WP_Functions_Functions::path_join( $parts['dirname'], $meta['sizes'][ $default_size ]['file'] );
+							WP_Functions_Functions::wp_delete_file( $delete_file );
 						}
 					} else {
 						$backup_sizes[ "$default_size-{$suffix}" ] = $meta['sizes'][ $default_size ];
@@ -139,8 +139,8 @@ class WP_Admin_Image_Edit_Functions {
 			}
 		}
 
-		if ( ! wp_update_attachment_metadata( $post_id, $meta )
-			|| ( $old_backup_sizes !== $backup_sizes && ! update_post_meta( $post_id, '_wp_attachment_backup_sizes', $backup_sizes ) )
+		if ( ! WP_Post_Functions::wp_update_attachment_metadata( $post_id, $meta )
+			|| ( $old_backup_sizes !== $backup_sizes && ! WP_Post_Functions::update_post_meta( $post_id, '_wp_attachment_backup_sizes', $backup_sizes ) )
 		) {
 			$msg->error = __( 'Cannot save image metadata.' );
 			return $msg;
@@ -152,7 +152,7 @@ class WP_Admin_Image_Edit_Functions {
 			$msg->msg = __( 'Image restored successfully.' );
 
 			if ( defined( 'IMAGE_EDIT_OVERWRITE' ) && IMAGE_EDIT_OVERWRITE ) {
-				delete_post_meta( $post_id, '_wp_attachment_backup_sizes' );
+				WP_Post_Functions::delete_post_meta( $post_id, '_wp_attachment_backup_sizes' );
 			}
 		}
 
@@ -161,19 +161,19 @@ class WP_Admin_Image_Edit_Functions {
 
 	/** @see wp_save_image() */
 	public static function wp_save_image( $post_id ) {
-		$_wp_additional_image_sizes = wp_get_additional_image_sizes();
+		$_wp_additional_image_sizes = WP_Media_Functions::wp_get_additional_image_sizes();
 
 		$return  = new stdClass();
 		$success = false;
 		$delete  = false;
 		$scaled  = false;
 		$nocrop  = false;
-		$post    = get_post( $post_id );
+		$post    = WP_Post_Functions::get_post( $post_id );
 
-		$img = wp_get_image_editor( _load_image_to_edit_path( $post_id, 'full' ) );
+		$img = WP_Media_Functions::wp_get_image_editor( WP_Admin_Image_Functions::_load_image_to_edit_path( $post_id, 'full' ) );
 
-		if ( is_wp_error( $img ) ) {
-			$return->error = esc_js( __( 'Unable to create new image.' ) );
+		if ( WP_Load_Functions::is_wp_error( $img ) ) {
+			$return->error = WP_Formatting_Functions::esc_js( __( 'Unable to create new image.' ) );
 			return $return;
 		}
 
@@ -191,7 +191,7 @@ class WP_Admin_Image_Edit_Functions {
 			$original_height = $size['height'];
 
 			if ( $full_width > $original_width || $full_height > $original_height ) {
-				$return->error = esc_js( __( 'Images cannot be scaled to a size larger than the original.' ) );
+				$return->error = WP_Formatting_Functions::esc_js( __( 'Images cannot be scaled to a size larger than the original.' ) );
 				return $return;
 			}
 
@@ -206,25 +206,25 @@ class WP_Admin_Image_Edit_Functions {
 				}
 
 				if ( ! $scaled ) {
-					$return->error = esc_js( __( 'Error while saving the scaled image. Please reload the page and try again.' ) );
+					$return->error = WP_Formatting_Functions::esc_js( __( 'Error while saving the scaled image. Please reload the page and try again.' ) );
 					return $return;
 				}
 			}
 		} elseif ( ! empty( $_REQUEST['history'] ) ) {
-			$changes = json_decode( wp_unslash( $_REQUEST['history'] ) );
+			$changes = json_decode( WP_Formatting_Functions::wp_unslash( $_REQUEST['history'] ) );
 			if ( $changes ) {
-				$img = image_edit_apply_changes( $img, $changes );
+				$img = WP_Admin_Image_Edit_Functions::image_edit_apply_changes( $img, $changes );
 			}
 		} else {
-			$return->error = esc_js( __( 'Nothing to save, the image has not changed.' ) );
+			$return->error = WP_Formatting_Functions::esc_js( __( 'Nothing to save, the image has not changed.' ) );
 			return $return;
 		}
 
-		$meta         = wp_get_attachment_metadata( $post_id );
-		$backup_sizes = get_post_meta( $post->ID, '_wp_attachment_backup_sizes', true );
+		$meta         = WP_Post_Functions::wp_get_attachment_metadata( $post_id );
+		$backup_sizes = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_backup_sizes', true );
 
 		if ( ! is_array( $meta ) ) {
-			$return->error = esc_js( __( 'Image data does not exist. Please re-upload the image.' ) );
+			$return->error = WP_Formatting_Functions::esc_js( __( 'Image data does not exist. Please re-upload the image.' ) );
 			return $return;
 		}
 
@@ -235,7 +235,7 @@ class WP_Admin_Image_Edit_Functions {
 		}
 
 		// Generate new filename.
-		$path = get_attached_file( $post_id );
+		$path = WP_Post_Functions::get_attached_file( $post_id );
 
 		$basename = pathinfo( $path, PATHINFO_BASENAME );
 		$dirname  = pathinfo( $path, PATHINFO_DIRNAME );
@@ -267,10 +267,10 @@ class WP_Admin_Image_Edit_Functions {
 			}
 		}
 
-		$saved_image = wp_save_image_file( $new_path, $img, $post->post_mime_type, $post_id );
+		$saved_image = WP_Admin_Image_Edit_Functions::wp_save_image_file( $new_path, $img, $post->post_mime_type, $post_id );
 		// Save the full-size file, also needed to create sub-sizes.
 		if ( ! $saved_image ) {
-			$return->error = esc_js( __( 'Unable to save the image.' ) );
+			$return->error = WP_Formatting_Functions::esc_js( __( 'Unable to save the image.' ) );
 			return $return;
 		}
 
@@ -296,9 +296,9 @@ class WP_Admin_Image_Edit_Functions {
 				);
 			}
 
-			$success = ( $path === $new_path ) || update_attached_file( $post_id, $new_path );
+			$success = ( $path === $new_path ) || WP_Post_Functions::update_attached_file( $post_id, $new_path );
 
-			$meta['file'] = _wp_relative_upload_path( $new_path );
+			$meta['file'] = WP_Post_Functions::_wp_relative_upload_path( $new_path );
 
 			$size             = $img->get_size();
 			$meta['width']    = $size['width'];
@@ -306,7 +306,7 @@ class WP_Admin_Image_Edit_Functions {
 			$meta['filesize'] = $saved_image['filesize'];
 
 			if ( $success && ( 'nothumb' === $target || 'all' === $target ) ) {
-				$sizes = get_intermediate_image_sizes();
+				$sizes = WP_Media_Functions::get_intermediate_image_sizes();
 
 				if ( $edit_thumbnails_separately && 'nothumb' === $target ) {
 					$sizes = array_diff( $sizes, array( 'thumbnail' ) );
@@ -331,8 +331,8 @@ class WP_Admin_Image_Edit_Functions {
 		if ( defined( 'IMAGE_EDIT_OVERWRITE' ) && IMAGE_EDIT_OVERWRITE && ! empty( $meta['sizes'] ) ) {
 			foreach ( $meta['sizes'] as $size ) {
 				if ( ! empty( $size['file'] ) && preg_match( '/-e[0-9]{13}-/', $size['file'] ) ) {
-					$delete_file = path_join( $dirname, $size['file'] );
-					wp_delete_file( $delete_file );
+					$delete_file = WP_Functions_Functions::path_join( $dirname, $size['file'] );
+					WP_Functions_Functions::wp_delete_file( $delete_file );
 				}
 			}
 		}
@@ -364,9 +364,9 @@ class WP_Admin_Image_Edit_Functions {
 					$height = (int) $_wp_additional_image_sizes[ $size ]['height'];
 					$crop   = ( $nocrop ) ? false : $_wp_additional_image_sizes[ $size ]['crop'];
 				} else {
-					$height = get_option( "{$size}_size_h" );
-					$width  = get_option( "{$size}_size_w" );
-					$crop   = ( $nocrop ) ? false : get_option( "{$size}_crop" );
+					$height = WP_Option_Functions::get_option( "{$size}_size_h" );
+					$width  = WP_Option_Functions::get_option( "{$size}_size_w" );
+					$crop   = ( $nocrop ) ? false : WP_Option_Functions::get_option( "{$size}_crop" );
 				}
 
 				$_sizes[ $size ] = array(
@@ -382,21 +382,21 @@ class WP_Admin_Image_Edit_Functions {
 		unset( $img );
 
 		if ( $success ) {
-			wp_update_attachment_metadata( $post_id, $meta );
-			update_post_meta( $post_id, '_wp_attachment_backup_sizes', $backup_sizes );
+			WP_Post_Functions::wp_update_attachment_metadata( $post_id, $meta );
+			WP_Post_Functions::update_post_meta( $post_id, '_wp_attachment_backup_sizes', $backup_sizes );
 
 			if ( 'thumbnail' === $target || 'all' === $target || 'full' === $target ) {
 				// Check if it's an image edit from attachment edit screen.
 				if ( ! empty( $_REQUEST['context'] ) && 'edit-attachment' === $_REQUEST['context'] ) {
-					$thumb_url = wp_get_attachment_image_src( $post_id, array( 900, 600 ), true );
+					$thumb_url = WP_Media_Functions::wp_get_attachment_image_src( $post_id, array( 900, 600 ), true );
 
 					$return->thumbnail = $thumb_url[0];
 				} else {
-					$file_url = wp_get_attachment_url( $post_id );
+					$file_url = WP_Post_Functions::wp_get_attachment_url( $post_id );
 
 					if ( ! empty( $meta['sizes']['thumbnail'] ) ) {
 						$thumb             = $meta['sizes']['thumbnail'];
-						$return->thumbnail = path_join( dirname( $file_url ), $thumb['file'] );
+						$return->thumbnail = WP_Functions_Functions::path_join( dirname( $file_url ), $thumb['file'] );
 					} else {
 						$return->thumbnail = "$file_url?w=128&h=128";
 					}
@@ -407,10 +407,10 @@ class WP_Admin_Image_Edit_Functions {
 		}
 
 		if ( $delete ) {
-			wp_delete_file( $new_path );
+			WP_Functions_Functions::wp_delete_file( $new_path );
 		}
 
-		$return->msg = esc_js( __( 'Image saved' ) );
+		$return->msg = WP_Formatting_Functions::esc_js( __( 'Image saved' ) );
 
 		return $return;
 	}
@@ -418,8 +418,8 @@ class WP_Admin_Image_Edit_Functions {
 	/** @see wp_image_editor() */
 	public static function wp_image_editor( $post_id, $msg = false ) {
 		$nonce     = wp_create_nonce( "image_editor-$post_id" );
-		$meta      = wp_get_attachment_metadata( $post_id );
-		$thumb     = image_get_intermediate_size( $post_id, 'thumbnail' );
+		$meta      = WP_Post_Functions::wp_get_attachment_metadata( $post_id );
+		$thumb     = WP_Media_Functions::image_get_intermediate_size( $post_id, 'thumbnail' );
 		$sub_sizes = isset( $meta['sizes'] ) && is_array( $meta['sizes'] );
 		$note      = '';
 
@@ -431,11 +431,11 @@ class WP_Admin_Image_Edit_Functions {
 
 		$sizer = $big > 600 ? 600 / $big : 1;
 
-		$backup_sizes = get_post_meta( $post_id, '_wp_attachment_backup_sizes', true );
+		$backup_sizes = WP_Post_Functions::get_post_meta( $post_id, '_wp_attachment_backup_sizes', true );
 		$can_restore  = false;
 
 		if ( ! empty( $backup_sizes ) && isset( $backup_sizes['full-orig'], $meta['file'] ) ) {
-			$can_restore = wp_basename( $meta['file'] ) !== $backup_sizes['full-orig']['file'];
+			$can_restore = WP_Formatting_Functions::wp_basename( $meta['file'] ) !== $backup_sizes['full-orig']['file'];
 		}
 
 		if ( $msg ) {
@@ -468,9 +468,9 @@ class WP_Admin_Image_Edit_Functions {
 				<div id="imgedit-rotate-menu" class="imgedit-popup-menu">
 			<?php
 				// On some setups GD library does not provide imagerotate() - Ticket #11536.
-				if ( wp_image_editor_supports(
+				if ( WP_Media_Functions::wp_image_editor_supports(
 					array(
-						'mime_type' => get_post_mime_type( $post_id ),
+						'mime_type' => WP_Post_Functions::get_post_mime_type( $post_id ),
 						'methods'   => array( 'rotate' ),
 					)
 				) ) {
@@ -516,7 +516,7 @@ class WP_Admin_Image_Edit_Functions {
 			<div id="imgedit-crop-<?php echo $post_id; ?>" class="imgedit-crop-wrap">
 			<div class="imgedit-crop-grid"></div>
 			<img id="image-preview-<?php echo $post_id; ?>" onload="imageEdit.imgLoaded('<?php echo $post_id; ?>')"
-				src="<?php echo esc_url( admin_url( 'admin-ajax.php', 'relative' ) ) . '?action=imgedit-preview&amp;_ajax_nonce=' . $nonce . '&amp;postid=' . $post_id . '&amp;rand=' . rand( 1, 99999 ); ?>" alt="" />
+				src="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ) ) . '?action=imgedit-preview&amp;_ajax_nonce=' . $nonce . '&amp;postid=' . $post_id . '&amp;rand=' . rand( 1, 99999 ); ?>" alt="" />
 			</div>
 		</div>
 		<div class="imgedit-settings">
@@ -681,7 +681,7 @@ class WP_Admin_Image_Edit_Functions {
 
 	<?php
 		if ( $edit_thumbnails_separately && $thumb && $sub_sizes ) {
-			$thumb_img = wp_constrain_dimensions( $thumb['width'], $thumb['height'], 160, 120 );
+			$thumb_img = WP_Media_Functions::wp_constrain_dimensions( $thumb['width'], $thumb['height'], 160, 120 );
 			?>
 
 	<div class="imgedit-group imgedit-applyto">
@@ -699,7 +699,7 @@ class WP_Admin_Image_Edit_Functions {
 		</div>
 		<div class="imgedit-thumbnail-preview-group">
 			<figure class="imgedit-thumbnail-preview">
-				<img src="<?php echo esc_url( $thumb['url'] ); ?>" width="<?php echo esc_attr( $thumb_img[0] ); ?>" height="<?php echo esc_attr( $thumb_img[1] ); ?>" class="imgedit-size-preview" alt="" draggable="false" />
+				<img src="<?php echo WP_Formatting_Functions::esc_url( $thumb['url'] ); ?>" width="<?php echo WP_Formatting_Functions::esc_attr( $thumb_img[0] ); ?>" height="<?php echo WP_Formatting_Functions::esc_attr( $thumb_img[1] ); ?>" class="imgedit-size-preview" alt="" draggable="false" />
 				<figcaption class="imgedit-thumbnail-preview-caption"><?php _e( 'Current thumbnail' ); ?></figcaption>
 			</figure>
 			<div id="imgedit-save-target-<?php echo $post_id; ?>" class="imgedit-save-target">
@@ -751,14 +751,14 @@ class WP_Admin_Image_Edit_Functions {
 			 */
 			$image = apply_filters( 'image_editor_save_pre', $image, $attachment_id );
 
-			if ( is_wp_error( $image->stream( $mime_type ) ) ) {
+			if ( WP_Load_Functions::is_wp_error( $image->stream( $mime_type ) ) ) {
 				return false;
 			}
 
 			return true;
 		} else {
 			/* translators: 1: $image, 2: WP_Image_Editor */
-			_deprecated_argument( 'wp_stream_image', '3.5.0', sprintf( __( '%1$s needs to be a %2$s object.' ), '$image', 'WP_Image_Editor' ) );
+			WP_Functions_Functions::_deprecated_argument( 'wp_stream_image', '3.5.0', sprintf( __( '%1$s needs to be a %2$s object.' ), '$image', 'WP_Image_Editor' ) );
 
 			/**
 			 * Filters the GD image resource to be streamed to the browser.
@@ -769,7 +769,7 @@ class WP_Admin_Image_Edit_Functions {
 			 * @param resource|GdImage $image         Image resource to be streamed.
 			 * @param int              $attachment_id The attachment post ID.
 			 */
-			$image = apply_filters_deprecated( 'image_save_pre', array( $image, $attachment_id ), '3.5.0', 'image_editor_save_pre' );
+			$image = WP_Plugin_Functions::apply_filters_deprecated( 'image_save_pre', array( $image, $attachment_id ), '3.5.0', 'image_editor_save_pre' );
 
 			switch ( $mime_type ) {
 				case 'image/jpeg':
@@ -829,10 +829,10 @@ class WP_Admin_Image_Edit_Functions {
 			return $image->save( $filename, $mime_type );
 		} else {
 			/* translators: 1: $image, 2: WP_Image_Editor */
-			_deprecated_argument( 'wp_save_image_file', '3.5.0', sprintf( __( '%1$s needs to be a %2$s object.' ), '$image', 'WP_Image_Editor' ) );
+			WP_Functions_Functions::_deprecated_argument( 'wp_save_image_file', '3.5.0', sprintf( __( '%1$s needs to be a %2$s object.' ), '$image', 'WP_Image_Editor' ) );
 
 			/** This filter is documented in wp-admin/includes/image-edit.php */
-			$image = apply_filters_deprecated( 'image_save_pre', array( $image, $post_id ), '3.5.0', 'image_editor_save_pre' );
+			$image = WP_Plugin_Functions::apply_filters_deprecated( 'image_save_pre', array( $image, $post_id ), '3.5.0', 'image_editor_save_pre' );
 
 			/**
 			 * Filters whether to skip saving the image file.
@@ -849,7 +849,7 @@ class WP_Admin_Image_Edit_Functions {
 			 * @param string           $mime_type The mime type of the image.
 			 * @param int              $post_id   Attachment post ID.
 			 */
-			$saved = apply_filters_deprecated(
+			$saved = WP_Plugin_Functions::apply_filters_deprecated(
 				'wp_save_image_file',
 				array( null, $filename, $image, $mime_type, $post_id ),
 				'3.5.0',
@@ -886,12 +886,12 @@ class WP_Admin_Image_Edit_Functions {
 
 	/** @see _rotate_image_resource() */
 	public static function _rotate_image_resource( $img, $angle ) {
-		_deprecated_function( '_rotate_image_resource', '3.5.0', 'WP_Image_Editor::rotate()' );
+		WP_Functions_Functions::_deprecated_function( '_rotate_image_resource', '3.5.0', 'WP_Image_Editor::rotate()' );
 
 		if ( function_exists( 'imagerotate' ) ) {
 			$rotated = imagerotate( $img, $angle, 0 );
 
-			if ( is_gd_image( $rotated ) ) {
+			if ( WP_Media_Functions::is_gd_image( $rotated ) ) {
 				if ( PHP_VERSION_ID < 80000 ) { // imagedestroy() has no effect as of PHP 8.0.
 					imagedestroy( $img );
 				}
@@ -905,9 +905,9 @@ class WP_Admin_Image_Edit_Functions {
 
 	/** @see _flip_image_resource() */
 	public static function _flip_image_resource( $img, $horz, $vert ) {
-		_deprecated_function( '_flip_image_resource', '3.5.0', 'WP_Image_Editor::flip()' );
+		WP_Functions_Functions::_deprecated_function( '_flip_image_resource', '3.5.0', 'WP_Image_Editor::flip()' );
 
-		if ( ! is_gd_image( $img ) ) {
+		if ( ! WP_Media_Functions::is_gd_image( $img ) ) {
 			return $img;
 		}
 
@@ -949,9 +949,9 @@ class WP_Admin_Image_Edit_Functions {
 
 	/** @see image_edit_apply_changes() */
 	public static function image_edit_apply_changes( $image, $changes ) {
-		if ( is_gd_image( $image ) ) {
+		if ( WP_Media_Functions::is_gd_image( $image ) ) {
 			/* translators: 1: $image, 2: WP_Image_Editor */
-			_deprecated_argument( 'image_edit_apply_changes', '3.5.0', sprintf( __( '%1$s needs to be a %2$s object.' ), '$image', 'WP_Image_Editor' ) );
+			WP_Functions_Functions::_deprecated_argument( 'image_edit_apply_changes', '3.5.0', sprintf( __( '%1$s needs to be a %2$s object.' ), '$image', 'WP_Image_Editor' ) );
 		}
 
 		if ( ! is_array( $changes ) ) {
@@ -1018,7 +1018,7 @@ class WP_Admin_Image_Edit_Functions {
 			 * @param array           $changes Array of change operations.
 			 */
 			$image = apply_filters( 'wp_image_editor_before_change', $image, $changes );
-		} elseif ( is_gd_image( $image ) ) {
+		} elseif ( WP_Media_Functions::is_gd_image( $image ) ) {
 
 			/**
 			 * Filters the GD image resource before applying changes to the image.
@@ -1029,7 +1029,7 @@ class WP_Admin_Image_Edit_Functions {
 			 * @param resource|GdImage $image   GD image resource or GdImage instance.
 			 * @param array            $changes Array of change operations.
 			 */
-			$image = apply_filters_deprecated( 'image_edit_before_change', array( $image, $changes ), '3.5.0', 'wp_image_editor_before_change' );
+			$image = WP_Plugin_Functions::apply_filters_deprecated( 'image_edit_before_change', array( $image, $changes ), '3.5.0', 'wp_image_editor_before_change' );
 		}
 
 		foreach ( $changes as $operation ) {
@@ -1039,7 +1039,7 @@ class WP_Admin_Image_Edit_Functions {
 						if ( $image instanceof WP_Image_Editor ) {
 							$image->rotate( $operation->angle );
 						} else {
-							$image = _rotate_image_resource( $image, $operation->angle );
+							$image = WP_Admin_Image_Edit_Functions::_rotate_image_resource( $image, $operation->angle );
 						}
 					}
 					break;
@@ -1048,7 +1048,7 @@ class WP_Admin_Image_Edit_Functions {
 						if ( $image instanceof WP_Image_Editor ) {
 							$image->flip( ( $operation->axis & 1 ) !== 0, ( $operation->axis & 2 ) !== 0 );
 						} else {
-							$image = _flip_image_resource( $image, ( $operation->axis & 1 ) !== 0, ( $operation->axis & 2 ) !== 0 );
+							$image = WP_Admin_Image_Edit_Functions::_flip_image_resource( $image, ( $operation->axis & 1 ) !== 0, ( $operation->axis & 2 ) !== 0 );
 						}
 					}
 					break;
@@ -1060,11 +1060,11 @@ class WP_Admin_Image_Edit_Functions {
 						$w    = $size['width'];
 						$h    = $size['height'];
 
-						$scale = $sel->r ?? 1 / _image_get_preview_ratio( $w, $h ); // Discard preview scaling.
+						$scale = $sel->r ?? 1 / WP_Admin_Image_Edit_Functions::_image_get_preview_ratio( $w, $h ); // Discard preview scaling.
 						$image->crop( (int) ( $sel->x * $scale ), (int) ( $sel->y * $scale ), (int) ( $sel->w * $scale ), (int) ( $sel->h * $scale ) );
 					} else {
-						$scale = $sel->r ?? 1 / _image_get_preview_ratio( imagesx( $image ), imagesy( $image ) ); // Discard preview scaling.
-						$image = _crop_image_resource( $image, $sel->x * $scale, $sel->y * $scale, $sel->w * $scale, $sel->h * $scale );
+						$scale = $sel->r ?? 1 / WP_Admin_Image_Edit_Functions::_image_get_preview_ratio( imagesx( $image ), imagesy( $image ) ); // Discard preview scaling.
+						$image = WP_Admin_Image_Edit_Functions::_crop_image_resource( $image, $sel->x * $scale, $sel->y * $scale, $sel->w * $scale, $sel->h * $scale );
 					}
 					break;
 			}

@@ -13,11 +13,11 @@ require_once __DIR__ . '/admin.php';
 /** WordPress Translation Installation API */
 WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
-if ( ! current_user_can( 'create_sites' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to add sites to this network.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'create_sites' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to add sites to this network.' ) );
 }
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -27,7 +27,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/multisite/admin/#network-admin-sites-screen">Documentation on Site Management</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forum/multisite/">Support forums</a>' ) . '</p>'
@@ -37,7 +37,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	check_admin_referer( 'add-blog', '_wpnonce_add-blog' );
 
 	if ( ! is_array( $_POST['blog'] ) ) {
-		wp_die( __( 'Cannot create an empty site.' ) );
+		WP_Functions_Functions::wp_die( __( 'Cannot create an empty site.' ) );
 	}
 
 	$blog   = $_POST['blog'];
@@ -49,11 +49,11 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	}
 
 	// If not a subdomain installation, make sure the domain isn't a reserved word.
-	if ( ! is_subdomain_install() ) {
-		$subdirectory_reserved_names = get_subdirectory_reserved_names();
+	if ( ! WP_MS_Load_Functions::is_subdomain_install() ) {
+		$subdirectory_reserved_names = WP_MS_Functions_Functions::get_subdirectory_reserved_names();
 
 		if ( in_array( $domain, $subdirectory_reserved_names, true ) ) {
-			wp_die(
+			WP_Functions_Functions::wp_die(
 				sprintf(
 					/* translators: %s: Reserved names list. */
 					__( 'The following words are reserved for use by WordPress functions and cannot be used as site names: %s' ),
@@ -73,10 +73,10 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	if ( isset( $_POST['WPLANG'] ) ) {
 		if ( '' === $_POST['WPLANG'] ) {
 			$meta['WPLANG'] = ''; // en_US
-		} elseif ( in_array( $_POST['WPLANG'], get_available_languages(), true ) ) {
+		} elseif ( in_array( $_POST['WPLANG'], WP_L10n_Functions::get_available_languages(), true ) ) {
 			$meta['WPLANG'] = $_POST['WPLANG'];
-		} elseif ( current_user_can( 'install_languages' ) && wp_can_install_language_pack() ) {
-			$language = wp_download_language_pack( wp_unslash( $_POST['WPLANG'] ) );
+		} elseif ( WP_Capabilities_Functions::current_user_can( 'install_languages' ) && WP_Admin_Translation_Install_Functions::wp_can_install_language_pack() ) {
+			$language = WP_Admin_Translation_Install_Functions::wp_download_language_pack( WP_Formatting_Functions::wp_unslash( $_POST['WPLANG'] ) );
 			if ( $language ) {
 				$meta['WPLANG'] = $language;
 			}
@@ -84,32 +84,32 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	}
 
 	if ( empty( $title ) ) {
-		wp_die( __( 'Missing site title.' ) );
+		WP_Functions_Functions::wp_die( __( 'Missing site title.' ) );
 	}
 
 	if ( empty( $domain ) ) {
-		wp_die( __( 'Missing or invalid site address.' ) );
+		WP_Functions_Functions::wp_die( __( 'Missing or invalid site address.' ) );
 	}
 
 	if ( isset( $blog['email'] ) && '' === trim( $blog['email'] ) ) {
-		wp_die( __( 'Missing email address.' ) );
+		WP_Functions_Functions::wp_die( __( 'Missing email address.' ) );
 	}
 
-	$email = sanitize_email( $blog['email'] );
-	if ( ! is_email( $email ) ) {
-		wp_die( __( 'Invalid email address.' ) );
+	$email = WP_Formatting_Functions::sanitize_email( $blog['email'] );
+	if ( ! WP_Formatting_Functions::is_email( $email ) ) {
+		WP_Functions_Functions::wp_die( __( 'Invalid email address.' ) );
 	}
 
-	if ( is_subdomain_install() ) {
-		$newdomain = $domain . '.' . preg_replace( '|^www\.|', '', get_network()->domain );
-		$path      = get_network()->path;
+	if ( WP_MS_Load_Functions::is_subdomain_install() ) {
+		$newdomain = $domain . '.' . preg_replace( '|^www\.|', '', WP_MS_Network_Functions::get_network()->domain );
+		$path      = WP_MS_Network_Functions::get_network()->path;
 	} else {
-		$newdomain = get_network()->domain;
-		$path      = get_network()->path . $domain . '/';
+		$newdomain = WP_MS_Network_Functions::get_network()->domain;
+		$path      = WP_MS_Network_Functions::get_network()->path . $domain . '/';
 	}
 
 	$password = 'N/A';
-	$user_id  = email_exists( $email );
+	$user_id  = WP_User_Functions::email_exists( $email );
 	if ( ! $user_id ) { // Create a new user with a random password.
 		/**
 		 * Fires immediately before a new user is created via the network site-new.php page.
@@ -120,14 +120,14 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 		 */
 		do_action( 'pre_network_site_new_created_user', $email );
 
-		$user_id = username_exists( $domain );
+		$user_id = WP_User_Functions::username_exists( $domain );
 		if ( $user_id ) {
-			wp_die( __( 'The domain or path entered conflicts with an existing username.' ) );
+			WP_Functions_Functions::wp_die( __( 'The domain or path entered conflicts with an existing username.' ) );
 		}
 		$password = wp_generate_password( 12, false );
-		$user_id  = wpmu_create_user( $domain, $password, $email );
+		$user_id  = WP_MS_Functions_Functions::wpmu_create_user( $domain, $password, $email );
 		if ( false === $user_id ) {
-			wp_die( __( 'There was an error creating the user.' ) );
+			WP_Functions_Functions::wp_die( __( 'There was an error creating the user.' ) );
 		}
 
 		/**
@@ -146,18 +146,18 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	global $wpdb;
 
 	$wpdb->hide_errors();
-	$id = wpmu_create_blog( $newdomain, $path, $title, $user_id, $meta, get_current_network_id() );
+	$id = WP_MS_Functions_Functions::wpmu_create_blog( $newdomain, $path, $title, $user_id, $meta, WP_Load_Functions::get_current_network_id() );
 	$wpdb->show_errors();
 
-	if ( ! is_wp_error( $id ) ) {
-		if ( ! is_super_admin( $user_id ) && ! get_user_option( 'primary_blog', $user_id ) ) {
-			update_user_option( $user_id, 'primary_blog', $id, true );
+	if ( ! WP_Load_Functions::is_wp_error( $id ) ) {
+		if ( ! WP_Capabilities_Functions::is_super_admin( $user_id ) && ! WP_User_Functions::get_user_option( 'primary_blog', $user_id ) ) {
+			WP_User_Functions::update_user_option( $user_id, 'primary_blog', $id, true );
 		}
 
-		wpmu_new_site_admin_notification( $id, $user_id );
-		wpmu_welcome_notification( $id, $user_id, $password, $title, array( 'public' => 1 ) );
+		WP_MS_Functions_Functions::wpmu_new_site_admin_notification( $id, $user_id );
+		WP_MS_Functions_Functions::wpmu_welcome_notification( $id, $user_id, $password, $title, array( 'public' => 1 ) );
 		wp_redirect(
-			add_query_arg(
+			WP_Functions_Functions::add_query_arg(
 				array(
 					'update' => 'added',
 					'id'     => $id,
@@ -167,7 +167,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 		);
 		exit;
 	} else {
-		wp_die( $id->get_error_message() );
+		WP_Functions_Functions::wp_die( $id->get_error_message() );
 	}
 }
 
@@ -177,8 +177,8 @@ if ( isset( $_GET['update'] ) ) {
 		$messages[] = sprintf(
 			/* translators: 1: Dashboard URL, 2: Network admin edit URL. */
 			__( 'Site added. <a href="%1$s">Visit Dashboard</a> or <a href="%2$s">Edit Site</a>' ),
-			esc_url( get_admin_url( absint( $_GET['id'] ) ) ),
-			network_admin_url( 'site-info.php?id=' . absint( $_GET['id'] ) )
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_admin_url( WP_Load_Functions::absint( $_GET['id'] ) ) ),
+			WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . WP_Load_Functions::absint( $_GET['id'] ) )
 		);
 	}
 }
@@ -187,7 +187,7 @@ if ( isset( $_GET['update'] ) ) {
 $title       = __( 'Add Site' );
 $parent_file = 'sites.php';
 
-wp_enqueue_script( 'user-suggest' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-suggest' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
@@ -204,30 +204,30 @@ if ( ! empty( $messages ) ) {
 	);
 
 	foreach ( $messages as $msg ) {
-		wp_admin_notice( $msg, $notice_args );
+		WP_Functions_Functions::wp_admin_notice( $msg, $notice_args );
 	}
 }
 ?>
-<p><?php echo wp_required_field_message(); ?></p>
-<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( network_admin_url( 'site-new.php?action=add-site' ) ); ?>" novalidate="novalidate">
-<?php wp_nonce_field( 'add-blog', '_wpnonce_add-blog' ); ?>
+<p><?php echo WP_General_Template_Functions::wp_required_field_message(); ?></p>
+<form method="post" enctype="multipart/form-data" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-new.php?action=add-site' ) ); ?>" novalidate="novalidate">
+<?php WP_Functions_Functions::wp_nonce_field( 'add-blog', '_wpnonce_add-blog' ); ?>
 	<table class="form-table" role="presentation">
 		<tr class="form-field form-required">
 			<th scope="row">
 				<label for="site-address">
 					<?php
 					_e( 'Site Address (URL)' );
-					echo ' ' . wp_required_field_indicator();
+					echo ' ' . WP_General_Template_Functions::wp_required_field_indicator();
 					?>
 				</label>
 			</th>
 			<td>
 				<span class="code">
-					<?php if ( is_subdomain_install() ) : ?>
+					<?php if ( WP_MS_Load_Functions::is_subdomain_install() ) : ?>
 						<input name="blog[domain]" type="text" class="regular-text code" id="site-address" aria-describedby="site-address-desc" autocapitalize="none" autocorrect="off" required /><!--
-						--><code class="no-break"><?php echo esc_html( '.' . preg_replace( '|^www\.|', '', get_network()->domain ) ); ?></code>
+						--><code class="no-break"><?php echo WP_Formatting_Functions::esc_html( '.' . preg_replace( '|^www\.|', '', WP_MS_Network_Functions::get_network()->domain ) ); ?></code>
 					<?php else : ?>
-						<code class="no-break"><?php echo esc_html( get_network()->domain . get_network()->path ); ?></code><!--
+						<code class="no-break"><?php echo WP_Formatting_Functions::esc_html( WP_MS_Network_Functions::get_network()->domain . WP_MS_Network_Functions::get_network()->path ); ?></code><!--
 						--><input name="blog[domain]" type="text" class="regular-text code" id="site-address" aria-describedby="site-address-desc" autocapitalize="none" autocorrect="off" required />
 					<?php endif; ?>
 				</span>
@@ -241,15 +241,15 @@ if ( ! empty( $messages ) ) {
 				<label for="site-title">
 					<?php
 					_e( 'Site Title' );
-					echo ' ' . wp_required_field_indicator();
+					echo ' ' . WP_General_Template_Functions::wp_required_field_indicator();
 					?>
 				</label>
 			</th>
 			<td><input name="blog[title]" type="text" class="regular-text" id="site-title" required /></td>
 		</tr>
 		<?php
-		$languages    = get_available_languages();
-		$translations = wp_get_available_translations();
+		$languages    = WP_L10n_Functions::get_available_languages();
+		$translations = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 		if ( ! empty( $languages ) || ! empty( $translations ) ) :
 			?>
 			<tr class="form-field form-required">
@@ -257,21 +257,21 @@ if ( ! empty( $messages ) ) {
 				<td>
 					<?php
 					// Network default.
-					$lang = get_site_option( 'WPLANG' );
+					$lang = WP_Option_Functions::get_site_option( 'WPLANG' );
 
 					// Use English if the default isn't available.
 					if ( ! in_array( $lang, $languages, true ) ) {
 						$lang = '';
 					}
 
-					wp_dropdown_languages(
+					WP_L10n_Functions::wp_dropdown_languages(
 						array(
 							'name'                        => 'WPLANG',
 							'id'                          => 'site-language',
 							'selected'                    => $lang,
 							'languages'                   => $languages,
 							'translations'                => $translations,
-							'show_available_translations' => current_user_can( 'install_languages' ) && wp_can_install_language_pack(),
+							'show_available_translations' => WP_Capabilities_Functions::current_user_can( 'install_languages' ) && WP_Admin_Translation_Install_Functions::wp_can_install_language_pack(),
 						)
 					);
 					?>
@@ -283,7 +283,7 @@ if ( ! empty( $messages ) ) {
 				<label for="admin-email">
 					<?php
 					_e( 'Admin Email' );
-					echo ' ' . wp_required_field_indicator();
+					echo ' ' . WP_General_Template_Functions::wp_required_field_indicator();
 					?>
 				</label>
 			</th>
@@ -302,7 +302,7 @@ if ( ! empty( $messages ) ) {
 	 */
 	do_action( 'network_site_new_form' );
 
-	submit_button( __( 'Add Site' ), 'primary', 'add-site' );
+	WP_Admin_Template_Functions::submit_button( __( 'Add Site' ), 'primary', 'add-site' );
 	?>
 	</form>
 </div>

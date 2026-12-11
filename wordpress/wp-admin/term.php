@@ -11,41 +11,41 @@
 require_once __DIR__ . '/admin.php';
 
 if ( empty( $_REQUEST['tag_ID'] ) ) {
-	$sendback = admin_url( 'edit-tags.php' );
+	$sendback = WP_Link_Template_Functions::admin_url( 'edit-tags.php' );
 	if ( ! empty( $taxnow ) ) {
-		$sendback = add_query_arg( array( 'taxonomy' => $taxnow ), $sendback );
+		$sendback = WP_Functions_Functions::add_query_arg( array( 'taxonomy' => $taxnow ), $sendback );
 	}
 
-	if ( 'post' !== get_current_screen()->post_type ) {
-		$sendback = add_query_arg( 'post_type', get_current_screen()->post_type, $sendback );
+	if ( 'post' !== WP_Admin_Screen_Functions::get_current_screen()->post_type ) {
+		$sendback = WP_Functions_Functions::add_query_arg( 'post_type', WP_Admin_Screen_Functions::get_current_screen()->post_type, $sendback );
 	}
 
-	wp_redirect( sanitize_url( $sendback ) );
+	wp_redirect( WP_Formatting_Functions::sanitize_url( $sendback ) );
 	exit;
 }
 
-$tag_ID = absint( $_REQUEST['tag_ID'] );
-$tag    = get_term( $tag_ID, $taxnow, OBJECT, 'edit' );
+$tag_ID = WP_Load_Functions::absint( $_REQUEST['tag_ID'] );
+$tag    = WP_Taxonomy_Functions::get_term( $tag_ID, $taxnow, OBJECT, 'edit' );
 
 if ( ! $tag instanceof WP_Term ) {
-	wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
+	WP_Functions_Functions::wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
 }
 
-$tax      = get_taxonomy( $tag->taxonomy );
+$tax      = WP_Taxonomy_Functions::get_taxonomy( $tag->taxonomy );
 $taxonomy = $tax->name;
 $title    = $tax->labels->edit_item;
 
-if ( ! in_array( $taxonomy, get_taxonomies( array( 'show_ui' => true ) ), true )
-	|| ! current_user_can( 'edit_term', $tag->term_id )
+if ( ! in_array( $taxonomy, WP_Taxonomy_Functions::get_taxonomies( array( 'show_ui' => true ) ), true )
+	|| ! WP_Capabilities_Functions::current_user_can( 'edit_term', $tag->term_id )
 ) {
-	wp_die(
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit this item.' ) . '</p>',
 		403
 	);
 }
 
-$post_type = get_current_screen()->post_type;
+$post_type = WP_Admin_Screen_Functions::get_current_screen()->post_type;
 
 // Default to the first object_type associated with the taxonomy if no post type was passed.
 if ( empty( $post_type ) ) {
@@ -63,13 +63,13 @@ if ( 'post' !== $post_type ) {
 	$submenu_file = "edit-tags.php?taxonomy=$taxonomy";
 }
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_pagination' => $tax->labels->items_list_navigation,
 		'heading_list'       => $tax->labels->items_list,
 	)
 );
-wp_enqueue_script( 'admin-tags' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-tags' );
 require_once ABSPATH . 'wp-admin/admin-header.php';
 require ABSPATH . 'wp-admin/edit-tag-form.php';
 require_once ABSPATH . 'wp-admin/admin-footer.php';

@@ -8,13 +8,13 @@
 class WP_Admin_Revision_Functions {
 	/** @see wp_get_revision_ui_diff() */
 	public static function wp_get_revision_ui_diff( $post, $compare_from, $compare_to ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 		if ( ! $post ) {
 			return false;
 		}
 
 		if ( $compare_from ) {
-			$compare_from = get_post( $compare_from );
+			$compare_from = WP_Post_Functions::get_post( $compare_from );
 			if ( ! $compare_from ) {
 				return false;
 			}
@@ -23,7 +23,7 @@ class WP_Admin_Revision_Functions {
 			$compare_from = false;
 		}
 
-		$compare_to = get_post( $compare_to );
+		$compare_to = WP_Post_Functions::get_post( $compare_to );
 		if ( ! $compare_to ) {
 			return false;
 		}
@@ -55,7 +55,7 @@ class WP_Admin_Revision_Functions {
 
 		$return = array();
 
-		foreach ( _wp_post_revision_fields( $post ) as $field => $name ) {
+		foreach ( WP_Revision_Functions::_wp_post_revision_fields( $post ) as $field => $name ) {
 			/**
 			 * Contextually filter a post revision field.
 			 *
@@ -117,13 +117,13 @@ class WP_Admin_Revision_Functions {
 
 				// In split screen mode, show the title before/after side by side.
 				if ( true === $args['show_split_view'] ) {
-					$diff .= '<td>' . esc_html( $compare_from->post_title ) . '</td><td></td><td>' . esc_html( $compare_to->post_title ) . '</td>';
+					$diff .= '<td>' . WP_Formatting_Functions::esc_html( $compare_from->post_title ) . '</td><td></td><td>' . WP_Formatting_Functions::esc_html( $compare_to->post_title ) . '</td>';
 				} else {
-					$diff .= '<td>' . esc_html( $compare_from->post_title ) . '</td>';
+					$diff .= '<td>' . WP_Formatting_Functions::esc_html( $compare_from->post_title ) . '</td>';
 
 					// In single column mode, only show the title once if unchanged.
 					if ( $compare_from->post_title !== $compare_to->post_title ) {
-						$diff .= '</tr><tr><td>' . esc_html( $compare_to->post_title ) . '</td>';
+						$diff .= '</tr><tr><td>' . WP_Formatting_Functions::esc_html( $compare_to->post_title ) . '</td>';
 					}
 				}
 
@@ -154,11 +154,11 @@ class WP_Admin_Revision_Functions {
 
 	/** @see wp_prepare_revisions_for_js() */
 	public static function wp_prepare_revisions_for_js( $post, $selected_revision_id, $from = null ) {
-		$post    = get_post( $post );
+		$post    = WP_Post_Functions::get_post( $post );
 		$authors = array();
 		$now_gmt = time();
 
-		$revisions = wp_get_post_revisions(
+		$revisions = WP_Revision_Functions::wp_get_post_revisions(
 			$post->ID,
 			array(
 				'order'         => 'ASC',
@@ -166,20 +166,20 @@ class WP_Admin_Revision_Functions {
 			)
 		);
 		// If revisions are disabled, we only want autosaves and the current post.
-		if ( ! wp_revisions_enabled( $post ) ) {
+		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
 			foreach ( $revisions as $revision_id => $revision ) {
-				if ( ! wp_is_post_autosave( $revision ) ) {
+				if ( ! WP_Revision_Functions::wp_is_post_autosave( $revision ) ) {
 					unset( $revisions[ $revision_id ] );
 				}
 			}
 			$revisions = array( $post->ID => $post ) + $revisions;
 		}
 
-		$show_avatars = get_option( 'show_avatars' );
+		$show_avatars = WP_Option_Functions::get_option( 'show_avatars' );
 
-		update_post_author_caches( $revisions );
+		WP_Post_Functions::update_post_author_caches( $revisions );
 
-		$can_restore = current_user_can( 'edit_post', $post->ID );
+		$can_restore = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 		$current_id  = false;
 
 		foreach ( $revisions as $revision ) {
@@ -189,13 +189,13 @@ class WP_Admin_Revision_Functions {
 				$restore_link = str_replace(
 					'&amp;',
 					'&',
-					wp_nonce_url(
-						add_query_arg(
+					WP_Functions_Functions::wp_nonce_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'revision' => $revision->ID,
 								'action'   => 'restore',
 							),
-							admin_url( 'revision.php' )
+							WP_Link_Template_Functions::admin_url( 'revision.php' )
 						),
 						"restore-post_{$revision->ID}"
 					)
@@ -206,11 +206,11 @@ class WP_Admin_Revision_Functions {
 				$authors[ $revision->post_author ] = array(
 					'id'     => (int) $revision->post_author,
 					'avatar' => $show_avatars ? get_avatar( $revision->post_author, 32 ) : '',
-					'name'   => get_the_author_meta( 'display_name', $revision->post_author ),
+					'name'   => WP_Author_Template_Functions::get_the_author_meta( 'display_name', $revision->post_author ),
 				);
 			}
 
-			$autosave = (bool) wp_is_post_autosave( $revision );
+			$autosave = (bool) WP_Revision_Functions::wp_is_post_autosave( $revision );
 			$current  = ! $autosave && $revision->post_modified_gmt === $post->post_modified_gmt;
 			if ( $current && ! empty( $current_id ) ) {
 				// If multiple revisions have the same post_modified_gmt, highest ID is current.
@@ -226,12 +226,12 @@ class WP_Admin_Revision_Functions {
 
 			$revisions_data = array(
 				'id'         => $revision->ID,
-				'title'      => get_the_title( $post->ID ),
+				'title'      => WP_Post_Template_Functions::get_the_title( $post->ID ),
 				'author'     => $authors[ $revision->post_author ],
-				'date'       => date_i18n( __( 'M j, Y @ H:i' ), $modified ),
-				'dateShort'  => date_i18n( _x( 'j M Y @ H:i', 'revision date short format' ), $modified ),
+				'date'       => WP_Functions_Functions::date_i18n( __( 'M j, Y @ H:i' ), $modified ),
+				'dateShort'  => WP_Functions_Functions::date_i18n( _x( 'j M Y @ H:i', 'revision date short format' ), $modified ),
 				/* translators: %s: Human-readable time difference. */
-				'timeAgo'    => sprintf( __( '%s ago' ), human_time_diff( $modified_gmt, $now_gmt ) ),
+				'timeAgo'    => sprintf( __( '%s ago' ), WP_Formatting_Functions::human_time_diff( $modified_gmt, $now_gmt ) ),
 				'autosave'   => $autosave,
 				'current'    => $current,
 				'restoreUrl' => $can_restore ? $restore_link : false,
@@ -269,12 +269,12 @@ class WP_Admin_Revision_Functions {
 		if ( 1 === count( $revisions ) ) {
 			$revisions[ $post->ID ] = array(
 				'id'         => $post->ID,
-				'title'      => get_the_title( $post->ID ),
+				'title'      => WP_Post_Template_Functions::get_the_title( $post->ID ),
 				'author'     => $authors[ $revision->post_author ],
-				'date'       => date_i18n( __( 'M j, Y @ H:i' ), strtotime( $post->post_modified ) ),
-				'dateShort'  => date_i18n( _x( 'j M @ H:i', 'revision date short format' ), strtotime( $post->post_modified ) ),
+				'date'       => WP_Functions_Functions::date_i18n( __( 'M j, Y @ H:i' ), strtotime( $post->post_modified ) ),
+				'dateShort'  => WP_Functions_Functions::date_i18n( _x( 'j M @ H:i', 'revision date short format' ), strtotime( $post->post_modified ) ),
 				/* translators: %s: Human-readable time difference. */
-				'timeAgo'    => sprintf( __( '%s ago' ), human_time_diff( strtotime( $post->post_modified_gmt ), $now_gmt ) ),
+				'timeAgo'    => sprintf( __( '%s ago' ), WP_Formatting_Functions::human_time_diff( strtotime( $post->post_modified_gmt ), $now_gmt ) ),
 				'autosave'   => false,
 				'current'    => true,
 				'restoreUrl' => false,
@@ -311,12 +311,12 @@ class WP_Admin_Revision_Functions {
 			}
 		}
 
-		$from = absint( $from );
+		$from = WP_Load_Functions::absint( $from );
 
 		$diffs = array(
 			array(
 				'id'     => $from . ':' . $selected_revision_id,
-				'fields' => wp_get_revision_ui_diff( $post->ID, $from, $selected_revision_id ),
+				'fields' => WP_Admin_Revision_Functions::wp_get_revision_ui_diff( $post->ID, $from, $selected_revision_id ),
 			),
 		);
 
@@ -327,8 +327,8 @@ class WP_Admin_Revision_Functions {
 			'to'             => $selected_revision_id,
 			'from'           => $from,
 			'diffData'       => $diffs,
-			'baseUrl'        => parse_url( admin_url( 'revision.php' ), PHP_URL_PATH ),
-			'compareTwoMode' => absint( $compare_two_mode ), // Apparently booleans are not allowed.
+			'baseUrl'        => parse_url( WP_Link_Template_Functions::admin_url( 'revision.php' ), PHP_URL_PATH ),
+			'compareTwoMode' => WP_Load_Functions::absint( $compare_two_mode ), // Apparently booleans are not allowed.
 			'revisionIds'    => array_keys( $revisions ),
 		);
 	}
@@ -419,7 +419,7 @@ class WP_Admin_Revision_Functions {
 						</div>
 					</div>
 				<# if ( 'to' === data.type && data.attributes.restoreUrl ) { #>
-					<input  <?php if ( wp_check_post_lock( $post->ID ) ) { ?>
+					<input  <?php if ( WP_Admin_Post_Functions::wp_check_post_lock( $post->ID ) ) { ?>
 						disabled="disabled"
 					<?php } else { ?>
 						<# if ( data.attributes.current ) { #>

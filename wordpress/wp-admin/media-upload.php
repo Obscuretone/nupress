@@ -16,17 +16,17 @@ if ( ! isset( $_GET['inline'] ) ) {
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'upload_files' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to upload files.' ), 403 );
+if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to upload files.' ), 403 );
 }
 
-wp_enqueue_script( 'plupload-handlers' );
-wp_enqueue_script( 'image-edit' );
-wp_enqueue_script( 'set-post-thumbnail' );
-wp_enqueue_style( 'imgareaselect' );
-wp_enqueue_script( 'media-gallery' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plupload-handlers' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'image-edit' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'set-post-thumbnail' );
+WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'imgareaselect' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-gallery' );
 
-header( 'Content-Type: ' . get_option( 'html_type' ) . '; charset=' . get_option( 'blog_charset' ) );
+header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
 
 // IDs should be integers.
 $ID      = isset( $ID ) ? (int) $ID : 0; // phpcs:ignore WordPress.NamingConventions.ValidVariableName
@@ -34,15 +34,15 @@ $post_id = isset( $post_id ) ? (int) $post_id : 0;
 
 // Require an ID for the edit screen.
 if ( isset( $action ) && 'edit' === $action && ! $ID ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName
-	wp_die(
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'An error occurred during the upload process.' ) . '</h1>' .
 		'<p>' . __( 'Invalid item ID. You can view all media items in the <a href="upload.php">Media Library</a>.' ) . '</p>',
 		403
 	);
 }
 
-if ( ! empty( $_REQUEST['post_id'] ) && ! current_user_can( 'edit_post', $_REQUEST['post_id'] ) ) {
-	wp_die(
+if ( ! empty( $_REQUEST['post_id'] ) && ! WP_Capabilities_Functions::current_user_can( 'edit_post', $_REQUEST['post_id'] ) ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit this item.' ) . '</p>',
 		403
@@ -81,7 +81,7 @@ if ( isset( $_GET['tab'] ) ) {
 $body_id = 'media-upload';
 
 // Let the action code decide how to handle the request.
-if ( 'type' === $tab || 'type_url' === $tab || ! array_key_exists( $tab, media_upload_tabs() ) ) {
+if ( 'type' === $tab || 'type_url' === $tab || ! array_key_exists( $tab, WP_Admin_Media_Functions::media_upload_tabs() ) ) {
 	/**
 	 * Fires inside specific upload-type views in the legacy (pre-3.5.0)
 	 * media popup based on the current tab.

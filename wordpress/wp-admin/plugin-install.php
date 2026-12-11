@@ -15,23 +15,23 @@ if ( ! defined( 'IFRAME_REQUEST' ) && isset( $_GET['tab'] ) && ( 'plugin-informa
  */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'install_plugins' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
 }
 
-if ( is_multisite() && ! is_network_admin() ) {
-	wp_redirect( network_admin_url( 'plugin-install.php' ) );
+if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'plugin-install.php' ) );
 	exit;
 }
 
-$wp_list_table = _get_list_table( 'WP_Plugin_Install_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Plugin_Install_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 
 if ( ! empty( $_REQUEST['_wp_http_referer'] ) ) {
-	$location = remove_query_arg( '_wp_http_referer', wp_unslash( $_SERVER['REQUEST_URI'] ) );
+	$location = WP_Functions_Functions::remove_query_arg( '_wp_http_referer', WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
 
 	if ( ! empty( $_REQUEST['paged'] ) ) {
-		$location = add_query_arg( 'paged', (int) $_REQUEST['paged'], $location );
+		$location = WP_Functions_Functions::add_query_arg( 'paged', (int) $_REQUEST['paged'], $location );
 	}
 
 	wp_redirect( $location );
@@ -52,7 +52,7 @@ global $tab, $paged;
 $total_pages = $wp_list_table->get_pagination_arg( 'total_pages' );
 
 if ( $pagenum > $total_pages && $total_pages > 0 ) {
-	wp_redirect( add_query_arg( 'paged', $total_pages ) );
+	wp_redirect( WP_Functions_Functions::add_query_arg( 'paged', $total_pages ) );
 	exit;
 }
 
@@ -60,14 +60,14 @@ if ( $pagenum > $total_pages && $total_pages > 0 ) {
 $title       = __( 'Add Plugins' );
 $parent_file = 'plugins.php';
 
-wp_enqueue_script( 'plugin-install' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plugin-install' );
 if ( 'plugin-information' !== $tab ) {
-	add_thickbox();
+	WP_General_Template_Functions::add_thickbox();
 }
 
 $body_id = $tab;
 
-wp_enqueue_script( 'updates' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 
 /**
  * Fires before each tab on the Install Plugins screen is loaded.
@@ -99,7 +99,7 @@ if ( 'upload' !== $tab ) {
 	do_action( 'install_plugins_pre_upload' );
 }
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -113,7 +113,7 @@ get_current_screen()->add_help_tab(
 
 	)
 );
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'adding-plugins',
 		'title'   => __( 'Adding Plugins' ),
@@ -125,13 +125,13 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/plugins-add-new-screen/">Documentation on Installing Plugins</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter plugins list' ),
 		'heading_pagination' => __( 'Plugins list navigation' ),
@@ -148,18 +148,18 @@ WP_Plugin_Dependencies::initialize();
 WP_Plugin_Dependencies::display_admin_notice_for_unmet_dependencies();
 WP_Plugin_Dependencies::display_admin_notice_for_circular_dependencies();
 ?>
-<div class="wrap <?php echo esc_attr( "plugin-install-tab-$tab" ); ?>">
+<div class="wrap <?php echo WP_Formatting_Functions::esc_attr( "plugin-install-tab-$tab" ); ?>">
 <h1 class="wp-heading-inline">
 <?php
-echo esc_html( $title );
+echo WP_Formatting_Functions::esc_html( $title );
 ?>
 </h1>
 
 <?php
-if ( ! empty( $tabs['upload'] ) && current_user_can( 'upload_plugins' ) ) {
+if ( ! empty( $tabs['upload'] ) && WP_Capabilities_Functions::current_user_can( 'upload_plugins' ) ) {
 	printf(
 		' <a href="%s" class="upload-view-toggle page-title-action"><span class="upload">%s</span><span class="browse">%s</span></a>',
-		( 'upload' === $tab ) ? self_admin_url( 'plugin-install.php' ) : self_admin_url( 'plugin-install.php?tab=upload' ),
+		( 'upload' === $tab ) ? WP_Link_Template_Functions::self_admin_url( 'plugin-install.php' ) : WP_Link_Template_Functions::self_admin_url( 'plugin-install.php?tab=upload' ),
 		__( 'Upload Plugin' ),
 		__( 'Browse Plugins' )
 	);
@@ -213,8 +213,8 @@ do_action( "install_plugins_{$tab}", $paged );
 </div>
 
 <?php
-wp_print_request_filesystem_credentials_modal();
-wp_print_admin_notice_templates();
+WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
+WP_Admin_Update_Functions::wp_print_admin_notice_templates();
 
 /**
  * WordPress Administration Template Footer.

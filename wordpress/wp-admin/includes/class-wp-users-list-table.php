@@ -66,9 +66,9 @@ class WP_Users_List_Table extends WP_List_Table {
 	 */
 	public function ajax_user_can() {
 		if ( $this->is_site_users ) {
-			return current_user_can( 'manage_sites' );
+			return WP_Capabilities_Functions::current_user_can( 'manage_sites' );
 		} else {
-			return current_user_can( 'list_users' );
+			return WP_Capabilities_Functions::current_user_can( 'list_users' );
 		}
 	}
 
@@ -83,7 +83,7 @@ class WP_Users_List_Table extends WP_List_Table {
 	public function prepare_items() {
 		global $role, $usersearch;
 
-		$usersearch = isset( $_REQUEST['s'] ) ? wp_unslash( trim( $_REQUEST['s'] ) ) : '';
+		$usersearch = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['s'] ) ) : '';
 
 		$role = $_REQUEST['role'] ?? '';
 
@@ -96,7 +96,7 @@ class WP_Users_List_Table extends WP_List_Table {
 			$args = array(
 				'number'  => $users_per_page,
 				'offset'  => ( $paged - 1 ) * $users_per_page,
-				'include' => wp_get_users_with_no_role( $this->site_id ),
+				'include' => WP_User_Functions::wp_get_users_with_no_role( $this->site_id ),
 				'search'  => $usersearch,
 				'fields'  => 'all_with_meta',
 			);
@@ -174,9 +174,9 @@ class WP_Users_List_Table extends WP_List_Table {
 	protected function get_views() {
 		global $role;
 
-		$wp_roles = wp_roles();
+		$wp_roles = WP_Capabilities_Functions::wp_roles();
 
-		$count_users = ! wp_is_large_user_count();
+		$count_users = ! WP_User_Functions::wp_is_large_user_count();
 
 		if ( $this->is_site_users ) {
 			$url = 'site-users.php?id=' . $this->site_id;
@@ -190,11 +190,11 @@ class WP_Users_List_Table extends WP_List_Table {
 
 		if ( $count_users ) {
 			if ( $this->is_site_users ) {
-				switch_to_blog( $this->site_id );
-				$users_of_blog = count_users( 'time', $this->site_id );
-				restore_current_blog();
+				WP_MS_Blogs_Functions::switch_to_blog( $this->site_id );
+				$users_of_blog = WP_User_Functions::count_users( 'time', $this->site_id );
+				WP_MS_Blogs_Functions::restore_current_blog();
 			} else {
-				$users_of_blog = count_users();
+				$users_of_blog = WP_User_Functions::count_users();
 			}
 
 			$total_users = $users_of_blog['total_users'];
@@ -209,7 +209,7 @@ class WP_Users_List_Table extends WP_List_Table {
 					$total_users,
 					'users'
 				),
-				number_format_i18n( $total_users )
+				WP_Functions_Functions::number_format_i18n( $total_users )
 			);
 		}
 
@@ -224,18 +224,18 @@ class WP_Users_List_Table extends WP_List_Table {
 				continue;
 			}
 
-			$name = translate_user_role( $name );
+			$name = WP_L10n_Functions::translate_user_role( $name );
 			if ( $count_users ) {
 				$name = sprintf(
 					/* translators: 1: User role name, 2: Number of users. */
 					__( '%1$s <span class="count">(%2$s)</span>' ),
 					$name,
-					number_format_i18n( $avail_roles[ $this_role ] )
+					WP_Functions_Functions::number_format_i18n( $avail_roles[ $this_role ] )
 				);
 			}
 
 			$role_links[ $this_role ] = array(
-				'url'     => esc_url( add_query_arg( 'role', $this_role, $url ) ),
+				'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'role', $this_role, $url ) ),
 				'label'   => $name,
 				'current' => $this_role === $role,
 			);
@@ -248,11 +248,11 @@ class WP_Users_List_Table extends WP_List_Table {
 				/* translators: 1: User role name, 2: Number of users. */
 				__( '%1$s <span class="count">(%2$s)</span>' ),
 				$name,
-				number_format_i18n( $avail_roles['none'] )
+				WP_Functions_Functions::number_format_i18n( $avail_roles['none'] )
 			);
 
 			$role_links['none'] = array(
-				'url'     => esc_url( add_query_arg( 'role', 'none', $url ) ),
+				'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'role', 'none', $url ) ),
 				'label'   => $name,
 				'current' => 'none' === $role,
 			);
@@ -271,18 +271,18 @@ class WP_Users_List_Table extends WP_List_Table {
 	protected function get_bulk_actions() {
 		$actions = array();
 
-		if ( is_multisite() ) {
-			if ( current_user_can( 'remove_users' ) ) {
+		if ( WP_Load_Functions::is_multisite() ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'remove_users' ) ) {
 				$actions['remove'] = __( 'Remove' );
 			}
 		} else {
-			if ( current_user_can( 'delete_users' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
 				$actions['delete'] = __( 'Delete' );
 			}
 		}
 
 		// Add a password reset link to the bulk actions dropdown.
-		if ( current_user_can( 'edit_users' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_users' ) ) {
 			$actions['resetpassword'] = __( 'Send password reset' );
 		}
 
@@ -302,7 +302,7 @@ class WP_Users_List_Table extends WP_List_Table {
 		$button_id = 'bottom' === $which ? 'changeit2' : 'changeit';
 		?>
 	<div class="alignleft actions">
-		<?php if ( current_user_can( 'promote_users' ) && $this->has_items() ) : ?>
+		<?php if ( WP_Capabilities_Functions::current_user_can( 'promote_users' ) && $this->has_items() ) : ?>
 		<label class="screen-reader-text" for="<?php echo $id; ?>">
 			<?php
 			/* translators: Hidden accessibility text. */
@@ -311,11 +311,11 @@ class WP_Users_List_Table extends WP_List_Table {
 		</label>
 		<select name="<?php echo $id; ?>" id="<?php echo $id; ?>">
 			<option value=""><?php _e( 'Change role to&hellip;' ); ?></option>
-			<?php wp_dropdown_roles(); ?>
+			<?php WP_Admin_Template_Functions::wp_dropdown_roles(); ?>
 			<option value="none"><?php _e( '&mdash; No role for this site &mdash;' ); ?></option>
 		</select>
 			<?php
-			submit_button( __( 'Change' ), '', $button_id, false );
+			WP_Admin_Template_Functions::submit_button( __( 'Change' ), '', $button_id, false );
 		endif;
 
 		/**
@@ -408,7 +408,7 @@ class WP_Users_List_Table extends WP_List_Table {
 	public function display_rows() {
 		// Query the post counts for this page.
 		if ( ! $this->is_site_users ) {
-			$post_counts = count_many_users_posts( array_keys( $this->items ) );
+			$post_counts = WP_User_Functions::count_many_users_posts( array_keys( $this->items ) );
 		}
 
 		foreach ( $this->items as $userid => $user_object ) {
@@ -450,61 +450,61 @@ class WP_Users_List_Table extends WP_List_Table {
 		$checkbox    = '';
 		$super_admin = '';
 
-		if ( is_multisite() && current_user_can( 'manage_network_users' ) ) {
-			if ( in_array( $user_object->user_login, get_super_admins(), true ) ) {
+		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
+			if ( in_array( $user_object->user_login, WP_Capabilities_Functions::get_super_admins(), true ) ) {
 				$super_admin = ' &mdash; ' . __( 'Super Admin' );
 			}
 		}
 
 		// Check if the user for this row is editable.
-		if ( current_user_can( 'list_users' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 			// Set up the user editing link.
-			$edit_link = esc_url(
-				add_query_arg(
+			$edit_link = WP_Formatting_Functions::esc_url(
+				WP_Functions_Functions::add_query_arg(
 					'wp_http_referer',
-					urlencode( wp_unslash( $_SERVER['REQUEST_URI'] ) ),
-					get_edit_user_link( $user_object->ID )
+					urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ),
+					WP_Link_Template_Functions::get_edit_user_link( $user_object->ID )
 				)
 			);
 
-			if ( current_user_can( 'edit_user', $user_object->ID ) ) {
-				$edit            = '<strong><a href="' . $edit_link . '">' . esc_html( $user_object->user_login ) . "</a>{$super_admin}</strong><br />";
+			if ( WP_Capabilities_Functions::current_user_can( 'edit_user', $user_object->ID ) ) {
+				$edit            = '<strong><a href="' . $edit_link . '">' . WP_Formatting_Functions::esc_html( $user_object->user_login ) . "</a>{$super_admin}</strong><br />";
 				$actions['edit'] = '<a href="' . $edit_link . '">' . __( 'Edit' ) . '</a>';
 			} else {
-				$edit = '<strong>' . esc_html( $user_object->user_login ) . "{$super_admin}</strong><br />";
+				$edit = '<strong>' . WP_Formatting_Functions::esc_html( $user_object->user_login ) . "{$super_admin}</strong><br />";
 			}
 
-			if ( ! is_multisite()
-				&& get_current_user_id() !== $user_object->ID
-				&& current_user_can( 'delete_user', $user_object->ID )
+			if ( ! WP_Load_Functions::is_multisite()
+				&& WP_User_Functions::get_current_user_id() !== $user_object->ID
+				&& WP_Capabilities_Functions::current_user_can( 'delete_user', $user_object->ID )
 			) {
-				$actions['delete'] = "<a class='submitdelete' href='" . wp_nonce_url( "users.php?action=delete&amp;user=$user_object->ID", 'bulk-users' ) . "'>" . __( 'Delete' ) . '</a>';
+				$actions['delete'] = "<a class='submitdelete' href='" . WP_Functions_Functions::wp_nonce_url( "users.php?action=delete&amp;user=$user_object->ID", 'bulk-users' ) . "'>" . __( 'Delete' ) . '</a>';
 			}
 
-			if ( is_multisite()
-				&& current_user_can( 'remove_user', $user_object->ID )
+			if ( WP_Load_Functions::is_multisite()
+				&& WP_Capabilities_Functions::current_user_can( 'remove_user', $user_object->ID )
 			) {
-				$actions['remove'] = "<a class='submitdelete' href='" . wp_nonce_url( $url . "action=remove&amp;user=$user_object->ID", 'bulk-users' ) . "'>" . __( 'Remove' ) . '</a>';
+				$actions['remove'] = "<a class='submitdelete' href='" . WP_Functions_Functions::wp_nonce_url( $url . "action=remove&amp;user=$user_object->ID", 'bulk-users' ) . "'>" . __( 'Remove' ) . '</a>';
 			}
 
 			// Add a link to the user's author archive, if not empty.
-			$author_posts_url = get_author_posts_url( $user_object->ID );
+			$author_posts_url = WP_Author_Template_Functions::get_author_posts_url( $user_object->ID );
 			if ( $author_posts_url ) {
 				$actions['view'] = sprintf(
 					'<a href="%s" aria-label="%s">%s</a>',
-					esc_url( $author_posts_url ),
+					WP_Formatting_Functions::esc_url( $author_posts_url ),
 					/* translators: %s: Author's display name. */
-					esc_attr( sprintf( __( 'View posts by %s' ), $user_object->display_name ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'View posts by %s' ), $user_object->display_name ) ),
 					__( 'View' )
 				);
 			}
 
 			// Add a link to send the user a reset password link by email.
-			if ( get_current_user_id() !== $user_object->ID
-				&& current_user_can( 'edit_user', $user_object->ID )
-				&& true === wp_is_password_reset_allowed_for_user( $user_object )
+			if ( WP_User_Functions::get_current_user_id() !== $user_object->ID
+				&& WP_Capabilities_Functions::current_user_can( 'edit_user', $user_object->ID )
+				&& true === WP_User_Functions::wp_is_password_reset_allowed_for_user( $user_object )
 			) {
-				$actions['resetpassword'] = "<a class='resetpassword' href='" . wp_nonce_url( "users.php?action=resetpassword&amp;users=$user_object->ID", 'bulk-users' ) . "'>" . __( 'Send password reset' ) . '</a>';
+				$actions['resetpassword'] = "<a class='resetpassword' href='" . WP_Functions_Functions::wp_nonce_url( "users.php?action=resetpassword&amp;users=$user_object->ID", 'bulk-users' ) . "'>" . __( 'Send password reset' ) . '</a>';
 			}
 
 			/**
@@ -520,7 +520,7 @@ class WP_Users_List_Table extends WP_List_Table {
 			$actions = apply_filters( 'user_row_actions', $actions, $user_object );
 
 			// Role classes.
-			$role_classes = esc_attr( implode( ' ', array_keys( $user_roles ) ) );
+			$role_classes = WP_Formatting_Functions::esc_attr( implode( ' ', array_keys( $user_roles ) ) );
 
 			// Set up the checkbox (because the user is editable, otherwise it's empty).
 			$checkbox = sprintf(
@@ -529,11 +529,11 @@ class WP_Users_List_Table extends WP_List_Table {
 				$user_object->ID,
 				$role_classes,
 				/* translators: Hidden accessibility text. %s: User login. */
-				sprintf( __( 'Select %s' ), esc_html( $user_object->user_login ) )
+				sprintf( __( 'Select %s' ), WP_Formatting_Functions::esc_html( $user_object->user_login ) )
 			);
 
 		} else {
-			$edit = '<strong>' . esc_html( $user_object->user_login ) . "{$super_admin}</strong>";
+			$edit = '<strong>' . WP_Formatting_Functions::esc_html( $user_object->user_login ) . "{$super_admin}</strong>";
 		}
 
 		$avatar = get_avatar( $user_object->ID, 32 );
@@ -558,7 +558,7 @@ class WP_Users_List_Table extends WP_List_Table {
 				$classes .= ' hidden';
 			}
 
-			$data = 'data-colname="' . esc_attr( wp_strip_all_tags( $column_display_name ) ) . '"';
+			$data = 'data-colname="' . WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_strip_all_tags( $column_display_name ) ) . '"';
 
 			$attributes = "class='$classes' $data";
 
@@ -570,7 +570,7 @@ class WP_Users_List_Table extends WP_List_Table {
 				$scope      = $is_primary ? ' scope="row"' : '';
 				$aria_label = '';
 				if ( $is_primary ) {
-					$aria_label = ' aria-label="' . esc_attr( $user_object->user_login ) . '"';
+					$aria_label = ' aria-label="' . WP_Formatting_Functions::esc_attr( $user_object->user_login ) . '"';
 				}
 				$row .= "<$tag $attributes$scope$aria_label>";
 				switch ( $column_name ) {
@@ -598,10 +598,10 @@ class WP_Users_List_Table extends WP_List_Table {
 						}
 						break;
 					case 'email':
-						$row .= "<a href='" . esc_url( "mailto:$email" ) . "'>$email</a>";
+						$row .= "<a href='" . WP_Formatting_Functions::esc_url( "mailto:$email" ) . "'>$email</a>";
 						break;
 					case 'role':
-						$row .= esc_html( $roles_list );
+						$row .= WP_Formatting_Functions::esc_html( $roles_list );
 						break;
 					case 'posts':
 						if ( $numposts > 0 ) {
@@ -612,7 +612,7 @@ class WP_Users_List_Table extends WP_List_Table {
 								sprintf(
 									/* translators: Hidden accessibility text. %s: Number of posts. */
 									_n( '%s post by this author', '%s posts by this author', $numposts ),
-									number_format_i18n( $numposts )
+									WP_Functions_Functions::number_format_i18n( $numposts )
 								)
 							);
 						} else {
@@ -664,13 +664,13 @@ class WP_Users_List_Table extends WP_List_Table {
 	 * @return string[] An array of user role names keyed by role.
 	 */
 	protected function get_role_list( $user_object ) {
-		$wp_roles = wp_roles();
+		$wp_roles = WP_Capabilities_Functions::wp_roles();
 
 		$role_list = array();
 
 		foreach ( $user_object->roles as $role ) {
 			if ( isset( $wp_roles->role_names[ $role ] ) ) {
-				$role_list[ $role ] = translate_user_role( $wp_roles->role_names[ $role ] );
+				$role_list[ $role ] = WP_L10n_Functions::translate_user_role( $wp_roles->role_names[ $role ] );
 			}
 		}
 

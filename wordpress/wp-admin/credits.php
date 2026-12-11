@@ -15,7 +15,7 @@ $title = __( 'Credits' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
-$credits = wp_credits();
+$credits = WP_Admin_Credits_Functions::wp_credits();
 ?>
 <div class="wrap about__container">
 
@@ -52,7 +52,7 @@ $credits = wp_credits();
 				);
 				?>
 				<br />
-				<a href="<?php echo esc_url( __( 'https://make.wordpress.org/contribute/' ) ); ?>"><?php _e( 'Get involved in WordPress.' ); ?></a>
+				<a href="<?php echo WP_Formatting_Functions::esc_url( __( 'https://make.wordpress.org/contribute/' ) ); ?>"><?php _e( 'Get involved in WordPress.' ); ?></a>
 			</p>
 
 			<?php else : ?>
@@ -60,7 +60,7 @@ $credits = wp_credits();
 			<p>
 				<?php _e( 'Want to see your name in lights on this page?' ); ?>
 				<br />
-				<a href="<?php echo esc_url( __( 'https://make.wordpress.org/contribute/' ) ); ?>"><?php _e( 'Get involved in WordPress.' ); ?></a>
+				<a href="<?php echo WP_Formatting_Functions::esc_url( __( 'https://make.wordpress.org/contribute/' ) ); ?>"><?php _e( 'Get involved in WordPress.' ); ?></a>
 			</p>
 
 			<?php endif; ?>
@@ -79,9 +79,9 @@ if ( ! $credits ) {
 
 	<div class="about__section">
 		<div class="column is-edge-to-edge">
-			<?php wp_credits_section_title( $credits['groups']['core-developers'] ); ?>
-			<?php wp_credits_section_list( $credits, 'core-developers' ); ?>
-			<?php wp_credits_section_list( $credits, 'contributing-developers' ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_title( $credits['groups']['core-developers'] ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_list( $credits, 'core-developers' ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_list( $credits, 'contributing-developers' ); ?>
 		</div>
 	</div>
 
@@ -89,8 +89,8 @@ if ( ! $credits ) {
 
 	<div class="about__section">
 		<div class="column">
-			<?php wp_credits_section_title( $credits['groups']['props'] ); ?>
-			<?php wp_credits_section_list( $credits, 'props' ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_title( $credits['groups']['props'] ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_list( $credits, 'props' ); ?>
 		</div>
 	</div>
 
@@ -99,9 +99,9 @@ if ( ! $credits ) {
 	<?php if ( isset( $credits['groups']['translators'] ) || isset( $credits['groups']['validators'] ) ) : ?>
 	<div class="about__section">
 		<div class="column">
-			<?php wp_credits_section_title( $credits['groups']['validators'] ); ?>
-			<?php wp_credits_section_list( $credits, 'validators' ); ?>
-			<?php wp_credits_section_list( $credits, 'translators' ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_title( $credits['groups']['validators'] ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_list( $credits, 'validators' ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_list( $credits, 'translators' ); ?>
 		</div>
 	</div>
 
@@ -110,8 +110,8 @@ if ( ! $credits ) {
 
 	<div class="about__section">
 		<div class="column">
-			<?php wp_credits_section_title( $credits['groups']['libraries'] ); ?>
-			<?php wp_credits_section_list( $credits, 'libraries' ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_title( $credits['groups']['libraries'] ); ?>
+			<?php WP_Admin_Credits_Functions::wp_credits_section_list( $credits, 'libraries' ); ?>
 		</div>
 	</div>
 </div>

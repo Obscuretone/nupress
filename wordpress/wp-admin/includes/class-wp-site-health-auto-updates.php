@@ -78,7 +78,7 @@ class WP_Site_Health_Auto_Updates {
 					/* translators: 1: Name of the constant used. 2: Value of the constant used. */
 					__( 'The %1$s constant is defined as %2$s' ),
 					"<code>$constant</code>",
-					'<code>' . esc_html( var_export( constant( $constant ), true ) ) . '</code>'
+					'<code>' . WP_Formatting_Functions::esc_html( var_export( constant( $constant ), true ) ) . '</code>'
 				),
 				'severity'    => 'fail',
 			);
@@ -96,8 +96,8 @@ class WP_Site_Health_Auto_Updates {
 	 *                    or null if the test passed.
 	 */
 	public function test_wp_version_check_attached() {
-		if ( ( ! is_multisite() || is_main_site() && is_network_admin() )
-			&& ! has_filter( 'wp_version_check', 'wp_version_check' )
+		if ( ( ! WP_Load_Functions::is_multisite() || WP_Functions_Functions::is_main_site() && WP_Load_Functions::is_network_admin() )
+			&& ! WP_Plugin_Functions::has_filter( 'wp_version_check', 'wp_version_check' )
 		) {
 			return array(
 				'description' => sprintf(
@@ -168,7 +168,7 @@ class WP_Site_Health_Auto_Updates {
 	 * @return array|false The test results if auto-updates previously failed, false otherwise.
 	 */
 	public function test_if_failed_update() {
-		$failed = get_site_option( 'auto_core_update_failed' );
+		$failed = WP_Option_Functions::get_site_option( 'auto_core_update_failed' );
 
 		if ( ! $failed ) {
 			return false;
@@ -339,7 +339,7 @@ class WP_Site_Health_Auto_Updates {
 			return false;
 		}
 
-		WP_Filesystem();
+		WP_Admin_File_Functions::WP_Filesystem();
 
 		if ( 'direct' !== $wp_filesystem->method ) {
 			return false;
@@ -350,11 +350,11 @@ class WP_Site_Health_Auto_Updates {
 			WP_Admin_Update_Functions::register_legacy_functions();
 		}
 
-		$checksums = get_core_checksums( $wp_version, 'en_US' );
+		$checksums = WP_Admin_Update_Functions::get_core_checksums( $wp_version, 'en_US' );
 		$dev       = ( str_contains( $wp_version, '-' ) );
 		// Get the last stable version's files and test against that.
 		if ( ! $checksums && $dev ) {
-			$checksums = get_core_checksums( (float) $wp_version - 0.1, 'en_US' );
+			$checksums = WP_Admin_Update_Functions::get_core_checksums( (float) $wp_version - 0.1, 'en_US' );
 		}
 
 		// There aren't always checksums for development releases, so just skip the test if we still can't find any.

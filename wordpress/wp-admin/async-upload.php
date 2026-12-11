@@ -19,28 +19,28 @@ require_once dirname( __DIR__ ) . '/wp-load.php';
 
 require_once ABSPATH . 'wp-admin/admin.php';
 
-header( 'Content-Type: text/plain; charset=' . get_option( 'blog_charset' ) );
+header( 'Content-Type: text/plain; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
 
 if ( isset( $_REQUEST['action'] ) && 'upload-attachment' === $_REQUEST['action'] ) {
 	WP_Admin_Ajax_Actions_Functions::register_legacy_functions();
 
-	send_nosniff_header();
-	nocache_headers();
+	WP_Functions_Functions::send_nosniff_header();
+	WP_Functions_Functions::nocache_headers();
 
-	wp_ajax_upload_attachment();
+	WP_Admin_Ajax_Actions_Functions::wp_ajax_upload_attachment();
 	die( '0' );
 }
 
-if ( ! current_user_can( 'upload_files' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
 }
 
 // Just fetch the detail form for that attachment.
 if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && $_REQUEST['fetch'] ) {
 	$id   = (int) $_REQUEST['attachment_id'];
-	$post = get_post( $id );
+	$post = WP_Post_Functions::get_post( $id );
 	if ( 'attachment' !== $post->post_type ) {
-		wp_die( __( 'Invalid post type.' ) );
+		WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
 	}
 
 	switch ( $_REQUEST['fetch'] ) {
@@ -49,30 +49,30 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 			<div class="media-item-wrapper">
 				<div class="attachment-details">
 					<?php
-					$thumb_url = wp_get_attachment_image_src( $id, 'thumbnail', true );
+					$thumb_url = WP_Media_Functions::wp_get_attachment_image_src( $id, 'thumbnail', true );
 					if ( $thumb_url ) {
-						echo '<img class="pinkynail" src="' . esc_url( $thumb_url[0] ) . '" alt="" />';
+						echo '<img class="pinkynail" src="' . WP_Formatting_Functions::esc_url( $thumb_url[0] ) . '" alt="" />';
 					}
 
 					// Title shouldn't ever be empty, but use filename just in case.
-					$file     = get_attached_file( $post->ID );
-					$file_url = wp_get_attachment_url( $post->ID );
-					$title    = $post->post_title ? $post->post_title : wp_basename( $file );
+					$file     = WP_Post_Functions::get_attached_file( $post->ID );
+					$file_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+					$title    = $post->post_title ? $post->post_title : WP_Formatting_Functions::wp_basename( $file );
 					?>
 					<div class="filename new">
-						<span class="media-list-title word-wrap-break-word"><strong><?php echo esc_html( wp_html_excerpt( $title, 60, '&hellip;' ) ); ?></strong></span>
-						<span class="media-list-subtitle word-wrap-break-word"><?php echo esc_html( wp_basename( $file ) ); ?></span>
+						<span class="media-list-title word-wrap-break-word"><strong><?php echo WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_html_excerpt( $title, 60, '&hellip;' ) ); ?></strong></span>
+						<span class="media-list-subtitle word-wrap-break-word"><?php echo WP_Formatting_Functions::esc_html( WP_Formatting_Functions::wp_basename( $file ) ); ?></span>
 						<div class="attachment-tools">
 							<?php
-							if ( current_user_can( 'edit_post', $id ) ) {
-								echo '<a class="edit-attachment" href="' . esc_url( get_edit_post_link( $id ) ) . '">' . _x( 'Edit', 'media item' ) . '</a>';
+							if ( WP_Capabilities_Functions::current_user_can( 'edit_post', $id ) ) {
+								echo '<a class="edit-attachment" href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_post_link( $id ) ) . '">' . _x( 'Edit', 'media item' ) . '</a>';
 							} else {
 								echo '<span class="edit-attachment">' . _x( 'Success', 'media item' ) . '</span>';
 							}
 							?>
 							<span class="media-item-copy-container copy-to-clipboard-container edit-attachment">
 								<button type="button" class="button button-small copy-attachment-url"
-									data-clipboard-text="<?php echo esc_url( $file_url ); ?>"
+									data-clipboard-text="<?php echo WP_Formatting_Functions::esc_url( $file_url ); ?>"
 								><?php _e( 'Copy URL to clipboard' ); ?></button>
 								<span class="success hidden" aria-hidden="true"><?php _e( 'Copied!' ); ?></span>
 							</span>
@@ -83,8 +83,8 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 			<?php
 			break;
 		case 2:
-			add_filter( 'attachment_fields_to_edit', 'media_single_attachment_fields_to_edit', 10, 2 );
-			echo get_media_item(
+			WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_single_attachment_fields_to_edit', 10, 2 );
+			echo WP_Admin_Media_Functions::get_media_item(
 				$id,
 				array(
 					'send'   => false,
@@ -93,8 +93,8 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 			);
 			break;
 		default:
-			add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
-			echo get_media_item( $id );
+			WP_Plugin_Functions::add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
+			echo WP_Admin_Media_Functions::get_media_item( $id );
 			break;
 	}
 	exit;
@@ -104,33 +104,33 @@ check_admin_referer( 'media-form' );
 
 $post_id = 0;
 if ( isset( $_REQUEST['post_id'] ) ) {
-	$post_id = absint( $_REQUEST['post_id'] );
-	if ( ! get_post( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+	$post_id = WP_Load_Functions::absint( $_REQUEST['post_id'] );
+	if ( ! WP_Post_Functions::get_post( $post_id ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 		$post_id = 0;
 	}
 }
 
-$id = media_handle_upload( 'async-upload', $post_id );
-if ( is_wp_error( $id ) ) {
+$id = WP_Admin_Media_Functions::media_handle_upload( 'async-upload', $post_id );
+if ( WP_Load_Functions::is_wp_error( $id ) ) {
 	$button_unique_id     = uniqid( 'dismiss-' );
 	$error_description_id = uniqid( 'error-description-' );
 	$message              = sprintf(
 		'%s <strong>%s</strong><br />%s',
 		sprintf(
 			'<button type="button" id="%1$s" class="dismiss button-link" aria-describedby="%2$s">%3$s</button>',
-			esc_attr( $button_unique_id ),
-			esc_attr( $error_description_id ),
+			WP_Formatting_Functions::esc_attr( $button_unique_id ),
+			WP_Formatting_Functions::esc_attr( $error_description_id ),
 			__( 'Dismiss' )
 		),
 		sprintf(
 			/* translators: %s: Name of the file that failed to upload. */
 			__( '&#8220;%s&#8221; has failed to upload.' ),
-			esc_html( $_FILES['async-upload']['name'] )
+			WP_Formatting_Functions::esc_html( $_FILES['async-upload']['name'] )
 		),
-		esc_html( $id->get_error_message() )
+		WP_Formatting_Functions::esc_html( $id->get_error_message() )
 	);
 
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$message,
 		array(
 			'id'                 => $error_description_id,
@@ -168,11 +168,11 @@ if ( is_wp_error( $id ) ) {
 			} );
 		}
 	JS;
-	wp_print_inline_script_tag(
+	WP_Script_Loader_Functions::wp_print_inline_script_tag(
 		sprintf(
 			'( %s )( jQuery, %s )',
 			$js_function,
-			wp_json_encode(
+			WP_Functions_Functions::wp_json_encode(
 				array(
 					'speakMessage'   => $speak_message,
 					'buttonSelector' => 'button#' . $button_unique_id,

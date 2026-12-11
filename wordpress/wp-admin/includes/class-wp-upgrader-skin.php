@@ -73,7 +73,7 @@ class WP_Upgrader_Skin {
 			'title'   => '',
 			'context' => false,
 		);
-		$this->options = wp_parse_args( $args, $defaults );
+		$this->options = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 	}
 
 	/**
@@ -131,12 +131,12 @@ class WP_Upgrader_Skin {
 			$context = $this->options['context'];
 		}
 		if ( ! empty( $this->options['nonce'] ) ) {
-			$url = wp_nonce_url( $url, $this->options['nonce'] );
+			$url = WP_Functions_Functions::wp_nonce_url( $url, $this->options['nonce'] );
 		}
 
 		$extra_fields = array();
 
-		return request_filesystem_credentials( $url, '', $error, $context, $extra_fields, $allow_relaxed_file_ownership );
+		return WP_Admin_File_Functions::request_filesystem_credentials( $url, '', $error, $context, $extra_fields, $allow_relaxed_file_ownership );
 	}
 
 	/**
@@ -179,10 +179,10 @@ class WP_Upgrader_Skin {
 		}
 		if ( is_string( $errors ) ) {
 			$this->feedback( $errors );
-		} elseif ( is_wp_error( $errors ) && $errors->has_errors() ) {
+		} elseif ( WP_Load_Functions::is_wp_error( $errors ) && $errors->has_errors() ) {
 			foreach ( $errors->get_error_messages() as $message ) {
 				if ( $errors->get_error_data() && is_string( $errors->get_error_data() ) ) {
-					$this->feedback( $message . ' ' . esc_html( strip_tags( $errors->get_error_data() ) ) );
+					$this->feedback( $message . ' ' . WP_Formatting_Functions::esc_html( strip_tags( $errors->get_error_data() ) ) );
 				} else {
 					$this->feedback( $message );
 				}
@@ -214,7 +214,7 @@ class WP_Upgrader_Skin {
 		if ( empty( $feedback ) ) {
 			return;
 		}
-		show_message( $feedback );
+		WP_Admin_Misc_Functions::show_message( $feedback );
 	}
 
 	/**
@@ -242,7 +242,7 @@ class WP_Upgrader_Skin {
 	 *                     'theme', 'translation', etc.
 	 */
 	protected function decrement_update_count( $type ) {
-		if ( ! $this->result || is_wp_error( $this->result ) || 'up_to_date' === $this->result ) {
+		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) || 'up_to_date' === $this->result ) {
 			return;
 		}
 
@@ -271,11 +271,11 @@ class WP_Upgrader_Skin {
 				JS;
 		}
 
-		wp_print_inline_script_tag(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			sprintf(
 				'( %s )( %s );',
 				$js_function,
-				wp_json_encode( $type, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( $type, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			)
 		);
 	}

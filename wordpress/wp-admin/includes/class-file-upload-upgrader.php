@@ -54,7 +54,7 @@ class File_Upload_Upgrader {
 	public function __construct( $form, $urlholder ) {
 
 		if ( empty( $_FILES[ $form ]['name'] ) && empty( $_GET[ $urlholder ] ) ) {
-			wp_die( __( 'Please select a file' ) );
+			WP_Functions_Functions::wp_die( __( 'Please select a file' ) );
 		}
 
 		// Handle a newly uploaded file. Else, assume it's already been uploaded.
@@ -63,30 +63,30 @@ class File_Upload_Upgrader {
 				'test_form' => false,
 				'test_type' => false,
 			);
-			$file      = wp_handle_upload( $_FILES[ $form ], $overrides );
+			$file      = WP_Admin_File_Functions::wp_handle_upload( $_FILES[ $form ], $overrides );
 
 			if ( isset( $file['error'] ) ) {
-				wp_die( $file['error'] );
+				WP_Functions_Functions::wp_die( $file['error'] );
 			}
 
 			if ( 'pluginzip' === $form || 'themezip' === $form ) {
-				if ( ! wp_zip_file_is_valid( $file['file'] ) ) {
-					wp_delete_file( $file['file'] );
+				if ( ! WP_Admin_File_Functions::wp_zip_file_is_valid( $file['file'] ) ) {
+					WP_Functions_Functions::wp_delete_file( $file['file'] );
 
 					if ( 'pluginzip' === $form ) {
 						$plugins_page = sprintf(
 							'<a href="%s">%s</a>',
-							self_admin_url( 'plugin-install.php' ),
+							WP_Link_Template_Functions::self_admin_url( 'plugin-install.php' ),
 							__( 'Return to the Plugin Installer' )
 						);
-						wp_die( __( 'Incompatible Archive.' ) . '<br />' . $plugins_page );
+						WP_Functions_Functions::wp_die( __( 'Incompatible Archive.' ) . '<br />' . $plugins_page );
 					} else {
 						$themes_page = sprintf(
 							'<a href="%s" target="_parent">%s</a>',
-							self_admin_url( 'theme-install.php' ),
+							WP_Link_Template_Functions::self_admin_url( 'theme-install.php' ),
 							__( 'Return to the Theme Installer' )
 						);
-						wp_die( __( 'Incompatible Archive.' ) . '<br />' . $themes_page );
+						WP_Functions_Functions::wp_die( __( 'Incompatible Archive.' ) . '<br />' . $themes_page );
 					}
 				}
 			}
@@ -105,33 +105,33 @@ class File_Upload_Upgrader {
 			);
 
 			// Save the data.
-			$this->id = wp_insert_attachment( $attachment, $file['file'] );
+			$this->id = WP_Post_Functions::wp_insert_attachment( $attachment, $file['file'] );
 
 			// Schedule a cleanup for 2 hours from now in case of failed installation.
-			wp_schedule_single_event( time() + 2 * HOUR_IN_SECONDS, 'upgrader_scheduled_cleanup', array( $this->id ) );
+			WP_Cron_Functions::wp_schedule_single_event( time() + 2 * HOUR_IN_SECONDS, 'upgrader_scheduled_cleanup', array( $this->id ) );
 
 		} elseif ( is_numeric( $_GET[ $urlholder ] ) ) {
 			// Numeric Package = previously uploaded file, see above.
 			$this->id   = (int) $_GET[ $urlholder ];
-			$attachment = get_post( $this->id );
+			$attachment = WP_Post_Functions::get_post( $this->id );
 			if ( empty( $attachment ) ) {
-				wp_die( __( 'Please select a file' ) );
+				WP_Functions_Functions::wp_die( __( 'Please select a file' ) );
 			}
 
 			$this->filename = $attachment->post_title;
-			$this->package  = get_attached_file( $attachment->ID );
+			$this->package  = WP_Post_Functions::get_attached_file( $attachment->ID );
 		} else {
 			// Else, It's set to something, Back compat for plugins using the old (pre-3.3) File_Uploader handler.
-			$uploads = wp_upload_dir();
+			$uploads = WP_Functions_Functions::wp_upload_dir();
 			if ( ! ( $uploads && false === $uploads['error'] ) ) {
-				wp_die( $uploads['error'] );
+				WP_Functions_Functions::wp_die( $uploads['error'] );
 			}
 
-			$this->filename = sanitize_file_name( $_GET[ $urlholder ] );
+			$this->filename = WP_Formatting_Functions::sanitize_file_name( $_GET[ $urlholder ] );
 			$this->package  = $uploads['basedir'] . '/' . $this->filename;
 
 			if ( ! str_starts_with( realpath( $this->package ), realpath( $uploads['basedir'] ) ) ) {
-				wp_die( __( 'Please select a file' ) );
+				WP_Functions_Functions::wp_die( __( 'Please select a file' ) );
 			}
 		}
 	}
@@ -145,7 +145,7 @@ class File_Upload_Upgrader {
 	 */
 	public function cleanup() {
 		if ( $this->id ) {
-			wp_delete_attachment( $this->id );
+			WP_Post_Functions::wp_delete_attachment( $this->id );
 
 		} elseif ( file_exists( $this->package ) ) {
 			return @unlink( $this->package );

@@ -141,7 +141,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		}
 
 		// We don't have the parent theme, let's install it.
-		$api = themes_api(
+		$api = WP_Admin_Theme_Functions::themes_api(
 			'theme_information',
 			array(
 				'slug'   => $theme_info->get( 'Template' ),
@@ -152,10 +152,10 @@ class Theme_Upgrader extends WP_Upgrader {
 			)
 		); // Save on a bit of bandwidth.
 
-		if ( ! $api || is_wp_error( $api ) ) {
+		if ( ! $api || WP_Load_Functions::is_wp_error( $api ) ) {
 			$this->skin->feedback( 'parent_theme_not_found', $theme_info->get( 'Template' ) );
 			// Don't show activate or preview actions after installation.
-			add_filter( 'install_theme_complete_actions', array( $this, 'hide_activate_preview_actions' ) );
+			WP_Plugin_Functions::add_filter( 'install_theme_complete_actions', array( $this, 'hide_activate_preview_actions' ) );
 			return $install_result;
 		}
 
@@ -170,24 +170,24 @@ class Theme_Upgrader extends WP_Upgrader {
 
 		$this->skin->feedback( 'parent_theme_prepare_install', $api->name, $api->version );
 
-		add_filter( 'install_theme_complete_actions', '__return_false', 999 ); // Don't show any actions after installing the theme.
+		WP_Plugin_Functions::add_filter( 'install_theme_complete_actions', '__return_false', 999 ); // Don't show any actions after installing the theme.
 
 		// Install the parent theme.
 		$parent_result = $this->run(
 			array(
 				'package'           => $api->download_link,
-				'destination'       => get_theme_root(),
+				'destination'       => WP_Theme_Functions::get_theme_root(),
 				'clear_destination' => false, // Do not overwrite files.
 				'clear_working'     => true,
 			)
 		);
 
-		if ( is_wp_error( $parent_result ) ) {
-			add_filter( 'install_theme_complete_actions', array( $this, 'hide_activate_preview_actions' ) );
+		if ( WP_Load_Functions::is_wp_error( $parent_result ) ) {
+			WP_Plugin_Functions::add_filter( 'install_theme_complete_actions', array( $this, 'hide_activate_preview_actions' ) );
 		}
 
 		// Start cleaning up after the parent's installation.
-		remove_filter( 'install_theme_complete_actions', '__return_false', 999 );
+		WP_Plugin_Functions::remove_filter( 'install_theme_complete_actions', '__return_false', 999 );
 
 		// Reset child's result and data.
 		$this->result                     = $child_result;
@@ -237,23 +237,23 @@ class Theme_Upgrader extends WP_Upgrader {
 			'clear_update_cache' => true,
 			'overwrite_package'  => false, // Do not overwrite files.
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->init();
 		$this->install_strings();
 
-		add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
-		add_filter( 'upgrader_post_install', array( $this, 'check_parent_theme_filter' ), 10, 3 );
+		WP_Plugin_Functions::add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+		WP_Plugin_Functions::add_filter( 'upgrader_post_install', array( $this, 'check_parent_theme_filter' ), 10, 3 );
 
 		if ( $parsed_args['clear_update_cache'] ) {
 			// Clear cache so wp_update_themes() knows about the new theme.
-			add_action( 'upgrader_process_complete', 'wp_clean_themes_cache', 9, 0 );
+			WP_Plugin_Functions::add_action( 'upgrader_process_complete', 'wp_clean_themes_cache', 9, 0 );
 		}
 
 		$this->run(
 			array(
 				'package'           => $package,
-				'destination'       => get_theme_root(),
+				'destination'       => WP_Theme_Functions::get_theme_root(),
 				'clear_destination' => $parsed_args['overwrite_package'],
 				'clear_working'     => true,
 				'hook_extra'        => array(
@@ -263,16 +263,16 @@ class Theme_Upgrader extends WP_Upgrader {
 			)
 		);
 
-		remove_action( 'upgrader_process_complete', 'wp_clean_themes_cache', 9 );
-		remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
-		remove_filter( 'upgrader_post_install', array( $this, 'check_parent_theme_filter' ) );
+		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_clean_themes_cache', 9 );
+		WP_Plugin_Functions::remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_post_install', array( $this, 'check_parent_theme_filter' ) );
 
-		if ( ! $this->result || is_wp_error( $this->result ) ) {
+		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) ) {
 			return $this->result;
 		}
 
 		// Refresh the Theme Update information.
-		wp_clean_themes_cache( $parsed_args['clear_update_cache'] );
+		WP_Theme_Functions::wp_clean_themes_cache( $parsed_args['clear_update_cache'] );
 
 		if ( $parsed_args['overwrite_package'] ) {
 			/** This action is documented in wp-admin/includes/class-plugin-upgrader.php */
@@ -303,13 +303,13 @@ class Theme_Upgrader extends WP_Upgrader {
 		$defaults    = array(
 			'clear_update_cache' => true,
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->init();
 		$this->upgrade_strings();
 
 		// Is an update available?
-		$current = get_site_transient( 'update_themes' );
+		$current = WP_Option_Functions::get_site_transient( 'update_themes' );
 		if ( ! isset( $current->response[ $theme ] ) ) {
 			$this->skin->before();
 			$this->skin->set_result( false );
@@ -320,18 +320,18 @@ class Theme_Upgrader extends WP_Upgrader {
 
 		$upgrade_data = $current->response[ $theme ];
 
-		add_filter( 'upgrader_pre_install', array( $this, 'current_before' ), 10, 2 );
-		add_filter( 'upgrader_post_install', array( $this, 'current_after' ), 10, 2 );
-		add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_theme' ), 10, 4 );
+		WP_Plugin_Functions::add_filter( 'upgrader_pre_install', array( $this, 'current_before' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'upgrader_post_install', array( $this, 'current_after' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_theme' ), 10, 4 );
 		if ( $parsed_args['clear_update_cache'] ) {
 			// Clear cache so wp_update_themes() knows about the new theme.
-			add_action( 'upgrader_process_complete', 'wp_clean_themes_cache', 9, 0 );
+			WP_Plugin_Functions::add_action( 'upgrader_process_complete', 'wp_clean_themes_cache', 9, 0 );
 		}
 
 		$this->run(
 			array(
 				'package'           => $upgrade_data['package'],
-				'destination'       => get_theme_root( $theme ),
+				'destination'       => WP_Theme_Functions::get_theme_root( $theme ),
 				'clear_destination' => true,
 				'clear_working'     => true,
 				'hook_extra'        => array(
@@ -340,33 +340,33 @@ class Theme_Upgrader extends WP_Upgrader {
 					'action'      => 'update',
 					'temp_backup' => array(
 						'slug' => $theme,
-						'src'  => get_theme_root( $theme ),
+						'src'  => WP_Theme_Functions::get_theme_root( $theme ),
 						'dir'  => 'themes',
 					),
 				),
 			)
 		);
 
-		remove_action( 'upgrader_process_complete', 'wp_clean_themes_cache', 9 );
-		remove_filter( 'upgrader_pre_install', array( $this, 'current_before' ) );
-		remove_filter( 'upgrader_post_install', array( $this, 'current_after' ) );
-		remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_theme' ) );
+		WP_Plugin_Functions::remove_action( 'upgrader_process_complete', 'wp_clean_themes_cache', 9 );
+		WP_Plugin_Functions::remove_filter( 'upgrader_pre_install', array( $this, 'current_before' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_post_install', array( $this, 'current_after' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_theme' ) );
 
-		if ( ! $this->result || is_wp_error( $this->result ) ) {
+		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) ) {
 			return $this->result;
 		}
 
-		wp_clean_themes_cache( $parsed_args['clear_update_cache'] );
+		WP_Theme_Functions::wp_clean_themes_cache( $parsed_args['clear_update_cache'] );
 
 		/*
 		 * Ensure any future auto-update failures trigger a failure email by removing
 		 * the last failure notification from the list when themes update successfully.
 		 */
-		$past_failure_emails = get_option( 'auto_plugin_theme_update_emails', array() );
+		$past_failure_emails = WP_Option_Functions::get_option( 'auto_plugin_theme_update_emails', array() );
 
 		if ( isset( $past_failure_emails[ $theme ] ) ) {
 			unset( $past_failure_emails[ $theme ] );
-			update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
+			WP_Option_Functions::update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
 		}
 
 		return true;
@@ -388,21 +388,21 @@ class Theme_Upgrader extends WP_Upgrader {
 	 * @return array[]|false An array of results, or false if unable to connect to the filesystem.
 	 */
 	public function bulk_upgrade( $themes, $args = array() ) {
-		$wp_version  = wp_get_wp_version();
+		$wp_version  = WP_Functions_Functions::wp_get_wp_version();
 		$defaults    = array(
 			'clear_update_cache' => true,
 		);
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$this->init();
 		$this->bulk = true;
 		$this->upgrade_strings();
 
-		$current = get_site_transient( 'update_themes' );
+		$current = WP_Option_Functions::get_site_transient( 'update_themes' );
 
-		add_filter( 'upgrader_pre_install', array( $this, 'current_before' ), 10, 2 );
-		add_filter( 'upgrader_post_install', array( $this, 'current_after' ), 10, 2 );
-		add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_theme' ), 10, 4 );
+		WP_Plugin_Functions::add_filter( 'upgrader_pre_install', array( $this, 'current_before' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'upgrader_post_install', array( $this, 'current_after' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'upgrader_clear_destination', array( $this, 'delete_old_theme' ), 10, 4 );
 
 		$this->skin->header();
 
@@ -421,9 +421,9 @@ class Theme_Upgrader extends WP_Upgrader {
 		 * - a theme with an update available is currently in use.
 		 * @todo For multisite, maintenance mode should only kick in for individual sites if at all possible.
 		 */
-		$maintenance = ( is_multisite() && ! empty( $themes ) );
+		$maintenance = ( WP_Load_Functions::is_multisite() && ! empty( $themes ) );
 		foreach ( $themes as $theme ) {
-			$maintenance = $maintenance || get_stylesheet() === $theme || get_template() === $theme;
+			$maintenance = $maintenance || WP_Theme_Functions::get_stylesheet() === $theme || WP_Theme_Functions::get_template() === $theme;
 		}
 		if ( $maintenance ) {
 			$this->maintenance_mode( true );
@@ -450,7 +450,7 @@ class Theme_Upgrader extends WP_Upgrader {
 			// Get the URL to the zip file.
 			$upgrade_data = $current->response[ $theme ];
 
-			if ( isset( $upgrade_data['requires'] ) && ! is_wp_version_compatible( $upgrade_data['requires'] ) ) {
+			if ( isset( $upgrade_data['requires'] ) && ! WP_Functions_Functions::is_wp_version_compatible( $upgrade_data['requires'] ) ) {
 				$result = new WP_Error(
 					'incompatible_wp_required_version',
 					sprintf(
@@ -464,7 +464,7 @@ class Theme_Upgrader extends WP_Upgrader {
 				$this->skin->before();
 				$this->skin->error( $result );
 				$this->skin->after();
-			} elseif ( isset( $upgrade_data['requires_php'] ) && ! is_php_version_compatible( $upgrade_data['requires_php'] ) ) {
+			} elseif ( isset( $upgrade_data['requires_php'] ) && ! WP_Functions_Functions::is_php_version_compatible( $upgrade_data['requires_php'] ) ) {
 				$result = new WP_Error(
 					'incompatible_php_required_version',
 					sprintf(
@@ -479,11 +479,11 @@ class Theme_Upgrader extends WP_Upgrader {
 				$this->skin->error( $result );
 				$this->skin->after();
 			} else {
-				add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+				WP_Plugin_Functions::add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 				$result = $this->run(
 					array(
 						'package'           => $upgrade_data['package'],
-						'destination'       => get_theme_root( $theme ),
+						'destination'       => WP_Theme_Functions::get_theme_root( $theme ),
 						'clear_destination' => true,
 						'clear_working'     => true,
 						'is_multi'          => true,
@@ -491,13 +491,13 @@ class Theme_Upgrader extends WP_Upgrader {
 							'theme'       => $theme,
 							'temp_backup' => array(
 								'slug' => $theme,
-								'src'  => get_theme_root( $theme ),
+								'src'  => WP_Theme_Functions::get_theme_root( $theme ),
 								'dir'  => 'themes',
 							),
 						),
 					)
 				);
-				remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
+				WP_Plugin_Functions::remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
 			}
 
 			$results[ $theme ] = $result;
@@ -511,7 +511,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		$this->maintenance_mode( false );
 
 		// Refresh the Theme Update information.
-		wp_clean_themes_cache( $parsed_args['clear_update_cache'] );
+		WP_Theme_Functions::wp_clean_themes_cache( $parsed_args['clear_update_cache'] );
 
 		/** This action is documented in wp-admin/includes/class-wp-upgrader.php */
 		do_action(
@@ -530,26 +530,26 @@ class Theme_Upgrader extends WP_Upgrader {
 		$this->skin->footer();
 
 		// Cleanup our hooks, in case something else does an upgrade on this connection.
-		remove_filter( 'upgrader_pre_install', array( $this, 'current_before' ) );
-		remove_filter( 'upgrader_post_install', array( $this, 'current_after' ) );
-		remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_theme' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_pre_install', array( $this, 'current_before' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_post_install', array( $this, 'current_after' ) );
+		WP_Plugin_Functions::remove_filter( 'upgrader_clear_destination', array( $this, 'delete_old_theme' ) );
 
 		/*
 		 * Ensure any future auto-update failures trigger a failure email by removing
 		 * the last failure notification from the list when themes update successfully.
 		 */
-		$past_failure_emails = get_option( 'auto_plugin_theme_update_emails', array() );
+		$past_failure_emails = WP_Option_Functions::get_option( 'auto_plugin_theme_update_emails', array() );
 
 		foreach ( $results as $theme => $result ) {
 			// Maintain last failure notification when themes failed to update manually.
-			if ( ! $result || is_wp_error( $result ) || ! isset( $past_failure_emails[ $theme ] ) ) {
+			if ( ! $result || WP_Load_Functions::is_wp_error( $result ) || ! isset( $past_failure_emails[ $theme ] ) ) {
 				continue;
 			}
 
 			unset( $past_failure_emails[ $theme ] );
 		}
 
-		update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
+		WP_Option_Functions::update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
 
 		return $results;
 	}
@@ -569,15 +569,15 @@ class Theme_Upgrader extends WP_Upgrader {
 	public function check_package( $source ) {
 		global $wp_filesystem;
 
-		$wp_version           = wp_get_wp_version();
+		$wp_version           = WP_Functions_Functions::wp_get_wp_version();
 		$this->new_theme_data = array();
 
-		if ( is_wp_error( $source ) ) {
+		if ( WP_Load_Functions::is_wp_error( $source ) ) {
 			return $source;
 		}
 
 		// Check that the folder contains a valid theme.
-		$working_directory = str_replace( $wp_filesystem->wp_content_dir(), trailingslashit( WP_CONTENT_DIR ), $source );
+		$working_directory = str_replace( $wp_filesystem->wp_content_dir(), WP_Formatting_Functions::trailingslashit( WP_CONTENT_DIR ), $source );
 		if ( ! is_dir( $working_directory ) ) { // Confidence check, if the above fails, let's not prevent installation.
 			return $source;
 		}
@@ -596,7 +596,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		}
 
 		// All these headers are needed on Theme_Installer_Skin::do_overwrite().
-		$new_theme_data = get_file_data(
+		$new_theme_data = WP_Functions_Functions::get_file_data(
 			$working_directory . 'style.css',
 			array(
 				'Name'        => 'Theme Name',
@@ -649,7 +649,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		$requires_php = $new_theme_data['RequiresPHP'] ?? null;
 		$requires_wp  = $new_theme_data['RequiresWP'] ?? null;
 
-		if ( ! is_php_version_compatible( $requires_php ) ) {
+		if ( ! WP_Functions_Functions::is_php_version_compatible( $requires_php ) ) {
 			$error = sprintf(
 				/* translators: 1: Current PHP version, 2: Version required by the uploaded theme. */
 				__( 'The PHP version on your server is %1$s, however the uploaded theme requires %2$s.' ),
@@ -659,7 +659,7 @@ class Theme_Upgrader extends WP_Upgrader {
 
 			return new WP_Error( 'incompatible_php_required_version', $this->strings['incompatible_archive'], $error );
 		}
-		if ( ! is_wp_version_compatible( $requires_wp ) ) {
+		if ( ! WP_Functions_Functions::is_wp_version_compatible( $requires_wp ) ) {
 			$error = sprintf(
 				/* translators: 1: Current WordPress version, 2: Version required by the uploaded theme. */
 				__( 'Your WordPress version is %1$s, however the uploaded theme requires %2$s.' ),
@@ -688,14 +688,14 @@ class Theme_Upgrader extends WP_Upgrader {
 	 * @return bool|WP_Error The original `$response` parameter or WP_Error.
 	 */
 	public function current_before( $response, $theme ) {
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
 		$theme = $theme['theme'] ?? '';
 
 		// Only run if active theme.
-		if ( get_stylesheet() !== $theme ) {
+		if ( WP_Theme_Functions::get_stylesheet() !== $theme ) {
 			return $response;
 		}
 
@@ -720,22 +720,22 @@ class Theme_Upgrader extends WP_Upgrader {
 	 * @return bool|WP_Error The original `$response` parameter or WP_Error.
 	 */
 	public function current_after( $response, $theme ) {
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
 		$theme = $theme['theme'] ?? '';
 
 		// Only run if active theme.
-		if ( get_stylesheet() !== $theme ) {
+		if ( WP_Theme_Functions::get_stylesheet() !== $theme ) {
 			return $response;
 		}
 
 		// Ensure stylesheet name hasn't changed after the upgrade:
-		if ( get_stylesheet() === $theme && $theme !== $this->result['destination_name'] ) {
-			wp_clean_themes_cache();
+		if ( WP_Theme_Functions::get_stylesheet() === $theme && $theme !== $this->result['destination_name'] ) {
+			WP_Theme_Functions::wp_clean_themes_cache();
 			$stylesheet = $this->result['destination_name'];
-			switch_theme( $stylesheet );
+			WP_Theme_Functions::switch_theme( $stylesheet );
 		}
 
 		// Time to remove maintenance mode. Bulk edit handles this separately.
@@ -764,7 +764,7 @@ class Theme_Upgrader extends WP_Upgrader {
 	public function delete_old_theme( $removed, $local_destination, $remote_destination, $theme ) {
 		global $wp_filesystem;
 
-		if ( is_wp_error( $removed ) ) {
+		if ( WP_Load_Functions::is_wp_error( $removed ) ) {
 			return $removed; // Pass errors through.
 		}
 
@@ -773,7 +773,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		}
 
 		$theme      = $theme['theme'];
-		$themes_dir = trailingslashit( $wp_filesystem->wp_themes_dir( $theme ) );
+		$themes_dir = WP_Formatting_Functions::trailingslashit( $wp_filesystem->wp_themes_dir( $theme ) );
 		if ( $wp_filesystem->exists( $themes_dir . $theme ) ) {
 			if ( ! $wp_filesystem->delete( $themes_dir . $theme, true ) ) {
 				return false;
@@ -803,7 +803,7 @@ class Theme_Upgrader extends WP_Upgrader {
 			}
 		}
 
-		$theme = wp_get_theme( $theme );
+		$theme = WP_Theme_Functions::wp_get_theme( $theme );
 		$theme->cache_delete();
 
 		return $theme;

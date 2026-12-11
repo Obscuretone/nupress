@@ -15,16 +15,16 @@ class WP_Admin_Update_Core_Functions {
 
 		// Themes.
 		foreach ( $wp_theme_directories as $directory ) {
-			$affected_theme_files = _upgrade_422_find_genericons_files_in_folder( $directory );
+			$affected_theme_files = WP_Admin_Update_Core_Functions::_upgrade_422_find_genericons_files_in_folder( $directory );
 			$affected_files       = array_merge( $affected_files, $affected_theme_files );
 		}
 
 		// Plugins.
-		$affected_plugin_files = _upgrade_422_find_genericons_files_in_folder( WP_PLUGIN_DIR );
+		$affected_plugin_files = WP_Admin_Update_Core_Functions::_upgrade_422_find_genericons_files_in_folder( WP_PLUGIN_DIR );
 		$affected_files        = array_merge( $affected_files, $affected_plugin_files );
 
 		foreach ( $affected_files as $file ) {
-			$gen_dir = $wp_filesystem->find_folder( trailingslashit( dirname( $file ) ) );
+			$gen_dir = $wp_filesystem->find_folder( WP_Formatting_Functions::trailingslashit( dirname( $file ) ) );
 
 			if ( empty( $gen_dir ) ) {
 				continue;
@@ -45,7 +45,7 @@ class WP_Admin_Update_Core_Functions {
 
 	/** @see _upgrade_422_find_genericons_files_in_folder() */
 	public static function _upgrade_422_find_genericons_files_in_folder( $directory ) {
-		$directory = trailingslashit( $directory );
+		$directory = WP_Formatting_Functions::trailingslashit( $directory );
 		$files     = array();
 
 		if ( file_exists( "{$directory}example.html" )
@@ -76,7 +76,7 @@ class WP_Admin_Update_Core_Functions {
 
 		if ( $dirs ) {
 			foreach ( $dirs as $dir ) {
-				$files = array_merge( $files, _upgrade_422_find_genericons_files_in_folder( $dir ) );
+				$files = array_merge( $files, WP_Admin_Update_Core_Functions::_upgrade_422_find_genericons_files_in_folder( $dir ) );
 			}
 		}
 
@@ -86,7 +86,7 @@ class WP_Admin_Update_Core_Functions {
 	/** @see _upgrade_440_force_deactivate_incompatible_plugins() */
 	public static function _upgrade_440_force_deactivate_incompatible_plugins() {
 		if ( defined( 'REST_API_VERSION' ) && version_compare( REST_API_VERSION, '2.0-beta4', '<=' ) ) {
-			deactivate_plugins( array( 'rest-api/plugin.php' ), true );
+			WP_Admin_Plugin_Functions::deactivate_plugins( array( 'rest-api/plugin.php' ), true );
 		}
 	}
 
@@ -98,16 +98,16 @@ class WP_Admin_Update_Core_Functions {
 				'version_deactivated' => GUTENBERG_VERSION,
 				'version_compatible'  => '17.6',
 			);
-			if ( is_plugin_active_for_network( 'gutenberg/gutenberg.php' ) ) {
-				$deactivated_plugins = get_site_option( 'wp_force_deactivated_plugins', array() );
+			if ( WP_Admin_Plugin_Functions::is_plugin_active_for_network( 'gutenberg/gutenberg.php' ) ) {
+				$deactivated_plugins = WP_Option_Functions::get_site_option( 'wp_force_deactivated_plugins', array() );
 				$deactivated_plugins = array_merge( $deactivated_plugins, $deactivated_gutenberg );
-				update_site_option( 'wp_force_deactivated_plugins', $deactivated_plugins );
+				WP_Option_Functions::update_site_option( 'wp_force_deactivated_plugins', $deactivated_plugins );
 			} else {
-				$deactivated_plugins = get_option( 'wp_force_deactivated_plugins', array() );
+				$deactivated_plugins = WP_Option_Functions::get_option( 'wp_force_deactivated_plugins', array() );
 				$deactivated_plugins = array_merge( $deactivated_plugins, $deactivated_gutenberg );
-				update_option( 'wp_force_deactivated_plugins', $deactivated_plugins, false );
+				WP_Option_Functions::update_option( 'wp_force_deactivated_plugins', $deactivated_plugins, false );
 			}
-			deactivate_plugins( array( 'gutenberg/gutenberg.php' ), true );
+			WP_Admin_Plugin_Functions::deactivate_plugins( array( 'gutenberg/gutenberg.php' ), true );
 		}
 	}
 
@@ -129,7 +129,7 @@ class WP_Admin_Update_Core_Functions {
 		 * and replaced to ensure the code is in memory if needed.
 		 */
 		$_old_files = array_merge( $_old_files, array_values( $_old_requests_files ) );
-		_preload_old_requests_classes_and_interfaces( $to );
+		WP_Admin_Update_Core_Functions::_preload_old_requests_classes_and_interfaces( $to );
 
 		/**
 		 * Filters feedback messages displayed during the core update process.
@@ -175,7 +175,7 @@ class WP_Admin_Update_Core_Functions {
 		 *
 		 * BC Note: $wp_filesystem->wp_content_dir() returned unslashed pre-2.8.
 		 */
-		$versions_file = trailingslashit( $wp_filesystem->wp_content_dir() ) . 'upgrade/version-current.php';
+		$versions_file = WP_Formatting_Functions::trailingslashit( $wp_filesystem->wp_content_dir() ) . 'upgrade/version-current.php';
 
 		if ( ! $wp_filesystem->copy( $from . $distro . 'wp-includes/version.php', $versions_file ) ) {
 			$wp_filesystem->delete( $from, true );
@@ -194,7 +194,7 @@ class WP_Admin_Update_Core_Functions {
 		 * so don't run it when upgrading from older versions.
 		 */
 		if ( function_exists( 'wp_opcache_invalidate' ) ) {
-			wp_opcache_invalidate( $versions_file );
+			WP_Admin_File_Functions::wp_opcache_invalidate( $versions_file );
 		}
 
 		require WP_CONTENT_DIR . '/upgrade/version-current.php';
@@ -227,11 +227,11 @@ class WP_Admin_Update_Core_Functions {
 			$php_update_message = '</p><p>' . sprintf(
 				/* translators: %s: URL to Update PHP page. */
 				__( '<a href="%s">Learn more about updating PHP</a>.' ),
-				esc_url( wp_get_update_php_url() )
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 			);
 
 			if ( function_exists( 'wp_get_update_php_annotation' ) ) {
-				$annotation = wp_get_update_php_annotation();
+				$annotation = WP_Functions_Functions::wp_get_update_php_annotation();
 
 				if ( $annotation ) {
 					$php_update_message .= '</p><p><em>' . $annotation . '</em>';
@@ -317,7 +317,7 @@ class WP_Admin_Update_Core_Functions {
 			// Find the local version of the working directory.
 			$working_dir_local = WP_CONTENT_DIR . '/upgrade/' . basename( $from ) . $distro;
 
-			$checksums = get_core_checksums( $wp_version, $wp_local_package ?? 'en_US' );
+			$checksums = WP_Admin_Update_Functions::get_core_checksums( $wp_version, $wp_local_package ?? 'en_US' );
 
 			if ( is_array( $checksums ) && isset( $checksums[ $wp_version ] ) ) {
 				$checksums = $checksums[ $wp_version ]; // Compat code for 3.7-beta2.
@@ -399,9 +399,9 @@ class WP_Admin_Update_Core_Functions {
 		apply_filters( 'update_feedback', __( 'Copying the required files&#8230;' ) );
 
 		// Copy new versions of WP files into place.
-		$result = copy_dir( $from . $distro, $to, $skip );
+		$result = WP_Admin_File_Functions::copy_dir( $from . $distro, $to, $skip );
 
-		if ( is_wp_error( $result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			$result = new WP_Error(
 				$result->get_error_code(),
 				$result->get_error_message(),
@@ -410,7 +410,7 @@ class WP_Admin_Update_Core_Functions {
 		}
 
 		// Since we know the core files have copied over, we can now copy the version file.
-		if ( ! is_wp_error( $result ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
 			if ( ! $wp_filesystem->copy( $from . $distro . 'wp-includes/version.php', $to . 'wp-includes/version.php', true /* overwrite */ ) ) {
 				$wp_filesystem->delete( $from, true );
 				$result = new WP_Error(
@@ -427,7 +427,7 @@ class WP_Admin_Update_Core_Functions {
 			 * so don't run it when upgrading from older versions.
 			 */
 			if ( function_exists( 'wp_opcache_invalidate' ) ) {
-				wp_opcache_invalidate( $to . 'wp-includes/version.php' );
+				WP_Admin_File_Functions::wp_opcache_invalidate( $to . 'wp-includes/version.php' );
 			}
 		}
 
@@ -484,9 +484,9 @@ class WP_Admin_Update_Core_Functions {
 			if ( $available_space && $total_size >= $available_space ) {
 				$result = new WP_Error( 'disk_full', __( 'There is not enough free disk space to complete the update.' ) );
 			} else {
-				$result = copy_dir( $from . $distro, $to, $skip );
+				$result = WP_Admin_File_Functions::copy_dir( $from . $distro, $to, $skip );
 
-				if ( is_wp_error( $result ) ) {
+				if ( WP_Load_Functions::is_wp_error( $result ) ) {
 					$result = new WP_Error(
 						$result->get_error_code() . '_retry',
 						$result->get_error_message(),
@@ -500,7 +500,7 @@ class WP_Admin_Update_Core_Functions {
 		 * Custom content directory needs updating now.
 		 * Copy languages.
 		 */
-		if ( ! is_wp_error( $result ) && $wp_filesystem->is_dir( $from . $distro . 'wp-content/languages' ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $result ) && $wp_filesystem->is_dir( $from . $distro . 'wp-content/languages' ) ) {
 			if ( WP_LANG_DIR !== ABSPATH . WPINC . '/languages' || @is_dir( WP_LANG_DIR ) ) {
 				$lang_dir = WP_LANG_DIR;
 			} else {
@@ -522,9 +522,9 @@ class WP_Admin_Update_Core_Functions {
 				$wp_lang_dir = $wp_filesystem->find_folder( $lang_dir );
 
 				if ( $wp_lang_dir ) {
-					$result = copy_dir( $from . $distro . 'wp-content/languages/', $wp_lang_dir );
+					$result = WP_Admin_File_Functions::copy_dir( $from . $distro . 'wp-content/languages/', $wp_lang_dir );
 
-					if ( is_wp_error( $result ) ) {
+					if ( WP_Load_Functions::is_wp_error( $result ) ) {
 						$result = new WP_Error(
 							$result->get_error_code() . '_languages',
 							$result->get_error_message(),
@@ -559,7 +559,7 @@ class WP_Admin_Update_Core_Functions {
 		 * future versions of WordPress whilst avoiding the re-install upon upgrade issue.
 		 * $development_build controls us overwriting bundled themes and plugins when a non-stable release is being updated.
 		 */
-		if ( ! is_wp_error( $result )
+		if ( ! WP_Load_Functions::is_wp_error( $result )
 			&& ( ! defined( 'CORE_UPGRADE_SKIP_NEW_BUNDLED' ) || ! CORE_UPGRADE_SKIP_NEW_BUNDLED )
 		) {
 			foreach ( (array) $_new_bundled_files as $file => $introduced_version ) {
@@ -578,7 +578,7 @@ class WP_Admin_Update_Core_Functions {
 						$dest = $wp_filesystem->wp_plugins_dir();
 					} elseif ( 'themes' === $type ) {
 						// Back-compat, ::wp_themes_dir() did not return trailingslash'd pre-3.2.
-						$dest = trailingslashit( $wp_filesystem->wp_themes_dir() );
+						$dest = WP_Formatting_Functions::trailingslashit( $wp_filesystem->wp_themes_dir() );
 					} else {
 						continue;
 					}
@@ -597,14 +597,14 @@ class WP_Admin_Update_Core_Functions {
 						}
 
 						$wp_filesystem->mkdir( $dest . $filename, FS_CHMOD_DIR );
-						$_result = copy_dir( $from . $distro . 'wp-content/' . $file, $dest . $filename );
+						$_result = WP_Admin_File_Functions::copy_dir( $from . $distro . 'wp-content/' . $file, $dest . $filename );
 
 						/*
 						 * If an error occurs partway through this final step,
 						 * keep the error flowing through, but keep the process going.
 						 */
-						if ( is_wp_error( $_result ) ) {
-							if ( ! is_wp_error( $result ) ) {
+						if ( WP_Load_Functions::is_wp_error( $_result ) ) {
+							if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
 								$result = new WP_Error();
 							}
 
@@ -620,7 +620,7 @@ class WP_Admin_Update_Core_Functions {
 		}
 
 		// Handle $result error from the above blocks.
-		if ( is_wp_error( $result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			$wp_filesystem->delete( $from, true );
 
 			return $result;
@@ -641,20 +641,20 @@ class WP_Admin_Update_Core_Functions {
 		}
 
 		// Remove any Genericons example.html's from the filesystem.
-		_upgrade_422_remove_genericons();
+		WP_Admin_Update_Core_Functions::_upgrade_422_remove_genericons();
 
 		// Deactivate the REST API plugin if its version is 2.0 Beta 4 or lower.
-		_upgrade_440_force_deactivate_incompatible_plugins();
+		WP_Admin_Update_Core_Functions::_upgrade_440_force_deactivate_incompatible_plugins();
 
 		// Deactivate incompatible plugins.
-		_upgrade_core_deactivate_incompatible_plugins();
+		WP_Admin_Update_Core_Functions::_upgrade_core_deactivate_incompatible_plugins();
 
 		// Upgrade DB with separate request.
 		/** This filter is documented in wp-admin/includes/update-core.php */
 		apply_filters( 'update_feedback', __( 'Upgrading database&#8230;' ) );
 
-		$db_upgrade_url = admin_url( 'upgrade.php?step=upgrade_db' );
-		wp_remote_post( $db_upgrade_url, array( 'timeout' => 60 ) );
+		$db_upgrade_url = WP_Link_Template_Functions::admin_url( 'upgrade.php?step=upgrade_db' );
+		WP_HTTP_Functions::wp_remote_post( $db_upgrade_url, array( 'timeout' => 60 ) );
 
 		// Clear the cache to prevent an update_option() from saving a stale db_version to the cache.
 		wp_cache_flush();
@@ -666,9 +666,9 @@ class WP_Admin_Update_Core_Functions {
 
 		// Force refresh of update information.
 		if ( function_exists( 'delete_site_transient' ) ) {
-			delete_site_transient( 'update_core' );
+			WP_Option_Functions::delete_site_transient( 'update_core' );
 		} else {
-			delete_option( 'update_core' );
+			WP_Option_Functions::delete_option( 'update_core' );
 		}
 
 		/**
@@ -682,7 +682,7 @@ class WP_Admin_Update_Core_Functions {
 
 		// Clear the option that blocks auto-updates after failures, now that we've been successful.
 		if ( function_exists( 'delete_site_option' ) ) {
-			delete_site_option( 'auto_core_update_failed' );
+			WP_Option_Functions::delete_site_option( 'auto_core_update_failed' );
 		}
 
 		return $wp_version;
@@ -744,13 +744,13 @@ class WP_Admin_Update_Core_Functions {
 		}
 
 		// Load the updated default text localization domain for new strings.
-		load_default_textdomain();
+		WP_L10n_Functions::load_default_textdomain();
 
 		// See do_core_upgrade().
-		show_message( __( 'WordPress updated successfully.' ) );
+		WP_Admin_Misc_Functions::show_message( __( 'WordPress updated successfully.' ) );
 
 		// self_admin_url() won't exist when upgrading from <= 3.0, so relative URLs are intentional.
-		show_message(
+		WP_Admin_Misc_Functions::show_message(
 			'<span class="hide-if-no-js">' . sprintf(
 				/* translators: 1: WordPress version, 2: URL to About screen. */
 				__( 'Welcome to WordPress %1$s. You will be redirected to the About WordPress screen. If not, click <a href="%2$s">here</a>.' ),
@@ -758,7 +758,7 @@ class WP_Admin_Update_Core_Functions {
 				'about.php?updated'
 			) . '</span>'
 		);
-		show_message(
+		WP_Admin_Misc_Functions::show_message(
 			'<span class="hide-if-js">' . sprintf(
 				/* translators: 1: WordPress version, 2: URL to About screen. */
 				__( 'Welcome to WordPress %1$s. <a href="%2$s">Learn more</a>.' ),

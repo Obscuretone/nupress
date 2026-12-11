@@ -409,9 +409,9 @@ class WP_User_Search {
 	 * @return WP_User_Search
 	 */
 	function __construct( $search_term = '', $page = '', $role = '' ) {
-		_deprecated_class( 'WP_User_Search', '3.1.0', 'WP_User_Query' );
+		WP_Functions_Functions::_deprecated_class( 'WP_User_Search', '3.1.0', 'WP_User_Query' );
 
-		$this->search_term = wp_unslash( $search_term );
+		$this->search_term = WP_Formatting_Functions::wp_unslash( $search_term );
 		$this->raw_page = ( '' == $page ) ? false : (int) $page;
 		$this->page = ( '' == $page ) ? 1 : (int) $page;
 		$this->role = $role;
@@ -432,7 +432,7 @@ class WP_User_Search {
 	 * @return WP_User_Search
 	 */
 	public function WP_User_Search( $search_term = '', $page = '', $role = '' ) {
-		_deprecated_constructor( 'WP_User_Search', '3.1.0', get_class( $this ) );
+		WP_Functions_Functions::_deprecated_constructor( 'WP_User_Search', '3.1.0', get_class( $this ) );
 		self::__construct( $search_term, $page, $role );
 	}
 
@@ -456,7 +456,7 @@ class WP_User_Search {
 			$searches = array();
 			$search_sql = 'AND (';
 			foreach ( array('user_login', 'user_nicename', 'user_email', 'user_url', 'display_name') as $col )
-				$searches[] = $wpdb->prepare( $col . ' LIKE %s', '%' . like_escape($this->search_term) . '%' );
+				$searches[] = $wpdb->prepare( $col . ' LIKE %s', '%' . WP_Deprecated_Functions::like_escape($this->search_term) . '%' );
 			$search_sql .= implode(' OR ', $searches);
 			$search_sql .= ')';
 		}
@@ -467,7 +467,7 @@ class WP_User_Search {
 		if ( $this->role ) {
 			$this->query_from .= " INNER JOIN $wpdb->usermeta ON $wpdb->users.ID = $wpdb->usermeta.user_id";
 			$this->query_where .= $wpdb->prepare(" AND $wpdb->usermeta.meta_key = '{$wpdb->prefix}capabilities' AND $wpdb->usermeta.meta_value LIKE %s", '%' . $this->role . '%');
-		} elseif ( is_multisite() ) {
+		} elseif ( WP_Load_Functions::is_multisite() ) {
 			$level_key = $wpdb->prefix . 'capabilities'; // WPMU site admins don't have user_levels.
 			$this->query_from .= ", $wpdb->usermeta";
 			$this->query_where .= " AND $wpdb->users.ID = $wpdb->usermeta.user_id AND meta_key = '{$level_key}'";
@@ -517,7 +517,7 @@ class WP_User_Search {
 			if ( ! empty($this->role) )
 				$args['role'] = urlencode($this->role);
 
-			$this->paging_text = paginate_links( array(
+			$this->paging_text = WP_General_Template_Functions::paginate_links( array(
 				'total' => ceil($this->total_users_for_query / $this->users_per_page),
 				'current' => $this->page,
 				'base' => 'users.php?%_%',
@@ -528,9 +528,9 @@ class WP_User_Search {
 				$this->paging_text = sprintf(
 					/* translators: 1: Starting number of users on the current page, 2: Ending number of users, 3: Total number of users. */
 					'<span class="displaying-num">' . __( 'Displaying %1$s&#8211;%2$s of %3$s' ) . '</span>%s',
-					number_format_i18n( ( $this->page - 1 ) * $this->users_per_page + 1 ),
-					number_format_i18n( min( $this->page * $this->users_per_page, $this->total_users_for_query ) ),
-					number_format_i18n( $this->total_users_for_query ),
+					WP_Functions_Functions::number_format_i18n( ( $this->page - 1 ) * $this->users_per_page + 1 ),
+					WP_Functions_Functions::number_format_i18n( min( $this->page * $this->users_per_page, $this->total_users_for_query ) ),
+					WP_Functions_Functions::number_format_i18n( $this->total_users_for_query ),
 					$this->paging_text
 				);
 			}

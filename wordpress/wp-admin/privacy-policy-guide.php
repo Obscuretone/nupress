@@ -9,8 +9,8 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_privacy_options' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to manage privacy options on this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_privacy_options' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage privacy options on this site.' ) );
 }
 
 if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
@@ -20,7 +20,7 @@ if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
 // Used in the HTML title tag.
 $title = __( 'Privacy Policy Guide' );
 
-add_filter(
+WP_Plugin_Functions::add_filter(
 	'admin_body_class',
 	static function ( $body_class ) {
 		$body_class .= ' privacy-settings ';
@@ -29,7 +29,7 @@ add_filter(
 	}
 );
 
-wp_enqueue_script( 'privacy-tools' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'privacy-tools' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
@@ -42,14 +42,14 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	</div>
 
 	<nav class="privacy-settings-tabs-wrapper hide-if-no-js" aria-label="<?php esc_attr_e( 'Secondary menu' ); ?>">
-		<a href="<?php echo esc_url( admin_url( 'options-privacy.php' ) ); ?>" class="privacy-settings-tab">
+		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-privacy.php' ) ); ?>" class="privacy-settings-tab">
 			<?php
 			/* translators: Tab heading for Site Health Status page. */
 			_ex( 'Settings', 'Privacy Settings' );
 			?>
 		</a>
 
-		<a href="<?php echo esc_url( admin_url( 'options-privacy.php?tab=policyguide' ) ); ?>" class="privacy-settings-tab active" aria-current="true">
+		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-privacy.php?tab=policyguide' ) ); ?>" class="privacy-settings-tab active" aria-current="true">
 			<?php
 			/* translators: Tab heading for Site Health Status page. */
 			_ex( 'Policy Guide', 'Privacy Settings' );
@@ -61,7 +61,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <hr class="wp-header-end">
 
 <?php
-wp_admin_notice(
+WP_Functions_Functions::wp_admin_notice(
 	__( 'The Privacy Settings require JavaScript.' ),
 	array(
 		'type'               => 'error',

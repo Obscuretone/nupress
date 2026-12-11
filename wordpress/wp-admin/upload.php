@@ -9,20 +9,20 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'upload_files' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
 }
 
 $message = '';
 if ( ! empty( $_GET['posted'] ) ) {
 	$message = __( 'Media file updated.' );
 
-	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'posted' ), $_SERVER['REQUEST_URI'] );
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'posted' ), $_SERVER['REQUEST_URI'] );
 	unset( $_GET['posted'] );
 }
 
-if ( ! empty( $_GET['attached'] ) && absint( $_GET['attached'] ) ) {
-	$attached = absint( $_GET['attached'] );
+if ( ! empty( $_GET['attached'] ) && WP_Load_Functions::absint( $_GET['attached'] ) ) {
+	$attached = WP_Load_Functions::absint( $_GET['attached'] );
 
 	if ( 1 === $attached ) {
 		$message = __( 'Media file attached.' );
@@ -30,16 +30,16 @@ if ( ! empty( $_GET['attached'] ) && absint( $_GET['attached'] ) ) {
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file attached.', '%s media files attached.', $attached ),
-			number_format_i18n( $attached )
+			WP_Functions_Functions::number_format_i18n( $attached )
 		);
 	}
 
-	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'detach', 'attached' ), $_SERVER['REQUEST_URI'] );
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'detach', 'attached' ), $_SERVER['REQUEST_URI'] );
 	unset( $_GET['detach'], $_GET['attached'] );
 }
 
-if ( ! empty( $_GET['detach'] ) && absint( $_GET['detach'] ) ) {
-	$detached = absint( $_GET['detach'] );
+if ( ! empty( $_GET['detach'] ) && WP_Load_Functions::absint( $_GET['detach'] ) ) {
+	$detached = WP_Load_Functions::absint( $_GET['detach'] );
 
 	if ( 1 === $detached ) {
 		$message = __( 'Media file detached.' );
@@ -47,16 +47,16 @@ if ( ! empty( $_GET['detach'] ) && absint( $_GET['detach'] ) ) {
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file detached.', '%s media files detached.', $detached ),
-			number_format_i18n( $detached )
+			WP_Functions_Functions::number_format_i18n( $detached )
 		);
 	}
 
-	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'detach', 'attached' ), $_SERVER['REQUEST_URI'] );
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'detach', 'attached' ), $_SERVER['REQUEST_URI'] );
 	unset( $_GET['detach'], $_GET['attached'] );
 }
 
-if ( ! empty( $_GET['deleted'] ) && absint( $_GET['deleted'] ) ) {
-	$deleted = absint( $_GET['deleted'] );
+if ( ! empty( $_GET['deleted'] ) && WP_Load_Functions::absint( $_GET['deleted'] ) ) {
+	$deleted = WP_Load_Functions::absint( $_GET['deleted'] );
 
 	if ( 1 === $deleted ) {
 		$message = __( 'Media file permanently deleted.' );
@@ -64,16 +64,16 @@ if ( ! empty( $_GET['deleted'] ) && absint( $_GET['deleted'] ) ) {
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file permanently deleted.', '%s media files permanently deleted.', $deleted ),
-			number_format_i18n( $deleted )
+			WP_Functions_Functions::number_format_i18n( $deleted )
 		);
 	}
 
-	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'deleted' ), $_SERVER['REQUEST_URI'] );
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'deleted' ), $_SERVER['REQUEST_URI'] );
 	unset( $_GET['deleted'] );
 }
 
-if ( ! empty( $_GET['trashed'] ) && absint( $_GET['trashed'] ) ) {
-	$trashed = absint( $_GET['trashed'] );
+if ( ! empty( $_GET['trashed'] ) && WP_Load_Functions::absint( $_GET['trashed'] ) ) {
+	$trashed = WP_Load_Functions::absint( $_GET['trashed'] );
 
 	if ( 1 === $trashed ) {
 		$message = __( 'Media file moved to the Trash.' );
@@ -81,22 +81,22 @@ if ( ! empty( $_GET['trashed'] ) && absint( $_GET['trashed'] ) ) {
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file moved to the Trash.', '%s media files moved to the Trash.', $trashed ),
-			number_format_i18n( $trashed )
+			WP_Functions_Functions::number_format_i18n( $trashed )
 		);
 	}
 
 	$message .= sprintf(
 		' <a href="%1$s">%2$s</a>',
-		esc_url( wp_nonce_url( 'upload.php?doaction=undo&action=untrash&ids=' . ( $_GET['ids'] ?? '' ), 'bulk-media' ) ),
+		WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( 'upload.php?doaction=undo&action=untrash&ids=' . ( $_GET['ids'] ?? '' ), 'bulk-media' ) ),
 		__( 'Undo' )
 	);
 
-	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'trashed' ), $_SERVER['REQUEST_URI'] );
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'trashed' ), $_SERVER['REQUEST_URI'] );
 	unset( $_GET['trashed'] );
 }
 
-if ( ! empty( $_GET['untrashed'] ) && absint( $_GET['untrashed'] ) ) {
-	$untrashed = absint( $_GET['untrashed'] );
+if ( ! empty( $_GET['untrashed'] ) && WP_Load_Functions::absint( $_GET['untrashed'] ) ) {
+	$untrashed = WP_Load_Functions::absint( $_GET['untrashed'] );
 
 	if ( 1 === $untrashed ) {
 		$message = __( 'Media file restored from the Trash.' );
@@ -104,11 +104,11 @@ if ( ! empty( $_GET['untrashed'] ) && absint( $_GET['untrashed'] ) ) {
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file restored from the Trash.', '%s media files restored from the Trash.', $untrashed ),
-			number_format_i18n( $untrashed )
+			WP_Functions_Functions::number_format_i18n( $untrashed )
 		);
 	}
 
-	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'untrashed' ), $_SERVER['REQUEST_URI'] );
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'untrashed' ), $_SERVER['REQUEST_URI'] );
 	unset( $_GET['untrashed'] );
 }
 
@@ -117,7 +117,7 @@ $messages[2] = __( 'Media file permanently deleted.' );
 $messages[3] = __( 'Error saving media file.' );
 $messages[4] = __( 'Media file moved to the Trash.' ) . sprintf(
 	' <a href="%1$s">%2$s</a>',
-	esc_url( wp_nonce_url( 'upload.php?doaction=undo&action=untrash&ids=' . ( $_GET['ids'] ?? '' ), 'bulk-media' ) ),
+	WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( 'upload.php?doaction=undo&action=untrash&ids=' . ( $_GET['ids'] ?? '' ), 'bulk-media' ) ),
 	__( 'Undo' )
 );
 $messages[5] = __( 'Media file restored from the Trash.' );
@@ -125,25 +125,25 @@ $messages[5] = __( 'Media file restored from the Trash.' );
 if ( ! empty( $_GET['message'] ) && isset( $messages[ $_GET['message'] ] ) ) {
 	$message = $messages[ $_GET['message'] ];
 
-	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'message' ), $_SERVER['REQUEST_URI'] );
+	$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( array( 'message' ), $_SERVER['REQUEST_URI'] );
 }
 
 $modes = array( 'grid', 'list' );
 
 if ( isset( $_GET['mode'] ) && in_array( $_GET['mode'], $modes, true ) ) {
 	$mode = $_GET['mode'];
-	update_user_option( get_current_user_id(), 'media_library_mode', $mode );
+	WP_User_Functions::update_user_option( WP_User_Functions::get_current_user_id(), 'media_library_mode', $mode );
 } else {
-	$mode = get_user_option( 'media_library_mode', get_current_user_id() ) ? get_user_option( 'media_library_mode', get_current_user_id() ) : 'grid';
+	$mode = WP_User_Functions::get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() ) ? WP_User_Functions::get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() ) : 'grid';
 }
 
 if ( 'grid' === $mode ) {
-	wp_enqueue_media();
-	wp_enqueue_script( 'media-grid' );
-	wp_enqueue_script( 'media' );
+	WP_Media_Functions::wp_enqueue_media();
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-grid' );
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media' );
 
 	// Remove the error parameter added by deprecation of wp-admin/media.php.
-	add_filter(
+	WP_Plugin_Functions::add_filter(
 		'removable_query_args',
 		function () {
 			return array( 'error' );
@@ -155,7 +155,7 @@ if ( 'grid' === $mode ) {
 	$query_string = $_GET;
 	// Let JS handle this.
 	unset( $query_string['s'] );
-	$query_vars = wp_edit_attachments_query_vars( $query_string );
+	$query_vars = WP_Admin_Post_Functions::wp_edit_attachments_query_vars( $query_string );
 	$ignore     = array( 'mode', 'post_type', 'post_status', 'posts_per_page' );
 
 	foreach ( $query_vars as $key => $value ) {
@@ -164,16 +164,16 @@ if ( 'grid' === $mode ) {
 		}
 	}
 
-	wp_localize_script(
+	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'media-grid',
 		'_wpMediaGridSettings',
 		array(
-			'adminUrl'  => parse_url( self_admin_url(), PHP_URL_PATH ),
+			'adminUrl'  => parse_url( WP_Link_Template_Functions::self_admin_url(), PHP_URL_PATH ),
 			'queryVars' => (object) $query_vars,
 		)
 	);
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -184,7 +184,7 @@ if ( 'grid' === $mode ) {
 		)
 	);
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'attachment-details',
 			'title'   => __( 'Attachment Details' ),
@@ -195,7 +195,7 @@ if ( 'grid' === $mode ) {
 		)
 	);
 
-	get_current_screen()->set_help_sidebar(
+	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 		'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 		'<p>' . __( '<a href="https://wordpress.org/documentation/article/media-library-screen/">Documentation on Media Library</a>' ) . '</p>' .
 		'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -207,13 +207,13 @@ if ( 'grid' === $mode ) {
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
 	?>
-	<div class="wrap" id="wp-media-grid" data-search="<?php _admin_search_query(); ?>">
-		<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
+	<div class="wrap" id="wp-media-grid" data-search="<?php WP_Admin_Template_Functions::_admin_search_query(); ?>">
+		<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 		<?php
-		if ( current_user_can( 'upload_files' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 			?>
-			<a href="<?php echo esc_url( admin_url( 'media-new.php' ) ); ?>" class="page-title-action aria-button-if-js"><?php echo esc_html__( 'Add Media File' ); ?></a>
+			<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'media-new.php' ) ); ?>" class="page-title-action aria-button-if-js"><?php echo esc_html__( 'Add Media File' ); ?></a>
 			<?php
 		}
 		?>
@@ -222,7 +222,7 @@ if ( 'grid' === $mode ) {
 
 		<?php
 		if ( ! empty( $message ) ) {
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$message,
 				array(
 					'id'                 => 'message',
@@ -237,7 +237,7 @@ if ( 'grid' === $mode ) {
 			__( 'The grid view for the Media Library requires JavaScript. <a href="%s">Switch to the list view</a>.' ),
 			'upload.php?mode=list'
 		);
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$js_required_message,
 			array(
 				'additional_classes' => array( 'error', 'hide-if-js' ),
@@ -250,7 +250,7 @@ if ( 'grid' === $mode ) {
 	exit;
 }
 
-$wp_list_table = _get_list_table( 'WP_Media_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Media_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 
 // Handle bulk actions.
@@ -277,20 +277,20 @@ if ( $doaction ) {
 	$post_ids = array_map( 'intval', (array) $post_ids );
 
 	$location = 'upload.php';
-	$referer  = wp_get_referer();
+	$referer  = WP_Functions_Functions::wp_get_referer();
 	if ( $referer ) {
 		if ( str_contains( $referer, 'upload.php' ) ) {
-			$location = remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'message', 'ids', 'posted' ), $referer );
+			$location = WP_Functions_Functions::remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'message', 'ids', 'posted' ), $referer );
 		}
 	}
 
 	switch ( $doaction ) {
 		case 'detach':
-			wp_media_attach_action( $_REQUEST['parent_post_id'], 'detach' );
+			WP_Admin_Media_Functions::wp_media_attach_action( $_REQUEST['parent_post_id'], 'detach' );
 			break;
 
 		case 'attach':
-			wp_media_attach_action( $_REQUEST['found_post_id'] );
+			WP_Admin_Media_Functions::wp_media_attach_action( $_REQUEST['found_post_id'] );
 			break;
 
 		case 'trash':
@@ -298,15 +298,15 @@ if ( $doaction ) {
 				break;
 			}
 			foreach ( $post_ids as $post_id ) {
-				if ( ! current_user_can( 'delete_post', $post_id ) ) {
-					wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ) );
+				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
+					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ) );
 				}
 
-				if ( ! wp_trash_post( $post_id ) ) {
-					wp_die( __( 'Error in moving the item to Trash.' ) );
+				if ( ! WP_Post_Functions::wp_trash_post( $post_id ) ) {
+					WP_Functions_Functions::wp_die( __( 'Error in moving the item to Trash.' ) );
 				}
 			}
-			$location = add_query_arg(
+			$location = WP_Functions_Functions::add_query_arg(
 				array(
 					'trashed' => count( $post_ids ),
 					'ids'     => implode( ',', $post_ids ),
@@ -319,33 +319,33 @@ if ( $doaction ) {
 				break;
 			}
 			foreach ( $post_ids as $post_id ) {
-				if ( ! current_user_can( 'delete_post', $post_id ) ) {
-					wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ) );
+				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
+					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ) );
 				}
 
-				if ( ! wp_untrash_post( $post_id ) ) {
-					wp_die( __( 'Error in restoring the item from Trash.' ) );
+				if ( ! WP_Post_Functions::wp_untrash_post( $post_id ) ) {
+					WP_Functions_Functions::wp_die( __( 'Error in restoring the item from Trash.' ) );
 				}
 			}
-			$location = add_query_arg( 'untrashed', count( $post_ids ), $location );
+			$location = WP_Functions_Functions::add_query_arg( 'untrashed', count( $post_ids ), $location );
 			break;
 		case 'delete':
 			if ( empty( $post_ids ) ) {
 				break;
 			}
 			foreach ( $post_ids as $post_id_del ) {
-				if ( ! current_user_can( 'delete_post', $post_id_del ) ) {
-					wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
+				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id_del ) ) {
+					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
 				}
 
-				if ( ! wp_delete_attachment( $post_id_del ) ) {
-					wp_die( __( 'Error in deleting the attachment.' ) );
+				if ( ! WP_Post_Functions::wp_delete_attachment( $post_id_del ) ) {
+					WP_Functions_Functions::wp_die( __( 'Error in deleting the attachment.' ) );
 				}
 			}
-			$location = add_query_arg( 'deleted', count( $post_ids ), $location );
+			$location = WP_Functions_Functions::add_query_arg( 'deleted', count( $post_ids ), $location );
 			break;
 		default:
-			$screen = get_current_screen()->id;
+			$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
 
 			/** This action is documented in wp-admin/edit.php */
 			$location = apply_filters( "handle_bulk_actions-{$screen}", $location, $doaction, $post_ids ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
@@ -354,7 +354,7 @@ if ( $doaction ) {
 	wp_redirect( $location );
 	exit;
 } elseif ( ! empty( $_GET['_wp_http_referer'] ) ) {
-	wp_redirect( remove_query_arg( array( '_wp_http_referer', '_wpnonce' ), wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
+	wp_redirect( WP_Functions_Functions::remove_query_arg( array( '_wp_http_referer', '_wpnonce' ), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
 	exit;
 }
 
@@ -364,11 +364,11 @@ $wp_list_table->prepare_items();
 $title       = __( 'Media Library' );
 $parent_file = 'upload.php';
 
-wp_enqueue_script( 'media' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media' );
 
-add_screen_option( 'per_page' );
+WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -378,7 +378,7 @@ get_current_screen()->add_help_tab(
 				'<p>' . __( 'You can view your media in a simple visual grid or a list with columns. Switch between these views using the icons to the left above the media.' ) . '</p>',
 	)
 );
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'actions-links',
 		'title'   => __( 'Available Actions' ),
@@ -393,7 +393,7 @@ get_current_screen()->add_help_tab(
 				'</ul>',
 	)
 );
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'attaching-files',
 		'title'   => __( 'Attaching Files' ),
@@ -402,13 +402,13 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/media-library-screen/">Documentation on Media Library</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter media items list' ),
 		'heading_pagination' => __( 'Media items list navigation' ),
@@ -420,12 +420,12 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 ?>
 
 <div class="wrap">
-<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
+<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 <?php
-if ( current_user_can( 'upload_files' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 	?>
-	<a href="<?php echo esc_url( admin_url( 'media-new.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add Media File' ); ?></a>
+	<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'media-new.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add Media File' ); ?></a>
 						<?php
 }
 
@@ -434,7 +434,7 @@ if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
 	printf(
 		/* translators: %s: Search query. */
 		__( 'Search results for: %s' ),
-		'<strong>' . get_search_query() . '</strong>'
+		'<strong>' . WP_General_Template_Functions::get_search_query() . '</strong>'
 	);
 	echo '</span>';
 }
@@ -444,7 +444,7 @@ if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
 
 <?php
 if ( ! empty( $message ) ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$message,
 		array(
 			'id'                 => 'message',
@@ -462,7 +462,7 @@ if ( ! empty( $message ) ) {
 <?php $wp_list_table->display(); ?>
 
 <div id="ajax-response"></div>
-<?php find_posts_div(); ?>
+<?php WP_Admin_Template_Functions::find_posts_div(); ?>
 </form>
 </div>
 

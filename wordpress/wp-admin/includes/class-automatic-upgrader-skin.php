@@ -72,7 +72,7 @@ class Automatic_Upgrader_Skin extends WP_Upgrader_Skin {
 	 * @param mixed                 ...$args  Optional text replacements.
 	 */
 	public function feedback( $feedback, ...$args ) {
-		if ( is_wp_error( $feedback ) ) {
+		if ( WP_Load_Functions::is_wp_error( $feedback ) ) {
 			$string = $feedback->get_error_message();
 		} elseif ( is_array( $feedback ) ) {
 			return;
@@ -93,7 +93,7 @@ class Automatic_Upgrader_Skin extends WP_Upgrader_Skin {
 		$string = trim( $string );
 
 		// Only allow basic HTML in the messages, as it'll be used in emails/logs rather than direct browser output.
-		$string = wp_kses(
+		$string = WP_Kses_Functions::wp_kses(
 			$string,
 			array(
 				'a'      => array(

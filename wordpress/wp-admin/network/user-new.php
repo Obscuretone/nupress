@@ -10,11 +10,11 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'create_users' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to add users to this network.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to add users to this network.' ) );
 }
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -24,7 +24,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://codex.wordpress.org/Network_Admin_Users_Screen">Documentation on Network Users</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forum/multisite/">Support forums</a>' ) . '</p>'
@@ -33,23 +33,23 @@ get_current_screen()->set_help_sidebar(
 if ( isset( $_REQUEST['action'] ) && 'add-user' === $_REQUEST['action'] ) {
 	check_admin_referer( 'add-user', '_wpnonce_add-user' );
 
-	if ( ! current_user_can( 'manage_network_users' ) ) {
-		wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 	}
 
 	if ( ! is_array( $_POST['user'] ) ) {
-		wp_die( __( 'Cannot create an empty user.' ) );
+		WP_Functions_Functions::wp_die( __( 'Cannot create an empty user.' ) );
 	}
 
-	$user = wp_unslash( $_POST['user'] );
+	$user = WP_Formatting_Functions::wp_unslash( $_POST['user'] );
 
-	$user_details = wpmu_validate_user_signup( $user['username'], $user['email'] );
+	$user_details = WP_MS_Functions_Functions::wpmu_validate_user_signup( $user['username'], $user['email'] );
 
-	if ( is_wp_error( $user_details['errors'] ) && $user_details['errors']->has_errors() ) {
+	if ( WP_Load_Functions::is_wp_error( $user_details['errors'] ) && $user_details['errors']->has_errors() ) {
 		$add_user_errors = $user_details['errors'];
 	} else {
 		$password = wp_generate_password( 12, false );
-		$user_id  = wpmu_create_user( esc_html( strtolower( $user['username'] ) ), $password, sanitize_email( $user['email'] ) );
+		$user_id  = WP_MS_Functions_Functions::wpmu_create_user( WP_Formatting_Functions::esc_html( strtolower( $user['username'] ) ), $password, WP_Formatting_Functions::sanitize_email( $user['email'] ) );
 
 		if ( ! $user_id ) {
 			$add_user_errors = new WP_Error( 'add_user_fail', __( 'Cannot add user.' ) );
@@ -64,7 +64,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-user' === $_REQUEST['action'] ) {
 			do_action( 'network_user_new_created_user', $user_id );
 
 			wp_redirect(
-				add_query_arg(
+				WP_Functions_Functions::add_query_arg(
 					array(
 						'update'  => 'added',
 						'user_id' => $user_id,
@@ -82,9 +82,9 @@ if ( isset( $_GET['update'] ) ) {
 	if ( 'added' === $_GET['update'] ) {
 		$edit_link = '';
 		if ( isset( $_GET['user_id'] ) ) {
-			$user_id_new = absint( $_GET['user_id'] );
+			$user_id_new = WP_Load_Functions::absint( $_GET['user_id'] );
 			if ( $user_id_new ) {
-				$edit_link = esc_url( add_query_arg( 'wp_http_referer', urlencode( wp_unslash( $_SERVER['REQUEST_URI'] ) ), get_edit_user_link( $user_id_new ) ) );
+				$edit_link = WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user_id_new ) ) );
 			}
 		}
 
@@ -107,7 +107,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <h1 id="add-new-user"><?php _e( 'Add User' ); ?></h1>
 <?php
 if ( '' !== $message ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$message,
 		array(
 			'type'        => 'success',
@@ -117,13 +117,13 @@ if ( '' !== $message ) {
 	);
 }
 
-if ( isset( $add_user_errors ) && is_wp_error( $add_user_errors ) ) {
+if ( isset( $add_user_errors ) && WP_Load_Functions::is_wp_error( $add_user_errors ) ) {
 	$error_messages = '';
 	foreach ( $add_user_errors->get_error_messages() as $error ) {
 		$error_messages .= "<p>$error</p>";
 	}
 
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$error_messages,
 		array(
 			'type'           => 'error',
@@ -134,15 +134,15 @@ if ( isset( $add_user_errors ) && is_wp_error( $add_user_errors ) ) {
 	);
 }
 ?>
-	<form action="<?php echo esc_url( network_admin_url( 'user-new.php?action=add-user' ) ); ?>" id="adduser" method="post" novalidate="novalidate">
-		<p><?php echo wp_required_field_message(); ?></p>
+	<form action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'user-new.php?action=add-user' ) ); ?>" id="adduser" method="post" novalidate="novalidate">
+		<p><?php echo WP_General_Template_Functions::wp_required_field_message(); ?></p>
 		<table class="form-table" role="presentation">
 			<tr class="form-field form-required">
-				<th scope="row"><label for="username"><?php _e( 'Username' ); ?> <?php echo wp_required_field_indicator(); ?></label></th>
+				<th scope="row"><label for="username"><?php _e( 'Username' ); ?> <?php echo WP_General_Template_Functions::wp_required_field_indicator(); ?></label></th>
 				<td><input type="text" class="regular-text" name="user[username]" id="username" autocapitalize="none" autocorrect="off" maxlength="60" required="required" /></td>
 			</tr>
 			<tr class="form-field form-required">
-				<th scope="row"><label for="email"><?php _e( 'Email' ); ?> <?php echo wp_required_field_indicator(); ?></label></th>
+				<th scope="row"><label for="email"><?php _e( 'Email' ); ?> <?php echo WP_General_Template_Functions::wp_required_field_indicator(); ?></label></th>
 				<td><input type="email" class="regular-text" name="user[email]" id="email" required="required" /></td>
 			</tr>
 			<tr class="form-field">
@@ -157,8 +157,8 @@ if ( isset( $add_user_errors ) && is_wp_error( $add_user_errors ) ) {
 	 */
 	do_action( 'network_user_new_form' );
 
-	wp_nonce_field( 'add-user', '_wpnonce_add-user' );
-	submit_button( __( 'Add User' ), 'primary', 'add-user' );
+	WP_Functions_Functions::wp_nonce_field( 'add-user', '_wpnonce_add-user' );
+	WP_Admin_Template_Functions::submit_button( __( 'Add User' ), 'primary', 'add-user' );
 	?>
 	</form>
 </div>

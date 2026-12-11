@@ -57,7 +57,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 * @return bool Whether the user can manage sites.
 	 */
 	public function ajax_user_can() {
-		return current_user_can( 'manage_sites' );
+		return WP_Capabilities_Functions::current_user_can( 'manage_sites' );
 	}
 
 	/**
@@ -75,7 +75,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 
 		$pagenum = $this->get_pagenum();
 
-		$s    = isset( $_REQUEST['s'] ) ? wp_unslash( trim( $_REQUEST['s'] ) ) : '';
+		$s    = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['s'] ) ) : '';
 		$wild = '';
 		if ( str_contains( $s, '*' ) ) {
 			$wild = '*';
@@ -86,7 +86,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		 * If the network is large and a search is not being performed, show only
 		 * the latest sites with no paging in order to avoid expensive count queries.
 		 */
-		if ( ! $s && wp_is_large_network() ) {
+		if ( ! $s && WP_MS_Functions_Functions::wp_is_large_network() ) {
 			if ( ! isset( $_REQUEST['orderby'] ) ) {
 				$_GET['orderby']     = '';
 				$_REQUEST['orderby'] = '';
@@ -100,7 +100,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		$args = array(
 			'number'     => (int) $per_page,
 			'offset'     => (int) ( ( $pagenum - 1 ) * $per_page ),
-			'network_id' => get_current_network_id(),
+			'network_id' => WP_Load_Functions::get_current_network_id(),
 		);
 
 		if ( empty( $s ) ) {
@@ -126,7 +126,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		} else {
 			$args['search'] = $s;
 
-			if ( ! is_subdomain_install() ) {
+			if ( ! WP_MS_Load_Functions::is_subdomain_install() ) {
 				$args['search_columns'] = array( 'path' );
 			}
 		}
@@ -137,7 +137,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		} elseif ( 'lastupdated' === $order_by ) {
 			$order_by = 'last_updated';
 		} elseif ( 'blogname' === $order_by ) {
-			if ( is_subdomain_install() ) {
+			if ( WP_MS_Load_Functions::is_subdomain_install() ) {
 				$order_by = 'domain';
 			} else {
 				$order_by = 'path';
@@ -154,14 +154,14 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			$args['order'] = ( isset( $_REQUEST['order'] ) && 'DESC' === strtoupper( $_REQUEST['order'] ) ) ? 'DESC' : 'ASC';
 		}
 
-		if ( wp_is_large_network() ) {
+		if ( WP_MS_Functions_Functions::wp_is_large_network() ) {
 			$args['no_found_rows'] = true;
 		} else {
 			$args['no_found_rows'] = false;
 		}
 
 		// Take into account the role the user has selected.
-		$status = isset( $_REQUEST['status'] ) ? wp_unslash( trim( $_REQUEST['status'] ) ) : '';
+		$status = isset( $_REQUEST['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['status'] ) ) : '';
 		if ( in_array( $status, array( 'public', 'archived', 'mature', 'spam', 'deleted' ), true ) ) {
 			$args[ $status ] = 1;
 		}
@@ -175,14 +175,14 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		 */
 		$args = apply_filters( 'ms_sites_list_table_query_args', $args );
 
-		$_sites = get_sites( $args );
+		$_sites = WP_MS_Site_Functions::get_sites( $args );
 		if ( is_array( $_sites ) ) {
-			update_site_cache( $_sites );
+			WP_MS_Site_Functions::update_site_cache( $_sites );
 
 			$this->items = array_slice( $_sites, 0, $per_page );
 		}
 
-		$total_sites = get_sites(
+		$total_sites = WP_MS_Site_Functions::get_sites(
 			array_merge(
 				$args,
 				array(
@@ -218,7 +218,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 * @return array
 	 */
 	protected function get_views() {
-		$counts = wp_count_sites();
+		$counts = WP_MS_Blogs_Functions::wp_count_sites();
 
 		$statuses = array(
 			/* translators: %s: Number of sites. */
@@ -261,20 +261,20 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		);
 
 		$view_links       = array();
-		$requested_status = isset( $_REQUEST['status'] ) ? wp_unslash( trim( $_REQUEST['status'] ) ) : '';
+		$requested_status = isset( $_REQUEST['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['status'] ) ) : '';
 		$url              = 'sites.php';
 
 		foreach ( $statuses as $status => $label_count ) {
 			if ( (int) $counts[ $status ] > 0 ) {
 				$label = sprintf(
-					translate_nooped_plural( $label_count, $counts[ $status ] ),
-					number_format_i18n( $counts[ $status ] )
+					WP_L10n_Functions::translate_nooped_plural( $label_count, $counts[ $status ] ),
+					WP_Functions_Functions::number_format_i18n( $counts[ $status ] )
 				);
 
-				$full_url = 'all' === $status ? $url : add_query_arg( 'status', $status, $url );
+				$full_url = 'all' === $status ? $url : WP_Functions_Functions::add_query_arg( 'status', $status, $url );
 
 				$view_links[ $status ] = array(
-					'url'     => esc_url( $full_url ),
+					'url'     => WP_Formatting_Functions::esc_url( $full_url ),
 					'label'   => $label,
 					'current' => $requested_status === $status || ( '' === $requested_status && 'all' === $status ),
 				);
@@ -293,7 +293,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 */
 	protected function get_bulk_actions() {
 		$actions = array();
-		if ( current_user_can( 'delete_sites' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'delete_sites' ) ) {
 			$actions['delete'] = __( 'Delete' );
 		}
 		$actions['spam']    = _x( 'Mark as spam', 'site' );
@@ -329,7 +329,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 
 			if ( ! empty( $output ) ) {
 				echo $output;
-				submit_button( _x( 'Filter', 'verb' ), '', 'filter_action', false, array( 'id' => 'site-query-submit' ) );
+				WP_Admin_Template_Functions::submit_button( _x( 'Filter', 'verb' ), '', 'filter_action', false, array( 'id' => 'site-query-submit' ) );
 			}
 		}
 		?>
@@ -362,7 +362,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			'users'       => __( 'Users' ),
 		);
 
-		if ( has_filter( 'wpmublogsaction' ) ) {
+		if ( WP_Plugin_Functions::has_filter( 'wpmublogsaction' ) ) {
 			$sites_columns['plugins'] = __( 'Actions' );
 		}
 
@@ -386,7 +386,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 */
 	protected function get_sortable_columns() {
 
-		if ( is_subdomain_install() ) {
+		if ( WP_MS_Load_Functions::is_subdomain_install() ) {
 			$blogname_abbr         = __( 'Domain' );
 			$blogname_orderby_text = __( 'Table ordered by Site Domain Name.' );
 		} else {
@@ -413,10 +413,10 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$blog = $item;
 
-		if ( ! is_main_site( $blog['blog_id'] ) ) :
-			$blogname = untrailingslashit( $blog['domain'] . $blog['path'] );
+		if ( ! WP_Functions_Functions::is_main_site( $blog['blog_id'] ) ) :
+			$blogname = WP_Formatting_Functions::untrailingslashit( $blog['domain'] . $blog['path'] );
 			?>
-			<input type="checkbox" id="blog_<?php echo $blog['blog_id']; ?>" name="allblogs[]" value="<?php echo esc_attr( $blog['blog_id'] ); ?>" />
+			<input type="checkbox" id="blog_<?php echo $blog['blog_id']; ?>" name="allblogs[]" value="<?php echo WP_Formatting_Functions::esc_attr( $blog['blog_id'] ); ?>" />
 			<label for="blog_<?php echo $blog['blog_id']; ?>">
 				<span class="screen-reader-text">
 				<?php
@@ -448,14 +448,14 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 * @param array $blog Current site.
 	 */
 	public function column_blogname( $blog ) {
-		$blogname = untrailingslashit( $blog['domain'] . $blog['path'] );
+		$blogname = WP_Formatting_Functions::untrailingslashit( $blog['domain'] . $blog['path'] );
 
 		?>
 		<strong>
 			<?php
 			printf(
 				'<a href="%1$s" class="edit">%2$s</a>',
-				esc_url( network_admin_url( 'site-info.php?id=' . $blog['blog_id'] ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . $blog['blog_id'] ) ),
 				$blogname
 			);
 
@@ -478,7 +478,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		if ( '0000-00-00 00:00:00' === $blog['last_updated'] ) {
 			_e( 'Never' );
 		} else {
-			echo mysql2date( $date, $blog['last_updated'] );
+			echo WP_Functions_Functions::mysql2date( $date, $blog['last_updated'] );
 		}
 	}
 
@@ -495,7 +495,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		if ( '0000-00-00 00:00:00' === $blog['registered'] ) {
 			echo '&#x2014;';
 		} else {
-			echo mysql2date( $date, $blog['registered'] );
+			echo WP_Functions_Functions::mysql2date( $date, $blog['registered'] );
 		}
 	}
 
@@ -523,8 +523,8 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 
 		printf(
 			'<a href="%1$s">%2$s</a>',
-			esc_url( network_admin_url( 'site-users.php?id=' . $blog['blog_id'] ) ),
-			number_format_i18n( $user_count )
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-users.php?id=' . $blog['blog_id'] ) ),
+			WP_Functions_Functions::number_format_i18n( $user_count )
 		);
 	}
 
@@ -536,7 +536,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 * @param array $blog Current site.
 	 */
 	public function column_plugins( $blog ) {
-		if ( has_filter( 'wpmublogsaction' ) ) {
+		if ( WP_Plugin_Functions::has_filter( 'wpmublogsaction' ) ) {
 			/**
 			 * Fires inside the auxiliary 'Actions' column of the Sites list table.
 			 *
@@ -612,13 +612,13 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		// $site is still an array, so get the object.
 		$_site = WP_Site::get_instance( $site['blog_id'] );
 
-		if ( is_main_site( $_site->id ) ) {
+		if ( WP_Functions_Functions::is_main_site( $_site->id ) ) {
 			$site_states['main'] = __( 'Main' );
 		}
 
 		reset( $this->status_list );
 
-		$site_status = isset( $_REQUEST['status'] ) ? wp_unslash( trim( $_REQUEST['status'] ) ) : '';
+		$site_status = isset( $_REQUEST['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['status'] ) ) : '';
 		foreach ( $this->status_list as $status => $col ) {
 			if ( '1' === $_site->{$status} && $site_status !== $status ) {
 				$site_states[ $col[0] ] = $col[1];
@@ -638,7 +638,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 
 		if ( ! empty( $site_states ) ) {
 			$state_count = count( $site_states );
-			$separator   = wp_get_list_item_separator();
+			$separator   = WP_L10n_Functions::wp_get_list_item_separator();
 
 			$i = 0;
 
@@ -685,7 +685,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$blog = $item;
 
-		$blogname = untrailingslashit( $blog['domain'] . $blog['path'] );
+		$blogname = WP_Formatting_Functions::untrailingslashit( $blog['domain'] . $blog['path'] );
 
 		// Preordered.
 		$actions = array(
@@ -703,23 +703,23 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 
 		$actions['edit'] = sprintf(
 			'<a href="%1$s">%2$s</a>',
-			esc_url( network_admin_url( 'site-info.php?id=' . $blog['blog_id'] ) ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . $blog['blog_id'] ) ),
 			__( 'Edit' )
 		);
 
 		$actions['backend'] = sprintf(
 			'<a href="%1$s" class="edit">%2$s</a>',
-			esc_url( get_admin_url( $blog['blog_id'] ) ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_admin_url( $blog['blog_id'] ) ),
 			__( 'Dashboard' )
 		);
 
-		if ( ! is_main_site( $blog['blog_id'] ) ) {
+		if ( ! WP_Functions_Functions::is_main_site( $blog['blog_id'] ) ) {
 			if ( '1' === $blog['deleted'] ) {
 				$actions['activate'] = sprintf(
 					'<a href="%1$s">%2$s</a>',
-					esc_url(
-						wp_nonce_url(
-							network_admin_url( 'sites.php?action=confirm&amp;action2=activateblog&amp;id=' . $blog['blog_id'] ),
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::wp_nonce_url(
+							WP_Link_Template_Functions::network_admin_url( 'sites.php?action=confirm&amp;action2=activateblog&amp;id=' . $blog['blog_id'] ),
 							'activateblog_' . $blog['blog_id']
 						)
 					),
@@ -728,9 +728,9 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			} else {
 				$actions['deactivate'] = sprintf(
 					'<a href="%1$s">%2$s</a>',
-					esc_url(
-						wp_nonce_url(
-							network_admin_url( 'sites.php?action=confirm&amp;action2=deactivateblog&amp;id=' . $blog['blog_id'] ),
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::wp_nonce_url(
+							WP_Link_Template_Functions::network_admin_url( 'sites.php?action=confirm&amp;action2=deactivateblog&amp;id=' . $blog['blog_id'] ),
 							'deactivateblog_' . $blog['blog_id']
 						)
 					),
@@ -741,9 +741,9 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			if ( '1' === $blog['archived'] ) {
 				$actions['unarchive'] = sprintf(
 					'<a href="%1$s">%2$s</a>',
-					esc_url(
-						wp_nonce_url(
-							network_admin_url( 'sites.php?action=confirm&amp;action2=unarchiveblog&amp;id=' . $blog['blog_id'] ),
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::wp_nonce_url(
+							WP_Link_Template_Functions::network_admin_url( 'sites.php?action=confirm&amp;action2=unarchiveblog&amp;id=' . $blog['blog_id'] ),
 							'unarchiveblog_' . $blog['blog_id']
 						)
 					),
@@ -752,9 +752,9 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			} else {
 				$actions['archive'] = sprintf(
 					'<a href="%1$s">%2$s</a>',
-					esc_url(
-						wp_nonce_url(
-							network_admin_url( 'sites.php?action=confirm&amp;action2=archiveblog&amp;id=' . $blog['blog_id'] ),
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::wp_nonce_url(
+							WP_Link_Template_Functions::network_admin_url( 'sites.php?action=confirm&amp;action2=archiveblog&amp;id=' . $blog['blog_id'] ),
 							'archiveblog_' . $blog['blog_id']
 						)
 					),
@@ -765,9 +765,9 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			if ( '1' === $blog['spam'] ) {
 				$actions['unspam'] = sprintf(
 					'<a href="%1$s">%2$s</a>',
-					esc_url(
-						wp_nonce_url(
-							network_admin_url( 'sites.php?action=confirm&amp;action2=unspamblog&amp;id=' . $blog['blog_id'] ),
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::wp_nonce_url(
+							WP_Link_Template_Functions::network_admin_url( 'sites.php?action=confirm&amp;action2=unspamblog&amp;id=' . $blog['blog_id'] ),
 							'unspamblog_' . $blog['blog_id']
 						)
 					),
@@ -776,9 +776,9 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			} else {
 				$actions['spam'] = sprintf(
 					'<a href="%1$s">%2$s</a>',
-					esc_url(
-						wp_nonce_url(
-							network_admin_url( 'sites.php?action=confirm&amp;action2=spamblog&amp;id=' . $blog['blog_id'] ),
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::wp_nonce_url(
+							WP_Link_Template_Functions::network_admin_url( 'sites.php?action=confirm&amp;action2=spamblog&amp;id=' . $blog['blog_id'] ),
 							'spamblog_' . $blog['blog_id']
 						)
 					),
@@ -786,12 +786,12 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 				);
 			}
 
-			if ( current_user_can( 'delete_site', $blog['blog_id'] ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'delete_site', $blog['blog_id'] ) ) {
 				$actions['delete'] = sprintf(
 					'<a href="%1$s">%2$s</a>',
-					esc_url(
-						wp_nonce_url(
-							network_admin_url( 'sites.php?action=confirm&amp;action2=deleteblog&amp;id=' . $blog['blog_id'] ),
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::wp_nonce_url(
+							WP_Link_Template_Functions::network_admin_url( 'sites.php?action=confirm&amp;action2=deleteblog&amp;id=' . $blog['blog_id'] ),
 							'deleteblog_' . $blog['blog_id']
 						)
 					),
@@ -802,7 +802,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 
 		$actions['visit'] = sprintf(
 			'<a href="%1$s" rel="bookmark">%2$s</a>',
-			esc_url( get_home_url( $blog['blog_id'], '/' ) ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $blog['blog_id'], '/' ) ),
 			__( 'Visit' )
 		);
 
@@ -838,10 +838,10 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 * @return string The site title, or the site URL (domain + path) if the title is empty.
 	 */
 	protected function get_primary_column_aria_label( $blog ) {
-		$blog_name = html_entity_decode( (string) get_blog_option( $blog['blog_id'], 'blogname', '' ), ENT_QUOTES, get_bloginfo( 'charset' ) );
-		$blog_name = wp_strip_all_tags( $blog_name );
+		$blog_name = html_entity_decode( (string) WP_MS_Blogs_Functions::get_blog_option( $blog['blog_id'], 'blogname', '' ), ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$blog_name = WP_Formatting_Functions::wp_strip_all_tags( $blog_name );
 
 		// Fall back to the blog URL and path if the blog name is empty.
-		return '' !== $blog_name ? $blog_name : untrailingslashit( $blog['domain'] . $blog['path'] );
+		return '' !== $blog_name ? $blog_name : WP_Formatting_Functions::untrailingslashit( $blog['domain'] . $blog['path'] );
 	}
 }

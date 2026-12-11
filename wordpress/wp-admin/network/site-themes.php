@@ -10,14 +10,14 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_sites' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to manage themes for this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage themes for this site.' ) );
 }
 
-get_current_screen()->add_help_tab( get_site_screen_help_tab_args() );
-get_current_screen()->set_help_sidebar( get_site_screen_help_sidebar_content() );
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab( WP_Admin_MS_Functions::get_site_screen_help_tab_args() );
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar( WP_Admin_MS_Functions::get_site_screen_help_sidebar_content() );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter site themes list' ),
 		'heading_pagination' => __( 'Site themes list navigation' ),
@@ -25,7 +25,7 @@ get_current_screen()->set_screen_reader_content(
 	)
 );
 
-$wp_list_table = _get_list_table( 'WP_MS_Themes_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_MS_Themes_List_Table' );
 
 $action = $wp_list_table->current_action();
 
@@ -33,35 +33,35 @@ $s = $_REQUEST['s'] ?? '';
 
 // Clean up request URI from temporary args for screen options/paging uri's to work as expected.
 $temp_args              = array( 'enabled', 'disabled', 'error' );
-$_SERVER['REQUEST_URI'] = remove_query_arg( $temp_args, $_SERVER['REQUEST_URI'] );
-$referer                = remove_query_arg( $temp_args, wp_get_referer() );
+$_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( $temp_args, $_SERVER['REQUEST_URI'] );
+$referer                = WP_Functions_Functions::remove_query_arg( $temp_args, WP_Functions_Functions::wp_get_referer() );
 
 if ( ! empty( $_REQUEST['paged'] ) ) {
-	$referer = add_query_arg( 'paged', (int) $_REQUEST['paged'], $referer );
+	$referer = WP_Functions_Functions::add_query_arg( 'paged', (int) $_REQUEST['paged'], $referer );
 }
 
 $id = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : 0;
 
 if ( ! $id ) {
-	wp_die( __( 'Invalid site ID.' ) );
+	WP_Functions_Functions::wp_die( __( 'Invalid site ID.' ) );
 }
 
 $wp_list_table->prepare_items();
 
-$details = get_site( $id );
+$details = WP_MS_Site_Functions::get_site( $id );
 if ( ! $details ) {
-	wp_die( __( 'The requested site does not exist.' ) );
+	WP_Functions_Functions::wp_die( __( 'The requested site does not exist.' ) );
 }
 
-if ( ! can_edit_network( $details->site_id ) ) {
-	wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+if ( ! WP_Admin_MS_Functions::can_edit_network( $details->site_id ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
-$is_main_site = is_main_site( $id );
+$is_main_site = WP_Functions_Functions::is_main_site( $id );
 
 if ( $action ) {
-	switch_to_blog( $id );
-	$allowed_themes = get_option( 'allowedthemes' );
+	WP_MS_Blogs_Functions::switch_to_blog( $id );
+	$allowed_themes = WP_Option_Functions::get_option( 'allowedthemes' );
 
 	switch ( $action ) {
 		case 'enable':
@@ -119,7 +119,7 @@ if ( $action ) {
 				check_admin_referer( 'bulk-themes' );
 				$themes = (array) $_POST['checked'];
 				$n      = count( $themes );
-				$screen = get_current_screen()->id;
+				$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
 
 				/**
 				 * Fires when a custom bulk action should be handled.
@@ -143,11 +143,11 @@ if ( $action ) {
 			}
 	}
 
-	update_option( 'allowedthemes', $allowed_themes, false );
-	restore_current_blog();
+	WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes, false );
+	WP_MS_Blogs_Functions::restore_current_blog();
 
 	wp_safe_redirect(
-		add_query_arg(
+		WP_Functions_Functions::add_query_arg(
 			array(
 				'id'    => $id,
 				$action => $n,
@@ -163,12 +163,12 @@ if ( isset( $_GET['action'] ) && 'update-site' === $_GET['action'] ) {
 	exit;
 }
 
-add_thickbox();
-add_screen_option( 'per_page' );
+WP_General_Template_Functions::add_thickbox();
+WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
 // Used in the HTML title tag.
 /* translators: %s: Site title. */
-$title = sprintf( __( 'Edit Site: %s' ), esc_html( $details->blogname ) );
+$title = sprintf( __( 'Edit Site: %s' ), WP_Formatting_Functions::esc_html( $details->blogname ) );
 
 $parent_file  = 'sites.php';
 $submenu_file = 'sites.php';
@@ -178,10 +178,10 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 <div class="wrap">
 <h1 id="edit-site"><?php echo $title; ?></h1>
-<p class="edit-site-actions"><a href="<?php echo esc_url( get_home_url( $id, '/' ) ); ?>"><?php _e( 'Visit' ); ?></a> | <a href="<?php echo esc_url( get_admin_url( $id ) ); ?>"><?php _e( 'Dashboard' ); ?></a></p>
+<p class="edit-site-actions"><a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $id, '/' ) ); ?>"><?php _e( 'Visit' ); ?></a> | <a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_admin_url( $id ) ); ?>"><?php _e( 'Dashboard' ); ?></a></p>
 <?php
 
-network_edit_site_nav(
+WP_Admin_MS_Functions::network_edit_site_nav(
 	array(
 		'blog_id'  => $id,
 		'selected' => 'site-themes',
@@ -189,7 +189,7 @@ network_edit_site_nav(
 );
 
 if ( isset( $_GET['enabled'] ) ) {
-	$enabled = absint( $_GET['enabled'] );
+	$enabled = WP_Load_Functions::absint( $_GET['enabled'] );
 	if ( 1 === $enabled ) {
 		$message = __( 'Theme enabled.' );
 	} else {
@@ -197,8 +197,8 @@ if ( isset( $_GET['enabled'] ) ) {
 		$message = _n( '%s theme enabled.', '%s themes enabled.', $enabled );
 	}
 
-	wp_admin_notice(
-		sprintf( $message, number_format_i18n( $enabled ) ),
+	WP_Functions_Functions::wp_admin_notice(
+		sprintf( $message, WP_Functions_Functions::number_format_i18n( $enabled ) ),
 		array(
 			'type'        => 'success',
 			'dismissible' => true,
@@ -206,7 +206,7 @@ if ( isset( $_GET['enabled'] ) ) {
 		)
 	);
 } elseif ( isset( $_GET['disabled'] ) ) {
-	$disabled = absint( $_GET['disabled'] );
+	$disabled = WP_Load_Functions::absint( $_GET['disabled'] );
 	if ( 1 === $disabled ) {
 		$message = __( 'Theme disabled.' );
 	} else {
@@ -214,8 +214,8 @@ if ( isset( $_GET['enabled'] ) ) {
 		$message = _n( '%s theme disabled.', '%s themes disabled.', $disabled );
 	}
 
-	wp_admin_notice(
-		sprintf( $message, number_format_i18n( $disabled ) ),
+	WP_Functions_Functions::wp_admin_notice(
+		sprintf( $message, WP_Functions_Functions::number_format_i18n( $disabled ) ),
 		array(
 			'type'        => 'success',
 			'dismissible' => true,
@@ -223,7 +223,7 @@ if ( isset( $_GET['enabled'] ) ) {
 		)
 	);
 } elseif ( isset( $_GET['error'] ) && 'none' === $_GET['error'] ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		__( 'No theme selected.' ),
 		array(
 			'type'        => 'error',
@@ -238,13 +238,13 @@ if ( isset( $_GET['enabled'] ) ) {
 
 <form method="get">
 <?php $wp_list_table->search_box( __( 'Search installed themes' ), 'theme' ); ?>
-<input type="hidden" name="id" value="<?php echo esc_attr( $id ); ?>" />
+<input type="hidden" name="id" value="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>" />
 </form>
 
 <?php $wp_list_table->views(); ?>
 
 <form method="post" action="site-themes.php?action=update-site">
-	<input type="hidden" name="id" value="<?php echo esc_attr( $id ); ?>" />
+	<input type="hidden" name="id" value="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>" />
 
 <?php $wp_list_table->display(); ?>
 

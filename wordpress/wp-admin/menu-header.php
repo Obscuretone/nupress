@@ -52,7 +52,7 @@ $parent_file = apply_filters( 'parent_file', $parent_file );
  */
 $submenu_file = apply_filters( 'submenu_file', $submenu_file, $parent_file );
 
-get_admin_page_parent();
+WP_Admin_Plugin_Functions::get_admin_page_parent();
 
 /**
  * Display menu.
@@ -85,7 +85,7 @@ function _wp_menu_output( $menu, $submenu, $submenu_as_parent = true ) {
 
 <?php
 
-_wp_menu_output( $menu, $submenu );
+WP_Admin_Page_Menu_Header_Functions::_wp_menu_output( $menu, $submenu );
 /**
  * Fires after the admin menu has been output.
  *

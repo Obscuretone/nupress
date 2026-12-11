@@ -27,12 +27,12 @@ class WP_Admin_Plugin_Functions {
 			'_sitewide'       => 'Site Wide Only',
 		);
 
-		$plugin_data = get_file_data( $plugin_file, $default_headers, 'plugin' );
+		$plugin_data = WP_Functions_Functions::get_file_data( $plugin_file, $default_headers, 'plugin' );
 
 		// Site Wide Only is the old header for Network.
 		if ( ! $plugin_data['Network'] && $plugin_data['_sitewide'] ) {
 			/* translators: 1: Site Wide Only: true, 2: Network: true */
-			_deprecated_argument( 'get_plugin_data', '3.0.0', sprintf( __( 'The %1$s plugin header is deprecated. Use %2$s instead.' ), '<code>Site Wide Only: true</code>', '<code>Network: true</code>' ) );
+			WP_Functions_Functions::_deprecated_argument( 'get_plugin_data', '3.0.0', sprintf( __( 'The %1$s plugin header is deprecated. Use %2$s instead.' ), '<code>Site Wide Only: true</code>', '<code>Network: true</code>' ) );
 			$plugin_data['Network'] = $plugin_data['_sitewide'];
 		}
 		$plugin_data['Network'] = ( 'true' === strtolower( $plugin_data['Network'] ) );
@@ -40,14 +40,14 @@ class WP_Admin_Plugin_Functions {
 
 		// If no text domain is defined fall back to the plugin slug.
 		if ( ! $plugin_data['TextDomain'] ) {
-			$plugin_slug = dirname( plugin_basename( $plugin_file ) );
+			$plugin_slug = dirname( WP_Plugin_Functions::plugin_basename( $plugin_file ) );
 			if ( '.' !== $plugin_slug && ! str_contains( $plugin_slug, '/' ) ) {
 				$plugin_data['TextDomain'] = $plugin_slug;
 			}
 		}
 
 		if ( $markup || $translate ) {
-			$plugin_data = _get_plugin_data_markup_translate( $plugin_file, $plugin_data, $markup, $translate );
+			$plugin_data = WP_Admin_Plugin_Functions::_get_plugin_data_markup_translate( $plugin_file, $plugin_data, $markup, $translate );
 		} else {
 			$plugin_data['Title']      = $plugin_data['Name'];
 			$plugin_data['AuthorName'] = $plugin_data['Author'];
@@ -60,17 +60,17 @@ class WP_Admin_Plugin_Functions {
 	public static function _get_plugin_data_markup_translate( $plugin_file, $plugin_data, $markup = true, $translate = true ) {
 
 		// Sanitize the plugin filename to a WP_PLUGIN_DIR relative path.
-		$plugin_file = plugin_basename( $plugin_file );
+		$plugin_file = WP_Plugin_Functions::plugin_basename( $plugin_file );
 
 		// Translate fields.
 		if ( $translate ) {
 			$textdomain = $plugin_data['TextDomain'];
 			if ( $textdomain ) {
-				if ( ! is_textdomain_loaded( $textdomain ) ) {
+				if ( ! WP_L10n_Functions::is_textdomain_loaded( $textdomain ) ) {
 					if ( $plugin_data['DomainPath'] ) {
-						load_plugin_textdomain( $textdomain, false, dirname( $plugin_file ) . $plugin_data['DomainPath'] );
+						WP_L10n_Functions::load_plugin_textdomain( $textdomain, false, dirname( $plugin_file ) . $plugin_data['DomainPath'] );
 					} else {
-						load_plugin_textdomain( $textdomain, false, dirname( $plugin_file ) );
+						WP_L10n_Functions::load_plugin_textdomain( $textdomain, false, dirname( $plugin_file ) );
 					}
 				}
 			} elseif ( 'hello.php' === basename( $plugin_file ) ) {
@@ -80,7 +80,7 @@ class WP_Admin_Plugin_Functions {
 				foreach ( array( 'Name', 'PluginURI', 'Description', 'Author', 'AuthorURI', 'Version' ) as $field ) {
 					if ( ! empty( $plugin_data[ $field ] ) ) {
 						// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain
-						$plugin_data[ $field ] = translate( $plugin_data[ $field ], $textdomain );
+						$plugin_data[ $field ] = WP_L10n_Functions::translate( $plugin_data[ $field ], $textdomain );
 					}
 				}
 			}
@@ -105,14 +105,14 @@ class WP_Admin_Plugin_Functions {
 		 * Name is marked up inside <a> tags. Don't allow these.
 		 * Author is too, but some plugins have used <a> here (omitting Author URI).
 		 */
-		$plugin_data['Name']   = wp_kses( $plugin_data['Name'], $allowed_tags_in_links );
-		$plugin_data['Author'] = wp_kses( $plugin_data['Author'], $allowed_tags );
+		$plugin_data['Name']   = WP_Kses_Functions::wp_kses( $plugin_data['Name'], $allowed_tags_in_links );
+		$plugin_data['Author'] = WP_Kses_Functions::wp_kses( $plugin_data['Author'], $allowed_tags );
 
-		$plugin_data['Description'] = wp_kses( $plugin_data['Description'], $allowed_tags );
-		$plugin_data['Version']     = wp_kses( $plugin_data['Version'], $allowed_tags );
+		$plugin_data['Description'] = WP_Kses_Functions::wp_kses( $plugin_data['Description'], $allowed_tags );
+		$plugin_data['Version']     = WP_Kses_Functions::wp_kses( $plugin_data['Version'], $allowed_tags );
 
-		$plugin_data['PluginURI'] = esc_url( $plugin_data['PluginURI'] );
-		$plugin_data['AuthorURI'] = esc_url( $plugin_data['AuthorURI'] );
+		$plugin_data['PluginURI'] = WP_Formatting_Functions::esc_url( $plugin_data['PluginURI'] );
+		$plugin_data['AuthorURI'] = WP_Formatting_Functions::esc_url( $plugin_data['AuthorURI'] );
 
 		$plugin_data['Title']      = $plugin_data['Name'];
 		$plugin_data['AuthorName'] = $plugin_data['Author'];
@@ -127,7 +127,7 @@ class WP_Admin_Plugin_Functions {
 				$plugin_data['Author'] = '<a href="' . $plugin_data['AuthorURI'] . '">' . $plugin_data['Author'] . '</a>';
 			}
 
-			$plugin_data['Description'] = wptexturize( $plugin_data['Description'] );
+			$plugin_data['Description'] = WP_Formatting_Functions::wptexturize( $plugin_data['Description'] );
 
 			if ( $plugin_data['Author'] ) {
 				$plugin_data['Description'] .= sprintf(
@@ -146,7 +146,7 @@ class WP_Admin_Plugin_Functions {
 		$plugin_file = WP_PLUGIN_DIR . '/' . $plugin;
 		$dir         = dirname( $plugin_file );
 
-		$plugin_files = array( plugin_basename( $plugin_file ) );
+		$plugin_files = array( WP_Plugin_Functions::plugin_basename( $plugin_file ) );
 
 		if ( is_dir( $dir ) && WP_PLUGIN_DIR !== $dir ) {
 
@@ -159,7 +159,7 @@ class WP_Admin_Plugin_Functions {
 			 */
 			$exclusions = (array) apply_filters( 'plugin_files_exclusions', array( 'CVS', 'node_modules', 'vendor', 'bower_components' ) );
 
-			$list_files = list_files( $dir, 100, $exclusions );
+			$list_files = WP_Admin_File_Functions::list_files( $dir, 100, $exclusions );
 			$list_files = array_map( 'plugin_basename', $list_files );
 
 			$plugin_files = array_merge( $plugin_files, $list_files );
@@ -231,13 +231,13 @@ class WP_Admin_Plugin_Functions {
 			}
 
 			// Do not apply markup/translate as it will be cached.
-			$plugin_data = get_plugin_data( "$plugin_root/$plugin_file", false, false );
+			$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( "$plugin_root/$plugin_file", false, false );
 
 			if ( empty( $plugin_data['Name'] ) ) {
 				continue;
 			}
 
-			$wp_plugins[ plugin_basename( $plugin_file ) ] = $plugin_data;
+			$wp_plugins[ WP_Plugin_Functions::plugin_basename( $plugin_file ) ] = $plugin_data;
 		}
 
 		uasort( $wp_plugins, '_sort_uname_callback' );
@@ -281,7 +281,7 @@ class WP_Admin_Plugin_Functions {
 			}
 
 			// Do not apply markup/translate as it will be cached.
-			$plugin_data = get_plugin_data( WPMU_PLUGIN_DIR . "/$plugin_file", false, false );
+			$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( WPMU_PLUGIN_DIR . "/$plugin_file", false, false );
 
 			if ( empty( $plugin_data['Name'] ) ) {
 				$plugin_data['Name'] = $plugin_file;
@@ -310,7 +310,7 @@ class WP_Admin_Plugin_Functions {
 		$dropins      = array();
 		$plugin_files = array();
 
-		$_dropins = _get_dropins();
+		$_dropins = WP_Admin_Plugin_Functions::_get_dropins();
 
 		// Files in wp-content directory.
 		$plugins_dir = @opendir( WP_CONTENT_DIR );
@@ -336,7 +336,7 @@ class WP_Admin_Plugin_Functions {
 			}
 
 			// Do not apply markup/translate as it will be cached.
-			$plugin_data = get_plugin_data( WP_CONTENT_DIR . "/$plugin_file", false, false );
+			$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( WP_CONTENT_DIR . "/$plugin_file", false, false );
 
 			if ( empty( $plugin_data['Name'] ) ) {
 				$plugin_data['Name'] = $plugin_file;
@@ -363,7 +363,7 @@ class WP_Admin_Plugin_Functions {
 			'fatal-error-handler.php' => array( __( 'Custom PHP fatal error handler.' ), true ), // Auto on error.
 		);
 
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			$dropins['sunrise.php']        = array( __( 'Executed before Multisite is loaded.' ), 'SUNRISE' ); // SUNRISE
 			$dropins['blog-deleted.php']   = array( __( 'Custom site deleted message.' ), true );   // Auto on deleted blog.
 			$dropins['blog-inactive.php']  = array( __( 'Custom site inactive message.' ), true );  // Auto on inactive blog.
@@ -375,21 +375,21 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see is_plugin_active() */
 	public static function is_plugin_active( $plugin ) {
-		return in_array( $plugin, (array) get_option( 'active_plugins', array() ), true ) || is_plugin_active_for_network( $plugin );
+		return in_array( $plugin, (array) WP_Option_Functions::get_option( 'active_plugins', array() ), true ) || WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin );
 	}
 
 	/** @see is_plugin_inactive() */
 	public static function is_plugin_inactive( $plugin ) {
-		return ! is_plugin_active( $plugin );
+		return ! WP_Admin_Plugin_Functions::is_plugin_active( $plugin );
 	}
 
 	/** @see is_plugin_active_for_network() */
 	public static function is_plugin_active_for_network( $plugin ) {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return false;
 		}
 
-		$plugins = get_site_option( 'active_sitewide_plugins' );
+		$plugins = WP_Option_Functions::get_site_option( 'active_sitewide_plugins' );
 		if ( isset( $plugins[ $plugin ] ) ) {
 			return true;
 		}
@@ -400,9 +400,9 @@ class WP_Admin_Plugin_Functions {
 	/** @see is_network_only_plugin() */
 	public static function is_network_only_plugin( $plugin ) {
 		// Normalize the path the same way activate_plugin() does, so both agree on the file.
-		$plugin = plugin_basename( trim( $plugin ) );
+		$plugin = WP_Plugin_Functions::plugin_basename( trim( $plugin ) );
 
-		$plugin_data = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
+		$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
 		if ( $plugin_data ) {
 			return $plugin_data['Network'];
 		}
@@ -411,23 +411,23 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see activate_plugin() */
 	public static function activate_plugin( $plugin, $redirect = '', $network_wide = false, $silent = false ) {
-		$plugin = plugin_basename( trim( $plugin ) );
+		$plugin = WP_Plugin_Functions::plugin_basename( trim( $plugin ) );
 
-		if ( is_multisite() && ( $network_wide || is_network_only_plugin( $plugin ) ) ) {
+		if ( WP_Load_Functions::is_multisite() && ( $network_wide || WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin ) ) ) {
 			$network_wide        = true;
-			$current             = get_site_option( 'active_sitewide_plugins', array() );
+			$current             = WP_Option_Functions::get_site_option( 'active_sitewide_plugins', array() );
 			$_GET['networkwide'] = 1; // Back compat for plugins looking for this value.
 		} else {
-			$current = get_option( 'active_plugins', array() );
+			$current = WP_Option_Functions::get_option( 'active_plugins', array() );
 		}
 
-		$valid = validate_plugin( $plugin );
-		if ( is_wp_error( $valid ) ) {
+		$valid = WP_Admin_Plugin_Functions::validate_plugin( $plugin );
+		if ( WP_Load_Functions::is_wp_error( $valid ) ) {
 			return $valid;
 		}
 
-		$requirements = validate_plugin_requirements( $plugin );
-		if ( is_wp_error( $requirements ) ) {
+		$requirements = WP_Admin_Plugin_Functions::validate_plugin_requirements( $plugin );
+		if ( WP_Load_Functions::is_wp_error( $requirements ) ) {
 			return $requirements;
 		}
 
@@ -436,13 +436,13 @@ class WP_Admin_Plugin_Functions {
 		) {
 			if ( ! empty( $redirect ) ) {
 				// We'll override this later if the plugin can be included without fatal error.
-				wp_redirect( add_query_arg( '_error_nonce', wp_create_nonce( 'plugin-activation-error_' . $plugin ), $redirect ) );
+				wp_redirect( WP_Functions_Functions::add_query_arg( '_error_nonce', wp_create_nonce( 'plugin-activation-error_' . $plugin ), $redirect ) );
 			}
 
 			ob_start();
 
 			// Load the plugin to test whether it throws any errors.
-			plugin_sandbox_scrape( $plugin );
+			WP_Admin_Plugin_Functions::plugin_sandbox_scrape( $plugin );
 
 			if ( ! $silent ) {
 				/**
@@ -476,14 +476,14 @@ class WP_Admin_Plugin_Functions {
 			}
 
 			if ( $network_wide ) {
-				$current            = get_site_option( 'active_sitewide_plugins', array() );
+				$current            = WP_Option_Functions::get_site_option( 'active_sitewide_plugins', array() );
 				$current[ $plugin ] = time();
-				update_site_option( 'active_sitewide_plugins', $current );
+				WP_Option_Functions::update_site_option( 'active_sitewide_plugins', $current );
 			} else {
-				$current   = get_option( 'active_plugins', array() );
+				$current   = WP_Option_Functions::get_option( 'active_plugins', array() );
 				$current[] = $plugin;
 				sort( $current );
-				update_option( 'active_plugins', $current );
+				WP_Option_Functions::update_option( 'active_plugins', $current );
 			}
 
 			if ( ! $silent ) {
@@ -515,20 +515,20 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see deactivate_plugins() */
 	public static function deactivate_plugins( $plugins, $silent = false, $network_wide = null ) {
-		if ( is_multisite() ) {
-			$network_current = get_site_option( 'active_sitewide_plugins', array() );
+		if ( WP_Load_Functions::is_multisite() ) {
+			$network_current = WP_Option_Functions::get_site_option( 'active_sitewide_plugins', array() );
 		}
-		$current    = get_option( 'active_plugins', array() );
+		$current    = WP_Option_Functions::get_option( 'active_plugins', array() );
 		$do_blog    = false;
 		$do_network = false;
 
 		foreach ( (array) $plugins as $plugin ) {
-			$plugin = plugin_basename( trim( $plugin ) );
-			if ( ! is_plugin_active( $plugin ) ) {
+			$plugin = WP_Plugin_Functions::plugin_basename( trim( $plugin ) );
+			if ( ! WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) ) {
 				continue;
 			}
 
-			$network_deactivating = ( false !== $network_wide ) && is_plugin_active_for_network( $plugin );
+			$network_deactivating = ( false !== $network_wide ) && WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin );
 
 			if ( ! $silent ) {
 				/**
@@ -547,7 +547,7 @@ class WP_Admin_Plugin_Functions {
 			}
 
 			if ( false !== $network_wide ) {
-				if ( is_plugin_active_for_network( $plugin ) ) {
+				if ( WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin ) ) {
 					$do_network = true;
 					unset( $network_current[ $plugin ] );
 				} elseif ( $network_wide ) {
@@ -563,9 +563,9 @@ class WP_Admin_Plugin_Functions {
 				}
 			}
 
-			if ( $do_blog && wp_is_recovery_mode() ) {
+			if ( $do_blog && WP_Load_Functions::wp_is_recovery_mode() ) {
 				list( $extension ) = explode( '/', $plugin );
-				wp_paused_plugins()->delete( $extension );
+				WP_Error_Protection_Functions::wp_paused_plugins()->delete( $extension );
 			}
 
 			if ( ! $silent ) {
@@ -601,10 +601,10 @@ class WP_Admin_Plugin_Functions {
 		}
 
 		if ( $do_blog ) {
-			update_option( 'active_plugins', $current );
+			WP_Option_Functions::update_option( 'active_plugins', $current );
 		}
 		if ( $do_network ) {
-			update_site_option( 'active_sitewide_plugins', $network_current );
+			WP_Option_Functions::update_site_option( 'active_sitewide_plugins', $network_current );
 		}
 	}
 
@@ -617,10 +617,10 @@ class WP_Admin_Plugin_Functions {
 		$errors = array();
 		foreach ( $plugins as $plugin ) {
 			if ( ! empty( $redirect ) ) {
-				$redirect = add_query_arg( 'plugin', $plugin, $redirect );
+				$redirect = WP_Functions_Functions::add_query_arg( 'plugin', $plugin, $redirect );
 			}
-			$result = activate_plugin( $plugin, $redirect, $network_wide, $silent );
-			if ( is_wp_error( $result ) ) {
+			$result = WP_Admin_Plugin_Functions::activate_plugin( $plugin, $redirect, $network_wide, $silent );
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				$errors[ $plugin ] = $result;
 			}
 		}
@@ -634,15 +634,15 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see validate_active_plugins() */
 	public static function validate_active_plugins() {
-		$plugins = get_option( 'active_plugins', array() );
+		$plugins = WP_Option_Functions::get_option( 'active_plugins', array() );
 		// Validate vartype: array.
 		if ( ! is_array( $plugins ) ) {
-			update_option( 'active_plugins', array() );
+			WP_Option_Functions::update_option( 'active_plugins', array() );
 			$plugins = array();
 		}
 
-		if ( is_multisite() && current_user_can( 'manage_network_plugins' ) ) {
-			$network_plugins = (array) get_site_option( 'active_sitewide_plugins', array() );
+		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
+			$network_plugins = (array) WP_Option_Functions::get_site_option( 'active_sitewide_plugins', array() );
 			$plugins         = array_merge( $plugins, array_keys( $network_plugins ) );
 		}
 
@@ -654,10 +654,10 @@ class WP_Admin_Plugin_Functions {
 
 		// Invalid plugins get deactivated.
 		foreach ( $plugins as $plugin ) {
-			$result = validate_plugin( $plugin );
-			if ( is_wp_error( $result ) ) {
+			$result = WP_Admin_Plugin_Functions::validate_plugin( $plugin );
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				$invalid[ $plugin ] = $result;
-				deactivate_plugins( $plugin, true );
+				WP_Admin_Plugin_Functions::deactivate_plugins( $plugin, true );
 			}
 		}
 		return $invalid;
@@ -665,14 +665,14 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see validate_plugin() */
 	public static function validate_plugin( $plugin ) {
-		if ( validate_file( $plugin ) ) {
+		if ( WP_Functions_Functions::validate_file( $plugin ) ) {
 			return new WP_Error( 'plugin_invalid', __( 'Invalid plugin path.' ) );
 		}
 		if ( ! file_exists( WP_PLUGIN_DIR . '/' . $plugin ) ) {
 			return new WP_Error( 'plugin_not_found', __( 'Plugin file does not exist.' ) );
 		}
 
-		$installed_plugins = get_plugins();
+		$installed_plugins = WP_Admin_Plugin_Functions::get_plugins();
 		if ( ! isset( $installed_plugins[ $plugin ] ) ) {
 			return new WP_Error( 'no_plugin_header', __( 'The plugin does not have a valid header.' ) );
 		}
@@ -681,7 +681,7 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see validate_plugin_requirements() */
 	public static function validate_plugin_requirements( $plugin ) {
-		$plugin_headers = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
+		$plugin_headers = WP_Admin_Plugin_Functions::get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
 
 		$requirements = array(
 			'requires'         => ! empty( $plugin_headers['RequiresWP'] ) ? $plugin_headers['RequiresWP'] : '',
@@ -689,16 +689,16 @@ class WP_Admin_Plugin_Functions {
 			'requires_plugins' => ! empty( $plugin_headers['RequiresPlugins'] ) ? $plugin_headers['RequiresPlugins'] : '',
 		);
 
-		$compatible_wp  = is_wp_version_compatible( $requirements['requires'] );
-		$compatible_php = is_php_version_compatible( $requirements['requires_php'] );
+		$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requirements['requires'] );
+		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requirements['requires_php'] );
 
 		$php_update_message = '</p><p>' . sprintf(
 			/* translators: %s: URL to Update PHP page. */
 			__( '<a href="%s">Learn more about updating PHP</a>.' ),
-			esc_url( wp_get_update_php_url() )
+			WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 		);
 
-		$annotation = wp_get_update_php_annotation();
+		$annotation = WP_Functions_Functions::wp_get_update_php_annotation();
 
 		if ( $annotation ) {
 			$php_update_message .= '</p><p><em>' . $annotation . '</em>';
@@ -710,7 +710,7 @@ class WP_Admin_Plugin_Functions {
 				'<p>' . sprintf(
 					/* translators: 1: Current WordPress version, 2: Current PHP version, 3: Plugin name, 4: Required WordPress version, 5: Required PHP version. */
 					_x( '<strong>Error:</strong> Current versions of WordPress (%1$s) and PHP (%2$s) do not meet minimum requirements for %3$s. The plugin requires WordPress %4$s and PHP %5$s.', 'plugin' ),
-					get_bloginfo( 'version' ),
+					WP_General_Template_Functions::get_bloginfo( 'version' ),
 					PHP_VERSION,
 					$plugin_headers['Name'],
 					$requirements['requires'],
@@ -734,7 +734,7 @@ class WP_Admin_Plugin_Functions {
 				'<p>' . sprintf(
 					/* translators: 1: Current WordPress version, 2: Plugin name, 3: Required WordPress version. */
 					_x( '<strong>Error:</strong> Current WordPress version (%1$s) does not meet minimum requirements for %2$s. The plugin requires WordPress %3$s.', 'plugin' ),
-					get_bloginfo( 'version' ),
+					WP_General_Template_Functions::get_bloginfo( 'version' ),
 					$plugin_headers['Name'],
 					$requirements['requires']
 				) . '</p>'
@@ -754,7 +754,7 @@ class WP_Admin_Plugin_Functions {
 				if ( false === $dependency_file ) {
 					$unmet_dependencies['not_installed'][ $dependency ] = $dependency_name;
 					$unmet_dependency_names[]                           = $dependency_name;
-				} elseif ( is_plugin_inactive( $dependency_file ) ) {
+				} elseif ( WP_Admin_Plugin_Functions::is_plugin_inactive( $dependency_file ) ) {
 					$unmet_dependencies['inactive'][ $dependency ] = $dependency_name;
 					$unmet_dependency_names[]                      = $dependency_name;
 				}
@@ -769,15 +769,15 @@ class WP_Admin_Plugin_Functions {
 				),
 				$plugin_headers['Name'],
 				count( $unmet_dependency_names ),
-				implode( wp_get_list_item_separator(), $unmet_dependency_names )
+				implode( WP_L10n_Functions::wp_get_list_item_separator(), $unmet_dependency_names )
 			);
 
-			if ( is_multisite() ) {
-				if ( current_user_can( 'manage_network_plugins' ) ) {
+			if ( WP_Load_Functions::is_multisite() ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
 					$error_message .= ' ' . sprintf(
 						/* translators: %s: Link to the plugins page. */
 						__( '<a href="%s">Manage plugins</a>.' ),
-						esc_url( network_admin_url( 'plugins.php' ) )
+						WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'plugins.php' ) )
 					);
 				} else {
 					$error_message .= ' ' . __( 'Please contact your network administrator.' );
@@ -786,7 +786,7 @@ class WP_Admin_Plugin_Functions {
 				$error_message .= ' ' . sprintf(
 					/* translators: %s: Link to the plugins page. */
 					__( '<a href="%s">Manage plugins</a>.' ),
-					esc_url( admin_url( 'plugins.php' ) )
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'plugins.php' ) )
 				);
 			}
 
@@ -815,9 +815,9 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see is_uninstallable_plugin() */
 	public static function is_uninstallable_plugin( $plugin ) {
-		$file = plugin_basename( $plugin );
+		$file = WP_Plugin_Functions::plugin_basename( $plugin );
 
-		$uninstallable_plugins = (array) get_option( 'uninstall_plugins' );
+		$uninstallable_plugins = (array) WP_Option_Functions::get_option( 'uninstall_plugins' );
 		if ( isset( $uninstallable_plugins[ $file ] ) || file_exists( WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php' ) ) {
 			return true;
 		}
@@ -829,28 +829,28 @@ class WP_Admin_Plugin_Functions {
 	public static function add_menu_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '', $position = null ) {
 		global $menu, $admin_page_hooks, $_registered_pages, $_parent_pages;
 
-		$menu_slug = plugin_basename( $menu_slug );
+		$menu_slug = WP_Plugin_Functions::plugin_basename( $menu_slug );
 
-		$admin_page_hooks[ $menu_slug ] = sanitize_title( $menu_title );
+		$admin_page_hooks[ $menu_slug ] = WP_Formatting_Functions::sanitize_title( $menu_title );
 
-		$hookname = get_plugin_page_hookname( $menu_slug, '' );
+		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $menu_slug, '' );
 
-		if ( ! empty( $callback ) && ! empty( $hookname ) && current_user_can( $capability ) ) {
-			add_action( $hookname, $callback );
+		if ( ! empty( $callback ) && ! empty( $hookname ) && WP_Capabilities_Functions::current_user_can( $capability ) ) {
+			WP_Plugin_Functions::add_action( $hookname, $callback );
 		}
 
 		if ( empty( $icon_url ) ) {
 			$icon_url   = 'dashicons-admin-generic';
 			$icon_class = 'menu-icon-generic ';
 		} else {
-			$icon_url   = set_url_scheme( $icon_url );
+			$icon_url   = WP_Link_Template_Functions::set_url_scheme( $icon_url );
 			$icon_class = '';
 		}
 
 		$new_menu = array( $menu_title, $capability, $menu_slug, $page_title, 'menu-top ' . $icon_class . $hookname, $hookname, $icon_url );
 
 		if ( null !== $position && ! is_numeric( $position ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'add_menu_page',
 				sprintf(
 					/* translators: %s: add_menu_page() */
@@ -894,14 +894,14 @@ class WP_Admin_Plugin_Functions {
 		global $submenu, $menu, $_wp_real_parent_file, $_wp_submenu_nopriv,
 			$_wp_nopriv_pages, $_registered_pages, $_parent_pages;
 
-		$menu_slug   = plugin_basename( $menu_slug );
-		$parent_slug = plugin_basename( $parent_slug );
+		$menu_slug   = WP_Plugin_Functions::plugin_basename( $menu_slug );
+		$parent_slug = WP_Plugin_Functions::plugin_basename( $parent_slug );
 
 		if ( isset( $_wp_real_parent_file[ $parent_slug ] ) ) {
 			$parent_slug = $_wp_real_parent_file[ $parent_slug ];
 		}
 
-		if ( ! current_user_can( $capability ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
 			$_wp_submenu_nopriv[ $parent_slug ][ $menu_slug ] = true;
 			$_wp_nopriv_pages[ $menu_slug ]                   = true;
 			return false;
@@ -915,7 +915,7 @@ class WP_Admin_Plugin_Functions {
 		 */
 		if ( ! isset( $submenu[ $parent_slug ] ) && $menu_slug !== $parent_slug ) {
 			foreach ( (array) $menu as $parent_menu ) {
-				if ( $parent_menu[2] === $parent_slug && current_user_can( $parent_menu[1] ) ) {
+				if ( $parent_menu[2] === $parent_slug && WP_Capabilities_Functions::current_user_can( $parent_menu[1] ) ) {
 					$submenu[ $parent_slug ][] = array_slice( $parent_menu, 0, 4 );
 				}
 			}
@@ -924,7 +924,7 @@ class WP_Admin_Plugin_Functions {
 		$new_sub_menu = array( $menu_title, $capability, $menu_slug, $page_title );
 
 		if ( null !== $position && ! is_numeric( $position ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'add_submenu_page',
 				sprintf(
 					/* translators: %s: add_submenu_page() */
@@ -948,7 +948,7 @@ class WP_Admin_Plugin_Functions {
 				// For negative or `0` positions, prepend the submenu.
 				array_unshift( $submenu[ $parent_slug ], $new_sub_menu );
 			} else {
-				$position = absint( $position );
+				$position = WP_Load_Functions::absint( $position );
 				// Grab all of the items before the insertion point.
 				$before_items = array_slice( $submenu[ $parent_slug ], 0, $position, true );
 				// Grab all of the items after the insertion point.
@@ -963,9 +963,9 @@ class WP_Admin_Plugin_Functions {
 		// Sort the parent array.
 		ksort( $submenu[ $parent_slug ] );
 
-		$hookname = get_plugin_page_hookname( $menu_slug, $parent_slug );
+		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $menu_slug, $parent_slug );
 		if ( ! empty( $callback ) && ! empty( $hookname ) ) {
-			add_action( $hookname, $callback );
+			WP_Plugin_Functions::add_action( $hookname, $callback );
 		}
 
 		$_registered_pages[ $hookname ] = true;
@@ -975,7 +975,7 @@ class WP_Admin_Plugin_Functions {
 		 * See wp-admin/admin.php for redirect from edit.php to tools.php.
 		 */
 		if ( 'tools.php' === $parent_slug ) {
-			$_registered_pages[ get_plugin_page_hookname( $menu_slug, 'edit.php' ) ] = true;
+			$_registered_pages[ WP_Admin_Plugin_Functions::get_plugin_page_hookname( $menu_slug, 'edit.php' ) ] = true;
 		}
 
 		// No parent as top level.
@@ -986,62 +986,62 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see add_management_page() */
 	public static function add_management_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'tools.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'tools.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_options_page() */
 	public static function add_options_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'options-general.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'options-general.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_theme_page() */
 	public static function add_theme_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'themes.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'themes.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_plugins_page() */
 	public static function add_plugins_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'plugins.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'plugins.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_users_page() */
 	public static function add_users_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		if ( current_user_can( 'edit_users' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_users' ) ) {
 			$parent = 'users.php';
 		} else {
 			$parent = 'profile.php';
 		}
-		return add_submenu_page( $parent, $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( $parent, $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_dashboard_page() */
 	public static function add_dashboard_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'index.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'index.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_posts_page() */
 	public static function add_posts_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'edit.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'edit.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_media_page() */
 	public static function add_media_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'upload.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'upload.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_links_page() */
 	public static function add_links_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'link-manager.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'link-manager.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_pages_page() */
 	public static function add_pages_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'edit.php?post_type=page', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'edit.php?post_type=page', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see add_comments_page() */
 	public static function add_comments_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null ) {
-		return add_submenu_page( 'edit-comments.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
+		return WP_Admin_Plugin_Functions::add_submenu_page( 'edit-comments.php', $page_title, $menu_title, $capability, $menu_slug, $callback, $position );
 	}
 
 	/** @see remove_menu_page() */
@@ -1084,15 +1084,15 @@ class WP_Admin_Plugin_Functions {
 			$parent_slug = $_parent_pages[ $menu_slug ];
 
 			if ( $parent_slug && ! isset( $_parent_pages[ $parent_slug ] ) ) {
-				$url = admin_url( add_query_arg( 'page', $menu_slug, $parent_slug ) );
+				$url = WP_Link_Template_Functions::admin_url( WP_Functions_Functions::add_query_arg( 'page', $menu_slug, $parent_slug ) );
 			} else {
-				$url = admin_url( 'admin.php?page=' . $menu_slug );
+				$url = WP_Link_Template_Functions::admin_url( 'admin.php?page=' . $menu_slug );
 			}
 		} else {
 			$url = '';
 		}
 
-		$url = esc_url( $url );
+		$url = WP_Formatting_Functions::esc_url( $url );
 
 		if ( $display ) {
 			echo $url;
@@ -1163,9 +1163,9 @@ class WP_Admin_Plugin_Functions {
 			return $title;
 		}
 
-		$hook = get_plugin_page_hook( $plugin_page, $pagenow );
+		$hook = WP_Admin_Plugin_Functions::get_plugin_page_hook( $plugin_page, $pagenow );
 
-		$parent  = get_admin_page_parent();
+		$parent  = WP_Admin_Plugin_Functions::get_admin_page_parent();
 		$parent1 = $parent;
 
 		if ( empty( $parent ) ) {
@@ -1230,8 +1230,8 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see get_plugin_page_hook() */
 	public static function get_plugin_page_hook( $plugin_page, $parent_page ) {
-		$hook = get_plugin_page_hookname( $plugin_page, $parent_page );
-		if ( has_action( $hook ) ) {
+		$hook = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $plugin_page, $parent_page );
+		if ( WP_Plugin_Functions::has_action( $hook ) ) {
 			return $hook;
 		} else {
 			return null;
@@ -1247,7 +1247,7 @@ class WP_Admin_Plugin_Functions {
 			return true;
 		}
 
-		$hookname = get_plugin_page_hookname( $plugin_page, get_admin_page_parent() );
+		$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $plugin_page, WP_Admin_Plugin_Functions::get_admin_page_parent() );
 
 		if ( isset( $_registered_pages[ $hookname ] ) ) {
 			return true;
@@ -1268,7 +1268,7 @@ class WP_Admin_Plugin_Functions {
 	public static function get_plugin_page_hookname( $plugin_page, $parent_page ) {
 		global $admin_page_hooks;
 
-		$parent = get_admin_page_parent( $parent_page );
+		$parent = WP_Admin_Plugin_Functions::get_admin_page_parent( $parent_page );
 
 		$page_type = 'admin';
 		if ( empty( $parent_page ) || 'admin.php' === $parent_page || isset( $admin_page_hooks[ $plugin_page ] ) ) {
@@ -1291,7 +1291,7 @@ class WP_Admin_Plugin_Functions {
 		global $pagenow, $menu, $submenu, $_wp_menu_nopriv, $_wp_submenu_nopriv,
 			$plugin_page, $_registered_pages;
 
-		$parent = get_admin_page_parent();
+		$parent = WP_Admin_Plugin_Functions::get_admin_page_parent();
 
 		if ( ! isset( $plugin_page ) && isset( $_wp_submenu_nopriv[ $parent ][ $pagenow ] ) ) {
 			return false;
@@ -1302,7 +1302,7 @@ class WP_Admin_Plugin_Functions {
 				return false;
 			}
 
-			$hookname = get_plugin_page_hookname( $plugin_page, $parent );
+			$hookname = WP_Admin_Plugin_Functions::get_plugin_page_hookname( $plugin_page, $parent );
 
 			if ( ! isset( $_registered_pages[ $hookname ] ) ) {
 				return false;
@@ -1342,16 +1342,16 @@ class WP_Admin_Plugin_Functions {
 		if ( isset( $submenu[ $parent ] ) ) {
 			foreach ( $submenu[ $parent ] as $submenu_array ) {
 				if ( isset( $plugin_page ) && $submenu_array[2] === $plugin_page ) {
-					return current_user_can( $submenu_array[1] );
+					return WP_Capabilities_Functions::current_user_can( $submenu_array[1] );
 				} elseif ( $submenu_array[2] === $pagenow ) {
-					return current_user_can( $submenu_array[1] );
+					return WP_Capabilities_Functions::current_user_can( $submenu_array[1] );
 				}
 			}
 		}
 
 		foreach ( $menu as $menu_array ) {
 			if ( $menu_array[2] === $parent ) {
-				return current_user_can( $menu_array[1] );
+				return WP_Capabilities_Functions::current_user_can( $menu_array[1] );
 			}
 		}
 
@@ -1363,7 +1363,7 @@ class WP_Admin_Plugin_Functions {
 		global $new_allowed_options;
 
 		if ( is_array( $new_allowed_options ) ) {
-			$options = add_allowed_options( $new_allowed_options, $options );
+			$options = WP_Admin_Plugin_Functions::add_allowed_options( $new_allowed_options, $options );
 		}
 
 		return $options;
@@ -1418,23 +1418,23 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see settings_fields() */
 	public static function settings_fields( $option_group ) {
-		echo "<input type='hidden' name='option_page' value='" . esc_attr( $option_group ) . "' />";
+		echo "<input type='hidden' name='option_page' value='" . WP_Formatting_Functions::esc_attr( $option_group ) . "' />";
 		echo '<input type="hidden" name="action" value="update" />';
-		wp_nonce_field( "$option_group-options" );
+		WP_Functions_Functions::wp_nonce_field( "$option_group-options" );
 	}
 
 	/** @see wp_clean_plugins_cache() */
 	public static function wp_clean_plugins_cache( $clear_update_cache = true ) {
 		if ( $clear_update_cache ) {
-			delete_site_transient( 'update_plugins' );
+			WP_Option_Functions::delete_site_transient( 'update_plugins' );
 		}
 		wp_cache_delete( 'plugins', 'plugins' );
 	}
 
 	/** @see wp_add_privacy_policy_content() */
 	public static function wp_add_privacy_policy_content( $plugin_name, $policy_text ) {
-		if ( ! is_admin() ) {
-			_doing_it_wrong(
+		if ( ! WP_Load_Functions::is_admin() ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_add_privacy_policy_content',
 				sprintf(
 					/* translators: %s: admin_init */
@@ -1444,8 +1444,8 @@ class WP_Admin_Plugin_Functions {
 				'4.9.7'
 			);
 			return;
-		} elseif ( ! doing_action( 'admin_init' ) && ! did_action( 'admin_init' ) ) {
-			_doing_it_wrong(
+		} elseif ( ! WP_Plugin_Functions::doing_action( 'admin_init' ) && ! WP_Plugin_Functions::did_action( 'admin_init' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_add_privacy_policy_content',
 				sprintf(
 					/* translators: %s: admin_init */
@@ -1470,7 +1470,7 @@ class WP_Admin_Plugin_Functions {
 			return false;
 		}
 
-		if ( ! is_plugin_active( $plugin ) ) {
+		if ( ! WP_Admin_Plugin_Functions::is_plugin_active( $plugin ) ) {
 			return false;
 		}
 
@@ -1502,7 +1502,7 @@ class WP_Admin_Plugin_Functions {
 		 */
 		if ( ! empty( $redirect ) ) {
 			wp_redirect(
-				add_query_arg(
+				WP_Functions_Functions::add_query_arg(
 					'_error_nonce',
 					wp_create_nonce( 'plugin-resume-error_' . $plugin ),
 					$redirect
@@ -1511,13 +1511,13 @@ class WP_Admin_Plugin_Functions {
 
 			// Load the plugin to test whether it throws a fatal error.
 			ob_start();
-			plugin_sandbox_scrape( $plugin );
+			WP_Admin_Plugin_Functions::plugin_sandbox_scrape( $plugin );
 			ob_clean();
 		}
 
 		list( $extension ) = explode( '/', $plugin );
 
-		$result = wp_paused_plugins()->delete( $extension );
+		$result = WP_Error_Protection_Functions::wp_paused_plugins()->delete( $extension );
 
 		if ( ! $result ) {
 			return new WP_Error(
@@ -1535,7 +1535,7 @@ class WP_Admin_Plugin_Functions {
 			return;
 		}
 
-		if ( ! current_user_can( 'resume_plugins' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'resume_plugins' ) ) {
 			return;
 		}
 
@@ -1547,10 +1547,10 @@ class WP_Admin_Plugin_Functions {
 			'<strong>%s</strong><br>%s</p><p><a href="%s">%s</a>',
 			__( 'One or more plugins failed to load properly.' ),
 			__( 'You can find more details and make changes on the Plugins screen.' ),
-			esc_url( admin_url( 'plugins.php?plugin_status=paused' ) ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'plugins.php?plugin_status=paused' ) ),
 			__( 'Go to the Plugins screen' )
 		);
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$message,
 			array( 'type' => 'error' )
 		);
@@ -1562,23 +1562,23 @@ class WP_Admin_Plugin_Functions {
 			return;
 		}
 
-		if ( ! current_user_can( 'activate_plugins' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
 
-		$blog_deactivated_plugins = get_option( 'wp_force_deactivated_plugins' );
+		$blog_deactivated_plugins = WP_Option_Functions::get_option( 'wp_force_deactivated_plugins' );
 		$site_deactivated_plugins = array();
 
 		if ( false === $blog_deactivated_plugins ) {
 			// Option not in database, add an empty array to avoid extra DB queries on subsequent loads.
-			update_option( 'wp_force_deactivated_plugins', array(), false );
+			WP_Option_Functions::update_option( 'wp_force_deactivated_plugins', array(), false );
 		}
 
-		if ( is_multisite() ) {
-			$site_deactivated_plugins = get_site_option( 'wp_force_deactivated_plugins' );
+		if ( WP_Load_Functions::is_multisite() ) {
+			$site_deactivated_plugins = WP_Option_Functions::get_site_option( 'wp_force_deactivated_plugins' );
 			if ( false === $site_deactivated_plugins ) {
 				// Option not in database, add an empty array to avoid extra DB queries on subsequent loads.
-				update_site_option( 'wp_force_deactivated_plugins', array() );
+				WP_Option_Functions::update_site_option( 'wp_force_deactivated_plugins', array() );
 			}
 		}
 
@@ -1618,16 +1618,16 @@ class WP_Admin_Plugin_Functions {
 					$plugin['plugin_name']
 				),
 				$explanation,
-				esc_url( admin_url( 'plugins.php?plugin_status=inactive' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'plugins.php?plugin_status=inactive' ) ),
 				__( 'Go to the Plugins screen' )
 			);
-			wp_admin_notice( $message, array( 'type' => 'warning' ) );
+			WP_Functions_Functions::wp_admin_notice( $message, array( 'type' => 'warning' ) );
 		}
 
 		// Empty the options.
-		update_option( 'wp_force_deactivated_plugins', array(), false );
-		if ( is_multisite() ) {
-			update_site_option( 'wp_force_deactivated_plugins', array() );
+		WP_Option_Functions::update_option( 'wp_force_deactivated_plugins', array(), false );
+		if ( WP_Load_Functions::is_multisite() ) {
+			WP_Option_Functions::update_site_option( 'wp_force_deactivated_plugins', array() );
 		}
 	}
 
@@ -1644,10 +1644,10 @@ class WP_Admin_Plugin_Functions {
 			$checked[] = 'checked[]=' . $plugin;
 		}
 
-		$url = wp_nonce_url( 'plugins.php?action=delete-selected&verify-delete=1&' . implode( '&', $checked ), 'bulk-plugins' );
+		$url = WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=delete-selected&verify-delete=1&' . implode( '&', $checked ), 'bulk-plugins' );
 
 		ob_start();
-		$credentials = request_filesystem_credentials( $url );
+		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( $url );
 		$data        = ob_get_clean();
 
 		if ( false === $credentials ) {
@@ -1660,10 +1660,10 @@ class WP_Admin_Plugin_Functions {
 			return null;
 		}
 
-		if ( ! WP_Filesystem( $credentials ) ) {
+		if ( ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
 			ob_start();
 			// Failed to connect. Error and request again.
-			request_filesystem_credentials( $url, '', true );
+			WP_Admin_File_Functions::request_filesystem_credentials( $url, '', true );
 			$data = ob_get_clean();
 
 			if ( ! empty( $data ) ) {
@@ -1679,7 +1679,7 @@ class WP_Admin_Plugin_Functions {
 			return new WP_Error( 'fs_unavailable', __( 'Could not access filesystem.' ) );
 		}
 
-		if ( is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+		if ( WP_Load_Functions::is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
 			return new WP_Error( 'fs_error', __( 'Filesystem error.' ), $wp_filesystem->errors );
 		}
 
@@ -1689,16 +1689,16 @@ class WP_Admin_Plugin_Functions {
 			return new WP_Error( 'fs_no_plugins_dir', __( 'Unable to locate WordPress plugin directory.' ) );
 		}
 
-		$plugins_dir = trailingslashit( $plugins_dir );
+		$plugins_dir = WP_Formatting_Functions::trailingslashit( $plugins_dir );
 
-		$plugin_translations = wp_get_installed_translations( 'plugins' );
+		$plugin_translations = WP_L10n_Functions::wp_get_installed_translations( 'plugins' );
 
 		$errors = array();
 
 		foreach ( $plugins as $plugin_file ) {
 			// Run Uninstall hook.
-			if ( is_uninstallable_plugin( $plugin_file ) ) {
-				uninstall_plugin( $plugin_file );
+			if ( WP_Admin_Plugin_Functions::is_uninstallable_plugin( $plugin_file ) ) {
+				WP_Admin_Plugin_Functions::uninstall_plugin( $plugin_file );
 			}
 
 			/**
@@ -1710,7 +1710,7 @@ class WP_Admin_Plugin_Functions {
 			 */
 			do_action( 'delete_plugin', $plugin_file );
 
-			$this_plugin_dir = trailingslashit( dirname( $plugins_dir . $plugin_file ) );
+			$this_plugin_dir = WP_Formatting_Functions::trailingslashit( dirname( $plugins_dir . $plugin_file ) );
 
 			/*
 			 * If plugin is in its own directory, recursively delete the directory.
@@ -1761,7 +1761,7 @@ class WP_Admin_Plugin_Functions {
 		}
 
 		// Remove deleted plugins from the plugin updates list.
-		$current = get_site_transient( 'update_plugins' );
+		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 		if ( $current ) {
 			// Don't remove the plugins that weren't deleted.
 			$deleted = array_diff( $plugins, $errors );
@@ -1770,7 +1770,7 @@ class WP_Admin_Plugin_Functions {
 				unset( $current->response[ $plugin_file ] );
 			}
 
-			set_site_transient( 'update_plugins', $current );
+			WP_Option_Functions::set_site_transient( 'update_plugins', $current );
 		}
 
 		if ( ! empty( $errors ) ) {
@@ -1790,9 +1790,9 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see uninstall_plugin() */
 	public static function uninstall_plugin( $plugin ) {
-		$file = plugin_basename( $plugin );
+		$file = WP_Plugin_Functions::plugin_basename( $plugin );
 
-		$uninstallable_plugins = (array) get_option( 'uninstall_plugins' );
+		$uninstallable_plugins = (array) WP_Option_Functions::get_option( 'uninstall_plugins' );
 
 		/**
 		 * Fires in uninstall_plugin() immediately before the plugin is uninstalled.
@@ -1807,13 +1807,13 @@ class WP_Admin_Plugin_Functions {
 		if ( file_exists( WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php' ) ) {
 			if ( isset( $uninstallable_plugins[ $file ] ) ) {
 				unset( $uninstallable_plugins[ $file ] );
-				update_option( 'uninstall_plugins', $uninstallable_plugins );
+				WP_Option_Functions::update_option( 'uninstall_plugins', $uninstallable_plugins );
 			}
 			unset( $uninstallable_plugins );
 
 			define( 'WP_UNINSTALL_PLUGIN', $file );
 
-			wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
+			WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
 			include_once WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php';
 
 			return true;
@@ -1822,13 +1822,13 @@ class WP_Admin_Plugin_Functions {
 		if ( isset( $uninstallable_plugins[ $file ] ) ) {
 			$callable = $uninstallable_plugins[ $file ];
 			unset( $uninstallable_plugins[ $file ] );
-			update_option( 'uninstall_plugins', $uninstallable_plugins );
+			WP_Option_Functions::update_option( 'uninstall_plugins', $uninstallable_plugins );
 			unset( $uninstallable_plugins );
 
-			wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
+			WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
 			include_once WP_PLUGIN_DIR . '/' . $file;
 
-			add_action( "uninstall_{$file}", $callable );
+			WP_Plugin_Functions::add_action( "uninstall_{$file}", $callable );
 
 			/**
 			 * Fires in uninstall_plugin() once the plugin has been uninstalled.
@@ -1849,7 +1849,7 @@ class WP_Admin_Plugin_Functions {
 			define( 'WP_SANDBOX_SCRAPING', true );
 		}
 
-		wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
+		WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
 		include_once WP_PLUGIN_DIR . '/' . $plugin;
 	}
 

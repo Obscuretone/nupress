@@ -11,7 +11,7 @@ class WP_Admin_Screen_Functions {
 		static $column_headers = array();
 
 		if ( is_string( $screen ) ) {
-			$screen = convert_to_screen( $screen );
+			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
 
 		if ( ! isset( $column_headers[ $screen->id ] ) ) {
@@ -36,10 +36,10 @@ class WP_Admin_Screen_Functions {
 	/** @see get_hidden_columns() */
 	public static function get_hidden_columns( $screen ) {
 		if ( is_string( $screen ) ) {
-			$screen = convert_to_screen( $screen );
+			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
 
-		$hidden = get_user_option( 'manage' . $screen->id . 'columnshidden' );
+		$hidden = WP_User_Functions::get_user_option( 'manage' . $screen->id . 'columnshidden' );
 
 		$use_defaults = ! is_array( $hidden );
 
@@ -75,14 +75,14 @@ class WP_Admin_Screen_Functions {
 		global $wp_meta_boxes;
 
 		if ( is_string( $screen ) ) {
-			$screen = convert_to_screen( $screen );
+			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
 
 		if ( empty( $wp_meta_boxes[ $screen->id ] ) ) {
 			return;
 		}
 
-		$hidden = get_hidden_meta_boxes( $screen );
+		$hidden = WP_Admin_Screen_Functions::get_hidden_meta_boxes( $screen );
 
 		foreach ( array_keys( $wp_meta_boxes[ $screen->id ] ) as $context ) {
 			foreach ( array( 'high', 'core', 'default', 'low' ) as $priority ) {
@@ -110,8 +110,8 @@ class WP_Admin_Screen_Functions {
 
 					printf(
 						'<label for="%1$s-hide"><input class="hide-postbox-tog" name="%1$s-hide" type="checkbox" id="%1$s-hide" value="%1$s" %2$s />%3$s</label>',
-						esc_attr( $box['id'] ),
-						checked( $is_hidden, false, false ),
+						WP_Formatting_Functions::esc_attr( $box['id'] ),
+						WP_General_Template_Functions::checked( $is_hidden, false, false ),
 						$widget_title
 					);
 				}
@@ -122,10 +122,10 @@ class WP_Admin_Screen_Functions {
 	/** @see get_hidden_meta_boxes() */
 	public static function get_hidden_meta_boxes( $screen ) {
 		if ( is_string( $screen ) ) {
-			$screen = convert_to_screen( $screen );
+			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
 
-		$hidden = get_user_option( "metaboxhidden_{$screen->id}" );
+		$hidden = WP_User_Functions::get_user_option( "metaboxhidden_{$screen->id}" );
 
 		$use_defaults = ! is_array( $hidden );
 
@@ -167,14 +167,14 @@ class WP_Admin_Screen_Functions {
 
 	/** @see wp_is_meta_box_reordering_enabled() */
 	public static function wp_is_meta_box_reordering_enabled() {
-		$setting = get_user_option( 'meta_box_reordering' );
+		$setting = WP_User_Functions::get_user_option( 'meta_box_reordering' );
 
 		return false === $setting ? true : 'disabled' !== $setting;
 	}
 
 	/** @see add_screen_option() */
 	public static function add_screen_option( $option, $args = array() ) {
-		$current_screen = get_current_screen();
+		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
 
 		if ( ! $current_screen ) {
 			return;

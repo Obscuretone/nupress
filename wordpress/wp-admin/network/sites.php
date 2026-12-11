@@ -10,20 +10,20 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_sites' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
-$wp_list_table = _get_list_table( 'WP_MS_Sites_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_MS_Sites_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 
 // Used in the HTML title tag.
 $title       = __( 'Sites' );
 $parent_file = 'sites.php';
 
-add_screen_option( 'per_page' );
+WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -39,13 +39,13 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/multisite/admin/#network-admin-sites-screen">Documentation on Site Management</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forum/multisite/">Support forums</a>' ) . '</p>'
 );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_pagination' => __( 'Sites list navigation' ),
 		'heading_list'       => __( 'Sites list' ),
@@ -85,7 +85,7 @@ if ( isset( $_GET['action'] ) ) {
 		$site_action = $_GET['action2'];
 
 		if ( ! array_key_exists( $site_action, $manage_actions ) ) {
-			wp_die( __( 'The requested action is not valid.' ) );
+			WP_Functions_Functions::wp_die( __( 'The requested action is not valid.' ) );
 		}
 
 		// The mature/unmature UI exists only as external code. Check the "confirm" nonce for backward compatibility.
@@ -96,27 +96,27 @@ if ( isset( $_GET['action'] ) ) {
 		}
 
 		if ( ! headers_sent() ) {
-			nocache_headers();
+			WP_Functions_Functions::nocache_headers();
 			header( 'Content-Type: text/html; charset=utf-8' );
 		}
 
-		if ( is_main_site( $id ) ) {
-			wp_die( __( 'Sorry, you are not allowed to change the current site.' ) );
+		if ( WP_Functions_Functions::is_main_site( $id ) ) {
+			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to change the current site.' ) );
 		}
 
-		$site_details = get_site( $id );
-		$site_address = untrailingslashit( $site_details->domain . $site_details->path );
+		$site_details = WP_MS_Site_Functions::get_site( $id );
+		$site_address = WP_Formatting_Functions::untrailingslashit( $site_details->domain . $site_details->path );
 		$submit       = __( 'Confirm' );
 
 		require_once ABSPATH . 'wp-admin/admin-header.php';
 		?>
 			<div class="wrap">
 				<h1><?php _e( 'Confirm your action' ); ?></h1>
-				<form action="sites.php?action=<?php echo esc_attr( $site_action ); ?>" method="post">
-					<input type="hidden" name="action" value="<?php echo esc_attr( $site_action ); ?>" />
-					<input type="hidden" name="id" value="<?php echo esc_attr( $id ); ?>" />
-					<input type="hidden" name="_wp_http_referer" value="<?php echo esc_attr( wp_get_referer() ); ?>" />
-					<?php wp_nonce_field( $site_action . '_' . $id, '_wpnonce', false ); ?>
+				<form action="sites.php?action=<?php echo WP_Formatting_Functions::esc_attr( $site_action ); ?>" method="post">
+					<input type="hidden" name="action" value="<?php echo WP_Formatting_Functions::esc_attr( $site_action ); ?>" />
+					<input type="hidden" name="id" value="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>" />
+					<input type="hidden" name="_wp_http_referer" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Functions_Functions::wp_get_referer() ); ?>" />
+					<?php WP_Functions_Functions::wp_nonce_field( $site_action . '_' . $id, '_wpnonce', false ); ?>
 					<?php
 					if ( 'deleteblog' === $site_action ) {
 						$submit = __( 'Delete this site permanently' );
@@ -140,7 +140,7 @@ if ( isset( $_GET['action'] ) ) {
 					}
 					?>
 					<p><?php printf( $manage_actions[ $site_action ], "<strong>{$site_address}</strong>" ); ?></p>
-					<?php submit_button( $submit, 'primary' ); ?>
+					<?php WP_Admin_Template_Functions::submit_button( $submit, 'primary' ); ?>
 				</form>
 			</div>
 		<?php
@@ -158,13 +158,13 @@ if ( isset( $_GET['action'] ) ) {
 	switch ( $_GET['action'] ) {
 
 		case 'deleteblog':
-			if ( ! current_user_can( 'delete_sites' ) ) {
-				wp_die( __( 'Sorry, you are not allowed to access this page.' ), '', array( 'response' => 403 ) );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_sites' ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), '', array( 'response' => 403 ) );
 			}
 
 			$updated_action = 'not_deleted';
-			if ( 0 !== $id && ! is_main_site( $id ) && current_user_can( 'delete_site', $id ) ) {
-				wpmu_delete_blog( $id, true );
+			if ( 0 !== $id && ! WP_Functions_Functions::is_main_site( $id ) && WP_Capabilities_Functions::current_user_can( 'delete_site', $id ) ) {
+				WP_Admin_MS_Functions::wpmu_delete_blog( $id, true );
 				$updated_action = 'delete';
 			}
 			break;
@@ -175,15 +175,15 @@ if ( isset( $_GET['action'] ) ) {
 			foreach ( (array) $_POST['site_ids'] as $site_id ) {
 				$site_id = (int) $site_id;
 
-				if ( is_main_site( $site_id ) ) {
+				if ( WP_Functions_Functions::is_main_site( $site_id ) ) {
 					continue;
 				}
 
-				if ( ! current_user_can( 'delete_site', $site_id ) ) {
-					$site         = get_site( $site_id );
-					$site_address = untrailingslashit( $site->domain . $site->path );
+				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_site', $site_id ) ) {
+					$site         = WP_MS_Site_Functions::get_site( $site_id );
+					$site_address = WP_Formatting_Functions::untrailingslashit( $site->domain . $site->path );
 
-					wp_die(
+					WP_Functions_Functions::wp_die(
 						sprintf(
 							/* translators: %s: Site URL. */
 							__( 'Sorry, you are not allowed to delete the site %s.' ),
@@ -194,7 +194,7 @@ if ( isset( $_GET['action'] ) ) {
 				}
 
 				$updated_action = 'all_delete';
-				wpmu_delete_blog( $site_id, true );
+				WP_Admin_MS_Functions::wpmu_delete_blog( $site_id, true );
 			}
 			break;
 
@@ -205,7 +205,7 @@ if ( isset( $_GET['action'] ) ) {
 				foreach ( (array) $_POST['allblogs'] as $site_id ) {
 					$site_id = (int) $site_id;
 
-					if ( 0 !== $site_id && ! is_main_site( $site_id ) ) {
+					if ( 0 !== $site_id && ! WP_Functions_Functions::is_main_site( $site_id ) ) {
 						switch ( $doaction ) {
 							case 'delete':
 								require_once ABSPATH . 'wp-admin/admin-header.php';
@@ -214,8 +214,8 @@ if ( isset( $_GET['action'] ) ) {
 									<h1><?php _e( 'Confirm your action' ); ?></h1>
 									<form action="sites.php?action=delete_sites" method="post">
 										<input type="hidden" name="action" value="delete_sites" />
-										<input type="hidden" name="_wp_http_referer" value="<?php echo esc_attr( wp_get_referer() ); ?>" />
-										<?php wp_nonce_field( 'ms-delete-sites', '_wpnonce', false ); ?>
+										<input type="hidden" name="_wp_http_referer" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Functions_Functions::wp_get_referer() ); ?>" />
+										<?php WP_Functions_Functions::wp_nonce_field( 'ms-delete-sites', '_wpnonce', false ); ?>
 										<div class="notice notice-warning inline">
 											<p><?php _e( 'Deleting a site is a permanent action that cannot be undone. This will delete the entire site and its uploads directory.' ); ?>
 										</div>
@@ -225,16 +225,16 @@ if ( isset( $_GET['action'] ) ) {
 											foreach ( $_POST['allblogs'] as $site_id ) :
 												$site_id = (int) $site_id;
 
-												$site         = get_site( $site_id );
-												$site_address = untrailingslashit( $site->domain . $site->path );
+												$site         = WP_MS_Site_Functions::get_site( $site_id );
+												$site_address = WP_Formatting_Functions::untrailingslashit( $site->domain . $site->path );
 												?>
 												<li>
 													<?php echo $site_address; ?>
-													<input type="hidden" name="site_ids[]" value="<?php echo esc_attr( $site_id ); ?>" />
+													<input type="hidden" name="site_ids[]" value="<?php echo WP_Formatting_Functions::esc_attr( $site_id ); ?>" />
 												</li>
 											<?php endforeach; ?>
 										</ul>
-										<?php submit_button( __( 'Delete these sites permanently' ), 'primary' ); ?>
+										<?php WP_Admin_Template_Functions::submit_button( __( 'Delete these sites permanently' ), 'primary' ); ?>
 									</form>
 								</div>
 								<?php
@@ -245,29 +245,29 @@ if ( isset( $_GET['action'] ) ) {
 							case 'spam':
 							case 'notspam':
 								$updated_action = ( 'spam' === $doaction ) ? 'all_spam' : 'all_notspam';
-								update_blog_status( $site_id, 'spam', ( 'spam' === $doaction ) ? '1' : '0' );
+								WP_MS_Blogs_Functions::update_blog_status( $site_id, 'spam', ( 'spam' === $doaction ) ? '1' : '0' );
 								break;
 						}
 					} else {
-						wp_die( __( 'Sorry, you are not allowed to change the current site.' ) );
+						WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to change the current site.' ) );
 					}
 				}
 
 				if ( ! in_array( $doaction, array( 'delete', 'spam', 'notspam' ), true ) ) {
-					$redirect_to = wp_get_referer();
+					$redirect_to = WP_Functions_Functions::wp_get_referer();
 					$blogs       = (array) $_POST['allblogs'];
 
 					/** This action is documented in wp-admin/network/site-themes.php */
-					$redirect_to = apply_filters( 'handle_network_bulk_actions-' . get_current_screen()->id, $redirect_to, $doaction, $blogs, $id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+					$redirect_to = apply_filters( 'handle_network_bulk_actions-' . WP_Admin_Screen_Functions::get_current_screen()->id, $redirect_to, $doaction, $blogs, $id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
 
 					wp_safe_redirect( $redirect_to );
 					exit;
 				}
 			} else {
 				// Process query defined by WP_MS_Site_List_Table::extra_table_nav().
-				$location = remove_query_arg(
+				$location = WP_Functions_Functions::remove_query_arg(
 					array( '_wp_http_referer', '_wpnonce' ),
-					add_query_arg( $_POST, network_admin_url( 'sites.php' ) )
+					WP_Functions_Functions::add_query_arg( $_POST, WP_Link_Template_Functions::network_admin_url( 'sites.php' ) )
 				);
 
 				wp_redirect( $location );
@@ -278,11 +278,11 @@ if ( isset( $_GET['action'] ) ) {
 
 		case 'archiveblog':
 		case 'unarchiveblog':
-			update_blog_status( $id, 'archived', ( 'archiveblog' === $_GET['action'] ) ? '1' : '0' );
+			WP_MS_Blogs_Functions::update_blog_status( $id, 'archived', ( 'archiveblog' === $_GET['action'] ) ? '1' : '0' );
 			break;
 
 		case 'activateblog':
-			update_blog_status( $id, 'deleted', '0' );
+			WP_MS_Blogs_Functions::update_blog_status( $id, 'deleted', '0' );
 
 			/**
 			 * Fires after a network site has its deletion flag removed.
@@ -304,17 +304,17 @@ if ( isset( $_GET['action'] ) ) {
 			 */
 			do_action( 'deactivate_blog', $id );
 
-			update_blog_status( $id, 'deleted', '1' );
+			WP_MS_Blogs_Functions::update_blog_status( $id, 'deleted', '1' );
 			break;
 
 		case 'unspamblog':
 		case 'spamblog':
-			update_blog_status( $id, 'spam', ( 'spamblog' === $_GET['action'] ) ? '1' : '0' );
+			WP_MS_Blogs_Functions::update_blog_status( $id, 'spam', ( 'spamblog' === $_GET['action'] ) ? '1' : '0' );
 			break;
 
 		case 'unmatureblog':
 		case 'matureblog':
-			update_blog_status( $id, 'mature', ( 'matureblog' === $_GET['action'] ) ? '1' : '0' );
+			WP_MS_Blogs_Functions::update_blog_status( $id, 'mature', ( 'matureblog' === $_GET['action'] ) ? '1' : '0' );
 			break;
 	}
 
@@ -323,7 +323,7 @@ if ( isset( $_GET['action'] ) ) {
 	}
 
 	if ( ! empty( $updated_action ) ) {
-		wp_safe_redirect( add_query_arg( array( 'updated' => $updated_action ), wp_get_referer() ) );
+		wp_safe_redirect( WP_Functions_Functions::add_query_arg( array( 'updated' => $updated_action ), WP_Functions_Functions::wp_get_referer() ) );
 		exit;
 	}
 }
@@ -382,7 +382,7 @@ if ( isset( $_GET['updated'] ) ) {
 	}
 
 	if ( ! empty( $msg ) ) {
-		$msg = wp_get_admin_notice(
+		$msg = WP_Functions_Functions::wp_get_admin_notice(
 			$msg,
 			array(
 				'type'        => 'success',
@@ -401,8 +401,8 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <div class="wrap">
 <h1 class="wp-heading-inline"><?php _e( 'Sites' ); ?></h1>
 
-<?php if ( current_user_can( 'create_sites' ) ) : ?>
-	<a href="<?php echo esc_url( network_admin_url( 'site-new.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add Site' ); ?></a>
+<?php if ( WP_Capabilities_Functions::current_user_can( 'create_sites' ) ) : ?>
+	<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-new.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add Site' ); ?></a>
 <?php endif; ?>
 
 <?php
@@ -411,7 +411,7 @@ if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
 	printf(
 		/* translators: %s: Search query. */
 		__( 'Search results for: %s' ),
-		'<strong>' . esc_html( $s ) . '</strong>'
+		'<strong>' . WP_Formatting_Functions::esc_html( $s ) . '</strong>'
 	);
 	echo '</span>';
 }

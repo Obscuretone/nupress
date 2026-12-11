@@ -15,4 +15,4 @@ function wp_load_press_this() {
 	return WP_Admin_Page_Press_This_Functions::wp_load_press_this();
 }
 
-wp_load_press_this();
+WP_Admin_Page_Press_This_Functions::wp_load_press_this();

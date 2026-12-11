@@ -53,7 +53,7 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 	 * @param array $item The current application password item.
 	 */
 	public function column_name( $item ) {
-		echo esc_html( $item['name'] );
+		echo WP_Formatting_Functions::esc_html( $item['name'] );
 	}
 
 	/**
@@ -67,7 +67,7 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 		if ( empty( $item['created'] ) ) {
 			echo '&mdash;';
 		} else {
-			echo date_i18n( __( 'F j, Y' ), $item['created'] );
+			echo WP_Functions_Functions::date_i18n( __( 'F j, Y' ), $item['created'] );
 		}
 	}
 
@@ -82,7 +82,7 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 		if ( empty( $item['last_used'] ) ) {
 			echo '&mdash;';
 		} else {
-			echo date_i18n( __( 'F j, Y' ), $item['last_used'] );
+			echo WP_Functions_Functions::date_i18n( __( 'F j, Y' ), $item['last_used'] );
 		}
 	}
 
@@ -112,9 +112,9 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 		$name = 'revoke-application-password-' . $item['uuid'];
 		printf(
 			'<button type="button" name="%1$s" id="%1$s" class="button delete" aria-label="%2$s">%3$s</button>',
-			esc_attr( $name ),
+			WP_Formatting_Functions::esc_attr( $name ),
 			/* translators: %s: the application password's given name. */
-			esc_attr( sprintf( __( 'Revoke "%s"' ), $item['name'] ) ),
+			WP_Formatting_Functions::esc_attr( sprintf( __( 'Revoke "%s"' ), $item['name'] ) ),
 			__( 'Revoke' )
 		);
 	}
@@ -152,7 +152,7 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 	 */
 	protected function display_tablenav( $which ) {
 		?>
-		<div class="tablenav <?php echo esc_attr( $which ); ?>">
+		<div class="tablenav <?php echo WP_Formatting_Functions::esc_attr( $which ); ?>">
 			<?php if ( 'bottom' === $which ) : ?>
 				<div class="alignright">
 					<button type="button" name="revoke-all-application-passwords" id="revoke-all-application-passwords" class="button delete"><?php _e( 'Revoke all application passwords' ); ?></button>
@@ -178,7 +178,7 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 	 * @param array $item The current item.
 	 */
 	public function single_row( $item ) {
-		echo '<tr data-uuid="' . esc_attr( $item['uuid'] ) . '">';
+		echo '<tr data-uuid="' . WP_Formatting_Functions::esc_attr( $item['uuid'] ) . '">';
 		$this->single_row_columns( $item );
 		echo '</tr>';
 	}
@@ -221,7 +221,7 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 			$tag   = $is_primary ? 'th' : 'td';
 			$scope = $is_primary ? ' scope="row"' : '';
 
-			printf( '<%1$s class="%2$s" data-colname="%3$s"%4$s>', $tag, esc_attr( $classes ), esc_attr( wp_strip_all_tags( $display_name ) ), $scope );
+			printf( '<%1$s class="%2$s" data-colname="%3$s"%4$s>', $tag, WP_Formatting_Functions::esc_attr( $classes ), WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_strip_all_tags( $display_name ) ), $scope );
 
 			switch ( $column_name ) {
 				case 'name':
@@ -229,10 +229,10 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 					break;
 				case 'created':
 					// JSON encoding automatically doubles backslashes to ensure they don't get lost when printing the inline JS.
-					echo '<# print( wp.date.dateI18n( ' . wp_json_encode( __( 'F j, Y' ) ) . ', data.created ) ) #>';
+					echo '<# print( wp.date.dateI18n( ' . WP_Functions_Functions::wp_json_encode( __( 'F j, Y' ) ) . ', data.created ) ) #>';
 					break;
 				case 'last_used':
-					echo '<# print( data.last_used !== null ? wp.date.dateI18n( ' . wp_json_encode( __( 'F j, Y' ) ) . ", data.last_used ) : '—' ) #>";
+					echo '<# print( data.last_used !== null ? wp.date.dateI18n( ' . WP_Functions_Functions::wp_json_encode( __( 'F j, Y' ) ) . ", data.last_used ) : '—' ) #>";
 					break;
 				case 'last_ip':
 					echo "{{ data.last_ip || '—' }}";
@@ -241,7 +241,7 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 					printf(
 						'<button type="button" class="button delete" aria-label="%1$s">%2$s</button>',
 						/* translators: %s: the application password's given name. */
-						esc_attr( sprintf( __( 'Revoke "%s"' ), '{{ data.name }}' ) ),
+						WP_Formatting_Functions::esc_attr( sprintf( __( 'Revoke "%s"' ), '{{ data.name }}' ) ),
 						esc_html__( 'Revoke' )
 					);
 					break;

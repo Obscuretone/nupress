@@ -11,8 +11,8 @@ define( 'WP_USER_ADMIN', true );
 
 require_once dirname( __DIR__ ) . '/admin.php';
 
-if ( ! is_multisite() ) {
-	wp_redirect( admin_url() );
+if ( ! WP_Load_Functions::is_multisite() ) {
+	wp_redirect( WP_Link_Template_Functions::admin_url() );
 	exit;
 }
 
@@ -28,7 +28,7 @@ $redirect_user_admin_request = ( 0 !== strcasecmp( $current_blog->domain, $curre
 $redirect_user_admin_request = apply_filters( 'redirect_user_admin_request', $redirect_user_admin_request );
 
 if ( $redirect_user_admin_request ) {
-	wp_redirect( user_admin_url() );
+	wp_redirect( WP_Link_Template_Functions::user_admin_url() );
 	exit;
 }
 

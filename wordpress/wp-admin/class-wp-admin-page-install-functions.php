@@ -9,7 +9,7 @@ class WP_Admin_Page_Install_Functions {
 	/** @see display_header() */
 	public static function display_header( $body_classes = '' ) {
 		header( 'Content-Type: text/html; charset=utf-8' );
-		if ( is_rtl() ) {
+		if ( WP_L10n_Functions::is_rtl() ) {
 			$body_classes .= 'rtl';
 		}
 		if ( $body_classes ) {
@@ -17,13 +17,13 @@ class WP_Admin_Page_Install_Functions {
 		}
 		?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?>>
+<html <?php WP_General_Template_Functions::language_attributes(); ?>>
 <head>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta name="robots" content="noindex,nofollow" />
 	<title><?php _e( 'WordPress &rsaquo; Installation' ); ?></title>
-	<?php wp_admin_css( 'install', true ); ?>
+	<?php WP_General_Template_Functions::wp_admin_css( 'install', true ); ?>
 </head>
 <body class="wp-core-ui admin-color-modern<?php echo $body_classes; ?>">
 <p id="logo"><?php _e( 'WordPress' ); ?></p>
@@ -43,9 +43,9 @@ class WP_Admin_Page_Install_Functions {
 			$blog_public = isset( $_POST['blog_public'] ) ? (int) $_POST['blog_public'] : $blog_public;
 		}
 
-		$weblog_title = isset( $_POST['weblog_title'] ) ? trim( wp_unslash( $_POST['weblog_title'] ) ) : '';
-		$user_name    = isset( $_POST['user_name'] ) ? trim( wp_unslash( $_POST['user_name'] ) ) : '';
-		$admin_email  = isset( $_POST['admin_email'] ) ? trim( wp_unslash( $_POST['admin_email'] ) ) : '';
+		$weblog_title = isset( $_POST['weblog_title'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['weblog_title'] ) ) : '';
+		$user_name    = isset( $_POST['user_name'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['user_name'] ) ) : '';
+		$admin_email  = isset( $_POST['admin_email'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['admin_email'] ) ) : '';
 
 		if ( ! is_null( $error ) ) {
 			?>
@@ -56,7 +56,7 @@ class WP_Admin_Page_Install_Functions {
 	<table class="form-table" role="presentation">
 		<tr>
 			<th scope="row"><label for="weblog_title"><?php _e( 'Site Title' ); ?></label></th>
-			<td><input name="weblog_title" type="text" id="weblog_title" size="25" value="<?php echo esc_attr( $weblog_title ); ?>" /></td>
+			<td><input name="weblog_title" type="text" id="weblog_title" size="25" value="<?php echo WP_Formatting_Functions::esc_attr( $weblog_title ); ?>" /></td>
 		</tr>
 		<tr>
 			<?php if ( $user_table ) : ?>
@@ -68,7 +68,7 @@ class WP_Admin_Page_Install_Functions {
 			<?php else : ?>
 				<th scope="row"><label for="user_login"><?php _e( 'Username' ); ?></label></th>
 				<td>
-					<input name="user_name" type="text" id="user_login" size="25" aria-describedby="user-name-desc" value="<?php echo esc_attr( sanitize_user( $user_name, true ) ); ?>" />
+					<input name="user_name" type="text" id="user_login" size="25" aria-describedby="user-name-desc" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::sanitize_user( $user_name, true ) ); ?>" />
 					<p id="user-name-desc"><?php _e( 'Usernames can have only alphanumeric characters, spaces, underscores, hyphens, periods, and the @ symbol.' ); ?></p>
 				</td>
 			<?php endif; ?>
@@ -84,7 +84,7 @@ class WP_Admin_Page_Install_Functions {
 				<div class="wp-pwd">
 					<?php $initial_password = isset( $_POST['admin_password'] ) ? stripslashes( $_POST['admin_password'] ) : wp_generate_password( 18 ); ?>
 					<div class="password-input-wrapper">
-						<input type="password" name="admin_password" id="pass1" class="regular-text" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="<?php echo esc_attr( $initial_password ); ?>" aria-describedby="pass-strength-result admin-password-desc" />
+						<input type="password" name="admin_password" id="pass1" class="regular-text" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="<?php echo WP_Formatting_Functions::esc_attr( $initial_password ); ?>" aria-describedby="pass-strength-result admin-password-desc" />
 						<div id="pass-strength-result" aria-live="polite"></div>
 					</div>
 					<button type="button" class="button wp-hide-pw user-new-password-toggle hide-if-no-js" data-start-masked="<?php echo (int) isset( $_POST['admin_password'] ); ?>" data-toggle="0" aria-label="<?php esc_attr_e( 'Hide password' ); ?>">
@@ -123,25 +123,25 @@ class WP_Admin_Page_Install_Functions {
 		<?php endif; ?>
 		<tr>
 			<th scope="row"><label for="admin_email"><?php _e( 'Your Email' ); ?></label></th>
-			<td><input name="admin_email" type="email" id="admin_email" size="25" aria-describedby="admin-email-desc" value="<?php echo esc_attr( $admin_email ); ?>" />
+			<td><input name="admin_email" type="email" id="admin_email" size="25" aria-describedby="admin-email-desc" value="<?php echo WP_Formatting_Functions::esc_attr( $admin_email ); ?>" />
 			<p id="admin-email-desc"><?php _e( 'Double-check your email address before continuing.' ); ?></p></td>
 		</tr>
 		<?php
-				$has_action_blog_privacy_selector = has_action( 'blog_privacy_selector' );
+				$has_action_blog_privacy_selector = WP_Plugin_Functions::has_action( 'blog_privacy_selector' );
 				$blog_privacy_selector_title      = $has_action_blog_privacy_selector ? __( 'Site visibility' ) : __( 'Search engine visibility' );
 				$fieldset_aria_describedby        = $has_action_blog_privacy_selector ? ' aria-describedby="options-site-visibility-description"' : '';
 			?>
 		<tr>
-			<th scope="row"><?php echo esc_html( $blog_privacy_selector_title ); ?></th>
+			<th scope="row"><?php echo WP_Formatting_Functions::esc_html( $blog_privacy_selector_title ); ?></th>
 			<td>
 				<fieldset<?php echo $fieldset_aria_describedby; ?>>
-					<legend class="screen-reader-text"><?php echo esc_html( $blog_privacy_selector_title ); ?></legend>
+					<legend class="screen-reader-text"><?php echo WP_Formatting_Functions::esc_html( $blog_privacy_selector_title ); ?></legend>
 					<?php
 						if ( $has_action_blog_privacy_selector ) {
 							?>
-						<input id="blog-public" type="radio" name="blog_public" value="1" <?php checked( 1, $blog_public ); ?> />
+						<input id="blog-public" type="radio" name="blog_public" value="1" <?php WP_General_Template_Functions::checked( 1, $blog_public ); ?> />
 						<label for="blog-public"><?php _e( 'Allow search engines to index this site' ); ?></label><br />
-						<input id="blog-norobots" type="radio" name="blog_public" value="0" <?php checked( 0, $blog_public ); ?> />
+						<input id="blog-norobots" type="radio" name="blog_public" value="0" <?php WP_General_Template_Functions::checked( 0, $blog_public ); ?> />
 						<label for="blog-norobots"><?php _e( 'Discourage search engines from indexing this site' ); ?></label>
 						<p id="options-site-visibility-description" class="description"><?php _e( 'Note: Discouraging search engines does not block access to your site &mdash; it is up to search engines to honor your request.' ); ?></p>
 						<?php
@@ -149,7 +149,7 @@ class WP_Admin_Page_Install_Functions {
 							do_action( 'blog_privacy_selector' );
 						} else {
 							?>
-						<input name="blog_public" type="checkbox" id="blog_public" aria-describedby="options-site-visibility-description" value="0" <?php checked( 0, $blog_public ); ?> />
+						<input name="blog_public" type="checkbox" id="blog_public" aria-describedby="options-site-visibility-description" value="0" <?php WP_General_Template_Functions::checked( 0, $blog_public ); ?> />
 						<label for="blog_public"><?php _e( 'Discourage search engines from indexing this site' ); ?></label>
 						<p id="options-site-visibility-description" class="description"><?php _e( 'It is up to search engines to honor this request.' ); ?></p>
 					<?php } ?>
@@ -157,8 +157,8 @@ class WP_Admin_Page_Install_Functions {
 			</td>
 		</tr>
 	</table>
-	<p class="step"><?php submit_button( __( 'Install WordPress' ), 'large', 'Submit', false, array( 'id' => 'submit' ) ); ?></p>
-	<input type="hidden" name="language" value="<?php echo isset( $_REQUEST['language'] ) ? esc_attr( $_REQUEST['language'] ) : ''; ?>" />
+	<p class="step"><?php WP_Admin_Template_Functions::submit_button( __( 'Install WordPress' ), 'large', 'Submit', false, array( 'id' => 'submit' ) ); ?></p>
+	<input type="hidden" name="language" value="<?php echo isset( $_REQUEST['language'] ) ? WP_Formatting_Functions::esc_attr( $_REQUEST['language'] ) : ''; ?>" />
 </form>
 	<?php
 	}

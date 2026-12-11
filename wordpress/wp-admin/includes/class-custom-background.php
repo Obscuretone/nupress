@@ -59,12 +59,12 @@ class Custom_Background {
 		$this->admin_header_callback    = $admin_header_callback;
 		$this->admin_image_div_callback = $admin_image_div_callback;
 
-		add_action( 'admin_menu', array( $this, 'init' ) );
+		WP_Plugin_Functions::add_action( 'admin_menu', array( $this, 'init' ) );
 
-		add_action( 'wp_ajax_custom-background-add', array( $this, 'ajax_background_add' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_custom-background-add', array( $this, 'ajax_background_add' ) );
 
 		// Unused since 3.5.0.
-		add_action( 'wp_ajax_set-background-image', array( $this, 'wp_set_background_image' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_set-background-image', array( $this, 'wp_set_background_image' ) );
 	}
 
 	/**
@@ -73,7 +73,7 @@ class Custom_Background {
 	 * @since 3.0.0
 	 */
 	public function init() {
-		$page = add_theme_page(
+		$page = WP_Admin_Plugin_Functions::add_theme_page(
 			_x( 'Background', 'custom background' ),
 			_x( 'Background', 'custom background' ),
 			'edit_theme_options',
@@ -85,12 +85,12 @@ class Custom_Background {
 			return;
 		}
 
-		add_action( "load-{$page}", array( $this, 'admin_load' ) );
-		add_action( "load-{$page}", array( $this, 'take_action' ), 49 );
-		add_action( "load-{$page}", array( $this, 'handle_upload' ), 49 );
+		WP_Plugin_Functions::add_action( "load-{$page}", array( $this, 'admin_load' ) );
+		WP_Plugin_Functions::add_action( "load-{$page}", array( $this, 'take_action' ), 49 );
+		WP_Plugin_Functions::add_action( "load-{$page}", array( $this, 'handle_upload' ), 49 );
 
 		if ( $this->admin_header_callback ) {
-			add_action( "admin_head-{$page}", $this->admin_header_callback, 51 );
+			WP_Plugin_Functions::add_action( "admin_head-{$page}", $this->admin_header_callback, 51 );
 		}
 	}
 
@@ -100,7 +100,7 @@ class Custom_Background {
 	 * @since 3.0.0
 	 */
 	public function admin_load() {
-		get_current_screen()->add_help_tab(
+		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'overview',
 				'title'   => __( 'Overview' ),
@@ -112,15 +112,15 @@ class Custom_Background {
 			)
 		);
 
-		get_current_screen()->set_help_sidebar(
+		WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 			'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 			'<p>' . __( '<a href="https://codex.wordpress.org/Appearance_Background_Screen">Documentation on Custom Background</a>' ) . '</p>' .
 			'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 		);
 
-		wp_enqueue_media();
-		wp_enqueue_script( 'custom-background' );
-		wp_enqueue_style( 'wp-color-picker' );
+		WP_Media_Functions::wp_enqueue_media();
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'custom-background' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-color-picker' );
 	}
 
 	/**
@@ -136,8 +136,8 @@ class Custom_Background {
 		if ( isset( $_POST['reset-background'] ) ) {
 			check_admin_referer( 'custom-background-reset', '_wpnonce-custom-background-reset' );
 
-			remove_theme_mod( 'background_image' );
-			remove_theme_mod( 'background_image_thumb' );
+			WP_Theme_Functions::remove_theme_mod( 'background_image' );
+			WP_Theme_Functions::remove_theme_mod( 'background_image_thumb' );
 
 			$this->updated = true;
 			return;
@@ -147,8 +147,8 @@ class Custom_Background {
 			// @todo Uploaded files are not removed here.
 			check_admin_referer( 'custom-background-remove', '_wpnonce-custom-background-remove' );
 
-			set_theme_mod( 'background_image', '' );
-			set_theme_mod( 'background_image_thumb', '' );
+			WP_Theme_Functions::set_theme_mod( 'background_image', '' );
+			WP_Theme_Functions::set_theme_mod( 'background_image_thumb', '' );
 
 			$this->updated = true;
 			wp_safe_redirect( $_POST['_wp_http_referer'] );
@@ -164,7 +164,7 @@ class Custom_Background {
 				$preset = 'default';
 			}
 
-			set_theme_mod( 'background_preset', $preset );
+			WP_Theme_Functions::set_theme_mod( 'background_preset', $preset );
 		}
 
 		if ( isset( $_POST['background-position'] ) ) {
@@ -184,8 +184,8 @@ class Custom_Background {
 				$position_y = 'top';
 			}
 
-			set_theme_mod( 'background_position_x', $position_x );
-			set_theme_mod( 'background_position_y', $position_y );
+			WP_Theme_Functions::set_theme_mod( 'background_position_x', $position_x );
+			WP_Theme_Functions::set_theme_mod( 'background_position_y', $position_y );
 		}
 
 		if ( isset( $_POST['background-size'] ) ) {
@@ -197,7 +197,7 @@ class Custom_Background {
 				$size = 'auto';
 			}
 
-			set_theme_mod( 'background_size', $size );
+			WP_Theme_Functions::set_theme_mod( 'background_size', $size );
 		}
 
 		if ( isset( $_POST['background-repeat'] ) ) {
@@ -209,7 +209,7 @@ class Custom_Background {
 				$repeat = 'repeat';
 			}
 
-			set_theme_mod( 'background_repeat', $repeat );
+			WP_Theme_Functions::set_theme_mod( 'background_repeat', $repeat );
 		}
 
 		if ( isset( $_POST['background-attachment'] ) ) {
@@ -221,7 +221,7 @@ class Custom_Background {
 				$attachment = 'scroll';
 			}
 
-			set_theme_mod( 'background_attachment', $attachment );
+			WP_Theme_Functions::set_theme_mod( 'background_attachment', $attachment );
 		}
 
 		if ( isset( $_POST['background-color'] ) ) {
@@ -230,9 +230,9 @@ class Custom_Background {
 			$color = preg_replace( '/[^0-9a-fA-F]/', '', $_POST['background-color'] );
 
 			if ( strlen( $color ) === 6 || strlen( $color ) === 3 ) {
-				set_theme_mod( 'background_color', $color );
+				WP_Theme_Functions::set_theme_mod( 'background_color', $color );
 			} else {
-				set_theme_mod( 'background_color', '' );
+				WP_Theme_Functions::set_theme_mod( 'background_color', '' );
 			}
 		}
 
@@ -250,13 +250,13 @@ class Custom_Background {
 <h1><?php _e( 'Custom Background' ); ?></h1>
 
 		<?php
-		if ( current_user_can( 'customize' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 			$message = sprintf(
 				/* translators: %s: URL to background image configuration in Customizer. */
 				__( 'You can now manage and live-preview Custom Backgrounds in the <a href="%s">Customizer</a>.' ),
-				admin_url( 'customize.php?autofocus[control]=background_image' )
+				WP_Link_Template_Functions::admin_url( 'customize.php?autofocus[control]=background_image' )
 			);
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$message,
 				array(
 					'type'               => 'info',
@@ -269,9 +269,9 @@ class Custom_Background {
 			$updated_message = sprintf(
 				/* translators: %s: Home URL. */
 				__( 'Background updated. <a href="%s">Visit your site</a> to see how it looks.' ),
-				esc_url( home_url( '/' ) )
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url( '/' ) )
 			);
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$updated_message,
 				array(
 					'id'                 => 'message',
@@ -293,19 +293,19 @@ class Custom_Background {
 			call_user_func( $this->admin_image_div_callback );
 		} else {
 			$background_styles = '';
-			$bgcolor           = get_background_color();
+			$bgcolor           = WP_Theme_Functions::get_background_color();
 			if ( $bgcolor ) {
-				$background_styles .= 'background-color: ' . maybe_hash_hex_color( $bgcolor ) . ';';
+				$background_styles .= 'background-color: ' . WP_Formatting_Functions::maybe_hash_hex_color( $bgcolor ) . ';';
 			}
 
-			$background_image_thumb = get_background_image();
+			$background_image_thumb = WP_Theme_Functions::get_background_image();
 			if ( $background_image_thumb ) {
-				$background_image_thumb = esc_url( set_url_scheme( get_theme_mod( 'background_image_thumb', str_replace( '%', '%%', $background_image_thumb ) ) ) );
-				$background_position_x  = get_theme_mod( 'background_position_x', get_theme_support( 'custom-background', 'default-position-x' ) );
-				$background_position_y  = get_theme_mod( 'background_position_y', get_theme_support( 'custom-background', 'default-position-y' ) );
-				$background_size        = get_theme_mod( 'background_size', get_theme_support( 'custom-background', 'default-size' ) );
-				$background_repeat      = get_theme_mod( 'background_repeat', get_theme_support( 'custom-background', 'default-repeat' ) );
-				$background_attachment  = get_theme_mod( 'background_attachment', get_theme_support( 'custom-background', 'default-attachment' ) );
+				$background_image_thumb = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::set_url_scheme( WP_Theme_Functions::get_theme_mod( 'background_image_thumb', str_replace( '%', '%%', $background_image_thumb ) ) ) );
+				$background_position_x  = WP_Theme_Functions::get_theme_mod( 'background_position_x', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-x' ) );
+				$background_position_y  = WP_Theme_Functions::get_theme_mod( 'background_position_y', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-y' ) );
+				$background_size        = WP_Theme_Functions::get_theme_mod( 'background_size', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ) );
+				$background_repeat      = WP_Theme_Functions::get_theme_mod( 'background_repeat', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-repeat' ) );
+				$background_attachment  = WP_Theme_Functions::get_theme_mod( 'background_attachment', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-attachment' ) );
 
 				// Background-image URL must be single quote, see below.
 				$background_styles .= " background-image: url('$background_image_thumb');"
@@ -325,34 +325,34 @@ class Custom_Background {
 </td>
 </tr>
 
-		<?php if ( get_background_image() ) : ?>
+		<?php if ( WP_Theme_Functions::get_background_image() ) : ?>
 <tr>
 <th scope="row"><?php _e( 'Remove Image' ); ?></th>
 <td>
 <form method="post">
-			<?php wp_nonce_field( 'custom-background-remove', '_wpnonce-custom-background-remove' ); ?>
-			<?php submit_button( __( 'Remove Background Image' ), '', 'remove-background', false ); ?><br />
+			<?php WP_Functions_Functions::wp_nonce_field( 'custom-background-remove', '_wpnonce-custom-background-remove' ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Remove Background Image' ), '', 'remove-background', false ); ?><br />
 			<?php _e( 'This will remove the background image. You will not be able to restore any customizations.' ); ?>
 </form>
 </td>
 </tr>
 		<?php endif; ?>
 
-		<?php $default_image = get_theme_support( 'custom-background', 'default-image' ); ?>
-		<?php if ( $default_image && get_background_image() !== $default_image ) : ?>
+		<?php $default_image = WP_Theme_Functions::get_theme_support( 'custom-background', 'default-image' ); ?>
+		<?php if ( $default_image && WP_Theme_Functions::get_background_image() !== $default_image ) : ?>
 <tr>
 <th scope="row"><?php _e( 'Restore Original Image' ); ?></th>
 <td>
 <form method="post">
-			<?php wp_nonce_field( 'custom-background-reset', '_wpnonce-custom-background-reset' ); ?>
-			<?php submit_button( __( 'Restore Original Image' ), '', 'reset-background', false ); ?><br />
+			<?php WP_Functions_Functions::wp_nonce_field( 'custom-background-reset', '_wpnonce-custom-background-reset' ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( __( 'Restore Original Image' ), '', 'reset-background', false ); ?><br />
 			<?php _e( 'This will restore the original background image. You will not be able to restore any customizations.' ); ?>
 </form>
 </td>
 </tr>
 		<?php endif; ?>
 
-		<?php if ( current_user_can( 'upload_files' ) ) : ?>
+		<?php if ( WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) : ?>
 <tr>
 <th scope="row"><?php _e( 'Select Image' ); ?></th>
 <td><form enctype="multipart/form-data" id="upload-form" class="wp-upload-form" method="post">
@@ -360,8 +360,8 @@ class Custom_Background {
 		<label for="upload"><?php _e( 'Choose an image from your computer:' ); ?></label><br />
 		<input type="file" id="upload" name="import" />
 		<input type="hidden" name="action" value="save" />
-			<?php wp_nonce_field( 'custom-background-upload', '_wpnonce-custom-background-upload' ); ?>
-			<?php submit_button( _x( 'Upload', 'verb' ), '', 'submit', false ); ?>
+			<?php WP_Functions_Functions::wp_nonce_field( 'custom-background-upload', '_wpnonce-custom-background-upload' ); ?>
+			<?php WP_Admin_Template_Functions::submit_button( _x( 'Upload', 'verb' ), '', 'submit', false ); ?>
 	</p>
 	<p>
 		<label for="choose-from-library-link"><?php _e( 'Or choose an image from your media library:' ); ?></label><br />
@@ -380,7 +380,7 @@ class Custom_Background {
 <form method="post">
 <table class="form-table" role="presentation">
 <tbody>
-		<?php if ( get_background_image() ) : ?>
+		<?php if ( WP_Theme_Functions::get_background_image() ) : ?>
 <input name="background-preset" type="hidden" value="custom">
 
 			<?php
@@ -388,8 +388,8 @@ class Custom_Background {
 
 			$background_position = sprintf(
 				'%s %s',
-				get_theme_mod( 'background_position_x', get_theme_support( 'custom-background', 'default-position-x' ) ),
-				get_theme_mod( 'background_position_y', get_theme_support( 'custom-background', 'default-position-y' ) )
+				WP_Theme_Functions::get_theme_mod( 'background_position_x', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-x' ) ),
+				WP_Theme_Functions::get_theme_mod( 'background_position_y', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-y' ) )
 			);
 
 			$background_position_options = array(
@@ -445,8 +445,8 @@ class Custom_Background {
 	<div class="button-group">
 				<?php foreach ( $group as $value => $input ) : ?>
 		<label>
-			<input class="ui-helper-hidden-accessible" name="background-position" type="radio" value="<?php echo esc_attr( $value ); ?>"<?php checked( $value, $background_position ); ?>>
-			<span class="button display-options position"><span class="<?php echo esc_attr( $input['icon'] ); ?>" aria-hidden="true"></span></span>
+			<input class="ui-helper-hidden-accessible" name="background-position" type="radio" value="<?php echo WP_Formatting_Functions::esc_attr( $value ); ?>"<?php WP_General_Template_Functions::checked( $value, $background_position ); ?>>
+			<span class="button display-options position"><span class="<?php echo WP_Formatting_Functions::esc_attr( $input['icon'] ); ?>" aria-hidden="true"></span></span>
 			<span class="screen-reader-text"><?php echo $input['label']; ?></span>
 		</label>
 	<?php endforeach; ?>
@@ -461,9 +461,9 @@ class Custom_Background {
 <th scope="row"><label for="background-size"><?php echo $image_size_title; ?></label></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $image_size_title; ?></span></legend>
 <select id="background-size" name="background-size">
-<option value="auto"<?php selected( 'auto', get_theme_mod( 'background_size', get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _ex( 'Original', 'Original Size' ); ?></option>
-<option value="contain"<?php selected( 'contain', get_theme_mod( 'background_size', get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _e( 'Fit to Screen' ); ?></option>
-<option value="cover"<?php selected( 'cover', get_theme_mod( 'background_size', get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _e( 'Fill Screen' ); ?></option>
+<option value="auto"<?php WP_General_Template_Functions::selected( 'auto', WP_Theme_Functions::get_theme_mod( 'background_size', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _ex( 'Original', 'Original Size' ); ?></option>
+<option value="contain"<?php WP_General_Template_Functions::selected( 'contain', WP_Theme_Functions::get_theme_mod( 'background_size', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _e( 'Fit to Screen' ); ?></option>
+<option value="cover"<?php WP_General_Template_Functions::selected( 'cover', WP_Theme_Functions::get_theme_mod( 'background_size', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _e( 'Fill Screen' ); ?></option>
 </select>
 </fieldset></td>
 </tr>
@@ -473,7 +473,7 @@ class Custom_Background {
 <th scope="row"><?php echo $background_repeat_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $background_repeat_title; ?></span></legend>
 <input name="background-repeat" type="hidden" value="no-repeat">
-<label><input type="checkbox" name="background-repeat" value="repeat"<?php checked( 'repeat', get_theme_mod( 'background_repeat', get_theme_support( 'custom-background', 'default-repeat' ) ) ); ?>> <?php _e( 'Repeat Background Image' ); ?></label>
+<label><input type="checkbox" name="background-repeat" value="repeat"<?php WP_General_Template_Functions::checked( 'repeat', WP_Theme_Functions::get_theme_mod( 'background_repeat', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-repeat' ) ) ); ?>> <?php _e( 'Repeat Background Image' ); ?></label>
 </fieldset></td>
 </tr>
 
@@ -482,7 +482,7 @@ class Custom_Background {
 <th scope="row"><?php echo $background_scroll_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $background_scroll_title; ?></span></legend>
 <input name="background-attachment" type="hidden" value="fixed">
-<label><input name="background-attachment" type="checkbox" value="scroll" <?php checked( 'scroll', get_theme_mod( 'background_attachment', get_theme_support( 'custom-background', 'default-attachment' ) ) ); ?>> <?php _e( 'Scroll with Page' ); ?></label>
+<label><input name="background-attachment" type="checkbox" value="scroll" <?php WP_General_Template_Functions::checked( 'scroll', WP_Theme_Functions::get_theme_mod( 'background_attachment', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-attachment' ) ) ); ?>> <?php _e( 'Scroll with Page' ); ?></label>
 </fieldset></td>
 </tr>
 <?php endif; // get_background_image() ?>
@@ -493,18 +493,18 @@ class Custom_Background {
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $background_color_title; ?></span></legend>
 		<?php
 		$default_color = '';
-		if ( current_theme_supports( 'custom-background', 'default-color' ) ) {
-			$default_color = ' data-default-color="#' . esc_attr( get_theme_support( 'custom-background', 'default-color' ) ) . '"';
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-background', 'default-color' ) ) {
+			$default_color = ' data-default-color="#' . WP_Formatting_Functions::esc_attr( WP_Theme_Functions::get_theme_support( 'custom-background', 'default-color' ) ) . '"';
 		}
 		?>
-<input type="text" name="background-color" id="background-color" value="#<?php echo esc_attr( get_background_color() ); ?>"<?php echo $default_color; ?>>
+<input type="text" name="background-color" id="background-color" value="#<?php echo WP_Formatting_Functions::esc_attr( WP_Theme_Functions::get_background_color() ); ?>"<?php echo $default_color; ?>>
 </fieldset></td>
 </tr>
 </tbody>
 </table>
 
-		<?php wp_nonce_field( 'custom-background' ); ?>
-		<?php submit_button( null, 'primary', 'save-background-options' ); ?>
+		<?php WP_Functions_Functions::wp_nonce_field( 'custom-background' ); ?>
+		<?php WP_Admin_Template_Functions::submit_button( null, 'primary', 'save-background-options' ); ?>
 </form>
 
 </div>
@@ -526,21 +526,21 @@ class Custom_Background {
 		$overrides = array( 'test_form' => false );
 
 		$uploaded_file = $_FILES['import'];
-		$wp_filetype   = wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'] );
-		if ( ! wp_match_mime_types( 'image', $wp_filetype['type'] ) ) {
-			wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
+		$wp_filetype   = WP_Functions_Functions::wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'] );
+		if ( ! WP_Post_Functions::wp_match_mime_types( 'image', $wp_filetype['type'] ) ) {
+			WP_Functions_Functions::wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
 		}
 
-		$file = wp_handle_upload( $uploaded_file, $overrides );
+		$file = WP_Admin_File_Functions::wp_handle_upload( $uploaded_file, $overrides );
 
 		if ( isset( $file['error'] ) ) {
-			wp_die( $file['error'] );
+			WP_Functions_Functions::wp_die( $file['error'] );
 		}
 
 		$url      = $file['url'];
 		$type     = $file['type'];
 		$file     = $file['file'];
-		$filename = wp_basename( $file );
+		$filename = WP_Formatting_Functions::wp_basename( $file );
 
 		// Construct the attachment array.
 		$attachment = array(
@@ -552,16 +552,16 @@ class Custom_Background {
 		);
 
 		// Save the data.
-		$id = wp_insert_attachment( $attachment, $file );
+		$id = WP_Post_Functions::wp_insert_attachment( $attachment, $file );
 
 		// Add the metadata.
-		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $file ) );
-		update_post_meta( $id, '_wp_attachment_is_custom_background', get_option( 'stylesheet' ) );
+		WP_Post_Functions::wp_update_attachment_metadata( $id, WP_Admin_Image_Functions::wp_generate_attachment_metadata( $id, $file ) );
+		WP_Post_Functions::update_post_meta( $id, '_wp_attachment_is_custom_background', WP_Option_Functions::get_option( 'stylesheet' ) );
 
-		set_theme_mod( 'background_image', sanitize_url( $url ) );
+		WP_Theme_Functions::set_theme_mod( 'background_image', WP_Formatting_Functions::sanitize_url( $url ) );
 
-		$thumbnail = wp_get_attachment_image_src( $id, 'thumbnail' );
-		set_theme_mod( 'background_image_thumb', sanitize_url( $thumbnail[0] ) );
+		$thumbnail = WP_Media_Functions::wp_get_attachment_image_src( $id, 'thumbnail' );
+		WP_Theme_Functions::set_theme_mod( 'background_image_thumb', WP_Formatting_Functions::sanitize_url( $thumbnail[0] ) );
 
 		/** This filter is documented in wp-admin/includes/class-custom-image-header.php */
 		$file = apply_filters( 'wp_create_file_in_uploads', $file, $id ); // For replication.
@@ -582,18 +582,18 @@ class Custom_Background {
 	public function ajax_background_add() {
 		check_ajax_referer( 'background-add', 'nonce' );
 
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
-			wp_send_json_error();
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$attachment_id = absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
 		if ( $attachment_id < 1 ) {
-			wp_send_json_error();
+			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		update_post_meta( $attachment_id, '_wp_attachment_is_custom_background', get_stylesheet() );
+		WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_is_custom_background', WP_Theme_Functions::get_stylesheet() );
 
-		wp_send_json_success();
+		WP_Functions_Functions::wp_send_json_success();
 	}
 
 	/**
@@ -627,11 +627,11 @@ class Custom_Background {
 	public function wp_set_background_image() {
 		check_ajax_referer( 'custom-background' );
 
-		if ( ! current_user_can( 'edit_theme_options' ) || ! isset( $_POST['attachment_id'] ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || ! isset( $_POST['attachment_id'] ) ) {
 			exit;
 		}
 
-		$attachment_id = absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
 
 		$sizes = array_keys(
 			/** This filter is documented in wp-admin/includes/media.php */
@@ -648,15 +648,15 @@ class Custom_Background {
 
 		$size = 'thumbnail';
 		if ( in_array( $_POST['size'], $sizes, true ) ) {
-			$size = esc_attr( $_POST['size'] );
+			$size = WP_Formatting_Functions::esc_attr( $_POST['size'] );
 		}
 
-		update_post_meta( $attachment_id, '_wp_attachment_is_custom_background', get_option( 'stylesheet' ) );
+		WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_is_custom_background', WP_Option_Functions::get_option( 'stylesheet' ) );
 
-		$url       = wp_get_attachment_image_src( $attachment_id, $size );
-		$thumbnail = wp_get_attachment_image_src( $attachment_id, 'thumbnail' );
-		set_theme_mod( 'background_image', sanitize_url( $url[0] ) );
-		set_theme_mod( 'background_image_thumb', sanitize_url( $thumbnail[0] ) );
+		$url       = WP_Media_Functions::wp_get_attachment_image_src( $attachment_id, $size );
+		$thumbnail = WP_Media_Functions::wp_get_attachment_image_src( $attachment_id, 'thumbnail' );
+		WP_Theme_Functions::set_theme_mod( 'background_image', WP_Formatting_Functions::sanitize_url( $url[0] ) );
+		WP_Theme_Functions::set_theme_mod( 'background_image_thumb', WP_Formatting_Functions::sanitize_url( $thumbnail[0] ) );
 		exit;
 	}
 }

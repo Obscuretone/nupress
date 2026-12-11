@@ -43,7 +43,7 @@ WP_Admin_Translation_Install_Functions::register_legacy_functions();
 /** Load wpdb */
 require_once ABSPATH . WPINC . '/class-wpdb.php';
 
-nocache_headers();
+WP_Functions_Functions::nocache_headers();
 
 $step = isset( $_GET['step'] ) ? (int) $_GET['step'] : 0;
 
@@ -72,12 +72,12 @@ function display_setup_form( $error = null ) {
 } // End display_setup_form().
 
 // Let's check to make sure WP isn't already installed.
-if ( is_blog_installed() ) {
-	display_header();
+if ( WP_Functions_Functions::is_blog_installed() ) {
+	WP_Admin_Page_Install_Functions::display_header();
 	die(
 		'<h1>' . __( 'Already Installed' ) . '</h1>' .
 		'<p>' . __( 'You appear to have already installed WordPress. To reinstall please clear your old database tables first.' ) . '</p>' .
-		'<p class="step"><a href="' . esc_url( wp_login_url() ) . '">' . __( 'Log In' ) . '</a></p>' .
+		'<p class="step"><a href="' . WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ) . '">' . __( 'Log In' ) . '</a></p>' .
 		'</body></html>'
 	);
 }
@@ -98,17 +98,17 @@ $mysql_compat  = version_compare( $mysql_version, $required_mysql_version, '>=' 
 
 $version_url = sprintf(
 	/* translators: %s: WordPress version. */
-	esc_url( __( 'https://wordpress.org/documentation/wordpress-version/version-%s/' ) ),
-	sanitize_title( $wp_version )
+	WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/documentation/wordpress-version/version-%s/' ) ),
+	WP_Formatting_Functions::sanitize_title( $wp_version )
 );
 
 $php_update_message = '</p><p>' . sprintf(
 	/* translators: %s: URL to Update PHP page. */
 	__( '<a href="%s">Learn more about updating PHP</a>.' ),
-	esc_url( wp_get_update_php_url() )
+	WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 );
 
-$annotation = wp_get_update_php_annotation();
+$annotation = WP_Functions_Functions::wp_get_update_php_annotation();
 
 if ( $annotation ) {
 	$php_update_message .= '</p><p><em>' . $annotation . '</em>';
@@ -146,7 +146,7 @@ if ( ! $mysql_compat && ! $php_compat ) {
 }
 
 if ( ! $mysql_compat || ! $php_compat ) {
-	display_header();
+	WP_Admin_Page_Install_Functions::display_header();
 	die( '<h1>' . __( 'Requirements Not Met' ) . '</h1><p>' . $compat . '</p></body></html>' );
 }
 
@@ -168,13 +168,13 @@ if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) )
 	}
 
 	if ( count( $missing_extensions ) > 0 ) {
-		display_header();
+		WP_Admin_Page_Install_Functions::display_header();
 		die( '<h1>' . __( 'Requirements Not Met' ) . '</h1><p>' . implode( '</p><p>', $missing_extensions ) . '</p></body></html>' );
 	}
 }
 
 if ( ! is_string( $wpdb->base_prefix ) || '' === $wpdb->base_prefix ) {
-	display_header();
+	WP_Admin_Page_Install_Functions::display_header();
 	die(
 		'<h1>' . __( 'Configuration Error' ) . '</h1>' .
 		'<p>' . sprintf(
@@ -187,7 +187,7 @@ if ( ! is_string( $wpdb->base_prefix ) || '' === $wpdb->base_prefix ) {
 
 // Set error message if DO_NOT_UPGRADE_GLOBAL_TABLES isn't set as it will break install.
 if ( defined( 'DO_NOT_UPGRADE_GLOBAL_TABLES' ) ) {
-	display_header();
+	WP_Admin_Page_Install_Functions::display_header();
 	die(
 		'<h1>' . __( 'Configuration Error' ) . '</h1>' .
 		'<p>' . sprintf(
@@ -205,7 +205,7 @@ if ( defined( 'DO_NOT_UPGRADE_GLOBAL_TABLES' ) ) {
  */
 $language = '';
 if ( ! empty( $_REQUEST['language'] ) ) {
-	$language = sanitize_locale_name( $_REQUEST['language'] );
+	$language = WP_Formatting_Functions::sanitize_locale_name( $_REQUEST['language'] );
 } elseif ( isset( $GLOBALS['wp_local_package'] ) ) {
 	$language = $GLOBALS['wp_local_package'];
 }
@@ -214,13 +214,13 @@ $scripts_to_print = array( 'jquery' );
 
 switch ( $step ) {
 	case 0: // Step 0.
-		if ( wp_can_install_language_pack() && empty( $language ) ) {
-			$languages = wp_get_available_translations();
+		if ( WP_Admin_Translation_Install_Functions::wp_can_install_language_pack() && empty( $language ) ) {
+			$languages = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 			if ( $languages ) {
 				$scripts_to_print[] = 'language-chooser';
-				display_header( 'language-chooser' );
+				WP_Admin_Page_Install_Functions::display_header( 'language-chooser' );
 				echo '<form id="setup" method="post" action="?step=1">';
-				wp_install_language_form( $languages );
+				WP_Admin_Translation_Install_Functions::wp_install_language_form( $languages );
 				echo '</form>';
 				break;
 			}
@@ -230,16 +230,16 @@ switch ( $step ) {
 
 	case 1: // Step 1, direct link or from language chooser.
 		if ( ! empty( $language ) ) {
-			$loaded_language = wp_download_language_pack( $language );
+			$loaded_language = WP_Admin_Translation_Install_Functions::wp_download_language_pack( $language );
 			if ( $loaded_language ) {
-				load_default_textdomain( $loaded_language );
+				WP_L10n_Functions::load_default_textdomain( $loaded_language );
 				$GLOBALS['wp_locale'] = new WP_Locale();
 			}
 		}
 
 		$scripts_to_print[] = 'user-profile';
 
-		display_header();
+		WP_Admin_Page_Install_Functions::display_header();
 		?>
 <h1><?php _ex( 'Welcome', 'Howdy' ); ?></h1>
 <p><?php _e( 'Welcome to the famous five-minute WordPress installation process! Just fill in the information below and you&#8217;ll be on your way to using the most extendable and powerful personal publishing platform in the world.' ); ?></p>
@@ -248,10 +248,10 @@ switch ( $step ) {
 <p><?php _e( 'Please provide the following information. Do not worry, you can always change these settings later.' ); ?></p>
 
 		<?php
-		display_setup_form();
+		WP_Admin_Page_Install_Functions::display_setup_form();
 		break;
 	case 2:
-		if ( ! empty( $language ) && load_default_textdomain( $language ) ) {
+		if ( ! empty( $language ) && WP_L10n_Functions::load_default_textdomain( $language ) ) {
 			$loaded_language      = $language;
 			$GLOBALS['wp_locale'] = new WP_Locale();
 		} else {
@@ -259,46 +259,46 @@ switch ( $step ) {
 		}
 
 		if ( ! empty( $wpdb->error ) ) {
-			wp_die( $wpdb->error->get_error_message() );
+			WP_Functions_Functions::wp_die( $wpdb->error->get_error_message() );
 		}
 
 		$scripts_to_print[] = 'user-profile';
 
-		display_header();
+		WP_Admin_Page_Install_Functions::display_header();
 		// Fill in the data we gathered.
-		$weblog_title         = isset( $_POST['weblog_title'] ) ? trim( wp_unslash( $_POST['weblog_title'] ) ) : '';
-		$user_name            = isset( $_POST['user_name'] ) ? trim( wp_unslash( $_POST['user_name'] ) ) : '';
-		$admin_password       = isset( $_POST['admin_password'] ) ? wp_unslash( $_POST['admin_password'] ) : '';
-		$admin_password_check = isset( $_POST['admin_password2'] ) ? wp_unslash( $_POST['admin_password2'] ) : '';
-		$admin_email          = isset( $_POST['admin_email'] ) ? trim( wp_unslash( $_POST['admin_email'] ) ) : '';
+		$weblog_title         = isset( $_POST['weblog_title'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['weblog_title'] ) ) : '';
+		$user_name            = isset( $_POST['user_name'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['user_name'] ) ) : '';
+		$admin_password       = isset( $_POST['admin_password'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['admin_password'] ) : '';
+		$admin_password_check = isset( $_POST['admin_password2'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['admin_password2'] ) : '';
+		$admin_email          = isset( $_POST['admin_email'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['admin_email'] ) ) : '';
 		$public               = isset( $_POST['blog_public'] ) ? (int) $_POST['blog_public'] : 1;
 
 		// Check email address.
 		$error = false;
 		if ( empty( $user_name ) ) {
 			// TODO: Poka-yoke.
-			display_setup_form( __( 'Please provide a valid username.' ) );
+			WP_Admin_Page_Install_Functions::display_setup_form( __( 'Please provide a valid username.' ) );
 			$error = true;
-		} elseif ( sanitize_user( $user_name, true ) !== $user_name ) {
-			display_setup_form( __( 'The username you provided has invalid characters.' ) );
+		} elseif ( WP_Formatting_Functions::sanitize_user( $user_name, true ) !== $user_name ) {
+			WP_Admin_Page_Install_Functions::display_setup_form( __( 'The username you provided has invalid characters.' ) );
 			$error = true;
 		} elseif ( $admin_password !== $admin_password_check ) {
 			// TODO: Poka-yoke.
-			display_setup_form( __( 'Your passwords do not match. Please try again.' ) );
+			WP_Admin_Page_Install_Functions::display_setup_form( __( 'Your passwords do not match. Please try again.' ) );
 			$error = true;
 		} elseif ( empty( $admin_email ) ) {
 			// TODO: Poka-yoke.
-			display_setup_form( __( 'You must provide an email address.' ) );
+			WP_Admin_Page_Install_Functions::display_setup_form( __( 'You must provide an email address.' ) );
 			$error = true;
-		} elseif ( ! is_email( $admin_email ) ) {
+		} elseif ( ! WP_Formatting_Functions::is_email( $admin_email ) ) {
 			// TODO: Poka-yoke.
-			display_setup_form( __( 'Sorry, that is not a valid email address. Email addresses look like <code>username@example.com</code>.' ) );
+			WP_Admin_Page_Install_Functions::display_setup_form( __( 'Sorry, that is not a valid email address. Email addresses look like <code>username@example.com</code>.' ) );
 			$error = true;
 		}
 
 		if ( false === $error ) {
 			$wpdb->show_errors();
-			$result = wp_install( $weblog_title, $user_name, $admin_email, $public, '', wp_slash( $admin_password ), $loaded_language );
+			$result = wp_install( $weblog_title, $user_name, $admin_email, $public, '', WP_Formatting_Functions::wp_slash( $admin_password ), $loaded_language );
 			?>
 
 <h1><?php _e( 'Success!' ); ?></h1>
@@ -308,28 +308,28 @@ switch ( $step ) {
 <table class="form-table install-success">
 	<tr>
 		<th><?php _e( 'Username' ); ?></th>
-		<td><?php echo esc_html( sanitize_user( $user_name, true ) ); ?></td>
+		<td><?php echo WP_Formatting_Functions::esc_html( WP_Formatting_Functions::sanitize_user( $user_name, true ) ); ?></td>
 	</tr>
 	<tr>
 		<th><?php _e( 'Password' ); ?></th>
 		<td>
 			<?php if ( ! empty( $result['password'] ) && empty( $admin_password_check ) ) : ?>
-				<code><?php echo esc_html( $result['password'] ); ?></code><br />
+				<code><?php echo WP_Formatting_Functions::esc_html( $result['password'] ); ?></code><br />
 			<?php endif; ?>
 			<p><?php echo $result['password_message']; ?></p>
 		</td>
 	</tr>
 </table>
 
-<p class="step"><a href="<?php echo esc_url( wp_login_url() ); ?>"><?php _e( 'Log In' ); ?></a></p>
+<p class="step"><a href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log In' ); ?></a></p>
 
 			<?php
 		}
 		break;
 }
 
-if ( ! wp_is_mobile() ) {
-	wp_print_inline_script_tag(
+if ( ! WP_Vars_Functions::wp_is_mobile() ) {
+	WP_Script_Loader_Functions::wp_print_inline_script_tag(
 		<<<'JS'
 		const t = document.getElementById( 'weblog_title' );
 		if ( t ) {
@@ -339,9 +339,9 @@ if ( ! wp_is_mobile() ) {
 	);
 }
 
-wp_print_scripts( $scripts_to_print );
+WP_Functions_Wp_Scripts_Functions::wp_print_scripts( $scripts_to_print );
 
-wp_print_inline_script_tag(
+WP_Script_Loader_Functions::wp_print_inline_script_tag(
 	<<<'JS'
 	/**
 	 * Shows the content intended only for browsers with JS enabled.

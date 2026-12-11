@@ -9,15 +9,15 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_options' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
 }
 
 // Used in the HTML title tag.
 $title       = __( 'Permalink Settings' );
 $parent_file = 'options-general.php';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -27,7 +27,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'permalink-settings',
 		'title'   => __( 'Permalink Settings' ),
@@ -47,7 +47,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'custom-structures',
 		'title'   => __( 'Custom Structures' ),
@@ -66,20 +66,20 @@ if ( $is_nginx ) {
 
 $help_sidebar_content .= '<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>';
 
-get_current_screen()->set_help_sidebar( $help_sidebar_content );
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar( $help_sidebar_content );
 unset( $help_sidebar_content );
 
 /** @global WP_Rewrite $wp_rewrite WordPress rewrite component. */
 global $wp_rewrite;
 
-$home_path           = get_home_path();
-$iis7_permalinks     = iis7_supports_permalinks();
-$permalink_structure = get_option( 'permalink_structure' );
+$home_path           = WP_Admin_File_Functions::get_home_path();
+$iis7_permalinks     = WP_Functions_Functions::iis7_supports_permalinks();
+$permalink_structure = WP_Option_Functions::get_option( 'permalink_structure' );
 
 $index_php_prefix = '';
 $blog_prefix      = '';
 
-if ( ! got_url_rewrite() ) {
+if ( ! WP_Admin_Misc_Functions::got_url_rewrite() ) {
 	$index_php_prefix = '/index.php';
 }
 
@@ -89,15 +89,15 @@ if ( ! got_url_rewrite() ) {
  * network. If the `permalink_structure` option has been changed to remove this
  * base prefix, WordPress core can no longer account for the possible collision.
  */
-if ( is_multisite() && ! is_subdomain_install() && is_main_site()
+if ( WP_Load_Functions::is_multisite() && ! WP_MS_Load_Functions::is_subdomain_install() && WP_Functions_Functions::is_main_site()
 	&& str_starts_with( $permalink_structure, '/blog/' )
 ) {
 	$blog_prefix = '/blog';
 }
 
-$category_base = get_option( 'category_base' );
-$tag_base      = get_option( 'tag_base' );
-$random_base   = get_option( 'wp_random_base' );
+$category_base = WP_Option_Functions::get_option( 'category_base' );
+$tag_base      = WP_Option_Functions::get_option( 'tag_base' );
+$random_base   = WP_Option_Functions::get_option( 'wp_random_base' );
 $random_base   = is_string( $random_base ) ? $random_base : '';
 
 $structure_updated        = false;
@@ -123,7 +123,7 @@ if ( isset( $_POST['permalink_structure'] ) || isset( $_POST['category_base'] ) 
 			}
 		}
 
-		$permalink_structure = sanitize_option( 'permalink_structure', $permalink_structure );
+		$permalink_structure = WP_Formatting_Functions::sanitize_option( 'permalink_structure', $permalink_structure );
 
 		$wp_rewrite->set_permalink_structure( $permalink_structure );
 
@@ -150,7 +150,7 @@ if ( isset( $_POST['permalink_structure'] ) || isset( $_POST['category_base'] ) 
 		$wp_rewrite->set_tag_base( $tag_base );
 	}
 
-	if ( wp_is_random_content_redirect_enabled() && isset( $_POST['wp_random_base'] ) && is_string( $_POST['wp_random_base'] ) ) {
+	if ( WP_Query_Functions::wp_is_random_content_redirect_enabled() && isset( $_POST['wp_random_base'] ) && is_string( $_POST['wp_random_base'] ) ) {
 		$random_base = $_POST['wp_random_base'];
 
 		if ( ! empty( $random_base ) ) {
@@ -163,7 +163,7 @@ if ( isset( $_POST['permalink_structure'] ) || isset( $_POST['category_base'] ) 
 
 if ( $iis7_permalinks ) {
 	if ( ( ! file_exists( $home_path . 'web.config' )
-		&& win_is_writable( $home_path ) ) || win_is_writable( $home_path . 'web.config' )
+		&& WP_Functions_Functions::win_is_writable( $home_path ) ) || WP_Functions_Functions::win_is_writable( $home_path . 'web.config' )
 	) {
 		$writable = true;
 	} else {
@@ -178,7 +178,7 @@ if ( $iis7_permalinks ) {
 		$writable = true;
 	} else {
 		$writable       = false;
-		$existing_rules = array_filter( extract_from_markers( $home_path . '.htaccess', 'WordPress' ) );
+		$existing_rules = array_filter( WP_Admin_Misc_Functions::extract_from_markers( $home_path . '.htaccess', 'WordPress' ) );
 		$new_rules      = array_filter( explode( "\n", $wp_rewrite->mod_rewrite_rules() ) );
 
 		$htaccess_update_required = ( $new_rules !== $existing_rules );
@@ -190,7 +190,7 @@ $using_index_permalinks = $wp_rewrite->using_index_permalinks();
 if ( $structure_updated ) {
 	$message = __( 'Permalink structure updated.' );
 
-	if ( ! is_multisite() && $permalink_structure && ! $using_index_permalinks ) {
+	if ( ! WP_Load_Functions::is_multisite() && $permalink_structure && ! $using_index_permalinks ) {
 		if ( $iis7_permalinks ) {
 			if ( ! $writable ) {
 				$message = sprintf(
@@ -214,25 +214,25 @@ if ( $structure_updated ) {
 		}
 	}
 
-	if ( ! get_settings_errors() ) {
-		add_settings_error( 'general', 'settings_updated', $message, 'success' );
+	if ( ! WP_Admin_Template_Functions::get_settings_errors() ) {
+		WP_Admin_Template_Functions::add_settings_error( 'general', 'settings_updated', $message, 'success' );
 	}
 
-	set_transient( 'settings_errors', get_settings_errors(), 30 ); // 30 seconds.
+	WP_Option_Functions::set_transient( 'settings_errors', WP_Admin_Template_Functions::get_settings_errors(), 30 ); // 30 seconds.
 
-	wp_redirect( admin_url( 'options-permalink.php?settings-updated=true' ) );
+	wp_redirect( WP_Link_Template_Functions::admin_url( 'options-permalink.php?settings-updated=true' ) );
 	exit;
 }
 
-flush_rewrite_rules();
+WP_Rewrite_Functions::flush_rewrite_rules();
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 ?>
 <div class="wrap">
-<h1><?php echo esc_html( $title ); ?></h1>
+<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 <form name="form" action="options-permalink.php" method="post">
-<?php wp_nonce_field( 'update-permalink' ); ?>
+<?php WP_Functions_Functions::wp_nonce_field( 'update-permalink' ); ?>
 
 <p>
 <?php
@@ -245,7 +245,7 @@ printf(
 </p>
 
 <?php
-if ( is_multisite() && ! is_subdomain_install() && is_main_site()
+if ( WP_Load_Functions::is_multisite() && ! WP_MS_Load_Functions::is_subdomain_install() && WP_Functions_Functions::is_main_site()
 	&& str_starts_with( $permalink_structure, '/blog/' )
 ) {
 	$permalink_structure = preg_replace( '|^/?blog|', '', $permalink_structure );
@@ -254,14 +254,14 @@ if ( is_multisite() && ! is_subdomain_install() && is_main_site()
 	$random_base         = preg_replace( '|^/?blog|', '', $random_base ) ?? '';
 }
 
-$url_base = home_url( $blog_prefix . $index_php_prefix );
+$url_base = WP_Link_Template_Functions::home_url( $blog_prefix . $index_php_prefix );
 
 $default_structures = array(
 	array(
 		'id'      => 'plain',
 		'label'   => __( 'Plain' ),
 		'value'   => '',
-		'example' => home_url( '/?p=123' ),
+		'example' => WP_Link_Template_Functions::home_url( '/?p=123' ),
 	),
 	array(
 		'id'      => 'day-name',
@@ -289,7 +289,7 @@ $default_structures = array(
 	),
 );
 
-$default_structure_values = wp_list_pluck( $default_structures, 'value' );
+$default_structure_values = WP_Functions_Functions::wp_list_pluck( $default_structures, 'value' );
 
 $available_tags = array(
 	/* translators: %s: Permalink structure tag. */
@@ -350,18 +350,18 @@ printf(
 			<legend class="screen-reader-text"><?php echo $permalink_structure_title; ?></legend>
 			<?php foreach ( $default_structures as $input ) : ?>
 			<div class="row">
-				<input id="permalink-input-<?php echo esc_attr( $input['id'] ); ?>"
-					name="selection" aria-describedby="permalink-<?php echo esc_attr( $input['id'] ); ?>"
-					type="radio" value="<?php echo esc_attr( $input['value'] ); ?>"
-					<?php checked( $input['value'], $permalink_structure ); ?>
+				<input id="permalink-input-<?php echo WP_Formatting_Functions::esc_attr( $input['id'] ); ?>"
+					name="selection" aria-describedby="permalink-<?php echo WP_Formatting_Functions::esc_attr( $input['id'] ); ?>"
+					type="radio" value="<?php echo WP_Formatting_Functions::esc_attr( $input['value'] ); ?>"
+					<?php WP_General_Template_Functions::checked( $input['value'], $permalink_structure ); ?>
 				/>
 				<div>
-					<label for="permalink-input-<?php echo esc_attr( $input['id'] ); ?>">
-						<?php echo esc_html( $input['label'] ); ?>
+					<label for="permalink-input-<?php echo WP_Formatting_Functions::esc_attr( $input['id'] ); ?>">
+						<?php echo WP_Formatting_Functions::esc_html( $input['label'] ); ?>
 					</label>
 					<p>
-						<code id="permalink-<?php echo esc_attr( $input['id'] ); ?>">
-							<?php echo esc_html( $input['example'] ); ?>
+						<code id="permalink-<?php echo WP_Formatting_Functions::esc_attr( $input['id'] ); ?>">
+							<?php echo WP_Formatting_Functions::esc_html( $input['example'] ); ?>
 						</code>
 					</p>
 				</div>
@@ -371,7 +371,7 @@ printf(
 			<div class="row">
 				<input id="custom_selection"
 					name="selection" type="radio" value="custom"
-					<?php checked( ! in_array( $permalink_structure, $default_structure_values, true ) ); ?>
+					<?php WP_General_Template_Functions::checked( ! in_array( $permalink_structure, $default_structure_values, true ) ); ?>
 				/>
 				<div>
 					<label for="custom_selection"><?php _e( 'Custom Structure' ); ?></label>
@@ -383,9 +383,9 @@ printf(
 							?>
 						</label>
 						<span class="code">
-							<code id="permalink-custom"><?php echo esc_url( $url_base ); ?></code>
+							<code id="permalink-custom"><?php echo WP_Formatting_Functions::esc_url( $url_base ); ?></code>
 							<input name="permalink_structure" id="permalink_structure"
-								type="text" value="<?php echo esc_attr( $permalink_structure ); ?>"
+								type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $permalink_structure ); ?>"
 								aria-describedby="permalink-custom" class="regular-text code"
 							/>
 						</span>
@@ -401,11 +401,11 @@ printf(
 								<li>
 									<button type="button"
 										class="button button-secondary"
-										aria-label="<?php echo esc_attr( sprintf( $explanation, $tag ) ); ?>"
-										data-added="<?php echo esc_attr( sprintf( $tag_added, $tag ) ); ?>"
-										data-removed="<?php echo esc_attr( sprintf( $tag_removed, $tag ) ); ?>"
-										data-used="<?php echo esc_attr( sprintf( $tag_already_used, $tag ) ); ?>">
-										<?php echo '%' . esc_html( $tag ) . '%'; ?>
+										aria-label="<?php echo WP_Formatting_Functions::esc_attr( sprintf( $explanation, $tag ) ); ?>"
+										data-added="<?php echo WP_Formatting_Functions::esc_attr( sprintf( $tag_added, $tag ) ); ?>"
+										data-removed="<?php echo WP_Formatting_Functions::esc_attr( sprintf( $tag_removed, $tag ) ); ?>"
+										data-used="<?php echo WP_Formatting_Functions::esc_attr( sprintf( $tag_already_used, $tag ) ); ?>">
+										<?php echo '%' . WP_Formatting_Functions::esc_html( $tag ) . '%'; ?>
 									</button>
 								</li>
 							<?php endforeach; ?>
@@ -442,13 +442,13 @@ printf(
 		<td>
 		<?php if ( '' === $blog_prefix ) : ?>
 			<input name="category_base" id="category_base" type="text"
-				value="<?php echo esc_attr( $category_base ); ?>" class="regular-text code"
+				value="<?php echo WP_Formatting_Functions::esc_attr( $category_base ); ?>" class="regular-text code"
 			/>
 		<?php else : ?>
 			<span class="code permalink-structure-has-blog-prefix">
 				<code class="no-break"><?php echo $blog_prefix; ?></code>
 				<input name="category_base" id="category_base" type="text"
-					value="<?php echo esc_attr( $category_base ); ?>" class="regular-text code"
+					value="<?php echo WP_Formatting_Functions::esc_attr( $category_base ); ?>" class="regular-text code"
 				/>
 			</span>
 		<?php endif; ?>
@@ -461,19 +461,19 @@ printf(
 		<td>
 		<?php if ( '' === $blog_prefix ) : ?>
 			<input name="tag_base" id="tag_base" type="text"
-				value="<?php echo esc_attr( $tag_base ); ?>" class="regular-text code"
+				value="<?php echo WP_Formatting_Functions::esc_attr( $tag_base ); ?>" class="regular-text code"
 			/>
 		<?php else : ?>
 			<span class="code permalink-structure-has-blog-prefix">
 				<code class="no-break"><?php echo $blog_prefix; ?></code>
 				<input name="tag_base" id="tag_base" type="text"
-					value="<?php echo esc_attr( $tag_base ); ?>" class="regular-text code"
+					value="<?php echo WP_Formatting_Functions::esc_attr( $tag_base ); ?>" class="regular-text code"
 				/>
 			</span>
 		<?php endif; ?>
 		</td>
 	</tr>
-	<?php if ( wp_is_random_content_redirect_enabled() ) : ?>
+	<?php if ( WP_Query_Functions::wp_is_random_content_redirect_enabled() ) : ?>
 	<tr>
 		<th>
 			<label for="wp_random_base">
@@ -483,28 +483,28 @@ printf(
 		<td>
 		<?php if ( '' === $blog_prefix ) : ?>
 			<input name="wp_random_base" id="wp_random_base" type="text"
-				value="<?php echo esc_attr( $random_base ); ?>" class="regular-text code"
+				value="<?php echo WP_Formatting_Functions::esc_attr( $random_base ); ?>" class="regular-text code"
 			/>
 		<?php else : ?>
 			<span class="code permalink-structure-has-blog-prefix">
 				<code class="no-break"><?php echo $blog_prefix; ?></code>
 				<input name="wp_random_base" id="wp_random_base" type="text"
-					value="<?php echo esc_attr( $random_base ); ?>" class="regular-text code"
+					value="<?php echo WP_Formatting_Functions::esc_attr( $random_base ); ?>" class="regular-text code"
 				/>
 			</span>
 		<?php endif; ?>
 		</td>
 	</tr>
 	<?php endif; ?>
-	<?php do_settings_fields( 'permalink', 'optional' ); ?>
+	<?php WP_Admin_Template_Functions::do_settings_fields( 'permalink', 'optional' ); ?>
 </table>
 
-<?php do_settings_sections( 'permalink' ); ?>
+<?php WP_Admin_Template_Functions::do_settings_sections( 'permalink' ); ?>
 
-<?php submit_button(); ?>
+<?php WP_Admin_Template_Functions::submit_button(); ?>
 </form>
 
-<?php if ( ! is_multisite() ) : ?>
+<?php if ( ! WP_Load_Functions::is_multisite() ) : ?>
 	<?php
 	if ( $iis7_permalinks ) :
 		if ( isset( $_POST['submit'] ) && $permalink_structure && ! $using_index_permalinks && ! $writable ) :
@@ -524,13 +524,13 @@ printf(
 				?>
 				</p>
 				<form action="options-permalink.php" method="post">
-					<?php wp_nonce_field( 'update-permalink' ); ?>
+					<?php WP_Functions_Functions::wp_nonce_field( 'update-permalink' ); ?>
 					<p>
 						<label for="rules"><?php _e( 'Rewrite rules:' ); ?></label><br />
 						<textarea rows="9" class="large-text readonly"
 							name="rules" id="rules" readonly="readonly"
 							aria-describedby="iis-description-a"
-						><?php echo esc_textarea( $wp_rewrite->iis7_url_rewrite_rules() ); ?></textarea>
+						><?php echo WP_Formatting_Functions::esc_textarea( $wp_rewrite->iis7_url_rewrite_rules() ); ?></textarea>
 					</p>
 				</form>
 				<p>
@@ -556,13 +556,13 @@ printf(
 				?>
 				</p>
 				<form action="options-permalink.php" method="post">
-					<?php wp_nonce_field( 'update-permalink' ); ?>
+					<?php WP_Functions_Functions::wp_nonce_field( 'update-permalink' ); ?>
 					<p>
 						<label for="rules"><?php _e( 'Rewrite rules:' ); ?></label><br />
 						<textarea rows="18" class="large-text readonly"
 							name="rules" id="rules" readonly="readonly"
 							aria-describedby="iis-description-b"
-						><?php echo esc_textarea( $wp_rewrite->iis7_url_rewrite_rules( true ) ); ?></textarea>
+						><?php echo WP_Formatting_Functions::esc_textarea( $wp_rewrite->iis7_url_rewrite_rules( true ) ); ?></textarea>
 					</p>
 				</form>
 				<p>
@@ -591,13 +591,13 @@ printf(
 			?>
 			</p>
 			<form action="options-permalink.php" method="post">
-				<?php wp_nonce_field( 'update-permalink' ); ?>
+				<?php WP_Functions_Functions::wp_nonce_field( 'update-permalink' ); ?>
 				<p>
 					<label for="rules"><?php _e( 'Rewrite rules:' ); ?></label><br />
 					<textarea rows="8" class="large-text readonly"
 						name="rules" id="rules" readonly="readonly"
 						aria-describedby="htaccess-description"
-					><?php echo esc_textarea( $wp_rewrite->mod_rewrite_rules() ); ?></textarea>
+					><?php echo WP_Formatting_Functions::esc_textarea( $wp_rewrite->mod_rewrite_rules() ); ?></textarea>
 				</p>
 			</form>
 		<?php endif; // End if ! $writable && $htaccess_update_required. ?>

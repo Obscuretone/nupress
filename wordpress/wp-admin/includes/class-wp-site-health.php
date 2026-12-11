@@ -48,12 +48,12 @@ class WP_Site_Health {
 			$this->timeout_missed_cron = - 1 * HOUR_IN_SECONDS;
 		}
 
-		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
+		WP_Plugin_Functions::add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
 
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
-		add_action( 'wp_site_health_scheduled_check', array( $this, 'wp_cron_scheduled_check' ) );
+		WP_Plugin_Functions::add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
+		WP_Plugin_Functions::add_action( 'wp_site_health_scheduled_check', array( $this, 'wp_cron_scheduled_check' ) );
 
-		add_action( 'site_health_tab_content', array( $this, 'show_site_health_tab' ) );
+		WP_Plugin_Functions::add_action( 'site_health_tab_content', array( $this, 'show_site_health_tab' ) );
 	}
 
 	/**
@@ -88,7 +88,7 @@ class WP_Site_Health {
 	 * @since 5.2.0
 	 */
 	public function enqueue_scripts() {
-		$screen = get_current_screen();
+		$screen = WP_Admin_Screen_Functions::get_current_screen();
 		if ( 'site-health' !== $screen->id && 'dashboard' !== $screen->id ) {
 			return;
 		}
@@ -110,7 +110,7 @@ class WP_Site_Health {
 			),
 		);
 
-		$issue_counts = get_transient( 'health-check-site-status-result' );
+		$issue_counts = WP_Option_Functions::get_transient( 'health-check-site-status-result' );
 
 		if ( false !== $issue_counts ) {
 			$issue_counts = json_decode( $issue_counts );
@@ -156,7 +156,7 @@ class WP_Site_Health {
 			}
 		}
 
-		wp_localize_script( 'site-health', 'SiteHealth', $health_check_js_variables );
+		WP_Functions_Wp_Scripts_Functions::wp_localize_script( 'site-health', 'SiteHealth', $health_check_js_variables );
 	}
 
 	/**
@@ -240,11 +240,11 @@ class WP_Site_Health {
 	 * @since 5.2.0
 	 */
 	public function check_wp_version_check_exists() {
-		if ( ! is_admin() || ! is_user_logged_in() || ! current_user_can( 'update_core' ) || ! isset( $_GET['health-check-test-wp_version_check'] ) ) {
+		if ( ! WP_Load_Functions::is_admin() || ! is_user_logged_in() || ! WP_Capabilities_Functions::current_user_can( 'update_core' ) || ! isset( $_GET['health-check-test-wp_version_check'] ) ) {
 			return;
 		}
 
-		echo ( has_filter( 'wp_version_check', 'wp_version_check' ) ? 'yes' : 'no' );
+		echo ( WP_Plugin_Functions::has_filter( 'wp_version_check', 'wp_version_check' ) ? 'yes' : 'no' );
 
 		die();
 	}
@@ -272,8 +272,8 @@ class WP_Site_Health {
 			'test'        => 'wordpress_version',
 		);
 
-		$core_current_version = wp_get_wp_version();
-		$core_updates         = get_core_updates();
+		$core_current_version = WP_Functions_Functions::wp_get_wp_version();
+		$core_updates         = WP_Admin_Update_Functions::get_core_updates();
 
 		if ( ! is_array( $core_updates ) ) {
 			$result['status'] = 'recommended';
@@ -291,7 +291,7 @@ class WP_Site_Health {
 
 			$result['actions'] = sprintf(
 				'<a href="%s">%s</a>',
-				esc_url( admin_url( 'update-core.php?force-check=1' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'update-core.php?force-check=1' ) ),
 				__( 'Check for updates manually' )
 			);
 		} else {
@@ -311,7 +311,7 @@ class WP_Site_Health {
 
 					$result['actions'] = sprintf(
 						'<a href="%s">%s</a>',
-						esc_url( admin_url( 'update-core.php' ) ),
+						WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'update-core.php' ) ),
 						__( 'Install the latest version of WordPress' )
 					);
 
@@ -374,14 +374,14 @@ class WP_Site_Health {
 			),
 			'actions'     => sprintf(
 				'<p><a href="%s">%s</a></p>',
-				esc_url( admin_url( 'plugins.php' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'plugins.php' ) ),
 				__( 'Manage your plugins' )
 			),
 			'test'        => 'plugin_version',
 		);
 
-		$plugins        = get_plugins();
-		$plugin_updates = get_plugin_updates();
+		$plugins        = WP_Admin_Plugin_Functions::get_plugins();
+		$plugin_updates = WP_Admin_Update_Functions::get_plugin_updates();
 
 		$plugins_active      = 0;
 		$plugins_total       = 0;
@@ -391,7 +391,7 @@ class WP_Site_Health {
 		foreach ( $plugins as $plugin_path => $plugin ) {
 			++$plugins_total;
 
-			if ( is_plugin_active( $plugin_path ) ) {
+			if ( WP_Admin_Plugin_Functions::is_plugin_active( $plugin_path ) ) {
 				++$plugins_active;
 			}
 
@@ -421,7 +421,7 @@ class WP_Site_Health {
 
 			$result['actions'] .= sprintf(
 				'<p><a href="%s">%s</a></p>',
-				esc_url( network_admin_url( 'plugins.php?plugin_status=upgrade' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'plugins.php?plugin_status=upgrade' ) ),
 				__( 'Update your plugins' )
 			);
 		} else {
@@ -452,7 +452,7 @@ class WP_Site_Health {
 		}
 
 		// Check if there are inactive plugins.
-		if ( $plugins_total > $plugins_active && ! is_multisite() ) {
+		if ( $plugins_total > $plugins_active && ! WP_Load_Functions::is_multisite() ) {
 			$unused_plugins = $plugins_total - $plugins_active;
 
 			$result['status'] = 'recommended';
@@ -475,7 +475,7 @@ class WP_Site_Health {
 
 			$result['actions'] .= sprintf(
 				'<p><a href="%s">%s</a></p>',
-				esc_url( admin_url( 'plugins.php?plugin_status=inactive' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'plugins.php?plugin_status=inactive' ) ),
 				__( 'Manage inactive plugins' )
 			);
 		}
@@ -508,13 +508,13 @@ class WP_Site_Health {
 			),
 			'actions'     => sprintf(
 				'<p><a href="%s">%s</a></p>',
-				esc_url( admin_url( 'themes.php' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'themes.php' ) ),
 				__( 'Manage your themes' )
 			),
 			'test'        => 'theme_version',
 		);
 
-		$theme_updates = get_theme_updates();
+		$theme_updates = WP_Admin_Update_Functions::get_theme_updates();
 
 		$themes_total        = 0;
 		$themes_need_updates = 0;
@@ -528,11 +528,11 @@ class WP_Site_Health {
 		$using_default_theme = false;
 
 		// Populate a list of all themes available in the install.
-		$all_themes   = wp_get_themes();
-		$active_theme = wp_get_theme();
+		$all_themes   = WP_Theme_Functions::wp_get_themes();
+		$active_theme = WP_Theme_Functions::wp_get_theme();
 
 		// If WP_DEFAULT_THEME doesn't exist, fall back to the latest core default theme.
-		$default_theme = wp_get_theme( WP_DEFAULT_THEME );
+		$default_theme = WP_Theme_Functions::wp_get_theme( WP_DEFAULT_THEME );
 		if ( ! $default_theme->exists() ) {
 			$default_theme = WP_Theme::get_core_default_theme();
 		}
@@ -543,7 +543,7 @@ class WP_Site_Health {
 			if (
 				$active_theme->get_stylesheet() === $default_theme->get_stylesheet()
 			||
-				is_child_theme() && $active_theme->get_template() === $default_theme->get_template()
+				WP_Theme_Functions::is_child_theme() && $active_theme->get_template() === $default_theme->get_template()
 			) {
 				$using_default_theme = true;
 			}
@@ -558,7 +558,7 @@ class WP_Site_Health {
 		}
 
 		// If this is a child theme, increase the allowed theme count by one, to account for the parent.
-		if ( is_child_theme() ) {
+		if ( WP_Theme_Functions::is_child_theme() ) {
 			++$allowed_theme_count;
 		}
 
@@ -618,7 +618,7 @@ class WP_Site_Health {
 			}
 		}
 
-		if ( $has_unused_themes && ! is_multisite() ) {
+		if ( $has_unused_themes && ! WP_Load_Functions::is_multisite() ) {
 
 			// This is a child theme, so we want to be a bit more explicit in our messages.
 			if ( $active_theme->parent() ) {
@@ -731,7 +731,7 @@ class WP_Site_Health {
 	 * @return array The test results.
 	 */
 	public function get_test_php_version() {
-		$response = wp_check_php_version();
+		$response = WP_Admin_Misc_Functions::wp_check_php_version();
 
 		$result = array(
 			'label'       => sprintf(
@@ -750,7 +750,7 @@ class WP_Site_Health {
 			),
 			'actions'     => sprintf(
 				'<p><a href="%s" target="_blank">%s<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
-				esc_url( wp_get_update_php_url() ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() ),
 				__( 'Learn more about updating PHP' ),
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
@@ -922,7 +922,7 @@ class WP_Site_Health {
 					/* translators: 1: Link to the hosting group page about recommended PHP modules. 2: Additional link attributes. 3: Accessibility text. */
 					__( 'The WordPress Hosting Team maintains a list of those modules, both recommended and required, in <a href="%1$s" %2$s>the team handbook%3$s</a>.' ),
 					/* translators: Localized team handbook, if one exists. */
-					esc_url( __( 'https://make.wordpress.org/hosting/handbook/handbook/server-environment/#php-extensions' ) ),
+					WP_Formatting_Functions::esc_url( __( 'https://make.wordpress.org/hosting/handbook/handbook/server-environment/#php-extensions' ) ),
 					'target="_blank"',
 					sprintf(
 						'<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span>',
@@ -1252,7 +1252,7 @@ class WP_Site_Health {
 			'actions'     => sprintf(
 				'<p><a href="%s" target="_blank">%s<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
 				/* translators: Localized version of WordPress requirements if one exists. */
-				esc_url( __( 'https://wordpress.org/about/requirements/' ) ),
+				WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/about/requirements/' ) ),
 				__( 'Learn more about what WordPress requires to run.' ),
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
@@ -1298,7 +1298,7 @@ class WP_Site_Health {
 		if ( $db_dropin ) {
 			$result['description'] .= sprintf(
 				'<p>%s</p>',
-				wp_kses(
+				WP_Kses_Functions::wp_kses(
 					sprintf(
 						/* translators: 1: The name of the drop-in. 2: The name of the database engine. */
 						__( 'You are using a %1$s drop-in which might mean that a %2$s database is not being used.' ),
@@ -1338,13 +1338,13 @@ class WP_Site_Health {
 			'test'        => 'dotorg_communication',
 		);
 
-		$wp_dotorg = wp_remote_get(
+		$wp_dotorg = WP_HTTP_Functions::wp_remote_get(
 			'https://api.wordpress.org',
 			array(
 				'timeout' => 10,
 			)
 		);
-		if ( ! is_wp_error( $wp_dotorg ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $wp_dotorg ) ) {
 			$result['status'] = 'good';
 		} else {
 			$result['status'] = 'critical';
@@ -1369,7 +1369,7 @@ class WP_Site_Health {
 			$result['actions'] = sprintf(
 				'<p><a href="%s" target="_blank">%s<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
 				/* translators: Localized Support reference. */
-				esc_url( __( 'https://wordpress.org/support/forums/' ) ),
+				WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/support/forums/' ) ),
 				__( 'Get help resolving this issue.' ),
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
@@ -1407,7 +1407,7 @@ class WP_Site_Health {
 			'actions'     => sprintf(
 				'<p><a href="%s" target="_blank">%s<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
 				/* translators: Documentation explaining debugging in WordPress. */
-				esc_url( __( 'https://developer.wordpress.org/advanced-administration/debug/debug-wordpress/' ) ),
+				WP_Formatting_Functions::esc_url( __( 'https://developer.wordpress.org/advanced-administration/debug/debug-wordpress/' ) ),
 				__( 'Learn more about debugging in WordPress.' ),
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
@@ -1471,9 +1471,9 @@ class WP_Site_Health {
 		/*
 		 * Check HTTPS detection results.
 		 */
-		$errors = wp_get_https_detection_errors();
+		$errors = WP_HTTPS_Detection_Functions::wp_get_https_detection_errors();
 
-		$default_update_url = wp_get_default_update_https_url();
+		$default_update_url = WP_Functions_Functions::wp_get_default_update_https_url();
 
 		$result = array(
 			'label'       => __( 'Your website is using an active HTTPS connection' ),
@@ -1488,7 +1488,7 @@ class WP_Site_Health {
 			),
 			'actions'     => sprintf(
 				'<p><a href="%s" target="_blank">%s<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
-				esc_url( $default_update_url ),
+				WP_Formatting_Functions::esc_url( $default_update_url ),
 				__( 'Learn more about why you should use HTTPS' ),
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
@@ -1496,7 +1496,7 @@ class WP_Site_Health {
 			'test'        => 'https_status',
 		);
 
-		if ( ! wp_is_using_https() ) {
+		if ( ! WP_HTTPS_Detection_Functions::wp_is_using_https() ) {
 			/*
 			 * If the website is not using HTTPS, provide more information
 			 * about whether it is supported and how it can be enabled.
@@ -1504,14 +1504,14 @@ class WP_Site_Health {
 			$result['status'] = 'recommended';
 			$result['label']  = __( 'Your website does not use HTTPS' );
 
-			if ( wp_is_site_url_using_https() ) {
-				if ( is_ssl() ) {
+			if ( WP_HTTPS_Detection_Functions::wp_is_site_url_using_https() ) {
+				if ( WP_Load_Functions::is_ssl() ) {
 					$result['description'] = sprintf(
 						'<p>%s</p>',
 						sprintf(
 							/* translators: %s: URL to Settings > General > Site Address. */
 							__( 'You are accessing this website using HTTPS, but your <a href="%s">Site Address</a> is not set up to use HTTPS by default.' ),
-							esc_url( admin_url( 'options-general.php' ) . '#home' )
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#home' )
 						)
 					);
 				} else {
@@ -1520,19 +1520,19 @@ class WP_Site_Health {
 						sprintf(
 							/* translators: %s: URL to Settings > General > Site Address. */
 							__( 'Your <a href="%s">Site Address</a> is not set up to use HTTPS.' ),
-							esc_url( admin_url( 'options-general.php' ) . '#home' )
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#home' )
 						)
 					);
 				}
 			} else {
-				if ( is_ssl() ) {
+				if ( WP_Load_Functions::is_ssl() ) {
 					$result['description'] = sprintf(
 						'<p>%s</p>',
 						sprintf(
 							/* translators: 1: URL to Settings > General > WordPress Address, 2: URL to Settings > General > Site Address. */
 							__( 'You are accessing this website using HTTPS, but your <a href="%1$s">WordPress Address</a> and <a href="%2$s">Site Address</a> are not set up to use HTTPS by default.' ),
-							esc_url( admin_url( 'options-general.php' ) . '#siteurl' ),
-							esc_url( admin_url( 'options-general.php' ) . '#home' )
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#siteurl' ),
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#home' )
 						)
 					);
 				} else {
@@ -1541,14 +1541,14 @@ class WP_Site_Health {
 						sprintf(
 							/* translators: 1: URL to Settings > General > WordPress Address, 2: URL to Settings > General > Site Address. */
 							__( 'Your <a href="%1$s">WordPress Address</a> and <a href="%2$s">Site Address</a> are not set up to use HTTPS.' ),
-							esc_url( admin_url( 'options-general.php' ) . '#siteurl' ),
-							esc_url( admin_url( 'options-general.php' ) . '#home' )
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#siteurl' ),
+							WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) . '#home' )
 						)
 					);
 				}
 			}
 
-			if ( wp_is_https_supported() ) {
+			if ( WP_HTTPS_Detection_Functions::wp_is_https_supported() ) {
 				$result['description'] .= sprintf(
 					'<p>%s</p>',
 					__( 'HTTPS is already supported for your website.' )
@@ -1565,14 +1565,14 @@ class WP_Site_Health {
 							'<code>WP_SITEURL</code>'
 						)
 					);
-				} elseif ( current_user_can( 'update_https' ) ) {
-					$default_direct_update_url = add_query_arg( 'action', 'update_https', wp_nonce_url( admin_url( 'site-health.php' ), 'wp_update_https' ) );
-					$direct_update_url         = wp_get_direct_update_https_url();
+				} elseif ( WP_Capabilities_Functions::current_user_can( 'update_https' ) ) {
+					$default_direct_update_url = WP_Functions_Functions::add_query_arg( 'action', 'update_https', WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'site-health.php' ), 'wp_update_https' ) );
+					$direct_update_url         = WP_Functions_Functions::wp_get_direct_update_https_url();
 
 					if ( ! empty( $direct_update_url ) ) {
 						$result['actions'] = sprintf(
 							'<p class="button-container"><a class="button button-primary" href="%1$s" target="_blank">%2$s<span class="screen-reader-text"> %3$s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
-							esc_url( $direct_update_url ),
+							WP_Formatting_Functions::esc_url( $direct_update_url ),
 							__( 'Update your site to use HTTPS' ),
 							/* translators: Hidden accessibility text. */
 							__( '(opens in a new tab)' )
@@ -1580,18 +1580,18 @@ class WP_Site_Health {
 					} else {
 						$result['actions'] = sprintf(
 							'<p class="button-container"><a class="button button-primary" href="%1$s">%2$s</a></p>',
-							esc_url( $default_direct_update_url ),
+							WP_Formatting_Functions::esc_url( $default_direct_update_url ),
 							__( 'Update your site to use HTTPS' )
 						);
 					}
 				}
 			} else {
 				// If host-specific "Update HTTPS" URL is provided, include a link.
-				$update_url = wp_get_update_https_url();
+				$update_url = WP_Functions_Functions::wp_get_update_https_url();
 				if ( $update_url !== $default_update_url ) {
 					$result['description'] .= sprintf(
 						'<p><a href="%s" target="_blank">%s<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
-						esc_url( $update_url ),
+						WP_Formatting_Functions::esc_url( $update_url ),
 						__( 'Talk to your web host about supporting HTTPS for your website.' ),
 						/* translators: Hidden accessibility text. */
 						__( '(opens in a new tab)' )
@@ -1631,7 +1631,7 @@ class WP_Site_Health {
 			'test'        => 'ssl_support',
 		);
 
-		$supports_https = wp_http_supports( array( 'ssl' ) );
+		$supports_https = WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) );
 
 		if ( $supports_https ) {
 			$result['status'] = 'good';
@@ -1679,7 +1679,7 @@ class WP_Site_Health {
 
 		$this->wp_schedule_test_init();
 
-		if ( is_wp_error( $this->has_missed_cron() ) ) {
+		if ( WP_Load_Functions::is_wp_error( $this->has_missed_cron() ) ) {
 			$result['status'] = 'critical';
 
 			$result['label'] = __( 'It was not possible to check your scheduled events' );
@@ -1787,7 +1787,7 @@ class WP_Site_Health {
 
 			$output .= sprintf(
 				'<li><span class="dashicons %s"><span class="screen-reader-text">%s</span></span> %s</li>',
-				esc_attr( $test->severity ),
+				WP_Formatting_Functions::esc_attr( $test->severity ),
 				$severity_string,
 				$test->description
 			);
@@ -1861,7 +1861,7 @@ class WP_Site_Health {
 			'description' => sprintf(
 				/* translators: %s: Available disk space in MB or GB. */
 				'<p>' . __( '%s available disk space was detected, update routines can be performed safely.' ) . '</p>',
-				size_format( $available_space )
+				WP_Functions_Functions::size_format( $available_space )
 			),
 			'actions'     => '',
 			'test'        => 'available_updates_disk_space',
@@ -1874,14 +1874,14 @@ class WP_Site_Health {
 			$result['description'] = sprintf(
 				/* translators: %s: Available disk space in MB or GB. */
 				__( 'Available disk space is critically low, less than %s available. Proceed with caution, updates may fail.' ),
-				size_format( 20 * MB_IN_BYTES )
+				WP_Functions_Functions::size_format( 20 * MB_IN_BYTES )
 			);
 			$result['status'] = 'critical';
 		} elseif ( $available_space < 100 * MB_IN_BYTES ) {
 			$result['description'] = sprintf(
 				/* translators: %s: Available disk space in MB or GB. */
 				__( 'Available disk space is low, less than %s available.' ),
-				size_format( 100 * MB_IN_BYTES )
+				WP_Functions_Functions::size_format( 100 * MB_IN_BYTES )
 			);
 			$result['status'] = 'recommended';
 		}
@@ -1897,8 +1897,8 @@ class WP_Site_Health {
 	 * @return array The test results.
 	 */
 	public function get_test_insecure_registration() {
-		$users_can_register = get_option( 'users_can_register' );
-		$default_role       = get_option( 'default_role' );
+		$users_can_register = WP_Option_Functions::get_option( 'users_can_register' );
+		$default_role       = WP_Option_Functions::get_option( 'default_role' );
 
 		$result = array(
 			'label'       => __( 'New users are not given a privileged role' ),
@@ -1918,7 +1918,7 @@ class WP_Site_Health {
 			$result['status']      = 'critical';
 			$result['actions']     = sprintf(
 				'<p><a href="%s">%s</a></p>',
-				esc_url( admin_url( 'options-general.php' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-general.php' ) ),
 				__( 'Change these settings' )
 			);
 		}
@@ -1959,10 +1959,10 @@ class WP_Site_Health {
 		}
 
 		ob_start();
-		$credentials = request_filesystem_credentials( '' );
+		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( '' );
 		ob_end_clean();
 
-		if ( false === $credentials || ! WP_Filesystem( $credentials ) ) {
+		if ( false === $credentials || ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
 			$result['status']      = 'recommended';
 			$result['label']       = __( 'Could not access filesystem' );
 			$result['description'] = __( 'Unable to connect to the filesystem. Please confirm your credentials.' );
@@ -2204,7 +2204,7 @@ class WP_Site_Health {
 			'test'        => 'rest_availability',
 		);
 
-		$cookies = wp_unslash( $_COOKIE );
+		$cookies = WP_Formatting_Functions::wp_unslash( $_COOKIE );
 		$timeout = 10; // 10 seconds.
 		$headers = array(
 			'Cache-Control' => 'no-cache',
@@ -2212,13 +2212,13 @@ class WP_Site_Health {
 		);
 		// Include Basic auth in loopback requests.
 		if ( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) ) {
-			$headers['Authorization'] = 'Basic ' . base64_encode( wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
+			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
 		}
 
-		$url = rest_url( 'wp/v2/types/post' );
+		$url = WP_REST_Api_Functions::rest_url( 'wp/v2/types/post' );
 
 		// The context for this is editing with the new block editor.
-		$url = add_query_arg(
+		$url = WP_Functions_Functions::add_query_arg(
 			array(
 				'context' => 'edit',
 			),
@@ -2228,9 +2228,9 @@ class WP_Site_Health {
 		/** This filter is documented in wp-includes/class-wp-http-streams.php */
 		$sslverify = apply_filters( 'https_local_ssl_verify', false, $url );
 
-		$r = wp_remote_get( $url, compact( 'cookies', 'headers', 'timeout', 'sslverify' ) );
+		$r = WP_HTTP_Functions::wp_remote_get( $url, compact( 'cookies', 'headers', 'timeout', 'sslverify' ) );
 
-		if ( is_wp_error( $r ) ) {
+		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			$result['status'] = 'critical';
 
 			$result['label'] = __( 'The REST API encountered an error' );
@@ -2250,7 +2250,7 @@ class WP_Site_Health {
 					$r->get_error_message()
 				)
 			);
-		} elseif ( 200 !== wp_remote_retrieve_response_code( $r ) ) {
+		} elseif ( 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $r ) ) {
 			$result['status'] = 'recommended';
 
 			$result['label'] = __( 'The REST API encountered an unexpected result' );
@@ -2266,12 +2266,12 @@ class WP_Site_Health {
 				sprintf(
 					// translators: 1: The WordPress error code. 2: The HTTP status code error message.
 					__( 'REST API Response: (%1$s) %2$s' ),
-					wp_remote_retrieve_response_code( $r ),
-					wp_remote_retrieve_response_message( $r )
+					WP_HTTP_Functions::wp_remote_retrieve_response_code( $r ),
+					WP_HTTP_Functions::wp_remote_retrieve_response_message( $r )
 				)
 			);
 		} else {
-			$json = json_decode( wp_remote_retrieve_body( $r ), true );
+			$json = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $r ), true );
 
 			if ( false !== $json && ! isset( $json['capabilities'] ) ) {
 				$result['status'] = 'recommended';
@@ -2337,7 +2337,7 @@ class WP_Site_Health {
 		$post_max_size       = ini_get( 'post_max_size' );
 		$upload_max_filesize = ini_get( 'upload_max_filesize' );
 
-		if ( wp_convert_hr_to_bytes( $post_max_size ) < wp_convert_hr_to_bytes( $upload_max_filesize ) ) {
+		if ( WP_Load_Functions::wp_convert_hr_to_bytes( $post_max_size ) < WP_Load_Functions::wp_convert_hr_to_bytes( $upload_max_filesize ) ) {
 			$result['label'] = sprintf(
 				/* translators: 1: post_max_size, 2: upload_max_filesize */
 				__( 'The "%1$s" value is smaller than "%2$s"' ),
@@ -2346,7 +2346,7 @@ class WP_Site_Health {
 			);
 			$result['status'] = 'recommended';
 
-			if ( 0 === wp_convert_hr_to_bytes( $post_max_size ) ) {
+			if ( 0 === WP_Load_Functions::wp_convert_hr_to_bytes( $post_max_size ) ) {
 				$result['description'] = sprintf(
 					'<p>%s</p>',
 					sprintf(
@@ -2415,10 +2415,10 @@ class WP_Site_Health {
 			WP_Admin_Misc_Functions::register_legacy_functions();
 		}
 
-		if ( got_mod_rewrite() ) {
+		if ( WP_Admin_Misc_Functions::got_mod_rewrite() ) {
 			$result['actions'] .= sprintf(
 				'<p><a href="%s">%s</a></p>',
-				esc_url( admin_url( 'options-permalink.php' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-permalink.php' ) ),
 				__( 'Flush permalinks' )
 			);
 		} else {
@@ -2451,7 +2451,7 @@ class WP_Site_Health {
 				'label' => __( 'Performance' ),
 				'color' => 'blue',
 			),
-			'description' => wp_kses_post( $description ),
+			'description' => WP_Kses_Functions::wp_kses_post( $description ),
 			'test'        => 'page_cache',
 			'status'      => 'good',
 			'label'       => '',
@@ -2466,7 +2466,7 @@ class WP_Site_Health {
 
 		$page_cache_detail = $this->get_page_cache_detail();
 
-		if ( is_wp_error( $page_cache_detail ) ) {
+		if ( WP_Load_Functions::is_wp_error( $page_cache_detail ) ) {
 			$result['label']  = __( 'Unable to detect the presence of page cache' );
 			$result['status'] = 'recommended';
 			$error_info       = sprintf(
@@ -2475,7 +2475,7 @@ class WP_Site_Health {
 				$page_cache_detail->get_error_message(),
 				$page_cache_detail->get_error_code()
 			);
-			$result['description'] = wp_kses_post( "<p>$error_info</p>" ) . $result['description'];
+			$result['description'] = WP_Kses_Functions::wp_kses_post( "<p>$error_info</p>" ) . $result['description'];
 			return $result;
 		}
 
@@ -2507,15 +2507,15 @@ class WP_Site_Health {
 				$page_cache_test_summary[] = '<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> ' . sprintf(
 					/* translators: 1: The response time in milliseconds, 2: The recommended threshold in milliseconds. */
 					__( 'Median server response time was %1$s milliseconds. This is less than the recommended %2$s milliseconds threshold.' ),
-					number_format_i18n( $page_cache_detail['response_time'] ),
-					number_format_i18n( $threshold )
+					WP_Functions_Functions::number_format_i18n( $page_cache_detail['response_time'] ),
+					WP_Functions_Functions::number_format_i18n( $threshold )
 				);
 			} else {
 				$page_cache_test_summary[] = '<span class="dashicons dashicons-warning" aria-hidden="true"></span> ' . sprintf(
 					/* translators: 1: The response time in milliseconds, 2: The recommended threshold in milliseconds. */
 					__( 'Median server response time was %1$s milliseconds. It should be less than the recommended %2$s milliseconds threshold.' ),
-					number_format_i18n( $page_cache_detail['response_time'] ),
-					number_format_i18n( $threshold )
+					WP_Functions_Functions::number_format_i18n( $page_cache_detail['response_time'] ),
+					WP_Functions_Functions::number_format_i18n( $threshold )
 				);
 			}
 
@@ -2583,14 +2583,14 @@ class WP_Site_Health {
 			),
 			'actions'     => sprintf(
 				'<p><a href="%s" target="_blank">%s<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
-				esc_url( $action_url ),
+				WP_Formatting_Functions::esc_url( $action_url ),
 				__( 'Learn more about persistent object caching.' ),
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
 			),
 		);
 
-		if ( wp_using_ext_object_cache() ) {
+		if ( WP_Load_Functions::wp_using_ext_object_cache() ) {
 			return $result;
 		}
 
@@ -2631,7 +2631,7 @@ class WP_Site_Health {
 		$result['label']        = __( 'You should use a persistent object cache' );
 		$result['description'] .= sprintf(
 			'<p>%s</p>',
-			wp_kses(
+			WP_Kses_Functions::wp_kses(
 				$notes,
 				array(
 					'a'      => array( 'href' => true ),
@@ -2653,13 +2653,13 @@ class WP_Site_Health {
 	 * @return int Autoloaded data in bytes.
 	 */
 	public function get_autoloaded_options_size() {
-		$alloptions = wp_load_alloptions();
+		$alloptions = WP_Option_Functions::wp_load_alloptions();
 
 		$total_length = 0;
 
 		foreach ( $alloptions as $option_value ) {
 			if ( is_array( $option_value ) || is_object( $option_value ) ) {
-				$option_value = maybe_serialize( $option_value );
+				$option_value = WP_Functions_Functions::maybe_serialize( $option_value );
 			}
 			$total_length += strlen( (string) $option_value );
 		}
@@ -2676,7 +2676,7 @@ class WP_Site_Health {
 	 */
 	public function get_test_autoloaded_options() {
 		$autoloaded_options_size  = $this->get_autoloaded_options_size();
-		$autoloaded_options_count = count( wp_load_alloptions() );
+		$autoloaded_options_count = count( WP_Option_Functions::wp_load_alloptions() );
 
 		$base_description = __( 'Autoloaded options are configuration settings for plugins and themes that are automatically loaded with every page load in WordPress. Having too many autoloaded options can slow down your site.' );
 
@@ -2689,9 +2689,9 @@ class WP_Site_Health {
 			),
 			'description' => sprintf(
 				/* translators: 1: Number of autoloaded options, 2: Autoloaded options size. */
-				'<p>' . esc_html( $base_description ) . ' ' . __( 'Your site has %1$s autoloaded options (size: %2$s) in the options table, which is acceptable.' ) . '</p>',
+				'<p>' . WP_Formatting_Functions::esc_html( $base_description ) . ' ' . __( 'Your site has %1$s autoloaded options (size: %2$s) in the options table, which is acceptable.' ) . '</p>',
 				$autoloaded_options_count,
-				size_format( $autoloaded_options_size )
+				WP_Functions_Functions::size_format( $autoloaded_options_size )
 			),
 			'actions'     => '',
 			'test'        => 'autoloaded_options',
@@ -2714,9 +2714,9 @@ class WP_Site_Health {
 		$result['label']       = __( 'Autoloaded options could affect performance' );
 		$result['description'] = sprintf(
 			/* translators: 1: Number of autoloaded options, 2: Autoloaded options size. */
-			'<p>' . esc_html( $base_description ) . ' ' . __( 'Your site has %1$s autoloaded options (size: %2$s) in the options table, which could cause your site to be slow. You can review the options being autoloaded in your database and remove any options that are no longer needed by your site.' ) . '</p>',
+			'<p>' . WP_Formatting_Functions::esc_html( $base_description ) . ' ' . __( 'Your site has %1$s autoloaded options (size: %2$s) in the options table, which could cause your site to be slow. You can review the options being autoloaded in your database and remove any options that are no longer needed by your site.' ) . '</p>',
 			$autoloaded_options_count,
-			size_format( $autoloaded_options_size )
+			WP_Functions_Functions::size_format( $autoloaded_options_size )
 		);
 
 		/**
@@ -2731,7 +2731,7 @@ class WP_Site_Health {
 		$result['actions'] = sprintf(
 			/* translators: 1: HelpHub URL, 2: Link description. */
 			'<p><a target="_blank" href="%1$s">%2$s</a></p>',
-			esc_url( __( 'https://developer.wordpress.org/advanced-administration/performance/optimization/#autoloaded-options' ) ),
+			WP_Formatting_Functions::esc_url( __( 'https://developer.wordpress.org/advanced-administration/performance/optimization/#autoloaded-options' ) ),
 			__( 'More info about optimizing autoloaded options' )
 		);
 
@@ -2769,14 +2769,14 @@ class WP_Site_Health {
 			),
 			'actions'     => sprintf(
 				'<p><a href="%1$s">%2$s</a></p>',
-				esc_url( admin_url( 'options-reading.php#blog_public' ) ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-reading.php#blog_public' ) ),
 				__( 'Review your visibility settings' )
 			),
 			'test'        => 'search_engine_visibility',
 		);
 
 		// If indexing is discouraged, flip to “recommended”:
-		if ( ! get_option( 'blog_public' ) ) {
+		if ( ! WP_Option_Functions::get_option( 'blog_public' ) ) {
 			$result['status']         = 'recommended';
 			$result['label']          = __( 'Search engines are discouraged from indexing this site.' );
 			$result['badge']['color'] = 'blue';
@@ -2818,7 +2818,7 @@ class WP_Site_Health {
 			),
 			'actions'     => sprintf(
 				'<p><a href="%s" target="_blank">%s<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a></p>',
-				esc_url( 'https://www.php.net/manual/en/book.opcache.php' ),
+				WP_Formatting_Functions::esc_url( 'https://www.php.net/manual/en/book.opcache.php' ),
 				__( 'Learn more about OPcache.' ),
 				/* translators: Hidden accessibility text. */
 				__( '(opens in a new tab)' )
@@ -2939,25 +2939,25 @@ class WP_Site_Health {
 			'async'  => array(
 				'dotorg_communication' => array(
 					'label'             => __( 'Communication with WordPress.org' ),
-					'test'              => rest_url( 'wp-site-health/v1/tests/dotorg-communication' ),
+					'test'              => WP_REST_Api_Functions::rest_url( 'wp-site-health/v1/tests/dotorg-communication' ),
 					'has_rest'          => true,
 					'async_direct_test' => array( WP_Site_Health::get_instance(), 'get_test_dotorg_communication' ),
 				),
 				'background_updates'   => array(
 					'label'             => __( 'Background updates' ),
-					'test'              => rest_url( 'wp-site-health/v1/tests/background-updates' ),
+					'test'              => WP_REST_Api_Functions::rest_url( 'wp-site-health/v1/tests/background-updates' ),
 					'has_rest'          => true,
 					'async_direct_test' => array( WP_Site_Health::get_instance(), 'get_test_background_updates' ),
 				),
 				'loopback_requests'    => array(
 					'label'             => __( 'Loopback request' ),
-					'test'              => rest_url( 'wp-site-health/v1/tests/loopback-requests' ),
+					'test'              => WP_REST_Api_Functions::rest_url( 'wp-site-health/v1/tests/loopback-requests' ),
 					'has_rest'          => true,
 					'async_direct_test' => array( WP_Site_Health::get_instance(), 'get_test_loopback_requests' ),
 				),
 				'https_status'         => array(
 					'label'             => __( 'HTTPS status' ),
-					'test'              => rest_url( 'wp-site-health/v1/tests/https-status' ),
+					'test'              => WP_REST_Api_Functions::rest_url( 'wp-site-health/v1/tests/https-status' ),
 					'has_rest'          => true,
 					'async_direct_test' => array( WP_Site_Health::get_instance(), 'get_test_https_status' ),
 				),
@@ -2965,10 +2965,10 @@ class WP_Site_Health {
 		);
 
 		// Conditionally include Authorization header test if the site isn't protected by Basic Auth.
-		if ( ! wp_is_site_protected_by_basic_auth() ) {
+		if ( ! WP_Load_Functions::wp_is_site_protected_by_basic_auth() ) {
 			$tests['async']['authorization_header'] = array(
 				'label'     => __( 'Authorization header' ),
-				'test'      => rest_url( 'wp-site-health/v1/tests/authorization-header' ),
+				'test'      => WP_REST_Api_Functions::rest_url( 'wp-site-health/v1/tests/authorization-header' ),
 				'has_rest'  => true,
 				'headers'   => array( 'Authorization' => 'Basic ' . base64_encode( 'user:pwd' ) ),
 				'skip_cron' => true,
@@ -2976,10 +2976,10 @@ class WP_Site_Health {
 		}
 
 		// Only check for caches in production environments.
-		if ( 'production' === wp_get_environment_type() ) {
+		if ( 'production' === WP_Load_Functions::wp_get_environment_type() ) {
 			$tests['async']['page_cache'] = array(
 				'label'             => __( 'Page cache' ),
-				'test'              => rest_url( 'wp-site-health/v1/tests/page-cache' ),
+				'test'              => WP_REST_Api_Functions::rest_url( 'wp-site-health/v1/tests/page-cache' ),
 				'has_rest'          => true,
 				'async_direct_test' => array( WP_Site_Health::get_instance(), 'get_test_page_cache' ),
 			);
@@ -3067,7 +3067,7 @@ class WP_Site_Health {
 	 * @return string The modified body class string.
 	 */
 	public function admin_body_class( $body_class ) {
-		$screen = get_current_screen();
+		$screen = WP_Admin_Screen_Functions::get_current_screen();
 		if ( 'site-health' !== $screen->id ) {
 			return $body_class;
 		}
@@ -3083,7 +3083,7 @@ class WP_Site_Health {
 	 * @since 5.2.0
 	 */
 	private function wp_schedule_test_init() {
-		$this->schedules = wp_get_schedules();
+		$this->schedules = WP_Cron_Functions::wp_get_schedules();
 		$this->get_cron_tasks();
 	}
 
@@ -3093,7 +3093,7 @@ class WP_Site_Health {
 	 * @since 5.2.0
 	 */
 	private function get_cron_tasks() {
-		$cron_tasks = _get_cron_array();
+		$cron_tasks = WP_Cron_Functions::_get_cron_array();
 
 		if ( empty( $cron_tasks ) ) {
 			$this->crons = new WP_Error( 'no_tasks', __( 'No scheduled events exist on this site.' ) );
@@ -3132,7 +3132,7 @@ class WP_Site_Health {
 	 * @return bool|WP_Error True if a cron was missed, false if not. WP_Error if the cron is set to that.
 	 */
 	public function has_missed_cron() {
-		if ( is_wp_error( $this->crons ) ) {
+		if ( WP_Load_Functions::is_wp_error( $this->crons ) ) {
 			return $this->crons;
 		}
 
@@ -3158,7 +3158,7 @@ class WP_Site_Health {
 	 * @return bool|WP_Error True if a cron is late, false if not. WP_Error if the cron is set to that.
 	 */
 	public function has_late_cron() {
-		if ( is_wp_error( $this->crons ) ) {
+		if ( WP_Load_Functions::is_wp_error( $this->crons ) ) {
 			return $this->crons;
 		}
 
@@ -3218,13 +3218,13 @@ class WP_Site_Health {
 			'requires_php' => '5.6.20',
 		);
 
-		$test_plugins_enabled = wp_is_auto_update_forced_for_item( 'plugin', true, $mock_plugin );
-		$test_themes_enabled  = wp_is_auto_update_forced_for_item( 'theme', true, $mock_theme );
+		$test_plugins_enabled = WP_Admin_Update_Functions::wp_is_auto_update_forced_for_item( 'plugin', true, $mock_plugin );
+		$test_themes_enabled  = WP_Admin_Update_Functions::wp_is_auto_update_forced_for_item( 'theme', true, $mock_theme );
 
-		$ui_enabled_for_plugins = wp_is_auto_update_enabled_for_type( 'plugin' );
-		$ui_enabled_for_themes  = wp_is_auto_update_enabled_for_type( 'theme' );
-		$plugin_filter_present  = has_filter( 'auto_update_plugin' );
-		$theme_filter_present   = has_filter( 'auto_update_theme' );
+		$ui_enabled_for_plugins = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' );
+		$ui_enabled_for_themes  = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' );
+		$plugin_filter_present  = WP_Plugin_Functions::has_filter( 'auto_update_plugin' );
+		$theme_filter_present   = WP_Plugin_Functions::has_filter( 'auto_update_theme' );
 
 		if ( ( ! $test_plugins_enabled && $ui_enabled_for_plugins )
 			|| ( ! $test_themes_enabled && $ui_enabled_for_themes )
@@ -3272,7 +3272,7 @@ class WP_Site_Health {
 	 */
 	public function can_perform_loopback() {
 		$body    = array( 'site-health' => 'loopback-test' );
-		$cookies = wp_unslash( $_COOKIE );
+		$cookies = WP_Formatting_Functions::wp_unslash( $_COOKIE );
 		$timeout = 10; // 10 seconds.
 		$headers = array(
 			'Cache-Control' => 'no-cache',
@@ -3280,10 +3280,10 @@ class WP_Site_Health {
 
 		// Include Basic auth in loopback requests.
 		if ( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) ) {
-			$headers['Authorization'] = 'Basic ' . base64_encode( wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
+			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
 		}
 
-		$url = site_url( 'wp-cron.php' );
+		$url = WP_Link_Template_Functions::site_url( 'wp-cron.php' );
 
 		/** This filter is documented in wp-includes/class-wp-http-streams.php */
 		$sslverify = apply_filters( 'https_local_ssl_verify', false, $url );
@@ -3298,9 +3298,9 @@ class WP_Site_Health {
 		 * GET request WordPress uses for wp-cron.php loopback requests but is close
 		 * enough. See https://core.trac.wordpress.org/ticket/52547
 		 */
-		$r = wp_remote_post( $url, compact( 'body', 'cookies', 'headers', 'timeout', 'sslverify' ) );
+		$r = WP_HTTP_Functions::wp_remote_post( $url, compact( 'body', 'cookies', 'headers', 'timeout', 'sslverify' ) );
 
-		if ( is_wp_error( $r ) ) {
+		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			return (object) array(
 				'status'  => 'critical',
 				'message' => sprintf(
@@ -3316,13 +3316,13 @@ class WP_Site_Health {
 			);
 		}
 
-		if ( 200 !== wp_remote_retrieve_response_code( $r ) ) {
+		if ( 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $r ) ) {
 			return (object) array(
 				'status'  => 'recommended',
 				'message' => sprintf(
 					/* translators: %d: The HTTP response code returned. */
 					__( 'The loopback request returned an unexpected http status code, %d, it was not possible to determine if this will prevent features from working as expected.' ),
-					wp_remote_retrieve_response_code( $r )
+					WP_HTTP_Functions::wp_remote_retrieve_response_code( $r )
 				),
 			);
 		}
@@ -3339,8 +3339,8 @@ class WP_Site_Health {
 	 * @since 5.4.0
 	 */
 	public function maybe_create_scheduled_event() {
-		if ( ! wp_next_scheduled( 'wp_site_health_scheduled_check' ) && ! wp_installing() ) {
-			wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'wp_site_health_scheduled_check' );
+		if ( ! WP_Cron_Functions::wp_next_scheduled( 'wp_site_health_scheduled_check' ) && ! WP_Load_Functions::wp_installing() ) {
+			WP_Cron_Functions::wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'wp_site_health_scheduled_check' );
 		}
 	}
 
@@ -3351,7 +3351,7 @@ class WP_Site_Health {
 	 */
 	public function wp_cron_scheduled_check() {
 		// Bootstrap wp-admin, as WP_Cron doesn't do this for us.
-		require_once trailingslashit( ABSPATH ) . 'wp-admin/includes/admin.php';
+		require_once WP_Formatting_Functions::trailingslashit( ABSPATH ) . 'wp-admin/includes/admin.php';
 
 		$tests = WP_Site_Health::get_tests();
 
@@ -3405,7 +3405,7 @@ class WP_Site_Health {
 			if ( is_string( $test['test'] ) ) {
 				// Check if this test has a REST API endpoint.
 				if ( isset( $test['has_rest'] ) && $test['has_rest'] ) {
-					$result_fetch = wp_remote_get(
+					$result_fetch = WP_HTTP_Functions::wp_remote_get(
 						$test['test'],
 						array(
 							'body' => array(
@@ -3414,8 +3414,8 @@ class WP_Site_Health {
 						)
 					);
 				} else {
-					$result_fetch = wp_remote_post(
-						admin_url( 'admin-ajax.php' ),
+					$result_fetch = WP_HTTP_Functions::wp_remote_post(
+						WP_Link_Template_Functions::admin_url( 'admin-ajax.php' ),
 						array(
 							'body' => array(
 								'action'   => $test['test'],
@@ -3425,8 +3425,8 @@ class WP_Site_Health {
 					);
 				}
 
-				if ( ! is_wp_error( $result_fetch ) && 200 === wp_remote_retrieve_response_code( $result_fetch ) ) {
-					$result = json_decode( wp_remote_retrieve_body( $result_fetch ), true );
+				if ( ! WP_Load_Functions::is_wp_error( $result_fetch ) && 200 === WP_HTTP_Functions::wp_remote_retrieve_response_code( $result_fetch ) ) {
+					$result = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $result_fetch ), true );
 				} else {
 					$result = false;
 				}
@@ -3452,7 +3452,7 @@ class WP_Site_Health {
 			}
 		}
 
-		set_transient( 'health-check-site-status-result', wp_json_encode( $site_status ) );
+		WP_Option_Functions::set_transient( 'health-check-site-status-result', WP_Functions_Functions::wp_json_encode( $site_status ) );
 	}
 
 	/**
@@ -3463,7 +3463,7 @@ class WP_Site_Health {
 	 * @return bool True if it is a development environment, false if not.
 	 */
 	public function is_development_environment() {
-		return in_array( wp_get_environment_type(), array( 'development', 'local' ), true );
+		return in_array( WP_Load_Functions::wp_get_environment_type(), array( 'development', 'local' ), true );
 	}
 
 	/**
@@ -3610,7 +3610,7 @@ class WP_Site_Health {
 	private function check_for_page_caching() {
 
 		/** This filter is documented in wp-includes/class-wp-http-streams.php */
-		$sslverify = apply_filters( 'https_local_ssl_verify', false, home_url( '/' ) );
+		$sslverify = apply_filters( 'https_local_ssl_verify', false, WP_Link_Template_Functions::home_url( '/' ) );
 
 		$headers = array();
 
@@ -3620,7 +3620,7 @@ class WP_Site_Health {
 		 * wp_site_health_scheduled_check. This logic is copied from WP_Site_Health::can_perform_loopback().
 		 */
 		if ( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) ) {
-			$headers['Authorization'] = 'Basic ' . base64_encode( wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
+			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
 		}
 
 		$caching_headers               = $this->get_page_cache_headers();
@@ -3629,23 +3629,23 @@ class WP_Site_Health {
 
 		for ( $i = 1; $i <= 3; $i++ ) {
 			$start_time    = microtime( true );
-			$http_response = wp_remote_get( home_url( '/' ), compact( 'sslverify', 'headers' ) );
+			$http_response = WP_HTTP_Functions::wp_remote_get( WP_Link_Template_Functions::home_url( '/' ), compact( 'sslverify', 'headers' ) );
 			$end_time      = microtime( true );
 
-			if ( is_wp_error( $http_response ) ) {
+			if ( WP_Load_Functions::is_wp_error( $http_response ) ) {
 				return $http_response;
 			}
-			if ( wp_remote_retrieve_response_code( $http_response ) !== 200 ) {
+			if ( WP_HTTP_Functions::wp_remote_retrieve_response_code( $http_response ) !== 200 ) {
 				return new WP_Error(
-					'http_' . wp_remote_retrieve_response_code( $http_response ),
-					wp_remote_retrieve_response_message( $http_response )
+					'http_' . WP_HTTP_Functions::wp_remote_retrieve_response_code( $http_response ),
+					WP_HTTP_Functions::wp_remote_retrieve_response_message( $http_response )
 				);
 			}
 
 			$response_headers = array();
 
 			foreach ( $caching_headers as $header => $callback ) {
-				$header_values = wp_remote_retrieve_header( $http_response, $header );
+				$header_values = WP_HTTP_Functions::wp_remote_retrieve_header( $http_response, $header );
 				if ( empty( $header_values ) ) {
 					continue;
 				}
@@ -3689,7 +3689,7 @@ class WP_Site_Health {
 	 */
 	private function get_page_cache_detail() {
 		$page_cache_detail = $this->check_for_page_caching();
-		if ( is_wp_error( $page_cache_detail ) ) {
+		if ( WP_Load_Functions::is_wp_error( $page_cache_detail ) ) {
 			return $page_cache_detail;
 		}
 
@@ -3769,7 +3769,7 @@ class WP_Site_Health {
 			return $short_circuit;
 		}
 
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			return true;
 		}
 
@@ -3793,7 +3793,7 @@ class WP_Site_Health {
 			)
 		);
 
-		$alloptions = wp_load_alloptions();
+		$alloptions = WP_Option_Functions::wp_load_alloptions();
 
 		if ( $thresholds['alloptions_count'] < count( $alloptions ) ) {
 			return true;

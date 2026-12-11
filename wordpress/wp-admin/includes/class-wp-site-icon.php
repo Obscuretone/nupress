@@ -73,8 +73,8 @@ class WP_Site_Icon {
 	 * @since 4.3.0
 	 */
 	public function __construct() {
-		add_action( 'delete_attachment', array( $this, 'delete_attachment_data' ) );
-		add_filter( 'get_post_metadata', array( $this, 'get_post_metadata' ), 10, 4 );
+		WP_Plugin_Functions::add_action( 'delete_attachment', array( $this, 'delete_attachment_data' ) );
+		WP_Plugin_Functions::add_filter( 'get_post_metadata', array( $this, 'get_post_metadata' ), 10, 4 );
 	}
 
 	/**
@@ -88,18 +88,18 @@ class WP_Site_Icon {
 	 * @return array An array with attachment object data.
 	 */
 	public function create_attachment_object( $cropped, $parent_attachment_id ) {
-		_deprecated_function( __METHOD__, '6.5.0', 'wp_copy_parent_attachment_properties()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.5.0', 'wp_copy_parent_attachment_properties()' );
 
-		$parent     = get_post( $parent_attachment_id );
-		$parent_url = wp_get_attachment_url( $parent->ID );
-		$url        = str_replace( wp_basename( $parent_url ), wp_basename( $cropped ), $parent_url );
+		$parent     = WP_Post_Functions::get_post( $parent_attachment_id );
+		$parent_url = WP_Post_Functions::wp_get_attachment_url( $parent->ID );
+		$url        = str_replace( WP_Formatting_Functions::wp_basename( $parent_url ), WP_Formatting_Functions::wp_basename( $cropped ), $parent_url );
 
-		$size       = wp_getimagesize( $cropped );
+		$size       = WP_Media_Functions::wp_getimagesize( $cropped );
 		$image_type = ( $size ) ? $size['mime'] : 'image/jpeg';
 
 		$attachment = array(
 			'ID'             => $parent_attachment_id,
-			'post_title'     => wp_basename( $cropped ),
+			'post_title'     => WP_Formatting_Functions::wp_basename( $cropped ),
 			'post_content'   => $url,
 			'post_mime_type' => $image_type,
 			'guid'           => $url,
@@ -119,8 +119,8 @@ class WP_Site_Icon {
 	 * @return int               Attachment ID.
 	 */
 	public function insert_attachment( $attachment, $file ) {
-		$attachment_id = wp_insert_attachment( $attachment, $file );
-		$metadata      = wp_generate_attachment_metadata( $attachment_id, $file );
+		$attachment_id = WP_Post_Functions::wp_insert_attachment( $attachment, $file );
+		$metadata      = WP_Admin_Image_Functions::wp_generate_attachment_metadata( $attachment_id, $file );
 
 		/**
 		 * Filters the site icon attachment metadata.
@@ -132,7 +132,7 @@ class WP_Site_Icon {
 		 * @param array $metadata Attachment metadata.
 		 */
 		$metadata = apply_filters( 'site_icon_attachment_metadata', $metadata );
-		wp_update_attachment_metadata( $attachment_id, $metadata );
+		WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $metadata );
 
 		return $attachment_id;
 	}
@@ -207,10 +207,10 @@ class WP_Site_Icon {
 	 * @param int $post_id Attachment ID.
 	 */
 	public function delete_attachment_data( $post_id ) {
-		$site_icon_id = (int) get_option( 'site_icon' );
+		$site_icon_id = (int) WP_Option_Functions::get_option( 'site_icon' );
 
 		if ( $site_icon_id && $post_id === $site_icon_id ) {
-			delete_option( 'site_icon' );
+			WP_Option_Functions::delete_option( 'site_icon' );
 		}
 	}
 
@@ -228,10 +228,10 @@ class WP_Site_Icon {
 	 */
 	public function get_post_metadata( $value, $post_id, $meta_key, $single ) {
 		if ( $single && '_wp_attachment_backup_sizes' === $meta_key ) {
-			$site_icon_id = (int) get_option( 'site_icon' );
+			$site_icon_id = (int) WP_Option_Functions::get_option( 'site_icon' );
 
 			if ( $post_id === $site_icon_id ) {
-				add_filter( 'intermediate_image_sizes', array( $this, 'intermediate_image_sizes' ) );
+				WP_Plugin_Functions::add_filter( 'intermediate_image_sizes', array( $this, 'intermediate_image_sizes' ) );
 			}
 		}
 

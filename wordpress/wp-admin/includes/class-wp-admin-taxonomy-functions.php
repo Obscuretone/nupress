@@ -8,7 +8,7 @@
 class WP_Admin_Taxonomy_Functions {
 	/** @see category_exists() */
 	public static function category_exists( $cat_name, $category_parent = null ) {
-		$id = term_exists( $cat_name, 'category', $category_parent );
+		$id = WP_Taxonomy_Functions::term_exists( $cat_name, 'category', $category_parent );
 		if ( is_array( $id ) ) {
 			$id = $id['term_id'];
 		}
@@ -17,19 +17,19 @@ class WP_Admin_Taxonomy_Functions {
 
 	/** @see get_category_to_edit() */
 	public static function get_category_to_edit( $id ) {
-		$category = get_term( $id, 'category', OBJECT, 'edit' );
-		_make_cat_compat( $category );
+		$category = WP_Taxonomy_Functions::get_term( $id, 'category', OBJECT, 'edit' );
+		WP_Category_Functions::_make_cat_compat( $category );
 		return $category;
 	}
 
 	/** @see wp_create_category() */
 	public static function wp_create_category( $category_name, $category_parent = 0 ) {
-		$id = category_exists( $category_name, $category_parent );
+		$id = WP_Admin_Taxonomy_Functions::category_exists( $category_name, $category_parent );
 		if ( $id ) {
 			return (int) $id;
 		}
 
-		return wp_insert_category(
+		return WP_Admin_Taxonomy_Functions::wp_insert_category(
 			array(
 				'cat_name'        => $category_name,
 				'category_parent' => $category_parent,
@@ -41,11 +41,11 @@ class WP_Admin_Taxonomy_Functions {
 	public static function wp_create_categories( $categories, $post_id = 0 ) {
 		$cat_ids = array();
 		foreach ( $categories as $category ) {
-			$id = category_exists( $category );
+			$id = WP_Admin_Taxonomy_Functions::category_exists( $category );
 			if ( $id ) {
 				$cat_ids[] = $id;
 			} else {
-				$id = wp_create_category( $category );
+				$id = WP_Admin_Taxonomy_Functions::wp_create_category( $category );
 				if ( $id ) {
 					$cat_ids[] = $id;
 				}
@@ -53,7 +53,7 @@ class WP_Admin_Taxonomy_Functions {
 		}
 
 		if ( $post_id ) {
-			wp_set_post_categories( $post_id, $cat_ids );
+			WP_Post_Functions::wp_set_post_categories( $post_id, $cat_ids );
 		}
 
 		return $cat_ids;
@@ -69,7 +69,7 @@ class WP_Admin_Taxonomy_Functions {
 			'category_nicename'    => '',
 			'category_parent'      => '',
 		);
-		$catarr       = wp_parse_args( $catarr, $cat_defaults );
+		$catarr       = WP_Functions_Functions::wp_parse_args( $catarr, $cat_defaults );
 
 		if ( '' === trim( $catarr['cat_name'] ) ) {
 			if ( ! $wp_error ) {
@@ -93,20 +93,20 @@ class WP_Admin_Taxonomy_Functions {
 		}
 
 		if ( empty( $parent )
-			|| ! term_exists( $parent, $catarr['taxonomy'] )
-			|| ( $catarr['cat_ID'] && term_is_ancestor_of( $catarr['cat_ID'], $parent, $catarr['taxonomy'] ) ) ) {
+			|| ! WP_Taxonomy_Functions::term_exists( $parent, $catarr['taxonomy'] )
+			|| ( $catarr['cat_ID'] && WP_Taxonomy_Functions::term_is_ancestor_of( $catarr['cat_ID'], $parent, $catarr['taxonomy'] ) ) ) {
 			$parent = 0;
 		}
 
 		$args = compact( 'name', 'slug', 'parent', 'description' );
 
 		if ( $update ) {
-			$catarr['cat_ID'] = wp_update_term( $catarr['cat_ID'], $catarr['taxonomy'], $args );
+			$catarr['cat_ID'] = WP_Taxonomy_Functions::wp_update_term( $catarr['cat_ID'], $catarr['taxonomy'], $args );
 		} else {
-			$catarr['cat_ID'] = wp_insert_term( $catarr['cat_name'], $catarr['taxonomy'], $args );
+			$catarr['cat_ID'] = WP_Taxonomy_Functions::wp_insert_term( $catarr['cat_name'], $catarr['taxonomy'], $args );
 		}
 
-		if ( is_wp_error( $catarr['cat_ID'] ) ) {
+		if ( WP_Load_Functions::is_wp_error( $catarr['cat_ID'] ) ) {
 			if ( $wp_error ) {
 				return $catarr['cat_ID'];
 			} else {
@@ -125,31 +125,31 @@ class WP_Admin_Taxonomy_Functions {
 		}
 
 		// First, get all of the original fields.
-		$category = get_term( $cat_id, 'category', ARRAY_A );
-		_make_cat_compat( $category );
+		$category = WP_Taxonomy_Functions::get_term( $cat_id, 'category', ARRAY_A );
+		WP_Category_Functions::_make_cat_compat( $category );
 
 		// Escape data pulled from DB.
-		$category = wp_slash( $category );
+		$category = WP_Formatting_Functions::wp_slash( $category );
 
 		// Merge old and new fields with new fields overwriting old ones.
 		$catarr = array_merge( $category, $catarr );
 
-		return wp_insert_category( $catarr );
+		return WP_Admin_Taxonomy_Functions::wp_insert_category( $catarr );
 	}
 
 	/** @see tag_exists() */
 	public static function tag_exists( $tag_name ) {
-		return term_exists( $tag_name, 'post_tag' );
+		return WP_Taxonomy_Functions::term_exists( $tag_name, 'post_tag' );
 	}
 
 	/** @see wp_create_tag() */
 	public static function wp_create_tag( $tag_name ) {
-		return wp_create_term( $tag_name, 'post_tag' );
+		return WP_Admin_Taxonomy_Functions::wp_create_term( $tag_name, 'post_tag' );
 	}
 
 	/** @see get_tags_to_edit() */
 	public static function get_tags_to_edit( $post_id, $taxonomy = 'post_tag' ) {
-		return get_terms_to_edit( $post_id, $taxonomy );
+		return WP_Admin_Taxonomy_Functions::get_terms_to_edit( $post_id, $taxonomy );
 	}
 
 	/** @see get_terms_to_edit() */
@@ -159,16 +159,16 @@ class WP_Admin_Taxonomy_Functions {
 			return false;
 		}
 
-		$terms = get_object_term_cache( $post_id, $taxonomy );
+		$terms = WP_Taxonomy_Functions::get_object_term_cache( $post_id, $taxonomy );
 		if ( false === $terms ) {
-			$terms = wp_get_object_terms( $post_id, $taxonomy );
-			wp_cache_add( $post_id, wp_list_pluck( $terms, 'term_id' ), $taxonomy . '_relationships' );
+			$terms = WP_Taxonomy_Functions::wp_get_object_terms( $post_id, $taxonomy );
+			wp_cache_add( $post_id, WP_Functions_Functions::wp_list_pluck( $terms, 'term_id' ), $taxonomy . '_relationships' );
 		}
 
 		if ( ! $terms ) {
 			return false;
 		}
-		if ( is_wp_error( $terms ) ) {
+		if ( WP_Load_Functions::is_wp_error( $terms ) ) {
 			return $terms;
 		}
 		$term_names = array();
@@ -176,7 +176,7 @@ class WP_Admin_Taxonomy_Functions {
 			$term_names[] = $term->name;
 		}
 
-		$terms_to_edit = esc_attr( implode( ',', $term_names ) );
+		$terms_to_edit = WP_Formatting_Functions::esc_attr( implode( ',', $term_names ) );
 
 		/**
 		 * Filters the comma-separated list of terms available to edit.
@@ -195,12 +195,12 @@ class WP_Admin_Taxonomy_Functions {
 
 	/** @see wp_create_term() */
 	public static function wp_create_term( $tag_name, $taxonomy = 'post_tag' ) {
-		$id = term_exists( $tag_name, $taxonomy );
+		$id = WP_Taxonomy_Functions::term_exists( $tag_name, $taxonomy );
 		if ( $id ) {
 			return $id;
 		}
 
-		return wp_insert_term( $tag_name, $taxonomy );
+		return WP_Taxonomy_Functions::wp_insert_term( $tag_name, $taxonomy );
 	}
 
 	/** Registers the public functions declared by taxonomy.php. */

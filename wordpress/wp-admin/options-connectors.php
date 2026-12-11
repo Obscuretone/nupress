@@ -10,8 +10,8 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_options' ) ) {
-	wp_die(
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to manage connectors on this site.' ) . '</p>',
 		403
@@ -19,7 +19,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
 }
 
 if ( ! class_exists( '\WordPress\AiClient\AiClient' ) || ! function_exists( 'wp_options_connectors_wp_admin_render_page' ) ) {
-	wp_die(
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'The Connectors are not available.' ) . '</h1>' .
 		'<p>' . __( 'The Connectors page requires build files. Please build WordPress and try again.' ) . '</p>',
 		503
@@ -51,17 +51,17 @@ $parent_file = 'options-general.php';
 function _wp_connectors_preload_paths( array $preload_paths ): array {
 	return WP_Admin_Page_Options_Connectors_Functions::_wp_connectors_preload_paths( $preload_paths );
 }
-add_filter( 'wp_options_connectors_wp_admin_preload_paths', '_wp_connectors_preload_paths' );
+WP_Plugin_Functions::add_filter( 'wp_options_connectors_wp_admin_preload_paths', '_wp_connectors_preload_paths' );
 
 // Used to install connector plugins when filesystem credentials are required.
-wp_enqueue_script( 'updates' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 // Render the Connectors page.
-wp_options_connectors_wp_admin_render_page();
+WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_options_connectors_wp_admin_render_page();
 
-wp_print_request_filesystem_credentials_modal();
-wp_print_admin_notice_templates();
+WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
+WP_Admin_Update_Functions::wp_print_admin_notice_templates();
 
 require_once ABSPATH . 'wp-admin/admin-footer.php';

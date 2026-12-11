@@ -34,12 +34,12 @@ if ( isset( $_GET['import'] ) && ! defined( 'WP_LOAD_IMPORTERS' ) ) {
 /** Load WordPress Bootstrap */
 require_once dirname( __DIR__ ) . '/wp-load.php';
 
-nocache_headers();
+WP_Functions_Functions::nocache_headers();
 
-if ( get_option( 'db_upgraded' ) ) {
+if ( WP_Option_Functions::get_option( 'db_upgraded' ) ) {
 
-	flush_rewrite_rules();
-	update_option( 'db_upgraded', false, true );
+	WP_Rewrite_Functions::flush_rewrite_rules();
+	WP_Option_Functions::update_option( 'db_upgraded', false, true );
 
 	/**
 	 * Fires on the next page load after a successful DB upgrade.
@@ -48,12 +48,12 @@ if ( get_option( 'db_upgraded' ) ) {
 	 */
 	do_action( 'after_db_upgrade' );
 
-} elseif ( ! wp_doing_ajax() && empty( $_POST )
-	&& (int) get_option( 'db_version' ) !== $wp_db_version
+} elseif ( ! WP_Load_Functions::wp_doing_ajax() && empty( $_POST )
+	&& (int) WP_Option_Functions::get_option( 'db_version' ) !== $wp_db_version
 ) {
 
-	if ( ! is_multisite() ) {
-		wp_redirect( admin_url( 'upgrade.php?_wp_http_referer=' . urlencode( wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) );
+	if ( ! WP_Load_Functions::is_multisite() ) {
+		wp_redirect( WP_Link_Template_Functions::admin_url( 'upgrade.php?_wp_http_referer=' . urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) );
 		exit;
 	}
 
@@ -72,7 +72,7 @@ if ( get_option( 'db_upgraded' ) ) {
 	 * @param bool $do_mu_upgrade Whether to perform the Multisite upgrade routine. Default true.
 	 */
 	if ( apply_filters( 'do_mu_upgrade', true ) ) {
-		$blog_count = get_blog_count();
+		$blog_count = WP_MS_Functions_Functions::get_blog_count();
 
 		/*
 		 * If there are 50 or fewer sites, run every time. Otherwise, throttle to reduce load:
@@ -81,8 +81,8 @@ if ( get_option( 'db_upgraded' ) ) {
 		if ( $blog_count <= 50 || ( $blog_count > 50 && mt_rand( 0, (int) ( $blog_count / 50 ) ) === 1 ) ) {
 			WP_HTTP_Functions::register_legacy_functions();
 
-			$response = wp_remote_get(
-				admin_url( 'upgrade.php?step=1' ),
+			$response = WP_HTTP_Functions::wp_remote_get(
+				WP_Link_Template_Functions::admin_url( 'upgrade.php?step=1' ),
 				array(
 					'timeout'     => 120,
 					'httpversion' => '1.1',
@@ -104,16 +104,16 @@ require_once ABSPATH . 'wp-admin/includes/admin.php';
 auth_redirect();
 
 // Schedule Trash collection.
-if ( ! wp_next_scheduled( 'wp_scheduled_delete' ) && ! wp_installing() ) {
-	wp_schedule_event( time(), 'daily', 'wp_scheduled_delete' );
+if ( ! WP_Cron_Functions::wp_next_scheduled( 'wp_scheduled_delete' ) && ! WP_Load_Functions::wp_installing() ) {
+	WP_Cron_Functions::wp_schedule_event( time(), 'daily', 'wp_scheduled_delete' );
 }
 
 // Schedule transient cleanup.
-if ( ! wp_next_scheduled( 'delete_expired_transients' ) && ! wp_installing() ) {
-	wp_schedule_event( time(), 'daily', 'delete_expired_transients' );
+if ( ! WP_Cron_Functions::wp_next_scheduled( 'delete_expired_transients' ) && ! WP_Load_Functions::wp_installing() ) {
+	WP_Cron_Functions::wp_schedule_event( time(), 'daily', 'delete_expired_transients' );
 }
 
-set_screen_options();
+WP_Admin_Misc_Functions::set_screen_options();
 
 $date_format = __( 'F j, Y' );
 $time_format = __( 'g:i a' );
@@ -122,7 +122,7 @@ $time_format = __( 'g:i a' );
  * The `jquery` dependency of this script is prefetched from the login screen by
  * wp_prefetch_admin_assets(), which needs updating if this changes.
  */
-wp_enqueue_script( 'common' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'common' );
 
 /**
  * $pagenow is set in vars.php.
@@ -143,17 +143,17 @@ $page_hook = null;
 $editing = false;
 
 if ( isset( $_GET['page'] ) ) {
-	$plugin_page = wp_unslash( $_GET['page'] );
-	$plugin_page = plugin_basename( $plugin_page );
+	$plugin_page = WP_Formatting_Functions::wp_unslash( $_GET['page'] );
+	$plugin_page = WP_Plugin_Functions::plugin_basename( $plugin_page );
 }
 
-if ( isset( $_REQUEST['post_type'] ) && post_type_exists( $_REQUEST['post_type'] ) ) {
+if ( isset( $_REQUEST['post_type'] ) && WP_Post_Functions::post_type_exists( $_REQUEST['post_type'] ) ) {
 	$typenow = $_REQUEST['post_type'];
 } else {
 	$typenow = '';
 }
 
-if ( isset( $_REQUEST['taxonomy'] ) && taxonomy_exists( $_REQUEST['taxonomy'] ) ) {
+if ( isset( $_REQUEST['taxonomy'] ) && WP_Taxonomy_Functions::taxonomy_exists( $_REQUEST['taxonomy'] ) ) {
 	$taxnow = $_REQUEST['taxonomy'];
 } else {
 	$taxnow = '';
@@ -167,8 +167,8 @@ if ( WP_NETWORK_ADMIN ) {
 	require ABSPATH . 'wp-admin/menu.php';
 }
 
-if ( current_user_can( 'manage_options' ) ) {
-	wp_raise_memory_limit( 'admin' );
+if ( WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
+	WP_Functions_Functions::wp_raise_memory_limit( 'admin' );
 }
 
 /**
@@ -190,19 +190,19 @@ if ( isset( $plugin_page ) ) {
 		$the_parent = $pagenow;
 	}
 
-	$page_hook = get_plugin_page_hook( $plugin_page, $the_parent );
+	$page_hook = WP_Admin_Plugin_Functions::get_plugin_page_hook( $plugin_page, $the_parent );
 	if ( ! $page_hook ) {
-		$page_hook = get_plugin_page_hook( $plugin_page, $plugin_page );
+		$page_hook = WP_Admin_Plugin_Functions::get_plugin_page_hook( $plugin_page, $plugin_page );
 
 		// Back-compat for plugins using add_management_page().
-		if ( empty( $page_hook ) && 'edit.php' === $pagenow && get_plugin_page_hook( $plugin_page, 'tools.php' ) ) {
+		if ( empty( $page_hook ) && 'edit.php' === $pagenow && WP_Admin_Plugin_Functions::get_plugin_page_hook( $plugin_page, 'tools.php' ) ) {
 			// There could be plugin specific params on the URL, so we need the whole query string.
 			if ( ! empty( $_SERVER['QUERY_STRING'] ) ) {
 				$query_string = $_SERVER['QUERY_STRING'];
 			} else {
 				$query_string = 'page=' . $plugin_page;
 			}
-			wp_redirect( admin_url( 'tools.php?' . $query_string ) );
+			wp_redirect( WP_Link_Template_Functions::admin_url( 'tools.php?' . $query_string ) );
 			exit;
 		}
 	}
@@ -218,7 +218,7 @@ if ( isset( $page_hook ) ) {
 	$hook_suffix = $pagenow;
 }
 
-set_current_screen();
+WP_Admin_Screen_Functions::set_current_screen();
 
 // Handle plugin admin pages.
 if ( isset( $plugin_page ) ) {
@@ -267,15 +267,15 @@ if ( isset( $plugin_page ) ) {
 		 */
 		do_action( $page_hook );
 	} else {
-		if ( validate_file( $plugin_page ) ) {
-			wp_die( __( 'Invalid plugin page.' ) );
+		if ( WP_Functions_Functions::validate_file( $plugin_page ) ) {
+			WP_Functions_Functions::wp_die( __( 'Invalid plugin page.' ) );
 		}
 
 		if ( ! ( file_exists( WP_PLUGIN_DIR . "/$plugin_page" ) && is_file( WP_PLUGIN_DIR . "/$plugin_page" ) )
 			&& ! ( file_exists( WPMU_PLUGIN_DIR . "/$plugin_page" ) && is_file( WPMU_PLUGIN_DIR . "/$plugin_page" ) )
 		) {
 			/* translators: %s: Admin page generated by a plugin. */
-			wp_die( sprintf( __( 'Cannot load %s.' ), htmlentities( $plugin_page ) ) );
+			WP_Functions_Functions::wp_die( sprintf( __( 'Cannot load %s.' ), htmlentities( $plugin_page ) ) );
 		}
 
 		/**
@@ -310,17 +310,17 @@ if ( isset( $plugin_page ) ) {
 
 	$importer = $_GET['import'];
 
-	if ( ! current_user_can( 'import' ) ) {
-		wp_die( __( 'Sorry, you are not allowed to import content into this site.' ) );
+	if ( ! WP_Capabilities_Functions::current_user_can( 'import' ) ) {
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to import content into this site.' ) );
 	}
 
-	if ( validate_file( $importer ) ) {
-		wp_redirect( admin_url( 'import.php?invalid=' . $importer ) );
+	if ( WP_Functions_Functions::validate_file( $importer ) ) {
+		wp_redirect( WP_Link_Template_Functions::admin_url( 'import.php?invalid=' . $importer ) );
 		exit;
 	}
 
 	if ( ! isset( $wp_importers[ $importer ] ) || ! is_callable( $wp_importers[ $importer ][2] ) ) {
-		wp_redirect( admin_url( 'import.php?invalid=' . $importer ) );
+		wp_redirect( WP_Link_Template_Functions::admin_url( 'import.php?invalid=' . $importer ) );
 		exit;
 	}
 
@@ -367,7 +367,7 @@ if ( isset( $plugin_page ) ) {
 	 * @param bool $force Whether to force data to be filtered through kses. Default false.
 	 */
 	if ( apply_filters( 'force_filtered_html_on_import', false ) ) {
-		kses_init_filters();  // Always filter imported data with kses on multisite.
+		WP_Kses_Functions::kses_init_filters();  // Always filter imported data with kses on multisite.
 	}
 
 	call_user_func( $wp_importers[ $importer ][2] );
@@ -375,7 +375,7 @@ if ( isset( $plugin_page ) ) {
 	require_once ABSPATH . 'wp-admin/admin-footer.php';
 
 	// Make sure rules are flushed.
-	flush_rewrite_rules( false );
+	WP_Rewrite_Functions::flush_rewrite_rules( false );
 
 	exit;
 } else {

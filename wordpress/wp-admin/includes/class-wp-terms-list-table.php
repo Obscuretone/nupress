@@ -53,14 +53,14 @@ class WP_Terms_List_Table extends WP_List_Table {
 			$taxonomy = 'post_tag';
 		}
 
-		if ( ! taxonomy_exists( $taxonomy ) ) {
-			wp_die( __( 'Invalid taxonomy.' ) );
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
+			WP_Functions_Functions::wp_die( __( 'Invalid taxonomy.' ) );
 		}
 
-		$tax = get_taxonomy( $taxonomy );
+		$tax = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 		// @todo Still needed? Maybe just the show_ui part.
-		if ( empty( $post_type ) || ! in_array( $post_type, get_post_types( array( 'show_ui' => true ) ), true ) ) {
+		if ( empty( $post_type ) || ! in_array( $post_type, WP_Post_Functions::get_post_types( array( 'show_ui' => true ) ), true ) ) {
 			$post_type = 'post';
 		}
 	}
@@ -69,7 +69,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @return bool
 	 */
 	public function ajax_user_can() {
-		return current_user_can( get_taxonomy( $this->screen->taxonomy )->cap->manage_terms );
+		return WP_Capabilities_Functions::current_user_can( WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy )->cap->manage_terms );
 	}
 
 	/**
@@ -97,7 +97,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 			 *
 			 * @param int $tags_per_page Number of tags to be displayed. Default 20.
 			 */
-			$tags_per_page = apply_filters_deprecated( 'tagsperpage', array( $tags_per_page ), '2.8.0', 'edit_tags_per_page' );
+			$tags_per_page = WP_Plugin_Functions::apply_filters_deprecated( 'tagsperpage', array( $tags_per_page ), '2.8.0', 'edit_tags_per_page' );
 		} elseif ( 'category' === $taxonomy ) {
 			/**
 			 * Filters the number of terms displayed per page for the Categories list table.
@@ -109,7 +109,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 			$tags_per_page = apply_filters( 'edit_categories_per_page', $tags_per_page );
 		}
 
-		$search = ! empty( $_REQUEST['s'] ) ? trim( wp_unslash( $_REQUEST['s'] ) ) : '';
+		$search = ! empty( $_REQUEST['s'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
 
 		$args = array(
 			'taxonomy'   => $taxonomy,
@@ -120,11 +120,11 @@ class WP_Terms_List_Table extends WP_List_Table {
 		);
 
 		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			$args['orderby'] = trim( wp_unslash( $_REQUEST['orderby'] ) );
+			$args['orderby'] = trim( WP_Formatting_Functions::wp_unslash( $_REQUEST['orderby'] ) );
 		}
 
 		if ( ! empty( $_REQUEST['order'] ) ) {
-			$args['order'] = trim( wp_unslash( $_REQUEST['order'] ) );
+			$args['order'] = trim( WP_Formatting_Functions::wp_unslash( $_REQUEST['order'] ) );
 		}
 
 		$args['offset'] = ( $args['page'] - 1 ) * $args['number'];
@@ -132,17 +132,17 @@ class WP_Terms_List_Table extends WP_List_Table {
 		// Save the values because 'number' and 'offset' can be subsequently overridden.
 		$this->callback_args = $args;
 
-		if ( is_taxonomy_hierarchical( $taxonomy ) && ! isset( $args['orderby'] ) ) {
+		if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) && ! isset( $args['orderby'] ) ) {
 			// We'll need the full set of terms then.
 			$args['number'] = 0;
 			$args['offset'] = $args['number'];
 		}
 
-		$this->items = get_terms( $args );
+		$this->items = WP_Taxonomy_Functions::get_terms( $args );
 
 		$this->set_pagination_args(
 			array(
-				'total_items' => wp_count_terms(
+				'total_items' => WP_Taxonomy_Functions::wp_count_terms(
 					array(
 						'taxonomy' => $taxonomy,
 						'search'   => $search,
@@ -156,7 +156,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	/**
 	 */
 	public function no_items() {
-		echo get_taxonomy( $this->screen->taxonomy )->labels->not_found;
+		echo WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy )->labels->not_found;
 	}
 
 	/**
@@ -165,7 +165,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	protected function get_bulk_actions() {
 		$actions = array();
 
-		if ( current_user_can( get_taxonomy( $this->screen->taxonomy )->cap->delete_terms ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy )->cap->delete_terms ) ) {
 			$actions['delete'] = __( 'Delete' );
 		}
 
@@ -209,7 +209,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	protected function get_sortable_columns() {
 		$taxonomy = $this->screen->taxonomy;
 
-		if ( ! isset( $_GET['orderby'] ) && is_taxonomy_hierarchical( $taxonomy ) ) {
+		if ( ! isset( $_GET['orderby'] ) && WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
 			$name_orderby_text = __( 'Table ordered hierarchically.' );
 		} else {
 			$name_orderby_text = __( 'Table ordered by Name.' );
@@ -242,11 +242,11 @@ class WP_Terms_List_Table extends WP_List_Table {
 			return;
 		}
 
-		if ( is_taxonomy_hierarchical( $taxonomy ) && ! isset( $this->callback_args['orderby'] ) ) {
+		if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) && ! isset( $this->callback_args['orderby'] ) ) {
 			if ( ! empty( $this->callback_args['search'] ) ) {// Ignore children on searches.
 				$children = array();
 			} else {
-				$children = _get_term_hierarchy( $taxonomy );
+				$children = WP_Taxonomy_Functions::_get_term_hierarchy( $taxonomy );
 			}
 
 			/*
@@ -292,7 +292,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 				$p          = $term->parent;
 
 				while ( $p ) {
-					$my_parent    = get_term( $p, $taxonomy );
+					$my_parent    = WP_Taxonomy_Functions::get_term( $p, $taxonomy );
 					$my_parents[] = $my_parent;
 					$p            = $my_parent->parent;
 
@@ -337,12 +337,12 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 */
 	public function single_row( $tag, $level = 0 ) {
 		global $taxonomy;
-		$tag = sanitize_term( $tag, $taxonomy );
+		$tag = WP_Taxonomy_Functions::sanitize_term( $tag, $taxonomy );
 
 		$this->level = $level;
 
 		if ( $tag->parent ) {
-			$count = count( get_ancestors( $tag->term_id, $taxonomy, 'taxonomy' ) );
+			$count = count( WP_Taxonomy_Functions::get_ancestors( $tag->term_id, $taxonomy, 'taxonomy' ) );
 			$level = 'level-' . $count;
 		} else {
 			$level = 'level-0';
@@ -363,7 +363,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$tag = $item;
 
-		if ( current_user_can( 'delete_term', $tag->term_id ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'delete_term', $tag->term_id ) ) {
 			return sprintf(
 				'<input type="checkbox" name="delete_tags[]" value="%1$s" id="cb-select-%1$s" />' .
 				'<label for="cb-select-%1$s"><span class="screen-reader-text">%2$s</span></label>',
@@ -400,21 +400,21 @@ class WP_Terms_List_Table extends WP_List_Table {
 		 */
 		$name = apply_filters( 'term_name', $pad . ' ' . $tag->name, $tag );
 
-		$qe_data = get_term( $tag->term_id, $taxonomy, OBJECT, 'edit' );
+		$qe_data = WP_Taxonomy_Functions::get_term( $tag->term_id, $taxonomy, OBJECT, 'edit' );
 
-		$uri = wp_doing_ajax() ? wp_get_referer() : $_SERVER['REQUEST_URI'];
+		$uri = WP_Load_Functions::wp_doing_ajax() ? WP_Functions_Functions::wp_get_referer() : $_SERVER['REQUEST_URI'];
 
-		$edit_link = get_edit_term_link( $tag, $taxonomy, $this->screen->post_type );
+		$edit_link = WP_Link_Template_Functions::get_edit_term_link( $tag, $taxonomy, $this->screen->post_type );
 
 		if ( $edit_link ) {
-			$edit_link = add_query_arg(
+			$edit_link = WP_Functions_Functions::add_query_arg(
 				'wp_http_referer',
-				urlencode( wp_unslash( $uri ) ),
+				urlencode( WP_Formatting_Functions::wp_unslash( $uri ) ),
 				$edit_link
 			);
 			$name      = sprintf(
 				'<a class="row-title" href="%s">%s</a>',
-				esc_url( $edit_link ),
+				WP_Formatting_Functions::esc_url( $edit_link ),
 				$name
 			);
 		}
@@ -471,22 +471,22 @@ class WP_Terms_List_Table extends WP_List_Table {
 		$tag = $item;
 
 		$taxonomy = $this->screen->taxonomy;
-		$uri      = wp_doing_ajax() ? wp_get_referer() : $_SERVER['REQUEST_URI'];
+		$uri      = WP_Load_Functions::wp_doing_ajax() ? WP_Functions_Functions::wp_get_referer() : $_SERVER['REQUEST_URI'];
 
 		$actions = array();
 
-		if ( current_user_can( 'edit_term', $tag->term_id ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_term', $tag->term_id ) ) {
 			$actions['edit'] = sprintf(
 				'<a href="%s" aria-label="%s">%s</a>',
-				esc_url(
-					add_query_arg(
+				WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::add_query_arg(
 						'wp_http_referer',
-						urlencode( wp_unslash( $uri ) ),
-						get_edit_term_link( $tag, $taxonomy, $this->screen->post_type )
+						urlencode( WP_Formatting_Functions::wp_unslash( $uri ) ),
+						WP_Link_Template_Functions::get_edit_term_link( $tag, $taxonomy, $this->screen->post_type )
 					)
 				),
 				/* translators: %s: Taxonomy term name. */
-				esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $tag->name ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Edit &#8220;%s&#8221;' ), $tag->name ) ),
 				__( 'Edit' )
 			);
 
@@ -504,28 +504,28 @@ class WP_Terms_List_Table extends WP_List_Table {
 				$actions['inline hide-if-no-js'] = sprintf(
 					'<button type="button" class="button-link editinline" aria-label="%s" aria-expanded="false">%s</button>',
 					/* translators: %s: Taxonomy term name. */
-					esc_attr( sprintf( __( 'Quick edit &#8220;%s&#8221; inline' ), $tag->name ) ),
+					WP_Formatting_Functions::esc_attr( sprintf( __( 'Quick edit &#8220;%s&#8221; inline' ), $tag->name ) ),
 					__( 'Quick&nbsp;Edit' )
 				);
 			}
 		}
 
-		if ( current_user_can( 'delete_term', $tag->term_id ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'delete_term', $tag->term_id ) ) {
 			$actions['delete'] = sprintf(
 				'<a href="%s" class="delete-tag aria-button-if-js" aria-label="%s">%s</a>',
-				wp_nonce_url( "edit-tags.php?action=delete&amp;taxonomy=$taxonomy&amp;tag_ID=$tag->term_id", 'delete-tag_' . $tag->term_id ),
+				WP_Functions_Functions::wp_nonce_url( "edit-tags.php?action=delete&amp;taxonomy=$taxonomy&amp;tag_ID=$tag->term_id", 'delete-tag_' . $tag->term_id ),
 				/* translators: %s: Taxonomy term name. */
-				esc_attr( sprintf( __( 'Delete &#8220;%s&#8221;' ), $tag->name ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'Delete &#8220;%s&#8221;' ), $tag->name ) ),
 				__( 'Delete' )
 			);
 		}
 
-		if ( is_term_publicly_viewable( $tag ) ) {
+		if ( WP_Taxonomy_Functions::is_term_publicly_viewable( $tag ) ) {
 			$actions['view'] = sprintf(
 				'<a href="%s" aria-label="%s">%s</a>',
-				get_term_link( $tag ),
+				WP_Taxonomy_Functions::get_term_link( $tag ),
 				/* translators: %s: Taxonomy term name. */
-				esc_attr( sprintf( __( 'View &#8220;%s&#8221; archive' ), $tag->name ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'View &#8220;%s&#8221; archive' ), $tag->name ) ),
 				__( 'View' )
 			);
 		}
@@ -593,11 +593,11 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @return string
 	 */
 	public function column_posts( $tag ) {
-		$count = number_format_i18n( $tag->count );
+		$count = WP_Functions_Functions::number_format_i18n( $tag->count );
 
-		$tax = get_taxonomy( $this->screen->taxonomy );
+		$tax = WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy );
 
-		$ptype_object = get_post_type_object( $this->screen->post_type );
+		$ptype_object = WP_Post_Functions::get_post_type_object( $this->screen->post_type );
 		if ( ! $ptype_object->show_ui ) {
 			return $count;
 		}
@@ -616,10 +616,10 @@ class WP_Terms_List_Table extends WP_List_Table {
 		}
 
 		if ( 'attachment' === $this->screen->post_type ) {
-			return "<a href='" . esc_url( add_query_arg( $args, 'upload.php' ) ) . "'>$count</a>";
+			return "<a href='" . WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $args, 'upload.php' ) ) . "'>$count</a>";
 		}
 
-		return "<a href='" . esc_url( add_query_arg( $args, 'edit.php' ) ) . "'>$count</a>";
+		return "<a href='" . WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $args, 'edit.php' ) ) . "'>$count</a>";
 	}
 
 	/**
@@ -627,7 +627,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @return string
 	 */
 	public function column_links( $tag ) {
-		$count = number_format_i18n( $tag->count );
+		$count = WP_Functions_Functions::number_format_i18n( $tag->count );
 
 		if ( $count ) {
 			$count = "<a href='link-manager.php?cat_id=$tag->term_id'>$count</a>";
@@ -673,9 +673,9 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @since 3.1.0
 	 */
 	public function inline_edit() {
-		$tax = get_taxonomy( $this->screen->taxonomy );
+		$tax = WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy );
 
-		if ( ! current_user_can( $tax->cap->edit_terms ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( $tax->cap->edit_terms ) ) {
 			return;
 		}
 		?>
@@ -728,12 +728,12 @@ class WP_Terms_List_Table extends WP_List_Table {
 				<button type="button" class="cancel button"><?php _e( 'Cancel' ); ?></button>
 				<span class="spinner"></span>
 
-				<?php wp_nonce_field( 'taxinlineeditnonce', '_inline_edit', false ); ?>
-				<input type="hidden" name="taxonomy" value="<?php echo esc_attr( $this->screen->taxonomy ); ?>" />
-				<input type="hidden" name="post_type" value="<?php echo esc_attr( $this->screen->post_type ); ?>" />
+				<?php WP_Functions_Functions::wp_nonce_field( 'taxinlineeditnonce', '_inline_edit', false ); ?>
+				<input type="hidden" name="taxonomy" value="<?php echo WP_Formatting_Functions::esc_attr( $this->screen->taxonomy ); ?>" />
+				<input type="hidden" name="post_type" value="<?php echo WP_Formatting_Functions::esc_attr( $this->screen->post_type ); ?>" />
 
 				<?php
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					'<p class="error"></p>',
 					array(
 						'type'               => 'error',

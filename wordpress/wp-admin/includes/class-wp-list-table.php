@@ -166,7 +166,7 @@ class WP_List_Table {
 	 * }|string $args
 	 */
 	public function __construct( $args = array() ) {
-		$args = wp_parse_args(
+		$args = WP_Functions_Functions::wp_parse_args(
 			$args,
 			array(
 				'plural'   => '',
@@ -176,22 +176,22 @@ class WP_List_Table {
 			)
 		);
 
-		$this->screen = convert_to_screen( $args['screen'] );
+		$this->screen = WP_Admin_Template_Functions::convert_to_screen( $args['screen'] );
 
-		add_filter( "manage_{$this->screen->id}_columns", array( $this, 'get_columns' ), 0 );
+		WP_Plugin_Functions::add_filter( "manage_{$this->screen->id}_columns", array( $this, 'get_columns' ), 0 );
 
 		if ( ! $args['plural'] ) {
 			$args['plural'] = $this->screen->base;
 		}
 
-		$args['plural']   = sanitize_key( $args['plural'] );
-		$args['singular'] = sanitize_key( $args['singular'] );
+		$args['plural']   = WP_Formatting_Functions::sanitize_key( $args['plural'] );
+		$args['singular'] = WP_Formatting_Functions::sanitize_key( $args['singular'] );
 
 		$this->_args = $args;
 
 		if ( $args['ajax'] ) {
 			// wp_enqueue_script( 'list-table' );
-			add_action( 'admin_footer', array( $this, '_js_vars' ) );
+			WP_Plugin_Functions::add_action( 'admin_footer', array( $this, '_js_vars' ) );
 		}
 
 		if ( empty( $this->modes ) ) {
@@ -216,7 +216,7 @@ class WP_List_Table {
 			return $this->$name;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Getting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -240,7 +240,7 @@ class WP_List_Table {
 			return;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Setting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -262,7 +262,7 @@ class WP_List_Table {
 			return isset( $this->$name );
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Checking `isset()` on a dynamic property " .
 			'is deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -285,7 +285,7 @@ class WP_List_Table {
 			return;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"A property `{$name}` is not declared. Unsetting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -339,7 +339,7 @@ class WP_List_Table {
 	 * @param array|string $args Array or string of arguments with information about the pagination.
 	 */
 	protected function set_pagination_args( $args ) {
-		$args = wp_parse_args(
+		$args = WP_Functions_Functions::wp_parse_args(
 			$args,
 			array(
 				'total_items' => 0,
@@ -353,8 +353,8 @@ class WP_List_Table {
 		}
 
 		// Redirect if page number is invalid and headers are not already sent.
-		if ( ! headers_sent() && ! wp_doing_ajax() && $args['total_pages'] > 0 && $this->get_pagenum() > $args['total_pages'] ) {
-			wp_redirect( add_query_arg( 'paged', $args['total_pages'] ) );
+		if ( ! headers_sent() && ! WP_Load_Functions::wp_doing_ajax() && $args['total_pages'] > 0 && $this->get_pagenum() > $args['total_pages'] ) {
+			wp_redirect( WP_Functions_Functions::add_query_arg( 'paged', $args['total_pages'] ) );
 			exit;
 		}
 
@@ -415,26 +415,26 @@ class WP_List_Table {
 		if ( ! empty( $_REQUEST['orderby'] ) ) {
 			if ( is_array( $_REQUEST['orderby'] ) ) {
 				foreach ( $_REQUEST['orderby'] as $key => $value ) {
-					echo '<input type="hidden" name="orderby[' . esc_attr( $key ) . ']" value="' . esc_attr( $value ) . '" />';
+					echo '<input type="hidden" name="orderby[' . WP_Formatting_Functions::esc_attr( $key ) . ']" value="' . WP_Formatting_Functions::esc_attr( $value ) . '" />';
 				}
 			} else {
-				echo '<input type="hidden" name="orderby" value="' . esc_attr( $_REQUEST['orderby'] ) . '" />';
+				echo '<input type="hidden" name="orderby" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['orderby'] ) . '" />';
 			}
 		}
 		if ( ! empty( $_REQUEST['order'] ) ) {
-			echo '<input type="hidden" name="order" value="' . esc_attr( $_REQUEST['order'] ) . '" />';
+			echo '<input type="hidden" name="order" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['order'] ) . '" />';
 		}
 		if ( ! empty( $_REQUEST['post_mime_type'] ) ) {
-			echo '<input type="hidden" name="post_mime_type" value="' . esc_attr( $_REQUEST['post_mime_type'] ) . '" />';
+			echo '<input type="hidden" name="post_mime_type" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['post_mime_type'] ) . '" />';
 		}
 		if ( ! empty( $_REQUEST['detached'] ) ) {
-			echo '<input type="hidden" name="detached" value="' . esc_attr( $_REQUEST['detached'] ) . '" />';
+			echo '<input type="hidden" name="detached" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['detached'] ) . '" />';
 		}
 		?>
 <p class="search-box">
-	<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php echo $text; ?>:</label>
-	<input type="search" id="<?php echo esc_attr( $input_id ); ?>" name="s" value="<?php _admin_search_query(); ?>" />
-		<?php submit_button( $text, 'compact', '', false, array( 'id' => 'search-submit' ) ); ?>
+	<label class="screen-reader-text" for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>"><?php echo $text; ?>:</label>
+	<input type="search" id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" name="s" value="<?php WP_Admin_Template_Functions::_admin_search_query(); ?>" />
+		<?php WP_Admin_Template_Functions::submit_button( $text, 'compact', '', false, array( 'id' => 'search-submit' ) ); ?>
 </p>
 		<?php
 	}
@@ -463,7 +463,7 @@ class WP_List_Table {
 	 */
 	protected function get_views_links( $link_data = array() ) {
 		if ( ! is_array( $link_data ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: The $link_data argument. */
@@ -480,13 +480,13 @@ class WP_List_Table {
 
 		foreach ( $link_data as $view => $link ) {
 			if ( empty( $link['url'] ) || ! is_string( $link['url'] ) || '' === trim( $link['url'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %1$s: The argument name. %2$s: The view name. */
 						__( 'The %1$s argument must be a non-empty string for %2$s.' ),
 						'<code>url</code>',
-						'<code>' . esc_html( $view ) . '</code>'
+						'<code>' . WP_Formatting_Functions::esc_html( $view ) . '</code>'
 					),
 					'6.1.0'
 				);
@@ -495,13 +495,13 @@ class WP_List_Table {
 			}
 
 			if ( empty( $link['label'] ) || ! is_string( $link['label'] ) || '' === trim( $link['label'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %1$s: The argument name. %2$s: The view name. */
 						__( 'The %1$s argument must be a non-empty string for %2$s.' ),
 						'<code>label</code>',
-						'<code>' . esc_html( $view ) . '</code>'
+						'<code>' . WP_Formatting_Functions::esc_html( $view ) . '</code>'
 					),
 					'6.1.0'
 				);
@@ -511,7 +511,7 @@ class WP_List_Table {
 
 			$views_links[ $view ] = sprintf(
 				'<a href="%s"%s>%s</a>',
-				esc_url( $link['url'] ),
+				WP_Formatting_Functions::esc_url( $link['url'] ),
 				isset( $link['current'] ) && true === $link['current'] ? ' class="current" aria-current="page"' : '',
 				$link['label']
 			);
@@ -632,33 +632,33 @@ class WP_List_Table {
 			return;
 		}
 
-		echo '<label for="bulk-action-selector-' . esc_attr( $which ) . '" class="screen-reader-text">' .
+		echo '<label for="bulk-action-selector-' . WP_Formatting_Functions::esc_attr( $which ) . '" class="screen-reader-text">' .
 			/* translators: Hidden accessibility text. */
 			__( 'Select bulk action' ) .
 		'</label>';
-		echo '<select name="action' . $two . '" id="bulk-action-selector-' . esc_attr( $which ) . "\">\n";
+		echo '<select name="action' . $two . '" id="bulk-action-selector-' . WP_Formatting_Functions::esc_attr( $which ) . "\">\n";
 		echo '<option value="-1">' . __( 'Bulk actions' ) . "</option>\n";
 
 		foreach ( $this->_actions as $key => $value ) {
 			if ( is_array( $value ) ) {
-				echo "\t" . '<optgroup label="' . esc_attr( $key ) . '">' . "\n";
+				echo "\t" . '<optgroup label="' . WP_Formatting_Functions::esc_attr( $key ) . '">' . "\n";
 
 				foreach ( $value as $name => $title ) {
 					$class = ( 'edit' === $name ) ? ' class="hide-if-no-js"' : '';
 
-					echo "\t\t" . '<option value="' . esc_attr( $name ) . '"' . $class . '>' . $title . "</option>\n";
+					echo "\t\t" . '<option value="' . WP_Formatting_Functions::esc_attr( $name ) . '"' . $class . '>' . $title . "</option>\n";
 				}
 				echo "\t" . "</optgroup>\n";
 			} else {
 				$class = ( 'edit' === $key ) ? ' class="hide-if-no-js"' : '';
 
-				echo "\t" . '<option value="' . esc_attr( $key ) . '"' . $class . '>' . $value . "</option>\n";
+				echo "\t" . '<option value="' . WP_Formatting_Functions::esc_attr( $key ) . '"' . $class . '>' . $value . "</option>\n";
 			}
 		}
 
 		echo "</select>\n";
 
-		submit_button( __( 'Apply' ), 'action compact', 'bulk_action', false, array( 'id' => "doaction$two" ) );
+		WP_Admin_Template_Functions::submit_button( __( 'Apply' ), 'action compact', 'bulk_action', false, array( 'id' => "doaction$two" ) );
 		echo "\n";
 	}
 
@@ -697,7 +697,7 @@ class WP_List_Table {
 			return '';
 		}
 
-		$mode = get_user_setting( 'posts_list_mode', 'list' );
+		$mode = WP_Option_Functions::get_user_setting( 'posts_list_mode', 'list' );
 
 		if ( 'excerpt' === $mode ) {
 			$always_visible = true;
@@ -798,24 +798,24 @@ class WP_List_Table {
 
 		$selected_month = isset( $_GET['m'] ) ? (int) $_GET['m'] : 0;
 		?>
-		<label for="filter-by-date" class="screen-reader-text"><?php echo get_post_type_object( $post_type )->labels->filter_by_date; ?></label>
+		<label for="filter-by-date" class="screen-reader-text"><?php echo WP_Post_Functions::get_post_type_object( $post_type )->labels->filter_by_date; ?></label>
 		<select name="m" id="filter-by-date">
-			<option<?php selected( $selected_month, 0 ); ?> value="0"><?php _e( 'All dates' ); ?></option>
+			<option<?php WP_General_Template_Functions::selected( $selected_month, 0 ); ?> value="0"><?php _e( 'All dates' ); ?></option>
 		<?php
 		foreach ( $months as $arc_row ) {
 			if ( 0 === (int) $arc_row->year ) {
 				continue;
 			}
 
-			$month = zeroise( $arc_row->month, 2 );
+			$month = WP_Formatting_Functions::zeroise( $arc_row->month, 2 );
 			$year  = $arc_row->year;
 
 			printf(
 				"<option %s value='%s'>%s</option>\n",
-				selected( $selected_month, $year . $month, false ),
-				esc_attr( $year . $month ),
+				WP_General_Template_Functions::selected( $selected_month, $year . $month, false ),
+				WP_Formatting_Functions::esc_attr( $year . $month ),
 				/* translators: 1: Month name, 2: 4-digit year. */
-				esc_html( sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $month ), $year ) )
+				WP_Formatting_Functions::esc_html( sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $month ), $year ) )
 			);
 		}
 		?>
@@ -832,7 +832,7 @@ class WP_List_Table {
 	 */
 	protected function view_switcher( $current_mode ) {
 		?>
-		<input type="hidden" name="mode" value="<?php echo esc_attr( $current_mode ); ?>" />
+		<input type="hidden" name="mode" value="<?php echo WP_Formatting_Functions::esc_attr( $current_mode ); ?>" />
 		<div class="view-switch">
 		<?php
 		foreach ( $this->modes as $mode => $title ) {
@@ -848,7 +848,7 @@ class WP_List_Table {
 				"<a href='%s' class='%s' id='view-switch-$mode'$aria_current>" .
 					"<span class='screen-reader-text'>%s</span>" .
 				"</a>\n",
-				esc_url( remove_query_arg( 'attachment-filter', add_query_arg( 'mode', $mode ) ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( 'attachment-filter', WP_Functions_Functions::add_query_arg( 'mode', $mode ) ) ),
 				implode( ' ', $classes ),
 				$title
 			);
@@ -867,21 +867,21 @@ class WP_List_Table {
 	 * @param int $pending_comments Number of pending comments.
 	 */
 	protected function comments_bubble( $post_id, $pending_comments ) {
-		$post_object   = get_post( $post_id );
+		$post_object   = WP_Post_Functions::get_post( $post_id );
 		$edit_post_cap = $post_object ? 'edit_post' : 'edit_posts';
 
-		if ( ! current_user_can( $edit_post_cap, $post_id )
-			&& ( post_password_required( $post_id )
-				|| ! current_user_can( 'read_post', $post_id ) )
+		if ( ! WP_Capabilities_Functions::current_user_can( $edit_post_cap, $post_id )
+			&& ( WP_Post_Template_Functions::post_password_required( $post_id )
+				|| ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_id ) )
 		) {
 			// The user has no access to the post and thus cannot see the comments.
 			return false;
 		}
 
-		$approved_comments = get_comments_number();
+		$approved_comments = WP_Comment_Template_Functions::get_comments_number();
 
-		$approved_comments_number = number_format_i18n( $approved_comments );
-		$pending_comments_number  = number_format_i18n( $pending_comments );
+		$approved_comments_number = WP_Functions_Functions::number_format_i18n( $approved_comments );
+		$pending_comments_number  = WP_Functions_Functions::number_format_i18n( $pending_comments );
 
 		$approved_only_phrase = sprintf(
 			/* translators: %s: Number of comments. */
@@ -908,7 +908,7 @@ class WP_List_Table {
 				'<span class="screen-reader-text">%s</span>',
 				__( 'No comments' )
 			);
-		} elseif ( $approved_comments && 'trash' === get_post_status( $post_id ) ) {
+		} elseif ( $approved_comments && 'trash' === WP_Post_Functions::get_post_status( $post_id ) ) {
 			// Don't link the comment bubble for a trashed post.
 			printf(
 				'<span class="post-com-count post-com-count-approved">' .
@@ -925,13 +925,13 @@ class WP_List_Table {
 					'<span class="comment-count-approved" aria-hidden="true">%s</span>' .
 					'<span class="screen-reader-text">%s</span>' .
 				'</a>',
-				esc_url(
-					add_query_arg(
+				WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::add_query_arg(
 						array(
 							'p'              => $post_id,
 							'comment_status' => 'approved',
 						),
-						admin_url( 'edit-comments.php' )
+						WP_Link_Template_Functions::admin_url( 'edit-comments.php' )
 					)
 				),
 				$approved_comments_number,
@@ -959,13 +959,13 @@ class WP_List_Table {
 					'<span class="comment-count-pending" aria-hidden="true">%s</span>' .
 					'<span class="screen-reader-text">%s</span>' .
 				'</a>',
-				esc_url(
-					add_query_arg(
+				WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::add_query_arg(
 						array(
 							'p'              => $post_id,
 							'comment_status' => 'moderated',
 						),
-						admin_url( 'edit-comments.php' )
+						WP_Link_Template_Functions::admin_url( 'edit-comments.php' )
 					)
 				),
 				$pending_comments_number,
@@ -995,7 +995,7 @@ class WP_List_Table {
 	 * @return int Current page number.
 	 */
 	public function get_pagenum() {
-		$pagenum = isset( $_REQUEST['paged'] ) ? absint( $_REQUEST['paged'] ) : 0;
+		$pagenum = isset( $_REQUEST['paged'] ) ? WP_Load_Functions::absint( $_REQUEST['paged'] ) : 0;
 
 		if ( isset( $this->_pagination_args['total_pages'] ) && $pagenum > $this->_pagination_args['total_pages'] ) {
 			$pagenum = $this->_pagination_args['total_pages'];
@@ -1014,7 +1014,7 @@ class WP_List_Table {
 	 * @return int Number of items to display per page.
 	 */
 	protected function get_items_per_page( $option, $default_value = 20 ) {
-		$per_page = (int) get_user_option( $option );
+		$per_page = (int) WP_User_Functions::get_user_option( $option );
 		if ( empty( $per_page ) || $per_page < 1 ) {
 			$per_page = $default_value;
 		}
@@ -1076,15 +1076,15 @@ class WP_List_Table {
 		$output = '<span class="displaying-num">' . sprintf(
 			/* translators: %s: Number of items. */
 			_n( '%s item', '%s items', $total_items ),
-			number_format_i18n( $total_items )
+			WP_Functions_Functions::number_format_i18n( $total_items )
 		) . '</span>';
 
 		$current              = $this->get_pagenum();
-		$removable_query_args = wp_removable_query_args();
+		$removable_query_args = WP_Functions_Functions::wp_removable_query_args();
 
-		$current_url = set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+		$current_url = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
 
-		$current_url = remove_query_arg( $removable_query_args, $current_url );
+		$current_url = WP_Functions_Functions::remove_query_arg( $removable_query_args, $current_url );
 
 		$page_links = array();
 
@@ -1113,7 +1113,7 @@ class WP_List_Table {
 					"<span class='screen-reader-text'>%s</span>" .
 					"<span aria-hidden='true'>%s</span>" .
 				'</a>',
-				esc_url( remove_query_arg( 'paged', $current_url ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( 'paged', $current_url ) ),
 				/* translators: Hidden accessibility text. */
 				__( 'First page' ),
 				'&laquo;'
@@ -1128,7 +1128,7 @@ class WP_List_Table {
 					"<span class='screen-reader-text'>%s</span>" .
 					"<span aria-hidden='true'>%s</span>" .
 				'</a>',
-				esc_url( add_query_arg( 'paged', max( 1, $current - 1 ), $current_url ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'paged', max( 1, $current - 1 ), $current_url ) ),
 				/* translators: Hidden accessibility text. */
 				__( 'Previous page' ),
 				'&lsaquo;'
@@ -1157,7 +1157,7 @@ class WP_List_Table {
 			);
 		}
 
-		$html_total_pages = sprintf( "<span class='total-pages'>%s</span>", number_format_i18n( $total_pages ) );
+		$html_total_pages = sprintf( "<span class='total-pages'>%s</span>", WP_Functions_Functions::number_format_i18n( $total_pages ) );
 
 		$page_links[] = $total_pages_before . sprintf(
 			/* translators: 1: Current page, 2: Total pages. */
@@ -1174,7 +1174,7 @@ class WP_List_Table {
 					"<span class='screen-reader-text'>%s</span>" .
 					"<span aria-hidden='true'>%s</span>" .
 				'</a>',
-				esc_url( add_query_arg( 'paged', min( $total_pages, $current + 1 ), $current_url ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'paged', min( $total_pages, $current + 1 ), $current_url ) ),
 				/* translators: Hidden accessibility text. */
 				__( 'Next page' ),
 				'&rsaquo;'
@@ -1189,7 +1189,7 @@ class WP_List_Table {
 					"<span class='screen-reader-text'>%s</span>" .
 					"<span aria-hidden='true'>%s</span>" .
 				'</a>',
-				esc_url( add_query_arg( 'paged', $total_pages, $current_url ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'paged', $total_pages, $current_url ) ),
 				/* translators: Hidden accessibility text. */
 				__( 'Last page' ),
 				'&raquo;'
@@ -1302,7 +1302,7 @@ class WP_List_Table {
 	 * @return string The name of the primary column.
 	 */
 	protected function get_primary_column_name() {
-		$columns = get_column_headers( $this->screen );
+		$columns = WP_Admin_Screen_Functions::get_column_headers( $this->screen );
 		$default = $this->get_default_primary_column_name();
 
 		/*
@@ -1364,8 +1364,8 @@ class WP_List_Table {
 			return $this->_column_headers;
 		}
 
-		$columns = get_column_headers( $this->screen );
-		$hidden  = get_hidden_columns( $this->screen );
+		$columns = WP_Admin_Screen_Functions::get_column_headers( $this->screen );
+		$hidden  = WP_Admin_Screen_Functions::get_hidden_columns( $this->screen );
 
 		$sortable_columns = $this->get_sortable_columns();
 		/**
@@ -1436,8 +1436,8 @@ class WP_List_Table {
 	public function print_column_headers( $with_id = true ) {
 		list( $columns, $hidden, $sortable, $primary ) = $this->get_column_info();
 
-		$current_url = set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
-		$current_url = remove_query_arg( 'paged', $current_url );
+		$current_url = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+		$current_url = WP_Functions_Functions::remove_query_arg( 'paged', $current_url );
 
 		// When users click on a column header to sort by other columns.
 		if ( isset( $_GET['orderby'] ) ) {
@@ -1544,7 +1544,7 @@ class WP_List_Table {
 				}
 
 				// Print an 'abbr' attribute if a value is provided via get_sortable_columns().
-				$abbr_attr = $abbr ? ' abbr="' . esc_attr( $abbr ) . '"' : '';
+				$abbr_attr = $abbr ? ' abbr="' . WP_Formatting_Functions::esc_attr( $abbr ) . '"' : '';
 
 				$column_display_name = sprintf(
 					'<a href="%1$s">' .
@@ -1555,7 +1555,7 @@ class WP_List_Table {
 						'</span>' .
 						'%3$s' .
 					'</a>',
-					esc_url( add_query_arg( compact( 'orderby', 'order' ), $current_url ) ),
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( compact( 'orderby', 'order' ), $current_url ) ),
 					$column_display_name,
 					$order_text
 				);
@@ -1693,9 +1693,9 @@ class WP_List_Table {
 	 * @phpstan-return non-empty-list<string>
 	 */
 	protected function get_table_classes() {
-		$mode = get_user_setting( 'posts_list_mode', 'list' );
+		$mode = WP_Option_Functions::get_user_setting( 'posts_list_mode', 'list' );
 
-		$mode_class = esc_attr( 'table-view-' . $mode );
+		$mode_class = WP_Formatting_Functions::esc_attr( 'table-view-' . $mode );
 
 		return array( 'widefat', 'fixed', 'striped', $mode_class, $this->_args['plural'] );
 	}
@@ -1714,10 +1714,10 @@ class WP_List_Table {
 			return;
 		}
 		if ( 'top' === $which ) {
-			wp_nonce_field( 'bulk-' . $this->_args['plural'] );
+			WP_Functions_Functions::wp_nonce_field( 'bulk-' . $this->_args['plural'] );
 		}
 		?>
-	<div class="tablenav <?php echo esc_attr( $which ); ?>">
+	<div class="tablenav <?php echo WP_Formatting_Functions::esc_attr( $which ); ?>">
 
 		<?php
 		$visibility = ' hidden';
@@ -1849,7 +1849,7 @@ class WP_List_Table {
 			 * Comments column uses HTML in the display name with screen reader text.
 			 * Strip tags to get closer to a user-friendly string.
 			 */
-			$data = 'data-colname="' . esc_attr( wp_strip_all_tags( $column_display_name ) ) . '"';
+			$data = 'data-colname="' . WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_strip_all_tags( $column_display_name ) ) . '"';
 
 			$attributes = "class='$classes' $data";
 
@@ -1874,7 +1874,7 @@ class WP_List_Table {
 				if ( $is_primary ) {
 					$label = $this->get_primary_column_aria_label( $item );
 					if ( '' !== $label ) {
-						$aria_label = ' aria-label="' . esc_attr( $label ) . '"';
+						$aria_label = ' aria-label="' . WP_Formatting_Functions::esc_attr( $label ) . '"';
 					}
 				}
 
@@ -1935,15 +1935,15 @@ class WP_List_Table {
 			$response['total_items_i18n'] = sprintf(
 				/* translators: Number of items. */
 				_n( '%s item', '%s items', $this->_pagination_args['total_items'] ),
-				number_format_i18n( $this->_pagination_args['total_items'] )
+				WP_Functions_Functions::number_format_i18n( $this->_pagination_args['total_items'] )
 			);
 		}
 		if ( isset( $this->_pagination_args['total_pages'] ) ) {
 			$response['total_pages']      = $this->_pagination_args['total_pages'];
-			$response['total_pages_i18n'] = number_format_i18n( $this->_pagination_args['total_pages'] );
+			$response['total_pages_i18n'] = WP_Functions_Functions::number_format_i18n( $this->_pagination_args['total_pages'] );
 		}
 
-		die( wp_json_encode( $response ) );
+		die( WP_Functions_Functions::wp_json_encode( $response ) );
 	}
 
 	/**
@@ -1962,8 +1962,8 @@ class WP_List_Table {
 			),
 		);
 
-		wp_print_inline_script_tag(
-			sprintf( 'var list_args = %s;', wp_json_encode( $args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) )
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
+			sprintf( 'var list_args = %s;', WP_Functions_Functions::wp_json_encode( $args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) )
 		);
 	}
 }

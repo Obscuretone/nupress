@@ -25,11 +25,11 @@ global $post_type, $post_type_object, $post, $title, $wp_meta_boxes;
 $block_editor_context = new WP_Block_Editor_Context( array( 'post' => $post ) );
 
 // Flag that we're loading the block editor.
-$current_screen = get_current_screen();
+$current_screen = WP_Admin_Screen_Functions::get_current_screen();
 $current_screen->is_block_editor( true );
 
 // Default to is-fullscreen-mode to avoid jumps in the UI.
-add_filter(
+WP_Plugin_Functions::add_filter(
 	'admin_body_class',
 	static function ( $classes ) {
 		return "$classes is-fullscreen-mode";
@@ -39,20 +39,20 @@ add_filter(
 /*
  * Emoji replacement is disabled for now, until it plays nicely with React.
  */
-remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+WP_Plugin_Functions::remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
 
 /*
  * Block editor implements its own Options menu for toggling Document Panels.
  */
-add_filter( 'screen_options_show_screen', '__return_false' );
+WP_Plugin_Functions::add_filter( 'screen_options_show_screen', '__return_false' );
 
-wp_enqueue_script( 'heartbeat' );
-wp_enqueue_script( 'wp-edit-post' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'heartbeat' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-edit-post' );
 
-$rest_path = rest_get_route_for_post( $post );
+$rest_path = WP_REST_Api_Functions::rest_get_route_for_post( $post );
 
-$active_theme                   = get_stylesheet();
-$global_styles_endpoint_context = current_user_can( 'edit_theme_options' ) ? 'edit' : 'view';
+$active_theme                   = WP_Theme_Functions::get_stylesheet();
+$global_styles_endpoint_context = WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ? 'edit' : 'view';
 $template_lookup_slug           = 'page' === $post->post_type ? 'page' : 'single-' . $post->post_type;
 if ( ! empty( $post->post_name ) ) {
 	$template_lookup_slug .= '-' . $post->post_name;
@@ -61,13 +61,13 @@ if ( ! empty( $post->post_name ) ) {
 $preload_paths = array(
 	'/wp/v2/types?context=view',
 	'/wp/v2/taxonomies?context=view',
-	add_query_arg( 'context', 'edit', $rest_path ),
+	WP_Functions_Functions::add_query_arg( 'context', 'edit', $rest_path ),
 	sprintf( '/wp/v2/types/%s?context=edit', $post_type ),
 	'/wp/v2/users/me',
-	array( rest_get_route_for_post_type_items( 'attachment' ), 'OPTIONS' ),
-	array( rest_get_route_for_post_type_items( 'page' ), 'OPTIONS' ),
-	array( rest_get_route_for_post_type_items( 'wp_block' ), 'OPTIONS' ),
-	array( rest_get_route_for_post_type_items( 'wp_template' ), 'OPTIONS' ),
+	array( WP_REST_Api_Functions::rest_get_route_for_post_type_items( 'attachment' ), 'OPTIONS' ),
+	array( WP_REST_Api_Functions::rest_get_route_for_post_type_items( 'page' ), 'OPTIONS' ),
+	array( WP_REST_Api_Functions::rest_get_route_for_post_type_items( 'wp_block' ), 'OPTIONS' ),
+	array( WP_REST_Api_Functions::rest_get_route_for_post_type_items( 'wp_template' ), 'OPTIONS' ),
 	sprintf( '%s/autosaves?context=edit', $rest_path ),
 	'/wp/v2/settings',
 	array( '/wp/v2/settings', 'OPTIONS' ),
@@ -112,7 +112,7 @@ $preload_paths = array(
 			'show_on_front',
 		)
 	),
-	add_query_arg(
+	WP_Functions_Functions::add_query_arg(
 		'slug',
 		// @link https://github.com/WordPress/gutenberg/blob/e093fefd041eb6cc4a4e7f67b92ab54fd75c8858/packages/core-data/src/private-selectors.ts#L244-L254
 		$template_lookup_slug,
@@ -120,7 +120,7 @@ $preload_paths = array(
 	),
 	'/wp/v2/templates/lookup?slug=front-page',
 	'/wp/v2/taxonomies?context=edit',
-	array( rest_get_route_for_post_type_items( $post_type ), 'OPTIONS' ),
+	array( WP_REST_Api_Functions::rest_get_route_for_post_type_items( $post_type ), 'OPTIONS' ),
 	/*
 	 * The post summary of the inspector requests the form config of the post type
 	 * through `useViewConfig` with `fields: [ 'form' ]`, so the path must match
@@ -129,11 +129,11 @@ $preload_paths = array(
 	'/wp/v2/view-config?kind=postType&name=' . $post_type . '&_fields=form',
 );
 
-block_editor_rest_api_preload( $preload_paths, $block_editor_context );
+WP_Block_Editor_Functions::block_editor_rest_api_preload( $preload_paths, $block_editor_context );
 
-wp_add_inline_script(
+WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 	'wp-blocks',
-	sprintf( 'wp.blocks.setCategories( %s );', wp_json_encode( get_block_categories( $post ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ),
+	sprintf( 'wp.blocks.setCategories( %s );', WP_Functions_Functions::wp_json_encode( WP_Block_Editor_Functions::get_block_categories( $post ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ),
 	'after'
 );
 
@@ -146,27 +146,27 @@ $is_new_post   = false;
 if ( 'auto-draft' === $post->post_status ) {
 	$is_new_post = true;
 	// Override "(Auto Draft)" new post default title with empty string, or filtered value.
-	if ( post_type_supports( $post->post_type, 'title' ) ) {
+	if ( WP_Post_Functions::post_type_supports( $post->post_type, 'title' ) ) {
 		$initial_edits['title'] = $post->post_title;
 	}
 
-	if ( post_type_supports( $post->post_type, 'editor' ) ) {
+	if ( WP_Post_Functions::post_type_supports( $post->post_type, 'editor' ) ) {
 		$initial_edits['content'] = $post->post_content;
 	}
 
-	if ( post_type_supports( $post->post_type, 'excerpt' ) ) {
+	if ( WP_Post_Functions::post_type_supports( $post->post_type, 'excerpt' ) ) {
 		$initial_edits['excerpt'] = $post->post_excerpt;
 	}
 }
 
 // Preload server-registered block schemas.
-wp_add_inline_script(
+WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 	'wp-blocks',
-	'wp.blocks.unstable__bootstrapServerSideBlockDefinitions(' . wp_json_encode( get_block_editor_server_block_settings(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ');'
+	'wp.blocks.unstable__bootstrapServerSideBlockDefinitions(' . WP_Functions_Functions::wp_json_encode( WP_Admin_Post_Functions::get_block_editor_server_block_settings(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ');'
 );
 
 // Preload server-registered block bindings sources.
-$registered_sources = get_all_registered_block_bindings_sources();
+$registered_sources = WP_Block_Bindings_Functions::get_all_registered_block_bindings_sources();
 if ( ! empty( $registered_sources ) ) {
 	$filtered_sources = array();
 	foreach ( $registered_sources as $source ) {
@@ -176,16 +176,16 @@ if ( ! empty( $registered_sources ) ) {
 			'usesContext' => $source->uses_context,
 		);
 	}
-	$script = sprintf( 'for ( const source of %s ) { wp.blocks.registerBlockBindingsSource( source ); }', wp_json_encode( $filtered_sources, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) );
-	wp_add_inline_script(
+	$script = sprintf( 'for ( const source of %s ) { wp.blocks.registerBlockBindingsSource( source ); }', WP_Functions_Functions::wp_json_encode( $filtered_sources, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) );
+	WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 		'wp-blocks',
 		$script
 	);
 }
 
 // Get admin url for handling meta boxes.
-$meta_box_url = admin_url( 'post.php' );
-$meta_box_url = add_query_arg(
+$meta_box_url = WP_Link_Template_Functions::admin_url( 'post.php' );
+$meta_box_url = WP_Functions_Functions::add_query_arg(
 	array(
 		'post'                  => $post->ID,
 		'action'                => 'edit',
@@ -194,14 +194,14 @@ $meta_box_url = add_query_arg(
 	),
 	$meta_box_url
 );
-wp_add_inline_script(
+WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 	'wp-editor',
-	sprintf( 'var _wpMetaBoxUrl = %s;', wp_json_encode( $meta_box_url, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ),
+	sprintf( 'var _wpMetaBoxUrl = %s;', WP_Functions_Functions::wp_json_encode( $meta_box_url, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ),
 	'before'
 );
 
 // Set Heartbeat interval to 10 seconds, used to refresh post locks.
-wp_add_inline_script(
+WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 	'heartbeat',
 	'jQuery( function() {
 		wp.heartbeat.interval( 10 );
@@ -215,7 +215,7 @@ wp_add_inline_script(
  * not empty so we do not trigger the template select element without any options
  * besides the default value.
  */
-$available_templates = wp_get_theme()->get_page_templates( get_post( $post->ID ) );
+$available_templates = WP_Theme_Functions::wp_get_theme()->get_page_templates( WP_Post_Functions::get_post( $post->ID ) );
 $available_templates = ! empty( $available_templates ) ? array_replace(
 	array(
 		/** This filter is documented in wp-admin/includes/meta-boxes.php */
@@ -225,7 +225,7 @@ $available_templates = ! empty( $available_templates ) ? array_replace(
 ) : $available_templates;
 
 // Lock settings.
-$user_id = wp_check_post_lock( $post->ID );
+$user_id = WP_Admin_Post_Functions::wp_check_post_lock( $post->ID );
 if ( $user_id ) {
 	$locked = false;
 
@@ -241,8 +241,8 @@ if ( $user_id ) {
 			'name' => $user->display_name,
 		);
 
-		if ( get_option( 'show_avatars' ) ) {
-			$user_details['avatar'] = get_avatar_url( $user_id, array( 'size' => 128 ) );
+		if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+			$user_details['avatar'] = WP_Link_Template_Functions::get_avatar_url( $user_id, array( 'size' => 128 ) );
 		}
 	}
 
@@ -252,9 +252,9 @@ if ( $user_id ) {
 	);
 } else {
 	// Lock the post.
-	$active_post_lock = wp_set_post_lock( $post->ID );
+	$active_post_lock = WP_Admin_Post_Functions::wp_set_post_lock( $post->ID );
 	if ( $active_post_lock ) {
-		$active_post_lock = esc_attr( implode( ':', $active_post_lock ) );
+		$active_post_lock = WP_Formatting_Functions::esc_attr( implode( ':', $active_post_lock ) );
 	}
 
 	$lock_details = array(
@@ -276,38 +276,38 @@ $body_placeholder = apply_filters( 'write_your_story', __( 'Type / to choose a b
 
 $editor_settings = array(
 	'availableTemplates'   => $available_templates,
-	'disablePostFormats'   => ! current_theme_supports( 'post-formats' ),
+	'disablePostFormats'   => ! WP_Theme_Functions::current_theme_supports( 'post-formats' ),
 	/** This filter is documented in wp-admin/edit-form-advanced.php */
 	'titlePlaceholder'     => apply_filters( 'enter_title_here', __( 'Add title' ), $post ),
 	'bodyPlaceholder'      => $body_placeholder,
 	'autosaveInterval'     => AUTOSAVE_INTERVAL,
-	'richEditingEnabled'   => user_can_richedit(),
+	'richEditingEnabled'   => WP_General_Template_Functions::user_can_richedit(),
 	'postLock'             => $lock_details,
 	'postLockUtils'        => array(
 		'nonce'       => wp_create_nonce( 'lock-post_' . $post->ID ),
 		'unlockNonce' => wp_create_nonce( 'update-post_' . $post->ID ),
-		'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+		'ajaxUrl'     => WP_Link_Template_Functions::admin_url( 'admin-ajax.php' ),
 	),
-	'supportsLayout'       => wp_theme_has_theme_json(),
-	'supportsTemplateMode' => current_theme_supports( 'block-templates' ),
+	'supportsLayout'       => WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json(),
+	'supportsTemplateMode' => WP_Theme_Functions::current_theme_supports( 'block-templates' ),
 
 	// Whether or not to load the 'postcustom' meta box is stored as a user meta
 	// field so that we're not always loading its assets.
-	'enableCustomFields'   => (bool) get_user_meta( get_current_user_id(), 'enable_custom_fields', true ),
+	'enableCustomFields'   => (bool) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'enable_custom_fields', true ),
 );
 
 // Add additional back-compat patterns registered by `current_screen` et al.
 $editor_settings['__experimentalAdditionalBlockPatterns']          = WP_Block_Patterns_Registry::get_instance()->get_all_registered( true );
 $editor_settings['__experimentalAdditionalBlockPatternCategories'] = WP_Block_Pattern_Categories_Registry::get_instance()->get_all_registered( true );
 
-$autosave = wp_get_post_autosave( $post->ID );
+$autosave = WP_Revision_Functions::wp_get_post_autosave( $post->ID );
 if ( $autosave ) {
-	if ( mysql2date( 'U', $autosave->post_modified_gmt, false ) > mysql2date( 'U', $post->post_modified_gmt, false ) ) {
+	if ( WP_Functions_Functions::mysql2date( 'U', $autosave->post_modified_gmt, false ) > WP_Functions_Functions::mysql2date( 'U', $post->post_modified_gmt, false ) ) {
 		$editor_settings['autosave'] = array(
-			'editLink' => get_edit_post_link( $autosave->ID ),
+			'editLink' => WP_Link_Template_Functions::get_edit_post_link( $autosave->ID ),
 		);
 	} else {
-		wp_delete_post_revision( $autosave->ID );
+		WP_Revision_Functions::wp_delete_post_revision( $autosave->ID );
 	}
 }
 
@@ -318,32 +318,32 @@ if ( ! empty( $post_type_object->template ) ) {
 
 // If there's no template set on a new post, use the post format, instead.
 if ( $is_new_post && ! isset( $editor_settings['template'] ) && 'post' === $post->post_type ) {
-	$post_format = get_post_format( $post );
+	$post_format = WP_Post_Formats_Functions::get_post_format( $post );
 	if ( in_array( $post_format, array( 'audio', 'gallery', 'image', 'quote', 'video' ), true ) ) {
 		$editor_settings['template'] = array( array( "core/$post_format" ) );
 	}
 }
 
-if ( wp_is_block_theme() && $editor_settings['supportsTemplateMode'] ) {
-	$editor_settings['defaultTemplatePartAreas'] = get_allowed_block_template_part_areas();
+if ( WP_Theme_Functions::wp_is_block_theme() && $editor_settings['supportsTemplateMode'] ) {
+	$editor_settings['defaultTemplatePartAreas'] = WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas();
 }
 
 /**
  * Scripts
  */
-wp_enqueue_media(
+WP_Media_Functions::wp_enqueue_media(
 	array(
 		'post' => $post->ID,
 	)
 );
-wp_tinymce_inline_scripts();
-wp_enqueue_editor();
+WP_Script_Loader_Functions::wp_tinymce_inline_scripts();
+WP_General_Template_Functions::wp_enqueue_editor();
 
 /**
  * Styles
  */
 // Prefetched for the block editor by wp_prefetch_admin_assets(), which needs updating if this changes.
-wp_enqueue_style( 'wp-edit-post' );
+WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-edit-post' );
 
 /**
  * Fires after block assets have been enqueued for the editing interface.
@@ -359,7 +359,7 @@ do_action( 'enqueue_block_editor_assets' );
 
 // In order to duplicate classic meta box behavior, we need to run the classic meta box actions.
 WP_Admin_Meta_Boxes_Functions::register_legacy_functions();
-register_and_do_post_meta_boxes( $post );
+WP_Admin_Meta_Boxes_Functions::register_and_do_post_meta_boxes( $post );
 
 // Check if the Custom Fields meta box has been removed at some point.
 $core_meta_boxes = $wp_meta_boxes[ $current_screen->id ]['normal']['core'];
@@ -367,7 +367,7 @@ if ( ! isset( $core_meta_boxes['postcustom'] ) || ! $core_meta_boxes['postcustom
 	unset( $editor_settings['enableCustomFields'] );
 }
 
-$editor_settings = get_block_editor_settings( $editor_settings, $block_editor_context );
+$editor_settings = WP_Block_Editor_Functions::get_block_editor_settings( $editor_settings, $block_editor_context );
 
 $init_script = <<<JS
 ( function() {
@@ -383,46 +383,46 @@ $script = sprintf(
 	$init_script,
 	$post->post_type,
 	$post->ID,
-	wp_json_encode( $editor_settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-	wp_json_encode( $initial_edits, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+	WP_Functions_Functions::wp_json_encode( $editor_settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+	WP_Functions_Functions::wp_json_encode( $initial_edits, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 );
-wp_add_inline_script( 'wp-edit-post', $script );
+WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'wp-edit-post', $script );
 
-if ( (int) get_option( 'page_for_posts' ) === $post->ID ) {
-	add_action( 'admin_enqueue_scripts', '_wp_block_editor_posts_page_notice' );
+if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID ) {
+	WP_Plugin_Functions::add_action( 'admin_enqueue_scripts', '_wp_block_editor_posts_page_notice' );
 }
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 ?>
 
 <div class="block-editor">
-	<h1 class="screen-reader-text hide-if-no-js"><?php echo esc_html( $title ); ?></h1>
+	<h1 class="screen-reader-text hide-if-no-js"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 	<div id="editor" class="block-editor__container hide-if-no-js"></div>
 	<div id="metaboxes" class="hidden">
-		<?php the_block_editor_meta_boxes(); ?>
+		<?php WP_Admin_Post_Functions::the_block_editor_meta_boxes(); ?>
 	</div>
 
 	<?php // JavaScript is disabled. ?>
 	<div class="wrap hide-if-js block-editor-no-js">
-		<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
+		<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 		<?php
 		if ( file_exists( WP_PLUGIN_DIR . '/classic-editor/classic-editor.php' ) ) {
 			// If Classic Editor is already installed, provide a link to activate the plugin.
 			$installed           = true;
-			$plugin_activate_url = wp_nonce_url( 'plugins.php?action=activate&amp;plugin=classic-editor/classic-editor.php', 'activate-plugin_classic-editor/classic-editor.php' );
+			$plugin_activate_url = WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=activate&amp;plugin=classic-editor/classic-editor.php', 'activate-plugin_classic-editor/classic-editor.php' );
 			$message             = sprintf(
 				/* translators: %s: Link to activate the Classic Editor plugin. */
 				__( 'The block editor requires JavaScript. Please enable JavaScript in your browser settings, or activate the <a href="%s">Classic Editor plugin</a>.' ),
-				esc_url( $plugin_activate_url )
+				WP_Formatting_Functions::esc_url( $plugin_activate_url )
 			);
 		} else {
 			// If Classic Editor is not installed, provide a link to install it.
 			$installed          = false;
-			$plugin_install_url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=classic-editor' ), 'install-plugin_classic-editor' );
+			$plugin_install_url = WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::self_admin_url( 'update.php?action=install-plugin&plugin=classic-editor' ), 'install-plugin_classic-editor' );
 			$message            = sprintf(
 				/* translators: %s: Link to install the Classic Editor plugin. */
 				__( 'The block editor requires JavaScript. Please enable JavaScript in your browser settings, or install the <a href="%s">Classic Editor plugin</a>.' ),
-				esc_url( $plugin_install_url )
+				WP_Formatting_Functions::esc_url( $plugin_install_url )
 			);
 		}
 
@@ -438,7 +438,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 		 * @param bool    $installed Whether the classic editor is installed.
 		 */
 		$message = apply_filters( 'block_editor_no_javascript_message', $message, $post, $installed );
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$message,
 			array(
 				'type' => 'error',

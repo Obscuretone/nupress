@@ -9,8 +9,8 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_privacy_options' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to manage privacy options on this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_privacy_options' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage privacy options on this site.' ) );
 }
 
 if ( isset( $_GET['tab'] ) && 'policyguide' === $_GET['tab'] ) {
@@ -21,7 +21,7 @@ if ( isset( $_GET['tab'] ) && 'policyguide' === $_GET['tab'] ) {
 // Used in the HTML title tag.
 $title = __( 'Privacy' );
 
-add_filter(
+WP_Plugin_Functions::add_filter(
 	'admin_body_class',
 	static function ( $body_class ) {
 		$body_class .= ' privacy-settings ';
@@ -32,7 +32,7 @@ add_filter(
 
 $action = $_POST['action'] ?? '';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -42,7 +42,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/settings-privacy-screen/">Documentation on Privacy Settings</a>' ) . '</p>'
 );
@@ -51,9 +51,9 @@ if ( ! empty( $action ) ) {
 	check_admin_referer( $action );
 
 	if ( 'set-privacy-page' === $action ) {
-		$previous_privacy_policy_page_id = (int) get_option( 'wp_page_for_privacy_policy' );
+		$previous_privacy_policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 		$privacy_policy_page_id          = isset( $_POST['page_for_privacy_policy'] ) ? (int) $_POST['page_for_privacy_policy'] : 0;
-		update_option( 'wp_page_for_privacy_policy', $privacy_policy_page_id );
+		WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', $privacy_policy_page_id );
 
 		$privacy_page_message_type = 'success';
 
@@ -68,14 +68,14 @@ if ( ! empty( $action ) ) {
 			 * - Themes might not "officially" support menus.
 			 */
 			if (
-				'publish' === get_post_status( $privacy_policy_page_id )
-				&& current_user_can( 'edit_theme_options' )
-				&& current_theme_supports( 'menus' )
+				'publish' === WP_Post_Functions::get_post_status( $privacy_policy_page_id )
+				&& WP_Capabilities_Functions::current_user_can( 'edit_theme_options' )
+				&& WP_Theme_Functions::current_theme_supports( 'menus' )
 			) {
 				$privacy_page_updated_message = sprintf(
 					/* translators: %s: URL to Customizer -> Menus. */
 					__( 'Privacy Policy page setting updated successfully. Remember to <a href="%s">update your menus</a>!' ),
-					esc_url( add_query_arg( 'autofocus[panel]', 'nav_menus', admin_url( 'customize.php' ) ) )
+					WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'autofocus[panel]', 'nav_menus', WP_Link_Template_Functions::admin_url( 'customize.php' ) ) )
 				);
 			}
 		} elseif ( $previous_privacy_policy_page_id ) {
@@ -87,7 +87,7 @@ if ( ! empty( $action ) ) {
 			$privacy_page_message_type    = 'info';
 		}
 
-		add_settings_error( 'page_for_privacy_policy', 'page_for_privacy_policy', $privacy_page_updated_message, $privacy_page_message_type );
+		WP_Admin_Template_Functions::add_settings_error( 'page_for_privacy_policy', 'page_for_privacy_policy', $privacy_page_updated_message, $privacy_page_message_type );
 	} elseif ( 'create-privacy-page' === $action ) {
 
 		if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
@@ -95,7 +95,7 @@ if ( ! empty( $action ) ) {
 		}
 
 		$privacy_policy_page_content = WP_Privacy_Policy_Content::get_default_content();
-		$privacy_policy_page_id      = wp_insert_post(
+		$privacy_policy_page_id      = WP_Post_Functions::wp_insert_post(
 			array(
 				'post_title'   => __( 'Privacy Policy' ),
 				'post_status'  => 'draft',
@@ -105,17 +105,17 @@ if ( ! empty( $action ) ) {
 			true
 		);
 
-		if ( is_wp_error( $privacy_policy_page_id ) ) {
-			add_settings_error(
+		if ( WP_Load_Functions::is_wp_error( $privacy_policy_page_id ) ) {
+			WP_Admin_Template_Functions::add_settings_error(
 				'page_for_privacy_policy',
 				'page_for_privacy_policy',
 				__( 'Unable to create a Privacy Policy page.' ),
 				'error'
 			);
 		} else {
-			update_option( 'wp_page_for_privacy_policy', $privacy_policy_page_id );
+			WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', $privacy_policy_page_id );
 
-			wp_redirect( admin_url( 'post.php?post=' . $privacy_policy_page_id . '&action=edit' ) );
+			wp_redirect( WP_Link_Template_Functions::admin_url( 'post.php?post=' . $privacy_policy_page_id . '&action=edit' ) );
 			exit;
 		}
 	}
@@ -123,14 +123,14 @@ if ( ! empty( $action ) ) {
 
 // If a Privacy Policy page ID is available, make sure the page actually exists. If not, display an error.
 $privacy_policy_page_exists = false;
-$privacy_policy_page_id     = (int) get_option( 'wp_page_for_privacy_policy' );
+$privacy_policy_page_id     = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 if ( ! empty( $privacy_policy_page_id ) ) {
 
-	$privacy_policy_page = get_post( $privacy_policy_page_id );
+	$privacy_policy_page = WP_Post_Functions::get_post( $privacy_policy_page_id );
 
 	if ( ! $privacy_policy_page instanceof WP_Post ) {
-		add_settings_error(
+		WP_Admin_Template_Functions::add_settings_error(
 			'page_for_privacy_policy',
 			'page_for_privacy_policy',
 			__( 'The currently selected Privacy Policy page does not exist. Please create or select a new page.' ),
@@ -138,7 +138,7 @@ if ( ! empty( $privacy_policy_page_id ) ) {
 		);
 	} else {
 		if ( 'trash' === $privacy_policy_page->post_status ) {
-			add_settings_error(
+			WP_Admin_Template_Functions::add_settings_error(
 				'page_for_privacy_policy',
 				'page_for_privacy_policy',
 				sprintf(
@@ -156,7 +156,7 @@ if ( ! empty( $privacy_policy_page_id ) ) {
 
 $parent_file = 'options-general.php';
 
-wp_enqueue_script( 'privacy-tools' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'privacy-tools' );
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
@@ -169,14 +169,14 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	</div>
 
 	<nav class="privacy-settings-tabs-wrapper hide-if-no-js" aria-label="<?php esc_attr_e( 'Secondary menu' ); ?>">
-		<a href="<?php echo esc_url( admin_url( 'options-privacy.php' ) ); ?>" class="privacy-settings-tab active" aria-current="true">
+		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-privacy.php' ) ); ?>" class="privacy-settings-tab active" aria-current="true">
 			<?php
 			/* translators: Tab heading for Site Health Status page. */
 			_ex( 'Settings', 'Privacy Settings' );
 			?>
 		</a>
 
-		<a href="<?php echo esc_url( admin_url( 'options-privacy.php?tab=policyguide' ) ); ?>" class="privacy-settings-tab">
+		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-privacy.php?tab=policyguide' ) ); ?>" class="privacy-settings-tab">
 			<?php
 			/* translators: Tab heading for Site Health Status page. */
 			_ex( 'Policy Guide', 'Privacy Settings' );
@@ -188,7 +188,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <hr class="wp-header-end">
 
 <?php
-wp_admin_notice(
+WP_Functions_Functions::wp_admin_notice(
 	__( 'The Privacy Settings require JavaScript.' ),
 	array(
 		'type'               => 'error',
@@ -214,30 +214,30 @@ wp_admin_notice(
 	<p>
 		<?php
 		if ( $privacy_policy_page_exists ) {
-			$edit_href = add_query_arg(
+			$edit_href = WP_Functions_Functions::add_query_arg(
 				array(
 					'post'   => $privacy_policy_page_id,
 					'action' => 'edit',
 				),
-				admin_url( 'post.php' )
+				WP_Link_Template_Functions::admin_url( 'post.php' )
 			);
-			$view_href = get_permalink( $privacy_policy_page_id );
+			$view_href = WP_Link_Template_Functions::get_permalink( $privacy_policy_page_id );
 			?>
 				<strong>
 				<?php
-				if ( 'publish' === get_post_status( $privacy_policy_page_id ) ) {
+				if ( 'publish' === WP_Post_Functions::get_post_status( $privacy_policy_page_id ) ) {
 					printf(
 						/* translators: 1: URL to edit Privacy Policy page, 2: URL to view Privacy Policy page. */
 						__( '<a href="%1$s">Edit</a> or <a href="%2$s">view</a> your Privacy Policy page content.' ),
-						esc_url( $edit_href ),
-						esc_url( $view_href )
+						WP_Formatting_Functions::esc_url( $edit_href ),
+						WP_Formatting_Functions::esc_url( $view_href )
 					);
 				} else {
 					printf(
 						/* translators: 1: URL to edit Privacy Policy page, 2: URL to preview Privacy Policy page. */
 						__( '<a href="%1$s">Edit</a> or <a href="%2$s">preview</a> your Privacy Policy page content.' ),
-						esc_url( $edit_href ),
-						esc_url( $view_href )
+						WP_Formatting_Functions::esc_url( $edit_href ),
+						WP_Formatting_Functions::esc_url( $view_href )
 					);
 				}
 				?>
@@ -247,7 +247,7 @@ wp_admin_notice(
 		printf(
 			/* translators: 1: Privacy Policy guide URL, 2: Additional link attributes, 3: Accessibility text. */
 			__( 'Need help putting together your new Privacy Policy page? <a href="%1$s" %2$s>Check out the privacy policy guide%3$s</a> for recommendations on what content to include, along with policies suggested by your plugins and theme.' ),
-			esc_url( admin_url( 'options-privacy.php?tab=policyguide' ) ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-privacy.php?tab=policyguide' ) ),
 			'',
 			''
 		);
@@ -255,7 +255,7 @@ wp_admin_notice(
 	</p>
 	<hr>
 	<?php
-	$has_pages = (bool) get_posts(
+	$has_pages = (bool) WP_Post_Functions::get_posts(
 		array(
 			'post_type'      => 'page',
 			'posts_per_page' => 1,
@@ -283,8 +283,8 @@ wp_admin_notice(
 				<form class="wp-create-privacy-page" method="post">
 					<input type="hidden" name="action" value="create-privacy-page" />
 					<?php
-					wp_nonce_field( 'create-privacy-page' );
-					submit_button( __( 'Create' ), 'secondary', 'submit', false, array( 'id' => 'create-page' ) );
+					WP_Functions_Functions::wp_nonce_field( 'create-privacy-page' );
+					WP_Admin_Template_Functions::submit_button( __( 'Create' ), 'secondary', 'submit', false, array( 'id' => 'create-page' ) );
 					?>
 				</form>
 			</td>
@@ -306,7 +306,7 @@ wp_admin_notice(
 				<form method="post">
 					<input type="hidden" name="action" value="set-privacy-page" />
 					<?php
-					wp_dropdown_pages(
+					WP_Post_Template_Functions::wp_dropdown_pages(
 						array(
 							'name'              => 'page_for_privacy_policy',
 							'show_option_none'  => __( '&mdash; Select &mdash;' ),
@@ -316,9 +316,9 @@ wp_admin_notice(
 						)
 					);
 
-					wp_nonce_field( 'set-privacy-page' );
+					WP_Functions_Functions::wp_nonce_field( 'set-privacy-page' );
 
-					submit_button( __( 'Use This Page' ), 'primary', 'submit', false, array( 'id' => 'set-page' ) );
+					WP_Admin_Template_Functions::submit_button( __( 'Use This Page' ), 'primary', 'submit', false, array( 'id' => 'set-page' ) );
 					?>
 				</form>
 			</td>

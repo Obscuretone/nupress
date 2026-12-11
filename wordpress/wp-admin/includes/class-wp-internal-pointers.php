@@ -81,20 +81,20 @@ final class WP_Internal_Pointers {
 		);
 
 		// Get dismissed pointers.
-		$dismissed = explode( ',', (string) get_user_meta( get_current_user_id(), 'dismissed_wp_pointers', true ) );
+		$dismissed = explode( ',', (string) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'dismissed_wp_pointers', true ) );
 
 		$got_pointers = false;
 		foreach ( array_diff( $pointers, $dismissed ) as $pointer ) {
 			if ( isset( $caps_required[ $pointer ] ) ) {
 				foreach ( $caps_required[ $pointer ] as $cap ) {
-					if ( ! current_user_can( $cap ) ) {
+					if ( ! WP_Capabilities_Functions::current_user_can( $cap ) ) {
 						continue 2;
 					}
 				}
 			}
 
 			// Bind pointer print function.
-			add_action( 'admin_print_footer_scripts', array( 'WP_Internal_Pointers', 'pointer_' . $pointer ) );
+			WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( 'WP_Internal_Pointers', 'pointer_' . $pointer ) );
 			$got_pointers = true;
 		}
 
@@ -103,8 +103,8 @@ final class WP_Internal_Pointers {
 		}
 
 		// Add pointers script and style to queue.
-		wp_enqueue_style( 'wp-pointer' );
-		wp_enqueue_script( 'wp-pointer' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-pointer' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-pointer' );
 	}
 
 	/**
@@ -124,7 +124,7 @@ final class WP_Internal_Pointers {
 		?>
 		<script>
 		(function($){
-			var options = <?php echo wp_json_encode( $args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>, setup;
+			var options = <?php echo WP_Functions_Functions::wp_json_encode( $args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>, setup;
 
 			if ( ! options )
 				return;
@@ -174,6 +174,6 @@ final class WP_Internal_Pointers {
 	 * @param int $user_id User ID.
 	 */
 	public static function dismiss_pointers_for_new_users( $user_id ) {
-		add_user_meta( $user_id, 'dismissed_wp_pointers', '' );
+		WP_User_Functions::add_user_meta( $user_id, 'dismissed_wp_pointers', '' );
 	}
 }

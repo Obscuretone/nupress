@@ -8,7 +8,7 @@
 class WP_Admin_Theme_Functions {
 	/** @see get_page_templates() */
 	public static function get_page_templates( $post = null, $post_type = 'page' ) {
-		return array_flip( wp_get_theme()->get_page_templates( $post, $post_type ) );
+		return array_flip( WP_Theme_Functions::wp_get_theme()->get_page_templates( $post, $post_type ) );
 	}
 
 	/** @see _get_template_edit_filename() */
@@ -18,19 +18,19 @@ class WP_Admin_Theme_Functions {
 
 	/** @see theme_update_available() */
 	public static function theme_update_available( $theme ) {
-		echo get_theme_update_available( $theme );
+		echo WP_Admin_Theme_Functions::get_theme_update_available( $theme );
 	}
 
 	/** @see get_theme_update_available() */
 	public static function get_theme_update_available( $theme ) {
 		static $themes_update = null;
 
-		if ( ! current_user_can( 'update_themes' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
 			return false;
 		}
 
 		if ( ! isset( $themes_update ) ) {
-			$themes_update = get_site_transient( 'update_themes' );
+			$themes_update = WP_Option_Functions::get_site_transient( 'update_themes' );
 		}
 
 		if ( ! ( $theme instanceof WP_Theme ) ) {
@@ -44,7 +44,7 @@ class WP_Admin_Theme_Functions {
 		if ( isset( $themes_update->response[ $stylesheet ] ) ) {
 			$update      = $themes_update->response[ $stylesheet ];
 			$theme_name  = $theme->display( 'Name' );
-			$details_url = add_query_arg(
+			$details_url = WP_Functions_Functions::add_query_arg(
 				array(
 					'TB_iframe' => 'true',
 					'width'     => 1024,
@@ -52,19 +52,19 @@ class WP_Admin_Theme_Functions {
 				),
 				$update['url']
 			); // Theme browser inside WP? Replace this. Also, theme preview JS will override this on the available list.
-			$update_url  = wp_nonce_url( admin_url( 'update.php?action=upgrade-theme&amp;theme=' . urlencode( $stylesheet ) ), 'upgrade-theme_' . $stylesheet );
+			$update_url  = WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'update.php?action=upgrade-theme&amp;theme=' . urlencode( $stylesheet ) ), 'upgrade-theme_' . $stylesheet );
 
-			if ( ! is_multisite() ) {
-				if ( ! current_user_can( 'update_themes' ) ) {
+			if ( ! WP_Load_Functions::is_multisite() ) {
+				if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
 					$html = sprintf(
 						/* translators: 1: Theme name, 2: Theme details URL, 3: Additional link attributes, 4: Version number. */
 						'<p><strong>' . __( 'There is a new version of %1$s available. <a href="%2$s" %3$s>View version %4$s details</a>.' ) . '</strong></p>',
 						$theme_name,
-						esc_url( $details_url ),
+						WP_Formatting_Functions::esc_url( $details_url ),
 						sprintf(
 							'class="thickbox open-plugin-details-modal" aria-label="%s"',
 							/* translators: 1: Theme name, 2: Version number. */
-							esc_attr( sprintf( __( 'View %1$s version %2$s details' ), $theme_name, $update['new_version'] ) )
+							WP_Formatting_Functions::esc_attr( sprintf( __( 'View %1$s version %2$s details' ), $theme_name, $update['new_version'] ) )
 						),
 						$update['new_version']
 					);
@@ -73,11 +73,11 @@ class WP_Admin_Theme_Functions {
 						/* translators: 1: Theme name, 2: Theme details URL, 3: Additional link attributes, 4: Version number. */
 						'<p><strong>' . __( 'There is a new version of %1$s available. <a href="%2$s" %3$s>View version %4$s details</a>. <em>Automatic update is unavailable for this theme.</em>' ) . '</strong></p>',
 						$theme_name,
-						esc_url( $details_url ),
+						WP_Formatting_Functions::esc_url( $details_url ),
 						sprintf(
 							'class="thickbox open-plugin-details-modal" aria-label="%s"',
 							/* translators: 1: Theme name, 2: Version number. */
-							esc_attr( sprintf( __( 'View %1$s version %2$s details' ), $theme_name, $update['new_version'] ) )
+							WP_Formatting_Functions::esc_attr( sprintf( __( 'View %1$s version %2$s details' ), $theme_name, $update['new_version'] ) )
 						),
 						$update['new_version']
 					);
@@ -86,18 +86,18 @@ class WP_Admin_Theme_Functions {
 						/* translators: 1: Theme name, 2: Theme details URL, 3: Additional link attributes, 4: Version number, 5: Update URL, 6: Additional link attributes. */
 						'<p><strong>' . __( 'There is a new version of %1$s available. <a href="%2$s" %3$s>View version %4$s details</a> or <a href="%5$s" %6$s>update now</a>.' ) . '</strong></p>',
 						$theme_name,
-						esc_url( $details_url ),
+						WP_Formatting_Functions::esc_url( $details_url ),
 						sprintf(
 							'class="thickbox open-plugin-details-modal" aria-label="%s"',
 							/* translators: 1: Theme name, 2: Version number. */
-							esc_attr( sprintf( __( 'View %1$s version %2$s details' ), $theme_name, $update['new_version'] ) )
+							WP_Formatting_Functions::esc_attr( sprintf( __( 'View %1$s version %2$s details' ), $theme_name, $update['new_version'] ) )
 						),
 						$update['new_version'],
 						$update_url,
 						sprintf(
 							'aria-label="%s" id="update-theme" data-slug="%s"',
 							/* translators: %s: Theme name. */
-							esc_attr( sprintf( _x( 'Update %s now', 'theme' ), $theme_name ) ),
+							WP_Formatting_Functions::esc_attr( sprintf( _x( 'Update %s now', 'theme' ), $theme_name ) ),
 							$stylesheet
 						)
 					);
@@ -159,18 +159,18 @@ class WP_Admin_Theme_Functions {
 
 		);
 
-		if ( ! $api || ! current_user_can( 'install_themes' ) ) {
+		if ( ! $api || ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
 			return $features;
 		}
 
-		$feature_list = get_site_transient( 'wporg_theme_feature_list' );
+		$feature_list = WP_Option_Functions::get_site_transient( 'wporg_theme_feature_list' );
 		if ( ! $feature_list ) {
-			set_site_transient( 'wporg_theme_feature_list', array(), 3 * HOUR_IN_SECONDS );
+			WP_Option_Functions::set_site_transient( 'wporg_theme_feature_list', array(), 3 * HOUR_IN_SECONDS );
 		}
 
 		if ( ! $feature_list ) {
-			$feature_list = themes_api( 'feature_list', array() );
-			if ( is_wp_error( $feature_list ) ) {
+			$feature_list = WP_Admin_Theme_Functions::themes_api( 'feature_list', array() );
+			if ( WP_Load_Functions::is_wp_error( $feature_list ) ) {
 				return $features;
 			}
 		}
@@ -179,7 +179,7 @@ class WP_Admin_Theme_Functions {
 			return $features;
 		}
 
-		set_site_transient( 'wporg_theme_feature_list', $feature_list, 3 * HOUR_IN_SECONDS );
+		WP_Option_Functions::set_site_transient( 'wporg_theme_feature_list', $feature_list, 3 * HOUR_IN_SECONDS );
 
 		$category_translations = array(
 			'Layout'   => __( 'Layout' ),
@@ -207,7 +207,7 @@ class WP_Admin_Theme_Functions {
 
 	/** @see wp_prepare_themes_for_js() */
 	public static function wp_prepare_themes_for_js( $themes = null ) {
-		$current_theme = get_stylesheet();
+		$current_theme = WP_Theme_Functions::get_stylesheet();
 
 		/**
 		 * Filters theme data before it is prepared for JavaScript.
@@ -231,16 +231,16 @@ class WP_Admin_Theme_Functions {
 		$prepared_themes[ $current_theme ] = array();
 
 		if ( null === $themes ) {
-			$themes = wp_get_themes( array( 'allowed' => true ) );
+			$themes = WP_Theme_Functions::wp_get_themes( array( 'allowed' => true ) );
 			if ( ! isset( $themes[ $current_theme ] ) ) {
-				$themes[ $current_theme ] = wp_get_theme();
+				$themes[ $current_theme ] = WP_Theme_Functions::wp_get_theme();
 			}
 		}
 
 		$updates    = array();
 		$no_updates = array();
-		if ( ! is_multisite() && current_user_can( 'update_themes' ) ) {
-			$updates_transient = get_site_transient( 'update_themes' );
+		if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
+			$updates_transient = WP_Option_Functions::get_site_transient( 'update_themes' );
 			if ( isset( $updates_transient->response ) ) {
 				$updates = $updates_transient->response;
 			}
@@ -253,7 +253,7 @@ class WP_Admin_Theme_Functions {
 
 		$parents = array();
 
-		$auto_updates = (array) get_site_option( 'auto_update_themes', array() );
+		$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
 
 		foreach ( $themes as $theme ) {
 			$slug         = $theme->get_stylesheet();
@@ -268,26 +268,26 @@ class WP_Admin_Theme_Functions {
 
 			$customize_action = null;
 
-			$can_edit_theme_options = current_user_can( 'edit_theme_options' );
-			$can_customize          = current_user_can( 'customize' );
+			$can_edit_theme_options = WP_Capabilities_Functions::current_user_can( 'edit_theme_options' );
+			$can_customize          = WP_Capabilities_Functions::current_user_can( 'customize' );
 			$is_block_theme         = $theme->is_block_theme();
 
 			if ( $is_block_theme && $can_edit_theme_options ) {
-				$customize_action = admin_url( 'site-editor.php' );
+				$customize_action = WP_Link_Template_Functions::admin_url( 'site-editor.php' );
 				if ( $current_theme !== $slug ) {
-					$customize_action = add_query_arg( 'wp_theme_preview', $slug, $customize_action );
+					$customize_action = WP_Functions_Functions::add_query_arg( 'wp_theme_preview', $slug, $customize_action );
 				}
 			} elseif ( ! $is_block_theme && $can_customize && $can_edit_theme_options ) {
-				$customize_action = wp_customize_url( $slug );
+				$customize_action = WP_Theme_Functions::wp_customize_url( $slug );
 			}
 			if ( null !== $customize_action ) {
-				$customize_action = add_query_arg(
+				$customize_action = WP_Functions_Functions::add_query_arg(
 					array(
-						'return' => urlencode( sanitize_url( remove_query_arg( wp_removable_query_args(), wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) ),
+						'return' => urlencode( WP_Formatting_Functions::sanitize_url( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) ),
 					),
 					$customize_action
 				);
-				$customize_action = esc_url( $customize_action );
+				$customize_action = WP_Formatting_Functions::esc_url( $customize_action );
 			}
 
 			$update_requires_wp  = $updates[ $slug ]['requires'] ?? null;
@@ -318,7 +318,7 @@ class WP_Admin_Theme_Functions {
 				);
 			}
 
-			$auto_update_forced = wp_is_auto_update_forced_for_item( 'theme', null, $auto_update_filter_payload );
+			$auto_update_forced = WP_Admin_Update_Functions::wp_is_auto_update_forced_for_item( 'theme', null, $auto_update_filter_payload );
 
 			$prepared_themes[ $slug ] = array(
 				'id'             => $slug,
@@ -329,28 +329,28 @@ class WP_Admin_Theme_Functions {
 				'authorAndUri'   => $theme->display( 'Author' ),
 				'tags'           => $theme->display( 'Tags' ),
 				'version'        => $theme->get( 'Version' ),
-				'compatibleWP'   => is_wp_version_compatible( $theme->get( 'RequiresWP' ) ),
-				'compatiblePHP'  => is_php_version_compatible( $theme->get( 'RequiresPHP' ) ),
+				'compatibleWP'   => WP_Functions_Functions::is_wp_version_compatible( $theme->get( 'RequiresWP' ) ),
+				'compatiblePHP'  => WP_Functions_Functions::is_php_version_compatible( $theme->get( 'RequiresPHP' ) ),
 				'updateResponse' => array(
-					'compatibleWP'  => is_wp_version_compatible( $update_requires_wp ),
-					'compatiblePHP' => is_php_version_compatible( $update_requires_php ),
+					'compatibleWP'  => WP_Functions_Functions::is_wp_version_compatible( $update_requires_wp ),
+					'compatiblePHP' => WP_Functions_Functions::is_php_version_compatible( $update_requires_php ),
 				),
 				'parent'         => $parent,
 				'active'         => $slug === $current_theme,
 				'hasUpdate'      => isset( $updates[ $slug ] ),
 				'hasPackage'     => isset( $updates[ $slug ] ) && ! empty( $updates[ $slug ]['package'] ),
-				'update'         => get_theme_update_available( $theme ),
+				'update'         => WP_Admin_Theme_Functions::get_theme_update_available( $theme ),
 				'autoupdate'     => array(
 					'enabled'   => $auto_update || $auto_update_forced,
 					'supported' => $auto_update_supported,
 					'forced'    => $auto_update_forced,
 				),
 				'actions'        => array(
-					'activate'   => current_user_can( 'switch_themes' ) ? wp_nonce_url( admin_url( 'themes.php?action=activate&amp;stylesheet=' . $encoded_slug ), 'switch-theme_' . $slug ) : null,
+					'activate'   => WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ? WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'themes.php?action=activate&amp;stylesheet=' . $encoded_slug ), 'switch-theme_' . $slug ) : null,
 					'customize'  => $customize_action,
-					'delete'     => ( ! is_multisite() && current_user_can( 'delete_themes' ) ) ? wp_nonce_url( admin_url( 'themes.php?action=delete&amp;stylesheet=' . $encoded_slug ), 'delete-theme_' . $slug ) : null,
-					'autoupdate' => wp_is_auto_update_enabled_for_type( 'theme' ) && ! is_multisite() && current_user_can( 'update_themes' )
-						? wp_nonce_url( admin_url( 'themes.php?action=' . $auto_update_action . '&amp;stylesheet=' . $encoded_slug ), 'updates' )
+					'delete'     => ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) ? WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'themes.php?action=delete&amp;stylesheet=' . $encoded_slug ), 'delete-theme_' . $slug ) : null,
+					'autoupdate' => WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) && ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'update_themes' )
+						? WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'themes.php?action=' . $auto_update_action . '&amp;stylesheet=' . $encoded_slug ), 'updates' )
 						: null,
 				),
 				'blockTheme'     => $theme->is_block_theme(),
@@ -382,7 +382,7 @@ class WP_Admin_Theme_Functions {
 			return false;
 		}
 
-		if ( get_stylesheet() !== $theme && get_template() !== $theme ) {
+		if ( WP_Theme_Functions::get_stylesheet() !== $theme && WP_Theme_Functions::get_template() !== $theme ) {
 			return false;
 		}
 
@@ -408,7 +408,7 @@ class WP_Admin_Theme_Functions {
 			return;
 		}
 
-		if ( ! current_user_can( 'resume_themes' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'resume_themes' ) ) {
 			return;
 		}
 
@@ -420,10 +420,10 @@ class WP_Admin_Theme_Functions {
 			'<p><strong>%s</strong><br>%s</p><p><a href="%s">%s</a></p>',
 			__( 'One or more themes failed to load properly.' ),
 			__( 'You can find more details and make changes on the Themes screen.' ),
-			esc_url( admin_url( 'themes.php' ) ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'themes.php' ) ),
 			__( 'Go to the Themes screen' )
 		);
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$message,
 			array(
 				'type'           => 'error',
@@ -442,8 +442,8 @@ class WP_Admin_Theme_Functions {
 			$args->per_page ??= 24;
 		}
 
-		$args->locale     ??= get_user_locale();
-		$args->wp_version ??= substr( wp_get_wp_version(), 0, 3 ); // x.y
+		$args->locale     ??= WP_L10n_Functions::get_user_locale();
+		$args->wp_version ??= substr( WP_Functions_Functions::wp_get_wp_version(), 0, 3 ); // x.y
 
 		/**
 		 * Filters arguments used to query for installer pages from the WordPress.org Themes API.
@@ -477,7 +477,7 @@ class WP_Admin_Theme_Functions {
 
 		if ( ! $res ) {
 			$url = 'http://api.wordpress.org/themes/info/1.2/';
-			$url = add_query_arg(
+			$url = WP_Functions_Functions::add_query_arg(
 				array(
 					'action'  => $action,
 					'request' => $args,
@@ -486,20 +486,20 @@ class WP_Admin_Theme_Functions {
 			);
 
 			$http_url = $url;
-			$ssl      = wp_http_supports( array( 'ssl' ) );
+			$ssl      = WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) );
 			if ( $ssl ) {
-				$url = set_url_scheme( $url, 'https' );
+				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 
 			$http_args = array(
 				'timeout'    => 15,
-				'user-agent' => 'WordPress/' . wp_get_wp_version() . '; ' . home_url( '/' ),
+				'user-agent' => 'WordPress/' . WP_Functions_Functions::wp_get_wp_version() . '; ' . WP_Link_Template_Functions::home_url( '/' ),
 			);
-			$request   = wp_remote_get( $url, $http_args );
+			$request   = WP_HTTP_Functions::wp_remote_get( $url, $http_args );
 
-			if ( $ssl && is_wp_error( $request ) ) {
-				if ( ! wp_doing_ajax() ) {
-					wp_trigger_error(
+			if ( $ssl && WP_Load_Functions::is_wp_error( $request ) ) {
+				if ( ! WP_Load_Functions::wp_doing_ajax() ) {
+					WP_Functions_Functions::wp_trigger_error(
 						'themes_api',
 						sprintf(
 							/* translators: %s: Support forums URL. */
@@ -509,10 +509,10 @@ class WP_Admin_Theme_Functions {
 						headers_sent() || WP_DEBUG ? E_USER_WARNING : E_USER_NOTICE
 					);
 				}
-				$request = wp_remote_get( $http_url, $http_args );
+				$request = WP_HTTP_Functions::wp_remote_get( $http_url, $http_args );
 			}
 
-			if ( is_wp_error( $request ) ) {
+			if ( WP_Load_Functions::is_wp_error( $request ) ) {
 				$res = new WP_Error(
 					'themes_api_failed',
 					sprintf(
@@ -523,7 +523,7 @@ class WP_Admin_Theme_Functions {
 					$request->get_error_message()
 				);
 			} else {
-				$res = json_decode( wp_remote_retrieve_body( $request ), true );
+				$res = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $request ), true );
 				if ( is_array( $res ) ) {
 					// Object casting is required in order to match the info/1.0 format.
 					$res = (object) $res;
@@ -535,7 +535,7 @@ class WP_Admin_Theme_Functions {
 							__( 'An unexpected error occurred. Something may be wrong with WordPress.org or this server&#8217;s configuration. If you continue to have problems, please try the <a href="%s">support forums</a>.' ),
 							__( 'https://wordpress.org/support/forums/' )
 						),
-						wp_remote_retrieve_body( $request )
+						WP_HTTP_Functions::wp_remote_retrieve_body( $request )
 					);
 				}
 
@@ -544,7 +544,7 @@ class WP_Admin_Theme_Functions {
 				}
 			}
 
-			if ( ! is_wp_error( $res ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $res ) ) {
 				// Back-compat for info/1.2 API, upgrade the theme objects in query_themes to objects.
 				if ( 'query_themes' === $action ) {
 					foreach ( $res->themes as $i => $theme ) {
@@ -658,27 +658,27 @@ class WP_Admin_Theme_Functions {
 												__( 'There is a new version of %s available, but it does not work with your versions of WordPress and PHP.' ),
 												'{{{ data.name }}}'
 											);
-											if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+											if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 												printf(
 													/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
 													' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
-													self_admin_url( 'update-core.php' ),
-													esc_url( wp_get_update_php_url() )
+													WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
+													WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 												);
-												wp_update_php_annotation( '</p><p><em>', '</em>' );
-											} elseif ( current_user_can( 'update_core' ) ) {
+												WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
+											} elseif ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 												printf(
 													/* translators: %s: URL to WordPress Updates screen. */
 													' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-													self_admin_url( 'update-core.php' )
+													WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 												);
-											} elseif ( current_user_can( 'update_php' ) ) {
+											} elseif ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 												printf(
 													/* translators: %s: URL to Update PHP page. */
 													' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-													esc_url( wp_get_update_php_url() )
+													WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 												);
-												wp_update_php_annotation( '</p><p><em>', '</em>' );
+												WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 											}
 											?>
 									<# } else if ( ! data.updateResponse.compatibleWP ) { #>
@@ -688,11 +688,11 @@ class WP_Admin_Theme_Functions {
 												__( 'There is a new version of %s available, but it does not work with your version of WordPress.' ),
 												'{{{ data.name }}}'
 											);
-											if ( current_user_can( 'update_core' ) ) {
+											if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 												printf(
 													/* translators: %s: URL to WordPress Updates screen. */
 													' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-													self_admin_url( 'update-core.php' )
+													WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 												);
 											}
 											?>
@@ -703,13 +703,13 @@ class WP_Admin_Theme_Functions {
 												__( 'There is a new version of %s available, but it does not work with your version of PHP.' ),
 												'{{{ data.name }}}'
 											);
-											if ( current_user_can( 'update_php' ) ) {
+											if ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 												printf(
 													/* translators: %s: URL to Update PHP page. */
 													' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-													esc_url( wp_get_update_php_url() )
+													WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 												);
-												wp_update_php_annotation( '</p><p><em>', '</em>' );
+												WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 											}
 											?>
 									<# } #>
@@ -735,50 +735,50 @@ class WP_Admin_Theme_Functions {
 							<# if ( ! data.compatibleWP && ! data.compatiblePHP ) { #>
 								<?php
 									_e( 'This theme does not work with your versions of WordPress and PHP.' );
-									if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+									if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 										printf(
 											/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
 											' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
-											self_admin_url( 'update-core.php' ),
-											esc_url( wp_get_update_php_url() )
+											WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
+											WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 										);
-										wp_update_php_annotation( '</p><p><em>', '</em>' );
-									} elseif ( current_user_can( 'update_core' ) ) {
+										WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
+									} elseif ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 										printf(
 											/* translators: %s: URL to WordPress Updates screen. */
 											' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-											self_admin_url( 'update-core.php' )
+											WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 										);
-									} elseif ( current_user_can( 'update_php' ) ) {
+									} elseif ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 										printf(
 											/* translators: %s: URL to Update PHP page. */
 											' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-											esc_url( wp_get_update_php_url() )
+											WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 										);
-										wp_update_php_annotation( '</p><p><em>', '</em>' );
+										WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 									}
 									?>
 							<# } else if ( ! data.compatibleWP ) { #>
 								<?php
 									_e( 'This theme does not work with your version of WordPress.' );
-									if ( current_user_can( 'update_core' ) ) {
+									if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 										printf(
 											/* translators: %s: URL to WordPress Updates screen. */
 											' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-											self_admin_url( 'update-core.php' )
+											WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 										);
 									}
 									?>
 							<# } else if ( ! data.compatiblePHP ) { #>
 								<?php
 									_e( 'This theme does not work with your version of PHP.' );
-									if ( current_user_can( 'update_php' ) ) {
+									if ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 										printf(
 											/* translators: %s: URL to Update PHP page. */
 											' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-											esc_url( wp_get_update_php_url() )
+											WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 										);
-										wp_update_php_annotation( '</p><p><em>', '</em>' );
+										WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 									}
 									?>
 							<# } #>
@@ -819,7 +819,7 @@ class WP_Admin_Theme_Functions {
 								$aria_label = sprintf( _x( 'Activate %s', 'theme' ), '{{ data.name }}' );
 							?>
 						<# if ( data.compatibleWP && data.compatiblePHP && data.actions.activate ) { #>
-							<a href="{{{ data.actions.activate }}}" class="button button-primary activate" aria-label="<?php echo esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
+							<a href="{{{ data.actions.activate }}}" class="button button-primary activate" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
 						<# } #>
 					<# } else { #>
 						<# if ( data.compatibleWP && data.compatiblePHP ) { #>
@@ -829,7 +829,7 @@ class WP_Admin_Theme_Functions {
 						<# } #>
 					<# } #>
 					</div>
-					<?php if ( current_user_can( 'delete_themes' ) ) { ?>
+					<?php if ( WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) { ?>
 						<# if ( data.actions && data.actions['delete'] ) { #>
 							<a href="{{{ data.actions['delete'] }}}" data-slug="{{ data.id }}" class="button button-secondary delete-theme"><?php _e( 'Delete' ); ?></a>
 						<# } #>
@@ -858,11 +858,11 @@ class WP_Admin_Theme_Functions {
 		}
 
 		if ( empty( $redirect ) ) {
-			$redirect = wp_nonce_url( 'themes.php?action=delete&stylesheet=' . urlencode( $stylesheet ), 'delete-theme_' . $stylesheet );
+			$redirect = WP_Functions_Functions::wp_nonce_url( 'themes.php?action=delete&stylesheet=' . urlencode( $stylesheet ), 'delete-theme_' . $stylesheet );
 		}
 
 		ob_start();
-		$credentials = request_filesystem_credentials( $redirect );
+		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( $redirect );
 		$data        = ob_get_clean();
 
 		if ( false === $credentials ) {
@@ -875,10 +875,10 @@ class WP_Admin_Theme_Functions {
 			return null;
 		}
 
-		if ( ! WP_Filesystem( $credentials ) ) {
+		if ( ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
 			ob_start();
 			// Failed to connect. Error and request again.
-			request_filesystem_credentials( $redirect, '', true );
+			WP_Admin_File_Functions::request_filesystem_credentials( $redirect, '', true );
 			$data = ob_get_clean();
 
 			if ( ! empty( $data ) ) {
@@ -894,7 +894,7 @@ class WP_Admin_Theme_Functions {
 			return new WP_Error( 'fs_unavailable', __( 'Could not access filesystem.' ) );
 		}
 
-		if ( is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+		if ( WP_Load_Functions::is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
 			return new WP_Error( 'fs_error', __( 'Filesystem error.' ), $wp_filesystem->errors );
 		}
 
@@ -913,10 +913,10 @@ class WP_Admin_Theme_Functions {
 		 */
 		do_action( 'delete_theme', $stylesheet );
 
-		$theme = wp_get_theme( $stylesheet );
+		$theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
 
-		$themes_dir = trailingslashit( $themes_dir );
-		$theme_dir  = trailingslashit( $themes_dir . $stylesheet );
+		$themes_dir = WP_Formatting_Functions::trailingslashit( $themes_dir );
+		$theme_dir  = WP_Formatting_Functions::trailingslashit( $themes_dir . $stylesheet );
 		$deleted    = $wp_filesystem->delete( $theme_dir, true );
 
 		/**
@@ -937,7 +937,7 @@ class WP_Admin_Theme_Functions {
 			);
 		}
 
-		$theme_translations = wp_get_installed_translations( 'themes' );
+		$theme_translations = WP_L10n_Functions::wp_get_installed_translations( 'themes' );
 
 		// Remove language files, silently.
 		if ( ! empty( $theme_translations[ $stylesheet ] ) ) {
@@ -956,7 +956,7 @@ class WP_Admin_Theme_Functions {
 		}
 
 		// Remove the theme from allowed themes on the network.
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			WP_Theme::network_disable_theme( $stylesheet );
 		}
 
@@ -964,7 +964,7 @@ class WP_Admin_Theme_Functions {
 		$theme->cache_delete();
 
 		// Force refresh of theme update information.
-		delete_site_transient( 'update_themes' );
+		WP_Option_Functions::delete_site_transient( 'update_themes' );
 
 		return true;
 	}
@@ -989,7 +989,7 @@ class WP_Admin_Theme_Functions {
 
 			if ( ! empty( $functions_path ) ) {
 				wp_redirect(
-					add_query_arg(
+					WP_Functions_Functions::add_query_arg(
 						'_error_nonce',
 						wp_create_nonce( 'theme-resume-error_' . $theme ),
 						$redirect
@@ -1006,7 +1006,7 @@ class WP_Admin_Theme_Functions {
 			}
 		}
 
-		$result = wp_paused_themes()->delete( $extension );
+		$result = WP_Error_Protection_Functions::wp_paused_themes()->delete( $extension );
 
 		if ( ! $result ) {
 			return new WP_Error(

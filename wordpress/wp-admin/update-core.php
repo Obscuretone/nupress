@@ -9,18 +9,18 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-wp_enqueue_style( 'plugin-install' );
-wp_enqueue_script( 'plugin-install' );
-wp_enqueue_script( 'updates' );
-add_thickbox();
+WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'plugin-install' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plugin-install' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
+WP_General_Template_Functions::add_thickbox();
 
-if ( is_multisite() && ! is_network_admin() ) {
-	wp_redirect( network_admin_url( 'update-core.php' ) );
+if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'update-core.php' ) );
 	exit;
 }
 
-if ( ! current_user_can( 'update_core' ) && ! current_user_can( 'update_themes' ) && ! current_user_can( 'update_plugins' ) && ! current_user_can( 'update_languages' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) && ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) && ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) && ! WP_Capabilities_Functions::current_user_can( 'update_languages' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 }
 
 /**
@@ -137,7 +137,7 @@ $parent_file = 'index.php';
 $updates_overview  = '<p>' . __( 'On this screen, you can update to the latest version of WordPress, as well as update your themes, plugins, and translations.' ) . '</p>';
 $updates_overview .= '<p>' . __( 'If an update is available, you&#8127;ll see a notification appear in the Toolbar and navigation menu.' ) . ' ' . __( 'Keeping your site updated is important for security. It also makes the internet a safer place for you and your readers.' ) . '</p>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -148,11 +148,11 @@ get_current_screen()->add_help_tab(
 $updates_howto  = '<p>' . __( '<strong>WordPress</strong> &mdash; Updating your WordPress installation is a simple one-click procedure: just <strong>click on the &#8220;Update now&#8221; button</strong> when you are notified that a new version is available.' ) . ' ' . __( 'In most cases, WordPress will automatically apply maintenance and security updates in the background for you.' ) . '</p>';
 $updates_howto .= '<p>' . __( '<strong>Themes and Plugins</strong> &mdash; To update individual themes or plugins from this screen, use the checkboxes to make your selection, then <strong>click on the appropriate &#8220;Update&#8221; button</strong>. To update all of your themes or plugins at once, you can check the box at the top of the section to select all before clicking the update button.' ) . '</p>';
 
-if ( 'en_US' !== get_locale() ) {
+if ( 'en_US' !== WP_L10n_Functions::get_locale() ) {
 	$updates_howto .= '<p>' . __( '<strong>Translations</strong> &mdash; Translation updates are selected for installation by default. Leave any translation updates unchecked if you want to install them later, then <strong>click the &#8220;Update Translations&#8221;</strong> button. Translation updates you leave unchecked will remain available until you select them.' ) . '</p>';
 }
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'how-to-update',
 		'title'   => __( 'How to Update' ),
@@ -162,11 +162,11 @@ get_current_screen()->add_help_tab(
 
 $help_sidebar_autoupdates = '';
 
-if ( ( current_user_can( 'update_themes' ) && wp_is_auto_update_enabled_for_type( 'theme' ) ) || ( current_user_can( 'update_plugins' ) && wp_is_auto_update_enabled_for_type( 'plugin' ) ) ) {
+if ( ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) ) || ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' ) ) ) {
 	$help_tab_autoupdates  = '<p>' . __( 'Auto-updates can be enabled or disabled for WordPress major versions and for each individual theme or plugin. Themes or plugins with auto-updates enabled will display the estimated date of the next auto-update. Auto-updates depends on the WP-Cron task scheduling system.' ) . '</p>';
 	$help_tab_autoupdates .= '<p>' . __( 'Please note: Third-party themes and plugins, or custom code, may override WordPress scheduling.' ) . '</p>';
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'plugins-themes-auto-updates',
 			'title'   => __( 'Auto-updates' ),
@@ -179,12 +179,12 @@ if ( ( current_user_can( 'update_themes' ) && wp_is_auto_update_enabled_for_type
 
 $help_sidebar_rollback = '';
 
-if ( current_user_can( 'update_themes' ) || current_user_can( 'update_plugins' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) || WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
 	$rollback_help = '<p>' . __( 'This feature will create a temporary backup of a plugin or theme before it is upgraded. This backup is used to restore the plugin or theme back to its previous state if there is an error during the update process.' ) . '</p>';
 
 	$rollback_help .= '<p>' . __( 'On systems with fewer resources, this may lead to server timeouts or resource limits being reached. If you encounter an issue during the update process, please create a support forum topic and reference <strong>Rollback</strong> in the issue title.' ) . '</p>';
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'rollback-plugins-themes',
 			'title'   => __( 'Restore Plugin or Theme' ),
@@ -195,7 +195,7 @@ if ( current_user_can( 'update_themes' ) || current_user_can( 'update_plugins' )
 	$help_sidebar_rollback = '<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/wordpress/common-errors/">Common Errors</a>' ) . '</p>';
 }
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/dashboard-updates-screen/">Documentation on Updating WordPress</a>' ) . '</p>' .
 	$help_sidebar_autoupdates .
@@ -206,7 +206,7 @@ get_current_screen()->set_help_sidebar(
 if ( 'upgrade-core' === $action ) {
 	// Force an update check when requested.
 	$force_check = ! empty( $_GET['force-check'] );
-	wp_version_check( array(), $force_check );
+	WP_Update_Functions::wp_version_check( array(), $force_check );
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
 	?>
@@ -217,9 +217,9 @@ if ( 'upgrade-core' === $action ) {
 	<?php
 	if ( $upgrade_error ) {
 		if ( 'themes' === $upgrade_error ) {
-			$theme_updates = get_theme_updates();
+			$theme_updates = WP_Admin_Update_Functions::get_theme_updates();
 			if ( ! empty( $theme_updates ) ) {
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					__( 'Please select one or more themes to update.' ),
 					array(
 						'additional_classes' => array( 'error' ),
@@ -227,9 +227,9 @@ if ( 'upgrade-core' === $action ) {
 				);
 			}
 		} else {
-			$plugin_updates = get_plugin_updates();
+			$plugin_updates = WP_Admin_Update_Functions::get_plugin_updates();
 			if ( ! empty( $plugin_updates ) ) {
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					__( 'Please select one or more plugins to update.' ),
 					array(
 						'additional_classes' => array( 'error' ),
@@ -239,15 +239,15 @@ if ( 'upgrade-core' === $action ) {
 		}
 	}
 
-	$translation_updates_status = isset( $_GET['translation_updates'] ) ? wp_unslash( $_GET['translation_updates'] ) : '';
+	$translation_updates_status = isset( $_GET['translation_updates'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['translation_updates'] ) : '';
 	if ( is_string( $translation_updates_status ) ) {
-		$translation_updates_status = sanitize_key( $translation_updates_status );
+		$translation_updates_status = WP_Formatting_Functions::sanitize_key( $translation_updates_status );
 	} else {
 		$translation_updates_status = '';
 	}
 
 	if ( 'deferred' === $translation_updates_status ) {
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			__( 'The unchecked translation updates will remain available until you select them.' ),
 			array(
 				'type' => 'success',
@@ -256,15 +256,15 @@ if ( 'upgrade-core' === $action ) {
 	}
 
 	$last_update_check = false;
-	$current           = get_site_transient( 'update_core' );
+	$current           = WP_Option_Functions::get_site_transient( 'update_core' );
 
 	if ( $current && isset( $current->last_checked ) ) {
-		$last_update_check = $current->last_checked + (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
+		$last_update_check = $current->last_checked + (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
 	}
 
 	echo '<h2 class="wp-current-version">';
 	/* translators: Current version of WordPress. */
-	printf( __( 'Current version: %s' ), esc_html( wp_get_wp_version() ) );
+	printf( __( 'Current version: %s' ), WP_Formatting_Functions::esc_html( WP_Functions_Functions::wp_get_wp_version() ) );
 	echo '</h2>';
 
 	echo '<p class="update-last-checked">';
@@ -273,25 +273,25 @@ if ( 'upgrade-core' === $action ) {
 		/* translators: 1: Date, 2: Time. */
 		__( 'Last checked on %1$s at %2$s.' ),
 		/* translators: Last update date format. See https://www.php.net/manual/datetime.format.php */
-		date_i18n( __( 'F j, Y' ), $last_update_check ),
+		WP_Functions_Functions::date_i18n( __( 'F j, Y' ), $last_update_check ),
 		/* translators: Last update time format. See https://www.php.net/manual/datetime.format.php */
-		date_i18n( __( 'g:i a T' ), $last_update_check )
+		WP_Functions_Functions::date_i18n( __( 'g:i a T' ), $last_update_check )
 	);
-	echo ' <a href="' . esc_url( self_admin_url( 'update-core.php?force-check=1' ) ) . '">' . __( 'Check again.' ) . '</a>';
+	echo ' <a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'update-core.php?force-check=1' ) ) . '">' . __( 'Check again.' ) . '</a>';
 	echo '</p>';
 
-	if ( current_user_can( 'update_core' ) ) {
-		core_auto_updates_settings();
-		core_upgrade_preamble();
+	if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
+		WP_Admin_Page_Update_Core_Functions::core_auto_updates_settings();
+		WP_Admin_Page_Update_Core_Functions::core_upgrade_preamble();
 	}
-	if ( current_user_can( 'update_plugins' ) ) {
-		list_plugin_updates();
+	if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
+		WP_Admin_Page_Update_Core_Functions::list_plugin_updates();
 	}
-	if ( current_user_can( 'update_themes' ) ) {
-		list_theme_updates();
+	if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
+		WP_Admin_Page_Update_Core_Functions::list_theme_updates();
 	}
-	if ( current_user_can( 'update_languages' ) ) {
-		list_translation_updates();
+	if ( WP_Capabilities_Functions::current_user_can( 'update_languages' ) ) {
+		WP_Admin_Page_Update_Core_Functions::list_translation_updates();
 	}
 
 	/**
@@ -302,11 +302,11 @@ if ( 'upgrade-core' === $action ) {
 	do_action( 'core_upgrade_preamble' );
 	echo '</div>';
 
-	wp_localize_script(
+	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
 		'_wpUpdatesItemCounts',
 		array(
-			'totals' => wp_get_update_data(),
+			'totals' => WP_Update_Functions::wp_get_update_data(),
 		)
 	);
 
@@ -314,17 +314,17 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'do-core-upgrade' === $action || 'do-core-reinstall' === $action ) {
 
-	if ( ! current_user_can( 'update_core' ) ) {
-		wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+	if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	check_admin_referer( 'upgrade-core' );
 
 	// Do the (un)dismiss actions before headers, so that they can redirect.
 	if ( isset( $_POST['dismiss'] ) ) {
-		do_dismiss_core_update();
+		WP_Admin_Page_Update_Core_Functions::do_dismiss_core_update();
 	} elseif ( isset( $_POST['undismiss'] ) ) {
-		do_undismiss_core_update();
+		WP_Admin_Page_Update_Core_Functions::do_undismiss_core_update();
 	}
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
@@ -335,14 +335,14 @@ if ( 'upgrade-core' === $action ) {
 	}
 
 	if ( isset( $_POST['upgrade'] ) ) {
-		do_core_upgrade( $reinstall );
+		WP_Admin_Page_Update_Core_Functions::do_core_upgrade( $reinstall );
 	}
 
-	wp_localize_script(
+	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
 		'_wpUpdatesItemCounts',
 		array(
-			'totals' => wp_get_update_data(),
+			'totals' => WP_Update_Functions::wp_get_update_data(),
 		)
 	);
 
@@ -350,8 +350,8 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'do-plugin-upgrade' === $action ) {
 
-	if ( ! current_user_can( 'update_plugins' ) ) {
-		wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+	if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	check_admin_referer( 'upgrade-core' );
@@ -361,12 +361,12 @@ if ( 'upgrade-core' === $action ) {
 	} elseif ( isset( $_POST['checked'] ) ) {
 		$plugins = (array) $_POST['checked'];
 	} else {
-		wp_redirect( admin_url( 'update-core.php' ) );
+		wp_redirect( WP_Link_Template_Functions::admin_url( 'update-core.php' ) );
 		exit;
 	}
 
 	$url = 'update.php?action=update-selected&plugins=' . urlencode( implode( ',', $plugins ) );
-	$url = wp_nonce_url( $url, 'bulk-update-plugins' );
+	$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-plugins' );
 
 	// Used in the HTML title tag.
 	$title = __( 'Update Plugins' );
@@ -379,11 +379,11 @@ if ( 'upgrade-core' === $action ) {
 	</div>
 	<?php
 
-	wp_localize_script(
+	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
 		'_wpUpdatesItemCounts',
 		array(
-			'totals' => wp_get_update_data(),
+			'totals' => WP_Update_Functions::wp_get_update_data(),
 		)
 	);
 
@@ -391,8 +391,8 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'do-theme-upgrade' === $action ) {
 
-	if ( ! current_user_can( 'update_themes' ) ) {
-		wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+	if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	check_admin_referer( 'upgrade-core' );
@@ -402,12 +402,12 @@ if ( 'upgrade-core' === $action ) {
 	} elseif ( isset( $_POST['checked'] ) ) {
 		$themes = (array) $_POST['checked'];
 	} else {
-		wp_redirect( admin_url( 'update-core.php' ) );
+		wp_redirect( WP_Link_Template_Functions::admin_url( 'update-core.php' ) );
 		exit;
 	}
 
 	$url = 'update.php?action=update-selected-themes&themes=' . urlencode( implode( ',', $themes ) );
-	$url = wp_nonce_url( $url, 'bulk-update-themes' );
+	$url = WP_Functions_Functions::wp_nonce_url( $url, 'bulk-update-themes' );
 
 	// Used in the HTML title tag.
 	$title = __( 'Update Themes' );
@@ -420,11 +420,11 @@ if ( 'upgrade-core' === $action ) {
 	</div>
 	<?php
 
-	wp_localize_script(
+	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
 		'_wpUpdatesItemCounts',
 		array(
-			'totals' => wp_get_update_data(),
+			'totals' => WP_Update_Functions::wp_get_update_data(),
 		)
 	);
 
@@ -432,8 +432,8 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'do-translation-upgrade' === $action ) {
 
-	if ( ! current_user_can( 'update_languages' ) ) {
-		wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+	if ( ! WP_Capabilities_Functions::current_user_can( 'update_languages' ) ) {
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	check_admin_referer( 'upgrade-translations' );
@@ -443,13 +443,13 @@ if ( 'upgrade-core' === $action ) {
 		$translation_update_ids          = array_unique(
 			array_map(
 				'sanitize_text_field',
-				wp_unslash( (array) $_POST['translations'] )
+				WP_Formatting_Functions::wp_unslash( (array) $_POST['translations'] )
 			)
 		);
 		$selected_translation_update_ids = array_unique(
 			array_map(
 				'sanitize_text_field',
-				wp_unslash( (array) ( $_POST['checked'] ?? array() ) )
+				WP_Formatting_Functions::wp_unslash( (array) ( $_POST['checked'] ?? array() ) )
 			)
 		);
 	} elseif ( isset( $_GET['translations'] ) && is_string( $_GET['translations'] ) ) {
@@ -460,7 +460,7 @@ if ( 'upgrade-core' === $action ) {
 		$translation_update_ids          = array_unique(
 			array_map(
 				'sanitize_text_field',
-				explode( ',', wp_unslash( $_GET['translations'] ) )
+				explode( ',', WP_Formatting_Functions::wp_unslash( $_GET['translations'] ) )
 			)
 		);
 		$selected_translation_update_ids = $translation_update_ids;
@@ -469,15 +469,15 @@ if ( 'upgrade-core' === $action ) {
 		$selected_translation_update_ids = array();
 	}
 
-	$selected_translation_updates = wp_process_translation_update_selection( $translation_update_ids, $selected_translation_update_ids );
+	$selected_translation_updates = WP_Admin_Update_Functions::wp_process_translation_update_selection( $translation_update_ids, $selected_translation_update_ids );
 
 	if ( false === $selected_translation_updates ) {
-		wp_redirect( self_admin_url( 'update-core.php' ) );
+		wp_redirect( WP_Link_Template_Functions::self_admin_url( 'update-core.php' ) );
 		exit;
 	}
 
 	if ( empty( $selected_translation_updates ) ) {
-		wp_redirect( add_query_arg( 'translation_updates', 'deferred', self_admin_url( 'update-core.php' ) ) );
+		wp_redirect( WP_Functions_Functions::add_query_arg( 'translation_updates', 'deferred', WP_Link_Template_Functions::self_admin_url( 'update-core.php' ) ) );
 		exit;
 	}
 
@@ -492,11 +492,11 @@ if ( 'upgrade-core' === $action ) {
 	$upgrader = new Language_Pack_Upgrader( new Language_Pack_Upgrader_Skin( compact( 'url', 'nonce', 'title', 'context' ) ) );
 	$result   = $upgrader->bulk_upgrade( array_values( $selected_translation_updates ) );
 
-	wp_localize_script(
+	WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 		'updates',
 		'_wpUpdatesItemCounts',
 		array(
-			'totals' => wp_get_update_data(),
+			'totals' => WP_Update_Functions::wp_get_update_data(),
 		)
 	);
 
@@ -504,21 +504,21 @@ if ( 'upgrade-core' === $action ) {
 
 } elseif ( 'core-major-auto-updates-settings' === $action ) {
 
-	if ( ! current_user_can( 'update_core' ) ) {
-		wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+	if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
+		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
-	$redirect_url = self_admin_url( 'update-core.php' );
+	$redirect_url = WP_Link_Template_Functions::self_admin_url( 'update-core.php' );
 
 	if ( isset( $_GET['value'] ) ) {
 		check_admin_referer( 'core-major-auto-updates-nonce' );
 
 		if ( 'enable' === $_GET['value'] ) {
-			update_site_option( 'auto_update_core_major', 'enabled' );
-			$redirect_url = add_query_arg( 'core-major-auto-updates-saved', 'enabled', $redirect_url );
+			WP_Option_Functions::update_site_option( 'auto_update_core_major', 'enabled' );
+			$redirect_url = WP_Functions_Functions::add_query_arg( 'core-major-auto-updates-saved', 'enabled', $redirect_url );
 		} elseif ( 'disable' === $_GET['value'] ) {
-			update_site_option( 'auto_update_core_major', 'disabled' );
-			$redirect_url = add_query_arg( 'core-major-auto-updates-saved', 'disabled', $redirect_url );
+			WP_Option_Functions::update_site_option( 'auto_update_core_major', 'disabled' );
+			$redirect_url = WP_Functions_Functions::add_query_arg( 'core-major-auto-updates-saved', 'disabled', $redirect_url );
 		}
 	}
 

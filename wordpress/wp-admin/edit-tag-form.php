@@ -21,7 +21,7 @@ if ( 'category' === $taxonomy ) {
 	 *
 	 * @param WP_Term $tag Current category term object.
 	 */
-	do_action_deprecated( 'edit_category_form_pre', array( $tag ), '3.0.0', '{$taxonomy}_pre_edit_form' );
+	WP_Plugin_Functions::do_action_deprecated( 'edit_category_form_pre', array( $tag ), '3.0.0', '{$taxonomy}_pre_edit_form' );
 } elseif ( 'link_category' === $taxonomy ) {
 	/**
 	 * Fires before the Edit Link Category form.
@@ -31,7 +31,7 @@ if ( 'category' === $taxonomy ) {
 	 *
 	 * @param WP_Term $tag Current link category term object.
 	 */
-	do_action_deprecated( 'edit_link_category_form_pre', array( $tag ), '3.0.0', '{$taxonomy}_pre_edit_form' );
+	WP_Plugin_Functions::do_action_deprecated( 'edit_link_category_form_pre', array( $tag ), '3.0.0', '{$taxonomy}_pre_edit_form' );
 } else {
 	/**
 	 * Fires before the Edit Tag form.
@@ -41,11 +41,11 @@ if ( 'category' === $taxonomy ) {
 	 *
 	 * @param WP_Term $tag Current tag term object.
 	 */
-	do_action_deprecated( 'edit_tag_form_pre', array( $tag ), '3.0.0', '{$taxonomy}_pre_edit_form' );
+	WP_Plugin_Functions::do_action_deprecated( 'edit_tag_form_pre', array( $tag ), '3.0.0', '{$taxonomy}_pre_edit_form' );
 }
 
-$wp_http_referer = ! empty( $_REQUEST['wp_http_referer'] ) ? sanitize_url( $_REQUEST['wp_http_referer'] ) : '';
-$wp_http_referer = remove_query_arg( array( 'action', 'message', 'tag_ID' ), $wp_http_referer );
+$wp_http_referer = ! empty( $_REQUEST['wp_http_referer'] ) ? WP_Formatting_Functions::sanitize_url( $_REQUEST['wp_http_referer'] ) : '';
+$wp_http_referer = WP_Functions_Functions::remove_query_arg( array( 'action', 'message', 'tag_ID' ), $wp_http_referer );
 
 // Also used by Edit Tags.
 require_once ABSPATH . 'wp-admin/includes/edit-tag-messages.php';
@@ -79,12 +79,12 @@ if ( $message ) {
 	if ( $wp_http_referer ) {
 		$message .= sprintf(
 			'<p><a href="%1$s">%2$s</a></p>',
-			esc_url( wp_validate_redirect( sanitize_url( $wp_http_referer ), admin_url( 'term.php?taxonomy=' . $taxonomy ) ) ),
-			esc_html( $tax->labels->back_to_items )
+			WP_Formatting_Functions::esc_url( wp_validate_redirect( WP_Formatting_Functions::sanitize_url( $wp_http_referer ), WP_Link_Template_Functions::admin_url( 'term.php?taxonomy=' . $taxonomy ) ) ),
+			WP_Formatting_Functions::esc_html( $tax->labels->back_to_items )
 		);
 	}
 
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$message,
 		array(
 			'type'           => $class,
@@ -115,11 +115,11 @@ do_action( "{$taxonomy}_term_edit_form_tag" );
 ?>
 >
 <input type="hidden" name="action" value="editedtag" />
-<input type="hidden" name="tag_ID" value="<?php echo esc_attr( $tag_ID ); ?>" />
-<input type="hidden" name="taxonomy" value="<?php echo esc_attr( $taxonomy ); ?>" />
+<input type="hidden" name="tag_ID" value="<?php echo WP_Formatting_Functions::esc_attr( $tag_ID ); ?>" />
+<input type="hidden" name="taxonomy" value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy ); ?>" />
 <?php
-wp_original_referer_field( true, 'previous' );
-wp_nonce_field( 'update-tag_' . $tag_ID );
+WP_Functions_Functions::wp_original_referer_field( true, 'previous' );
+WP_Functions_Functions::wp_nonce_field( 'update-tag_' . $tag_ID );
 
 /**
  * Fires at the beginning of the Edit Term form.
@@ -142,7 +142,7 @@ do_action( "{$taxonomy}_term_edit_form_top", $tag, $taxonomy );
 
 $tag_name_value = '';
 if ( isset( $tag->name ) ) {
-	$tag_name_value = esc_attr( $tag->name );
+	$tag_name_value = WP_Formatting_Functions::esc_attr( $tag->name );
 }
 ?>
 	<table class="form-table" role="presentation">
@@ -169,12 +169,12 @@ if ( isset( $tag->name ) ) {
 			 */
 			$slug = isset( $tag->slug ) ? apply_filters( 'editable_slug', $tag->slug, $tag ) : '';
 			?>
-			<td><input name="slug" id="slug" type="text" value="<?php echo esc_attr( $slug ); ?>" size="40" aria-describedby="slug-description" />
+			<td><input name="slug" id="slug" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $slug ); ?>" size="40" aria-describedby="slug-description" />
 			<p class="description" id="slug-description"><?php echo $tax->labels->slug_field_description; ?></p></td>
 		</tr>
-<?php if ( is_taxonomy_hierarchical( $taxonomy ) ) : ?>
+<?php if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) : ?>
 		<tr class="form-field term-parent-wrap">
-			<th scope="row"><label for="parent"><?php echo esc_html( $tax->labels->parent_item ); ?></label></th>
+			<th scope="row"><label for="parent"><?php echo WP_Formatting_Functions::esc_html( $tax->labels->parent_item ); ?></label></th>
 			<td>
 				<?php
 				$dropdown_args = array(
@@ -192,7 +192,7 @@ if ( isset( $tag->name ) ) {
 
 				/** This filter is documented in wp-admin/edit-tags.php */
 				$dropdown_args = apply_filters( 'taxonomy_parent_dropdown_args', $dropdown_args, $taxonomy, 'edit' );
-				wp_dropdown_categories( $dropdown_args );
+				WP_Category_Template_Functions::wp_dropdown_categories( $dropdown_args );
 				?>
 				<?php if ( 'category' === $taxonomy ) : ?>
 					<p class="description" id="parent-description"><?php _e( 'Categories, unlike tags, can have a hierarchy. You might have a Jazz category, and under that have children categories for Bebop and Big Band. Totally optional.' ); ?></p>
@@ -218,7 +218,7 @@ if ( isset( $tag->name ) ) {
 			 *
 			 * @param WP_Term $tag Current category term object.
 			 */
-			do_action_deprecated( 'edit_category_form_fields', array( $tag ), '3.0.0', '{$taxonomy}_edit_form_fields' );
+			WP_Plugin_Functions::do_action_deprecated( 'edit_category_form_fields', array( $tag ), '3.0.0', '{$taxonomy}_edit_form_fields' );
 		} elseif ( 'link_category' === $taxonomy ) {
 			/**
 			 * Fires after the Edit Link Category form fields are displayed.
@@ -228,7 +228,7 @@ if ( isset( $tag->name ) ) {
 			 *
 			 * @param WP_Term $tag Current link category term object.
 			 */
-			do_action_deprecated( 'edit_link_category_form_fields', array( $tag ), '3.0.0', '{$taxonomy}_edit_form_fields' );
+			WP_Plugin_Functions::do_action_deprecated( 'edit_link_category_form_fields', array( $tag ), '3.0.0', '{$taxonomy}_edit_form_fields' );
 		} else {
 			/**
 			 * Fires after the Edit Tag form fields are displayed.
@@ -238,7 +238,7 @@ if ( isset( $tag->name ) ) {
 			 *
 			 * @param WP_Term $tag Current tag term object.
 			 */
-			do_action_deprecated( 'edit_tag_form_fields', array( $tag ), '3.0.0', '{$taxonomy}_edit_form_fields' );
+			WP_Plugin_Functions::do_action_deprecated( 'edit_tag_form_fields', array( $tag ), '3.0.0', '{$taxonomy}_edit_form_fields' );
 		}
 		/**
 		 * Fires after the Edit Term form fields are displayed.
@@ -263,10 +263,10 @@ if ( isset( $tag->name ) ) {
 // Back compat hooks.
 if ( 'category' === $taxonomy ) {
 	/** This action is documented in wp-admin/edit-tags.php */
-	do_action_deprecated( 'edit_category_form', array( $tag ), '3.0.0', '{$taxonomy}_add_form' );
+	WP_Plugin_Functions::do_action_deprecated( 'edit_category_form', array( $tag ), '3.0.0', '{$taxonomy}_add_form' );
 } elseif ( 'link_category' === $taxonomy ) {
 	/** This action is documented in wp-admin/edit-tags.php */
-	do_action_deprecated( 'edit_link_category_form', array( $tag ), '3.0.0', '{$taxonomy}_add_form' );
+	WP_Plugin_Functions::do_action_deprecated( 'edit_link_category_form', array( $tag ), '3.0.0', '{$taxonomy}_add_form' );
 } else {
 	/**
 	 * Fires at the end of the Edit Term form.
@@ -276,7 +276,7 @@ if ( 'category' === $taxonomy ) {
 	 *
 	 * @param WP_Term $tag Current taxonomy term object.
 	 */
-	do_action_deprecated( 'edit_tag_form', array( $tag ), '3.0.0', '{$taxonomy}_edit_form' );
+	WP_Plugin_Functions::do_action_deprecated( 'edit_tag_form', array( $tag ), '3.0.0', '{$taxonomy}_edit_form' );
 }
 /**
  * Fires at the end of the Edit Term form for all taxonomies.
@@ -298,11 +298,11 @@ do_action( "{$taxonomy}_edit_form", $tag, $taxonomy );
 
 <div class="edit-tag-actions">
 
-	<?php submit_button( __( 'Update' ), 'primary', null, false ); ?>
+	<?php WP_Admin_Template_Functions::submit_button( __( 'Update' ), 'primary', null, false ); ?>
 
-	<?php if ( current_user_can( 'delete_term', $tag->term_id ) ) : ?>
+	<?php if ( WP_Capabilities_Functions::current_user_can( 'delete_term', $tag->term_id ) ) : ?>
 		<span id="delete-link">
-			<a class="delete" href="<?php echo esc_url( admin_url( wp_nonce_url( "edit-tags.php?action=delete&taxonomy=$taxonomy&tag_ID=$tag->term_id", 'delete-tag_' . $tag->term_id ) ) ); ?>"><?php _e( 'Delete' ); ?></a>
+			<a class="delete" href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( WP_Functions_Functions::wp_nonce_url( "edit-tags.php?action=delete&taxonomy=$taxonomy&tag_ID=$tag->term_id", 'delete-tag_' . $tag->term_id ) ) ); ?>"><?php _e( 'Delete' ); ?></a>
 		</span>
 	<?php endif; ?>
 
@@ -311,7 +311,7 @@ do_action( "{$taxonomy}_edit_form", $tag, $taxonomy );
 </form>
 </div>
 
-<?php if ( ! wp_is_mobile() ) : ?>
+<?php if ( ! WP_Vars_Functions::wp_is_mobile() ) : ?>
 <script>
 try{document.forms.edittag.name.focus();}catch(e){}
 </script>

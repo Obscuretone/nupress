@@ -10,8 +10,8 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'manage_network_users' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 if ( isset( $_GET['action'] ) ) {
@@ -20,8 +20,8 @@ if ( isset( $_GET['action'] ) ) {
 
 	switch ( $_GET['action'] ) {
 		case 'deleteuser':
-			if ( ! current_user_can( 'manage_network_users' ) ) {
-				wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 			}
 
 			check_admin_referer( 'deleteuser' );
@@ -37,18 +37,18 @@ if ( isset( $_GET['action'] ) ) {
 				require_once ABSPATH . 'wp-admin/admin-header.php';
 
 				echo '<div class="wrap">';
-				confirm_delete_users( $_POST['allusers'] );
+				WP_Admin_MS_Functions::confirm_delete_users( $_POST['allusers'] );
 				echo '</div>';
 
 				require_once ABSPATH . 'wp-admin/admin-footer.php';
 			} else {
-				wp_redirect( network_admin_url( 'users.php' ) );
+				wp_redirect( WP_Link_Template_Functions::network_admin_url( 'users.php' ) );
 			}
 			exit;
 
 		case 'allusers':
-			if ( ! current_user_can( 'manage_network_users' ) ) {
-				wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 			}
 
 			if ( isset( $_POST['action'] ) && isset( $_POST['allusers'] ) ) {
@@ -62,8 +62,8 @@ if ( isset( $_GET['action'] ) ) {
 					if ( ! empty( $user_id ) ) {
 						switch ( $doaction ) {
 							case 'delete':
-								if ( ! current_user_can( 'delete_users' ) ) {
-									wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+								if ( ! WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
+									WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 								}
 
 								// Used in the HTML title tag.
@@ -73,7 +73,7 @@ if ( isset( $_GET['action'] ) ) {
 								require_once ABSPATH . 'wp-admin/admin-header.php';
 
 								echo '<div class="wrap">';
-								confirm_delete_users( $allusers );
+								WP_Admin_MS_Functions::confirm_delete_users( $allusers );
 								echo '</div>';
 
 								require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -81,12 +81,12 @@ if ( isset( $_GET['action'] ) ) {
 
 							case 'spam':
 								$user = get_userdata( $user_id );
-								if ( is_super_admin( $user->ID ) ) {
-									wp_die(
+								if ( WP_Capabilities_Functions::is_super_admin( $user->ID ) ) {
+									WP_Functions_Functions::wp_die(
 										sprintf(
 											/* translators: %s: User login. */
 											__( 'Warning! User cannot be modified. The user %s is a network administrator.' ),
-											esc_html( $user->user_login )
+											WP_Formatting_Functions::esc_html( $user->user_login )
 										),
 										403
 									);
@@ -103,10 +103,10 @@ if ( isset( $_GET['action'] ) ) {
 								 * @param int  $user_id   User ID.
 								 */
 								if ( apply_filters( 'propagate_network_user_spam_to_blogs', false, $user_id ) ) {
-									foreach ( get_blogs_of_user( $user_id, true ) as $details ) {
+									foreach ( WP_User_Functions::get_blogs_of_user( $user_id, true ) as $details ) {
 										// Assuming the main site is not a spam.
-										if ( ! is_main_site( $details->userblog_id ) ) {
-											update_blog_status( $details->userblog_id, 'spam', '1' );
+										if ( ! WP_Functions_Functions::is_main_site( $details->userblog_id ) ) {
+											WP_MS_Blogs_Functions::update_blog_status( $details->userblog_id, 'spam', '1' );
 										}
 									}
 								}
@@ -114,32 +114,32 @@ if ( isset( $_GET['action'] ) ) {
 								$user_data         = $user->to_array();
 								$user_data['spam'] = '1';
 
-								wp_update_user( $user_data );
+								WP_User_Functions::wp_update_user( $user_data );
 								break;
 
 							case 'notspam':
 								$user = get_userdata( $user_id );
 
-								if ( is_super_admin( $user->ID ) ) {
-									wp_die(
+								if ( WP_Capabilities_Functions::is_super_admin( $user->ID ) ) {
+									WP_Functions_Functions::wp_die(
 										sprintf(
 											/* translators: %s: User login. */
 											__( 'Warning! User cannot be modified. The user %s is a network administrator.' ),
-											esc_html( $user->user_login )
+											WP_Formatting_Functions::esc_html( $user->user_login )
 										),
 										403
 									);
 								}
 
 								$userfunction = 'all_notspam';
-								$blogs        = get_blogs_of_user( $user_id, true );
+								$blogs        = WP_User_Functions::get_blogs_of_user( $user_id, true );
 
 								/** This filter is documented in wp-admin/network/users.php */
 								if ( apply_filters( 'propagate_network_user_spam_to_blogs', false, $user_id ) ) {
-									foreach ( get_blogs_of_user( $user_id, true ) as $details ) {
-										if ( ! is_main_site( $details->userblog_id ) && get_current_network_id() === $details->site_id ) {
+									foreach ( WP_User_Functions::get_blogs_of_user( $user_id, true ) as $details ) {
+										if ( ! WP_Functions_Functions::is_main_site( $details->userblog_id ) && WP_Load_Functions::get_current_network_id() === $details->site_id ) {
 											// Assuming main site is never a spam and part of the current network.
-											update_blog_status( $details->userblog_id, 'spam', '0' );
+											WP_MS_Blogs_Functions::update_blog_status( $details->userblog_id, 'spam', '0' );
 										}
 									}
 								}
@@ -147,37 +147,37 @@ if ( isset( $_GET['action'] ) ) {
 								$user_data         = $user->to_array();
 								$user_data['spam'] = '0';
 
-								wp_update_user( $user_data );
+								WP_User_Functions::wp_update_user( $user_data );
 								break;
 						}
 					}
 				}
 
 				if ( ! in_array( $doaction, array( 'delete', 'spam', 'notspam' ), true ) ) {
-					$sendback = wp_get_referer();
+					$sendback = WP_Functions_Functions::wp_get_referer();
 					$user_ids = (array) $_POST['allusers'];
 
 					/** This action is documented in wp-admin/network/site-themes.php */
-					$sendback = apply_filters( 'handle_network_bulk_actions-' . get_current_screen()->id, $sendback, $doaction, $user_ids, 0 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+					$sendback = apply_filters( 'handle_network_bulk_actions-' . WP_Admin_Screen_Functions::get_current_screen()->id, $sendback, $doaction, $user_ids, 0 ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
 
 					wp_safe_redirect( $sendback );
 					exit;
 				}
 
 				wp_safe_redirect(
-					add_query_arg(
+					WP_Functions_Functions::add_query_arg(
 						array(
 							'updated' => 'true',
 							'action'  => $userfunction,
 						),
-						wp_get_referer()
+						WP_Functions_Functions::wp_get_referer()
 					)
 				);
 			} else {
-				$location = network_admin_url( 'users.php' );
+				$location = WP_Link_Template_Functions::network_admin_url( 'users.php' );
 
 				if ( ! empty( $_REQUEST['paged'] ) ) {
-					$location = add_query_arg( 'paged', (int) $_REQUEST['paged'], $location );
+					$location = WP_Functions_Functions::add_query_arg( 'paged', (int) $_REQUEST['paged'], $location );
 				}
 				wp_redirect( $location );
 			}
@@ -185,8 +185,8 @@ if ( isset( $_GET['action'] ) ) {
 
 		case 'dodelete':
 			check_admin_referer( 'ms-users-delete' );
-			if ( ! ( current_user_can( 'manage_network_users' ) && current_user_can( 'delete_users' ) ) ) {
-				wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+			if ( ! ( WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) && WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) ) {
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 			}
 
 			/*
@@ -204,9 +204,9 @@ if ( isset( $_GET['action'] ) ) {
 							&& (int) $reassign_user_id < 1
 						) {
 							wp_redirect(
-								add_query_arg(
+								WP_Functions_Functions::add_query_arg(
 									array( 'error' => 'missing_reassign' ),
-									network_admin_url( 'users.php' )
+									WP_Link_Template_Functions::network_admin_url( 'users.php' )
 								)
 							);
 							exit;
@@ -218,14 +218,14 @@ if ( isset( $_GET['action'] ) ) {
 			if ( ! empty( $_POST['blog'] ) && is_array( $_POST['blog'] ) ) {
 				foreach ( $_POST['blog'] as $id => $users ) {
 					foreach ( $users as $blogid => $user_id ) {
-						if ( ! current_user_can( 'delete_user', $id ) ) {
+						if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
 							continue;
 						}
 
 						if ( ! empty( $_POST['delete'] ) && 'reassign' === $_POST['delete'][ $blogid ][ $id ] ) {
-							remove_user_from_blog( $id, $blogid, (int) $user_id );
+							WP_MS_Functions_Functions::remove_user_from_blog( $id, $blogid, (int) $user_id );
 						} else {
-							remove_user_from_blog( $id, $blogid );
+							WP_MS_Functions_Functions::remove_user_from_blog( $id, $blogid );
 						}
 					}
 				}
@@ -235,10 +235,10 @@ if ( isset( $_GET['action'] ) ) {
 
 			if ( is_array( $_POST['user'] ) && ! empty( $_POST['user'] ) ) {
 				foreach ( $_POST['user'] as $id ) {
-					if ( ! current_user_can( 'delete_user', $id ) ) {
+					if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
 						continue;
 					}
-					wpmu_delete_user( $id );
+					WP_Admin_MS_Functions::wpmu_delete_user( $id );
 					++$i;
 				}
 			}
@@ -250,25 +250,25 @@ if ( isset( $_GET['action'] ) ) {
 			}
 
 			wp_redirect(
-				add_query_arg(
+				WP_Functions_Functions::add_query_arg(
 					array(
 						'updated' => 'true',
 						'action'  => $deletefunction,
 					),
-					network_admin_url( 'users.php' )
+					WP_Link_Template_Functions::network_admin_url( 'users.php' )
 				)
 			);
 			exit;
 	}
 }
 
-$wp_list_table = _get_list_table( 'WP_MS_Users_List_Table' );
+$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_MS_Users_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 $wp_list_table->prepare_items();
 $total_pages = $wp_list_table->get_pagination_arg( 'total_pages' );
 
 if ( $pagenum > $total_pages && $total_pages > 0 ) {
-	wp_redirect( add_query_arg( 'paged', $total_pages ) );
+	wp_redirect( WP_Functions_Functions::add_query_arg( 'paged', $total_pages ) );
 	exit;
 }
 
@@ -276,9 +276,9 @@ if ( $pagenum > $total_pages && $total_pages > 0 ) {
 $title       = __( 'Users' );
 $parent_file = 'users.php';
 
-add_screen_option( 'per_page' );
+WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -292,13 +292,13 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://codex.wordpress.org/Network_Admin_Users_Screen">Documentation on Network Users</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forum/multisite/">Support forums</a>' ) . '</p>'
 );
 
-get_current_screen()->set_screen_reader_content(
+WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter users list' ),
 		'heading_pagination' => __( 'Users list navigation' ),
@@ -328,7 +328,7 @@ if ( isset( $_REQUEST['updated'] ) && 'true' === $_REQUEST['updated'] && ! empty
 			break;
 	}
 
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$message,
 		array(
 			'type'        => 'success',
@@ -339,7 +339,7 @@ if ( isset( $_REQUEST['updated'] ) && 'true' === $_REQUEST['updated'] && ! empty
 }
 
 if ( isset( $_REQUEST['error'] ) && 'missing_reassign' === $_REQUEST['error'] ) {
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		__( 'No users were deleted because no user was selected for content reassignment.' ),
 		array(
 			'type'        => 'error',
@@ -353,9 +353,9 @@ if ( isset( $_REQUEST['error'] ) && 'missing_reassign' === $_REQUEST['error'] ) 
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'Users' ); ?></h1>
 
 	<?php
-	if ( current_user_can( 'create_users' ) ) :
+	if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) :
 		?>
-		<a href="<?php echo esc_url( network_admin_url( 'user-new.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add User' ); ?></a>
+		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'user-new.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add User' ); ?></a>
 		<?php
 	endif;
 
@@ -364,7 +364,7 @@ if ( isset( $_REQUEST['error'] ) && 'missing_reassign' === $_REQUEST['error'] ) 
 		printf(
 			/* translators: %s: Search query. */
 			__( 'Search results for: %s' ),
-			'<strong>' . esc_html( $usersearch ) . '</strong>'
+			'<strong>' . WP_Formatting_Functions::esc_html( $usersearch ) . '</strong>'
 		);
 		echo '</span>';
 	}

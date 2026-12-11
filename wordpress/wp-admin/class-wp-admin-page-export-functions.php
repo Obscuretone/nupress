@@ -51,11 +51,11 @@ class WP_Admin_Page_Export_Functions {
 				continue;
 			}
 
-			$month = zeroise( $date->month, 2 );
+			$month = WP_Formatting_Functions::zeroise( $date->month, 2 );
 
 			printf(
 				'<option value="%1$s">%2$s</option>',
-				esc_attr( $date->year . '-' . $month ),
+				WP_Formatting_Functions::esc_attr( $date->year . '-' . $month ),
 				$wp_locale->get_month( $month ) . ' ' . $date->year
 			);
 		}

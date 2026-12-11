@@ -12,17 +12,17 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( ! current_user_can( 'upload_files' ) ) {
-	wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
+if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
 }
 
-wp_enqueue_script( 'plupload-handlers' );
-wp_enqueue_media_new_upload();
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plupload-handlers' );
+WP_Media_Functions::wp_enqueue_media_new_upload();
 
 $post_id = 0;
 if ( isset( $_REQUEST['post_id'] ) ) {
-	$post_id = absint( $_REQUEST['post_id'] );
-	if ( ! get_post( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+	$post_id = WP_Load_Functions::absint( $_REQUEST['post_id'] );
+	if ( ! WP_Post_Functions::get_post( $post_id ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 		$post_id = 0;
 	}
 }
@@ -31,12 +31,12 @@ if ( $_POST ) {
 	if ( isset( $_POST['html-upload'] ) && ! empty( $_FILES ) ) {
 		check_admin_referer( 'media-form' );
 		// Upload File button was clicked.
-		$upload_id = media_handle_upload( 'async-upload', $post_id );
-		if ( is_wp_error( $upload_id ) ) {
-			wp_die( $upload_id );
+		$upload_id = WP_Admin_Media_Functions::media_handle_upload( 'async-upload', $post_id );
+		if ( WP_Load_Functions::is_wp_error( $upload_id ) ) {
+			WP_Functions_Functions::wp_die( $upload_id );
 		}
 	}
-	wp_redirect( admin_url( 'upload.php' ) );
+	wp_redirect( WP_Link_Template_Functions::admin_url( 'upload.php' ) );
 	exit;
 }
 
@@ -44,7 +44,7 @@ if ( $_POST ) {
 $title       = __( 'Upload Media' );
 $parent_file = 'upload.php';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -57,7 +57,7 @@ get_current_screen()->add_help_tab(
 				'</ul>',
 	)
 );
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/media-add-new-screen/">Documentation on Uploading Media Files</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -67,22 +67,22 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 $form_class = 'wp-upload-form media-upload-form type-form validate';
 
-if ( get_user_setting( 'uploader' ) || isset( $_GET['browser-uploader'] ) ) {
+if ( WP_Option_Functions::get_user_setting( 'uploader' ) || isset( $_GET['browser-uploader'] ) ) {
 	$form_class .= ' html-uploader';
 }
 ?>
 <div class="wrap">
-	<h1><?php echo esc_html( $title ); ?></h1>
+	<h1><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
-	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( admin_url( 'media-new.php' ) ); ?>" class="<?php echo esc_attr( $form_class ); ?>" id="file-form">
+	<form enctype="multipart/form-data" method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'media-new.php' ) ); ?>" class="<?php echo WP_Formatting_Functions::esc_attr( $form_class ); ?>" id="file-form">
 
-	<?php media_upload_form(); ?>
+	<?php WP_Admin_Media_Functions::media_upload_form(); ?>
 
 	<script>
-	var post_id = <?php echo absint( $post_id ); ?>, shortform = 3;
+	var post_id = <?php echo WP_Load_Functions::absint( $post_id ); ?>, shortform = 3;
 	</script>
-	<input type="hidden" name="post_id" id="post_id" value="<?php echo absint( $post_id ); ?>" />
-	<?php wp_nonce_field( 'media-form' ); ?>
+	<input type="hidden" name="post_id" id="post_id" value="<?php echo WP_Load_Functions::absint( $post_id ); ?>" />
+	<?php WP_Functions_Functions::wp_nonce_field( 'media-form' ); ?>
 	<div id="media-items" class="hide-if-no-js"></div>
 	</form>
 </div>

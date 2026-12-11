@@ -13,8 +13,8 @@ if ( ! defined( 'WP_ADMIN' ) ) {
 	 * some setup was skipped. Make sure the admin message catalog is loaded since
 	 * load_default_textdomain() will not have done so in this context.
 	 */
-	$admin_locale = get_locale();
-	load_textdomain( 'default', WP_LANG_DIR . '/admin-' . $admin_locale . '.mo', $admin_locale );
+	$admin_locale = WP_L10n_Functions::get_locale();
+	WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . '/admin-' . $admin_locale . '.mo', $admin_locale );
 	unset( $admin_locale );
 }
 
@@ -94,7 +94,7 @@ WP_Admin_Update_Functions::register_legacy_functions();
 require_once ABSPATH . 'wp-admin/includes/deprecated.php';
 
 /** WordPress Multisite support API */
-if ( is_multisite() ) {
+if ( WP_Load_Functions::is_multisite() ) {
 	require_once ABSPATH . 'wp-admin/includes/ms-admin-filters.php';
 	WP_Admin_MS_Functions::register_legacy_functions();
 	require_once ABSPATH . 'wp-admin/includes/ms-deprecated.php';

@@ -42,16 +42,16 @@ class WP_Themes_List_Table extends WP_List_Table {
 	 */
 	public function ajax_user_can() {
 		// Do not check edit_theme_options here. Ajax calls for available themes require switch_themes.
-		return current_user_can( 'switch_themes' );
+		return WP_Capabilities_Functions::current_user_can( 'switch_themes' );
 	}
 
 	/**
 	 */
 	public function prepare_items() {
-		$themes = wp_get_themes( array( 'allowed' => true ) );
+		$themes = WP_Theme_Functions::wp_get_themes( array( 'allowed' => true ) );
 
 		if ( ! empty( $_REQUEST['s'] ) ) {
-			$this->search_terms = array_unique( array_filter( array_map( 'trim', explode( ',', strtolower( wp_unslash( $_REQUEST['s'] ) ) ) ) ) );
+			$this->search_terms = array_unique( array_filter( array_map( 'trim', explode( ',', strtolower( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) ) ) ) );
 		}
 
 		if ( ! empty( $_REQUEST['features'] ) ) {
@@ -66,7 +66,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 			}
 		}
 
-		unset( $themes[ get_option( 'stylesheet' ) ] );
+		unset( $themes[ WP_Option_Functions::get_option( 'stylesheet' ) ] );
 		WP_Theme::sort_by_name( $themes );
 
 		$per_page = 36;
@@ -93,33 +93,33 @@ class WP_Themes_List_Table extends WP_List_Table {
 			return;
 		}
 
-		$blog_id = get_current_blog_id();
-		if ( is_multisite() ) {
-			if ( current_user_can( 'install_themes' ) && current_user_can( 'manage_network_themes' ) ) {
+		$blog_id = WP_Load_Functions::get_current_blog_id();
+		if ( WP_Load_Functions::is_multisite() ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) && WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
 				printf(
 					/* translators: 1: URL to Themes tab on Edit Site screen, 2: URL to Add Themes screen. */
 					__( 'You only have one theme enabled for this site right now. Visit the Network Admin to <a href="%1$s">enable</a> or <a href="%2$s">install</a> more themes.' ),
-					network_admin_url( 'site-themes.php?id=' . $blog_id ),
-					network_admin_url( 'theme-install.php' )
+					WP_Link_Template_Functions::network_admin_url( 'site-themes.php?id=' . $blog_id ),
+					WP_Link_Template_Functions::network_admin_url( 'theme-install.php' )
 				);
 
 				return;
-			} elseif ( current_user_can( 'manage_network_themes' ) ) {
+			} elseif ( WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
 				printf(
 					/* translators: %s: URL to Themes tab on Edit Site screen. */
 					__( 'You only have one theme enabled for this site right now. Visit the Network Admin to <a href="%s">enable</a> more themes.' ),
-					network_admin_url( 'site-themes.php?id=' . $blog_id )
+					WP_Link_Template_Functions::network_admin_url( 'site-themes.php?id=' . $blog_id )
 				);
 
 				return;
 			}
 			// Else, fallthrough. install_themes doesn't help if you can't enable it.
 		} else {
-			if ( current_user_can( 'install_themes' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
 				printf(
 					/* translators: %s: URL to Add Themes screen. */
 					__( 'You only have one theme installed right now. Live a little! You can choose from over 1,000 free themes in the WordPress Theme Directory at any time: just click on the <a href="%s">Install Themes</a> tab above.' ),
-					admin_url( 'theme-install.php' )
+					WP_Link_Template_Functions::admin_url( 'theme-install.php' )
 				);
 
 				return;
@@ -129,7 +129,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 		printf(
 			/* translators: %s: Network title. */
 			__( 'Only the active theme is available to you. Contact the %s administrator for information about accessing additional themes.' ),
-			get_site_option( 'site_name' )
+			WP_Option_Functions::get_site_option( 'site_name' )
 		);
 	}
 
@@ -164,7 +164,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 	 * @since 3.1.0
 	 */
 	public function display() {
-		wp_nonce_field( 'fetch-list-' . get_class( $this ), '_ajax_fetch_list_nonce' );
+		WP_Functions_Functions::wp_nonce_field( 'fetch-list-' . get_class( $this ), '_ajax_fetch_list_nonce' );
 		?>
 		<?php $this->tablenav( 'top' ); ?>
 
@@ -214,31 +214,31 @@ class WP_Themes_List_Table extends WP_List_Table {
 			$version    = $theme->display( 'Version' );
 			$author     = $theme->display( 'Author' );
 
-			$activate_link = wp_nonce_url( 'themes.php?action=activate&amp;template=' . urlencode( $template ) . '&amp;stylesheet=' . urlencode( $stylesheet ), 'switch-theme_' . $stylesheet );
+			$activate_link = WP_Functions_Functions::wp_nonce_url( 'themes.php?action=activate&amp;template=' . urlencode( $template ) . '&amp;stylesheet=' . urlencode( $stylesheet ), 'switch-theme_' . $stylesheet );
 
 			$actions             = array();
 			$actions['activate'] = sprintf(
 				'<a href="%s" class="activatelink" aria-label="%s">%s</a>',
 				$activate_link,
 				/* translators: %s: Theme name. */
-				esc_attr( sprintf( _x( 'Activate &#8220;%s&#8221;', 'theme' ), $title ) ),
+				WP_Formatting_Functions::esc_attr( sprintf( _x( 'Activate &#8220;%s&#8221;', 'theme' ), $title ) ),
 				_x( 'Activate', 'theme' )
 			);
 
-			if ( current_user_can( 'edit_theme_options' ) && current_user_can( 'customize' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 				$actions['preview'] .= sprintf(
 					'<a href="%s" class="load-customize hide-if-no-customize">%s</a>',
-					wp_customize_url( $stylesheet ),
+					WP_Theme_Functions::wp_customize_url( $stylesheet ),
 					__( 'Live Preview' )
 				);
 			}
 
-			if ( ! is_multisite() && current_user_can( 'delete_themes' ) ) {
+			if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) {
 				$actions['delete'] = sprintf(
 					'<a class="submitdelete deletion" href="%s" onclick="return confirm( \'%s\' );">%s</a>',
-					wp_nonce_url( 'themes.php?action=delete&amp;stylesheet=' . urlencode( $stylesheet ), 'delete-theme_' . $stylesheet ),
+					WP_Functions_Functions::wp_nonce_url( 'themes.php?action=delete&amp;stylesheet=' . urlencode( $stylesheet ), 'delete-theme_' . $stylesheet ),
 					/* translators: %s: Theme name. */
-					esc_js( sprintf( __( "You are about to delete this theme '%s'\n  'Cancel' to stop, 'OK' to delete." ), $title ) ),
+					WP_Formatting_Functions::esc_js( sprintf( __( "You are about to delete this theme '%s'\n  'Cancel' to stop, 'OK' to delete." ), $title ) ),
 					__( 'Delete' )
 				);
 			}
@@ -256,12 +256,12 @@ class WP_Themes_List_Table extends WP_List_Table {
 
 			<span class="screenshot hide-if-customize">
 				<?php if ( $screenshot ) : ?>
-					<img src="<?php echo esc_url( $screenshot . '?ver=' . $theme->version ); ?>" alt="" />
+					<img src="<?php echo WP_Formatting_Functions::esc_url( $screenshot . '?ver=' . $theme->version ); ?>" alt="" />
 				<?php endif; ?>
 			</span>
-			<a href="<?php echo wp_customize_url( $stylesheet ); ?>" class="screenshot load-customize hide-if-no-customize">
+			<a href="<?php echo WP_Theme_Functions::wp_customize_url( $stylesheet ); ?>" class="screenshot load-customize hide-if-no-customize">
 				<?php if ( $screenshot ) : ?>
-					<img src="<?php echo esc_url( $screenshot . '?ver=' . $theme->version ); ?>" alt="" />
+					<img src="<?php echo WP_Formatting_Functions::esc_url( $screenshot . '?ver=' . $theme->version ); ?>" alt="" />
 				<?php endif; ?>
 			</a>
 
@@ -281,7 +281,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 				</ul>
 				<?php echo $delete_action; ?>
 
-				<?php theme_update_available( $theme ); ?>
+				<?php WP_Admin_Theme_Functions::theme_update_available( $theme ); ?>
 			</div>
 
 			<div class="themedetaildiv hide-if-js">
@@ -353,7 +353,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 	 * @param array $extra_args
 	 */
 	public function _js_vars( $extra_args = array() ) {
-		$search_string = isset( $_REQUEST['s'] ) ? esc_attr( wp_unslash( $_REQUEST['s'] ) ) : '';
+		$search_string = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
 
 		$args = array(
 			'search'      => $search_string,
@@ -366,8 +366,8 @@ class WP_Themes_List_Table extends WP_List_Table {
 			$args = array_merge( $args, $extra_args );
 		}
 
-		wp_print_inline_script_tag(
-			sprintf( 'var theme_list_args = %s;', wp_json_encode( $args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) )
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
+			sprintf( 'var theme_list_args = %s;', WP_Functions_Functions::wp_json_encode( $args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) )
 		);
 		parent::_js_vars();
 	}

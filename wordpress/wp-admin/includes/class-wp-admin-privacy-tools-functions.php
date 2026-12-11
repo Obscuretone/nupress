@@ -8,16 +8,16 @@
 class WP_Admin_Privacy_Tools_Functions {
 	/** @see _wp_privacy_resend_request() */
 	public static function _wp_privacy_resend_request( $request_id ) {
-		$request_id = absint( $request_id );
-		$request    = get_post( $request_id );
+		$request_id = WP_Load_Functions::absint( $request_id );
+		$request    = WP_Post_Functions::get_post( $request_id );
 
 		if ( ! $request || 'user_request' !== $request->post_type ) {
 			return new WP_Error( 'privacy_request_error', __( 'Invalid personal data request.' ) );
 		}
 
-		$result = wp_send_user_request( $request_id );
+		$result = WP_User_Functions::wp_send_user_request( $request_id );
 
-		if ( is_wp_error( $result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return $result;
 		} elseif ( ! $result ) {
 			return new WP_Error( 'privacy_request_error', __( 'Unable to initiate confirmation for personal data request.' ) );
@@ -29,16 +29,16 @@ class WP_Admin_Privacy_Tools_Functions {
 	/** @see _wp_privacy_completed_request() */
 	public static function _wp_privacy_completed_request( $request_id ) {
 		// Get the request.
-		$request_id = absint( $request_id );
-		$request    = wp_get_user_request( $request_id );
+		$request_id = WP_Load_Functions::absint( $request_id );
+		$request    = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request ) {
 			return new WP_Error( 'privacy_request_error', __( 'Invalid personal data request.' ) );
 		}
 
-		update_post_meta( $request_id, '_wp_user_request_completed_timestamp', time() );
+		WP_Post_Functions::update_post_meta( $request_id, '_wp_user_request_completed_timestamp', time() );
 
-		$result = wp_update_post(
+		$result = WP_Post_Functions::wp_update_post(
 			array(
 				'ID'          => $request_id,
 				'post_status' => 'request-completed',
@@ -53,18 +53,18 @@ class WP_Admin_Privacy_Tools_Functions {
 		if ( isset( $_POST['privacy_action_email_retry'] ) ) {
 			check_admin_referer( 'bulk-privacy_requests' );
 
-			$request_id = absint( array_key_first( (array) wp_unslash( $_POST['privacy_action_email_retry'] ) ) );
-			$result     = _wp_privacy_resend_request( $request_id );
+			$request_id = WP_Load_Functions::absint( array_key_first( (array) WP_Formatting_Functions::wp_unslash( $_POST['privacy_action_email_retry'] ) ) );
+			$result     = WP_Admin_Privacy_Tools_Functions::_wp_privacy_resend_request( $request_id );
 
-			if ( is_wp_error( $result ) ) {
-				add_settings_error(
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
+				WP_Admin_Template_Functions::add_settings_error(
 					'privacy_action_email_retry',
 					'privacy_action_email_retry',
 					$result->get_error_message(),
 					'error'
 				);
 			} else {
-				add_settings_error(
+				WP_Admin_Template_Functions::add_settings_error(
 					'privacy_action_email_retry',
 					'privacy_action_email_retry',
 					__( 'Confirmation request sent again successfully.' ),
@@ -72,7 +72,7 @@ class WP_Admin_Privacy_Tools_Functions {
 				);
 			}
 		} elseif ( isset( $_POST['action'] ) ) {
-			$action = ! empty( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
+			$action = ! empty( $_POST['action'] ) ? WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $_POST['action'] ) ) : '';
 
 			switch ( $action ) {
 				case 'add_export_personal_data_request':
@@ -80,15 +80,15 @@ class WP_Admin_Privacy_Tools_Functions {
 					check_admin_referer( 'personal-data-request' );
 
 					if ( ! isset( $_POST['type_of_action'], $_POST['username_or_email_for_privacy_request'] ) ) {
-						add_settings_error(
+						WP_Admin_Template_Functions::add_settings_error(
 							'action_type',
 							'action_type',
 							__( 'Invalid personal data action.' ),
 							'error'
 						);
 					}
-					$action_type               = sanitize_text_field( wp_unslash( $_POST['type_of_action'] ) );
-					$username_or_email_address = sanitize_text_field( wp_unslash( $_POST['username_or_email_for_privacy_request'] ) );
+					$action_type               = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['type_of_action'] ) );
+					$username_or_email_address = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['username_or_email_for_privacy_request'] ) );
 					$email_address             = '';
 					$status                    = 'pending';
 
@@ -96,8 +96,8 @@ class WP_Admin_Privacy_Tools_Functions {
 						$status = 'confirmed';
 					}
 
-					if ( ! in_array( $action_type, _wp_privacy_action_request_types(), true ) ) {
-						add_settings_error(
+					if ( ! in_array( $action_type, WP_User_Functions::_wp_privacy_action_request_types(), true ) ) {
+						WP_Admin_Template_Functions::add_settings_error(
 							'action_type',
 							'action_type',
 							__( 'Invalid personal data action.' ),
@@ -105,10 +105,10 @@ class WP_Admin_Privacy_Tools_Functions {
 						);
 					}
 
-					if ( ! is_email( $username_or_email_address ) ) {
+					if ( ! WP_Formatting_Functions::is_email( $username_or_email_address ) ) {
 						$user = get_user_by( 'login', $username_or_email_address );
 						if ( ! $user instanceof WP_User ) {
-							add_settings_error(
+							WP_Admin_Template_Functions::add_settings_error(
 								'username_or_email_for_privacy_request',
 								'username_or_email_for_privacy_request',
 								__( 'Unable to add this request. A valid email address or username must be supplied.' ),
@@ -125,17 +125,17 @@ class WP_Admin_Privacy_Tools_Functions {
 						break;
 					}
 
-					$request_id = wp_create_user_request( $email_address, $action_type, array(), $status );
+					$request_id = WP_User_Functions::wp_create_user_request( $email_address, $action_type, array(), $status );
 					$message    = '';
 
-					if ( is_wp_error( $request_id ) ) {
+					if ( WP_Load_Functions::is_wp_error( $request_id ) ) {
 						$message = $request_id->get_error_message();
 					} elseif ( ! $request_id ) {
 						$message = __( 'Unable to initiate confirmation request.' );
 					}
 
 					if ( $message ) {
-						add_settings_error(
+						WP_Admin_Template_Functions::add_settings_error(
 							'username_or_email_for_privacy_request',
 							'username_or_email_for_privacy_request',
 							$message,
@@ -145,7 +145,7 @@ class WP_Admin_Privacy_Tools_Functions {
 					}
 
 					if ( 'pending' === $status ) {
-						wp_send_user_request( $request_id );
+						WP_User_Functions::wp_send_user_request( $request_id );
 
 						$message = __( 'Confirmation request initiated successfully.' );
 					} elseif ( 'confirmed' === $status ) {
@@ -153,7 +153,7 @@ class WP_Admin_Privacy_Tools_Functions {
 					}
 
 					if ( $message ) {
-						add_settings_error(
+						WP_Admin_Template_Functions::add_settings_error(
 							'username_or_email_for_privacy_request',
 							'username_or_email_for_privacy_request',
 							$message,
@@ -194,7 +194,7 @@ class WP_Admin_Privacy_Tools_Functions {
 		$request_ids = $requests_query->posts;
 
 		foreach ( $request_ids as $request_id ) {
-			wp_update_post(
+			WP_Post_Functions::wp_update_post(
 				array(
 					'ID'            => $request_id,
 					'post_status'   => 'request-failed',
@@ -206,10 +206,10 @@ class WP_Admin_Privacy_Tools_Functions {
 
 	/** @see wp_privacy_generate_personal_data_export_group_html() */
 	public static function wp_privacy_generate_personal_data_export_group_html( $group_data, $group_id = '', $groups_count = 1 ) {
-		$group_id_attr = sanitize_title_with_dashes( $group_data['group_label'] . '-' . $group_id );
+		$group_id_attr = WP_Formatting_Functions::sanitize_title_with_dashes( $group_data['group_label'] . '-' . $group_id );
 
-		$group_html  = '<h2 id="' . esc_attr( $group_id_attr ) . '">';
-		$group_html .= esc_html( $group_data['group_label'] );
+		$group_html  = '<h2 id="' . WP_Formatting_Functions::esc_attr( $group_id_attr ) . '">';
+		$group_html .= WP_Formatting_Functions::esc_html( $group_data['group_label'] );
 
 		$items_count = count( (array) $group_data['items'] );
 		if ( $items_count > 1 ) {
@@ -219,7 +219,7 @@ class WP_Admin_Privacy_Tools_Functions {
 		$group_html .= '</h2>';
 
 		if ( ! empty( $group_data['group_description'] ) ) {
-			$group_html .= '<p>' . esc_html( $group_data['group_description'] ) . '</p>';
+			$group_html .= '<p>' . WP_Formatting_Functions::esc_html( $group_data['group_description'] ) . '</p>';
 		}
 
 		$group_html .= '<div>';
@@ -232,12 +232,12 @@ class WP_Admin_Privacy_Tools_Functions {
 				$value = $group_item_datum['value'];
 				// If it looks like a link, make it a link.
 				if ( ! str_contains( $value, ' ' ) && ( str_starts_with( $value, 'http://' ) || str_starts_with( $value, 'https://' ) ) ) {
-					$value = '<a href="' . esc_url( $value ) . '">' . esc_html( $value ) . '</a>';
+					$value = '<a href="' . WP_Formatting_Functions::esc_url( $value ) . '">' . WP_Formatting_Functions::esc_html( $value ) . '</a>';
 				}
 
 				$group_html .= '<tr>';
-				$group_html .= '<th>' . esc_html( $group_item_datum['name'] ) . '</th>';
-				$group_html .= '<td>' . wp_kses( $value, 'personal_data_export' ) . '</td>';
+				$group_html .= '<th>' . WP_Formatting_Functions::esc_html( $group_item_datum['name'] ) . '</th>';
+				$group_html .= '<td>' . WP_Kses_Functions::wp_kses( $value, 'personal_data_export' ) . '</td>';
 				$group_html .= '</tr>';
 			}
 
@@ -259,7 +259,7 @@ class WP_Admin_Privacy_Tools_Functions {
 	/** @see wp_privacy_send_personal_data_export_email() */
 	public static function wp_privacy_send_personal_data_export_email( $request_id ) {
 		// Get the request.
-		$request = wp_get_user_request( $request_id );
+		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request || 'export_personal_data' !== $request->action_name ) {
 			return new WP_Error( 'invalid_request', __( 'Invalid request ID when sending personal data export email.' ) );
@@ -271,21 +271,21 @@ class WP_Admin_Privacy_Tools_Functions {
 
 		// Localize message content for user; fallback to site default for visitors.
 		if ( ! empty( $request->user_id ) ) {
-			$switched_locale = switch_to_user_locale( $request->user_id );
+			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $request->user_id );
 		} else {
-			$switched_locale = switch_to_locale( get_locale() );
+			$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
 		}
 
 		/** This filter is documented in wp-includes/functions.php */
 		$expiration      = apply_filters( 'wp_privacy_export_expiration', 3 * DAY_IN_SECONDS );
-		$expiration_date = date_i18n( get_option( 'date_format' ), time() + $expiration );
+		$expiration_date = WP_Functions_Functions::date_i18n( WP_Option_Functions::get_option( 'date_format' ), time() + $expiration );
 
-		$exports_url      = wp_privacy_exports_url();
-		$export_file_name = get_post_meta( $request_id, '_export_file_name', true );
+		$exports_url      = WP_Functions_Functions::wp_privacy_exports_url();
+		$export_file_name = WP_Post_Functions::get_post_meta( $request_id, '_export_file_name', true );
 		$export_file_url  = $exports_url . $export_file_name;
 
-		$site_name = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-		$site_url  = home_url();
+		$site_name = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$site_url  = WP_Link_Template_Functions::home_url();
 
 		/**
 		 * Filters the recipient of the personal data export email notification.
@@ -381,10 +381,10 @@ All at ###SITENAME###
 		$content = apply_filters( 'wp_privacy_personal_data_email_content', $email_text, $request_id, $email_data );
 
 		$content = str_replace( '###EXPIRATION###', $expiration_date, $content );
-		$content = str_replace( '###LINK###', sanitize_url( $export_file_url ), $content );
+		$content = str_replace( '###LINK###', WP_Formatting_Functions::sanitize_url( $export_file_url ), $content );
 		$content = str_replace( '###EMAIL###', $request_email, $content );
 		$content = str_replace( '###SITENAME###', $site_name, $content );
-		$content = str_replace( '###SITEURL###', sanitize_url( $site_url ), $content );
+		$content = str_replace( '###SITEURL###', WP_Formatting_Functions::sanitize_url( $site_url ), $content );
 
 		$headers = '';
 
@@ -416,7 +416,7 @@ All at ###SITENAME###
 		$mail_success = wp_mail( $request_email, $subject, $content, $headers );
 
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 
 		if ( ! $mail_success ) {
@@ -449,19 +449,19 @@ All at ###SITENAME###
 		}
 
 		// Get the request.
-		$request = wp_get_user_request( $request_id );
+		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request || 'export_personal_data' !== $request->action_name ) {
-			wp_send_json_error( __( 'Invalid request ID when merging personal data to export.' ) );
+			WP_Functions_Functions::wp_send_json_error( __( 'Invalid request ID when merging personal data to export.' ) );
 		}
 
 		$export_data = array();
 
 		// First exporter, first page? Reset the report data accumulation array.
 		if ( 1 === $exporter_index && 1 === $page ) {
-			update_post_meta( $request_id, '_export_data_raw', $export_data );
+			WP_Post_Functions::update_post_meta( $request_id, '_export_data_raw', $export_data );
 		} else {
-			$accumulated_data = get_post_meta( $request_id, '_export_data_raw', true );
+			$accumulated_data = WP_Post_Functions::get_post_meta( $request_id, '_export_data_raw', true );
 
 			if ( $accumulated_data ) {
 				$export_data = $accumulated_data;
@@ -470,7 +470,7 @@ All at ###SITENAME###
 
 		// Now, merge the data from the exporter response into the data we have accumulated already.
 		$export_data = array_merge( $export_data, $response['data'] );
-		update_post_meta( $request_id, '_export_data_raw', $export_data );
+		WP_Post_Functions::update_post_meta( $request_id, '_export_data_raw', $export_data );
 
 		// If we are not yet on the last page of the last exporter, return now.
 		/** This filter is documented in wp-admin/includes/ajax-actions.php */
@@ -513,8 +513,8 @@ All at ###SITENAME###
 		}
 
 		// Then save the grouped data into the request.
-		delete_post_meta( $request_id, '_export_data_raw' );
-		update_post_meta( $request_id, '_export_data_grouped', $groups );
+		WP_Post_Functions::delete_post_meta( $request_id, '_export_data_raw' );
+		WP_Post_Functions::update_post_meta( $request_id, '_export_data_grouped', $groups );
 
 		/**
 		 * Generate the export file from the collected, grouped personal data.
@@ -526,21 +526,21 @@ All at ###SITENAME###
 		do_action( 'wp_privacy_personal_data_export_file', $request_id );
 
 		// Clear the grouped data now that it is no longer needed.
-		delete_post_meta( $request_id, '_export_data_grouped' );
+		WP_Post_Functions::delete_post_meta( $request_id, '_export_data_grouped' );
 
 		// If the destination is email, send it now.
 		if ( $send_as_email ) {
-			$mail_success = wp_privacy_send_personal_data_export_email( $request_id );
-			if ( is_wp_error( $mail_success ) ) {
-				wp_send_json_error( $mail_success->get_error_message() );
+			$mail_success = WP_Admin_Privacy_Tools_Functions::wp_privacy_send_personal_data_export_email( $request_id );
+			if ( WP_Load_Functions::is_wp_error( $mail_success ) ) {
+				WP_Functions_Functions::wp_send_json_error( $mail_success->get_error_message() );
 			}
 
 			// Update the request to completed state when the export email is sent.
-			_wp_privacy_completed_request( $request_id );
+			WP_Admin_Privacy_Tools_Functions::_wp_privacy_completed_request( $request_id );
 		} else {
 			// Modify the response to include the URL of the export file so the browser can fetch it.
-			$exports_url      = wp_privacy_exports_url();
-			$export_file_name = get_post_meta( $request_id, '_export_file_name', true );
+			$exports_url      = WP_Functions_Functions::wp_privacy_exports_url();
+			$export_file_name = WP_Post_Functions::get_post_meta( $request_id, '_export_file_name', true );
 			$export_file_url  = $exports_url . $export_file_name;
 
 			if ( ! empty( $export_file_url ) ) {
@@ -579,10 +579,10 @@ All at ###SITENAME###
 		}
 
 		// Get the request.
-		$request = wp_get_user_request( $request_id );
+		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request || 'remove_personal_data' !== $request->action_name ) {
-			wp_send_json_error( __( 'Invalid request ID when processing personal data to erase.' ) );
+			WP_Functions_Functions::wp_send_json_error( __( 'Invalid request ID when processing personal data to erase.' ) );
 		}
 
 		/** This filter is documented in wp-admin/includes/ajax-actions.php */
@@ -594,7 +594,7 @@ All at ###SITENAME###
 			return $response;
 		}
 
-		_wp_privacy_completed_request( $request_id );
+		WP_Admin_Privacy_Tools_Functions::_wp_privacy_completed_request( $request_id );
 
 		/**
 		 * Fires immediately after a personal data erasure request has been marked completed.
@@ -611,28 +611,28 @@ All at ###SITENAME###
 	/** @see wp_privacy_generate_personal_data_export_file() */
 	public static function wp_privacy_generate_personal_data_export_file( $request_id ) {
 		if ( ! class_exists( 'ZipArchive' ) ) {
-			wp_send_json_error( __( 'Unable to generate personal data export file. ZipArchive not available.' ) );
+			WP_Functions_Functions::wp_send_json_error( __( 'Unable to generate personal data export file. ZipArchive not available.' ) );
 		}
 
 		// Get the request.
-		$request = wp_get_user_request( $request_id );
+		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request || 'export_personal_data' !== $request->action_name ) {
-			wp_send_json_error( __( 'Invalid request ID when generating personal data export file.' ) );
+			WP_Functions_Functions::wp_send_json_error( __( 'Invalid request ID when generating personal data export file.' ) );
 		}
 
 		$email_address = $request->email;
 
-		if ( ! is_email( $email_address ) ) {
-			wp_send_json_error( __( 'Invalid email address when generating personal data export file.' ) );
+		if ( ! WP_Formatting_Functions::is_email( $email_address ) ) {
+			WP_Functions_Functions::wp_send_json_error( __( 'Invalid email address when generating personal data export file.' ) );
 		}
 
 		// Create the exports folder if needed.
-		$exports_dir = wp_privacy_exports_dir();
-		$exports_url = wp_privacy_exports_url();
+		$exports_dir = WP_Functions_Functions::wp_privacy_exports_dir();
+		$exports_url = WP_Functions_Functions::wp_privacy_exports_url();
 
-		if ( ! wp_mkdir_p( $exports_dir ) ) {
-			wp_send_json_error( __( 'Unable to create personal data export folder.' ) );
+		if ( ! WP_Functions_Functions::wp_mkdir_p( $exports_dir ) ) {
+			WP_Functions_Functions::wp_send_json_error( __( 'Unable to create personal data export folder.' ) );
 		}
 
 		// Protect export folder from browsing.
@@ -640,7 +640,7 @@ All at ###SITENAME###
 		if ( ! file_exists( $index_pathname ) ) {
 			$file = fopen( $index_pathname, 'w' );
 			if ( false === $file ) {
-				wp_send_json_error( __( 'Unable to protect personal data export folder from browsing.' ) );
+				WP_Functions_Functions::wp_send_json_error( __( 'Unable to protect personal data export folder from browsing.' ) );
 			}
 			fwrite( $file, "<?php\n// Silence is golden.\n" );
 			fclose( $file );
@@ -648,7 +648,7 @@ All at ###SITENAME###
 
 		$obscura              = wp_generate_password( 32, false, false );
 		$file_basename        = 'wp-personal-data-file-' . $obscura;
-		$html_report_filename = wp_unique_filename( $exports_dir, $file_basename . '.html' );
+		$html_report_filename = WP_Functions_Functions::wp_unique_filename( $exports_dir, $file_basename . '.html' );
 		$html_report_pathname = wp_normalize_path( $exports_dir . $html_report_filename );
 		$json_report_filename = $file_basename . '.json';
 		$json_report_pathname = wp_normalize_path( $exports_dir . $json_report_filename );
@@ -678,29 +678,29 @@ All at ###SITENAME###
 					),
 					array(
 						'name'  => _x( 'For site', 'website name' ),
-						'value' => get_bloginfo( 'name' ),
+						'value' => WP_General_Template_Functions::get_bloginfo( 'name' ),
 					),
 					array(
 						'name'  => _x( 'At URL', 'website URL' ),
-						'value' => get_bloginfo( 'url' ),
+						'value' => WP_General_Template_Functions::get_bloginfo( 'url' ),
 					),
 					array(
 						'name'  => _x( 'On', 'date/time' ),
-						'value' => current_time( 'mysql' ),
+						'value' => WP_Functions_Functions::current_time( 'mysql' ),
 					),
 				),
 			),
 		);
 
 		// And now, all the Groups.
-		$groups = get_post_meta( $request_id, '_export_data_grouped', true );
+		$groups = WP_Post_Functions::get_post_meta( $request_id, '_export_data_grouped', true );
 		if ( is_array( $groups ) ) {
 			// Merge in the special "About" group.
 			$groups       = array_merge( array( 'about' => $about_group ), $groups );
 			$groups_count = count( $groups );
 		} else {
 			if ( false !== $groups ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'wp_privacy_generate_personal_data_export_file',
 					/* translators: %s: Post meta key. */
 					sprintf( __( 'The %s post meta must be an array.' ), '<code>_export_data_grouped</code>' ),
@@ -713,7 +713,7 @@ All at ###SITENAME###
 		}
 
 		// Convert the groups to JSON format.
-		$groups_json = wp_json_encode( $groups );
+		$groups_json = WP_Functions_Functions::wp_json_encode( $groups );
 
 		if ( false === $groups_json ) {
 			$error_message = sprintf(
@@ -722,7 +722,7 @@ All at ###SITENAME###
 				json_last_error_msg()
 			);
 
-			wp_send_json_error( $error_message );
+			WP_Functions_Functions::wp_send_json_error( $error_message );
 		}
 
 		/*
@@ -731,7 +731,7 @@ All at ###SITENAME###
 		$file = fopen( $json_report_pathname, 'w' );
 
 		if ( false === $file ) {
-			wp_send_json_error( __( 'Unable to open personal data export file (JSON report) for writing.' ) );
+			WP_Functions_Functions::wp_send_json_error( __( 'Unable to open personal data export file (JSON report) for writing.' ) );
 		}
 
 		fwrite( $file, '{' );
@@ -746,7 +746,7 @@ All at ###SITENAME###
 		$file = fopen( $html_report_pathname, 'w' );
 
 		if ( false === $file ) {
-			wp_send_json_error( __( 'Unable to open personal data export (HTML report) for writing.' ) );
+			WP_Functions_Functions::wp_send_json_error( __( 'Unable to open personal data export (HTML report) for writing.' ) );
 		}
 
 		fwrite( $file, "<!DOCTYPE html>\n" );
@@ -762,7 +762,7 @@ All at ###SITENAME###
 		fwrite( $file, '.return-to-top { text-align: right; }' );
 		fwrite( $file, '</style>' );
 		fwrite( $file, '<title>' );
-		fwrite( $file, esc_html( $title ) );
+		fwrite( $file, WP_Formatting_Functions::esc_html( $title ) );
 		fwrite( $file, '</title>' );
 		fwrite( $file, "</head>\n" );
 		fwrite( $file, "<body>\n" );
@@ -774,14 +774,14 @@ All at ###SITENAME###
 			fwrite( $file, '<h2>' . esc_html__( 'Table of Contents' ) . '</h2>' );
 			fwrite( $file, '<ul>' );
 			foreach ( (array) $groups as $group_id => $group_data ) {
-				$group_label       = esc_html( $group_data['group_label'] );
-				$group_id_attr     = sanitize_title_with_dashes( $group_data['group_label'] . '-' . $group_id );
+				$group_label       = WP_Formatting_Functions::esc_html( $group_data['group_label'] );
+				$group_id_attr     = WP_Formatting_Functions::sanitize_title_with_dashes( $group_data['group_label'] . '-' . $group_id );
 				$group_items_count = count( (array) $group_data['items'] );
 				if ( $group_items_count > 1 ) {
 					$group_label .= sprintf( ' <span class="count">(%d)</span>', $group_items_count );
 				}
 				fwrite( $file, '<li>' );
-				fwrite( $file, '<a href="#' . esc_attr( $group_id_attr ) . '">' . $group_label . '</a>' );
+				fwrite( $file, '<a href="#' . WP_Formatting_Functions::esc_attr( $group_id_attr ) . '">' . $group_label . '</a>' );
 				fwrite( $file, '</li>' );
 			}
 			fwrite( $file, '</ul>' );
@@ -790,7 +790,7 @@ All at ###SITENAME###
 
 		// Now, iterate over every group in $groups and have the formatter render it in HTML.
 		foreach ( (array) $groups as $group_id => $group_data ) {
-			fwrite( $file, wp_privacy_generate_personal_data_export_group_html( $group_data, $group_id, $groups_count ) );
+			fwrite( $file, WP_Admin_Privacy_Tools_Functions::wp_privacy_generate_personal_data_export_group_html( $group_data, $group_id, $groups_count ) );
 		}
 
 		fwrite( $file, "</body>\n" );
@@ -806,10 +806,10 @@ All at ###SITENAME###
 		$error = false;
 
 		// This meta value is used from version 5.5.
-		$archive_filename = get_post_meta( $request_id, '_export_file_name', true );
+		$archive_filename = WP_Post_Functions::get_post_meta( $request_id, '_export_file_name', true );
 
 		// This one stored an absolute path and is used for backward compatibility.
-		$archive_pathname = get_post_meta( $request_id, '_export_file_path', true );
+		$archive_pathname = WP_Post_Functions::get_post_meta( $request_id, '_export_file_path', true );
 
 		// If a filename meta exists, use it.
 		if ( ! empty( $archive_filename ) ) {
@@ -818,23 +818,23 @@ All at ###SITENAME###
 			// If a full path meta exists, use it and create the new meta value.
 			$archive_filename = basename( $archive_pathname );
 
-			update_post_meta( $request_id, '_export_file_name', $archive_filename );
+			WP_Post_Functions::update_post_meta( $request_id, '_export_file_name', $archive_filename );
 
 			// Remove the back-compat meta values.
-			delete_post_meta( $request_id, '_export_file_url' );
-			delete_post_meta( $request_id, '_export_file_path' );
+			WP_Post_Functions::delete_post_meta( $request_id, '_export_file_url' );
+			WP_Post_Functions::delete_post_meta( $request_id, '_export_file_path' );
 		} else {
 			// If there's no filename or full path stored, create a new file.
 			$archive_filename = $file_basename . '.zip';
 			$archive_pathname = $exports_dir . $archive_filename;
 
-			update_post_meta( $request_id, '_export_file_name', $archive_filename );
+			WP_Post_Functions::update_post_meta( $request_id, '_export_file_name', $archive_filename );
 		}
 
 		$archive_url = $exports_url . $archive_filename;
 
 		if ( ! empty( $archive_pathname ) && file_exists( $archive_pathname ) ) {
-			wp_delete_file( $archive_pathname );
+			WP_Functions_Functions::wp_delete_file( $archive_pathname );
 		}
 
 		$zip = new ZipArchive();
@@ -875,7 +875,7 @@ All at ###SITENAME###
 		unlink( $html_report_pathname );
 
 		if ( $error ) {
-			wp_send_json_error( $error );
+			WP_Functions_Functions::wp_send_json_error( $error );
 		}
 	}
 

@@ -15,50 +15,50 @@ require_once __DIR__ . '/admin.php';
  */
 global $wpdb, $blog_id;
 
-if ( is_multisite() ) {
-	if ( ! current_user_can( 'create_users' ) && ! current_user_can( 'promote_users' ) ) {
-		wp_die(
+if ( WP_Load_Functions::is_multisite() ) {
+	if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) && ! WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) {
+		WP_Functions_Functions::wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to add users to this network.' ) . '</p>',
 			403
 		);
 	}
-} elseif ( ! current_user_can( 'create_users' ) ) {
-	wp_die(
+} elseif ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to create users.' ) . '</p>',
 		403
 	);
 }
 
-if ( is_multisite() ) {
-	add_filter( 'wpmu_signup_user_notification_email', 'admin_created_user_email' );
+if ( WP_Load_Functions::is_multisite() ) {
+	WP_Plugin_Functions::add_filter( 'wpmu_signup_user_notification_email', 'admin_created_user_email' );
 }
 
 if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 	check_admin_referer( 'add-user', '_wpnonce_add-user' );
 
 	$user_details = null;
-	$user_email   = wp_unslash( $_REQUEST['email'] );
+	$user_email   = WP_Formatting_Functions::wp_unslash( $_REQUEST['email'] );
 
 	if ( str_contains( $user_email, '@' ) ) {
 		$user_details = get_user_by( 'email', $user_email );
 	} else {
-		if ( current_user_can( 'manage_network_users' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
 			$user_details = get_user_by( 'login', $user_email );
 		} else {
-			wp_redirect( add_query_arg( array( 'update' => 'enter_email' ), 'user-new.php' ) );
+			wp_redirect( WP_Functions_Functions::add_query_arg( array( 'update' => 'enter_email' ), 'user-new.php' ) );
 			die();
 		}
 	}
 
 	if ( ! $user_details ) {
-		wp_redirect( add_query_arg( array( 'update' => 'does_not_exist' ), 'user-new.php' ) );
+		wp_redirect( WP_Functions_Functions::add_query_arg( array( 'update' => 'does_not_exist' ), 'user-new.php' ) );
 		die();
 	}
 
-	if ( ! current_user_can( 'promote_user', $user_details->ID ) ) {
-		wp_die(
+	if ( ! WP_Capabilities_Functions::current_user_can( 'promote_user', $user_details->ID ) ) {
+		WP_Functions_Functions::wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to add users to this network.' ) . '</p>',
 			403
@@ -71,22 +71,22 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 	$username       = $user_details->user_login;
 	$user_id        = $user_details->ID;
 
-	if ( array_key_exists( $blog_id, get_blogs_of_user( $user_id ) ) ) {
-		$redirect = add_query_arg( array( 'update' => 'addexisting' ), 'user-new.php' );
+	if ( array_key_exists( $blog_id, WP_User_Functions::get_blogs_of_user( $user_id ) ) ) {
+		$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'addexisting' ), 'user-new.php' );
 	} else {
-		if ( isset( $_POST['noconfirmation'] ) && current_user_can( 'manage_network_users' ) ) {
+		if ( isset( $_POST['noconfirmation'] ) && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
 
-			wp_ensure_editable_role( $_REQUEST['role'] );
+			WP_Admin_MS_Functions::wp_ensure_editable_role( $_REQUEST['role'] );
 
-			$result = add_existing_user_to_blog(
+			$result = WP_MS_Functions_Functions::add_existing_user_to_blog(
 				array(
 					'user_id' => $user_id,
 					'role'    => $_REQUEST['role'],
 				)
 			);
 
-			if ( ! is_wp_error( $result ) ) {
-				$redirect = add_query_arg(
+			if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
+				$redirect = WP_Functions_Functions::add_query_arg(
 					array(
 						'update'  => 'addnoconfirmation',
 						'user_id' => $user_id,
@@ -94,11 +94,11 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 					'user-new.php'
 				);
 			} else {
-				$redirect = add_query_arg( array( 'update' => 'could_not_add' ), 'user-new.php' );
+				$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'could_not_add' ), 'user-new.php' );
 			}
 		} else {
 			$newuser_key = wp_generate_password( 20, false );
-			add_option(
+			WP_Option_Functions::add_option(
 				'new_user_' . $newuser_key,
 				array(
 					'user_id' => $user_id,
@@ -107,7 +107,7 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 				)
 			);
 
-			$roles = get_editable_roles();
+			$roles = WP_Admin_User_Functions::get_editable_roles();
 			$role  = $roles[ $_REQUEST['role'] ];
 
 			/**
@@ -121,12 +121,12 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 			 */
 			do_action( 'invite_user', $user_id, $role, $newuser_key );
 
-			$switched_locale = switch_to_user_locale( $user_id );
+			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user_id );
 
-			if ( '' !== get_option( 'blogname' ) ) {
-				$site_title = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+			if ( '' !== WP_Option_Functions::get_option( 'blogname' ) ) {
+				$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
 			} else {
-				$site_title = parse_url( home_url(), PHP_URL_HOST );
+				$site_title = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST );
 			}
 
 			/* translators: 1: Site title, 2: Site URL, 3: User role, 4: Activation URL. */
@@ -148,10 +148,10 @@ Please click the following link to confirm the invite:
 			);
 			$new_user_email['message'] = sprintf(
 				$message,
-				get_option( 'blogname' ),
-				home_url(),
-				wp_specialchars_decode( translate_user_role( $role['name'] ) ),
-				home_url( "/newbloguser/$newuser_key/" )
+				WP_Option_Functions::get_option( 'blogname' ),
+				WP_Link_Template_Functions::home_url(),
+				WP_Formatting_Functions::wp_specialchars_decode( WP_L10n_Functions::translate_user_role( $role['name'] ) ),
+				WP_Link_Template_Functions::home_url( "/newbloguser/$newuser_key/" )
 			);
 			$new_user_email['headers'] = '';
 
@@ -183,10 +183,10 @@ Please click the following link to confirm the invite:
 			);
 
 			if ( $switched_locale ) {
-				restore_previous_locale();
+				WP_L10n_Functions::restore_previous_locale();
 			}
 
-			$redirect = add_query_arg( array( 'update' => 'add' ), 'user-new.php' );
+			$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'add' ), 'user-new.php' );
 		}
 	}
 
@@ -195,24 +195,24 @@ Please click the following link to confirm the invite:
 } elseif ( isset( $_REQUEST['action'] ) && 'createuser' === $_REQUEST['action'] ) {
 	check_admin_referer( 'create-user', '_wpnonce_create-user' );
 
-	if ( ! current_user_can( 'create_users' ) ) {
-		wp_die(
+	if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
+		WP_Functions_Functions::wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to create users.' ) . '</p>',
 			403
 		);
 	}
 
-	if ( ! is_multisite() ) {
-		$user_id = edit_user();
+	if ( ! WP_Load_Functions::is_multisite() ) {
+		$user_id = WP_Admin_User_Functions::edit_user();
 
-		if ( is_wp_error( $user_id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user_id ) ) {
 			$add_user_errors = $user_id;
 		} else {
-			if ( current_user_can( 'list_users' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 				$redirect = 'users.php?update=add&id=' . $user_id;
 			} else {
-				$redirect = add_query_arg( 'update', 'add', 'user-new.php' );
+				$redirect = WP_Functions_Functions::add_query_arg( 'update', 'add', 'user-new.php' );
 			}
 
 			wp_redirect( $redirect );
@@ -220,40 +220,40 @@ Please click the following link to confirm the invite:
 		}
 	} else {
 		// Adding a new user to this site.
-		$new_user_email = wp_unslash( $_REQUEST['email'] );
-		$user_details   = wpmu_validate_user_signup( $_REQUEST['user_login'], $new_user_email );
+		$new_user_email = WP_Formatting_Functions::wp_unslash( $_REQUEST['email'] );
+		$user_details   = WP_MS_Functions_Functions::wpmu_validate_user_signup( $_REQUEST['user_login'], $new_user_email );
 
-		if ( is_wp_error( $user_details['errors'] ) && $user_details['errors']->has_errors() ) {
+		if ( WP_Load_Functions::is_wp_error( $user_details['errors'] ) && $user_details['errors']->has_errors() ) {
 			$add_user_errors = $user_details['errors'];
 		} else {
 			/** This filter is documented in wp-includes/user.php */
-			$new_user_login = apply_filters( 'pre_user_login', sanitize_user( wp_unslash( $_REQUEST['user_login'] ), true ) );
+			$new_user_login = apply_filters( 'pre_user_login', WP_Formatting_Functions::sanitize_user( WP_Formatting_Functions::wp_unslash( $_REQUEST['user_login'] ), true ) );
 
-			if ( isset( $_POST['noconfirmation'] ) && current_user_can( 'manage_network_users' ) ) {
-				add_filter( 'wpmu_signup_user_notification', '__return_false' );  // Disable confirmation email.
-				add_filter( 'wpmu_welcome_user_notification', '__return_false' ); // Disable welcome email.
+			if ( isset( $_POST['noconfirmation'] ) && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
+				WP_Plugin_Functions::add_filter( 'wpmu_signup_user_notification', '__return_false' );  // Disable confirmation email.
+				WP_Plugin_Functions::add_filter( 'wpmu_welcome_user_notification', '__return_false' ); // Disable welcome email.
 			}
 
-			wp_ensure_editable_role( $_REQUEST['role'] );
+			WP_Admin_MS_Functions::wp_ensure_editable_role( $_REQUEST['role'] );
 
-			wpmu_signup_user(
+			WP_MS_Functions_Functions::wpmu_signup_user(
 				$new_user_login,
 				$new_user_email,
 				array(
-					'add_to_blog' => get_current_blog_id(),
+					'add_to_blog' => WP_Load_Functions::get_current_blog_id(),
 					'new_role'    => $_REQUEST['role'],
 				)
 			);
 
-			if ( isset( $_POST['noconfirmation'] ) && current_user_can( 'manage_network_users' ) ) {
+			if ( isset( $_POST['noconfirmation'] ) && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
 				$key      = $wpdb->get_var( $wpdb->prepare( "SELECT activation_key FROM {$wpdb->signups} WHERE user_login = %s AND user_email = %s", $new_user_login, $new_user_email ) );
-				$new_user = wpmu_activate_signup( $key );
-				if ( is_wp_error( $new_user ) ) {
-					$redirect = add_query_arg( array( 'update' => 'addnoconfirmation' ), 'user-new.php' );
-				} elseif ( ! is_user_member_of_blog( $new_user['user_id'] ) ) {
-					$redirect = add_query_arg( array( 'update' => 'created_could_not_add' ), 'user-new.php' );
+				$new_user = WP_MS_Functions_Functions::wpmu_activate_signup( $key );
+				if ( WP_Load_Functions::is_wp_error( $new_user ) ) {
+					$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'addnoconfirmation' ), 'user-new.php' );
+				} elseif ( ! WP_User_Functions::is_user_member_of_blog( $new_user['user_id'] ) ) {
+					$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'created_could_not_add' ), 'user-new.php' );
 				} else {
-					$redirect = add_query_arg(
+					$redirect = WP_Functions_Functions::add_query_arg(
 						array(
 							'update'  => 'addnoconfirmation',
 							'user_id' => $new_user['user_id'],
@@ -262,7 +262,7 @@ Please click the following link to confirm the invite:
 					);
 				}
 			} else {
-				$redirect = add_query_arg( array( 'update' => 'newuserconfirmation' ), 'user-new.php' );
+				$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'newuserconfirmation' ), 'user-new.php' );
 			}
 
 			wp_redirect( $redirect );
@@ -276,13 +276,13 @@ $title       = __( 'Add User' );
 $parent_file = 'users.php';
 
 $do_both = false;
-if ( is_multisite() && current_user_can( 'promote_users' ) && current_user_can( 'create_users' ) ) {
+if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'promote_users' ) && WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 	$do_both = true;
 }
 
 $help = '<p>' . __( 'To add a new user to your site, fill in the form on this screen and click the Add User button at the bottom.' ) . '</p>';
 
-if ( is_multisite() ) {
+if ( WP_Load_Functions::is_multisite() ) {
 	$help .= '<p>' . __( 'Because this is a multisite installation, you may add accounts that already exist on the Network by specifying a username or email, and defining a role. For more options, such as specifying a password, you have to be a Network Administrator and use the hover link under an existing user&#8217;s name to Edit the user profile under Network Admin > All Users.' ) . '</p>' .
 	'<p>' . __( 'New users will receive an email letting them know they&#8217;ve been added as a user for your site. This email will also contain their password. Check the box if you do not want the user to receive a welcome email.' ) . '</p>';
 } else {
@@ -293,7 +293,7 @@ if ( is_multisite() ) {
 
 $help .= '<p>' . __( 'Remember to click the Add User button at the bottom of this screen when you are finished.' ) . '</p>';
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -301,7 +301,7 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->add_help_tab(
+WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'user-roles',
 		'title'   => __( 'User Roles' ),
@@ -316,14 +316,14 @@ get_current_screen()->add_help_tab(
 	)
 );
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/users-add-new-screen/">Documentation on Adding New Users</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-wp_enqueue_script( 'wp-ajax-response' );
-wp_enqueue_script( 'user-profile' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-ajax-response' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-profile' );
 
 /**
  * Filters whether to enable user auto-complete for non-super admins in Multisite.
@@ -332,22 +332,22 @@ wp_enqueue_script( 'user-profile' );
  *
  * @param bool $enable Whether to enable auto-complete for non-super admins. Default false.
  */
-if ( is_multisite() && current_user_can( 'promote_users' ) && ! wp_is_large_network( 'users' )
-	&& ( current_user_can( 'manage_network_users' ) || apply_filters( 'autocomplete_users_for_site_admins', false ) )
+if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'promote_users' ) && ! WP_MS_Functions_Functions::wp_is_large_network( 'users' )
+	&& ( WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) || apply_filters( 'autocomplete_users_for_site_admins', false ) )
 ) {
-	wp_enqueue_script( 'user-suggest' );
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-suggest' );
 }
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 if ( isset( $_GET['update'] ) ) {
 	$messages = array();
-	if ( is_multisite() ) {
+	if ( WP_Load_Functions::is_multisite() ) {
 		$edit_link = '';
 		if ( ( isset( $_GET['user_id'] ) ) ) {
-			$user_id_new = absint( $_GET['user_id'] );
+			$user_id_new = WP_Load_Functions::absint( $_GET['user_id'] );
 			if ( $user_id_new ) {
-				$edit_link = esc_url( add_query_arg( 'wp_http_referer', urlencode( wp_unslash( $_SERVER['REQUEST_URI'] ) ), get_edit_user_link( $user_id_new ) ) );
+				$edit_link = WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user_id_new ) ) );
 			}
 		}
 
@@ -393,21 +393,21 @@ if ( isset( $_GET['update'] ) ) {
 <div class="wrap">
 <h1 id="add-new-user">
 <?php
-if ( current_user_can( 'create_users' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 	_e( 'Add User' );
-} elseif ( current_user_can( 'promote_users' ) ) {
+} elseif ( WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) {
 	_e( 'Add Existing User' );
 }
 ?>
 </h1>
 
 <?php
-if ( isset( $errors ) && is_wp_error( $errors ) ) :
+if ( isset( $errors ) && WP_Load_Functions::is_wp_error( $errors ) ) :
 	$error_message = '';
 	foreach ( $errors->get_error_messages() as $err ) {
 		$error_message .= "<li>$err</li>\n";
 	}
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		'<ul>' . $error_message . '</ul>',
 		array(
 			'additional_classes' => array( 'error' ),
@@ -418,7 +418,7 @@ endif;
 
 if ( ! empty( $messages ) ) {
 	foreach ( $messages as $msg ) {
-		wp_admin_notice(
+		WP_Functions_Functions::wp_admin_notice(
 			$msg,
 			array(
 				'id'                 => 'message',
@@ -431,12 +431,12 @@ if ( ! empty( $messages ) ) {
 ?>
 
 <?php
-if ( isset( $add_user_errors ) && is_wp_error( $add_user_errors ) ) :
+if ( isset( $add_user_errors ) && WP_Load_Functions::is_wp_error( $add_user_errors ) ) :
 	$error_message = '';
 	foreach ( $add_user_errors->get_error_messages() as $message ) {
 		$error_message .= "<p>$message</p>\n";
 	}
-	wp_admin_notice(
+	WP_Functions_Functions::wp_admin_notice(
 		$error_message,
 		array(
 			'additional_classes' => array( 'error' ),
@@ -448,11 +448,11 @@ endif;
 <div id="ajax-response"></div>
 
 <?php
-if ( is_multisite() && current_user_can( 'promote_users' ) ) {
+if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) {
 	if ( $do_both ) {
 		echo '<h2 id="add-existing-user">' . __( 'Add Existing User' ) . '</h2>';
 	}
-	if ( ! current_user_can( 'manage_network_users' ) ) {
+	if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
 		echo '<p>' . __( 'Enter the email address of an existing user on this network to invite them to this site. That person will be sent an email asking them to confirm the invite.' ) . '</p>';
 		$label = __( 'Email' );
 		$type  = 'email';
@@ -473,21 +473,21 @@ if ( is_multisite() && current_user_can( 'promote_users' ) ) {
 	?>
 >
 <input name="action" type="hidden" value="adduser" />
-	<?php wp_nonce_field( 'add-user', '_wpnonce_add-user' ); ?>
+	<?php WP_Functions_Functions::wp_nonce_field( 'add-user', '_wpnonce_add-user' ); ?>
 
 <table class="form-table" role="presentation">
 	<tr class="form-field form-required">
-		<th scope="row"><label for="adduser-email"><?php echo esc_html( $label ); ?></label></th>
-		<td><input name="email" type="<?php echo esc_attr( $type ); ?>" id="adduser-email" class="wp-suggest-user" value="" /></td>
+		<th scope="row"><label for="adduser-email"><?php echo WP_Formatting_Functions::esc_html( $label ); ?></label></th>
+		<td><input name="email" type="<?php echo WP_Formatting_Functions::esc_attr( $type ); ?>" id="adduser-email" class="wp-suggest-user" value="" /></td>
 	</tr>
 	<tr class="form-field">
 		<th scope="row"><label for="adduser-role"><?php _e( 'Role' ); ?></label></th>
 		<td><select name="role" id="adduser-role">
-			<?php wp_dropdown_roles( get_option( 'default_role' ) ); ?>
+			<?php WP_Admin_Template_Functions::wp_dropdown_roles( WP_Option_Functions::get_option( 'default_role' ) ); ?>
 			</select>
 		</td>
 	</tr>
-	<?php if ( current_user_can( 'manage_network_users' ) ) { ?>
+	<?php if ( WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) { ?>
 	<tr>
 		<th scope="row"><?php _e( 'Skip Confirmation Email' ); ?></th>
 		<td>
@@ -511,12 +511,12 @@ if ( is_multisite() && current_user_can( 'promote_users' ) ) {
 	 */
 	do_action( 'user_new_form', 'add-existing-user' );
 	?>
-	<?php submit_button( __( 'Add Existing User' ), 'primary', 'adduser', true, array( 'id' => 'addusersub' ) ); ?>
+	<?php WP_Admin_Template_Functions::submit_button( __( 'Add Existing User' ), 'primary', 'adduser', true, array( 'id' => 'addusersub' ) ); ?>
 </form>
 	<?php
 } // End if is_multisite().
 
-if ( current_user_can( 'create_users' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 	if ( $do_both ) {
 		echo '<h2 id="create-new-user">' . __( 'Add User' ) . '</h2>';
 	}
@@ -529,45 +529,45 @@ if ( current_user_can( 'create_users' ) ) {
 	?>
 >
 <input name="action" type="hidden" value="createuser" />
-	<?php wp_nonce_field( 'create-user', '_wpnonce_create-user' ); ?>
+	<?php WP_Functions_Functions::wp_nonce_field( 'create-user', '_wpnonce_create-user' ); ?>
 	<?php
 	// Load up the passed data, else set to a default.
 	$creating = isset( $_POST['createuser'] );
 
-	$new_user_login             = $creating && isset( $_POST['user_login'] ) ? wp_unslash( $_POST['user_login'] ) : '';
-	$new_user_firstname         = $creating && isset( $_POST['first_name'] ) ? wp_unslash( $_POST['first_name'] ) : '';
-	$new_user_lastname          = $creating && isset( $_POST['last_name'] ) ? wp_unslash( $_POST['last_name'] ) : '';
-	$new_user_email             = $creating && isset( $_POST['email'] ) ? wp_unslash( $_POST['email'] ) : '';
-	$new_user_uri               = $creating && isset( $_POST['url'] ) ? wp_unslash( $_POST['url'] ) : '';
-	$new_user_role              = $creating && isset( $_POST['role'] ) ? wp_unslash( $_POST['role'] ) : '';
+	$new_user_login             = $creating && isset( $_POST['user_login'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['user_login'] ) : '';
+	$new_user_firstname         = $creating && isset( $_POST['first_name'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['first_name'] ) : '';
+	$new_user_lastname          = $creating && isset( $_POST['last_name'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['last_name'] ) : '';
+	$new_user_email             = $creating && isset( $_POST['email'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['email'] ) : '';
+	$new_user_uri               = $creating && isset( $_POST['url'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['url'] ) : '';
+	$new_user_role              = $creating && isset( $_POST['role'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['role'] ) : '';
 	$new_user_send_notification = $creating && ! isset( $_POST['send_user_notification'] ) ? false : true;
-	$new_user_ignore_pass       = $creating && isset( $_POST['noconfirmation'] ) ? wp_unslash( $_POST['noconfirmation'] ) : '';
+	$new_user_ignore_pass       = $creating && isset( $_POST['noconfirmation'] ) ? WP_Formatting_Functions::wp_unslash( $_POST['noconfirmation'] ) : '';
 
 	?>
 <table class="form-table" role="presentation">
 	<tr class="form-field form-required">
 		<th scope="row"><label for="user_login"><?php _e( 'Username' ); ?> <span class="description"><?php _e( '(required)' ); ?></span></label></th>
-		<td><input name="user_login" type="text" id="user_login" class="ltr" value="<?php echo esc_attr( $new_user_login ); ?>" aria-required="true" autocapitalize="none" autocorrect="off" autocomplete="off" maxlength="60" /></td>
+		<td><input name="user_login" type="text" id="user_login" class="ltr" value="<?php echo WP_Formatting_Functions::esc_attr( $new_user_login ); ?>" aria-required="true" autocapitalize="none" autocorrect="off" autocomplete="off" maxlength="60" /></td>
 	</tr>
 	<tr class="form-field form-required">
 		<th scope="row"><label for="email"><?php _e( 'Email' ); ?> <span class="description"><?php _e( '(required)' ); ?></span></label></th>
-		<td><input name="email" type="email" id="email" value="<?php echo esc_attr( $new_user_email ); ?>" /></td>
+		<td><input name="email" type="email" id="email" value="<?php echo WP_Formatting_Functions::esc_attr( $new_user_email ); ?>" /></td>
 	</tr>
-	<?php if ( ! is_multisite() ) { ?>
+	<?php if ( ! WP_Load_Functions::is_multisite() ) { ?>
 	<tr class="form-field">
 		<th scope="row"><label for="first_name"><?php _e( 'First Name' ); ?> </label></th>
-		<td><input name="first_name" type="text" id="first_name" value="<?php echo esc_attr( $new_user_firstname ); ?>" /></td>
+		<td><input name="first_name" type="text" id="first_name" value="<?php echo WP_Formatting_Functions::esc_attr( $new_user_firstname ); ?>" /></td>
 	</tr>
 	<tr class="form-field">
 		<th scope="row"><label for="last_name"><?php _e( 'Last Name' ); ?> </label></th>
-		<td><input name="last_name" type="text" id="last_name" value="<?php echo esc_attr( $new_user_lastname ); ?>" /></td>
+		<td><input name="last_name" type="text" id="last_name" value="<?php echo WP_Formatting_Functions::esc_attr( $new_user_lastname ); ?>" /></td>
 	</tr>
 	<tr class="form-field">
 		<th scope="row"><label for="url"><?php _e( 'Website' ); ?></label></th>
-		<td><input name="url" type="url" id="url" class="code" value="<?php echo esc_attr( $new_user_uri ); ?>" /></td>
+		<td><input name="url" type="url" id="url" class="code" value="<?php echo WP_Formatting_Functions::esc_attr( $new_user_uri ); ?>" /></td>
 	</tr>
 		<?php
-		$languages = get_available_languages();
+		$languages = WP_L10n_Functions::get_available_languages();
 		if ( $languages ) :
 			?>
 		<tr class="form-field user-language-wrap">
@@ -579,7 +579,7 @@ if ( current_user_can( 'create_users' ) ) {
 			</th>
 			<td>
 				<?php
-				wp_dropdown_languages(
+				WP_L10n_Functions::wp_dropdown_languages(
 					array(
 						'name'                        => 'locale',
 						'id'                          => 'locale',
@@ -606,7 +606,7 @@ if ( current_user_can( 'create_users' ) ) {
 			<div class="wp-pwd">
 				<?php $initial_password = wp_generate_password( 24 ); ?>
 				<div class="password-input-wrapper">
-					<input type="password" name="pass1" id="pass1" class="regular-text ltr" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="<?php echo esc_attr( $initial_password ); ?>" aria-describedby="pass-strength-result" />
+					<input type="password" name="pass1" id="pass1" class="regular-text ltr" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="<?php echo WP_Formatting_Functions::esc_attr( $initial_password ); ?>" aria-describedby="pass-strength-result" />
 					<div style="display:none" id="pass-strength-result" aria-live="polite"></div>
 				</div>
 				<button type="button" class="button wp-hide-pw user-new-password-toggle hide-if-no-js" data-toggle="0" aria-label="<?php esc_attr_e( 'Hide password' ); ?>">
@@ -635,30 +635,30 @@ if ( current_user_can( 'create_users' ) ) {
 	<tr>
 		<th scope="row"><?php _e( 'Send User Notification' ); ?></th>
 		<td>
-			<input type="checkbox" name="send_user_notification" id="send_user_notification" value="1" <?php checked( $new_user_send_notification ); ?> />
+			<input type="checkbox" name="send_user_notification" id="send_user_notification" value="1" <?php WP_General_Template_Functions::checked( $new_user_send_notification ); ?> />
 			<label for="send_user_notification"><?php _e( 'Send the new user an email about their account' ); ?></label>
 		</td>
 	</tr>
 	<?php } // End if ! is_multisite(). ?>
-	<?php if ( current_user_can( 'promote_users' ) ) { ?>
+	<?php if ( WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) { ?>
 	<tr class="form-field">
 		<th scope="row"><label for="role"><?php _e( 'Role' ); ?></label></th>
 		<td><select name="role" id="role">
 			<?php
 			if ( ! $new_user_role ) {
-				$new_user_role = get_option( 'default_role' );
+				$new_user_role = WP_Option_Functions::get_option( 'default_role' );
 			}
-			wp_dropdown_roles( $new_user_role );
+			WP_Admin_Template_Functions::wp_dropdown_roles( $new_user_role );
 			?>
 			</select>
 		</td>
 	</tr>
 	<?php } ?>
-	<?php if ( is_multisite() && current_user_can( 'manage_network_users' ) ) { ?>
+	<?php if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) { ?>
 	<tr>
 		<th scope="row"><?php _e( 'Skip Confirmation Email' ); ?></th>
 		<td>
-			<input type="checkbox" name="noconfirmation" id="noconfirmation" value="1" <?php checked( $new_user_ignore_pass ); ?> />
+			<input type="checkbox" name="noconfirmation" id="noconfirmation" value="1" <?php WP_General_Template_Functions::checked( $new_user_ignore_pass ); ?> />
 			<label for="noconfirmation"><?php _e( 'Add the user without sending an email that requires their confirmation' ); ?></label>
 		</td>
 	</tr>
@@ -670,7 +670,7 @@ if ( current_user_can( 'create_users' ) ) {
 	do_action( 'user_new_form', 'add-new-user' );
 	?>
 
-	<?php submit_button( __( 'Add User' ), 'primary', 'createuser', true, array( 'id' => 'createusersub' ) ); ?>
+	<?php WP_Admin_Template_Functions::submit_button( __( 'Add User' ), 'primary', 'createuser', true, array( 'id' => 'createusersub' ) ); ?>
 
 </form>
 <?php } // End if current_user_can( 'create_users' ). ?>

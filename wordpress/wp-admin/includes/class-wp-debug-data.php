@@ -15,9 +15,9 @@ class WP_Debug_Data {
 	 * @since 5.2.0
 	 */
 	public static function check_for_updates() {
-		wp_version_check();
-		wp_update_plugins();
-		wp_update_themes();
+		WP_Update_Functions::wp_version_check();
+		WP_Update_Functions::wp_update_plugins();
+		WP_Update_Functions::wp_update_themes();
 	}
 
 	/**
@@ -146,14 +146,14 @@ class WP_Debug_Data {
 	 */
 	private static function get_wp_core(): array {
 		// Save few function calls.
-		$permalink_structure    = get_option( 'permalink_structure' );
-		$is_ssl                 = is_ssl();
-		$users_can_register     = get_option( 'users_can_register' );
-		$blog_public            = get_option( 'blog_public' );
-		$default_comment_status = get_option( 'default_comment_status' );
-		$environment_type       = wp_get_environment_type();
-		$core_version           = wp_get_wp_version();
-		$core_updates           = get_core_updates();
+		$permalink_structure    = WP_Option_Functions::get_option( 'permalink_structure' );
+		$is_ssl                 = WP_Load_Functions::is_ssl();
+		$users_can_register     = WP_Option_Functions::get_option( 'users_can_register' );
+		$blog_public            = WP_Option_Functions::get_option( 'blog_public' );
+		$default_comment_status = WP_Option_Functions::get_option( 'default_comment_status' );
+		$environment_type       = WP_Load_Functions::wp_get_environment_type();
+		$core_version           = WP_Functions_Functions::wp_get_wp_version();
+		$core_updates           = WP_Admin_Update_Functions::get_core_updates();
 		$core_update_needed     = '';
 
 		if ( is_array( $core_updates ) ) {
@@ -175,24 +175,24 @@ class WP_Debug_Data {
 			),
 			'site_language'          => array(
 				'label' => __( 'Site Language' ),
-				'value' => get_locale(),
+				'value' => WP_L10n_Functions::get_locale(),
 			),
 			'user_language'          => array(
 				'label' => __( 'User Language' ),
-				'value' => get_user_locale(),
+				'value' => WP_L10n_Functions::get_user_locale(),
 			),
 			'timezone'               => array(
 				'label' => __( 'Timezone' ),
-				'value' => wp_timezone_string(),
+				'value' => WP_Functions_Functions::wp_timezone_string(),
 			),
 			'home_url'               => array(
 				'label'   => __( 'Home URL' ),
-				'value'   => get_bloginfo( 'url' ),
+				'value'   => WP_General_Template_Functions::get_bloginfo( 'url' ),
 				'private' => true,
 			),
 			'site_url'               => array(
 				'label'   => __( 'Site URL' ),
-				'value'   => get_bloginfo( 'wpurl' ),
+				'value'   => WP_General_Template_Functions::get_bloginfo( 'wpurl' ),
 				'private' => true,
 			),
 			'permalink'              => array(
@@ -207,8 +207,8 @@ class WP_Debug_Data {
 			),
 			'multisite'              => array(
 				'label' => __( 'Is this a multisite?' ),
-				'value' => is_multisite() ? __( 'Yes' ) : __( 'No' ),
-				'debug' => is_multisite(),
+				'value' => WP_Load_Functions::is_multisite() ? __( 'Yes' ) : __( 'No' ),
+				'debug' => WP_Load_Functions::is_multisite(),
 			),
 			'user_registration'      => array(
 				'label' => __( 'Can anyone register on this site?' ),
@@ -233,8 +233,8 @@ class WP_Debug_Data {
 		);
 
 		// Conditionally add debug information for multisite setups.
-		if ( is_multisite() ) {
-			$site_id = get_current_blog_id();
+		if ( WP_Load_Functions::is_multisite() ) {
+			$site_id = WP_Load_Functions::get_current_blog_id();
 
 			$fields['site_id'] = array(
 				'label' => __( 'Site ID' ),
@@ -253,7 +253,7 @@ class WP_Debug_Data {
 
 			$site_count = 0;
 			foreach ( $network_ids as $network_id ) {
-				$site_count += get_blog_count( $network_id );
+				$site_count += WP_MS_Functions_Functions::get_blog_count( $network_id );
 			}
 
 			$fields['site_count'] = array(
@@ -269,13 +269,13 @@ class WP_Debug_Data {
 
 		$fields['user_count'] = array(
 			'label' => __( 'User count' ),
-			'value' => get_user_count(),
+			'value' => WP_User_Functions::get_user_count(),
 		);
 
 		// WordPress features requiring processing.
-		$wp_dotorg = wp_remote_get( 'https://wordpress.org', array( 'timeout' => 10 ) );
+		$wp_dotorg = WP_HTTP_Functions::wp_remote_get( 'https://wordpress.org', array( 'timeout' => 10 ) );
 
-		if ( ! is_wp_error( $wp_dotorg ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $wp_dotorg ) ) {
 			$fields['dotorg_communication'] = array(
 				'label' => __( 'Communication with WordPress.org' ),
 				'value' => __( 'WordPress.org is reachable' ),
@@ -309,14 +309,14 @@ class WP_Debug_Data {
 	 */
 	private static function get_wp_dropins(): array {
 		// Get a list of all drop-in replacements.
-		$dropins = get_dropins();
+		$dropins = WP_Admin_Plugin_Functions::get_dropins();
 
 		// Get drop-ins descriptions.
-		$dropin_descriptions = _get_dropins();
+		$dropin_descriptions = WP_Admin_Plugin_Functions::_get_dropins();
 
 		$fields = array();
 		foreach ( $dropins as $dropin_key => $dropin ) {
-			$fields[ sanitize_text_field( $dropin_key ) ] = array(
+			$fields[ WP_Formatting_Functions::sanitize_text_field( $dropin_key ) ] = array(
 				'label' => $dropin_key,
 				'value' => $dropin_descriptions[ $dropin_key ][0],
 				'debug' => 'true',
@@ -373,8 +373,8 @@ class WP_Debug_Data {
 		);
 		$fields['httpd_software']      = array(
 			'label' => __( 'Web server' ),
-			'value' => ! empty( $_SERVER['SERVER_SOFTWARE'] ) ? wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) : __( 'Unable to determine what web server software is used' ),
-			'debug' => ! empty( $_SERVER['SERVER_SOFTWARE'] ) ? wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) : 'unknown',
+			'value' => ! empty( $_SERVER['SERVER_SOFTWARE'] ) ? WP_Formatting_Functions::wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) : __( 'Unable to determine what web server software is used' ),
+			'debug' => ! empty( $_SERVER['SERVER_SOFTWARE'] ) ? WP_Formatting_Functions::wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) : 'unknown',
 		);
 		$fields['php_version']         = array(
 			'label' => __( 'PHP version' ),
@@ -481,8 +481,8 @@ class WP_Debug_Data {
 						'value' => sprintf(
 							/* translators: 1: Used memory, 2: Total memory */
 							__( '%1$s of %2$s' ),
-							size_format( $opcache_status['memory_usage']['used_memory'] ),
-							size_format( $opcache_status['memory_usage']['free_memory'] + $opcache_status['memory_usage']['used_memory'] )
+							WP_Functions_Functions::size_format( $opcache_status['memory_usage']['used_memory'] ),
+							WP_Functions_Functions::size_format( $opcache_status['memory_usage']['free_memory'] + $opcache_status['memory_usage']['used_memory'] )
 						),
 						'debug' => sprintf(
 							'%s of %s',
@@ -497,9 +497,9 @@ class WP_Debug_Data {
 							'value' => sprintf(
 								/* translators: 1: Percentage used, 2: Total memory, 3: Free memory */
 								__( '%1$s%% of %2$s (%3$s free)' ),
-								number_format_i18n( ( $opcache_status['interned_strings_usage']['used_memory'] / $opcache_status['interned_strings_usage']['buffer_size'] ) * 100, 2 ),
-								size_format( $opcache_status['interned_strings_usage']['buffer_size'] ),
-								size_format( $opcache_status['interned_strings_usage']['free_memory'] )
+								WP_Functions_Functions::number_format_i18n( ( $opcache_status['interned_strings_usage']['used_memory'] / $opcache_status['interned_strings_usage']['buffer_size'] ) * 100, 2 ),
+								WP_Functions_Functions::size_format( $opcache_status['interned_strings_usage']['buffer_size'] ),
+								WP_Functions_Functions::size_format( $opcache_status['interned_strings_usage']['free_memory'] )
 							),
 							'debug' => sprintf(
 								'%s%% of %s (%s free)',
@@ -515,7 +515,7 @@ class WP_Debug_Data {
 						'value' => sprintf(
 							/* translators: %s: Hit rate percentage */
 							__( '%s%%' ),
-							number_format_i18n( $opcache_status['opcache_statistics']['opcache_hit_rate'], 2 )
+							WP_Functions_Functions::number_format_i18n( $opcache_status['opcache_statistics']['opcache_hit_rate'], 2 )
 						),
 						'debug' => round( $opcache_status['opcache_statistics']['opcache_hit_rate'], 2 ),
 					);
@@ -536,7 +536,7 @@ class WP_Debug_Data {
 		}
 
 		// Pretty permalinks.
-		$pretty_permalinks_supported = got_url_rewrite();
+		$pretty_permalinks_supported = WP_Admin_Misc_Functions::got_url_rewrite();
 
 		$fields['pretty_permalinks'] = array(
 			'label' => __( 'Are pretty permalinks supported?' ),
@@ -569,13 +569,13 @@ class WP_Debug_Data {
 		}
 
 		// Check if a robots.txt file exists.
-		if ( is_file( get_home_path() . 'robots.txt' ) ) {
+		if ( is_file( WP_Admin_File_Functions::get_home_path() . 'robots.txt' ) ) {
 			// If the file exists, turn debug info to true.
 			$robotstxt_debug = true;
 
 			/* translators: %s: robots.txt */
 			$robotstxt_string = sprintf( __( 'Your site is using a static %s file. WordPress cannot dynamically serve one.' ), 'robots.txt' );
-		} elseif ( got_url_rewrite() ) {
+		} elseif ( WP_Admin_Misc_Functions::got_url_rewrite() ) {
 			// No robots.txt file available and rewrite rules in place, turn debug info to false.
 			$robotstxt_debug = false;
 
@@ -609,7 +609,7 @@ class WP_Debug_Data {
 		);
 		$fields['server-time'] = array(
 			'label' => __( 'Current Server time' ),
-			'value' => isset( $_SERVER['REQUEST_TIME'] ) ? wp_date( 'c', (int) $_SERVER['REQUEST_TIME'] ) : __( 'Unable to determine server time' ),
+			'value' => isset( $_SERVER['REQUEST_TIME'] ) ? WP_Functions_Functions::wp_date( 'c', (int) $_SERVER['REQUEST_TIME'] ) : __( 'Unable to determine server time' ),
 		);
 
 		return array(
@@ -634,7 +634,7 @@ class WP_Debug_Data {
 		// Populate the media fields.
 		$fields['image_editor'] = array(
 			'label' => __( 'Active editor' ),
-			'value' => _wp_image_editor_choose(),
+			'value' => WP_Media_Functions::_wp_image_editor_choose(),
 		);
 
 		// Get ImageMagic information, if available.
@@ -669,7 +669,7 @@ class WP_Debug_Data {
 		$post_max_size       = ini_get( 'post_max_size' );
 		$upload_max_filesize = ini_get( 'upload_max_filesize' );
 		$max_file_uploads    = ini_get( 'max_file_uploads' );
-		$effective           = min( wp_convert_hr_to_bytes( $post_max_size ), wp_convert_hr_to_bytes( $upload_max_filesize ) );
+		$effective           = min( WP_Load_Functions::wp_convert_hr_to_bytes( $post_max_size ), WP_Load_Functions::wp_convert_hr_to_bytes( $upload_max_filesize ) );
 
 		// Add info in Media section.
 		$fields['file_uploads']        = array(
@@ -687,7 +687,7 @@ class WP_Debug_Data {
 		);
 		$fields['max_effective_size']  = array(
 			'label' => __( 'Max effective file size' ),
-			'value' => size_format( $effective ),
+			'value' => WP_Functions_Functions::size_format( $effective ),
 		);
 		$fields['max_file_uploads']    = array(
 			'label' => __( 'Max simultaneous file uploads' ),
@@ -695,23 +695,23 @@ class WP_Debug_Data {
 		);
 
 		// If Imagick is used as our editor, provide some more information about its limitations.
-		if ( 'WP_Image_Editor_Imagick' === _wp_image_editor_choose() && $imagick instanceof Imagick ) {
+		if ( 'WP_Image_Editor_Imagick' === WP_Media_Functions::_wp_image_editor_choose() && $imagick instanceof Imagick ) {
 			$limits = array(
-				'area'   => ( defined( 'imagick::RESOURCETYPE_AREA' ) ? size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_AREA ) ) : $not_available ),
+				'area'   => ( defined( 'imagick::RESOURCETYPE_AREA' ) ? WP_Functions_Functions::size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_AREA ) ) : $not_available ),
 				'disk'   => ( defined( 'imagick::RESOURCETYPE_DISK' ) ? $imagick->getResourceLimit( imagick::RESOURCETYPE_DISK ) : $not_available ),
 				'file'   => ( defined( 'imagick::RESOURCETYPE_FILE' ) ? $imagick->getResourceLimit( imagick::RESOURCETYPE_FILE ) : $not_available ),
-				'map'    => ( defined( 'imagick::RESOURCETYPE_MAP' ) ? size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_MAP ) ) : $not_available ),
-				'memory' => ( defined( 'imagick::RESOURCETYPE_MEMORY' ) ? size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_MEMORY ) ) : $not_available ),
+				'map'    => ( defined( 'imagick::RESOURCETYPE_MAP' ) ? WP_Functions_Functions::size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_MAP ) ) : $not_available ),
+				'memory' => ( defined( 'imagick::RESOURCETYPE_MEMORY' ) ? WP_Functions_Functions::size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_MEMORY ) ) : $not_available ),
 				'thread' => ( defined( 'imagick::RESOURCETYPE_THREAD' ) ? $imagick->getResourceLimit( imagick::RESOURCETYPE_THREAD ) : $not_available ),
 				'time'   => ( defined( 'imagick::RESOURCETYPE_TIME' ) ? $imagick->getResourceLimit( imagick::RESOURCETYPE_TIME ) : $not_available ),
 			);
 
 			$limits_debug = array(
-				'imagick::RESOURCETYPE_AREA'   => ( defined( 'imagick::RESOURCETYPE_AREA' ) ? size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_AREA ) ) : 'not available' ),
+				'imagick::RESOURCETYPE_AREA'   => ( defined( 'imagick::RESOURCETYPE_AREA' ) ? WP_Functions_Functions::size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_AREA ) ) : 'not available' ),
 				'imagick::RESOURCETYPE_DISK'   => ( defined( 'imagick::RESOURCETYPE_DISK' ) ? $imagick->getResourceLimit( imagick::RESOURCETYPE_DISK ) : 'not available' ),
 				'imagick::RESOURCETYPE_FILE'   => ( defined( 'imagick::RESOURCETYPE_FILE' ) ? $imagick->getResourceLimit( imagick::RESOURCETYPE_FILE ) : 'not available' ),
-				'imagick::RESOURCETYPE_MAP'    => ( defined( 'imagick::RESOURCETYPE_MAP' ) ? size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_MAP ) ) : 'not available' ),
-				'imagick::RESOURCETYPE_MEMORY' => ( defined( 'imagick::RESOURCETYPE_MEMORY' ) ? size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_MEMORY ) ) : 'not available' ),
+				'imagick::RESOURCETYPE_MAP'    => ( defined( 'imagick::RESOURCETYPE_MAP' ) ? WP_Functions_Functions::size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_MAP ) ) : 'not available' ),
+				'imagick::RESOURCETYPE_MEMORY' => ( defined( 'imagick::RESOURCETYPE_MEMORY' ) ? WP_Functions_Functions::size_format( $imagick->getResourceLimit( imagick::RESOURCETYPE_MEMORY ) ) : 'not available' ),
 				'imagick::RESOURCETYPE_THREAD' => ( defined( 'imagick::RESOURCETYPE_THREAD' ) ? $imagick->getResourceLimit( imagick::RESOURCETYPE_THREAD ) : 'not available' ),
 				'imagick::RESOURCETYPE_TIME'   => ( defined( 'imagick::RESOURCETYPE_TIME' ) ? $imagick->getResourceLimit( imagick::RESOURCETYPE_TIME ) : 'not available' ),
 			);
@@ -736,7 +736,7 @@ class WP_Debug_Data {
 		}
 
 		// Get the image format transforms.
-		$mappings           = wp_get_image_editor_output_format( '', '' );
+		$mappings           = WP_Media_Functions::wp_get_image_editor_output_format( '', '' );
 		$formatted_mappings = array();
 
 		if ( ! empty( $mappings ) ) {
@@ -830,7 +830,7 @@ class WP_Debug_Data {
 	 */
 	private static function get_wp_mu_plugins(): array {
 		// List must use plugins if there are any.
-		$mu_plugins = get_mu_plugins();
+		$mu_plugins = WP_Admin_Plugin_Functions::get_mu_plugins();
 		$fields     = array();
 
 		foreach ( $mu_plugins as $plugin_path => $plugin ) {
@@ -858,7 +858,7 @@ class WP_Debug_Data {
 				}
 			}
 
-			$fields[ sanitize_text_field( $plugin['Name'] ) ] = array(
+			$fields[ WP_Formatting_Functions::sanitize_text_field( $plugin['Name'] ) ] = array(
 				'label' => $plugin['Name'],
 				'value' => $plugin_version_string,
 				'debug' => $plugin_version_string_debug,
@@ -881,7 +881,7 @@ class WP_Debug_Data {
 	 *                    otherwise `null` for multi-site installs.
 	 */
 	private static function get_wp_paths_sizes(): ?array {
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			return null;
 		}
 
@@ -890,7 +890,7 @@ class WP_Debug_Data {
 		$fields = array(
 			'wordpress_path' => array(
 				'label' => __( 'WordPress directory location' ),
-				'value' => untrailingslashit( ABSPATH ),
+				'value' => WP_Formatting_Functions::untrailingslashit( ABSPATH ),
 			),
 			'wordpress_size' => array(
 				'label' => __( 'WordPress directory size' ),
@@ -899,7 +899,7 @@ class WP_Debug_Data {
 			),
 			'uploads_path'   => array(
 				'label' => __( 'Uploads directory location' ),
-				'value' => wp_upload_dir()['basedir'],
+				'value' => WP_Functions_Functions::wp_upload_dir()['basedir'],
 			),
 			'uploads_size'   => array(
 				'label' => __( 'Uploads directory size' ),
@@ -908,7 +908,7 @@ class WP_Debug_Data {
 			),
 			'themes_path'    => array(
 				'label' => __( 'Themes directory location' ),
-				'value' => get_theme_root(),
+				'value' => WP_Theme_Functions::get_theme_root(),
 			),
 			'themes_size'    => array(
 				'label' => __( 'Themes directory size' ),
@@ -926,7 +926,7 @@ class WP_Debug_Data {
 			),
 			'fonts_path'     => array(
 				'label' => __( 'Fonts directory location' ),
-				'value' => wp_get_font_dir()['basedir'],
+				'value' => WP_Fonts_Functions::wp_get_font_dir()['basedir'],
 			),
 			'fonts_size'     => array(
 				'label' => __( 'Fonts directory size' ),
@@ -991,9 +991,9 @@ class WP_Debug_Data {
 	 */
 	private static function get_wp_plugins_raw_data(): array {
 		// List all available plugins.
-		$plugins        = get_plugins();
-		$plugin_updates = get_plugin_updates();
-		$transient      = get_site_transient( 'update_plugins' );
+		$plugins        = WP_Admin_Plugin_Functions::get_plugins();
+		$plugin_updates = WP_Admin_Update_Functions::get_plugin_updates();
+		$transient      = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
 		$auto_updates = array();
 		$fields       = array(
@@ -1001,14 +1001,14 @@ class WP_Debug_Data {
 			'wp-plugins-inactive' => array(),
 		);
 
-		$auto_updates_enabled = wp_is_auto_update_enabled_for_type( 'plugin' );
+		$auto_updates_enabled = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' );
 
 		if ( $auto_updates_enabled ) {
-			$auto_updates = (array) get_site_option( 'auto_update_plugins', array() );
+			$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_plugins', array() );
 		}
 
 		foreach ( $plugins as $plugin_path => $plugin ) {
-			$plugin_part = ( is_plugin_active( $plugin_path ) ) ? 'wp-plugins-active' : 'wp-plugins-inactive';
+			$plugin_part = ( WP_Admin_Plugin_Functions::is_plugin_active( $plugin_path ) ) ? 'wp-plugins-active' : 'wp-plugins-inactive';
 
 			$plugin_version = $plugin['Version'];
 			$plugin_author  = $plugin['Author'];
@@ -1060,10 +1060,10 @@ class WP_Debug_Data {
 						'requires_php'  => '',
 						'compatibility' => new stdClass(),
 					);
-					$item = wp_parse_args( $plugin, $item );
+					$item = WP_Functions_Functions::wp_parse_args( $plugin, $item );
 				}
 
-				$auto_update_forced = wp_is_auto_update_forced_for_item( 'plugin', null, (object) $item );
+				$auto_update_forced = WP_Admin_Update_Functions::wp_is_auto_update_forced_for_item( 'plugin', null, (object) $item );
 
 				if ( ! is_null( $auto_update_forced ) ) {
 					$enabled = $auto_update_forced;
@@ -1093,7 +1093,7 @@ class WP_Debug_Data {
 				$plugin_version_string_debug .= ', ' . $auto_updates_string;
 			}
 
-			$fields[ $plugin_part ][ sanitize_text_field( $plugin['Name'] ) ] = array(
+			$fields[ $plugin_part ][ WP_Formatting_Functions::sanitize_text_field( $plugin['Name'] ) ] = array(
 				'label' => $plugin['Name'],
 				'value' => $plugin_version_string,
 				'debug' => $plugin_version_string_debug,
@@ -1124,17 +1124,17 @@ class WP_Debug_Data {
 			}
 		}
 
-		$active_theme  = wp_get_theme();
-		$theme_updates = get_theme_updates();
-		$transient     = get_site_transient( 'update_themes' );
+		$active_theme  = WP_Theme_Functions::wp_get_theme();
+		$theme_updates = WP_Admin_Update_Functions::get_theme_updates();
+		$transient     = WP_Option_Functions::get_site_transient( 'update_themes' );
 
 		$active_theme_version       = $active_theme->version;
 		$active_theme_version_debug = $active_theme_version;
 
 		$auto_updates         = array();
-		$auto_updates_enabled = wp_is_auto_update_enabled_for_type( 'theme' );
+		$auto_updates_enabled = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' );
 		if ( $auto_updates_enabled ) {
-			$auto_updates = (array) get_site_option( 'auto_update_themes', array() );
+			$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
 		}
 
 		if ( array_key_exists( $active_theme->stylesheet, $theme_updates ) ) {
@@ -1181,7 +1181,7 @@ class WP_Debug_Data {
 			),
 			'author'         => array(
 				'label' => __( 'Author' ),
-				'value' => wp_kses( $active_theme->author, array() ),
+				'value' => WP_Kses_Functions::wp_kses( $active_theme->author, array() ),
 			),
 			'author_website' => array(
 				'label' => __( 'Author website' ),
@@ -1199,7 +1199,7 @@ class WP_Debug_Data {
 			),
 			'theme_path'     => array(
 				'label' => __( 'Theme directory location' ),
-				'value' => get_stylesheet_directory(),
+				'value' => WP_Theme_Functions::get_stylesheet_directory(),
 			),
 		);
 
@@ -1219,7 +1219,7 @@ class WP_Debug_Data {
 				);
 			}
 
-			$auto_update_forced = wp_is_auto_update_forced_for_item( 'theme', null, (object) $item );
+			$auto_update_forced = WP_Admin_Update_Functions::wp_is_auto_update_forced_for_item( 'theme', null, (object) $item );
 
 			if ( ! is_null( $auto_update_forced ) ) {
 				$enabled = $auto_update_forced;
@@ -1257,16 +1257,16 @@ class WP_Debug_Data {
 	 * @return array<string, string|array> The parent theme debug data.
 	 */
 	private static function get_wp_parent_theme(): array {
-		$theme_updates = get_theme_updates();
-		$transient     = get_site_transient( 'update_themes' );
+		$theme_updates = WP_Admin_Update_Functions::get_theme_updates();
+		$transient     = WP_Option_Functions::get_site_transient( 'update_themes' );
 
 		$auto_updates         = array();
-		$auto_updates_enabled = wp_is_auto_update_enabled_for_type( 'theme' );
+		$auto_updates_enabled = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' );
 		if ( $auto_updates_enabled ) {
-			$auto_updates = (array) get_site_option( 'auto_update_themes', array() );
+			$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
 		}
 
-		$active_theme = wp_get_theme();
+		$active_theme = WP_Theme_Functions::wp_get_theme();
 		$parent_theme = $active_theme->parent();
 		$fields       = array();
 
@@ -1301,7 +1301,7 @@ class WP_Debug_Data {
 				),
 				'author'         => array(
 					'label' => __( 'Author' ),
-					'value' => wp_kses( $parent_theme->author, array() ),
+					'value' => WP_Kses_Functions::wp_kses( $parent_theme->author, array() ),
 				),
 				'author_website' => array(
 					'label' => __( 'Author website' ),
@@ -1310,7 +1310,7 @@ class WP_Debug_Data {
 				),
 				'theme_path'     => array(
 					'label' => __( 'Theme directory location' ),
-					'value' => get_template_directory(),
+					'value' => WP_Theme_Functions::get_template_directory(),
 				),
 			);
 
@@ -1330,7 +1330,7 @@ class WP_Debug_Data {
 					);
 				}
 
-				$auto_update_forced = wp_is_auto_update_forced_for_item( 'theme', null, (object) $item );
+				$auto_update_forced = WP_Admin_Update_Functions::wp_is_auto_update_forced_for_item( 'theme', null, (object) $item );
 
 				if ( ! is_null( $auto_update_forced ) ) {
 					$enabled = $auto_update_forced;
@@ -1369,19 +1369,19 @@ class WP_Debug_Data {
 	 * @return array<string, string|bool|array> The inactive themes debug data.
 	 */
 	private static function get_wp_themes_inactive(): array {
-		$active_theme  = wp_get_theme();
+		$active_theme  = WP_Theme_Functions::wp_get_theme();
 		$parent_theme  = $active_theme->parent();
-		$theme_updates = get_theme_updates();
-		$transient     = get_site_transient( 'update_themes' );
+		$theme_updates = WP_Admin_Update_Functions::get_theme_updates();
+		$transient     = WP_Option_Functions::get_site_transient( 'update_themes' );
 
 		$auto_updates         = array();
-		$auto_updates_enabled = wp_is_auto_update_enabled_for_type( 'theme' );
+		$auto_updates_enabled = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' );
 		if ( $auto_updates_enabled ) {
-			$auto_updates = (array) get_site_option( 'auto_update_themes', array() );
+			$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
 		}
 
 		// Populate a list of all themes available in the installation.
-		$all_themes = wp_get_themes();
+		$all_themes = WP_Theme_Functions::wp_get_themes();
 		$fields     = array();
 
 		foreach ( $all_themes as $theme_slug => $theme ) {
@@ -1399,7 +1399,7 @@ class WP_Debug_Data {
 			$theme_author  = $theme->author;
 
 			// Sanitize.
-			$theme_author = wp_kses( $theme_author, array() );
+			$theme_author = WP_Kses_Functions::wp_kses( $theme_author, array() );
 
 			$theme_version_string       = __( 'No version or author information is available.' );
 			$theme_version_string_debug = 'undefined';
@@ -1444,7 +1444,7 @@ class WP_Debug_Data {
 					);
 				}
 
-				$auto_update_forced = wp_is_auto_update_forced_for_item( 'theme', null, (object) $item );
+				$auto_update_forced = WP_Admin_Update_Functions::wp_is_auto_update_forced_for_item( 'theme', null, (object) $item );
 
 				if ( ! is_null( $auto_update_forced ) ) {
 					$enabled = $auto_update_forced;
@@ -1473,7 +1473,7 @@ class WP_Debug_Data {
 				$theme_version_string_debug .= ', ' . $auto_updates_string;
 			}
 
-			$fields[ sanitize_text_field( $theme->name ) ] = array(
+			$fields[ WP_Formatting_Functions::sanitize_text_field( $theme->name ) ] = array(
 				'label' => sprintf(
 					/* translators: 1: Theme name. 2: Theme slug. */
 					__( '%1$s (%2$s)' ),
@@ -1710,14 +1710,14 @@ class WP_Debug_Data {
 	 * @return array<string, string|array> The debug data and other information for the Info screen.
 	 */
 	private static function get_wp_filesystem(): array {
-		$upload_dir                     = wp_upload_dir();
-		$fonts_dir_exists               = file_exists( wp_get_font_dir()['basedir'] );
-		$is_writable_abspath            = wp_is_writable( ABSPATH );
-		$is_writable_wp_content_dir     = wp_is_writable( WP_CONTENT_DIR );
-		$is_writable_upload_dir         = wp_is_writable( $upload_dir['basedir'] );
-		$is_writable_wp_plugin_dir      = wp_is_writable( WP_PLUGIN_DIR );
-		$is_writable_template_directory = wp_is_writable( get_theme_root( get_template() ) );
-		$is_writable_fonts_dir          = $fonts_dir_exists ? wp_is_writable( wp_get_font_dir()['basedir'] ) : false;
+		$upload_dir                     = WP_Functions_Functions::wp_upload_dir();
+		$fonts_dir_exists               = file_exists( WP_Fonts_Functions::wp_get_font_dir()['basedir'] );
+		$is_writable_abspath            = WP_Functions_Functions::wp_is_writable( ABSPATH );
+		$is_writable_wp_content_dir     = WP_Functions_Functions::wp_is_writable( WP_CONTENT_DIR );
+		$is_writable_upload_dir         = WP_Functions_Functions::wp_is_writable( $upload_dir['basedir'] );
+		$is_writable_wp_plugin_dir      = WP_Functions_Functions::wp_is_writable( WP_PLUGIN_DIR );
+		$is_writable_template_directory = WP_Functions_Functions::wp_is_writable( WP_Theme_Functions::get_theme_root( WP_Theme_Functions::get_template() ) );
+		$is_writable_fonts_dir          = $fonts_dir_exists ? WP_Functions_Functions::wp_is_writable( WP_Fonts_Functions::wp_get_font_dir()['basedir'] ) : false;
 
 		$fields = array(
 			'wordpress'  => array(
@@ -1758,7 +1758,7 @@ class WP_Debug_Data {
 
 		// Add more filesystem checks.
 		if ( defined( 'WPMU_PLUGIN_DIR' ) && is_dir( WPMU_PLUGIN_DIR ) ) {
-			$is_writable_wpmu_plugin_dir = wp_is_writable( WPMU_PLUGIN_DIR );
+			$is_writable_wpmu_plugin_dir = WP_Functions_Functions::wp_is_writable( WPMU_PLUGIN_DIR );
 
 			$fields['mu-plugins'] = array(
 				'label' => __( 'The must use plugins directory' ),
@@ -1902,10 +1902,10 @@ class WP_Debug_Data {
 	 * @return array The sizes of the directories, also the database size and total installation size.
 	 */
 	public static function get_sizes() {
-		_deprecated_function( __METHOD__, '5.6.0', 'WP_REST_Site_Health_Controller::get_directory_sizes()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.6.0', 'WP_REST_Site_Health_Controller::get_directory_sizes()' );
 
 		$size_db    = self::get_database_size();
-		$upload_dir = wp_get_upload_dir();
+		$upload_dir = WP_Functions_Functions::wp_get_upload_dir();
 
 		/*
 		 * We will be using the PHP max execution time to prevent the size calculations
@@ -1935,11 +1935,11 @@ class WP_Debug_Data {
 		 * No trailing slashes.
 		 */
 		$paths = array(
-			'wordpress_size' => untrailingslashit( ABSPATH ),
-			'themes_size'    => get_theme_root(),
+			'wordpress_size' => WP_Formatting_Functions::untrailingslashit( ABSPATH ),
+			'themes_size'    => WP_Theme_Functions::get_theme_root(),
 			'plugins_size'   => WP_PLUGIN_DIR,
 			'uploads_size'   => $upload_dir['basedir'],
-			'fonts_size'     => wp_get_font_dir()['basedir'],
+			'fonts_size'     => WP_Fonts_Functions::wp_get_font_dir()['basedir'],
 		);
 
 		$exclude = $paths;
@@ -1971,9 +1971,9 @@ class WP_Debug_Data {
 
 			if ( microtime( true ) - WP_START_TIMESTAMP < $max_execution_time ) {
 				if ( 'wordpress_size' === $name ) {
-					$dir_size = recurse_dirsize( $path, $exclude, $max_execution_time );
+					$dir_size = WP_Functions_Functions::recurse_dirsize( $path, $exclude, $max_execution_time );
 				} else {
-					$dir_size = recurse_dirsize( $path, null, $max_execution_time );
+					$dir_size = WP_Functions_Functions::recurse_dirsize( $path, null, $max_execution_time );
 				}
 			}
 
@@ -1997,7 +1997,7 @@ class WP_Debug_Data {
 				}
 
 				$results['raw']   = $dir_size;
-				$results['size']  = size_format( $dir_size, 2 );
+				$results['size']  = WP_Functions_Functions::size_format( $dir_size, 2 );
 				$results['debug'] = $results['size'] . " ({$dir_size} bytes)";
 			}
 
@@ -2005,7 +2005,7 @@ class WP_Debug_Data {
 		}
 
 		if ( $size_db > 0 ) {
-			$database_size = size_format( $size_db, 2 );
+			$database_size = WP_Functions_Functions::size_format( $size_db, 2 );
 
 			$all_sizes['database_size'] = array(
 				'raw'   => $size_db,
@@ -2021,7 +2021,7 @@ class WP_Debug_Data {
 
 		if ( null !== $size_total && $size_db > 0 ) {
 			$total_size    = $size_total + $size_db;
-			$total_size_mb = size_format( $total_size, 2 );
+			$total_size_mb = WP_Functions_Functions::size_format( $total_size, 2 );
 
 			$all_sizes['total_size'] = array(
 				'raw'   => $total_size,

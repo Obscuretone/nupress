@@ -183,7 +183,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 			return false;
 		}
 
-		$tempfile   = wp_tempnam( $file );
+		$tempfile   = WP_Admin_File_Functions::wp_tempnam( $file );
 		$temphandle = fopen( $tempfile, 'w+' );
 
 		if ( ! $temphandle ) {
@@ -191,18 +191,18 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 			return false;
 		}
 
-		mbstring_binary_safe_encoding();
+		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
 		if ( ! $this->ftp->fget( $temphandle, $file ) ) {
 			fclose( $temphandle );
 			unlink( $tempfile );
 
-			reset_mbstring_encoding();
+			WP_Functions_Functions::reset_mbstring_encoding();
 
 			return ''; // Blank document. File does exist, it's just blank.
 		}
 
-		reset_mbstring_encoding();
+		WP_Functions_Functions::reset_mbstring_encoding();
 
 		fseek( $temphandle, 0 ); // Skip back to the start of the file being written to.
 		$contents = '';
@@ -245,7 +245,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 	 * @return bool True on success, false on failure.
 	 */
 	public function put_contents( $file, $contents, $mode = false ) {
-		$tempfile   = wp_tempnam( $file );
+		$tempfile   = WP_Admin_File_Functions::wp_tempnam( $file );
 		$temphandle = @fopen( $tempfile, 'w+' );
 
 		if ( ! $temphandle ) {
@@ -254,7 +254,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 		}
 
 		// The FTP class uses string functions internally during file download/upload.
-		mbstring_binary_safe_encoding();
+		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
 		$bytes_written = fwrite( $temphandle, $contents );
 
@@ -262,7 +262,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 			fclose( $temphandle );
 			unlink( $tempfile );
 
-			reset_mbstring_encoding();
+			WP_Functions_Functions::reset_mbstring_encoding();
 
 			return false;
 		}
@@ -271,7 +271,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 
 		$ret = (bool) $this->ftp->fput( $file, $temphandle );
 
-		reset_mbstring_encoding();
+		WP_Functions_Functions::reset_mbstring_encoding();
 
 		fclose( $temphandle );
 		unlink( $tempfile );
@@ -295,7 +295,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 		}
 
 		if ( $cwd ) {
-			$cwd = trailingslashit( $cwd );
+			$cwd = WP_Formatting_Functions::trailingslashit( $cwd );
 		}
 
 		return $cwd;
@@ -641,7 +641,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 	 * @return bool True on success, false on failure.
 	 */
 	public function mkdir( $path, $chmod = false, $chown = false, $chgrp = false ) {
-		$path = untrailingslashit( $path );
+		$path = WP_Formatting_Functions::untrailingslashit( $path );
 
 		if ( empty( $path ) ) {
 			return false;
@@ -718,19 +718,19 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 			$limit_file = false;
 		}
 
-		mbstring_binary_safe_encoding();
+		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
 		/** @var array<string, FileListing>|false $list */
 		$list = $this->ftp->dirlist( $path );
 
 		if ( ! is_array( $list ) || ( empty( $list ) && ! $this->exists( $path ) ) ) {
 
-			reset_mbstring_encoding();
+			WP_Functions_Functions::reset_mbstring_encoding();
 
 			return false;
 		}
 
-		$path = trailingslashit( $path );
+		$path = WP_Formatting_Functions::trailingslashit( $path );
 		$ret  = array();
 
 		foreach ( $list as $struc ) {
@@ -768,7 +768,7 @@ class WP_Filesystem_ftpsockets extends WP_Filesystem_Base {
 			$ret[ $struc['name'] ] = $struc;
 		}
 
-		reset_mbstring_encoding();
+		WP_Functions_Functions::reset_mbstring_encoding();
 
 		return $ret;
 	}

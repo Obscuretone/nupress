@@ -9,39 +9,39 @@ class WP_Admin_Credits_Functions {
 	/** @see wp_credits() */
 	public static function wp_credits( $version = '', $locale = '' ) {
 		if ( ! $version ) {
-			$version = wp_get_wp_version();
+			$version = WP_Functions_Functions::wp_get_wp_version();
 		}
 
 		if ( ! $locale ) {
-			$locale = get_user_locale();
+			$locale = WP_L10n_Functions::get_user_locale();
 		}
 
-		$results = get_site_transient( 'wordpress_credits_' . $locale );
+		$results = WP_Option_Functions::get_site_transient( 'wordpress_credits_' . $locale );
 
 		if ( ! is_array( $results )
 			|| str_contains( $version, '-' )
 			|| ( isset( $results['data']['version'] ) && ! str_starts_with( $version, $results['data']['version'] ) )
 		) {
 			$url     = "http://api.wordpress.org/core/credits/1.1/?version={$version}&locale={$locale}";
-			$options = array( 'user-agent' => 'WordPress/' . $version . '; ' . home_url( '/' ) );
+			$options = array( 'user-agent' => 'WordPress/' . $version . '; ' . WP_Link_Template_Functions::home_url( '/' ) );
 
-			if ( wp_http_supports( array( 'ssl' ) ) ) {
-				$url = set_url_scheme( $url, 'https' );
+			if ( WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) ) ) {
+				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 
-			$response = wp_remote_get( $url, $options );
+			$response = WP_HTTP_Functions::wp_remote_get( $url, $options );
 
-			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			if ( WP_Load_Functions::is_wp_error( $response ) || 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
 				return false;
 			}
 
-			$results = json_decode( wp_remote_retrieve_body( $response ), true );
+			$results = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $response ), true );
 
 			if ( ! is_array( $results ) ) {
 				return false;
 			}
 
-			set_site_transient( 'wordpress_credits_' . $locale, $results, DAY_IN_SECONDS );
+			WP_Option_Functions::set_site_transient( 'wordpress_credits_' . $locale, $results, DAY_IN_SECONDS );
 		}
 
 		return $results;
@@ -59,13 +59,13 @@ class WP_Admin_Credits_Functions {
 				$title = _x( 'Translators', 'Translate this to be the equivalent of English Translators in your language for the credits page Translators section' );
 			} elseif ( isset( $group_data['placeholders'] ) ) {
 				// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText
-				$title = vsprintf( translate( $group_data['name'] ), $group_data['placeholders'] );
+				$title = vsprintf( WP_L10n_Functions::translate( $group_data['name'] ), $group_data['placeholders'] );
 			} else {
 				// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText
-				$title = translate( $group_data['name'] );
+				$title = WP_L10n_Functions::translate( $group_data['name'] );
 			}
 
-			echo '<h2 class="wp-people-group-title">' . esc_html( $title ) . "</h2>\n";
+			echo '<h2 class="wp-people-group-title">' . WP_Formatting_Functions::esc_html( $title ) . "</h2>\n";
 		}
 	}
 
@@ -84,27 +84,27 @@ class WP_Admin_Credits_Functions {
 		switch ( $group_data['type'] ) {
 			case 'list':
 				array_walk( $group_data['data'], '_wp_credits_add_profile_link', $credits_data['profiles'] );
-				echo '<p class="wp-credits-list">' . wp_sprintf( '%l.', $group_data['data'] ) . "</p>\n\n";
+				echo '<p class="wp-credits-list">' . WP_Formatting_Functions::wp_sprintf( '%l.', $group_data['data'] ) . "</p>\n\n";
 				break;
 			case 'libraries':
 				array_walk( $group_data['data'], '_wp_credits_build_object_link' );
-				echo '<p class="wp-credits-list">' . wp_sprintf( '%l.', $group_data['data'] ) . "</p>\n\n";
+				echo '<p class="wp-credits-list">' . WP_Formatting_Functions::wp_sprintf( '%l.', $group_data['data'] ) . "</p>\n\n";
 				break;
 			default:
 				$compact = 'compact' === $group_data['type'];
 				$classes = 'wp-people-group ' . ( $compact ? 'compact' : '' );
 				echo '<ul class="' . $classes . '" id="wp-people-group-' . $slug . '">' . "\n";
 				foreach ( $group_data['data'] as $person_data ) {
-					echo '<li class="wp-person" id="wp-person-' . esc_attr( $person_data[2] ) . '">' . "\n\t";
-					echo '<a href="' . esc_url( sprintf( $credits_data['profiles'], $person_data[2] ) ) . '" class="web">';
+					echo '<li class="wp-person" id="wp-person-' . WP_Formatting_Functions::esc_attr( $person_data[2] ) . '">' . "\n\t";
+					echo '<a href="' . WP_Formatting_Functions::esc_url( sprintf( $credits_data['profiles'], $person_data[2] ) ) . '" class="web">';
 					$size   = $compact ? 80 : 160;
-					$data   = get_avatar_data( $person_data[1] . '@sha256.gravatar.com', array( 'size' => $size ) );
-					$data2x = get_avatar_data( $person_data[1] . '@sha256.gravatar.com', array( 'size' => $size * 2 ) );
-					echo '<span class="wp-person-avatar"><img src="' . esc_url( $data['url'] ) . '" srcset="' . esc_url( $data2x['url'] ) . ' 2x" class="gravatar" alt="" /></span>' . "\n";
-					echo esc_html( $person_data[0] ) . "</a>\n\t";
+					$data   = WP_Link_Template_Functions::get_avatar_data( $person_data[1] . '@sha256.gravatar.com', array( 'size' => $size ) );
+					$data2x = WP_Link_Template_Functions::get_avatar_data( $person_data[1] . '@sha256.gravatar.com', array( 'size' => $size * 2 ) );
+					echo '<span class="wp-person-avatar"><img src="' . WP_Formatting_Functions::esc_url( $data['url'] ) . '" srcset="' . WP_Formatting_Functions::esc_url( $data2x['url'] ) . ' 2x" class="gravatar" alt="" /></span>' . "\n";
+					echo WP_Formatting_Functions::esc_html( $person_data[0] ) . "</a>\n\t";
 					if ( ! $compact && ! empty( $person_data[3] ) ) {
 						// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText
-						echo '<span class="title">' . translate( $person_data[3] ) . "</span>\n";
+						echo '<span class="title">' . WP_L10n_Functions::translate( $person_data[3] ) . "</span>\n";
 					}
 					echo "</li>\n";
 				}
@@ -115,12 +115,12 @@ class WP_Admin_Credits_Functions {
 
 	/** @see _wp_credits_add_profile_link() */
 	public static function _wp_credits_add_profile_link( &$display_name, $username, $profiles ) {
-		$display_name = '<a href="' . esc_url( sprintf( $profiles, $username ) ) . '">' . esc_html( $display_name ) . '</a>';
+		$display_name = '<a href="' . WP_Formatting_Functions::esc_url( sprintf( $profiles, $username ) ) . '">' . WP_Formatting_Functions::esc_html( $display_name ) . '</a>';
 	}
 
 	/** @see _wp_credits_build_object_link() */
 	public static function _wp_credits_build_object_link( &$data ) {
-		$data = '<a href="' . esc_url( $data[1] ) . '">' . esc_html( $data[0] ) . '</a>';
+		$data = '<a href="' . WP_Formatting_Functions::esc_url( $data[1] ) . '">' . WP_Formatting_Functions::esc_html( $data[0] ) . '</a>';
 	}
 
 	/** Registers the public functions declared by credits.php. */

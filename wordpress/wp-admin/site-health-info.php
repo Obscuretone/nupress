@@ -20,7 +20,7 @@ if ( ! class_exists( 'WP_Site_Health' ) ) {
 
 $health_check_site_status = WP_Site_Health::get_instance();
 
-wp_admin_notice(
+WP_Functions_Functions::wp_admin_notice(
 	__( 'The Site Health check requires JavaScript.' ),
 	array(
 		'type'               => 'error',
@@ -45,7 +45,7 @@ wp_admin_notice(
 	<p>
 		<?php
 			/* translators: %s: URL to Site Health Status page. */
-			printf( __( 'This page can show you every detail about the configuration of your WordPress website. For any improvements that could be made, see the <a href="%s">Site Health Status</a> page.' ), esc_url( admin_url( 'site-health.php' ) ) );
+			printf( __( 'This page can show you every detail about the configuration of your WordPress website. For any improvements that could be made, see the <a href="%s">Site Health Status</a> page.' ), WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'site-health.php' ) ) );
 		?>
 	</p>
 	<p>
@@ -54,7 +54,7 @@ wp_admin_notice(
 
 	<div class="site-health-copy-buttons">
 		<div class="copy-button-wrapper">
-			<button type="button" class="button copy-button" data-clipboard-text="<?php echo esc_attr( WP_Debug_Data::format( $info, 'debug' ) ); ?>">
+			<button type="button" class="button copy-button" data-clipboard-text="<?php echo WP_Formatting_Functions::esc_attr( WP_Debug_Data::format( $info, 'debug' ) ); ?>">
 				<?php _e( 'Copy site info to clipboard' ); ?>
 			</button>
 			<span class="success hidden" aria-hidden="true"><?php _e( 'Copied!' ); ?></span>
@@ -74,15 +74,15 @@ wp_admin_notice(
 
 			?>
 			<h3 class="health-check-accordion-heading">
-				<button id="health-check-section-<?php echo esc_attr( $section ); ?>" aria-expanded="false" class="health-check-accordion-trigger" aria-controls="health-check-accordion-block-<?php echo esc_attr( $section ); ?>" type="button">
+				<button id="health-check-section-<?php echo WP_Formatting_Functions::esc_attr( $section ); ?>" aria-expanded="false" class="health-check-accordion-trigger" aria-controls="health-check-accordion-block-<?php echo WP_Formatting_Functions::esc_attr( $section ); ?>" type="button">
 					<span class="title">
-						<?php echo esc_html( $details['label'] ); ?>
+						<?php echo WP_Formatting_Functions::esc_html( $details['label'] ); ?>
 						<?php
 
 						if ( isset( $details['show_count'] ) && $details['show_count'] ) {
 							printf(
 								'(%s)',
-								number_format_i18n( count( $details['fields'] ) )
+								WP_Functions_Functions::number_format_i18n( count( $details['fields'] ) )
 							);
 						}
 
@@ -101,7 +101,7 @@ wp_admin_notice(
 				</button>
 			</h3>
 
-			<div id="health-check-accordion-block-<?php echo esc_attr( $section ); ?>" class="health-check-accordion-panel" hidden="hidden">
+			<div id="health-check-accordion-block-<?php echo WP_Formatting_Functions::esc_attr( $section ); ?>" class="health-check-accordion-panel" hidden="hidden">
 				<?php
 
 				if ( isset( $details['description'] ) && ! empty( $details['description'] ) ) {
@@ -118,18 +118,18 @@ wp_admin_notice(
 							$values = '<ul>';
 
 							foreach ( $field['value'] as $name => $value ) {
-								$values .= sprintf( '<li>%s: %s</li>', esc_html( $name ), esc_html( $value ) );
+								$values .= sprintf( '<li>%s: %s</li>', WP_Formatting_Functions::esc_html( $name ), WP_Formatting_Functions::esc_html( $value ) );
 							}
 
 							$values .= '</ul>';
 						} else {
-							$values = esc_html( $field['value'] );
+							$values = WP_Formatting_Functions::esc_html( $field['value'] );
 						}
 
 						if ( in_array( $field_name, $sizes_fields, true ) ) {
-							printf( '<tr><th scope="row">%s</th><td class="%s">%s</td></tr>', esc_html( $field['label'] ), esc_attr( $field_name ), $values );
+							printf( '<tr><th scope="row">%s</th><td class="%s">%s</td></tr>', WP_Formatting_Functions::esc_html( $field['label'] ), WP_Formatting_Functions::esc_attr( $field_name ), $values );
 						} else {
-							printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html( $field['label'] ), $values );
+							printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', WP_Formatting_Functions::esc_html( $field['label'] ), $values );
 						}
 					}
 

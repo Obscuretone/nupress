@@ -39,7 +39,7 @@ if ( $existing_config_location ) {
 	 */
 	require_once ABSPATH . 'wp-load.php';
 
-	nocache_headers();
+	WP_Functions_Functions::nocache_headers();
 
 	if ( 'root' === $existing_config_location ) {
 		$message = sprintf(
@@ -57,7 +57,7 @@ if ( $existing_config_location ) {
 		);
 	}
 
-	wp_die( '<p>' . $message . '</p>', 409 );
+	WP_Functions_Functions::wp_die( '<p>' . $message . '</p>', 409 );
 }
 
 /**
@@ -80,7 +80,7 @@ require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 /** Load WordPress Translation Installation API */
 WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
-nocache_headers();
+WP_Functions_Functions::nocache_headers();
 
 // Support wp-config-sample.php one level up, for the develop repo.
 if ( file_exists( ABSPATH . 'wp-config-sample.php' ) ) {
@@ -88,7 +88,7 @@ if ( file_exists( ABSPATH . 'wp-config-sample.php' ) ) {
 } elseif ( file_exists( dirname( ABSPATH ) . '/wp-config-sample.php' ) ) {
 	$config_file = file( dirname( ABSPATH ) . '/wp-config-sample.php' );
 } else {
-	wp_die(
+	WP_Functions_Functions::wp_die(
 		sprintf(
 			/* translators: %s: wp-config-sample.php */
 			__( 'Sorry, I need a %s file to work from. Please re-upload this file to your WordPress installation.' ),
@@ -124,13 +124,13 @@ if ( ! empty( $_REQUEST['language'] ) ) {
 
 switch ( $step ) {
 	case -1:
-		if ( wp_can_install_language_pack() && empty( $language ) ) {
-			$languages = wp_get_available_translations();
+		if ( WP_Admin_Translation_Install_Functions::wp_can_install_language_pack() && empty( $language ) ) {
+			$languages = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 			if ( $languages ) {
-				setup_config_display_header( 'language-chooser' );
+				WP_Admin_Page_Setup_Config_Functions::setup_config_display_header( 'language-chooser' );
 				echo '<h1 class="screen-reader-text">Welcome to WordPress</h1>';
 				echo '<form id="setup" method="post" action="?step=0">';
-				wp_install_language_form( $languages );
+				WP_Admin_Translation_Install_Functions::wp_install_language_form( $languages );
 				echo '</form>';
 				break;
 			}
@@ -140,14 +140,14 @@ switch ( $step ) {
 
 	case 0:
 		if ( ! empty( $language ) ) {
-			$loaded_language = wp_download_language_pack( $language );
+			$loaded_language = WP_Admin_Translation_Install_Functions::wp_download_language_pack( $language );
 			if ( $loaded_language ) {
-				load_default_textdomain( $loaded_language );
+				WP_L10n_Functions::load_default_textdomain( $loaded_language );
 				$GLOBALS['wp_locale'] = new WP_Locale();
 			}
 		}
 
-		setup_config_display_header();
+		WP_Admin_Page_Setup_Config_Functions::setup_config_display_header();
 		$step_1 = 'setup-config.php?step=1';
 		if ( isset( $_REQUEST['noapi'] ) ) {
 			$step_1 .= '&amp;noapi';
@@ -204,12 +204,12 @@ switch ( $step ) {
 		break;
 
 	case 1:
-		load_default_textdomain( $language );
+		WP_L10n_Functions::load_default_textdomain( $language );
 		$GLOBALS['wp_locale'] = new WP_Locale();
 
-		setup_config_display_header();
+		WP_Admin_Page_Setup_Config_Functions::setup_config_display_header();
 
-		$autofocus = wp_is_mobile() ? '' : ' autofocus';
+		$autofocus = WP_Vars_Functions::wp_is_mobile() ? '' : ' autofocus';
 		?>
 <h1 class="screen-reader-text">
 		<?php
@@ -263,22 +263,22 @@ switch ( $step ) {
 		if ( isset( $_GET['noapi'] ) ) {
 			?>
 <input name="noapi" type="hidden" value="1" /><?php } ?>
-	<input type="hidden" name="language" value="<?php echo esc_attr( $language ); ?>" />
+	<input type="hidden" name="language" value="<?php echo WP_Formatting_Functions::esc_attr( $language ); ?>" />
 	<p class="step"><input name="submit" type="submit" value="<?php echo htmlspecialchars( __( 'Submit' ), ENT_QUOTES ); ?>" class="button button-large" /></p>
 </form>
 		<?php
-		wp_print_scripts( 'password-toggle' );
+		WP_Functions_Wp_Scripts_Functions::wp_print_scripts( 'password-toggle' );
 		break;
 
 	case 2:
-		load_default_textdomain( $language );
+		WP_L10n_Functions::load_default_textdomain( $language );
 		$GLOBALS['wp_locale'] = new WP_Locale();
 
-		$dbname = trim( wp_unslash( $_POST['dbname'] ) );
-		$uname  = trim( wp_unslash( $_POST['uname'] ) );
-		$pwd    = trim( wp_unslash( $_POST['pwd'] ) );
-		$dbhost = trim( wp_unslash( $_POST['dbhost'] ) );
-		$prefix = trim( wp_unslash( $_POST['prefix'] ) );
+		$dbname = trim( WP_Formatting_Functions::wp_unslash( $_POST['dbname'] ) );
+		$uname  = trim( WP_Formatting_Functions::wp_unslash( $_POST['uname'] ) );
+		$pwd    = trim( WP_Formatting_Functions::wp_unslash( $_POST['pwd'] ) );
+		$dbhost = trim( WP_Formatting_Functions::wp_unslash( $_POST['dbhost'] ) );
+		$prefix = trim( WP_Formatting_Functions::wp_unslash( $_POST['prefix'] ) );
 
 		$step_1  = 'setup-config.php?step=1';
 		$install = 'install.php';
@@ -296,12 +296,12 @@ switch ( $step ) {
 		$tryagain_link = '</p><p class="step"><a href="' . $step_1 . '" onclick="javascript:history.go(-1);return false;" class="button button-large">' . __( 'Try Again' ) . '</a>';
 
 		if ( empty( $prefix ) ) {
-			wp_die( __( '<strong>Error:</strong> "Table Prefix" must not be empty.' ) . $tryagain_link );
+			WP_Functions_Functions::wp_die( __( '<strong>Error:</strong> "Table Prefix" must not be empty.' ) . $tryagain_link );
 		}
 
 		// Validate $prefix: it can only contain letters, numbers and underscores.
 		if ( preg_match( '|[^a-z0-9_]|i', $prefix ) ) {
-			wp_die( __( '<strong>Error:</strong> "Table Prefix" can only contain numbers, letters, and underscores.' ) . $tryagain_link );
+			WP_Functions_Functions::wp_die( __( '<strong>Error:</strong> "Table Prefix" can only contain numbers, letters, and underscores.' ) . $tryagain_link );
 		}
 
 		// Test the DB connection.
@@ -317,7 +317,7 @@ switch ( $step ) {
 
 		// Re-construct $wpdb with these new values.
 		unset( $wpdb );
-		require_wp_db();
+		WP_Load_Functions::require_wp_db();
 
 		/*
 		* The wpdb constructor bails when WP_SETUP_CONFIG is set, so we must
@@ -326,7 +326,7 @@ switch ( $step ) {
 		$wpdb->db_connect();
 
 		if ( ! empty( $wpdb->error ) ) {
-			wp_die( $wpdb->error->get_error_message() . $tryagain_link );
+			WP_Functions_Functions::wp_die( $wpdb->error->get_error_message() . $tryagain_link );
 		}
 
 		$errors = $wpdb->suppress_errors();
@@ -335,7 +335,7 @@ switch ( $step ) {
 
 		if ( ! $wpdb->last_error ) {
 			// MySQL was able to parse the prefix as a value, which we don't want. Bail.
-			wp_die( __( '<strong>Error:</strong> "Table Prefix" is invalid.' ) );
+			WP_Functions_Functions::wp_die( __( '<strong>Error:</strong> "Table Prefix" is invalid.' ) );
 		}
 
 		// Generate keys and salts using secure CSPRNG; fallback to API if enabled; further fallback to original wp_generate_password().
@@ -353,16 +353,16 @@ switch ( $step ) {
 			$no_api = isset( $_POST['noapi'] );
 
 			if ( ! $no_api ) {
-				$secret_keys = wp_remote_get( 'https://api.wordpress.org/secret-key/1.1/salt/' );
+				$secret_keys = WP_HTTP_Functions::wp_remote_get( 'https://api.wordpress.org/secret-key/1.1/salt/' );
 			}
 
-			if ( $no_api || is_wp_error( $secret_keys ) ) {
+			if ( $no_api || WP_Load_Functions::is_wp_error( $secret_keys ) ) {
 				$secret_keys = array();
 				for ( $i = 0; $i < 8; $i++ ) {
 					$secret_keys[] = wp_generate_password( 64, true, true );
 				}
 			} else {
-				$secret_keys = explode( "\n", wp_remote_retrieve_body( $secret_keys ) );
+				$secret_keys = explode( "\n", WP_HTTP_Functions::wp_remote_retrieve_body( $secret_keys ) );
 				foreach ( $secret_keys as $k => $v ) {
 					$secret_keys[ $k ] = substr( $v, 28, 64 );
 				}
@@ -410,7 +410,7 @@ switch ( $step ) {
 		unset( $line );
 
 		if ( ! is_writable( ABSPATH ) ) :
-			setup_config_display_header();
+			WP_Admin_Page_Setup_Config_Functions::setup_config_display_header();
 			?>
 <p>
 			<?php
@@ -491,7 +491,7 @@ if ( ! /iPad|iPod|iPhone/.test( navigator.userAgent ) ) {
 			}
 
 			chmod( $path_to_wp_config, 0666 );
-			setup_config_display_header();
+			WP_Admin_Page_Setup_Config_Functions::setup_config_display_header();
 
 			if ( false !== $handle ) :
 				?>
@@ -512,6 +512,6 @@ if ( ! /iPad|iPod|iPhone/.test( navigator.userAgent ) ) {
 		break;
 } // End of the steps switch.
 ?>
-<?php wp_print_scripts( 'language-chooser' ); ?>
+<?php WP_Functions_Wp_Scripts_Functions::wp_print_scripts( 'language-chooser' ); ?>
 </body>
 </html>

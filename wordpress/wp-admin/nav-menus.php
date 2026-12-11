@@ -15,13 +15,13 @@ require_once __DIR__ . '/admin.php';
 // Load all the nav menu interface functions.
 require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
 
-if ( ! current_theme_supports( 'menus' ) && ! current_theme_supports( 'widgets' ) ) {
-	wp_die( __( 'Your theme does not support navigation menus or widgets.' ) );
+if ( ! WP_Theme_Functions::current_theme_supports( 'menus' ) && ! WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+	WP_Functions_Functions::wp_die( __( 'Your theme does not support navigation menus or widgets.' ) );
 }
 
 // Permissions check.
-if ( ! current_user_can( 'edit_theme_options' ) ) {
-	wp_die(
+if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+	WP_Functions_Functions::wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit theme options on this site.' ) . '</p>',
 		403
@@ -31,10 +31,10 @@ if ( ! current_user_can( 'edit_theme_options' ) ) {
 // Used in the HTML title tag.
 $title = __( 'Menus' );
 
-wp_enqueue_script( 'nav-menu' );
+WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'nav-menu' );
 
-if ( wp_is_mobile() ) {
-	wp_enqueue_script( 'jquery-touch-punch' );
+if ( WP_Vars_Functions::wp_is_mobile() ) {
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery-touch-punch' );
 }
 
 // Container for any messages displayed to the user.
@@ -47,8 +47,8 @@ $nav_menu_selected_title = '';
 $nav_menu_selected_id = isset( $_REQUEST['menu'] ) ? (int) $_REQUEST['menu'] : 0;
 
 // Get existing menu locations assignments.
-$locations      = get_registered_nav_menus();
-$menu_locations = get_nav_menu_locations();
+$locations      = WP_Nav_Menu_Functions::get_registered_nav_menus();
+$menu_locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 $num_locations  = count( array_keys( $locations ) );
 
 // Allowed actions: add, update, delete.
@@ -58,16 +58,16 @@ $action = $_REQUEST['action'] ?? 'edit';
  * If a JSON blob of navigation menu data is found, expand it and inject it
  * into `$_POST` to avoid PHP `max_input_vars` limitations. See #14134.
  */
-_wp_expand_nav_menu_post_data();
+WP_Admin_Nav_Menu_Functions::_wp_expand_nav_menu_post_data();
 
 switch ( $action ) {
 	case 'add-menu-item':
 		check_admin_referer( 'add-menu_item', 'menu-settings-column-nonce' );
 
 		if ( isset( $_REQUEST['nav-menu-locations'] ) ) {
-			set_theme_mod( 'nav_menu_locations', array_map( 'absint', $_REQUEST['menu-locations'] ) );
+			WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', array_map( 'absint', $_REQUEST['menu-locations'] ) );
 		} elseif ( isset( $_REQUEST['menu-item'] ) ) {
-			wp_save_nav_menu_items( $nav_menu_selected_id, $_REQUEST['menu-item'] );
+			WP_Admin_Nav_Menu_Functions::wp_save_nav_menu_items( $nav_menu_selected_id, $_REQUEST['menu-item'] );
 		}
 
 		break;
@@ -78,13 +78,13 @@ switch ( $action ) {
 
 		$menu_item_id = isset( $_REQUEST['menu-item'] ) ? (int) $_REQUEST['menu-item'] : 0;
 
-		if ( is_nav_menu_item( $menu_item_id ) ) {
-			$menus = isset( $_REQUEST['menu'] ) ? array( (int) $_REQUEST['menu'] ) : wp_get_object_terms( $menu_item_id, 'nav_menu', array( 'fields' => 'ids' ) );
+		if ( WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_id ) ) {
+			$menus = isset( $_REQUEST['menu'] ) ? array( (int) $_REQUEST['menu'] ) : WP_Taxonomy_Functions::wp_get_object_terms( $menu_item_id, 'nav_menu', array( 'fields' => 'ids' ) );
 
-			if ( ! is_wp_error( $menus ) && ! empty( $menus[0] ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $menus ) && ! empty( $menus[0] ) ) {
 				$menu_id            = (int) $menus[0];
-				$ordered_menu_items = wp_get_nav_menu_items( $menu_id );
-				$menu_item_data     = (array) wp_setup_nav_menu_item( get_post( $menu_item_id ) );
+				$ordered_menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu_id );
+				$menu_item_data     = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $menu_item_id ) );
 
 				// Set up the data we need in one pass through the array of menu items.
 				$dbids_to_orders = array();
@@ -102,7 +102,7 @@ switch ( $action ) {
 				// Get next in order.
 				if ( isset( $orders_to_dbids[ $dbids_to_orders[ $menu_item_id ] + 1 ] ) ) {
 					$next_item_id   = $orders_to_dbids[ $dbids_to_orders[ $menu_item_id ] + 1 ];
-					$next_item_data = (array) wp_setup_nav_menu_item( get_post( $next_item_id ) );
+					$next_item_data = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $next_item_id ) );
 
 					// If not siblings of same parent, bubble menu item up but keep order.
 					if ( ! empty( $menu_item_data['menu_item_parent'] )
@@ -115,16 +115,16 @@ switch ( $action ) {
 							$parent_db_id = 0;
 						}
 
-						$parent_object = wp_setup_nav_menu_item( get_post( $parent_db_id ) );
+						$parent_object = WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $parent_db_id ) );
 
-						if ( ! is_wp_error( $parent_object ) ) {
+						if ( ! WP_Load_Functions::is_wp_error( $parent_object ) ) {
 							$parent_data                        = (array) $parent_object;
 							$menu_item_data['menu_item_parent'] = $parent_data['menu_item_parent'];
 
 							// Reset invalid `menu_item_parent`.
-							$menu_item_data = _wp_reset_invalid_menu_item_parent( $menu_item_data );
+							$menu_item_data = WP_Nav_Menu_Functions::_wp_reset_invalid_menu_item_parent( $menu_item_data );
 
-							update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
+							WP_Post_Functions::update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
 						}
 
 						// Make menu item a child of its next sibling.
@@ -135,24 +135,24 @@ switch ( $action ) {
 						$menu_item_data['menu_item_parent'] = $next_item_data['ID'];
 
 						// Reset invalid `menu_item_parent`.
-						$menu_item_data = _wp_reset_invalid_menu_item_parent( $menu_item_data );
+						$menu_item_data = WP_Nav_Menu_Functions::_wp_reset_invalid_menu_item_parent( $menu_item_data );
 
-						update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
+						WP_Post_Functions::update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
 
-						wp_update_post( $menu_item_data );
-						wp_update_post( $next_item_data );
+						WP_Post_Functions::wp_update_post( $menu_item_data );
+						WP_Post_Functions::wp_update_post( $next_item_data );
 					}
 
 					// The item is last but still has a parent, so bubble up.
 				} elseif ( ! empty( $menu_item_data['menu_item_parent'] )
 					&& in_array( (int) $menu_item_data['menu_item_parent'], $orders_to_dbids, true )
 				) {
-					$menu_item_data['menu_item_parent'] = (int) get_post_meta( $menu_item_data['menu_item_parent'], '_menu_item_menu_item_parent', true );
+					$menu_item_data['menu_item_parent'] = (int) WP_Post_Functions::get_post_meta( $menu_item_data['menu_item_parent'], '_menu_item_menu_item_parent', true );
 
 					// Reset invalid `menu_item_parent`.
-					$menu_item_data = _wp_reset_invalid_menu_item_parent( $menu_item_data );
+					$menu_item_data = WP_Nav_Menu_Functions::_wp_reset_invalid_menu_item_parent( $menu_item_data );
 
-					update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
+					WP_Post_Functions::update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
 				}
 			}
 		}
@@ -164,17 +164,17 @@ switch ( $action ) {
 
 		$menu_item_id = isset( $_REQUEST['menu-item'] ) ? (int) $_REQUEST['menu-item'] : 0;
 
-		if ( is_nav_menu_item( $menu_item_id ) ) {
+		if ( WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_id ) ) {
 			if ( isset( $_REQUEST['menu'] ) ) {
 				$menus = array( (int) $_REQUEST['menu'] );
 			} else {
-				$menus = wp_get_object_terms( $menu_item_id, 'nav_menu', array( 'fields' => 'ids' ) );
+				$menus = WP_Taxonomy_Functions::wp_get_object_terms( $menu_item_id, 'nav_menu', array( 'fields' => 'ids' ) );
 			}
 
-			if ( ! is_wp_error( $menus ) && ! empty( $menus[0] ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $menus ) && ! empty( $menus[0] ) ) {
 				$menu_id            = (int) $menus[0];
-				$ordered_menu_items = wp_get_nav_menu_items( $menu_id );
-				$menu_item_data     = (array) wp_setup_nav_menu_item( get_post( $menu_item_id ) );
+				$ordered_menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu_id );
+				$menu_item_data     = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $menu_item_id ) );
 
 				// Set up the data we need in one pass through the array of menu items.
 				$dbids_to_orders = array();
@@ -205,9 +205,9 @@ switch ( $action ) {
 							$parent_db_id = 0;
 						}
 
-						$parent_object = wp_setup_nav_menu_item( get_post( $parent_db_id ) );
+						$parent_object = WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $parent_db_id ) );
 
-						if ( ! is_wp_error( $parent_object ) ) {
+						if ( ! WP_Load_Functions::is_wp_error( $parent_object ) ) {
 							$parent_data = (array) $parent_object;
 
 							/*
@@ -227,7 +227,7 @@ switch ( $action ) {
 							} elseif ( ! empty( $dbids_to_orders[ $parent_db_id ] )
 								&& ! empty( $orders_to_dbids[ $dbids_to_orders[ $parent_db_id ] - 1 ] )
 							) {
-								$_possible_parent_id = (int) get_post_meta( $orders_to_dbids[ $dbids_to_orders[ $parent_db_id ] - 1 ], '_menu_item_menu_item_parent', true );
+								$_possible_parent_id = (int) WP_Post_Functions::get_post_meta( $orders_to_dbids[ $dbids_to_orders[ $parent_db_id ] - 1 ], '_menu_item_menu_item_parent', true );
 
 								if ( isset( $dbids_to_orders[ $_possible_parent_id ] ) ) {
 									$menu_item_data['menu_item_parent'] = $_possible_parent_id;
@@ -247,9 +247,9 @@ switch ( $action ) {
 							$menu_item_data['menu_order'] = $menu_item_data['menu_order'] - 1;
 
 							// Save changes.
-							update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
-							wp_update_post( $menu_item_data );
-							wp_update_post( $parent_data );
+							WP_Post_Functions::update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
+							WP_Post_Functions::wp_update_post( $menu_item_data );
+							WP_Post_Functions::wp_update_post( $parent_data );
 						}
 
 						// Else this menu item is not a child of the previous.
@@ -263,10 +263,10 @@ switch ( $action ) {
 						$menu_item_data['menu_item_parent'] = (int) $orders_to_dbids[ $dbids_to_orders[ $menu_item_id ] - 1 ];
 
 						// Reset invalid `menu_item_parent`.
-						$menu_item_data = _wp_reset_invalid_menu_item_parent( $menu_item_data );
+						$menu_item_data = WP_Nav_Menu_Functions::_wp_reset_invalid_menu_item_parent( $menu_item_data );
 
-						update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
-						wp_update_post( $menu_item_data );
+						WP_Post_Functions::update_post_meta( $menu_item_data['ID'], '_menu_item_menu_item_parent', (int) $menu_item_data['menu_item_parent'] );
+						WP_Post_Functions::wp_update_post( $menu_item_data );
 					}
 				}
 			}
@@ -279,8 +279,8 @@ switch ( $action ) {
 
 		check_admin_referer( 'delete-menu_item_' . $menu_item_id );
 
-		if ( is_nav_menu_item( $menu_item_id ) && wp_delete_post( $menu_item_id, true ) ) {
-			$messages[] = wp_get_admin_notice(
+		if ( WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_id ) && WP_Post_Functions::wp_delete_post( $menu_item_id, true ) ) {
+			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 				__( 'The menu item has been successfully deleted.' ),
 				array(
 					'id'                 => 'message',
@@ -295,8 +295,8 @@ switch ( $action ) {
 	case 'delete':
 		check_admin_referer( 'delete-nav_menu-' . $nav_menu_selected_id );
 
-		if ( is_nav_menu( $nav_menu_selected_id ) ) {
-			$deletion = wp_delete_nav_menu( $nav_menu_selected_id );
+		if ( WP_Nav_Menu_Functions::is_nav_menu( $nav_menu_selected_id ) ) {
+			$deletion = WP_Nav_Menu_Functions::wp_delete_nav_menu( $nav_menu_selected_id );
 		} else {
 			// Reset the selected menu.
 			$nav_menu_selected_id = 0;
@@ -307,8 +307,8 @@ switch ( $action ) {
 			break;
 		}
 
-		if ( is_wp_error( $deletion ) ) {
-			$messages[] = wp_get_admin_notice(
+		if ( WP_Load_Functions::is_wp_error( $deletion ) ) {
+			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 				$deletion->get_error_message(),
 				array(
 					'id'                 => 'message',
@@ -317,7 +317,7 @@ switch ( $action ) {
 				)
 			);
 		} else {
-			$messages[] = wp_get_admin_notice(
+			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 				__( 'The menu has been successfully deleted.' ),
 				array(
 					'id'                 => 'message',
@@ -333,14 +333,14 @@ switch ( $action ) {
 		check_admin_referer( 'nav_menus_bulk_actions' );
 
 		foreach ( $_REQUEST['delete_menus'] as $menu_id_to_delete ) {
-			if ( ! is_nav_menu( $menu_id_to_delete ) ) {
+			if ( ! WP_Nav_Menu_Functions::is_nav_menu( $menu_id_to_delete ) ) {
 				continue;
 			}
 
-			$deletion = wp_delete_nav_menu( $menu_id_to_delete );
+			$deletion = WP_Nav_Menu_Functions::wp_delete_nav_menu( $menu_id_to_delete );
 
-			if ( is_wp_error( $deletion ) ) {
-				$messages[]     = wp_get_admin_notice(
+			if ( WP_Load_Functions::is_wp_error( $deletion ) ) {
+				$messages[]     = WP_Functions_Functions::wp_get_admin_notice(
 					$deletion->get_error_message(),
 					array(
 						'id'                 => 'message',
@@ -353,7 +353,7 @@ switch ( $action ) {
 		}
 
 		if ( empty( $deletion_error ) ) {
-			$messages[] = wp_get_admin_notice(
+			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 				__( 'Selected menus have been successfully deleted.' ),
 				array(
 					'id'                 => 'message',
@@ -377,13 +377,13 @@ switch ( $action ) {
 
 		// Add Menu.
 		if ( 0 === $nav_menu_selected_id ) {
-			$new_menu_title = trim( esc_html( $_POST['menu-name'] ) );
+			$new_menu_title = trim( WP_Formatting_Functions::esc_html( $_POST['menu-name'] ) );
 
 			if ( $new_menu_title ) {
-				$_nav_menu_selected_id = wp_update_nav_menu_object( 0, array( 'menu-name' => $new_menu_title ) );
+				$_nav_menu_selected_id = WP_Nav_Menu_Functions::wp_update_nav_menu_object( 0, array( 'menu-name' => $new_menu_title ) );
 
-				if ( is_wp_error( $_nav_menu_selected_id ) ) {
-					$messages[] = wp_get_admin_notice(
+				if ( WP_Load_Functions::is_wp_error( $_nav_menu_selected_id ) ) {
+					$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 						$_nav_menu_selected_id->get_error_message(),
 						array(
 							'id'                 => 'message',
@@ -392,56 +392,56 @@ switch ( $action ) {
 						)
 					);
 				} else {
-					$_menu_object            = wp_get_nav_menu_object( $_nav_menu_selected_id );
+					$_menu_object            = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $_nav_menu_selected_id );
 					$nav_menu_selected_id    = $_nav_menu_selected_id;
 					$nav_menu_selected_title = $_menu_object->name;
 
 					if ( isset( $_REQUEST['menu-item'] ) ) {
-						wp_save_nav_menu_items( $nav_menu_selected_id, absint( $_REQUEST['menu-item'] ) );
+						WP_Admin_Nav_Menu_Functions::wp_save_nav_menu_items( $nav_menu_selected_id, WP_Load_Functions::absint( $_REQUEST['menu-item'] ) );
 					}
 
 					if ( isset( $_REQUEST['zero-menu-state'] ) || ! empty( $_POST['auto-add-pages'] ) ) {
 						// If there are menu items, add them.
-						wp_nav_menu_update_menu_items( $nav_menu_selected_id, $nav_menu_selected_title );
+						WP_Admin_Nav_Menu_Functions::wp_nav_menu_update_menu_items( $nav_menu_selected_id, $nav_menu_selected_title );
 					}
 
 					if ( isset( $_REQUEST['zero-menu-state'] ) ) {
 						// Auto-save nav_menu_locations.
-						$locations = get_nav_menu_locations();
+						$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 
 						foreach ( $locations as $location => $menu_id ) {
 								$locations[ $location ] = $nav_menu_selected_id;
 								break; // There should only be 1.
 						}
 
-						set_theme_mod( 'nav_menu_locations', $locations );
+						WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $locations );
 					} elseif ( count( $new_menu_locations ) > 0 ) {
 						// If locations have been selected for the new menu, save those.
-						$locations = get_nav_menu_locations();
+						$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 
 						foreach ( array_keys( $new_menu_locations ) as $location ) {
 							$locations[ $location ] = $nav_menu_selected_id;
 						}
 
-						set_theme_mod( 'nav_menu_locations', $locations );
+						WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $locations );
 					}
 
 					if ( isset( $_REQUEST['use-location'] ) ) {
-						$locations      = get_registered_nav_menus();
-						$menu_locations = get_nav_menu_locations();
+						$locations      = WP_Nav_Menu_Functions::get_registered_nav_menus();
+						$menu_locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 
 						if ( isset( $locations[ $_REQUEST['use-location'] ] ) ) {
 							$menu_locations[ $_REQUEST['use-location'] ] = $nav_menu_selected_id;
 						}
 
-						set_theme_mod( 'nav_menu_locations', $menu_locations );
+						WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $menu_locations );
 					}
 
-					wp_redirect( admin_url( 'nav-menus.php?menu=' . $_nav_menu_selected_id ) );
+					wp_redirect( WP_Link_Template_Functions::admin_url( 'nav-menus.php?menu=' . $_nav_menu_selected_id ) );
 					exit;
 				}
 			} else {
-				$messages[] = wp_get_admin_notice(
+				$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 					__( 'Please enter a valid menu name.' ),
 					array(
 						'id'                 => 'message',
@@ -463,14 +463,14 @@ switch ( $action ) {
 			}
 
 			// Set menu locations.
-			set_theme_mod( 'nav_menu_locations', $menu_locations );
+			WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $menu_locations );
 
-			$_menu_object = wp_get_nav_menu_object( $nav_menu_selected_id );
+			$_menu_object = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $nav_menu_selected_id );
 
-			$menu_title = trim( esc_html( $_POST['menu-name'] ) );
+			$menu_title = trim( WP_Formatting_Functions::esc_html( $_POST['menu-name'] ) );
 
 			if ( ! $menu_title ) {
-				$messages[] = wp_get_admin_notice(
+				$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 					__( 'Please enter a valid menu name.' ),
 					array(
 						'id'                 => 'message',
@@ -481,12 +481,12 @@ switch ( $action ) {
 				$menu_title = $_menu_object->name;
 			}
 
-			if ( ! is_wp_error( $_menu_object ) ) {
-				$_nav_menu_selected_id = wp_update_nav_menu_object( $nav_menu_selected_id, array( 'menu-name' => $menu_title ) );
+			if ( ! WP_Load_Functions::is_wp_error( $_menu_object ) ) {
+				$_nav_menu_selected_id = WP_Nav_Menu_Functions::wp_update_nav_menu_object( $nav_menu_selected_id, array( 'menu-name' => $menu_title ) );
 
-				if ( is_wp_error( $_nav_menu_selected_id ) ) {
+				if ( WP_Load_Functions::is_wp_error( $_nav_menu_selected_id ) ) {
 					$_menu_object = $_nav_menu_selected_id;
-					$messages[]   = wp_get_admin_notice(
+					$messages[]   = WP_Functions_Functions::wp_get_admin_notice(
 						$_nav_menu_selected_id->get_error_message(),
 						array(
 							'id'                 => 'message',
@@ -495,18 +495,18 @@ switch ( $action ) {
 						)
 					);
 				} else {
-					$_menu_object            = wp_get_nav_menu_object( $_nav_menu_selected_id );
+					$_menu_object            = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $_nav_menu_selected_id );
 					$nav_menu_selected_title = $_menu_object->name;
 				}
 			}
 
 			// Update menu items.
-			if ( ! is_wp_error( $_menu_object ) ) {
-				$messages = array_merge( $messages, wp_nav_menu_update_menu_items( $_nav_menu_selected_id, $nav_menu_selected_title ) );
+			if ( ! WP_Load_Functions::is_wp_error( $_menu_object ) ) {
+				$messages = array_merge( $messages, WP_Admin_Nav_Menu_Functions::wp_nav_menu_update_menu_items( $_nav_menu_selected_id, $nav_menu_selected_title ) );
 
 				// If the menu ID changed, redirect to the new URL.
 				if ( $nav_menu_selected_id !== $_nav_menu_selected_id ) {
-					wp_redirect( admin_url( 'nav-menus.php?menu=' . (int) $_nav_menu_selected_id ) );
+					wp_redirect( WP_Link_Template_Functions::admin_url( 'nav-menus.php?menu=' . (int) $_nav_menu_selected_id ) );
 					exit;
 				}
 			}
@@ -516,11 +516,11 @@ switch ( $action ) {
 
 	case 'locations':
 		if ( ! $num_locations ) {
-			wp_redirect( admin_url( 'nav-menus.php' ) );
+			wp_redirect( WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) );
 			exit;
 		}
 
-		add_filter( 'screen_options_show_screen', '__return_false' );
+		WP_Plugin_Functions::add_filter( 'screen_options_show_screen', '__return_false' );
 
 		if ( isset( $_POST['menu-locations'] ) ) {
 			check_admin_referer( 'save-menu-locations' );
@@ -528,9 +528,9 @@ switch ( $action ) {
 			$new_menu_locations = array_map( 'absint', $_POST['menu-locations'] );
 			$menu_locations     = array_merge( $menu_locations, $new_menu_locations );
 			// Set menu locations.
-			set_theme_mod( 'nav_menu_locations', $menu_locations );
+			WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $menu_locations );
 
-			$messages[] = wp_get_admin_notice(
+			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 				__( 'Menu locations updated.' ),
 				array(
 					'id'                 => 'message',
@@ -544,7 +544,7 @@ switch ( $action ) {
 }
 
 // Get all nav menus.
-$nav_menus  = wp_get_nav_menus();
+$nav_menus  = WP_Nav_Menu_Functions::wp_get_nav_menus();
 $menu_count = count( $nav_menus );
 
 // Are we on the add new screen?
@@ -552,13 +552,13 @@ $add_new_screen = isset( $_GET['menu'] ) && 0 === (int) $_GET['menu'];
 
 $locations_screen = isset( $_GET['action'] ) && 'locations' === $_GET['action'];
 
-$page_count = wp_count_posts( 'page' );
+$page_count = WP_Post_Functions::wp_count_posts( 'page' );
 
 /*
  * If we have one registered menu location, and zero menus, we take them right
  * into editing their first menu.
  */
-if ( 1 === count( get_registered_nav_menus() ) && ! $add_new_screen
+if ( 1 === count( WP_Nav_Menu_Functions::get_registered_nav_menus() ) && ! $add_new_screen
 	&& empty( $nav_menus ) && ! empty( $page_count->publish )
 ) {
 	$one_theme_location_no_menus = true;
@@ -599,24 +599,24 @@ $nav_menus_l10n = array(
 	'parentUpdated'           => __( 'Menu parent updated' ),
 	'orderUpdated'            => __( 'Menu order updated' ),
 );
-wp_localize_script( 'nav-menu', 'menus', $nav_menus_l10n );
+WP_Functions_Wp_Scripts_Functions::wp_localize_script( 'nav-menu', 'menus', $nav_menus_l10n );
 
 /*
  * Redirect to add screen if there are no menus and this user has either zero
  * or more than one registered menu location.
  */
 if ( 0 === $menu_count && ! $add_new_screen && ! $one_theme_location_no_menus ) {
-	wp_redirect( admin_url( 'nav-menus.php?action=edit&menu=0' ) );
+	wp_redirect( WP_Link_Template_Functions::admin_url( 'nav-menus.php?action=edit&menu=0' ) );
 }
 
 // Get recently edited nav menu.
-$recently_edited = absint( get_user_option( 'nav_menu_recently_edited' ) );
-if ( empty( $recently_edited ) && is_nav_menu( $nav_menu_selected_id ) ) {
+$recently_edited = WP_Load_Functions::absint( WP_User_Functions::get_user_option( 'nav_menu_recently_edited' ) );
+if ( empty( $recently_edited ) && WP_Nav_Menu_Functions::is_nav_menu( $nav_menu_selected_id ) ) {
 	$recently_edited = $nav_menu_selected_id;
 }
 
 // Use $recently_edited if none are selected.
-if ( empty( $nav_menu_selected_id ) && ! isset( $_GET['menu'] ) && is_nav_menu( $recently_edited ) ) {
+if ( empty( $nav_menu_selected_id ) && ! isset( $_GET['menu'] ) && WP_Nav_Menu_Functions::is_nav_menu( $recently_edited ) ) {
 	$nav_menu_selected_id = $recently_edited;
 }
 
@@ -634,25 +634,25 @@ if ( $one_theme_location_no_menus ) {
 }
 
 // Update the user's setting.
-if ( $nav_menu_selected_id !== $recently_edited && is_nav_menu( $nav_menu_selected_id ) ) {
-	update_user_meta( $current_user->ID, 'nav_menu_recently_edited', $nav_menu_selected_id );
+if ( $nav_menu_selected_id !== $recently_edited && WP_Nav_Menu_Functions::is_nav_menu( $nav_menu_selected_id ) ) {
+	WP_User_Functions::update_user_meta( $current_user->ID, 'nav_menu_recently_edited', $nav_menu_selected_id );
 }
 
 // If there's a menu, get its name.
-if ( ! $nav_menu_selected_title && is_nav_menu( $nav_menu_selected_id ) ) {
-	$_menu_object            = wp_get_nav_menu_object( $nav_menu_selected_id );
-	$nav_menu_selected_title = ! is_wp_error( $_menu_object ) ? $_menu_object->name : '';
+if ( ! $nav_menu_selected_title && WP_Nav_Menu_Functions::is_nav_menu( $nav_menu_selected_id ) ) {
+	$_menu_object            = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $nav_menu_selected_id );
+	$nav_menu_selected_title = ! WP_Load_Functions::is_wp_error( $_menu_object ) ? $_menu_object->name : '';
 }
 
 // Generate truncated menu names.
 foreach ( (array) $nav_menus as $key => $_nav_menu ) {
-	$nav_menus[ $key ]->truncated_name = wp_html_excerpt( $_nav_menu->name, 40, '&hellip;' );
+	$nav_menus[ $key ]->truncated_name = WP_Formatting_Functions::wp_html_excerpt( $_nav_menu->name, 40, '&hellip;' );
 }
 
 // Retrieve menu locations.
-if ( current_theme_supports( 'menus' ) ) {
-	$locations      = get_registered_nav_menus();
-	$menu_locations = get_nav_menu_locations();
+if ( WP_Theme_Functions::current_theme_supports( 'menus' ) ) {
+	$locations      = WP_Nav_Menu_Functions::get_registered_nav_menus();
+	$menu_locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 }
 
 /*
@@ -665,9 +665,9 @@ global $_wp_nav_menu_max_depth;
 $_wp_nav_menu_max_depth = 0;
 
 // Calling wp_get_nav_menu_to_edit generates $_wp_nav_menu_max_depth.
-if ( is_nav_menu( $nav_menu_selected_id ) ) {
-	$menu_items  = wp_get_nav_menu_items( $nav_menu_selected_id, array( 'post_status' => 'any' ) );
-	$edit_markup = wp_get_nav_menu_to_edit( $nav_menu_selected_id );
+if ( WP_Nav_Menu_Functions::is_nav_menu( $nav_menu_selected_id ) ) {
+	$menu_items  = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $nav_menu_selected_id, array( 'post_status' => 'any' ) );
+	$edit_markup = WP_Admin_Nav_Menu_Functions::wp_get_nav_menu_to_edit( $nav_menu_selected_id );
 }
 
 /**
@@ -684,18 +684,18 @@ function wp_nav_menu_max_depth( $classes ) {
 	return WP_Admin_Page_Nav_Menus_Functions::wp_nav_menu_max_depth( $classes );
 }
 
-add_filter( 'admin_body_class', 'wp_nav_menu_max_depth' );
+WP_Plugin_Functions::add_filter( 'admin_body_class', 'wp_nav_menu_max_depth' );
 
-wp_nav_menu_setup();
-wp_initial_nav_menu_meta_boxes();
+WP_Admin_Nav_Menu_Functions::wp_nav_menu_setup();
+WP_Admin_Nav_Menu_Functions::wp_initial_nav_menu_meta_boxes();
 
-if ( ! current_theme_supports( 'menus' ) && ! $num_locations ) {
+if ( ! WP_Theme_Functions::current_theme_supports( 'menus' ) && ! $num_locations ) {
 	$message_no_theme_support = sprintf(
 		/* translators: %s: URL to Widgets screen. */
 		__( 'Your theme does not natively support menus, but you can use them in sidebars by adding a &#8220;Navigation Menu&#8221; widget on the <a href="%s">Widgets</a> screen.' ),
-		admin_url( 'widgets.php' )
+		WP_Link_Template_Functions::admin_url( 'widgets.php' )
 	);
-	$messages[] = wp_get_admin_notice(
+	$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 		$message_no_theme_support,
 		array(
 			'id'                 => 'message',
@@ -710,7 +710,7 @@ if ( ! $locations_screen ) : // Main tab.
 	$overview .= '<p>' . sprintf(
 		/* translators: 1: URL to Widgets screen, 2 and 3: The names of the default themes. */
 		__( 'Menus can be displayed in locations defined by your theme, even used in sidebars by adding a &#8220;Navigation Menu&#8221; widget on the <a href="%1$s">Widgets</a> screen. If your theme does not support the navigation menus feature (the default themes, %2$s and %3$s, do), you can learn about adding this support by following the documentation link to the side.' ),
-		admin_url( 'widgets.php' ),
+		WP_Link_Template_Functions::admin_url( 'widgets.php' ),
 		'Twenty Twenty',
 		'Twenty Twenty-One'
 	) . '</p>';
@@ -718,7 +718,7 @@ if ( ! $locations_screen ) : // Main tab.
 	$overview .= '<ul><li>' . __( 'Create, edit, and delete menus' ) . '</li>';
 	$overview .= '<li>' . __( 'Add, organize, and modify individual menu items' ) . '</li></ul>';
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -731,7 +731,7 @@ if ( ! $locations_screen ) : // Main tab.
 	$menu_management .= '<li>' . __( 'If you have not yet created any menus, <strong>click the &#8217;create a new menu&#8217; link</strong> to get started' ) . '</li></ul>';
 	$menu_management .= '<p>' . __( 'You can assign individual menus to the theme&#8217;s menu locations by <strong>selecting the desired settings</strong> at the bottom of the menu editor. To assign menus to all theme menu locations at once, <strong>visit the Manage Locations tab</strong> at the top of the screen.' ) . '</p>';
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'menu-management',
 			'title'   => __( 'Menu Management' ),
@@ -746,7 +746,7 @@ if ( ! $locations_screen ) : // Main tab.
 	$editing_menus .= '<li>' . __( 'To reorganize menu items, <strong>drag and drop items with your mouse or use your keyboard</strong>. Drag or move a menu item a little to the right to make it a submenu' ) . '</li>';
 	$editing_menus .= '<li>' . __( 'Delete a menu item by <strong>expanding it and clicking the Remove link</strong>' ) . '</li></ul>';
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'editing-menus',
 			'title'   => __( 'Editing Menus' ),
@@ -759,7 +759,7 @@ else : // Locations tab.
 	$locations_overview .= '<li>' . __( 'To edit a menu currently assigned to a theme menu location, <strong>click the adjacent &#8217;Edit&#8217; link</strong>' ) . '</li>';
 	$locations_overview .= '<li>' . __( 'To add a new menu instead of assigning an existing one, <strong>click the &#8217;Use new menu&#8217; link</strong>. Your new menu will be automatically assigned to that location in the theme.' ) . '</li></ul>';
 
-	get_current_screen()->add_help_tab(
+	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'locations-overview',
 			'title'   => __( 'Overview' ),
@@ -768,7 +768,7 @@ else : // Locations tab.
 	);
 endif;
 
-get_current_screen()->set_help_sidebar(
+WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/appearance-menus-screen/">Documentation on Menus</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -780,17 +780,17 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <div class="wrap">
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'Menus' ); ?></h1>
 	<?php
-	if ( current_user_can( 'customize' ) ) :
+	if ( WP_Capabilities_Functions::current_user_can( 'customize' ) ) :
 		$focus = $locations_screen ? array( 'section' => 'menu_locations' ) : array( 'panel' => 'nav_menus' );
 		printf(
 			' <a class="page-title-action hide-if-no-customize" href="%1$s">%2$s</a>',
-			esc_url(
-				add_query_arg(
+			WP_Formatting_Functions::esc_url(
+				WP_Functions_Functions::add_query_arg(
 					array(
 						array( 'autofocus' => $focus ),
-						'return' => urlencode( remove_query_arg( wp_removable_query_args(), wp_unslash( $_SERVER['REQUEST_URI'] ) ) ),
+						'return' => urlencode( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ),
 					),
-					admin_url( 'customize.php' )
+					WP_Link_Template_Functions::admin_url( 'customize.php' )
 				)
 			),
 			__( 'Manage with Live Preview' )
@@ -809,7 +809,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	<hr class="wp-header-end">
 
 	<nav class="nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e( 'Secondary menu' ); ?>">
-		<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>" class="nav-tab<?php echo $nav_tab_active_class; ?>"<?php echo $nav_aria_current; ?>><?php esc_html_e( 'Edit Menus' ); ?></a>
+		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ); ?>" class="nav-tab<?php echo $nav_tab_active_class; ?>"<?php echo $nav_aria_current; ?>><?php esc_html_e( 'Edit Menus' ); ?></a>
 		<?php
 		if ( $num_locations && $menu_count ) {
 			$active_tab_class = '';
@@ -820,7 +820,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				$aria_current     = ' aria-current="page"';
 			}
 			?>
-			<a href="<?php echo esc_url( add_query_arg( array( 'action' => 'locations' ), admin_url( 'nav-menus.php' ) ) ); ?>" class="nav-tab<?php echo $active_tab_class; ?>"<?php echo $aria_current; ?>><?php esc_html_e( 'Manage Locations' ); ?></a>
+			<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( array( 'action' => 'locations' ), WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ) ); ?>" class="nav-tab<?php echo $active_tab_class; ?>"<?php echo $aria_current; ?>><?php esc_html_e( 'Manage Locations' ); ?></a>
 			<?php
 		}
 		?>
@@ -842,12 +842,12 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					'Your theme supports %s menus. Select which menu appears in each location.',
 					$num_locations
 				),
-				number_format_i18n( $num_locations )
+				WP_Functions_Functions::number_format_i18n( $num_locations )
 			) . '</p>';
 		}
 		?>
 	<div id="menu-locations-wrap">
-		<form method="post" action="<?php echo esc_url( add_query_arg( array( 'action' => 'locations' ), admin_url( 'nav-menus.php' ) ) ); ?>">
+		<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( array( 'action' => 'locations' ), WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ) ); ?>">
 			<table class="widefat fixed" id="menu-locations-table">
 				<thead>
 				<tr>
@@ -871,8 +871,8 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 										$data_orig = 'data-orig="true"';
 									}
 									?>
-									<option <?php echo $data_orig; ?> <?php selected( $selected ); ?> value="<?php echo $menu->term_id; ?>">
-										<?php echo wp_html_excerpt( $menu->name, 40, '&hellip;' ); ?>
+									<option <?php echo $data_orig; ?> <?php WP_General_Template_Functions::selected( $selected ); ?> value="<?php echo $menu->term_id; ?>">
+										<?php echo WP_Formatting_Functions::wp_html_excerpt( $menu->name, 40, '&hellip;' ); ?>
 									</option>
 								<?php endforeach; ?>
 							</select>
@@ -885,13 +885,13 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 											<span aria-hidden="true">%2$s</span>
 											<span class="screen-reader-text">%3$s</span>
 										</a>',
-										esc_url(
-											add_query_arg(
+										WP_Formatting_Functions::esc_url(
+											WP_Functions_Functions::add_query_arg(
 												array(
 													'action' => 'edit',
 													'menu' => $menu_locations[ $_location ],
 												),
-												admin_url( 'nav-menus.php' )
+												WP_Link_Template_Functions::admin_url( 'nav-menus.php' )
 											)
 										),
 										_x( 'Edit', 'menu' ),
@@ -905,14 +905,14 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 									<?php
 									printf(
 										'<a href="%1$s">%2$s</a>',
-										esc_url(
-											add_query_arg(
+										WP_Formatting_Functions::esc_url(
+											WP_Functions_Functions::add_query_arg(
 												array(
 													'action' => 'edit',
 													'menu' => 0,
 													'use-location' => $_location,
 												),
-												admin_url( 'nav-menus.php' )
+												WP_Link_Template_Functions::admin_url( 'nav-menus.php' )
 											)
 										),
 										_x( 'Use new menu', 'menu' )
@@ -925,9 +925,9 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				<?php } // End foreach. ?>
 				</tbody>
 			</table>
-			<p class="button-controls wp-clearfix"><?php submit_button( __( 'Save Changes' ), 'primary left', 'nav-menu-locations', false ); ?></p>
-			<?php wp_nonce_field( 'save-menu-locations' ); ?>
-			<input type="hidden" name="menu" id="nav-menu-meta-object-id" value="<?php echo esc_attr( $nav_menu_selected_id ); ?>" />
+			<p class="button-controls wp-clearfix"><?php WP_Admin_Template_Functions::submit_button( __( 'Save Changes' ), 'primary left', 'nav-menu-locations', false ); ?></p>
+			<?php WP_Functions_Functions::wp_nonce_field( 'save-menu-locations' ); ?>
+			<input type="hidden" name="menu" id="nav-menu-meta-object-id" value="<?php echo WP_Formatting_Functions::esc_attr( $nav_menu_selected_id ); ?>" />
 		</form>
 	</div><!-- #menu-locations-wrap -->
 		<?php
@@ -956,13 +956,13 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			printf(
 				/* translators: %s: URL to create a new menu. */
 				__( 'Edit your menu below, or <a href="%s">create a new menu</a>. Do not forget to save your changes!' ),
-				esc_url(
-					add_query_arg(
+				WP_Formatting_Functions::esc_url(
+					WP_Functions_Functions::add_query_arg(
 						array(
 							'action' => 'edit',
 							'menu'   => 0,
 						),
-						admin_url( 'nav-menus.php' )
+						WP_Link_Template_Functions::admin_url( 'nav-menus.php' )
 					)
 				)
 			);
@@ -975,7 +975,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			</span>
 		</span><!-- /add-edit-menu-action -->
 		<?php else : ?>
-			<form method="get" action="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>">
+			<form method="get" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ); ?>">
 			<input type="hidden" name="action" value="edit" />
 			<label for="select-menu-to-edit" class="selected-menu"><?php _e( 'Select a menu to edit:' ); ?></label>
 			<select name="menu" id="select-menu-to-edit">
@@ -983,9 +983,9 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					<option value="0" selected="selected"><?php _e( '&mdash; Select &mdash;' ); ?></option>
 				<?php endif; ?>
 				<?php foreach ( (array) $nav_menus as $_nav_menu ) : ?>
-					<option value="<?php echo esc_attr( $_nav_menu->term_id ); ?>" <?php selected( $_nav_menu->term_id, $nav_menu_selected_id ); ?>>
+					<option value="<?php echo WP_Formatting_Functions::esc_attr( $_nav_menu->term_id ); ?>" <?php WP_General_Template_Functions::selected( $_nav_menu->term_id, $nav_menu_selected_id ); ?>>
 						<?php
-						echo esc_html( $_nav_menu->truncated_name );
+						echo WP_Formatting_Functions::esc_html( $_nav_menu->truncated_name );
 
 						if ( ! empty( $menu_locations ) && in_array( $_nav_menu->term_id, $menu_locations, true ) ) {
 							$locations_assigned_to_this_menu = array();
@@ -1003,7 +1003,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 							 *
 							 * @param int $locations Number of menu locations to list. Default 3.
 							 */
-							$locations_listed_per_menu = absint( apply_filters( 'wp_nav_locations_listed_per_menu', 3 ) );
+							$locations_listed_per_menu = WP_Load_Functions::absint( apply_filters( 'wp_nav_locations_listed_per_menu', 3 ) );
 
 							$assigned_locations = array_slice( $locations_assigned_to_this_menu, 0, $locations_listed_per_menu );
 
@@ -1026,13 +1026,13 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				printf(
 					/* translators: %s: URL to create a new menu. */
 					__( 'or <a href="%s">create a new menu</a>. Do not forget to save your changes!' ),
-					esc_url(
-						add_query_arg(
+					WP_Formatting_Functions::esc_url(
+						WP_Functions_Functions::add_query_arg(
 							array(
 								'action' => 'edit',
 								'menu'   => 0,
 							),
-							admin_url( 'nav-menus.php' )
+							WP_Link_Template_Functions::admin_url( 'nav-menus.php' )
 						)
 					)
 				);
@@ -1061,11 +1061,11 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 		<div class="clear"></div>
 
 		<form id="nav-menu-meta" class="nav-menu-meta" method="post" enctype="multipart/form-data">
-			<input type="hidden" name="menu" id="nav-menu-meta-object-id" value="<?php echo esc_attr( $nav_menu_selected_id ); ?>" />
+			<input type="hidden" name="menu" id="nav-menu-meta-object-id" value="<?php echo WP_Formatting_Functions::esc_attr( $nav_menu_selected_id ); ?>" />
 			<input type="hidden" name="action" value="add-menu-item" />
-			<?php wp_nonce_field( 'add-menu_item', 'menu-settings-column-nonce' ); ?>
+			<?php WP_Functions_Functions::wp_nonce_field( 'add-menu_item', 'menu-settings-column-nonce' ); ?>
 			<h2><?php _e( 'Add menu items' ); ?></h2>
-			<?php do_accordion_sections( 'nav-menus', 'side', null ); ?>
+			<?php WP_Admin_Template_Functions::do_accordion_sections( 'nav-menus', 'side', null ); ?>
 		</form>
 
 	</div><!-- /#menu-settings-column -->
@@ -1076,9 +1076,9 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				<div class="menu-edit">
 					<input type="hidden" name="nav-menu-data">
 					<?php
-					wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
-					wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
-					wp_nonce_field( 'update-nav_menu', 'update-nav-menu-nonce' );
+					WP_Functions_Functions::wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
+					WP_Functions_Functions::wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
+					WP_Functions_Functions::wp_nonce_field( 'update-nav_menu', 'update-nav-menu-nonce' );
 
 					$menu_name_aria_desc = $add_new_screen ? ' aria-describedby="menu-name-desc"' : '';
 
@@ -1088,17 +1088,17 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 						<input type="hidden" name="zero-menu-state" value="true" />
 						<?php
 					} else {
-						$menu_name_val = 'value="' . esc_attr( $nav_menu_selected_title ) . '"';
+						$menu_name_val = 'value="' . WP_Formatting_Functions::esc_attr( $nav_menu_selected_title ) . '"';
 					}
 					?>
 					<input type="hidden" name="action" value="update" />
-					<input type="hidden" name="menu" id="menu" value="<?php echo esc_attr( $nav_menu_selected_id ); ?>" />
+					<input type="hidden" name="menu" id="menu" value="<?php echo WP_Formatting_Functions::esc_attr( $nav_menu_selected_id ); ?>" />
 					<div id="nav-menu-header">
 						<div class="major-publishing-actions wp-clearfix">
 							<label class="menu-name-label" for="menu-name"><?php _e( 'Menu Name' ); ?></label>
 							<input name="menu-name" id="menu-name" type="text" class="menu-name regular-text menu-item-textbox form-required" required="required" <?php echo $menu_name_val . $menu_name_aria_desc; ?> />
 							<div class="publishing-action">
-								<?php submit_button( empty( $nav_menu_selected_id ) ? __( 'Create Menu' ) : __( 'Save Menu' ), 'primary large menu-save', 'save_menu', false, array( 'id' => 'save_menu_header' ) ); ?>
+								<?php WP_Admin_Template_Functions::submit_button( empty( $nav_menu_selected_id ) ? __( 'Create Menu' ) : __( 'Save Menu' ), 'primary large menu-save', 'save_menu', false, array( 'id' => 'save_menu_header' ) ); ?>
 							</div><!-- END .publishing-action -->
 						</div><!-- END .major-publishing-actions -->
 					</div><!-- END .nav-menu-header -->
@@ -1130,7 +1130,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 								</div>
 
 								<?php
-								if ( isset( $edit_markup ) && ! is_wp_error( $edit_markup ) ) {
+								if ( isset( $edit_markup ) && ! WP_Load_Functions::is_wp_error( $edit_markup ) ) {
 									echo $edit_markup;
 								} else {
 									?>
@@ -1142,7 +1142,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 							<?php if ( $add_new_screen ) : ?>
 								<p class="post-body-plain" id="menu-name-desc"><?php _e( 'Give your menu a name, then click Create Menu.' ); ?></p>
 								<?php if ( isset( $_GET['use-location'] ) ) : ?>
-									<input type="hidden" name="use-location" value="<?php echo esc_attr( $_GET['use-location'] ); ?>" />
+									<input type="hidden" name="use-location" value="<?php echo WP_Formatting_Functions::esc_attr( $_GET['use-location'] ); ?>" />
 								<?php endif; ?>
 
 								<?php
@@ -1173,7 +1173,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 								<h3><?php _e( 'Menu Settings' ); ?></h3>
 								<?php
 								if ( ! isset( $auto_add ) ) {
-									$auto_add = get_option( 'nav_menu_options' );
+									$auto_add = WP_Option_Functions::get_option( 'nav_menu_options' );
 
 									if ( ! isset( $auto_add['auto_add'] ) ) {
 										$auto_add = false;
@@ -1188,11 +1188,11 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 								<fieldset class="menu-settings-group auto-add-pages">
 									<legend class="menu-settings-group-name howto"><?php _e( 'Auto add pages' ); ?></legend>
 									<div class="menu-settings-input checkbox-input">
-										<input type="checkbox"<?php checked( $auto_add ); ?> name="auto-add-pages" id="auto-add-pages" value="1" /> <label for="auto-add-pages"><?php printf( __( 'Automatically add new top-level pages to this menu' ), esc_url( admin_url( 'edit.php?post_type=page' ) ) ); ?></label>
+										<input type="checkbox"<?php WP_General_Template_Functions::checked( $auto_add ); ?> name="auto-add-pages" id="auto-add-pages" value="1" /> <label for="auto-add-pages"><?php printf( __( 'Automatically add new top-level pages to this menu' ), WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'edit.php?post_type=page' ) ) ); ?></label>
 									</div>
 								</fieldset>
 
-								<?php if ( current_theme_supports( 'menus' ) ) : ?>
+								<?php if ( WP_Theme_Functions::current_theme_supports( 'menus' ) ) : ?>
 
 									<fieldset class="menu-settings-group menu-theme-locations">
 										<legend class="menu-settings-group-name howto"><?php _e( 'Menu location' ); ?></legend>
@@ -1213,25 +1213,25 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 											}
 											?>
 											<div class="menu-settings-input checkbox-input">
-												<input type="checkbox"<?php checked( $checked ); ?>
-													name="menu-locations[<?php echo esc_attr( $location ); ?>]"
-													id="locations-<?php echo esc_attr( $location ); ?>"
-													value="<?php echo esc_attr( $nav_menu_selected_id ); ?>"
+												<input type="checkbox"<?php WP_General_Template_Functions::checked( $checked ); ?>
+													name="menu-locations[<?php echo WP_Formatting_Functions::esc_attr( $location ); ?>]"
+													id="locations-<?php echo WP_Formatting_Functions::esc_attr( $location ); ?>"
+													value="<?php echo WP_Formatting_Functions::esc_attr( $nav_menu_selected_id ); ?>"
 													<?php if ( '' !== $theme_location_set_id ) : ?>
-														aria-describedby="<?php echo esc_attr( $theme_location_set_id ); ?>"
+														aria-describedby="<?php echo WP_Formatting_Functions::esc_attr( $theme_location_set_id ); ?>"
 													<?php endif; ?>
 												/>
-												<label for="locations-<?php echo esc_attr( $location ); ?>">
-													<?php echo esc_html( $description ); ?>
+												<label for="locations-<?php echo WP_Formatting_Functions::esc_attr( $location ); ?>">
+													<?php echo WP_Formatting_Functions::esc_html( $description ); ?>
 												</label>
 												<?php if ( '' !== $theme_location_set_id ) : ?>
-													<span class="theme-location-set" id="<?php echo esc_attr( $theme_location_set_id ); ?>">
+													<span class="theme-location-set" id="<?php echo WP_Formatting_Functions::esc_attr( $theme_location_set_id ); ?>">
 														<?php
 														printf(
 															/* translators: %s: Menu name, or a message indicating that the menu was not found. */
 															_x( '(Currently set to: %s)', 'menu location' ),
-															is_nav_menu( $menu_locations[ $location ] )
-																? esc_html( wp_get_nav_menu_object( $menu_locations[ $location ] )->name )
+															WP_Nav_Menu_Functions::is_nav_menu( $menu_locations[ $location ] )
+																? WP_Formatting_Functions::esc_html( WP_Nav_Menu_Functions::wp_get_nav_menu_object( $menu_locations[ $location ] )->name )
 																: __( 'an unknown menu' )
 														);
 														?>
@@ -1249,7 +1249,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					<div id="nav-menu-footer">
 						<div class="major-publishing-actions">
 							<div class="publishing-action">
-								<?php submit_button( empty( $nav_menu_selected_id ) ? __( 'Create Menu' ) : __( 'Save Menu' ), 'primary large menu-save', 'save_menu', false, array( 'id' => 'save_menu_footer' ) ); ?>
+								<?php WP_Admin_Template_Functions::submit_button( empty( $nav_menu_selected_id ) ? __( 'Create Menu' ) : __( 'Save Menu' ), 'primary large menu-save', 'save_menu', false, array( 'id' => 'save_menu_footer' ) ); ?>
 							</div><!-- END .publishing-action -->
 							<?php if ( $menu_count > 0 ) : ?>
 
@@ -1258,7 +1258,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 									<?php
 									printf(
 										'<a class="submitcancel cancellation menu-cancel" href="%1$s">%2$s</a>',
-										esc_url( admin_url( 'nav-menus.php' ) ),
+										WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ),
 										__( 'Cancel' )
 									);
 									?>
@@ -1268,14 +1268,14 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 									<?php
 									printf(
 										'<a class="submitdelete deletion menu-delete" href="%1$s">%2$s</a>',
-										esc_url(
-											wp_nonce_url(
-												add_query_arg(
+										WP_Formatting_Functions::esc_url(
+											WP_Functions_Functions::wp_nonce_url(
+												WP_Functions_Functions::add_query_arg(
 													array(
 														'action' => 'delete',
 														'menu' => $nav_menu_selected_id,
 													),
-													admin_url( 'nav-menus.php' )
+													WP_Link_Template_Functions::admin_url( 'nav-menus.php' )
 												),
 												'delete-nav_menu-' . $nav_menu_selected_id
 											)
