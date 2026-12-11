@@ -396,7 +396,8 @@ require ABSPATH . WPINC . '/sitemaps.php';
 require ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps.php';
 require ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps-index.php';
 require ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps-provider.php';
-require ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps-registry.php';
+// Preserve availability during plugin bootstrap as the registry moves to the autoloader.
+class_exists( 'WP_Sitemaps_Registry' );
 require ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps-renderer.php';
 require ABSPATH . WPINC . '/sitemaps/class-wp-sitemaps-stylesheet.php';
 require ABSPATH . WPINC . '/sitemaps/providers/class-wp-sitemaps-posts.php';
