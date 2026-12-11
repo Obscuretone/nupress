@@ -17,7 +17,9 @@
  * @return string Rendered block.
  */
 function render_block_core_legacy_widget( $attributes ) {
-	return WP_Blocks_Legacy_Widget_Functions::render_block_core_legacy_widget( $attributes );
+	global $wp_widget_factory;
+
+	return WP_Blocks_Legacy_Widget_Functions::render_block_core_legacy_widget( $wp_widget_factory, $attributes );
 }
 
 /**
@@ -39,7 +41,7 @@ WP_Plugin_Functions::add_action( 'init', 'register_block_core_legacy_widget' );
  * @since 5.8.0
  */
 function handle_legacy_widget_preview_iframe() {
-	return WP_Blocks_Legacy_Widget_Functions::handle_legacy_widget_preview_iframe();
+	return WP_Blocks_Legacy_Widget_Functions::handle_legacy_widget_preview_iframe( $_GET );
 }
 
 // Use admin_init instead of init to ensure get_current_screen function is already available.

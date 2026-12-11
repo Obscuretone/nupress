@@ -7,9 +7,7 @@
 
 class WP_Blocks_Legacy_Widget_Functions {
 	/** @see render_block_core_legacy_widget() */
-	public static function render_block_core_legacy_widget( $attributes ) {
-		global $wp_widget_factory;
-
+	public static function render_block_core_legacy_widget( &$wp_widget_factory, $attributes ) {
 		if ( isset( $attributes['id'] ) ) {
 			$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $attributes['id'] );
 			return \wp_render_widget( $attributes['id'], $sidebar_id );
@@ -58,8 +56,8 @@ class WP_Blocks_Legacy_Widget_Functions {
 	}
 
 	/** @see handle_legacy_widget_preview_iframe() */
-	public static function handle_legacy_widget_preview_iframe() {
-		if ( empty( $_GET['legacy-widget-preview'] ) ) {
+	public static function handle_legacy_widget_preview_iframe( &$request_get ) {
+		if ( empty( $request_get['legacy-widget-preview'] ) ) {
 			return;
 		}
 
@@ -118,7 +116,7 @@ class WP_Blocks_Legacy_Widget_Functions {
 				<?php
 					$registry = WP_Block_Type_Registry::get_instance();
 					$block    = $registry->get_registered( 'core/legacy-widget' );
-					echo $block->render( $_GET['legacy-widget-preview'] );
+					echo $block->render( $request_get['legacy-widget-preview'] );
 					?>
 			</div><!-- #content -->
 		</div><!-- #page -->
