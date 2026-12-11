@@ -359,7 +359,7 @@ final class WP_Customize_Manager {
 		$components = apply_filters( 'customize_loaded_components', $this->components, $this );
 
 		class_exists( 'WP_Customize_Selective_Refresh' );
-		$this->selective_refresh = new WP_Customize_Selective_Refresh( $this );
+		$this->selective_refresh = new WP_Customize_Selective_Refresh( $this, _wp_request_environment() );
 
 		if ( in_array( 'widgets', $components, true ) ) {
 			class_exists( 'WP_Customize_Widgets' );

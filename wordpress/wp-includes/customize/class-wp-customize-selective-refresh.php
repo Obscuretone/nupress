@@ -15,6 +15,13 @@
 #[AllowDynamicProperties]
 final class WP_Customize_Selective_Refresh {
 
+	/** @var WP_Request_Environment|null Request data used by the service. */
+	private $request_environment;
+
+	private function get_request_environment(): WP_Request_Environment {
+		return $this->request_environment ??= _wp_request_environment();
+	}
+
 	/**
 	 * Query var used in requests to render partials.
 	 *
@@ -60,8 +67,11 @@ final class WP_Customize_Selective_Refresh {
 	 * @since 4.5.0
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
+	 * @param WP_Request_Environment|null $request_environment Optional. The request data to use.
 	 */
-	public function __construct( WP_Customize_Manager $manager ) {
+	public function __construct( WP_Customize_Manager $manager, ?WP_Request_Environment $request_environment = null ) {
+		$this->request_environment = $request_environment;
+
 		$this->manager = $manager;
 		class_exists( 'WP_Customize_Partial' );
 
@@ -265,7 +275,7 @@ final class WP_Customize_Selective_Refresh {
 	 * @return bool Whether the request is for rendering partials.
 	 */
 	public function is_render_partials_request() {
-		return ! empty( $_POST[ self::RENDER_QUERY_VAR ] );
+		return ! empty( $this->get_request_environment()->data( 'form' )[ self::RENDER_QUERY_VAR ] );
 	}
 
 	/**
@@ -309,14 +319,14 @@ final class WP_Customize_Selective_Refresh {
 		 */
 		if ( ! \is_customize_preview() ) {
 			WP_Functions_Functions::wp_send_json_error( 'expected_customize_preview', 403 );
-		} elseif ( ! isset( $_POST['partials'] ) ) {
+		} elseif ( ! isset( $this->get_request_environment()->data( 'form' )['partials'] ) ) {
 			WP_Functions_Functions::wp_send_json_error( 'missing_partials', 400 );
 		}
 
 		// Ensure that doing selective refresh on 404 template doesn't result in fallback rendering behavior (full refreshes).
 		WP_Functions_Functions::status_header( 200 );
 
-		$partials = json_decode( WP_Formatting_Functions::wp_unslash( $_POST['partials'] ), true );
+		$partials = json_decode( WP_Formatting_Functions::wp_unslash( $this->get_request_environment()->data( 'form' )['partials'] ), true );
 
 		if ( ! is_array( $partials ) ) {
 			WP_Functions_Functions::wp_send_json_error( 'malformed_partials' );
