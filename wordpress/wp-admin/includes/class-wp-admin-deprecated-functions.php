@@ -412,7 +412,7 @@ class WP_Admin_Deprecated_Functions {
 	public static function get_default_page_to_edit() {
 		WP_Functions_Functions::_deprecated_function( 'get_default_page_to_edit', '3.5.0', "get_default_post_to_edit( 'page' )" );
 
-		$page = WP_Admin_Post_Functions::get_default_post_to_edit();
+		$page = \get_default_post_to_edit();
 		$page->post_type = 'page';
 		return $page;
 	}

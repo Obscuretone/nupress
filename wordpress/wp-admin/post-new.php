@@ -63,7 +63,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit
 	);
 }
 
-$post    = WP_Admin_Post_Functions::get_default_post_to_edit( $post_type, true );
+$post    = \get_default_post_to_edit( $post_type, true );
 $post_ID = $post->ID;
 
 /** This filter is documented in wp-admin/post.php */

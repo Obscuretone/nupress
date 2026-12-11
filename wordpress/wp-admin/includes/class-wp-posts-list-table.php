@@ -162,7 +162,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		}
 
 		// Is going to call wp().
-		$avail_post_stati = WP_Admin_Post_Functions::wp_edit_posts_query();
+		$avail_post_stati = \wp_edit_posts_query();
 
 		$this->set_hierarchical_display(
 			WP_Post_Functions::is_post_type_hierarchical( $this->screen->post_type )
@@ -1712,7 +1712,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 		$screen = $this->screen;
 
-		$post             = WP_Admin_Post_Functions::get_default_post_to_edit( $screen->post_type );
+		$post             = \get_default_post_to_edit( $screen->post_type );
 		$post_type_object = \get_post_type_object( $screen->post_type );
 
 		$taxonomy_names          = \get_object_taxonomies( $screen->post_type );

@@ -399,7 +399,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	<h1 class="screen-reader-text hide-if-no-js"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 	<div id="editor" class="block-editor__container hide-if-no-js"></div>
 	<div id="metaboxes" class="hidden">
-		<?php WP_Admin_Post_Functions::the_block_editor_meta_boxes(); ?>
+		<?php \the_block_editor_meta_boxes(); ?>
 	</div>
 
 	<?php // JavaScript is disabled. ?>

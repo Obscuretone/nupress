@@ -438,7 +438,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$custom_fields = array();
 
-		foreach ( (array) WP_Admin_Post_Functions::has_meta( $post_id ) as $meta ) {
+		foreach ( (array) \has_meta( $post_id ) as $meta ) {
 			// Don't expose protected fields.
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post_meta', $post_id, $meta['meta_key'] ) ) {
 				continue;
@@ -1626,7 +1626,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( ! isset( $post_data['ID'] ) ) {
-			$post_data['ID'] = WP_Admin_Post_Functions::get_default_post_to_edit( $post_data['post_type'], true )->ID;
+			$post_data['ID'] = \get_default_post_to_edit( $post_data['post_type'], true )->ID;
 		}
 		$post_id = $post_data['ID'];
 
@@ -5808,7 +5808,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			'page_template'
 		);
 
-		$post_id        = WP_Admin_Post_Functions::get_default_post_to_edit( $post_type, true )->ID;
+		$post_id        = \get_default_post_to_edit( $post_type, true )->ID;
 		$postdata['ID'] = $post_id;
 
 		// Only posts can be sticky.

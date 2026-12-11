@@ -1067,7 +1067,7 @@ class WP_Admin_Ajax_Actions_Functions {
 					gmdate( __( 'g:i a' ), $now )
 				);
 
-				$post_id = WP_Admin_Post_Functions::edit_post( $post_data );
+				$post_id = \edit_post( $post_data );
 
 				if ( $post_id ) {
 					if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
@@ -1080,7 +1080,7 @@ class WP_Admin_Ajax_Actions_Functions {
 						$response->send();
 					}
 
-					$meta_id = WP_Admin_Post_Functions::add_meta( $post_id );
+					$meta_id = \add_meta( $post_id );
 
 					if ( ! $meta_id ) {
 						\wp_die( __( 'Please provide a custom field value.' ) );
@@ -1089,7 +1089,7 @@ class WP_Admin_Ajax_Actions_Functions {
 					\wp_die( 0 );
 				}
 			} else {
-				$meta_id = WP_Admin_Post_Functions::add_meta( $post_id );
+				$meta_id = \add_meta( $post_id );
 
 				if ( ! $meta_id ) {
 					\wp_die( __( 'Please provide a custom field value.' ) );
@@ -1489,7 +1489,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		// Update the post.
-		WP_Admin_Post_Functions::edit_post();
+		\edit_post();
 
 		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Posts_List_Table', array( 'screen' => $wp_request_post['screen'] ) );
 
@@ -1906,7 +1906,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$post_id = null;
 		}
 
-		$post_data = ! empty( $request_parameters['post_data'] ) ? WP_Admin_Post_Functions::_wp_get_allowed_postdata( WP_Admin_Post_Functions::_wp_translate_postdata( false, (array) $request_parameters['post_data'] ) ) : array();
+		$post_data = ! empty( $request_parameters['post_data'] ) ? \_wp_get_allowed_postdata( \_wp_translate_postdata( false, (array) $request_parameters['post_data'] ) ) : array();
 
 		if ( WP_Load_Functions::is_wp_error( $post_data ) ) {
 			\wp_die( $post_data->get_error_message() );
@@ -2098,7 +2098,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		check_ajax_referer( 'update-post_' . $post_id, '_wpnonce' );
 
-		$post_id = WP_Admin_Post_Functions::edit_post();
+		$post_id = \edit_post();
 
 		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
 			WP_Functions_Functions::wp_send_json_error();

@@ -1073,13 +1073,13 @@ class WP_Admin_Dashboard_Functions {
 			$post = \get_post( $last_post_id );
 
 			if ( empty( $post ) || 'auto-draft' !== $post->post_status ) { // auto-draft doesn't exist anymore.
-				$post = WP_Admin_Post_Functions::get_default_post_to_edit( 'post', true );
+				$post = \get_default_post_to_edit( 'post', true );
 				\update_user_option( WP_User_Functions::get_current_user_id(), 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
 			} else {
 				$post->post_title = ''; // Remove the auto draft title.
 			}
 		} else {
-			$post            = WP_Admin_Post_Functions::get_default_post_to_edit( 'post', true );
+			$post            = \get_default_post_to_edit( 'post', true );
 			$user_id         = WP_User_Functions::get_current_user_id();
 			$user_blogs      = \get_blogs_of_user( $user_id );
 			$current_blog_id = WP_Load_Functions::get_current_blog_id();

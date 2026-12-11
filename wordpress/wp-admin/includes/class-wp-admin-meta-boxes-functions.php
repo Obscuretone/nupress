@@ -714,7 +714,7 @@ class WP_Admin_Meta_Boxes_Functions {
 <div id="postcustomstuff">
 <div id="ajax-response"></div>
 	<?php
-		$metadata = WP_Admin_Post_Functions::has_meta( $post->ID );
+		$metadata = \has_meta( $post->ID );
 		foreach ( $metadata as $key => $value ) {
 			if ( WP_Meta_Functions::is_protected_meta( $metadata[ $key ]['meta_key'], 'post' ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post_meta', $post->ID, $metadata[ $key ]['meta_key'] ) ) {
 				unset( $metadata[ $key ] );

@@ -116,15 +116,15 @@ switch ( $action ) {
 			);
 		}
 
-		WP_Admin_Post_Functions::edit_post();
+		\edit_post();
 		\wp_dashboard_quick_press( __( 'Draft created successfully.' ), 'success' );
 		exit;
 
 	case 'postajaxpost':
 	case 'post':
 		check_admin_referer( 'add-' . $post_type );
-		$post_id = 'postajaxpost' === $action ? WP_Admin_Post_Functions::edit_post() : WP_Admin_Post_Functions::write_post();
-		WP_Admin_Post_Functions::redirect_post( $post_id );
+		$post_id = 'postajaxpost' === $action ? \edit_post() : WP_Admin_Post_Functions::write_post();
+		\redirect_post( $post_id );
 		exit;
 
 	case 'edit':
@@ -236,14 +236,14 @@ switch ( $action ) {
 	case 'editpost':
 		check_admin_referer( 'update-post_' . $post_id );
 
-		$post_id = WP_Admin_Post_Functions::edit_post();
+		$post_id = \edit_post();
 
 		// Session cookie flag that the post was saved.
 		if ( isset( $_COOKIE['wp-saving-post'] ) && $_COOKIE['wp-saving-post'] === $post_id . '-check' ) {
 			setcookie( 'wp-saving-post', $post_id . '-saved', time() + DAY_IN_SECONDS, ADMIN_COOKIE_PATH, COOKIE_DOMAIN, WP_Load_Functions::is_ssl() );
 		}
 
-		WP_Admin_Post_Functions::redirect_post( $post_id ); // Send user on their way while we keep working.
+		\redirect_post( $post_id ); // Send user on their way while we keep working.
 
 		exit;
 
@@ -345,7 +345,7 @@ switch ( $action ) {
 	case 'preview':
 		check_admin_referer( 'update-post_' . $post_id );
 
-		$url = WP_Admin_Post_Functions::post_preview();
+		$url = \post_preview();
 
 		wp_redirect( $url );
 		exit;

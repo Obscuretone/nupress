@@ -623,7 +623,7 @@ class WP_Admin_Template_Functions {
 						++$i;
 						// get_hidden_meta_boxes() doesn't apply in the block editor.
 						$hidden_class = ( ! $screen->is_block_editor() && in_array( $box['id'], $hidden, true ) ) ? ' hide-if-js' : '';
-						echo '<div id="' . $box['id'] . '" class="postbox ' . WP_Admin_Post_Functions::postbox_classes( $box['id'], $page ) . $hidden_class . '" ' . ' role="region" aria-label="' . WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_strip_all_tags( $box['title'] ) ) . '">' . "\n";
+						echo '<div id="' . $box['id'] . '" class="postbox ' . \postbox_classes( $box['id'], $page ) . $hidden_class . '" ' . ' role="region" aria-label="' . WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_strip_all_tags( $box['title'] ) ) . '">' . "\n";
 
 						echo '<div class="postbox-header">';
 						echo '<h2 class="hndle" id="' . $box['id'] . '-title">';
@@ -1930,7 +1930,7 @@ class WP_Admin_Template_Functions {
 								</span>
 							</button>
 						</h3>
-						<div class="accordion-section-content <?php WP_Admin_Post_Functions::postbox_classes( $box['id'], $page ); ?>" id="<?php echo WP_Formatting_Functions::esc_attr( $box['id'] ); ?>-content">
+						<div class="accordion-section-content <?php \postbox_classes( $box['id'], $page ); ?>" id="<?php echo WP_Formatting_Functions::esc_attr( $box['id'] ); ?>-content">
 							<div class="inside">
 								<?php call_user_func( $box['callback'], $data_object, $box ); ?>
 							</div><!-- .inside -->

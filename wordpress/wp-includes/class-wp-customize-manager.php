@@ -2970,7 +2970,7 @@ final class WP_Customize_Manager {
 				$post_array['post_ID']   = $post_array['ID'];
 				$post_array['post_type'] = 'customize_changeset';
 
-				$r = WP_Admin_Post_Functions::wp_create_post_autosave( WP_Formatting_Functions::wp_slash( $post_array ) );
+				$r = \wp_create_post_autosave( WP_Formatting_Functions::wp_slash( $post_array ) );
 
 				WP_Plugin_Functions::remove_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10 );
 			} else {

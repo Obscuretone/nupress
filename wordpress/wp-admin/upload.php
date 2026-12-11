@@ -155,7 +155,7 @@ if ( 'grid' === $mode ) {
 	$query_string = $_GET;
 	// Let JS handle this.
 	unset( $query_string['s'] );
-	$query_vars = WP_Admin_Post_Functions::wp_edit_attachments_query_vars( $query_string );
+	$query_vars = \wp_edit_attachments_query_vars( $query_string );
 	$ignore     = array( 'mode', 'post_type', 'post_status', 'posts_per_page' );
 
 	foreach ( $query_vars as $key => $value ) {

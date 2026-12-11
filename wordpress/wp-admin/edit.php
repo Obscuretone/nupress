@@ -191,7 +191,7 @@ if ( $doaction ) {
 			break;
 		case 'edit':
 			if ( isset( $_REQUEST['bulk_edit'] ) ) {
-				$done = WP_Admin_Post_Functions::bulk_edit_posts( $_REQUEST );
+				$done = \bulk_edit_posts( $_REQUEST );
 
 				if ( is_array( $done ) ) {
 					$done['updated'] = count( $done['updated'] );
