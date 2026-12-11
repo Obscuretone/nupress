@@ -119,7 +119,7 @@ $help_overview =
 		'<code>/wp-content/themes</code>'
 	) . '</p>';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -131,7 +131,7 @@ $help_installing =
 	'<p>' . __( 'Once you have generated a list of themes, you can preview and install any of them. Click on the thumbnail of the theme you are interested in previewing. It will open up in a full-screen Preview page to give you a better idea of how that theme will look.' ) . '</p>' .
 	'<p>' . __( 'To install the theme so you can preview it with your site&#8217;s content and customize its theme options, click the "Install" button at the top of the left-hand pane. The theme files will be downloaded to your website automatically. When this is complete, the theme is now available for activation, which you can do by clicking the "Activate" link, or by navigating to your Manage Themes screen and clicking the "Live Preview" link under any installed theme&#8217;s thumbnail image.' ) . '</p>';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'installing',
 		'title'   => __( 'Previewing and Installing' ),
@@ -144,7 +144,7 @@ $help_block_themes =
 	'<p>' . __( 'A block theme is a theme that uses blocks for all parts of a site including navigation menus, header, content, and site footer. These themes are built for the features that allow you to edit and customize all parts of your site.' ) . '</p>' .
 	'<p>' . __( 'With a block theme, you can place and edit blocks without affecting your content by customizing or creating new templates.' ) . '</p>';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'block_themes',
 		'title'   => __( 'Block themes' ),
@@ -152,7 +152,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/appearance-themes-screen/#install-themes">Documentation on Adding New Themes</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/block-themes/">Documentation on Block Themes</a>' ) . '</p>' .

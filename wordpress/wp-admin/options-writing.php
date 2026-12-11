@@ -17,7 +17,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
 $title       = __( 'Writing Settings' );
 $parent_file = 'options-general.php';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -28,7 +28,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 
 /** This filter is documented in wp-admin/options.php */
 if ( apply_filters( 'enable_post_by_email_configuration', true ) ) {
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'options-postemail',
 			'title'   => __( 'Post Via Email' ),
@@ -39,7 +39,7 @@ if ( apply_filters( 'enable_post_by_email_configuration', true ) ) {
 
 /** This filter is documented in wp-admin/options-writing.php */
 if ( apply_filters( 'enable_update_services_configuration', true ) ) {
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'options-services',
 			'title'   => __( 'Update Services' ),
@@ -48,7 +48,7 @@ if ( apply_filters( 'enable_update_services_configuration', true ) ) {
 	);
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/settings-writing-screen/">Documentation on Writing Settings</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'

@@ -88,7 +88,7 @@ class WP_Site_Health {
 	 * @since 5.2.0
 	 */
 	public function enqueue_scripts() {
-		$screen = WP_Admin_Screen_Functions::get_current_screen();
+		$screen = \get_current_screen();
 		if ( 'site-health' !== $screen->id && 'dashboard' !== $screen->id ) {
 			return;
 		}
@@ -3067,7 +3067,7 @@ class WP_Site_Health {
 	 * @return string The modified body class string.
 	 */
 	public function admin_body_class( $body_class ) {
-		$screen = WP_Admin_Screen_Functions::get_current_screen();
+		$screen = \get_current_screen();
 		if ( 'site-health' !== $screen->id ) {
 			return $body_class;
 		}

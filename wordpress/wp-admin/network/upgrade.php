@@ -21,7 +21,7 @@ global $wp_db_version;
 $title       = __( 'Upgrade Network' );
 $parent_file = 'upgrade.php';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -32,7 +32,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/multisite/admin/#network-admin-updates-screen">Documentation on Upgrade Network</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'

@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Flag that we're loading the block editor.
-$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+$current_screen = \get_current_screen();
 $current_screen->is_block_editor( true );
 
 $block_editor_context = new WP_Block_Editor_Context( array( 'name' => 'core/edit-widgets' ) );

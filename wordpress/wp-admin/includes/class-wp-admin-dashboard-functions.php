@@ -10,7 +10,7 @@ class WP_Admin_Dashboard_Functions {
 	public static function wp_dashboard_setup() {
 		global $wp_registered_widgets, $wp_registered_widget_controls, $wp_dashboard_control_callbacks;
 
-		$screen = WP_Admin_Screen_Functions::get_current_screen();
+		$screen = \get_current_screen();
 
 		/* Register Widgets and Controls */
 		$wp_dashboard_control_callbacks = array();
@@ -159,7 +159,7 @@ class WP_Admin_Dashboard_Functions {
 	public static function wp_add_dashboard_widget( $widget_id, $widget_name, $callback, $control_callback = null, $callback_args = null, $context = 'normal', $priority = 'core' ) {
 		global $wp_dashboard_control_callbacks;
 
-		$screen = WP_Admin_Screen_Functions::get_current_screen();
+		$screen = \get_current_screen();
 
 		$private_callback_args = array( '__widget_basename' => $widget_name );
 
@@ -799,7 +799,7 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard() */
 	public static function wp_dashboard() {
-		$screen      = WP_Admin_Screen_Functions::get_current_screen();
+		$screen      = \get_current_screen();
 		$columns     = WP_Load_Functions::absint( $screen->get_columns() );
 		$columns_css = '';
 

@@ -14,10 +14,10 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage themes for this site.' ) );
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab( WP_Admin_MS_Functions::get_site_screen_help_tab_args() );
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar( WP_Admin_MS_Functions::get_site_screen_help_sidebar_content() );
+\get_current_screen()->add_help_tab( WP_Admin_MS_Functions::get_site_screen_help_tab_args() );
+\get_current_screen()->set_help_sidebar( WP_Admin_MS_Functions::get_site_screen_help_sidebar_content() );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
+\get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter site themes list' ),
 		'heading_pagination' => __( 'Site themes list navigation' ),
@@ -119,7 +119,7 @@ if ( $action ) {
 				check_admin_referer( 'bulk-themes' );
 				$themes = (array) $_POST['checked'];
 				$n      = count( $themes );
-				$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
+				$screen = \get_current_screen()->id;
 
 				/**
 				 * Fires when a custom bulk action should be handled.

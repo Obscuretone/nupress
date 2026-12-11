@@ -718,7 +718,7 @@ if ( ! $locations_screen ) : // Main tab.
 	$overview .= '<ul><li>' . __( 'Create, edit, and delete menus' ) . '</li>';
 	$overview .= '<li>' . __( 'Add, organize, and modify individual menu items' ) . '</li></ul>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -731,7 +731,7 @@ if ( ! $locations_screen ) : // Main tab.
 	$menu_management .= '<li>' . __( 'If you have not yet created any menus, <strong>click the &#8217;create a new menu&#8217; link</strong> to get started' ) . '</li></ul>';
 	$menu_management .= '<p>' . __( 'You can assign individual menus to the theme&#8217;s menu locations by <strong>selecting the desired settings</strong> at the bottom of the menu editor. To assign menus to all theme menu locations at once, <strong>visit the Manage Locations tab</strong> at the top of the screen.' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'menu-management',
 			'title'   => __( 'Menu Management' ),
@@ -746,7 +746,7 @@ if ( ! $locations_screen ) : // Main tab.
 	$editing_menus .= '<li>' . __( 'To reorganize menu items, <strong>drag and drop items with your mouse or use your keyboard</strong>. Drag or move a menu item a little to the right to make it a submenu' ) . '</li>';
 	$editing_menus .= '<li>' . __( 'Delete a menu item by <strong>expanding it and clicking the Remove link</strong>' ) . '</li></ul>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'editing-menus',
 			'title'   => __( 'Editing Menus' ),
@@ -759,7 +759,7 @@ else : // Locations tab.
 	$locations_overview .= '<li>' . __( 'To edit a menu currently assigned to a theme menu location, <strong>click the adjacent &#8217;Edit&#8217; link</strong>' ) . '</li>';
 	$locations_overview .= '<li>' . __( 'To add a new menu instead of assigning an existing one, <strong>click the &#8217;Use new menu&#8217; link</strong>. Your new menu will be automatically assigned to that location in the theme.' ) . '</li></ul>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'locations-overview',
 			'title'   => __( 'Overview' ),
@@ -768,7 +768,7 @@ else : // Locations tab.
 	);
 endif;
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/appearance-menus-screen/">Documentation on Menus</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'

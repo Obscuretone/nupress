@@ -14,7 +14,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to add users to this network.' ) );
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -24,7 +24,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://codex.wordpress.org/Network_Admin_Users_Screen">Documentation on Network Users</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forum/multisite/">Support forums</a>' ) . '</p>'

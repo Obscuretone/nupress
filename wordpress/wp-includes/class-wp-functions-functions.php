@@ -5093,7 +5093,7 @@ EOD;
 			return;
 		}
 
-		$screen = WP_Admin_Screen_Functions::get_current_screen();
+		$screen = \get_current_screen();
 		$hidden = array( 'update', 'update-network', 'update-core', 'update-core-network', 'upgrade', 'upgrade-network', 'network' );
 		$show   = ! in_array( $screen->id, $hidden, true );
 

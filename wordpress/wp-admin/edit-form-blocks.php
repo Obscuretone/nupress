@@ -25,7 +25,7 @@ global $post_type, $post_type_object, $post, $title, $wp_meta_boxes;
 $block_editor_context = new WP_Block_Editor_Context( array( 'post' => $post ) );
 
 // Flag that we're loading the block editor.
-$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+$current_screen = \get_current_screen();
 $current_screen->is_block_editor( true );
 
 // Default to is-fullscreen-mode to avoid jumps in the UI.

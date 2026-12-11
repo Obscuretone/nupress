@@ -17,7 +17,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
 $title       = __( 'Permalink Settings' );
 $parent_file = 'options-general.php';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -27,7 +27,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'permalink-settings',
 		'title'   => __( 'Permalink Settings' ),
@@ -47,7 +47,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'custom-structures',
 		'title'   => __( 'Custom Structures' ),
@@ -66,7 +66,7 @@ if ( $is_nginx ) {
 
 $help_sidebar_content .= '<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>';
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar( $help_sidebar_content );
+\get_current_screen()->set_help_sidebar( $help_sidebar_content );
 unset( $help_sidebar_content );
 
 /** @global WP_Rewrite $wp_rewrite WordPress rewrite component. */

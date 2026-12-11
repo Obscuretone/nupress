@@ -260,7 +260,7 @@ class WP_Admin_Deprecated_Functions {
 	public static function screen_layout( $screen ) {
 		WP_Functions_Functions::_deprecated_function( 'screen_layout', '3.3.0', '$current_screen->render_screen_layout()' );
 
-		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$current_screen = \get_current_screen();
 
 		if ( ! $current_screen )
 			return '';
@@ -274,7 +274,7 @@ class WP_Admin_Deprecated_Functions {
 	public static function screen_options( $screen ) {
 		WP_Functions_Functions::_deprecated_function( 'screen_options', '3.3.0', '$current_screen->render_per_page_options()' );
 
-		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$current_screen = \get_current_screen();
 
 		if ( ! $current_screen )
 			return '';
@@ -286,7 +286,7 @@ class WP_Admin_Deprecated_Functions {
 
 	/** @see screen_meta() */
 	public static function screen_meta( $screen ) {
-		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$current_screen = \get_current_screen();
 		$current_screen->render_screen_meta();
 	}
 

@@ -760,7 +760,7 @@ class WP_Admin_Bar_Functions {
 		global $tag, $wp_the_query, $user_id, $post_id;
 
 		if ( WP_Load_Functions::is_admin() ) {
-			$current_screen   = WP_Admin_Screen_Functions::get_current_screen();
+			$current_screen   = \get_current_screen();
 			$post             = WP_Post_Functions::get_post();
 			$post_type_object = null;
 

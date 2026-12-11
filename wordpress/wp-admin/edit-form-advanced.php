@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 global $post_type, $post_type_object, $post;
 
 // Flag that we're not loading the block editor.
-$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+$current_screen = \get_current_screen();
 $current_screen->is_block_editor( false );
 
 if ( WP_Load_Functions::is_multisite() ) {
@@ -274,7 +274,7 @@ WP_Admin_Screen_Functions::add_screen_option(
 if ( 'post' === $post_type ) {
 	$customize_display = '<p>' . __( 'The title field and the big Post Editing Area are fixed in place, but you can reposition all the other boxes using drag and drop. You can also minimize or expand them by clicking the title bar of each box. Use the Screen Options tab to unhide more boxes (Excerpt, Send Trackbacks, Custom Fields, Discussion, Slug, Author) or to choose a 1- or 2-column layout for this screen.' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'customize-display',
 			'title'   => __( 'Customizing This Display' ),
@@ -294,7 +294,7 @@ if ( 'post' === $post_type ) {
 		'<kbd>Alt + F10</kbd>'
 	) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'title-post-editor',
 			'title'   => __( 'Title and Post Editor' ),
@@ -302,7 +302,7 @@ if ( 'post' === $post_type ) {
 		)
 	);
 
-	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+	\get_current_screen()->set_help_sidebar(
 		'<p>' . sprintf(
 			/* translators: %s: URL to Press This bookmarklet. */
 			__( 'You can also create posts with the <a href="%s">Press This bookmarklet</a>.' ),
@@ -316,7 +316,7 @@ if ( 'post' === $post_type ) {
 	$about_pages = '<p>' . __( 'Pages are similar to posts in that they have a title, body text, and associated metadata, but they are different in that they are not part of the chronological blog stream, kind of like permanent posts. Pages are not categorized or tagged, but can have a hierarchy. You can nest pages under other pages by making one the &#8220;Parent&#8221; of the other, creating a group of pages.' ) . '</p>' .
 		'<p>' . __( 'Creating a Page is very similar to creating a Post, and the screens can be customized in the same way using drag and drop, the Screen Options tab, and expanding/collapsing boxes as you choose. This screen also has the distraction-free writing space, available in both the Visual and Code modes via the Fullscreen buttons. The Page editor mostly works the same as the Post editor, but there are some Page-specific features in the Page Attributes box.' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'about-pages',
 			'title'   => __( 'About Pages' ),
@@ -324,14 +324,14 @@ if ( 'post' === $post_type ) {
 		)
 	);
 
-	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+	\get_current_screen()->set_help_sidebar(
 		'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 			'<p>' . __( '<a href="https://wordpress.org/documentation/article/pages-add-new-screen/">Documentation on Adding New Pages</a>' ) . '</p>' .
 			'<p>' . __( '<a href="https://wordpress.org/documentation/article/pages-screen/">Documentation on Editing Pages</a>' ) . '</p>' .
 			'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 	);
 } elseif ( 'attachment' === $post_type ) {
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -343,7 +343,7 @@ if ( 'post' === $post_type ) {
 		)
 	);
 
-	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+	\get_current_screen()->set_help_sidebar(
 		'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 		'<p>' . __( '<a href="https://wordpress.org/documentation/article/edit-media/">Documentation on Edit Media</a>' ) . '</p>' .
 		'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -354,7 +354,7 @@ if ( 'post' === $post_type || 'page' === $post_type ) {
 	$inserting_media  = '<p>' . __( 'You can upload and insert media (images, audio, documents, etc.) by clicking the Add Media button. You can select from the images and files already uploaded to the Media Library, or upload new media to add to your page or post. To create an image gallery, select the images to add and click the &#8220;Create a new gallery&#8221; button.' ) . '</p>';
 	$inserting_media .= '<p>' . __( 'You can also embed media from many popular websites including Twitter, YouTube, Flickr and others by pasting the media URL on its own line into the content of your post/page. <a href="https://wordpress.org/documentation/article/embeds/">Learn more about embeds</a>.' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'inserting-media',
 			'title'   => __( 'Inserting Media' ),
@@ -383,7 +383,7 @@ if ( 'post' === $post_type ) {
 
 	$publish_box .= '</ul>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'publish-box',
 			'title'   => __( 'Publish Settings' ),
@@ -394,7 +394,7 @@ if ( 'post' === $post_type ) {
 	$discussion_settings  = '<p>' . __( '<strong>Send Trackbacks</strong> &mdash; Trackbacks are a way to notify legacy blog systems that you&#8217;ve linked to them. Enter the URL(s) you want to send trackbacks. If you link to other WordPress sites they&#8217;ll be notified automatically using pingbacks, and this field is unnecessary.' ) . '</p>';
 	$discussion_settings .= '<p>' . __( '<strong>Discussion</strong> &mdash; You can turn comments and pings on or off, and if there are comments on the post, you can see them here and moderate them.' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'discussion-settings',
 			'title'   => __( 'Discussion Settings' ),
@@ -406,7 +406,7 @@ if ( 'post' === $post_type ) {
 		'<p>' . __( '<strong>Template</strong> &mdash; Some themes have custom templates you can use for certain pages that might have additional features or custom layouts. If so, you&#8217;ll see them in this dropdown menu.' ) . '</p>' .
 		'<p>' . __( '<strong>Order</strong> &mdash; Pages are usually ordered alphabetically, but you can choose your own order by entering a number (1 for first, etc.) in this field.' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'page-attributes',
 			'title'   => __( 'Page Attributes' ),
@@ -520,7 +520,7 @@ do_action( 'edit_form_top', $post );
 ?>
 
 <div id="poststuff">
-<div id="post-body" class="metabox-holder columns-<?php echo ( 1 === WP_Admin_Screen_Functions::get_current_screen()->get_columns() ) ? '1' : '2'; ?>">
+<div id="post-body" class="metabox-holder columns-<?php echo ( 1 === \get_current_screen()->get_columns() ) ? '1' : '2'; ?>">
 <div id="post-body-content">
 
 <?php if ( WP_Post_Functions::post_type_supports( $post_type, 'title' ) ) { ?>

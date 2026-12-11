@@ -114,7 +114,7 @@ if ( $doaction ) {
 	}
 
 	if ( ! in_array( $doaction, array( 'approve', 'unapprove', 'spam', 'unspam', 'trash', 'delete' ), true ) ) {
-		$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
+		$screen = \get_current_screen()->id;
 
 		/** This action is documented in wp-admin/edit.php */
 		$redirect_to = apply_filters( "handle_bulk_actions-{$screen}", $redirect_to, $doaction, $comment_ids ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
@@ -202,7 +202,7 @@ if ( $post_id ) {
 
 WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -210,7 +210,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 				'<p>' . __( 'You can manage comments made on your site similar to the way you manage posts and other content. This screen is customizable in the same ways as other management screens, and you can act on comments using the on-hover action links or the bulk actions.' ) . '</p>',
 	)
 );
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'moderating-comments',
 		'title'   => __( 'Moderating Comments' ),
@@ -224,7 +224,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/comments-screen/">Documentation on Comments</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/understand-comment-spam/">Documentation on Comment Spam</a>' ) . '</p>' .
@@ -232,7 +232,7 @@ WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
+\get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter comments list' ),
 		'heading_pagination' => __( 'Comments list navigation' ),

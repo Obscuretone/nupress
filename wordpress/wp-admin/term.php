@@ -16,8 +16,8 @@ if ( empty( $_REQUEST['tag_ID'] ) ) {
 		$sendback = WP_Functions_Functions::add_query_arg( array( 'taxonomy' => $taxnow ), $sendback );
 	}
 
-	if ( 'post' !== WP_Admin_Screen_Functions::get_current_screen()->post_type ) {
-		$sendback = WP_Functions_Functions::add_query_arg( 'post_type', WP_Admin_Screen_Functions::get_current_screen()->post_type, $sendback );
+	if ( 'post' !== \get_current_screen()->post_type ) {
+		$sendback = WP_Functions_Functions::add_query_arg( 'post_type', \get_current_screen()->post_type, $sendback );
 	}
 
 	wp_redirect( WP_Formatting_Functions::sanitize_url( $sendback ) );
@@ -45,7 +45,7 @@ if ( ! in_array( $taxonomy, WP_Taxonomy_Functions::get_taxonomies( array( 'show_
 	);
 }
 
-$post_type = WP_Admin_Screen_Functions::get_current_screen()->post_type;
+$post_type = \get_current_screen()->post_type;
 
 // Default to the first object_type associated with the taxonomy if no post type was passed.
 if ( empty( $post_type ) ) {
@@ -63,7 +63,7 @@ if ( 'post' !== $post_type ) {
 	$submenu_file = "edit-tags.php?taxonomy=$taxonomy";
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
+\get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_pagination' => $tax->labels->items_list_navigation,
 		'heading_list'       => $tax->labels->items_list,

@@ -137,7 +137,7 @@ $parent_file = 'index.php';
 $updates_overview  = '<p>' . __( 'On this screen, you can update to the latest version of WordPress, as well as update your themes, plugins, and translations.' ) . '</p>';
 $updates_overview .= '<p>' . __( 'If an update is available, you&#8127;ll see a notification appear in the Toolbar and navigation menu.' ) . ' ' . __( 'Keeping your site updated is important for security. It also makes the internet a safer place for you and your readers.' ) . '</p>';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -152,7 +152,7 @@ if ( 'en_US' !== WP_L10n_Functions::get_locale() ) {
 	$updates_howto .= '<p>' . __( '<strong>Translations</strong> &mdash; Translation updates are selected for installation by default. Leave any translation updates unchecked if you want to install them later, then <strong>click the &#8220;Update Translations&#8221;</strong> button. Translation updates you leave unchecked will remain available until you select them.' ) . '</p>';
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'how-to-update',
 		'title'   => __( 'How to Update' ),
@@ -166,7 +166,7 @@ if ( ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admi
 	$help_tab_autoupdates  = '<p>' . __( 'Auto-updates can be enabled or disabled for WordPress major versions and for each individual theme or plugin. Themes or plugins with auto-updates enabled will display the estimated date of the next auto-update. Auto-updates depends on the WP-Cron task scheduling system.' ) . '</p>';
 	$help_tab_autoupdates .= '<p>' . __( 'Please note: Third-party themes and plugins, or custom code, may override WordPress scheduling.' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'plugins-themes-auto-updates',
 			'title'   => __( 'Auto-updates' ),
@@ -184,7 +184,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) || WP_Capabi
 
 	$rollback_help .= '<p>' . __( 'On systems with fewer resources, this may lead to server timeouts or resource limits being reached. If you encounter an issue during the update process, please create a support forum topic and reference <strong>Rollback</strong> in the issue title.' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'rollback-plugins-themes',
 			'title'   => __( 'Restore Plugin or Theme' ),
@@ -195,7 +195,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) || WP_Capabi
 	$help_sidebar_rollback = '<p>' . __( '<a href="https://developer.wordpress.org/advanced-administration/wordpress/common-errors/">Common Errors</a>' ) . '</p>';
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/dashboard-updates-screen/">Documentation on Updating WordPress</a>' ) . '</p>' .
 	$help_sidebar_autoupdates .

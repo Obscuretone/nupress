@@ -110,7 +110,7 @@ class Custom_Image_Header {
 	 * @since 3.0.0
 	 */
 	public function help() {
-		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'overview',
 				'title'   => __( 'Overview' ),
@@ -120,7 +120,7 @@ class Custom_Image_Header {
 			)
 		);
 
-		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'set-header-image',
 				'title'   => __( 'Header Image' ),
@@ -132,7 +132,7 @@ class Custom_Image_Header {
 			)
 		);
 
-		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'set-header-text',
 				'title'   => __( 'Header Text' ),
@@ -148,7 +148,7 @@ class Custom_Image_Header {
 			)
 		);
 
-		WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+		\get_current_screen()->set_help_sidebar(
 			'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 			'<p>' . __( '<a href="https://codex.wordpress.org/Appearance_Header_Screen">Documentation on Custom Header</a>' ) . '</p>' .
 			'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'

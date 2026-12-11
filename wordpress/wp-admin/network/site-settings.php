@@ -14,8 +14,8 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this site.' ) );
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab( WP_Admin_MS_Functions::get_site_screen_help_tab_args() );
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar( WP_Admin_MS_Functions::get_site_screen_help_sidebar_content() );
+\get_current_screen()->add_help_tab( WP_Admin_MS_Functions::get_site_screen_help_tab_args() );
+\get_current_screen()->set_help_sidebar( WP_Admin_MS_Functions::get_site_screen_help_sidebar_content() );
 
 $id = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : 0;
 

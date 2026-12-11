@@ -202,7 +202,7 @@ if ( $doaction ) {
 			}
 			break;
 		default:
-			$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
+			$screen = \get_current_screen()->id;
 
 			/**
 			 * Fires when a custom bulk action should be handled.
@@ -246,7 +246,7 @@ if ( 'wp_block' === $post_type ) {
 $title = $post_type_object->labels->name;
 
 if ( 'post' === $post_type ) {
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -254,7 +254,7 @@ if ( 'post' === $post_type ) {
 					'<p>' . __( 'This screen provides access to all of your posts. You can customize the display of this screen to suit your workflow.' ) . '</p>',
 		)
 	);
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'screen-content',
 			'title'   => __( 'Screen Content' ),
@@ -268,7 +268,7 @@ if ( 'post' === $post_type ) {
 					'</ul>',
 		)
 	);
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'action-links',
 			'title'   => __( 'Available Actions' ),
@@ -282,7 +282,7 @@ if ( 'post' === $post_type ) {
 					'</ul>',
 		)
 	);
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'bulk-actions',
 			'title'   => __( 'Bulk actions' ),
@@ -296,14 +296,14 @@ if ( 'post' === $post_type ) {
 		)
 	);
 
-	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+	\get_current_screen()->set_help_sidebar(
 		'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 		'<p>' . __( '<a href="https://wordpress.org/documentation/article/posts-screen/">Documentation on Managing Posts</a>' ) . '</p>' .
 		'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 	);
 
 } elseif ( 'page' === $post_type ) {
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -311,7 +311,7 @@ if ( 'post' === $post_type ) {
 					'<p>' . __( 'Pages are similar to posts in that they have a title, body text, and associated metadata, but they are different in that they are not part of the chronological blog stream, kind of like permanent posts. Pages are not categorized or tagged, but can have a hierarchy. You can nest pages under other pages by making one the &#8220;Parent&#8221; of the other, creating a group of pages.' ) . '</p>',
 		)
 	);
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'managing-pages',
 			'title'   => __( 'Managing Pages' ),
@@ -321,7 +321,7 @@ if ( 'post' === $post_type ) {
 		)
 	);
 
-	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+	\get_current_screen()->set_help_sidebar(
 		'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 		'<p>' . __( '<a href="https://wordpress.org/documentation/article/pages-screen/">Documentation on Managing Pages</a>' ) . '</p>' .
 		'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -329,7 +329,7 @@ if ( 'post' === $post_type ) {
 
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
+\get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => $post_type_object->labels->filter_items_list,
 		'heading_pagination' => $post_type_object->labels->items_list_navigation,

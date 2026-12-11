@@ -173,7 +173,7 @@ if ( 'grid' === $mode ) {
 		)
 	);
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -184,7 +184,7 @@ if ( 'grid' === $mode ) {
 		)
 	);
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'attachment-details',
 			'title'   => __( 'Attachment Details' ),
@@ -195,7 +195,7 @@ if ( 'grid' === $mode ) {
 		)
 	);
 
-	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+	\get_current_screen()->set_help_sidebar(
 		'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 		'<p>' . __( '<a href="https://wordpress.org/documentation/article/media-library-screen/">Documentation on Media Library</a>' ) . '</p>' .
 		'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
@@ -345,7 +345,7 @@ if ( $doaction ) {
 			$location = WP_Functions_Functions::add_query_arg( 'deleted', count( $post_ids ), $location );
 			break;
 		default:
-			$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
+			$screen = \get_current_screen()->id;
 
 			/** This action is documented in wp-admin/edit.php */
 			$location = apply_filters( "handle_bulk_actions-{$screen}", $location, $doaction, $post_ids ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
@@ -368,7 +368,7 @@ WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media' );
 
 WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -378,7 +378,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 				'<p>' . __( 'You can view your media in a simple visual grid or a list with columns. Switch between these views using the icons to the left above the media.' ) . '</p>',
 	)
 );
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'actions-links',
 		'title'   => __( 'Available Actions' ),
@@ -393,7 +393,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 				'</ul>',
 	)
 );
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'attaching-files',
 		'title'   => __( 'Attaching Files' ),
@@ -402,13 +402,13 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/media-library-screen/">Documentation on Media Library</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
+\get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter media items list' ),
 		'heading_pagination' => __( 'Media items list navigation' ),

@@ -2878,7 +2878,7 @@ class WP_Deprecated_Functions {
 		 */
 		if (
 			WP_Load_Functions::is_admin() &&
-			! WP_Admin_Screen_Functions::get_current_screen()->is_block_editor()
+			! \get_current_screen()->is_block_editor()
 		) {
 			return;
 		}

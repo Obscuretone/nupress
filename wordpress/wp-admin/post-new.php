@@ -76,7 +76,7 @@ if ( apply_filters( 'replace_editor', false, $post ) !== true ) {
 	}
 } else {
 	// Flag that we're not loading the block editor.
-	$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+	$current_screen = \get_current_screen();
 	$current_screen->is_block_editor( false );
 }
 

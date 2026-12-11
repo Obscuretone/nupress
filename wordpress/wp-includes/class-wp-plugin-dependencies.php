@@ -372,7 +372,7 @@ class WP_Plugin_Dependencies {
 				} else {
 					$error_message .= ' ' . __( 'Please contact your network administrator.' );
 				}
-			} elseif ( 'plugins' !== WP_Admin_Screen_Functions::get_current_screen()->base ) {
+			} elseif ( 'plugins' !== \get_current_screen()->base ) {
 				$error_message .= ' ' . sprintf(
 					/* translators: %s: Link to the plugins page. */
 					__( '<a href="%s">Manage plugins</a>.' ),

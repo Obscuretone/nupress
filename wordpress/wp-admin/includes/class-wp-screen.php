@@ -377,7 +377,7 @@ final class WP_Screen {
 
 		if ( isset( self::$_registry[ $id ] ) ) {
 			$screen = self::$_registry[ $id ];
-			if ( WP_Admin_Screen_Functions::get_current_screen() === $screen ) {
+			if ( \get_current_screen() === $screen ) {
 				return $screen;
 			}
 		} else {
@@ -1150,7 +1150,7 @@ final class WP_Screen {
 		<div class="metabox-prefs-container">
 		<?php
 
-		WP_Admin_Screen_Functions::meta_box_prefs( $this );
+		\meta_box_prefs( $this );
 
 		if ( 'dashboard' === $this->id && WP_Plugin_Functions::has_action( 'welcome_panel' ) && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			if ( isset( $_GET['welcome'] ) ) {
@@ -1353,7 +1353,7 @@ final class WP_Screen {
 	public function render_view_mode() {
 		global $mode;
 
-		$screen = WP_Admin_Screen_Functions::get_current_screen();
+		$screen = \get_current_screen();
 
 		// Currently only enabled for posts and comments lists.
 		if ( 'edit' !== $screen->base && 'edit-comments' !== $screen->base ) {

@@ -4401,7 +4401,7 @@ class WP_Media_Functions {
 			return false;
 		}
 
-		$screen = WP_Admin_Screen_Functions::get_current_screen();
+		$screen = \get_current_screen();
 
 		if ( ! $screen ) {
 			return false;
@@ -4552,7 +4552,7 @@ class WP_Media_Functions {
 		$settings = WP_Media_Functions::wp_get_media_library_upload_settings();
 
 		// wp_enqueue_media() can run on the front end, where there is no screen.
-		$screen = function_exists( 'get_current_screen' ) ? WP_Admin_Screen_Functions::get_current_screen() : null;
+		$screen = function_exists( 'get_current_screen' ) ? \get_current_screen() : null;
 
 		// The block editor configures the upload-media store itself; the pipeline waits for it.
 		$settings['isBlockEditor'] = $screen && $screen->is_block_editor();

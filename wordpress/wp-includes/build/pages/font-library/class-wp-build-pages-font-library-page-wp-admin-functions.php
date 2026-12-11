@@ -95,7 +95,7 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 		// Check all possible ways this page can be accessed:
 		// 1. Menu page via admin.php?page=font-library-wp-admin (plugin)
 		// 2. Direct file via font-library.php (Core) - screen ID will be 'font-library'
-		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$current_screen = \get_current_screen();
 		$is_our_page = (
 			( isset( $_GET['page'] ) && 'font-library-wp-admin' === $_GET['page'] ) || // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			( $current_screen && 'font-library' === $current_screen->id )

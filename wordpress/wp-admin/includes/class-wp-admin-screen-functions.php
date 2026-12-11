@@ -71,9 +71,7 @@ class WP_Admin_Screen_Functions {
 	}
 
 	/** @see meta_box_prefs() */
-	public static function meta_box_prefs( $screen ) {
-		global $wp_meta_boxes;
-
+	public static function meta_box_prefs( &$wp_meta_boxes, $screen ) {
 		if ( is_string( $screen ) ) {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
@@ -174,7 +172,7 @@ class WP_Admin_Screen_Functions {
 
 	/** @see add_screen_option() */
 	public static function add_screen_option( $option, $args = array() ) {
-		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$current_screen = \get_current_screen();
 
 		if ( ! $current_screen ) {
 			return;
@@ -184,9 +182,7 @@ class WP_Admin_Screen_Functions {
 	}
 
 	/** @see get_current_screen() */
-	public static function get_current_screen() {
-		global $current_screen;
-
+	public static function get_current_screen( &$current_screen ) {
 		if ( ! $current_screen instanceof WP_Screen ) {
 			return null;
 		}
@@ -243,7 +239,9 @@ class WP_Admin_Screen_Functions {
 		 * @param WP_Screen $screen
 		 */
 		function meta_box_prefs( $screen ) {
-			return WP_Admin_Screen_Functions::meta_box_prefs( $screen );
+			global $wp_meta_boxes;
+
+			return WP_Admin_Screen_Functions::meta_box_prefs( $wp_meta_boxes, $screen );
 		}
 
 		/**
@@ -291,7 +289,9 @@ class WP_Admin_Screen_Functions {
 		 * @return WP_Screen|null Current screen object or null when screen not defined.
 		 */
 		function get_current_screen() {
-			return WP_Admin_Screen_Functions::get_current_screen();
+			global $current_screen;
+
+			return WP_Admin_Screen_Functions::get_current_screen( $current_screen );
 		}
 
 		/**

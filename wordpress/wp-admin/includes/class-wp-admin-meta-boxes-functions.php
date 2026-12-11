@@ -793,7 +793,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		if ( 1 > $total ) {
 			echo '<p id="no-comments">' . __( 'No comments yet.' ) . '</p>';
 		} else {
-			$hidden = WP_Admin_Screen_Functions::get_hidden_meta_boxes( WP_Admin_Screen_Functions::get_current_screen() );
+			$hidden = WP_Admin_Screen_Functions::get_hidden_meta_boxes( \get_current_screen() );
 			if ( ! in_array( 'commentsdiv', $hidden, true ) ) {
 				?>
 			<script>jQuery(function(){commentsBox.get(<?php echo $total; ?>, 10);});</script>
@@ -931,7 +931,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			 */
 			do_action( 'page_attributes_misc_attributes', $post );
 			?>
-		<?php if ( 'page' === $post->post_type && WP_Admin_Screen_Functions::get_current_screen()->get_help_tabs() ) : ?>
+		<?php if ( 'page' === $post->post_type && \get_current_screen()->get_help_tabs() ) : ?>
 <p class="post-attributes-help-text"><?php _e( 'Need help? Use the Help tab above the screen title.' ); ?></p>
 			<?php
 		endif;

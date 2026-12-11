@@ -1008,7 +1008,7 @@ All at ###SITENAME###
 
 	/** @see _wp_privacy_settings_filter_draft_page_titles() */
 	public static function _wp_privacy_settings_filter_draft_page_titles( $title, $page ) {
-		if ( 'draft' === $page->post_status && 'privacy' === WP_Admin_Screen_Functions::get_current_screen()->id ) {
+		if ( 'draft' === $page->post_status && 'privacy' === \get_current_screen()->id ) {
 			/* translators: %s: Page title. */
 			$title = sprintf( __( '%s (Draft)' ), $title );
 		}

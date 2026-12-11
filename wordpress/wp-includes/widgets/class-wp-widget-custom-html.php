@@ -300,7 +300,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 	 * @since 4.9.0
 	 */
 	public static function add_help_text() {
-		$screen = WP_Admin_Screen_Functions::get_current_screen();
+		$screen = \get_current_screen();
 
 		$content  = '<p>';
 		$content .= __( 'Use the Custom HTML widget to add arbitrary HTML code to your widget areas.' );

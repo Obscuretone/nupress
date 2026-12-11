@@ -132,7 +132,7 @@ final class WP_Privacy_Policy_Content {
 	 * @since 4.9.6
 	 */
 	public static function policy_text_changed_notice() {
-		$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
+		$screen = \get_current_screen()->id;
 
 		if ( 'privacy' !== $screen ) {
 			return;
@@ -326,7 +326,7 @@ final class WP_Privacy_Policy_Content {
 			return;
 		}
 
-		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$current_screen = \get_current_screen();
 		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 		// If the privacy policy page has been deleted, reset the option and bail.
@@ -343,7 +343,7 @@ final class WP_Privacy_Policy_Content {
 		$url     = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'options-privacy.php?tab=policyguide' ) );
 		$label   = __( 'View Privacy Policy Guide.' );
 
-		if ( WP_Admin_Screen_Functions::get_current_screen()->is_block_editor() ) {
+		if ( \get_current_screen()->is_block_editor() ) {
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-notices' );
 			$action = array(
 				'url'   => $url,

@@ -45,7 +45,7 @@ $title       = _x( 'Editor', 'site editor title tag' );
 $parent_file = 'themes.php';
 
 // Flag that we're loading the block editor.
-$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+$current_screen = \get_current_screen();
 $current_screen->is_block_editor( true );
 
 // Default to is-fullscreen-mode to avoid jumps in the UI.

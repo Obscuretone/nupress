@@ -37,7 +37,7 @@ $parent_file = 'users.php';
 WP_Admin_Screen_Functions::add_screen_option( 'per_page' );
 
 // Contextual help - choose Help on the top right of admin panel to preview this.
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -46,7 +46,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'screen-content',
 		'title'   => __( 'Screen Content' ),
@@ -77,7 +77,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'edit_users' ) ) {
 
 $help .= '</ul>';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'action-links',
 		'title'   => __( 'Available Actions' ),
@@ -86,14 +86,14 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 );
 unset( $help );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/users-screen/">Documentation on Managing Users</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/roles-and-capabilities/">Descriptions of Roles and Capabilities</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
+\get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter users list' ),
 		'heading_pagination' => __( 'Users list navigation' ),
@@ -629,7 +629,7 @@ switch ( $wp_list_table->current_action() ) {
 		}
 
 		if ( $wp_list_table->current_action() && ! empty( $_REQUEST['users'] ) ) {
-			$screen   = WP_Admin_Screen_Functions::get_current_screen()->id;
+			$screen   = \get_current_screen()->id;
 			$sendback = WP_Functions_Functions::wp_get_referer();
 			$user_ids = array_map( 'intval', (array) $_REQUEST['users'] );
 

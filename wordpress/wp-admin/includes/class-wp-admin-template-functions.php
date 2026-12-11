@@ -390,7 +390,7 @@ class WP_Admin_Template_Functions {
 		global $wp_meta_boxes;
 
 		if ( empty( $screen ) ) {
-			$screen = WP_Admin_Screen_Functions::get_current_screen();
+			$screen = \get_current_screen();
 		} elseif ( is_string( $screen ) ) {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		} elseif ( is_array( $screen ) ) {
@@ -562,7 +562,7 @@ class WP_Admin_Template_Functions {
 		static $already_sorted = false;
 
 		if ( empty( $screen ) ) {
-			$screen = WP_Admin_Screen_Functions::get_current_screen();
+			$screen = \get_current_screen();
 		} elseif ( is_string( $screen ) ) {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
@@ -724,7 +724,7 @@ class WP_Admin_Template_Functions {
 		global $wp_meta_boxes;
 
 		if ( empty( $screen ) ) {
-			$screen = WP_Admin_Screen_Functions::get_current_screen();
+			$screen = \get_current_screen();
 		} elseif ( is_string( $screen ) ) {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		} elseif ( is_array( $screen ) ) {
@@ -1911,7 +1911,7 @@ class WP_Admin_Template_Functions {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'accordion' );
 
 		if ( empty( $screen ) ) {
-			$screen = WP_Admin_Screen_Functions::get_current_screen();
+			$screen = \get_current_screen();
 		} elseif ( is_string( $screen ) ) {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
@@ -2021,7 +2021,7 @@ class WP_Admin_Template_Functions {
 
 		$admin_body_class = preg_replace( '/[^a-z0-9_-]+/i', '-', $hook_suffix );
 
-		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$current_screen = \get_current_screen();
 
 		header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
 		WP_Admin_Template_Functions::_wp_admin_html_begin();

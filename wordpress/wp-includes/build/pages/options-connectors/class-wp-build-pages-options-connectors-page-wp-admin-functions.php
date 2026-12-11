@@ -95,7 +95,7 @@ class WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions {
 		// Check all possible ways this page can be accessed:
 		// 1. Menu page via admin.php?page=options-connectors-wp-admin (plugin)
 		// 2. Direct file via options-connectors.php (Core) - screen ID will be 'options-connectors'
-		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
+		$current_screen = \get_current_screen();
 		$is_our_page = (
 			( isset( $_GET['page'] ) && 'options-connectors-wp-admin' === $_GET['page'] ) || // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			( $current_screen && 'options-connectors' === $current_screen->id )

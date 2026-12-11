@@ -62,7 +62,7 @@ WP_Admin_Screen_Functions::add_screen_option(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
+\get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_pagination' => $tax->labels->items_list_navigation,
 		'heading_list'       => $tax->labels->items_list,
@@ -200,7 +200,7 @@ switch ( $wp_list_table->current_action() ) {
 		}
 		check_admin_referer( 'bulk-tags' );
 
-		$screen = WP_Admin_Screen_Functions::get_current_screen()->id;
+		$screen = \get_current_screen()->id;
 		$tags   = (array) $_REQUEST['delete_tags'];
 
 		/** This action is documented in wp-admin/edit.php */
@@ -265,7 +265,7 @@ if ( 'category' === $taxonomy || 'link_category' === $taxonomy || 'post_tag' ===
 		$help .= '<p>' . __( 'What&#8217;s the difference between categories and tags? Normally, tags are ad-hoc keywords that identify important information in your post (names, subjects, etc) that may or may not recur in other posts, while categories are pre-determined sections. If you think of your site like a book, the categories are like the Table of Contents and the tags are like the terms in the index.' ) . '</p>';
 	}
 
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'overview',
 			'title'   => __( 'Overview' ),
@@ -293,7 +293,7 @@ if ( 'category' === $taxonomy || 'link_category' === $taxonomy || 'post_tag' ===
 		'</ul>' .
 		'<p>' . __( 'You can change the display of this screen using the Screen Options tab to set how many items are displayed per screen and to display/hide columns in the table.' ) . '</p>';
 
-		WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'adding-terms',
 				'title'   => 'category' === $taxonomy ? __( 'Adding Categories' ) : __( 'Adding Tags' ),
@@ -314,7 +314,7 @@ if ( 'category' === $taxonomy || 'link_category' === $taxonomy || 'post_tag' ===
 
 	$help .= '<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>';
 
-	WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar( $help );
+	\get_current_screen()->set_help_sidebar( $help );
 
 	unset( $help );
 }

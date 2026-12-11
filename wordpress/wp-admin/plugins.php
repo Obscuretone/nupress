@@ -545,7 +545,7 @@ if ( $action ) {
 			if ( isset( $_POST['checked'] ) ) {
 				check_admin_referer( 'bulk-plugins' );
 
-				$screen   = WP_Admin_Screen_Functions::get_current_screen()->id;
+				$screen   = \get_current_screen()->id;
 				$sendback = WP_Functions_Functions::wp_get_referer();
 				$plugins  = isset( $_POST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] ) : array();
 
@@ -565,7 +565,7 @@ WP_General_Template_Functions::add_thickbox();
 
 WP_Admin_Screen_Functions::add_screen_option( 'per_page', array( 'default' => 999 ) );
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -579,7 +579,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 				) . '</p>',
 	)
 );
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'compatibility-problems',
 		'title'   => __( 'Troubleshooting' ),
@@ -596,7 +596,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 $help_sidebar_autoupdates = '';
 
 if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'plugins-themes-auto-updates',
 			'title'   => __( 'Auto-updates' ),
@@ -611,7 +611,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) && WP_Admin
 }
 
 if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
-	WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+	\get_current_screen()->add_help_tab(
 		array(
 			'id'      => 'plugins-dependencies',
 			'title'   => __( 'Dependencies' ),
@@ -623,14 +623,14 @@ if ( WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 	);
 }
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/manage-plugins/">Documentation on Managing Plugins</a>' ) . '</p>' .
 	$help_sidebar_autoupdates .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_screen_reader_content(
+\get_current_screen()->set_screen_reader_content(
 	array(
 		'heading_views'      => __( 'Filter plugins list' ),
 		'heading_pagination' => __( 'Plugins list navigation' ),

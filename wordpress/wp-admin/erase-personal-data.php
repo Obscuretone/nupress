@@ -17,7 +17,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'erase_others_personal_data'
 $title = __( 'Erase Personal Data' );
 
 // Contextual help - choose Help on the top right of admin panel to preview this.
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'overview',
 		'title'   => __( 'Overview' ),
@@ -29,7 +29,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'default-data',
 		'title'   => __( 'Default Data' ),
@@ -49,7 +49,7 @@ $privacy_policy_guide = '<p>' . sprintf(
 	WP_Link_Template_Functions::admin_url( 'options-privacy.php?tab=policyguide' )
 ) . '</p>';
 
-WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
+\get_current_screen()->add_help_tab(
 	array(
 		'id'      => 'plugin-data',
 		'title'   => __( 'Plugin Data' ),
@@ -60,7 +60,7 @@ WP_Admin_Screen_Functions::get_current_screen()->add_help_tab(
 	)
 );
 
-WP_Admin_Screen_Functions::get_current_screen()->set_help_sidebar(
+\get_current_screen()->set_help_sidebar(
 	'<p><strong>' . __( 'For more information:' ) . '</strong></p>' .
 	'<p>' . __( '<a href="https://wordpress.org/documentation/article/tools-erase-personal-data-screen/">Documentation on Erase Personal Data</a>' ) . '</p>' .
 	'<p>' . __( '<a href="https://wordpress.org/support/forums/">Support forums</a>' ) . '</p>'
