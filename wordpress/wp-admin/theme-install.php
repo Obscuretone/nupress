@@ -16,7 +16,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
 }
 
-if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+if ( WP_Load_Functions::is_multisite() && ! \is_network_admin() ) {
 	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'theme-install.php' ) );
 	exit;
 }
@@ -25,7 +25,7 @@ if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin(
 $title       = __( 'Add Themes' );
 $parent_file = 'themes.php';
 
-if ( ! WP_Load_Functions::is_network_admin() ) {
+if ( ! \is_network_admin() ) {
 	$submenu_file = 'theme-install.php';
 }
 

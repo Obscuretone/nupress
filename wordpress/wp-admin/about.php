@@ -281,7 +281,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			printf(
 				'<a href="%1$s">%2$s</a>',
 				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url() ),
-				WP_Load_Functions::is_blog_admin() ? __( 'Go to Dashboard &rarr; Home' ) : __( 'Go to Dashboard' )
+				\is_blog_admin() ? __( 'Go to Dashboard &rarr; Home' ) : __( 'Go to Dashboard' )
 			);
 			?>
 		</div>

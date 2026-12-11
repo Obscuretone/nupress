@@ -249,7 +249,7 @@ class WP_Site_Health {
 	 * @since 5.2.0
 	 */
 	public function check_wp_version_check_exists() {
-		if ( ! WP_Load_Functions::is_admin() || ! is_user_logged_in() || ! WP_Capabilities_Functions::current_user_can( 'update_core' ) || ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['health-check-test-wp_version_check'] ) ) {
+		if ( ! \is_admin() || ! is_user_logged_in() || ! WP_Capabilities_Functions::current_user_can( 'update_core' ) || ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['health-check-test-wp_version_check'] ) ) {
 			return;
 		}
 
@@ -1514,7 +1514,7 @@ class WP_Site_Health {
 			$result['label']  = __( 'Your website does not use HTTPS' );
 
 			if ( WP_HTTPS_Detection_Functions::wp_is_site_url_using_https() ) {
-				if ( WP_Load_Functions::is_ssl() ) {
+				if ( \is_ssl() ) {
 					$result['description'] = sprintf(
 						'<p>%s</p>',
 						sprintf(
@@ -1534,7 +1534,7 @@ class WP_Site_Health {
 					);
 				}
 			} else {
-				if ( WP_Load_Functions::is_ssl() ) {
+				if ( \is_ssl() ) {
 					$result['description'] = sprintf(
 						'<p>%s</p>',
 						sprintf(
@@ -2599,7 +2599,7 @@ class WP_Site_Health {
 			),
 		);
 
-		if ( WP_Load_Functions::wp_using_ext_object_cache() ) {
+		if ( \wp_using_ext_object_cache() ) {
 			return $result;
 		}
 
@@ -2974,7 +2974,7 @@ class WP_Site_Health {
 		);
 
 		// Conditionally include Authorization header test if the site isn't protected by Basic Auth.
-		if ( ! WP_Load_Functions::wp_is_site_protected_by_basic_auth() ) {
+		if ( ! \wp_is_site_protected_by_basic_auth() ) {
 			$tests['async']['authorization_header'] = array(
 				'label'     => __( 'Authorization header' ),
 				'test'      => WP_REST_Api_Functions::rest_url( 'wp-site-health/v1/tests/authorization-header' ),

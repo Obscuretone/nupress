@@ -668,7 +668,7 @@ final class WP_Customize_Manager {
 			$this->_changeset_uuid = $changeset_uuid;
 		}
 
-		if ( WP_Load_Functions::is_admin() && 'customize.php' === $pagenow ) {
+		if ( \is_admin() && 'customize.php' === $pagenow ) {
 			$this->set_changeset_lock( $this->changeset_post_id() );
 		}
 	}
@@ -968,7 +968,7 @@ final class WP_Customize_Manager {
 			}
 		}
 
-		if ( $this->is_preview() && ! WP_Load_Functions::is_admin() ) {
+		if ( $this->is_preview() && ! \is_admin() ) {
 			$this->customize_preview_init();
 		}
 	}
@@ -988,7 +988,7 @@ final class WP_Customize_Manager {
 	public function wp_redirect_status( $status ) {
 		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '4.7.0' );
 
-		if ( $this->is_preview() && ! WP_Load_Functions::is_admin() ) {
+		if ( $this->is_preview() && ! \is_admin() ) {
 			return 200;
 		}
 
@@ -4664,7 +4664,7 @@ final class WP_Customize_Manager {
 	public function get_allowed_urls() {
 		$allowed_urls = array( WP_Link_Template_Functions::home_url( '/' ) );
 
-		if ( WP_Load_Functions::is_ssl() && ! $this->is_cross_domain() ) {
+		if ( \is_ssl() && ! $this->is_cross_domain() ) {
 			$allowed_urls[] = WP_Link_Template_Functions::home_url( '/', 'https' );
 		}
 

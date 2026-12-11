@@ -105,7 +105,7 @@ class WP_Site_Health_Auto_Updates {
 	 *                    or null if the test passed.
 	 */
 	public function test_wp_version_check_attached() {
-		if ( ( ! WP_Load_Functions::is_multisite() || WP_Functions_Functions::is_main_site() && WP_Load_Functions::is_network_admin() )
+		if ( ( ! WP_Load_Functions::is_multisite() || WP_Functions_Functions::is_main_site() && \is_network_admin() )
 			&& ! \has_filter( 'wp_version_check', 'wp_version_check' )
 		) {
 			return array(

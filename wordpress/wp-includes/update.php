@@ -252,7 +252,7 @@ function _wp_delete_all_temp_backups() {
 	return WP_Update_Functions::_wp_delete_all_temp_backups( $wp_filesystem );
 }
 
-if ( ( ! WP_Functions_Functions::is_main_site() && ! WP_Load_Functions::is_network_admin() ) || WP_Load_Functions::wp_doing_ajax() ) {
+if ( ( ! WP_Functions_Functions::is_main_site() && ! \is_network_admin() ) || WP_Load_Functions::wp_doing_ajax() ) {
 	return;
 }
 

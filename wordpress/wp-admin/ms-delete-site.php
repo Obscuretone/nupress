@@ -19,7 +19,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'delete_site' ) ) {
 
 if ( isset( $_GET['h'] ) && '' !== $_GET['h'] && false !== \get_option( 'delete_blog_hash' ) ) {
 	if ( hash_equals( \get_option( 'delete_blog_hash' ), $_GET['h'] ) ) {
-		WP_Admin_MS_Functions::wpmu_delete_blog( WP_Load_Functions::get_current_blog_id() );
+		WP_Admin_MS_Functions::wpmu_delete_blog( \get_current_blog_id() );
 		\wp_die(
 			sprintf(
 				/* translators: %s: Network title. */

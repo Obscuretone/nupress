@@ -551,7 +551,7 @@ class WP_Nav_Menu_Functions {
 		$items = WP_Post_Functions::get_posts( $args );
 		$items = array_map( 'wp_setup_nav_menu_item', $items );
 
-		if ( ! WP_Load_Functions::is_admin() ) { // Remove invalid items only on front end.
+		if ( ! \is_admin() ) { // Remove invalid items only on front end.
 			$items = array_filter( $items, '_is_valid_nav_menu_item' );
 		}
 

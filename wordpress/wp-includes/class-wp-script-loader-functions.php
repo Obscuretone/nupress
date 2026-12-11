@@ -1206,7 +1206,7 @@ class WP_Script_Loader_Functions {
 
 		$scripts->add( 'wp-api', "/wp-includes/js/wp-api$suffix.js", array( 'jquery', 'backbone', 'underscore', 'wp-api-request' ), false, 1 );
 
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			$scripts->add( 'admin-tags', "/wp-admin/js/tags$suffix.js", array( 'jquery', 'wp-ajax-response' ), false, 1 );
 			$scripts->set_translations( 'admin-tags' );
 
@@ -1703,7 +1703,7 @@ class WP_Script_Loader_Functions {
 			'autosaveL10n',
 			array(
 				'autosaveInterval' => AUTOSAVE_INTERVAL,
-				'blog_id'          => WP_Load_Functions::get_current_blog_id(),
+				'blog_id'          => \get_current_blog_id(),
 			)
 		);
 
@@ -2443,7 +2443,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see wp_common_block_scripts_and_styles() */
 	public static function wp_common_block_scripts_and_styles() {
-		if ( WP_Load_Functions::is_admin() && ! \wp_should_load_block_editor_scripts_and_styles() ) {
+		if ( \is_admin() && ! \wp_should_load_block_editor_scripts_and_styles() ) {
 			return;
 		}
 
@@ -2596,7 +2596,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see wp_should_load_separate_core_block_assets() */
 	public static function wp_should_load_separate_core_block_assets() {
-		if ( WP_Load_Functions::is_admin() || \is_feed() || \wp_is_rest_endpoint() ) {
+		if ( \is_admin() || \is_feed() || \wp_is_rest_endpoint() ) {
 			return false;
 		}
 
@@ -2616,7 +2616,7 @@ class WP_Script_Loader_Functions {
 
 	/** @see wp_should_load_block_assets_on_demand() */
 	public static function wp_should_load_block_assets_on_demand() {
-		if ( WP_Load_Functions::is_admin() || \is_feed() || \wp_is_rest_endpoint() ) {
+		if ( \is_admin() || \is_feed() || \wp_is_rest_endpoint() ) {
 			return false;
 		}
 
@@ -2659,7 +2659,7 @@ class WP_Script_Loader_Functions {
 			return;
 		}
 
-		$load_editor_scripts_and_styles = WP_Load_Functions::is_admin() && \wp_should_load_block_editor_scripts_and_styles();
+		$load_editor_scripts_and_styles = \is_admin() && \wp_should_load_block_editor_scripts_and_styles();
 
 		$block_registry = WP_Block_Type_Registry::get_instance();
 
@@ -3102,7 +3102,7 @@ class WP_Script_Loader_Functions {
 	/** @see wp_enqueue_command_palette_assets() */
 	public static function wp_enqueue_command_palette_assets( &$menu, &$submenu ) {
 		$command_palette_settings = array(
-			'is_network_admin' => WP_Load_Functions::is_network_admin(),
+			'is_network_admin' => \is_network_admin(),
 		);
 
 		/**

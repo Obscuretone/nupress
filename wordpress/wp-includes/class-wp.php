@@ -360,7 +360,7 @@ class WP {
 		}
 
 		// Don't allow non-publicly queryable taxonomies to be queried from the front end.
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			foreach ( \get_taxonomies( array( 'publicly_queryable' => false ), 'objects' ) as $taxonomy => $t ) {
 				/*
 				 * Disallow when set to the 'taxonomy' query var.
@@ -857,7 +857,7 @@ class WP {
 	protected function redirect_random_search(): void {
 		global $wp_rewrite;
 
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			return;
 		}
 
@@ -1005,7 +1005,7 @@ class WP {
 
 		// Never 404 here for the admin, robots, favicon, or sitemaps.
 		// Sitemap routes send their own status in WP_Sitemaps::render_sitemaps().
-		if ( WP_Load_Functions::is_admin() || \is_robots() || \is_favicon() || \is_sitemap() ) {
+		if ( \is_admin() || \is_robots() || \is_favicon() || \is_sitemap() ) {
 			$set_404 = false;
 
 			// If posts were found, check for paged content.

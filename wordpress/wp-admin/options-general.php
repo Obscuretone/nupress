@@ -85,7 +85,7 @@ if ( isset( $_GET['admin_email_updated'] ) ) {
 
 $pending_admin_email_cancel_request_link = sprintf(
 	' <a href="%1$s">%2$s</a>',
-	WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'options.php?dismiss=new_admin_email' ), 'dismiss-' . WP_Load_Functions::get_current_blog_id() . '-new_admin_email' ) ),
+	WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'options.php?dismiss=new_admin_email' ), 'dismiss-' . \get_current_blog_id() . '-new_admin_email' ) ),
 	_x( 'Cancel request', 'admin email change' )
 );
 

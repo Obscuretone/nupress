@@ -58,7 +58,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'edit_users' ) && ! IS_PROFILE
 	$submenu_file = 'profile.php';
 }
 
-if ( WP_Capabilities_Functions::current_user_can( 'edit_users' ) && ! WP_Load_Functions::is_user_admin() ) {
+if ( WP_Capabilities_Functions::current_user_can( 'edit_users' ) && ! \is_user_admin() ) {
 	$parent_file = 'users.php';
 } else {
 	$parent_file = 'profile.php';
@@ -183,7 +183,7 @@ switch ( $action ) {
 		$errors = \edit_user( $user_id );
 
 		// Grant or revoke super admin status if requested.
-		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::is_network_admin()
+		if ( WP_Load_Functions::is_multisite() && \is_network_admin()
 			&& ! IS_PROFILE_PAGE && WP_Capabilities_Functions::current_user_can( 'manage_network_options' )
 			&& ! isset( $super_admins ) && empty( $_POST['super_admin'] ) === WP_Capabilities_Functions::is_super_admin( $user_id )
 		) {
@@ -475,7 +475,7 @@ switch ( $action ) {
 						<td><input type="text" name="user_login" id="user_login" aria-describedby="user-login-description" value="<?php echo WP_Formatting_Functions::esc_attr( $profile_user->user_login ); ?>" readonly="readonly" class="regular-text ltr" /> <span class="description" id="user-login-description"><?php _e( 'Usernames cannot be changed.' ); ?></span></td>
 					</tr>
 
-					<?php if ( ! IS_PROFILE_PAGE && ! WP_Load_Functions::is_network_admin() && WP_Capabilities_Functions::current_user_can( 'promote_user', $profile_user->ID ) ) : ?>
+					<?php if ( ! IS_PROFILE_PAGE && ! \is_network_admin() && WP_Capabilities_Functions::current_user_can( 'promote_user', $profile_user->ID ) ) : ?>
 						<tr class="user-role-wrap">
 							<th><label for="role"><?php _e( 'Role' ); ?></label></th>
 							<td>
@@ -500,7 +500,7 @@ switch ( $action ) {
 						</tr>
 					<?php endif; // End if ! IS_PROFILE_PAGE. ?>
 
-					<?php if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::is_network_admin() && ! IS_PROFILE_PAGE && ! isset( $super_admins ) ) : ?>
+					<?php if ( WP_Load_Functions::is_multisite() && \is_network_admin() && ! IS_PROFILE_PAGE && ! isset( $super_admins ) ) : ?>
 						<tr class="user-super-admin-wrap">
 							<th><?php _e( 'Super Admin' ); ?></th>
 							<td>
@@ -859,7 +859,7 @@ switch ( $action ) {
 								endif;
 								?>
 
-								<?php if ( ! WP_Load_Functions::wp_is_site_protected_by_basic_auth( 'front' ) ) : ?>
+								<?php if ( ! \wp_is_site_protected_by_basic_auth( 'front' ) ) : ?>
 									<div class="create-application-password form-wrap">
 										<div class="form-field">
 											<label for="new_application_password_name"><?php _e( 'New Application Password Name' ); ?></label>

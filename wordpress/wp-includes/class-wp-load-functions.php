@@ -7,8 +7,8 @@
 
 class WP_Load_Functions {
 	/** @see wp_get_server_protocol() */
-	public static function wp_get_server_protocol() {
-		$protocol = $_SERVER['SERVER_PROTOCOL'] ?? '';
+	public static function wp_get_server_protocol( &$request_server ) {
+		$protocol = $request_server['SERVER_PROTOCOL'] ?? '';
 
 		if ( ! in_array( $protocol, array( 'HTTP/1.1', 'HTTP/2', 'HTTP/2.0', 'HTTP/3' ), true ) ) {
 			$protocol = 'HTTP/1.0';
@@ -18,83 +18,81 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_fix_server_vars() */
-	public static function wp_fix_server_vars() {
-		global $PHP_SELF;
-
+	public static function wp_fix_server_vars( &$PHP_SELF, &$request_server ) {
 		$default_server_values = array(
 			'SERVER_SOFTWARE' => '',
 			'REQUEST_URI'     => '',
 		);
 
-		$_SERVER = array_merge( $default_server_values, $_SERVER );
+		$request_server = array_merge( $default_server_values, $request_server );
 
 		// Fix for IIS when running with PHP ISAPI.
-		if ( empty( $_SERVER['REQUEST_URI'] )
-			|| ( 'cgi-fcgi' !== PHP_SAPI && preg_match( '/^Microsoft-IIS\//', $_SERVER['SERVER_SOFTWARE'] ) )
+		if ( empty( $request_server['REQUEST_URI'] )
+			|| ( 'cgi-fcgi' !== PHP_SAPI && preg_match( '/^Microsoft-IIS\//', $request_server['SERVER_SOFTWARE'] ) )
 		) {
 
-			if ( isset( $_SERVER['HTTP_X_ORIGINAL_URL'] ) ) {
+			if ( isset( $request_server['HTTP_X_ORIGINAL_URL'] ) ) {
 				// IIS Mod-Rewrite.
-				$_SERVER['REQUEST_URI'] = $_SERVER['HTTP_X_ORIGINAL_URL'];
-			} elseif ( isset( $_SERVER['HTTP_X_REWRITE_URL'] ) ) {
+				$request_server['REQUEST_URI'] = $request_server['HTTP_X_ORIGINAL_URL'];
+			} elseif ( isset( $request_server['HTTP_X_REWRITE_URL'] ) ) {
 				// IIS Isapi_Rewrite.
-				$_SERVER['REQUEST_URI'] = $_SERVER['HTTP_X_REWRITE_URL'];
+				$request_server['REQUEST_URI'] = $request_server['HTTP_X_REWRITE_URL'];
 			} else {
 				// Use ORIG_PATH_INFO if there is no PATH_INFO.
-				if ( ! isset( $_SERVER['PATH_INFO'] ) && isset( $_SERVER['ORIG_PATH_INFO'] ) ) {
-					$_SERVER['PATH_INFO'] = $_SERVER['ORIG_PATH_INFO'];
+				if ( ! isset( $request_server['PATH_INFO'] ) && isset( $request_server['ORIG_PATH_INFO'] ) ) {
+					$request_server['PATH_INFO'] = $request_server['ORIG_PATH_INFO'];
 				}
 
 				// Some IIS + PHP configurations put the script-name in the path-info (no need to append it twice).
-				if ( isset( $_SERVER['PATH_INFO'] ) ) {
-					if ( $_SERVER['PATH_INFO'] === $_SERVER['SCRIPT_NAME'] ) {
-						$_SERVER['REQUEST_URI'] = $_SERVER['PATH_INFO'];
+				if ( isset( $request_server['PATH_INFO'] ) ) {
+					if ( $request_server['PATH_INFO'] === $request_server['SCRIPT_NAME'] ) {
+						$request_server['REQUEST_URI'] = $request_server['PATH_INFO'];
 					} else {
-						$_SERVER['REQUEST_URI'] = $_SERVER['SCRIPT_NAME'] . $_SERVER['PATH_INFO'];
+						$request_server['REQUEST_URI'] = $request_server['SCRIPT_NAME'] . $request_server['PATH_INFO'];
 					}
 				}
 
 				// Append the query string if it exists and isn't null.
-				if ( ! empty( $_SERVER['QUERY_STRING'] ) ) {
-					$_SERVER['REQUEST_URI'] .= '?' . $_SERVER['QUERY_STRING'];
+				if ( ! empty( $request_server['QUERY_STRING'] ) ) {
+					$request_server['REQUEST_URI'] .= '?' . $request_server['QUERY_STRING'];
 				}
 			}
 		}
 
 		// Fix for PHP as CGI hosts that set SCRIPT_FILENAME to something ending in php.cgi for all requests.
-		if ( isset( $_SERVER['SCRIPT_FILENAME'] ) && str_ends_with( $_SERVER['SCRIPT_FILENAME'], 'php.cgi' ) ) {
-			$_SERVER['SCRIPT_FILENAME'] = $_SERVER['PATH_TRANSLATED'];
+		if ( isset( $request_server['SCRIPT_FILENAME'] ) && str_ends_with( $request_server['SCRIPT_FILENAME'], 'php.cgi' ) ) {
+			$request_server['SCRIPT_FILENAME'] = $request_server['PATH_TRANSLATED'];
 		}
 
 		// Fix for Dreamhost and other PHP as CGI hosts.
-		if ( isset( $_SERVER['SCRIPT_NAME'] ) && str_contains( $_SERVER['SCRIPT_NAME'], 'php.cgi' ) ) {
-			unset( $_SERVER['PATH_INFO'] );
+		if ( isset( $request_server['SCRIPT_NAME'] ) && str_contains( $request_server['SCRIPT_NAME'], 'php.cgi' ) ) {
+			unset( $request_server['PATH_INFO'] );
 		}
 
 		// Fix empty PHP_SELF.
-		$PHP_SELF = $_SERVER['PHP_SELF'];
+		$PHP_SELF = $request_server['PHP_SELF'];
 		if ( empty( $PHP_SELF ) ) {
-			$_SERVER['PHP_SELF'] = preg_replace( '/(\?.*)?$/', '', $_SERVER['REQUEST_URI'] );
-			$PHP_SELF            = $_SERVER['PHP_SELF'];
+			$request_server['PHP_SELF'] = preg_replace( '/(\?.*)?$/', '', $request_server['REQUEST_URI'] );
+			$PHP_SELF            = $request_server['PHP_SELF'];
 		}
 
-		WP_Load_Functions::wp_populate_basic_auth_from_authorization_header();
+		WP_Load_Functions::wp_populate_basic_auth_from_authorization_header( $request_server );
 	}
 
 	/** @see wp_populate_basic_auth_from_authorization_header() */
-	public static function wp_populate_basic_auth_from_authorization_header() {
+	public static function wp_populate_basic_auth_from_authorization_header( &$request_server ) {
 		// If we don't have anything to pull from, return early.
-		if ( ! isset( $_SERVER['HTTP_AUTHORIZATION'] ) && ! isset( $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ) ) {
+		if ( ! isset( $request_server['HTTP_AUTHORIZATION'] ) && ! isset( $request_server['REDIRECT_HTTP_AUTHORIZATION'] ) ) {
 			return;
 		}
 
 		// If either PHP_AUTH key is already set, do nothing.
-		if ( isset( $_SERVER['PHP_AUTH_USER'] ) || isset( $_SERVER['PHP_AUTH_PW'] ) ) {
+		if ( isset( $request_server['PHP_AUTH_USER'] ) || isset( $request_server['PHP_AUTH_PW'] ) ) {
 			return;
 		}
 
 		// From our prior conditional, one of these must be set.
-		$header = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+		$header = $request_server['HTTP_AUTHORIZATION'] ?? $request_server['REDIRECT_HTTP_AUTHORIZATION'];
 
 		// Test to make sure the pattern matches expected.
 		if ( ! preg_match( '%^Basic [a-z\d/+]*={0,2}$%i', $header ) ) {
@@ -113,8 +111,8 @@ class WP_Load_Functions {
 		list( $user, $pass ) = explode( ':', $userpass, 2 );
 
 		// Now shove them in the proper keys where we're expecting later on.
-		$_SERVER['PHP_AUTH_USER'] = $user;
-		$_SERVER['PHP_AUTH_PW']   = $pass;
+		$request_server['PHP_AUTH_USER'] = $user;
+		$request_server['PHP_AUTH_PW']   = $pass;
 	}
 
 	/** @see wp_get_environment_type() */
@@ -170,7 +168,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_get_development_mode() */
-	public static function wp_get_development_mode() {
+	public static function wp_get_development_mode( &$wp_dependency__wp_tests_development_mode ) {
 		static $current_mode = null;
 
 		if ( ! defined( 'WP_RUN_CORE_TESTS' ) && null !== $current_mode ) {
@@ -180,8 +178,8 @@ class WP_Load_Functions {
 		$development_mode = WP_DEVELOPMENT_MODE;
 
 		// Exclusively for core tests, rely on the `$_wp_tests_development_mode` global.
-		if ( defined( 'WP_RUN_CORE_TESTS' ) && isset( $GLOBALS['_wp_tests_development_mode'] ) ) {
-			$development_mode = $GLOBALS['_wp_tests_development_mode'];
+		if ( defined( 'WP_RUN_CORE_TESTS' ) && isset( $wp_dependency__wp_tests_development_mode ) ) {
+			$development_mode = $wp_dependency__wp_tests_development_mode;
 		}
 
 		$valid_modes = array(
@@ -203,7 +201,7 @@ class WP_Load_Functions {
 
 	/** @see wp_is_development_mode() */
 	public static function wp_is_development_mode( $mode ) {
-		$current_mode = WP_Load_Functions::wp_get_development_mode();
+		$current_mode = \wp_get_development_mode();
 		if ( empty( $current_mode ) ) {
 			return false;
 		}
@@ -218,31 +216,27 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_favicon_request() */
-	public static function wp_favicon_request() {
-		if ( '/favicon.ico' === $_SERVER['REQUEST_URI'] ) {
+	public static function wp_favicon_request( &$request_server ) {
+		if ( '/favicon.ico' === $request_server['REQUEST_URI'] ) {
 			header( 'Content-Type: image/vnd.microsoft.icon' );
 			exit;
 		}
 	}
 
 	/** @see timer_float() */
-	public static function timer_float() {
-		return microtime( true ) - $_SERVER['REQUEST_TIME_FLOAT'];
+	public static function timer_float( &$request_server ) {
+		return microtime( true ) - $request_server['REQUEST_TIME_FLOAT'];
 	}
 
 	/** @see timer_start() */
-	public static function timer_start() {
-		global $timestart;
-
+	public static function timer_start( &$timestart ) {
 		$timestart = microtime( true );
 
 		return true;
 	}
 
 	/** @see timer_stop() */
-	public static function timer_stop( $display = 0, $precision = 3 ) {
-		global $timestart, $timeend;
-
+	public static function timer_stop( &$timestart, &$timeend, $display = 0, $precision = 3 ) {
 		$timeend   = microtime( true );
 		$timetotal = $timeend - $timestart;
 
@@ -326,7 +320,7 @@ class WP_Load_Functions {
 		 */
 		if ( defined( 'XMLRPC_REQUEST' ) || defined( 'REST_REQUEST' ) || defined( 'MS_FILES_REQUEST' )
 			|| ( defined( 'WP_INSTALLING' ) && WP_INSTALLING )
-			|| WP_Load_Functions::wp_doing_ajax() || WP_Load_Functions::wp_is_json_request()
+			|| WP_Load_Functions::wp_doing_ajax() || \wp_is_json_request()
 		) {
 			ini_set( 'display_errors', 0 );
 		}
@@ -370,9 +364,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_set_wpdb_vars() */
-	public static function wp_set_wpdb_vars() {
-		global $wpdb, $table_prefix;
-
+	public static function wp_set_wpdb_vars( &$wpdb, &$table_prefix, &$wp_textdomain_registry, &$wp_locale ) {
 		if ( ! empty( $wpdb->error ) ) {
 			\dead_db();
 		}
@@ -418,7 +410,7 @@ class WP_Load_Functions {
 		$prefix = $wpdb->set_prefix( $table_prefix );
 
 		if ( WP_Load_Functions::is_wp_error( $prefix ) ) {
-			WP_Load_Functions::wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early( $wp_textdomain_registry, $wp_locale );
 			\wp_die(
 				sprintf(
 					/* translators: 1: $table_prefix, 2: wp-config.php */
@@ -431,9 +423,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_using_ext_object_cache() */
-	public static function wp_using_ext_object_cache( $using = null ) {
-		global $_wp_using_ext_object_cache;
-
+	public static function wp_using_ext_object_cache( &$_wp_using_ext_object_cache, $using = null ) {
 		$current_using = $_wp_using_ext_object_cache;
 
 		if ( null !== $using ) {
@@ -502,14 +492,14 @@ class WP_Load_Functions {
 		 * that should be protected against WSODs and the plugin is paused.
 		 */
 		if ( WP_Load_Functions::wp_is_recovery_mode() ) {
-			$plugins = WP_Load_Functions::wp_skip_paused_plugins( $plugins );
+			$plugins = \wp_skip_paused_plugins( $plugins );
 		}
 
 		return $plugins;
 	}
 
 	/** @see wp_skip_paused_plugins() */
-	public static function wp_skip_paused_plugins( array $plugins ) {
+	public static function wp_skip_paused_plugins( &$wp_dependency__paused_plugins, array $plugins ) {
 		$paused_plugins = WP_Error_Protection_Functions::wp_paused_plugins()->get_all();
 
 		if ( empty( $paused_plugins ) ) {
@@ -523,7 +513,7 @@ class WP_Load_Functions {
 				unset( $plugins[ $index ] );
 
 				// Store list of paused plugins for displaying an admin notice.
-				$GLOBALS['_paused_plugins'][ $plugin ] = $paused_plugins[ $plugin ];
+				$wp_dependency__paused_plugins[ $plugin ] = $paused_plugins[ $plugin ];
 			}
 		}
 
@@ -531,9 +521,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_get_active_and_valid_themes() */
-	public static function wp_get_active_and_valid_themes() {
-		global $pagenow, $wp_stylesheet_path, $wp_template_path;
-
+	public static function wp_get_active_and_valid_themes( &$pagenow, &$wp_stylesheet_path, &$wp_template_path, &$wp_dependency__paused_themes ) {
 		$themes = array();
 
 		if ( WP_Load_Functions::wp_installing() && 'wp-activate.php' !== $pagenow ) {
@@ -551,7 +539,7 @@ class WP_Load_Functions {
 		 * that should be protected against WSODs and the theme is paused.
 		 */
 		if ( WP_Load_Functions::wp_is_recovery_mode() ) {
-			$themes = WP_Load_Functions::wp_skip_paused_themes( $themes );
+			$themes = WP_Load_Functions::wp_skip_paused_themes( $wp_dependency__paused_themes, $themes );
 
 			// If no active and valid themes exist, skip loading themes.
 			if ( empty( $themes ) ) {
@@ -563,7 +551,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_skip_paused_themes() */
-	public static function wp_skip_paused_themes( array $themes ) {
+	public static function wp_skip_paused_themes( &$wp_dependency__paused_themes, array $themes ) {
 		$paused_themes = WP_Error_Protection_Functions::wp_paused_themes()->get_all();
 
 		if ( empty( $paused_themes ) ) {
@@ -577,7 +565,7 @@ class WP_Load_Functions {
 				unset( $themes[ $index ] );
 
 				// Store list of paused themes for displaying an admin notice.
-				$GLOBALS['_paused_themes'][ $theme ] = $paused_themes[ $theme ];
+				$wp_dependency__paused_themes[ $theme ] = $paused_themes[ $theme ];
 			}
 		}
 
@@ -590,19 +578,19 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_protected_endpoint() */
-	public static function is_protected_endpoint() {
+	public static function is_protected_endpoint( &$wp_dependency_pagenow, &$wp_dependency_current_screen, &$request_parameters ) {
 		// Protect login pages.
-		if ( isset( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] ) {
+		if ( isset( $wp_dependency_pagenow ) && 'wp-login.php' === $wp_dependency_pagenow ) {
 			return true;
 		}
 
 		// Protect the admin backend.
-		if ( WP_Load_Functions::is_admin() && ! WP_Load_Functions::wp_doing_ajax() ) {
+		if ( WP_Load_Functions::is_admin( $wp_dependency_current_screen ) && ! WP_Load_Functions::wp_doing_ajax() ) {
 			return true;
 		}
 
 		// Protect Ajax actions that could help resolve a fatal error should be available.
-		if ( WP_Load_Functions::is_protected_ajax_action() ) {
+		if ( WP_Load_Functions::is_protected_ajax_action( $request_parameters ) ) {
 			return true;
 		}
 
@@ -622,12 +610,12 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_protected_ajax_action() */
-	public static function is_protected_ajax_action() {
+	public static function is_protected_ajax_action( &$request_parameters ) {
 		if ( ! WP_Load_Functions::wp_doing_ajax() ) {
 			return false;
 		}
 
-		if ( ! isset( $_REQUEST['action'] ) ) {
+		if ( ! isset( $request_parameters['action'] ) ) {
 			return false;
 		}
 
@@ -654,7 +642,7 @@ class WP_Load_Functions {
 		 */
 		$actions_to_protect = (array) apply_filters( 'wp_protected_ajax_actions', $actions_to_protect );
 
-		if ( ! in_array( $_REQUEST['action'], $actions_to_protect, true ) ) {
+		if ( ! in_array( $request_parameters['action'], $actions_to_protect, true ) ) {
 			return false;
 		}
 
@@ -673,15 +661,15 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_magic_quotes() */
-	public static function wp_magic_quotes() {
+	public static function wp_magic_quotes( &$request_get, &$wp_request_post, &$request_cookies, &$request_server, &$request_parameters ) {
 		// Escape with wpdb.
-		$_GET    = WP_Functions_Functions::add_magic_quotes( $_GET );
-		$_POST   = WP_Functions_Functions::add_magic_quotes( $_POST );
-		$_COOKIE = WP_Functions_Functions::add_magic_quotes( $_COOKIE );
-		$_SERVER = WP_Functions_Functions::add_magic_quotes( $_SERVER );
+		$request_get    = WP_Functions_Functions::add_magic_quotes( $request_get );
+		$wp_request_post   = WP_Functions_Functions::add_magic_quotes( $wp_request_post );
+		$request_cookies = WP_Functions_Functions::add_magic_quotes( $request_cookies );
+		$request_server = WP_Functions_Functions::add_magic_quotes( $request_server );
 
 		// Force REQUEST to be GET + POST.
-		$_REQUEST = array_merge( $_GET, $_POST );
+		$request_parameters = array_merge( $request_get, $wp_request_post );
 	}
 
 	/** @see shutdown_action_hook() */
@@ -703,14 +691,14 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_login() */
-	public static function is_login() {
-		return false !== stripos( WP_General_Template_Functions::wp_login_url(), $_SERVER['SCRIPT_NAME'] );
+	public static function is_login( &$request_server ) {
+		return false !== stripos( WP_General_Template_Functions::wp_login_url(), $request_server['SCRIPT_NAME'] );
 	}
 
 	/** @see is_admin() */
-	public static function is_admin() {
-		if ( isset( $GLOBALS['current_screen'] ) ) {
-			return $GLOBALS['current_screen']->in_admin();
+	public static function is_admin( &$wp_dependency_current_screen ) {
+		if ( isset( $wp_dependency_current_screen ) ) {
+			return $wp_dependency_current_screen->in_admin();
 		} elseif ( defined( 'WP_ADMIN' ) ) {
 			return WP_ADMIN;
 		}
@@ -719,9 +707,9 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_blog_admin() */
-	public static function is_blog_admin() {
-		if ( isset( $GLOBALS['current_screen'] ) ) {
-			return $GLOBALS['current_screen']->in_admin( 'site' );
+	public static function is_blog_admin( &$wp_dependency_current_screen ) {
+		if ( isset( $wp_dependency_current_screen ) ) {
+			return $wp_dependency_current_screen->in_admin( 'site' );
 		} elseif ( defined( 'WP_BLOG_ADMIN' ) ) {
 			return WP_BLOG_ADMIN;
 		}
@@ -730,9 +718,9 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_network_admin() */
-	public static function is_network_admin() {
-		if ( isset( $GLOBALS['current_screen'] ) ) {
-			return $GLOBALS['current_screen']->in_admin( 'network' );
+	public static function is_network_admin( &$wp_dependency_current_screen ) {
+		if ( isset( $wp_dependency_current_screen ) ) {
+			return $wp_dependency_current_screen->in_admin( 'network' );
 		} elseif ( defined( 'WP_NETWORK_ADMIN' ) ) {
 			return WP_NETWORK_ADMIN;
 		}
@@ -741,9 +729,9 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_user_admin() */
-	public static function is_user_admin() {
-		if ( isset( $GLOBALS['current_screen'] ) ) {
-			return $GLOBALS['current_screen']->in_admin( 'user' );
+	public static function is_user_admin( &$wp_dependency_current_screen ) {
+		if ( isset( $wp_dependency_current_screen ) ) {
+			return $wp_dependency_current_screen->in_admin( 'user' );
 		} elseif ( defined( 'WP_USER_ADMIN' ) ) {
 			return WP_USER_ADMIN;
 		}
@@ -796,9 +784,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see get_current_blog_id() */
-	public static function get_current_blog_id() {
-		global $blog_id;
-
+	public static function get_current_blog_id( &$blog_id ) {
 		return WP_Load_Functions::absint( $blog_id );
 	}
 
@@ -837,16 +823,16 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_ssl() */
-	public static function is_ssl() {
-		if ( isset( $_SERVER['HTTPS'] ) ) {
-			if ( 'on' === strtolower( $_SERVER['HTTPS'] ) ) {
+	public static function is_ssl( &$request_server ) {
+		if ( isset( $request_server['HTTPS'] ) ) {
+			if ( 'on' === strtolower( $request_server['HTTPS'] ) ) {
 				return true;
 			}
 
-			if ( '1' === (string) $_SERVER['HTTPS'] ) {
+			if ( '1' === (string) $request_server['HTTPS'] ) {
 				return true;
 			}
-		} elseif ( isset( $_SERVER['SERVER_PORT'] ) && ( '443' === (string) $_SERVER['SERVER_PORT'] ) ) {
+		} elseif ( isset( $request_server['SERVER_PORT'] ) && ( '443' === (string) $request_server['SERVER_PORT'] ) ) {
 			return true;
 		}
 
@@ -964,13 +950,13 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_start_scraping_edited_file_errors() */
-	public static function wp_start_scraping_edited_file_errors() {
-		if ( ! isset( $_REQUEST['wp_scrape_key'] ) || ! isset( $_REQUEST['wp_scrape_nonce'] ) ) {
+	public static function wp_start_scraping_edited_file_errors( &$request_parameters ) {
+		if ( ! isset( $request_parameters['wp_scrape_key'] ) || ! isset( $request_parameters['wp_scrape_nonce'] ) ) {
 			return;
 		}
 
-		$key   = substr( WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $_REQUEST['wp_scrape_key'] ) ), 0, 32 );
-		$nonce = WP_Formatting_Functions::wp_unslash( $_REQUEST['wp_scrape_nonce'] );
+		$key   = substr( WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $request_parameters['wp_scrape_key'] ) ), 0, 32 );
+		$nonce = WP_Formatting_Functions::wp_unslash( $request_parameters['wp_scrape_nonce'] );
 		if ( empty( $key ) || empty( $nonce ) ) {
 			return;
 		}
@@ -1022,12 +1008,12 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_is_json_request() */
-	public static function wp_is_json_request() {
-		if ( isset( $_SERVER['HTTP_ACCEPT'] ) && WP_Load_Functions::wp_is_json_media_type( $_SERVER['HTTP_ACCEPT'] ) ) {
+	public static function wp_is_json_request( &$request_server ) {
+		if ( isset( $request_server['HTTP_ACCEPT'] ) && WP_Load_Functions::wp_is_json_media_type( $request_server['HTTP_ACCEPT'] ) ) {
 			return true;
 		}
 
-		if ( isset( $_SERVER['CONTENT_TYPE'] ) && WP_Load_Functions::wp_is_json_media_type( $_SERVER['CONTENT_TYPE'] ) ) {
+		if ( isset( $request_server['CONTENT_TYPE'] ) && WP_Load_Functions::wp_is_json_media_type( $request_server['CONTENT_TYPE'] ) ) {
 			return true;
 		}
 
@@ -1046,7 +1032,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_is_xml_request() */
-	public static function wp_is_xml_request() {
+	public static function wp_is_xml_request( &$request_server ) {
 		$accepted = array(
 			'text/xml',
 			'application/rss+xml',
@@ -1056,15 +1042,15 @@ class WP_Load_Functions {
 			'application/xml+oembed',
 		);
 
-		if ( isset( $_SERVER['HTTP_ACCEPT'] ) ) {
+		if ( isset( $request_server['HTTP_ACCEPT'] ) ) {
 			foreach ( $accepted as $type ) {
-				if ( str_contains( $_SERVER['HTTP_ACCEPT'], $type ) ) {
+				if ( str_contains( $request_server['HTTP_ACCEPT'], $type ) ) {
 					return true;
 				}
 			}
 		}
 
-		if ( isset( $_SERVER['CONTENT_TYPE'] ) && in_array( $_SERVER['CONTENT_TYPE'], $accepted, true ) ) {
+		if ( isset( $request_server['CONTENT_TYPE'] ) && in_array( $request_server['CONTENT_TYPE'], $accepted, true ) ) {
 			return true;
 		}
 
@@ -1072,20 +1058,18 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_is_site_protected_by_basic_auth() */
-	public static function wp_is_site_protected_by_basic_auth( $context = '' ) {
-		global $pagenow;
-
+	public static function wp_is_site_protected_by_basic_auth( &$pagenow, &$request_server, &$wp_dependency_current_screen, $context = '' ) {
 		if ( ! $context ) {
 			if ( 'wp-login.php' === $pagenow ) {
 				$context = 'login';
-			} elseif ( WP_Load_Functions::is_admin() ) {
+			} elseif ( WP_Load_Functions::is_admin( $wp_dependency_current_screen ) ) {
 				$context = 'admin';
 			} else {
 				$context = 'front';
 			}
 		}
 
-		$is_protected = ! empty( $_SERVER['PHP_AUTH_USER'] ) || ! empty( $_SERVER['PHP_AUTH_PW'] );
+		$is_protected = ! empty( $request_server['PHP_AUTH_USER'] ) || ! empty( $request_server['PHP_AUTH_PW'] );
 
 		/**
 		 * Filters whether a site is protected by HTTP Basic Auth.
@@ -1099,13 +1083,11 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_check_php_mysql_versions() */
-	public static function wp_check_php_mysql_versions() {
-		global $required_php_version, $required_php_extensions, $wp_version;
-
+	public static function wp_check_php_mysql_versions( &$required_php_version, &$required_php_extensions, &$wp_version, &$request_server, &$wp_textdomain_registry, &$wp_locale ) {
 		$php_version = PHP_VERSION;
 
 		if ( version_compare( $required_php_version, $php_version, '>' ) ) {
-			$protocol = WP_Load_Functions::wp_get_server_protocol();
+			$protocol = WP_Load_Functions::wp_get_server_protocol( $request_server );
 			header( sprintf( '%s 500 Internal Server Error', $protocol ), true, 500 );
 			header( 'Content-Type: text/html; charset=utf-8' );
 			printf(
@@ -1134,7 +1116,7 @@ class WP_Load_Functions {
 		}
 
 		if ( count( $missing_extensions ) > 0 ) {
-			$protocol = WP_Load_Functions::wp_get_server_protocol();
+			$protocol = WP_Load_Functions::wp_get_server_protocol( $request_server );
 			header( sprintf( '%s 500 Internal Server Error', $protocol ), true, 500 );
 			header( 'Content-Type: text/html; charset=utf-8' );
 			echo implode( '<br>', $missing_extensions );
@@ -1148,7 +1130,7 @@ class WP_Load_Functions {
 			&& ! file_exists( $wp_content_dir . '/db.php' )
 		) {
 			require_once ABSPATH . WPINC . '/functions.php';
-			WP_Load_Functions::wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early( $wp_textdomain_registry, $wp_locale );
 
 			$message = '<p>' . __( 'Your PHP installation appears to be missing the MySQL extension which is required by WordPress.' ) . "</p>\n";
 
@@ -1180,7 +1162,7 @@ class WP_Load_Functions {
 	/** @see wp_maintenance() */
 	public static function wp_maintenance() {
 		// Return if maintenance mode is disabled.
-		if ( ! WP_Load_Functions::wp_is_maintenance_mode() ) {
+		if ( ! \wp_is_maintenance_mode() ) {
 			return;
 		}
 
@@ -1194,7 +1176,7 @@ class WP_Load_Functions {
 			die();
 		}
 
-		WP_Load_Functions::wp_load_translations_early();
+		\wp_load_translations_early();
 
 		header( 'Retry-After: 600' );
 
@@ -1206,9 +1188,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_is_maintenance_mode() */
-	public static function wp_is_maintenance_mode() {
-		global $upgrading;
-
+	public static function wp_is_maintenance_mode( &$upgrading, &$request_parameters ) {
 		if ( ! file_exists( ABSPATH . '.maintenance' ) || WP_Load_Functions::wp_installing() ) {
 			return false;
 		}
@@ -1221,9 +1201,9 @@ class WP_Load_Functions {
 		}
 
 		// Don't enable maintenance mode while scraping for fatal errors.
-		if ( is_int( $upgrading ) && isset( $_REQUEST['wp_scrape_key'], $_REQUEST['wp_scrape_nonce'] ) ) {
-			$key   = stripslashes( $_REQUEST['wp_scrape_key'] );
-			$nonce = stripslashes( $_REQUEST['wp_scrape_nonce'] );
+		if ( is_int( $upgrading ) && isset( $request_parameters['wp_scrape_key'], $request_parameters['wp_scrape_nonce'] ) ) {
+			$key   = stripslashes( $request_parameters['wp_scrape_key'] );
+			$nonce = stripslashes( $request_parameters['wp_scrape_nonce'] );
 
 			if ( md5( $upgrading ) === $key && (int) $nonce === $upgrading ) {
 				return false;
@@ -1251,9 +1231,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see require_wp_db() */
-	public static function require_wp_db() {
-		global $wpdb;
-
+	public static function require_wp_db( &$wpdb ) {
 		require_once ABSPATH . WPINC . '/class-wpdb.php';
 
 		if ( file_exists( WP_CONTENT_DIR . '/db.php' ) ) {
@@ -1273,8 +1251,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_start_object_cache() */
-	public static function wp_start_object_cache() {
-		global $wp_filter;
+	public static function wp_start_object_cache( &$wp_filter, &$_wp_using_ext_object_cache, &$blog_id ) {
 		static $first_init = true;
 
 		// Only perform the following checks once.
@@ -1304,7 +1281,7 @@ class WP_Load_Functions {
 					require_once WP_CONTENT_DIR . '/object-cache.php';
 
 					if ( function_exists( 'wp_cache_init' ) ) {
-						WP_Load_Functions::wp_using_ext_object_cache( true );
+						WP_Load_Functions::wp_using_ext_object_cache( $_wp_using_ext_object_cache, true );
 					}
 
 					// Re-initialize any hooks added manually by object-cache.php.
@@ -1312,18 +1289,18 @@ class WP_Load_Functions {
 						$wp_filter = WP_Hook::build_preinitialized_hooks( $wp_filter );
 					}
 				}
-			} elseif ( ! WP_Load_Functions::wp_using_ext_object_cache() && file_exists( WP_CONTENT_DIR . '/object-cache.php' ) ) {
+			} elseif ( ! WP_Load_Functions::wp_using_ext_object_cache( $_wp_using_ext_object_cache ) && file_exists( WP_CONTENT_DIR . '/object-cache.php' ) ) {
 				/*
 				 * Sometimes advanced-cache.php can load object-cache.php before
 				 * this function is run. This breaks the function_exists() check
 				 * above and can result in wp_using_ext_object_cache() returning
 				 * false when actually an external cache is in use.
 				 */
-				WP_Load_Functions::wp_using_ext_object_cache( true );
+				WP_Load_Functions::wp_using_ext_object_cache( $_wp_using_ext_object_cache, true );
 			}
 		}
 
-		if ( ! WP_Load_Functions::wp_using_ext_object_cache() ) {
+		if ( ! WP_Load_Functions::wp_using_ext_object_cache( $_wp_using_ext_object_cache ) ) {
 			require_once ABSPATH . WPINC . '/cache.php';
 		}
 
@@ -1335,7 +1312,7 @@ class WP_Load_Functions {
 		 * have changed and it may need to update keys and cleanup caches.
 		 */
 		if ( ! $first_init && function_exists( 'wp_cache_switch_to_blog' ) ) {
-			wp_cache_switch_to_blog( WP_Load_Functions::get_current_blog_id() );
+			wp_cache_switch_to_blog( WP_Load_Functions::get_current_blog_id( $blog_id ) );
 		} elseif ( function_exists( 'wp_cache_init' ) ) {
 			wp_cache_init();
 		}
@@ -1396,8 +1373,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_load_translations_early() */
-	public static function wp_load_translations_early() {
-		global $wp_textdomain_registry, $wp_locale;
+	public static function wp_load_translations_early( &$wp_textdomain_registry, &$wp_locale ) {
 		static $loaded = false;
 
 		if ( $loaded ) {
@@ -1494,8 +1470,8 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_is_jsonp_request() */
-	public static function wp_is_jsonp_request() {
-		if ( ! isset( $_GET['_jsonp'] ) ) {
+	public static function wp_is_jsonp_request( &$request_get ) {
+		if ( ! isset( $request_get['_jsonp'] ) ) {
 			return false;
 		}
 
@@ -1503,7 +1479,7 @@ class WP_Load_Functions {
 			require_once ABSPATH . WPINC . '/functions.php';
 		}
 
-		$jsonp_callback = $_GET['_jsonp'];
+		$jsonp_callback = $request_get['_jsonp'];
 		if ( ! WP_Functions_Functions::wp_check_jsonp_callback( $jsonp_callback ) ) {
 			return false;
 		}

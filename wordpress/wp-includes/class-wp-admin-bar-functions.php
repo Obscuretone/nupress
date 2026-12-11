@@ -208,7 +208,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_sidebar_toggle() */
 	public static function wp_admin_bar_sidebar_toggle( $wp_admin_bar ) {
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			$wp_admin_bar->add_node(
 				array(
 					'id'    => 'menu-toggle',
@@ -340,10 +340,10 @@ class WP_Admin_Bar_Functions {
 			$blogname = preg_replace( '#^(https?://)?(www\.)?#', '', WP_Link_Template_Functions::get_home_url() );
 		}
 
-		if ( WP_Load_Functions::is_network_admin() ) {
+		if ( \is_network_admin() ) {
 			/* translators: %s: Site title. */
 			$blogname = sprintf( __( 'Network Admin: %s' ), WP_Formatting_Functions::esc_html( \get_network()->site_name ) );
-		} elseif ( WP_Load_Functions::is_user_admin() ) {
+		} elseif ( \is_user_admin() ) {
 			/* translators: %s: Site title. */
 			$blogname = sprintf( __( 'User Dashboard: %s' ), WP_Formatting_Functions::esc_html( \get_network()->site_name ) );
 		}
@@ -353,7 +353,7 @@ class WP_Admin_Bar_Functions {
 			'menu_title' => $title,
 		);
 
-		if ( ! WP_Load_Functions::is_network_admin() && ! WP_Load_Functions::is_user_admin() ) {
+		if ( ! \is_network_admin() && ! \is_user_admin() ) {
 			/** This filter is documented in wp-includes/admin-bar.php */
 			$show_site_icons = apply_filters( 'wp_admin_bar_show_site_icons', true );
 
@@ -372,7 +372,7 @@ class WP_Admin_Bar_Functions {
 			}
 		}
 
-		$links_to_home = WP_Load_Functions::is_admin() || ! WP_Capabilities_Functions::current_user_can( 'read' );
+		$links_to_home = \is_admin() || ! WP_Capabilities_Functions::current_user_can( 'read' );
 
 		$wp_admin_bar->add_node(
 			array(
@@ -386,7 +386,7 @@ class WP_Admin_Bar_Functions {
 
 		// Create submenu items.
 
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			// Add an option to visit the site.
 			$wp_admin_bar->add_node(
 				array(
@@ -397,13 +397,13 @@ class WP_Admin_Bar_Functions {
 				)
 			);
 
-			if ( WP_Load_Functions::is_blog_admin() && WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
+			if ( \is_blog_admin() && WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'site-name',
 						'id'     => 'edit-site',
 						'title'  => __( 'Manage Site' ),
-						'href'   => WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . WP_Load_Functions::get_current_blog_id() ),
+						'href'   => WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . \get_current_blog_id() ),
 					)
 				);
 			}
@@ -443,7 +443,7 @@ class WP_Admin_Bar_Functions {
 		}
 
 		// Don't show for users who can't edit theme options or when in the admin.
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || WP_Load_Functions::is_admin() ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || \is_admin() ) {
 			return;
 		}
 
@@ -472,7 +472,7 @@ class WP_Admin_Bar_Functions {
 		}
 
 		// Don't show for users who can't access the customizer or when in the admin.
-		if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) || WP_Load_Functions::is_admin() ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) || \is_admin() ) {
 			return;
 		}
 
@@ -483,7 +483,7 @@ class WP_Admin_Bar_Functions {
 			return;
 		}
 
-		$current_url = ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'];
+		$current_url = ( \is_ssl() ? 'https://' : 'http://' ) . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'];
 		if ( \is_customize_preview() && $wp_customize->changeset_uuid() ) {
 			$current_url = WP_Functions_Functions::remove_query_arg( 'customize_changeset_uuid', $current_url );
 		}
@@ -750,7 +750,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_edit_menu() */
 	public static function wp_admin_bar_edit_menu( &$tag, &$wp_the_query, &$user_id, &$post_id, $wp_admin_bar ) {
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			$current_screen   = \get_current_screen();
 			$post             = \get_post();
 			$post_type_object = null;
@@ -882,7 +882,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_command_palette_menu() */
 	public static function wp_admin_bar_command_palette_menu( &$request_server, WP_Admin_Bar $wp_admin_bar ): void {
-		if ( ! WP_Load_Functions::is_admin() || ! WP_Functions_Wp_Scripts_Functions::wp_script_is( 'wp-core-commands', 'enqueued' ) ) {
+		if ( ! \is_admin() || ! WP_Functions_Wp_Scripts_Functions::wp_script_is( 'wp-core-commands', 'enqueued' ) ) {
 			return;
 		}
 
@@ -1156,7 +1156,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_search_menu() */
 	public static function wp_admin_bar_search_menu( $wp_admin_bar ) {
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			return;
 		}
 
@@ -1228,7 +1228,7 @@ class WP_Admin_Bar_Functions {
 	/** @see wp_enqueue_admin_bar_header_styles() */
 	public static function wp_enqueue_admin_bar_header_styles() {
 		// Back-compat for plugins that disable functionality by unhooking this action.
-		$action = WP_Load_Functions::is_admin() ? 'admin_head' : 'wp_head';
+		$action = \is_admin() ? 'admin_head' : 'wp_head';
 		if ( ! WP_Plugin_Functions::has_action( $action, 'wp_admin_bar_header' ) ) {
 			return;
 		}
@@ -1273,7 +1273,7 @@ class WP_Admin_Bar_Functions {
 	/** @see is_admin_bar_showing() */
 	public static function is_admin_bar_showing( &$show_admin_bar, &$pagenow ) {
 		// For all these types of requests, we never want an admin bar.
-		if ( defined( 'XMLRPC_REQUEST' ) || defined( 'DOING_AJAX' ) || defined( 'IFRAME_REQUEST' ) || WP_Load_Functions::wp_is_json_request() ) {
+		if ( defined( 'XMLRPC_REQUEST' ) || defined( 'DOING_AJAX' ) || defined( 'IFRAME_REQUEST' ) || \wp_is_json_request() ) {
 			return false;
 		}
 
@@ -1282,7 +1282,7 @@ class WP_Admin_Bar_Functions {
 		}
 
 		// Integrated into the admin.
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			return true;
 		}
 

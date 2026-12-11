@@ -240,7 +240,7 @@ Please click the following link to confirm the invite:
 				$new_user_login,
 				$new_user_email,
 				array(
-					'add_to_blog' => WP_Load_Functions::get_current_blog_id(),
+					'add_to_blog' => \get_current_blog_id(),
 					'new_role'    => $_REQUEST['role'],
 				)
 			);

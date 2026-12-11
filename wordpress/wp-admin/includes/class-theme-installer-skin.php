@@ -167,7 +167,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 			sprintf( _x( 'Activate &#8220;%s&#8221;', 'theme' ), $name )
 		);
 
-		if ( WP_Load_Functions::is_network_admin() && WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
+		if ( \is_network_admin() && WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
 			$install_actions['network_enable'] = sprintf(
 				'<a href="%s" target="_parent">%s</a>',
 				WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_nonce_url( 'themes.php?action=enable&amp;theme=' . urlencode( $stylesheet ), 'enable-theme_' . $stylesheet ) ),
@@ -189,7 +189,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 			);
 		}
 
-		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) || WP_Load_Functions::is_network_admin() || ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
+		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) || \is_network_admin() || ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 			unset( $install_actions['activate'], $install_actions['preview'] );
 		} elseif ( \get_option( 'template' ) === $stylesheet ) {
 			unset( $install_actions['activate'] );

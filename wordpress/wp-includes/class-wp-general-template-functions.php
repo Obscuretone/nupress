@@ -370,7 +370,7 @@ class WP_General_Template_Functions {
 		$defaults = array(
 			'echo'              => true,
 			// Default 'redirect' value takes the user back to the request URI.
-			'redirect'          => ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'],
+			'redirect'          => ( \is_ssl() ? 'https://' : 'http://' ) . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'],
 			'form_id'           => 'loginform',
 			'label_username'    => __( 'Username or Email Address' ),
 			'label_password'    => __( 'Password' ),
@@ -578,7 +578,7 @@ class WP_General_Template_Functions {
 	public static function get_site_icon_url( $size = 512, $url = '', $blog_id = 0 ) {
 		$switched_blog = false;
 
-		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && WP_Load_Functions::get_current_blog_id() !== (int) $blog_id ) {
+		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && \get_current_blog_id() !== (int) $blog_id ) {
 			\switch_to_blog( $blog_id );
 			$switched_blog = true;
 		}
@@ -593,7 +593,7 @@ class WP_General_Template_Functions {
 			}
 			$attachment_url = WP_Media_Functions::wp_get_attachment_image_url( $site_icon_id, $size_data );
 			if ( $attachment_url ) {
-				$url = WP_Load_Functions::is_ssl() ? WP_Link_Template_Functions::set_url_scheme( $attachment_url, 'https' ) : $attachment_url;
+				$url = \is_ssl() ? WP_Link_Template_Functions::set_url_scheme( $attachment_url, 'https' ) : $attachment_url;
 			}
 		}
 
@@ -627,7 +627,7 @@ class WP_General_Template_Functions {
 	public static function has_custom_logo( $blog_id = 0 ) {
 		$switched_blog = false;
 
-		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && WP_Load_Functions::get_current_blog_id() !== (int) $blog_id ) {
+		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && \get_current_blog_id() !== (int) $blog_id ) {
 			\switch_to_blog( $blog_id );
 			$switched_blog = true;
 		}
@@ -647,7 +647,7 @@ class WP_General_Template_Functions {
 		$html          = '';
 		$switched_blog = false;
 
-		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && WP_Load_Functions::get_current_blog_id() !== (int) $blog_id ) {
+		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && \get_current_blog_id() !== (int) $blog_id ) {
 			\switch_to_blog( $blog_id );
 			$switched_blog = true;
 		}
@@ -3547,7 +3547,7 @@ class WP_General_Template_Functions {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'thickbox' );
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'thickbox' );
 
-		if ( WP_Load_Functions::is_network_admin() ) {
+		if ( \is_network_admin() ) {
 			WP_Plugin_Functions::add_action( 'admin_head', '_thickbox_path_admin_subfolder' );
 		}
 	}
@@ -3711,7 +3711,7 @@ class WP_General_Template_Functions {
 
 	/** @see wp_heartbeat_settings() */
 	public static function wp_heartbeat_settings( $settings ) {
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			$settings['ajaxurl'] = WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' );
 		}
 

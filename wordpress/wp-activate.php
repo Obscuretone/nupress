@@ -38,7 +38,7 @@ if ( $key ) {
 	$redirect_url = WP_Functions_Functions::remove_query_arg( 'key' );
 
 	if ( WP_Functions_Functions::remove_query_arg( false ) !== $redirect_url ) {
-		setcookie( $activate_cookie, $key, 0, $activate_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
+		setcookie( $activate_cookie, $key, 0, $activate_path, COOKIE_DOMAIN, \is_ssl(), true );
 		wp_safe_redirect( $redirect_url );
 		exit;
 	} else {
@@ -49,7 +49,7 @@ if ( $key ) {
 if ( null === $result && isset( $_COOKIE[ $activate_cookie ] ) ) {
 	$key    = $_COOKIE[ $activate_cookie ];
 	$result = \wpmu_activate_signup( $key );
-	setcookie( $activate_cookie, ' ', time() - YEAR_IN_SECONDS, $activate_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
+	setcookie( $activate_cookie, ' ', time() - YEAR_IN_SECONDS, $activate_path, COOKIE_DOMAIN, \is_ssl(), true );
 }
 
 if ( null === $result || ( WP_Load_Functions::is_wp_error( $result ) && 'invalid_key' === $result->get_error_code() ) ) {
@@ -143,7 +143,7 @@ $blog_details = WP_MS_Site_Functions::get_site();
 					WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_lostpassword_url() )
 				);
 			} else {
-				$url = ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $signup->domain . $blog_details->path;
+				$url = ( \is_ssl() ? 'https://' : 'http://' ) . $signup->domain . $blog_details->path;
 
 				printf(
 					/* translators: 1: Site URL, 2: Username, 3: User email address, 4: Lost password URL. */

@@ -49,7 +49,7 @@ class WP_Admin_MS_Functions {
 		$blog_id = (int) $blog_id;
 
 		$switch = false;
-		if ( WP_Load_Functions::get_current_blog_id() !== $blog_id ) {
+		if ( \get_current_blog_id() !== $blog_id ) {
 			$switch = true;
 			\switch_to_blog( $blog_id );
 		}
@@ -479,13 +479,13 @@ class WP_Admin_MS_Functions {
 
 	/** @see _access_denied_splash() */
 	public static function _access_denied_splash() {
-		if ( ! is_user_logged_in() || WP_Load_Functions::is_network_admin() ) {
+		if ( ! is_user_logged_in() || \is_network_admin() ) {
 			return;
 		}
 
 		$blogs = \get_blogs_of_user( WP_User_Functions::get_current_user_id() );
 
-		if ( WP_Functions_Functions::wp_list_filter( $blogs, array( 'userblog_id' => WP_Load_Functions::get_current_blog_id() ) ) ) {
+		if ( WP_Functions_Functions::wp_list_filter( $blogs, array( 'userblog_id' => \get_current_blog_id() ) ) ) {
 			return;
 		}
 

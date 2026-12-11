@@ -890,7 +890,7 @@ class WP_Admin_Upgrade_Functions {
 				}
 				$start += 20;
 			}
-			\clean_blog_cache( WP_Load_Functions::get_current_blog_id() );
+			\clean_blog_cache( \get_current_blog_id() );
 		}
 	}
 
@@ -3143,8 +3143,8 @@ https://wordpress.org/
 		wp_cache_flush();
 
 		if ( WP_Load_Functions::is_multisite() ) {
-			WP_MS_Site_Functions::update_site_meta( WP_Load_Functions::get_current_blog_id(), 'db_version', $wp_db_version );
-			WP_MS_Site_Functions::update_site_meta( WP_Load_Functions::get_current_blog_id(), 'db_last_updated', microtime() );
+			WP_MS_Site_Functions::update_site_meta( \get_current_blog_id(), 'db_version', $wp_db_version );
+			WP_MS_Site_Functions::update_site_meta( \get_current_blog_id(), 'db_last_updated', microtime() );
 		}
 
 		WP_Option_Functions::delete_transient( 'wp_core_block_css_files' );

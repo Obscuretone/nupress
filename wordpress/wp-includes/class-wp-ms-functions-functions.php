@@ -24,7 +24,7 @@ class WP_MS_Functions_Functions {
 		}
 
 		if ( ! WP_Load_Functions::is_multisite() ) {
-			return $blogs[ WP_Load_Functions::get_current_blog_id() ];
+			return $blogs[ \get_current_blog_id() ];
 		}
 
 		$primary      = null;
@@ -1180,7 +1180,7 @@ Name: %3$s'
 	/** @see add_existing_user_to_blog() */
 	public static function add_existing_user_to_blog( $details = false ) {
 		if ( is_array( $details ) ) {
-			$blog_id = WP_Load_Functions::get_current_blog_id();
+			$blog_id = \get_current_blog_id();
 			$result  = WP_MS_Functions_Functions::add_user_to_blog( $blog_id, $details['user_id'], $details['role'] );
 
 			/**
@@ -1219,7 +1219,7 @@ Name: %3$s'
 
 	/** @see update_blog_public() */
 	public static function update_blog_public( $old_value, $value ) {
-		\update_blog_status( WP_Load_Functions::get_current_blog_id(), 'public', (int) $value );
+		\update_blog_status( \get_current_blog_id(), 'public', (int) $value );
 	}
 
 	/** @see users_can_register_signup_filter() */
@@ -2251,7 +2251,7 @@ We hope you enjoy your new site. Thanks!
 			return \get_bloginfo( 'url' ); // Return home site URL with proper scheme.
 		}
 
-		if ( WP_MS_Functions_Functions::force_ssl_content() && WP_Load_Functions::is_ssl() ) {
+		if ( WP_MS_Functions_Functions::force_ssl_content() && \is_ssl() ) {
 			$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 		}
 

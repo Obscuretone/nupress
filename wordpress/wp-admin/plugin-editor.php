@@ -9,7 +9,7 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+if ( WP_Load_Functions::is_multisite() && ! \is_network_admin() ) {
 	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'plugin-editor.php' ) );
 	exit;
 }
@@ -147,7 +147,7 @@ if ( ! is_file( $real_file ) ) {
 				'<li id="editor-keyboard-trap-help-4">' . __( 'Screen reader users: when in forms mode, you may need to press the Esc key twice.' ) . '</li>' .
 				'</ul>' .
 				'<p>' . __( 'If you want to make changes but do not want them to be overwritten when the plugin is updated, you may be ready to think about writing your own plugin. For information on how to edit plugins, write your own from scratch, or just better understand their anatomy, check out the links below.' ) . '</p>' .
-				( WP_Load_Functions::is_network_admin() ? '<p>' . __( 'Any edits to files from this screen will be reflected on all sites in the network.' ) . '</p>' : '' ),
+				( \is_network_admin() ? '<p>' . __( 'Any edits to files from this screen will be reflected on all sites in the network.' ) . '</p>' : '' ),
 	)
 );
 

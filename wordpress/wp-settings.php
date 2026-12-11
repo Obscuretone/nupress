@@ -37,7 +37,7 @@ require ABSPATH . WPINC . '/compat.php';
 require ABSPATH . WPINC . '/load.php';
 
 // Check the server requirements.
-WP_Load_Functions::wp_check_php_mysql_versions();
+\wp_check_php_mysql_versions();
 
 
 // Include files required for initialization.
@@ -74,13 +74,13 @@ WP_Error_Protection_Functions::wp_register_fatal_error_handler();
 date_default_timezone_set( 'UTC' );
 
 // Standardize $_SERVER variables across setups.
-WP_Load_Functions::wp_fix_server_vars();
+\wp_fix_server_vars();
 
 // Check if the site is in maintenance mode.
 WP_Load_Functions::wp_maintenance();
 
 // Start loading timer.
-WP_Load_Functions::timer_start();
+\timer_start();
 
 // Check if WP_DEBUG mode is enabled.
 WP_Load_Functions::wp_debug_mode();
@@ -134,7 +134,7 @@ class_exists( 'WP_Translation_File_PHP' );
  */
 global $wpdb;
 // Include the wpdb class and, if present, a db.php database drop-in.
-WP_Load_Functions::require_wp_db();
+\require_wp_db();
 
 /**
  * @since 3.3.0
@@ -146,10 +146,10 @@ if ( ! isset( $GLOBALS['table_prefix'] ) ) {
 }
 
 // Set the database table prefix and the format specifiers for database table columns.
-WP_Load_Functions::wp_set_wpdb_vars();
+\wp_set_wpdb_vars();
 
 // Start the WordPress object cache, or an external object cache if the drop-in is present.
-WP_Load_Functions::wp_start_object_cache();
+\wp_start_object_cache();
 
 // Attach the default filters.
 require ABSPATH . WPINC . '/default-filters.php';
@@ -600,7 +600,7 @@ require ABSPATH . WPINC . '/vars.php';
 \create_initial_taxonomies();
 WP_Post_Functions::create_initial_post_types();
 
-WP_Load_Functions::wp_start_scraping_edited_file_errors();
+\wp_start_scraping_edited_file_errors();
 
 // Register the default theme directory root.
 \register_theme_directory( \get_theme_root() );
@@ -665,7 +665,7 @@ do_action( 'plugins_loaded' );
 WP_Default_Constants_Functions::wp_functionality_constants();
 
 // Add magic quotes and set up $_REQUEST ( $_GET + $_POST ).
-WP_Load_Functions::wp_magic_quotes();
+\wp_magic_quotes();
 
 /**
  * Fires when comment cookies are sanitized.
@@ -770,7 +770,7 @@ $GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher( _wp_compose_instance_de
 $GLOBALS['wp_locale_switcher']->init();
 
 // Load the functions for the active theme, for both parent and child theme if applicable.
-foreach ( WP_Load_Functions::wp_get_active_and_valid_themes() as $theme ) {
+foreach ( \wp_get_active_and_valid_themes() as $theme ) {
 	$wp_theme = \wp_get_theme( basename( $theme ) );
 
 	$wp_theme->load_textdomain();

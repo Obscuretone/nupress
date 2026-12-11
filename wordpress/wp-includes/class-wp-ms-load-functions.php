@@ -309,7 +309,7 @@ class WP_MS_Load_Functions {
 		// No site has been found, bail.
 		if ( empty( $current_blog ) ) {
 			// We're going to redirect to the network URL, with some possible modifications.
-			$scheme      = WP_Load_Functions::is_ssl() ? 'https' : 'http';
+			$scheme      = \is_ssl() ? 'https' : 'http';
 			$destination = "$scheme://{$current_site->domain}{$current_site->path}";
 
 			/**
@@ -363,11 +363,11 @@ class WP_MS_Load_Functions {
 
 	/** @see ms_not_installed() */
 	public static function ms_not_installed( &$wpdb, $domain, $path ) {
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			\dead_db();
 		}
 
-		WP_Load_Functions::wp_load_translations_early();
+		\wp_load_translations_early();
 
 		$title = __( 'Error establishing a database connection' );
 

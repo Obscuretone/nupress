@@ -240,7 +240,7 @@ class WP_MS_Site_Functions {
 	/** @see get_site() */
 	public static function get_site( $site = null ) {
 		if ( empty( $site ) ) {
-			$site = WP_Load_Functions::get_current_blog_id();
+			$site = \get_current_blog_id();
 		}
 
 		if ( $site instanceof WP_Site ) {
@@ -504,7 +504,7 @@ class WP_MS_Site_Functions {
 		}
 
 		$switch = false;
-		if ( WP_Load_Functions::get_current_blog_id() !== $site->id ) {
+		if ( \get_current_blog_id() !== $site->id ) {
 			$switch = true;
 			\switch_to_blog( $site->id );
 		}
@@ -608,7 +608,7 @@ class WP_MS_Site_Functions {
 		}
 
 		$switch = false;
-		if ( WP_Load_Functions::get_current_blog_id() !== $site_id ) {
+		if ( \get_current_blog_id() !== $site_id ) {
 			$switch = true;
 			WP_Plugin_Functions::remove_action( 'switch_blog', 'wp_switch_roles_and_user', 1 );
 			\switch_to_blog( $site_id );
@@ -938,7 +938,7 @@ class WP_MS_Site_Functions {
 		}
 
 		$switch = false;
-		if ( WP_Load_Functions::get_current_blog_id() !== $site->id ) {
+		if ( \get_current_blog_id() !== $site->id ) {
 			$switch = true;
 			\switch_to_blog( $site->id );
 		}

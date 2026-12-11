@@ -147,7 +147,7 @@ class WP_Debug_Data {
 	private static function get_wp_core(): array {
 		// Save few function calls.
 		$permalink_structure    = \get_option( 'permalink_structure' );
-		$is_ssl                 = WP_Load_Functions::is_ssl();
+		$is_ssl                 = \is_ssl();
 		$users_can_register     = \get_option( 'users_can_register' );
 		$blog_public            = \get_option( 'blog_public' );
 		$default_comment_status = \get_option( 'default_comment_status' );
@@ -234,7 +234,7 @@ class WP_Debug_Data {
 
 		// Conditionally add debug information for multisite setups.
 		if ( WP_Load_Functions::is_multisite() ) {
-			$site_id = WP_Load_Functions::get_current_blog_id();
+			$site_id = \get_current_blog_id();
 
 			$fields['site_id'] = array(
 				'label' => __( 'Site ID' ),

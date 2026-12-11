@@ -58,14 +58,14 @@ if ( $action ) {
 				\wp_die( __( 'Sorry, you are not allowed to activate this plugin.' ) );
 			}
 
-			if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() && WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin ) ) {
+			if ( WP_Load_Functions::is_multisite() && ! \is_network_admin() && WP_Admin_Plugin_Functions::is_network_only_plugin( $plugin ) ) {
 				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
 			check_admin_referer( 'activate-plugin_' . $plugin );
 
-			$result = \activate_plugin( $plugin, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true&plugin=' . urlencode( $plugin ) ), WP_Load_Functions::is_network_admin() );
+			$result = \activate_plugin( $plugin, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true&plugin=' . urlencode( $plugin ) ), \is_network_admin() );
 			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				if ( 'unexpected_output' === $result->get_error_code() ) {
 					$redirect = WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true&charsout=' . strlen( $result->get_error_data() ) . '&plugin=' . urlencode( $plugin ) . "&plugin_status=$status&paged=$page&s=$s" );
@@ -76,7 +76,7 @@ if ( $action ) {
 				}
 			}
 
-			if ( ! WP_Load_Functions::is_network_admin() ) {
+			if ( ! \is_network_admin() ) {
 				$recent = (array) \get_option( 'recently_activated' );
 				unset( $recent[ $plugin ] );
 				\update_option( 'recently_activated', $recent, false );
@@ -106,7 +106,7 @@ if ( $action ) {
 
 			$plugins = isset( $_POST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] ) : array();
 
-			if ( WP_Load_Functions::is_network_admin() ) {
+			if ( \is_network_admin() ) {
 				foreach ( $plugins as $i => $plugin ) {
 					// Only activate plugins which are not already network activated.
 					if ( WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin ) ) {
@@ -131,9 +131,9 @@ if ( $action ) {
 				exit;
 			}
 
-			WP_Admin_Plugin_Functions::activate_plugins( $plugins, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true' ), WP_Load_Functions::is_network_admin() );
+			WP_Admin_Plugin_Functions::activate_plugins( $plugins, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true' ), \is_network_admin() );
 
-			if ( ! WP_Load_Functions::is_network_admin() ) {
+			if ( ! \is_network_admin() ) {
 				$recent = (array) \get_option( 'recently_activated' );
 			} else {
 				$recent = (array) WP_Option_Functions::get_site_option( 'recently_activated' );
@@ -143,7 +143,7 @@ if ( $action ) {
 				unset( $recent[ $plugin ] );
 			}
 
-			if ( ! WP_Load_Functions::is_network_admin() ) {
+			if ( ! \is_network_admin() ) {
 				\update_option( 'recently_activated', $recent, false );
 			} else {
 				WP_Option_Functions::update_site_option( 'recently_activated', $recent );
@@ -201,7 +201,7 @@ if ( $action ) {
 			// Go back to "sandbox" scope so we get the same errors as before.
 			WP_Admin_Plugin_Functions::plugin_sandbox_scrape( $plugin );
 			/** This action is documented in wp-admin/includes/plugin.php */
-			do_action( "activate_{$plugin}", WP_Load_Functions::is_network_admin() );
+			do_action( "activate_{$plugin}", \is_network_admin() );
 			exit;
 
 		case 'deactivate':
@@ -211,14 +211,14 @@ if ( $action ) {
 
 			check_admin_referer( 'deactivate-plugin_' . $plugin );
 
-			if ( ! WP_Load_Functions::is_network_admin() && WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin ) ) {
+			if ( ! \is_network_admin() && WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin ) ) {
 				wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?plugin_status=$status&paged=$page&s=$s" ) );
 				exit;
 			}
 
-			WP_Admin_Plugin_Functions::deactivate_plugins( $plugin, false, WP_Load_Functions::is_network_admin() );
+			WP_Admin_Plugin_Functions::deactivate_plugins( $plugin, false, \is_network_admin() );
 
-			if ( ! WP_Load_Functions::is_network_admin() ) {
+			if ( ! \is_network_admin() ) {
 				\update_option( 'recently_activated', array( $plugin => time() ) + (array) \get_option( 'recently_activated' ), false );
 			} else {
 				WP_Option_Functions::update_site_option( 'recently_activated', array( $plugin => time() ) + (array) WP_Option_Functions::get_site_option( 'recently_activated' ) );
@@ -240,7 +240,7 @@ if ( $action ) {
 
 			$plugins = isset( $_POST['checked'] ) ? (array) WP_Formatting_Functions::wp_unslash( $_POST['checked'] ) : array();
 			// Do not deactivate plugins which are already deactivated.
-			if ( WP_Load_Functions::is_network_admin() ) {
+			if ( \is_network_admin() ) {
 				$plugins = array_filter( $plugins, 'is_plugin_active_for_network' );
 			} else {
 				$plugins = array_filter( $plugins, 'is_plugin_active' );
@@ -258,14 +258,14 @@ if ( $action ) {
 				exit;
 			}
 
-			WP_Admin_Plugin_Functions::deactivate_plugins( $plugins, false, WP_Load_Functions::is_network_admin() );
+			WP_Admin_Plugin_Functions::deactivate_plugins( $plugins, false, \is_network_admin() );
 
 			$deactivated = array();
 			foreach ( $plugins as $plugin ) {
 				$deactivated[ $plugin ] = time();
 			}
 
-			if ( ! WP_Load_Functions::is_network_admin() ) {
+			if ( ! \is_network_admin() ) {
 				\update_option( 'recently_activated', $deactivated + (array) \get_option( 'recently_activated' ), false );
 			} else {
 				WP_Option_Functions::update_site_option( 'recently_activated', $deactivated + (array) WP_Option_Functions::get_site_option( 'recently_activated' ) );
@@ -350,7 +350,7 @@ if ( $action ) {
 				<?php if ( 1 === $plugins_to_delete ) : ?>
 					<h1><?php _e( 'Delete Plugin' ); ?></h1>
 					<?php
-					if ( $have_non_network_plugins && WP_Load_Functions::is_network_admin() ) :
+					if ( $have_non_network_plugins && \is_network_admin() ) :
 						$maybe_active_plugin = '<strong>' . __( 'Caution:' ) . '</strong> ' . __( 'This plugin may be active on other sites in the network.' );
 						WP_Functions_Functions::wp_admin_notice(
 							$maybe_active_plugin,
@@ -364,7 +364,7 @@ if ( $action ) {
 				<?php else : ?>
 					<h1><?php _e( 'Delete Plugins' ); ?></h1>
 					<?php
-					if ( $have_non_network_plugins && WP_Load_Functions::is_network_admin() ) :
+					if ( $have_non_network_plugins && \is_network_admin() ) :
 						$maybe_active_plugins = '<strong>' . __( 'Caution:' ) . '</strong> ' . __( 'These plugins may be active on other sites in the network.' );
 						WP_Functions_Functions::wp_admin_notice(
 							$maybe_active_plugins,
@@ -443,7 +443,7 @@ if ( $action ) {
 			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?deleted=$plugins_to_delete&plugin_status=$status&paged=$page&s=$s" ) );
 			exit;
 		case 'clear-recent-list':
-			if ( ! WP_Load_Functions::is_network_admin() ) {
+			if ( ! \is_network_admin() ) {
 				\update_option( 'recently_activated', array(), false );
 			} else {
 				WP_Option_Functions::update_site_option( 'recently_activated', array() );
@@ -477,7 +477,7 @@ if ( $action ) {
 				\wp_die( __( 'Sorry, you are not allowed to manage plugins automatic updates.' ) );
 			}
 
-			if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+			if ( WP_Load_Functions::is_multisite() && ! \is_network_admin() ) {
 				\wp_die( __( 'Please connect to your network admin to manage plugins automatic updates.' ) );
 			}
 
@@ -771,7 +771,7 @@ echo WP_Formatting_Functions::esc_html( $title );
 </h1>
 
 <?php
-if ( ( ! WP_Load_Functions::is_multisite() || WP_Load_Functions::is_network_admin() ) && WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
+if ( ( ! WP_Load_Functions::is_multisite() || \is_network_admin() ) && WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 	?>
 	<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'plugin-install.php' ) ); ?>" class="page-title-action"><?php echo esc_html__( 'Add Plugin' ); ?></a>
 	<?php

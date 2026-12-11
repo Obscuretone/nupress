@@ -34,7 +34,7 @@ class WP_Fatal_Error_Handler {
 		}
 
 		// Do not trigger the fatal error handler while updates are being installed.
-		if ( WP_Load_Functions::wp_is_maintenance_mode() ) {
+		if ( \wp_is_maintenance_mode() ) {
 			return;
 		}
 
@@ -56,7 +56,7 @@ class WP_Fatal_Error_Handler {
 			}
 
 			// Display the PHP error template if headers not sent.
-			if ( WP_Load_Functions::is_admin() || ! headers_sent() ) {
+			if ( \is_admin() || ! headers_sent() ) {
 				$this->display_error_template( $error, $handled );
 			}
 		} catch ( Exception $e ) {
@@ -173,7 +173,7 @@ class WP_Fatal_Error_Handler {
 	 */
 	protected function display_default_error_template( $error, $handled ) {
 		if ( ! function_exists( '__' ) ) {
-			WP_Load_Functions::wp_load_translations_early();
+			\wp_load_translations_early();
 		}
 
 		if ( ! function_exists( 'wp_die' ) ) {
@@ -186,7 +186,7 @@ class WP_Fatal_Error_Handler {
 
 		if ( true === $handled && WP_Load_Functions::wp_is_recovery_mode() ) {
 			$message = __( 'There has been a critical error on this website, putting it in recovery mode. Please check the Themes and Plugins screens for more details. If you just installed or updated a theme or plugin, check the relevant page for that first.' );
-		} elseif ( WP_Load_Functions::is_protected_endpoint() && WP_Error_Protection_Functions::wp_recovery_mode()->is_initialized() ) {
+		} elseif ( \is_protected_endpoint() && WP_Error_Protection_Functions::wp_recovery_mode()->is_initialized() ) {
 			if ( WP_Load_Functions::is_multisite() ) {
 				$message = __( 'There has been a critical error on this website. Please reach out to your site administrator, and inform them of this error for further assistance.' );
 			} else {

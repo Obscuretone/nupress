@@ -361,7 +361,7 @@ class WP_Pluggable_Functions {
 					$cookie_name = LOGGED_IN_COOKIE;
 					break;
 				default:
-					if ( WP_Load_Functions::is_ssl() ) {
+					if ( \is_ssl() ) {
 						$cookie_name = SECURE_AUTH_COOKIE;
 						$scheme      = 'secure_auth';
 					} else {
@@ -412,7 +412,7 @@ class WP_Pluggable_Functions {
 		}
 
 		if ( '' === $secure ) {
-			$secure = WP_Load_Functions::is_ssl();
+			$secure = \is_ssl();
 		}
 
 		// Front-end cookie is secure when the auth cookie is secure and the site's home URL uses HTTPS.
@@ -568,7 +568,7 @@ class WP_Pluggable_Functions {
 
 	/** @see auth_redirect() */
 	public static function auth_redirect() {
-		$secure = ( WP_Load_Functions::is_ssl() || WP_Functions_Functions::force_ssl_admin() );
+		$secure = ( \is_ssl() || WP_Functions_Functions::force_ssl_admin() );
 
 		/**
 		 * Filters whether to use a secure authentication redirect.
@@ -580,7 +580,7 @@ class WP_Pluggable_Functions {
 		$secure = apply_filters( 'secure_auth_redirect', $secure );
 
 		// If https is required and request is http, redirect.
-		if ( $secure && ! WP_Load_Functions::is_ssl() && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
+		if ( $secure && ! \is_ssl() && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
 			if ( str_starts_with( $_SERVER['REQUEST_URI'], 'http' ) ) {
 				wp_redirect( WP_Link_Template_Functions::set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
 				exit;

@@ -508,7 +508,7 @@ class WP_Theme_Functions {
 			}
 
 			$mods = \get_option( "mods_$theme_name" ); // Deprecated location.
-			if ( WP_Load_Functions::is_admin() && false !== $mods ) {
+			if ( \is_admin() && false !== $mods ) {
 				\update_option( "theme_mods_$theme_slug", $mods );
 				\delete_option( "mods_$theme_name" );
 			}
@@ -1396,7 +1396,7 @@ class WP_Theme_Functions {
 			return false;
 		}
 		\_remove_theme_support( 'editor-style' );
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			$wp_dependency_editor_styles = array();
 		}
 		return true;
@@ -1782,7 +1782,7 @@ class WP_Theme_Functions {
 				WP_Plugin_Functions::add_action( 'wp_head', $args[0]['wp-head-callback'] );
 			}
 
-			if ( WP_Load_Functions::is_admin() ) {
+			if ( \is_admin() ) {
 				class_exists( 'Custom_Image_Header' );
 				$custom_image_header = new Custom_Image_Header( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'], _wp_compose_instance_dependencies( array( '@request', '_wp_default_headers' ) ) );
 			}
@@ -1795,7 +1795,7 @@ class WP_Theme_Functions {
 			$args = WP_Theme_Functions::get_theme_support( $_wp_theme_features, 'custom-background' );
 			WP_Plugin_Functions::add_action( 'wp_head', $args[0]['wp-head-callback'] );
 
-			if ( WP_Load_Functions::is_admin() ) {
+			if ( \is_admin() ) {
 				class_exists( 'Custom_Background' );
 				$custom_background = new Custom_Background( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'], _wp_request_environment() );
 			}
@@ -2067,7 +2067,7 @@ class WP_Theme_Functions {
 	/** @see _wp_customize_include() */
 	public static function _wp_customize_include( &$request_server, &$request_parameters, &$request_get, &$wp_request_post, &$wp_dependency_wp_customize ) {
 
-		$is_customize_admin_page = ( WP_Load_Functions::is_admin() && 'customize.php' === basename( $request_server['PHP_SELF'] ) );
+		$is_customize_admin_page = ( \is_admin() && 'customize.php' === basename( $request_server['PHP_SELF'] ) );
 		$should_include          = (
 			$is_customize_admin_page
 			||
@@ -2551,7 +2551,7 @@ class WP_Theme_Functions {
 		\update_option( 'current_theme', $new_name );
 
 		// Migrate from the old mods_{name} option to theme_mods_{slug}.
-		if ( WP_Load_Functions::is_admin() && false === \get_option( 'theme_mods_' . $stylesheet ) ) {
+		if ( \is_admin() && false === \get_option( 'theme_mods_' . $stylesheet ) ) {
 			$default_theme_mods = (array) \get_option( 'mods_' . $new_name );
 			if ( ! empty( $nav_menu_locations ) && empty( $default_theme_mods['nav_menu_locations'] ) ) {
 				$default_theme_mods['nav_menu_locations'] = $nav_menu_locations;

@@ -158,7 +158,7 @@ class WP_Block_Patterns_Functions {
 		 * which can lead to errors if patterns expect some variables or constants to
 		 * already be set at this point, so bail early if that is the case.
 		 */
-		if ( empty( WP_Load_Functions::wp_get_active_and_valid_themes() ) ) {
+		if ( empty( \wp_get_active_and_valid_themes() ) ) {
 			return;
 		}
 

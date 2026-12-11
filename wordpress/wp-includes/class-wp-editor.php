@@ -320,7 +320,7 @@ final class _WP_Editors {
 	 */
 	public static function editor_settings( $editor_id, $set ) {
 		if ( empty( self::$first_init ) ) {
-			if ( WP_Load_Functions::is_admin() ) {
+			if ( \is_admin() ) {
 				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50 );
 				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
 				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'enqueue_scripts' ), 1 );
@@ -575,7 +575,7 @@ final class _WP_Editors {
 				 * Plugins that use wp_editor() on the front-end can decide whether to add the theme stylesheet
 				 * by using `get_editor_stylesheets()` and the `mce_css` or `tiny_mce_before_init` filters, see below.
 				 */
-				if ( WP_Load_Functions::is_admin() ) {
+				if ( \is_admin() ) {
 					$editor_styles = \get_editor_stylesheets();
 
 					if ( ! empty( $editor_styles ) ) {
@@ -919,7 +919,7 @@ final class _WP_Editors {
 		 */
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'editor-buttons' );
 
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
 			WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'print_default_editor_scripts' ), 45 );
 		} else {
@@ -1662,7 +1662,7 @@ final class _WP_Editors {
 			echo self::$ext_plugins . "\n";
 		}
 
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			echo 'var ajaxurl = "' . WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ) . '";';
 		}
 

@@ -174,7 +174,7 @@ class WP_Recovery_Mode {
 		}
 
 		if ( ! $this->is_active() ) {
-			if ( ! WP_Load_Functions::is_protected_endpoint() ) {
+			if ( ! \is_protected_endpoint() ) {
 				return new WP_Error( 'non_protected_endpoint', __( 'Error occurred on a non-protected endpoint.' ) );
 			}
 
@@ -467,7 +467,7 @@ class WP_Recovery_Mode {
 			require_once ABSPATH . WPINC . '/pluggable.php';
 		}
 
-		$scheme = WP_Load_Functions::is_ssl() ? 'https://' : 'http://';
+		$scheme = \is_ssl() ? 'https://' : 'http://';
 
 		$url = "{$scheme}{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
 		wp_safe_redirect( $url );

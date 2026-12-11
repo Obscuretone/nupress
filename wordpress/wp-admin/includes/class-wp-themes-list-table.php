@@ -96,7 +96,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 			return;
 		}
 
-		$blog_id = WP_Load_Functions::get_current_blog_id();
+		$blog_id = \get_current_blog_id();
 		if ( WP_Load_Functions::is_multisite() ) {
 			if ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) && WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
 				printf(

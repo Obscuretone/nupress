@@ -12,7 +12,7 @@
 require __DIR__ . '/wp-load.php';
 
 // Redirect to HTTPS login if forced to use SSL.
-if ( WP_Functions_Functions::force_ssl_admin() && ! WP_Load_Functions::is_ssl() ) {
+if ( WP_Functions_Functions::force_ssl_admin() && ! \is_ssl() ) {
 	if ( str_starts_with( $_SERVER['REQUEST_URI'], 'http' ) ) {
 		wp_safe_redirect( WP_Link_Template_Functions::set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
 		exit;
@@ -547,7 +547,7 @@ switch ( $action ) {
 
 		if ( isset( $_GET['key'] ) && isset( $_GET['login'] ) ) {
 			$value = sprintf( '%s:%s', WP_Formatting_Functions::wp_unslash( $_GET['login'] ), WP_Formatting_Functions::wp_unslash( $_GET['key'] ) );
-			setcookie( $rp_cookie, $value, 0, $rp_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
+			setcookie( $rp_cookie, $value, 0, $rp_path, COOKIE_DOMAIN, \is_ssl(), true );
 
 			wp_safe_redirect( WP_Functions_Functions::remove_query_arg( array( 'key', 'login' ) ) );
 			exit;
@@ -566,7 +566,7 @@ switch ( $action ) {
 		}
 
 		if ( ! $user || WP_Load_Functions::is_wp_error( $user ) ) {
-			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
+			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, \is_ssl(), true );
 
 			if ( $user && $user->get_error_code() === 'expired_key' ) {
 				wp_redirect( WP_Link_Template_Functions::site_url( 'wp-login.php?action=lostpassword&error=expiredkey' ) );
@@ -1096,7 +1096,7 @@ switch ( $action ) {
 		if ( isset( $_COOKIE[ $rp_cookie ] ) && is_string( $_COOKIE[ $rp_cookie ] ) ) {
 			$user_login      = WP_Formatting_Functions::sanitize_user( strtok( WP_Formatting_Functions::wp_unslash( $_COOKIE[ $rp_cookie ] ), ':' ) );
 			list( $rp_path ) = explode( '?', WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
-			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
+			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, \is_ssl(), true );
 		}
 
 		\login_header( __( 'Log In' ), '', $errors );

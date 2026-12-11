@@ -317,7 +317,7 @@ switch ( $step ) {
 
 		// Re-construct $wpdb with these new values.
 		unset( $wpdb );
-		WP_Load_Functions::require_wp_db();
+		\require_wp_db();
 
 		/*
 		* The wpdb constructor bails when WP_SETUP_CONFIG is set, so we must

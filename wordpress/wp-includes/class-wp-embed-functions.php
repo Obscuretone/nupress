@@ -453,7 +453,7 @@ class WP_Embed_Functions {
 				return false;
 			}
 
-			if ( $site && WP_Load_Functions::get_current_blog_id() !== (int) $site->blog_id ) {
+			if ( $site && \get_current_blog_id() !== (int) $site->blog_id ) {
 				\switch_to_blog( (int) $site->blog_id );
 				$switched_blog = true;
 			}

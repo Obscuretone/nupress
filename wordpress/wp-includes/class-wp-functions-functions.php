@@ -938,7 +938,7 @@ class WP_Functions_Functions {
 			return;
 		}
 
-		$protocol      = WP_Load_Functions::wp_get_server_protocol();
+		$protocol      = \wp_get_server_protocol();
 		$status_header = "$protocol $code $description";
 		if ( function_exists( 'apply_filters' ) ) {
 
@@ -1193,7 +1193,7 @@ class WP_Functions_Functions {
 
 			// One or more tables exist. This is not good.
 
-			WP_Load_Functions::wp_load_translations_early();
+			\wp_load_translations_early();
 
 			// Die with a DB error.
 			$wpdb->error = sprintf(
@@ -1517,7 +1517,7 @@ class WP_Functions_Functions {
 	public static function wp_upload_dir( $time = null, $create_dir = true, $refresh_cache = false ) {
 		static $cache = array(), $tested_paths = array();
 
-		$key = sprintf( '%d-%s', WP_Load_Functions::get_current_blog_id(), (string) $time );
+		$key = sprintf( '%d-%s', \get_current_blog_id(), (string) $time );
 
 		if ( $refresh_cache || empty( $cache[ $key ] ) ) {
 			$cache[ $key ] = WP_Functions_Functions::_wp_upload_dir( $time );
@@ -1614,9 +1614,9 @@ class WP_Functions_Functions {
 				 */
 
 				if ( defined( 'MULTISITE' ) ) {
-					$ms_dir = '/sites/' . WP_Load_Functions::get_current_blog_id();
+					$ms_dir = '/sites/' . \get_current_blog_id();
 				} else {
-					$ms_dir = '/' . WP_Load_Functions::get_current_blog_id();
+					$ms_dir = '/' . \get_current_blog_id();
 				}
 
 				$dir .= $ms_dir;
@@ -2739,7 +2739,7 @@ class WP_Functions_Functions {
 			 * @param callable $callback Callback function name.
 			 */
 			$callback = apply_filters( 'wp_die_ajax_handler', '_ajax_wp_die_handler' );
-		} elseif ( WP_Load_Functions::wp_is_json_request() ) {
+		} elseif ( \wp_is_json_request() ) {
 			/**
 			 * Filters the callback for killing WordPress execution for JSON requests.
 			 *
@@ -2748,7 +2748,7 @@ class WP_Functions_Functions {
 			 * @param callable $callback Callback function name.
 			 */
 			$callback = apply_filters( 'wp_die_json_handler', '_json_wp_die_handler' );
-		} elseif ( WP_Functions_Functions::wp_is_serving_rest_request() && WP_Load_Functions::wp_is_jsonp_request() ) {
+		} elseif ( WP_Functions_Functions::wp_is_serving_rest_request() && \wp_is_jsonp_request() ) {
 			/**
 			 * Filters the callback for killing WordPress execution for JSONP REST requests.
 			 *
@@ -2766,7 +2766,7 @@ class WP_Functions_Functions {
 			 * @param callable $callback Callback function name.
 			 */
 			$callback = apply_filters( 'wp_die_xmlrpc_handler', '_xmlrpc_wp_die_handler' );
-		} elseif ( WP_Load_Functions::wp_is_xml_request()
+		} elseif ( \wp_is_xml_request()
 			|| isset( $wp_query ) &&
 				( function_exists( 'is_feed' ) && \is_feed()
 				|| function_exists( 'is_comment_feed' ) && \is_comment_feed()
@@ -4349,7 +4349,7 @@ EOD;
 				}
 			}
 
-			$schema = WP_Load_Functions::is_ssl() ? 'https://' : 'http://'; // set_url_scheme() is not defined yet.
+			$schema = \is_ssl() ? 'https://' : 'http://'; // set_url_scheme() is not defined yet.
 			$url    = $schema . $request_server['HTTP_HOST'] . $path;
 		}
 
@@ -4381,7 +4381,7 @@ EOD;
 		}
 
 		if ( ! $site_id ) {
-			$site_id = WP_Load_Functions::get_current_blog_id();
+			$site_id = \get_current_blog_id();
 		}
 
 		$site_id = (int) $site_id;
@@ -4392,7 +4392,7 @@ EOD;
 	/** @see get_main_site_id() */
 	public static function get_main_site_id( $network_id = null ) {
 		if ( ! WP_Load_Functions::is_multisite() ) {
-			return WP_Load_Functions::get_current_blog_id();
+			return \get_current_blog_id();
 		}
 
 		$network = \get_network( $network_id );
@@ -5048,7 +5048,7 @@ EOD;
 
 	/** @see wp_auth_check_load() */
 	public static function wp_auth_check_load() {
-		if ( ! WP_Load_Functions::is_admin() && ! is_user_logged_in() ) {
+		if ( ! \is_admin() && ! is_user_logged_in() ) {
 			return;
 		}
 
@@ -5980,7 +5980,7 @@ All at ###SITENAME###
 
 		// Only write the transient on the top level call and not on recursive calls.
 		if ( $save_cache ) {
-			$expiration = ( WP_Load_Functions::wp_using_ext_object_cache() ) ? 0 : 10 * YEAR_IN_SECONDS;
+			$expiration = ( \wp_using_ext_object_cache() ) ? 0 : 10 * YEAR_IN_SECONDS;
 			WP_Option_Functions::set_transient( 'dirsize_cache', $directory_cache, $expiration );
 		}
 
@@ -6008,7 +6008,7 @@ All at ###SITENAME###
 			return;
 		}
 
-		$expiration = ( WP_Load_Functions::wp_using_ext_object_cache() ) ? 0 : 10 * YEAR_IN_SECONDS;
+		$expiration = ( \wp_using_ext_object_cache() ) ? 0 : 10 * YEAR_IN_SECONDS;
 		if (
 			! str_contains( $path, '/' ) &&
 			! str_contains( $path, '\\' )
@@ -6539,7 +6539,7 @@ All at ###SITENAME###
 	/** @see wp_auth_check_html() */
 	public static function wp_auth_check_html( &$request_server ) {
 		$login_url      = WP_General_Template_Functions::wp_login_url();
-		$current_domain = ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $request_server['HTTP_HOST'];
+		$current_domain = ( \is_ssl() ? 'https://' : 'http://' ) . $request_server['HTTP_HOST'];
 		$same_domain    = str_starts_with( $login_url, $current_domain );
 
 		/**
@@ -6733,7 +6733,7 @@ All at ###SITENAME###
 
 	/** @see dead_db() */
 	public static function dead_db( &$wpdb, &$wp_query ) {
-		WP_Load_Functions::wp_load_translations_early();
+		\wp_load_translations_early();
 
 		// Load custom DB error template, if present.
 		if ( file_exists( WP_CONTENT_DIR . '/db-error.php' ) ) {

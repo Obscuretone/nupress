@@ -329,8 +329,8 @@ class WP_Admin_Update_Functions {
 			)
 		);
 
-		if ( WP_Load_Functions::is_network_admin() || ! WP_Load_Functions::is_multisite() ) {
-			if ( WP_Load_Functions::is_network_admin() ) {
+		if ( \is_network_admin() || ! WP_Load_Functions::is_multisite() ) {
+			if ( \is_network_admin() ) {
 				$active_class = WP_Admin_Plugin_Functions::is_plugin_active_for_network( $file ) ? ' active' : '';
 			} else {
 				$active_class = WP_Admin_Plugin_Functions::is_plugin_active( $file ) ? ' active' : '';

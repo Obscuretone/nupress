@@ -9,7 +9,7 @@ class WP_Page_Wp_Cron_Functions {
 	/** @see _get_cron_lock() */
 	public static function _get_cron_lock( &$wpdb ) {
 		$value = 0;
-		if ( WP_Load_Functions::wp_using_ext_object_cache() ) {
+		if ( \wp_using_ext_object_cache() ) {
 			/*
 			 * Skip local cache and force re-fetch of doing_cron transient
 			 * in case another process updated the cache.

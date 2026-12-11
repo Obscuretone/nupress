@@ -310,7 +310,7 @@ class WP_MS_Deprecated_Functions {
 
 		$current_user = wp_get_current_user();
 		if ( $blog_id == 0 ) {
-			$blog_id = WP_Load_Functions::get_current_blog_id();
+			$blog_id = \get_current_blog_id();
 		}
 		$local_key = $wpdb->get_blog_prefix( $blog_id ) . $key;
 

@@ -19,7 +19,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
 }
 
-if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+if ( WP_Load_Functions::is_multisite() && ! \is_network_admin() ) {
 	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'plugin-install.php' ) );
 	exit;
 }

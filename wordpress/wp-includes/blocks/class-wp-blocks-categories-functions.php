@@ -51,7 +51,7 @@ class WP_Blocks_Categories_Functions {
 			$items_markup   = WP_Category_Template_Functions::wp_dropdown_categories( $args );
 			$type           = 'dropdown';
 
-			if ( ! WP_Load_Functions::is_admin() ) {
+			if ( ! \is_admin() ) {
 				// Inject the dropdown script immediately after the select dropdown.
 				$items_markup = preg_replace(
 					'#(?<=</select>)#',

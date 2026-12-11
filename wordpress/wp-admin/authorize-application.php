@@ -89,7 +89,7 @@ if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 	);
 }
 
-if ( WP_Load_Functions::wp_is_site_protected_by_basic_auth( 'front' ) ) {
+if ( \wp_is_site_protected_by_basic_auth( 'front' ) ) {
 	\wp_die(
 		__( 'Your website appears to use Basic Authentication, which is not currently compatible with application passwords.' ),
 		__( 'Cannot Authorize Application' ),

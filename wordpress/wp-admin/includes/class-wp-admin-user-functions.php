@@ -372,7 +372,7 @@ class WP_Admin_User_Functions {
 
 		// FINALLY, delete user.
 		if ( WP_Load_Functions::is_multisite() ) {
-			\remove_user_from_blog( $id, WP_Load_Functions::get_current_blog_id() );
+			\remove_user_from_blog( $id, \get_current_blog_id() );
 		} else {
 			$meta = $wpdb->get_col( $wpdb->prepare( "SELECT umeta_id FROM $wpdb->usermeta WHERE user_id = %d", $id ) );
 			foreach ( $meta as $mid ) {

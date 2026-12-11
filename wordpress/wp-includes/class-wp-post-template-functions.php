@@ -56,7 +56,7 @@ class WP_Post_Template_Functions {
 		$post_title = $post->post_title ?? '';
 		$post_id    = $post->ID ?? 0;
 
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			if ( ! empty( $post->post_password ) ) {
 
 				/* translators: %s: Protected post title. */
@@ -316,7 +316,7 @@ class WP_Post_Template_Functions {
 		}
 
 		$classes[] = 'post-' . $post->ID;
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			$classes[] = $post->post_type;
 		}
 		$classes[] = 'type-' . $post->post_type;
@@ -351,7 +351,7 @@ class WP_Post_Template_Functions {
 		if ( WP_Post_Functions::is_sticky( $post->ID ) ) {
 			if ( \is_home() && ! \is_paged() ) {
 				$classes[] = 'sticky';
-			} elseif ( WP_Load_Functions::is_admin() ) {
+			} elseif ( \is_admin() ) {
 				$classes[] = 'status-sticky';
 			}
 		}

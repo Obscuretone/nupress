@@ -114,7 +114,7 @@ class WP_Post_Formats_Functions {
 			$qvs['post_format'] = 'post-format-' . $slugs[ $qvs['post_format'] ];
 		}
 		$tax = \get_taxonomy( 'post_format' );
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			$qvs['post_type'] = $tax->object_type;
 		}
 		return $qvs;

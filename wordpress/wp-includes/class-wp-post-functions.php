@@ -4141,7 +4141,7 @@ class WP_Post_Functions {
 		}
 
 		// On SSL front end, URLs should be HTTPS.
-		if ( WP_Load_Functions::is_ssl() && ! WP_Load_Functions::is_admin() && 'wp-login.php' !== $pagenow ) {
+		if ( \is_ssl() && ! \is_admin() && 'wp-login.php' !== $pagenow ) {
 			$url = WP_Link_Template_Functions::set_url_scheme( $url );
 		}
 
@@ -5211,7 +5211,7 @@ class WP_Post_Functions {
 		}
 
 		// We're in the meta box loader, so don't use the block editor.
-		if ( WP_Load_Functions::is_admin() && isset( $request_get['meta-box-loader'] ) ) {
+		if ( \is_admin() && isset( $request_get['meta-box-loader'] ) ) {
 			check_admin_referer( 'meta-box-loader', 'meta-box-loader-nonce' );
 			return false;
 		}

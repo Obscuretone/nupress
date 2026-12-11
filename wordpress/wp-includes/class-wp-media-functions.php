@@ -20,7 +20,7 @@ class WP_Media_Functions {
 		$_wp_additional_image_sizes = \wp_get_additional_image_sizes();
 
 		if ( ! $context ) {
-			$context = WP_Load_Functions::is_admin() ? 'edit' : 'display';
+			$context = \is_admin() ? 'edit' : 'display';
 		}
 
 		if ( is_array( $size ) ) {
@@ -1057,7 +1057,7 @@ class WP_Media_Functions {
 		 * If currently on HTTPS, prefer HTTPS URLs when we know they're supported by the domain
 		 * (which is to say, when they share the domain name of the current request).
 		 */
-		if ( WP_Load_Functions::is_ssl() && ! str_starts_with( $image_baseurl, 'https' ) ) {
+		if ( \is_ssl() && ! str_starts_with( $image_baseurl, 'https' ) ) {
 			/*
 			 * Since the `Host:` header might contain a port, it should
 			 * be compared against the image URL using the same port.
@@ -2649,7 +2649,7 @@ class WP_Media_Functions {
 
 		$atts = WP_Shortcodes_Functions::shortcode_atts( $defaults_atts, $attr, 'video' );
 
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			// Shrink the video so it isn't huge in the admin.
 			if ( $atts['width'] > $defaults_atts['width'] ) {
 				$atts['height'] = round( ( $atts['height'] * $defaults_atts['width'] ) / $atts['width'] );
@@ -4128,7 +4128,7 @@ class WP_Media_Functions {
 			if ( isset( $header_enforced_contexts[ $context ] ) ) {
 				$maybe_in_viewport    = true;
 				$maybe_increase_count = true;
-			} elseif ( ! WP_Load_Functions::is_admin() && \in_the_loop() && \is_main_query() ) {
+			} elseif ( ! \is_admin() && \in_the_loop() && \is_main_query() ) {
 				/*
 				 * Get the content media count, since this is a main query
 				 * content element. This is accomplished by "increasing"
@@ -4340,7 +4340,7 @@ class WP_Media_Functions {
 	public static function wp_is_client_side_media_processing_enabled( &$request_server ): bool {
 		// This is due to SharedArrayBuffer requiring a secure context.
 		$host    = strtolower( (string) strtok( $request_server['HTTP_HOST'] ?? '', ':' ) );
-		$enabled = ( WP_Load_Functions::is_ssl() || 'localhost' === $host || str_ends_with( $host, '.localhost' ) );
+		$enabled = ( \is_ssl() || 'localhost' === $host || str_ends_with( $host, '.localhost' ) );
 
 		/**
 		 * Filters whether client-side media processing is enabled.
@@ -5341,7 +5341,7 @@ class WP_Media_Functions {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-audiovideo' );
 		// Prefetched for the block editor by wp_prefetch_admin_assets(), which needs updating if this changes.
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'media-views' );
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'mce-view' );
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'image-edit' );
 		}

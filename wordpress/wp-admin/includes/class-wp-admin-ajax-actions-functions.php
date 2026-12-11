@@ -211,7 +211,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		if ( isset( $request_parameters['site_id'] ) ) {
 			$id = WP_Load_Functions::absint( $request_parameters['site_id'] );
 		} else {
-			$id = WP_Load_Functions::get_current_blog_id();
+			$id = \get_current_blog_id();
 		}
 
 		$include_blog_users = ( 'search' === $type ? WP_User_Functions::get_users(
@@ -2895,7 +2895,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$wp_embed->usecache = false;
 		}
 
-		if ( WP_Load_Functions::is_ssl() && str_starts_with( $url, 'http://' ) ) {
+		if ( \is_ssl() && str_starts_with( $url, 'http://' ) ) {
 			/*
 			 * Admin is ssl and the user pasted non-ssl URL.
 			 * Check if the provider supports ssl embeds and use that for the preview.
@@ -2954,7 +2954,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$parsed = $styles . $html . $scripts;
 		}
 
-		if ( ! empty( $no_ssl_support ) || ( WP_Load_Functions::is_ssl() && ( preg_match( '%<(iframe|script|embed) [^>]*src="http://%', $parsed ) ||
+		if ( ! empty( $no_ssl_support ) || ( \is_ssl() && ( preg_match( '%<(iframe|script|embed) [^>]*src="http://%', $parsed ) ||
 			preg_match( '%<link [^>]*href="http://%', $parsed ) ) ) ) {
 			// Admin is ssl and the embed is not. Iframes, scripts, and other "active content" will be blocked.
 			WP_Functions_Functions::wp_send_json_error(

@@ -338,14 +338,14 @@ class WP_REST_Api_Functions {
 			$url = \add_query_arg( 'rest_route', $path, $url );
 		}
 
-		if ( WP_Load_Functions::is_ssl() && isset( $request_server['SERVER_NAME'] ) ) {
+		if ( \is_ssl() && isset( $request_server['SERVER_NAME'] ) ) {
 			// If the current host is the same as the REST URL host, force the REST URL scheme to HTTPS.
 			if ( parse_url( WP_Link_Template_Functions::get_home_url( $blog_id ), PHP_URL_HOST ) === $request_server['SERVER_NAME'] ) {
 				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 		}
 
-		if ( WP_Load_Functions::is_admin() && WP_Functions_Functions::force_ssl_admin() ) {
+		if ( \is_admin() && WP_Functions_Functions::force_ssl_admin() ) {
 			/*
 			 * In this situation the home URL may be http:, and `is_ssl()` may be false,
 			 * but the admin is served over https: (one way or another), so REST API usage

@@ -366,7 +366,7 @@ class WP_Network {
 		 * drawbacks depending on the setup, so this is best done per-installation.
 		 */
 		$using_paths = true;
-		if ( WP_Load_Functions::wp_using_ext_object_cache() ) {
+		if ( \wp_using_ext_object_cache() ) {
 			$using_paths = WP_MS_Network_Functions::get_networks(
 				array(
 					'number'       => 1,

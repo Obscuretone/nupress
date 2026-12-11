@@ -6,7 +6,7 @@
  * @subpackage Administration
  */
 
-if ( WP_Load_Functions::is_network_admin() ) {
+if ( \is_network_admin() ) {
 
 	/**
 	 * Fires before the administration menu loads in the Network Admin.
@@ -17,7 +17,7 @@ if ( WP_Load_Functions::is_network_admin() ) {
 	 * @access private
 	 */
 	do_action( '_network_admin_menu' );
-} elseif ( WP_Load_Functions::is_user_admin() ) {
+} elseif ( \is_user_admin() ) {
 
 	/**
 	 * Fires before the administration menu loads in the User Admin.
@@ -136,7 +136,7 @@ foreach ( $menu as $id => $data ) {
 }
 unset( $id, $data, $subs, $first_sub, $old_parent, $new_parent );
 
-if ( WP_Load_Functions::is_network_admin() ) {
+if ( \is_network_admin() ) {
 
 	/**
 	 * Fires before the administration menu loads in the Network Admin.
@@ -146,7 +146,7 @@ if ( WP_Load_Functions::is_network_admin() ) {
 	 * @param string $context Empty context.
 	 */
 	do_action( 'network_admin_menu', '' );
-} elseif ( WP_Load_Functions::is_user_admin() ) {
+} elseif ( \is_user_admin() ) {
 
 	/**
 	 * Fires before the administration menu loads in the User Admin.

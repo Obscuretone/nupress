@@ -1535,7 +1535,7 @@ class WP_Link_Template_Functions {
 		$request = preg_replace( '|^' . $home_root . '|i', '', $request );
 		$request = preg_replace( '|^/+|', '', $request );
 
-		if ( ! $wp_rewrite->using_permalinks() || WP_Load_Functions::is_admin() ) {
+		if ( ! $wp_rewrite->using_permalinks() || \is_admin() ) {
 			$base = WP_Formatting_Functions::trailingslashit( \get_bloginfo( 'url' ) );
 
 			if ( $pagenum > 1 ) {
@@ -2219,7 +2219,7 @@ class WP_Link_Template_Functions {
 		}
 
 		if ( ! in_array( $scheme, array( 'http', 'https', 'relative' ), true ) ) {
-			if ( WP_Load_Functions::is_ssl() ) {
+			if ( \is_ssl() ) {
 				$scheme = 'https';
 			} else {
 				$scheme = parse_url( $url, PHP_URL_SCHEME );
@@ -2434,7 +2434,7 @@ class WP_Link_Template_Functions {
 		$orig_scheme     = $scheme;
 
 		if ( ! in_array( $scheme, array( 'http', 'https', 'relative' ), true ) ) {
-			$scheme = WP_Load_Functions::is_ssl() ? 'https' : 'http';
+			$scheme = \is_ssl() ? 'https' : 'http';
 		}
 
 		if ( 'relative' === $scheme ) {
@@ -2513,9 +2513,9 @@ class WP_Link_Template_Functions {
 
 	/** @see self_admin_url() */
 	public static function self_admin_url( $path = '', $scheme = 'admin' ) {
-		if ( WP_Load_Functions::is_network_admin() ) {
+		if ( \is_network_admin() ) {
 			$url = WP_Link_Template_Functions::network_admin_url( $path, $scheme );
-		} elseif ( WP_Load_Functions::is_user_admin() ) {
+		} elseif ( \is_user_admin() ) {
 			$url = WP_Link_Template_Functions::user_admin_url( $path, $scheme );
 		} else {
 			$url = WP_Link_Template_Functions::admin_url( $path, $scheme );
@@ -2538,11 +2538,11 @@ class WP_Link_Template_Functions {
 		$orig_scheme = $scheme;
 
 		if ( ! $scheme ) {
-			$scheme = WP_Load_Functions::is_ssl() ? 'https' : 'http';
+			$scheme = \is_ssl() ? 'https' : 'http';
 		} elseif ( 'admin' === $scheme || 'login' === $scheme || 'login_post' === $scheme || 'rpc' === $scheme ) {
-			$scheme = WP_Load_Functions::is_ssl() || WP_Functions_Functions::force_ssl_admin() ? 'https' : 'http';
+			$scheme = \is_ssl() || WP_Functions_Functions::force_ssl_admin() ? 'https' : 'http';
 		} elseif ( 'http' !== $scheme && 'https' !== $scheme && 'relative' !== $scheme ) {
-			$scheme = WP_Load_Functions::is_ssl() ? 'https' : 'http';
+			$scheme = \is_ssl() ? 'https' : 'http';
 		}
 
 		$url = trim( $url );
@@ -2583,7 +2583,7 @@ class WP_Link_Template_Functions {
 		} elseif ( ! WP_Load_Functions::is_multisite() ) {
 			$url = WP_Link_Template_Functions::admin_url( $path, $scheme );
 		} else {
-			$current_blog = WP_Load_Functions::get_current_blog_id();
+			$current_blog = \get_current_blog_id();
 
 			if ( $current_blog && ( WP_Capabilities_Functions::user_can( $user_id, 'manage_network' ) || isset( $blogs[ $current_blog ] ) ) ) {
 				$url = WP_Link_Template_Functions::admin_url( $path, $scheme );
@@ -2615,9 +2615,9 @@ class WP_Link_Template_Functions {
 	public static function get_edit_profile_url( $user_id = 0, $scheme = 'admin' ) {
 		$user_id = $user_id ? (int) $user_id : WP_User_Functions::get_current_user_id();
 
-		if ( WP_Load_Functions::is_user_admin() ) {
+		if ( \is_user_admin() ) {
 			$url = WP_Link_Template_Functions::user_admin_url( 'profile.php', $scheme );
-		} elseif ( WP_Load_Functions::is_network_admin() ) {
+		} elseif ( \is_network_admin() ) {
 			$url = WP_Link_Template_Functions::network_admin_url( 'profile.php', $scheme );
 		} else {
 			$url = WP_Link_Template_Functions::get_dashboard_url( $user_id, 'profile.php', $scheme );

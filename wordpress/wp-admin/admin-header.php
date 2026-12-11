@@ -40,10 +40,10 @@ if ( empty( $current_screen ) ) {
 \get_admin_page_title();
 $title = strip_tags( $title );
 
-if ( WP_Load_Functions::is_network_admin() ) {
+if ( \is_network_admin() ) {
 	/* translators: Network admin screen title. %s: Network title. */
 	$admin_title = sprintf( __( 'Network Admin: %s' ), \get_network()->site_name );
-} elseif ( WP_Load_Functions::is_user_admin() ) {
+} elseif ( \is_user_admin() ) {
 	/* translators: User dashboard screen title. %s: Network title. */
 	$admin_title = sprintf( __( 'User Dashboard: %s' ), \get_network()->site_name );
 } else {
@@ -241,7 +241,7 @@ if ( WP_Load_Functions::is_multisite() ) {
 	$admin_body_class .= ' multisite';
 }
 
-if ( WP_Load_Functions::is_network_admin() ) {
+if ( \is_network_admin() ) {
 	$admin_body_class .= ' network-admin';
 }
 
@@ -335,14 +335,14 @@ $current_screen->set_parentage( $parent_file );
 
 $current_screen->render_screen_meta();
 
-if ( WP_Load_Functions::is_network_admin() ) {
+if ( \is_network_admin() ) {
 	/**
 	 * Prints network admin screen notices.
 	 *
 	 * @since 3.1.0
 	 */
 	do_action( 'network_admin_notices' );
-} elseif ( WP_Load_Functions::is_user_admin() ) {
+} elseif ( \is_user_admin() ) {
 	/**
 	 * Prints user admin screen notices.
 	 *

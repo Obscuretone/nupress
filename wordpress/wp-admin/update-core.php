@@ -14,7 +14,7 @@ WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plugin-install' );
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 WP_General_Template_Functions::add_thickbox();
 
-if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+if ( WP_Load_Functions::is_multisite() && ! \is_network_admin() ) {
 	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'update-core.php' ) );
 	exit;
 }

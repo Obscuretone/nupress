@@ -521,7 +521,7 @@ class WP_User {
 	 */
 	public function get_role_caps() {
 		$switch_site = false;
-		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $this->site_id ) {
+		if ( WP_Load_Functions::is_multisite() && \get_current_blog_id() !== $this->site_id ) {
 			$switch_site = true;
 
 			\switch_to_blog( $this->site_id );
@@ -887,7 +887,7 @@ class WP_User {
 		if ( ! empty( $site_id ) ) {
 			$this->site_id = WP_Load_Functions::absint( $site_id );
 		} else {
-			$this->site_id = WP_Load_Functions::get_current_blog_id();
+			$this->site_id = \get_current_blog_id();
 		}
 
 		$this->cap_key = $wpdb->get_blog_prefix( $this->site_id ) . 'capabilities';

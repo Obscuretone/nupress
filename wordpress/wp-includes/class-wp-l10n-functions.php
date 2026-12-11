@@ -128,8 +128,8 @@ class WP_L10n_Functions {
 				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $request_cookies['wp_lang'] );
 			}
 		} elseif (
-			WP_Load_Functions::is_admin() ||
-			( isset( $request_get['_locale'] ) && 'user' === $request_get['_locale'] && WP_Load_Functions::wp_is_json_request() )
+			\is_admin() ||
+			( isset( $request_get['_locale'] ) && 'user' === $request_get['_locale'] && \wp_is_json_request() )
 		) {
 			$determined_locale = WP_L10n_Functions::get_user_locale();
 		} elseif (
@@ -616,11 +616,11 @@ class WP_L10n_Functions {
 			return $return;
 		}
 
-		if ( WP_Load_Functions::is_admin() || WP_Load_Functions::wp_installing() || ( defined( 'WP_REPAIRING' ) && WP_REPAIRING ) || WP_Plugin_Functions::doing_action( 'wp_maybe_auto_update' ) ) {
+		if ( \is_admin() || WP_Load_Functions::wp_installing() || ( defined( 'WP_REPAIRING' ) && WP_REPAIRING ) || WP_Plugin_Functions::doing_action( 'wp_maybe_auto_update' ) ) {
 			\load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
 		}
 
-		if ( WP_Load_Functions::is_network_admin() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK ) ) {
+		if ( \is_network_admin() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK ) ) {
 			\load_textdomain( 'default', WP_LANG_DIR . "/admin-network-$locale.mo", $locale );
 		}
 

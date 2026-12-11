@@ -1056,7 +1056,7 @@ class WP_Query {
 			$this->is_preview = true;
 		}
 
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			$this->is_admin = true;
 		}
 
@@ -3405,7 +3405,7 @@ class WP_Query {
 			$split_the_query = (
 				$is_unfiltered_query
 				&& (
-					WP_Load_Functions::wp_using_ext_object_cache()
+					\wp_using_ext_object_cache()
 					|| ( ! empty( $limits ) && $query_vars['posts_per_page'] < 500 )
 				)
 			);

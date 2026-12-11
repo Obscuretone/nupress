@@ -557,7 +557,7 @@ class WP_Option_Functions {
 		 */
 		do_action( "delete_transient_{$transient}", $transient );
 
-		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
+		if ( \wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$result = wp_cache_delete( $transient, 'transient' );
 		} else {
 			$option_timeout = '_transient_timeout_' . $transient;
@@ -609,7 +609,7 @@ class WP_Option_Functions {
 			return $pre;
 		}
 
-		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
+		if ( \wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$value = wp_cache_get( $transient, 'transient' );
 		} else {
 			$transient_option = '_transient_' . $transient;
@@ -679,7 +679,7 @@ class WP_Option_Functions {
 		 */
 		$expiration = apply_filters( "expiration_of_transient_{$transient}", $expiration, $value, $transient );
 
-		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
+		if ( \wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$result = wp_cache_set( $transient, $value, 'transient', $expiration );
 		} else {
 			$transient_timeout = '_transient_timeout_' . $transient;
@@ -764,7 +764,7 @@ class WP_Option_Functions {
 
 	/** @see delete_expired_transients() */
 	public static function delete_expired_transients( &$wpdb, $force_db = false ) {
-		if ( ! $force_db && WP_Load_Functions::wp_using_ext_object_cache() ) {
+		if ( ! $force_db && \wp_using_ext_object_cache() ) {
 			return;
 		}
 
@@ -815,7 +815,7 @@ class WP_Option_Functions {
 	/** @see wp_user_settings() */
 	public static function wp_user_settings( &$request_cookies ) {
 
-		if ( ! WP_Load_Functions::is_admin() || WP_Load_Functions::wp_doing_ajax() ) {
+		if ( ! \is_admin() || WP_Load_Functions::wp_doing_ajax() ) {
 			return;
 		}
 
@@ -1464,7 +1464,7 @@ class WP_Option_Functions {
 		 */
 		do_action( "delete_site_transient_{$transient}", $transient );
 
-		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
+		if ( \wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$result = wp_cache_delete( $transient, 'site-transient' );
 		} else {
 			$option_timeout = '_site_transient_timeout_' . $transient;
@@ -1516,7 +1516,7 @@ class WP_Option_Functions {
 			return $pre;
 		}
 
-		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
+		if ( \wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$value = wp_cache_get( $transient, 'site-transient' );
 		} else {
 			// Core transients that do not have a timeout. Listed here so querying timeouts can be avoided.
@@ -1582,7 +1582,7 @@ class WP_Option_Functions {
 		 */
 		$expiration = apply_filters( "expiration_of_site_transient_{$transient}", $expiration, $value, $transient );
 
-		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
+		if ( \wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$result = wp_cache_set( $transient, $value, 'site-transient', $expiration );
 		} else {
 			$transient_timeout = '_site_transient_timeout_' . $transient;

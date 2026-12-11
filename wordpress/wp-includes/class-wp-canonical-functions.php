@@ -37,7 +37,7 @@ class WP_Canonical_Functions {
 			}
 		}
 
-		if ( WP_Load_Functions::is_admin() || \is_search() || \is_preview() || \is_trackback() || \is_favicon()
+		if ( \is_admin() || \is_search() || \is_preview() || \is_trackback() || \is_favicon()
 			|| ( $is_IIS && ! \iis7_supports_permalinks() )
 		) {
 			return null;
@@ -45,7 +45,7 @@ class WP_Canonical_Functions {
 
 		if ( ! $requested_url && isset( $request_server['HTTP_HOST'] ) ) {
 			// Build the URL in the address bar.
-			$requested_url  = WP_Load_Functions::is_ssl() ? 'https://' : 'http://';
+			$requested_url  = \is_ssl() ? 'https://' : 'http://';
 			$requested_url .= $request_server['HTTP_HOST'];
 			$requested_url .= $request_server['REQUEST_URI'];
 		}

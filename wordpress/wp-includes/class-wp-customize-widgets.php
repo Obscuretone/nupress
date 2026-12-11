@@ -362,7 +362,7 @@ final class WP_Customize_Widgets {
 	 * @since 3.9.0
 	 */
 	public function schedule_customize_register() {
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			$this->customize_register();
 		} else {
 			WP_Plugin_Functions::add_action( 'wp', array( $this, 'customize_register' ) );

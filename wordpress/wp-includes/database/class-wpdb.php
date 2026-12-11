@@ -1185,7 +1185,7 @@ class wpdb {
 		if ( ! $success ) {
 			$this->ready = false;
 			if ( ! \did_action( 'template_redirect' ) ) {
-				WP_Load_Functions::wp_load_translations_early();
+				\wp_load_translations_early();
 
 				$message = '<h1>' . __( 'Cannot select database' ) . "</h1>\n";
 
@@ -1264,7 +1264,7 @@ class wpdb {
 		} else {
 			$class = get_class( $this );
 
-			WP_Load_Functions::wp_load_translations_early();
+			\wp_load_translations_early();
 			/* translators: %s: Database access abstraction class, usually wpdb or a class extending wpdb. */
 			WP_Functions_Functions::_doing_it_wrong( $class, sprintf( __( '%s must set a database connection for use with escaping.' ), $class ), '3.6.0' );
 
@@ -1465,7 +1465,7 @@ class wpdb {
 		 * the polyfills from wp-includes/compat.php are not loaded.
 		 */
 		if ( false === strpos( $query, '%' ) ) {
-			WP_Load_Functions::wp_load_translations_early();
+			\wp_load_translations_early();
 			WP_Functions_Functions::_doing_it_wrong(
 				'wpdb::prepare',
 				sprintf(
@@ -1622,7 +1622,7 @@ class wpdb {
 		$dual_use = array_intersect( $arg_identifiers, $arg_strings );
 
 		if ( count( $dual_use ) > 0 ) {
-			WP_Load_Functions::wp_load_translations_early();
+			\wp_load_translations_early();
 
 			$used_placeholders = array();
 
@@ -1674,7 +1674,7 @@ class wpdb {
 				 * If the passed query only expected one argument,
 				 * but the wrong number of arguments was sent as an array, bail.
 				 */
-				WP_Load_Functions::wp_load_translations_early();
+				\wp_load_translations_early();
 				WP_Functions_Functions::_doing_it_wrong(
 					'wpdb::prepare',
 					__( 'The query only expected one placeholder, but an array of multiple placeholders was sent.' ),
@@ -1688,7 +1688,7 @@ class wpdb {
 				 * but they were passed as individual arguments,
 				 * or we were expecting multiple arguments in an array, throw a warning.
 				 */
-				WP_Load_Functions::wp_load_translations_early();
+				\wp_load_translations_early();
 				WP_Functions_Functions::_doing_it_wrong(
 					'wpdb::prepare',
 					sprintf(
@@ -1732,7 +1732,7 @@ class wpdb {
 				$args_escaped[] = $value;
 			} else {
 				if ( ! is_scalar( $value ) && ! is_null( $value ) ) {
-					WP_Load_Functions::wp_load_translations_early();
+					\wp_load_translations_early();
 					WP_Functions_Functions::_doing_it_wrong(
 						'wpdb::prepare',
 						sprintf(
@@ -1824,7 +1824,7 @@ class wpdb {
 			return false;
 		}
 
-		WP_Load_Functions::wp_load_translations_early();
+		\wp_load_translations_early();
 
 		// If there is an error then take note of it.
 		if ( WP_Load_Functions::is_multisite() ) {
@@ -1994,7 +1994,7 @@ class wpdb {
 		}
 
 		if ( ! $this->dbh && $allow_bail ) {
-			WP_Load_Functions::wp_load_translations_early();
+			\wp_load_translations_early();
 
 			/*
 			 * Load custom DB error template, if present.
@@ -2168,7 +2168,7 @@ class wpdb {
 			return false;
 		}
 
-		WP_Load_Functions::wp_load_translations_early();
+		\wp_load_translations_early();
 
 		$message = '<h1>' . __( 'Error reconnecting to the database' ) . "</h1>\n";
 
@@ -2252,7 +2252,7 @@ class wpdb {
 				$this->insert_id  = 0;
 				$this->last_query = $query;
 
-				WP_Load_Functions::wp_load_translations_early();
+				\wp_load_translations_early();
 
 				$this->last_error = __( 'WordPress database error: Could not perform query because it contains invalid data.' );
 
@@ -2837,7 +2837,7 @@ class wpdb {
 				}
 			}
 
-			WP_Load_Functions::wp_load_translations_early();
+			\wp_load_translations_early();
 
 			if ( 1 === count( $problem_fields ) ) {
 				$this->last_error = sprintf(

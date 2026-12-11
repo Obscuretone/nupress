@@ -210,7 +210,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 	 */
 	public function value() {
 		$type_label = null;
-		if ( $this->is_previewed && WP_Load_Functions::get_current_blog_id() === $this->_previewed_blog_id ) {
+		if ( $this->is_previewed && \get_current_blog_id() === $this->_previewed_blog_id ) {
 			$undefined  = new stdClass(); // Symbol.
 			$post_value = $this->post_value( $undefined );
 
@@ -462,7 +462,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		$this->is_previewed              = true;
 		$this->_original_value           = $this->value();
 		$this->original_nav_menu_term_id = $this->_original_value['nav_menu_term_id'];
-		$this->_previewed_blog_id        = WP_Load_Functions::get_current_blog_id();
+		$this->_previewed_blog_id        = \get_current_blog_id();
 
 		\add_filter( 'wp_get_nav_menu_items', array( $this, 'filter_wp_get_nav_menu_items' ), 10, 3 );
 
@@ -569,7 +569,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		unset( $args['include'] );
 
 		// Remove invalid items only in front end.
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			$items = array_filter( $items, '_is_valid_nav_menu_item' );
 		}
 

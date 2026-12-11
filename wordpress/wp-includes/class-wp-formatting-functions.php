@@ -4304,7 +4304,7 @@ EOF;
 	/** @see wp_enqueue_emoji_styles() */
 	public static function wp_enqueue_emoji_styles() {
 		// Back-compat for plugins that disable functionality by unhooking this action.
-		$action = WP_Load_Functions::is_admin() ? 'admin_print_styles' : 'wp_print_styles';
+		$action = \is_admin() ? 'admin_print_styles' : 'wp_print_styles';
 		if ( ! WP_Plugin_Functions::has_action( $action, 'print_emoji_styles' ) ) {
 			return;
 		}
@@ -4338,7 +4338,7 @@ EOF;
 
 		$printed = true;
 
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			if ( \did_action( 'admin_print_footer_scripts' ) ) {
 				WP_Formatting_Functions::_print_emoji_detection_script();
 			} else {

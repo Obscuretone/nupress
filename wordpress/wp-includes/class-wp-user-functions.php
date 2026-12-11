@@ -48,7 +48,7 @@ class WP_User_Functions {
 		do_action_ref_array( 'wp_authenticate', array( &$credentials['user_login'], &$credentials['user_password'] ) );
 
 		if ( '' === $secure_cookie ) {
-			$secure_cookie = WP_Load_Functions::is_ssl();
+			$secure_cookie = \is_ssl();
 		}
 
 		/**
@@ -159,7 +159,7 @@ class WP_User_Functions {
 			return $user_id;
 		}
 
-		if ( WP_Load_Functions::is_blog_admin() || WP_Load_Functions::is_network_admin() || empty( $request_cookies[ LOGGED_IN_COOKIE ] ) ) {
+		if ( \is_blog_admin() || \is_network_admin() || empty( $request_cookies[ LOGGED_IN_COOKIE ] ) ) {
 			return false;
 		}
 
@@ -436,7 +436,7 @@ class WP_User_Functions {
 		}
 
 		if ( ! WP_Load_Functions::is_multisite() ) {
-			$site_id                        = WP_Load_Functions::get_current_blog_id();
+			$site_id                        = \get_current_blog_id();
 			$sites                          = array( $site_id => new stdClass() );
 			$sites[ $site_id ]->userblog_id = $site_id;
 			$sites[ $site_id ]->blogname    = \get_option( 'blogname' );
@@ -545,7 +545,7 @@ class WP_User_Functions {
 		}
 
 		if ( empty( $blog_id ) ) {
-			$blog_id = WP_Load_Functions::get_current_blog_id();
+			$blog_id = \get_current_blog_id();
 		}
 
 		$blog = WP_MS_Site_Functions::get_site( $blog_id );
@@ -603,7 +603,7 @@ class WP_User_Functions {
 	public static function count_users( &$wpdb, $strategy = 'time', $site_id = null ) {
 		// Initialize.
 		if ( ! $site_id ) {
-			$site_id = WP_Load_Functions::get_current_blog_id();
+			$site_id = \get_current_blog_id();
 		}
 
 		/**
@@ -628,7 +628,7 @@ class WP_User_Functions {
 		$result      = array();
 
 		if ( 'time' === $strategy ) {
-			if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $site_id ) {
+			if ( WP_Load_Functions::is_multisite() && \get_current_blog_id() !== $site_id ) {
 				\switch_to_blog( $site_id );
 				$avail_roles = \wp_roles()->get_names();
 				\restore_current_blog();
@@ -765,7 +765,7 @@ class WP_User_Functions {
 			'name'                    => 'user',
 			'class'                   => '',
 			'id'                      => '',
-			'blog_id'                 => WP_Load_Functions::get_current_blog_id(),
+			'blog_id'                 => \get_current_blog_id(),
 			'who'                     => '',
 			'include_selected'        => false,
 			'option_none_value'       => -1,
@@ -1864,12 +1864,12 @@ All at ###SITENAME###
 	/** @see wp_get_users_with_no_role() */
 	public static function wp_get_users_with_no_role( &$wpdb, $site_id = null ) {
 		if ( ! $site_id ) {
-			$site_id = WP_Load_Functions::get_current_blog_id();
+			$site_id = \get_current_blog_id();
 		}
 
 		$prefix = $wpdb->get_blog_prefix( $site_id );
 
-		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $site_id ) {
+		if ( WP_Load_Functions::is_multisite() && \get_current_blog_id() !== $site_id ) {
 			\switch_to_blog( $site_id );
 			$role_names = \wp_roles()->get_names();
 			\restore_current_blog();
@@ -2872,7 +2872,7 @@ All at ###SITENAME###
 
 	/** @see wp_is_application_passwords_supported() */
 	public static function wp_is_application_passwords_supported() {
-		return WP_Load_Functions::is_ssl() || 'local' === WP_Load_Functions::wp_get_environment_type();
+		return \is_ssl() || 'local' === WP_Load_Functions::wp_get_environment_type();
 	}
 
 	/** @see wp_is_application_passwords_available() */

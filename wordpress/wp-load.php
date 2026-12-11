@@ -64,10 +64,10 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 	require_once ABSPATH . WPINC . '/load.php';
 
 	// Check for the required PHP version and for the MySQL extension or a database drop-in.
-	WP_Load_Functions::wp_check_php_mysql_versions();
+	\wp_check_php_mysql_versions();
 
 	// Standardize $_SERVER variables across setups.
-	WP_Load_Functions::wp_fix_server_vars();
+	\wp_fix_server_vars();
 
 	define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
 	require_once ABSPATH . WPINC . '/functions.php';
@@ -80,7 +80,7 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 		exit;
 	}
 
-	WP_Load_Functions::wp_load_translations_early();
+	\wp_load_translations_early();
 
 	// Die with an error message.
 	$die = '<p>' . sprintf(

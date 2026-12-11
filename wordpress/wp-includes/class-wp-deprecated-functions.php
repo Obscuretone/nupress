@@ -1243,7 +1243,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'get_users_of_blog', '3.1.0', 'get_users()' );
 
 		if ( empty( $id ) ) {
-			$id = WP_Load_Functions::get_current_blog_id();
+			$id = \get_current_blog_id();
 		}
 		$blog_prefix = $wpdb->get_blog_prefix($id);
 		$users = $wpdb->get_results( "SELECT user_id, user_id AS ID, user_login, display_name, user_email, meta_value FROM $wpdb->users, $wpdb->usermeta WHERE {$wpdb->users}.ID = {$wpdb->usermeta}.user_id AND meta_key = '{$blog_prefix}capabilities' ORDER BY {$wpdb->usermeta}.user_id" );
@@ -1475,7 +1475,7 @@ class WP_Deprecated_Functions {
 		$user_id = WP_User_Functions::get_current_user_id();
 
 		if ( 0 != $user_id ) {
-			if ( WP_Load_Functions::is_admin() )
+			if ( \is_admin() )
 				$wp_admin_bar->add_menu( array( 'id' => 'view-site', 'title' => __( 'Visit Site' ), 'href' => WP_Link_Template_Functions::home_url() ) );
 			elseif ( WP_Load_Functions::is_multisite() )
 				$wp_admin_bar->add_menu( array( 'id' => 'dashboard', 'title' => __( 'Dashboard' ), 'href' => WP_Link_Template_Functions::get_dashboard_url( $user_id ) ) );
@@ -2485,7 +2485,7 @@ class WP_Deprecated_Functions {
 		 */
 		if ( 'the_content' === $context || 'the_post_thumbnail' === $context ) {
 			// Only elements within the main query loop have special handling.
-			if ( WP_Load_Functions::is_admin() || ! \in_the_loop() || ! \is_main_query() ) {
+			if ( \is_admin() || ! \in_the_loop() || ! \is_main_query() ) {
 				return 'lazy';
 			}
 
@@ -2857,7 +2857,7 @@ class WP_Deprecated_Functions {
 		 * SVGs on block editor pages.
 		 */
 		if (
-			WP_Load_Functions::is_admin() &&
+			\is_admin() &&
 			! \get_current_screen()->is_block_editor()
 		) {
 			return;
@@ -3496,7 +3496,7 @@ class WP_Deprecated_Functions {
 			$settings = WP_Theme_JSON_Resolver::get_merged_data()->get_settings();
 
 			// If in the editor, add webfonts defined in variations.
-			if ( WP_Load_Functions::is_admin() || \wp_is_rest_endpoint() ) {
+			if ( \is_admin() || \wp_is_rest_endpoint() ) {
 				$variations = WP_Theme_JSON_Resolver::get_style_variations();
 				foreach ( $variations as $variation ) {
 					// Skip if fontFamilies are not defined in the variation.

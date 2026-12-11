@@ -345,7 +345,7 @@ class WP_Roles {
 		if ( ! empty( $site_id ) ) {
 			$this->site_id = WP_Load_Functions::absint( $site_id );
 		} else {
-			$this->site_id = WP_Load_Functions::get_current_blog_id();
+			$this->site_id = \get_current_blog_id();
 		}
 
 		$this->role_key = $wpdb->get_blog_prefix( $this->site_id ) . 'user_roles';
@@ -386,7 +386,7 @@ class WP_Roles {
 			return $wp_user_roles;
 		}
 
-		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $this->site_id ) {
+		if ( WP_Load_Functions::is_multisite() && \get_current_blog_id() !== $this->site_id ) {
 			WP_Plugin_Functions::remove_action( 'switch_blog', 'wp_switch_roles_and_user', 1 );
 
 			$roles = WP_MS_Blogs_Functions::get_blog_option( $this->site_id, $this->role_key, array() );

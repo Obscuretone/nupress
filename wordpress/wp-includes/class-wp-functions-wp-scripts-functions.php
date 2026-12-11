@@ -139,7 +139,7 @@ class WP_Functions_Wp_Scripts_Functions {
 		 * Show minimal remorse if the correct hook is used.
 		 */
 		$current_filter = \current_filter();
-		if ( ( WP_Load_Functions::is_admin() && 'admin_enqueue_scripts' !== $current_filter ) ||
+		if ( ( \is_admin() && 'admin_enqueue_scripts' !== $current_filter ) ||
 			( 'wp-login.php' === $pagenow && 'login_enqueue_scripts' !== $current_filter )
 		) {
 			$not_allowed = array(

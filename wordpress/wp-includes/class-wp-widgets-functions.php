@@ -158,7 +158,7 @@ class WP_Widgets_Functions {
 		 */
 		do_action( 'dynamic_sidebar_before', $index, true );
 
-		if ( ! WP_Load_Functions::is_admin() && ! empty( $sidebar['before_sidebar'] ) ) {
+		if ( ! \is_admin() && ! empty( $sidebar['before_sidebar'] ) ) {
 			echo $sidebar['before_sidebar'];
 		}
 
@@ -270,7 +270,7 @@ class WP_Widgets_Functions {
 			}
 		}
 
-		if ( ! WP_Load_Functions::is_admin() && ! empty( $sidebar['after_sidebar'] ) ) {
+		if ( ! \is_admin() && ! empty( $sidebar['after_sidebar'] ) ) {
 			echo $sidebar['after_sidebar'];
 		}
 
@@ -427,7 +427,7 @@ class WP_Widgets_Functions {
 			$settings = array( 2 => $settings );
 
 			// If loading from the front page, update sidebar in memory but don't save to options.
-			if ( WP_Load_Functions::is_admin() ) {
+			if ( \is_admin() ) {
 				$sidebars_widgets = \get_option( 'sidebars_widgets' );
 			} else {
 				$sidebars_widgets =& $get_sidebars_widgets();
@@ -445,13 +445,13 @@ class WP_Widgets_Functions {
 				}
 			}
 
-			if ( WP_Load_Functions::is_admin() && $changed ) {
+			if ( \is_admin() && $changed ) {
 				\update_option( 'sidebars_widgets', $sidebars_widgets );
 			}
 		}
 
 		$settings['_multiwidget'] = 1;
-		if ( WP_Load_Functions::is_admin() ) {
+		if ( \is_admin() ) {
 			\update_option( $option_name, $settings );
 		}
 
@@ -727,7 +727,7 @@ class WP_Widgets_Functions {
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $rss ) ) {
-			if ( WP_Load_Functions::is_admin() || WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
+			if ( \is_admin() || WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
 				echo '<p><strong>' . __( 'RSS Error:' ) . '</strong> ' . WP_Formatting_Functions::esc_html( $rss->get_error_message() ) . '</p>';
 			}
 			return;
@@ -1312,7 +1312,7 @@ class WP_Widgets_Functions {
 		 * If loading from front page, consult $_wp_sidebars_widgets rather than options
 		 * to see if wp_convert_widget_settings() has made manipulations in memory.
 		 */
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			if ( empty( $_wp_sidebars_widgets ) ) {
 				$_wp_sidebars_widgets = \get_option( 'sidebars_widgets', array() );
 			}

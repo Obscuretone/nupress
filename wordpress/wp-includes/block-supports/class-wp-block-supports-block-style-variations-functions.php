@@ -128,7 +128,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 		}
 
 		// Turn off filter that excludes block nodes. They are needed here for the variation's inner block types.
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			\remove_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
 		}
 
@@ -151,7 +151,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 		$styles_registry->unregister( $parsed_block['blockName'], $variation_instance );
 
 		// Restore filter that excludes block nodes.
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			\add_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
 		}
 

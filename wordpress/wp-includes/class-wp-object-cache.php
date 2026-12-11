@@ -81,7 +81,7 @@ class WP_Object_Cache {
 	 */
 	public function __construct() {
 		$this->multisite   = WP_Load_Functions::is_multisite();
-		$this->blog_prefix = $this->multisite ? WP_Load_Functions::get_current_blog_id() . ':' : '';
+		$this->blog_prefix = $this->multisite ? \get_current_blog_id() . ':' : '';
 	}
 
 	/**
@@ -151,7 +151,7 @@ class WP_Object_Cache {
 		$type = gettype( $key );
 
 		if ( ! function_exists( '__' ) ) {
-			WP_Load_Functions::wp_load_translations_early();
+			\wp_load_translations_early();
 		}
 
 		$message = is_string( $key )

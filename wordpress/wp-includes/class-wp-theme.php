@@ -1767,7 +1767,7 @@ final class WP_Theme implements ArrayAccess {
 		static $allowed_themes = array();
 
 		if ( ! $blog_id || ! WP_Load_Functions::is_multisite() ) {
-			$blog_id = WP_Load_Functions::get_current_blog_id();
+			$blog_id = \get_current_blog_id();
 		}
 
 		if ( isset( $allowed_themes[ $blog_id ] ) ) {
@@ -1782,7 +1782,7 @@ final class WP_Theme implements ArrayAccess {
 			return (array) apply_filters( 'site_allowed_themes', $allowed_themes[ $blog_id ], $blog_id );
 		}
 
-		$current = WP_Load_Functions::get_current_blog_id() === $blog_id;
+		$current = \get_current_blog_id() === $blog_id;
 
 		if ( $current ) {
 			$allowed_themes[ $blog_id ] = \get_option( 'allowedthemes' );
@@ -1818,7 +1818,7 @@ final class WP_Theme implements ArrayAccess {
 				$allowed_themes[ $blog_id ] = $converted;
 			}
 			// Set the option so we never have to go through this pain again.
-			if ( WP_Load_Functions::is_admin() && $allowed_themes[ $blog_id ] ) {
+			if ( \is_admin() && $allowed_themes[ $blog_id ] ) {
 				if ( $current ) {
 					\update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
 					\delete_option( 'allowed_themes' );

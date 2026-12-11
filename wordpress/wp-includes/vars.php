@@ -25,11 +25,11 @@ global $pagenow,
 	$is_apache, $is_IIS, $is_iis7, $is_nginx, $is_caddy;
 
 // On which page are we?
-if ( WP_Load_Functions::is_admin() ) {
+if ( \is_admin() ) {
 	// wp-admin pages are checked more carefully.
-	if ( WP_Load_Functions::is_network_admin() ) {
+	if ( \is_network_admin() ) {
 		preg_match( '#/wp-admin/network/?(.*?)$#i', $_SERVER['PHP_SELF'], $self_matches );
-	} elseif ( WP_Load_Functions::is_user_admin() ) {
+	} elseif ( \is_user_admin() ) {
 		preg_match( '#/wp-admin/user/?(.*?)$#i', $_SERVER['PHP_SELF'], $self_matches );
 	} else {
 		preg_match( '#/wp-admin/?(.*?)$#i', $_SERVER['PHP_SELF'], $self_matches );
@@ -78,7 +78,7 @@ if ( isset( $_SERVER['HTTP_USER_AGENT'] ) ) {
 		$is_opera = true;
 	} elseif ( stripos( $_SERVER['HTTP_USER_AGENT'], 'chrome' ) !== false ) {
 		if ( stripos( $_SERVER['HTTP_USER_AGENT'], 'chromeframe' ) !== false ) {
-			$is_admin = WP_Load_Functions::is_admin();
+			$is_admin = \is_admin();
 			/**
 			 * Filters whether Google Chrome Frame should be used, if available.
 			 *

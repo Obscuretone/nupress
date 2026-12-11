@@ -43,7 +43,7 @@ class WP_Admin_Dashboard_Functions {
 		}
 
 		// Site Health.
-		if ( WP_Capabilities_Functions::current_user_can( 'view_site_health_checks' ) && ! WP_Load_Functions::is_network_admin() ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'view_site_health_checks' ) && ! \is_network_admin() ) {
 			if ( ! class_exists( 'WP_Site_Health' ) ) {
 				class_exists( 'WP_Site_Health' );
 			}
@@ -57,21 +57,21 @@ class WP_Admin_Dashboard_Functions {
 		}
 
 		// Right Now.
-		if ( WP_Load_Functions::is_blog_admin() && WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
+		if ( \is_blog_admin() && WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_right_now', __( 'At a Glance' ), 'wp_dashboard_right_now' );
 		}
 
-		if ( WP_Load_Functions::is_network_admin() ) {
+		if ( \is_network_admin() ) {
 			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'network_dashboard_right_now', __( 'Right Now' ), 'wp_network_dashboard_right_now' );
 		}
 
 		// Activity Widget.
-		if ( WP_Load_Functions::is_blog_admin() ) {
+		if ( \is_blog_admin() ) {
 			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_activity', __( 'Activity' ), 'wp_dashboard_site_activity' );
 		}
 
 		// QuickPress Widget.
-		if ( WP_Load_Functions::is_blog_admin() && WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
+		if ( \is_blog_admin() && WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
 			$quick_draft_title = sprintf( '<span class="hide-if-no-js">%1$s</span> <span class="hide-if-js">%2$s</span>', __( 'Quick Draft' ), __( 'Your Recent Drafts' ) );
 			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_quick_press', $quick_draft_title, 'wp_dashboard_quick_press' );
 		}
@@ -79,7 +79,7 @@ class WP_Admin_Dashboard_Functions {
 		// WordPress Events and News.
 		WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_primary', __( 'WordPress Events and News' ), 'wp_dashboard_events_news' );
 
-		if ( WP_Load_Functions::is_network_admin() ) {
+		if ( \is_network_admin() ) {
 
 			/**
 			 * Fires after core widgets for the Network Admin dashboard have been registered.
@@ -96,7 +96,7 @@ class WP_Admin_Dashboard_Functions {
 			 * @param string[] $dashboard_widgets An array of dashboard widget IDs.
 			 */
 			$dashboard_widgets = apply_filters( 'wp_network_dashboard_widgets', array() );
-		} elseif ( WP_Load_Functions::is_user_admin() ) {
+		} elseif ( \is_user_admin() ) {
 
 			/**
 			 * Fires after core widgets for the User Admin dashboard have been registered.
@@ -664,7 +664,7 @@ class WP_Admin_Dashboard_Functions {
 
 			$browser_nag_class = '';
 			if ( ! empty( $response['img_src'] ) ) {
-				$img_src = ( WP_Load_Functions::is_ssl() && ! empty( $response['img_src_ssl'] ) ) ? $response['img_src_ssl'] : $response['img_src'];
+				$img_src = ( \is_ssl() && ! empty( $response['img_src_ssl'] ) ) ? $response['img_src_ssl'] : $response['img_src'];
 
 				$notice           .= '<div class="alignright browser-icon"><img src="' . WP_Formatting_Functions::esc_url( $img_src ) . '" alt="" /></div>';
 				$browser_nag_class = ' has-browser-icon';
@@ -901,7 +901,7 @@ class WP_Admin_Dashboard_Functions {
 		WP_Admin_Update_Functions::update_right_now_message();
 
 		// Check if search engines are asked not to index this site.
-		if ( ! WP_Load_Functions::is_network_admin() && ! WP_Load_Functions::is_user_admin()
+		if ( ! \is_network_admin() && ! \is_user_admin()
 			&& WP_Capabilities_Functions::current_user_can( 'manage_options' ) && ! \get_option( 'blog_public' )
 		) {
 
@@ -1082,7 +1082,7 @@ class WP_Admin_Dashboard_Functions {
 			$post            = \get_default_post_to_edit( 'post', true );
 			$user_id         = WP_User_Functions::get_current_user_id();
 			$user_blogs      = \get_blogs_of_user( $user_id );
-			$current_blog_id = WP_Load_Functions::get_current_blog_id();
+			$current_blog_id = \get_current_blog_id();
 
 			// Don't create an option if this is a super admin who does not belong to this site.
 			if ( isset( $user_blogs[ $current_blog_id ] ) ) {

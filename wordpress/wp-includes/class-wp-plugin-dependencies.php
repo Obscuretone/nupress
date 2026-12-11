@@ -650,7 +650,7 @@ class WP_Plugin_Dependencies {
 	protected static function get_dependency_api_data() {
 		global $pagenow;
 
-		if ( ! WP_Load_Functions::is_admin() || ( 'plugins.php' !== $pagenow && 'plugin-install.php' !== $pagenow ) ) {
+		if ( ! \is_admin() || ( 'plugins.php' !== $pagenow && 'plugin-install.php' !== $pagenow ) ) {
 			return null;
 		}
 

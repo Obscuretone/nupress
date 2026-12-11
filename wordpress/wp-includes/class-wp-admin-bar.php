@@ -44,7 +44,7 @@ class WP_Admin_Bar {
 				$this->user->domain         = empty( $this->user->active_blog ) ? WP_Link_Template_Functions::user_admin_url() : WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_home_url( $this->user->active_blog->blog_id ) );
 				$this->user->account_domain = $this->user->domain;
 			} else {
-				$this->user->active_blog    = $this->user->blogs[ WP_Load_Functions::get_current_blog_id() ];
+				$this->user->active_blog    = $this->user->blogs[ \get_current_blog_id() ];
 				$this->user->domain         = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::home_url() );
 				$this->user->account_domain = $this->user->domain;
 			}
@@ -478,8 +478,8 @@ class WP_Admin_Bar {
 		 * On the front end, add a link to reach the toolbar when it is rendered in the footer
 		 * by themes without 'wp_body_open' support, or to skip it when it precedes the content.
 		 */
-		$skip_to_toolbar   = ! WP_Load_Functions::is_admin() && ! \did_action( 'wp_body_open' );
-		$skip_past_toolbar = ! WP_Load_Functions::is_admin() && \did_action( 'wp_body_open' ) && ! WP_Plugin_Functions::doing_action( 'wp_footer' );
+		$skip_to_toolbar   = ! \is_admin() && ! \did_action( 'wp_body_open' );
+		$skip_past_toolbar = ! \is_admin() && \did_action( 'wp_body_open' ) && ! WP_Plugin_Functions::doing_action( 'wp_footer' );
 
 		?>
 		<div id="wpadminbar" class="<?php echo $class; ?>">
@@ -704,7 +704,7 @@ class WP_Admin_Bar {
 		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_command_palette_menu', 55 );
 
 		// Content-related.
-		if ( ! WP_Load_Functions::is_network_admin() && ! WP_Load_Functions::is_user_admin() ) {
+		if ( ! \is_network_admin() && ! \is_user_admin() ) {
 			WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_comments_menu', 60 );
 			WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_new_content_menu', 70 );
 		}

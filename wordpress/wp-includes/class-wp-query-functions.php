@@ -600,7 +600,7 @@ class WP_Query_Functions {
 		if (
 			! $query->is_random()
 			|| ! $query->is_main_query()
-			|| WP_Load_Functions::is_admin()
+			|| \is_admin()
 			|| ! WP_Query_Functions::wp_is_random_content_redirect_enabled()
 		) {
 			return false;

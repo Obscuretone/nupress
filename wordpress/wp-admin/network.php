@@ -20,7 +20,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'setup_network' ) ) {
 }
 
 if ( WP_Load_Functions::is_multisite() ) {
-	if ( ! WP_Load_Functions::is_network_admin() ) {
+	if ( ! \is_network_admin() ) {
 		wp_redirect( WP_Link_Template_Functions::network_admin_url( 'setup.php' ) );
 		exit;
 	}
@@ -48,7 +48,7 @@ if ( ! \network_domain_check() && ( ! defined( 'WP_ALLOW_MULTISITE' ) || ! WP_AL
 	);
 }
 
-if ( WP_Load_Functions::is_network_admin() ) {
+if ( \is_network_admin() ) {
 	// Used in the HTML title tag.
 	$title       = __( 'Network Setup' );
 	$parent_file = 'settings.php';

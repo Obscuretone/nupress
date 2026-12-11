@@ -1407,7 +1407,7 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see wp_add_privacy_policy_content() */
 	public static function wp_add_privacy_policy_content( $plugin_name, $policy_text ) {
-		if ( ! WP_Load_Functions::is_admin() ) {
+		if ( ! \is_admin() ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				'wp_add_privacy_policy_content',
 				sprintf(

@@ -197,7 +197,7 @@ class WP_Admin_Plugin_Install_Functions {
 								WP_Link_Template_Functions::network_admin_url( 'plugins.php' )
 							);
 
-							if ( WP_Load_Functions::is_network_admin() ) {
+							if ( \is_network_admin() ) {
 								$button_text = _x( 'Network Activate', 'plugin' );
 								/* translators: %s: Plugin name. */
 								$button_label = _x( 'Network Activate %s', 'plugin' );
@@ -216,7 +216,7 @@ class WP_Admin_Plugin_Install_Functions {
 						} else {
 							$button = sprintf(
 								'<button type="button" class="button button-compact button-disabled" disabled="disabled">%s</button>',
-								WP_Load_Functions::is_network_admin() ? _x( 'Network Activate', 'plugin' ) : _x( 'Activate', 'plugin' )
+								\is_network_admin() ? _x( 'Network Activate', 'plugin' ) : _x( 'Activate', 'plugin' )
 							);
 						}
 					} else {
@@ -297,7 +297,7 @@ class WP_Admin_Plugin_Install_Functions {
 			$request   = WP_HTTP_Functions::wp_remote_get( $url, $http_args );
 
 			if ( $ssl && WP_Load_Functions::is_wp_error( $request ) ) {
-				if ( ! WP_Load_Functions::wp_is_json_request() ) {
+				if ( ! \wp_is_json_request() ) {
 					WP_Functions_Functions::wp_trigger_error(
 						'plugins_api',
 						sprintf(

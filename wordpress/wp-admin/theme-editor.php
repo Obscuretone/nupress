@@ -9,7 +9,7 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
+if ( WP_Load_Functions::is_multisite() && ! \is_network_admin() ) {
 	wp_redirect( WP_Link_Template_Functions::network_admin_url( 'theme-editor.php' ) );
 	exit;
 }
@@ -43,7 +43,7 @@ $parent_file = 'themes.php';
 					__( 'Upgrading to a newer version of the same theme will override changes made here. To avoid this, consider creating a <a href="%s">child theme</a> instead.' ),
 					__( 'https://developer.wordpress.org/themes/advanced-topics/child-themes/' )
 				) . '</p>' .
-				( WP_Load_Functions::is_network_admin() ? '<p>' . __( 'Any edits to files from this screen will be reflected on all sites in the network.' ) . '</p>' : '' ),
+				( \is_network_admin() ? '<p>' . __( 'Any edits to files from this screen will be reflected on all sites in the network.' ) . '</p>' : '' ),
 	)
 );
 
