@@ -35,13 +35,14 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 * @global string $role       The user role to filter by. Only 'super' (super admins) is supported.
 	 */
 	public function prepare_items() {
-		global $usersearch, $role;
+		$usersearch =& $this->list_table_state()->value( 'usersearch' );
+		$role =& $this->list_table_state()->value( 'role' );
 
-		$usersearch = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['s'] ) ) : '';
+		$usersearch = isset( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) : '';
 
 		$users_per_page = $this->get_items_per_page( 'users_network_per_page' );
 
-		$role = $_REQUEST['role'] ?? '';
+		$role = $this->list_table_state()->request->data( 'parameters' )['role'] ?? '';
 
 		$paged = $this->get_pagenum();
 
@@ -70,23 +71,23 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		 * expensive count queries.
 		 */
 		if ( ! $usersearch && WP_MS_Functions_Functions::wp_is_large_network( 'users' ) ) {
-			if ( ! isset( $_REQUEST['orderby'] ) ) {
-				$_GET['orderby']     = 'id';
-				$_REQUEST['orderby'] = 'id';
+			if ( ! isset( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ) {
+				$this->list_table_state()->request->data( 'query' )['orderby']     = 'id';
+				$this->list_table_state()->request->data( 'parameters' )['orderby'] = 'id';
 			}
-			if ( ! isset( $_REQUEST['order'] ) ) {
-				$_GET['order']     = 'DESC';
-				$_REQUEST['order'] = 'DESC';
+			if ( ! isset( $this->list_table_state()->request->data( 'parameters' )['order'] ) ) {
+				$this->list_table_state()->request->data( 'query' )['order']     = 'DESC';
+				$this->list_table_state()->request->data( 'parameters' )['order'] = 'DESC';
 			}
 			$args['count_total'] = false;
 		}
 
-		if ( isset( $_REQUEST['orderby'] ) ) {
-			$args['orderby'] = $_REQUEST['orderby'];
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ) {
+			$args['orderby'] = $this->list_table_state()->request->data( 'parameters' )['orderby'];
 		}
 
-		if ( isset( $_REQUEST['order'] ) ) {
-			$args['order'] = $_REQUEST['order'];
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['order'] ) ) {
+			$args['order'] = $this->list_table_state()->request->data( 'parameters' )['order'];
 		}
 
 		/** This filter is documented in wp-admin/includes/class-wp-users-list-table.php */
@@ -142,7 +143,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 * @return array<string, string> View link markup keyed by view name ('all' or 'super').
 	 */
 	protected function get_views() {
-		global $role;
+		$role =& $this->list_table_state()->value( 'role' );
 
 		$total_users  = WP_User_Functions::get_user_count();
 		$super_admins = \get_super_admins();
@@ -279,7 +280,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		echo $avatar;
 
 		if ( WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
-			$edit_link = WP_Formatting_Functions::esc_url( \add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user->ID ) ) );
+			$edit_link = WP_Formatting_Functions::esc_url( \add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'server' )['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user->ID ) ) );
 			$edit      = "<a href=\"{$edit_link}\">" . WP_Formatting_Functions::esc_html( $user->user_login ) . '</a>';
 		} else {
 			$edit = WP_Formatting_Functions::esc_html( $user->user_login );
@@ -545,12 +546,12 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		$actions      = array();
 
 		if ( WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
-			$edit_link       = WP_Formatting_Functions::esc_url( \add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user->ID ) ) );
+			$edit_link       = WP_Formatting_Functions::esc_url( \add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'server' )['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user->ID ) ) );
 			$actions['edit'] = '<a href="' . $edit_link . '">' . __( 'Edit' ) . '</a>';
 		}
 
 		if ( WP_Capabilities_Functions::current_user_can( 'delete_user', $user->ID ) && ! in_array( $user->user_login, $super_admins, true ) ) {
-			$actions['delete'] = '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( \add_query_arg( '_wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Functions_Functions::wp_nonce_url( 'users.php', 'deleteuser' ) . '&amp;action=deleteuser&amp;id=' . $user->ID ) ) ) . '" class="delete">' . __( 'Delete' ) . '</a>';
+			$actions['delete'] = '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( \add_query_arg( '_wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'server' )['REQUEST_URI'] ) ), WP_Functions_Functions::wp_nonce_url( 'users.php', 'deleteuser' ) . '&amp;action=deleteuser&amp;id=' . $user->ID ) ) ) . '" class="delete">' . __( 'Delete' ) . '</a>';
 		}
 
 		/**
