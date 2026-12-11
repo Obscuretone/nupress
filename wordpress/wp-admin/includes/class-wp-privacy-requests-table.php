@@ -78,7 +78,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 		 * With initial sorting, the first click on 'Requested' should be ascending.
 		 * With 'Requester' sorting active, the next click on 'Requested' should be descending.
 		 */
-		$desc_first = isset( $_GET['orderby'] );
+		$desc_first = isset( $this->list_table_state()->request->data( 'query' )['orderby'] );
 
 		return array(
 			'email'             => 'requester',
@@ -107,7 +107,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	 * @return object Number of posts for each status.
 	 */
 	protected function get_request_counts() {
-		global $wpdb;
+		$wpdb =& $this->list_table_state()->value( 'wpdb' );
 
 		$cache_key = $this->post_type . '-' . $this->request_type;
 		$counts    = wp_cache_get( $cache_key, 'counts' );
@@ -149,7 +149,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	 * @return string[] An array of HTML links keyed by their view.
 	 */
 	protected function get_views() {
-		$current_status = isset( $_REQUEST['filter-status'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['filter-status'] ) : '';
+		$current_status = isset( $this->list_table_state()->request->data( 'parameters' )['filter-status'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['filter-status'] ) : '';
 		$statuses       = WP_Post_Functions::_wp_privacy_statuses();
 		$views          = array();
 		$counts         = $this->get_request_counts();
@@ -227,7 +227,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	 */
 	public function process_bulk_action() {
 		$action      = $this->current_action();
-		$request_ids = isset( $_REQUEST['request_id'] ) ? WP_Functions_Functions::wp_parse_id_list( WP_Formatting_Functions::wp_unslash( $_REQUEST['request_id'] ) ) : array();
+		$request_ids = isset( $this->list_table_state()->request->data( 'parameters' )['request_id'] ) ? WP_Functions_Functions::wp_parse_id_list( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['request_id'] ) ) : array();
 
 		if ( empty( $request_ids ) ) {
 			return;
@@ -371,9 +371,9 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 			'post_type'      => $this->post_type,
 			'post_name__in'  => array( $this->request_type ),
 			'posts_per_page' => $posts_per_page,
-			'offset'         => isset( $_REQUEST['paged'] ) ? max( 0, WP_Load_Functions::absint( $_REQUEST['paged'] ) - 1 ) * $posts_per_page : 0,
+			'offset'         => isset( $this->list_table_state()->request->data( 'parameters' )['paged'] ) ? max( 0, WP_Load_Functions::absint( $this->list_table_state()->request->data( 'parameters' )['paged'] ) - 1 ) * $posts_per_page : 0,
 			'post_status'    => 'any',
-			's'              => isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['s'] ) : '',
+			's'              => isset( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['s'] ) : '',
 		);
 
 		$orderby_mapping = array(
@@ -381,16 +381,16 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 			'requested' => 'post_date',
 		);
 
-		if ( isset( $_REQUEST['orderby'] ) && isset( $orderby_mapping[ $_REQUEST['orderby'] ] ) ) {
-			$args['orderby'] = $orderby_mapping[ $_REQUEST['orderby'] ];
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) && isset( $orderby_mapping[ $this->list_table_state()->request->data( 'parameters' )['orderby'] ] ) ) {
+			$args['orderby'] = $orderby_mapping[ $this->list_table_state()->request->data( 'parameters' )['orderby'] ];
 		}
 
-		if ( isset( $_REQUEST['order'] ) && in_array( strtoupper( $_REQUEST['order'] ), array( 'ASC', 'DESC' ), true ) ) {
-			$args['order'] = strtoupper( $_REQUEST['order'] );
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['order'] ) && in_array( strtoupper( $this->list_table_state()->request->data( 'parameters' )['order'] ), array( 'ASC', 'DESC' ), true ) ) {
+			$args['order'] = strtoupper( $this->list_table_state()->request->data( 'parameters' )['order'] );
 		}
 
-		if ( ! empty( $_REQUEST['filter-status'] ) ) {
-			$filter_status       = isset( $_REQUEST['filter-status'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['filter-status'] ) : '';
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['filter-status'] ) ) {
+			$filter_status       = isset( $this->list_table_state()->request->data( 'parameters' )['filter-status'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['filter-status'] ) : '';
 			$args['post_status'] = $filter_status;
 		}
 
