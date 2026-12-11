@@ -43,18 +43,7 @@ function is_nav_menu( $menu ) {
  * @param string[] $locations Associative array of menu location identifiers (like a slug) and descriptive text.
  */
 function register_nav_menus( $locations = array() ) {
-	global $_wp_registered_nav_menus;
-
-	add_theme_support( 'menus' );
-
-	foreach ( $locations as $key => $value ) {
-		if ( is_int( $key ) ) {
-			_doing_it_wrong( __FUNCTION__, __( 'Nav menu locations must be strings.' ), '5.3.0' );
-			break;
-		}
-	}
-
-	$_wp_registered_nav_menus = array_merge( (array) $_wp_registered_nav_menus, $locations );
+	return WP_Nav_Menu_Functions::register_nav_menus( $locations );
 }
 
 /**

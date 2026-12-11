@@ -1141,4 +1141,307 @@ class WP_Widgets_Functions {
 			$wp_registered_sidebars[ $sidebar['id'] ] = $sidebar;
 		}
 	}
+
+	/** @see register_sidebar() */
+	public static function register_sidebar( $args = array() ) {
+		global $wp_registered_sidebars;
+
+		$i = count( $wp_registered_sidebars ) + 1;
+
+		$id_is_empty = empty( $args['id'] );
+
+		$defaults = array(
+			/* translators: %d: Sidebar number. */
+			'name'           => sprintf( __( 'Sidebar %d' ), $i ),
+			'id'             => "sidebar-$i",
+			'description'    => '',
+			'class'          => '',
+			'before_widget'  => '<li id="%1$s" class="widget %2$s">',
+			'after_widget'   => "</li>\n",
+			'before_title'   => '<h2 class="widgettitle">',
+			'after_title'    => "</h2>\n",
+			'before_sidebar' => '',
+			'after_sidebar'  => '',
+			'show_in_rest'   => false,
+		);
+
+		/**
+		 * Filters the sidebar default arguments.
+		 *
+		 * @since 5.3.0
+		 *
+		 * @see register_sidebar()
+		 *
+		 * @param array $defaults The default sidebar arguments.
+		 */
+		$sidebar = wp_parse_args( $args, apply_filters( 'register_sidebar_defaults', $defaults ) );
+
+		if ( $id_is_empty ) {
+			_doing_it_wrong(
+				'register_sidebar',
+				sprintf(
+					/* translators: 1: The 'id' argument, 2: Sidebar name, 3: Recommended 'id' value. */
+					__( 'No %1$s was set in the arguments array for the "%2$s" sidebar. Defaulting to "%3$s". Manually set the %1$s to "%3$s" to silence this notice and keep existing sidebar content.' ),
+					'<code>id</code>',
+					$sidebar['name'],
+					$sidebar['id']
+				),
+				'4.2.0'
+			);
+		}
+
+		$wp_registered_sidebars[ $sidebar['id'] ] = $sidebar;
+
+		add_theme_support( 'widgets' );
+
+		/**
+		 * Fires once a sidebar has been registered.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param array $sidebar Parsed arguments for the registered sidebar.
+		 */
+		do_action( 'register_sidebar', $sidebar );
+
+		return $sidebar['id'];
+	}
+
+	/** @see wp_register_sidebar_widget() */
+	public static function wp_register_sidebar_widget( $id, $name, $output_callback, $options = array(), ...$params ) {
+		global $wp_registered_widgets, $wp_registered_widget_controls, $wp_registered_widget_updates, $_wp_deprecated_widgets_callbacks;
+
+		$id = strtolower( $id );
+
+		if ( empty( $output_callback ) ) {
+			unset( $wp_registered_widgets[ $id ] );
+			return;
+		}
+
+		$id_base = _get_widget_id_base( $id );
+		if ( in_array( $output_callback, $_wp_deprecated_widgets_callbacks, true ) && ! is_callable( $output_callback ) ) {
+			unset( $wp_registered_widget_controls[ $id ] );
+			unset( $wp_registered_widget_updates[ $id_base ] );
+			return;
+		}
+
+		$defaults = array( 'classname' => $output_callback );
+		$options  = wp_parse_args( $options, $defaults );
+		$widget   = array(
+			'name'     => $name,
+			'id'       => $id,
+			'callback' => $output_callback,
+			'params'   => $params,
+		);
+		$widget   = array_merge( $widget, $options );
+
+		if ( is_callable( $output_callback ) && ( ! isset( $wp_registered_widgets[ $id ] ) || did_action( 'widgets_init' ) ) ) {
+
+			/**
+			 * Fires once for each registered widget.
+			 *
+			 * @since 3.0.0
+			 *
+			 * @param array $widget An array of default widget arguments.
+			 */
+			do_action( 'wp_register_sidebar_widget', $widget );
+			$wp_registered_widgets[ $id ] = $widget;
+		}
+	}
+
+	/** @see wp_register_widget_control() */
+	public static function wp_register_widget_control( $id, $name, $control_callback, $options = array(), ...$params ) {
+		global $wp_registered_widget_controls, $wp_registered_widget_updates, $wp_registered_widgets, $_wp_deprecated_widgets_callbacks;
+
+		$id      = strtolower( $id );
+		$id_base = _get_widget_id_base( $id );
+
+		if ( empty( $control_callback ) ) {
+			unset( $wp_registered_widget_controls[ $id ] );
+			unset( $wp_registered_widget_updates[ $id_base ] );
+			return;
+		}
+
+		if ( in_array( $control_callback, $_wp_deprecated_widgets_callbacks, true ) && ! is_callable( $control_callback ) ) {
+			unset( $wp_registered_widgets[ $id ] );
+			return;
+		}
+
+		if ( isset( $wp_registered_widget_controls[ $id ] ) && ! did_action( 'widgets_init' ) ) {
+			return;
+		}
+
+		$defaults          = array(
+			'width'  => 250,
+			'height' => 200,
+		); // Height is never used.
+		$options           = wp_parse_args( $options, $defaults );
+		$options['width']  = (int) $options['width'];
+		$options['height'] = (int) $options['height'];
+
+		$widget = array(
+			'name'     => $name,
+			'id'       => $id,
+			'callback' => $control_callback,
+			'params'   => $params,
+		);
+		$widget = array_merge( $widget, $options );
+
+		$wp_registered_widget_controls[ $id ] = $widget;
+
+		if ( isset( $wp_registered_widget_updates[ $id_base ] ) ) {
+			return;
+		}
+
+		if ( isset( $widget['params'][0]['number'] ) ) {
+			$widget['params'][0]['number'] = -1;
+		}
+
+		unset( $widget['width'], $widget['height'], $widget['name'], $widget['id'] );
+		$wp_registered_widget_updates[ $id_base ] = $widget;
+	}
+
+	/** @see _register_widget_update_callback() */
+	public static function _register_widget_update_callback( $id_base, $update_callback, $options = array(), ...$params ) {
+		global $wp_registered_widget_updates;
+
+		if ( isset( $wp_registered_widget_updates[ $id_base ] ) ) {
+			if ( empty( $update_callback ) ) {
+				unset( $wp_registered_widget_updates[ $id_base ] );
+			}
+			return;
+		}
+
+		$widget = array(
+			'callback' => $update_callback,
+			'params'   => $params,
+		);
+
+		$widget                                   = array_merge( $widget, $options );
+		$wp_registered_widget_updates[ $id_base ] = $widget;
+	}
+
+	/** @see _register_widget_form_callback() */
+	public static function _register_widget_form_callback( $id, $name, $form_callback, $options = array(), ...$params ) {
+		global $wp_registered_widget_controls;
+
+		$id = strtolower( $id );
+
+		if ( empty( $form_callback ) ) {
+			unset( $wp_registered_widget_controls[ $id ] );
+			return;
+		}
+
+		if ( isset( $wp_registered_widget_controls[ $id ] ) && ! did_action( 'widgets_init' ) ) {
+			return;
+		}
+
+		$defaults          = array(
+			'width'  => 250,
+			'height' => 200,
+		);
+		$options           = wp_parse_args( $options, $defaults );
+		$options['width']  = (int) $options['width'];
+		$options['height'] = (int) $options['height'];
+
+		$widget = array(
+			'name'     => $name,
+			'id'       => $id,
+			'callback' => $form_callback,
+			'params'   => $params,
+		);
+		$widget = array_merge( $widget, $options );
+
+		$wp_registered_widget_controls[ $id ] = $widget;
+	}
+
+	/** @see wp_get_sidebars_widgets() */
+	public static function wp_get_sidebars_widgets( $deprecated = true ) {
+		if ( true !== $deprecated ) {
+			_deprecated_argument( 'wp_get_sidebars_widgets', '2.8.1' );
+		}
+
+		global $_wp_sidebars_widgets, $sidebars_widgets;
+
+		/*
+		 * If loading from front page, consult $_wp_sidebars_widgets rather than options
+		 * to see if wp_convert_widget_settings() has made manipulations in memory.
+		 */
+		if ( ! is_admin() ) {
+			if ( empty( $_wp_sidebars_widgets ) ) {
+				$_wp_sidebars_widgets = get_option( 'sidebars_widgets', array() );
+			}
+
+			$sidebars_widgets = $_wp_sidebars_widgets;
+		} else {
+			$sidebars_widgets = get_option( 'sidebars_widgets', array() );
+		}
+
+		if ( is_array( $sidebars_widgets ) && isset( $sidebars_widgets['array_version'] ) ) {
+			unset( $sidebars_widgets['array_version'] );
+		}
+
+		/**
+		 * Filters the list of sidebars and their widgets.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param array $sidebars_widgets An associative array of sidebars and their widgets.
+		 */
+		return apply_filters( 'sidebars_widgets', $sidebars_widgets );
+	}
+
+	/** @see the_widget() */
+	public static function the_widget( $widget, $instance = array(), $args = array() ) {
+		global $wp_widget_factory;
+
+		if ( ! isset( $wp_widget_factory->widgets[ $widget ] ) ) {
+			_doing_it_wrong(
+				'the_widget',
+				sprintf(
+					/* translators: %s: register_widget() */
+					__( 'Widgets need to be registered using %s, before they can be displayed.' ),
+					'<code>register_widget()</code>'
+				),
+				'4.9.0'
+			);
+			return;
+		}
+
+		$widget_obj = $wp_widget_factory->widgets[ $widget ];
+		if ( ! ( $widget_obj instanceof WP_Widget ) ) {
+			return;
+		}
+
+		$default_args          = array(
+			'before_widget' => '<div class="widget %s">',
+			'after_widget'  => '</div>',
+			'before_title'  => '<h2 class="widgettitle">',
+			'after_title'   => '</h2>',
+		);
+		$args                  = wp_parse_args( $args, $default_args );
+		$args['before_widget'] = sprintf( $args['before_widget'], $widget_obj->widget_options['classname'] );
+
+		$instance = wp_parse_args( $instance );
+
+		/** This filter is documented in wp-includes/class-wp-widget.php */
+		$instance = apply_filters( 'widget_display_callback', $instance, $widget_obj, $args );
+
+		if ( false === $instance ) {
+			return;
+		}
+
+		/**
+		 * Fires before rendering the requested widget.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param string $widget   The widget's class name.
+		 * @param array  $instance The current widget instance's settings.
+		 * @param array  $args     An array of the widget's sidebar arguments.
+		 */
+		do_action( 'the_widget', $widget, $instance, $args );
+
+		$widget_obj->_set( -1 );
+		$widget_obj->widget( $args, $instance );
+	}
 }

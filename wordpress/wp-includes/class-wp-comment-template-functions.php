@@ -1427,4 +1427,116 @@ class WP_Comment_Template_Functions {
 			return $output;
 		}
 	}
+
+	/** @see get_comment_author_IP() */
+	public static function get_comment_author_IP( $comment_id = 0 ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
+		$comment = get_comment( $comment_id );
+
+		/**
+		 * Filters the comment author's returned IP address.
+		 *
+		 * @since 1.5.0
+		 * @since 4.1.0 The `$comment_id` and `$comment` parameters were added.
+		 *
+		 * @param string     $comment_author_ip The comment author's IP address, or an empty string if it's not available.
+		 * @param string     $comment_id        The comment ID as a numeric string.
+		 * @param WP_Comment $comment           The comment object.
+		 */
+		return apply_filters( 'get_comment_author_IP', $comment->comment_author_IP, $comment->comment_ID, $comment );  // phpcs:ignore WordPress.NamingConventions.ValidHookName.NotLowercase
+	}
+
+	/** @see comment_author_IP() */
+	public static function comment_author_IP( $comment_id = 0 ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
+		echo esc_html( get_comment_author_IP( $comment_id ) );
+	}
+
+	/** @see get_comment_ID() */
+	public static function get_comment_ID() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
+		$comment = get_comment();
+
+		$comment_id = ! empty( $comment->comment_ID ) ? $comment->comment_ID : '0';
+
+		/**
+		 * Filters the returned comment ID.
+		 *
+		 * @since 1.5.0
+		 * @since 4.1.0 The `$comment` parameter was added.
+		 *
+		 * @param string     $comment_id The current comment ID as a numeric string.
+		 * @param WP_Comment $comment    The comment object.
+		 */
+		return apply_filters( 'get_comment_ID', $comment_id, $comment );  // phpcs:ignore WordPress.NamingConventions.ValidHookName.NotLowercase
+	}
+
+	/** @see comment_ID() */
+	public static function comment_ID() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
+		echo get_comment_ID();
+	}
+
+	/** @see comments_link() */
+	public static function comments_link( $deprecated = '', $deprecated_2 = '' ) {
+		if ( ! empty( $deprecated ) ) {
+			_deprecated_argument( 'comments_link', '0.72' );
+		}
+		if ( ! empty( $deprecated_2 ) ) {
+			_deprecated_argument( 'comments_link', '1.3.0' );
+		}
+		echo esc_url( get_comments_link() );
+	}
+
+	/** @see trackback_url() */
+	public static function trackback_url( $deprecated_echo = true ) {
+		if ( true !== $deprecated_echo ) {
+			_deprecated_argument(
+				'trackback_url',
+				'2.5.0',
+				sprintf(
+					/* translators: %s: get_trackback_url() */
+					__( 'Use %s instead if you do not want the value echoed.' ),
+					'<code>get_trackback_url()</code>'
+				)
+			);
+		}
+
+		if ( $deprecated_echo ) {
+			echo get_trackback_url();
+		} else {
+			return get_trackback_url();
+		}
+	}
+
+	/** @see trackback_rdf() */
+	public static function trackback_rdf( $deprecated = '' ) {
+		if ( ! empty( $deprecated ) ) {
+			_deprecated_argument( 'trackback_rdf', '2.5.0' );
+		}
+
+		if ( isset( $_SERVER['HTTP_USER_AGENT'] ) && false !== stripos( $_SERVER['HTTP_USER_AGENT'], 'W3C_Validator' ) ) {
+			return;
+		}
+
+		echo '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+			xmlns:dc="http://purl.org/dc/elements/1.1/"
+			xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/">
+		<rdf:Description rdf:about="';
+		the_permalink();
+		echo '"' . "\n";
+		echo '    dc:identifier="';
+		the_permalink();
+		echo '"' . "\n";
+		echo '    dc:title="' . str_replace( '--', '&#x2d;&#x2d;', wptexturize( strip_tags( get_the_title() ) ) ) . '"' . "\n";
+		echo '    trackback:ping="' . get_trackback_url() . '"' . " />\n";
+		echo '</rdf:RDF>';
+	}
+
+	/** @see wp_comment_form_unfiltered_html_nonce() */
+	public static function wp_comment_form_unfiltered_html_nonce() {
+		$post    = get_post();
+		$post_id = $post ? $post->ID : 0;
+
+		if ( current_user_can( 'unfiltered_html' ) ) {
+			wp_nonce_field( 'unfiltered-html-comment_' . $post_id, '_wp_unfiltered_html_comment_disabled', false );
+			wp_print_inline_script_tag( "(function(){if(window===window.parent){document.getElementById('_wp_unfiltered_html_comment_disabled').name='_wp_unfiltered_html_comment';}})();\n//# sourceURL=" . rawurlencode( 'wp_comment_form_unfiltered_html_nonce' ) );
+		}
+	}
 }

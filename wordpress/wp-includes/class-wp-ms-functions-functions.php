@@ -1670,4 +1670,610 @@ All at ###SITENAME###
 			$email_change_email['headers']
 		);
 	}
+
+	/** @see wpmu_signup_blog_notification() */
+	public static function wpmu_signup_blog_notification(
+		$domain,
+		$path,
+		$title,
+		$user_login,
+		$user_email,
+		#[\SensitiveParameter]
+		$key,
+		$meta = array()
+	) {
+		/**
+		 * Filters whether to bypass the new site email notification.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param string|false $domain     Site domain, or false to prevent the email from sending.
+		 * @param string       $path       Site path.
+		 * @param string       $title      Site title.
+		 * @param string       $user_login User login name.
+		 * @param string       $user_email User email address.
+		 * @param string       $key        Activation key created in wpmu_signup_blog().
+		 * @param array        $meta       Signup meta data. By default, contains the requested privacy setting and lang_id.
+		 */
+		if ( ! apply_filters( 'wpmu_signup_blog_notification', $domain, $path, $title, $user_login, $user_email, $key, $meta ) ) {
+			return false;
+		}
+
+		// Send email with activation link.
+		if ( ! is_subdomain_install() || get_current_network_id() !== 1 ) {
+			$activate_url = network_site_url( "wp-activate.php?key=$key" );
+		} else {
+			$activate_url = "http://{$domain}{$path}wp-activate.php?key=$key"; // @todo Use *_url() API.
+		}
+
+		$activate_url = esc_url( $activate_url );
+
+		$admin_email = get_site_option( 'admin_email' );
+
+		if ( '' === $admin_email ) {
+			$admin_email = 'support@' . wp_parse_url( network_home_url(), PHP_URL_HOST );
+		}
+
+		$from_name       = ( '' !== get_site_option( 'site_name' ) ) ? esc_html( get_site_option( 'site_name' ) ) : 'WordPress';
+		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . get_option( 'blog_charset' ) . "\"\n";
+
+		$user            = get_user_by( 'login', $user_login );
+		$switched_locale = $user && switch_to_user_locale( $user->ID );
+
+		$message = sprintf(
+			/**
+			 * Filters the message content of the new blog notification email.
+			 *
+			 * Content should be formatted for transmission via wp_mail().
+			 *
+			 * @since MU (3.0.0)
+			 *
+			 * @param string $content    Content of the notification email.
+			 * @param string $domain     Site domain.
+			 * @param string $path       Site path.
+			 * @param string $title      Site title.
+			 * @param string $user_login User login name.
+			 * @param string $user_email User email address.
+			 * @param string $key        Activation key created in wpmu_signup_blog().
+			 * @param array  $meta       Signup meta data. By default, contains the requested privacy setting and lang_id.
+			 */
+			apply_filters(
+				'wpmu_signup_blog_notification_email',
+				/* translators: New site notification email. 1: Activation URL, 2: New site URL. */
+				__( "To activate your site, please click the following link:\n\n%1\$s\n\nAfter you activate, you will receive *another email* with your login.\n\nAfter you activate, you can visit your site here:\n\n%2\$s" ),
+				$domain,
+				$path,
+				$title,
+				$user_login,
+				$user_email,
+				$key,
+				$meta
+			),
+			$activate_url,
+			esc_url( "http://{$domain}{$path}" ),
+			$key
+		);
+
+		$subject = sprintf(
+			/**
+			 * Filters the subject of the new blog notification email.
+			 *
+			 * @since MU (3.0.0)
+			 *
+			 * @param string $subject    Subject of the notification email.
+			 * @param string $domain     Site domain.
+			 * @param string $path       Site path.
+			 * @param string $title      Site title.
+			 * @param string $user_login User login name.
+			 * @param string $user_email User email address.
+			 * @param string $key        Activation key created in wpmu_signup_blog().
+			 * @param array  $meta       Signup meta data. By default, contains the requested privacy setting and lang_id.
+			 */
+			apply_filters(
+				'wpmu_signup_blog_notification_subject',
+				/* translators: New site notification email subject. 1: Network title, 2: New site URL. */
+				_x( '[%1$s] Activate %2$s', 'New site notification email subject' ),
+				$domain,
+				$path,
+				$title,
+				$user_login,
+				$user_email,
+				$key,
+				$meta
+			),
+			$from_name,
+			esc_url( 'http://' . $domain . $path )
+		);
+
+		wp_mail( $user_email, wp_specialchars_decode( $subject ), $message, $message_headers );
+
+		if ( $switched_locale ) {
+			restore_previous_locale();
+		}
+
+		return true;
+	}
+
+	/** @see wpmu_signup_user_notification() */
+	public static function wpmu_signup_user_notification(
+		$user_login,
+		$user_email,
+		#[\SensitiveParameter]
+		$key,
+		$meta = array()
+	) {
+		/**
+		 * Filters whether to bypass the email notification for new user sign-up.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param string $user_login User login name.
+		 * @param string $user_email User email address.
+		 * @param string $key        Activation key created in wpmu_signup_user().
+		 * @param array  $meta       Signup meta data. Default empty array.
+		 */
+		if ( ! apply_filters( 'wpmu_signup_user_notification', $user_login, $user_email, $key, $meta ) ) {
+			return false;
+		}
+
+		$user            = get_user_by( 'login', $user_login );
+		$switched_locale = $user && switch_to_user_locale( $user->ID );
+
+		// Send email with activation link.
+		$admin_email = get_site_option( 'admin_email' );
+
+		if ( '' === $admin_email ) {
+			$admin_email = 'support@' . wp_parse_url( network_home_url(), PHP_URL_HOST );
+		}
+
+		$from_name       = ( '' !== get_site_option( 'site_name' ) ) ? esc_html( get_site_option( 'site_name' ) ) : 'WordPress';
+		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . get_option( 'blog_charset' ) . "\"\n";
+		$message         = sprintf(
+			/**
+			 * Filters the content of the notification email for new user sign-up.
+			 *
+			 * Content should be formatted for transmission via wp_mail().
+			 *
+			 * @since MU (3.0.0)
+			 *
+			 * @param string $content    Content of the notification email.
+			 * @param string $user_login User login name.
+			 * @param string $user_email User email address.
+			 * @param string $key        Activation key created in wpmu_signup_user().
+			 * @param array  $meta       Signup meta data. Default empty array.
+			 */
+			apply_filters(
+				'wpmu_signup_user_notification_email',
+				/* translators: New user notification email. %s: Activation URL. */
+				__( "To activate your user, please click the following link:\n\n%s\n\nAfter you activate, you will receive *another email* with your login." ),
+				$user_login,
+				$user_email,
+				$key,
+				$meta
+			),
+			site_url( "wp-activate.php?key=$key" )
+		);
+
+		$subject = sprintf(
+			/**
+			 * Filters the subject of the notification email of new user signup.
+			 *
+			 * @since MU (3.0.0)
+			 *
+			 * @param string $subject    Subject of the notification email.
+			 * @param string $user_login User login name.
+			 * @param string $user_email User email address.
+			 * @param string $key        Activation key created in wpmu_signup_user().
+			 * @param array  $meta       Signup meta data. Default empty array.
+			 */
+			apply_filters(
+				'wpmu_signup_user_notification_subject',
+				/* translators: New user notification email subject. 1: Network title, 2: New user login. */
+				_x( '[%1$s] Activate %2$s', 'New user notification email subject' ),
+				$user_login,
+				$user_email,
+				$key,
+				$meta
+			),
+			$from_name,
+			$user_login
+		);
+
+		wp_mail( $user_email, wp_specialchars_decode( $subject ), $message, $message_headers );
+
+		if ( $switched_locale ) {
+			restore_previous_locale();
+		}
+
+		return true;
+	}
+
+	/** @see wpmu_activate_signup() */
+	public static function wpmu_activate_signup(
+		#[\SensitiveParameter]
+		$key
+	) {
+		global $wpdb;
+
+		/** @var object{ signup_id: string, domain: string, path: string, title: string, user_login: string, user_email: string, registered: string, activated: string, active: string, activation_key: string, meta: string|null }|null $signup */
+		$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE activation_key = %s", $key ) );
+
+		if ( empty( $signup ) ) {
+			return new WP_Error( 'invalid_key', __( 'Invalid activation key.' ) );
+		}
+
+		if ( $signup->active ) {
+			if ( empty( $signup->domain ) ) {
+				return new WP_Error( 'already_active', __( 'The user is already active.' ), $signup );
+			} else {
+				return new WP_Error( 'already_active', __( 'The site is already active.' ), $signup );
+			}
+		}
+
+		if ( is_string( $signup->meta ) ) {
+			/** @var array<string, mixed> $meta */
+			$meta = maybe_unserialize( $signup->meta );
+		} else {
+			$meta = array();
+		}
+		$password = wp_generate_password( 12, false );
+
+		$user_id = username_exists( $signup->user_login );
+
+		if ( ! $user_id ) {
+			$user_id = wpmu_create_user( $signup->user_login, $password, $signup->user_email );
+		} else {
+			$user_already_exists = true;
+		}
+
+		if ( ! $user_id ) {
+			return new WP_Error( 'create_user', __( 'Could not create user' ), $signup );
+		}
+
+		$now = current_time( 'mysql', true );
+
+		if ( empty( $signup->domain ) ) {
+			$wpdb->update(
+				(string) $wpdb->signups,
+				array(
+					'active'    => 1,
+					'activated' => $now,
+				),
+				array( 'activation_key' => $key )
+			);
+
+			if ( isset( $user_already_exists ) ) {
+				return new WP_Error( 'user_already_exists', __( 'That username is already activated.' ), $signup );
+			}
+
+			/**
+			 * Fires immediately after a new user is activated.
+			 *
+			 * @since MU (3.0.0)
+			 *
+			 * @param int    $user_id  User ID.
+			 * @param string $password User password.
+			 * @param array  $meta     Signup meta data.
+			 */
+			do_action( 'wpmu_activate_user', $user_id, $password, $meta );
+
+			return array(
+				'user_id'  => $user_id,
+				'password' => $password,
+				'meta'     => $meta,
+			);
+		}
+
+		$blog_id = wpmu_create_blog( $signup->domain, $signup->path, $signup->title, $user_id, $meta, get_current_network_id() );
+
+		// TODO: What to do if we create a user but cannot create a blog?
+		if ( is_wp_error( $blog_id ) ) {
+			/*
+			 * If blog is taken, that means a previous attempt to activate this blog
+			 * failed in between creating the blog and setting the activation flag.
+			 * Let's just set the active flag and instruct the user to reset their password.
+			 */
+			if ( 'blog_taken' === $blog_id->get_error_code() ) {
+				$blog_id->add_data( $signup );
+				$wpdb->update(
+					(string) $wpdb->signups,
+					array(
+						'active'    => 1,
+						'activated' => $now,
+					),
+					array( 'activation_key' => $key )
+				);
+			}
+			return $blog_id;
+		}
+
+		$wpdb->update(
+			(string) $wpdb->signups,
+			array(
+				'active'    => 1,
+				'activated' => $now,
+			),
+			array( 'activation_key' => $key )
+		);
+
+		/**
+		 * Fires immediately after a site is activated.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param int    $blog_id       Blog ID.
+		 * @param int    $user_id       User ID.
+		 * @param string $password      User password.
+		 * @param string $signup_title  Site title.
+		 * @param array  $meta          Signup meta data. By default, contains the requested privacy setting and lang_id.
+		 */
+		do_action( 'wpmu_activate_blog', $blog_id, $user_id, $password, $signup->title, $meta );
+
+		return array(
+			'blog_id'  => $blog_id,
+			'user_id'  => $user_id,
+			'password' => $password,
+			'title'    => $signup->title,
+			'meta'     => $meta,
+		);
+	}
+
+	/** @see wpmu_create_user() */
+	public static function wpmu_create_user(
+		$user_name,
+		#[\SensitiveParameter]
+		$password,
+		$email
+	) {
+		$user_name = preg_replace( '/\s+/', '', sanitize_user( $user_name, true ) );
+
+		$user_id = wp_create_user( $user_name, $password, $email );
+		if ( is_wp_error( $user_id ) ) {
+			return false;
+		}
+
+		// Newly created users have no roles or caps until they are added to a blog.
+		delete_user_option( $user_id, 'capabilities' );
+		delete_user_option( $user_id, 'user_level' );
+
+		/**
+		 * Fires immediately after a new user is created.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param int $user_id User ID.
+		 */
+		do_action( 'wpmu_new_user', $user_id );
+
+		return $user_id;
+	}
+
+	/** @see wpmu_welcome_notification() */
+	public static function wpmu_welcome_notification(
+		$blog_id,
+		$user_id,
+		#[\SensitiveParameter]
+		$password,
+		$title,
+		$meta = array()
+	) {
+		$current_network = get_network();
+
+		/**
+		 * Filters whether to bypass the welcome email sent to the site administrator after site activation.
+		 *
+		 * Returning false disables the welcome email.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param int|false $blog_id  Site ID, or false to prevent the email from sending.
+		 * @param int       $user_id  User ID of the site administrator.
+		 * @param string    $password User password, or "N/A" if the user account is not new.
+		 * @param string    $title    Site title.
+		 * @param array     $meta     Signup meta data. By default, contains the requested privacy setting and lang_id.
+		 */
+		if ( ! apply_filters( 'wpmu_welcome_notification', $blog_id, $user_id, $password, $title, $meta ) ) {
+			return false;
+		}
+
+		$user = get_userdata( $user_id );
+
+		$switched_locale = switch_to_user_locale( $user_id );
+
+		$welcome_email = get_site_option( 'welcome_email' );
+
+		if ( ! $welcome_email ) {
+			/* translators: Do not translate USERNAME, SITE_NAME, BLOG_URL, PASSWORD: those are placeholders. */
+			$welcome_email = __(
+				'Howdy USERNAME,
+
+Your new SITE_NAME site has been successfully set up at:
+BLOG_URL
+
+You can log in to the administrator account with the following information:
+
+Username: USERNAME
+Password: PASSWORD
+Log in here: BLOG_URLwp-login.php
+
+We hope you enjoy your new site. Thanks!
+
+--The Team @ SITE_NAME'
+			);
+		}
+
+		$url = get_blogaddress_by_id( $blog_id );
+
+		$welcome_email = str_replace( 'SITE_NAME', $current_network->site_name, $welcome_email );
+		$welcome_email = str_replace( 'BLOG_TITLE', $title, $welcome_email );
+		$welcome_email = str_replace( 'BLOG_URL', $url, $welcome_email );
+		$welcome_email = str_replace( 'USERNAME', $user->user_login, $welcome_email );
+		$welcome_email = str_replace( 'PASSWORD', $password, $welcome_email );
+
+		/**
+		 * Filters the content of the welcome email sent to the site administrator after site activation.
+		 *
+		 * Content should be formatted for transmission via wp_mail().
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param string $welcome_email Message body of the email.
+		 * @param int    $blog_id       Site ID.
+		 * @param int    $user_id       User ID of the site administrator.
+		 * @param string $password      User password, or "N/A" if the user account is not new.
+		 * @param string $title         Site title.
+		 * @param array  $meta          Signup meta data. By default, contains the requested privacy setting and lang_id.
+		 */
+		$welcome_email = apply_filters( 'update_welcome_email', $welcome_email, $blog_id, $user_id, $password, $title, $meta );
+
+		$admin_email = get_site_option( 'admin_email' );
+
+		if ( '' === $admin_email ) {
+			$admin_email = 'support@' . wp_parse_url( network_home_url(), PHP_URL_HOST );
+		}
+
+		$from_name       = ( '' !== get_site_option( 'site_name' ) ) ? esc_html( get_site_option( 'site_name' ) ) : 'WordPress';
+		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . get_option( 'blog_charset' ) . "\"\n";
+		$message         = $welcome_email;
+
+		if ( empty( $current_network->site_name ) ) {
+			$current_network->site_name = 'WordPress';
+		}
+
+		/* translators: New site notification email subject. 1: Network title, 2: New site title. */
+		$subject = __( 'New %1$s Site: %2$s' );
+
+		/**
+		 * Filters the subject of the welcome email sent to the site administrator after site activation.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param string $subject Subject of the email.
+		 */
+		$subject = apply_filters( 'update_welcome_subject', sprintf( $subject, $current_network->site_name, wp_unslash( $title ) ) );
+
+		wp_mail( $user->user_email, wp_specialchars_decode( $subject ), $message, $message_headers );
+
+		if ( $switched_locale ) {
+			restore_previous_locale();
+		}
+
+		return true;
+	}
+
+	/** @see wpmu_welcome_user_notification() */
+	public static function wpmu_welcome_user_notification(
+		$user_id,
+		#[\SensitiveParameter]
+		$password,
+		$meta = array()
+	) {
+		$current_network = get_network();
+
+		/**
+		 * Filters whether to bypass the welcome email after user activation.
+		 *
+		 * Returning false disables the welcome email.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param int    $user_id  User ID.
+		 * @param string $password User password.
+		 * @param array  $meta     Signup meta data. Default empty array.
+		 */
+		if ( ! apply_filters( 'wpmu_welcome_user_notification', $user_id, $password, $meta ) ) {
+			return false;
+		}
+
+		$welcome_email = get_site_option( 'welcome_user_email' );
+
+		$user = get_userdata( $user_id );
+
+		$switched_locale = switch_to_user_locale( $user_id );
+
+		/**
+		 * Filters the content of the welcome email after user activation.
+		 *
+		 * Content should be formatted for transmission via wp_mail().
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param string $welcome_email The message body of the account activation success email.
+		 * @param int    $user_id       User ID.
+		 * @param string $password      User password.
+		 * @param array  $meta          Signup meta data. Default empty array.
+		 */
+		$welcome_email = apply_filters( 'update_welcome_user_email', $welcome_email, $user_id, $password, $meta );
+		$welcome_email = str_replace( 'SITE_NAME', $current_network->site_name, $welcome_email );
+		$welcome_email = str_replace( 'USERNAME', $user->user_login, $welcome_email );
+		$welcome_email = str_replace( 'PASSWORD', $password, $welcome_email );
+		$welcome_email = str_replace( 'LOGINLINK', wp_login_url(), $welcome_email );
+
+		$admin_email = get_site_option( 'admin_email' );
+
+		if ( '' === $admin_email ) {
+			$admin_email = 'support@' . wp_parse_url( network_home_url(), PHP_URL_HOST );
+		}
+
+		$from_name       = ( '' !== get_site_option( 'site_name' ) ) ? esc_html( get_site_option( 'site_name' ) ) : 'WordPress';
+		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . get_option( 'blog_charset' ) . "\"\n";
+		$message         = $welcome_email;
+
+		if ( empty( $current_network->site_name ) ) {
+			$current_network->site_name = 'WordPress';
+		}
+
+		/* translators: New user notification email subject. 1: Network title, 2: New user login. */
+		$subject = __( 'New %1$s User: %2$s' );
+
+		/**
+		 * Filters the subject of the welcome email after user activation.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param string $subject Subject of the email.
+		 */
+		$subject = apply_filters( 'update_welcome_user_subject', sprintf( $subject, $current_network->site_name, $user->user_login ) );
+
+		wp_mail( $user->user_email, wp_specialchars_decode( $subject ), $message, $message_headers );
+
+		if ( $switched_locale ) {
+			restore_previous_locale();
+		}
+
+		return true;
+	}
+
+	/** @see add_new_user_to_blog() */
+	public static function add_new_user_to_blog(
+		$user_id,
+		#[\SensitiveParameter]
+		$password,
+		$meta
+	) {
+		if ( ! empty( $meta['add_to_blog'] ) ) {
+			$blog_id = $meta['add_to_blog'];
+			$role    = $meta['new_role'];
+			remove_user_from_blog( $user_id, get_network()->site_id ); // Remove user from main blog.
+
+			$result = add_user_to_blog( $blog_id, $user_id, $role );
+
+			if ( ! is_wp_error( $result ) ) {
+				update_user_meta( $user_id, 'primary_blog', $blog_id );
+			}
+		}
+	}
+
+	/** @see filter_SSL() */
+	public static function filter_SSL( $url ) {  // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
+		if ( ! is_string( $url ) ) {
+			return get_bloginfo( 'url' ); // Return home site URL with proper scheme.
+		}
+
+		if ( force_ssl_content() && is_ssl() ) {
+			$url = set_url_scheme( $url, 'https' );
+		}
+
+		return $url;
+	}
 }

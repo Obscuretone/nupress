@@ -271,42 +271,7 @@ function wp_normalize_remote_block_pattern( $pattern ) {
  * @phpstan-param null $deprecated
  */
 function _load_remote_block_patterns( $deprecated = null ) {
-	if ( ! empty( $deprecated ) ) {
-		_deprecated_argument( __FUNCTION__, '5.9.0' );
-		$current_screen = $deprecated;
-		if ( ! $current_screen->is_block_editor ) {
-			return;
-		}
-	}
-
-	$supports_core_patterns = get_theme_support( 'core-block-patterns' );
-
-	/**
-	 * Filter to disable remote block patterns.
-	 *
-	 * @since 5.8.0
-	 *
-	 * @param bool $should_load_remote
-	 */
-	$should_load_remote = apply_filters( 'should_load_remote_block_patterns', true );
-
-	if ( $supports_core_patterns && $should_load_remote ) {
-		$request         = new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
-		$core_keyword_id = 11; // 11 is the ID for "core".
-		$request->set_param( 'keyword', $core_keyword_id );
-		$response = rest_do_request( $request );
-		if ( $response->is_error() ) {
-			return;
-		}
-		$patterns = $response->get_data();
-
-		foreach ( $patterns as $pattern ) {
-			$pattern['source']  = 'pattern-directory/core';
-			$normalized_pattern = wp_normalize_remote_block_pattern( $pattern );
-			$pattern_name       = 'core/' . sanitize_title( $normalized_pattern['title'] );
-			register_block_pattern( $pattern_name, $normalized_pattern );
-		}
-	}
+	return WP_Block_Patterns_Functions::_load_remote_block_patterns( $deprecated );
 }
 
 /**
@@ -346,67 +311,6 @@ function _register_remote_theme_patterns() {
  * @access private
  */
 function _register_theme_block_patterns() {
-
-	/*
-	 * During the bootstrap process, a check for active and valid themes is run.
-	 * If no themes are returned, the theme's functions.php file will not be loaded,
-	 * which can lead to errors if patterns expect some variables or constants to
-	 * already be set at this point, so bail early if that is the case.
-	 */
-	if ( empty( wp_get_active_and_valid_themes() ) ) {
-		return;
-	}
-
-	/*
-	 * Register patterns for the active theme. If the theme is a child theme,
-	 * let it override any patterns from the parent theme that shares the same slug.
-	 */
-	$themes   = array();
-	$theme    = wp_get_theme();
-	$themes[] = $theme;
-	if ( $theme->parent() ) {
-		$themes[] = $theme->parent();
-	}
-	$registry = WP_Block_Patterns_Registry::get_instance();
-
-	foreach ( $themes as $theme ) {
-		$patterns    = $theme->get_block_patterns();
-		$dirpath     = $theme->get_stylesheet_directory() . '/patterns/';
-		$text_domain = $theme->get( 'TextDomain' );
-
-		foreach ( $patterns as $file => $pattern_data ) {
-			if ( $registry->is_registered( $pattern_data['slug'] ) ) {
-				continue;
-			}
-
-			$file_path = $dirpath . $file;
-
-			if ( ! file_exists( $file_path ) ) {
-				_doing_it_wrong(
-					__FUNCTION__,
-					sprintf(
-						/* translators: %s: file name. */
-						__( 'Could not register file "%s" as a block pattern as the file does not exist.' ),
-						$file
-					),
-					'6.4.0'
-				);
-				$theme->delete_pattern_cache();
-				continue;
-			}
-
-			$pattern_data['filePath'] = $file_path;
-
-			// Translate the pattern metadata.
-			// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain,WordPress.WP.I18n.LowLevelTranslationFunction
-			$pattern_data['title'] = translate_with_gettext_context( $pattern_data['title'], 'Pattern title', $text_domain );
-			if ( ! empty( $pattern_data['description'] ) ) {
-				// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain,WordPress.WP.I18n.LowLevelTranslationFunction
-				$pattern_data['description'] = translate_with_gettext_context( $pattern_data['description'], 'Pattern description', $text_domain );
-			}
-
-			register_block_pattern( $pattern_data['slug'], $pattern_data );
-		}
-	}
+	return WP_Block_Patterns_Functions::_register_theme_block_patterns();
 }
 add_action( 'init', '_register_theme_block_patterns' );

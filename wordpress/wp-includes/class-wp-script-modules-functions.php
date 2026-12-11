@@ -34,4 +34,20 @@ class WP_Script_Modules_Functions {
 		 */
 		wp_enqueue_script_module( '@wordpress/latex-to-mathml/loader' );
 	}
+
+	/** @see wp_script_modules() */
+	public static function wp_script_modules(): WP_Script_Modules {
+		global $wp_script_modules;
+
+		if ( ! ( $wp_script_modules instanceof WP_Script_Modules ) ) {
+			$wp_script_modules = new WP_Script_Modules();
+		}
+
+		return $wp_script_modules;
+	}
+
+	/** @see wp_set_script_module_translations() */
+	public static function wp_set_script_module_translations( string $id, string $domain = 'default', string $path = '' ): bool {
+		return wp_script_modules()->set_translations( $id, $domain, $path );
+	}
 }

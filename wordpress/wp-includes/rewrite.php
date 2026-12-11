@@ -188,18 +188,7 @@ function remove_rewrite_tag( $tag ) {
  *                       see WP_Rewrite::add_permastruct() for full details. Default empty array.
  */
 function add_permastruct( $name, $struct, $args = array() ) {
-	global $wp_rewrite;
-
-	// Back-compat for the old parameters: $with_front and $ep_mask.
-	if ( ! is_array( $args ) ) {
-		$args = array( 'with_front' => $args );
-	}
-
-	if ( func_num_args() === 4 ) {
-		$args['ep_mask'] = func_get_arg( 3 );
-	}
-
-	$wp_rewrite->add_permastruct( $name, $struct, $args );
+	return WP_Rewrite_Functions::add_permastruct( ...func_get_args() );
 }
 
 /**
@@ -268,7 +257,7 @@ function flush_rewrite_rules( $hard = true ) {
  * @since 7.2.0
  */
 function wp_flush_rewrite_rules_on_site_language_change(): void {
-	update_option( 'rewrite_rules', '' );
+	WP_Rewrite_Functions::wp_flush_rewrite_rules_on_site_language_change();
 }
 
 /**

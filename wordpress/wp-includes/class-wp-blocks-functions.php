@@ -1428,4 +1428,686 @@ class WP_Blocks_Functions {
 			);
 		}
 	}
+
+	/** @see insert_hooked_blocks() */
+	public static function insert_hooked_blocks( &$parsed_anchor_block, $relative_position, $hooked_blocks, $context ) {
+		$anchor_block_type  = $parsed_anchor_block['blockName'];
+		$hooked_block_types = isset( $anchor_block_type, $hooked_blocks[ $anchor_block_type ][ $relative_position ] )
+			? $hooked_blocks[ $anchor_block_type ][ $relative_position ]
+			: array();
+
+		/**
+		 * Filters the list of hooked block types for a given anchor block type and relative position.
+		 *
+		 * @since 6.4.0
+		 *
+		 * @param string[]                        $hooked_block_types The list of hooked block types.
+		 * @param string                          $relative_position  The relative position of the hooked blocks.
+		 *                                                            Can be one of 'before', 'after', 'first_child', or 'last_child'.
+		 * @param string                          $anchor_block_type  The anchor block type.
+		 * @param WP_Block_Template|WP_Post|array $context            The block template, template part, post object,
+		 *                                                            or pattern that the anchor block belongs to.
+		 */
+		$hooked_block_types = apply_filters( 'hooked_block_types', $hooked_block_types, $relative_position, $anchor_block_type, $context );
+
+		$markup = '';
+		foreach ( $hooked_block_types as $hooked_block_type ) {
+			$parsed_hooked_block = array(
+				'blockName'    => $hooked_block_type,
+				'attrs'        => array(),
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			);
+
+			/**
+			 * Filters the parsed block array for a given hooked block.
+			 *
+			 * @since 6.5.0
+			 *
+			 * @param array|null                      $parsed_hooked_block The parsed block array for the given hooked block type, or null to suppress the block.
+			 * @param string                          $hooked_block_type   The hooked block type name.
+			 * @param string                          $relative_position   The relative position of the hooked block.
+			 * @param array                           $parsed_anchor_block The anchor block, in parsed block array format.
+			 * @param WP_Block_Template|WP_Post|array $context             The block template, template part, post object,
+			 *                                                             or pattern that the anchor block belongs to.
+			 */
+			$parsed_hooked_block = apply_filters( 'hooked_block', $parsed_hooked_block, $hooked_block_type, $relative_position, $parsed_anchor_block, $context );
+
+			/**
+			 * Filters the parsed block array for a given hooked block.
+			 *
+			 * The dynamic portion of the hook name, `$hooked_block_type`, refers to the block type name of the specific hooked block.
+			 *
+			 * @since 6.5.0
+			 *
+			 * @param array|null                      $parsed_hooked_block The parsed block array for the given hooked block type, or null to suppress the block.
+			 * @param string                          $hooked_block_type   The hooked block type name.
+			 * @param string                          $relative_position   The relative position of the hooked block.
+			 * @param array                           $parsed_anchor_block The anchor block, in parsed block array format.
+			 * @param WP_Block_Template|WP_Post|array $context             The block template, template part, post object,
+			 *                                                             or pattern that the anchor block belongs to.
+			 */
+			$parsed_hooked_block = apply_filters( "hooked_block_{$hooked_block_type}", $parsed_hooked_block, $hooked_block_type, $relative_position, $parsed_anchor_block, $context );
+
+			if ( null === $parsed_hooked_block ) {
+				continue;
+			}
+
+			// It's possible that the filter returned a block of a different type, so we explicitly
+			// look for the original `$hooked_block_type` in the `ignoredHookedBlocks` metadata.
+			if (
+				! isset( $parsed_anchor_block['attrs']['metadata']['ignoredHookedBlocks'] ) ||
+				! in_array( $hooked_block_type, $parsed_anchor_block['attrs']['metadata']['ignoredHookedBlocks'], true )
+			) {
+				$markup .= serialize_block( $parsed_hooked_block );
+			}
+		}
+
+		return $markup;
+	}
+
+	/** @see set_ignored_hooked_blocks_metadata() */
+	public static function set_ignored_hooked_blocks_metadata( &$parsed_anchor_block, $relative_position, $hooked_blocks, $context ) {
+		$anchor_block_type  = $parsed_anchor_block['blockName'];
+		$hooked_block_types = isset( $anchor_block_type, $hooked_blocks[ $anchor_block_type ][ $relative_position ] )
+			? $hooked_blocks[ $anchor_block_type ][ $relative_position ]
+			: array();
+
+		/** This filter is documented in wp-includes/blocks.php */
+		$hooked_block_types = apply_filters( 'hooked_block_types', $hooked_block_types, $relative_position, $anchor_block_type, $context );
+		if ( empty( $hooked_block_types ) ) {
+			return '';
+		}
+
+		foreach ( $hooked_block_types as $index => $hooked_block_type ) {
+			$parsed_hooked_block = array(
+				'blockName'    => $hooked_block_type,
+				'attrs'        => array(),
+				'innerBlocks'  => array(),
+				'innerContent' => array(),
+			);
+
+			/** This filter is documented in wp-includes/blocks.php */
+			$parsed_hooked_block = apply_filters( 'hooked_block', $parsed_hooked_block, $hooked_block_type, $relative_position, $parsed_anchor_block, $context );
+
+			/** This filter is documented in wp-includes/blocks.php */
+			$parsed_hooked_block = apply_filters( "hooked_block_{$hooked_block_type}", $parsed_hooked_block, $hooked_block_type, $relative_position, $parsed_anchor_block, $context );
+
+			if ( null === $parsed_hooked_block ) {
+				unset( $hooked_block_types[ $index ] );
+			}
+		}
+
+		$previously_ignored_hooked_blocks = $parsed_anchor_block['attrs']['metadata']['ignoredHookedBlocks'] ?? array();
+
+		$parsed_anchor_block['attrs']['metadata']['ignoredHookedBlocks'] = array_unique(
+			array_merge(
+				$previously_ignored_hooked_blocks,
+				$hooked_block_types
+			)
+		);
+
+		// Markup for the hooked blocks has already been created (in `insert_hooked_blocks`).
+		return '';
+	}
+
+	/** @see apply_block_hooks_to_content() */
+	public static function apply_block_hooks_to_content( $content, $context = null, $callback = 'insert_hooked_blocks' ) {
+		// Default to the current post if no context is provided.
+		if ( null === $context ) {
+			$context = get_post();
+		}
+
+		$hooked_blocks = get_hooked_blocks();
+
+		$before_block_visitor = '_inject_theme_attribute_in_template_part_block';
+		$after_block_visitor  = null;
+		if ( ! empty( $hooked_blocks ) || has_filter( 'hooked_block_types' ) ) {
+			$before_block_visitor = make_before_block_visitor( $hooked_blocks, $context, $callback );
+			$after_block_visitor  = make_after_block_visitor( $hooked_blocks, $context, $callback );
+		}
+
+		$block_allows_multiple_instances = array();
+		/*
+		 * Remove hooked blocks from `$hooked_block_types` if they have `multiple` set to false and
+		 * are already present in `$content`.
+		 */
+		foreach ( $hooked_blocks as $anchor_block_type => $relative_positions ) {
+			foreach ( $relative_positions as $relative_position => $hooked_block_types ) {
+				foreach ( $hooked_block_types as $index => $hooked_block_type ) {
+					$hooked_block_type_definition =
+						WP_Block_Type_Registry::get_instance()->get_registered( $hooked_block_type );
+
+					$block_allows_multiple_instances[ $hooked_block_type ] =
+						block_has_support( $hooked_block_type_definition, 'multiple', true );
+
+					if (
+						! $block_allows_multiple_instances[ $hooked_block_type ] &&
+						has_block( $hooked_block_type, $content )
+					) {
+						unset( $hooked_blocks[ $anchor_block_type ][ $relative_position ][ $index ] );
+					}
+				}
+				if ( empty( $hooked_blocks[ $anchor_block_type ][ $relative_position ] ) ) {
+					unset( $hooked_blocks[ $anchor_block_type ][ $relative_position ] );
+				}
+			}
+			if ( empty( $hooked_blocks[ $anchor_block_type ] ) ) {
+				unset( $hooked_blocks[ $anchor_block_type ] );
+			}
+		}
+
+		/*
+		 * We also need to cover the case where the hooked block is not present in
+		 * `$content` at first and we're allowed to insert it once -- but not again.
+		 */
+		$suppress_single_instance_blocks = static function ( $hooked_block_types ) use ( &$block_allows_multiple_instances, $content ) {
+			static $single_instance_blocks_present_in_content = array();
+			foreach ( $hooked_block_types as $index => $hooked_block_type ) {
+				if ( ! isset( $block_allows_multiple_instances[ $hooked_block_type ] ) ) {
+					$hooked_block_type_definition =
+						WP_Block_Type_Registry::get_instance()->get_registered( $hooked_block_type );
+
+					$block_allows_multiple_instances[ $hooked_block_type ] =
+						block_has_support( $hooked_block_type_definition, 'multiple', true );
+				}
+
+				if ( $block_allows_multiple_instances[ $hooked_block_type ] ) {
+					continue;
+				}
+
+				// The block doesn't allow multiple instances, so we need to check if it's already present.
+				if (
+					in_array( $hooked_block_type, $single_instance_blocks_present_in_content, true ) ||
+					has_block( $hooked_block_type, $content )
+				) {
+					unset( $hooked_block_types[ $index ] );
+				} else {
+					// We can insert the block once, but need to remember not to insert it again.
+					$single_instance_blocks_present_in_content[] = $hooked_block_type;
+				}
+			}
+			return $hooked_block_types;
+		};
+		add_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
+		$content = traverse_and_serialize_blocks(
+			parse_blocks( $content ),
+			$before_block_visitor,
+			$after_block_visitor
+		);
+		remove_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
+
+		return $content;
+	}
+
+	/** @see apply_block_hooks_to_content_from_post_object() */
+	public static function apply_block_hooks_to_content_from_post_object(
+		$content,
+		$post = null,
+		$callback = 'insert_hooked_blocks',
+		&$ignored_hooked_blocks_at_root = null
+	) {
+		// Default to the current post if no context is provided.
+		if ( null === $post ) {
+			$post = get_post();
+		}
+
+		if ( ! $post instanceof WP_Post ) {
+			return apply_block_hooks_to_content( $content, $post, $callback );
+		}
+
+		/*
+		 * If the content was created using the classic editor or using a single Classic block
+		 * (`core/freeform`), it might not contain any block markup at all.
+		 * However, we still might need to inject hooked blocks in the first child or last child
+		 * positions of the parent block. To be able to apply the Block Hooks algorithm, we wrap
+		 * the content in a `core/freeform` wrapper block.
+		 */
+		if ( ! has_blocks( $content ) ) {
+			$original_content = $content;
+
+			$content_wrapped_in_classic_block = get_comment_delimited_block_content(
+				'core/freeform',
+				array(),
+				$content
+			);
+
+			$content = $content_wrapped_in_classic_block;
+		}
+
+		$attributes = array();
+
+		// If context is a post object, `ignoredHookedBlocks` information is stored in its post meta.
+		$ignored_hooked_blocks = get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
+		if ( ! empty( $ignored_hooked_blocks ) ) {
+			$ignored_hooked_blocks  = json_decode( $ignored_hooked_blocks, true );
+			$attributes['metadata'] = array(
+				'ignoredHookedBlocks' => $ignored_hooked_blocks,
+			);
+		}
+
+		/*
+		 * We need to wrap the content in a temporary wrapper block with that metadata
+		 * so the Block Hooks algorithm can insert blocks that are hooked as first or last child
+		 * of the wrapper block.
+		 * To that end, we need to determine the wrapper block type based on the post type.
+		 */
+		if ( 'wp_navigation' === $post->post_type ) {
+			$wrapper_block_type = 'core/navigation';
+		} elseif ( 'wp_block' === $post->post_type ) {
+			$wrapper_block_type = 'core/block';
+		} else {
+			$wrapper_block_type = 'core/post-content';
+		}
+
+		$content = get_comment_delimited_block_content(
+			$wrapper_block_type,
+			$attributes,
+			$content
+		);
+
+		/*
+		 * We need to avoid inserting any blocks hooked into the `before` and `after` positions
+		 * of the temporary wrapper block that we create to wrap the content.
+		 * See https://core.trac.wordpress.org/ticket/63287 for more details.
+		 */
+		$suppress_blocks_from_insertion_before_and_after_wrapper_block = static function ( $hooked_block_types, $relative_position, $anchor_block_type ) use ( $wrapper_block_type ) {
+			if (
+				$wrapper_block_type === $anchor_block_type &&
+				in_array( $relative_position, array( 'before', 'after' ), true )
+			) {
+				return array();
+			}
+			return $hooked_block_types;
+		};
+
+		// Apply Block Hooks.
+		add_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX, 3 );
+		$content = apply_block_hooks_to_content( $content, $post, $callback );
+		remove_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX );
+
+		if ( null !== $ignored_hooked_blocks_at_root ) {
+			// Check wrapper block's metadata for ignored hooked blocks at the root level, and populate the reference parameter if needed.
+			$wrapper_block_markup = extract_serialized_parent_block( $content );
+			$wrapper_block        = parse_blocks( $wrapper_block_markup )[0];
+
+			if ( ! empty( $wrapper_block['attrs']['metadata']['ignoredHookedBlocks'] ) ) {
+				$ignored_hooked_blocks_at_root = $wrapper_block['attrs']['metadata']['ignoredHookedBlocks'];
+			}
+		}
+
+		// Finally, we need to remove the temporary wrapper block.
+		$content = remove_serialized_parent_block( $content );
+
+		// If we wrapped the content in a `core/freeform` block, we also need to remove that.
+		if ( ! empty( $content_wrapped_in_classic_block ) ) {
+			/*
+			 * We cannot simply use remove_serialized_parent_block() here,
+			 * as that function assumes that the block wrapper is at the top level.
+			 * However, there might now be a hooked block inserted next to it
+			 * (as first or last child of the parent).
+			 */
+			$content = str_replace( $content_wrapped_in_classic_block, $original_content, $content );
+		}
+
+		return $content;
+	}
+
+	/** @see insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata() */
+	public static function insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata( &$parsed_anchor_block, $relative_position, $hooked_blocks, $context ) {
+		$markup  = insert_hooked_blocks( $parsed_anchor_block, $relative_position, $hooked_blocks, $context );
+		$markup .= set_ignored_hooked_blocks_metadata( $parsed_anchor_block, $relative_position, $hooked_blocks, $context );
+
+		return $markup;
+	}
+
+	/** @see make_before_block_visitor() */
+	public static function make_before_block_visitor( $hooked_blocks, $context, $callback = 'insert_hooked_blocks' ) {
+		/**
+		 * Injects hooked blocks before the given block, injects the `theme` attribute into Template Part blocks, and returns the serialized markup.
+		 *
+		 * If the current block is a Template Part block, inject the `theme` attribute.
+		 * Furthermore, prepend the markup for any blocks hooked `before` the given block and as its parent's
+		 * `first_child`, respectively, to the serialized markup for the given block.
+		 *
+		 * @param array $block        The block to inject the theme attribute into, and hooked blocks before. Passed by reference.
+		 * @param array $parent_block The parent block of the given block. Passed by reference. Default null.
+		 * @param array $prev         The previous sibling block of the given block. Default null.
+		 * @return string The serialized markup for the given block, with the markup for any hooked blocks prepended to it.
+		 */
+		return function ( &$block, &$parent_block = null, $prev = null ) use ( $hooked_blocks, $context, $callback ) {
+			_inject_theme_attribute_in_template_part_block( $block );
+
+			$markup = '';
+
+			if ( $parent_block && ! $prev ) {
+				// Candidate for first-child insertion.
+				$markup .= call_user_func_array(
+					$callback,
+					array( &$parent_block, 'first_child', $hooked_blocks, $context )
+				);
+			}
+
+			$markup .= call_user_func_array(
+				$callback,
+				array( &$block, 'before', $hooked_blocks, $context )
+			);
+
+			return $markup;
+		};
+	}
+
+	/** @see make_after_block_visitor() */
+	public static function make_after_block_visitor( $hooked_blocks, $context, $callback = 'insert_hooked_blocks' ) {
+		/**
+		 * Injects hooked blocks after the given block, and returns the serialized markup.
+		 *
+		 * Append the markup for any blocks hooked `after` the given block and as its parent's
+		 * `last_child`, respectively, to the serialized markup for the given block.
+		 *
+		 * @param array $block        The block to inject the hooked blocks after. Passed by reference.
+		 * @param array $parent_block The parent block of the given block. Passed by reference. Default null.
+		 * @param array $next         The next sibling block of the given block. Default null.
+		 * @return string The serialized markup for the given block, with the markup for any hooked blocks appended to it.
+		 */
+		return function ( &$block, &$parent_block = null, $next = null ) use ( $hooked_blocks, $context, $callback ) {
+			$markup = call_user_func_array(
+				$callback,
+				array( &$block, 'after', $hooked_blocks, $context )
+			);
+
+			if ( $parent_block && ! $next ) {
+				// Candidate for last-child insertion.
+				$markup .= call_user_func_array(
+					$callback,
+					array( &$parent_block, 'last_child', $hooked_blocks, $context )
+				);
+			}
+
+			return $markup;
+		};
+	}
+
+	/** @see _wp_apply_block_content_filters() */
+	public static function _wp_apply_block_content_filters( $content, $context = '', &$seen_ids = null, $id = null ) {
+		$content = shortcode_unautop( $content );
+		$content = do_shortcode( $content );
+
+		if ( null !== $seen_ids && null !== $id ) {
+			$seen_ids[ $id ] = true;
+		}
+
+		try {
+			$content = do_blocks( $content );
+		} finally {
+			if ( null !== $seen_ids && null !== $id ) {
+				unset( $seen_ids[ $id ] );
+			}
+		}
+
+		$content = wptexturize( $content );
+		$content = convert_smilies( $content );
+		$content = wp_filter_content_tags( $content, $context );
+
+		global $wp_embed;
+		$content = $wp_embed->autoembed( $content );
+
+		return $content;
+	}
+
+	/** @see build_query_vars_from_query_block() */
+	public static function build_query_vars_from_query_block( $block, $page ) {
+		$query = array(
+			'post_type'    => 'post',
+			'order'        => 'DESC',
+			'orderby'      => 'date',
+			'post__not_in' => array(),
+			'tax_query'    => array(),
+		);
+
+		if ( isset( $block->context['query'] ) ) {
+			if ( ! empty( $block->context['query']['postType'] ) ) {
+				$post_type_param = $block->context['query']['postType'];
+				if ( is_post_type_viewable( $post_type_param ) ) {
+					$query['post_type'] = $post_type_param;
+				}
+			}
+			if ( isset( $block->context['query']['sticky'] ) && ! empty( $block->context['query']['sticky'] ) ) {
+				$sticky = get_option( 'sticky_posts' );
+				if ( 'only' === $block->context['query']['sticky'] ) {
+					/*
+					 * Passing an empty array to post__in will return have_posts() as true (and all posts will be returned).
+					 * Logic should be used beforehand to determine if WP_Query should be used in the event that the array
+					 * being passed to post__in is empty.
+					 *
+					 * @link https://core.trac.wordpress.org/ticket/28099
+					 */
+					$query['post__in']            = ! empty( $sticky ) ? $sticky : array( 0 );
+					$query['ignore_sticky_posts'] = 1;
+				} elseif ( 'exclude' === $block->context['query']['sticky'] ) {
+					$query['post__not_in'] = array_merge( $query['post__not_in'], $sticky );
+				} elseif ( 'ignore' === $block->context['query']['sticky'] ) {
+					$query['ignore_sticky_posts'] = 1;
+				}
+			}
+			if ( ! empty( $block->context['query']['exclude'] ) ) {
+				$excluded_post_ids     = array_map( 'intval', $block->context['query']['exclude'] );
+				$excluded_post_ids     = array_filter( $excluded_post_ids );
+				$query['post__not_in'] = array_merge( $query['post__not_in'], $excluded_post_ids );
+			}
+			if ( ! empty( $block->context['query']['excludeCurrent'] ) ) {
+				$current_post_id = get_the_ID();
+				if ( $current_post_id ) {
+					$query['post__not_in'][] = $current_post_id;
+				}
+			}
+			if (
+				isset( $block->context['query']['perPage'] ) &&
+				is_numeric( $block->context['query']['perPage'] )
+			) {
+				$per_page = absint( $block->context['query']['perPage'] );
+				$offset   = 0;
+
+				if (
+					isset( $block->context['query']['offset'] ) &&
+					is_numeric( $block->context['query']['offset'] )
+				) {
+					$offset = absint( $block->context['query']['offset'] );
+				}
+
+				$query['offset']         = ( $per_page * ( $page - 1 ) ) + $offset;
+				$query['posts_per_page'] = $per_page;
+			}
+			// Migrate `categoryIds` and `tagIds` to `tax_query` for backwards compatibility.
+			if ( ! empty( $block->context['query']['categoryIds'] ) || ! empty( $block->context['query']['tagIds'] ) ) {
+				$tax_query_back_compat = array();
+				if ( ! empty( $block->context['query']['categoryIds'] ) ) {
+					$tax_query_back_compat[] = array(
+						'taxonomy'         => 'category',
+						'terms'            => array_filter( array_map( 'intval', $block->context['query']['categoryIds'] ) ),
+						'include_children' => false,
+					);
+				}
+				if ( ! empty( $block->context['query']['tagIds'] ) ) {
+					$tax_query_back_compat[] = array(
+						'taxonomy'         => 'post_tag',
+						'terms'            => array_filter( array_map( 'intval', $block->context['query']['tagIds'] ) ),
+						'include_children' => false,
+					);
+				}
+				$query['tax_query'] = array_merge( $query['tax_query'], $tax_query_back_compat );
+			}
+
+			if ( ! empty( $block->context['query']['taxQuery'] ) && is_array( $block->context['query']['taxQuery'] ) ) {
+				$tax_query_input = $block->context['query']['taxQuery'];
+				$tax_query       = array();
+				// If there are keys other than include/exclude, it's the old
+				// format e.g. "taxQuery":{"category":[4]}
+				if ( ! empty( array_diff( array_keys( $tax_query_input ), array( 'include', 'exclude' ) ) ) ) {
+					foreach ( $block->context['query']['taxQuery'] as $taxonomy => $terms ) {
+						if ( is_taxonomy_viewable( $taxonomy ) && ! empty( $terms ) ) {
+							$tax_query[] = array(
+								'taxonomy'         => $taxonomy,
+								'terms'            => array_filter( array_map( 'intval', $terms ) ),
+								'include_children' => false,
+							);
+						}
+					}
+				} else {
+					// This is the new format e.g. "taxQuery":{"include":{"category":[4]},"exclude":{"post_tag":[5]}}
+
+					// Helper function to build tax_query conditions from taxonomy terms.
+					$build_conditions = static function ( $terms, string $operator = 'IN' ): array {
+						$terms      = (array) $terms;
+						$conditions = array();
+						foreach ( $terms as $taxonomy => $tax_terms ) {
+							if ( ! empty( $tax_terms ) && is_taxonomy_viewable( $taxonomy ) ) {
+								$conditions[] = array(
+									'taxonomy'         => $taxonomy,
+									'terms'            => array_filter( array_map( 'intval', $tax_terms ) ),
+									'operator'         => $operator,
+									'include_children' => false,
+								);
+							}
+						}
+						return $conditions;
+					};
+
+					// Separate exclude from include terms.
+					$exclude_terms = isset( $tax_query_input['exclude'] ) && is_array( $tax_query_input['exclude'] )
+						? $tax_query_input['exclude']
+						: array();
+					$include_terms = isset( $tax_query_input['include'] ) && is_array( $tax_query_input['include'] )
+						? $tax_query_input['include']
+						: array();
+
+					$tax_query = array_merge(
+						$build_conditions( $include_terms ),
+						$build_conditions( $exclude_terms, 'NOT IN' )
+					);
+				}
+
+				if ( ! empty( $tax_query ) ) {
+					// Merge with any existing `tax_query` conditions.
+					$query['tax_query'] = array_merge( $query['tax_query'], $tax_query );
+				}
+			}
+			if ( ! empty( $block->context['query']['format'] ) && is_array( $block->context['query']['format'] ) ) {
+				$formats = $block->context['query']['format'];
+				/*
+				 * Validate that the format is either `standard` or a supported post format.
+				 * - First, add `standard` to the array of valid formats.
+				 * - Then, remove any invalid formats.
+				 */
+				$valid_formats = array_merge( array( 'standard' ), get_post_format_slugs() );
+				$formats       = array_intersect( $formats, $valid_formats );
+
+				/*
+				 * The relation needs to be set to `OR` since the request can contain
+				 * two separate conditions. The user may be querying for items that have
+				 * either the `standard` format or a specific format.
+				 */
+				$formats_query = array( 'relation' => 'OR' );
+
+				/*
+				 * The default post format, `standard`, is not stored in the database.
+				 * If `standard` is part of the request, the query needs to exclude all post items that
+				 * have a format assigned.
+				 */
+				if ( in_array( 'standard', $formats, true ) ) {
+					$formats_query[] = array(
+						'taxonomy' => 'post_format',
+						'field'    => 'slug',
+						'operator' => 'NOT EXISTS',
+					);
+					// Remove the `standard` format, since it cannot be queried.
+					unset( $formats[ array_search( 'standard', $formats, true ) ] );
+				}
+				// Add any remaining formats to the formats query.
+				if ( ! empty( $formats ) ) {
+					// Add the `post-format-` prefix.
+					$terms           = array_map(
+						static function ( $format ) {
+							return "post-format-$format";
+						},
+						$formats
+					);
+					$formats_query[] = array(
+						'taxonomy' => 'post_format',
+						'field'    => 'slug',
+						'terms'    => $terms,
+						'operator' => 'IN',
+					);
+				}
+
+				/*
+				 * Add `$formats_query` to `$query`, as long as it contains more than one key:
+				 * If `$formats_query` only contains the initial `relation` key, there are no valid formats to query,
+				 * and the query should not be modified.
+				 */
+				if ( count( $formats_query ) > 1 ) {
+					// Enable filtering by both post formats and other taxonomies by combining them with `AND`.
+					if ( empty( $query['tax_query'] ) ) {
+						$query['tax_query'] = $formats_query;
+					} else {
+						$query['tax_query'] = array(
+							'relation' => 'AND',
+							$query['tax_query'],
+							$formats_query,
+						);
+					}
+				}
+			}
+
+			if (
+				isset( $block->context['query']['order'] ) &&
+					in_array( strtoupper( $block->context['query']['order'] ), array( 'ASC', 'DESC' ), true )
+			) {
+				$query['order'] = strtoupper( $block->context['query']['order'] );
+			}
+			if ( isset( $block->context['query']['orderBy'] ) ) {
+				$query['orderby'] = $block->context['query']['orderBy'];
+			}
+			if (
+				isset( $block->context['query']['author'] )
+			) {
+				if ( is_array( $block->context['query']['author'] ) ) {
+					$query['author__in'] = array_filter( array_map( 'intval', $block->context['query']['author'] ) );
+				} elseif ( is_string( $block->context['query']['author'] ) ) {
+					$query['author__in'] = array_filter( array_map( 'intval', explode( ',', $block->context['query']['author'] ) ) );
+				} elseif ( is_int( $block->context['query']['author'] ) && $block->context['query']['author'] > 0 ) {
+					$query['author'] = $block->context['query']['author'];
+				}
+			}
+			if ( ! empty( $block->context['query']['search'] ) ) {
+				$query['s'] = $block->context['query']['search'];
+			}
+			if ( ! empty( $block->context['query']['parents'] ) && is_post_type_hierarchical( $query['post_type'] ) ) {
+				$query['post_parent__in'] = array_unique( array_map( 'intval', $block->context['query']['parents'] ) );
+			}
+		}
+
+		/**
+		 * Filters the arguments which will be passed to `WP_Query` for the Query Loop Block.
+		 *
+		 * Anything to this filter should be compatible with the `WP_Query` API to form
+		 * the query context which will be passed down to the Query Loop Block's children.
+		 * This can help, for example, to include additional settings or meta queries not
+		 * directly supported by the core Query Loop Block, and extend its capabilities.
+		 *
+		 * Please note that this will only influence the query that will be rendered on the
+		 * front-end. The editor preview is not affected by this filter. Also, worth noting
+		 * that the editor preview uses the REST API, so, ideally, one should aim to provide
+		 * attributes which are also compatible with the REST API, in order to be able to
+		 * implement identical queries on both sides.
+		 *
+		 * @since 6.1.0
+		 *
+		 * @param array    $query Array containing parameters for `WP_Query` as parsed by the block context.
+		 * @param WP_Block $block Block instance.
+		 * @param int      $page  Current query's page.
+		 */
+		return apply_filters( 'query_loop_block_query_vars', $query, $block, $page );
+	}
 }

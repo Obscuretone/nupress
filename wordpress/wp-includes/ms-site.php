@@ -627,11 +627,5 @@ function wp_cache_set_sites_last_changed() {
  * @return mixed Original value of $check, or false if site meta is not supported.
  */
 function wp_check_site_meta_support_prefilter( $check ) {
-	if ( ! is_site_meta_supported() ) {
-		/* translators: %s: Database table name. */
-		_doing_it_wrong( __FUNCTION__, sprintf( __( 'The %s table is not installed. Please run the network database upgrade.' ), $GLOBALS['wpdb']->blogmeta ), '5.1.0' );
-		return false;
-	}
-
-	return $check;
+	return WP_MS_Site_Functions::wp_check_site_meta_support_prefilter( $check );
 }

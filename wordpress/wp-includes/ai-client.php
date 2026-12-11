@@ -20,22 +20,7 @@ use WordPress\AiClient\Messages\DTO\MessagePart;
  * @return bool Whether AI features are supported.
  */
 function wp_supports_ai(): bool {
-	// Return early if AI is disabled by the current environment.
-	if ( defined( 'WP_AI_SUPPORT' ) && ! WP_AI_SUPPORT ) {
-		return false;
-	}
-
-	/**
-	 * Filters whether the current request can use AI.
-	 *
-	 * This allows plugins and 3rd-party code to disable AI features on a per-request basis, or to even override explicit
-	 * preferences defined by the site owner.
-	 *
-	 * @since 7.0.0
-	 *
-	 * @param bool $is_enabled Whether AI is available. Default to true.
-	 */
-	return (bool) apply_filters( 'wp_supports_ai', true );
+	return WP_Ai_Client_Functions::wp_supports_ai();
 }
 
 /**
@@ -59,7 +44,7 @@ function wp_supports_ai(): bool {
  * @return WP_AI_Client_Prompt_Builder The prompt builder instance.
  */
 function wp_ai_client_prompt( $prompt = null ): WP_AI_Client_Prompt_Builder {
-	return new WP_AI_Client_Prompt_Builder( AiClient::defaultRegistry(), $prompt );
+	return WP_Ai_Client_Functions::wp_ai_client_prompt( $prompt );
 }
 
 /**
@@ -88,13 +73,5 @@ function wp_ai_client_prompt( $prompt = null ): WP_AI_Client_Prompt_Builder {
  * @return WP_AI_Client_Embedding_Builder The embedding builder instance.
  */
 function wp_ai_client_embedding( ...$input ): WP_AI_Client_Embedding_Builder {
-	/*
-	 * A single list argument is a list of inputs. It cannot be a single input, since
-	 * the only array input is a message part array shape, which is never a list.
-	 */
-	if ( 1 === count( $input ) && isset( $input[0] ) && is_array( $input[0] ) && array_is_list( $input[0] ) ) {
-		$input = $input[0];
-	}
-
-	return new WP_AI_Client_Embedding_Builder( AiClient::defaultRegistry(), array() === $input ? null : $input );
+	return WP_Ai_Client_Functions::wp_ai_client_embedding( ...$input );
 }

@@ -163,30 +163,7 @@ function wp_save_revisioned_meta_fields( $revision_id, $post_id ) {
  * )
  */
 function wp_get_post_revision( &$post, $output = OBJECT, $filter = 'raw' ) {
-	$revision = get_post( $post, OBJECT, $filter );
-
-	if ( ! $revision ) {
-		return $revision;
-	}
-
-	if ( 'revision' !== $revision->post_type ) {
-		return null;
-	}
-
-	if ( OBJECT === $output ) {
-		return $revision;
-	} elseif ( ARRAY_A === $output ) {
-		/** @var non-empty-array<string, mixed> $_revision */
-		$_revision = get_object_vars( $revision );
-		return $_revision;
-	} elseif ( ARRAY_N === $output ) {
-		/** @var non-empty-array<string, mixed> $vars */
-		$vars      = get_object_vars( $revision );
-		$_revision = array_values( $vars );
-		return $_revision;
-	}
-
-	return $revision;
+	return WP_Revision_Functions::wp_get_post_revision( $post, $output, $filter );
 }
 
 /**

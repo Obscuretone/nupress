@@ -42,46 +42,7 @@
  * )
  */
 function get_categories( $args = '' ) {
-	$defaults = array( 'taxonomy' => 'category' );
-	$args     = wp_parse_args( $args, $defaults );
-
-	/**
-	 * Filters the taxonomy used to retrieve terms when calling get_categories().
-	 *
-	 * @since 2.7.0
-	 *
-	 * @param string $taxonomy Taxonomy to retrieve terms from.
-	 * @param array  $args     An array of arguments. See get_terms().
-	 */
-	$args['taxonomy'] = apply_filters( 'get_categories_taxonomy', $args['taxonomy'], $args );
-
-	// Back compat.
-	if ( isset( $args['type'] ) && 'link' === $args['type'] ) {
-		_deprecated_argument(
-			__FUNCTION__,
-			'3.0.0',
-			sprintf(
-				/* translators: 1: "type => link", 2: "taxonomy => link_category" */
-				__( '%1$s is deprecated. Use %2$s instead.' ),
-				'<code>type => link</code>',
-				'<code>taxonomy => link_category</code>'
-			)
-		);
-		$args['taxonomy'] = 'link_category';
-	}
-
-	$categories = get_terms( $args );
-
-	if ( is_wp_error( $categories ) ) {
-		$categories = array();
-	} else {
-		$categories = (array) $categories;
-		foreach ( array_keys( $categories ) as $k ) {
-			_make_cat_compat( $categories[ $k ] );
-		}
-	}
-
-	return $categories;
+	return WP_Category_Functions::get_categories( $args );
 }
 
 /**
@@ -170,14 +131,8 @@ function get_category_by_slug( $slug ) {
  * @param string $cat_name Category name.
  * @return int Category ID on success, 0 if the category doesn't exist.
  */
-function get_cat_ID( $cat_name ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-	$cat = get_term_by( 'name', $cat_name, 'category' );
-
-	if ( $cat ) {
-		return $cat->term_id;
-	}
-
-	return 0;
+function get_cat_ID( $cat_name ) {
+	return WP_Category_Functions::get_cat_ID( $cat_name );
 }
 
 /**
@@ -336,19 +291,5 @@ function clean_category_cache( $id ) {
  * @param array|object|WP_Term|null $category Category row object or array. Null is left unchanged.
  */
 function _make_cat_compat( &$category ) {
-	if ( is_object( $category ) && ! is_wp_error( $category ) ) {
-		$category->cat_ID               = $category->term_id;
-		$category->category_count       = $category->count;
-		$category->category_description = $category->description;
-		$category->cat_name             = $category->name;
-		$category->category_nicename    = $category->slug;
-		$category->category_parent      = $category->parent;
-	} elseif ( is_array( $category ) && isset( $category['term_id'] ) ) {
-		$category['cat_ID']               = &$category['term_id'];
-		$category['category_count']       = &$category['count'];
-		$category['category_description'] = &$category['description'];
-		$category['cat_name']             = &$category['name'];
-		$category['category_nicename']    = &$category['slug'];
-		$category['category_parent']      = &$category['parent'];
-	}
+	return WP_Category_Functions::_make_cat_compat( $category );
 }

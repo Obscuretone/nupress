@@ -24,20 +24,7 @@
  * @phpstan-param '' $deprecated
  */
 function get_the_author( $deprecated = '' ) {
-	global $authordata;
-
-	if ( ! empty( $deprecated ) ) {
-		_deprecated_argument( __FUNCTION__, '2.1.0' );
-	}
-
-	/**
-	 * Filters the display name of the current post's author.
-	 *
-	 * @since 2.9.0
-	 *
-	 * @param string $display_name The author's display name.
-	 */
-	return apply_filters( 'the_author', is_object( $authordata ) ? $authordata->display_name : '' );
+	return WP_Author_Template_Functions::get_the_author( $deprecated );
 }
 
 /**
@@ -64,27 +51,7 @@ function get_the_author( $deprecated = '' ) {
  * @phpstan-param true $deprecated_echo
  */
 function the_author( $deprecated = '', $deprecated_echo = true ) {
-	if ( ! empty( $deprecated ) ) {
-		_deprecated_argument( __FUNCTION__, '2.1.0' );
-	}
-
-	if ( true !== $deprecated_echo ) {
-		_deprecated_argument(
-			__FUNCTION__,
-			'1.5.0',
-			sprintf(
-				/* translators: %s: get_the_author() */
-				__( 'Use %s instead if you do not want the value echoed.' ),
-				'<code>get_the_author()</code>'
-			)
-		);
-	}
-
-	if ( $deprecated_echo ) {
-		echo get_the_author();
-	}
-
-	return get_the_author();
+	return WP_Author_Template_Functions::the_author( $deprecated, $deprecated_echo );
 }
 
 /**
@@ -256,10 +223,7 @@ function get_the_author_posts_link() {
  * @phpstan-param '' $deprecated
  */
 function the_author_posts_link( $deprecated = '' ) {
-	if ( ! empty( $deprecated ) ) {
-		_deprecated_argument( __FUNCTION__, '2.1.0' );
-	}
-	echo get_the_author_posts_link();
+	return WP_Author_Template_Functions::the_author_posts_link( $deprecated );
 }
 
 /**
@@ -347,6 +311,6 @@ function is_multi_author() {
  * @since 3.2.0
  * @access private
  */
-function __clear_multi_author_cache() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionDoubleUnderscore,PHPCompatibility.FunctionNameRestrictions.ReservedFunctionNames.FunctionDoubleUnderscore
-	delete_transient( 'is_multi_author' );
+function __clear_multi_author_cache() {
+	return WP_Author_Template_Functions::__clear_multi_author_cache();
 }

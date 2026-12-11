@@ -13,8 +13,8 @@
  *
  * @since 0.71
  */
-function the_ID() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-	echo get_the_ID();
+function the_ID() {
+	return WP_Post_Template_Functions::the_ID();
 }
 
 /**
@@ -24,9 +24,8 @@ function the_ID() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionNam
  *
  * @return int|false The ID of the current item in the WordPress Loop. False if $post is not set.
  */
-function get_the_ID() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-	$post = get_post();
-	return ! empty( $post ) ? $post->ID : false;
+function get_the_ID() {
+	return WP_Post_Template_Functions::get_the_ID();
 }
 
 /**
@@ -179,29 +178,7 @@ function the_excerpt() {
  * @return string Post excerpt.
  */
 function get_the_excerpt( $post = null ) {
-	if ( is_bool( $post ) ) {
-		_deprecated_argument( __FUNCTION__, '2.3.0' );
-	}
-
-	$post = get_post( $post );
-	if ( empty( $post ) ) {
-		return '';
-	}
-
-	if ( post_password_required( $post ) ) {
-		return __( 'There is no excerpt because this is a protected post.' );
-	}
-
-	/**
-	 * Filters the retrieved post excerpt.
-	 *
-	 * @since 1.2.0
-	 * @since 4.5.0 Introduced the `$post` parameter.
-	 *
-	 * @param string  $post_excerpt The post excerpt.
-	 * @param WP_Post $post         Post object.
-	 */
-	return apply_filters( 'get_the_excerpt', $post->post_excerpt, $post );
+	return WP_Post_Template_Functions::get_the_excerpt( $post );
 }
 
 /**
@@ -419,42 +396,7 @@ function post_custom( $key = '' ) {
  * @deprecated 6.0.2 Use get_post_meta() to retrieve post meta and render manually.
  */
 function the_meta() {
-	_deprecated_function( __FUNCTION__, '6.0.2', 'get_post_meta()' );
-	$keys = get_post_custom_keys();
-	if ( $keys ) {
-		$li_html = '';
-		foreach ( (array) $keys as $key ) {
-			$keyt = trim( $key );
-			if ( is_protected_meta( $keyt, 'post' ) ) {
-				continue;
-			}
-
-			$values = array_map( 'trim', get_post_custom_values( $key ) );
-			$value  = implode( ', ', $values );
-
-			$html = sprintf(
-				"<li><span class='post-meta-key'>%s</span> %s</li>\n",
-				/* translators: %s: Post custom field name. */
-				esc_html( sprintf( _x( '%s:', 'Post custom field name' ), $key ) ),
-				esc_html( $value )
-			);
-
-			/**
-			 * Filters the HTML output of the li element in the post custom fields list.
-			 *
-			 * @since 2.2.0
-			 *
-			 * @param string $html  The HTML output for the li element.
-			 * @param string $key   Meta key.
-			 * @param string $value Meta value.
-			 */
-			$li_html .= apply_filters( 'the_meta_key', $html, $key, $value );
-		}
-
-		if ( $li_html ) {
-			echo "<ul class='post-meta'>\n{$li_html}</ul>\n";
-		}
-	}
+	return WP_Post_Template_Functions::the_meta();
 }
 
 //
@@ -623,16 +565,7 @@ function walk_page_tree( $pages, $depth, $current_page, $args ) {
  * @return string
  */
 function walk_page_dropdown_tree( ...$args ) {
-	if ( empty( $args[2]['walker'] ) ) { // The user's options are the third parameter.
-		$walker = new Walker_PageDropdown();
-	} else {
-		/**
-		 * @var Walker $walker
-		 */
-		$walker = $args[2]['walker'];
-	}
-
-	return $walker->walk( ...$args );
+	return WP_Post_Template_Functions::walk_page_dropdown_tree( ...$args );
 }
 
 //
@@ -652,15 +585,7 @@ function walk_page_dropdown_tree( ...$args ) {
  * @phpstan-param false $deprecated
  */
 function the_attachment_link( $post = 0, $fullsize = false, $deprecated = false, $permalink = false ) {
-	if ( ! empty( $deprecated ) ) {
-		_deprecated_argument( __FUNCTION__, '2.5.0' );
-	}
-
-	if ( $fullsize ) {
-		echo wp_get_attachment_link( $post, 'full', $permalink );
-	} else {
-		echo wp_get_attachment_link( $post, 'thumbnail', $permalink );
-	}
+	return WP_Post_Template_Functions::the_attachment_link( $post, $fullsize, $deprecated, $permalink );
 }
 
 /**
@@ -785,43 +710,7 @@ function wp_post_revision_title_expanded( $revision, $link = true ) {
  * @param string      $type 'all' (default), 'revision' or 'autosave'
  */
 function wp_list_post_revisions( $post = 0, $type = 'all' ) {
-	$post = get_post( $post );
-
-	if ( ! $post ) {
-		return;
-	}
-
-	// $args array with (parent, format, right, left, type) deprecated since 3.6.
-	if ( is_array( $type ) ) {
-		$type = ! empty( $type['type'] ) ? $type['type'] : $type;
-		_deprecated_argument( __FUNCTION__, '3.6.0' );
-	}
-
-	$revisions = wp_get_post_revisions( $post->ID );
-
-	if ( ! $revisions ) {
-		return;
-	}
-
-	$rows = '';
-	foreach ( $revisions as $revision ) {
-		if ( ! current_user_can( 'read_post', $revision->ID ) ) {
-			continue;
-		}
-
-		$is_autosave = wp_is_post_autosave( $revision );
-		if ( ( 'revision' === $type && $is_autosave ) || ( 'autosave' === $type && ! $is_autosave ) ) {
-			continue;
-		}
-
-		$rows .= "\t<li>" . wp_post_revision_title_expanded( $revision ) . "</li>\n";
-	}
-
-	echo "<div class='hide-if-js'><p>" . __( 'JavaScript must be enabled to use this feature.' ) . "</p></div>\n";
-
-	echo "<ul class='post-revisions hide-if-no-js'>\n";
-	echo $rows;
-	echo '</ul>';
+	return WP_Post_Template_Functions::wp_list_post_revisions( $post, $type );
 }
 
 /**

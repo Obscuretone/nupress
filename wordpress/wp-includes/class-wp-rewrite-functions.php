@@ -356,4 +356,25 @@ class WP_Rewrite_Functions {
 		}
 		return 0;
 	}
+
+	/** @see add_permastruct() */
+	public static function add_permastruct( $name, $struct, $args = array() ) {
+		global $wp_rewrite;
+
+		// Back-compat for the old parameters: $with_front and $ep_mask.
+		if ( ! is_array( $args ) ) {
+			$args = array( 'with_front' => $args );
+		}
+
+		if ( func_num_args() === 4 ) {
+			$args['ep_mask'] = func_get_arg( 3 );
+		}
+
+		$wp_rewrite->add_permastruct( $name, $struct, $args );
+	}
+
+	/** @see wp_flush_rewrite_rules_on_site_language_change() */
+	public static function wp_flush_rewrite_rules_on_site_language_change(): void {
+		update_option( 'rewrite_rules', '' );
+	}
 }

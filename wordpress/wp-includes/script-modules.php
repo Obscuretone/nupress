@@ -21,13 +21,7 @@
  * @return WP_Script_Modules The main WP_Script_Modules instance.
  */
 function wp_script_modules(): WP_Script_Modules {
-	global $wp_script_modules;
-
-	if ( ! ( $wp_script_modules instanceof WP_Script_Modules ) ) {
-		$wp_script_modules = new WP_Script_Modules();
-	}
-
-	return $wp_script_modules;
+	return WP_Script_Modules_Functions::wp_script_modules();
 }
 
 /**
@@ -156,7 +150,7 @@ function wp_deregister_script_module( string $id ) {
  * @return bool True if the text domain was registered, false if the module is not registered.
  */
 function wp_set_script_module_translations( string $id, string $domain = 'default', string $path = '' ): bool {
-	return wp_script_modules()->set_translations( $id, $domain, $path );
+	return WP_Script_Modules_Functions::wp_set_script_module_translations( $id, $domain, $path );
 }
 
 /**

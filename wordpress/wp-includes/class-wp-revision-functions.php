@@ -834,4 +834,32 @@ class WP_Revision_Functions {
 
 		return WP_Post_Functions::get_post_meta( $preview->ID, $meta_key, $single );
 	}
+
+	/** @see wp_get_post_revision() */
+	public static function wp_get_post_revision( &$post, $output = OBJECT, $filter = 'raw' ) {
+		$revision = get_post( $post, OBJECT, $filter );
+
+		if ( ! $revision ) {
+			return $revision;
+		}
+
+		if ( 'revision' !== $revision->post_type ) {
+			return null;
+		}
+
+		if ( OBJECT === $output ) {
+			return $revision;
+		} elseif ( ARRAY_A === $output ) {
+			/** @var non-empty-array<string, mixed> $_revision */
+			$_revision = get_object_vars( $revision );
+			return $_revision;
+		} elseif ( ARRAY_N === $output ) {
+			/** @var non-empty-array<string, mixed> $vars */
+			$vars      = get_object_vars( $revision );
+			$_revision = array_values( $vars );
+			return $_revision;
+		}
+
+		return $revision;
+	}
 }

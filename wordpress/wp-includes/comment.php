@@ -419,30 +419,7 @@ function wp_check_comment_flood( $is_flood, $ip, $email, $date, $avoid_die = fal
  * @return array<string, WP_Comment[]> Array of comments keyed by comment type.
  */
 function separate_comments( &$comments ) {
-	$comments_by_type = array(
-		'comment'   => array(),
-		'trackback' => array(),
-		'pingback'  => array(),
-		'pings'     => array(),
-	);
-
-	$count = count( $comments );
-
-	for ( $i = 0; $i < $count; $i++ ) {
-		$type = $comments[ $i ]->comment_type;
-
-		if ( empty( $type ) ) {
-			$type = 'comment';
-		}
-
-		$comments_by_type[ $type ][] = &$comments[ $i ];
-
-		if ( 'trackback' === $type || 'pingback' === $type ) {
-			$comments_by_type['pings'][] = &$comments[ $i ];
-		}
-	}
-
-	return $comments_by_type;
+	return WP_Comment_Functions::separate_comments( $comments );
 }
 
 /**
@@ -614,129 +591,7 @@ function wp_delete_comment( $comment_id, $force_delete = false ) {
  * @return bool True on success, false on failure.
  */
 function wp_trash_comment( $comment_id ) {
-	if ( ! EMPTY_TRASH_DAYS ) {
-		$comment = get_comment( $comment_id );
-		$success = wp_delete_comment( $comment_id, true );
-
-		if ( ! $success ) {
-			return false;
-		}
-
-		// Also delete children of top level 'note' type comments.
-		if ( $comment && 'note' === $comment->comment_type && 0 === (int) $comment->comment_parent ) {
-			$children = $comment->get_children(
-				array(
-					'fields' => 'ids',
-					'status' => 'all',
-					'type'   => 'note',
-				)
-			);
-
-			foreach ( $children as $child_id ) {
-				if ( ! wp_delete_comment( $child_id, true ) ) {
-					$success = false;
-				}
-			}
-		}
-
-		return $success;
-	}
-
-	$comment = get_comment( $comment_id );
-	if ( ! $comment ) {
-		return false;
-	}
-
-	/**
-	 * Fires immediately before a comment is sent to the Trash.
-	 *
-	 * @since 2.9.0
-	 * @since 4.9.0 Added the `$comment` parameter.
-	 *
-	 * @param string     $comment_id The comment ID as a numeric string.
-	 * @param WP_Comment $comment    The comment to be trashed.
-	 */
-	do_action( 'trash_comment', $comment->comment_ID, $comment );
-
-	if ( wp_set_comment_status( $comment, 'trash' ) ) {
-		delete_comment_meta( $comment->comment_ID, '_wp_trash_meta_status' );
-		delete_comment_meta( $comment->comment_ID, '_wp_trash_meta_time' );
-		add_comment_meta( $comment->comment_ID, '_wp_trash_meta_status', $comment->comment_approved );
-		add_comment_meta( $comment->comment_ID, '_wp_trash_meta_time', time() );
-
-		/**
-		 * Fires immediately after a comment is sent to Trash.
-		 *
-		 * @since 2.9.0
-		 * @since 4.9.0 Added the `$comment` parameter.
-		 *
-		 * @param string     $comment_id The comment ID as a numeric string.
-		 * @param WP_Comment $comment    The trashed comment.
-		 */
-		do_action( 'trashed_comment', $comment->comment_ID, $comment );
-
-		/*
-		 * Trash a note's reactions with it, at any depth. The child-note
-		 * cascade below trashes each reply in turn, which brings the replies'
-		 * own reactions along through this same branch.
-		 *
-		 * Restoring the note does not bring its reactions back:
-		 * wp_untrash_comment() only restores the child notes recorded below.
-		 */
-		if ( 'note' === $comment->comment_type ) {
-			$reaction_ids = get_comments(
-				array(
-					'parent' => $comment->comment_ID,
-					'type'   => 'reaction',
-					'status' => 'approve',
-					'fields' => 'ids',
-				)
-			);
-
-			foreach ( $reaction_ids as $reaction_id ) {
-				wp_trash_comment( $reaction_id );
-			}
-		}
-
-		// For top level 'note' type comments, also trash children.
-		if ( 'note' === $comment->comment_type && 0 === (int) $comment->comment_parent ) {
-			$children = $comment->get_children(
-				array(
-					'fields' => 'ids',
-					'status' => 'all',
-					'type'   => 'note',
-				)
-			);
-
-			// Skip children already in the Trash, so that they are not restored with the parent.
-			$children = array_values(
-				array_filter(
-					array_map( 'intval', $children ),
-					static function ( $child_id ) {
-						return 'trash' !== wp_get_comment_status( $child_id );
-					}
-				)
-			);
-
-			// Record the children trashed along with the parent, so that they can be restored with it.
-			delete_comment_meta( $comment->comment_ID, '_wp_trash_meta_children' );
-			if ( $children ) {
-				add_comment_meta( $comment->comment_ID, '_wp_trash_meta_children', $children );
-			}
-
-			$success = true;
-			foreach ( $children as $child_id ) {
-				if ( ! wp_trash_comment( $child_id ) ) {
-					$success = false;
-				}
-			}
-			return $success;
-		}
-
-		return true;
-	}
-
-	return false;
+	return WP_Comment_Functions::wp_trash_comment( $comment_id );
 }
 
 /**
@@ -1040,32 +895,7 @@ function wp_new_comment_via_rest_notify_postauthor( $comment ) {
  * @phpstan-return list<positive-int>
  */
 function wp_get_note_mentioned_user_ids( string $content ): array {
-	if ( ! str_contains( $content, 'wp-note-mention' ) ) {
-		return array();
-	}
-
-	$user_ids  = array();
-	$processor = new WP_HTML_Tag_Processor( $content );
-	while (
-		$processor->next_tag(
-			array(
-				'tag_name'   => 'SPAN',
-				'class_name' => 'wp-note-mention',
-			)
-		)
-	) {
-		foreach ( $processor->class_list() as $class_name ) {
-			if ( 1 === preg_match( '/^user-(\d+)$/', $class_name, $matches ) ) {
-				$user_id = (int) $matches[1];
-				if ( $user_id > 0 ) {
-					$user_ids[] = $user_id;
-				}
-				break;
-			}
-		}
-	}
-
-	return array_values( array_unique( $user_ids, SORT_NUMERIC ) );
+	return WP_Comment_Functions::wp_get_note_mentioned_user_ids( $content );
 }
 
 /**
@@ -1087,62 +917,7 @@ function wp_get_note_mentioned_user_ids( string $content ): array {
  * @param bool            $creating Whether this is a create (true) or update (false).
  */
 function wp_notify_note_mentions( ?WP_Comment $comment, $request = null, bool $creating = true ): void {
-	if ( ! $creating || ! $comment ) {
-		return;
-	}
-
-	if ( 'note' !== $comment->comment_type ) {
-		return;
-	}
-
-	// Share the single user-facing notes notification preference.
-	if ( ! get_option( 'wp_notes_notify', 1 ) ) {
-		return;
-	}
-
-	$mentioned = wp_get_note_mentioned_user_ids( $comment->comment_content );
-
-	$author_id       = (int) $comment->user_id;
-	$comment_post_id = (int) $comment->comment_post_ID;
-	$post            = $comment_post_id ? get_post( $comment_post_id ) : null;
-	$post_author_id  = $post ? (int) $post->post_author : 0;
-
-	/*
-	 * The recipient set is bounded and small (one note's mentions), so emails
-	 * are sent synchronously here. If notification volume ever warrants it,
-	 * the right fix is to offload delivery to a background queue rather than
-	 * throttle within the request.
-	 */
-	foreach ( $mentioned as $user_id ) {
-		// Never notify the author about their own note.
-		if ( $user_id === $author_id ) {
-			continue;
-		}
-
-		// The post author is already notified of every note.
-		if ( $user_id === $post_author_id ) {
-			continue;
-		}
-
-		$user = get_userdata( $user_id );
-		if ( ! $user || empty( $user->user_email ) ) {
-			continue;
-		}
-
-		/*
-		 * Only notify users who can actually read the note. Notes are
-		 * internal: WP_REST_Comments_Controller::check_read_permission()
-		 * only exposes a note to its author or to users who can edit it, so
-		 * the email audience is held to the same bar. A plain read_post
-		 * check would leak note content to, for example, subscribers on a
-		 * public post, who cannot see the note in the editor.
-		 */
-		if ( ! user_can( $user_id, 'edit_comment', $comment->comment_ID ) ) {
-			continue;
-		}
-
-		wp_send_note_notification( $user, $comment, $post );
-	}
+	WP_Comment_Functions::wp_notify_note_mentions( $comment, $request, $creating );
 }
 
 /**
@@ -1160,56 +935,7 @@ function wp_notify_note_mentions( ?WP_Comment $comment, $request = null, bool $c
  * @return bool Whether the email was accepted for delivery by {@see wp_mail()}.
  */
 function wp_send_note_notification( WP_User $user, WP_Comment $comment, ?WP_Post $post ): bool {
-	$switched_locale = switch_to_user_locale( $user->ID );
-
-	/*
-	 * The site title and the post title are escaped on the way into the database,
-	 * and note content is stored as HTML. Both are reversed once here for the
-	 * plain text arena of emails. Decoding a second time would go too far and
-	 * resolve entities the author meant to be read literally.
-	 */
-	$blogname    = wp_specialchars_decode( get_bloginfo( 'name', 'display' ), ENT_QUOTES );
-	$post_title  = $post ? wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES ) : '';
-	$author_name = $comment->comment_author ? $comment->comment_author : __( 'Someone' );
-	$content     = wp_specialchars_decode( wp_strip_all_tags( $comment->comment_content ) );
-
-	/*
-	 * The rest of the message is composed for the recipient, and so is the editor
-	 * link: get_edit_post_link() answers for whoever is current, which here is the
-	 * note's author over REST and nobody at all under WP-Cron.
-	 */
-	$edit_link = '';
-	if ( $post ) {
-		$previous_user_id = get_current_user_id();
-		wp_set_current_user( $user->ID );
-		$edit_link = (string) get_edit_post_link( $post->ID, 'url' );
-		wp_set_current_user( $previous_user_id );
-	}
-
-	/* translators: 1: Note author's name, 2: Post title. */
-	$message = sprintf( __( '%1$s mentioned you in a note on "%2$s".' ), $author_name, $post_title );
-	/* translators: Note mention notification email subject. 1: Site title, 2: Post title. */
-	$subject = sprintf( __( '[%1$s] You were mentioned in a note on "%2$s"' ), $blogname, $post_title );
-
-	$lines = array( $message, '' );
-	if ( '' !== $content ) {
-		$lines[] = $content;
-	}
-	if ( $edit_link ) {
-		$lines[] = '';
-		$lines[] = __( 'Edit This' ) . ': ' . $edit_link;
-	}
-
-	// Declared explicitly so a filtered default cannot turn the message into HTML.
-	$headers = 'Content-Type: text/plain; charset="' . get_option( 'blog_charset' ) . '"';
-
-	$sent = wp_mail( $user->user_email, $subject, implode( "\n", $lines ), $headers );
-
-	if ( $switched_locale ) {
-		restore_previous_locale();
-	}
-
-	return $sent;
+	return WP_Comment_Functions::wp_send_note_notification( $user, $comment, $post );
 }
 
 /**
@@ -1338,81 +1064,7 @@ function wp_update_comment_count_now( $post_id ) {
  * @phpstan-param '' $deprecated
  */
 function discover_pingback_server_uri( $url, $deprecated = '' ) {
-	if ( ! empty( $deprecated ) ) {
-		_deprecated_argument( __FUNCTION__, '2.7.0' );
-	}
-
-	$pingback_str_dquote = 'rel="pingback"';
-	$pingback_str_squote = 'rel=\'pingback\'';
-
-	/** @todo Should use Filter Extension or custom preg_match instead. */
-	$parsed_url = parse_url( $url );
-
-	if ( ! isset( $parsed_url['host'] ) ) { // Not a URL. This should never happen.
-		return false;
-	}
-
-	// Do not search for a pingback server on our own uploads.
-	$uploads_dir = wp_get_upload_dir();
-	if ( str_starts_with( $url, $uploads_dir['baseurl'] ) ) {
-		return false;
-	}
-
-	$response = wp_safe_remote_head(
-		$url,
-		array(
-			'timeout'     => 2,
-			'httpversion' => '1.0',
-		)
-	);
-
-	if ( is_wp_error( $response ) ) {
-		return false;
-	}
-
-	if ( wp_remote_retrieve_header( $response, 'X-Pingback' ) ) {
-		return wp_remote_retrieve_header( $response, 'X-Pingback' );
-	}
-
-	// Not an (x)html, sgml, or xml page, no use going further.
-	if ( preg_match( '#(image|audio|video|model)/#is', wp_remote_retrieve_header( $response, 'Content-Type' ) ) ) {
-		return false;
-	}
-
-	// Now do a GET since we're going to look in the HTML headers (and we're sure it's not a binary file).
-	$response = wp_safe_remote_get(
-		$url,
-		array(
-			'timeout'     => 2,
-			'httpversion' => '1.0',
-		)
-	);
-
-	if ( is_wp_error( $response ) ) {
-		return false;
-	}
-
-	$contents = wp_remote_retrieve_body( $response );
-
-	$pingback_link_offset_dquote = strpos( $contents, $pingback_str_dquote );
-	$pingback_link_offset_squote = strpos( $contents, $pingback_str_squote );
-
-	if ( $pingback_link_offset_dquote || $pingback_link_offset_squote ) {
-		$quote                   = ( $pingback_link_offset_dquote ) ? '"' : '\'';
-		$pingback_link_offset    = ( '"' === $quote ) ? $pingback_link_offset_dquote : $pingback_link_offset_squote;
-		$pingback_href_pos       = strpos( $contents, 'href=', $pingback_link_offset );
-		$pingback_href_start     = $pingback_href_pos + 6;
-		$pingback_href_end       = strpos( $contents, $quote, $pingback_href_start );
-		$pingback_server_url_len = $pingback_href_end - $pingback_href_start;
-		$pingback_server_url     = substr( $contents, $pingback_href_start, $pingback_server_url_len );
-
-		// We may find rel="pingback" but an incomplete pingback URL.
-		if ( $pingback_server_url_len > 0 ) { // We got it!
-			return $pingback_server_url;
-		}
-	}
-
-	return false;
+	return WP_Comment_Functions::discover_pingback_server_uri( $url, $deprecated );
 }
 
 /**
@@ -1947,24 +1599,7 @@ function _wp_check_for_scheduled_update_comment_type() {
  * @since 6.9.0
  */
 function wp_create_initial_comment_meta() {
-	register_meta(
-		'comment',
-		'_wp_note_status',
-		array(
-			'type'          => 'string',
-			'description'   => __( 'Note resolution status' ),
-			'single'        => true,
-			'show_in_rest'  => array(
-				'schema' => array(
-					'type' => 'string',
-					'enum' => array( 'resolved', 'reopen' ),
-				),
-			),
-			'auth_callback' => function ( $allowed, $meta_key, $object_id ) {
-				return current_user_can( 'edit_comment', $object_id );
-			},
-		)
-	);
+	return WP_Comment_Functions::wp_create_initial_comment_meta();
 }
 
 /**

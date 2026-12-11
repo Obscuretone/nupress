@@ -60,74 +60,7 @@ function locate_block_template( $template, $type, array $templates ) {
  * @return WP_Block_Template|null template A template object, or null if none could be found.
  */
 function resolve_block_template( $template_type, $template_hierarchy, $fallback_template ) {
-	if ( ! $template_type ) {
-		return null;
-	}
-
-	if ( empty( $template_hierarchy ) ) {
-		$template_hierarchy = array( $template_type );
-	}
-
-	$slugs = array_map(
-		'_strip_template_file_suffix',
-		$template_hierarchy
-	);
-
-	// Find all potential templates 'wp_template' post matching the hierarchy.
-	$query     = array(
-		'slug__in' => $slugs,
-	);
-	$templates = get_block_templates( $query );
-
-	// Order these templates per slug priority.
-	// Build map of template slugs to their priority in the current hierarchy.
-	$slug_priorities = array_flip( $slugs );
-
-	usort(
-		$templates,
-		static function ( $template_a, $template_b ) use ( $slug_priorities ) {
-			return $slug_priorities[ $template_a->slug ] - $slug_priorities[ $template_b->slug ];
-		}
-	);
-
-	$theme_base_path        = get_stylesheet_directory() . DIRECTORY_SEPARATOR;
-	$parent_theme_base_path = get_template_directory() . DIRECTORY_SEPARATOR;
-
-	// Is the active theme a child theme, and is the PHP fallback template part of it?
-	if (
-		str_starts_with( $fallback_template, $theme_base_path ) &&
-		! str_contains( $fallback_template, $parent_theme_base_path )
-	) {
-		$fallback_template_slug = substr(
-			$fallback_template,
-			// Starting position of slug.
-			strpos( $fallback_template, $theme_base_path ) + strlen( $theme_base_path ),
-			// Remove '.php' suffix.
-			-4
-		);
-
-		// Is our candidate block template's slug identical to our PHP fallback template's?
-		if (
-			count( $templates ) &&
-			$fallback_template_slug === $templates[0]->slug &&
-			'theme' === $templates[0]->source
-		) {
-			// Unfortunately, we cannot trust $templates[0]->theme, since it will always
-			// be set to the active theme's slug by _build_block_template_result_from_file(),
-			// even if the block template is really coming from the active theme's parent.
-			// (The reason for this is that we want it to be associated with the active theme
-			// -- not its parent -- once we edit it and store it to the DB as a wp_template CPT.)
-			// Instead, we use _get_block_template_file() to locate the block template file.
-			$template_file = _get_block_template_file( 'wp_template', $fallback_template_slug );
-			if ( $template_file && get_template() === $template_file['theme'] ) {
-				// The block template is part of the parent theme, so we
-				// have to give precedence to the child theme's PHP template.
-				array_shift( $templates );
-			}
-		}
-	}
-
-	return count( $templates ) ? $templates[0] : null;
+	return WP_Block_Template_Functions::resolve_block_template( $template_type, $template_hierarchy, $fallback_template );
 }
 
 /**
@@ -193,55 +126,7 @@ function get_the_block_template_html() {
  * @return string Modified markup with skip link when applicable.
  */
 function _block_template_add_skip_link( string $template_html ): string {
-	// Anonymous subclass of WP_HTML_Tag_Processor to access protected bookmark spans.
-	$processor = new class( $template_html ) extends WP_HTML_Tag_Processor {
-		/**
-		 * Inserts text before the current token.
-		 *
-		 * @param string $text Text to insert.
-		 */
-		public function insert_before( string $text ) {
-			$this->set_bookmark( 'here' );
-			$this->lexical_updates[] = new WP_HTML_Text_Replacement( $this->bookmarks['here']->start, 0, $text );
-		}
-	};
-
-	// Find and bookmark the first DIV.wp-site-blocks.
-	if (
-		! $processor->next_tag(
-			array(
-				'tag_name'   => 'DIV',
-				'class_name' => 'wp-site-blocks',
-			)
-		)
-	) {
-		return $template_html;
-	}
-	$processor->set_bookmark( 'skip_link_insertion_point' );
-
-	// Ensure the MAIN element has an ID.
-	if ( ! $processor->next_tag( 'MAIN' ) ) {
-		return $template_html;
-	}
-
-	$skip_link_target_id = $processor->get_attribute( 'id' );
-	if ( ! is_string( $skip_link_target_id ) || '' === $skip_link_target_id ) {
-		$skip_link_target_id = 'wp--skip-link--target';
-		$processor->set_attribute( 'id', $skip_link_target_id );
-	}
-
-	// Seek back to the bookmarked insertion point.
-	$processor->seek( 'skip_link_insertion_point' );
-
-	$skip_link = sprintf(
-		'<a class="skip-link screen-reader-text" id="wp-skip-link" href="%s">%s</a>',
-		esc_url( '#' . $skip_link_target_id ),
-		/* translators: Hidden accessibility text. */
-		esc_html__( 'Skip to content' )
-	);
-	$processor->insert_before( $skip_link );
-
-	return $processor->get_updated_html();
+	return WP_Block_Template_Functions::_block_template_add_skip_link( $template_html );
 }
 
 /**

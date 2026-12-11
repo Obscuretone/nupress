@@ -381,4 +381,158 @@ class WP_Shortcodes_Functions {
 
 		return $m[1] . $m[6];
 	}
+
+	/** @see add_shortcode() */
+	public static function add_shortcode( $tag, $callback ) {
+		global $shortcode_tags;
+
+		if ( '' === trim( $tag ) ) {
+			_doing_it_wrong(
+				'add_shortcode',
+				__( 'Invalid shortcode name: Empty name given.' ),
+				'4.4.0'
+			);
+			return;
+		}
+
+		if ( 0 !== preg_match( '@[<>&/\[\]\x00-\x20=]@', $tag ) ) {
+			_doing_it_wrong(
+				'add_shortcode',
+				sprintf(
+					/* translators: 1: Shortcode name, 2: Space-separated list of reserved characters. */
+					__( 'Invalid shortcode name: %1$s. Do not use spaces or reserved characters: %2$s' ),
+					$tag,
+					'& / < > [ ] ='
+				),
+				'4.4.0'
+			);
+			return;
+		}
+
+		$shortcode_tags[ $tag ] = $callback;
+	}
+
+	/** @see do_shortcode_tag() */
+	public static function do_shortcode_tag( $m ) {
+		global $shortcode_tags;
+
+		// Allow [[foo]] syntax for escaping a tag.
+		if ( '[' === $m[1] && ']' === $m[6] ) {
+			return substr( $m[0], 1, -1 );
+		}
+
+		$tag  = $m[2];
+		$attr = shortcode_parse_atts( $m[3] );
+
+		if ( ! is_callable( $shortcode_tags[ $tag ] ) ) {
+			_doing_it_wrong(
+				'do_shortcode_tag',
+				/* translators: %s: Shortcode tag. */
+				sprintf( __( 'Attempting to parse a shortcode without a valid callback: %s' ), $tag ),
+				'4.3.0'
+			);
+			return $m[0];
+		}
+
+		/**
+		 * Filters whether to call a shortcode callback.
+		 *
+		 * Returning a non-false value from filter will short-circuit the
+		 * shortcode generation process, returning that value instead.
+		 *
+		 * @since 4.7.0
+		 * @since 6.5.0 The `$attr` parameter is always an array.
+		 *
+		 * @param false|string $output Short-circuit return value. Either false or the value to replace the shortcode with.
+		 * @param string       $tag    Shortcode name.
+		 * @param array        $attr   Shortcode attributes array, can be empty if the original arguments string cannot be parsed.
+		 * @param array        $m      Regular expression match array.
+		 */
+		$return = apply_filters( 'pre_do_shortcode_tag', false, $tag, $attr, $m );
+		if ( false !== $return ) {
+			return $return;
+		}
+
+		$content = $m[5] ?? null;
+
+		$output = $m[1] . call_user_func( $shortcode_tags[ $tag ], $attr, $content, $tag ) . $m[6];
+
+		/**
+		 * Filters the output created by a shortcode callback.
+		 *
+		 * @since 4.7.0
+		 * @since 6.5.0 The `$attr` parameter is always an array.
+		 *
+		 * @param string $output Shortcode output.
+		 * @param string $tag    Shortcode name.
+		 * @param array  $attr   Shortcode attributes array, can be empty if the original arguments string cannot be parsed.
+		 * @param array  $m      Regular expression match array.
+		 */
+		return apply_filters( 'do_shortcode_tag', $output, $tag, $attr, $m );
+	}
+
+	/** @see shortcode_parse_atts() */
+	public static function shortcode_parse_atts( $text ) {
+		// Decodes like stripcslashes(), except that a hex or octal escape that decodes
+		// to `<`, `>`, `"` or `'` produces `&lt;`, `&gt;`, `&quot;` or `&#039;`.
+		$decode = static function ( $value ) {
+			if ( ! str_contains( $value, '\\' ) ) {
+				return $value;
+			}
+
+			return preg_replace_callback(
+				'/\\\\(?:x[0-9A-Fa-f]{1,2}|[0-7]{1,3}|.)/s',
+				static function ( $matches ) {
+					$decoded = stripcslashes( $matches[0] );
+
+					// A two-byte escape cannot decode to a structural character that the raw value lacks.
+					if ( 2 === strlen( $matches[0] ) ) {
+						return $decoded;
+					}
+
+					$structural = array(
+						'<' => '&lt;',
+						'>' => '&gt;',
+						'"' => '&quot;',
+						"'" => '&#039;',
+					);
+
+					return $structural[ $decoded ] ?? $decoded;
+				},
+				$value
+			);
+		};
+
+		$atts    = array();
+		$pattern = get_shortcode_atts_regex();
+		$text    = preg_replace( "/[\x{00a0}\x{200b}]+/u", ' ', $text );
+		if ( preg_match_all( $pattern, $text, $match, PREG_SET_ORDER ) ) {
+			foreach ( $match as $m ) {
+				if ( ! empty( $m[1] ) ) {
+					$atts[ strtolower( $m[1] ) ] = $decode( $m[2] );
+				} elseif ( ! empty( $m[3] ) ) {
+					$atts[ strtolower( $m[3] ) ] = $decode( $m[4] );
+				} elseif ( ! empty( $m[5] ) ) {
+					$atts[ strtolower( $m[5] ) ] = $decode( $m[6] );
+				} elseif ( isset( $m[7] ) && strlen( $m[7] ) ) {
+					$atts[] = $decode( $m[7] );
+				} elseif ( isset( $m[8] ) && strlen( $m[8] ) ) {
+					$atts[] = $decode( $m[8] );
+				} elseif ( isset( $m[9] ) ) {
+					$atts[] = $decode( $m[9] );
+				}
+			}
+
+			// Reject any unclosed HTML elements.
+			foreach ( $atts as &$value ) {
+				if ( str_contains( $value, '<' ) ) {
+					if ( 1 !== preg_match( '/^[^<]*+(?:<[^>]*+>[^<]*+)*+$/', $value ) ) {
+						$value = '';
+					}
+				}
+			}
+		}
+
+		return $atts;
+	}
 }

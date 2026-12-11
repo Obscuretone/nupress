@@ -2208,4 +2208,666 @@ class WP_REST_Api_Functions {
 		 */
 		return (bool) apply_filters( 'wp_is_rest_endpoint', $is_rest_endpoint );
 	}
+
+	/** @see register_rest_route() */
+	public static function register_rest_route( $route_namespace, $route, $args = array(), $override = false ) {
+		if ( empty( $route_namespace ) ) {
+			/*
+			 * Non-namespaced routes are not allowed, with the exception of the main
+			 * and namespace indexes. If you really need to register a
+			 * non-namespaced route, call `WP_REST_Server::register_route` directly.
+			 */
+			_doing_it_wrong(
+				'register_rest_route',
+				sprintf(
+					/* translators: 1: string value of the namespace, 2: string value of the route. */
+					__( 'Routes must be namespaced with plugin or theme name and version. Instead there seems to be an empty namespace \'%1$s\' for route \'%2$s\'.' ),
+					'<code>' . $route_namespace . '</code>',
+					'<code>' . $route . '</code>'
+				),
+				'4.4.0'
+			);
+			return false;
+		} elseif ( empty( $route ) ) {
+			_doing_it_wrong(
+				'register_rest_route',
+				sprintf(
+					/* translators: 1: string value of the namespace, 2: string value of the route. */
+					__( 'Route must be specified. Instead within the namespace \'%1$s\', there seems to be an empty route \'%2$s\'.' ),
+					'<code>' . $route_namespace . '</code>',
+					'<code>' . $route . '</code>'
+				),
+				'4.4.0'
+			);
+			return false;
+		}
+
+		$clean_namespace = trim( $route_namespace, '/' );
+
+		if ( $clean_namespace !== $route_namespace ) {
+			_doing_it_wrong(
+				'register_rest_route',
+				sprintf(
+					/* translators: 1: string value of the namespace, 2: string value of the route. */
+					__( 'Namespace must not start or end with a slash. Instead namespace \'%1$s\' for route \'%2$s\' seems to contain a slash.' ),
+					'<code>' . $route_namespace . '</code>',
+					'<code>' . $route . '</code>'
+				),
+				'5.4.2'
+			);
+		}
+
+		if ( ! did_action( 'rest_api_init' ) ) {
+			_doing_it_wrong(
+				'register_rest_route',
+				sprintf(
+					/* translators: 1: rest_api_init, 2: string value of the route, 3: string value of the namespace. */
+					__( 'REST API routes must be registered on the %1$s action. Instead route \'%2$s\' with namespace \'%3$s\' was not registered on this action.' ),
+					'<code>rest_api_init</code>',
+					'<code>' . $route . '</code>',
+					'<code>' . $route_namespace . '</code>'
+				),
+				'5.1.0'
+			);
+		}
+
+		if ( isset( $args['args'] ) ) {
+			$common_args = $args['args'];
+			unset( $args['args'] );
+		} else {
+			$common_args = array();
+		}
+
+		if ( isset( $args['callback'] ) ) {
+			// Upgrade a single set to multiple.
+			$args = array( $args );
+		}
+
+		$defaults = array(
+			'methods'  => 'GET',
+			'callback' => null,
+			'args'     => array(),
+		);
+
+		foreach ( $args as $key => &$arg_group ) {
+			if ( ! is_numeric( $key ) ) {
+				// Route option, skip here.
+				continue;
+			}
+
+			$arg_group         = array_merge( $defaults, $arg_group );
+			$arg_group['args'] = array_merge( $common_args, $arg_group['args'] );
+
+			if ( ! isset( $arg_group['permission_callback'] ) ) {
+				_doing_it_wrong(
+					'register_rest_route',
+					sprintf(
+						/* translators: 1: The REST API route being registered, 2: The argument name, 3: The suggested function name. */
+						__( 'The REST API route definition for %1$s is missing the required %2$s argument. For REST API routes that are intended to be public, use %3$s as the permission callback.' ),
+						'<code>' . $clean_namespace . '/' . trim( $route, '/' ) . '</code>',
+						'<code>permission_callback</code>',
+						'<code>__return_true</code>'
+					),
+					'5.5.0'
+				);
+			}
+
+			foreach ( $arg_group['args'] as $arg ) {
+				if ( ! is_array( $arg ) ) {
+					_doing_it_wrong(
+						'register_rest_route',
+						sprintf(
+							/* translators: 1: $args, 2: The REST API route being registered. */
+							__( 'REST API %1$s should be an array of arrays. Non-array value detected for %2$s.' ),
+							'<code>$args</code>',
+							'<code>' . $clean_namespace . '/' . trim( $route, '/' ) . '</code>'
+						),
+						'6.1.0'
+					);
+					break; // Leave the foreach loop once a non-array argument was found.
+				}
+			}
+		}
+
+		$full_route = '/' . $clean_namespace . '/' . trim( $route, '/' );
+		rest_get_server()->register_route( $clean_namespace, $full_route, $args, $override );
+		return true;
+	}
+
+	/** @see rest_send_cors_headers() */
+	public static function rest_send_cors_headers( $value, $result = null, $request = null, $server = null ) {
+		$origin = get_http_origin();
+
+		if ( $origin ) {
+			// Requests from file:// and data: URLs send "Origin: null".
+			if ( 'null' !== $origin ) {
+				$origin = sanitize_url( $origin );
+			}
+
+			/*
+			 * Send through the server when serving a REST request. A direct call without one
+			 * sends the headers itself, so that it does not set up the REST server.
+			 */
+			if ( ! $server instanceof WP_REST_Server ) {
+				$server = null;
+			}
+			$send_header = static function ( string $key, string $header_value ) use ( $server ): void {
+				if ( $server ) {
+					$server->send_header( $key, $header_value );
+				} elseif ( ! headers_sent() ) {
+					header( "{$key}: {$header_value}" );
+				}
+			};
+
+			$send_header( 'Access-Control-Allow-Origin', $origin );
+
+			/*
+			 * The response's own headers have already been sent, and header() replaces them,
+			 * so seed the list from any value the response set rather than discarding it.
+			 */
+			$response_headers = ( $result instanceof WP_HTTP_Response ) ? $result->get_headers() : array();
+			$response_headers = array_change_key_case( $response_headers );
+
+			/**
+			 * Parses a list of methods, keeping only syntactically valid method tokens (RFC 9110, section 9.1).
+			 *
+			 * @phpstan-var Closure(mixed): list<non-empty-string> $parse_methods
+			 */
+			$parse_methods = static function ( $methods ): array {
+				if ( is_array( $methods ) ) {
+					// Join the entries so that each one is split like a string value, as in array( 'GET, POST' ).
+					$methods = implode( ',', array_filter( $methods, 'is_string' ) );
+				} elseif ( ! is_string( $methods ) ) {
+					return array();
+				}
+				$methods = preg_grep( '/^[!#$%&\'*+.^_`|~0-9A-Za-z-]+$/D', array_unique( wp_parse_list( $methods ) ) );
+				return is_array( $methods ) ? array_values( $methods ) : array();
+			};
+
+			// Fall back to the default list when the response names no valid methods.
+			$allow_methods = $parse_methods( $response_headers['access-control-allow-methods'] ?? null );
+			if ( empty( $allow_methods ) ) {
+				$allow_methods = array( 'OPTIONS', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE' );
+			}
+
+			/**
+			 * Filters the list of HTTP methods advertised to REST API CORS requests.
+			 *
+			 * The allowed methods are passed to the browser to specify which methods
+			 * may be used in a cross-origin request to the REST API. The list is a
+			 * fixed default and is not derived from the registered routes, so a site
+			 * serving routes that accept other methods can advertise them here.
+			 *
+			 * If the response already set its own `Access-Control-Allow-Methods` header
+			 * naming valid methods, `$allow_methods` is those methods instead of the default list.
+			 * Entries that are not valid method tokens are dropped, and an empty list
+			 * omits the header. A value that is neither an array nor a string is ignored.
+			 *
+			 * @since 7.2.0
+			 *
+			 * @param string[]             $allow_methods The list of HTTP methods to allow.
+			 * @param WP_REST_Request|null $request       The request in context, if available.
+			 */
+			$filtered_methods = apply_filters( 'rest_allowed_cors_methods', $allow_methods, $request instanceof WP_REST_Request ? $request : null );
+
+			// Keep the unfiltered list for a callback that does not return one, rather than omitting the header.
+			if ( is_array( $filtered_methods ) || is_string( $filtered_methods ) ) {
+				$allow_methods = $parse_methods( $filtered_methods );
+			}
+
+			if ( ! empty( $allow_methods ) ) {
+				$send_header( 'Access-Control-Allow-Methods', implode( ', ', $allow_methods ) );
+			} elseif ( $server ) {
+				// Remove a value the response already sent.
+				$server->remove_header( 'Access-Control-Allow-Methods' );
+			} elseif ( ! headers_sent() ) {
+				header_remove( 'Access-Control-Allow-Methods' );
+			}
+
+			$send_header( 'Access-Control-Allow-Credentials', 'true' );
+
+			// WP_REST_Server::send_header() replaces a header, and Vary must be appended to.
+			if ( ! headers_sent() ) {
+				header( 'Vary: Origin', false );
+			}
+		} elseif ( ! headers_sent() && 'GET' === $_SERVER['REQUEST_METHOD'] && ! is_user_logged_in() ) {
+			header( 'Vary: Origin', false );
+		}
+
+		return $value;
+	}
+
+	/** @see rest_is_integer() */
+	public static function rest_is_integer( $maybe_integer ): bool {
+		if ( is_int( $maybe_integer ) ) {
+			return true;
+		}
+
+		// A canonical integer string of any magnitude — verified without float conversion.
+		if ( is_string( $maybe_integer ) && preg_match( '/^\s*[+-]?[0-9]+\s*$/', $maybe_integer ) ) {
+			return true;
+		}
+
+		// Decimal and scientific-notation strings (and floats) keep their historical behavior.
+		if ( ! is_numeric( $maybe_integer ) ) {
+			return false;
+		}
+		$float_value = (float) $maybe_integer;
+
+		/*
+		 * The strict equality here is not the unreliable "are two computed floats equal" comparison
+		 * (e.g. 0.1 + 0.2 === 0.3, which is false). It compares a float to its own floor() to ask
+		 * "does this float have a fractional part?". A float is whole exactly when it equals its floor,
+		 * so the comparison is exact and safe regardless of floating-point representation error.
+		 */
+		return floor( $float_value ) === $float_value;
+	}
+
+	/** @see rest_handle_multi_type_schema() */
+	public static function rest_handle_multi_type_schema( $value, $args, $param = '' ) {
+		$allowed_types = array( 'array', 'object', 'string', 'number', 'integer', 'boolean', 'null' );
+		$invalid_types = array_diff( $args['type'], $allowed_types );
+
+		if ( $invalid_types ) {
+			_doing_it_wrong(
+				'rest_handle_multi_type_schema',
+				/* translators: 1: Parameter, 2: List of allowed types. */
+				wp_sprintf( __( 'The "type" schema keyword for %1$s can only contain the built-in types: %2$l.' ), $param, $allowed_types ),
+				'5.5.0'
+			);
+		}
+
+		$best_type = rest_get_best_type_for_value( $value, $args['type'] );
+
+		if ( ! $best_type ) {
+			if ( ! $invalid_types ) {
+				return '';
+			}
+
+			// Backward compatibility for previous behavior which allowed the value if there was an invalid type used.
+			$best_type = reset( $invalid_types );
+		}
+
+		return $best_type;
+	}
+
+	/** @see rest_stabilize_value() */
+	public static function rest_stabilize_value( $value ) {
+		if ( is_scalar( $value ) || is_null( $value ) ) {
+			return $value;
+		}
+
+		if ( is_object( $value ) ) {
+			_doing_it_wrong( 'rest_stabilize_value', __( 'Cannot stabilize objects. Convert the object to an array first.' ), '5.5.0' );
+
+			return $value;
+		}
+
+		ksort( $value );
+
+		foreach ( $value as $k => $v ) {
+			$value[ $k ] = rest_stabilize_value( $v );
+		}
+
+		return $value;
+	}
+
+	/** @see rest_are_values_equal() */
+	public static function rest_are_values_equal( $value1, $value2 ) {
+		if ( is_array( $value1 ) && is_array( $value2 ) ) {
+			if ( count( $value1 ) !== count( $value2 ) ) {
+				return false;
+			}
+
+			return array_all(
+				$value1,
+				fn( $value, $index ) => array_key_exists( $index, $value2 ) && rest_are_values_equal( $value, $value2[ $index ] )
+			);
+		}
+
+		if ( is_int( $value1 ) && is_float( $value2 )
+			|| is_float( $value1 ) && is_int( $value2 )
+		) {
+			return (float) $value1 === (float) $value2;
+		}
+
+		return $value1 === $value2;
+	}
+
+	/** @see rest_validate_value_from_schema() */
+	public static function rest_validate_value_from_schema( $value, $args, $param = '' ) {
+		if ( isset( $args['anyOf'] ) ) {
+			$matching_schema = rest_find_any_matching_schema( $value, $args, $param );
+			if ( is_wp_error( $matching_schema ) ) {
+				return $matching_schema;
+			}
+
+			if ( ! isset( $args['type'] ) && isset( $matching_schema['type'] ) ) {
+				$args['type'] = $matching_schema['type'];
+			}
+		}
+
+		if ( isset( $args['oneOf'] ) ) {
+			$matching_schema = rest_find_one_matching_schema( $value, $args, $param );
+			if ( is_wp_error( $matching_schema ) ) {
+				return $matching_schema;
+			}
+
+			if ( ! isset( $args['type'] ) && isset( $matching_schema['type'] ) ) {
+				$args['type'] = $matching_schema['type'];
+			}
+		}
+
+		$allowed_types = array( 'array', 'object', 'string', 'number', 'integer', 'boolean', 'null' );
+
+		if ( ! isset( $args['type'] ) ) {
+			/* translators: %s: Parameter. */
+			_doing_it_wrong( 'rest_validate_value_from_schema', sprintf( __( 'The "type" schema keyword for %s is required.' ), $param ), '5.5.0' );
+		}
+
+		if ( is_array( $args['type'] ) ) {
+			$best_type = rest_handle_multi_type_schema( $value, $args, $param );
+
+			if ( ! $best_type ) {
+				return new WP_Error(
+					'rest_invalid_type',
+					/* translators: 1: Parameter, 2: List of types. */
+					sprintf( __( '%1$s is not of type %2$s.' ), $param, implode( ',', $args['type'] ) ),
+					array( 'param' => $param )
+				);
+			}
+
+			$args['type'] = $best_type;
+		}
+
+		if ( ! in_array( $args['type'], $allowed_types, true ) ) {
+			_doing_it_wrong(
+				'rest_validate_value_from_schema',
+				/* translators: 1: Parameter, 2: The list of allowed types. */
+				wp_sprintf( __( 'The "type" schema keyword for %1$s can only be one of the built-in types: %2$l.' ), $param, $allowed_types ),
+				'5.5.0'
+			);
+		}
+
+		switch ( $args['type'] ) {
+			case 'null':
+				$is_valid = rest_validate_null_value_from_schema( $value, $param );
+				break;
+			case 'boolean':
+				$is_valid = rest_validate_boolean_value_from_schema( $value, $param );
+				break;
+			case 'object':
+				$is_valid = rest_validate_object_value_from_schema( $value, $args, $param );
+				break;
+			case 'array':
+				$is_valid = rest_validate_array_value_from_schema( $value, $args, $param );
+				break;
+			case 'number':
+				$is_valid = rest_validate_number_value_from_schema( $value, $args, $param );
+				break;
+			case 'string':
+				$is_valid = rest_validate_string_value_from_schema( $value, $args, $param );
+				break;
+			case 'integer':
+				$is_valid = rest_validate_integer_value_from_schema( $value, $args, $param );
+				break;
+			default:
+				$is_valid = true;
+				break;
+		}
+
+		if ( is_wp_error( $is_valid ) ) {
+			return $is_valid;
+		}
+
+		if ( ! empty( $args['enum'] ) ) {
+			$enum_contains_value = rest_validate_enum( $value, $args, $param );
+			if ( is_wp_error( $enum_contains_value ) ) {
+				return $enum_contains_value;
+			}
+		}
+
+		/*
+		 * The "format" keyword should only be applied to strings. However, for backward compatibility,
+		 * we allow the "format" keyword if the type keyword was not specified, or was set to an invalid value.
+		 */
+		if ( isset( $args['format'] )
+			&& ( ! isset( $args['type'] ) || 'string' === $args['type'] || ! in_array( $args['type'], $allowed_types, true ) )
+		) {
+			switch ( $args['format'] ) {
+				case 'hex-color':
+					if ( ! rest_parse_hex_color( $value ) ) {
+						return new WP_Error( 'rest_invalid_hex_color', __( 'Invalid hex color.' ) );
+					}
+					break;
+
+				case 'date-time':
+					if ( false === rest_parse_date( $value ) ) {
+						return new WP_Error( 'rest_invalid_date', __( 'Invalid date.' ) );
+					}
+					break;
+
+				case 'email':
+					if ( ! is_email( $value ) ) {
+						return new WP_Error( 'rest_invalid_email', __( 'Invalid email address.' ) );
+					}
+					break;
+				case 'ip':
+					if ( ! rest_is_ip_address( $value ) ) {
+						/* translators: %s: IP address. */
+						return new WP_Error( 'rest_invalid_ip', sprintf( __( '%s is not a valid IP address.' ), $param ) );
+					}
+					break;
+				case 'uuid':
+					if ( ! wp_is_uuid( $value ) ) {
+						/* translators: %s: The name of a JSON field expecting a valid UUID. */
+						return new WP_Error( 'rest_invalid_uuid', sprintf( __( '%s is not a valid UUID.' ), $param ) );
+					}
+					break;
+			}
+		}
+
+		return true;
+	}
+
+	/** @see rest_sanitize_value_from_schema() */
+	public static function rest_sanitize_value_from_schema( $value, $args, $param = '' ) {
+		if ( isset( $args['anyOf'] ) ) {
+			$matching_schema = rest_find_any_matching_schema( $value, $args, $param );
+			if ( is_wp_error( $matching_schema ) ) {
+				return $matching_schema;
+			}
+
+			if ( ! isset( $args['type'] ) ) {
+				$args['type'] = $matching_schema['type'];
+			}
+
+			$value = rest_sanitize_value_from_schema( $value, $matching_schema, $param );
+		}
+
+		if ( isset( $args['oneOf'] ) ) {
+			$matching_schema = rest_find_one_matching_schema( $value, $args, $param );
+			if ( is_wp_error( $matching_schema ) ) {
+				return $matching_schema;
+			}
+
+			if ( ! isset( $args['type'] ) ) {
+				$args['type'] = $matching_schema['type'];
+			}
+
+			$value = rest_sanitize_value_from_schema( $value, $matching_schema, $param );
+		}
+
+		$allowed_types = array( 'array', 'object', 'string', 'number', 'integer', 'boolean', 'null' );
+
+		if ( ! isset( $args['type'] ) ) {
+			/* translators: %s: Parameter. */
+			_doing_it_wrong( 'rest_sanitize_value_from_schema', sprintf( __( 'The "type" schema keyword for %s is required.' ), $param ), '5.5.0' );
+		}
+
+		if ( is_array( $args['type'] ) ) {
+			$best_type = rest_handle_multi_type_schema( $value, $args, $param );
+
+			if ( ! $best_type ) {
+				return null;
+			}
+
+			$args['type'] = $best_type;
+		}
+
+		if ( ! in_array( $args['type'], $allowed_types, true ) ) {
+			_doing_it_wrong(
+				'rest_sanitize_value_from_schema',
+				/* translators: 1: Parameter, 2: The list of allowed types. */
+				wp_sprintf( __( 'The "type" schema keyword for %1$s can only be one of the built-in types: %2$l.' ), $param, $allowed_types ),
+				'5.5.0'
+			);
+		}
+
+		if ( 'array' === $args['type'] ) {
+			$value = rest_sanitize_array( $value );
+
+			if ( ! empty( $args['items'] ) ) {
+				foreach ( $value as $index => $v ) {
+					$value[ $index ] = rest_sanitize_value_from_schema( $v, $args['items'], $param . '[' . $index . ']' );
+				}
+			}
+
+			if ( ! empty( $args['uniqueItems'] ) && ! rest_validate_array_contains_unique_items( $value ) ) {
+				/* translators: %s: Parameter. */
+				return new WP_Error( 'rest_duplicate_items', sprintf( __( '%s has duplicate items.' ), $param ) );
+			}
+
+			return $value;
+		}
+
+		if ( 'object' === $args['type'] ) {
+			$value = rest_sanitize_object( $value );
+
+			foreach ( $value as $property => $v ) {
+				if ( isset( $args['properties'][ $property ] ) ) {
+					$value[ $property ] = rest_sanitize_value_from_schema( $v, $args['properties'][ $property ], $param . '[' . $property . ']' );
+					continue;
+				}
+
+				$pattern_property_schema = rest_find_matching_pattern_property_schema( $property, $args );
+				if ( null !== $pattern_property_schema ) {
+					$value[ $property ] = rest_sanitize_value_from_schema( $v, $pattern_property_schema, $param . '[' . $property . ']' );
+					continue;
+				}
+
+				if ( isset( $args['additionalProperties'] ) ) {
+					if ( false === $args['additionalProperties'] ) {
+						unset( $value[ $property ] );
+					} elseif ( is_array( $args['additionalProperties'] ) ) {
+						$value[ $property ] = rest_sanitize_value_from_schema( $v, $args['additionalProperties'], $param . '[' . $property . ']' );
+					}
+				}
+			}
+
+			return $value;
+		}
+
+		if ( 'null' === $args['type'] ) {
+			return null;
+		}
+
+		if ( 'integer' === $args['type'] ) {
+			return (int) $value;
+		}
+
+		if ( 'number' === $args['type'] ) {
+			return (float) $value;
+		}
+
+		if ( 'boolean' === $args['type'] ) {
+			return rest_sanitize_boolean( $value );
+		}
+
+		// This behavior matches rest_validate_value_from_schema().
+		if ( isset( $args['format'] )
+			&& ( ! isset( $args['type'] ) || 'string' === $args['type'] || ! in_array( $args['type'], $allowed_types, true ) )
+		) {
+			switch ( $args['format'] ) {
+				case 'hex-color':
+					return (string) sanitize_hex_color( $value );
+
+				case 'date-time':
+					return sanitize_text_field( $value );
+
+				case 'email':
+					// sanitize_email() validates, which would be unexpected.
+					return sanitize_text_field( $value );
+
+				case 'uri':
+					return sanitize_url( $value );
+
+				case 'ip':
+					return sanitize_text_field( $value );
+
+				case 'uuid':
+					return sanitize_text_field( $value );
+
+				case 'text-field':
+					return sanitize_text_field( $value );
+
+				case 'textarea-field':
+					return sanitize_textarea_field( $value );
+			}
+		}
+
+		if ( 'string' === $args['type'] ) {
+			return (string) $value;
+		}
+
+		return $value;
+	}
+
+	/** @see rest_convert_error_to_response() */
+	public static function rest_convert_error_to_response( $error ) {
+		$status = array_reduce(
+			$error->get_all_error_data(),
+			/**
+			 * @param int   $status     Status.
+			 * @param mixed $error_data Error data.
+			 */
+			static function ( int $status, $error_data ): int {
+				if ( is_array( $error_data ) && isset( $error_data['status'] ) && is_numeric( $error_data['status'] ) ) {
+					$status = (int) $error_data['status'];
+				}
+				return $status;
+			},
+			500
+		);
+
+		$errors = array();
+
+		foreach ( (array) $error->errors as $code => $messages ) {
+			$all_data  = $error->get_all_error_data( $code );
+			$last_data = array_pop( $all_data );
+
+			foreach ( (array) $messages as $message ) {
+				$formatted = array(
+					'code'    => $code,
+					'message' => $message,
+					'data'    => $last_data,
+				);
+
+				if ( $all_data ) {
+					$formatted['additional_data'] = $all_data;
+				}
+
+				$errors[] = $formatted;
+			}
+		}
+
+		$data = $errors[0];
+		if ( count( $errors ) > 1 ) {
+			// Remove the primary error.
+			array_shift( $errors );
+			$data['additional_errors'] = $errors;
+		}
+
+		return new WP_REST_Response( $data, $status );
+	}
 }

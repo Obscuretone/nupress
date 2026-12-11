@@ -892,4 +892,15 @@ class WP_MS_Site_Functions {
 	public static function wp_cache_set_sites_last_changed() {
 		wp_cache_set_last_changed( 'sites' );
 	}
+
+	/** @see wp_check_site_meta_support_prefilter() */
+	public static function wp_check_site_meta_support_prefilter( $check ) {
+		if ( ! is_site_meta_supported() ) {
+			/* translators: %s: Database table name. */
+			_doing_it_wrong( 'wp_check_site_meta_support_prefilter', sprintf( __( 'The %s table is not installed. Please run the network database upgrade.' ), $GLOBALS['wpdb']->blogmeta ), '5.1.0' );
+			return false;
+		}
+
+		return $check;
+	}
 }

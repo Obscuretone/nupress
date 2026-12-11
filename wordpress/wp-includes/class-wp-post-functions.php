@@ -5338,4 +5338,1301 @@ class WP_Post_Functions {
 			)
 		);
 	}
+
+	/** @see register_post_type() */
+	public static function register_post_type( $post_type, $args = array() ) {
+		global $wp_post_types;
+
+		if ( ! is_array( $wp_post_types ) ) {
+			$wp_post_types = array();
+		}
+
+		// Sanitize post type name.
+		$post_type = sanitize_key( $post_type );
+
+		if ( empty( $post_type ) || strlen( $post_type ) > 20 ) {
+			_doing_it_wrong( 'register_post_type', __( 'Post type names must be between 1 and 20 characters in length.' ), '4.2.0' );
+			return new WP_Error( 'post_type_length_invalid', __( 'Post type names must be between 1 and 20 characters in length.' ) );
+		}
+
+		$post_type_object = new WP_Post_Type( $post_type, $args );
+		$post_type_object->add_supports();
+		$post_type_object->add_rewrite_rules();
+		$post_type_object->register_meta_boxes();
+
+		$wp_post_types[ $post_type ] = $post_type_object;
+
+		$post_type_object->add_hooks();
+		$post_type_object->register_taxonomies();
+
+		/**
+		 * Fires after a post type is registered.
+		 *
+		 * @since 3.3.0
+		 * @since 4.6.0 Converted the `$post_type` parameter to accept a WP_Post_Type object.
+		 *
+		 * @param string       $post_type        Post type.
+		 * @param WP_Post_Type $post_type_object Arguments used to register the post type.
+		 */
+		do_action( 'registered_post_type', $post_type, $post_type_object );
+
+		/**
+		 * Fires after a specific post type is registered.
+		 *
+		 * The dynamic portion of the filter name, `$post_type`, refers to the post type key.
+		 *
+		 * Possible hook names include:
+		 *
+		 *  - `registered_post_type_post`
+		 *  - `registered_post_type_page`
+		 *
+		 * @since 6.0.0
+		 *
+		 * @param string       $post_type        Post type.
+		 * @param WP_Post_Type $post_type_object Arguments used to register the post type.
+		 */
+		do_action( "registered_post_type_{$post_type}", $post_type, $post_type_object );
+
+		return $post_type_object;
+	}
+
+	/** @see _post_type_meta_capabilities() */
+	public static function _post_type_meta_capabilities( $capabilities = array() ): void {
+		global $post_type_meta_caps;
+
+		foreach ( $capabilities as $core => $custom ) {
+			if ( in_array( $core, array( 'read_post', 'delete_post', 'edit_post' ), true ) ) {
+				$post_type_meta_caps[ $custom ] = $core;
+			}
+		}
+	}
+
+	/** @see add_post_type_support() */
+	public static function add_post_type_support( $post_type, $feature, ...$args ) {
+		global $_wp_post_type_features;
+
+		$features = (array) $feature;
+		foreach ( $features as $feature ) {
+			if ( $args ) {
+				$_wp_post_type_features[ $post_type ][ $feature ] = $args;
+			} else {
+				$_wp_post_type_features[ $post_type ][ $feature ] = true;
+			}
+		}
+	}
+
+	/** @see wp_delete_post() */
+	public static function wp_delete_post( $post_id = 0, $force_delete = false ) {
+		global $wpdb;
+
+		$post_id = (int) $post_id;
+		if ( $post_id <= 0 ) {
+			_doing_it_wrong( 'wp_delete_post', __( 'The post ID must be greater than 0.' ), '6.9.0' );
+			return false;
+		}
+
+		$post = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->posts WHERE ID = %d", $post_id ) );
+
+		if ( ! $post ) {
+			return $post;
+		}
+
+		$post = get_post( $post );
+
+		if ( ! $force_delete
+			&& ( 'post' === $post->post_type || 'page' === $post->post_type )
+			&& 'trash' !== get_post_status( $post_id ) && EMPTY_TRASH_DAYS
+		) {
+			return wp_trash_post( $post_id );
+		}
+
+		if ( 'attachment' === $post->post_type ) {
+			return wp_delete_attachment( $post_id, $force_delete );
+		}
+
+		/**
+		 * Filters whether a post deletion should take place.
+		 *
+		 * @since 4.4.0
+		 *
+		 * @param WP_Post|false|null $check        Whether to go forward with deletion. Anything other than null will short-circuit deletion.
+		 * @param WP_Post            $post         Post object.
+		 * @param bool               $force_delete Whether to bypass the Trash.
+		 */
+		$check = apply_filters( 'pre_delete_post', null, $post, $force_delete );
+		if ( null !== $check ) {
+			return $check;
+		}
+
+		/**
+		 * Fires before a post is deleted, at the start of wp_delete_post().
+		 *
+		 * @since 3.2.0
+		 * @since 5.5.0 Added the `$post` parameter.
+		 *
+		 * @see wp_delete_post()
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 */
+		do_action( 'before_delete_post', $post_id, $post );
+
+		delete_post_meta( $post_id, '_wp_trash_meta_status' );
+		delete_post_meta( $post_id, '_wp_trash_meta_time' );
+
+		wp_delete_object_term_relationships( $post_id, get_object_taxonomies( $post->post_type ) );
+
+		$parent_data  = array( 'post_parent' => $post->post_parent );
+		$parent_where = array( 'post_parent' => $post_id );
+
+		if ( is_post_type_hierarchical( $post->post_type ) ) {
+			// Point children of this page to its parent, also clean the cache of affected children.
+			$children_query = $wpdb->prepare(
+				"SELECT * FROM $wpdb->posts WHERE post_parent = %d AND post_type = %s",
+				$post_id,
+				$post->post_type
+			);
+
+			$children = $wpdb->get_results( $children_query );
+
+			if ( $children ) {
+				$wpdb->update( $wpdb->posts, $parent_data, $parent_where + array( 'post_type' => $post->post_type ) );
+			}
+		}
+
+		// Do raw query. wp_get_post_revisions() is filtered.
+		$revision_ids = $wpdb->get_col(
+			$wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_parent = %d AND post_type = 'revision'", $post_id )
+		);
+
+		// Use wp_delete_post (via wp_delete_post_revision) again. Ensures any meta/misplaced data gets cleaned up.
+		foreach ( $revision_ids as $revision_id ) {
+			wp_delete_post_revision( $revision_id );
+		}
+
+		// Point all attachments to this post up one level.
+		$wpdb->update( $wpdb->posts, $parent_data, $parent_where + array( 'post_type' => 'attachment' ) );
+
+		wp_defer_comment_counting( true );
+
+		$comment_ids = $wpdb->get_col(
+			$wpdb->prepare( "SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d ORDER BY comment_ID DESC", $post_id )
+		);
+
+		foreach ( $comment_ids as $comment_id ) {
+			wp_delete_comment( $comment_id, true );
+		}
+
+		wp_defer_comment_counting( false );
+
+		$post_meta_ids = $wpdb->get_col(
+			$wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d ", $post_id )
+		);
+
+		foreach ( $post_meta_ids as $mid ) {
+			delete_metadata_by_mid( 'post', $mid );
+		}
+
+		/**
+		 * Fires immediately before a post is deleted from the database.
+		 *
+		 * The dynamic portion of the hook name, `$post->post_type`, refers to
+		 * the post type slug.
+		 *
+		 * @since 6.6.0
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 */
+		do_action( "delete_post_{$post->post_type}", $post_id, $post );
+
+		/**
+		 * Fires immediately before a post is deleted from the database.
+		 *
+		 * @since 1.2.0
+		 * @since 5.5.0 Added the `$post` parameter.
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 */
+		do_action( 'delete_post', $post_id, $post );
+
+		$result = $wpdb->delete( $wpdb->posts, array( 'ID' => $post_id ) );
+		if ( ! $result ) {
+			return false;
+		}
+
+		/**
+		 * Fires immediately after a post is deleted from the database.
+		 *
+		 * The dynamic portion of the hook name, `$post->post_type`, refers to
+		 * the post type slug.
+		 *
+		 * @since 6.6.0
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 */
+		do_action( "deleted_post_{$post->post_type}", $post_id, $post );
+
+		/**
+		 * Fires immediately after a post is deleted from the database.
+		 *
+		 * @since 2.2.0
+		 * @since 5.5.0 Added the `$post` parameter.
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 */
+		do_action( 'deleted_post', $post_id, $post );
+
+		clean_post_cache( $post );
+
+		if ( is_post_type_hierarchical( $post->post_type ) && $children ) {
+			foreach ( $children as $child ) {
+				clean_post_cache( $child );
+			}
+		}
+
+		wp_clear_scheduled_hook( 'publish_future_post', array( $post_id ) );
+
+		/**
+		 * Fires after a post is deleted, at the conclusion of wp_delete_post().
+		 *
+		 * @since 3.2.0
+		 * @since 5.5.0 Added the `$post` parameter.
+		 *
+		 * @see wp_delete_post()
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 */
+		do_action( 'after_delete_post', $post_id, $post );
+
+		return $post;
+	}
+
+	/** @see _reset_privacy_policy_page_for_post() */
+	public static function _reset_privacy_policy_page_for_post( int $post_id ): void {
+		if ( 'page' === get_post_type( $post_id ) && ( (int) get_option( 'wp_page_for_privacy_policy' ) === $post_id ) ) {
+			update_option( 'wp_page_for_privacy_policy', 0 );
+		}
+	}
+
+	/** @see wp_get_recent_posts() */
+	public static function wp_get_recent_posts( $args = array(), $output = ARRAY_A ) {
+
+		if ( is_numeric( $args ) ) {
+			_deprecated_argument( 'wp_get_recent_posts', '3.1.0', __( 'Passing an integer number of posts is deprecated. Pass an array of arguments instead.' ) );
+			$args = array( 'numberposts' => absint( $args ) );
+		}
+
+		// Set default arguments.
+		$defaults = array(
+			'numberposts'      => 10,
+			'offset'           => 0,
+			'category'         => 0,
+			'orderby'          => 'post_date',
+			'order'            => 'DESC',
+			'include'          => '',
+			'exclude'          => '',
+			'meta_key'         => '',
+			'meta_value'       => '',
+			'post_type'        => 'post',
+			'post_status'      => 'draft, publish, future, pending, private',
+			'suppress_filters' => true,
+		);
+
+		/** @var array{ fields: null, ... } $parsed_args */
+		$parsed_args = wp_parse_args( $args, $defaults );
+
+		$results = get_posts( $parsed_args );
+
+		// Backward compatibility. Prior to 3.1 expected posts to be returned in array.
+		if ( ARRAY_A === $output ) {
+			$posts = array();
+			foreach ( $results as $key => $result ) {
+				/** @var non-empty-array<string, mixed> $object_vars */
+				$object_vars   = get_object_vars( $result );
+				$posts[ $key ] = $object_vars;
+			}
+			return $posts;
+		}
+
+		return $results ? $results : false;
+	}
+
+	/** @see wp_insert_post() */
+	public static function wp_insert_post( $postarr, $wp_error = false, $fire_after_hooks = true ) {
+		global $wpdb;
+
+		// Capture original pre-sanitized array for passing into filters.
+		$unsanitized_postarr = $postarr;
+
+		$user_id = get_current_user_id();
+
+		$defaults = array(
+			'post_author'           => $user_id,
+			'post_content'          => '',
+			'post_content_filtered' => '',
+			'post_title'            => '',
+			'post_excerpt'          => '',
+			'post_status'           => 'draft',
+			'post_type'             => 'post',
+			'comment_status'        => '',
+			'ping_status'           => '',
+			'post_password'         => '',
+			'to_ping'               => '',
+			'pinged'                => '',
+			'post_parent'           => 0,
+			'menu_order'            => 0,
+			'guid'                  => '',
+			'import_id'             => 0,
+			'context'               => '',
+			'post_date'             => '',
+			'post_date_gmt'         => '',
+		);
+
+		$postarr = wp_parse_args( $postarr, $defaults );
+
+		unset( $postarr['filter'] );
+
+		$postarr = sanitize_post( $postarr, 'db' );
+
+		// Are we updating or creating?
+		$post_id = 0;
+		$update  = false;
+		$guid    = $postarr['guid'];
+
+		if ( ! empty( $postarr['ID'] ) ) {
+			$update = true;
+
+			// Get the post ID and GUID.
+			$post_id     = $postarr['ID'];
+			$post_before = get_post( $post_id );
+
+			if ( is_null( $post_before ) ) {
+				if ( $wp_error ) {
+					return new WP_Error( 'invalid_post', __( 'Invalid post ID.' ) );
+				}
+				return 0;
+			}
+
+			$guid            = get_post_field( 'guid', $post_id );
+			$previous_status = get_post_field( 'post_status', $post_id );
+		} else {
+			$previous_status = 'new';
+			$post_before     = null;
+		}
+
+		$post_type = empty( $postarr['post_type'] ) ? 'post' : $postarr['post_type'];
+
+		$post_title   = $postarr['post_title'];
+		$post_content = $postarr['post_content'];
+		$post_excerpt = $postarr['post_excerpt'];
+
+		if ( isset( $postarr['post_name'] ) ) {
+			$post_name = $postarr['post_name'];
+		} elseif ( $update ) {
+			// For an update, don't modify the post_name if it wasn't supplied as an argument.
+			$post_name = $post_before->post_name;
+		}
+
+		$maybe_empty = 'attachment' !== $post_type
+			&& ! $post_content && ! $post_title && ! $post_excerpt
+			&& post_type_supports( $post_type, 'editor' )
+			&& post_type_supports( $post_type, 'title' )
+			&& post_type_supports( $post_type, 'excerpt' );
+
+		/**
+		 * Filters whether the post should be considered "empty".
+		 *
+		 * The post is considered "empty" if both:
+		 * 1. The post type supports the title, editor, and excerpt fields
+		 * 2. The title, editor, and excerpt fields are all empty
+		 *
+		 * Returning a truthy value from the filter will effectively short-circuit
+		 * the new post being inserted and return 0. If $wp_error is true, a WP_Error
+		 * will be returned instead.
+		 *
+		 * @since 3.3.0
+		 *
+		 * @param bool  $maybe_empty Whether the post should be considered "empty".
+		 * @param array $postarr     Array of post data.
+		 */
+		if ( apply_filters( 'wp_insert_post_empty_content', $maybe_empty, $postarr ) ) {
+			if ( $wp_error ) {
+				return new WP_Error( 'empty_content', __( 'Content, title, and excerpt are empty.' ) );
+			} else {
+				return 0;
+			}
+		}
+
+		$post_status = empty( $postarr['post_status'] ) ? 'draft' : $postarr['post_status'];
+
+		if ( 'attachment' === $post_type && ! in_array( $post_status, array( 'inherit', 'private', 'trash', 'auto-draft' ), true ) ) {
+			$post_status = 'inherit';
+		}
+
+		if ( ! empty( $postarr['post_category'] ) ) {
+			// Filter out empty terms.
+			$post_category = array_filter( $postarr['post_category'] );
+		} elseif ( $update && ! isset( $postarr['post_category'] ) ) {
+			$post_category = $post_before->post_category;
+		}
+
+		// Make sure we set a valid category.
+		if ( empty( $post_category ) || 0 === count( $post_category ) || ! is_array( $post_category ) ) {
+			// 'post' requires at least one category.
+			if ( 'post' === $post_type && 'auto-draft' !== $post_status ) {
+				$post_category = array( get_option( 'default_category' ) );
+			} else {
+				$post_category = array();
+			}
+		}
+
+		/*
+		 * Don't allow contributors to set the post slug for pending review posts.
+		 *
+		 * For new posts check the primitive capability, for updates check the meta capability.
+		 */
+		if ( 'pending' === $post_status ) {
+			$post_type_object = get_post_type_object( $post_type );
+
+			if ( ! $update && $post_type_object && ! current_user_can( $post_type_object->cap->publish_posts ) ) {
+				$post_name = '';
+			} elseif ( $update && ! current_user_can( 'publish_post', $post_id ) ) {
+				$post_name = '';
+			}
+		}
+
+		/*
+		 * Create a valid post name. Drafts and pending posts are allowed to have
+		 * an empty post name.
+		 */
+		if ( empty( $post_name ) ) {
+			if ( ! in_array( $post_status, array( 'draft', 'pending', 'auto-draft' ), true ) ) {
+				$post_name = sanitize_title( $post_title );
+			} else {
+				$post_name = '';
+			}
+		} else {
+			// On updates, we need to check to see if it's using the old, fixed sanitization context.
+			$check_name = sanitize_title( $post_name, '', 'old-save' );
+
+			if ( $update
+				&& strtolower( urlencode( $post_name ) ) === $check_name
+				&& get_post_field( 'post_name', $post_id ) === $check_name
+			) {
+				$post_name = $check_name;
+			} else { // New post, or slug has changed.
+				$post_name = sanitize_title( $post_name );
+			}
+		}
+
+		/*
+		 * Resolve the post date from any provided post date or post date GMT strings;
+		 * if none are provided, the date will be set to now.
+		 */
+		$post_date = wp_resolve_post_date( $postarr['post_date'], $postarr['post_date_gmt'] );
+
+		if ( ! $post_date ) {
+			if ( $wp_error ) {
+				return new WP_Error( 'invalid_date', __( 'Invalid date.' ) );
+			} else {
+				return 0;
+			}
+		}
+
+		if ( empty( $postarr['post_date_gmt'] ) || '0000-00-00 00:00:00' === $postarr['post_date_gmt'] ) {
+			if ( ! in_array( $post_status, get_post_stati( array( 'date_floating' => true ) ), true ) ) {
+				$post_date_gmt = get_gmt_from_date( $post_date );
+			} else {
+				$post_date_gmt = '0000-00-00 00:00:00';
+			}
+		} else {
+			$post_date_gmt = $postarr['post_date_gmt'];
+		}
+
+		if ( $update || '0000-00-00 00:00:00' === $post_date ) {
+			$post_modified     = current_time( 'mysql' );
+			$post_modified_gmt = current_time( 'mysql', true );
+		} else {
+			$post_modified     = $post_date;
+			$post_modified_gmt = $post_date_gmt;
+		}
+
+		if ( 'attachment' !== $post_type ) {
+			$now = gmdate( 'Y-m-d H:i:s' );
+
+			if ( 'publish' === $post_status ) {
+				if ( strtotime( $post_date_gmt ) - strtotime( $now ) >= MINUTE_IN_SECONDS ) {
+					$post_status = 'future';
+				}
+			} elseif ( 'future' === $post_status ) {
+				if ( strtotime( $post_date_gmt ) - strtotime( $now ) < MINUTE_IN_SECONDS ) {
+					$post_status = 'publish';
+				}
+			}
+		}
+
+		// Comment status.
+		if ( empty( $postarr['comment_status'] ) ) {
+			if ( $update ) {
+				$comment_status = 'closed';
+			} else {
+				$comment_status = get_default_comment_status( $post_type );
+			}
+		} else {
+			$comment_status = $postarr['comment_status'];
+		}
+
+		// These variables are needed by compact() later.
+		$post_content_filtered = $postarr['post_content_filtered'];
+		$post_author           = $postarr['post_author'] ?? $user_id;
+		$ping_status           = empty( $postarr['ping_status'] ) ? get_default_comment_status( $post_type, 'pingback' ) : $postarr['ping_status'];
+		$to_ping               = isset( $postarr['to_ping'] ) ? sanitize_trackback_urls( $postarr['to_ping'] ) : '';
+		$pinged                = $postarr['pinged'] ?? '';
+		$import_id             = $postarr['import_id'] ?? 0;
+
+		/*
+		 * The 'wp_insert_post_parent' filter expects all variables to be present.
+		 * Previously, these variables would have already been extracted
+		 */
+		if ( isset( $postarr['menu_order'] ) ) {
+			$menu_order = (int) $postarr['menu_order'];
+		} else {
+			$menu_order = 0;
+		}
+
+		$post_password = $postarr['post_password'] ?? '';
+		if ( 'private' === $post_status ) {
+			$post_password = '';
+		}
+
+		if ( isset( $postarr['post_parent'] ) ) {
+			$post_parent = (int) $postarr['post_parent'];
+		} else {
+			$post_parent = 0;
+		}
+
+		$new_postarr = array_merge(
+			array(
+				'ID' => $post_id,
+			),
+			compact( array_diff( array_keys( $defaults ), array( 'context', 'filter' ) ) )
+		);
+
+		/**
+		 * Filters the post parent -- used to check for and prevent hierarchy loops.
+		 *
+		 * @since 3.1.0
+		 *
+		 * @param int   $post_parent Post parent ID.
+		 * @param int   $post_id     Post ID.
+		 * @param array $new_postarr Array of parsed post data.
+		 * @param array $postarr     Array of sanitized, but otherwise unmodified post data.
+		 */
+		$post_parent = apply_filters( 'wp_insert_post_parent', $post_parent, $post_id, $new_postarr, $postarr );
+
+		/*
+		 * If the post is being untrashed and it has a desired slug stored in post meta,
+		 * reassign it.
+		 */
+		if ( 'trash' === $previous_status && 'trash' !== $post_status ) {
+			$desired_post_slug = get_post_meta( $post_id, '_wp_desired_post_slug', true );
+
+			if ( $desired_post_slug ) {
+				delete_post_meta( $post_id, '_wp_desired_post_slug' );
+				$post_name = $desired_post_slug;
+			}
+		}
+
+		// If a trashed post has the desired slug, change it and let this post have it.
+		if ( 'trash' !== $post_status && $post_name ) {
+			/**
+			 * Filters whether or not to add a `__trashed` suffix to the name of trashed posts that match the name of the updated post.
+			 *
+			 * @since 5.4.0
+			 *
+			 * @param bool   $add_trashed_suffix Whether to attempt to add the suffix.
+			 * @param string $post_name          The name of the post being updated.
+			 * @param int    $post_id            Post ID.
+			 */
+			$add_trashed_suffix = apply_filters( 'add_trashed_suffix_to_trashed_posts', true, $post_name, $post_id );
+
+			if ( $add_trashed_suffix ) {
+				wp_add_trashed_suffix_to_post_name_for_trashed_posts( $post_name, $post_id );
+			}
+		}
+
+		// When trashing an existing post, change its slug to allow non-trashed posts to use it.
+		if ( 'trash' === $post_status && 'trash' !== $previous_status && 'new' !== $previous_status ) {
+			$post_name = wp_add_trashed_suffix_to_post_name_for_post( $post_id );
+		}
+
+		$post_name = wp_unique_post_slug( $post_name, $post_id, $post_status, $post_type, $post_parent );
+
+		// Don't unslash.
+		$post_mime_type = $postarr['post_mime_type'] ?? '';
+
+		// Expected_slashed (everything!).
+		$data = compact(
+			'post_author',
+			'post_date',
+			'post_date_gmt',
+			'post_content',
+			'post_content_filtered',
+			'post_title',
+			'post_excerpt',
+			'post_status',
+			'post_type',
+			'comment_status',
+			'ping_status',
+			'post_password',
+			'post_name',
+			'to_ping',
+			'pinged',
+			'post_modified',
+			'post_modified_gmt',
+			'post_parent',
+			'menu_order',
+			'post_mime_type',
+			'guid'
+		);
+
+		$emoji_fields = array( 'post_title', 'post_content', 'post_excerpt' );
+
+		foreach ( $emoji_fields as $emoji_field ) {
+			if ( isset( $data[ $emoji_field ] ) ) {
+				$charset = $wpdb->get_col_charset( $wpdb->posts, $emoji_field );
+
+				// The 'utf8' character set is a deprecated alias of 'utf8mb3'. See <https://dev.mysql.com/doc/refman/8.4/en/charset-unicode-utf8.html>.
+				if ( 'utf8' === $charset || 'utf8mb3' === $charset ) {
+					$data[ $emoji_field ] = wp_encode_emoji( $data[ $emoji_field ] );
+				}
+			}
+		}
+
+		if ( 'attachment' === $post_type ) {
+			/**
+			 * Filters attachment post data before it is updated in or added to the database.
+			 *
+			 * @since 3.9.0
+			 * @since 5.4.1 The `$unsanitized_postarr` parameter was added.
+			 * @since 6.0.0 The `$update` parameter was added.
+			 *
+			 * @param array $data                An array of slashed, sanitized, and processed attachment post data.
+			 * @param array $postarr             An array of slashed and sanitized attachment post data, but not processed.
+			 * @param array $unsanitized_postarr An array of slashed yet *unsanitized* and unprocessed attachment post data
+			 *                                   as originally passed to wp_insert_post().
+			 * @param bool  $update              Whether this is an existing attachment post being updated.
+			 */
+			$data = apply_filters( 'wp_insert_attachment_data', $data, $postarr, $unsanitized_postarr, $update );
+		} else {
+			/**
+			 * Filters slashed post data just before it is inserted into the database.
+			 *
+			 * @since 2.7.0
+			 * @since 5.4.1 The `$unsanitized_postarr` parameter was added.
+			 * @since 6.0.0 The `$update` parameter was added.
+			 *
+			 * @param array $data                An array of slashed, sanitized, and processed post data.
+			 * @param array $postarr             An array of sanitized (and slashed) but otherwise unmodified post data.
+			 * @param array $unsanitized_postarr An array of slashed yet *unsanitized* and unprocessed post data as
+			 *                                   originally passed to wp_insert_post().
+			 * @param bool  $update              Whether this is an existing post being updated.
+			 */
+			$data = apply_filters( 'wp_insert_post_data', $data, $postarr, $unsanitized_postarr, $update );
+		}
+
+		$data  = wp_unslash( $data );
+		$where = array( 'ID' => $post_id );
+
+		if ( $update ) {
+			/**
+			 * Fires immediately before an existing post is updated in the database.
+			 *
+			 * @since 2.5.0
+			 *
+			 * @param int   $post_id Post ID.
+			 * @param array $data    Array of unslashed post data.
+			 */
+			do_action( 'pre_post_update', $post_id, $data );
+
+			if ( false === $wpdb->update( $wpdb->posts, $data, $where ) ) {
+				if ( $wp_error ) {
+					if ( 'attachment' === $post_type ) {
+						$message = __( 'Could not update attachment in the database.' );
+					} else {
+						$message = __( 'Could not update post in the database.' );
+					}
+
+					return new WP_Error( 'db_update_error', $message, $wpdb->last_error );
+				} else {
+					return 0;
+				}
+			}
+		} else {
+			// If there is a suggested ID, use it if not already present.
+			if ( ! empty( $import_id ) ) {
+				$import_id = (int) $import_id;
+
+				if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE ID = %d", $import_id ) ) ) {
+					$data['ID'] = $import_id;
+				}
+			}
+
+			/**
+			 * Fires immediately before a new post is inserted in the database.
+			 *
+			 * @since 6.9.0
+			 *
+			 * @param array $data Array of unslashed post data.
+			 */
+			do_action( 'pre_post_insert', $data );
+
+			if ( false === $wpdb->insert( $wpdb->posts, $data ) ) {
+				if ( $wp_error ) {
+					if ( 'attachment' === $post_type ) {
+						$message = __( 'Could not insert attachment into the database.' );
+					} else {
+						$message = __( 'Could not insert post into the database.' );
+					}
+
+					return new WP_Error( 'db_insert_error', $message, $wpdb->last_error );
+				} else {
+					return 0;
+				}
+			}
+
+			$post_id = (int) $wpdb->insert_id;
+
+			// Use the newly generated $post_id.
+			$where = array( 'ID' => $post_id );
+		}
+
+		if ( empty( $data['post_name'] ) && ! in_array( $data['post_status'], array( 'draft', 'pending', 'auto-draft' ), true ) ) {
+			$data['post_name'] = wp_unique_post_slug( sanitize_title( $data['post_title'], $post_id ), $post_id, $data['post_status'], $post_type, $post_parent );
+
+			$wpdb->update( $wpdb->posts, array( 'post_name' => $data['post_name'] ), $where );
+			clean_post_cache( $post_id );
+		}
+
+		if ( is_object_in_taxonomy( $post_type, 'category' ) ) {
+			wp_set_post_categories( $post_id, $post_category );
+		}
+
+		if ( isset( $postarr['tags_input'] ) && is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
+			wp_set_post_tags( $post_id, $postarr['tags_input'] );
+		}
+
+		// Add default term for all associated custom taxonomies.
+		if ( 'auto-draft' !== $post_status ) {
+			foreach ( get_object_taxonomies( $post_type, 'object' ) as $taxonomy => $tax_object ) {
+
+				if ( ! empty( $tax_object->default_term ) ) {
+
+					// Filter out empty terms.
+					if ( isset( $postarr['tax_input'][ $taxonomy ] ) && is_array( $postarr['tax_input'][ $taxonomy ] ) ) {
+						$postarr['tax_input'][ $taxonomy ] = array_filter( $postarr['tax_input'][ $taxonomy ] );
+					}
+
+					// Passed custom taxonomy list overwrites the existing list if not empty.
+					$terms = wp_get_object_terms( $post_id, $taxonomy, array( 'fields' => 'ids' ) );
+					if ( ! empty( $terms ) && empty( $postarr['tax_input'][ $taxonomy ] ) ) {
+						$postarr['tax_input'][ $taxonomy ] = $terms;
+					}
+
+					if ( empty( $postarr['tax_input'][ $taxonomy ] ) ) {
+						$default_term_id = get_option( 'default_term_' . $taxonomy );
+						if ( ! empty( $default_term_id ) ) {
+							$postarr['tax_input'][ $taxonomy ] = array( (int) $default_term_id );
+						}
+					}
+				}
+			}
+		}
+
+		// New-style support for all custom taxonomies.
+		if ( ! empty( $postarr['tax_input'] ) ) {
+			foreach ( $postarr['tax_input'] as $taxonomy => $tags ) {
+				$taxonomy_obj = get_taxonomy( $taxonomy );
+
+				if ( ! $taxonomy_obj ) {
+					/* translators: %s: Taxonomy name. */
+					_doing_it_wrong( 'wp_insert_post', sprintf( __( 'Invalid taxonomy: %s.' ), $taxonomy ), '4.4.0' );
+					continue;
+				}
+
+				// array = hierarchical, string = non-hierarchical.
+				if ( is_array( $tags ) ) {
+					$tags = array_filter( $tags );
+				}
+
+				if ( current_user_can( $taxonomy_obj->cap->assign_terms ) ) {
+					wp_set_post_terms( $post_id, $tags, $taxonomy );
+				}
+			}
+		}
+
+		if ( ! empty( $postarr['meta_input'] ) ) {
+			foreach ( $postarr['meta_input'] as $field => $value ) {
+				update_post_meta( $post_id, $field, $value );
+			}
+		}
+
+		$current_guid = get_post_field( 'guid', $post_id );
+
+		// Set GUID.
+		if ( ! $update && '' === $current_guid ) {
+			$wpdb->update( $wpdb->posts, array( 'guid' => get_permalink( $post_id ) ), $where );
+		}
+
+		if ( 'attachment' === $postarr['post_type'] ) {
+			if ( ! empty( $postarr['file'] ) ) {
+				update_attached_file( $post_id, $postarr['file'] );
+			}
+
+			if ( ! empty( $postarr['context'] ) ) {
+				add_post_meta( $post_id, '_wp_attachment_context', $postarr['context'], true );
+			}
+		}
+
+		// Set or remove featured image.
+		if ( isset( $postarr['_thumbnail_id'] ) ) {
+			$thumbnail_support = current_theme_supports( 'post-thumbnails', $post_type ) && post_type_supports( $post_type, 'thumbnail' ) || 'revision' === $post_type;
+
+			if ( ! $thumbnail_support && 'attachment' === $post_type && $post_mime_type ) {
+				if ( wp_attachment_is( 'audio', $post_id ) ) {
+					$thumbnail_support = post_type_supports( 'attachment:audio', 'thumbnail' ) || current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+				} elseif ( wp_attachment_is( 'video', $post_id ) ) {
+					$thumbnail_support = post_type_supports( 'attachment:video', 'thumbnail' ) || current_theme_supports( 'post-thumbnails', 'attachment:video' );
+				}
+			}
+
+			if ( $thumbnail_support ) {
+				$thumbnail_id = (int) $postarr['_thumbnail_id'];
+				if ( -1 === $thumbnail_id ) {
+					delete_post_thumbnail( $post_id );
+				} else {
+					set_post_thumbnail( $post_id, $thumbnail_id );
+				}
+			}
+		}
+
+		clean_post_cache( $post_id );
+
+		$post = get_post( $post_id );
+
+		if ( ! empty( $postarr['page_template'] ) ) {
+			$post->page_template = $postarr['page_template'];
+			$page_templates      = wp_get_theme()->get_page_templates( $post );
+
+			if ( 'default' !== $postarr['page_template'] && ! isset( $page_templates[ $postarr['page_template'] ] ) ) {
+				if ( $wp_error ) {
+					return new WP_Error( 'invalid_page_template', __( 'Invalid page template.' ) );
+				}
+
+				update_post_meta( $post_id, '_wp_page_template', 'default' );
+			} else {
+				update_post_meta( $post_id, '_wp_page_template', $postarr['page_template'] );
+			}
+		}
+
+		if ( 'attachment' !== $postarr['post_type'] ) {
+			wp_transition_post_status( $data['post_status'], $previous_status, $post );
+		} else {
+			if ( $update ) {
+				/**
+				 * Fires once an existing attachment has been updated.
+				 *
+				 * @since 2.0.0
+				 *
+				 * @param int $post_id Attachment ID.
+				 */
+				do_action( 'edit_attachment', $post_id );
+
+				$post_after = get_post( $post_id );
+
+				/**
+				 * Fires once an existing attachment has been updated.
+				 *
+				 * @since 4.4.0
+				 *
+				 * @param int     $post_id      Post ID.
+				 * @param WP_Post $post_after   Post object following the update.
+				 * @param WP_Post $post_before  Post object before the update.
+				 */
+				do_action( 'attachment_updated', $post_id, $post_after, $post_before );
+			} else {
+
+				/**
+				 * Fires once an attachment has been added.
+				 *
+				 * @since 2.0.0
+				 *
+				 * @param int $post_id Attachment ID.
+				 */
+				do_action( 'add_attachment', $post_id );
+			}
+
+			return $post_id;
+		}
+
+		if ( $update ) {
+			/**
+			 * Fires once an existing post has been updated.
+			 *
+			 * The dynamic portion of the hook name, `$post->post_type`, refers to
+			 * the post type slug.
+			 *
+			 * Possible hook names include:
+			 *
+			 *  - `edit_post_post`
+			 *  - `edit_post_page`
+			 *
+			 * @since 5.1.0
+			 *
+			 * @param int     $post_id Post ID.
+			 * @param WP_Post $post    Post object.
+			 */
+			do_action( "edit_post_{$post->post_type}", $post_id, $post );
+
+			/**
+			 * Fires once an existing post has been updated.
+			 *
+			 * @since 1.2.0
+			 *
+			 * @param int     $post_id Post ID.
+			 * @param WP_Post $post    Post object.
+			 */
+			do_action( 'edit_post', $post_id, $post );
+
+			$post_after = get_post( $post_id );
+
+			/**
+			 * Fires once an existing post has been updated.
+			 *
+			 * @since 3.0.0
+			 *
+			 * @param int     $post_id      Post ID.
+			 * @param WP_Post $post_after   Post object following the update.
+			 * @param WP_Post $post_before  Post object before the update.
+			 */
+			do_action( 'post_updated', $post_id, $post_after, $post_before );
+		}
+
+		/**
+		 * Fires once a post has been saved.
+		 *
+		 * The dynamic portion of the hook name, `$post->post_type`, refers to
+		 * the post type slug.
+		 *
+		 * Possible hook names include:
+		 *
+		 *  - `save_post_post`
+		 *  - `save_post_page`
+		 *
+		 * @since 3.7.0
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 * @param bool    $update  Whether this is an existing post being updated.
+		 */
+		do_action( "save_post_{$post->post_type}", $post_id, $post, $update );
+
+		/**
+		 * Fires once a post has been saved.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 * @param bool    $update  Whether this is an existing post being updated.
+		 */
+		do_action( 'save_post', $post_id, $post, $update );
+
+		/**
+		 * Fires once a post has been saved.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param int     $post_id Post ID.
+		 * @param WP_Post $post    Post object.
+		 * @param bool    $update  Whether this is an existing post being updated.
+		 */
+		do_action( 'wp_insert_post', $post_id, $post, $update );
+
+		if ( $fire_after_hooks ) {
+			wp_after_insert_post( $post, $update, $post_before );
+		}
+
+		return $post_id;
+	}
+
+	/** @see get_page_hierarchy() */
+	public static function get_page_hierarchy( &$pages, $page_id = 0 ) {
+		if ( empty( $pages ) ) {
+			return array();
+		}
+
+		$children = array();
+		foreach ( (array) $pages as $p ) {
+			$parent_id                = (int) $p->post_parent;
+			$children[ $parent_id ][] = $p;
+		}
+
+		$result = array();
+		_page_traverse_name( $page_id, $children, $result );
+
+		return $result;
+	}
+
+	/** @see _page_traverse_name() */
+	public static function _page_traverse_name( $page_id, &$children, &$result ) {
+		if ( isset( $children[ $page_id ] ) ) {
+			foreach ( (array) $children[ $page_id ] as $child ) {
+				$result[ $child->ID ] = $child->post_name;
+				_page_traverse_name( $child->ID, $children, $result );
+			}
+		}
+	}
+
+	/** @see get_pages() */
+	public static function get_pages( $args = array() ) {
+		$defaults = array(
+			'child_of'     => 0,
+			'sort_order'   => 'ASC',
+			'sort_column'  => 'post_title',
+			'hierarchical' => 1,
+			'exclude'      => array(),
+			'include'      => array(),
+			'meta_key'     => '',
+			'meta_value'   => '',
+			'authors'      => '',
+			'parent'       => -1,
+			'exclude_tree' => array(),
+			'number'       => '',
+			'offset'       => 0,
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+		);
+
+		$parsed_args = wp_parse_args( $args, $defaults );
+
+		$number       = (int) $parsed_args['number'];
+		$offset       = (int) $parsed_args['offset'];
+		$child_of     = (int) $parsed_args['child_of'];
+		$hierarchical = $parsed_args['hierarchical'];
+		$exclude      = $parsed_args['exclude'];
+		$meta_key     = $parsed_args['meta_key'];
+		$meta_value   = $parsed_args['meta_value'];
+		$parent       = $parsed_args['parent'];
+		$post_status  = $parsed_args['post_status'];
+
+		// Make sure the post type is hierarchical.
+		$hierarchical_post_types = get_post_types( array( 'hierarchical' => true ) );
+		if ( ! in_array( $parsed_args['post_type'], $hierarchical_post_types, true ) ) {
+			return false;
+		}
+
+		if ( $parent > 0 && ! $child_of ) {
+			$hierarchical = false;
+		}
+
+		// Make sure we have a valid post status.
+		if ( ! is_array( $post_status ) ) {
+			$post_status = explode( ',', $post_status );
+		}
+		if ( array_diff( $post_status, get_post_stati() ) ) {
+			return false;
+		}
+
+		$query_args = array(
+			'orderby'                => 'post_title',
+			'order'                  => 'ASC',
+			'post__not_in'           => wp_parse_id_list( $exclude ),
+			'meta_key'               => $meta_key,
+			'meta_value'             => $meta_value,
+			'posts_per_page'         => -1,
+			'offset'                 => $offset,
+			'post_type'              => $parsed_args['post_type'],
+			'post_status'            => $post_status,
+			'update_post_term_cache' => false,
+			'update_post_meta_cache' => false,
+			'ignore_sticky_posts'    => true,
+			'no_found_rows'          => true,
+		);
+
+		if ( ! empty( $parsed_args['include'] ) ) {
+			$child_of = 0; // Ignore child_of, parent, exclude, meta_key, and meta_value params if using include.
+			$parent   = -1;
+			unset( $query_args['post__not_in'], $query_args['meta_key'], $query_args['meta_value'] );
+			$hierarchical           = false;
+			$query_args['post__in'] = wp_parse_id_list( $parsed_args['include'] );
+		}
+
+		if ( ! empty( $parsed_args['authors'] ) ) {
+			$post_authors = wp_parse_list( $parsed_args['authors'] );
+
+			if ( ! empty( $post_authors ) ) {
+				$query_args['author__in'] = array();
+				foreach ( $post_authors as $post_author ) {
+					// Do we have an author id or an author login?
+					if ( 0 === (int) $post_author ) {
+						$post_author = get_user_by( 'login', $post_author );
+						if ( empty( $post_author ) ) {
+							continue;
+						}
+						if ( empty( $post_author->ID ) ) {
+							continue;
+						}
+						$post_author = $post_author->ID;
+					}
+					$query_args['author__in'][] = (int) $post_author;
+				}
+			}
+		}
+
+		if ( is_array( $parent ) ) {
+			$post_parent__in = array_map( 'absint', (array) $parent );
+			if ( ! empty( $post_parent__in ) ) {
+				$query_args['post_parent__in'] = $post_parent__in;
+			}
+		} elseif ( $parent >= 0 ) {
+			$query_args['post_parent'] = $parent;
+		}
+
+		/*
+		 * Maintain backward compatibility for `sort_column` key.
+		 * Additionally to `WP_Query`, it has been supporting the `post_modified_gmt` field, so this logic will translate
+		 * it to `post_modified` which should result in the same order given the two dates in the fields match.
+		 */
+		$orderby = wp_parse_list( $parsed_args['sort_column'] );
+		$orderby = array_map(
+			static function ( $orderby_field ) {
+				$orderby_field = trim( $orderby_field );
+				if ( 'post_modified_gmt' === $orderby_field || 'modified_gmt' === $orderby_field ) {
+					$orderby_field = str_replace( '_gmt', '', $orderby_field );
+				}
+				return $orderby_field;
+			},
+			$orderby
+		);
+		if ( $orderby ) {
+			$query_args['orderby'] = array_fill_keys( $orderby, $parsed_args['sort_order'] );
+		}
+
+		$order = $parsed_args['sort_order'];
+		if ( $order ) {
+			$query_args['order'] = $order;
+		}
+
+		if ( ! empty( $number ) ) {
+			$query_args['posts_per_page'] = $number;
+		}
+
+		/**
+		 * Filters query arguments passed to WP_Query in get_pages().
+		 *
+		 * @since 6.3.0
+		 *
+		 * @param array $query_args  Array of arguments passed to WP_Query.
+		 * @param array $parsed_args Array of get_pages() arguments.
+		 */
+		$query_args = apply_filters( 'get_pages_query_args', $query_args, $parsed_args );
+
+		$pages = new WP_Query();
+		$pages = $pages->query( $query_args );
+
+		if ( $child_of || $hierarchical ) {
+			$pages = get_page_children( $child_of, $pages );
+		}
+
+		if ( ! empty( $parsed_args['exclude_tree'] ) ) {
+			$exclude = wp_parse_id_list( $parsed_args['exclude_tree'] );
+			foreach ( $exclude as $id ) {
+				$children = get_page_children( $id, $pages );
+				foreach ( $children as $child ) {
+					$exclude[] = $child->ID;
+				}
+			}
+
+			$num_pages = count( $pages );
+			for ( $i = 0; $i < $num_pages; $i++ ) {
+				if ( in_array( $pages[ $i ]->ID, $exclude, true ) ) {
+					unset( $pages[ $i ] );
+				}
+			}
+		}
+
+		/**
+		 * Filters the retrieved list of pages.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param WP_Post[] $pages       Array of page objects.
+		 * @param array     $parsed_args Array of get_pages() arguments.
+		 */
+		return apply_filters( 'get_pages', $pages, $parsed_args );
+	}
+
+	/** @see update_post_cache() */
+	public static function update_post_cache( &$posts ) {
+		if ( ! $posts ) {
+			return;
+		}
+
+		$data = array();
+		foreach ( $posts as $post ) {
+			if ( empty( $post->filter ) || 'raw' !== $post->filter ) {
+				$post = sanitize_post( $post, 'raw' );
+			}
+			$data[ $post->ID ] = $post;
+		}
+		wp_cache_add_multiple( $data, 'posts' );
+	}
+
+	/** @see update_post_caches() */
+	public static function update_post_caches( &$posts, $post_type = 'post', $update_term_cache = true, $update_meta_cache = true ) {
+		// No point in doing all this work if we didn't match any posts.
+		if ( ! $posts ) {
+			return;
+		}
+
+		update_post_cache( $posts );
+
+		$post_ids = array();
+		foreach ( $posts as $post ) {
+			$post_ids[] = $post->ID;
+		}
+
+		if ( ! $post_type ) {
+			$post_type = 'any';
+		}
+
+		if ( $update_term_cache ) {
+			if ( is_array( $post_type ) ) {
+				$ptypes = $post_type;
+			} elseif ( 'any' === $post_type ) {
+				$ptypes = array();
+				// Just use the post_types in the supplied posts.
+				foreach ( $posts as $post ) {
+					$ptypes[] = $post->post_type;
+				}
+				$ptypes = array_unique( $ptypes );
+			} else {
+				$ptypes = array( $post_type );
+			}
+
+			if ( ! empty( $ptypes ) ) {
+				update_object_term_cache( $post_ids, $ptypes );
+			}
+		}
+
+		if ( $update_meta_cache ) {
+			update_postmeta_cache( $post_ids );
+		}
+	}
 }

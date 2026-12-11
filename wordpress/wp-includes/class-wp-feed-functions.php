@@ -563,4 +563,137 @@ class WP_Feed_Functions {
 		 */
 		return apply_filters( 'feed_content_type', $content_type, $type );
 	}
+
+	/** @see get_wp_title_rss() */
+	public static function get_wp_title_rss( $deprecated = '&#8211;' ) {
+		if ( '&#8211;' !== $deprecated ) {
+			/* translators: %s: 'document_title_separator' filter name. */
+			_deprecated_argument( 'get_wp_title_rss', '4.4.0', sprintf( __( 'Use the %s filter instead.' ), '<code>document_title_separator</code>' ) );
+		}
+
+		/**
+		 * Filters the blog title for use as the feed title.
+		 *
+		 * @since 2.2.0
+		 * @since 4.4.0 The `$sep` parameter was deprecated and renamed to `$deprecated`.
+		 *
+		 * @param string $title      The current blog title.
+		 * @param string $deprecated Unused.
+		 */
+		return apply_filters( 'get_wp_title_rss', wp_get_document_title(), $deprecated );
+	}
+
+	/** @see wp_title_rss() */
+	public static function wp_title_rss( $deprecated = '&#8211;' ) {
+		if ( '&#8211;' !== $deprecated ) {
+			/* translators: %s: 'document_title_separator' filter name. */
+			_deprecated_argument( 'wp_title_rss', '4.4.0', sprintf( __( 'Use the %s filter instead.' ), '<code>document_title_separator</code>' ) );
+		}
+
+		/**
+		 * Filters the blog title for display of the feed title.
+		 *
+		 * @since 2.2.0
+		 * @since 4.4.0 The `$sep` parameter was deprecated and renamed to `$deprecated`.
+		 *
+		 * @see get_wp_title_rss()
+		 *
+		 * @param string $wp_title_rss The current blog title.
+		 * @param string $deprecated   Unused.
+		 */
+		echo apply_filters( 'wp_title_rss', get_wp_title_rss(), $deprecated );
+	}
+
+	/** @see wp_get_feed_namespaces() */
+	public static function wp_get_feed_namespaces( string $type ): array {
+		$defaults = array();
+
+		switch ( $type ) {
+			case 'rss2':
+				$defaults = array(
+					'content' => 'http://purl.org/rss/1.0/modules/content/',
+					'wfw'     => 'http://wellformedweb.org/CommentAPI/',
+					'dc'      => 'http://purl.org/dc/elements/1.1/',
+					'atom'    => 'http://www.w3.org/2005/Atom',
+					'sy'      => 'http://purl.org/rss/1.0/modules/syndication/',
+					'slash'   => 'http://purl.org/rss/1.0/modules/slash/',
+				);
+				break;
+
+			case 'rss2-comments':
+				$defaults = array(
+					'content' => 'http://purl.org/rss/1.0/modules/content/',
+					'dc'      => 'http://purl.org/dc/elements/1.1/',
+					'atom'    => 'http://www.w3.org/2005/Atom',
+					'sy'      => 'http://purl.org/rss/1.0/modules/syndication/',
+				);
+				break;
+
+			case 'rdf':
+				$defaults = array(
+					'rdf'     => 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
+					'dc'      => 'http://purl.org/dc/elements/1.1/',
+					'sy'      => 'http://purl.org/rss/1.0/modules/syndication/',
+					'admin'   => 'http://webns.net/mvcb/',
+					'content' => 'http://purl.org/rss/1.0/modules/content/',
+				);
+				break;
+
+			case 'atom':
+			case 'atom-comments':
+				$defaults = array(
+					'thr' => 'http://purl.org/syndication/thread/1.0',
+				);
+				break;
+		}
+
+		/**
+		 * Filters the XML namespaces of a feed's root element.
+		 *
+		 * Namespaces are keyed by their prefix, which makes duplicate `xmlns`
+		 * attributes impossible.
+		 *
+		 * @since 7.2.0
+		 *
+		 * @param array<string, string> $namespaces Array of namespace URIs, keyed by their prefix.
+		 * @param string                $type       Type of feed. Possible values include 'rss2',
+		 *                                          'rss2-comments', 'rdf', 'atom', and 'atom-comments'.
+		 */
+		$namespaces = apply_filters( 'wp_feed_namespaces', $defaults, $type );
+
+		if ( ! is_array( $namespaces ) ) {
+			$namespaces = array();
+		}
+
+		// The bundled feed templates use the default namespaces, so they cannot be removed.
+		$namespaces = array_merge( $namespaces, $defaults );
+
+		$sanitized = array();
+
+		foreach ( $namespaces as $prefix => $uri ) {
+			$prefix = (string) $prefix;
+
+			// Prefixes must be valid XML names, and the `xml` and `xmlns` prefixes are reserved.
+			if ( ! preg_match( '/^[\p{L}_][\p{L}\p{M}\p{N}._\-\x{B7}]*\z/u', $prefix )
+				|| in_array( strtolower( $prefix ), array( 'xml', 'xmlns' ), true )
+			) {
+				continue;
+			}
+
+			if ( ! is_string( $uri ) || empty( $uri ) ) {
+				continue;
+			}
+
+			$sanitized[ $prefix ] = $uri;
+		}
+
+		return $sanitized;
+	}
+
+	/** @see wp_feed_namespaces() */
+	public static function wp_feed_namespaces( string $type ): void {
+		foreach ( wp_get_feed_namespaces( $type ) as $prefix => $uri ) {
+			printf( "xmlns:%s=\"%s\"\n\t", $prefix, esc_attr( $uri ) );
+		}
+	}
 }

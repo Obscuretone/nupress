@@ -372,4 +372,60 @@ class WP_Author_Template_Functions {
 		 */
 		return apply_filters( 'is_multi_author', (bool) $is_multi_author );
 	}
+
+	/** @see get_the_author() */
+	public static function get_the_author( $deprecated = '' ) {
+		global $authordata;
+
+		if ( ! empty( $deprecated ) ) {
+			_deprecated_argument( 'get_the_author', '2.1.0' );
+		}
+
+		/**
+		 * Filters the display name of the current post's author.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $display_name The author's display name.
+		 */
+		return apply_filters( 'the_author', is_object( $authordata ) ? $authordata->display_name : '' );
+	}
+
+	/** @see the_author() */
+	public static function the_author( $deprecated = '', $deprecated_echo = true ) {
+		if ( ! empty( $deprecated ) ) {
+			_deprecated_argument( 'the_author', '2.1.0' );
+		}
+
+		if ( true !== $deprecated_echo ) {
+			_deprecated_argument(
+				'the_author',
+				'1.5.0',
+				sprintf(
+					/* translators: %s: get_the_author() */
+					__( 'Use %s instead if you do not want the value echoed.' ),
+					'<code>get_the_author()</code>'
+				)
+			);
+		}
+
+		if ( $deprecated_echo ) {
+			echo get_the_author();
+		}
+
+		return get_the_author();
+	}
+
+	/** @see the_author_posts_link() */
+	public static function the_author_posts_link( $deprecated = '' ) {
+		if ( ! empty( $deprecated ) ) {
+			_deprecated_argument( 'the_author_posts_link', '2.1.0' );
+		}
+		echo get_the_author_posts_link();
+	}
+
+	/** @see __clear_multi_author_cache() */
+	public static function __clear_multi_author_cache() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionDoubleUnderscore,PHPCompatibility.FunctionNameRestrictions.ReservedFunctionNames.FunctionDoubleUnderscore
+		delete_transient( 'is_multi_author' );
+	}
 }

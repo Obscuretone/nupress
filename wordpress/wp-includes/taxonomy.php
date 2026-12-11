@@ -250,78 +250,7 @@ function is_taxonomy_hierarchical( $taxonomy ) {
  * @phpstan-param lowercase-string&non-falsy-string $taxonomy
  */
 function register_taxonomy( $taxonomy, $object_type, $args = array() ) {
-	global $wp_taxonomies;
-
-	if ( ! is_array( $wp_taxonomies ) ) {
-		$wp_taxonomies = array();
-	}
-
-	$args = wp_parse_args( $args );
-
-	if ( empty( $taxonomy ) || strlen( $taxonomy ) > 32 ) {
-		_doing_it_wrong( __FUNCTION__, __( 'Taxonomy names must be between 1 and 32 characters in length.' ), '4.2.0' );
-		return new WP_Error( 'taxonomy_length_invalid', __( 'Taxonomy names must be between 1 and 32 characters in length.' ) );
-	}
-
-	$taxonomy_object = new WP_Taxonomy( $taxonomy, $object_type, $args );
-	$taxonomy_object->add_rewrite_rules();
-
-	$wp_taxonomies[ $taxonomy ] = $taxonomy_object;
-
-	$taxonomy_object->add_hooks();
-
-	// Add default term.
-	if ( ! empty( $taxonomy_object->default_term ) ) {
-		$term = term_exists( $taxonomy_object->default_term['name'], $taxonomy );
-		if ( $term ) {
-			update_option( 'default_term_' . $taxonomy_object->name, $term['term_id'] );
-		} else {
-			$term = wp_insert_term(
-				$taxonomy_object->default_term['name'],
-				$taxonomy,
-				array(
-					'slug'        => sanitize_title( $taxonomy_object->default_term['slug'] ),
-					'description' => $taxonomy_object->default_term['description'],
-				)
-			);
-
-			// Update `term_id` in options.
-			if ( ! is_wp_error( $term ) ) {
-				update_option( 'default_term_' . $taxonomy_object->name, $term['term_id'] );
-			}
-		}
-	}
-
-	/**
-	 * Fires after a taxonomy is registered.
-	 *
-	 * @since 3.3.0
-	 *
-	 * @param string       $taxonomy    Taxonomy slug.
-	 * @param array|string $object_type Object type or array of object types.
-	 * @param array        $args        Array of taxonomy registration arguments.
-	 */
-	do_action( 'registered_taxonomy', $taxonomy, $object_type, (array) $taxonomy_object );
-
-	/**
-	 * Fires after a specific taxonomy is registered.
-	 *
-	 * The dynamic portion of the filter name, `$taxonomy`, refers to the taxonomy key.
-	 *
-	 * Possible hook names include:
-	 *
-	 *  - `registered_taxonomy_category`
-	 *  - `registered_taxonomy_post_tag`
-	 *
-	 * @since 6.0.0
-	 *
-	 * @param string       $taxonomy    Taxonomy slug.
-	 * @param array|string $object_type Object type or array of object types.
-	 * @param array        $args        Array of taxonomy registration arguments.
-	 */
-	do_action( "registered_taxonomy_{$taxonomy}", $taxonomy, $object_type, (array) $taxonomy_object );
-
-	return $taxonomy_object;
+	return WP_Taxonomy_Functions::register_taxonomy( $taxonomy, $object_type, $args );
 }
 
 /**
@@ -1562,60 +1491,7 @@ function _get_term_hierarchy( $taxonomy ) {
  * @return array|WP_Error The subset of $terms that are descendants of $term_id.
  */
 function _get_term_children( $term_id, $terms, $taxonomy, &$ancestors = array() ) {
-	$empty_array = array();
-	if ( empty( $terms ) ) {
-		return $empty_array;
-	}
-
-	$term_id      = (int) $term_id;
-	$term_list    = array();
-	$has_children = _get_term_hierarchy( $taxonomy );
-
-	if ( $term_id && ! isset( $has_children[ $term_id ] ) ) {
-		return $empty_array;
-	}
-
-	// Include the term itself in the ancestors array, so we can properly detect when a loop has occurred.
-	if ( empty( $ancestors ) ) {
-		$ancestors[ $term_id ] = 1;
-	}
-
-	foreach ( (array) $terms as $term ) {
-		$use_id = false;
-		if ( ! is_object( $term ) ) {
-			$term = get_term( $term, $taxonomy );
-			if ( is_wp_error( $term ) ) {
-				return $term;
-			}
-			$use_id = true;
-		}
-
-		// Don't recurse if we've already identified the term as a child - this indicates a loop.
-		if ( isset( $ancestors[ $term->term_id ] ) ) {
-			continue;
-		}
-
-		if ( (int) $term->parent === $term_id ) {
-			if ( $use_id ) {
-				$term_list[] = $term->term_id;
-			} else {
-				$term_list[] = $term;
-			}
-
-			if ( ! isset( $has_children[ $term->term_id ] ) ) {
-				continue;
-			}
-
-			$ancestors[ $term->term_id ] = 1;
-
-			$children = _get_term_children( $term->term_id, $terms, $taxonomy, $ancestors );
-			if ( $children ) {
-				$term_list = array_merge( $term_list, $children );
-			}
-		}
-	}
-
-	return $term_list;
+	return WP_Taxonomy_Functions::_get_term_children( $term_id, $terms, $taxonomy, $ancestors );
 }
 
 /**
@@ -1633,66 +1509,7 @@ function _get_term_children( $term_id, $terms, $taxonomy, &$ancestors = array() 
  * @param string             $taxonomy Term context.
  */
 function _pad_term_counts( &$terms, $taxonomy ) {
-	global $wpdb;
-
-	// This function only works for hierarchical taxonomies like post categories.
-	if ( ! is_taxonomy_hierarchical( $taxonomy ) ) {
-		return;
-	}
-
-	$term_hier = _get_term_hierarchy( $taxonomy );
-
-	if ( empty( $term_hier ) ) {
-		return;
-	}
-
-	$term_items  = array();
-	$terms_by_id = array();
-	$term_ids    = array();
-
-	foreach ( (array) $terms as $key => $term ) {
-		$terms_by_id[ $term->term_id ]       = & $terms[ $key ];
-		$term_ids[ $term->term_taxonomy_id ] = $term->term_id;
-	}
-
-	// Get the object and term IDs and stick them in a lookup table.
-	$tax_obj      = get_taxonomy( $taxonomy );
-	$object_types = esc_sql( $tax_obj->object_type );
-	$results      = $wpdb->get_results( "SELECT object_id, term_taxonomy_id FROM $wpdb->term_relationships INNER JOIN $wpdb->posts ON object_id = ID WHERE term_taxonomy_id IN (" . implode( ',', array_keys( $term_ids ) ) . ") AND post_type IN ('" . implode( "', '", $object_types ) . "') AND post_status = 'publish'" );
-
-	foreach ( $results as $row ) {
-		$id = $term_ids[ $row->term_taxonomy_id ];
-
-		$term_items[ $id ][ $row->object_id ] = isset( $term_items[ $id ][ $row->object_id ] ) ? ++$term_items[ $id ][ $row->object_id ] : 1;
-	}
-
-	// Touch every ancestor's lookup row for each post in each term.
-	foreach ( $term_ids as $term_id ) {
-		$child     = $term_id;
-		$ancestors = array();
-		while ( ! empty( $terms_by_id[ $child ] ) && $parent = $terms_by_id[ $child ]->parent ) {
-			$ancestors[] = $child;
-
-			if ( ! empty( $term_items[ $term_id ] ) ) {
-				foreach ( $term_items[ $term_id ] as $item_id => $touches ) {
-					$term_items[ $parent ][ $item_id ] = isset( $term_items[ $parent ][ $item_id ] ) ? ++$term_items[ $parent ][ $item_id ] : 1;
-				}
-			}
-
-			$child = $parent;
-
-			if ( in_array( $parent, $ancestors, true ) ) {
-				break;
-			}
-		}
-	}
-
-	// Transfer the touched cells.
-	foreach ( (array) $term_items as $id => $items ) {
-		if ( isset( $terms_by_id[ $id ] ) ) {
-			$terms_by_id[ $id ]->count = count( $items );
-		}
-	}
+	return WP_Taxonomy_Functions::_pad_term_counts( $terms, $taxonomy );
 }
 
 /**

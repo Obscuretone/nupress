@@ -185,21 +185,7 @@ function delete_blog_option( $id, $option ) {
  * @phpstan-param null $deprecated
  */
 function update_blog_option( $id, $option, $value, $deprecated = null ) {
-	$id = (int) $id;
-
-	if ( null !== $deprecated ) {
-		_deprecated_argument( __FUNCTION__, '3.1.0' );
-	}
-
-	if ( get_current_blog_id() === $id ) {
-		return update_option( $option, $value );
-	}
-
-	switch_to_blog( $id );
-	$return = update_option( $option, $value );
-	restore_current_blog();
-
-	return $return;
+	return WP_MS_Blogs_Functions::update_blog_option( $id, $option, $value, $deprecated );
 }
 
 /**
@@ -331,30 +317,7 @@ function update_archived( $id, $archived ) {
  * @return string|false The passed field value, or false if the update failed.
  */
 function update_blog_status( $blog_id, $pref, $value, $deprecated = null ) {
-	global $wpdb;
-
-	if ( null !== $deprecated ) {
-		_deprecated_argument( __FUNCTION__, '3.1.0' );
-	}
-
-	$allowed_field_names = array( 'site_id', 'domain', 'path', 'registered', 'last_updated', 'public', 'archived', 'mature', 'spam', 'deleted', 'lang_id' );
-
-	if ( ! in_array( $pref, $allowed_field_names, true ) ) {
-		return $value;
-	}
-
-	$result = wp_update_site(
-		$blog_id,
-		array(
-			$pref => $value,
-		)
-	);
-
-	if ( is_wp_error( $result ) ) {
-		return false;
-	}
-
-	return $value;
+	return WP_MS_Blogs_Functions::update_blog_status( $blog_id, $pref, $value, $deprecated );
 }
 
 /**
@@ -388,13 +351,7 @@ function get_blog_status( $id, $pref ) {
  * @phpstan-param '' $deprecated
  */
 function get_last_updated( $deprecated = '', $start = 0, $quantity = 40 ) {
-	global $wpdb;
-
-	if ( ! empty( $deprecated ) ) {
-		_deprecated_argument( __FUNCTION__, 'MU' ); // Never used.
-	}
-
-	return $wpdb->get_results( $wpdb->prepare( "SELECT blog_id, domain, path FROM $wpdb->blogs WHERE site_id = %d AND public = '1' AND archived = '0' AND mature = '0' AND spam = '0' AND deleted = '0' AND last_updated != '0000-00-00 00:00:00' ORDER BY last_updated DESC limit %d, %d", get_current_network_id(), $start, $quantity ), ARRAY_A );
+	return WP_MS_Blogs_Functions::get_last_updated( $deprecated, $start, $quantity );
 }
 
 /**

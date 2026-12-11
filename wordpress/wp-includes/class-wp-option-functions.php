@@ -1967,4 +1967,702 @@ class WP_Option_Functions {
 
 		return array_intersect( $filtered_values, $autoload_values );
 	}
+
+	/** @see get_option() */
+	public static function get_option( $option, $default_value = false ) {
+		global $wpdb;
+
+		if ( is_scalar( $option ) ) {
+			$option = trim( $option );
+		}
+
+		if ( empty( $option ) ) {
+			return false;
+		}
+
+		/*
+		 * Until a proper _deprecated_option() function can be introduced,
+		 * redirect requests to deprecated keys to the new, correct ones.
+		 */
+		$deprecated_keys = array(
+			'blacklist_keys'    => 'disallowed_keys',
+			'comment_whitelist' => 'comment_previously_approved',
+		);
+
+		if ( isset( $deprecated_keys[ $option ] ) && ! wp_installing() ) {
+			_deprecated_argument(
+				'get_option',
+				'5.5.0',
+				sprintf(
+					/* translators: 1: Deprecated option key, 2: New option key. */
+					__( 'The "%1$s" option key has been renamed to "%2$s".' ),
+					$option,
+					$deprecated_keys[ $option ]
+				)
+			);
+			return get_option( $deprecated_keys[ $option ], $default_value );
+		}
+
+		/**
+		 * Filters the value of an existing option before it is retrieved.
+		 *
+		 * The dynamic portion of the hook name, `$option`, refers to the option name.
+		 *
+		 * Returning a value other than false from the filter will short-circuit retrieval
+		 * and return that value instead.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 The `$option` parameter was added.
+		 * @since 4.9.0 The `$default_value` parameter was added.
+		 *
+		 * @param mixed  $pre_option    The value to return instead of the option value. This differs from
+		 *                              `$default_value`, which is used as the fallback value in the event
+		 *                              the option doesn't exist elsewhere in get_option().
+		 *                              Default false (to skip past the short-circuit).
+		 * @param string $option        Option name.
+		 * @param mixed  $default_value The fallback value to return if the option does not exist.
+		 *                              Default false.
+		 */
+		$pre = apply_filters( "pre_option_{$option}", false, $option, $default_value );
+
+		/**
+		 * Filters the value of any existing option before it is retrieved.
+		 *
+		 * Returning a value other than false from the filter will short-circuit retrieval
+		 * and return that value instead.
+		 *
+		 * @since 6.1.0
+		 *
+		 * @param mixed  $pre_option    The value to return instead of the option value. This differs from
+		 *                              `$default_value`, which is used as the fallback value in the event
+		 *                              the option doesn't exist elsewhere in get_option().
+		 *                              Default false (to skip past the short-circuit).
+		 * @param string $option        Name of the option.
+		 * @param mixed  $default_value The fallback value to return if the option does not exist.
+		 *                              Default false.
+		 */
+		$pre = apply_filters( 'pre_option', $pre, $option, $default_value );
+
+		if ( false !== $pre ) {
+			return $pre;
+		}
+
+		if ( defined( 'WP_SETUP_CONFIG' ) ) {
+			return false;
+		}
+
+		// Distinguish between `false` as a default, and not passing one.
+		$passed_default = func_num_args() > 1;
+
+		if ( ! wp_installing() ) {
+			$alloptions = wp_load_alloptions();
+			/*
+			 * When getting an option value, we check in the following order for performance:
+			 *
+			 * 1. Check the 'alloptions' cache first to prioritize existing loaded options.
+			 * 2. Check the 'notoptions' cache before a cache lookup or DB hit.
+			 * 3. Check the 'options' cache prior to a DB hit.
+			 * 4. Check the DB for the option and cache it in either the 'options' or 'notoptions' cache.
+			 */
+			if ( isset( $alloptions[ $option ] ) ) {
+				$value = $alloptions[ $option ];
+			} else {
+				// Check for non-existent options first to avoid unnecessary object cache lookups and DB hits.
+				$notoptions = wp_cache_get( 'notoptions', 'options' );
+
+				if ( ! is_array( $notoptions ) ) {
+					$notoptions = array();
+					wp_cache_set( 'notoptions', $notoptions, 'options' );
+				}
+
+				if ( isset( $notoptions[ $option ] ) ) {
+					/**
+					 * Filters the default value for an option.
+					 *
+					 * The dynamic portion of the hook name, `$option`, refers to the option name.
+					 *
+					 * @since 3.4.0
+					 * @since 4.4.0 The `$option` parameter was added.
+					 * @since 4.7.0 The `$passed_default` parameter was added to distinguish between a `false` value and the default parameter value.
+					 *
+					 * @param mixed  $default_value  The default value to return if the option does not exist
+					 *                               in the database.
+					 * @param string $option         Option name.
+					 * @param bool   $passed_default Was `get_option()` passed a default value?
+					 */
+					return apply_filters( "default_option_{$option}", $default_value, $option, $passed_default );
+				}
+
+				$value = wp_cache_get( $option, 'options' );
+
+				if ( false === $value ) {
+
+					$row = $wpdb->get_row( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s LIMIT 1", $option ) );
+
+					// Has to be get_row() instead of get_var() because of funkiness with 0, false, null values.
+					if ( is_object( $row ) ) {
+						$value = $row->option_value;
+						wp_cache_add( $option, $value, 'options' );
+					} else { // Option does not exist, so we must cache its non-existence.
+						$notoptions[ $option ] = true;
+						wp_cache_set( 'notoptions', $notoptions, 'options' );
+
+						/** This filter is documented in wp-includes/option.php */
+						return apply_filters( "default_option_{$option}", $default_value, $option, $passed_default );
+					}
+				}
+			}
+		} else {
+			$suppress = $wpdb->suppress_errors();
+			$row      = $wpdb->get_row( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s LIMIT 1", $option ) );
+			$wpdb->suppress_errors( $suppress );
+
+			if ( is_object( $row ) ) {
+				$value = $row->option_value;
+			} else {
+				/** This filter is documented in wp-includes/option.php */
+				return apply_filters( "default_option_{$option}", $default_value, $option, $passed_default );
+			}
+		}
+
+		// If home is not set, use siteurl.
+		if ( 'home' === $option && '' === $value ) {
+			return get_option( 'siteurl' );
+		}
+
+		if ( in_array( $option, array( 'siteurl', 'home', 'category_base', 'tag_base', 'wp_random_base' ), true ) ) {
+			$value = untrailingslashit( $value );
+		}
+
+		/**
+		 * Filters the value of an existing option.
+		 *
+		 * The dynamic portion of the hook name, `$option`, refers to the option name.
+		 *
+		 * @since 1.5.0 As `option_{$setting}`.
+		 * @since 3.0.0
+		 * @since 4.4.0 The `$option` parameter was added.
+		 *
+		 * @param mixed  $value  Value of the option. If stored serialized, it will be
+		 *                       unserialized prior to being returned.
+		 * @param string $option Option name.
+		 */
+		return apply_filters( "option_{$option}", maybe_unserialize( $value ), $option );
+	}
+
+	/** @see update_option() */
+	public static function update_option( $option, $value, $autoload = null ) {
+		global $wpdb;
+
+		if ( is_scalar( $option ) ) {
+			$option = trim( $option );
+		}
+
+		if ( empty( $option ) ) {
+			return false;
+		}
+
+		/*
+		 * Until a proper _deprecated_option() function can be introduced,
+		 * redirect requests to deprecated keys to the new, correct ones.
+		 */
+		$deprecated_keys = array(
+			'blacklist_keys'    => 'disallowed_keys',
+			'comment_whitelist' => 'comment_previously_approved',
+		);
+
+		if ( isset( $deprecated_keys[ $option ] ) && ! wp_installing() ) {
+			_deprecated_argument(
+				'update_option',
+				'5.5.0',
+				sprintf(
+					/* translators: 1: Deprecated option key, 2: New option key. */
+					__( 'The "%1$s" option key has been renamed to "%2$s".' ),
+					$option,
+					$deprecated_keys[ $option ]
+				)
+			);
+			return update_option( $deprecated_keys[ $option ], $value, $autoload );
+		}
+
+		wp_protect_special_option( $option );
+
+		if ( is_object( $value ) ) {
+			$value = clone $value;
+		}
+
+		$value     = sanitize_option( $option, $value );
+		$old_value = get_option( $option );
+
+		/**
+		 * Filters a specific option before its value is (maybe) serialized and updated.
+		 *
+		 * The dynamic portion of the hook name, `$option`, refers to the option name.
+		 *
+		 * @since 2.6.0
+		 * @since 4.4.0 The `$option` parameter was added.
+		 *
+		 * @param mixed  $value     The new, unserialized option value.
+		 * @param mixed  $old_value The old option value.
+		 * @param string $option    Option name.
+		 */
+		$value = apply_filters( "pre_update_option_{$option}", $value, $old_value, $option );
+
+		/**
+		 * Filters an option before its value is (maybe) serialized and updated.
+		 *
+		 * @since 3.9.0
+		 *
+		 * @param mixed  $value     The new, unserialized option value.
+		 * @param string $option    Name of the option.
+		 * @param mixed  $old_value The old option value.
+		 */
+		$value = apply_filters( 'pre_update_option', $value, $option, $old_value );
+
+		/*
+		 * If the new and old values are the same, no need to update.
+		 *
+		 * Unserialized values will be adequate in most cases. If the unserialized
+		 * data differs, the (maybe) serialized data is checked to avoid
+		 * unnecessary database calls for otherwise identical object instances.
+		 *
+		 * See https://core.trac.wordpress.org/ticket/38903
+		 */
+		if ( $value === $old_value || maybe_serialize( $value ) === maybe_serialize( $old_value ) ) {
+			return false;
+		}
+
+		/** This filter is documented in wp-includes/option.php */
+		if ( apply_filters( "default_option_{$option}", false, $option, false ) === $old_value ) {
+			return add_option( $option, $value, '', $autoload );
+		}
+
+		$serialized_value = maybe_serialize( $value );
+
+		/**
+		 * Fires immediately before an option value is updated.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $option    Name of the option to update.
+		 * @param mixed  $old_value The old option value.
+		 * @param mixed  $value     The new option value.
+		 */
+		do_action( 'update_option', $option, $old_value, $value );
+
+		$update_args = array(
+			'option_value' => $serialized_value,
+		);
+
+		if ( null !== $autoload ) {
+			$update_args['autoload'] = wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
+		} else {
+			// Retrieve the current autoload value to reevaluate it in case it was set automatically.
+			$raw_autoload = $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM $wpdb->options WHERE option_name = %s LIMIT 1", $option ) );
+			$allow_values = array( 'auto-on', 'auto-off', 'auto' );
+			if ( in_array( $raw_autoload, $allow_values, true ) ) {
+				$autoload = wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
+				if ( $autoload !== $raw_autoload ) {
+					$update_args['autoload'] = $autoload;
+				}
+			}
+		}
+
+		$result = $wpdb->update( $wpdb->options, $update_args, array( 'option_name' => $option ) );
+		if ( ! $result ) {
+			return false;
+		}
+
+		$notoptions = wp_cache_get( 'notoptions', 'options' );
+
+		if ( is_array( $notoptions ) && isset( $notoptions[ $option ] ) ) {
+			unset( $notoptions[ $option ] );
+			wp_cache_set( 'notoptions', $notoptions, 'options' );
+		}
+
+		if ( ! wp_installing() ) {
+			if ( ! isset( $update_args['autoload'] ) ) {
+				// Update the cached value based on where it is currently cached.
+				$alloptions = wp_load_alloptions( true );
+
+				if ( isset( $alloptions[ $option ] ) ) {
+					$alloptions[ $option ] = $serialized_value;
+					wp_cache_set( 'alloptions', $alloptions, 'options' );
+				} else {
+					wp_cache_set( $option, $serialized_value, 'options' );
+				}
+			} elseif ( in_array( $update_args['autoload'], wp_autoload_values_to_autoload(), true ) ) {
+				// Delete the individual cache, then set in alloptions cache.
+				wp_cache_delete( $option, 'options' );
+
+				$alloptions = wp_load_alloptions( true );
+
+				$alloptions[ $option ] = $serialized_value;
+				wp_cache_set( 'alloptions', $alloptions, 'options' );
+			} else {
+				// Delete the alloptions cache, then set the individual cache.
+				$alloptions = wp_load_alloptions( true );
+
+				if ( isset( $alloptions[ $option ] ) ) {
+					unset( $alloptions[ $option ] );
+					wp_cache_set( 'alloptions', $alloptions, 'options' );
+				}
+
+				wp_cache_set( $option, $serialized_value, 'options' );
+			}
+		}
+
+		/**
+		 * Fires after the value of a specific option has been successfully updated.
+		 *
+		 * The dynamic portion of the hook name, `$option`, refers to the option name.
+		 *
+		 * @since 2.0.1
+		 * @since 4.4.0 The `$option` parameter was added.
+		 *
+		 * @param mixed  $old_value The old option value.
+		 * @param mixed  $value     The new option value.
+		 * @param string $option    Option name.
+		 */
+		do_action( "update_option_{$option}", $old_value, $value, $option );
+
+		/**
+		 * Fires after the value of an option has been successfully updated.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $option    Name of the updated option.
+		 * @param mixed  $old_value The old option value.
+		 * @param mixed  $value     The new option value.
+		 */
+		do_action( 'updated_option', $option, $old_value, $value );
+
+		return true;
+	}
+
+	/** @see add_option() */
+	public static function add_option( $option, $value = '', $deprecated = '', $autoload = null ) {
+		global $wpdb;
+
+		if ( ! empty( $deprecated ) ) {
+			_deprecated_argument( 'add_option', '2.3.0' );
+		}
+
+		if ( is_scalar( $option ) ) {
+			$option = trim( $option );
+		}
+
+		if ( empty( $option ) ) {
+			return false;
+		}
+
+		/*
+		 * Until a proper _deprecated_option() function can be introduced,
+		 * redirect requests to deprecated keys to the new, correct ones.
+		 */
+		$deprecated_keys = array(
+			'blacklist_keys'    => 'disallowed_keys',
+			'comment_whitelist' => 'comment_previously_approved',
+		);
+
+		if ( isset( $deprecated_keys[ $option ] ) && ! wp_installing() ) {
+			_deprecated_argument(
+				'add_option',
+				'5.5.0',
+				sprintf(
+					/* translators: 1: Deprecated option key, 2: New option key. */
+					__( 'The "%1$s" option key has been renamed to "%2$s".' ),
+					$option,
+					$deprecated_keys[ $option ]
+				)
+			);
+			return add_option( $deprecated_keys[ $option ], $value, $deprecated, $autoload );
+		}
+
+		wp_protect_special_option( $option );
+
+		if ( is_object( $value ) ) {
+			$value = clone $value;
+		}
+
+		$value = sanitize_option( $option, $value );
+
+		/*
+		 * Make sure the option doesn't already exist.
+		 * We can check the 'notoptions' cache before we ask for a DB query.
+		 */
+		$notoptions = wp_cache_get( 'notoptions', 'options' );
+
+		if ( ! is_array( $notoptions ) || ! isset( $notoptions[ $option ] ) ) {
+			/** This filter is documented in wp-includes/option.php */
+			if ( apply_filters( "default_option_{$option}", false, $option, false ) !== get_option( $option ) ) {
+				return false;
+			}
+		}
+
+		$serialized_value = maybe_serialize( $value );
+
+		$autoload = wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
+
+		/**
+		 * Fires before an option is added.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $option Name of the option to add.
+		 * @param mixed  $value  Value of the option.
+		 */
+		do_action( 'add_option', $option, $value );
+
+		$result = $wpdb->query( $wpdb->prepare( "INSERT INTO `$wpdb->options` (`option_name`, `option_value`, `autoload`) VALUES (%s, %s, %s) ON DUPLICATE KEY UPDATE `option_name` = VALUES(`option_name`), `option_value` = VALUES(`option_value`), `autoload` = VALUES(`autoload`)", $option, $serialized_value, $autoload ) );
+		if ( ! $result ) {
+			return false;
+		}
+
+		if ( ! wp_installing() ) {
+			if ( in_array( $autoload, wp_autoload_values_to_autoload(), true ) ) {
+				$alloptions            = wp_load_alloptions( true );
+				$alloptions[ $option ] = $serialized_value;
+				wp_cache_set( 'alloptions', $alloptions, 'options' );
+			} else {
+				wp_cache_set( $option, $serialized_value, 'options' );
+			}
+		}
+
+		// This option exists now.
+		$notoptions = wp_cache_get( 'notoptions', 'options' ); // Yes, again... we need it to be fresh.
+
+		if ( is_array( $notoptions ) && isset( $notoptions[ $option ] ) ) {
+			unset( $notoptions[ $option ] );
+			wp_cache_set( 'notoptions', $notoptions, 'options' );
+		}
+
+		/**
+		 * Fires after a specific option has been added.
+		 *
+		 * The dynamic portion of the hook name, `$option`, refers to the option name.
+		 *
+		 * @since 2.5.0 As `add_option_{$name}`
+		 * @since 3.0.0
+		 *
+		 * @param string $option Name of the option to add.
+		 * @param mixed  $value  Value of the option.
+		 */
+		do_action( "add_option_{$option}", $option, $value );
+
+		/**
+		 * Fires after an option has been added.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string $option Name of the added option.
+		 * @param mixed  $value  Value of the option.
+		 */
+		do_action( 'added_option', $option, $value );
+
+		return true;
+	}
+
+	/** @see _wp_register_initial_settings_for_abilities() */
+	public static function _wp_register_initial_settings_for_abilities(): void {
+		global $new_allowed_options;
+
+		if ( did_action( 'rest_api_init' ) && ! doing_action( 'rest_api_init' ) ) {
+			return;
+		}
+
+		$allowed_options = $new_allowed_options;
+
+		register_initial_settings();
+
+		/*
+		 * Registering a setting also allows it on the options screen of its group. Restore
+		 * the list, so saving Settings > General does not try to save `admin_email`, which
+		 * that screen sends as `new_admin_email`.
+		 */
+		$new_allowed_options = $allowed_options;
+	}
+
+	/** @see register_setting() */
+	public static function register_setting( $option_group, $option_name, $args = array() ) {
+		global $new_allowed_options, $wp_registered_settings;
+
+		/*
+		 * In 5.5.0, the `$new_whitelist_options` global variable was renamed to `$new_allowed_options`.
+		 * Please consider writing more inclusive code.
+		 */
+		$GLOBALS['new_whitelist_options'] = &$new_allowed_options;
+
+		$defaults = array(
+			'type'              => 'string',
+			'group'             => $option_group,
+			'label'             => '',
+			'description'       => '',
+			'sanitize_callback' => null,
+			'show_in_rest'      => false,
+			'show_in_abilities' => false,
+		);
+
+		// Back-compat: old sanitize callback is added.
+		if ( is_callable( $args ) ) {
+			$args = array(
+				'sanitize_callback' => $args,
+			);
+		}
+
+		/**
+		 * Filters the registration arguments when registering a setting.
+		 *
+		 * @since 4.7.0
+		 *
+		 * @param array  $args         Array of setting registration arguments.
+		 * @param array  $defaults     Array of default arguments.
+		 * @param string $option_group Setting group.
+		 * @param string $option_name  Setting name.
+		 */
+		$args = apply_filters( 'register_setting_args', $args, $defaults, $option_group, $option_name );
+
+		$args = wp_parse_args( $args, $defaults );
+
+		// Require an item schema when registering settings with an array type.
+		if ( false !== $args['show_in_rest'] && 'array' === $args['type'] && ( ! is_array( $args['show_in_rest'] ) || ! isset( $args['show_in_rest']['schema']['items'] ) ) ) {
+			_doing_it_wrong( 'register_setting', __( 'When registering an "array" setting to show in the REST API, you must specify the schema for each array item in "show_in_rest.schema.items".' ), '5.4.0' );
+		}
+
+		if ( ! is_array( $wp_registered_settings ) ) {
+			$wp_registered_settings = array();
+		}
+
+		if ( 'misc' === $option_group ) {
+			_deprecated_argument(
+				'register_setting',
+				'3.0.0',
+				sprintf(
+					/* translators: %s: misc */
+					__( 'The "%s" options group has been removed. Use another settings group.' ),
+					'misc'
+				)
+			);
+			$option_group = 'general';
+		}
+
+		if ( 'privacy' === $option_group ) {
+			_deprecated_argument(
+				'register_setting',
+				'3.5.0',
+				sprintf(
+					/* translators: %s: privacy */
+					__( 'The "%s" options group has been removed. Use another settings group.' ),
+					'privacy'
+				)
+			);
+			$option_group = 'reading';
+		}
+
+		$new_allowed_options[ $option_group ][] = $option_name;
+
+		if ( ! empty( $args['sanitize_callback'] ) ) {
+			add_filter( "sanitize_option_{$option_name}", $args['sanitize_callback'] );
+		}
+		if ( array_key_exists( 'default', $args ) ) {
+			add_filter( "default_option_{$option_name}", 'filter_default_option', 10, 3 );
+		}
+
+		/**
+		 * Fires immediately before the setting is registered but after its filters are in place.
+		 *
+		 * @since 5.5.0
+		 *
+		 * @param string $option_group Setting group.
+		 * @param string $option_name  Setting name.
+		 * @param array  $args         Array of setting registration arguments.
+		 */
+		do_action( 'register_setting', $option_group, $option_name, $args );
+
+		$wp_registered_settings[ $option_name ] = $args;
+	}
+
+	/** @see unregister_setting() */
+	public static function unregister_setting( $option_group, $option_name, $deprecated = '' ) {
+		global $new_allowed_options, $wp_registered_settings;
+
+		/*
+		 * In 5.5.0, the `$new_whitelist_options` global variable was renamed to `$new_allowed_options`.
+		 * Please consider writing more inclusive code.
+		 */
+		$GLOBALS['new_whitelist_options'] = &$new_allowed_options;
+
+		if ( 'misc' === $option_group ) {
+			_deprecated_argument(
+				'unregister_setting',
+				'3.0.0',
+				sprintf(
+					/* translators: %s: misc */
+					__( 'The "%s" options group has been removed. Use another settings group.' ),
+					'misc'
+				)
+			);
+			$option_group = 'general';
+		}
+
+		if ( 'privacy' === $option_group ) {
+			_deprecated_argument(
+				'unregister_setting',
+				'3.5.0',
+				sprintf(
+					/* translators: %s: privacy */
+					__( 'The "%s" options group has been removed. Use another settings group.' ),
+					'privacy'
+				)
+			);
+			$option_group = 'reading';
+		}
+
+		$pos = false;
+		if ( isset( $new_allowed_options[ $option_group ] ) ) {
+			$pos = array_search( $option_name, (array) $new_allowed_options[ $option_group ], true );
+		}
+
+		if ( false !== $pos ) {
+			unset( $new_allowed_options[ $option_group ][ $pos ] );
+		}
+
+		if ( '' !== $deprecated ) {
+			_deprecated_argument(
+				'unregister_setting',
+				'4.7.0',
+				sprintf(
+					/* translators: 1: $sanitize_callback, 2: register_setting() */
+					__( '%1$s is deprecated. The callback from %2$s is used instead.' ),
+					'<code>$sanitize_callback</code>',
+					'<code>register_setting()</code>'
+				)
+			);
+			remove_filter( "sanitize_option_{$option_name}", $deprecated );
+		}
+
+		if ( isset( $wp_registered_settings[ $option_name ] ) ) {
+			// Remove the sanitize callback if one was set during registration.
+			if ( ! empty( $wp_registered_settings[ $option_name ]['sanitize_callback'] ) ) {
+				remove_filter( "sanitize_option_{$option_name}", $wp_registered_settings[ $option_name ]['sanitize_callback'] );
+			}
+
+			// Remove the default filter if a default was provided during registration.
+			if ( array_key_exists( 'default', $wp_registered_settings[ $option_name ] ) ) {
+				remove_filter( "default_option_{$option_name}", 'filter_default_option', 10 );
+			}
+
+			/**
+			 * Fires immediately before the setting is unregistered and after its filters have been removed.
+			 *
+			 * @since 5.5.0
+			 *
+			 * @param string $option_group Setting group.
+			 * @param string $option_name  Setting name.
+			 */
+			do_action( 'unregister_setting', $option_group, $option_name );
+
+			unset( $wp_registered_settings[ $option_name ] );
+		}
+	}
 }

@@ -234,7 +234,9 @@ function wp_oembed_add_discovery_links() {
  * @since 4.4.0
  * @deprecated 5.9.0 Use {@see wp_maybe_enqueue_oembed_host_js()} instead.
  */
-function wp_oembed_add_host_js() {}
+function wp_oembed_add_host_js() {
+	return WP_Embed_Functions::wp_oembed_add_host_js();
+}
 
 /**
  * Enqueue the wp-embed script if the provided oEmbed HTML contains a post embed.
@@ -605,37 +607,7 @@ function print_embed_sharing_dialog() {
  * @since 4.5.0
  */
 function the_embed_site_title(): void {
-	$fallback_icon_url = includes_url( 'images/w-logo-gray-white-bg.svg' );
-	$site_icon_url     = get_site_icon_url( 32, $fallback_icon_url );
-
-	$icon_img = '';
-	if ( $site_icon_url ) {
-		$site_icon_url_2x = get_site_icon_url( 64, $fallback_icon_url );
-		$srcset           = ( $site_icon_url_2x && $site_icon_url !== $site_icon_url_2x ) ? sprintf( ' srcset="%s 2x"', esc_url( $site_icon_url_2x ) ) : '';
-		$icon_img         = sprintf(
-			'<img src="%s"%s width="32" height="32" alt="" class="wp-embed-site-icon" />',
-			esc_url( $site_icon_url ),
-			$srcset
-		);
-	}
-
-	$site_title = sprintf(
-		'<a href="%s" target="_top">%s<span>%s</span></a>',
-		esc_url( home_url() ),
-		$icon_img,
-		esc_html( get_bloginfo( 'name' ) )
-	);
-
-	$site_title = '<div class="wp-embed-site-title">' . $site_title . '</div>';
-
-	/**
-	 * Filters the site title HTML in the embed footer.
-	 *
-	 * @since 4.4.0
-	 *
-	 * @param string $site_title The site title HTML.
-	 */
-	echo apply_filters( 'embed_site_title_html', $site_title );
+	WP_Embed_Functions::the_embed_site_title();
 }
 
 /**

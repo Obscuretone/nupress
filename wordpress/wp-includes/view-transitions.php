@@ -17,7 +17,7 @@
  * @since 7.2.0 Called from wp-admin/admin-header.php instead of hooked to {@see 'admin_enqueue_scripts'}.
  */
 function wp_enqueue_view_transitions_admin_css(): void {
-	wp_enqueue_style( 'wp-view-transitions-admin' );
+	WP_View_Transitions_Functions::wp_enqueue_view_transitions_admin_css();
 }
 
 /**
@@ -28,9 +28,7 @@ function wp_enqueue_view_transitions_admin_css(): void {
  * @return string The CSS.
  */
 function wp_get_view_transitions_admin_css(): string {
-	$affix = SCRIPT_DEBUG ? '' : '.min';
-	$path  = ABSPATH . "wp-admin/css/view-transitions{$affix}.css";
-	return (string) file_get_contents( $path );
+	return WP_View_Transitions_Functions::wp_get_view_transitions_admin_css();
 }
 
 /**
@@ -62,9 +60,5 @@ function wp_get_view_transitions_admin_css(): string {
  * @link https://html.spec.whatwg.org/multipage/links.html#link-type-expect
  */
 function wp_print_view_transitions_render_blocking_link(): void {
-	if ( ! wp_style_is( 'wp-view-transitions-admin', 'done' ) ) {
-		return;
-	}
-
-	echo '<link rel="expect" href="#wpcontent" blocking="render" media="(prefers-reduced-motion: no-preference)">' . "\n";
+	WP_View_Transitions_Functions::wp_print_view_transitions_render_blocking_link();
 }
