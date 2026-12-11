@@ -311,9 +311,9 @@ final class WP_Privacy_Policy_Content {
 	 *
 	 * @param WP_Post|null $post The currently edited post. Default null.
 	 */
-	public static function notice( $post = null ) {
+	public static function notice( $post = null, ?callable $current_post = null ) {
 		if ( is_null( $post ) ) {
-			global $post;
+			$post = ( $current_post ?? '_wp_instance_global_reference' )( 'post' );
 		} else {
 			$post = \get_post( $post );
 		}
