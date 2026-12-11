@@ -2651,7 +2651,7 @@ class WP_General_Template_Functions {
 		if ( ! class_exists( '_WP_Editors', false ) ) {
 			class_exists( '_WP_Editors' );
 		}
-		_WP_Editors::editor( $content, $editor_id, $settings );
+		_WP_Editors::editor( $content, $editor_id, $settings, '_wp_editor_current_screen' );
 	}
 
 	/** @see wp_enqueue_editor() */

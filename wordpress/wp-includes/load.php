@@ -81,6 +81,11 @@ function _wp_instance_global_unset( string $name ): void {
 	unset( $GLOBALS[ $name ] );
 }
 
+/** @internal Supplies the active screen to the editor without creating it. */
+function _wp_editor_current_screen() {
+	return $GLOBALS['current_screen'] ?? null;
+}
+
 /** @internal Composes the state used by WordPress admin list tables. */
 function _wp_list_table_state(): WP_List_Table_State {
 	static $state;

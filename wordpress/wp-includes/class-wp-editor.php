@@ -156,7 +156,7 @@ final class _WP_Editors {
 	 *                          Should not contain square brackets.
 	 * @param array  $settings  See _WP_Editors::parse_settings() for description.
 	 */
-	public static function editor( $content, $editor_id, $settings = array() ) {
+	public static function editor( $content, $editor_id, $settings = array(), ?callable $current_screen = null ) {
 		$set            = self::parse_settings( $editor_id, $settings );
 		$editor_class   = ' class="' . trim( WP_Formatting_Functions::esc_attr( $set['editor_class'] ) . ' wp-editor-area' ) . '"';
 		$tabindex       = $set['tabindex'] ? ' tabindex="' . (int) $set['tabindex'] . '"' : '';
@@ -248,7 +248,7 @@ final class _WP_Editors {
 		$quicktags_toolbar = '';
 
 		if ( self::$this_quicktags ) {
-			if ( 'content' === $editor_id && ! empty( $GLOBALS['current_screen'] ) && 'post' === $GLOBALS['current_screen']->base ) {
+			if ( 'content' === $editor_id && 'post' === ( $current_screen ?? '_wp_editor_current_screen' )()?->base ) {
 				$toolbar_id = 'ed_toolbar';
 			} else {
 				$toolbar_id = 'qt_' . $editor_id_attr . '_toolbar';
@@ -556,7 +556,7 @@ final class _WP_Editors {
 				self::$plugins     = $plugins;
 				self::$ext_plugins = $ext_plugins;
 
-				$settings            = self::default_settings();
+				$settings            = self::default_settings( _wp_instance_global_reference( 'tinymce_version' ) );
 				$settings['plugins'] = implode( ',', $plugins );
 
 				if ( ! empty( $mce_external_plugins ) ) {
@@ -938,7 +938,7 @@ final class _WP_Editors {
 		$user_can_richedit = \user_can_richedit();
 
 		if ( $user_can_richedit ) {
-			$settings = self::default_settings();
+			$settings = self::default_settings( _wp_instance_global_reference( 'tinymce_version' ) );
 
 			$settings['toolbar1']    = 'bold,italic,bullist,numlist,link';
 			$settings['wpautop']     = false;
@@ -1069,8 +1069,8 @@ final class _WP_Editors {
 	 *
 	 * @return array
 	 */
-	private static function default_settings() {
-		global $tinymce_version;
+	private static function default_settings( $tinymce_version ) {
+
 
 		$shortcut_labels = array();
 
@@ -1569,8 +1569,8 @@ final class _WP_Editors {
 	 *
 	 * @global string $tinymce_version
 	 */
-	public static function editor_js() {
-		global $tinymce_version;
+	public static function editor_js( $tinymce_version = null ) {
+		$tinymce_version ??= _wp_instance_global_reference( 'tinymce_version' );
 
 		$tmce_on  = ! empty( self::$mce_settings );
 		$mce_init = '';
