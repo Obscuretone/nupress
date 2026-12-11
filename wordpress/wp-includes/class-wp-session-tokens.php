@@ -14,6 +14,13 @@
  */
 #[AllowDynamicProperties]
 abstract class WP_Session_Tokens {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request' ) );
+	}
+
 
 	/**
 	 * User ID.
@@ -30,7 +37,9 @@ abstract class WP_Session_Tokens {
 	 *
 	 * @param int $user_id User whose session to manage.
 	 */
-	protected function __construct( $user_id ) {
+	protected function __construct( $user_id, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->user_id = $user_id;
 	}
 
@@ -130,13 +139,13 @@ abstract class WP_Session_Tokens {
 		$session['expiration'] = $expiration;
 
 		// IP address.
-		if ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
-			$session['ip'] = $_SERVER['REMOTE_ADDR'];
+		if ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'] ) ) {
+			$session['ip'] = ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'];
 		}
 
 		// User-agent.
-		if ( ! empty( $_SERVER['HTTP_USER_AGENT'] ) ) {
-			$session['ua'] = WP_Formatting_Functions::wp_unslash( $_SERVER['HTTP_USER_AGENT'] );
+		if ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_USER_AGENT'] ) ) {
+			$session['ua'] = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_USER_AGENT'] );
 		}
 
 		// Timestamp.
