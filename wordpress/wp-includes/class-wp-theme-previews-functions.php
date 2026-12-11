@@ -53,4 +53,14 @@ class WP_Theme_Previews_Functions {
 			add_action( 'admin_head', 'wp_block_theme_activate_nonce' );
 		}
 	}
+
+	/** @see wp_block_theme_activate_nonce() */
+	public static function wp_block_theme_activate_nonce() {
+		$nonce_handle = 'switch-theme_' . wp_get_theme_preview_path();
+		?>
+	<script>
+		window.WP_BLOCK_THEME_ACTIVATE_NONCE = <?php echo wp_json_encode( wp_create_nonce( $nonce_handle ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>;
+	</script>
+	<?php
+	}
 }

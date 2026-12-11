@@ -509,27 +509,7 @@ function _oembed_filter_feed_content( $content ) {
  * @since 4.4.0
  */
 function print_embed_comments_button() {
-	if ( is_404() || ! ( get_comments_number() || comments_open() ) ) {
-		return;
-	}
-	?>
-	<div class="wp-embed-comments">
-		<a href="<?php comments_link(); ?>" target="_top">
-			<span class="dashicons dashicons-admin-comments"></span>
-			<?php
-			printf(
-				/* translators: %s: Number of comments. */
-				_n(
-					'%s <span class="screen-reader-text">Comment</span>',
-					'%s <span class="screen-reader-text">Comments</span>',
-					get_comments_number()
-				),
-				number_format_i18n( get_comments_number() )
-			);
-			?>
-		</a>
-	</div>
-	<?php
+	return WP_Embed_Functions::print_embed_comments_button();
 }
 
 /**
@@ -538,16 +518,7 @@ function print_embed_comments_button() {
  * @since 4.4.0
  */
 function print_embed_sharing_button() {
-	if ( is_404() ) {
-		return;
-	}
-	?>
-	<div class="wp-embed-share">
-		<button type="button" class="wp-embed-share-dialog-open" aria-label="<?php esc_attr_e( 'Open sharing dialog' ); ?>">
-			<span class="dashicons dashicons-share"></span>
-		</button>
-	</div>
-	<?php
+	return WP_Embed_Functions::print_embed_sharing_button();
 }
 
 /**
@@ -556,49 +527,7 @@ function print_embed_sharing_button() {
  * @since 4.4.0
  */
 function print_embed_sharing_dialog() {
-	if ( is_404() ) {
-		return;
-	}
-
-	$unique_suffix            = get_the_ID() . '-' . wp_rand();
-	$share_tab_wordpress_id   = 'wp-embed-share-tab-wordpress-' . $unique_suffix;
-	$share_tab_html_id        = 'wp-embed-share-tab-html-' . $unique_suffix;
-	$description_wordpress_id = 'wp-embed-share-description-wordpress-' . $unique_suffix;
-	$description_html_id      = 'wp-embed-share-description-html-' . $unique_suffix;
-	?>
-	<div class="wp-embed-share-dialog hidden" role="dialog" aria-label="<?php esc_attr_e( 'Sharing options' ); ?>">
-		<div class="wp-embed-share-dialog-content">
-			<div class="wp-embed-share-dialog-text">
-				<ul class="wp-embed-share-tabs" role="tablist">
-					<li class="wp-embed-share-tab-button wp-embed-share-tab-button-wordpress" role="presentation">
-						<button type="button" role="tab" aria-controls="<?php echo $share_tab_wordpress_id; ?>" aria-selected="true" tabindex="0"><?php esc_html_e( 'WordPress Embed' ); ?></button>
-					</li>
-					<li class="wp-embed-share-tab-button wp-embed-share-tab-button-html" role="presentation">
-						<button type="button" role="tab" aria-controls="<?php echo $share_tab_html_id; ?>" aria-selected="false" tabindex="-1"><?php esc_html_e( 'HTML Embed' ); ?></button>
-					</li>
-				</ul>
-				<div id="<?php echo $share_tab_wordpress_id; ?>" class="wp-embed-share-tab" role="tabpanel" aria-hidden="false">
-					<input type="text" value="<?php the_permalink(); ?>" class="wp-embed-share-input" aria-label="<?php esc_attr_e( 'URL' ); ?>" aria-describedby="<?php echo $description_wordpress_id; ?>" tabindex="0" readonly/>
-
-					<p class="wp-embed-share-description" id="<?php echo $description_wordpress_id; ?>">
-						<?php _e( 'Copy and paste this URL into your WordPress site to embed' ); ?>
-					</p>
-				</div>
-				<div id="<?php echo $share_tab_html_id; ?>" class="wp-embed-share-tab" role="tabpanel" aria-hidden="true">
-					<textarea class="wp-embed-share-input" aria-label="<?php esc_attr_e( 'HTML' ); ?>" aria-describedby="<?php echo $description_html_id; ?>" tabindex="0" readonly><?php echo esc_textarea( get_post_embed_html( 600, 400 ) ); ?></textarea>
-
-					<p class="wp-embed-share-description" id="<?php echo $description_html_id; ?>">
-						<?php _e( 'Copy and paste this code into your site to embed' ); ?>
-					</p>
-				</div>
-			</div>
-
-			<button type="button" class="wp-embed-share-dialog-close" aria-label="<?php esc_attr_e( 'Close sharing dialog' ); ?>">
-				<span class="dashicons dashicons-no"></span>
-			</button>
-		</div>
-	</div>
-	<?php
+	return WP_Embed_Functions::print_embed_sharing_dialog();
 }
 
 /**

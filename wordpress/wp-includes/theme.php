@@ -1001,23 +1001,7 @@ function _custom_header_background_just_in_time() {
  * @access private
  */
 function _custom_logo_header_styles() {
-	if ( ! current_theme_supports( 'custom-header', 'header-text' )
-		&& get_theme_support( 'custom-logo', 'header-text' )
-		&& ! get_theme_mod( 'header_text', true )
-	) {
-		$classes = (array) get_theme_support( 'custom-logo', 'header-text' );
-		$classes = array_map( 'sanitize_html_class', $classes );
-		$classes = '.' . implode( ', .', $classes );
-		?>
-		<!-- Custom Logo: hide header text -->
-		<style id="custom-logo-css">
-			<?php echo $classes; ?> {
-				position: absolute;
-				clip-path: inset(50%);
-			}
-		</style>
-		<?php
-	}
+	return WP_Theme_Functions::_custom_logo_header_styles();
 }
 
 /**
@@ -1313,28 +1297,7 @@ function wp_customize_url( $stylesheet = '' ) {
  * @since 5.5.0 IE8 and older are no longer supported.
  */
 function wp_customize_support_script() {
-	$admin_origin = parse_url( admin_url() );
-	$home_origin  = parse_url( home_url() );
-	$cross_domain = ( strtolower( $admin_origin['host'] ) !== strtolower( $home_origin['host'] ) );
-	ob_start();
-	?>
-	<script>
-		(function() {
-			var request, b = document.body, c = 'className', cs = 'customize-support', rcs = new RegExp('(^|\\s+)(no-)?'+cs+'(\\s+|$)');
-
-	<?php	if ( $cross_domain ) : ?>
-			request = (function(){ var xhr = new XMLHttpRequest(); return ('withCredentials' in xhr); })();
-	<?php	else : ?>
-			request = true;
-	<?php	endif; ?>
-
-			b[c] = b[c].replace( rcs, ' ' );
-			// The customizer requires postMessage and CORS (if the site is cross domain).
-			b[c] += ( window.postMessage && request ? ' ' : ' no-' ) + cs;
-		}());
-	</script>
-	<?php
-	wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __FUNCTION__ ) );
+	return WP_Theme_Functions::wp_customize_support_script();
 }
 
 /**

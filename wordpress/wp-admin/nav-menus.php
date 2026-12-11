@@ -681,8 +681,7 @@ if ( is_nav_menu( $nav_menu_selected_id ) ) {
  * @return string Modified CSS classes including the menu max depth class.
  */
 function wp_nav_menu_max_depth( $classes ) {
-	global $_wp_nav_menu_max_depth;
-	return "$classes menu-max-depth-$_wp_nav_menu_max_depth";
+	return WP_Admin_Page_Nav_Menus_Functions::wp_nav_menu_max_depth( $classes );
 }
 
 add_filter( 'admin_body_class', 'wp_nav_menu_max_depth' );

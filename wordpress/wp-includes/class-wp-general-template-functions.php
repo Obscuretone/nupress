@@ -4245,4 +4245,11 @@ class WP_General_Template_Functions {
 
 		return $result;
 	}
+
+	/** @see wp_strict_cross_origin_referrer() */
+	public static function wp_strict_cross_origin_referrer() {
+		?>
+	<meta name='referrer' content='strict-origin-when-cross-origin' />
+	<?php
+	}
 }

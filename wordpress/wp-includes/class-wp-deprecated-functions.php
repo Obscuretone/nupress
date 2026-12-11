@@ -3281,4 +3281,192 @@ class WP_Deprecated_Functions {
 
 		return $html;
 	}
+
+	/** @see wp_sensitive_page_meta() */
+	public static function wp_sensitive_page_meta() {
+		_deprecated_function( 'wp_sensitive_page_meta', '5.7.0', 'wp_robots_sensitive_page()' );
+
+		?>
+	<meta name='robots' content='noindex,noarchive' />
+	<?php
+		wp_strict_cross_origin_referrer();
+	}
+
+	/** @see print_embed_styles() */
+	public static function print_embed_styles() {
+		_deprecated_function( 'print_embed_styles', '6.4.0', 'wp_enqueue_embed_styles' );
+
+		$suffix = SCRIPT_DEBUG ? '' : '.min';
+		?>
+	<style>
+		<?php echo file_get_contents( ABSPATH . WPINC . "/css/wp-embed-template$suffix.css" ); ?>
+	</style>
+	<?php
+	}
+
+	/** @see print_emoji_styles() */
+	public static function print_emoji_styles() {
+		_deprecated_function( 'print_emoji_styles', '6.4.0', 'wp_enqueue_emoji_styles' );
+		static $printed = false;
+
+		if ( $printed ) {
+			return;
+		}
+
+		$printed = true;
+
+		?>
+	<style>
+	img.wp-smiley,
+	img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+	</style>
+	<?php
+	}
+
+	/** @see wp_admin_bar_header() */
+	public static function wp_admin_bar_header() {
+		_deprecated_function( 'wp_admin_bar_header', '6.4.0', 'wp_enqueue_admin_bar_header_styles' );
+		?>
+	<style media="print">#wpadminbar { display:none; }</style>
+	<?php
+	}
+
+	/** @see _admin_bar_bump_cb() */
+	public static function _admin_bar_bump_cb() {
+		_deprecated_function( '_admin_bar_bump_cb', '6.4.0', 'wp_enqueue_admin_bar_bump_styles' );
+		?>
+	<style media="screen">
+	html { margin-top: 32px !important; }
+	@media screen and ( max-width: 782px ) {
+	  html { margin-top: 46px !important; }
+	}
+	</style>
+	<?php
+	}
+
+	/** @see the_block_template_skip_link() */
+	public static function the_block_template_skip_link() {
+		_deprecated_function( 'the_block_template_skip_link', '6.4.0', 'wp_enqueue_block_template_skip_link()' );
+
+		global $_wp_current_template_content;
+
+		// Early exit if not a block theme.
+		if ( ! current_theme_supports( 'block-templates' ) ) {
+			return;
+		}
+
+		// Early exit if not a block template.
+		if ( ! $_wp_current_template_content ) {
+			return;
+		}
+		?>
+
+	<?php
+		/**
+		 * Print the skip-link styles.
+		 */
+		?>
+	<style id="skip-link-styles">
+		.skip-link.screen-reader-text {
+			border: 0;
+			clip-path: inset(50%);
+			height: 1px;
+			margin: -1px;
+			overflow: hidden;
+			padding: 0;
+			position: absolute !important;
+			width: 1px;
+			/* Many screen reader and browser combinations announce broken words as they would appear visually. */
+			word-wrap: normal !important;
+			word-break: normal !important;
+		}
+
+		.skip-link.screen-reader-text:focus {
+			background-color: #eee;
+			clip-path: none;
+			color: #444;
+			display: block;
+			font-size: 1em;
+			height: auto;
+			left: 5px;
+			line-height: normal;
+			padding: 15px 23px 14px;
+			text-decoration: none;
+			top: 5px;
+			width: auto;
+			z-index: 100000;
+		}
+	</style>
+	<?php
+		/**
+		 * Print the skip-link script.
+		 */
+		?>
+	<script>
+	( function() {
+		var skipLinkTarget = document.querySelector( 'main' ),
+			sibling,
+			skipLinkTargetID,
+			skipLink;
+
+		// Early exit if a skip-link target can't be located.
+		if ( ! skipLinkTarget ) {
+			return;
+		}
+
+		/*
+		 * Get the site wrapper.
+		 * The skip-link will be injected in the beginning of it.
+		 */
+		sibling = document.querySelector( '.wp-site-blocks' );
+
+		// Early exit if the root element was not found.
+		if ( ! sibling ) {
+			return;
+		}
+
+		// Get the skip-link target's ID, and generate one if it doesn't exist.
+		skipLinkTargetID = skipLinkTarget.id;
+		if ( ! skipLinkTargetID ) {
+			skipLinkTargetID = 'wp--skip-link--target';
+			skipLinkTarget.id = skipLinkTargetID;
+		}
+
+		// Create the skip link.
+		skipLink = document.createElement( 'a' );
+		skipLink.classList.add( 'skip-link', 'screen-reader-text' );
+		skipLink.href = '#' + skipLinkTargetID;
+		skipLink.innerHTML = '<?php /* translators: Hidden accessibility text. */ esc_html_e( 'Skip to content' ); ?>';
+
+		// Inject the skip link.
+		sibling.parentElement.insertBefore( skipLink, sibling );
+	}() );
+	</script>
+	<?php
+	}
+
+	/** @see wp_print_auto_sizes_contain_css_fix() */
+	public static function wp_print_auto_sizes_contain_css_fix() {
+		_deprecated_function( 'wp_print_auto_sizes_contain_css_fix', '6.9.0', 'wp_enqueue_img_auto_sizes_contain_css_fix' );
+
+		/** This filter is documented in wp-includes/media.php */
+		$add_auto_sizes = apply_filters( 'wp_img_tag_add_auto_sizes', true );
+		if ( ! $add_auto_sizes ) {
+			return;
+		}
+
+		?>
+	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
+	<?php
+	}
 }

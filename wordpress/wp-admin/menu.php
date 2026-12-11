@@ -284,13 +284,7 @@ if ( ! is_multisite() ) {
  *              Relocates to Tools for block themes.
  */
 function _add_themes_utility_last() {
-	add_submenu_page(
-		wp_is_block_theme() ? 'tools.php' : 'themes.php',
-		__( 'Theme File Editor' ),
-		__( 'Theme File Editor' ),
-		'edit_themes',
-		'theme-editor.php'
-	);
+	return WP_Admin_Page_Menu_Functions::_add_themes_utility_last();
 }
 
 /**
@@ -301,16 +295,7 @@ function _add_themes_utility_last() {
  * @since 5.9.0
  */
 function _add_plugin_file_editor_to_tools() {
-	if ( ! wp_is_block_theme() ) {
-		return;
-	}
-	add_submenu_page(
-		'tools.php',
-		__( 'Plugin File Editor' ),
-		__( 'Plugin File Editor' ),
-		'edit_plugins',
-		'plugin-editor.php'
-	);
+	return WP_Admin_Page_Menu_Functions::_add_plugin_file_editor_to_tools();
 }
 
 $count = '';

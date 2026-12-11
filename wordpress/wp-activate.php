@@ -87,14 +87,7 @@ do_action( 'activate_header' );
  * @since MU (3.0.0)
  */
 function do_activate_header() {
-	/**
-	 * Fires within the `<head>` section of the Site Activation page.
-	 *
-	 * Fires on the {@see 'wp_head'} action.
-	 *
-	 * @since 3.0.0
-	 */
-	do_action( 'activate_wp_head' );
+	return WP_Page_Wp_Activate_Functions::do_activate_header();
 }
 add_action( 'wp_head', 'do_activate_header' );
 
@@ -104,17 +97,7 @@ add_action( 'wp_head', 'do_activate_header' );
  * @since MU (3.0.0)
  */
 function wpmu_activate_stylesheet() {
-	?>
-	<style>
-		.wp-activate-container { width: 90%; margin: 0 auto; text-align: start; padding: 24px; box-sizing: border-box; }
-		.wp-activate-container form { margin: 24px 0; }
-		.wp-activate-container p { font-size: 18px; }
-		#key, #submit { font-size: 24px; box-sizing: border-box; margin: 5px 0; }
-		#key { width: 100%; direction: ltr; }
-		#submit { width: auto; }
-		span.h3 { font-weight: 600; }
-	</style>
-	<?php
+	return WP_Page_Wp_Activate_Functions::wpmu_activate_stylesheet();
 }
 add_action( 'wp_head', 'wpmu_activate_stylesheet' );
 add_action( 'wp_head', 'wp_strict_cross_origin_referrer' );

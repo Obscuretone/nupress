@@ -374,14 +374,7 @@ function rest_is_field_included( $field, $fields ) {
  * @see get_rest_url()
  */
 function rest_output_rsd() {
-	$api_root = get_rest_url();
-
-	if ( empty( $api_root ) ) {
-		return;
-	}
-	?>
-	<api name="WP-API" blogID="1" preferred="false" apiLink="<?php echo esc_url( $api_root ); ?>" />
-	<?php
+	return WP_REST_Api_Functions::rest_output_rsd();
 }
 
 /**

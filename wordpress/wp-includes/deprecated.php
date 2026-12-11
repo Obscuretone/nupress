@@ -3007,12 +3007,7 @@ function wp_no_robots() {
  * @see wp_robots_sensitive_page()
  */
 function wp_sensitive_page_meta() {
-	_deprecated_function( __FUNCTION__, '5.7.0', 'wp_robots_sensitive_page()' );
-
-	?>
-	<meta name='robots' content='noindex,noarchive' />
-	<?php
-	wp_strict_cross_origin_referrer();
+	return WP_Deprecated_Functions::wp_sensitive_page_meta();
 }
 
 /**
@@ -4092,14 +4087,7 @@ function _wp_theme_json_webfonts_handler() {
  * @deprecated 6.4.0 Use wp_enqueue_embed_styles() instead.
  */
 function print_embed_styles() {
-	_deprecated_function( __FUNCTION__, '6.4.0', 'wp_enqueue_embed_styles' );
-
-	$suffix = SCRIPT_DEBUG ? '' : '.min';
-	?>
-	<style>
-		<?php echo file_get_contents( ABSPATH . WPINC . "/css/wp-embed-template$suffix.css" ); ?>
-	</style>
-	<?php
+	return WP_Deprecated_Functions::print_embed_styles();
 }
 
 /**
@@ -4109,31 +4097,7 @@ function print_embed_styles() {
  * @deprecated 6.4.0 Use wp_enqueue_emoji_styles() instead.
  */
 function print_emoji_styles() {
-	_deprecated_function( __FUNCTION__, '6.4.0', 'wp_enqueue_emoji_styles' );
-	static $printed = false;
-
-	if ( $printed ) {
-		return;
-	}
-
-	$printed = true;
-
-	?>
-	<style>
-	img.wp-smiley,
-	img.emoji {
-		display: inline !important;
-		border: none !important;
-		box-shadow: none !important;
-		height: 1em !important;
-		width: 1em !important;
-		margin: 0 0.07em !important;
-		vertical-align: -0.1em !important;
-		background: none !important;
-		padding: 0 !important;
-	}
-	</style>
-	<?php
+	return WP_Deprecated_Functions::print_emoji_styles();
 }
 
 /**
@@ -4143,10 +4107,7 @@ function print_emoji_styles() {
  * @deprecated 6.4.0 Use wp_enqueue_admin_bar_header_styles() instead.
  */
 function wp_admin_bar_header() {
-	_deprecated_function( __FUNCTION__, '6.4.0', 'wp_enqueue_admin_bar_header_styles' );
-	?>
-	<style media="print">#wpadminbar { display:none; }</style>
-	<?php
+	return WP_Deprecated_Functions::wp_admin_bar_header();
 }
 
 /**
@@ -4156,15 +4117,7 @@ function wp_admin_bar_header() {
  * @deprecated 6.4.0 Use wp_enqueue_admin_bar_bump_styles() instead.
  */
 function _admin_bar_bump_cb() {
-	_deprecated_function( __FUNCTION__, '6.4.0', 'wp_enqueue_admin_bar_bump_styles' );
-	?>
-	<style media="screen">
-	html { margin-top: 32px !important; }
-	@media screen and ( max-width: 782px ) {
-	  html { margin-top: 46px !important; }
-	}
-	</style>
-	<?php
+	return WP_Deprecated_Functions::_admin_bar_bump_cb();
 }
 
 /**
@@ -4245,103 +4198,7 @@ function _remove_theme_attribute_in_block_template_content( $template_content ) 
  * @global string $_wp_current_template_content
  */
 function the_block_template_skip_link() {
-	_deprecated_function( __FUNCTION__, '6.4.0', 'wp_enqueue_block_template_skip_link()' );
-
-	global $_wp_current_template_content;
-
-	// Early exit if not a block theme.
-	if ( ! current_theme_supports( 'block-templates' ) ) {
-		return;
-	}
-
-	// Early exit if not a block template.
-	if ( ! $_wp_current_template_content ) {
-		return;
-	}
-	?>
-
-	<?php
-	/**
-	 * Print the skip-link styles.
-	 */
-	?>
-	<style id="skip-link-styles">
-		.skip-link.screen-reader-text {
-			border: 0;
-			clip-path: inset(50%);
-			height: 1px;
-			margin: -1px;
-			overflow: hidden;
-			padding: 0;
-			position: absolute !important;
-			width: 1px;
-			/* Many screen reader and browser combinations announce broken words as they would appear visually. */
-			word-wrap: normal !important;
-			word-break: normal !important;
-		}
-
-		.skip-link.screen-reader-text:focus {
-			background-color: #eee;
-			clip-path: none;
-			color: #444;
-			display: block;
-			font-size: 1em;
-			height: auto;
-			left: 5px;
-			line-height: normal;
-			padding: 15px 23px 14px;
-			text-decoration: none;
-			top: 5px;
-			width: auto;
-			z-index: 100000;
-		}
-	</style>
-	<?php
-	/**
-	 * Print the skip-link script.
-	 */
-	?>
-	<script>
-	( function() {
-		var skipLinkTarget = document.querySelector( 'main' ),
-			sibling,
-			skipLinkTargetID,
-			skipLink;
-
-		// Early exit if a skip-link target can't be located.
-		if ( ! skipLinkTarget ) {
-			return;
-		}
-
-		/*
-		 * Get the site wrapper.
-		 * The skip-link will be injected in the beginning of it.
-		 */
-		sibling = document.querySelector( '.wp-site-blocks' );
-
-		// Early exit if the root element was not found.
-		if ( ! sibling ) {
-			return;
-		}
-
-		// Get the skip-link target's ID, and generate one if it doesn't exist.
-		skipLinkTargetID = skipLinkTarget.id;
-		if ( ! skipLinkTargetID ) {
-			skipLinkTargetID = 'wp--skip-link--target';
-			skipLinkTarget.id = skipLinkTargetID;
-		}
-
-		// Create the skip link.
-		skipLink = document.createElement( 'a' );
-		skipLink.classList.add( 'skip-link', 'screen-reader-text' );
-		skipLink.href = '#' + skipLinkTargetID;
-		skipLink.innerHTML = '<?php /* translators: Hidden accessibility text. */ esc_html_e( 'Skip to content' ); ?>';
-
-		// Inject the skip link.
-		sibling.parentElement.insertBefore( skipLink, sibling );
-	}() );
-	</script>
-	<?php
+	return WP_Deprecated_Functions::the_block_template_skip_link();
 }
 
 /**
@@ -4496,17 +4353,7 @@ function wp_add_editor_classic_theme_styles( $editor_settings ) {
  * @link https://core.trac.wordpress.org/ticket/62731
  */
 function wp_print_auto_sizes_contain_css_fix() {
-	_deprecated_function( __FUNCTION__, '6.9.0', 'wp_enqueue_img_auto_sizes_contain_css_fix' );
-
-	/** This filter is documented in wp-includes/media.php */
-	$add_auto_sizes = apply_filters( 'wp_img_tag_add_auto_sizes', true );
-	if ( ! $add_auto_sizes ) {
-		return;
-	}
-
-	?>
-	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
-	<?php
+	return WP_Deprecated_Functions::wp_print_auto_sizes_contain_css_fix();
 }
 
 /**

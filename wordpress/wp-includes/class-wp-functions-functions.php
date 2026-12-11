@@ -6380,4 +6380,290 @@ All at ###SITENAME###
 			restore_previous_locale();
 		}
 	}
+
+	/** @see wp_normalize_path() */
+	public static function wp_normalize_path( $path ): string {
+		$path = (string) $path;
+
+		static $cache = array();
+		if ( ! isset( $cache[ $path ] ) ) {
+			$cache[ $path ] = WP_Functions_Functions::normalize_path_uncached( $path );
+		}
+
+		return $cache[ $path ];
+	}
+
+	/** @see _default_wp_die_handler() */
+	public static function _default_wp_die_handler( $message, $title = '', $args = array() ) {
+		list( $message, $title, $parsed_args ) = _wp_die_process_input( $message, $title, $args );
+
+		if ( is_string( $message ) ) {
+			if ( ! empty( $parsed_args['additional_errors'] ) ) {
+				$message = array_merge(
+					array( $message ),
+					wp_list_pluck( $parsed_args['additional_errors'], 'message' )
+				);
+				$message = "<ul>\n\t\t<li>" . implode( "</li>\n\t\t<li>", $message ) . "</li>\n\t</ul>";
+			}
+
+			$message = sprintf(
+				'<div class="wp-die-message">%s</div>',
+				$message
+			);
+		}
+
+		$have_gettext = function_exists( '__' );
+
+		if ( ! empty( $parsed_args['link_url'] ) && ! empty( $parsed_args['link_text'] ) ) {
+			$link_url = $parsed_args['link_url'];
+			if ( function_exists( 'esc_url' ) ) {
+				$link_url = esc_url( $link_url );
+			}
+			$link_text = $parsed_args['link_text'];
+			$message  .= "\n<p><a href='{$link_url}'>{$link_text}</a></p>";
+		}
+
+		if ( isset( $parsed_args['back_link'] ) && $parsed_args['back_link'] ) {
+			$back_text = $have_gettext ? __( '&laquo; Back' ) : '&laquo; Back';
+			$message  .= "\n<p><a href='javascript:history.back()'>$back_text</a></p>";
+		}
+
+		if ( ! did_action( 'admin_head' ) ) :
+			if ( ! headers_sent() ) {
+				header( "Content-Type: text/html; charset={$parsed_args['charset']}" );
+				status_header( $parsed_args['response'] );
+				nocache_headers();
+			}
+
+			$text_direction = $parsed_args['text_direction'];
+			$dir_attr       = "dir='$text_direction'";
+
+			/*
+			 * If `text_direction` was not explicitly passed,
+			 * use get_language_attributes() if available.
+			 */
+			if ( empty( $args['text_direction'] )
+				&& function_exists( 'language_attributes' ) && function_exists( 'is_rtl' )
+			) {
+				$dir_attr = get_language_attributes();
+			}
+			?>
+<!DOCTYPE html>
+<html <?php echo $dir_attr; ?>>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=<?php echo $parsed_args['charset']; ?>" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<?php
+			if ( function_exists( 'wp_robots' ) && function_exists( 'wp_robots_no_robots' ) && function_exists( 'add_filter' ) ) {
+				add_filter( 'wp_robots', 'wp_robots_no_robots' );
+				// Prevent warnings because of $wp_query not existing.
+				remove_filter( 'wp_robots', 'wp_robots_noindex_embeds' );
+				remove_filter( 'wp_robots', 'wp_robots_noindex_search' );
+				wp_robots();
+			}
+			?>
+	<title><?php echo $title; ?></title>
+	<style>
+		html {
+			background: #f1f1f1;
+		}
+		body {
+			background: #fff;
+			border: 1px solid #ccd0d4;
+			color: #444;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+			margin: 2em auto;
+			padding: 1em 2em;
+			max-width: 700px;
+			-webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+			box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+		}
+		h1 {
+			border-bottom: 1px solid #dadada;
+			clear: both;
+			color: #666;
+			font-size: 24px;
+			margin: 30px 0 0 0;
+			padding: 0;
+			padding-bottom: 7px;
+		}
+		#error-page {
+			margin-top: 50px;
+		}
+		#error-page p,
+		#error-page .wp-die-message {
+			font-size: 14px;
+			line-height: 1.5;
+			margin: 25px 0 20px;
+		}
+		#error-page code {
+			font-family: Consolas, Monaco, monospace;
+		}
+		ul li {
+			margin-bottom: 10px;
+			font-size: 14px ;
+		}
+		a {
+			color: #3858e9;
+		}
+		a:hover,
+		a:active {
+			color: #183ad6;
+		}
+		a:focus {
+			color: #183ad6;
+			box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #3858e9);
+			outline: 2px solid transparent;
+		}
+		.button {
+			background: #f3f5f6;
+			border: 1px solid #016087;
+			color: #016087;
+			display: inline-block;
+			text-decoration: none;
+			font-size: 13px;
+			line-height: 2;
+			height: 28px;
+			margin: 0;
+			padding: 0 10px 1px;
+			cursor: pointer;
+			-webkit-border-radius: 3px;
+			-webkit-appearance: none;
+			border-radius: 3px;
+			white-space: nowrap;
+			-webkit-box-sizing: border-box;
+			-moz-box-sizing:    border-box;
+			box-sizing:         border-box;
+
+			vertical-align: top;
+		}
+
+		.button.button-large {
+			line-height: 2.30769231;
+			min-height: 32px;
+			padding: 0 12px;
+		}
+
+		.button:hover,
+		.button:focus {
+			background: #f1f1f1;
+		}
+
+		.button:focus {
+			background: #f3f5f6;
+			border-color: #007cba;
+			-webkit-box-shadow: 0 0 0 1px #007cba;
+			box-shadow: 0 0 0 1px #007cba;
+			color: #016087;
+			outline: 2px solid transparent;
+			outline-offset: 0;
+		}
+
+		.button:active {
+			background: #f3f5f6;
+			border-color: #7e8993;
+			-webkit-box-shadow: none;
+			box-shadow: none;
+		}
+
+		<?php
+			if ( 'rtl' === $text_direction ) {
+				echo 'body { font-family: Tahoma, Arial; }';
+			}
+			?>
+	</style>
+</head>
+<body id="error-page">
+<?php endif; // ! did_action( 'admin_head' ) ?>
+	<?php echo $message; ?>
+</body>
+</html>
+	<?php
+		if ( $parsed_args['exit'] ) {
+			die();
+		}
+	}
+
+	/** @see wp_auth_check_html() */
+	public static function wp_auth_check_html() {
+		$login_url      = wp_login_url();
+		$current_domain = ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'];
+		$same_domain    = str_starts_with( $login_url, $current_domain );
+
+		/**
+		 * Filters whether the authentication check originated at the same domain.
+		 *
+		 * @since 3.6.0
+		 *
+		 * @param bool $same_domain Whether the authentication check originated at the same domain.
+		 */
+		$same_domain = apply_filters( 'wp_auth_check_same_domain', $same_domain );
+		$wrap_class  = $same_domain ? 'hidden' : 'hidden fallback';
+
+		?>
+	<div id="wp-auth-check-wrap" class="<?php echo $wrap_class; ?>">
+	<div id="wp-auth-check-bg"></div>
+	<div id="wp-auth-check">
+	<button type="button" class="wp-auth-check-close button-link"><span class="screen-reader-text">
+		<?php
+			/* translators: Hidden accessibility text. */
+			_e( 'Close dialog' );
+			?>
+	</span></button>
+	<?php
+
+		if ( $same_domain ) {
+			$login_src = add_query_arg(
+				array(
+					'interim-login' => '1',
+					'wp_lang'       => get_user_locale(),
+				),
+				$login_url
+			);
+			?>
+		<div id="wp-auth-check-form" class="loading" data-src="<?php echo esc_url( $login_src ); ?>"></div>
+		<?php
+		}
+
+		?>
+	<div class="wp-auth-fallback">
+		<p><b class="wp-auth-fallback-expired" tabindex="0"><?php _e( 'Session expired' ); ?></b></p>
+		<p><a href="<?php echo esc_url( $login_url ); ?>" target="_blank"><?php _e( 'Please log in again.' ); ?></a>
+		<?php _e( 'The login page will open in a new tab. After logging in you can close it and return to this page.' ); ?></p>
+	</div>
+	</div>
+	</div>
+	<?php
+	}
+
+	/** @see wp_post_preview_js() */
+	public static function wp_post_preview_js() {
+		global $post;
+
+		if ( ! is_preview() || empty( $post ) ) {
+			return;
+		}
+
+		// Has to match the window name used in post_submit_meta_box().
+		$name = 'wp-preview-' . (int) $post->ID;
+
+		ob_start();
+		?>
+	<script>
+	( function() {
+		var query = document.location.search;
+
+		if ( query && query.indexOf( 'preview=true' ) !== -1 ) {
+			window.name = '<?php echo $name; ?>';
+		}
+
+		if ( window.addEventListener ) {
+			window.addEventListener( 'pagehide', function() { window.name = ''; } );
+		}
+	}());
+	//# sourceURL=<?php echo rawurlencode( 'wp_post_preview_js' ); ?>
+	</script>
+	<?php
+		wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
+	}
 }

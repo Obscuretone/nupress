@@ -108,28 +108,7 @@ $step = isset( $_GET['step'] ) ? (int) $_GET['step'] : -1;
  * @param string|string[] $body_classes Class attribute values for the body tag.
  */
 function setup_config_display_header( $body_classes = array() ) {
-	$body_classes   = (array) $body_classes;
-	$body_classes[] = 'wp-core-ui';
-	$body_classes[] = 'admin-color-modern';
-
-	if ( is_rtl() ) {
-		$body_classes[] = 'rtl';
-	}
-
-	header( 'Content-Type: text/html; charset=utf-8' );
-	?>
-<!DOCTYPE html>
-<html <?php language_attributes(); ?>>
-<head>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<meta name="robots" content="noindex,nofollow" />
-	<title><?php _e( 'WordPress &rsaquo; Setup Configuration File' ); ?></title>
-	<?php wp_admin_css( 'install', true ); ?>
-</head>
-<body class="<?php echo implode( ' ', $body_classes ); ?>">
-<p id="logo"><?php _e( 'WordPress' ); ?></p>
-	<?php
+	return WP_Admin_Page_Setup_Config_Functions::setup_config_display_header( $body_classes );
 } // End function setup_config_display_header();
 
 /**

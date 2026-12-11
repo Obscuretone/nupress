@@ -2870,4 +2870,16 @@ class WP_REST_Api_Functions {
 
 		return new WP_REST_Response( $data, $status );
 	}
+
+	/** @see rest_output_rsd() */
+	public static function rest_output_rsd() {
+		$api_root = get_rest_url();
+
+		if ( empty( $api_root ) ) {
+			return;
+		}
+		?>
+	<api name="WP-API" blogID="1" preferred="false" apiLink="<?php echo esc_url( $api_root ); ?>" />
+	<?php
+	}
 }

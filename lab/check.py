@@ -57,3 +57,13 @@ with client.open(BASE_URL + '/wp-login.php', data=login_form, timeout=10) as res
     assert response.url == BASE_URL + '/wp-admin/', response.url
     assert 'id="wpadminbar"' in response.read().decode('utf-8')
 print('PASS the lab admin can sign in and load the dashboard')
+
+for path, marker in (
+    ("/wp-admin/export.php", "id=\"export-filters\""),
+    ("/wp-admin/options-general.php", "name=\"siteurl\""),
+    ("/wp-admin/themes.php", "id=\"tmpl-theme\""),
+):
+    with client.open(BASE_URL + path, timeout=10) as response:
+        assert response.status == 200 and response.url == BASE_URL + path, (path, response.status, response.url)
+        assert marker in response.read().decode("utf-8"), path
+    print("PASS " + path + " renders for the lab admin")

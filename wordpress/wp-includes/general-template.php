@@ -1404,9 +1404,7 @@ function rsd_link() {
  * @since 5.7.0
  */
 function wp_strict_cross_origin_referrer() {
-	?>
-	<meta name='referrer' content='strict-origin-when-cross-origin' />
-	<?php
+	return WP_General_Template_Functions::wp_strict_cross_origin_referrer();
 }
 
 /**
