@@ -19,8 +19,11 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 	 * WP_Sitemaps_Posts constructor.
 	 *
 	 * @since 5.5.0
+	 * @param callable|null $using_permalinks Supplies the current permalink mode.
 	 */
-	public function __construct() {
+	public function __construct( ?callable $using_permalinks = null ) {
+		parent::__construct( $using_permalinks );
+
 		$this->name        = 'posts';
 		$this->object_type = 'post';
 	}

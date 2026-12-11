@@ -411,7 +411,7 @@ class WP_Canonical_Functions {
 			}
 
 			if ( WP_Query_Functions::get_query_var( 'sitemap' ) ) {
-				$redirect_url      = WP_Sitemaps_Functions::get_sitemap_url( WP_Query_Functions::get_query_var( 'sitemap' ), WP_Query_Functions::get_query_var( 'sitemap-subtype' ), WP_Query_Functions::get_query_var( 'paged' ) );
+				$redirect_url      = get_sitemap_url( WP_Query_Functions::get_query_var( 'sitemap' ), WP_Query_Functions::get_query_var( 'sitemap-subtype' ), WP_Query_Functions::get_query_var( 'paged' ) );
 				$redirect['query'] = WP_Functions_Functions::remove_query_arg( array( 'sitemap', 'sitemap-subtype', 'paged' ), $redirect['query'] );
 			} elseif ( WP_Query_Functions::get_query_var( 'paged' ) || WP_Query_Functions::is_feed() || WP_Query_Functions::get_query_var( 'cpage' ) ) {
 				// Paging and feeds.

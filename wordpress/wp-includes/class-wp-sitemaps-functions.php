@@ -7,12 +7,10 @@
 
 class WP_Sitemaps_Functions {
 	/** @see wp_sitemaps_get_server() */
-	public static function wp_sitemaps_get_server() {
-		global $wp_sitemaps;
-
+	public static function wp_sitemaps_get_server( &$wp_sitemaps, callable $using_permalinks, callable $current_query ) {
 		// If there isn't a global instance, set and bootstrap the sitemaps system.
 		if ( empty( $wp_sitemaps ) ) {
-			$wp_sitemaps = new WP_Sitemaps();
+			$wp_sitemaps = new WP_Sitemaps( $using_permalinks, $current_query );
 			$wp_sitemaps->init();
 
 			/**
@@ -31,16 +29,12 @@ class WP_Sitemaps_Functions {
 	}
 
 	/** @see wp_get_sitemap_providers() */
-	public static function wp_get_sitemap_providers() {
-		$sitemaps = WP_Sitemaps_Functions::wp_sitemaps_get_server();
-
+	public static function wp_get_sitemap_providers( $sitemaps ) {
 		return $sitemaps->registry->get_providers();
 	}
 
 	/** @see wp_register_sitemap_provider() */
-	public static function wp_register_sitemap_provider( $name, WP_Sitemaps_Provider $provider ) {
-		$sitemaps = WP_Sitemaps_Functions::wp_sitemaps_get_server();
-
+	public static function wp_register_sitemap_provider( $sitemaps, $name, WP_Sitemaps_Provider $provider ) {
 		return $sitemaps->registry->add_provider( $name, $provider );
 	}
 
@@ -58,9 +52,7 @@ class WP_Sitemaps_Functions {
 	}
 
 	/** @see get_sitemap_url() */
-	public static function get_sitemap_url( $name, $subtype_name = '', $page = 1 ) {
-		$sitemaps = WP_Sitemaps_Functions::wp_sitemaps_get_server();
-
+	public static function get_sitemap_url( $sitemaps, $name, $subtype_name = '', $page = 1 ) {
 		if ( ! $sitemaps ) {
 			return false;
 		}
@@ -101,19 +93,6 @@ class WP_Sitemaps_Functions {
 		$registered = true;
 
 		/**
-		 * Retrieves the current Sitemaps server instance.
-		 *
-		 * @since 5.5.0
-		 *
-		 * @global WP_Sitemaps $wp_sitemaps Global Core Sitemaps instance.
-		 *
-		 * @return WP_Sitemaps Sitemaps instance.
-		 */
-		function wp_sitemaps_get_server() {
-			return WP_Sitemaps_Functions::wp_sitemaps_get_server();
-		}
-
-		/**
 		 * Gets an array of sitemap providers.
 		 *
 		 * @since 5.5.0
@@ -121,7 +100,7 @@ class WP_Sitemaps_Functions {
 		 * @return WP_Sitemaps_Provider[] Array of sitemap providers.
 		 */
 		function wp_get_sitemap_providers() {
-			return WP_Sitemaps_Functions::wp_get_sitemap_providers();
+			return WP_Sitemaps_Functions::wp_get_sitemap_providers( wp_sitemaps_get_server() );
 		}
 
 		/**
@@ -134,7 +113,7 @@ class WP_Sitemaps_Functions {
 		 * @return bool Whether the sitemap was added.
 		 */
 		function wp_register_sitemap_provider( $name, WP_Sitemaps_Provider $provider ) {
-			return WP_Sitemaps_Functions::wp_register_sitemap_provider( $name, $provider );
+			return WP_Sitemaps_Functions::wp_register_sitemap_provider( wp_sitemaps_get_server(), $name, $provider );
 		}
 
 		/**
@@ -160,7 +139,7 @@ class WP_Sitemaps_Functions {
 		 * @return string|false The sitemap URL or false if the sitemap doesn't exist.
 		 */
 		function get_sitemap_url( $name, $subtype_name = '', $page = 1 ) {
-			return WP_Sitemaps_Functions::get_sitemap_url( $name, $subtype_name, $page );
+			return WP_Sitemaps_Functions::get_sitemap_url( wp_sitemaps_get_server(), $name, $subtype_name, $page );
 		}
 	}
 }

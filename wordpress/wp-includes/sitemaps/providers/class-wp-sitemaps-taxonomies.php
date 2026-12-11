@@ -19,8 +19,11 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 	 * WP_Sitemaps_Taxonomies constructor.
 	 *
 	 * @since 5.5.0
+	 * @param callable|null $using_permalinks Supplies the current permalink mode.
 	 */
-	public function __construct() {
+	public function __construct( ?callable $using_permalinks = null ) {
+		parent::__construct( $using_permalinks );
+
 		$this->name        = 'taxonomies';
 		$this->object_type = 'term';
 	}

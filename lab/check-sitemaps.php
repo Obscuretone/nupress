@@ -33,4 +33,35 @@ if ( ! in_array( get_permalink( $fixture ), $post_urls, true ) ) {
 	throw new RuntimeException( 'The sitemap provider did not list the published fixture.' );
 }
 
+$using_permalinks = false;
+$request_query    = new WP_Query();
+$sitemaps         = new WP_Sitemaps(
+	static function () use ( &$using_permalinks ): bool {
+		return $using_permalinks;
+	},
+	static function () use ( $request_query ): WP_Query {
+		return $request_query;
+	}
+);
+$sitemaps->register_sitemaps();
+$posts_provider = $sitemaps->registry->get_provider( 'posts' );
+if ( $sitemaps->index->get_index_url() !== home_url( '/?sitemap=index' )
+	|| $posts_provider->get_sitemap_url( 'post', 1 ) !== home_url( '/?sitemap=posts&sitemap-subtype=post&paged=1' ) ) {
+	throw new RuntimeException( 'Injected plain permalink behavior was ignored.' );
+}
+
+$using_permalinks = true;
+if ( $sitemaps->index->get_index_url() !== home_url( '/wp-sitemap.xml' )
+	|| $posts_provider->get_sitemap_url( 'post', 1 ) !== home_url( '/wp-sitemap-posts-post-1.xml' ) ) {
+	throw new RuntimeException( 'Injected pretty permalink behavior was ignored.' );
+}
+
+$request_query->set( 'sitemap', 'unknown-provider' );
+$global_is_404 = $GLOBALS['wp_query']->is_404();
+$sitemaps->render_sitemaps();
+if ( ! $request_query->is_404() || $global_is_404 !== $GLOBALS['wp_query']->is_404() ) {
+	throw new RuntimeException( 'Sitemap 404 handling did not use the injected request query.' );
+}
+
 echo "PASS sitemap class availability, provider order, and published fixture URL.\n";
+echo "PASS sitemap URL and 404 logic use the injected dependencies.\n";

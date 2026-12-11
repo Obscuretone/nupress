@@ -16,6 +16,14 @@
  */
 #[AllowDynamicProperties]
 abstract class WP_Sitemaps_Provider {
+
+	/** @var callable|null Supplies the current permalink mode. */
+	private $using_permalinks;
+
+	/** @param callable|null $using_permalinks Supplies the current permalink mode. */
+	public function __construct( ?callable $using_permalinks = null ) {
+		$this->using_permalinks = $using_permalinks;
+	}
 	/**
 	 * Provider name.
 	 *
@@ -139,14 +147,13 @@ abstract class WP_Sitemaps_Provider {
 	 *
 	 * @since 5.5.0
 	 *
-	 * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
 	 *
 	 * @param string $name The name of the sitemap.
 	 * @param int    $page The page of the sitemap.
 	 * @return string The composed URL for a sitemap entry.
 	 */
 	public function get_sitemap_url( $name, $page ) {
-		global $wp_rewrite;
+		$using_permalinks = $this->using_permalinks ?? '_wp_sitemaps_using_permalinks';
 
 		// Accounts for cases where name is not included, ex: sitemaps-users-1.xml.
 		$params = array_filter(
@@ -162,7 +169,7 @@ abstract class WP_Sitemaps_Provider {
 			implode( '-', $params )
 		);
 
-		if ( ! $wp_rewrite->using_permalinks() ) {
+		if ( ! $using_permalinks() ) {
 			$basename = '/?' . http_build_query( $params, '', '&' );
 		}
 

@@ -43,15 +43,26 @@ class WP_Sitemaps {
 	 */
 	public $renderer;
 
+	/** @var callable Supplies the current permalink mode. */
+	private $using_permalinks;
+
+	/** @var callable Supplies the active WP_Query. */
+	private $current_query;
+
 	/**
 	 * WP_Sitemaps constructor.
 	 *
 	 * @since 5.5.0
+	 * @param callable|null $using_permalinks Supplies the current permalink mode.
+	 * @param callable|null $current_query    Supplies the active WP_Query.
 	 */
-	public function __construct() {
+	public function __construct( ?callable $using_permalinks = null, ?callable $current_query = null ) {
+		$this->using_permalinks = $using_permalinks ?? '_wp_sitemaps_using_permalinks';
+		$this->current_query    = $current_query ?? '_wp_sitemaps_current_query';
+
 		$this->registry = new WP_Sitemaps_Registry();
 		$this->renderer = new WP_Sitemaps_Renderer();
-		$this->index    = new WP_Sitemaps_Index( $this->registry );
+		$this->index    = new WP_Sitemaps_Index( $this->registry, $this->using_permalinks );
 	}
 
 	/**
@@ -111,9 +122,9 @@ class WP_Sitemaps {
 	 */
 	public function register_sitemaps() {
 		$providers = array(
-			'posts'      => new WP_Sitemaps_Posts(),
-			'taxonomies' => new WP_Sitemaps_Taxonomies(),
-			'users'      => new WP_Sitemaps_Users(),
+			'posts'      => new WP_Sitemaps_Posts( $this->using_permalinks ),
+			'taxonomies' => new WP_Sitemaps_Taxonomies( $this->using_permalinks ),
+			'users'      => new WP_Sitemaps_Users( $this->using_permalinks ),
 		);
 
 		/* @var WP_Sitemaps_Provider $provider */
@@ -163,13 +174,14 @@ class WP_Sitemaps {
 		 * the same basis. Testing the sanitized values instead would let a
 		 * request that handle_404() exempted fall through both, leaving it a 200.
 		 */
-		if ( ! WP_Query_Functions::get_query_var( 'sitemap' ) ) {
+		$current_query = $this->current_query;
+		if ( ! $current_query()->get( 'sitemap' ) ) {
 			return;
 		}
 
-		$sitemap        = WP_Formatting_Functions::sanitize_text_field( WP_Query_Functions::get_query_var( 'sitemap' ) );
-		$object_subtype = WP_Formatting_Functions::sanitize_text_field( WP_Query_Functions::get_query_var( 'sitemap-subtype' ) );
-		$paged          = WP_Load_Functions::absint( WP_Query_Functions::get_query_var( 'paged' ) );
+		$sitemap        = WP_Formatting_Functions::sanitize_text_field( $current_query()->get( 'sitemap' ) );
+		$object_subtype = WP_Formatting_Functions::sanitize_text_field( $current_query()->get( 'sitemap-subtype' ) );
+		$paged          = WP_Load_Functions::absint( $current_query()->get( 'paged' ) );
 
 		// Force a 404 and bail early if the route did not survive sanitizing.
 		if ( ! $sitemap ) {
@@ -232,12 +244,9 @@ class WP_Sitemaps {
 	 *
 	 * @since 7.1.1
 	 *
-	 * @global WP_Query $wp_query WordPress Query object.
 	 */
 	private function send_404(): void {
-		global $wp_query;
-
-		$wp_query->set_404();
+		( $this->current_query )()->set_404();
 		WP_Functions_Functions::status_header( 404 );
 		WP_Functions_Functions::nocache_headers();
 	}

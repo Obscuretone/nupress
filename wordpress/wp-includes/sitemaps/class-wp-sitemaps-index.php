@@ -25,6 +25,9 @@ class WP_Sitemaps_Index {
 	 */
 	protected $registry;
 
+	/** @var callable Supplies the current permalink mode. */
+	private $using_permalinks;
+
 	/**
 	 * Maximum number of sitemaps to include in an index.
 	 *
@@ -39,10 +42,12 @@ class WP_Sitemaps_Index {
 	 *
 	 * @since 5.5.0
 	 *
-	 * @param WP_Sitemaps_Registry $registry Sitemap provider registry.
+	 * @param WP_Sitemaps_Registry $registry         Sitemap provider registry.
+	 * @param callable|null        $using_permalinks Supplies the current permalink mode.
 	 */
-	public function __construct( WP_Sitemaps_Registry $registry ) {
-		$this->registry = $registry;
+	public function __construct( WP_Sitemaps_Registry $registry, ?callable $using_permalinks = null ) {
+		$this->registry         = $registry;
+		$this->using_permalinks = $using_permalinks ?? '_wp_sitemaps_using_permalinks';
 	}
 
 	/**
@@ -80,14 +85,11 @@ class WP_Sitemaps_Index {
 	 *
 	 * @since 5.5.0
 	 *
-	 * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
 	 *
 	 * @return string The sitemap index URL.
 	 */
 	public function get_index_url() {
-		global $wp_rewrite;
-
-		if ( ! $wp_rewrite->using_permalinks() ) {
+		if ( ! ( $this->using_permalinks )() ) {
 			return WP_Link_Template_Functions::home_url( '/?sitemap=index' );
 		}
 

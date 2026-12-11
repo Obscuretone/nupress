@@ -392,7 +392,7 @@ class_exists( 'WP_REST_Search_Handler' );
 class_exists( 'WP_REST_Post_Search_Handler' );
 class_exists( 'WP_REST_Term_Search_Handler' );
 class_exists( 'WP_REST_Post_Format_Search_Handler' );
-WP_Sitemaps_Functions::register_legacy_functions();
+require_once ABSPATH . WPINC . '/sitemaps.php';
 class_exists( 'WP_Sitemaps' );
 class_exists( 'WP_Sitemaps_Index' );
 class_exists( 'WP_Sitemaps_Provider' );
