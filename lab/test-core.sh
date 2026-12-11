@@ -78,6 +78,8 @@ sudo -n docker run --rm --network "$run" --user "$(id -u):$(id -g)" --cpus 2 \
         cp -a tests /tmp/suite/
         cp phpunit.xml.dist SECURITY.md package.json package-lock.json composer.json /tmp/suite/
         cp src/wp-includes/version.php /tmp/suite/src/wp-includes/
+        # The upstream Atom parser test requires the class through its source-tree path.
+        ln -s /tmp/suite/build/wp-includes/atomlib.php /tmp/suite/src/wp-includes/atomlib.php
         cp /test-config.php /tmp/suite/wp-tests-config.php
         ln -s /fixtures/vendor /tmp/suite/vendor
         cd /tmp/suite
