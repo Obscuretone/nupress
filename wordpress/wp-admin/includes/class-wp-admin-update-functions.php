@@ -322,7 +322,7 @@ class WP_Admin_Update_Functions {
 		);
 
 		/** @var WP_Plugins_List_Table $wp_list_table */
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table(
+		$wp_list_table = \_get_list_table(
 			'WP_Plugins_List_Table',
 			array(
 				'screen' => \get_current_screen(),
@@ -611,7 +611,7 @@ class WP_Admin_Update_Functions {
 		);
 
 		/** @var WP_MS_Themes_List_Table $wp_list_table */
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_MS_Themes_List_Table' );
+		$wp_list_table = \_get_list_table( 'WP_MS_Themes_List_Table' );
 
 		$active = $theme->is_allowed( 'network' ) ? ' active' : '';
 

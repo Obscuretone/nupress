@@ -19,7 +19,7 @@ class WP_Admin_List_Table_Functions {
 	}
 
 	/** @see _get_list_table() */
-	public static function _get_list_table( $class_name, $args = array() ) {
+	public static function _get_list_table( &$wp_dependency_hook_suffix, $class_name, $args = array() ) {
 		$core_classes = array(
 			// Site Admin.
 			'WP_Posts_List_Table'                         => 'posts',
@@ -52,7 +52,7 @@ class WP_Admin_List_Table_Functions {
 
 			if ( isset( $args['screen'] ) ) {
 				$args['screen'] = WP_Admin_Template_Functions::convert_to_screen( $args['screen'] );
-			} elseif ( isset( $GLOBALS['hook_suffix'] ) ) {
+			} elseif ( isset( $wp_dependency_hook_suffix ) ) {
 				$args['screen'] = \get_current_screen();
 			} else {
 				$args['screen'] = null;
@@ -123,7 +123,9 @@ class WP_Admin_List_Table_Functions {
 		 * @phpstan-return T|false
 		 */
 		function _get_list_table( $class_name, $args = array() ) {
-			return WP_Admin_List_Table_Functions::_get_list_table( $class_name, $args );
+			global $hook_suffix;
+
+			return WP_Admin_List_Table_Functions::_get_list_table( $hook_suffix, $class_name, $args );
 		}
 
 		/**

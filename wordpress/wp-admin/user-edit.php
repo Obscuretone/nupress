@@ -894,7 +894,7 @@ switch ( $action ) {
 
 								<div class="application-passwords-list-table-wrapper">
 									<?php
-									$application_passwords_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Application_Passwords_List_Table', array( 'screen' => 'application-passwords-user' ) );
+									$application_passwords_list_table = \_get_list_table( 'WP_Application_Passwords_List_Table', array( 'screen' => 'application-passwords-user' ) );
 									$application_passwords_list_table->prepare_items();
 									$application_passwords_list_table->display();
 									?>

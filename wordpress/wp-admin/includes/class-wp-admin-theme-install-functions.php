@@ -9,7 +9,7 @@ class WP_Admin_Theme_Install_Functions {
 	/** @see display_themes() */
 	public static function display_themes( &$wp_list_table ) {
 		if ( ! isset( $wp_list_table ) ) {
-			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
+			$wp_list_table = \_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
 		$wp_list_table->prepare_items();
 		$wp_list_table->display();
@@ -25,7 +25,7 @@ class WP_Admin_Theme_Install_Functions {
 
 		\iframe_header( __( 'Theme Installation' ) );
 		if ( ! isset( $wp_list_table ) ) {
-			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
+			$wp_list_table = \_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
 		$wp_list_table->theme_installer_single( $theme );
 		\iframe_footer();
@@ -173,7 +173,7 @@ class WP_Admin_Theme_Install_Functions {
 	public static function display_theme( &$wp_list_table, $theme ) {
 		WP_Functions_Functions::_deprecated_function( 'display_theme', '3.4.0' );
 		if ( ! isset( $wp_list_table ) ) {
-			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
+			$wp_list_table = \_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
 		$wp_list_table->prepare_items();
 		$wp_list_table->single_row( $theme );

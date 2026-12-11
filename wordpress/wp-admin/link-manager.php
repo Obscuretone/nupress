@@ -12,7 +12,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
 }
 
-$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Links_List_Table' );
+$wp_list_table = \_get_list_table( 'WP_Links_List_Table' );
 
 // Handle bulk deletes.
 $doaction = $wp_list_table->current_action();

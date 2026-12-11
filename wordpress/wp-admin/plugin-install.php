@@ -24,7 +24,7 @@ if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin(
 	exit;
 }
 
-$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Plugin_Install_List_Table' );
+$wp_list_table = \_get_list_table( 'WP_Plugin_Install_List_Table' );
 $pagenum       = $wp_list_table->get_pagenum();
 
 if ( ! empty( $_REQUEST['_wp_http_referer'] ) ) {

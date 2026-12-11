@@ -461,7 +461,7 @@ class WP_Admin_Dashboard_Functions {
 					/* translators: Hidden accessibility text. */
 					__( 'View more comments' ) .
 				'</h3>';
-				WP_Admin_List_Table_Functions::_get_list_table( 'WP_Comments_List_Table' )->views();
+				\_get_list_table( 'WP_Comments_List_Table' )->views();
 			}
 
 			\wp_comment_reply( -1, false, 'dashboard', false );

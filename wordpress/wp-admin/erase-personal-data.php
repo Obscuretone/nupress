@@ -87,7 +87,7 @@ $_list_table_args = array(
 	'singular' => 'privacy_request',
 );
 
-$requests_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Privacy_Data_Removal_Requests_List_Table', $_list_table_args );
+$requests_table = \_get_list_table( 'WP_Privacy_Data_Removal_Requests_List_Table', $_list_table_args );
 
 $requests_table->screen->set_screen_reader_content(
 	array(

@@ -14,7 +14,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to edit this site.' ), 403 );
 }
 
-$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Users_List_Table' );
+$wp_list_table = \_get_list_table( 'WP_Users_List_Table' );
 $wp_list_table->prepare_items();
 
 \get_current_screen()->add_help_tab( WP_Admin_MS_Functions::get_site_screen_help_tab_args() );

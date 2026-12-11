@@ -65,7 +65,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$list_class = $request_get['list_args']['class'];
 		check_ajax_referer( "fetch-list-$list_class", '_ajax_fetch_list_nonce' );
 
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( $list_class, array( 'screen' => $request_get['list_args']['screen']['id'] ) );
+		$wp_list_table = \_get_list_table( $list_class, array( 'screen' => $request_get['list_args']['screen']['id'] ) );
 		if ( ! $wp_list_table ) {
 			\wp_die( 0 );
 		}
@@ -946,7 +946,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			\wp_die( -1 );
 		}
 
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
+		$wp_list_table = \_get_list_table( 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 			\wp_die( -1 );
@@ -1009,7 +1009,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		 * and the Comments section on the Edit Post screen (0).
 		 */
 		$checkbox      = ( isset( $wp_request_post['checkbox'] ) && '1' === $wp_request_post['checkbox'] ) ? 1 : 0;
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( $checkbox ? 'WP_Comments_List_Table' : 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
+		$wp_list_table = \_get_list_table( $checkbox ? 'WP_Comments_List_Table' : 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
 
 		$comment = \get_comment( $comment_id );
 
@@ -1189,7 +1189,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$user_object   = get_userdata( $user_id );
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Users_List_Table' );
+		$wp_list_table = \_get_list_table( 'WP_Users_List_Table' );
 
 		$role = current( $user_object->roles );
 
@@ -1491,7 +1491,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		// Update the post.
 		\edit_post();
 
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Posts_List_Table', array( 'screen' => $wp_request_post['screen'] ) );
+		$wp_list_table = \_get_list_table( 'WP_Posts_List_Table', array( 'screen' => $wp_request_post['screen'] ) );
 
 		$mode = 'excerpt' === $wp_request_post['post_view'] ? 'excerpt' : 'list';
 
@@ -1533,7 +1533,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			\wp_die( -1 );
 		}
 
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Terms_List_Table', array( 'screen' => 'edit-' . $taxonomy ) );
+		$wp_list_table = \_get_list_table( 'WP_Terms_List_Table', array( 'screen' => 'edit-' . $taxonomy ) );
 
 		$tag                  = WP_Taxonomy_Functions::get_term( $id, $taxonomy );
 		$wp_request_post['description'] = $tag->description;
@@ -3349,7 +3349,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		/** @var WP_Plugins_List_Table $wp_list_table */
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table(
+		$wp_list_table = \_get_list_table(
 			'WP_Plugins_List_Table',
 			array(
 				'screen' => \get_current_screen(),
@@ -3397,7 +3397,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		/** @var WP_Plugin_Install_List_Table $wp_list_table */
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table(
+		$wp_list_table = \_get_list_table(
 			'WP_Plugin_Install_List_Table',
 			array(
 				'screen' => \get_current_screen(),
@@ -4200,7 +4200,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$response->send();
 		}
 
-		$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Terms_List_Table', array( 'screen' => $wp_request_post['screen'] ) );
+		$wp_list_table = \_get_list_table( 'WP_Terms_List_Table', array( 'screen' => $wp_request_post['screen'] ) );
 
 		$level      = 0;
 		$no_parents = '';
@@ -4383,9 +4383,9 @@ class WP_Admin_Ajax_Actions_Functions {
 			\_wp_dashboard_recent_comments_row( $comment );
 		} else {
 			if ( isset( $request_parameters['mode'] ) && 'single' === $request_parameters['mode'] ) {
-				$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
+				$wp_list_table = \_get_list_table( 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
 			} else {
-				$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
+				$wp_list_table = \_get_list_table( 'WP_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
 			}
 			$wp_list_table->single_row( $comment );
 		}

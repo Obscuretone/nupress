@@ -1476,9 +1476,9 @@ class WP_Admin_Template_Functions {
 
 		if ( ! $wp_list_table ) {
 			if ( 'single' === $mode ) {
-				$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Post_Comments_List_Table' );
+				$wp_list_table = \_get_list_table( 'WP_Post_Comments_List_Table' );
 			} else {
-				$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Comments_List_Table' );
+				$wp_list_table = \_get_list_table( 'WP_Comments_List_Table' );
 			}
 		}
 

@@ -25,7 +25,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 	)
 );
 
-$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_MS_Themes_List_Table' );
+$wp_list_table = \_get_list_table( 'WP_MS_Themes_List_Table' );
 
 $action = $wp_list_table->current_action();
 
