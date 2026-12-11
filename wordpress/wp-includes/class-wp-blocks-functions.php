@@ -2232,7 +2232,7 @@ class WP_Blocks_Functions {
 		}
 
 		if ( ! empty( $metadata['textdomain'] ) && in_array( 'wp-i18n', $script_dependencies, true ) ) {
-			WP_Functions_Wp_Scripts_Functions::wp_set_script_translations( $script_handle, $metadata['textdomain'] );
+			\wp_set_script_translations( $script_handle, $metadata['textdomain'] );
 		}
 
 		return $script_handle;

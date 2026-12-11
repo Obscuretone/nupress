@@ -267,7 +267,7 @@ switch ( $step ) {
 	<p class="step"><input name="submit" type="submit" value="<?php echo htmlspecialchars( __( 'Submit' ), ENT_QUOTES ); ?>" class="button button-large" /></p>
 </form>
 		<?php
-		WP_Functions_Wp_Scripts_Functions::wp_print_scripts( 'password-toggle' );
+		\wp_print_scripts( 'password-toggle' );
 		break;
 
 	case 2:
@@ -512,6 +512,6 @@ if ( ! /iPad|iPod|iPhone/.test( navigator.userAgent ) ) {
 		break;
 } // End of the steps switch.
 ?>
-<?php WP_Functions_Wp_Scripts_Functions::wp_print_scripts( 'language-chooser' ); ?>
+<?php \wp_print_scripts( 'language-chooser' ); ?>
 </body>
 </html>

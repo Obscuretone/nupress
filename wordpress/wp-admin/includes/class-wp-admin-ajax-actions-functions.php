@@ -2954,7 +2954,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			}
 
 			ob_start();
-			WP_Functions_Wp_Scripts_Functions::wp_print_scripts( array( 'mediaelement-vimeo', 'wp-mediaelement' ) );
+			\wp_print_scripts( array( 'mediaelement-vimeo', 'wp-mediaelement' ) );
 			$scripts = ob_get_clean();
 
 			$parsed = $styles . $html . $scripts;
@@ -3058,9 +3058,9 @@ class WP_Admin_Ajax_Actions_Functions {
 		if ( 'playlist' === $_REQUEST['type'] ) {
 			WP_Media_Functions::wp_underscore_playlist_templates();
 
-			WP_Functions_Wp_Scripts_Functions::wp_print_scripts( 'wp-playlist' );
+			\wp_print_scripts( 'wp-playlist' );
 		} else {
-			WP_Functions_Wp_Scripts_Functions::wp_print_scripts( array( 'mediaelement-vimeo', 'wp-mediaelement' ) );
+			\wp_print_scripts( array( 'mediaelement-vimeo', 'wp-mediaelement' ) );
 		}
 
 		WP_Functions_Functions::wp_send_json_success(

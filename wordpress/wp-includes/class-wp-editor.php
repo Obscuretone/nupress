@@ -1539,7 +1539,7 @@ final class _WP_Editors {
 			return;
 		}
 
-		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
+		$wp_scripts = \wp_scripts();
 
 		$wp_scripts->remove( 'wp-tinymce' );
 		WP_Script_Loader_Functions::wp_register_tinymce_scripts( $wp_scripts );
@@ -1557,7 +1557,7 @@ final class _WP_Editors {
 
 		self::$tinymce_scripts_printed = true;
 
-		WP_Functions_Wp_Scripts_Functions::wp_print_scripts( array( 'wp-tinymce' ) );
+		\wp_print_scripts( array( 'wp-tinymce' ) );
 
 		echo "<script>\n" . self::wp_mce_translation() . "</script>\n";
 	}

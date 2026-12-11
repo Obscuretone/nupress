@@ -60,7 +60,7 @@ if ( $wp_customize->changeset_post_id() ) {
 		);
 		ob_start();
 		?>
-		<?php WP_Functions_Wp_Scripts_Functions::wp_print_scripts( array( 'wp-util' ) ); ?>
+		<?php \wp_print_scripts( array( 'wp-util' ) ); ?>
 		<script>
 			wp.ajax.post( 'customize_save', <?php echo WP_Functions_Functions::wp_json_encode( $request_args, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
 		</script>

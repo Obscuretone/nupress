@@ -66,7 +66,7 @@ class WP_Entity_Utils_Functions {
 	/** @see _wp_add_entity_modules_to_editor_script() */
 	public static function _wp_add_entity_modules_to_editor_script( $scripts, $get_modules ) {
 		if ( ! $scripts instanceof WP_Scripts ) {
-			$scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
+			$scripts = \wp_scripts();
 		}
 
 		if ( ! $scripts->query( 'wp-editor', 'enqueued' ) && ! $scripts->query( 'wp-editor', 'done' ) ) {

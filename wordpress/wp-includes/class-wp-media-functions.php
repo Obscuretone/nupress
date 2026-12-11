@@ -3112,7 +3112,7 @@ class WP_Media_Functions {
 
 	/** @see wp_plupload_default_settings() */
 	public static function wp_plupload_default_settings() {
-		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
+		$wp_scripts = \wp_scripts();
 
 		$data = $wp_scripts->get_data( 'wp-plupload', 'data' );
 		if ( $data && str_contains( $data, '_wpPluploadSettings' ) ) {
@@ -4544,10 +4544,10 @@ class WP_Media_Functions {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( $handle );
 
 		// Both screen scripts share the pipeline script, so add its settings once.
-		if ( WP_Functions_Wp_Scripts_Functions::wp_scripts()->get_data( 'media-upload-pipeline', 'settings_added' ) ) {
+		if ( \wp_scripts()->get_data( 'media-upload-pipeline', 'settings_added' ) ) {
 			return;
 		}
-		WP_Functions_Wp_Scripts_Functions::wp_scripts()->add_data( 'media-upload-pipeline', 'settings_added', true );
+		\wp_scripts()->add_data( 'media-upload-pipeline', 'settings_added', true );
 
 		$settings = WP_Media_Functions::wp_get_media_library_upload_settings();
 

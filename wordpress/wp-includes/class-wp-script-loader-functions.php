@@ -1872,7 +1872,7 @@ class WP_Script_Loader_Functions {
 			do_action( 'wp_print_scripts' );
 		}
 
-		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
+		$wp_scripts = \wp_scripts();
 		$wp_scripts->do_head_items();
 
 		/**
@@ -2224,7 +2224,7 @@ class WP_Script_Loader_Functions {
 
 		foreach (
 			array(
-				'script' => array( WP_Functions_Wp_Scripts_Functions::wp_scripts(), $script_roots ),
+				'script' => array( \wp_scripts(), $script_roots ),
 				'style'  => array( \wp_styles(), $style_roots ),
 			)
 			as $as => list( $dependencies, $roots )

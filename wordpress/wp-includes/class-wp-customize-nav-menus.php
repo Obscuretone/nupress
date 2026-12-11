@@ -556,7 +556,7 @@ final class WP_Customize_Nav_Menus {
 		);
 
 		$data = sprintf( 'var _wpCustomizeNavMenusSettings = %s;', WP_Functions_Functions::wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) );
-		WP_Functions_Wp_Scripts_Functions::wp_scripts()->add_data( 'customize-nav-menus', 'data', $data );
+		\wp_scripts()->add_data( 'customize-nav-menus', 'data', $data );
 
 		// This is copied from nav-menus.php, and it has an unfortunate object name of `menus`.
 		$nav_menus_l10n = array(

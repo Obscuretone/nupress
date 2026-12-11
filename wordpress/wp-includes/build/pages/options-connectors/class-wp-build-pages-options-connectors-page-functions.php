@@ -94,7 +94,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 		WP_Plugin_Functions::remove_action( 'admin_head', 'wp_admin_bar_header' );
 
 		// Remove unwanted scripts and styles that were enqueued during `admin_init`
-		foreach ( WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue as $script ) {
+		foreach ( \wp_scripts()->queue as $script ) {
 			WP_Functions_Wp_Scripts_Functions::wp_dequeue_script( $script );
 		}
 		foreach ( \wp_styles()->queue as $style ) {

@@ -2289,7 +2289,7 @@ class WP_Theme_Functions {
 
 		$script = 'var _wpCustomizeLoaderSettings = ' . WP_Functions_Functions::wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';';
 
-		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
+		$wp_scripts = \wp_scripts();
 		$data       = $wp_scripts->get_data( 'customize-loader', 'data' );
 		if ( $data ) {
 			$script = "$data\n$script";

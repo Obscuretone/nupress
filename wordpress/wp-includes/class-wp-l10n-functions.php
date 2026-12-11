@@ -712,7 +712,7 @@ class WP_L10n_Functions {
 
 	/** @see load_script_textdomain() */
 	public static function load_script_textdomain( $handle, $domain = 'default', $path = '' ) {
-		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
+		$wp_scripts = \wp_scripts();
 
 		if ( ! isset( $wp_scripts->registered[ $handle ] ) ) {
 			return false;

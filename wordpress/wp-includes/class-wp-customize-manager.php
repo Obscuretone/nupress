@@ -461,7 +461,7 @@ final class WP_Customize_Manager {
 		if ( $this->messenger_channel ) {
 			ob_start();
 			WP_Script_Loader_Functions::wp_enqueue_scripts();
-			WP_Functions_Wp_Scripts_Functions::wp_print_scripts( array( 'customize-base' ) );
+			\wp_print_scripts( array( 'customize-base' ) );
 
 			$settings = array(
 				'messengerArgs' => array(

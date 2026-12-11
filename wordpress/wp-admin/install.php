@@ -339,7 +339,7 @@ if ( ! WP_Vars_Functions::wp_is_mobile() ) {
 	);
 }
 
-WP_Functions_Wp_Scripts_Functions::wp_print_scripts( $scripts_to_print );
+\wp_print_scripts( $scripts_to_print );
 
 WP_Script_Loader_Functions::wp_print_inline_script_tag(
 	<<<'JS'

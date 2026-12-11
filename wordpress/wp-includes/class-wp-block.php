@@ -533,7 +533,7 @@ class WP_Block {
 
 		// Capture the current assets queues.
 		$before_styles_queue         = \wp_styles()->queue;
-		$before_scripts_queue        = WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue;
+		$before_scripts_queue        = \wp_scripts()->queue;
 		$before_script_modules_queue = \wp_script_modules()->get_queue();
 
 		/*
@@ -739,7 +739,7 @@ class WP_Block {
 
 		// Capture the new assets enqueued during rendering, and restore the queues the state prior to rendering.
 		$after_styles_queue         = \wp_styles()->queue;
-		$after_scripts_queue        = WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue;
+		$after_scripts_queue        = \wp_scripts()->queue;
 		$after_script_modules_queue = \wp_script_modules()->get_queue();
 
 		/*
