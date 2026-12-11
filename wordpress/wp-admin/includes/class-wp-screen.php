@@ -14,6 +14,13 @@
  */
 #[AllowDynamicProperties]
 final class WP_Screen {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', '@set', 'current_screen', 'mode', 'taxnow', 'typenow', 'wp_meta_boxes' ) );
+	}
+
 	/**
 	 * Any action associated with the screen.
 	 *
@@ -410,7 +417,9 @@ final class WP_Screen {
 	 * @global string    $taxnow         The taxonomy of the current screen.
 	 */
 	public function set_current_screen() {
-		global $current_screen, $taxnow, $typenow;
+		$current_screen =& ( $this->wp_instance_dependencies()['current_screen'] )( 'current_screen' );
+		$taxnow =& ( $this->wp_instance_dependencies()['taxnow'] )( 'taxnow' );
+		$typenow =& ( $this->wp_instance_dependencies()['typenow'] )( 'typenow' );
 
 		$current_screen = $this;
 		$typenow        = $this->post_type;
@@ -431,7 +440,9 @@ final class WP_Screen {
 	 *
 	 * @since 3.3.0
 	 */
-	private function __construct() {}
+	private function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+}
 
 	/**
 	 * Indicates whether the screen is in a particular admin.
@@ -956,7 +967,7 @@ final class WP_Screen {
 				$this->columns = $layout_columns;
 			}
 		}
-		$GLOBALS['screen_layout_columns'] = $this->columns; // Set the global for back-compat.
+		( $this->wp_instance_dependencies()['@set'] )( 'screen_layout_columns', $this->columns ); // Set the global for back-compat.
 
 		// Add screen options.
 		if ( $this->show_screen_options() ) {
@@ -994,7 +1005,7 @@ final class WP_Screen {
 	 * @return bool Whether to show the Screen Options tab for the current screen.
 	 */
 	public function show_screen_options() {
-		global $wp_meta_boxes;
+		$wp_meta_boxes =& ( $this->wp_instance_dependencies()['wp_meta_boxes'] )( 'wp_meta_boxes' );
 
 		if ( is_bool( $this->_show_screen_options ) ) {
 			return $this->_show_screen_options;
@@ -1132,7 +1143,7 @@ final class WP_Screen {
 	 * @global array $wp_meta_boxes Global meta box state.
 	 */
 	public function render_meta_boxes_preferences() {
-		global $wp_meta_boxes;
+		$wp_meta_boxes =& ( $this->wp_instance_dependencies()['wp_meta_boxes'] )( 'wp_meta_boxes' );
 
 		if ( ! isset( $wp_meta_boxes[ $this->id ] ) ) {
 			return;
@@ -1153,8 +1164,8 @@ final class WP_Screen {
 		\meta_box_prefs( $this );
 
 		if ( 'dashboard' === $this->id && WP_Plugin_Functions::has_action( 'welcome_panel' ) && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			if ( isset( $_GET['welcome'] ) ) {
-				$welcome_checked = empty( $_GET['welcome'] ) ? 0 : 1;
+			if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['welcome'] ) ) {
+				$welcome_checked = empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['welcome'] ) ? 0 : 1;
 				WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'show_welcome_panel', $welcome_checked );
 			} else {
 				$welcome_checked = (int) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'show_welcome_panel', true );
@@ -1194,7 +1205,7 @@ final class WP_Screen {
 	 * @return bool Whether the screen has meta boxes.
 	 */
 	private function has_meta_boxes() {
-		global $wp_meta_boxes;
+		$wp_meta_boxes =& ( $this->wp_instance_dependencies()['wp_meta_boxes'] )( 'wp_meta_boxes' );
 
 		return ! empty( $wp_meta_boxes[ $this->id ] );
 	}
@@ -1308,7 +1319,7 @@ final class WP_Screen {
 		}
 
 		if ( 'edit_comments_per_page' === $option ) {
-			$comment_status = $_REQUEST['comment_status'] ?? 'all';
+			$comment_status = ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['comment_status'] ?? 'all';
 
 			/** This filter is documented in wp-admin/includes/class-wp-comments-list-table.php */
 			$per_page = apply_filters( 'comments_per_page', $per_page, $comment_status );
@@ -1351,7 +1362,7 @@ final class WP_Screen {
 	 * @global string $mode List table view mode.
 	 */
 	public function render_view_mode() {
-		global $mode;
+		$mode =& ( $this->wp_instance_dependencies()['mode'] )( 'mode' );
 
 		$screen = \get_current_screen();
 
