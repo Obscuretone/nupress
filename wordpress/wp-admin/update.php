@@ -141,7 +141,7 @@ if ( isset( $_GET['action'] ) ) {
 
 		$type = 'web'; // Install plugin type, From Web or an Upload.
 
-		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ) ) );
+		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ), _wp_compose_instance_dependencies( array( '@request' ) ) ) );
 		$upgrader->install( $api->download_link );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -176,7 +176,7 @@ if ( isset( $_GET['action'] ) ) {
 		$overwrite = isset( $_GET['overwrite'] ) ? WP_Formatting_Functions::sanitize_text_field( $_GET['overwrite'] ) : '';
 		$overwrite = in_array( $overwrite, array( 'update-plugin', 'downgrade-plugin' ), true ) ? $overwrite : '';
 
-		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ) ) );
+		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ), _wp_compose_instance_dependencies( array( '@request' ) ) ) );
 		$result   = $upgrader->install( $file_upload->package, array( 'overwrite_package' => $overwrite ) );
 
 		if ( $result ) {

@@ -16,6 +16,13 @@
  * @see WP_Upgrader_Skin
  */
 class Plugin_Installer_Skin extends WP_Upgrader_Skin {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request' ) );
+	}
+
 	/**
 	 * The upgrader instance.
 	 *
@@ -40,7 +47,9 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 	 *
 	 * @param array $args
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$defaults = array(
 			'type'      => 'web',
 			'url'       => '',
@@ -109,7 +118,7 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 
 		$install_actions = array();
 
-		$from = isset( $_GET['from'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['from'] ) : 'plugins';
+		$from = isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['from'] ) ? WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['from'] ) : 'plugins';
 
 		if ( 'import' === $from ) {
 			$install_actions['activate_plugin'] = sprintf(
