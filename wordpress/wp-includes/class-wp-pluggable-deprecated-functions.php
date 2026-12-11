@@ -60,14 +60,13 @@ class WP_Pluggable_Deprecated_Functions {
 
 	/** @see wp_login() */
 	public static function wp_login(
+		&$error,
 		$username,
 		#[\SensitiveParameter]
 		$password,
 		$deprecated = ''
 	) {
 		WP_Functions_Functions::_deprecated_function( 'wp_login', '2.5.0', 'wp_signon()' );
-		global $error;
-
 		$user = wp_authenticate($username, $password);
 
 		if ( ! WP_Load_Functions::is_wp_error($user) )

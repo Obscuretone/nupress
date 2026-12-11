@@ -173,7 +173,9 @@ function wp_login(
 	$password,
 	$deprecated = ''
 ) {
-	return WP_Pluggable_Deprecated_Functions::wp_login( $username, $password, $deprecated );
+	global $error;
+
+	return WP_Pluggable_Deprecated_Functions::wp_login( $error, $username, $password, $deprecated );
 }
 else :
 	WP_Functions_Functions::_deprecated_function( 'wp_login', '2.5.0', 'wp_signon()' );
