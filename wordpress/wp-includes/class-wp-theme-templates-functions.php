@@ -84,9 +84,7 @@ class WP_Theme_Templates_Functions {
 	}
 
 	/** @see wp_enqueue_block_template_skip_link() */
-	public static function wp_enqueue_block_template_skip_link() {
-		global $_wp_current_template_content;
-
+	public static function wp_enqueue_block_template_skip_link( &$_wp_current_template_content ) {
 		// Back-compat for plugins that disable functionality by unhooking this action.
 		if ( ! WP_Plugin_Functions::has_action( 'wp_footer', 'the_block_template_skip_link' ) ) {
 			return;
@@ -164,7 +162,9 @@ class WP_Theme_Templates_Functions {
 		 * @global string $_wp_current_template_content
 		 */
 		function wp_enqueue_block_template_skip_link() {
-			return WP_Theme_Templates_Functions::wp_enqueue_block_template_skip_link();
+			global $_wp_current_template_content;
+
+			return WP_Theme_Templates_Functions::wp_enqueue_block_template_skip_link( $_wp_current_template_content );
 		}
 
 		/**
