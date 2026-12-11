@@ -359,4 +359,11 @@ class WP_Admin_Comment_Functions {
 
 		return true;
 	}
+
+	/** @see comment_footer_die() */
+	public static function comment_footer_die( $msg ) {
+		echo "<div class='wrap'><p>$msg</p></div>";
+		require_once ABSPATH . 'wp-admin/admin-footer.php';
+		die;
+	}
 }

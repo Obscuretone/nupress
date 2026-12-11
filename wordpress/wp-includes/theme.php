@@ -1097,11 +1097,7 @@ function current_theme_supports( $feature, ...$args ) {
  * @return bool True if the active theme supports the supplied feature, false otherwise.
  */
 function require_if_theme_supports( $feature, $file ) {
-	if ( current_theme_supports( $feature ) ) {
-		require $file;
-		return true;
-	}
-	return false;
+	return WP_Theme_Functions::require_if_theme_supports( $feature, $file );
 }
 
 /**

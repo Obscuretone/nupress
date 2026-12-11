@@ -2110,4 +2110,131 @@ class WP_Blocks_Functions {
 		 */
 		return apply_filters( 'query_loop_block_query_vars', $query, $block, $page );
 	}
+
+	/** @see register_block_script_module_id() */
+	public static function register_block_script_module_id( $metadata, $field_name, $index = 0 ) {
+		if ( empty( $metadata[ $field_name ] ) ) {
+			return false;
+		}
+
+		$module_id = $metadata[ $field_name ];
+		if ( is_array( $module_id ) ) {
+			if ( empty( $module_id[ $index ] ) ) {
+				return false;
+			}
+			$module_id = $module_id[ $index ];
+		}
+
+		$module_path = remove_block_asset_path_prefix( $module_id );
+		if ( $module_id === $module_path ) {
+			return $module_id;
+		}
+
+		$path                  = dirname( $metadata['file'] );
+		$module_asset_raw_path = $path . '/' . substr_replace( $module_path, '.asset.php', - strlen( '.js' ) );
+		$module_id             = generate_block_asset_handle( $metadata['name'], $field_name, $index );
+		$module_asset_path     = wp_normalize_path(
+			realpath( $module_asset_raw_path )
+		);
+
+		$module_path_norm = wp_normalize_path( realpath( $path . '/' . $module_path ) );
+		$module_uri       = get_block_asset_url( $module_path_norm );
+
+		/** @var array{ dependencies?: list<non-falsy-string|array{id: non-falsy-string, import?: 'static'|'dynamic'}>, version?: string|false|null, ... } $module_asset */
+		$module_asset        = ! empty( $module_asset_path ) ? require $module_asset_path : array();
+		$module_dependencies = $module_asset['dependencies'] ?? array();
+		$block_version       = $metadata['version'] ?? false;
+		$module_version      = $module_asset['version'] ?? $block_version;
+
+		$supports_interactivity_true = isset( $metadata['supports']['interactivity'] ) && true === $metadata['supports']['interactivity'];
+		$is_interactive              = $supports_interactivity_true || ( isset( $metadata['supports']['interactivity']['interactive'] ) && true === $metadata['supports']['interactivity']['interactive'] );
+		$supports_client_navigation  = $supports_interactivity_true || ( isset( $metadata['supports']['interactivity']['clientNavigation'] ) && true === $metadata['supports']['interactivity']['clientNavigation'] );
+
+		$args = array();
+
+		// Blocks using the Interactivity API are server-side rendered, so they are
+		// by design not in the critical rendering path and should be deprioritized.
+		if ( $is_interactive ) {
+			$args['fetchpriority'] = 'low';
+			$args['in_footer']     = true;
+		}
+
+		// Blocks using the Interactivity API that support client-side navigation
+		// must be marked as such in their script modules.
+		if ( $is_interactive && $supports_client_navigation ) {
+			wp_interactivity()->add_client_navigation_support_to_script_module( $module_id );
+		}
+
+		wp_register_script_module(
+			$module_id,
+			$module_uri,
+			$module_dependencies,
+			$module_version,
+			$args
+		);
+
+		return $module_id;
+	}
+
+	/** @see register_block_script_handle() */
+	public static function register_block_script_handle( $metadata, $field_name, $index = 0 ) {
+		if ( empty( $metadata[ $field_name ] ) ) {
+			return false;
+		}
+
+		$script_handle_or_path = $metadata[ $field_name ];
+		if ( is_array( $script_handle_or_path ) ) {
+			if ( empty( $script_handle_or_path[ $index ] ) ) {
+				return false;
+			}
+			$script_handle_or_path = $script_handle_or_path[ $index ];
+		}
+
+		$script_path = remove_block_asset_path_prefix( $script_handle_or_path );
+		if ( $script_handle_or_path === $script_path ) {
+			return $script_handle_or_path;
+		}
+
+		$path                  = dirname( $metadata['file'] );
+		$script_asset_raw_path = $path . '/' . substr_replace( $script_path, '.asset.php', - strlen( '.js' ) );
+		$script_asset_path     = wp_normalize_path(
+			realpath( $script_asset_raw_path )
+		);
+
+		// Asset file for blocks is optional. See https://core.trac.wordpress.org/ticket/60460.
+		/** @var array{ handle?: non-falsy-string, dependencies?: list<non-falsy-string>, version?: string|false|null, ... } $script_asset */
+		$script_asset  = ! empty( $script_asset_path ) ? require $script_asset_path : array();
+		$script_handle = $script_asset['handle'] ??
+			generate_block_asset_handle( $metadata['name'], $field_name, $index );
+		if ( wp_script_is( $script_handle, 'registered' ) ) {
+			return $script_handle;
+		}
+
+		$script_path_norm    = wp_normalize_path( realpath( $path . '/' . $script_path ) );
+		$script_uri          = get_block_asset_url( $script_path_norm );
+		$script_dependencies = $script_asset['dependencies'] ?? array();
+		$block_version       = $metadata['version'] ?? false;
+		$script_version      = $script_asset['version'] ?? $block_version;
+		$script_args         = array();
+		if ( 'viewScript' === $field_name && $script_uri ) {
+			$script_args['strategy'] = 'defer';
+		}
+
+		$result = wp_register_script(
+			$script_handle,
+			$script_uri,
+			$script_dependencies,
+			$script_version,
+			$script_args
+		);
+		if ( ! $result ) {
+			return false;
+		}
+
+		if ( ! empty( $metadata['textdomain'] ) && in_array( 'wp-i18n', $script_dependencies, true ) ) {
+			wp_set_script_translations( $script_handle, $metadata['textdomain'] );
+		}
+
+		return $script_handle;
+	}
 }

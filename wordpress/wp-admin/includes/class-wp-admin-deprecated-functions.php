@@ -629,4 +629,41 @@ class WP_Admin_Deprecated_Functions {
 	</script>
 	<?php
 	}
+
+	/** @see wp_update_core() */
+	public static function wp_update_core($current, $feedback = '') {
+		_deprecated_function( 'wp_update_core', '3.7.0', 'new Core_Upgrader();' );
+
+		if ( !empty($feedback) )
+			add_filter('update_feedback', $feedback);
+
+		require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		$upgrader = new Core_Upgrader();
+		return $upgrader->upgrade($current);
+
+	}
+
+	/** @see wp_update_plugin() */
+	public static function wp_update_plugin($plugin, $feedback = '') {
+		_deprecated_function( 'wp_update_plugin', '3.7.0', 'new Plugin_Upgrader();' );
+
+		if ( !empty($feedback) )
+			add_filter('update_feedback', $feedback);
+
+		require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		$upgrader = new Plugin_Upgrader();
+		return $upgrader->upgrade($plugin);
+	}
+
+	/** @see wp_update_theme() */
+	public static function wp_update_theme($theme, $feedback = '') {
+		_deprecated_function( 'wp_update_theme', '3.7.0', 'new Theme_Upgrader();' );
+
+		if ( !empty($feedback) )
+			add_filter('update_feedback', $feedback);
+
+		require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		$upgrader = new Theme_Upgrader();
+		return $upgrader->upgrade($theme);
+	}
 }

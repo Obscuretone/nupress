@@ -61,81 +61,7 @@ function wp_populate_basic_auth_from_authorization_header() {
  * @global string   $wp_version              The WordPress version string.
  */
 function wp_check_php_mysql_versions() {
-	global $required_php_version, $required_php_extensions, $wp_version;
-
-	$php_version = PHP_VERSION;
-
-	if ( version_compare( $required_php_version, $php_version, '>' ) ) {
-		$protocol = wp_get_server_protocol();
-		header( sprintf( '%s 500 Internal Server Error', $protocol ), true, 500 );
-		header( 'Content-Type: text/html; charset=utf-8' );
-		printf(
-			'Your server is running PHP version %1$s but WordPress %2$s requires at least %3$s.',
-			$php_version,
-			$wp_version,
-			$required_php_version
-		);
-		exit( 1 );
-	}
-
-	$missing_extensions = array();
-
-	if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) ) {
-		foreach ( $required_php_extensions as $extension ) {
-			if ( extension_loaded( $extension ) ) {
-				continue;
-			}
-
-			$missing_extensions[] = sprintf(
-				'WordPress %1$s requires the <code>%2$s</code> PHP extension.',
-				$wp_version,
-				$extension
-			);
-		}
-	}
-
-	if ( count( $missing_extensions ) > 0 ) {
-		$protocol = wp_get_server_protocol();
-		header( sprintf( '%s 500 Internal Server Error', $protocol ), true, 500 );
-		header( 'Content-Type: text/html; charset=utf-8' );
-		echo implode( '<br>', $missing_extensions );
-		exit( 1 );
-	}
-
-	// This runs before default constants are defined, so we can't assume WP_CONTENT_DIR is set yet.
-	$wp_content_dir = defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR : ABSPATH . 'wp-content';
-
-	if ( ! function_exists( 'mysqli_connect' )
-		&& ! file_exists( $wp_content_dir . '/db.php' )
-	) {
-		require_once ABSPATH . WPINC . '/functions.php';
-		wp_load_translations_early();
-
-		$message = '<p>' . __( 'Your PHP installation appears to be missing the MySQL extension which is required by WordPress.' ) . "</p>\n";
-
-		$message .= '<p>' . sprintf(
-			/* translators: %s: mysqli. */
-			__( 'Please check that the %s PHP extension is installed and enabled.' ),
-			'<code>mysqli</code>'
-		) . "</p>\n";
-
-		$message .= '<p>' . sprintf(
-			/* translators: %s: Support forums URL. */
-			__( 'If you are unsure what these terms mean you should probably contact your host. If you still need help you can always visit the <a href="%s">WordPress support forums</a>.' ),
-			__( 'https://wordpress.org/support/forums/' )
-		) . "</p>\n";
-
-		$args = array(
-			'exit' => false,
-			'code' => 'mysql_not_found',
-		);
-		wp_die(
-			$message,
-			__( 'Requirements Not Met' ),
-			$args
-		);
-		exit( 1 );
-	}
+	return WP_Load_Functions::wp_check_php_mysql_versions();
 }
 
 /**
@@ -217,30 +143,7 @@ function wp_favicon_request() {
  * @access private
  */
 function wp_maintenance() {
-	// Return if maintenance mode is disabled.
-	if ( ! wp_is_maintenance_mode() ) {
-		return;
-	}
-
-	require_once ABSPATH . WPINC . '/functions.php';
-
-	if ( file_exists( WP_CONTENT_DIR . '/maintenance.php' ) ) {
-		status_header( 503 );
-		nocache_headers();
-		header( 'Retry-After: 600' );
-		require_once WP_CONTENT_DIR . '/maintenance.php';
-		die();
-	}
-
-	wp_load_translations_early();
-
-	header( 'Retry-After: 600' );
-
-	wp_die(
-		__( 'Briefly unavailable for scheduled maintenance. Check back in a minute.' ),
-		__( 'Maintenance' ),
-		503
-	);
+	return WP_Load_Functions::wp_maintenance();
 }
 
 /**
@@ -258,47 +161,7 @@ function wp_maintenance() {
  * @return bool True if maintenance mode is enabled, false otherwise.
  */
 function wp_is_maintenance_mode() {
-	global $upgrading;
-
-	if ( ! file_exists( ABSPATH . '.maintenance' ) || wp_installing() ) {
-		return false;
-	}
-
-	require ABSPATH . '.maintenance';
-
-	// If the $upgrading timestamp is older than 10 minutes, consider maintenance over.
-	if ( ( time() - $upgrading ) >= 10 * MINUTE_IN_SECONDS ) {
-		return false;
-	}
-
-	// Don't enable maintenance mode while scraping for fatal errors.
-	if ( is_int( $upgrading ) && isset( $_REQUEST['wp_scrape_key'], $_REQUEST['wp_scrape_nonce'] ) ) {
-		$key   = stripslashes( $_REQUEST['wp_scrape_key'] );
-		$nonce = stripslashes( $_REQUEST['wp_scrape_nonce'] );
-
-		if ( md5( $upgrading ) === $key && (int) $nonce === $upgrading ) {
-			return false;
-		}
-	}
-
-	/**
-	 * Filters whether to enable maintenance mode.
-	 *
-	 * This filter runs before it can be used by plugins. It is designed for
-	 * non-web runtimes. If this filter returns true, maintenance mode will be
-	 * active and the request will end. If false, the request will be allowed to
-	 * continue processing even if maintenance mode should be active.
-	 *
-	 * @since 4.6.0
-	 *
-	 * @param bool $enable_checks Whether to enable maintenance mode. Default true.
-	 * @param int  $upgrading     The timestamp set in the .maintenance file.
-	 */
-	if ( ! apply_filters( 'enable_maintenance_mode', true, $upgrading ) ) {
-		return false;
-	}
-
-	return true;
+	return WP_Load_Functions::wp_is_maintenance_mode();
 }
 
 /**
@@ -408,24 +271,7 @@ function wp_set_lang_dir() {
  * @global wpdb $wpdb WordPress database abstraction object.
  */
 function require_wp_db() {
-	global $wpdb;
-
-	require_once ABSPATH . WPINC . '/class-wpdb.php';
-
-	if ( file_exists( WP_CONTENT_DIR . '/db.php' ) ) {
-		require_once WP_CONTENT_DIR . '/db.php';
-	}
-
-	if ( isset( $wpdb ) ) {
-		return;
-	}
-
-	$dbuser     = defined( 'DB_USER' ) ? DB_USER : '';
-	$dbpassword = defined( 'DB_PASSWORD' ) ? DB_PASSWORD : '';
-	$dbname     = defined( 'DB_NAME' ) ? DB_NAME : '';
-	$dbhost     = defined( 'DB_HOST' ) ? DB_HOST : '';
-
-	$wpdb = new wpdb( $dbuser, $dbpassword, $dbname, $dbhost );
+	return WP_Load_Functions::require_wp_db();
 }
 
 /**
@@ -471,104 +317,7 @@ function wp_using_ext_object_cache( $using = null ) {
  * @global array $wp_filter Stores all of the filters.
  */
 function wp_start_object_cache() {
-	global $wp_filter;
-	static $first_init = true;
-
-	// Only perform the following checks once.
-
-	/**
-	 * Filters whether to enable loading of the object-cache.php drop-in.
-	 *
-	 * This filter runs before it can be used by plugins. It is designed for non-web
-	 * runtimes. If false is returned, object-cache.php will never be loaded.
-	 *
-	 * @since 5.8.0
-	 *
-	 * @param bool $enable_object_cache Whether to enable loading object-cache.php (if present).
-	 *                                  Default true.
-	 */
-	if ( $first_init && apply_filters( 'enable_loading_object_cache_dropin', true ) ) {
-		if ( ! function_exists( 'wp_cache_init' ) ) {
-			/*
-			 * This is the normal situation. First-run of this function. No
-			 * caching backend has been loaded.
-			 *
-			 * We try to load a custom caching backend, and then, if it
-			 * results in a wp_cache_init() function existing, we note
-			 * that an external object cache is being used.
-			 */
-			if ( file_exists( WP_CONTENT_DIR . '/object-cache.php' ) ) {
-				require_once WP_CONTENT_DIR . '/object-cache.php';
-
-				if ( function_exists( 'wp_cache_init' ) ) {
-					wp_using_ext_object_cache( true );
-				}
-
-				// Re-initialize any hooks added manually by object-cache.php.
-				if ( $wp_filter ) {
-					$wp_filter = WP_Hook::build_preinitialized_hooks( $wp_filter );
-				}
-			}
-		} elseif ( ! wp_using_ext_object_cache() && file_exists( WP_CONTENT_DIR . '/object-cache.php' ) ) {
-			/*
-			 * Sometimes advanced-cache.php can load object-cache.php before
-			 * this function is run. This breaks the function_exists() check
-			 * above and can result in wp_using_ext_object_cache() returning
-			 * false when actually an external cache is in use.
-			 */
-			wp_using_ext_object_cache( true );
-		}
-	}
-
-	if ( ! wp_using_ext_object_cache() ) {
-		require_once ABSPATH . WPINC . '/cache.php';
-	}
-
-	require_once ABSPATH . WPINC . '/cache-compat.php';
-
-	/*
-	 * If cache supports reset, reset instead of init if already
-	 * initialized. Reset signals to the cache that global IDs
-	 * have changed and it may need to update keys and cleanup caches.
-	 */
-	if ( ! $first_init && function_exists( 'wp_cache_switch_to_blog' ) ) {
-		wp_cache_switch_to_blog( get_current_blog_id() );
-	} elseif ( function_exists( 'wp_cache_init' ) ) {
-		wp_cache_init();
-	}
-
-	if ( function_exists( 'wp_cache_add_global_groups' ) ) {
-		wp_cache_add_global_groups(
-			array(
-				'blog-details',
-				'blog-id-cache',
-				'blog-lookup',
-				'blog_meta',
-				'global-posts',
-				'image_editor',
-				'networks',
-				'network-queries',
-				'sites',
-				'site-details',
-				'site-options',
-				'site-queries',
-				'site-transient',
-				'theme_files',
-				'translation_files',
-				'rss',
-				'users',
-				'user-queries',
-				'user_meta',
-				'useremail',
-				'userlogins',
-				'userslugs',
-			)
-		);
-
-		wp_cache_add_non_persistent_groups( array( 'counts', 'plugins', 'theme_json' ) );
-	}
-
-	$first_init = false;
+	return WP_Load_Functions::wp_start_object_cache();
 }
 
 /**
@@ -580,23 +329,7 @@ function wp_start_object_cache() {
  * @access private
  */
 function wp_not_installed() {
-	if ( is_blog_installed() || wp_installing() ) {
-		return;
-	}
-
-	nocache_headers();
-
-	if ( is_multisite() ) {
-		wp_die( __( 'The site you have requested is not installed properly. Please contact the system administrator.' ) );
-	}
-
-	require ABSPATH . WPINC . '/kses.php';
-	require ABSPATH . WPINC . '/pluggable.php';
-
-	$link = wp_guess_url() . '/wp-admin/install.php';
-
-	wp_redirect( $link );
-	die();
+	return WP_Load_Functions::wp_not_installed();
 }
 
 /**
@@ -928,100 +661,7 @@ function get_current_network_id() {
  * @global WP_Locale              $wp_locale              WordPress date and time locale object.
  */
 function wp_load_translations_early() {
-	global $wp_textdomain_registry, $wp_locale;
-	static $loaded = false;
-
-	if ( $loaded ) {
-		return;
-	}
-
-	$loaded = true;
-
-	if ( function_exists( 'did_action' ) && did_action( 'init' ) ) {
-		return;
-	}
-
-	// We need $wp_local_package.
-	require ABSPATH . WPINC . '/version.php';
-
-	// Translation and localization.
-	require_once ABSPATH . WPINC . '/pomo/mo.php';
-	class_exists( 'WP_Translation_Controller' );
-	class_exists( 'WP_Translations' );
-	class_exists( 'WP_Translation_File' );
-	class_exists( 'WP_Translation_File_MO' );
-	class_exists( 'WP_Translation_File_PHP' );
-	require_once ABSPATH . WPINC . '/l10n.php';
-	class_exists( 'WP_Textdomain_Registry' );
-	class_exists( 'WP_Locale' );
-	class_exists( 'WP_Locale_Switcher' );
-
-	// General libraries.
-	require_once ABSPATH . WPINC . '/plugin.php';
-
-	$locales   = array();
-	$locations = array();
-
-	if ( ! $wp_textdomain_registry instanceof WP_Textdomain_Registry ) {
-		$wp_textdomain_registry = new WP_Textdomain_Registry();
-	}
-
-	while ( true ) {
-		if ( defined( 'WPLANG' ) ) {
-			if ( '' === WPLANG ) {
-				break;
-			}
-			$locales[] = WPLANG;
-		}
-
-		if ( isset( $wp_local_package ) ) {
-			$locales[] = $wp_local_package;
-		}
-
-		if ( ! $locales ) {
-			break;
-		}
-
-		if ( defined( 'WP_LANG_DIR' ) && @is_dir( WP_LANG_DIR ) ) {
-			$locations[] = WP_LANG_DIR;
-		}
-
-		if ( defined( 'WP_CONTENT_DIR' ) && @is_dir( WP_CONTENT_DIR . '/languages' ) ) {
-			$locations[] = WP_CONTENT_DIR . '/languages';
-		}
-
-		if ( @is_dir( ABSPATH . 'wp-content/languages' ) ) {
-			$locations[] = ABSPATH . 'wp-content/languages';
-		}
-
-		if ( @is_dir( ABSPATH . WPINC . '/languages' ) ) {
-			$locations[] = ABSPATH . WPINC . '/languages';
-		}
-
-		if ( ! $locations ) {
-			break;
-		}
-
-		$locations = array_unique( $locations );
-
-		foreach ( $locales as $locale ) {
-			foreach ( $locations as $location ) {
-				if ( file_exists( $location . '/' . $locale . '.mo' ) ) {
-					load_textdomain( 'default', $location . '/' . $locale . '.mo', $locale );
-
-					if ( defined( 'WP_SETUP_CONFIG' ) && file_exists( $location . '/admin-' . $locale . '.mo' ) ) {
-						load_textdomain( 'default', $location . '/admin-' . $locale . '.mo', $locale );
-					}
-
-					break 2;
-				}
-			}
-		}
-
-		break;
-	}
-
-	$wp_locale = new WP_Locale();
+	return WP_Load_Functions::wp_load_translations_early();
 }
 
 /**
@@ -1185,23 +825,7 @@ function wp_is_json_request() {
  * @return bool True if JSONP request, false otherwise.
  */
 function wp_is_jsonp_request() {
-	if ( ! isset( $_GET['_jsonp'] ) ) {
-		return false;
-	}
-
-	if ( ! function_exists( 'wp_check_jsonp_callback' ) ) {
-		require_once ABSPATH . WPINC . '/functions.php';
-	}
-
-	$jsonp_callback = $_GET['_jsonp'];
-	if ( ! wp_check_jsonp_callback( $jsonp_callback ) ) {
-		return false;
-	}
-
-	/** This filter is documented in wp-includes/rest-api/class-wp-rest-server.php */
-	$jsonp_enabled = apply_filters( 'rest_jsonp_enabled', true );
-
-	return $jsonp_enabled;
+	return WP_Load_Functions::wp_is_jsonp_request();
 }
 
 /**

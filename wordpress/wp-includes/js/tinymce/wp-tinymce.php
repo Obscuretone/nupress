@@ -11,19 +11,12 @@
  */
 error_reporting( 0 );
 
+require_once dirname( __DIR__, 2 ) . '/autoload.php';
+
 $basepath = __DIR__;
 
 function get_file( $path ) {
-
-	if ( function_exists( 'realpath' ) ) {
-		$path = realpath( $path );
-	}
-
-	if ( ! $path || ! @is_file( $path ) ) {
-		return false;
-	}
-
-	return @file_get_contents( $path );
+	return WP_Js_Tinymce_Wp_Tinymce_Functions::get_file( $path );
 }
 
 $expires_offset = 31536000; // 1 year.

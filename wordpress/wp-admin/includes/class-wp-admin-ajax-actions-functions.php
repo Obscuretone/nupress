@@ -4141,4 +4141,1009 @@ class WP_Admin_Ajax_Actions_Functions {
 			wp_send_json_error( $results->get_error_message() );
 		}
 	}
+
+	/** @see wp_ajax_imgedit_preview() */
+	public static function wp_ajax_imgedit_preview() {
+		$post_id = (int) $_GET['postid'];
+		if ( empty( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_die( -1 );
+		}
+
+		check_ajax_referer( "image_editor-$post_id" );
+
+		require_once ABSPATH . 'wp-admin/includes/image-edit.php';
+
+		if ( ! stream_preview_image( $post_id ) ) {
+			wp_die( -1 );
+		}
+
+		wp_die();
+	}
+
+	/** @see wp_ajax_dashboard_widgets() */
+	public static function wp_ajax_dashboard_widgets() {
+		require_once ABSPATH . 'wp-admin/includes/dashboard.php';
+
+		$pagenow = $_GET['pagenow'];
+		if ( 'dashboard-user' === $pagenow || 'dashboard-network' === $pagenow || 'dashboard' === $pagenow ) {
+			set_current_screen( $pagenow );
+		}
+
+		switch ( $_GET['widget'] ) {
+			case 'dashboard_primary':
+				wp_dashboard_primary();
+				break;
+		}
+		wp_die();
+	}
+
+	/** @see wp_ajax_add_tag() */
+	public static function wp_ajax_add_tag() {
+		check_ajax_referer( 'add-tag', '_wpnonce_add-tag' );
+
+		$taxonomy        = ! empty( $_POST['taxonomy'] ) ? $_POST['taxonomy'] : 'post_tag';
+		$taxonomy_object = get_taxonomy( $taxonomy );
+
+		if ( ! current_user_can( $taxonomy_object->cap->edit_terms ) ) {
+			wp_die( -1 );
+		}
+
+		$response = new WP_Ajax_Response();
+
+		$tag = wp_insert_term( $_POST['tag-name'], $taxonomy, $_POST );
+
+		if ( $tag && ! is_wp_error( $tag ) ) {
+			$tag = get_term( $tag['term_id'], $taxonomy );
+		}
+
+		if ( ! $tag || is_wp_error( $tag ) ) {
+			$message    = __( 'An error has occurred. Please reload the page and try again.' );
+			$error_code = 'error';
+
+			if ( is_wp_error( $tag ) && $tag->get_error_message() ) {
+				$message = $tag->get_error_message();
+			}
+
+			if ( is_wp_error( $tag ) && $tag->get_error_code() ) {
+				$error_code = $tag->get_error_code();
+			}
+
+			$response->add(
+				array(
+					'what' => 'taxonomy',
+					'data' => new WP_Error( $error_code, $message ),
+				)
+			);
+			$response->send();
+		}
+
+		$wp_list_table = _get_list_table( 'WP_Terms_List_Table', array( 'screen' => $_POST['screen'] ) );
+
+		$level      = 0;
+		$no_parents = '';
+
+		if ( is_taxonomy_hierarchical( $taxonomy ) ) {
+			$level = count( get_ancestors( $tag->term_id, $taxonomy, 'taxonomy' ) );
+			ob_start();
+			$wp_list_table->single_row( $tag, $level );
+			$no_parents = ob_get_clean();
+		}
+
+		ob_start();
+		$wp_list_table->single_row( $tag );
+		$parents = ob_get_clean();
+
+		require ABSPATH . 'wp-admin/includes/edit-tag-messages.php';
+
+		$message = '';
+		if ( isset( $messages[ $taxonomy_object->name ][1] ) ) {
+			$message = $messages[ $taxonomy_object->name ][1];
+		} elseif ( isset( $messages['_item'][1] ) ) {
+			$message = $messages['_item'][1];
+		}
+
+		$response->add(
+			array(
+				'what'         => 'taxonomy',
+				'data'         => $message,
+				'supplemental' => array(
+					'parents'   => $parents,
+					'noparents' => $no_parents,
+					'notice'    => $message,
+				),
+			)
+		);
+
+		$response->add(
+			array(
+				'what'         => 'term',
+				'position'     => $level,
+				'supplemental' => (array) $tag,
+			)
+		);
+
+		$response->send();
+	}
+
+	/** @see wp_ajax_replyto_comment() */
+	public static function wp_ajax_replyto_comment( $action ) {
+		if ( empty( $action ) ) {
+			$action = 'replyto-comment';
+		}
+
+		check_ajax_referer( $action, '_ajax_nonce-replyto-comment' );
+
+		$comment_post_id = (int) $_POST['comment_post_ID'];
+		$post            = get_post( $comment_post_id );
+
+		if ( ! $post ) {
+			wp_die( -1 );
+		}
+
+		if ( ! current_user_can( 'edit_post', $comment_post_id ) ) {
+			wp_die( -1 );
+		}
+
+		if ( empty( $post->post_status ) ) {
+			wp_die( 1 );
+		} elseif ( in_array( $post->post_status, array( 'draft', 'pending', 'trash' ), true ) ) {
+			wp_die( __( 'You cannot reply to a comment on a draft post.' ) );
+		}
+
+		$user = wp_get_current_user();
+
+		if ( $user->exists() ) {
+			$comment_author       = wp_slash( $user->display_name );
+			$comment_author_email = wp_slash( $user->user_email );
+			$comment_author_url   = wp_slash( $user->user_url );
+			$user_id              = $user->ID;
+
+			if ( current_user_can( 'unfiltered_html' ) ) {
+				if ( ! isset( $_POST['_wp_unfiltered_html_comment'] ) ) {
+					$_POST['_wp_unfiltered_html_comment'] = '';
+				}
+
+				if ( wp_create_nonce( 'unfiltered-html-comment' ) !== $_POST['_wp_unfiltered_html_comment'] ) {
+					kses_remove_filters(); // Start with a clean slate.
+					kses_init_filters();   // Set up the filters.
+					remove_filter( 'pre_comment_content', 'wp_filter_post_kses' );
+					add_filter( 'pre_comment_content', 'wp_filter_kses' );
+				}
+			}
+		} else {
+			wp_die( __( 'Sorry, you must be logged in to reply to a comment.' ) );
+		}
+
+		$comment_content = trim( $_POST['content'] );
+
+		if ( '' === $comment_content ) {
+			wp_die( __( 'Please type your comment text.' ) );
+		}
+
+		$comment_type = isset( $_POST['comment_type'] ) ? trim( $_POST['comment_type'] ) : 'comment';
+
+		/*
+		 * Notes and reactions are only created through the REST API. The lowercase
+		 * ASCII limit also catches spellings the case- and accent-insensitive
+		 * collation would match.
+		 */
+		if (
+			! preg_match( '/^[a-z0-9_-]+\z/', $comment_type ) ||
+			in_array( $comment_type, array( 'note', 'reaction' ), true )
+		) {
+			wp_die( -1 );
+		}
+
+		$comment_parent = 0;
+
+		if ( isset( $_POST['comment_ID'] ) ) {
+			$comment_parent = absint( $_POST['comment_ID'] );
+		}
+
+		// A comment on another post cannot be the parent.
+		if ( $comment_parent ) {
+			$parent = get_comment( $comment_parent );
+
+			if ( $parent && (int) $parent->comment_post_ID !== $comment_post_id ) {
+				$comment_parent = 0;
+			}
+		}
+
+		$comment_auto_approved = false;
+
+		$commentdata = array(
+			'comment_post_ID' => $comment_post_id,
+		);
+
+		$commentdata += compact(
+			'comment_author',
+			'comment_author_email',
+			'comment_author_url',
+			'comment_content',
+			'comment_type',
+			'comment_parent',
+			'user_id'
+		);
+
+		// Automatically approve parent comment.
+		if ( ! empty( $_POST['approve_parent'] ) ) {
+			$parent = get_comment( $comment_parent );
+
+			if ( $parent && '0' === $parent->comment_approved && (int) $parent->comment_post_ID === $comment_post_id ) {
+				if ( ! current_user_can( 'edit_comment', $parent->comment_ID ) ) {
+					wp_die( -1 );
+				}
+
+				if ( wp_set_comment_status( $parent, 'approve' ) ) {
+					$comment_auto_approved = true;
+				}
+			}
+		}
+
+		$comment_id = wp_new_comment( $commentdata );
+
+		if ( is_wp_error( $comment_id ) ) {
+			wp_die( $comment_id->get_error_message() );
+		}
+
+		$comment = get_comment( $comment_id );
+
+		if ( ! $comment ) {
+			wp_die( 1 );
+		}
+
+		$position = ( isset( $_POST['position'] ) && (int) $_POST['position'] ) ? (int) $_POST['position'] : '-1';
+
+		ob_start();
+		if ( isset( $_REQUEST['mode'] ) && 'dashboard' === $_REQUEST['mode'] ) {
+			require_once ABSPATH . 'wp-admin/includes/dashboard.php';
+			_wp_dashboard_recent_comments_row( $comment );
+		} else {
+			if ( isset( $_REQUEST['mode'] ) && 'single' === $_REQUEST['mode'] ) {
+				$wp_list_table = _get_list_table( 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
+			} else {
+				$wp_list_table = _get_list_table( 'WP_Comments_List_Table', array( 'screen' => 'edit-comments' ) );
+			}
+			$wp_list_table->single_row( $comment );
+		}
+		$comment_list_item = ob_get_clean();
+
+		$response_data = array(
+			'what'     => 'comment',
+			'id'       => $comment->comment_ID,
+			'data'     => $comment_list_item,
+			'position' => $position,
+		);
+
+		$counts = wp_count_comments();
+
+		$response_data['supplemental'] = array(
+			'in_moderation'        => $counts->moderated,
+			'i18n_comments_text'   => sprintf(
+				/* translators: %s: Number of comments. */
+				_n( '%s Comment', '%s Comments', $counts->approved ),
+				number_format_i18n( $counts->approved )
+			),
+			'i18n_moderation_text' => sprintf(
+				/* translators: %s: Number of comments. */
+				_n( '%s Comment in moderation', '%s Comments in moderation', $counts->moderated ),
+				number_format_i18n( $counts->moderated )
+			),
+		);
+
+		if ( $comment_auto_approved ) {
+			$response_data['supplemental']['parent_approved'] = $parent->comment_ID;
+			$response_data['supplemental']['parent_post_id']  = $parent->comment_post_ID;
+		}
+
+		$response = new WP_Ajax_Response();
+		$response->add( $response_data );
+		$response->send();
+	}
+
+	/** @see wp_ajax_add_menu_item() */
+	public static function wp_ajax_add_menu_item() {
+		check_ajax_referer( 'add-menu_item', 'menu-settings-column-nonce' );
+
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			wp_die( -1 );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
+
+		/*
+		 * For performance reasons, we omit some object properties from the checklist.
+		 * The following is a hacky way to restore them when adding non-custom items.
+		 */
+		$menu_items_data = array();
+
+		foreach ( (array) $_POST['menu-item'] as $menu_item_data ) {
+			if (
+				! empty( $menu_item_data['menu-item-type'] ) &&
+				'custom' !== $menu_item_data['menu-item-type'] &&
+				! empty( $menu_item_data['menu-item-object-id'] )
+			) {
+				switch ( $menu_item_data['menu-item-type'] ) {
+					case 'post_type':
+						$_object = get_post( $menu_item_data['menu-item-object-id'] );
+						break;
+
+					case 'post_type_archive':
+						$_object = get_post_type_object( $menu_item_data['menu-item-object'] );
+						break;
+
+					case 'taxonomy':
+						$_object = get_term( $menu_item_data['menu-item-object-id'], $menu_item_data['menu-item-object'] );
+						break;
+				}
+
+				$_menu_items = array_map( 'wp_setup_nav_menu_item', array( $_object ) );
+				$_menu_item  = reset( $_menu_items );
+
+				// Restore the missing menu item properties.
+				$menu_item_data['menu-item-description'] = $_menu_item->description;
+			}
+
+			$menu_items_data[] = $menu_item_data;
+		}
+
+		$item_ids = wp_save_nav_menu_items( 0, $menu_items_data );
+		if ( is_wp_error( $item_ids ) ) {
+			wp_die( 0 );
+		}
+
+		$menu_items = array();
+
+		foreach ( (array) $item_ids as $menu_item_id ) {
+			$menu_object = get_post( $menu_item_id );
+
+			if ( ! empty( $menu_object->ID ) ) {
+				$menu_object        = wp_setup_nav_menu_item( $menu_object );
+				$menu_object->title = empty( $menu_object->title ) ? __( 'Menu Item' ) : $menu_object->title;
+				$menu_object->label = $menu_object->title; // Don't show "(pending)" in ajax-added items.
+				$menu_items[]       = $menu_object;
+			}
+		}
+
+		/** This filter is documented in wp-admin/includes/nav-menu.php */
+		$walker_class_name = apply_filters( 'wp_edit_nav_menu_walker', 'Walker_Nav_Menu_Edit', $_POST['menu'] );
+
+		if ( ! class_exists( $walker_class_name ) ) {
+			wp_die( 0 );
+		}
+
+		if ( ! empty( $menu_items ) ) {
+			$args = array(
+				'after'       => '',
+				'before'      => '',
+				'link_after'  => '',
+				'link_before' => '',
+				'walker'      => new $walker_class_name(),
+			);
+
+			echo walk_nav_menu_tree( $menu_items, 0, (object) $args );
+		}
+
+		wp_die();
+	}
+
+	/** @see wp_ajax_menu_get_metabox() */
+	public static function wp_ajax_menu_get_metabox() {
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			wp_die( -1 );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
+
+		if ( isset( $_POST['item-type'] ) && 'post_type' === $_POST['item-type'] ) {
+			$type     = 'posttype';
+			$callback = 'wp_nav_menu_item_post_type_meta_box';
+			$items    = (array) get_post_types( array( 'show_in_nav_menus' => true ), 'object' );
+		} elseif ( isset( $_POST['item-type'] ) && 'taxonomy' === $_POST['item-type'] ) {
+			$type     = 'taxonomy';
+			$callback = 'wp_nav_menu_item_taxonomy_meta_box';
+			$items    = (array) get_taxonomies( array( 'show_ui' => true ), 'object' );
+		}
+
+		if ( ! empty( $_POST['item-object'] ) && isset( $items[ $_POST['item-object'] ] ) ) {
+			$menus_meta_box_object = $items[ $_POST['item-object'] ];
+
+			/** This filter is documented in wp-admin/includes/nav-menu.php */
+			$item = apply_filters( 'nav_menu_meta_box_object', $menus_meta_box_object );
+
+			$box_args = array(
+				'id'       => 'add-' . $item->name,
+				'title'    => $item->labels->name,
+				'callback' => $callback,
+				'args'     => $item,
+			);
+
+			ob_start();
+			$callback( null, $box_args );
+
+			$markup = ob_get_clean();
+
+			echo wp_json_encode(
+				array(
+					'replace-id' => $type . '-' . $item->name,
+					'markup'     => $markup,
+				)
+			);
+		}
+
+		wp_die();
+	}
+
+	/** @see wp_ajax_menu_quick_search() */
+	public static function wp_ajax_menu_quick_search() {
+		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			wp_die( -1 );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
+
+		_wp_ajax_menu_quick_search( $_POST );
+
+		wp_die();
+	}
+
+	/** @see wp_ajax_image_editor() */
+	public static function wp_ajax_image_editor() {
+		$attachment_id = (int) $_POST['postid'];
+
+		if ( empty( $attachment_id ) || ! current_user_can( 'edit_post', $attachment_id ) ) {
+			wp_die( -1 );
+		}
+
+		check_ajax_referer( "image_editor-$attachment_id" );
+		require_once ABSPATH . 'wp-admin/includes/image-edit.php';
+
+		$message = false;
+
+		switch ( $_POST['do'] ) {
+			case 'save':
+				$message = wp_save_image( $attachment_id );
+				if ( ! empty( $message->error ) ) {
+					wp_send_json_error( $message );
+				}
+
+				wp_send_json_success( $message );
+				break;
+			case 'scale':
+				$message = wp_save_image( $attachment_id );
+				break;
+			case 'restore':
+				$message = wp_restore_image( $attachment_id );
+				break;
+		}
+
+		ob_start();
+		wp_image_editor( $attachment_id, $message );
+		$html = ob_get_clean();
+
+		if ( ! empty( $message->error ) ) {
+			wp_send_json_error(
+				array(
+					'message' => $message,
+					'html'    => $html,
+				)
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'message' => $message,
+				'html'    => $html,
+			)
+		);
+	}
+
+	/** @see wp_ajax_get_revision_diffs() */
+	public static function wp_ajax_get_revision_diffs() {
+		require ABSPATH . 'wp-admin/includes/revision.php';
+
+		$post = get_post( (int) $_REQUEST['post_id'] );
+		if ( ! $post ) {
+			wp_send_json_error();
+		}
+
+		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+			wp_send_json_error();
+		}
+
+		// Really just pre-loading the cache here.
+		$revisions = wp_get_post_revisions( $post->ID, array( 'check_enabled' => false ) );
+		if ( ! $revisions ) {
+			wp_send_json_error();
+		}
+
+		$return = array();
+
+		// Increase the script timeout limit to allow ample time for diff UI setup.
+		if ( function_exists( 'set_time_limit' ) ) {
+			set_time_limit( 5 * MINUTE_IN_SECONDS );
+		}
+
+		foreach ( $_REQUEST['compare'] as $compare_key ) {
+			list( $compare_from, $compare_to ) = explode( ':', $compare_key ); // from:to
+
+			$return[] = array(
+				'id'     => $compare_key,
+				'fields' => wp_get_revision_ui_diff( $post, $compare_from, $compare_to ),
+			);
+		}
+		wp_send_json_success( $return );
+	}
+
+	/** @see wp_ajax_install_theme() */
+	public static function wp_ajax_install_theme() {
+		check_ajax_referer( 'updates' );
+
+		if ( empty( $_POST['slug'] ) ) {
+			wp_send_json_error(
+				array(
+					'slug'         => '',
+					'errorCode'    => 'no_theme_specified',
+					'errorMessage' => __( 'No theme specified.' ),
+				)
+			);
+		}
+
+		$slug = sanitize_key( wp_unslash( $_POST['slug'] ) );
+
+		$status = array(
+			'install' => 'theme',
+			'slug'    => $slug,
+		);
+
+		if ( ! current_user_can( 'install_themes' ) ) {
+			$status['errorMessage'] = __( 'Sorry, you are not allowed to install themes on this site.' );
+			wp_send_json_error( $status );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		require_once ABSPATH . 'wp-admin/includes/theme.php';
+
+		$api = themes_api(
+			'theme_information',
+			array(
+				'slug'   => $slug,
+				'fields' => array( 'sections' => false ),
+			)
+		);
+
+		if ( is_wp_error( $api ) ) {
+			$status['errorMessage'] = $api->get_error_message();
+			wp_send_json_error( $status );
+		}
+
+		$skin     = new WP_Ajax_Upgrader_Skin();
+		$upgrader = new Theme_Upgrader( $skin );
+		$result   = $upgrader->install( $api->download_link );
+
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			$status['debug'] = $skin->get_upgrade_messages();
+		}
+
+		if ( is_wp_error( $result ) ) {
+			$status['errorCode']    = $result->get_error_code();
+			$status['errorMessage'] = $result->get_error_message();
+			wp_send_json_error( $status );
+		} elseif ( is_wp_error( $skin->result ) ) {
+			$status['errorCode']    = $skin->result->get_error_code();
+			$status['errorMessage'] = $skin->result->get_error_message();
+			wp_send_json_error( $status );
+		} elseif ( $skin->get_errors()->has_errors() ) {
+			$status['errorMessage'] = $skin->get_error_messages();
+			wp_send_json_error( $status );
+		} elseif ( is_null( $result ) ) {
+			global $wp_filesystem;
+
+			$status['errorCode']    = 'unable_to_connect_to_filesystem';
+			$status['errorMessage'] = __( 'Unable to connect to the filesystem. Please confirm your credentials.' );
+
+			// Pass through the error from WP_Filesystem if one was raised.
+			if ( $wp_filesystem instanceof WP_Filesystem_Base && is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+				$status['errorMessage'] = esc_html( $wp_filesystem->errors->get_error_message() );
+			}
+
+			wp_send_json_error( $status );
+		}
+
+		$status['themeName'] = wp_get_theme( $slug )->get( 'Name' );
+
+		if ( current_user_can( 'switch_themes' ) ) {
+			if ( is_multisite() ) {
+				$status['activateUrl'] = add_query_arg(
+					array(
+						'action'   => 'enable',
+						'_wpnonce' => wp_create_nonce( 'enable-theme_' . $slug ),
+						'theme'    => $slug,
+					),
+					network_admin_url( 'themes.php' )
+				);
+			} else {
+				$status['activateUrl'] = add_query_arg(
+					array(
+						'action'     => 'activate',
+						'_wpnonce'   => wp_create_nonce( 'switch-theme_' . $slug ),
+						'stylesheet' => $slug,
+					),
+					admin_url( 'themes.php' )
+				);
+			}
+		}
+
+		$theme                = wp_get_theme( $slug );
+		$status['blockTheme'] = $theme->is_block_theme();
+
+		if ( ! is_multisite() && current_user_can( 'edit_theme_options' ) && current_user_can( 'customize' ) ) {
+			$status['customizeUrl'] = add_query_arg(
+				array(
+					'return' => urlencode( network_admin_url( 'theme-install.php', 'relative' ) ),
+				),
+				wp_customize_url( $slug )
+			);
+		}
+
+		/*
+		 * See WP_Theme_Install_List_Table::_get_theme_status() if we wanted to check
+		 * on post-installation status.
+		 */
+		wp_send_json_success( $status );
+	}
+
+	/** @see wp_ajax_update_theme() */
+	public static function wp_ajax_update_theme() {
+		check_ajax_referer( 'updates' );
+
+		if ( empty( $_POST['slug'] ) ) {
+			wp_send_json_error(
+				array(
+					'slug'         => '',
+					'errorCode'    => 'no_theme_specified',
+					'errorMessage' => __( 'No theme specified.' ),
+				)
+			);
+		}
+
+		$stylesheet = preg_replace( '/[^A-z0-9_\-]/', '', wp_unslash( $_POST['slug'] ) );
+		$status     = array(
+			'update'     => 'theme',
+			'slug'       => $stylesheet,
+			'oldVersion' => '',
+			'newVersion' => '',
+		);
+
+		if ( ! current_user_can( 'update_themes' ) ) {
+			$status['errorMessage'] = __( 'Sorry, you are not allowed to update themes for this site.' );
+			wp_send_json_error( $status );
+		}
+
+		$theme = wp_get_theme( $stylesheet );
+		if ( $theme->exists() ) {
+			$status['oldVersion'] = $theme->get( 'Version' );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		$current = get_site_transient( 'update_themes' );
+		if ( empty( $current ) ) {
+			wp_update_themes();
+		}
+
+		$skin     = new WP_Ajax_Upgrader_Skin();
+		$upgrader = new Theme_Upgrader( $skin );
+		$result   = $upgrader->bulk_upgrade( array( $stylesheet ) );
+
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			$status['debug'] = $skin->get_upgrade_messages();
+		}
+
+		if ( is_wp_error( $skin->result ) ) {
+			$status['errorCode']    = $skin->result->get_error_code();
+			$status['errorMessage'] = $skin->result->get_error_message();
+			wp_send_json_error( $status );
+		} elseif ( $skin->get_errors()->has_errors() ) {
+			$status['errorMessage'] = $skin->get_error_messages();
+			wp_send_json_error( $status );
+		} elseif ( is_array( $result ) && ! empty( $result[ $stylesheet ] ) ) {
+
+			// Theme is already at the latest version.
+			if ( true === $result[ $stylesheet ] ) {
+				$status['errorMessage'] = $upgrader->strings['up_to_date'];
+				wp_send_json_error( $status );
+			}
+
+			$theme = wp_get_theme( $stylesheet );
+			if ( $theme->exists() ) {
+				$status['newVersion'] = $theme->get( 'Version' );
+			}
+
+			wp_send_json_success( $status );
+		} elseif ( false === $result ) {
+			global $wp_filesystem;
+
+			$status['errorCode']    = 'unable_to_connect_to_filesystem';
+			$status['errorMessage'] = __( 'Unable to connect to the filesystem. Please confirm your credentials.' );
+
+			// Pass through the error from WP_Filesystem if one was raised.
+			if ( $wp_filesystem instanceof WP_Filesystem_Base && is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+				$status['errorMessage'] = esc_html( $wp_filesystem->errors->get_error_message() );
+			}
+
+			wp_send_json_error( $status );
+		}
+
+		// An unhandled error occurred.
+		$status['errorMessage'] = __( 'Theme update failed.' );
+		wp_send_json_error( $status );
+	}
+
+	/** @see wp_ajax_delete_theme() */
+	public static function wp_ajax_delete_theme() {
+		check_ajax_referer( 'updates' );
+
+		if ( empty( $_POST['slug'] ) ) {
+			wp_send_json_error(
+				array(
+					'slug'         => '',
+					'errorCode'    => 'no_theme_specified',
+					'errorMessage' => __( 'No theme specified.' ),
+				)
+			);
+		}
+
+		$stylesheet = preg_replace( '/[^A-z0-9_\-]/', '', wp_unslash( $_POST['slug'] ) );
+		$status     = array(
+			'delete' => 'theme',
+			'slug'   => $stylesheet,
+		);
+
+		if ( ! current_user_can( 'delete_themes' ) ) {
+			$status['errorMessage'] = __( 'Sorry, you are not allowed to delete themes on this site.' );
+			wp_send_json_error( $status );
+		}
+
+		if ( ! wp_get_theme( $stylesheet )->exists() ) {
+			$status['errorMessage'] = __( 'The requested theme does not exist.' );
+			wp_send_json_error( $status );
+		}
+
+		// Check filesystem credentials. `delete_theme()` will bail otherwise.
+		$url = wp_nonce_url( 'themes.php?action=delete&stylesheet=' . urlencode( $stylesheet ), 'delete-theme_' . $stylesheet );
+
+		ob_start();
+		$credentials = request_filesystem_credentials( $url );
+		ob_end_clean();
+
+		if ( false === $credentials || ! WP_Filesystem( $credentials ) ) {
+			global $wp_filesystem;
+
+			$status['errorCode']    = 'unable_to_connect_to_filesystem';
+			$status['errorMessage'] = __( 'Unable to connect to the filesystem. Please confirm your credentials.' );
+
+			// Pass through the error from WP_Filesystem if one was raised.
+			if ( $wp_filesystem instanceof WP_Filesystem_Base && is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+				$status['errorMessage'] = esc_html( $wp_filesystem->errors->get_error_message() );
+			}
+
+			wp_send_json_error( $status );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/theme.php';
+
+		$result = delete_theme( $stylesheet );
+
+		if ( is_wp_error( $result ) ) {
+			$status['errorMessage'] = $result->get_error_message();
+			wp_send_json_error( $status );
+		} elseif ( false === $result ) {
+			$status['errorMessage'] = __( 'Theme could not be deleted.' );
+			wp_send_json_error( $status );
+		}
+
+		wp_send_json_success( $status );
+	}
+
+	/** @see wp_ajax_install_plugin() */
+	public static function wp_ajax_install_plugin() {
+		check_ajax_referer( 'updates' );
+
+		if ( empty( $_POST['slug'] ) ) {
+			wp_send_json_error(
+				array(
+					'slug'         => '',
+					'errorCode'    => 'no_plugin_specified',
+					'errorMessage' => __( 'No plugin specified.' ),
+				)
+			);
+		}
+
+		$status = array(
+			'install' => 'plugin',
+			'slug'    => sanitize_key( wp_unslash( $_POST['slug'] ) ),
+		);
+
+		if ( ! current_user_can( 'install_plugins' ) ) {
+			$status['errorMessage'] = __( 'Sorry, you are not allowed to install plugins on this site.' );
+			wp_send_json_error( $status );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+
+		$api = plugins_api(
+			'plugin_information',
+			array(
+				'slug'   => sanitize_key( wp_unslash( $_POST['slug'] ) ),
+				'fields' => array(
+					'sections' => false,
+				),
+			)
+		);
+
+		if ( is_wp_error( $api ) ) {
+			$status['errorMessage'] = $api->get_error_message();
+			wp_send_json_error( $status );
+		}
+
+		$status['pluginName'] = $api->name;
+
+		$skin     = new WP_Ajax_Upgrader_Skin();
+		$upgrader = new Plugin_Upgrader( $skin );
+		$result   = $upgrader->install( $api->download_link );
+
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			$status['debug'] = $skin->get_upgrade_messages();
+		}
+
+		if ( is_wp_error( $result ) ) {
+			$status['errorCode']    = $result->get_error_code();
+			$status['errorMessage'] = $result->get_error_message();
+			wp_send_json_error( $status );
+		} elseif ( is_wp_error( $skin->result ) ) {
+			$status['errorCode']    = $skin->result->get_error_code();
+			$status['errorMessage'] = $skin->result->get_error_message();
+			wp_send_json_error( $status );
+		} elseif ( $skin->get_errors()->has_errors() ) {
+			$status['errorMessage'] = $skin->get_error_messages();
+			wp_send_json_error( $status );
+		} elseif ( is_null( $result ) ) {
+			global $wp_filesystem;
+
+			$status['errorCode']    = 'unable_to_connect_to_filesystem';
+			$status['errorMessage'] = __( 'Unable to connect to the filesystem. Please confirm your credentials.' );
+
+			// Pass through the error from WP_Filesystem if one was raised.
+			if ( $wp_filesystem instanceof WP_Filesystem_Base && is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+				$status['errorMessage'] = esc_html( $wp_filesystem->errors->get_error_message() );
+			}
+
+			wp_send_json_error( $status );
+		}
+
+		$install_status = install_plugin_install_status( $api );
+		$pagenow        = isset( $_POST['pagenow'] ) ? sanitize_key( $_POST['pagenow'] ) : '';
+
+		// If installation request is coming from import page, do not return network activation link.
+		$plugins_url = ( 'import' === $pagenow ) ? admin_url( 'plugins.php' ) : network_admin_url( 'plugins.php' );
+
+		if ( current_user_can( 'activate_plugin', $install_status['file'] ) && is_plugin_inactive( $install_status['file'] ) ) {
+			$status['activateUrl'] = add_query_arg(
+				array(
+					'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $install_status['file'] ),
+					'action'   => 'activate',
+					'plugin'   => $install_status['file'],
+				),
+				$plugins_url
+			);
+		}
+
+		if ( is_multisite() && current_user_can( 'manage_network_plugins' ) && 'import' !== $pagenow ) {
+			$status['activateUrl'] = add_query_arg( array( 'networkwide' => 1 ), $status['activateUrl'] );
+		}
+
+		wp_send_json_success( $status );
+	}
+
+	/** @see wp_ajax_update_plugin() */
+	public static function wp_ajax_update_plugin() {
+		check_ajax_referer( 'updates' );
+
+		if ( empty( $_POST['plugin'] ) || empty( $_POST['slug'] ) ) {
+			wp_send_json_error(
+				array(
+					'slug'         => '',
+					'errorCode'    => 'no_plugin_specified',
+					'errorMessage' => __( 'No plugin specified.' ),
+				)
+			);
+		}
+
+		$plugin = plugin_basename( sanitize_text_field( wp_unslash( $_POST['plugin'] ) ) );
+
+		$status = array(
+			'update'     => 'plugin',
+			'slug'       => sanitize_key( wp_unslash( $_POST['slug'] ) ),
+			'oldVersion' => '',
+			'newVersion' => '',
+		);
+
+		if ( ! current_user_can( 'update_plugins' ) || 0 !== validate_file( $plugin ) ) {
+			$status['errorMessage'] = __( 'Sorry, you are not allowed to update plugins for this site.' );
+			wp_send_json_error( $status );
+		}
+
+		$plugin_data          = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin );
+		$status['plugin']     = $plugin;
+		$status['pluginName'] = $plugin_data['Name'];
+
+		if ( $plugin_data['Version'] ) {
+			/* translators: %s: Plugin version. */
+			$status['oldVersion'] = sprintf( __( 'Version %s' ), $plugin_data['Version'] );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		wp_update_plugins();
+
+		$skin     = new WP_Ajax_Upgrader_Skin();
+		$upgrader = new Plugin_Upgrader( $skin );
+		$result   = $upgrader->bulk_upgrade( array( $plugin ) );
+
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			$status['debug'] = $skin->get_upgrade_messages();
+		}
+
+		if ( is_wp_error( $skin->result ) ) {
+			$status['errorCode']    = $skin->result->get_error_code();
+			$status['errorMessage'] = $skin->result->get_error_message();
+			wp_send_json_error( $status );
+		} elseif ( $skin->get_errors()->has_errors() ) {
+			$status['errorMessage'] = $skin->get_error_messages();
+			wp_send_json_error( $status );
+		} elseif ( is_array( $result ) && ! empty( $result[ $plugin ] ) ) {
+
+			/*
+			 * Plugin is already at the latest version.
+			 *
+			 * This may also be the return value if the `update_plugins` site transient is empty,
+			 * e.g. when you update two plugins in quick succession before the transient repopulates.
+			 *
+			 * Preferably something can be done to ensure `update_plugins` isn't empty.
+			 * For now, surface some sort of error here.
+			 */
+			if ( true === $result[ $plugin ] ) {
+				$status['errorMessage'] = $upgrader->strings['up_to_date'];
+				wp_send_json_error( $status );
+			}
+
+			$plugin_data = get_plugins( '/' . $result[ $plugin ]['destination_name'] );
+			$plugin_data = reset( $plugin_data );
+
+			if ( $plugin_data['Version'] ) {
+				/* translators: %s: Plugin version. */
+				$status['newVersion'] = sprintf( __( 'Version %s' ), $plugin_data['Version'] );
+			}
+
+			wp_send_json_success( $status );
+		} elseif ( false === $result ) {
+			global $wp_filesystem;
+
+			$status['errorCode']    = 'unable_to_connect_to_filesystem';
+			$status['errorMessage'] = __( 'Unable to connect to the filesystem. Please confirm your credentials.' );
+
+			// Pass through the error from WP_Filesystem if one was raised.
+			if ( $wp_filesystem instanceof WP_Filesystem_Base && is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+				$status['errorMessage'] = esc_html( $wp_filesystem->errors->get_error_message() );
+			}
+
+			wp_send_json_error( $status );
+		}
+
+		// An unhandled error occurred.
+		$status['errorMessage'] = __( 'Plugin update failed.' );
+		wp_send_json_error( $status );
+	}
 }

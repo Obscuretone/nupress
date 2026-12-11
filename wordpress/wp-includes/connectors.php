@@ -352,66 +352,6 @@ add_action( 'init', '_wp_connectors_pass_default_keys_to_ai_client', 20 );
  * @return array<string, mixed> Script module data with connectors added.
  */
 function _wp_connectors_get_connector_script_module_data( array $data ): array {
-	$registry = AiClient::defaultRegistry();
-
-	if ( ! function_exists( 'validate_plugin' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
-	}
-
-	$connectors = array();
-	foreach ( wp_get_connectors() as $connector_id => $connector_data ) {
-		$auth     = $connector_data['authentication'];
-		$auth_out = array( 'method' => $auth['method'] );
-
-		if ( 'api_key' === $auth['method'] ) {
-			$auth_out['settingName']    = $auth['setting_name'] ?? '';
-			$auth_out['credentialsUrl'] = $auth['credentials_url'] ?? null;
-			$key_source                 = _wp_connectors_get_api_key_source( $auth['setting_name'] ?? '', $auth['env_var_name'] ?? '', $auth['constant_name'] ?? '' );
-			$auth_out['keySource']      = $key_source;
-
-			if ( 'ai_provider' === $connector_data['type'] ) {
-				try {
-					$auth_out['isConnected'] = $registry->hasProvider( $connector_id ) && $registry->isProviderConfigured( $connector_id );
-				} catch ( Exception $e ) {
-					$auth_out['isConnected'] = false;
-				}
-			} else {
-				$auth_out['isConnected'] = 'none' !== $key_source;
-			}
-		} elseif ( 'application_password' === $auth['method'] ) {
-			$credentials = wp_connectors_get_application_password_credentials( $auth );
-
-			$auth_out['settingName']    = $auth['setting_name'] ?? '';
-			$auth_out['credentialsUrl'] = $auth['credentials_url'] ?? null;
-			$auth_out['keySource']      = $credentials['source'];
-			$auth_out['isConnected']    = '' !== $credentials['username'] && '' !== $credentials['password'];
-		}
-
-		$connector_out = array(
-			'name'           => $connector_data['name'],
-			'description'    => $connector_data['description'],
-			'logoUrl'        => ! empty( $connector_data['logo_url'] ) ? $connector_data['logo_url'] : null,
-			'type'           => $connector_data['type'],
-			'authentication' => $auth_out,
-		);
-
-		if ( ! empty( $connector_data['plugin']['file'] ) ) {
-			$file         = $connector_data['plugin']['file'];
-			$is_activated = (bool) call_user_func( $connector_data['plugin']['is_active'] );
-			$is_installed = $is_activated || 0 === validate_plugin( $file );
-
-			$connector_out['plugin'] = array(
-				'file'        => $file,
-				'isInstalled' => $is_installed,
-				'isActivated' => $is_activated,
-			);
-		}
-
-		$connectors[ $connector_id ] = $connector_out;
-	}
-	ksort( $connectors );
-	$data['connectors']        = $connectors;
-	$data['isFileModDisabled'] = ! wp_is_file_mod_allowed( 'install_plugins' );
-	return $data;
+	return WP_Connectors_Functions::_wp_connectors_get_connector_script_module_data( $data );
 }
 add_filter( 'script_module_data_options-connectors-wp-admin', '_wp_connectors_get_connector_script_module_data' );

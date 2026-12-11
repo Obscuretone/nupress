@@ -104,71 +104,7 @@ function _wp_register_default_icon_collections() {
  * @access private
  */
 function _wp_register_default_icons() {
-	$icons_directory = ABSPATH . WPINC . '/images/icon-library/';
-	$manifest_path   = ABSPATH . WPINC . '/assets/icon-library-manifest.php';
-
-	if ( ! is_readable( $manifest_path ) ) {
-		wp_trigger_error(
-			__FUNCTION__,
-			__( 'Core icon collection manifest is missing or unreadable.' )
-		);
-		return;
-	}
-
-	/**
-	 * @var array<lowercase-string&non-falsy-string, array{
-	 *     label: string,
-	 *     filePath: non-empty-string,
-	 *     collections: non-empty-list<lowercase-string&non-falsy-string>,
-	 *     keywords?: list<string>,
-	 *     dashicons?: non-empty-list<non-falsy-string>
-	 * }> $collection
-	 */
-	$collection = include $manifest_path;
-
-	if ( empty( $collection ) ) {
-		wp_trigger_error(
-			__FUNCTION__,
-			__( 'Core icon collection manifest is empty or invalid.' )
-		);
-		return;
-	}
-
-	foreach ( $collection as $icon_name => $icon_data ) {
-		if (
-			empty( $icon_data['filePath'] )
-			|| ! is_string( $icon_data['filePath'] )
-		) {
-			_doing_it_wrong(
-				__FUNCTION__,
-				__( 'Core icon collection manifest must provide a valid "filePath" for each icon.' ),
-				'7.0.0'
-			);
-			return;
-		}
-
-		if ( empty( $icon_data['collections'] ) || ! is_array( $icon_data['collections'] ) ) {
-			_doing_it_wrong(
-				__FUNCTION__,
-				__( 'Core icon collection manifest must provide a non-empty "collections" array for each icon.' ),
-				'7.2.0'
-			);
-			return;
-		}
-
-		$icon_args = array(
-			'label'     => $icon_data['label'],
-			'file_path' => $icons_directory . $icon_data['filePath'],
-		);
-
-		if ( isset( $icon_data['keywords'] ) ) {
-			$icon_args['keywords'] = $icon_data['keywords'];
-		}
-
-		foreach ( $icon_data['collections'] as $collection_slug ) {
-			wp_register_icon( $collection_slug . '/' . $icon_name, $icon_args );
-		}
-	}
+	return WP_Icons_Functions::_wp_register_default_icons();
 }
 
 /**

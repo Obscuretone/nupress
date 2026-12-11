@@ -101,4 +101,22 @@ class WP_Error_Protection_Functions {
 
 		return $wp_recovery_mode;
 	}
+
+	/** @see wp_register_fatal_error_handler() */
+	public static function wp_register_fatal_error_handler() {
+		if ( ! wp_is_fatal_error_handler_enabled() ) {
+			return;
+		}
+
+		$handler = null;
+		if ( defined( 'WP_CONTENT_DIR' ) && is_readable( WP_CONTENT_DIR . '/fatal-error-handler.php' ) ) {
+			$handler = include WP_CONTENT_DIR . '/fatal-error-handler.php';
+		}
+
+		if ( ! is_object( $handler ) || ! is_callable( array( $handler, 'handle' ) ) ) {
+			$handler = new WP_Fatal_Error_Handler();
+		}
+
+		register_shutdown_function( array( $handler, 'handle' ) );
+	}
 }

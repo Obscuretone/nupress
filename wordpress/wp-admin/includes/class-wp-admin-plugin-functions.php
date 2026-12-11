@@ -1630,4 +1630,226 @@ class WP_Admin_Plugin_Functions {
 			update_site_option( 'wp_force_deactivated_plugins', array() );
 		}
 	}
+
+	/** @see delete_plugins() */
+	public static function delete_plugins( $plugins, $deprecated = '' ) {
+		global $wp_filesystem;
+
+		if ( empty( $plugins ) ) {
+			return false;
+		}
+
+		$checked = array();
+		foreach ( $plugins as $plugin ) {
+			$checked[] = 'checked[]=' . $plugin;
+		}
+
+		$url = wp_nonce_url( 'plugins.php?action=delete-selected&verify-delete=1&' . implode( '&', $checked ), 'bulk-plugins' );
+
+		ob_start();
+		$credentials = request_filesystem_credentials( $url );
+		$data        = ob_get_clean();
+
+		if ( false === $credentials ) {
+			if ( ! empty( $data ) ) {
+				require_once ABSPATH . 'wp-admin/admin-header.php';
+				echo $data;
+				require_once ABSPATH . 'wp-admin/admin-footer.php';
+				exit;
+			}
+			return null;
+		}
+
+		if ( ! WP_Filesystem( $credentials ) ) {
+			ob_start();
+			// Failed to connect. Error and request again.
+			request_filesystem_credentials( $url, '', true );
+			$data = ob_get_clean();
+
+			if ( ! empty( $data ) ) {
+				require_once ABSPATH . 'wp-admin/admin-header.php';
+				echo $data;
+				require_once ABSPATH . 'wp-admin/admin-footer.php';
+				exit;
+			}
+			return null;
+		}
+
+		if ( ! is_object( $wp_filesystem ) ) {
+			return new WP_Error( 'fs_unavailable', __( 'Could not access filesystem.' ) );
+		}
+
+		if ( is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+			return new WP_Error( 'fs_error', __( 'Filesystem error.' ), $wp_filesystem->errors );
+		}
+
+		// Get the base plugin folder.
+		$plugins_dir = $wp_filesystem->wp_plugins_dir();
+		if ( empty( $plugins_dir ) ) {
+			return new WP_Error( 'fs_no_plugins_dir', __( 'Unable to locate WordPress plugin directory.' ) );
+		}
+
+		$plugins_dir = trailingslashit( $plugins_dir );
+
+		$plugin_translations = wp_get_installed_translations( 'plugins' );
+
+		$errors = array();
+
+		foreach ( $plugins as $plugin_file ) {
+			// Run Uninstall hook.
+			if ( is_uninstallable_plugin( $plugin_file ) ) {
+				uninstall_plugin( $plugin_file );
+			}
+
+			/**
+			 * Fires immediately before a plugin deletion attempt.
+			 *
+			 * @since 4.4.0
+			 *
+			 * @param string $plugin_file Path to the plugin file relative to the plugins directory.
+			 */
+			do_action( 'delete_plugin', $plugin_file );
+
+			$this_plugin_dir = trailingslashit( dirname( $plugins_dir . $plugin_file ) );
+
+			/*
+			 * If plugin is in its own directory, recursively delete the directory.
+			 * Base check on if plugin includes directory separator AND that it's not the root plugin folder.
+			 */
+			if ( strpos( $plugin_file, '/' ) && $this_plugin_dir !== $plugins_dir ) {
+				$deleted = $wp_filesystem->delete( $this_plugin_dir, true );
+			} else {
+				$deleted = $wp_filesystem->delete( $plugins_dir . $plugin_file );
+			}
+
+			/**
+			 * Fires immediately after a plugin deletion attempt.
+			 *
+			 * @since 4.4.0
+			 *
+			 * @param string $plugin_file Path to the plugin file relative to the plugins directory.
+			 * @param bool   $deleted     Whether the plugin deletion was successful.
+			 */
+			do_action( 'deleted_plugin', $plugin_file, $deleted );
+
+			if ( ! $deleted ) {
+				$errors[] = $plugin_file;
+				continue;
+			}
+
+			$plugin_slug = dirname( $plugin_file );
+
+			if ( 'hello.php' === $plugin_file ) {
+				$plugin_slug = 'hello-dolly';
+			}
+
+			// Remove language files, silently.
+			if ( '.' !== $plugin_slug && ! empty( $plugin_translations[ $plugin_slug ] ) ) {
+				$translations = $plugin_translations[ $plugin_slug ];
+
+				foreach ( $translations as $translation => $data ) {
+					$wp_filesystem->delete( WP_LANG_DIR . '/plugins/' . $plugin_slug . '-' . $translation . '.po' );
+					$wp_filesystem->delete( WP_LANG_DIR . '/plugins/' . $plugin_slug . '-' . $translation . '.mo' );
+					$wp_filesystem->delete( WP_LANG_DIR . '/plugins/' . $plugin_slug . '-' . $translation . '.l10n.php' );
+
+					$json_translation_files = glob( WP_LANG_DIR . '/plugins/' . $plugin_slug . '-' . $translation . '-*.json' );
+					if ( $json_translation_files ) {
+						array_map( array( $wp_filesystem, 'delete' ), $json_translation_files );
+					}
+				}
+			}
+		}
+
+		// Remove deleted plugins from the plugin updates list.
+		$current = get_site_transient( 'update_plugins' );
+		if ( $current ) {
+			// Don't remove the plugins that weren't deleted.
+			$deleted = array_diff( $plugins, $errors );
+
+			foreach ( $deleted as $plugin_file ) {
+				unset( $current->response[ $plugin_file ] );
+			}
+
+			set_site_transient( 'update_plugins', $current );
+		}
+
+		if ( ! empty( $errors ) ) {
+			if ( 1 === count( $errors ) ) {
+				/* translators: %s: Plugin filename. */
+				$message = __( 'Could not fully remove the plugin %s.' );
+			} else {
+				/* translators: %s: Comma-separated list of plugin filenames. */
+				$message = __( 'Could not fully remove the plugins %s.' );
+			}
+
+			return new WP_Error( 'could_not_remove_plugin', sprintf( $message, implode( ', ', $errors ) ) );
+		}
+
+		return true;
+	}
+
+	/** @see uninstall_plugin() */
+	public static function uninstall_plugin( $plugin ) {
+		$file = plugin_basename( $plugin );
+
+		$uninstallable_plugins = (array) get_option( 'uninstall_plugins' );
+
+		/**
+		 * Fires in uninstall_plugin() immediately before the plugin is uninstalled.
+		 *
+		 * @since 4.5.0
+		 *
+		 * @param string $plugin                Path to the plugin file relative to the plugins directory.
+		 * @param array  $uninstallable_plugins Uninstallable plugins.
+		 */
+		do_action( 'pre_uninstall_plugin', $plugin, $uninstallable_plugins );
+
+		if ( file_exists( WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php' ) ) {
+			if ( isset( $uninstallable_plugins[ $file ] ) ) {
+				unset( $uninstallable_plugins[ $file ] );
+				update_option( 'uninstall_plugins', $uninstallable_plugins );
+			}
+			unset( $uninstallable_plugins );
+
+			define( 'WP_UNINSTALL_PLUGIN', $file );
+
+			wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
+			include_once WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php';
+
+			return true;
+		}
+
+		if ( isset( $uninstallable_plugins[ $file ] ) ) {
+			$callable = $uninstallable_plugins[ $file ];
+			unset( $uninstallable_plugins[ $file ] );
+			update_option( 'uninstall_plugins', $uninstallable_plugins );
+			unset( $uninstallable_plugins );
+
+			wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );
+			include_once WP_PLUGIN_DIR . '/' . $file;
+
+			add_action( "uninstall_{$file}", $callable );
+
+			/**
+			 * Fires in uninstall_plugin() once the plugin has been uninstalled.
+			 *
+			 * The action concatenates the 'uninstall_' prefix with the basename of the
+			 * plugin passed to uninstall_plugin() to create a dynamically-named action.
+			 *
+			 * @since 2.7.0
+			 */
+			do_action( "uninstall_{$file}" );
+		}
+		return null;
+	}
+
+	/** @see plugin_sandbox_scrape() */
+	public static function plugin_sandbox_scrape( $plugin ) {
+		if ( ! defined( 'WP_SANDBOX_SCRAPING' ) ) {
+			define( 'WP_SANDBOX_SCRAPING', true );
+		}
+
+		wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
+		include_once WP_PLUGIN_DIR . '/' . $plugin;
+	}
 }

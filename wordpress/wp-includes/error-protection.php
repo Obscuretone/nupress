@@ -44,20 +44,7 @@ function wp_get_extension_error_description( $error ) {
  * @since 5.2.0
  */
 function wp_register_fatal_error_handler() {
-	if ( ! wp_is_fatal_error_handler_enabled() ) {
-		return;
-	}
-
-	$handler = null;
-	if ( defined( 'WP_CONTENT_DIR' ) && is_readable( WP_CONTENT_DIR . '/fatal-error-handler.php' ) ) {
-		$handler = include WP_CONTENT_DIR . '/fatal-error-handler.php';
-	}
-
-	if ( ! is_object( $handler ) || ! is_callable( array( $handler, 'handle' ) ) ) {
-		$handler = new WP_Fatal_Error_Handler();
-	}
-
-	register_shutdown_function( array( $handler, 'handle' ) );
+	return WP_Error_Protection_Functions::wp_register_fatal_error_handler();
 }
 
 /**

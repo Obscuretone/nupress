@@ -973,15 +973,7 @@ function wp_nav_menu_locations_meta_box() {
  * @see Core_Upgrader
  */
 function wp_update_core($current, $feedback = '') {
-	_deprecated_function( __FUNCTION__, '3.7.0', 'new Core_Upgrader();' );
-
-	if ( !empty($feedback) )
-		add_filter('update_feedback', $feedback);
-
-	require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-	$upgrader = new Core_Upgrader();
-	return $upgrader->upgrade($current);
-
+	return WP_Admin_Deprecated_Functions::wp_update_core( $current, $feedback );
 }
 
 /**
@@ -996,14 +988,7 @@ function wp_update_core($current, $feedback = '') {
  * @see Plugin_Upgrader
  */
 function wp_update_plugin($plugin, $feedback = '') {
-	_deprecated_function( __FUNCTION__, '3.7.0', 'new Plugin_Upgrader();' );
-
-	if ( !empty($feedback) )
-		add_filter('update_feedback', $feedback);
-
-	require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-	$upgrader = new Plugin_Upgrader();
-	return $upgrader->upgrade($plugin);
+	return WP_Admin_Deprecated_Functions::wp_update_plugin( $plugin, $feedback );
 }
 
 /**
@@ -1018,14 +1003,7 @@ function wp_update_plugin($plugin, $feedback = '') {
  * @see Theme_Upgrader
  */
 function wp_update_theme($theme, $feedback = '') {
-	_deprecated_function( __FUNCTION__, '3.7.0', 'new Theme_Upgrader();' );
-
-	if ( !empty($feedback) )
-		add_filter('update_feedback', $feedback);
-
-	require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-	$upgrader = new Theme_Upgrader();
-	return $upgrader->upgrade($theme);
+	return WP_Admin_Deprecated_Functions::wp_update_theme( $theme, $feedback );
 }
 
 /**

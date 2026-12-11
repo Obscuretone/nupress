@@ -635,11 +635,7 @@ function wp_update_themes( $extra_stats = array() ) {
  * @since 3.7.0
  */
 function wp_maybe_auto_update() {
-	require_once ABSPATH . 'wp-admin/includes/admin.php';
-	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-
-	$upgrader = new WP_Automatic_Updater();
-	$upgrader->run();
+	return WP_Update_Functions::wp_maybe_auto_update();
 }
 
 /**
@@ -808,41 +804,7 @@ function wp_delete_all_temp_backups() {
  * @global WP_Filesystem_Base $wp_filesystem WordPress filesystem subclass.
  */
 function _wp_delete_all_temp_backups() {
-	global $wp_filesystem;
-
-	if ( ! function_exists( 'WP_Filesystem' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-	}
-
-	ob_start();
-	$credentials = request_filesystem_credentials( '' );
-	ob_end_clean();
-
-	if ( false === $credentials || ! WP_Filesystem( $credentials ) ) {
-		wp_trigger_error( __FUNCTION__, __( 'Could not access filesystem.' ) );
-		return;
-	}
-
-	if ( ! $wp_filesystem->wp_content_dir() ) {
-		wp_trigger_error(
-			__FUNCTION__,
-			/* translators: %s: Directory name. */
-			sprintf( __( 'Unable to locate WordPress content directory (%s).' ), 'wp-content' )
-		);
-		return;
-	}
-
-	$temp_backup_dir = $wp_filesystem->wp_content_dir() . 'upgrade-temp-backup/';
-	$dirlist         = $wp_filesystem->dirlist( $temp_backup_dir );
-	$dirlist         = $dirlist ? $dirlist : array();
-
-	foreach ( array_keys( $dirlist ) as $dir ) {
-		if ( '.' === $dir || '..' === $dir ) {
-			continue;
-		}
-
-		$wp_filesystem->delete( $temp_backup_dir . $dir, true );
-	}
+	return WP_Update_Functions::_wp_delete_all_temp_backups();
 }
 
 if ( ( ! is_main_site() && ! is_network_admin() ) || wp_doing_ajax() ) {

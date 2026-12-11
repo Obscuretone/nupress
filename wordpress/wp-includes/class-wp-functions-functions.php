@@ -6666,4 +6666,208 @@ All at ###SITENAME###
 	<?php
 		wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
 	}
+
+	/** @see do_enclose() */
+	public static function do_enclose( $content, $post ) {
+		global $wpdb;
+
+		// @todo Tidy this code and make the debug code optional.
+		require_once ABSPATH . WPINC . '/class-IXR.php';
+
+		$post = get_post( $post );
+		if ( ! $post ) {
+			return false;
+		}
+
+		if ( null === $content ) {
+			$content = $post->post_content;
+		}
+
+		$post_links = array();
+
+		$pung = get_enclosed( $post->ID );
+
+		$post_links_temp = wp_extract_urls( $content );
+
+		foreach ( $pung as $link_test ) {
+			// Link is no longer in post.
+			if ( ! in_array( $link_test, $post_links_temp, true ) ) {
+				$mids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post->ID, $wpdb->esc_like( $link_test ) . '%' ) );
+				foreach ( $mids as $mid ) {
+					delete_metadata_by_mid( 'post', $mid );
+				}
+			}
+		}
+
+		foreach ( (array) $post_links_temp as $link_test ) {
+			// If we haven't pung it already.
+			if ( ! in_array( $link_test, $pung, true ) ) {
+				$test = parse_url( $link_test );
+				if ( false === $test ) {
+					continue;
+				}
+				if ( isset( $test['query'] ) ) {
+					$post_links[] = $link_test;
+				} elseif ( isset( $test['path'] ) && ( '/' !== $test['path'] ) && ( '' !== $test['path'] ) ) {
+					$post_links[] = $link_test;
+				}
+			}
+		}
+
+		/**
+		 * Filters the list of enclosure links before querying the database.
+		 *
+		 * Allows for the addition and/or removal of potential enclosures to save
+		 * to postmeta before checking the database for existing enclosures.
+		 *
+		 * @since 4.4.0
+		 *
+		 * @param string[] $post_links An array of enclosure links.
+		 * @param int      $post_id    Post ID.
+		 */
+		$post_links = apply_filters( 'enclosure_links', $post_links, $post->ID );
+
+		foreach ( (array) $post_links as $url ) {
+			$url = strip_fragment_from_url( $url );
+
+			if ( '' !== $url && ! $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post->ID, $wpdb->esc_like( $url ) . '%' ) ) ) {
+
+				$headers = wp_get_http_headers( $url );
+				if ( $headers ) {
+					$len           = (int) ( $headers['Content-Length'] ?? 0 );
+					$type          = $headers['Content-Type'] ?? '';
+					$allowed_types = array( 'video', 'audio' );
+
+					// Check to see if we can figure out the mime type from the extension.
+					$url_parts = parse_url( $url );
+					if ( false !== $url_parts && ! empty( $url_parts['path'] ) ) {
+						$extension = pathinfo( $url_parts['path'], PATHINFO_EXTENSION );
+						if ( ! empty( $extension ) ) {
+							foreach ( wp_get_mime_types() as $exts => $mime ) {
+								if ( preg_match( '!^(' . $exts . ')$!i', $extension ) ) {
+									$type = $mime;
+									break;
+								}
+							}
+						}
+					}
+
+					if ( in_array( substr( $type, 0, strpos( $type, '/' ) ), $allowed_types, true ) ) {
+						add_post_meta( $post->ID, 'enclosure', "$url\n$len\n$mime\n" );
+					}
+				}
+			}
+		}
+	}
+
+	/** @see wp_maybe_load_widgets() */
+	public static function wp_maybe_load_widgets() {
+		/**
+		 * Filters whether to load the Widgets library.
+		 *
+		 * Returning a falsey value from the filter will effectively short-circuit
+		 * the Widgets library from loading.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param bool $wp_maybe_load_widgets Whether to load the Widgets library.
+		 *                                    Default true.
+		 */
+		if ( ! apply_filters( 'load_default_widgets', true ) ) {
+			return;
+		}
+
+		require_once ABSPATH . WPINC . '/default-widgets.php';
+
+		add_action( '_admin_menu', 'wp_widgets_add_menu' );
+	}
+
+	/** @see dead_db() */
+	public static function dead_db() {
+		global $wpdb;
+
+		wp_load_translations_early();
+
+		// Load custom DB error template, if present.
+		if ( file_exists( WP_CONTENT_DIR . '/db-error.php' ) ) {
+			status_header( 500 );
+			nocache_headers();
+			require_once WP_CONTENT_DIR . '/db-error.php';
+			die();
+		}
+
+		// If installing or in the admin, provide the verbose message.
+		if ( wp_installing() || defined( 'WP_ADMIN' ) ) {
+			wp_die( $wpdb->error );
+		}
+
+		// Otherwise, be terse.
+		wp_die( '<h1>' . __( 'Error establishing a database connection' ) . '</h1>', __( 'Database Error' ) );
+	}
+
+	/** @see wp_privacy_personal_data_cleanup_requests() */
+	public static function wp_privacy_personal_data_cleanup_requests(): void {
+		if ( ! function_exists( '_wp_personal_data_cleanup_requests' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
+		}
+		_wp_personal_data_cleanup_requests();
+	}
+
+	/** @see wp_privacy_delete_old_export_files() */
+	public static function wp_privacy_delete_old_export_files() {
+		$exports_dir = wp_privacy_exports_dir();
+		if ( ! is_dir( $exports_dir ) ) {
+			return;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		$export_files = list_files( $exports_dir, 100, array( 'index.php' ) );
+
+		/**
+		 * Filters the lifetime, in seconds, of a personal data export file.
+		 *
+		 * By default, the lifetime is 3 days. Once the file reaches that age, it will automatically
+		 * be deleted by a cron job.
+		 *
+		 * @since 4.9.6
+		 *
+		 * @param int $expiration The expiration age of the export, in seconds.
+		 */
+		$expiration = apply_filters( 'wp_privacy_export_expiration', 3 * DAY_IN_SECONDS );
+
+		foreach ( (array) $export_files as $export_file ) {
+			$file_age_in_seconds = time() - filemtime( $export_file );
+
+			if ( $expiration < $file_age_in_seconds ) {
+				unlink( $export_file );
+			}
+		}
+	}
+
+	/** @see wp_get_wp_version() */
+	public static function wp_get_wp_version() {
+		static $wp_version;
+
+		if ( ! isset( $wp_version ) ) {
+			require ABSPATH . WPINC . '/version.php';
+		}
+
+		/** @var non-falsy-string $wp_version */
+		return $wp_version;
+	}
+
+	/** @see wp_verify_fast_hash() */
+	public static function wp_verify_fast_hash(
+		#[\SensitiveParameter]
+		string $message,
+		string $hash
+	): bool {
+		if ( ! str_starts_with( $hash, '$generic$' ) ) {
+			// Back-compat for old phpass hashes.
+			require_once ABSPATH . WPINC . '/class-phpass.php';
+			return ( new PasswordHash( 8, true ) )->CheckPassword( $message, $hash );
+		}
+
+		return hash_equals( $hash, wp_fast_hash( $message ) );
+	}
 }

@@ -3492,4 +3492,13 @@ class WP_Theme_Functions {
 	<?php
 		wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( 'wp_customize_support_script' ) );
 	}
+
+	/** @see require_if_theme_supports() */
+	public static function require_if_theme_supports( $feature, $file ) {
+		if ( current_theme_supports( $feature ) ) {
+			require $file;
+			return true;
+		}
+		return false;
+	}
 }

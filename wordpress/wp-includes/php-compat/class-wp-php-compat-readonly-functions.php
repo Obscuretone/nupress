@@ -1,0 +1,14 @@
+<?php
+/**
+ * Implements functions declared in readonly.php.
+ *
+ * @package WordPress
+ */
+
+class WP_Php_Compat_Readonly_Functions {
+	/** @see readonly() */
+	public static function readonly( $readonly_value, $current = true, $display = true ) {
+		_deprecated_function( 'readonly', '5.9.0', 'wp_readonly()' );
+		return wp_readonly( $readonly_value, $current, $display );
+	}
+}

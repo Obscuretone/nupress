@@ -984,4 +984,164 @@ class WP_Admin_Update_Functions {
 	</script>
 	<?php
 	}
+
+	/** @see find_core_auto_update() */
+	public static function find_core_auto_update() {
+		$updates = get_site_transient( 'update_core' );
+
+		if ( ! $updates || empty( $updates->updates ) ) {
+			return false;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		$auto_update = false;
+		$upgrader    = new WP_Automatic_Updater();
+
+		foreach ( $updates->updates as $update ) {
+			if ( 'autoupdate' !== $update->response ) {
+				continue;
+			}
+
+			if ( ! $upgrader->should_update( 'core', $update, ABSPATH ) ) {
+				continue;
+			}
+
+			if ( ! $auto_update || version_compare( $update->current, $auto_update->current, '>' ) ) {
+				$auto_update = $update;
+			}
+		}
+
+		return $auto_update;
+	}
+
+	/** @see wp_get_translation_update_plugin_names() */
+	public static function wp_get_translation_update_plugin_names() {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+		$plugin_names  = array();
+		$all_plugins   = get_plugins();
+		$plugin_update = get_site_transient( 'update_plugins' );
+
+		/*
+		 * Keys are added from the least to the most reliable, so a later key replaces an
+		 * earlier one: main file names, then plugin files and directories, then the slugs
+		 * from the plugin update data. Otherwise a plugin whose main file is named after
+		 * another plugin's slug would show that plugin's name.
+		 */
+		foreach ( $all_plugins as $plugin_file => $plugin_data ) {
+			if ( isset( $plugin_data['Name'] ) ) {
+				$plugin_names[ basename( $plugin_file, '.php' ) ] = $plugin_data['Name'];
+			}
+		}
+
+		foreach ( $all_plugins as $plugin_file => $plugin_data ) {
+			$plugin_basename = dirname( $plugin_file );
+
+			if ( isset( $plugin_data['Name'] ) ) {
+				$plugin_names[ $plugin_file ] = $plugin_data['Name'];
+
+				if ( '.' !== $plugin_basename ) {
+					$plugin_names[ $plugin_basename ] = $plugin_data['Name'];
+				}
+			}
+		}
+
+		if ( is_object( $plugin_update ) ) {
+			$plugin_updates = array();
+
+			if ( ! empty( $plugin_update->response ) && is_array( $plugin_update->response ) ) {
+				$plugin_updates = array_merge( $plugin_updates, $plugin_update->response );
+			}
+
+			if ( ! empty( $plugin_update->no_update ) && is_array( $plugin_update->no_update ) ) {
+				$plugin_updates = array_merge( $plugin_updates, $plugin_update->no_update );
+			}
+
+			foreach ( $plugin_updates as $plugin_file => $plugin_data ) {
+				$plugin_data = (object) $plugin_data;
+
+				if ( ! empty( $plugin_data->slug ) && ! empty( $all_plugins[ $plugin_file ]['Name'] ) ) {
+					$plugin_names[ $plugin_data->slug ] = $all_plugins[ $plugin_file ]['Name'];
+				}
+			}
+		}
+
+		return $plugin_names;
+	}
+
+	/** @see wp_get_auto_update_message() */
+	public static function wp_get_auto_update_message( $type = '' ) {
+		// Loads Automatic_Upgrader_Skin and WP_Automatic_Updater.
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		if ( ! function_exists( 'request_filesystem_credentials' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		switch ( $type ) {
+			case 'plugin':
+				$context = WP_PLUGIN_DIR;
+				break;
+			case 'theme':
+				$context = get_theme_root();
+				break;
+			default:
+				$context = ABSPATH;
+		}
+
+		/*
+		 * These mirror the checks in WP_Automatic_Updater::should_update(), which skips
+		 * the update regardless of the schedule if either one fails.
+		 */
+		$skin    = new Automatic_Upgrader_Skin();
+		$updater = new WP_Automatic_Updater();
+
+		$message = '';
+		if ( ! $skin->request_filesystem_credentials( false, $context ) ) {
+			$message = __( 'Automatic update will not run because WordPress needs FTP credentials to update files.' );
+		} elseif ( $updater->is_vcs_checkout( $context ) ) {
+			$message = __( 'Automatic update will not run because this site appears to be under version control.' );
+		}
+
+		if ( $message ) {
+			if ( current_user_can( 'view_site_health_checks' ) ) {
+				$message .= ' ' . sprintf(
+					/* translators: %s: URL to the Site Health screen. */
+					__( '<a href="%s">Learn more in Site Health</a>.' ),
+					esc_url( admin_url( 'site-health.php' ) )
+				);
+			}
+
+			return $message;
+		}
+
+		$next_update_time = wp_next_scheduled( 'wp_version_check' );
+
+		// Check if the event exists.
+		if ( false === $next_update_time ) {
+			$message = __( 'Automatic update not scheduled. There may be a problem with WP-Cron.' );
+		} else {
+			$time_to_next_update = human_time_diff( (int) $next_update_time );
+
+			// See if cron is overdue.
+			$overdue = ( time() - $next_update_time ) > 0;
+
+			if ( $overdue ) {
+				$message = sprintf(
+					/* translators: %s: Duration that WP-Cron has been overdue. */
+					__( 'Automatic update overdue by %s. There may be a problem with WP-Cron.' ),
+					$time_to_next_update
+				);
+			} else {
+				$message = sprintf(
+					/* translators: %s: Time until the next update. */
+					__( 'Automatic update scheduled in %s.' ),
+					$time_to_next_update
+				);
+			}
+		}
+
+		return $message;
+	}
 }

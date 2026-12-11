@@ -118,7 +118,5 @@ function enqueue_comment_hotkeys_js() {
  * @return never
  */
 function comment_footer_die( $msg ) {
-	echo "<div class='wrap'><p>$msg</p></div>";
-	require_once ABSPATH . 'wp-admin/admin-footer.php';
-	die;
+	return WP_Admin_Comment_Functions::comment_footer_die( $msg );
 }
