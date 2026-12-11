@@ -74,12 +74,12 @@ if ( ! isset( $current_site ) || ! isset( $current_blog ) ) {
 	}
 	list( $path ) = explode( '?', $path );
 
-	$bootstrap_result = WP_MS_Load_Functions::ms_load_current_site_and_network( $domain, $path, WP_MS_Load_Functions::is_subdomain_install() );
+	$bootstrap_result = \ms_load_current_site_and_network( $domain, $path, WP_MS_Load_Functions::is_subdomain_install() );
 
 	if ( true === $bootstrap_result ) {
 		// `$current_blog` and `$current_site` are now populated.
 	} elseif ( false === $bootstrap_result ) {
-		WP_MS_Load_Functions::ms_not_installed( $domain, $path );
+		\ms_not_installed( $domain, $path );
 	} else {
 		header( 'Location: ' . $bootstrap_result );
 		exit;

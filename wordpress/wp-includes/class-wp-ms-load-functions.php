@@ -205,9 +205,7 @@ class WP_MS_Load_Functions {
 	}
 
 	/** @see ms_load_current_site_and_network() */
-	public static function ms_load_current_site_and_network( $domain, $path, $subdomain = false ) {
-		global $current_site, $current_blog;
-
+	public static function ms_load_current_site_and_network( &$current_site, &$current_blog, $domain, $path, $subdomain = false ) {
 		// If the network is defined in wp-config.php, we can simply use that.
 		if ( defined( 'DOMAIN_CURRENT_SITE' ) && defined( 'PATH_CURRENT_SITE' ) ) {
 			$current_site         = new stdClass();
@@ -364,9 +362,7 @@ class WP_MS_Load_Functions {
 	}
 
 	/** @see ms_not_installed() */
-	public static function ms_not_installed( $domain, $path ) {
-		global $wpdb;
-
+	public static function ms_not_installed( &$wpdb, $domain, $path ) {
 		if ( ! WP_Load_Functions::is_admin() ) {
 			\dead_db();
 		}
@@ -419,8 +415,7 @@ class WP_MS_Load_Functions {
 	}
 
 	/** @see wpmu_current_site() */
-	public static function wpmu_current_site() {
-		global $current_site;
+	public static function wpmu_current_site( &$current_site ) {
 		WP_Functions_Functions::_deprecated_function( 'wpmu_current_site', '3.9.0' );
 		return $current_site;
 	}
@@ -561,7 +556,9 @@ class WP_MS_Load_Functions {
 		 *                     Redirect URL if parts exist, but the request as a whole can not be fulfilled.
 		 */
 		function ms_load_current_site_and_network( $domain, $path, $subdomain = false ) {
-			return WP_MS_Load_Functions::ms_load_current_site_and_network( $domain, $path, $subdomain );
+			global $current_site, $current_blog;
+
+			return WP_MS_Load_Functions::ms_load_current_site_and_network( $current_site, $current_blog, $domain, $path, $subdomain );
 		}
 
 		/**
@@ -580,7 +577,9 @@ class WP_MS_Load_Functions {
 		 * @return never
 		 */
 		function ms_not_installed( $domain, $path ) {
-			return WP_MS_Load_Functions::ms_not_installed( $domain, $path );
+			global $wpdb;
+
+			return WP_MS_Load_Functions::ms_not_installed( $wpdb, $domain, $path );
 		}
 
 		/**
@@ -615,7 +614,9 @@ class WP_MS_Load_Functions {
 		 * @return WP_Network
 		 */
 		function wpmu_current_site() {
-			return WP_MS_Load_Functions::wpmu_current_site();
+			global $current_site;
+
+			return WP_MS_Load_Functions::wpmu_current_site( $current_site );
 		}
 
 		/**
