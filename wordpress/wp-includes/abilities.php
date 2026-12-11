@@ -32,5 +32,7 @@ function wp_register_core_ability_categories(): void {
  * @global wpdb $wpdb WordPress database abstraction object.
  */
 function wp_register_core_abilities(): void {
-	WP_Abilities_Functions::wp_register_core_abilities();
+	global $wpdb;
+
+	WP_Abilities_Functions::wp_register_core_abilities( $wpdb );
 }

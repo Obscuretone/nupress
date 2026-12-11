@@ -36,7 +36,7 @@ class WP_Abilities_Functions {
 	}
 
 	/** @see wp_register_core_abilities() */
-	public static function wp_register_core_abilities(): void {
+	public static function wp_register_core_abilities( &$wp_dependency_wpdb ): void {
 		$category_site = 'site';
 		$category_user = 'user';
 
@@ -318,8 +318,8 @@ class WP_Abilities_Functions {
 					'properties'           => $environment_info_properties,
 					'additionalProperties' => false,
 				),
-				'execute_callback'      => static function ( $input = array() ) use ( $environment_info_fields ): array {
-					global $wpdb;
+				'execute_callback'      => static function ( $input = array() ) use ( $environment_info_fields, &$wp_dependency_wpdb ): array {
+					$wpdb =& $wp_dependency_wpdb;
 
 					$input = WP_REST_Api_Functions::rest_sanitize_object( $input );
 					/** @var array{ fields?: string[]|string } $input */
