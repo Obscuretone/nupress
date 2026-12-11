@@ -5424,7 +5424,8 @@ final class WP_Customize_Manager {
 				'header_image_data',
 				array(
 					'theme_supports' => 'custom-header',
-				)
+				),
+				_wp_compose_instance_dependencies( array( 'custom_image_header' ) )
 			)
 		);
 

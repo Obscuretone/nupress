@@ -28,6 +28,19 @@
  * }
  */
 final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'custom_image_header' ) );
+	}
+
+	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		parent::__construct( $manager, $id, $args );
+	}
+
 
 	/**
 	 * Unique string identifier for the setting.
@@ -47,7 +60,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 	 * @return true Always returns true.
 	 */
 	public function update( $value ) {
-		global $custom_image_header;
+		$custom_image_header =& ( $this->wp_instance_dependencies()['custom_image_header'] )( 'custom_image_header' );
 
 		// If _custom_header_background_just_in_time() fails to initialize $custom_image_header when not is_admin().
 		if ( empty( $custom_image_header ) ) {
