@@ -248,7 +248,7 @@ class WP_MS_Site_Functions {
 		} elseif ( is_object( $site ) ) {
 			$_site = new WP_Site( $site );
 		} else {
-			$_site = WP_Site::get_instance( $site );
+			$_site = WP_Site::get_instance( $site, _wp_current_database() );
 		}
 
 		if ( ! $_site ) {

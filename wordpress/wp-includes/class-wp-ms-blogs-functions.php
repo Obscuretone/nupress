@@ -176,7 +176,7 @@ class WP_MS_Blogs_Functions {
 		}
 
 		if ( empty( $details ) ) {
-			$details = WP_Site::get_instance( $blog_id );
+			$details = WP_Site::get_instance( $blog_id, _wp_current_database() );
 			if ( ! $details ) {
 				// Set the full cache.
 				wp_cache_set( $blog_id, -1, 'blog-details' );
