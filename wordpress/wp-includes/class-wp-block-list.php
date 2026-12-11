@@ -93,7 +93,7 @@ class WP_Block_List implements Iterator, ArrayAccess, Countable {
 		$block = $this->blocks[ $offset ];
 
 		if ( isset( $block ) && is_array( $block ) ) {
-			$block = new WP_Block( $block, $this->available_context, $this->registry );
+			$block = new WP_Block( $block, $this->available_context, $this->registry, _wp_compose_instance_dependencies( array( 'post' ) ) );
 
 			$this->blocks[ $offset ] = $block;
 		}

@@ -14,6 +14,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Block {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'post' ) );
+	}
+
 
 	/**
 	 * Original parsed array representation of block.
@@ -124,7 +131,9 @@ class WP_Block {
 	 * @param array                  $available_context Optional array of ancestry context values.
 	 * @param WP_Block_Type_Registry $registry          Optional block type registry.
 	 */
-	public function __construct( $block, $available_context = array(), $registry = null ) {
+	public function __construct( $block, $available_context = array(), $registry = null, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->parsed_block = $block;
 		$this->name         = $block['blockName'];
 
@@ -527,7 +536,7 @@ class WP_Block {
 	 * @return string Rendered block output.
 	 */
 	public function render( $options = array() ) {
-		global $post;
+		$post =& ( $this->wp_instance_dependencies()['post'] )( 'post' );
 
 		$before_wp_enqueue_scripts_count = \did_action( 'wp_enqueue_scripts' );
 

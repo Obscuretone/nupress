@@ -87,7 +87,7 @@ class WP_Blocks_Term_Template_Functions {
 
 			// Render the inner blocks of the Term Template block with `dynamic` set to `false` to prevent calling
 			// `render_callback` and ensure that no wrapper markup is included.
-			$block_content = ( new WP_Block( $block_instance ) )->render( array( 'dynamic' => false ) );
+			$block_content = ( new WP_Block( $block_instance, array(), null, _wp_compose_instance_dependencies( array( 'post' ) ) ) )->render( array( 'dynamic' => false ) );
 
 			\remove_filter( 'render_block_context', $filter_block_context, 1 );
 
