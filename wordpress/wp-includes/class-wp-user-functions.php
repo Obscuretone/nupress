@@ -645,9 +645,9 @@ class WP_User_Functions {
 
 		if ( 'time' === $strategy ) {
 			if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $site_id ) {
-				WP_MS_Blogs_Functions::switch_to_blog( $site_id );
+				\switch_to_blog( $site_id );
 				$avail_roles = WP_Capabilities_Functions::wp_roles()->get_names();
-				WP_MS_Blogs_Functions::restore_current_blog();
+				\restore_current_blog();
 			} else {
 				$avail_roles = WP_Capabilities_Functions::wp_roles()->get_names();
 			}
@@ -1890,9 +1890,9 @@ All at ###SITENAME###
 		$prefix = $wpdb->get_blog_prefix( $site_id );
 
 		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $site_id ) {
-			WP_MS_Blogs_Functions::switch_to_blog( $site_id );
+			\switch_to_blog( $site_id );
 			$role_names = WP_Capabilities_Functions::wp_roles()->get_names();
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		} else {
 			$role_names = WP_Capabilities_Functions::wp_roles()->get_names();
 		}

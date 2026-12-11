@@ -131,7 +131,7 @@ else :
 	reset( $blogs );
 
 	foreach ( $blogs as $user_blog ) {
-		WP_MS_Blogs_Functions::switch_to_blog( $user_blog->userblog_id );
+		\switch_to_blog( $user_blog->userblog_id );
 
 		echo '<li>';
 		echo "<h2>{$user_blog->blogname}</h2>";
@@ -159,7 +159,7 @@ else :
 
 		echo '</li>';
 
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 	}
 	?>
 	</ul>

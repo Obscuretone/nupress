@@ -176,9 +176,9 @@ $blog_details = WP_MS_Site_Functions::get_site();
 
 			<?php
 			if ( $url && WP_Link_Template_Functions::network_home_url( '', 'http' ) !== $url ) :
-				WP_MS_Blogs_Functions::switch_to_blog( (int) $result['blog_id'] );
+				\switch_to_blog( (int) $result['blog_id'] );
 				$login_url = WP_General_Template_Functions::wp_login_url();
-				WP_MS_Blogs_Functions::restore_current_blog();
+				\restore_current_blog();
 				?>
 				<p class="view">
 				<?php

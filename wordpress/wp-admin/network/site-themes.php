@@ -60,7 +60,7 @@ if ( ! WP_Admin_MS_Functions::can_edit_network( $details->site_id ) ) {
 $is_main_site = WP_Functions_Functions::is_main_site( $id );
 
 if ( $action ) {
-	WP_MS_Blogs_Functions::switch_to_blog( $id );
+	\switch_to_blog( $id );
 	$allowed_themes = WP_Option_Functions::get_option( 'allowedthemes' );
 
 	switch ( $action ) {
@@ -144,7 +144,7 @@ if ( $action ) {
 	}
 
 	WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes, false );
-	WP_MS_Blogs_Functions::restore_current_blog();
+	\restore_current_blog();
 
 	wp_safe_redirect(
 		WP_Functions_Functions::add_query_arg(

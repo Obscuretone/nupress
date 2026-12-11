@@ -92,21 +92,21 @@ class WP_MS_Functions_Functions {
 
 	/** @see get_blog_post() */
 	public static function get_blog_post( $blog_id, $post_id ) {
-		WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+		\switch_to_blog( $blog_id );
 		$post = WP_Post_Functions::get_post( $post_id );
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		return $post;
 	}
 
 	/** @see add_user_to_blog() */
 	public static function add_user_to_blog( $blog_id, $user_id, $role ) {
-		WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+		\switch_to_blog( $blog_id );
 
 		$user = get_userdata( $user_id );
 
 		if ( ! $user ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 			return new WP_Error( 'user_does_not_exist', __( 'The requested user does not exist.' ) );
 		}
 
@@ -124,7 +124,7 @@ class WP_MS_Functions_Functions {
 		$can_add_user = apply_filters( 'can_add_user_to_blog', true, $user_id, $role, $blog_id );
 
 		if ( true !== $can_add_user ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 
 			if ( WP_Load_Functions::is_wp_error( $can_add_user ) ) {
 				return $can_add_user;
@@ -155,7 +155,7 @@ class WP_MS_Functions_Functions {
 		WP_User_Functions::clean_user_cache( $user_id );
 		wp_cache_delete( $blog_id . '_user_count', 'blog-details' );
 
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		return true;
 	}
@@ -167,7 +167,7 @@ class WP_MS_Functions_Functions {
 		$user_id = (int) $user_id;
 		$blog_id = (int) $blog_id;
 
-		WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+		\switch_to_blog( $blog_id );
 
 		/**
 		 * Fires before a user is removed from a site.
@@ -205,7 +205,7 @@ class WP_MS_Functions_Functions {
 
 		$user = get_userdata( $user_id );
 		if ( ! $user ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 			return new WP_Error( 'user_does_not_exist', __( 'That user does not exist.' ) );
 		}
 
@@ -234,16 +234,16 @@ class WP_MS_Functions_Functions {
 		}
 
 		WP_User_Functions::clean_user_cache( $user_id );
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		return true;
 	}
 
 	/** @see get_blog_permalink() */
 	public static function get_blog_permalink( $blog_id, $post_id ) {
-		WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+		\switch_to_blog( $blog_id );
 		$link = WP_Link_Template_Functions::get_permalink( $post_id );
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		return $link;
 	}
@@ -786,10 +786,10 @@ class WP_MS_Functions_Functions {
 
 		$options_site_url = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'settings.php' ) );
 
-		WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+		\switch_to_blog( $blog_id );
 		$blogname = WP_Option_Functions::get_option( 'blogname' );
 		$siteurl  = WP_Link_Template_Functions::site_url();
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		$msg = sprintf(
 			/* translators: New site notification email. 1: Site URL, 2: User IP address, 3: URL to Network Settings screen. */
@@ -1237,7 +1237,7 @@ Name: %3$s'
 
 	/** @see update_blog_public() */
 	public static function update_blog_public( $old_value, $value ) {
-		WP_MS_Blogs_Functions::update_blog_status( WP_Load_Functions::get_current_blog_id(), 'public', (int) $value );
+		\update_blog_status( WP_Load_Functions::get_current_blog_id(), 'public', (int) $value );
 	}
 
 	/** @see users_can_register_signup_filter() */

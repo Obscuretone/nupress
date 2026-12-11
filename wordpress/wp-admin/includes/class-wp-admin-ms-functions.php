@@ -51,7 +51,7 @@ class WP_Admin_MS_Functions {
 		$switch = false;
 		if ( WP_Load_Functions::get_current_blog_id() !== $blog_id ) {
 			$switch = true;
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 		}
 
 		$blog = WP_MS_Site_Functions::get_site( $blog_id );
@@ -98,14 +98,14 @@ class WP_Admin_MS_Functions {
 				}
 			}
 
-			WP_MS_Blogs_Functions::update_blog_status( $blog_id, 'deleted', 1 );
+			\update_blog_status( $blog_id, 'deleted', 1 );
 
 			/** This action is documented in wp-includes/ms-site.php */
 			WP_Plugin_Functions::do_action_deprecated( 'deleted_blog', array( $blog_id, false ), '5.1.0' );
 		}
 
 		if ( $switch ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 	}
 
@@ -145,7 +145,7 @@ class WP_Admin_MS_Functions {
 
 		if ( ! empty( $blogs ) ) {
 			foreach ( $blogs as $blog ) {
-				WP_MS_Blogs_Functions::switch_to_blog( $blog->userblog_id );
+				\switch_to_blog( $blog->userblog_id );
 				WP_MS_Functions_Functions::remove_user_from_blog( $id, $blog->userblog_id );
 
 				$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d", $id ) );
@@ -162,7 +162,7 @@ class WP_Admin_MS_Functions {
 					}
 				}
 
-				WP_MS_Blogs_Functions::restore_current_blog();
+				\restore_current_blog();
 			}
 		}
 
@@ -236,9 +236,9 @@ class WP_Admin_MS_Functions {
 
 	/** @see upload_space_setting() */
 	public static function upload_space_setting( $id ) {
-		WP_MS_Blogs_Functions::switch_to_blog( $id );
+		\switch_to_blog( $id );
 		$quota = WP_Option_Functions::get_option( 'blog_upload_space' );
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		if ( ! $quota ) {
 			$quota = '';
@@ -797,7 +797,7 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 
 						if ( is_array( $blog_users ) && ! empty( $blog_users ) ) {
 							$user_site = "<a href='" . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_home_url( $details->userblog_id ) ) . "'>{$details->blogname}</a>";
-							WP_MS_Blogs_Functions::switch_to_blog( $details->userblog_id );
+							\switch_to_blog( $details->userblog_id );
 							/** This filter is documented in wp-admin/users.php */
 							$user_has_content = (bool) apply_filters( 'users_have_additional_content', false, array( $delete_user->ID ) );
 
@@ -822,7 +822,7 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 									$user_has_content = true;
 								}
 							}
-							WP_MS_Blogs_Functions::restore_current_blog();
+							\restore_current_blog();
 
 							if ( ! $user_has_content ) {
 								?>

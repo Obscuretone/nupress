@@ -1090,13 +1090,13 @@ class WP_User_Query {
 		if ( $args['has_published_posts'] || in_array( 'post_count', $ordersby, true ) ) {
 			$switch = $blog_id && WP_Load_Functions::get_current_blog_id() !== $blog_id;
 			if ( $switch ) {
-				WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+				\switch_to_blog( $blog_id );
 			}
 
 			$last_changed[] = WP_Functions_Functions::wp_cache_get_last_changed( 'posts' );
 
 			if ( $switch ) {
-				WP_MS_Blogs_Functions::restore_current_blog();
+				\restore_current_blog();
 			}
 		}
 

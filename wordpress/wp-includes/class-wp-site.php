@@ -338,7 +338,7 @@ final class WP_Site {
 
 		if ( false === $details ) {
 
-			WP_MS_Blogs_Functions::switch_to_blog( $this->blog_id );
+			\switch_to_blog( $this->blog_id );
 			// Create a raw copy of the object for backward compatibility with the filter below.
 			$details = new stdClass();
 			foreach ( get_object_vars( $this ) as $key => $value ) {
@@ -348,7 +348,7 @@ final class WP_Site {
 			$details->siteurl    = WP_Option_Functions::get_option( 'siteurl' );
 			$details->post_count = WP_Option_Functions::get_option( 'post_count' );
 			$details->home       = WP_Option_Functions::get_option( 'home' );
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 
 			wp_cache_set( $this->blog_id, $details, 'site-details' );
 		}

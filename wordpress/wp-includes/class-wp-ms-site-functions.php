@@ -516,7 +516,7 @@ class WP_MS_Site_Functions {
 		$switch = false;
 		if ( WP_Load_Functions::get_current_blog_id() !== $site->id ) {
 			$switch = true;
-			WP_MS_Blogs_Functions::switch_to_blog( $site->id );
+			\switch_to_blog( $site->id );
 		}
 
 		$uploads = WP_Functions_Functions::wp_get_upload_dir();
@@ -587,7 +587,7 @@ class WP_MS_Site_Functions {
 
 		// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( $switch ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		return true;
@@ -623,7 +623,7 @@ class WP_MS_Site_Functions {
 		if ( WP_Load_Functions::get_current_blog_id() !== $site_id ) {
 			$switch = true;
 			WP_Plugin_Functions::remove_action( 'switch_blog', 'wp_switch_roles_and_user', 1 );
-			WP_MS_Blogs_Functions::switch_to_blog( $site_id );
+			\switch_to_blog( $site_id );
 		}
 
 		$suppress = $wpdb->suppress_errors();
@@ -631,7 +631,7 @@ class WP_MS_Site_Functions {
 		$wpdb->suppress_errors( $suppress );
 
 		if ( $switch ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 			WP_Plugin_Functions::add_action( 'switch_blog', 'wp_switch_roles_and_user', 1, 2 );
 		}
 
@@ -956,7 +956,7 @@ class WP_MS_Site_Functions {
 		$switch = false;
 		if ( WP_Load_Functions::get_current_blog_id() !== $site->id ) {
 			$switch = true;
-			WP_MS_Blogs_Functions::switch_to_blog( $site->id );
+			\switch_to_blog( $site->id );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -1016,7 +1016,7 @@ class WP_MS_Site_Functions {
 		}
 
 		if ( $switch ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		WP_Load_Functions::wp_installing( $orig_installing );

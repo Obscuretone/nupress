@@ -1009,12 +1009,12 @@ class WP_Capabilities_Functions {
 
 	/** @see current_user_can_for_site() */
 	public static function current_user_can_for_site( $site_id, $capability, ...$args ) {
-		$switched = WP_Load_Functions::is_multisite() ? WP_MS_Blogs_Functions::switch_to_blog( $site_id ) : false;
+		$switched = WP_Load_Functions::is_multisite() ? \switch_to_blog( $site_id ) : false;
 
 		$can = WP_Capabilities_Functions::current_user_can( $capability, ...$args );
 
 		if ( $switched ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		return $can;
@@ -1068,12 +1068,12 @@ class WP_Capabilities_Functions {
 			return false;
 		}
 
-		$switched = WP_Load_Functions::is_multisite() ? WP_MS_Blogs_Functions::switch_to_blog( $site_id ) : false;
+		$switched = WP_Load_Functions::is_multisite() ? \switch_to_blog( $site_id ) : false;
 
 		$can = WP_Capabilities_Functions::user_can( $user->ID, $capability, ...$args );
 
 		if ( $switched ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		return $can;

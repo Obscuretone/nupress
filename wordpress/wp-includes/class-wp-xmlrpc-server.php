@@ -798,7 +798,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 			$blog_id = $blog->userblog_id;
 
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 
 			$is_admin   = WP_Capabilities_Functions::current_user_can( 'manage_options' );
 			$is_primary = ( (int) $blog_id === $primary_blog_id );
@@ -812,7 +812,7 @@ class wp_xmlrpc_server extends IXR_Server {
 				'xmlrpc'    => WP_Link_Template_Functions::site_url( 'xmlrpc.php', 'rpc' ),
 			);
 
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		return $struct;

@@ -227,9 +227,9 @@ class WP_MS_Deprecated_Functions {
 		if ( ! $blog_id = WP_MS_Deprecated_Functions::insert_blog($domain, $path, $site_id) )
 			return __( '<strong>Error:</strong> There was a problem creating site entry.' );
 
-		WP_MS_Blogs_Functions::switch_to_blog($blog_id);
+		\switch_to_blog($blog_id);
 		WP_MS_Deprecated_Functions::install_blog($blog_id);
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		return $blog_id;
 	}

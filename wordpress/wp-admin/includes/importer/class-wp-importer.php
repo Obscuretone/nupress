@@ -170,7 +170,7 @@ class WP_Importer {
 
 		if ( function_exists( 'is_multisite' ) ) {
 			if ( WP_Load_Functions::is_multisite() ) {
-				WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+				\switch_to_blog( $blog_id );
 			}
 		}
 

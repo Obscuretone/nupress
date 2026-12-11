@@ -1641,7 +1641,7 @@ class WP_Functions_Functions {
 				$dir .= $ms_dir;
 				$url .= $ms_dir;
 
-			} elseif ( defined( 'UPLOADS' ) && ! WP_MS_Blogs_Functions::ms_is_switched() ) {
+			} elseif ( defined( 'UPLOADS' ) && ! \ms_is_switched() ) {
 				/*
 				 * Handle the old-form ms-files.php rewriting if the network still has that enabled.
 				 * When ms-files rewriting is enabled, then we only listen to UPLOADS when:

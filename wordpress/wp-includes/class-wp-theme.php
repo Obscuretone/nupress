@@ -1778,9 +1778,9 @@ final class WP_Theme implements ArrayAccess {
 		if ( $current ) {
 			$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowedthemes' );
 		} else {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 			$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowedthemes' );
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		/*
@@ -1791,9 +1791,9 @@ final class WP_Theme implements ArrayAccess {
 			if ( $current ) {
 				$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowed_themes' );
 			} else {
-				WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+				\switch_to_blog( $blog_id );
 				$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowed_themes' );
-				WP_MS_Blogs_Functions::restore_current_blog();
+				\restore_current_blog();
 			}
 
 			if ( ! is_array( $allowed_themes[ $blog_id ] ) || empty( $allowed_themes[ $blog_id ] ) ) {
@@ -1814,10 +1814,10 @@ final class WP_Theme implements ArrayAccess {
 					WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
 					WP_Option_Functions::delete_option( 'allowed_themes' );
 				} else {
-					WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+					\switch_to_blog( $blog_id );
 					WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
 					WP_Option_Functions::delete_option( 'allowed_themes' );
-					WP_MS_Blogs_Functions::restore_current_blog();
+					\restore_current_blog();
 				}
 			}
 		}

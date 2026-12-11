@@ -77,10 +77,10 @@ switch ( $action ) {
 		}
 		echo '<ul>';
 		foreach ( (array) $site_ids as $site_id ) {
-			WP_MS_Blogs_Functions::switch_to_blog( $site_id );
+			\switch_to_blog( $site_id );
 			$siteurl     = WP_Link_Template_Functions::site_url();
 			$upgrade_url = WP_Link_Template_Functions::admin_url( 'upgrade.php?step=upgrade_db' );
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 
 			echo "<li>$siteurl</li>";
 

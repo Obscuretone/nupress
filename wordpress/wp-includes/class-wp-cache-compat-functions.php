@@ -164,6 +164,6 @@ class WP_Cache_Compat_Functions {
 		 * Perform a fallback blog switch, which will reinitialize the caches
 		 * for the new blog ID.
 		 */
-		WP_MS_Blogs_Functions::wp_cache_switch_to_blog_fallback();
+		\wp_cache_switch_to_blog_fallback();
 	}
 }

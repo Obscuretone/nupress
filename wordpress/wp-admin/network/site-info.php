@@ -38,7 +38,7 @@ $is_main_site  = WP_Functions_Functions::is_main_site( $id );
 if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] ) {
 	check_admin_referer( 'edit-site' );
 
-	WP_MS_Blogs_Functions::switch_to_blog( $id );
+	\switch_to_blog( $id );
 
 	// Rewrite rules can't be flushed during switch to blog.
 	WP_Option_Functions::delete_option( 'rewrite_rules' );
@@ -110,7 +110,7 @@ if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] ) {
 		WP_Option_Functions::update_option( 'siteurl', $new_site_url );
 	}
 
-	WP_MS_Blogs_Functions::restore_current_blog();
+	\restore_current_blog();
 	wp_redirect(
 		WP_Functions_Functions::add_query_arg(
 			array(

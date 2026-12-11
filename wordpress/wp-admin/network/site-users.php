@@ -52,7 +52,7 @@ if ( ! WP_Admin_MS_Functions::can_edit_network( $details->site_id ) ) {
 
 $is_main_site = WP_Functions_Functions::is_main_site( $id );
 
-WP_MS_Blogs_Functions::switch_to_blog( $id );
+\switch_to_blog( $id );
 
 $action = $wp_list_table->current_action();
 
@@ -206,7 +206,7 @@ if ( $action ) {
 	exit;
 }
 
-WP_MS_Blogs_Functions::restore_current_blog();
+\restore_current_blog();
 
 if ( isset( $_GET['action'] ) && 'update-site' === $_GET['action'] ) {
 	wp_safe_redirect( $referer );
@@ -345,9 +345,9 @@ if ( WP_Capabilities_Functions::current_user_can( 'promote_users' ) && apply_fil
 			<th scope="row"><label for="new_role_adduser"><?php _e( 'Role' ); ?></label></th>
 			<td><select name="new_role" id="new_role_adduser">
 			<?php
-			WP_MS_Blogs_Functions::switch_to_blog( $id );
+			\switch_to_blog( $id );
 			WP_Admin_Template_Functions::wp_dropdown_roles( WP_Option_Functions::get_option( 'default_role' ) );
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 			?>
 			</select></td>
 		</tr>
@@ -386,9 +386,9 @@ if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) && apply_filt
 			<th scope="row"><label for="new_role_newuser"><?php _e( 'Role' ); ?></label></th>
 			<td><select name="new_role" id="new_role_newuser">
 			<?php
-			WP_MS_Blogs_Functions::switch_to_blog( $id );
+			\switch_to_blog( $id );
 			WP_Admin_Template_Functions::wp_dropdown_roles( WP_Option_Functions::get_option( 'default_role' ) );
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 			?>
 			</select></td>
 		</tr>

@@ -37,7 +37,7 @@ $is_main_site = WP_Functions_Functions::is_main_site( $id );
 if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] && is_array( $_POST['option'] ) ) {
 	check_admin_referer( 'edit-site' );
 
-	WP_MS_Blogs_Functions::switch_to_blog( $id );
+	\switch_to_blog( $id );
 
 	$skip_options = array( 'allowedthemes' ); // Don't update these options since they are handled elsewhere in the form.
 	foreach ( (array) $_POST['option'] as $key => $val ) {
@@ -59,7 +59,7 @@ if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] && is
 	 */
 	do_action( 'wpmu_update_blog_options', $id );
 
-	WP_MS_Blogs_Functions::restore_current_blog();
+	\restore_current_blog();
 	wp_redirect(
 		WP_Functions_Functions::add_query_arg(
 			array(

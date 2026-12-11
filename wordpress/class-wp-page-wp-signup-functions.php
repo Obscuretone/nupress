@@ -415,10 +415,10 @@ class WP_Page_Wp_Signup_Functions {
 	public static function confirm_another_blog_signup( $domain, $path, $blog_title, $user_name, $user_email = '', $meta = array(), $blog_id = 0 ) {
 
 		if ( $blog_id ) {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 			$home_url  = WP_Link_Template_Functions::home_url( '/' );
 			$login_url = WP_General_Template_Functions::wp_login_url();
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		} else {
 			$home_url  = 'http://' . $domain . $path;
 			$login_url = 'http://' . $domain . $path . 'wp-login.php';

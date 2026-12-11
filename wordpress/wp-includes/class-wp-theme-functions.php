@@ -2613,7 +2613,7 @@ class WP_Theme_Functions {
 		 * Reset template globals when switching themes outside of a switched blog
 		 * context to ensure templates will be loaded from the new theme.
 		 */
-		if ( ! WP_Load_Functions::is_multisite() || ! WP_MS_Blogs_Functions::ms_is_switched() ) {
+		if ( ! WP_Load_Functions::is_multisite() || ! \ms_is_switched() ) {
 			WP_Template_Functions::wp_set_template_globals();
 		}
 

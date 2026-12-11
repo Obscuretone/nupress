@@ -2254,9 +2254,9 @@ class WP_Link_Template_Functions {
 		if ( empty( $blog_id ) || ! WP_Load_Functions::is_multisite() ) {
 			$url = WP_Option_Functions::get_option( 'home' );
 		} else {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 			$url = WP_Option_Functions::get_option( 'home' );
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		if ( ! in_array( $scheme, array( 'http', 'https', 'relative' ), true ) ) {
@@ -2297,9 +2297,9 @@ class WP_Link_Template_Functions {
 		if ( empty( $blog_id ) || ! WP_Load_Functions::is_multisite() ) {
 			$url = WP_Option_Functions::get_option( 'siteurl' );
 		} else {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 			$url = WP_Option_Functions::get_option( 'siteurl' );
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		$url = WP_Link_Template_Functions::set_url_scheme( $url, $scheme );

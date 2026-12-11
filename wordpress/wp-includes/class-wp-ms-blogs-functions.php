@@ -82,9 +82,7 @@ class WP_MS_Blogs_Functions {
 	}
 
 	/** @see get_blog_details() */
-	public static function get_blog_details( $fields = null, $get_all = true ) {
-		global $wpdb;
-
+	public static function get_blog_details( &$wpdb, &$wp_dependency__wp_switched_stack, &$wp_dependency_switched, &$wp_dependency_table_prefix, &$wp_dependency_blog_id, $fields = null, $get_all = true ) {
 		if ( is_array( $fields ) ) {
 			if ( isset( $fields['blog_id'] ) ) {
 				$blog_id = $fields['blog_id'];
@@ -198,7 +196,7 @@ class WP_MS_Blogs_Functions {
 		$switched_blog = false;
 
 		if ( WP_Load_Functions::get_current_blog_id() !== $blog_id ) {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			WP_MS_Blogs_Functions::switch_to_blog( $wpdb, $wp_dependency__wp_switched_stack, $wp_dependency_switched, $wp_dependency_table_prefix, $wp_dependency_blog_id, $blog_id );
 			$switched_blog = true;
 		}
 
@@ -208,7 +206,7 @@ class WP_MS_Blogs_Functions {
 		$details->home       = WP_Option_Functions::get_option( 'home' );
 
 		if ( $switched_blog ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			WP_MS_Blogs_Functions::restore_current_blog( $wpdb, $wp_dependency__wp_switched_stack, $wp_dependency_switched, $wp_dependency_blog_id, $wp_dependency_table_prefix );
 		}
 
 		/**
@@ -281,9 +279,9 @@ class WP_MS_Blogs_Functions {
 			return WP_Option_Functions::get_option( $option, $default_value );
 		}
 
-		WP_MS_Blogs_Functions::switch_to_blog( $id );
+		\switch_to_blog( $id );
 		$value = WP_Option_Functions::get_option( $option, $default_value );
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		/**
 		 * Filters a blog option value.
@@ -310,9 +308,9 @@ class WP_MS_Blogs_Functions {
 			return WP_Option_Functions::add_option( $option, $value );
 		}
 
-		WP_MS_Blogs_Functions::switch_to_blog( $id );
+		\switch_to_blog( $id );
 		$return = WP_Option_Functions::add_option( $option, $value );
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		return $return;
 	}
@@ -329,23 +327,21 @@ class WP_MS_Blogs_Functions {
 			return WP_Option_Functions::delete_option( $option );
 		}
 
-		WP_MS_Blogs_Functions::switch_to_blog( $id );
+		\switch_to_blog( $id );
 		$return = WP_Option_Functions::delete_option( $option );
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		return $return;
 	}
 
 	/** @see switch_to_blog() */
-	public static function switch_to_blog( $new_blog_id, $deprecated = null ) {
-		global $wpdb;
-
+	public static function switch_to_blog( &$wpdb, &$wp_dependency__wp_switched_stack, &$wp_dependency_switched, &$wp_dependency_table_prefix, &$wp_dependency_blog_id, $new_blog_id, $deprecated = null ) {
 		$prev_blog_id = WP_Load_Functions::get_current_blog_id();
 		if ( empty( $new_blog_id ) ) {
 			$new_blog_id = $prev_blog_id;
 		}
 
-		$GLOBALS['_wp_switched_stack'][] = $prev_blog_id;
+		$wp_dependency__wp_switched_stack[] = $prev_blog_id;
 
 		/*
 		 * If we're switching to the same blog id that we're on,
@@ -366,34 +362,32 @@ class WP_MS_Blogs_Functions {
 			 */
 			do_action( 'switch_blog', $new_blog_id, $prev_blog_id, 'switch' );
 
-			$GLOBALS['switched'] = true;
+			$wp_dependency_switched = true;
 
 			return true;
 		}
 
 		$wpdb->set_blog_id( $new_blog_id );
-		$GLOBALS['table_prefix'] = $wpdb->get_blog_prefix();
-		$GLOBALS['blog_id']      = $new_blog_id;
+		$wp_dependency_table_prefix = $wpdb->get_blog_prefix();
+		$wp_dependency_blog_id      = $new_blog_id;
 
 		wp_cache_switch_to_blog( $new_blog_id );
 
 		/** This filter is documented in wp-includes/ms-blogs.php */
 		do_action( 'switch_blog', $new_blog_id, $prev_blog_id, 'switch' );
 
-		$GLOBALS['switched'] = true;
+		$wp_dependency_switched = true;
 
 		return true;
 	}
 
 	/** @see restore_current_blog() */
-	public static function restore_current_blog() {
-		global $wpdb;
-
-		if ( empty( $GLOBALS['_wp_switched_stack'] ) ) {
+	public static function restore_current_blog( &$wpdb, &$wp_dependency__wp_switched_stack, &$wp_dependency_switched, &$wp_dependency_blog_id, &$wp_dependency_table_prefix ) {
+		if ( empty( $wp_dependency__wp_switched_stack ) ) {
 			return false;
 		}
 
-		$new_blog_id  = array_pop( $GLOBALS['_wp_switched_stack'] );
+		$new_blog_id  = array_pop( $wp_dependency__wp_switched_stack );
 		$prev_blog_id = WP_Load_Functions::get_current_blog_id();
 
 		if ( $new_blog_id === $prev_blog_id ) {
@@ -401,14 +395,14 @@ class WP_MS_Blogs_Functions {
 			do_action( 'switch_blog', $new_blog_id, $prev_blog_id, 'restore' );
 
 			// If we still have items in the switched stack, consider ourselves still 'switched'.
-			$GLOBALS['switched'] = ! empty( $GLOBALS['_wp_switched_stack'] );
+			$wp_dependency_switched = ! empty( $wp_dependency__wp_switched_stack );
 
 			return true;
 		}
 
 		$wpdb->set_blog_id( $new_blog_id );
-		$GLOBALS['blog_id']      = $new_blog_id;
-		$GLOBALS['table_prefix'] = $wpdb->get_blog_prefix();
+		$wp_dependency_blog_id      = $new_blog_id;
+		$wp_dependency_table_prefix = $wpdb->get_blog_prefix();
 
 		wp_cache_switch_to_blog( $new_blog_id );
 
@@ -416,15 +410,13 @@ class WP_MS_Blogs_Functions {
 		do_action( 'switch_blog', $new_blog_id, $prev_blog_id, 'restore' );
 
 		// If we still have items in the switched stack, consider ourselves still 'switched'.
-		$GLOBALS['switched'] = ! empty( $GLOBALS['_wp_switched_stack'] );
+		$wp_dependency_switched = ! empty( $wp_dependency__wp_switched_stack );
 
 		return true;
 	}
 
 	/** @see wp_cache_switch_to_blog_fallback() */
-	public static function wp_cache_switch_to_blog_fallback() {
-		global $wp_object_cache;
-
+	public static function wp_cache_switch_to_blog_fallback( &$wp_object_cache ) {
 		$global_groups         = false;
 		$non_persistent_groups = false;
 
@@ -513,25 +505,23 @@ class WP_MS_Blogs_Functions {
 	}
 
 	/** @see ms_is_switched() */
-	public static function ms_is_switched() {
-		return ! empty( $GLOBALS['_wp_switched_stack'] );
+	public static function ms_is_switched( &$wp_dependency__wp_switched_stack ) {
+		return ! empty( $wp_dependency__wp_switched_stack );
 	}
 
 	/** @see is_archived() */
 	public static function is_archived( $id ) {
-		return WP_MS_Blogs_Functions::get_blog_status( $id, 'archived' );
+		return \get_blog_status( $id, 'archived' );
 	}
 
 	/** @see update_archived() */
 	public static function update_archived( $id, $archived ) {
-		WP_MS_Blogs_Functions::update_blog_status( $id, 'archived', $archived );
+		\update_blog_status( $id, 'archived', $archived );
 		return $archived;
 	}
 
 	/** @see get_blog_status() */
-	public static function get_blog_status( $id, $pref ) {
-		global $wpdb;
-
+	public static function get_blog_status( &$wpdb, $id, $pref ) {
 		$details = WP_MS_Site_Functions::get_site( $id );
 		if ( $details ) {
 			return $details->$pref;
@@ -641,17 +631,15 @@ class WP_MS_Blogs_Functions {
 			return WP_Option_Functions::update_option( $option, $value );
 		}
 
-		WP_MS_Blogs_Functions::switch_to_blog( $id );
+		\switch_to_blog( $id );
 		$return = WP_Option_Functions::update_option( $option, $value );
-		WP_MS_Blogs_Functions::restore_current_blog();
+		\restore_current_blog();
 
 		return $return;
 	}
 
 	/** @see update_blog_status() */
-	public static function update_blog_status( $blog_id, $pref, $value, $deprecated = null ) {
-		global $wpdb;
-
+	public static function update_blog_status( &$wpdb, $blog_id, $pref, $value, $deprecated = null ) {
 		if ( null !== $deprecated ) {
 			WP_Functions_Functions::_deprecated_argument( 'update_blog_status', '3.1.0' );
 		}
@@ -677,9 +665,7 @@ class WP_MS_Blogs_Functions {
 	}
 
 	/** @see get_last_updated() */
-	public static function get_last_updated( $deprecated = '', $start = 0, $quantity = 40 ) {
-		global $wpdb;
-
+	public static function get_last_updated( &$wpdb, $deprecated = '', $start = 0, $quantity = 40 ) {
 		if ( ! empty( $deprecated ) ) {
 			WP_Functions_Functions::_deprecated_argument( 'get_last_updated', 'MU' ); // Never used.
 		}

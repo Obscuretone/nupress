@@ -245,7 +245,7 @@ if ( isset( $_GET['action'] ) ) {
 							case 'spam':
 							case 'notspam':
 								$updated_action = ( 'spam' === $doaction ) ? 'all_spam' : 'all_notspam';
-								WP_MS_Blogs_Functions::update_blog_status( $site_id, 'spam', ( 'spam' === $doaction ) ? '1' : '0' );
+								\update_blog_status( $site_id, 'spam', ( 'spam' === $doaction ) ? '1' : '0' );
 								break;
 						}
 					} else {
@@ -278,11 +278,11 @@ if ( isset( $_GET['action'] ) ) {
 
 		case 'archiveblog':
 		case 'unarchiveblog':
-			WP_MS_Blogs_Functions::update_blog_status( $id, 'archived', ( 'archiveblog' === $_GET['action'] ) ? '1' : '0' );
+			\update_blog_status( $id, 'archived', ( 'archiveblog' === $_GET['action'] ) ? '1' : '0' );
 			break;
 
 		case 'activateblog':
-			WP_MS_Blogs_Functions::update_blog_status( $id, 'deleted', '0' );
+			\update_blog_status( $id, 'deleted', '0' );
 
 			/**
 			 * Fires after a network site has its deletion flag removed.
@@ -304,17 +304,17 @@ if ( isset( $_GET['action'] ) ) {
 			 */
 			do_action( 'deactivate_blog', $id );
 
-			WP_MS_Blogs_Functions::update_blog_status( $id, 'deleted', '1' );
+			\update_blog_status( $id, 'deleted', '1' );
 			break;
 
 		case 'unspamblog':
 		case 'spamblog':
-			WP_MS_Blogs_Functions::update_blog_status( $id, 'spam', ( 'spamblog' === $_GET['action'] ) ? '1' : '0' );
+			\update_blog_status( $id, 'spam', ( 'spamblog' === $_GET['action'] ) ? '1' : '0' );
 			break;
 
 		case 'unmatureblog':
 		case 'matureblog':
-			WP_MS_Blogs_Functions::update_blog_status( $id, 'mature', ( 'matureblog' === $_GET['action'] ) ? '1' : '0' );
+			\update_blog_status( $id, 'mature', ( 'matureblog' === $_GET['action'] ) ? '1' : '0' );
 			break;
 	}
 

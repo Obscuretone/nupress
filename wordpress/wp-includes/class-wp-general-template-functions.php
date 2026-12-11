@@ -579,7 +579,7 @@ class WP_General_Template_Functions {
 		$switched_blog = false;
 
 		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && WP_Load_Functions::get_current_blog_id() !== (int) $blog_id ) {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 			$switched_blog = true;
 		}
 
@@ -598,7 +598,7 @@ class WP_General_Template_Functions {
 		}
 
 		if ( $switched_blog ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		/**
@@ -628,7 +628,7 @@ class WP_General_Template_Functions {
 		$switched_blog = false;
 
 		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && WP_Load_Functions::get_current_blog_id() !== (int) $blog_id ) {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 			$switched_blog = true;
 		}
 
@@ -636,7 +636,7 @@ class WP_General_Template_Functions {
 		$is_image       = ( $custom_logo_id ) ? WP_Post_Functions::wp_attachment_is_image( $custom_logo_id ) : false;
 
 		if ( $switched_blog ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		return $is_image;
@@ -648,7 +648,7 @@ class WP_General_Template_Functions {
 		$switched_blog = false;
 
 		if ( WP_Load_Functions::is_multisite() && ! empty( $blog_id ) && WP_Load_Functions::get_current_blog_id() !== (int) $blog_id ) {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
+			\switch_to_blog( $blog_id );
 			$switched_blog = true;
 		}
 
@@ -725,7 +725,7 @@ class WP_General_Template_Functions {
 		}
 
 		if ( $switched_blog ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		/**

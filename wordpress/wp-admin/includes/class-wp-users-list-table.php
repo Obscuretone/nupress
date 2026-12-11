@@ -190,9 +190,9 @@ class WP_Users_List_Table extends WP_List_Table {
 
 		if ( $count_users ) {
 			if ( $this->is_site_users ) {
-				WP_MS_Blogs_Functions::switch_to_blog( $this->site_id );
+				\switch_to_blog( $this->site_id );
 				$users_of_blog = WP_User_Functions::count_users( 'time', $this->site_id );
-				WP_MS_Blogs_Functions::restore_current_blog();
+				\restore_current_blog();
 			} else {
 				$users_of_blog = WP_User_Functions::count_users();
 			}

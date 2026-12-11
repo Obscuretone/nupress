@@ -642,7 +642,7 @@ class WP_Admin_Bar_Functions {
 		$default_blavatar = '<div class="blavatar">' . WP_Icons_Functions::wp_get_icon( 'core-admin/wordpress', array( 'size' => 16 ) ) . '</div>';
 
 		foreach ( (array) $wp_admin_bar->user->blogs as $blog ) {
-			WP_MS_Blogs_Functions::switch_to_blog( $blog->userblog_id );
+			\switch_to_blog( $blog->userblog_id );
 
 			if ( true === $show_site_icons && WP_General_Template_Functions::has_site_icon() ) {
 				$blavatar = sprintf(
@@ -723,7 +723,7 @@ class WP_Admin_Bar_Functions {
 				)
 			);
 
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 	}
 

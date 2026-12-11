@@ -515,7 +515,7 @@ class WP_User {
 		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $this->site_id ) {
 			$switch_site = true;
 
-			WP_MS_Blogs_Functions::switch_to_blog( $this->site_id );
+			\switch_to_blog( $this->site_id );
 		}
 
 		$wp_roles = WP_Capabilities_Functions::wp_roles();
@@ -540,7 +540,7 @@ class WP_User {
 		$this->allcaps = array_merge( (array) $this->allcaps, (array) $this->caps );
 
 		if ( $switch_site ) {
-			WP_MS_Blogs_Functions::restore_current_blog();
+			\restore_current_blog();
 		}
 
 		return $this->allcaps;
