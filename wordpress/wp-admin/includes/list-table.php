@@ -113,7 +113,7 @@ function _get_list_table( $class_name, $args = array() ) {
  *                          column names as the values.
  */
 function register_column_headers( $screen, $columns ) {
-	new _WP_List_Table_Compat( $screen, $columns );
+	return WP_Admin_List_Table_Functions::register_column_headers( $screen, $columns );
 }
 
 /**
@@ -125,7 +125,5 @@ function register_column_headers( $screen, $columns ) {
  * @param bool             $with_id Whether to set the ID attribute or not.
  */
 function print_column_headers( $screen, $with_id = true ) {
-	$wp_list_table = new _WP_List_Table_Compat( $screen );
-
-	$wp_list_table->print_column_headers( $with_id );
+	return WP_Admin_List_Table_Functions::print_column_headers( $screen, $with_id );
 }
