@@ -7,14 +7,12 @@
 
 class WP_Blocks_Latest_Posts_Functions {
 	/** @see block_core_latest_posts_get_excerpt_length() */
-	public static function block_core_latest_posts_get_excerpt_length() {
-		global $block_core_latest_posts_excerpt_length;
+	public static function block_core_latest_posts_get_excerpt_length( &$block_core_latest_posts_excerpt_length ) {
 		return $block_core_latest_posts_excerpt_length;
 	}
 
 	/** @see render_block_core_latest_posts() */
-	public static function render_block_core_latest_posts( $attributes ) {
-		global $post, $block_core_latest_posts_excerpt_length;
+	public static function render_block_core_latest_posts( &$post, &$block_core_latest_posts_excerpt_length, $attributes ) {
 		static $rendering_stack = array();
 
 		$args = array(

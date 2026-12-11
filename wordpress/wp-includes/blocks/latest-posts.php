@@ -26,7 +26,9 @@ $block_core_latest_posts_excerpt_length = 0;
  *             to allow the excerpt_length filter respect the Latest Block setting.
  */
 function block_core_latest_posts_get_excerpt_length() {
-	return WP_Blocks_Latest_Posts_Functions::block_core_latest_posts_get_excerpt_length();
+	global $block_core_latest_posts_excerpt_length;
+
+	return WP_Blocks_Latest_Posts_Functions::block_core_latest_posts_get_excerpt_length( $block_core_latest_posts_excerpt_length );
 }
 
 /**
@@ -42,7 +44,9 @@ function block_core_latest_posts_get_excerpt_length() {
  * @return string Returns the post content with latest posts added.
  */
 function render_block_core_latest_posts( $attributes ) {
-	return WP_Blocks_Latest_Posts_Functions::render_block_core_latest_posts( $attributes );
+	global $post, $block_core_latest_posts_excerpt_length;
+
+	return WP_Blocks_Latest_Posts_Functions::render_block_core_latest_posts( $post, $block_core_latest_posts_excerpt_length, $attributes );
 }
 
 /**
