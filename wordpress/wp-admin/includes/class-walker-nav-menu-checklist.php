@@ -14,10 +14,19 @@
  * @uses Walker_Nav_Menu
  */
 class Walker_Nav_Menu_Checklist extends Walker_Nav_Menu {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) );
+	}
+
 	/**
 	 * @param array|false $fields Database fields to use.
 	 */
-	public function __construct( $fields = false ) {
+	public function __construct( $fields = false, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		if ( $fields ) {
 			$this->db_fields = $fields;
 		}
@@ -74,7 +83,8 @@ class Walker_Nav_Menu_Checklist extends Walker_Nav_Menu {
 	 * @param int      $current_object_id Optional. ID of the current menu item. Default 0.
 	 */
 	public function start_el( &$output, $data_object, $depth = 0, $args = null, $current_object_id = 0 ) {
-		global $_nav_menu_placeholder, $nav_menu_selected_id;
+		$_nav_menu_placeholder =& ( $this->wp_instance_dependencies()['_nav_menu_placeholder'] )( '_nav_menu_placeholder' );
+		$nav_menu_selected_id =& ( $this->wp_instance_dependencies()['nav_menu_selected_id'] )( 'nav_menu_selected_id' );
 
 		// Restores the more descriptive, specific name for use within this method.
 		$menu_item = $data_object;

@@ -19,7 +19,7 @@ class WP_Admin_Nav_Menu_Functions {
 		}
 
 		if ( 'markup' === $response_format ) {
-			$args['walker'] = new Walker_Nav_Menu_Checklist();
+			$args['walker'] = new Walker_Nav_Menu_Checklist( false, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
 		}
 
 		if ( 'get-post-item' === $type ) {
@@ -863,7 +863,7 @@ class WP_Admin_Nav_Menu_Functions {
 			);
 		}
 
-		$walker = new Walker_Nav_Menu_Checklist( $db_fields );
+		$walker = new Walker_Nav_Menu_Checklist( $db_fields, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
 
 		$current_tab = 'most-recent';
 
@@ -1217,7 +1217,7 @@ class WP_Admin_Nav_Menu_Functions {
 			);
 		}
 
-		$walker = new Walker_Nav_Menu_Checklist( $db_fields );
+		$walker = new Walker_Nav_Menu_Checklist( $db_fields, _wp_compose_instance_dependencies( array( '_nav_menu_placeholder', 'nav_menu_selected_id' ) ) );
 
 		$current_tab = 'most-used';
 
