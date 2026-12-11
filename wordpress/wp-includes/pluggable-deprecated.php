@@ -30,8 +30,7 @@ if ( !function_exists('set_current_user') ) :
  * @return WP_User returns wp_set_current_user()
  */
 function set_current_user($id, $name = '') {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'wp_set_current_user()' );
-	return wp_set_current_user($id, $name);
+	return WP_Pluggable_Deprecated_Functions::set_current_user( $id, $name );
 }
 endif;
 
@@ -46,9 +45,7 @@ if ( !function_exists('get_currentuserinfo') ) :
  * @return bool|WP_User False on XMLRPC Request and invalid auth cookie, WP_User instance otherwise.
  */
 function get_currentuserinfo() {
-	_deprecated_function( __FUNCTION__, '4.5.0', 'wp_get_current_user()' );
-
-	return _wp_get_current_user();
+	return WP_Pluggable_Deprecated_Functions::get_currentuserinfo();
 }
 endif;
 
@@ -64,8 +61,7 @@ if ( !function_exists('get_userdatabylogin') ) :
  * @return bool|object False on failure, User DB row object
  */
 function get_userdatabylogin($user_login) {
-	_deprecated_function( __FUNCTION__, '3.3.0', "get_user_by('login')" );
-	return get_user_by('login', $user_login);
+	return WP_Pluggable_Deprecated_Functions::get_userdatabylogin( $user_login );
 }
 endif;
 
@@ -81,8 +77,7 @@ if ( !function_exists('get_user_by_email') ) :
  * @return bool|object False on failure, User DB row object
  */
 function get_user_by_email($email) {
-	_deprecated_function( __FUNCTION__, '3.3.0', "get_user_by('email')" );
-	return get_user_by('email', $email);
+	return WP_Pluggable_Deprecated_Functions::get_user_by_email( $email );
 }
 endif;
 
@@ -110,9 +105,7 @@ function wp_setcookie(
 	$siteurl = '',
 	$remember = false
 ) {
-	_deprecated_function( __FUNCTION__, '2.5.0', 'wp_set_auth_cookie()' );
-	$user = get_user_by('login', $username);
-	wp_set_auth_cookie($user->ID, $remember);
+	return WP_Pluggable_Deprecated_Functions::wp_setcookie( $username, $password, $already_md5, $home, $siteurl, $remember );
 }
 else :
 	_deprecated_function( 'wp_setcookie', '2.5.0', 'wp_set_auth_cookie()' );
@@ -127,8 +120,7 @@ if ( !function_exists('wp_clearcookie') ) :
  * @see wp_clear_auth_cookie()
  */
 function wp_clearcookie() {
-	_deprecated_function( __FUNCTION__, '2.5.0', 'wp_clear_auth_cookie()' );
-	wp_clear_auth_cookie();
+	return WP_Pluggable_Deprecated_Functions::wp_clearcookie();
 }
 else :
 	_deprecated_function( 'wp_clearcookie', '2.5.0', 'wp_clear_auth_cookie()' );
@@ -147,8 +139,7 @@ if ( !function_exists('wp_get_cookie_login') ):
  * @return bool Always returns false
  */
 function wp_get_cookie_login() {
-	_deprecated_function( __FUNCTION__, '2.5.0' );
-	return false;
+	return WP_Pluggable_Deprecated_Functions::wp_get_cookie_login();
 }
 else :
 	_deprecated_function( 'wp_get_cookie_login', '2.5.0' );
@@ -182,16 +173,7 @@ function wp_login(
 	$password,
 	$deprecated = ''
 ) {
-	_deprecated_function( __FUNCTION__, '2.5.0', 'wp_signon()' );
-	global $error;
-
-	$user = wp_authenticate($username, $password);
-
-	if ( ! is_wp_error($user) )
-		return true;
-
-	$error = $user->get_error_message();
-	return false;
+	return WP_Pluggable_Deprecated_Functions::wp_login( $username, $password, $deprecated );
 }
 else :
 	_deprecated_function( 'wp_login', '2.5.0', 'wp_signon()' );
