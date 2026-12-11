@@ -8,8 +8,9 @@
  * @subpackage Cache
  */
 
-/** WP_Object_Cache class */
-require_once ABSPATH . WPINC . '/class-wp-object-cache.php';
+require_once ABSPATH . WPINC . '/autoload.php';
+
+class_exists( 'WP_Object_Cache' );
 
 /**
  * Sets up Object Cache Global and assigns it.

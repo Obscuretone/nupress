@@ -1580,15 +1580,15 @@ function wp_load_translations_early() {
 
 	// Translation and localization.
 	require_once ABSPATH . WPINC . '/pomo/mo.php';
-	require_once ABSPATH . WPINC . '/l10n/class-wp-translation-controller.php';
-	require_once ABSPATH . WPINC . '/l10n/class-wp-translations.php';
-	require_once ABSPATH . WPINC . '/l10n/class-wp-translation-file.php';
-	require_once ABSPATH . WPINC . '/l10n/class-wp-translation-file-mo.php';
-	require_once ABSPATH . WPINC . '/l10n/class-wp-translation-file-php.php';
+	class_exists( 'WP_Translation_Controller' );
+	class_exists( 'WP_Translations' );
+	class_exists( 'WP_Translation_File' );
+	class_exists( 'WP_Translation_File_MO' );
+	class_exists( 'WP_Translation_File_PHP' );
 	require_once ABSPATH . WPINC . '/l10n.php';
-	require_once ABSPATH . WPINC . '/class-wp-textdomain-registry.php';
-	require_once ABSPATH . WPINC . '/class-wp-locale.php';
-	require_once ABSPATH . WPINC . '/class-wp-locale-switcher.php';
+	class_exists( 'WP_Textdomain_Registry' );
+	class_exists( 'WP_Locale' );
+	class_exists( 'WP_Locale_Switcher' );
 
 	// General libraries.
 	require_once ABSPATH . WPINC . '/plugin.php';

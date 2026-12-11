@@ -15,7 +15,7 @@ spl_autoload_register(
 
 		$file = $classmap[ strtolower( $class_name ) ] ?? null;
 		if ( null !== $file ) {
-			require_once ABSPATH . $file;
+			require_once dirname( __DIR__ ) . '/' . $file;
 		}
 	}
 );

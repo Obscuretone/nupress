@@ -21,9 +21,13 @@
  * @since 1.5.0
  */
 
+require_once __DIR__ . '/autoload.php';
+
+// Preserve class availability for callers that load the Plugin API on its own.
+class_exists( 'WP_Hook' );
+class_exists( 'WP_Filter_Sentinel' );
+
 // Initialize the filter globals.
-require __DIR__ . '/class-wp-hook.php';
-require __DIR__ . '/class-wp-filter-sentinel.php';
 
 /** @var WP_Hook[] $wp_filter */
 global $wp_filter;

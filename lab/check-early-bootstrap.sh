@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+image=$(sudo -n docker-compose images -q wordpress)
+sudo -n docker run --rm -i --network none -v "$PWD/wordpress:/core:ro" --entrypoint sh "$image" <<'SH'
+set -eu
+root=$(mktemp -d)
+ln -s /core/wp-includes "$root/wp-includes"
+ln -s /core/wp-admin "$root/wp-admin"
+export WPCMS_PREFLIGHT_ROOT="$root/"
+
+request='define( "ABSPATH", getenv( "WPCMS_PREFLIGHT_ROOT" ) );
+$_SERVER["HTTP_HOST"] = "wpcms.test";
+$_SERVER["SERVER_PROTOCOL"] = "HTTP/1.1";
+$_SERVER["REQUEST_METHOD"] = "GET";
+$_SERVER["SCRIPT_FILENAME"] = ABSPATH . "wp-admin/setup-config.php";
+$_SERVER["REQUEST_URI"] = "/wp-admin/setup-config.php";
+require "/core/wp-load.php";'
+
+status=0
+php -d display_errors=stderr -r "$request" > "$root/setup.html" 2> "$root/setup.err" || status=$?
+test "$status" -eq 0
+test ! -s "$root/setup.err"
+grep -q 'Create a Configuration File' "$root/setup.html"
+printf '%s\n' 'PASS missing configuration is reported by the setup entry point.'
+
+status=0
+php -n -d display_errors=stderr -r "$request" > "$root/mysql.html" 2> "$root/mysql.err" || status=$?
+test "$status" -eq 1
+test ! -s "$root/mysql.err"
+grep -q 'missing the MySQL extension' "$root/mysql.html"
+printf '%s\n' 'PASS missing mysqli produces the WordPress requirements page.'
+
+php -d display_errors=stderr -r '
+require "/core/wp-includes/plugin.php";
+add_filter( "lab_preflight", static function ( $value ) { return $value . "-filtered"; } );
+if ( "initial-filtered" !== apply_filters( "lab_preflight", "initial" ) ) { exit( 1 ); }
+'
+printf '%s\n' 'PASS standalone plugin hooks can register and apply a filter.'
+SH
