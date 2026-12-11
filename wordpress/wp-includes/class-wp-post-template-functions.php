@@ -585,7 +585,7 @@ class WP_Post_Template_Functions {
 			$classes[] = 'logged-in';
 		}
 
-		if ( WP_Admin_Bar_Functions::is_admin_bar_showing() ) {
+		if ( \is_admin_bar_showing() ) {
 			$classes[] = 'admin-bar';
 			$classes[] = 'no-customize-support';
 		}

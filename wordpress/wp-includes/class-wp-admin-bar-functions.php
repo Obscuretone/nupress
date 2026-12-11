@@ -7,10 +7,8 @@
 
 class WP_Admin_Bar_Functions {
 	/** @see _wp_admin_bar_init() */
-	public static function _wp_admin_bar_init() {
-		global $wp_admin_bar;
-
-		if ( ! WP_Admin_Bar_Functions::is_admin_bar_showing() ) {
+	public static function _wp_admin_bar_init( &$wp_admin_bar, &$show_admin_bar, &$pagenow ) {
+		if ( ! WP_Admin_Bar_Functions::is_admin_bar_showing( $show_admin_bar, $pagenow ) ) {
 			return false;
 		}
 
@@ -40,15 +38,14 @@ class WP_Admin_Bar_Functions {
 	}
 
 	/** @see wp_admin_bar_render() */
-	public static function wp_admin_bar_render() {
-		global $wp_admin_bar;
+	public static function wp_admin_bar_render( &$wp_admin_bar, &$show_admin_bar, &$pagenow ) {
 		static $rendered = false;
 
 		if ( $rendered ) {
 			return;
 		}
 
-		if ( ! WP_Admin_Bar_Functions::is_admin_bar_showing() || ! is_object( $wp_admin_bar ) ) {
+		if ( ! WP_Admin_Bar_Functions::is_admin_bar_showing( $show_admin_bar, $pagenow ) || ! is_object( $wp_admin_bar ) ) {
 			return;
 		}
 
@@ -439,9 +436,7 @@ class WP_Admin_Bar_Functions {
 	}
 
 	/** @see wp_admin_bar_edit_site_menu() */
-	public static function wp_admin_bar_edit_site_menu( $wp_admin_bar ) {
-		global $_wp_current_template_id;
-
+	public static function wp_admin_bar_edit_site_menu( &$_wp_current_template_id, $wp_admin_bar ) {
 		// Don't show if a block theme is not activated.
 		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
 			return;
@@ -470,9 +465,7 @@ class WP_Admin_Bar_Functions {
 	}
 
 	/** @see wp_admin_bar_customize_menu() */
-	public static function wp_admin_bar_customize_menu( $wp_admin_bar ) {
-		global $wp_customize;
-
+	public static function wp_admin_bar_customize_menu( &$wp_customize, &$request_server, $wp_admin_bar ) {
 		// Don't show if a block theme is activated and no plugins use the customizer.
 		if ( WP_Theme_Functions::wp_is_block_theme() && ! WP_Plugin_Functions::has_action( 'customize_register' ) ) {
 			return;
@@ -490,7 +483,7 @@ class WP_Admin_Bar_Functions {
 			return;
 		}
 
-		$current_url = ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+		$current_url = ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'];
 		if ( WP_Theme_Functions::is_customize_preview() && $wp_customize->changeset_uuid() ) {
 			$current_url = WP_Functions_Functions::remove_query_arg( 'customize_changeset_uuid', $current_url );
 		}
@@ -756,9 +749,7 @@ class WP_Admin_Bar_Functions {
 	}
 
 	/** @see wp_admin_bar_edit_menu() */
-	public static function wp_admin_bar_edit_menu( $wp_admin_bar ) {
-		global $tag, $wp_the_query, $user_id, $post_id;
-
+	public static function wp_admin_bar_edit_menu( &$tag, &$wp_the_query, &$user_id, &$post_id, $wp_admin_bar ) {
 		if ( WP_Load_Functions::is_admin() ) {
 			$current_screen   = \get_current_screen();
 			$post             = WP_Post_Functions::get_post();
@@ -890,7 +881,7 @@ class WP_Admin_Bar_Functions {
 	}
 
 	/** @see wp_admin_bar_command_palette_menu() */
-	public static function wp_admin_bar_command_palette_menu( WP_Admin_Bar $wp_admin_bar ): void {
+	public static function wp_admin_bar_command_palette_menu( &$request_server, WP_Admin_Bar $wp_admin_bar ): void {
 		if ( ! WP_Load_Functions::is_admin() || ! WP_Functions_Wp_Scripts_Functions::wp_script_is( 'wp-core-commands', 'enqueued' ) ) {
 			return;
 		}
@@ -900,7 +891,7 @@ class WP_Admin_Bar_Functions {
 			'default' => _x( 'Ctrl+K', 'keyboard shortcut to open the command palette' ),
 		);
 		$apple_pattern   = 'Macintosh|Mac OS X|Mac_PowerPC';
-		$is_apple_os     = (bool) preg_match( "/{$apple_pattern}/i", $_SERVER['HTTP_USER_AGENT'] ?? '' );
+		$is_apple_os     = (bool) preg_match( "/{$apple_pattern}/i", $request_server['HTTP_USER_AGENT'] ?? '' );
 		$shortcut_label  = $is_apple_os ? $shortcut_labels['appleOS'] : $shortcut_labels['default'];
 		$title           = sprintf(
 			'<span class="ab-label"><kbd>%s</kbd><span class="screen-reader-text"> %s</span></span>',
@@ -1275,15 +1266,12 @@ class WP_Admin_Bar_Functions {
 	}
 
 	/** @see show_admin_bar() */
-	public static function show_admin_bar( $show ) {
-		global $show_admin_bar;
+	public static function show_admin_bar( &$show_admin_bar, $show ) {
 		$show_admin_bar = (bool) $show;
 	}
 
 	/** @see is_admin_bar_showing() */
-	public static function is_admin_bar_showing() {
-		global $show_admin_bar, $pagenow;
-
+	public static function is_admin_bar_showing( &$show_admin_bar, &$pagenow ) {
 		// For all these types of requests, we never want an admin bar.
 		if ( defined( 'XMLRPC_REQUEST' ) || defined( 'DOING_AJAX' ) || defined( 'IFRAME_REQUEST' ) || WP_Load_Functions::wp_is_json_request() ) {
 			return false;
@@ -1355,7 +1343,9 @@ class WP_Admin_Bar_Functions {
 		 * @return bool Whether the admin bar was successfully initialized.
 		 */
 		function _wp_admin_bar_init() {
-			return WP_Admin_Bar_Functions::_wp_admin_bar_init();
+			global $wp_admin_bar, $show_admin_bar, $pagenow;
+
+			return WP_Admin_Bar_Functions::_wp_admin_bar_init( $wp_admin_bar, $show_admin_bar, $pagenow );
 		}
 
 		/**
@@ -1377,7 +1367,9 @@ class WP_Admin_Bar_Functions {
 		 * @global WP_Admin_Bar $wp_admin_bar
 		 */
 		function wp_admin_bar_render() {
-			return WP_Admin_Bar_Functions::wp_admin_bar_render();
+			global $wp_admin_bar, $show_admin_bar, $pagenow;
+
+			return WP_Admin_Bar_Functions::wp_admin_bar_render( $wp_admin_bar, $show_admin_bar, $pagenow );
 		}
 
 		/**
@@ -1464,7 +1456,9 @@ class WP_Admin_Bar_Functions {
 		 * @param WP_Admin_Bar $wp_admin_bar The WP_Admin_Bar instance.
 		 */
 		function wp_admin_bar_edit_site_menu( $wp_admin_bar ) {
-			return WP_Admin_Bar_Functions::wp_admin_bar_edit_site_menu( $wp_admin_bar );
+			global $_wp_current_template_id;
+
+			return WP_Admin_Bar_Functions::wp_admin_bar_edit_site_menu( $_wp_current_template_id, $wp_admin_bar );
 		}
 
 		/**
@@ -1477,7 +1471,9 @@ class WP_Admin_Bar_Functions {
 		 * @param WP_Admin_Bar $wp_admin_bar The WP_Admin_Bar instance.
 		 */
 		function wp_admin_bar_customize_menu( $wp_admin_bar ) {
-			return WP_Admin_Bar_Functions::wp_admin_bar_customize_menu( $wp_admin_bar );
+			global $wp_customize;
+
+			return WP_Admin_Bar_Functions::wp_admin_bar_customize_menu( $wp_customize, $_SERVER, $wp_admin_bar );
 		}
 
 		/**
@@ -1517,7 +1513,9 @@ class WP_Admin_Bar_Functions {
 		 * @param WP_Admin_Bar $wp_admin_bar The WP_Admin_Bar instance.
 		 */
 		function wp_admin_bar_edit_menu( $wp_admin_bar ) {
-			return WP_Admin_Bar_Functions::wp_admin_bar_edit_menu( $wp_admin_bar );
+			global $tag, $wp_the_query, $user_id, $post_id;
+
+			return WP_Admin_Bar_Functions::wp_admin_bar_edit_menu( $tag, $wp_the_query, $user_id, $post_id, $wp_admin_bar );
 		}
 
 		/**
@@ -1531,7 +1529,7 @@ class WP_Admin_Bar_Functions {
 		 * @param WP_Admin_Bar $wp_admin_bar The WP_Admin_Bar instance.
 		 */
 		function wp_admin_bar_command_palette_menu( WP_Admin_Bar $wp_admin_bar ): void {
-			WP_Admin_Bar_Functions::wp_admin_bar_command_palette_menu( $wp_admin_bar );
+			WP_Admin_Bar_Functions::wp_admin_bar_command_palette_menu( $_SERVER, $wp_admin_bar );
 		}
 
 		/**
@@ -1643,7 +1641,9 @@ class WP_Admin_Bar_Functions {
 		 * @param bool $show Whether to allow the admin bar to show.
 		 */
 		function show_admin_bar( $show ) {
-			return WP_Admin_Bar_Functions::show_admin_bar( $show );
+			global $show_admin_bar;
+
+			return WP_Admin_Bar_Functions::show_admin_bar( $show_admin_bar, $show );
 		}
 
 		/**
@@ -1661,7 +1661,9 @@ class WP_Admin_Bar_Functions {
 		 * @return bool Whether the admin bar should be showing.
 		 */
 		function is_admin_bar_showing() {
-			return WP_Admin_Bar_Functions::is_admin_bar_showing();
+			global $show_admin_bar, $pagenow;
+
+			return WP_Admin_Bar_Functions::is_admin_bar_showing( $show_admin_bar, $pagenow );
 		}
 
 		/**

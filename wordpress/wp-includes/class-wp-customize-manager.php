@@ -568,7 +568,7 @@ final class WP_Customize_Manager {
 
 		// Hide the admin bar if we're embedded in the customizer iframe.
 		if ( $this->messenger_channel ) {
-			WP_Admin_Bar_Functions::show_admin_bar( false );
+			\show_admin_bar( false );
 		}
 
 		if ( $this->is_theme_active() ) {

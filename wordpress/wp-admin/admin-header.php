@@ -212,7 +212,7 @@ if ( ! WP_Option_Functions::get_user_setting( 'unfold' ) ) {
 	$admin_body_class .= ' auto-fold';
 }
 
-if ( WP_Admin_Bar_Functions::is_admin_bar_showing() ) {
+if ( \is_admin_bar_showing() ) {
 	$admin_body_class .= ' admin-bar';
 }
 

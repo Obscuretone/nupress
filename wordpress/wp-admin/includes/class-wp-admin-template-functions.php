@@ -2017,7 +2017,7 @@ class WP_Admin_Template_Functions {
 	public static function iframe_header( $title = '', $deprecated = false ) {
 		global $hook_suffix, $admin_body_class, $body_id, $wp_locale;
 
-		WP_Admin_Bar_Functions::show_admin_bar( false );
+		\show_admin_bar( false );
 
 		$admin_body_class = preg_replace( '/[^a-z0-9_-]+/i', '-', $hook_suffix );
 
@@ -2162,7 +2162,7 @@ class WP_Admin_Template_Functions {
 	public static function _wp_admin_html_begin() {
 		global $is_IE;
 
-		$admin_html_class = ( WP_Admin_Bar_Functions::is_admin_bar_showing() ) ? 'wp-toolbar' : '';
+		$admin_html_class = ( \is_admin_bar_showing() ) ? 'wp-toolbar' : '';
 
 		if ( $is_IE ) {
 			header( 'X-UA-Compatible: IE=edge' );
