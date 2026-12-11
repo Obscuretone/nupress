@@ -735,9 +735,9 @@ final class WP_Post_Type {
 
 		if ( false !== $this->rewrite && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
 			if ( $this->hierarchical ) {
-				WP_Rewrite_Functions::add_rewrite_tag( "%$this->name%", '(.+?)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&pagename=" );
+				\add_rewrite_tag( "%$this->name%", '(.+?)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&pagename=" );
 			} else {
-				WP_Rewrite_Functions::add_rewrite_tag( "%$this->name%", '([^/]+)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&name=" );
+				\add_rewrite_tag( "%$this->name%", '([^/]+)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&name=" );
 			}
 
 			if ( $this->has_archive ) {
@@ -748,20 +748,20 @@ final class WP_Post_Type {
 					$archive_slug = $wp_rewrite->root . $archive_slug;
 				}
 
-				WP_Rewrite_Functions::add_rewrite_rule( "{$archive_slug}/?$", "index.php?post_type=$this->name", 'top' );
+				\add_rewrite_rule( "{$archive_slug}/?$", "index.php?post_type=$this->name", 'top' );
 				if ( $this->rewrite['feeds'] && $wp_rewrite->feeds ) {
 					$feeds = '(' . trim( implode( '|', $wp_rewrite->feeds ) ) . ')';
-					WP_Rewrite_Functions::add_rewrite_rule( "{$archive_slug}/feed/$feeds/?$", "index.php?post_type=$this->name" . '&feed=$matches[1]', 'top' );
-					WP_Rewrite_Functions::add_rewrite_rule( "{$archive_slug}/$feeds/?$", "index.php?post_type=$this->name" . '&feed=$matches[1]', 'top' );
+					\add_rewrite_rule( "{$archive_slug}/feed/$feeds/?$", "index.php?post_type=$this->name" . '&feed=$matches[1]', 'top' );
+					\add_rewrite_rule( "{$archive_slug}/$feeds/?$", "index.php?post_type=$this->name" . '&feed=$matches[1]', 'top' );
 				}
 				if ( $this->rewrite['pages'] ) {
-					WP_Rewrite_Functions::add_rewrite_rule( "{$archive_slug}/{$wp_rewrite->pagination_base}/([0-9]{1,})/?$", "index.php?post_type=$this->name" . '&paged=$matches[1]', 'top' );
+					\add_rewrite_rule( "{$archive_slug}/{$wp_rewrite->pagination_base}/([0-9]{1,})/?$", "index.php?post_type=$this->name" . '&paged=$matches[1]', 'top' );
 				}
 			}
 
 			$permastruct_args         = $this->rewrite;
 			$permastruct_args['feed'] = $permastruct_args['feeds'];
-			WP_Rewrite_Functions::add_permastruct( $this->name, "{$this->rewrite['slug']}/%$this->name%", $permastruct_args );
+			\add_permastruct( $this->name, "{$this->rewrite['slug']}/%$this->name%", $permastruct_args );
 		}
 	}
 
@@ -829,8 +829,8 @@ final class WP_Post_Type {
 
 		// Remove any rewrite rules, permastructs, and rules.
 		if ( false !== $this->rewrite ) {
-			WP_Rewrite_Functions::remove_rewrite_tag( "%$this->name%" );
-			WP_Rewrite_Functions::remove_permastruct( $this->name );
+			\remove_rewrite_tag( "%$this->name%" );
+			\remove_permastruct( $this->name );
 			foreach ( $wp_rewrite->extra_rules_top as $regex => $query ) {
 				if ( str_contains( $query, "index.php?post_type=$this->name" ) ) {
 					unset( $wp_rewrite->extra_rules_top[ $regex ] );

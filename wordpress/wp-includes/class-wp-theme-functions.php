@@ -2086,7 +2086,7 @@ class WP_Theme_Functions {
 				do_action( 'after_switch_theme', $stylesheet, $old_theme );
 			}
 
-			WP_Rewrite_Functions::flush_rewrite_rules();
+			\flush_rewrite_rules();
 
 			WP_Option_Functions::update_option( 'theme_switched', false );
 		}

@@ -274,7 +274,7 @@ Any changes to the directives between these markers will be overwritten.'
 		if ( WP_Load_Functions::is_multisite() && WP_MS_Blogs_Functions::ms_is_switched() ) {
 			WP_Option_Functions::delete_option( 'rewrite_rules' );
 		} else {
-			WP_Rewrite_Functions::flush_rewrite_rules();
+			\flush_rewrite_rules();
 		}
 	}
 

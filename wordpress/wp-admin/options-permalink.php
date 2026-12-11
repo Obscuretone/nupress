@@ -224,7 +224,7 @@ if ( $structure_updated ) {
 	exit;
 }
 
-WP_Rewrite_Functions::flush_rewrite_rules();
+\flush_rewrite_rules();
 
 require_once ABSPATH . 'wp-admin/admin-header.php';
 ?>

@@ -3820,7 +3820,7 @@ class WP_Post_Functions {
 			return true;
 		}
 
-		$id = WP_Rewrite_Functions::url_to_postid( $url );
+		$id = \url_to_postid( $url );
 		if ( $id ) {
 			$post = WP_Post_Functions::get_post( $id );
 			if ( 'attachment' === $post->post_type ) {

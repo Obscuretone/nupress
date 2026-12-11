@@ -2818,7 +2818,7 @@ class WP_Admin_Upgrade_Functions {
 
 		WP_Admin_Upgrade_Functions::wp_install_maybe_enable_pretty_permalinks();
 
-		WP_Rewrite_Functions::flush_rewrite_rules();
+		\flush_rewrite_rules();
 
 		wp_new_blog_notification( $blog_title, $guessurl, $user_id, ( $email_password ? $user_password : __( 'The password you chose during installation.' ) ) );
 

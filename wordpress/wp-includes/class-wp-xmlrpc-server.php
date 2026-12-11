@@ -4100,7 +4100,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		if ( is_numeric( $post ) ) {
 			$post_id = WP_Load_Functions::absint( $post );
 		} else {
-			$post_id = WP_Rewrite_Functions::url_to_postid( $post );
+			$post_id = \url_to_postid( $post );
 		}
 
 		if ( ! $post_id ) {
@@ -7160,7 +7160,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		 * If so, then let's use it and drop the old code.
 		 */
 		$urltest = parse_url( $pagelinkedto );
-		$post_id = WP_Rewrite_Functions::url_to_postid( $pagelinkedto );
+		$post_id = \url_to_postid( $pagelinkedto );
 
 		if ( $post_id ) {
 			// $way
@@ -7202,7 +7202,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->pingback_error( 33, __( 'The specified target URL cannot be used as a target. It either does not exist, or it is not a pingback-enabled resource.' ) );
 		}
 
-		if ( WP_Rewrite_Functions::url_to_postid( $pagelinkedfrom ) === $post_id ) {
+		if ( \url_to_postid( $pagelinkedfrom ) === $post_id ) {
 			return $this->pingback_error( 0, __( 'The source URL and the target URL cannot both point to the same resource.' ) );
 		}
 
@@ -7387,7 +7387,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$url = $this->escape( $url );
 
-		$post_id = WP_Rewrite_Functions::url_to_postid( $url );
+		$post_id = \url_to_postid( $url );
 		if ( ! $post_id ) {
 			// We aren't sure that the resource is available and/or pingback enabled.
 			return $this->pingback_error( 33, __( 'The specified target URL cannot be used as a target. It either does not exist, or it is not a pingback-enabled resource.' ) );

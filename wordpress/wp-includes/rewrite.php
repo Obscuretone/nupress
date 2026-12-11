@@ -138,7 +138,9 @@ define( 'EP_ALL', EP_PERMALINK | EP_ATTACHMENT | EP_ROOT | EP_COMMENTS | EP_SEAR
  *                            or 'bottom'. Default 'bottom'.
  */
 function add_rewrite_rule( $regex, $query, $after = 'bottom' ) {
-	return WP_Rewrite_Functions::add_rewrite_rule( $regex, $query, $after );
+	global $wp_rewrite;
+
+	return WP_Rewrite_Functions::add_rewrite_rule( $wp_rewrite, $regex, $query, $after );
 }
 
 /**
@@ -158,7 +160,9 @@ function add_rewrite_rule( $regex, $query, $after = 'bottom' ) {
  * @param string $query Optional. String to append to the rewritten query. Must end in '='. Default empty.
  */
 function add_rewrite_tag( $tag, $regex, $query = '' ) {
-	return WP_Rewrite_Functions::add_rewrite_tag( $tag, $regex, $query );
+	global $wp_rewrite, $wp;
+
+	return WP_Rewrite_Functions::add_rewrite_tag( $wp_rewrite, $wp, $tag, $regex, $query );
 }
 
 /**
@@ -171,7 +175,9 @@ function add_rewrite_tag( $tag, $regex, $query = '' ) {
  * @param string $tag Name of the rewrite tag.
  */
 function remove_rewrite_tag( $tag ) {
-	return WP_Rewrite_Functions::remove_rewrite_tag( $tag );
+	global $wp_rewrite;
+
+	return WP_Rewrite_Functions::remove_rewrite_tag( $wp_rewrite, $tag );
 }
 
 /**
@@ -188,7 +194,9 @@ function remove_rewrite_tag( $tag ) {
  *                       see WP_Rewrite::add_permastruct() for full details. Default empty array.
  */
 function add_permastruct( $name, $struct, $args = array() ) {
-	return WP_Rewrite_Functions::add_permastruct( ...func_get_args() );
+	global $wp_rewrite;
+
+	return WP_Rewrite_Functions::add_permastruct( $wp_rewrite, ...func_get_args() );
 }
 
 /**
@@ -205,7 +213,9 @@ function add_permastruct( $name, $struct, $args = array() ) {
  * @param string $name Name for permalink structure.
  */
 function remove_permastruct( $name ) {
-	return WP_Rewrite_Functions::remove_permastruct( $name );
+	global $wp_rewrite;
+
+	return WP_Rewrite_Functions::remove_permastruct( $wp_rewrite, $name );
 }
 
 /**
@@ -224,7 +234,9 @@ function remove_permastruct( $name ) {
  * @phpstan-return non-falsy-string
  */
 function add_feed( $feedname, $callback ) {
-	return WP_Rewrite_Functions::add_feed( $feedname, $callback );
+	global $wp_rewrite;
+
+	return WP_Rewrite_Functions::add_feed( $wp_rewrite, $feedname, $callback );
 }
 
 /**
@@ -238,7 +250,9 @@ function add_feed( $feedname, $callback ) {
  *                   rewrite_rules option (soft flush). Default is true (hard).
  */
 function flush_rewrite_rules( $hard = true ) {
-	return WP_Rewrite_Functions::flush_rewrite_rules( $hard );
+	global $wp_rewrite;
+
+	return WP_Rewrite_Functions::flush_rewrite_rules( $wp_rewrite, $hard );
 }
 
 /**
@@ -310,7 +324,9 @@ function wp_flush_rewrite_rules_on_site_language_change(): void {
  *                               for this endpoint. Defaults to the value of `$name`.
  */
 function add_rewrite_endpoint( $name, $places, $query_var = true ) {
-	return WP_Rewrite_Functions::add_rewrite_endpoint( $name, $places, $query_var );
+	global $wp_rewrite;
+
+	return WP_Rewrite_Functions::add_rewrite_endpoint( $wp_rewrite, $name, $places, $query_var );
 }
 
 /**
@@ -368,5 +384,7 @@ function wp_resolve_numeric_slug_conflicts( $query_vars = array() ) {
  * @return int Post ID, or 0 on failure.
  */
 function url_to_postid( $url ) {
-	return WP_Rewrite_Functions::url_to_postid( $url );
+	global $wp_rewrite, $wp;
+
+	return WP_Rewrite_Functions::url_to_postid( $wp_rewrite, $wp, $url );
 }

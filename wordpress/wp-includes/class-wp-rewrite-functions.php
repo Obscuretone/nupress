@@ -7,20 +7,16 @@
 
 class WP_Rewrite_Functions {
 	/** @see add_rewrite_rule() */
-	public static function add_rewrite_rule( $regex, $query, $after = 'bottom' ) {
-		global $wp_rewrite;
-
+	public static function add_rewrite_rule( &$wp_rewrite, $regex, $query, $after = 'bottom' ) {
 		$wp_rewrite->add_rule( $regex, $query, $after );
 	}
 
 	/** @see add_rewrite_tag() */
-	public static function add_rewrite_tag( $tag, $regex, $query = '' ) {
+	public static function add_rewrite_tag( &$wp_rewrite, &$wp, $tag, $regex, $query = '' ) {
 		// Validate the tag's name.
 		if ( strlen( $tag ) < 3 || '%' !== $tag[0] || '%' !== $tag[ strlen( $tag ) - 1 ] ) {
 			return;
 		}
-
-		global $wp_rewrite, $wp;
 
 		if ( empty( $query ) ) {
 			$qv = trim( $tag, '%' );
@@ -32,22 +28,17 @@ class WP_Rewrite_Functions {
 	}
 
 	/** @see remove_rewrite_tag() */
-	public static function remove_rewrite_tag( $tag ) {
-		global $wp_rewrite;
+	public static function remove_rewrite_tag( &$wp_rewrite, $tag ) {
 		$wp_rewrite->remove_rewrite_tag( $tag );
 	}
 
 	/** @see remove_permastruct() */
-	public static function remove_permastruct( $name ) {
-		global $wp_rewrite;
-
+	public static function remove_permastruct( &$wp_rewrite, $name ) {
 		$wp_rewrite->remove_permastruct( $name );
 	}
 
 	/** @see add_feed() */
-	public static function add_feed( $feedname, $callback ) {
-		global $wp_rewrite;
-
+	public static function add_feed( &$wp_rewrite, $feedname, $callback ) {
 		if ( ! in_array( $feedname, $wp_rewrite->feeds, true ) ) {
 			$wp_rewrite->feeds[] = $feedname;
 		}
@@ -63,17 +54,14 @@ class WP_Rewrite_Functions {
 	}
 
 	/** @see flush_rewrite_rules() */
-	public static function flush_rewrite_rules( $hard = true ) {
-		global $wp_rewrite;
-
+	public static function flush_rewrite_rules( &$wp_rewrite, $hard = true ) {
 		if ( is_callable( array( $wp_rewrite, 'flush_rules' ) ) ) {
 			$wp_rewrite->flush_rules( $hard );
 		}
 	}
 
 	/** @see add_rewrite_endpoint() */
-	public static function add_rewrite_endpoint( $name, $places, $query_var = true ) {
-		global $wp_rewrite;
+	public static function add_rewrite_endpoint( &$wp_rewrite, $name, $places, $query_var = true ) {
 		$wp_rewrite->add_endpoint( $name, $places, $query_var );
 	}
 
@@ -184,9 +172,7 @@ class WP_Rewrite_Functions {
 	}
 
 	/** @see url_to_postid() */
-	public static function url_to_postid( $url ) {
-		global $wp_rewrite;
-
+	public static function url_to_postid( &$wp_rewrite, &$wp_dependency_wp, $url ) {
 		/**
 		 * Filters the URL to derive the post ID from.
 		 *
@@ -329,7 +315,7 @@ class WP_Rewrite_Functions {
 				$query = addslashes( WP_MatchesMapRegex::apply( $query, $matches ) );
 
 				// Filter out non-public query vars.
-				global $wp;
+				$wp =& $wp_dependency_wp;
 				parse_str( $query, $query_vars );
 				$query = array();
 				foreach ( (array) $query_vars as $key => $value ) {
@@ -358,16 +344,14 @@ class WP_Rewrite_Functions {
 	}
 
 	/** @see add_permastruct() */
-	public static function add_permastruct( $name, $struct, $args = array() ) {
-		global $wp_rewrite;
-
+	public static function add_permastruct( &$wp_rewrite, $name, $struct, $args = array() ) {
 		// Back-compat for the old parameters: $with_front and $ep_mask.
 		if ( ! is_array( $args ) ) {
 			$args = array( 'with_front' => $args );
 		}
 
-		if ( func_num_args() === 4 ) {
-			$args['ep_mask'] = func_get_arg( 3 );
+		if ( ( func_num_args() - 1 ) === 4 ) {
+			$args['ep_mask'] = func_get_arg( 4 );
 		}
 
 		$wp_rewrite->add_permastruct( $name, $struct, $args );

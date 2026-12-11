@@ -37,10 +37,10 @@ class WP_REST_Api_Functions {
 	public static function rest_api_register_rewrites() {
 		global $wp_rewrite;
 
-		WP_Rewrite_Functions::add_rewrite_rule( '^' . WP_REST_Api_Functions::rest_get_url_prefix() . '/?$', 'index.php?rest_route=/', 'top' );
-		WP_Rewrite_Functions::add_rewrite_rule( '^' . WP_REST_Api_Functions::rest_get_url_prefix() . '/(.*)?', 'index.php?rest_route=/$matches[1]', 'top' );
-		WP_Rewrite_Functions::add_rewrite_rule( '^' . $wp_rewrite->index . '/' . WP_REST_Api_Functions::rest_get_url_prefix() . '/?$', 'index.php?rest_route=/', 'top' );
-		WP_Rewrite_Functions::add_rewrite_rule( '^' . $wp_rewrite->index . '/' . WP_REST_Api_Functions::rest_get_url_prefix() . '/(.*)?', 'index.php?rest_route=/$matches[1]', 'top' );
+		\add_rewrite_rule( '^' . WP_REST_Api_Functions::rest_get_url_prefix() . '/?$', 'index.php?rest_route=/', 'top' );
+		\add_rewrite_rule( '^' . WP_REST_Api_Functions::rest_get_url_prefix() . '/(.*)?', 'index.php?rest_route=/$matches[1]', 'top' );
+		\add_rewrite_rule( '^' . $wp_rewrite->index . '/' . WP_REST_Api_Functions::rest_get_url_prefix() . '/?$', 'index.php?rest_route=/', 'top' );
+		\add_rewrite_rule( '^' . $wp_rewrite->index . '/' . WP_REST_Api_Functions::rest_get_url_prefix() . '/(.*)?', 'index.php?rest_route=/$matches[1]', 'top' );
 	}
 
 	/** @see rest_api_default_filters() */

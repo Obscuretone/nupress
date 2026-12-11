@@ -38,7 +38,7 @@ WP_Functions_Functions::nocache_headers();
 
 if ( WP_Option_Functions::get_option( 'db_upgraded' ) ) {
 
-	WP_Rewrite_Functions::flush_rewrite_rules();
+	\flush_rewrite_rules();
 	WP_Option_Functions::update_option( 'db_upgraded', false, true );
 
 	/**
@@ -375,7 +375,7 @@ if ( isset( $plugin_page ) ) {
 	require_once ABSPATH . 'wp-admin/admin-footer.php';
 
 	// Make sure rules are flushed.
-	WP_Rewrite_Functions::flush_rewrite_rules( false );
+	\flush_rewrite_rules( false );
 
 	exit;
 } else {

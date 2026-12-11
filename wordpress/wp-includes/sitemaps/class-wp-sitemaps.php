@@ -140,19 +140,19 @@ class WP_Sitemaps {
 	 */
 	public function register_rewrites() {
 		// Add rewrite tags.
-		WP_Rewrite_Functions::add_rewrite_tag( '%sitemap%', '([^?]+)' );
-		WP_Rewrite_Functions::add_rewrite_tag( '%sitemap-subtype%', '([^?]+)' );
+		\add_rewrite_tag( '%sitemap%', '([^?]+)' );
+		\add_rewrite_tag( '%sitemap-subtype%', '([^?]+)' );
 
 		// Register index route.
-		WP_Rewrite_Functions::add_rewrite_rule( '^wp-sitemap\.xml$', 'index.php?sitemap=index', 'top' );
+		\add_rewrite_rule( '^wp-sitemap\.xml$', 'index.php?sitemap=index', 'top' );
 
 		// Register routes for providers.
-		WP_Rewrite_Functions::add_rewrite_rule(
+		\add_rewrite_rule(
 			'^wp-sitemap-([a-z]+?)-([a-z\d_-]+?)-(\d+?)\.xml$',
 			'index.php?sitemap=$matches[1]&sitemap-subtype=$matches[2]&paged=$matches[3]',
 			'top'
 		);
-		WP_Rewrite_Functions::add_rewrite_rule(
+		\add_rewrite_rule(
 			'^wp-sitemap-([a-z]+?)-(\d+?)\.xml$',
 			'index.php?sitemap=$matches[1]&paged=$matches[2]',
 			'top'

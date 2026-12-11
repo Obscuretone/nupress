@@ -1031,7 +1031,7 @@ CREATE TABLE $wpdb->signups (
 				$wp_rewrite->set_permalink_structure( '/blog/%year%/%monthnum%/%day%/%postname%/' );
 			}
 
-			WP_Rewrite_Functions::flush_rewrite_rules();
+			\flush_rewrite_rules();
 
 			/**
 			 * Fires after a network is created when converting a single site to multisite.

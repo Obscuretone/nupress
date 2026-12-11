@@ -509,8 +509,8 @@ final class WP_Taxonomy {
 				$tag = '([^/]+)';
 			}
 
-			WP_Rewrite_Functions::add_rewrite_tag( "%$this->name%", $tag, $this->query_var ? "{$this->query_var}=" : "taxonomy=$this->name&term=" );
-			WP_Rewrite_Functions::add_permastruct( $this->name, "{$this->rewrite['slug']}/%$this->name%", $this->rewrite );
+			\add_rewrite_tag( "%$this->name%", $tag, $this->query_var ? "{$this->query_var}=" : "taxonomy=$this->name&term=" );
+			\add_permastruct( $this->name, "{$this->rewrite['slug']}/%$this->name%", $this->rewrite );
 		}
 	}
 
@@ -532,8 +532,8 @@ final class WP_Taxonomy {
 
 		// Remove rewrite tags and permastructs.
 		if ( false !== $this->rewrite ) {
-			WP_Rewrite_Functions::remove_rewrite_tag( "%$this->name%" );
-			WP_Rewrite_Functions::remove_permastruct( $this->name );
+			\remove_rewrite_tag( "%$this->name%" );
+			\remove_permastruct( $this->name );
 		}
 	}
 

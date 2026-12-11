@@ -1075,7 +1075,7 @@ class WP_Query_Functions {
 					|| ( 'post' === $page->post_type && $wp_rewrite->post_permalinks_share_random_base() )
 				)
 			) {
-				WP_Rewrite_Functions::flush_rewrite_rules( false );
+				\flush_rewrite_rules( false );
 				return;
 			}
 		}

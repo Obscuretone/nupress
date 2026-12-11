@@ -462,7 +462,7 @@ class WP_Embed_Functions {
 			}
 		}
 
-		$post_id = WP_Rewrite_Functions::url_to_postid( $url );
+		$post_id = \url_to_postid( $url );
 
 		/** This filter is documented in wp-includes/class-wp-oembed-controller.php */
 		$post_id = apply_filters( 'oembed_request_post_id', $post_id, $url );

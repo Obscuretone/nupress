@@ -142,7 +142,7 @@ class WP_Comment_Functions {
 				 */
 
 				// url_to_postid() compares hostnames, so it returns 0 for any URL that only appears to be local.
-				$source_id = WP_Rewrite_Functions::url_to_postid( WP_Formatting_Functions::wp_unslash( $url ) );
+				$source_id = \url_to_postid( WP_Formatting_Functions::wp_unslash( $url ) );
 
 				// Approve pingbacks reporting a link that someone who can already publish here created.
 				$approve_pingback = $source_id > 0 && 'publish' === WP_Post_Functions::get_post_status( $source_id );
@@ -3539,7 +3539,7 @@ class WP_Comment_Functions {
 		 */
 		foreach ( (array) $post_links_temp as $link_test ) {
 			// If we haven't pung it already and it isn't a link to itself.
-			if ( ! in_array( $link_test, $pung, true ) && ( WP_Rewrite_Functions::url_to_postid( $link_test ) !== $post->ID )
+			if ( ! in_array( $link_test, $pung, true ) && ( \url_to_postid( $link_test ) !== $post->ID )
 				// Also, let's never ping local attachments.
 				&& ! WP_Post_Functions::is_local_attachment( $link_test )
 			) {

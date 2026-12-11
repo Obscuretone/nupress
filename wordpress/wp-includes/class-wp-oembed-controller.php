@@ -117,7 +117,7 @@ final class WP_oEmbed_Controller {
 	 * @return array|WP_Error oEmbed response data or WP_Error on failure.
 	 */
 	public function get_item( $request ) {
-		$post_id = WP_Rewrite_Functions::url_to_postid( $request['url'] );
+		$post_id = \url_to_postid( $request['url'] );
 
 		/**
 		 * Filters the determined post ID.
