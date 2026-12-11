@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 import json
+from http.cookiejar import CookieJar
+from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.parse import urlencode
+from urllib.request import HTTPCookieProcessor, build_opener, urlopen
 
 
 BASE_URL = 'http://127.0.0.1:8789'
@@ -38,3 +41,19 @@ print('PASS the home page carries the noindex directive')
 
 get('/?p=2147483647', 404)
 print('PASS an unknown post returns 404')
+
+password_file = Path(__file__).resolve().parents[1] / '.lab-secrets' / 'admin-password'
+client = build_opener(HTTPCookieProcessor(CookieJar()))
+with client.open(BASE_URL + '/wp-login.php', timeout=10) as response:
+    assert response.status == 200
+
+login_form = urlencode({
+    'log': 'lab-admin',
+    'pwd': password_file.read_text().strip(),
+    'testcookie': '1',
+    'redirect_to': BASE_URL + '/wp-admin/',
+}).encode()
+with client.open(BASE_URL + '/wp-login.php', data=login_form, timeout=10) as response:
+    assert response.url == BASE_URL + '/wp-admin/', response.url
+    assert 'id="wpadminbar"' in response.read().decode('utf-8')
+print('PASS the lab admin can sign in and load the dashboard')
