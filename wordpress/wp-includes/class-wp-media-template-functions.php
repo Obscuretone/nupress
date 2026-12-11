@@ -138,7 +138,7 @@ class WP_Media_Template_Functions {
 	}
 
 	/** @see wp_print_media_templates() */
-	public static function wp_print_media_templates() {
+	public static function wp_print_media_templates( &$request_get ) {
 		$class = 'media-modal wp-core-ui';
 
 		$alt_text_description = sprintf(
@@ -360,7 +360,7 @@ class WP_Media_Template_Functions {
 	<script type="text/html" id="tmpl-attachment-details-two-column">
 		<div class="attachment-media-view {{ data.orientation }}">
 			<?php
-				if ( isset( $_GET['error'] ) && 'deprecated' === $_GET['error'] ) {
+				if ( isset( $request_get['error'] ) && 'deprecated' === $request_get['error'] ) {
 					WP_Functions_Functions::wp_admin_notice(
 						__( 'The Edit Media screen is deprecated as of WordPress 6.3. Please use the Media Library instead.' ),
 						array(
@@ -1613,7 +1613,7 @@ class WP_Media_Template_Functions {
 		 * @since 3.5.0
 		 */
 		function wp_print_media_templates() {
-			return WP_Media_Template_Functions::wp_print_media_templates();
+			return WP_Media_Template_Functions::wp_print_media_templates( $_GET );
 		}
 	}
 }
