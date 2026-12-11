@@ -15,13 +15,22 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_registered_widgets', 'wp_widget_factory' ) );
+	}
+
 
 	/**
 	 * Constructor.
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'widget-types';
 	}
@@ -231,7 +240,8 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 * @return array Array of widgets.
 	 */
 	protected function get_widgets() {
-		global $wp_widget_factory, $wp_registered_widgets;
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 
 		$widgets = array();
 
@@ -463,7 +473,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function encode_form_data( $request ) {
-		global $wp_widget_factory;
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
 
 		$id            = $request['id'];
 		$widget_object = $wp_widget_factory->get_widget_object( $id );

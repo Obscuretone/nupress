@@ -167,7 +167,7 @@ class WP_REST_Api_Functions {
 		$controller->register_routes();
 
 		// Widget Types.
-		$controller = new WP_REST_Widget_Types_Controller();
+		$controller = new WP_REST_Widget_Types_Controller( _wp_compose_instance_dependencies( array( 'wp_registered_widgets', 'wp_widget_factory' ) ) );
 		$controller->register_routes();
 
 		// Widgets.
