@@ -28,9 +28,7 @@ class WP_Admin_Page_Export_Functions {
 	}
 
 	/** @see export_date_options() */
-	public static function export_date_options( $post_type = 'post' ) {
-		global $wpdb, $wp_locale;
-
+	public static function export_date_options( &$wpdb, &$wp_locale, $post_type = 'post' ) {
 		$months = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month

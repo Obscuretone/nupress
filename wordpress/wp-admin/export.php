@@ -121,7 +121,9 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
  * @param string $post_type The post type. Default 'post'.
  */
 function export_date_options( $post_type = 'post' ) {
-	return WP_Admin_Page_Export_Functions::export_date_options( $post_type );
+	global $wpdb, $wp_locale;
+
+	return WP_Admin_Page_Export_Functions::export_date_options( $wpdb, $wp_locale, $post_type );
 }
 ?>
 
@@ -179,12 +181,12 @@ function export_date_options( $post_type = 'post' ) {
 		<label for="post-start-date" class="label-responsive"><?php _e( 'Start date:' ); ?></label>
 		<select name="post_start_date" id="post-start-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php WP_Admin_Page_Export_Functions::export_date_options(); ?>
+			<?php \export_date_options(); ?>
 		</select>
 		<label for="post-end-date" class="label-responsive"><?php _e( 'End date:' ); ?></label>
 		<select name="post_end_date" id="post-end-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php WP_Admin_Page_Export_Functions::export_date_options(); ?>
+			<?php \export_date_options(); ?>
 		</select>
 		</fieldset>
 	</li>
@@ -231,12 +233,12 @@ function export_date_options( $post_type = 'post' ) {
 		<label for="page-start-date" class="label-responsive"><?php _e( 'Start date:' ); ?></label>
 		<select name="page_start_date" id="page-start-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php WP_Admin_Page_Export_Functions::export_date_options( 'page' ); ?>
+			<?php \export_date_options( 'page' ); ?>
 		</select>
 		<label for="page-end-date" class="label-responsive"><?php _e( 'End date:' ); ?></label>
 		<select name="page_end_date" id="page-end-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php WP_Admin_Page_Export_Functions::export_date_options( 'page' ); ?>
+			<?php \export_date_options( 'page' ); ?>
 		</select>
 		</fieldset>
 	</li>
@@ -276,12 +278,12 @@ foreach ( \get_post_types(
 		<label for="attachment-start-date" class="label-responsive"><?php _e( 'Start date:' ); ?></label>
 		<select name="attachment_start_date" id="attachment-start-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php WP_Admin_Page_Export_Functions::export_date_options( 'attachment' ); ?>
+			<?php \export_date_options( 'attachment' ); ?>
 		</select>
 		<label for="attachment-end-date" class="label-responsive"><?php _e( 'End date:' ); ?></label>
 		<select name="attachment_end_date" id="attachment-end-date">
 			<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
-			<?php WP_Admin_Page_Export_Functions::export_date_options( 'attachment' ); ?>
+			<?php \export_date_options( 'attachment' ); ?>
 		</select>
 		</fieldset>
 	</li>
