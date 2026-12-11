@@ -259,7 +259,7 @@ function _wp_handle_upload( &$file, $overrides, $time, $action ) {
 	// The default error handler.
 	if ( ! function_exists( 'wp_handle_upload_error' ) ) {
 		function wp_handle_upload_error( &$file, $message ) {
-			return array( 'error' => $message );
+			return WP_Admin_File_Functions::wp_handle_upload_error( $file, $message );
 		}
 	}
 

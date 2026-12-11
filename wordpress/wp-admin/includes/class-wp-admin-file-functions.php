@@ -2070,4 +2070,9 @@ class WP_Admin_File_Functions {
 	<?php
 		return false;
 	}
+
+	/** @see wp_handle_upload_error() */
+	public static function wp_handle_upload_error( &$file, $message ) {
+		return array( 'error' => $message );
+	}
 }
