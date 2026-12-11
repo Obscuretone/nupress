@@ -58,7 +58,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	 */
 	public function __construct( $parent_post_type ) {
 		$this->parent_post_type = $parent_post_type;
-		$post_type_object       = WP_Post_Functions::get_post_type_object( $parent_post_type );
+		$post_type_object       = \get_post_type_object( $parent_post_type );
 		$parent_controller      = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {
@@ -259,7 +259,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 			return $autosave_id;
 		}
 
-		$autosave = WP_Post_Functions::get_post( $autosave_id );
+		$autosave = \get_post( $autosave_id );
 		$request->set_param( 'context', 'edit' );
 
 		$response = $this->prepare_item_for_response( $autosave, $request );
@@ -378,7 +378,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	public function create_post_autosave( $post_data, array $meta = array() ) {
 
 		$post_id = (int) $post_data['ID'];
-		$post    = WP_Post_Functions::get_post( $post_id );
+		$post    = \get_post( $post_id );
 
 		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;

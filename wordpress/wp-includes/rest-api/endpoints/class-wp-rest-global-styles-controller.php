@@ -149,7 +149,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			return $error;
 		}
 
-		$post = WP_Post_Functions::get_post( $id );
+		$post = \get_post( $id );
 		if ( empty( $post ) || empty( $post->ID ) || $this->post_type !== $post->post_type ) {
 			return $error;
 		}
@@ -241,7 +241,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		$changes     = new stdClass();
 		$changes->ID = $request['id'];
 
-		$post            = WP_Post_Functions::get_post( $request['id'] );
+		$post            = \get_post( $request['id'] );
 		$existing_config = array();
 		if ( $post ) {
 			$existing_config     = json_decode( $post->post_content, true );
@@ -412,7 +412,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			),
 		);
 
-		if ( WP_Post_Functions::post_type_supports( $this->post_type, 'revisions' ) ) {
+		if ( \post_type_supports( $this->post_type, 'revisions' ) ) {
 			$revisions                = WP_Revision_Functions::wp_get_latest_revision_id_and_total_count( $post );
 			$revisions_count          = ! WP_Load_Functions::is_wp_error( $revisions ) ? $revisions['count'] : 0;
 			$revisions_base           = sprintf( '/%s/%d/revisions', $base, $id );
@@ -439,7 +439,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	protected function get_available_actions( $post, $request ) {
 		$rels = array();
 
-		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
+		$post_type = \get_post_type_object( $post->post_type );
 		if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
 			$rels[] = 'https://api.w.org/action-publish';
 		}
@@ -540,7 +540,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			return true;
 		}
 
-		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+		foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}

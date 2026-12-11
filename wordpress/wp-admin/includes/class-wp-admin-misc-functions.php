@@ -395,7 +395,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 		if ( in_array( $type, WP_Taxonomy_Functions::get_taxonomies(), true ) ) {
 			$map_option = 'edit_tags_per_page';
-		} elseif ( in_array( $type, WP_Post_Functions::get_post_types(), true ) ) {
+		} elseif ( in_array( $type, \get_post_types(), true ) ) {
 			$map_option = 'edit_per_page';
 		} else {
 			$option = str_replace( '-', '_', $option );

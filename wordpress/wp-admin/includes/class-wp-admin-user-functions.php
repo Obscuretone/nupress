@@ -320,10 +320,10 @@ class WP_Admin_User_Functions {
 
 		if ( null === $reassign ) {
 			$post_types_to_delete = array();
-			foreach ( WP_Post_Functions::get_post_types( array(), 'objects' ) as $post_type ) {
+			foreach ( \get_post_types( array(), 'objects' ) as $post_type ) {
 				if ( $post_type->delete_with_user ) {
 					$post_types_to_delete[] = $post_type->name;
-				} elseif ( null === $post_type->delete_with_user && WP_Post_Functions::post_type_supports( $post_type->name, 'author' ) ) {
+				} elseif ( null === $post_type->delete_with_user && \post_type_supports( $post_type->name, 'author' ) ) {
 					$post_types_to_delete[] = $post_type->name;
 				}
 			}
@@ -341,7 +341,7 @@ class WP_Admin_User_Functions {
 			$post_ids             = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d AND post_type IN ('$post_types_to_delete')", $id ) );
 			if ( $post_ids ) {
 				foreach ( $post_ids as $post_id ) {
-					WP_Post_Functions::wp_delete_post( $post_id );
+					\wp_delete_post( $post_id );
 				}
 			}
 
@@ -358,7 +358,7 @@ class WP_Admin_User_Functions {
 			$wpdb->update( $wpdb->posts, array( 'post_author' => $reassign ), array( 'post_author' => $id ) );
 			if ( ! empty( $post_ids ) ) {
 				foreach ( $post_ids as $post_id ) {
-					WP_Post_Functions::clean_post_cache( $post_id );
+					\clean_post_cache( $post_id );
 				}
 			}
 			$link_ids = $wpdb->get_col( $wpdb->prepare( "SELECT link_id FROM $wpdb->links WHERE link_owner = %d", $id ) );

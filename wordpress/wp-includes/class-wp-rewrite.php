@@ -1095,7 +1095,7 @@ class WP_Rewrite {
 
 				if ( ! $post ) {
 					// For custom post types, we need to add on endpoints as well.
-					foreach ( WP_Post_Functions::get_post_types( array( '_builtin' => false ) ) as $ptype ) {
+					foreach ( \get_post_types( array( '_builtin' => false ) ) as $ptype ) {
 						if ( str_contains( $struct, "%$ptype%" ) ) {
 							$post = true;
 
@@ -1585,9 +1585,9 @@ class WP_Rewrite {
 		$rules = array();
 
 		// A published page or post at the random base, for example example.com/random/, takes precedence.
-		$random_base_posts = array( WP_Post_Functions::get_page_by_path( $random_slug ) );
+		$random_base_posts = array( \get_page_by_path( $random_slug ) );
 		if ( $this->post_permalinks_share_random_base() ) {
-			$random_base_posts[] = WP_Post_Functions::get_page_by_path( $random_slug, OBJECT, 'post' );
+			$random_base_posts[] = \get_page_by_path( $random_slug, OBJECT, 'post' );
 		}
 
 		$random_base_is_taken = array_any(
@@ -1603,7 +1603,7 @@ class WP_Rewrite {
 			"{$random_base}/{$this->author_base}/%author%",
 		);
 
-		$randomable_post_types = WP_Post_Functions::get_post_types( array( 'randomable' => true ) );
+		$randomable_post_types = \get_post_types( array( 'randomable' => true ) );
 
 		foreach ( WP_Taxonomy_Functions::get_taxonomies( array( 'publicly_queryable' => true ), 'objects' ) as $taxonomy ) {
 			$taxonomy_slug = is_array( $taxonomy->rewrite ) && isset( $taxonomy->rewrite['slug'] ) && is_string( $taxonomy->rewrite['slug'] ) ? $taxonomy->rewrite['slug'] : '';
@@ -1629,7 +1629,7 @@ class WP_Rewrite {
 			}
 		}
 
-		foreach ( WP_Post_Functions::get_post_types( array( 'randomable' => true ), 'objects' ) as $post_type ) {
+		foreach ( \get_post_types( array( 'randomable' => true ), 'objects' ) as $post_type ) {
 			// Post types without rewrites have no pretty permalinks, see {@see WP_Post_Type::add_rewrite_rules()}.
 			if ( ! is_array( $post_type->rewrite ) ) {
 				continue;

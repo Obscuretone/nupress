@@ -439,8 +439,8 @@ class WP_Admin_Image_Functions {
 
 	/** @see wp_copy_parent_attachment_properties() */
 	public static function wp_copy_parent_attachment_properties( $cropped, $parent_attachment_id, $context = '' ) {
-		$parent          = WP_Post_Functions::get_post( $parent_attachment_id );
-		$parent_url      = WP_Post_Functions::wp_get_attachment_url( $parent->ID );
+		$parent          = \get_post( $parent_attachment_id );
+		$parent_url      = \wp_get_attachment_url( $parent->ID );
 		$parent_basename = WP_Formatting_Functions::wp_basename( $parent_url );
 		$url             = str_replace( WP_Formatting_Functions::wp_basename( $parent_url ), WP_Formatting_Functions::wp_basename( $cropped ), $parent_url );
 
@@ -486,7 +486,7 @@ class WP_Admin_Image_Functions {
 
 	/** @see wp_generate_attachment_metadata() */
 	public static function wp_generate_attachment_metadata( $attachment_id, $file ) {
-		$attachment = WP_Post_Functions::get_post( $attachment_id );
+		$attachment = \get_post( $attachment_id );
 
 		$metadata  = array();
 		$support   = false;
@@ -497,10 +497,10 @@ class WP_Admin_Image_Functions {
 			$metadata = WP_Admin_Image_Functions::wp_create_image_subsizes( $file, $attachment_id );
 		} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $attachment ) ) {
 			$metadata = WP_Admin_Media_Functions::wp_read_video_metadata( $file );
-			$support  = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' ) || WP_Post_Functions::post_type_supports( 'attachment:video', 'thumbnail' );
+			$support  = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' ) || \post_type_supports( 'attachment:video', 'thumbnail' );
 		} elseif ( WP_Post_Functions::wp_attachment_is( 'audio', $attachment ) ) {
 			$metadata = WP_Admin_Media_Functions::wp_read_audio_metadata( $file );
-			$support  = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' ) || WP_Post_Functions::post_type_supports( 'attachment:audio', 'thumbnail' );
+			$support  = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' ) || \post_type_supports( 'attachment:audio', 'thumbnail' );
 		}
 
 		/*
@@ -1153,7 +1153,7 @@ class WP_Admin_Image_Functions {
 			 * @param string|int[] $size          Requested image size. Can be any registered image size name, or
 			 *                                    an array of width and height values in pixels (in that order).
 			 */
-			$filepath = apply_filters( 'load_image_to_edit_attachmenturl', WP_Post_Functions::wp_get_attachment_url( $attachment_id ), $attachment_id, $size );
+			$filepath = apply_filters( 'load_image_to_edit_attachmenturl', \wp_get_attachment_url( $attachment_id ), $attachment_id, $size );
 		}
 
 		/**

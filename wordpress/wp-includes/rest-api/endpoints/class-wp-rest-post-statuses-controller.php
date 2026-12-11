@@ -82,7 +82,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		if ( 'edit' === $request['context'] ) {
-			$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' );
+			$types = \get_post_types( array( 'show_in_rest' => true ), 'objects' );
 
 			foreach ( $types as $type ) {
 				if ( WP_Capabilities_Functions::current_user_can( $type->cap->edit_posts ) ) {
@@ -110,8 +110,8 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 */
 	public function get_items( $request ) {
 		$data              = array();
-		$statuses          = WP_Post_Functions::get_post_stati( array( 'internal' => false ), 'object' );
-		$statuses['trash'] = WP_Post_Functions::get_post_status_object( 'trash' );
+		$statuses          = \get_post_stati( array( 'internal' => false ), 'object' );
+		$statuses['trash'] = \get_post_status_object( 'trash' );
 
 		foreach ( $statuses as $obj ) {
 			$ret = $this->check_read_permission( $obj );
@@ -136,7 +136,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access for the item, WP_Error object otherwise.
 	 */
 	public function get_item_permissions_check( $request ) {
-		$status = WP_Post_Functions::get_post_status_object( $request['status'] );
+		$status = \get_post_status_object( $request['status'] );
 
 		if ( empty( $status ) ) {
 			return new WP_Error(
@@ -173,7 +173,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 		}
 
 		if ( false === $status->internal || 'trash' === $status->name ) {
-			$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' );
+			$types = \get_post_types( array( 'show_in_rest' => true ), 'objects' );
 
 			foreach ( $types as $type ) {
 				if ( WP_Capabilities_Functions::current_user_can( $type->cap->edit_posts ) ) {
@@ -194,7 +194,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$obj = WP_Post_Functions::get_post_status_object( $request['status'] );
+		$obj = \get_post_status_object( $request['status'] );
 
 		if ( empty( $obj ) ) {
 			return new WP_Error(

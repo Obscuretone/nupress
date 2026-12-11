@@ -65,13 +65,13 @@ class WP_Blocks_Footnotes_Functions {
 
 	/** @see register_block_core_footnotes_post_meta() */
 	public static function register_block_core_footnotes_post_meta() {
-		$post_types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ) );
+		$post_types = \get_post_types( array( 'show_in_rest' => true ) );
 		foreach ( $post_types as $post_type ) {
 			// Only register the meta field if the post type supports the editor, custom fields, and revisions.
 			if (
-				WP_Post_Functions::post_type_supports( $post_type, 'editor' ) &&
-				WP_Post_Functions::post_type_supports( $post_type, 'custom-fields' ) &&
-				WP_Post_Functions::post_type_supports( $post_type, 'revisions' )
+				\post_type_supports( $post_type, 'editor' ) &&
+				\post_type_supports( $post_type, 'custom-fields' ) &&
+				\post_type_supports( $post_type, 'revisions' )
 			) {
 				WP_Post_Functions::register_post_meta(
 					$post_type,

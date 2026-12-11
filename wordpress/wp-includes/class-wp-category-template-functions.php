@@ -243,7 +243,7 @@ class WP_Category_Template_Functions {
 				$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $parsed_args['taxonomy'] );
 				if ( ! in_array( 'post', $taxonomy_object->object_type, true ) && ! in_array( 'page', $taxonomy_object->object_type, true ) ) {
 					foreach ( $taxonomy_object->object_type as $object_type ) {
-						$_object_type = WP_Post_Functions::get_post_type_object( $object_type );
+						$_object_type = \get_post_type_object( $object_type );
 
 						// Grab the first one.
 						if ( ! empty( $_object_type->has_archive ) ) {
@@ -687,7 +687,7 @@ class WP_Category_Template_Functions {
 
 	/** @see get_the_terms() */
 	public static function get_the_terms( $post, $taxonomy ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -846,7 +846,7 @@ class WP_Category_Template_Functions {
 
 	/** @see has_term() */
 	public static function has_term( $term = '', $taxonomy = '', $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;

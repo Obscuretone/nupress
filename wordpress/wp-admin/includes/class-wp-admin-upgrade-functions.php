@@ -38,7 +38,7 @@ class WP_Admin_Upgrade_Functions {
 			$test_url = '';
 
 			// Test against a real WordPress post.
-			$first_post = WP_Post_Functions::get_page_by_path( WP_Formatting_Functions::sanitize_title( _x( 'hello-world', 'Default post slug' ) ), OBJECT, 'post' );
+			$first_post = \get_page_by_path( WP_Formatting_Functions::sanitize_title( _x( 'hello-world', 'Default post slug' ) ), OBJECT, 'post' );
 			if ( $first_post ) {
 				$test_url = WP_Link_Template_Functions::get_permalink( $first_post->ID );
 			}
@@ -1055,7 +1055,7 @@ class WP_Admin_Upgrade_Functions {
 
 		if ( $wp_current_db_version < 21811 && WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
 			$meta_keys = array();
-			foreach ( array_merge( WP_Post_Functions::get_post_types(), WP_Taxonomy_Functions::get_taxonomies() ) as $name ) {
+			foreach ( array_merge( \get_post_types(), WP_Taxonomy_Functions::get_taxonomies() ) as $name ) {
 				if ( str_contains( $name, '-' ) ) {
 					$meta_keys[] = 'edit_' . str_replace( '-', '_', $name ) . '_per_page';
 				}

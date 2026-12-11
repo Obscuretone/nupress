@@ -43,7 +43,7 @@ class WP_Block_Bindings_Post_Data_Functions {
 		}
 
 		// If a post isn't public, we need to prevent unauthorized users from accessing the post data.
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 		if ( ( ! WP_Post_Functions::is_post_publicly_viewable( $post ) && ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_id ) ) || \post_password_required( $post ) ) {
 			return null;
 		}

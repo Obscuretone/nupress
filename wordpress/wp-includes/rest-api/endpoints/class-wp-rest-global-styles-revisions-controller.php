@@ -49,7 +49,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	 */
 	public function __construct( $parent_post_type = 'wp_global_styles' ) {
 		parent::__construct( $parent_post_type );
-		$post_type_object  = WP_Post_Functions::get_post_type_object( $parent_post_type );
+		$post_type_object  = \get_post_type_object( $parent_post_type );
 		$parent_controller = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {

@@ -617,7 +617,7 @@ class WP_Customize_Control {
 				if ( $nav_menus_created_posts_setting && WP_Capabilities_Functions::current_user_can( 'publish_pages' ) ) {
 					$auto_draft_page_options = '';
 					foreach ( $nav_menus_created_posts_setting->value() as $auto_draft_page_id ) {
-						$post = WP_Post_Functions::get_post( $auto_draft_page_id );
+						$post = \get_post( $auto_draft_page_id );
 						if ( $post && 'page' === $post->post_type ) {
 							$auto_draft_page_options .= sprintf( '<option value="%1$s">%2$s</option>', WP_Formatting_Functions::esc_attr( $post->ID ), WP_Formatting_Functions::esc_html( $post->post_title ) );
 						}
@@ -633,7 +633,7 @@ class WP_Customize_Control {
 					<button type="button" class="button-link add-new-toggle">
 						<?php
 						/* translators: %s: Add Page label. */
-						printf( __( '+ %s' ), WP_Post_Functions::get_post_type_object( 'page' )->labels->add_new_item );
+						printf( __( '+ %s' ), \get_post_type_object( 'page' )->labels->add_new_item );
 						?>
 					</button>
 					<div class="new-content-item-wrapper">

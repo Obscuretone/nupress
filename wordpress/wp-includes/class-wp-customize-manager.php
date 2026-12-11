@@ -637,7 +637,7 @@ final class WP_Customize_Manager {
 			if ( ! $this->branching() && $this->is_theme_active() && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 				$unpublished_changeset_posts = $this->get_changeset_posts(
 					array(
-						'post_status'               => array_diff( WP_Post_Functions::get_post_stati(), array( 'auto-draft', 'publish', 'trash', 'inherit', 'private' ) ),
+						'post_status'               => array_diff( \get_post_stati(), array( 'auto-draft', 'publish', 'trash', 'inherit', 'private' ) ),
 						'exclude_restore_dismissed' => false,
 						'author'                    => 'any',
 						'posts_per_page'            => 1,
@@ -1004,7 +1004,7 @@ final class WP_Customize_Manager {
 		$changeset_post_query = new WP_Query(
 			array(
 				'post_type'              => 'customize_changeset',
-				'post_status'            => WP_Post_Functions::get_post_stati(),
+				'post_status'            => \get_post_stati(),
 				'name'                   => $uuid,
 				'posts_per_page'         => 1,
 				'no_found_rows'          => true,
@@ -1130,7 +1130,7 @@ final class WP_Customize_Manager {
 		if ( ! $post_id ) {
 			return new WP_Error( 'empty_post_id' );
 		}
-		$changeset_post = WP_Post_Functions::get_post( $post_id );
+		$changeset_post = \get_post( $post_id );
 		if ( ! $changeset_post ) {
 			return new WP_Error( 'missing_post' );
 		}
@@ -1344,7 +1344,7 @@ final class WP_Customize_Manager {
 			$existing_posts_query = new WP_Query(
 				array(
 					'post_name__in'  => $all_post_slugs,
-					'post_status'    => array_diff( WP_Post_Functions::get_post_stati(), array( 'auto-draft' ) ),
+					'post_status'    => array_diff( \get_post_stati(), array( 'auto-draft' ) ),
 					'post_type'      => 'any',
 					'posts_per_page' => -1,
 				)
@@ -1520,7 +1520,7 @@ final class WP_Customize_Manager {
 					if ( 'post_type' === $nav_menu_item['type'] && preg_match( '/^{{(?P<symbol>.+)}}$/', $nav_menu_item['object_id'], $matches ) && isset( $posts[ $matches['symbol'] ] ) ) {
 						$nav_menu_item['object_id'] = $posts[ $matches['symbol'] ]['ID'];
 						if ( empty( $nav_menu_item['title'] ) ) {
-							$original_object        = WP_Post_Functions::get_post( $nav_menu_item['object_id'] );
+							$original_object        = \get_post( $nav_menu_item['object_id'] );
 							$nav_menu_item['title'] = $original_object->post_title;
 						}
 					} else {
@@ -1629,12 +1629,12 @@ final class WP_Customize_Manager {
 				}
 				$value = array(
 					'attachment_id' => $value,
-					'url'           => WP_Post_Functions::wp_get_attachment_url( $value ),
+					'url'           => \wp_get_attachment_url( $value ),
 					'height'        => $metadata['height'],
 					'width'         => $metadata['width'],
 				);
 			} elseif ( 'background_image' === $name ) {
-				$value = WP_Post_Functions::wp_get_attachment_url( $value );
+				$value = \wp_get_attachment_url( $value );
 			}
 
 			if ( empty( $changeset_data[ $name ] ) || ! empty( $changeset_data[ $name ]['starter_content'] ) ) {
@@ -2453,11 +2453,11 @@ final class WP_Customize_Manager {
 		$changeset_post_id = $this->changeset_post_id();
 		$is_new_changeset  = empty( $changeset_post_id );
 		if ( $is_new_changeset ) {
-			if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->create_posts ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->create_posts ) ) {
 				WP_Functions_Functions::wp_send_json_error( 'cannot_create_changeset_post' );
 			}
 		} else {
-			if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) ) {
 				WP_Functions_Functions::wp_send_json_error( 'cannot_edit_changeset_post' );
 			}
 		}
@@ -2482,11 +2482,11 @@ final class WP_Customize_Manager {
 		$changeset_status = null;
 		if ( isset( $_POST['customize_changeset_status'] ) ) {
 			$changeset_status = WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_status'] );
-			if ( ! WP_Post_Functions::get_post_status_object( $changeset_status ) || ! in_array( $changeset_status, array( 'draft', 'pending', 'publish', 'future' ), true ) ) {
+			if ( ! \get_post_status_object( $changeset_status ) || ! in_array( $changeset_status, array( 'draft', 'pending', 'publish', 'future' ), true ) ) {
 				WP_Functions_Functions::wp_send_json_error( 'bad_customize_changeset_status', 400 );
 			}
 			$is_publish = ( 'publish' === $changeset_status || 'future' === $changeset_status );
-			if ( $is_publish && ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->publish_posts ) ) {
+			if ( $is_publish && ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->publish_posts ) ) {
 				WP_Functions_Functions::wp_send_json_error( 'changeset_publish_unauthorized', 403 );
 			}
 		}
@@ -2572,7 +2572,7 @@ final class WP_Customize_Manager {
 			}
 		} else {
 			$response       = $r;
-			$changeset_post = WP_Post_Functions::get_post( $this->changeset_post_id() );
+			$changeset_post = \get_post( $this->changeset_post_id() );
 
 			// Dismiss all other auto-draft changeset posts for this user (they serve like autosave revisions), as there should only be one.
 			if ( $is_new_changeset ) {
@@ -2703,7 +2703,7 @@ final class WP_Customize_Manager {
 		} elseif ( $changeset_post_id && 'future' === $args['status'] ) {
 
 			// Fail if the new status is future but the existing post's date is not in the future.
-			$changeset_post = WP_Post_Functions::get_post( $changeset_post_id );
+			$changeset_post = \get_post( $changeset_post_id );
 			if ( WP_Functions_Functions::mysql2date( 'U', $changeset_post->post_date_gmt, false ) <= WP_Functions_Functions::mysql2date( 'U', $now, false ) ) {
 				return new WP_Error( 'not_future_date', __( 'You must supply a future date to schedule.' ) );
 			}
@@ -2982,12 +2982,12 @@ final class WP_Customize_Manager {
 				if ( ! empty( $args['user_id'] ) ) {
 					$autosave_draft = WP_Revision_Functions::wp_get_post_autosave( $changeset_post_id, $args['user_id'] );
 					if ( $autosave_draft ) {
-						WP_Post_Functions::wp_delete_post( $autosave_draft->ID, true );
+						\wp_delete_post( $autosave_draft->ID, true );
 					}
 				}
 			}
 		} else {
-			$r = WP_Post_Functions::wp_insert_post( WP_Formatting_Functions::wp_slash( $post_array ), true );
+			$r = \wp_insert_post( WP_Formatting_Functions::wp_slash( $post_array ), true );
 			if ( ! WP_Load_Functions::is_wp_error( $r ) ) {
 				$this->_changeset_post_id = $r; // Update cached post ID for the loaded changeset.
 			}
@@ -3074,7 +3074,7 @@ final class WP_Customize_Manager {
 	public function trash_changeset_post( $post ) {
 		global $wpdb;
 
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! ( $post instanceof WP_Post ) ) {
 			return $post;
@@ -3082,7 +3082,7 @@ final class WP_Customize_Manager {
 		$post_id = $post->ID;
 
 		if ( ! EMPTY_TRASH_DAYS ) {
-			return WP_Post_Functions::wp_delete_post( $post_id, true );
+			return \wp_delete_post( $post_id, true );
 		}
 
 		if ( 'trash' === WP_Post_Functions::get_post_status( $post ) ) {
@@ -3105,7 +3105,7 @@ final class WP_Customize_Manager {
 
 		$new_status = 'trash';
 		$wpdb->update( $wpdb->posts, array( 'post_status' => $new_status ), array( 'ID' => $post->ID ) );
-		WP_Post_Functions::clean_post_cache( $post->ID );
+		\clean_post_cache( $post->ID );
 
 		$post->post_status = $new_status;
 		WP_Post_Functions::wp_transition_post_status( $new_status, $previous_status, $post );
@@ -3125,9 +3125,9 @@ final class WP_Customize_Manager {
 		/** This action is documented in wp-includes/post.php */
 		do_action( 'wp_insert_post', $post->ID, $post, true );
 
-		WP_Post_Functions::wp_after_insert_post( WP_Post_Functions::get_post( $post_id ), true, $post );
+		WP_Post_Functions::wp_after_insert_post( \get_post( $post_id ), true, $post );
 
-		WP_Post_Functions::wp_trash_post_comments( $post_id );
+		\wp_trash_post_comments( $post_id );
 
 		/** This action is documented in wp-includes/post.php */
 		do_action( 'trashed_post', $post_id, $previous_status );
@@ -3169,7 +3169,7 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->delete_post, $changeset_post_id ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->delete_post, $changeset_post_id ) ) {
 			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'    => 'changeset_trash_unauthorized',
@@ -3240,7 +3240,7 @@ final class WP_Customize_Manager {
 	 */
 	public function grant_edit_post_capability_for_changeset( $caps, $cap, $user_id, $args ) {
 		if ( 'edit_post' === $cap && ! empty( $args[0] ) && 'customize_changeset' === WP_Post_Functions::get_post_type( $args[0] ) ) {
-			$post_type_obj = WP_Post_Functions::get_post_type_object( 'customize_changeset' );
+			$post_type_obj = \get_post_type_object( 'customize_changeset' );
 			$caps          = \map_meta_cap( $post_type_obj->cap->$cap, $user_id );
 		}
 		return $caps;
@@ -3368,7 +3368,7 @@ final class WP_Customize_Manager {
 			array_key_exists( 'check_changeset_lock', $data )
 			&& 'customize' === $screen_id
 			&& $changeset_post_id
-			&& WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id )
+			&& WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id )
 		) {
 			$lock_user_id = WP_Admin_Post_Functions::wp_check_post_lock( $changeset_post_id );
 
@@ -3416,7 +3416,7 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) ) {
 			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'    => 'cannot_remove_changeset_lock',
@@ -3487,7 +3487,7 @@ final class WP_Customize_Manager {
 			return $publishing_changeset_data;
 		}
 
-		$changeset_post = WP_Post_Functions::get_post( $changeset_post_id );
+		$changeset_post = \get_post( $changeset_post_id );
 
 		/*
 		 * Temporarily override the changeset context so that it will be read
@@ -3638,7 +3638,7 @@ final class WP_Customize_Manager {
 						'ID' => $revision->ID,
 					)
 				);
-				WP_Post_Functions::clean_post_cache( $revision->ID );
+				\clean_post_cache( $revision->ID );
 			}
 		}
 
@@ -3724,7 +3724,7 @@ final class WP_Customize_Manager {
 			if ( empty( $changeset_post_id ) && ! $dismiss_autosave ) {
 				WP_Functions_Functions::wp_send_json_error( 'no_changeset_to_dismiss_lock', 404 );
 			}
-			if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) && ! $dismiss_autosave ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) && ! $dismiss_autosave ) {
 				WP_Functions_Functions::wp_send_json_error( 'cannot_remove_changeset_lock', 403 );
 			}
 
@@ -3747,11 +3747,11 @@ final class WP_Customize_Manager {
 				$revision = WP_Revision_Functions::wp_get_post_autosave( $changeset_post_id, WP_User_Functions::get_current_user_id() );
 
 				if ( $revision ) {
-					if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->delete_post, $changeset_post_id ) ) {
+					if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->delete_post, $changeset_post_id ) ) {
 						WP_Functions_Functions::wp_send_json_error( 'cannot_delete_autosave_revision', 403 );
 					}
 
-					if ( ! WP_Post_Functions::wp_delete_post( $revision->ID, true ) ) {
+					if ( ! \wp_delete_post( $revision->ID, true ) ) {
 						WP_Functions_Functions::wp_send_json_error( 'autosave_revision_deletion_failure', 500 );
 					} else {
 						WP_Functions_Functions::wp_send_json_success( 'autosave_revision_deleted' );
@@ -4848,7 +4848,7 @@ final class WP_Customize_Manager {
 			}
 		}
 
-		$current_user_can_publish = WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->publish_posts );
+		$current_user_can_publish = WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->publish_posts );
 
 		// @todo Include all of the status labels here from script-loader.php, and then allow it to be filtered.
 		$status_choices = array();
@@ -4872,7 +4872,7 @@ final class WP_Customize_Manager {
 		// Prepare Customizer settings to pass to JavaScript.
 		$changeset_post = null;
 		if ( $changeset_post_id ) {
-			$changeset_post = WP_Post_Functions::get_post( $changeset_post_id );
+			$changeset_post = \get_post( $changeset_post_id );
 		}
 
 		// Determine initial date to be at present or future, not past.

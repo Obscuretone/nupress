@@ -103,7 +103,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			return true;
 		}
 
-		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+		foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
@@ -195,7 +195,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 		 */
 		do_action( 'rest_after_insert_nav_menu_item', $nav_menu_item, $request, true );
 
-		$post = WP_Post_Functions::get_post( $nav_menu_item_id );
+		$post = \get_post( $nav_menu_item_id );
 		WP_Post_Functions::wp_after_insert_post( $post, false, null );
 
 		$response = $this->prepare_item_for_response( $post, $request );
@@ -220,7 +220,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 		if ( WP_Load_Functions::is_wp_error( $valid_check ) ) {
 			return $valid_check;
 		}
-		$post_before       = WP_Post_Functions::get_post( $request['id'] );
+		$post_before       = \get_post( $request['id'] );
 		$prepared_nav_item = $this->prepare_item_for_database( $request );
 
 		if ( WP_Load_Functions::is_wp_error( $prepared_nav_item ) ) {
@@ -261,7 +261,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			}
 		}
 
-		$post          = WP_Post_Functions::get_post( $nav_menu_item_id );
+		$post          = \get_post( $nav_menu_item_id );
 		$nav_menu_item = $this->get_nav_menu_item( $nav_menu_item_id );
 		$fields_update = $this->update_additional_fields_for_object( $nav_menu_item, $request );
 
@@ -276,7 +276,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 
 		WP_Post_Functions::wp_after_insert_post( $post, true, $post_before );
 
-		$response = $this->prepare_item_for_response( WP_Post_Functions::get_post( $nav_menu_item_id ), $request );
+		$response = $this->prepare_item_for_response( \get_post( $nav_menu_item_id ), $request );
 
 		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
@@ -301,9 +301,9 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			return new WP_Error( 'rest_trash_not_supported', sprintf( __( "Menu items do not support trashing. Set '%s' to delete." ), 'force=true' ), array( 'status' => 501 ) );
 		}
 
-		$previous = $this->prepare_item_for_response( WP_Post_Functions::get_post( $request['id'] ), $request );
+		$previous = $this->prepare_item_for_response( \get_post( $request['id'] ), $request );
 
-		$result = WP_Post_Functions::wp_delete_post( $request['id'], true );
+		$result = \wp_delete_post( $request['id'], true );
 
 		if ( ! $result ) {
 			return new WP_Error( 'rest_cannot_delete', __( 'The post cannot be deleted.' ), array( 'status' => 500 ) );
@@ -439,7 +439,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 				}
 				// If post, check if post object exists.
 			} elseif ( 'post_type' === $prepared_nav_item['menu-item-type'] ) {
-				$original = WP_Post_Functions::get_post( WP_Load_Functions::absint( $prepared_nav_item['menu-item-object-id'] ) );
+				$original = \get_post( WP_Load_Functions::absint( $prepared_nav_item['menu-item-object-id'] ) );
 				if ( empty( $original ) ) {
 					$error->add( 'rest_post_invalid_id', __( 'Invalid post ID.' ), array( 'status' => 400 ) );
 				} else {
@@ -451,7 +451,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 		// If post type archive, check if post type exists.
 		if ( 'post_type_archive' === $prepared_nav_item['menu-item-type'] ) {
 			$post_type = $prepared_nav_item['menu-item-object'] ? $prepared_nav_item['menu-item-object'] : false;
-			$original  = WP_Post_Functions::get_post_type_object( $post_type );
+			$original  = \get_post_type_object( $post_type );
 			if ( ! $original ) {
 				$error->add( 'rest_post_invalid_type', __( 'Invalid post type.' ), array( 'status' => 400 ) );
 			}
@@ -800,7 +800,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 		$schema['properties']['status'] = array(
 			'description' => __( 'A named status for the object.' ),
 			'type'        => 'string',
-			'enum'        => array_keys( WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) ),
+			'enum'        => array_keys( \get_post_stati( array( 'internal' => false ) ) ),
 			'default'     => 'publish',
 			'context'     => array( 'view', 'edit', 'embed' ),
 		);

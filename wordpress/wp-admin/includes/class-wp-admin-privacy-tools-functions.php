@@ -9,7 +9,7 @@ class WP_Admin_Privacy_Tools_Functions {
 	/** @see _wp_privacy_resend_request() */
 	public static function _wp_privacy_resend_request( $request_id ) {
 		$request_id = WP_Load_Functions::absint( $request_id );
-		$request    = WP_Post_Functions::get_post( $request_id );
+		$request    = \get_post( $request_id );
 
 		if ( ! $request || 'user_request' !== $request->post_type ) {
 			return new WP_Error( 'privacy_request_error', __( 'Invalid personal data request.' ) );

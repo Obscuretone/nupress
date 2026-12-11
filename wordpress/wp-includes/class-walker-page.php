@@ -128,7 +128,7 @@ class Walker_Page extends Walker {
 		}
 
 		if ( ! empty( $current_page_id ) ) {
-			$_current_page = WP_Post_Functions::get_post( $current_page_id );
+			$_current_page = \get_post( $current_page_id );
 
 			if ( $_current_page && in_array( $page->ID, $_current_page->ancestors, true ) ) {
 				$css_class[] = 'current_page_ancestor';

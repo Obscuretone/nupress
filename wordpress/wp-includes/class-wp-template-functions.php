@@ -122,7 +122,7 @@ class WP_Template_Functions {
 			$post_type = reset( $post_type );
 		}
 
-		$obj = WP_Post_Functions::get_post_type_object( $post_type );
+		$obj = \get_post_type_object( $post_type );
 		if ( ! ( $obj instanceof WP_Post_Type ) || ! $obj->has_archive ) {
 			return '';
 		}

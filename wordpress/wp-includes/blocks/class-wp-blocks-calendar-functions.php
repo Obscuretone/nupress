@@ -107,7 +107,7 @@ class WP_Blocks_Calendar_Functions {
 
 	/** @see block_core_calendar_update_has_published_post_on_delete() */
 	public static function block_core_calendar_update_has_published_post_on_delete( $post_id ) {
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
 		if ( ! $post || 'publish' !== $post->post_status || 'post' !== $post->post_type ) {
 			return;

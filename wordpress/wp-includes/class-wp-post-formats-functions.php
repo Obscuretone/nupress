@@ -8,13 +8,13 @@
 class WP_Post_Formats_Functions {
 	/** @see get_post_format() */
 	public static function get_post_format( $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
 		}
 
-		if ( ! WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) {
+		if ( ! \post_type_supports( $post->post_type, 'post-formats' ) ) {
 			return false;
 		}
 
@@ -44,7 +44,7 @@ class WP_Post_Formats_Functions {
 
 	/** @see set_post_format() */
 	public static function set_post_format( $post, $format ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return new WP_Error( 'invalid_post', __( 'Invalid post.' ) );

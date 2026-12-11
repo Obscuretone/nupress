@@ -37,7 +37,7 @@ WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'post' );
 $_wp_editor_expand   = false;
 $_content_editor_dfw = false;
 
-if ( WP_Post_Functions::post_type_supports( $post_type, 'editor' )
+if ( \post_type_supports( $post_type, 'editor' )
 	&& ! WP_Vars_Functions::wp_is_mobile()
 	&& ! ( $is_IE && preg_match( '/MSIE [5678]/', $_SERVER['HTTP_USER_AGENT'] ) )
 ) {
@@ -73,15 +73,15 @@ $action ??= '';
 
 if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID && empty( $post->post_content ) ) {
 	WP_Plugin_Functions::add_action( 'edit_form_after_title', '_wp_posts_page_notice' );
-	WP_Post_Functions::remove_post_type_support( $post_type, 'editor' );
+	\remove_post_type_support( $post_type, 'editor' );
 }
 
-$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && WP_Post_Functions::post_type_supports( $post_type, 'thumbnail' );
+$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && \post_type_supports( $post_type, 'thumbnail' );
 if ( ! $thumbnail_support && 'attachment' === $post_type && $post->post_mime_type ) {
 	if ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
-		$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+		$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
 	} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post ) ) {
-		$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
+		$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
 	}
 }
 
@@ -256,7 +256,7 @@ if ( $autosave && WP_Functions_Functions::mysql2date( 'U', $autosave->post_modif
 	unset( $autosave_field, $_autosave_field );
 }
 
-$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+$post_type_object = \get_post_type_object( $post_type );
 
 // All meta boxes should be defined and added before the first do_meta_boxes() call (or potentially during the do_meta_boxes action).
 WP_Admin_Meta_Boxes_Functions::register_legacy_functions();
@@ -369,11 +369,11 @@ if ( 'post' === $post_type ) {
 		__( '<strong>Publish</strong> &mdash; You can set the terms of publishing your post in the Publish box. For Status, Visibility, and Publish (immediately), click on the Edit link to reveal more options. Visibility includes options for password-protecting a post or making it stay at the top of your blog indefinitely (sticky). The Password protected option allows you to set an arbitrary password for each post. The Private option hides the post from everyone except editors and administrators. Publish (immediately) allows you to set a future or past date and time, so you can schedule a post to be published in the future or backdate a post.' ) .
 	'</li>';
 
-	if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && WP_Post_Functions::post_type_supports( 'post', 'post-formats' ) ) {
+	if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( 'post', 'post-formats' ) ) {
 		$publish_box .= '<li>' . __( '<strong>Format</strong> &mdash; Post Formats designate how your theme will display a specific post. For example, you could have a <em>standard</em> blog post with a title and paragraphs, or a short <em>aside</em> that omits the title and contains a short text blurb. Your theme could enable all or some of 10 possible formats. <a href="https://developer.wordpress.org/advanced-administration/wordpress/post-formats/#supported-formats">Learn more about each post format</a>.' ) . '</li>';
 	}
 
-	if ( WP_Theme_Functions::current_theme_supports( 'post-thumbnails' ) && WP_Post_Functions::post_type_supports( 'post', 'thumbnail' ) ) {
+	if ( WP_Theme_Functions::current_theme_supports( 'post-thumbnails' ) && \post_type_supports( 'post', 'thumbnail' ) ) {
 		$publish_box .= '<li>' . sprintf(
 			/* translators: %s: Featured image. */
 			__( '<strong>%s</strong> &mdash; This allows you to associate an image with your post without inserting it. This is usually useful only if your theme makes use of the image as a post thumbnail on the home page, a custom header, etc.' ),
@@ -523,7 +523,7 @@ do_action( 'edit_form_top', $post );
 <div id="post-body" class="metabox-holder columns-<?php echo ( 1 === \get_current_screen()->get_columns() ) ? '1' : '2'; ?>">
 <div id="post-body-content">
 
-<?php if ( WP_Post_Functions::post_type_supports( $post_type, 'title' ) ) { ?>
+<?php if ( \post_type_supports( $post_type, 'title' ) ) { ?>
 <div id="titlediv">
 <div id="titlewrap">
 	<?php
@@ -540,7 +540,7 @@ do_action( 'edit_form_top', $post );
 	<label class="screen-reader-text" id="title-prompt-text" for="title"><?php echo $title_placeholder; ?></label>
 	<input type="text" name="post_title" size="30" value="<?php echo WP_Formatting_Functions::esc_attr( $post->post_title ); ?>" id="title" spellcheck="true" autocomplete="off" />
 	<?php
-	if ( WP_Post_Functions::post_type_supports( $post_type, 'editor' ) ) {
+	if ( \post_type_supports( $post_type, 'editor' ) ) {
 		?>
 		<a href="#content" class="button-secondary screen-reader-text skiplink" onclick="if (tinymce) { tinymce.execCommand( 'mceFocus', false, 'content' ); }"><?php esc_html_e( 'Skip to Editor' ); ?></a>
 		<?php
@@ -606,7 +606,7 @@ endif;
  */
 do_action( 'edit_form_after_title', $post );
 
-if ( WP_Post_Functions::post_type_supports( $post_type, 'editor' ) ) {
+if ( \post_type_supports( $post_type, 'editor' ) ) {
 	$_wp_editor_expand_class = '';
 	if ( $_wp_editor_expand ) {
 		$_wp_editor_expand_class = ' wp-editor-expand';
@@ -763,12 +763,12 @@ do_action( 'dbx_post_sidebar', $post );
 </div>
 
 <?php
-if ( WP_Post_Functions::post_type_supports( $post_type, 'comments' ) ) {
+if ( \post_type_supports( $post_type, 'comments' ) ) {
 	WP_Admin_Template_Functions::wp_comment_reply();
 }
 ?>
 
-<?php if ( ! WP_Vars_Functions::wp_is_mobile() && WP_Post_Functions::post_type_supports( $post_type, 'title' ) && '' === $post->post_title ) : ?>
+<?php if ( ! WP_Vars_Functions::wp_is_mobile() && \post_type_supports( $post_type, 'title' ) && '' === $post->post_title ) : ?>
 <script>
 try{document.post.title.focus();}catch(e){}
 </script>

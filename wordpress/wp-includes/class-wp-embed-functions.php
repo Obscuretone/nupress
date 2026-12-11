@@ -232,14 +232,14 @@ class WP_Embed_Functions {
 
 	/** @see get_post_embed_url() */
 	public static function get_post_embed_url( $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
 		}
 
 		$embed_url     = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink( $post ) ) . WP_Link_Template_Functions::user_trailingslashit( 'embed' );
-		$path_conflict = WP_Post_Functions::get_page_by_path( str_replace( WP_Link_Template_Functions::home_url(), '', $embed_url ), OBJECT, WP_Post_Functions::get_post_types( array( 'public' => true ) ) );
+		$path_conflict = \get_page_by_path( str_replace( WP_Link_Template_Functions::home_url(), '', $embed_url ), OBJECT, \get_post_types( array( 'public' => true ) ) );
 
 		if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) || $path_conflict ) {
 			$embed_url = WP_Functions_Functions::add_query_arg( array( 'embed' => 'true' ), WP_Link_Template_Functions::get_permalink( $post ) );
@@ -284,7 +284,7 @@ class WP_Embed_Functions {
 
 	/** @see get_post_embed_html() */
 	public static function get_post_embed_html( $width, $height, $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -345,7 +345,7 @@ class WP_Embed_Functions {
 
 	/** @see get_oembed_response_data() */
 	public static function get_oembed_response_data( $post, $width ) {
-		$post  = WP_Post_Functions::get_post( $post );
+		$post  = \get_post( $post );
 		$width = WP_Load_Functions::absint( $width );
 
 		if ( ! $post ) {

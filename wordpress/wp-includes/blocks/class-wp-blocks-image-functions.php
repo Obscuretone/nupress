@@ -186,7 +186,7 @@ class WP_Blocks_Image_Functions {
 		}
 
 		if ( isset( $block['attrs']['id'] ) ) {
-			$img_uploaded_src = WP_Post_Functions::wp_get_attachment_url( $block['attrs']['id'] );
+			$img_uploaded_src = \wp_get_attachment_url( $block['attrs']['id'] );
 			$img_metadata     = WP_Post_Functions::wp_get_attachment_metadata( $block['attrs']['id'] );
 			$has_dimensions   = ( $img_metadata['width'] ?? '' ) && ( $img_metadata['height'] ?? '' );
 			$srcset_size      = $has_dimensions ? array( $img_metadata['width'], $img_metadata['height'] ) : 'large';

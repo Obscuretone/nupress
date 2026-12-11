@@ -8,7 +8,7 @@
 class WP_Author_Template_Functions {
 	/** @see get_the_modified_author() */
 	public static function get_the_modified_author( $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 		if ( ! $post ) {
 			return null;
 		}
@@ -123,7 +123,7 @@ class WP_Author_Template_Functions {
 
 	/** @see get_the_author_posts() */
 	public static function get_the_author_posts() {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 		if ( ! $post ) {
 			return 0;
 		}

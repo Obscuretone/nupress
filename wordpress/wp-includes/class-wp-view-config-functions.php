@@ -119,7 +119,7 @@ class WP_View_Config_Functions {
 		);
 		$all_items_title = __( 'All items' );
 		if ( 'postType' === $kind ) {
-			$post_type_object = WP_Post_Functions::get_post_type_object( $name );
+			$post_type_object = \get_post_type_object( $name );
 			if ( $post_type_object && ! empty( $post_type_object->labels->all_items ) ) {
 				$all_items_title = $post_type_object->labels->all_items;
 			}

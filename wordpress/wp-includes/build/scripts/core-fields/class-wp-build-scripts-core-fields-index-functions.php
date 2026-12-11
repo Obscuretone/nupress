@@ -10,32 +10,32 @@ class WP_Build_Scripts_Core_Fields_Index_Functions {
 	public static function wp_register_core_post_type_supports_fields() {
 		$definitions = WP_Entity_Fields_Functions::wp_get_entity_field_collection_fields( __DIR__ . '/post_type_supports' );
 
-		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ) ) as $post_type ) {
+		foreach ( \get_post_types( array( 'show_in_rest' => true ) ) as $post_type ) {
 			// WordPress stores the arguments of a support as a list of argument
 			// arrays, and a support without arguments as `true`.
-			$editor = WP_Post_Functions::get_all_post_type_supports( $post_type )['editor'] ?? null;
+			$editor = \get_all_post_type_supports( $post_type )['editor'] ?? null;
 
 			$applies = array(
-				'author'            => WP_Post_Functions::post_type_supports( $post_type, 'author' ),
-				'comment_status'    => WP_Post_Functions::post_type_supports( $post_type, 'comments' ),
+				'author'            => \post_type_supports( $post_type, 'author' ),
+				'comment_status'    => \post_type_supports( $post_type, 'comments' ),
 				'date'              => true,
-				'discussion'        => WP_Post_Functions::post_type_supports( $post_type, 'comments' ) || WP_Post_Functions::post_type_supports( $post_type, 'trackbacks' ),
-				'excerpt'           => WP_Post_Functions::post_type_supports( $post_type, 'excerpt' ),
-				'featured_media'    => WP_Post_Functions::post_type_supports( $post_type, 'thumbnail' ) && WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ),
-				'format'            => WP_Post_Functions::post_type_supports( $post_type, 'post-formats' ) && WP_Theme_Functions::current_theme_supports( 'post-formats' ),
+				'discussion'        => \post_type_supports( $post_type, 'comments' ) || \post_type_supports( $post_type, 'trackbacks' ),
+				'excerpt'           => \post_type_supports( $post_type, 'excerpt' ),
+				'featured_media'    => \post_type_supports( $post_type, 'thumbnail' ) && WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ),
+				'format'            => \post_type_supports( $post_type, 'post-formats' ) && WP_Theme_Functions::current_theme_supports( 'post-formats' ),
 				'last_edited_date'  => true,
 				'notesCount'        => is_array( $editor ) && (bool) array_filter( array_column( $editor, 'notes' ) ),
-				'parent'            => WP_Post_Functions::is_post_type_hierarchical( $post_type ) && WP_Post_Functions::post_type_supports( $post_type, 'page-attributes' ),
+				'parent'            => WP_Post_Functions::is_post_type_hierarchical( $post_type ) && \post_type_supports( $post_type, 'page-attributes' ),
 				'password'          => true,
-				'ping_status'       => WP_Post_Functions::post_type_supports( $post_type, 'trackbacks' ),
-				'post-content-info' => WP_Post_Functions::post_type_supports( $post_type, 'editor' ),
+				'ping_status'       => \post_type_supports( $post_type, 'trackbacks' ),
+				'post-content-info' => \post_type_supports( $post_type, 'editor' ),
 				'publish_date'      => true,
 				'scheduled_date'    => true,
 				'slug'              => WP_Post_Functions::is_post_type_viewable( $post_type ),
 				'status'            => true,
 				'sticky'            => 'post' === $post_type,
 				'template'          => true,
-				'title'             => WP_Post_Functions::post_type_supports( $post_type, 'title' ),
+				'title'             => \post_type_supports( $post_type, 'title' ),
 			);
 
 			// Keeps the alphabetical order of the folders.
@@ -68,7 +68,7 @@ class WP_Build_Scripts_Core_Fields_Index_Functions {
 		WP_Entity_Fields_Functions::wp_register_entity_field_collection( __DIR__ . '/wp_block' );
 		// Patterns are sorted client-side, where the author's ID isn't a useful
 		// order, like the template authors.
-		if ( WP_Post_Functions::post_type_supports( 'wp_block', 'author' ) ) {
+		if ( \post_type_supports( 'wp_block', 'author' ) ) {
 			WP_Entity_Fields_Functions::wp_update_entity_fields(
 				'core',
 				'postType',

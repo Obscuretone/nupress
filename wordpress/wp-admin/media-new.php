@@ -22,7 +22,7 @@ WP_Media_Functions::wp_enqueue_media_new_upload();
 $post_id = 0;
 if ( isset( $_REQUEST['post_id'] ) ) {
 	$post_id = WP_Load_Functions::absint( $_REQUEST['post_id'] );
-	if ( ! WP_Post_Functions::get_post( $post_id ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
+	if ( ! \get_post( $post_id ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 		$post_id = 0;
 	}
 }

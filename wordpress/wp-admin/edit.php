@@ -18,7 +18,7 @@ if ( ! $typenow ) {
 	WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
 }
 
-if ( ! in_array( $typenow, WP_Post_Functions::get_post_types( array( 'show_ui' => true ) ), true ) ) {
+if ( ! in_array( $typenow, \get_post_types( array( 'show_ui' => true ) ), true ) ) {
 	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ) );
 }
 
@@ -35,7 +35,7 @@ if ( 'attachment' === $typenow ) {
 global $post_type, $post_type_object;
 
 $post_type        = $typenow;
-$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+$post_type_object = \get_post_type_object( $post_type );
 
 if ( ! $post_type_object ) {
 	WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
@@ -91,7 +91,7 @@ if ( $doaction ) {
 		// Prepare for deletion of all posts with a specified post status (i.e. Empty Trash).
 		$post_status = preg_replace( '/[^a-z0-9_-]+/i', '', $_REQUEST['post_status'] );
 		// Validate the post status exists.
-		if ( WP_Post_Functions::get_post_status_object( $post_status ) ) {
+		if ( \get_post_status_object( $post_status ) ) {
 			/**
 			 * @global wpdb $wpdb WordPress database abstraction object.
 			 */
@@ -170,18 +170,18 @@ if ( $doaction ) {
 		case 'delete':
 			$deleted = 0;
 			foreach ( (array) $post_ids as $post_id ) {
-				$post_del = WP_Post_Functions::get_post( $post_id );
+				$post_del = \get_post( $post_id );
 
 				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
 					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
 				}
 
 				if ( 'attachment' === $post_del->post_type ) {
-					if ( ! WP_Post_Functions::wp_delete_attachment( $post_id ) ) {
+					if ( ! \wp_delete_attachment( $post_id ) ) {
 						WP_Functions_Functions::wp_die( __( 'Error in deleting the attachment.' ) );
 					}
 				} else {
-					if ( ! WP_Post_Functions::wp_delete_post( $post_id ) ) {
+					if ( ! \wp_delete_post( $post_id ) ) {
 						WP_Functions_Functions::wp_die( __( 'Error in deleting the item.' ) );
 					}
 				}
@@ -462,7 +462,7 @@ foreach ( $bulk_counts as $message => $count ) {
 			$messages[] = sprintf(
 				'<a href="%1$s">%2$s</a>',
 				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_post_link( $ids[0] ) ),
-				WP_Formatting_Functions::esc_html( WP_Post_Functions::get_post_type_object( WP_Post_Functions::get_post_type( $ids[0] ) )->labels->edit_item )
+				WP_Formatting_Functions::esc_html( \get_post_type_object( WP_Post_Functions::get_post_type( $ids[0] ) )->labels->edit_item )
 			);
 		}
 	}

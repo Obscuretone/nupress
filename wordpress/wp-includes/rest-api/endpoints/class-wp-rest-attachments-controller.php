@@ -592,7 +592,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			}
 		}
 
-		$attachment    = WP_Post_Functions::get_post( $attachment_id );
+		$attachment    = \get_post( $attachment_id );
 		$fields_update = $this->update_additional_fields_for_object( $attachment, $request );
 
 		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
@@ -820,7 +820,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Matches logic in media_handle_upload().
 		if ( ! empty( $request['post'] ) ) {
-			$post = WP_Post_Functions::get_post( $request['post'] );
+			$post = \get_post( $request['post'] );
 			// The post date doesn't usually matter for pages, so don't backdate this upload.
 			if ( $post && 'page' !== $post->post_type && substr( $post->post_date, 0, 4 ) > 0 ) {
 				$time = $post->post_date;
@@ -917,7 +917,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			return $id;
 		}
 
-		$attachment = WP_Post_Functions::get_post( $id );
+		$attachment = \get_post( $id );
 
 		/**
 		 * Fires after a single attachment is created or updated via the REST API.
@@ -947,14 +947,14 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 */
 	protected function handle_featured_media( $featured_media, $post_id ) {
 		$post_type         = WP_Post_Functions::get_post_type( $post_id );
-		$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && WP_Post_Functions::post_type_supports( $post_type, 'thumbnail' );
+		$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && \post_type_supports( $post_type, 'thumbnail' );
 
 		// Similar check as in wp_insert_post().
 		if ( ! $thumbnail_support && WP_Post_Functions::get_post_mime_type( $post_id ) ) {
 			if ( WP_Post_Functions::wp_attachment_is( 'audio', $post_id ) ) {
-				$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+				$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
 			} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post_id ) ) {
-				$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
+				$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
 			}
 		}
 
@@ -990,7 +990,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			);
 		}
 
-		$attachment_before = WP_Post_Functions::get_post( $request['id'] );
+		$attachment_before = \get_post( $request['id'] );
 		$response          = parent::update_item( $request );
 
 		if ( WP_Load_Functions::is_wp_error( $response ) ) {
@@ -1004,7 +1004,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			WP_Post_Functions::update_post_meta( $data['id'], '_wp_attachment_image_alt', $request['alt_text'] );
 		}
 
-		$attachment = WP_Post_Functions::get_post( $request['id'] );
+		$attachment = \get_post( $request['id'] );
 
 		$fields_update = $this->update_additional_fields_for_object( $attachment, $request );
 
@@ -1043,7 +1043,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		$request['context'] = 'edit';
 
-		return $this->prepare_item_for_response( WP_Post_Functions::get_post( $request['id'] ), $request );
+		return $this->prepare_item_for_response( \get_post( $request['id'] ), $request );
 	}
 
 	/**
@@ -1285,7 +1285,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// Grab original attachment post so we can use it to set defaults.
-		$original_attachment_post = WP_Post_Functions::get_post( $attachment_id );
+		$original_attachment_post = \get_post( $attachment_id );
 
 		// Check request fields and assign default values.
 		$new_attachment_post                 = $this->prepare_item_for_database( $request );
@@ -1388,7 +1388,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		WP_Post_Functions::wp_update_attachment_metadata( $new_attachment_id, $new_image_meta );
 
-		$response = $this->prepare_item_for_response( WP_Post_Functions::get_post( $new_attachment_id ), $request );
+		$response = $this->prepare_item_for_response( \get_post( $new_attachment_id ), $request );
 		$response->set_status( 201 );
 		$response->header( 'Location', WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $new_attachment_id ) ) );
 
@@ -1538,7 +1538,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( in_array( 'source_url', $fields, true ) ) {
-			$data['source_url'] = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+			$data['source_url'] = \wp_get_attachment_url( $post->ID );
 		}
 
 		if ( in_array( 'missing_image_sizes', $fields, true ) ) {
@@ -1734,7 +1734,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$links = parent::prepare_links( $post );
 
 		if ( ! empty( $post->post_parent ) ) {
-			$post = WP_Post_Functions::get_post( $post->post_parent );
+			$post = \get_post( $post->post_parent );
 
 			if ( ! empty( $post ) ) {
 				$links['https://api.w.org/attached-to'] = array(

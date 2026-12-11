@@ -58,7 +58,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	public function __construct( $parent_post_type ) {
 		$this->parent_post_type = $parent_post_type;
-		$post_type_object       = WP_Post_Functions::get_post_type_object( $parent_post_type );
+		$post_type_object       = \get_post_type_object( $parent_post_type );
 		$parent_controller      = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {
@@ -159,7 +159,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		$parent_post = WP_Post_Functions::get_post( (int) $parent_post_id );
+		$parent_post = \get_post( (int) $parent_post_id );
 
 		if ( empty( $parent_post ) || empty( $parent_post->ID )
 			|| $this->parent_post_type !== $parent_post->post_type
@@ -214,7 +214,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		$revision = WP_Post_Functions::get_post( (int) $id );
+		$revision = \get_post( (int) $id );
 		if ( empty( $revision ) || empty( $revision->ID ) || 'revision' !== $revision->post_type ) {
 			return $error;
 		}
@@ -521,7 +521,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 		$previous = $this->prepare_item_for_response( $revision, $request );
 
-		$result = WP_Post_Functions::wp_delete_post( $request['id'], true );
+		$result = \wp_delete_post( $request['id'], true );
 
 		/**
 		 * Fires after a revision is deleted via the REST API.

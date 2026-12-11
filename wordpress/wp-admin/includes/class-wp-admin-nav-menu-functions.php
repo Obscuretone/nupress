@@ -29,7 +29,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 					if ( 'markup' === $response_format ) {
 						echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
-							array_map( 'wp_setup_nav_menu_item', array( WP_Post_Functions::get_post( $object_id ) ) ),
+							array_map( 'wp_setup_nav_menu_item', array( \get_post( $object_id ) ) ),
 							0,
 							(object) $args
 						);
@@ -68,8 +68,8 @@ class WP_Admin_Nav_Menu_Functions {
 				}
 			}
 		} elseif ( preg_match( '/quick-search-(posttype|taxonomy)-([a-zA-Z0-9_-]*\b)/', $type, $matches ) ) {
-			if ( 'posttype' === $matches[1] && WP_Post_Functions::get_post_type_object( $matches[2] ) ) {
-				$post_type_obj = WP_Admin_Nav_Menu_Functions::_wp_nav_menu_meta_box_object( WP_Post_Functions::get_post_type_object( $matches[2] ) );
+			if ( 'posttype' === $matches[1] && \get_post_type_object( $matches[2] ) ) {
+				$post_type_obj = WP_Admin_Nav_Menu_Functions::_wp_nav_menu_meta_box_object( \get_post_type_object( $matches[2] ) );
 				$query_args    = array(
 					'no_found_rows'          => true,
 					'update_post_meta_cache' => false,
@@ -114,7 +114,7 @@ class WP_Admin_Nav_Menu_Functions {
 					if ( 'markup' === $response_format ) {
 						$var_by_ref = $post->ID;
 						echo WP_Nav_Menu_Template_Functions::walk_nav_menu_tree(
-							array_map( 'wp_setup_nav_menu_item', array( WP_Post_Functions::get_post( $var_by_ref ) ) ),
+							array_map( 'wp_setup_nav_menu_item', array( \get_post( $var_by_ref ) ) ),
 							0,
 							(object) $args
 						);
@@ -226,7 +226,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 	/** @see wp_nav_menu_post_type_meta_boxes() */
 	public static function wp_nav_menu_post_type_meta_boxes() {
-		$post_types = WP_Post_Functions::get_post_types( array( 'show_in_nav_menus' => true ), 'object' );
+		$post_types = \get_post_types( array( 'show_in_nav_menus' => true ), 'object' );
 
 		if ( ! $post_types ) {
 			return;
@@ -510,7 +510,7 @@ class WP_Admin_Nav_Menu_Functions {
 		);
 
 		foreach ( (array) $menu_items_to_delete as $menu_item_id ) {
-			WP_Post_Functions::wp_delete_post( $menu_item_id, true );
+			\wp_delete_post( $menu_item_id, true );
 		}
 	}
 
@@ -590,7 +590,7 @@ class WP_Admin_Nav_Menu_Functions {
 		if ( ! empty( $menu_items ) ) {
 			foreach ( array_keys( $menu_items ) as $menu_item_id ) {
 				if ( WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_id ) ) {
-					WP_Post_Functions::wp_delete_post( $menu_item_id );
+					\wp_delete_post( $menu_item_id );
 				}
 			}
 		}
@@ -719,7 +719,7 @@ class WP_Admin_Nav_Menu_Functions {
 	/** @see wp_nav_menu_item_post_type_meta_box() */
 	public static function wp_nav_menu_item_post_type_meta_box( &$_nav_menu_placeholder, &$nav_menu_selected_id, &$request_parameters, &$one_theme_location_no_menus, $data_object, $box ) {
 		$post_type_name = $box['args']->name;
-		$post_type      = WP_Post_Functions::get_post_type_object( $post_type_name );
+		$post_type      = \get_post_type_object( $post_type_name );
 		$tab_name       = $post_type_name . '-tab';
 
 		// Paginate browsing for large numbers of post objects.
@@ -756,7 +756,7 @@ class WP_Admin_Nav_Menu_Functions {
 			$front_page_obj = null;
 
 			if ( ! empty( $front_page ) ) {
-				$front_page_obj = WP_Post_Functions::get_post( $front_page );
+				$front_page_obj = \get_post( $front_page );
 			}
 
 			if ( $front_page_obj ) {
@@ -786,7 +786,7 @@ class WP_Admin_Nav_Menu_Functions {
 			$posts_page = 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ? (int) WP_Option_Functions::get_option( 'page_for_posts' ) : 0;
 
 			if ( ! empty( $posts_page ) ) {
-				$posts_page_obj = WP_Post_Functions::get_post( $posts_page );
+				$posts_page_obj = \get_post( $posts_page );
 
 				if ( $posts_page_obj ) {
 					$front_page_obj->posts_page = true;
@@ -800,7 +800,7 @@ class WP_Admin_Nav_Menu_Functions {
 			$privacy_policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 			if ( ! empty( $privacy_policy_page_id ) ) {
-				$privacy_policy_page = WP_Post_Functions::get_post( $privacy_policy_page_id );
+				$privacy_policy_page = \get_post( $privacy_policy_page_id );
 
 				if ( $privacy_policy_page instanceof WP_Post && 'publish' === $privacy_policy_page->post_status ) {
 					$privacy_policy_page->privacy_policy_page = true;

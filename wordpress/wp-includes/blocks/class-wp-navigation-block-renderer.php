@@ -252,7 +252,7 @@ class WP_Navigation_Block_Renderer {
 	 * @return WP_Block_List Returns the inner blocks for the navigation block.
 	 */
 	private static function get_inner_blocks_from_navigation_post( $attributes ) {
-		$navigation_post = WP_Post_Functions::get_post( $attributes['ref'] );
+		$navigation_post = \get_post( $attributes['ref'] );
 		if ( ! isset( $navigation_post ) ) {
 			return new WP_Block_List( array(), $attributes );
 		}
@@ -492,7 +492,7 @@ class WP_Navigation_Block_Renderer {
 
 		$post_ids = WP_Blocks_Navigation_Functions::block_core_navigation_get_post_ids( $inner_blocks );
 		if ( $post_ids ) {
-			WP_Post_Functions::_prime_post_caches( $post_ids, false, false );
+			\_prime_post_caches( $post_ids, false, false );
 		}
 
 		return $inner_blocks;
@@ -516,7 +516,7 @@ class WP_Navigation_Block_Renderer {
 
 		// Load the navigation post.
 		if ( array_key_exists( 'ref', $attributes ) ) {
-			$navigation_post = WP_Post_Functions::get_post( $attributes['ref'] );
+			$navigation_post = \get_post( $attributes['ref'] );
 			if ( ! isset( $navigation_post ) ) {
 				return $navigation_name;
 			}

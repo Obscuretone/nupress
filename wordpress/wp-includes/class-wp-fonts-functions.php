@@ -105,7 +105,7 @@ class WP_Fonts_Functions {
 			return;
 		}
 
-		$font_faces_ids = WP_Post_Functions::get_children(
+		$font_faces_ids = \get_children(
 			array(
 				'post_parent' => $post_id,
 				'post_type'   => 'wp_font_face',
@@ -114,7 +114,7 @@ class WP_Fonts_Functions {
 		);
 
 		foreach ( $font_faces_ids as $font_faces_id ) {
-			WP_Post_Functions::wp_delete_post( $font_faces_id, true );
+			\wp_delete_post( $font_faces_id, true );
 		}
 	}
 

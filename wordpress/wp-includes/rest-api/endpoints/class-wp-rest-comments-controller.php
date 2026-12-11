@@ -158,7 +158,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( ! empty( $request['post'] ) ) {
 			foreach ( (array) $request['post'] as $post_id ) {
-				$post = WP_Post_Functions::get_post( $post_id );
+				$post = \get_post( $post_id );
 
 				if ( ! empty( $post_id ) && $post && ! $this->check_read_post_permission( $post, $request ) ) {
 					return new WP_Error(
@@ -455,7 +455,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $comment->comment_post_ID ) ) {
-			$post = WP_Post_Functions::get_post( (int) $comment->comment_post_ID );
+			$post = \get_post( (int) $comment->comment_post_ID );
 
 			if ( empty( $post ) ) {
 				return new WP_Error(
@@ -493,7 +493,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$post = WP_Post_Functions::get_post( $comment->comment_post_ID );
+		$post = \get_post( $comment->comment_post_ID );
 
 		if ( ! $this->check_read_permission( $comment, $request ) ) {
 			return new WP_Error(
@@ -659,7 +659,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		$post = WP_Post_Functions::get_post( (int) $request['post'] );
+		$post = \get_post( (int) $request['post'] );
 
 		if ( ! $post ) {
 			return new WP_Error(
@@ -1294,7 +1294,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $prepared_args['comment_post_ID'] ) ) {
-			$post = WP_Post_Functions::get_post( $prepared_args['comment_post_ID'] );
+			$post = \get_post( $prepared_args['comment_post_ID'] );
 
 			if ( empty( $post ) ) {
 				return new WP_Error(
@@ -1690,7 +1690,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( 0 !== (int) $comment->comment_post_ID ) {
-			$post       = WP_Post_Functions::get_post( $comment->comment_post_ID );
+			$post       = \get_post( $comment->comment_post_ID );
 			$post_route = WP_REST_Api_Functions::rest_get_route_for_post( $post );
 
 			if ( ! empty( $post->ID ) && $post_route ) {
@@ -2355,7 +2355,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return bool Whether post can be read.
 	 */
 	protected function check_read_post_permission( $post, $request ) {
-		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
+		$post_type = \get_post_type_object( $post->post_type );
 
 		// Return false if custom post type doesn't exist
 		if ( ! $post_type ) {
@@ -2496,7 +2496,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	protected function check_read_permission( $comment, $request ) {
 		if ( ! in_array( $comment->comment_type, array( 'note', 'reaction' ), true ) && ! empty( $comment->comment_post_ID ) ) {
-			$post = WP_Post_Functions::get_post( $comment->comment_post_ID );
+			$post = \get_post( $comment->comment_post_ID );
 			if ( $post ) {
 				if ( $this->check_read_post_permission( $post, $request ) && 1 === (int) $comment->comment_approved ) {
 					return true;
@@ -2712,7 +2712,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
 		if ( ! $post ) {
 			return new WP_Error(
@@ -2824,7 +2824,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return bool True if post type supports notes, false otherwise.
 	 */
 	private function check_post_type_supports_notes( $post_type ) {
-		$supports = WP_Post_Functions::get_all_post_type_supports( $post_type );
+		$supports = \get_all_post_type_supports( $post_type );
 
 		if ( ! isset( $supports['editor'] ) ) {
 			return false;

@@ -1641,7 +1641,7 @@ class WP_REST_Server {
 		}
 
 		if ( ! $should_add ) {
-			foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 				if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 					$should_add = true;
 					break;

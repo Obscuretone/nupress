@@ -193,7 +193,7 @@ function export_date_options( $post_type = 'post' ) {
 		<select name="post_status" id="post-status">
 			<option value="0"><?php _e( 'All' ); ?></option>
 			<?php
-			$post_statuses = WP_Post_Functions::get_post_stati( array( 'internal' => false ), 'objects' );
+			$post_statuses = \get_post_stati( array( 'internal' => false ), 'objects' );
 			foreach ( $post_statuses as $status ) :
 				?>
 			<option value="<?php echo WP_Formatting_Functions::esc_attr( $status->name ); ?>"><?php echo WP_Formatting_Functions::esc_html( $status->label ); ?></option>
@@ -252,7 +252,7 @@ function export_date_options( $post_type = 'post' ) {
 </ul>
 
 <?php
-foreach ( WP_Post_Functions::get_post_types(
+foreach ( \get_post_types(
 	array(
 		'_builtin'   => false,
 		'can_export' => true,

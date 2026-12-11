@@ -82,7 +82,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		if ( 'edit' === $request['context'] ) {
-			$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' );
+			$types = \get_post_types( array( 'show_in_rest' => true ), 'objects' );
 
 			foreach ( $types as $type ) {
 				if ( WP_Capabilities_Functions::current_user_can( $type->cap->edit_posts ) ) {
@@ -115,7 +115,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 		}
 
 		$data  = array();
-		$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' );
+		$types = \get_post_types( array( 'show_in_rest' => true ), 'objects' );
 
 		foreach ( $types as $type ) {
 			if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $type->cap->edit_posts ) ) {
@@ -138,7 +138,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$obj = WP_Post_Functions::get_post_type_object( $request['type'] );
+		$obj = \get_post_type_object( $request['type'] );
 
 		if ( empty( $obj ) ) {
 			return new WP_Error(
@@ -193,7 +193,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 		$taxonomies = WP_Functions_Functions::wp_list_pluck( $taxonomies, 'name' );
 		$base       = ! empty( $post_type->rest_base ) ? $post_type->rest_base : $post_type->name;
 		$namespace  = ! empty( $post_type->rest_namespace ) ? $post_type->rest_namespace : 'wp/v2';
-		$supports   = WP_Post_Functions::get_all_post_type_supports( $post_type->name );
+		$supports   = \get_all_post_type_supports( $post_type->name );
 
 		$fields = $this->get_fields_for_response( $request );
 		$data   = array();

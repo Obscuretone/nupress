@@ -25,7 +25,7 @@ class WP_Post_Thumbnail_Template_Functions {
 
 	/** @see get_post_thumbnail_id() */
 	public static function get_post_thumbnail_id( $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -76,7 +76,7 @@ class WP_Post_Thumbnail_Template_Functions {
 				$parent_post_ids[] = $post;
 			}
 		}
-		WP_Post_Functions::_prime_post_caches( $parent_post_ids, false, true );
+		\_prime_post_caches( $parent_post_ids, false, true );
 
 		foreach ( $wp_query->posts as $post ) {
 			$id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post );
@@ -86,7 +86,7 @@ class WP_Post_Thumbnail_Template_Functions {
 		}
 
 		if ( ! empty( $thumb_ids ) ) {
-			WP_Post_Functions::_prime_post_caches( $thumb_ids, false, true );
+			\_prime_post_caches( $thumb_ids, false, true );
 		}
 
 		$wp_query->thumbnails_cached = true;
@@ -94,7 +94,7 @@ class WP_Post_Thumbnail_Template_Functions {
 
 	/** @see get_the_post_thumbnail() */
 	public static function get_the_post_thumbnail( $post = null, $size = 'post-thumbnail', $attr = '' ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return '';

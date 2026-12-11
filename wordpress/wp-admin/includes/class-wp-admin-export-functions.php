@@ -166,7 +166,7 @@ class WP_Admin_Export_Functions {
 
 	/** @see wxr_post_taxonomy() */
 	public static function wxr_post_taxonomy() {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type );
 		if ( empty( $taxonomies ) ) {
@@ -232,14 +232,14 @@ class WP_Admin_Export_Functions {
 		header( 'Content-Type: text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
 
 		if ( 'all' !== $args['content'] && WP_Post_Functions::post_type_exists( $args['content'] ) ) {
-			$ptype = WP_Post_Functions::get_post_type_object( $args['content'] );
+			$ptype = \get_post_type_object( $args['content'] );
 			if ( ! $ptype->can_export ) {
 				$args['content'] = 'post';
 			}
 
 			$where = $wpdb->prepare( "{$wpdb->posts}.post_type = %s", $args['content'] );
 		} else {
-			$post_types = WP_Post_Functions::get_post_types( array( 'can_export' => true ) );
+			$post_types = \get_post_types( array( 'can_export' => true ) );
 			$esses      = array_fill( 0, count( $post_types ), '%s' );
 
 			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
@@ -681,7 +681,7 @@ class WP_Admin_Export_Functions {
 		<wp:post_password><?php echo WP_Admin_Export_Functions::wxr_cdata( $post->post_password ); ?></wp:post_password>
 		<wp:is_sticky><?php echo (int) $is_sticky; ?></wp:is_sticky>
 				<?php	if ( 'attachment' === $post->post_type ) : ?>
-		<wp:attachment_url><?php echo WP_Admin_Export_Functions::wxr_cdata( WP_Post_Functions::wp_get_attachment_url( $post->ID ) ); ?></wp:attachment_url>
+		<wp:attachment_url><?php echo WP_Admin_Export_Functions::wxr_cdata( \wp_get_attachment_url( $post->ID ) ); ?></wp:attachment_url>
 	<?php endif; ?>
 				<?php WP_Admin_Export_Functions::wxr_post_taxonomy(); ?>
 				<?php

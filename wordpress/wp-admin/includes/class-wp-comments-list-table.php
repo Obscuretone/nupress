@@ -676,7 +676,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 		$comment = $item;
 
 		if ( $comment->comment_post_ID > 0 ) {
-			$post = WP_Post_Functions::get_post( $comment->comment_post_ID );
+			$post = \get_post( $comment->comment_post_ID );
 		}
 
 		$edit_post_cap = $post ? 'edit_post' : 'edit_posts';
@@ -1107,7 +1107,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @param WP_Comment $comment The comment object.
 	 */
 	public function column_response( $comment ) {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( ! $post ) {
 			return;
@@ -1139,7 +1139,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 
 		echo $post_link;
 
-		$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
+		$post_type_object = \get_post_type_object( $post->post_type );
 		echo "<a href='" . WP_Link_Template_Functions::get_permalink( $post->ID ) . "' class='comments-view-item-link'>" . $post_type_object->labels->view_item . '</a>';
 
 		echo '<span class="post-com-count-wrapper post-com-count-', $post->ID, '">';

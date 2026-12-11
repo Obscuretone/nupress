@@ -37,7 +37,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 	 * @return array<string, WP_Post_Type> Array of registered post type objects keyed by their name.
 	 */
 	public function get_object_subtypes() {
-		$post_types = WP_Post_Functions::get_post_types( array( 'public' => true ), 'objects' );
+		$post_types = \get_post_types( array( 'public' => true ), 'objects' );
 		unset( $post_types['attachment'] );
 
 		$post_types = array_filter( $post_types, 'is_post_type_viewable' );

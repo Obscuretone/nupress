@@ -697,11 +697,11 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_die( -1 );
 		}
 
-		if ( ! WP_Post_Functions::get_post( $id ) ) {
+		if ( ! \get_post( $id ) ) {
 			WP_Functions_Functions::wp_die( 1 );
 		}
 
-		if ( WP_Post_Functions::wp_delete_post( $id ) ) {
+		if ( \wp_delete_post( $id ) ) {
 			WP_Functions_Functions::wp_die( 1 );
 		} else {
 			WP_Functions_Functions::wp_die( 0 );
@@ -721,7 +721,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_die( -1 );
 		}
 
-		if ( ! WP_Post_Functions::get_post( $id ) ) {
+		if ( ! \get_post( $id ) ) {
 			WP_Functions_Functions::wp_die( 1 );
 		}
 
@@ -760,11 +760,11 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_die( -1 );
 		}
 
-		if ( ! WP_Post_Functions::get_post( $id ) ) {
+		if ( ! \get_post( $id ) ) {
 			WP_Functions_Functions::wp_die( 1 );
 		}
 
-		if ( WP_Post_Functions::wp_delete_post( $id ) ) {
+		if ( \wp_delete_post( $id ) ) {
 			WP_Functions_Functions::wp_die( 1 );
 		} else {
 			WP_Functions_Functions::wp_die( 0 );
@@ -1042,7 +1042,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		check_ajax_referer( 'add-meta', '_ajax_nonce-add-meta' );
 		$count   = 0;
 		$post_id = (int) $_POST['post_id'];
-		$post    = WP_Post_Functions::get_post( $post_id );
+		$post    = \get_post( $post_id );
 
 		if ( isset( $_POST['metakeyselect'] ) || isset( $_POST['metakeyinput'] ) ) {
 			if ( ! $post || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
@@ -1441,7 +1441,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		$data = &$_POST;
 
-		$post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$post = \get_post( $post_id, ARRAY_A );
 		if ( ! $post ) {
 			WP_Functions_Functions::wp_die();
 		}
@@ -1489,7 +1489,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		// Hack: wp_unique_post_slug() doesn't work for drafts, so we will fake that our post is published.
 		if ( ! empty( $data['post_name'] ) && in_array( $post['post_status'], array( 'draft', 'pending' ), true ) ) {
 			$post['post_status'] = 'publish';
-			$data['post_name']   = WP_Post_Functions::wp_unique_post_slug( $data['post_name'], $post['ID'], $post['post_status'], $post['post_type'], $post['post_parent'] );
+			$data['post_name']   = \wp_unique_post_slug( $data['post_name'], $post['ID'], $post['post_status'], $post['post_type'], $post['post_parent'] );
 		}
 
 		// Update the post.
@@ -1501,17 +1501,17 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		$level = 0;
 		if ( WP_Post_Functions::is_post_type_hierarchical( $wp_list_table->screen->post_type ) ) {
-			$request_post = array( WP_Post_Functions::get_post( $_POST['post_ID'] ) );
+			$request_post = array( \get_post( $_POST['post_ID'] ) );
 			$parent       = $request_post[0]->post_parent;
 
 			while ( $parent > 0 ) {
-				$parent_post = WP_Post_Functions::get_post( $parent );
+				$parent_post = \get_post( $parent );
 				$parent      = $parent_post->post_parent;
 				++$level;
 			}
 		}
 
-		$wp_list_table->display_rows( array( WP_Post_Functions::get_post( $_POST['post_ID'] ) ), $level );
+		$wp_list_table->display_rows( array( \get_post( $_POST['post_ID'] ) ), $level );
 
 		WP_Functions_Functions::wp_die();
 	}
@@ -1576,7 +1576,7 @@ class WP_Admin_Ajax_Actions_Functions {
 	public static function wp_ajax_find_posts() {
 		check_ajax_referer( 'find-posts' );
 
-		$post_types = WP_Post_Functions::get_post_types( array( 'public' => true ), 'objects' );
+		$post_types = \get_post_types( array( 'public' => true ), 'objects' );
 		unset( $post_types['attachment'] );
 
 		$args = array(
@@ -1830,11 +1830,11 @@ class WP_Admin_Ajax_Actions_Functions {
 		if ( ! empty( $_POST['_wp_upload_failed_cleanup'] ) ) {
 			// Upload failed. Cleanup.
 			if ( WP_Post_Functions::wp_attachment_is_image( $attachment_id ) && WP_Capabilities_Functions::current_user_can( 'delete_post', $attachment_id ) ) {
-				$attachment = WP_Post_Functions::get_post( $attachment_id );
+				$attachment = \get_post( $attachment_id );
 
 				// Created at most 10 min ago.
 				if ( $attachment && ( time() - strtotime( $attachment->post_date_gmt ) < 600 ) ) {
-					WP_Post_Functions::wp_delete_attachment( $attachment_id, true );
+					\wp_delete_attachment( $attachment_id, true );
 					WP_Functions_Functions::wp_send_json_success();
 				}
 			}
@@ -2100,7 +2100,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$post = null;
 
 		if ( $post_id ) {
-			$post = WP_Post_Functions::get_post( $post_id );
+			$post = \get_post( $post_id );
 		}
 
 		check_ajax_referer( 'update-post_' . $post_id, '_wpnonce' );
@@ -2139,7 +2139,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$post_id = (int) $_POST['post_ID'];
-		$post    = WP_Post_Functions::get_post( $post_id );
+		$post    = \get_post( $post_id );
 
 		if ( ! $post ) {
 			WP_Functions_Functions::wp_die( 0 );
@@ -2204,7 +2204,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$post = WP_Post_Functions::get_post( $id );
+		$post = \get_post( $id );
 		if ( ! $post ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}
@@ -2266,7 +2266,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$query['post_status'] = 'inherit';
 		}
 
-		if ( WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'attachment' )->cap->read_private_posts ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'attachment' )->cap->read_private_posts ) ) {
 			$query['post_status'] .= ',private';
 		}
 
@@ -2330,7 +2330,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$changes = $_REQUEST['changes'];
-		$post    = WP_Post_Functions::get_post( $id, ARRAY_A );
+		$post    = \get_post( $id, ARRAY_A );
 		if ( ! $post ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}
@@ -2389,7 +2389,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		if ( MEDIA_TRASH && isset( $changes['status'] ) && 'trash' === $changes['status'] ) {
-			WP_Post_Functions::wp_delete_post( $id );
+			\wp_delete_post( $id );
 		} else {
 			WP_Post_Functions::wp_update_post( $post );
 		}
@@ -2420,7 +2420,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$post = WP_Post_Functions::get_post( $id, ARRAY_A );
+		$post = \get_post( $id, ARRAY_A );
 		if ( ! $post ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}
@@ -2482,7 +2482,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				continue;
 			}
 
-			$attachment = WP_Post_Functions::get_post( $attachment_id );
+			$attachment = \get_post( $attachment_id );
 
 			if ( ! $attachment ) {
 				continue;
@@ -2511,7 +2511,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		$id = (int) $attachment['id'];
 
-		$post = WP_Post_Functions::get_post( $id );
+		$post = \get_post( $id );
 		if ( ! $post ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}
@@ -2594,7 +2594,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$link_text = WP_Formatting_Functions::wp_basename( $src );
 		}
 
-		$post = WP_Post_Functions::get_post( $_POST['post_id'] ?? 0 );
+		$post = \get_post( $_POST['post_id'] ?? 0 );
 
 		// Ping WordPress for an embed.
 		$check_embed = $wp_embed->run_shortcode( '[embed]' . $src . '[/embed]' );
@@ -2866,7 +2866,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$post_id = isset( $_POST['post_ID'] ) ? (int) $_POST['post_ID'] : 0;
 
 		if ( $post_id > 0 ) {
-			$post = WP_Post_Functions::get_post( $post_id );
+			$post = \get_post( $post_id );
 
 			if ( ! $post || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 				WP_Functions_Functions::wp_send_json_error();
@@ -3017,7 +3017,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		if ( ! empty( $_POST['post_ID'] ) ) {
-			$post = WP_Post_Functions::get_post( (int) $_POST['post_ID'] );
+			$post = \get_post( (int) $_POST['post_ID'] );
 		}
 
 		// The embed shortcode requires a post.
@@ -4274,7 +4274,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		check_ajax_referer( $action, '_ajax_nonce-replyto-comment' );
 
 		$comment_post_id = (int) $_POST['comment_post_ID'];
-		$post            = WP_Post_Functions::get_post( $comment_post_id );
+		$post            = \get_post( $comment_post_id );
 
 		if ( ! $post ) {
 			WP_Functions_Functions::wp_die( -1 );
@@ -4465,11 +4465,11 @@ class WP_Admin_Ajax_Actions_Functions {
 			) {
 				switch ( $menu_item_data['menu-item-type'] ) {
 					case 'post_type':
-						$_object = WP_Post_Functions::get_post( $menu_item_data['menu-item-object-id'] );
+						$_object = \get_post( $menu_item_data['menu-item-object-id'] );
 						break;
 
 					case 'post_type_archive':
-						$_object = WP_Post_Functions::get_post_type_object( $menu_item_data['menu-item-object'] );
+						$_object = \get_post_type_object( $menu_item_data['menu-item-object'] );
 						break;
 
 					case 'taxonomy':
@@ -4495,7 +4495,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$menu_items = array();
 
 		foreach ( (array) $item_ids as $menu_item_id ) {
-			$menu_object = WP_Post_Functions::get_post( $menu_item_id );
+			$menu_object = \get_post( $menu_item_id );
 
 			if ( ! empty( $menu_object->ID ) ) {
 				$menu_object        = WP_Nav_Menu_Functions::wp_setup_nav_menu_item( $menu_object );
@@ -4538,7 +4538,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		if ( isset( $_POST['item-type'] ) && 'post_type' === $_POST['item-type'] ) {
 			$type     = 'posttype';
 			$callback = 'wp_nav_menu_item_post_type_meta_box';
-			$items    = (array) WP_Post_Functions::get_post_types( array( 'show_in_nav_menus' => true ), 'object' );
+			$items    = (array) \get_post_types( array( 'show_in_nav_menus' => true ), 'object' );
 		} elseif ( isset( $_POST['item-type'] ) && 'taxonomy' === $_POST['item-type'] ) {
 			$type     = 'taxonomy';
 			$callback = 'wp_nav_menu_item_taxonomy_meta_box';
@@ -4642,7 +4642,7 @@ class WP_Admin_Ajax_Actions_Functions {
 	public static function wp_ajax_get_revision_diffs() {
 		WP_Admin_Revision_Functions::register_legacy_functions();
 
-		$post = WP_Post_Functions::get_post( (int) $_REQUEST['post_id'] );
+		$post = \get_post( (int) $_REQUEST['post_id'] );
 		if ( ! $post ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}

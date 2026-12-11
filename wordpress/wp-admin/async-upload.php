@@ -38,7 +38,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 // Just fetch the detail form for that attachment.
 if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && $_REQUEST['fetch'] ) {
 	$id   = (int) $_REQUEST['attachment_id'];
-	$post = WP_Post_Functions::get_post( $id );
+	$post = \get_post( $id );
 	if ( 'attachment' !== $post->post_type ) {
 		WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
 	}
@@ -56,7 +56,7 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 
 					// Title shouldn't ever be empty, but use filename just in case.
 					$file     = WP_Post_Functions::get_attached_file( $post->ID );
-					$file_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+					$file_url = \wp_get_attachment_url( $post->ID );
 					$title    = $post->post_title ? $post->post_title : WP_Formatting_Functions::wp_basename( $file );
 					?>
 					<div class="filename new">
@@ -105,7 +105,7 @@ check_admin_referer( 'media-form' );
 $post_id = 0;
 if ( isset( $_REQUEST['post_id'] ) ) {
 	$post_id = WP_Load_Functions::absint( $_REQUEST['post_id'] );
-	if ( ! WP_Post_Functions::get_post( $post_id ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
+	if ( ! \get_post( $post_id ) || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 		$post_id = 0;
 	}
 }

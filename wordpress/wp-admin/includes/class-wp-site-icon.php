@@ -90,8 +90,8 @@ class WP_Site_Icon {
 	public function create_attachment_object( $cropped, $parent_attachment_id ) {
 		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.5.0', 'wp_copy_parent_attachment_properties()' );
 
-		$parent     = WP_Post_Functions::get_post( $parent_attachment_id );
-		$parent_url = WP_Post_Functions::wp_get_attachment_url( $parent->ID );
+		$parent     = \get_post( $parent_attachment_id );
+		$parent_url = \wp_get_attachment_url( $parent->ID );
 		$url        = str_replace( WP_Formatting_Functions::wp_basename( $parent_url ), WP_Formatting_Functions::wp_basename( $cropped ), $parent_url );
 
 		$size       = WP_Media_Functions::wp_getimagesize( $cropped );

@@ -29,7 +29,7 @@ class WP_Post_Template_Functions {
 			'before' => '',
 			'after'  => '',
 			'echo'   => true,
-			'post'   => WP_Post_Functions::get_post(),
+			'post'   => \get_post(),
 		);
 		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
@@ -51,7 +51,7 @@ class WP_Post_Template_Functions {
 
 	/** @see get_the_title() */
 	public static function get_the_title( $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		$post_title = $post->post_title ?? '';
 		$post_id    = $post->ID ?? 0;
@@ -111,7 +111,7 @@ class WP_Post_Template_Functions {
 
 	/** @see the_guid() */
 	public static function the_guid( $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		$post_guid = isset( $post->guid ) ? WP_Post_Template_Functions::get_the_guid( $post ) : '';
 		$post_id   = $post->ID ?? 0;
@@ -131,7 +131,7 @@ class WP_Post_Template_Functions {
 
 	/** @see get_the_guid() */
 	public static function get_the_guid( $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		$post_guid = $post->guid ?? '';
 		$post_id   = $post->ID ?? 0;
@@ -165,7 +165,7 @@ class WP_Post_Template_Functions {
 
 	/** @see get_the_content() */
 	public static function get_the_content( &$page, &$more, &$preview, &$pages, &$multipage, &$request_cookies, $more_link_text = null, $strip_teaser = false, $post = null ) {
-		$_post = WP_Post_Functions::get_post( $post );
+		$_post = \get_post( $post );
 
 		if ( ! ( $_post instanceof WP_Post ) ) {
 			return '';
@@ -285,7 +285,7 @@ class WP_Post_Template_Functions {
 
 	/** @see has_excerpt() */
 	public static function has_excerpt( $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 		return ( ! empty( $post->post_excerpt ) );
 	}
 
@@ -297,7 +297,7 @@ class WP_Post_Template_Functions {
 
 	/** @see get_post_class() */
 	public static function get_post_class( $css_class = '', $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		$classes = array();
 
@@ -323,7 +323,7 @@ class WP_Post_Template_Functions {
 		$classes[] = 'status-' . $post->post_status;
 
 		// Post Format.
-		if ( WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) {
+		if ( \post_type_supports( $post->post_type, 'post-formats' ) ) {
 			$post_format = WP_Post_Formats_Functions::get_post_format( $post->ID );
 
 			if ( $post_format && ! WP_Load_Functions::is_wp_error( $post_format ) ) {
@@ -488,7 +488,7 @@ class WP_Post_Template_Functions {
 					$classes[] = 'postid-' . $post_id;
 
 					// Post Format.
-					if ( WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) {
+					if ( \post_type_supports( $post->post_type, 'post-formats' ) ) {
 						$post_format = WP_Post_Formats_Functions::get_post_format( $post->ID );
 
 						if ( $post_format && ! WP_Load_Functions::is_wp_error( $post_format ) ) {
@@ -755,7 +755,7 @@ class WP_Post_Template_Functions {
 
 	/** @see _wp_link_page() */
 	public static function _wp_link_page( &$wp_rewrite, &$request_get, $i ) {
-		$post       = WP_Post_Functions::get_post();
+		$post       = \get_post();
 		$query_args = array();
 
 		if ( 1 === $i ) {
@@ -1089,13 +1089,13 @@ class WP_Post_Template_Functions {
 
 	/** @see wp_get_attachment_link() */
 	public static function wp_get_attachment_link( $post = 0, $size = 'thumbnail', $permalink = false, $icon = false, $text = false, $attr = '' ) {
-		$_post = WP_Post_Functions::get_post( $post );
+		$_post = \get_post( $post );
 
-		if ( empty( $_post ) || ( 'attachment' !== $_post->post_type ) || ! WP_Post_Functions::wp_get_attachment_url( $_post->ID ) ) {
+		if ( empty( $_post ) || ( 'attachment' !== $_post->post_type ) || ! \wp_get_attachment_url( $_post->ID ) ) {
 			return __( 'Missing Attachment' );
 		}
 
-		$url = WP_Post_Functions::wp_get_attachment_url( $_post->ID );
+		$url = \wp_get_attachment_url( $_post->ID );
 
 		if ( $permalink ) {
 			$url = WP_Link_Template_Functions::get_attachment_link( $_post->ID );
@@ -1156,7 +1156,7 @@ class WP_Post_Template_Functions {
 
 	/** @see prepend_attachment() */
 	public static function prepend_attachment( $content ) {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( empty( $post->post_type ) || 'attachment' !== $post->post_type ) {
 			return $content;
@@ -1164,17 +1164,17 @@ class WP_Post_Template_Functions {
 
 		if ( WP_Post_Functions::wp_attachment_is( 'video', $post ) ) {
 			$meta = WP_Post_Functions::wp_get_attachment_metadata( WP_Post_Template_Functions::get_the_ID() );
-			$atts = array( 'src' => WP_Post_Functions::wp_get_attachment_url() );
+			$atts = array( 'src' => \wp_get_attachment_url() );
 			if ( ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
 				$atts['width']  = (int) $meta['width'];
 				$atts['height'] = (int) $meta['height'];
 			}
 			if ( WP_Post_Thumbnail_Template_Functions::has_post_thumbnail() ) {
-				$atts['poster'] = WP_Post_Functions::wp_get_attachment_url( WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id() );
+				$atts['poster'] = \wp_get_attachment_url( WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id() );
 			}
 			$p = WP_Media_Functions::wp_video_shortcode( $atts );
 		} elseif ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
-			$p = WP_Media_Functions::wp_audio_shortcode( array( 'src' => WP_Post_Functions::wp_get_attachment_url() ) );
+			$p = WP_Media_Functions::wp_audio_shortcode( array( 'src' => \wp_get_attachment_url() ) );
 		} else {
 			$p = '<p class="attachment">';
 			// Show the medium sized image representation of the attachment if available, and link to the raw file.
@@ -1198,7 +1198,7 @@ class WP_Post_Template_Functions {
 
 	/** @see get_the_password_form() */
 	public static function get_the_password_form( &$request_cookies, $post = 0 ) {
-		$post                  = WP_Post_Functions::get_post( $post );
+		$post                  = \get_post( $post );
 		$field_id              = 'pwbox-' . ( empty( $post->ID ) ? wp_rand() : $post->ID );
 		$invalid_password      = '';
 		$invalid_password_html = '';
@@ -1297,7 +1297,7 @@ class WP_Post_Template_Functions {
 
 	/** @see get_page_template_slug() */
 	public static function get_page_template_slug( $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -1314,7 +1314,7 @@ class WP_Post_Template_Functions {
 
 	/** @see wp_post_revision_title() */
 	public static function wp_post_revision_title( $revision, $link = true ) {
-		$revision = WP_Post_Functions::get_post( $revision );
+		$revision = \get_post( $revision );
 
 		if ( ! $revision ) {
 			return $revision;
@@ -1348,7 +1348,7 @@ class WP_Post_Template_Functions {
 
 	/** @see wp_post_revision_title_expanded() */
 	public static function wp_post_revision_title_expanded( $revision, $link = true ) {
-		$revision = WP_Post_Functions::get_post( $revision );
+		$revision = \get_post( $revision );
 
 		if ( ! $revision ) {
 			return $revision;
@@ -1405,8 +1405,8 @@ class WP_Post_Template_Functions {
 
 	/** @see get_post_parent() */
 	public static function get_post_parent( $post = null ) {
-		$wp_post = WP_Post_Functions::get_post( $post );
-		return ! empty( $wp_post->post_parent ) ? WP_Post_Functions::get_post( $wp_post->post_parent ) : null;
+		$wp_post = \get_post( $post );
+		return ! empty( $wp_post->post_parent ) ? \get_post( $wp_post->post_parent ) : null;
 	}
 
 	/** @see has_post_parent() */
@@ -1421,7 +1421,7 @@ class WP_Post_Template_Functions {
 
 	/** @see get_the_ID() */
 	public static function get_the_ID() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 		return ! empty( $post ) ? $post->ID : false;
 	}
 
@@ -1431,7 +1431,7 @@ class WP_Post_Template_Functions {
 			WP_Functions_Functions::_deprecated_argument( 'get_the_excerpt', '2.3.0' );
 		}
 
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 		if ( empty( $post ) ) {
 			return '';
 		}
@@ -1521,7 +1521,7 @@ class WP_Post_Template_Functions {
 
 	/** @see wp_list_post_revisions() */
 	public static function wp_list_post_revisions( $post = 0, $type = 'all' ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return;
@@ -1562,7 +1562,7 @@ class WP_Post_Template_Functions {
 
 	/** @see post_password_required() */
 	public static function post_password_required( &$request_cookies, $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( empty( $post->post_password ) ) {
 			/** This filter is documented in wp-includes/post-template.php */

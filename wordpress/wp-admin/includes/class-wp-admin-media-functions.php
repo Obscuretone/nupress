@@ -219,7 +219,7 @@ class WP_Admin_Media_Functions {
 	/** @see media_handle_upload() */
 	public static function media_handle_upload( $file_id, $post_id, $post_data = array(), $overrides = array( 'test_form' => false ) ) {
 		$time = WP_Functions_Functions::current_time( 'mysql' );
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
 		if ( $post ) {
 			// The post date doesn't usually matter for pages, so don't backdate this upload.
@@ -381,7 +381,7 @@ class WP_Admin_Media_Functions {
 		if ( isset( $post_data['post_date'] ) && substr( $post_data['post_date'], 0, 4 ) > 0 ) {
 			$time = $post_data['post_date'];
 		} else {
-			$post = WP_Post_Functions::get_post( $post_id );
+			$post = \get_post( $post_id );
 			if ( $post && substr( $post->post_date, 0, 4 ) > 0 ) {
 				$time = $post->post_date;
 			} else {
@@ -456,7 +456,7 @@ class WP_Admin_Media_Functions {
 		static $instance = 0;
 		++$instance;
 
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( ! $post && ! empty( $GLOBALS['post_ID'] ) ) {
 			$post = $GLOBALS['post_ID'];
@@ -546,7 +546,7 @@ class WP_Admin_Media_Functions {
 
 		if ( ! empty( $_POST['attachments'] ) ) {
 			foreach ( $_POST['attachments'] as $attachment_id => $attachment ) {
-				$post  = WP_Post_Functions::get_post( $attachment_id, ARRAY_A );
+				$post  = \get_post( $attachment_id, ARRAY_A );
 				$_post = $post;
 
 				if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $attachment_id ) ) {
@@ -844,7 +844,7 @@ class WP_Admin_Media_Functions {
 				return $id;
 			}
 
-			$src = WP_Post_Functions::wp_get_attachment_url( $id );
+			$src = \wp_get_attachment_url( $id );
 		}
 
 		// Finally, check to make sure the file has been saved, then return the HTML.
@@ -1003,7 +1003,7 @@ class WP_Admin_Media_Functions {
 	/** @see image_link_input_fields() */
 	public static function image_link_input_fields( $post, $url_type = '' ) {
 
-		$file = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+		$file = \wp_get_attachment_url( $post->ID );
 		$link = WP_Link_Template_Functions::get_attachment_link( $post->ID );
 
 		if ( empty( $url_type ) ) {
@@ -1053,7 +1053,7 @@ class WP_Admin_Media_Functions {
 
 	/** @see image_media_send_to_editor() */
 	public static function image_media_send_to_editor( $html, $attachment_id, $attachment ) {
-		$post = WP_Post_Functions::get_post( $attachment_id );
+		$post = \get_post( $attachment_id );
 
 		if ( str_starts_with( $post->post_mime_type, 'image' ) ) {
 			$url   = $attachment['url'];
@@ -1071,14 +1071,14 @@ class WP_Admin_Media_Functions {
 	/** @see get_attachment_fields_to_edit() */
 	public static function get_attachment_fields_to_edit( $post, $errors = null ) {
 		if ( is_int( $post ) ) {
-			$post = WP_Post_Functions::get_post( $post );
+			$post = \get_post( $post );
 		}
 
 		if ( is_array( $post ) ) {
 			$post = new WP_Post( (object) $post );
 		}
 
-		$image_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+		$image_url = \wp_get_attachment_url( $post->ID );
 
 		$edit_post = WP_Post_Functions::sanitize_post( $post, 'edit' );
 
@@ -1112,7 +1112,7 @@ class WP_Admin_Media_Functions {
 				'label' => __( 'File URL' ),
 				'input' => 'html',
 				'html'  => "<input type='text' class='text urlfield' readonly='readonly' name='attachments[$post->ID][url]' value='" . WP_Formatting_Functions::esc_attr( $image_url ) . "' /><br />",
-				'value' => WP_Post_Functions::wp_get_attachment_url( $post->ID ),
+				'value' => \wp_get_attachment_url( $post->ID ),
 				'helps' => __( 'Location of the uploaded file.' ),
 			),
 		);
@@ -1203,12 +1203,12 @@ class WP_Admin_Media_Functions {
 		$attachments = array();
 
 		if ( $post_id ) {
-			$post = WP_Post_Functions::get_post( $post_id );
+			$post = \get_post( $post_id );
 
 			if ( $post && 'attachment' === $post->post_type ) {
 				$attachments = array( $post->ID => $post );
 			} else {
-				$attachments = WP_Post_Functions::get_children(
+				$attachments = \get_children(
 					array(
 						'post_parent' => $post_id,
 						'post_type'   => 'attachment',
@@ -1256,12 +1256,12 @@ class WP_Admin_Media_Functions {
 			}
 		}
 
-		$post            = WP_Post_Functions::get_post( $attachment_id );
+		$post            = \get_post( $attachment_id );
 		$current_post_id = ! empty( $_GET['post_id'] ) ? (int) $_GET['post_id'] : 0;
 
 		$default_args = array(
 			'errors'     => null,
-			'send'       => $current_post_id ? WP_Post_Functions::post_type_supports( WP_Post_Functions::get_post_type( $current_post_id ), 'editor' ) : true,
+			'send'       => $current_post_id ? \post_type_supports( WP_Post_Functions::get_post_type( $current_post_id ), 'editor' ) : true,
 			'delete'     => true,
 			'toggle'     => true,
 			'show_title' => true,
@@ -1424,12 +1424,12 @@ class WP_Admin_Media_Functions {
 
 		if ( 'image' === $type && $calling_post_id
 			&& WP_Theme_Functions::current_theme_supports( 'post-thumbnails', WP_Post_Functions::get_post_type( $calling_post_id ) )
-			&& WP_Post_Functions::post_type_supports( WP_Post_Functions::get_post_type( $calling_post_id ), 'thumbnail' )
+			&& \post_type_supports( WP_Post_Functions::get_post_type( $calling_post_id ), 'thumbnail' )
 			&& WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $calling_post_id ) !== $attachment_id
 		) {
 
-			$calling_post             = WP_Post_Functions::get_post( $calling_post_id );
-			$calling_post_type_object = WP_Post_Functions::get_post_type_object( $calling_post->post_type );
+			$calling_post             = \get_post( $calling_post_id );
+			$calling_post_type_object = \get_post_type_object( $calling_post->post_type );
 
 			$ajax_nonce = wp_create_nonce( "set_post_thumbnail-$calling_post_id" );
 			$thumbnail  = "<a class='wp-post-thumbnail' id='wp-post-thumbnail-" . $attachment_id . "' href='#' onclick='WPSetAsThumbnail(\"$attachment_id\", \"$ajax_nonce\");return false;'>" . WP_Formatting_Functions::esc_html( $calling_post_type_object->labels->use_featured_image ) . '</a>';
@@ -1529,7 +1529,7 @@ class WP_Admin_Media_Functions {
 
 	/** @see get_compat_media_markup() */
 	public static function get_compat_media_markup( $attachment_id, $args = null ) {
-		$post = WP_Post_Functions::get_post( $attachment_id );
+		$post = \get_post( $attachment_id );
 
 		$default_args = array(
 			'errors'   => null,
@@ -1965,7 +1965,7 @@ class WP_Admin_Media_Functions {
 				 */
 				do_action( 'wp_media_attach_action', $action, $attachment_id, $parent_id );
 
-				WP_Post_Functions::clean_attachment_cache( $attachment_id );
+				\clean_attachment_cache( $attachment_id );
 			}
 
 			$location = 'upload.php';
@@ -2774,7 +2774,7 @@ class WP_Admin_Media_Functions {
 	<ul class="subsubsub">
 		<?php
 			$type_links = array();
-			$_num_posts = (array) WP_Post_Functions::wp_count_attachments();
+			$_num_posts = (array) \wp_count_attachments();
 			$matches    = WP_Post_Functions::wp_match_mime_types( array_keys( $post_mime_types ), array_keys( $_num_posts ) );
 			foreach ( $matches as $_type => $reals ) {
 				foreach ( $reals as $real ) {
@@ -2988,7 +2988,7 @@ class WP_Admin_Media_Functions {
 
 	/** @see attachment_submitbox_metadata() */
 	public static function attachment_submitbox_metadata() {
-		$post          = WP_Post_Functions::get_post();
+		$post          = \get_post();
 		$attachment_id = $post->ID;
 
 		$file     = WP_Post_Functions::get_attached_file( $attachment_id );
@@ -3004,7 +3004,7 @@ class WP_Admin_Media_Functions {
 		/** This filter is documented in wp-admin/includes/media.php */
 		$media_dims = apply_filters( 'media_meta', $media_dims, $post );
 
-		$att_url = WP_Post_Functions::wp_get_attachment_url( $attachment_id );
+		$att_url = \wp_get_attachment_url( $attachment_id );
 
 		$author = new WP_User( $post->post_author );
 
@@ -3026,7 +3026,7 @@ class WP_Admin_Media_Functions {
 
 	<?php
 		if ( $post->post_parent ) {
-			$post_parent = WP_Post_Functions::get_post( $post->post_parent );
+			$post_parent = \get_post( $post->post_parent );
 			if ( $post_parent && WP_Capabilities_Functions::current_user_can( 'read_post', $post_parent->ID ) ) {
 				$uploaded_to_title = $post_parent->post_title ? $post_parent->post_title : __( '(no title)' );
 				$uploaded_to_link  = WP_Link_Template_Functions::get_edit_post_link( $post->post_parent, 'raw' );
@@ -3217,7 +3217,7 @@ class WP_Admin_Media_Functions {
 
 		$alt_text = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
 
-		$att_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+		$att_url = \wp_get_attachment_url( $post->ID );
 		?>
 	<div class="wp_attachment_holder wp-clearfix">
 	<?php
@@ -3283,7 +3283,7 @@ class WP_Admin_Media_Functions {
 			$thumb_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $attachment_id );
 
 			if ( ! empty( $thumb_id ) ) {
-				$attr['poster'] = WP_Post_Functions::wp_get_attachment_url( $thumb_id );
+				$attr['poster'] = \wp_get_attachment_url( $thumb_id );
 			}
 
 			echo WP_Media_Functions::wp_video_shortcode( $attr );

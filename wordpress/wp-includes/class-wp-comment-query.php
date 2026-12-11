@@ -520,7 +520,7 @@ class WP_Comment_Query {
 				$comment_post_ids[] = $_comment->comment_post_ID;
 			}
 
-			WP_Post_Functions::_prime_post_caches( $comment_post_ids, false, false );
+			\_prime_post_caches( $comment_post_ids, false, false );
 		}
 
 		/**

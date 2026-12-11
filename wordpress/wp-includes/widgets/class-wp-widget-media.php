@@ -187,7 +187,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 		if ( empty( $attachment ) ) {
 			return false;
 		}
-		$attachment = WP_Post_Functions::get_post( $attachment );
+		$attachment = \get_post( $attachment );
 		if ( ! $attachment ) {
 			return false;
 		}
@@ -366,7 +366,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 */
 	public function display_media_state( $states, $post = null ) {
 		if ( ! $post ) {
-			$post = WP_Post_Functions::get_post();
+			$post = \get_post();
 		}
 
 		// Count how many times this attachment is used in widgets.

@@ -144,7 +144,7 @@ final class WP_Customize_Nav_Menus {
 		$items = array();
 
 		if ( 'post_type' === $object_type ) {
-			$post_type = WP_Post_Functions::get_post_type_object( $object_name );
+			$post_type = \get_post_type_object( $object_name );
 			if ( ! $post_type ) {
 				return new WP_Error( 'nav_menus_invalid_post_type' );
 			}
@@ -159,7 +159,7 @@ final class WP_Customize_Nav_Menus {
 				// Insert Front Page or custom "Home" link.
 				$front_page = 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ? (int) WP_Option_Functions::get_option( 'page_on_front' ) : 0;
 				if ( ! empty( $front_page ) ) {
-					$front_page_obj      = WP_Post_Functions::get_post( $front_page );
+					$front_page_obj      = \get_post( $front_page );
 					$important_pages[]   = $front_page_obj;
 					$suppress_page_ids[] = $front_page_obj->ID;
 				} else {
@@ -177,7 +177,7 @@ final class WP_Customize_Nav_Menus {
 				// Insert Posts Page.
 				$posts_page = 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ? (int) WP_Option_Functions::get_option( 'page_for_posts' ) : 0;
 				if ( ! empty( $posts_page ) ) {
-					$posts_page_obj      = WP_Post_Functions::get_post( $posts_page );
+					$posts_page_obj      = \get_post( $posts_page );
 					$important_pages[]   = $posts_page_obj;
 					$suppress_page_ids[] = $posts_page_obj->ID;
 				}
@@ -185,7 +185,7 @@ final class WP_Customize_Nav_Menus {
 				// Insert Privacy Policy Page.
 				$privacy_policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 				if ( ! empty( $privacy_policy_page_id ) ) {
-					$privacy_policy_page = WP_Post_Functions::get_post( $privacy_policy_page_id );
+					$privacy_policy_page = \get_post( $privacy_policy_page_id );
 					if ( $privacy_policy_page instanceof WP_Post && 'publish' === $privacy_policy_page->post_status ) {
 						$important_pages[]   = $privacy_policy_page;
 						$suppress_page_ids[] = $privacy_policy_page->ID;
@@ -209,7 +209,7 @@ final class WP_Customize_Nav_Menus {
 			$posts = array();
 			if ( 0 === $page && $this->manager->get_setting( 'nav_menus_created_posts' ) ) {
 				foreach ( $this->manager->get_setting( 'nav_menus_created_posts' )->value() as $post_id ) {
-					$auto_draft_post = WP_Post_Functions::get_post( $post_id );
+					$auto_draft_post = \get_post( $post_id );
 					if ( $post_type->name === $auto_draft_post->post_type ) {
 						$posts[] = $auto_draft_post;
 					}
@@ -242,7 +242,7 @@ final class WP_Customize_Nav_Menus {
 					$post_title = sprintf( __( '#%d (no title)' ), $post->ID );
 				}
 
-				$post_type_label = WP_Post_Functions::get_post_type_object( $post->post_type )->labels->singular_name;
+				$post_type_label = \get_post_type_object( $post->post_type )->labels->singular_name;
 				$post_states     = WP_Admin_Template_Functions::get_post_states( $post );
 				if ( ! empty( $post_states ) ) {
 					$post_type_label = implode( ',', $post_states );
@@ -362,7 +362,7 @@ final class WP_Customize_Nav_Menus {
 	public function search_available_items_query( $args = array() ) {
 		$items = array();
 
-		$post_type_objects = WP_Post_Functions::get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
+		$post_type_objects = \get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
 		$query             = array(
 			'post_type'              => array_keys( $post_type_objects ),
 			'suppress_filters'       => true,
@@ -515,7 +515,7 @@ final class WP_Customize_Nav_Menus {
 				'untitled'               => _x( '(no label)', 'missing menu item navigation label' ),
 				'unnamed'                => _x( '(unnamed)', 'Missing menu name.' ),
 				'custom_label'           => __( 'Custom Link' ),
-				'page_label'             => WP_Post_Functions::get_post_type_object( 'page' )->labels->singular_name,
+				'page_label'             => \get_post_type_object( 'page' )->labels->singular_name,
 				/* translators: %s: Menu location. */
 				'menuLocation'           => _x( '(Currently set to: %s)', 'menu' ),
 				'locationsTitle'         => 1 === $num_locations ? __( 'Menu Location' ) : __( 'Menu Locations' ),
@@ -901,7 +901,7 @@ final class WP_Customize_Nav_Menus {
 	public function available_item_types() {
 		$item_types = array();
 
-		$post_types = WP_Post_Functions::get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
+		$post_types = \get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
 		if ( $post_types ) {
 			foreach ( $post_types as $slug => $post_type ) {
 				$item_types[] = array(
@@ -982,13 +982,13 @@ final class WP_Customize_Nav_Menus {
 		unset( $postarr['post_name'] );
 
 		WP_Plugin_Functions::add_filter( 'wp_insert_post_empty_content', '__return_false', 1000 );
-		$r = WP_Post_Functions::wp_insert_post( WP_Formatting_Functions::wp_slash( $postarr ), true );
+		$r = \wp_insert_post( WP_Formatting_Functions::wp_slash( $postarr ), true );
 		WP_Plugin_Functions::remove_filter( 'wp_insert_post_empty_content', '__return_false', 1000 );
 
 		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			return $r;
 		} else {
-			return WP_Post_Functions::get_post( $r );
+			return \get_post( $r );
 		}
 	}
 
@@ -1031,7 +1031,7 @@ final class WP_Customize_Nav_Menus {
 			WP_Functions_Functions::wp_send_json_error( 'missing_post_type_param' );
 		}
 
-		$post_type_object = WP_Post_Functions::get_post_type_object( $params['post_type'] );
+		$post_type_object = \get_post_type_object( $params['post_type'] );
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->create_posts ) || ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->publish_posts ) ) {
 			WP_Functions_Functions::status_header( 403 );
 			WP_Functions_Functions::wp_send_json_error( 'insufficient_post_permissions' );
@@ -1241,7 +1241,7 @@ final class WP_Customize_Nav_Menus {
 			</h4>
 			<div class="accordion-section-content" id="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>-content">
 				<?php if ( 'post_type' === $available_item_type['type'] ) : ?>
-					<?php $post_type_obj = WP_Post_Functions::get_post_type_object( $available_item_type['object'] ); ?>
+					<?php $post_type_obj = \get_post_type_object( $available_item_type['object'] ); ?>
 					<?php if ( WP_Capabilities_Functions::current_user_can( $post_type_obj->cap->create_posts ) && WP_Capabilities_Functions::current_user_can( $post_type_obj->cap->publish_posts ) ) : ?>
 						<div class="new-content-item-wrapper">
 							<label for="<?php echo WP_Formatting_Functions::esc_attr( 'create-item-input-' . $available_item_type['object'] ); ?>"><?php echo WP_Formatting_Functions::esc_html( $post_type_obj->labels->add_new_item ); ?></label>
@@ -1378,11 +1378,11 @@ final class WP_Customize_Nav_Menus {
 			if ( empty( $post_id ) ) {
 				continue;
 			}
-			$post = WP_Post_Functions::get_post( $post_id );
+			$post = \get_post( $post_id );
 			if ( 'auto-draft' !== $post->post_status && 'draft' !== $post->post_status ) {
 				continue;
 			}
-			$post_type_obj = WP_Post_Functions::get_post_type_object( $post->post_type );
+			$post_type_obj = \get_post_type_object( $post->post_type );
 			if ( ! $post_type_obj ) {
 				continue;
 			}

@@ -41,7 +41,7 @@ class WP_Blocks_Latest_Comments_Functions {
 		if ( ! empty( $comments ) ) {
 			// Prime the cache for associated posts. This is copied from \WP_Widget_Recent_Comments::widget().
 			$post_ids = array_unique( WP_Functions_Functions::wp_list_pluck( $comments, 'comment_post_ID' ) );
-			WP_Post_Functions::_prime_post_caches( $post_ids, strpos( WP_Option_Functions::get_option( 'permalink_structure' ), '%category%' ), false );
+			\_prime_post_caches( $post_ids, strpos( WP_Option_Functions::get_option( 'permalink_structure' ), '%category%' ), false );
 
 			foreach ( $comments as $comment ) {
 				$list_items_markup .= '<li class="wp-block-latest-comments__comment">';

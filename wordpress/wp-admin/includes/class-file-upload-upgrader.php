@@ -113,7 +113,7 @@ class File_Upload_Upgrader {
 		} elseif ( is_numeric( $_GET[ $urlholder ] ) ) {
 			// Numeric Package = previously uploaded file, see above.
 			$this->id   = (int) $_GET[ $urlholder ];
-			$attachment = WP_Post_Functions::get_post( $this->id );
+			$attachment = \get_post( $this->id );
 			if ( empty( $attachment ) ) {
 				WP_Functions_Functions::wp_die( __( 'Please select a file' ) );
 			}
@@ -145,7 +145,7 @@ class File_Upload_Upgrader {
 	 */
 	public function cleanup() {
 		if ( $this->id ) {
-			WP_Post_Functions::wp_delete_attachment( $this->id );
+			\wp_delete_attachment( $this->id );
 
 		} elseif ( file_exists( $this->package ) ) {
 			return @unlink( $this->package );

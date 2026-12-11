@@ -4778,13 +4778,13 @@ EOD;
 				continue;
 			}
 
-			$del_post = WP_Post_Functions::get_post( $post_id );
+			$del_post = \get_post( $post_id );
 
 			if ( ! $del_post || 'trash' !== $del_post->post_status ) {
 				WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_status' );
 				WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_time' );
 			} else {
-				WP_Post_Functions::wp_delete_post( $post_id );
+				\wp_delete_post( $post_id );
 			}
 		}
 
@@ -6663,7 +6663,7 @@ All at ###SITENAME###
 		// @todo Tidy this code and make the debug code optional.
 		require_once ABSPATH . WPINC . '/class-IXR.php';
 
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 		if ( ! $post ) {
 			return false;
 		}

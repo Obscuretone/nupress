@@ -93,7 +93,7 @@ class WP_MS_Functions_Functions {
 	/** @see get_blog_post() */
 	public static function get_blog_post( $blog_id, $post_id ) {
 		\switch_to_blog( $blog_id );
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 		\restore_current_blog();
 
 		return $post;

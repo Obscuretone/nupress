@@ -902,7 +902,7 @@ class WP_General_Template_Functions {
 			if ( is_array( $post_type ) ) {
 				$post_type = reset( $post_type );
 			}
-			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+			$post_type_object = \get_post_type_object( $post_type );
 			if ( ! $post_type_object->has_archive ) {
 				$title = WP_General_Template_Functions::post_type_archive_title( '', false );
 			}
@@ -1050,7 +1050,7 @@ class WP_General_Template_Functions {
 			$post_type = reset( $post_type );
 		}
 
-		$post_type_obj = WP_Post_Functions::get_post_type_object( $post_type );
+		$post_type_obj = \get_post_type_object( $post_type );
 
 		/**
 		 * Filters the post type archive title.
@@ -1307,7 +1307,7 @@ class WP_General_Template_Functions {
 			$post_type = reset( $post_type );
 		}
 
-		$post_type_obj = WP_Post_Functions::get_post_type_object( $post_type );
+		$post_type_obj = \get_post_type_object( $post_type );
 
 		// Check if a description is set.
 		$description = $post_type_obj->description ?? '';
@@ -1391,7 +1391,7 @@ class WP_General_Template_Functions {
 
 		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
-		$post_type_object = WP_Post_Functions::get_post_type_object( $parsed_args['post_type'] );
+		$post_type_object = \get_post_type_object( $parsed_args['post_type'] );
 		if ( ! WP_Post_Functions::is_post_type_viewable( $post_type_object ) ) {
 			return null;
 		}
@@ -1622,7 +1622,7 @@ class WP_General_Template_Functions {
 
 	/** @see the_date_xml() */
 	public static function the_date_xml() {
-		echo WP_Functions_Functions::mysql2date( 'Y-m-d', WP_Post_Functions::get_post()->post_date, false );
+		echo WP_Functions_Functions::mysql2date( 'Y-m-d', \get_post()->post_date, false );
 	}
 
 	/** @see the_date() */
@@ -1657,7 +1657,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_the_date() */
 	public static function get_the_date( $format = '', $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -1704,7 +1704,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_the_modified_date() */
 	public static function get_the_modified_date( $format = '', $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			// For backward compatibility, failures go through the filter below.
@@ -1744,7 +1744,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_the_time() */
 	public static function get_the_time( $format = '', $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -1769,7 +1769,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_post_time() */
 	public static function get_post_time( $format = 'U', $gmt = false, $post = null, $translate = false ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -1820,7 +1820,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_post_datetime() */
 	public static function get_post_datetime( $post = null, $field = 'date', $source = 'local' ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -1876,7 +1876,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_the_modified_time() */
 	public static function get_the_modified_time( $format = '', $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			// For backward compatibility, failures go through the filter below.
@@ -1903,7 +1903,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_post_modified_time() */
 	public static function get_post_modified_time( $format = 'U', $gmt = false, $post = null, $translate = false ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -1950,7 +1950,7 @@ class WP_General_Template_Functions {
 	public static function the_weekday() {
 		global $wp_locale;
 
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( ! $post ) {
 			return;
@@ -1977,7 +1977,7 @@ class WP_General_Template_Functions {
 	public static function the_weekday_date( $before = '', $after = '' ) {
 		global $wp_locale, $currentday, $previousweekday;
 
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( ! $post ) {
 			return;
@@ -2192,7 +2192,7 @@ class WP_General_Template_Functions {
 					$post_type = reset( $post_type );
 				}
 
-				$post_type_obj = WP_Post_Functions::get_post_type_object( $post_type );
+				$post_type_obj = \get_post_type_object( $post_type );
 
 				$title = sprintf(
 					$args['posttypetitle'],

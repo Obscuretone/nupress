@@ -197,7 +197,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $request['post'] ) ) {
-			$post = WP_Post_Functions::get_post( $request['post'] );
+			$post = \get_post( $request['post'] );
 
 			if ( ! $post ) {
 				return new WP_Error(

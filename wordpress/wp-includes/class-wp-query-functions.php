@@ -623,7 +623,7 @@ class WP_Query_Functions {
 			$taxonomies = array_keys( $query->tax_query->queried_terms );
 			$post_types = array();
 
-			foreach ( WP_Post_Functions::get_post_types( array( 'exclude_from_search' => false ) ) as $post_type ) {
+			foreach ( \get_post_types( array( 'exclude_from_search' => false ) ) as $post_type ) {
 				$object_taxonomies = 'attachment' === $post_type ? WP_Media_Functions::get_taxonomies_for_attachments() : WP_Taxonomy_Functions::get_object_taxonomies( $post_type );
 				if ( array_intersect( $taxonomies, $object_taxonomies ) ) {
 					$post_types[] = $post_type;
@@ -634,7 +634,7 @@ class WP_Query_Functions {
 		}
 
 		if ( empty( $post_types ) || 'any' === $post_types ) {
-			$post_types = WP_Post_Functions::get_post_types( array( 'exclude_from_search' => false ) );
+			$post_types = \get_post_types( array( 'exclude_from_search' => false ) );
 		}
 
 		$random_post_types = array();
@@ -645,7 +645,7 @@ class WP_Query_Functions {
 				continue;
 			}
 
-			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+			$post_type_object = \get_post_type_object( $post_type );
 
 			if ( $post_type_object && $post_type_object->randomable ) {
 				$random_post_types[] = $post_type_object->name;
@@ -770,7 +770,7 @@ class WP_Query_Functions {
 			shuffle( $post_ids );
 
 			foreach ( $post_ids as $post_id ) {
-				$post = WP_Post_Functions::get_post( (int) $post_id );
+				$post = \get_post( (int) $post_id );
 
 				if (
 					$post instanceof WP_Post
@@ -926,7 +926,7 @@ class WP_Query_Functions {
 	public static function wp_random_content_flush_rewrite_rules_for_post( &$wp_rewrite, $post_id, $post = null, $update = false, $post_before = null ): void {
 		// Only look up a real ID: get_post() falls back to the global post for an empty value.
 		if ( null === $post && (int) $post_id > 0 ) {
-			$post = WP_Post_Functions::get_post( (int) $post_id );
+			$post = \get_post( (int) $post_id );
 		}
 
 		if ( ! $post instanceof WP_Post ) {

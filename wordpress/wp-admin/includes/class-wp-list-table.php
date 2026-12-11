@@ -798,7 +798,7 @@ class WP_List_Table {
 
 		$selected_month = isset( $_GET['m'] ) ? (int) $_GET['m'] : 0;
 		?>
-		<label for="filter-by-date" class="screen-reader-text"><?php echo WP_Post_Functions::get_post_type_object( $post_type )->labels->filter_by_date; ?></label>
+		<label for="filter-by-date" class="screen-reader-text"><?php echo \get_post_type_object( $post_type )->labels->filter_by_date; ?></label>
 		<select name="m" id="filter-by-date">
 			<option<?php WP_General_Template_Functions::selected( $selected_month, 0 ); ?> value="0"><?php _e( 'All dates' ); ?></option>
 		<?php
@@ -867,7 +867,7 @@ class WP_List_Table {
 	 * @param int $pending_comments Number of pending comments.
 	 */
 	protected function comments_bubble( $post_id, $pending_comments ) {
-		$post_object   = WP_Post_Functions::get_post( $post_id );
+		$post_object   = \get_post( $post_id );
 		$edit_post_cap = $post_object ? 'edit_post' : 'edit_posts';
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $edit_post_cap, $post_id )

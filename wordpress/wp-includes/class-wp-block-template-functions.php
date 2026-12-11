@@ -227,7 +227,7 @@ class WP_Block_Template_Functions {
 		$p = $wp_query->query['p'] ?? null;
 
 		$post_id = $page_id ? $page_id : $p;
-		$post    = WP_Post_Functions::get_post( $post_id );
+		$post    = \get_post( $post_id );
 
 		if (
 			$post &&

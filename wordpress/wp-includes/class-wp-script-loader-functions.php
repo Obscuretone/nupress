@@ -2103,7 +2103,7 @@ class WP_Script_Loader_Functions {
 			}
 		} else {
 			$post_type        = ( 'edit' === $current_screen->base && $current_screen->post_type ) ? $current_screen->post_type : 'post';
-			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+			$post_type_object = \get_post_type_object( $post_type );
 
 			if ( ! $post_type_object instanceof WP_Post_Type ) {
 				return;

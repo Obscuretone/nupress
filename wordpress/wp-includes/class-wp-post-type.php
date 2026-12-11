@@ -695,9 +695,9 @@ final class WP_Post_Type {
 		if ( ! empty( $this->supports ) ) {
 			foreach ( $this->supports as $feature => $args ) {
 				if ( is_array( $args ) ) {
-					WP_Post_Functions::add_post_type_support( $this->name, $feature, $args );
+					\add_post_type_support( $this->name, $feature, $args );
 				} else {
-					WP_Post_Functions::add_post_type_support( $this->name, $args );
+					\add_post_type_support( $this->name, $args );
 				}
 			}
 			unset( $this->supports );
@@ -707,14 +707,14 @@ final class WP_Post_Type {
 			 * 'autosave' support needs to be explicitly removed if not desired.
 			 */
 			if (
-				WP_Post_Functions::post_type_supports( $this->name, 'editor' ) &&
-				! WP_Post_Functions::post_type_supports( $this->name, 'autosave' )
+				\post_type_supports( $this->name, 'editor' ) &&
+				! \post_type_supports( $this->name, 'autosave' )
 			) {
-				WP_Post_Functions::add_post_type_support( $this->name, 'autosave' );
+				\add_post_type_support( $this->name, 'autosave' );
 			}
 		} elseif ( false !== $this->supports ) {
 			// Add default features.
-			WP_Post_Functions::add_post_type_support( $this->name, array( 'title', 'editor', 'autosave' ) );
+			\add_post_type_support( $this->name, array( 'title', 'editor', 'autosave' ) );
 		}
 	}
 
@@ -921,7 +921,7 @@ final class WP_Post_Type {
 			return null;
 		}
 
-		if ( ! WP_Post_Functions::post_type_supports( $this->name, 'revisions' ) ) {
+		if ( ! \post_type_supports( $this->name, 'revisions' ) ) {
 			return null;
 		}
 
@@ -960,7 +960,7 @@ final class WP_Post_Type {
 			return null;
 		}
 
-		if ( ! WP_Post_Functions::post_type_supports( $this->name, 'autosave' ) ) {
+		if ( ! \post_type_supports( $this->name, 'autosave' ) ) {
 			return null;
 		}
 

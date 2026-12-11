@@ -905,7 +905,7 @@ class WP_Pluggable_Functions {
 		}
 
 		$comment = WP_Comment_Functions::get_comment( $comment_id );
-		$post    = WP_Post_Functions::get_post( $comment->comment_post_ID );
+		$post    = \get_post( $comment->comment_post_ID );
 		$user    = get_userdata( $post->post_author );
 		// Send to the administration and to the post author if the author can modify the comment.
 		$emails = array( WP_Option_Functions::get_option( 'admin_email' ) );
@@ -2524,7 +2524,7 @@ class WP_Pluggable_Functions {
 			return false;
 		}
 
-		$post   = WP_Post_Functions::get_post( $comment->comment_post_ID );
+		$post   = \get_post( $comment->comment_post_ID );
 		$author = get_userdata( $post->post_author );
 
 		// Who to notify? By default, just the post author, but others can be added.

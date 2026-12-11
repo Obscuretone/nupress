@@ -243,10 +243,10 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'authors' === $request['who'] ) {
-			$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' );
+			$types = \get_post_types( array( 'show_in_rest' => true ), 'objects' );
 
 			foreach ( $types as $type ) {
-				if ( WP_Post_Functions::post_type_supports( $type->name, 'author' )
+				if ( \post_type_supports( $type->name, 'author' )
 					&& WP_Capabilities_Functions::current_user_can( $type->cap->edit_posts ) ) {
 					return true;
 				}
@@ -328,12 +328,12 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		if ( isset( $registered['who'] ) && ! empty( $request['who'] ) && 'authors' === $request['who'] ) {
 			$prepared_args['who'] = 'authors';
 		} elseif ( ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
-			$prepared_args['has_published_posts'] = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'names' );
+			$prepared_args['has_published_posts'] = \get_post_types( array( 'show_in_rest' => true ), 'names' );
 		}
 
 		if ( ! empty( $request['has_published_posts'] ) ) {
 			$prepared_args['has_published_posts'] = ( true === $request['has_published_posts'] )
-				? WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'names' )
+				? \get_post_types( array( 'show_in_rest' => true ), 'names' )
 				: (array) $request['has_published_posts'];
 		}
 
@@ -487,7 +487,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			return $user;
 		}
 
-		$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'names' );
+		$types = \get_post_types( array( 'show_in_rest' => true ), 'names' );
 
 		if ( WP_User_Functions::get_current_user_id() === $user->ID ) {
 			return true;
@@ -1661,7 +1661,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			'type'        => array( 'boolean', 'array' ),
 			'items'       => array(
 				'type' => 'string',
-				'enum' => WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'names' ),
+				'enum' => \get_post_types( array( 'show_in_rest' => true ), 'names' ),
 			),
 		);
 

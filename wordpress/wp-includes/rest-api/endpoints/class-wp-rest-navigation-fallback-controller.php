@@ -69,7 +69,7 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 
-		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
+		$post_type = \get_post_type_object( $this->post_type );
 
 		// Getting fallbacks requires creating and reading `wp_navigation` posts.
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->create_posts ) || ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {

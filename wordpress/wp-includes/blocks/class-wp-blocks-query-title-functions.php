@@ -43,7 +43,7 @@ class WP_Blocks_Query_Title_Functions {
 			}
 		}
 		if ( 'post-type' === $type ) {
-			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+			$post_type_object = \get_post_type_object( $post_type );
 
 			if ( ! $post_type_object ) {
 				return '';

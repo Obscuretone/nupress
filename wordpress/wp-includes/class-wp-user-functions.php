@@ -175,7 +175,7 @@ class WP_User_Functions {
 		$post_type = array_unique( (array) $post_type );
 		sort( $post_type );
 
-		$where = WP_Post_Functions::get_posts_by_author_sql( $post_type, true, $userid, $public_only );
+		$where = \get_posts_by_author_sql( $post_type, true, $userid, $public_only );
 		$query = "SELECT COUNT(*) FROM $wpdb->posts $where";
 
 		$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'posts' );
@@ -236,7 +236,7 @@ class WP_User_Functions {
 		sort( $post_type );
 
 		$userlist    = implode( ',', $users );
-		$where       = WP_Post_Functions::get_posts_by_author_sql( $post_type, true, null, $public_only );
+		$where       = \get_posts_by_author_sql( $post_type, true, null, $public_only );
 		$query       = "SELECT post_author, COUNT(*) FROM $wpdb->posts $where AND post_author IN ($userlist) GROUP BY post_author";
 		$cache_key   = 'count_many_users_posts:' . md5( $query );
 		$cache_salts = array( WP_Functions_Functions::wp_cache_get_last_changed( 'posts' ), WP_Functions_Functions::wp_cache_get_last_changed( 'users' ) );
@@ -2673,7 +2673,7 @@ All at ###SITENAME###
 			return new WP_Error( 'duplicate_request', __( 'An incomplete personal data request for this email address already exists.' ) );
 		}
 
-		$request_id = WP_Post_Functions::wp_insert_post(
+		$request_id = \wp_insert_post(
 			array(
 				'post_author'   => $user_id,
 				'post_name'     => $action_name,
@@ -2886,7 +2886,7 @@ All at ###SITENAME###
 	/** @see wp_get_user_request() */
 	public static function wp_get_user_request( $request_id ) {
 		$request_id = WP_Load_Functions::absint( $request_id );
-		$post       = WP_Post_Functions::get_post( $request_id );
+		$post       = \get_post( $request_id );
 
 		if ( ! $post || 'user_request' !== $post->post_type ) {
 			return false;

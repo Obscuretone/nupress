@@ -295,7 +295,7 @@ class WP_Admin_Comment_Functions {
 
 	/** @see _wp_check_comment_target_post() */
 	public static function _wp_check_comment_target_post( WP_Comment $comment, int $post_id ) {
-		$post = $post_id ? WP_Post_Functions::get_post( $post_id ) : null;
+		$post = $post_id ? \get_post( $post_id ) : null;
 
 		if ( ! $post ) {
 			return new WP_Error( 'comment_post_invalid', __( 'Invalid post ID.' ) );
@@ -324,7 +324,7 @@ class WP_Admin_Comment_Functions {
 		}
 
 		$supports_notes = false;
-		$supports       = WP_Post_Functions::get_all_post_type_supports( $post->post_type );
+		$supports       = \get_all_post_type_supports( $post->post_type );
 
 		if ( isset( $supports['editor'] ) && is_array( $supports['editor'] ) ) {
 			$supports_notes = array_any(

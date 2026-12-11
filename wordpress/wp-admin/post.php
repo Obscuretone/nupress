@@ -35,12 +35,12 @@ $post_ID = $post_id;
 global $post_type, $post_type_object, $post;
 
 if ( $post_id ) {
-	$post = WP_Post_Functions::get_post( $post_id );
+	$post = \get_post( $post_id );
 }
 
 if ( $post ) {
 	$post_type        = $post->post_type;
-	$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+	$post_type_object = \get_post_type_object( $post_type );
 }
 
 if ( isset( $_POST['post_type'] ) && $post && $post_type !== $_POST['post_type'] ) {
@@ -82,7 +82,7 @@ switch ( $action ) {
 			$error_msg = __( 'Unable to submit this form, please refresh and try again.' );
 		}
 
-		if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
 			exit;
 		}
 
@@ -90,7 +90,7 @@ switch ( $action ) {
 			return \wp_dashboard_quick_press( $error_msg );
 		}
 
-		$post = WP_Post_Functions::get_post( $_REQUEST['post_ID'] );
+		$post = \get_post( $_REQUEST['post_ID'] );
 		check_admin_referer( 'add-' . $post->post_type );
 
 		$_POST['comment_status'] = WP_Comment_Functions::get_default_comment_status( $post->post_type );
@@ -143,7 +143,7 @@ switch ( $action ) {
 			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
-		if ( ! in_array( $typenow, WP_Post_Functions::get_post_types( array( 'show_ui' => true ) ), true ) ) {
+		if ( ! in_array( $typenow, \get_post_types( array( 'show_ui' => true ) ), true ) ) {
 			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ), 403 );
 		}
 
@@ -195,7 +195,7 @@ switch ( $action ) {
 			break;
 		}
 
-		if ( WP_Post_Functions::use_block_editor_for_post( $post ) ) {
+		if ( \use_block_editor_for_post( $post ) ) {
 			require ABSPATH . 'wp-admin/edit-form-blocks.php';
 			break;
 		}
@@ -208,9 +208,9 @@ switch ( $action ) {
 			}
 		}
 
-		$post = WP_Post_Functions::get_post( $post_id, OBJECT, 'edit' );
+		$post = \get_post( $post_id, OBJECT, 'edit' );
 
-		if ( WP_Post_Functions::post_type_supports( $post_type, 'comments' ) ) {
+		if ( \post_type_supports( $post_type, 'comments' ) ) {
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-comments' );
 			WP_Admin_Comment_Functions::enqueue_comment_hotkeys_js();
 		}
@@ -330,11 +330,11 @@ switch ( $action ) {
 
 		if ( 'attachment' === $post->post_type ) {
 			$force = ( ! MEDIA_TRASH );
-			if ( ! WP_Post_Functions::wp_delete_attachment( $post_id, $force ) ) {
+			if ( ! \wp_delete_attachment( $post_id, $force ) ) {
 				WP_Functions_Functions::wp_die( __( 'Error in deleting the attachment.' ), 500 );
 			}
 		} else {
-			if ( ! WP_Post_Functions::wp_delete_post( $post_id, true ) ) {
+			if ( ! \wp_delete_post( $post_id, true ) ) {
 				WP_Functions_Functions::wp_die( __( 'Error in deleting the item.' ), 500 );
 			}
 		}

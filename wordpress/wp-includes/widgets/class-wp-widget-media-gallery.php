@@ -251,7 +251,7 @@ class WP_Widget_Media_Gallery extends WP_Widget_Media {
 
 		$attachments = WP_Functions_Functions::wp_parse_id_list( $instance['ids'] );
 		// Prime attachment post caches.
-		WP_Post_Functions::_prime_post_caches( $attachments, false, false );
+		\_prime_post_caches( $attachments, false, false );
 
 		return array_all(
 			$attachments,

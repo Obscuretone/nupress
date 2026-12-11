@@ -1002,7 +1002,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$thumbnail_id                  = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post['ID'] );
 		if ( $thumbnail_id ) {
 			$thumbnail_size                = WP_Theme_Functions::current_theme_supports( 'post-thumbnail' ) ? 'post-thumbnail' : 'thumbnail';
-			$post_fields['post_thumbnail'] = $this->_prepare_media_item( WP_Post_Functions::get_post( $thumbnail_id ), $thumbnail_size );
+			$post_fields['post_thumbnail'] = $this->_prepare_media_item( \get_post( $thumbnail_id ), $thumbnail_size );
 		}
 
 		// Consider future posts as published.
@@ -1081,7 +1081,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			'show_ui'      => (bool) $post_type->show_ui,
 			'_builtin'     => (bool) $post_type->_builtin,
 			'has_archive'  => (bool) $post_type->has_archive,
-			'supports'     => WP_Post_Functions::get_all_post_type_supports( $post_type->name ),
+			'supports'     => \get_all_post_type_supports( $post_type->name ),
 		);
 
 		if ( in_array( 'labels', $fields, true ) ) {
@@ -1127,7 +1127,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			'attachment_id'    => (string) $media_item->ID,
 			'date_created_gmt' => $this->_convert_date_gmt( $media_item->post_date_gmt, $media_item->post_date ),
 			'parent'           => $media_item->post_parent,
-			'link'             => WP_Post_Functions::wp_get_attachment_url( $media_item->ID ),
+			'link'             => \wp_get_attachment_url( $media_item->ID ),
 			'title'            => $media_item->post_title,
 			'caption'          => $media_item->post_excerpt,
 			'description'      => $media_item->post_content,
@@ -1169,7 +1169,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		// Get info the page parent if there is one.
 		$parent_title = '';
 		if ( ! empty( $page->post_parent ) ) {
-			$parent       = WP_Post_Functions::get_post( $page->post_parent );
+			$parent       = \get_post( $page->post_parent );
 			$parent_title = $parent->post_title;
 		}
 
@@ -1443,7 +1443,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 * @return void|IXR_Error
 	 */
 	private function _toggle_sticky( $post_data, $update = false ) {
-		$post_type = WP_Post_Functions::get_post_type_object( $post_data['post_type'] );
+		$post_type = \get_post_type_object( $post_data['post_type'] );
 
 		// Private and password-protected posts cannot be stickied.
 		if ( 'private' === $post_data['post_status'] || ! empty( $post_data['post_password'] ) ) {
@@ -1507,7 +1507,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post_data = WP_Functions_Functions::wp_parse_args( array_intersect_key( $content_struct, $defaults ), $defaults );
 
-		$post_type = WP_Post_Functions::get_post_type_object( $post_data['post_type'] );
+		$post_type = \get_post_type_object( $post_data['post_type'] );
 		if ( ! $post_type ) {
 			return new IXR_Error( 403, __( 'Invalid post type.' ) );
 		}
@@ -1542,7 +1542,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$update = ! empty( $post_data['ID'] );
 
 		if ( $update ) {
-			if ( ! WP_Post_Functions::get_post( $post_data['ID'] ) ) {
+			if ( ! \get_post( $post_data['ID'] ) ) {
 				return new IXR_Error( 401, __( 'Invalid post ID.' ) );
 			}
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_data['ID'] ) ) {
@@ -1573,7 +1573,7 @@ class wp_xmlrpc_server extends IXR_Server {
 				}
 				break;
 			default:
-				if ( ! WP_Post_Functions::get_post_status_object( $post_data['post_status'] ) ) {
+				if ( ! \get_post_status_object( $post_data['post_status'] ) ) {
 					$post_data['post_status'] = 'draft';
 				}
 				break;
@@ -1641,7 +1641,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			// Empty value deletes, non-empty value adds/updates.
 			if ( ! $post_data['post_thumbnail'] ) {
 				WP_Post_Functions::delete_post_thumbnail( $post_id );
-			} elseif ( ! WP_Post_Functions::get_post( WP_Load_Functions::absint( $post_data['post_thumbnail'] ) ) ) {
+			} elseif ( ! \get_post( WP_Load_Functions::absint( $post_data['post_thumbnail'] ) ) ) {
 				return new IXR_Error( 404, __( 'Invalid attachment ID.' ) );
 			}
 			WP_Post_Functions::set_post_thumbnail( $post_id, $post_data['post_thumbnail'] );
@@ -1788,7 +1788,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			}
 		);
 
-		$post_id = $update ? WP_Post_Functions::wp_update_post( $post_data, true ) : WP_Post_Functions::wp_insert_post( $post_data, true );
+		$post_id = $update ? WP_Post_Functions::wp_update_post( $post_data, true ) : \wp_insert_post( $post_data, true );
 		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
 			return new IXR_Error( 500, $post_id->get_error_message() );
 		}
@@ -1843,7 +1843,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.editPost', $args, $this );
 
-		$post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$post = \get_post( $post_id, ARRAY_A );
 
 		if ( empty( $post['ID'] ) ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
@@ -1926,7 +1926,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.deletePost', $args, $this );
 
-		$post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$post = \get_post( $post_id, ARRAY_A );
 		if ( empty( $post['ID'] ) ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
@@ -1935,7 +1935,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this post.' ) );
 		}
 
-		$result = WP_Post_Functions::wp_delete_post( $post_id );
+		$result = \wp_delete_post( $post_id );
 
 		if ( ! $result ) {
 			return new IXR_Error( 500, __( 'Sorry, the post could not be deleted.' ) );
@@ -2032,7 +2032,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getPost', $args, $this );
 
-		$post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$post = \get_post( $post_id, ARRAY_A );
 
 		if ( empty( $post['ID'] ) ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
@@ -2101,12 +2101,12 @@ class wp_xmlrpc_server extends IXR_Server {
 		$query = array();
 
 		if ( isset( $filter['post_type'] ) ) {
-			$post_type = WP_Post_Functions::get_post_type_object( $filter['post_type'] );
+			$post_type = \get_post_type_object( $filter['post_type'] );
 			if ( ! ( (bool) $post_type ) ) {
 				return new IXR_Error( 403, __( 'Invalid post type.' ) );
 			}
 		} else {
-			$post_type = WP_Post_Functions::get_post_type_object( 'post' );
+			$post_type = \get_post_type_object( 'post' );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
@@ -3116,7 +3116,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->error;
 		}
 
-		$page = WP_Post_Functions::get_post( $page_id );
+		$page = \get_post( $page_id );
 		if ( ! $page ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
@@ -3267,7 +3267,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		 * Get the current page based on the 'page_id' and
 		 * make sure it is a page and not a post.
 		 */
-		$actual_page = WP_Post_Functions::get_post( $page_id, ARRAY_A );
+		$actual_page = \get_post( $page_id, ARRAY_A );
 		if ( ! $actual_page || ( 'page' !== $actual_page['post_type'] ) ) {
 			return new IXR_Error( 404, __( 'Sorry, no such page.' ) );
 		}
@@ -3278,7 +3278,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		// Attempt to delete the page.
-		$result = WP_Post_Functions::wp_delete_post( $page_id );
+		$result = \wp_delete_post( $page_id );
 		if ( ! $result ) {
 			return new IXR_Error( 500, __( 'Failed to delete the page.' ) );
 		}
@@ -3333,7 +3333,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.editPage', $args, $this );
 
 		// Get the page data and make sure it is a page.
-		$actual_page = WP_Post_Functions::get_post( $page_id, ARRAY_A );
+		$actual_page = \get_post( $page_id, ARRAY_A );
 		if ( ! $actual_page || ( 'page' !== $actual_page['post_type'] ) ) {
 			return new IXR_Error( 404, __( 'Sorry, no such page.' ) );
 		}
@@ -3811,7 +3811,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$has_public_status = static function ( $post ) {
 			$status        = WP_Post_Functions::get_post_status( $post );
-			$status_object = $status ? WP_Post_Functions::get_post_status_object( $status ) : null;
+			$status_object = $status ? \get_post_status_object( $status ) : null;
 
 			return $status_object && $status_object->public;
 		};
@@ -3822,8 +3822,8 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post_type = '';
 		if ( isset( $struct['post_type'] ) ) {
-			$post_type_object = WP_Post_Functions::get_post_type_object( $struct['post_type'] );
-			if ( ! $post_type_object || ! WP_Post_Functions::post_type_supports( $post_type_object->name, 'comments' ) ) {
+			$post_type_object = \get_post_type_object( $struct['post_type'] );
+			if ( ! $post_type_object || ! \post_type_supports( $post_type_object->name, 'comments' ) ) {
 				return new IXR_Error( 404, __( 'Invalid post type.' ) );
 			}
 			$post_type = $struct['post_type'];
@@ -3854,7 +3854,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		if ( is_array( $comments ) ) {
 			foreach ( $comments as $comment ) {
 				if ( ! $can_moderate && ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID ) ) {
-					$post = WP_Post_Functions::get_post( $comment->comment_post_ID );
+					$post = \get_post( $comment->comment_post_ID );
 
 					if (
 						! $post
@@ -4107,7 +4107,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
 
-		if ( ! WP_Post_Functions::get_post( $post_id ) ) {
+		if ( ! \get_post( $post_id ) ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
 
@@ -4267,7 +4267,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->error;
 		}
 
-		$post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$post = \get_post( $post_id, ARRAY_A );
 		if ( empty( $post['ID'] ) ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
@@ -4549,7 +4549,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getMediaItem', $args, $this );
 
-		$attachment = WP_Post_Functions::get_post( $attachment_id );
+		$attachment = \get_post( $attachment_id );
 		if ( ! $attachment || 'attachment' !== $attachment->post_type ) {
 			return new IXR_Error( 404, __( 'Invalid attachment ID.' ) );
 		}
@@ -4751,7 +4751,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return new IXR_Error( 403, __( 'Invalid post type.' ) );
 		}
 
-		$post_type = WP_Post_Functions::get_post_type_object( $post_type_name );
+		$post_type = \get_post_type_object( $post_type_name );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to edit posts in this post type.' ) );
@@ -4809,7 +4809,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getPostTypes', $args, $this );
 
-		$post_types = WP_Post_Functions::get_post_types( $filter, 'objects' );
+		$post_types = \get_post_types( $filter, 'objects' );
 
 		$struct = array();
 
@@ -4885,7 +4885,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getRevisions', $args, $this );
 
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 		if ( ! $post ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
@@ -4968,7 +4968,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
 
-		$post = WP_Post_Functions::get_post( $revision->post_parent );
+		$post = \get_post( $revision->post_parent );
 		if ( ! $post ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
@@ -5152,7 +5152,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->error;
 		}
 
-		$post_data = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$post_data = \get_post( $post_id, ARRAY_A );
 		if ( ! $post_data ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
@@ -5312,7 +5312,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'blogger.newPost', $args, $this );
 
 		$cap = ( $publish ) ? 'publish_posts' : 'edit_posts';
-		if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) || ! WP_Capabilities_Functions::current_user_can( $cap ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) || ! WP_Capabilities_Functions::current_user_can( $cap ) ) {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to post on this site.' ) );
 		}
 
@@ -5337,7 +5337,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			'post_status'
 		);
 
-		$post_id = WP_Post_Functions::wp_insert_post( $post_data );
+		$post_id = \wp_insert_post( $post_data );
 		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
 			return new IXR_Error( 500, $post_id->get_error_message() );
 		}
@@ -5396,7 +5396,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'blogger.editPost', $args, $this );
 
-		$actual_post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$actual_post = \get_post( $post_id, ARRAY_A );
 
 		if ( ! $actual_post || 'post' !== $actual_post['post_type'] ) {
 			return new IXR_Error( 404, __( 'Sorry, no such post.' ) );
@@ -5470,7 +5470,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'blogger.deletePost', $args, $this );
 
-		$actual_post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$actual_post = \get_post( $post_id, ARRAY_A );
 
 		if ( ! $actual_post || 'post' !== $actual_post['post_type'] ) {
 			return new IXR_Error( 404, __( 'Sorry, no such post.' ) );
@@ -5480,7 +5480,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this post.' ) );
 		}
 
-		$result = WP_Post_Functions::wp_delete_post( $post_id );
+		$result = \wp_delete_post( $post_id );
 
 		if ( ! $result ) {
 			return new IXR_Error( 500, __( 'Sorry, the post could not be deleted.' ) );
@@ -5599,7 +5599,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			$post_type     = 'post';
 		}
 
-		if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( $post_type )->cap->create_posts ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( $post_type )->cap->create_posts ) ) {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to publish posts on this site.' ) );
 		}
 		if ( ! WP_Capabilities_Functions::current_user_can( $cap ) ) {
@@ -5847,7 +5847,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			WP_Post_Formats_Functions::set_post_format( $post_id, $content_struct['wp_post_format'] );
 		}
 
-		$post_id = WP_Post_Functions::wp_insert_post( $postdata, true );
+		$post_id = \wp_insert_post( $postdata, true );
 		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
 			return new IXR_Error( 500, $post_id->get_error_message() );
 		}
@@ -5954,7 +5954,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'metaWeblog.editPost', $args, $this );
 
-		$postdata = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$postdata = \get_post( $post_id, ARRAY_A );
 
 		/*
 		 * If there is no post data for the give post ID, stop now and return an error.
@@ -6302,7 +6302,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->error;
 		}
 
-		$postdata = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$postdata = \get_post( $post_id, ARRAY_A );
 		if ( ! $postdata ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
@@ -6734,7 +6734,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		 */
 		do_action( 'xmlrpc_call_success_mw_newMediaObject', $attachment_id, $args ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.NotLowercase
 
-		$struct = $this->_prepare_media_item( WP_Post_Functions::get_post( $attachment_id ) );
+		$struct = $this->_prepare_media_item( \get_post( $attachment_id ) );
 
 		// Deprecated values.
 		$struct['id']   = $struct['attachment_id'];
@@ -6892,7 +6892,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->error;
 		}
 
-		if ( ! WP_Post_Functions::get_post( $post_id ) ) {
+		if ( ! \get_post( $post_id ) ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
 
@@ -6950,7 +6950,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'mt.setPostCategories', $args, $this );
 
-		if ( ! WP_Post_Functions::get_post( $post_id ) ) {
+		if ( ! \get_post( $post_id ) ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
 
@@ -7017,7 +7017,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'mt.getTrackbackPings', $post_id, $this );
 
-		$actual_post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$actual_post = \get_post( $post_id, ARRAY_A );
 
 		if ( ! $actual_post ) {
 			return new IXR_Error( 404, __( 'Sorry, no such post.' ) );
@@ -7074,7 +7074,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'mt.publishPost', $args, $this );
 
-		$postdata = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$postdata = \get_post( $post_id, ARRAY_A );
 		if ( ! $postdata ) {
 			return new IXR_Error( 404, __( 'Invalid post ID.' ) );
 		}
@@ -7196,7 +7196,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		$post_id = (int) $post_id;
-		$post    = WP_Post_Functions::get_post( $post_id );
+		$post    = \get_post( $post_id );
 
 		if ( ! $post ) { // Post not found.
 			return $this->pingback_error( 33, __( 'The specified target URL cannot be used as a target. It either does not exist, or it is not a pingback-enabled resource.' ) );
@@ -7393,7 +7393,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $this->pingback_error( 33, __( 'The specified target URL cannot be used as a target. It either does not exist, or it is not a pingback-enabled resource.' ) );
 		}
 
-		$actual_post = WP_Post_Functions::get_post( $post_id, ARRAY_A );
+		$actual_post = \get_post( $post_id, ARRAY_A );
 
 		if ( ! $actual_post ) {
 			// No such post = resource not found.

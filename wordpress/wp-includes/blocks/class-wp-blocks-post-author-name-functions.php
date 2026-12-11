@@ -18,7 +18,7 @@ class WP_Blocks_Post_Author_Name_Functions {
 			return '';
 		}
 
-		if ( isset( $block->context['postType'] ) && ! WP_Post_Functions::post_type_supports( $block->context['postType'], 'author' ) ) {
+		if ( isset( $block->context['postType'] ) && ! \post_type_supports( $block->context['postType'], 'author' ) ) {
 			return '';
 		}
 

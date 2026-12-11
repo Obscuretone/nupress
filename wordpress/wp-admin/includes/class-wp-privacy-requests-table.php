@@ -129,7 +129,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 			ARRAY_A
 		);
 
-		$counts = array_fill_keys( WP_Post_Functions::get_post_stati(), 0 );
+		$counts = array_fill_keys( \get_post_stati(), 0 );
 
 		foreach ( $results as $row ) {
 			$counts[ $row['post_status'] ] = $row['num_posts'];
@@ -176,7 +176,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 		);
 
 		foreach ( $statuses as $status => $label ) {
-			$post_status = WP_Post_Functions::get_post_status_object( $status );
+			$post_status = \get_post_status_object( $status );
 			if ( ! $post_status ) {
 				continue;
 			}
@@ -313,7 +313,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 
 			case 'delete':
 				foreach ( $request_ids as $request_id ) {
-					if ( WP_Post_Functions::wp_delete_post( $request_id, true ) ) {
+					if ( \wp_delete_post( $request_id, true ) ) {
 						++$count;
 					} else {
 						++$failures;
@@ -440,7 +440,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 	 */
 	public function column_status( $item ) {
 		$status        = WP_Post_Functions::get_post_status( $item->ID );
-		$status_object = WP_Post_Functions::get_post_status_object( $status );
+		$status_object = \get_post_status_object( $status );
 
 		if ( ! $status_object || empty( $status_object->label ) ) {
 			return '-';

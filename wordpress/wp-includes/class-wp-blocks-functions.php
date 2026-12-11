@@ -228,7 +228,7 @@ class WP_Blocks_Functions {
 	/** @see has_blocks() */
 	public static function has_blocks( $post = null ) {
 		if ( ! is_string( $post ) ) {
-			$wp_post = WP_Post_Functions::get_post( $post );
+			$wp_post = \get_post( $post );
 
 			if ( ! $wp_post instanceof WP_Post ) {
 				return false;
@@ -247,7 +247,7 @@ class WP_Blocks_Functions {
 		}
 
 		if ( ! is_string( $post ) ) {
-			$wp_post = WP_Post_Functions::get_post( $post );
+			$wp_post = \get_post( $post );
 			if ( $wp_post instanceof WP_Post ) {
 				$post = $wp_post->post_content;
 			}
@@ -372,7 +372,7 @@ class WP_Blocks_Functions {
 			$post->post_content
 		);
 
-		$existing_post = WP_Post_Functions::get_post( $post->ID );
+		$existing_post = \get_post( $post->ID );
 		// Merge the existing post object with the updated post object to pass to the block hooks algorithm for context.
 		$context          = (object) array_merge( (array) $existing_post, (array) $post );
 		$context          = new WP_Post( $context ); // Convert to WP_Post object.
@@ -1556,7 +1556,7 @@ class WP_Blocks_Functions {
 	public static function apply_block_hooks_to_content( $content, $context = null, $callback = 'insert_hooked_blocks' ) {
 		// Default to the current post if no context is provided.
 		if ( null === $context ) {
-			$context = WP_Post_Functions::get_post();
+			$context = \get_post();
 		}
 
 		$hooked_blocks = WP_Blocks_Functions::get_hooked_blocks();
@@ -1650,7 +1650,7 @@ class WP_Blocks_Functions {
 	) {
 		// Default to the current post if no context is provided.
 		if ( null === $post ) {
-			$post = WP_Post_Functions::get_post();
+			$post = \get_post();
 		}
 
 		if ( ! $post instanceof WP_Post ) {

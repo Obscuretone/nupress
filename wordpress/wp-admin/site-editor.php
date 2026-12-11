@@ -65,9 +65,9 @@ foreach ( WP_Block_Template_Utils_Functions::get_default_block_template_types() 
 $context_settings = array( 'name' => 'core/edit-site' );
 
 if ( ! empty( $_GET['postId'] ) && is_numeric( $_GET['postId'] ) ) {
-	$context_settings['post'] = WP_Post_Functions::get_post( (int) $_GET['postId'] );
+	$context_settings['post'] = \get_post( (int) $_GET['postId'] );
 } elseif ( isset( $_GET['p'] ) && preg_match( '/^\/page\/(\d+)$/', $_GET['p'], $matches ) ) {
-	$context_settings['post'] = WP_Post_Functions::get_post( (int) $matches[1] );
+	$context_settings['post'] = \get_post( (int) $matches[1] );
 }
 
 $block_editor_context = new WP_Block_Editor_Context( $context_settings );
@@ -88,7 +88,7 @@ $custom_settings['__experimentalAdditionalBlockPatternCategories'] = WP_Block_Pa
 $editor_settings = WP_Block_Editor_Functions::get_block_editor_settings( $custom_settings, $block_editor_context );
 
 if ( isset( $_GET['postType'] ) && ! isset( $_GET['postId'] ) ) {
-	$post_type = WP_Post_Functions::get_post_type_object( $_GET['postType'] );
+	$post_type = \get_post_type_object( $_GET['postType'] );
 	if ( ! $post_type ) {
 		WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
 	}

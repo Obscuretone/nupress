@@ -59,7 +59,7 @@ if ( $admin_title === $title ) {
 	if ( 'post' === $current_screen->base && 'add' !== $current_screen->action ) {
 		$post_title = WP_Post_Template_Functions::get_the_title();
 		if ( ! empty( $post_title ) ) {
-			$post_type_obj = WP_Post_Functions::get_post_type_object( $typenow );
+			$post_type_obj = \get_post_type_object( $typenow );
 			$screen_title  = sprintf(
 				/* translators: Editor admin screen title. 1: "Edit item" text for the post type, 2: Post title. */
 				__( '%1$s &#8220;%2$s&#8221;' ),

@@ -2854,7 +2854,7 @@ class WP_Formatting_Functions {
 		$raw_excerpt = $text;
 
 		if ( '' === trim( $text ) ) {
-			$post = WP_Post_Functions::get_post( $post );
+			$post = \get_post( $post );
 			$text = \get_the_content( '', false, $post );
 
 			$text = \strip_shortcodes( $text );

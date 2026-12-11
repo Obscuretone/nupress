@@ -43,7 +43,7 @@ switch ( $action ) {
 			break;
 		}
 
-		$post = WP_Post_Functions::get_post( $revision->post_parent );
+		$post = \get_post( $revision->post_parent );
 		if ( ! $post ) {
 			break;
 		}
@@ -89,7 +89,7 @@ switch ( $action ) {
 			break;
 		}
 
-		$post = WP_Post_Functions::get_post( $revision->post_parent );
+		$post = \get_post( $revision->post_parent );
 		if ( ! $post ) {
 			break;
 		}

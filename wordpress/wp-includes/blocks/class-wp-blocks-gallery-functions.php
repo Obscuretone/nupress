@@ -249,7 +249,7 @@ class WP_Blocks_Gallery_Functions {
 			// Gutenberg uses 'media'/'attachment'; WP Core uses 'file'/'post'.
 			case 'media':
 			case 'file':
-				$attrs['href']            = WP_Post_Functions::wp_get_attachment_url( $attachment_id );
+				$attrs['href']            = \wp_get_attachment_url( $attachment_id );
 				$attrs['linkDestination'] = 'media';
 				break;
 			case 'attachment':
@@ -320,7 +320,7 @@ class WP_Blocks_Gallery_Functions {
 		// preview, which builds the caption from the REST `caption.raw` value. Gap:
 		// the REST API exposes no caption run through `wp_get_attachment_caption`, so
 		// that filter isn't applied here either.
-		$attachment = WP_Post_Functions::get_post( $attachment_id );
+		$attachment = \get_post( $attachment_id );
 		$caption    = $attachment ? $attachment->post_excerpt : '';
 		if ( '' !== $caption ) {
 			$image_markup .= sprintf(
@@ -386,7 +386,7 @@ class WP_Blocks_Gallery_Functions {
 			// of queries up front instead of paying ~two queries per attachment.
 			// Term cache is left cold: the render path doesn't read attachment terms.
 			if ( count( $attachment_ids ) > 1 ) {
-				WP_Post_Functions::_prime_post_caches( $attachment_ids, false, true );
+				\_prime_post_caches( $attachment_ids, false, true );
 			}
 
 			// Expose the gallery's provided context (plus galleryId/postId/postType)

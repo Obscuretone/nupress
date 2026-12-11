@@ -113,7 +113,7 @@ class WP_Rewrite_Functions {
 			$value = $query_vars[ $compare ];
 		}
 
-		$post = WP_Post_Functions::get_page_by_path( $value, OBJECT, 'post' );
+		$post = \get_page_by_path( $value, OBJECT, 'post' );
 		if ( ! ( $post instanceof WP_Post ) ) {
 			return $query_vars;
 		}
@@ -237,7 +237,7 @@ class WP_Rewrite_Functions {
 		if ( trim( $url, '/' ) === WP_Link_Template_Functions::home_url() && 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ) {
 			$page_on_front = WP_Option_Functions::get_option( 'page_on_front' );
 
-			if ( $page_on_front && WP_Post_Functions::get_post( $page_on_front ) instanceof WP_Post ) {
+			if ( $page_on_front && \get_post( $page_on_front ) instanceof WP_Post ) {
 				return (int) $page_on_front;
 			}
 		}
@@ -271,7 +271,7 @@ class WP_Rewrite_Functions {
 		$request              = $url;
 		$post_type_query_vars = array();
 
-		foreach ( WP_Post_Functions::get_post_types( array(), 'objects' ) as $post_type => $t ) {
+		foreach ( \get_post_types( array(), 'objects' ) as $post_type => $t ) {
 			if ( ! empty( $t->query_var ) ) {
 				$post_type_query_vars[ $t->query_var ] = $post_type;
 			}
@@ -293,12 +293,12 @@ class WP_Rewrite_Functions {
 
 				if ( $wp_rewrite->use_verbose_page_rules && preg_match( '/pagename=\$matches\[([0-9]+)\]/', $query, $varmatch ) ) {
 					// This is a verbose page match, let's check to be sure about it.
-					$page = WP_Post_Functions::get_page_by_path( $matches[ $varmatch[1] ] );
+					$page = \get_page_by_path( $matches[ $varmatch[1] ] );
 					if ( ! $page ) {
 						continue;
 					}
 
-					$post_status_obj = WP_Post_Functions::get_post_status_object( $page->post_status );
+					$post_status_obj = \get_post_status_object( $page->post_status );
 					if ( ! $post_status_obj->public && ! $post_status_obj->protected
 						&& ! $post_status_obj->private && $post_status_obj->exclude_from_search ) {
 						continue;

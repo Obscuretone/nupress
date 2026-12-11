@@ -140,7 +140,7 @@ class WP_Admin_Deprecated_Functions {
 
 		if ( ! $user = get_userdata( $user_id ) )
 			return array();
-		$post_type_obj = WP_Post_Functions::get_post_type_object($post_type);
+		$post_type_obj = \get_post_type_object($post_type);
 
 		if ( ! $user->has_cap($post_type_obj->cap->edit_others_posts) ) {
 			if ( $user->has_cap($post_type_obj->cap->edit_posts) || ! $exclude_zeros )
@@ -405,7 +405,7 @@ class WP_Admin_Deprecated_Functions {
 	public static function get_post_to_edit( $id ) {
 		WP_Functions_Functions::_deprecated_function( 'get_post_to_edit', '3.5.0', 'get_post()' );
 
-		return WP_Post_Functions::get_post( $id, OBJECT, 'edit' );
+		return \get_post( $id, OBJECT, 'edit' );
 	}
 
 	/** @see get_default_page_to_edit() */

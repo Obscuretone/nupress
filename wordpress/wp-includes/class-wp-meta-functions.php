@@ -1390,7 +1390,7 @@ class WP_Meta_Functions {
 				WP_Functions_Functions::_doing_it_wrong( 'register_meta', __( 'Meta keys cannot enable revisions support unless the object type supports revisions.' ), '6.4.0' );
 
 				return false;
-			} elseif ( ! empty( $object_subtype ) && ! WP_Post_Functions::post_type_supports( $object_subtype, 'revisions' ) ) {
+			} elseif ( ! empty( $object_subtype ) && ! \post_type_supports( $object_subtype, 'revisions' ) ) {
 				WP_Functions_Functions::_doing_it_wrong( 'register_meta', __( 'Meta keys cannot enable revisions support unless the object subtype supports revisions.' ), '6.4.0' );
 
 				return false;

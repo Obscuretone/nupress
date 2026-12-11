@@ -222,7 +222,7 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = WP_Post_Functions::get_post( $args[0] );
+				$post = \get_post( $args[0] );
 				if ( ! $post ) {
 					$caps[] = 'do_not_allow';
 					break;
@@ -240,7 +240,7 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
+				$post_type = \get_post_type_object( $post->post_type );
 				if ( ! $post_type ) {
 					/* translators: 1: Post type, 2: Capability name. */
 					$message = __( 'The post type %1$s is not registered, so it may not be reliable to check the capability %2$s against a post of that type.' );
@@ -329,21 +329,21 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = WP_Post_Functions::get_post( $args[0] );
+				$post = \get_post( $args[0] );
 				if ( ! $post ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
 				if ( 'revision' === $post->post_type ) {
-					$post = WP_Post_Functions::get_post( $post->post_parent );
+					$post = \get_post( $post->post_parent );
 					if ( ! $post ) {
 						$caps[] = 'do_not_allow';
 						break;
 					}
 				}
 
-				$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
+				$post_type = \get_post_type_object( $post->post_type );
 				if ( ! $post_type ) {
 					/* translators: 1: Post type, 2: Capability name. */
 					$message = __( 'The post type %1$s is not registered, so it may not be reliable to check the capability %2$s against a post of that type.' );
@@ -428,21 +428,21 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = WP_Post_Functions::get_post( $args[0] );
+				$post = \get_post( $args[0] );
 				if ( ! $post ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
 				if ( 'revision' === $post->post_type ) {
-					$post = WP_Post_Functions::get_post( $post->post_parent );
+					$post = \get_post( $post->post_parent );
 					if ( ! $post ) {
 						$caps[] = 'do_not_allow';
 						break;
 					}
 				}
 
-				$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
+				$post_type = \get_post_type_object( $post->post_type );
 				if ( ! $post_type ) {
 					/* translators: 1: Post type, 2: Capability name. */
 					$message = __( 'The post type %1$s is not registered, so it may not be reliable to check the capability %2$s against a post of that type.' );
@@ -470,7 +470,7 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$status_obj = WP_Post_Functions::get_post_status_object( WP_Post_Functions::get_post_status( $post ) );
+				$status_obj = \get_post_status_object( WP_Post_Functions::get_post_status( $post ) );
 				if ( ! $status_obj ) {
 					/* translators: 1: Post status, 2: Capability name. */
 					$message = __( 'The post status %1$s is not registered, so it may not be reliable to check the capability %2$s against a post with that status.' );
@@ -517,13 +517,13 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = WP_Post_Functions::get_post( $args[0] );
+				$post = \get_post( $args[0] );
 				if ( ! $post ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
-				$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
+				$post_type = \get_post_type_object( $post->post_type );
 				if ( ! $post_type ) {
 					/* translators: 1: Post type, 2: Capability name. */
 					$message = __( 'The post type %1$s is not registered, so it may not be reliable to check the capability %2$s against a post of that type.' );
@@ -695,7 +695,7 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = WP_Post_Functions::get_post( $comment->comment_post_ID );
+				$post = \get_post( $comment->comment_post_ID );
 
 				/*
 				 * If the post doesn't exist, we have an orphaned comment.
@@ -951,7 +951,7 @@ class WP_Capabilities_Functions {
 					$caps[] = 'do_not_allow';
 					break;
 				}
-				$post_type_object = WP_Post_Functions::get_post_type_object( $object_subtype );
+				$post_type_object = \get_post_type_object( $object_subtype );
 				// Initialize empty array if it doesn't exist.
 				$post_type_object->capabilities ??= array();
 				$post_type_capabilities           = WP_Post_Functions::get_post_type_capabilities( $post_type_object );
@@ -1020,7 +1020,7 @@ class WP_Capabilities_Functions {
 
 	/** @see author_can() */
 	public static function author_can( $post, $capability, ...$args ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 		if ( ! $post ) {
 			return false;
 		}

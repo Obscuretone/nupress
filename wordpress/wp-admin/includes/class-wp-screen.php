@@ -306,7 +306,7 @@ final class WP_Screen {
 					}
 
 					if ( $post_id ) {
-						$post = WP_Post_Functions::get_post( $post_id );
+						$post = \get_post( $post_id );
 						if ( $post ) {
 							$post_type = $post->post_type;
 
@@ -314,7 +314,7 @@ final class WP_Screen {
 							$replace_editor = apply_filters( 'replace_editor', false, $post );
 
 							if ( ! $replace_editor ) {
-								$is_block_editor = WP_Post_Functions::use_block_editor_for_post( $post );
+								$is_block_editor = \use_block_editor_for_post( $post );
 							}
 						}
 					}
@@ -1360,7 +1360,7 @@ final class WP_Screen {
 			return;
 		}
 
-		$view_mode_post_types = WP_Post_Functions::get_post_types( array( 'show_ui' => true ) );
+		$view_mode_post_types = \get_post_types( array( 'show_ui' => true ) );
 
 		/**
 		 * Filters the post types that have different view mode options.

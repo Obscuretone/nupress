@@ -131,7 +131,7 @@ class WP_Media_Functions {
 			return $out;
 		}
 
-		$img_url          = WP_Post_Functions::wp_get_attachment_url( $id );
+		$img_url          = \wp_get_attachment_url( $id );
 		$meta             = WP_Post_Functions::wp_get_attachment_metadata( $id );
 		$width            = 0;
 		$height           = 0;
@@ -592,7 +592,7 @@ class WP_Media_Functions {
 
 		// Include the full filesystem path of the intermediate file.
 		if ( empty( $data['path'] ) && ! empty( $data['file'] ) && ! empty( $imagedata['file'] ) ) {
-			$file_url     = WP_Post_Functions::wp_get_attachment_url( $post_id );
+			$file_url     = \wp_get_attachment_url( $post_id );
 			$data['path'] = WP_Functions_Functions::path_join( dirname( $imagedata['file'] ), $data['file'] );
 			$data['url']  = WP_Functions_Functions::path_join( dirname( $file_url ), $data['file'] );
 		}
@@ -796,7 +796,7 @@ class WP_Media_Functions {
 		if ( $image ) {
 			list( $src, $width, $height ) = $image;
 
-			$attachment = WP_Post_Functions::get_post( $attachment_id );
+			$attachment = \get_post( $attachment_id );
 			$size_class = $size;
 
 			if ( is_array( $size_class ) ) {
@@ -1501,7 +1501,7 @@ class WP_Media_Functions {
 			 * Warm the object cache with post and meta information for all found
 			 * images to avoid making individual database calls.
 			 */
-			WP_Post_Functions::_prime_post_caches( $attachment_ids, false, true );
+			\_prime_post_caches( $attachment_ids, false, true );
 		}
 
 		// Iterate through the matches in order of occurrence as it is relevant for whether or not to lazy-load.
@@ -2096,7 +2096,7 @@ class WP_Media_Functions {
 
 	/** @see gallery_shortcode() */
 	public static function gallery_shortcode( $attr ) {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		static $instance = 0;
 		++$instance;
@@ -2169,7 +2169,7 @@ class WP_Media_Functions {
 			}
 		} elseif ( ! empty( $atts['exclude'] ) ) {
 			$post_parent_id = $id;
-			$attachments    = WP_Post_Functions::get_children(
+			$attachments    = \get_children(
 				array(
 					'post_parent'    => $id,
 					'exclude'        => $atts['exclude'],
@@ -2182,7 +2182,7 @@ class WP_Media_Functions {
 			);
 		} else {
 			$post_parent_id = $id;
-			$attachments    = WP_Post_Functions::get_children(
+			$attachments    = \get_children(
 				array(
 					'post_parent'    => $id,
 					'post_status'    => 'inherit',
@@ -2195,7 +2195,7 @@ class WP_Media_Functions {
 		}
 
 		if ( ! empty( $post_parent_id ) ) {
-			$post_parent = WP_Post_Functions::get_post( $post_parent_id );
+			$post_parent = \get_post( $post_parent_id );
 
 			// Terminate the shortcode execution if the user cannot read the post or it is password-protected.
 			if ( ! WP_Post_Functions::is_post_publicly_viewable( $post_parent->ID ) && ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_parent->ID )
@@ -2419,7 +2419,7 @@ class WP_Media_Functions {
 
 	/** @see wp_audio_shortcode() */
 	public static function wp_audio_shortcode( $attr, $content = '' ) {
-		$post_id = WP_Post_Functions::get_post() ? WP_Post_Template_Functions::get_the_ID() : 0;
+		$post_id = \get_post() ? WP_Post_Template_Functions::get_the_ID() : 0;
 
 		static $instance = 0;
 		++$instance;
@@ -2490,7 +2490,7 @@ class WP_Media_Functions {
 			}
 
 			$audio       = reset( $audios );
-			$atts['src'] = WP_Post_Functions::wp_get_attachment_url( $audio->ID );
+			$atts['src'] = \wp_get_attachment_url( $audio->ID );
 
 			if ( empty( $atts['src'] ) ) {
 				return null;
@@ -2611,7 +2611,7 @@ class WP_Media_Functions {
 	/** @see wp_video_shortcode() */
 	public static function wp_video_shortcode( $attr, $content = '' ) {
 		global $content_width;
-		$post_id = WP_Post_Functions::get_post() ? WP_Post_Template_Functions::get_the_ID() : 0;
+		$post_id = \get_post() ? WP_Post_Template_Functions::get_the_ID() : 0;
 
 		static $instance = 0;
 		++$instance;
@@ -2714,7 +2714,7 @@ class WP_Media_Functions {
 			}
 
 			$video       = reset( $videos );
-			$atts['src'] = WP_Post_Functions::wp_get_attachment_url( $video->ID );
+			$atts['src'] = \wp_get_attachment_url( $video->ID );
 			if ( empty( $atts['src'] ) ) {
 				return null;
 			}
@@ -2878,9 +2878,9 @@ class WP_Media_Functions {
 
 	/** @see get_adjacent_image_link() */
 	public static function get_adjacent_image_link( $prev = true, $size = 'thumbnail', $text = false ) {
-		$post        = WP_Post_Functions::get_post();
+		$post        = \get_post();
 		$attachments = array_values(
-			WP_Post_Functions::get_children(
+			\get_children(
 				array(
 					'post_parent'    => $post->post_parent,
 					'post_status'    => 'inherit',
@@ -2943,7 +2943,7 @@ class WP_Media_Functions {
 	/** @see get_attachment_taxonomies() */
 	public static function get_attachment_taxonomies( $attachment, $output = 'names' ) {
 		if ( is_int( $attachment ) ) {
-			$attachment = WP_Post_Functions::get_post( $attachment );
+			$attachment = \get_post( $attachment );
 		} elseif ( is_array( $attachment ) ) {
 			$attachment = (object) $attachment;
 		}
@@ -3212,7 +3212,7 @@ class WP_Media_Functions {
 
 	/** @see wp_prepare_attachment_for_js() */
 	public static function wp_prepare_attachment_for_js( $attachment ) {
-		$attachment = WP_Post_Functions::get_post( $attachment );
+		$attachment = \get_post( $attachment );
 
 		if ( ! $attachment ) {
 			return null;
@@ -3229,7 +3229,7 @@ class WP_Media_Functions {
 			list( $type, $subtype ) = array( $attachment->post_mime_type, '' );
 		}
 
-		$attachment_url = WP_Post_Functions::wp_get_attachment_url( $attachment->ID );
+		$attachment_url = \wp_get_attachment_url( $attachment->ID );
 		$base_url       = str_replace( WP_Formatting_Functions::wp_basename( $attachment_url ), '', $attachment_url );
 
 		$response = array(
@@ -3273,7 +3273,7 @@ class WP_Media_Functions {
 		}
 
 		if ( $attachment->post_parent ) {
-			$post_parent = WP_Post_Functions::get_post( $attachment->post_parent );
+			$post_parent = \get_post( $attachment->post_parent );
 			if ( $post_parent && WP_Capabilities_Functions::current_user_can( 'read_post', $attachment->post_parent ) ) {
 				$response['uploadedToTitle'] = $post_parent->post_title ? $post_parent->post_title : __( '(no title)' );
 				$response['uploadedToLink']  = WP_Link_Template_Functions::get_edit_post_link( $attachment->post_parent, 'raw' );
@@ -3472,7 +3472,7 @@ class WP_Media_Functions {
 
 	/** @see get_attached_media() */
 	public static function get_attached_media( $type, $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return array();
@@ -3498,7 +3498,7 @@ class WP_Media_Functions {
 		 */
 		$args = apply_filters( 'get_attached_media_args', $args, $type, $post );
 
-		$children = WP_Post_Functions::get_children( $args );
+		$children = \get_children( $args );
 
 		/**
 		 * Filters the list of media attached to the given post.
@@ -3547,7 +3547,7 @@ class WP_Media_Functions {
 
 	/** @see get_post_galleries() */
 	public static function get_post_galleries( $post, $html = true ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return array();
@@ -3627,7 +3627,7 @@ class WP_Media_Functions {
 					$ids   = WP_Functions_Functions::wp_list_pluck( $attrs, 'id' );
 
 					foreach ( $ids as $id ) {
-						$url = WP_Post_Functions::wp_get_attachment_url( $id );
+						$url = \wp_get_attachment_url( $id );
 
 						if ( is_string( $url ) && ! in_array( $url, $srcs, true ) ) {
 							$srcs[] = $url;
@@ -3654,7 +3654,7 @@ class WP_Media_Functions {
 				// If present, use the image IDs from the JSON blob as canonical.
 				if ( ! empty( $ids ) ) {
 					foreach ( $ids as $id ) {
-						$url = WP_Post_Functions::wp_get_attachment_url( $id );
+						$url = \wp_get_attachment_url( $id );
 
 						if ( is_string( $url ) && ! in_array( $url, $srcs, true ) ) {
 							$srcs[] = $url;
@@ -3874,7 +3874,7 @@ class WP_Media_Functions {
 		);
 
 		foreach ( (array) $post_query->posts as $post ) {
-			$attachment_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+			$attachment_url = \wp_get_attachment_url( $post->ID );
 
 			if ( $attachment_url ) {
 				$post_data_to_export = array(
@@ -4655,7 +4655,7 @@ class WP_Media_Functions {
 	/** @see wp_playlist_shortcode() */
 	public static function wp_playlist_shortcode( $attr ) {
 		global $content_width;
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		static $instance = 0;
 		++$instance;
@@ -4732,14 +4732,14 @@ class WP_Media_Functions {
 		} elseif ( ! empty( $atts['exclude'] ) ) {
 			$args['post_parent'] = $id;
 			$args['exclude']     = $atts['exclude'];
-			$attachments         = WP_Post_Functions::get_children( $args );
+			$attachments         = \get_children( $args );
 		} else {
 			$args['post_parent'] = $id;
-			$attachments         = WP_Post_Functions::get_children( $args );
+			$attachments         = \get_children( $args );
 		}
 
 		if ( ! empty( $args['post_parent'] ) ) {
-			$post_parent = WP_Post_Functions::get_post( $id );
+			$post_parent = \get_post( $id );
 
 			// Terminate the shortcode execution if the user cannot read the post or it is password-protected.
 			if ( ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_parent->ID ) || \post_password_required( $post_parent ) ) {
@@ -4778,7 +4778,7 @@ class WP_Media_Functions {
 
 		$tracks = array();
 		foreach ( $attachments as $attachment ) {
-			$url   = WP_Post_Functions::wp_get_attachment_url( $attachment->ID );
+			$url   = \wp_get_attachment_url( $attachment->ID );
 			$ftype = WP_Functions_Functions::wp_check_filetype( $url, WP_Functions_Functions::wp_get_mime_types() );
 			$track = array(
 				'src'         => $url,
@@ -5166,18 +5166,18 @@ class WP_Media_Functions {
 
 		$post = null;
 		if ( isset( $args['post'] ) ) {
-			$post             = WP_Post_Functions::get_post( $args['post'] );
+			$post             = \get_post( $args['post'] );
 			$settings['post'] = array(
 				'id'    => $post->ID,
 				'nonce' => wp_create_nonce( 'update-post_' . $post->ID ),
 			);
 
-			$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post->post_type ) && WP_Post_Functions::post_type_supports( $post->post_type, 'thumbnail' );
+			$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post->post_type ) && \post_type_supports( $post->post_type, 'thumbnail' );
 			if ( ! $thumbnail_support && 'attachment' === $post->post_type && $post->post_mime_type ) {
 				if ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
-					$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+					$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
 				} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post ) ) {
-					$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
+					$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
 				}
 			}
 
@@ -5188,9 +5188,9 @@ class WP_Media_Functions {
 		}
 
 		if ( $post ) {
-			$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
+			$post_type_object = \get_post_type_object( $post->post_type );
 		} else {
-			$post_type_object = WP_Post_Functions::get_post_type_object( 'post' );
+			$post_type_object = \get_post_type_object( 'post' );
 		}
 
 		$strings = array(

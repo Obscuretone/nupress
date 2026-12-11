@@ -95,7 +95,7 @@ if ( ! empty( $action ) ) {
 		}
 
 		$privacy_policy_page_content = WP_Privacy_Policy_Content::get_default_content();
-		$privacy_policy_page_id      = WP_Post_Functions::wp_insert_post(
+		$privacy_policy_page_id      = \wp_insert_post(
 			array(
 				'post_title'   => __( 'Privacy Policy' ),
 				'post_status'  => 'draft',
@@ -127,7 +127,7 @@ $privacy_policy_page_id     = (int) WP_Option_Functions::get_option( 'wp_page_fo
 
 if ( ! empty( $privacy_policy_page_id ) ) {
 
-	$privacy_policy_page = WP_Post_Functions::get_post( $privacy_policy_page_id );
+	$privacy_policy_page = \get_post( $privacy_policy_page_id );
 
 	if ( ! $privacy_policy_page instanceof WP_Post ) {
 		WP_Admin_Template_Functions::add_settings_error(

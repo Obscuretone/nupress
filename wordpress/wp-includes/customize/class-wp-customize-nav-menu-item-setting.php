@@ -226,7 +226,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 
 			// Note that an ID of less than one indicates a nav_menu not yet inserted.
 			if ( $this->post_id > 0 ) {
-				$post = WP_Post_Functions::get_post( $this->post_id );
+				$post = \get_post( $this->post_id );
 				if ( $post && self::POST_TYPE === $post->post_type ) {
 					$is_title_empty = empty( $post->post_title );
 					$value          = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( $post );
@@ -286,7 +286,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 	protected function get_original_title( $item ) {
 		$original_title = '';
 		if ( 'post_type' === $item->type && ! empty( $item->object_id ) ) {
-			$original_object = WP_Post_Functions::get_post( $item->object_id );
+			$original_object = \get_post( $item->object_id );
 			if ( $original_object ) {
 				/** This filter is documented in wp-includes/post-template.php */
 				$original_title = apply_filters( 'the_title', $original_object->post_title, $original_object->ID );
@@ -302,7 +302,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 				$original_title = $original_term_title;
 			}
 		} elseif ( 'post_type_archive' === $item->type ) {
-			$original_object = WP_Post_Functions::get_post_type_object( $item->object );
+			$original_object = \get_post_type_object( $item->object );
 			if ( $original_object ) {
 				$original_title = $original_object->labels->archives;
 			}
@@ -320,7 +320,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 	 */
 	protected function get_type_label( $item ) {
 		if ( 'post_type' === $item->type ) {
-			$object = WP_Post_Functions::get_post_type_object( $item->object );
+			$object = \get_post_type_object( $item->object );
 			if ( $object ) {
 				$type_label = $object->labels->singular_name;
 			} else {
@@ -787,7 +787,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 			if ( $is_placeholder ) {
 				$this->update_status = 'deleted';
 			} else {
-				$r = WP_Post_Functions::wp_delete_post( $this->post_id, true );
+				$r = \wp_delete_post( $this->post_id, true );
 
 				if ( false === $r ) {
 					$this->update_error  = new WP_Error( 'delete_failure' );

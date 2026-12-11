@@ -398,7 +398,7 @@ class WP_Media_List_Table extends WP_List_Table {
 		if ( ! $this->detached ) {
 			$posts_columns['parent'] = _x( 'Uploaded to', 'column name' );
 
-			if ( WP_Post_Functions::post_type_supports( 'attachment', 'comments' ) && WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ) ) {
+			if ( \post_type_supports( 'attachment', 'comments' ) && WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ) ) {
 				$posts_columns['comments'] = sprintf(
 					'<span class="vers comment-grey-bubble" title="%1$s" aria-hidden="true"></span><span class="screen-reader-text">%2$s</span>',
 					esc_attr__( 'Comments' ),
@@ -609,14 +609,14 @@ class WP_Media_List_Table extends WP_List_Table {
 		$user_can_edit = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 
 		if ( $post->post_parent > 0 ) {
-			$parent = WP_Post_Functions::get_post( $post->post_parent );
+			$parent = \get_post( $post->post_parent );
 		} else {
 			$parent = false;
 		}
 
 		if ( $parent ) {
 			$title       = WP_Admin_Template_Functions::_draft_or_post_title( $post->post_parent );
-			$parent_type = WP_Post_Functions::get_post_type_object( $parent->post_type );
+			$parent_type = \get_post_type_object( $parent->post_type );
 
 			if ( $parent_type && $parent_type->show_ui && WP_Capabilities_Functions::current_user_can( 'edit_post', $post->post_parent ) ) {
 				printf( '<strong><a href="%s">%s</a></strong>', WP_Link_Template_Functions::get_edit_post_link( $post->post_parent ), $title );
@@ -845,7 +845,7 @@ class WP_Media_List_Table extends WP_List_Table {
 			}
 		}
 
-		$attachment_url = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+		$attachment_url = \wp_get_attachment_url( $post->ID );
 
 		if ( ! $this->is_trash ) {
 			$permalink = WP_Link_Template_Functions::get_permalink( $post->ID );

@@ -31,7 +31,7 @@ class WP_Admin_Image_Edit_Functions {
 
 	/** @see stream_preview_image() */
 	public static function stream_preview_image( $post_id ) {
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
 		WP_Functions_Functions::wp_raise_memory_limit( 'admin' );
 
@@ -168,7 +168,7 @@ class WP_Admin_Image_Edit_Functions {
 		$delete  = false;
 		$scaled  = false;
 		$nocrop  = false;
-		$post    = WP_Post_Functions::get_post( $post_id );
+		$post    = \get_post( $post_id );
 
 		$img = WP_Media_Functions::wp_get_image_editor( WP_Admin_Image_Functions::_load_image_to_edit_path( $post_id, 'full' ) );
 
@@ -392,7 +392,7 @@ class WP_Admin_Image_Edit_Functions {
 
 					$return->thumbnail = $thumb_url[0];
 				} else {
-					$file_url = WP_Post_Functions::wp_get_attachment_url( $post_id );
+					$file_url = \wp_get_attachment_url( $post_id );
 
 					if ( ! empty( $meta['sizes']['thumbnail'] ) ) {
 						$thumb             = $meta['sizes']['thumbnail'];

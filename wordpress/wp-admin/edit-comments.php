@@ -264,7 +264,7 @@ if ( $post_id ) {
 
 <?php
 if ( $post_id ) {
-	$post_type_object = WP_Post_Functions::get_post_type_object( WP_Post_Functions::get_post_type( $post_id ) );
+	$post_type_object = \get_post_type_object( WP_Post_Functions::get_post_type( $post_id ) );
 
 	if ( $post_type_object ) {
 		printf(

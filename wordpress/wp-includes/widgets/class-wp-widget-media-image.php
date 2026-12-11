@@ -186,7 +186,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 		$attachment = null;
 
 		if ( $this->is_attachment_with_mime_type( $instance['attachment_id'], $this->widget_options['mime_type'] ) ) {
-			$attachment = WP_Post_Functions::get_post( $instance['attachment_id'] );
+			$attachment = \get_post( $instance['attachment_id'] );
 		}
 
 		if ( $attachment ) {
@@ -267,7 +267,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 
 		$url = '';
 		if ( 'file' === $instance['link_type'] ) {
-			$url = $attachment ? WP_Post_Functions::wp_get_attachment_url( $attachment->ID ) : $instance['url'];
+			$url = $attachment ? \wp_get_attachment_url( $attachment->ID ) : $instance['url'];
 		} elseif ( $attachment && 'post' === $instance['link_type'] ) {
 			$url = WP_Link_Template_Functions::get_attachment_link( $attachment->ID );
 		} elseif ( 'custom' === $instance['link_type'] && ! empty( $instance['link_url'] ) ) {

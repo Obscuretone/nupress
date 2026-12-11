@@ -1406,7 +1406,7 @@ final class WP_Theme implements ArrayAccess {
 
 		if ( WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
 			$block_templates = WP_Block_Template_Utils_Functions::get_block_templates( array(), 'wp_template' );
-			foreach ( WP_Post_Functions::get_post_types( array( 'public' => true ) ) as $type ) {
+			foreach ( \get_post_types( array( 'public' => true ) ) as $type ) {
 				foreach ( $block_templates as $block_template ) {
 					if ( ! $block_template->is_custom ) {
 						continue;

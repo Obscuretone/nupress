@@ -10,7 +10,7 @@ class WP_Deprecated_Functions {
 	public static function get_postdata($postid) {
 		WP_Functions_Functions::_deprecated_function( 'get_postdata', '1.5.1', 'get_post()' );
 
-		$post = WP_Post_Functions::get_post($postid);
+		$post = \get_post($postid);
 
 		$postdata = array (
 			'ID' => $post->ID,
@@ -42,7 +42,7 @@ class WP_Deprecated_Functions {
 		// Since the old style loop is being used, advance the query iterator here.
 		$wp_query->next_post();
 
-		\setup_postdata( WP_Post_Functions::get_post() );
+		\setup_postdata( \get_post() );
 	}
 
 	/** @see the_category_ID() */
@@ -144,7 +144,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'user_can_edit_post', '2.0.0', 'current_user_can()' );
 
 		$author_data = get_userdata($user_id);
-		$post = WP_Post_Functions::get_post($post_id);
+		$post = \get_post($post_id);
 		$post_author_data = get_userdata($post->post_author);
 
 		if ( (($user_id == $post_author_data->ID) && !($post->post_status == 'publish' && $author_data->user_level < 2))
@@ -938,9 +938,9 @@ class WP_Deprecated_Functions {
 	public static function get_the_attachment_link($id = 0, $fullsize = false, $max_dims = false, $permalink = false) {
 		WP_Functions_Functions::_deprecated_function( 'get_the_attachment_link', '2.5.0', 'wp_get_attachment_link()' );
 		$id = (int) $id;
-		$_post = WP_Post_Functions::get_post($id);
+		$_post = \get_post($id);
 
-		if ( ('attachment' != $_post->post_type) || !$url = WP_Post_Functions::wp_get_attachment_url($_post->ID) )
+		if ( ('attachment' != $_post->post_type) || !$url = \wp_get_attachment_url($_post->ID) )
 			return __('Missing Attachment');
 
 		if ( $permalink )
@@ -956,7 +956,7 @@ class WP_Deprecated_Functions {
 	public static function get_attachment_icon_src( $id = 0, $fullsize = false ) {
 		WP_Functions_Functions::_deprecated_function( 'get_attachment_icon_src', '2.5.0', 'wp_get_attachment_image_src()' );
 		$id = (int) $id;
-		if ( !$post = WP_Post_Functions::get_post($id) )
+		if ( !$post = \get_post($id) )
 			return false;
 
 		$file = WP_Post_Functions::get_attached_file( $post->ID );
@@ -968,7 +968,7 @@ class WP_Deprecated_Functions {
 		} elseif ( WP_Post_Functions::wp_attachment_is_image( $post->ID ) ) {
 			// We have an image without a thumbnail.
 
-			$src = WP_Post_Functions::wp_get_attachment_url( $post->ID );
+			$src = \wp_get_attachment_url( $post->ID );
 			$src_file = & $file;
 		} elseif ( $src = WP_Post_Functions::wp_mime_type_icon( $post->ID, '.svg' ) ) {
 			// No thumb, no image. We'll look for a mime-related icon instead.
@@ -988,7 +988,7 @@ class WP_Deprecated_Functions {
 	public static function get_attachment_icon( $id = 0, $fullsize = false, $max_dims = false ) {
 		WP_Functions_Functions::_deprecated_function( 'get_attachment_icon', '2.5.0', 'wp_get_attachment_image()' );
 		$id = (int) $id;
-		if ( !$post = WP_Post_Functions::get_post($id) )
+		if ( !$post = \get_post($id) )
 			return false;
 
 		if ( !$src = WP_Deprecated_Functions::get_attachment_icon_src( $post->ID, $fullsize ) )
@@ -1033,7 +1033,7 @@ class WP_Deprecated_Functions {
 	public static function get_attachment_innerHTML($id = 0, $fullsize = false, $max_dims = false) {
 		WP_Functions_Functions::_deprecated_function( 'get_attachment_innerHTML', '2.5.0', 'wp_get_attachment_image()' );
 		$id = (int) $id;
-		if ( !$post = WP_Post_Functions::get_post($id) )
+		if ( !$post = \get_post($id) )
 			return false;
 
 		if ( $innerHTML = WP_Deprecated_Functions::get_attachment_icon($post->ID, $fullsize, $max_dims))
@@ -1454,7 +1454,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'get_parent_post_rel_link', '3.3.0' );
 
 		if ( ! empty( $GLOBALS['post'] ) && ! empty( $GLOBALS['post']->post_parent ) )
-			$post = WP_Post_Functions::get_post($GLOBALS['post']->post_parent);
+			$post = \get_post($GLOBALS['post']->post_parent);
 
 		if ( empty($post) )
 			return;
@@ -1654,7 +1654,7 @@ class WP_Deprecated_Functions {
 	public static function clean_page_cache( $id ) {
 		WP_Functions_Functions::_deprecated_function( 'clean_page_cache', '3.4.0', 'clean_post_cache()' );
 
-		WP_Post_Functions::clean_post_cache( $id );
+		\clean_post_cache( $id );
 	}
 
 	/** @see wp_explain_nonce() */
@@ -1728,7 +1728,7 @@ class WP_Deprecated_Functions {
 	/** @see wp_get_single_post() */
 	public static function wp_get_single_post( $postid = 0, $mode = OBJECT ) {
 		WP_Functions_Functions::_deprecated_function( 'wp_get_single_post', '3.5.0', 'get_post()' );
-		return WP_Post_Functions::get_post( $postid, $mode );
+		return \get_post( $postid, $mode );
 	}
 
 	/** @see user_pass_ok() */
@@ -2236,7 +2236,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'wp_get_attachment_thumb_file', '6.1.0' );
 
 		$post_id = (int) $post_id;
-		$post    = WP_Post_Functions::get_post( $post_id );
+		$post    = \get_post( $post_id );
 
 		if ( ! $post ) {
 			return false;
@@ -2399,7 +2399,7 @@ class WP_Deprecated_Functions {
 		$page = $wpdb->get_var( $sql );
 
 		if ( $page ) {
-			return WP_Post_Functions::get_post( $page, $output );
+			return \get_post( $page, $output );
 		}
 
 		return null;

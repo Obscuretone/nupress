@@ -18,12 +18,12 @@ global $post_type, $post_type_object, $post;
 
 if ( ! isset( $_GET['post_type'] ) ) {
 	$post_type = 'post';
-} elseif ( in_array( $_GET['post_type'], WP_Post_Functions::get_post_types( array( 'show_ui' => true ) ), true ) ) {
+} elseif ( in_array( $_GET['post_type'], \get_post_types( array( 'show_ui' => true ) ), true ) ) {
 	$post_type = $_GET['post_type'];
 } else {
 	WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
 }
-$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+$post_type_object = \get_post_type_object( $post_type );
 
 if ( 'post' === $post_type ) {
 	$parent_file  = 'edit.php';
@@ -68,7 +68,7 @@ $post_ID = $post->ID;
 
 /** This filter is documented in wp-admin/post.php */
 if ( apply_filters( 'replace_editor', false, $post ) !== true ) {
-	if ( WP_Post_Functions::use_block_editor_for_post( $post ) ) {
+	if ( \use_block_editor_for_post( $post ) ) {
 		require ABSPATH . 'wp-admin/edit-form-blocks.php';
 	} else {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'autosave' );

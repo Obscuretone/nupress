@@ -156,7 +156,7 @@ class WP_Navigation_Fallback {
 		}
 
 		// Create a new navigation menu from the classic menu.
-		$classic_menu_fallback = WP_Post_Functions::wp_insert_post(
+		$classic_menu_fallback = \wp_insert_post(
 			array(
 				'post_content' => $classic_nav_menu_blocks,
 				'post_title'   => $classic_nav_menu->name,
@@ -272,7 +272,7 @@ class WP_Navigation_Fallback {
 		$default_blocks = self::get_default_fallback_blocks();
 
 		// Create a new navigation menu from the fallback blocks.
-		$default_fallback = WP_Post_Functions::wp_insert_post(
+		$default_fallback = \wp_insert_post(
 			array(
 				'post_content' => $default_blocks,
 				'post_title'   => _x( 'Main', 'Title of a Navigation menu' ),

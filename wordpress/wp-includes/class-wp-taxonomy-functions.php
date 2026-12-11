@@ -404,7 +404,7 @@ class WP_Taxonomy_Functions {
 			return false;
 		}
 
-		if ( ! WP_Post_Functions::get_post_type_object( $object_type ) ) {
+		if ( ! \get_post_type_object( $object_type ) ) {
 			return false;
 		}
 
@@ -436,7 +436,7 @@ class WP_Taxonomy_Functions {
 			return false;
 		}
 
-		if ( ! WP_Post_Functions::get_post_type_object( $object_type ) ) {
+		if ( ! \get_post_type_object( $object_type ) ) {
 			return false;
 		}
 
@@ -3381,7 +3381,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see get_the_taxonomies() */
 	public static function get_the_taxonomies( $post = 0, $args = array() ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		$args = WP_Functions_Functions::wp_parse_args(
 			$args,
@@ -3431,7 +3431,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see get_post_taxonomies() */
 	public static function get_post_taxonomies( $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		return WP_Taxonomy_Functions::get_object_taxonomies( $post );
 	}

@@ -84,7 +84,7 @@ switch ( $action ) {
 			if ( ! WP_Load_Functions::is_wp_error( $menus ) && ! empty( $menus[0] ) ) {
 				$menu_id            = (int) $menus[0];
 				$ordered_menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu_id );
-				$menu_item_data     = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $menu_item_id ) );
+				$menu_item_data     = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( \get_post( $menu_item_id ) );
 
 				// Set up the data we need in one pass through the array of menu items.
 				$dbids_to_orders = array();
@@ -102,7 +102,7 @@ switch ( $action ) {
 				// Get next in order.
 				if ( isset( $orders_to_dbids[ $dbids_to_orders[ $menu_item_id ] + 1 ] ) ) {
 					$next_item_id   = $orders_to_dbids[ $dbids_to_orders[ $menu_item_id ] + 1 ];
-					$next_item_data = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $next_item_id ) );
+					$next_item_data = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( \get_post( $next_item_id ) );
 
 					// If not siblings of same parent, bubble menu item up but keep order.
 					if ( ! empty( $menu_item_data['menu_item_parent'] )
@@ -115,7 +115,7 @@ switch ( $action ) {
 							$parent_db_id = 0;
 						}
 
-						$parent_object = WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $parent_db_id ) );
+						$parent_object = WP_Nav_Menu_Functions::wp_setup_nav_menu_item( \get_post( $parent_db_id ) );
 
 						if ( ! WP_Load_Functions::is_wp_error( $parent_object ) ) {
 							$parent_data                        = (array) $parent_object;
@@ -174,7 +174,7 @@ switch ( $action ) {
 			if ( ! WP_Load_Functions::is_wp_error( $menus ) && ! empty( $menus[0] ) ) {
 				$menu_id            = (int) $menus[0];
 				$ordered_menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu_id );
-				$menu_item_data     = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $menu_item_id ) );
+				$menu_item_data     = (array) WP_Nav_Menu_Functions::wp_setup_nav_menu_item( \get_post( $menu_item_id ) );
 
 				// Set up the data we need in one pass through the array of menu items.
 				$dbids_to_orders = array();
@@ -205,7 +205,7 @@ switch ( $action ) {
 							$parent_db_id = 0;
 						}
 
-						$parent_object = WP_Nav_Menu_Functions::wp_setup_nav_menu_item( WP_Post_Functions::get_post( $parent_db_id ) );
+						$parent_object = WP_Nav_Menu_Functions::wp_setup_nav_menu_item( \get_post( $parent_db_id ) );
 
 						if ( ! WP_Load_Functions::is_wp_error( $parent_object ) ) {
 							$parent_data = (array) $parent_object;
@@ -279,7 +279,7 @@ switch ( $action ) {
 
 		check_admin_referer( 'delete-menu_item_' . $menu_item_id );
 
-		if ( WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_id ) && WP_Post_Functions::wp_delete_post( $menu_item_id, true ) ) {
+		if ( WP_Nav_Menu_Functions::is_nav_menu_item( $menu_item_id ) && \wp_delete_post( $menu_item_id, true ) ) {
 			$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 				__( 'The menu item has been successfully deleted.' ),
 				array(
@@ -552,7 +552,7 @@ $add_new_screen = isset( $_GET['menu'] ) && 0 === (int) $_GET['menu'];
 
 $locations_screen = isset( $_GET['action'] ) && 'locations' === $_GET['action'];
 
-$page_count = WP_Post_Functions::wp_count_posts( 'page' );
+$page_count = \wp_count_posts( 'page' );
 
 /*
  * If we have one registered menu location, and zero menus, we take them right

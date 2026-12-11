@@ -82,7 +82,7 @@ class WP_Embed {
 	 * an Ajax request that will call WP_Embed::cache_oembed().
 	 */
 	public function maybe_run_ajax_cache() {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( ! $post || empty( $_GET['message'] ) ) {
 			return;
@@ -194,7 +194,7 @@ class WP_Embed {
 	 *                      `->maybe_make_link()` can return false on failure.
 	 */
 	public function shortcode( $attr, $url = '' ) {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( empty( $url ) && ! empty( $attr['src'] ) ) {
 			$url = $attr['src'];
@@ -261,7 +261,7 @@ class WP_Embed {
 				$cache_time = 0;
 			}
 		} elseif ( $cached_post_id ) {
-			$cached_post = WP_Post_Functions::get_post( $cached_post_id );
+			$cached_post = \get_post( $cached_post_id );
 
 			$cache      = $cached_post->post_content;
 			$cache_time = strtotime( $cached_post->post_modified_gmt );
@@ -339,7 +339,7 @@ class WP_Embed {
 						)
 					);
 				} else {
-					WP_Post_Functions::wp_insert_post(
+					\wp_insert_post(
 						WP_Formatting_Functions::wp_slash(
 							array_merge(
 								$insert_post_args,
@@ -351,7 +351,7 @@ class WP_Embed {
 					);
 				}
 			} elseif ( ! $cache ) {
-				WP_Post_Functions::wp_insert_post(
+				\wp_insert_post(
 					WP_Formatting_Functions::wp_slash(
 						array_merge(
 							$insert_post_args,
@@ -402,9 +402,9 @@ class WP_Embed {
 	 * @param int $post_id Post ID to do the caching for.
 	 */
 	public function cache_oembed( $post_id ) {
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
-		$post_types = WP_Post_Functions::get_post_types( array( 'show_ui' => true ) );
+		$post_types = \get_post_types( array( 'show_ui' => true ) );
 
 		/**
 		 * Filters the array of post types to cache oEmbed results for.

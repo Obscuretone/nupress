@@ -66,7 +66,7 @@ class WP_REST_Api_Functions {
 
 	/** @see create_initial_rest_routes() */
 	public static function create_initial_rest_routes() {
-		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+		foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 			$controller = $post_type->get_rest_controller();
 
 			if ( ! $controller ) {
@@ -1997,7 +1997,7 @@ class WP_REST_Api_Functions {
 
 	/** @see rest_get_route_for_post() */
 	public static function rest_get_route_for_post( $post ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post instanceof WP_Post ) {
 			return '';
@@ -2023,7 +2023,7 @@ class WP_REST_Api_Functions {
 
 	/** @see rest_get_route_for_post_type_items() */
 	public static function rest_get_route_for_post_type_items( $post_type ) {
-		$post_type = WP_Post_Functions::get_post_type_object( $post_type );
+		$post_type = \get_post_type_object( $post_type );
 		if ( ! $post_type ) {
 			return '';
 		}

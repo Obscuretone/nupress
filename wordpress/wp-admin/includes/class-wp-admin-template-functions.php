@@ -176,7 +176,7 @@ class WP_Admin_Template_Functions {
 
 	/** @see get_inline_data() */
 	public static function get_inline_data( $post ) {
-		$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
+		$post_type_object = \get_post_type_object( $post->post_type );
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 			return;
 		}
@@ -208,7 +208,7 @@ class WP_Admin_Template_Functions {
 
 		echo '<div class="page_template">' . ( $post->page_template ? WP_Formatting_Functions::esc_html( $post->page_template ) : 'default' ) . '</div>';
 
-		if ( WP_Post_Functions::post_type_supports( $post->post_type, 'page-attributes' ) ) {
+		if ( \post_type_supports( $post->post_type, 'page-attributes' ) ) {
 			echo '<div class="menu_order">' . $post->menu_order . '</div>';
 		}
 
@@ -249,7 +249,7 @@ class WP_Admin_Template_Functions {
 			echo '<div class="sticky">' . ( WP_Post_Functions::is_sticky( $post->ID ) ? 'sticky' : '' ) . '</div>';
 		}
 
-		if ( WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) {
+		if ( \post_type_supports( $post->post_type, 'post-formats' ) ) {
 			echo '<div class="post_format">' . WP_Formatting_Functions::esc_html( WP_Post_Formats_Functions::get_post_format( $post->ID ) ) . '</div>';
 		}
 
@@ -335,7 +335,7 @@ class WP_Admin_Template_Functions {
 	public static function parent_dropdown( $default_page = 0, $parent_page = 0, $level = 0, $post = null ) {
 		global $wpdb;
 
-		$post  = WP_Post_Functions::get_post( $post );
+		$post  = \get_post( $post );
 		$items = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT ID, post_parent, post_title
@@ -1008,7 +1008,7 @@ class WP_Admin_Template_Functions {
 
 	/** @see the_post_password() */
 	public static function the_post_password() {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 		if ( isset( $post->post_password ) ) {
 			echo WP_Formatting_Functions::esc_attr( $post->post_password );
 		}
@@ -1190,12 +1190,12 @@ class WP_Admin_Template_Functions {
 				$header_image = WP_Theme_Functions::get_header_image();
 
 				// Display "Header Image" if the image was ever used as a header image.
-				if ( ! empty( $meta_header ) && $meta_header === $stylesheet && WP_Post_Functions::wp_get_attachment_url( $post->ID ) !== $header_image ) {
+				if ( ! empty( $meta_header ) && $meta_header === $stylesheet && \wp_get_attachment_url( $post->ID ) !== $header_image ) {
 					$media_states[] = __( 'Header Image' );
 				}
 
 				// Display "Current Header Image" if the image is currently the header image.
-				if ( $header_image && WP_Post_Functions::wp_get_attachment_url( $post->ID ) === $header_image ) {
+				if ( $header_image && \wp_get_attachment_url( $post->ID ) === $header_image ) {
 					$media_states[] = __( 'Current Header Image' );
 				}
 			}
@@ -1215,7 +1215,7 @@ class WP_Admin_Template_Functions {
 				$media_states[] = __( 'Background Image' );
 
 				$background_image = WP_Theme_Functions::get_background_image();
-				if ( $background_image && WP_Post_Functions::wp_get_attachment_url( $post->ID ) === $background_image ) {
+				if ( $background_image && \wp_get_attachment_url( $post->ID ) === $background_image ) {
 					$media_states[] = __( 'Current Background Image' );
 				}
 			}
@@ -1413,7 +1413,7 @@ class WP_Admin_Template_Functions {
 
 	/** @see wp_popular_terms_checklist() */
 	public static function wp_popular_terms_checklist( $taxonomy, $default_term = 0, $number = 10, $display = true ) {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( $post && $post->ID ) {
 			$checked_terms = WP_Taxonomy_Functions::wp_get_object_terms( $post->ID, $taxonomy, array( 'fields' => 'ids' ) );
@@ -1664,7 +1664,7 @@ class WP_Admin_Template_Functions {
 	/** @see meta_form() */
 	public static function meta_form( $post = null ) {
 		global $wpdb;
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		/**
 		 * Filters values for the meta key dropdown in the Custom Fields meta box.
@@ -1766,7 +1766,7 @@ class WP_Admin_Template_Functions {
 	/** @see touch_time() */
 	public static function touch_time( $edit = 1, $for_post = 1, $tab_index = 0, $multi = 0 ) {
 		global $wp_locale;
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( $for_post ) {
 			$edit = ! ( in_array( $post->post_status, array( 'draft', 'pending' ), true ) && ( ! $post->post_date_gmt || '0000-00-00 00:00:00' === $post->post_date_gmt ) );

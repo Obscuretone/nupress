@@ -735,11 +735,11 @@ final class _WP_Editors {
 
 			$body_class = $editor_id;
 
-			$post = WP_Post_Functions::get_post();
+			$post = \get_post();
 			if ( $post ) {
 				$body_class .= ' post-type-' . WP_Formatting_Functions::sanitize_html_class( $post->post_type ) . ' post-status-' . WP_Formatting_Functions::sanitize_html_class( $post->post_status );
 
-				if ( WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) {
+				if ( \post_type_supports( $post->post_type, 'post-formats' ) ) {
 					$post_format = WP_Post_Formats_Functions::get_post_format( $post );
 					if ( $post_format && ! WP_Load_Functions::is_wp_error( $post_format ) ) {
 						$body_class .= ' post-format-' . WP_Formatting_Functions::sanitize_html_class( $post_format );
@@ -1775,7 +1775,7 @@ final class _WP_Editors {
 	 * }
 	 */
 	public static function wp_link_query( $args = array() ) {
-		$pts      = WP_Post_Functions::get_post_types( array( 'public' => true ), 'objects' );
+		$pts      = \get_post_types( array( 'public' => true ), 'objects' );
 		$pt_names = array_keys( $pts );
 
 		$query = array(

@@ -8,13 +8,13 @@
 class WP_Admin_Revision_Functions {
 	/** @see wp_get_revision_ui_diff() */
 	public static function wp_get_revision_ui_diff( $post, $compare_from, $compare_to ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 		if ( ! $post ) {
 			return false;
 		}
 
 		if ( $compare_from ) {
-			$compare_from = WP_Post_Functions::get_post( $compare_from );
+			$compare_from = \get_post( $compare_from );
 			if ( ! $compare_from ) {
 				return false;
 			}
@@ -23,7 +23,7 @@ class WP_Admin_Revision_Functions {
 			$compare_from = false;
 		}
 
-		$compare_to = WP_Post_Functions::get_post( $compare_to );
+		$compare_to = \get_post( $compare_to );
 		if ( ! $compare_to ) {
 			return false;
 		}
@@ -154,7 +154,7 @@ class WP_Admin_Revision_Functions {
 
 	/** @see wp_prepare_revisions_for_js() */
 	public static function wp_prepare_revisions_for_js( $post, $selected_revision_id, $from = null ) {
-		$post    = WP_Post_Functions::get_post( $post );
+		$post    = \get_post( $post );
 		$authors = array();
 		$now_gmt = time();
 

@@ -148,7 +148,7 @@ class WP_Admin_MS_Functions {
 
 				$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d", $id ) );
 				foreach ( (array) $post_ids as $post_id ) {
-					WP_Post_Functions::wp_delete_post( $post_id );
+					\wp_delete_post( $post_id );
 				}
 
 				// Clean links.

@@ -77,7 +77,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 			$post_id   = $block->context['postId'];
 			$post_type = $block->context['postType'];
 
-			$post = WP_Post_Functions::get_post( $post_id );
+			$post = \get_post( $post_id );
 			if ( ! $post ) {
 				return '';
 			}
@@ -86,7 +86,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 			$post_parent = $post->post_parent;
 			$parent_post = null;
 			if ( ! WP_Post_Functions::is_post_type_hierarchical( $post_type ) && $post_parent ) {
-				$parent_post = WP_Post_Functions::get_post( $post_parent );
+				$parent_post = \get_post( $post_parent );
 				if ( $parent_post ) {
 					$post_id     = $parent_post->ID;
 					$post_type   = $parent_post->post_type;
@@ -107,7 +107,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 			}
 
 			// Add post type archive link if applicable.
-			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+			$post_type_object = \get_post_type_object( $post_type );
 			$archive_link     = WP_Link_Template_Functions::get_post_type_archive_link( $post_type );
 			if ( $archive_link && WP_Formatting_Functions::untrailingslashit( WP_Link_Template_Functions::home_url() ) !== WP_Formatting_Functions::untrailingslashit( $archive_link ) ) {
 				$label = $post_type_object->labels->archives;
@@ -386,7 +386,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 			if ( is_array( $post_type ) ) {
 				$post_type = reset( $post_type );
 			}
-			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+			$post_type_object = \get_post_type_object( $post_type );
 
 			/** This filter is documented in wp-includes/general-template.php */
 			$title = apply_filters( 'post_type_archive_title', $post_type_object->labels->archives, $post_type ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound

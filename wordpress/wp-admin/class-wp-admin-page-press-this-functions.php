@@ -11,7 +11,7 @@ class WP_Admin_Page_Press_This_Functions {
 		$plugin_slug = 'press-this';
 		$plugin_file = 'press-this/press-this-plugin.php';
 
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) || ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) || ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
 			WP_Functions_Functions::wp_die(
 				__( 'Sorry, you are not allowed to create posts as this user.' ),
 				__( 'You need a higher level of permission.' ),

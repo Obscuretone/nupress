@@ -27,7 +27,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 		// Support all public post types except attachments.
 		$this->subtypes = array_diff(
 			array_values(
-				WP_Post_Functions::get_post_types(
+				\get_post_types(
 					array(
 						'public'       => true,
 						'show_in_rest' => true,
@@ -121,7 +121,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 	 * }
 	 */
 	public function prepare_item( $id, array $fields ) {
-		$post = WP_Post_Functions::get_post( $id );
+		$post = \get_post( $id );
 
 		$data = array();
 
@@ -130,7 +130,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 		}
 
 		if ( in_array( WP_REST_Search_Controller::PROP_TITLE, $fields, true ) ) {
-			if ( WP_Post_Functions::post_type_supports( $post->post_type, 'title' ) ) {
+			if ( \post_type_supports( $post->post_type, 'title' ) ) {
 				WP_Plugin_Functions::add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
 				WP_Plugin_Functions::add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 				$data[ WP_REST_Search_Controller::PROP_TITLE ] = WP_Post_Template_Functions::get_the_title( $post->ID );
@@ -165,7 +165,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 	 * @return array Links for the given item.
 	 */
 	public function prepare_item_links( $id ) {
-		$post = WP_Post_Functions::get_post( $id );
+		$post = \get_post( $id );
 
 		$links = array();
 

@@ -445,7 +445,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _wp_build_title_and_description_for_single_post_type_block_template() */
 	public static function _wp_build_title_and_description_for_single_post_type_block_template( $post_type, $slug, WP_Block_Template $template ) {
-		$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+		$post_type_object = \get_post_type_object( $post_type );
 
 		$default_args = array(
 			'post_type'              => $post_type,
@@ -628,7 +628,7 @@ class WP_Block_Template_Utils_Functions {
 		if ( ! $post_id ) {
 			$post_id = $post;
 		}
-		$parent_post     = WP_Post_Functions::get_post( $post_id );
+		$parent_post     = \get_post( $post_id );
 		$post->post_name = $parent_post->post_name;
 		$post->post_type = $parent_post->post_type;
 
@@ -729,7 +729,7 @@ class WP_Block_Template_Utils_Functions {
 						WP_Block_Template_Utils_Functions::_wp_build_title_and_description_for_single_post_type_block_template( 'page', $slug_remaining, $template );
 						break;
 					case 'single':
-						$post_types = WP_Post_Functions::get_post_types();
+						$post_types = \get_post_types();
 
 						foreach ( $post_types as $post_type ) {
 							$post_type_length = strlen( $post_type ) + 1;
@@ -1086,7 +1086,7 @@ class WP_Block_Template_Utils_Functions {
 			$type           = $matches[1];
 			$slug_remaining = $matches[2];
 
-			$items = 'single' === $type ? WP_Post_Functions::get_post_types() : WP_Taxonomy_Functions::get_taxonomies();
+			$items = 'single' === $type ? \get_post_types() : WP_Taxonomy_Functions::get_taxonomies();
 			foreach ( $items as $item ) {
 				if ( ! str_starts_with( $slug_remaining, $item ) ) {
 						continue;
@@ -1392,12 +1392,12 @@ class WP_Block_Template_Utils_Functions {
 			$post = $changes;
 		} else {
 			// Find the existing post object.
-			$post = WP_Post_Functions::get_post( $changes->ID );
+			$post = \get_post( $changes->ID );
 
 			// If the post is a revision, use the parent post's post_name and post_type.
 			$post_id = WP_Revision_Functions::wp_is_post_revision( $post );
 			if ( $post_id ) {
-				$parent_post     = WP_Post_Functions::get_post( $post_id );
+				$parent_post     = \get_post( $post_id );
 				$post->post_name = $parent_post->post_name;
 				$post->post_type = $parent_post->post_type;
 			}

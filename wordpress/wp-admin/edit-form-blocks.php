@@ -146,15 +146,15 @@ $is_new_post   = false;
 if ( 'auto-draft' === $post->post_status ) {
 	$is_new_post = true;
 	// Override "(Auto Draft)" new post default title with empty string, or filtered value.
-	if ( WP_Post_Functions::post_type_supports( $post->post_type, 'title' ) ) {
+	if ( \post_type_supports( $post->post_type, 'title' ) ) {
 		$initial_edits['title'] = $post->post_title;
 	}
 
-	if ( WP_Post_Functions::post_type_supports( $post->post_type, 'editor' ) ) {
+	if ( \post_type_supports( $post->post_type, 'editor' ) ) {
 		$initial_edits['content'] = $post->post_content;
 	}
 
-	if ( WP_Post_Functions::post_type_supports( $post->post_type, 'excerpt' ) ) {
+	if ( \post_type_supports( $post->post_type, 'excerpt' ) ) {
 		$initial_edits['excerpt'] = $post->post_excerpt;
 	}
 }
@@ -215,7 +215,7 @@ WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
  * not empty so we do not trigger the template select element without any options
  * besides the default value.
  */
-$available_templates = WP_Theme_Functions::wp_get_theme()->get_page_templates( WP_Post_Functions::get_post( $post->ID ) );
+$available_templates = WP_Theme_Functions::wp_get_theme()->get_page_templates( \get_post( $post->ID ) );
 $available_templates = ! empty( $available_templates ) ? array_replace(
 	array(
 		/** This filter is documented in wp-admin/includes/meta-boxes.php */

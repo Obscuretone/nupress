@@ -391,7 +391,7 @@ final class WP_Abilities_Users {
 	 * @return string[] Publicly viewable post type names.
 	 */
 	private function get_public_post_types(): array {
-		return array_values( array_filter( WP_Post_Functions::get_post_types(), 'is_post_type_viewable' ) );
+		return array_values( array_filter( \get_post_types(), 'is_post_type_viewable' ) );
 	}
 
 	/**

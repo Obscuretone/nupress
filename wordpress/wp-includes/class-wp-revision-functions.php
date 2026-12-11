@@ -11,7 +11,7 @@ class WP_Revision_Functions {
 		static $fields = null;
 
 		if ( ! is_array( $post ) ) {
-			$post = WP_Post_Functions::get_post( $post, ARRAY_A );
+			$post = \get_post( $post, ARRAY_A );
 		}
 
 		if ( is_null( $fields ) ) {
@@ -52,7 +52,7 @@ class WP_Revision_Functions {
 	/** @see _wp_post_revision_data() */
 	public static function _wp_post_revision_data( $post = array(), $autosave = false ) {
 		if ( ! is_array( $post ) ) {
-			$post = WP_Post_Functions::get_post( $post, ARRAY_A );
+			$post = \get_post( $post, ARRAY_A );
 		}
 
 		$fields = WP_Revision_Functions::_wp_post_revision_fields( $post );
@@ -97,13 +97,13 @@ class WP_Revision_Functions {
 			return null;
 		}
 
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
 		if ( ! $post ) {
 			return null;
 		}
 
-		if ( ! WP_Post_Functions::post_type_supports( $post->post_type, 'revisions' ) ) {
+		if ( ! \post_type_supports( $post->post_type, 'revisions' ) ) {
 			return null;
 		}
 
@@ -245,7 +245,7 @@ class WP_Revision_Functions {
 			return false;
 		}
 
-		return WP_Post_Functions::get_post( $query->posts[0] );
+		return \get_post( $query->posts[0] );
 	}
 
 	/** @see wp_is_post_revision() */
@@ -279,7 +279,7 @@ class WP_Revision_Functions {
 		if ( is_object( $post ) ) {
 			$post = get_object_vars( $post );
 		} elseif ( ! is_array( $post ) ) {
-			$post = WP_Post_Functions::get_post( $post, ARRAY_A );
+			$post = \get_post( $post, ARRAY_A );
 		}
 
 		if ( ! $post || empty( $post['ID'] ) ) {
@@ -293,7 +293,7 @@ class WP_Revision_Functions {
 		$post = WP_Revision_Functions::_wp_post_revision_data( $post, $autosave );
 		$post = WP_Formatting_Functions::wp_slash( $post ); // Since data is from DB.
 
-		$revision_id = WP_Post_Functions::wp_insert_post( $post, true );
+		$revision_id = \wp_insert_post( $post, true );
 		if ( WP_Load_Functions::is_wp_error( $revision_id ) ) {
 			return $revision_id;
 		}
@@ -451,7 +451,7 @@ class WP_Revision_Functions {
 			return $revision;
 		}
 
-		$delete = WP_Post_Functions::wp_delete_post( $revision->ID );
+		$delete = \wp_delete_post( $revision->ID );
 
 		if ( $delete ) {
 			/**
@@ -470,7 +470,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_get_post_revisions() */
 	public static function wp_get_post_revisions( $post = 0, $args = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post || empty( $post->ID ) ) {
 			return array();
@@ -496,7 +496,7 @@ class WP_Revision_Functions {
 			)
 		);
 
-		$revisions = WP_Post_Functions::get_children( $args );
+		$revisions = \get_children( $args );
 
 		if ( ! $revisions ) {
 			return array();
@@ -507,7 +507,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_get_latest_revision_id_and_total_count() */
 	public static function wp_get_latest_revision_id_and_total_count( $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return new WP_Error( 'invalid_post', __( 'Invalid post.' ) );
@@ -546,7 +546,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_get_post_revisions_url() */
 	public static function wp_get_post_revisions_url( $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post instanceof WP_Post ) {
 			return null;
@@ -585,7 +585,7 @@ class WP_Revision_Functions {
 			$num = (int) $num;
 		}
 
-		if ( ! WP_Post_Functions::post_type_supports( $post->post_type, 'revisions' ) ) {
+		if ( ! \post_type_supports( $post->post_type, 'revisions' ) ) {
 			$num = 0;
 		}
 
@@ -658,7 +658,7 @@ class WP_Revision_Functions {
 
 	/** @see _wp_preview_terms_filter() */
 	public static function _wp_preview_terms_filter( &$request_parameters, $terms, $post_id, $taxonomy ) {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( ! $post ) {
 			return $terms;
@@ -685,7 +685,7 @@ class WP_Revision_Functions {
 
 	/** @see _wp_preview_post_thumbnail_filter() */
 	public static function _wp_preview_post_thumbnail_filter( &$request_parameters, $value, $post_id, $meta_key ) {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( ! $post ) {
 			return $value;
@@ -814,7 +814,7 @@ class WP_Revision_Functions {
 
 	/** @see _wp_preview_meta_filter() */
 	public static function _wp_preview_meta_filter( $value, $object_id, $meta_key, $single ) {
-		$post = WP_Post_Functions::get_post();
+		$post = \get_post();
 
 		if ( empty( $post )
 			|| $post->ID !== $object_id
@@ -835,7 +835,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_get_post_revision() */
 	public static function wp_get_post_revision( &$post, $output = OBJECT, $filter = 'raw' ) {
-		$revision = WP_Post_Functions::get_post( $post, OBJECT, $filter );
+		$revision = \get_post( $post, OBJECT, $filter );
 
 		if ( ! $revision ) {
 			return $revision;

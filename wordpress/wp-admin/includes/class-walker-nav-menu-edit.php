@@ -84,12 +84,12 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 				$original_title = $original_object->name;
 			}
 		} elseif ( 'post_type' === $menu_item->type ) {
-			$original_object = WP_Post_Functions::get_post( $menu_item->object_id );
+			$original_object = \get_post( $menu_item->object_id );
 			if ( $original_object ) {
 				$original_title = WP_Post_Template_Functions::get_the_title( $original_object->ID );
 			}
 		} elseif ( 'post_type_archive' === $menu_item->type ) {
-			$original_object = WP_Post_Functions::get_post_type_object( $menu_item->object );
+			$original_object = \get_post_type_object( $menu_item->object );
 			if ( $original_object ) {
 				$original_title = $original_object->labels->archives;
 			}

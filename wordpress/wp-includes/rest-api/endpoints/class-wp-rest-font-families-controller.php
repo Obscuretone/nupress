@@ -39,7 +39,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 	 * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
 	 */
 	public function get_items_permissions_check( $request ) {
-		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
+		$post_type = \get_post_type_object( $this->post_type );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->read ) ) {
 			return new WP_Error(

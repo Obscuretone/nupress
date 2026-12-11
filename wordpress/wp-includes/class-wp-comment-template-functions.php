@@ -313,7 +313,7 @@ class WP_Comment_Template_Functions {
 			$classes[] = 'byuser';
 			$classes[] = 'comment-author-' . WP_Formatting_Functions::sanitize_html_class( $user->user_nicename, $comment->user_id );
 			// For comment authors who are the author of the post.
-			$_post = WP_Post_Functions::get_post( $post );
+			$_post = \get_post( $post );
 			if ( $_post ) {
 				if ( $comment->user_id === $_post->post_author ) {
 					$classes[] = 'bypostauthor';
@@ -565,7 +565,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comments_number() */
 	public static function get_comments_number( $post = 0 ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		$comments_number = $post ? $post->comment_count : 0;
 		$post_id         = $post ? $post->ID : 0;
@@ -796,7 +796,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see comments_open() */
 	public static function comments_open( $post = null ) {
-		$_post = WP_Post_Functions::get_post( $post );
+		$_post = \get_post( $post );
 
 		$post_id       = $_post ? $_post->ID : 0;
 		$comments_open = ( $_post && ( 'open' === $_post->comment_status ) );
@@ -814,7 +814,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see pings_open() */
 	public static function pings_open( $post = null ) {
-		$_post = WP_Post_Functions::get_post( $post );
+		$_post = \get_post( $post );
 
 		$post_id    = $_post ? $_post->ID : 0;
 		$pings_open = ( $_post && ( 'open' === $_post->ping_status ) );
@@ -946,7 +946,7 @@ class WP_Comment_Template_Functions {
 			$post = $comment->comment_post_ID;
 		}
 
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! WP_Comment_Template_Functions::comments_open( $post->ID ) ) {
 			return false;
@@ -1050,7 +1050,7 @@ class WP_Comment_Template_Functions {
 
 		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! WP_Comment_Template_Functions::comments_open( $post->ID ) ) {
 			return false;
@@ -1102,7 +1102,7 @@ class WP_Comment_Template_Functions {
 			$link_text = __( 'Click here to cancel reply.' );
 		}
 
-		$post        = WP_Post_Functions::get_post( $post );
+		$post        = \get_post( $post );
 		$reply_to_id = $post ? \_get_comment_reply_id( $post->ID ) : 0;
 		$link_style  = 0 !== $reply_to_id ? '' : ' style="display:none;"';
 		$link_url    = WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( array( 'replytocom', 'unapproved', 'moderation-hash' ) ) ) . '#respond';
@@ -1133,7 +1133,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see get_comment_id_fields() */
 	public static function get_comment_id_fields( $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 		if ( ! $post ) {
 			return '';
 		}
@@ -1172,7 +1172,7 @@ class WP_Comment_Template_Functions {
 			$reply_text = __( 'Leave a Reply to %s' );
 		}
 
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 		if ( ! $post ) {
 			echo $no_reply_text;
 			return;
@@ -1203,7 +1203,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see _get_comment_reply_id() */
 	public static function _get_comment_reply_id( &$request_get, $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post || ! isset( $request_get['replytocom'] ) || ! is_numeric( $request_get['replytocom'] ) ) {
 			return 0;
@@ -1523,7 +1523,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see wp_comment_form_unfiltered_html_nonce() */
 	public static function wp_comment_form_unfiltered_html_nonce() {
-		$post    = WP_Post_Functions::get_post();
+		$post    = \get_post();
 		$post_id = $post ? $post->ID : 0;
 
 		if ( WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
@@ -1534,7 +1534,7 @@ class WP_Comment_Template_Functions {
 
 	/** @see comment_form() */
 	public static function comment_form( $args = array(), $post = null ) {
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		// Exit the function if the post is invalid or comments are closed.
 		if ( ! $post || ! WP_Comment_Template_Functions::comments_open( $post ) ) {

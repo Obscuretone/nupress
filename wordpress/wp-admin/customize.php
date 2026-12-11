@@ -27,9 +27,9 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 global $wp_scripts, $wp_customize;
 
 if ( $wp_customize->changeset_post_id() ) {
-	$changeset_post = WP_Post_Functions::get_post( $wp_customize->changeset_post_id() );
+	$changeset_post = \get_post( $wp_customize->changeset_post_id() );
 
-	if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post->ID ) ) {
+	if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post->ID ) ) {
 		WP_Functions_Functions::wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to edit this changeset.' ) . '</p>',

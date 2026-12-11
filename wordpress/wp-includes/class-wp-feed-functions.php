@@ -491,9 +491,9 @@ class WP_Feed_Functions {
 			}
 
 			if ( $post_ids ) {
-				WP_Post_Functions::_prime_post_caches( $post_ids, false, false );
+				\_prime_post_caches( $post_ids, false, false );
 				foreach ( $post_ids as $post_id ) {
-					$post = WP_Post_Functions::get_post( $post_id );
+					$post = \get_post( $post_id );
 					if ( $post instanceof WP_Post ) {
 						$modified_times[] = $post->post_modified_gmt;
 					}

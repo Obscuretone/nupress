@@ -8,7 +8,7 @@
 class WP_Theme_Templates_Functions {
 	/** @see wp_set_unique_slug_on_create_template_part() */
 	public static function wp_set_unique_slug_on_create_template_part( $post_id ) {
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 		if ( 'auto-draft' !== $post->post_status ) {
 			return;
 		}

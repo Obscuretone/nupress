@@ -123,7 +123,7 @@ class WP_REST_Entity_Fields_Controller extends WP_REST_Controller {
 	protected function get_required_capability( $kind, $name ) {
 		switch ( $kind ) {
 			case 'postType':
-				$post_type = WP_Post_Functions::get_post_type_object( $name );
+				$post_type = \get_post_type_object( $name );
 				if ( $post_type && $post_type->show_in_rest ) {
 					return $post_type->cap->edit_posts;
 				}

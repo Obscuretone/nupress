@@ -114,7 +114,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 		$post_id = isset( $request['post_id'] ) ? (int) $request['post_id'] : 0;
 
 		if ( $post_id > 0 ) {
-			$post = WP_Post_Functions::get_post( $post_id );
+			$post = \get_post( $post_id );
 
 			if ( ! $post || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 				return new WP_Error(
@@ -156,7 +156,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 		$post_id = isset( $request['post_id'] ) ? (int) $request['post_id'] : 0;
 
 		if ( $post_id > 0 ) {
-			$post = WP_Post_Functions::get_post( $post_id );
+			$post = \get_post( $post_id );
 
 			// Set up postdata since this will be needed if post_id was set.
 			\setup_postdata( $post );

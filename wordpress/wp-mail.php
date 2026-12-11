@@ -237,7 +237,7 @@ for ( $i = 1; $i <= $count; $i++ ) {
 	$post_data = compact( 'post_content', 'post_title', 'post_date', 'post_date_gmt', 'post_author', 'post_category', 'post_status' );
 	$post_data = WP_Formatting_Functions::wp_slash( $post_data );
 
-	$post_ID = WP_Post_Functions::wp_insert_post( $post_data );
+	$post_ID = \wp_insert_post( $post_data );
 	if ( WP_Load_Functions::is_wp_error( $post_ID ) ) {
 		echo "\n" . $post_ID->get_error_message();
 	}

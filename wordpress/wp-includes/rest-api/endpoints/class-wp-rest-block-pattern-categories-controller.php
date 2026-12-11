@@ -59,7 +59,7 @@ class WP_REST_Block_Pattern_Categories_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+		foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}

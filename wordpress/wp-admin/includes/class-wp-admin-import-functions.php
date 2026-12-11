@@ -31,7 +31,7 @@ class WP_Admin_Import_Functions {
 
 	/** @see wp_import_cleanup() */
 	public static function wp_import_cleanup( $id ) {
-		WP_Post_Functions::wp_delete_attachment( $id );
+		\wp_delete_attachment( $id );
 	}
 
 	/** @see wp_import_handle_upload() */

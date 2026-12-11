@@ -71,7 +71,7 @@ class WP_Admin_Dashboard_Functions {
 		}
 
 		// QuickPress Widget.
-		if ( WP_Load_Functions::is_blog_admin() && WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) ) {
+		if ( WP_Load_Functions::is_blog_admin() && WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
 			$quick_draft_title = sprintf( '<span class="hide-if-no-js">%1$s</span> <span class="hide-if-js">%2$s</span>', __( 'Quick Draft' ), __( 'Your Recent Drafts' ) );
 			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_quick_press', $quick_draft_title, 'wp_dashboard_quick_press' );
 		}
@@ -827,7 +827,7 @@ class WP_Admin_Dashboard_Functions {
 	<?php
 		// Posts and Pages.
 		foreach ( array( 'post', 'page' ) as $post_type ) {
-			$num_posts = WP_Post_Functions::wp_count_posts( $post_type );
+			$num_posts = \wp_count_posts( $post_type );
 
 			if ( $num_posts && $num_posts->publish ) {
 				if ( 'post' === $post_type ) {
@@ -839,7 +839,7 @@ class WP_Admin_Dashboard_Functions {
 				}
 
 				$text             = sprintf( $text, WP_Functions_Functions::number_format_i18n( $num_posts->publish ) );
-				$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
+				$post_type_object = \get_post_type_object( $post_type );
 				$icon             = WP_Icons_Functions::wp_get_icon( 'post' === $post_type ? 'core-admin/pin' : 'core-admin/page', array( 'size' => 20 ) );
 
 				if ( $post_type_object && WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_posts ) ) {
@@ -1070,7 +1070,7 @@ class WP_Admin_Dashboard_Functions {
 		$last_post_id = (int) WP_User_Functions::get_user_option( 'dashboard_quick_press_last_post_id' ); // Get the last post_ID.
 
 		if ( $last_post_id ) {
-			$post = WP_Post_Functions::get_post( $last_post_id );
+			$post = \get_post( $last_post_id );
 
 			if ( empty( $post ) || 'auto-draft' !== $post->post_status ) { // auto-draft doesn't exist anymore.
 				$post = WP_Admin_Post_Functions::get_default_post_to_edit( 'post', true );

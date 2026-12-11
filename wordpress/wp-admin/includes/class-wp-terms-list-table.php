@@ -60,7 +60,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 		$tax = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 		// @todo Still needed? Maybe just the show_ui part.
-		if ( empty( $post_type ) || ! in_array( $post_type, WP_Post_Functions::get_post_types( array( 'show_ui' => true ) ), true ) ) {
+		if ( empty( $post_type ) || ! in_array( $post_type, \get_post_types( array( 'show_ui' => true ) ), true ) ) {
 			$post_type = 'post';
 		}
 	}
@@ -597,7 +597,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 
 		$tax = WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy );
 
-		$ptype_object = WP_Post_Functions::get_post_type_object( $this->screen->post_type );
+		$ptype_object = \get_post_type_object( $this->screen->post_type );
 		if ( ! $ptype_object->show_ui ) {
 			return $count;
 		}

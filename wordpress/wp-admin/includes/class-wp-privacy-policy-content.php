@@ -315,7 +315,7 @@ final class WP_Privacy_Policy_Content {
 		if ( is_null( $post ) ) {
 			global $post;
 		} else {
-			$post = WP_Post_Functions::get_post( $post );
+			$post = \get_post( $post );
 		}
 
 		if ( ! ( $post instanceof WP_Post ) ) {
@@ -330,7 +330,7 @@ final class WP_Privacy_Policy_Content {
 		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
 
 		// If the privacy policy page has been deleted, reset the option and bail.
-		if ( $policy_page_id && ! WP_Post_Functions::get_post( $policy_page_id ) ) {
+		if ( $policy_page_id && ! \get_post( $policy_page_id ) ) {
 			WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', 0 );
 			return;
 		}

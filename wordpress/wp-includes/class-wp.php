@@ -244,13 +244,13 @@ class WP {
 							&& preg_match( '/pagename=\$matches\[([0-9]+)\]/', $query, $varmatch )
 						) {
 							// This is a verbose page match, let's check to be sure about it.
-							$page = WP_Post_Functions::get_page_by_path( $matches[ $varmatch[1] ] );
+							$page = \get_page_by_path( $matches[ $varmatch[1] ] );
 
 							if ( ! $page ) {
 								continue;
 							}
 
-							$post_status_obj = WP_Post_Functions::get_post_status_object( $page->post_status );
+							$post_status_obj = \get_post_status_object( $page->post_status );
 
 							if ( ! $post_status_obj->public && ! $post_status_obj->protected
 								&& ! $post_status_obj->private && $post_status_obj->exclude_from_search
@@ -309,7 +309,7 @@ class WP {
 		 */
 		$this->public_query_vars = apply_filters( 'query_vars', $this->public_query_vars );
 
-		foreach ( WP_Post_Functions::get_post_types( array(), 'objects' ) as $post_type => $t ) {
+		foreach ( \get_post_types( array(), 'objects' ) as $post_type => $t ) {
 			if ( WP_Post_Functions::is_post_type_viewable( $t ) && $t->query_var ) {
 				$post_type_query_vars[ $t->query_var ] = $post_type;
 			}
@@ -374,7 +374,7 @@ class WP {
 
 		// Limit publicly queried post_types to those that are 'publicly_queryable'.
 		if ( isset( $this->query_vars['post_type'] ) ) {
-			$queryable_post_types = WP_Post_Functions::get_post_types( array( 'publicly_queryable' => true ) );
+			$queryable_post_types = \get_post_types( array( 'publicly_queryable' => true ) );
 
 			if ( ! is_array( $this->query_vars['post_type'] ) ) {
 				if ( ! in_array( $this->query_vars['post_type'], $queryable_post_types, true ) ) {

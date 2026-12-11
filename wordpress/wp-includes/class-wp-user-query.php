@@ -345,7 +345,7 @@ class WP_User_Query {
 
 		if ( $qv['has_published_posts'] && $blog_id ) {
 			if ( true === $qv['has_published_posts'] ) {
-				$post_types = WP_Post_Functions::get_post_types( array( 'public' => true ) );
+				$post_types = \get_post_types( array( 'public' => true ) );
 			} else {
 				$post_types = (array) $qv['has_published_posts'];
 			}
@@ -1004,7 +1004,7 @@ class WP_User_Query {
 			$_orderby = 'display_name';
 		} elseif ( 'post_count' === $orderby ) {
 			// @todo Avoid the JOIN.
-			$where             = WP_Post_Functions::get_posts_by_author_sql( 'post' );
+			$where             = \get_posts_by_author_sql( 'post' );
 			$this->query_from .= " LEFT OUTER JOIN (
 				SELECT post_author, COUNT(*) as post_count
 				FROM $wpdb->posts

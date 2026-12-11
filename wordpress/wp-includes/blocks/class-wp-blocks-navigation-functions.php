@@ -620,7 +620,7 @@ class WP_Blocks_Navigation_Functions {
 		}
 
 		// Create a new navigation menu from the classic menu.
-		$wp_insert_post_result = WP_Post_Functions::wp_insert_post(
+		$wp_insert_post_result = \wp_insert_post(
 			array(
 				'post_content' => $classic_nav_menu_blocks,
 				'post_title'   => $classic_nav_menu->name,

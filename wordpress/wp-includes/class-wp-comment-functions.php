@@ -263,7 +263,7 @@ class WP_Comment_Functions {
 		// Set the status.
 		if ( 'page' === $post_type ) {
 			$status = 'closed';
-		} elseif ( WP_Post_Functions::post_type_supports( $post_type, $supports ) ) {
+		} elseif ( \post_type_supports( $post_type, $supports ) ) {
 			$status = WP_Option_Functions::get_option( "default_{$option}_status" );
 		} else {
 			$status = 'closed';
@@ -1953,7 +1953,7 @@ class WP_Comment_Functions {
 		}
 
 		// Make sure that the comment post ID is valid (if specified).
-		if ( ! empty( $commentarr['comment_post_ID'] ) && ! WP_Post_Functions::get_post( $commentarr['comment_post_ID'] ) ) {
+		if ( ! empty( $commentarr['comment_post_ID'] ) && ! \get_post( $commentarr['comment_post_ID'] ) ) {
 			if ( $wp_error ) {
 				return new WP_Error( 'invalid_post_id', __( 'Invalid post ID.' ) );
 			} else {
@@ -2146,7 +2146,7 @@ class WP_Comment_Functions {
 		wp_cache_delete( 'comments-0', 'counts' );
 		wp_cache_delete( "comments-{$post_id}", 'counts' );
 
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
 		if ( ! $post ) {
 			return false;
@@ -2173,7 +2173,7 @@ class WP_Comment_Functions {
 
 		$wpdb->update( $wpdb->posts, array( 'comment_count' => $new ), array( 'ID' => $post_id ) );
 
-		WP_Post_Functions::clean_post_cache( $post );
+		\clean_post_cache( $post );
 
 		/**
 		 * Fires immediately after a post's comment count is updated in the database.
@@ -2209,7 +2209,7 @@ class WP_Comment_Functions {
 	public static function do_all_pingbacks() {
 		$pings = WP_Post_Functions::get_posts(
 			array(
-				'post_type'        => WP_Post_Functions::get_post_types(),
+				'post_type'        => \get_post_types(),
 				'suppress_filters' => false,
 				'nopaging'         => true,
 				'meta_key'         => '_pingme',
@@ -2227,7 +2227,7 @@ class WP_Comment_Functions {
 	public static function do_all_enclosures() {
 		$enclosures = WP_Post_Functions::get_posts(
 			array(
-				'post_type'        => WP_Post_Functions::get_post_types(),
+				'post_type'        => \get_post_types(),
 				'suppress_filters' => false,
 				'nopaging'         => true,
 				'meta_key'         => '_encloseme',
@@ -2245,7 +2245,7 @@ class WP_Comment_Functions {
 	public static function do_all_trackbacks() {
 		$trackbacks = WP_Post_Functions::get_posts(
 			array(
-				'post_type'        => WP_Post_Functions::get_post_types(),
+				'post_type'        => \get_post_types(),
 				'suppress_filters' => false,
 				'nopaging'         => true,
 				'meta_key'         => '_trackbackme',
@@ -2263,7 +2263,7 @@ class WP_Comment_Functions {
 	public static function do_trackbacks( $post ) {
 		global $wpdb;
 
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -2517,7 +2517,7 @@ class WP_Comment_Functions {
 			return $open;
 		}
 
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
 		/** This filter is documented in wp-includes/comment.php */
 		$post_types = apply_filters( 'close_comments_for_post_types', array( 'post' ) );
@@ -2587,7 +2587,7 @@ class WP_Comment_Functions {
 			}
 		}
 
-		$post = WP_Post_Functions::get_post( $comment_post_id );
+		$post = \get_post( $comment_post_id );
 
 		if ( empty( $post->comment_status ) ) {
 
@@ -2611,7 +2611,7 @@ class WP_Comment_Functions {
 			return new WP_Error( 'comment_id_not_found' );
 		}
 
-		$status_obj = WP_Post_Functions::get_post_status_object( $status );
+		$status_obj = \get_post_status_object( $status );
 
 		if ( ! WP_Comment_Template_Functions::comments_open( $comment_post_id ) ) {
 
@@ -3304,7 +3304,7 @@ class WP_Comment_Functions {
 
 		$author_id       = (int) $comment->user_id;
 		$comment_post_id = (int) $comment->comment_post_ID;
-		$post            = $comment_post_id ? WP_Post_Functions::get_post( $comment_post_id ) : null;
+		$post            = $comment_post_id ? \get_post( $comment_post_id ) : null;
 		$post_author_id  = $post ? (int) $post->post_author : 0;
 
 		/*
@@ -3508,7 +3508,7 @@ class WP_Comment_Functions {
 		// Original code by Mort (http://mort.mine.nu:8080).
 		$post_links = array();
 
-		$post = WP_Post_Functions::get_post( $post );
+		$post = \get_post( $post );
 
 		if ( ! $post ) {
 			return array();
@@ -3603,7 +3603,7 @@ class WP_Comment_Functions {
 				if ( $status // Ping registered.
 					|| ( $client->error instanceof IXR_Error && 48 === $client->error->code ) // Already registered.
 				) {
-					WP_Post_Functions::add_ping( $post, $pagelinkedto );
+					\add_ping( $post, $pagelinkedto );
 				}
 				$ping_status[ $pagelinkedto ] = $status;
 			}

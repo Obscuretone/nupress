@@ -72,7 +72,7 @@ class WP_Blocks_Post_Featured_Image_Functions {
 
 		// Get the first image from the post.
 		if ( $attributes['useFirstImageFromPost'] && ! $featured_image ) {
-			$content_post = WP_Post_Functions::get_post( $post_ID );
+			$content_post = \get_post( $post_ID );
 			$content      = $content_post->post_content;
 			$processor    = new WP_HTML_Tag_Processor( $content );
 

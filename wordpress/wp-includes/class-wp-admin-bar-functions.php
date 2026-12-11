@@ -478,7 +478,7 @@ class WP_Admin_Bar_Functions {
 
 		// Don't show if the user cannot edit a given customize_changeset post currently being previewed.
 		if ( WP_Theme_Functions::is_customize_preview() && $wp_customize->changeset_post_id()
-			&& ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $wp_customize->changeset_post_id() )
+			&& ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->edit_post, $wp_customize->changeset_post_id() )
 		) {
 			return;
 		}
@@ -692,12 +692,12 @@ class WP_Admin_Bar_Functions {
 				);
 			}
 
-			if ( WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => $menu_id,
 						'id'     => $menu_id . '-n',
-						'title'  => WP_Post_Functions::get_post_type_object( 'post' )->labels->new_item,
+						'title'  => \get_post_type_object( 'post' )->labels->new_item,
 						'href'   => WP_Link_Template_Functions::admin_url( 'post-new.php' ),
 					)
 				);
@@ -752,17 +752,17 @@ class WP_Admin_Bar_Functions {
 	public static function wp_admin_bar_edit_menu( &$tag, &$wp_the_query, &$user_id, &$post_id, $wp_admin_bar ) {
 		if ( WP_Load_Functions::is_admin() ) {
 			$current_screen   = \get_current_screen();
-			$post             = WP_Post_Functions::get_post();
+			$post             = \get_post();
 			$post_type_object = null;
 
 			if ( 'post' === $current_screen->base ) {
-				$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
+				$post_type_object = \get_post_type_object( $post->post_type );
 			} elseif ( 'edit' === $current_screen->base ) {
-				$post_type_object = WP_Post_Functions::get_post_type_object( $current_screen->post_type );
+				$post_type_object = \get_post_type_object( $current_screen->post_type );
 			} elseif ( 'edit-comments' === $current_screen->base && $post_id ) {
-				$post = WP_Post_Functions::get_post( $post_id );
+				$post = \get_post( $post_id );
 				if ( $post ) {
-					$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
+					$post_type_object = \get_post_type_object( $post->post_type );
 				}
 			}
 
@@ -836,7 +836,7 @@ class WP_Admin_Bar_Functions {
 			}
 
 			if ( ! empty( $current_object->post_type ) ) {
-				$post_type_object = WP_Post_Functions::get_post_type_object( $current_object->post_type );
+				$post_type_object = \get_post_type_object( $current_object->post_type );
 				$edit_post_link   = WP_Link_Template_Functions::get_edit_post_link( $current_object->ID );
 				if ( $post_type_object
 					&& $edit_post_link
@@ -943,7 +943,7 @@ class WP_Admin_Bar_Functions {
 	public static function wp_admin_bar_new_content_menu( $wp_admin_bar ) {
 		$actions = array();
 
-		$cpts = (array) WP_Post_Functions::get_post_types( array( 'show_in_admin_bar' => true ), 'objects' );
+		$cpts = (array) \get_post_types( array( 'show_in_admin_bar' => true ), 'objects' );
 
 		if ( isset( $cpts['post'] ) && WP_Capabilities_Functions::current_user_can( $cpts['post']->cap->create_posts ) ) {
 			$actions['post-new.php'] = array( $cpts['post']->labels->name_admin_bar, 'new-post' );

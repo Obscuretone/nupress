@@ -899,7 +899,7 @@ class WP_Theme_Functions {
 		}
 
 		foreach ( (array) $headers as $header ) {
-			$url          = WP_Formatting_Functions::sanitize_url( WP_Post_Functions::wp_get_attachment_url( $header->ID ) );
+			$url          = WP_Formatting_Functions::sanitize_url( \wp_get_attachment_url( $header->ID ) );
 			$header_data  = WP_Post_Functions::wp_get_attachment_metadata( $header->ID );
 			$header_index = $header->ID;
 
@@ -998,7 +998,7 @@ class WP_Theme_Functions {
 
 		if ( $id ) {
 			// Get the file URL from the attachment ID.
-			$url = WP_Post_Functions::wp_get_attachment_url( $id );
+			$url = \wp_get_attachment_url( $id );
 		} else {
 			$url = WP_Theme_Functions::get_theme_mod( 'external_header_video' );
 		}
@@ -1249,7 +1249,7 @@ class WP_Theme_Functions {
 
 		$custom_css_query_vars = array(
 			'post_type'              => 'custom_css',
-			'post_status'            => WP_Post_Functions::get_post_stati(),
+			'post_status'            => \get_post_stati(),
 			'name'                   => WP_Formatting_Functions::sanitize_title( $stylesheet ),
 			'posts_per_page'         => 1,
 			'no_found_rows'          => true,
@@ -1263,8 +1263,8 @@ class WP_Theme_Functions {
 		if ( WP_Theme_Functions::get_stylesheet() === $stylesheet ) {
 			$post_id = WP_Theme_Functions::get_theme_mod( 'custom_css_post_id' );
 
-			if ( $post_id > 0 && WP_Post_Functions::get_post( $post_id ) ) {
-				$post = WP_Post_Functions::get_post( $post_id );
+			if ( $post_id > 0 && \get_post( $post_id ) ) {
+				$post = \get_post( $post_id );
 			}
 
 			// `-1` indicates no post exists; no query necessary.
@@ -1378,7 +1378,7 @@ class WP_Theme_Functions {
 			$post_data['ID'] = $post->ID;
 			$r               = WP_Post_Functions::wp_update_post( WP_Formatting_Functions::wp_slash( $post_data ), true );
 		} else {
-			$r = WP_Post_Functions::wp_insert_post( WP_Formatting_Functions::wp_slash( $post_data ), true );
+			$r = \wp_insert_post( WP_Formatting_Functions::wp_slash( $post_data ), true );
 
 			if ( ! WP_Load_Functions::is_wp_error( $r ) ) {
 				if ( WP_Theme_Functions::get_stylesheet() === $args['stylesheet'] ) {
@@ -1396,7 +1396,7 @@ class WP_Theme_Functions {
 		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			return $r;
 		}
-		return WP_Post_Functions::get_post( $r );
+		return \get_post( $r );
 	}
 
 	/** @see add_editor_style() */
@@ -2026,7 +2026,7 @@ class WP_Theme_Functions {
 
 	/** @see _delete_attachment_theme_mod() */
 	public static function _delete_attachment_theme_mod( $id ) {
-		$attachment_image = WP_Post_Functions::wp_get_attachment_url( $id );
+		$attachment_image = \wp_get_attachment_url( $id );
 		$header_image     = WP_Theme_Functions::get_header_image();
 		$background_image = WP_Theme_Functions::get_background_image();
 		$custom_logo_id   = (int) WP_Theme_Functions::get_theme_mod( 'custom_logo' );
@@ -2375,7 +2375,7 @@ class WP_Theme_Functions {
 				$post_args,
 				array( 'ID' => $post_id )
 			);
-			WP_Post_Functions::clean_post_cache( $post_id );
+			\clean_post_cache( $post_id );
 		}
 	}
 

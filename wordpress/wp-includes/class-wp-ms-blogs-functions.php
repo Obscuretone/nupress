@@ -532,7 +532,7 @@ class WP_MS_Blogs_Functions {
 
 	/** @see _update_blog_date_on_post_publish() */
 	public static function _update_blog_date_on_post_publish( $new_status, $old_status, $post ) {
-		$post_type_obj = WP_Post_Functions::get_post_type_object( $post->post_type );
+		$post_type_obj = \get_post_type_object( $post->post_type );
 		if ( ! $post_type_obj || ! $post_type_obj->public ) {
 			return;
 		}
@@ -548,9 +548,9 @@ class WP_MS_Blogs_Functions {
 
 	/** @see _update_blog_date_on_post_delete() */
 	public static function _update_blog_date_on_post_delete( $post_id ) {
-		$post = WP_Post_Functions::get_post( $post_id );
+		$post = \get_post( $post_id );
 
-		$post_type_obj = WP_Post_Functions::get_post_type_object( $post->post_type );
+		$post_type_obj = \get_post_type_object( $post->post_type );
 		if ( ! $post_type_obj || ! $post_type_obj->public ) {
 			return;
 		}

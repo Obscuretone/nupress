@@ -126,7 +126,7 @@ final class WP_Abilities_Content {
 		 * Post types must be registered with `show_in_abilities` before the ability is
 		 * registered so they are included in its input schema.
 		 */
-		$post_types = array_values( WP_Post_Functions::get_post_types( array( 'show_in_abilities' => true ) ) );
+		$post_types = array_values( \get_post_types( array( 'show_in_abilities' => true ) ) );
 		if ( empty( $post_types ) ) {
 			return;
 		}
@@ -137,7 +137,7 @@ final class WP_Abilities_Content {
 		 * cannot be queried, not even by ID. Revisit if such a post type is ever exposed via
 		 * `show_in_abilities`.
 		 */
-		$statuses = array_values( WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) );
+		$statuses = array_values( \get_post_stati( array( 'internal' => false ) ) );
 
 		WP_Abilities_Api_Functions::wp_register_ability(
 			'core/content-query',
@@ -347,7 +347,7 @@ final class WP_Abilities_Content {
 			return false;
 		}
 
-		$post_status_object = WP_Post_Functions::get_post_status_object( $post_status );
+		$post_status_object = \get_post_status_object( $post_status );
 		if ( ! $post_status_object instanceof stdClass ) {
 			return false;
 		}
@@ -377,7 +377,7 @@ final class WP_Abilities_Content {
 		 * callback can still add it, so such posts keep their parent's read check.
 		 */
 		if ( 'inherit' === $post->post_status && $post->post_parent > 0 ) {
-			$parent = WP_Post_Functions::get_post( $post->post_parent );
+			$parent = \get_post( $post->post_parent );
 			if ( $parent instanceof WP_Post ) {
 				return $this->check_read_permission( $parent, $checked_post_ids );
 			}
@@ -465,7 +465,7 @@ final class WP_Abilities_Content {
 		 */
 		$author_id = null;
 		if ( array_key_exists( 'author', $where ) ) {
-			if ( ! WP_Post_Functions::post_type_supports( $post_type, 'author' ) ) {
+			if ( ! \post_type_supports( $post_type, 'author' ) ) {
 				return $this->invalid_filter_error(
 					'where[author]',
 					/* translators: %s: Parameter. */
@@ -579,7 +579,7 @@ final class WP_Abilities_Content {
 		 * when none is left, which would cover every status, including internal ones such as
 		 * `trash`.
 		 */
-		if ( ! empty( array_diff( $statuses, WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) ) ) ) {
+		if ( ! empty( array_diff( $statuses, \get_post_stati( array( 'internal' => false ) ) ) ) ) {
 			return $this->invalid_filter_error(
 				'where[status]',
 				/* translators: %s: Parameter. */
@@ -824,7 +824,7 @@ final class WP_Abilities_Content {
 	 * @return WP_Post_Type|null The post type object, or null when the post type is not exposed.
 	 */
 	private function get_exposed_post_type( $post_type ): ?WP_Post_Type {
-		$post_type_object = is_string( $post_type ) ? WP_Post_Functions::get_post_type_object( $post_type ) : null;
+		$post_type_object = is_string( $post_type ) ? \get_post_type_object( $post_type ) : null;
 
 		return empty( $post_type_object->show_in_abilities ) ? null : $post_type_object;
 	}
@@ -867,7 +867,7 @@ final class WP_Abilities_Content {
 			return array( 'publish' );
 		}
 
-		foreach ( WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) as $status ) {
+		foreach ( \get_post_stati( array( 'internal' => false ) ) as $status ) {
 			if ( $this->can_query_status( $status, $post_type_object ) ) {
 				$statuses[] = $status;
 			}
@@ -1362,7 +1362,7 @@ final class WP_Abilities_Content {
 		}
 
 		if ( ! isset( $this->visible_authors[ $user_id ] ) ) {
-			$post_types                        = array_values( array_filter( WP_Post_Functions::get_post_types( array( 'show_in_abilities' => true ), 'names' ), 'is_post_type_viewable' ) );
+			$post_types                        = array_values( array_filter( \get_post_types( array( 'show_in_abilities' => true ), 'names' ), 'is_post_type_viewable' ) );
 			$this->visible_authors[ $user_id ] = (int) WP_User_Functions::count_user_posts( $user_id, $post_types ) > 0;
 		}
 
@@ -1494,7 +1494,7 @@ final class WP_Abilities_Content {
 		);
 		foreach ( $rendered_fields as $field => $spec ) {
 			list( $feature, $property, $render, $protectable ) = $spec;
-			if ( ! $this->is_field_requested( $field, $fields ) || ! WP_Post_Functions::post_type_supports( $post_type, $feature ) ) {
+			if ( ! $this->is_field_requested( $field, $fields ) || ! \post_type_supports( $post_type, $feature ) ) {
 				continue;
 			}
 
@@ -1513,7 +1513,7 @@ final class WP_Abilities_Content {
 			}
 		}
 
-		if ( $this->is_field_requested( 'author', $fields ) && WP_Post_Functions::post_type_supports( $post_type, 'author' ) ) {
+		if ( $this->is_field_requested( 'author', $fields ) && \post_type_supports( $post_type, 'author' ) ) {
 			$user = null;
 			if ( $this->is_field_requested( 'author.name', $fields ) || $this->is_field_requested( 'author.slug', $fields ) ) {
 				$user = $this->get_visible_author( (int) $post->post_author );

@@ -121,7 +121,7 @@ $submenu['edit-comments.php'][0] = array( __( 'All Comments' ), 'edit_posts', 'e
 
 $_wp_last_object_menu = 25; // The index of the last top-level menu in the object menu group.
 
-$post_types = (array) WP_Post_Functions::get_post_types(
+$post_types = (array) \get_post_types(
 	array(
 		'show_ui'      => true,
 		'_builtin'     => false,
@@ -131,7 +131,7 @@ $post_types = (array) WP_Post_Functions::get_post_types(
 $builtin    = array( 'post', 'page' );
 
 foreach ( array_merge( $builtin, $post_types ) as $post_type ) {
-	$post_type_obj = WP_Post_Functions::get_post_type_object( $post_type );
+	$post_type_obj = \get_post_type_object( $post_type );
 
 	// Check if it should be a submenu.
 	if ( true !== $post_type_obj->show_in_menu ) {

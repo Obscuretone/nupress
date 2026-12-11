@@ -33,7 +33,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 	 */
 	public function __construct( $post_type ) {
 		$this->post_type = $post_type;
-		$obj             = WP_Post_Functions::get_post_type_object( $post_type );
+		$obj             = \get_post_type_object( $post_type );
 		$this->rest_base = ! empty( $obj->rest_base ) ? $obj->rest_base : $obj->name;
 		$this->namespace = ! empty( $obj->rest_namespace ) ? $obj->rest_namespace : 'wp/v2';
 	}
@@ -245,7 +245,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
-		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+		foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
@@ -307,7 +307,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
-		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+		foreach ( \get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
 			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
@@ -370,10 +370,10 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 			return new WP_Error( 'rest_template_not_found', __( 'No templates exist with that id.' ), array( 'status' => 404 ) );
 		}
 
-		$post_before = WP_Post_Functions::get_post( $template->wp_id );
+		$post_before = \get_post( $template->wp_id );
 
 		if ( isset( $request['source'] ) && 'theme' === $request['source'] ) {
-			WP_Post_Functions::wp_delete_post( $template->wp_id, true );
+			\wp_delete_post( $template->wp_id, true );
 			$request->set_param( 'context', 'edit' );
 
 			$template = WP_Block_Template_Utils_Functions::get_block_template( $request['id'], $this->post_type );
@@ -394,7 +394,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		} else {
 			$update      = false;
 			$post_before = null;
-			$result      = WP_Post_Functions::wp_insert_post( WP_Formatting_Functions::wp_slash( (array) $changes ), false );
+			$result      = \wp_insert_post( WP_Formatting_Functions::wp_slash( (array) $changes ), false );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
@@ -414,7 +414,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 
 		$request->set_param( 'context', 'edit' );
 
-		$post = WP_Post_Functions::get_post( $template->wp_id );
+		$post = \get_post( $template->wp_id );
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php */
 		do_action( "rest_after_insert_{$this->post_type}", $post, $request, false );
 
@@ -453,7 +453,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		}
 
 		$prepared_post->post_name = $request['slug'];
-		$post_id                  = WP_Post_Functions::wp_insert_post( WP_Formatting_Functions::wp_slash( (array) $prepared_post ), true );
+		$post_id                  = \wp_insert_post( WP_Formatting_Functions::wp_slash( (array) $prepared_post ), true );
 		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
 			if ( 'db_insert_error' === $post_id->get_error_code() ) {
 				$post_id->add_data( array( 'status' => 500 ) );
@@ -468,7 +468,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 			return new WP_Error( 'rest_template_insert_error', __( 'No templates exist with that id.' ), array( 'status' => 400 ) );
 		}
 		$id            = $posts[0]->id;
-		$post          = WP_Post_Functions::get_post( $post_id );
+		$post          = \get_post( $post_id );
 		$template      = WP_Block_Template_Utils_Functions::get_block_template( $id, $this->post_type );
 		$fields_update = $this->update_additional_fields_for_object( $template, $request );
 		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
@@ -526,7 +526,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		// If we're forcing, then delete permanently.
 		if ( $force ) {
 			$previous = $this->prepare_item_for_response( $template, $request );
-			$result   = WP_Post_Functions::wp_delete_post( $id, true );
+			$result   = \wp_delete_post( $id, true );
 			$response = new WP_REST_Response();
 			$response->set_data(
 				array(
@@ -982,7 +982,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 			),
 		);
 
-		if ( WP_Post_Functions::post_type_supports( $this->post_type, 'revisions' ) ) {
+		if ( \post_type_supports( $this->post_type, 'revisions' ) ) {
 			$template = WP_Block_Template_Utils_Functions::get_block_template( $id, $this->post_type );
 			if ( $template instanceof WP_Block_Template && ! empty( $template->wp_id ) ) {
 				$revisions       = WP_Revision_Functions::wp_get_latest_revision_id_and_total_count( $template->wp_id );
@@ -1018,7 +1018,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 	protected function get_available_actions() {
 		$rels = array();
 
-		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
+		$post_type = \get_post_type_object( $this->post_type );
 
 		if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
 			$rels[] = 'https://api.w.org/action-publish';
@@ -1158,7 +1158,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 				'status'          => array(
 					'description' => __( 'Status of template.' ),
 					'type'        => 'string',
-					'enum'        => array_keys( WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) ),
+					'enum'        => array_keys( \get_post_stati( array( 'internal' => false ) ) ),
 					'default'     => 'publish',
 					'context'     => array( 'embed', 'view', 'edit' ),
 				),

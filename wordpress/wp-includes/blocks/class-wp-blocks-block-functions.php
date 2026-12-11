@@ -14,7 +14,7 @@ class WP_Blocks_Block_Functions {
 			return '';
 		}
 
-		$reusable_block = WP_Post_Functions::get_post( $attributes['ref'] );
+		$reusable_block = \get_post( $attributes['ref'] );
 		if ( ! $reusable_block || 'wp_block' !== $reusable_block->post_type ) {
 			return '';
 		}

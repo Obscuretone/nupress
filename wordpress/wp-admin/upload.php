@@ -338,7 +338,7 @@ if ( $doaction ) {
 					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
 				}
 
-				if ( ! WP_Post_Functions::wp_delete_attachment( $post_id_del ) ) {
+				if ( ! \wp_delete_attachment( $post_id_del ) ) {
 					WP_Functions_Functions::wp_die( __( 'Error in deleting the attachment.' ) );
 				}
 			}

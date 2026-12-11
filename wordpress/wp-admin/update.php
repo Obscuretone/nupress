@@ -197,7 +197,7 @@ if ( isset( $_GET['action'] ) ) {
 		if ( ! empty( $_GET['package'] ) ) {
 			$attachment_id = (int) $_GET['package'];
 
-			if ( WP_Post_Functions::get_post( $attachment_id ) ) {
+			if ( \get_post( $attachment_id ) ) {
 				$file_upload = new File_Upload_Upgrader( 'pluginzip', 'package' );
 				$file_upload->cleanup();
 			}
@@ -349,7 +349,7 @@ if ( isset( $_GET['action'] ) ) {
 		if ( ! empty( $_GET['package'] ) ) {
 			$attachment_id = (int) $_GET['package'];
 
-			if ( WP_Post_Functions::get_post( $attachment_id ) ) {
+			if ( \get_post( $attachment_id ) ) {
 				$file_upload = new File_Upload_Upgrader( 'themezip', 'package' );
 				$file_upload->cleanup();
 			}

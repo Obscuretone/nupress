@@ -503,7 +503,7 @@ class WP_Media_Template_Functions {
 					</span>
 					<p class="description" id="alt-text-description"><?php echo $alt_text_description; ?></p>
 				<# } #>
-				<?php if ( WP_Post_Functions::post_type_supports( 'attachment', 'title' ) ) : ?>
+				<?php if ( \post_type_supports( 'attachment', 'title' ) ) : ?>
 				<span class="setting" data-setting="title">
 					<label for="attachment-details-two-column-title" class="name"><?php _e( 'Title' ); ?></label>
 					<input type="text" id="attachment-details-two-column-title" value="{{ data.title }}" {{ maybeReadOnly }} />
@@ -759,7 +759,7 @@ class WP_Media_Template_Functions {
 			</span>
 			<p class="description" id="alt-text-description"><?php echo $alt_text_description; ?></p>
 		<# } #>
-		<?php if ( WP_Post_Functions::post_type_supports( 'attachment', 'title' ) ) : ?>
+		<?php if ( \post_type_supports( 'attachment', 'title' ) ) : ?>
 		<span class="setting" data-setting="title">
 			<label for="attachment-details-title" class="name"><?php _e( 'Title' ); ?></label>
 			<input type="text" id="attachment-details-title" value="{{ data.title }}" {{ maybeReadOnly }} />
