@@ -239,6 +239,11 @@ class WP_Community_Events {
 	 *                      or false on failure.
 	 */
 	public static function get_unsafe_client_ip() {
+		return self::get_client_ip_from_server( _wp_request_environment()->data( 'server' ) );
+	}
+
+	/** @internal Implements get_unsafe_client_ip with the supplied state. */
+	private static function get_client_ip_from_server( $server ) {
 		$client_ip = false;
 
 		// In order of preference, with the best ones for this purpose first.
@@ -253,13 +258,13 @@ class WP_Community_Events {
 		);
 
 		foreach ( $address_headers as $header ) {
-			if ( array_key_exists( $header, $_SERVER ) ) {
+			if ( array_key_exists( $header, $server ) ) {
 				/*
 				 * HTTP_X_FORWARDED_FOR can contain a chain of comma-separated
 				 * addresses. The first one is the original client. It can't be
 				 * trusted for authenticity, but we don't need to for this purpose.
 				 */
-				$address_chain = explode( ',', $_SERVER[ $header ] );
+				$address_chain = explode( ',', $server[ $header ] );
 				$client_ip     = trim( $address_chain[0] );
 
 				break;
