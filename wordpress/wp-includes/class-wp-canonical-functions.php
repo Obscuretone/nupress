@@ -763,7 +763,7 @@ class WP_Canonical_Functions {
 				 * @return string Lowercased version of the first match.
 				 */
 				function lowercase_octets( $matches ) {
-					return strtolower( $matches[0] );
+					return WP_Canonical_Functions::lowercase_octets( $matches );
 				}
 			}
 
@@ -1055,5 +1055,10 @@ class WP_Canonical_Functions {
 		) {
 			exit;
 		}
+	}
+
+	/** @see lowercase_octets() */
+	public static function lowercase_octets( $matches ) {
+		return strtolower( $matches[0] );
 	}
 }
