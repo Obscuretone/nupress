@@ -1960,7 +1960,7 @@ class WP_Query {
 		\remove_all_filters( 'wp_allow_query_attachment_by_filename' );
 
 		// Parse meta query.
-		$this->meta_query = new WP_Meta_Query();
+		$this->meta_query = new WP_Meta_Query( array(), '_wp_current_database' );
 		$this->meta_query->parse_query_vars( $query_vars );
 
 		// Set a flag if a 'pre_get_posts' hook changed the query vars.

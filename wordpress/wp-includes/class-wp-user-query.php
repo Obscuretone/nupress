@@ -393,7 +393,7 @@ class WP_User_Query {
 		}
 
 		// Meta query.
-		$this->meta_query = new WP_Meta_Query();
+		$this->meta_query = new WP_Meta_Query( array(), '_wp_current_database' );
 		$this->meta_query->parse_query_vars( $qv );
 
 		if ( isset( $qv['who'] ) && 'authors' === $qv['who'] && $blog_id ) {

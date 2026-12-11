@@ -1038,7 +1038,7 @@ class WP_Meta_Functions {
 
 	/** @see get_meta_sql() */
 	public static function get_meta_sql( $meta_query, $type, $primary_table, $primary_id_column, $context = null ) {
-		$meta_query_obj = new WP_Meta_Query( $meta_query );
+		$meta_query_obj = new WP_Meta_Query( $meta_query, '_wp_current_database' );
 		return $meta_query_obj->get_sql( $type, $primary_table, $primary_id_column, $context );
 	}
 

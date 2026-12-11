@@ -21,6 +21,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Meta_Query {
+	/** @var callable Provides the active database connection by reference. */
+	private $database = '_wp_current_database';
+
 	/**
 	 * Array of metadata queries.
 	 *
@@ -165,8 +168,11 @@ class WP_Meta_Query {
 	 *                                            Default is 'CHAR'.
 	 *     }
 	 * }
+	 * @param callable|null $database Optional. Supplies the database connection by reference.
 	 */
-	public function __construct( $meta_query = array() ) {
+	public function __construct( $meta_query = array(), ?callable $database = null ) {
+		$this->database = $database ?? '_wp_current_database';
+
 		if ( ! $meta_query ) {
 			return;
 		}
@@ -548,8 +554,6 @@ class WP_Meta_Query {
 	 *
 	 * @since 4.1.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param array  $clause       Query clause (passed by reference).
 	 * @param array  $parent_query Parent query array.
 	 * @param string $clause_key   Optional. The array key used to name the clause in the original `$meta_query`
@@ -563,7 +567,7 @@ class WP_Meta_Query {
 	 * }
 	 */
 	public function get_sql_for_clause( &$clause, $parent_query, $clause_key = '' ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$sql_chunks = array(
 			'where' => array(),
