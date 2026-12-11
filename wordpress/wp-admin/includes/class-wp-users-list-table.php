@@ -56,7 +56,7 @@ class WP_Users_List_Table extends WP_List_Table {
 		$this->is_site_users = 'site-users-network' === $this->screen->id;
 
 		if ( $this->is_site_users ) {
-			$this->site_id = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : 0;
+			$this->site_id = isset( $this->list_table_state()->request->data( 'parameters' )['id'] ) ? (int) $this->list_table_state()->request->data( 'parameters' )['id'] : 0;
 		}
 	}
 
@@ -84,11 +84,12 @@ class WP_Users_List_Table extends WP_List_Table {
 	 * @global string $usersearch
 	 */
 	public function prepare_items() {
-		global $role, $usersearch;
+		$role =& $this->list_table_state()->value( 'role' );
+		$usersearch =& $this->list_table_state()->value( 'usersearch' );
 
-		$usersearch = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['s'] ) ) : '';
+		$usersearch = isset( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) : '';
 
-		$role = $_REQUEST['role'] ?? '';
+		$role = $this->list_table_state()->request->data( 'parameters' )['role'] ?? '';
 
 		$per_page       = ( $this->is_site_users ) ? 'site_users_network_per_page' : 'users_per_page';
 		$users_per_page = $this->get_items_per_page( $per_page );
@@ -121,12 +122,12 @@ class WP_Users_List_Table extends WP_List_Table {
 			$args['blog_id'] = $this->site_id;
 		}
 
-		if ( isset( $_REQUEST['orderby'] ) ) {
-			$args['orderby'] = $_REQUEST['orderby'];
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ) {
+			$args['orderby'] = $this->list_table_state()->request->data( 'parameters' )['orderby'];
 		}
 
-		if ( isset( $_REQUEST['order'] ) ) {
-			$args['order'] = $_REQUEST['order'];
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['order'] ) ) {
+			$args['order'] = $this->list_table_state()->request->data( 'parameters' )['order'];
 		}
 
 		/**
@@ -175,7 +176,7 @@ class WP_Users_List_Table extends WP_List_Table {
 	 * @return string[] An array of HTML links keyed by their view.
 	 */
 	protected function get_views() {
-		global $role;
+		$role =& $this->list_table_state()->value( 'role' );
 
 		$wp_roles = \wp_roles();
 
@@ -356,7 +357,7 @@ class WP_Users_List_Table extends WP_List_Table {
 	 * @return string The bulk action required.
 	 */
 	public function current_action() {
-		if ( isset( $_REQUEST['changeit'] ) ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['changeit'] ) ) {
 			return 'promote';
 		}
 
@@ -465,7 +466,7 @@ class WP_Users_List_Table extends WP_List_Table {
 			$edit_link = WP_Formatting_Functions::esc_url(
 				\add_query_arg(
 					'wp_http_referer',
-					urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ),
+					urlencode( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'server' )['REQUEST_URI'] ) ),
 					WP_Link_Template_Functions::get_edit_user_link( $user_object->ID )
 				)
 			);
