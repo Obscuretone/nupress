@@ -1059,7 +1059,11 @@ class WP_Upgrader {
 	 * @return bool False if a lock couldn't be created or if the lock is still valid. True otherwise.
 	 */
 	public static function create_lock( $lock_name, $release_timeout = null ) {
-		global $wpdb;
+		return self::create_lock_with_database( _wp_current_database(), $lock_name, $release_timeout );
+	}
+
+	/** @internal Implements create_lock with the supplied database. */
+	private static function create_lock_with_database( $wpdb, $lock_name, $release_timeout = null ) {
 		if ( ! $release_timeout ) {
 			$release_timeout = HOUR_IN_SECONDS;
 		}
@@ -1084,7 +1088,7 @@ class WP_Upgrader {
 			// There must exist an expired lock, clear it and re-gain it.
 			WP_Upgrader::release_lock( $lock_name );
 
-			return WP_Upgrader::create_lock( $lock_name, $release_timeout );
+			return self::create_lock_with_database( $wpdb, $lock_name, $release_timeout );
 		}
 
 		// Update the lock, as by this point we've definitely got a lock, just need to fire the actions.
