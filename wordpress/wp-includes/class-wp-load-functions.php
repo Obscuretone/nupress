@@ -1490,7 +1490,7 @@ class WP_Load_Functions {
 			break;
 		}
 
-		$wp_locale = new WP_Locale();
+		$wp_locale = new WP_Locale( _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) ) );
 	}
 
 	/** @see wp_is_jsonp_request() */

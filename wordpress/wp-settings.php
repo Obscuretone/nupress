@@ -757,7 +757,7 @@ unset( $locale_file );
  *
  * @global WP_Locale $wp_locale WordPress date and time locale object.
  */
-$GLOBALS['wp_locale'] = new WP_Locale();
+$GLOBALS['wp_locale'] = new WP_Locale( _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) ) );
 
 /**
  * WordPress Locale Switcher object for switching locales.

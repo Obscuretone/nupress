@@ -15,6 +15,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Locale {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) );
+	}
+
 	/**
 	 * Stores the translated strings for the full weekday names.
 	 *
@@ -127,7 +134,9 @@ class WP_Locale {
 	 *
 	 * @since 2.1.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->init();
 		$this->register_globals();
 	}
@@ -241,8 +250,8 @@ class WP_Locale {
 		$this->list_item_separator = __( ', ' );
 
 		// Set text direction.
-		if ( isset( $GLOBALS['text_direction'] ) ) {
-			$this->text_direction = $GLOBALS['text_direction'];
+		if ( ( $this->wp_instance_dependencies()['@has'] )( 'text_direction' ) ) {
+			$this->text_direction = ( $this->wp_instance_dependencies()['@read'] )( 'text_direction' );
 
 			/* translators: 'rtl' or 'ltr'. This sets the text direction for WordPress. */
 		} elseif ( 'rtl' === _x( 'ltr', 'text direction' ) ) {
@@ -395,11 +404,11 @@ class WP_Locale {
 	 * @global array $month_abbrev
 	 */
 	public function register_globals() {
-		$GLOBALS['weekday']         = $this->weekday;
-		$GLOBALS['weekday_initial'] = $this->weekday_initial;
-		$GLOBALS['weekday_abbrev']  = $this->weekday_abbrev;
-		$GLOBALS['month']           = $this->month;
-		$GLOBALS['month_abbrev']    = $this->month_abbrev;
+		( $this->wp_instance_dependencies()['@set'] )( 'weekday', $this->weekday );
+		( $this->wp_instance_dependencies()['@set'] )( 'weekday_initial', $this->weekday_initial );
+		( $this->wp_instance_dependencies()['@set'] )( 'weekday_abbrev', $this->weekday_abbrev );
+		( $this->wp_instance_dependencies()['@set'] )( 'month', $this->month );
+		( $this->wp_instance_dependencies()['@set'] )( 'month_abbrev', $this->month_abbrev );
 	}
 
 	/**

@@ -235,7 +235,7 @@ switch ( $step ) {
 			$loaded_language = WP_Admin_Translation_Install_Functions::wp_download_language_pack( $language );
 			if ( $loaded_language ) {
 				WP_L10n_Functions::load_default_textdomain( $loaded_language );
-				$GLOBALS['wp_locale'] = new WP_Locale();
+				$GLOBALS['wp_locale'] = new WP_Locale( _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) ) );
 			}
 		}
 
@@ -255,7 +255,7 @@ switch ( $step ) {
 	case 2:
 		if ( ! empty( $language ) && WP_L10n_Functions::load_default_textdomain( $language ) ) {
 			$loaded_language      = $language;
-			$GLOBALS['wp_locale'] = new WP_Locale();
+			$GLOBALS['wp_locale'] = new WP_Locale( _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) ) );
 		} else {
 			$loaded_language = 'en_US';
 		}
