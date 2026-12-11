@@ -51,7 +51,7 @@ class WP_Media_List_Table extends WP_List_Table {
 	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
 		$this->list_table_state = $list_table_state;
 
-		$this->detached = ( isset( $_REQUEST['attachment-filter'] ) && 'detached' === $_REQUEST['attachment-filter'] );
+		$this->detached = ( isset( $this->list_table_state()->request->data( 'parameters' )['attachment-filter'] ) && 'detached' === $this->list_table_state()->request->data( 'parameters' )['attachment-filter'] );
 
 		$this->modes = array(
 			'list' => __( 'List view' ),
@@ -89,9 +89,12 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @global array    $avail_post_mime_types An array of available post mime types.
 	 */
 	public function prepare_items() {
-		global $mode, $wp_query, $post_mime_types, $avail_post_mime_types;
+		$mode =& $this->list_table_state()->value( 'mode' );
+		$wp_query =& $this->list_table_state()->value( 'wp_query' );
+		$post_mime_types =& $this->list_table_state()->value( 'post_mime_types' );
+		$avail_post_mime_types =& $this->list_table_state()->value( 'avail_post_mime_types' );
 
-		$mode = empty( $_REQUEST['mode'] ) ? 'list' : $_REQUEST['mode'];
+		$mode = empty( $this->list_table_state()->request->data( 'parameters' )['mode'] ) ? 'list' : $this->list_table_state()->request->data( 'parameters' )['mode'];
 
 		/*
 		 * Exclude attachments scheduled for deletion in the next two hours
@@ -114,17 +117,17 @@ class WP_Media_List_Table extends WP_List_Table {
 			}
 		}
 
-		if ( ! empty( $_REQUEST['post__not_in'] ) && is_array( $_REQUEST['post__not_in'] ) ) {
-			$not_in = array_merge( array_values( $_REQUEST['post__not_in'] ), $not_in );
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['post__not_in'] ) && is_array( $this->list_table_state()->request->data( 'parameters' )['post__not_in'] ) ) {
+			$not_in = array_merge( array_values( $this->list_table_state()->request->data( 'parameters' )['post__not_in'] ), $not_in );
 		}
 
 		if ( ! empty( $not_in ) ) {
-			$_REQUEST['post__not_in'] = $not_in;
+			$this->list_table_state()->request->data( 'parameters' )['post__not_in'] = $not_in;
 		}
 
-		list( $post_mime_types, $avail_post_mime_types ) = WP_Admin_Post_Functions::wp_edit_attachments_query( $_REQUEST );
+		list( $post_mime_types, $avail_post_mime_types ) = WP_Admin_Post_Functions::wp_edit_attachments_query( $this->list_table_state()->request->data( 'parameters' ) );
 
-		$this->is_trash = isset( $_REQUEST['attachment-filter'] ) && 'trash' === $_REQUEST['attachment-filter'];
+		$this->is_trash = isset( $this->list_table_state()->request->data( 'parameters' )['attachment-filter'] ) && 'trash' === $this->list_table_state()->request->data( 'parameters' )['attachment-filter'];
 
 		$this->set_pagination_args(
 			array(
@@ -149,11 +152,12 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @return array<string, string> An array of links for the available views.
 	 */
 	protected function get_views() {
-		global $post_mime_types, $avail_post_mime_types;
+		$post_mime_types =& $this->list_table_state()->value( 'post_mime_types' );
+		$avail_post_mime_types =& $this->list_table_state()->value( 'avail_post_mime_types' );
 
 		$type_links = array();
 
-		$filter = empty( $_GET['attachment-filter'] ) ? '' : $_GET['attachment-filter'];
+		$filter = empty( $this->list_table_state()->request->data( 'query' )['attachment-filter'] ) ? '' : $this->list_table_state()->request->data( 'query' )['attachment-filter'];
 
 		$type_links['all'] = sprintf(
 			'<option value=""%s>%s</option>',
@@ -261,15 +265,15 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @return string|false The current action.
 	 */
 	public function current_action() {
-		if ( isset( $_REQUEST['found_post_id'] ) && isset( $_REQUEST['media'] ) ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['found_post_id'] ) && isset( $this->list_table_state()->request->data( 'parameters' )['media'] ) ) {
 			return 'attach';
 		}
 
-		if ( isset( $_REQUEST['parent_post_id'] ) && isset( $_REQUEST['media'] ) ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['parent_post_id'] ) && isset( $this->list_table_state()->request->data( 'parameters' )['media'] ) ) {
 			return 'detach';
 		}
 
-		if ( isset( $_REQUEST['delete_all'] ) || isset( $_REQUEST['delete_all2'] ) ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['delete_all'] ) || isset( $this->list_table_state()->request->data( 'parameters' )['delete_all2'] ) ) {
 			return 'delete_all';
 		}
 
@@ -302,7 +306,7 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @global string $mode List table view mode.
 	 */
 	public function views() {
-		global $mode;
+		$mode =& $this->list_table_state()->value( 'mode' );
 
 		$views = $this->get_views();
 
@@ -755,7 +759,8 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @global WP_Query $wp_query WordPress Query object.
 	 */
 	public function display_rows() {
-		global $post, $wp_query;
+		$post =& $this->list_table_state()->value( 'post' );
+		$wp_query =& $this->list_table_state()->value( 'wp_query' );
 
 		$post_ids = WP_Functions_Functions::wp_list_pluck( $wp_query->posts, 'ID' );
 		reset( $wp_query->posts );
