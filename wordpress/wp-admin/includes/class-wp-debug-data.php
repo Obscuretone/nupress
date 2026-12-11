@@ -569,7 +569,7 @@ class WP_Debug_Data {
 		}
 
 		// Check if a robots.txt file exists.
-		if ( is_file( WP_Admin_File_Functions::get_home_path() . 'robots.txt' ) ) {
+		if ( is_file( \get_home_path() . 'robots.txt' ) ) {
 			// If the file exists, turn debug info to true.
 			$robotstxt_debug = true;
 

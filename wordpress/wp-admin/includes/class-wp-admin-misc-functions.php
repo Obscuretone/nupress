@@ -1124,7 +1124,7 @@ All at ###SITENAME###
 				aria-setsize="<?php echo WP_Formatting_Functions::esc_attr( $size ); ?>"
 				aria-posinset="<?php echo WP_Formatting_Functions::esc_attr( $index ); ?>">
 				<?php
-					$file_description = WP_Formatting_Functions::esc_html( WP_Admin_File_Functions::get_file_description( $filename ) );
+					$file_description = WP_Formatting_Functions::esc_html( \get_file_description( $filename ) );
 
 					if ( $file_description !== $filename && WP_Formatting_Functions::wp_basename( $filename ) !== $file_description ) {
 						$file_description .= '<br /><span class="nonessential">(' . WP_Formatting_Functions::esc_html( $filename ) . ')</span>';
@@ -1319,7 +1319,7 @@ All at ###SITENAME###
 		// Ensure get_home_path() is declared.
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		$home_path     = WP_Admin_File_Functions::get_home_path();
+		$home_path     = \get_home_path();
 		$htaccess_file = $home_path . '.htaccess';
 
 		/*
@@ -1350,7 +1350,7 @@ All at ###SITENAME###
 		// Ensure get_home_path() is declared.
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		$home_path       = WP_Admin_File_Functions::get_home_path();
+		$home_path       = \get_home_path();
 		$web_config_file = $home_path . 'web.config';
 
 		// Using win_is_writable() instead of is_writable() because of a bug in Windows PHP.

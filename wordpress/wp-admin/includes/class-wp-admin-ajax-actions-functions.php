@@ -3304,10 +3304,10 @@ class WP_Admin_Ajax_Actions_Functions {
 		$url = WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=delete-selected&verify-delete=1&checked[]=' . $plugin, 'bulk-plugins' );
 
 		ob_start();
-		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( $url );
+		$credentials = \request_filesystem_credentials( $url );
 		ob_end_clean();
 
-		if ( false === $credentials || ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
+		if ( false === $credentials || ! \WP_Filesystem( $credentials ) ) {
 			$wp_filesystem =& $wp_dependency_wp_filesystem;
 
 			$status['errorCode']    = 'unable_to_connect_to_filesystem';
@@ -3435,7 +3435,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 	/** @see wp_ajax_edit_theme_plugin_file() */
 	public static function wp_ajax_edit_theme_plugin_file( &$wp_request_post ) {
-		$edit_result = WP_Admin_File_Functions::wp_edit_theme_plugin_file( WP_Formatting_Functions::wp_unslash( $wp_request_post ) ); // Validation of args is done in wp_edit_theme_plugin_file().
+		$edit_result = \wp_edit_theme_plugin_file( WP_Formatting_Functions::wp_unslash( $wp_request_post ) ); // Validation of args is done in wp_edit_theme_plugin_file().
 
 		if ( WP_Load_Functions::is_wp_error( $edit_result ) ) {
 			WP_Functions_Functions::wp_send_json_error(
@@ -4897,10 +4897,10 @@ class WP_Admin_Ajax_Actions_Functions {
 		$url = WP_Functions_Functions::wp_nonce_url( 'themes.php?action=delete&stylesheet=' . urlencode( $stylesheet ), 'delete-theme_' . $stylesheet );
 
 		ob_start();
-		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( $url );
+		$credentials = \request_filesystem_credentials( $url );
 		ob_end_clean();
 
-		if ( false === $credentials || ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
+		if ( false === $credentials || ! \WP_Filesystem( $credentials ) ) {
 			$wp_filesystem =& $wp_dependency_wp_filesystem;
 
 			$status['errorCode']    = 'unable_to_connect_to_filesystem';

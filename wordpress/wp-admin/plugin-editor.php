@@ -92,7 +92,7 @@ $edit_error     = null;
 $posted_content = null;
 
 if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-	$edit_result = WP_Admin_File_Functions::wp_edit_theme_plugin_file( WP_Formatting_Functions::wp_unslash( $_POST ) );
+	$edit_result = \wp_edit_theme_plugin_file( WP_Formatting_Functions::wp_unslash( $_POST ) );
 
 	if ( WP_Load_Functions::is_wp_error( $edit_result ) ) {
 		$edit_error = $edit_result;

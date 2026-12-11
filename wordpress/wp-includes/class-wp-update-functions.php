@@ -572,10 +572,10 @@ class WP_Update_Functions {
 		}
 
 		ob_start();
-		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( '' );
+		$credentials = \request_filesystem_credentials( '' );
 		ob_end_clean();
 
-		if ( false === $credentials || ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
+		if ( false === $credentials || ! \WP_Filesystem( $credentials ) ) {
 			WP_Functions_Functions::wp_trigger_error( '_wp_delete_all_temp_backups', __( 'Could not access filesystem.' ) );
 			return;
 		}

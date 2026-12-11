@@ -190,7 +190,7 @@ class WP_Admin_Update_Core_Functions {
 		 * so don't run it when upgrading from older versions.
 		 */
 		if ( function_exists( 'wp_opcache_invalidate' ) ) {
-			WP_Admin_File_Functions::wp_opcache_invalidate( $versions_file );
+			\wp_opcache_invalidate( $versions_file );
 		}
 
 		require WP_CONTENT_DIR . '/upgrade/version-current.php';
@@ -395,7 +395,7 @@ class WP_Admin_Update_Core_Functions {
 		apply_filters( 'update_feedback', __( 'Copying the required files&#8230;' ) );
 
 		// Copy new versions of WP files into place.
-		$result = WP_Admin_File_Functions::copy_dir( $from . $distro, $to, $skip );
+		$result = \copy_dir( $from . $distro, $to, $skip );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			$result = new WP_Error(
@@ -423,7 +423,7 @@ class WP_Admin_Update_Core_Functions {
 			 * so don't run it when upgrading from older versions.
 			 */
 			if ( function_exists( 'wp_opcache_invalidate' ) ) {
-				WP_Admin_File_Functions::wp_opcache_invalidate( $to . 'wp-includes/version.php' );
+				\wp_opcache_invalidate( $to . 'wp-includes/version.php' );
 			}
 		}
 
@@ -480,7 +480,7 @@ class WP_Admin_Update_Core_Functions {
 			if ( $available_space && $total_size >= $available_space ) {
 				$result = new WP_Error( 'disk_full', __( 'There is not enough free disk space to complete the update.' ) );
 			} else {
-				$result = WP_Admin_File_Functions::copy_dir( $from . $distro, $to, $skip );
+				$result = \copy_dir( $from . $distro, $to, $skip );
 
 				if ( WP_Load_Functions::is_wp_error( $result ) ) {
 					$result = new WP_Error(
@@ -518,7 +518,7 @@ class WP_Admin_Update_Core_Functions {
 				$wp_lang_dir = $wp_filesystem->find_folder( $lang_dir );
 
 				if ( $wp_lang_dir ) {
-					$result = WP_Admin_File_Functions::copy_dir( $from . $distro . 'wp-content/languages/', $wp_lang_dir );
+					$result = \copy_dir( $from . $distro . 'wp-content/languages/', $wp_lang_dir );
 
 					if ( WP_Load_Functions::is_wp_error( $result ) ) {
 						$result = new WP_Error(
@@ -593,7 +593,7 @@ class WP_Admin_Update_Core_Functions {
 						}
 
 						$wp_filesystem->mkdir( $dest . $filename, FS_CHMOD_DIR );
-						$_result = WP_Admin_File_Functions::copy_dir( $from . $distro . 'wp-content/' . $file, $dest . $filename );
+						$_result = \copy_dir( $from . $distro . 'wp-content/' . $file, $dest . $filename );
 
 						/*
 						 * If an error occurs partway through this final step,

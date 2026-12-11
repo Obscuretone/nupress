@@ -73,7 +73,7 @@ class WP_Admin_Network_Functions {
 		$base              = parse_url( $slashed_home, PHP_URL_PATH );
 		$document_root_fix = str_replace( '\\', '/', realpath( $request_server['DOCUMENT_ROOT'] ) );
 		$abspath_fix       = str_replace( '\\', '/', ABSPATH );
-		$home_path         = str_starts_with( $abspath_fix, $document_root_fix ) ? $document_root_fix . $base : WP_Admin_File_Functions::get_home_path();
+		$home_path         = str_starts_with( $abspath_fix, $document_root_fix ) ? $document_root_fix . $base : \get_home_path();
 		$wp_siteurl_subdir = preg_replace( '#^' . preg_quote( $home_path, '#' ) . '#', '', $abspath_fix );
 		$rewrite_base      = ! empty( $wp_siteurl_subdir ) ? ltrim( WP_Formatting_Functions::trailingslashit( $wp_siteurl_subdir ), '/' ) : '';
 

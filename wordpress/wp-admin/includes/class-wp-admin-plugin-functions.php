@@ -1619,7 +1619,7 @@ class WP_Admin_Plugin_Functions {
 		$url = WP_Functions_Functions::wp_nonce_url( 'plugins.php?action=delete-selected&verify-delete=1&' . implode( '&', $checked ), 'bulk-plugins' );
 
 		ob_start();
-		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( $url );
+		$credentials = \request_filesystem_credentials( $url );
 		$data        = ob_get_clean();
 
 		if ( false === $credentials ) {
@@ -1632,10 +1632,10 @@ class WP_Admin_Plugin_Functions {
 			return null;
 		}
 
-		if ( ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
+		if ( ! \WP_Filesystem( $credentials ) ) {
 			ob_start();
 			// Failed to connect. Error and request again.
-			WP_Admin_File_Functions::request_filesystem_credentials( $url, '', true );
+			\request_filesystem_credentials( $url, '', true );
 			$data = ob_get_clean();
 
 			if ( ! empty( $data ) ) {

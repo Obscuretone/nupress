@@ -204,7 +204,7 @@ class WP_Upgrader {
 			return false;
 		}
 
-		if ( ! WP_Admin_File_Functions::WP_Filesystem( $credentials, $directories[0], $allow_relaxed_file_ownership ) ) {
+		if ( ! \WP_Filesystem( $credentials, $directories[0], $allow_relaxed_file_ownership ) ) {
 			$error = true;
 			if ( is_object( $wp_filesystem ) && $wp_filesystem->errors->has_errors() ) {
 				$error = $wp_filesystem->errors;
@@ -377,7 +377,7 @@ class WP_Upgrader {
 		}
 
 		// Unzip package to working directory.
-		$result = WP_Admin_File_Functions::unzip_file( $package, $working_dir );
+		$result = \unzip_file( $package, $working_dir );
 
 		// Once extracted, delete the package if required.
 		if ( $delete_package ) {
@@ -685,7 +685,7 @@ class WP_Upgrader {
 				|| empty( $wp_filesystem->dirlist( $remote_destination ) )
 			)
 		) {
-			$result = WP_Admin_File_Functions::move_dir( $source, $remote_destination, true );
+			$result = \move_dir( $source, $remote_destination, true );
 		} else {
 			// Create destination if needed.
 			if ( ! $wp_filesystem->exists( $remote_destination ) ) {
@@ -693,7 +693,7 @@ class WP_Upgrader {
 					return new WP_Error( 'mkdir_failed_destination', $this->strings['mkdir_failed'], $remote_destination );
 				}
 			}
-			$result = WP_Admin_File_Functions::copy_dir( $source, $remote_destination );
+			$result = \copy_dir( $source, $remote_destination );
 		}
 
 		// Clear the working directory?
@@ -1007,10 +1007,10 @@ class WP_Upgrader {
 			}
 
 			ob_start();
-			$credentials = WP_Admin_File_Functions::request_filesystem_credentials( '' );
+			$credentials = \request_filesystem_credentials( '' );
 			ob_end_clean();
 
-			if ( false === $credentials || ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
+			if ( false === $credentials || ! \WP_Filesystem( $credentials ) ) {
 				WP_Functions_Functions::wp_trigger_error( __FUNCTION__, __( 'Could not access filesystem.' ) );
 				return;
 			}
@@ -1161,7 +1161,7 @@ class WP_Upgrader {
 		}
 
 		// Move to the temporary backup directory.
-		$result = WP_Admin_File_Functions::move_dir( $src, $dest, true );
+		$result = \move_dir( $src, $dest, true );
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return new WP_Error( 'fs_temp_backup_move', $this->strings['temp_backup_move_failed'] );
 		}
@@ -1224,7 +1224,7 @@ class WP_Upgrader {
 				}
 
 				// Move it.
-				$result = WP_Admin_File_Functions::move_dir( $src, $dest, true );
+				$result = \move_dir( $src, $dest, true );
 				if ( WP_Load_Functions::is_wp_error( $result ) ) {
 					$errors->add(
 						'fs_temp_backup_delete',

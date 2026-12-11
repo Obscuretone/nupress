@@ -136,7 +136,7 @@ class WP_Upgrader_Skin {
 
 		$extra_fields = array();
 
-		return WP_Admin_File_Functions::request_filesystem_credentials( $url, '', $error, $context, $extra_fields, $allow_relaxed_file_ownership );
+		return \request_filesystem_credentials( $url, '', $error, $context, $extra_fields, $allow_relaxed_file_ownership );
 	}
 
 	/**

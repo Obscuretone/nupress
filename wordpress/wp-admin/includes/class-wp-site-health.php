@@ -1959,10 +1959,10 @@ class WP_Site_Health {
 		}
 
 		ob_start();
-		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( '' );
+		$credentials = \request_filesystem_credentials( '' );
 		ob_end_clean();
 
-		if ( false === $credentials || ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
+		if ( false === $credentials || ! \WP_Filesystem( $credentials ) ) {
 			$result['status']      = 'recommended';
 			$result['label']       = __( 'Could not access filesystem' );
 			$result['description'] = __( 'Unable to connect to the filesystem. Please confirm your credentials.' );

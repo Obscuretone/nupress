@@ -904,15 +904,15 @@ class WP_Admin_Page_Update_Core_Functions {
 	<h1><?php _e( 'Update WordPress' ); ?></h1>
 	<?php
 
-		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( $url, '', false, ABSPATH, array( 'version', 'locale' ), $allow_relaxed_file_ownership );
+		$credentials = \request_filesystem_credentials( $url, '', false, ABSPATH, array( 'version', 'locale' ), $allow_relaxed_file_ownership );
 		if ( false === $credentials ) {
 			echo '</div>';
 			return;
 		}
 
-		if ( ! WP_Admin_File_Functions::WP_Filesystem( $credentials, ABSPATH, $allow_relaxed_file_ownership ) ) {
+		if ( ! \WP_Filesystem( $credentials, ABSPATH, $allow_relaxed_file_ownership ) ) {
 			// Failed to connect. Error and request again.
-			WP_Admin_File_Functions::request_filesystem_credentials( $url, '', true, ABSPATH, array( 'version', 'locale' ), $allow_relaxed_file_ownership );
+			\request_filesystem_credentials( $url, '', true, ABSPATH, array( 'version', 'locale' ), $allow_relaxed_file_ownership );
 			echo '</div>';
 			return;
 		}

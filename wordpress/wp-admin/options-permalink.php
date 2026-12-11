@@ -72,7 +72,7 @@ unset( $help_sidebar_content );
 /** @global WP_Rewrite $wp_rewrite WordPress rewrite component. */
 global $wp_rewrite;
 
-$home_path           = WP_Admin_File_Functions::get_home_path();
+$home_path           = \get_home_path();
 $iis7_permalinks     = \iis7_supports_permalinks();
 $permalink_structure = \get_option( 'permalink_structure' );
 

@@ -2258,7 +2258,7 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see make_site_theme_from_oldschool() */
 	public static function make_site_theme_from_oldschool( $theme_name, $template ) {
-		$home_path   = WP_Admin_File_Functions::get_home_path();
+		$home_path   = \get_home_path();
 		$site_dir    = WP_CONTENT_DIR . "/themes/$template";
 		$default_dir = WP_CONTENT_DIR . '/themes/' . WP_DEFAULT_THEME;
 

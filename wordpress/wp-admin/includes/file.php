@@ -78,7 +78,9 @@ $wp_file_descriptions = array(
  *                Appends 'Page Template' to basename of $file if the file is a page template.
  */
 function get_file_description( $file ) {
-	return WP_Admin_File_Functions::get_file_description( $file );
+	global $wp_file_descriptions, $allowed_files;
+
+	return WP_Admin_File_Functions::get_file_description( $wp_file_descriptions, $allowed_files, $file );
 }
 
 /**
@@ -89,7 +91,7 @@ function get_file_description( $file ) {
  * @return string Full filesystem path to the root of the WordPress installation.
  */
 function get_home_path() {
-	return WP_Admin_File_Functions::get_home_path();
+	return WP_Admin_File_Functions::get_home_path( $_SERVER );
 }
 
 /**
@@ -167,7 +169,7 @@ function wp_print_file_editor_templates() {
  * @return true|WP_Error True on success or `WP_Error` on failure.
  */
 function wp_edit_theme_plugin_file( $args ) {
-	return WP_Admin_File_Functions::wp_edit_theme_plugin_file( $args );
+	return WP_Admin_File_Functions::wp_edit_theme_plugin_file( $_COOKIE, $_SERVER, $args );
 }
 
 
@@ -256,7 +258,7 @@ function validate_file_to_edit( $file, $allowed_files = array() ) {
  *                |array{ error: non-empty-string }
  */
 function _wp_handle_upload( &$file, $overrides, $time, $action ) {
-	return WP_Admin_File_Functions::_wp_handle_upload( $file, $overrides, $time, $action );
+	return WP_Admin_File_Functions::_wp_handle_upload( $_POST, $file, $overrides, $time, $action );
 }
 
 /**
@@ -404,7 +406,9 @@ function wp_zip_file_is_valid( $file ) {
  * @return true|WP_Error True on success, WP_Error on failure.
  */
 function unzip_file( $file, $to ) {
-	return WP_Admin_File_Functions::unzip_file( $file, $to );
+	global $wp_filesystem;
+
+	return WP_Admin_File_Functions::unzip_file( $wp_filesystem, $file, $to );
 }
 
 /**
@@ -427,7 +431,9 @@ function unzip_file( $file, $to ) {
  * @return true|WP_Error True on success, WP_Error on failure.
  */
 function _unzip_file_ziparchive( $file, $to, $needed_dirs = array() ) {
-	return WP_Admin_File_Functions::_unzip_file_ziparchive( $file, $to, $needed_dirs );
+	global $wp_filesystem;
+
+	return WP_Admin_File_Functions::_unzip_file_ziparchive( $wp_filesystem, $file, $to, $needed_dirs );
 }
 
 /**
@@ -450,7 +456,9 @@ function _unzip_file_ziparchive( $file, $to, $needed_dirs = array() ) {
  * @return true|WP_Error True on success, WP_Error on failure.
  */
 function _unzip_file_pclzip( $file, $to, $needed_dirs = array() ) {
-	return WP_Admin_File_Functions::_unzip_file_pclzip( $file, $to, $needed_dirs );
+	global $wp_filesystem;
+
+	return WP_Admin_File_Functions::_unzip_file_pclzip( $wp_filesystem, $file, $to, $needed_dirs );
 }
 
 /**
@@ -469,7 +477,9 @@ function _unzip_file_pclzip( $file, $to, $needed_dirs = array() ) {
  * @return true|WP_Error True on success, WP_Error on failure.
  */
 function copy_dir( $from, $to, $skip_list = array() ) {
-	return WP_Admin_File_Functions::copy_dir( $from, $to, $skip_list );
+	global $wp_filesystem;
+
+	return WP_Admin_File_Functions::copy_dir( $wp_filesystem, $_SERVER, $from, $to, $skip_list );
 }
 
 /**
@@ -494,7 +504,9 @@ function copy_dir( $from, $to, $skip_list = array() ) {
  * @return true|WP_Error True on success, WP_Error on failure.
  */
 function move_dir( $from, $to, $overwrite = false ) {
-	return WP_Admin_File_Functions::move_dir( $from, $to, $overwrite );
+	global $wp_filesystem;
+
+	return WP_Admin_File_Functions::move_dir( $wp_filesystem, $_SERVER, $from, $to, $overwrite );
 }
 
 /**
@@ -520,7 +532,9 @@ function move_dir( $from, $to, $overwrite = false ) {
  *                   null if the filesystem method class file does not exist.
  */
 function WP_Filesystem( $args = false, $context = false, $allow_relaxed_file_ownership = false ) {
-	return WP_Admin_File_Functions::WP_Filesystem( $args, $context, $allow_relaxed_file_ownership );
+	global $wp_filesystem, $_wp_filesystem_direct_method;
+
+	return WP_Admin_File_Functions::WP_Filesystem( $wp_filesystem, $_wp_filesystem_direct_method, $args, $context, $allow_relaxed_file_ownership );
 }
 
 /**
@@ -550,7 +564,9 @@ function WP_Filesystem( $args = false, $context = false, $allow_relaxed_file_own
  * @return string The transport to use, see description for valid return values.
  */
 function get_filesystem_method( $args = array(), $context = '', $allow_relaxed_file_ownership = false ) {
-	return WP_Admin_File_Functions::get_filesystem_method( $args, $context, $allow_relaxed_file_ownership );
+	global $_wp_filesystem_direct_method;
+
+	return WP_Admin_File_Functions::get_filesystem_method( $_wp_filesystem_direct_method, $args, $context, $allow_relaxed_file_ownership );
 }
 
 /**
@@ -584,7 +600,9 @@ function get_filesystem_method( $args = array(), $context = '', $allow_relaxed_f
  *                    array of credentials if they are required and have been provided.
  */
 function request_filesystem_credentials( $form_post, $type = '', $error = false, $context = '', $extra_fields = null, $allow_relaxed_file_ownership = false ) {
-	return WP_Admin_File_Functions::request_filesystem_credentials( $form_post, $type, $error, $context, $extra_fields, $allow_relaxed_file_ownership );
+	global $pagenow, $_wp_filesystem_direct_method;
+
+	return WP_Admin_File_Functions::request_filesystem_credentials( $pagenow, $_POST, $_wp_filesystem_direct_method, $form_post, $type, $error, $context, $extra_fields, $allow_relaxed_file_ownership );
 }
 
 /**
@@ -615,7 +633,7 @@ function wp_print_request_filesystem_credentials_modal() {
  *              False if opcache invalidation is not available, or is disabled via filter.
  */
 function wp_opcache_invalidate( $filepath, $force = false ) {
-	return WP_Admin_File_Functions::wp_opcache_invalidate( $filepath, $force );
+	return WP_Admin_File_Functions::wp_opcache_invalidate( $_SERVER, $filepath, $force );
 }
 
 /**
@@ -631,5 +649,7 @@ function wp_opcache_invalidate( $filepath, $force = false ) {
  * @param string $dir The path to the directory for which the opcode cache is to be cleared.
  */
 function wp_opcache_invalidate_directory( $dir ) {
-	return WP_Admin_File_Functions::wp_opcache_invalidate_directory( $dir );
+	global $wp_filesystem;
+
+	return WP_Admin_File_Functions::wp_opcache_invalidate_directory( $wp_filesystem, $_SERVER, $dir );
 }

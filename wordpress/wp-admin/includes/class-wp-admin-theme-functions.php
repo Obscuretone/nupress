@@ -860,7 +860,7 @@ class WP_Admin_Theme_Functions {
 		}
 
 		ob_start();
-		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( $redirect );
+		$credentials = \request_filesystem_credentials( $redirect );
 		$data        = ob_get_clean();
 
 		if ( false === $credentials ) {
@@ -873,10 +873,10 @@ class WP_Admin_Theme_Functions {
 			return null;
 		}
 
-		if ( ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
+		if ( ! \WP_Filesystem( $credentials ) ) {
 			ob_start();
 			// Failed to connect. Error and request again.
-			WP_Admin_File_Functions::request_filesystem_credentials( $redirect, '', true );
+			\request_filesystem_credentials( $redirect, '', true );
 			$data = ob_get_clean();
 
 			if ( ! empty( $data ) ) {

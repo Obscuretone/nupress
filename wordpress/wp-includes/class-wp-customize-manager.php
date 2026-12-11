@@ -4953,9 +4953,9 @@ final class WP_Customize_Manager {
 		);
 
 		// Temporarily disable installation in Customizer. See #42184.
-		$filesystem_method = WP_Admin_File_Functions::get_filesystem_method();
+		$filesystem_method = \get_filesystem_method();
 		ob_start();
-		$filesystem_credentials_are_stored = WP_Admin_File_Functions::request_filesystem_credentials( WP_Link_Template_Functions::self_admin_url() );
+		$filesystem_credentials_are_stored = \request_filesystem_credentials( WP_Link_Template_Functions::self_admin_url() );
 		ob_end_clean();
 		if ( 'direct' !== $filesystem_method && ! $filesystem_credentials_are_stored ) {
 			$settings['theme']['_filesystemCredentialsNeeded'] = true;

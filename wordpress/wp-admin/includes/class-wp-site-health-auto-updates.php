@@ -339,7 +339,7 @@ class WP_Site_Health_Auto_Updates {
 			return false;
 		}
 
-		WP_Admin_File_Functions::WP_Filesystem();
+		\WP_Filesystem();
 
 		if ( 'direct' !== $wp_filesystem->method ) {
 			return false;

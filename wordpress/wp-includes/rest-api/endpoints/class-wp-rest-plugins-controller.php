@@ -851,14 +851,14 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if filesystem is available, WP_Error otherwise.
 	 */
 	protected function is_filesystem_available() {
-		$filesystem_method = WP_Admin_File_Functions::get_filesystem_method();
+		$filesystem_method = \get_filesystem_method();
 
 		if ( 'direct' === $filesystem_method ) {
 			return true;
 		}
 
 		ob_start();
-		$filesystem_credentials_are_stored = WP_Admin_File_Functions::request_filesystem_credentials( WP_Link_Template_Functions::self_admin_url() );
+		$filesystem_credentials_are_stored = \request_filesystem_credentials( WP_Link_Template_Functions::self_admin_url() );
 		ob_end_clean();
 
 		if ( $filesystem_credentials_are_stored ) {
