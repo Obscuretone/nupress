@@ -22,4 +22,4 @@ foreach ( $classmap as $symbol => $path ) {
 	}
 }
 
-printf( "PASS all %d mapped symbols load from their original class files.\n", count( $classmap ) );
+printf( "PASS all %d mapped symbols load from the files in the class map.\n", count( $classmap ) );
