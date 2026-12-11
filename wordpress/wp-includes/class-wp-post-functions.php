@@ -896,7 +896,7 @@ class WP_Post_Functions {
 	}
 
 	/** @see get_children() */
-	public static function get_children( &$wp_dependency_post, $args = '', $output = OBJECT ) {
+	public static function get_children( $wp_dependency_post, $args = '', $output = OBJECT ) {
 		$kids = array();
 		if ( empty( $args ) ) {
 			if ( isset( $wp_dependency_post ) ) {
@@ -983,7 +983,7 @@ class WP_Post_Functions {
 	}
 
 	/** @see get_post() */
-	public static function get_post( &$wp_dependency_post, $post = null, $output = OBJECT, $filter = 'raw' ) {
+	public static function get_post( $wp_dependency_post, $post = null, $output = OBJECT, $filter = 'raw' ) {
 		if ( empty( $post ) && isset( $wp_dependency_post ) ) {
 			$post = $wp_dependency_post;
 		}
@@ -6697,9 +6697,7 @@ class WP_Post_Functions {
 		 * )
 		 */
 		function get_children( $args = '', $output = OBJECT ) {
-			global $post;
-
-			return WP_Post_Functions::get_children( $post, $args, $output );
+			return WP_Post_Functions::get_children( $GLOBALS['post'] ?? null, $args, $output );
 		}
 
 		/**
@@ -6761,7 +6759,7 @@ class WP_Post_Functions {
 		 * )
 		 */
 		function get_post( $post = null, $output = OBJECT, $filter = 'raw' ) {
-			return WP_Post_Functions::get_post( $GLOBALS['post'], $post, $output, $filter );
+			return WP_Post_Functions::get_post( $GLOBALS['post'] ?? null, $post, $output, $filter );
 		}
 
 		/**
