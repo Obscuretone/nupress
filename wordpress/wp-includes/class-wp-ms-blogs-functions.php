@@ -568,7 +568,7 @@ class WP_MS_Blogs_Functions {
 			return;
 		}
 
-		WP_MS_Functions_Functions::update_posts_count();
+		\update_posts_count();
 	}
 
 	/** @see _update_posts_count_on_transition_post_status() */
@@ -585,7 +585,7 @@ class WP_MS_Blogs_Functions {
 			return;
 		}
 
-		WP_MS_Functions_Functions::update_posts_count();
+		\update_posts_count();
 	}
 
 	/** @see wp_count_sites() */

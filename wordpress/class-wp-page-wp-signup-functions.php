@@ -191,7 +191,7 @@ class WP_Page_Wp_Signup_Functions {
 			$user = wp_get_current_user();
 		}
 
-		return WP_MS_Functions_Functions::wpmu_validate_blog_signup( $request_post['blogname'], $request_post['blog_title'], $user );
+		return \wpmu_validate_blog_signup( $request_post['blogname'], $request_post['blog_title'], $user );
 	}
 
 	/** @see show_user_form() */
@@ -243,7 +243,7 @@ class WP_Page_Wp_Signup_Functions {
 
 	/** @see validate_user_form() */
 	public static function validate_user_form( &$request_post ) {
-		return WP_MS_Functions_Functions::wpmu_validate_user_signup( $request_post['user_name'], $request_post['user_email'] );
+		return \wpmu_validate_user_signup( $request_post['user_name'], $request_post['user_email'] );
 	}
 
 	/** @see signup_another_blog() */
@@ -551,7 +551,7 @@ class WP_Page_Wp_Signup_Functions {
 		}
 
 		/** This filter is documented in wp-signup.php */
-		WP_MS_Functions_Functions::wpmu_signup_user( $user_name, $user_email, apply_filters( 'add_signup_meta', array() ) );
+		\wpmu_signup_user( $user_name, $user_email, apply_filters( 'add_signup_meta', array() ) );
 
 		WP_Page_Wp_Signup_Functions::confirm_user_signup( $user_name, $user_email );
 		return true;
@@ -637,7 +637,7 @@ class WP_Page_Wp_Signup_Functions {
 	/** @see validate_blog_signup() */
 	public static function validate_blog_signup( &$request_post, &$active_signup ) {
 		// Re-validate user info.
-		$user_result = WP_MS_Functions_Functions::wpmu_validate_user_signup( $request_post['user_name'], $request_post['user_email'] );
+		$user_result = \wpmu_validate_user_signup( $request_post['user_name'], $request_post['user_email'] );
 		$user_name   = $user_result['user_name'];
 		$user_email  = $user_result['user_email'];
 		$user_errors = $user_result['errors'];
@@ -647,7 +647,7 @@ class WP_Page_Wp_Signup_Functions {
 			return false;
 		}
 
-		$result     = WP_MS_Functions_Functions::wpmu_validate_blog_signup( $request_post['blogname'], $request_post['blog_title'] );
+		$result     = \wpmu_validate_blog_signup( $request_post['blogname'], $request_post['blog_title'] );
 		$domain     = $result['domain'];
 		$path       = $result['path'];
 		$blogname   = $result['blogname'];
@@ -682,7 +682,7 @@ class WP_Page_Wp_Signup_Functions {
 		/** This filter is documented in wp-signup.php */
 		$meta = apply_filters( 'add_signup_meta', $signup_meta );
 
-		WP_MS_Functions_Functions::wpmu_signup_blog( $domain, $path, $blog_title, $user_name, $user_email, $meta );
+		\wpmu_signup_blog( $domain, $path, $blog_title, $user_name, $user_email, $meta );
 		WP_Page_Wp_Signup_Functions::confirm_blog_signup( $domain, $path, $blog_title, $user_name, $user_email, $meta );
 		return true;
 	}

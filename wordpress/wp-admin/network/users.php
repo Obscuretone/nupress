@@ -223,9 +223,9 @@ if ( isset( $_GET['action'] ) ) {
 						}
 
 						if ( ! empty( $_POST['delete'] ) && 'reassign' === $_POST['delete'][ $blogid ][ $id ] ) {
-							WP_MS_Functions_Functions::remove_user_from_blog( $id, $blogid, (int) $user_id );
+							\remove_user_from_blog( $id, $blogid, (int) $user_id );
 						} else {
-							WP_MS_Functions_Functions::remove_user_from_blog( $id, $blogid );
+							\remove_user_from_blog( $id, $blogid );
 						}
 					}
 				}

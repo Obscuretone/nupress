@@ -509,7 +509,7 @@ class WP_MS_Site_Functions {
 		// Remove users from the site.
 		if ( ! empty( $users ) ) {
 			foreach ( $users as $user_id ) {
-				WP_MS_Functions_Functions::remove_user_from_blog( $user_id, $site->id );
+				\remove_user_from_blog( $user_id, $site->id );
 			}
 		}
 

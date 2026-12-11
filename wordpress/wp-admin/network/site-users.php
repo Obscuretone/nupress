@@ -128,10 +128,10 @@ if ( $action ) {
 
 				foreach ( $userids as $user_id ) {
 					$user_id = (int) $user_id;
-					WP_MS_Functions_Functions::remove_user_from_blog( $user_id, $id );
+					\remove_user_from_blog( $user_id, $id );
 				}
 			} elseif ( isset( $_GET['user'] ) ) {
-				WP_MS_Functions_Functions::remove_user_from_blog( $_GET['user'] );
+				\remove_user_from_blog( $_GET['user'] );
 			} else {
 				$update = 'err_remove';
 			}

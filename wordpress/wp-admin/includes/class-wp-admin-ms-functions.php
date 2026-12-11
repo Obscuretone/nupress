@@ -94,7 +94,7 @@ class WP_Admin_MS_Functions {
 			// Remove users from this blog.
 			if ( ! empty( $users ) ) {
 				foreach ( $users as $user_id ) {
-					WP_MS_Functions_Functions::remove_user_from_blog( $user_id, $blog_id );
+					\remove_user_from_blog( $user_id, $blog_id );
 				}
 			}
 
@@ -144,7 +144,7 @@ class WP_Admin_MS_Functions {
 		if ( ! empty( $blogs ) ) {
 			foreach ( $blogs as $blog ) {
 				\switch_to_blog( $blog->userblog_id );
-				WP_MS_Functions_Functions::remove_user_from_blog( $id, $blog->userblog_id );
+				\remove_user_from_blog( $id, $blog->userblog_id );
 
 				$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d", $id ) );
 				foreach ( (array) $post_ids as $post_id ) {

@@ -609,7 +609,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		$user = $this->prepare_item_for_database( $request );
 
 		if ( WP_Load_Functions::is_multisite() ) {
-			$ret = WP_MS_Functions_Functions::wpmu_validate_user_signup( $user->user_login, $user->user_email );
+			$ret = \wpmu_validate_user_signup( $user->user_login, $user->user_email );
 
 			if ( WP_Load_Functions::is_wp_error( $ret['errors'] ) && $ret['errors']->has_errors() ) {
 				$error = new WP_Error(

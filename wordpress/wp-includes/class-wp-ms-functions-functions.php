@@ -161,9 +161,7 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see remove_user_from_blog() */
-	public static function remove_user_from_blog( $user_id, $blog_id = 0, $reassign = 0 ) {
-		global $wpdb;
-
+	public static function remove_user_from_blog( &$wpdb, $user_id, $blog_id = 0, $reassign = 0 ) {
 		$user_id = (int) $user_id;
 		$blog_id = (int) $blog_id;
 
@@ -324,9 +322,7 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see wpmu_validate_user_signup() */
-	public static function wpmu_validate_user_signup( $user_name, $user_email ) {
-		global $wpdb;
-
+	public static function wpmu_validate_user_signup( &$wpdb, $user_name, $user_email ) {
 		$errors = new WP_Error();
 
 		$orig_username = $user_name;
@@ -461,9 +457,7 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see wpmu_validate_blog_signup() */
-	public static function wpmu_validate_blog_signup( $blogname, $blog_title, $user = '' ) {
-		global $wpdb, $domain;
-
+	public static function wpmu_validate_blog_signup( &$wpdb, &$domain, $blogname, $blog_title, $user = '' ) {
 		$current_network = WP_MS_Network_Functions::get_network();
 		$base            = $current_network->path;
 
@@ -611,9 +605,7 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see wpmu_signup_blog() */
-	public static function wpmu_signup_blog( $domain, $path, $title, $user, $user_email, $meta = array() ) {
-		global $wpdb;
-
+	public static function wpmu_signup_blog( &$wpdb, $domain, $path, $title, $user, $user_email, $meta = array() ) {
 		$key = substr( md5( time() . wp_rand() . $domain ), 0, 16 );
 
 		/**
@@ -664,9 +656,7 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see wpmu_signup_user() */
-	public static function wpmu_signup_user( $user, $user_email, $meta = array() ) {
-		global $wpdb;
-
+	public static function wpmu_signup_user( &$wpdb, $user, $user_email, $meta = array() ) {
 		// Format data.
 		$user       = preg_replace( '/\s+/', '', WP_Formatting_Functions::sanitize_user( $user, true ) );
 		$user_email = WP_Formatting_Functions::sanitize_email( $user_email );
@@ -714,9 +704,7 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see wp_delete_signup_on_user_delete() */
-	public static function wp_delete_signup_on_user_delete( $id, $reassign, $user ) {
-		global $wpdb;
-
+	public static function wp_delete_signup_on_user_delete( &$wpdb, $id, $reassign, $user ) {
 		$wpdb->delete( $wpdb->signups, array( 'user_login' => $user->user_login ) );
 	}
 
@@ -769,7 +757,7 @@ class WP_MS_Functions_Functions {
 	}
 
 	/** @see newblog_notify_siteadmin() */
-	public static function newblog_notify_siteadmin( $blog_id, $deprecated = '' ) {
+	public static function newblog_notify_siteadmin( &$request_server, $blog_id, $deprecated = '' ) {
 		if ( is_object( $blog_id ) ) {
 			$blog_id = $blog_id->blog_id;
 		}
@@ -802,7 +790,7 @@ Disable these notifications: %4$s'
 			),
 			$blogname,
 			$siteurl,
-			WP_Formatting_Functions::wp_unslash( $_SERVER['REMOTE_ADDR'] ),
+			WP_Formatting_Functions::wp_unslash( $request_server['REMOTE_ADDR'] ),
 			$options_site_url
 		);
 		/**
@@ -824,7 +812,7 @@ Disable these notifications: %4$s'
 	}
 
 	/** @see newuser_notify_siteadmin() */
-	public static function newuser_notify_siteadmin( $user_id ) {
+	public static function newuser_notify_siteadmin( &$request_server, $user_id ) {
 		if ( 'yes' !== WP_Option_Functions::get_site_option( 'registrationnotification' ) ) {
 			return false;
 		}
@@ -848,7 +836,7 @@ Remote IP address: %2$s
 Disable these notifications: %3$s'
 			),
 			$user->user_login,
-			WP_Formatting_Functions::wp_unslash( $_SERVER['REMOTE_ADDR'] ),
+			WP_Formatting_Functions::wp_unslash( $request_server['REMOTE_ADDR'] ),
 			$options_site_url
 		);
 
@@ -1002,15 +990,12 @@ Name: %3$s'
 	}
 
 	/** @see get_current_site() */
-	public static function get_current_site() {
-		global $current_site;
+	public static function get_current_site( &$current_site ) {
 		return $current_site;
 	}
 
 	/** @see get_most_recent_post_of_user() */
-	public static function get_most_recent_post_of_user( $user_id ) {
-		global $wpdb;
-
+	public static function get_most_recent_post_of_user( &$wpdb, $user_id ) {
 		$user_blogs       = \get_blogs_of_user( (int) $user_id );
 		$most_recent_post = array();
 
@@ -1060,15 +1045,12 @@ Name: %3$s'
 	}
 
 	/** @see update_posts_count() */
-	public static function update_posts_count( $deprecated = '' ) {
-		global $wpdb;
+	public static function update_posts_count( &$wpdb, $deprecated = '' ) {
 		\update_option( 'post_count', (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' and post_type = 'post'" ), true );
 	}
 
 	/** @see wpmu_log_new_registrations() */
-	public static function wpmu_log_new_registrations( $blog_id, $user_id ) {
-		global $wpdb;
-
+	public static function wpmu_log_new_registrations( &$wpdb, &$request_server, $blog_id, $user_id ) {
 		if ( is_object( $blog_id ) ) {
 			$blog_id = $blog_id->blog_id;
 		}
@@ -1083,7 +1065,7 @@ Name: %3$s'
 				$wpdb->registration_log,
 				array(
 					'email'           => $user->user_email,
-					'IP'              => preg_replace( '/[^0-9., ]/', '', WP_Formatting_Functions::wp_unslash( $_SERVER['REMOTE_ADDR'] ) ),
+					'IP'              => preg_replace( '/[^0-9., ]/', '', WP_Formatting_Functions::wp_unslash( $request_server['REMOTE_ADDR'] ) ),
 					'blog_id'         => $blog_id,
 					'date_registered' => WP_Functions_Functions::current_time( 'mysql' ),
 				)
@@ -1118,12 +1100,12 @@ Name: %3$s'
 	}
 
 	/** @see signup_nonce_check() */
-	public static function signup_nonce_check( $result ) {
-		if ( ! strpos( $_SERVER['PHP_SELF'], 'wp-signup.php' ) ) {
+	public static function signup_nonce_check( &$request_server, &$wp_request_post, $result ) {
+		if ( ! strpos( $request_server['PHP_SELF'], 'wp-signup.php' ) ) {
 			return $result;
 		}
 
-		if ( ! wp_verify_nonce( $_POST['_signup_form'], 'signup_form_' . $_POST['signup_form_id'] ) ) {
+		if ( ! wp_verify_nonce( $wp_request_post['_signup_form'], 'signup_form_' . $wp_request_post['signup_form_id'] ) ) {
 			$result['errors']->add( 'invalid_nonce', __( 'Unable to submit this form, please try again.' ) );
 		}
 
@@ -1156,12 +1138,12 @@ Name: %3$s'
 	}
 
 	/** @see maybe_add_existing_user_to_blog() */
-	public static function maybe_add_existing_user_to_blog() {
-		if ( ! str_contains( $_SERVER['REQUEST_URI'], '/newbloguser/' ) ) {
+	public static function maybe_add_existing_user_to_blog( &$request_server ) {
+		if ( ! str_contains( $request_server['REQUEST_URI'], '/newbloguser/' ) ) {
 			return;
 		}
 
-		$parts = explode( '/', $_SERVER['REQUEST_URI'] );
+		$parts = explode( '/', $request_server['REQUEST_URI'] );
 		$key   = array_pop( $parts );
 
 		if ( '' === $key ) {
@@ -1890,11 +1872,10 @@ All at ###SITENAME###
 
 	/** @see wpmu_activate_signup() */
 	public static function wpmu_activate_signup(
+		&$wpdb,
 		#[\SensitiveParameter]
 		$key
 	) {
-		global $wpdb;
-
 		/** @var object{ signup_id: string, domain: string, path: string, title: string, user_login: string, user_email: string, registered: string, activated: string, active: string, activation_key: string, meta: string|null }|null $signup */
 		$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE activation_key = %s", $key ) );
 
@@ -2254,7 +2235,7 @@ We hope you enjoy your new site. Thanks!
 		if ( ! empty( $meta['add_to_blog'] ) ) {
 			$blog_id = $meta['add_to_blog'];
 			$role    = $meta['new_role'];
-			WP_MS_Functions_Functions::remove_user_from_blog( $user_id, WP_MS_Network_Functions::get_network()->site_id ); // Remove user from main blog.
+			\remove_user_from_blog( $user_id, WP_MS_Network_Functions::get_network()->site_id ); // Remove user from main blog.
 
 			$result = WP_MS_Functions_Functions::add_user_to_blog( $blog_id, $user_id, $role );
 
@@ -2389,7 +2370,9 @@ We hope you enjoy your new site. Thanks!
 		 * @return true|WP_Error True on success or a WP_Error object if the user doesn't exist.
 		 */
 		function remove_user_from_blog( $user_id, $blog_id = 0, $reassign = 0 ) {
-			return WP_MS_Functions_Functions::remove_user_from_blog( $user_id, $blog_id, $reassign );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::remove_user_from_blog( $wpdb, $user_id, $blog_id, $reassign );
 		}
 
 		/**
@@ -2471,7 +2454,9 @@ We hope you enjoy your new site. Thanks!
 		 * }
 		 */
 		function wpmu_validate_user_signup( $user_name, $user_email ) {
-			return WP_MS_Functions_Functions::wpmu_validate_user_signup( $user_name, $user_email );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::wpmu_validate_user_signup( $wpdb, $user_name, $user_email );
 		}
 
 		/**
@@ -2509,7 +2494,9 @@ We hope you enjoy your new site. Thanks!
 		 * }
 		 */
 		function wpmu_validate_blog_signup( $blogname, $blog_title, $user = '' ) {
-			return WP_MS_Functions_Functions::wpmu_validate_blog_signup( $blogname, $blog_title, $user );
+			global $wpdb, $domain;
+
+			return WP_MS_Functions_Functions::wpmu_validate_blog_signup( $wpdb, $domain, $blogname, $blog_title, $user );
 		}
 
 		/**
@@ -2527,7 +2514,9 @@ We hope you enjoy your new site. Thanks!
 		 * @param array  $meta       Optional. Signup meta data. By default, contains the requested privacy setting and lang_id.
 		 */
 		function wpmu_signup_blog( $domain, $path, $title, $user, $user_email, $meta = array() ) {
-			return WP_MS_Functions_Functions::wpmu_signup_blog( $domain, $path, $title, $user, $user_email, $meta );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::wpmu_signup_blog( $wpdb, $domain, $path, $title, $user, $user_email, $meta );
 		}
 
 		/**
@@ -2545,7 +2534,9 @@ We hope you enjoy your new site. Thanks!
 		 * @param array  $meta       Optional. Signup meta data. Default empty array.
 		 */
 		function wpmu_signup_user( $user, $user_email, $meta = array() ) {
-			return WP_MS_Functions_Functions::wpmu_signup_user( $user, $user_email, $meta );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::wpmu_signup_user( $wpdb, $user, $user_email, $meta );
 		}
 
 		/**
@@ -2648,7 +2639,9 @@ We hope you enjoy your new site. Thanks!
 			#[\SensitiveParameter]
 			$key
 		) {
-			return WP_MS_Functions_Functions::wpmu_activate_signup( $key );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::wpmu_activate_signup( $wpdb, $key );
 		}
 
 		/**
@@ -2663,7 +2656,9 @@ We hope you enjoy your new site. Thanks!
 		 * @param WP_User  $user     User object.
 		 */
 		function wp_delete_signup_on_user_delete( $id, $reassign, $user ) {
-			return WP_MS_Functions_Functions::wp_delete_signup_on_user_delete( $id, $reassign, $user );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::wp_delete_signup_on_user_delete( $wpdb, $id, $reassign, $user );
 		}
 
 		/**
@@ -2737,7 +2732,7 @@ We hope you enjoy your new site. Thanks!
 		 * @phpstan-param '' $deprecated
 		 */
 		function newblog_notify_siteadmin( $blog_id, $deprecated = '' ) {
-			return WP_MS_Functions_Functions::newblog_notify_siteadmin( $blog_id, $deprecated );
+			return WP_MS_Functions_Functions::newblog_notify_siteadmin( $_SERVER, $blog_id, $deprecated );
 		}
 
 		/**
@@ -2752,7 +2747,7 @@ We hope you enjoy your new site. Thanks!
 		 * @return bool
 		 */
 		function newuser_notify_siteadmin( $user_id ) {
-			return WP_MS_Functions_Functions::newuser_notify_siteadmin( $user_id );
+			return WP_MS_Functions_Functions::newuser_notify_siteadmin( $_SERVER, $user_id );
 		}
 
 		/**
@@ -2860,7 +2855,9 @@ We hope you enjoy your new site. Thanks!
 		 * @return WP_Network The current network.
 		 */
 		function get_current_site() {
-			return WP_MS_Functions_Functions::get_current_site();
+			global $current_site;
+
+			return WP_MS_Functions_Functions::get_current_site( $current_site );
 		}
 
 		/**
@@ -2877,7 +2874,9 @@ We hope you enjoy your new site. Thanks!
 		 * @return array Contains the blog_id, post_id, post_date_gmt, and post_gmt_ts.
 		 */
 		function get_most_recent_post_of_user( $user_id ) {
-			return WP_MS_Functions_Functions::get_most_recent_post_of_user( $user_id );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::get_most_recent_post_of_user( $wpdb, $user_id );
 		}
 
 		/**
@@ -2915,7 +2914,9 @@ We hope you enjoy your new site. Thanks!
 		 * @phpstan-param '' $deprecated
 		 */
 		function update_posts_count( $deprecated = '' ) {
-			return WP_MS_Functions_Functions::update_posts_count( $deprecated );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::update_posts_count( $wpdb, $deprecated );
 		}
 
 		/**
@@ -2930,7 +2931,9 @@ We hope you enjoy your new site. Thanks!
 		 * @param int|array   $user_id User ID, or array of arguments including 'user_id'.
 		 */
 		function wpmu_log_new_registrations( $blog_id, $user_id ) {
-			return WP_MS_Functions_Functions::wpmu_log_new_registrations( $blog_id, $user_id );
+			global $wpdb;
+
+			return WP_MS_Functions_Functions::wpmu_log_new_registrations( $wpdb, $_SERVER, $blog_id, $user_id );
 		}
 
 		/**
@@ -2980,7 +2983,7 @@ We hope you enjoy your new site. Thanks!
 		 * @return array
 		 */
 		function signup_nonce_check( $result ) {
-			return WP_MS_Functions_Functions::signup_nonce_check( $result );
+			return WP_MS_Functions_Functions::signup_nonce_check( $_SERVER, $_POST, $result );
 		}
 
 		/**
@@ -3002,7 +3005,7 @@ We hope you enjoy your new site. Thanks!
 		 * @since MU (3.0.0)
 		 */
 		function maybe_add_existing_user_to_blog() {
-			return WP_MS_Functions_Functions::maybe_add_existing_user_to_blog();
+			return WP_MS_Functions_Functions::maybe_add_existing_user_to_blog( $_SERVER );
 		}
 
 		/**

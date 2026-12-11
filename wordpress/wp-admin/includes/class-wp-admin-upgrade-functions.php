@@ -2822,7 +2822,7 @@ class WP_Admin_Upgrade_Functions {
 		);
 
 		if ( WP_Load_Functions::is_multisite() ) {
-			WP_MS_Functions_Functions::update_posts_count();
+			\update_posts_count();
 		}
 
 		$wpdb->insert(

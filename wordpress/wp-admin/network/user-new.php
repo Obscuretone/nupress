@@ -43,7 +43,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-user' === $_REQUEST['action'] ) {
 
 	$user = WP_Formatting_Functions::wp_unslash( $_POST['user'] );
 
-	$user_details = WP_MS_Functions_Functions::wpmu_validate_user_signup( $user['username'], $user['email'] );
+	$user_details = \wpmu_validate_user_signup( $user['username'], $user['email'] );
 
 	if ( WP_Load_Functions::is_wp_error( $user_details['errors'] ) && $user_details['errors']->has_errors() ) {
 		$add_user_errors = $user_details['errors'];

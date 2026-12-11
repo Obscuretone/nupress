@@ -526,7 +526,7 @@ switch ( $wp_list_table->current_action() ) {
 				continue;
 			}
 
-			WP_MS_Functions_Functions::remove_user_from_blog( $id, $blog_id );
+			\remove_user_from_blog( $id, $blog_id );
 		}
 
 		$redirect = \add_query_arg( array( 'update' => $update ), $redirect );

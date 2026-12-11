@@ -221,7 +221,7 @@ Please click the following link to confirm the invite:
 	} else {
 		// Adding a new user to this site.
 		$new_user_email = WP_Formatting_Functions::wp_unslash( $_REQUEST['email'] );
-		$user_details   = WP_MS_Functions_Functions::wpmu_validate_user_signup( $_REQUEST['user_login'], $new_user_email );
+		$user_details   = \wpmu_validate_user_signup( $_REQUEST['user_login'], $new_user_email );
 
 		if ( WP_Load_Functions::is_wp_error( $user_details['errors'] ) && $user_details['errors']->has_errors() ) {
 			$add_user_errors = $user_details['errors'];
@@ -236,7 +236,7 @@ Please click the following link to confirm the invite:
 
 			WP_Admin_MS_Functions::wp_ensure_editable_role( $_REQUEST['role'] );
 
-			WP_MS_Functions_Functions::wpmu_signup_user(
+			\wpmu_signup_user(
 				$new_user_login,
 				$new_user_email,
 				array(
@@ -247,7 +247,7 @@ Please click the following link to confirm the invite:
 
 			if ( isset( $_POST['noconfirmation'] ) && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
 				$key      = $wpdb->get_var( $wpdb->prepare( "SELECT activation_key FROM {$wpdb->signups} WHERE user_login = %s AND user_email = %s", $new_user_login, $new_user_email ) );
-				$new_user = WP_MS_Functions_Functions::wpmu_activate_signup( $key );
+				$new_user = \wpmu_activate_signup( $key );
 				if ( WP_Load_Functions::is_wp_error( $new_user ) ) {
 					$redirect = \add_query_arg( array( 'update' => 'addnoconfirmation' ), 'user-new.php' );
 				} elseif ( ! \is_user_member_of_blog( $new_user['user_id'] ) ) {
