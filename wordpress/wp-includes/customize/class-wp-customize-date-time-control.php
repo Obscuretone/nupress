@@ -15,6 +15,19 @@
  * @see WP_Customize_Control
  */
 class WP_Customize_Date_Time_Control extends WP_Customize_Control {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_locale' ) );
+	}
+
+	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		parent::__construct( $manager, $id, $args );
+	}
+
 
 	/**
 	 * Customize control type.
@@ -225,7 +238,7 @@ class WP_Customize_Date_Time_Control extends WP_Customize_Control {
 	 * @return array
 	 */
 	public function get_month_choices() {
-		global $wp_locale;
+		$wp_locale =& ( $this->wp_instance_dependencies()['wp_locale'] )( 'wp_locale' );
 		$months = array();
 		for ( $i = 1; $i < 13; $i++ ) {
 			$month_text = $wp_locale->get_month_abbrev( $wp_locale->get_month( $i ) );
