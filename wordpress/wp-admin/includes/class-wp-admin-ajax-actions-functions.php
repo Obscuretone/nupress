@@ -2878,7 +2878,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		$shortcode = WP_Formatting_Functions::wp_unslash( $_POST['shortcode'] );
 
-		preg_match( '/' . WP_Shortcodes_Functions::get_shortcode_regex() . '/s', $shortcode, $matches );
+		preg_match( '/' . \get_shortcode_regex() . '/s', $shortcode, $matches );
 		$atts = WP_Shortcodes_Functions::shortcode_parse_atts( $matches[3] );
 
 		if ( ! empty( $matches[5] ) ) {
@@ -2937,7 +2937,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			);
 		}
 
-		if ( WP_Shortcodes_Functions::has_shortcode( $parsed, 'audio' ) || WP_Shortcodes_Functions::has_shortcode( $parsed, 'video' ) ) {
+		if ( has_shortcode( $parsed, 'audio' ) || has_shortcode( $parsed, 'video' ) ) {
 			$styles     = '';
 			$mce_styles = WP_Media_Functions::wpview_media_sandbox_styles();
 
@@ -2945,7 +2945,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				$styles .= sprintf( '<link rel="stylesheet" href="%s" />', $style );
 			}
 
-			$html = WP_Shortcodes_Functions::do_shortcode( $parsed );
+			$html = \do_shortcode( $parsed );
 
 			global $wp_scripts;
 
@@ -3001,7 +3001,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$shortcode = WP_Formatting_Functions::wp_unslash( $_POST['shortcode'] );
 
 		// Only process previews for media related shortcodes:
-		$found_shortcodes = WP_Shortcodes_Functions::get_shortcode_tags_in_content( $shortcode );
+		$found_shortcodes = get_shortcode_tags_in_content( $shortcode );
 		$media_shortcodes = array(
 			'audio',
 			'embed',
@@ -3029,7 +3029,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Query_Functions::setup_postdata( $post );
 		}
 
-		$parsed = WP_Shortcodes_Functions::do_shortcode( $shortcode );
+		$parsed = \do_shortcode( $shortcode );
 
 		if ( empty( $parsed ) ) {
 			WP_Functions_Functions::wp_send_json_error(

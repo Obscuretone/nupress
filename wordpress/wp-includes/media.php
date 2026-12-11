@@ -873,8 +873,8 @@ function _wp_post_thumbnail_context_filter_remove() {
 	return WP_Media_Functions::_wp_post_thumbnail_context_filter_remove();
 }
 
-WP_Shortcodes_Functions::add_shortcode( 'wp_caption', 'img_caption_shortcode' );
-WP_Shortcodes_Functions::add_shortcode( 'caption', 'img_caption_shortcode' );
+\add_shortcode( 'wp_caption', 'img_caption_shortcode' );
+\add_shortcode( 'caption', 'img_caption_shortcode' );
 
 /**
  * Builds the Caption shortcode output.
@@ -909,7 +909,7 @@ function img_caption_shortcode( $attr, $content = '' ) {
 	return WP_Media_Functions::img_caption_shortcode( $attr, $content );
 }
 
-WP_Shortcodes_Functions::add_shortcode( 'gallery', 'gallery_shortcode' );
+\add_shortcode( 'gallery', 'gallery_shortcode' );
 
 /**
  * Builds the Gallery shortcode output.
@@ -1025,7 +1025,7 @@ function wp_playlist_scripts( $type ) {
 function wp_playlist_shortcode( $attr ) {
 	return WP_Media_Functions::wp_playlist_shortcode( $attr );
 }
-WP_Shortcodes_Functions::add_shortcode( 'playlist', 'wp_playlist_shortcode' );
+\add_shortcode( 'playlist', 'wp_playlist_shortcode' );
 
 /**
  * Provides a No-JS Flash fallback as a last resort for audio / video.
@@ -1088,7 +1088,7 @@ function wp_get_attachment_id3_keys( $attachment, $context = 'display' ) {
 function wp_audio_shortcode( $attr, $content = '' ) {
 	return WP_Media_Functions::wp_audio_shortcode( $attr, $content );
 }
-WP_Shortcodes_Functions::add_shortcode( 'audio', 'wp_audio_shortcode' );
+\add_shortcode( 'audio', 'wp_audio_shortcode' );
 
 /**
  * Returns a filtered list of supported video formats.
@@ -1132,7 +1132,7 @@ function wp_get_video_extensions() {
 function wp_video_shortcode( $attr, $content = '' ) {
 	return WP_Media_Functions::wp_video_shortcode( $attr, $content );
 }
-WP_Shortcodes_Functions::add_shortcode( 'video', 'wp_video_shortcode' );
+\add_shortcode( 'video', 'wp_video_shortcode' );
 
 /**
  * Gets the previous image link that has the same post parent.

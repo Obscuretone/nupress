@@ -35,7 +35,7 @@ class WP_Embed {
 		WP_Plugin_Functions::add_filter( 'widget_block_content', array( $this, 'run_shortcode' ), 8 );
 
 		// Shortcode placeholder for strip_shortcodes().
-		WP_Shortcodes_Functions::add_shortcode( 'embed', '__return_false' );
+		\add_shortcode( 'embed', '__return_false' );
 
 		// Attempts to embed all URLs in a post.
 		WP_Plugin_Functions::add_filter( 'the_content', array( $this, 'autoembed' ), 8 );
@@ -64,12 +64,12 @@ class WP_Embed {
 
 		// Back up current registered shortcodes and clear them all out.
 		$orig_shortcode_tags = $shortcode_tags;
-		WP_Shortcodes_Functions::remove_all_shortcodes();
+		\remove_all_shortcodes();
 
-		WP_Shortcodes_Functions::add_shortcode( 'embed', array( $this, 'shortcode' ) );
+		\add_shortcode( 'embed', array( $this, 'shortcode' ) );
 
 		// Do the shortcode (only the [embed] one is registered).
-		$content = WP_Shortcodes_Functions::do_shortcode( $content, true );
+		$content = \do_shortcode( $content, true );
 
 		// Put the original shortcodes back.
 		$shortcode_tags = $orig_shortcode_tags;

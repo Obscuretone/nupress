@@ -2069,7 +2069,7 @@ class WP_Media_Functions {
 				$describedby,
 				$style,
 				WP_Formatting_Functions::esc_attr( $class ),
-				WP_Shortcodes_Functions::do_shortcode( $content ),
+				\do_shortcode( $content ),
 				sprintf(
 					'<figcaption %sclass="wp-caption-text">%s</figcaption>',
 					$caption_id,
@@ -2082,7 +2082,7 @@ class WP_Media_Functions {
 				$id,
 				$style,
 				WP_Formatting_Functions::esc_attr( $class ),
-				str_replace( '<img ', '<img ' . $describedby, WP_Shortcodes_Functions::do_shortcode( $content ) ),
+				str_replace( '<img ', '<img ' . $describedby, \do_shortcode( $content ) ),
 				sprintf(
 					'<p %sclass="wp-caption-text">%s</p>',
 					$caption_id,
@@ -3553,12 +3553,12 @@ class WP_Media_Functions {
 			return array();
 		}
 
-		if ( ! WP_Shortcodes_Functions::has_shortcode( $post->post_content, 'gallery' ) && ! WP_Blocks_Functions::has_block( 'gallery', $post->post_content ) ) {
+		if ( ! has_shortcode( $post->post_content, 'gallery' ) && ! WP_Blocks_Functions::has_block( 'gallery', $post->post_content ) ) {
 			return array();
 		}
 
 		$galleries = array();
-		if ( preg_match_all( '/' . WP_Shortcodes_Functions::get_shortcode_regex() . '/s', $post->post_content, $matches, PREG_SET_ORDER ) ) {
+		if ( preg_match_all( '/' . \get_shortcode_regex() . '/s', $post->post_content, $matches, PREG_SET_ORDER ) ) {
 			foreach ( $matches as $shortcode ) {
 				if ( 'gallery' === $shortcode[2] ) {
 					$srcs = array();
@@ -3570,7 +3570,7 @@ class WP_Media_Functions {
 						$shortcode[3] .= ' id="' . (int) $post->ID . '"';
 					}
 
-					$gallery = WP_Shortcodes_Functions::do_shortcode_tag( $shortcode );
+					$gallery = \do_shortcode_tag( $shortcode );
 					if ( $html ) {
 						$galleries[] = $gallery;
 					} else {

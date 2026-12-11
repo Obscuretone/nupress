@@ -399,7 +399,7 @@ class WP_Navigation_Block_Renderer {
 				// Expand shortcodes before parsing blocks, matching the order in
 				// `render_block_core_template_part()`.
 				$content       = WP_Formatting_Functions::shortcode_unautop( $block_template->content );
-				$content       = WP_Shortcodes_Functions::do_shortcode( $content );
+				$content       = \do_shortcode( $content );
 				$parsed_blocks = WP_Blocks_Functions::parse_blocks( $content );
 				$blocks        = WP_Blocks_Navigation_Functions::block_core_navigation_filter_out_empty_blocks( $parsed_blocks );
 				// Disable overlay menu for any navigation blocks within the overlay to prevent nested overlays.
@@ -428,7 +428,7 @@ class WP_Navigation_Block_Renderer {
 		// Expand shortcodes before parsing blocks, matching the order in
 		// `render_block_core_template_part()`.
 		$markup = WP_Formatting_Functions::shortcode_unautop( $markup );
-		$markup = WP_Shortcodes_Functions::do_shortcode( $markup );
+		$markup = \do_shortcode( $markup );
 
 		$blocks = WP_Blocks_Functions::parse_blocks( $markup );
 

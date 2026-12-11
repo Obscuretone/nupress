@@ -2857,7 +2857,7 @@ class WP_Formatting_Functions {
 			$post = WP_Post_Functions::get_post( $post );
 			$text = WP_Post_Template_Functions::get_the_content( '', false, $post );
 
-			$text = WP_Shortcodes_Functions::strip_shortcodes( $text );
+			$text = \strip_shortcodes( $text );
 			$text = WP_Blocks_Functions::excerpt_remove_blocks( $text );
 			$text = WP_Blocks_Functions::excerpt_remove_footnotes( $text );
 

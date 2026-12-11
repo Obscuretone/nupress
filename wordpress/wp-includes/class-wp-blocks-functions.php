@@ -1832,7 +1832,7 @@ class WP_Blocks_Functions {
 	/** @see _wp_apply_block_content_filters() */
 	public static function _wp_apply_block_content_filters( $content, $context = '', &$seen_ids = null, $id = null ) {
 		$content = WP_Formatting_Functions::shortcode_unautop( $content );
-		$content = WP_Shortcodes_Functions::do_shortcode( $content );
+		$content = \do_shortcode( $content );
 
 		if ( null !== $seen_ids && null !== $id ) {
 			$seen_ids[ $id ] = true;

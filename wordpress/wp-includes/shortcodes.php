@@ -63,7 +63,9 @@ $shortcode_tags = array();
  * @phpstan-param non-empty-string $tag
  */
 function add_shortcode( $tag, $callback ) {
-	return WP_Shortcodes_Functions::add_shortcode( $tag, $callback );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::add_shortcode( $shortcode_tags, $tag, $callback );
 }
 
 /**
@@ -76,7 +78,9 @@ function add_shortcode( $tag, $callback ) {
  * @param string $tag Shortcode tag to remove hook for.
  */
 function remove_shortcode( $tag ) {
-	return WP_Shortcodes_Functions::remove_shortcode( $tag );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::remove_shortcode( $shortcode_tags, $tag );
 }
 
 /**
@@ -90,7 +94,9 @@ function remove_shortcode( $tag ) {
  * @global array $shortcode_tags
  */
 function remove_all_shortcodes() {
-	return WP_Shortcodes_Functions::remove_all_shortcodes();
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::remove_all_shortcodes( $shortcode_tags );
 }
 
 /**
@@ -106,7 +112,9 @@ function remove_all_shortcodes() {
  * @phpstan-assert-if-true =non-empty-string $tag
  */
 function shortcode_exists( $tag ) {
-	return WP_Shortcodes_Functions::shortcode_exists( $tag );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::shortcode_exists( $shortcode_tags, $tag );
 }
 
 /**
@@ -125,7 +133,9 @@ function shortcode_exists( $tag ) {
  * @phpstan-return ( $tag is '' ? false : ( $content is empty ? false : bool ) )
  */
 function has_shortcode( $content, $tag ) {
-	return WP_Shortcodes_Functions::has_shortcode( $content, $tag );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::has_shortcode( $shortcode_tags, $content, $tag );
 }
 
 /**
@@ -142,7 +152,9 @@ function has_shortcode( $content, $tag ) {
  * @return string[] An array of registered shortcode names found in the content.
  */
 function get_shortcode_tags_in_content( $content ) {
-	return WP_Shortcodes_Functions::get_shortcode_tags_in_content( $content );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::get_shortcode_tags_in_content( $shortcode_tags, $content );
 }
 
 /**
@@ -160,7 +172,9 @@ function get_shortcode_tags_in_content( $content ) {
  * @return string Content with shortcodes filtered out.
  */
 function apply_shortcodes( $content, $ignore_html = false ) {
-	return WP_Shortcodes_Functions::apply_shortcodes( $content, $ignore_html );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::apply_shortcodes( $shortcode_tags, $content, $ignore_html );
 }
 
 /**
@@ -180,7 +194,9 @@ function apply_shortcodes( $content, $ignore_html = false ) {
  * @return string Content with shortcodes filtered out.
  */
 function do_shortcode( $content, $ignore_html = false ) {
-	return WP_Shortcodes_Functions::do_shortcode( $content, $ignore_html );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::do_shortcode( $shortcode_tags, $content, $ignore_html );
 }
 
 /**
@@ -224,7 +240,9 @@ function _filter_do_shortcode_context() {
  * @phpstan-return non-falsy-string
  */
 function get_shortcode_regex( $tagnames = null ) {
-	return WP_Shortcodes_Functions::get_shortcode_regex( $tagnames );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::get_shortcode_regex( $shortcode_tags, $tagnames );
 }
 
 /**
@@ -251,7 +269,9 @@ function get_shortcode_regex( $tagnames = null ) {
  * @return string Shortcode output.
  */
 function do_shortcode_tag( $m ) {
-	return WP_Shortcodes_Functions::do_shortcode_tag( $m );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::do_shortcode_tag( $shortcode_tags, $m );
 }
 
 /**
@@ -270,7 +290,9 @@ function do_shortcode_tag( $m ) {
  * @return string Content with shortcodes filtered out.
  */
 function do_shortcodes_in_html_tags( $content, $ignore_html, $tagnames ) {
-	return WP_Shortcodes_Functions::do_shortcodes_in_html_tags( $content, $ignore_html, $tagnames );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::do_shortcodes_in_html_tags( $shortcode_tags, $content, $ignore_html, $tagnames );
 }
 
 /**
@@ -351,7 +373,9 @@ function shortcode_atts( $pairs, $atts, $shortcode = '' ) {
  * @return string Content without shortcode tags.
  */
 function strip_shortcodes( $content ) {
-	return WP_Shortcodes_Functions::strip_shortcodes( $content );
+	global $shortcode_tags;
+
+	return WP_Shortcodes_Functions::strip_shortcodes( $shortcode_tags, $content );
 }
 
 /**

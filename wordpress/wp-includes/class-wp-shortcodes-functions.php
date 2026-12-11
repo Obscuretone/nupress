@@ -7,33 +7,28 @@
 
 class WP_Shortcodes_Functions {
 	/** @see remove_shortcode() */
-	public static function remove_shortcode( $tag ) {
-		global $shortcode_tags;
-
+	public static function remove_shortcode( &$shortcode_tags, $tag ) {
 		unset( $shortcode_tags[ $tag ] );
 	}
 
 	/** @see remove_all_shortcodes() */
-	public static function remove_all_shortcodes() {
-		global $shortcode_tags;
-
+	public static function remove_all_shortcodes( &$shortcode_tags ) {
 		$shortcode_tags = array();
 	}
 
 	/** @see shortcode_exists() */
-	public static function shortcode_exists( $tag ) {
-		global $shortcode_tags;
+	public static function shortcode_exists( &$shortcode_tags, $tag ) {
 		return array_key_exists( $tag, $shortcode_tags );
 	}
 
 	/** @see has_shortcode() */
-	public static function has_shortcode( $content, $tag ) {
+	public static function has_shortcode( &$shortcode_tags, $content, $tag ) {
 		if ( ! str_contains( $content, '[' ) ) {
 			return false;
 		}
 
-		if ( WP_Shortcodes_Functions::shortcode_exists( $tag ) ) {
-			preg_match_all( '/' . WP_Shortcodes_Functions::get_shortcode_regex() . '/', $content, $matches, PREG_SET_ORDER );
+		if ( self::shortcode_exists( $shortcode_tags, $tag ) ) {
+			preg_match_all( '/' . self::get_shortcode_regex( $shortcode_tags ) . '/', $content, $matches, PREG_SET_ORDER );
 			if ( empty( $matches ) ) {
 				return false;
 			}
@@ -41,7 +36,7 @@ class WP_Shortcodes_Functions {
 			foreach ( $matches as $shortcode ) {
 				if ( $tag === $shortcode[2] ) {
 					return true;
-				} elseif ( ! empty( $shortcode[5] ) && WP_Shortcodes_Functions::has_shortcode( $shortcode[5], $tag ) ) {
+				} elseif ( ! empty( $shortcode[5] ) && self::has_shortcode( $shortcode_tags, $shortcode[5], $tag ) ) {
 					return true;
 				}
 			}
@@ -50,12 +45,12 @@ class WP_Shortcodes_Functions {
 	}
 
 	/** @see get_shortcode_tags_in_content() */
-	public static function get_shortcode_tags_in_content( $content ) {
+	public static function get_shortcode_tags_in_content( &$shortcode_tags, $content ) {
 		if ( ! str_contains( $content, '[' ) ) {
 			return array();
 		}
 
-		preg_match_all( '/' . WP_Shortcodes_Functions::get_shortcode_regex() . '/', $content, $matches, PREG_SET_ORDER );
+		preg_match_all( '/' . self::get_shortcode_regex( $shortcode_tags ) . '/', $content, $matches, PREG_SET_ORDER );
 		if ( empty( $matches ) ) {
 			return array();
 		}
@@ -65,7 +60,7 @@ class WP_Shortcodes_Functions {
 			$tags[] = $shortcode[2];
 
 			if ( ! empty( $shortcode[5] ) ) {
-				$deep_tags = WP_Shortcodes_Functions::get_shortcode_tags_in_content( $shortcode[5] );
+				$deep_tags = self::get_shortcode_tags_in_content( $shortcode_tags, $shortcode[5] );
 				if ( ! empty( $deep_tags ) ) {
 					$tags = array_merge( $tags, $deep_tags );
 				}
@@ -76,14 +71,12 @@ class WP_Shortcodes_Functions {
 	}
 
 	/** @see apply_shortcodes() */
-	public static function apply_shortcodes( $content, $ignore_html = false ) {
-		return WP_Shortcodes_Functions::do_shortcode( $content, $ignore_html );
+	public static function apply_shortcodes( &$shortcode_tags, $content, $ignore_html = false ) {
+		return self::do_shortcode( $shortcode_tags, $content, $ignore_html );
 	}
 
 	/** @see do_shortcode() */
-	public static function do_shortcode( $content, $ignore_html = false ) {
-		global $shortcode_tags;
-
+	public static function do_shortcode( &$shortcode_tags, $content, $ignore_html = false ) {
 		if ( ! str_contains( $content, '[' ) ) {
 			return $content;
 		}
@@ -108,10 +101,13 @@ class WP_Shortcodes_Functions {
 			$filter_added = WP_Plugin_Functions::add_filter( 'wp_get_attachment_image_context', '_filter_do_shortcode_context' );
 		}
 
-		$content = WP_Shortcodes_Functions::do_shortcodes_in_html_tags( $content, $ignore_html, $tagnames );
+		$content = self::do_shortcodes_in_html_tags( $shortcode_tags, $content, $ignore_html, $tagnames );
 
-		$pattern = WP_Shortcodes_Functions::get_shortcode_regex( $tagnames );
-		$content = preg_replace_callback( "/$pattern/", 'do_shortcode_tag', $content );
+		$pattern = WP_Shortcodes_Functions::get_shortcode_regex( $shortcode_tags, $tagnames );
+		$render_shortcode = static function ( $matches ) use ( &$shortcode_tags ) {
+			return self::do_shortcode_tag( $shortcode_tags, $matches );
+		};
+		$content = preg_replace_callback( "/$pattern/", $render_shortcode, $content );
 
 		// Always restore square braces so we don't break things like <!--[if IE ]>.
 		$content = WP_Shortcodes_Functions::unescape_invalid_shortcodes( $content );
@@ -130,9 +126,7 @@ class WP_Shortcodes_Functions {
 	}
 
 	/** @see get_shortcode_regex() */
-	public static function get_shortcode_regex( $tagnames = null ) {
-		global $shortcode_tags;
-
+	public static function get_shortcode_regex( &$shortcode_tags, $tagnames = null ) {
 		if ( empty( $tagnames ) ) {
 			$tagnames = array_keys( $shortcode_tags );
 		}
@@ -176,7 +170,7 @@ class WP_Shortcodes_Functions {
 	}
 
 	/** @see do_shortcodes_in_html_tags() */
-	public static function do_shortcodes_in_html_tags( $content, $ignore_html, $tagnames ) {
+	public static function do_shortcodes_in_html_tags( &$shortcode_tags, $content, $ignore_html, $tagnames ) {
 		// Normalize entities in unfiltered HTML before adding placeholders.
 		$trans   = array(
 			'&#91;' => '&#091;',
@@ -188,8 +182,11 @@ class WP_Shortcodes_Functions {
 			']' => '&#93;',
 		);
 
-		$pattern = WP_Shortcodes_Functions::get_shortcode_regex( $tagnames );
+		$pattern = self::get_shortcode_regex( $shortcode_tags, $tagnames );
 		$textarr = WP_Formatting_Functions::wp_html_split( $content );
+		$render_shortcode = static function ( $matches ) use ( &$shortcode_tags ) {
+			return self::do_shortcode_tag( $shortcode_tags, $matches );
+		};
 
 		foreach ( $textarr as &$element ) {
 			if ( '' === $element || '<' !== $element[0] ) {
@@ -217,7 +214,7 @@ class WP_Shortcodes_Functions {
 			if ( false === $attributes ) {
 				// Some plugins are doing things like [name] <[email]>.
 				if ( 1 === preg_match( '%^<\s*\[\[?[^\[\]]+\]%', $element ) ) {
-					$element = preg_replace_callback( "/$pattern/", 'do_shortcode_tag', $element );
+					$element = preg_replace_callback( "/$pattern/", $render_shortcode, $element );
 				}
 
 				// Looks like we found some unexpected unfiltered HTML. Skipping it for confidence.
@@ -248,14 +245,14 @@ class WP_Shortcodes_Functions {
 					 * was written by an administrator, so we should avoid changing the output
 					 * and we do not need to run KSES here.
 					 */
-					$attr = preg_replace_callback( "/$pattern/", 'do_shortcode_tag', $attr );
+					$attr = preg_replace_callback( "/$pattern/", $render_shortcode, $attr );
 				} else {
 					/*
 					 * $attr like 'name = "[shortcode]"' or "name = '[shortcode]'".
 					 * We do not know if $content was unfiltered. Assume KSES ran before shortcodes.
 					 */
 					$count    = 0;
-					$new_attr = preg_replace_callback( "/$pattern/", 'do_shortcode_tag', $attr, -1, $count );
+					$new_attr = preg_replace_callback( "/$pattern/", $render_shortcode, $attr, -1, $count );
 					if ( $count > 0 ) {
 						// Sanitize the shortcode output using KSES.
 						$new_attr = WP_Kses_Functions::wp_kses_one_attr( $new_attr, $elname );
@@ -329,9 +326,7 @@ class WP_Shortcodes_Functions {
 	}
 
 	/** @see strip_shortcodes() */
-	public static function strip_shortcodes( $content ) {
-		global $shortcode_tags;
-
+	public static function strip_shortcodes( &$shortcode_tags, $content ) {
 		if ( ! str_contains( $content, '[' ) ) {
 			return $content;
 		}
@@ -361,9 +356,9 @@ class WP_Shortcodes_Functions {
 			return $content;
 		}
 
-		$content = WP_Shortcodes_Functions::do_shortcodes_in_html_tags( $content, true, $tagnames );
+		$content = self::do_shortcodes_in_html_tags( $shortcode_tags, $content, true, $tagnames );
 
-		$pattern = WP_Shortcodes_Functions::get_shortcode_regex( $tagnames );
+		$pattern = WP_Shortcodes_Functions::get_shortcode_regex( $shortcode_tags, $tagnames );
 		$content = preg_replace_callback( "/$pattern/", 'strip_shortcode_tag', $content );
 
 		// Always restore square braces so we don't break things like <!--[if IE ]>.
@@ -383,9 +378,7 @@ class WP_Shortcodes_Functions {
 	}
 
 	/** @see add_shortcode() */
-	public static function add_shortcode( $tag, $callback ) {
-		global $shortcode_tags;
-
+	public static function add_shortcode( &$shortcode_tags, $tag, $callback ) {
 		if ( '' === trim( $tag ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				'add_shortcode',
@@ -413,9 +406,7 @@ class WP_Shortcodes_Functions {
 	}
 
 	/** @see do_shortcode_tag() */
-	public static function do_shortcode_tag( $m ) {
-		global $shortcode_tags;
-
+	public static function do_shortcode_tag( &$shortcode_tags, $m ) {
 		// Allow [[foo]] syntax for escaping a tag.
 		if ( '[' === $m[1] && ']' === $m[6] ) {
 			return substr( $m[0], 1, -1 );

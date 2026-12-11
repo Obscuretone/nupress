@@ -131,7 +131,7 @@ class WP_Block_Template_Functions {
 		$content = $wp_embed->run_shortcode( $_wp_current_template_content );
 		$content = $wp_embed->autoembed( $content );
 		$content = WP_Formatting_Functions::shortcode_unautop( $content );
-		$content = WP_Shortcodes_Functions::do_shortcode( $content );
+		$content = \do_shortcode( $content );
 
 		/*
 		 * Most block themes omit the `core/query` and `core/post-template` blocks in their singular content templates.
