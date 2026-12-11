@@ -17,6 +17,17 @@
  */
 #[AllowDynamicProperties]
 class WP_Dependencies {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_version' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 	/**
 	 * An array of all registered dependencies keyed by handle.
 	 *
@@ -544,7 +555,7 @@ class WP_Dependencies {
 	 * @phpstan-return non-falsy-string
 	 */
 	public function get_etag( $load ) {
-		global $wp_version;
+		$wp_version =& ( $this->wp_instance_dependencies()['wp_version'] )( 'wp_version' );
 
 		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 
