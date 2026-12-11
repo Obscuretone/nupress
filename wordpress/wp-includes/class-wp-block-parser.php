@@ -5,18 +5,20 @@
  * @package WordPress
  */
 
-require_once __DIR__ . '/block-parser/class-wp-block-parser.php';
+require_once __DIR__ . '/autoload.php';
+
+class_exists( 'WP_Block_Parser' );
 
 /**
  * WP_Block_Parser_Block class.
  *
  * Required for backward compatibility in WordPress Core.
  */
-require_once __DIR__ . '/class-wp-block-parser-block.php';
+class_exists( 'WP_Block_Parser_Block' );
 
 /**
  * WP_Block_Parser_Frame class.
  *
  * Required for backward compatibility in WordPress Core.
  */
-require_once __DIR__ . '/class-wp-block-parser-frame.php';
+class_exists( 'WP_Block_Parser_Frame' );

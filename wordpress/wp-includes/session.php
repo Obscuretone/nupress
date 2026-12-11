@@ -6,7 +6,9 @@
  * @deprecated 4.7.0
  */
 
+require_once __DIR__ . '/autoload.php';
+
 _deprecated_file( basename( __FILE__ ), '4.7.0' );
 
-require_once ABSPATH . WPINC . '/class-wp-session-tokens.php';
-require_once ABSPATH . WPINC . '/class-wp-user-meta-session-tokens.php';
+class_exists( 'WP_Session_Tokens' );
+class_exists( 'WP_User_Meta_Session_Tokens' );

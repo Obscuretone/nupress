@@ -7,7 +7,9 @@
  * @since 3.0.0
  */
 
-require_once __DIR__ . '/importer/class-wp-importer.php';
+require_once dirname( __DIR__, 2 ) . '/wp-includes/autoload.php';
+
+class_exists( 'WP_Importer' );
 
 /**
  * Returns value of command line params.

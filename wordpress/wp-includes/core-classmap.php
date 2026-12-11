@@ -286,6 +286,8 @@ return array(
 	'wp_post_thumbnail_template_functions' => 'wp-includes/class-wp-post-thumbnail-template-functions.php',
 	'wp_post_type' => 'wp-includes/class-wp-post-type.php',
 	'wp_posts_list_table' => 'wp-admin/includes/class-wp-posts-list-table.php',
+	'wp_privacy_data_export_requests_list_table' => 'wp-admin/includes/class-wp-privacy-data-export-requests-list-table.php',
+	'wp_privacy_data_removal_requests_list_table' => 'wp-admin/includes/class-wp-privacy-data-removal-requests-list-table.php',
 	'wp_privacy_policy_content' => 'wp-admin/includes/class-wp-privacy-policy-content.php',
 	'wp_privacy_requests_table' => 'wp-admin/includes/class-wp-privacy-requests-table.php',
 	'wp_query' => 'wp-includes/class-wp-query.php',

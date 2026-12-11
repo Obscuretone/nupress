@@ -7,7 +7,9 @@
  * @since 5.6.0
  */
 
-require_once __DIR__ . '/block-supports/class-wp-block-supports.php';
+require_once __DIR__ . '/autoload.php';
+
+class_exists( 'WP_Block_Supports' );
 
 /**
  * Generates a string of attributes by applying to the current block being

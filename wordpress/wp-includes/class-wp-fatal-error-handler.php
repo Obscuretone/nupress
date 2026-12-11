@@ -181,7 +181,7 @@ class WP_Fatal_Error_Handler {
 		}
 
 		if ( ! class_exists( 'WP_Error' ) ) {
-			require_once ABSPATH . WPINC . '/class-wp-error.php';
+			class_exists( 'WP_Error' );
 		}
 
 		if ( true === $handled && wp_is_recovery_mode() ) {

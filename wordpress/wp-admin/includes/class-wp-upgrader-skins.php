@@ -11,34 +11,34 @@
 _deprecated_file( basename( __FILE__ ), '4.7.0', 'class-wp-upgrader.php' );
 
 /** WP_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader-skin.php';
+class_exists( 'WP_Upgrader_Skin' );
 
 /** Plugin_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-plugin-upgrader-skin.php';
+class_exists( 'Plugin_Upgrader_Skin' );
 
 /** Theme_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-theme-upgrader-skin.php';
+class_exists( 'Theme_Upgrader_Skin' );
 
 /** Bulk_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-bulk-upgrader-skin.php';
+class_exists( 'Bulk_Upgrader_Skin' );
 
 /** Bulk_Plugin_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-bulk-plugin-upgrader-skin.php';
+class_exists( 'Bulk_Plugin_Upgrader_Skin' );
 
 /** Bulk_Theme_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-bulk-theme-upgrader-skin.php';
+class_exists( 'Bulk_Theme_Upgrader_Skin' );
 
 /** Plugin_Installer_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-plugin-installer-skin.php';
+class_exists( 'Plugin_Installer_Skin' );
 
 /** Theme_Installer_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-theme-installer-skin.php';
+class_exists( 'Theme_Installer_Skin' );
 
 /** Language_Pack_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-language-pack-upgrader-skin.php';
+class_exists( 'Language_Pack_Upgrader_Skin' );
 
 /** Automatic_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-automatic-upgrader-skin.php';
+class_exists( 'Automatic_Upgrader_Skin' );
 
 /** WP_Ajax_Upgrader_Skin class */
-require_once ABSPATH . 'wp-admin/includes/class-wp-ajax-upgrader-skin.php';
+class_exists( 'WP_Ajax_Upgrader_Skin' );
