@@ -22,21 +22,7 @@
  * @return string The content of the block being rendered.
  */
 function block_core_heading_render( $attributes, $content ) {
-	if ( ! $content ) {
-		return $content;
-	}
-
-	$p = new WP_HTML_Tag_Processor( $content );
-
-	$header_tags = array( 'H1', 'H2', 'H3', 'H4', 'H5', 'H6' );
-	while ( $p->next_tag() ) {
-		if ( in_array( $p->get_tag(), $header_tags, true ) ) {
-			$p->add_class( 'wp-block-heading' );
-			break;
-		}
-	}
-
-	return $p->get_updated_html();
+	return WP_Blocks_Heading_Functions::block_core_heading_render( $attributes, $content );
 }
 
 /**
@@ -45,12 +31,7 @@ function block_core_heading_render( $attributes, $content ) {
  * @since 6.2.0
  */
 function register_block_core_heading() {
-	register_block_type_from_metadata(
-		__DIR__ . '/heading',
-		array(
-			'render_callback' => 'block_core_heading_render',
-		)
-	);
+	return WP_Blocks_Heading_Functions::register_block_core_heading();
 }
 
 add_action( 'init', 'register_block_core_heading' );

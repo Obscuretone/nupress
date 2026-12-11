@@ -169,9 +169,6 @@ add_action( 'init', 'register_core_block_types_from_metadata' );
  * @since 6.7.0
  */
 function wp_register_core_block_metadata_collection() {
-	wp_register_block_metadata_collection(
-		BLOCKS_PATH,
-		BLOCKS_PATH . 'blocks-json.php'
-	);
+	return WP_Blocks_Index_Functions::wp_register_core_block_metadata_collection();
 }
 add_action( 'init', 'wp_register_core_block_metadata_collection', 9 );

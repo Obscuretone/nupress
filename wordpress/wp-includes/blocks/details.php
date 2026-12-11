@@ -18,20 +18,7 @@
  * @return string Modified HTML with fetchpriority="low" on all IMG tags when the showContent attribute is false.
  */
 function block_core_details_set_img_fetchpriority_low( $block_content, array $block ): string {
-	if ( ! is_string( $block_content ) ) {
-		return '';
-	}
-
-	// If the Details block is open by default, short-circuit to let core add fetchpriority=high if appropriate.
-	if ( $block['attrs']['showContent'] ?? false ) {
-		return $block_content;
-	}
-
-	$tags = new WP_HTML_Tag_Processor( $block_content );
-	while ( $tags->next_tag( 'IMG' ) ) {
-		$tags->set_attribute( 'fetchpriority', 'low' );
-	}
-	return $tags->get_updated_html();
+	return WP_Blocks_Details_Functions::block_core_details_set_img_fetchpriority_low( $block_content, $block );
 }
 
 add_filter( 'render_block_core/details', 'block_core_details_set_img_fetchpriority_low', 10, 2 );
@@ -42,6 +29,6 @@ add_filter( 'render_block_core/details', 'block_core_details_set_img_fetchpriori
  * @since 7.0.0
  */
 function register_block_core_details() {
-	register_block_type_from_metadata( __DIR__ . '/details' );
+	return WP_Blocks_Details_Functions::register_block_core_details();
 }
 add_action( 'init', 'register_block_core_details' );

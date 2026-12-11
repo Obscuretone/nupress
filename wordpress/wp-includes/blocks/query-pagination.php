@@ -16,23 +16,7 @@
  * @return string Returns the wrapper for the Query pagination.
  */
 function render_block_core_query_pagination( $attributes, $content ) {
-	if ( empty( trim( $content ) ) ) {
-		return '';
-	}
-
-	$classes            = ( isset( $attributes['style']['elements']['link']['color']['text'] ) ) ? 'has-link-color' : '';
-	$wrapper_attributes = get_block_wrapper_attributes(
-		array(
-			'aria-label' => __( 'Pagination' ),
-			'class'      => $classes,
-		)
-	);
-
-	return sprintf(
-		'<nav %1$s>%2$s</nav>',
-		$wrapper_attributes,
-		$content
-	);
+	return WP_Blocks_Query_Pagination_Functions::render_block_core_query_pagination( $attributes, $content );
 }
 
 /**
@@ -41,11 +25,6 @@ function render_block_core_query_pagination( $attributes, $content ) {
  * @since 5.8.0
  */
 function register_block_core_query_pagination() {
-	register_block_type_from_metadata(
-		__DIR__ . '/query-pagination',
-		array(
-			'render_callback' => 'render_block_core_query_pagination',
-		)
-	);
+	return WP_Blocks_Query_Pagination_Functions::register_block_core_query_pagination();
 }
 add_action( 'init', 'register_block_core_query_pagination' );

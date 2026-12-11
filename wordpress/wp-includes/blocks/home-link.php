@@ -15,48 +15,7 @@
  * @return array Colors CSS classes and inline styles.
  */
 function block_core_home_link_build_css_colors( $context ) {
-	$colors = array(
-		'css_classes'   => array(),
-		'inline_styles' => '',
-	);
-
-	// Text color.
-	$has_named_text_color  = array_key_exists( 'textColor', $context );
-	$has_custom_text_color = isset( $context['style']['color']['text'] );
-
-	// If has text color.
-	if ( $has_custom_text_color || $has_named_text_color ) {
-		// Add has-text-color class.
-		$colors['css_classes'][] = 'has-text-color';
-	}
-
-	if ( $has_named_text_color ) {
-		// Add the color class.
-		$colors['css_classes'][] = sprintf( 'has-%s-color', $context['textColor'] );
-	} elseif ( $has_custom_text_color ) {
-		// Add the custom color inline style.
-		$colors['inline_styles'] .= sprintf( 'color: %s;', $context['style']['color']['text'] );
-	}
-
-	// Background color.
-	$has_named_background_color  = array_key_exists( 'backgroundColor', $context );
-	$has_custom_background_color = isset( $context['style']['color']['background'] );
-
-	// If has background color.
-	if ( $has_custom_background_color || $has_named_background_color ) {
-		// Add has-background class.
-		$colors['css_classes'][] = 'has-background';
-	}
-
-	if ( $has_named_background_color ) {
-		// Add the background-color class.
-		$colors['css_classes'][] = sprintf( 'has-%s-background-color', $context['backgroundColor'] );
-	} elseif ( $has_custom_background_color ) {
-		// Add the custom background-color inline style.
-		$colors['inline_styles'] .= sprintf( 'background-color: %s;', $context['style']['color']['background'] );
-	}
-
-	return $colors;
+	return WP_Blocks_Home_Link_Functions::block_core_home_link_build_css_colors( $context );
 }
 
 /**
@@ -68,29 +27,7 @@ function block_core_home_link_build_css_colors( $context ) {
  * @return string The li wrapper attributes.
  */
 function block_core_home_link_build_li_wrapper_attributes( $context ) {
-	$colors  = block_core_home_link_build_css_colors( $context );
-	$classes = array_merge(
-		$colors['css_classes']
-	);
-
-	$style_attribute = $colors['inline_styles'];
-	$classes[]       = 'wp-block-navigation-item';
-
-	if ( is_front_page() ) {
-		$classes[] = 'current-menu-item';
-	} elseif ( is_home() && ( (int) get_option( 'page_for_posts' ) !== get_queried_object_id() ) ) {
-		// Edge case where the Reading settings has a posts page set but not a static homepage.
-		$classes[] = 'current-menu-item';
-	}
-
-	$wrapper_attributes = get_block_wrapper_attributes(
-		array(
-			'class' => implode( ' ', $classes ),
-			'style' => $style_attribute,
-		)
-	);
-
-	return $wrapper_attributes;
+	return WP_Blocks_Home_Link_Functions::block_core_home_link_build_li_wrapper_attributes( $context );
 }
 
 /**
@@ -105,37 +42,7 @@ function block_core_home_link_build_li_wrapper_attributes( $context ) {
  * @return string Returns the post content with the home url added.
  */
 function render_block_core_home_link( $attributes, $content, $block ) {
-	if ( empty( $attributes['label'] ) ) {
-		$attributes['label'] = __( 'Home' );
-	}
-	$aria_current = '';
-
-	if ( is_front_page() ) {
-		$aria_current = ' aria-current="page"';
-	} elseif ( is_home() && ( (int) get_option( 'page_for_posts' ) !== get_queried_object_id() ) ) {
-		// Edge case where the Reading settings has a posts page set but not a static homepage.
-		$aria_current = ' aria-current="page"';
-	}
-
-	$target = '';
-	if ( isset( $attributes['opensInNewTab'] ) && true === $attributes['opensInNewTab'] ) {
-		$target = ' target="_blank"';
-	}
-
-	$description = '';
-	if ( ! empty( $attributes['description'] ) ) {
-		$description = '<span class="wp-block-navigation-item__description">' . wp_kses_post( $attributes['description'] ) . '</span>';
-	}
-
-	return sprintf(
-		'<li %1$s><a class="wp-block-home-link__content wp-block-navigation-item__content" href="%2$s" rel="home" %3$s%4$s>%5$s%6$s</a></li>',
-		block_core_home_link_build_li_wrapper_attributes( $block->context ),
-		esc_url( home_url() ),
-		$target,
-		$aria_current,
-		wp_kses_post( $attributes['label'] ),
-		$description
-	);
+	return WP_Blocks_Home_Link_Functions::render_block_core_home_link( $attributes, $content, $block );
 }
 
 /**
@@ -147,11 +54,6 @@ function render_block_core_home_link( $attributes, $content, $block ) {
  * @throws WP_Error An WP_Error exception parsing the block definition.
  */
 function register_block_core_home_link() {
-	register_block_type_from_metadata(
-		__DIR__ . '/home-link',
-		array(
-			'render_callback' => 'render_block_core_home_link',
-		)
-	);
+	return WP_Blocks_Home_Link_Functions::register_block_core_home_link();
 }
 add_action( 'init', 'register_block_core_home_link' );
