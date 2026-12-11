@@ -15,13 +15,22 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'post' ) );
+	}
+
 
 	/**
 	 * Constructs the controller.
 	 *
 	 * @since 5.0.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'block-renderer';
 	}
@@ -109,7 +118,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
 	 */
 	public function get_item_permissions_check( $request ) {
-		global $post;
+		$post =& ( $this->wp_instance_dependencies()['post'] )( 'post' );
 
 		$post_id = isset( $request['post_id'] ) ? (int) $request['post_id'] : 0;
 
@@ -151,7 +160,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		global $post;
+		$post =& ( $this->wp_instance_dependencies()['post'] )( 'post' );
 
 		$post_id = isset( $request['post_id'] ) ? (int) $request['post_id'] : 0;
 
