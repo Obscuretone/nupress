@@ -19,7 +19,9 @@
  * @return string Returns the next posts link for the query pagination.
  */
 function render_block_core_query_pagination_next( $attributes, $content, $block ) {
-	return WP_Blocks_Query_Pagination_Next_Functions::render_block_core_query_pagination_next( $attributes, $content, $block );
+	global $wp_query;
+
+	return WP_Blocks_Query_Pagination_Next_Functions::render_block_core_query_pagination_next( $wp_query, $_GET, $attributes, $content, $block );
 }
 
 /**
