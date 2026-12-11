@@ -204,7 +204,7 @@ if ( $action ) {
 			} // End if verify-delete.
 
 			foreach ( $themes as $theme ) {
-				$delete_result = WP_Admin_Theme_Functions::delete_theme(
+				$delete_result = \delete_theme(
 					$theme,
 					WP_Formatting_Functions::esc_url(
 						WP_Functions_Functions::add_query_arg(

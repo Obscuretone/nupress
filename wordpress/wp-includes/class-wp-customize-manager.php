@@ -5862,7 +5862,7 @@ final class WP_Customize_Manager {
 
 			// Load all installed themes from wp_prepare_themes_for_js().
 			$themes = array( 'themes' => array() );
-			foreach ( WP_Admin_Theme_Functions::wp_prepare_themes_for_js() as $theme ) {
+			foreach ( \wp_prepare_themes_for_js() as $theme ) {
 				$theme['type']      = 'installed';
 				$theme['active']    = ( isset( $_POST['customized_theme'] ) && $_POST['customized_theme'] === $theme['id'] );
 				$themes['themes'][] = $theme;

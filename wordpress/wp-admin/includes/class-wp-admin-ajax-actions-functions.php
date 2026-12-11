@@ -4933,7 +4933,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		WP_Admin_Theme_Functions::register_legacy_functions();
 
-		$result = WP_Admin_Theme_Functions::delete_theme( $stylesheet );
+		$result = \delete_theme( $stylesheet );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			$status['errorMessage'] = $result->get_error_message();

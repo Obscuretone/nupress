@@ -206,7 +206,7 @@ class WP_Admin_Theme_Functions {
 	}
 
 	/** @see wp_prepare_themes_for_js() */
-	public static function wp_prepare_themes_for_js( $themes = null ) {
+	public static function wp_prepare_themes_for_js( &$request_server, $themes = null ) {
 		$current_theme = WP_Theme_Functions::get_stylesheet();
 
 		/**
@@ -283,7 +283,7 @@ class WP_Admin_Theme_Functions {
 			if ( null !== $customize_action ) {
 				$customize_action = WP_Functions_Functions::add_query_arg(
 					array(
-						'return' => urlencode( WP_Formatting_Functions::sanitize_url( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) ),
+						'return' => urlencode( WP_Formatting_Functions::sanitize_url( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $request_server['REQUEST_URI'] ) ) ) ),
 					),
 					$customize_action
 				);
@@ -377,8 +377,8 @@ class WP_Admin_Theme_Functions {
 	}
 
 	/** @see is_theme_paused() */
-	public static function is_theme_paused( $theme ) {
-		if ( ! isset( $GLOBALS['_paused_themes'] ) ) {
+	public static function is_theme_paused( &$wp_dependency__paused_themes, $theme ) {
+		if ( ! isset( $wp_dependency__paused_themes ) ) {
 			return false;
 		}
 
@@ -386,25 +386,25 @@ class WP_Admin_Theme_Functions {
 			return false;
 		}
 
-		return array_key_exists( $theme, $GLOBALS['_paused_themes'] );
+		return array_key_exists( $theme, $wp_dependency__paused_themes );
 	}
 
 	/** @see wp_get_theme_error() */
-	public static function wp_get_theme_error( $theme ) {
-		if ( ! isset( $GLOBALS['_paused_themes'] ) ) {
+	public static function wp_get_theme_error( &$wp_dependency__paused_themes, $theme ) {
+		if ( ! isset( $wp_dependency__paused_themes ) ) {
 			return false;
 		}
 
-		if ( ! array_key_exists( $theme, $GLOBALS['_paused_themes'] ) ) {
+		if ( ! array_key_exists( $theme, $wp_dependency__paused_themes ) ) {
 			return false;
 		}
 
-		return $GLOBALS['_paused_themes'][ $theme ];
+		return $wp_dependency__paused_themes[ $theme ];
 	}
 
 	/** @see paused_themes_notice() */
-	public static function paused_themes_notice() {
-		if ( 'themes.php' === $GLOBALS['pagenow'] ) {
+	public static function paused_themes_notice( &$wp_dependency_pagenow, &$wp_dependency__paused_themes ) {
+		if ( 'themes.php' === $wp_dependency_pagenow ) {
 			return;
 		}
 
@@ -412,7 +412,7 @@ class WP_Admin_Theme_Functions {
 			return;
 		}
 
-		if ( ! isset( $GLOBALS['_paused_themes'] ) || empty( $GLOBALS['_paused_themes'] ) ) {
+		if ( ! isset( $wp_dependency__paused_themes ) || empty( $wp_dependency__paused_themes ) ) {
 			return;
 		}
 
@@ -850,9 +850,7 @@ class WP_Admin_Theme_Functions {
 	}
 
 	/** @see delete_theme() */
-	public static function delete_theme( $stylesheet, $redirect = '' ) {
-		global $wp_filesystem;
-
+	public static function delete_theme( &$wp_filesystem, $stylesheet, $redirect = '' ) {
 		if ( empty( $stylesheet ) ) {
 			return false;
 		}
@@ -970,9 +968,7 @@ class WP_Admin_Theme_Functions {
 	}
 
 	/** @see resume_theme() */
-	public static function resume_theme( $theme, $redirect = '' ) {
-		global $wp_stylesheet_path, $wp_template_path;
-
+	public static function resume_theme( &$wp_stylesheet_path, &$wp_template_path, $theme, $redirect = '' ) {
 		list( $extension ) = explode( '/', $theme );
 
 		/*
@@ -1041,7 +1037,9 @@ class WP_Admin_Theme_Functions {
 		 *                            Null if filesystem credentials are required to proceed.
 		 */
 		function delete_theme( $stylesheet, $redirect = '' ) {
-			return WP_Admin_Theme_Functions::delete_theme( $stylesheet, $redirect );
+			global $wp_filesystem;
+
+			return WP_Admin_Theme_Functions::delete_theme( $wp_filesystem, $stylesheet, $redirect );
 		}
 
 		/**
@@ -1236,7 +1234,7 @@ class WP_Admin_Theme_Functions {
 		 * @return array An associative array of theme data, sorted by name.
 		 */
 		function wp_prepare_themes_for_js( $themes = null ) {
-			return WP_Admin_Theme_Functions::wp_prepare_themes_for_js( $themes );
+			return WP_Admin_Theme_Functions::wp_prepare_themes_for_js( $_SERVER, $themes );
 		}
 
 		/**
@@ -1264,7 +1262,9 @@ class WP_Admin_Theme_Functions {
 		 * @return bool True, if in the list of paused themes. False, not in the list.
 		 */
 		function is_theme_paused( $theme ) {
-			return WP_Admin_Theme_Functions::is_theme_paused( $theme );
+			global $_paused_themes;
+
+			return WP_Admin_Theme_Functions::is_theme_paused( $_paused_themes, $theme );
 		}
 
 		/**
@@ -1280,7 +1280,9 @@ class WP_Admin_Theme_Functions {
 		 *                     `error_get_last()`, or false if none was recorded.
 		 */
 		function wp_get_theme_error( $theme ) {
-			return WP_Admin_Theme_Functions::wp_get_theme_error( $theme );
+			global $_paused_themes;
+
+			return WP_Admin_Theme_Functions::wp_get_theme_error( $_paused_themes, $theme );
 		}
 
 		/**
@@ -1304,7 +1306,9 @@ class WP_Admin_Theme_Functions {
 		 *                       `WP_Error` on failure.
 		 */
 		function resume_theme( $theme, $redirect = '' ) {
-			return WP_Admin_Theme_Functions::resume_theme( $theme, $redirect );
+			global $wp_stylesheet_path, $wp_template_path;
+
+			return WP_Admin_Theme_Functions::resume_theme( $wp_stylesheet_path, $wp_template_path, $theme, $redirect );
 		}
 
 		/**
@@ -1316,7 +1320,9 @@ class WP_Admin_Theme_Functions {
 		 * @global WP_Paused_Extensions_Storage $_paused_themes
 		 */
 		function paused_themes_notice() {
-			return WP_Admin_Theme_Functions::paused_themes_notice();
+			global $pagenow, $_paused_themes;
+
+			return WP_Admin_Theme_Functions::paused_themes_notice( $pagenow, $_paused_themes );
 		}
 	}
 }
