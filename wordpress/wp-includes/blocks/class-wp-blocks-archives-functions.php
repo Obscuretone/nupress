@@ -32,7 +32,7 @@ class WP_Blocks_Archives_Functions {
 
 			$dropdown_args['echo'] = 0;
 
-			$archives = WP_General_Template_Functions::wp_get_archives( $dropdown_args );
+			$archives = \wp_get_archives( $dropdown_args );
 
 			$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => $class ) );
 
@@ -81,7 +81,7 @@ class WP_Blocks_Archives_Functions {
 
 		$archives_args['echo'] = 0;
 
-		$archives = WP_General_Template_Functions::wp_get_archives( $archives_args );
+		$archives = \wp_get_archives( $archives_args );
 
 		$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => $class ) );
 

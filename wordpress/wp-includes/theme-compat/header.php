@@ -21,7 +21,7 @@ WP_Functions_Functions::_deprecated_file(
 <link rel="profile" href="https://gmpg.org/xfn/11" />
 <meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php WP_General_Template_Functions::bloginfo( 'charset' ); ?>" />
 
-<title><?php echo WP_General_Template_Functions::wp_get_document_title(); ?></title>
+<title><?php echo \wp_get_document_title(); ?></title>
 
 <link rel="stylesheet" href="<?php WP_General_Template_Functions::bloginfo( 'stylesheet_url' ); ?>" media="screen" />
 <link rel="pingback" href="<?php WP_General_Template_Functions::bloginfo( 'pingback_url' ); ?>" />

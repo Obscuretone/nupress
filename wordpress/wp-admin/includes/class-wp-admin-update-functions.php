@@ -112,7 +112,7 @@ class WP_Admin_Update_Functions {
 	public static function core_update_footer( $msg = '' ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 			/* translators: %s: WordPress version. */
-			return sprintf( __( 'Version %s' ), WP_General_Template_Functions::get_bloginfo( 'version', 'display' ) );
+			return sprintf( __( 'Version %s' ), \get_bloginfo( 'version', 'display' ) );
 		}
 
 		$cur = WP_Admin_Update_Functions::get_preferred_from_update_core();
@@ -135,7 +135,7 @@ class WP_Admin_Update_Functions {
 			return sprintf(
 				/* translators: 1: WordPress version number, 2: URL to WordPress Updates screen. */
 				__( 'You are using a development version (%1$s). Cool! Please <a href="%2$s">stay updated</a>.' ),
-				WP_General_Template_Functions::get_bloginfo( 'version', 'display' ),
+				\get_bloginfo( 'version', 'display' ),
 				WP_Link_Template_Functions::network_admin_url( 'update-core.php' )
 			);
 		}
@@ -152,7 +152,7 @@ class WP_Admin_Update_Functions {
 			case 'latest':
 			default:
 				/* translators: %s: WordPress version. */
-				return sprintf( __( 'Version %s' ), WP_General_Template_Functions::get_bloginfo( 'version', 'display' ) );
+				return sprintf( __( 'Version %s' ), \get_bloginfo( 'version', 'display' ) );
 		}
 	}
 
@@ -230,7 +230,7 @@ class WP_Admin_Update_Functions {
 		 */
 		$content = apply_filters( 'update_right_now_text', $content );
 
-		$msg = sprintf( '<span id="wp-version">' . $content . '</span>', WP_General_Template_Functions::get_bloginfo( 'version', 'display' ), $theme_name );
+		$msg = sprintf( '<span id="wp-version">' . $content . '</span>', \get_bloginfo( 'version', 'display' ), $theme_name );
 
 		if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 			$cur = WP_Admin_Update_Functions::get_preferred_from_update_core();

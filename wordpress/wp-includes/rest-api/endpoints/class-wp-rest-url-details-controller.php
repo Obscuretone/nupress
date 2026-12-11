@@ -232,7 +232,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 		 * we are able to work around this issue.
 		 * Example UA string: `WP-URLDetails/5.9-alpha-51389 (+http://localhost:8888)`.
 		*/
-		$modified_user_agent = 'WP-URLDetails/' . WP_General_Template_Functions::get_bloginfo( 'version' ) . ' (+' . WP_General_Template_Functions::get_bloginfo( 'url' ) . ')';
+		$modified_user_agent = 'WP-URLDetails/' . \get_bloginfo( 'version' ) . ' (+' . \get_bloginfo( 'url' ) . ')';
 
 		$args = array(
 			'limit_response_size' => 150 * KB_IN_BYTES,
@@ -425,7 +425,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 	 * @return string The prepared metadata.
 	 */
 	private function prepare_metadata_for_output( $metadata ) {
-		$metadata = html_entity_decode( $metadata, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$metadata = html_entity_decode( $metadata, ENT_QUOTES, \get_bloginfo( 'charset' ) );
 		$metadata = WP_Formatting_Functions::wp_strip_all_tags( $metadata );
 		return $metadata;
 	}

@@ -678,11 +678,11 @@ All at ###SITENAME###
 					),
 					array(
 						'name'  => _x( 'For site', 'website name' ),
-						'value' => WP_General_Template_Functions::get_bloginfo( 'name' ),
+						'value' => \get_bloginfo( 'name' ),
 					),
 					array(
 						'name'  => _x( 'At URL', 'website URL' ),
-						'value' => WP_General_Template_Functions::get_bloginfo( 'url' ),
+						'value' => \get_bloginfo( 'url' ),
 					),
 					array(
 						'name'  => _x( 'On', 'date/time' ),

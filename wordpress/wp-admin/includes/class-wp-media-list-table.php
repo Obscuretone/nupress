@@ -946,7 +946,7 @@ class WP_Media_List_Table extends WP_List_Table {
 	 */
 	protected function get_primary_column_aria_label( $post ) {
 		// The title may contain HTML. The printed aria-label uses esc_attr() later.
-		$attachment_title = html_entity_decode( WP_Admin_Template_Functions::_draft_or_post_title( $post ), ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$attachment_title = html_entity_decode( WP_Admin_Template_Functions::_draft_or_post_title( $post ), ENT_QUOTES, \get_bloginfo( 'charset' ) );
 		$attachment_title = WP_Formatting_Functions::wp_strip_all_tags( $attachment_title );
 
 		return $attachment_title;

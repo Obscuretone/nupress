@@ -756,7 +756,7 @@ final class WP_Customize_Widgets {
 		$some_non_rendered_areas_messages[1] = html_entity_decode(
 			__( 'Your theme has 1 other widget area, but this particular page does not display it.' ),
 			ENT_QUOTES,
-			WP_General_Template_Functions::get_bloginfo( 'charset' )
+			\get_bloginfo( 'charset' )
 		);
 		$registered_sidebar_count            = count( $wp_registered_sidebars );
 		for ( $non_rendered_count = 2; $non_rendered_count < $registered_sidebar_count; $non_rendered_count++ ) {
@@ -771,7 +771,7 @@ final class WP_Customize_Widgets {
 					\number_format_i18n( $non_rendered_count )
 				),
 				ENT_QUOTES,
-				WP_General_Template_Functions::get_bloginfo( 'charset' )
+				\get_bloginfo( 'charset' )
 			);
 		}
 
@@ -779,7 +779,7 @@ final class WP_Customize_Widgets {
 			$no_areas_shown_message = html_entity_decode(
 				__( 'Your theme has 1 widget area, but this particular page does not display it.' ),
 				ENT_QUOTES,
-				WP_General_Template_Functions::get_bloginfo( 'charset' )
+				\get_bloginfo( 'charset' )
 			);
 		} else {
 			$no_areas_shown_message = html_entity_decode(
@@ -793,7 +793,7 @@ final class WP_Customize_Widgets {
 					\number_format_i18n( $registered_sidebar_count )
 				),
 				ENT_QUOTES,
-				WP_General_Template_Functions::get_bloginfo( 'charset' )
+				\get_bloginfo( 'charset' )
 			);
 		}
 

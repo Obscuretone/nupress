@@ -248,7 +248,7 @@ final class WP_Customize_Nav_Menus {
 					$post_type_label = implode( ',', $post_states );
 				}
 
-				$title   = html_entity_decode( $post_title, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+				$title   = html_entity_decode( $post_title, ENT_QUOTES, \get_bloginfo( 'charset' ) );
 				$items[] = array(
 					'id'             => "post-{$post->ID}",
 					'title'          => $title,
@@ -282,7 +282,7 @@ final class WP_Customize_Nav_Menus {
 			}
 
 			foreach ( $terms as $term ) {
-				$title   = html_entity_decode( $term->name, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+				$title   = html_entity_decode( $term->name, ENT_QUOTES, \get_bloginfo( 'charset' ) );
 				$items[] = array(
 					'id'             => "term-{$term->term_id}",
 					'title'          => $title,
@@ -417,7 +417,7 @@ final class WP_Customize_Nav_Menus {
 
 			$items[] = array(
 				'id'         => 'post-' . $post->ID,
-				'title'      => html_entity_decode( $post_title, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) ),
+				'title'      => html_entity_decode( $post_title, ENT_QUOTES, \get_bloginfo( 'charset' ) ),
 				'type'       => 'post_type',
 				'type_label' => $post_type_label,
 				'object'     => $post->post_type,
@@ -443,7 +443,7 @@ final class WP_Customize_Nav_Menus {
 			foreach ( $terms as $term ) {
 				$items[] = array(
 					'id'         => 'term-' . $term->term_id,
-					'title'      => html_entity_decode( $term->name, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) ),
+					'title'      => html_entity_decode( $term->name, ENT_QUOTES, \get_bloginfo( 'charset' ) ),
 					'type'       => 'taxonomy',
 					'type_label' => \get_taxonomy( $term->taxonomy )->labels->singular_name,
 					'object'     => $term->taxonomy,
@@ -790,7 +790,7 @@ final class WP_Customize_Nav_Menus {
 					$this->manager,
 					$section_id,
 					array(
-						'title'    => html_entity_decode( $menu->name, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) ),
+						'title'    => html_entity_decode( $menu->name, ENT_QUOTES, \get_bloginfo( 'charset' ) ),
 						'priority' => 10,
 						'panel'    => 'nav_menus',
 					)

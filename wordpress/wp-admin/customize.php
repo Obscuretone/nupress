@@ -244,7 +244,7 @@ if ( is_string( $additional_body_class ) && '' !== $additional_body_class ) {
 						<h2 class="preview-notice">
 						<?php
 							/* translators: %s: The site/panel title in the Customizer. */
-							printf( __( 'You are customizing %s' ), '<strong class="panel-title site-title">' . WP_General_Template_Functions::get_bloginfo( 'name', 'display' ) . '</strong>' );
+							printf( __( 'You are customizing %s' ), '<strong class="panel-title site-title">' . \get_bloginfo( 'name', 'display' ) . '</strong>' );
 						?>
 						</h2>
 						<button type="button" class="customize-help-toggle dashicons dashicons-editor-help" aria-expanded="false"><span class="screen-reader-text">

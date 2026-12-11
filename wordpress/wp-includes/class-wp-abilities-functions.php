@@ -122,7 +122,7 @@ class WP_Abilities_Functions {
 						if ( 'language' === $field ) {
 							$result[ $field ] = str_replace( '_', '-', \get_locale() );
 						} else {
-							$result[ $field ] = WP_General_Template_Functions::get_bloginfo( $field );
+							$result[ $field ] = \get_bloginfo( $field );
 						}
 					}
 
@@ -337,7 +337,7 @@ class WP_Abilities_Functions {
 						'environment'    => WP_Load_Functions::wp_get_environment_type(),
 						'php_version'    => phpversion(),
 						'db_server_info' => $db_server_info,
-						'wp_version'     => WP_General_Template_Functions::get_bloginfo( 'version' ),
+						'wp_version'     => \get_bloginfo( 'version' ),
 					);
 
 					return array_intersect_key( $all, array_flip( $requested_fields ) );

@@ -103,7 +103,7 @@ final class _WP_Editors {
 			)
 		);
 
-		self::$this_tinymce = ( $set['tinymce'] && WP_General_Template_Functions::user_can_richedit() );
+		self::$this_tinymce = ( $set['tinymce'] && \user_can_richedit() );
 
 		if ( self::$this_tinymce ) {
 			if ( str_contains( $editor_id, '[' ) ) {
@@ -935,7 +935,7 @@ final class _WP_Editors {
 	 * @since 4.8.0
 	 */
 	public static function print_default_editor_scripts() {
-		$user_can_richedit = WP_General_Template_Functions::user_can_richedit();
+		$user_can_richedit = \user_can_richedit();
 
 		if ( $user_can_richedit ) {
 			$settings = self::default_settings();
@@ -1117,12 +1117,12 @@ final class _WP_Editors {
 
 			'end_container_on_empty_block' => true,
 			'wpeditimage_html5_captions'   => true,
-			'wp_lang_attr'                 => WP_General_Template_Functions::get_bloginfo( 'language' ),
+			'wp_lang_attr'                 => \get_bloginfo( 'language' ),
 			'wp_shortcut_labels'           => WP_Functions_Functions::wp_json_encode( $shortcut_labels ),
 		);
 
 		$suffix  = SCRIPT_DEBUG ? '' : '.min';
-		$version = 'ver=' . WP_General_Template_Functions::get_bloginfo( 'version' );
+		$version = 'ver=' . \get_bloginfo( 'version' );
 
 		// Default stylesheets.
 		$settings['content_css'] = WP_Link_Template_Functions::includes_url( "css/dashicons$suffix.css?$version" ) . ',' .

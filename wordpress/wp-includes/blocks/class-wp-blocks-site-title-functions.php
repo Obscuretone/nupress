@@ -8,7 +8,7 @@
 class WP_Blocks_Site_Title_Functions {
 	/** @see render_block_core_site_title() */
 	public static function render_block_core_site_title( $attributes ) {
-		$site_title = WP_General_Template_Functions::get_bloginfo( 'name' );
+		$site_title = \get_bloginfo( 'name' );
 		if ( ! trim( $site_title ) ) {
 			return '';
 		}

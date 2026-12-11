@@ -55,7 +55,7 @@ WP_Functions_Functions::_deprecated_file(
 					printf(
 						/* translators: 1: Site link, 2: Archive date. */
 						__( 'You are currently browsing the %1$s blog archives for the day %2$s.' ),
-						sprintf( '<a href="%1$s/">%2$s</a>', WP_General_Template_Functions::get_bloginfo( 'url' ), WP_General_Template_Functions::get_bloginfo( 'name' ) ),
+						sprintf( '<a href="%1$s/">%2$s</a>', \get_bloginfo( 'url' ), \get_bloginfo( 'name' ) ),
 						/* translators: Daily archives date format. See https://www.php.net/manual/datetime.format.php */
 						WP_General_Template_Functions::get_the_time( __( 'l, F jS, Y' ) )
 					);
@@ -68,7 +68,7 @@ WP_Functions_Functions::_deprecated_file(
 					printf(
 						/* translators: 1: Site link, 2: Archive month. */
 						__( 'You are currently browsing the %1$s blog archives for %2$s.' ),
-						sprintf( '<a href="%1$s/">%2$s</a>', WP_General_Template_Functions::get_bloginfo( 'url' ), WP_General_Template_Functions::get_bloginfo( 'name' ) ),
+						sprintf( '<a href="%1$s/">%2$s</a>', \get_bloginfo( 'url' ), \get_bloginfo( 'name' ) ),
 						/* translators: Monthly archives date format. See https://www.php.net/manual/datetime.format.php */
 						WP_General_Template_Functions::get_the_time( __( 'F, Y' ) )
 					);
@@ -81,7 +81,7 @@ WP_Functions_Functions::_deprecated_file(
 					printf(
 						/* translators: 1: Site link, 2: Archive year. */
 						__( 'You are currently browsing the %1$s blog archives for the year %2$s.' ),
-						sprintf( '<a href="%1$s/">%2$s</a>', WP_General_Template_Functions::get_bloginfo( 'url' ), WP_General_Template_Functions::get_bloginfo( 'name' ) ),
+						sprintf( '<a href="%1$s/">%2$s</a>', \get_bloginfo( 'url' ), \get_bloginfo( 'name' ) ),
 						WP_General_Template_Functions::get_the_time( 'Y' )
 					);
 				?>
@@ -93,7 +93,7 @@ WP_Functions_Functions::_deprecated_file(
 					printf(
 						/* translators: 1: Site link, 2: Search query. */
 						__( 'You have searched the %1$s blog archives for <strong>&#8216;%2$s&#8217;</strong>. If you are unable to find anything in these search results, you can try one of these links.' ),
-						sprintf( '<a href="%1$s/">%2$s</a>', WP_General_Template_Functions::get_bloginfo( 'url' ), WP_General_Template_Functions::get_bloginfo( 'name' ) ),
+						sprintf( '<a href="%1$s/">%2$s</a>', \get_bloginfo( 'url' ), \get_bloginfo( 'name' ) ),
 						WP_Formatting_Functions::esc_html( WP_General_Template_Functions::get_search_query() )
 					);
 				?>
@@ -105,7 +105,7 @@ WP_Functions_Functions::_deprecated_file(
 					printf(
 						/* translators: %s: Site link. */
 						__( 'You are currently browsing the %s blog archives.' ),
-						sprintf( '<a href="%1$s/">%2$s</a>', WP_General_Template_Functions::get_bloginfo( 'url' ), WP_General_Template_Functions::get_bloginfo( 'name' ) )
+						sprintf( '<a href="%1$s/">%2$s</a>', \get_bloginfo( 'url' ), \get_bloginfo( 'name' ) )
 					);
 				?>
 				</p>
@@ -120,7 +120,7 @@ WP_Functions_Functions::_deprecated_file(
 
 			<li><h2><?php _e( 'Archives' ); ?></h2>
 				<ul>
-				<?php WP_General_Template_Functions::wp_get_archives( array( 'type' => 'monthly' ) ); ?>
+				<?php \wp_get_archives( array( 'type' => 'monthly' ) ); ?>
 				</ul>
 			</li>
 

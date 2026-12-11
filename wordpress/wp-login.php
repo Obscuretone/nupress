@@ -113,7 +113,7 @@ if ( ! in_array( $action, $default_actions, true ) && false === WP_Plugin_Functi
 
 WP_Functions_Functions::nocache_headers();
 
-header( 'Content-Type: ' . WP_General_Template_Functions::get_bloginfo( 'html_type' ) . '; charset=' . WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+header( 'Content-Type: ' . \get_bloginfo( 'html_type' ) . '; charset=' . \get_bloginfo( 'charset' ) );
 
 if ( defined( 'RELOCATE' ) && RELOCATE ) { // Move flag is set.
 	if ( isset( $_SERVER['PATH_INFO'] ) && ( $_SERVER['PATH_INFO'] !== $_SERVER['PHP_SELF'] ) ) {
@@ -1062,10 +1062,10 @@ switch ( $action ) {
 
 				if ( ! empty( $query['app_name'] ) ) {
 					/* translators: 1: Website name, 2: Application name. */
-					$message = sprintf( __( 'Please log in to %1$s to authorize %2$s to connect to your account.' ), WP_General_Template_Functions::get_bloginfo( 'name', 'display' ), '<strong>' . WP_Formatting_Functions::esc_html( $query['app_name'] ) . '</strong>' );
+					$message = sprintf( __( 'Please log in to %1$s to authorize %2$s to connect to your account.' ), \get_bloginfo( 'name', 'display' ), '<strong>' . WP_Formatting_Functions::esc_html( $query['app_name'] ) . '</strong>' );
 				} else {
 					/* translators: %s: Website name. */
-					$message = sprintf( __( 'Please log in to %s to proceed with authorization.' ), WP_General_Template_Functions::get_bloginfo( 'name', 'display' ) );
+					$message = sprintf( __( 'Please log in to %s to proceed with authorization.' ), \get_bloginfo( 'name', 'display' ) );
 				}
 
 				$errors->add( 'authorize_application', $message, 'message' );

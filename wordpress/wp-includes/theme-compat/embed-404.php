@@ -19,7 +19,7 @@
 			printf(
 				/* translators: %s: A link to the embedded site. */
 				__( 'It looks like nothing was found at this location. Maybe try visiting %s directly?' ),
-				'<strong><a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url() ) . '">' . WP_Formatting_Functions::esc_html( WP_General_Template_Functions::get_bloginfo( 'name' ) ) . '</a></strong>'
+				'<strong><a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url() ) . '">' . WP_Formatting_Functions::esc_html( \get_bloginfo( 'name' ) ) . '</a></strong>'
 			);
 			?>
 		</p>

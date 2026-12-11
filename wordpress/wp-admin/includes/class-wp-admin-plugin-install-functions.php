@@ -776,7 +776,7 @@ class WP_Admin_Plugin_Install_Functions {
 
 		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
 		$compatible_wp  = \is_wp_version_compatible( $requires_wp );
-		$tested_wp      = ( empty( $api->tested ) || version_compare( WP_General_Template_Functions::get_bloginfo( 'version' ), $api->tested, '<=' ) );
+		$tested_wp      = ( empty( $api->tested ) || version_compare( \get_bloginfo( 'version' ), $api->tested, '<=' ) );
 
 		if ( ! $compatible_php ) {
 			$compatible_php_notice_message  = '<p>';

@@ -106,7 +106,7 @@ class WP_Customize_Site_Icon_Control extends WP_Customize_Cropped_Image_Control 
 												data.attachment.filename
 											)
 									}}" />
-									<div class="site-icon-preview-site-title" aria-hidden="true"><# print( '<?php echo WP_Formatting_Functions::esc_js( WP_General_Template_Functions::get_bloginfo( 'name' ) ); ?>' ) #></div>
+									<div class="site-icon-preview-site-title" aria-hidden="true"><# print( '<?php echo WP_Formatting_Functions::esc_js( \get_bloginfo( 'name' ) ); ?>' ) #></div>
 										<svg role="img" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg" class="close-button">
 											<path d="M12 13.0607L15.7123 16.773L16.773 15.7123L13.0607 12L16.773 8.28772L15.7123 7.22706L12 10.9394L8.28771 7.22705L7.22705 8.28771L10.9394 12L7.22706 15.7123L8.28772 16.773L12 13.0607Z" />
 										</svg>

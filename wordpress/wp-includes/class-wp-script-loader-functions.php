@@ -532,7 +532,7 @@ class WP_Script_Loader_Functions {
 
 		$scripts->base_url        = $guessurl;
 		$scripts->content_url     = defined( 'WP_CONTENT_URL' ) ? WP_CONTENT_URL : '';
-		$scripts->default_version = WP_General_Template_Functions::get_bloginfo( 'version' );
+		$scripts->default_version = \get_bloginfo( 'version' );
 		$scripts->default_dirs    = array( '/wp-admin/js/', '/wp-includes/js/' ); // Deprecated, but still set for plugins that read it.
 
 		$scripts->add( 'utils', "/wp-includes/js/utils$suffix.js" );
@@ -1340,7 +1340,7 @@ class WP_Script_Loader_Functions {
 
 		$styles->base_url        = $guessurl;
 		$styles->content_url     = defined( 'WP_CONTENT_URL' ) ? WP_CONTENT_URL : '';
-		$styles->default_version = WP_General_Template_Functions::get_bloginfo( 'version' );
+		$styles->default_version = \get_bloginfo( 'version' );
 		$styles->text_direction  = \is_rtl() ? 'rtl' : 'ltr';
 		$styles->default_dirs    = array( '/wp-admin/', '/wp-includes/css/' ); // Deprecated, but still set for plugins that read it.
 

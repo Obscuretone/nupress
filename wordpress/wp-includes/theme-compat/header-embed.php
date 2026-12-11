@@ -18,7 +18,7 @@ if ( ! headers_sent() ) {
 <!DOCTYPE html>
 <html <?php WP_General_Template_Functions::language_attributes(); ?> class="no-js">
 <head>
-	<title><?php echo WP_General_Template_Functions::wp_get_document_title(); ?></title>
+	<title><?php echo \wp_get_document_title(); ?></title>
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<?php
 	/**

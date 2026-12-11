@@ -1005,7 +1005,7 @@ class WP_Admin_Post_Functions {
 			return;
 		}
 
-		$site_url = WP_General_Template_Functions::get_bloginfo( 'url' );
+		$site_url = \get_bloginfo( 'url' );
 		$site_url = substr( $site_url, (int) strpos( $site_url, '://' ) ); // Remove the http(s).
 		$replace  = '';
 

@@ -489,7 +489,7 @@ class WP_Admin_MS_Functions {
 			return;
 		}
 
-		$blog_name = WP_General_Template_Functions::get_bloginfo( 'name' );
+		$blog_name = \get_bloginfo( 'name' );
 
 		if ( empty( $blogs ) ) {
 			\wp_die(

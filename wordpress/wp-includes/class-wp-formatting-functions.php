@@ -4411,7 +4411,7 @@ EOF;
 			'svgExt'  => apply_filters( 'emoji_svg_ext', '.svg' ),
 		);
 
-		$version = 'ver=' . WP_General_Template_Functions::get_bloginfo( 'version' );
+		$version = 'ver=' . \get_bloginfo( 'version' );
 
 		if ( SCRIPT_DEBUG ) {
 			$settings['source'] = array(

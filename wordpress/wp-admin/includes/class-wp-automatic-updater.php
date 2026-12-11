@@ -1209,7 +1209,7 @@ class WP_Automatic_Updater {
 		if ( 'critical' === $type && WP_Load_Functions::is_wp_error( $result ) ) {
 			$body .= "\n***\n\n";
 			/* translators: %s: WordPress version. */
-			$body .= sprintf( __( 'Your site was running version %s.' ), WP_General_Template_Functions::get_bloginfo( 'version' ) );
+			$body .= sprintf( __( 'Your site was running version %s.' ), \get_bloginfo( 'version' ) );
 			$body .= ' ' . __( 'Some data that describes the error your site encountered has been put together.' );
 			$body .= ' ' . __( 'Your hosting company, support forum volunteers, or a friendly developer may be able to use this information to help you:' );
 
@@ -1778,8 +1778,8 @@ class WP_Automatic_Updater {
 			$body[] = '';
 		}
 
-		if ( '' !== WP_General_Template_Functions::get_bloginfo( 'name' ) ) {
-			$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_General_Template_Functions::get_bloginfo( 'name' ), ENT_QUOTES );
+		if ( '' !== \get_bloginfo( 'name' ) ) {
+			$site_title = WP_Formatting_Functions::wp_specialchars_decode( \get_bloginfo( 'name' ), ENT_QUOTES );
 		} else {
 			$site_title = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST );
 		}

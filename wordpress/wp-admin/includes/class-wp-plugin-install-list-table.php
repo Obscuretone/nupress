@@ -148,7 +148,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 			$tabs['search'] = __( 'Search Results' );
 		}
 
-		if ( 'beta' === $tab || str_contains( WP_General_Template_Functions::get_bloginfo( 'version' ), '-' ) ) {
+		if ( 'beta' === $tab || str_contains( \get_bloginfo( 'version' ), '-' ) ) {
 			$tabs['beta'] = _x( 'Beta Testing', 'Plugin Installer' );
 		}
 
@@ -639,7 +639,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 
 			$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
 			$compatible_wp  = \is_wp_version_compatible( $requires_wp );
-			$tested_wp      = ( empty( $plugin['tested'] ) || version_compare( WP_General_Template_Functions::get_bloginfo( 'version' ), $plugin['tested'], '<=' ) );
+			$tested_wp      = ( empty( $plugin['tested'] ) || version_compare( \get_bloginfo( 'version' ), $plugin['tested'], '<=' ) );
 
 			$action_links = array();
 

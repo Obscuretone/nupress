@@ -481,8 +481,8 @@ class WP_Admin_User_Functions {
 		$roles = WP_Admin_User_Functions::get_editable_roles();
 		$role  = $roles[ $request_parameters['role'] ];
 
-		if ( '' !== WP_General_Template_Functions::get_bloginfo( 'name' ) ) {
-			$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_General_Template_Functions::get_bloginfo( 'name' ), ENT_QUOTES );
+		if ( '' !== \get_bloginfo( 'name' ) ) {
+			$site_title = WP_Formatting_Functions::wp_specialchars_decode( \get_bloginfo( 'name' ), ENT_QUOTES );
 		} else {
 			$site_title = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST );
 		}

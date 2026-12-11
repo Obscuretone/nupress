@@ -270,7 +270,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		$value = parent::js_value();
 		if ( is_array( $value ) && isset( $value['original_title'] ) ) {
 			// Decode entities for the sake of displaying the original title as a placeholder.
-			$value['original_title'] = html_entity_decode( $value['original_title'], ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+			$value['original_title'] = html_entity_decode( $value['original_title'], ENT_QUOTES, \get_bloginfo( 'charset' ) );
 		}
 		return $value;
 	}

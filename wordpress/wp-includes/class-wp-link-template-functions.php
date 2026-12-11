@@ -1536,7 +1536,7 @@ class WP_Link_Template_Functions {
 		$request = preg_replace( '|^/+|', '', $request );
 
 		if ( ! $wp_rewrite->using_permalinks() || WP_Load_Functions::is_admin() ) {
-			$base = WP_Formatting_Functions::trailingslashit( WP_General_Template_Functions::get_bloginfo( 'url' ) );
+			$base = WP_Formatting_Functions::trailingslashit( \get_bloginfo( 'url' ) );
 
 			if ( $pagenum > 1 ) {
 				$result = \add_query_arg( 'paged', $pagenum, $base . $request );
@@ -1548,7 +1548,7 @@ class WP_Link_Template_Functions {
 			preg_match( $qs_regex, $request, $qs_match );
 
 			$parts   = array();
-			$parts[] = WP_Formatting_Functions::untrailingslashit( WP_General_Template_Functions::get_bloginfo( 'url' ) );
+			$parts[] = WP_Formatting_Functions::untrailingslashit( \get_bloginfo( 'url' ) );
 
 			if ( ! empty( $qs_match[0] ) ) {
 				$query_string = $qs_match[0];
@@ -1902,7 +1902,7 @@ class WP_Link_Template_Functions {
 			}
 
 			// Set up paginated links.
-			$links = WP_General_Template_Functions::paginate_links( $args );
+			$links = \paginate_links( $args );
 
 			if ( $links ) {
 				$navigation = WP_Link_Template_Functions::_navigation_markup( $links, $args['class'], $args['screen_reader_text'], $args['aria_label'] );
@@ -2110,7 +2110,7 @@ class WP_Link_Template_Functions {
 		}
 
 		$args       = WP_Functions_Functions::wp_parse_args( $args, $defaults );
-		$page_links = WP_General_Template_Functions::paginate_links( $args );
+		$page_links = \paginate_links( $args );
 
 		if ( $args['echo'] && 'array' !== $args['type'] ) {
 			echo $page_links;

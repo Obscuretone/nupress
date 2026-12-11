@@ -377,7 +377,7 @@ class WP_Links_List_Table extends WP_List_Table {
 	 * @return string The link name.
 	 */
 	protected function get_primary_column_aria_label( $link ) {
-		$link_name = html_entity_decode( $link->link_name, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$link_name = html_entity_decode( $link->link_name, ENT_QUOTES, \get_bloginfo( 'charset' ) );
 		$link_name = WP_Formatting_Functions::wp_strip_all_tags( $link_name );
 
 		return $link_name;

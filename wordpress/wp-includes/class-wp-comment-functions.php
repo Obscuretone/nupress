@@ -3318,7 +3318,7 @@ class WP_Comment_Functions {
 		 * plain text arena of emails. Decoding a second time would go too far and
 		 * resolve entities the author meant to be read literally.
 		 */
-		$blogname    = WP_Formatting_Functions::wp_specialchars_decode( WP_General_Template_Functions::get_bloginfo( 'name', 'display' ), ENT_QUOTES );
+		$blogname    = WP_Formatting_Functions::wp_specialchars_decode( \get_bloginfo( 'name', 'display' ), ENT_QUOTES );
 		$post_title  = $post ? WP_Formatting_Functions::wp_specialchars_decode( WP_Post_Template_Functions::get_the_title( $post ), ENT_QUOTES ) : '';
 		$author_name = $comment->comment_author ? $comment->comment_author : __( 'Someone' );
 		$content     = WP_Formatting_Functions::wp_specialchars_decode( WP_Formatting_Functions::wp_strip_all_tags( $comment->comment_content ) );
@@ -3557,7 +3557,7 @@ class WP_Comment_Functions {
 				 * @param string $pagelinkedto        URL of page linked to.
 				 * @param string $pagelinkedfrom      URL of page linked from.
 				 */
-				$client->useragent = apply_filters( 'pingback_useragent', $client->useragent . ' -- WordPress/' . WP_General_Template_Functions::get_bloginfo( 'version' ), $client->useragent, $pingback_server_url, $pagelinkedto, $pagelinkedfrom );
+				$client->useragent = apply_filters( 'pingback_useragent', $client->useragent . ' -- WordPress/' . \get_bloginfo( 'version' ), $client->useragent, $pingback_server_url, $pagelinkedto, $pagelinkedfrom );
 				// When set to true, this outputs debug messages by itself.
 				$client->debug = false;
 
@@ -3583,12 +3583,12 @@ class WP_Comment_Functions {
 		// Using a timeout of 3 seconds should be enough to cover slow servers.
 		$client             = new WP_HTTP_IXR_Client( $server, ( ( ! strlen( trim( $path ) ) || ( '/' === $path ) ) ? false : $path ) );
 		$client->timeout    = 3;
-		$client->useragent .= ' -- WordPress/' . WP_General_Template_Functions::get_bloginfo( 'version' );
+		$client->useragent .= ' -- WordPress/' . \get_bloginfo( 'version' );
 
 		// When set to true, this outputs debug messages by itself.
 		$client->debug = false;
 		$home          = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::home_url() );
-		if ( ! $client->query( 'weblogUpdates.extendedPing', \get_option( 'blogname' ), $home, WP_General_Template_Functions::get_bloginfo( 'rss2_url' ) ) ) { // Then try a normal ping.
+		if ( ! $client->query( 'weblogUpdates.extendedPing', \get_option( 'blogname' ), $home, \get_bloginfo( 'rss2_url' ) ) ) { // Then try a normal ping.
 			$client->query( 'weblogUpdates.ping', \get_option( 'blogname' ), $home );
 		}
 	}

@@ -678,7 +678,7 @@ class WP_View_Config_Functions {
 					$author_text = $plugin_name;
 					break;
 				case 'site':
-					$author_text = WP_General_Template_Functions::get_bloginfo( 'name' );
+					$author_text = \get_bloginfo( 'name' );
 					break;
 				case 'user':
 					$author = get_user_by( 'id', $template->author );

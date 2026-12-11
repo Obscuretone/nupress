@@ -3257,7 +3257,7 @@ class WP_Media_Functions {
 
 		if ( $author->exists() ) {
 			$author_name            = $author->display_name ? $author->display_name : $author->nickname;
-			$response['authorName'] = html_entity_decode( $author_name, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+			$response['authorName'] = html_entity_decode( $author_name, ENT_QUOTES, \get_bloginfo( 'charset' ) );
 			$response['authorLink'] = WP_Link_Template_Functions::get_edit_user_link( $author->ID );
 		} else {
 			$response['authorName'] = __( '(no author)' );
@@ -3817,7 +3817,7 @@ class WP_Media_Functions {
 
 	/** @see wpview_media_sandbox_styles() */
 	public static function wpview_media_sandbox_styles() {
-		$version        = 'ver=' . WP_General_Template_Functions::get_bloginfo( 'version' );
+		$version        = 'ver=' . \get_bloginfo( 'version' );
 		$mediaelement   = WP_Link_Template_Functions::includes_url( "js/mediaelement/mediaelementplayer-legacy.min.css?$version" );
 		$wpmediaelement = WP_Link_Template_Functions::includes_url( "js/mediaelement/wp-mediaelement.css?$version" );
 

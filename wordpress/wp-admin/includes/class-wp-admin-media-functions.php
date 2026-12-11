@@ -1469,7 +1469,7 @@ class WP_Admin_Media_Functions {
 			if ( ! empty( $field[ $field['input'] ] ) ) {
 				$item .= $field[ $field['input'] ];
 			} elseif ( 'textarea' === $field['input'] ) {
-				if ( 'post_content' === $id && WP_General_Template_Functions::user_can_richedit() ) {
+				if ( 'post_content' === $id && \user_can_richedit() ) {
 					// Sanitize_post() skips the post_content when user_can_richedit.
 					$field['value'] = htmlspecialchars( $field['value'], ENT_QUOTES );
 				}
@@ -1656,7 +1656,7 @@ class WP_Admin_Media_Functions {
 			if ( ! empty( $field[ $field['input'] ] ) ) {
 				$item .= $field[ $field['input'] ];
 			} elseif ( 'textarea' === $field['input'] ) {
-				if ( 'post_content' === $id && WP_General_Template_Functions::user_can_richedit() ) {
+				if ( 'post_content' === $id && \user_can_richedit() ) {
 					// sanitize_post() skips the post_content when user_can_richedit.
 					$field['value'] = htmlspecialchars( $field['value'], ENT_QUOTES );
 				}
@@ -2841,7 +2841,7 @@ class WP_Admin_Media_Functions {
 	<div class="tablenav">
 
 		<?php
-			$page_links = WP_General_Template_Functions::paginate_links(
+			$page_links = \paginate_links(
 				array(
 					'base'      => \add_query_arg( 'paged', '%#%' ),
 					'format'    => '',

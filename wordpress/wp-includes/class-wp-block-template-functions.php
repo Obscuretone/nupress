@@ -114,7 +114,7 @@ class WP_Block_Template_Functions {
 
 	/** @see _block_template_render_title_tag() */
 	public static function _block_template_render_title_tag() {
-		echo '<title>' . WP_General_Template_Functions::wp_get_document_title() . '</title>' . "\n";
+		echo '<title>' . \wp_get_document_title() . '</title>' . "\n";
 	}
 
 	/** @see get_the_block_template_html() */

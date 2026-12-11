@@ -8,7 +8,7 @@
 class WP_Blocks_Site_Tagline_Functions {
 	/** @see render_block_core_site_tagline() */
 	public static function render_block_core_site_tagline( $attributes ) {
-		$site_tagline = WP_General_Template_Functions::get_bloginfo( 'description' );
+		$site_tagline = \get_bloginfo( 'description' );
 		if ( ! $site_tagline ) {
 			return;
 		}

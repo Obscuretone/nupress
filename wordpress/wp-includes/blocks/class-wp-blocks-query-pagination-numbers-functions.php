@@ -28,7 +28,7 @@ class WP_Blocks_Query_Pagination_Numbers_Functions {
 			if ( null !== $mid_size ) {
 				$paginate_args['mid_size'] = $mid_size;
 			}
-			$content = WP_General_Template_Functions::paginate_links( $paginate_args );
+			$content = \paginate_links( $paginate_args );
 		} else {
 			$block_query = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
 			// `paginate_links` works with the global $wp_query, so we have to
@@ -74,7 +74,7 @@ class WP_Blocks_Query_Pagination_Numbers_Functions {
 			if ( $paged ) {
 				$paginate_args['add_args'] = array( 'paged' => $paged );
 			}
-			$content = WP_General_Template_Functions::paginate_links( $paginate_args );
+			$content = \paginate_links( $paginate_args );
 			\wp_reset_postdata(); // Restore original Post Data.
 			$wp_query = $prev_wp_query;
 		}

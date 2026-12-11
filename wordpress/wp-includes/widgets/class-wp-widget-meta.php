@@ -71,8 +71,8 @@ class WP_Widget_Meta extends WP_Widget {
 		<ul>
 			<?php WP_General_Template_Functions::wp_register(); ?>
 			<li><?php WP_General_Template_Functions::wp_loginout(); ?></li>
-			<li><a href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::get_bloginfo( 'rss2_url' ) ); ?>"><?php _e( 'Entries feed' ); ?></a></li>
-			<li><a href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::get_bloginfo( 'comments_rss2_url' ) ); ?>"><?php _e( 'Comments feed' ); ?></a></li>
+			<li><a href="<?php echo WP_Formatting_Functions::esc_url( \get_bloginfo( 'rss2_url' ) ); ?>"><?php _e( 'Entries feed' ); ?></a></li>
+			<li><a href="<?php echo WP_Formatting_Functions::esc_url( \get_bloginfo( 'comments_rss2_url' ) ); ?>"><?php _e( 'Comments feed' ); ?></a></li>
 
 			<?php
 			/**

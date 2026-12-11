@@ -338,7 +338,7 @@ When seeking help with this issue, you may be asked for some of the following in
 	 */
 	private function get_debug( $extension ) {
 		$theme      = WP_Theme_Functions::wp_get_theme();
-		$wp_version = WP_General_Template_Functions::get_bloginfo( 'version' );
+		$wp_version = \get_bloginfo( 'version' );
 
 		$debug = array(
 			'wp'    => sprintf(

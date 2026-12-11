@@ -1933,7 +1933,7 @@ class WP_Post_Functions {
 
 			if ( in_array( $field, $format_to_edit, true ) ) {
 				if ( 'post_content' === $field ) {
-					$value = WP_Formatting_Functions::format_to_edit( $value, WP_General_Template_Functions::user_can_richedit() );
+					$value = WP_Formatting_Functions::format_to_edit( $value, \user_can_richedit() );
 				} else {
 					$value = WP_Formatting_Functions::format_to_edit( $value );
 				}

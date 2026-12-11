@@ -1006,7 +1006,7 @@ class WP_Functions_Functions {
 	public static function cache_javascript_headers() {
 		$expires_offset = 10 * DAY_IN_SECONDS;
 
-		header( 'Content-Type: text/javascript; charset=' . WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		header( 'Content-Type: text/javascript; charset=' . \get_bloginfo( 'charset' ) );
 		header( 'Vary: Accept-Encoding' ); // Handle proxies.
 		header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', time() + $expires_offset ) . ' GMT' );
 	}
@@ -2690,7 +2690,7 @@ class WP_Functions_Functions {
 			$title = sprintf(
 				/* translators: %s: Site title. */
 				__( 'You are attempting to log out of %s' ),
-				WP_General_Template_Functions::get_bloginfo( 'name' )
+				\get_bloginfo( 'name' )
 			);
 
 			$redirect_to = $request_parameters['redirect_to'] ?? '';

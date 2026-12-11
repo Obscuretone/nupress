@@ -108,7 +108,7 @@ $screen->add_help_tab(
 
 unset( $help );
 
-$wp_version = WP_General_Template_Functions::get_bloginfo( 'version', 'display' );
+$wp_version = \get_bloginfo( 'version', 'display' );
 /* translators: %s: WordPress version. */
 $wp_version_text = sprintf( __( 'Version %s' ), $wp_version );
 $is_dev_version  = preg_match( '/alpha|beta|RC/', $wp_version );

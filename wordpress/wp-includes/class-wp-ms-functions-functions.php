@@ -2267,7 +2267,7 @@ We hope you enjoy your new site. Thanks!
 	/** @see filter_SSL() */
 	public static function filter_SSL( $url ) {  // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
 		if ( ! is_string( $url ) ) {
-			return WP_General_Template_Functions::get_bloginfo( 'url' ); // Return home site URL with proper scheme.
+			return \get_bloginfo( 'url' ); // Return home site URL with proper scheme.
 		}
 
 		if ( WP_MS_Functions_Functions::force_ssl_content() && WP_Load_Functions::is_ssl() ) {

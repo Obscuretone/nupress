@@ -62,7 +62,7 @@ class WP_Widget_Calendar extends WP_Widget {
 		} else {
 			echo '<div class="calendar_wrap">';
 		}
-		WP_General_Template_Functions::get_calendar();
+		\get_calendar();
 		echo '</div>';
 		echo $args['after_widget'];
 

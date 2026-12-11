@@ -517,7 +517,7 @@ class WP_User_Search {
 			if ( ! empty($this->role) )
 				$args['role'] = urlencode($this->role);
 
-			$this->paging_text = WP_General_Template_Functions::paginate_links( array(
+			$this->paging_text = \paginate_links( array(
 				'total' => ceil($this->total_users_for_query / $this->users_per_page),
 				'current' => $this->page,
 				'base' => 'users.php?%_%',

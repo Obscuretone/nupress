@@ -542,7 +542,7 @@ class WP {
 
 			// Only set X-Pingback for single posts that allow pings.
 			if ( $post && WP_Comment_Template_Functions::pings_open( $post ) ) {
-				$headers['X-Pingback'] = WP_General_Template_Functions::get_bloginfo( 'pingback_url', 'display' );
+				$headers['X-Pingback'] = \get_bloginfo( 'pingback_url', 'display' );
 			}
 
 			// Send nocache headers for password protected posts to avoid unwanted caching.

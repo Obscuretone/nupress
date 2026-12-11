@@ -572,7 +572,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			'software_version'        => array(
 				'desc'     => __( 'Software Version' ),
 				'readonly' => true,
-				'value'    => WP_General_Template_Functions::get_bloginfo( 'version' ),
+				'value'    => \get_bloginfo( 'version' ),
 			),
 			'blog_url'                => array(
 				'desc'     => __( 'WordPress Address (URL)' ),
@@ -7234,7 +7234,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$remote_ip = preg_replace( '/[^0-9a-fA-F:., ]/', '', $_SERVER['REMOTE_ADDR'] );
 
 		/** This filter is documented in wp-includes/class-wp-http.php */
-		$user_agent = apply_filters( 'http_headers_useragent', 'WordPress/' . WP_General_Template_Functions::get_bloginfo( 'version' ) . '; ' . WP_General_Template_Functions::get_bloginfo( 'url' ), $pagelinkedfrom );
+		$user_agent = apply_filters( 'http_headers_useragent', 'WordPress/' . \get_bloginfo( 'version' ) . '; ' . \get_bloginfo( 'url' ), $pagelinkedfrom );
 
 		// Let's check the remote site.
 		$http_api_args = array(

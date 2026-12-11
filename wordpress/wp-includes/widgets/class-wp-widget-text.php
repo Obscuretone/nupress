@@ -132,7 +132,7 @@ class WP_Widget_Text extends WP_Widget {
 		@$doc->loadHTML(
 			sprintf(
 				'<!DOCTYPE html><html><head><meta charset="%s"></head><body>%s</body></html>',
-				WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_bloginfo( 'charset' ) ),
+				WP_Formatting_Functions::esc_attr( \get_bloginfo( 'charset' ) ),
 				$instance['text']
 			)
 		);
@@ -463,7 +463,7 @@ class WP_Widget_Text extends WP_Widget {
 		<?php if ( ! $this->is_legacy_instance( $instance ) ) : ?>
 			<?php
 
-			if ( WP_General_Template_Functions::user_can_richedit() ) {
+			if ( \user_can_richedit() ) {
 				WP_Plugin_Functions::add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
 				$default_editor = 'tinymce';
 			} else {
@@ -474,7 +474,7 @@ class WP_Widget_Text extends WP_Widget {
 			$text = apply_filters( 'the_editor_content', $instance['text'], $default_editor );
 
 			// Reset filter addition.
-			if ( WP_General_Template_Functions::user_can_richedit() ) {
+			if ( \user_can_richedit() ) {
 				WP_Plugin_Functions::remove_filter( 'the_editor_content', 'format_for_editor' );
 			}
 

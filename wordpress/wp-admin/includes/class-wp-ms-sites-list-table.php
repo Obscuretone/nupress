@@ -838,7 +838,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 * @return string The site title, or the site URL (domain + path) if the title is empty.
 	 */
 	protected function get_primary_column_aria_label( $blog ) {
-		$blog_name = html_entity_decode( (string) WP_MS_Blogs_Functions::get_blog_option( $blog['blog_id'], 'blogname', '' ), ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$blog_name = html_entity_decode( (string) WP_MS_Blogs_Functions::get_blog_option( $blog['blog_id'], 'blogname', '' ), ENT_QUOTES, \get_bloginfo( 'charset' ) );
 		$blog_name = WP_Formatting_Functions::wp_strip_all_tags( $blog_name );
 
 		// Fall back to the blog URL and path if the blog name is empty.

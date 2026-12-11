@@ -312,7 +312,7 @@ class WP_Embed_Functions {
 					/* translators: 1: Post title, 2: Site title. */
 					__( '&#8220;%1$s&#8221; &#8212; %2$s' ),
 					WP_Post_Template_Functions::get_the_title( $post ),
-					WP_General_Template_Functions::get_bloginfo( 'name' )
+					\get_bloginfo( 'name' )
 				)
 			),
 			WP_Formatting_Functions::esc_attr( $secret )
@@ -387,9 +387,9 @@ class WP_Embed_Functions {
 
 		$data = array(
 			'version'       => '1.0',
-			'provider_name' => WP_General_Template_Functions::get_bloginfo( 'name' ),
+			'provider_name' => \get_bloginfo( 'name' ),
 			'provider_url'  => WP_Link_Template_Functions::get_home_url(),
-			'author_name'   => WP_General_Template_Functions::get_bloginfo( 'name' ),
+			'author_name'   => \get_bloginfo( 'name' ),
 			'author_url'    => WP_Link_Template_Functions::get_home_url(),
 			'title'         => WP_Post_Template_Functions::get_the_title( $post ),
 			'type'          => 'link',
@@ -827,7 +827,7 @@ class WP_Embed_Functions {
 			'<a href="%s" target="_top">%s<span>%s</span></a>',
 			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url() ),
 			$icon_img,
-			WP_Formatting_Functions::esc_html( WP_General_Template_Functions::get_bloginfo( 'name' ) )
+			WP_Formatting_Functions::esc_html( \get_bloginfo( 'name' ) )
 		);
 
 		$site_title = '<div class="wp-embed-site-title">' . $site_title . '</div>';

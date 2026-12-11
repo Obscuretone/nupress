@@ -39,7 +39,7 @@ class WP_Page_Wp_Login_Functions {
 			WP_Plugin_Functions::add_action( 'login_footer', 'wp_shake_js', 12 );
 		}
 
-		$login_title = WP_General_Template_Functions::get_bloginfo( 'name', 'display' );
+		$login_title = \get_bloginfo( 'name', 'display' );
 
 		/* translators: Login screen title. 1: Login screen name, 2: Network or site name. */
 		$login_title = sprintf( __( '%1$s &lsaquo; %2$s &#8212; WordPress' ), $title, $login_title );
@@ -296,7 +296,7 @@ class WP_Page_Wp_Login_Functions {
 					sprintf(
 						/* translators: %s: Site title. */
 						_x( '&larr; Go to %s', 'site' ),
-						WP_General_Template_Functions::get_bloginfo( 'title', 'display' )
+						\get_bloginfo( 'title', 'display' )
 					)
 				);
 				/**

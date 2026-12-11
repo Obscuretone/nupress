@@ -187,12 +187,12 @@ class WP_Debug_Data {
 			),
 			'home_url'               => array(
 				'label'   => __( 'Home URL' ),
-				'value'   => WP_General_Template_Functions::get_bloginfo( 'url' ),
+				'value'   => \get_bloginfo( 'url' ),
 				'private' => true,
 			),
 			'site_url'               => array(
 				'label'   => __( 'Site URL' ),
-				'value'   => WP_General_Template_Functions::get_bloginfo( 'wpurl' ),
+				'value'   => \get_bloginfo( 'wpurl' ),
 				'private' => true,
 			),
 			'permalink'              => array(

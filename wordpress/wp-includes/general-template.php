@@ -333,7 +333,7 @@ function wp_registration_url() {
  * @phpstan-return ( $args is array{ echo: false|0|''|'0', ... } ? string : void )
  */
 function wp_login_form( $args = array() ) {
-	return WP_General_Template_Functions::wp_login_form( $args );
+	return WP_General_Template_Functions::wp_login_form( $_SERVER, $args );
 }
 
 /**
@@ -443,7 +443,9 @@ function bloginfo( $show = '' ) {
  * @return string Mostly string values, might be empty.
  */
 function get_bloginfo( $show = '', $filter = 'raw' ) {
-	return WP_General_Template_Functions::get_bloginfo( $show, $filter );
+	global $wp_version;
+
+	return WP_General_Template_Functions::get_bloginfo( $wp_version, $show, $filter );
 }
 
 /**
@@ -534,7 +536,9 @@ function the_custom_logo( $blog_id = 0 ) {
  * @return string Tag with the document title.
  */
 function wp_get_document_title() {
-	return WP_General_Template_Functions::wp_get_document_title();
+	global $page, $paged, $wp_version;
+
+	return WP_General_Template_Functions::wp_get_document_title( $page, $paged, $wp_version );
 }
 
 /**
@@ -575,7 +579,9 @@ function _wp_render_title_tag() {
  * @phpstan-return ( $display is true ? void : string )
  */
 function wp_title( $sep = '&raquo;', $display = true, $seplocation = '' ) {
-	return WP_General_Template_Functions::wp_title( $sep, $display, $seplocation );
+	global $wp_locale;
+
+	return WP_General_Template_Functions::wp_title( $wp_locale, $sep, $display, $seplocation );
 }
 
 /**
@@ -694,7 +700,9 @@ function single_term_title( $prefix = '', $display = true ) {
  * @phpstan-return ( $display is true ? false|null : string|false )
  */
 function single_month_title( $prefix = '', $display = true ) {
-	return WP_General_Template_Functions::single_month_title( $prefix, $display );
+	global $wp_locale;
+
+	return WP_General_Template_Functions::single_month_title( $wp_locale, $prefix, $display );
 }
 
 /**
@@ -849,7 +857,9 @@ function get_archives_link( $url, $text, $format = 'html', $before = '', $after 
  * )
  */
 function wp_get_archives( $args = '' ) {
-	return WP_General_Template_Functions::wp_get_archives( $args );
+	global $wpdb, $wp_locale;
+
+	return WP_General_Template_Functions::wp_get_archives( $wpdb, $wp_locale, $args );
 }
 
 /**
@@ -893,7 +903,9 @@ function calendar_week_mod( $num ) {
  * @phpstan-return ( $args is array{ display: false|0|''|'0', ... } ? string|null : void )
  */
 function get_calendar( $args = array() ) {
-	return WP_General_Template_Functions::get_calendar( ...func_get_args() );
+	global $wpdb, $m, $monthnum, $year, $wp_locale, $posts;
+
+	return WP_General_Template_Functions::get_calendar( $wpdb, $m, $monthnum, $year, $wp_locale, $posts, $_GET, ...func_get_args() );
 }
 
 /**
@@ -920,7 +932,9 @@ function delete_get_calendar_cache() {
  * @return string HTML allowed tags entity encoded.
  */
 function allowed_tags() {
-	return WP_General_Template_Functions::allowed_tags();
+	global $allowedtags;
+
+	return WP_General_Template_Functions::allowed_tags( $allowedtags );
 }
 
 /***** Date/Time tags */
@@ -960,7 +974,9 @@ function the_date_xml() {
  * @phpstan-return ( $display is true ? void : string )
  */
 function the_date( $format = '', $before = '', $after = '', $display = true ) {
-	return WP_General_Template_Functions::the_date( $format, $before, $after, $display );
+	global $currentday, $previousday;
+
+	return WP_General_Template_Functions::the_date( $currentday, $previousday, $format, $before, $after, $display );
 }
 
 /**
@@ -1176,7 +1192,9 @@ function get_post_modified_time( $format = 'U', $gmt = false, $post = null, $tra
  * @global WP_Locale $wp_locale WordPress date and time locale object.
  */
 function the_weekday() {
-	return WP_General_Template_Functions::the_weekday();
+	global $wp_locale;
+
+	return WP_General_Template_Functions::the_weekday( $wp_locale );
 }
 
 /**
@@ -1196,7 +1214,9 @@ function the_weekday() {
  * @param string $after  Optional. Output after the date. Default empty.
  */
 function the_weekday_date( $before = '', $after = '' ) {
-	return WP_General_Template_Functions::the_weekday_date( $before, $after );
+	global $wp_locale, $currentday, $previousweekday;
+
+	return WP_General_Template_Functions::the_weekday_date( $wp_locale, $currentday, $previousweekday, $before, $after );
 }
 
 /**
@@ -1338,7 +1358,9 @@ function wp_preload_resources() {
  * @return string[] A list of unique hosts of enqueued scripts and styles.
  */
 function wp_dependencies_unique_hosts() {
-	return WP_General_Template_Functions::wp_dependencies_unique_hosts();
+	global $wp_scripts, $wp_styles;
+
+	return WP_General_Template_Functions::wp_dependencies_unique_hosts( $wp_scripts, $wp_styles, $_SERVER );
 }
 
 /**
@@ -1359,7 +1381,9 @@ function wp_dependencies_unique_hosts() {
  * @return bool True if the user can access the visual editor, false otherwise.
  */
 function user_can_richedit() {
-	return WP_General_Template_Functions::user_can_richedit();
+	global $wp_rich_edit, $is_gecko, $is_opera, $is_safari, $is_chrome, $is_IE, $is_edge;
+
+	return WP_General_Template_Functions::user_can_richedit( $wp_rich_edit, $is_gecko, $is_opera, $is_safari, $is_chrome, $is_IE, $is_edge, $_SERVER );
 }
 
 /**
@@ -1614,7 +1638,9 @@ function language_attributes( $doctype = 'html' ) {
  * )
  */
 function paginate_links( $args = '' ) {
-	return WP_General_Template_Functions::paginate_links( $args );
+	global $wp_query, $wp_rewrite;
+
+	return WP_General_Template_Functions::paginate_links( $wp_query, $wp_rewrite, $args );
 }
 
 /**
@@ -1644,7 +1670,9 @@ function paginate_links( $args = '' ) {
  * }
  */
 function wp_admin_css_color( $key, $name, $url, $colors = array(), $icons = array() ) {
-	return WP_General_Template_Functions::wp_admin_css_color( $key, $name, $url, $colors, $icons );
+	global $_wp_admin_css_colors;
+
+	return WP_General_Template_Functions::wp_admin_css_color( $_wp_admin_css_colors, $key, $name, $url, $colors, $icons );
 }
 
 /**

@@ -481,7 +481,7 @@ final class WP_Privacy_Policy_Content {
 			$strings[] = '<p class="privacy-policy-tutorial">' . __( 'The amount of information you may be required to show will vary depending on your local or national business regulations. You may, for example, be required to display a physical address, a registered address, or your company registration number.' ) . '</p>';
 		} else {
 			/* translators: Default privacy policy text. %s: Site URL. */
-			$strings[] = '<p>' . $suggested_text . sprintf( __( 'Our website address is: %s.' ), WP_General_Template_Functions::get_bloginfo( 'url', 'display' ) ) . '</p>';
+			$strings[] = '<p>' . $suggested_text . sprintf( __( 'Our website address is: %s.' ), \get_bloginfo( 'url', 'display' ) ) . '</p>';
 		}
 
 		if ( $description ) {

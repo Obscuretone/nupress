@@ -30,7 +30,7 @@ echo '<?xml version="1.0"?' . ">\n";
 		<title>
 		<?php
 			/* translators: %s: Site title. */
-			printf( __( 'Links for %s' ), WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_bloginfo( 'name', 'display' ) ) );
+			printf( __( 'Links for %s' ), WP_Formatting_Functions::esc_attr( \get_bloginfo( 'name', 'display' ) ) );
 		?>
 		</title>
 		<dateCreated><?php echo gmdate( 'D, d M Y H:i:s' ); ?> GMT</dateCreated>

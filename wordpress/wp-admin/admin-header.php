@@ -47,7 +47,7 @@ if ( WP_Load_Functions::is_network_admin() ) {
 	/* translators: User dashboard screen title. %s: Network title. */
 	$admin_title = sprintf( __( 'User Dashboard: %s' ), WP_MS_Network_Functions::get_network()->site_name );
 } else {
-	$admin_title = WP_General_Template_Functions::get_bloginfo( 'name' );
+	$admin_title = \get_bloginfo( 'name' );
 }
 
 if ( $admin_title === $title ) {
@@ -228,8 +228,8 @@ if ( $current_screen->taxonomy ) {
 	$admin_body_class .= ' taxonomy-' . $current_screen->taxonomy;
 }
 
-$admin_body_class .= ' branch-' . str_replace( array( '.', ',' ), '-', (float) WP_General_Template_Functions::get_bloginfo( 'version' ) );
-$admin_body_class .= ' version-' . str_replace( '.', '-', preg_replace( '/^([.0-9]+).*/', '$1', WP_General_Template_Functions::get_bloginfo( 'version' ) ) );
+$admin_body_class .= ' branch-' . str_replace( array( '.', ',' ), '-', (float) \get_bloginfo( 'version' ) );
+$admin_body_class .= ' version-' . str_replace( '.', '-', preg_replace( '/^([.0-9]+).*/', '$1', \get_bloginfo( 'version' ) ) );
 $admin_body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( \get_user_option( 'admin_color' ), 'modern' );
 $admin_body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
 

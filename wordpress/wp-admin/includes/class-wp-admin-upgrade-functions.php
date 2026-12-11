@@ -52,7 +52,7 @@ class WP_Admin_Upgrade_Functions {
 			 */
 			$response          = WP_HTTP_Functions::wp_remote_get( $test_url, array( 'timeout' => 5 ) );
 			$x_pingback_header = WP_HTTP_Functions::wp_remote_retrieve_header( $response, 'X-Pingback' );
-			$pretty_permalinks = $x_pingback_header && WP_General_Template_Functions::get_bloginfo( 'pingback_url' ) === $x_pingback_header;
+			$pretty_permalinks = $x_pingback_header && \get_bloginfo( 'pingback_url' ) === $x_pingback_header;
 
 			if ( $pretty_permalinks ) {
 				return true;

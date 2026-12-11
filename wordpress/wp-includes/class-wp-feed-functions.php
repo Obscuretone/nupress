@@ -8,7 +8,7 @@
 class WP_Feed_Functions {
 	/** @see get_bloginfo_rss() */
 	public static function get_bloginfo_rss( $show = '' ) {
-		$info = strip_tags( WP_General_Template_Functions::get_bloginfo( $show ) );
+		$info = strip_tags( \get_bloginfo( $show ) );
 		/**
 		 * Filters the bloginfo for use in RSS feeds.
 		 *
@@ -269,7 +269,7 @@ class WP_Feed_Functions {
 
 	/** @see html_type_rss() */
 	public static function html_type_rss() {
-		$type = WP_General_Template_Functions::get_bloginfo( 'html_type' );
+		$type = \get_bloginfo( 'html_type' );
 		if ( str_contains( $type, 'xhtml' ) ) {
 			$type = 'xhtml';
 		} else {
@@ -580,7 +580,7 @@ class WP_Feed_Functions {
 		 * @param string $title      The current blog title.
 		 * @param string $deprecated Unused.
 		 */
-		return apply_filters( 'get_wp_title_rss', WP_General_Template_Functions::wp_get_document_title(), $deprecated );
+		return apply_filters( 'get_wp_title_rss', \wp_get_document_title(), $deprecated );
 	}
 
 	/** @see wp_title_rss() */
@@ -753,7 +753,7 @@ class WP_Feed_Functions {
 			 * is upgraded to a version that includes the fix.
 			 */
 			$feed->init();
-			$feed->set_output_encoding( WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+			$feed->set_output_encoding( \get_bloginfo( 'charset' ) );
 
 			if ( $feed->error() ) {
 				return new WP_Error( 'simplepie-error', $feed->error() );
@@ -769,7 +769,7 @@ class WP_Feed_Functions {
 				$simplepie_instance = clone $feed;
 				$simplepie_instance->set_feed_url( $feed_url );
 				$simplepie_instance->init();
-				$simplepie_instance->set_output_encoding( WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+				$simplepie_instance->set_output_encoding( \get_bloginfo( 'charset' ) );
 
 				if ( $simplepie_instance->error() ) {
 					$simplepie_errors[] = sprintf(
@@ -797,7 +797,7 @@ class WP_Feed_Functions {
 
 		$feed->set_feed_url( $url );
 		$feed->init();
-		$feed->set_output_encoding( WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$feed->set_output_encoding( \get_bloginfo( 'charset' ) );
 
 		if ( $feed->error() ) {
 			return new WP_Error( 'simplepie-error', $feed->error() );

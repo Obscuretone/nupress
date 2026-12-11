@@ -364,7 +364,7 @@ class WP_Deprecated_Functions {
 	public static function get_archives($type='', $limit='', $format='html', $before = '', $after = '', $show_post_count = false) {
 		WP_Functions_Functions::_deprecated_function( 'get_archives', '2.1.0', 'wp_get_archives()' );
 		$args = compact('type', 'limit', 'format', 'before', 'after', 'show_post_count');
-		return WP_General_Template_Functions::wp_get_archives($args);
+		return \wp_get_archives($args);
 	}
 
 	/** @see get_author_link() */
@@ -1426,7 +1426,7 @@ class WP_Deprecated_Functions {
 	public static function get_index_rel_link() {
 		WP_Functions_Functions::_deprecated_function( 'get_index_rel_link', '3.3.0' );
 
-		$link = "<link rel='index' title='" . WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_bloginfo( 'name', 'display' ) ) . "' href='" . WP_Formatting_Functions::esc_url( \user_trailingslashit( WP_General_Template_Functions::get_bloginfo( 'url', 'display' ) ) ) . "' />\n";
+		$link = "<link rel='index' title='" . WP_Formatting_Functions::esc_attr( \get_bloginfo( 'name', 'display' ) ) . "' href='" . WP_Formatting_Functions::esc_url( \user_trailingslashit( \get_bloginfo( 'url', 'display' ) ) ) . "' />\n";
 		return apply_filters( "index_rel_link", $link );
 	}
 

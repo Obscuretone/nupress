@@ -24,7 +24,7 @@ WP_Functions_Functions::_deprecated_file(
 		printf(
 			/* translators: 1: Site name, 2: WordPress */
 			__( '%1$s is proudly powered by %2$s' ),
-			WP_General_Template_Functions::get_bloginfo( 'name' ),
+			\get_bloginfo( 'name' ),
 			'<a href="https://wordpress.org/">WordPress</a>'
 		);
 		?>

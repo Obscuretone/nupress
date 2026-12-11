@@ -2265,7 +2265,7 @@ class WP_Pluggable_Functions {
 
 		// If we don't have a charset from the input headers.
 		if ( ! isset( $charset ) ) {
-			$charset = WP_General_Template_Functions::get_bloginfo( 'charset' );
+			$charset = \get_bloginfo( 'charset' );
 		}
 
 		/**

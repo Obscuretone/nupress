@@ -334,7 +334,7 @@ class WP_Admin_Bar_Functions {
 			return;
 		}
 
-		$blogname = WP_General_Template_Functions::get_bloginfo( 'name' );
+		$blogname = \get_bloginfo( 'name' );
 
 		if ( ! $blogname ) {
 			$blogname = preg_replace( '#^(https?://)?(www\.)?#', '', WP_Link_Template_Functions::get_home_url() );

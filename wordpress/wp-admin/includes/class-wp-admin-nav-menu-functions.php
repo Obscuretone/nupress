@@ -835,7 +835,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 		$num_pages = $get_posts->max_num_pages;
 
-		$page_links = WP_General_Template_Functions::paginate_links(
+		$page_links = \paginate_links(
 			array(
 				'base'               => \add_query_arg(
 					array(
@@ -1189,7 +1189,7 @@ class WP_Admin_Nav_Menu_Functions {
 			) / $per_page
 		);
 
-		$page_links = WP_General_Template_Functions::paginate_links(
+		$page_links = \paginate_links(
 			array(
 				'base'               => \add_query_arg(
 					array(

@@ -30,7 +30,7 @@ class WP_Blocks_Loginout_Functions {
 			$classes .= ' has-login-form';
 
 			// Get the form.
-			$contents = WP_General_Template_Functions::wp_login_form( array( 'echo' => false ) );
+			$contents = \wp_login_form( array( 'echo' => false ) );
 
 			if ( WP_Theme_Functions::wp_is_block_theme() ) {
 				$processor = new WP_HTML_Tag_Processor( $contents );

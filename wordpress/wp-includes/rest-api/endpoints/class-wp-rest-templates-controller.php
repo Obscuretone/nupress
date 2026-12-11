@@ -947,7 +947,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 				return $template_object->plugin ??
 					$template_object->theme;
 			case 'site':
-				return WP_General_Template_Functions::get_bloginfo( 'name' );
+				return \get_bloginfo( 'name' );
 			case 'user':
 				$author = get_user_by( 'id', $template_object->author );
 				if ( ! $author ) {

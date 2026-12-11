@@ -103,7 +103,7 @@ class WP_Widget_Archives extends WP_Widget {
 			?>
 
 			<option value=""><?php echo WP_Formatting_Functions::esc_html( $label ); ?></option>
-			<?php WP_General_Template_Functions::wp_get_archives( $dropdown_args ); ?>
+			<?php \wp_get_archives( $dropdown_args ); ?>
 
 		</select>
 
@@ -154,7 +154,7 @@ class WP_Widget_Archives extends WP_Widget {
 
 			<ul>
 				<?php
-				WP_General_Template_Functions::wp_get_archives(
+				\wp_get_archives(
 					/**
 					 * Filters the arguments for the Archives widget.
 					 *
