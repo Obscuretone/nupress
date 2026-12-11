@@ -23,6 +23,19 @@
  * @see WP_Upgrader
  */
 class Core_Upgrader extends WP_Upgrader {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) );
+	}
+
+	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		parent::__construct( $skin );
+	}
+
 
 	/**
 	 * Initializes the upgrade strings.
@@ -64,7 +77,7 @@ class Core_Upgrader extends WP_Upgrader {
 	 * @return string|false|WP_Error New WordPress version on success, false or WP_Error on failure.
 	 */
 	public function upgrade( $current, $args = array() ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		require ABSPATH . WPINC . '/version.php'; // $wp_version;
 
@@ -236,7 +249,7 @@ class Core_Upgrader extends WP_Upgrader {
 				'success'          => true,
 				'fs_method'        => $wp_filesystem->method,
 				'fs_method_forced' => defined( 'FS_METHOD' ) || \has_filter( 'filesystem_method' ),
-				'fs_method_direct' => ! empty( $GLOBALS['_wp_filesystem_direct_method'] ) ? $GLOBALS['_wp_filesystem_direct_method'] : '',
+				'fs_method_direct' => ! ( $this->wp_instance_dependencies()['@empty'] )( '_wp_filesystem_direct_method' ) ? ( $this->wp_instance_dependencies()['@read'] )( '_wp_filesystem_direct_method' ) : '',
 				'time_taken'       => time() - $start_time,
 				'reported'         => $wp_version,
 				'attempted'        => $current->version,
@@ -401,7 +414,8 @@ class Core_Upgrader extends WP_Upgrader {
 	 * @return bool True if the checksums match, otherwise false.
 	 */
 	public function check_files() {
-		global $wp_version, $wp_local_package;
+		$wp_version =& ( $this->wp_instance_dependencies()['wp_version'] )( 'wp_version' );
+		$wp_local_package =& ( $this->wp_instance_dependencies()['wp_local_package'] )( 'wp_local_package' );
 
 		$checksums = WP_Admin_Update_Functions::get_core_checksums( $wp_version, $wp_local_package ?? 'en_US' );
 

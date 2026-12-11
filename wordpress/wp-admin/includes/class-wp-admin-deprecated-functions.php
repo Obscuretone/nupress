@@ -621,7 +621,7 @@ class WP_Admin_Deprecated_Functions {
 			\add_filter('update_feedback', $feedback);
 
 		require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$upgrader = new Core_Upgrader();
+		$upgrader = new Core_Upgrader( null, _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) ) );
 		return $upgrader->upgrade($current);
 
 	}

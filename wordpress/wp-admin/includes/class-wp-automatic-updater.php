@@ -477,7 +477,7 @@ class WP_Automatic_Updater {
 				/** @phpstan-var Core_Update_Offer $item */
 				// The Core upgrader doesn't use the Upgrader's skin during the actual main part of the upgrade, instead, firing a filter.
 				\add_filter( 'update_feedback', array( $skin, 'feedback' ) );
-				$upgrader = new Core_Upgrader( $skin );
+				$upgrader = new Core_Upgrader( $skin, _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) ) );
 				$context  = ABSPATH;
 				break;
 			case 'plugin':

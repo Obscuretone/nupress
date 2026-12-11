@@ -931,7 +931,7 @@ class WP_Admin_Page_Update_Core_Functions {
 
 		\add_filter( 'update_feedback', 'show_message' );
 
-		$upgrader = new Core_Upgrader();
+		$upgrader = new Core_Upgrader( null, _wp_compose_instance_dependencies( array( '@empty', '@read', 'wp_filesystem', 'wp_local_package', 'wp_version' ) ) );
 		$result   = $upgrader->upgrade(
 			$update,
 			array(
