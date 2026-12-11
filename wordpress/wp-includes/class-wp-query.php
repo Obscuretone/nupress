@@ -2634,7 +2634,7 @@ class WP_Query {
 		} elseif ( ! empty( $post_type ) && is_array( $post_type ) ) {
 			// Sort post types to ensure same cache key generation.
 			sort( $post_type );
-			$post_type_where = " AND {$wpdb->posts}.post_type IN ('" . implode( "', '", WP_Formatting_Functions::esc_sql( $post_type ) ) . "')";
+			$post_type_where = " AND {$wpdb->posts}.post_type IN ('" . implode( "', '", \esc_sql( $post_type ) ) . "')";
 		} elseif ( ! empty( $post_type ) ) {
 			$post_type_where  = $wpdb->prepare( " AND {$wpdb->posts}.post_type = %s", $post_type );
 			$post_type_object = \get_post_type_object( $post_type );

@@ -123,7 +123,7 @@ if ( isset( $_POST['permalink_structure'] ) || isset( $_POST['category_base'] ) 
 			}
 		}
 
-		$permalink_structure = WP_Formatting_Functions::sanitize_option( 'permalink_structure', $permalink_structure );
+		$permalink_structure = \sanitize_option( 'permalink_structure', $permalink_structure );
 
 		$wp_rewrite->set_permalink_structure( $permalink_structure );
 

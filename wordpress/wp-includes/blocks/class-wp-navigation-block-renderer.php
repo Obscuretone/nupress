@@ -398,7 +398,7 @@ class WP_Navigation_Block_Renderer {
 			if ( isset( $block_template->content ) ) {
 				// Expand shortcodes before parsing blocks, matching the order in
 				// `render_block_core_template_part()`.
-				$content       = WP_Formatting_Functions::shortcode_unautop( $block_template->content );
+				$content       = \shortcode_unautop( $block_template->content );
 				$content       = \do_shortcode( $content );
 				$parsed_blocks = WP_Blocks_Functions::parse_blocks( $content );
 				$blocks        = WP_Blocks_Navigation_Functions::block_core_navigation_filter_out_empty_blocks( $parsed_blocks );
@@ -427,7 +427,7 @@ class WP_Navigation_Block_Renderer {
 
 		// Expand shortcodes before parsing blocks, matching the order in
 		// `render_block_core_template_part()`.
-		$markup = WP_Formatting_Functions::shortcode_unautop( $markup );
+		$markup = \shortcode_unautop( $markup );
 		$markup = \do_shortcode( $markup );
 
 		$blocks = WP_Blocks_Functions::parse_blocks( $markup );

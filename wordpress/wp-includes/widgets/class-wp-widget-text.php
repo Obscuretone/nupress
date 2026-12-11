@@ -312,7 +312,7 @@ class WP_Widget_Text extends WP_Widget {
 			 */
 			if ( \has_filter( 'widget_text_content', 'do_shortcode' ) && ! $widget_text_do_shortcode_priority ) {
 				if ( ! empty( $instance['filter'] ) ) {
-					$text = WP_Formatting_Functions::shortcode_unautop( $text );
+					$text = \shortcode_unautop( $text );
 				}
 				$text = \do_shortcode( $text );
 			}

@@ -168,9 +168,9 @@ class WP_Date_Query {
 		}
 
 		if ( ! empty( $date_query['column'] ) ) {
-			$date_query['column'] = WP_Formatting_Functions::esc_sql( $date_query['column'] );
+			$date_query['column'] = \esc_sql( $date_query['column'] );
 		} else {
-			$date_query['column'] = WP_Formatting_Functions::esc_sql( $default_column );
+			$date_query['column'] = \esc_sql( $default_column );
 		}
 
 		$this->column = $this->validate_column( $this->column );
@@ -729,7 +729,7 @@ class WP_Date_Query {
 		// The sub-parts of a $where part.
 		$where_parts = array();
 
-		$column = ( ! empty( $query['column'] ) ) ? WP_Formatting_Functions::esc_sql( $query['column'] ) : $this->column;
+		$column = ( ! empty( $query['column'] ) ) ? \esc_sql( $query['column'] ) : $this->column;
 
 		$column = $this->validate_column( $column );
 

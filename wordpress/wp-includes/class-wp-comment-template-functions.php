@@ -1516,7 +1516,7 @@ class WP_Comment_Template_Functions {
 		echo '    dc:identifier="';
 		WP_Link_Template_Functions::the_permalink();
 		echo '"' . "\n";
-		echo '    dc:title="' . str_replace( '--', '&#x2d;&#x2d;', WP_Formatting_Functions::wptexturize( strip_tags( WP_Post_Template_Functions::get_the_title() ) ) ) . '"' . "\n";
+		echo '    dc:title="' . str_replace( '--', '&#x2d;&#x2d;', \wptexturize( strip_tags( WP_Post_Template_Functions::get_the_title() ) ) ) . '"' . "\n";
 		echo '    trackback:ping="' . WP_Comment_Template_Functions::get_trackback_url() . '"' . " />\n";
 		echo '</rdf:RDF>';
 	}

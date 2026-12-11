@@ -127,7 +127,7 @@ class WP_Admin_Plugin_Functions {
 				$plugin_data['Author'] = '<a href="' . $plugin_data['AuthorURI'] . '">' . $plugin_data['Author'] . '</a>';
 			}
 
-			$plugin_data['Description'] = WP_Formatting_Functions::wptexturize( $plugin_data['Description'] );
+			$plugin_data['Description'] = \wptexturize( $plugin_data['Description'] );
 
 			if ( $plugin_data['Author'] ) {
 				$plugin_data['Description'] .= sprintf(

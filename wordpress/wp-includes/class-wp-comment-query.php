@@ -1241,7 +1241,7 @@ class WP_Comment_Query {
 
 			if ( isset( $meta_query_clauses[ $orderby ] ) ) {
 				$meta_clause = $meta_query_clauses[ $orderby ];
-				$parsed      = sprintf( 'CAST(%s.meta_value AS %s)', WP_Formatting_Functions::esc_sql( $meta_clause['alias'] ), WP_Formatting_Functions::esc_sql( $meta_clause['cast'] ) );
+				$parsed      = sprintf( 'CAST(%s.meta_value AS %s)', \esc_sql( $meta_clause['alias'] ), \esc_sql( $meta_clause['cast'] ) );
 			} else {
 				$parsed = "$wpdb->comments.$orderby";
 			}

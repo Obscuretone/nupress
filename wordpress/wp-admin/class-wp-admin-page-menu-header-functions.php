@@ -105,7 +105,7 @@ class WP_Admin_Page_Menu_Header_Functions {
 				}
 			}
 
-			$title = WP_Formatting_Functions::wptexturize( $item[0] );
+			$title = \wptexturize( $item[0] );
 
 			// Hide separators from screen readers.
 			if ( $is_separator ) {
@@ -218,7 +218,7 @@ class WP_Admin_Page_Menu_Header_Functions {
 						$sub_file = substr( $sub_file, 0, $pos );
 					}
 
-					$title = WP_Formatting_Functions::wptexturize( $sub_item[0] );
+					$title = \wptexturize( $sub_item[0] );
 
 					if ( ! empty( $menu_hook )
 						|| ( ( 'index.php' !== $sub_item[2] )

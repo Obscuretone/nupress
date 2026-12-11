@@ -753,7 +753,7 @@ class WP_Customize_Setting {
 		 */
 		$this->suspend_option_preview();
 		try {
-			$value = WP_Formatting_Functions::sanitize_option( $id_base, $value );
+			$value = \sanitize_option( $id_base, $value );
 		} catch ( Exception $e ) {
 			$this->resume_option_preview();
 			$wp_settings_errors = $previous_settings_errors;

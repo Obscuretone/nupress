@@ -1056,7 +1056,7 @@ final class WP_Theme implements ArrayAccess {
 				}
 				break;
 			case 'Description':
-				$value = WP_Formatting_Functions::wptexturize( $value );
+				$value = \wptexturize( $value );
 				break;
 			case 'Author':
 				if ( $this->get( 'AuthorURI' ) ) {

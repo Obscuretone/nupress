@@ -899,7 +899,7 @@ class WP_Admin_Template_Functions {
 		 * any settings errors you want to show by default.
 		 */
 		if ( $sanitize ) {
-			WP_Formatting_Functions::sanitize_option( $setting, \get_option( $setting ) );
+			\sanitize_option( $setting, \get_option( $setting ) );
 		}
 
 		// If settings were passed back from options.php then use them.

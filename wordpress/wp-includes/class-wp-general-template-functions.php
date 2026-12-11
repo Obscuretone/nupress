@@ -1319,7 +1319,7 @@ class WP_General_Template_Functions {
 
 	/** @see get_archives_link() */
 	public static function get_archives_link( $url, $text, $format = 'html', $before = '', $after = '', $selected = false ) {
-		$text         = WP_Formatting_Functions::wptexturize( $text );
+		$text         = \wptexturize( $text );
 		$url          = WP_Formatting_Functions::esc_url( $url );
 		$aria_current = $selected ? ' aria-current="page"' : '';
 

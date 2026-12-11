@@ -630,7 +630,7 @@ class WP_Admin_Plugin_Install_Functions {
 			<?php if ( ! empty( $api->version ) ) { ?>
 				<li><strong><?php _e( 'Version:' ); ?></strong> <?php echo $api->version; ?></li>
 			<?php } if ( ! empty( $api->author ) ) { ?>
-				<li><strong><?php _e( 'Author:' ); ?></strong> <?php echo WP_Formatting_Functions::links_add_target( $api->author, '_blank' ); ?></li>
+				<li><strong><?php _e( 'Author:' ); ?></strong> <?php echo \links_add_target( $api->author, '_blank' ); ?></li>
 			<?php } if ( ! empty( $api->last_updated ) ) { ?>
 				<li><strong><?php _e( 'Last Updated:' ); ?></strong>
 					<?php
@@ -830,8 +830,8 @@ class WP_Admin_Plugin_Install_Functions {
 		}
 
 		foreach ( (array) $api->sections as $section_name => $content ) {
-			$content = WP_Formatting_Functions::links_add_base_url( $content, 'https://wordpress.org/plugins/' . $api->slug . '/' );
-			$content = WP_Formatting_Functions::links_add_target( $content, '_blank' );
+			$content = \links_add_base_url( $content, 'https://wordpress.org/plugins/' . $api->slug . '/' );
+			$content = \links_add_target( $content, '_blank' );
 
 			$san_section = WP_Formatting_Functions::esc_attr( $section_name );
 

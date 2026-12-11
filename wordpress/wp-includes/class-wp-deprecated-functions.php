@@ -2358,7 +2358,7 @@ class WP_Deprecated_Functions {
 	public static function get_page_by_title( &$wpdb, $page_title, $output = OBJECT, $post_type = 'page' ) {
 		WP_Functions_Functions::_deprecated_function( 'get_page_by_title', '6.2.0', 'WP_Query' );
 		if ( is_array( $post_type ) ) {
-			$post_type           = WP_Formatting_Functions::esc_sql( $post_type );
+			$post_type           = \esc_sql( $post_type );
 			$post_type_in_string = "'" . implode( "','", $post_type ) . "'";
 			$sql                 = $wpdb->prepare(
 				"SELECT ID

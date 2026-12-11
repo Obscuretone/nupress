@@ -2850,7 +2850,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		if ( $object_types ) {
-			$object_types = WP_Formatting_Functions::esc_sql( array_filter( $object_types, 'post_type_exists' ) );
+			$object_types = \esc_sql( array_filter( $object_types, 'post_type_exists' ) );
 		}
 
 		$post_statuses = array( 'publish' );
@@ -2863,7 +2863,7 @@ class WP_Taxonomy_Functions {
 		 * @param string[]    $post_statuses List of post statuses to include in the count. Default is 'publish'.
 		 * @param WP_Taxonomy $taxonomy      Current taxonomy object.
 		 */
-		$post_statuses = WP_Formatting_Functions::esc_sql( apply_filters( 'update_post_term_count_statuses', $post_statuses, $taxonomy ) );
+		$post_statuses = \esc_sql( apply_filters( 'update_post_term_count_statuses', $post_statuses, $taxonomy ) );
 
 		foreach ( (array) $terms as $tt_id ) {
 			$count = 0;
@@ -3743,7 +3743,7 @@ class WP_Taxonomy_Functions {
 
 		// Get the object and term IDs and stick them in a lookup table.
 		$tax_obj      = WP_Taxonomy_Functions::get_taxonomy( $wp_taxonomies, $taxonomy );
-		$object_types = WP_Formatting_Functions::esc_sql( $tax_obj->object_type );
+		$object_types = \esc_sql( $tax_obj->object_type );
 		$results      = $wpdb->get_results( "SELECT object_id, term_taxonomy_id FROM $wpdb->term_relationships INNER JOIN $wpdb->posts ON object_id = ID WHERE term_taxonomy_id IN (" . implode( ',', array_keys( $term_ids ) ) . ") AND post_type IN ('" . implode( "', '", $object_types ) . "') AND post_status = 'publish'" );
 
 		foreach ( $results as $row ) {

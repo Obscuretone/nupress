@@ -3634,7 +3634,7 @@ class WP_Post_Functions {
 		$page_path     = str_replace( '%20', ' ', $page_path );
 		$parts         = explode( '/', trim( $page_path, '/' ) );
 		$parts         = array_map( 'sanitize_title_for_query', $parts );
-		$escaped_parts = WP_Formatting_Functions::esc_sql( $parts );
+		$escaped_parts = \esc_sql( $parts );
 
 		$in_string = "'" . implode( "','", $escaped_parts ) . "'";
 
@@ -3644,7 +3644,7 @@ class WP_Post_Functions {
 			$post_types = array( $post_type, 'attachment' );
 		}
 
-		$post_types          = WP_Formatting_Functions::esc_sql( $post_types );
+		$post_types          = \esc_sql( $post_types );
 		$post_type_in_string = "'" . implode( "','", $post_types ) . "'";
 		$sql                 = "
 		SELECT ID, post_name, post_parent, post_type

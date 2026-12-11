@@ -2078,12 +2078,12 @@ class WP_Admin_Ajax_Actions_Functions {
 
 	/** @see wp_ajax_date_format() */
 	public static function wp_ajax_date_format( &$wp_request_post ) {
-		\wp_die( WP_Functions_Functions::date_i18n( WP_Formatting_Functions::sanitize_option( 'date_format', WP_Formatting_Functions::wp_unslash( $wp_request_post['date'] ) ) ) );
+		\wp_die( WP_Functions_Functions::date_i18n( \sanitize_option( 'date_format', WP_Formatting_Functions::wp_unslash( $wp_request_post['date'] ) ) ) );
 	}
 
 	/** @see wp_ajax_time_format() */
 	public static function wp_ajax_time_format( &$wp_request_post ) {
-		\wp_die( WP_Functions_Functions::date_i18n( WP_Formatting_Functions::sanitize_option( 'time_format', WP_Formatting_Functions::wp_unslash( $wp_request_post['date'] ) ) ) );
+		\wp_die( WP_Functions_Functions::date_i18n( \sanitize_option( 'time_format', WP_Formatting_Functions::wp_unslash( $wp_request_post['date'] ) ) ) );
 	}
 
 	/** @see wp_ajax_wp_fullscreen_save_post() */

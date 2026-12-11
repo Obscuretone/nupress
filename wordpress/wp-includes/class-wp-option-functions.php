@@ -260,7 +260,7 @@ class WP_Option_Functions {
 
 		if ( ! $alloptions ) {
 			$suppress      = $wpdb->suppress_errors();
-			$alloptions_db = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options WHERE autoload IN ( '" . implode( "', '", WP_Formatting_Functions::esc_sql( WP_Option_Functions::wp_autoload_values_to_autoload() ) ) . "' )" );
+			$alloptions_db = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options WHERE autoload IN ( '" . implode( "', '", \esc_sql( WP_Option_Functions::wp_autoload_values_to_autoload() ) ) . "' )" );
 
 			if ( ! $alloptions_db ) {
 				$alloptions_db = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options" );
@@ -1181,7 +1181,7 @@ class WP_Option_Functions {
 				}
 			}
 
-			$value = WP_Formatting_Functions::sanitize_option( $option, $value );
+			$value = \sanitize_option( $option, $value );
 
 			$serialized_value = WP_Functions_Functions::maybe_serialize( $value );
 			$result           = $wpdb->insert(
@@ -1395,7 +1395,7 @@ class WP_Option_Functions {
 		if ( ! WP_Load_Functions::is_multisite() ) {
 			$result = WP_Option_Functions::update_option( $wpdb, $option, $value, false );
 		} else {
-			$value = WP_Formatting_Functions::sanitize_option( $option, $value );
+			$value = \sanitize_option( $option, $value );
 
 			$serialized_value = WP_Functions_Functions::maybe_serialize( $value );
 			$result           = $wpdb->update(
@@ -2159,7 +2159,7 @@ class WP_Option_Functions {
 			$value = clone $value;
 		}
 
-		$value     = WP_Formatting_Functions::sanitize_option( $option, $value );
+		$value     = \sanitize_option( $option, $value );
 		$old_value = WP_Option_Functions::get_option( $wpdb, $option );
 
 		/**
@@ -2351,7 +2351,7 @@ class WP_Option_Functions {
 			$value = clone $value;
 		}
 
-		$value = WP_Formatting_Functions::sanitize_option( $option, $value );
+		$value = \sanitize_option( $option, $value );
 
 		/*
 		 * Make sure the option doesn't already exist.

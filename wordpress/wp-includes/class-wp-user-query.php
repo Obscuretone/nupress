@@ -1032,7 +1032,7 @@ class WP_User_Query {
 			$_orderby            = "FIELD( user_login, '$login__in' )";
 		} elseif ( isset( $meta_query_clauses[ $orderby ] ) ) {
 			$meta_clause = $meta_query_clauses[ $orderby ];
-			$_orderby    = sprintf( 'CAST(%s.meta_value AS %s)', WP_Formatting_Functions::esc_sql( $meta_clause['alias'] ), WP_Formatting_Functions::esc_sql( $meta_clause['cast'] ) );
+			$_orderby    = sprintf( 'CAST(%s.meta_value AS %s)', \esc_sql( $meta_clause['alias'] ), \esc_sql( $meta_clause['cast'] ) );
 		}
 
 		return $_orderby;

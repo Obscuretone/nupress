@@ -566,7 +566,7 @@ CREATE TABLE $wpdb->signups (
 				$insert .= ', ';
 			}
 
-			$value = WP_Functions_Functions::maybe_serialize( WP_Formatting_Functions::sanitize_option( $option, $value ) );
+			$value = WP_Functions_Functions::maybe_serialize( \sanitize_option( $option, $value ) );
 
 			$insert .= $wpdb->prepare( '(%s, %s, %s)', $option, $value, $autoload );
 		}

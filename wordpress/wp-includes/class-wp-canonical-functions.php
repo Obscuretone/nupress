@@ -935,7 +935,7 @@ class WP_Canonical_Functions {
 					if ( empty( $post_types ) ) {
 						return false;
 					}
-					$where .= " AND post_type IN ('" . implode( "', '", WP_Formatting_Functions::esc_sql( $post_types ) ) . "')";
+					$where .= " AND post_type IN ('" . implode( "', '", \esc_sql( $post_types ) ) . "')";
 				} else {
 					if ( ! in_array( \get_query_var( 'post_type' ), $publicly_viewable_post_types, true ) ) {
 						return false;
@@ -943,7 +943,7 @@ class WP_Canonical_Functions {
 					$where .= $wpdb->prepare( ' AND post_type = %s', \get_query_var( 'post_type' ) );
 				}
 			} else {
-				$where .= " AND post_type IN ('" . implode( "', '", WP_Formatting_Functions::esc_sql( $publicly_viewable_post_types ) ) . "')";
+				$where .= " AND post_type IN ('" . implode( "', '", \esc_sql( $publicly_viewable_post_types ) ) . "')";
 			}
 
 			if ( \get_query_var( 'year' ) ) {
@@ -956,7 +956,7 @@ class WP_Canonical_Functions {
 				$where .= $wpdb->prepare( ' AND DAYOFMONTH(post_date) = %d', \get_query_var( 'day' ) );
 			}
 
-			$query = "SELECT ID FROM $wpdb->posts WHERE $where AND post_status IN ('" . implode( "', '", WP_Formatting_Functions::esc_sql( $publicly_viewable_statuses ) ) . "')";
+			$query = "SELECT ID FROM $wpdb->posts WHERE $where AND post_status IN ('" . implode( "', '", \esc_sql( $publicly_viewable_statuses ) ) . "')";
 
 			// Remove the per-request placeholder escape so the cache key is stable across requests.
 			$key          = md5( $wpdb->remove_placeholder_escape( $query ) );

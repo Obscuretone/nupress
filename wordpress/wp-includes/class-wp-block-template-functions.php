@@ -130,7 +130,7 @@ class WP_Block_Template_Functions {
 
 		$content = $wp_embed->run_shortcode( $_wp_current_template_content );
 		$content = $wp_embed->autoembed( $content );
-		$content = WP_Formatting_Functions::shortcode_unautop( $content );
+		$content = \shortcode_unautop( $content );
 		$content = \do_shortcode( $content );
 
 		/*
@@ -166,8 +166,8 @@ class WP_Block_Template_Functions {
 			$content = WP_Blocks_Functions::do_blocks( $content );
 		}
 
-		$content = WP_Formatting_Functions::wptexturize( $content );
-		$content = WP_Formatting_Functions::convert_smilies( $content );
+		$content = \wptexturize( $content );
+		$content = \convert_smilies( $content );
 		$content = WP_Media_Functions::wp_filter_content_tags( $content, 'template' );
 		$content = str_replace( ']]>', ']]&gt;', $content );
 

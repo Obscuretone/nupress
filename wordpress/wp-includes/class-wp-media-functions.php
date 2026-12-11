@@ -2325,7 +2325,7 @@ class WP_Media_Functions {
 			if ( $captiontag && trim( $attachment->post_excerpt ) ) {
 				$output .= "
 				<{$captiontag} class='wp-caption-text gallery-caption' id='$selector-$id'>
-				" . WP_Formatting_Functions::wptexturize( $attachment->post_excerpt ) . "
+				" . \wptexturize( $attachment->post_excerpt ) . "
 				</{$captiontag}>";
 			}
 
