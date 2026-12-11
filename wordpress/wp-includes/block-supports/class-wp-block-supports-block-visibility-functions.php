@@ -7,7 +7,9 @@
 
 class WP_Block_Supports_Block_Visibility_Functions {
 	/** @see wp_render_block_visibility_support() */
-	public static function wp_render_block_visibility_support( $block_content, $block ) {
+	public static function wp_render_block_visibility_support( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 
 		if ( ! $block_type ) {
@@ -98,7 +100,7 @@ class WP_Block_Supports_Block_Visibility_Functions {
 			);
 
 			if ( ! empty( $block_content ) ) {
-				$processor = new WP_HTML_Tag_Processor( $block_content );
+				$processor = $create_processor( $block_content );
 				if ( $processor->next_tag() ) {
 					$processor->add_class( implode( ' ', $class_names ) );
 

@@ -522,7 +522,9 @@ class WP_Block_Supports_States_Functions {
 	}
 
 	/** @see wp_render_block_states_support() */
-	public static function wp_render_block_states_support( $block_content, $block ) {
+	public static function wp_render_block_states_support( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( empty( $block['blockName'] ) || empty( $block_content ) ) {
 			return $block_content;
 		}
@@ -737,7 +739,7 @@ class WP_Block_Supports_States_Functions {
 			)
 		);
 
-		$processor = new WP_HTML_Tag_Processor( $block_content );
+		$processor = $create_processor( $block_content );
 		if ( $processor->next_tag() ) {
 			$processor->add_class( $unique_class );
 		}

@@ -28,7 +28,9 @@ class WP_Block_Supports_Background_Functions {
 	}
 
 	/** @see wp_render_background_support() */
-	public static function wp_render_background_support( $block_content, $block ) {
+	public static function wp_render_background_support( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 		if ( ! $block_type ) {
 			return $block_content;
@@ -86,7 +88,7 @@ class WP_Block_Supports_Background_Functions {
 
 		if ( ! empty( $styles['css'] ) ) {
 			// Inject background styles to the first element, presuming it's the wrapper, if it exists.
-			$tags = new WP_HTML_Tag_Processor( $block_content );
+			$tags = $create_processor( $block_content );
 
 			if ( $tags->next_tag() ) {
 				$existing_style = $tags->get_attribute( 'style' );

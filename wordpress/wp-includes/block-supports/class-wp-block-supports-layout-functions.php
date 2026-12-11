@@ -921,7 +921,9 @@ class WP_Block_Supports_Layout_Functions {
 	}
 
 	/** @see wp_render_layout_support_flag() */
-	public static function wp_render_layout_support_flag( $block_content, $block ) {
+	public static function wp_render_layout_support_flag( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$block_type            = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 		$block_supports_layout = WP_Blocks_Functions::block_has_support( $block_type, 'layout', false ) || WP_Blocks_Functions::block_has_support( $block_type, '__experimentalLayout', false );
 		$style_attr            = $block['attrs']['style'] ?? array();
@@ -1037,7 +1039,7 @@ class WP_Block_Supports_Layout_Functions {
 		}
 
 		// Prep the processor for modifying the block output.
-		$processor = new WP_HTML_Tag_Processor( $block_content );
+		$processor = $create_processor( $block_content );
 
 		// Having no tags implies there are no tags onto which to add class names.
 		if ( ! $processor->next_tag() ) {
@@ -1342,7 +1344,7 @@ class WP_Block_Supports_Layout_Functions {
 		$inner_block_wrapper_classes = null;
 		$first_chunk                 = $block['innerContent'][0] ?? null;
 		if ( is_string( $first_chunk ) && count( $block['innerContent'] ) > 1 ) {
-			$first_chunk_processor = new WP_HTML_Tag_Processor( $first_chunk );
+			$first_chunk_processor = $create_processor( $first_chunk );
 			/*
 			 * Use a stack to track open elements as tags are visited. Void elements
 			 * (those without a matching closing tag) are excluded so they don't
@@ -1410,7 +1412,9 @@ class WP_Block_Supports_Layout_Functions {
 	}
 
 	/** @see wp_restore_group_inner_container() */
-	public static function wp_restore_group_inner_container( $block_content, $block ) {
+	public static function wp_restore_group_inner_container( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$tag_name_attr                    = $block['attrs']['tagName'] ?? null;
 		$tag_name                         = is_string( $tag_name_attr ) ? $tag_name_attr : 'div';
 		$group_with_inner_container_regex = sprintf(
@@ -1431,7 +1435,7 @@ class WP_Block_Supports_Layout_Functions {
 		 * have to be removed from the outer wrapper and then added to the inner.
 		 */
 		$layout_classes = array();
-		$processor      = new WP_HTML_Tag_Processor( $block_content );
+		$processor      = $create_processor( $block_content );
 
 		if ( $processor->next_tag( array( 'class_name' => 'wp-block-group' ) ) ) {
 			foreach ( $processor->class_list() as $class_name ) {
@@ -1457,7 +1461,7 @@ class WP_Block_Supports_Layout_Functions {
 
 		// Add layout classes to inner wrapper.
 		if ( ! empty( $layout_classes ) ) {
-			$processor = new WP_HTML_Tag_Processor( $updated_content );
+			$processor = $create_processor( $updated_content );
 			if ( $processor->next_tag( array( 'class_name' => 'wp-block-group__inner-container' ) ) ) {
 				foreach ( $layout_classes as $class_name ) {
 					$processor->add_class( $class_name );
@@ -1469,12 +1473,14 @@ class WP_Block_Supports_Layout_Functions {
 	}
 
 	/** @see wp_restore_image_outer_container() */
-	public static function wp_restore_image_outer_container( $block_content, $block ) {
+	public static function wp_restore_image_outer_container( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			return $block_content;
 		}
 
-		$figure_processor = new WP_HTML_Tag_Processor( $block_content );
+		$figure_processor = $create_processor( $block_content );
 		if (
 			! $figure_processor->next_tag( 'FIGURE' ) ||
 			! $figure_processor->has_class( 'wp-block-image' ) ||
@@ -1501,7 +1507,7 @@ class WP_Block_Supports_Layout_Functions {
 		 *     // To this…
 		 *     <div class="wp-block-image hires"><figure class="wide">…
 		 */
-		$wrapper_processor = new WP_HTML_Tag_Processor( '<div>' );
+		$wrapper_processor = $create_processor( '<div>' );
 		$wrapper_processor->next_token();
 		$wrapper_processor->set_attribute(
 			'class',

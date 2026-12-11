@@ -202,7 +202,9 @@ class WP_Block_Supports_Elements_Functions {
 	}
 
 	/** @see wp_render_elements_class_name() */
-	public static function wp_render_elements_class_name( $block_content, $block ) {
+	public static function wp_render_elements_class_name( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$class_name_attr   = $block['attrs']['className'] ?? null;
 		$class_name_prefix = 'wp-elements-';
 		if ( ! is_string( $class_name_attr ) || ! str_contains( $class_name_attr, $class_name_prefix ) ) {
@@ -224,7 +226,7 @@ class WP_Block_Supports_Elements_Functions {
 			return $block_content;
 		}
 
-		$tags = new WP_HTML_Tag_Processor( $block_content );
+		$tags = $create_processor( $block_content );
 		if ( $tags->next_tag() ) {
 			$tags->add_class( $matched_class_name );
 		}

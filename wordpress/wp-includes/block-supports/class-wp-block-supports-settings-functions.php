@@ -12,7 +12,9 @@ class WP_Block_Supports_Settings_Functions {
 	}
 
 	/** @see _wp_add_block_level_presets_class() */
-	public static function _wp_add_block_level_presets_class( $block_content, $block ) {
+	public static function _wp_add_block_level_presets_class( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( ! $block_content ) {
 			return $block_content;
 		}
@@ -31,7 +33,7 @@ class WP_Block_Supports_Settings_Functions {
 
 		// Like the layout hook this assumes the hook only applies to blocks with a single wrapper.
 		// Add the class name to the first element, presuming it's the wrapper, if it exists.
-		$tags = new WP_HTML_Tag_Processor( $block_content );
+		$tags = $create_processor( $block_content );
 		if ( $tags->next_tag() ) {
 			$tags->add_class( WP_Block_Supports_Settings_Functions::_wp_get_presets_class_name( $block ) );
 		}

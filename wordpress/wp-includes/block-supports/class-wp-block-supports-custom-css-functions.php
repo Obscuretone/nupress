@@ -166,7 +166,9 @@ class WP_Block_Supports_Custom_Css_Functions {
 	}
 
 	/** @see wp_render_custom_css_class_name() */
-	public static function wp_render_custom_css_class_name( $block_content, $block ) {
+	public static function wp_render_custom_css_class_name( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$class_name_attr    = $block['attrs']['className'] ?? null;
 		$class_name_prefix  = 'wp-custom-css-';
 		$matched_class_name = null;
@@ -193,7 +195,7 @@ class WP_Block_Supports_Custom_Css_Functions {
 			return $block_content;
 		}
 
-		$tags = new WP_HTML_Tag_Processor( $block_content );
+		$tags = $create_processor( $block_content );
 		if ( $tags->next_tag() ) {
 			$tags->add_class( 'has-custom-css' );
 			$tags->add_class( $matched_class_name );

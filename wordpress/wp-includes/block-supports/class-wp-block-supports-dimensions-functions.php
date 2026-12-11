@@ -76,7 +76,9 @@ class WP_Block_Supports_Dimensions_Functions {
 	}
 
 	/** @see wp_render_dimensions_support() */
-	public static function wp_render_dimensions_support( $block_content, $block ) {
+	public static function wp_render_dimensions_support( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		$block_type               = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 		$block_attributes         = ( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ) ? $block['attrs'] : array();
 		$has_aspect_ratio_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'dimensions', 'aspectRatio' ), false );
@@ -108,7 +110,7 @@ class WP_Block_Supports_Dimensions_Functions {
 
 		if ( ! empty( $styles['css'] ) ) {
 			// Inject dimensions styles to the first element, presuming it's the wrapper, if it exists.
-			$tags = new WP_HTML_Tag_Processor( $block_content );
+			$tags = $create_processor( $block_content );
 
 			if ( $tags->next_tag() ) {
 				$existing_style = $tags->get_attribute( 'style' );

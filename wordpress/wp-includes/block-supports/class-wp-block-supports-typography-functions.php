@@ -273,13 +273,15 @@ class WP_Block_Supports_Typography_Functions {
 	}
 
 	/** @see wp_render_typography_support() */
-	public static function wp_render_typography_support( $block_content, $block ) {
+	public static function wp_render_typography_support( $block_content, $block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+
 		if ( ! empty( $block['attrs']['fitText'] ) && ! \is_admin() ) {
 			WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-editor/utils/fit-text-frontend' );
 
 			// Add Interactivity API directives for fit text to work with client-side navigation.
 			if ( ! empty( $block_content ) ) {
-				$processor = new WP_HTML_Tag_Processor( $block_content );
+				$processor = $create_processor( $block_content );
 				if ( $processor->next_tag() ) {
 					$processor->add_class( 'has-fit-text' );
 					if ( ! $processor->get_attribute( 'data-wp-interactive' ) ) {
