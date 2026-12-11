@@ -393,7 +393,7 @@ class WP_MS_Deprecated_Functions {
 		WP_Admin_Schema_Functions::populate_roles();
 
 		// populate_roles() clears previous role definitions so we start over.
-		$wp_roles = new WP_Roles();
+		$wp_roles = new WP_Roles( null, _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) ) );
 
 		$siteurl = $home = WP_Formatting_Functions::untrailingslashit( $url );
 

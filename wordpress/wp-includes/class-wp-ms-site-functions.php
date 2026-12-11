@@ -980,7 +980,7 @@ class WP_MS_Site_Functions {
 
 		// Populate the site's roles.
 		WP_Admin_Schema_Functions::populate_roles();
-		$wp_roles = new WP_Roles();
+		$wp_roles = new WP_Roles( null, _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) ) );
 
 		// Populate metadata for the site.
 		\populate_site_meta( $site->id, $args['meta'] );

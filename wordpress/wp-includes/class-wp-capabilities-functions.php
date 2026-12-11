@@ -1080,7 +1080,7 @@ class WP_Capabilities_Functions {
 	/** @see wp_roles() */
 	public static function wp_roles( &$wp_roles ): WP_Roles {
 		if ( ! ( $wp_roles instanceof WP_Roles ) ) {
-			$wp_roles = new WP_Roles();
+			$wp_roles = new WP_Roles( null, _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) ) );
 		}
 		return $wp_roles;
 	}

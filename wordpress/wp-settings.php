@@ -727,7 +727,7 @@ $GLOBALS['wp_widget_factory'] = new WP_Widget_Factory();
  *
  * @global WP_Roles $wp_roles WordPress role management object.
  */
-$GLOBALS['wp_roles'] = new WP_Roles();
+$GLOBALS['wp_roles'] = new WP_Roles( null, _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) ) );
 
 /**
  * Fires before the theme is loaded.

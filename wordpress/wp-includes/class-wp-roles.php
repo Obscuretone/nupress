@@ -25,6 +25,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Roles {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_user_roles', 'wpdb' ) );
+	}
+
 	/**
 	 * List of roles and capabilities.
 	 *
@@ -83,8 +90,10 @@ class WP_Roles {
 	 *
 	 * @param int $site_id Site ID to initialize roles for. Default is the current site.
 	 */
-	public function __construct( $site_id = null ) {
-		global $wp_user_roles;
+	public function __construct( $site_id = null, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		$wp_user_roles =& ( $this->wp_instance_dependencies()['wp_user_roles'] )( 'wp_user_roles' );
 
 		$this->use_db = empty( $wp_user_roles );
 
@@ -331,7 +340,7 @@ class WP_Roles {
 	 * @param int $site_id Site ID to initialize roles for. Default is the current site.
 	 */
 	public function for_site( $site_id = null ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		if ( ! empty( $site_id ) ) {
 			$this->site_id = WP_Load_Functions::absint( $site_id );
@@ -371,7 +380,7 @@ class WP_Roles {
 	 * @return array Roles array.
 	 */
 	protected function get_roles_data() {
-		global $wp_user_roles;
+		$wp_user_roles =& ( $this->wp_instance_dependencies()['wp_user_roles'] )( 'wp_user_roles' );
 
 		if ( ! empty( $wp_user_roles ) ) {
 			return $wp_user_roles;
