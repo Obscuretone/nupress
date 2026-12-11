@@ -41,7 +41,8 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.5.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace      = 'wp/v2';
 		$this->rest_base      = 'block-types';
 		$this->block_registry = WP_Block_Type_Registry::get_instance();
@@ -135,7 +136,7 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		if ( $request->is_method( 'HEAD' ) ) {
 			// Return early as this handler doesn't add any response headers.
-			return new WP_REST_Response( array() );
+			return ( $this->wp_rest_response_factory )( array() );
 		}
 
 		$data        = array();
@@ -260,7 +261,7 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-block-types-controller.php */
-			return apply_filters( 'rest_prepare_block_type', new WP_REST_Response( array() ), $block_type, $request );
+			return apply_filters( 'rest_prepare_block_type', ( $this->wp_rest_response_factory )( array() ), $block_type, $request );
 		}
 
 		$fields = $this->get_fields_for_response( $request );

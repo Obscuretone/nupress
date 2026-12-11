@@ -47,7 +47,8 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -408,7 +409,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $users );
+		$response = $is_head_request ? ( $this->wp_rest_response_factory )( array() ) : WP_REST_Api_Functions::rest_ensure_response( $users );
 
 		// Store pagination values for headers then unset for count query.
 		$per_page = (int) $prepared_args['number'];
@@ -994,7 +995,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$response = new WP_REST_Response();
+		$response = ( $this->wp_rest_response_factory )();
 		$response->set_data(
 			array(
 				'deleted'  => true,
@@ -1061,7 +1062,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php */
-			return apply_filters( 'rest_prepare_user', new WP_REST_Response( array() ), $user, $request );
+			return apply_filters( 'rest_prepare_user', ( $this->wp_rest_response_factory )( array() ), $user, $request );
 		}
 
 		$fields = $this->get_fields_for_response( $request );

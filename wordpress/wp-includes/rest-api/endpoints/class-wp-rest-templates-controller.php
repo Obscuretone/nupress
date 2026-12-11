@@ -31,7 +31,8 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $post_type Post type.
 	 */
-	public function __construct( $post_type ) {
+	public function __construct( $post_type, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->post_type = $post_type;
 		$obj             = \get_post_type_object( $post_type );
 		$this->rest_base = ! empty( $obj->rest_base ) ? $obj->rest_base : $obj->name;
@@ -271,7 +272,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		if ( $request->is_method( 'HEAD' ) ) {
 			// Return early as this handler doesn't add any response headers.
-			return new WP_REST_Response( array() );
+			return ( $this->wp_rest_response_factory )( array() );
 		}
 
 		$query = array();
@@ -527,7 +528,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		if ( $force ) {
 			$previous = $this->prepare_item_for_response( $template, $request );
 			$result   = \wp_delete_post( $id, true );
-			$response = new WP_REST_Response();
+			$response = ( $this->wp_rest_response_factory )();
 			$response->set_data(
 				array(
 					'deleted'  => true,
@@ -689,7 +690,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
-			return new WP_REST_Response( array() );
+			return ( $this->wp_rest_response_factory )( array() );
 		}
 
 		/*

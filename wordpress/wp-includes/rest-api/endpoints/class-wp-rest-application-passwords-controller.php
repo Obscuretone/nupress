@@ -21,7 +21,8 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.6.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'users/(?P<user_id>(?:[\d]+|me))/application-passwords';
 	}
@@ -151,7 +152,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 			);
 		}
 
-		return new WP_REST_Response( $response );
+		return ( $this->wp_rest_response_factory )( $response );
 	}
 
 	/**
@@ -402,7 +403,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 			return $deleted;
 		}
 
-		return new WP_REST_Response(
+		return ( $this->wp_rest_response_factory )(
 			array(
 				'deleted' => true,
 				'count'   => $deleted,
@@ -465,7 +466,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 			return $deleted;
 		}
 
-		return new WP_REST_Response(
+		return ( $this->wp_rest_response_factory )(
 			array(
 				'deleted'  => true,
 				'previous' => $previous->get_data(),
@@ -628,7 +629,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		$prepared = $this->add_additional_fields_to_object( $prepared, $request );
 		$prepared = $this->filter_response_by_context( $prepared, $request['context'] );
 
-		$response = new WP_REST_Response( $prepared );
+		$response = ( $this->wp_rest_response_factory )( $prepared );
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $user, $item ) );

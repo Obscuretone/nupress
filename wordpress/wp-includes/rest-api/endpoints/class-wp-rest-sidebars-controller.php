@@ -38,7 +38,8 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->namespace = 'wp/v2';
@@ -130,7 +131,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		if ( $request->is_method( 'HEAD' ) ) {
 			// Return early as this handler doesn't add any response headers.
-			return new WP_REST_Response( array() );
+			return ( $this->wp_rest_response_factory )( array() );
 		}
 
 		$this->retrieve_widgets();
@@ -339,7 +340,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-sidebars-controller.php */
-			return apply_filters( 'rest_prepare_sidebar', new WP_REST_Response( array() ), $raw_sidebar, $request );
+			return apply_filters( 'rest_prepare_sidebar', ( $this->wp_rest_response_factory )( array() ), $raw_sidebar, $request );
 		}
 
 		$id      = $raw_sidebar['id'];

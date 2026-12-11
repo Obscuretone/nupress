@@ -47,7 +47,8 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null ) {
+	public function __construct( $parent_post_type = 'wp_global_styles', ?callable $create_post_query = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		parent::__construct( $parent_post_type, null, $create_post_query );
 		$post_type_object  = \get_post_type_object( $parent_post_type );
 		$parent_controller = $post_type_object->get_rest_controller();
@@ -254,7 +255,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 
 			$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 		} else {
-			$response = new WP_REST_Response( array() );
+			$response = ( $this->wp_rest_response_factory )( array() );
 		}
 
 		$response->header( 'X-WP-Total', (int) $total_revisions );
@@ -297,7 +298,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	public function prepare_item_for_response( $post, $request ) {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
-			return new WP_REST_Response( array() );
+			return ( $this->wp_rest_response_factory )( array() );
 		}
 
 		$parent               = $this->get_parent( $request['parent'] );

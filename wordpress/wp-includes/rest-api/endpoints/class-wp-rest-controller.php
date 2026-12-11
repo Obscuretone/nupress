@@ -14,6 +14,9 @@
  */
 #[AllowDynamicProperties]
 abstract class WP_REST_Controller {
+	/** @var callable Factory for REST response objects. */
+	protected $wp_rest_response_factory = array( WP_REST_Response_Factory::class, 'create' );
+
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -21,7 +24,8 @@ abstract class WP_REST_Controller {
 		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_rest_additional_fields' ) );
 	}
 
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 	}
 

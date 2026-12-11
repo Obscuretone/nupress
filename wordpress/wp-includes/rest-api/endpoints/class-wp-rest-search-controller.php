@@ -74,7 +74,8 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 	 * @param array $search_handlers List of search handlers to use in the controller. Each search
 	 *                               handler instance must extend the `WP_REST_Search_Handler` class.
 	 */
-	public function __construct( array $search_handlers ) {
+	public function __construct( array $search_handlers, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'search';
 
@@ -177,7 +178,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $results );
+		$response = $is_head_request ? ( $this->wp_rest_response_factory )( array() ) : WP_REST_Api_Functions::rest_ensure_response( $results );
 		$response->header( 'X-WP-Total', $total );
 		$response->header( 'X-WP-TotalPages', $max_pages );
 
@@ -213,7 +214,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 
 		$handler = $this->get_search_handler( $request );
 		if ( WP_Load_Functions::is_wp_error( $handler ) ) {
-			return new WP_REST_Response();
+			return ( $this->wp_rest_response_factory )();
 		}
 
 		$fields = $this->get_fields_for_response( $request );

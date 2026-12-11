@@ -429,7 +429,9 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_ensure_response() */
-	public static function rest_ensure_response( $response ) {
+	public static function rest_ensure_response( $response, ?callable $create_response = null ) {
+		$create_response ??= array( WP_REST_Response_Factory::class, 'create' );
+
 		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
@@ -443,14 +445,14 @@ class WP_REST_Api_Functions {
 		 * all the required methods used in WP_REST_Server::dispatch().
 		 */
 		if ( $response instanceof WP_HTTP_Response ) {
-			return new WP_REST_Response(
+			return $create_response(
 				$response->get_data(),
 				$response->get_status(),
 				$response->get_headers()
 			);
 		}
 
-		return new WP_REST_Response( $response );
+		return $create_response( $response );
 	}
 
 	/** @see rest_handle_deprecated_function() */
@@ -505,12 +507,14 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_handle_options_request() */
-	public static function rest_handle_options_request( $response, $handler, $request ) {
+	public static function rest_handle_options_request( $response, $handler, $request, ?callable $create_response = null ) {
+		$create_response ??= array( WP_REST_Response_Factory::class, 'create' );
+
 		if ( ! empty( $response ) || $request->get_method() !== 'OPTIONS' ) {
 			return $response;
 		}
 
-		$response = new WP_REST_Response();
+		$response = $create_response();
 		$data     = array();
 
 		foreach ( $handler->get_routes() as $route => $endpoints ) {
@@ -2805,7 +2809,9 @@ class WP_REST_Api_Functions {
 	}
 
 	/** @see rest_convert_error_to_response() */
-	public static function rest_convert_error_to_response( $error ) {
+	public static function rest_convert_error_to_response( $error, ?callable $create_response = null ) {
+		$create_response ??= array( WP_REST_Response_Factory::class, 'create' );
+
 		$status = array_reduce(
 			$error->get_all_error_data(),
 			/**
@@ -2849,7 +2855,7 @@ class WP_REST_Api_Functions {
 			$data['additional_errors'] = $errors;
 		}
 
-		return new WP_REST_Response( $data, $status );
+		return $create_response( $data, $status );
 	}
 
 	/** @see rest_output_rsd() */

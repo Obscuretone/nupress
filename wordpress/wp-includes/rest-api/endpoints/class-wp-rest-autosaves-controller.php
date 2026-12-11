@@ -56,7 +56,8 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type ) {
+	public function __construct( $parent_post_type, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->parent_post_type = $parent_post_type;
 		$post_type_object       = \get_post_type_object( $parent_post_type );
 		$parent_controller      = $post_type_object->get_rest_controller();
@@ -319,7 +320,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 
 		if ( $request->is_method( 'HEAD' ) ) {
 			// Return early as this handler doesn't add any response headers.
-			return new WP_REST_Response( array() );
+			return ( $this->wp_rest_response_factory )( array() );
 		}
 		$response  = array();
 		$parent_id = $parent->ID;
@@ -467,7 +468,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-autosaves-controller.php */
-			return apply_filters( 'rest_prepare_autosave', new WP_REST_Response( array() ), $post, $request );
+			return apply_filters( 'rest_prepare_autosave', ( $this->wp_rest_response_factory )( array() ), $post, $request );
 		}
 		$response = $this->revisions_controller->prepare_item_for_response( $post, $request );
 		$fields   = $this->get_fields_for_response( $request );

@@ -30,7 +30,8 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.5.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->namespace = 'wp/v2';
@@ -157,7 +158,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 			$plugins[] = $this->prepare_response_for_collection( $this->prepare_item_for_response( $data, $request ) );
 		}
 
-		return new WP_REST_Response( $plugins );
+		return ( $this->wp_rest_response_factory )( $plugins );
 	}
 
 	/**
@@ -567,7 +568,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 			return $deleted;
 		}
 
-		return new WP_REST_Response(
+		return ( $this->wp_rest_response_factory )(
 			array(
 				'deleted'  => true,
 				'previous' => $prepared->get_data(),
@@ -610,7 +611,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 
 		$data = $this->add_additional_fields_to_object( $data, $request );
 
-		$response = new WP_REST_Response( $data );
+		$response = ( $this->wp_rest_response_factory )( $data );
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $item ) );

@@ -66,7 +66,8 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+	public function __construct( $parent_post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -388,7 +389,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 			$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 		} else {
-			$response = new WP_REST_Response( array() );
+			$response = ( $this->wp_rest_response_factory )( array() );
 		}
 
 		$response->header( 'X-WP-Total', (int) $total_revisions );
@@ -556,7 +557,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$response = new WP_REST_Response();
+		$response = ( $this->wp_rest_response_factory )();
 		$response->set_data(
 			array(
 				'deleted'  => true,
@@ -643,7 +644,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-revisions-controller.php */
-			$response = apply_filters( 'rest_prepare_revision', new WP_REST_Response( array() ), $post, $request );
+			$response = apply_filters( 'rest_prepare_revision', ( $this->wp_rest_response_factory )( array() ), $post, $request );
 
 			$this->restore_post_data( $previous_post );
 

@@ -44,7 +44,8 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->namespace = 'wp/v2';
@@ -147,7 +148,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		if ( $request->is_method( 'HEAD' ) ) {
 			// Return early as this handler doesn't add any response headers.
-			return new WP_REST_Response( array() );
+			return ( $this->wp_rest_response_factory )( array() );
 		}
 
 		$this->retrieve_widgets();
@@ -173,7 +174,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_REST_Response( $prepared );
+		return ( $this->wp_rest_response_factory )( $prepared );
 	}
 
 	/**
@@ -704,7 +705,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-widgets-controller.php */
-			return apply_filters( 'rest_prepare_widget', new WP_REST_Response( array() ), $widget, $request );
+			return apply_filters( 'rest_prepare_widget', ( $this->wp_rest_response_factory )( array() ), $widget, $request );
 		}
 
 		$parsed_id = WP_Widgets_Functions::wp_parse_widget_id( $widget_id );

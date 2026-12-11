@@ -47,6 +47,9 @@
  */
 #[AllowDynamicProperties]
 class WP_REST_Server {
+	/** @var callable Factory for REST response objects. */
+	protected $wp_rest_response_factory = array( WP_REST_Response_Factory::class, 'create' );
+
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -154,7 +157,8 @@ class WP_REST_Server {
 	 *
 	 * @since 4.4.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->endpoints = array(
@@ -767,7 +771,7 @@ class WP_REST_Server {
 
 		$target_hints = array();
 
-		$response = new WP_REST_Response();
+		$response = WP_REST_Response_Factory::create();
 		$response->set_matched_route( $match[0] );
 		$response->set_matched_handler( $match[1] );
 		$headers = WP_REST_Api_Functions::rest_send_allow_header( $response, $server, $request )->get_headers();
@@ -1593,7 +1597,7 @@ class WP_REST_Server {
 			$available = array_merge( $available, WP_Media_Functions::_wp_get_client_side_media_image_settings() );
 		}
 
-		$response = new WP_REST_Response( $available );
+		$response = ( $this->wp_rest_response_factory )( $available );
 
 		$fields = $request['_fields'] ?? '';
 		$fields = WP_Functions_Functions::wp_parse_list( $fields );
@@ -2035,7 +2039,7 @@ class WP_REST_Server {
 				}
 			}
 
-			return new WP_REST_Response(
+			return ( $this->wp_rest_response_factory )(
 				array(
 					'failed'    => 'validation',
 					'responses' => $responses,
@@ -2096,7 +2100,7 @@ class WP_REST_Server {
 			$responses[] = $this->envelope_response( $result, false )->get_data();
 		}
 
-		return new WP_REST_Response( array( 'responses' => $responses ), WP_Http::MULTI_STATUS );
+		return ( $this->wp_rest_response_factory )( array( 'responses' => $responses ), WP_Http::MULTI_STATUS );
 	}
 
 	/**

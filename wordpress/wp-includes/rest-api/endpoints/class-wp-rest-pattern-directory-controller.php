@@ -24,7 +24,8 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'pattern-directory';
 	}
@@ -163,7 +164,7 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 
 		if ( $request->is_method( 'HEAD' ) ) {
 			// Return early as this handler doesn't add any response headers.
-			return new WP_REST_Response( array() );
+			return ( $this->wp_rest_response_factory )( array() );
 		}
 
 		$response = array();
@@ -176,7 +177,7 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 			}
 		}
 
-		return new WP_REST_Response( $response );
+		return ( $this->wp_rest_response_factory )( $response );
 	}
 
 	/**
@@ -206,7 +207,7 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 
 		$prepared_pattern = $this->add_additional_fields_to_object( $prepared_pattern, $request );
 
-		$response = new WP_REST_Response( $prepared_pattern );
+		$response = ( $this->wp_rest_response_factory )( $prepared_pattern );
 
 		/**
 		 * Filters the REST API response for a block pattern.

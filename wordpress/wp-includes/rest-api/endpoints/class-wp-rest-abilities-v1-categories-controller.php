@@ -96,7 +96,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 		$max_pages        = (int) ceil( $total_categories / $per_page );
 
 		if ( $request->get_method() === 'HEAD' ) {
-			$response = new WP_REST_Response( array() );
+			$response = ( $this->wp_rest_response_factory )( array() );
 		} else {
 			$categories = array_slice( $categories, $offset, $per_page );
 

@@ -64,7 +64,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $post_type Post type.
 	 */
-	public function __construct( $post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null ) {
+	public function __construct( $post_type, ?array $instance_dependencies = null, ?callable $create_post_query = null, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->wp_post_query_factory = $create_post_query ?? $this->wp_post_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
@@ -525,7 +526,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $posts );
+		$response = $is_head_request ? ( $this->wp_rest_response_factory )( array() ) : WP_REST_Api_Functions::rest_ensure_response( $posts );
 
 		$response->header( 'X-WP-Total', (int) $total_posts );
 		$response->header( 'X-WP-TotalPages', (int) $max_pages );
@@ -1148,7 +1149,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		if ( $force ) {
 			$previous = $this->prepare_item_for_response( $post, $request );
 			$result   = \wp_delete_post( $id, true );
-			$response = new WP_REST_Response();
+			$response = ( $this->wp_rest_response_factory )();
 			$response->set_data(
 				array(
 					'deleted'  => true,
@@ -1904,7 +1905,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php */
-			return apply_filters( "rest_prepare_{$this->post_type}", new WP_REST_Response( array() ), $post, $request );
+			return apply_filters( "rest_prepare_{$this->post_type}", ( $this->wp_rest_response_factory )( array() ), $post, $request );
 		}
 
 		$fields = $this->get_fields_for_response( $request );

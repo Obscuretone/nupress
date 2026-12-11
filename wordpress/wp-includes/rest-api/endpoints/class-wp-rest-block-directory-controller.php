@@ -21,7 +21,8 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.5.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'block-directory';
 	}
@@ -151,7 +152,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 
 		$this->add_additional_fields_to_object( $block, $request );
 
-		$response = new WP_REST_Response( $block );
+		$response = ( $this->wp_rest_response_factory )( $block );
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $plugin ) );

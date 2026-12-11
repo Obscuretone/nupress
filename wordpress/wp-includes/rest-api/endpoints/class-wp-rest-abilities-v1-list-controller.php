@@ -117,7 +117,7 @@ class WP_REST_Abilities_V1_List_Controller extends WP_REST_Controller {
 		$max_pages       = (int) ceil( $total_abilities / $per_page );
 
 		if ( $request->get_method() === 'HEAD' ) {
-			$response = new WP_REST_Response( array() );
+			$response = ( $this->wp_rest_response_factory )( array() );
 		} else {
 			$abilities = array_slice( $abilities, $offset, $per_page );
 

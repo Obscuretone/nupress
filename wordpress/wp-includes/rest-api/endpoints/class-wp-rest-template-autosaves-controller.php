@@ -47,7 +47,8 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type ) {
+	public function __construct( $parent_post_type, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		parent::__construct( $parent_post_type );
 		$post_type_object       = \get_post_type_object( $parent_post_type );
 		$parent_controller      = $post_type_object->get_rest_controller();
@@ -183,7 +184,7 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 		$data    = $this->filter_response_by_context( $data, $context );
 
 		// Wrap the data in a response object.
-		$response = new WP_REST_Response( $data );
+		$response = ( $this->wp_rest_response_factory )( $data );
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$links = $this->prepare_links( $template );

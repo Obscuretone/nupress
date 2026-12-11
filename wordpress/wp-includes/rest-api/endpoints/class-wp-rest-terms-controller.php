@@ -63,7 +63,8 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $taxonomy Taxonomy key.
 	 */
-	public function __construct( $taxonomy ) {
+	public function __construct( $taxonomy, ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->taxonomy  = $taxonomy;
 		$tax_obj         = \get_taxonomy( $taxonomy );
 		$this->rest_base = ! empty( $tax_obj->rest_base ) ? $tax_obj->rest_base : $tax_obj->name;
@@ -374,7 +375,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $response );
+		$response = $is_head_request ? ( $this->wp_rest_response_factory )( array() ) : WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		// Store pagination values for headers.
 		$per_page = (int) $prepared_args['number'];
@@ -799,7 +800,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$response = new WP_REST_Response();
+		$response = ( $this->wp_rest_response_factory )();
 		$response->set_data(
 			array(
 				'deleted'  => true,
@@ -903,7 +904,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-terms-controller.php */
-			return apply_filters( "rest_prepare_{$this->taxonomy}", new WP_REST_Response( array() ), $item, $request );
+			return apply_filters( "rest_prepare_{$this->taxonomy}", ( $this->wp_rest_response_factory )( array() ), $item, $request );
 		}
 
 		$fields = $this->get_fields_for_response( $request );

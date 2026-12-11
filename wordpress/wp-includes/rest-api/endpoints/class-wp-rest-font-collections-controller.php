@@ -21,7 +21,8 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 	 *
 	 * @since 6.5.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_response = null ) {
+		$this->wp_rest_response_factory = $create_response ?? $this->wp_rest_response_factory;
 		$this->rest_base = 'font-collections';
 		$this->namespace = 'wp/v2';
 	}
@@ -114,7 +115,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			$items[] = $item;
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $items );
+		$response = $is_head_request ? ( $this->wp_rest_response_factory )( array() ) : WP_REST_Api_Functions::rest_ensure_response( $items );
 
 		$response->header( 'X-WP-Total', (int) $total_items );
 		$response->header( 'X-WP-TotalPages', $max_pages );
@@ -194,7 +195,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			 */
 			if ( $request->is_method( 'HEAD' ) ) {
 				/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-font-collections-controller.php */
-				return apply_filters( 'rest_prepare_font_collection', new WP_REST_Response( array() ), $item, $request );
+				return apply_filters( 'rest_prepare_font_collection', ( $this->wp_rest_response_factory )( array() ), $item, $request );
 			}
 
 			foreach ( $data_fields as $field ) {
@@ -210,7 +211,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 		 */
 		if ( $request->is_method( 'HEAD' ) ) {
 			/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-font-collections-controller.php */
-			return apply_filters( 'rest_prepare_font_collection', new WP_REST_Response( array() ), $item, $request );
+			return apply_filters( 'rest_prepare_font_collection', ( $this->wp_rest_response_factory )( array() ), $item, $request );
 		}
 
 		$response = WP_REST_Api_Functions::rest_ensure_response( $data );

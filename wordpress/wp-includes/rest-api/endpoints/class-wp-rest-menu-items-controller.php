@@ -309,7 +309,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			return new WP_Error( 'rest_cannot_delete', __( 'The post cannot be deleted.' ), array( 'status' => 500 ) );
 		}
 
-		$response = new WP_REST_Response();
+		$response = ( $this->wp_rest_response_factory )();
 		$response->set_data(
 			array(
 				'deleted'  => true,
