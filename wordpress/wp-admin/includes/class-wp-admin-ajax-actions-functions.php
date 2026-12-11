@@ -4710,7 +4710,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$skin     = new WP_Ajax_Upgrader_Skin();
-		$upgrader = new Theme_Upgrader( $skin );
+		$upgrader = new Theme_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$result   = $upgrader->install( $api->download_link );
 
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
@@ -4825,7 +4825,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$skin     = new WP_Ajax_Upgrader_Skin();
-		$upgrader = new Theme_Upgrader( $skin );
+		$upgrader = new Theme_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$result   = $upgrader->bulk_upgrade( array( $stylesheet ) );
 
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {

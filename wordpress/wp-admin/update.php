@@ -225,7 +225,7 @@ if ( isset( $_GET['action'] ) ) {
 		$nonce = 'upgrade-theme_' . $theme;
 		$url   = 'update.php?action=upgrade-theme&theme=' . urlencode( $theme );
 
-		$upgrader = new Theme_Upgrader( new Theme_Upgrader_Skin( compact( 'title', 'nonce', 'url', 'theme' ) ) );
+		$upgrader = new Theme_Upgrader( new Theme_Upgrader_Skin( compact( 'title', 'nonce', 'url', 'theme' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$upgrader->upgrade( $theme );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -252,7 +252,7 @@ if ( isset( $_GET['action'] ) ) {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 		\iframe_header();
 
-		$upgrader = new Theme_Upgrader( new Bulk_Theme_Upgrader_Skin( compact( 'nonce', 'url' ) ) );
+		$upgrader = new Theme_Upgrader( new Bulk_Theme_Upgrader_Skin( compact( 'nonce', 'url' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$upgrader->bulk_upgrade( $themes );
 
 		\iframe_footer();
@@ -293,7 +293,7 @@ if ( isset( $_GET['action'] ) ) {
 		$url   = 'update.php?action=install-theme&theme=' . urlencode( $theme );
 		$type  = 'web'; // Install theme type, From Web or an Upload.
 
-		$upgrader = new Theme_Upgrader( new Theme_Installer_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ) ) );
+		$upgrader = new Theme_Upgrader( new Theme_Installer_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$upgrader->install( $api->download_link );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -328,7 +328,7 @@ if ( isset( $_GET['action'] ) ) {
 		$overwrite = isset( $_GET['overwrite'] ) ? WP_Formatting_Functions::sanitize_text_field( $_GET['overwrite'] ) : '';
 		$overwrite = in_array( $overwrite, array( 'update-theme', 'downgrade-theme' ), true ) ? $overwrite : '';
 
-		$upgrader = new Theme_Upgrader( new Theme_Installer_Skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ) ) );
+		$upgrader = new Theme_Upgrader( new Theme_Installer_Skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$result   = $upgrader->install( $file_upload->package, array( 'overwrite_package' => $overwrite ) );
 
 		if ( $result ) {

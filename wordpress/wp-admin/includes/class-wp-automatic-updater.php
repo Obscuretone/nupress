@@ -487,7 +487,7 @@ class WP_Automatic_Updater {
 				break;
 			case 'theme':
 				/** @phpstan-var Theme_Update_Offer $item */
-				$upgrader = new Theme_Upgrader( $skin );
+				$upgrader = new Theme_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 				$context  = \get_theme_root( $item->theme );
 				break;
 			case 'translation':

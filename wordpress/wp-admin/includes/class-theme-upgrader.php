@@ -19,6 +19,19 @@
  * @see WP_Upgrader
  */
 class Theme_Upgrader extends WP_Upgrader {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_filesystem' ) );
+	}
+
+	public function __construct( $skin = null, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		parent::__construct( $skin );
+	}
+
 
 	/**
 	 * Result of the theme upgrade offer.
@@ -567,7 +580,7 @@ class Theme_Upgrader extends WP_Upgrader {
 	 * @return string|WP_Error The source as passed, or a WP_Error object on failure.
 	 */
 	public function check_package( $source ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$wp_version           = WP_Functions_Functions::wp_get_wp_version();
 		$this->new_theme_data = array();
@@ -762,7 +775,7 @@ class Theme_Upgrader extends WP_Upgrader {
 	 * @return bool
 	 */
 	public function delete_old_theme( $removed, $local_destination, $remote_destination, $theme ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		if ( WP_Load_Functions::is_wp_error( $removed ) ) {
 			return $removed; // Pass errors through.
