@@ -15,6 +15,13 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Widgets_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'wp_registered_widget_updates', 'wp_registered_widgets', 'wp_widget_factory' ) );
+	}
+
 
 	/**
 	 * Tracks whether {@see retrieve_widgets()} has been called in the current request.
@@ -37,7 +44,9 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'widgets';
 	}
@@ -294,7 +303,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function update_item( $request ) {
-		global $wp_widget_factory;
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
 
 		/*
 		 * retrieve_widgets() contains logic to move "hidden" or "lost" widgets to the
@@ -369,7 +378,11 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function delete_item( $request ) {
-		global $wp_widget_factory, $wp_registered_widget_updates;
+		$request_form =& ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' );
+		$request_parameters =& ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' );
+
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
+		$wp_registered_widget_updates =& ( $this->wp_instance_dependencies()['wp_registered_widget_updates'] )( 'wp_registered_widget_updates' );
 
 		/*
 		 * retrieve_widgets() contains logic to move "hidden" or "lost" widgets to the
@@ -403,16 +416,16 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			$parsed_id = WP_Widgets_Functions::wp_parse_widget_id( $widget_id );
 			$id_base   = $parsed_id['id_base'];
 
-			$original_post    = $_POST;
-			$original_request = $_REQUEST;
+			$original_post    = $request_form;
+			$original_request = $request_parameters;
 
-			$_POST    = array(
+			$request_form    = array(
 				'sidebar'         => $sidebar_id,
 				"widget-$id_base" => array(),
 				'the-widget-id'   => $widget_id,
 				'delete_widget'   => '1',
 			);
-			$_REQUEST = $_POST;
+			$request_parameters = $request_form;
 
 			/** This action is documented in wp-admin/widgets-form.php */
 			do_action( 'delete_widget', $widget_id, $sidebar_id, $id_base );
@@ -426,8 +439,8 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 				ob_end_clean();
 			}
 
-			$_POST    = $original_post;
-			$_REQUEST = $original_request;
+			$request_form    = $original_post;
+			$request_parameters = $original_request;
 
 			$widget_object = $wp_widget_factory->get_widget_object( $id_base );
 
@@ -524,7 +537,11 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 * @return string|WP_Error The saved widget ID.
 	 */
 	protected function save_widget( $request, $sidebar_id ) {
-		global $wp_widget_factory, $wp_registered_widget_updates;
+		$request_form =& ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' );
+		$request_parameters =& ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' );
+
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
+		$wp_registered_widget_updates =& ( $this->wp_instance_dependencies()['wp_registered_widget_updates'] )( 'wp_registered_widget_updates' );
 
 		WP_Admin_Widgets_Functions::register_legacy_functions(); // For next_widget_id_number().
 
@@ -607,13 +624,13 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			$form_data = array();
 		}
 
-		$original_post    = $_POST;
-		$original_request = $_REQUEST;
+		$original_post    = $request_form;
+		$original_request = $request_parameters;
 
 		foreach ( $form_data as $key => $value ) {
 			$slashed_value    = WP_Formatting_Functions::wp_slash( $value );
-			$_POST[ $key ]    = $slashed_value;
-			$_REQUEST[ $key ] = $slashed_value;
+			$request_form[ $key ]    = $slashed_value;
+			$request_parameters[ $key ] = $slashed_value;
 		}
 
 		$callback = $wp_registered_widget_updates[ $id_base ]['callback'];
@@ -625,8 +642,8 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			ob_end_clean();
 		}
 
-		$_POST    = $original_post;
-		$_REQUEST = $original_request;
+		$request_form    = $original_post;
+		$request_parameters = $original_request;
 
 		if ( $widget_object ) {
 			// Register any multi-widget that the update callback just created.
@@ -669,7 +686,8 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function prepare_item_for_response( $item, $request ) {
-		global $wp_widget_factory, $wp_registered_widgets;
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 
 		$widget_id  = $item['widget_id'];
 		$sidebar_id = $item['sidebar_id'];

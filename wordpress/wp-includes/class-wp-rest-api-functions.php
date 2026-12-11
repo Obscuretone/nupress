@@ -171,7 +171,7 @@ class WP_REST_Api_Functions {
 		$controller->register_routes();
 
 		// Widgets.
-		$controller = new WP_REST_Widgets_Controller();
+		$controller = new WP_REST_Widgets_Controller( _wp_compose_instance_dependencies( array( '@request', 'wp_registered_widget_updates', 'wp_registered_widgets', 'wp_widget_factory' ) ) );
 		$controller->register_routes();
 
 		// Block Directory.
