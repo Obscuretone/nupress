@@ -279,16 +279,16 @@ Any changes to the directives between these markers will be overwritten.'
 	}
 
 	/** @see wp_reset_vars() */
-	public static function wp_reset_vars( $vars ) {
+	public static function wp_reset_vars( &$request_post, &$request_get, callable $set_global, $vars ) {
 		foreach ( $vars as $var ) {
-			if ( empty( $_POST[ $var ] ) ) {
-				if ( empty( $_GET[ $var ] ) ) {
-					$GLOBALS[ $var ] = '';
+			if ( empty( $request_post[ $var ] ) ) {
+				if ( empty( $request_get[ $var ] ) ) {
+					$set_global( $var, '' );
 				} else {
-					$GLOBALS[ $var ] = $_GET[ $var ];
+					$set_global( $var, $request_get[ $var ] );
 				}
 			} else {
-				$GLOBALS[ $var ] = $_POST[ $var ];
+				$set_global( $var, $request_post[ $var ] );
 			}
 		}
 	}
@@ -1567,7 +1567,14 @@ All at ###SITENAME###
 		 * @param array $vars An array of globals to reset.
 		 */
 		function wp_reset_vars( $vars ) {
-			return WP_Admin_Misc_Functions::wp_reset_vars( $vars );
+			return WP_Admin_Misc_Functions::wp_reset_vars(
+				$_POST,
+				$_GET,
+				static function ( $name, $value ) {
+					$GLOBALS[ $name ] = $value;
+				},
+				$vars
+			);
 		}
 
 		/**
