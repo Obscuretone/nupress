@@ -437,9 +437,14 @@ class WP_Plugin_Dependencies {
 	 * @return never
 	 */
 	public static function check_plugin_dependencies_during_ajax() {
+		return self::check_ajax_dependencies( _wp_request_environment()->data( 'form' ) );
+	}
+
+	/** @internal Implements check_plugin_dependencies_during_ajax with the supplied state. */
+	private static function check_ajax_dependencies( $form ) {
 		check_ajax_referer( 'updates' );
 
-		if ( empty( $_POST['slug'] ) ) {
+		if ( empty( $form['slug'] ) ) {
 			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'slug'         => '',
@@ -450,7 +455,7 @@ class WP_Plugin_Dependencies {
 			);
 		}
 
-		$slug   = WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $_POST['slug'] ) );
+		$slug   = WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $form['slug'] ) );
 		$status = array( 'slug' => $slug );
 
 		self::get_plugins();
@@ -648,7 +653,12 @@ class WP_Plugin_Dependencies {
 	 * @return array|null An array of dependency API data, or null on early exit.
 	 */
 	protected static function get_dependency_api_data() {
-		global $pagenow;
+		return self::get_dependency_data_for_screen( _wp_instance_global_reference( 'pagenow' ) );
+	}
+
+	/** @internal Implements get_dependency_api_data with the supplied state. */
+	private static function get_dependency_data_for_screen( $pagenow ) {
+
 
 		if ( ! \is_admin() || ( 'plugins.php' !== $pagenow && 'plugin-install.php' !== $pagenow ) ) {
 			return null;
