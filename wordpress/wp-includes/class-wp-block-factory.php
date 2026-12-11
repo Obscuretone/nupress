@@ -27,4 +27,8 @@ final class WP_Block_Factory {
 	public static function create_binding_source( string $name, array $properties ): WP_Block_Bindings_Source {
 		return new WP_Block_Bindings_Source( $name, $properties );
 	}
+
+	public static function create_pattern_directory_request(): WP_REST_Request {
+		return new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
+	}
 }

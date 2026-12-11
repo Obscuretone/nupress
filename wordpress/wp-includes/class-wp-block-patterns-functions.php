@@ -42,7 +42,7 @@ class WP_Block_Patterns_Functions {
 	}
 
 	/** @see _load_remote_featured_patterns() */
-	public static function _load_remote_featured_patterns() {
+	public static function _load_remote_featured_patterns( ?callable $create_request = null ) {
 		$supports_core_patterns = \get_theme_support( 'core-block-patterns' );
 
 		/** This filter is documented in wp-includes/block-patterns.php */
@@ -52,7 +52,8 @@ class WP_Block_Patterns_Functions {
 			return;
 		}
 
-		$request         = new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
+		$create_request ??= array( WP_Block_Factory::class, 'create_pattern_directory_request' );
+		$request         = $create_request();
 		$featured_cat_id = 26; // This is the `Featured` category id from pattern directory.
 		$request->set_param( 'category', $featured_cat_id );
 		$response = WP_REST_Api_Functions::rest_do_request( $request );
@@ -74,7 +75,7 @@ class WP_Block_Patterns_Functions {
 	}
 
 	/** @see _register_remote_theme_patterns() */
-	public static function _register_remote_theme_patterns() {
+	public static function _register_remote_theme_patterns( ?callable $create_request = null ) {
 		/** This filter is documented in wp-includes/block-patterns.php */
 		if ( ! apply_filters( 'should_load_remote_block_patterns', true ) ) {
 			return;
@@ -89,7 +90,8 @@ class WP_Block_Patterns_Functions {
 			return;
 		}
 
-		$request         = new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
+		$create_request ??= array( WP_Block_Factory::class, 'create_pattern_directory_request' );
+		$request         = $create_request();
 		$request['slug'] = $pattern_settings;
 		$response        = WP_REST_Api_Functions::rest_do_request( $request );
 		if ( $response->is_error() ) {
@@ -110,7 +112,7 @@ class WP_Block_Patterns_Functions {
 	}
 
 	/** @see _load_remote_block_patterns() */
-	public static function _load_remote_block_patterns( $deprecated = null ) {
+	public static function _load_remote_block_patterns($deprecated = null, ?callable $create_request = null ) {
 		if ( ! empty( $deprecated ) ) {
 			WP_Functions_Functions::_deprecated_argument( '_load_remote_block_patterns', '5.9.0' );
 			$current_screen = $deprecated;
@@ -131,7 +133,8 @@ class WP_Block_Patterns_Functions {
 		$should_load_remote = apply_filters( 'should_load_remote_block_patterns', true );
 
 		if ( $supports_core_patterns && $should_load_remote ) {
-			$request         = new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
+			$create_request ??= array( WP_Block_Factory::class, 'create_pattern_directory_request' );
+			$request         = $create_request();
 			$core_keyword_id = 11; // 11 is the ID for "core".
 			$request->set_param( 'keyword', $core_keyword_id );
 			$response = WP_REST_Api_Functions::rest_do_request( $request );
