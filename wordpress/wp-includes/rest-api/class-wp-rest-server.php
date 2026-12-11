@@ -2166,16 +2166,17 @@ class WP_REST_Server {
 	 * @return string Raw request data.
 	 */
 	public static function get_raw_data() {
-		// phpcs:disable PHPCompatibility.Variables.RemovedPredefinedGlobalVariables.http_raw_post_dataDeprecatedRemoved
-		global $HTTP_RAW_POST_DATA;
+		return self::read_raw_data( _wp_instance_global_reference( 'HTTP_RAW_POST_DATA' ) );
+	}
 
+	/** @internal Implements get_raw_data with the supplied state. */
+	private static function read_raw_data( &$HTTP_RAW_POST_DATA ) {
 		// $HTTP_RAW_POST_DATA was deprecated in PHP 5.6 and removed in PHP 7.0.
 		if ( ! isset( $HTTP_RAW_POST_DATA ) ) {
 			$HTTP_RAW_POST_DATA = file_get_contents( 'php://input' );
 		}
 
 		return $HTTP_RAW_POST_DATA;
-		// phpcs:enable
 	}
 
 	/**
