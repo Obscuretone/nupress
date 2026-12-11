@@ -15,6 +15,19 @@
  * @see WP_Customize_Control
  */
 class WP_Widget_Form_Customize_Control extends WP_Customize_Control {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_registered_widgets' ) );
+	}
+
+	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		parent::__construct( $manager, $id, $args );
+	}
+
 	/**
 	 * Customize control type.
 	 *
@@ -87,7 +100,7 @@ class WP_Widget_Form_Customize_Control extends WP_Customize_Control {
 	 * @global array $wp_registered_widgets
 	 */
 	public function to_json() {
-		global $wp_registered_widgets;
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 
 		parent::to_json();
 		$exported_properties = array( 'widget_id', 'widget_id_base', 'sidebar_id', 'width', 'height', 'is_wide' );

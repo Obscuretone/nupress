@@ -545,7 +545,8 @@ final class WP_Customize_Widgets {
 							'width'          => $wp_registered_widget_controls[ $widget_id ]['width'],
 							'height'         => $wp_registered_widget_controls[ $widget_id ]['height'],
 							'is_wide'        => $this->is_wide_widget( $widget_id ),
-						)
+						),
+						_wp_compose_instance_dependencies( array( 'wp_registered_widgets' ) )
 					);
 					$this->manager->add_control( $control );
 				}
