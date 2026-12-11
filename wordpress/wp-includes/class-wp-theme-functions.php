@@ -1421,7 +1421,7 @@ class WP_Theme_Functions {
 		if ( ! WP_Theme_Functions::current_theme_supports( 'editor-style' ) ) {
 			return false;
 		}
-		WP_Theme_Functions::_remove_theme_support( 'editor-style' );
+		\_remove_theme_support( 'editor-style' );
 		if ( WP_Load_Functions::is_admin() ) {
 			$GLOBALS['editor_styles'] = array();
 		}
@@ -1841,11 +1841,17 @@ class WP_Theme_Functions {
 			return false;
 		}
 
-		return WP_Theme_Functions::_remove_theme_support( $feature );
+		return \_remove_theme_support( $feature );
 	}
 
 	/** @see _remove_theme_support() */
-	public static function _remove_theme_support( $feature ) {
+	public static function _remove_theme_support(
+		$feature,
+		callable $get_custom_header,
+		callable $clear_custom_header,
+		callable $get_custom_background,
+		callable $clear_custom_background
+	) {
 		global $_wp_theme_features;
 
 		switch ( $feature ) {
@@ -1870,9 +1876,10 @@ class WP_Theme_Functions {
 				if ( isset( $support[0]['wp-head-callback'] ) ) {
 					WP_Plugin_Functions::remove_action( 'wp_head', $support[0]['wp-head-callback'] );
 				}
-				if ( isset( $GLOBALS['custom_image_header'] ) ) {
-					WP_Plugin_Functions::remove_action( 'admin_menu', array( $GLOBALS['custom_image_header'], 'init' ) );
-					unset( $GLOBALS['custom_image_header'] );
+				$custom_header = $get_custom_header();
+				if ( null !== $custom_header ) {
+					WP_Plugin_Functions::remove_action( 'admin_menu', array( $custom_header, 'init' ) );
+					$clear_custom_header();
 				}
 				break;
 
@@ -1884,8 +1891,8 @@ class WP_Theme_Functions {
 				if ( isset( $support[0]['wp-head-callback'] ) ) {
 					WP_Plugin_Functions::remove_action( 'wp_head', $support[0]['wp-head-callback'] );
 				}
-				WP_Plugin_Functions::remove_action( 'admin_menu', array( $GLOBALS['custom_background'], 'init' ) );
-				unset( $GLOBALS['custom_background'] );
+				WP_Plugin_Functions::remove_action( 'admin_menu', array( $get_custom_background(), 'init' ) );
+				$clear_custom_background();
 				break;
 		}
 
@@ -4566,7 +4573,21 @@ class WP_Theme_Functions {
 		 * @return bool True if support was removed, false if the feature was not registered.
 		 */
 		function _remove_theme_support( $feature ) {
-			return WP_Theme_Functions::_remove_theme_support( $feature );
+			return WP_Theme_Functions::_remove_theme_support(
+				$feature,
+				static function () {
+					return $GLOBALS['custom_image_header'] ?? null;
+				},
+				static function () {
+					unset( $GLOBALS['custom_image_header'] );
+				},
+				static function () {
+					return $GLOBALS['custom_background'];
+				},
+				static function () {
+					unset( $GLOBALS['custom_background'] );
+				}
+			);
 		}
 
 		/**

@@ -66,7 +66,7 @@ class WP_Nav_Menu_Functions {
 		if ( is_array( $_wp_registered_nav_menus ) && isset( $_wp_registered_nav_menus[ $location ] ) ) {
 			unset( $_wp_registered_nav_menus[ $location ] );
 			if ( empty( $_wp_registered_nav_menus ) ) {
-				WP_Theme_Functions::_remove_theme_support( 'menus' );
+				\_remove_theme_support( 'menus' );
 			}
 			return true;
 		}
