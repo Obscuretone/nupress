@@ -305,7 +305,12 @@ class WP_Importer {
 
 	/** @see get_cli_args() */
 	public static function get_cli_args( $param, $required = false ) {
-		$args = $_SERVER['argv'];
+		return self::parse_cli_args( $param, $required, _wp_request_environment()->data( 'server' )['argv'] );
+	}
+
+	/** @internal Implements get_cli_args with the supplied state. */
+	private static function parse_cli_args( $param, $required, $argv ) {
+		$args = $argv;
 		if ( ! is_array( $args ) ) {
 			$args = array();
 		}
