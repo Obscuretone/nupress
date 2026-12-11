@@ -709,7 +709,7 @@ $GLOBALS['wp_rewrite'] = new WP_Rewrite( _wp_compose_instance_dependencies( arra
  *
  * @global WP $wp Current WordPress environment instance.
  */
-$GLOBALS['wp'] = new WP();
+$GLOBALS['wp'] = new WP( _wp_compose_instance_dependencies( array( '@bind', '@request', '@set', 'wp_query', 'wp_rewrite', 'wp_the_query' ) ) );
 
 /**
  * WordPress Widget Factory Object

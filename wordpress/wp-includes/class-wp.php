@@ -7,6 +7,17 @@
  */
 #[AllowDynamicProperties]
 class WP {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@bind', '@request', '@set', 'wp_query', 'wp_rewrite', 'wp_the_query' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 	/**
 	 * Public query variables.
 	 *
@@ -135,7 +146,7 @@ class WP {
 	 * @return bool Whether the request was parsed.
 	 */
 	public function parse_request( $extra_query_vars = '' ) {
-		global $wp_rewrite;
+		$wp_rewrite =& ( $this->wp_instance_dependencies()['wp_rewrite'] )( 'wp_rewrite' );
 
 		/**
 		 * Filters whether to parse the request.
@@ -168,12 +179,12 @@ class WP {
 			$error               = '404';
 			$this->did_permalink = true;
 
-			$pathinfo         = $_SERVER['PATH_INFO'] ?? '';
+			$pathinfo         = ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PATH_INFO'] ?? '';
 			list( $pathinfo ) = explode( '?', $pathinfo );
 			$pathinfo         = str_replace( '%', '%25', $pathinfo );
 
-			list( $req_uri ) = explode( '?', $_SERVER['REQUEST_URI'] );
-			$self            = $_SERVER['PHP_SELF'];
+			list( $req_uri ) = explode( '?', ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_URI'] );
+			$self            = ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_SELF'];
 
 			$home_path       = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_PATH );
 			$home_path_regex = '';
@@ -279,16 +290,16 @@ class WP {
 				parse_str( $query, $perma_query_vars );
 
 				// Clear the 404 error var since we found something.
-				unset( $error, $_GET['error'] );
+				unset( $error, ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['error'] );
 			}
 
 			// If req_uri is empty or if it is a request for ourself, unset error.
 			if ( empty( $requested_path ) || $requested_file === $self
-				|| str_contains( $_SERVER['PHP_SELF'], 'wp-admin/' )
+				|| str_contains( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_SELF'], 'wp-admin/' )
 			) {
-				unset( $error, $_GET['error'] );
+				unset( $error, ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['error'] );
 
-				if ( isset( $perma_query_vars ) && str_contains( $_SERVER['PHP_SELF'], 'wp-admin/' ) ) {
+				if ( isset( $perma_query_vars ) && str_contains( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_SELF'], 'wp-admin/' ) ) {
 					unset( $perma_query_vars );
 				}
 
@@ -318,18 +329,18 @@ class WP {
 		foreach ( $this->public_query_vars as $wpvar ) {
 			if ( isset( $this->extra_query_vars[ $wpvar ] ) ) {
 				$this->query_vars[ $wpvar ] = $this->extra_query_vars[ $wpvar ];
-			} elseif ( isset( $_GET[ $wpvar ] ) && isset( $_POST[ $wpvar ] )
-				&& $_GET[ $wpvar ] !== $_POST[ $wpvar ]
+			} elseif ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )[ $wpvar ] ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $wpvar ] )
+				&& ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )[ $wpvar ] !== ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $wpvar ]
 			) {
 				\wp_die(
 					__( 'A variable mismatch has been detected.' ),
 					__( 'Sorry, you are not allowed to view this item.' ),
 					400
 				);
-			} elseif ( isset( $_POST[ $wpvar ] ) ) {
-				$this->query_vars[ $wpvar ] = $_POST[ $wpvar ];
-			} elseif ( isset( $_GET[ $wpvar ] ) ) {
-				$this->query_vars[ $wpvar ] = $_GET[ $wpvar ];
+			} elseif ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $wpvar ] ) ) {
+				$this->query_vars[ $wpvar ] = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $wpvar ];
+			} elseif ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )[ $wpvar ] ) ) {
+				$this->query_vars[ $wpvar ] = ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )[ $wpvar ];
 			} elseif ( isset( $perma_query_vars[ $wpvar ] ) ) {
 				$this->query_vars[ $wpvar ] = $perma_query_vars[ $wpvar ];
 			}
@@ -432,7 +443,7 @@ class WP {
 	 * @global WP_Query $wp_query WordPress Query object.
 	 */
 	public function send_headers() {
-		global $wp_query;
+		$wp_query =& ( $this->wp_instance_dependencies()['wp_query'] )( 'wp_query' );
 
 		$headers       = array();
 		$status        = null;
@@ -441,7 +452,7 @@ class WP {
 
 		if ( is_user_logged_in() ) {
 			$headers = array_merge( $headers, WP_Functions_Functions::wp_get_nocache_headers() );
-		} elseif ( ! empty( $_GET['unapproved'] ) && ! empty( $_GET['moderation-hash'] ) ) {
+		} elseif ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['unapproved'] ) && ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['moderation-hash'] ) ) {
 			// Unmoderated comments are only visible for 10 minutes via the moderation hash.
 			$expires = 10 * MINUTE_IN_SECONDS;
 
@@ -510,14 +521,14 @@ class WP {
 			$headers['ETag']          = $wp_etag;
 
 			// Support for conditional GET.
-			if ( isset( $_SERVER['HTTP_IF_NONE_MATCH'] ) ) {
-				$client_etag = WP_Formatting_Functions::wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] );
+			if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_IF_NONE_MATCH'] ) ) {
+				$client_etag = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_IF_NONE_MATCH'] );
 			} else {
 				$client_etag = '';
 			}
 
-			if ( isset( $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ) {
-				$client_last_modified = trim( $_SERVER['HTTP_IF_MODIFIED_SINCE'] );
+			if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_IF_MODIFIED_SINCE'] ) ) {
+				$client_last_modified = trim( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_IF_MODIFIED_SINCE'] );
 			} else {
 				$client_last_modified = '';
 			}
@@ -659,25 +670,27 @@ class WP {
 	 * @global WP_User|false|null $authordata   Only set, if author archive.
 	 */
 	public function register_globals() {
-		global $wp_query;
+		$wp_query =& ( $this->wp_instance_dependencies()['wp_query'] )( 'wp_query' );
+
+		$state = $this->wp_instance_dependencies();
 
 		// Extract updated query vars back into global namespace.
 		foreach ( (array) $wp_query->query_vars as $key => $value ) {
-			$GLOBALS[ $key ] = $value;
+			( $state['@set'] )( $key, $value );
 		}
 
-		$GLOBALS['query_string'] = $this->query_string;
-		$GLOBALS['posts']        = & $wp_query->posts;
-		$GLOBALS['post']         = $wp_query->post ?? null;
-		$GLOBALS['request']      = $wp_query->request;
+		( $state['@set'] )( 'query_string', $this->query_string );
+		( $state['@bind'] )( 'posts', $wp_query->posts );
+		( $state['@set'] )( 'post', $wp_query->post ?? null );
+		( $state['@set'] )( 'request', $wp_query->request );
 
 		if ( $wp_query->is_single() || $wp_query->is_page() ) {
-			$GLOBALS['more']   = 1;
-			$GLOBALS['single'] = 1;
+			( $state['@set'] )( 'more', 1 );
+			( $state['@set'] )( 'single', 1 );
 		}
 
 		if ( $wp_query->is_author() ) {
-			$GLOBALS['authordata'] = get_userdata( \get_queried_object_id() );
+			( $state['@set'] )( 'authordata', get_userdata( \get_queried_object_id() ) );
 		}
 	}
 
@@ -698,7 +711,7 @@ class WP {
 	 * @global WP_Query $wp_the_query WordPress Query object.
 	 */
 	public function query_posts() {
-		global $wp_the_query;
+		$wp_the_query =& ( $this->wp_instance_dependencies()['wp_the_query'] )( 'wp_the_query' );
 		$this->build_query_string();
 		$wp_the_query->query( $this->query_vars );
 	}
@@ -753,7 +766,7 @@ class WP {
 	 * @return bool Whether the main query was run for a random content request.
 	 */
 	public function handle_random(): bool {
-		global $wp_the_query;
+		$wp_the_query =& ( $this->wp_instance_dependencies()['wp_the_query'] )( 'wp_the_query' );
 
 		if ( ! isset( $this->query_vars['random'] ) || ! WP_Query_Functions::wp_is_random_content_redirect_enabled() ) {
 			return false;
@@ -855,13 +868,13 @@ class WP {
 	 * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
 	 */
 	protected function redirect_random_search(): void {
-		global $wp_rewrite;
+		$wp_rewrite =& ( $this->wp_instance_dependencies()['wp_rewrite'] )( 'wp_rewrite' );
 
 		if ( \is_admin() ) {
 			return;
 		}
 
-		$request_method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( $_SERVER['REQUEST_METHOD'] ) : '';
+		$request_method = isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_METHOD'] ) && is_string( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_METHOD'] ) ? strtoupper( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_METHOD'] ) : '';
 		if ( 'GET' !== $request_method && 'HEAD' !== $request_method ) {
 			return;
 		}
@@ -892,7 +905,7 @@ class WP {
 		}
 
 		$path       = $requested_path;
-		$query_args = $_GET;
+		$query_args = ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' );
 
 		WP_Formatting_Functions::wp_parse_str( $this->matched_query, $matched_query_vars );
 
@@ -915,7 +928,7 @@ class WP {
 		 * is the case when random content is not requested by the URL, for example by a
 		 * filter, or is requested by a rewrite rule for the home page.
 		 */
-		if ( \add_query_arg( $this->urlencode_query_args( $_GET ), WP_Link_Template_Functions::home_url( '/' . $requested_path ) ) === $location ) {
+		if ( \add_query_arg( $this->urlencode_query_args( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' ) ), WP_Link_Template_Functions::home_url( '/' . $requested_path ) ) === $location ) {
 			return;
 		}
 
@@ -979,7 +992,7 @@ class WP {
 	 * @global WP_Query $wp_query WordPress Query object.
 	 */
 	public function handle_404() {
-		global $wp_query;
+		$wp_query =& ( $this->wp_instance_dependencies()['wp_query'] )( 'wp_query' );
 
 		/**
 		 * Filters whether to short-circuit default header status handling.

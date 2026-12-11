@@ -65,6 +65,11 @@ function _wp_instance_global_set( string $name, $value ): void {
 	$GLOBALS[ $name ] = $value;
 }
 
+/** @internal Publishes a reference at the composition boundary. */
+function _wp_instance_global_bind( string $name, &$value ): void {
+	$GLOBALS[ $name ] =& $value;
+}
+
 /** @internal Removes a declared dependency at the composition boundary. */
 function _wp_instance_global_unset( string $name ): void {
 	unset( $GLOBALS[ $name ] );
