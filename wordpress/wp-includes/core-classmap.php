@@ -149,6 +149,7 @@ return array(
 	'wp_block_supports_typography_functions' => 'wp-includes/block-supports/class-wp-block-supports-typography-functions.php',
 	'wp_block_supports_utils_functions' => 'wp-includes/block-supports/class-wp-block-supports-utils-functions.php',
 	'wp_block_template' => 'wp-includes/class-wp-block-template.php',
+	'wp_block_template_factory' => 'wp-includes/class-wp-block-template-factory.php',
 	'wp_block_template_functions' => 'wp-includes/class-wp-block-template-functions.php',
 	'wp_block_template_utils_functions' => 'wp-includes/class-wp-block-template-utils-functions.php',
 	'wp_block_templates_registry' => 'wp-includes/class-wp-block-templates-registry.php',
