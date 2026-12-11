@@ -579,7 +579,7 @@ class WP_oEmbed {
 	 * @return object|false The result in the form of an object on success, false on failure.
 	 */
 	public function fetch( $provider, $url, $args = '' ) {
-		$args = WP_Functions_Functions::wp_parse_args( $args, WP_Embed_Functions::wp_embed_defaults( $url ) );
+		$args = WP_Functions_Functions::wp_parse_args( $args, \wp_embed_defaults( $url ) );
 
 		$provider = WP_Functions_Functions::add_query_arg( 'maxwidth', (int) $args['width'], $provider );
 		$provider = WP_Functions_Functions::add_query_arg( 'maxheight', (int) $args['height'], $provider );

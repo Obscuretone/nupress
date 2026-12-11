@@ -148,7 +148,7 @@ class WP_Embed {
 	 */
 	public function get_embed_handler_html( $attr, $url ) {
 		$rawattr = $attr;
-		$attr    = WP_Functions_Functions::wp_parse_args( $attr, WP_Embed_Functions::wp_embed_defaults( $url ) );
+		$attr    = WP_Functions_Functions::wp_parse_args( $attr, \wp_embed_defaults( $url ) );
 
 		ksort( $this->handlers );
 		foreach ( $this->handlers as $priority => $handlers ) {
@@ -208,7 +208,7 @@ class WP_Embed {
 		}
 
 		$rawattr = $attr;
-		$attr    = WP_Functions_Functions::wp_parse_args( $attr, WP_Embed_Functions::wp_embed_defaults( $url ) );
+		$attr    = WP_Functions_Functions::wp_parse_args( $attr, \wp_embed_defaults( $url ) );
 
 		$this->last_attr = $attr;
 

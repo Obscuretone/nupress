@@ -7,21 +7,19 @@
 
 class WP_Embed_Functions {
 	/** @see wp_embed_register_handler() */
-	public static function wp_embed_register_handler( $id, $regex, $callback, $priority = 10 ) {
-		global $wp_embed;
+	public static function wp_embed_register_handler( &$wp_embed, $id, $regex, $callback, $priority = 10 ) {
 		$wp_embed->register_handler( $id, $regex, $callback, $priority );
 	}
 
 	/** @see wp_embed_unregister_handler() */
-	public static function wp_embed_unregister_handler( $id, $priority = 10 ) {
-		global $wp_embed;
+	public static function wp_embed_unregister_handler( &$wp_embed, $id, $priority = 10 ) {
 		$wp_embed->unregister_handler( $id, $priority );
 	}
 
 	/** @see wp_embed_defaults() */
-	public static function wp_embed_defaults( $url = '' ) {
-		if ( ! empty( $GLOBALS['content_width'] ) ) {
-			$width = (int) $GLOBALS['content_width'];
+	public static function wp_embed_defaults( &$wp_dependency_content_width, $url = '' ) {
+		if ( ! empty( $wp_dependency_content_width ) ) {
+			$width = (int) $wp_dependency_content_width;
 		}
 
 		if ( empty( $width ) ) {
@@ -103,7 +101,7 @@ class WP_Embed_Functions {
 			return;
 		}
 
-		WP_Embed_Functions::wp_embed_register_handler( 'youtube_embed_url', '#https?://(www\.)?youtube\.com/(?:v|embed)/([^/]+)#i', 'wp_embed_handler_youtube' );
+		\wp_embed_register_handler( 'youtube_embed_url', '#https?://(www\.)?youtube\.com/(?:v|embed)/([^/]+)#i', 'wp_embed_handler_youtube' );
 
 		/**
 		 * Filters the audio embed handler callback.
@@ -112,7 +110,7 @@ class WP_Embed_Functions {
 		 *
 		 * @param callable $handler Audio embed handler callback function.
 		 */
-		WP_Embed_Functions::wp_embed_register_handler( 'audio', '#^https?://.+?\.(' . implode( '|', WP_Media_Functions::wp_get_audio_extensions() ) . ')$#i', apply_filters( 'wp_audio_embed_handler', 'wp_embed_handler_audio' ), 9999 );
+		\wp_embed_register_handler( 'audio', '#^https?://.+?\.(' . implode( '|', WP_Media_Functions::wp_get_audio_extensions() ) . ')$#i', apply_filters( 'wp_audio_embed_handler', 'wp_embed_handler_audio' ), 9999 );
 
 		/**
 		 * Filters the video embed handler callback.
@@ -121,12 +119,11 @@ class WP_Embed_Functions {
 		 *
 		 * @param callable $handler Video embed handler callback function.
 		 */
-		WP_Embed_Functions::wp_embed_register_handler( 'video', '#^https?://.+?\.(' . implode( '|', WP_Media_Functions::wp_get_video_extensions() ) . ')$#i', apply_filters( 'wp_video_embed_handler', 'wp_embed_handler_video' ), 9999 );
+		\wp_embed_register_handler( 'video', '#^https?://.+?\.(' . implode( '|', WP_Media_Functions::wp_get_video_extensions() ) . ')$#i', apply_filters( 'wp_video_embed_handler', 'wp_embed_handler_video' ), 9999 );
 	}
 
 	/** @see wp_embed_handler_youtube() */
-	public static function wp_embed_handler_youtube( $matches, $attr, $url, $rawattr ) {
-		global $wp_embed;
+	public static function wp_embed_handler_youtube( &$wp_embed, $matches, $attr, $url, $rawattr ) {
 		$embed = $wp_embed->autoembed( sprintf( 'https://youtube.com/watch?v=%s', urlencode( $matches[2] ) ) );
 
 		/**
@@ -957,7 +954,9 @@ class WP_Embed_Functions {
 		 *                           be tested. Default 10.
 		 */
 		function wp_embed_register_handler( $id, $regex, $callback, $priority = 10 ) {
-			return WP_Embed_Functions::wp_embed_register_handler( $id, $regex, $callback, $priority );
+			global $wp_embed;
+
+			return WP_Embed_Functions::wp_embed_register_handler( $wp_embed, $id, $regex, $callback, $priority );
 		}
 
 		/**
@@ -971,7 +970,9 @@ class WP_Embed_Functions {
 		 * @param int    $priority Optional. The priority of the handler to be removed. Default 10.
 		 */
 		function wp_embed_unregister_handler( $id, $priority = 10 ) {
-			return WP_Embed_Functions::wp_embed_unregister_handler( $id, $priority );
+			global $wp_embed;
+
+			return WP_Embed_Functions::wp_embed_unregister_handler( $wp_embed, $id, $priority );
 		}
 
 		/**
@@ -997,7 +998,9 @@ class WP_Embed_Functions {
 		 * }
 		 */
 		function wp_embed_defaults( $url = '' ) {
-			return WP_Embed_Functions::wp_embed_defaults( $url );
+			global $content_width;
+
+			return WP_Embed_Functions::wp_embed_defaults( $content_width, $url );
 		}
 
 		/**
@@ -1096,7 +1099,9 @@ class WP_Embed_Functions {
 		 * @return string The embed HTML.
 		 */
 		function wp_embed_handler_youtube( $matches, $attr, $url, $rawattr ) {
-			return WP_Embed_Functions::wp_embed_handler_youtube( $matches, $attr, $url, $rawattr );
+			global $wp_embed;
+
+			return WP_Embed_Functions::wp_embed_handler_youtube( $wp_embed, $matches, $attr, $url, $rawattr );
 		}
 
 		/**
