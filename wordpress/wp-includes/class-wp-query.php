@@ -1431,7 +1431,7 @@ class WP_Query {
 			);
 		}
 
-		$this->tax_query = new WP_Tax_Query( $tax_query );
+		$this->tax_query = new WP_Tax_Query( $tax_query, '_wp_current_database' );
 
 		/**
 		 * Fires after taxonomy-related query vars have been parsed.

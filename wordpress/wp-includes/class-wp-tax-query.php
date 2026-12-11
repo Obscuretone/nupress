@@ -21,6 +21,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Tax_Query {
+	/** @var callable Provides the active database connection by reference. */
+	private $database = '_wp_current_database';
+
 
 	/**
 	 * Array of taxonomy queries.
@@ -111,8 +114,11 @@ class WP_Tax_Query {
 	 *                                                  Requires a $taxonomy. Default: true.
 	 *     }
 	 * }
+	 * @param callable|null $database Optional. Supplies the database connection by reference.
 	 */
-	public function __construct( $tax_query ) {
+	public function __construct( $tax_query, ?callable $database = null ) {
+		$this->database = $database ?? '_wp_current_database';
+
 		if ( isset( $tax_query['relation'] ) ) {
 			$this->relation = $this->sanitize_relation( $tax_query['relation'] );
 		} else {
@@ -367,8 +373,6 @@ class WP_Tax_Query {
 	 *
 	 * @since 4.1.0
 	 *
-	 * @global wpdb $wpdb The WordPress database abstraction object.
-	 *
 	 * @param array $clause       Query clause (passed by reference).
 	 * @param array $parent_query Parent query array.
 	 * @return array {
@@ -379,7 +383,7 @@ class WP_Tax_Query {
 	 * }
 	 */
 	public function get_sql_for_clause( &$clause, $parent_query ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$sql = array(
 			'where' => array(),
