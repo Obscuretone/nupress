@@ -17,6 +17,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Customize_Setting {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_settings_errors' ) );
+	}
+
 	/**
 	 * Customizer bootstrap instance.
 	 *
@@ -195,7 +202,9 @@ class WP_Customize_Setting {
 	 *     @type bool            $dirty                Whether or not the setting is initially dirty when created.
 	 * }
 	 */
-	public function __construct( $manager, $id, $args = array() ) {
+	public function __construct( $manager, $id, $args = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$keys = array_keys( get_object_vars( $this ) );
 		foreach ( $keys as $key ) {
 			if ( isset( $args[ $key ] ) ) {
@@ -721,7 +730,7 @@ class WP_Customize_Setting {
 	 * @return mixed|WP_Error Sanitized value, or `WP_Error` if invalid.
 	 */
 	private function sanitize_option_value( $value ) {
-		global $wp_settings_errors;
+		$wp_settings_errors =& ( $this->wp_instance_dependencies()['wp_settings_errors'] )( 'wp_settings_errors' );
 
 		/** @var string $id_base */
 		$id_base = $this->id_data['base'];
