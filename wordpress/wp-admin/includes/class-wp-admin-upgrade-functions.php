@@ -2705,7 +2705,7 @@ class WP_Admin_Upgrade_Functions {
 			$message = __( 'User already exists. Password inherited.' );
 		}
 
-		$user = new WP_User( $user_id );
+		$user = new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 		$user->set_role( 'administrator' );
 
 		if ( $user_created ) {
@@ -3022,7 +3022,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 			$wp_rewrite->init();
 			$wp_rewrite->flush_rules();
 
-			$user = new WP_User( $user_id );
+			$user = new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 			$wpdb->update( $wpdb->options, array( 'option_value' => $user->user_email ), array( 'option_name' => 'admin_email' ) );
 
 			// Remove all perms except for the login user.
@@ -3053,7 +3053,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 		#[\SensitiveParameter]
 		$password
 	) {
-		$user      = new WP_User( $user_id );
+		$user      = new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 		$email     = $user->user_email;
 		$name      = $user->user_login;
 		$login_url = WP_General_Template_Functions::wp_login_url();

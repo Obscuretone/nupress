@@ -45,6 +45,13 @@
  */
 #[AllowDynamicProperties]
 class WP_User {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wpdb' ) );
+	}
+
 	/**
 	 * User data container.
 	 *
@@ -130,8 +137,10 @@ class WP_User {
 	 * @param string            $name    Optional. User's username
 	 * @param int               $site_id Optional Site ID, defaults to current site.
 	 */
-	public function __construct( $id = 0, $name = '', $site_id = 0 ) {
-		global $wpdb;
+	public function __construct( $id = 0, $name = '', $site_id = 0, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		if ( ! isset( self::$back_compat_keys ) ) {
 			$prefix = $wpdb->prefix;
@@ -482,7 +491,7 @@ class WP_User {
 	 * @param string $cap_key Optional capability key
 	 */
 	protected function _init_caps( $cap_key = '' ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.9.0', 'WP_User::for_site()' );
 
@@ -707,7 +716,7 @@ class WP_User {
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	public function update_user_level_from_caps() {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 		$this->user_level = array_reduce( array_keys( $this->allcaps ), array( $this, 'level_reduction' ), 0 );
 		WP_User_Functions::update_user_meta( $this->ID, $wpdb->get_blog_prefix() . 'user_level', $this->user_level );
 	}
@@ -752,7 +761,7 @@ class WP_User {
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	public function remove_all_caps() {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 		$this->caps = array();
 		WP_User_Functions::delete_user_meta( $this->ID, $this->cap_key );
 		WP_User_Functions::delete_user_meta( $this->ID, $wpdb->get_blog_prefix() . 'user_level' );
@@ -873,7 +882,7 @@ class WP_User {
 	 * @param int $site_id Site ID to initialize user capabilities for. Default is the current site.
 	 */
 	public function for_site( $site_id = 0 ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		if ( ! empty( $site_id ) ) {
 			$this->site_id = WP_Load_Functions::absint( $site_id );

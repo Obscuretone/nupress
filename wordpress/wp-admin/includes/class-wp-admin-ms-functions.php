@@ -116,7 +116,7 @@ class WP_Admin_MS_Functions {
 		}
 
 		$id   = (int) $id;
-		$user = new WP_User( $id );
+		$user = new WP_User( $id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 
 		if ( ! $user->exists() ) {
 			return false;

@@ -1876,7 +1876,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $request['author'] ) ) {
-			$user = new WP_User( $request['author'] );
+			$user = new WP_User( $request['author'], '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 
 			if ( $user->exists() ) {
 				$prepared_comment['user_id']              = $user->ID;

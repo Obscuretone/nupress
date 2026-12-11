@@ -3253,7 +3253,7 @@ class WP_Media_Functions {
 			'meta'          => false,
 		);
 
-		$author = new WP_User( $attachment->post_author );
+		$author = new WP_User( $attachment->post_author, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 
 		if ( $author->exists() ) {
 			$author_name            = $author->display_name ? $author->display_name : $author->nickname;

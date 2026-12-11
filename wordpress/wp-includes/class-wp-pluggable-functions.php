@@ -19,7 +19,7 @@ class WP_Pluggable_Functions {
 			return $current_user;
 		}
 
-		$current_user = new WP_User( $id, $name );
+		$current_user = new WP_User( $id, $name, 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 
 		\setup_userdata( $current_user->ID );
 
@@ -51,7 +51,7 @@ class WP_Pluggable_Functions {
 			return false;
 		}
 
-		$user = new WP_User();
+		$user = new WP_User( 0, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 		$user->init( $userdata );
 
 		return $user;

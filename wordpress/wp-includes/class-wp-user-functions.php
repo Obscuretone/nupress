@@ -1021,7 +1021,7 @@ class WP_User_Functions {
 	/** @see clean_user_cache() */
 	public static function clean_user_cache( $user ) {
 		if ( is_numeric( $user ) ) {
-			$user = new WP_User( $user );
+			$user = new WP_User( $user, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 		}
 
 		if ( ! $user->exists() ) {
@@ -3145,7 +3145,7 @@ All at ###SITENAME###
 		if ( empty( $username ) && empty( $password ) ) {
 			$user_id = wp_validate_auth_cookie();
 			if ( $user_id ) {
-				return new WP_User( $user_id );
+				return new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 			}
 
 			if ( $auth_secure_cookie ) {
@@ -3792,7 +3792,7 @@ All at ###SITENAME###
 			$user_id = (int) $wpdb->insert_id;
 		}
 
-		$user = new WP_User( $user_id );
+		$user = new WP_User( $user_id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 
 		if ( ! $update ) {
 			/** This action is documented in wp-includes/pluggable.php */

@@ -899,9 +899,9 @@ class WP_User_Query {
 			$r = array();
 			foreach ( $this->results as $userid ) {
 				if ( 'all_with_meta' === $qv['fields'] ) {
-					$r[ $userid ] = new WP_User( $userid, '', $qv['blog_id'] );
+					$r[ $userid ] = new WP_User( $userid, '', $qv['blog_id'], _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 				} else {
-					$r[] = new WP_User( $userid, '', $qv['blog_id'] );
+					$r[] = new WP_User( $userid, '', $qv['blog_id'], _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 				}
 			}
 

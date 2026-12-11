@@ -289,7 +289,7 @@ class WP_Admin_User_Functions {
 		}
 
 		$id   = (int) $id;
-		$user = new WP_User( $id );
+		$user = new WP_User( $id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 
 		if ( ! $user->exists() ) {
 			return false;
@@ -408,7 +408,7 @@ class WP_Admin_User_Functions {
 	public static function wp_revoke_user( $id ) {
 		$id = (int) $id;
 
-		$user = new WP_User( $id );
+		$user = new WP_User( $id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 		$user->remove_all_caps();
 	}
 

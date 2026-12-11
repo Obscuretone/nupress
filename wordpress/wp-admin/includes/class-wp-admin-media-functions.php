@@ -2989,7 +2989,7 @@ class WP_Admin_Media_Functions {
 
 		$att_url = \wp_get_attachment_url( $attachment_id );
 
-		$author = new WP_User( $post->post_author );
+		$author = new WP_User( $post->post_author, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 
 		$uploaded_by_name = __( '(no author)' );
 		$uploaded_by_link = '';

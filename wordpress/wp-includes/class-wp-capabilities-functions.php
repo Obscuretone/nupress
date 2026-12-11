@@ -1042,7 +1042,7 @@ class WP_Capabilities_Functions {
 
 		if ( empty( $user ) ) {
 			// User is logged out, create anonymous user object.
-			$user = new WP_User( 0 );
+			$user = new WP_User( 0, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 			$user->init( new stdClass() );
 		}
 
@@ -1057,7 +1057,7 @@ class WP_Capabilities_Functions {
 
 		if ( empty( $user ) ) {
 			// User is logged out, create anonymous user object.
-			$user = new WP_User( 0 );
+			$user = new WP_User( 0, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 			$user->init( new stdClass() );
 		}
 

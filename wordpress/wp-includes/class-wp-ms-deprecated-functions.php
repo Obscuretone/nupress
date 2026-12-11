@@ -347,7 +347,7 @@ class WP_MS_Deprecated_Functions {
 
 		$wpdb->update( $wpdb->users, array( WP_Formatting_Functions::sanitize_key( $pref ) => $value ), array( 'ID' => $id ) );
 
-		$user = new WP_User( $id );
+		$user = new WP_User( $id, '', 0, _wp_compose_instance_dependencies( array( 'wpdb' ) ) );
 		WP_User_Functions::clean_user_cache( $user );
 
 		if ( 'spam' === $pref ) {
