@@ -15,6 +15,13 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Comments_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'wpdb' ) );
+	}
+
 
 	/**
 	 * Instance of a comment meta fields object.
@@ -57,7 +64,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'comments';
 
@@ -613,7 +622,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $request['author_ip'] ) && ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
-			if ( empty( $_SERVER['REMOTE_ADDR'] ) || $request['author_ip'] !== $_SERVER['REMOTE_ADDR'] ) {
+			if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'] ) || $request['author_ip'] !== ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'] ) {
 				return new WP_Error(
 					'rest_comment_invalid_author_ip',
 					/* translators: %s: Request parameter. */
@@ -1906,8 +1915,8 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( isset( $request['author_ip'] ) && WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 			$prepared_comment['comment_author_IP'] = $request['author_ip'];
-		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) && WP_REST_Api_Functions::rest_is_ip_address( $_SERVER['REMOTE_ADDR'] ) ) {
-			$prepared_comment['comment_author_IP'] = $_SERVER['REMOTE_ADDR'];
+		} elseif ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'] ) && WP_REST_Api_Functions::rest_is_ip_address( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'] ) ) {
+			$prepared_comment['comment_author_IP'] = ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'];
 		} else {
 			$prepared_comment['comment_author_IP'] = '127.0.0.1';
 		}
@@ -2412,7 +2421,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @param int[] $note_ids Array of note comment IDs.
 	 */
 	protected function prefetch_reaction_summaries( $note_ids ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$this->reaction_summaries = array();
 

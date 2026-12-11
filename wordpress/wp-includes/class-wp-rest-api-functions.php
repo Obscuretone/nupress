@@ -119,7 +119,7 @@ class WP_REST_Api_Functions {
 		$controller->register_routes();
 
 		// Comments.
-		$controller = new WP_REST_Comments_Controller();
+		$controller = new WP_REST_Comments_Controller( _wp_compose_instance_dependencies( array( '@request', 'wpdb' ) ) );
 		$controller->register_routes();
 
 		$search_handlers = array(
