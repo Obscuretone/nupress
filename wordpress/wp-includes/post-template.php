@@ -42,19 +42,7 @@ function get_the_ID() { // phpcs:ignore WordPress.NamingConventions.ValidFunctio
  * @phpstan-return ( $display is true ? void : string|null )
  */
 function the_title( $before = '', $after = '', $display = true ) {
-	$title = get_the_title();
-
-	if ( strlen( $title ) === 0 ) {
-		return null;
-	}
-
-	$title = $before . $title . $after;
-
-	if ( $display ) {
-		echo $title;
-	} else {
-		return $title;
-	}
+	return WP_Post_Template_Functions::the_title( $before, $after, $display );
 }
 
 /**
@@ -86,28 +74,7 @@ function the_title( $before = '', $after = '', $display = true ) {
  * )
  */
 function the_title_attribute( $args = '' ) {
-	$defaults    = array(
-		'before' => '',
-		'after'  => '',
-		'echo'   => true,
-		'post'   => get_post(),
-	);
-	$parsed_args = wp_parse_args( $args, $defaults );
-
-	$title = get_the_title( $parsed_args['post'] );
-
-	if ( strlen( $title ) === 0 ) {
-		return null;
-	}
-
-	$title = $parsed_args['before'] . $title . $parsed_args['after'];
-	$title = esc_attr( strip_tags( $title ) );
-
-	if ( $parsed_args['echo'] ) {
-		echo $title;
-	} else {
-		return $title;
-	}
+	return WP_Post_Template_Functions::the_title_attribute( $args );
 }
 
 /**
@@ -123,62 +90,7 @@ function the_title_attribute( $args = '' ) {
  * @return string
  */
 function get_the_title( $post = 0 ) {
-	$post = get_post( $post );
-
-	$post_title = $post->post_title ?? '';
-	$post_id    = $post->ID ?? 0;
-
-	if ( ! is_admin() ) {
-		if ( ! empty( $post->post_password ) ) {
-
-			/* translators: %s: Protected post title. */
-			$prepend = __( 'Protected: %s' );
-
-			/**
-			 * Filters the text prepended to the post title for protected posts.
-			 *
-			 * The filter is only applied on the front end.
-			 *
-			 * @since 2.8.0
-			 *
-			 * @param string  $prepend Text displayed before the post title.
-			 *                         Default 'Protected: %s'.
-			 * @param WP_Post $post    Current post object.
-			 */
-			$protected_title_format = apply_filters( 'protected_title_format', $prepend, $post );
-
-			$post_title = sprintf( $protected_title_format, $post_title );
-		} elseif ( isset( $post->post_status ) && 'private' === $post->post_status ) {
-
-			/* translators: %s: Private post title. */
-			$prepend = __( 'Private: %s' );
-
-			/**
-			 * Filters the text prepended to the post title of private posts.
-			 *
-			 * The filter is only applied on the front end.
-			 *
-			 * @since 2.8.0
-			 *
-			 * @param string  $prepend Text displayed before the post title.
-			 *                         Default 'Private: %s'.
-			 * @param WP_Post $post    Current post object.
-			 */
-			$private_title_format = apply_filters( 'private_title_format', $prepend, $post );
-
-			$post_title = sprintf( $private_title_format, $post_title );
-		}
-	}
-
-	/**
-	 * Filters the post title.
-	 *
-	 * @since 0.71
-	 *
-	 * @param string $post_title The post title.
-	 * @param int    $post_id    The post ID.
-	 */
-	return apply_filters( 'the_title', $post_title, $post_id );
+	return WP_Post_Template_Functions::get_the_title( $post );
 }
 
 /**
@@ -195,22 +107,7 @@ function get_the_title( $post = 0 ) {
  * @param int|WP_Post $post Optional. Post ID or post object. Default is global $post.
  */
 function the_guid( $post = 0 ) {
-	$post = get_post( $post );
-
-	$post_guid = isset( $post->guid ) ? get_the_guid( $post ) : '';
-	$post_id   = $post->ID ?? 0;
-
-	/**
-	 * Filters the escaped Global Unique Identifier (guid) of the post.
-	 *
-	 * @since 4.2.0
-	 *
-	 * @see get_the_guid()
-	 *
-	 * @param string $post_guid Escaped Global Unique Identifier (guid) of the post.
-	 * @param int    $post_id   The post ID.
-	 */
-	echo apply_filters( 'the_guid', $post_guid, $post_id );
+	return WP_Post_Template_Functions::the_guid( $post );
 }
 
 /**
@@ -226,20 +123,7 @@ function the_guid( $post = 0 ) {
  * @return string
  */
 function get_the_guid( $post = 0 ) {
-	$post = get_post( $post );
-
-	$post_guid = $post->guid ?? '';
-	$post_id   = $post->ID ?? 0;
-
-	/**
-	 * Filters the Global Unique Identifier (guid) of the post.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param string $post_guid Global Unique Identifier (guid) of the post.
-	 * @param int    $post_id   The post ID.
-	 */
-	return apply_filters( 'get_the_guid', $post_guid, $post_id );
+	return WP_Post_Template_Functions::get_the_guid( $post );
 }
 
 /**
@@ -251,18 +135,7 @@ function get_the_guid( $post = 0 ) {
  * @param bool   $strip_teaser   Optional. Strip teaser content before the more text. Default false.
  */
 function the_content( $more_link_text = null, $strip_teaser = false ) {
-	$content = get_the_content( $more_link_text, $strip_teaser );
-
-	/**
-	 * Filters the post content.
-	 *
-	 * @since 0.71
-	 *
-	 * @param string $content Content of the current post.
-	 */
-	$content = apply_filters( 'the_content', $content );
-	$content = str_replace( ']]>', ']]&gt;', $content );
-	echo $content;
+	return WP_Post_Template_Functions::the_content( $more_link_text, $strip_teaser );
 }
 
 /**
@@ -284,109 +157,7 @@ function the_content( $more_link_text = null, $strip_teaser = false ) {
  * @return string
  */
 function get_the_content( $more_link_text = null, $strip_teaser = false, $post = null ) {
-	global $page, $more, $preview, $pages, $multipage;
-
-	$_post = get_post( $post );
-
-	if ( ! ( $_post instanceof WP_Post ) ) {
-		return '';
-	}
-
-	/*
-	 * Use the globals if the $post parameter was not specified,
-	 * but only after they have been set up in setup_postdata().
-	 */
-	if ( null === $post && did_action( 'the_post' ) ) {
-		$elements = compact( 'page', 'more', 'preview', 'pages', 'multipage' );
-	} else {
-		$elements = generate_postdata( $_post );
-	}
-
-	if ( null === $more_link_text ) {
-		$more_link_text = sprintf(
-			'<span aria-label="%1$s">%2$s</span>',
-			sprintf(
-				/* translators: %s: Post title. */
-				__( 'Continue reading %s' ),
-				the_title_attribute(
-					array(
-						'echo' => false,
-						'post' => $_post,
-					)
-				)
-			),
-			__( '(more&hellip;)' )
-		);
-	}
-
-	$output     = '';
-	$has_teaser = false;
-
-	// If post password required and it doesn't match the cookie.
-	if ( post_password_required( $_post ) ) {
-		return get_the_password_form( $_post );
-	}
-
-	// If the requested page doesn't exist.
-	if ( $elements['page'] > count( $elements['pages'] ) ) {
-		// Give them the highest numbered page that DOES exist.
-		$elements['page'] = count( $elements['pages'] );
-	}
-
-	$page_no = $elements['page'];
-	$content = $elements['pages'][ $page_no - 1 ];
-	if ( preg_match( '/<!--more(.*?)?-->/', $content, $matches ) ) {
-		if ( has_block( 'more', $content ) ) {
-			// Remove the core/more block delimiters. They will be left over after $content is split up.
-			$content = preg_replace( '/<!-- \/?wp:more(.*?) -->/', '', $content );
-		}
-
-		$content = explode( $matches[0], $content, 2 );
-
-		if ( ! empty( $matches[1] ) && ! empty( $more_link_text ) ) {
-			$more_link_text = strip_tags( wp_kses_no_null( trim( $matches[1] ) ) );
-		}
-
-		$has_teaser = true;
-	} else {
-		$content = array( $content );
-	}
-
-	if ( str_contains( $_post->post_content, '<!--noteaser-->' )
-		&& ( ! $elements['multipage'] || 1 === $elements['page'] )
-	) {
-		$strip_teaser = true;
-	}
-
-	$teaser = $content[0];
-
-	if ( $elements['more'] && $strip_teaser && $has_teaser ) {
-		$teaser = '';
-	}
-
-	$output .= $teaser;
-
-	if ( count( $content ) > 1 ) {
-		if ( $elements['more'] ) {
-			$output .= '<span id="more-' . $_post->ID . '"></span>' . $content[1];
-		} else {
-			if ( ! empty( $more_link_text ) ) {
-
-				/**
-				 * Filters the Read More link text.
-				 *
-				 * @since 2.8.0
-				 *
-				 * @param string $more_link_element Read More link element.
-				 * @param string $more_link_text    Read More text.
-				 */
-				$output .= apply_filters( 'the_content_more_link', ' <a href="' . get_permalink( $_post ) . "#more-{$_post->ID}\" class=\"more-link\">$more_link_text</a>", $more_link_text );
-			}
-			$output = force_balance_tags( $output );
-		}
-	}
-
-	return $output;
+	return WP_Post_Template_Functions::get_the_content( $more_link_text, $strip_teaser, $post );
 }
 
 /**
@@ -395,17 +166,7 @@ function get_the_content( $more_link_text = null, $strip_teaser = false, $post =
  * @since 0.71
  */
 function the_excerpt() {
-
-	/**
-	 * Filters the displayed post excerpt.
-	 *
-	 * @since 0.71
-	 *
-	 * @see get_the_excerpt()
-	 *
-	 * @param string $post_excerpt The post excerpt.
-	 */
-	echo apply_filters( 'the_excerpt', get_the_excerpt() );
+	return WP_Post_Template_Functions::the_excerpt();
 }
 
 /**
@@ -456,8 +217,7 @@ function get_the_excerpt( $post = null ) {
  * @return bool True if the post has a custom excerpt, false otherwise.
  */
 function has_excerpt( $post = 0 ) {
-	$post = get_post( $post );
-	return ( ! empty( $post->post_excerpt ) );
+	return WP_Post_Template_Functions::has_excerpt( $post );
 }
 
 /**
@@ -470,8 +230,7 @@ function has_excerpt( $post = 0 ) {
  * @param int|WP_Post|null $post      Optional. Post ID or post object. Defaults to the global `$post`.
  */
 function post_class( $css_class = '', $post = null ) {
-	// Separates classes with a single space, collates classes for post DIV.
-	echo 'class="' . esc_attr( implode( ' ', get_post_class( $css_class, $post ) ) ) . '"';
+	return WP_Post_Template_Functions::post_class( $css_class, $post );
 }
 
 /**
@@ -499,124 +258,7 @@ function post_class( $css_class = '', $post = null ) {
  * @return string[] Array of class names.
  */
 function get_post_class( $css_class = '', $post = null ) {
-	$post = get_post( $post );
-
-	$classes = array();
-
-	if ( $css_class ) {
-		if ( ! is_array( $css_class ) ) {
-			$css_class = preg_split( '#\s+#', $css_class );
-		}
-		$classes = array_map( 'esc_attr', $css_class );
-	} else {
-		// Ensure that we always coerce class to being an array.
-		$css_class = array();
-	}
-
-	if ( ! $post ) {
-		return $classes;
-	}
-
-	$classes[] = 'post-' . $post->ID;
-	if ( ! is_admin() ) {
-		$classes[] = $post->post_type;
-	}
-	$classes[] = 'type-' . $post->post_type;
-	$classes[] = 'status-' . $post->post_status;
-
-	// Post Format.
-	if ( post_type_supports( $post->post_type, 'post-formats' ) ) {
-		$post_format = get_post_format( $post->ID );
-
-		if ( $post_format && ! is_wp_error( $post_format ) ) {
-			$classes[] = 'format-' . sanitize_html_class( $post_format );
-		} else {
-			$classes[] = 'format-standard';
-		}
-	}
-
-	$post_password_required = post_password_required( $post->ID );
-
-	// Post requires password.
-	if ( $post_password_required ) {
-		$classes[] = 'post-password-required';
-	} elseif ( ! empty( $post->post_password ) ) {
-		$classes[] = 'post-password-protected';
-	}
-
-	// Post thumbnails.
-	if ( current_theme_supports( 'post-thumbnails' ) && has_post_thumbnail( $post->ID ) && ! is_attachment( $post ) && ! $post_password_required ) {
-		$classes[] = 'has-post-thumbnail';
-	}
-
-	// Sticky for Sticky Posts.
-	if ( is_sticky( $post->ID ) ) {
-		if ( is_home() && ! is_paged() ) {
-			$classes[] = 'sticky';
-		} elseif ( is_admin() ) {
-			$classes[] = 'status-sticky';
-		}
-	}
-
-	// hentry for hAtom compliance.
-	$classes[] = 'hentry';
-
-	// All public taxonomies.
-	$taxonomies = get_taxonomies( array( 'public' => true ) );
-
-	/**
-	 * Filters the taxonomies to generate classes for each individual term.
-	 *
-	 * Default is all public taxonomies registered to the post type.
-	 *
-	 * @since 6.1.0
-	 *
-	 * @param string[] $taxonomies List of all taxonomy names to generate classes for.
-	 * @param int      $post_id    The post ID.
-	 * @param string[] $classes    An array of post class names.
-	 * @param string[] $css_class  An array of additional class names added to the post.
-	*/
-	$taxonomies = apply_filters( 'post_class_taxonomies', $taxonomies, $post->ID, $classes, $css_class );
-
-	foreach ( (array) $taxonomies as $taxonomy ) {
-		if ( is_object_in_taxonomy( $post->post_type, $taxonomy ) ) {
-			foreach ( (array) get_the_terms( $post->ID, $taxonomy ) as $term ) {
-				if ( empty( $term->slug ) ) {
-					continue;
-				}
-
-				$term_class = sanitize_html_class( $term->slug, $term->term_id );
-				if ( is_numeric( $term_class ) || ! trim( $term_class, '-' ) ) {
-					$term_class = $term->term_id;
-				}
-
-				// 'post_tag' uses the 'tag' prefix for backward compatibility.
-				if ( 'post_tag' === $taxonomy ) {
-					$classes[] = 'tag-' . $term_class;
-				} else {
-					$classes[] = sanitize_html_class( $taxonomy . '-' . $term_class, $taxonomy . '-' . $term->term_id );
-				}
-			}
-		}
-	}
-
-	$classes = array_map( 'esc_attr', $classes );
-
-	/**
-	 * Filters the list of CSS class names for the current post.
-	 *
-	 * @since 2.7.0
-	 *
-	 * @param string[] $classes   An array of post class names.
-	 * @param string[] $css_class An array of additional class names added to the post.
-	 * @param int      $post_id   The post ID.
-	 */
-	$classes = apply_filters( 'post_class', $classes, $css_class, $post->ID );
-
-	$classes = array_unique( $classes );
-	$classes = array_values( $classes );
-
-	return $classes;
+	return WP_Post_Template_Functions::get_post_class( $css_class, $post );
 }
 
 /**
@@ -628,8 +270,7 @@ function get_post_class( $css_class = '', $post = null ) {
  *                                   to add to the class list. Default empty.
  */
 function body_class( $css_class = '' ) {
-	// Separates class names with a single space, collates class names for body element.
-	echo 'class="' . esc_attr( implode( ' ', get_body_class( $css_class ) ) ) . '"';
+	return WP_Post_Template_Functions::body_class( $css_class );
 }
 
 /**
@@ -644,238 +285,7 @@ function body_class( $css_class = '' ) {
  * @return string[] Array of class names.
  */
 function get_body_class( $css_class = '' ) {
-	global $wp_query;
-
-	$classes = array();
-
-	if ( is_rtl() ) {
-		$classes[] = 'rtl';
-	}
-
-	if ( is_front_page() ) {
-		$classes[] = 'home';
-	}
-	if ( is_home() ) {
-		$classes[] = 'blog';
-	}
-	if ( is_privacy_policy() ) {
-		$classes[] = 'privacy-policy';
-	}
-	if ( is_archive() ) {
-		$classes[] = 'archive';
-	}
-	if ( is_date() ) {
-		$classes[] = 'date';
-	}
-	if ( is_search() ) {
-		$classes[] = 'search';
-		$classes[] = $wp_query->posts ? 'search-results' : 'search-no-results';
-	}
-	if ( is_paged() ) {
-		$classes[] = 'paged';
-	}
-	if ( is_attachment() ) {
-		$classes[] = 'attachment';
-	}
-	if ( is_404() ) {
-		$classes[] = 'error404';
-	}
-
-	if ( is_singular() ) {
-		$post      = $wp_query->get_queried_object();
-		$post_id   = $post->ID;
-		$post_type = $post->post_type;
-
-		$classes[] = 'wp-singular';
-
-		if ( is_page_template() ) {
-			$classes[] = "{$post_type}-template";
-
-			$template_slug  = get_page_template_slug( $post_id );
-			$template_parts = explode( '/', $template_slug );
-
-			foreach ( $template_parts as $part ) {
-				$classes[] = "{$post_type}-template-" . sanitize_html_class( str_replace( array( '.', '/' ), '-', basename( $part, '.php' ) ) );
-			}
-			$classes[] = "{$post_type}-template-" . sanitize_html_class( str_replace( '.', '-', $template_slug ) );
-		} else {
-			$classes[] = "{$post_type}-template-default";
-		}
-
-		if ( is_single() ) {
-			$classes[] = 'single';
-			if ( isset( $post->post_type ) ) {
-				$classes[] = 'single-' . sanitize_html_class( $post->post_type, $post_id );
-				$classes[] = 'postid-' . $post_id;
-
-				// Post Format.
-				if ( post_type_supports( $post->post_type, 'post-formats' ) ) {
-					$post_format = get_post_format( $post->ID );
-
-					if ( $post_format && ! is_wp_error( $post_format ) ) {
-						$classes[] = 'single-format-' . sanitize_html_class( $post_format );
-					} else {
-						$classes[] = 'single-format-standard';
-					}
-				}
-			}
-		}
-
-		if ( is_attachment() ) {
-			$mime_type   = get_post_mime_type( $post_id );
-			$mime_prefix = array( 'application/', 'image/', 'text/', 'audio/', 'video/', 'music/' );
-			$classes[]   = 'attachmentid-' . $post_id;
-			$classes[]   = 'attachment-' . str_replace( $mime_prefix, '', $mime_type );
-		} elseif ( is_page() ) {
-			$classes[] = 'page';
-			$classes[] = 'page-id-' . $post_id;
-
-			if ( get_pages(
-				array(
-					'parent' => $post_id,
-					'number' => 1,
-				)
-			) ) {
-				$classes[] = 'page-parent';
-			}
-
-			if ( $post->post_parent ) {
-				$classes[] = 'page-child';
-				$classes[] = 'parent-pageid-' . $post->post_parent;
-			}
-		}
-	} elseif ( is_archive() ) {
-		if ( is_post_type_archive() ) {
-			$classes[] = 'post-type-archive';
-			$post_type = get_query_var( 'post_type' );
-			if ( is_array( $post_type ) ) {
-				$post_type = reset( $post_type );
-			}
-			$classes[] = 'post-type-archive-' . sanitize_html_class( $post_type );
-		} elseif ( is_author() ) {
-			$author    = $wp_query->get_queried_object();
-			$classes[] = 'author';
-			if ( isset( $author->user_nicename ) ) {
-				$classes[] = 'author-' . sanitize_html_class( $author->user_nicename, $author->ID );
-				$classes[] = 'author-' . $author->ID;
-			}
-		} elseif ( is_category() ) {
-			$cat       = $wp_query->get_queried_object();
-			$classes[] = 'category';
-			if ( isset( $cat->term_id ) ) {
-				$cat_class = sanitize_html_class( $cat->slug, $cat->term_id );
-				if ( is_numeric( $cat_class ) || ! trim( $cat_class, '-' ) ) {
-					$cat_class = $cat->term_id;
-				}
-
-				$classes[] = 'category-' . $cat_class;
-				$classes[] = 'category-' . $cat->term_id;
-			}
-		} elseif ( is_tag() ) {
-			$tag       = $wp_query->get_queried_object();
-			$classes[] = 'tag';
-			if ( isset( $tag->term_id ) ) {
-				$tag_class = sanitize_html_class( $tag->slug, $tag->term_id );
-				if ( is_numeric( $tag_class ) || ! trim( $tag_class, '-' ) ) {
-					$tag_class = $tag->term_id;
-				}
-
-				$classes[] = 'tag-' . $tag_class;
-				$classes[] = 'tag-' . $tag->term_id;
-			}
-		} elseif ( is_tax() ) {
-			$term = $wp_query->get_queried_object();
-			if ( isset( $term->term_id ) ) {
-				$term_class = sanitize_html_class( $term->slug, $term->term_id );
-				if ( is_numeric( $term_class ) || ! trim( $term_class, '-' ) ) {
-					$term_class = $term->term_id;
-				}
-
-				$classes[] = 'tax-' . sanitize_html_class( $term->taxonomy );
-				$classes[] = 'term-' . $term_class;
-				$classes[] = 'term-' . $term->term_id;
-			}
-		}
-	}
-
-	if ( is_user_logged_in() ) {
-		$classes[] = 'logged-in';
-	}
-
-	if ( is_admin_bar_showing() ) {
-		$classes[] = 'admin-bar';
-		$classes[] = 'no-customize-support';
-	}
-
-	if ( current_theme_supports( 'custom-background' )
-		&& ( get_background_color() !== get_theme_support( 'custom-background', 'default-color' ) || get_background_image() ) ) {
-		$classes[] = 'custom-background';
-	}
-
-	if ( has_custom_logo() ) {
-		$classes[] = 'wp-custom-logo';
-	}
-
-	if ( current_theme_supports( 'responsive-embeds' ) ) {
-		$classes[] = 'wp-embed-responsive';
-	}
-
-	$page = $wp_query->get( 'page' );
-
-	if ( ! $page || $page < 2 ) {
-		$page = $wp_query->get( 'paged' );
-	}
-
-	if ( $page && $page > 1 && ! is_404() ) {
-		$classes[] = 'paged-' . $page;
-
-		if ( is_single() ) {
-			$classes[] = 'single-paged-' . $page;
-		} elseif ( is_page() ) {
-			$classes[] = 'page-paged-' . $page;
-		} elseif ( is_category() ) {
-			$classes[] = 'category-paged-' . $page;
-		} elseif ( is_tag() ) {
-			$classes[] = 'tag-paged-' . $page;
-		} elseif ( is_date() ) {
-			$classes[] = 'date-paged-' . $page;
-		} elseif ( is_author() ) {
-			$classes[] = 'author-paged-' . $page;
-		} elseif ( is_search() ) {
-			$classes[] = 'search-paged-' . $page;
-		} elseif ( is_post_type_archive() ) {
-			$classes[] = 'post-type-paged-' . $page;
-		}
-	}
-
-	$classes[] = 'wp-theme-' . sanitize_html_class( get_template() );
-	if ( is_child_theme() ) {
-		$classes[] = 'wp-child-theme-' . sanitize_html_class( get_stylesheet() );
-	}
-
-	if ( ! empty( $css_class ) ) {
-		if ( ! is_array( $css_class ) ) {
-			$css_class = preg_split( '#\s+#', $css_class );
-		}
-		$classes = array_merge( $classes, $css_class );
-	} else {
-		// Ensure that we always coerce class to being an array.
-		$css_class = array();
-	}
-
-	$classes = array_map( 'esc_attr', $classes );
-
-	/**
-	 * Filters the list of CSS body class names for the current post or page.
-	 *
-	 * @since 2.8.0
-	 *
-	 * @param string[] $classes   An array of body class names.
-	 * @param string[] $css_class An array of additional class names added to the body.
-	 */
-	$classes = apply_filters( 'body_class', $classes, $css_class );
-
-	return array_unique( $classes );
+	return WP_Post_Template_Functions::get_body_class( $css_class );
 }
 
 /**
@@ -963,100 +373,7 @@ function post_password_required( $post = null ) {
  * @return string Formatted output in HTML.
  */
 function wp_link_pages( $args = '' ) {
-	global $page, $numpages, $multipage, $more;
-
-	$defaults = array(
-		'before'           => '<p class="post-nav-links">' . __( 'Pages:' ),
-		'after'            => '</p>',
-		'link_before'      => '',
-		'link_after'       => '',
-		'aria_current'     => 'page',
-		'next_or_number'   => 'number',
-		'separator'        => ' ',
-		'nextpagelink'     => __( 'Next page' ),
-		'previouspagelink' => __( 'Previous page' ),
-		'pagelink'         => '%',
-		'echo'             => 1,
-	);
-
-	$parsed_args = wp_parse_args( $args, $defaults );
-
-	/**
-	 * Filters the arguments used in retrieving page links for paginated posts.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param array $parsed_args An array of page link arguments. See wp_link_pages()
-	 *                           for information on accepted arguments.
-	 */
-	$parsed_args = apply_filters( 'wp_link_pages_args', $parsed_args );
-
-	$output = '';
-	if ( $multipage ) {
-		if ( 'number' === $parsed_args['next_or_number'] ) {
-			$output .= $parsed_args['before'];
-			for ( $i = 1; $i <= $numpages; $i++ ) {
-				$link = $parsed_args['link_before'] . str_replace( '%', $i, $parsed_args['pagelink'] ) . $parsed_args['link_after'];
-
-				if ( $i !== $page || ! $more && 1 === $page ) {
-					$link = _wp_link_page( $i ) . $link . '</a>';
-				} elseif ( $i === $page ) {
-					$link = '<span class="post-page-numbers current" aria-current="' . esc_attr( $parsed_args['aria_current'] ) . '">' . $link . '</span>';
-				}
-
-				/**
-				 * Filters the HTML output of individual page number links.
-				 *
-				 * @since 3.6.0
-				 *
-				 * @param string $link The page number HTML output.
-				 * @param int    $i    Page number for paginated posts' page links.
-				 */
-				$link = apply_filters( 'wp_link_pages_link', $link, $i );
-
-				// Use the custom links separator beginning with the second link.
-				$output .= ( 1 === $i ) ? ' ' : $parsed_args['separator'];
-				$output .= $link;
-			}
-			$output .= $parsed_args['after'];
-		} elseif ( $more ) {
-			$output .= $parsed_args['before'];
-			$prev    = $page - 1;
-			if ( $prev > 0 ) {
-				$link = _wp_link_page( $prev ) . $parsed_args['link_before'] . $parsed_args['previouspagelink'] . $parsed_args['link_after'] . '</a>';
-
-				/** This filter is documented in wp-includes/post-template.php */
-				$output .= apply_filters( 'wp_link_pages_link', $link, $prev );
-			}
-			$next = $page + 1;
-			if ( $next <= $numpages ) {
-				if ( $prev ) {
-					$output .= $parsed_args['separator'];
-				}
-				$link = _wp_link_page( $next ) . $parsed_args['link_before'] . $parsed_args['nextpagelink'] . $parsed_args['link_after'] . '</a>';
-
-				/** This filter is documented in wp-includes/post-template.php */
-				$output .= apply_filters( 'wp_link_pages_link', $link, $next );
-			}
-			$output .= $parsed_args['after'];
-		}
-	}
-
-	/**
-	 * Filters the HTML output of page links for paginated posts.
-	 *
-	 * @since 3.6.0
-	 *
-	 * @param string       $output HTML output of paginated posts' page links.
-	 * @param array|string $args   An array or query string of arguments. See wp_link_pages()
-	 *                             for information on accepted arguments.
-	 */
-	$html = apply_filters( 'wp_link_pages', $output, $args );
-
-	if ( $parsed_args['echo'] ) {
-		echo $html;
-	}
-	return $html;
+	return WP_Post_Template_Functions::wp_link_pages( $args );
 }
 
 /**
@@ -1071,33 +388,7 @@ function wp_link_pages( $args = '' ) {
  * @return string Link.
  */
 function _wp_link_page( $i ) {
-	global $wp_rewrite;
-	$post       = get_post();
-	$query_args = array();
-
-	if ( 1 === $i ) {
-		$url = get_permalink();
-	} else {
-		if ( ! get_option( 'permalink_structure' ) || in_array( $post->post_status, array( 'draft', 'pending' ), true ) ) {
-			$url = add_query_arg( 'page', $i, get_permalink() );
-		} elseif ( 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) === $post->ID ) {
-			$url = trailingslashit( get_permalink() ) . user_trailingslashit( "$wp_rewrite->pagination_base/" . $i, 'single_paged' );
-		} else {
-			$url = trailingslashit( get_permalink() ) . user_trailingslashit( $i, 'single_paged' );
-		}
-	}
-
-	if ( is_preview() ) {
-
-		if ( ( 'draft' !== $post->post_status ) && isset( $_GET['preview_id'], $_GET['preview_nonce'] ) ) {
-			$query_args['preview_id']    = wp_unslash( $_GET['preview_id'] );
-			$query_args['preview_nonce'] = wp_unslash( $_GET['preview_nonce'] );
-		}
-
-		$url = get_preview_post_link( $post, $query_args, $url );
-	}
-
-	return '<a href="' . esc_url( $url ) . '" class="post-page-numbers">';
+	return WP_Post_Template_Functions::_wp_link_page( $i );
 }
 
 //
@@ -1117,15 +408,7 @@ function _wp_link_page( $i ) {
  * @phpstan-return list<string>|string|false
  */
 function post_custom( $key = '' ) {
-	$custom = get_post_custom();
-
-	if ( ! isset( $custom[ $key ] ) ) {
-		return false;
-	} elseif ( 1 === count( $custom[ $key ] ) ) {
-		return $custom[ $key ][0];
-	} else {
-		return $custom[ $key ];
-	}
+	return WP_Post_Template_Functions::post_custom( $key );
 }
 
 /**
@@ -1209,64 +492,7 @@ function the_meta() {
  * @return string HTML dropdown list of pages.
  */
 function wp_dropdown_pages( $args = '' ) {
-	$defaults = array(
-		'depth'                 => 0,
-		'child_of'              => 0,
-		'selected'              => 0,
-		'echo'                  => 1,
-		'name'                  => 'page_id',
-		'id'                    => '',
-		'class'                 => '',
-		'show_option_none'      => '',
-		'show_option_no_change' => '',
-		'option_none_value'     => '',
-		'value_field'           => 'ID',
-	);
-
-	$parsed_args = wp_parse_args( $args, $defaults );
-
-	$pages  = get_pages( $parsed_args );
-	$output = '';
-	// Back-compat with old system where both id and name were based on $name argument.
-	if ( empty( $parsed_args['id'] ) ) {
-		$parsed_args['id'] = $parsed_args['name'];
-	}
-
-	if ( ! empty( $pages ) ) {
-		$class = '';
-		if ( ! empty( $parsed_args['class'] ) ) {
-			$class = " class='" . esc_attr( $parsed_args['class'] ) . "'";
-		}
-
-		$output = "<select name='" . esc_attr( $parsed_args['name'] ) . "'" . $class . " id='" . esc_attr( $parsed_args['id'] ) . "'>\n";
-		if ( $parsed_args['show_option_no_change'] ) {
-			$output .= "\t<option value=\"-1\">" . $parsed_args['show_option_no_change'] . "</option>\n";
-		}
-		if ( $parsed_args['show_option_none'] ) {
-			$output .= "\t<option value=\"" . esc_attr( $parsed_args['option_none_value'] ) . '">' . $parsed_args['show_option_none'] . "</option>\n";
-		}
-		$output .= walk_page_dropdown_tree( $pages, $parsed_args['depth'], $parsed_args );
-		$output .= "</select>\n";
-	}
-
-	/**
-	 * Filters the HTML output of a list of pages as a dropdown.
-	 *
-	 * @since 2.1.0
-	 * @since 4.4.0 `$parsed_args` and `$pages` added as arguments.
-	 *
-	 * @param string    $output      HTML output for dropdown list of pages.
-	 * @param array     $parsed_args The parsed arguments array. See wp_dropdown_pages()
-	 *                               for information on accepted arguments.
-	 * @param WP_Post[] $pages       Array of the page objects.
-	 */
-	$html = apply_filters( 'wp_dropdown_pages', $output, $parsed_args, $pages );
-
-	if ( $parsed_args['echo'] ) {
-		echo $html;
-	}
-
-	return $html;
+	return WP_Post_Template_Functions::wp_dropdown_pages( $args );
 }
 
 /**
@@ -1317,91 +543,7 @@ function wp_dropdown_pages( $args = '' ) {
  * )
  */
 function wp_list_pages( $args = '' ) {
-	$defaults = array(
-		'depth'        => 0,
-		'show_date'    => '',
-		'date_format'  => get_option( 'date_format' ),
-		'child_of'     => 0,
-		'exclude'      => array(),
-		'title_li'     => __( 'Pages' ),
-		'echo'         => 1,
-		'authors'      => '',
-		'sort_column'  => 'menu_order, post_title',
-		'link_before'  => '',
-		'link_after'   => '',
-		'item_spacing' => 'preserve',
-		'walker'       => '',
-	);
-
-	$parsed_args = wp_parse_args( $args, $defaults );
-
-	if ( ! in_array( $parsed_args['item_spacing'], array( 'preserve', 'discard' ), true ) ) {
-		// Invalid value, fall back to default.
-		$parsed_args['item_spacing'] = $defaults['item_spacing'];
-	}
-
-	$output       = '';
-	$current_page = 0;
-
-	// Allow plugins to filter a list of excluded page IDs, cast to strings for back-compat with the filter's original input.
-	$exclude_array = array_map( 'strval', array_values( array_filter( wp_parse_id_list( $parsed_args['exclude'] ) ) ) );
-
-	/**
-	 * Filters the array of pages to exclude from the pages list.
-	 *
-	 * @since 2.1.0
-	 *
-	 * @param string[] $exclude_array An array of page IDs to exclude.
-	 * @phpstan-param list<decimal-int-string> $exclude_array
-	 */
-	$parsed_args['exclude'] = implode( ',', apply_filters( 'wp_list_pages_excludes', $exclude_array ) );
-
-	$parsed_args['hierarchical'] = 0;
-
-	// Query pages.
-	$pages = get_pages( $parsed_args );
-
-	if ( ! empty( $pages ) ) {
-		if ( $parsed_args['title_li'] ) {
-			$output .= '<li class="pagenav">' . $parsed_args['title_li'] . '<ul>';
-		}
-		global $wp_query;
-		if ( is_page() || is_attachment() || $wp_query->is_posts_page ) {
-			$current_page = get_queried_object_id();
-		} elseif ( is_singular() ) {
-			$queried_object = get_queried_object();
-			if ( is_post_type_hierarchical( $queried_object->post_type ) ) {
-				$current_page = $queried_object->ID;
-			}
-		}
-
-		$output .= walk_page_tree( $pages, $parsed_args['depth'], $current_page, $parsed_args );
-
-		if ( $parsed_args['title_li'] ) {
-			$output .= '</ul></li>';
-		}
-	}
-
-	/**
-	 * Filters the HTML output of the pages to list.
-	 *
-	 * @since 1.5.1
-	 * @since 4.4.0 `$pages` added as arguments.
-	 *
-	 * @see wp_list_pages()
-	 *
-	 * @param string    $output      HTML output of the pages list.
-	 * @param array     $parsed_args An array of page-listing arguments. See wp_list_pages()
-	 *                               for information on accepted arguments.
-	 * @param WP_Post[] $pages       Array of the page objects.
-	 */
-	$html = apply_filters( 'wp_list_pages', $output, $parsed_args, $pages );
-
-	if ( $parsed_args['echo'] ) {
-		echo $html;
-	} else {
-		return $html;
-	}
+	return WP_Post_Template_Functions::wp_list_pages( $args );
 }
 
 /**
@@ -1444,122 +586,7 @@ function wp_list_pages( $args = '' ) {
  * )
  */
 function wp_page_menu( $args = array() ) {
-	$defaults = array(
-		'sort_column'  => 'menu_order, post_title',
-		'menu_id'      => '',
-		'menu_class'   => 'menu',
-		'container'    => 'div',
-		'echo'         => true,
-		'link_before'  => '',
-		'link_after'   => '',
-		'before'       => '<ul>',
-		'after'        => '</ul>',
-		'item_spacing' => 'discard',
-		'walker'       => '',
-	);
-	$args     = wp_parse_args( $args, $defaults );
-
-	if ( ! in_array( $args['item_spacing'], array( 'preserve', 'discard' ), true ) ) {
-		// Invalid value, fall back to default.
-		$args['item_spacing'] = $defaults['item_spacing'];
-	}
-
-	if ( 'preserve' === $args['item_spacing'] ) {
-		$t = "\t";
-		$n = "\n";
-	} else {
-		$t = '';
-		$n = '';
-	}
-
-	/**
-	 * Filters the arguments used to generate a page-based menu.
-	 *
-	 * @since 2.7.0
-	 *
-	 * @see wp_page_menu()
-	 *
-	 * @param array $args An array of page menu arguments. See wp_page_menu()
-	 *                    for information on accepted arguments.
-	 */
-	$args = apply_filters( 'wp_page_menu_args', $args );
-
-	$menu = '';
-
-	$list_args = $args;
-
-	// Show Home in the menu.
-	if ( ! empty( $args['show_home'] ) ) {
-		if ( true === $args['show_home'] || '1' === $args['show_home'] || 1 === $args['show_home'] ) {
-			$text = __( 'Home' );
-		} else {
-			$text = $args['show_home'];
-		}
-		$class = '';
-		if ( is_front_page() && ! is_paged() ) {
-			$class = 'class="current_page_item"';
-		}
-		$menu .= '<li ' . $class . '><a href="' . esc_url( home_url( '/' ) ) . '">' . $args['link_before'] . $text . $args['link_after'] . '</a></li>';
-		// If the front page is a page, add it to the exclude list.
-		if ( 'page' === get_option( 'show_on_front' ) ) {
-			$list_args['exclude']   = wp_parse_id_list( $list_args['exclude'] ?? array() );
-			$list_args['exclude'][] = (int) get_option( 'page_on_front' );
-		}
-	}
-
-	$list_args['echo']     = false;
-	$list_args['title_li'] = '';
-	$menu                 .= wp_list_pages( $list_args );
-
-	$container = sanitize_text_field( $args['container'] );
-
-	// Fallback in case `wp_nav_menu()` was called without a container.
-	if ( empty( $container ) ) {
-		$container = 'div';
-	}
-
-	if ( $menu ) {
-
-		// wp_nav_menu() doesn't set before and after.
-		if ( isset( $args['fallback_cb'] ) &&
-			'wp_page_menu' === $args['fallback_cb'] &&
-			'ul' !== $container ) {
-			$args['before'] = "<ul>{$n}";
-			$args['after']  = '</ul>';
-		}
-
-		$menu = $args['before'] . $menu . $args['after'];
-	}
-
-	$attrs = '';
-	if ( ! empty( $args['menu_id'] ) ) {
-		$attrs .= ' id="' . esc_attr( $args['menu_id'] ) . '"';
-	}
-
-	if ( ! empty( $args['menu_class'] ) ) {
-		$attrs .= ' class="' . esc_attr( $args['menu_class'] ) . '"';
-	}
-
-	$menu = "<{$container}{$attrs}>" . $menu . "</{$container}>{$n}";
-
-	/**
-	 * Filters the HTML output of a page-based menu.
-	 *
-	 * @since 2.7.0
-	 *
-	 * @see wp_page_menu()
-	 *
-	 * @param string $menu The HTML output.
-	 * @param array  $args An array of arguments. See wp_page_menu()
-	 *                     for information on accepted arguments.
-	 */
-	$menu = apply_filters( 'wp_page_menu', $menu, $args );
-
-	if ( $args['echo'] ) {
-		echo $menu;
-	} else {
-		return $menu;
-	}
+	return WP_Post_Template_Functions::wp_page_menu( $args );
 }
 
 //
@@ -1579,22 +606,7 @@ function wp_page_menu( $args = array() ) {
  * @return string
  */
 function walk_page_tree( $pages, $depth, $current_page, $args ) {
-	if ( empty( $args['walker'] ) ) {
-		$walker = new Walker_Page();
-	} else {
-		/**
-		 * @var Walker $walker
-		 */
-		$walker = $args['walker'];
-	}
-
-	foreach ( (array) $pages as $page ) {
-		if ( $page->post_parent ) {
-			$args['pages_with_children'][ $page->post_parent ] = true;
-		}
-	}
-
-	return $walker->walk( $pages, $depth, $args, $current_page );
+	return WP_Post_Template_Functions::walk_page_tree( $pages, $depth, $current_page, $args );
 }
 
 /**
@@ -1668,69 +680,7 @@ function the_attachment_link( $post = 0, $fullsize = false, $deprecated = false,
  * @return string HTML content.
  */
 function wp_get_attachment_link( $post = 0, $size = 'thumbnail', $permalink = false, $icon = false, $text = false, $attr = '' ) {
-	$_post = get_post( $post );
-
-	if ( empty( $_post ) || ( 'attachment' !== $_post->post_type ) || ! wp_get_attachment_url( $_post->ID ) ) {
-		return __( 'Missing Attachment' );
-	}
-
-	$url = wp_get_attachment_url( $_post->ID );
-
-	if ( $permalink ) {
-		$url = get_attachment_link( $_post->ID );
-	}
-
-	if ( $text ) {
-		$link_text = $text;
-	} elseif ( $size && 'none' !== $size ) {
-		$link_text = wp_get_attachment_image( $_post->ID, $size, $icon, $attr );
-	} else {
-		$link_text = '';
-	}
-
-	if ( '' === trim( $link_text ) ) {
-		$link_text = $_post->post_title;
-	}
-
-	if ( '' === trim( $link_text ) ) {
-		$link_text = esc_html( pathinfo( get_attached_file( $_post->ID ), PATHINFO_FILENAME ) );
-	}
-
-	/**
-	 * Filters the list of attachment link attributes.
-	 *
-	 * @since 6.2.0
-	 *
-	 * @param array $attributes An array of attributes for the link markup,
-	 *                          keyed on the attribute name.
-	 * @param int   $id         Post ID.
-	 */
-	$attributes = apply_filters( 'wp_get_attachment_link_attributes', array( 'href' => $url ), $_post->ID );
-
-	$link_attributes = '';
-	foreach ( $attributes as $name => $value ) {
-		$value            = 'href' === $name ? esc_url( $value ) : esc_attr( $value );
-		$link_attributes .= ' ' . esc_attr( $name ) . "='" . $value . "'";
-	}
-
-	$link_html = "<a$link_attributes>$link_text</a>";
-
-	/**
-	 * Filters a retrieved attachment page link.
-	 *
-	 * @since 2.7.0
-	 * @since 5.1.0 Added the `$attr` parameter.
-	 *
-	 * @param string       $link_html The page link HTML output.
-	 * @param int|WP_Post  $post      Post ID or object. Can be 0 for the current global post.
-	 * @param string|int[] $size      Requested image size. Can be any registered image size name, or
-	 *                                an array of width and height values in pixels (in that order).
-	 * @param bool         $permalink Whether to add permalink to image. Default false.
-	 * @param bool         $icon      Whether to include an icon.
-	 * @param string|false $text      If string, will be link text.
-	 * @param array|string $attr      Array or string of attributes.
-	 */
-	return apply_filters( 'wp_get_attachment_link', $link_html, $post, $size, $permalink, $icon, $text, $attr );
+	return WP_Post_Template_Functions::wp_get_attachment_link( $post, $size, $permalink, $icon, $text, $attr );
 }
 
 /**
@@ -1742,44 +692,7 @@ function wp_get_attachment_link( $post = 0, $size = 'thumbnail', $permalink = fa
  * @return string
  */
 function prepend_attachment( $content ) {
-	$post = get_post();
-
-	if ( empty( $post->post_type ) || 'attachment' !== $post->post_type ) {
-		return $content;
-	}
-
-	if ( wp_attachment_is( 'video', $post ) ) {
-		$meta = wp_get_attachment_metadata( get_the_ID() );
-		$atts = array( 'src' => wp_get_attachment_url() );
-		if ( ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
-			$atts['width']  = (int) $meta['width'];
-			$atts['height'] = (int) $meta['height'];
-		}
-		if ( has_post_thumbnail() ) {
-			$atts['poster'] = wp_get_attachment_url( get_post_thumbnail_id() );
-		}
-		$p = wp_video_shortcode( $atts );
-	} elseif ( wp_attachment_is( 'audio', $post ) ) {
-		$p = wp_audio_shortcode( array( 'src' => wp_get_attachment_url() ) );
-	} else {
-		$p = '<p class="attachment">';
-		// Show the medium sized image representation of the attachment if available, and link to the raw file.
-		$p .= wp_get_attachment_link( 0, 'medium', false );
-		$p .= '</p>';
-	}
-
-	/**
-	 * Filters the attachment markup to be prepended to the post content.
-	 *
-	 * @since 2.0.0
-	 *
-	 * @see prepend_attachment()
-	 *
-	 * @param string $p The attachment HTML output.
-	 */
-	$p = apply_filters( 'prepend_attachment', $p );
-
-	return "$p\n$content";
+	return WP_Post_Template_Functions::prepend_attachment( $content );
 }
 
 //
@@ -1795,74 +708,7 @@ function prepend_attachment( $content ) {
  * @return string HTML content for password form for password-protected post.
  */
 function get_the_password_form( $post = 0 ) {
-	$post                  = get_post( $post );
-	$field_id              = 'pwbox-' . ( empty( $post->ID ) ? wp_rand() : $post->ID );
-	$invalid_password      = '';
-	$invalid_password_html = '';
-	$aria                  = '';
-	$class                 = '';
-	$redirect_field        = '';
-
-	// If the referrer is the same as the current request, the user has entered an invalid password.
-	if ( ! empty( $post->ID ) && wp_get_raw_referer() === get_permalink( $post->ID ) && isset( $_COOKIE[ 'wp-postpass_' . COOKIEHASH ] ) ) {
-		/**
-		 * Filters the invalid password message shown on password-protected posts.
-		 * The filter is only applied if the post is password-protected.
-		 *
-		 * @since 6.8.0
-		 *
-		 * @param string  $text The message shown to users when entering an invalid password.
-		 * @param WP_Post $post Post object.
-		 */
-		$invalid_password      = apply_filters( 'the_password_form_incorrect_password', __( 'Invalid password.' ), $post );
-		$invalid_password_html = '<div class="post-password-form-invalid-password" role="alert"><p id="error-' . $field_id . '">' . $invalid_password . '</p></div>';
-		$aria                  = ' aria-describedby="error-' . $field_id . '"';
-		$class                 = ' password-form-error';
-	}
-
-	if ( ! empty( $post->ID ) ) {
-		$redirect_field = sprintf(
-			'<input type="hidden" name="redirect_to" value="%s" />',
-			esc_attr( get_permalink( $post->ID ) )
-		);
-	}
-
-	$button_class         = '';
-	$button_wrapper_open  = '';
-	$button_wrapper_close = '';
-
-	if ( wp_is_block_theme() ) {
-		$button_class         = ' class="wp-block-button__link ' . wp_theme_get_element_class_name( 'button' ) . '"';
-		$button_wrapper_open  = '<span class="wp-block-button">';
-		$button_wrapper_close = '</span>';
-
-		if ( wp_style_is( 'wp-block-button', 'registered' ) ) {
-			wp_enqueue_style( 'wp-block-button' );
-		}
-	}
-
-	$output = '<form action="' . esc_url( site_url( 'wp-login.php?action=postpass', 'login_post' ) ) . '" class="post-password-form' . $class . '" method="post">' . $redirect_field . $invalid_password_html . '
-	<p>' . __( 'This content is password-protected. To view it, please enter the password below.' ) . '</p>
-	<p><label for="' . $field_id . '">' . __( 'Password:' ) . ' <input name="post_password" id="' . $field_id . '" type="password" spellcheck="false" required size="20"' . $aria . ' /></label> ' . $button_wrapper_open . '<input type="submit" name="Submit"' . $button_class . ' value="' . esc_attr_x( 'Enter', 'post password form' ) . '" />' . $button_wrapper_close . '</p></form>
-	';
-
-	/**
-	 * Filters the HTML output for the protected post password form.
-	 *
-	 * If modifying the password field, please note that the WordPress database schema
-	 * limits the password field to 255 characters regardless of the value of the
-	 * `minlength` or `maxlength` attributes or other validation that may be added to
-	 * the input.
-	 *
-	 * @since 2.7.0
-	 * @since 5.8.0 Added the `$post` parameter.
-	 * @since 6.8.0 Added the `$invalid_password` parameter.
-	 *
-	 * @param string       $output           The password form HTML output.
-	 * @param WP_Post|null $post             Post object, or null if no post is found.
-	 * @param string       $invalid_password The invalid password message.
-	 */
-	return apply_filters( 'the_password_form', $output, $post, $invalid_password );
+	return WP_Post_Template_Functions::get_the_password_form( $post );
 }
 
 /**
@@ -1884,29 +730,7 @@ function get_the_password_form( $post = 0 ) {
  * @return bool True on success, false on failure.
  */
 function is_page_template( $template = '' ) {
-	if ( ! is_singular() ) {
-		return false;
-	}
-
-	$page_template = get_page_template_slug( get_queried_object_id() );
-
-	if ( empty( $template ) ) {
-		return (bool) $page_template;
-	}
-
-	if ( $template === $page_template ) {
-		return true;
-	}
-
-	if ( is_array( $template ) ) {
-		if ( ( in_array( 'default', $template, true ) && ! $page_template )
-			|| in_array( $page_template, $template, true )
-		) {
-			return true;
-		}
-	}
-
-	return ( 'default' === $template && ! $page_template );
+	return WP_Post_Template_Functions::is_page_template( $template );
 }
 
 /**
@@ -1920,19 +744,7 @@ function is_page_template( $template = '' ) {
  *                      is in use. Returns false if the post does not exist.
  */
 function get_page_template_slug( $post = null ) {
-	$post = get_post( $post );
-
-	if ( ! $post ) {
-		return false;
-	}
-
-	$template = get_post_meta( $post->ID, '_wp_page_template', true );
-
-	if ( ! $template || 'default' === $template ) {
-		return '';
-	}
-
-	return $template;
+	return WP_Post_Template_Functions::get_page_template_slug( $post );
 }
 
 /**
@@ -1945,36 +757,7 @@ function get_page_template_slug( $post = null ) {
  * @return string|false i18n formatted datetimestamp or localized 'Current Revision'.
  */
 function wp_post_revision_title( $revision, $link = true ) {
-	$revision = get_post( $revision );
-
-	if ( ! $revision ) {
-		return $revision;
-	}
-
-	if ( ! in_array( $revision->post_type, array( 'post', 'page', 'revision' ), true ) ) {
-		return false;
-	}
-
-	/* translators: Revision date format, see https://www.php.net/manual/datetime.format.php */
-	$datef = _x( 'F j, Y @ H:i:s', 'revision date format' );
-	/* translators: %s: Revision date. */
-	$autosavef = __( '%s [Autosave]' );
-	/* translators: %s: Revision date. */
-	$currentf = __( '%s [Current Revision]' );
-
-	$date      = date_i18n( $datef, strtotime( $revision->post_modified ) );
-	$edit_link = get_edit_post_link( $revision->ID );
-	if ( $link && current_user_can( 'edit_post', $revision->ID ) && $edit_link ) {
-		$date = "<a href='$edit_link'>$date</a>";
-	}
-
-	if ( ! wp_is_post_revision( $revision ) ) {
-		$date = sprintf( $currentf, $date );
-	} elseif ( wp_is_post_autosave( $revision ) ) {
-		$date = sprintf( $autosavef, $date );
-	}
-
-	return $date;
+	return WP_Post_Template_Functions::wp_post_revision_title( $revision, $link );
 }
 
 /**
@@ -1987,59 +770,7 @@ function wp_post_revision_title( $revision, $link = true ) {
  * @return string|false gravatar, user, i18n formatted datetimestamp or localized 'Current Revision'.
  */
 function wp_post_revision_title_expanded( $revision, $link = true ) {
-	$revision = get_post( $revision );
-
-	if ( ! $revision ) {
-		return $revision;
-	}
-
-	if ( ! in_array( $revision->post_type, array( 'post', 'page', 'revision' ), true ) ) {
-		return false;
-	}
-
-	$author = get_the_author_meta( 'display_name', $revision->post_author );
-	/* translators: Revision date format, see https://www.php.net/manual/datetime.format.php */
-	$datef = _x( 'F j, Y @ H:i:s', 'revision date format' );
-
-	$gravatar = get_avatar( $revision->post_author, 24 );
-
-	$date      = date_i18n( $datef, strtotime( $revision->post_modified ) );
-	$edit_link = get_edit_post_link( $revision->ID );
-	if ( $link && current_user_can( 'edit_post', $revision->ID ) && $edit_link ) {
-		$date = "<a href='$edit_link'>$date</a>";
-	}
-
-	$revision_date_author = sprintf(
-		/* translators: Post revision title. 1: Author avatar, 2: Author name, 3: Time ago, 4: Date. */
-		__( '%1$s %2$s, %3$s ago (%4$s)' ),
-		$gravatar,
-		$author,
-		human_time_diff( strtotime( $revision->post_modified_gmt ) ),
-		$date
-	);
-
-	/* translators: %s: Revision date with author avatar. */
-	$autosavef = __( '%s [Autosave]' );
-	/* translators: %s: Revision date with author avatar. */
-	$currentf = __( '%s [Current Revision]' );
-
-	if ( ! wp_is_post_revision( $revision ) ) {
-		$revision_date_author = sprintf( $currentf, $revision_date_author );
-	} elseif ( wp_is_post_autosave( $revision ) ) {
-		$revision_date_author = sprintf( $autosavef, $revision_date_author );
-	}
-
-	/**
-	 * Filters the formatted author and date for a revision.
-	 *
-	 * @since 4.4.0
-	 *
-	 * @param string  $revision_date_author The formatted string.
-	 * @param WP_Post $revision             The revision object.
-	 * @param bool    $link                 Whether to link to the revisions page, as passed into
-	 *                                      wp_post_revision_title_expanded().
-	 */
-	return apply_filters( 'wp_post_revision_title_expanded', $revision_date_author, $revision, $link );
+	return WP_Post_Template_Functions::wp_post_revision_title_expanded( $revision, $link );
 }
 
 /**
@@ -2102,8 +833,7 @@ function wp_list_post_revisions( $post = 0, $type = 'all' ) {
  * @return WP_Post|null Parent post object, or null if there isn't one.
  */
 function get_post_parent( $post = null ) {
-	$wp_post = get_post( $post );
-	return ! empty( $wp_post->post_parent ) ? get_post( $wp_post->post_parent ) : null;
+	return WP_Post_Template_Functions::get_post_parent( $post );
 }
 
 /**
@@ -2115,5 +845,5 @@ function get_post_parent( $post = null ) {
  * @return bool Whether the post has a parent post.
  */
 function has_post_parent( $post = null ) {
-	return (bool) get_post_parent( $post );
+	return WP_Post_Template_Functions::has_post_parent( $post );
 }

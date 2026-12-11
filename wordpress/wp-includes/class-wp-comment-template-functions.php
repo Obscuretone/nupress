@@ -1,0 +1,1430 @@
+<?php
+/**
+ * Implements functions declared in comment-template.php.
+ *
+ * @package WordPress
+ */
+
+class WP_Comment_Template_Functions {
+	/** @see get_comment_author() */
+	public static function get_comment_author( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		if ( ! empty( $comment->comment_ID ) ) {
+			$comment_id = $comment->comment_ID;
+		} elseif ( is_scalar( $comment_id ) ) {
+			$comment_id = (string) $comment_id;
+		} else {
+			$comment_id = '0';
+		}
+
+		if ( empty( $comment->comment_author ) ) {
+			$user = ! empty( $comment->user_id ) ? get_userdata( $comment->user_id ) : false;
+			if ( $user ) {
+				$comment_author = $user->display_name;
+			} else {
+				$comment_author = __( 'Anonymous' );
+			}
+		} else {
+			$comment_author = $comment->comment_author;
+		}
+
+		/**
+		 * Filters the returned comment author name.
+		 *
+		 * @since 1.5.0
+		 * @since 4.1.0 The `$comment_id` and `$comment` parameters were added.
+		 *
+		 * @param string     $comment_author The comment author's username.
+		 * @param string     $comment_id     The comment ID as a numeric string.
+		 * @param WP_Comment $comment        The comment object.
+		 */
+		return apply_filters( 'get_comment_author', $comment_author, $comment_id, $comment );
+	}
+
+	/** @see comment_author() */
+	public static function comment_author( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		$comment_author = get_comment_author( $comment );
+
+		/**
+		 * Filters the comment author's name for display.
+		 *
+		 * @since 1.2.0
+		 * @since 4.1.0 The `$comment_id` parameter was added.
+		 *
+		 * @param string $comment_author The comment author's username.
+		 * @param string $comment_id     The comment ID as a numeric string.
+		 */
+		echo apply_filters( 'comment_author', $comment_author, $comment->comment_ID );
+	}
+
+	/** @see get_comment_author_email() */
+	public static function get_comment_author_email( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		/**
+		 * Filters the comment author's returned email address.
+		 *
+		 * @since 1.5.0
+		 * @since 4.1.0 The `$comment_id` and `$comment` parameters were added.
+		 *
+		 * @param string     $comment_author_email The comment author's email address.
+		 * @param string     $comment_id           The comment ID as a numeric string.
+		 * @param WP_Comment $comment              The comment object.
+		 */
+		return apply_filters( 'get_comment_author_email', $comment->comment_author_email, $comment->comment_ID, $comment );
+	}
+
+	/** @see comment_author_email() */
+	public static function comment_author_email( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		$comment_author_email = get_comment_author_email( $comment );
+
+		/**
+		 * Filters the comment author's email for display.
+		 *
+		 * @since 1.2.0
+		 * @since 4.1.0 The `$comment_id` parameter was added.
+		 *
+		 * @param string $comment_author_email The comment author's email address.
+		 * @param string $comment_id           The comment ID as a numeric string.
+		 */
+		echo apply_filters( 'author_email', $comment_author_email, $comment->comment_ID );
+	}
+
+	/** @see comment_author_email_link() */
+	public static function comment_author_email_link( $link_text = '', $before = '', $after = '', $comment = null ) {
+		$link = get_comment_author_email_link( $link_text, $before, $after, $comment );
+		if ( $link ) {
+			echo $link;
+		}
+	}
+
+	/** @see get_comment_author_email_link() */
+	public static function get_comment_author_email_link( $link_text = '', $before = '', $after = '', $comment = null ) {
+		$comment = get_comment( $comment );
+
+		/**
+		 * Filters the comment author's email for display.
+		 *
+		 * Care should be taken to protect the email address and assure that email
+		 * harvesters do not capture your commenter's email address.
+		 *
+		 * @since 1.2.0
+		 * @since 4.1.0 The `$comment` parameter was added.
+		 *
+		 * @param string     $comment_author_email The comment author's email address.
+		 * @param WP_Comment $comment              The comment object.
+		 */
+		$comment_author_email = apply_filters( 'comment_email', $comment->comment_author_email, $comment );
+
+		if ( ( ! empty( $comment_author_email ) ) && ( '@' !== $comment_author_email ) ) {
+			$display = ( '' !== $link_text ) ? $link_text : $comment_author_email;
+
+			$comment_author_email_link = $before . sprintf(
+				'<a href="%1$s">%2$s</a>',
+				esc_url( 'mailto:' . $comment_author_email ),
+				esc_html( $display )
+			) . $after;
+
+			return $comment_author_email_link;
+		} else {
+			return '';
+		}
+	}
+
+	/** @see get_comment_author_link() */
+	public static function get_comment_author_link( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		if ( ! empty( $comment->comment_ID ) ) {
+			$comment_id = $comment->comment_ID;
+		} elseif ( is_scalar( $comment_id ) ) {
+			$comment_id = (string) $comment_id;
+		} else {
+			$comment_id = '0';
+		}
+
+		$comment_author_url = get_comment_author_url( $comment );
+		$comment_author     = get_comment_author( $comment );
+
+		if ( empty( $comment_author_url ) || 'http://' === $comment_author_url ) {
+			$comment_author_link = $comment_author;
+		} else {
+			$rel_parts = array( 'ugc' );
+			if ( ! wp_is_internal_link( $comment_author_url ) ) {
+				$rel_parts = array_merge(
+					$rel_parts,
+					array( 'external', 'nofollow' )
+				);
+			}
+
+			/**
+			 * Filters the rel attributes of the comment author's link.
+			 *
+			 * @since 6.2.0
+			 *
+			 * @param string[]   $rel_parts An array of strings representing the rel tags
+			 *                              which will be joined into the anchor's rel attribute.
+			 * @param WP_Comment $comment   The comment object.
+			 */
+			$rel_parts = apply_filters( 'comment_author_link_rel', $rel_parts, $comment );
+
+			$rel = implode( ' ', $rel_parts );
+			$rel = esc_attr( $rel );
+			// Empty space before 'rel' is necessary for later sprintf().
+			$rel = ! empty( $rel ) ? sprintf( ' rel="%s"', $rel ) : '';
+
+			$comment_author_link = sprintf(
+				'<a href="%1$s" class="url"%2$s>%3$s</a>',
+				$comment_author_url,
+				$rel,
+				$comment_author
+			);
+		}
+
+		/**
+		 * Filters the comment author's link for display.
+		 *
+		 * @since 1.5.0
+		 * @since 4.1.0 The `$comment_author` and `$comment_id` parameters were added.
+		 *
+		 * @param string $comment_author_link The HTML-formatted comment author link.
+		 *                                    Empty for an invalid URL.
+		 * @param string $comment_author      The comment author's username.
+		 * @param string $comment_id          The comment ID as a numeric string.
+		 */
+		return apply_filters( 'get_comment_author_link', $comment_author_link, $comment_author, $comment_id );
+	}
+
+	/** @see comment_author_link() */
+	public static function comment_author_link( $comment_id = 0 ) {
+		echo get_comment_author_link( $comment_id );
+	}
+
+	/** @see get_comment_author_url() */
+	public static function get_comment_author_url( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		$comment_author_url = '';
+		$comment_id         = 0;
+
+		if ( ! empty( $comment ) ) {
+			$comment_author_url = ( 'http://' === $comment->comment_author_url ) ? '' : $comment->comment_author_url;
+			$comment_author_url = esc_url( $comment_author_url, array( 'http', 'https' ) );
+
+			$comment_id = $comment->comment_ID;
+		}
+
+		/**
+		 * Filters the comment author's URL.
+		 *
+		 * @since 1.5.0
+		 * @since 4.1.0 The `$comment_id` and `$comment` parameters were added.
+		 *
+		 * @param string          $comment_author_url The comment author's URL, or an empty string.
+		 * @param string|int      $comment_id         The comment ID as a numeric string, or 0 if not found.
+		 * @param WP_Comment|null $comment            The comment object, or null if not found.
+		 */
+		return apply_filters( 'get_comment_author_url', $comment_author_url, $comment_id, $comment );
+	}
+
+	/** @see comment_author_url() */
+	public static function comment_author_url( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		$comment_author_url = get_comment_author_url( $comment );
+
+		/**
+		 * Filters the comment author's URL for display.
+		 *
+		 * @since 1.2.0
+		 * @since 4.1.0 The `$comment_id` parameter was added.
+		 *
+		 * @param string $comment_author_url The comment author's URL.
+		 * @param string $comment_id         The comment ID as a numeric string.
+		 */
+		echo apply_filters( 'comment_url', $comment_author_url, $comment->comment_ID );
+	}
+
+	/** @see get_comment_author_url_link() */
+	public static function get_comment_author_url_link( $link_text = '', $before = '', $after = '', $comment = 0 ) {
+		$comment_author_url = get_comment_author_url( $comment );
+
+		$display = ( '' !== $link_text ) ? $link_text : $comment_author_url;
+		$display = str_replace( 'http://www.', '', $display );
+		$display = str_replace( 'http://', '', $display );
+
+		if ( str_ends_with( $display, '/' ) ) {
+			$display = substr( $display, 0, -1 );
+		}
+
+		$comment_author_url_link = $before . sprintf(
+			'<a href="%1$s" rel="external">%2$s</a>',
+			$comment_author_url,
+			$display
+		) . $after;
+
+		/**
+		 * Filters the comment author's returned URL link.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $comment_author_url_link The HTML-formatted comment author URL link.
+		 */
+		return apply_filters( 'get_comment_author_url_link', $comment_author_url_link );
+	}
+
+	/** @see comment_author_url_link() */
+	public static function comment_author_url_link( $link_text = '', $before = '', $after = '', $comment = 0 ) {
+		echo get_comment_author_url_link( $link_text, $before, $after, $comment );
+	}
+
+	/** @see comment_class() */
+	public static function comment_class( $css_class = '', $comment = null, $post = null, $display = true ) {
+		// Separates classes with a single space, collates classes for comment DIV.
+		$css_class = 'class="' . implode( ' ', get_comment_class( $css_class, $comment, $post ) ) . '"';
+
+		if ( $display ) {
+			echo $css_class;
+		} else {
+			return $css_class;
+		}
+	}
+
+	/** @see get_comment_class() */
+	public static function get_comment_class( $css_class = '', $comment_id = null, $post = null ) {
+		global $comment_alt, $comment_depth, $comment_thread_alt;
+
+		$classes = array();
+
+		$comment = get_comment( $comment_id );
+		if ( ! $comment ) {
+			return $classes;
+		}
+
+		// Get the comment type (comment, trackback).
+		$classes[] = ( empty( $comment->comment_type ) ) ? 'comment' : $comment->comment_type;
+
+		// Add classes for comment authors that are registered users.
+		$user = $comment->user_id ? get_userdata( $comment->user_id ) : false;
+		if ( $user ) {
+			$classes[] = 'byuser';
+			$classes[] = 'comment-author-' . sanitize_html_class( $user->user_nicename, $comment->user_id );
+			// For comment authors who are the author of the post.
+			$_post = get_post( $post );
+			if ( $_post ) {
+				if ( $comment->user_id === $_post->post_author ) {
+					$classes[] = 'bypostauthor';
+				}
+			}
+		}
+
+		if ( empty( $comment_alt ) ) {
+			$comment_alt = 0;
+		}
+		if ( empty( $comment_depth ) ) {
+			$comment_depth = 1;
+		}
+		if ( empty( $comment_thread_alt ) ) {
+			$comment_thread_alt = 0;
+		}
+
+		if ( $comment_alt % 2 ) {
+			$classes[] = 'odd';
+			$classes[] = 'alt';
+		} else {
+			$classes[] = 'even';
+		}
+
+		++$comment_alt;
+
+		// Alt for top-level comments.
+		if ( 1 === $comment_depth ) {
+			if ( $comment_thread_alt % 2 ) {
+				$classes[] = 'thread-odd';
+				$classes[] = 'thread-alt';
+			} else {
+				$classes[] = 'thread-even';
+			}
+			++$comment_thread_alt;
+		}
+
+		$classes[] = "depth-$comment_depth";
+
+		if ( ! empty( $css_class ) ) {
+			if ( ! is_array( $css_class ) ) {
+				$css_class = preg_split( '#\s+#', $css_class );
+			}
+			$classes = array_merge( $classes, $css_class );
+		}
+
+		$classes = array_map( 'esc_attr', $classes );
+
+		/**
+		 * Filters the returned CSS classes for the current comment.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param string[]    $classes    An array of comment classes.
+		 * @param string[]    $css_class  An array of additional classes added to the list.
+		 * @param string      $comment_id The comment ID as a numeric string.
+		 * @param WP_Comment  $comment    The comment object.
+		 * @param int|WP_Post $post       The post ID or WP_Post object.
+		 */
+		return apply_filters( 'comment_class', $classes, $css_class, $comment->comment_ID, $comment, $post );
+	}
+
+	/** @see get_comment_date() */
+	public static function get_comment_date( $format = '', $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		if ( null === $comment ) {
+			// For backward compatibility, failures go through the filter below.
+			$comment_date = false;
+		} else {
+			$_format = ! empty( $format ) ? $format : get_option( 'date_format' );
+
+			$comment_date = mysql2date( $_format, $comment->comment_date );
+		}
+
+		/**
+		 * Filters the returned comment date.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string|int|false $comment_date Formatted date string or Unix timestamp. False on failure.
+		 * @param string           $format       PHP date format.
+		 * @param WP_Comment|null  $comment      The comment object, or null if it does not exist.
+		 */
+		return apply_filters( 'get_comment_date', $comment_date, $format, $comment );
+	}
+
+	/** @see comment_date() */
+	public static function comment_date( $format = '', $comment_id = 0 ) {
+		echo get_comment_date( $format, $comment_id );
+	}
+
+	/** @see get_comment_excerpt() */
+	public static function get_comment_excerpt( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		if ( ! post_password_required( $comment->comment_post_ID ) ) {
+			$comment_text = strip_tags( str_replace( array( "\n", "\r" ), ' ', $comment->comment_content ) );
+		} else {
+			$comment_text = __( 'Password protected' );
+		}
+
+		/* translators: Maximum number of words used in a comment excerpt. */
+		$comment_excerpt_length = (int) _x( '20', 'comment_excerpt_length' );
+
+		/**
+		 * Filters the maximum number of words used in the comment excerpt.
+		 *
+		 * @since 4.4.0
+		 *
+		 * @param int $comment_excerpt_length The amount of words you want to display in the comment excerpt.
+		 */
+		$comment_excerpt_length = apply_filters( 'comment_excerpt_length', $comment_excerpt_length );
+
+		$comment_excerpt = wp_trim_words( $comment_text, $comment_excerpt_length, '&hellip;' );
+
+		/**
+		 * Filters the retrieved comment excerpt.
+		 *
+		 * @since 1.5.0
+		 * @since 4.1.0 The `$comment_id` and `$comment` parameters were added.
+		 *
+		 * @param string     $comment_excerpt The comment excerpt text.
+		 * @param string     $comment_id      The comment ID as a numeric string.
+		 * @param WP_Comment $comment         The comment object.
+		 */
+		return apply_filters( 'get_comment_excerpt', $comment_excerpt, $comment->comment_ID, $comment );
+	}
+
+	/** @see comment_excerpt() */
+	public static function comment_excerpt( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		$comment_excerpt = get_comment_excerpt( $comment );
+
+		/**
+		 * Filters the comment excerpt for display.
+		 *
+		 * @since 1.2.0
+		 * @since 4.1.0 The `$comment_id` parameter was added.
+		 *
+		 * @param string $comment_excerpt The comment excerpt text.
+		 * @param string $comment_id      The comment ID as a numeric string.
+		 */
+		echo apply_filters( 'comment_excerpt', $comment_excerpt, $comment->comment_ID );
+	}
+
+	/** @see get_comment_link() */
+	public static function get_comment_link( $comment = null, $args = array() ) {
+		global $wp_rewrite, $in_comment_loop;
+
+		$comment = get_comment( $comment );
+
+		// Back-compat.
+		if ( ! is_array( $args ) ) {
+			$args = array( 'page' => $args );
+		}
+
+		$defaults = array(
+			'type'      => 'all',
+			'page'      => '',
+			'per_page'  => '',
+			'max_depth' => '',
+			'cpage'     => null,
+		);
+
+		$args = wp_parse_args( $args, $defaults );
+
+		$comment_link = get_permalink( $comment->comment_post_ID );
+
+		// The 'cpage' param takes precedence.
+		if ( ! is_null( $args['cpage'] ) ) {
+			$cpage = $args['cpage'];
+
+			// No 'cpage' is provided, so we calculate one.
+		} else {
+			if ( '' === $args['per_page'] && get_option( 'page_comments' ) ) {
+				$args['per_page'] = get_option( 'comments_per_page' );
+			}
+
+			if ( empty( $args['per_page'] ) ) {
+				$args['per_page'] = 0;
+				$args['page']     = 0;
+			}
+
+			$cpage = $args['page'];
+
+			if ( '' === $cpage ) {
+				if ( ! empty( $in_comment_loop ) ) {
+					$cpage = (int) get_query_var( 'cpage' );
+				} else {
+					// Requires a database hit, so we only do it when we can't figure out from context.
+					$cpage = get_page_of_comment( $comment->comment_ID, $args );
+				}
+			}
+
+			/*
+			 * If the default page displays the oldest comments, the permalinks for comments on the default page
+			 * do not need a 'cpage' query var.
+			 */
+			if ( 'oldest' === get_option( 'default_comments_page' ) && 1 === $cpage ) {
+				$cpage = '';
+			}
+		}
+
+		if ( $cpage && get_option( 'page_comments' ) ) {
+			if ( $wp_rewrite->using_permalinks() ) {
+				$comment_link = trailingslashit( $comment_link ) . $wp_rewrite->comments_pagination_base . '-' . $cpage;
+			} else {
+				$comment_link = add_query_arg( 'cpage', $cpage, $comment_link );
+			}
+		}
+
+		if ( $wp_rewrite->using_permalinks() ) {
+			$comment_link = user_trailingslashit( $comment_link, 'comment' );
+		}
+
+		$comment_link = $comment_link . '#comment-' . $comment->comment_ID;
+
+		/**
+		 * Filters the returned single comment permalink.
+		 *
+		 * @since 2.8.0
+		 * @since 4.4.0 Added the `$cpage` parameter.
+		 *
+		 * @see get_page_of_comment()
+		 *
+		 * @param string     $comment_link The comment permalink with '#comment-$id' appended.
+		 * @param WP_Comment $comment      The current comment object.
+		 * @param array      $args         An array of arguments to override the defaults.
+		 * @param int        $cpage        The calculated 'cpage' value.
+		 */
+		return apply_filters( 'get_comment_link', $comment_link, $comment, $args, $cpage );
+	}
+
+	/** @see get_comments_link() */
+	public static function get_comments_link( $post = 0 ) {
+		$hash          = get_comments_number( $post ) ? '#comments' : '#respond';
+		$comments_link = get_permalink( $post ) . $hash;
+
+		/**
+		 * Filters the returned post comments permalink.
+		 *
+		 * @since 3.6.0
+		 *
+		 * @param string      $comments_link Post comments permalink with '#comments' appended.
+		 * @param int|WP_Post $post          Post ID or WP_Post object.
+		 */
+		return apply_filters( 'get_comments_link', $comments_link, $post );
+	}
+
+	/** @see get_comments_number() */
+	public static function get_comments_number( $post = 0 ) {
+		$post = get_post( $post );
+
+		$comments_number = $post ? $post->comment_count : 0;
+		$post_id         = $post ? $post->ID : 0;
+
+		/**
+		 * Filters the returned comment count for a post.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string|int $comments_number A string representing the number of comments a post has, otherwise 0.
+		 * @param int        $post_id         Post ID.
+		 */
+		return apply_filters( 'get_comments_number', $comments_number, $post_id );
+	}
+
+	/** @see comments_number() */
+	public static function comments_number( $zero = false, $one = false, $more = false, $post = 0 ) {
+		echo get_comments_number_text( $zero, $one, $more, $post );
+	}
+
+	/** @see get_comments_number_text() */
+	public static function get_comments_number_text( $zero = false, $one = false, $more = false, $post = 0 ) {
+		$comments_number = (int) get_comments_number( $post );
+
+		if ( $comments_number > 1 ) {
+			if ( false === $more ) {
+				$comments_number_text = sprintf(
+					/* translators: %s: Number of comments. */
+					_n( '%s Comment', '%s Comments', $comments_number ),
+					number_format_i18n( $comments_number )
+				);
+			} else {
+				// % Comments
+				/*
+				 * translators: If comment number in your language requires declension,
+				 * translate this to 'on'. Do not translate into your own language.
+				 */
+				if ( 'on' === _x( 'off', 'Comment number declension: on or off' ) ) {
+					$text = preg_replace( '#<span class="screen-reader-text">.+?</span>#', '', $more );
+					$text = preg_replace( '/&.+?;/', '', $text ); // Remove HTML entities.
+					$text = trim( strip_tags( $text ), '% ' );
+
+					// Replace '% Comments' with a proper plural form.
+					if ( $text && ! preg_match( '/[0-9]+/', $text ) && str_contains( $more, '%' ) ) {
+						/* translators: %s: Number of comments. */
+						$new_text = _n( '%s Comment', '%s Comments', $comments_number );
+						$new_text = trim( sprintf( $new_text, '' ) );
+
+						$more = str_replace( $text, $new_text, $more );
+						if ( ! str_contains( $more, '%' ) ) {
+							$more = '% ' . $more;
+						}
+					}
+				}
+
+				$comments_number_text = str_replace( '%', number_format_i18n( $comments_number ), $more );
+			}
+		} elseif ( 0 === $comments_number ) {
+			$comments_number_text = ( false === $zero ) ? __( 'No Comments' ) : $zero;
+		} else { // Must be one.
+			$comments_number_text = ( false === $one ) ? __( '1 Comment' ) : $one;
+		}
+
+		/**
+		 * Filters the comments count for display.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @see _n()
+		 *
+		 * @param string $comments_number_text A translatable string formatted based on whether the count
+		 *                                     is equal to 0, 1, or 1+.
+		 * @param int    $comments_number      The number of post comments.
+		 */
+		return apply_filters( 'comments_number', $comments_number_text, $comments_number );
+	}
+
+	/** @see get_comment_text() */
+	public static function get_comment_text( $comment_id = 0, $args = array() ) {
+		$comment = get_comment( $comment_id );
+
+		$comment_text = $comment->comment_content;
+
+		if ( is_comment_feed() && $comment->comment_parent ) {
+			$parent = get_comment( $comment->comment_parent );
+			if ( $parent ) {
+				$parent_link = esc_url( get_comment_link( $parent ) );
+				$name        = get_comment_author( $parent );
+
+				$comment_text = sprintf(
+					/* translators: %s: Comment link. */
+					ent2ncr( __( 'In reply to %s.' ) ),
+					'<a href="' . $parent_link . '">' . $name . '</a>'
+				) . "\n\n" . $comment_text;
+			}
+		}
+
+		/**
+		 * Filters the text of a comment.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @see Walker_Comment::comment()
+		 *
+		 * @param string     $comment_text Text of the comment.
+		 * @param WP_Comment $comment      The comment object.
+		 * @param array      $args         An array of arguments.
+		 */
+		return apply_filters( 'get_comment_text', $comment_text, $comment, $args );
+	}
+
+	/** @see comment_text() */
+	public static function comment_text( $comment_id = 0, $args = array() ) {
+		$comment = get_comment( $comment_id );
+
+		$comment_text = get_comment_text( $comment, $args );
+
+		/**
+		 * Filters the text of a comment to be displayed.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @see Walker_Comment::comment()
+		 *
+		 * @param string          $comment_text Text of the comment.
+		 * @param WP_Comment|null $comment      The comment object. Null if not found.
+		 * @param array           $args         An array of arguments.
+		 */
+		echo apply_filters( 'comment_text', $comment_text, $comment, $args );
+	}
+
+	/** @see get_comment_time() */
+	public static function get_comment_time( $format = '', $gmt = false, $translate = true, $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		if ( null === $comment ) {
+			return '';
+		}
+
+		$comment_date = $gmt ? $comment->comment_date_gmt : $comment->comment_date;
+
+		$_format = ! empty( $format ) ? $format : get_option( 'time_format' );
+
+		$comment_time = mysql2date( $_format, $comment_date, $translate );
+
+		/**
+		 * Filters the returned comment time.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string|int|false $comment_time The comment time, formatted as a date string or Unix timestamp.
+		 *                                       False on failure.
+		 * @param string           $format       PHP date format.
+		 * @param bool             $gmt          Whether the GMT date is in use.
+		 * @param bool             $translate    Whether the time is translated.
+		 * @param WP_Comment       $comment      The comment object.
+		 */
+		return apply_filters( 'get_comment_time', $comment_time, $format, $gmt, $translate, $comment );
+	}
+
+	/** @see comment_time() */
+	public static function comment_time( $format = '', $comment_id = 0 ) {
+		echo get_comment_time( $format, false, true, $comment_id );
+	}
+
+	/** @see get_comment_type() */
+	public static function get_comment_type( $comment_id = 0 ) {
+		$comment = get_comment( $comment_id );
+
+		if ( '' === $comment->comment_type ) {
+			$comment->comment_type = 'comment';
+		}
+
+		/**
+		 * Filters the returned comment type.
+		 *
+		 * @since 1.5.0
+		 * @since 4.1.0 The `$comment_id` and `$comment` parameters were added.
+		 *
+		 * @param string     $comment_type The type of comment, such as 'comment', 'pingback', or 'trackback'.
+		 * @param string     $comment_id   The comment ID as a numeric string.
+		 * @param WP_Comment $comment      The comment object.
+		 */
+		return apply_filters( 'get_comment_type', $comment->comment_type, $comment->comment_ID, $comment );
+	}
+
+	/** @see comment_type() */
+	public static function comment_type( $comment_text = false, $trackback_text = false, $pingback_text = false ) {
+		if ( false === $comment_text ) {
+			$comment_text = _x( 'Comment', 'noun' );
+		}
+		if ( false === $trackback_text ) {
+			$trackback_text = __( 'Trackback' );
+		}
+		if ( false === $pingback_text ) {
+			$pingback_text = __( 'Pingback' );
+		}
+		$type = get_comment_type();
+		switch ( $type ) {
+			case 'trackback':
+				echo $trackback_text;
+				break;
+			case 'pingback':
+				echo $pingback_text;
+				break;
+			default:
+				echo $comment_text;
+		}
+	}
+
+	/** @see get_trackback_url() */
+	public static function get_trackback_url() {
+		if ( get_option( 'permalink_structure' ) ) {
+			$trackback_url = trailingslashit( get_permalink() ) . user_trailingslashit( 'trackback', 'single_trackback' );
+		} else {
+			$trackback_url = get_option( 'siteurl' ) . '/wp-trackback.php?p=' . get_the_ID();
+		}
+
+		/**
+		 * Filters the returned trackback URL.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param string $trackback_url The trackback URL.
+		 */
+		return apply_filters( 'trackback_url', $trackback_url );
+	}
+
+	/** @see comments_open() */
+	public static function comments_open( $post = null ) {
+		$_post = get_post( $post );
+
+		$post_id       = $_post ? $_post->ID : 0;
+		$comments_open = ( $_post && ( 'open' === $_post->comment_status ) );
+
+		/**
+		 * Filters whether the current post is open for comments.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param bool $comments_open Whether the current post is open for comments.
+		 * @param int  $post_id       The post ID.
+		 */
+		return apply_filters( 'comments_open', $comments_open, $post_id );
+	}
+
+	/** @see pings_open() */
+	public static function pings_open( $post = null ) {
+		$_post = get_post( $post );
+
+		$post_id    = $_post ? $_post->ID : 0;
+		$pings_open = ( $_post && ( 'open' === $_post->ping_status ) );
+
+		/**
+		 * Filters whether the current post is open for pings.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param bool $pings_open Whether the current post is open for pings.
+		 * @param int  $post_id    The post ID.
+		 */
+		return apply_filters( 'pings_open', $pings_open, $post_id );
+	}
+
+	/** @see comments_popup_link() */
+	public static function comments_popup_link( $zero = false, $one = false, $more = false, $css_class = '', $none = false ) {
+		$post_id         = get_the_ID();
+		$post_title      = get_the_title();
+		$comments_number = (int) get_comments_number( $post_id );
+
+		if ( false === $zero ) {
+			/* translators: %s: Post title. */
+			$zero = sprintf( __( 'No Comments<span class="screen-reader-text"> on %s</span>' ), $post_title );
+		}
+
+		if ( false === $one ) {
+			/* translators: %s: Post title. */
+			$one = sprintf( __( '1 Comment<span class="screen-reader-text"> on %s</span>' ), $post_title );
+		}
+
+		if ( false === $more ) {
+			/* translators: 1: Number of comments, 2: Post title. */
+			$more = _n(
+				'%1$s Comment<span class="screen-reader-text"> on %2$s</span>',
+				'%1$s Comments<span class="screen-reader-text"> on %2$s</span>',
+				$comments_number
+			);
+			$more = sprintf( $more, number_format_i18n( $comments_number ), $post_title );
+		}
+
+		if ( false === $none ) {
+			/* translators: %s: Post title. */
+			$none = sprintf( __( 'Comments Off<span class="screen-reader-text"> on %s</span>' ), $post_title );
+		}
+
+		if ( 0 === $comments_number && ! comments_open() && ! pings_open() ) {
+			printf(
+				'<span%1$s>%2$s</span>',
+				! empty( $css_class ) ? ' class="' . esc_attr( $css_class ) . '"' : '',
+				$none
+			);
+			return;
+		}
+
+		if ( post_password_required() ) {
+			_e( 'Enter your password to view comments.' );
+			return;
+		}
+
+		if ( 0 === $comments_number ) {
+			$respond_link = get_permalink() . '#respond';
+			/**
+			 * Filters the respond link when a post has no comments.
+			 *
+			 * @since 4.4.0
+			 *
+			 * @param string $respond_link The default response link.
+			 * @param int    $post_id      The post ID.
+			 */
+			$comments_link = apply_filters( 'respond_link', $respond_link, $post_id );
+		} else {
+			$comments_link = get_comments_link();
+		}
+
+		$link_attributes = '';
+
+		/**
+		 * Filters the comments link attributes for display.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param string $link_attributes The comments link attributes. Default empty.
+		 */
+		$link_attributes = apply_filters( 'comments_popup_link_attributes', $link_attributes );
+
+		printf(
+			'<a href="%1$s"%2$s%3$s>%4$s</a>',
+			esc_url( $comments_link ),
+			! empty( $css_class ) ? ' class="' . $css_class . '" ' : '',
+			$link_attributes,
+			get_comments_number_text( $zero, $one, $more )
+		);
+	}
+
+	/** @see get_comment_reply_link() */
+	public static function get_comment_reply_link( $args = array(), $comment = null, $post = null ) {
+		$defaults = array(
+			'add_below'          => 'comment',
+			'respond_id'         => 'respond',
+			/* translators: Comment reply button text. */
+			'reply_text'         => _x( 'Reply', 'verb' ),
+			/* translators: Comment reply button text. %s: Comment author name. */
+			'reply_to_text'      => __( 'Reply to %s' ),
+			'login_text'         => __( 'Log in to Reply' ),
+			'max_depth'          => 0,
+			'depth'              => 0,
+			'before'             => '',
+			'after'              => '',
+			'show_reply_to_text' => false,
+		);
+
+		$args = wp_parse_args( $args, $defaults );
+
+		$args['max_depth'] = (int) $args['max_depth'];
+		$args['depth']     = (int) $args['depth'];
+
+		if ( 0 === $args['depth'] || $args['max_depth'] <= $args['depth'] ) {
+			return null;
+		}
+
+		$comment = get_comment( $comment );
+
+		if ( empty( $comment ) ) {
+			return null;
+		}
+
+		if ( empty( $post ) ) {
+			$post = $comment->comment_post_ID;
+		}
+
+		$post = get_post( $post );
+
+		if ( ! comments_open( $post->ID ) ) {
+			return false;
+		}
+
+		if ( get_option( 'page_comments' ) ) {
+			$permalink = str_replace( '#comment-' . $comment->comment_ID, '', get_comment_link( $comment ) );
+		} else {
+			$permalink = get_permalink( $post->ID );
+		}
+
+		/**
+		 * Filters the comment reply link arguments.
+		 *
+		 * @since 4.1.0
+		 *
+		 * @param array      $args    Comment reply link arguments. See get_comment_reply_link()
+		 *                            for more information on accepted arguments.
+		 * @param WP_Comment $comment The object of the comment being replied to.
+		 * @param WP_Post    $post    The WP_Post object.
+		 */
+		$args = apply_filters( 'comment_reply_link_args', $args, $comment, $post );
+
+		if ( get_option( 'comment_registration' ) && ! is_user_logged_in() ) {
+			$link = sprintf(
+				'<a rel="nofollow" class="comment-reply-login" href="%s">%s</a>',
+				esc_url( wp_login_url( get_permalink() ) ),
+				$args['login_text']
+			);
+		} else {
+			$data_attributes = array(
+				'commentid'      => $comment->comment_ID,
+				'postid'         => $post->ID,
+				'belowelement'   => $args['add_below'] . '-' . $comment->comment_ID,
+				'respondelement' => $args['respond_id'],
+				'replyto'        => sprintf( $args['reply_to_text'], get_comment_author( $comment ) ),
+			);
+
+			$data_attribute_string = '';
+
+			foreach ( $data_attributes as $name => $value ) {
+				$data_attribute_string .= " data-{$name}=\"" . esc_attr( $value ) . '"';
+			}
+
+			$data_attribute_string = trim( $data_attribute_string );
+
+			$reply_text = $args['show_reply_to_text']
+				? sprintf( $args['reply_to_text'], get_comment_author( $comment ) )
+				: $args['reply_text'];
+
+			$aria_label = $args['show_reply_to_text'] ? '' : sprintf( $args['reply_to_text'], get_comment_author( $comment ) );
+
+			$link = sprintf(
+				'<a rel="nofollow" class="comment-reply-link" href="%s" %s%s>%s</a>',
+				esc_url(
+					add_query_arg(
+						array(
+							'replytocom'      => $comment->comment_ID,
+							'unapproved'      => false,
+							'moderation-hash' => false,
+						),
+						$permalink
+					)
+				) . '#' . $args['respond_id'],
+				$data_attribute_string,
+				$aria_label ? ' aria-label="' . esc_attr( $aria_label ) . '"' : '',
+				$reply_text
+			);
+		}
+
+		$comment_reply_link = $args['before'] . $link . $args['after'];
+
+		/**
+		 * Filters the comment reply link.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param string     $comment_reply_link The HTML markup for the comment reply link.
+		 * @param array      $args               An array of arguments overriding the defaults.
+		 * @param WP_Comment $comment            The object of the comment being replied.
+		 * @param WP_Post    $post               The WP_Post object.
+		 */
+		return apply_filters( 'comment_reply_link', $comment_reply_link, $args, $comment, $post );
+	}
+
+	/** @see comment_reply_link() */
+	public static function comment_reply_link( $args = array(), $comment = null, $post = null ) {
+		echo get_comment_reply_link( $args, $comment, $post );
+	}
+
+	/** @see get_post_reply_link() */
+	public static function get_post_reply_link( $args = array(), $post = null ) {
+		$defaults = array(
+			'add_below'  => 'post',
+			'respond_id' => 'respond',
+			'reply_text' => __( 'Leave a Comment' ),
+			'login_text' => __( 'Log in to leave a Comment' ),
+			'before'     => '',
+			'after'      => '',
+		);
+
+		$args = wp_parse_args( $args, $defaults );
+
+		$post = get_post( $post );
+
+		if ( ! comments_open( $post->ID ) ) {
+			return false;
+		}
+
+		if ( get_option( 'comment_registration' ) && ! is_user_logged_in() ) {
+			$link = sprintf(
+				'<a rel="nofollow" class="comment-reply-login" href="%s">%s</a>',
+				wp_login_url( get_permalink() ),
+				$args['login_text']
+			);
+		} else {
+			$onclick = sprintf(
+				'return addComment.moveForm( "%1$s-%2$s", "0", "%3$s", "%2$s" )',
+				$args['add_below'],
+				$post->ID,
+				$args['respond_id']
+			);
+
+			$link = sprintf(
+				"<a rel='nofollow' class='comment-reply-link' href='%s' onclick='%s'>%s</a>",
+				get_permalink( $post->ID ) . '#' . $args['respond_id'],
+				$onclick,
+				$args['reply_text']
+			);
+		}
+
+		$post_reply_link = $args['before'] . $link . $args['after'];
+
+		/**
+		 * Filters the formatted post comments link HTML.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param string      $post_reply_link The HTML-formatted post comments link.
+		 * @param int|WP_Post $post            The post ID or WP_Post object.
+		 */
+		return apply_filters( 'post_comments_link', $post_reply_link, $post );
+	}
+
+	/** @see post_reply_link() */
+	public static function post_reply_link( $args = array(), $post = null ) {
+		echo get_post_reply_link( $args, $post );
+	}
+
+	/** @see get_cancel_comment_reply_link() */
+	public static function get_cancel_comment_reply_link( $link_text = '', $post = null ) {
+		if ( empty( $link_text ) ) {
+			$link_text = __( 'Click here to cancel reply.' );
+		}
+
+		$post        = get_post( $post );
+		$reply_to_id = $post ? _get_comment_reply_id( $post->ID ) : 0;
+		$link_style  = 0 !== $reply_to_id ? '' : ' style="display:none;"';
+		$link_url    = esc_url( remove_query_arg( array( 'replytocom', 'unapproved', 'moderation-hash' ) ) ) . '#respond';
+
+		$cancel_comment_reply_link = sprintf(
+			'<a rel="nofollow" id="cancel-comment-reply-link" href="%1$s"%2$s>%3$s</a>',
+			$link_url,
+			$link_style,
+			$link_text
+		);
+
+		/**
+		 * Filters the cancel comment reply link HTML.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param string $cancel_comment_reply_link The HTML-formatted cancel comment reply link.
+		 * @param string $link_url                  Cancel comment reply link URL.
+		 * @param string $link_text                 Cancel comment reply link text.
+		 */
+		return apply_filters( 'cancel_comment_reply_link', $cancel_comment_reply_link, $link_url, $link_text );
+	}
+
+	/** @see cancel_comment_reply_link() */
+	public static function cancel_comment_reply_link( $link_text = '' ) {
+		echo get_cancel_comment_reply_link( $link_text );
+	}
+
+	/** @see get_comment_id_fields() */
+	public static function get_comment_id_fields( $post = null ) {
+		$post = get_post( $post );
+		if ( ! $post ) {
+			return '';
+		}
+
+		$post_id     = $post->ID;
+		$reply_to_id = _get_comment_reply_id( $post_id );
+
+		$comment_id_fields  = "<input type='hidden' name='comment_post_ID' value='$post_id' id='comment_post_ID' />\n";
+		$comment_id_fields .= "<input type='hidden' name='comment_parent' id='comment_parent' value='$reply_to_id' />\n";
+
+		/**
+		 * Filters the returned comment ID fields.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param string $comment_id_fields The HTML-formatted hidden ID field comment elements.
+		 * @param int    $post_id           The post ID.
+		 * @param int    $reply_to_id       The ID of the comment being replied to.
+		 */
+		return apply_filters( 'comment_id_fields', $comment_id_fields, $post_id, $reply_to_id );
+	}
+
+	/** @see comment_id_fields() */
+	public static function comment_id_fields( $post = null ) {
+		echo get_comment_id_fields( $post );
+	}
+
+	/** @see comment_form_title() */
+	public static function comment_form_title( $no_reply_text = false, $reply_text = false, $link_to_parent = true, $post = null ) {
+		global $comment;
+
+		if ( false === $no_reply_text ) {
+			$no_reply_text = __( 'Leave a Reply' );
+		}
+
+		if ( false === $reply_text ) {
+			/* translators: %s: Author of the comment being replied to. */
+			$reply_text = __( 'Leave a Reply to %s' );
+		}
+
+		$post = get_post( $post );
+		if ( ! $post ) {
+			echo $no_reply_text;
+			return;
+		}
+
+		$reply_to_id = _get_comment_reply_id( $post->ID );
+
+		if ( 0 === $reply_to_id ) {
+			echo $no_reply_text;
+			return;
+		}
+
+		// Sets the global so that template tags can be used in the comment form.
+		$comment = get_comment( $reply_to_id );
+
+		if ( $link_to_parent ) {
+			$comment_author = sprintf(
+				'<a href="#comment-%1$s">%2$s</a>',
+				get_comment_ID(),
+				get_comment_author( $reply_to_id )
+			);
+		} else {
+			$comment_author = get_comment_author( $reply_to_id );
+		}
+
+		printf( $reply_text, $comment_author );
+	}
+
+	/** @see _get_comment_reply_id() */
+	public static function _get_comment_reply_id( $post = null ) {
+		$post = get_post( $post );
+
+		if ( ! $post || ! isset( $_GET['replytocom'] ) || ! is_numeric( $_GET['replytocom'] ) ) {
+			return 0;
+		}
+
+		$reply_to_id = (int) $_GET['replytocom'];
+
+		/*
+		 * Validate the comment.
+		 * Bail out if it does not exist, is not approved, or its
+		 * `comment_post_ID` does not match the given post ID.
+		 */
+		$comment = get_comment( $reply_to_id );
+
+		if (
+			! $comment instanceof WP_Comment ||
+			0 === (int) $comment->comment_approved ||
+			$post->ID !== (int) $comment->comment_post_ID
+		) {
+			return 0;
+		}
+
+		return $reply_to_id;
+	}
+
+	/** @see wp_list_comments() */
+	public static function wp_list_comments( $args = array(), $comments = null ) {
+		global $wp_query, $comment_alt, $comment_depth, $comment_thread_alt, $overridden_cpage, $in_comment_loop;
+
+		$in_comment_loop = true;
+
+		$comment_alt        = 0;
+		$comment_thread_alt = 0;
+		$comment_depth      = 1;
+
+		$defaults = array(
+			'walker'            => null,
+			'max_depth'         => '',
+			'style'             => 'ul',
+			'callback'          => null,
+			'end-callback'      => null,
+			'type'              => 'all',
+			'page'              => '',
+			'per_page'          => '',
+			'avatar_size'       => 32,
+			'reverse_top_level' => null,
+			'reverse_children'  => '',
+			'format'            => current_theme_supports( 'html5', 'comment-list' ) ? 'html5' : 'xhtml',
+			'short_ping'        => false,
+			'echo'              => true,
+		);
+
+		$parsed_args = wp_parse_args( $args, $defaults );
+
+		/**
+		 * Filters the arguments used in retrieving the comment list.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @see wp_list_comments()
+		 *
+		 * @param array $parsed_args An array of arguments for displaying comments.
+		 */
+		$parsed_args = apply_filters( 'wp_list_comments_args', $parsed_args );
+
+		// Figure out what comments we'll be looping through ($_comments).
+		if ( null !== $comments ) {
+			$comments = (array) $comments;
+			if ( empty( $comments ) ) {
+				return null;
+			}
+			if ( 'all' !== $parsed_args['type'] ) {
+				$comments_by_type = separate_comments( $comments );
+				if ( empty( $comments_by_type[ $parsed_args['type'] ] ) ) {
+					return null;
+				}
+				$_comments = $comments_by_type[ $parsed_args['type'] ];
+			} else {
+				$_comments = $comments;
+			}
+		} else {
+			/*
+			 * If 'page' or 'per_page' has been passed, and does not match what's in $wp_query,
+			 * perform a separate comment query and allow Walker_Comment to paginate.
+			 */
+			if ( $parsed_args['page'] || $parsed_args['per_page'] ) {
+				$current_cpage = (int) get_query_var( 'cpage' );
+				if ( ! $current_cpage ) {
+					$current_cpage = 'newest' === get_option( 'default_comments_page' ) ? 1 : $wp_query->max_num_comment_pages;
+				}
+
+				$current_per_page = (int) get_query_var( 'comments_per_page' );
+				if ( (int) $parsed_args['page'] !== $current_cpage || (int) $parsed_args['per_page'] !== $current_per_page ) {
+					$comment_args = array(
+						'post_id' => get_the_ID(),
+						'orderby' => 'comment_date_gmt',
+						'order'   => 'ASC',
+						'status'  => 'approve',
+					);
+
+					if ( is_user_logged_in() ) {
+						$comment_args['include_unapproved'] = array( get_current_user_id() );
+					} else {
+						$unapproved_email = wp_get_unapproved_comment_author_email();
+
+						if ( $unapproved_email ) {
+							$comment_args['include_unapproved'] = array( $unapproved_email );
+						}
+					}
+
+					$comments = get_comments( $comment_args );
+
+					if ( 'all' !== $parsed_args['type'] ) {
+						$comments_by_type = separate_comments( $comments );
+						if ( empty( $comments_by_type[ $parsed_args['type'] ] ) ) {
+							return null;
+						}
+
+						$_comments = $comments_by_type[ $parsed_args['type'] ];
+					} else {
+						$_comments = $comments;
+					}
+				}
+
+				// Otherwise, fall back on the comments from `$wp_query->comments`.
+			} else {
+				if ( empty( $wp_query->comments ) ) {
+					return null;
+				}
+				if ( 'all' !== $parsed_args['type'] ) {
+					if ( empty( $wp_query->comments_by_type ) ) {
+						$wp_query->comments_by_type = separate_comments( $wp_query->comments );
+					}
+					if ( empty( $wp_query->comments_by_type[ $parsed_args['type'] ] ) ) {
+						return null;
+					}
+					$_comments = $wp_query->comments_by_type[ $parsed_args['type'] ];
+				} else {
+					$_comments = $wp_query->comments;
+				}
+
+				if ( $wp_query->max_num_comment_pages ) {
+					$default_comments_page = get_option( 'default_comments_page' );
+					$cpage                 = (int) get_query_var( 'cpage' );
+
+					if ( 'newest' === $default_comments_page ) {
+						$parsed_args['cpage'] = $cpage;
+					} elseif ( 1 === $cpage ) {
+						/*
+						 * When the first page shows the oldest comments,
+						 * post permalink is the same as the comment permalink.
+						 */
+						$parsed_args['cpage'] = '';
+					} else {
+						$parsed_args['cpage'] = $cpage;
+					}
+
+					$parsed_args['page']     = 0;
+					$parsed_args['per_page'] = 0;
+				}
+			}
+		}
+
+		if ( '' === $parsed_args['per_page'] && get_option( 'page_comments' ) ) {
+			$parsed_args['per_page'] = get_query_var( 'comments_per_page' );
+		}
+
+		if ( empty( $parsed_args['per_page'] ) ) {
+			$parsed_args['per_page'] = 0;
+			$parsed_args['page']     = 0;
+		}
+
+		if ( '' === $parsed_args['max_depth'] ) {
+			if ( get_option( 'thread_comments' ) ) {
+				$parsed_args['max_depth'] = get_option( 'thread_comments_depth' );
+			} else {
+				$parsed_args['max_depth'] = -1;
+			}
+		}
+
+		if ( '' === $parsed_args['page'] ) {
+			if ( empty( $overridden_cpage ) ) {
+				$parsed_args['page'] = get_query_var( 'cpage' );
+			} else {
+				$threaded            = ( -1 !== (int) $parsed_args['max_depth'] );
+				$parsed_args['page'] = ( 'newest' === get_option( 'default_comments_page' ) ) ? get_comment_pages_count( $_comments, $parsed_args['per_page'], $threaded ) : 1;
+				set_query_var( 'cpage', $parsed_args['page'] );
+			}
+		}
+
+		// Validation check.
+		$parsed_args['page']     = (int) $parsed_args['page'];
+		$parsed_args['per_page'] = (int) $parsed_args['per_page'];
+		if ( 0 === $parsed_args['page'] && 0 !== $parsed_args['per_page'] ) {
+			$parsed_args['page'] = 1;
+		}
+
+		if ( null === $parsed_args['reverse_top_level'] ) {
+			$parsed_args['reverse_top_level'] = ( 'desc' === get_option( 'comment_order' ) );
+		}
+
+		if ( empty( $parsed_args['walker'] ) ) {
+			$walker = new Walker_Comment();
+		} else {
+			$walker = $parsed_args['walker'];
+		}
+
+		$output = $walker->paged_walk( $_comments, $parsed_args['max_depth'], $parsed_args['page'], $parsed_args['per_page'], $parsed_args );
+
+		$in_comment_loop = false;
+
+		if ( $parsed_args['echo'] ) {
+			echo $output;
+		} else {
+			return $output;
+		}
+	}
+}
