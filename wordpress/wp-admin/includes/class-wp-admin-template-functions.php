@@ -1300,7 +1300,7 @@ class WP_Admin_Template_Functions {
 			);
 		}
 
-		return WP_Screen::get( $hook_name );
+		return WP_Screen::get( $hook_name, _wp_compose_instance_dependencies( array( '@request', '@empty', '@read' ) ) );
 	}
 
 	/** @see _local_storage_notice() */

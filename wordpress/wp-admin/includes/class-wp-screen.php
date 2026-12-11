@@ -216,10 +216,13 @@ final class WP_Screen {
 	 *                                         Defaults to the current $hook_suffix global.
 	 * @return WP_Screen Screen object.
 	 */
-	public static function get( $hook_name = '' ) {
+	public static function get( $hook_name = '', ?array $state = null ) {
 		if ( $hook_name instanceof WP_Screen ) {
 			return $hook_name;
 		}
+
+		$state ??= _wp_compose_instance_dependencies( array( '@request', '@empty', '@read' ) );
+		$request = ( $state['@request'] )();
 
 		$id              = '';
 		$post_type       = null;
@@ -230,8 +233,8 @@ final class WP_Screen {
 
 		if ( $hook_name ) {
 			$id = $hook_name;
-		} elseif ( ! empty( $GLOBALS['hook_suffix'] ) ) {
-			$id = $GLOBALS['hook_suffix'];
+		} elseif ( ! ( $state['@empty'] )( 'hook_suffix' ) ) {
+			$id = ( $state['@read'] )( 'hook_suffix' );
 		}
 
 		// For those pesky meta boxes.
@@ -293,21 +296,21 @@ final class WP_Screen {
 
 		// If this is the current screen, see if we can be more accurate for post types and taxonomies.
 		if ( ! $hook_name ) {
-			if ( isset( $_REQUEST['post_type'] ) ) {
-				$post_type = WP_Post_Functions::post_type_exists( $_REQUEST['post_type'] ) ? $_REQUEST['post_type'] : false;
+			if ( isset( $request->data( 'parameters' )['post_type'] ) ) {
+				$post_type = WP_Post_Functions::post_type_exists( $request->data( 'parameters' )['post_type'] ) ? $request->data( 'parameters' )['post_type'] : false;
 			}
-			if ( isset( $_REQUEST['taxonomy'] ) ) {
-				$taxonomy = \taxonomy_exists( $_REQUEST['taxonomy'] ) ? $_REQUEST['taxonomy'] : false;
+			if ( isset( $request->data( 'parameters' )['taxonomy'] ) ) {
+				$taxonomy = \taxonomy_exists( $request->data( 'parameters' )['taxonomy'] ) ? $request->data( 'parameters' )['taxonomy'] : false;
 			}
 
 			switch ( $base ) {
 				case 'post':
-					if ( isset( $_GET['post'] ) && isset( $_POST['post_ID'] ) && (int) $_GET['post'] !== (int) $_POST['post_ID'] ) {
+					if ( isset( $request->data( 'query' )['post'] ) && isset( $request->data( 'form' )['post_ID'] ) && (int) $request->data( 'query' )['post'] !== (int) $request->data( 'form' )['post_ID'] ) {
 						\wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
-					} elseif ( isset( $_GET['post'] ) ) {
-						$post_id = (int) $_GET['post'];
-					} elseif ( isset( $_POST['post_ID'] ) ) {
-						$post_id = (int) $_POST['post_ID'];
+					} elseif ( isset( $request->data( 'query' )['post'] ) ) {
+						$post_id = (int) $request->data( 'query' )['post'];
+					} elseif ( isset( $request->data( 'form' )['post_ID'] ) ) {
+						$post_id = (int) $request->data( 'form' )['post_ID'];
 					} else {
 						$post_id = 0;
 					}
@@ -365,8 +368,8 @@ final class WP_Screen {
 				// The edit-tags ID does not contain the post type. Look for it in the request.
 				if ( null === $post_type ) {
 					$post_type = 'post';
-					if ( isset( $_REQUEST['post_type'] ) && WP_Post_Functions::post_type_exists( $_REQUEST['post_type'] ) ) {
-						$post_type = $_REQUEST['post_type'];
+					if ( isset( $request->data( 'parameters' )['post_type'] ) && WP_Post_Functions::post_type_exists( $request->data( 'parameters' )['post_type'] ) ) {
+						$post_type = $request->data( 'parameters' )['post_type'];
 					}
 				}
 

@@ -192,7 +192,7 @@ class WP_Admin_Screen_Functions {
 
 	/** @see set_current_screen() */
 	public static function set_current_screen( $hook_name = '' ) {
-		WP_Screen::get( $hook_name )->set_current_screen();
+		WP_Screen::get( $hook_name, _wp_compose_instance_dependencies( array( '@request', '@empty', '@read' ) ) )->set_current_screen();
 	}
 
 	/** Registers the public functions declared by screen.php. */
