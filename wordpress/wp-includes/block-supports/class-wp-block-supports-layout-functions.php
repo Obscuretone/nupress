@@ -922,7 +922,7 @@ class WP_Block_Supports_Layout_Functions {
 
 	/** @see wp_render_layout_support_flag() */
 	public static function wp_render_layout_support_flag( $block_content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$block_type            = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 		$block_supports_layout = WP_Blocks_Functions::block_has_support( $block_type, 'layout', false ) || WP_Blocks_Functions::block_has_support( $block_type, '__experimentalLayout', false );
@@ -1413,7 +1413,7 @@ class WP_Block_Supports_Layout_Functions {
 
 	/** @see wp_restore_group_inner_container() */
 	public static function wp_restore_group_inner_container( $block_content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$tag_name_attr                    = $block['attrs']['tagName'] ?? null;
 		$tag_name                         = is_string( $tag_name_attr ) ? $tag_name_attr : 'div';
@@ -1474,7 +1474,7 @@ class WP_Block_Supports_Layout_Functions {
 
 	/** @see wp_restore_image_outer_container() */
 	public static function wp_restore_image_outer_container( $block_content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			return $block_content;

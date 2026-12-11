@@ -8,7 +8,7 @@
 class WP_Blocks_Heading_Functions {
 	/** @see block_core_heading_render() */
 	public static function block_core_heading_render( $attributes, $content, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( ! $content ) {
 			return $content;

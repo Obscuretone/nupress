@@ -106,7 +106,7 @@ class WP_Block {
 	public $inner_content = array();
 
 	/** @var callable Factory for tag processors used for bound attributes. */
-	private $create_tag_processor = array( WP_Block_Factory::class, 'create_tag_processor' );
+	private $create_tag_processor = array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 	/** @var callable Factory for processors used for bound rich text. */
 	private $create_bindings_processor = array( self::class, 'get_block_bindings_processor' );

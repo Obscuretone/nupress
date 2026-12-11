@@ -8,7 +8,7 @@
 class WP_Blocks_Cover_Functions {
 	/** @see render_block_core_cover() */
 	public static function render_block_core_cover( $attributes, $content, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		// The view module decides whether a background video may play, so it is
 		// only needed for the two video background types.

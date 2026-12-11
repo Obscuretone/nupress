@@ -1125,7 +1125,9 @@ class WP_Theme_Functions {
 	}
 
 	/** @see _custom_background_cb() */
-	public static function _custom_background_cb() {
+	public static function _custom_background_cb( ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		// $background is the saved custom image, or the default image.
 		$background = WP_Link_Template_Functions::set_url_scheme( WP_Theme_Functions::get_background_image() );
 
@@ -1195,7 +1197,7 @@ class WP_Theme_Functions {
 			$style .= $image . $position . $size . $repeat . $attachment;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( '<style id="custom-background-css"></style>' );
+		$processor = $create_processor( '<style id="custom-background-css"></style>' );
 		$processor->next_tag();
 
 		$style_tag_content = 'body.custom-background { ' . trim( $style ) . ' }';
@@ -1204,13 +1206,15 @@ class WP_Theme_Functions {
 	}
 
 	/** @see wp_custom_css_cb() */
-	public static function wp_custom_css_cb() {
+	public static function wp_custom_css_cb( ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		$styles = WP_Theme_Functions::wp_get_custom_css();
 		if ( ! $styles && ! \is_customize_preview() ) {
 			return;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( '<style></style>' );
+		$processor = $create_processor( '<style></style>' );
 		$processor->next_tag();
 		$processor->set_attribute( 'id', 'wp-custom-css' );
 		$processor->set_modifiable_text( "\n{$styles}\n" );

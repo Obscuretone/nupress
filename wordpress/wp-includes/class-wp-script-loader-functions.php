@@ -2785,7 +2785,9 @@ class WP_Script_Loader_Functions {
 	}
 
 	/** @see wp_get_script_tag() */
-	public static function wp_get_script_tag( $attributes ) {
+	public static function wp_get_script_tag( $attributes, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		/**
 		 * Filters attributes to be added to a script tag.
 		 *
@@ -2797,7 +2799,7 @@ class WP_Script_Loader_Functions {
 		 */
 		$attributes = apply_filters( 'wp_script_attributes', $attributes );
 
-		$processor = new WP_HTML_Tag_Processor( '<script></script>' );
+		$processor = $create_processor( '<script></script>' );
 		$processor->next_tag();
 		foreach ( $attributes as $name => $value ) {
 			/*
@@ -2830,7 +2832,9 @@ class WP_Script_Loader_Functions {
 	}
 
 	/** @see wp_get_inline_script_tag() */
-	public static function wp_get_inline_script_tag( $data, $attributes = array() ) {
+	public static function wp_get_inline_script_tag( $data, $attributes = array(), ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		$data = "\n" . trim( $data, "\n\r " ) . "\n";
 
 		/**
@@ -2851,7 +2855,7 @@ class WP_Script_Loader_Functions {
 		 */
 		$attributes = apply_filters( 'wp_inline_script_attributes', $attributes, $data );
 
-		$processor = new WP_HTML_Tag_Processor( '<script></script>' );
+		$processor = $create_processor( '<script></script>' );
 		$processor->next_tag();
 		foreach ( $attributes as $name => $value ) {
 			/*
@@ -2927,15 +2931,17 @@ class WP_Script_Loader_Functions {
 	}
 
 	/** @see wp_enqueue_block_support_styles() */
-	public static function wp_enqueue_block_support_styles( $style, $priority = 10 ) {
+	public static function wp_enqueue_block_support_styles( $style, $priority = 10, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		$action_hook_name = 'wp_footer';
 		if ( \wp_is_block_theme() ) {
 			$action_hook_name = 'wp_head';
 		}
 		WP_Plugin_Functions::add_action(
 			$action_hook_name,
-			static function () use ( $style ) {
-				$processor = new WP_HTML_Tag_Processor( '<style></style>' );
+			static function () use ( $style, $create_processor ) {
+				$processor = $create_processor( '<style></style>' );
 				$processor->next_tag();
 				$processor->set_modifiable_text( $style );
 				echo "{$processor->get_updated_html()}\n";
@@ -3100,7 +3106,9 @@ class WP_Script_Loader_Functions {
 	}
 
 	/** @see wp_enqueue_command_palette_assets() */
-	public static function wp_enqueue_command_palette_assets( &$menu, &$submenu ) {
+	public static function wp_enqueue_command_palette_assets( &$menu, &$submenu, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		$command_palette_settings = array(
 			'is_network_admin' => \is_network_admin(),
 		);
@@ -3112,12 +3120,12 @@ class WP_Script_Loader_Functions {
 		 * @param string $label HTML string to extract text from.
 		 * @return string Extracted text content, trimmed.
 		 */
-		$extract_root_text = static function ( string $label ): string {
+		$extract_root_text = static function ( string $label ) use ( $create_processor ): string {
 			if ( '' === $label ) {
 				return '';
 			}
 
-			$processor  = new WP_HTML_Tag_Processor( $label );
+			$processor  = $create_processor( $label );
 			$text_parts = array();
 			$depth      = 0;
 
@@ -3298,7 +3306,9 @@ class WP_Script_Loader_Functions {
 	}
 
 	/** @see wp_hoist_late_printed_styles() */
-	public static function wp_hoist_late_printed_styles(): void {
+	public static function wp_hoist_late_printed_styles( ?callable $create_processor = null ): void {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		// Skip the embed template on-demand styles aren't relevant, and there is no wp_head action.
 		if ( \is_embed() ) {
 			return;
@@ -3414,7 +3424,7 @@ class WP_Script_Loader_Functions {
 		// Replace placeholder with the captured late styles.
 		\add_filter(
 			'wp_template_enhancement_output_buffer',
-			static function ( $buffer ) use ( $placeholder, &$printed_core_block_styles, &$printed_other_block_styles, &$printed_global_styles, &$printed_late_styles ) {
+			static function ( $buffer ) use ( $placeholder, $create_processor, &$printed_core_block_styles, &$printed_other_block_styles, &$printed_global_styles, &$printed_late_styles ) {
 
 				// Anonymous subclass of WP_HTML_Tag_Processor which exposes underlying bookmark spans.
 				$processor = new class( $buffer ) extends WP_HTML_Tag_Processor {
@@ -3563,7 +3573,7 @@ class WP_Script_Loader_Functions {
 					 * a sourceURL comment after the placeholder above is removed.
 					 */
 					if ( ! preg_match( ':^\s*(/\*# sourceURL=\S+? \*/\s*)?$:s', $extra_inline_styles ) ) {
-						$style_processor = new WP_HTML_Tag_Processor( '<style></style>' );
+						$style_processor = $create_processor( '<style></style>' );
 						$style_processor->next_tag();
 						$style_processor->set_attribute( 'id', 'wp-block-library-inline-css-extra' );
 						$style_processor->set_modifiable_text( $extra_inline_styles );

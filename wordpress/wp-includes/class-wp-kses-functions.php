@@ -1529,7 +1529,9 @@ class WP_Kses_Functions {
 	}
 
 	/** @see _wp_kses_sanitize_note_mention_classes() */
-	public static function _wp_kses_sanitize_note_mention_classes( $content ): string {
+	public static function _wp_kses_sanitize_note_mention_classes( $content, ?callable $create_processor = null ): string {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		if ( ! is_string( $content ) ) {
 			$content = '';
 		}
@@ -1537,7 +1539,7 @@ class WP_Kses_Functions {
 			return $content;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( WP_Formatting_Functions::wp_unslash( $content ) );
+		$processor = $create_processor( WP_Formatting_Functions::wp_unslash( $content ) );
 
 		while ( $processor->next_tag( 'SPAN' ) ) {
 			foreach ( $processor->class_list() as $token ) {
@@ -1893,11 +1895,13 @@ REGEX;
 	}
 
 	/** @see wp_kses_hair() */
-	public static function wp_kses_hair( $attr, $allowed_protocols ) {
+	public static function wp_kses_hair( $attr, $allowed_protocols, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		$attributes = array();
 		$uris       = WP_Kses_Functions::wp_kses_uri_attributes();
 
-		$processor = new WP_HTML_Tag_Processor( "<wp {$attr}>" );
+		$processor = $create_processor( "<wp {$attr}>" );
 		$processor->next_token();
 
 		$attribute_names = $processor->get_attribute_names_with_prefix( '' );

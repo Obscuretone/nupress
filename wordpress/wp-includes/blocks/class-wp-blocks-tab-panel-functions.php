@@ -8,7 +8,7 @@
 class WP_Blocks_Tab_Panel_Functions {
 	/** @see block_core_tab_panel_render() */
 	public static function block_core_tab_panel_render( array $attributes, string $content, \WP_Block $block, ?callable $create_processor = null ): string {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$tabs_id = $block->context['core/tabs-id'] ?? '';
 

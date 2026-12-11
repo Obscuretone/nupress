@@ -8,7 +8,7 @@
 class WP_Blocks_Details_Functions {
 	/** @see block_core_details_set_img_fetchpriority_low() */
 	public static function block_core_details_set_img_fetchpriority_low( $block_content, array $block, ?callable $create_processor = null ): string {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( ! is_string( $block_content ) ) {
 			return '';

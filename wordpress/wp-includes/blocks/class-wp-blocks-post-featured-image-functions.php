@@ -8,7 +8,7 @@
 class WP_Blocks_Post_Featured_Image_Functions {
 	/** @see render_block_core_post_featured_image() */
 	public static function render_block_core_post_featured_image( $attributes, $content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( ! isset( $block->context['postId'] ) ) {
 			return '';

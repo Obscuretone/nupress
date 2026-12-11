@@ -1081,7 +1081,9 @@ class WP_Duotone {
 	 * @param WP_Block $wp_block      The block instance.
 	 * @return string Filtered block content.
 	 */
-	public static function render_duotone_support( $block_content, $block, $wp_block ) {
+	public static function render_duotone_support( $block_content, $block, $wp_block, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		if ( ! $block['blockName'] ) {
 			return $block_content;
 		}
@@ -1157,7 +1159,7 @@ class WP_Duotone {
 		}
 
 		// Like the layout hook, this assumes the hook only applies to blocks with a single wrapper.
-		$tags = new WP_HTML_Tag_Processor( $block_content );
+		$tags = $create_processor( $block_content );
 		if ( $tags->next_tag() ) {
 			$tags->add_class( $filter_id );
 		}
@@ -1173,12 +1175,14 @@ class WP_Duotone {
 	 * @param string $block_content Rendered block content.
 	 * @return string Filtered block content.
 	 */
-	public static function restore_image_outer_container( $block_content ) {
+	public static function restore_image_outer_container( $block_content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		if ( WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			return $block_content;
 		}
 
-		$tags          = new WP_HTML_Tag_Processor( $block_content );
+		$tags          = $create_processor( $block_content );
 		$wrapper_query = array(
 			'tag_name'   => 'div',
 			'class_name' => 'wp-block-image',

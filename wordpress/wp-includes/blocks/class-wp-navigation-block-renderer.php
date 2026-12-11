@@ -966,7 +966,7 @@ class WP_Navigation_Block_Renderer {
 	 * @return string Returns the navigation block markup.
 	 */
 	public static function render( $attributes, $content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		/**
 		 * Deprecated:

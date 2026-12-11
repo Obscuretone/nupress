@@ -3219,13 +3219,15 @@ class WP_Comment_Functions {
 	}
 
 	/** @see wp_get_note_mentioned_user_ids() */
-	public static function wp_get_note_mentioned_user_ids( string $content ): array {
+	public static function wp_get_note_mentioned_user_ids( string $content, ?callable $create_processor = null ): array {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		if ( ! str_contains( $content, 'wp-note-mention' ) ) {
 			return array();
 		}
 
 		$user_ids  = array();
-		$processor = new WP_HTML_Tag_Processor( $content );
+		$processor = $create_processor( $content );
 		while (
 			$processor->next_tag(
 				array(

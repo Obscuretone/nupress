@@ -6073,7 +6073,9 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_get_admin_notice() */
-	public static function wp_get_admin_notice( $message, $args = array() ) {
+	public static function wp_get_admin_notice( $message, $args = array(), ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		$defaults = array(
 			'type'               => '',
 			'dismissible'        => false,
@@ -6098,7 +6100,7 @@ All at ###SITENAME###
 		$wrap_with_p  = false !== $args['paragraph_wrap'];
 		$wrap_opener  = $wrap_with_p ? '<p>' : '';
 		$wrap_closer  = $wrap_with_p ? '</p>' : '';
-		$html_builder = new WP_HTML_Tag_Processor( "<div class=\"notice\">{$wrap_opener}" );
+		$html_builder = $create_processor( "<div class=\"notice\">{$wrap_opener}" );
 		$html_builder->next_token();
 
 		if ( is_string( $args['id'] ) ) {

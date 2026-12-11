@@ -8,7 +8,7 @@
 class WP_Blocks_Query_Pagination_Previous_Functions {
 	/** @see render_block_core_query_pagination_previous() */
 	public static function render_block_core_query_pagination_previous( &$request_get, $attributes, $content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
 		$enhanced_pagination = (bool) ( $block->context['enhancedPagination'] ?? false );

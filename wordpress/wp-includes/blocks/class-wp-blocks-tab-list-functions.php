@@ -8,7 +8,7 @@
 class WP_Blocks_Tab_List_Functions {
 	/** @see block_core_tab_list_render_callback() */
 	public static function block_core_tab_list_render_callback( array $attributes, string $content, \WP_Block $block, ?callable $create_processor = null ): string {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$tabs_list  = $block->context['core/tabs-list'] ?? array();
 		$aria_label = empty( $attributes['ariaLabel'] ) ? __( 'Tabbed content' ) : WP_Formatting_Functions::wp_strip_all_tags( $attributes['ariaLabel'] );

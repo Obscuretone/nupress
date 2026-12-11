@@ -4262,12 +4262,14 @@ EOF;
 	}
 
 	/** @see get_url_in_content() */
-	public static function get_url_in_content( $content ) {
+	public static function get_url_in_content( $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		if ( empty( $content ) ) {
 			return false;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( $content );
+		$processor = $create_processor( $content );
 		while ( $processor->next_tag( 'A' ) ) {
 			$href = $processor->get_attribute( 'href' );
 			if ( is_string( $href ) && '' !== $href ) {

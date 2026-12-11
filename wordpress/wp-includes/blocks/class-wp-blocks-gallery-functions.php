@@ -349,7 +349,7 @@ class WP_Blocks_Gallery_Functions {
 
 	/** @see block_core_gallery_render() */
 	public static function block_core_gallery_render( $attributes, $content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		/*
 		 * Reads global styles once per request. wp_get_global_styles() has no cache

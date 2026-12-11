@@ -8,7 +8,7 @@
 class WP_Blocks_Video_Functions {
 	/** @see render_block_core_video() */
 	public static function render_block_core_video( array $attributes, string $content, ?callable $create_processor = null ): string {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		// If the content lacks any video tag (either <video> or <VIDEO>), abort. Note that str_contains() is case-sensitive.
 		if ( stripos( $content, '<video' ) === false ) {

@@ -8,7 +8,7 @@
 class WP_Blocks_Icon_Functions {
 	/** @see render_block_core_icon() */
 	public static function render_block_core_icon( $attributes, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( empty( $attributes['icon'] ) || ! is_string( $attributes['icon'] ) ) {
 			return;

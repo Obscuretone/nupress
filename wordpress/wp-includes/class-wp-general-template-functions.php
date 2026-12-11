@@ -145,7 +145,9 @@ class WP_General_Template_Functions {
 	}
 
 	/** @see wp_get_tooltip_helper() */
-	public static function wp_get_tooltip_helper( $content, $args = array() ) {
+	public static function wp_get_tooltip_helper( $content, $args = array(), ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		$content = trim( (string) $content );
 
 		if ( '' === $content ) {
@@ -189,11 +191,11 @@ class WP_General_Template_Functions {
 
 		// The accepted root element is a `button`, or an `a` for tooltips.
 		$tag       = false;
-		$processor = new WP_HTML_Tag_Processor( $button );
+		$processor = $create_processor( $button );
 		if ( true === $processor->next_tag( 'button' ) ) {
 			$tag = 'button';
 		} else {
-			$processor = new WP_HTML_Tag_Processor( $button );
+			$processor = $create_processor( $button );
 			if ( 'tooltip' === $args['type'] && true === $processor->next_tag( 'a' ) ) {
 				$tag = 'a';
 			}
@@ -203,7 +205,7 @@ class WP_General_Template_Functions {
 			// Button HTML passed was not valid. Reset to default.
 			$is_default = true;
 			$button     = $default_button;
-			$processor  = new WP_HTML_Tag_Processor( $button );
+			$processor  = $create_processor( $button );
 			$processor->next_tag( 'button' );
 			$tag = 'button';
 		}

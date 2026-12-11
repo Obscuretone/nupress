@@ -13,7 +13,7 @@ class WP_Block_Supports_Settings_Functions {
 
 	/** @see _wp_add_block_level_presets_class() */
 	public static function _wp_add_block_level_presets_class( $block_content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( ! $block_content ) {
 			return $block_content;

@@ -77,7 +77,7 @@ class WP_Block_Supports_Dimensions_Functions {
 
 	/** @see wp_render_dimensions_support() */
 	public static function wp_render_dimensions_support( $block_content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$block_type               = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 		$block_attributes         = ( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ) ? $block['attrs'] : array();

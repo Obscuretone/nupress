@@ -8,7 +8,7 @@
 class WP_Block_Supports_Block_Visibility_Functions {
 	/** @see wp_render_block_visibility_support() */
 	public static function wp_render_block_visibility_support( $block_content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 

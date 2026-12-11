@@ -114,12 +114,17 @@ class WP_Styles extends WP_Dependencies {
 	 */
 	public $default_dirs;
 
+	/** @var callable Factory for inline style tag processors. */
+	private $create_tag_processor = array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 	/**
 	 * Constructor.
 	 *
 	 * @since 2.6.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_tag_processor = null ) {
+		$this->create_tag_processor = $create_tag_processor ?? $this->create_tag_processor;
+
 		/**
 		 * Fires when the WP_Styles instance is initialized.
 		 *
@@ -158,7 +163,7 @@ class WP_Styles extends WP_Dependencies {
 		$inline_style = $this->print_inline_style( $handle, false );
 
 		if ( $inline_style ) {
-			$processor = new WP_HTML_Tag_Processor( '<style></style>' );
+			$processor = ( $this->create_tag_processor )( '<style></style>' );
 			$processor->next_tag();
 			$processor->set_attribute( 'id', "{$handle}-inline-css" );
 			$processor->set_modifiable_text( "\n{$inline_style}\n" );
@@ -351,7 +356,7 @@ class WP_Styles extends WP_Dependencies {
 			return $output;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( '<style></style>' );
+		$processor = ( $this->create_tag_processor )( '<style></style>' );
 		$processor->next_tag();
 		$processor->set_attribute( 'id', "{$handle}-inline-css" );
 		$processor->set_modifiable_text( "\n{$output}\n" );

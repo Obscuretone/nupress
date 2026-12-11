@@ -8,7 +8,7 @@
 class WP_Blocks_File_Functions {
 	/** @see render_block_core_file() */
 	public static function render_block_core_file( $attributes, $content, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( empty( $attributes['displayPreview'] ) ) {
 			return $content;

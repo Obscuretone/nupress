@@ -14,6 +14,13 @@
  */
 class WP_Font_Face {
 
+	/** @var callable Factory for font style tag processors. */
+	private $create_tag_processor = array( WP_HTML_Factory::class, 'create_tag_processor' );
+
+	public function __construct( ?callable $create_tag_processor = null ) {
+		$this->create_tag_processor = $create_tag_processor ?? $this->create_tag_processor;
+	}
+
 	/**
 	 * The font-face property defaults.
 	 *
@@ -92,7 +99,7 @@ class WP_Font_Face {
 			return;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( '<style class="wp-fonts-local"></style>' );
+		$processor = ( $this->create_tag_processor )( '<style class="wp-fonts-local"></style>' );
 		$processor->next_tag();
 		$processor->set_modifiable_text( "\n{$css}\n" );
 		echo "{$processor->get_updated_html()}\n";

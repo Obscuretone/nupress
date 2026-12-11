@@ -48,9 +48,6 @@ final class WP_Block_Factory {
 		return new WP_Block_Parser_Frame( $block, $offset, $length, $previous_offset, $leading_html_start );
 	}
 
-	public static function create_tag_processor( $html ): WP_HTML_Tag_Processor {
-		return new WP_HTML_Tag_Processor( $html );
-	}
 
 	public static function create_theme_json( $data, $origin = 'theme' ): WP_Theme_JSON {
 		return new WP_Theme_JSON( $data, $origin );

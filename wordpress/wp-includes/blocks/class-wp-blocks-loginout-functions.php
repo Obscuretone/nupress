@@ -8,7 +8,7 @@
 class WP_Blocks_Loginout_Functions {
 	/** @see render_block_core_loginout() */
 	public static function render_block_core_loginout( &$request_server, $attributes, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 
 		/*

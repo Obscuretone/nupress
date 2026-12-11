@@ -8,7 +8,7 @@
 class WP_Blocks_Social_Link_Functions {
 	/** @see render_block_core_social_link() */
 	public static function render_block_core_social_link( $attributes, $content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$open_in_new_tab = $block->context['openInNewTab'] ?? false;
 

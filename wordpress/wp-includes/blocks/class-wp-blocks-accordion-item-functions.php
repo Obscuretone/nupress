@@ -8,7 +8,7 @@
 class WP_Blocks_Accordion_Item_Functions {
 	/** @see block_core_accordion_item_render() */
 	public static function block_core_accordion_item_render( array $attributes, string $content, ?callable $create_processor = null ): string {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( '' === $content ) {
 			return $content;

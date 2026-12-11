@@ -8,7 +8,7 @@
 class WP_Blocks_Query_Functions {
 	/** @see render_block_core_query() */
 	public static function render_block_core_query( $attributes, $content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$is_interactive = isset( $attributes['enhancedPagination'] )
 			&& true === $attributes['enhancedPagination']

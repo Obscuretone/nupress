@@ -148,7 +148,7 @@ class WP_Blocks_Image_Functions {
 
 	/** @see block_core_image_render_lightbox() */
 	public static function block_core_image_render_lightbox( $block_content, array $block, WP_Block $block_instance, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		/*
 		 * If there's no IMG tag in the block then return the given block content

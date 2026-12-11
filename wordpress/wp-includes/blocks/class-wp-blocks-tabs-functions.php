@@ -51,7 +51,7 @@ class WP_Blocks_Tabs_Functions {
 
 	/** @see block_core_tabs_render_block_callback() */
 	public static function block_core_tabs_render_block_callback( array $attributes, string $content, \WP_Block $block, ?callable $create_processor = null ): string {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$active_tab_index = $attributes['activeTabIndex'] ?? 0;
 		$tabs_list        = $block->context['core/tabs-list'] ?? array();

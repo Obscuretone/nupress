@@ -783,8 +783,10 @@ class WP_Embed_Functions {
 	}
 
 	/** @see _oembed_filter_feed_content() */
-	public static function _oembed_filter_feed_content( $content ) {
-		$p = new WP_HTML_Tag_Processor( $content );
+	public static function _oembed_filter_feed_content( $content, ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
+		$p = $create_processor( $content );
 		while ( $p->next_tag( array( 'tag_name' => 'iframe' ) ) ) {
 			if ( $p->has_class( 'wp-embedded-content' ) ) {
 				$p->remove_attribute( 'style' );

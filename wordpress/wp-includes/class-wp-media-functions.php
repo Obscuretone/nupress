@@ -1566,7 +1566,9 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_img_tag_add_auto_sizes() */
-	public static function wp_img_tag_add_auto_sizes( string $image ): string {
+	public static function wp_img_tag_add_auto_sizes( string $image, ?callable $create_processor = null ): string {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		/**
 		 * Filters whether auto-sizes for lazy loaded images is enabled.
 		 *
@@ -1578,7 +1580,7 @@ class WP_Media_Functions {
 			return $image;
 		}
 
-		$processor = new WP_HTML_Tag_Processor( $image );
+		$processor = $create_processor( $image );
 
 		// Bail if there is no IMG tag.
 		if ( ! $processor->next_tag( array( 'tag_name' => 'IMG' ) ) ) {

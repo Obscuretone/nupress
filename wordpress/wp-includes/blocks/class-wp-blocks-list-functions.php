@@ -8,7 +8,7 @@
 class WP_Blocks_List_Functions {
 	/** @see block_core_list_render() */
 	public static function block_core_list_render( $attributes, $content, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( ! $content ) {
 			return $content;

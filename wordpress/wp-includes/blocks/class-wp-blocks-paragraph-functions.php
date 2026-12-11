@@ -8,7 +8,7 @@
 class WP_Blocks_Paragraph_Functions {
 	/** @see block_core_paragraph_add_class() */
 	public static function block_core_paragraph_add_class( $block_content, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( ! $block_content ) {
 			return $block_content;

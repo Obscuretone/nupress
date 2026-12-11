@@ -52,7 +52,9 @@ class WP_Icons_Functions {
 	}
 
 	/** @see wp_get_icon() */
-	public static function wp_get_icon( $name, $args = array() ) {
+	public static function wp_get_icon( $name, $args = array(), ?callable $create_processor = null ) {
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
+
 		$icon = WP_Icons_Registry::get_instance()->get_registered_icon( $name );
 		if ( is_null( $icon ) ) {
 			return '';
@@ -72,7 +74,7 @@ class WP_Icons_Functions {
 			)
 		);
 
-		$processor = new WP_HTML_Tag_Processor( $svg );
+		$processor = $create_processor( $svg );
 		if ( ! $processor->next_tag( 'svg' ) ) {
 			return '';
 		}

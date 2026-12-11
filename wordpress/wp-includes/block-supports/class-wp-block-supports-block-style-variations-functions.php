@@ -174,7 +174,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 
 	/** @see wp_render_block_style_variation_class_name() */
 	public static function wp_render_block_style_variation_class_name( $block_content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		if ( ! $block_content || empty( $block['attrs']['className'] ) ) {
 			return $block_content;

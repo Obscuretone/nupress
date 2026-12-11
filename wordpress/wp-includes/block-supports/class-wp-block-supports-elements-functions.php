@@ -203,7 +203,7 @@ class WP_Block_Supports_Elements_Functions {
 
 	/** @see wp_render_elements_class_name() */
 	public static function wp_render_elements_class_name( $block_content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$class_name_attr   = $block['attrs']['className'] ?? null;
 		$class_name_prefix = 'wp-elements-';

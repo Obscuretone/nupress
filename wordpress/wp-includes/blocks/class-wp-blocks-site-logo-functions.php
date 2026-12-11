@@ -8,7 +8,7 @@
 class WP_Blocks_Site_Logo_Functions {
 	/** @see render_block_core_site_logo() */
 	public static function render_block_core_site_logo( $attributes, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$adjust_width_height_filter = static function ( $image ) use ( $attributes ) {
 			if ( empty( $attributes['width'] ) || empty( $image ) || ! $image[1] || ! $image[2] ) {

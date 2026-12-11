@@ -31,7 +31,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 
 	/** @see render_block_core_navigation_submenu() */
 	public static function render_block_core_navigation_submenu( $attributes, $content, $block, ?callable $create_processor = null ) {
-		$create_processor ??= array( WP_Block_Factory::class, 'create_tag_processor' );
+		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		// Check if this navigation item should render based on post status.
 		if ( defined( 'IS_GUTENBERG_PLUGIN' ) && IS_GUTENBERG_PLUGIN ) {
