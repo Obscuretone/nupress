@@ -576,7 +576,7 @@ class WP_Blocks_Navigation_Functions {
 		$menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $classic_nav_menu->term_id, array( 'update_post_term_cache' => false ) );
 
 		// Set up the $menu_item variables.
-		WP_Nav_Menu_Template_Functions::_wp_menu_item_classes_by_context( $menu_items );
+		\_wp_menu_item_classes_by_context( $menu_items );
 
 		$sorted_menu_items = array();
 		foreach ( (array) $menu_items as $menu_item ) {
@@ -726,7 +726,7 @@ class WP_Blocks_Navigation_Functions {
 		}
 
 		$menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) );
-		WP_Nav_Menu_Template_Functions::_wp_menu_item_classes_by_context( $menu_items );
+		\_wp_menu_item_classes_by_context( $menu_items );
 
 		return $menu_items;
 	}

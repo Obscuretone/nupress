@@ -146,7 +146,7 @@ class WP_Nav_Menu_Template_Functions {
 		}
 
 		// Set up the $menu_item variables.
-		WP_Nav_Menu_Template_Functions::_wp_menu_item_classes_by_context( $menu_items );
+		\_wp_menu_item_classes_by_context( $menu_items );
 
 		$sorted_menu_items        = array();
 		$menu_items_with_children = array();
@@ -322,9 +322,7 @@ class WP_Nav_Menu_Template_Functions {
 	}
 
 	/** @see _wp_menu_item_classes_by_context() */
-	public static function _wp_menu_item_classes_by_context( &$menu_items ) {
-		global $wp_query, $wp_rewrite;
-
+	public static function _wp_menu_item_classes_by_context( &$wp_query, &$wp_rewrite, &$request_server, &$menu_items ) {
 		$queried_object    = $wp_query->get_queried_object();
 		$queried_object_id = (int) $wp_query->queried_object_id;
 
@@ -472,15 +470,15 @@ class WP_Nav_Menu_Template_Functions {
 				$active_parent_item_ids[] = (int) $menu_item->menu_item_parent;
 
 				// If the menu item corresponds to the currently requested URL.
-			} elseif ( 'custom' === $menu_item->object && isset( $_SERVER['HTTP_HOST'] ) ) {
-				$_root_relative_current = WP_Formatting_Functions::untrailingslashit( $_SERVER['REQUEST_URI'] );
+			} elseif ( 'custom' === $menu_item->object && isset( $request_server['HTTP_HOST'] ) ) {
+				$_root_relative_current = WP_Formatting_Functions::untrailingslashit( $request_server['REQUEST_URI'] );
 
 				// If it's the customize page then it will strip the query var off the URL before entering the comparison block.
 				if ( \is_customize_preview() ) {
-					$_root_relative_current = strtok( WP_Formatting_Functions::untrailingslashit( $_SERVER['REQUEST_URI'] ), '?' );
+					$_root_relative_current = strtok( WP_Formatting_Functions::untrailingslashit( $request_server['REQUEST_URI'] ), '?' );
 				}
 
-				$current_url        = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_root_relative_current );
+				$current_url        = WP_Link_Template_Functions::set_url_scheme( 'http://' . $request_server['HTTP_HOST'] . $_root_relative_current );
 				$raw_item_url       = strpos( $menu_item->url, '#' ) ? substr( $menu_item->url, 0, strpos( $menu_item->url, '#' ) ) : $menu_item->url;
 				$item_url           = WP_Link_Template_Functions::set_url_scheme( WP_Formatting_Functions::untrailingslashit( $raw_item_url ) );
 				$_indexless_current = WP_Formatting_Functions::untrailingslashit( preg_replace( '/' . preg_quote( $wp_rewrite->index, '/' ) . '$/', '', $current_url ) );

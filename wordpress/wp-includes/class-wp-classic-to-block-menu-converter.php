@@ -40,7 +40,7 @@ class WP_Classic_To_Block_Menu_Converter {
 
 		// Set up the $menu_item variables.
 		// Adds the class property classes for the current context, if applicable.
-		WP_Nav_Menu_Template_Functions::_wp_menu_item_classes_by_context( $menu_items );
+		\_wp_menu_item_classes_by_context( $menu_items );
 
 		$menu_items_by_parent_id = self::group_by_parent_id( $menu_items );
 
