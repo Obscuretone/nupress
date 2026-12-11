@@ -144,11 +144,7 @@ if ( ! function_exists( 'install_network' ) ) :
 	 * @since 3.0.0
 	 */
 	function install_network() {
-		if ( ! defined( 'WP_INSTALLING_NETWORK' ) ) {
-			define( 'WP_INSTALLING_NETWORK', true );
-		}
-
-		dbDelta( wp_get_db_schema( 'global' ) );
+		return WP_Admin_Schema_Functions::install_network();
 	}
 endif;
 

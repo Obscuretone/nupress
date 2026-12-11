@@ -104,4 +104,32 @@ class WP_Blocks_Calendar_Functions {
 		update_option( 'wp_calendar_block_has_published_posts', $has_published_posts );
 		return $has_published_posts;
 	}
+
+	/** @see block_core_calendar_update_has_published_post_on_delete() */
+	public static function block_core_calendar_update_has_published_post_on_delete( $post_id ) {
+		$post = get_post( $post_id );
+
+		if ( ! $post || 'publish' !== $post->post_status || 'post' !== $post->post_type ) {
+			return;
+		}
+
+		block_core_calendar_update_has_published_posts();
+	}
+
+	/** @see block_core_calendar_update_has_published_post_on_transition_post_status() */
+	public static function block_core_calendar_update_has_published_post_on_transition_post_status( $new_status, $old_status, $post ) {
+		if ( $new_status === $old_status ) {
+			return;
+		}
+
+		if ( 'post' !== get_post_type( $post ) ) {
+			return;
+		}
+
+		if ( 'publish' !== $new_status && 'publish' !== $old_status ) {
+			return;
+		}
+
+		block_core_calendar_update_has_published_posts();
+	}
 }

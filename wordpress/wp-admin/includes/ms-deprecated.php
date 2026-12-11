@@ -106,7 +106,7 @@ if ( ! function_exists( 'install_global_terms' ) ) :
 	 * @deprecated 6.1.0
 	 */
 	function install_global_terms() {
-		_deprecated_function( __FUNCTION__, '6.1.0' );
+		return WP_Admin_MS_Deprecated_Functions::install_global_terms();
 	}
 endif;
 

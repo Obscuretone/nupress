@@ -69,4 +69,9 @@ class WP_Admin_MS_Deprecated_Functions {
 
 		return $term;
 	}
+
+	/** @see install_global_terms() */
+	public static function install_global_terms() {
+		_deprecated_function( 'install_global_terms', '6.1.0' );
+	}
 }

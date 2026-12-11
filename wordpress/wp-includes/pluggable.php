@@ -427,7 +427,7 @@ if ( ! function_exists( 'wp_sanitize_redirect' ) ) :
 	 * @return string URL-encoded version of the first RegEx match.
 	 */
 	function _wp_sanitize_utf8_in_redirect( $matches ) {
-		return urlencode( $matches[0] );
+		return WP_Pluggable_Functions::_wp_sanitize_utf8_in_redirect( $matches );
 	}
 endif;
 

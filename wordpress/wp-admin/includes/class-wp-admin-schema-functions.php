@@ -1295,4 +1295,13 @@ We hope you enjoy your new site. Thanks!
 		wp_cache_delete( $site_id, 'blog_meta' );
 		wp_cache_set_sites_last_changed();
 	}
+
+	/** @see install_network() */
+	public static function install_network() {
+		if ( ! defined( 'WP_INSTALLING_NETWORK' ) ) {
+			define( 'WP_INSTALLING_NETWORK', true );
+		}
+
+		dbDelta( wp_get_db_schema( 'global' ) );
+	}
 }

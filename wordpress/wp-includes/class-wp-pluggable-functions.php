@@ -2771,4 +2771,9 @@ class WP_Pluggable_Functions {
 
 		return true;
 	}
+
+	/** @see _wp_sanitize_utf8_in_redirect() */
+	public static function _wp_sanitize_utf8_in_redirect( $matches ) {
+		return urlencode( $matches[0] );
+	}
 }

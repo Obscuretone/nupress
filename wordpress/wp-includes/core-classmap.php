@@ -255,6 +255,7 @@ return array(
 	'wp_build_routes_functions' => 'wp-includes/build/class-wp-build-routes-functions.php',
 	'wp_build_scripts_core_actions_index_functions' => 'wp-includes/build/scripts/core-actions/class-wp-build-scripts-core-actions-index-functions.php',
 	'wp_build_scripts_core_fields_index_functions' => 'wp-includes/build/scripts/core-fields/class-wp-build-scripts-core-fields-index-functions.php',
+	'wp_cache_compat_functions' => 'wp-includes/class-wp-cache-compat-functions.php',
 	'wp_cache_functions' => 'wp-includes/class-wp-cache-functions.php',
 	'wp_canonical_functions' => 'wp-includes/class-wp-canonical-functions.php',
 	'wp_capabilities_functions' => 'wp-includes/class-wp-capabilities-functions.php',

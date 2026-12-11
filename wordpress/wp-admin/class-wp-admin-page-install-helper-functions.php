@@ -72,4 +72,54 @@ class WP_Admin_Page_Install_Helper_Functions {
 
 		return false;
 	}
+
+	/** @see maybe_create_table() */
+	public static function maybe_create_table( $table_name, $create_ddl ) {
+		global $wpdb;
+
+		foreach ( $wpdb->get_col( 'SHOW TABLES', 0 ) as $table ) {
+			if ( $table === $table_name ) {
+				return true;
+			}
+		}
+
+		// Didn't find it, so try to create it.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- No applicable variables for this query.
+		$wpdb->query( $create_ddl );
+
+		// We cannot directly tell whether this succeeded!
+		foreach ( $wpdb->get_col( 'SHOW TABLES', 0 ) as $table ) {
+			if ( $table === $table_name ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** @see maybe_add_column() */
+	public static function maybe_add_column( $table_name, $column_name, $create_ddl ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Cannot be prepared. Fetches columns for table names.
+		foreach ( $wpdb->get_col( "DESC $table_name", 0 ) as $column ) {
+			if ( $column === $column_name ) {
+				return true;
+			}
+		}
+
+		// Didn't find it, so try to create it.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- No applicable variables for this query.
+		$wpdb->query( $create_ddl );
+
+		// We cannot directly tell whether this succeeded!
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Cannot be prepared. Fetches columns for table names.
+		foreach ( $wpdb->get_col( "DESC $table_name", 0 ) as $column ) {
+			if ( $column === $column_name ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
 }

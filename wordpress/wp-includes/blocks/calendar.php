@@ -71,13 +71,7 @@ if ( ! is_multisite() ) {
 	 * @param int $post_id Deleted post ID.
 	 */
 	function block_core_calendar_update_has_published_post_on_delete( $post_id ) {
-		$post = get_post( $post_id );
-
-		if ( ! $post || 'publish' !== $post->post_status || 'post' !== $post->post_type ) {
-			return;
-		}
-
-		block_core_calendar_update_has_published_posts();
+		return WP_Blocks_Calendar_Functions::block_core_calendar_update_has_published_post_on_delete( $post_id );
 	}
 
 	/**
@@ -90,19 +84,7 @@ if ( ! is_multisite() ) {
 	 * @param WP_Post $post       Post object.
 	 */
 	function block_core_calendar_update_has_published_post_on_transition_post_status( $new_status, $old_status, $post ) {
-		if ( $new_status === $old_status ) {
-			return;
-		}
-
-		if ( 'post' !== get_post_type( $post ) ) {
-			return;
-		}
-
-		if ( 'publish' !== $new_status && 'publish' !== $old_status ) {
-			return;
-		}
-
-		block_core_calendar_update_has_published_posts();
+		return WP_Blocks_Calendar_Functions::block_core_calendar_update_has_published_post_on_transition_post_status( $new_status, $old_status, $post );
 	}
 
 	add_action( 'delete_post', 'block_core_calendar_update_has_published_post_on_delete' );

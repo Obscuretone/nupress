@@ -65,4 +65,22 @@ class WP_Admin_Menu_Functions {
 		 */
 		return apply_filters( 'add_menu_classes', $menu );
 	}
+
+	/** @see sort_menu() */
+	public static function sort_menu( $a, $b ) {
+		global $menu_order, $default_menu_order;
+
+		$a = $a[2];
+		$b = $b[2];
+
+		if ( isset( $menu_order[ $a ] ) && ! isset( $menu_order[ $b ] ) ) {
+			return -1;
+		} elseif ( ! isset( $menu_order[ $a ] ) && isset( $menu_order[ $b ] ) ) {
+			return 1;
+		} elseif ( isset( $menu_order[ $a ] ) && isset( $menu_order[ $b ] ) ) {
+			return $menu_order[ $a ] <=> $menu_order[ $b ];
+		} else {
+			return $default_menu_order[ $a ] <=> $default_menu_order[ $b ];
+		}
+	}
 }

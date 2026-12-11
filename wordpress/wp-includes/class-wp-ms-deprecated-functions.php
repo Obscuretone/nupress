@@ -448,4 +448,35 @@ class WP_MS_Deprecated_Functions {
 
 		$wpdb->suppress_errors( $suppress );
 	}
+
+	/** @see graceful_fail() */
+	public static function graceful_fail( $message ) {
+		_deprecated_function( 'graceful_fail', '3.0.0', 'wp_die()' );
+		$message = apply_filters( 'graceful_fail', $message );
+		$message_template = apply_filters( 'graceful_fail_template',
+	'<!DOCTYPE html>
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>Error!</title>
+<style>
+img {
+	border: 0;
+}
+body {
+line-height: 1.6em; font-family: Georgia, serif; width: 390px; margin: auto;
+text-align: center;
+}
+.message {
+	font-size: 22px;
+	width: 350px;
+	margin: auto;
+}
+</style>
+</head>
+<body>
+<p class="message">%s</p>
+</body>
+</html>' );
+		die( sprintf( $message_template, $message ) );
+	}
 }
