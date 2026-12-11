@@ -16,6 +16,12 @@
  */
 #[AllowDynamicProperties]
 class WP_Comment_Query {
+
+	/** @var callable Factory for meta queries. */
+	private $create_meta_query = array( WP_Query_Factory::class, 'create_meta_query' );
+
+	/** @var callable Factory for date queries. */
+	private $create_date_query = array( WP_Query_Factory::class, 'create_date_query' );
 	/** @var callable Provides the active database connection by reference. */
 	private $database = '_wp_current_database';
 
@@ -283,7 +289,9 @@ class WP_Comment_Query {
 	 * @param callable|null $database Supplies the active database connection by reference.
 	 * @param callable|null $query_parameters Returns the current query string parameters.
 	 */
-	public function __construct( $query = '', ?callable $database = null, ?callable $query_parameters = null ) {
+	public function __construct( $query = '', ?callable $database = null, ?callable $query_parameters = null, ?callable $create_meta_query = null, ?callable $create_date_query = null ) {
+		$this->create_meta_query = $create_meta_query ?? $this->create_meta_query;
+		$this->create_date_query = $create_date_query ?? $this->create_date_query;
 		$this->database = $database ?? '_wp_current_database';
 		$this->query_parameters = $query_parameters ?? '_wp_current_query_parameters';
 
@@ -402,7 +410,7 @@ class WP_Comment_Query {
 		$this->parse_query();
 
 		// Parse meta query.
-		$this->meta_query = new WP_Meta_Query( array(), $this->database );
+		$this->meta_query = ( $this->create_meta_query )( array(), $this->database );
 		$this->meta_query->parse_query_vars( $this->query_vars );
 
 		/**
@@ -941,7 +949,7 @@ class WP_Comment_Query {
 		}
 
 		if ( ! empty( $this->query_vars['date_query'] ) && is_array( $this->query_vars['date_query'] ) ) {
-			$this->date_query = new WP_Date_Query( $this->query_vars['date_query'], 'comment_date', $this->database );
+			$this->date_query = ( $this->create_date_query )( $this->query_vars['date_query'], 'comment_date', $this->database );
 
 			// Strip leading 'AND'.
 			$this->sql_clauses['where']['date_query'] = preg_replace( '/^\s*AND\s*/', '', $this->date_query->get_sql() );

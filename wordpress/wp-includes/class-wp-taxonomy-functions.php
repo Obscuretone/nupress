@@ -495,8 +495,10 @@ class WP_Taxonomy_Functions {
 	}
 
 	/** @see get_tax_sql() */
-	public static function get_tax_sql( $tax_query, $primary_table, $primary_id_column ) {
-		$tax_query_obj = new WP_Tax_Query( $tax_query, '_wp_current_database' );
+	public static function get_tax_sql( $tax_query, $primary_table, $primary_id_column, ?callable $create_tax_query = null ) {
+		$create_tax_query ??= array( WP_Query_Factory::class, 'create_tax_query' );
+
+		$tax_query_obj = $create_tax_query( $tax_query, '_wp_current_database' );
 		return $tax_query_obj->get_sql( $primary_table, $primary_id_column );
 	}
 

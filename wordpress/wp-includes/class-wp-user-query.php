@@ -16,6 +16,12 @@
  */
 #[AllowDynamicProperties]
 class WP_User_Query {
+
+	/** @var callable Factory for meta queries. */
+	private $create_meta_query = array( WP_Query_Factory::class, 'create_meta_query' );
+
+	/** @var callable Factory for date queries. */
+	private $create_date_query = array( WP_Query_Factory::class, 'create_date_query' );
 	/** @var callable Provides the active database connection by reference. */
 	private $database = '_wp_current_database';
 
@@ -82,7 +88,9 @@ class WP_User_Query {
 	 * @param callable|null $database Supplies the active database connection by reference.
 	 * @param callable|null $role_manager Supplies the active role manager by reference.
 	 */
-	public function __construct( $query = null, ?callable $database = null, ?callable $role_manager = null ) {
+	public function __construct( $query = null, ?callable $database = null, ?callable $role_manager = null, ?callable $create_meta_query = null, ?callable $create_date_query = null ) {
+		$this->create_meta_query = $create_meta_query ?? $this->create_meta_query;
+		$this->create_date_query = $create_date_query ?? $this->create_date_query;
 		$this->database = $database ?? '_wp_current_database';
 		$this->role_manager = $role_manager ?? '_wp_current_role_manager';
 
@@ -402,7 +410,7 @@ class WP_User_Query {
 		}
 
 		// Meta query.
-		$this->meta_query = new WP_Meta_Query( array(), $this->database );
+		$this->meta_query = ( $this->create_meta_query )( array(), $this->database );
 		$this->meta_query->parse_query_vars( $qv );
 
 		if ( isset( $qv['who'] ) && 'authors' === $qv['who'] && $blog_id ) {
@@ -763,7 +771,7 @@ class WP_User_Query {
 
 		// Date queries are allowed for the user_registered field.
 		if ( ! empty( $qv['date_query'] ) && is_array( $qv['date_query'] ) ) {
-			$date_query         = new WP_Date_Query( $qv['date_query'], 'user_registered', $this->database );
+			$date_query         = ( $this->create_date_query )( $qv['date_query'], 'user_registered', $this->database );
 			$this->query_where .= $date_query->get_sql();
 		}
 

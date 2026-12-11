@@ -18,6 +18,9 @@
 #[AllowDynamicProperties]
 class WP_Term_Query {
 
+	/** @var callable Factory for meta queries. */
+	private $create_meta_query = array( WP_Query_Factory::class, 'create_meta_query' );
+
 	/** @var callable Provides the active database connection by reference. */
 	private $database;
 
@@ -197,7 +200,8 @@ class WP_Term_Query {
 	 * }
 	 * @param callable|null $database Supplies the database connection by reference.
 	 */
-	public function __construct( $query = '', ?callable $database = null ) {
+	public function __construct( $query = '', ?callable $database = null, ?callable $create_meta_query = null ) {
+		$this->create_meta_query = $create_meta_query ?? $this->create_meta_query;
 		$this->database = $database ?? '_wp_current_database';
 
 		$this->query_var_defaults = array(
@@ -374,7 +378,7 @@ class WP_Term_Query {
 		$args = &$this->query_vars;
 
 		// Set up meta_query so it's available to 'pre_get_terms'.
-		$this->meta_query = new WP_Meta_Query( array(), $this->database );
+		$this->meta_query = ( $this->create_meta_query )( array(), $this->database );
 		$this->meta_query->parse_query_vars( $args );
 
 		/**

@@ -21,6 +21,15 @@
  */
 #[AllowDynamicProperties]
 class WP_Query {
+
+	/** @var callable Factory for tax queries. */
+	private $create_tax_query = array( WP_Query_Factory::class, 'create_tax_query' );
+
+	/** @var callable Factory for meta queries. */
+	private $create_meta_query = array( WP_Query_Factory::class, 'create_meta_query' );
+
+	/** @var callable Factory for date queries. */
+	private $create_date_query = array( WP_Query_Factory::class, 'create_date_query' );
 	/**
 	 * Late-bound providers for query and template state.
 	 *
@@ -1438,7 +1447,7 @@ class WP_Query {
 			);
 		}
 
-		$this->tax_query = new WP_Tax_Query( $tax_query, $this->get_query_dependencies()['database'] );
+		$this->tax_query = ( $this->create_tax_query )( $tax_query, $this->get_query_dependencies()['database'] );
 
 		/**
 		 * Fires after taxonomy-related query vars have been parsed.
@@ -1964,7 +1973,7 @@ class WP_Query {
 		\remove_all_filters( 'wp_allow_query_attachment_by_filename' );
 
 		// Parse meta query.
-		$this->meta_query = new WP_Meta_Query( array(), $this->get_query_dependencies()['database'] );
+		$this->meta_query = ( $this->create_meta_query )( array(), $this->get_query_dependencies()['database'] );
 		$this->meta_query->parse_query_vars( $query_vars );
 
 		// Set a flag if a 'pre_get_posts' hook changed the query vars.
@@ -2156,14 +2165,14 @@ class WP_Query {
 		}
 
 		if ( $date_parameters ) {
-			$date_query = new WP_Date_Query( array( $date_parameters ), 'post_date', $this->get_query_dependencies()['database'] );
+			$date_query = ( $this->create_date_query )( array( $date_parameters ), 'post_date', $this->get_query_dependencies()['database'] );
 			$where     .= $date_query->get_sql();
 		}
 		unset( $date_parameters, $date_query );
 
 		// Handle complex date queries.
 		if ( ! empty( $query_vars['date_query'] ) ) {
-			$this->date_query = new WP_Date_Query( $query_vars['date_query'], 'post_date', $this->get_query_dependencies()['database'] );
+			$this->date_query = ( $this->create_date_query )( $query_vars['date_query'], 'post_date', $this->get_query_dependencies()['database'] );
 			$where           .= $this->date_query->get_sql();
 		}
 
@@ -4134,7 +4143,10 @@ class WP_Query {
 	 * @param string|array                 $query              URL query string or array of vars.
 	 * @param array<string, callable>|null $query_dependencies Optional. Query state providers.
 	 */
-	public function __construct( $query = '', ?array $query_dependencies = null ) {
+	public function __construct( $query = '', ?array $query_dependencies = null, ?callable $create_tax_query = null, ?callable $create_meta_query = null, ?callable $create_date_query = null ) {
+		$this->create_tax_query = $create_tax_query ?? $this->create_tax_query;
+		$this->create_meta_query = $create_meta_query ?? $this->create_meta_query;
+		$this->create_date_query = $create_date_query ?? $this->create_date_query;
 		$this->query_dependencies = $query_dependencies;
 
 		if ( ! empty( $query ) ) {
