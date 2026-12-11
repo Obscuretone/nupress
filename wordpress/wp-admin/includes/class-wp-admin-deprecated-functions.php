@@ -287,25 +287,25 @@ class WP_Admin_Deprecated_Functions {
 	/** @see media_upload_image() */
 	public static function media_upload_image() {
 		WP_Functions_Functions::_deprecated_function( 'media_upload_image', '3.3.0', 'wp_media_upload_handler()' );
-		return WP_Admin_Media_Functions::wp_media_upload_handler();
+		return \wp_media_upload_handler();
 	}
 
 	/** @see media_upload_audio() */
 	public static function media_upload_audio() {
 		WP_Functions_Functions::_deprecated_function( 'media_upload_audio', '3.3.0', 'wp_media_upload_handler()' );
-		return WP_Admin_Media_Functions::wp_media_upload_handler();
+		return \wp_media_upload_handler();
 	}
 
 	/** @see media_upload_video() */
 	public static function media_upload_video() {
 		WP_Functions_Functions::_deprecated_function( 'media_upload_video', '3.3.0', 'wp_media_upload_handler()' );
-		return WP_Admin_Media_Functions::wp_media_upload_handler();
+		return \wp_media_upload_handler();
 	}
 
 	/** @see media_upload_file() */
 	public static function media_upload_file() {
 		WP_Functions_Functions::_deprecated_function( 'media_upload_file', '3.3.0', 'wp_media_upload_handler()' );
-		return WP_Admin_Media_Functions::wp_media_upload_handler();
+		return \wp_media_upload_handler();
 	}
 
 	/** @see type_url_form_image() */

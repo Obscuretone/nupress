@@ -659,15 +659,15 @@ class WP_Admin_Media_Functions {
 	}
 
 	/** @see wp_media_upload_handler() */
-	public static function wp_media_upload_handler() {
+	public static function wp_media_upload_handler( $uploads, callable $clear_uploads ) {
 		$errors = array();
 		$id     = 0;
 
-		if ( isset( $_POST['html-upload'] ) && ! empty( $_FILES ) ) {
+		if ( isset( $_POST['html-upload'] ) && ! empty( $uploads ) ) {
 			check_admin_referer( 'media-form' );
 			// Upload File button was clicked.
 			$id = WP_Admin_Media_Functions::media_handle_upload( 'async-upload', $_REQUEST['post_id'] );
-			unset( $_FILES );
+			$clear_uploads();
 
 			if ( WP_Load_Functions::is_wp_error( $id ) ) {
 				$errors['upload_error'] = $id;
@@ -3777,7 +3777,12 @@ class WP_Admin_Media_Functions {
 		 * @return null|string The form handler result or null.
 		 */
 		function wp_media_upload_handler() {
-			return WP_Admin_Media_Functions::wp_media_upload_handler();
+			return WP_Admin_Media_Functions::wp_media_upload_handler(
+				$_FILES ?? array(),
+				static function () {
+					unset( $_FILES );
+				}
+			);
 		}
 
 		/**
