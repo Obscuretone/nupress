@@ -29,9 +29,9 @@ class WP_Block_Bindings_Post_Meta_Functions {
 		}
 
 		// Check if the meta field is registered to be shown in REST.
-		$meta_keys = WP_Meta_Functions::get_registered_meta_keys( 'post', $block_instance->context['postType'] );
+		$meta_keys = \get_registered_meta_keys( 'post', $block_instance->context['postType'] );
 		// Add fields registered for all subtypes.
-		$meta_keys = array_merge( $meta_keys, WP_Meta_Functions::get_registered_meta_keys( 'post', '' ) );
+		$meta_keys = array_merge( $meta_keys, \get_registered_meta_keys( 'post', '' ) );
 		if ( empty( $meta_keys[ $source_args['key'] ]['show_in_rest'] ) ) {
 			return null;
 		}

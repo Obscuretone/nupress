@@ -400,15 +400,15 @@ class WP_Revision_Functions {
 			 * We use add_metadata() function vs add_post_meta() here
 			 * to allow for a revision post target OR regular post.
 			 */
-			WP_Meta_Functions::add_metadata( 'post', $target_post_id, $meta_key, WP_Formatting_Functions::wp_slash( $meta_value ) );
+			\add_metadata( 'post', $target_post_id, $meta_key, WP_Formatting_Functions::wp_slash( $meta_value ) );
 		}
 	}
 
 	/** @see wp_post_revision_meta_keys() */
 	public static function wp_post_revision_meta_keys( $post_type ) {
 		$registered_meta = array_merge(
-			WP_Meta_Functions::get_registered_meta_keys( 'post' ),
-			WP_Meta_Functions::get_registered_meta_keys( 'post', $post_type )
+			\get_registered_meta_keys( 'post' ),
+			\get_registered_meta_keys( 'post', $post_type )
 		);
 
 		$wp_revisioned_meta_keys = array();

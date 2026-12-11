@@ -359,12 +359,12 @@ class WP_Comment_Functions {
 
 	/** @see add_comment_meta() */
 	public static function add_comment_meta( $comment_id, $meta_key, $meta_value, $unique = false ) {
-		return WP_Meta_Functions::add_metadata( 'comment', $comment_id, $meta_key, $meta_value, $unique );
+		return \add_metadata( 'comment', $comment_id, $meta_key, $meta_value, $unique );
 	}
 
 	/** @see delete_comment_meta() */
 	public static function delete_comment_meta( $comment_id, $meta_key, $meta_value = '' ) {
-		return WP_Meta_Functions::delete_metadata( 'comment', $comment_id, $meta_key, $meta_value );
+		return \delete_metadata( 'comment', $comment_id, $meta_key, $meta_value );
 	}
 
 	/** @see get_comment_meta() */
@@ -383,7 +383,7 @@ class WP_Comment_Functions {
 
 	/** @see update_comment_meta() */
 	public static function update_comment_meta( $comment_id, $meta_key, $meta_value, $prev_value = '' ) {
-		return WP_Meta_Functions::update_metadata( 'comment', $comment_id, $meta_key, $meta_value, $prev_value );
+		return \update_metadata( 'comment', $comment_id, $meta_key, $meta_value, $prev_value );
 	}
 
 	/** @see wp_set_comment_cookies() */
@@ -1169,7 +1169,7 @@ class WP_Comment_Functions {
 		// Delete metadata.
 		$meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->commentmeta WHERE comment_id = %d", $comment->comment_ID ) );
 		foreach ( $meta_ids as $mid ) {
-			WP_Meta_Functions::delete_metadata_by_mid( 'comment', $mid );
+			\delete_metadata_by_mid( 'comment', $mid );
 		}
 
 		if ( ! $wpdb->delete( $wpdb->comments, array( 'comment_ID' => $comment->comment_ID ) ) ) {
@@ -2451,7 +2451,7 @@ class WP_Comment_Functions {
 			foreach ( $comments as $comment ) {
 				$comment_ids[] = $comment->comment_ID;
 			}
-			WP_Meta_Functions::update_meta_cache( 'comment', $comment_ids );
+			\update_meta_cache( 'comment', $comment_ids );
 		}
 	}
 
@@ -3480,7 +3480,7 @@ class WP_Comment_Functions {
 
 	/** @see wp_create_initial_comment_meta() */
 	public static function wp_create_initial_comment_meta() {
-		WP_Meta_Functions::register_meta(
+		\register_meta(
 			'comment',
 			'_wp_note_status',
 			array(

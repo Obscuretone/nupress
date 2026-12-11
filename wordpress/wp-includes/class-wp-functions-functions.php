@@ -6683,7 +6683,7 @@ All at ###SITENAME###
 			if ( ! in_array( $link_test, $post_links_temp, true ) ) {
 				$mids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post->ID, $wpdb->esc_like( $link_test ) . '%' ) );
 				foreach ( $mids as $mid ) {
-					WP_Meta_Functions::delete_metadata_by_mid( 'post', $mid );
+					\delete_metadata_by_mid( 'post', $mid );
 				}
 			}
 		}

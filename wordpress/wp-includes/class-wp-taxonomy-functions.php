@@ -794,12 +794,12 @@ class WP_Taxonomy_Functions {
 			return new WP_Error( 'ambiguous_term_id', __( 'Term meta cannot be added to terms that are shared between taxonomies.' ), $term_id );
 		}
 
-		return WP_Meta_Functions::add_metadata( 'term', $term_id, $meta_key, $meta_value, $unique );
+		return \add_metadata( 'term', $term_id, $meta_key, $meta_value, $unique );
 	}
 
 	/** @see delete_term_meta() */
 	public static function delete_term_meta( $term_id, $meta_key, $meta_value = '' ) {
-		return WP_Meta_Functions::delete_metadata( 'term', $term_id, $meta_key, $meta_value );
+		return \delete_metadata( 'term', $term_id, $meta_key, $meta_value );
 	}
 
 	/** @see get_term_meta() */
@@ -813,12 +813,12 @@ class WP_Taxonomy_Functions {
 			return new WP_Error( 'ambiguous_term_id', __( 'Term meta cannot be added to terms that are shared between taxonomies.' ), $term_id );
 		}
 
-		return WP_Meta_Functions::update_metadata( 'term', $term_id, $meta_key, $meta_value, $prev_value );
+		return \update_metadata( 'term', $term_id, $meta_key, $meta_value, $prev_value );
 	}
 
 	/** @see update_termmeta_cache() */
 	public static function update_termmeta_cache( $term_ids ) {
-		return WP_Meta_Functions::update_meta_cache( 'term', $term_ids );
+		return \update_meta_cache( 'term', $term_ids );
 	}
 
 	/** @see wp_lazyload_term_meta() */
@@ -846,12 +846,12 @@ class WP_Taxonomy_Functions {
 	public static function register_term_meta( $taxonomy, $meta_key, array $args ) {
 		$args['object_subtype'] = $taxonomy;
 
-		return WP_Meta_Functions::register_meta( 'term', $meta_key, $args );
+		return \register_meta( 'term', $meta_key, $args );
 	}
 
 	/** @see unregister_term_meta() */
 	public static function unregister_term_meta( $taxonomy, $meta_key ) {
-		return WP_Meta_Functions::unregister_meta_key( 'term', $meta_key, $taxonomy );
+		return \unregister_meta_key( 'term', $meta_key, $taxonomy );
 	}
 
 	/** @see term_exists() */
@@ -1331,7 +1331,7 @@ class WP_Taxonomy_Functions {
 
 		$term_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->termmeta WHERE term_id = %d ", $term ) );
 		foreach ( $term_meta_ids as $mid ) {
-			WP_Meta_Functions::delete_metadata_by_mid( 'term', $mid );
+			\delete_metadata_by_mid( 'term', $mid );
 		}
 
 		/**

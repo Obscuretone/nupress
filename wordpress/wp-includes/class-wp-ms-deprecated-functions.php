@@ -430,8 +430,8 @@ class WP_MS_Deprecated_Functions {
 
 		// Remove all permissions.
 		$table_prefix = $wpdb->get_blog_prefix();
-		WP_Meta_Functions::delete_metadata( 'user', 0, $table_prefix . 'user_level', null, true );   // Delete all.
-		WP_Meta_Functions::delete_metadata( 'user', 0, $table_prefix . 'capabilities', null, true ); // Delete all.
+		\delete_metadata( 'user', 0, $table_prefix . 'user_level', null, true );   // Delete all.
+		\delete_metadata( 'user', 0, $table_prefix . 'capabilities', null, true ); // Delete all.
 	}
 
 	/** @see install_blog_defaults() */

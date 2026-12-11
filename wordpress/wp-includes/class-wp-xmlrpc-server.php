@@ -468,7 +468,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		foreach ( (array) $fields as $meta ) {
 			if ( isset( $meta['id'] ) ) {
 				$meta['id'] = (int) $meta['id'];
-				$pmeta      = WP_Meta_Functions::get_metadata_by_mid( 'post', $meta['id'] );
+				$pmeta      = \get_metadata_by_mid( 'post', $meta['id'] );
 
 				if ( ! $pmeta || (int) $pmeta->post_id !== $post_id ) {
 					continue;
@@ -481,10 +481,10 @@ class wp_xmlrpc_server extends IXR_Server {
 					}
 					$meta['value'] = WP_Formatting_Functions::wp_unslash( $meta['value'] );
 					if ( WP_Capabilities_Functions::current_user_can( 'edit_post_meta', $post_id, $meta['key'] ) ) {
-						WP_Meta_Functions::update_metadata_by_mid( 'post', $meta['id'], $meta['value'] );
+						\update_metadata_by_mid( 'post', $meta['id'], $meta['value'] );
 					}
 				} elseif ( WP_Capabilities_Functions::current_user_can( 'delete_post_meta', $post_id, $pmeta->meta_key ) ) {
-					WP_Meta_Functions::delete_metadata_by_mid( 'post', $meta['id'] );
+					\delete_metadata_by_mid( 'post', $meta['id'] );
 				}
 			} elseif ( WP_Capabilities_Functions::current_user_can( 'add_post_meta', $post_id, WP_Formatting_Functions::wp_unslash( $meta['key'] ) ) ) {
 				WP_Post_Functions::add_post_meta( $post_id, $meta['key'], $meta['value'] );
@@ -535,7 +535,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		foreach ( (array) $fields as $meta ) {
 			if ( isset( $meta['id'] ) ) {
 				$meta['id'] = (int) $meta['id'];
-				$pmeta      = WP_Meta_Functions::get_metadata_by_mid( 'term', $meta['id'] );
+				$pmeta      = \get_metadata_by_mid( 'term', $meta['id'] );
 				if ( isset( $meta['key'] ) ) {
 					$meta['key'] = WP_Formatting_Functions::wp_unslash( $meta['key'] );
 					if ( $meta['key'] !== $pmeta->meta_key ) {
@@ -543,10 +543,10 @@ class wp_xmlrpc_server extends IXR_Server {
 					}
 					$meta['value'] = WP_Formatting_Functions::wp_unslash( $meta['value'] );
 					if ( WP_Capabilities_Functions::current_user_can( 'edit_term_meta', $term_id ) ) {
-						WP_Meta_Functions::update_metadata_by_mid( 'term', $meta['id'], $meta['value'] );
+						\update_metadata_by_mid( 'term', $meta['id'], $meta['value'] );
 					}
 				} elseif ( WP_Capabilities_Functions::current_user_can( 'delete_term_meta', $term_id ) ) {
-					WP_Meta_Functions::delete_metadata_by_mid( 'term', $meta['id'] );
+					\delete_metadata_by_mid( 'term', $meta['id'] );
 				}
 			} elseif ( WP_Capabilities_Functions::current_user_can( 'add_term_meta', $term_id ) ) {
 				WP_Taxonomy_Functions::add_term_meta( $term_id, $meta['key'], $meta['value'] );

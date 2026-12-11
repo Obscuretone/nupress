@@ -61,7 +61,7 @@ class WP_Pluggable_Functions {
 	public static function cache_users( $user_ids ) {
 		global $wpdb;
 
-		WP_Meta_Functions::update_meta_cache( 'user', $user_ids );
+		\update_meta_cache( 'user', $user_ids );
 
 		$clean = WP_Functions_Functions::_get_non_cached_ids( $user_ids, 'users' );
 

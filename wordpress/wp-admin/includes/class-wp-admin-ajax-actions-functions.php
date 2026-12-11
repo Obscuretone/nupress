@@ -667,7 +667,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$id = isset( $_POST['id'] ) ? (int) $_POST['id'] : 0;
 
 		check_ajax_referer( "delete-meta_$id" );
-		$meta = WP_Meta_Functions::get_metadata_by_mid( 'post', $id );
+		$meta = \get_metadata_by_mid( 'post', $id );
 
 		if ( ! $meta ) {
 			WP_Functions_Functions::wp_die( 1 );
@@ -1098,7 +1098,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				}
 			}
 
-			$meta    = WP_Meta_Functions::get_metadata_by_mid( 'post', $meta_id );
+			$meta    = \get_metadata_by_mid( 'post', $meta_id );
 			$post_id = (int) $meta->post_id;
 			$meta    = get_object_vars( $meta );
 
@@ -1120,7 +1120,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				WP_Functions_Functions::wp_die( __( 'Please provide a custom field name.' ) );
 			}
 
-			$meta = WP_Meta_Functions::get_metadata_by_mid( 'post', $meta_id );
+			$meta = \get_metadata_by_mid( 'post', $meta_id );
 
 			if ( ! $meta ) {
 				WP_Functions_Functions::wp_die( 0 ); // If meta doesn't exist.
@@ -1135,7 +1135,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			}
 
 			if ( $meta->meta_value !== $value || $meta->meta_key !== $key ) {
-				$update_result = WP_Meta_Functions::update_metadata_by_mid( 'post', $meta_id, $value, $key );
+				$update_result = \update_metadata_by_mid( 'post', $meta_id, $value, $key );
 
 				if ( ! $update_result ) {
 					WP_Functions_Functions::wp_die( 0 ); // We know meta exists; we also know it's unchanged (or DB error, in which case there are bigger problems).

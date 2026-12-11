@@ -210,7 +210,7 @@ class WP_MS_Site_Functions {
 		if ( WP_Functions_Functions::is_site_meta_supported() ) {
 			$blog_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->blogmeta WHERE blog_id = %d ", $old_site->id ) );
 			foreach ( $blog_meta_ids as $mid ) {
-				WP_Meta_Functions::delete_metadata_by_mid( 'blog', $mid );
+				\delete_metadata_by_mid( 'blog', $mid );
 			}
 		}
 
@@ -326,7 +326,7 @@ class WP_MS_Site_Functions {
 		if ( ! WP_Plugin_Functions::has_filter( 'update_blog_metadata_cache', 'wp_check_site_meta_support_prefilter' ) ) {
 			WP_Plugin_Functions::add_filter( 'update_blog_metadata_cache', 'wp_check_site_meta_support_prefilter' );
 		}
-		return WP_Meta_Functions::update_meta_cache( 'blog', $site_ids );
+		return \update_meta_cache( 'blog', $site_ids );
 	}
 
 	/** @see get_sites() */
@@ -704,12 +704,12 @@ class WP_MS_Site_Functions {
 
 	/** @see add_site_meta() */
 	public static function add_site_meta( $site_id, $meta_key, $meta_value, $unique = false ) {
-		return WP_Meta_Functions::add_metadata( 'blog', $site_id, $meta_key, $meta_value, $unique );
+		return \add_metadata( 'blog', $site_id, $meta_key, $meta_value, $unique );
 	}
 
 	/** @see delete_site_meta() */
 	public static function delete_site_meta( $site_id, $meta_key, $meta_value = '' ) {
-		return WP_Meta_Functions::delete_metadata( 'blog', $site_id, $meta_key, $meta_value );
+		return \delete_metadata( 'blog', $site_id, $meta_key, $meta_value );
 	}
 
 	/** @see get_site_meta() */
@@ -719,22 +719,22 @@ class WP_MS_Site_Functions {
 
 	/** @see update_site_meta() */
 	public static function update_site_meta( $site_id, $meta_key, $meta_value, $prev_value = '' ) {
-		return WP_Meta_Functions::update_metadata( 'blog', $site_id, $meta_key, $meta_value, $prev_value );
+		return \update_metadata( 'blog', $site_id, $meta_key, $meta_value, $prev_value );
 	}
 
 	/** @see delete_site_meta_by_key() */
 	public static function delete_site_meta_by_key( $meta_key ) {
-		return WP_Meta_Functions::delete_metadata( 'blog', 0, $meta_key, '', true );
+		return \delete_metadata( 'blog', 0, $meta_key, '', true );
 	}
 
 	/** @see register_site_meta() */
 	public static function register_site_meta( $meta_key, array $args ) {
-		return WP_Meta_Functions::register_meta( 'blog', $meta_key, $args );
+		return \register_meta( 'blog', $meta_key, $args );
 	}
 
 	/** @see unregister_site_meta() */
 	public static function unregister_site_meta( $meta_key ) {
-		return WP_Meta_Functions::unregister_meta_key( 'blog', $meta_key );
+		return \unregister_meta_key( 'blog', $meta_key );
 	}
 
 	/** @see wp_maybe_update_network_site_counts_on_update() */
@@ -1003,8 +1003,8 @@ class WP_MS_Site_Functions {
 
 		// Remove all permissions that may exist for the site.
 		$table_prefix = $wpdb->get_blog_prefix();
-		WP_Meta_Functions::delete_metadata( 'user', 0, $table_prefix . 'user_level', null, true );   // Delete all.
-		WP_Meta_Functions::delete_metadata( 'user', 0, $table_prefix . 'capabilities', null, true ); // Delete all.
+		\delete_metadata( 'user', 0, $table_prefix . 'user_level', null, true );   // Delete all.
+		\delete_metadata( 'user', 0, $table_prefix . 'capabilities', null, true ); // Delete all.
 
 		// Install default site content.
 		wp_install_defaults( $args['user_id'] );

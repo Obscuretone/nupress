@@ -955,7 +955,7 @@ class WP_Admin_Post_Functions {
 
 	/** @see delete_meta() */
 	public static function delete_meta( $mid ) {
-		return WP_Meta_Functions::delete_metadata_by_mid( 'post', $mid );
+		return \delete_metadata_by_mid( 'post', $mid );
 	}
 
 	/** @see get_meta_keys() */
@@ -974,7 +974,7 @@ class WP_Admin_Post_Functions {
 
 	/** @see get_post_meta_by_id() */
 	public static function get_post_meta_by_id( $mid ) {
-		return WP_Meta_Functions::get_metadata_by_mid( 'post', $mid );
+		return \get_metadata_by_mid( 'post', $mid );
 	}
 
 	/** @see has_meta() */
@@ -997,7 +997,7 @@ class WP_Admin_Post_Functions {
 		$meta_key   = WP_Formatting_Functions::wp_unslash( $meta_key );
 		$meta_value = WP_Formatting_Functions::wp_unslash( $meta_value );
 
-		return WP_Meta_Functions::update_metadata_by_mid( 'post', $meta_id, $meta_value, $meta_key );
+		return \update_metadata_by_mid( 'post', $meta_id, $meta_value, $meta_key );
 	}
 
 	/** @see _fix_attachment_links() */
@@ -1557,12 +1557,12 @@ class WP_Admin_Post_Functions {
 				 * vs delete_post_meta() and add_post_meta() to make sure we're working
 				 * with the actual revision meta.
 				 */
-				WP_Meta_Functions::delete_metadata( 'post', $new_autosave['ID'], $meta_key );
+				\delete_metadata( 'post', $new_autosave['ID'], $meta_key );
 
 				// One last check to ensure meta value is not empty.
 				if ( ! empty( $posted_data[ $meta_key ] ) ) {
 					// Add the revisions meta data to the autosave.
-					WP_Meta_Functions::add_metadata( 'post', $new_autosave['ID'], $meta_key, $posted_data[ $meta_key ] );
+					\add_metadata( 'post', $new_autosave['ID'], $meta_key, $posted_data[ $meta_key ] );
 				}
 			}
 		}

@@ -1693,7 +1693,7 @@ class WP_Post_Functions {
 			$post_id = $the_post;
 		}
 
-		return WP_Meta_Functions::add_metadata( 'post', $post_id, $meta_key, $meta_value, $unique );
+		return \add_metadata( 'post', $post_id, $meta_key, $meta_value, $unique );
 	}
 
 	/** @see delete_post_meta() */
@@ -1704,7 +1704,7 @@ class WP_Post_Functions {
 			$post_id = $the_post;
 		}
 
-		return WP_Meta_Functions::delete_metadata( 'post', $post_id, $meta_key, $meta_value );
+		return \delete_metadata( 'post', $post_id, $meta_key, $meta_value );
 	}
 
 	/** @see get_post_meta() */
@@ -1720,24 +1720,24 @@ class WP_Post_Functions {
 			$post_id = $the_post;
 		}
 
-		return WP_Meta_Functions::update_metadata( 'post', $post_id, $meta_key, $meta_value, $prev_value );
+		return \update_metadata( 'post', $post_id, $meta_key, $meta_value, $prev_value );
 	}
 
 	/** @see delete_post_meta_by_key() */
 	public static function delete_post_meta_by_key( $post_meta_key ) {
-		return WP_Meta_Functions::delete_metadata( 'post', 0, $post_meta_key, '', true );
+		return \delete_metadata( 'post', 0, $post_meta_key, '', true );
 	}
 
 	/** @see register_post_meta() */
 	public static function register_post_meta( $post_type, $meta_key, array $args ) {
 		$args['object_subtype'] = $post_type;
 
-		return WP_Meta_Functions::register_meta( 'post', $meta_key, $args );
+		return \register_meta( 'post', $meta_key, $args );
 	}
 
 	/** @see unregister_post_meta() */
 	public static function unregister_post_meta( $post_type, $meta_key ) {
-		return WP_Meta_Functions::unregister_meta_key( 'post', $meta_key, $post_type );
+		return \unregister_meta_key( 'post', $meta_key, $post_type );
 	}
 
 	/** @see get_post_custom() */
@@ -3908,7 +3908,7 @@ class WP_Post_Functions {
 		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $post_id, WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type ) );
 
 		// Delete all for any posts.
-		WP_Meta_Functions::delete_metadata( 'post', 0, '_thumbnail_id', $post_id, true );
+		\delete_metadata( 'post', 0, '_thumbnail_id', $post_id, true );
 
 		WP_Comment_Functions::wp_defer_comment_counting( true );
 
@@ -3921,7 +3921,7 @@ class WP_Post_Functions {
 
 		$post_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d ", $post_id ) );
 		foreach ( $post_meta_ids as $mid ) {
-			WP_Meta_Functions::delete_metadata_by_mid( 'post', $mid );
+			\delete_metadata_by_mid( 'post', $mid );
 		}
 
 		/** This action is documented in wp-includes/post.php */
@@ -4781,7 +4781,7 @@ class WP_Post_Functions {
 
 	/** @see update_postmeta_cache() */
 	public static function update_postmeta_cache( $post_ids ) {
-		return WP_Meta_Functions::update_meta_cache( 'post', $post_ids );
+		return \update_meta_cache( 'post', $post_ids );
 	}
 
 	/** @see clean_attachment_cache() */
@@ -5259,7 +5259,7 @@ class WP_Post_Functions {
 		 * is indexed, so this only scans the rows for attachments created by editing an image,
 		 * and it avoids searching the serialized attachment metadata for the ID.
 		 */
-		WP_Meta_Functions::delete_metadata( 'post', 0, '_wp_attachment_edit_root_id', $post_id, true );
+		\delete_metadata( 'post', 0, '_wp_attachment_edit_root_id', $post_id, true );
 	}
 
 	/** @see wp_untrash_post_set_previous_status() */
@@ -5530,7 +5530,7 @@ class WP_Post_Functions {
 		);
 
 		foreach ( $post_meta_ids as $mid ) {
-			WP_Meta_Functions::delete_metadata_by_mid( 'post', $mid );
+			\delete_metadata_by_mid( 'post', $mid );
 		}
 
 		/**

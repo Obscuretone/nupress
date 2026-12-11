@@ -7,9 +7,7 @@
 
 class WP_Meta_Functions {
 	/** @see add_metadata() */
-	public static function add_metadata( $meta_type, $object_id, $meta_key, $meta_value, $unique = false ) {
-		global $wpdb;
-
+	public static function add_metadata( &$wpdb, $meta_type, $object_id, $meta_key, $meta_value, $unique = false ) {
 		if ( ! $meta_type || ! $meta_key || ! is_numeric( $object_id ) ) {
 			return false;
 		}
@@ -19,7 +17,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $wpdb, $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -141,9 +139,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see update_metadata() */
-	public static function update_metadata( $meta_type, $object_id, $meta_key, $meta_value, $prev_value = '' ) {
-		global $wpdb;
-
+	public static function update_metadata( &$wpdb, $meta_type, $object_id, $meta_key, $meta_value, $prev_value = '' ) {
 		if ( ! $meta_type || ! $meta_key || ! is_numeric( $object_id ) ) {
 			return false;
 		}
@@ -153,7 +149,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $wpdb, $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -212,7 +208,7 @@ class WP_Meta_Functions {
 
 		$meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT $id_column FROM $table WHERE meta_key = %s AND $column = %d", $meta_key, $object_id ) );
 		if ( empty( $meta_ids ) ) {
-			return WP_Meta_Functions::add_metadata( $meta_type, $object_id, $raw_meta_key, $passed_value );
+			return WP_Meta_Functions::add_metadata( $wpdb, $meta_type, $object_id, $raw_meta_key, $passed_value );
 		}
 
 		$_meta_value = $meta_value;
@@ -320,9 +316,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see delete_metadata() */
-	public static function delete_metadata( $meta_type, $object_id, $meta_key, $meta_value = '', $delete_all = false ) {
-		global $wpdb;
-
+	public static function delete_metadata( &$wpdb, $meta_type, $object_id, $meta_key, $meta_value = '', $delete_all = false ) {
 		if ( ! $meta_type || ! $meta_key || ! is_numeric( $object_id ) && ! $delete_all ) {
 			return false;
 		}
@@ -332,7 +326,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $wpdb, $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -548,7 +542,7 @@ class WP_Meta_Functions {
 
 		// A cached value that is not an array is unusable, treat it as a cache miss.
 		if ( ! $meta_cache || ! is_array( $meta_cache ) ) {
-			$meta_cache = WP_Meta_Functions::update_meta_cache( $meta_type, array( $object_id ) );
+			$meta_cache = \update_meta_cache( $meta_type, array( $object_id ) );
 			$meta_cache = $meta_cache[ $object_id ] ?? null;
 		}
 
@@ -629,7 +623,7 @@ class WP_Meta_Functions {
 
 		// A cached value that is not an array is unusable, treat it as a cache miss.
 		if ( ! $meta_cache || ! is_array( $meta_cache ) ) {
-			$meta_cache = WP_Meta_Functions::update_meta_cache( $meta_type, array( $object_id ) );
+			$meta_cache = \update_meta_cache( $meta_type, array( $object_id ) );
 			$meta_cache = $meta_cache[ $object_id ] ?? null;
 		}
 
@@ -641,9 +635,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see get_metadata_by_mid() */
-	public static function get_metadata_by_mid( $meta_type, $meta_id ) {
-		global $wpdb;
-
+	public static function get_metadata_by_mid( &$wpdb, $meta_type, $meta_id ) {
 		if ( ! $meta_type || ! is_numeric( $meta_id ) || floor( $meta_id ) != $meta_id ) {
 			return false;
 		}
@@ -653,7 +645,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $wpdb, $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -699,9 +691,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see update_metadata_by_mid() */
-	public static function update_metadata_by_mid( $meta_type, $meta_id, $meta_value, $meta_key = false ) {
-		global $wpdb;
-
+	public static function update_metadata_by_mid( &$wpdb, $meta_type, $meta_id, $meta_value, $meta_key = false ) {
 		// Make sure everything is valid.
 		if ( ! $meta_type || ! is_numeric( $meta_id ) || floor( $meta_id ) != $meta_id ) {
 			return false;
@@ -712,7 +702,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $wpdb, $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -748,7 +738,7 @@ class WP_Meta_Functions {
 		}
 
 		// Fetch the meta and go on if it's found.
-		$meta = WP_Meta_Functions::get_metadata_by_mid( $meta_type, $meta_id );
+		$meta = WP_Meta_Functions::get_metadata_by_mid( $wpdb, $meta_type, $meta_id );
 		if ( $meta ) {
 			$original_key = $meta->meta_key;
 			$object_id    = $meta->{$column};
@@ -813,9 +803,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see delete_metadata_by_mid() */
-	public static function delete_metadata_by_mid( $meta_type, $meta_id ) {
-		global $wpdb;
-
+	public static function delete_metadata_by_mid( &$wpdb, $meta_type, $meta_id ) {
 		// Make sure everything is valid.
 		if ( ! $meta_type || ! is_numeric( $meta_id ) || floor( $meta_id ) != $meta_id ) {
 			return false;
@@ -826,7 +814,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $wpdb, $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -861,7 +849,7 @@ class WP_Meta_Functions {
 		}
 
 		// Fetch the meta and go on if it's found.
-		$meta = WP_Meta_Functions::get_metadata_by_mid( $meta_type, $meta_id );
+		$meta = WP_Meta_Functions::get_metadata_by_mid( $wpdb, $meta_type, $meta_id );
 		if ( $meta ) {
 			$object_id = (int) $meta->{$column};
 
@@ -926,14 +914,12 @@ class WP_Meta_Functions {
 	}
 
 	/** @see update_meta_cache() */
-	public static function update_meta_cache( $meta_type, $object_ids ) {
-		global $wpdb;
-
+	public static function update_meta_cache( &$wpdb, $meta_type, $object_ids ) {
 		if ( ! $meta_type || ! $object_ids ) {
 			return false;
 		}
 
-		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $wpdb, $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -1057,9 +1043,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see _get_meta_table() */
-	public static function _get_meta_table( $type ) {
-		global $wpdb;
-
+	public static function _get_meta_table( &$wpdb, $type ) {
 		$table_name = $type . 'meta';
 
 		if ( empty( $wpdb->$table_name ) ) {
@@ -1127,9 +1111,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see filter_default_metadata() */
-	public static function filter_default_metadata( $value, $object_id, $meta_key, $single, $meta_type ) {
-		global $wp_meta_keys;
-
+	public static function filter_default_metadata( &$wp_meta_keys, $value, $object_id, $meta_key, $single, $meta_type ) {
 		if ( WP_Load_Functions::wp_installing() ) {
 			return $value;
 		}
@@ -1173,15 +1155,13 @@ class WP_Meta_Functions {
 
 	/** @see registered_meta_key_exists() */
 	public static function registered_meta_key_exists( $object_type, $meta_key, $object_subtype = '' ) {
-		$meta_keys = WP_Meta_Functions::get_registered_meta_keys( $object_type, $object_subtype );
+		$meta_keys = \get_registered_meta_keys( $object_type, $object_subtype );
 
 		return isset( $meta_keys[ $meta_key ] );
 	}
 
 	/** @see unregister_meta_key() */
-	public static function unregister_meta_key( $object_type, $meta_key, $object_subtype = '' ) {
-		global $wp_meta_keys;
-
+	public static function unregister_meta_key( &$wp_meta_keys, $object_type, $meta_key, $object_subtype = '' ) {
 		if ( ! WP_Meta_Functions::registered_meta_key_exists( $object_type, $meta_key, $object_subtype ) ) {
 			return false;
 		}
@@ -1218,9 +1198,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see get_registered_meta_keys() */
-	public static function get_registered_meta_keys( $object_type, $object_subtype = '' ) {
-		global $wp_meta_keys;
-
+	public static function get_registered_meta_keys( &$wp_meta_keys, $object_type, $object_subtype = '' ) {
 		if ( ! is_array( $wp_meta_keys ) || ! isset( $wp_meta_keys[ $object_type ] ) || ! isset( $wp_meta_keys[ $object_type ][ $object_subtype ] ) ) {
 			return array();
 		}
@@ -1241,7 +1219,7 @@ class WP_Meta_Functions {
 				return false;
 			}
 
-			$meta_keys     = WP_Meta_Functions::get_registered_meta_keys( $object_type, $object_subtype );
+			$meta_keys     = \get_registered_meta_keys( $object_type, $object_subtype );
 			$meta_key_data = $meta_keys[ $meta_key ];
 
 			$data = WP_Meta_Functions::get_metadata( $object_type, $object_id, $meta_key, $meta_key_data['single'] );
@@ -1254,9 +1232,9 @@ class WP_Meta_Functions {
 			return array();
 		}
 
-		$meta_keys = WP_Meta_Functions::get_registered_meta_keys( $object_type );
+		$meta_keys = \get_registered_meta_keys( $object_type );
 		if ( ! empty( $object_subtype ) ) {
-			$meta_keys = array_merge( $meta_keys, WP_Meta_Functions::get_registered_meta_keys( $object_type, $object_subtype ) );
+			$meta_keys = array_merge( $meta_keys, \get_registered_meta_keys( $object_type, $object_subtype ) );
 		}
 
 		return array_intersect_key( $data, $meta_keys );
@@ -1345,9 +1323,7 @@ class WP_Meta_Functions {
 	}
 
 	/** @see register_meta() */
-	public static function register_meta( $object_type, $meta_key, $args, $deprecated = null ) {
-		global $wp_meta_keys;
-
+	public static function register_meta( &$wp_meta_keys, $object_type, $meta_key, $args, $deprecated = null ) {
 		if ( ! is_array( $wp_meta_keys ) ) {
 			$wp_meta_keys = array();
 		}

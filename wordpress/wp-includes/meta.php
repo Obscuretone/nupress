@@ -38,7 +38,9 @@ class_exists( 'WP_Metadata_Lazyloader' );
  * @return int|false The meta ID on success, false on failure.
  */
 function add_metadata( $meta_type, $object_id, $meta_key, $meta_value, $unique = false ) {
-	return WP_Meta_Functions::add_metadata( $meta_type, $object_id, $meta_key, $meta_value, $unique );
+	global $wpdb;
+
+	return WP_Meta_Functions::add_metadata( $wpdb, $meta_type, $object_id, $meta_key, $meta_value, $unique );
 }
 
 /**
@@ -65,7 +67,9 @@ function add_metadata( $meta_type, $object_id, $meta_key, $meta_value, $unique =
  *                  is the same as the one that is already in the database.
  */
 function update_metadata( $meta_type, $object_id, $meta_key, $meta_value, $prev_value = '' ) {
-	return WP_Meta_Functions::update_metadata( $meta_type, $object_id, $meta_key, $meta_value, $prev_value );
+	global $wpdb;
+
+	return WP_Meta_Functions::update_metadata( $wpdb, $meta_type, $object_id, $meta_key, $meta_value, $prev_value );
 }
 
 /**
@@ -98,7 +102,9 @@ function update_metadata( $meta_type, $object_id, $meta_key, $meta_value, $prev_
  * @phpstan-param non-negative-int $object_id
  */
 function delete_metadata( $meta_type, $object_id, $meta_key, $meta_value = '', $delete_all = false ) {
-	return WP_Meta_Functions::delete_metadata( $meta_type, $object_id, $meta_key, $meta_value, $delete_all );
+	global $wpdb;
+
+	return WP_Meta_Functions::delete_metadata( $wpdb, $meta_type, $object_id, $meta_key, $meta_value, $delete_all );
 }
 
 /**
@@ -261,7 +267,9 @@ function metadata_exists( $meta_type, $object_id, $meta_key ) {
  * @phpstan-param int|decimal-int-string $meta_id
  */
 function get_metadata_by_mid( $meta_type, $meta_id ) {
-	return WP_Meta_Functions::get_metadata_by_mid( $meta_type, $meta_id );
+	global $wpdb;
+
+	return WP_Meta_Functions::get_metadata_by_mid( $wpdb, $meta_type, $meta_id );
 }
 
 /**
@@ -281,7 +289,9 @@ function get_metadata_by_mid( $meta_type, $meta_id ) {
  * @phpstan-param int|decimal-int-string $meta_id
  */
 function update_metadata_by_mid( $meta_type, $meta_id, $meta_value, $meta_key = false ) {
-	return WP_Meta_Functions::update_metadata_by_mid( $meta_type, $meta_id, $meta_value, $meta_key );
+	global $wpdb;
+
+	return WP_Meta_Functions::update_metadata_by_mid( $wpdb, $meta_type, $meta_id, $meta_value, $meta_key );
 }
 
 /**
@@ -299,7 +309,9 @@ function update_metadata_by_mid( $meta_type, $meta_id, $meta_value, $meta_key = 
  * @phpstan-param int|decimal-int-string $meta_id
  */
 function delete_metadata_by_mid( $meta_type, $meta_id ) {
-	return WP_Meta_Functions::delete_metadata_by_mid( $meta_type, $meta_id );
+	global $wpdb;
+
+	return WP_Meta_Functions::delete_metadata_by_mid( $wpdb, $meta_type, $meta_id );
 }
 
 /**
@@ -316,7 +328,9 @@ function delete_metadata_by_mid( $meta_type, $meta_id ) {
  * @return array|false Metadata cache for the specified objects, or false on failure.
  */
 function update_meta_cache( $meta_type, $object_ids ) {
-	return WP_Meta_Functions::update_meta_cache( $meta_type, $object_ids );
+	global $wpdb;
+
+	return WP_Meta_Functions::update_meta_cache( $wpdb, $meta_type, $object_ids );
 }
 
 /**
@@ -366,7 +380,9 @@ function get_meta_sql( $meta_query, $type, $primary_table, $primary_id_column, $
  * @return string|false Metadata table name, or false if no metadata table exists
  */
 function _get_meta_table( $type ) {
-	return WP_Meta_Functions::_get_meta_table( $type );
+	global $wpdb;
+
+	return WP_Meta_Functions::_get_meta_table( $wpdb, $type );
 }
 
 /**
@@ -458,7 +474,9 @@ function sanitize_meta( $meta_key, $meta_value, $object_type, $object_subtype = 
  * @phpstan-param null $deprecated
  */
 function register_meta( $object_type, $meta_key, $args, $deprecated = null ) {
-	return WP_Meta_Functions::register_meta( $object_type, $meta_key, $args, $deprecated );
+	global $wp_meta_keys;
+
+	return WP_Meta_Functions::register_meta( $wp_meta_keys, $object_type, $meta_key, $args, $deprecated );
 }
 
 /**
@@ -479,7 +497,9 @@ function register_meta( $object_type, $meta_key, $args, $deprecated = null ) {
  *               The default value of the meta field if `$single` is true.
  */
 function filter_default_metadata( $value, $object_id, $meta_key, $single, $meta_type ) {
-	return WP_Meta_Functions::filter_default_metadata( $value, $object_id, $meta_key, $single, $meta_type );
+	global $wp_meta_keys;
+
+	return WP_Meta_Functions::filter_default_metadata( $wp_meta_keys, $value, $object_id, $meta_key, $single, $meta_type );
 }
 
 /**
@@ -514,7 +534,9 @@ function registered_meta_key_exists( $object_type, $meta_key, $object_subtype = 
  * @return bool True if successful. False if the meta key was not registered.
  */
 function unregister_meta_key( $object_type, $meta_key, $object_subtype = '' ) {
-	return WP_Meta_Functions::unregister_meta_key( $object_type, $meta_key, $object_subtype );
+	global $wp_meta_keys;
+
+	return WP_Meta_Functions::unregister_meta_key( $wp_meta_keys, $object_type, $meta_key, $object_subtype );
 }
 
 /**
@@ -531,7 +553,9 @@ function unregister_meta_key( $object_type, $meta_key, $object_subtype = '' ) {
  * @return array[] List of registered metadata args, keyed by their meta keys.
  */
 function get_registered_meta_keys( $object_type, $object_subtype = '' ) {
-	return WP_Meta_Functions::get_registered_meta_keys( $object_type, $object_subtype );
+	global $wp_meta_keys;
+
+	return WP_Meta_Functions::get_registered_meta_keys( $wp_meta_keys, $object_type, $object_subtype );
 }
 
 /**

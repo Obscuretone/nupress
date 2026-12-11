@@ -168,7 +168,7 @@ class WP_Admin_MS_Functions {
 
 		$meta = $wpdb->get_col( $wpdb->prepare( "SELECT umeta_id FROM $wpdb->usermeta WHERE user_id = %d", $id ) );
 		foreach ( $meta as $mid ) {
-			WP_Meta_Functions::delete_metadata_by_mid( 'user', $mid );
+			\delete_metadata_by_mid( 'user', $mid );
 		}
 
 		$wpdb->delete( $wpdb->users, array( 'ID' => $id ) );

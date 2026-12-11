@@ -1358,7 +1358,7 @@ class WP_Deprecated_Functions {
 		foreach ( $ids as $id )
 			$objects[$id] = array();
 
-		$metas = WP_Meta_Functions::update_meta_cache('user', $ids);
+		$metas = \update_meta_cache('user', $ids);
 
 		foreach ( $metas as $id => $meta ) {
 			foreach ( $meta as $key => $metavalues ) {

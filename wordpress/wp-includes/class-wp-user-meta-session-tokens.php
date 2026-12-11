@@ -125,6 +125,6 @@ class WP_User_Meta_Session_Tokens extends WP_Session_Tokens {
 	 * @since 4.0.0
 	 */
 	public static function drop_sessions() {
-		WP_Meta_Functions::delete_metadata( 'user', 0, 'session_tokens', false, true );
+		\delete_metadata( 'user', 0, 'session_tokens', false, true );
 	}
 }

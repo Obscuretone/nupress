@@ -250,7 +250,7 @@ abstract class WP_REST_Meta_Fields {
 			return true;
 		}
 
-		if ( ! WP_Meta_Functions::delete_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ) ) ) {
+		if ( ! \delete_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ) ) ) {
 			return new WP_Error(
 				'rest_meta_database_error',
 				__( 'Could not delete meta value from database.' ),
@@ -338,7 +338,7 @@ abstract class WP_REST_Meta_Fields {
 		$to_remove = array_map( 'maybe_unserialize', array_unique( array_map( 'maybe_serialize', $to_remove ) ) );
 
 		foreach ( $to_remove as $value ) {
-			if ( ! WP_Meta_Functions::delete_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
+			if ( ! \delete_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
 				return new WP_Error(
 					'rest_meta_database_error',
 					/* translators: %s: Custom field key. */
@@ -352,7 +352,7 @@ abstract class WP_REST_Meta_Fields {
 		}
 
 		foreach ( $to_add as $value ) {
-			if ( ! WP_Meta_Functions::add_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
+			if ( ! \add_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
 				return new WP_Error(
 					'rest_meta_database_error',
 					/* translators: %s: Custom field key. */
@@ -405,7 +405,7 @@ abstract class WP_REST_Meta_Fields {
 			);
 		}
 
-		if ( ! WP_Meta_Functions::update_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
+		if ( ! \update_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
 			return new WP_Error(
 				'rest_meta_database_error',
 				/* translators: %s: Custom field key. */
@@ -456,9 +456,9 @@ abstract class WP_REST_Meta_Fields {
 		$meta_type    = $this->get_meta_type();
 		$meta_subtype = $this->get_meta_subtype();
 
-		$meta_keys = WP_Meta_Functions::get_registered_meta_keys( $meta_type );
+		$meta_keys = \get_registered_meta_keys( $meta_type );
 		if ( ! empty( $meta_subtype ) ) {
-			$meta_keys = array_merge( $meta_keys, WP_Meta_Functions::get_registered_meta_keys( $meta_type, $meta_subtype ) );
+			$meta_keys = array_merge( $meta_keys, \get_registered_meta_keys( $meta_type, $meta_subtype ) );
 		}
 
 		foreach ( $meta_keys as $name => $args ) {

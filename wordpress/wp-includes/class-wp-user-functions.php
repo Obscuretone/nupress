@@ -595,12 +595,12 @@ class WP_User_Functions {
 
 	/** @see add_user_meta() */
 	public static function add_user_meta( $user_id, $meta_key, $meta_value, $unique = false ) {
-		return WP_Meta_Functions::add_metadata( 'user', $user_id, $meta_key, $meta_value, $unique );
+		return \add_metadata( 'user', $user_id, $meta_key, $meta_value, $unique );
 	}
 
 	/** @see delete_user_meta() */
 	public static function delete_user_meta( $user_id, $meta_key, $meta_value = '' ) {
-		return WP_Meta_Functions::delete_metadata( 'user', $user_id, $meta_key, $meta_value );
+		return \delete_metadata( 'user', $user_id, $meta_key, $meta_value );
 	}
 
 	/** @see get_user_meta() */
@@ -610,7 +610,7 @@ class WP_User_Functions {
 
 	/** @see update_user_meta() */
 	public static function update_user_meta( $user_id, $meta_key, $meta_value, $prev_value = '' ) {
-		return WP_Meta_Functions::update_metadata( 'user', $user_id, $meta_key, $meta_value, $prev_value );
+		return \update_metadata( 'user', $user_id, $meta_key, $meta_value, $prev_value );
 	}
 
 	/** @see count_users() */
@@ -2946,7 +2946,7 @@ All at ###SITENAME###
 		global $wpdb;
 		$meta_key = $wpdb->get_blog_prefix() . 'persisted_preferences';
 
-		WP_Meta_Functions::register_meta(
+		\register_meta(
 			'user',
 			$meta_key,
 			array(
