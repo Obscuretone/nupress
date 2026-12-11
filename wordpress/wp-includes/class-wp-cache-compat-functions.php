@@ -66,9 +66,7 @@ class WP_Cache_Compat_Functions {
 	}
 
 	/** @see wp_cache_flush_group() */
-	public static function wp_cache_flush_group( $group ) {
-		global $wp_object_cache;
-
+	public static function wp_cache_flush_group( &$wp_object_cache, $group ) {
 		if ( ! wp_cache_supports( 'flush_group' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
 				'wp_cache_flush_group',
@@ -151,9 +149,7 @@ class WP_Cache_Compat_Functions {
 	}
 
 	/** @see wp_cache_switch_to_blog() */
-	public static function wp_cache_switch_to_blog( $blog_id ): void {
-		global $wp_object_cache;
-
+	public static function wp_cache_switch_to_blog( &$wp_object_cache, $blog_id ): void {
 		// Attempt to use the drop-in object cache method if it exists.
 		if ( is_object( $wp_object_cache ) && method_exists( $wp_object_cache, 'switch_to_blog' ) ) {
 			$wp_object_cache->switch_to_blog( $blog_id );

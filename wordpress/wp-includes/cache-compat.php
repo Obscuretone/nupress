@@ -134,7 +134,9 @@ if ( ! function_exists( 'wp_cache_flush_group' ) ) :
 	 * @return bool True if group was flushed, false otherwise.
 	 */
 	function wp_cache_flush_group( $group ) {
-		return WP_Cache_Compat_Functions::wp_cache_flush_group( $group );
+		global $wp_object_cache;
+
+		return WP_Cache_Compat_Functions::wp_cache_flush_group( $wp_object_cache, $group );
 	}
 endif;
 
@@ -239,6 +241,8 @@ if ( ! function_exists( 'wp_cache_switch_to_blog' ) ) :
 	 * @param int $blog_id Site ID.
 	 */
 	function wp_cache_switch_to_blog( $blog_id ): void {
-		WP_Cache_Compat_Functions::wp_cache_switch_to_blog( $blog_id );
+		global $wp_object_cache;
+
+		WP_Cache_Compat_Functions::wp_cache_switch_to_blog( $wp_object_cache, $blog_id );
 	}
 endif;
