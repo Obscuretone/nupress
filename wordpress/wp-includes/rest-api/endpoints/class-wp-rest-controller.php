@@ -14,6 +14,17 @@
  */
 #[AllowDynamicProperties]
 abstract class WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_rest_additional_fields' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 
 	/**
 	 * The namespace of this controller's route.
@@ -525,7 +536,7 @@ abstract class WP_REST_Controller {
 	 *               could not be inferred.
 	 */
 	protected function get_additional_fields( $object_type = null ) {
-		global $wp_rest_additional_fields;
+		$wp_rest_additional_fields =& ( $this->wp_instance_dependencies()['wp_rest_additional_fields'] )( 'wp_rest_additional_fields' );
 
 		if ( ! $object_type ) {
 			$object_type = $this->get_object_type();
