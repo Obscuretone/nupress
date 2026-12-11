@@ -463,7 +463,7 @@ do_action( 'widgets_admin_page' );
 				<p class="description"><?php _e( 'To activate a widget drag it to a sidebar or click on it. To deactivate a widget and delete its settings, drag it back.' ); ?></p>
 			</div>
 			<div id="widget-list">
-				<?php WP_Admin_Widgets_Functions::wp_list_widgets(); ?>
+				<?php \wp_list_widgets(); ?>
 			</div>
 			<br class='clear' />
 		</div>

@@ -7,9 +7,7 @@
 
 class WP_Admin_Widgets_Functions {
 	/** @see wp_list_widgets() */
-	public static function wp_list_widgets() {
-		global $wp_registered_widgets, $wp_registered_widget_controls;
-
+	public static function wp_list_widgets( &$wp_registered_widgets, &$wp_registered_widget_controls, &$sidebars_widgets ) {
 		$sort = $wp_registered_widgets;
 		usort( $sort, '_sort_name_callback' );
 		$done = array();
@@ -33,7 +31,7 @@ class WP_Admin_Widgets_Functions {
 			if ( isset( $wp_registered_widget_controls[ $widget['id'] ]['id_base'] ) && isset( $widget['params'][0]['number'] ) ) {
 				$id_base            = $wp_registered_widget_controls[ $widget['id'] ]['id_base'];
 				$args['_temp_id']   = "$id_base-__i__";
-				$args['_multi_num'] = WP_Admin_Widgets_Functions::next_widget_id_number( $id_base );
+				$args['_multi_num'] = WP_Admin_Widgets_Functions::next_widget_id_number( $wp_registered_widgets, $id_base );
 				$args['_add']       = 'multi';
 			} else {
 				$args['_add'] = 'single';
@@ -46,9 +44,9 @@ class WP_Admin_Widgets_Functions {
 				0 => $args,
 				1 => $widget['params'][0],
 			);
-			$sidebar_args = WP_Admin_Widgets_Functions::wp_list_widget_controls_dynamic_sidebar( $control_args );
+			$sidebar_args = WP_Admin_Widgets_Functions::wp_list_widget_controls_dynamic_sidebar( $wp_registered_widgets, $control_args );
 
-			WP_Admin_Widgets_Functions::wp_widget_control( ...$sidebar_args );
+			WP_Admin_Widgets_Functions::wp_widget_control( $wp_registered_widgets, $wp_registered_widget_controls, $sidebars_widgets, ...$sidebar_args );
 		}
 	}
 
@@ -58,8 +56,7 @@ class WP_Admin_Widgets_Functions {
 	}
 
 	/** @see wp_list_widget_controls_dynamic_sidebar() */
-	public static function wp_list_widget_controls_dynamic_sidebar( $params ) {
-		global $wp_registered_widgets;
+	public static function wp_list_widget_controls_dynamic_sidebar( &$wp_registered_widgets, $params ) {
 		static $i = 0;
 		++$i;
 
@@ -81,8 +78,7 @@ class WP_Admin_Widgets_Functions {
 	}
 
 	/** @see next_widget_id_number() */
-	public static function next_widget_id_number( $id_base ) {
-		global $wp_registered_widgets;
+	public static function next_widget_id_number( &$wp_registered_widgets, $id_base ) {
 		$number = 1;
 
 		foreach ( $wp_registered_widgets as $widget_id => $widget ) {
@@ -139,9 +135,7 @@ class WP_Admin_Widgets_Functions {
 	}
 
 	/** @see wp_widget_control() */
-	public static function wp_widget_control( $sidebar_args ) {
-		global $wp_registered_widgets, $wp_registered_widget_controls, $sidebars_widgets;
-
+	public static function wp_widget_control( &$wp_registered_widgets, &$wp_registered_widget_controls, &$sidebars_widgets, $sidebar_args ) {
 		$widget_id  = $sidebar_args['widget_id'];
 		$sidebar_id = $sidebar_args['id'] ?? false;
 		$key        = $sidebar_id ? array_search( $widget_id, $sidebars_widgets[ $sidebar_id ], true ) : '-1'; // Position of widget in sidebar.
@@ -290,7 +284,9 @@ class WP_Admin_Widgets_Functions {
 		 * @global array $wp_registered_widget_controls
 		 */
 		function wp_list_widgets() {
-			return WP_Admin_Widgets_Functions::wp_list_widgets();
+			global $wp_registered_widgets, $wp_registered_widget_controls, $sidebars_widgets;
+
+			return WP_Admin_Widgets_Functions::wp_list_widgets( $wp_registered_widgets, $wp_registered_widget_controls, $sidebars_widgets );
 		}
 
 		/**
@@ -331,7 +327,9 @@ class WP_Admin_Widgets_Functions {
 		 * @return array Widget control arguments.
 		 */
 		function wp_list_widget_controls_dynamic_sidebar( $params ) {
-			return WP_Admin_Widgets_Functions::wp_list_widget_controls_dynamic_sidebar( $params );
+			global $wp_registered_widgets;
+
+			return WP_Admin_Widgets_Functions::wp_list_widget_controls_dynamic_sidebar( $wp_registered_widgets, $params );
 		}
 
 		/**
@@ -341,7 +339,9 @@ class WP_Admin_Widgets_Functions {
 		 * @return int Next available widget ID number.
 		 */
 		function next_widget_id_number( $id_base ) {
-			return WP_Admin_Widgets_Functions::next_widget_id_number( $id_base );
+			global $wp_registered_widgets;
+
+			return WP_Admin_Widgets_Functions::next_widget_id_number( $wp_registered_widgets, $id_base );
 		}
 
 		/**
@@ -359,7 +359,9 @@ class WP_Admin_Widgets_Functions {
 		 * @return array Passed through value of `$sidebar_args` param.
 		 */
 		function wp_widget_control( $sidebar_args ) {
-			return WP_Admin_Widgets_Functions::wp_widget_control( $sidebar_args );
+			global $wp_registered_widgets, $wp_registered_widget_controls, $sidebars_widgets;
+
+			return WP_Admin_Widgets_Functions::wp_widget_control( $wp_registered_widgets, $wp_registered_widget_controls, $sidebars_widgets, $sidebar_args );
 		}
 
 		/**

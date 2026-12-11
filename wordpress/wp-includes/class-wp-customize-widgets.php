@@ -1098,7 +1098,7 @@ final class WP_Customize_Widgets {
 			if ( $is_multi_widget ) {
 				$id_base            = $wp_registered_widget_controls[ $widget['id'] ]['id_base'];
 				$args['_temp_id']   = "$id_base-__i__";
-				$args['_multi_num'] = WP_Admin_Widgets_Functions::next_widget_id_number( $id_base );
+				$args['_multi_num'] = \next_widget_id_number( $id_base );
 				$args['_add']       = 'multi';
 			} else {
 				$args['_add'] = 'single';
@@ -1109,7 +1109,7 @@ final class WP_Customize_Widgets {
 				$id_base = $widget['id'];
 			}
 
-			$list_widget_controls_args = WP_Admin_Widgets_Functions::wp_list_widget_controls_dynamic_sidebar(
+			$list_widget_controls_args = \wp_list_widget_controls_dynamic_sidebar(
 				array(
 					0 => $args,
 					1 => $widget['params'][0],
@@ -1167,7 +1167,7 @@ final class WP_Customize_Widgets {
 		$args[0]['before_widget_content'] = '<div class="widget-content">';
 		$args[0]['after_widget_content']  = '</div><!-- .widget-content -->';
 		ob_start();
-		WP_Admin_Widgets_Functions::wp_widget_control( ...$args );
+		\wp_widget_control( ...$args );
 		$control_tpl = ob_get_clean();
 		return $control_tpl;
 	}

@@ -106,7 +106,7 @@ class WP_Widget_Form_Customize_Control extends WP_Customize_Control {
 			'widget_name' => $widget['name'],
 		);
 
-		$args                 = WP_Admin_Widgets_Functions::wp_list_widget_controls_dynamic_sidebar(
+		$args                 = \wp_list_widget_controls_dynamic_sidebar(
 			array(
 				0 => $args,
 				1 => $widget['params'][0],

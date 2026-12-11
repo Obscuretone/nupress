@@ -540,7 +540,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			// Saving a new widget.
 			$id_base       = $request['id_base'];
 			$widget_object = $wp_widget_factory->get_widget_object( $id_base );
-			$number        = $widget_object ? WP_Admin_Widgets_Functions::next_widget_id_number( $id_base ) : null;
+			$number        = $widget_object ? \next_widget_id_number( $id_base ) : null;
 			$id            = $widget_object ? $id_base . '-' . $number : $id_base;
 			$creating      = true;
 		} else {
