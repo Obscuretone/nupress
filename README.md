@@ -31,6 +31,16 @@ sudo -n docker-compose exec -T wordpress php /lab/check-sitemaps.php
 
 The core runner stages the current checkout in a temporary container and uses the upstream WordPress 7.2.0 tests. It starts a fresh MySQL database on a temporary private Docker network for each run. First use fetches the pinned test source and PHPUnit into the Git-ignored `.lab-tests/` directory. Extra PHPUnit arguments, such as `--group sitemaps`, can narrow an iteration while working on a chapter. Record the complete configured suites and any upstream skips before advancing the chapter branch.
 
+To include the sitemap renderer's XSL tests, build a test image from the installed Compose image:
+
+```sh
+sudo -n docker tag "$(sudo -n docker-compose images -q wordpress)" wpcms-core-test:base
+sudo -n env DOCKER_BUILDKIT=0 docker build --build-arg WORDPRESS_IMAGE=wpcms-core-test:base \
+    -t wpcms-core-test:xsl -f lab/core-tests/Dockerfile lab/core-tests
+WP_TEST_IMAGE=wpcms-core-test:xsl ./lab/test-core.sh
+WP_TEST_IMAGE=wpcms-core-test:xsl ./lab/test-core.sh -c tests/phpunit/multisite.xml
+```
+
 ## Chapter 3 — Core autoloading
 
 WordPress registers the class-map autoloader before its initialization class includes. The map holds 295 eligible WordPress-owned symbols at their existing paths. Executable or conditional files, duplicate declarations, bundled code, and classes whose parents require existing loaders retain their load paths. The report accounts for those definitions before the Chapter 4 consolidation.

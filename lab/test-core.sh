@@ -15,7 +15,7 @@ checkout() {
 
 checkout https://github.com/WordPress/wordpress-develop.git 7.2.0 "$fixtures/wordpress-develop" 790d8bafc313b3d151e7bb8f0e87749a56c2038e
 
-wordpress_image=$(sudo -n docker-compose images -q wordpress)
+wordpress_image=${WP_TEST_IMAGE:-$(sudo -n docker-compose images -q wordpress)}
 mysql_image=$(sudo -n docker-compose images -q mysql)
 test -n "$wordpress_image"
 test -n "$mysql_image"
