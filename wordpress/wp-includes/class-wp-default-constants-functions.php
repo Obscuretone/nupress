@@ -7,9 +7,7 @@
 
 class WP_Default_Constants_Functions {
 	/** @see wp_initial_constants() */
-	public static function wp_initial_constants() {
-		global $blog_id, $wp_version;
-
+	public static function wp_initial_constants( &$blog_id, &$wp_version ) {
 		/**#@+
 		 * Constants for expressing human-readable data sizes in their respective number of bytes.
 		 *
@@ -427,7 +425,9 @@ class WP_Default_Constants_Functions {
 		 * @global string $wp_version The WordPress version string.
 		 */
 		function wp_initial_constants() {
-			return WP_Default_Constants_Functions::wp_initial_constants();
+			global $blog_id, $wp_version;
+
+			return WP_Default_Constants_Functions::wp_initial_constants( $blog_id, $wp_version );
 		}
 
 		/**

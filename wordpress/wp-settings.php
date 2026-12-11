@@ -64,7 +64,7 @@ require_once ABSPATH . WPINC . '/plugin.php';
 global $blog_id;
 
 // Set initial default constants including WP_MEMORY_LIMIT, WP_MAX_MEMORY_LIMIT, WP_DEBUG, SCRIPT_DEBUG, WP_CONTENT_DIR and WP_CACHE.
-WP_Default_Constants_Functions::wp_initial_constants();
+\wp_initial_constants();
 
 // Register the shutdown handler for fatal errors as soon as possible.
 WP_Error_Protection_Functions::wp_register_fatal_error_handler();
