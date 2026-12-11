@@ -50,20 +50,23 @@ class File_Upload_Upgrader {
 	 *
 	 * @param string $form      The name of the form the file was uploaded from.
 	 * @param string $urlholder The name of the `GET` parameter that holds the filename.
+	 * @param WP_Request_Environment|null $request_environment Optional. The request data to use.
 	 */
-	public function __construct( $form, $urlholder ) {
+	public function __construct( $form, $urlholder, ?WP_Request_Environment $request_environment = null ) {
+		$request_environment = $request_environment ?? _wp_request_environment();
 
-		if ( empty( $_FILES[ $form ]['name'] ) && empty( $_GET[ $urlholder ] ) ) {
+
+		if ( empty( $request_environment->data( 'files' )[ $form ]['name'] ) && empty( $request_environment->data( 'query' )[ $urlholder ] ) ) {
 			\wp_die( __( 'Please select a file' ) );
 		}
 
 		// Handle a newly uploaded file. Else, assume it's already been uploaded.
-		if ( ! empty( $_FILES ) ) {
+		if ( ! empty( $request_environment->data( 'files' ) ) ) {
 			$overrides = array(
 				'test_form' => false,
 				'test_type' => false,
 			);
-			$file      = WP_Admin_File_Functions::wp_handle_upload( $_FILES[ $form ], $overrides );
+			$file      = WP_Admin_File_Functions::wp_handle_upload( $request_environment->data( 'files' )[ $form ], $overrides );
 
 			if ( isset( $file['error'] ) ) {
 				\wp_die( $file['error'] );
@@ -91,7 +94,7 @@ class File_Upload_Upgrader {
 				}
 			}
 
-			$this->filename = $_FILES[ $form ]['name'];
+			$this->filename = $request_environment->data( 'files' )[ $form ]['name'];
 			$this->package  = $file['file'];
 
 			// Construct the attachment array.
@@ -110,9 +113,9 @@ class File_Upload_Upgrader {
 			// Schedule a cleanup for 2 hours from now in case of failed installation.
 			WP_Cron_Functions::wp_schedule_single_event( time() + 2 * HOUR_IN_SECONDS, 'upgrader_scheduled_cleanup', array( $this->id ) );
 
-		} elseif ( is_numeric( $_GET[ $urlholder ] ) ) {
+		} elseif ( is_numeric( $request_environment->data( 'query' )[ $urlholder ] ) ) {
 			// Numeric Package = previously uploaded file, see above.
-			$this->id   = (int) $_GET[ $urlholder ];
+			$this->id   = (int) $request_environment->data( 'query' )[ $urlholder ];
 			$attachment = \get_post( $this->id );
 			if ( empty( $attachment ) ) {
 				\wp_die( __( 'Please select a file' ) );
@@ -127,7 +130,7 @@ class File_Upload_Upgrader {
 				\wp_die( $uploads['error'] );
 			}
 
-			$this->filename = WP_Formatting_Functions::sanitize_file_name( $_GET[ $urlholder ] );
+			$this->filename = WP_Formatting_Functions::sanitize_file_name( $request_environment->data( 'query' )[ $urlholder ] );
 			$this->package  = $uploads['basedir'] . '/' . $this->filename;
 
 			if ( ! str_starts_with( realpath( $this->package ), realpath( $uploads['basedir'] ) ) ) {

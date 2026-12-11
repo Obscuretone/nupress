@@ -158,7 +158,7 @@ if ( isset( $_GET['action'] ) ) {
 			\wp_die( __( 'Only .zip archives may be uploaded.' ) );
 		}
 
-		$file_upload = new File_Upload_Upgrader( 'pluginzip', 'package' );
+		$file_upload = new File_Upload_Upgrader( 'pluginzip', 'package', _wp_request_environment() );
 
 		// Used in the HTML title tag.
 		$title        = __( 'Upload Plugin' );
@@ -198,7 +198,7 @@ if ( isset( $_GET['action'] ) ) {
 			$attachment_id = (int) $_GET['package'];
 
 			if ( \get_post( $attachment_id ) ) {
-				$file_upload = new File_Upload_Upgrader( 'pluginzip', 'package' );
+				$file_upload = new File_Upload_Upgrader( 'pluginzip', 'package', _wp_request_environment() );
 				$file_upload->cleanup();
 			}
 		}
@@ -310,7 +310,7 @@ if ( isset( $_GET['action'] ) ) {
 			\wp_die( __( 'Only .zip archives may be uploaded.' ) );
 		}
 
-		$file_upload = new File_Upload_Upgrader( 'themezip', 'package' );
+		$file_upload = new File_Upload_Upgrader( 'themezip', 'package', _wp_request_environment() );
 
 		// Used in the HTML title tag.
 		$title        = __( 'Upload Theme' );
@@ -350,7 +350,7 @@ if ( isset( $_GET['action'] ) ) {
 			$attachment_id = (int) $_GET['package'];
 
 			if ( \get_post( $attachment_id ) ) {
-				$file_upload = new File_Upload_Upgrader( 'themezip', 'package' );
+				$file_upload = new File_Upload_Upgrader( 'themezip', 'package', _wp_request_environment() );
 				$file_upload->cleanup();
 			}
 		}
