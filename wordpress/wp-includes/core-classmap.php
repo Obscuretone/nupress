@@ -110,6 +110,7 @@ return array(
 	'wp_block_bindings_pattern_overrides_functions' => 'wp-includes/block-bindings/class-wp-block-bindings-pattern-overrides-functions.php',
 	'wp_block_bindings_post_data_functions' => 'wp-includes/block-bindings/class-wp-block-bindings-post-data-functions.php',
 	'wp_block_bindings_post_meta_functions' => 'wp-includes/block-bindings/class-wp-block-bindings-post-meta-functions.php',
+	'wp_block_bindings_processor' => 'wp-includes/class-wp-block-bindings-processor.php',
 	'wp_block_bindings_registry' => 'wp-includes/class-wp-block-bindings-registry.php',
 	'wp_block_bindings_source' => 'wp-includes/class-wp-block-bindings-source.php',
 	'wp_block_bindings_term_data_functions' => 'wp-includes/block-bindings/class-wp-block-bindings-term-data-functions.php',

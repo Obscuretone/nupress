@@ -47,4 +47,8 @@ final class WP_Block_Factory {
 	public static function create_parser_frame( $block, $offset, $length, $previous_offset, $leading_html_start ): WP_Block_Parser_Frame {
 		return new WP_Block_Parser_Frame( $block, $offset, $length, $previous_offset, $leading_html_start );
 	}
+
+	public static function create_tag_processor( string $html ): WP_HTML_Tag_Processor {
+		return new WP_HTML_Tag_Processor( $html );
+	}
 }
