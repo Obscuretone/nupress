@@ -6381,17 +6381,6 @@ All at ###SITENAME###
 		}
 	}
 
-	/** @see wp_normalize_path() */
-	public static function wp_normalize_path( $path ): string {
-		$path = (string) $path;
-
-		static $cache = array();
-		if ( ! isset( $cache[ $path ] ) ) {
-			$cache[ $path ] = WP_Functions_Functions::normalize_path_uncached( $path );
-		}
-
-		return $cache[ $path ];
-	}
 
 	/** @see _default_wp_die_handler() */
 	public static function _default_wp_die_handler( $message, $title = '', $args = array() ) {
@@ -6869,5 +6858,47 @@ All at ###SITENAME###
 		}
 
 		return hash_equals( $hash, wp_fast_hash( $message ) );
+	}
+
+	/** @see wp_debug_backtrace_summary() */
+	public static function summarize_backtrace( array $trace, $ignore_class, $skip_frames, $pretty ) {
+		static $truncate_paths;
+
+		$caller      = array();
+		$check_class = ! is_null( $ignore_class );
+		++$skip_frames; // Skip this function.
+
+		if ( ! isset( $truncate_paths ) ) {
+			$truncate_paths = array(
+				wp_normalize_path( WP_CONTENT_DIR ),
+				wp_normalize_path( ABSPATH ),
+			);
+		}
+
+		foreach ( $trace as $call ) {
+			if ( $skip_frames > 0 ) {
+				--$skip_frames;
+			} elseif ( isset( $call['class'] ) ) {
+				if ( $check_class && $ignore_class === $call['class'] ) {
+					continue; // Filter out calls.
+				}
+
+				$caller[] = "{$call['class']}{$call['type']}{$call['function']}";
+			} else {
+				if ( in_array( $call['function'], array( 'do_action', 'apply_filters', 'do_action_ref_array', 'apply_filters_ref_array' ), true ) ) {
+					$caller[] = "{$call['function']}('{$call['args'][0]}')";
+				} elseif ( in_array( $call['function'], array( 'include', 'include_once', 'require', 'require_once' ), true ) ) {
+					$filename = $call['args'][0] ?? '';
+					$caller[] = $call['function'] . "('" . str_replace( $truncate_paths, '', wp_normalize_path( $filename ) ) . "')";
+				} else {
+					$caller[] = $call['function'];
+				}
+			}
+		}
+		if ( $pretty ) {
+			return implode( ', ', array_reverse( $caller ) );
+		} else {
+			return $caller;
+		}
 	}
 }

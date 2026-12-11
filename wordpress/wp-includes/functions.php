@@ -991,7 +991,14 @@ function path_join( $base, $path ) {
  * @return string Normalized path.
  */
 function wp_normalize_path( $path ): string {
-	return WP_Functions_Functions::wp_normalize_path( $path );
+	$path = (string) $path;
+
+	static $cache = array();
+	if ( ! isset( $cache[ $path ] ) ) {
+		$cache[ $path ] = WP_Functions_Functions::normalize_path_uncached( $path );
+	}
+
+	return $cache[ $path ];
 }
 
 /**
@@ -2982,45 +2989,7 @@ function wp_allowed_protocols() {
  * @phpstan-return ( $pretty is true ? string : list<string> )
  */
 function wp_debug_backtrace_summary( $ignore_class = null, $skip_frames = 0, $pretty = true ) {
-	static $truncate_paths;
-
-	$trace       = debug_backtrace( false );
-	$caller      = array();
-	$check_class = ! is_null( $ignore_class );
-	++$skip_frames; // Skip this function.
-
-	if ( ! isset( $truncate_paths ) ) {
-		$truncate_paths = array(
-			wp_normalize_path( WP_CONTENT_DIR ),
-			wp_normalize_path( ABSPATH ),
-		);
-	}
-
-	foreach ( $trace as $call ) {
-		if ( $skip_frames > 0 ) {
-			--$skip_frames;
-		} elseif ( isset( $call['class'] ) ) {
-			if ( $check_class && $ignore_class === $call['class'] ) {
-				continue; // Filter out calls.
-			}
-
-			$caller[] = "{$call['class']}{$call['type']}{$call['function']}";
-		} else {
-			if ( in_array( $call['function'], array( 'do_action', 'apply_filters', 'do_action_ref_array', 'apply_filters_ref_array' ), true ) ) {
-				$caller[] = "{$call['function']}('{$call['args'][0]}')";
-			} elseif ( in_array( $call['function'], array( 'include', 'include_once', 'require', 'require_once' ), true ) ) {
-				$filename = $call['args'][0] ?? '';
-				$caller[] = $call['function'] . "('" . str_replace( $truncate_paths, '', wp_normalize_path( $filename ) ) . "')";
-			} else {
-				$caller[] = $call['function'];
-			}
-		}
-	}
-	if ( $pretty ) {
-		return implode( ', ', array_reverse( $caller ) );
-	} else {
-		return $caller;
-	}
+	return WP_Functions_Functions::summarize_backtrace( debug_backtrace( 0 ), $ignore_class, $skip_frames, $pretty );
 }
 
 /**
