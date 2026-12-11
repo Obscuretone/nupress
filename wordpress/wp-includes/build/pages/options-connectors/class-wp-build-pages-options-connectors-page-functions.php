@@ -7,9 +7,7 @@
 
 class WP_Build_Pages_Options_Connectors_Page_Functions {
 	/** @see wp_register_options_connectors_route() */
-	public static function wp_register_options_connectors_route( $path, $content_module = null, $route_module = null ) {
-		global $wp_options_connectors_routes;
-
+	public static function wp_register_options_connectors_route( &$wp_options_connectors_routes, $path, $content_module = null, $route_module = null ) {
 		$route = array( 'path' => $path );
 		if ( ! empty( $content_module ) ) {
 			$route['content_module'] = $content_module;
@@ -22,9 +20,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 	}
 
 	/** @see wp_register_options_connectors_menu_item() */
-	public static function wp_register_options_connectors_menu_item( $id, $label, $to, $parent_id = '', $parent_type = '' ) {
-		global $wp_options_connectors_menu_items;
-
+	public static function wp_register_options_connectors_menu_item( &$wp_options_connectors_menu_items, $id, $label, $to, $parent_id = '', $parent_type = '' ) {
 		$menu_item = array(
 			'id'    => $id,
 			'label' => $label,
@@ -43,14 +39,12 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 	}
 
 	/** @see wp_get_options_connectors_routes() */
-	public static function wp_get_options_connectors_routes() {
-		global $wp_options_connectors_routes;
+	public static function wp_get_options_connectors_routes( &$wp_options_connectors_routes ) {
 		return $wp_options_connectors_routes ?? array();
 	}
 
 	/** @see wp_get_options_connectors_menu_items() */
-	public static function wp_get_options_connectors_menu_items() {
-		global $wp_options_connectors_menu_items;
+	public static function wp_get_options_connectors_menu_items( &$wp_options_connectors_menu_items ) {
 		return $wp_options_connectors_menu_items ?? array();
 	}
 
@@ -83,7 +77,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 	}
 
 	/** @see wp_options_connectors_render_page() */
-	public static function wp_options_connectors_render_page() {
+	public static function wp_options_connectors_render_page( &$hook_suffix, &$wp_options_connectors_menu_items, &$wp_options_connectors_routes ) {
 		// Load build constants
 		$build_constants = require __DIR__ . '/../../constants.php';
 
@@ -115,8 +109,8 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 		WP_Build_Pages_Options_Connectors_Page_Functions::wp_options_connectors_preload_data();
 
 		// Get all registered routes and menu items
-		$menu_items = WP_Build_Pages_Options_Connectors_Page_Functions::wp_get_options_connectors_menu_items();
-		$routes = WP_Build_Pages_Options_Connectors_Page_Functions::wp_get_options_connectors_routes();
+		$menu_items = WP_Build_Pages_Options_Connectors_Page_Functions::wp_get_options_connectors_menu_items( $wp_options_connectors_menu_items );
+		$routes = WP_Build_Pages_Options_Connectors_Page_Functions::wp_get_options_connectors_routes( $wp_options_connectors_routes );
 
 		// Get boot module asset file for dependencies. Plugins that build their own
 		// boot module use it; everyone else falls back to the copy bundled with Core.
@@ -232,7 +226,6 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 			#wpadminbar { display: none; }
 		</style>
 	<?php
-		global $hook_suffix;
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 		$hook_suffix = 'options-connectors';
 
@@ -292,9 +285,9 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 	}
 
 	/** @see wp_options_connectors_intercept_render() */
-	public static function wp_options_connectors_intercept_render() {
+	public static function wp_options_connectors_intercept_render( &$request_get, &$hook_suffix, &$wp_options_connectors_menu_items, &$wp_options_connectors_routes ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['page'] ) && 'options-connectors' === $_GET['page'] ) {
+		if ( isset( $request_get['page'] ) && 'options-connectors' === $request_get['page'] ) {
 			// The page renders outside the menu page callback flow, so it must
 			// enforce authentication and capability checks itself. Without this,
 			// any admin entry point firing `admin_init` (such as admin-post.php,
@@ -311,7 +304,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 				);
 			}
 
-			WP_Build_Pages_Options_Connectors_Page_Functions::wp_options_connectors_render_page();
+			WP_Build_Pages_Options_Connectors_Page_Functions::wp_options_connectors_render_page( $hook_suffix, $wp_options_connectors_menu_items, $wp_options_connectors_routes );
 			exit;
 		}
 	}

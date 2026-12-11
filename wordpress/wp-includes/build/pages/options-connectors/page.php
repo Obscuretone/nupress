@@ -20,7 +20,9 @@ $wp_options_connectors_menu_items = array();
  * @param string|null $route_module   Script module ID for route lifecycle hooks.
  */
 function wp_register_options_connectors_route( $path, $content_module = null, $route_module = null ) {
-	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_register_options_connectors_route( $path, $content_module, $route_module );
+	global $wp_options_connectors_routes;
+
+	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_register_options_connectors_route( $wp_options_connectors_routes, $path, $content_module, $route_module );
 }
 
 /**
@@ -33,7 +35,9 @@ function wp_register_options_connectors_route( $path, $content_module = null, $r
  * @param string $parent_type Optional. Parent type: 'drilldown' or 'dropdown'.
  */
 function wp_register_options_connectors_menu_item( $id, $label, $to, $parent_id = '', $parent_type = '' ) {
-	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_register_options_connectors_menu_item( $id, $label, $to, $parent_id, $parent_type );
+	global $wp_options_connectors_menu_items;
+
+	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_register_options_connectors_menu_item( $wp_options_connectors_menu_items, $id, $label, $to, $parent_id, $parent_type );
 }
 
 /**
@@ -42,7 +46,9 @@ function wp_register_options_connectors_menu_item( $id, $label, $to, $parent_id 
  * @return array Array of route objects.
  */
 function wp_get_options_connectors_routes() {
-	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_get_options_connectors_routes();
+	global $wp_options_connectors_routes;
+
+	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_get_options_connectors_routes( $wp_options_connectors_routes );
 }
 
 /**
@@ -51,7 +57,9 @@ function wp_get_options_connectors_routes() {
  * @return array Array of menu item objects.
  */
 function wp_get_options_connectors_menu_items() {
-	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_get_options_connectors_menu_items();
+	global $wp_options_connectors_menu_items;
+
+	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_get_options_connectors_menu_items( $wp_options_connectors_menu_items );
 }
 
 /**
@@ -67,7 +75,9 @@ function wp_options_connectors_preload_data() {
  * Call this function from add_menu_page or add_submenu_page.
  */
 function wp_options_connectors_render_page() {
-	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_options_connectors_render_page();
+	global $hook_suffix, $wp_options_connectors_menu_items, $wp_options_connectors_routes;
+
+	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_options_connectors_render_page( $hook_suffix, $wp_options_connectors_menu_items, $wp_options_connectors_routes );
 }
 
 /**
@@ -75,7 +85,9 @@ function wp_options_connectors_render_page() {
  * This bypasses the default WordPress admin template.
  */
 function wp_options_connectors_intercept_render() {
-	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_options_connectors_intercept_render();
+	global $hook_suffix, $wp_options_connectors_menu_items, $wp_options_connectors_routes;
+
+	return WP_Build_Pages_Options_Connectors_Page_Functions::wp_options_connectors_intercept_render( $_GET, $hook_suffix, $wp_options_connectors_menu_items, $wp_options_connectors_routes );
 }
 
 // Hook the interceptor to admin_init
