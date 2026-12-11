@@ -1464,4 +1464,26 @@ class WP_Block_Template_Utils_Functions {
 
 		return $changes;
 	}
+
+	/** @see _filter_block_template_part_area() */
+	public static function _filter_block_template_part_area( $type ) {
+		$allowed_areas = array_map(
+			static function ( $item ) {
+				return $item['area'];
+			},
+			get_allowed_block_template_part_areas()
+		);
+		if ( in_array( $type, $allowed_areas, true ) ) {
+			return $type;
+		}
+
+		$warning_message = sprintf(
+			/* translators: %1$s: Template area type, %2$s: the uncategorized template area value. */
+			__( '"%1$s" is not a supported wp_template_part area value and has been added as "%2$s".' ),
+			$type,
+			WP_TEMPLATE_PART_AREA_UNCATEGORIZED
+		);
+		wp_trigger_error( '_filter_block_template_part_area', $warning_message );
+		return WP_TEMPLATE_PART_AREA_UNCATEGORIZED;
+	}
 }
