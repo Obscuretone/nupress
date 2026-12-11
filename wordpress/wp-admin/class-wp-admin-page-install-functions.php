@@ -32,20 +32,18 @@ class WP_Admin_Page_Install_Functions {
 	}
 
 	/** @see display_setup_form() */
-	public static function display_setup_form( $error = null ) {
-		global $wpdb;
-
+	public static function display_setup_form( &$wpdb, &$wp_request_post, &$request_parameters, $error = null ) {
 		$user_table = ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->users ) ) ) !== null );
 
 		// Ensure that sites appear in search engines by default.
 		$blog_public = 1;
-		if ( isset( $_POST['weblog_title'] ) ) {
-			$blog_public = isset( $_POST['blog_public'] ) ? (int) $_POST['blog_public'] : $blog_public;
+		if ( isset( $wp_request_post['weblog_title'] ) ) {
+			$blog_public = isset( $wp_request_post['blog_public'] ) ? (int) $wp_request_post['blog_public'] : $blog_public;
 		}
 
-		$weblog_title = isset( $_POST['weblog_title'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['weblog_title'] ) ) : '';
-		$user_name    = isset( $_POST['user_name'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['user_name'] ) ) : '';
-		$admin_email  = isset( $_POST['admin_email'] ) ? trim( WP_Formatting_Functions::wp_unslash( $_POST['admin_email'] ) ) : '';
+		$weblog_title = isset( $wp_request_post['weblog_title'] ) ? trim( WP_Formatting_Functions::wp_unslash( $wp_request_post['weblog_title'] ) ) : '';
+		$user_name    = isset( $wp_request_post['user_name'] ) ? trim( WP_Formatting_Functions::wp_unslash( $wp_request_post['user_name'] ) ) : '';
+		$admin_email  = isset( $wp_request_post['admin_email'] ) ? trim( WP_Formatting_Functions::wp_unslash( $wp_request_post['admin_email'] ) ) : '';
 
 		if ( ! is_null( $error ) ) {
 			?>
@@ -82,12 +80,12 @@ class WP_Admin_Page_Install_Functions {
 			</th>
 			<td>
 				<div class="wp-pwd">
-					<?php $initial_password = isset( $_POST['admin_password'] ) ? stripslashes( $_POST['admin_password'] ) : wp_generate_password( 18 ); ?>
+					<?php $initial_password = isset( $wp_request_post['admin_password'] ) ? stripslashes( $wp_request_post['admin_password'] ) : wp_generate_password( 18 ); ?>
 					<div class="password-input-wrapper">
 						<input type="password" name="admin_password" id="pass1" class="regular-text" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="<?php echo WP_Formatting_Functions::esc_attr( $initial_password ); ?>" aria-describedby="pass-strength-result admin-password-desc" />
 						<div id="pass-strength-result" aria-live="polite"></div>
 					</div>
-					<button type="button" class="button wp-hide-pw user-new-password-toggle hide-if-no-js" data-start-masked="<?php echo (int) isset( $_POST['admin_password'] ); ?>" data-toggle="0" aria-label="<?php esc_attr_e( 'Hide password' ); ?>">
+					<button type="button" class="button wp-hide-pw user-new-password-toggle hide-if-no-js" data-start-masked="<?php echo (int) isset( $wp_request_post['admin_password'] ); ?>" data-toggle="0" aria-label="<?php esc_attr_e( 'Hide password' ); ?>">
 						<span class="dashicons dashicons-hidden"></span>
 						<span class="text"><?php _e( 'Hide' ); ?></span>
 					</button>
@@ -158,7 +156,7 @@ class WP_Admin_Page_Install_Functions {
 		</tr>
 	</table>
 	<p class="step"><?php WP_Admin_Template_Functions::submit_button( __( 'Install WordPress' ), 'large', 'Submit', false, array( 'id' => 'submit' ) ); ?></p>
-	<input type="hidden" name="language" value="<?php echo isset( $_REQUEST['language'] ) ? WP_Formatting_Functions::esc_attr( $_REQUEST['language'] ) : ''; ?>" />
+	<input type="hidden" name="language" value="<?php echo isset( $request_parameters['language'] ) ? WP_Formatting_Functions::esc_attr( $request_parameters['language'] ) : ''; ?>" />
 </form>
 	<?php
 	}

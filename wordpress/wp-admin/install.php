@@ -68,7 +68,9 @@ function display_header( $body_classes = '' ) {
  * @param string|null $error Error message to display, if any.
  */
 function display_setup_form( $error = null ) {
-	return WP_Admin_Page_Install_Functions::display_setup_form( $error );
+	global $wpdb;
+
+	return WP_Admin_Page_Install_Functions::display_setup_form( $wpdb, $_POST, $_REQUEST, $error );
 } // End display_setup_form().
 
 // Let's check to make sure WP isn't already installed.
@@ -248,7 +250,7 @@ switch ( $step ) {
 <p><?php _e( 'Please provide the following information. Do not worry, you can always change these settings later.' ); ?></p>
 
 		<?php
-		WP_Admin_Page_Install_Functions::display_setup_form();
+		\display_setup_form();
 		break;
 	case 2:
 		if ( ! empty( $language ) && WP_L10n_Functions::load_default_textdomain( $language ) ) {
@@ -277,22 +279,22 @@ switch ( $step ) {
 		$error = false;
 		if ( empty( $user_name ) ) {
 			// TODO: Poka-yoke.
-			WP_Admin_Page_Install_Functions::display_setup_form( __( 'Please provide a valid username.' ) );
+			\display_setup_form( __( 'Please provide a valid username.' ) );
 			$error = true;
 		} elseif ( WP_Formatting_Functions::sanitize_user( $user_name, true ) !== $user_name ) {
-			WP_Admin_Page_Install_Functions::display_setup_form( __( 'The username you provided has invalid characters.' ) );
+			\display_setup_form( __( 'The username you provided has invalid characters.' ) );
 			$error = true;
 		} elseif ( $admin_password !== $admin_password_check ) {
 			// TODO: Poka-yoke.
-			WP_Admin_Page_Install_Functions::display_setup_form( __( 'Your passwords do not match. Please try again.' ) );
+			\display_setup_form( __( 'Your passwords do not match. Please try again.' ) );
 			$error = true;
 		} elseif ( empty( $admin_email ) ) {
 			// TODO: Poka-yoke.
-			WP_Admin_Page_Install_Functions::display_setup_form( __( 'You must provide an email address.' ) );
+			\display_setup_form( __( 'You must provide an email address.' ) );
 			$error = true;
 		} elseif ( ! WP_Formatting_Functions::is_email( $admin_email ) ) {
 			// TODO: Poka-yoke.
-			WP_Admin_Page_Install_Functions::display_setup_form( __( 'Sorry, that is not a valid email address. Email addresses look like <code>username@example.com</code>.' ) );
+			\display_setup_form( __( 'Sorry, that is not a valid email address. Email addresses look like <code>username@example.com</code>.' ) );
 			$error = true;
 		}
 
