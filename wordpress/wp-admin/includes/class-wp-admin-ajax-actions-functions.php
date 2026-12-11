@@ -5023,7 +5023,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
-		$install_status = WP_Admin_Plugin_Install_Functions::install_plugin_install_status( $api );
+		$install_status = \install_plugin_install_status( $api );
 		$pagenow        = isset( $_POST['pagenow'] ) ? WP_Formatting_Functions::sanitize_key( $_POST['pagenow'] ) : '';
 
 		// If installation request is coming from import page, do not return network activation link.

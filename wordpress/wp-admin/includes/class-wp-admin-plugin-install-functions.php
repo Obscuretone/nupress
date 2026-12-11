@@ -26,7 +26,7 @@ class WP_Admin_Plugin_Install_Functions {
 	}
 
 	/** @see install_plugin_install_status() */
-	public static function install_plugin_install_status( $api, $loop = false ) {
+	public static function install_plugin_install_status( &$request_get, $api, $loop = false ) {
 		// This function is called recursively, $loop prevents further loops.
 		if ( is_array( $api ) ) {
 			$api = (object) $api;
@@ -83,7 +83,7 @@ class WP_Admin_Plugin_Install_Functions {
 						if ( ! $loop ) {
 							WP_Option_Functions::delete_site_transient( 'update_plugins' );
 							WP_Update_Functions::wp_update_plugins();
-							return WP_Admin_Plugin_Install_Functions::install_plugin_install_status( $api, true );
+							return WP_Admin_Plugin_Install_Functions::install_plugin_install_status( $request_get, $api, true );
 						}
 					}
 				}
@@ -94,8 +94,8 @@ class WP_Admin_Plugin_Install_Functions {
 				}
 			}
 		}
-		if ( isset( $_GET['from'] ) ) {
-			$url .= '&amp;from=' . urlencode( WP_Formatting_Functions::wp_unslash( $_GET['from'] ) );
+		if ( isset( $request_get['from'] ) ) {
+			$url .= '&amp;from=' . urlencode( WP_Formatting_Functions::wp_unslash( $request_get['from'] ) );
 		}
 
 		$file = $update_file;
@@ -106,7 +106,7 @@ class WP_Admin_Plugin_Install_Functions {
 	public static function wp_get_plugin_action_button( $name, $data, $compatible_php, $compatible_wp ) {
 		$button           = '';
 		$data             = (object) $data;
-		$status           = WP_Admin_Plugin_Install_Functions::install_plugin_install_status( $data );
+		$status           = \install_plugin_install_status( $data );
 		$requires_plugins = $data->requires_plugins ?? array();
 
 		// Determine the status of plugin dependencies.
@@ -361,7 +361,7 @@ class WP_Admin_Plugin_Install_Functions {
 
 	/** @see install_dashboard() */
 	public static function install_dashboard() {
-		WP_Admin_Plugin_Install_Functions::display_plugins_table();
+		\display_plugins_table();
 		?>
 
 	<div class="plugins-popular-tags-wrapper">
@@ -402,9 +402,9 @@ class WP_Admin_Plugin_Install_Functions {
 	}
 
 	/** @see install_search_form() */
-	public static function install_search_form( $deprecated = true ) {
-		$type = isset( $_REQUEST['type'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['type'] ) : 'term';
-		$term = isset( $_REQUEST['s'] ) ? urldecode( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
+	public static function install_search_form( &$request_parameters, $deprecated = true ) {
+		$type = isset( $request_parameters['type'] ) ? WP_Formatting_Functions::wp_unslash( $request_parameters['type'] ) : 'term';
+		$term = isset( $request_parameters['s'] ) ? urldecode( WP_Formatting_Functions::wp_unslash( $request_parameters['s'] ) ) : '';
 		?>
 	<form class="search-form search-plugins" method="get">
 		<input type="hidden" name="tab" value="search" />
@@ -465,9 +465,7 @@ class WP_Admin_Plugin_Install_Functions {
 	}
 
 	/** @see display_plugins_table() */
-	public static function display_plugins_table() {
-		global $wp_list_table;
-
+	public static function display_plugins_table( &$wp_list_table, &$request_get ) {
 		switch ( WP_Plugin_Functions::current_filter() ) {
 			case 'install_plugins_beta':
 				printf(
@@ -483,7 +481,7 @@ class WP_Admin_Plugin_Install_Functions {
 				echo '<p>' . __( 'These suggestions are based on the plugins you and other users have installed.' ) . '</p>';
 				break;
 			case 'install_plugins_favorites':
-				if ( empty( $_GET['user'] ) && ! WP_User_Functions::get_user_option( 'wporg_favorites' ) ) {
+				if ( empty( $request_get['user'] ) && ! WP_User_Functions::get_user_option( 'wporg_favorites' ) ) {
 					return;
 				}
 				break;
@@ -496,17 +494,15 @@ class WP_Admin_Plugin_Install_Functions {
 	}
 
 	/** @see install_plugin_information() */
-	public static function install_plugin_information() {
-		global $tab;
-
-		if ( empty( $_REQUEST['plugin'] ) ) {
+	public static function install_plugin_information( &$tab, &$request_parameters ) {
+		if ( empty( $request_parameters['plugin'] ) ) {
 			return;
 		}
 
 		$api = WP_Admin_Plugin_Install_Functions::plugins_api(
 			'plugin_information',
 			array(
-				'slug' => WP_Formatting_Functions::wp_unslash( $_REQUEST['plugin'] ),
+				'slug' => WP_Formatting_Functions::wp_unslash( $request_parameters['plugin'] ),
 			)
 		);
 
@@ -571,7 +567,7 @@ class WP_Admin_Plugin_Install_Functions {
 		$_tab = WP_Formatting_Functions::esc_attr( $tab );
 
 		// Default to the Description tab, Do not translate, API returns English.
-		$section = isset( $_REQUEST['section'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['section'] ) : 'description';
+		$section = isset( $request_parameters['section'] ) ? WP_Formatting_Functions::wp_unslash( $request_parameters['section'] ) : 'description';
 		if ( empty( $section ) || ! isset( $api->sections[ $section ] ) ) {
 			$section = array_key_first( (array) $api->sections );
 		}
@@ -1005,7 +1001,7 @@ class WP_Admin_Plugin_Install_Functions {
 		 * @phpstan-param true $deprecated
 		 */
 		function install_search_form( $deprecated = true ) {
-			return WP_Admin_Plugin_Install_Functions::install_search_form( $deprecated );
+			return WP_Admin_Plugin_Install_Functions::install_search_form( $_REQUEST, $deprecated );
 		}
 
 		/**
@@ -1034,7 +1030,9 @@ class WP_Admin_Plugin_Install_Functions {
 		 * @global WP_List_Table $wp_list_table
 		 */
 		function display_plugins_table() {
-			return WP_Admin_Plugin_Install_Functions::display_plugins_table();
+			global $wp_list_table;
+
+			return WP_Admin_Plugin_Install_Functions::display_plugins_table( $wp_list_table, $_GET );
 		}
 
 		/**
@@ -1054,7 +1052,7 @@ class WP_Admin_Plugin_Install_Functions {
 		 * }
 		 */
 		function install_plugin_install_status( $api, $loop = false ) {
-			return WP_Admin_Plugin_Install_Functions::install_plugin_install_status( $api, $loop );
+			return WP_Admin_Plugin_Install_Functions::install_plugin_install_status( $_GET, $api, $loop );
 		}
 
 		/**
@@ -1065,7 +1063,9 @@ class WP_Admin_Plugin_Install_Functions {
 		 * @global string $tab
 		 */
 		function install_plugin_information() {
-			return WP_Admin_Plugin_Install_Functions::install_plugin_information();
+			global $tab;
+
+			return WP_Admin_Plugin_Install_Functions::install_plugin_information( $tab, $_REQUEST );
 		}
 
 		/**

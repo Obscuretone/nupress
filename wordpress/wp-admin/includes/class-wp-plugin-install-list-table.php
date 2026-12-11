@@ -418,7 +418,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 
 		<?php
 		if ( 'favorites' !== $tab ) {
-			WP_Admin_Plugin_Install_Functions::install_search_form();
+			\install_search_form();
 		}
 		?>
 </div>
