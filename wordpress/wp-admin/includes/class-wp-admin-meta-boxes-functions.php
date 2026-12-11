@@ -7,9 +7,7 @@
 
 class WP_Admin_Meta_Boxes_Functions {
 	/** @see post_submit_meta_box() */
-	public static function post_submit_meta_box( $post, $args = array() ) {
-		global $action;
-
+	public static function post_submit_meta_box( &$action, $post, $args = array() ) {
 		$post_id          = (int) $post->ID;
 		$post_type        = $post->post_type;
 		$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
@@ -823,9 +821,7 @@ class WP_Admin_Meta_Boxes_Functions {
 	}
 
 	/** @see post_author_meta_box() */
-	public static function post_author_meta_box( $post ) {
-		global $user_ID;
-
+	public static function post_author_meta_box( &$user_ID, $post ) {
 		$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
 		?>
 <label class="screen-reader-text" for="post_author_override">
@@ -939,7 +935,7 @@ class WP_Admin_Meta_Boxes_Functions {
 	}
 
 	/** @see link_submit_meta_box() */
-	public static function link_submit_meta_box( $link ) {
+	public static function link_submit_meta_box( &$request_get, $link ) {
 		?>
 <div class="submitbox" id="submitlink">
 
@@ -973,7 +969,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		?>
 <div id="delete-action">
 	<?php
-		if ( ! empty( $_GET['action'] ) && 'edit' === $_GET['action'] && WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
+		if ( ! empty( $request_get['action'] ) && 'edit' === $request_get['action'] && WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
 			printf(
 				'<a class="submitdelete deletion" href="%s" onclick="return confirm( \'%s\' );">%s</a>',
 				WP_Functions_Functions::wp_nonce_url( "link.php?action=delete&amp;link_id=$link->link_id", 'delete-bookmark_' . $link->link_id ),
@@ -1073,9 +1069,7 @@ class WP_Admin_Meta_Boxes_Functions {
 	}
 
 	/** @see xfn_check() */
-	public static function xfn_check( $xfn_relationship, $xfn_value = '', $deprecated = '' ) {
-		global $link;
-
+	public static function xfn_check( &$link, $xfn_relationship, $xfn_value = '', $deprecated = '' ) {
 		if ( ! empty( $deprecated ) ) {
 			WP_Functions_Functions::_deprecated_argument( 'xfn_check', '2.5.0' ); // Never implemented.
 		}
@@ -1131,7 +1125,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $identity_group_title; ?></span></legend>
 			<label for="me">
-			<input type="checkbox" name="identity" value="me" id="me" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'identity', 'me' ); ?> />
+			<input type="checkbox" name="identity" value="me" id="me" <?php \xfn_check( 'identity', 'me' ); ?> />
 			<?php _e( 'another web address of mine' ); ?></label>
 		</fieldset></td>
 	</tr>
@@ -1141,16 +1135,16 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $friendship_group_title; ?></span></legend>
 			<label for="contact">
-			<input class="valinp" type="radio" name="friendship" value="contact" id="contact" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'friendship', 'contact' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'contact' ); ?>
+			<input class="valinp" type="radio" name="friendship" value="contact" id="contact" <?php \xfn_check( 'friendship', 'contact' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'contact' ); ?>
 			</label>
 			<label for="acquaintance">
-			<input class="valinp" type="radio" name="friendship" value="acquaintance" id="acquaintance" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'friendship', 'acquaintance' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'acquaintance' ); ?>
+			<input class="valinp" type="radio" name="friendship" value="acquaintance" id="acquaintance" <?php \xfn_check( 'friendship', 'acquaintance' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'acquaintance' ); ?>
 			</label>
 			<label for="friend">
-			<input class="valinp" type="radio" name="friendship" value="friend" id="friend" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'friendship', 'friend' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'friend' ); ?>
+			<input class="valinp" type="radio" name="friendship" value="friend" id="friend" <?php \xfn_check( 'friendship', 'friend' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'friend' ); ?>
 			</label>
 			<label for="friendship">
-			<input name="friendship" type="radio" class="valinp" value="" id="friendship" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'friendship' ); ?> />&nbsp;<?php /* translators: xfn (friendship relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
+			<input name="friendship" type="radio" class="valinp" value="" id="friendship" <?php \xfn_check( 'friendship' ); ?> />&nbsp;<?php /* translators: xfn (friendship relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1160,7 +1154,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $physical_group_title; ?></span></legend>
 			<label for="met">
-			<input class="valinp" type="checkbox" name="physical" value="met" id="met" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'physical', 'met' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'met' ); ?>
+			<input class="valinp" type="checkbox" name="physical" value="met" id="met" <?php \xfn_check( 'physical', 'met' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'met' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1170,10 +1164,10 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $professional_group_title; ?></span></legend>
 			<label for="co-worker">
-			<input class="valinp" type="checkbox" name="professional" value="co-worker" id="co-worker" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'professional', 'co-worker' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'co-worker' ); ?>
+			<input class="valinp" type="checkbox" name="professional" value="co-worker" id="co-worker" <?php \xfn_check( 'professional', 'co-worker' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'co-worker' ); ?>
 			</label>
 			<label for="colleague">
-			<input class="valinp" type="checkbox" name="professional" value="colleague" id="colleague" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'professional', 'colleague' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'colleague' ); ?>
+			<input class="valinp" type="checkbox" name="professional" value="colleague" id="colleague" <?php \xfn_check( 'professional', 'colleague' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'colleague' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1183,13 +1177,13 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $geographical_group_title; ?></span></legend>
 			<label for="co-resident">
-			<input class="valinp" type="radio" name="geographical" value="co-resident" id="co-resident" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'geographical', 'co-resident' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'co-resident' ); ?>
+			<input class="valinp" type="radio" name="geographical" value="co-resident" id="co-resident" <?php \xfn_check( 'geographical', 'co-resident' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'co-resident' ); ?>
 			</label>
 			<label for="neighbor">
-			<input class="valinp" type="radio" name="geographical" value="neighbor" id="neighbor" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'geographical', 'neighbor' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'neighbor' ); ?>
+			<input class="valinp" type="radio" name="geographical" value="neighbor" id="neighbor" <?php \xfn_check( 'geographical', 'neighbor' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'neighbor' ); ?>
 			</label>
 			<label for="geographical">
-			<input class="valinp" type="radio" name="geographical" value="" id="geographical" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'geographical' ); ?> />&nbsp;<?php /* translators: xfn (geographical relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
+			<input class="valinp" type="radio" name="geographical" value="" id="geographical" <?php \xfn_check( 'geographical' ); ?> />&nbsp;<?php /* translators: xfn (geographical relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1199,22 +1193,22 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $family_group_title; ?></span></legend>
 			<label for="child">
-			<input class="valinp" type="radio" name="family" value="child" id="child" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'child' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'child' ); ?>
+			<input class="valinp" type="radio" name="family" value="child" id="child" <?php \xfn_check( 'family', 'child' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'child' ); ?>
 			</label>
 			<label for="kin">
-			<input class="valinp" type="radio" name="family" value="kin" id="kin" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'kin' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'kin' ); ?>
+			<input class="valinp" type="radio" name="family" value="kin" id="kin" <?php \xfn_check( 'family', 'kin' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'kin' ); ?>
 			</label>
 			<label for="parent">
-			<input class="valinp" type="radio" name="family" value="parent" id="parent" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'parent' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'parent' ); ?>
+			<input class="valinp" type="radio" name="family" value="parent" id="parent" <?php \xfn_check( 'family', 'parent' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'parent' ); ?>
 			</label>
 			<label for="sibling">
-			<input class="valinp" type="radio" name="family" value="sibling" id="sibling" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'sibling' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'sibling' ); ?>
+			<input class="valinp" type="radio" name="family" value="sibling" id="sibling" <?php \xfn_check( 'family', 'sibling' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'sibling' ); ?>
 			</label>
 			<label for="spouse">
-			<input class="valinp" type="radio" name="family" value="spouse" id="spouse" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family', 'spouse' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'spouse' ); ?>
+			<input class="valinp" type="radio" name="family" value="spouse" id="spouse" <?php \xfn_check( 'family', 'spouse' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'spouse' ); ?>
 			</label>
 			<label for="family">
-			<input class="valinp" type="radio" name="family" value="" id="family" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'family' ); ?> />&nbsp;<?php /* translators: xfn (family relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
+			<input class="valinp" type="radio" name="family" value="" id="family" <?php \xfn_check( 'family' ); ?> />&nbsp;<?php /* translators: xfn (family relation): http://gmpg.org/xfn/ */ _ex( 'none', 'Type of relation' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1224,16 +1218,16 @@ class WP_Admin_Meta_Boxes_Functions {
 		<td><fieldset>
 			<legend class="screen-reader-text"><span><?php echo $romantic_group_title; ?></span></legend>
 			<label for="muse">
-			<input class="valinp" type="checkbox" name="romantic" value="muse" id="muse" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'romantic', 'muse' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'muse' ); ?>
+			<input class="valinp" type="checkbox" name="romantic" value="muse" id="muse" <?php \xfn_check( 'romantic', 'muse' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'muse' ); ?>
 			</label>
 			<label for="crush">
-			<input class="valinp" type="checkbox" name="romantic" value="crush" id="crush" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'romantic', 'crush' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'crush' ); ?>
+			<input class="valinp" type="checkbox" name="romantic" value="crush" id="crush" <?php \xfn_check( 'romantic', 'crush' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'crush' ); ?>
 			</label>
 			<label for="date">
-			<input class="valinp" type="checkbox" name="romantic" value="date" id="date" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'romantic', 'date' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'date' ); ?>
+			<input class="valinp" type="checkbox" name="romantic" value="date" id="date" <?php \xfn_check( 'romantic', 'date' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'date' ); ?>
 			</label>
 			<label for="romantic">
-			<input class="valinp" type="checkbox" name="romantic" value="sweetheart" id="romantic" <?php WP_Admin_Meta_Boxes_Functions::xfn_check( 'romantic', 'sweetheart' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'sweetheart' ); ?>
+			<input class="valinp" type="checkbox" name="romantic" value="sweetheart" id="romantic" <?php \xfn_check( 'romantic', 'sweetheart' ); ?> />&nbsp;<?php /* translators: xfn: https://gmpg.org/xfn/ */ _e( 'sweetheart' ); ?>
 			</label>
 		</fieldset></td>
 	</tr>
@@ -1545,7 +1539,9 @@ class WP_Admin_Meta_Boxes_Functions {
 		 * }
 		 */
 		function post_submit_meta_box( $post, $args = array() ) {
-			return WP_Admin_Meta_Boxes_Functions::post_submit_meta_box( $post, $args );
+			global $action;
+
+			return WP_Admin_Meta_Boxes_Functions::post_submit_meta_box( $action, $post, $args );
 		}
 
 		/**
@@ -1716,7 +1712,9 @@ class WP_Admin_Meta_Boxes_Functions {
 		 * @param WP_Post $post Current post object.
 		 */
 		function post_author_meta_box( $post ) {
-			return WP_Admin_Meta_Boxes_Functions::post_author_meta_box( $post );
+			global $user_ID;
+
+			return WP_Admin_Meta_Boxes_Functions::post_author_meta_box( $user_ID, $post );
 		}
 
 		/**
@@ -1749,7 +1747,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		 * @param object $link Current link object.
 		 */
 		function link_submit_meta_box( $link ) {
-			return WP_Admin_Meta_Boxes_Functions::link_submit_meta_box( $link );
+			return WP_Admin_Meta_Boxes_Functions::link_submit_meta_box( $_GET, $link );
 		}
 
 		/**
@@ -1792,7 +1790,9 @@ class WP_Admin_Meta_Boxes_Functions {
 		 * @phpstan-param '' $deprecated
 		 */
 		function xfn_check( $xfn_relationship, $xfn_value = '', $deprecated = '' ) {
-			return WP_Admin_Meta_Boxes_Functions::xfn_check( $xfn_relationship, $xfn_value, $deprecated );
+			global $link;
+
+			return WP_Admin_Meta_Boxes_Functions::xfn_check( $link, $xfn_relationship, $xfn_value, $deprecated );
 		}
 
 		/**
