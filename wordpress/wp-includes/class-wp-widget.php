@@ -19,6 +19,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Widget {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'wp_customize', 'wp_registered_widgets' ) );
+	}
+
 
 	/**
 	 * Root ID for all widgets of this type.
@@ -161,7 +168,9 @@ class WP_Widget {
 	 * @param array  $control_options Optional. Widget control options. See wp_register_widget_control() for
 	 *                                information on accepted arguments. Default empty array.
 	 */
-	public function __construct( $id_base, $name, $widget_options = array(), $control_options = array() ) {
+	public function __construct( $id_base, $name, $widget_options = array(), $control_options = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		if ( ! empty( $id_base ) ) {
 			$id_base = strtolower( $id_base );
 		} else {
@@ -342,7 +351,7 @@ class WP_Widget {
 	 * @return bool True if within the Customizer preview, false if not.
 	 */
 	public function is_preview() {
-		global $wp_customize;
+		$wp_customize =& ( $this->wp_instance_dependencies()['wp_customize'] )( 'wp_customize' );
 		return ( isset( $wp_customize ) && $wp_customize->is_preview() );
 	}
 
@@ -416,7 +425,7 @@ class WP_Widget {
 	 * @final
 	 */
 	public function update_callback( $deprecated = 1 ) {
-		global $wp_registered_widgets;
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 
 		$all_instances = $this->get_settings();
 
@@ -425,10 +434,10 @@ class WP_Widget {
 			return;
 		}
 
-		if ( isset( $_POST['delete_widget'] ) && $_POST['delete_widget'] ) {
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['delete_widget'] ) && ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['delete_widget'] ) {
 			// Delete the settings for this instance of the widget.
-			if ( isset( $_POST['the-widget-id'] ) ) {
-				$del_id = $_POST['the-widget-id'];
+			if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['the-widget-id'] ) ) {
+				$del_id = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['the-widget-id'];
 			} else {
 				return;
 			}
@@ -441,10 +450,10 @@ class WP_Widget {
 				}
 			}
 		} else {
-			if ( isset( $_POST[ 'widget-' . $this->id_base ] ) && is_array( $_POST[ 'widget-' . $this->id_base ] ) ) {
-				$settings = $_POST[ 'widget-' . $this->id_base ];
-			} elseif ( isset( $_POST['id_base'] ) && $_POST['id_base'] === $this->id_base ) {
-				$num      = $_POST['multi_number'] ? (int) $_POST['multi_number'] : (int) $_POST['widget_number'];
+			if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ 'widget-' . $this->id_base ] ) && is_array( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ 'widget-' . $this->id_base ] ) ) {
+				$settings = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ 'widget-' . $this->id_base ];
+			} elseif ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['id_base'] ) && ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['id_base'] === $this->id_base ) {
+				$num      = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['multi_number'] ? (int) ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['multi_number'] : (int) ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['widget_number'];
 				$settings = array( $num => array() );
 			} else {
 				return;
