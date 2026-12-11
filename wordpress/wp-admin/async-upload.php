@@ -27,7 +27,7 @@ if ( isset( $_REQUEST['action'] ) && 'upload-attachment' === $_REQUEST['action']
 	WP_Functions_Functions::send_nosniff_header();
 	WP_Functions_Functions::nocache_headers();
 
-	WP_Admin_Ajax_Actions_Functions::wp_ajax_upload_attachment();
+	\wp_ajax_upload_attachment();
 	die( '0' );
 }
 
