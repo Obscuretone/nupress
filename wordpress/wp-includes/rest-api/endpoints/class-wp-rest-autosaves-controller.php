@@ -69,7 +69,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 
 		$revisions_controller = $post_type_object->get_revisions_rest_controller();
 		if ( ! $revisions_controller ) {
-			$revisions_controller = new WP_REST_Revisions_Controller( $parent_post_type );
+			$revisions_controller = new WP_REST_Revisions_Controller( $parent_post_type, _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) ) );
 		}
 		$this->revisions_controller = $revisions_controller;
 		$this->rest_base            = 'autosaves';

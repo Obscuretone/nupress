@@ -15,6 +15,13 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Revisions_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@has', '@read', '@set' ) );
+	}
+
 
 	/**
 	 * Parent post type.
@@ -56,7 +63,9 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $parent_post_type Post type of the parent.
 	 */
-	public function __construct( $parent_post_type ) {
+	public function __construct( $parent_post_type, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->parent_post_type = $parent_post_type;
 		$post_type_object       = \get_post_type_object( $parent_post_type );
 		$parent_controller      = $post_type_object->get_rest_controller();
@@ -618,12 +627,12 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		 * post while the response is being prepared (for example on 'the_content')
 		 * cannot change which post the remaining fields are read from.
 		 */
-		$previous_post = isset( $GLOBALS['post'] ) && $GLOBALS['post'] instanceof WP_Post ? $GLOBALS['post'] : null;
+		$previous_post = ( $this->wp_instance_dependencies()['@has'] )( 'post' ) && ( $this->wp_instance_dependencies()['@read'] )( 'post' ) instanceof WP_Post ? ( $this->wp_instance_dependencies()['@read'] )( 'post' ) : null;
 
 		// Restores the more descriptive, specific name for use within this method.
 		$post = $item;
 
-		$GLOBALS['post'] = $post;
+		( $this->wp_instance_dependencies()['@set'] )( 'post', $post );
 
 		\setup_postdata( $post );
 
@@ -766,7 +775,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	private function restore_post_data( ?WP_Post $previous_post ): void {
 		if ( $previous_post ) {
-			$GLOBALS['post'] = $previous_post;
+			( $this->wp_instance_dependencies()['@set'] )( 'post', $previous_post );
 			\setup_postdata( $previous_post );
 			return;
 		}
@@ -786,7 +795,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		 * the symbol table, which detaches those bindings, and a later write through
 		 * one of them would no longer be visible to get_post().
 		 */
-		$GLOBALS['post'] = null;
+		( $this->wp_instance_dependencies()['@set'] )( 'post', null );
 	}
 
 	/**
