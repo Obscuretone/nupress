@@ -212,8 +212,11 @@ class WP_User {
 	 * @return object|false Raw user object.
 	 */
 	public static function get_data_by( $field, $value ) {
-		global $wpdb;
+		return self::get_data_by_with_database( _wp_current_database(), $field, $value );
+	}
 
+	/** @internal Implements get_data_by with the supplied database. */
+	private static function get_data_by_with_database( $wpdb, $field, $value ) {
 		// 'ID' is an alias of 'id'.
 		if ( 'ID' === $field ) {
 			$field = 'id';
