@@ -334,8 +334,7 @@ class WP_Admin_Revision_Functions {
 	}
 
 	/** @see wp_print_revision_templates() */
-	public static function wp_print_revision_templates() {
-		global $post;
+	public static function wp_print_revision_templates( &$post ) {
 	?><script id="tmpl-revisions-frame" type="text/html">
 		<div class="revisions-control-frame"></div>
 		<div class="revisions-diff-frame"></div>
@@ -499,7 +498,9 @@ class WP_Admin_Revision_Functions {
 		 * @global WP_Post $post Global post object.
 		 */
 		function wp_print_revision_templates() {
-			return WP_Admin_Revision_Functions::wp_print_revision_templates();
+			global $post;
+
+			return WP_Admin_Revision_Functions::wp_print_revision_templates( $post );
 		}
 	}
 }

@@ -169,6 +169,6 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	<?php echo $return_to_post; ?>
 </div>
 <?php
-WP_Admin_Revision_Functions::wp_print_revision_templates();
+\wp_print_revision_templates();
 
 require_once ABSPATH . 'wp-admin/admin-footer.php';
