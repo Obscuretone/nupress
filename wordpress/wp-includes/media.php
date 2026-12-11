@@ -4419,9 +4419,9 @@ function wp_image_editor_supports( $args = array() ) {
  *                      False if no editor claims to support the request.
  */
 function _wp_image_editor_choose( $args = array() ) {
-	require_once ABSPATH . WPINC . '/class-wp-image-editor.php';
-	require_once ABSPATH . WPINC . '/class-wp-image-editor-gd.php';
-	require_once ABSPATH . WPINC . '/class-wp-image-editor-imagick.php';
+	class_exists( 'WP_Image_Editor' );
+	class_exists( 'WP_Image_Editor_GD' );
+	class_exists( 'WP_Image_Editor_Imagick' );
 	require_once ABSPATH . WPINC . '/class-avif-info.php';
 	/**
 	 * Filters the list of image editing library classes.

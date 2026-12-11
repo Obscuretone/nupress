@@ -12,10 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( 'WP_Debug_Data' ) ) {
-	require_once ABSPATH . 'wp-admin/includes/class-wp-debug-data.php';
+	class_exists( 'WP_Debug_Data' );
 }
 if ( ! class_exists( 'WP_Site_Health' ) ) {
-	require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
+	class_exists( 'WP_Site_Health' );
 }
 
 $health_check_site_status = WP_Site_Health::get_instance();

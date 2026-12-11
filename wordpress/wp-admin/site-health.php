@@ -52,7 +52,7 @@ wp_enqueue_style( 'site-health' );
 wp_enqueue_script( 'site-health' );
 
 if ( ! class_exists( 'WP_Site_Health' ) ) {
-	require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
+	class_exists( 'WP_Site_Health' );
 }
 
 if ( 'update_https' === $action ) {

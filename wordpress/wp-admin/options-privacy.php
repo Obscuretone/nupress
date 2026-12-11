@@ -91,7 +91,7 @@ if ( ! empty( $action ) ) {
 	} elseif ( 'create-privacy-page' === $action ) {
 
 		if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php';
+			class_exists( 'WP_Privacy_Policy_Content' );
 		}
 
 		$privacy_policy_page_content = WP_Privacy_Policy_Content::get_default_content();

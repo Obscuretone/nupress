@@ -9,9 +9,9 @@
 
 declare( strict_types = 1 );
 
-require_once __DIR__ . '/abilities/class-wp-abilities-content.php';
-require_once __DIR__ . '/abilities/class-wp-abilities-settings.php';
-require_once __DIR__ . '/abilities/class-wp-abilities-users.php';
+class_exists( 'WP_Abilities_Content' );
+class_exists( 'WP_Abilities_Settings' );
+class_exists( 'WP_Abilities_Users' );
 
 /**
  * Registers the core ability categories.

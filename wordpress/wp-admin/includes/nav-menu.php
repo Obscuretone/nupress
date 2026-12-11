@@ -8,10 +8,10 @@
  */
 
 /** Walker_Nav_Menu_Edit class */
-require_once ABSPATH . 'wp-admin/includes/class-walker-nav-menu-edit.php';
+class_exists( 'Walker_Nav_Menu_Edit' );
 
 /** Walker_Nav_Menu_Checklist class */
-require_once ABSPATH . 'wp-admin/includes/class-walker-nav-menu-checklist.php';
+class_exists( 'Walker_Nav_Menu_Checklist' );
 
 /**
  * Prints the appropriate response to a menu quick search.

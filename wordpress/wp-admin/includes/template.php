@@ -9,10 +9,10 @@
  */
 
 /** Walker_Category_Checklist class */
-require_once ABSPATH . 'wp-admin/includes/class-walker-category-checklist.php';
+class_exists( 'Walker_Category_Checklist' );
 
 /** WP_Internal_Pointers class */
-require_once ABSPATH . 'wp-admin/includes/class-wp-internal-pointers.php';
+class_exists( 'WP_Internal_Pointers' );
 
 //
 // Category Checklists.

@@ -14,7 +14,7 @@ if ( ! current_user_can( 'manage_privacy_options' ) ) {
 }
 
 if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
-	require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php';
+	class_exists( 'WP_Privacy_Policy_Content' );
 }
 
 // Used in the HTML title tag.

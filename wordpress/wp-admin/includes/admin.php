@@ -43,7 +43,7 @@ require_once ABSPATH . 'wp-admin/includes/import.php';
 require_once ABSPATH . 'wp-admin/includes/misc.php';
 
 /** WordPress Misc Administration API */
-require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php';
+class_exists( 'WP_Privacy_Policy_Content' );
 
 /** WordPress Options Administration API */
 require_once ABSPATH . 'wp-admin/includes/options.php';
@@ -55,7 +55,7 @@ require_once ABSPATH . 'wp-admin/includes/plugin.php';
 require_once ABSPATH . 'wp-admin/includes/post.php';
 
 /** WordPress Administration Screen API */
-require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+class_exists( 'WP_Screen' );
 require_once ABSPATH . 'wp-admin/includes/screen.php';
 
 /** WordPress Taxonomy Administration API */
@@ -65,8 +65,8 @@ require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
 require_once ABSPATH . 'wp-admin/includes/template.php';
 
 /** WordPress List Table Administration API and base class */
-require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
-require_once ABSPATH . 'wp-admin/includes/class-wp-list-table-compat.php';
+class_exists( 'WP_List_Table' );
+class_exists( '_WP_List_Table_Compat' );
 require_once ABSPATH . 'wp-admin/includes/list-table.php';
 
 /** WordPress Theme Administration API */
@@ -77,7 +77,7 @@ require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
 
 /** WordPress Privacy List Table classes. */
 // Previously in wp-admin/includes/user.php. Need to be loaded for backward compatibility.
-require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-requests-table.php';
+class_exists( 'WP_Privacy_Requests_Table' );
 require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-data-export-requests-list-table.php';
 require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-data-removal-requests-list-table.php';
 
@@ -85,7 +85,7 @@ require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-data-removal-requests
 require_once ABSPATH . 'wp-admin/includes/user.php';
 
 /** WordPress Site Icon API */
-require_once ABSPATH . 'wp-admin/includes/class-wp-site-icon.php';
+class_exists( 'WP_Site_Icon' );
 
 /** WordPress Update Administration API */
 require_once ABSPATH . 'wp-admin/includes/update.php';

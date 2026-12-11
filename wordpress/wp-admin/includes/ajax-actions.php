@@ -314,7 +314,7 @@ function wp_ajax_autocomplete_user() {
  * @since 4.8.0
  */
 function wp_ajax_get_community_events() {
-	require_once ABSPATH . 'wp-admin/includes/class-wp-community-events.php';
+	class_exists( 'WP_Community_Events' );
 
 	check_ajax_referer( 'community_events' );
 
@@ -1928,7 +1928,7 @@ function wp_ajax_wp_link_ajax() {
 	$args['pagenum'] = ! empty( $_POST['page'] ) ? absint( $_POST['page'] ) : 1;
 
 	if ( ! class_exists( '_WP_Editors', false ) ) {
-		require ABSPATH . WPINC . '/class-wp-editor.php';
+		class_exists( '_WP_Editors' );
 	}
 
 	$results = _WP_Editors::wp_link_query( $args );
@@ -4041,7 +4041,7 @@ function wp_ajax_crop_image() {
 
 	switch ( $context ) {
 		case 'site-icon':
-			require_once ABSPATH . 'wp-admin/includes/class-wp-site-icon.php';
+			class_exists( 'WP_Site_Icon' );
 			$wp_site_icon = new WP_Site_Icon();
 
 			// Skip creating a new attachment if the attachment is a Site Icon.
@@ -5393,7 +5393,7 @@ function wp_ajax_health_check_dotorg_communication() {
 	}
 
 	if ( ! class_exists( 'WP_Site_Health' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
+		class_exists( 'WP_Site_Health' );
 	}
 
 	$site_health = WP_Site_Health::get_instance();
@@ -5426,7 +5426,7 @@ function wp_ajax_health_check_background_updates() {
 	}
 
 	if ( ! class_exists( 'WP_Site_Health' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
+		class_exists( 'WP_Site_Health' );
 	}
 
 	$site_health = WP_Site_Health::get_instance();
@@ -5459,7 +5459,7 @@ function wp_ajax_health_check_loopback_requests() {
 	}
 
 	if ( ! class_exists( 'WP_Site_Health' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
+		class_exists( 'WP_Site_Health' );
 	}
 
 	$site_health = WP_Site_Health::get_instance();
@@ -5509,7 +5509,7 @@ function wp_ajax_health_check_get_sizes() {
 	}
 
 	if ( ! class_exists( 'WP_Debug_Data' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-debug-data.php';
+		class_exists( 'WP_Debug_Data' );
 	}
 
 	$sizes_data = WP_Debug_Data::get_sizes();
