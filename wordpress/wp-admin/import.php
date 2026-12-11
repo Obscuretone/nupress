@@ -79,7 +79,7 @@ endif;
 
 <?php
 // Registered (already installed) importers. They're stored in the global $wp_importers.
-$importers = WP_Admin_Import_Functions::get_importers();
+$importers = \get_importers();
 
 // If a popular importer is not registered, create a dummy registration that links to the plugin installer.
 foreach ( $popular_importers as $pop_importer => $pop_data ) {

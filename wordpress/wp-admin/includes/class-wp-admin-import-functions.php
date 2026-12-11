@@ -7,8 +7,7 @@
 
 class WP_Admin_Import_Functions {
 	/** @see get_importers() */
-	public static function get_importers() {
-		global $wp_importers;
+	public static function get_importers( &$wp_importers ) {
 		if ( is_array( $wp_importers ) ) {
 			uasort( $wp_importers, '_usort_by_first_member' );
 		}
@@ -21,8 +20,7 @@ class WP_Admin_Import_Functions {
 	}
 
 	/** @see register_importer() */
-	public static function register_importer( $id, $name, $description, $callback ) {
-		global $wp_importers;
+	public static function register_importer( &$wp_importers, $id, $name, $description, $callback ) {
 		if ( WP_Load_Functions::is_wp_error( $callback ) ) {
 			return $callback;
 		}
@@ -35,8 +33,8 @@ class WP_Admin_Import_Functions {
 	}
 
 	/** @see wp_import_handle_upload() */
-	public static function wp_import_handle_upload() {
-		if ( ! isset( $_FILES['import'] ) ) {
+	public static function wp_import_handle_upload( &$request_files ) {
+		if ( ! isset( $request_files['import'] ) ) {
 			return array(
 				'error' => sprintf(
 					/* translators: 1: php.ini, 2: post_max_size, 3: upload_max_filesize */
@@ -52,8 +50,8 @@ class WP_Admin_Import_Functions {
 			'test_form' => false,
 			'test_type' => false,
 		);
-		$_FILES['import']['name'] .= '.txt';
-		$upload                    = WP_Admin_File_Functions::wp_handle_upload( $_FILES['import'], $overrides );
+		$request_files['import']['name'] .= '.txt';
+		$upload                    = WP_Admin_File_Functions::wp_handle_upload( $request_files['import'], $overrides );
 
 		if ( isset( $upload['error'] ) ) {
 			return $upload;
@@ -197,7 +195,9 @@ class WP_Admin_Import_Functions {
 		 * @return array
 		 */
 		function get_importers() {
-			return WP_Admin_Import_Functions::get_importers();
+			global $wp_importers;
+
+			return WP_Admin_Import_Functions::get_importers( $wp_importers );
 		}
 
 		/**
@@ -230,7 +230,9 @@ class WP_Admin_Import_Functions {
 		 * @return void|WP_Error Void on success. WP_Error when $callback is WP_Error.
 		 */
 		function register_importer( $id, $name, $description, $callback ) {
-			return WP_Admin_Import_Functions::register_importer( $id, $name, $description, $callback );
+			global $wp_importers;
+
+			return WP_Admin_Import_Functions::register_importer( $wp_importers, $id, $name, $description, $callback );
 		}
 
 		/**
@@ -254,7 +256,7 @@ class WP_Admin_Import_Functions {
 		 * @return array Uploaded file's details on success, error message on failure.
 		 */
 		function wp_import_handle_upload() {
-			return WP_Admin_Import_Functions::wp_import_handle_upload();
+			return WP_Admin_Import_Functions::wp_import_handle_upload( $_FILES );
 		}
 
 		/**
