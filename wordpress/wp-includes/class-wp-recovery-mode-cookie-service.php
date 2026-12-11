@@ -14,6 +14,18 @@
 #[AllowDynamicProperties]
 final class WP_Recovery_Mode_Cookie_Service {
 
+	/** @var WP_Request_Environment|null Request data used by the service. */
+	private $request_environment;
+
+	private function get_request_environment(): WP_Request_Environment {
+		return $this->request_environment ??= _wp_request_environment();
+	}
+
+	/** @param WP_Request_Environment|null $request_environment Optional. The request data to use. */
+	public function __construct( ?WP_Request_Environment $request_environment = null ) {
+		$this->request_environment = $request_environment;
+	}
+
 	/**
 	 * Checks whether the recovery mode cookie is set.
 	 *
@@ -22,7 +34,7 @@ final class WP_Recovery_Mode_Cookie_Service {
 	 * @return bool True if the cookie is set, false otherwise.
 	 */
 	public function is_cookie_set() {
-		return ! empty( $_COOKIE[ RECOVERY_MODE_COOKIE ] );
+		return ! empty( $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ] );
 	}
 
 	/**
@@ -76,11 +88,11 @@ final class WP_Recovery_Mode_Cookie_Service {
 	public function validate_cookie( $cookie = '' ) {
 
 		if ( ! $cookie ) {
-			if ( empty( $_COOKIE[ RECOVERY_MODE_COOKIE ] ) ) {
+			if ( empty( $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ] ) ) {
 				return new WP_Error( 'no_cookie', __( 'No cookie present.' ) );
 			}
 
-			$cookie = $_COOKIE[ RECOVERY_MODE_COOKIE ];
+			$cookie = $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ];
 		}
 
 		$parts = $this->parse_cookie( $cookie );
@@ -125,11 +137,11 @@ final class WP_Recovery_Mode_Cookie_Service {
 	 */
 	public function get_session_id_from_cookie( $cookie = '' ) {
 		if ( ! $cookie ) {
-			if ( empty( $_COOKIE[ RECOVERY_MODE_COOKIE ] ) ) {
+			if ( empty( $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ] ) ) {
 				return new WP_Error( 'no_cookie', __( 'No cookie present.' ) );
 			}
 
-			$cookie = $_COOKIE[ RECOVERY_MODE_COOKIE ];
+			$cookie = $this->get_request_environment()->data( 'cookies' )[ RECOVERY_MODE_COOKIE ];
 		}
 
 		$parts = $this->parse_cookie( $cookie );
