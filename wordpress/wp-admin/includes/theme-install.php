@@ -71,7 +71,7 @@ function install_themes_feature_list() {
  * @param bool $type_selector
  */
 function install_theme_search_form( $type_selector = true ) {
-	return WP_Admin_Theme_Install_Functions::install_theme_search_form( $type_selector );
+	return WP_Admin_Theme_Install_Functions::install_theme_search_form( $_REQUEST, $type_selector );
 }
 
 /**
@@ -102,7 +102,9 @@ function install_themes_upload() {
  * @param object $theme
  */
 function display_theme( $theme ) {
-	return WP_Admin_Theme_Install_Functions::display_theme( $theme );
+	global $wp_list_table;
+
+	return WP_Admin_Theme_Install_Functions::display_theme( $wp_list_table, $theme );
 }
 
 /**
@@ -113,7 +115,9 @@ function display_theme( $theme ) {
  * @global WP_Theme_Install_List_Table $wp_list_table
  */
 function display_themes() {
-	return WP_Admin_Theme_Install_Functions::display_themes();
+	global $wp_list_table;
+
+	return WP_Admin_Theme_Install_Functions::display_themes( $wp_list_table );
 }
 
 /**
@@ -126,5 +130,7 @@ function display_themes() {
  * @return never
  */
 function install_theme_information() {
-	return WP_Admin_Theme_Install_Functions::install_theme_information();
+	global $wp_list_table;
+
+	return WP_Admin_Theme_Install_Functions::install_theme_information( $wp_list_table, $_REQUEST );
 }

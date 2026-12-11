@@ -7,9 +7,7 @@
 
 class WP_Admin_Theme_Install_Functions {
 	/** @see display_themes() */
-	public static function display_themes() {
-		global $wp_list_table;
-
+	public static function display_themes( &$wp_list_table ) {
 		if ( ! isset( $wp_list_table ) ) {
 			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
@@ -18,10 +16,8 @@ class WP_Admin_Theme_Install_Functions {
 	}
 
 	/** @see install_theme_information() */
-	public static function install_theme_information() {
-		global $wp_list_table;
-
-		$theme = WP_Admin_Theme_Functions::themes_api( 'theme_information', array( 'slug' => WP_Formatting_Functions::wp_unslash( $_REQUEST['theme'] ) ) );
+	public static function install_theme_information( &$wp_list_table, &$request_parameters ) {
+		$theme = WP_Admin_Theme_Functions::themes_api( 'theme_information', array( 'slug' => WP_Formatting_Functions::wp_unslash( $request_parameters['theme'] ) ) );
 
 		if ( WP_Load_Functions::is_wp_error( $theme ) ) {
 			WP_Functions_Functions::wp_die( $theme );
@@ -60,9 +56,9 @@ class WP_Admin_Theme_Install_Functions {
 	}
 
 	/** @see install_theme_search_form() */
-	public static function install_theme_search_form( $type_selector = true ) {
-		$type = isset( $_REQUEST['type'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['type'] ) : 'term';
-		$term = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) : '';
+	public static function install_theme_search_form( &$request_parameters, $type_selector = true ) {
+		$type = isset( $request_parameters['type'] ) ? WP_Formatting_Functions::wp_unslash( $request_parameters['type'] ) : 'term';
+		$term = isset( $request_parameters['s'] ) ? WP_Formatting_Functions::wp_unslash( $request_parameters['s'] ) : '';
 		if ( ! $type_selector ) {
 			echo '<p class="install-help">' . __( 'Search for themes by keyword.' ) . '</p>';
 		}
@@ -115,7 +111,7 @@ class WP_Admin_Theme_Install_Functions {
 
 	/** @see install_themes_dashboard() */
 	public static function install_themes_dashboard() {
-		WP_Admin_Theme_Install_Functions::install_theme_search_form( false );
+		\install_theme_search_form( false );
 		?>
 <h4><?php _e( 'Feature Filter' ); ?></h4>
 <p class="install-help"><?php _e( 'Find a theme based on specific features.' ); ?></p>
@@ -174,9 +170,8 @@ class WP_Admin_Theme_Install_Functions {
 	}
 
 	/** @see display_theme() */
-	public static function display_theme( $theme ) {
+	public static function display_theme( &$wp_list_table, $theme ) {
 		WP_Functions_Functions::_deprecated_function( 'display_theme', '3.4.0' );
-		global $wp_list_table;
 		if ( ! isset( $wp_list_table ) ) {
 			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
