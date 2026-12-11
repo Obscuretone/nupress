@@ -17,7 +17,9 @@
  * @return string
  */
 function block_core_comment_template_render_comments( $comments, $block ) {
-	return WP_Blocks_Comment_Template_Functions::block_core_comment_template_render_comments( $comments, $block );
+	global $comment_depth;
+
+	return WP_Blocks_Comment_Template_Functions::block_core_comment_template_render_comments( $comment_depth, $comments, $block );
 }
 
 /**

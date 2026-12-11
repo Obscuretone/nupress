@@ -7,8 +7,7 @@
 
 class WP_Blocks_Comment_Template_Functions {
 	/** @see block_core_comment_template_render_comments() */
-	public static function block_core_comment_template_render_comments( $comments, $block ) {
-		global $comment_depth;
+	public static function block_core_comment_template_render_comments( &$comment_depth, $comments, $block ) {
 		$thread_comments       = \get_option( 'thread_comments' );
 		$thread_comments_depth = \get_option( 'thread_comments_depth' );
 
@@ -61,6 +60,7 @@ class WP_Blocks_Comment_Template_Functions {
 				if ( $comment_depth < $thread_comments_depth ) {
 					++$comment_depth;
 					$inner_content  = WP_Blocks_Comment_Template_Functions::block_core_comment_template_render_comments(
+						$comment_depth,
 						$children,
 						$block
 					);
@@ -68,6 +68,7 @@ class WP_Blocks_Comment_Template_Functions {
 					--$comment_depth;
 				} else {
 					$block_content .= WP_Blocks_Comment_Template_Functions::block_core_comment_template_render_comments(
+						$comment_depth,
 						$children,
 						$block
 					);
@@ -114,7 +115,7 @@ class WP_Blocks_Comment_Template_Functions {
 		return sprintf(
 			'<ol %1$s>%2$s</ol>',
 			$wrapper_attributes,
-			WP_Blocks_Comment_Template_Functions::block_core_comment_template_render_comments( $comments, $block )
+			\block_core_comment_template_render_comments( $comments, $block )
 		);
 	}
 
