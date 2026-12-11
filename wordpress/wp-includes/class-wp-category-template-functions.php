@@ -47,9 +47,7 @@ class WP_Category_Template_Functions {
 	}
 
 	/** @see get_the_category_list() */
-	public static function get_the_category_list( $separator = '', $parents = '', $post_id = false ) {
-		global $wp_rewrite;
-
+	public static function get_the_category_list( &$wp_rewrite, $separator = '', $parents = '', $post_id = false ) {
 		if ( ! WP_Taxonomy_Functions::is_object_in_taxonomy( WP_Post_Functions::get_post_type( $post_id ), 'category' ) ) {
 			/** This filter is documented in wp-includes/category-template.php */
 			return apply_filters( 'the_category', '', $separator, $parents );
@@ -150,7 +148,7 @@ class WP_Category_Template_Functions {
 
 	/** @see the_category() */
 	public static function the_category( $separator = '', $parents = '', $post_id = false ) {
-		echo WP_Category_Template_Functions::get_the_category_list( $separator, $parents, $post_id );
+		echo \get_the_category_list( $separator, $parents, $post_id );
 	}
 
 	/** @see category_description() */
@@ -1159,7 +1157,9 @@ class WP_Category_Template_Functions {
 		 * @return string Category list for a post.
 		 */
 		function get_the_category_list( $separator = '', $parents = '', $post_id = false ) {
-			return WP_Category_Template_Functions::get_the_category_list( $separator, $parents, $post_id );
+			global $wp_rewrite;
+
+			return WP_Category_Template_Functions::get_the_category_list( $wp_rewrite, $separator, $parents, $post_id );
 		}
 
 		/**
