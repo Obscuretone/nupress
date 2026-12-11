@@ -15,7 +15,7 @@
  * @return string Returns the login-out link or form.
  */
 function render_block_core_loginout( $attributes ) {
-	return WP_Blocks_Loginout_Functions::render_block_core_loginout( $attributes );
+	return WP_Blocks_Loginout_Functions::render_block_core_loginout( $_SERVER, $attributes );
 }
 
 /**
