@@ -288,7 +288,7 @@ printf(
 	<ul role="tree" aria-labelledby="plugin-files-label">
 	<li role="treeitem" tabindex="-1" aria-expanded="true" aria-level="1" aria-posinset="1" aria-setsize="1">
 		<ul role="group">
-			<?php WP_Admin_Misc_Functions::wp_print_plugin_file_tree( WP_Admin_Misc_Functions::wp_make_plugin_file_tree( $plugin_editable_files ) ); ?>
+			<?php \wp_print_plugin_file_tree( WP_Admin_Misc_Functions::wp_make_plugin_file_tree( $plugin_editable_files ) ); ?>
 		</ul>
 	</li>
 	</ul>

@@ -1312,7 +1312,7 @@ class WP_Admin_Upgrade_Functions {
 			 * Regenerate the .htaccess file to add the `HTTP_AUTHORIZATION` rewrite rule.
 			 * See https://core.trac.wordpress.org/ticket/51723.
 			 */
-			WP_Admin_Misc_Functions::save_mod_rewrite_rules();
+			\save_mod_rewrite_rules();
 		}
 
 		if ( $wp_current_db_version < 49735 ) {

@@ -26,8 +26,8 @@ class WP_Admin_Misc_Functions {
 	}
 
 	/** @see got_url_rewrite() */
-	public static function got_url_rewrite() {
-		$got_url_rewrite = ( WP_Admin_Misc_Functions::got_mod_rewrite() || $GLOBALS['is_nginx'] || $GLOBALS['is_caddy'] || \iis7_supports_permalinks() );
+	public static function got_url_rewrite( &$wp_dependency_is_nginx, &$wp_dependency_is_caddy ) {
+		$got_url_rewrite = ( WP_Admin_Misc_Functions::got_mod_rewrite() || $wp_dependency_is_nginx || $wp_dependency_is_caddy || \iis7_supports_permalinks() );
 
 		/**
 		 * Filters whether URL rewriting is available.
@@ -369,8 +369,8 @@ Any changes to the directives between these markers will be overwritten.'
 	}
 
 	/** @see set_screen_options() */
-	public static function set_screen_options() {
-		if ( ! isset( $_POST['wp_screen_options'] ) || ! is_array( $_POST['wp_screen_options'] ) ) {
+	public static function set_screen_options( &$wp_request_post ) {
+		if ( ! isset( $wp_request_post['wp_screen_options'] ) || ! is_array( $wp_request_post['wp_screen_options'] ) ) {
 			return;
 		}
 
@@ -382,8 +382,8 @@ Any changes to the directives between these markers will be overwritten.'
 			return;
 		}
 
-		$option = $_POST['wp_screen_options']['option'];
-		$value  = $_POST['wp_screen_options']['value'];
+		$option = $wp_request_post['wp_screen_options']['option'];
+		$value  = $wp_request_post['wp_screen_options']['value'];
 
 		if ( WP_Formatting_Functions::sanitize_key( $option ) !== $option ) {
 			return;
@@ -480,8 +480,8 @@ Any changes to the directives between these markers will be overwritten.'
 
 		$url = WP_Functions_Functions::remove_query_arg( array( 'pagenum', 'apage', 'paged' ), \wp_get_referer() );
 
-		if ( isset( $_POST['mode'] ) ) {
-			$url = \add_query_arg( array( 'mode' => $_POST['mode'] ), $url );
+		if ( isset( $wp_request_post['mode'] ) ) {
+			$url = \add_query_arg( array( 'mode' => $wp_request_post['mode'] ), $url );
 		}
 
 		wp_safe_redirect( $url );
@@ -626,9 +626,7 @@ Any changes to the directives between these markers will be overwritten.'
 	}
 
 	/** @see wp_color_scheme_settings() */
-	public static function wp_color_scheme_settings() {
-		global $_wp_admin_css_colors;
-
+	public static function wp_color_scheme_settings( &$_wp_admin_css_colors ) {
 		$color_scheme = \get_user_option( 'admin_color' );
 
 		// It's possible to have a color scheme set that is no longer registered.
@@ -654,7 +652,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 	/** @see wp_color_scheme_menu_icon_styles() */
 	public static function wp_color_scheme_menu_icon_styles() {
-		$styles = WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( \get_user_option( 'admin_color' ) );
+		$styles = \_wp_get_color_scheme_menu_icon_styles( \get_user_option( 'admin_color' ) );
 
 		if ( '' !== $styles ) {
 			WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'admin-menu', $styles );
@@ -662,9 +660,7 @@ Any changes to the directives between these markers will be overwritten.'
 	}
 
 	/** @see _wp_get_color_scheme_menu_icon_styles() */
-	public static function _wp_get_color_scheme_menu_icon_styles( $color_scheme ) {
-		global $_wp_admin_css_colors;
-
+	public static function _wp_get_color_scheme_menu_icon_styles( &$_wp_admin_css_colors, $color_scheme ) {
 		if ( empty( $_wp_admin_css_colors[ $color_scheme ] ) ) {
 			return '';
 		}
@@ -872,9 +868,7 @@ Any changes to the directives between these markers will be overwritten.'
 	}
 
 	/** @see wp_heartbeat_set_suspension() */
-	public static function wp_heartbeat_set_suspension( $settings ) {
-		global $pagenow;
-
+	public static function wp_heartbeat_set_suspension( &$pagenow, $settings ) {
 		if ( 'post.php' === $pagenow || 'post-new.php' === $pagenow ) {
 			$settings['suspension'] = 'disable';
 		}
@@ -1078,9 +1072,7 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_print_theme_file_tree() */
-	public static function wp_print_theme_file_tree( $tree, $level = 2, $size = 1, $index = 1 ) {
-		global $relative_file, $stylesheet;
-
+	public static function wp_print_theme_file_tree( &$relative_file, &$stylesheet, $tree, $level = 2, $size = 1, $index = 1 ) {
 		if ( is_array( $tree ) ) {
 			$index = 0;
 			$size  = count( $tree );
@@ -1089,7 +1081,7 @@ All at ###SITENAME###
 				++$index;
 
 				if ( ! is_array( $theme_file ) ) {
-					WP_Admin_Misc_Functions::wp_print_theme_file_tree( $theme_file, $level, $index, $size );
+					WP_Admin_Misc_Functions::wp_print_theme_file_tree( $relative_file, $stylesheet, $theme_file, $level, $index, $size );
 					continue;
 				}
 				?>
@@ -1103,7 +1095,7 @@ All at ###SITENAME###
 						_e( 'folder' );
 						?>
 				</span><span aria-hidden="true" class="icon"></span></span>
-				<ul role="group" class="tree-folder"><?php WP_Admin_Misc_Functions::wp_print_theme_file_tree( $theme_file, $level + 1, $index, $size ); ?></ul>
+				<ul role="group" class="tree-folder"><?php WP_Admin_Misc_Functions::wp_print_theme_file_tree( $relative_file, $stylesheet, $theme_file, $level + 1, $index, $size ); ?></ul>
 			</li>
 			<?php
 			endforeach;
@@ -1143,9 +1135,7 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_print_plugin_file_tree() */
-	public static function wp_print_plugin_file_tree( $tree, $label = '', $level = 2, $size = 1, $index = 1 ) {
-		global $file, $plugin;
-
+	public static function wp_print_plugin_file_tree( &$file, &$plugin, $tree, $label = '', $level = 2, $size = 1, $index = 1 ) {
 		if ( is_array( $tree ) ) {
 			$index = 0;
 			$size  = count( $tree );
@@ -1154,7 +1144,7 @@ All at ###SITENAME###
 				++$index;
 
 				if ( ! is_array( $plugin_file ) ) {
-					WP_Admin_Misc_Functions::wp_print_plugin_file_tree( $plugin_file, $label, $level, $index, $size );
+					WP_Admin_Misc_Functions::wp_print_plugin_file_tree( $file, $plugin, $plugin_file, $label, $level, $index, $size );
 					continue;
 				}
 				?>
@@ -1168,7 +1158,7 @@ All at ###SITENAME###
 						_e( 'folder' );
 						?>
 				</span><span aria-hidden="true" class="icon"></span></span>
-				<ul role="group" class="tree-folder"><?php WP_Admin_Misc_Functions::wp_print_plugin_file_tree( $plugin_file, '', $level + 1, $index, $size ); ?></ul>
+				<ul role="group" class="tree-folder"><?php WP_Admin_Misc_Functions::wp_print_plugin_file_tree( $file, $plugin, $plugin_file, '', $level + 1, $index, $size ); ?></ul>
 			</li>
 			<?php
 			endforeach;
@@ -1211,9 +1201,7 @@ All at ###SITENAME###
 	}
 
 	/** @see admin_color_scheme_picker() */
-	public static function admin_color_scheme_picker( $user_id ) {
-		global $_wp_admin_css_colors;
-
+	public static function admin_color_scheme_picker( &$_wp_admin_css_colors, $user_id ) {
 		ksort( $_wp_admin_css_colors );
 
 		if ( isset( $_wp_admin_css_colors['modern'] ) ) {
@@ -1247,7 +1235,7 @@ All at ###SITENAME###
 				<input name="admin_color" id="admin_color_<?php echo WP_Formatting_Functions::esc_attr( $color ); ?>" type="radio" value="<?php echo WP_Formatting_Functions::esc_attr( $color ); ?>" <?php WP_General_Template_Functions::checked( $color, $current_color ); ?> />
 				<input type="hidden" class="css_url" value="<?php echo WP_Formatting_Functions::esc_url( $color_info->url ); ?>" />
 				<input type="hidden" class="icon_colors" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Functions_Functions::wp_json_encode( array( 'icons' => $color_info->icon_colors ) ) ); ?>" />
-				<input type="hidden" class="menu_icon_styles" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( $color ) ); ?>" />
+				<input type="hidden" class="menu_icon_styles" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( $_wp_admin_css_colors, $color ) ); ?>" />
 				<label for="admin_color_<?php echo WP_Formatting_Functions::esc_attr( $color ); ?>"><?php echo WP_Formatting_Functions::esc_html( $color_info->name ); ?></label>
 				<div class="color-palette">
 				<?php
@@ -1268,7 +1256,7 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_admin_canonical_url() */
-	public static function wp_admin_canonical_url() {
+	public static function wp_admin_canonical_url( &$request_server ) {
 		$removable_query_args = WP_Functions_Functions::wp_removable_query_args();
 
 		if ( empty( $removable_query_args ) ) {
@@ -1276,7 +1264,7 @@ All at ###SITENAME###
 		}
 
 		// Ensure we're using an absolute URL.
-		$current_url  = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+		$current_url  = WP_Link_Template_Functions::set_url_scheme( 'http://' . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'] );
 		$filtered_url = WP_Functions_Functions::remove_query_arg( $removable_query_args, $current_url );
 
 		/**
@@ -1309,9 +1297,7 @@ All at ###SITENAME###
 	}
 
 	/** @see save_mod_rewrite_rules() */
-	public static function save_mod_rewrite_rules() {
-		global $wp_rewrite;
-
+	public static function save_mod_rewrite_rules( &$wp_rewrite ) {
 		if ( WP_Load_Functions::is_multisite() ) {
 			return null;
 		}
@@ -1340,9 +1326,7 @@ All at ###SITENAME###
 	}
 
 	/** @see iis7_save_url_rewrite_rules() */
-	public static function iis7_save_url_rewrite_rules() {
-		global $wp_rewrite;
-
+	public static function iis7_save_url_rewrite_rules( &$wp_rewrite ) {
 		if ( WP_Load_Functions::is_multisite() ) {
 			return null;
 		}
@@ -1404,7 +1388,9 @@ All at ###SITENAME###
 		 * @return bool Whether the server supports URL rewriting.
 		 */
 		function got_url_rewrite() {
-			return WP_Admin_Misc_Functions::got_url_rewrite();
+			global $is_nginx, $is_caddy;
+
+			return WP_Admin_Misc_Functions::got_url_rewrite( $is_nginx, $is_caddy );
 		}
 
 		/**
@@ -1451,7 +1437,9 @@ All at ###SITENAME###
 		 * @return bool|null True on write success, false on failure. Null in multisite.
 		 */
 		function save_mod_rewrite_rules() {
-			return WP_Admin_Misc_Functions::save_mod_rewrite_rules();
+			global $wp_rewrite;
+
+			return WP_Admin_Misc_Functions::save_mod_rewrite_rules( $wp_rewrite );
 		}
 
 		/**
@@ -1465,7 +1453,9 @@ All at ###SITENAME###
 		 * @return bool|null True on write success, false on failure. Null in multisite.
 		 */
 		function iis7_save_url_rewrite_rules() {
-			return WP_Admin_Misc_Functions::iis7_save_url_rewrite_rules();
+			global $wp_rewrite;
+
+			return WP_Admin_Misc_Functions::iis7_save_url_rewrite_rules( $wp_rewrite );
 		}
 
 		/**
@@ -1508,7 +1498,9 @@ All at ###SITENAME###
 		 * @param int          $index The aria-posinset for the current iteration.
 		 */
 		function wp_print_theme_file_tree( $tree, $level = 2, $size = 1, $index = 1 ) {
-			return WP_Admin_Misc_Functions::wp_print_theme_file_tree( $tree, $level, $size, $index );
+			global $relative_file, $stylesheet;
+
+			return WP_Admin_Misc_Functions::wp_print_theme_file_tree( $relative_file, $stylesheet, $tree, $level, $size, $index );
 		}
 
 		/**
@@ -1540,7 +1532,9 @@ All at ###SITENAME###
 		 * @param int          $index The aria-posinset for the current iteration.
 		 */
 		function wp_print_plugin_file_tree( $tree, $label = '', $level = 2, $size = 1, $index = 1 ) {
-			return WP_Admin_Misc_Functions::wp_print_plugin_file_tree( $tree, $label, $level, $size, $index );
+			global $file, $plugin;
+
+			return WP_Admin_Misc_Functions::wp_print_plugin_file_tree( $file, $plugin, $tree, $label, $level, $size, $index );
 		}
 
 		/**
@@ -1606,7 +1600,7 @@ All at ###SITENAME###
 		 * @since 2.8.0
 		 */
 		function set_screen_options() {
-			return WP_Admin_Misc_Functions::set_screen_options();
+			return WP_Admin_Misc_Functions::set_screen_options( $_POST );
 		}
 
 		/**
@@ -1668,7 +1662,9 @@ All at ###SITENAME###
 		 * @param int $user_id User ID.
 		 */
 		function admin_color_scheme_picker( $user_id ) {
-			return WP_Admin_Misc_Functions::admin_color_scheme_picker( $user_id );
+			global $_wp_admin_css_colors;
+
+			return WP_Admin_Misc_Functions::admin_color_scheme_picker( $_wp_admin_css_colors, $user_id );
 		}
 
 		/**
@@ -1679,7 +1675,9 @@ All at ###SITENAME###
 		 * @global array $_wp_admin_css_colors
 		 */
 		function wp_color_scheme_settings() {
-			return WP_Admin_Misc_Functions::wp_color_scheme_settings();
+			global $_wp_admin_css_colors;
+
+			return WP_Admin_Misc_Functions::wp_color_scheme_settings( $_wp_admin_css_colors );
 		}
 
 		/**
@@ -1718,7 +1716,9 @@ All at ###SITENAME###
 		 * @return string The CSS, or an empty string if the scheme needs none.
 		 */
 		function _wp_get_color_scheme_menu_icon_styles( $color_scheme ) {
-			return WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( $color_scheme );
+			global $_wp_admin_css_colors;
+
+			return WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( $_wp_admin_css_colors, $color_scheme );
 		}
 
 		/**
@@ -1822,7 +1822,9 @@ All at ###SITENAME###
 		 * @return array Filtered Heartbeat settings.
 		 */
 		function wp_heartbeat_set_suspension( $settings ) {
-			return WP_Admin_Misc_Functions::wp_heartbeat_set_suspension( $settings );
+			global $pagenow;
+
+			return WP_Admin_Misc_Functions::wp_heartbeat_set_suspension( $pagenow, $settings );
 		}
 
 		/**
@@ -1847,7 +1849,7 @@ All at ###SITENAME###
 		 * @since 4.2.0
 		 */
 		function wp_admin_canonical_url() {
-			return WP_Admin_Misc_Functions::wp_admin_canonical_url();
+			return WP_Admin_Misc_Functions::wp_admin_canonical_url( $_SERVER );
 		}
 
 		/**

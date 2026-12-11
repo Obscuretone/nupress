@@ -536,7 +536,7 @@ class WP_Debug_Data {
 		}
 
 		// Pretty permalinks.
-		$pretty_permalinks_supported = WP_Admin_Misc_Functions::got_url_rewrite();
+		$pretty_permalinks_supported = \got_url_rewrite();
 
 		$fields['pretty_permalinks'] = array(
 			'label' => __( 'Are pretty permalinks supported?' ),
@@ -575,7 +575,7 @@ class WP_Debug_Data {
 
 			/* translators: %s: robots.txt */
 			$robotstxt_string = sprintf( __( 'Your site is using a static %s file. WordPress cannot dynamically serve one.' ), 'robots.txt' );
-		} elseif ( WP_Admin_Misc_Functions::got_url_rewrite() ) {
+		} elseif ( \got_url_rewrite() ) {
 			// No robots.txt file available and rewrite rules in place, turn debug info to false.
 			$robotstxt_debug = false;
 

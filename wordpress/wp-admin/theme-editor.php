@@ -339,7 +339,7 @@ if ( $theme->errors() ) {
 		<?php endif; ?>
 		<li role="treeitem" tabindex="-1" aria-expanded="true" aria-level="1" aria-posinset="1" aria-setsize="1">
 			<ul role="group">
-				<?php WP_Admin_Misc_Functions::wp_print_theme_file_tree( WP_Admin_Misc_Functions::wp_make_theme_file_tree( $allowed_files ) ); ?>
+				<?php \wp_print_theme_file_tree( WP_Admin_Misc_Functions::wp_make_theme_file_tree( $allowed_files ) ); ?>
 			</ul>
 		</li>
 	</ul>

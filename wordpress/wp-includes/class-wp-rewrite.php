@@ -2072,10 +2072,10 @@ class WP_Rewrite {
 			return;
 		}
 		if ( function_exists( 'save_mod_rewrite_rules' ) ) {
-			WP_Admin_Misc_Functions::save_mod_rewrite_rules();
+			\save_mod_rewrite_rules();
 		}
 		if ( function_exists( 'iis7_save_url_rewrite_rules' ) ) {
-			WP_Admin_Misc_Functions::iis7_save_url_rewrite_rules();
+			\iis7_save_url_rewrite_rules();
 		}
 	}
 

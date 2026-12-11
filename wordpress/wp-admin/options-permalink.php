@@ -79,7 +79,7 @@ $permalink_structure = \get_option( 'permalink_structure' );
 $index_php_prefix = '';
 $blog_prefix      = '';
 
-if ( ! WP_Admin_Misc_Functions::got_url_rewrite() ) {
+if ( ! \got_url_rewrite() ) {
 	$index_php_prefix = '/index.php';
 }
 

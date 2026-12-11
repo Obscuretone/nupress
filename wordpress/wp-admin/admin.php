@@ -113,7 +113,7 @@ if ( ! WP_Cron_Functions::wp_next_scheduled( 'delete_expired_transients' ) && ! 
 	WP_Cron_Functions::wp_schedule_event( time(), 'daily', 'delete_expired_transients' );
 }
 
-WP_Admin_Misc_Functions::set_screen_options();
+\set_screen_options();
 
 $date_format = __( 'F j, Y' );
 $time_format = __( 'g:i a' );
