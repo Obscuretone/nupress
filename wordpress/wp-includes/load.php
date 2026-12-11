@@ -32,6 +32,7 @@ function _wp_compose_instance_dependencies( array $names ): array {
 		'@request' => '_wp_request_environment',
 		'@read'    => '_wp_instance_global_read',
 		'@has'     => '_wp_instance_global_has',
+		'@key_exists' => '_wp_instance_global_key_exists',
 		'@empty'   => '_wp_instance_global_empty',
 		'@set'     => '_wp_instance_global_set',
 		'@unset'   => '_wp_instance_global_unset',
@@ -53,6 +54,11 @@ function _wp_instance_global_read( string $name ) {
 /** @internal Checks whether a declared dependency is set. */
 function _wp_instance_global_has( string $name ): bool {
 	return isset( $GLOBALS[ $name ] );
+}
+
+/** @internal Checks for a declared dependency, including a null value. */
+function _wp_instance_global_key_exists( string $name ): bool {
+	return array_key_exists( $name, $GLOBALS );
 }
 
 /** @internal Tests whether a declared dependency is empty. */

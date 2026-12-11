@@ -91,6 +91,13 @@ final class WP_Abilities_Content {
 	 * @var list<string>
 	 */
 	private const LOOP_GLOBALS = array( 'post', 'id', 'authordata', 'currentday', 'currentmonth', 'page', 'pages', 'multipage', 'more', 'numpages' );
+	/** @var array<string, callable> Operations on loop state. */
+	private $loop_state;
+
+	/** @param array<string, callable>|null $loop_state Loop-state operations. */
+	public function __construct( ?array $loop_state = null ) {
+		$this->loop_state = $loop_state ?? _wp_compose_instance_dependencies( array( '@key_exists', '@read', '@set', '@unset', 'wp_actions' ) );
+	}
 
 	/**
 	 * Whether each author seen in the current query has posts the current user may read.
@@ -1650,11 +1657,11 @@ final class WP_Abilities_Content {
 		 */
 		$context = array();
 		foreach ( self::LOOP_GLOBALS as $name ) {
-			if ( ! array_key_exists( $name, $GLOBALS ) ) {
+			if ( ! ( $this->loop_state['@key_exists'] )( $name ) ) {
 				continue;
 			}
 
-			$context[ $name ] = $GLOBALS[ $name ];
+			$context[ $name ] = ( $this->loop_state['@read'] )( $name );
 		}
 
 		return $context;
@@ -1673,7 +1680,7 @@ final class WP_Abilities_Content {
 	 */
 	private function set_up_post_context( WP_Post $post ): void {
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Temporarily mirrors REST post context for rendering.
-		$GLOBALS['post'] = $post;
+		( $this->loop_state['@set'] )( 'post', $post );
 		\setup_postdata( $post );
 	}
 
@@ -1711,16 +1718,16 @@ final class WP_Abilities_Content {
 		try {
 			if ( $previous_post instanceof WP_Post ) {
 				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores the previous global post context.
-				$GLOBALS['post'] = $previous_post;
+				( $this->loop_state['@set'] )( 'post', $previous_post );
 				\setup_postdata( $previous_post );
 			}
 		} finally {
 			if ( $restore_saved_values ) {
 				foreach ( self::LOOP_GLOBALS as $name ) {
 					if ( array_key_exists( $name, $previous_context ) ) {
-						$GLOBALS[ $name ] = $previous_context[ $name ];
+						( $this->loop_state['@set'] )( $name, $previous_context[ $name ] );
 					} else {
-						unset( $GLOBALS[ $name ] );
+						( $this->loop_state['@unset'] )( $name );
 					}
 				}
 			}
@@ -1735,7 +1742,10 @@ final class WP_Abilities_Content {
 			 * or a post was set, the count is left alone.
 			 */
 			if ( ! $previous_post instanceof WP_Post && ! $the_post_fired ) {
-				unset( $GLOBALS['wp_actions']['the_post'] );
+				if ( ( $this->loop_state['@key_exists'] )( 'wp_actions' ) ) {
+					$actions =& ( $this->loop_state['wp_actions'] )( 'wp_actions' );
+					unset( $actions['the_post'] );
+				}
 			}
 		}
 	}

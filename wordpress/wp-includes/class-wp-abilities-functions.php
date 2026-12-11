@@ -361,6 +361,6 @@ class WP_Abilities_Functions {
 		( new WP_Abilities_Users() )->register();
 
 		// Register the content abilities (currently the read-only `core/content-query`).
-		( new WP_Abilities_Content() )->register();
+		( new WP_Abilities_Content( _wp_compose_instance_dependencies( array( '@key_exists', '@read', '@set', '@unset', 'wp_actions' ) ) ) )->register();
 	}
 }
