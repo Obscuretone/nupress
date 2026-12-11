@@ -1087,7 +1087,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		}
 
 		if ( in_array( 'link', $fields, true ) ) {
-			$data['link'] = WP_Author_Template_Functions::get_author_posts_url( $user->ID, $user->user_nicename );
+			$data['link'] = \get_author_posts_url( $user->ID, $user->user_nicename );
 		}
 
 		if ( in_array( 'locale', $fields, true ) ) {

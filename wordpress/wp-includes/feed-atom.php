@@ -59,7 +59,7 @@ do_action( 'rss_tag_pre', 'atom' );
 		<author>
 			<name><?php WP_Author_Template_Functions::the_author(); ?></name>
 			<?php
-			$author_url = WP_Author_Template_Functions::get_the_author_meta( 'url' );
+			$author_url = \get_the_author_meta( 'url' );
 			if ( ! empty( $author_url ) ) :
 				?>
 				<uri><?php WP_Author_Template_Functions::the_author_meta( 'url' ); ?></uri>

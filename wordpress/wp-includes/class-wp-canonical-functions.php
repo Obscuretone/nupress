@@ -304,7 +304,7 @@ class WP_Canonical_Functions {
 				if ( false !== $author
 					&& $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE $wpdb->posts.post_author = %d AND $wpdb->posts.post_status = 'publish' LIMIT 1", $author->ID ) )
 				) {
-					$redirect_url = WP_Author_Template_Functions::get_author_posts_url( $author->ID, $author->user_nicename );
+					$redirect_url = \get_author_posts_url( $author->ID, $author->user_nicename );
 					$redirect_obj = $author;
 
 					if ( $redirect_url ) {

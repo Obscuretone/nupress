@@ -661,7 +661,7 @@ class WP_Admin_Export_Functions {
 		<title><?php echo $title; ?></title>
 		<link><?php WP_Feed_Functions::the_permalink_rss(); ?></link>
 		<pubDate><?php echo WP_Functions_Functions::mysql2date( 'D, d M Y H:i:s +0000', WP_General_Template_Functions::get_post_time( 'Y-m-d H:i:s', true ), false ); ?></pubDate>
-		<dc:creator><?php echo WP_Admin_Export_Functions::wxr_cdata( WP_Author_Template_Functions::get_the_author_meta( 'login' ) ); ?></dc:creator>
+		<dc:creator><?php echo WP_Admin_Export_Functions::wxr_cdata( \get_the_author_meta( 'login' ) ); ?></dc:creator>
 		<guid isPermaLink="false"><?php WP_Post_Template_Functions::the_guid(); ?></guid>
 		<description></description>
 		<content:encoded><?php echo $content; ?></content:encoded>

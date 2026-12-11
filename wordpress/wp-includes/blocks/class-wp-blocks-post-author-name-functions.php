@@ -22,9 +22,9 @@ class WP_Blocks_Post_Author_Name_Functions {
 			return '';
 		}
 
-		$author_name = WP_Author_Template_Functions::get_the_author_meta( 'display_name', $author_id );
+		$author_name = \get_the_author_meta( 'display_name', $author_id );
 		if ( isset( $attributes['isLink'] ) && $attributes['isLink'] ) {
-			$author_name = sprintf( '<a href="%1$s" target="%2$s" class="wp-block-post-author-name__link">%3$s</a>', WP_Formatting_Functions::esc_url( WP_Author_Template_Functions::get_author_posts_url( $author_id ) ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $author_name );
+			$author_name = sprintf( '<a href="%1$s" target="%2$s" class="wp-block-post-author-name__link">%3$s</a>', WP_Formatting_Functions::esc_url( \get_author_posts_url( $author_id ) ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $author_name );
 		}
 
 		$classes = array();

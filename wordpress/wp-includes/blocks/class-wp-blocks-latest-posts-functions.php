@@ -104,7 +104,7 @@ class WP_Blocks_Latest_Posts_Functions {
 			);
 
 			if ( isset( $attributes['displayAuthor'] ) && $attributes['displayAuthor'] ) {
-				$author_display_name = WP_Author_Template_Functions::get_the_author_meta( 'display_name' );
+				$author_display_name = \get_the_author_meta( 'display_name' );
 
 				/* translators: byline. %s: author. */
 				$byline = sprintf( __( 'by %s' ), $author_display_name );

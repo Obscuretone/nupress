@@ -402,7 +402,7 @@ class WP_Embed_Functions {
 
 		if ( $author ) {
 			$data['author_name'] = $author->display_name;
-			$data['author_url']  = WP_Author_Template_Functions::get_author_posts_url( $author->ID );
+			$data['author_url']  = \get_author_posts_url( $author->ID );
 		}
 
 		/**

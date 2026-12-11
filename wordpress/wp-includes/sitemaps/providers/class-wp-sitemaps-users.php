@@ -70,7 +70,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 
 		foreach ( $users as $user ) {
 			$sitemap_entry = array(
-				'loc' => WP_Author_Template_Functions::get_author_posts_url( $user->ID ),
+				'loc' => \get_author_posts_url( $user->ID ),
 			);
 
 			/**

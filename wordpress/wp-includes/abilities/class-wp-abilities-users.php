@@ -872,7 +872,7 @@ final class WP_Abilities_Users {
 			$data['url'] = (string) $user->user_url;
 		}
 		if ( $this->is_field_requested( 'link', $fields ) ) {
-			$data['link'] = (string) WP_Author_Template_Functions::get_author_posts_url( $user->ID, $user->user_nicename );
+			$data['link'] = (string) \get_author_posts_url( $user->ID, $user->user_nicename );
 		}
 		if ( $this->is_field_requested( 'slug', $fields ) ) {
 			$data['slug'] = (string) $user->user_nicename;

@@ -39,7 +39,7 @@ class WP_Blocks_Avatar_Functions {
 				return '';
 			}
 
-			$author_name = WP_Author_Template_Functions::get_the_author_meta( 'display_name', $author_id );
+			$author_name = \get_the_author_meta( 'display_name', $author_id );
 			// translators: %s: Author name.
 			$alt          = sprintf( __( '%s Avatar' ), $author_name );
 			$avatar_block = get_avatar(
@@ -59,7 +59,7 @@ class WP_Blocks_Avatar_Functions {
 					$label = 'aria-label="' . WP_Formatting_Functions::esc_attr( sprintf( __( '(%s author archive, opens in a new tab)' ), $author_name ) ) . '"';
 				}
 				// translators: 1: Author archive link. 2: Link target. %3$s Aria label. %4$s Avatar image.
-				$avatar_block = sprintf( '<a href="%1$s" target="%2$s" %3$s class="wp-block-avatar__link">%4$s</a>', WP_Formatting_Functions::esc_url( WP_Author_Template_Functions::get_author_posts_url( $author_id ) ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $label, $avatar_block );
+				$avatar_block = sprintf( '<a href="%1$s" target="%2$s" %3$s class="wp-block-avatar__link">%4$s</a>', WP_Formatting_Functions::esc_url( \get_author_posts_url( $author_id ) ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $label, $avatar_block );
 			}
 			return sprintf( '<div %1$s>%2$s</div>', $wrapper_attributes, $avatar_block );
 		}

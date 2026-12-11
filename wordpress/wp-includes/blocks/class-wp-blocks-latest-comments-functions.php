@@ -64,7 +64,7 @@ class WP_Blocks_Latest_Comments_Functions {
 				$list_items_markup .= '<footer class="wp-block-latest-comments__comment-meta">';
 				$author_url         = WP_Comment_Template_Functions::get_comment_author_url( $comment );
 				if ( empty( $author_url ) && ! empty( $comment->user_id ) ) {
-					$author_url = WP_Author_Template_Functions::get_author_posts_url( $comment->user_id );
+					$author_url = \get_author_posts_url( $comment->user_id );
 				}
 
 				$author_markup = '';

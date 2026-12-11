@@ -826,7 +826,7 @@ class WP_Admin_Bar_Functions {
 				}
 			} elseif ( 'user-edit' === $current_screen->base && isset( $user_id ) ) {
 				$user_object = get_userdata( $user_id );
-				$view_link   = WP_Author_Template_Functions::get_author_posts_url( $user_object->ID );
+				$view_link   = \get_author_posts_url( $user_object->ID );
 				if ( $user_object->exists() && $view_link ) {
 					$wp_admin_bar->add_node(
 						array(

@@ -349,7 +349,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'list_authors', '2.1.0', 'wp_list_authors()' );
 
 		$args = compact('optioncount', 'exclude_admin', 'show_fullname', 'hide_empty', 'feed', 'feed_image');
-		return WP_Author_Template_Functions::wp_list_authors($args);
+		return \wp_list_authors($args);
 	}
 
 	/** @see wp_get_post_cats() */
@@ -375,7 +375,7 @@ class WP_Deprecated_Functions {
 	public static function get_author_link($display, $author_id, $author_nicename = '') {
 		WP_Functions_Functions::_deprecated_function( 'get_author_link', '2.1.0', 'get_author_posts_url()' );
 
-		$link = WP_Author_Template_Functions::get_author_posts_url($author_id, $author_nicename);
+		$link = \get_author_posts_url($author_id, $author_nicename);
 
 		if ( $display )
 			echo $link;
@@ -688,7 +688,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_description() */
 	public static function get_the_author_description() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_description', '2.8.0', 'get_the_author_meta(\'description\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('description');
+		return \get_the_author_meta('description');
 	}
 
 	/** @see the_author_description() */
@@ -700,7 +700,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_login() */
 	public static function get_the_author_login() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_login', '2.8.0', 'get_the_author_meta(\'login\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('login');
+		return \get_the_author_meta('login');
 	}
 
 	/** @see the_author_login() */
@@ -712,7 +712,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_firstname() */
 	public static function get_the_author_firstname() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_firstname', '2.8.0', 'get_the_author_meta(\'first_name\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('first_name');
+		return \get_the_author_meta('first_name');
 	}
 
 	/** @see the_author_firstname() */
@@ -724,7 +724,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_lastname() */
 	public static function get_the_author_lastname() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_lastname', '2.8.0', 'get_the_author_meta(\'last_name\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('last_name');
+		return \get_the_author_meta('last_name');
 	}
 
 	/** @see the_author_lastname() */
@@ -736,7 +736,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_nickname() */
 	public static function get_the_author_nickname() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_nickname', '2.8.0', 'get_the_author_meta(\'nickname\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('nickname');
+		return \get_the_author_meta('nickname');
 	}
 
 	/** @see the_author_nickname() */
@@ -748,7 +748,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_email() */
 	public static function get_the_author_email() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_email', '2.8.0', 'get_the_author_meta(\'email\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('email');
+		return \get_the_author_meta('email');
 	}
 
 	/** @see the_author_email() */
@@ -760,7 +760,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_icq() */
 	public static function get_the_author_icq() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_icq', '2.8.0', 'get_the_author_meta(\'icq\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('icq');
+		return \get_the_author_meta('icq');
 	}
 
 	/** @see the_author_icq() */
@@ -772,7 +772,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_yim() */
 	public static function get_the_author_yim() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_yim', '2.8.0', 'get_the_author_meta(\'yim\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('yim');
+		return \get_the_author_meta('yim');
 	}
 
 	/** @see the_author_yim() */
@@ -784,7 +784,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_msn() */
 	public static function get_the_author_msn() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_msn', '2.8.0', 'get_the_author_meta(\'msn\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('msn');
+		return \get_the_author_meta('msn');
 	}
 
 	/** @see the_author_msn() */
@@ -796,7 +796,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_aim() */
 	public static function get_the_author_aim() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_aim', '2.8.0', 'get_the_author_meta(\'aim\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('aim');
+		return \get_the_author_meta('aim');
 	}
 
 	/** @see the_author_aim() */
@@ -808,13 +808,13 @@ class WP_Deprecated_Functions {
 	/** @see get_author_name() */
 	public static function get_author_name( $auth_id = false ) {
 		WP_Functions_Functions::_deprecated_function( 'get_author_name', '2.8.0', 'get_the_author_meta(\'display_name\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('display_name', $auth_id);
+		return \get_the_author_meta('display_name', $auth_id);
 	}
 
 	/** @see get_the_author_url() */
 	public static function get_the_author_url() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_url', '2.8.0', 'get_the_author_meta(\'url\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('url');
+		return \get_the_author_meta('url');
 	}
 
 	/** @see the_author_url() */
@@ -826,7 +826,7 @@ class WP_Deprecated_Functions {
 	/** @see get_the_author_ID() */
 	public static function get_the_author_ID() {
 		WP_Functions_Functions::_deprecated_function( 'get_the_author_ID', '2.8.0', 'get_the_author_meta(\'ID\')' );
-		return WP_Author_Template_Functions::get_the_author_meta('ID');
+		return \get_the_author_meta('ID');
 	}
 
 	/** @see the_author_ID() */
@@ -1275,7 +1275,7 @@ class WP_Deprecated_Functions {
 			$user = get_user_by( 'login', $user );
 			$user = $user->ID;
 		}
-		return WP_Author_Template_Functions::get_the_author_meta( $field, $user );
+		return \get_the_author_meta( $field, $user );
 	}
 
 	/** @see get_usernumposts() */

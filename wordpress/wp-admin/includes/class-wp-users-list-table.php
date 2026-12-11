@@ -488,7 +488,7 @@ class WP_Users_List_Table extends WP_List_Table {
 			}
 
 			// Add a link to the user's author archive, if not empty.
-			$author_posts_url = WP_Author_Template_Functions::get_author_posts_url( $user_object->ID );
+			$author_posts_url = \get_author_posts_url( $user_object->ID );
 			if ( $author_posts_url ) {
 				$actions['view'] = sprintf(
 					'<a href="%s" aria-label="%s">%s</a>',

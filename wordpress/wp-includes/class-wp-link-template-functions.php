@@ -683,7 +683,7 @@ class WP_Link_Template_Functions {
 		if ( ! $permalink_structure ) {
 			$link = WP_Link_Template_Functions::home_url( "?feed=$feed&amp;author=" . $author_id );
 		} else {
-			$link = WP_Author_Template_Functions::get_author_posts_url( $author_id );
+			$link = \get_author_posts_url( $author_id );
 			if ( WP_Feed_Functions::get_default_feed() === $feed ) {
 				$feed_link = 'feed';
 			} else {

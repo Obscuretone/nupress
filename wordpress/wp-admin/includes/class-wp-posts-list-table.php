@@ -1372,12 +1372,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @param WP_Post $post The current WP_Post object.
 	 */
 	public function column_author( $post ) {
-		$author = WP_Author_Template_Functions::get_the_author();
+		$author = \get_the_author();
 
 		if ( ! empty( $author ) ) {
 			$args = array(
 				'post_type' => $post->post_type,
-				'author'    => WP_Author_Template_Functions::get_the_author_meta( 'ID' ),
+				'author'    => \get_the_author_meta( 'ID' ),
 			);
 			echo $this->get_edit_link( $args, WP_Formatting_Functions::esc_html( $author ) );
 		} else {

@@ -1189,7 +1189,7 @@ class WP_General_Template_Functions {
 			$title  = WP_General_Template_Functions::single_tag_title( '', false );
 			$prefix = _x( 'Tag:', 'tag archive title prefix' );
 		} elseif ( WP_Query_Functions::is_author() ) {
-			$title  = WP_Author_Template_Functions::get_the_author();
+			$title  = \get_the_author();
 			$prefix = _x( 'Author:', 'author archive title prefix' );
 		} elseif ( WP_Query_Functions::is_year() ) {
 			/* translators: See https://www.php.net/manual/datetime.format.php */
@@ -1282,7 +1282,7 @@ class WP_General_Template_Functions {
 	/** @see get_the_archive_description() */
 	public static function get_the_archive_description() {
 		if ( WP_Query_Functions::is_author() ) {
-			$description = WP_Author_Template_Functions::get_the_author_meta( 'description' );
+			$description = \get_the_author_meta( 'description' );
 		} elseif ( WP_Query_Functions::is_post_type_archive() ) {
 			$description = WP_General_Template_Functions::get_the_post_type_description();
 		} else {
@@ -2295,7 +2295,7 @@ class WP_General_Template_Functions {
 					$args['authortitle'],
 					WP_General_Template_Functions::get_bloginfo( 'name' ),
 					$args['separator'],
-					WP_Author_Template_Functions::get_the_author_meta( 'display_name', $author_id )
+					\get_the_author_meta( 'display_name', $author_id )
 				);
 
 				$href = WP_Link_Template_Functions::get_author_feed_link( $author_id );

@@ -1365,7 +1365,7 @@ class WP_Post_Template_Functions {
 			return false;
 		}
 
-		$author = WP_Author_Template_Functions::get_the_author_meta( 'display_name', $revision->post_author );
+		$author = \get_the_author_meta( 'display_name', $revision->post_author );
 		/* translators: Revision date format, see https://www.php.net/manual/datetime.format.php */
 		$datef = _x( 'F j, Y @ H:i:s', 'revision date format' );
 

@@ -537,12 +537,12 @@ class WP_Media_List_Table extends WP_List_Table {
 	 * @param WP_Post $post The current WP_Post object.
 	 */
 	public function column_author( $post ) {
-		$author = WP_Author_Template_Functions::get_the_author();
+		$author = \get_the_author();
 
 		if ( ! empty( $author ) ) {
 			printf(
 				'<a href="%s">%s</a>',
-				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( array( 'author' => WP_Author_Template_Functions::get_the_author_meta( 'ID' ) ), 'upload.php' ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( array( 'author' => \get_the_author_meta( 'ID' ) ), 'upload.php' ) ),
 				WP_Formatting_Functions::esc_html( $author )
 			);
 		} else {

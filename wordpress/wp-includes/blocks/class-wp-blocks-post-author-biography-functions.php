@@ -18,7 +18,7 @@ class WP_Blocks_Post_Author_Biography_Functions {
 			return '';
 		}
 
-		$author_biography = WP_Author_Template_Functions::get_the_author_meta( 'description', $author_id );
+		$author_biography = \get_the_author_meta( 'description', $author_id );
 		if ( empty( $author_biography ) ) {
 			return '';
 		}

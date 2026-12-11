@@ -27,8 +27,8 @@ class WP_Blocks_Post_Author_Functions {
 			$attributes['avatarSize']
 		) : null;
 
-		$link        = WP_Author_Template_Functions::get_author_posts_url( $author_id );
-		$author_name = WP_Author_Template_Functions::get_the_author_meta( 'display_name', $author_id );
+		$link        = \get_author_posts_url( $author_id );
+		$author_name = \get_the_author_meta( 'display_name', $author_id );
 		if ( ! empty( $attributes['isLink'] && ! empty( $attributes['linkTarget'] ) ) ) {
 			$author_name = sprintf( '<a href="%1$s" target="%2$s">%3$s</a>', WP_Formatting_Functions::esc_url( $link ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $author_name );
 		}
@@ -52,7 +52,7 @@ class WP_Blocks_Post_Author_Functions {
 		'<div class="wp-block-post-author__content">' .
 		( ! empty( $byline ) ? '<p class="wp-block-post-author__byline">' . WP_Kses_Functions::wp_kses_post( $byline ) . '</p>' : '' ) .
 		'<p class="wp-block-post-author__name">' . $author_name . '</p>' .
-		( ! empty( $attributes['showBio'] ) ? '<p class="wp-block-post-author__bio">' . WP_Author_Template_Functions::get_the_author_meta( 'user_description', $author_id ) . '</p>' : '' ) .
+		( ! empty( $attributes['showBio'] ) ? '<p class="wp-block-post-author__bio">' . \get_the_author_meta( 'user_description', $author_id ) . '</p>' : '' ) .
 		'</div>' .
 		'</div>';
 	}
