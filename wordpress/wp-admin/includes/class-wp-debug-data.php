@@ -47,15 +47,15 @@ class WP_Debug_Data {
 			'wp-core'             => self::get_wp_core(),
 			'wp-paths-sizes'      => self::get_wp_paths_sizes(),
 			'wp-dropins'          => self::get_wp_dropins(),
-			'wp-active-theme'     => self::get_wp_active_theme(),
+			'wp-active-theme'     => self::get_wp_active_theme( _wp_instance_global_reference( '_wp_theme_features' ) ),
 			'wp-parent-theme'     => self::get_wp_parent_theme(),
 			'wp-themes-inactive'  => self::get_wp_themes_inactive(),
 			'wp-mu-plugins'       => self::get_wp_mu_plugins(),
 			'wp-plugins-active'   => self::get_wp_plugins_active(),
 			'wp-plugins-inactive' => self::get_wp_plugins_inactive(),
 			'wp-media'            => self::get_wp_media(),
-			'wp-server'           => self::get_wp_server(),
-			'wp-database'         => self::get_wp_database(),
+			'wp-server'           => self::get_wp_server( _wp_request_environment()->data( 'server' ) ),
+			'wp-database'         => self::get_wp_database( _wp_current_database() ),
 			'wp-constants'        => self::get_wp_constants(),
 			'wp-filesystem'       => self::get_wp_filesystem(),
 		);
@@ -342,7 +342,7 @@ class WP_Debug_Data {
 	 *
 	 * @return array<string, string|array> The server-related debug data.
 	 */
-	private static function get_wp_server(): array {
+	private static function get_wp_server( $server ): array {
 		// Populate the server debug fields.
 		if ( function_exists( 'php_uname' ) ) {
 			$server_architecture = sprintf( '%s %s %s', php_uname( 's' ), php_uname( 'r' ), php_uname( 'm' ) );
@@ -373,8 +373,8 @@ class WP_Debug_Data {
 		);
 		$fields['httpd_software']      = array(
 			'label' => __( 'Web server' ),
-			'value' => ! empty( $_SERVER['SERVER_SOFTWARE'] ) ? WP_Formatting_Functions::wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) : __( 'Unable to determine what web server software is used' ),
-			'debug' => ! empty( $_SERVER['SERVER_SOFTWARE'] ) ? WP_Formatting_Functions::wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) : 'unknown',
+			'value' => ! empty( $server['SERVER_SOFTWARE'] ) ? WP_Formatting_Functions::wp_unslash( $server['SERVER_SOFTWARE'] ) : __( 'Unable to determine what web server software is used' ),
+			'debug' => ! empty( $server['SERVER_SOFTWARE'] ) ? WP_Formatting_Functions::wp_unslash( $server['SERVER_SOFTWARE'] ) : 'unknown',
 		);
 		$fields['php_version']         = array(
 			'label' => __( 'PHP version' ),
@@ -609,7 +609,7 @@ class WP_Debug_Data {
 		);
 		$fields['server-time'] = array(
 			'label' => __( 'Current Server time' ),
-			'value' => isset( $_SERVER['REQUEST_TIME'] ) ? \wp_date( 'c', (int) $_SERVER['REQUEST_TIME'] ) : __( 'Unable to determine server time' ),
+			'value' => isset( $server['REQUEST_TIME'] ) ? \wp_date( 'c', (int) $server['REQUEST_TIME'] ) : __( 'Unable to determine server time' ),
 		);
 
 		return array(
@@ -1112,8 +1112,8 @@ class WP_Debug_Data {
 	 *
 	 * @return array<string, string|array> The active theme debug data.
 	 */
-	private static function get_wp_active_theme(): array {
-		global $_wp_theme_features;
+	private static function get_wp_active_theme( $_wp_theme_features ): array {
+
 
 		// Populate the section for the currently active theme.
 		$theme_features = array();
@@ -1627,8 +1627,8 @@ class WP_Debug_Data {
 	 *
 	 * @return array<string, string|array> The database debug data.
 	 */
-	private static function get_wp_database(): array {
-		global $wpdb;
+	private static function get_wp_database( $wpdb ): array {
+
 
 		// Populate the database debug fields.
 		if ( is_object( $wpdb->dbh ) ) {
@@ -1688,11 +1688,11 @@ class WP_Debug_Data {
 			),
 			'max_allowed_packet' => array(
 				'label' => __( 'Max allowed packet size' ),
-				'value' => self::get_mysql_var( 'max_allowed_packet' ),
+				'value' => self::get_mysql_var_with_database( $wpdb, 'max_allowed_packet' ),
 			),
 			'max_connections'    => array(
 				'label' => __( 'Max connections number' ),
-				'value' => self::get_mysql_var( 'max_connections' ),
+				'value' => self::get_mysql_var_with_database( $wpdb, 'max_connections' ),
 			),
 		);
 
@@ -1785,8 +1785,11 @@ class WP_Debug_Data {
 	 * @return string|null The variable value on success. Null if the variable does not exist.
 	 */
 	public static function get_mysql_var( $mysql_var ) {
-		global $wpdb;
+		return self::get_mysql_var_with_database( _wp_current_database(), $mysql_var );
+	}
 
+	/** @internal Implements get_mysql_var with the supplied database. */
+	private static function get_mysql_var_with_database( $wpdb, $mysql_var ) {
 		$result = $wpdb->get_row(
 			$wpdb->prepare( 'SHOW VARIABLES LIKE %s', $mysql_var ),
 			ARRAY_A
@@ -1878,7 +1881,11 @@ class WP_Debug_Data {
 	 * @return int The size of the database, in bytes.
 	 */
 	public static function get_database_size() {
-		global $wpdb;
+		return self::get_database_size_with_database( _wp_current_database() );
+	}
+
+	/** @internal Implements get_database_size with the supplied database. */
+	private static function get_database_size_with_database( $wpdb ) {
 		$size = 0;
 		$rows = $wpdb->get_results( 'SHOW TABLE STATUS', ARRAY_A );
 
