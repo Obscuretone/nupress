@@ -7,9 +7,7 @@
 
 class WP_Admin_Page_Link_Parse_Opml_Functions {
 	/** @see startElement() */
-	public static function startElement( $parser, $tag_name, $attrs ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-		global $names, $urls, $targets, $descriptions, $feeds;
-
+	public static function startElement( &$names, &$urls, &$targets, &$descriptions, &$feeds, $parser, $tag_name, $attrs ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
 		if ( 'OUTLINE' === $tag_name ) {
 			$name = '';
 			if ( isset( $attrs['TEXT'] ) ) {

@@ -35,7 +35,9 @@ global $opml;
  * @param array    $attrs    XML element attributes.
  */
 function startElement( $parser, $tag_name, $attrs ) {
-	return WP_Admin_Page_Link_Parse_Opml_Functions::startElement( $parser, $tag_name, $attrs );
+	global $names, $urls, $targets, $descriptions, $feeds;
+
+	return WP_Admin_Page_Link_Parse_Opml_Functions::startElement( $names, $urls, $targets, $descriptions, $feeds, $parser, $tag_name, $attrs );
 }
 
 /**
