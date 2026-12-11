@@ -30,6 +30,14 @@ final class WP_Block_Type_Registry {
 	 */
 	private static $instance = null;
 
+	/** @var callable Factory for validated registrations. */
+	private $create_type = array( WP_Block_Factory::class, 'create_type' );
+
+	/** @param callable|null $create_type Factory for validated registrations. */
+	public function __construct( ?callable $create_type = null ) {
+		$this->create_type = $create_type ?? $this->create_type;
+	}
+
 	/**
 	 * Registers a block type.
 	 *
@@ -96,7 +104,7 @@ final class WP_Block_Type_Registry {
 		}
 
 		if ( ! $block_type ) {
-			$block_type = new WP_Block_Type( $name, $args );
+			$block_type = ( $this->create_type )( $name, $args );
 		}
 
 		$this->registered_block_types[ $name ] = $block_type;

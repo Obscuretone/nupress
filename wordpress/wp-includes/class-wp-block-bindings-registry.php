@@ -44,6 +44,14 @@ final class WP_Block_Bindings_Registry {
 		'uses_context',
 	);
 
+	/** @var callable Factory for validated registrations. */
+	private $create_source = array( WP_Block_Factory::class, 'create_binding_source' );
+
+	/** @param callable|null $create_source Factory for validated registrations. */
+	public function __construct( ?callable $create_source = null ) {
+		$this->create_source = $create_source ?? $this->create_source;
+	}
+
 	/**
 	 * Registers a new block bindings source.
 	 *
@@ -171,10 +179,7 @@ final class WP_Block_Bindings_Registry {
 			return false;
 		}
 
-		$source = new WP_Block_Bindings_Source(
-			$source_name,
-			$source_properties
-		);
+		$source = ( $this->create_source )( $source_name, $source_properties );
 
 		$this->sources[ $source_name ] = $source;
 
