@@ -61,6 +61,7 @@ return array(
 	'wp_block_templates_registry' => 'wp-includes/class-wp-block-templates-registry.php',
 	'wp_block_type' => 'wp-includes/class-wp-block-type.php',
 	'wp_block_type_registry' => 'wp-includes/class-wp-block-type-registry.php',
+	'wp_bookmark_functions' => 'wp-includes/class-wp-bookmark-functions.php',
 	'wp_classic_to_block_menu_converter' => 'wp-includes/class-wp-classic-to-block-menu-converter.php',
 	'wp_comment' => 'wp-includes/class-wp-comment.php',
 	'wp_comment_query' => 'wp-includes/class-wp-comment-query.php',
