@@ -17,6 +17,17 @@
  */
 #[AllowDynamicProperties]
 final class WP_oEmbed_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_embed', 'wp_scripts' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 	/**
 	 * Register the oEmbed REST API route.
 	 *
@@ -167,7 +178,8 @@ final class WP_oEmbed_Controller {
 	 * @return object|WP_Error oEmbed response data or WP_Error on failure.
 	 */
 	public function get_proxy_item( $request ) {
-		global $wp_embed, $wp_scripts;
+		$wp_embed =& ( $this->wp_instance_dependencies()['wp_embed'] )( 'wp_embed' );
+		$wp_scripts =& ( $this->wp_instance_dependencies()['wp_scripts'] )( 'wp_scripts' );
 
 		$args = $request->get_params();
 

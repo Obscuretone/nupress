@@ -182,7 +182,7 @@ class WP_Embed_Functions {
 
 	/** @see wp_oembed_register_route() */
 	public static function wp_oembed_register_route() {
-		$controller = new WP_oEmbed_Controller();
+		$controller = new WP_oEmbed_Controller( _wp_compose_instance_dependencies( array( 'wp_embed', 'wp_scripts' ) ) );
 		$controller->register_routes();
 	}
 
