@@ -13,7 +13,7 @@ class WP_Blocks_Footnotes_Functions {
 			return '';
 		}
 
-		if ( WP_Post_Template_Functions::post_password_required( $block->context['postId'] ) ) {
+		if ( \post_password_required( $block->context['postId'] ) ) {
 			return '';
 		}
 

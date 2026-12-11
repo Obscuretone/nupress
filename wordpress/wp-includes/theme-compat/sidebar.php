@@ -116,7 +116,7 @@ WP_Functions_Functions::_deprecated_file(
 			<?php endif; ?>
 		</ul>
 		<ul role="navigation">
-				<?php WP_Post_Template_Functions::wp_list_pages( 'title_li=<h2>' . __( 'Pages' ) . '</h2>' ); ?>
+				<?php \wp_list_pages( 'title_li=<h2>' . __( 'Pages' ) . '</h2>' ); ?>
 
 			<li><h2><?php _e( 'Archives' ); ?></h2>
 				<ul>

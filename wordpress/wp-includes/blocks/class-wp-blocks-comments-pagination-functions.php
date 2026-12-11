@@ -12,7 +12,7 @@ class WP_Blocks_Comments_Pagination_Functions {
 			return '';
 		}
 
-		if ( WP_Post_Template_Functions::post_password_required() ) {
+		if ( \post_password_required() ) {
 			return;
 		}
 

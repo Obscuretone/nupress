@@ -1432,7 +1432,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $schema['properties']['sticky'] ) && ! empty( $request['sticky'] ) ) {
-			if ( ! empty( $prepared_post->ID ) && WP_Post_Template_Functions::post_password_required( $prepared_post->ID ) ) {
+			if ( ! empty( $prepared_post->ID ) && \post_password_required( $prepared_post->ID ) ) {
 				return new WP_Error(
 					'rest_invalid_field',
 					__( 'A password protected post can not be set to sticky.' ),
@@ -2002,7 +2002,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'content.rendered', $fields ) ) {
 			/** This filter is documented in wp-includes/post-template.php */
-			$data['content']['rendered'] = WP_Post_Template_Functions::post_password_required( $post ) ? '' : apply_filters( 'the_content', $post->post_content );
+			$data['content']['rendered'] = \post_password_required( $post ) ? '' : apply_filters( 'the_content', $post->post_content );
 		}
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'content.protected', $fields ) ) {
 			$data['content']['protected'] = (bool) $post->post_password;
@@ -2033,7 +2033,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 			$data['excerpt'] = array(
 				'raw'       => $post->post_excerpt,
-				'rendered'  => WP_Post_Template_Functions::post_password_required( $post ) ? '' : $excerpt,
+				'rendered'  => \post_password_required( $post ) ? '' : $excerpt,
 				'protected' => (bool) $post->post_password,
 			);
 

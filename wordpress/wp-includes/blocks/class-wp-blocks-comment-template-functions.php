@@ -87,7 +87,7 @@ class WP_Blocks_Comment_Template_Functions {
 			return '';
 		}
 
-		if ( WP_Post_Template_Functions::post_password_required( $block->context['postId'] ) ) {
+		if ( \post_password_required( $block->context['postId'] ) ) {
 			return;
 		}
 

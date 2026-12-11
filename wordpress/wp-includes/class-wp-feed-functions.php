@@ -79,7 +79,7 @@ class WP_Feed_Functions {
 		}
 
 		/** This filter is documented in wp-includes/post-template.php */
-		$content = apply_filters( 'the_content', WP_Post_Template_Functions::get_the_content() );
+		$content = apply_filters( 'the_content', \get_the_content() );
 		$content = str_replace( ']]>', ']]&gt;', $content );
 
 		/**
@@ -280,7 +280,7 @@ class WP_Feed_Functions {
 
 	/** @see rss_enclosure() */
 	public static function rss_enclosure() {
-		if ( WP_Post_Template_Functions::post_password_required() ) {
+		if ( \post_password_required() ) {
 			return;
 		}
 
@@ -312,7 +312,7 @@ class WP_Feed_Functions {
 
 	/** @see atom_enclosure() */
 	public static function atom_enclosure() {
-		if ( WP_Post_Template_Functions::post_password_required() ) {
+		if ( \post_password_required() ) {
 			return;
 		}
 

@@ -2383,7 +2383,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$has_password_filter = true;
 		}
 
-		if ( WP_Post_Template_Functions::post_password_required( $post ) ) {
+		if ( \post_password_required( $post ) ) {
 			$result = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 		} else {
 			$result = $posts_controller->check_read_permission( $post );

@@ -1387,7 +1387,7 @@ final class WP_Abilities_Content {
 	 */
 	private function format_post( WP_Post $post, array $fields ): array {
 		$can_edit          = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
-		$password_required = WP_Post_Template_Functions::post_password_required( $post );
+		$password_required = \post_password_required( $post );
 		$unlock_password   = $password_required && $can_edit;
 		$previous_context  = $this->get_post_context();
 		$the_post_fired    = WP_Plugin_Functions::did_action( 'the_post' ) > 0;

@@ -148,7 +148,7 @@ class WP_Blocks_Latest_Posts_Functions {
 					}
 				}
 
-				if ( WP_Post_Template_Functions::post_password_required() ) {
+				if ( \post_password_required() ) {
 					$trimmed_excerpt = __( 'This content is password protected.' );
 				}
 
@@ -161,7 +161,7 @@ class WP_Blocks_Latest_Posts_Functions {
 			if ( isset( $attributes['displayPostContent'] ) && $attributes['displayPostContent']
 				&& isset( $attributes['displayPostContentRadio'] ) && 'full_post' === $attributes['displayPostContentRadio'] ) {
 
-				if ( WP_Post_Template_Functions::post_password_required() ) {
+				if ( \post_password_required() ) {
 					$post_content = __( 'This content is password protected.' );
 				} else {
 					$post_id      = WP_Post_Template_Functions::get_the_ID();

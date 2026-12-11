@@ -388,7 +388,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'link_pages', '2.1.0', 'wp_link_pages()' );
 
 		$args = compact('before', 'after', 'next_or_number', 'nextpagelink', 'previouspagelink', 'pagelink', 'more_file');
-		return WP_Post_Template_Functions::wp_link_pages($args);
+		return \wp_link_pages($args);
 	}
 
 	/** @see get_settings() */
@@ -838,7 +838,7 @@ class WP_Deprecated_Functions {
 	/** @see the_content_rss() */
 	public static function the_content_rss($more_link_text='(more...)', $stripteaser=0, $more_file='', $cut = 0, $encode_html = 0) {
 		WP_Functions_Functions::_deprecated_function( 'the_content_rss', '2.9.0', 'the_content_feed()' );
-		$content = WP_Post_Template_Functions::get_the_content($more_link_text, $stripteaser);
+		$content = \get_the_content($more_link_text, $stripteaser);
 
 		/**
 		 * Filters the post content in the context of an RSS feed.

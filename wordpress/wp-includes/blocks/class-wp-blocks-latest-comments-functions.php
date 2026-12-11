@@ -94,7 +94,7 @@ class WP_Blocks_Latest_Comments_Functions {
 				}
 				$list_items_markup .= '</footer>';
 				if ( 'full' === $display_content ) {
-					$comment_text       = WP_Post_Template_Functions::post_password_required( $comment->comment_post_ID )
+					$comment_text       = \post_password_required( $comment->comment_post_ID )
 						? __( 'Password protected' )
 						: WP_Comment_Template_Functions::get_comment_text( $comment );
 					$list_items_markup .= '<div class="wp-block-latest-comments__comment-excerpt">' . WP_Formatting_Functions::wpautop( $comment_text ) . '</div>';

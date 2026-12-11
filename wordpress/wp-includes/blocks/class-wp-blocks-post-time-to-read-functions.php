@@ -75,7 +75,7 @@ class WP_Blocks_Post_Time_To_Read_Functions {
 			return '';
 		}
 
-		$content              = WP_Post_Template_Functions::get_the_content();
+		$content              = \get_the_content();
 		$average_reading_rate = $attributes['averageReadingSpeed'] ?? 189;
 
 		$display_mode = $attributes['displayMode'] ?? 'time';

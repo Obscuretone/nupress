@@ -9,7 +9,7 @@ class WP_Blocks_Comments_Title_Functions {
 	/** @see render_block_core_comments_title() */
 	public static function render_block_core_comments_title( $attributes ) {
 
-		if ( WP_Post_Template_Functions::post_password_required() ) {
+		if ( \post_password_required() ) {
 			return;
 		}
 

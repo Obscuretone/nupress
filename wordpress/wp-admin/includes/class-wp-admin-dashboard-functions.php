@@ -427,7 +427,7 @@ class WP_Admin_Dashboard_Functions {
 
 			foreach ( $possible as $comment ) {
 				if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $comment->comment_post_ID )
-					&& ( WP_Post_Template_Functions::post_password_required( $comment->comment_post_ID )
+					&& ( \post_password_required( $comment->comment_post_ID )
 						|| ! WP_Capabilities_Functions::current_user_can( 'read_post', $comment->comment_post_ID ) )
 				) {
 					// The user has no access to the post and thus cannot see the comments.

@@ -2655,7 +2655,7 @@ class WP_Comment_Functions {
 			} else {
 				return new WP_Error( 'comment_on_draft' );
 			}
-		} elseif ( WP_Post_Template_Functions::post_password_required( $comment_post_id ) ) {
+		} elseif ( \post_password_required( $comment_post_id ) ) {
 
 			/**
 			 * Fires when a comment is attempted on a password-protected post.

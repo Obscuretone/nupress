@@ -410,7 +410,7 @@ class WP_Comment_Template_Functions {
 	public static function get_comment_excerpt( $comment_id = 0 ) {
 		$comment = WP_Comment_Functions::get_comment( $comment_id );
 
-		if ( ! WP_Post_Template_Functions::post_password_required( $comment->comment_post_ID ) ) {
+		if ( ! \post_password_required( $comment->comment_post_ID ) ) {
 			$comment_text = strip_tags( str_replace( array( "\n", "\r" ), ' ', $comment->comment_content ) );
 		} else {
 			$comment_text = __( 'Password protected' );
@@ -870,7 +870,7 @@ class WP_Comment_Template_Functions {
 			return;
 		}
 
-		if ( WP_Post_Template_Functions::post_password_required() ) {
+		if ( \post_password_required() ) {
 			_e( 'Enter your password to view comments.' );
 			return;
 		}

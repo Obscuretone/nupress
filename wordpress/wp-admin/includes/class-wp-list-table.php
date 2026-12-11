@@ -871,7 +871,7 @@ class WP_List_Table {
 		$edit_post_cap = $post_object ? 'edit_post' : 'edit_posts';
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $edit_post_cap, $post_id )
-			&& ( WP_Post_Template_Functions::post_password_required( $post_id )
+			&& ( \post_password_required( $post_id )
 				|| ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_id ) )
 		) {
 			// The user has no access to the post and thus cannot see the comments.

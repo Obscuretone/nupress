@@ -110,8 +110,8 @@ while ( WP_Query_Functions::have_comments() ) :
 		<updated><?php echo WP_Functions_Functions::mysql2date( 'Y-m-d\TH:i:s\Z', WP_Comment_Template_Functions::get_comment_time( 'Y-m-d H:i:s', true, false ), false ); ?></updated>
 		<published><?php echo WP_Functions_Functions::mysql2date( 'Y-m-d\TH:i:s\Z', WP_Comment_Template_Functions::get_comment_time( 'Y-m-d H:i:s', true, false ), false ); ?></published>
 
-		<?php if ( WP_Post_Template_Functions::post_password_required( $comment_post ) ) : ?>
-			<content type="html" xml:base="<?php WP_Feed_Functions::comment_link(); ?>"><![CDATA[<?php echo WP_Post_Template_Functions::get_the_password_form(); ?>]]></content>
+		<?php if ( \post_password_required( $comment_post ) ) : ?>
+			<content type="html" xml:base="<?php WP_Feed_Functions::comment_link(); ?>"><![CDATA[<?php echo \get_the_password_form(); ?>]]></content>
 		<?php else : ?>
 			<content type="html" xml:base="<?php WP_Feed_Functions::comment_link(); ?>"><![CDATA[<?php WP_Comment_Template_Functions::comment_text(); ?>]]></content>
 		<?php endif; // End if post_password_required(). ?>

@@ -1022,7 +1022,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 		if ( 'excerpt' === $mode
 			|| '' !== WP_Post_Template_Functions::get_the_title( $post )
-			|| WP_Post_Template_Functions::post_password_required( $post )
+			|| \post_password_required( $post )
 			|| ! WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID )
 		) {
 			return '';
@@ -1256,7 +1256,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			&& ! WP_Post_Functions::is_post_type_hierarchical( $this->screen->post_type )
 			&& WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID )
 		) {
-			if ( WP_Post_Template_Functions::post_password_required( $post ) ) {
+			if ( \post_password_required( $post ) ) {
 				echo '<span class="protected-post-excerpt">' . WP_Formatting_Functions::esc_html( WP_Post_Template_Functions::get_the_excerpt() ) . '</span>';
 			} else {
 				echo WP_Formatting_Functions::esc_html( WP_Post_Template_Functions::get_the_excerpt() );

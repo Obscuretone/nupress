@@ -2199,7 +2199,7 @@ class WP_Media_Functions {
 
 			// Terminate the shortcode execution if the user cannot read the post or it is password-protected.
 			if ( ! WP_Post_Functions::is_post_publicly_viewable( $post_parent->ID ) && ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_parent->ID )
-				|| WP_Post_Template_Functions::post_password_required( $post_parent )
+				|| \post_password_required( $post_parent )
 			) {
 				return '';
 			}
@@ -4742,7 +4742,7 @@ class WP_Media_Functions {
 			$post_parent = WP_Post_Functions::get_post( $id );
 
 			// Terminate the shortcode execution if the user cannot read the post or it is password-protected.
-			if ( ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_parent->ID ) || WP_Post_Template_Functions::post_password_required( $post_parent ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_parent->ID ) || \post_password_required( $post_parent ) ) {
 				return '';
 			}
 		}

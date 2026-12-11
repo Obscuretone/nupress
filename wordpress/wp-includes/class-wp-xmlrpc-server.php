@@ -3859,7 +3859,7 @@ class wp_xmlrpc_server extends IXR_Server {
 					if (
 						! $post
 						|| ! WP_Post_Functions::is_post_type_viewable( $post->post_type )
-						|| WP_Post_Template_Functions::post_password_required( $post )
+						|| \post_password_required( $post )
 						|| ( ! $has_public_status( $post ) && ! WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID ) )
 					) {
 						continue;
@@ -4118,7 +4118,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		if (
 			'publish' === WP_Post_Functions::get_post_status( $post_id ) &&
 			! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) &&
-			WP_Post_Template_Functions::post_password_required( $post_id )
+			\post_password_required( $post_id )
 		) {
 			return new IXR_Error( 403, __( 'Sorry, you are not allowed to comment on this post.' ) );
 		}

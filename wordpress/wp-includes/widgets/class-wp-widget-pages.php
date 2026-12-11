@@ -62,7 +62,7 @@ class WP_Widget_Pages extends WP_Widget {
 			$sortby = 'menu_order, post_title';
 		}
 
-		$output = WP_Post_Template_Functions::wp_list_pages(
+		$output = \wp_list_pages(
 			/**
 			 * Filters the arguments for the Pages widget.
 			 *
