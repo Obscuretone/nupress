@@ -154,7 +154,7 @@ class WP_Blocks_Template_Part_Functions {
 		}
 
 		// Run through the actions that are typically taken on the_content.
-		$content = WP_Blocks_Functions::_wp_apply_block_content_filters( $content, "template_part_{$area}", $seen_ids, $template_part_id );
+		$content = \_wp_apply_block_content_filters( $content, "template_part_{$area}", $seen_ids, $template_part_id );
 
 		$tag_name = $attributes['tagName'] ?? null;
 		if ( empty( $tag_name ) || ! is_string( $tag_name ) || WP_Formatting_Functions::tag_escape( $tag_name ) !== $tag_name ) {

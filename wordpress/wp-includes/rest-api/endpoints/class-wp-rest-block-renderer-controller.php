@@ -188,7 +188,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 
 		// Render using render_block to ensure all relevant filters are used.
 		$data = array(
-			'rendered' => WP_Blocks_Functions::render_block( $block ),
+			'rendered' => \render_block( $block ),
 		);
 
 		return WP_REST_Api_Functions::rest_ensure_response( $data );

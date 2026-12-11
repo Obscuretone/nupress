@@ -172,7 +172,7 @@ class WP_Blocks_Latest_Posts_Functions {
 
 						try {
 							// Run through the actions that are typically taken on the_content.
-							$post_content = WP_Blocks_Functions::_wp_apply_block_content_filters( $post_content, 'latest-posts' );
+							$post_content = \_wp_apply_block_content_filters( $post_content, 'latest-posts' );
 						} finally {
 							array_pop( $rendering_stack );
 						}

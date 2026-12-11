@@ -853,7 +853,7 @@ class WP_Blocks_Functions {
 					}
 				}
 
-				$output .= WP_Blocks_Functions::render_block( $block );
+				$output .= \render_block( $block );
 			}
 		}
 
@@ -1010,7 +1010,7 @@ class WP_Blocks_Functions {
 			}
 
 			if ( empty( $inner_block['innerBlocks'] ) ) {
-				$output .= WP_Blocks_Functions::render_block( $inner_block );
+				$output .= \render_block( $inner_block );
 			} else {
 				$output .= WP_Blocks_Functions::_excerpt_render_inner_blocks( $inner_block, $allowed_blocks );
 			}
@@ -1020,8 +1020,7 @@ class WP_Blocks_Functions {
 	}
 
 	/** @see render_block() */
-	public static function render_block( $parsed_block ) {
-		global $post;
+	public static function render_block( &$post, $parsed_block ) {
 		$parent_block = null;
 
 		/**
@@ -1166,7 +1165,7 @@ class WP_Blocks_Functions {
 		 * out-of-memory crashes for certain posts that now run with this change.
 		 */
 		for ( $i = 0; $i < $top_level_block_count; $i++ ) {
-			$output      .= WP_Blocks_Functions::render_block( $blocks[ $i ] );
+			$output      .= \render_block( $blocks[ $i ] );
 			$blocks[ $i ] = null;
 		}
 
@@ -1830,7 +1829,7 @@ class WP_Blocks_Functions {
 	}
 
 	/** @see _wp_apply_block_content_filters() */
-	public static function _wp_apply_block_content_filters( $content, $context = '', &$seen_ids = null, $id = null ) {
+	public static function _wp_apply_block_content_filters( &$wp_embed, $content, $context = '', &$seen_ids = null, $id = null ) {
 		$content = \shortcode_unautop( $content );
 		$content = \do_shortcode( $content );
 
@@ -1850,7 +1849,6 @@ class WP_Blocks_Functions {
 		$content = \convert_smilies( $content );
 		$content = WP_Media_Functions::wp_filter_content_tags( $content, $context );
 
-		global $wp_embed;
 		$content = $wp_embed->autoembed( $content );
 
 		return $content;
@@ -3478,7 +3476,9 @@ class WP_Blocks_Functions {
 		 * @return string String of rendered HTML.
 		 */
 		function render_block( $parsed_block ) {
-			return WP_Blocks_Functions::render_block( $parsed_block );
+			global $post;
+
+			return WP_Blocks_Functions::render_block( $post, $parsed_block );
 		}
 
 		/**
@@ -3565,7 +3565,9 @@ class WP_Blocks_Functions {
 		 * @return string The processed content.
 		 */
 		function _wp_apply_block_content_filters( $content, $context = '', &$seen_ids = null, $id = null ) {
-			return WP_Blocks_Functions::_wp_apply_block_content_filters( $content, $context, $seen_ids, $id );
+			global $wp_embed;
+
+			return WP_Blocks_Functions::_wp_apply_block_content_filters( $wp_embed, $content, $context, $seen_ids, $id );
 		}
 
 		/**
