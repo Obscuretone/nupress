@@ -84,6 +84,21 @@ if ( 1 !== $provider_calls || array_keys( $registry->get_providers() ) !== array
 	throw new RuntimeException( 'Provider registration must use the injected factory and registry.' );
 }
 
+$query_args = null;
+$fake_query = new WP_Query();
+$fake_query->max_num_pages = 7;
+$custom_posts = new WP_Sitemaps_Posts(
+	null,
+	static function ( $args ) use ( &$query_args, $fake_query ): WP_Query {
+		$query_args = $args;
+		return $fake_query;
+	}
+);
+if ( 7 !== $custom_posts->get_max_num_pages( 'post' ) || 'post' !== ( $query_args['post_type'] ?? null ) ) {
+	throw new RuntimeException( 'The post sitemap must use the injected query and pass its query arguments.' );
+}
+
 echo "PASS sitemap class availability, provider order, and published fixture URL.\n";
 echo "PASS sitemap URL and 404 logic use the injected dependencies.\n";
 echo "PASS the sitemap server retains injected components and creates providers on registration.\n";
+echo "PASS sitemap pagination uses the injected query factory.\n";

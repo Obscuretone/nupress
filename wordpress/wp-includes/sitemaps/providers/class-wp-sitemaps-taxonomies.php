@@ -15,14 +15,20 @@
  * @since 5.5.0
  */
 class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
+	/** @var callable Returns a term query for the supplied arguments. */
+	private $create_query;
+
 	/**
 	 * WP_Sitemaps_Taxonomies constructor.
 	 *
 	 * @since 5.5.0
 	 * @param callable|null $using_permalinks Supplies the current permalink mode.
+	 * @param callable|null $create_query     Builds a query from the provider arguments.
 	 */
-	public function __construct( ?callable $using_permalinks = null ) {
+	public function __construct( ?callable $using_permalinks = null, ?callable $create_query = null ) {
 		parent::__construct( $using_permalinks );
+
+		$this->create_query = $create_query ?? array( WP_Sitemaps_Factory::class, 'create_term_query' );
 
 		$this->name        = 'taxonomies';
 		$this->object_type = 'term';
@@ -104,7 +110,7 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 		$args['fields'] = 'all';
 		$args['offset'] = $offset;
 
-		$taxonomy_terms = new WP_Term_Query( $args, '_wp_current_database' );
+		$taxonomy_terms = ( $this->create_query )( $args );
 
 		if ( ! empty( $taxonomy_terms->terms ) ) {
 			foreach ( $taxonomy_terms->terms as $term ) {

@@ -15,14 +15,20 @@
  * @since 5.5.0
  */
 class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
+	/** @var callable Returns a post query for the supplied arguments. */
+	private $create_query;
+
 	/**
 	 * WP_Sitemaps_Posts constructor.
 	 *
 	 * @since 5.5.0
 	 * @param callable|null $using_permalinks Supplies the current permalink mode.
+	 * @param callable|null $create_query     Builds a query from the provider arguments.
 	 */
-	public function __construct( ?callable $using_permalinks = null ) {
+	public function __construct( ?callable $using_permalinks = null, ?callable $create_query = null ) {
 		parent::__construct( $using_permalinks );
+
+		$this->create_query = $create_query ?? array( WP_Sitemaps_Factory::class, 'create_post_query' );
 
 		$this->name        = 'posts';
 		$this->object_type = 'post';
@@ -100,7 +106,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 		$args          = $this->get_posts_query_args( $post_type );
 		$args['paged'] = $page_num;
 
-		$query = new WP_Query( $args, _wp_query_dependencies() );
+		$query = ( $this->create_query )( $args );
 
 		$url_list = array();
 
@@ -119,7 +125,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 			 * and then sort them by their modified date to find
 			 * the date the homepage was approximately last updated.
 			 */
-			$latest_posts = new WP_Query(
+			$latest_posts = ( $this->create_query )(
 				array(
 					'post_type'              => 'post',
 					'post_status'            => 'publish',
@@ -128,8 +134,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 					'no_found_rows'          => true,
 					'update_post_meta_cache' => false,
 					'update_post_term_cache' => false,
-				),
-				_wp_query_dependencies()
+				)
 			);
 
 			if ( ! empty( $latest_posts->posts ) ) {
@@ -210,7 +215,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 		$args['fields']        = 'ids';
 		$args['no_found_rows'] = false;
 
-		$query = new WP_Query( $args, _wp_query_dependencies() );
+		$query = ( $this->create_query )( $args );
 
 		$min_num_pages = ( 'page' === $post_type && 'posts' === \get_option( 'show_on_front' ) ) ? 1 : 0;
 		return max( $min_num_pages, $query->max_num_pages );

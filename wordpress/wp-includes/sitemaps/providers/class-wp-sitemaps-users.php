@@ -15,14 +15,20 @@
  * @since 5.5.0
  */
 class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
+	/** @var callable Returns a user query for the supplied arguments. */
+	private $create_query;
+
 	/**
 	 * WP_Sitemaps_Users constructor.
 	 *
 	 * @since 5.5.0
 	 * @param callable|null $using_permalinks Supplies the current permalink mode.
+	 * @param callable|null $create_query     Builds a query from the provider arguments.
 	 */
-	public function __construct( ?callable $using_permalinks = null ) {
+	public function __construct( ?callable $using_permalinks = null, ?callable $create_query = null ) {
 		parent::__construct( $using_permalinks );
+
+		$this->create_query = $create_query ?? array( WP_Sitemaps_Factory::class, 'create_user_query' );
 
 		$this->name        = 'users';
 		$this->object_type = 'user';
@@ -64,7 +70,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 		$args          = $this->get_users_query_args();
 		$args['paged'] = $page_num;
 
-		$query    = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
+		$query    = ( $this->create_query )( $args );
 		$users    = $query->get_results();
 		$url_list = array();
 
@@ -118,7 +124,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 		}
 
 		$args  = $this->get_users_query_args();
-		$query = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
+		$query = ( $this->create_query )( $args );
 
 		$total_users = $query->get_total();
 
