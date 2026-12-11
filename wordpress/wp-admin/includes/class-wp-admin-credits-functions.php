@@ -112,4 +112,14 @@ class WP_Admin_Credits_Functions {
 				break;
 		}
 	}
+
+	/** @see _wp_credits_add_profile_link() */
+	public static function _wp_credits_add_profile_link( &$display_name, $username, $profiles ) {
+		$display_name = '<a href="' . esc_url( sprintf( $profiles, $username ) ) . '">' . esc_html( $display_name ) . '</a>';
+	}
+
+	/** @see _wp_credits_build_object_link() */
+	public static function _wp_credits_build_object_link( &$data ) {
+		$data = '<a href="' . esc_url( $data[1] ) . '">' . esc_html( $data[0] ) . '</a>';
+	}
 }

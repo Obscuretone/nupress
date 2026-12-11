@@ -32,7 +32,7 @@ function wp_credits( $version = '', $locale = '' ) {
  * @param string $profiles      URL to the contributor's WordPress.org profile page.
  */
 function _wp_credits_add_profile_link( &$display_name, $username, $profiles ) {
-	$display_name = '<a href="' . esc_url( sprintf( $profiles, $username ) ) . '">' . esc_html( $display_name ) . '</a>';
+	return WP_Admin_Credits_Functions::_wp_credits_add_profile_link( $display_name, $username, $profiles );
 }
 
 /**
@@ -44,7 +44,7 @@ function _wp_credits_add_profile_link( &$display_name, $username, $profiles ) {
  * @param string $data External library data (passed by reference).
  */
 function _wp_credits_build_object_link( &$data ) {
-	$data = '<a href="' . esc_url( $data[1] ) . '">' . esc_html( $data[0] ) . '</a>';
+	return WP_Admin_Credits_Functions::_wp_credits_build_object_link( $data );
 }
 
 /**

@@ -431,4 +431,421 @@ class WP_Admin_Theme_Functions {
 			)
 		);
 	}
+
+	/** @see themes_api() */
+	public static function themes_api( $action, $args = array() ) {
+		if ( is_array( $args ) ) {
+			$args = (object) $args;
+		}
+
+		if ( 'query_themes' === $action ) {
+			$args->per_page ??= 24;
+		}
+
+		$args->locale     ??= get_user_locale();
+		$args->wp_version ??= substr( wp_get_wp_version(), 0, 3 ); // x.y
+
+		/**
+		 * Filters arguments used to query for installer pages from the WordPress.org Themes API.
+		 *
+		 * Important: An object MUST be returned to this filter.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param object $args   Arguments used to query for installer pages from the WordPress.org Themes API.
+		 * @param string $action Requested action. Likely values are 'theme_information',
+		 *                       'feature_list', or 'query_themes'.
+		 */
+		$args = apply_filters( 'themes_api_args', $args, $action );
+
+		/**
+		 * Filters whether to override the WordPress.org Themes API.
+		 *
+		 * Returning a non-false value will effectively short-circuit the WordPress.org API request.
+		 *
+		 * If `$action` is 'query_themes', 'theme_information', or 'feature_list', an object MUST
+		 * be passed. If `$action` is 'hot_tags', an array should be passed.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param false|object|array $override Whether to override the WordPress.org Themes API. Default false.
+		 * @param string             $action   Requested action. Likely values are 'theme_information',
+		 *                                    'feature_list', or 'query_themes'.
+		 * @param object             $args     Arguments used to query for installer pages from the Themes API.
+		 */
+		$res = apply_filters( 'themes_api', false, $action, $args );
+
+		if ( ! $res ) {
+			$url = 'http://api.wordpress.org/themes/info/1.2/';
+			$url = add_query_arg(
+				array(
+					'action'  => $action,
+					'request' => $args,
+				),
+				$url
+			);
+
+			$http_url = $url;
+			$ssl      = wp_http_supports( array( 'ssl' ) );
+			if ( $ssl ) {
+				$url = set_url_scheme( $url, 'https' );
+			}
+
+			$http_args = array(
+				'timeout'    => 15,
+				'user-agent' => 'WordPress/' . wp_get_wp_version() . '; ' . home_url( '/' ),
+			);
+			$request   = wp_remote_get( $url, $http_args );
+
+			if ( $ssl && is_wp_error( $request ) ) {
+				if ( ! wp_doing_ajax() ) {
+					wp_trigger_error(
+						'themes_api',
+						sprintf(
+							/* translators: %s: Support forums URL. */
+							__( 'An unexpected error occurred. Something may be wrong with WordPress.org or this server&#8217;s configuration. If you continue to have problems, please try the <a href="%s">support forums</a>.' ),
+							__( 'https://wordpress.org/support/forums/' )
+						) . ' ' . __( '(WordPress could not establish a secure connection to WordPress.org. Please contact your server administrator.)' ),
+						headers_sent() || WP_DEBUG ? E_USER_WARNING : E_USER_NOTICE
+					);
+				}
+				$request = wp_remote_get( $http_url, $http_args );
+			}
+
+			if ( is_wp_error( $request ) ) {
+				$res = new WP_Error(
+					'themes_api_failed',
+					sprintf(
+						/* translators: %s: Support forums URL. */
+						__( 'An unexpected error occurred. Something may be wrong with WordPress.org or this server&#8217;s configuration. If you continue to have problems, please try the <a href="%s">support forums</a>.' ),
+						__( 'https://wordpress.org/support/forums/' )
+					),
+					$request->get_error_message()
+				);
+			} else {
+				$res = json_decode( wp_remote_retrieve_body( $request ), true );
+				if ( is_array( $res ) ) {
+					// Object casting is required in order to match the info/1.0 format.
+					$res = (object) $res;
+				} elseif ( null === $res ) {
+					$res = new WP_Error(
+						'themes_api_failed',
+						sprintf(
+							/* translators: %s: Support forums URL. */
+							__( 'An unexpected error occurred. Something may be wrong with WordPress.org or this server&#8217;s configuration. If you continue to have problems, please try the <a href="%s">support forums</a>.' ),
+							__( 'https://wordpress.org/support/forums/' )
+						),
+						wp_remote_retrieve_body( $request )
+					);
+				}
+
+				if ( isset( $res->error ) ) {
+					$res = new WP_Error( 'themes_api_failed', $res->error );
+				}
+			}
+
+			if ( ! is_wp_error( $res ) ) {
+				// Back-compat for info/1.2 API, upgrade the theme objects in query_themes to objects.
+				if ( 'query_themes' === $action ) {
+					foreach ( $res->themes as $i => $theme ) {
+						$res->themes[ $i ] = (object) $theme;
+					}
+				}
+
+				// Back-compat for info/1.2 API, downgrade the feature_list result back to an array.
+				if ( 'feature_list' === $action ) {
+					$res = (array) $res;
+				}
+			}
+		}
+
+		/**
+		 * Filters the returned WordPress.org Themes API response.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param array|stdClass|WP_Error $res    WordPress.org Themes API response.
+		 * @param string                  $action Requested action. Likely values are 'theme_information',
+		 *                                        'feature_list', or 'query_themes'.
+		 * @param stdClass                $args   Arguments used to query for installer pages from the WordPress.org Themes API.
+		 */
+		return apply_filters( 'themes_api_result', $res, $action, $args );
+	}
+
+	/** @see customize_themes_print_templates() */
+	public static function customize_themes_print_templates() {
+		?>
+	<script type="text/html" id="tmpl-customize-themes-details-view">
+		<div class="theme-backdrop"></div>
+		<div class="theme-wrap wp-clearfix" role="document">
+			<div class="theme-header">
+				<button type="button" class="left dashicons dashicons-no"><span class="screen-reader-text">
+					<?php
+						/* translators: Hidden accessibility text. */
+						_ex( 'Previous', 'theme' );
+						?>
+				</span></button>
+				<button type="button" class="right dashicons dashicons-no"><span class="screen-reader-text">
+					<?php
+						/* translators: Hidden accessibility text. */
+						_ex( 'Next', 'theme' );
+						?>
+				</span></button>
+				<button type="button" class="close dashicons dashicons-no"><span class="screen-reader-text">
+					<?php
+						/* translators: Hidden accessibility text. */
+						_e( 'Close details dialog' );
+						?>
+				</span></button>
+			</div>
+			<div class="theme-about wp-clearfix">
+				<div class="theme-screenshots">
+				<# if ( data.screenshot && data.screenshot[0] ) { #>
+					<div class="screenshot"><img src="{{ data.screenshot[0] }}?ver={{ data.version }}" alt="" /></div>
+				<# } else { #>
+					<div class="screenshot blank"></div>
+				<# } #>
+				</div>
+
+				<div class="theme-info">
+					<# if ( data.active ) { #>
+						<span class="current-label"><?php _e( 'Active Theme' ); ?></span>
+					<# } #>
+					<h2 class="theme-name">{{{ data.name }}}<span class="theme-version">
+						<?php
+							/* translators: %s: Theme version. */
+							printf( __( 'Version: %s' ), '{{ data.version }}' );
+							?>
+					</span></h2>
+					<h3 class="theme-author">
+						<?php
+							/* translators: %s: Theme author link. */
+							printf( __( 'By %s' ), '{{{ data.authorAndUri }}}' );
+							?>
+					</h3>
+
+					<# if ( data.stars && 0 != data.num_ratings ) { #>
+						<div class="theme-rating">
+							{{{ data.stars }}}
+							<a class="num-ratings" target="_blank" href="{{ data.reviews_url }}">
+								<?php
+									printf(
+										'%1$s <span class="screen-reader-text">%2$s</span>',
+										/* translators: %s: Number of ratings. */
+										sprintf( __( '(%s ratings)' ), '{{ data.num_ratings }}' ),
+										/* translators: Hidden accessibility text. */
+										__( '(opens in a new tab)' )
+									);
+									?>
+							</a>
+						</div>
+					<# } #>
+
+					<# if ( data.hasUpdate ) { #>
+						<# if ( data.updateResponse.compatibleWP && data.updateResponse.compatiblePHP ) { #>
+							<div class="notice notice-warning notice-alt notice-large" data-slug="{{ data.id }}">
+								<h3 class="notice-title"><?php _e( 'Update Available' ); ?></h3>
+								{{{ data.update }}}
+							</div>
+						<# } else { #>
+							<div class="notice notice-error notice-alt notice-large" data-slug="{{ data.id }}">
+								<h3 class="notice-title"><?php _e( 'Update Incompatible' ); ?></h3>
+								<p>
+									<# if ( ! data.updateResponse.compatibleWP && ! data.updateResponse.compatiblePHP ) { #>
+										<?php
+											printf(
+												/* translators: %s: Theme name. */
+												__( 'There is a new version of %s available, but it does not work with your versions of WordPress and PHP.' ),
+												'{{{ data.name }}}'
+											);
+											if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+												printf(
+													/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
+													' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
+													self_admin_url( 'update-core.php' ),
+													esc_url( wp_get_update_php_url() )
+												);
+												wp_update_php_annotation( '</p><p><em>', '</em>' );
+											} elseif ( current_user_can( 'update_core' ) ) {
+												printf(
+													/* translators: %s: URL to WordPress Updates screen. */
+													' ' . __( '<a href="%s">Please update WordPress</a>.' ),
+													self_admin_url( 'update-core.php' )
+												);
+											} elseif ( current_user_can( 'update_php' ) ) {
+												printf(
+													/* translators: %s: URL to Update PHP page. */
+													' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
+													esc_url( wp_get_update_php_url() )
+												);
+												wp_update_php_annotation( '</p><p><em>', '</em>' );
+											}
+											?>
+									<# } else if ( ! data.updateResponse.compatibleWP ) { #>
+										<?php
+											printf(
+												/* translators: %s: Theme name. */
+												__( 'There is a new version of %s available, but it does not work with your version of WordPress.' ),
+												'{{{ data.name }}}'
+											);
+											if ( current_user_can( 'update_core' ) ) {
+												printf(
+													/* translators: %s: URL to WordPress Updates screen. */
+													' ' . __( '<a href="%s">Please update WordPress</a>.' ),
+													self_admin_url( 'update-core.php' )
+												);
+											}
+											?>
+									<# } else if ( ! data.updateResponse.compatiblePHP ) { #>
+										<?php
+											printf(
+												/* translators: %s: Theme name. */
+												__( 'There is a new version of %s available, but it does not work with your version of PHP.' ),
+												'{{{ data.name }}}'
+											);
+											if ( current_user_can( 'update_php' ) ) {
+												printf(
+													/* translators: %s: URL to Update PHP page. */
+													' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
+													esc_url( wp_get_update_php_url() )
+												);
+												wp_update_php_annotation( '</p><p><em>', '</em>' );
+											}
+											?>
+									<# } #>
+								</p>
+							</div>
+						<# } #>
+					<# } #>
+
+					<# if ( data.parent ) { #>
+						<p class="parent-theme">
+							<?php
+								printf(
+									/* translators: %s: Theme name. */
+									__( 'This is a child theme of %s.' ),
+									'<strong>{{{ data.parent }}}</strong>'
+								);
+								?>
+						</p>
+					<# } #>
+
+					<# if ( ! data.compatibleWP || ! data.compatiblePHP ) { #>
+						<div class="notice notice-error notice-alt notice-large"><p>
+							<# if ( ! data.compatibleWP && ! data.compatiblePHP ) { #>
+								<?php
+									_e( 'This theme does not work with your versions of WordPress and PHP.' );
+									if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+										printf(
+											/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
+											' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
+											self_admin_url( 'update-core.php' ),
+											esc_url( wp_get_update_php_url() )
+										);
+										wp_update_php_annotation( '</p><p><em>', '</em>' );
+									} elseif ( current_user_can( 'update_core' ) ) {
+										printf(
+											/* translators: %s: URL to WordPress Updates screen. */
+											' ' . __( '<a href="%s">Please update WordPress</a>.' ),
+											self_admin_url( 'update-core.php' )
+										);
+									} elseif ( current_user_can( 'update_php' ) ) {
+										printf(
+											/* translators: %s: URL to Update PHP page. */
+											' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
+											esc_url( wp_get_update_php_url() )
+										);
+										wp_update_php_annotation( '</p><p><em>', '</em>' );
+									}
+									?>
+							<# } else if ( ! data.compatibleWP ) { #>
+								<?php
+									_e( 'This theme does not work with your version of WordPress.' );
+									if ( current_user_can( 'update_core' ) ) {
+										printf(
+											/* translators: %s: URL to WordPress Updates screen. */
+											' ' . __( '<a href="%s">Please update WordPress</a>.' ),
+											self_admin_url( 'update-core.php' )
+										);
+									}
+									?>
+							<# } else if ( ! data.compatiblePHP ) { #>
+								<?php
+									_e( 'This theme does not work with your version of PHP.' );
+									if ( current_user_can( 'update_php' ) ) {
+										printf(
+											/* translators: %s: URL to Update PHP page. */
+											' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
+											esc_url( wp_get_update_php_url() )
+										);
+										wp_update_php_annotation( '</p><p><em>', '</em>' );
+									}
+									?>
+							<# } #>
+						</p></div>
+					<# } else if ( ! data.active && data.blockTheme ) { #>
+						<div class="notice notice-error notice-alt notice-large"><p>
+						<?php
+								_e( 'This theme doesn\'t support Customizer.' );
+							?>
+						<# if ( data.actions.activate ) { #>
+							<?php
+								printf(
+									/* translators: %s: URL to the themes page (also it activates the theme). */
+									' ' . __( 'However, you can still <a href="%s">activate this theme</a>, and use the Site Editor to customize it.' ),
+									'{{{ data.actions.activate }}}'
+								);
+								?>
+						<# } #>
+						</p></div>
+					<# } #>
+
+					<p class="theme-description">{{{ data.description }}}</p>
+
+					<# if ( data.tags ) { #>
+						<p class="theme-tags"><span><?php _e( 'Tags:' ); ?></span> {{{ data.tags }}}</p>
+					<# } #>
+				</div>
+			</div>
+
+			<div class="theme-actions">
+				<# if ( data.active ) { #>
+					<button type="button" class="button button-primary customize-theme"><?php _e( 'Customize' ); ?></button>
+				<# } else if ( 'installed' === data.type ) { #>
+					<div class="theme-inactive-actions">
+					<# if ( data.blockTheme ) { #>
+						<?php
+								/* translators: %s: Theme name. */
+								$aria_label = sprintf( _x( 'Activate %s', 'theme' ), '{{ data.name }}' );
+							?>
+						<# if ( data.compatibleWP && data.compatiblePHP && data.actions.activate ) { #>
+							<a href="{{{ data.actions.activate }}}" class="button button-primary activate" aria-label="<?php echo esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
+						<# } #>
+					<# } else { #>
+						<# if ( data.compatibleWP && data.compatiblePHP ) { #>
+							<button type="button" class="button button-primary preview-theme" data-slug="{{ data.id }}"><?php _e( 'Live Preview' ); ?></button>
+						<# } else { #>
+							<button class="button button-primary disabled"><?php _e( 'Live Preview' ); ?></button>
+						<# } #>
+					<# } #>
+					</div>
+					<?php if ( current_user_can( 'delete_themes' ) ) { ?>
+						<# if ( data.actions && data.actions['delete'] ) { #>
+							<a href="{{{ data.actions['delete'] }}}" data-slug="{{ data.id }}" class="button button-secondary delete-theme"><?php _e( 'Delete' ); ?></a>
+						<# } #>
+					<?php } ?>
+				<# } else { #>
+					<# if ( data.compatibleWP && data.compatiblePHP ) { #>
+						<button type="button" class="button theme-install" data-slug="{{ data.id }}"><?php _e( 'Install' ); ?></button>
+						<button type="button" class="button button-primary theme-install preview" data-slug="{{ data.id }}"><?php _e( 'Install &amp; Preview' ); ?></button>
+					<# } else { #>
+						<button type="button" class="button disabled"><?php _ex( 'Cannot Install', 'theme' ); ?></button>
+						<button type="button" class="button button-primary disabled"><?php _e( 'Install &amp; Preview' ); ?></button>
+					<# } #>
+				<# } #>
+			</div>
+		</div>
+	</script>
+	<?php
+	}
 }

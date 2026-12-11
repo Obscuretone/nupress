@@ -1984,4 +1984,1219 @@ class WP_Admin_Media_Functions {
 			exit;
 		}
 	}
+
+	/** @see wp_iframe() */
+	public static function wp_iframe( $content_func, ...$args ) {
+		global $body_id;
+
+		_wp_admin_html_begin();
+		?>
+	<title><?php bloginfo( 'name' ); ?> &rsaquo; <?php _e( 'Uploads' ); ?> &#8212; <?php _e( 'WordPress' ); ?></title>
+	<?php
+
+		wp_enqueue_style( 'colors' );
+		// Check callback name for 'media'.
+		if (
+			( is_array( $content_func ) && ! empty( $content_func[1] ) && str_starts_with( (string) $content_func[1], 'media' ) ) ||
+			( ! is_array( $content_func ) && str_starts_with( $content_func, 'media' ) )
+		) {
+			wp_enqueue_style( 'deprecated-media' );
+		}
+
+		wp_print_inline_script_tag(
+			<<<'JS'
+			function addLoadEvent( func ) {
+			if ( typeof jQuery !== 'undefined' ) {
+				jQuery( function () {
+					func();
+				} );
+			} else if ( typeof wpOnload !== 'function' ) {
+				window.wpOnload = func;
+			} else {
+				const oldOnload = window.wpOnload;
+				window.wpOnload = function () {
+					oldOnload();
+					func();
+				};
+			}
+		}
+		JS
+		);
+		wp_print_inline_script_tag(
+			sprintf(
+				'Object.assign( window, %s );',
+				wp_json_encode(
+					array(
+						'ajaxurl'   => admin_url( 'admin-ajax.php', 'relative' ),
+						'pagenow'   => 'media-upload-popup',
+						'adminpage' => 'media-upload-popup',
+						'isRtl'     => (int) is_rtl(),
+					),
+					JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
+				)
+			)
+		);
+		/** This action is documented in wp-admin/admin-header.php */
+		do_action( 'admin_enqueue_scripts', 'media-upload-popup' );
+
+		/**
+		 * Fires when admin styles enqueued for the legacy (pre-3.5.0) media upload popup are printed.
+		 *
+		 * @since 2.9.0
+		 */
+		do_action( 'admin_print_styles-media-upload-popup' );  // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		/** This action is documented in wp-admin/admin-header.php */
+		do_action( 'admin_print_styles' );
+
+		/**
+		 * Fires when admin scripts enqueued for the legacy (pre-3.5.0) media upload popup are printed.
+		 *
+		 * @since 2.9.0
+		 */
+		do_action( 'admin_print_scripts-media-upload-popup' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		/** This action is documented in wp-admin/admin-header.php */
+		do_action( 'admin_print_scripts' );
+
+		/**
+		 * Fires when scripts enqueued for the admin header for the legacy (pre-3.5.0)
+		 * media upload popup are printed.
+		 *
+		 * @since 2.9.0
+		 */
+		do_action( 'admin_head-media-upload-popup' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		/** This action is documented in wp-admin/admin-header.php */
+		do_action( 'admin_head' );
+
+		if ( is_string( $content_func ) ) {
+			/**
+			 * Fires in the admin header for each specific form tab in the legacy
+			 * (pre-3.5.0) media upload popup.
+			 *
+			 * The dynamic portion of the hook name, `$content_func`, refers to the form
+			 * callback for the media upload type.
+			 *
+			 * @since 2.5.0
+			 */
+			do_action( "admin_head_{$content_func}" );
+		}
+
+		$body_id_attr = '';
+
+		if ( isset( $body_id ) ) {
+			$body_id_attr = ' id="' . $body_id . '"';
+		}
+
+		?>
+	</head>
+	<body<?php echo $body_id_attr; ?> class="wp-core-ui no-js <?php echo 'admin-color-' . sanitize_html_class( get_user_option( 'admin_color' ), 'modern' ); ?>">
+	<?php
+		wp_print_inline_script_tag(
+			<<<'JS'
+			document.body.className = document.body.className.replace( 'no-js', 'js' );
+		JS
+		);
+
+		call_user_func_array( $content_func, $args );
+
+		/** This action is documented in wp-admin/admin-footer.php */
+		do_action( 'admin_print_footer_scripts' );
+
+		wp_print_inline_script_tag(
+			<<<'JS'
+			if ( typeof wpOnload === 'function' ) {
+			wpOnload();
+		}
+		JS
+		);
+		?>
+	</body>
+	</html>
+	<?php
+	}
+
+	/** @see media_upload_form() */
+	public static function media_upload_form( $errors = null ) {
+		global $type, $tab;
+
+		if ( ! _device_can_upload() ) {
+			echo '<p>' . sprintf(
+				/* translators: %s: https://apps.wordpress.org/ */
+				__( 'The web browser on your device cannot be used to upload files. You may be able to use the <a href="%s">native app for your device</a> instead.' ),
+				'https://apps.wordpress.org/'
+			) . '</p>';
+			return;
+		}
+
+		$upload_action_url = admin_url( 'async-upload.php' );
+		$post_id           = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
+		$_type             = $type ?? '';
+		$_tab              = $tab ?? '';
+
+		$max_upload_size = wp_max_upload_size();
+		if ( ! $max_upload_size ) {
+			$max_upload_size = 0;
+		}
+
+		?>
+	<div id="media-upload-notice">
+	<?php
+
+		if ( isset( $errors['upload_notice'] ) ) {
+			echo $errors['upload_notice'];
+		}
+
+		?>
+	</div>
+	<div id="media-upload-error">
+	<?php
+
+		if ( isset( $errors['upload_error'] ) && is_wp_error( $errors['upload_error'] ) ) {
+			echo $errors['upload_error']->get_error_message();
+		}
+
+		?>
+	</div>
+	<?php
+
+		if ( is_multisite() && ! is_upload_space_available() ) {
+			/**
+			 * Fires when an upload will exceed the defined upload space quota for a network site.
+			 *
+			 * @since 3.5.0
+			 */
+			do_action( 'upload_ui_over_quota' );
+			return;
+		}
+
+		/**
+		 * Fires just before the legacy (pre-3.5.0) upload interface is loaded.
+		 *
+		 * @since 2.6.0
+		 */
+		do_action( 'pre-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		$post_params = array(
+			'post_id'  => $post_id,
+			'_wpnonce' => wp_create_nonce( 'media-form' ),
+			'type'     => $_type,
+			'tab'      => $_tab,
+			'short'    => '1',
+		);
+
+		/**
+		 * Filters the media upload post parameters.
+		 *
+		 * @since 3.1.0 As 'swfupload_post_params'
+		 * @since 3.3.0
+		 *
+		 * @param array $post_params An array of media upload parameters used by Plupload.
+		 */
+		$post_params = apply_filters( 'upload_post_params', $post_params );
+
+		/*
+		* Since 4.9 the `runtimes` setting is hardcoded in our version of Plupload to `html5,html4`,
+		* and the `flash_swf_url` and `silverlight_xap_url` are not used.
+		*/
+		$plupload_init = array(
+			'browse_button'    => 'plupload-browse-button',
+			'container'        => 'plupload-upload-ui',
+			'drop_element'     => 'drag-drop-area',
+			'file_data_name'   => 'async-upload',
+			'url'              => $upload_action_url,
+			'filters'          => array( 'max_file_size' => $max_upload_size . 'b' ),
+			'multipart_params' => $post_params,
+		);
+
+		/*
+		 * Currently only iOS Safari supports multiple files uploading,
+		 * but iOS 7.x has a bug that prevents uploading of videos when enabled.
+		 * See #29602.
+		 */
+		if (
+			wp_is_mobile() &&
+			str_contains( $_SERVER['HTTP_USER_AGENT'], 'OS 7_' ) &&
+			str_contains( $_SERVER['HTTP_USER_AGENT'], 'like Mac OS X' )
+		) {
+			$plupload_init['multi_selection'] = false;
+		}
+
+		/** This filter is documented in wp-includes/rest-api/endpoints/class-wp-rest-attachments-controller.php */
+		$prevent_unsupported_uploads = apply_filters( 'wp_prevent_unsupported_mime_type_uploads', true, null );
+
+		if ( $prevent_unsupported_uploads ) {
+			// Check if WebP images can be edited.
+			if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+				$plupload_init['webp_upload_error'] = true;
+			}
+
+			// Check if AVIF images can be edited.
+			if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/avif' ) ) ) {
+				$plupload_init['avif_upload_error'] = true;
+			}
+		}
+
+		/**
+		 * Filters the default Plupload settings.
+		 *
+		 * @since 3.3.0
+		 *
+		 * @param array<string, mixed> $plupload_init An array of default settings used by Plupload.
+		 */
+		$plupload_init = apply_filters( 'plupload_init', $plupload_init );
+
+		// Verify size is an int. If not return default value.
+		$large_size_h = absint( get_option( 'large_size_h' ) );
+
+		if ( ! $large_size_h ) {
+			$large_size_h = 1024;
+		}
+
+		$large_size_w = absint( get_option( 'large_size_w' ) );
+
+		if ( ! $large_size_w ) {
+			$large_size_w = 1024;
+		}
+
+		wp_print_inline_script_tag(
+			sprintf(
+				'Object.assign( window, %s );',
+				wp_json_encode(
+					array(
+						'resize_height'  => $large_size_h,
+						'resize_width'   => $large_size_w,
+						'wpUploaderInit' => $plupload_init,
+					),
+					JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
+				)
+			)
+		);
+		?>
+
+	<div id="plupload-upload-ui" class="hide-if-no-js">
+	<?php
+		/**
+		 * Fires before the upload interface loads.
+		 *
+		 * @since 2.6.0 As 'pre-flash-upload-ui'
+		 * @since 3.3.0
+		 */
+		do_action( 'pre-plupload-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		?>
+	<div id="drag-drop-area">
+		<div class="drag-drop-inside">
+		<p class="drag-drop-info"><?php _e( 'Drop files to upload' ); ?></p>
+		<p><?php _ex( 'or', 'Uploader: Drop files here - or - Select Files' ); ?></p>
+		<p class="drag-drop-buttons"><input id="plupload-browse-button" type="button" value="<?php esc_attr_e( 'Select Files' ); ?>" class="button" /></p>
+		</div>
+	</div>
+	<?php
+		/**
+		 * Fires after the upload interface loads.
+		 *
+		 * @since 2.6.0 As 'post-flash-upload-ui'
+		 * @since 3.3.0
+		 */
+		do_action( 'post-plupload-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+		?>
+	</div>
+
+	<div id="html-upload-ui" class="hide-if-js">
+	<?php
+		/**
+		 * Fires before the upload button in the media upload interface.
+		 *
+		 * @since 2.6.0
+		 */
+		do_action( 'pre-html-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		?>
+	<p id="async-upload-wrap">
+		<label class="screen-reader-text" for="async-upload">
+			<?php
+				/* translators: Hidden accessibility text. */
+				_ex( 'Upload', 'verb' );
+				?>
+		</label>
+		<input type="file" name="async-upload" id="async-upload" />
+		<?php submit_button( _x( 'Upload', 'verb' ), 'primary', 'html-upload', false ); ?>
+		<a href="#" onclick="try{top.tb_remove();}catch(e){}; return false;"><?php _e( 'Cancel' ); ?></a>
+	</p>
+	<div class="clear"></div>
+	<?php
+		/**
+		 * Fires after the upload button in the media upload interface.
+		 *
+		 * @since 2.6.0
+		 */
+		do_action( 'post-html-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		?>
+	</div>
+
+<p class="max-upload-size">
+	<?php
+		/* translators: %s: Maximum allowed file size. */
+		printf( __( 'Maximum upload file size: %s.' ), esc_html( size_format( $max_upload_size ) ) );
+		?>
+</p>
+	<?php
+
+		/**
+		 * Fires on the post upload UI screen.
+		 *
+		 * Legacy (pre-3.5.0) media workflow hook.
+		 *
+		 * @since 2.6.0
+		 */
+		do_action( 'post-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+	}
+
+	/** @see media_upload_type_form() */
+	public static function media_upload_type_form( $type = 'file', $errors = null, $id = null ) {
+
+		media_upload_header();
+
+		$post_id = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
+
+		$form_action_url = admin_url( "media-upload.php?type=$type&tab=type&post_id=$post_id" );
+
+		/**
+		 * Filters the media upload form action URL.
+		 *
+		 * @since 2.6.0
+		 *
+		 * @param string $form_action_url The media upload form action URL.
+		 * @param string $type            The type of media. Default 'file'.
+		 */
+		$form_action_url = apply_filters( 'media_upload_form_url', $form_action_url, $type );
+		$form_class      = 'media-upload-form type-form validate';
+
+		if ( get_user_setting( 'uploader' ) ) {
+			$form_class .= ' html-uploader';
+		}
+
+		?>
+	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="<?php echo $type; ?>-form">
+		<?php submit_button( '', 'hidden', 'save', false ); ?>
+	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
+		<?php wp_nonce_field( 'media-form' ); ?>
+
+	<h3 class="media-title"><?php _e( 'Add media files from your computer' ); ?></h3>
+
+	<?php media_upload_form( $errors ); ?>
+
+	<?php
+		wp_print_inline_script_tag(
+			<<<'JS'
+			jQuery( function ( $ ) {
+			var preloaded = $( '.media-item.preloaded' );
+			if ( preloaded.length > 0 ) {
+				preloaded.each( function () {
+					prepareMediaItem( { id: this.id.replace( /[^0-9]/g, '' ) }, '' );
+				} );
+			}
+			updateMediaForm();
+		} );
+		JS
+		);
+		?>
+	<div id="media-items">
+	<?php
+
+		if ( $id ) {
+			if ( ! is_wp_error( $id ) ) {
+				add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
+				echo get_media_items( $id, $errors );
+			} else {
+				echo '<div id="media-upload-error">' . esc_html( $id->get_error_message() ) . '</div></div>';
+				exit;
+			}
+		}
+
+		?>
+	</div>
+
+	<p class="savebutton ml-submit">
+		<?php submit_button( __( 'Save all changes' ), '', 'save', false ); ?>
+	</p>
+	</form>
+	<?php
+	}
+
+	/** @see media_upload_type_url_form() */
+	public static function media_upload_type_url_form( $type = null, $errors = null, $id = null ) {
+		if ( null === $type ) {
+			$type = 'image';
+		}
+
+		media_upload_header();
+
+		$post_id = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
+
+		$form_action_url = admin_url( "media-upload.php?type=$type&tab=type&post_id=$post_id" );
+		/** This filter is documented in wp-admin/includes/media.php */
+		$form_action_url = apply_filters( 'media_upload_form_url', $form_action_url, $type );
+		$form_class      = 'media-upload-form type-form validate';
+
+		if ( get_user_setting( 'uploader' ) ) {
+			$form_class .= ' html-uploader';
+		}
+
+		?>
+	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="<?php echo $type; ?>-form">
+	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
+		<?php wp_nonce_field( 'media-form' ); ?>
+
+	<h3 class="media-title"><?php _e( 'Insert media from another website' ); ?></h3>
+
+	<?php ob_start(); ?>
+	<script>
+	var addExtImage = {
+
+	width : '',
+	height : '',
+	align : 'alignnone',
+
+	insert : function() {
+		var t = this, html, f = document.forms[0], cls, title = '', alt = '', caption = '';
+
+		if ( '' === f.src.value || '' === t.width )
+			return false;
+
+		if ( f.alt.value )
+			alt = f.alt.value.replace(/'/g, '&#039;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+		<?php
+			/** This filter is documented in wp-admin/includes/media.php */
+			if ( ! apply_filters( 'disable_captions', '' ) ) {
+				?>
+			if ( f.caption.value ) {
+				caption = f.caption.value.replace(/\r\n|\r/g, '\n');
+				caption = caption.replace(/<[a-zA-Z0-9]+( [^<>]+)?>/g, function(a){
+					return a.replace(/[\r\n\t]+/, ' ');
+				});
+
+				caption = caption.replace(/\s*\n\s*/g, '<br />');
+			}
+			<?php
+			}
+
+			?>
+		cls = caption ? '' : ' class="'+t.align+'"';
+
+		html = '<img alt="'+alt+'" src="'+f.src.value+'"'+cls+' width="'+t.width+'" height="'+t.height+'" />';
+
+		if ( f.url.value ) {
+			url = f.url.value.replace(/'/g, '&#039;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+			html = '<a href="'+url+'">'+html+'</a>';
+		}
+
+		if ( caption )
+			html = '[caption id="" align="'+t.align+'" width="'+t.width+'"]'+html+caption+'[/caption]';
+
+		var win = window.dialogArguments || opener || parent || top;
+		win.send_to_editor(html);
+		return false;
+	},
+
+	resetImageData : function() {
+		var t = addExtImage;
+
+		t.width = t.height = '';
+		document.getElementById('go_button').style.color = '#bbb';
+		if ( ! document.forms[0].src.value )
+			document.getElementById('status_img').innerHTML = '';
+		else document.getElementById('status_img').innerHTML = '<img src="<?php echo esc_url( admin_url( 'images/no.png' ) ); ?>" alt="" />';
+	},
+
+	updateImageData : function() {
+		var t = addExtImage;
+
+		t.width = t.preloadImg.width;
+		t.height = t.preloadImg.height;
+		document.getElementById('go_button').style.color = '#333';
+		document.getElementById('status_img').innerHTML = '<img src="<?php echo esc_url( admin_url( 'images/yes.png' ) ); ?>" alt="" />';
+	},
+
+	getImageData : function() {
+		if ( jQuery('table.describe').hasClass('not-image') )
+			return;
+
+		var t = addExtImage, src = document.forms[0].src.value;
+
+		if ( ! src ) {
+			t.resetImageData();
+			return false;
+		}
+
+		document.getElementById('status_img').innerHTML = '<img src="<?php echo esc_url( admin_url( 'images/spinner-2x.gif' ) ); ?>" alt="" width="16" height="16" />';
+		t.preloadImg = new Image();
+		t.preloadImg.onload = t.updateImageData;
+		t.preloadImg.onerror = t.resetImageData;
+		t.preloadImg.src = src;
+	}
+	};
+
+	jQuery( function($) {
+		$('.media-types input').click( function() {
+			$('table.describe').toggleClass('not-image', $('#not-image').prop('checked') );
+		});
+	} );
+	</script>
+	<?php wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( (string) ob_get_clean() ) ); ?>
+
+	<div id="media-items">
+	<div class="media-item media-blank">
+	<?php
+		/**
+		 * Filters the insert media from URL form HTML.
+		 *
+		 * @since 3.3.0
+		 *
+		 * @param string $form_html The insert from URL form HTML.
+		 */
+		echo apply_filters( 'type_url_form_media', wp_media_insert_url_form( $type ) );
+
+		?>
+	</div>
+	</div>
+	</form>
+	<?php
+	}
+
+	/** @see media_upload_gallery_form() */
+	public static function media_upload_gallery_form( $errors ) {
+		global $redir_tab, $type;
+
+		$redir_tab = 'gallery';
+		media_upload_header();
+
+		$post_id         = (int) $_REQUEST['post_id'];
+		$form_action_url = admin_url( "media-upload.php?type=$type&tab=gallery&post_id=$post_id" );
+		/** This filter is documented in wp-admin/includes/media.php */
+		$form_action_url = apply_filters( 'media_upload_form_url', $form_action_url, $type );
+		$form_class      = 'media-upload-form validate';
+
+		if ( get_user_setting( 'uploader' ) ) {
+			$form_class .= ' html-uploader';
+		}
+
+		wp_print_inline_script_tag(
+			<<<'JS'
+			jQuery( function ( $ ) {
+			var preloaded = $( '.media-item.preloaded' );
+			if ( preloaded.length > 0 ) {
+				preloaded.each( function () {
+					prepareMediaItem( { id: this.id.replace( /[^0-9]/g, '' ) }, '' );
+				} );
+				updateMediaForm();
+			}
+		} );
+		JS
+		);
+		?>
+	<div id="sort-buttons" class="hide-if-no-js">
+	<span>
+		<?php _e( 'All Tabs:' ); ?>
+	<a href="#" id="showall"><?php _e( 'Show' ); ?></a>
+	<a href="#" id="hideall" style="display:none;"><?php _e( 'Hide' ); ?></a>
+	</span>
+		<?php _e( 'Sort Order:' ); ?>
+	<a href="#" id="asc"><?php _e( 'Ascending' ); ?></a> |
+	<a href="#" id="desc"><?php _e( 'Descending' ); ?></a> |
+	<a href="#" id="clear"><?php _ex( 'Clear', 'verb' ); ?></a>
+	</div>
+	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="gallery-form">
+		<?php wp_nonce_field( 'media-form' ); ?>
+	<table class="widefat">
+	<thead><tr>
+	<th><?php _e( 'Media' ); ?></th>
+	<th class="order-head"><?php _e( 'Order' ); ?></th>
+	<th class="actions-head"><?php _e( 'Actions' ); ?></th>
+	</tr></thead>
+	</table>
+	<div id="media-items">
+		<?php add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
+		<?php echo get_media_items( $post_id, $errors ); ?>
+	</div>
+
+	<p class="ml-submit">
+		<?php
+			submit_button(
+				__( 'Save all changes' ),
+				'savebutton',
+				'save',
+				false,
+				array(
+					'id'    => 'save-all',
+					'style' => 'display: none;',
+				)
+			);
+			?>
+	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
+	<input type="hidden" name="type" value="<?php echo esc_attr( $GLOBALS['type'] ); ?>" />
+	<input type="hidden" name="tab" value="<?php echo esc_attr( $GLOBALS['tab'] ); ?>" />
+	</p>
+
+	<div id="gallery-settings" style="display:none;">
+	<div class="title"><?php _e( 'Gallery Settings' ); ?></div>
+	<table id="basic" class="describe"><tbody>
+		<tr>
+		<th scope="row" class="label">
+			<label>
+			<span class="alignleft"><?php _e( 'Link thumbnails to:' ); ?></span>
+			</label>
+		</th>
+		<td class="field">
+			<input type="radio" name="linkto" id="linkto-file" value="file" />
+			<label for="linkto-file" class="radio"><?php _e( 'Image File' ); ?></label>
+
+			<input type="radio" checked="checked" name="linkto" id="linkto-post" value="post" />
+			<label for="linkto-post" class="radio"><?php _e( 'Attachment Page' ); ?></label>
+		</td>
+		</tr>
+
+		<tr>
+		<th scope="row" class="label">
+			<label>
+			<span class="alignleft"><?php _e( 'Order images by:' ); ?></span>
+			</label>
+		</th>
+		<td class="field">
+			<select id="orderby" name="orderby">
+				<option value="menu_order" selected="selected"><?php _e( 'Menu order' ); ?></option>
+				<option value="title"><?php _e( 'Title' ); ?></option>
+				<option value="post_date"><?php _e( 'Date/Time' ); ?></option>
+				<option value="rand"><?php _e( 'Random' ); ?></option>
+			</select>
+		</td>
+		</tr>
+
+		<tr>
+		<th scope="row" class="label">
+			<label>
+			<span class="alignleft"><?php _e( 'Order:' ); ?></span>
+			</label>
+		</th>
+		<td class="field">
+			<input type="radio" checked="checked" name="order" id="order-asc" value="asc" />
+			<label for="order-asc" class="radio"><?php _e( 'Ascending' ); ?></label>
+
+			<input type="radio" name="order" id="order-desc" value="desc" />
+			<label for="order-desc" class="radio"><?php _e( 'Descending' ); ?></label>
+		</td>
+		</tr>
+
+		<tr>
+		<th scope="row" class="label">
+			<label>
+			<span class="alignleft"><?php _e( 'Gallery columns:' ); ?></span>
+			</label>
+		</th>
+		<td class="field">
+			<select id="columns" name="columns">
+				<option value="1">1</option>
+				<option value="2">2</option>
+				<option value="3" selected="selected">3</option>
+				<option value="4">4</option>
+				<option value="5">5</option>
+				<option value="6">6</option>
+				<option value="7">7</option>
+				<option value="8">8</option>
+				<option value="9">9</option>
+			</select>
+		</td>
+		</tr>
+	</tbody></table>
+
+	<p class="ml-submit">
+	<input type="button" class="button" style="display:none;" onMouseDown="wpgallery.update();" name="insert-gallery" id="insert-gallery" value="<?php esc_attr_e( 'Insert gallery' ); ?>" />
+	<input type="button" class="button" style="display:none;" onMouseDown="wpgallery.update();" name="update-gallery" id="update-gallery" value="<?php esc_attr_e( 'Update gallery settings' ); ?>" />
+	</p>
+	</div>
+	</form>
+	<?php
+	}
+
+	/** @see media_upload_library_form() */
+	public static function media_upload_library_form( $errors ) {
+		global $wpdb, $wp_query, $wp_locale, $type, $tab, $post_mime_types;
+
+		media_upload_header();
+
+		$post_id = isset( $_REQUEST['post_id'] ) ? (int) $_REQUEST['post_id'] : 0;
+
+		$form_action_url = admin_url( "media-upload.php?type=$type&tab=library&post_id=$post_id" );
+		/** This filter is documented in wp-admin/includes/media.php */
+		$form_action_url = apply_filters( 'media_upload_form_url', $form_action_url, $type );
+		$form_class      = 'media-upload-form validate';
+
+		if ( get_user_setting( 'uploader' ) ) {
+			$form_class .= ' html-uploader';
+		}
+
+		$q                   = $_GET;
+		$q['posts_per_page'] = 10;
+		$q['paged']          = isset( $q['paged'] ) ? (int) $q['paged'] : 0;
+		if ( $q['paged'] < 1 ) {
+			$q['paged'] = 1;
+		}
+		$q['offset'] = ( $q['paged'] - 1 ) * 10;
+		if ( $q['offset'] < 1 ) {
+			$q['offset'] = 0;
+		}
+
+		list($post_mime_types, $avail_post_mime_types) = wp_edit_attachments_query( $q );
+
+		?>
+	<form id="filter" method="get">
+	<input type="hidden" name="type" value="<?php echo esc_attr( $type ); ?>" />
+	<input type="hidden" name="tab" value="<?php echo esc_attr( $tab ); ?>" />
+	<input type="hidden" name="post_id" value="<?php echo (int) $post_id; ?>" />
+	<input type="hidden" name="post_mime_type" value="<?php echo isset( $_GET['post_mime_type'] ) ? esc_attr( $_GET['post_mime_type'] ) : ''; ?>" />
+	<input type="hidden" name="context" value="<?php echo isset( $_GET['context'] ) ? esc_attr( $_GET['context'] ) : ''; ?>" />
+
+	<p id="media-search" class="search-box">
+		<label class="screen-reader-text" for="media-search-input">
+			<?php
+				/* translators: Hidden accessibility text. */
+				_e( 'Search Media:' );
+				?>
+		</label>
+		<input type="search" id="media-search-input" name="s" value="<?php the_search_query(); ?>" />
+		<?php submit_button( __( 'Search Media' ), '', '', false ); ?>
+	</p>
+
+	<ul class="subsubsub">
+		<?php
+			$type_links = array();
+			$_num_posts = (array) wp_count_attachments();
+			$matches    = wp_match_mime_types( array_keys( $post_mime_types ), array_keys( $_num_posts ) );
+			foreach ( $matches as $_type => $reals ) {
+				foreach ( $reals as $real ) {
+					if ( isset( $num_posts[ $_type ] ) ) {
+						$num_posts[ $_type ] += $_num_posts[ $real ];
+					} else {
+						$num_posts[ $_type ] = $_num_posts[ $real ];
+					}
+				}
+			}
+			// If available type specified by media button clicked, filter by that type.
+			if ( empty( $_GET['post_mime_type'] ) && ! empty( $num_posts[ $type ] ) ) {
+				$_GET['post_mime_type']                        = $type;
+				list($post_mime_types, $avail_post_mime_types) = wp_edit_attachments_query();
+			}
+			if ( empty( $_GET['post_mime_type'] ) || 'all' === $_GET['post_mime_type'] ) {
+				$class = ' class="current"';
+			} else {
+				$class = '';
+			}
+			$type_links[] = '<li><a href="' . esc_url(
+				add_query_arg(
+					array(
+						'post_mime_type' => 'all',
+						'paged'          => false,
+						'm'              => false,
+					)
+				)
+			) . '"' . $class . '>' . __( 'All Types' ) . '</a>';
+			foreach ( $post_mime_types as $mime_type => $label ) {
+				$class = '';
+
+				if ( ! wp_match_mime_types( $mime_type, $avail_post_mime_types ) ) {
+					continue;
+				}
+
+				if ( isset( $_GET['post_mime_type'] ) && wp_match_mime_types( $mime_type, $_GET['post_mime_type'] ) ) {
+					$class = ' class="current"';
+				}
+
+				$type_links[] = '<li><a href="' . esc_url(
+					add_query_arg(
+						array(
+							'post_mime_type' => $mime_type,
+							'paged'          => false,
+						)
+					)
+				) . '"' . $class . '>' . sprintf( translate_nooped_plural( $label[2], $num_posts[ $mime_type ] ), '<span id="' . $mime_type . '-counter">' . number_format_i18n( $num_posts[ $mime_type ] ) . '</span>' ) . '</a>';
+			}
+			/**
+			 * Filters the media upload mime type list items.
+			 *
+			 * Returned values should begin with an `<li>` tag.
+			 *
+			 * @since 3.1.0
+			 *
+			 * @param string[] $type_links An array of list items containing mime type link HTML.
+			 */
+			echo implode( ' | </li>', apply_filters( 'media_upload_mime_type_links', $type_links ) ) . '</li>';
+			unset( $type_links );
+			?>
+	</ul>
+
+	<div class="tablenav">
+
+		<?php
+			$page_links = paginate_links(
+				array(
+					'base'      => add_query_arg( 'paged', '%#%' ),
+					'format'    => '',
+					'prev_text' => __( '&laquo;' ),
+					'next_text' => __( '&raquo;' ),
+					'total'     => (int) ceil( $wp_query->found_posts / 10 ),
+					'current'   => $q['paged'],
+				)
+			);
+
+			if ( $page_links ) {
+				echo "<div class='tablenav-pages'>$page_links</div>";
+			}
+			?>
+
+	<div class="alignleft actions">
+		<?php
+			$months = $wpdb->get_results(
+				"SELECT DISTINCT YEAR( post_date ) AS year, MONTH( post_date ) AS month
+			FROM $wpdb->posts
+			WHERE post_type = 'attachment'
+			ORDER BY post_date DESC"
+			);
+
+			$month_count    = count( $months );
+			$selected_month = isset( $_GET['m'] ) ? (int) $_GET['m'] : 0;
+
+			if ( $month_count && ( 1 !== $month_count || 0 !== (int) $months[0]->month ) ) {
+				?>
+			<select name='m'>
+				<option<?php selected( $selected_month, 0 ); ?> value='0'><?php _e( 'All dates' ); ?></option>
+			<?php
+				foreach ( $months as $arc_row ) {
+					if ( 0 === (int) $arc_row->year ) {
+						continue;
+					}
+
+					$month = zeroise( $arc_row->month, 2 );
+					$year  = $arc_row->year;
+
+					printf(
+						"<option %s value='%s'>%s</option>\n",
+						selected( $selected_month, $year . $month, false ),
+						esc_attr( $year . $month ),
+						/* translators: 1: Month name, 2: 4-digit year. */
+						esc_html( sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $month ), $year ) )
+					);
+				}
+				?>
+			</select>
+		<?php } ?>
+
+		<?php submit_button( __( 'Filter &#187;' ), 'compact', 'post-query-submit', false ); ?>
+
+	</div>
+
+	<br class="clear" />
+	</div>
+	</form>
+
+	<form enctype="multipart/form-data" method="post" action="<?php echo esc_url( $form_action_url ); ?>" class="<?php echo $form_class; ?>" id="library-form">
+	<?php wp_nonce_field( 'media-form' ); ?>
+
+	<?php
+		wp_print_inline_script_tag(
+			<<<'JS'
+			jQuery( function ( $ ) {
+			var preloaded = $( '.media-item.preloaded' );
+			if ( preloaded.length > 0 ) {
+				preloaded.each( function () {
+					prepareMediaItem( { id: this.id.replace( /[^0-9]/g, '' ) }, '' );
+				} );
+				updateMediaForm();
+			}
+		} );
+		JS
+		);
+		?>
+
+	<div id="media-items">
+		<?php add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 ); ?>
+		<?php echo get_media_items( null, $errors ); ?>
+	</div>
+	<p class="ml-submit">
+		<?php submit_button( __( 'Save all changes' ), 'savebutton', 'save', false ); ?>
+	<input type="hidden" name="post_id" id="post_id" value="<?php echo (int) $post_id; ?>" />
+	</p>
+	</form>
+	<?php
+	}
+
+	/** @see media_upload_flash_bypass() */
+	public static function media_upload_flash_bypass() {
+		?>
+	<p class="upload-flash-bypass">
+	<?php
+			printf(
+				/* translators: %s: HTML attributes for button. */
+				__( 'You are using the multi-file uploader. Problems? Try the <button %s>browser uploader</button> instead.' ),
+				'type="button" class="button-link"'
+			);
+		?>
+	</p>
+	<?php
+	}
+
+	/** @see media_upload_html_bypass() */
+	public static function media_upload_html_bypass() {
+		?>
+	<p class="upload-html-bypass hide-if-no-js">
+	<?php
+			printf(
+				/* translators: %s: HTML attributes for button. */
+				__( 'You are using the browser&#8217;s built-in file uploader. The WordPress uploader includes multiple file selection and drag and drop capability. <button %s>Switch to the multi-file uploader</button>.' ),
+				'type="button" class="button-link"'
+			);
+		?>
+	</p>
+	<?php
+	}
+
+	/** @see media_upload_max_image_resize() */
+	public static function media_upload_max_image_resize() {
+		$checked = get_user_setting( 'upload_resize' ) ? ' checked="true"' : '';
+		$a       = '';
+		$end     = '';
+
+		if ( current_user_can( 'manage_options' ) ) {
+			$a   = '<a href="' . esc_url( admin_url( 'options-media.php' ) ) . '" target="_blank">';
+			$end = '</a>';
+		}
+
+		?>
+	<p class="hide-if-no-js"><label>
+	<input name="image_resize" type="checkbox" id="image_resize" value="true"<?php echo $checked; ?> />
+	<?php
+		/* translators: 1: Link start tag, 2: Link end tag, 3: Width, 4: Height. */
+		printf( __( 'Scale images to match the large size selected in %1$simage options%2$s (%3$d &times; %4$d).' ), $a, $end, (int) get_option( 'large_size_w', '1024' ), (int) get_option( 'large_size_h', '1024' ) );
+
+		?>
+	</label></p>
+	<?php
+	}
+
+	/** @see attachment_submitbox_metadata() */
+	public static function attachment_submitbox_metadata() {
+		$post          = get_post();
+		$attachment_id = $post->ID;
+
+		$file     = get_attached_file( $attachment_id );
+		$filename = esc_html( wp_basename( $file ) );
+
+		$media_dims = '';
+		$meta       = wp_get_attachment_metadata( $attachment_id );
+
+		if ( isset( $meta['width'], $meta['height'] ) ) {
+			/* translators: 1: A number of pixels wide, 2: A number of pixels tall. */
+			$media_dims .= "<span id='media-dims-$attachment_id'>" . sprintf( __( '%1$s by %2$s pixels' ), $meta['width'], $meta['height'] ) . '</span>';
+		}
+		/** This filter is documented in wp-admin/includes/media.php */
+		$media_dims = apply_filters( 'media_meta', $media_dims, $post );
+
+		$att_url = wp_get_attachment_url( $attachment_id );
+
+		$author = new WP_User( $post->post_author );
+
+		$uploaded_by_name = __( '(no author)' );
+		$uploaded_by_link = '';
+
+		if ( $author->exists() ) {
+			$uploaded_by_name = $author->display_name ? $author->display_name : $author->nickname;
+			$uploaded_by_link = get_edit_user_link( $author->ID );
+		}
+		?>
+	<div class="misc-pub-section misc-pub-uploadedby word-wrap-break-word">
+		<?php if ( $uploaded_by_link ) { ?>
+			<?php _e( 'Uploaded by:' ); ?> <a href="<?php echo $uploaded_by_link; ?>"><strong><?php echo $uploaded_by_name; ?></strong></a>
+		<?php } else { ?>
+			<?php _e( 'Uploaded by:' ); ?> <strong><?php echo $uploaded_by_name; ?></strong>
+		<?php } ?>
+	</div>
+
+	<?php
+		if ( $post->post_parent ) {
+			$post_parent = get_post( $post->post_parent );
+			if ( $post_parent && current_user_can( 'read_post', $post_parent->ID ) ) {
+				$uploaded_to_title = $post_parent->post_title ? $post_parent->post_title : __( '(no title)' );
+				$uploaded_to_link  = get_edit_post_link( $post->post_parent, 'raw' );
+				?>
+			<div class="misc-pub-section misc-pub-uploadedto">
+				<?php if ( $uploaded_to_link ) { ?>
+					<?php _e( 'Uploaded to:' ); ?> <a href="<?php echo $uploaded_to_link; ?>"><strong><?php echo $uploaded_to_title; ?></strong></a>
+				<?php } else { ?>
+					<?php _e( 'Uploaded to:' ); ?> <strong><?php echo $uploaded_to_title; ?></strong>
+				<?php } ?>
+			</div>
+			<?php
+			}
+		}
+		?>
+
+	<div class="misc-pub-section misc-pub-attachment">
+		<label for="attachment_url"><?php _e( 'File URL:' ); ?></label>
+		<input type="text" class="widefat urlfield ltr" readonly="readonly" name="attachment_url" id="attachment_url" value="<?php echo esc_attr( $att_url ); ?>" />
+		<span class="copy-to-clipboard-container">
+			<button type="button" class="button copy-attachment-url edit-media" data-clipboard-target="#attachment_url"><?php _e( 'Copy URL to clipboard' ); ?></button>
+			<span class="success hidden" aria-hidden="true"><?php _e( 'Copied!' ); ?></span>
+		</span>
+	</div>
+	<div class="misc-pub-section misc-pub-download">
+		<a href="<?php echo esc_url( $att_url ); ?>" download><?php _e( 'Download file' ); ?></a>
+	</div>
+	<div class="misc-pub-section misc-pub-filename">
+		<?php _e( 'File name:' ); ?> <strong><?php echo $filename; ?></strong>
+	</div>
+	<div class="misc-pub-section misc-pub-filetype">
+		<?php _e( 'File type:' ); ?>
+		<strong>
+		<?php
+
+			if ( preg_match( '/^.*?\.(\w+)$/', get_attached_file( $post->ID ), $matches ) ) {
+				echo esc_html( strtoupper( $matches[1] ) );
+				list( $mime_type ) = explode( '/', $post->post_mime_type );
+				if ( 'image' !== $mime_type && ! empty( $meta['mime_type'] ) ) {
+					if ( "$mime_type/" . strtolower( $matches[1] ) !== $meta['mime_type'] ) {
+						echo ' (' . $meta['mime_type'] . ')';
+					}
+				}
+			} else {
+				echo strtoupper( str_replace( 'image/', '', $post->post_mime_type ) );
+			}
+
+			?>
+		</strong>
+	</div>
+
+	<?php
+
+		$file_size = false;
+
+		if ( isset( $meta['filesize'] ) && is_numeric( $meta['filesize'] ) && (int) $meta['filesize'] > 0 ) {
+			$file_size = (int) $meta['filesize'];
+		} elseif ( is_string( $file ) && '' !== $file && is_readable( $file ) ) {
+			$file_size = wp_filesize( $file );
+		}
+
+		if ( ! empty( $file_size ) ) {
+			?>
+		<div class="misc-pub-section misc-pub-filesize">
+			<?php _e( 'File size:' ); ?> <strong><?php echo size_format( $file_size ); ?></strong>
+		</div>
+		<?php
+		}
+
+		if ( preg_match( '#^(audio|video)/#', $post->post_mime_type ) ) {
+			$fields = array(
+				'length_formatted' => __( 'Length:' ),
+				'bitrate'          => __( 'Bitrate:' ),
+			);
+
+			/**
+			 * Filters the audio and video metadata fields to be shown in the publish meta box.
+			 *
+			 * The key for each item in the array should correspond to an attachment
+			 * metadata key, and the value should be the desired label.
+			 *
+			 * @since 3.7.0
+			 * @since 4.9.0 Added the `$post` parameter.
+			 *
+			 * @param array   $fields An array of the attachment metadata keys and labels.
+			 * @param WP_Post $post   WP_Post object for the current attachment.
+			 */
+			$fields = apply_filters( 'media_submitbox_misc_sections', $fields, $post );
+
+			foreach ( $fields as $key => $label ) {
+				if ( empty( $meta[ $key ] ) ) {
+					continue;
+				}
+
+				?>
+			<div class="misc-pub-section misc-pub-mime-meta misc-pub-<?php echo sanitize_html_class( $key ); ?>">
+				<?php echo $label; ?>
+				<strong>
+				<?php
+
+					switch ( $key ) {
+						case 'bitrate':
+							echo round( $meta['bitrate'] / 1000 ) . 'kb/s';
+							if ( ! empty( $meta['bitrate_mode'] ) ) {
+								echo ' ' . strtoupper( esc_html( $meta['bitrate_mode'] ) );
+							}
+							break;
+						case 'length_formatted':
+							echo human_readable_duration( $meta['length_formatted'] );
+							break;
+						default:
+							echo esc_html( $meta[ $key ] );
+							break;
+					}
+
+					?>
+				</strong>
+			</div>
+			<?php
+			}
+
+			$fields = array(
+				'dataformat' => __( 'Audio Format:' ),
+				'codec'      => __( 'Audio Codec:' ),
+			);
+
+			/**
+			 * Filters the audio attachment metadata fields to be shown in the publish meta box.
+			 *
+			 * The key for each item in the array should correspond to an attachment
+			 * metadata key, and the value should be the desired label.
+			 *
+			 * @since 3.7.0
+			 * @since 4.9.0 Added the `$post` parameter.
+			 *
+			 * @param array   $fields An array of the attachment metadata keys and labels.
+			 * @param WP_Post $post   WP_Post object for the current attachment.
+			 */
+			$audio_fields = apply_filters( 'audio_submitbox_misc_sections', $fields, $post );
+
+			foreach ( $audio_fields as $key => $label ) {
+				if ( empty( $meta['audio'][ $key ] ) ) {
+					continue;
+				}
+
+				?>
+			<div class="misc-pub-section misc-pub-audio misc-pub-<?php echo sanitize_html_class( $key ); ?>">
+				<?php echo $label; ?> <strong><?php echo esc_html( $meta['audio'][ $key ] ); ?></strong>
+			</div>
+			<?php
+			}
+		}
+
+		if ( $media_dims ) {
+			?>
+		<div class="misc-pub-section misc-pub-dimensions">
+			<?php _e( 'Dimensions:' ); ?> <strong><?php echo $media_dims; ?></strong>
+		</div>
+		<?php
+		}
+
+		if ( ! empty( $meta['original_image'] ) ) {
+			?>
+		<div class="misc-pub-section misc-pub-original-image word-wrap-break-word">
+			<?php _e( 'Original image:' ); ?>
+			<a href="<?php echo esc_url( wp_get_original_image_url( $attachment_id ) ); ?>">
+				<strong><?php echo esc_html( wp_basename( wp_get_original_image_path( $attachment_id ) ) ); ?></strong>
+			</a>
+		</div>
+		<?php
+		}
+	}
 }

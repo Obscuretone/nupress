@@ -796,4 +796,1127 @@ class WP_Admin_Dashboard_Functions {
 
 		return $classes;
 	}
+
+	/** @see wp_dashboard() */
+	public static function wp_dashboard() {
+		$screen      = get_current_screen();
+		$columns     = absint( $screen->get_columns() );
+		$columns_css = '';
+
+		if ( $columns ) {
+			$columns_css = " columns-$columns";
+		}
+		?>
+<div id="dashboard-widgets" class="metabox-holder<?php echo $columns_css; ?>">
+	<div id="postbox-container-1" class="postbox-container">
+	<?php do_meta_boxes( $screen->id, 'normal', '' ); ?>
+	</div>
+	<div id="postbox-container-2" class="postbox-container">
+	<?php do_meta_boxes( $screen->id, 'side', '' ); ?>
+	</div>
+	<div id="postbox-container-3" class="postbox-container">
+	<?php do_meta_boxes( $screen->id, 'column3', '' ); ?>
+	</div>
+	<div id="postbox-container-4" class="postbox-container">
+	<?php do_meta_boxes( $screen->id, 'column4', '' ); ?>
+	</div>
+</div>
+
+	<?php
+		wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
+		wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
+	}
+
+	/** @see wp_dashboard_right_now() */
+	public static function wp_dashboard_right_now() {
+		?>
+	<div class="main">
+	<ul>
+	<?php
+		// Posts and Pages.
+		foreach ( array( 'post', 'page' ) as $post_type ) {
+			$num_posts = wp_count_posts( $post_type );
+
+			if ( $num_posts && $num_posts->publish ) {
+				if ( 'post' === $post_type ) {
+					/* translators: %s: Number of posts. */
+					$text = _n( '%s Published post', '%s Published posts', $num_posts->publish );
+				} else {
+					/* translators: %s: Number of pages. */
+					$text = _n( '%s Published page', '%s Published pages', $num_posts->publish );
+				}
+
+				$text             = sprintf( $text, number_format_i18n( $num_posts->publish ) );
+				$post_type_object = get_post_type_object( $post_type );
+				$icon             = wp_get_icon( 'post' === $post_type ? 'core-admin/pin' : 'core-admin/page', array( 'size' => 20 ) );
+
+				if ( $post_type_object && current_user_can( $post_type_object->cap->edit_posts ) ) {
+					$url = add_query_arg(
+						array(
+							'post_status' => 'publish',
+							'post_type'   => $post_type,
+						),
+						admin_url( 'edit.php' )
+					);
+					printf( '<li class="%1$s-count"><a href="%2$s">%3$s%4$s</a></li>', $post_type, esc_url( $url ), $icon, esc_html( $text ) );
+				} else {
+					printf( '<li class="%1$s-count"><span>%2$s%3$s</span></li>', $post_type, $icon, esc_html( $text ) );
+				}
+			}
+		}
+
+		// Comments.
+		$num_comm = wp_count_comments();
+
+		if ( $num_comm && ( $num_comm->approved || $num_comm->moderated ) ) {
+			/* translators: %s: Number of comments. */
+			$text = sprintf( _n( '%s Comment', '%s Comments', $num_comm->approved ), number_format_i18n( $num_comm->approved ) );
+			?>
+		<li class="comment-count">
+			<a href="edit-comments.php"><?php echo wp_get_icon( 'core-admin/comment', array( 'size' => 20 ) ); ?><span class="comments-count-text"><?php echo $text; ?></span></a>
+		</li>
+		<?php
+			$moderated_comments_count_i18n = number_format_i18n( $num_comm->moderated );
+			/* translators: %s: Number of comments. */
+			$text = sprintf( _n( '%s Comment in moderation', '%s Comments in moderation', $num_comm->moderated ), $moderated_comments_count_i18n );
+			?>
+		<li class="comment-mod-count<?php echo ! $num_comm->moderated ? ' hidden' : ''; ?>">
+			<a href="edit-comments.php?comment_status=moderated"><?php echo wp_get_icon( 'core-admin/post-comments', array( 'size' => 20 ) ); ?><span class="comments-in-moderation-text"><?php echo $text; ?></span></a>
+		</li>
+		<?php
+		}
+
+		/**
+		 * Filters the array of extra elements to list in the 'At a Glance'
+		 * dashboard widget.
+		 *
+		 * Prior to 3.8.0, the widget was named 'Right Now'. Each element
+		 * is wrapped in list-item tags on output.
+		 *
+		 * @since 3.8.0
+		 *
+		 * @param string[] $items Array of extra 'At a Glance' widget items.
+		 */
+		$elements = apply_filters( 'dashboard_glance_items', array() );
+
+		if ( $elements ) {
+			echo '<li>' . implode( "</li>\n<li>", $elements ) . "</li>\n";
+		}
+
+		?>
+	</ul>
+	<?php
+		update_right_now_message();
+
+		// Check if search engines are asked not to index this site.
+		if ( ! is_network_admin() && ! is_user_admin()
+			&& current_user_can( 'manage_options' ) && ! get_option( 'blog_public' )
+		) {
+
+			/**
+			 * Filters the link title attribute for the 'Search engines discouraged'
+			 * message displayed in the 'At a Glance' dashboard widget.
+			 *
+			 * Prior to 3.8.0, the widget was named 'Right Now'.
+			 *
+			 * @since 3.0.0
+			 * @since 4.5.0 The default for `$title` was updated to an empty string.
+			 *
+			 * @param string $title Default attribute text.
+			 */
+			$title = apply_filters( 'privacy_on_link_title', '' );
+
+			/**
+			 * Filters the link label for the 'Search engines discouraged' message
+			 * displayed in the 'At a Glance' dashboard widget.
+			 *
+			 * Prior to 3.8.0, the widget was named 'Right Now'.
+			 *
+			 * @since 3.0.0
+			 *
+			 * @param string $content Default text.
+			 */
+			$content = apply_filters( 'privacy_on_link_text', __( 'Search engines discouraged' ) );
+
+			$title_attr = '' === $title ? '' : " title='$title'";
+
+			$icon = wp_get_icon( 'core-admin/info', array( 'size' => 20 ) );
+			echo "<p class='search-engines-info'><a href='options-reading.php'$title_attr>$icon$content</a></p>";
+		}
+		?>
+	</div>
+	<?php
+		/*
+		 * activity_box_end has a core action, but only prints content when multisite.
+		 * Using an output buffer is the only way to really check if anything's displayed here.
+		 */
+		ob_start();
+
+		/**
+		 * Fires at the end of the 'At a Glance' dashboard widget.
+		 *
+		 * Prior to 3.8.0, the widget was named 'Right Now'.
+		 *
+		 * @since 2.5.0
+		 */
+		do_action( 'rightnow_end' );
+
+		/**
+		 * Fires at the end of the 'At a Glance' dashboard widget.
+		 *
+		 * Prior to 3.8.0, the widget was named 'Right Now'.
+		 *
+		 * @since 2.0.0
+		 */
+		do_action( 'activity_box_end' );
+
+		$actions = ob_get_clean();
+
+		if ( ! empty( $actions ) ) :
+			?>
+	<div class="sub">
+		<?php echo $actions; ?>
+	</div>
+		<?php
+		endif;
+	}
+
+	/** @see wp_network_dashboard_right_now() */
+	public static function wp_network_dashboard_right_now() {
+		$actions = array();
+
+		if ( current_user_can( 'create_sites' ) ) {
+			$actions['create-site'] = '<a href="' . network_admin_url( 'site-new.php' ) . '">' . __( 'Create a New Site' ) . '</a>';
+		}
+		if ( current_user_can( 'create_users' ) ) {
+			$actions['create-user'] = '<a href="' . network_admin_url( 'user-new.php' ) . '">' . __( 'Create a New User' ) . '</a>';
+		}
+
+		$c_users = get_user_count();
+		$c_blogs = get_blog_count();
+
+		/* translators: %s: Number of users on the network. */
+		$user_text = sprintf( _n( '%s user', '%s users', $c_users ), number_format_i18n( $c_users ) );
+		/* translators: %s: Number of sites on the network. */
+		$blog_text = sprintf( _n( '%s site', '%s sites', $c_blogs ), number_format_i18n( $c_blogs ) );
+
+		/* translators: 1: Text indicating the number of sites on the network, 2: Text indicating the number of users on the network. */
+		$sentence = sprintf( __( 'You have %1$s and %2$s.' ), $blog_text, $user_text );
+
+		if ( $actions ) {
+			echo '<ul class="subsubsub">';
+			foreach ( $actions as $class => $action ) {
+				$actions[ $class ] = "\t<li class='$class'>$action";
+			}
+			echo implode( " |</li>\n", $actions ) . "</li>\n";
+			echo '</ul>';
+		}
+		?>
+	<br class="clear" />
+
+	<p class="youhave"><?php echo $sentence; ?></p>
+
+
+	<?php
+			/**
+			 * Fires in the Network Admin 'Right Now' dashboard widget
+			 * just before the user and site search form fields.
+			 *
+			 * @since MU (3.0.0)
+			 */
+			do_action( 'wpmuadminresult' );
+		?>
+
+	<form action="<?php echo esc_url( network_admin_url( 'users.php' ) ); ?>" method="get">
+		<p>
+			<label class="screen-reader-text" for="search-users">
+				<?php
+					/* translators: Hidden accessibility text. */
+					_e( 'Search Users' );
+					?>
+			</label>
+			<input type="search" name="s" value="" size="30" autocomplete="off" id="search-users" />
+			<?php submit_button( __( 'Search Users' ), '', false, false, array( 'id' => 'submit_users' ) ); ?>
+		</p>
+	</form>
+
+	<form action="<?php echo esc_url( network_admin_url( 'sites.php' ) ); ?>" method="get">
+		<p>
+			<label class="screen-reader-text" for="search-sites">
+				<?php
+					/* translators: Hidden accessibility text. */
+					_e( 'Search Sites' );
+					?>
+			</label>
+			<input type="search" name="s" value="" size="30" autocomplete="off" id="search-sites" />
+			<?php submit_button( __( 'Search Sites' ), '', false, false, array( 'id' => 'submit_sites' ) ); ?>
+		</p>
+	</form>
+	<?php
+		/**
+		 * Fires at the end of the 'Right Now' widget in the Network Admin dashboard.
+		 *
+		 * @since MU (3.0.0)
+		 */
+		do_action( 'mu_rightnow_end' );
+
+		/**
+		 * Fires at the end of the 'Right Now' widget in the Network Admin dashboard.
+		 *
+		 * @since MU (3.0.0)
+		 */
+		do_action( 'mu_activity_box_end' );
+	}
+
+	/** @see wp_dashboard_quick_press() */
+	public static function wp_dashboard_quick_press( $message = false, $notice_type = 'error' ) {
+		global $post_ID;
+
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+
+		// Check if a new auto-draft (= no new post_ID) is needed or if the old can be used.
+		$last_post_id = (int) get_user_option( 'dashboard_quick_press_last_post_id' ); // Get the last post_ID.
+
+		if ( $last_post_id ) {
+			$post = get_post( $last_post_id );
+
+			if ( empty( $post ) || 'auto-draft' !== $post->post_status ) { // auto-draft doesn't exist anymore.
+				$post = get_default_post_to_edit( 'post', true );
+				update_user_option( get_current_user_id(), 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
+			} else {
+				$post->post_title = ''; // Remove the auto draft title.
+			}
+		} else {
+			$post            = get_default_post_to_edit( 'post', true );
+			$user_id         = get_current_user_id();
+			$user_blogs      = get_blogs_of_user( $user_id );
+			$current_blog_id = get_current_blog_id();
+
+			// Don't create an option if this is a super admin who does not belong to this site.
+			if ( isset( $user_blogs[ $current_blog_id ] ) ) {
+				update_user_option( $user_id, 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
+			}
+		}
+
+		$post_ID = (int) $post->ID;
+		?>
+
+	<form name="post" action="<?php echo esc_url( admin_url( 'post.php' ) ); ?>" method="post" id="quick-press" class="hide-if-no-js">
+
+		<?php
+			if ( $message ) {
+				wp_admin_notice(
+					$message,
+					array(
+						'type'       => $notice_type,
+						'attributes' => array(
+							'role' => 'alert',
+						),
+					)
+				);
+			}
+			?>
+
+		<div class="input-text-wrap" id="title-wrap">
+			<label for="title">
+				<?php
+					/** This filter is documented in wp-admin/edit-form-advanced.php */
+					echo apply_filters( 'enter_title_here', __( 'Title' ), $post );
+					?>
+			</label>
+			<input type="text" name="post_title" id="title" autocomplete="off" />
+		</div>
+
+		<div class="textarea-wrap" id="description-wrap">
+			<label for="content"><?php _e( 'Content' ); ?></label>
+			<textarea name="content" id="content" placeholder="<?php esc_attr_e( 'What&#8217;s on your mind?' ); ?>" class="mceEditor" rows="3" cols="15" autocomplete="off"></textarea>
+		</div>
+
+		<p class="submit">
+			<input type="hidden" name="action" id="quickpost-action" value="post-quickdraft-save" />
+			<input type="hidden" name="post_ID" value="<?php echo $post_ID; ?>" />
+			<input type="hidden" name="post_type" value="post" />
+			<?php wp_nonce_field( 'add-post' ); ?>
+			<?php submit_button( __( 'Save Draft' ), 'primary', 'save', false, array( 'id' => 'save-post' ) ); ?>
+			<br class="clear" />
+		</p>
+
+	</form>
+	<?php
+		wp_dashboard_recent_drafts();
+	}
+
+	/** @see _wp_dashboard_recent_comments_row() */
+	public static function _wp_dashboard_recent_comments_row( &$comment, $show_date = true ) {
+		$GLOBALS['comment'] = clone $comment;
+
+		if ( $comment->comment_post_ID > 0 ) {
+			$comment_post_title = _draft_or_post_title( $comment->comment_post_ID );
+			$comment_post_url   = get_the_permalink( $comment->comment_post_ID );
+			$comment_post_link  = '<a href="' . esc_url( $comment_post_url ) . '">' . $comment_post_title . '</a>';
+		} else {
+			$comment_post_link = '';
+		}
+
+		$actions_string = '';
+		if ( current_user_can( 'edit_comment', $comment->comment_ID ) ) {
+			// Pre-order it: Approve | Reply | Edit | Spam | Trash.
+			$actions = array(
+				'approve'   => '',
+				'unapprove' => '',
+				'reply'     => '',
+				'edit'      => '',
+				'spam'      => '',
+				'trash'     => '',
+				'delete'    => '',
+				'view'      => '',
+			);
+
+			$approve_nonce = esc_html( '_wpnonce=' . wp_create_nonce( 'approve-comment_' . $comment->comment_ID ) );
+			$del_nonce     = esc_html( '_wpnonce=' . wp_create_nonce( 'delete-comment_' . $comment->comment_ID ) );
+
+			$action_string = 'comment.php?action=%s&p=' . $comment->comment_post_ID . '&c=' . $comment->comment_ID . '&%s';
+
+			$approve_url   = sprintf( $action_string, 'approvecomment', $approve_nonce );
+			$unapprove_url = sprintf( $action_string, 'unapprovecomment', $approve_nonce );
+			$spam_url      = sprintf( $action_string, 'spamcomment', $del_nonce );
+			$trash_url     = sprintf( $action_string, 'trashcomment', $del_nonce );
+			$delete_url    = sprintf( $action_string, 'deletecomment', $del_nonce );
+
+			$actions['approve'] = sprintf(
+				'<a href="%s" data-wp-lists="%s" class="vim-a aria-button-if-js" aria-label="%s">%s</a>',
+				esc_url( $approve_url ),
+				"dim:the-comment-list:comment-{$comment->comment_ID}:unapproved:e7e7d3:e7e7d3:new=approved",
+				esc_attr__( 'Approve this comment' ),
+				__( 'Approve' )
+			);
+
+			$actions['unapprove'] = sprintf(
+				'<a href="%s" data-wp-lists="%s" class="vim-u aria-button-if-js" aria-label="%s">%s</a>',
+				esc_url( $unapprove_url ),
+				"dim:the-comment-list:comment-{$comment->comment_ID}:unapproved:e7e7d3:e7e7d3:new=unapproved",
+				esc_attr__( 'Unapprove this comment' ),
+				__( 'Unapprove' )
+			);
+
+			$actions['edit'] = sprintf(
+				'<a href="%s" aria-label="%s">%s</a>',
+				"comment.php?action=editcomment&amp;c={$comment->comment_ID}",
+				esc_attr__( 'Edit this comment' ),
+				__( 'Edit' )
+			);
+
+			$actions['reply'] = sprintf(
+				'<button type="button" onclick="window.commentReply && commentReply.open(\'%s\',\'%s\');" class="vim-r button-link hide-if-no-js" aria-label="%s">%s</button>',
+				$comment->comment_ID,
+				$comment->comment_post_ID,
+				esc_attr__( 'Reply to this comment' ),
+				/* translators: Comment reply button text. */
+				_x( 'Reply', 'verb' )
+			);
+
+			$actions['spam'] = sprintf(
+				'<a href="%s" data-wp-lists="%s" class="vim-s vim-destructive aria-button-if-js" aria-label="%s">%s</a>',
+				esc_url( $spam_url ),
+				"delete:the-comment-list:comment-{$comment->comment_ID}::spam=1",
+				esc_attr__( 'Mark this comment as spam' ),
+				/* translators: "Mark as spam" link. */
+				_x( 'Spam', 'verb' )
+			);
+
+			if ( ! EMPTY_TRASH_DAYS ) {
+				$actions['delete'] = sprintf(
+					'<a href="%s" data-wp-lists="%s" class="delete vim-d vim-destructive aria-button-if-js" aria-label="%s">%s</a>',
+					esc_url( $delete_url ),
+					"delete:the-comment-list:comment-{$comment->comment_ID}::trash=1",
+					esc_attr__( 'Delete this comment permanently' ),
+					__( 'Delete Permanently' )
+				);
+			} else {
+				$actions['trash'] = sprintf(
+					'<a href="%s" data-wp-lists="%s" class="delete vim-d vim-destructive aria-button-if-js" aria-label="%s">%s</a>',
+					esc_url( $trash_url ),
+					"delete:the-comment-list:comment-{$comment->comment_ID}::trash=1",
+					esc_attr__( 'Move this comment to the Trash' ),
+					_x( 'Trash', 'verb' )
+				);
+			}
+
+			$actions['view'] = sprintf(
+				'<a class="comment-link" href="%s" aria-label="%s">%s</a>',
+				esc_url( get_comment_link( $comment ) ),
+				esc_attr__( 'View this comment' ),
+				__( 'View' )
+			);
+
+			/** This filter is documented in wp-admin/includes/class-wp-comments-list-table.php */
+			$actions = apply_filters( 'comment_row_actions', array_filter( $actions ), $comment );
+
+			$i = 0;
+
+			foreach ( $actions as $action => $link ) {
+				++$i;
+
+				if ( ( ( 'approve' === $action || 'unapprove' === $action ) && 2 === $i )
+					|| 1 === $i
+				) {
+					$separator = '';
+				} else {
+					$separator = ' | ';
+				}
+
+				// Reply and quickedit need a hide-if-no-js span.
+				if ( 'reply' === $action || 'quickedit' === $action ) {
+					$action .= ' hide-if-no-js';
+				}
+
+				if ( 'view' === $action && '1' !== $comment->comment_approved ) {
+					$action .= ' hidden';
+				}
+
+				$actions_string .= "<span class='$action'>{$separator}{$link}</span>";
+			}
+		}
+		?>
+
+		<li id="comment-<?php echo $comment->comment_ID; ?>" <?php comment_class( array( 'comment-item', wp_get_comment_status( $comment ) ), $comment ); ?>>
+
+			<?php
+				$comment_row_class = '';
+
+				if ( get_option( 'show_avatars' ) ) {
+					echo get_avatar( $comment, 50, 'mystery' );
+					$comment_row_class .= ' has-avatar';
+				}
+				?>
+
+			<?php if ( ! $comment->comment_type || 'comment' === $comment->comment_type ) : ?>
+
+			<div class="dashboard-comment-wrap has-row-actions <?php echo $comment_row_class; ?>">
+			<p class="comment-meta">
+				<?php
+					// Comments might not have a post they relate to, e.g. programmatically created ones.
+					if ( $comment_post_link ) {
+						printf(
+							/* translators: 1: Comment author, 2: Post link, 3: Notification if the comment is pending. */
+							__( 'From %1$s on %2$s %3$s' ),
+							'<cite class="comment-author">' . get_comment_author_link( $comment ) . '</cite>',
+							$comment_post_link,
+							'<span class="approve">' . __( '[Pending]' ) . '</span>'
+						);
+					} else {
+						printf(
+							/* translators: 1: Comment author, 2: Notification if the comment is pending. */
+							__( 'From %1$s %2$s' ),
+							'<cite class="comment-author">' . get_comment_author_link( $comment ) . '</cite>',
+							'<span class="approve">' . __( '[Pending]' ) . '</span>'
+						);
+					}
+					?>
+			</p>
+
+				<?php
+				else :
+					switch ( $comment->comment_type ) {
+						case 'pingback':
+							$type = __( 'Pingback' );
+							break;
+						case 'trackback':
+							$type = __( 'Trackback' );
+							break;
+						default:
+							$type = ucwords( $comment->comment_type );
+					}
+					$type = esc_html( $type );
+					?>
+			<div class="dashboard-comment-wrap has-row-actions">
+			<p class="comment-meta">
+				<?php
+					// Pingbacks, Trackbacks or custom comment types might not have a post they relate to, e.g. programmatically created ones.
+					if ( $comment_post_link ) {
+						printf(
+							/* translators: 1: Type of comment, 2: Post link, 3: Notification if the comment is pending. */
+							_x( '%1$s on %2$s %3$s', 'dashboard' ),
+							"<strong>$type</strong>",
+							$comment_post_link,
+							'<span class="approve">' . __( '[Pending]' ) . '</span>'
+						);
+					} else {
+						printf(
+							/* translators: 1: Type of comment, 2: Notification if the comment is pending. */
+							_x( '%1$s %2$s', 'dashboard' ),
+							"<strong>$type</strong>",
+							'<span class="approve">' . __( '[Pending]' ) . '</span>'
+						);
+					}
+					?>
+			</p>
+			<p class="comment-author"><?php comment_author_link( $comment ); ?></p>
+
+			<?php endif; // comment_type ?>
+			<blockquote><p><?php comment_excerpt( $comment ); ?></p></blockquote>
+			<?php if ( $actions_string ) : ?>
+			<p class="row-actions"><?php echo $actions_string; ?></p>
+			<?php endif; ?>
+			</div>
+		</li>
+	<?php
+		$GLOBALS['comment'] = null;
+	}
+
+	/** @see wp_dashboard_cached_rss_widget() */
+	public static function wp_dashboard_cached_rss_widget( $widget_id, $callback, $check_urls = array(), ...$args ) {
+		$doing_ajax = wp_doing_ajax();
+		$loading    = '<p class="widget-loading hide-if-no-js">' . __( 'Loading&hellip;' ) . '</p>';
+
+		if ( empty( $check_urls ) ) {
+			$widgets = get_option( 'dashboard_widget_options' );
+
+			if ( empty( $widgets[ $widget_id ]['url'] ) && ! $doing_ajax ) {
+				echo $loading;
+				return false;
+			}
+
+			$check_urls = array( $widgets[ $widget_id ]['url'] );
+		}
+
+		$locale    = get_user_locale();
+		$cache_key = 'dash_v2_' . md5( $widget_id . '_' . $locale );
+		$output    = get_transient( $cache_key );
+
+		if ( false !== $output ) {
+			echo $output;
+			return true;
+		}
+
+		if ( ! $doing_ajax ) {
+			echo $loading;
+			return false;
+		}
+
+		if ( $callback && is_callable( $callback ) ) {
+			array_unshift( $args, $widget_id, $check_urls );
+			ob_start();
+			call_user_func_array( $callback, $args );
+			// Default lifetime in cache of 12 hours (same as the feeds).
+			set_transient( $cache_key, ob_get_flush(), 12 * HOUR_IN_SECONDS );
+		}
+
+		return true;
+	}
+
+	/** @see wp_dashboard_events_news() */
+	public static function wp_dashboard_events_news() {
+		wp_print_community_events_markup();
+
+		?>
+
+	<div class="wordpress-news hide-if-no-js">
+		<?php wp_dashboard_primary(); ?>
+	</div>
+
+	<p class="community-events-footer">
+		<?php
+				printf(
+					'<a href="%1$s" target="_blank">%2$s <span class="screen-reader-text"> %3$s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a>',
+					'https://make.wordpress.org/community/meetups-landing-page',
+					__( 'Meetups' ),
+					/* translators: Hidden accessibility text. */
+					__( '(opens in a new tab)' )
+				);
+			?>
+
+		|
+
+		<?php
+				printf(
+					'<a href="%1$s" target="_blank">%2$s <span class="screen-reader-text"> %3$s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a>',
+					'https://central.wordcamp.org/schedule/',
+					__( 'WordCamps' ),
+					/* translators: Hidden accessibility text. */
+					__( '(opens in a new tab)' )
+				);
+			?>
+
+		|
+
+		<?php
+				printf(
+					'<a href="%1$s" target="_blank">%2$s <span class="screen-reader-text"> %3$s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a>',
+					/* translators: If a Rosetta site exists (e.g. https://es.wordpress.org/news/), then use that. Otherwise, leave untranslated. */
+					esc_url( _x( 'https://wordpress.org/news/', 'Events and News dashboard widget' ) ),
+					__( 'News' ),
+					/* translators: Hidden accessibility text. */
+					__( '(opens in a new tab)' )
+				);
+			?>
+	</p>
+
+	<?php
+	}
+
+	/** @see wp_print_community_events_markup() */
+	public static function wp_print_community_events_markup() {
+		$community_events_notice  = '<p class="hide-if-js">' . __( 'The WordPress Events and News feeds require JavaScript.' ) . '</p>';
+		$community_events_notice .= '<p class="community-events-error-occurred" aria-hidden="true">' . __( 'An error occurred. Please try again.' ) . '</p>';
+		$community_events_notice .= '<p class="community-events-could-not-locate" aria-hidden="true"></p>';
+
+		wp_admin_notice(
+			$community_events_notice,
+			array(
+				'type'               => 'error',
+				'additional_classes' => array( 'community-events-errors', 'inline', 'hide-if-js' ),
+				'paragraph_wrap'     => false,
+			)
+		);
+
+		/*
+		 * Hide the main element when the page first loads, because the content
+		 * won't be ready until wp.communityEvents.renderEventsTemplate() has run.
+		 */
+		?>
+	<div id="community-events" class="community-events" aria-hidden="true">
+		<div class="activity-block">
+			<p>
+				<span id="community-events-location-message"></span>
+
+				<button class="button-link community-events-toggle-location" aria-expanded="false">
+					<span class="dashicons dashicons-location" aria-hidden="true"></span>
+					<span class="community-events-location-edit"><?php _e( 'Select location' ); ?></span>
+				</button>
+			</p>
+
+			<form class="community-events-form" aria-hidden="true" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" method="post">
+				<label for="community-events-location">
+					<?php _e( 'City:' ); ?>
+				</label>
+				<?php
+					/* translators: Replace with a city related to your locale.
+					 * Test that it matches the expected location and has upcoming
+					 * events before including it. If no cities related to your
+					 * locale have events, then use a city related to your locale
+					 * that would be recognizable to most users. Use only the city
+					 * name itself, without any region or country. Use the endonym
+					 * (native locale name) instead of the English name if possible.
+					 */
+					?>
+				<input id="community-events-location" class="regular-text" type="text" name="community-events-location" placeholder="<?php esc_attr_e( 'Cincinnati' ); ?>" />
+
+				<?php submit_button( __( 'Submit' ), 'secondary', 'community-events-submit', false ); ?>
+
+				<button class="community-events-cancel button-link" type="button" aria-expanded="false">
+					<?php _e( 'Cancel' ); ?>
+				</button>
+
+				<span class="spinner"></span>
+			</form>
+		</div>
+
+		<ul class="community-events-results activity-block last"></ul>
+	</div>
+
+	<?php
+	}
+
+	/** @see wp_print_community_events_templates() */
+	public static function wp_print_community_events_templates() {
+		?>
+
+	<script id="tmpl-community-events-attend-event-near" type="text/template">
+		<?php
+			printf(
+				/* translators: %s: The name of a city. */
+				__( 'Attend an upcoming event near %s.' ),
+				'<strong>{{ data.location.description }}</strong>'
+			);
+			?>
+	</script>
+
+	<script id="tmpl-community-events-could-not-locate" type="text/template">
+		<?php
+			printf(
+				/* translators: %s is the name of the city we couldn't locate.
+				 * Replace the examples with cities in your locale, but test
+				 * that they match the expected location before including them.
+				 * Use endonyms (native locale names) whenever possible.
+				 */
+				__( '%s could not be located. Please try another nearby city. For example: Kansas City; Springfield; Portland.' ),
+				'<em>{{data.unknownCity}}</em>'
+			);
+			?>
+	</script>
+
+	<script id="tmpl-community-events-event-list" type="text/template">
+		<# _.each( data.events, function( event ) { #>
+			<li class="event event-{{ event.type }} wp-clearfix">
+				<div class="event-info">
+					<div class="dashicons event-icon" aria-hidden="true"></div>
+					<div class="event-info-inner">
+						<a class="event-title" href="{{ event.url }}">{{ event.title }}</a>
+						<# if ( event.type ) {
+							const titleCaseEventType = event.type.replace(
+								/\w\S*/g,
+								function ( type ) { return type.charAt(0).toUpperCase() + type.substr(1).toLowerCase(); }
+							);
+						#>
+							{{ 'wordcamp' === event.type ? 'WordCamp' : titleCaseEventType }}
+							<span class="ce-separator" aria-hidden="true"></span>
+						<# } #>
+						<span class="event-city">{{ event.location.location }}</span>
+					</div>
+				</div>
+
+				<div class="event-date-time">
+					<span class="event-date">{{ event.user_formatted_date }}</span>
+					<# if ( 'meetup' === event.type ) { #>
+						<span class="event-time">
+							{{ event.user_formatted_time }} {{ event.timeZoneAbbreviation }}
+						</span>
+					<# } #>
+				</div>
+			</li>
+		<# } ) #>
+
+		<# if ( data.events.length <= 2 ) { #>
+			<li class="event-none">
+				<?php
+					printf(
+						/* translators: %s: Localized meetup organization documentation URL. */
+						__( 'Want more events? <a href="%s">Help organize the next one</a>!' ),
+						__( 'https://make.wordpress.org/community/organize-event-landing-page/' )
+					);
+					?>
+			</li>
+		<# } #>
+
+	</script>
+
+	<script id="tmpl-community-events-no-upcoming-events" type="text/template">
+		<li class="event-none">
+			<# if ( data.location.description ) { #>
+				<?php
+					printf(
+						/* translators: 1: The city the user searched for, 2: Meetup organization documentation URL. */
+						__( 'There are no events scheduled near %1$s at the moment. Would you like to <a href="%2$s">organize a WordPress event</a>?' ),
+						'{{ data.location.description }}',
+						__( 'https://make.wordpress.org/community/handbook/meetup-organizer/welcome/' )
+					);
+					?>
+
+			<# } else { #>
+				<?php
+					printf(
+						/* translators: %s: Meetup organization documentation URL. */
+						__( 'There are no events scheduled near you at the moment. Would you like to <a href="%s">organize a WordPress event</a>?' ),
+						__( 'https://make.wordpress.org/community/handbook/meetup-organizer/welcome/' )
+					);
+					?>
+			<# } #>
+		</li>
+	</script>
+	<?php
+	}
+
+	/** @see wp_dashboard_quota() */
+	public static function wp_dashboard_quota() {
+		if ( ! is_multisite() || ! current_user_can( 'upload_files' )
+			|| get_site_option( 'upload_space_check_disabled' )
+		) {
+			return true;
+		}
+
+		$quota = get_space_allowed();
+		$used  = get_space_used();
+
+		if ( $used > $quota ) {
+			$percentused = '100';
+		} else {
+			$percentused = ( $used / $quota ) * 100;
+		}
+
+		$used_class  = ( $percentused >= 70 ) ? ' warning' : '';
+		$used        = round( $used, 2 );
+		$percentused = number_format( $percentused );
+
+		?>
+	<h3 class="mu-storage"><?php _e( 'Storage Space' ); ?></h3>
+	<div class="mu-storage">
+	<ul>
+		<li class="storage-count">
+			<?php
+				$text = sprintf(
+					/* translators: %s: Number of megabytes. */
+					__( '%s MB Space Allowed' ),
+					number_format_i18n( $quota )
+				);
+				printf(
+					'<a href="%1$s">%2$s%3$s<span class="screen-reader-text"> (%4$s)</span></a>',
+					esc_url( admin_url( 'upload.php' ) ),
+					wp_get_icon( 'core-admin/media', array( 'size' => 20 ) ),
+					$text,
+					/* translators: Hidden accessibility text. */
+					__( 'Manage Uploads' )
+				);
+				?>
+		</li><li class="storage-count <?php echo $used_class; ?>">
+			<?php
+				$text = sprintf(
+					/* translators: 1: Number of megabytes, 2: Percentage. */
+					__( '%1$s MB (%2$s%%) Space Used' ),
+					number_format_i18n( $used, 2 ),
+					$percentused
+				);
+				printf(
+					'<a href="%1$s" class="musublink">%2$s%3$s<span class="screen-reader-text"> (%4$s)</span></a>',
+					esc_url( admin_url( 'upload.php' ) ),
+					wp_get_icon( $used_class ? 'core-admin/error' : 'core-admin/media', array( 'size' => 20 ) ),
+					$text,
+					/* translators: Hidden accessibility text. */
+					__( 'Manage Uploads' )
+				);
+				?>
+		</li>
+	</ul>
+	</div>
+	<?php
+		return null;
+	}
+
+	/** @see wp_dashboard_php_nag() */
+	public static function wp_dashboard_php_nag() {
+		$response = wp_check_php_version();
+
+		if ( ! $response ) {
+			return;
+		}
+
+		if ( isset( $response['is_secure'] ) && ! $response['is_secure'] ) {
+			// The `is_secure` array key name doesn't actually imply this is a secure version of PHP. It only means it receives security updates.
+
+			if ( $response['is_lower_than_future_minimum'] ) {
+				$message = sprintf(
+					/* translators: %s: The server PHP version. */
+					__( 'Your site is running on an outdated version of PHP (%s), which does not receive security updates and soon will not be supported by WordPress. Ensure that PHP is updated on your server as soon as possible. Otherwise you will not be able to upgrade WordPress.' ),
+					PHP_VERSION
+				);
+			} else {
+				$message = sprintf(
+					/* translators: %s: The server PHP version. */
+					__( 'Your site is running on an outdated version of PHP (%s), which does not receive security updates. It should be updated.' ),
+					PHP_VERSION
+				);
+			}
+		} elseif ( $response['is_lower_than_future_minimum'] ) {
+			$message = sprintf(
+				/* translators: %s: The server PHP version. */
+				__( 'Your site is running on an outdated version of PHP (%s), which soon will not be supported by WordPress. Ensure that PHP is updated on your server as soon as possible. Otherwise you will not be able to upgrade WordPress.' ),
+				PHP_VERSION
+			);
+		} else {
+			$message = sprintf(
+				/* translators: %s: The server PHP version. */
+				__( 'Your site is running on an outdated version of PHP (%s), which should be updated.' ),
+				PHP_VERSION
+			);
+		}
+		?>
+	<p class="bigger-bolder-text"><?php echo $message; ?></p>
+
+	<p><?php _e( 'What is PHP and how does it affect my site?' ); ?></p>
+	<p>
+		<?php _e( 'PHP is one of the programming languages used to build WordPress. Newer versions of PHP receive regular security updates and may increase your site&#8217;s performance.' ); ?>
+		<?php
+			if ( ! empty( $response['recommended_version'] ) ) {
+				printf(
+					/* translators: %s: The minimum recommended PHP version. */
+					__( 'The minimum recommended version of PHP is %s.' ),
+					$response['recommended_version']
+				);
+			}
+			?>
+	</p>
+
+	<p class="button-container">
+		<?php
+			printf(
+				'<a class="button button-primary" href="%1$s" target="_blank">%2$s<span class="screen-reader-text"> %3$s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a>',
+				esc_url( wp_get_update_php_url() ),
+				__( 'Learn more about updating PHP' ),
+				/* translators: Hidden accessibility text. */
+				__( '(opens in a new tab)' )
+			);
+			?>
+	</p>
+	<?php
+
+		wp_update_php_annotation();
+		wp_direct_php_update_button();
+	}
+
+	/** @see wp_dashboard_site_health() */
+	public static function wp_dashboard_site_health() {
+		$get_issues = get_transient( 'health-check-site-status-result' );
+
+		$issue_counts = array();
+
+		if ( false !== $get_issues ) {
+			$issue_counts = json_decode( $get_issues, true );
+		}
+
+		if ( ! is_array( $issue_counts ) || ! $issue_counts ) {
+			$issue_counts = array(
+				'good'        => 0,
+				'recommended' => 0,
+				'critical'    => 0,
+			);
+		}
+
+		$issues_total = $issue_counts['recommended'] + $issue_counts['critical'];
+		?>
+	<div class="health-check-widget">
+		<div class="health-check-widget-title-section site-health-progress-wrapper loading">
+			<div class="site-health-progress">
+				<svg aria-hidden="true" focusable="false" width="100%" height="100%" viewBox="0 0 200 200" version="1.1" xmlns="http://www.w3.org/2000/svg">
+					<circle r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="0"></circle>
+					<circle id="bar" r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="0"></circle>
+				</svg>
+			</div>
+			<div class="site-health-progress-label">
+				<?php if ( false === $get_issues ) : ?>
+					<?php _e( 'No information yet&hellip;' ); ?>
+				<?php else : ?>
+					<?php _e( 'Results are still loading&hellip;' ); ?>
+				<?php endif; ?>
+			</div>
+		</div>
+
+		<div class="site-health-details">
+			<?php if ( false === $get_issues ) : ?>
+				<p>
+					<?php
+						printf(
+							/* translators: %s: URL to Site Health screen. */
+							__( 'Site health checks will automatically run periodically to gather information about your site. You can also <a href="%s">visit the Site Health screen</a> to gather information about your site now.' ),
+							esc_url( admin_url( 'site-health.php' ) )
+						);
+						?>
+				</p>
+			<?php else : ?>
+				<p>
+					<?php if ( $issues_total <= 0 ) : ?>
+						<?php _e( 'Great job! Your site currently passes all site health checks.' ); ?>
+					<?php elseif ( 1 === (int) $issue_counts['critical'] ) : ?>
+						<?php _e( 'Your site has a critical issue that should be addressed as soon as possible to improve its performance and security.' ); ?>
+					<?php elseif ( $issue_counts['critical'] > 1 ) : ?>
+						<?php _e( 'Your site has critical issues that should be addressed as soon as possible to improve its performance and security.' ); ?>
+					<?php elseif ( 1 === (int) $issue_counts['recommended'] ) : ?>
+						<?php _e( 'Your site&#8217;s health is looking good, but there is still one thing you can do to improve its performance and security.' ); ?>
+					<?php else : ?>
+						<?php _e( 'Your site&#8217;s health is looking good, but there are still some things you can do to improve its performance and security.' ); ?>
+					<?php endif; ?>
+				</p>
+			<?php endif; ?>
+
+			<?php if ( $issues_total > 0 && false !== $get_issues ) : ?>
+				<p>
+					<?php
+						printf(
+							/* translators: 1: Number of issues. 2: URL to Site Health screen. */
+							_n(
+								'Take a look at the <strong>%1$d item</strong> on the <a href="%2$s">Site Health screen</a>.',
+								'Take a look at the <strong>%1$d items</strong> on the <a href="%2$s">Site Health screen</a>.',
+								$issues_total
+							),
+							$issues_total,
+							esc_url( admin_url( 'site-health.php' ) )
+						);
+						?>
+				</p>
+			<?php endif; ?>
+		</div>
+	</div>
+
+	<?php
+	}
+
+	/** @see wp_dashboard_empty() */
+	public static function wp_dashboard_empty() {}
+
+	/** @see wp_welcome_panel() */
+	public static function wp_welcome_panel() {
+		list( $display_version ) = explode( '-', wp_get_wp_version() );
+		$can_customize           = current_user_can( 'customize' );
+		$is_block_theme          = wp_is_block_theme();
+		?>
+	<div class="welcome-panel-content">
+	<div class="welcome-panel-header-wrap">
+		<div class="welcome-panel-header">
+			<div class="welcome-panel-header-image">
+				<?php echo file_get_contents( dirname( __DIR__ ) . '/images/dashboard-background.svg' ); ?>
+			</div>
+			<h2><?php _e( 'Welcome to WordPress!' ); ?></h2>
+			<p>
+				<a href="<?php echo esc_url( admin_url( 'about.php' ) ); ?>">
+				<?php
+						/* translators: %s: Current WordPress version. */
+						printf( __( 'Learn more about the %s version.' ), esc_html( $display_version ) );
+					?>
+				</a>
+			</p>
+		</div>
+	</div>
+	<div class="welcome-panel-column-container">
+		<div class="welcome-panel-column">
+			<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+				<rect width="48" height="48" rx="4" fill="#1E1E1E"/>
+				<path fill-rule="evenodd" clip-rule="evenodd" d="M32.0668 17.0854L28.8221 13.9454L18.2008 24.671L16.8983 29.0827L21.4257 27.8309L32.0668 17.0854ZM16 32.75H24V31.25H16V32.75Z" fill="white"/>
+			</svg>
+			<div class="welcome-panel-column-content">
+				<h3><?php _e( 'Author rich content with blocks and patterns' ); ?></h3>
+				<p><?php _e( 'Block patterns are pre-configured block layouts. Use them to get inspired or create new pages in a flash.' ); ?></p>
+				<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=page' ) ); ?>"><?php _e( 'Add a new page' ); ?></a>
+			</div>
+		</div>
+		<div class="welcome-panel-column">
+			<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+				<rect width="48" height="48" rx="4" fill="#1E1E1E"/>
+				<path fill-rule="evenodd" clip-rule="evenodd" d="M18 16h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V18a2 2 0 0 1 2-2zm12 1.5H18a.5.5 0 0 0-.5.5v3h13v-3a.5.5 0 0 0-.5-.5zm.5 5H22v8h8a.5.5 0 0 0 .5-.5v-7.5zm-10 0h-3V30a.5.5 0 0 0 .5.5h2.5v-8z" fill="#fff"/>
+			</svg>
+			<div class="welcome-panel-column-content">
+			<?php if ( $is_block_theme ) : ?>
+				<h3><?php _e( 'Customize your entire site with block themes' ); ?></h3>
+				<p><?php _e( 'Design everything on your site &#8212; from the header down to the footer, all using blocks and patterns.' ); ?></p>
+				<a href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php _e( 'Open site editor' ); ?></a>
+			<?php else : ?>
+				<h3><?php _e( 'Start Customizing' ); ?></h3>
+				<p><?php _e( 'Configure your site&#8217;s logo, header, menus, and more in the Customizer.' ); ?></p>
+				<?php if ( $can_customize ) : ?>
+					<a class="load-customize hide-if-no-customize" href="<?php echo wp_customize_url(); ?>"><?php _e( 'Open the Customizer' ); ?></a>
+				<?php endif; ?>
+			<?php endif; ?>
+			</div>
+		</div>
+		<div class="welcome-panel-column">
+			<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+				<rect width="48" height="48" rx="4" fill="#1E1E1E"/>
+				<path fill-rule="evenodd" clip-rule="evenodd" d="M31 24a7 7 0 0 1-7 7V17a7 7 0 0 1 7 7zm-7-8a8 8 0 1 1 0 16 8 8 0 0 1 0-16z" fill="#fff"/>
+			</svg>
+			<div class="welcome-panel-column-content">
+			<?php if ( $is_block_theme ) : ?>
+				<h3><?php _e( 'Switch up your site&#8217;s look & feel with Styles' ); ?></h3>
+				<p><?php _e( 'Tweak your site, or give it a whole new look! Get creative &#8212; how about a new color palette or font?' ); ?></p>
+				<a href="<?php echo esc_url( add_query_arg( 'p', rawurlencode( '/styles' ), admin_url( 'site-editor.php' ) ) ); ?>"><?php _e( 'Edit styles' ); ?></a>
+			<?php else : ?>
+				<h3><?php _e( 'Discover a new way to build your site.' ); ?></h3>
+				<p><?php _e( 'There is a new kind of WordPress theme, called a block theme, that lets you build the site you&#8217;ve always wanted &#8212; with blocks and styles.' ); ?></p>
+				<a href="<?php echo esc_url( __( 'https://wordpress.org/documentation/article/block-themes/' ) ); ?>"><?php _e( 'Learn about block themes' ); ?></a>
+			<?php endif; ?>
+			</div>
+		</div>
+	</div>
+	</div>
+	<?php
+	}
 }

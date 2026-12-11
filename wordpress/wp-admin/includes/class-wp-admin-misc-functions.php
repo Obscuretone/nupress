@@ -1076,4 +1076,235 @@ All at ###SITENAME###
 
 		return $response;
 	}
+
+	/** @see wp_print_theme_file_tree() */
+	public static function wp_print_theme_file_tree( $tree, $level = 2, $size = 1, $index = 1 ) {
+		global $relative_file, $stylesheet;
+
+		if ( is_array( $tree ) ) {
+			$index = 0;
+			$size  = count( $tree );
+
+			foreach ( $tree as $label => $theme_file ) :
+				++$index;
+
+				if ( ! is_array( $theme_file ) ) {
+					wp_print_theme_file_tree( $theme_file, $level, $index, $size );
+					continue;
+				}
+				?>
+			<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="<?php echo esc_attr( $level ); ?>"
+				aria-setsize="<?php echo esc_attr( $size ); ?>"
+				aria-posinset="<?php echo esc_attr( $index ); ?>">
+				<span class="folder-label"><?php echo esc_html( $label ); ?> <span class="screen-reader-text">
+					<?php
+						/* translators: Hidden accessibility text. */
+						_e( 'folder' );
+						?>
+				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder"><?php wp_print_theme_file_tree( $theme_file, $level + 1, $index, $size ); ?></ul>
+			</li>
+			<?php
+			endforeach;
+		} else {
+			$filename = $tree;
+			$url      = add_query_arg(
+				array(
+					'file'  => rawurlencode( $tree ),
+					'theme' => rawurlencode( $stylesheet ),
+				),
+				self_admin_url( 'theme-editor.php' )
+			);
+			?>
+		<li role="none" class="<?php echo esc_attr( $relative_file === $filename ? 'current-file' : '' ); ?>">
+			<a role="treeitem" tabindex="<?php echo esc_attr( $relative_file === $filename ? '0' : '-1' ); ?>"
+				href="<?php echo esc_url( $url ); ?>"
+				aria-level="<?php echo esc_attr( $level ); ?>"
+				aria-setsize="<?php echo esc_attr( $size ); ?>"
+				aria-posinset="<?php echo esc_attr( $index ); ?>">
+				<?php
+					$file_description = esc_html( get_file_description( $filename ) );
+
+					if ( $file_description !== $filename && wp_basename( $filename ) !== $file_description ) {
+						$file_description .= '<br /><span class="nonessential">(' . esc_html( $filename ) . ')</span>';
+					}
+
+					if ( $relative_file === $filename ) {
+						echo '<span class="notice notice-info">' . $file_description . '</span>';
+					} else {
+						echo $file_description;
+					}
+					?>
+			</a>
+		</li>
+		<?php
+		}
+	}
+
+	/** @see wp_print_plugin_file_tree() */
+	public static function wp_print_plugin_file_tree( $tree, $label = '', $level = 2, $size = 1, $index = 1 ) {
+		global $file, $plugin;
+
+		if ( is_array( $tree ) ) {
+			$index = 0;
+			$size  = count( $tree );
+
+			foreach ( $tree as $label => $plugin_file ) :
+				++$index;
+
+				if ( ! is_array( $plugin_file ) ) {
+					wp_print_plugin_file_tree( $plugin_file, $label, $level, $index, $size );
+					continue;
+				}
+				?>
+			<li role="treeitem" aria-expanded="true" tabindex="-1"
+				aria-level="<?php echo esc_attr( $level ); ?>"
+				aria-setsize="<?php echo esc_attr( $size ); ?>"
+				aria-posinset="<?php echo esc_attr( $index ); ?>">
+				<span class="folder-label"><?php echo esc_html( $label ); ?> <span class="screen-reader-text">
+					<?php
+						/* translators: Hidden accessibility text. */
+						_e( 'folder' );
+						?>
+				</span><span aria-hidden="true" class="icon"></span></span>
+				<ul role="group" class="tree-folder"><?php wp_print_plugin_file_tree( $plugin_file, '', $level + 1, $index, $size ); ?></ul>
+			</li>
+			<?php
+			endforeach;
+		} else {
+			$url = add_query_arg(
+				array(
+					'file'   => rawurlencode( $tree ),
+					'plugin' => rawurlencode( $plugin ),
+				),
+				self_admin_url( 'plugin-editor.php' )
+			);
+			?>
+		<li role="none" class="<?php echo esc_attr( $file === $tree ? 'current-file' : '' ); ?>">
+			<a role="treeitem" tabindex="<?php echo esc_attr( $file === $tree ? '0' : '-1' ); ?>"
+				href="<?php echo esc_url( $url ); ?>"
+				aria-level="<?php echo esc_attr( $level ); ?>"
+				aria-setsize="<?php echo esc_attr( $size ); ?>"
+				aria-posinset="<?php echo esc_attr( $index ); ?>">
+				<?php
+					if ( $file === $tree ) {
+						echo '<span class="notice notice-info">' . esc_html( $label ) . '</span>';
+					} else {
+						echo esc_html( $label );
+					}
+					?>
+			</a>
+		</li>
+		<?php
+		}
+	}
+
+	/** @see saveDomDocument() */
+	public static function saveDomDocument( $doc, $filename ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
+		$config = $doc->saveXML();
+		$config = preg_replace( "/([^\r])\n/", "$1\r\n", $config );
+
+		$fp = fopen( $filename, 'w' );
+		fwrite( $fp, $config );
+		fclose( $fp );
+	}
+
+	/** @see admin_color_scheme_picker() */
+	public static function admin_color_scheme_picker( $user_id ) {
+		global $_wp_admin_css_colors;
+
+		ksort( $_wp_admin_css_colors );
+
+		if ( isset( $_wp_admin_css_colors['modern'] ) ) {
+			// Set Modern (new default), Classic ('fresh'), and Light first.
+			$_wp_admin_css_colors = array_filter(
+				array_merge(
+					array(
+						'modern' => '',
+						'fresh'  => '',
+						'light'  => '',
+					),
+					$_wp_admin_css_colors
+				)
+			);
+		}
+
+		$current_color = get_user_option( 'admin_color', $user_id );
+
+		if ( empty( $current_color ) || ! isset( $_wp_admin_css_colors[ $current_color ] ) ) {
+			$current_color = 'modern';
+		}
+		?>
+	<fieldset id="color-picker" class="scheme-list">
+		<legend class="screen-reader-text"><span><?php _e( 'Administration Color Scheme' ); ?></span></legend>
+		<?php
+			wp_nonce_field( 'save-color-scheme', 'color-nonce', false );
+			foreach ( $_wp_admin_css_colors as $color => $color_info ) :
+
+				?>
+			<div class="color-option <?php echo ( $color === $current_color ) ? 'selected' : ''; ?>">
+				<input name="admin_color" id="admin_color_<?php echo esc_attr( $color ); ?>" type="radio" value="<?php echo esc_attr( $color ); ?>" <?php checked( $color, $current_color ); ?> />
+				<input type="hidden" class="css_url" value="<?php echo esc_url( $color_info->url ); ?>" />
+				<input type="hidden" class="icon_colors" value="<?php echo esc_attr( wp_json_encode( array( 'icons' => $color_info->icon_colors ) ) ); ?>" />
+				<input type="hidden" class="menu_icon_styles" value="<?php echo esc_attr( _wp_get_color_scheme_menu_icon_styles( $color ) ); ?>" />
+				<label for="admin_color_<?php echo esc_attr( $color ); ?>"><?php echo esc_html( $color_info->name ); ?></label>
+				<div class="color-palette">
+				<?php
+					foreach ( $color_info->colors as $html_color ) {
+						?>
+					<div class="color-palette-shade" style="background-color: <?php echo esc_attr( $html_color ); ?>">&nbsp;</div>
+					<?php
+					}
+					?>
+				</div>
+			</div>
+			<?php
+
+			endforeach;
+			?>
+	</fieldset>
+	<?php
+	}
+
+	/** @see wp_admin_canonical_url() */
+	public static function wp_admin_canonical_url() {
+		$removable_query_args = wp_removable_query_args();
+
+		if ( empty( $removable_query_args ) ) {
+			return;
+		}
+
+		// Ensure we're using an absolute URL.
+		$current_url  = set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+		$filtered_url = remove_query_arg( $removable_query_args, $current_url );
+
+		/**
+		 * Filters the admin canonical URL value.
+		 *
+		 * @since 6.5.0
+		 *
+		 * @param string $filtered_url The admin canonical URL value.
+		 */
+		$filtered_url = apply_filters( 'wp_admin_canonical_url', $filtered_url );
+		?>
+	<link id="wp-admin-canonical" rel="canonical" href="<?php echo esc_url( $filtered_url ); ?>" />
+	<script>
+		if ( window.history.replaceState ) {
+			window.history.replaceState( null, null, document.getElementById( 'wp-admin-canonical' ).href + window.location.hash );
+		}
+	</script>
+	<?php
+	}
+
+	/** @see wp_page_reload_on_back_button_js() */
+	public static function wp_page_reload_on_back_button_js() {
+		?>
+	<script>
+		if ( typeof performance !== 'undefined' && performance.navigation && performance.navigation.type === 2 ) {
+			document.location.reload( true );
+		}
+	</script>
+	<?php
+	}
 }

@@ -866,4 +866,122 @@ class WP_Admin_Update_Functions {
 		/** This filter is documented in wp-admin/includes/class-wp-automatic-updater.php */
 		return apply_filters( "auto_update_{$type}", $update, $item );
 	}
+
+	/** @see get_core_checksums() */
+	public static function get_core_checksums( $version, $locale ) {
+		$http_url = 'http://api.wordpress.org/core/checksums/1.0/?' . http_build_query( compact( 'version', 'locale' ), '', '&' );
+		$url      = $http_url;
+
+		$ssl = wp_http_supports( array( 'ssl' ) );
+
+		if ( $ssl ) {
+			$url = set_url_scheme( $url, 'https' );
+		}
+
+		$options = array(
+			'timeout' => wp_doing_cron() ? 30 : 3,
+		);
+
+		$response = wp_remote_get( $url, $options );
+
+		if ( $ssl && is_wp_error( $response ) ) {
+			wp_trigger_error(
+				'get_core_checksums',
+				sprintf(
+					/* translators: %s: Support forums URL. */
+					__( 'An unexpected error occurred. Something may be wrong with WordPress.org or this server&#8217;s configuration. If you continue to have problems, please try the <a href="%s">support forums</a>.' ),
+					__( 'https://wordpress.org/support/forums/' )
+				) . ' ' . __( '(WordPress could not establish a secure connection to WordPress.org. Please contact your server administrator.)' ),
+				headers_sent() || WP_DEBUG ? E_USER_WARNING : E_USER_NOTICE
+			);
+
+			$response = wp_remote_get( $http_url, $options );
+		}
+
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return false;
+		}
+
+		$body = trim( wp_remote_retrieve_body( $response ) );
+		$body = json_decode( $body, true );
+
+		if ( ! is_array( $body ) || ! isset( $body['checksums'] ) || ! is_array( $body['checksums'] ) ) {
+			return false;
+		}
+
+		return $body['checksums'];
+	}
+
+	/** @see wp_print_admin_notice_templates() */
+	public static function wp_print_admin_notice_templates() {
+		?>
+	<script id="tmpl-wp-updates-admin-notice" type="text/html">
+		<div <# if ( data.id ) { #>id="{{ data.id }}"<# } #> class="notice {{ data.className }}"><p>{{{ data.message }}}</p></div>
+	</script>
+	<script id="tmpl-wp-bulk-updates-admin-notice" type="text/html">
+		<div id="{{ data.id }}" class="{{ data.className }} notice <# if ( data.errorMessage ) { #>notice-error<# } else { #>notice-success<# } #>">
+			<p>
+				<# if ( data.successMessage ) { #>
+					{{{ data.successMessage }}}
+				<# } #>
+				<# if ( data.errorMessage ) { #>
+					<button class="button-link bulk-action-errors-collapsed" aria-expanded="false">
+						{{{ data.errorMessage }}}
+						<span class="screen-reader-text">
+							<?php
+								/* translators: Hidden accessibility text. */
+								_e( 'Show more details' );
+								?>
+						</span>
+						<span class="toggle-indicator" aria-hidden="true"></span>
+					</button>
+				<# } #>
+			</p>
+			<# if ( data.errorMessages ) { #>
+				<ul class="bulk-action-errors hidden">
+					<# _.each( data.errorMessages, function( errorMessage ) { #>
+						<li>{{ errorMessage }}</li>
+					<# } ); #>
+				</ul>
+			<# } #>
+		</div>
+	</script>
+	<?php
+	}
+
+	/** @see wp_print_update_row_templates() */
+	public static function wp_print_update_row_templates() {
+		?>
+	<script id="tmpl-item-update-row" type="text/template">
+		<tr class="plugin-update-tr update" id="{{ data.slug }}-update" data-slug="{{ data.slug }}" <# if ( data.plugin ) { #>data-plugin="{{ data.plugin }}"<# } #>>
+			<td colspan="{{ data.colspan }}" class="plugin-update colspanchange">
+				{{{ data.content }}}
+			</td>
+		</tr>
+	</script>
+	<script id="tmpl-item-deleted-row" type="text/template">
+		<tr class="plugin-deleted-tr inactive deleted" id="{{ data.slug }}-deleted" data-slug="{{ data.slug }}" <# if ( data.plugin ) { #>data-plugin="{{ data.plugin }}"<# } #>>
+			<td colspan="{{ data.colspan }}" class="plugin-update colspanchange">
+				<# if ( data.plugin ) { #>
+					<?php
+						printf(
+							/* translators: %s: Plugin name. */
+							_x( '%s was successfully deleted.', 'plugin' ),
+							'<strong>{{{ data.name }}}</strong>'
+						);
+						?>
+				<# } else { #>
+					<?php
+						printf(
+							/* translators: %s: Theme name. */
+							_x( '%s was successfully deleted.', 'theme' ),
+							'<strong>{{{ data.name }}}</strong>'
+						);
+						?>
+				<# } #>
+			</td>
+		</tr>
+	</script>
+	<?php
+	}
 }
