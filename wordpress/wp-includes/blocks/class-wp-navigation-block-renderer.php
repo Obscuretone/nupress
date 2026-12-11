@@ -346,7 +346,7 @@ class WP_Navigation_Block_Renderer {
 	 * @param array  $attributes               The block attributes.
 	 * @return WP_Block_List Returns the inner blocks for the overlay template part.
 	 */
-	private static function get_overlay_blocks_from_template_part( $overlay_template_part_id, $attributes ) {
+	private static function get_overlay_blocks_from_template_part( $overlay_template_part_id, $attributes, callable $create_query ) {
 		if ( empty( $overlay_template_part_id ) || ! is_string( $overlay_template_part_id ) ) {
 			return new WP_Block_List( array(), $attributes );
 		}
@@ -370,7 +370,7 @@ class WP_Navigation_Block_Renderer {
 		}
 
 		// Query for the template part post.
-		$template_part_query = new WP_Query(
+		$template_part_query = $create_query(
 			array(
 				'post_type'           => 'wp_template_part',
 				'post_status'         => 'publish',
@@ -385,8 +385,7 @@ class WP_Navigation_Block_Renderer {
 				'posts_per_page'      => 1,
 				'no_found_rows'       => true,
 				'lazy_load_term_meta' => false, // Do not lazy load term meta, as template parts only have one term.
-			),
-			_wp_query_dependencies()
+			)
 		);
 
 		$template_part_post = $template_part_query->have_posts() ? $template_part_query->next_post() : null;
@@ -672,7 +671,7 @@ class WP_Navigation_Block_Renderer {
 	 * @param string        $inner_blocks_html The markup for the inner blocks.
 	 * @return string Returns the container markup.
 	 */
-	private static function get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, callable $create_processor ) {
+	private static function get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, callable $create_processor, callable $create_query ) {
 		$is_interactive  = static::is_interactive( $attributes, $inner_blocks );
 		$colors          = WP_Blocks_Navigation_Functions::block_core_navigation_build_css_colors( $attributes );
 		$modal_unique_id = WP_Functions_Functions::wp_unique_id( 'modal-' );
@@ -690,7 +689,7 @@ class WP_Navigation_Block_Renderer {
 		// This needs to happen before building classes so we know if overlay blocks actually exist.
 		if ( ! empty( $attributes['overlay'] ) ) {
 			// Get blocks from the overlay template part.
-			$overlay_blocks = static::get_overlay_blocks_from_template_part( $attributes['overlay'], $attributes );
+			$overlay_blocks = static::get_overlay_blocks_from_template_part( $attributes['overlay'], $attributes, $create_query );
 			// Render template part blocks directly without navigation container wrapper.
 			$overlay_blocks_html = static::get_template_part_blocks_html( $overlay_blocks );
 			// Check if overlay contains a navigation-overlay-close block (detect in rendered HTML so it works with patterns).
@@ -918,10 +917,10 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block_List $inner_blocks The list of inner blocks.
 	 * @return string Returns the navigation wrapper markup.
 	 */
-	private static function get_inner_block_markup( $attributes, $inner_blocks, callable $create_processor ) {
+	private static function get_inner_block_markup( $attributes, $inner_blocks, callable $create_processor, callable $create_query ) {
 		$inner_blocks_html = static::get_inner_blocks_html( $attributes, $inner_blocks, $create_processor );
 		if ( static::is_responsive( $attributes ) ) {
-			return static::get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, $create_processor );
+			return static::get_responsive_container_markup( $attributes, $inner_blocks, $inner_blocks_html, $create_processor, $create_query );
 		}
 		return $inner_blocks_html;
 	}
@@ -965,7 +964,8 @@ class WP_Navigation_Block_Renderer {
 	 * @param WP_Block $block      The parsed block.
 	 * @return string Returns the navigation block markup.
 	 */
-	public static function render( $attributes, $content, $block, ?callable $create_processor = null ) {
+	public static function render( $attributes, $content, $block, ?callable $create_processor = null, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		/**
@@ -1008,7 +1008,7 @@ class WP_Navigation_Block_Renderer {
 			'<%1$s %2$s>%3$s</%1$s>',
 			$tag_name,
 			static::get_nav_attributes( $attributes, $inner_blocks ),
-			static::get_inner_block_markup( $attributes, $inner_blocks, $create_processor )
+			static::get_inner_block_markup( $attributes, $inner_blocks, $create_processor, $create_query )
 		);
 	}
 }

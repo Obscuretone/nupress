@@ -26,14 +26,10 @@ final class WP_Sitemaps_Factory {
 	/** @return array<string, WP_Sitemaps_Provider> */
 	public static function create_providers( callable $using_permalinks ): array {
 		return array(
-			'posts'      => new WP_Sitemaps_Posts( $using_permalinks, array( self::class, 'create_post_query' ) ),
+			'posts'      => new WP_Sitemaps_Posts( $using_permalinks, array( WP_Query_Factory::class, 'create_post_query' ) ),
 			'taxonomies' => new WP_Sitemaps_Taxonomies( $using_permalinks, array( self::class, 'create_term_query' ) ),
 			'users'      => new WP_Sitemaps_Users( $using_permalinks, array( self::class, 'create_user_query' ) ),
 		);
-	}
-
-	public static function create_post_query( $args ): WP_Query {
-		return new WP_Query( $args, _wp_query_dependencies() );
 	}
 
 	public static function create_term_query( $args ): WP_Term_Query {

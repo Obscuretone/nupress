@@ -447,7 +447,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _wp_build_title_and_description_for_single_post_type_block_template() */
 	public static function _wp_build_title_and_description_for_single_post_type_block_template( $post_type, $slug, WP_Block_Template $template, ?callable $create_query = null ) {
-		$create_query ??= array( WP_Block_Template_Factory::class, 'create_post_query' );
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 
 		$post_type_object = \get_post_type_object( $post_type );
 
@@ -825,7 +825,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see get_block_template() */
 	public static function get_block_template( $id, $template_type = 'wp_template', ?callable $create_query = null ) {
-		$create_query ??= array( WP_Block_Template_Factory::class, 'create_post_query' );
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 
 		/**
 		 * Filters the block template object before the query takes place.
@@ -1200,7 +1200,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see get_block_templates() */
 	public static function get_block_templates( $query = array(), $template_type = 'wp_template', ?callable $create_query = null ) {
-		$create_query ??= array( WP_Block_Template_Factory::class, 'create_post_query' );
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 
 		/**
 		 * Filters the block templates array before the query takes place.

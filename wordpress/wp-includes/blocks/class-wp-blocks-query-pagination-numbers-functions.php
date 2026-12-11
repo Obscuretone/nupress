@@ -7,7 +7,9 @@
 
 class WP_Blocks_Query_Pagination_Numbers_Functions {
 	/** @see render_block_core_query_pagination_numbers() */
-	public static function render_block_core_query_pagination_numbers( &$wp_query, &$request_get, $attributes, $content, $block, ?callable $create_processor = null ) {
+	public static function render_block_core_query_pagination_numbers( &$wp_query, &$request_get, $attributes, $content, $block, ?callable $create_processor = null, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
@@ -31,7 +33,7 @@ class WP_Blocks_Query_Pagination_Numbers_Functions {
 			}
 			$content = \paginate_links( $paginate_args );
 		} else {
-			$block_query = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ), _wp_query_dependencies() );
+			$block_query = $create_query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
 			// `paginate_links` works with the global $wp_query, so we have to
 			// temporarily switch it with our custom query.
 			$prev_wp_query = $wp_query;

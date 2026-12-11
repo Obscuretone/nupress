@@ -646,7 +646,8 @@ class WP_Blocks_Navigation_Functions {
 	}
 
 	/** @see block_core_navigation_get_most_recently_published_navigation() */
-	public static function block_core_navigation_get_most_recently_published_navigation() {
+	public static function block_core_navigation_get_most_recently_published_navigation( ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
 
 		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_get_most_recently_published_navigation', '6.3.0', 'WP_Navigation_Fallback::get_most_recently_published_navigation' );
 
@@ -662,7 +663,7 @@ class WP_Blocks_Navigation_Functions {
 			'posts_per_page'         => 1, // get only the most recent.
 		);
 
-		$navigation_post = new WP_Query( $parsed_args, _wp_query_dependencies() );
+		$navigation_post = $create_query( $parsed_args );
 		if ( count( $navigation_post->posts ) > 0 ) {
 			return $navigation_post->posts[0];
 		}

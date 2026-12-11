@@ -458,6 +458,7 @@ return array(
 	'wp_privacy_policy_content' => 'wp-admin/includes/class-wp-privacy-policy-content.php',
 	'wp_privacy_requests_table' => 'wp-admin/includes/class-wp-privacy-requests-table.php',
 	'wp_query' => 'wp-includes/class-wp-query.php',
+	'wp_query_factory' => 'wp-includes/class-wp-query-factory.php',
 	'wp_query_functions' => 'wp-includes/class-wp-query-functions.php',
 	'wp_recovery_mode' => 'wp-includes/class-wp-recovery-mode.php',
 	'wp_recovery_mode_cookie_service' => 'wp-includes/class-wp-recovery-mode-cookie-service.php',

@@ -7,7 +7,9 @@
 
 class WP_Blocks_Query_Pagination_Next_Functions {
 	/** @see render_block_core_query_pagination_next() */
-	public static function render_block_core_query_pagination_next( &$wp_dependency_wp_query, &$request_get, $attributes, $content, $block, ?callable $create_processor = null ) {
+	public static function render_block_core_query_pagination_next( &$wp_dependency_wp_query, &$request_get, $attributes, $content, $block, ?callable $create_processor = null, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
@@ -45,7 +47,7 @@ class WP_Blocks_Query_Pagination_Next_Functions {
 			$content = \get_next_posts_link( $label, $max_page );
 			\remove_filter( 'next_posts_link_attributes', $filter_link_attributes );
 		} elseif ( ! $max_page || $max_page > $page ) {
-			$custom_query           = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ), _wp_query_dependencies() );
+			$custom_query           = $create_query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
 			$custom_query_max_pages = (int) $custom_query->max_num_pages;
 			if ( $custom_query_max_pages && $custom_query_max_pages !== $page ) {
 				$content = sprintf(

@@ -7,7 +7,9 @@
 
 class WP_Blocks_Template_Part_Functions {
 	/** @see render_block_core_template_part() */
-	public static function render_block_core_template_part( $attributes ) {
+	public static function render_block_core_template_part( $attributes, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		static $seen_ids = array();
 
 		$template_part_id = null;
@@ -17,7 +19,7 @@ class WP_Blocks_Template_Part_Functions {
 
 		if ( isset( $attributes['slug'] ) && WP_Theme_Functions::get_stylesheet() === $theme ) {
 			$template_part_id    = $theme . '//' . $attributes['slug'];
-			$template_part_query = new WP_Query(
+			$template_part_query = $create_query(
 				array(
 					'post_type'           => 'wp_template_part',
 					'post_status'         => 'publish',
@@ -32,8 +34,7 @@ class WP_Blocks_Template_Part_Functions {
 					'posts_per_page'      => 1,
 					'no_found_rows'       => true,
 					'lazy_load_term_meta' => false, // Do not lazy load term meta, as template parts only have one term.
-				),
-				_wp_query_dependencies()
+				)
 			);
 			$template_part_post  = $template_part_query->have_posts() ? $template_part_query->next_post() : null;
 			$block_template      = $template_part_post ? WP_Block_Template_Utils_Functions::_build_block_template_result_from_post( $template_part_post ) : null;

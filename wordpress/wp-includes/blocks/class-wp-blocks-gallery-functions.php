@@ -182,7 +182,9 @@ class WP_Blocks_Gallery_Functions {
 	}
 
 	/** @see block_core_gallery_resolve_dynamic_source() */
-	public static function block_core_gallery_resolve_dynamic_source( $source, $block ) {
+	public static function block_core_gallery_resolve_dynamic_source( $source, $block, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		if ( ! is_array( $source ) ) {
 			return array();
 		}
@@ -219,7 +221,7 @@ class WP_Blocks_Gallery_Functions {
 				// `MAX_IMAGES` in `dynamic-source.js`.
 				$max_images = 100;
 
-				$query = new WP_Query(
+				$query = $create_query(
 					array(
 						'post_parent'    => $post_id,
 						'post_type'      => 'attachment',
@@ -230,8 +232,7 @@ class WP_Blocks_Gallery_Functions {
 						'posts_per_page' => $max_images,
 						'fields'         => 'ids',
 						'no_found_rows'  => true,
-					),
-					_wp_query_dependencies()
+					)
 				);
 
 				return array_map( 'intval', $query->posts );

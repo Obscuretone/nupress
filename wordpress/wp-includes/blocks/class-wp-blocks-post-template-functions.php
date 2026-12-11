@@ -27,7 +27,9 @@ class WP_Blocks_Post_Template_Functions {
 	}
 
 	/** @see render_block_core_post_template() */
-	public static function render_block_core_post_template( &$wp_dependency_wp_query, &$request_get, $attributes, $content, $block ) {
+	public static function render_block_core_post_template( &$wp_dependency_wp_query, &$request_get, $attributes, $content, $block, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
 		$enhanced_pagination = (bool) ( $block->context['enhancedPagination'] ?? false );
 		$page                = empty( $request_get[ $page_key ] ) ? 1 : (int) $request_get[ $page_key ];
@@ -50,7 +52,7 @@ class WP_Blocks_Post_Template_Functions {
 			}
 		} else {
 			$query_args = WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page );
-			$query      = new WP_Query( $query_args, _wp_query_dependencies() );
+			$query      = $create_query( $query_args );
 		}
 
 		if ( ! $query->have_posts() ) {
@@ -104,7 +106,7 @@ class WP_Blocks_Post_Template_Functions {
 			\add_filter( 'render_block_context', $filter_block_context, 1 );
 			// Render the inner blocks of the Post Template block with `dynamic` set to `false` to prevent calling
 			// `render_callback` and ensure that no wrapper markup is included.
-			$block_content = ( new WP_Block( $block_instance, array(), null, _wp_compose_instance_dependencies( array( 'post' ) ) ) )->render( array( 'dynamic' => false ) );
+			$block_content = WP_Block_Factory::create_block( $block_instance )->render( array( 'dynamic' => false ) );
 			\remove_filter( 'render_block_context', $filter_block_context, 1 );
 
 			// Wrap the render inner blocks in a `li` element with the appropriate post classes.

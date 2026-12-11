@@ -7,7 +7,9 @@
 
 class WP_Blocks_Query_No_Results_Functions {
 	/** @see render_block_core_query_no_results() */
-	public static function render_block_core_query_no_results( &$wp_dependency_wp_query, &$request_get, $attributes, $content, $block ) {
+	public static function render_block_core_query_no_results( &$wp_dependency_wp_query, &$request_get, $attributes, $content, $block, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		if ( empty( trim( $content ) ) ) {
 			return '';
 		}
@@ -22,7 +24,7 @@ class WP_Blocks_Query_No_Results_Functions {
 			$query = $wp_query;
 		} else {
 			$query_args = WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page );
-			$query      = new WP_Query( $query_args, _wp_query_dependencies() );
+			$query      = $create_query( $query_args );
 		}
 
 		if ( $query->post_count > 0 ) {

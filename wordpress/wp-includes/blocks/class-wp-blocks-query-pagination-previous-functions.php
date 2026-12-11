@@ -7,7 +7,9 @@
 
 class WP_Blocks_Query_Pagination_Previous_Functions {
 	/** @see render_block_core_query_pagination_previous() */
-	public static function render_block_core_query_pagination_previous( &$request_get, $attributes, $content, $block, ?callable $create_processor = null ) {
+	public static function render_block_core_query_pagination_previous( &$request_get, $attributes, $content, $block, ?callable $create_processor = null, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$create_processor ??= array( WP_HTML_Factory::class, 'create_tag_processor' );
 
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
@@ -38,7 +40,7 @@ class WP_Blocks_Query_Pagination_Previous_Functions {
 			$content = \get_previous_posts_link( $label );
 			\remove_filter( 'previous_posts_link_attributes', $filter_link_attributes );
 		} else {
-			$block_query     = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ), _wp_query_dependencies() );
+			$block_query     = $create_query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
 			$block_max_pages = $block_query->max_num_pages;
 			$total           = ! $max_page || $max_page > $block_max_pages ? $block_max_pages : $max_page;
 			\wp_reset_postdata();

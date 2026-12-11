@@ -12,7 +12,9 @@ class WP_Blocks_Latest_Posts_Functions {
 	}
 
 	/** @see render_block_core_latest_posts() */
-	public static function render_block_core_latest_posts( &$post, &$block_core_latest_posts_excerpt_length, $attributes ) {
+	public static function render_block_core_latest_posts( &$post, &$block_core_latest_posts_excerpt_length, $attributes, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		static $rendering_stack = array();
 
 		$args = array(
@@ -35,7 +37,7 @@ class WP_Blocks_Latest_Posts_Functions {
 			$args['author'] = $attributes['selectedAuthor'];
 		}
 
-		$query = new WP_Query( $args, _wp_query_dependencies() );
+		$query = $create_query( $args );
 
 		if ( isset( $attributes['displayFeaturedImage'] ) && $attributes['displayFeaturedImage'] ) {
 			\update_post_thumbnail_cache( $query );
