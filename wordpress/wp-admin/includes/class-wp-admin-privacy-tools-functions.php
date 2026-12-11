@@ -49,11 +49,11 @@ class WP_Admin_Privacy_Tools_Functions {
 	}
 
 	/** @see _wp_personal_data_handle_actions() */
-	public static function _wp_personal_data_handle_actions() {
-		if ( isset( $_POST['privacy_action_email_retry'] ) ) {
+	public static function _wp_personal_data_handle_actions( &$wp_request_post ) {
+		if ( isset( $wp_request_post['privacy_action_email_retry'] ) ) {
 			check_admin_referer( 'bulk-privacy_requests' );
 
-			$request_id = WP_Load_Functions::absint( array_key_first( (array) WP_Formatting_Functions::wp_unslash( $_POST['privacy_action_email_retry'] ) ) );
+			$request_id = WP_Load_Functions::absint( array_key_first( (array) WP_Formatting_Functions::wp_unslash( $wp_request_post['privacy_action_email_retry'] ) ) );
 			$result     = WP_Admin_Privacy_Tools_Functions::_wp_privacy_resend_request( $request_id );
 
 			if ( WP_Load_Functions::is_wp_error( $result ) ) {
@@ -71,15 +71,15 @@ class WP_Admin_Privacy_Tools_Functions {
 					'success'
 				);
 			}
-		} elseif ( isset( $_POST['action'] ) ) {
-			$action = ! empty( $_POST['action'] ) ? WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $_POST['action'] ) ) : '';
+		} elseif ( isset( $wp_request_post['action'] ) ) {
+			$action = ! empty( $wp_request_post['action'] ) ? WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $wp_request_post['action'] ) ) : '';
 
 			switch ( $action ) {
 				case 'add_export_personal_data_request':
 				case 'add_remove_personal_data_request':
 					check_admin_referer( 'personal-data-request' );
 
-					if ( ! isset( $_POST['type_of_action'], $_POST['username_or_email_for_privacy_request'] ) ) {
+					if ( ! isset( $wp_request_post['type_of_action'], $wp_request_post['username_or_email_for_privacy_request'] ) ) {
 						\add_settings_error(
 							'action_type',
 							'action_type',
@@ -87,12 +87,12 @@ class WP_Admin_Privacy_Tools_Functions {
 							'error'
 						);
 					}
-					$action_type               = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['type_of_action'] ) );
-					$username_or_email_address = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['username_or_email_for_privacy_request'] ) );
+					$action_type               = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $wp_request_post['type_of_action'] ) );
+					$username_or_email_address = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $wp_request_post['username_or_email_for_privacy_request'] ) );
 					$email_address             = '';
 					$status                    = 'pending';
 
-					if ( ! isset( $_POST['send_confirmation_email'] ) ) {
+					if ( ! isset( $wp_request_post['send_confirmation_email'] ) ) {
 						$status = 'confirmed';
 					}
 
@@ -923,7 +923,7 @@ All at ###SITENAME###
 		 * @access private
 		 */
 		function _wp_personal_data_handle_actions() {
-			return WP_Admin_Privacy_Tools_Functions::_wp_personal_data_handle_actions();
+			return WP_Admin_Privacy_Tools_Functions::_wp_personal_data_handle_actions( $_POST );
 		}
 
 		/**

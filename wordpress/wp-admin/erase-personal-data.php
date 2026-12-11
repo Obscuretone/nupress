@@ -67,7 +67,7 @@ $privacy_policy_guide = '<p>' . sprintf(
 );
 
 // Handle list table actions.
-WP_Admin_Privacy_Tools_Functions::_wp_personal_data_handle_actions();
+\_wp_personal_data_handle_actions();
 
 // Cleans up failed and expired requests before displaying the list table.
 WP_Admin_Privacy_Tools_Functions::_wp_personal_data_cleanup_requests();
