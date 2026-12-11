@@ -890,7 +890,7 @@ class WP_Admin_Upgrade_Functions {
 				}
 				$start += 20;
 			}
-			WP_MS_Site_Functions::clean_blog_cache( WP_Load_Functions::get_current_blog_id() );
+			\clean_blog_cache( WP_Load_Functions::get_current_blog_id() );
 		}
 	}
 

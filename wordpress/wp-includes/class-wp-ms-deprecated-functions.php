@@ -327,12 +327,12 @@ class WP_MS_Deprecated_Functions {
 			'site_id' => $site_id,
 		);
 
-		$site_id = WP_MS_Site_Functions::wp_insert_site( $data );
+		$site_id = \wp_insert_site( $data );
 		if ( WP_Load_Functions::is_wp_error( $site_id ) ) {
 			return false;
 		}
 
-		WP_MS_Site_Functions::clean_blog_cache( $site_id );
+		\clean_blog_cache( $site_id );
 
 		return $site_id;
 	}

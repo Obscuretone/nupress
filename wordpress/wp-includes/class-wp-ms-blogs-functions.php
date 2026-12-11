@@ -234,7 +234,7 @@ class WP_MS_Blogs_Functions {
 			$blog_id = WP_Load_Functions::get_current_blog_id();
 		}
 
-		WP_MS_Site_Functions::clean_blog_cache( $blog_id );
+		\clean_blog_cache( $blog_id );
 	}
 
 	/** @see update_blog_details() */
@@ -247,7 +247,7 @@ class WP_MS_Blogs_Functions {
 			$details = get_object_vars( $details );
 		}
 
-		$site = WP_MS_Site_Functions::wp_update_site( $blog_id, $details );
+		$site = \wp_update_site( $blog_id, $details );
 
 		if ( WP_Load_Functions::is_wp_error( $site ) ) {
 			return false;
@@ -650,7 +650,7 @@ class WP_MS_Blogs_Functions {
 			return $value;
 		}
 
-		$result = WP_MS_Site_Functions::wp_update_site(
+		$result = \wp_update_site(
 			$blog_id,
 			array(
 				$pref => $value,

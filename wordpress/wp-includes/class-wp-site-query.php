@@ -410,7 +410,7 @@ class WP_Site_Query {
 
 		// Prime site network caches.
 		if ( $this->query_vars['update_site_cache'] ) {
-			WP_MS_Site_Functions::_prime_site_caches( $site_ids, false );
+			\_prime_site_caches( $site_ids, false );
 		}
 
 		// Fetch full site objects from the primed cache.

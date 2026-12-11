@@ -79,7 +79,7 @@ class WP_Admin_MS_Functions {
 		}
 
 		if ( $drop ) {
-			WP_MS_Site_Functions::wp_delete_site( $blog_id );
+			\wp_delete_site( $blog_id );
 		} else {
 			/** This action is documented in wp-includes/ms-site.php */
 			WP_Plugin_Functions::do_action_deprecated( 'delete_blog', array( $blog_id, false ), '5.1.0' );

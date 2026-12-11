@@ -745,7 +745,7 @@ class WP_MS_Functions_Functions {
 			'options' => array_diff_key( $options, array_flip( $allowed_data_fields ) ),
 		);
 
-		$blog_id = WP_MS_Site_Functions::wp_insert_site( array_merge( $site_data, $site_initialization_data ) );
+		$blog_id = \wp_insert_site( array_merge( $site_data, $site_initialization_data ) );
 
 		if ( WP_Load_Functions::is_wp_error( $blog_id ) ) {
 			return $blog_id;

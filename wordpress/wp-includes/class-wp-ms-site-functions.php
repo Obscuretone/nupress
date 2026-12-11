@@ -7,9 +7,7 @@
 
 class WP_MS_Site_Functions {
 	/** @see wp_insert_site() */
-	public static function wp_insert_site( array $data ) {
-		global $wpdb;
-
+	public static function wp_insert_site( &$wpdb, &$_wp_suspend_cache_invalidation, array $data ) {
 		$now = WP_Functions_Functions::current_time( 'mysql', true );
 
 		$defaults = array(
@@ -37,7 +35,7 @@ class WP_MS_Site_Functions {
 
 		$site_id = (int) $wpdb->insert_id;
 
-		WP_MS_Site_Functions::clean_blog_cache( $site_id );
+		WP_MS_Site_Functions::clean_blog_cache( $_wp_suspend_cache_invalidation, $site_id );
 
 		$new_site = WP_MS_Site_Functions::get_site( $site_id );
 
@@ -112,9 +110,7 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_update_site() */
-	public static function wp_update_site( $site_id, array $data ) {
-		global $wpdb;
-
+	public static function wp_update_site( &$wpdb, &$_wp_suspend_cache_invalidation, $site_id, array $data ) {
 		if ( empty( $site_id ) ) {
 			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
@@ -138,7 +134,7 @@ class WP_MS_Site_Functions {
 			return new WP_Error( 'db_update_error', __( 'Could not update site in the database.' ), $wpdb->last_error );
 		}
 
-		WP_MS_Site_Functions::clean_blog_cache( $old_site );
+		WP_MS_Site_Functions::clean_blog_cache( $_wp_suspend_cache_invalidation, $old_site );
 
 		$new_site = WP_MS_Site_Functions::get_site( $old_site->id );
 
@@ -156,9 +152,7 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_delete_site() */
-	public static function wp_delete_site( $site_id ) {
-		global $wpdb;
-
+	public static function wp_delete_site( &$wpdb, &$_wp_suspend_cache_invalidation, $site_id ) {
 		if ( empty( $site_id ) ) {
 			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
@@ -218,7 +212,7 @@ class WP_MS_Site_Functions {
 			return new WP_Error( 'db_delete_error', __( 'Could not delete site from the database.' ), $wpdb->last_error );
 		}
 
-		WP_MS_Site_Functions::clean_blog_cache( $old_site );
+		WP_MS_Site_Functions::clean_blog_cache( $_wp_suspend_cache_invalidation, $old_site );
 
 		/**
 		 * Fires once a site has been deleted from the database.
@@ -274,9 +268,7 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see _prime_site_caches() */
-	public static function _prime_site_caches( $ids, $update_meta_cache = true ) {
-		global $wpdb;
-
+	public static function _prime_site_caches( &$wpdb, $ids, $update_meta_cache = true ) {
 		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $ids, 'sites' );
 		if ( ! empty( $non_cached_ids ) ) {
 			$fresh_sites = $wpdb->get_results( sprintf( "SELECT * FROM $wpdb->blogs WHERE blog_id IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -483,9 +475,7 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_uninitialize_site() */
-	public static function wp_uninitialize_site( $site_id ) {
-		global $wpdb;
-
+	public static function wp_uninitialize_site( &$wpdb, $site_id ) {
 		if ( empty( $site_id ) ) {
 			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
@@ -495,7 +485,7 @@ class WP_MS_Site_Functions {
 			return new WP_Error( 'site_invalid_id', __( 'Site with the ID does not exist.' ) );
 		}
 
-		if ( ! WP_MS_Site_Functions::wp_is_site_initialized( $site ) ) {
+		if ( ! WP_MS_Site_Functions::wp_is_site_initialized( $wpdb, $site ) ) {
 			return new WP_Error( 'site_already_uninitialized', __( 'The site appears to be already uninitialized.' ) );
 		}
 
@@ -594,9 +584,7 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_is_site_initialized() */
-	public static function wp_is_site_initialized( $site_id ) {
-		global $wpdb;
-
+	public static function wp_is_site_initialized( &$wpdb, $site_id ) {
 		if ( is_object( $site_id ) ) {
 			$site_id = $site_id->blog_id;
 		}
@@ -639,9 +627,7 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see clean_blog_cache() */
-	public static function clean_blog_cache( $blog ) {
-		global $_wp_suspend_cache_invalidation;
-
+	public static function clean_blog_cache( &$_wp_suspend_cache_invalidation, $blog ) {
 		if ( ! empty( $_wp_suspend_cache_invalidation ) ) {
 			return;
 		}
@@ -873,7 +859,7 @@ class WP_MS_Site_Functions {
 	/** @see wp_maybe_clean_new_site_cache_on_update() */
 	public static function wp_maybe_clean_new_site_cache_on_update( $new_site, $old_site ) {
 		if ( $old_site->domain !== $new_site->domain || $old_site->path !== $new_site->path ) {
-			WP_MS_Site_Functions::clean_blog_cache( $new_site );
+			\clean_blog_cache( $new_site );
 		}
 	}
 
@@ -881,7 +867,7 @@ class WP_MS_Site_Functions {
 	public static function wp_update_blog_public_option_on_site_update( $site_id, $is_public ) {
 
 		// Bail if the site's database tables do not exist (yet).
-		if ( ! WP_MS_Site_Functions::wp_is_site_initialized( $site_id ) ) {
+		if ( ! \wp_is_site_initialized( $site_id ) ) {
 			return;
 		}
 
@@ -894,10 +880,10 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_check_site_meta_support_prefilter() */
-	public static function wp_check_site_meta_support_prefilter( $check ) {
+	public static function wp_check_site_meta_support_prefilter( &$wp_dependency_wpdb, $check ) {
 		if ( ! \is_site_meta_supported() ) {
 			/* translators: %s: Database table name. */
-			WP_Functions_Functions::_doing_it_wrong( 'wp_check_site_meta_support_prefilter', sprintf( __( 'The %s table is not installed. Please run the network database upgrade.' ), $GLOBALS['wpdb']->blogmeta ), '5.1.0' );
+			WP_Functions_Functions::_doing_it_wrong( 'wp_check_site_meta_support_prefilter', sprintf( __( 'The %s table is not installed. Please run the network database upgrade.' ), $wp_dependency_wpdb->blogmeta ), '5.1.0' );
 			return false;
 		}
 
@@ -905,9 +891,7 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see wp_initialize_site() */
-	public static function wp_initialize_site( $site_id, array $args = array() ) {
-		global $wpdb, $wp_roles;
-
+	public static function wp_initialize_site( &$wpdb, &$wp_roles, &$_wp_suspend_cache_invalidation, $site_id, array $args = array() ) {
 		if ( empty( $site_id ) ) {
 			return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
 		}
@@ -917,7 +901,7 @@ class WP_MS_Site_Functions {
 			return new WP_Error( 'site_invalid_id', __( 'Site with the ID does not exist.' ) );
 		}
 
-		if ( WP_MS_Site_Functions::wp_is_site_initialized( $site ) ) {
+		if ( WP_MS_Site_Functions::wp_is_site_initialized( $wpdb, $site ) ) {
 			return new WP_Error( 'site_already_initialized', __( 'The site appears to be already initialized.' ) );
 		}
 
@@ -992,7 +976,7 @@ class WP_MS_Site_Functions {
 		);
 
 		// Clean blog cache after populating options.
-		WP_MS_Site_Functions::clean_blog_cache( $site );
+		WP_MS_Site_Functions::clean_blog_cache( $_wp_suspend_cache_invalidation, $site );
 
 		// Populate the site's roles.
 		WP_Admin_Schema_Functions::populate_roles();
@@ -1069,7 +1053,9 @@ class WP_MS_Site_Functions {
 		 * @return int|WP_Error The new site's ID on success, or error object on failure.
 		 */
 		function wp_insert_site( array $data ) {
-			return WP_MS_Site_Functions::wp_insert_site( $data );
+			global $wpdb, $_wp_suspend_cache_invalidation;
+
+			return WP_MS_Site_Functions::wp_insert_site( $wpdb, $_wp_suspend_cache_invalidation, $data );
 		}
 
 		/**
@@ -1084,7 +1070,9 @@ class WP_MS_Site_Functions {
 		 * @return int|WP_Error The updated site's ID on success, or error object on failure.
 		 */
 		function wp_update_site( $site_id, array $data ) {
-			return WP_MS_Site_Functions::wp_update_site( $site_id, $data );
+			global $wpdb, $_wp_suspend_cache_invalidation;
+
+			return WP_MS_Site_Functions::wp_update_site( $wpdb, $_wp_suspend_cache_invalidation, $site_id, $data );
 		}
 
 		/**
@@ -1098,7 +1086,9 @@ class WP_MS_Site_Functions {
 		 * @return WP_Site|WP_Error The deleted site object on success, or error object on failure.
 		 */
 		function wp_delete_site( $site_id ) {
-			return WP_MS_Site_Functions::wp_delete_site( $site_id );
+			global $wpdb, $_wp_suspend_cache_invalidation;
+
+			return WP_MS_Site_Functions::wp_delete_site( $wpdb, $_wp_suspend_cache_invalidation, $site_id );
 		}
 
 		/**
@@ -1131,7 +1121,9 @@ class WP_MS_Site_Functions {
 		 * @param bool  $update_meta_cache Optional. Whether to update the meta cache. Default true.
 		 */
 		function _prime_site_caches( $ids, $update_meta_cache = true ) {
-			return WP_MS_Site_Functions::_prime_site_caches( $ids, $update_meta_cache );
+			global $wpdb;
+
+			return WP_MS_Site_Functions::_prime_site_caches( $wpdb, $ids, $update_meta_cache );
 		}
 
 		/**
@@ -1270,7 +1262,9 @@ class WP_MS_Site_Functions {
 		 * @return true|WP_Error True on success, or error object on failure.
 		 */
 		function wp_initialize_site( $site_id, array $args = array() ) {
-			return WP_MS_Site_Functions::wp_initialize_site( $site_id, $args );
+			global $wpdb, $wp_roles, $_wp_suspend_cache_invalidation;
+
+			return WP_MS_Site_Functions::wp_initialize_site( $wpdb, $wp_roles, $_wp_suspend_cache_invalidation, $site_id, $args );
 		}
 
 		/**
@@ -1286,7 +1280,9 @@ class WP_MS_Site_Functions {
 		 * @return true|WP_Error True on success, or error object on failure.
 		 */
 		function wp_uninitialize_site( $site_id ) {
-			return WP_MS_Site_Functions::wp_uninitialize_site( $site_id );
+			global $wpdb;
+
+			return WP_MS_Site_Functions::wp_uninitialize_site( $wpdb, $site_id );
 		}
 
 		/**
@@ -1302,7 +1298,9 @@ class WP_MS_Site_Functions {
 		 * @return bool True if the site is initialized, false otherwise.
 		 */
 		function wp_is_site_initialized( $site_id ) {
-			return WP_MS_Site_Functions::wp_is_site_initialized( $site_id );
+			global $wpdb;
+
+			return WP_MS_Site_Functions::wp_is_site_initialized( $wpdb, $site_id );
 		}
 
 		/**
@@ -1315,7 +1313,9 @@ class WP_MS_Site_Functions {
 		 * @param WP_Site|int $blog The site object or ID to be cleared from cache.
 		 */
 		function clean_blog_cache( $blog ) {
-			return WP_MS_Site_Functions::clean_blog_cache( $blog );
+			global $_wp_suspend_cache_invalidation;
+
+			return WP_MS_Site_Functions::clean_blog_cache( $_wp_suspend_cache_invalidation, $blog );
 		}
 
 		/**
@@ -1539,7 +1539,9 @@ class WP_MS_Site_Functions {
 		 * @return mixed Original value of $check, or false if site meta is not supported.
 		 */
 		function wp_check_site_meta_support_prefilter( $check ) {
-			return WP_MS_Site_Functions::wp_check_site_meta_support_prefilter( $check );
+			global $wpdb;
+
+			return WP_MS_Site_Functions::wp_check_site_meta_support_prefilter( $wpdb, $check );
 		}
 	}
 }
