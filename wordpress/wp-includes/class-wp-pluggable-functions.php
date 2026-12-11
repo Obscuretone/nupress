@@ -7,9 +7,7 @@
 
 class WP_Pluggable_Functions {
 	/** @see wp_set_current_user() */
-	public static function wp_set_current_user( $id, $name = '' ) {
-		global $current_user;
-
+	public static function wp_set_current_user( &$current_user, $id, $name = '' ) {
 		// If `$id` matches the current user, there is nothing to do.
 		if ( isset( $current_user )
 		&& ( $current_user instanceof WP_User )
@@ -58,9 +56,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see cache_users() */
-	public static function cache_users( $user_ids ) {
-		global $wpdb;
-
+	public static function cache_users( &$wpdb, $user_ids ) {
 		\update_meta_cache( 'user', $user_ids );
 
 		$clean = WP_Functions_Functions::_get_non_cached_ids( $user_ids, 'users' );
@@ -152,7 +148,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_validate_auth_cookie() */
-	public static function wp_validate_auth_cookie( $cookie = '', $scheme = '' ) {
+	public static function wp_validate_auth_cookie( &$request_server, &$wp_dependency_login_grace_period, $cookie = '', $scheme = '' ) {
 		$cookie_elements = wp_parse_auth_cookie( $cookie, $scheme );
 		if ( ! $cookie_elements ) {
 			/**
@@ -177,7 +173,7 @@ class WP_Pluggable_Functions {
 		$expired = (int) $expiration;
 
 		// Allow a grace period for POST and Ajax requests.
-		if ( WP_Load_Functions::wp_doing_ajax() || 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+		if ( WP_Load_Functions::wp_doing_ajax() || 'POST' === $request_server['REQUEST_METHOD'] ) {
 			$expired += HOUR_IN_SECONDS;
 		}
 
@@ -282,7 +278,7 @@ class WP_Pluggable_Functions {
 
 		// Ajax/POST grace period set above.
 		if ( $expiration < time() ) {
-			$GLOBALS['login_grace_period'] = 1;
+			$wp_dependency_login_grace_period = 1;
 		}
 
 		/**
@@ -348,7 +344,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_parse_auth_cookie() */
-	public static function wp_parse_auth_cookie( $cookie = '', $scheme = '' ) {
+	public static function wp_parse_auth_cookie( &$request_cookies, $cookie = '', $scheme = '' ) {
 		if ( empty( $cookie ) ) {
 			switch ( $scheme ) {
 				case 'auth':
@@ -370,10 +366,10 @@ class WP_Pluggable_Functions {
 					}
 			}
 
-			if ( empty( $_COOKIE[ $cookie_name ] ) ) {
+			if ( empty( $request_cookies[ $cookie_name ] ) ) {
 				return false;
 			}
-			$cookie = $_COOKIE[ $cookie_name ];
+			$cookie = $request_cookies[ $cookie_name ];
 		}
 
 		$cookie_elements = explode( '|', $cookie );
@@ -567,7 +563,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see auth_redirect() */
-	public static function auth_redirect() {
+	public static function auth_redirect( &$request_server ) {
 		$secure = ( \is_ssl() || WP_Functions_Functions::force_ssl_admin() );
 
 		/**
@@ -580,12 +576,12 @@ class WP_Pluggable_Functions {
 		$secure = apply_filters( 'secure_auth_redirect', $secure );
 
 		// If https is required and request is http, redirect.
-		if ( $secure && ! \is_ssl() && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
-			if ( str_starts_with( $_SERVER['REQUEST_URI'], 'http' ) ) {
-				wp_redirect( WP_Link_Template_Functions::set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
+		if ( $secure && ! \is_ssl() && str_contains( $request_server['REQUEST_URI'], 'wp-admin' ) ) {
+			if ( str_starts_with( $request_server['REQUEST_URI'], 'http' ) ) {
+				wp_redirect( WP_Link_Template_Functions::set_url_scheme( $request_server['REQUEST_URI'], 'https' ) );
 				exit;
 			} else {
-				wp_redirect( 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+				wp_redirect( 'https://' . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'] );
 				exit;
 			}
 		}
@@ -611,12 +607,12 @@ class WP_Pluggable_Functions {
 			do_action( 'auth_redirect', $user_id );
 
 			// If the user wants ssl but the session is not ssl, redirect.
-			if ( ! $secure && \get_user_option( 'use_ssl', $user_id ) && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
-				if ( str_starts_with( $_SERVER['REQUEST_URI'], 'http' ) ) {
-					wp_redirect( WP_Link_Template_Functions::set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
+			if ( ! $secure && \get_user_option( 'use_ssl', $user_id ) && str_contains( $request_server['REQUEST_URI'], 'wp-admin' ) ) {
+				if ( str_starts_with( $request_server['REQUEST_URI'], 'http' ) ) {
+					wp_redirect( WP_Link_Template_Functions::set_url_scheme( $request_server['REQUEST_URI'], 'https' ) );
 					exit;
 				} else {
-					wp_redirect( 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+					wp_redirect( 'https://' . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'] );
 					exit;
 				}
 			}
@@ -627,10 +623,10 @@ class WP_Pluggable_Functions {
 		// The cookie is no good, so force login.
 		WP_Functions_Functions::nocache_headers();
 
-		if ( str_contains( $_SERVER['REQUEST_URI'], '/options.php' ) && \wp_get_referer() ) {
+		if ( str_contains( $request_server['REQUEST_URI'], '/options.php' ) && \wp_get_referer() ) {
 			$redirect = \wp_get_referer();
 		} else {
-			$redirect = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+			$redirect = WP_Link_Template_Functions::set_url_scheme( 'http://' . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'] );
 		}
 
 		$login_url = WP_General_Template_Functions::wp_login_url( $redirect, true );
@@ -640,14 +636,14 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see check_admin_referer() */
-	public static function check_admin_referer( $action = -1, $query_arg = '_wpnonce' ) {
+	public static function check_admin_referer( &$request_parameters, $action = -1, $query_arg = '_wpnonce' ) {
 		if ( -1 === $action ) {
 			WP_Functions_Functions::_doing_it_wrong( 'check_admin_referer', __( 'You should specify an action to be verified by using the first parameter.' ), '3.2.0' );
 		}
 
 		$adminurl = strtolower( WP_Link_Template_Functions::admin_url() );
 		$referer  = strtolower( \wp_get_referer() );
-		$result   = isset( $_REQUEST[ $query_arg ] ) ? wp_verify_nonce( $_REQUEST[ $query_arg ], $action ) : false;
+		$result   = isset( $request_parameters[ $query_arg ] ) ? wp_verify_nonce( $request_parameters[ $query_arg ], $action ) : false;
 
 		/**
 		 * Fires once the admin request has been validated or not.
@@ -669,19 +665,19 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see check_ajax_referer() */
-	public static function check_ajax_referer( $action = -1, $query_arg = false, $stop = true ) {
+	public static function check_ajax_referer( &$request_parameters, $action = -1, $query_arg = false, $stop = true ) {
 		if ( -1 === $action ) {
 			WP_Functions_Functions::_doing_it_wrong( 'check_ajax_referer', __( 'You should specify an action to be verified by using the first parameter.' ), '4.7.0' );
 		}
 
 		$nonce = '';
 
-		if ( $query_arg && isset( $_REQUEST[ $query_arg ] ) ) {
-			$nonce = $_REQUEST[ $query_arg ];
-		} elseif ( isset( $_REQUEST['_ajax_nonce'] ) ) {
-			$nonce = $_REQUEST['_ajax_nonce'];
-		} elseif ( isset( $_REQUEST['_wpnonce'] ) ) {
-			$nonce = $_REQUEST['_wpnonce'];
+		if ( $query_arg && isset( $request_parameters[ $query_arg ] ) ) {
+			$nonce = $request_parameters[ $query_arg ];
+		} elseif ( isset( $request_parameters['_ajax_nonce'] ) ) {
+			$nonce = $request_parameters['_ajax_nonce'];
+		} elseif ( isset( $request_parameters['_wpnonce'] ) ) {
+			$nonce = $request_parameters['_wpnonce'];
 		}
 
 		$result = wp_verify_nonce( $nonce, $action );
@@ -709,9 +705,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_redirect() */
-	public static function wp_redirect( $location, $status = 302, $x_redirect_by = 'WordPress' ) {
-		global $is_IIS;
-
+	public static function wp_redirect( &$is_IIS, $location, $status = 302, $x_redirect_by = 'WordPress' ) {
 		/**
 		 * Filters the redirect location.
 		 *
@@ -815,7 +809,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_validate_redirect() */
-	public static function wp_validate_redirect( $location, $fallback_url = '' ) {
+	public static function wp_validate_redirect( &$request_server, $location, $fallback_url = '' ) {
 		$location = wp_sanitize_redirect( trim( $location, " \t\n\r\0\x08\x0B" ) );
 		// Browsers will assume 'http' is your protocol, and will obey a redirect to a URL starting with '//'.
 		if ( str_starts_with( $location, '//' ) ) {
@@ -843,8 +837,8 @@ class WP_Pluggable_Functions {
 
 		if ( ! isset( $lp['host'] ) && ! empty( $lp['path'] ) && '/' !== $lp['path'][0] ) {
 			$path = '';
-			if ( ! empty( $_SERVER['REQUEST_URI'] ) ) {
-				$path = dirname( parse_url( 'http://placeholder' . $_SERVER['REQUEST_URI'], PHP_URL_PATH ) . '?' );
+			if ( ! empty( $request_server['REQUEST_URI'] ) ) {
+				$path = dirname( parse_url( 'http://placeholder' . $request_server['REQUEST_URI'], PHP_URL_PATH ) . '?' );
 				$path = wp_normalize_path( $path );
 			}
 			$location = '/' . ltrim( $path . '/', '/' ) . $location;
@@ -885,9 +879,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_notify_moderator() */
-	public static function wp_notify_moderator( $comment_id ) {
-		global $wpdb;
-
+	public static function wp_notify_moderator( &$wpdb, $comment_id ) {
 		$maybe_notify = \get_option( 'moderation_notify' );
 
 		/**
@@ -1516,11 +1508,10 @@ class WP_Pluggable_Functions {
 
 	/** @see wp_hash_password() */
 	public static function wp_hash_password(
+		&$wp_hasher,
 		#[\SensitiveParameter]
 		$password
 	) {
-		global $wp_hasher;
-
 		if ( ! empty( $wp_hasher ) ) {
 			return $wp_hasher->HashPassword( trim( $password ) );
 		}
@@ -1582,9 +1573,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_password_needs_rehash() */
-	public static function wp_password_needs_rehash( $hash, $user_id = '' ) {
-		global $wp_hasher;
-
+	public static function wp_password_needs_rehash( &$wp_hasher, $hash, $user_id = '' ) {
 		if ( ! empty( $wp_hasher ) ) {
 			return false;
 		}
@@ -1648,9 +1637,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_rand() */
-	public static function wp_rand( $min = null, $max = null ) {
-		global $rnd_value;
-
+	public static function wp_rand( &$rnd_value, $min = null, $max = null ) {
 		/*
 		 * Some misconfigured 32-bit environments (Entropy PHP, for example)
 		 * truncate integers larger than PHP_INT_MAX to PHP_INT_MAX rather than overflowing them to floats.
@@ -1724,12 +1711,11 @@ class WP_Pluggable_Functions {
 
 	/** @see wp_set_password() */
 	public static function wp_set_password(
+		&$wpdb,
 		#[\SensitiveParameter]
 		$password,
 		$user_id
 	) {
-		global $wpdb;
-
 		$old_user_data = get_userdata( $user_id );
 
 		$hash = wp_hash_password( $password );
@@ -1922,7 +1908,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_mail() */
-	public static function wp_mail( $to, $subject, $message, $headers = '', $attachments = array(), $embeds = array() ) {
+	public static function wp_mail( &$phpmailer, $to, $subject, $message, $headers = '', $attachments = array(), $embeds = array() ) {
 		// Compact the input, apply the filters, and extract them back out.
 
 		/**
@@ -2007,8 +1993,6 @@ class WP_Pluggable_Functions {
 		if ( ! is_array( $embeds ) ) {
 			$embeds = explode( "\n", str_replace( "\r\n", "\n", $embeds ) );
 		}
-
-		global $phpmailer;
 
 		// (Re)create it, if it's gone missing.
 		if ( ! ( $phpmailer instanceof PHPMailer\PHPMailer\PHPMailer ) ) {
@@ -2406,13 +2390,12 @@ class WP_Pluggable_Functions {
 
 	/** @see wp_check_password() */
 	public static function wp_check_password(
+		&$wp_hasher,
 		#[\SensitiveParameter]
 		$password,
 		$hash,
 		$user_id = ''
 	) {
-		global $wp_hasher;
-
 		if ( strlen( $hash ) <= 32 ) {
 			// Check the hash using md5 regardless of the current hashing mechanism.
 			$check = hash_equals( $hash, md5( $password ) );

@@ -25,7 +25,9 @@ if ( ! function_exists( 'wp_set_current_user' ) ) :
 	 * @return WP_User Current user User object.
 	 */
 	function wp_set_current_user( $id, $name = '' ) {
-		return WP_Pluggable_Functions::wp_set_current_user( $id, $name );
+		global $current_user;
+
+		return WP_Pluggable_Functions::wp_set_current_user( $current_user, $id, $name );
 	}
 endif;
 
@@ -98,7 +100,9 @@ if ( ! function_exists( 'cache_users' ) ) :
 	 * @param int[] $user_ids User ID numbers list.
 	 */
 	function cache_users( $user_ids ) {
-		return WP_Pluggable_Functions::cache_users( $user_ids );
+		global $wpdb;
+
+		return WP_Pluggable_Functions::cache_users( $wpdb, $user_ids );
 	}
 endif;
 
@@ -146,7 +150,9 @@ if ( ! function_exists( 'wp_mail' ) ) :
 	 * @return bool Whether the email was sent successfully.
 	 */
 	function wp_mail( $to, $subject, $message, $headers = '', $attachments = array(), $embeds = array() ) {
-		return WP_Pluggable_Functions::wp_mail( $to, $subject, $message, $headers, $attachments, $embeds );
+		global $phpmailer;
+
+		return WP_Pluggable_Functions::wp_mail( $phpmailer, $to, $subject, $message, $headers, $attachments, $embeds );
 	}
 endif;
 
@@ -202,7 +208,9 @@ if ( ! function_exists( 'wp_validate_auth_cookie' ) ) :
 	 * @return int|false User ID if valid cookie, false if invalid.
 	 */
 	function wp_validate_auth_cookie( $cookie = '', $scheme = '' ) {
-		return WP_Pluggable_Functions::wp_validate_auth_cookie( $cookie, $scheme );
+		global $login_grace_period;
+
+		return WP_Pluggable_Functions::wp_validate_auth_cookie( $_SERVER, $login_grace_period, $cookie, $scheme );
 	}
 endif;
 
@@ -247,7 +255,7 @@ if ( ! function_exists( 'wp_parse_auth_cookie' ) ) :
 	 * }
 	 */
 	function wp_parse_auth_cookie( $cookie = '', $scheme = '' ) {
-		return WP_Pluggable_Functions::wp_parse_auth_cookie( $cookie, $scheme );
+		return WP_Pluggable_Functions::wp_parse_auth_cookie( $_COOKIE, $cookie, $scheme );
 	}
 endif;
 
@@ -315,7 +323,7 @@ if ( ! function_exists( 'auth_redirect' ) ) :
 	 * @since 1.5.0
 	 */
 	function auth_redirect() {
-		return WP_Pluggable_Functions::auth_redirect();
+		return WP_Pluggable_Functions::auth_redirect( $_SERVER );
 	}
 endif;
 
@@ -341,7 +349,7 @@ if ( ! function_exists( 'check_admin_referer' ) ) :
 	 * @phpstan-return ( $action is -1 ? int|false : int )
 	 */
 	function check_admin_referer( $action = -1, $query_arg = '_wpnonce' ) {
-		return WP_Pluggable_Functions::check_admin_referer( $action, $query_arg );
+		return WP_Pluggable_Functions::check_admin_referer( $_REQUEST, $action, $query_arg );
 	}
 endif;
 
@@ -364,7 +372,7 @@ if ( ! function_exists( 'check_ajax_referer' ) ) :
 	 * @phpstan-return ( $stop is true ? int : int|false )
 	 */
 	function check_ajax_referer( $action = -1, $query_arg = false, $stop = true ) {
-		return WP_Pluggable_Functions::check_ajax_referer( $action, $query_arg, $stop );
+		return WP_Pluggable_Functions::check_ajax_referer( $_REQUEST, $action, $query_arg, $stop );
 	}
 endif;
 
@@ -397,7 +405,9 @@ if ( ! function_exists( 'wp_redirect' ) ) :
 	 * @return bool False if the redirect was canceled, true otherwise.
 	 */
 	function wp_redirect( $location, $status = 302, $x_redirect_by = 'WordPress' ) {
-		return WP_Pluggable_Functions::wp_redirect( $location, $status, $x_redirect_by );
+		global $is_IIS;
+
+		return WP_Pluggable_Functions::wp_redirect( $is_IIS, $location, $status, $x_redirect_by );
 	}
 endif;
 
@@ -486,7 +496,7 @@ if ( ! function_exists( 'wp_validate_redirect' ) ) :
 	 * @return string Redirect-sanitized URL.
 	 */
 	function wp_validate_redirect( $location, $fallback_url = '' ) {
-		return WP_Pluggable_Functions::wp_validate_redirect( $location, $fallback_url );
+		return WP_Pluggable_Functions::wp_validate_redirect( $_SERVER, $location, $fallback_url );
 	}
 endif;
 
@@ -520,7 +530,9 @@ if ( ! function_exists( 'wp_notify_moderator' ) ) :
 	 * @return true Always returns true.
 	 */
 	function wp_notify_moderator( $comment_id ) {
-		return WP_Pluggable_Functions::wp_notify_moderator( $comment_id );
+		global $wpdb;
+
+		return WP_Pluggable_Functions::wp_notify_moderator( $wpdb, $comment_id );
 	}
 endif;
 
@@ -695,7 +707,9 @@ if ( ! function_exists( 'wp_hash_password' ) ) :
 		#[\SensitiveParameter]
 		$password
 	) {
-		return WP_Pluggable_Functions::wp_hash_password( $password );
+		global $wp_hasher;
+
+		return WP_Pluggable_Functions::wp_hash_password( $wp_hasher, $password );
 	}
 endif;
 
@@ -728,7 +742,9 @@ if ( ! function_exists( 'wp_check_password' ) ) :
 		$hash,
 		$user_id = ''
 	) {
-		return WP_Pluggable_Functions::wp_check_password( $password, $hash, $user_id );
+		global $wp_hasher;
+
+		return WP_Pluggable_Functions::wp_check_password( $wp_hasher, $password, $hash, $user_id );
 	}
 endif;
 
@@ -754,7 +770,9 @@ if ( ! function_exists( 'wp_password_needs_rehash' ) ) :
 	 * @return bool Whether the hash needs to be rehashed.
 	 */
 	function wp_password_needs_rehash( $hash, $user_id = '' ) {
-		return WP_Pluggable_Functions::wp_password_needs_rehash( $hash, $user_id );
+		global $wp_hasher;
+
+		return WP_Pluggable_Functions::wp_password_needs_rehash( $wp_hasher, $hash, $user_id );
 	}
 endif;
 
@@ -796,7 +814,9 @@ if ( ! function_exists( 'wp_rand' ) ) :
 	 * @return int A random non-negative number between min and max.
 	 */
 	function wp_rand( $min = null, $max = null ) {
-		return WP_Pluggable_Functions::wp_rand( $min, $max );
+		global $rnd_value;
+
+		return WP_Pluggable_Functions::wp_rand( $rnd_value, $min, $max );
 	}
 endif;
 
@@ -824,7 +844,9 @@ if ( ! function_exists( 'wp_set_password' ) ) :
 		$password,
 		$user_id
 	) {
-		return WP_Pluggable_Functions::wp_set_password( $password, $user_id );
+		global $wpdb;
+
+		return WP_Pluggable_Functions::wp_set_password( $wpdb, $password, $user_id );
 	}
 endif;
 
