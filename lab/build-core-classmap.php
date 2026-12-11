@@ -56,24 +56,27 @@ $vendor      = '~^wp-includes/(?:ID3|IXR|PHPMailer|Requests|SimplePie|Text|php-a
 	. '|^wp-includes/(?:atomlib|class-IXR|class-json|class-phpass|class-pop3|class-requests|class-simplepie|class-snoopy|rss)\.php$'
 	. '|^wp-admin/includes/(?:class-ftp[^/]*|class-pclzip)\.php$~';
 
+$files = new AppendIterator();
+$files->append( new DirectoryIterator( $root ) );
 foreach ( array( 'wp-admin', 'wp-includes' ) as $directory ) {
-	$files = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( "$root/$directory", FilesystemIterator::SKIP_DOTS ) );
-	foreach ( $files as $file ) {
-		if ( ! $file->isFile() || 'php' !== $file->getExtension() ) {
-			continue;
-		}
-		$path = substr( $file->getPathname(), strlen( $root ) + 1 );
-		$code = file_get_contents( $file->getPathname() );
-		if ( false === $code ) {
-			throw new RuntimeException( "Cannot read $path" );
-		}
-		$statements = $traverser->traverse( $parser->parse( $code ) ?? array() );
-		$reason     = preg_match( $vendor, $path ) ? 'bundled library' : ( defines_only_classes( $statements ) ? '' : 'mixed or conditional definition' );
-		foreach ( $finder->findInstanceOf( $statements, Node\Stmt\ClassLike::class ) as $class ) {
-			if ( $class->name && isset( $class->namespacedName ) ) {
-				$name = strtolower( $class->namespacedName->toString() );
-				$definitions[ $name ][] = array( $path, $reason, class_dependencies( $class ) );
-			}
+	$files->append( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( "$root/$directory", FilesystemIterator::SKIP_DOTS ) ) );
+}
+
+foreach ( $files as $file ) {
+	if ( ! $file->isFile() || 'php' !== $file->getExtension() ) {
+		continue;
+	}
+	$path = substr( $file->getPathname(), strlen( $root ) + 1 );
+	$code = file_get_contents( $file->getPathname() );
+	if ( false === $code ) {
+		throw new RuntimeException( "Cannot read $path" );
+	}
+	$statements = $traverser->traverse( $parser->parse( $code ) ?? array() );
+	$reason     = preg_match( $vendor, $path ) ? 'bundled library' : ( defines_only_classes( $statements ) ? '' : 'mixed or conditional definition' );
+	foreach ( $finder->findInstanceOf( $statements, Node\Stmt\ClassLike::class ) as $class ) {
+		if ( $class->name && isset( $class->namespacedName ) ) {
+			$name = strtolower( $class->namespacedName->toString() );
+			$definitions[ $name ][] = array( $path, $reason, class_dependencies( $class ) );
 		}
 	}
 }
