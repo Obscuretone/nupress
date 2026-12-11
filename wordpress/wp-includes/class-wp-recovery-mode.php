@@ -83,14 +83,18 @@ class WP_Recovery_Mode {
 	 * WP_Recovery_Mode constructor.
 	 *
 	 * @since 5.2.0
+	 *
+	 * @param array<string, callable>|null $instance_dependencies Request and theme dependencies.
+	 * @param array{cookie: WP_Recovery_Mode_Cookie_Service, key: WP_Recovery_Mode_Key_Service, link: WP_Recovery_Mode_Link_Service, email: WP_Recovery_Mode_Email_Service}|null $services Recovery mode services.
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?array $services = null ) {
 		$this->wp_instance_dependencies = $instance_dependencies;
 
-		$this->cookie_service = new WP_Recovery_Mode_Cookie_Service( _wp_request_environment() );
-		$this->key_service    = new WP_Recovery_Mode_Key_Service();
-		$this->link_service   = new WP_Recovery_Mode_Link_Service( $this->cookie_service, $this->key_service, _wp_compose_instance_dependencies( array( '@has', '@read', '@request' ) ) );
-		$this->email_service  = new WP_Recovery_Mode_Email_Service( $this->link_service, _wp_request_environment() );
+		$services ??= WP_Error_Protection_Functions::compose_recovery_mode_services();
+		$this->cookie_service = $services['cookie'];
+		$this->key_service    = $services['key'];
+		$this->link_service   = $services['link'];
+		$this->email_service  = $services['email'];
 	}
 
 	/**

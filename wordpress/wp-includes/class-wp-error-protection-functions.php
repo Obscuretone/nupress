@@ -96,10 +96,31 @@ class WP_Error_Protection_Functions {
 		static $wp_recovery_mode;
 
 		if ( ! $wp_recovery_mode ) {
-			$wp_recovery_mode = new WP_Recovery_Mode( _wp_compose_instance_dependencies( array( '@request', 'wp_theme_directories' ) ) );
+			$wp_recovery_mode = new WP_Recovery_Mode(
+				_wp_compose_instance_dependencies( array( '@request', 'wp_theme_directories' ) ),
+				self::compose_recovery_mode_services()
+			);
 		}
 
 		return $wp_recovery_mode;
+	}
+
+	/**
+	 * Create the services for one recovery mode instance.
+	 *
+	 * @internal
+	 */
+	public static function compose_recovery_mode_services(): array {
+		$cookie = new WP_Recovery_Mode_Cookie_Service( _wp_request_environment() );
+		$key    = new WP_Recovery_Mode_Key_Service();
+		$link   = new WP_Recovery_Mode_Link_Service( $cookie, $key, _wp_compose_instance_dependencies( array( '@has', '@read', '@request' ) ) );
+
+		return array(
+			'cookie' => $cookie,
+			'key'    => $key,
+			'link'   => $link,
+			'email'  => new WP_Recovery_Mode_Email_Service( $link, _wp_request_environment() ),
+		);
 	}
 
 	/** @see wp_register_fatal_error_handler() */
