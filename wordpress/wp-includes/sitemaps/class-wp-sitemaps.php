@@ -49,20 +49,24 @@ class WP_Sitemaps {
 	/** @var callable Supplies the active WP_Query. */
 	private $current_query;
 
+	/** @var callable Creates providers when the server registers them. */
+	private $create_providers;
+
 	/**
 	 * WP_Sitemaps constructor.
 	 *
 	 * @since 5.5.0
 	 * @param callable|null $using_permalinks Supplies the current permalink mode.
 	 * @param callable|null $current_query    Supplies the active WP_Query.
+	 * @param array|null    $components       The registry, renderer, and index, in that order.
+	 * @param callable|null $create_providers Creates the providers keyed by name.
 	 */
-	public function __construct( ?callable $using_permalinks = null, ?callable $current_query = null ) {
+	public function __construct( ?callable $using_permalinks = null, ?callable $current_query = null, ?array $components = null, ?callable $create_providers = null ) {
 		$this->using_permalinks = $using_permalinks ?? '_wp_sitemaps_using_permalinks';
 		$this->current_query    = $current_query ?? '_wp_sitemaps_current_query';
+		$this->create_providers = $create_providers ?? array( WP_Sitemaps_Factory::class, 'create_providers' );
 
-		$this->registry = new WP_Sitemaps_Registry();
-		$this->renderer = new WP_Sitemaps_Renderer();
-		$this->index    = new WP_Sitemaps_Index( $this->registry, $this->using_permalinks );
+		list( $this->registry, $this->renderer, $this->index ) = $components ?? WP_Sitemaps_Factory::create_components( $this->using_permalinks );
 	}
 
 	/**
@@ -121,11 +125,7 @@ class WP_Sitemaps {
 	 * @since 5.5.0
 	 */
 	public function register_sitemaps() {
-		$providers = array(
-			'posts'      => new WP_Sitemaps_Posts( $this->using_permalinks ),
-			'taxonomies' => new WP_Sitemaps_Taxonomies( $this->using_permalinks ),
-			'users'      => new WP_Sitemaps_Users( $this->using_permalinks ),
-		);
+		$providers = ( $this->create_providers )( $this->using_permalinks );
 
 		/* @var WP_Sitemaps_Provider $provider */
 		foreach ( $providers as $name => $provider ) {

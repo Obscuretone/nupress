@@ -22,7 +22,7 @@ if ( ! function_exists( '_wp_sitemaps_current_query' ) ) {
 	function wp_sitemaps_get_server() {
 		global $wp_sitemaps;
 
-		return WP_Sitemaps_Functions::wp_sitemaps_get_server( $wp_sitemaps, '_wp_sitemaps_using_permalinks', '_wp_sitemaps_current_query' );
+		return WP_Sitemaps_Functions::wp_sitemaps_get_server( $wp_sitemaps, '_wp_sitemaps_using_permalinks', '_wp_sitemaps_current_query', array( WP_Sitemaps_Factory::class, 'create' ) );
 	}
 
 	/** @internal Supplies the current permalink mode to the sitemap classes. */

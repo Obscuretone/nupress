@@ -7,10 +7,10 @@
 
 class WP_Sitemaps_Functions {
 	/** @see wp_sitemaps_get_server() */
-	public static function wp_sitemaps_get_server( &$wp_sitemaps, callable $using_permalinks, callable $current_query ) {
+	public static function wp_sitemaps_get_server( &$wp_sitemaps, callable $using_permalinks, callable $current_query, ?callable $create_server = null ) {
 		// If there isn't a global instance, set and bootstrap the sitemaps system.
 		if ( empty( $wp_sitemaps ) ) {
-			$wp_sitemaps = new WP_Sitemaps( $using_permalinks, $current_query );
+			$wp_sitemaps = ( $create_server ?? array( WP_Sitemaps_Factory::class, 'create' ) )( $using_permalinks, $current_query );
 			$wp_sitemaps->init();
 
 			/**

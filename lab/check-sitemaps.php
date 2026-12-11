@@ -63,5 +63,27 @@ if ( ! $request_query->is_404() || $global_is_404 !== $GLOBALS['wp_query']->is_4
 	throw new RuntimeException( 'Sitemap 404 handling did not use the injected request query.' );
 }
 
+$registry       = new WP_Sitemaps_Registry();
+$renderer       = new WP_Sitemaps_Renderer();
+$index          = new WP_Sitemaps_Index( $registry );
+$provider_calls = 0;
+$custom_sitemap = new WP_Sitemaps(
+	null,
+	null,
+	array( $registry, $renderer, $index ),
+	static function ( callable $using_permalinks ) use ( &$provider_calls ): array {
+		++$provider_calls;
+		return array( 'posts' => new WP_Sitemaps_Posts( $using_permalinks ) );
+	}
+);
+if ( $custom_sitemap->registry !== $registry || $custom_sitemap->renderer !== $renderer || $custom_sitemap->index !== $index || 0 !== $provider_calls ) {
+	throw new RuntimeException( 'The sitemap server must retain injected components without creating providers eagerly.' );
+}
+$custom_sitemap->register_sitemaps();
+if ( 1 !== $provider_calls || array_keys( $registry->get_providers() ) !== array( 'posts' ) ) {
+	throw new RuntimeException( 'Provider registration must use the injected factory and registry.' );
+}
+
 echo "PASS sitemap class availability, provider order, and published fixture URL.\n";
 echo "PASS sitemap URL and 404 logic use the injected dependencies.\n";
+echo "PASS the sitemap server retains injected components and creates providers on registration.\n";

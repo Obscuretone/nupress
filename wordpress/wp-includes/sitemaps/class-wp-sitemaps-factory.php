@@ -1,0 +1,34 @@
+<?php
+/**
+ * Constructs the sitemap server and its bundled providers.
+ *
+ * @package WordPress
+ */
+
+/** @internal */
+final class WP_Sitemaps_Factory {
+	public static function create( callable $using_permalinks, callable $current_query ): WP_Sitemaps {
+		return new WP_Sitemaps(
+			$using_permalinks,
+			$current_query,
+			self::create_components( $using_permalinks ),
+			array( self::class, 'create_providers' )
+		);
+	}
+
+	/** @return array{WP_Sitemaps_Registry, WP_Sitemaps_Renderer, WP_Sitemaps_Index} */
+	public static function create_components( callable $using_permalinks ): array {
+		$registry = new WP_Sitemaps_Registry();
+
+		return array( $registry, new WP_Sitemaps_Renderer(), new WP_Sitemaps_Index( $registry, $using_permalinks ) );
+	}
+
+	/** @return array<string, WP_Sitemaps_Provider> */
+	public static function create_providers( callable $using_permalinks ): array {
+		return array(
+			'posts'      => new WP_Sitemaps_Posts( $using_permalinks ),
+			'taxonomies' => new WP_Sitemaps_Taxonomies( $using_permalinks ),
+			'users'      => new WP_Sitemaps_Users( $using_permalinks ),
+		);
+	}
+}

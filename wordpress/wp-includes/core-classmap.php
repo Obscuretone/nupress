@@ -544,6 +544,7 @@ return array(
 	'wp_site_icon' => 'wp-admin/includes/class-wp-site-icon.php',
 	'wp_site_query' => 'wp-includes/class-wp-site-query.php',
 	'wp_sitemaps' => 'wp-includes/sitemaps/class-wp-sitemaps.php',
+	'wp_sitemaps_factory' => 'wp-includes/sitemaps/class-wp-sitemaps-factory.php',
 	'wp_sitemaps_functions' => 'wp-includes/class-wp-sitemaps-functions.php',
 	'wp_sitemaps_index' => 'wp-includes/sitemaps/class-wp-sitemaps-index.php',
 	'wp_sitemaps_posts' => 'wp-includes/sitemaps/providers/class-wp-sitemaps-posts.php',
