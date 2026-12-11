@@ -242,7 +242,7 @@ class WP_Debug_Data {
 				'debug' => $site_id,
 			);
 
-			$network_query = new WP_Network_Query();
+			$network_query = new WP_Network_Query( '', '_wp_current_database' );
 			$network_ids   = $network_query->query(
 				array(
 					'fields'        => 'ids',

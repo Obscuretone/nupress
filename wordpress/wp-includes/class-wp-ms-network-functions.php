@@ -39,7 +39,7 @@ class WP_MS_Network_Functions {
 
 	/** @see get_networks() */
 	public static function get_networks( $args = array() ) {
-		$query = new WP_Network_Query();
+		$query = new WP_Network_Query( '', '_wp_current_database' );
 
 		return $query->query( $args );
 	}

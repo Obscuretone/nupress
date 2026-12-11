@@ -17,6 +17,9 @@
 #[AllowDynamicProperties]
 class WP_Network_Query {
 
+	/** @var callable Provides the active database connection by reference. */
+	private $database;
+
 	/**
 	 * SQL for database query.
 	 *
@@ -122,8 +125,11 @@ class WP_Network_Query {
 	 *     @type string       $search               Search term(s) to retrieve matching networks for. Default empty.
 	 *     @type bool         $update_network_cache Whether to prime the cache for found networks. Default true.
 	 * }
+	 * @param callable|null $database Supplies the database connection by reference.
 	 */
-	public function __construct( $query = '' ) {
+	public function __construct( $query = '', ?callable $database = null ) {
+		$this->database = $database ?? '_wp_current_database';
+
 		$this->query_var_defaults = array(
 			'network__in'          => '',
 			'network__not_in'      => '',
@@ -335,12 +341,10 @@ class WP_Network_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @return int|array A single count of network IDs if a count query. An array of network IDs if a full query.
 	 */
 	protected function get_network_ids() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$order = $this->parse_order( $this->query_vars['order'] );
 
@@ -533,7 +537,7 @@ class WP_Network_Query {
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	private function set_found_networks() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		if ( $this->query_vars['number'] && ! $this->query_vars['no_found_rows'] ) {
 			/**
@@ -555,14 +559,12 @@ class WP_Network_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string   $search  Search string.
 	 * @param string[] $columns Array of columns to search.
 	 * @return string Search SQL.
 	 */
 	protected function get_search_sql( $search, $columns ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$like = '%' . $wpdb->esc_like( $search ) . '%';
 
@@ -579,13 +581,11 @@ class WP_Network_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string $orderby Alias for the field to order by.
 	 * @return string|false Value to used in the ORDER clause. False otherwise.
 	 */
 	protected function parse_orderby( $orderby ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$allowed_keys = array(
 			'id',
