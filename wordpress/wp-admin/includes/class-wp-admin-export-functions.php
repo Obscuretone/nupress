@@ -85,9 +85,7 @@ class WP_Admin_Export_Functions {
 	}
 
 	/** @see wxr_term_meta() */
-	public static function wxr_term_meta( $term ) {
-		global $wpdb;
-
+	public static function wxr_term_meta( &$wpdb, $term ) {
 		$termmeta = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $wpdb->termmeta WHERE term_id = %d", $term->term_id ) );
 
 		foreach ( $termmeta as $meta ) {
@@ -110,9 +108,7 @@ class WP_Admin_Export_Functions {
 	}
 
 	/** @see wxr_authors_list() */
-	public static function wxr_authors_list( ?array $post_ids = null ) {
-		global $wpdb;
-
+	public static function wxr_authors_list( &$wpdb, ?array $post_ids = null ) {
 		if ( ! empty( $post_ids ) ) {
 			$post_ids       = array_map( 'absint', $post_ids );
 			$post_id_chunks = array_chunk( $post_ids, 20 );
@@ -188,9 +184,7 @@ class WP_Admin_Export_Functions {
 	}
 
 	/** @see export_wp() */
-	public static function export_wp( $args = array() ) {
-		global $wpdb, $post;
-
+	public static function export_wp( &$wpdb, &$post, &$wp_dependency_wp_query, $args = array() ) {
 		$defaults = array(
 			'content'    => 'all',
 			'author'     => false,
@@ -471,7 +465,9 @@ class WP_Admin_Export_Functions {
 		 * @param WP_Term $term Term object.
 		 */
 		function wxr_term_meta( $term ) {
-			return WP_Admin_Export_Functions::wxr_term_meta( $term );
+			global $wpdb;
+
+			return WP_Admin_Export_Functions::wxr_term_meta( $wpdb, $term );
 		}
 
 		/**
@@ -484,7 +480,9 @@ class WP_Admin_Export_Functions {
 		 * @param int[] $post_ids Optional. Array of post IDs to filter the query by.
 		 */
 		function wxr_authors_list( ?array $post_ids = null ) {
-			return WP_Admin_Export_Functions::wxr_authors_list( $post_ids );
+			global $wpdb;
+
+			return WP_Admin_Export_Functions::wxr_authors_list( $wpdb, $post_ids );
 		}
 
 		/**
@@ -558,7 +556,7 @@ class WP_Admin_Export_Functions {
 	<wp:base_site_url><?php echo WP_Admin_Export_Functions::wxr_site_url(); ?></wp:base_site_url>
 	<wp:base_blog_url><?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?></wp:base_blog_url>
 
-	<?php WP_Admin_Export_Functions::wxr_authors_list( $post_ids ); ?>
+	<?php WP_Admin_Export_Functions::wxr_authors_list( $wpdb, $post_ids ); ?>
 
 	<?php foreach ( $cats as $c ) : ?>
 	<wp:category>
@@ -568,7 +566,7 @@ class WP_Admin_Export_Functions {
 		<?php
 			WP_Admin_Export_Functions::wxr_cat_name( $c );
 			WP_Admin_Export_Functions::wxr_category_description( $c );
-			WP_Admin_Export_Functions::wxr_term_meta( $c );
+			WP_Admin_Export_Functions::wxr_term_meta( $wpdb, $c );
 			?>
 	</wp:category>
 	<?php endforeach; ?>
@@ -579,7 +577,7 @@ class WP_Admin_Export_Functions {
 		<?php
 			WP_Admin_Export_Functions::wxr_tag_name( $t );
 			WP_Admin_Export_Functions::wxr_tag_description( $t );
-			WP_Admin_Export_Functions::wxr_term_meta( $t );
+			WP_Admin_Export_Functions::wxr_term_meta( $wpdb, $t );
 			?>
 	</wp:tag>
 	<?php endforeach; ?>
@@ -592,7 +590,7 @@ class WP_Admin_Export_Functions {
 		<?php
 			WP_Admin_Export_Functions::wxr_term_name( $t );
 			WP_Admin_Export_Functions::wxr_term_description( $t );
-			WP_Admin_Export_Functions::wxr_term_meta( $t );
+			WP_Admin_Export_Functions::wxr_term_meta( $wpdb, $t );
 			?>
 	</wp:term>
 	<?php endforeach; ?>
@@ -612,7 +610,7 @@ class WP_Admin_Export_Functions {
 			/**
 			 * @global WP_Query $wp_query WordPress Query object.
 			 */
-			global $wp_query;
+			$wp_query =& $wp_dependency_wp_query;
 
 			// Fake being in the loop.
 			$wp_query->in_the_loop = true;

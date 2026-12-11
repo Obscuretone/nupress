@@ -55,5 +55,7 @@ define( 'WXR_VERSION', '1.2' );
  * }
  */
 function export_wp( $args = array() ) {
-	return WP_Admin_Export_Functions::export_wp( $args );
+	global $wpdb, $post, $wp_query;
+
+	return WP_Admin_Export_Functions::export_wp( $wpdb, $post, $wp_query, $args );
 }

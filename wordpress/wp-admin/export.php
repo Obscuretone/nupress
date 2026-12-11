@@ -104,7 +104,7 @@ if ( isset( $_GET['download'] ) ) {
 	 */
 	$args = apply_filters( 'export_args', $args );
 
-	WP_Admin_Export_Functions::export_wp( $args );
+	\export_wp( $args );
 	die();
 }
 
