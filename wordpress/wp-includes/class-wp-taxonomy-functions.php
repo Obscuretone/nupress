@@ -3599,7 +3599,7 @@ class WP_Taxonomy_Functions {
 			return new WP_Error( 'taxonomy_length_invalid', __( 'Taxonomy names must be between 1 and 32 characters in length.' ) );
 		}
 
-		$taxonomy_object = new WP_Taxonomy( $taxonomy, $object_type, $args );
+		$taxonomy_object = new WP_Taxonomy( $taxonomy, $object_type, $args, _wp_compose_instance_dependencies( array( 'wp' ) ) );
 		$taxonomy_object->add_rewrite_rules();
 
 		$wp_taxonomies[ $taxonomy ] = $taxonomy_object;

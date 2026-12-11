@@ -14,6 +14,13 @@
  */
 #[AllowDynamicProperties]
 final class WP_Taxonomy {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp' ) );
+	}
+
 	/**
 	 * Taxonomy key.
 	 *
@@ -293,7 +300,9 @@ final class WP_Taxonomy {
 	 *                                  See register_taxonomy() for information on accepted arguments.
 	 *                                  Default empty array.
 	 */
-	public function __construct( $taxonomy, $object_type, $args = array() ) {
+	public function __construct( $taxonomy, $object_type, $args = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->name = $taxonomy;
 
 		$this->set_props( $object_type, $args );
@@ -495,7 +504,7 @@ final class WP_Taxonomy {
 	 */
 	public function add_rewrite_rules() {
 		/* @var WP $wp */
-		global $wp;
+		$wp =& ( $this->wp_instance_dependencies()['wp'] )( 'wp' );
 
 		// Non-publicly queryable taxonomies should not register query vars, except in the admin.
 		if ( false !== $this->query_var && $wp ) {
@@ -523,7 +532,7 @@ final class WP_Taxonomy {
 	 */
 	public function remove_rewrite_rules() {
 		/* @var WP $wp */
-		global $wp;
+		$wp =& ( $this->wp_instance_dependencies()['wp'] )( 'wp' );
 
 		// Remove query var.
 		if ( false !== $this->query_var ) {
