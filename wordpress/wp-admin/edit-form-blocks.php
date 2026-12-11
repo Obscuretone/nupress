@@ -129,7 +129,7 @@ $preload_paths = array(
 	'/wp/v2/view-config?kind=postType&name=' . $post_type . '&_fields=form',
 );
 
-WP_Block_Editor_Functions::block_editor_rest_api_preload( $preload_paths, $block_editor_context );
+\block_editor_rest_api_preload( $preload_paths, $block_editor_context );
 
 WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 	'wp-blocks',

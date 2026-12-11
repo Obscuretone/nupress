@@ -74,7 +74,7 @@ $block_editor_context = new WP_Block_Editor_Context( $context_settings );
 $custom_settings      = array(
 	'siteUrl'                   => WP_Link_Template_Functions::site_url(),
 	'postsPerPage'              => WP_Option_Functions::get_option( 'posts_per_page' ),
-	'styles'                    => WP_Block_Editor_Functions::get_block_editor_theme_styles(),
+	'styles'                    => \get_block_editor_theme_styles(),
 	'defaultTemplateTypes'      => $indexed_template_types,
 	'defaultTemplatePartAreas'  => WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas(),
 	'supportsLayout'            => WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json(),
@@ -181,7 +181,7 @@ if ( $block_editor_context->post ) {
 	$preload_paths[] = '/wp/v2/templates/lookup?slug=home';
 }
 
-WP_Block_Editor_Functions::block_editor_rest_api_preload( $preload_paths, $block_editor_context );
+\block_editor_rest_api_preload( $preload_paths, $block_editor_context );
 
 WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 	'wp-edit-site',

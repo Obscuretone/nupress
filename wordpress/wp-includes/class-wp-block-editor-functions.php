@@ -246,9 +246,7 @@ class WP_Block_Editor_Functions {
 	}
 
 	/** @see _wp_get_iframed_editor_assets() */
-	public static function _wp_get_iframed_editor_assets() {
-		global $wp_styles, $wp_scripts;
-
+	public static function _wp_get_iframed_editor_assets( &$wp_styles, &$wp_scripts ) {
 		// Keep track of the styles and scripts instance to restore later.
 		$current_wp_styles  = $wp_styles;
 		$current_wp_scripts = $wp_scripts;
@@ -357,9 +355,7 @@ class WP_Block_Editor_Functions {
 	}
 
 	/** @see wp_get_post_content_block_attributes() */
-	public static function wp_get_post_content_block_attributes() {
-		global $post_ID;
-
+	public static function wp_get_post_content_block_attributes( &$post_ID ) {
 		$is_block_theme = WP_Theme_Functions::wp_is_block_theme();
 
 		if ( ! $is_block_theme || ! $post_ID ) {
@@ -475,7 +471,7 @@ class WP_Block_Editor_Functions {
 			'isGlobalStyles' => true,
 		);
 
-		$editor_settings['styles'] = array_merge( $global_styles, WP_Block_Editor_Functions::get_block_editor_theme_styles() );
+		$editor_settings['styles'] = array_merge( $global_styles, \get_block_editor_theme_styles() );
 
 		$editor_settings['__experimentalFeatures'] = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
 		// These settings may need to be updated based on data coming from theme.json sources.
@@ -525,7 +521,7 @@ class WP_Block_Editor_Functions {
 			$editor_settings['spacingSizes'] = $spacing_sizes_by_origin['custom'] ?? $spacing_sizes_by_origin['theme'] ?? $spacing_sizes_by_origin['default'];
 		}
 
-		$editor_settings['__unstableResolvedAssets']         = WP_Block_Editor_Functions::_wp_get_iframed_editor_assets();
+		$editor_settings['__unstableResolvedAssets']         = \_wp_get_iframed_editor_assets();
 		$editor_settings['__unstableIsBlockBasedTheme']      = WP_Theme_Functions::wp_is_block_theme();
 		$editor_settings['localAutosaveInterval']            = 15;
 		$editor_settings['disableLayoutStyles']              = WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' );
@@ -547,7 +543,7 @@ class WP_Block_Editor_Functions {
 			),
 		);
 
-		$post_content_block_attributes = WP_Block_Editor_Functions::wp_get_post_content_block_attributes();
+		$post_content_block_attributes = \wp_get_post_content_block_attributes();
 
 		if ( isset( $post_content_block_attributes ) ) {
 			$editor_settings['postContentAttributes'] = $post_content_block_attributes;
@@ -586,9 +582,7 @@ class WP_Block_Editor_Functions {
 	}
 
 	/** @see block_editor_rest_api_preload() */
-	public static function block_editor_rest_api_preload( array $preload_paths, $block_editor_context ) {
-		global $post, $wp_scripts, $wp_styles, $wp_script_modules;
-
+	public static function block_editor_rest_api_preload( &$post, &$wp_scripts, &$wp_styles, &$wp_script_modules, array $preload_paths, $block_editor_context ) {
 		/**
 		 * Filters the array of REST API paths that will be used to preloaded common data for the block editor.
 		 *
@@ -680,9 +674,7 @@ class WP_Block_Editor_Functions {
 	}
 
 	/** @see get_block_editor_theme_styles() */
-	public static function get_block_editor_theme_styles() {
-		global $editor_styles;
-
+	public static function get_block_editor_theme_styles( &$editor_styles ) {
 		$styles = array();
 
 		if ( $editor_styles && WP_Theme_Functions::current_theme_supports( 'editor-styles' ) ) {
@@ -750,11 +742,11 @@ class WP_Block_Editor_Functions {
 	}
 
 	/** @see wp_initialize_site_preview_hooks() */
-	public static function wp_initialize_site_preview_hooks() {
+	public static function wp_initialize_site_preview_hooks( &$request_get ) {
 		if (
 			! defined( 'IFRAME_REQUEST' ) &&
-			isset( $_GET['wp_site_preview'] ) &&
-			1 === (int) $_GET['wp_site_preview'] &&
+			isset( $request_get['wp_site_preview'] ) &&
+			1 === (int) $request_get['wp_site_preview'] &&
 			WP_Capabilities_Functions::current_user_can( 'edit_theme_options' )
 		) {
 			define( 'IFRAME_REQUEST', true );
@@ -850,7 +842,9 @@ class WP_Block_Editor_Functions {
 		 * }
 		 */
 		function _wp_get_iframed_editor_assets() {
-			return WP_Block_Editor_Functions::_wp_get_iframed_editor_assets();
+			global $wp_styles, $wp_scripts;
+
+			return WP_Block_Editor_Functions::_wp_get_iframed_editor_assets( $wp_styles, $wp_scripts );
 		}
 
 		/**
@@ -878,7 +872,9 @@ class WP_Block_Editor_Functions {
 		 * @return array|null Post Content block attributes array or null if Post Content block doesn't exist.
 		 */
 		function wp_get_post_content_block_attributes() {
-			return WP_Block_Editor_Functions::wp_get_post_content_block_attributes();
+			global $post_ID;
+
+			return WP_Block_Editor_Functions::wp_get_post_content_block_attributes( $post_ID );
 		}
 
 		/**
@@ -909,7 +905,9 @@ class WP_Block_Editor_Functions {
 		 * @param WP_Block_Editor_Context $block_editor_context The current block editor context.
 		 */
 		function block_editor_rest_api_preload( array $preload_paths, $block_editor_context ) {
-			return WP_Block_Editor_Functions::block_editor_rest_api_preload( $preload_paths, $block_editor_context );
+			global $post, $wp_scripts, $wp_styles, $wp_script_modules;
+
+			return WP_Block_Editor_Functions::block_editor_rest_api_preload( $post, $wp_scripts, $wp_styles, $wp_script_modules, $preload_paths, $block_editor_context );
 		}
 
 		/**
@@ -922,7 +920,9 @@ class WP_Block_Editor_Functions {
 		 * @return array An array of theme styles for the block editor.
 		 */
 		function get_block_editor_theme_styles() {
-			return WP_Block_Editor_Functions::get_block_editor_theme_styles();
+			global $editor_styles;
+
+			return WP_Block_Editor_Functions::get_block_editor_theme_styles( $editor_styles );
 		}
 
 		/**
@@ -945,7 +945,7 @@ class WP_Block_Editor_Functions {
 		 * @since 6.8.0
 		 */
 		function wp_initialize_site_preview_hooks() {
-			return WP_Block_Editor_Functions::wp_initialize_site_preview_hooks();
+			return WP_Block_Editor_Functions::wp_initialize_site_preview_hooks( $_GET );
 		}
 	}
 }

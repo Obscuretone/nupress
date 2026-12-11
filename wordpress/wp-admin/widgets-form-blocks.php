@@ -23,10 +23,10 @@ $preload_paths = array(
 	'/wp/v2/sidebars?context=edit&per_page=-1',
 	'/wp/v2/widgets?context=edit&per_page=-1&_embed=about',
 );
-WP_Block_Editor_Functions::block_editor_rest_api_preload( $preload_paths, $block_editor_context );
+\block_editor_rest_api_preload( $preload_paths, $block_editor_context );
 
 $editor_settings = WP_Block_Editor_Functions::get_block_editor_settings(
-	array_merge( WP_Block_Editor_Functions::get_legacy_widget_block_editor_settings(), array( 'styles' => WP_Block_Editor_Functions::get_block_editor_theme_styles() ) ),
+	array_merge( WP_Block_Editor_Functions::get_legacy_widget_block_editor_settings(), array( 'styles' => \get_block_editor_theme_styles() ) ),
 	$block_editor_context
 );
 
