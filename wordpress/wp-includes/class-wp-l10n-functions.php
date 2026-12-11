@@ -729,7 +729,7 @@ class WP_L10n_Functions {
 
 	/** @see load_script_module_textdomain() */
 	public static function load_script_module_textdomain( string $id, string $domain = 'default', string $path = '' ) {
-		$module = WP_Script_Modules_Functions::wp_script_modules()->get_registered( $id );
+		$module = \wp_script_modules()->get_registered( $id );
 		if ( null === $module ) {
 			return false;
 		}

@@ -534,7 +534,7 @@ class WP_Block {
 		// Capture the current assets queues.
 		$before_styles_queue         = WP_Functions_Wp_Styles_Functions::wp_styles()->queue;
 		$before_scripts_queue        = WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue;
-		$before_script_modules_queue = WP_Script_Modules_Functions::wp_script_modules()->get_queue();
+		$before_script_modules_queue = \wp_script_modules()->get_queue();
 
 		/*
 		 * There can be only one root interactive block at a time because the rendered HTML of that block contains
@@ -740,7 +740,7 @@ class WP_Block {
 		// Capture the new assets enqueued during rendering, and restore the queues the state prior to rendering.
 		$after_styles_queue         = WP_Functions_Wp_Styles_Functions::wp_styles()->queue;
 		$after_scripts_queue        = WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue;
-		$after_script_modules_queue = WP_Script_Modules_Functions::wp_script_modules()->get_queue();
+		$after_script_modules_queue = \wp_script_modules()->get_queue();
 
 		/*
 		 * As a very special case, a dynamic block may in fact include a call to wp_head() (and thus wp_enqueue_scripts()),

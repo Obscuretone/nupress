@@ -8,22 +8,22 @@
 class WP_Script_Modules_Functions {
 	/** @see wp_register_script_module() */
 	public static function wp_register_script_module( string $id, string $src, array $deps = array(), $version = false, array $args = array() ) {
-		WP_Script_Modules_Functions::wp_script_modules()->register( $id, $src, $deps, $version, $args );
+		\wp_script_modules()->register( $id, $src, $deps, $version, $args );
 	}
 
 	/** @see wp_enqueue_script_module() */
 	public static function wp_enqueue_script_module( string $id, string $src = '', array $deps = array(), $version = false, array $args = array() ) {
-		WP_Script_Modules_Functions::wp_script_modules()->enqueue( $id, $src, $deps, $version, $args );
+		\wp_script_modules()->enqueue( $id, $src, $deps, $version, $args );
 	}
 
 	/** @see wp_dequeue_script_module() */
 	public static function wp_dequeue_script_module( string $id ) {
-		WP_Script_Modules_Functions::wp_script_modules()->dequeue( $id );
+		\wp_script_modules()->dequeue( $id );
 	}
 
 	/** @see wp_deregister_script_module() */
 	public static function wp_deregister_script_module( string $id ) {
-		WP_Script_Modules_Functions::wp_script_modules()->deregister( $id );
+		\wp_script_modules()->deregister( $id );
 	}
 
 	/** @see wp_enqueue_block_editor_script_modules() */
@@ -36,9 +36,7 @@ class WP_Script_Modules_Functions {
 	}
 
 	/** @see wp_script_modules() */
-	public static function wp_script_modules(): WP_Script_Modules {
-		global $wp_script_modules;
-
+	public static function wp_script_modules( &$wp_script_modules ): WP_Script_Modules {
 		if ( ! ( $wp_script_modules instanceof WP_Script_Modules ) ) {
 			$wp_script_modules = new WP_Script_Modules();
 		}
@@ -48,7 +46,7 @@ class WP_Script_Modules_Functions {
 
 	/** @see wp_set_script_module_translations() */
 	public static function wp_set_script_module_translations( string $id, string $domain = 'default', string $path = '' ): bool {
-		return WP_Script_Modules_Functions::wp_script_modules()->set_translations( $id, $domain, $path );
+		return \wp_script_modules()->set_translations( $id, $domain, $path );
 	}
 
 	/** @see wp_default_script_modules() */
@@ -137,7 +135,9 @@ class WP_Script_Modules_Functions {
 		 * @return WP_Script_Modules The main WP_Script_Modules instance.
 		 */
 		function wp_script_modules(): WP_Script_Modules {
-			return WP_Script_Modules_Functions::wp_script_modules();
+			global $wp_script_modules;
+
+			return WP_Script_Modules_Functions::wp_script_modules( $wp_script_modules );
 		}
 
 		/**

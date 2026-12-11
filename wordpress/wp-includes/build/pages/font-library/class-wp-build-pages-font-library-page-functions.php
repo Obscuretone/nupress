@@ -275,11 +275,11 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 		do_action( 'admin_footer', $hook_suffix );
 
 		// Print import map first so it's available for inline scripts
-		WP_Script_Modules_Functions::wp_script_modules()->print_import_map();
+		\wp_script_modules()->print_import_map();
 		WP_Script_Loader_Functions::print_footer_scripts();
-		WP_Script_Modules_Functions::wp_script_modules()->print_enqueued_script_modules();
-		WP_Script_Modules_Functions::wp_script_modules()->print_script_module_preloads();
-		WP_Script_Modules_Functions::wp_script_modules()->print_script_module_data();
+		\wp_script_modules()->print_enqueued_script_modules();
+		\wp_script_modules()->print_script_module_preloads();
+		\wp_script_modules()->print_script_module_data();
 
 		/** This action is documented in wp-admin/admin-footer.php */
 		do_action( "admin_footer-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
