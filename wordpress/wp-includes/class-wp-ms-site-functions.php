@@ -976,7 +976,7 @@ class WP_MS_Site_Functions {
 		}
 
 		// Populate the site's options.
-		WP_Admin_Schema_Functions::populate_options(
+		\populate_options(
 			array_merge(
 				array(
 					'home'        => WP_Formatting_Functions::untrailingslashit( $home_scheme . '://' . $site->domain . $site->path ),
@@ -999,7 +999,7 @@ class WP_MS_Site_Functions {
 		$wp_roles = new WP_Roles();
 
 		// Populate metadata for the site.
-		WP_Admin_Schema_Functions::populate_site_meta( $site->id, $args['meta'] );
+		\populate_site_meta( $site->id, $args['meta'] );
 
 		// Remove all permissions that may exist for the site.
 		$table_prefix = $wpdb->get_blog_prefix();

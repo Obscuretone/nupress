@@ -99,7 +99,7 @@ if ( $_POST ) {
 	$base              = parse_url( WP_Formatting_Functions::trailingslashit( WP_Option_Functions::get_option( 'home' ) ), PHP_URL_PATH );
 	$subdomain_install = WP_Admin_Network_Functions::allow_subdomain_install() ? ! empty( $_POST['subdomain_install'] ) : false;
 	if ( ! WP_Admin_Network_Functions::network_domain_check() ) {
-		$result = WP_Admin_Schema_Functions::populate_network( 1, WP_Admin_Network_Functions::get_clean_basedomain(), WP_Formatting_Functions::sanitize_email( $_POST['email'] ), WP_Formatting_Functions::wp_unslash( $_POST['sitename'] ), $base, $subdomain_install );
+		$result = \populate_network( 1, WP_Admin_Network_Functions::get_clean_basedomain(), WP_Formatting_Functions::sanitize_email( $_POST['email'] ), WP_Formatting_Functions::wp_unslash( $_POST['sitename'] ), $base, $subdomain_install );
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			if ( 1 === count( $result->get_error_codes() ) && 'no_wildcard_dns' === $result->get_error_code() ) {
 				WP_Admin_Network_Functions::network_step2( $result );

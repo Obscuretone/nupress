@@ -34,11 +34,13 @@ $charset_collate = $wpdb->get_charset_collate();
  * @return string The SQL needed to create the requested tables.
  */
 function wp_get_db_schema( $scope = 'all', $blog_id = null ) {
-	return WP_Admin_Schema_Functions::wp_get_db_schema( $scope, $blog_id );
+	global $wpdb;
+
+	return WP_Admin_Schema_Functions::wp_get_db_schema( $wpdb, $scope, $blog_id );
 }
 
 // Populate for back compat.
-$wp_queries = WP_Admin_Schema_Functions::wp_get_db_schema( 'all' );
+$wp_queries = \wp_get_db_schema( 'all' );
 
 /**
  * Create WordPress options and set the default values.
@@ -53,7 +55,9 @@ $wp_queries = WP_Admin_Schema_Functions::wp_get_db_schema( 'all' );
  * @param array $options Optional. Custom option $key => $value pairs to use. Default empty array.
  */
 function populate_options( array $options = array() ) {
-	return WP_Admin_Schema_Functions::populate_options( $options );
+	global $wpdb, $wp_db_version, $wp_current_db_version;
+
+	return WP_Admin_Schema_Functions::populate_options( $wpdb, $wp_db_version, $wp_current_db_version, $options );
 }
 
 /**
@@ -168,7 +172,9 @@ endif;
  *                       so the error code must be checked) or failure.
  */
 function populate_network( $network_id = 1, $domain = '', $email = '', $site_name = '', $path = '/', $subdomain_install = false ) {
-	return WP_Admin_Schema_Functions::populate_network( $network_id, $domain, $email, $site_name, $path, $subdomain_install );
+	global $wpdb, $current_site, $wp_rewrite, $wp_db_version;
+
+	return WP_Admin_Schema_Functions::populate_network( $wpdb, $current_site, $wp_rewrite, $wp_db_version, $network_id, $domain, $email, $site_name, $path, $subdomain_install );
 }
 
 /**
@@ -183,7 +189,9 @@ function populate_network( $network_id = 1, $domain = '', $email = '', $site_nam
  * @param array $meta       Optional. Custom meta $key => $value pairs to use. Default empty array.
  */
 function populate_network_meta( $network_id, array $meta = array() ) {
-	return WP_Admin_Schema_Functions::populate_network_meta( $network_id, $meta );
+	global $wpdb, $wp_db_version;
+
+	return WP_Admin_Schema_Functions::populate_network_meta( $wpdb, $wp_db_version, $network_id, $meta );
 }
 
 /**
@@ -197,5 +205,7 @@ function populate_network_meta( $network_id, array $meta = array() ) {
  * @param array $meta    Optional. Custom meta $key => $value pairs to use. Default empty array.
  */
 function populate_site_meta( $site_id, array $meta = array() ) {
-	return WP_Admin_Schema_Functions::populate_site_meta( $site_id, $meta );
+	global $wpdb;
+
+	return WP_Admin_Schema_Functions::populate_site_meta( $wpdb, $site_id, $meta );
 }

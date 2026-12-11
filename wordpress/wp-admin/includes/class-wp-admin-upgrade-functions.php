@@ -97,7 +97,7 @@ class WP_Admin_Upgrade_Functions {
 			WP_Admin_Upgrade_Functions::upgrade_230_options_table();
 		}
 
-		WP_Admin_Schema_Functions::populate_options();
+		\populate_options();
 
 		if ( $wp_current_db_version < 2541 ) {
 			WP_Admin_Upgrade_Functions::upgrade_100();
@@ -1868,7 +1868,7 @@ class WP_Admin_Upgrade_Functions {
 		global $wpdb;
 
 		if ( in_array( $queries, array( '', 'all', 'blog', 'global', 'ms_global' ), true ) ) {
-			$queries = WP_Admin_Schema_Functions::wp_get_db_schema( $queries );
+			$queries = \wp_get_db_schema( $queries );
 		}
 
 		// Separate individual queries into an array.
@@ -2758,7 +2758,7 @@ class WP_Admin_Upgrade_Functions {
 		WP_Cron_Functions::wp_schedule_event( time() + ( 1.5 * HOUR_IN_SECONDS ), 'twicedaily', 'wp_update_plugins' );
 		WP_Cron_Functions::wp_schedule_event( time() + ( 2 * HOUR_IN_SECONDS ), 'twicedaily', 'wp_update_themes' );
 
-		WP_Admin_Schema_Functions::populate_options();
+		\populate_options();
 		WP_Admin_Schema_Functions::populate_roles();
 
 		WP_Option_Functions::update_option( 'blogname', $blog_title );

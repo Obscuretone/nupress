@@ -389,7 +389,7 @@ class WP_MS_Deprecated_Functions {
 
 		// Set everything up.
 		WP_Admin_Upgrade_Functions::make_db_current_silent( 'blog' );
-		WP_Admin_Schema_Functions::populate_options();
+		\populate_options();
 		WP_Admin_Schema_Functions::populate_roles();
 
 		// populate_roles() clears previous role definitions so we start over.

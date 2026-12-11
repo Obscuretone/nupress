@@ -7,9 +7,7 @@
 
 class WP_Admin_Schema_Functions {
 	/** @see wp_get_db_schema() */
-	public static function wp_get_db_schema( $scope = 'all', $blog_id = null ) {
-		global $wpdb;
-
+	public static function wp_get_db_schema( &$wpdb, $scope = 'all', $blog_id = null ) {
 		$charset_collate = $wpdb->get_charset_collate();
 
 		if ( $blog_id && (int) $blog_id !== $wpdb->blogid ) {
@@ -319,9 +317,7 @@ CREATE TABLE $wpdb->signups (
 	}
 
 	/** @see populate_options() */
-	public static function populate_options( array $options = array() ) {
-		global $wpdb, $wp_db_version, $wp_current_db_version;
-
+	public static function populate_options( &$wpdb, &$wp_db_version, &$wp_current_db_version, array $options = array() ) {
 		$guessurl = WP_Functions_Functions::wp_guess_url();
 		/**
 		 * Fires before creating WordPress options and populating their default values.
@@ -896,9 +892,7 @@ CREATE TABLE $wpdb->signups (
 	}
 
 	/** @see populate_network() */
-	public static function populate_network( $network_id = 1, $domain = '', $email = '', $site_name = '', $path = '/', $subdomain_install = false ) {
-		global $wpdb, $current_site, $wp_rewrite;
-
+	public static function populate_network( &$wpdb, &$current_site, &$wp_rewrite, &$wp_db_version, $network_id = 1, $domain = '', $email = '', $site_name = '', $path = '/', $subdomain_install = false ) {
 		$network_id = (int) $network_id;
 
 		/**
@@ -965,6 +959,7 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		WP_Admin_Schema_Functions::populate_network_meta(
+			$wpdb, $wp_db_version,
 			$network_id,
 			array(
 				'admin_email'       => $email,
@@ -1111,9 +1106,7 @@ CREATE TABLE $wpdb->signups (
 	}
 
 	/** @see populate_network_meta() */
-	public static function populate_network_meta( $network_id, array $meta = array() ) {
-		global $wpdb, $wp_db_version;
-
+	public static function populate_network_meta( &$wpdb, &$wp_db_version, $network_id, array $meta = array() ) {
 		$network_id = (int) $network_id;
 
 		$email             = ! empty( $meta['admin_email'] ) ? $meta['admin_email'] : '';
@@ -1256,9 +1249,7 @@ We hope you enjoy your new site. Thanks!
 	}
 
 	/** @see populate_site_meta() */
-	public static function populate_site_meta( $site_id, array $meta = array() ) {
-		global $wpdb;
-
+	public static function populate_site_meta( &$wpdb, $site_id, array $meta = array() ) {
 		$site_id = (int) $site_id;
 
 		if ( ! WP_Functions_Functions::is_site_meta_supported() ) {
@@ -1302,6 +1293,6 @@ We hope you enjoy your new site. Thanks!
 			define( 'WP_INSTALLING_NETWORK', true );
 		}
 
-		WP_Admin_Upgrade_Functions::dbDelta( WP_Admin_Schema_Functions::wp_get_db_schema( 'global' ) );
+		WP_Admin_Upgrade_Functions::dbDelta( \wp_get_db_schema( 'global' ) );
 	}
 }
