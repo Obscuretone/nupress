@@ -644,11 +644,11 @@ class WP_Revision_Functions {
 	}
 
 	/** @see _show_post_preview() */
-	public static function _show_post_preview() {
-		if ( isset( $_GET['preview_id'] ) && isset( $_GET['preview_nonce'] ) ) {
-			$id = (int) $_GET['preview_id'];
+	public static function _show_post_preview( &$request_get ) {
+		if ( isset( $request_get['preview_id'] ) && isset( $request_get['preview_nonce'] ) ) {
+			$id = (int) $request_get['preview_id'];
 
-			if ( false === wp_verify_nonce( $_GET['preview_nonce'], 'post_preview_' . $id ) ) {
+			if ( false === wp_verify_nonce( $request_get['preview_nonce'], 'post_preview_' . $id ) ) {
 				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to preview drafts.' ), 403 );
 			}
 
@@ -657,23 +657,23 @@ class WP_Revision_Functions {
 	}
 
 	/** @see _wp_preview_terms_filter() */
-	public static function _wp_preview_terms_filter( $terms, $post_id, $taxonomy ) {
+	public static function _wp_preview_terms_filter( &$request_parameters, $terms, $post_id, $taxonomy ) {
 		$post = WP_Post_Functions::get_post();
 
 		if ( ! $post ) {
 			return $terms;
 		}
 
-		if ( empty( $_REQUEST['post_format'] ) || $post->ID !== $post_id
+		if ( empty( $request_parameters['post_format'] ) || $post->ID !== $post_id
 			|| 'post_format' !== $taxonomy || 'revision' === $post->post_type
 		) {
 			return $terms;
 		}
 
-		if ( 'standard' === $_REQUEST['post_format'] ) {
+		if ( 'standard' === $request_parameters['post_format'] ) {
 			$terms = array();
 		} else {
-			$term = WP_Taxonomy_Functions::get_term_by( 'slug', 'post-format-' . WP_Formatting_Functions::sanitize_key( $_REQUEST['post_format'] ), 'post_format' );
+			$term = WP_Taxonomy_Functions::get_term_by( 'slug', 'post-format-' . WP_Formatting_Functions::sanitize_key( $request_parameters['post_format'] ), 'post_format' );
 
 			if ( $term ) {
 				$terms = array( $term ); // Can only have one post format.
@@ -684,21 +684,21 @@ class WP_Revision_Functions {
 	}
 
 	/** @see _wp_preview_post_thumbnail_filter() */
-	public static function _wp_preview_post_thumbnail_filter( $value, $post_id, $meta_key ) {
+	public static function _wp_preview_post_thumbnail_filter( &$request_parameters, $value, $post_id, $meta_key ) {
 		$post = WP_Post_Functions::get_post();
 
 		if ( ! $post ) {
 			return $value;
 		}
 
-		if ( empty( $_REQUEST['_thumbnail_id'] ) || empty( $_REQUEST['preview_id'] )
-			|| $post->ID !== $post_id || $post_id !== (int) $_REQUEST['preview_id']
+		if ( empty( $request_parameters['_thumbnail_id'] ) || empty( $request_parameters['preview_id'] )
+			|| $post->ID !== $post_id || $post_id !== (int) $request_parameters['preview_id']
 			|| '_thumbnail_id' !== $meta_key || 'revision' === $post->post_type
 		) {
 			return $value;
 		}
 
-		$thumbnail_id = (int) $_REQUEST['_thumbnail_id'];
+		$thumbnail_id = (int) $request_parameters['_thumbnail_id'];
 
 		if ( $thumbnail_id <= 0 ) {
 			return '';
@@ -723,9 +723,7 @@ class WP_Revision_Functions {
 	}
 
 	/** @see _wp_upgrade_revisions_of_post() */
-	public static function _wp_upgrade_revisions_of_post( $post, $revisions ) {
-		global $wpdb;
-
+	public static function _wp_upgrade_revisions_of_post( &$wpdb, $post, $revisions ) {
 		// Add post option exclusively.
 		$lock   = "revision-upgrade-{$post->ID}";
 		$now    = time();
@@ -1208,7 +1206,7 @@ class WP_Revision_Functions {
 		 * @access private
 		 */
 		function _show_post_preview() {
-			return WP_Revision_Functions::_show_post_preview();
+			return WP_Revision_Functions::_show_post_preview( $_GET );
 		}
 
 		/**
@@ -1223,7 +1221,7 @@ class WP_Revision_Functions {
 		 * @return array
 		 */
 		function _wp_preview_terms_filter( $terms, $post_id, $taxonomy ) {
-			return WP_Revision_Functions::_wp_preview_terms_filter( $terms, $post_id, $taxonomy );
+			return WP_Revision_Functions::_wp_preview_terms_filter( $_REQUEST, $terms, $post_id, $taxonomy );
 		}
 
 		/**
@@ -1238,7 +1236,7 @@ class WP_Revision_Functions {
 		 * @return null|array The default return value or the post thumbnail meta array.
 		 */
 		function _wp_preview_post_thumbnail_filter( $value, $post_id, $meta_key ) {
-			return WP_Revision_Functions::_wp_preview_post_thumbnail_filter( $value, $post_id, $meta_key );
+			return WP_Revision_Functions::_wp_preview_post_thumbnail_filter( $_REQUEST, $value, $post_id, $meta_key );
 		}
 
 		/**
@@ -1267,7 +1265,9 @@ class WP_Revision_Functions {
 		 * @return bool true if the revisions were upgraded, false if problems.
 		 */
 		function _wp_upgrade_revisions_of_post( $post, $revisions ) {
-			return WP_Revision_Functions::_wp_upgrade_revisions_of_post( $post, $revisions );
+			global $wpdb;
+
+			return WP_Revision_Functions::_wp_upgrade_revisions_of_post( $wpdb, $post, $revisions );
 		}
 
 		/**

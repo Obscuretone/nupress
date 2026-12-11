@@ -277,7 +277,7 @@ class WP_Admin_Post_Functions {
 
 			// Check if the revisions have been upgraded.
 			if ( $revisions && WP_Revision_Functions::_wp_get_post_revision_version( $revision ) < 1 ) {
-				WP_Revision_Functions::_wp_upgrade_revisions_of_post( $post, WP_Revision_Functions::wp_get_post_revisions( $post_id ) );
+				\_wp_upgrade_revisions_of_post( $post, WP_Revision_Functions::wp_get_post_revisions( $post_id ) );
 			}
 		}
 
