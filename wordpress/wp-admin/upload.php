@@ -286,11 +286,11 @@ if ( $doaction ) {
 
 	switch ( $doaction ) {
 		case 'detach':
-			WP_Admin_Media_Functions::wp_media_attach_action( $_REQUEST['parent_post_id'], 'detach' );
+			\wp_media_attach_action( $_REQUEST['parent_post_id'], 'detach' );
 			break;
 
 		case 'attach':
-			WP_Admin_Media_Functions::wp_media_attach_action( $_REQUEST['found_post_id'] );
+			\wp_media_attach_action( $_REQUEST['found_post_id'] );
 			break;
 
 		case 'trash':

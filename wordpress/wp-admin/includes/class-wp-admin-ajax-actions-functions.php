@@ -1931,7 +1931,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			}
 		}
 
-		$attachment_id = WP_Admin_Media_Functions::media_handle_upload( 'async-upload', $post_id, $post_data );
+		$attachment_id = \media_handle_upload( 'async-upload', $post_id, $post_data );
 
 		if ( WP_Load_Functions::is_wp_error( $attachment_id ) ) {
 			echo WP_Functions_Functions::wp_json_encode(

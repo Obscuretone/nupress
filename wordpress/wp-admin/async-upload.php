@@ -84,7 +84,7 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 			break;
 		case 2:
 			\add_filter( 'attachment_fields_to_edit', 'media_single_attachment_fields_to_edit', 10, 2 );
-			echo WP_Admin_Media_Functions::get_media_item(
+			echo \get_media_item(
 				$id,
 				array(
 					'send'   => false,
@@ -94,7 +94,7 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 			break;
 		default:
 			\add_filter( 'attachment_fields_to_edit', 'media_post_single_attachment_fields_to_edit', 10, 2 );
-			echo WP_Admin_Media_Functions::get_media_item( $id );
+			echo \get_media_item( $id );
 			break;
 	}
 	exit;
@@ -110,7 +110,7 @@ if ( isset( $_REQUEST['post_id'] ) ) {
 	}
 }
 
-$id = WP_Admin_Media_Functions::media_handle_upload( 'async-upload', $post_id );
+$id = \media_handle_upload( 'async-upload', $post_id );
 if ( WP_Load_Functions::is_wp_error( $id ) ) {
 	$button_unique_id     = uniqid( 'dismiss-' );
 	$error_description_id = uniqid( 'error-description-' );

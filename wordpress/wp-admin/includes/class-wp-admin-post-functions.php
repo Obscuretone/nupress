@@ -1407,7 +1407,7 @@ class WP_Admin_Post_Functions {
 		$post               = \get_post( $post );
 		$post_type_object   = \get_post_type_object( $post->post_type );
 		$set_thumbnail_link = '<p class="hide-if-no-js"><a href="%s" id="set-post-thumbnail"%s class="thickbox" role="button" aria-haspopup="dialog" aria-controls="wp-media-modal">%s</a></p>';
-		$upload_iframe_src  = WP_Admin_Media_Functions::get_upload_iframe_src( 'image', $post->ID );
+		$upload_iframe_src  = \get_upload_iframe_src( 'image', $post->ID );
 
 		$content = sprintf(
 			$set_thumbnail_link,

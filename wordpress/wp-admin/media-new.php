@@ -31,7 +31,7 @@ if ( $_POST ) {
 	if ( isset( $_POST['html-upload'] ) && ! empty( $_FILES ) ) {
 		check_admin_referer( 'media-form' );
 		// Upload File button was clicked.
-		$upload_id = WP_Admin_Media_Functions::media_handle_upload( 'async-upload', $post_id );
+		$upload_id = \media_handle_upload( 'async-upload', $post_id );
 		if ( WP_Load_Functions::is_wp_error( $upload_id ) ) {
 			\wp_die( $upload_id );
 		}
@@ -76,7 +76,7 @@ if ( WP_Option_Functions::get_user_setting( 'uploader' ) || isset( $_GET['browse
 
 	<form enctype="multipart/form-data" method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'media-new.php' ) ); ?>" class="<?php echo WP_Formatting_Functions::esc_attr( $form_class ); ?>" id="file-form">
 
-	<?php WP_Admin_Media_Functions::media_upload_form(); ?>
+	<?php \media_upload_form(); ?>
 
 	<script>
 	var post_id = <?php echo WP_Load_Functions::absint( $post_id ); ?>, shortform = 3;
