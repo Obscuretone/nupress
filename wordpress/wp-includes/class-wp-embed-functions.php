@@ -676,7 +676,7 @@ class WP_Embed_Functions {
 			),
 		);
 
-		$html = WP_Kses_Functions::wp_kses( $result, $allowed_html );
+		$html = \wp_kses( $result, $allowed_html );
 
 		preg_match( '|(<blockquote>.*?</blockquote>)?.*(<iframe.*?></iframe>)|ms', $html, $content );
 		// We require at least the iframe to exist.
@@ -700,7 +700,7 @@ class WP_Embed_Functions {
 		$allowed_html['blockquote']['data-secret'] = true;
 		$allowed_html['iframe']['data-secret']     = true;
 
-		$html = WP_Kses_Functions::wp_kses( $html, $allowed_html );
+		$html = \wp_kses( $html, $allowed_html );
 
 		if ( ! empty( $content[1] ) ) {
 			// We have a blockquote to fall back on. Hide the iframe by default.

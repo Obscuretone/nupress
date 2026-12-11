@@ -303,7 +303,7 @@ class WP_Admin_Update_Functions {
 			'strong'  => array(),
 		);
 
-		$plugin_name = WP_Kses_Functions::wp_kses( $plugin_data['Name'], $plugins_allowedtags );
+		$plugin_name = \wp_kses( $plugin_data['Name'], $plugins_allowedtags );
 		$plugin_slug = $response->slug ?? $response->id;
 
 		if ( isset( $response->slug ) ) {

@@ -753,7 +753,7 @@ class WP_Blocks_Functions {
 				$value[ $filtered_key ] = $filtered_value;
 			}
 		} elseif ( is_string( $value ) ) {
-			return WP_Kses_Functions::wp_kses( $value, $allowed_html, $allowed_protocols );
+			return \wp_kses( $value, $allowed_html, $allowed_protocols );
 		}
 
 		return $value;
@@ -765,7 +765,7 @@ class WP_Blocks_Functions {
 			return $attribute_value;
 		}
 		if ( ! is_array( $allowed_html ) ) {
-			$allowed_html = WP_Kses_Functions::wp_kses_allowed_html( $allowed_html );
+			$allowed_html = \wp_kses_allowed_html( $allowed_html );
 		}
 		return isset( $allowed_html[ $attribute_value ] ) ? $attribute_value : '';
 	}

@@ -2832,10 +2832,10 @@ class WP_Admin_Ajax_Actions_Functions {
 				);
 			}
 
-			$theme->name        = WP_Kses_Functions::wp_kses( $theme->name, $themes_allowedtags );
-			$theme->author      = WP_Kses_Functions::wp_kses( $theme->author['display_name'], $themes_allowedtags );
-			$theme->version     = WP_Kses_Functions::wp_kses( $theme->version, $themes_allowedtags );
-			$theme->description = WP_Kses_Functions::wp_kses( $theme->description, $themes_allowedtags );
+			$theme->name        = \wp_kses( $theme->name, $themes_allowedtags );
+			$theme->author      = \wp_kses( $theme->author['display_name'], $themes_allowedtags );
+			$theme->version     = \wp_kses( $theme->version, $themes_allowedtags );
+			$theme->description = \wp_kses( $theme->description, $themes_allowedtags );
 
 			$theme->stars = WP_Admin_Template_Functions::wp_star_rating(
 				array(

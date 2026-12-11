@@ -559,12 +559,12 @@ class WP_Admin_Plugin_Install_Functions {
 
 		// Sanitize HTML.
 		foreach ( (array) $api->sections as $section_name => $content ) {
-			$api->sections[ $section_name ] = WP_Kses_Functions::wp_kses( $content, $plugins_allowedtags );
+			$api->sections[ $section_name ] = \wp_kses( $content, $plugins_allowedtags );
 		}
 
 		foreach ( array( 'version', 'author', 'requires', 'tested', 'homepage', 'downloaded', 'slug' ) as $key ) {
 			if ( isset( $api->$key ) ) {
-				$api->$key = WP_Kses_Functions::wp_kses( $api->$key, $plugins_allowedtags );
+				$api->$key = \wp_kses( $api->$key, $plugins_allowedtags );
 			}
 		}
 

@@ -368,7 +368,7 @@ class WP_Icons_Registry {
 				$stroke_attributes
 			),
 		);
-		return WP_Kses_Functions::wp_kses( $icon_content, $allowed_tags );
+		return \wp_kses( $icon_content, $allowed_tags );
 	}
 
 	/**

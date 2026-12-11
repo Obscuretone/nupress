@@ -1955,7 +1955,7 @@ class WP_Media_Functions {
 				$attr['caption'] = trim( $matches[2] );
 			}
 		} elseif ( str_contains( $attr['caption'], '<' ) ) {
-			$attr['caption'] = WP_Kses_Functions::wp_kses( $attr['caption'], 'post' );
+			$attr['caption'] = \wp_kses( $attr['caption'], 'post' );
 		}
 
 		/**
@@ -2229,7 +2229,7 @@ class WP_Media_Functions {
 		$itemtag    = WP_Formatting_Functions::tag_escape( $atts['itemtag'] );
 		$captiontag = WP_Formatting_Functions::tag_escape( $atts['captiontag'] );
 		$icontag    = WP_Formatting_Functions::tag_escape( $atts['icontag'] );
-		$valid_tags = WP_Kses_Functions::wp_kses_allowed_html( 'post' );
+		$valid_tags = \wp_kses_allowed_html( 'post' );
 		if ( ! isset( $valid_tags[ $itemtag ] ) ) {
 			$itemtag = 'dl';
 		}

@@ -5922,9 +5922,9 @@ final class WP_Customize_Manager {
 					$update_php
 				);
 
-				$theme->name        = WP_Kses_Functions::wp_kses( $theme->name, $themes_allowedtags );
-				$theme->version     = WP_Kses_Functions::wp_kses( $theme->version, $themes_allowedtags );
-				$theme->description = WP_Kses_Functions::wp_kses( $theme->description, $themes_allowedtags );
+				$theme->name        = \wp_kses( $theme->name, $themes_allowedtags );
+				$theme->version     = \wp_kses( $theme->version, $themes_allowedtags );
+				$theme->description = \wp_kses( $theme->description, $themes_allowedtags );
 				$theme->stars       = WP_Admin_Template_Functions::wp_star_rating(
 					array(
 						'rating' => $theme->rating,
@@ -5949,7 +5949,7 @@ final class WP_Customize_Manager {
 				// Map available theme properties to installed theme properties.
 				$theme->id            = $theme->slug;
 				$theme->screenshot    = array( $theme->screenshot_url );
-				$theme->authorAndUri  = WP_Kses_Functions::wp_kses( $theme->author['display_name'], $themes_allowedtags );
+				$theme->authorAndUri  = \wp_kses( $theme->author['display_name'], $themes_allowedtags );
 				$theme->compatibleWP  = WP_Functions_Functions::is_wp_version_compatible( $theme->requires ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
 				$theme->compatiblePHP = WP_Functions_Functions::is_php_version_compatible( $theme->requires_php ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
 

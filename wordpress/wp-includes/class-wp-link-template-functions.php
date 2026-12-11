@@ -3228,7 +3228,7 @@ class WP_Link_Template_Functions {
 			$link = sprintf(
 				'<a class="privacy-policy-link" href="%s" rel="privacy-policy">%s</a>',
 				WP_Formatting_Functions::esc_url( $privacy_policy_url ),
-				WP_Kses_Functions::wp_kses(
+				\wp_kses(
 					$page_title,
 					array(
 						'strong' => array( 'class' => true ),

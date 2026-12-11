@@ -35,7 +35,7 @@ class WP_Blocks_Comment_Author_Name_Functions {
 			$comment_author = sprintf( '<a rel="external nofollow ugc" href="%1$s" target="%2$s" >%3$s</a>', WP_Formatting_Functions::esc_url( $link ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $comment_author );
 		}
 		if ( '0' === $comment->comment_approved && ! $show_pending_links ) {
-			$comment_author = WP_Kses_Functions::wp_kses( $comment_author, array() );
+			$comment_author = \wp_kses( $comment_author, array() );
 		}
 
 		return sprintf(

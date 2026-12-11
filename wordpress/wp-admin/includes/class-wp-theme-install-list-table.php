@@ -279,8 +279,8 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			return;
 		}
 
-		$name   = WP_Kses_Functions::wp_kses( $theme->name, $themes_allowedtags );
-		$author = WP_Kses_Functions::wp_kses( $theme->author, $themes_allowedtags );
+		$name   = \wp_kses( $theme->name, $themes_allowedtags );
+		$author = \wp_kses( $theme->author, $themes_allowedtags );
 
 		/* translators: %s: Theme name. */
 		$preview_title = sprintf( __( 'Preview &#8220;%s&#8221;' ), $name );
@@ -445,8 +445,8 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			return;
 		}
 
-		$name   = WP_Kses_Functions::wp_kses( $theme->name, $themes_allowedtags );
-		$author = WP_Kses_Functions::wp_kses( $theme->author, $themes_allowedtags );
+		$name   = \wp_kses( $theme->name, $themes_allowedtags );
+		$author = \wp_kses( $theme->author, $themes_allowedtags );
 
 		$install_url = WP_Functions_Functions::add_query_arg(
 			array(
@@ -518,10 +518,10 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 				?>
 				<div class="theme-version">
 					<strong><?php _e( 'Version:' ); ?> </strong>
-					<?php echo WP_Kses_Functions::wp_kses( $theme->version, $themes_allowedtags ); ?>
+					<?php echo \wp_kses( $theme->version, $themes_allowedtags ); ?>
 				</div>
 				<div class="theme-description">
-					<?php echo WP_Kses_Functions::wp_kses( $theme->description, $themes_allowedtags ); ?>
+					<?php echo \wp_kses( $theme->description, $themes_allowedtags ); ?>
 				</div>
 			</div>
 			<input class="theme-preview-url" type="hidden" value="<?php echo WP_Formatting_Functions::esc_url( $theme->preview_url ); ?>" />

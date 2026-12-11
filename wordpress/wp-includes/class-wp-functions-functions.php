@@ -4193,7 +4193,7 @@ EOD;
 			$message = sprintf( '%s(): %s', $function_name, $message );
 		}
 
-		$message = WP_Kses_Functions::wp_kses(
+		$message = \wp_kses(
 			$message,
 			array(
 				'a'      => array( 'href' => true ),

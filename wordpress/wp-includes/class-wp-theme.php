@@ -1001,7 +1001,7 @@ final class WP_Theme implements ArrayAccess {
 					'strong'  => true,
 				);
 
-				$value = WP_Kses_Functions::wp_kses( $value, $header_tags );
+				$value = \wp_kses( $value, $header_tags );
 				break;
 			case 'Author':
 				// There shouldn't be anchor tags in Author, but some themes like to be challenging.
@@ -1018,7 +1018,7 @@ final class WP_Theme implements ArrayAccess {
 					'strong'  => true,
 				);
 
-				$value = WP_Kses_Functions::wp_kses( $value, $header_tags_with_a );
+				$value = \wp_kses( $value, $header_tags_with_a );
 				break;
 			case 'ThemeURI':
 			case 'AuthorURI':

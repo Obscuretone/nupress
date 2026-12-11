@@ -1181,7 +1181,7 @@ class WP_Debug_Data {
 			),
 			'author'         => array(
 				'label' => __( 'Author' ),
-				'value' => WP_Kses_Functions::wp_kses( $active_theme->author, array() ),
+				'value' => \wp_kses( $active_theme->author, array() ),
 			),
 			'author_website' => array(
 				'label' => __( 'Author website' ),
@@ -1301,7 +1301,7 @@ class WP_Debug_Data {
 				),
 				'author'         => array(
 					'label' => __( 'Author' ),
-					'value' => WP_Kses_Functions::wp_kses( $parent_theme->author, array() ),
+					'value' => \wp_kses( $parent_theme->author, array() ),
 				),
 				'author_website' => array(
 					'label' => __( 'Author website' ),
@@ -1399,7 +1399,7 @@ class WP_Debug_Data {
 			$theme_author  = $theme->author;
 
 			// Sanitize.
-			$theme_author = WP_Kses_Functions::wp_kses( $theme_author, array() );
+			$theme_author = \wp_kses( $theme_author, array() );
 
 			$theme_version_string       = __( 'No version or author information is available.' );
 			$theme_version_string_debug = 'undefined';

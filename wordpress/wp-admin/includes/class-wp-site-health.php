@@ -1298,7 +1298,7 @@ class WP_Site_Health {
 		if ( $db_dropin ) {
 			$result['description'] .= sprintf(
 				'<p>%s</p>',
-				WP_Kses_Functions::wp_kses(
+				\wp_kses(
 					sprintf(
 						/* translators: 1: The name of the drop-in. 2: The name of the database engine. */
 						__( 'You are using a %1$s drop-in which might mean that a %2$s database is not being used.' ),
@@ -2631,7 +2631,7 @@ class WP_Site_Health {
 		$result['label']        = __( 'You should use a persistent object cache' );
 		$result['description'] .= sprintf(
 			'<p>%s</p>',
-			WP_Kses_Functions::wp_kses(
+			\wp_kses(
 				$notes,
 				array(
 					'a'      => array( 'href' => true ),

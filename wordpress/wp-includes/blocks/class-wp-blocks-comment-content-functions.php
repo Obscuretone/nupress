@@ -39,7 +39,7 @@ class WP_Blocks_Comment_Content_Functions {
 			}
 			$moderation_note = '<p><em class="comment-awaiting-moderation">' . $moderation_note . '</em></p>';
 			if ( ! $show_pending_links ) {
-				$comment_text = WP_Kses_Functions::wp_kses( $comment_text, array() );
+				$comment_text = \wp_kses( $comment_text, array() );
 			}
 		}
 

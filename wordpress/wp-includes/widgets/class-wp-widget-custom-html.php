@@ -276,7 +276,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 			<?php if ( ! WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) : ?>
 				<?php
 				$probably_unsafe_html = array( 'script', 'iframe', 'form', 'input', 'style' );
-				$allowed_html         = WP_Kses_Functions::wp_kses_allowed_html( 'post' );
+				$allowed_html         = \wp_kses_allowed_html( 'post' );
 				$disallowed_html      = array_diff( $probably_unsafe_html, array_keys( $allowed_html ) );
 				?>
 				<?php if ( ! empty( $disallowed_html ) ) : ?>

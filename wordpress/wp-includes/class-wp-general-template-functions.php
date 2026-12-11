@@ -2962,7 +2962,7 @@ class WP_General_Template_Functions {
 			);
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
-				$settings['htmlhint']['kses'] = WP_Kses_Functions::wp_kses_allowed_html( 'post' );
+				$settings['htmlhint']['kses'] = \wp_kses_allowed_html( 'post' );
 			}
 		} elseif ( 'text/x-gfm' === $type ) {
 			$settings['codemirror'] = array_merge(

@@ -279,7 +279,7 @@ class Walker_Comment extends Walker {
 		$show_pending_links = ! empty( $commenter['comment_author'] );
 
 		if ( $comment && '0' === $comment->comment_approved && ! $show_pending_links ) {
-			$comment_text = WP_Kses_Functions::wp_kses( $comment_text, array() );
+			$comment_text = \wp_kses( $comment_text, array() );
 		}
 
 		return $comment_text;

@@ -7,9 +7,7 @@
 
 class WP_Kses_Functions {
 	/** @see wp_kses() */
-	public static function wp_kses( $content, $allowed_html, $allowed_protocols = array() ) {
-		global $wp_kses_operating_mode;
-
+	public static function wp_kses( &$wp_kses_operating_mode, &$pass_allowed_html, &$pass_allowed_protocols, &$allowedposttags, &$allowedtags, &$allowedentitynames, $content, $allowed_html, $allowed_protocols = array() ) {
 		/**
 		 * Filters whether to rely on the legacy parsing inside `wp_kses()`.
 		 *
@@ -19,7 +17,7 @@ class WP_Kses_Functions {
 		 *                                  instead of relying on the HTML API.
 		 */
 		if ( ! apply_filters( 'wp_kses_force_legacy_parser', true ) ) {
-			return WP_Kses_Functions::wp_sanitize_html_kses( (string) $content, $allowed_html, $allowed_protocols );
+			return WP_Kses_Functions::wp_sanitize_html_kses( $wp_kses_operating_mode, $allowedposttags, $allowedtags, $allowedentitynames, (string) $content, $allowed_html, $allowed_protocols );
 		}
 
 		if ( empty( $allowed_protocols ) ) {
@@ -38,13 +36,11 @@ class WP_Kses_Functions {
 			$wp_kses_operating_mode = $previous_kses_mode;
 		}
 
-		return WP_Kses_Functions::wp_kses_split( $content, $allowed_html, $allowed_protocols );
+		return WP_Kses_Functions::wp_kses_split( $pass_allowed_html, $pass_allowed_protocols, $content, $allowed_html, $allowed_protocols );
 	}
 
 	/** @see wp_sanitize_html_kses() */
-	public static function wp_sanitize_html_kses( $content, $allowed_html, $allowed_protocols = array() ) {
-		global $wp_kses_operating_mode;
-
+	public static function wp_sanitize_html_kses( &$wp_kses_operating_mode, &$allowedposttags, &$allowedtags, &$allowedentitynames, $content, $allowed_html, $allowed_protocols = array() ) {
 		$specified_allowed_html = $allowed_html;
 
 		$allowed_protocols = empty( $allowed_protocols )
@@ -71,7 +67,7 @@ class WP_Kses_Functions {
 
 		$allowed_html = is_array( $allowed_html )
 			? $allowed_html
-			: WP_Kses_Functions::wp_kses_allowed_html( $allowed_html );
+			: WP_Kses_Functions::wp_kses_allowed_html( $allowedposttags, $allowedtags, $allowedentitynames, $allowed_html );
 
 		/*
 		 * The explanation for this call is that “the quoting from `preg_replace(//e)`
@@ -1381,7 +1377,7 @@ class WP_Kses_Functions {
 	/** @see wp_kses_one_attr() */
 	public static function wp_kses_one_attr( $attr, $element ) {
 		$uris              = WP_Kses_Functions::wp_kses_uri_attributes();
-		$allowed_html      = WP_Kses_Functions::wp_kses_allowed_html( 'post' );
+		$allowed_html      = \wp_kses_allowed_html( 'post' );
 		$allowed_protocols = WP_Functions_Functions::wp_allowed_protocols();
 		$attr              = WP_Kses_Functions::wp_kses_no_null( $attr, array( 'slash_zero' => 'keep' ) );
 
@@ -1444,9 +1440,7 @@ class WP_Kses_Functions {
 	}
 
 	/** @see wp_kses_allowed_html() */
-	public static function wp_kses_allowed_html( $context = '' ) {
-		global $allowedposttags, $allowedtags, $allowedentitynames;
-
+	public static function wp_kses_allowed_html( &$allowedposttags, &$allowedtags, &$allowedentitynames, $context = '' ) {
 		if ( is_array( $context ) ) {
 			// When `$context` is an array it's actually an array of allowed HTML elements and attributes.
 			$html    = $context;
@@ -1579,9 +1573,7 @@ class WP_Kses_Functions {
 	}
 
 	/** @see wp_kses_split() */
-	public static function wp_kses_split( $content, $allowed_html, $allowed_protocols ) {
-		global $pass_allowed_html, $pass_allowed_protocols;
-
+	public static function wp_kses_split( &$pass_allowed_html, &$pass_allowed_protocols, $content, $allowed_html, $allowed_protocols ) {
 		$pass_allowed_html      = $allowed_html;
 		$pass_allowed_protocols = $allowed_protocols;
 
@@ -1640,9 +1632,7 @@ REGEX;
 	}
 
 	/** @see _wp_kses_split_callback() */
-	public static function _wp_kses_split_callback( $matches ) {
-		global $pass_allowed_html, $pass_allowed_protocols;
-
+	public static function _wp_kses_split_callback( &$pass_allowed_html, &$pass_allowed_protocols, $matches ) {
 		return WP_Kses_Functions::wp_kses_split2( $matches[0], $pass_allowed_html, $pass_allowed_protocols );
 	}
 
@@ -1689,7 +1679,7 @@ REGEX;
 
 			do {
 				$prev    = $content;
-				$content = WP_Kses_Functions::wp_kses( $content, $allowed_html, $allowed_protocols );
+				$content = \wp_kses( $content, $allowed_html, $allowed_protocols );
 			} while ( $prev !== $content );
 
 			// Recombine the modified inner content with the original token structure.
@@ -1703,7 +1693,7 @@ REGEX;
 		if ( str_starts_with( $content, '<!--' ) ) {
 			$content = str_replace( array( '<!--', '-->' ), '', $content );
 
-			while ( ( $newstring = WP_Kses_Functions::wp_kses( $content, $allowed_html, $allowed_protocols ) ) !== $content ) {
+			while ( ( $newstring = \wp_kses( $content, $allowed_html, $allowed_protocols ) ) !== $content ) {
 				$content = $newstring;
 			}
 
@@ -1729,7 +1719,7 @@ REGEX;
 		$attrlist = $matches[3];
 
 		if ( ! is_array( $allowed_html ) ) {
-			$allowed_html = WP_Kses_Functions::wp_kses_allowed_html( $allowed_html );
+			$allowed_html = \wp_kses_allowed_html( $allowed_html );
 		}
 
 		// They are using a not allowed HTML element.
@@ -1748,7 +1738,7 @@ REGEX;
 	/** @see wp_kses_attr() */
 	public static function wp_kses_attr( $element, $attr, $allowed_html, $allowed_protocols ) {
 		if ( ! is_array( $allowed_html ) ) {
-			$allowed_html = WP_Kses_Functions::wp_kses_allowed_html( $allowed_html );
+			$allowed_html = \wp_kses_allowed_html( $allowed_html );
 		}
 
 		// Is there a closing XHTML slash at the end of the attributes?
@@ -2278,9 +2268,7 @@ REGEX;
 	}
 
 	/** @see wp_kses_named_entities() */
-	public static function wp_kses_named_entities( $matches ) {
-		global $allowedentitynames;
-
+	public static function wp_kses_named_entities( &$allowedentitynames, $matches ) {
 		if ( empty( $matches[1] ) ) {
 			return '';
 		}
@@ -2290,9 +2278,7 @@ REGEX;
 	}
 
 	/** @see wp_kses_xml_named_entities() */
-	public static function wp_kses_xml_named_entities( $matches ) {
-		global $allowedentitynames, $allowedxmlentitynames;
-
+	public static function wp_kses_xml_named_entities( &$allowedentitynames, &$allowedxmlentitynames, $matches ) {
 		if ( empty( $matches[1] ) ) {
 			return '';
 		}
@@ -2376,17 +2362,17 @@ REGEX;
 
 	/** @see wp_filter_kses() */
 	public static function wp_filter_kses( $data ) {
-		return addslashes( WP_Kses_Functions::wp_kses( stripslashes( $data ), WP_Plugin_Functions::current_filter() ) );
+		return addslashes( \wp_kses( stripslashes( $data ), WP_Plugin_Functions::current_filter() ) );
 	}
 
 	/** @see wp_kses_data() */
 	public static function wp_kses_data( $data ) {
-		return WP_Kses_Functions::wp_kses( $data, WP_Plugin_Functions::current_filter() );
+		return \wp_kses( $data, WP_Plugin_Functions::current_filter() );
 	}
 
 	/** @see wp_filter_post_kses() */
 	public static function wp_filter_post_kses( $data ) {
-		return addslashes( WP_Kses_Functions::wp_kses( stripslashes( $data ), 'post' ) );
+		return addslashes( \wp_kses( stripslashes( $data ), 'post' ) );
 	}
 
 	/** @see wp_filter_global_styles_post() */
@@ -2417,7 +2403,7 @@ REGEX;
 
 	/** @see wp_kses_post() */
 	public static function wp_kses_post( $data ) {
-		return WP_Kses_Functions::wp_kses( $data, 'post' );
+		return \wp_kses( $data, 'post' );
 	}
 
 	/** @see wp_kses_post_deep() */
@@ -2427,7 +2413,7 @@ REGEX;
 
 	/** @see wp_filter_nohtml_kses() */
 	public static function wp_filter_nohtml_kses( $data ) {
-		return addslashes( WP_Kses_Functions::wp_kses( stripslashes( $data ), 'strip' ) );
+		return addslashes( \wp_kses( stripslashes( $data ), 'strip' ) );
 	}
 
 	/** @see kses_init_filters() */

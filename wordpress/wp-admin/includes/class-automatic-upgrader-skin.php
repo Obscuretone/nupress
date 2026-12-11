@@ -93,7 +93,7 @@ class Automatic_Upgrader_Skin extends WP_Upgrader_Skin {
 		$string = trim( $string );
 
 		// Only allow basic HTML in the messages, as it'll be used in emails/logs rather than direct browser output.
-		$string = WP_Kses_Functions::wp_kses(
+		$string = \wp_kses(
 			$string,
 			array(
 				'a'      => array(

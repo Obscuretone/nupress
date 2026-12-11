@@ -237,7 +237,7 @@ class WP_Admin_Privacy_Tools_Functions {
 
 				$group_html .= '<tr>';
 				$group_html .= '<th>' . WP_Formatting_Functions::esc_html( $group_item_datum['name'] ) . '</th>';
-				$group_html .= '<td>' . WP_Kses_Functions::wp_kses( $value, 'personal_data_export' ) . '</td>';
+				$group_html .= '<td>' . \wp_kses( $value, 'personal_data_export' ) . '</td>';
 				$group_html .= '</tr>';
 			}
 

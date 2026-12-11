@@ -100,7 +100,7 @@ class WP_Widgets_Functions {
 		global $wp_registered_sidebars;
 
 		if ( isset( $wp_registered_sidebars[ $id ]['description'] ) ) {
-			return WP_Kses_Functions::wp_kses( $wp_registered_sidebars[ $id ]['description'], 'sidebar_description' );
+			return \wp_kses( $wp_registered_sidebars[ $id ]['description'], 'sidebar_description' );
 		}
 		return null;
 	}

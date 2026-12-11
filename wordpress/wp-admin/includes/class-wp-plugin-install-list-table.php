@@ -608,7 +608,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 				$group = $plugin['group'];
 			}
 
-			$title = WP_Kses_Functions::wp_kses( $plugin['name'], $plugins_allowedtags );
+			$title = \wp_kses( $plugin['name'], $plugins_allowedtags );
 
 			// Remove any HTML from the description.
 			$description = strip_tags( $plugin['short_description'] );
@@ -624,11 +624,11 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 			 */
 			$description = apply_filters( 'plugin_install_description', $description, $plugin );
 
-			$version = WP_Kses_Functions::wp_kses( $plugin['version'], $plugins_allowedtags );
+			$version = \wp_kses( $plugin['version'], $plugins_allowedtags );
 
 			$name = strip_tags( $title . ' ' . $version );
 
-			$author = WP_Kses_Functions::wp_kses( $plugin['author'], $plugins_allowedtags );
+			$author = \wp_kses( $plugin['author'], $plugins_allowedtags );
 			if ( ! empty( $author ) ) {
 				/* translators: %s: Plugin author. */
 				$author = ' <cite>' . sprintf( __( 'By %s' ), $author ) . '</cite>';

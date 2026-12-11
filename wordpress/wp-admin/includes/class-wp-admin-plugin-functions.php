@@ -105,11 +105,11 @@ class WP_Admin_Plugin_Functions {
 		 * Name is marked up inside <a> tags. Don't allow these.
 		 * Author is too, but some plugins have used <a> here (omitting Author URI).
 		 */
-		$plugin_data['Name']   = WP_Kses_Functions::wp_kses( $plugin_data['Name'], $allowed_tags_in_links );
-		$plugin_data['Author'] = WP_Kses_Functions::wp_kses( $plugin_data['Author'], $allowed_tags );
+		$plugin_data['Name']   = \wp_kses( $plugin_data['Name'], $allowed_tags_in_links );
+		$plugin_data['Author'] = \wp_kses( $plugin_data['Author'], $allowed_tags );
 
-		$plugin_data['Description'] = WP_Kses_Functions::wp_kses( $plugin_data['Description'], $allowed_tags );
-		$plugin_data['Version']     = WP_Kses_Functions::wp_kses( $plugin_data['Version'], $allowed_tags );
+		$plugin_data['Description'] = \wp_kses( $plugin_data['Description'], $allowed_tags );
+		$plugin_data['Version']     = \wp_kses( $plugin_data['Version'], $allowed_tags );
 
 		$plugin_data['PluginURI'] = WP_Formatting_Functions::esc_url( $plugin_data['PluginURI'] );
 		$plugin_data['AuthorURI'] = WP_Formatting_Functions::esc_url( $plugin_data['AuthorURI'] );
