@@ -2027,7 +2027,7 @@ class WP_Comment_Template_Functions {
 				$comment_args['offset'] = 0;
 			} else {
 				// If fetching the first page of 'newest', we need a top-level comment count.
-				$top_level_query = new WP_Comment_Query();
+				$top_level_query = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
 				$top_level_args  = array(
 					'count'   => true,
 					'orderby' => false,
@@ -2092,7 +2092,7 @@ class WP_Comment_Template_Functions {
 		 */
 		$comment_args = apply_filters( 'comments_template_query_args', $comment_args );
 
-		$comment_query = new WP_Comment_Query( $comment_args );
+		$comment_query = new WP_Comment_Query( $comment_args, '_wp_current_database', '_wp_current_query_parameters' );
 		$_comments     = $comment_query->comments;
 
 		// Trees must be flattened before they're passed to the walker.

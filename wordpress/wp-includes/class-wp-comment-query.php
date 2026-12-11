@@ -16,6 +16,12 @@
  */
 #[AllowDynamicProperties]
 class WP_Comment_Query {
+	/** @var callable Provides the active database connection by reference. */
+	private $database = '_wp_current_database';
+
+	/** @var callable Returns the current query string parameters. */
+	private $query_parameters = '_wp_current_query_parameters';
+
 
 	/**
 	 * SQL for database query.
@@ -274,8 +280,13 @@ class WP_Comment_Query {
 	 *     @type bool            $update_comment_post_cache Whether to prime the cache for comment posts.
 	 *                                                      Default false.
 	 * }
+	 * @param callable|null $database Supplies the active database connection by reference.
+	 * @param callable|null $query_parameters Returns the current query string parameters.
 	 */
-	public function __construct( $query = '' ) {
+	public function __construct( $query = '', ?callable $database = null, ?callable $query_parameters = null ) {
+		$this->database = $database ?? '_wp_current_database';
+		$this->query_parameters = $query_parameters ?? '_wp_current_query_parameters';
+
 		$this->query_var_defaults = array(
 			'author_email'              => '',
 			'author_url'                => '',
@@ -382,18 +393,16 @@ class WP_Comment_Query {
 	 *
 	 * @since 4.2.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @return int|int[]|WP_Comment[] List of comments or number of found comments if `$count` argument is true.
 	 * @phpstan-return array<int, WP_Comment>|non-negative-int[]|non-negative-int
 	 */
 	public function get_comments() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$this->parse_query();
 
 		// Parse meta query.
-		$this->meta_query = new WP_Meta_Query( array(), '_wp_current_database' );
+		$this->meta_query = new WP_Meta_Query( array(), $this->database );
 		$this->meta_query->parse_query_vars( $this->query_vars );
 
 		/**
@@ -551,13 +560,11 @@ class WP_Comment_Query {
 	 * @since 6.9.0 Excludes the 'note' comment type, unless 'all' or the 'note' types are requested.
 	 * @since 7.2.0 Excludes the 'reaction' comment type, unless 'all' or the 'reaction' types are requested.
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @return int|array A single count of comment IDs if a count query. An array of comment IDs if a full query.
 	 * @phpstan-return non-negative-int|list<non-negative-int>
 	 */
 	protected function get_comment_ids() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		// Assemble clauses related to 'comment_approved'.
 		$approved_clauses = array();
@@ -607,9 +614,10 @@ class WP_Comment_Query {
 					$approved_clauses[] = $wpdb->prepare( "( user_id = %d AND comment_approved = '0' )", $unapproved_identifier );
 				} else {
 					// Otherwise we match against email addresses.
-					if ( ! empty( $_GET['unapproved'] ) && ! empty( $_GET['moderation-hash'] ) ) {
+					$query_parameters = ( $this->query_parameters )();
+				if ( ! empty( $query_parameters['unapproved'] ) && ! empty( $query_parameters['moderation-hash'] ) ) {
 						// Only include requested comment.
-						$approved_clauses[] = $wpdb->prepare( "( comment_author_email = %s AND comment_approved = '0' AND {$wpdb->comments}.comment_ID = %d )", $unapproved_identifier, (int) $_GET['unapproved'] );
+						$approved_clauses[] = $wpdb->prepare( "( comment_author_email = %s AND comment_approved = '0' AND {$wpdb->comments}.comment_ID = %d )", $unapproved_identifier, (int) $query_parameters['unapproved'] );
 					} else {
 						// Include all of the author's unapproved comments.
 						$approved_clauses[] = $wpdb->prepare( "( comment_author_email = %s AND comment_approved = '0' )", $unapproved_identifier );
@@ -933,7 +941,7 @@ class WP_Comment_Query {
 		}
 
 		if ( ! empty( $this->query_vars['date_query'] ) && is_array( $this->query_vars['date_query'] ) ) {
-			$this->date_query = new WP_Date_Query( $this->query_vars['date_query'], 'comment_date', '_wp_current_database' );
+			$this->date_query = new WP_Date_Query( $this->query_vars['date_query'], 'comment_date', $this->database );
 
 			// Strip leading 'AND'.
 			$this->sql_clauses['where']['date_query'] = preg_replace( '/^\s*AND\s*/', '', $this->date_query->get_sql() );
@@ -1017,10 +1025,9 @@ class WP_Comment_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	private function set_found_comments() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		if ( $this->query_vars['number'] && ! $this->query_vars['no_found_rows'] ) {
 			/**
@@ -1168,14 +1175,12 @@ class WP_Comment_Query {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string   $search  Search string.
 	 * @param string[] $columns Array of columns to search.
 	 * @return string Search SQL.
 	 */
 	protected function get_search_sql( $search, $columns ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$like = '%' . $wpdb->esc_like( $search ) . '%';
 
@@ -1192,13 +1197,11 @@ class WP_Comment_Query {
 	 *
 	 * @since 4.2.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string $orderby Alias for the field to order by.
 	 * @return string|false Value to used in the ORDER clause. False otherwise.
 	 */
 	protected function parse_orderby( $orderby ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$allowed_keys = array(
 			'comment_agent',

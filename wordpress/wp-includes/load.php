@@ -14,6 +14,11 @@ function &_wp_current_database() {
 	return $wpdb;
 }
 
+/** @internal Returns the current query string parameters. */
+function _wp_current_query_parameters(): array {
+	return $_GET ?? array();
+}
+
 /** @internal Supplies the active role manager by reference. */
 function &_wp_current_role_manager() {
 	global $wp_roles;

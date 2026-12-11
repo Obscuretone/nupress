@@ -1331,7 +1331,7 @@ class WP_Blocks_Functions {
 				} elseif ( 'oldest' === $default_page ) {
 					$comment_args['paged'] = 1;
 				} elseif ( 'newest' === $default_page ) {
-					$max_num_pages = (int) ( new WP_Comment_Query( $comment_args ) )->max_num_pages;
+					$max_num_pages = (int) ( new WP_Comment_Query( $comment_args, '_wp_current_database', '_wp_current_query_parameters' ) )->max_num_pages;
 					if ( 0 !== $max_num_pages ) {
 						$comment_args['paged'] = $max_num_pages;
 					}

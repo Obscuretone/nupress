@@ -180,7 +180,7 @@ class WP_Comment_Functions {
 		);
 		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
-		$query = new WP_Comment_Query();
+		$query = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
 		return $query->query( $parsed_args );
 	}
 
@@ -228,7 +228,7 @@ class WP_Comment_Functions {
 
 	/** @see get_comments() */
 	public static function get_comments( $args = '' ) {
-		$query = new WP_Comment_Query();
+		$query = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
 		return $query->query( $args );
 	}
 
@@ -826,7 +826,7 @@ class WP_Comment_Functions {
 			 */
 			$comment_args = apply_filters( 'get_page_of_comment_query_args', $comment_args );
 
-			$comment_query       = new WP_Comment_Query();
+			$comment_query       = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
 			$older_comment_count = $comment_query->query( $comment_args );
 
 			// No older comments? Then it's page #1.

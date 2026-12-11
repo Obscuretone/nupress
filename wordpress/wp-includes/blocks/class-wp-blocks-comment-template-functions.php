@@ -92,7 +92,9 @@ class WP_Blocks_Comment_Template_Functions {
 		}
 
 		$comment_query = new WP_Comment_Query(
-			WP_Blocks_Functions::build_comment_query_vars_from_block( $block )
+			WP_Blocks_Functions::build_comment_query_vars_from_block( $block ),
+			'_wp_current_database',
+			'_wp_current_query_parameters'
 		);
 
 		// Get an array of comments for the current post.

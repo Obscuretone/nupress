@@ -14,7 +14,7 @@ class WP_Blocks_Comments_Pagination_Next_Functions {
 		}
 
 		$comment_vars     = WP_Blocks_Functions::build_comment_query_vars_from_block( $block );
-		$max_page         = ( new WP_Comment_Query( $comment_vars ) )->max_num_pages;
+		$max_page         = ( new WP_Comment_Query( $comment_vars, '_wp_current_database', '_wp_current_query_parameters' ) )->max_num_pages;
 		$default_label    = __( 'Newer Comments' );
 		$label            = ! empty( $attributes['label'] ) ? $attributes['label'] : $default_label;
 		$pagination_arrow = WP_Blocks_Functions::get_comments_pagination_arrow( $block, 'next' );

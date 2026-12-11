@@ -15,7 +15,7 @@ class WP_Blocks_Comments_Pagination_Numbers_Functions {
 
 		$comment_vars = WP_Blocks_Functions::build_comment_query_vars_from_block( $block );
 
-		$total   = ( new WP_Comment_Query( $comment_vars ) )->max_num_pages;
+		$total   = ( new WP_Comment_Query( $comment_vars, '_wp_current_database', '_wp_current_query_parameters' ) )->max_num_pages;
 		$current = ! empty( $comment_vars['paged'] ) ? $comment_vars['paged'] : null;
 
 		// Render links.
