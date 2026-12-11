@@ -56,7 +56,8 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
 		$this->list_table_state = $list_table_state;
 
-		global $status, $page;
+		$status =& $this->list_table_state()->value( 'status' );
+		$page =& $this->list_table_state()->value( 'page' );
 
 		parent::__construct(
 			array(
@@ -66,7 +67,7 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 			$list_table_state
 		);
 
-		$status = $_REQUEST['theme_status'] ?? 'all';
+		$status = $this->list_table_state()->request->data( 'parameters' )['theme_status'] ?? 'all';
 		if ( ! in_array( $status, array( 'all', 'enabled', 'disabled', 'upgrade', 'search', 'broken', 'auto-update-enabled', 'auto-update-disabled' ), true ) ) {
 			$status = 'all';
 		}
@@ -76,7 +77,7 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 		$this->is_site_themes = 'site-themes-network' === $this->screen->id;
 
 		if ( $this->is_site_themes ) {
-			$this->site_id = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : 0;
+			$this->site_id = isset( $this->list_table_state()->request->data( 'parameters' )['id'] ) ? (int) $this->list_table_state()->request->data( 'parameters' )['id'] : 0;
 		}
 
 		$this->show_autoupdates = WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) &&
@@ -119,11 +120,16 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 * @global string             $s       The search string.
 	 */
 	public function prepare_items() {
-		global $status, $totals, $page, $orderby, $order, $s;
+		$status =& $this->list_table_state()->value( 'status' );
+		$totals =& $this->list_table_state()->value( 'totals' );
+		$page =& $this->list_table_state()->value( 'page' );
+		$orderby =& $this->list_table_state()->value( 'orderby' );
+		$order =& $this->list_table_state()->value( 'order' );
+		$s =& $this->list_table_state()->value( 's' );
 
-		$orderby = ! empty( $_REQUEST['orderby'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['orderby'] ) : '';
-		$order   = ! empty( $_REQUEST['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['order'] ) : '';
-		$s       = ! empty( $_REQUEST['s'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['s'] ) : '';
+		$orderby = ! empty( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) : '';
+		$order   = ! empty( $this->list_table_state()->request->data( 'parameters' )['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['order'] ) : '';
+		$s       = ! empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['s'] ) : '';
 
 		$themes = array(
 			/**
@@ -291,7 +297,7 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	public function _search_callback( $theme ) {
 		static $term = null;
 		if ( is_null( $term ) ) {
-			$term = WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] );
+			$term = WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['s'] );
 		}
 
 		foreach ( array( 'Name', 'Description', 'Author', 'Author', 'AuthorURI' ) as $field ) {
@@ -324,7 +330,8 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 * @return int 0 if equal, -1 if the first is less than the second, 1 if more.
 	 */
 	public function _order_callback( $theme_a, $theme_b ) {
-		global $orderby, $order;
+		$orderby =& $this->list_table_state()->value( 'orderby' );
+		$order =& $this->list_table_state()->value( 'order' );
 
 		$a = $theme_a[ $orderby ];
 		$b = $theme_b[ $orderby ];
@@ -395,7 +402,8 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 * @return array<string, string> The list of views.
 	 */
 	protected function get_views() {
-		global $totals, $status;
+		$totals =& $this->list_table_state()->value( 'totals' );
+		$status =& $this->list_table_state()->value( 'status' );
 
 		$status_links = array();
 		foreach ( $totals as $type => $count ) {
@@ -493,7 +501,7 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 * @return array<string, string> The list of bulk actions.
 	 */
 	protected function get_bulk_actions() {
-		global $status;
+		$status =& $this->list_table_state()->value( 'status' );
 
 		$actions = array();
 		if ( 'enabled' !== $status ) {
@@ -576,7 +584,9 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 * @param WP_Theme $theme The current WP_Theme object.
 	 */
 	public function column_name( $theme ) {
-		global $status, $page, $s;
+		$status =& $this->list_table_state()->value( 'status' );
+		$page =& $this->list_table_state()->value( 'page' );
+		$s =& $this->list_table_state()->value( 's' );
 
 		$context = $status;
 
@@ -732,7 +742,8 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 * @param WP_Theme $theme The current WP_Theme object.
 	 */
 	public function column_description( $theme ) {
-		global $status, $totals;
+		$status =& $this->list_table_state()->value( 'status' );
+		$totals =& $this->list_table_state()->value( 'totals' );
 
 		if ( $theme->errors() ) {
 			$pre = 'broken' === $status ? '<strong class="error-message">' . __( 'Broken Theme:' ) . '</strong> ' : '';
@@ -820,7 +831,8 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 * @param WP_Theme $theme The current WP_Theme object.
 	 */
 	public function column_autoupdates( $theme ) {
-		global $status, $page;
+		$status =& $this->list_table_state()->value( 'status' );
+		$page =& $this->list_table_state()->value( 'page' );
 
 		static $auto_updates, $available_updates;
 
@@ -1028,7 +1040,8 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 * @param WP_Theme $theme The current WP_Theme object.
 	 */
 	public function single_row( $theme ) {
-		global $status, $totals;
+		$status =& $this->list_table_state()->value( 'status' );
+		$totals =& $this->list_table_state()->value( 'totals' );
 
 		if ( $this->is_site_themes ) {
 			$allowed = $theme->is_allowed( 'site', $this->site_id );
