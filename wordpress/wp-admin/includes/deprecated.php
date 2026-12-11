@@ -265,6 +265,13 @@ if ( ! class_exists( 'WP_User_Search', false ) ) :
  * @deprecated 3.1.0 Use WP_User_Query
  */
 class WP_User_Search {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wpdb' ) );
+	}
+
 
 	/**
 	 * {@internal Missing Description}}
@@ -420,7 +427,9 @@ class WP_User_Search {
 	 * @param string $role Role name.
 	 * @return WP_User_Search
 	 */
-	function __construct( $search_term = '', $page = '', $role = '' ) {
+	function __construct( $search_term = '', $page = '', $role = '', ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		WP_Functions_Functions::_deprecated_class( 'WP_User_Search', '3.1.0', 'WP_User_Query' );
 
 		$this->search_term = WP_Formatting_Functions::wp_unslash( $search_term );
@@ -457,7 +466,7 @@ class WP_User_Search {
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	public function prepare_query() {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 		$this->first_user = ($this->page - 1) * $this->users_per_page;
 
 		$this->query_limit = $wpdb->prepare(" LIMIT %d, %d", $this->first_user, $this->users_per_page);
@@ -497,7 +506,7 @@ class WP_User_Search {
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	public function query() {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$this->results = $wpdb->get_col("SELECT DISTINCT($wpdb->users.ID)" . $this->query_from . $this->query_where . $this->query_orderby . $this->query_limit);
 
