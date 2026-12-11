@@ -1,0 +1,2386 @@
+<?php
+/**
+ * Implements functions declared in theme.php.
+ *
+ * @package WordPress
+ */
+
+class WP_Theme_Functions {
+	/** @see wp_get_themes() */
+	public static function wp_get_themes( $args = array() ) {
+		global $wp_theme_directories;
+
+		$defaults = array(
+			'errors'  => false,
+			'allowed' => null,
+			'blog_id' => 0,
+		);
+		$args     = wp_parse_args( $args, $defaults );
+
+		$theme_directories = search_theme_directories();
+
+		if ( is_array( $wp_theme_directories ) && count( $wp_theme_directories ) > 1 ) {
+			/*
+			 * Make sure the active theme wins out, in case search_theme_directories() picks the wrong
+			 * one in the case of a conflict. (Normally, last registered theme root wins.)
+			 */
+			$current_theme = get_stylesheet();
+			if ( isset( $theme_directories[ $current_theme ] ) ) {
+				$root_of_current_theme = get_raw_theme_root( $current_theme );
+				if ( ! in_array( $root_of_current_theme, $wp_theme_directories, true ) ) {
+					$root_of_current_theme = WP_CONTENT_DIR . $root_of_current_theme;
+				}
+				$theme_directories[ $current_theme ]['theme_root'] = $root_of_current_theme;
+			}
+		}
+
+		if ( empty( $theme_directories ) ) {
+			return array();
+		}
+
+		if ( is_multisite() && null !== $args['allowed'] ) {
+			$allowed = $args['allowed'];
+			if ( 'network' === $allowed ) {
+				$theme_directories = array_intersect_key( $theme_directories, WP_Theme::get_allowed_on_network() );
+			} elseif ( 'site' === $allowed ) {
+				$theme_directories = array_intersect_key( $theme_directories, WP_Theme::get_allowed_on_site( $args['blog_id'] ) );
+			} elseif ( $allowed ) {
+				$theme_directories = array_intersect_key( $theme_directories, WP_Theme::get_allowed( $args['blog_id'] ) );
+			} else {
+				$theme_directories = array_diff_key( $theme_directories, WP_Theme::get_allowed( $args['blog_id'] ) );
+			}
+		}
+
+		$themes         = array();
+		static $_themes = array();
+
+		foreach ( $theme_directories as $theme => $theme_root ) {
+			if ( isset( $_themes[ $theme_root['theme_root'] . '/' . $theme ] ) ) {
+				$themes[ $theme ] = $_themes[ $theme_root['theme_root'] . '/' . $theme ];
+			} else {
+				$themes[ $theme ] = new WP_Theme( $theme, $theme_root['theme_root'] );
+
+				$_themes[ $theme_root['theme_root'] . '/' . $theme ] = $themes[ $theme ];
+			}
+		}
+
+		if ( null !== $args['errors'] ) {
+			foreach ( $themes as $theme => $wp_theme ) {
+				if ( (bool) $wp_theme->errors() !== $args['errors'] ) {
+					unset( $themes[ $theme ] );
+				}
+			}
+		}
+
+		return $themes;
+	}
+
+	/** @see wp_get_theme() */
+	public static function wp_get_theme( $stylesheet = '', $theme_root = '' ) {
+		global $wp_theme_directories;
+
+		if ( empty( $stylesheet ) ) {
+			$stylesheet = get_stylesheet();
+		}
+
+		if ( empty( $theme_root ) ) {
+			$theme_root = get_raw_theme_root( $stylesheet );
+			if ( false === $theme_root ) {
+				$theme_root = WP_CONTENT_DIR . '/themes';
+			} elseif ( ! in_array( $theme_root, (array) $wp_theme_directories, true ) ) {
+				$theme_root = WP_CONTENT_DIR . $theme_root;
+			}
+		}
+
+		return new WP_Theme( $stylesheet, $theme_root );
+	}
+
+	/** @see wp_clean_themes_cache() */
+	public static function wp_clean_themes_cache( $clear_update_cache = true ) {
+		if ( $clear_update_cache ) {
+			delete_site_transient( 'update_themes' );
+		}
+		search_theme_directories( true );
+		foreach ( wp_get_themes( array( 'errors' => null ) ) as $theme ) {
+			$theme->cache_delete();
+		}
+	}
+
+	/** @see is_child_theme() */
+	public static function is_child_theme() {
+		global $wp_stylesheet_path, $wp_template_path;
+
+		return $wp_stylesheet_path !== $wp_template_path;
+	}
+
+	/** @see get_stylesheet() */
+	public static function get_stylesheet() {
+		/**
+		 * Filters the name of current stylesheet.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $stylesheet Name of the current stylesheet.
+		 */
+		return apply_filters( 'stylesheet', get_option( 'stylesheet' ) );
+	}
+
+	/** @see get_stylesheet_directory() */
+	public static function get_stylesheet_directory() {
+		$stylesheet     = get_stylesheet();
+		$theme_root     = get_theme_root( $stylesheet );
+		$stylesheet_dir = "$theme_root/$stylesheet";
+
+		/**
+		 * Filters the stylesheet directory path for the active theme.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $stylesheet_dir Absolute path to the active theme.
+		 * @param string $stylesheet     Directory name of the active theme.
+		 * @param string $theme_root     Absolute path to themes directory.
+		 */
+		return apply_filters( 'stylesheet_directory', $stylesheet_dir, $stylesheet, $theme_root );
+	}
+
+	/** @see get_stylesheet_directory_uri() */
+	public static function get_stylesheet_directory_uri() {
+		$stylesheet         = str_replace( '%2F', '/', rawurlencode( get_stylesheet() ) );
+		$theme_root_uri     = get_theme_root_uri( $stylesheet );
+		$stylesheet_dir_uri = "$theme_root_uri/$stylesheet";
+
+		/**
+		 * Filters the stylesheet directory URI.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $stylesheet_dir_uri Stylesheet directory URI.
+		 * @param string $stylesheet         Name of the activated theme's directory.
+		 * @param string $theme_root_uri     Themes root URI.
+		 */
+		return apply_filters( 'stylesheet_directory_uri', $stylesheet_dir_uri, $stylesheet, $theme_root_uri );
+	}
+
+	/** @see get_stylesheet_uri() */
+	public static function get_stylesheet_uri() {
+		$stylesheet_dir_uri = get_stylesheet_directory_uri();
+		$stylesheet_uri     = $stylesheet_dir_uri . '/style.css';
+		/**
+		 * Filters the URI of the active theme stylesheet.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $stylesheet_uri     Stylesheet URI for the active theme/child theme.
+		 * @param string $stylesheet_dir_uri Stylesheet directory URI for the active theme/child theme.
+		 */
+		return apply_filters( 'stylesheet_uri', $stylesheet_uri, $stylesheet_dir_uri );
+	}
+
+	/** @see get_locale_stylesheet_uri() */
+	public static function get_locale_stylesheet_uri() {
+		global $wp_locale;
+		$stylesheet_dir_uri = get_stylesheet_directory_uri();
+		$dir                = get_stylesheet_directory();
+		$locale             = get_locale();
+		if ( file_exists( "$dir/$locale.css" ) ) {
+			$stylesheet_uri = "$stylesheet_dir_uri/$locale.css";
+		} elseif ( ! empty( $wp_locale->text_direction ) && file_exists( "$dir/{$wp_locale->text_direction}.css" ) ) {
+			$stylesheet_uri = "$stylesheet_dir_uri/{$wp_locale->text_direction}.css";
+		} else {
+			$stylesheet_uri = '';
+		}
+		/**
+		 * Filters the localized stylesheet URI.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param string $stylesheet_uri     Localized stylesheet URI.
+		 * @param string $stylesheet_dir_uri Stylesheet directory URI.
+		 */
+		return apply_filters( 'locale_stylesheet_uri', $stylesheet_uri, $stylesheet_dir_uri );
+	}
+
+	/** @see get_template() */
+	public static function get_template() {
+		/**
+		 * Filters the name of the active theme.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $template active theme's directory name.
+		 */
+		return apply_filters( 'template', get_option( 'template' ) );
+	}
+
+	/** @see get_template_directory() */
+	public static function get_template_directory() {
+		$template     = get_template();
+		$theme_root   = get_theme_root( $template );
+		$template_dir = "$theme_root/$template";
+
+		/**
+		 * Filters the active theme directory path.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $template_dir The path of the active theme directory.
+		 * @param string $template     Directory name of the active theme.
+		 * @param string $theme_root   Absolute path to the themes directory.
+		 */
+		return apply_filters( 'template_directory', $template_dir, $template, $theme_root );
+	}
+
+	/** @see get_template_directory_uri() */
+	public static function get_template_directory_uri() {
+		$template         = str_replace( '%2F', '/', rawurlencode( get_template() ) );
+		$theme_root_uri   = get_theme_root_uri( $template );
+		$template_dir_uri = "$theme_root_uri/$template";
+
+		/**
+		 * Filters the active theme directory URI.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $template_dir_uri The URI of the active theme directory.
+		 * @param string $template         Directory name of the active theme.
+		 * @param string $theme_root_uri   The themes root URI.
+		 */
+		return apply_filters( 'template_directory_uri', $template_dir_uri, $template, $theme_root_uri );
+	}
+
+	/** @see get_theme_roots() */
+	public static function get_theme_roots() {
+		global $wp_theme_directories;
+
+		if ( ! is_array( $wp_theme_directories ) || count( $wp_theme_directories ) <= 1 ) {
+			return '/themes';
+		}
+
+		$theme_roots = get_site_transient( 'theme_roots' );
+		if ( false === $theme_roots ) {
+			search_theme_directories( true ); // Regenerate the transient.
+			$theme_roots = get_site_transient( 'theme_roots' );
+		}
+		return $theme_roots;
+	}
+
+	/** @see register_theme_directory() */
+	public static function register_theme_directory( $directory ) {
+		global $wp_theme_directories;
+
+		if ( ! file_exists( $directory ) ) {
+			// Try prepending as the theme directory could be relative to the content directory.
+			$directory = WP_CONTENT_DIR . '/' . $directory;
+			// If this directory does not exist, return and do not register.
+			if ( ! file_exists( $directory ) ) {
+				return false;
+			}
+		}
+
+		if ( ! is_array( $wp_theme_directories ) ) {
+			$wp_theme_directories = array();
+		}
+
+		$untrailed = untrailingslashit( $directory );
+		if ( ! empty( $untrailed ) && ! in_array( $untrailed, $wp_theme_directories, true ) ) {
+			$wp_theme_directories[] = $untrailed;
+		}
+
+		return true;
+	}
+
+	/** @see get_theme_root() */
+	public static function get_theme_root( $stylesheet_or_template = '' ) {
+		global $wp_theme_directories;
+
+		$theme_root = '';
+
+		if ( $stylesheet_or_template ) {
+			$theme_root = get_raw_theme_root( $stylesheet_or_template );
+			if ( $theme_root ) {
+				/*
+				 * Always prepend WP_CONTENT_DIR unless the root currently registered as a theme directory.
+				 * This gives relative theme roots the benefit of the doubt when things go haywire.
+				 */
+				if ( ! in_array( $theme_root, (array) $wp_theme_directories, true ) ) {
+					$theme_root = WP_CONTENT_DIR . $theme_root;
+				}
+			}
+		}
+
+		if ( ! $theme_root ) {
+			$theme_root = WP_CONTENT_DIR . '/themes';
+		}
+
+		/**
+		 * Filters the absolute path to the themes directory.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $theme_root Absolute path to themes directory.
+		 */
+		return apply_filters( 'theme_root', $theme_root );
+	}
+
+	/** @see get_theme_root_uri() */
+	public static function get_theme_root_uri( $stylesheet_or_template = '', $theme_root = '' ) {
+		global $wp_theme_directories;
+
+		if ( $stylesheet_or_template && ! $theme_root ) {
+			$theme_root = get_raw_theme_root( $stylesheet_or_template );
+		}
+
+		if ( $stylesheet_or_template && $theme_root ) {
+			if ( in_array( $theme_root, (array) $wp_theme_directories, true ) ) {
+				// Absolute path. Make an educated guess. YMMV -- but note the filter below.
+				if ( str_starts_with( $theme_root, WP_CONTENT_DIR ) ) {
+					$theme_root_uri = content_url( str_replace( WP_CONTENT_DIR, '', $theme_root ) );
+				} elseif ( str_starts_with( $theme_root, ABSPATH ) ) {
+					$theme_root_uri = site_url( str_replace( ABSPATH, '', $theme_root ) );
+				} elseif ( str_starts_with( $theme_root, WP_PLUGIN_DIR ) || str_starts_with( $theme_root, WPMU_PLUGIN_DIR ) ) {
+					$theme_root_uri = plugins_url( basename( $theme_root ), $theme_root );
+				} else {
+					$theme_root_uri = $theme_root;
+				}
+			} else {
+				$theme_root_uri = content_url( $theme_root );
+			}
+		} else {
+			$theme_root_uri = content_url( 'themes' );
+		}
+
+		/**
+		 * Filters the URI for themes directory.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $theme_root_uri         The URI for themes directory.
+		 * @param string $siteurl                WordPress web address which is set in General Options.
+		 * @param string $stylesheet_or_template The stylesheet or template name of the theme.
+		 */
+		return apply_filters( 'theme_root_uri', $theme_root_uri, get_option( 'siteurl' ), $stylesheet_or_template );
+	}
+
+	/** @see get_raw_theme_root() */
+	public static function get_raw_theme_root( $stylesheet_or_template, $skip_cache = false ) {
+		global $wp_theme_directories;
+
+		if ( ! is_array( $wp_theme_directories ) || count( $wp_theme_directories ) <= 1 ) {
+			return '/themes';
+		}
+
+		$theme_root = false;
+
+		// If requesting the root for the active theme, consult options to avoid calling get_theme_roots().
+		if ( ! $skip_cache ) {
+			if ( get_option( 'stylesheet' ) === $stylesheet_or_template ) {
+				$theme_root = get_option( 'stylesheet_root' );
+			} elseif ( get_option( 'template' ) === $stylesheet_or_template ) {
+				$theme_root = get_option( 'template_root' );
+			}
+		}
+
+		if ( empty( $theme_root ) ) {
+			$theme_roots = get_theme_roots();
+			if ( ! empty( $theme_roots[ $stylesheet_or_template ] ) ) {
+				$theme_root = $theme_roots[ $stylesheet_or_template ];
+			}
+		}
+
+		return $theme_root;
+	}
+
+	/** @see locale_stylesheet() */
+	public static function locale_stylesheet() {
+		$stylesheet = get_locale_stylesheet_uri();
+		if ( empty( $stylesheet ) ) {
+			return;
+		}
+
+		printf(
+			'<link rel="stylesheet" href="%s" media="screen" />',
+			$stylesheet
+		);
+	}
+
+	/** @see validate_current_theme() */
+	public static function validate_current_theme() {
+		/**
+		 * Filters whether to validate the active theme.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param bool $validate Whether to validate the active theme. Default true.
+		 */
+		if ( wp_installing() || ! apply_filters( 'validate_current_theme', true ) ) {
+			return true;
+		}
+
+		if (
+			! file_exists( get_template_directory() . '/templates/index.html' )
+			&& ! file_exists( get_template_directory() . '/block-templates/index.html' ) // Deprecated path support since 5.9.0.
+			&& ! file_exists( get_template_directory() . '/index.php' )
+		) {
+			// Invalid.
+		} elseif ( ! file_exists( get_template_directory() . '/style.css' ) ) {
+			// Invalid.
+		} elseif ( is_child_theme() && ! file_exists( get_stylesheet_directory() . '/style.css' ) ) {
+			// Invalid.
+		} else {
+			// Valid.
+			return true;
+		}
+
+		$default = wp_get_theme( WP_DEFAULT_THEME );
+		if ( $default->exists() ) {
+			switch_theme( WP_DEFAULT_THEME );
+			return false;
+		}
+
+		/**
+		 * If we're in an invalid state but WP_DEFAULT_THEME doesn't exist,
+		 * switch to the latest core default theme that's installed.
+		 *
+		 * If it turns out that this latest core default theme is our current
+		 * theme, then there's nothing we can do about that, so we have to bail,
+		 * rather than going into an infinite loop. (This is why there are
+		 * checks against WP_DEFAULT_THEME above, also.) We also can't do anything
+		 * if it turns out there is no default theme installed. (That's `false`.)
+		 */
+		$default = WP_Theme::get_core_default_theme();
+		if ( false === $default || get_stylesheet() === $default->get_stylesheet() ) {
+			return true;
+		}
+
+		switch_theme( $default->get_stylesheet() );
+		return false;
+	}
+
+	/** @see validate_theme_requirements() */
+	public static function validate_theme_requirements( $stylesheet ) {
+		$theme = wp_get_theme( $stylesheet );
+
+		$requirements = array(
+			'requires'     => ! empty( $theme->get( 'RequiresWP' ) ) ? $theme->get( 'RequiresWP' ) : '',
+			'requires_php' => ! empty( $theme->get( 'RequiresPHP' ) ) ? $theme->get( 'RequiresPHP' ) : '',
+		);
+
+		$compatible_wp  = is_wp_version_compatible( $requirements['requires'] );
+		$compatible_php = is_php_version_compatible( $requirements['requires_php'] );
+
+		if ( ! $compatible_wp && ! $compatible_php ) {
+			return new WP_Error(
+				'theme_wp_php_incompatible',
+				sprintf(
+					/* translators: %s: Theme name. */
+					_x( '<strong>Error:</strong> Current WordPress and PHP versions do not meet minimum requirements for %s.', 'theme' ),
+					$theme->display( 'Name' )
+				)
+			);
+		} elseif ( ! $compatible_php ) {
+			return new WP_Error(
+				'theme_php_incompatible',
+				sprintf(
+					/* translators: %s: Theme name. */
+					_x( '<strong>Error:</strong> Current PHP version does not meet minimum requirements for %s.', 'theme' ),
+					$theme->display( 'Name' )
+				)
+			);
+		} elseif ( ! $compatible_wp ) {
+			return new WP_Error(
+				'theme_wp_incompatible',
+				sprintf(
+					/* translators: %s: Theme name. */
+					_x( '<strong>Error:</strong> Current WordPress version does not meet minimum requirements for %s.', 'theme' ),
+					$theme->display( 'Name' )
+				)
+			);
+		}
+
+		/**
+		 * Filters the theme requirement validation response.
+		 *
+		 * If a theme fails due to a Core-provided validation (incompatible WP, PHP versions), this
+		 * filter will not fire. A WP_Error response will already be returned.
+		 *
+		 * This filter is intended to add additional validation steps by site administrators.
+		 *
+		 * @since 6.9.0
+		 *
+		 * @param bool|WP_Error $met_requirements True if the theme meets requirements, WP_Error if not.
+		 * @param string        $stylesheet       Directory name for the theme.
+		 */
+		return apply_filters( 'validate_theme_requirements', true, $stylesheet );
+	}
+
+	/** @see get_theme_mods() */
+	public static function get_theme_mods() {
+		$theme_slug = get_option( 'stylesheet' );
+		$mods       = get_option( "theme_mods_$theme_slug" );
+
+		if ( false === $mods ) {
+			$theme_name = get_option( 'current_theme' );
+			if ( false === $theme_name ) {
+				$theme_name = wp_get_theme()->get( 'Name' );
+			}
+
+			$mods = get_option( "mods_$theme_name" ); // Deprecated location.
+			if ( is_admin() && false !== $mods ) {
+				update_option( "theme_mods_$theme_slug", $mods );
+				delete_option( "mods_$theme_name" );
+			}
+		}
+
+		if ( ! is_array( $mods ) ) {
+			$mods = array();
+		}
+
+		return $mods;
+	}
+
+	/** @see get_theme_mod() */
+	public static function get_theme_mod( $name, $default_value = false ) {
+		$mods = get_theme_mods();
+
+		if ( isset( $mods[ $name ] ) ) {
+			/**
+			 * Filters the theme modification, or 'theme_mod', value.
+			 *
+			 * The dynamic portion of the hook name, `$name`, refers to the key name
+			 * of the modification array. For example, 'header_textcolor', 'header_image',
+			 * and so on depending on the theme options.
+			 *
+			 * @since 2.2.0
+			 *
+			 * @param mixed $current_mod The value of the active theme modification.
+			 */
+			return apply_filters( "theme_mod_{$name}", $mods[ $name ] );
+		}
+
+		if ( is_string( $default_value ) ) {
+			// Only run the replacement if an sprintf() string format pattern was found.
+			if ( preg_match( '#(?<!%)%(?:\d+\$?)?s#', $default_value ) ) {
+				// Remove a single trailing percent sign.
+				$default_value = preg_replace( '#(?<!%)%$#', '', $default_value );
+				$default_value = sprintf( $default_value, get_template_directory_uri(), get_stylesheet_directory_uri() );
+			}
+		}
+
+		/** This filter is documented in wp-includes/theme.php */
+		return apply_filters( "theme_mod_{$name}", $default_value );
+	}
+
+	/** @see set_theme_mod() */
+	public static function set_theme_mod( $name, $value ) {
+		$mods      = get_theme_mods();
+		$old_value = $mods[ $name ] ?? false;
+
+		/**
+		 * Filters the theme modification, or 'theme_mod', value on save.
+		 *
+		 * The dynamic portion of the hook name, `$name`, refers to the key name
+		 * of the modification array. For example, 'header_textcolor', 'header_image',
+		 * and so on depending on the theme options.
+		 *
+		 * @since 3.9.0
+		 *
+		 * @param mixed $value     The new value of the theme modification.
+		 * @param mixed $old_value The current value of the theme modification.
+		 */
+		$mods[ $name ] = apply_filters( "pre_set_theme_mod_{$name}", $value, $old_value );
+
+		$theme = get_option( 'stylesheet' );
+
+		return update_option( "theme_mods_$theme", $mods );
+	}
+
+	/** @see remove_theme_mod() */
+	public static function remove_theme_mod( $name ) {
+		$mods = get_theme_mods();
+
+		if ( ! isset( $mods[ $name ] ) ) {
+			return;
+		}
+
+		unset( $mods[ $name ] );
+
+		if ( empty( $mods ) ) {
+			remove_theme_mods();
+			return;
+		}
+
+		$theme = get_option( 'stylesheet' );
+
+		update_option( "theme_mods_$theme", $mods );
+	}
+
+	/** @see remove_theme_mods() */
+	public static function remove_theme_mods() {
+		delete_option( 'theme_mods_' . get_option( 'stylesheet' ) );
+
+		// Old style.
+		$theme_name = get_option( 'current_theme' );
+		if ( false === $theme_name ) {
+			$theme_name = wp_get_theme()->get( 'Name' );
+		}
+
+		delete_option( 'mods_' . $theme_name );
+	}
+
+	/** @see get_header_textcolor() */
+	public static function get_header_textcolor() {
+		return get_theme_mod( 'header_textcolor', get_theme_support( 'custom-header', 'default-text-color' ) );
+	}
+
+	/** @see header_textcolor() */
+	public static function header_textcolor() {
+		echo get_header_textcolor();
+	}
+
+	/** @see display_header_text() */
+	public static function display_header_text() {
+		if ( ! current_theme_supports( 'custom-header', 'header-text' ) ) {
+			return false;
+		}
+
+		$text_color = get_theme_mod( 'header_textcolor', get_theme_support( 'custom-header', 'default-text-color' ) );
+		return 'blank' !== $text_color;
+	}
+
+	/** @see has_header_image() */
+	public static function has_header_image() {
+		return (bool) get_header_image();
+	}
+
+	/** @see get_header_image() */
+	public static function get_header_image() {
+		$url = get_theme_mod( 'header_image', get_theme_support( 'custom-header', 'default-image' ) );
+
+		if ( 'remove-header' === $url ) {
+			return false;
+		}
+
+		if ( is_random_header_image() ) {
+			$url = get_random_header_image();
+		}
+
+		/**
+		 * Filters the header image URL.
+		 *
+		 * @since 6.1.0
+		 *
+		 * @param string $url Header image URL.
+		 */
+		$url = apply_filters( 'get_header_image', $url );
+
+		if ( ! is_string( $url ) ) {
+			return false;
+		}
+
+		$url = trim( $url );
+		return sanitize_url( set_url_scheme( $url ) );
+	}
+
+	/** @see get_header_image_tag() */
+	public static function get_header_image_tag( $attr = array() ) {
+		$header      = get_custom_header();
+		$header->url = get_header_image();
+
+		if ( ! $header->url ) {
+			return '';
+		}
+
+		$width  = absint( $header->width );
+		$height = absint( $header->height );
+		$alt    = '';
+
+		// Use alternative text assigned to the image, if available. Otherwise, leave it empty.
+		if ( ! empty( $header->attachment_id ) ) {
+			$image_alt = get_post_meta( $header->attachment_id, '_wp_attachment_image_alt', true );
+
+			if ( is_string( $image_alt ) ) {
+				$alt = $image_alt;
+			}
+		}
+
+		$attr = wp_parse_args(
+			$attr,
+			array(
+				'src'    => $header->url,
+				'width'  => $width,
+				'height' => $height,
+				'alt'    => $alt,
+			)
+		);
+
+		// Generate 'srcset' and 'sizes' if not already present.
+		if ( empty( $attr['srcset'] ) && ! empty( $header->attachment_id ) ) {
+			$image_meta = get_post_meta( $header->attachment_id, '_wp_attachment_metadata', true );
+			$size_array = array( $width, $height );
+
+			if ( is_array( $image_meta ) ) {
+				$srcset = wp_calculate_image_srcset( $size_array, $header->url, $image_meta, $header->attachment_id );
+
+				if ( ! empty( $attr['sizes'] ) ) {
+					$sizes = $attr['sizes'];
+				} else {
+					$sizes = wp_calculate_image_sizes( $size_array, $header->url, $image_meta, $header->attachment_id );
+				}
+
+				if ( $srcset && $sizes ) {
+					$attr['srcset'] = $srcset;
+					$attr['sizes']  = $sizes;
+				}
+			}
+		}
+
+		$attr = array_merge(
+			$attr,
+			wp_get_loading_optimization_attributes( 'img', $attr, 'get_header_image_tag' )
+		);
+
+		/*
+		 * If the default value of `lazy` for the `loading` attribute is overridden
+		 * to omit the attribute for this image, ensure it is not included.
+		 */
+		if ( isset( $attr['loading'] ) && ! $attr['loading'] ) {
+			unset( $attr['loading'] );
+		}
+
+		// If the `fetchpriority` attribute is overridden and set to false or an empty string.
+		if ( isset( $attr['fetchpriority'] ) && ! $attr['fetchpriority'] ) {
+			unset( $attr['fetchpriority'] );
+		}
+
+		// If the `decoding` attribute is overridden and set to false or an empty string.
+		if ( isset( $attr['decoding'] ) && ! $attr['decoding'] ) {
+			unset( $attr['decoding'] );
+		}
+
+		/**
+		 * Filters the list of header image attributes.
+		 *
+		 * @since 5.9.0
+		 *
+		 * @param array  $attr   Array of the attributes for the image tag.
+		 * @param object $header The custom header object returned by 'get_custom_header()'.
+		 */
+		$attr = apply_filters( 'get_header_image_tag_attributes', $attr, $header );
+
+		$attr = array_map( 'esc_attr', $attr );
+		$html = '<img';
+
+		foreach ( $attr as $name => $value ) {
+			$html .= ' ' . $name . '="' . $value . '"';
+		}
+
+		$html .= ' />';
+
+		/**
+		 * Filters the markup of header images.
+		 *
+		 * @since 4.4.0
+		 *
+		 * @param string $html   The HTML image tag markup being filtered.
+		 * @param object $header The custom header object returned by 'get_custom_header()'.
+		 * @param array  $attr   Array of the attributes for the image tag.
+		 */
+		return apply_filters( 'get_header_image_tag', $html, $header, $attr );
+	}
+
+	/** @see the_header_image_tag() */
+	public static function the_header_image_tag( $attr = array() ) {
+		echo get_header_image_tag( $attr );
+	}
+
+	/** @see _get_random_header_data() */
+	public static function _get_random_header_data() {
+		global $_wp_default_headers;
+		static $_wp_random_header = null;
+
+		if ( empty( $_wp_random_header ) ) {
+			$header_image_mod = get_theme_mod( 'header_image', '' );
+			$headers          = array();
+
+			if ( 'random-uploaded-image' === $header_image_mod ) {
+				$headers = get_uploaded_header_images();
+			} elseif ( ! empty( $_wp_default_headers ) ) {
+				if ( 'random-default-image' === $header_image_mod ) {
+					$headers = $_wp_default_headers;
+				} else {
+					if ( current_theme_supports( 'custom-header', 'random-default' ) ) {
+						$headers = $_wp_default_headers;
+					}
+				}
+			}
+
+			if ( empty( $headers ) ) {
+				return new stdClass();
+			}
+
+			$_wp_random_header = (object) $headers[ array_rand( $headers ) ];
+
+			$_wp_random_header->url = sprintf(
+				$_wp_random_header->url,
+				get_template_directory_uri(),
+				get_stylesheet_directory_uri()
+			);
+
+			$_wp_random_header->thumbnail_url = sprintf(
+				$_wp_random_header->thumbnail_url,
+				get_template_directory_uri(),
+				get_stylesheet_directory_uri()
+			);
+		}
+
+		return $_wp_random_header;
+	}
+
+	/** @see get_random_header_image() */
+	public static function get_random_header_image() {
+		$random_image = _get_random_header_data();
+
+		if ( empty( $random_image->url ) ) {
+			return '';
+		}
+
+		return $random_image->url;
+	}
+
+	/** @see is_random_header_image() */
+	public static function is_random_header_image( $type = 'any' ) {
+		$header_image_mod = get_theme_mod( 'header_image', get_theme_support( 'custom-header', 'default-image' ) );
+
+		if ( 'any' === $type ) {
+			if ( 'random-default-image' === $header_image_mod
+				|| 'random-uploaded-image' === $header_image_mod
+				|| ( empty( $header_image_mod ) && '' !== get_random_header_image() )
+			) {
+				return true;
+			}
+		} else {
+			if ( "random-$type-image" === $header_image_mod ) {
+				return true;
+			} elseif ( 'default' === $type
+				&& empty( $header_image_mod ) && '' !== get_random_header_image()
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** @see header_image() */
+	public static function header_image() {
+		$image = get_header_image();
+
+		if ( $image ) {
+			echo esc_url( $image );
+		}
+	}
+
+	/** @see get_uploaded_header_images() */
+	public static function get_uploaded_header_images() {
+		$header_images = array();
+
+		$headers = get_posts(
+			array(
+				'post_type'  => 'attachment',
+				'meta_key'   => '_wp_attachment_is_custom_header',
+				'meta_value' => get_option( 'stylesheet' ),
+				'orderby'    => 'none',
+				'nopaging'   => true,
+			)
+		);
+
+		if ( empty( $headers ) ) {
+			return array();
+		}
+
+		foreach ( (array) $headers as $header ) {
+			$url          = sanitize_url( wp_get_attachment_url( $header->ID ) );
+			$header_data  = wp_get_attachment_metadata( $header->ID );
+			$header_index = $header->ID;
+
+			$header_images[ $header_index ]                      = array();
+			$header_images[ $header_index ]['attachment_id']     = $header->ID;
+			$header_images[ $header_index ]['url']               = $url;
+			$header_images[ $header_index ]['thumbnail_url']     = $url;
+			$header_images[ $header_index ]['alt_text']          = get_post_meta( $header->ID, '_wp_attachment_image_alt', true );
+			$header_images[ $header_index ]['attachment_parent'] = $header_data['attachment_parent'] ?? '';
+
+			if ( isset( $header_data['width'] ) ) {
+				$header_images[ $header_index ]['width'] = $header_data['width'];
+			}
+			if ( isset( $header_data['height'] ) ) {
+				$header_images[ $header_index ]['height'] = $header_data['height'];
+			}
+		}
+
+		return $header_images;
+	}
+
+	/** @see get_custom_header() */
+	public static function get_custom_header() {
+		global $_wp_default_headers;
+
+		if ( is_random_header_image() ) {
+			$data = _get_random_header_data();
+		} else {
+			$data = get_theme_mod( 'header_image_data' );
+			if ( ! $data && current_theme_supports( 'custom-header', 'default-image' ) ) {
+				$directory_args        = array( get_template_directory_uri(), get_stylesheet_directory_uri() );
+				$data                  = array();
+				$data['url']           = vsprintf( get_theme_support( 'custom-header', 'default-image' ), $directory_args );
+				$data['thumbnail_url'] = $data['url'];
+				if ( ! empty( $_wp_default_headers ) ) {
+					foreach ( (array) $_wp_default_headers as $default_header ) {
+						$url = vsprintf( $default_header['url'], $directory_args );
+						if ( $data['url'] === $url ) {
+							$data                  = $default_header;
+							$data['url']           = $url;
+							$data['thumbnail_url'] = vsprintf( $data['thumbnail_url'], $directory_args );
+							break;
+						}
+					}
+				}
+			}
+		}
+
+		$default = array(
+			'url'           => '',
+			'thumbnail_url' => '',
+			'width'         => get_theme_support( 'custom-header', 'width' ),
+			'height'        => get_theme_support( 'custom-header', 'height' ),
+			'video'         => get_theme_support( 'custom-header', 'video' ),
+		);
+
+		if ( ! is_array( $data ) && ! is_object( $data ) ) {
+			$data = array();
+		}
+		$header         = (object) wp_parse_args( $data, $default );
+		$header->width  = absint( $header->width );
+		$header->height = absint( $header->height );
+		return $header;
+	}
+
+	/** @see register_default_headers() */
+	public static function register_default_headers( $headers ) {
+		global $_wp_default_headers;
+
+		$_wp_default_headers = array_merge( (array) $_wp_default_headers, (array) $headers );
+	}
+
+	/** @see unregister_default_headers() */
+	public static function unregister_default_headers( $header ) {
+		global $_wp_default_headers;
+
+		if ( is_array( $header ) ) {
+			array_map( 'unregister_default_headers', $header );
+			return null;
+		} elseif ( isset( $_wp_default_headers[ $header ] ) ) {
+			unset( $_wp_default_headers[ $header ] );
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	/** @see has_header_video() */
+	public static function has_header_video() {
+		return (bool) get_header_video_url();
+	}
+
+	/** @see get_header_video_url() */
+	public static function get_header_video_url() {
+		$id = absint( get_theme_mod( 'header_video' ) );
+
+		if ( $id ) {
+			// Get the file URL from the attachment ID.
+			$url = wp_get_attachment_url( $id );
+		} else {
+			$url = get_theme_mod( 'external_header_video' );
+		}
+
+		/**
+		 * Filters the header video URL.
+		 *
+		 * @since 4.7.3
+		 *
+		 * @param string $url Header video URL, if available.
+		 */
+		$url = apply_filters( 'get_header_video_url', $url );
+
+		if ( ! $id && ! $url ) {
+			return false;
+		}
+
+		return sanitize_url( set_url_scheme( $url ) );
+	}
+
+	/** @see the_header_video_url() */
+	public static function the_header_video_url() {
+		$video = get_header_video_url();
+
+		if ( $video ) {
+			echo esc_url( $video );
+		}
+	}
+
+	/** @see get_header_video_settings() */
+	public static function get_header_video_settings() {
+		$header     = get_custom_header();
+		$video_url  = get_header_video_url();
+		$video_type = wp_check_filetype( $video_url, wp_get_mime_types() );
+
+		$settings = array(
+			'mimeType'  => '',
+			'posterUrl' => get_header_image(),
+			'videoUrl'  => $video_url,
+			'width'     => absint( $header->width ),
+			'height'    => absint( $header->height ),
+			'minWidth'  => 900,
+			'minHeight' => 500,
+			'l10n'      => array(
+				'pause'      => __( 'Pause' ),
+				'play'       => __( 'Play' ),
+				'pauseSpeak' => __( 'Video is paused.' ),
+				'playSpeak'  => __( 'Video is playing.' ),
+			),
+		);
+
+		if ( preg_match( '#^https?://(?:www\.)?(?:youtube\.com/watch|youtu\.be/)#', $video_url ) ) {
+			$settings['mimeType'] = 'video/x-youtube';
+		} elseif ( ! empty( $video_type['type'] ) ) {
+			$settings['mimeType'] = $video_type['type'];
+		}
+
+		/**
+		 * Filters header video settings.
+		 *
+		 * @since 4.7.0
+		 *
+		 * @param array $settings An array of header video settings.
+		 */
+		return apply_filters( 'header_video_settings', $settings );
+	}
+
+	/** @see has_custom_header() */
+	public static function has_custom_header() {
+		if ( has_header_image() || ( has_header_video() && is_header_video_active() ) ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	/** @see is_header_video_active() */
+	public static function is_header_video_active() {
+		if ( ! get_theme_support( 'custom-header', 'video' ) ) {
+			return false;
+		}
+
+		$video_active_cb = get_theme_support( 'custom-header', 'video-active-callback' );
+
+		if ( empty( $video_active_cb ) || ! is_callable( $video_active_cb ) ) {
+			$show_video = true;
+		} else {
+			$show_video = call_user_func( $video_active_cb );
+		}
+
+		/**
+		 * Filters whether the custom header video is eligible to show on the current page.
+		 *
+		 * @since 4.7.0
+		 *
+		 * @param bool $show_video Whether the custom header video should be shown. Returns the value
+		 *                         of the theme setting for the `custom-header`'s `video-active-callback`.
+		 *                         If no callback is set, the default value is that of `is_front_page()`.
+		 */
+		return apply_filters( 'is_header_video_active', $show_video );
+	}
+
+	/** @see get_custom_header_markup() */
+	public static function get_custom_header_markup() {
+		if ( ! has_custom_header() && ! is_customize_preview() ) {
+			return '';
+		}
+
+		return sprintf(
+			'<div id="wp-custom-header" class="wp-custom-header">%s</div>',
+			get_header_image_tag()
+		);
+	}
+
+	/** @see the_custom_header_markup() */
+	public static function the_custom_header_markup() {
+		$custom_header = get_custom_header_markup();
+		if ( empty( $custom_header ) ) {
+			return;
+		}
+
+		echo $custom_header;
+
+		if ( is_header_video_active() && ( has_header_video() || is_customize_preview() ) ) {
+			wp_enqueue_script( 'wp-custom-header' );
+			wp_localize_script( 'wp-custom-header', '_wpCustomHeaderSettings', get_header_video_settings() );
+		}
+	}
+
+	/** @see get_background_image() */
+	public static function get_background_image() {
+		return get_theme_mod( 'background_image', get_theme_support( 'custom-background', 'default-image' ) );
+	}
+
+	/** @see background_image() */
+	public static function background_image() {
+		echo get_background_image();
+	}
+
+	/** @see get_background_color() */
+	public static function get_background_color() {
+		return get_theme_mod( 'background_color', get_theme_support( 'custom-background', 'default-color' ) );
+	}
+
+	/** @see background_color() */
+	public static function background_color() {
+		echo get_background_color();
+	}
+
+	/** @see _custom_background_cb() */
+	public static function _custom_background_cb() {
+		// $background is the saved custom image, or the default image.
+		$background = set_url_scheme( get_background_image() );
+
+		/*
+		 * $color is the saved custom color.
+		 * A default has to be specified in style.css. It will not be printed here.
+		 */
+		$color = get_background_color();
+
+		if ( get_theme_support( 'custom-background', 'default-color' ) === $color ) {
+			$color = false;
+		}
+
+		if ( ! $background && ! $color ) {
+			if ( is_customize_preview() ) {
+				echo '<style id="custom-background-css"></style>';
+			}
+			return;
+		}
+
+		$style = $color ? 'background-color: ' . maybe_hash_hex_color( $color ) . ';' : '';
+
+		if ( $background ) {
+			$image = ' background-image: url("' . sanitize_url( $background ) . '");';
+
+			// Background Position.
+			$position_x = get_theme_mod( 'background_position_x', get_theme_support( 'custom-background', 'default-position-x' ) );
+			$position_y = get_theme_mod( 'background_position_y', get_theme_support( 'custom-background', 'default-position-y' ) );
+
+			if ( ! in_array( $position_x, array( 'left', 'center', 'right' ), true ) ) {
+				$position_x = 'left';
+			}
+
+			if ( ! in_array( $position_y, array( 'top', 'center', 'bottom' ), true ) ) {
+				$position_y = 'top';
+			}
+
+			$position = " background-position: $position_x $position_y;";
+
+			// Background Size.
+			$size = get_theme_mod( 'background_size', get_theme_support( 'custom-background', 'default-size' ) );
+
+			if ( ! in_array( $size, array( 'auto', 'contain', 'cover' ), true ) ) {
+				$size = 'auto';
+			}
+
+			$size = " background-size: $size;";
+
+			// Background Repeat.
+			$repeat = get_theme_mod( 'background_repeat', get_theme_support( 'custom-background', 'default-repeat' ) );
+
+			if ( ! in_array( $repeat, array( 'repeat-x', 'repeat-y', 'repeat', 'no-repeat' ), true ) ) {
+				$repeat = 'repeat';
+			}
+
+			$repeat = " background-repeat: $repeat;";
+
+			// Background Scroll.
+			$attachment = get_theme_mod( 'background_attachment', get_theme_support( 'custom-background', 'default-attachment' ) );
+
+			if ( 'fixed' !== $attachment ) {
+				$attachment = 'scroll';
+			}
+
+			$attachment = " background-attachment: $attachment;";
+
+			$style .= $image . $position . $size . $repeat . $attachment;
+		}
+
+		$processor = new WP_HTML_Tag_Processor( '<style id="custom-background-css"></style>' );
+		$processor->next_tag();
+
+		$style_tag_content = 'body.custom-background { ' . trim( $style ) . ' }';
+		$processor->set_modifiable_text( "\n{$style_tag_content}\n" );
+		echo "{$processor->get_updated_html()}\n";
+	}
+
+	/** @see wp_custom_css_cb() */
+	public static function wp_custom_css_cb() {
+		$styles = wp_get_custom_css();
+		if ( ! $styles && ! is_customize_preview() ) {
+			return;
+		}
+
+		$processor = new WP_HTML_Tag_Processor( '<style></style>' );
+		$processor->next_tag();
+		$processor->set_attribute( 'id', 'wp-custom-css' );
+		$processor->set_modifiable_text( "\n{$styles}\n" );
+		echo "{$processor->get_updated_html()}\n";
+	}
+
+	/** @see wp_get_custom_css_post() */
+	public static function wp_get_custom_css_post( $stylesheet = '' ) {
+		if ( empty( $stylesheet ) ) {
+			$stylesheet = get_stylesheet();
+		}
+
+		$custom_css_query_vars = array(
+			'post_type'              => 'custom_css',
+			'post_status'            => get_post_stati(),
+			'name'                   => sanitize_title( $stylesheet ),
+			'posts_per_page'         => 1,
+			'no_found_rows'          => true,
+			'cache_results'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'lazy_load_term_meta'    => false,
+		);
+
+		$post = null;
+		if ( get_stylesheet() === $stylesheet ) {
+			$post_id = get_theme_mod( 'custom_css_post_id' );
+
+			if ( $post_id > 0 && get_post( $post_id ) ) {
+				$post = get_post( $post_id );
+			}
+
+			// `-1` indicates no post exists; no query necessary.
+			if ( ! $post && -1 !== $post_id ) {
+				$query = new WP_Query( $custom_css_query_vars );
+				$post  = $query->post;
+				/*
+				 * Cache the lookup. See wp_update_custom_css_post().
+				 * @todo This should get cleared if a custom_css post is added/removed.
+				 */
+				set_theme_mod( 'custom_css_post_id', $post ? $post->ID : -1 );
+			}
+		} else {
+			$query = new WP_Query( $custom_css_query_vars );
+			$post  = $query->post;
+		}
+
+		return $post;
+	}
+
+	/** @see wp_get_custom_css() */
+	public static function wp_get_custom_css( $stylesheet = '' ) {
+		$css = '';
+
+		if ( empty( $stylesheet ) ) {
+			$stylesheet = get_stylesheet();
+		}
+
+		$post = wp_get_custom_css_post( $stylesheet );
+		if ( $post ) {
+			$css = $post->post_content;
+		}
+
+		/**
+		 * Filters the custom CSS output into the head element.
+		 *
+		 * @since 4.7.0
+		 *
+		 * @param string $css        CSS pulled in from the Custom CSS post type.
+		 * @param string $stylesheet The theme stylesheet name.
+		 */
+		$css = apply_filters( 'wp_get_custom_css', $css, $stylesheet );
+
+		return $css;
+	}
+
+	/** @see wp_update_custom_css_post() */
+	public static function wp_update_custom_css_post( $css, $args = array() ) {
+		$args = wp_parse_args(
+			$args,
+			array(
+				'preprocessed' => '',
+				'stylesheet'   => get_stylesheet(),
+			)
+		);
+
+		$data = array(
+			'css'          => $css,
+			'preprocessed' => $args['preprocessed'],
+		);
+
+		/**
+		 * Filters the `css` (`post_content`) and `preprocessed` (`post_content_filtered`) args
+		 * for a `custom_css` post being updated.
+		 *
+		 * This filter can be used by plugin that offer CSS pre-processors, to store the original
+		 * pre-processed CSS in `post_content_filtered` and then store processed CSS in `post_content`.
+		 * When used in this way, the `post_content_filtered` should be supplied as the setting value
+		 * instead of `post_content` via a the `customize_value_custom_css` filter, for example:
+		 *
+		 * <code>
+		 * add_filter( 'customize_value_custom_css', function( $value, $setting ) {
+		 *     $post = wp_get_custom_css_post( $setting->stylesheet );
+		 *     if ( $post && ! empty( $post->post_content_filtered ) ) {
+		 *         $css = $post->post_content_filtered;
+		 *     }
+		 *     return $css;
+		 * }, 10, 2 );
+		 * </code>
+		 *
+		 * @since 4.7.0
+		 * @param array $data {
+		 *     Custom CSS data.
+		 *
+		 *     @type string $css          CSS stored in `post_content`.
+		 *     @type string $preprocessed Pre-processed CSS stored in `post_content_filtered`.
+		 *                                Normally empty string.
+		 * }
+		 * @param array $args {
+		 *     The args passed into `wp_update_custom_css_post()` merged with defaults.
+		 *
+		 *     @type string $css          The original CSS passed in to be updated.
+		 *     @type string $preprocessed The original preprocessed CSS passed in to be updated.
+		 *     @type string $stylesheet   The stylesheet (theme) being updated.
+		 * }
+		 */
+		$data = apply_filters( 'update_custom_css_data', $data, array_merge( $args, compact( 'css' ) ) );
+
+		$post_data = array(
+			'post_title'            => $args['stylesheet'],
+			'post_name'             => sanitize_title( $args['stylesheet'] ),
+			'post_type'             => 'custom_css',
+			'post_status'           => 'publish',
+			'post_content'          => $data['css'],
+			'post_content_filtered' => $data['preprocessed'],
+		);
+
+		// Update post if it already exists, otherwise create a new one.
+		$post = wp_get_custom_css_post( $args['stylesheet'] );
+		if ( $post ) {
+			$post_data['ID'] = $post->ID;
+			$r               = wp_update_post( wp_slash( $post_data ), true );
+		} else {
+			$r = wp_insert_post( wp_slash( $post_data ), true );
+
+			if ( ! is_wp_error( $r ) ) {
+				if ( get_stylesheet() === $args['stylesheet'] ) {
+					set_theme_mod( 'custom_css_post_id', $r );
+				}
+
+				// Trigger creation of a revision. This should be removed once #30854 is resolved.
+				$revisions = wp_get_latest_revision_id_and_total_count( $r );
+				if ( ! is_wp_error( $revisions ) && 0 === $revisions['count'] ) {
+					wp_save_post_revision( $r );
+				}
+			}
+		}
+
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		return get_post( $r );
+	}
+
+	/** @see add_editor_style() */
+	public static function add_editor_style( $stylesheet = 'editor-style.css' ) {
+		global $editor_styles;
+
+		add_theme_support( 'editor-style' );
+
+		$editor_styles = (array) $editor_styles;
+		$stylesheet    = (array) $stylesheet;
+
+		if ( is_rtl() ) {
+			$rtl_stylesheet = str_replace( '.css', '-rtl.css', $stylesheet[0] );
+			$stylesheet[]   = $rtl_stylesheet;
+		}
+
+		$editor_styles = array_merge( $editor_styles, $stylesheet );
+	}
+
+	/** @see remove_editor_styles() */
+	public static function remove_editor_styles() {
+		if ( ! current_theme_supports( 'editor-style' ) ) {
+			return false;
+		}
+		_remove_theme_support( 'editor-style' );
+		if ( is_admin() ) {
+			$GLOBALS['editor_styles'] = array();
+		}
+		return true;
+	}
+
+	/** @see get_editor_stylesheets() */
+	public static function get_editor_stylesheets() {
+		$stylesheets = array();
+		// Load editor_style.css if the active theme supports it.
+		if ( ! empty( $GLOBALS['editor_styles'] ) && is_array( $GLOBALS['editor_styles'] ) ) {
+			$editor_styles = $GLOBALS['editor_styles'];
+
+			$editor_styles = array_unique( array_filter( $editor_styles ) );
+			$style_uri     = get_stylesheet_directory_uri();
+			$style_dir     = get_stylesheet_directory();
+
+			// Support externally referenced styles (like, say, fonts).
+			foreach ( $editor_styles as $key => $file ) {
+				if ( preg_match( '~^(https?:)?//~', $file ) ) {
+					$stylesheets[] = sanitize_url( $file );
+					unset( $editor_styles[ $key ] );
+				}
+			}
+
+			// Look in a parent theme first, that way child theme CSS overrides.
+			if ( is_child_theme() ) {
+				$template_uri = get_template_directory_uri();
+				$template_dir = get_template_directory();
+
+				foreach ( $editor_styles as $key => $file ) {
+					if ( $file && file_exists( "$template_dir/$file" ) ) {
+						$stylesheets[] = "$template_uri/$file";
+					}
+				}
+			}
+
+			foreach ( $editor_styles as $file ) {
+				if ( $file && file_exists( "$style_dir/$file" ) ) {
+					$stylesheets[] = "$style_uri/$file";
+				}
+			}
+		}
+
+		/**
+		 * Filters the array of URLs of stylesheets applied to the editor.
+		 *
+		 * @since 4.3.0
+		 *
+		 * @param string[] $stylesheets Array of URLs of stylesheets to be applied to the editor.
+		 */
+		return apply_filters( 'editor_stylesheets', $stylesheets );
+	}
+
+	/** @see get_theme_starter_content() */
+	public static function get_theme_starter_content() {
+		$theme_support = get_theme_support( 'starter-content' );
+		if ( is_array( $theme_support ) && ! empty( $theme_support[0] ) && is_array( $theme_support[0] ) ) {
+			$config = $theme_support[0];
+		} else {
+			$config = array();
+		}
+
+		$core_content = array(
+			'widgets'   => array(
+				'text_business_info' => array(
+					'text',
+					array(
+						'title'  => _x( 'Find Us', 'Theme starter content' ),
+						'text'   => implode(
+							'',
+							array(
+								'<strong>' . _x( 'Address', 'Theme starter content' ) . "</strong>\n",
+								_x( '123 Main Street', 'Theme starter content' ) . "\n",
+								_x( 'New York, NY 10001', 'Theme starter content' ) . "\n\n",
+								'<strong>' . _x( 'Hours', 'Theme starter content' ) . "</strong>\n",
+								_x( 'Monday&ndash;Friday: 9:00AM&ndash;5:00PM', 'Theme starter content' ) . "\n",
+								_x( 'Saturday &amp; Sunday: 11:00AM&ndash;3:00PM', 'Theme starter content' ),
+							)
+						),
+						'filter' => true,
+						'visual' => true,
+					),
+				),
+				'text_about'         => array(
+					'text',
+					array(
+						'title'  => _x( 'About This Site', 'Theme starter content' ),
+						'text'   => _x( 'This may be a good place to introduce yourself and your site or include some credits.', 'Theme starter content' ),
+						'filter' => true,
+						'visual' => true,
+					),
+				),
+				'archives'           => array(
+					'archives',
+					array(
+						'title' => _x( 'Archives', 'Theme starter content' ),
+					),
+				),
+				'calendar'           => array(
+					'calendar',
+					array(
+						'title' => _x( 'Calendar', 'Theme starter content' ),
+					),
+				),
+				'categories'         => array(
+					'categories',
+					array(
+						'title' => _x( 'Categories', 'Theme starter content' ),
+					),
+				),
+				'meta'               => array(
+					'meta',
+					array(
+						'title' => _x( 'Meta', 'Theme starter content' ),
+					),
+				),
+				'recent-comments'    => array(
+					'recent-comments',
+					array(
+						'title' => _x( 'Recent Comments', 'Theme starter content' ),
+					),
+				),
+				'recent-posts'       => array(
+					'recent-posts',
+					array(
+						'title' => _x( 'Recent Posts', 'Theme starter content' ),
+					),
+				),
+				'search'             => array(
+					'search',
+					array(
+						'title' => _x( 'Search', 'Theme starter content' ),
+					),
+				),
+			),
+			'nav_menus' => array(
+				'link_home'       => array(
+					'type'  => 'custom',
+					'title' => _x( 'Home', 'Theme starter content' ),
+					'url'   => home_url( '/' ),
+				),
+				'page_home'       => array( // Deprecated in favor of 'link_home'.
+					'type'      => 'post_type',
+					'object'    => 'page',
+					'object_id' => '{{home}}',
+				),
+				'page_about'      => array(
+					'type'      => 'post_type',
+					'object'    => 'page',
+					'object_id' => '{{about}}',
+				),
+				'page_blog'       => array(
+					'type'      => 'post_type',
+					'object'    => 'page',
+					'object_id' => '{{blog}}',
+				),
+				'page_news'       => array(
+					'type'      => 'post_type',
+					'object'    => 'page',
+					'object_id' => '{{news}}',
+				),
+				'page_contact'    => array(
+					'type'      => 'post_type',
+					'object'    => 'page',
+					'object_id' => '{{contact}}',
+				),
+
+				'link_email'      => array(
+					'title' => _x( 'Email', 'Theme starter content' ),
+					'url'   => 'mailto:wordpress@example.com',
+				),
+				'link_facebook'   => array(
+					'title' => _x( 'Facebook', 'Theme starter content' ),
+					'url'   => 'https://www.facebook.com/wordpress',
+				),
+				'link_foursquare' => array(
+					'title' => _x( 'Foursquare', 'Theme starter content' ),
+					'url'   => 'https://foursquare.com/',
+				),
+				'link_github'     => array(
+					'title' => _x( 'GitHub', 'Theme starter content' ),
+					'url'   => 'https://github.com/wordpress/',
+				),
+				'link_instagram'  => array(
+					'title' => _x( 'Instagram', 'Theme starter content' ),
+					'url'   => 'https://www.instagram.com/explore/tags/wordcamp/',
+				),
+				'link_linkedin'   => array(
+					'title' => _x( 'LinkedIn', 'Theme starter content' ),
+					'url'   => 'https://www.linkedin.com/company/1089783',
+				),
+				'link_pinterest'  => array(
+					'title' => _x( 'Pinterest', 'Theme starter content' ),
+					'url'   => 'https://www.pinterest.com/',
+				),
+				'link_twitter'    => array(
+					'title' => _x( 'Twitter', 'Theme starter content' ),
+					'url'   => 'https://twitter.com/wordpress',
+				),
+				'link_yelp'       => array(
+					'title' => _x( 'Yelp', 'Theme starter content' ),
+					'url'   => 'https://www.yelp.com',
+				),
+				'link_youtube'    => array(
+					'title' => _x( 'YouTube', 'Theme starter content' ),
+					'url'   => 'https://www.youtube.com/channel/UCdof4Ju7amm1chz1gi1T2ZA',
+				),
+			),
+			'posts'     => array(
+				'home'             => array(
+					'post_type'    => 'page',
+					'post_title'   => _x( 'Home', 'Theme starter content' ),
+					'post_content' => sprintf(
+						"<!-- wp:paragraph -->\n<p>%s</p>\n<!-- /wp:paragraph -->",
+						_x( 'Welcome to your site! This is your homepage, which is what most visitors will see when they come to your site for the first time.', 'Theme starter content' )
+					),
+				),
+				'about'            => array(
+					'post_type'    => 'page',
+					'post_title'   => _x( 'About', 'Theme starter content' ),
+					'post_content' => sprintf(
+						"<!-- wp:paragraph -->\n<p>%s</p>\n<!-- /wp:paragraph -->",
+						_x( 'You might be an artist who would like to introduce yourself and your work here or maybe you are a business with a mission to describe.', 'Theme starter content' )
+					),
+				),
+				'contact'          => array(
+					'post_type'    => 'page',
+					'post_title'   => _x( 'Contact', 'Theme starter content' ),
+					'post_content' => sprintf(
+						"<!-- wp:paragraph -->\n<p>%s</p>\n<!-- /wp:paragraph -->",
+						_x( 'This is a page with some basic contact information, such as an address and phone number. You might also try a plugin to add a contact form.', 'Theme starter content' )
+					),
+				),
+				'blog'             => array(
+					'post_type'  => 'page',
+					'post_title' => _x( 'Blog', 'Theme starter content' ),
+				),
+				'news'             => array(
+					'post_type'  => 'page',
+					'post_title' => _x( 'News', 'Theme starter content' ),
+				),
+
+				'homepage-section' => array(
+					'post_type'    => 'page',
+					'post_title'   => _x( 'A homepage section', 'Theme starter content' ),
+					'post_content' => sprintf(
+						"<!-- wp:paragraph -->\n<p>%s</p>\n<!-- /wp:paragraph -->",
+						_x( 'This is an example of a homepage section. Homepage sections can be any page other than the homepage itself, including the page that shows your latest blog posts.', 'Theme starter content' )
+					),
+				),
+			),
+		);
+
+		$content = array();
+
+		foreach ( $config as $type => $args ) {
+			switch ( $type ) {
+				// Use options and theme_mods as-is.
+				case 'options':
+				case 'theme_mods':
+					$content[ $type ] = $config[ $type ];
+					break;
+
+				// Widgets are grouped into sidebars.
+				case 'widgets':
+					foreach ( $config[ $type ] as $sidebar_id => $widgets ) {
+						foreach ( $widgets as $id => $widget ) {
+							if ( is_array( $widget ) ) {
+
+								// Item extends core content.
+								if ( ! empty( $core_content[ $type ][ $id ] ) ) {
+									$widget = array(
+										$core_content[ $type ][ $id ][0],
+										array_merge( $core_content[ $type ][ $id ][1], $widget ),
+									);
+								}
+
+								$content[ $type ][ $sidebar_id ][] = $widget;
+							} elseif ( is_string( $widget )
+								&& ! empty( $core_content[ $type ] )
+								&& ! empty( $core_content[ $type ][ $widget ] )
+							) {
+								$content[ $type ][ $sidebar_id ][] = $core_content[ $type ][ $widget ];
+							}
+						}
+					}
+					break;
+
+				// And nav menu items are grouped into nav menus.
+				case 'nav_menus':
+					foreach ( $config[ $type ] as $nav_menu_location => $nav_menu ) {
+
+						// Ensure nav menus get a name.
+						if ( empty( $nav_menu['name'] ) ) {
+							$nav_menu['name'] = $nav_menu_location;
+						}
+
+						$content[ $type ][ $nav_menu_location ]['name'] = $nav_menu['name'];
+
+						foreach ( $nav_menu['items'] as $id => $nav_menu_item ) {
+							if ( is_array( $nav_menu_item ) ) {
+
+								// Item extends core content.
+								if ( ! empty( $core_content[ $type ][ $id ] ) ) {
+									$nav_menu_item = array_merge( $core_content[ $type ][ $id ], $nav_menu_item );
+								}
+
+								$content[ $type ][ $nav_menu_location ]['items'][] = $nav_menu_item;
+							} elseif ( is_string( $nav_menu_item )
+								&& ! empty( $core_content[ $type ] )
+								&& ! empty( $core_content[ $type ][ $nav_menu_item ] )
+							) {
+								$content[ $type ][ $nav_menu_location ]['items'][] = $core_content[ $type ][ $nav_menu_item ];
+							}
+						}
+					}
+					break;
+
+				// Attachments are posts but have special treatment.
+				case 'attachments':
+					foreach ( $config[ $type ] as $id => $item ) {
+						if ( ! empty( $item['file'] ) ) {
+							$content[ $type ][ $id ] = $item;
+						}
+					}
+					break;
+
+				/*
+				 * All that's left now are posts (besides attachments).
+				 * Not a default case for the sake of clarity and future work.
+				 */
+				case 'posts':
+					foreach ( $config[ $type ] as $id => $item ) {
+						if ( is_array( $item ) ) {
+
+							// Item extends core content.
+							if ( ! empty( $core_content[ $type ][ $id ] ) ) {
+								$item = array_merge( $core_content[ $type ][ $id ], $item );
+							}
+
+							// Enforce a subset of fields.
+							$content[ $type ][ $id ] = wp_array_slice_assoc(
+								$item,
+								array(
+									'post_type',
+									'post_title',
+									'post_excerpt',
+									'post_name',
+									'post_content',
+									'menu_order',
+									'comment_status',
+									'thumbnail',
+									'template',
+								)
+							);
+						} elseif ( is_string( $item ) && ! empty( $core_content[ $type ][ $item ] ) ) {
+							$content[ $type ][ $item ] = $core_content[ $type ][ $item ];
+						}
+					}
+					break;
+			}
+		}
+
+		/**
+		 * Filters the expanded array of starter content.
+		 *
+		 * @since 4.7.0
+		 *
+		 * @param array $content Array of starter content.
+		 * @param array $config  Array of theme-specific starter content configuration.
+		 */
+		return apply_filters( 'get_theme_starter_content', $content, $config );
+	}
+
+	/** @see _custom_header_background_just_in_time() */
+	public static function _custom_header_background_just_in_time() {
+		global $custom_image_header, $custom_background;
+
+		if ( current_theme_supports( 'custom-header' ) ) {
+			// In case any constants were defined after an add_custom_image_header() call, re-run.
+			add_theme_support( 'custom-header', array( '__jit' => true ) );
+
+			$args = get_theme_support( 'custom-header' );
+			if ( $args[0]['wp-head-callback'] ) {
+				add_action( 'wp_head', $args[0]['wp-head-callback'] );
+			}
+
+			if ( is_admin() ) {
+				class_exists( 'Custom_Image_Header' );
+				$custom_image_header = new Custom_Image_Header( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'] );
+			}
+		}
+
+		if ( current_theme_supports( 'custom-background' ) ) {
+			// In case any constants were defined after an add_custom_background() call, re-run.
+			add_theme_support( 'custom-background', array( '__jit' => true ) );
+
+			$args = get_theme_support( 'custom-background' );
+			add_action( 'wp_head', $args[0]['wp-head-callback'] );
+
+			if ( is_admin() ) {
+				class_exists( 'Custom_Background' );
+				$custom_background = new Custom_Background( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'] );
+			}
+		}
+	}
+
+	/** @see remove_theme_support() */
+	public static function remove_theme_support( $feature ) {
+		/*
+		 * Do not remove internal registrations that are not used directly by themes.
+		 * 'editor-style' (singular) is added by add_editor_style(); use remove_editor_styles().
+		 * It is unrelated to the 'editor-styles' (plural) feature, which can be removed here.
+		 */
+		if ( in_array( $feature, array( 'editor-style', 'widgets', 'menus' ), true ) ) {
+			return false;
+		}
+
+		return _remove_theme_support( $feature );
+	}
+
+	/** @see _remove_theme_support() */
+	public static function _remove_theme_support( $feature ) {
+		global $_wp_theme_features;
+
+		switch ( $feature ) {
+			case 'custom-header-uploads':
+				if ( ! isset( $_wp_theme_features['custom-header'] ) ) {
+					return false;
+				}
+				add_theme_support( 'custom-header', array( 'uploads' => false ) );
+				return true; // Do not continue - custom-header-uploads no longer exists.
+		}
+
+		if ( ! isset( $_wp_theme_features[ $feature ] ) ) {
+			return false;
+		}
+
+		switch ( $feature ) {
+			case 'custom-header':
+				if ( ! did_action( 'wp_loaded' ) ) {
+					break;
+				}
+				$support = get_theme_support( 'custom-header' );
+				if ( isset( $support[0]['wp-head-callback'] ) ) {
+					remove_action( 'wp_head', $support[0]['wp-head-callback'] );
+				}
+				if ( isset( $GLOBALS['custom_image_header'] ) ) {
+					remove_action( 'admin_menu', array( $GLOBALS['custom_image_header'], 'init' ) );
+					unset( $GLOBALS['custom_image_header'] );
+				}
+				break;
+
+			case 'custom-background':
+				if ( ! did_action( 'wp_loaded' ) ) {
+					break;
+				}
+				$support = get_theme_support( 'custom-background' );
+				if ( isset( $support[0]['wp-head-callback'] ) ) {
+					remove_action( 'wp_head', $support[0]['wp-head-callback'] );
+				}
+				remove_action( 'admin_menu', array( $GLOBALS['custom_background'], 'init' ) );
+				unset( $GLOBALS['custom_background'] );
+				break;
+		}
+
+		unset( $_wp_theme_features[ $feature ] );
+
+		return true;
+	}
+
+	/** @see register_theme_feature() */
+	public static function register_theme_feature( $feature, $args = array() ) {
+		global $_wp_registered_theme_features;
+
+		if ( ! is_array( $_wp_registered_theme_features ) ) {
+			$_wp_registered_theme_features = array();
+		}
+
+		$defaults = array(
+			'type'         => 'boolean',
+			'variadic'     => false,
+			'description'  => '',
+			'show_in_rest' => false,
+		);
+
+		$args = wp_parse_args( $args, $defaults );
+
+		if ( true === $args['show_in_rest'] ) {
+			$args['show_in_rest'] = array();
+		}
+
+		if ( is_array( $args['show_in_rest'] ) ) {
+			$args['show_in_rest'] = wp_parse_args(
+				$args['show_in_rest'],
+				array(
+					'schema'           => array(),
+					'name'             => $feature,
+					'prepare_callback' => null,
+				)
+			);
+		}
+
+		if ( ! in_array( $args['type'], array( 'string', 'boolean', 'integer', 'number', 'array', 'object' ), true ) ) {
+			return new WP_Error(
+				'invalid_type',
+				__( 'The feature "type" is not valid JSON Schema type.' )
+			);
+		}
+
+		if ( true === $args['variadic'] && 'array' !== $args['type'] ) {
+			return new WP_Error(
+				'variadic_must_be_array',
+				__( 'When registering a "variadic" theme feature, the "type" must be an "array".' )
+			);
+		}
+
+		if ( false !== $args['show_in_rest'] && in_array( $args['type'], array( 'array', 'object' ), true ) ) {
+			if ( ! is_array( $args['show_in_rest'] ) || empty( $args['show_in_rest']['schema'] ) ) {
+				return new WP_Error(
+					'missing_schema',
+					__( 'When registering an "array" or "object" feature to show in the REST API, the feature\'s schema must also be defined.' )
+				);
+			}
+
+			if ( 'array' === $args['type'] && ! isset( $args['show_in_rest']['schema']['items'] ) ) {
+				return new WP_Error(
+					'missing_schema_items',
+					__( 'When registering an "array" feature, the feature\'s schema must include the "items" keyword.' )
+				);
+			}
+
+			if ( 'object' === $args['type'] && ! isset( $args['show_in_rest']['schema']['properties'] ) ) {
+				return new WP_Error(
+					'missing_schema_properties',
+					__( 'When registering an "object" feature, the feature\'s schema must include the "properties" keyword.' )
+				);
+			}
+		}
+
+		if ( is_array( $args['show_in_rest'] ) ) {
+			if ( isset( $args['show_in_rest']['prepare_callback'] )
+				&& ! is_callable( $args['show_in_rest']['prepare_callback'] )
+			) {
+				return new WP_Error(
+					'invalid_rest_prepare_callback',
+					sprintf(
+						/* translators: %s: prepare_callback */
+						__( 'The "%s" must be a callable function.' ),
+						'prepare_callback'
+					)
+				);
+			}
+
+			$args['show_in_rest']['schema'] = wp_parse_args(
+				$args['show_in_rest']['schema'],
+				array(
+					'description' => $args['description'],
+					'type'        => $args['type'],
+					'default'     => false,
+				)
+			);
+
+			if ( is_bool( $args['show_in_rest']['schema']['default'] )
+				&& ! in_array( 'boolean', (array) $args['show_in_rest']['schema']['type'], true )
+			) {
+				// Automatically include the "boolean" type when the default value is a boolean.
+				$args['show_in_rest']['schema']['type'] = (array) $args['show_in_rest']['schema']['type'];
+				array_unshift( $args['show_in_rest']['schema']['type'], 'boolean' );
+			}
+
+			$args['show_in_rest']['schema'] = rest_default_additional_properties_to_false( $args['show_in_rest']['schema'] );
+		}
+
+		$_wp_registered_theme_features[ $feature ] = $args;
+
+		return true;
+	}
+
+	/** @see get_registered_theme_features() */
+	public static function get_registered_theme_features() {
+		global $_wp_registered_theme_features;
+
+		if ( ! is_array( $_wp_registered_theme_features ) ) {
+			return array();
+		}
+
+		return $_wp_registered_theme_features;
+	}
+
+	/** @see get_registered_theme_feature() */
+	public static function get_registered_theme_feature( $feature ) {
+		global $_wp_registered_theme_features;
+
+		if ( ! is_array( $_wp_registered_theme_features ) ) {
+			return null;
+		}
+
+		return $_wp_registered_theme_features[ $feature ] ?? null;
+	}
+
+	/** @see _delete_attachment_theme_mod() */
+	public static function _delete_attachment_theme_mod( $id ) {
+		$attachment_image = wp_get_attachment_url( $id );
+		$header_image     = get_header_image();
+		$background_image = get_background_image();
+		$custom_logo_id   = (int) get_theme_mod( 'custom_logo' );
+		$site_logo_id     = (int) get_option( 'site_logo' );
+
+		if ( $custom_logo_id && $custom_logo_id === $id ) {
+			remove_theme_mod( 'custom_logo' );
+			remove_theme_mod( 'header_text' );
+		}
+
+		if ( $site_logo_id && $site_logo_id === $id ) {
+			delete_option( 'site_logo' );
+		}
+
+		if ( $header_image && $header_image === $attachment_image ) {
+			remove_theme_mod( 'header_image' );
+			remove_theme_mod( 'header_image_data' );
+		}
+
+		if ( $background_image && $background_image === $attachment_image ) {
+			remove_theme_mod( 'background_image' );
+		}
+	}
+
+	/** @see check_theme_switched() */
+	public static function check_theme_switched() {
+		$stylesheet = get_option( 'theme_switched' );
+
+		if ( $stylesheet ) {
+			$old_theme = wp_get_theme( $stylesheet );
+
+			// Prevent widget & menu mapping from running since Customizer already called it up front.
+			if ( get_option( 'theme_switched_via_customizer' ) ) {
+				remove_action( 'after_switch_theme', '_wp_menus_changed' );
+				remove_action( 'after_switch_theme', '_wp_sidebars_changed' );
+				update_option( 'theme_switched_via_customizer', false );
+			}
+
+			if ( $old_theme->exists() ) {
+				/**
+				 * Fires on the next WP load after the theme has been switched.
+				 *
+				 * The parameters differ according to whether the old theme exists or not.
+				 * If the old theme is missing, the old name will instead be the slug
+				 * of the old theme.
+				 *
+				 * See {@see 'switch_theme'}.
+				 *
+				 * @since 3.3.0
+				 *
+				 * @param string   $old_name  Old theme name.
+				 * @param WP_Theme $old_theme WP_Theme instance of the old theme.
+				 */
+				do_action( 'after_switch_theme', $old_theme->get( 'Name' ), $old_theme );
+			} else {
+				/** This action is documented in wp-includes/theme.php */
+				do_action( 'after_switch_theme', $stylesheet, $old_theme );
+			}
+
+			flush_rewrite_rules();
+
+			update_option( 'theme_switched', false );
+		}
+	}
+
+	/** @see _wp_customize_include() */
+	public static function _wp_customize_include() {
+
+		$is_customize_admin_page = ( is_admin() && 'customize.php' === basename( $_SERVER['PHP_SELF'] ) );
+		$should_include          = (
+			$is_customize_admin_page
+			||
+			( isset( $_REQUEST['wp_customize'] ) && 'on' === $_REQUEST['wp_customize'] )
+			||
+			( ! empty( $_GET['customize_changeset_uuid'] ) || ! empty( $_POST['customize_changeset_uuid'] ) )
+		);
+
+		if ( ! $should_include ) {
+			return;
+		}
+
+		/*
+		 * Note that wp_unslash() is not being used on the input vars because it is
+		 * called before wp_magic_quotes() gets called. Besides this fact, none of
+		 * the values should contain any characters needing slashes anyway.
+		 */
+		$keys       = array(
+			'changeset_uuid',
+			'customize_changeset_uuid',
+			'customize_theme',
+			'theme',
+			'customize_messenger_channel',
+			'customize_autosaved',
+		);
+		$input_vars = array_merge(
+			wp_array_slice_assoc( $_GET, $keys ),
+			wp_array_slice_assoc( $_POST, $keys )
+		);
+
+		$theme             = null;
+		$autosaved         = null;
+		$messenger_channel = null;
+
+		/*
+		 * Value false indicates UUID should be determined after_setup_theme
+		 * to either re-use existing saved changeset or else generate a new UUID if none exists.
+		 */
+		$changeset_uuid = false;
+
+		/*
+		 * Set initially to false since defaults to true for back-compat;
+		 * can be overridden via the customize_changeset_branching filter.
+		 */
+		$branching = false;
+
+		if ( $is_customize_admin_page && isset( $input_vars['changeset_uuid'] ) ) {
+			$changeset_uuid = sanitize_key( $input_vars['changeset_uuid'] );
+		} elseif ( ! empty( $input_vars['customize_changeset_uuid'] ) ) {
+			$changeset_uuid = sanitize_key( $input_vars['customize_changeset_uuid'] );
+		}
+
+		// Note that theme will be sanitized via WP_Theme.
+		if ( $is_customize_admin_page && isset( $input_vars['theme'] ) ) {
+			$theme = $input_vars['theme'];
+		} elseif ( isset( $input_vars['customize_theme'] ) ) {
+			$theme = $input_vars['customize_theme'];
+		}
+
+		if ( ! empty( $input_vars['customize_autosaved'] ) ) {
+			$autosaved = true;
+		}
+
+		if ( isset( $input_vars['customize_messenger_channel'] ) ) {
+			$messenger_channel = sanitize_key( $input_vars['customize_messenger_channel'] );
+		}
+
+		/*
+		 * Note that settings must be previewed even outside the customizer preview
+		 * and also in the customizer pane itself. This is to enable loading an existing
+		 * changeset into the customizer. Previewing the settings only has to be prevented
+		 * here in the case of a customize_save action because this will cause WP to think
+		 * there is nothing changed that needs to be saved.
+		 */
+		$is_customize_save_action = (
+			wp_doing_ajax()
+			&&
+			isset( $_REQUEST['action'] )
+			&&
+			'customize_save' === wp_unslash( $_REQUEST['action'] )
+		);
+		$settings_previewed       = ! $is_customize_save_action;
+
+		class_exists( 'WP_Customize_Manager' );
+		$GLOBALS['wp_customize'] = new WP_Customize_Manager(
+			compact(
+				'changeset_uuid',
+				'theme',
+				'messenger_channel',
+				'settings_previewed',
+				'autosaved',
+				'branching'
+			)
+		);
+	}
+
+	/** @see _wp_customize_publish_changeset() */
+	public static function _wp_customize_publish_changeset( $new_status, $old_status, $changeset_post ) {
+		global $wp_customize;
+
+		$is_publishing_changeset = (
+			'customize_changeset' === $changeset_post->post_type
+			&&
+			'publish' === $new_status
+			&&
+			'publish' !== $old_status
+		);
+		if ( ! $is_publishing_changeset ) {
+			return;
+		}
+
+		if ( empty( $wp_customize ) ) {
+			class_exists( 'WP_Customize_Manager' );
+			$wp_customize = new WP_Customize_Manager(
+				array(
+					'changeset_uuid'     => $changeset_post->post_name,
+					'settings_previewed' => false,
+				)
+			);
+		}
+
+		if ( ! did_action( 'customize_register' ) ) {
+			/*
+			 * When running from CLI or Cron, the customize_register action will need
+			 * to be triggered in order for core, themes, and plugins to register their
+			 * settings. Normally core will add_action( 'customize_register' ) at
+			 * priority 10 to register the core settings, and if any themes/plugins
+			 * also add_action( 'customize_register' ) at the same priority, they
+			 * will have a $wp_customize with those settings registered since they
+			 * call add_action() afterward, normally. However, when manually doing
+			 * the customize_register action after the setup_theme, then the order
+			 * will be reversed for two actions added at priority 10, resulting in
+			 * the core settings no longer being available as expected to themes/plugins.
+			 * So the following manually calls the method that registers the core
+			 * settings up front before doing the action.
+			 */
+			remove_action( 'customize_register', array( $wp_customize, 'register_controls' ) );
+			$wp_customize->register_controls();
+
+			/** This filter is documented in wp-includes/class-wp-customize-manager.php */
+			do_action( 'customize_register', $wp_customize );
+		}
+		$wp_customize->_publish_changeset_values( $changeset_post->ID );
+
+		/*
+		 * Trash the changeset post if revisions are not enabled. Unpublished
+		 * changesets by default get garbage collected due to the auto-draft status.
+		 * When a changeset post is published, however, it would no longer get cleaned
+		 * out. This is a problem when the changeset posts are never displayed anywhere,
+		 * since they would just be endlessly piling up. So here we use the revisions
+		 * feature to indicate whether or not a published changeset should get trashed
+		 * and thus garbage collected.
+		 */
+		if ( ! wp_revisions_enabled( $changeset_post ) ) {
+			$wp_customize->trash_changeset_post( $changeset_post->ID );
+		}
+	}
+
+	/** @see _wp_customize_changeset_filter_insert_post_data() */
+	public static function _wp_customize_changeset_filter_insert_post_data( $post_data, $supplied_post_data ) {
+		if ( isset( $post_data['post_type'] ) && 'customize_changeset' === $post_data['post_type'] ) {
+
+			// Prevent post_name from being dropped, such as when contributor saves a changeset post as pending.
+			if ( empty( $post_data['post_name'] ) && ! empty( $supplied_post_data['post_name'] ) ) {
+				$post_data['post_name'] = $supplied_post_data['post_name'];
+			}
+		}
+		return $post_data;
+	}
+
+	/** @see _wp_customize_loader_settings() */
+	public static function _wp_customize_loader_settings() {
+		$admin_origin = parse_url( admin_url() );
+		$home_origin  = parse_url( home_url() );
+		$cross_domain = ( strtolower( $admin_origin['host'] ) !== strtolower( $home_origin['host'] ) );
+
+		$browser = array(
+			'mobile' => wp_is_mobile(),
+			'ios'    => wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', $_SERVER['HTTP_USER_AGENT'] ),
+		);
+
+		$settings = array(
+			'url'           => esc_url( admin_url( 'customize.php' ) ),
+			'isCrossDomain' => $cross_domain,
+			'browser'       => $browser,
+			'l10n'          => array(
+				'saveAlert'       => __( 'The changes you made will be lost if you navigate away from this page.' ),
+				'mainIframeTitle' => __( 'Customizer' ),
+			),
+		);
+
+		$script = 'var _wpCustomizeLoaderSettings = ' . wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';';
+
+		$wp_scripts = wp_scripts();
+		$data       = $wp_scripts->get_data( 'customize-loader', 'data' );
+		if ( $data ) {
+			$script = "$data\n$script";
+		}
+
+		$wp_scripts->add_data( 'customize-loader', 'data', $script );
+	}
+
+	/** @see wp_customize_url() */
+	public static function wp_customize_url( $stylesheet = '' ) {
+		$url = admin_url( 'customize.php' );
+		if ( $stylesheet ) {
+			$url = add_query_arg( 'theme', urlencode( $stylesheet ), $url );
+		}
+		return esc_url( $url );
+	}
+
+	/** @see is_customize_preview() */
+	public static function is_customize_preview() {
+		global $wp_customize;
+
+		return ( $wp_customize instanceof WP_Customize_Manager ) && $wp_customize->is_preview();
+	}
+
+	/** @see _wp_keep_alive_customize_changeset_dependent_auto_drafts() */
+	public static function _wp_keep_alive_customize_changeset_dependent_auto_drafts( $new_status, $old_status, $post ) {
+		global $wpdb;
+		unset( $old_status );
+
+		// Short-circuit if not a changeset or if the changeset was published.
+		if ( 'customize_changeset' !== $post->post_type || 'publish' === $new_status ) {
+			return;
+		}
+
+		$data = json_decode( $post->post_content, true );
+		if ( empty( $data['nav_menus_created_posts']['value'] ) ) {
+			return;
+		}
+
+		/*
+		 * Actually, in lieu of keeping alive, trash any customization drafts here if the changeset itself is
+		 * getting trashed. This is needed because when a changeset transitions to a draft, then any of the
+		 * dependent auto-draft post/page stubs will also get transitioned to customization drafts which
+		 * are then visible in the WP Admin. We cannot wait for the deletion of the changeset in which
+		 * _wp_delete_customize_changeset_dependent_auto_drafts() will be called, since they need to be
+		 * trashed to remove from visibility immediately.
+		 */
+		if ( 'trash' === $new_status ) {
+			foreach ( $data['nav_menus_created_posts']['value'] as $post_id ) {
+				if ( ! empty( $post_id ) && 'draft' === get_post_status( $post_id ) ) {
+					wp_trash_post( $post_id );
+				}
+			}
+			return;
+		}
+
+		$post_args = array();
+		if ( 'auto-draft' === $new_status ) {
+			/*
+			 * Keep the post date for the post matching the changeset
+			 * so that it will not be garbage-collected before the changeset.
+			 */
+			$post_args['post_date'] = $post->post_date; // Note wp_delete_auto_drafts() only looks at this date.
+		} else {
+			/*
+			 * Since the changeset no longer has an auto-draft (and it is not published)
+			 * it is now a persistent changeset, a long-lived draft, and so any
+			 * associated auto-draft posts should likewise transition into having a draft
+			 * status. These drafts will be treated differently than regular drafts in
+			 * that they will be tied to the given changeset. The publish meta box is
+			 * replaced with a notice about how the post is part of a set of customized changes
+			 * which will be published when the changeset is published.
+			 */
+			$post_args['post_status'] = 'draft';
+		}
+
+		foreach ( $data['nav_menus_created_posts']['value'] as $post_id ) {
+			if ( empty( $post_id ) || 'auto-draft' !== get_post_status( $post_id ) ) {
+				continue;
+			}
+			$wpdb->update(
+				$wpdb->posts,
+				$post_args,
+				array( 'ID' => $post_id )
+			);
+			clean_post_cache( $post_id );
+		}
+	}
+
+	/** @see wp_theme_get_element_class_name() */
+	public static function wp_theme_get_element_class_name( $element ) {
+		return WP_Theme_JSON::get_element_class_name( $element );
+	}
+}

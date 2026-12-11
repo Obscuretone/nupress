@@ -21,86 +21,7 @@
  * @return string Full path to template file.
  */
 function get_query_template( $type, $templates = array() ) {
-	$type = preg_replace( '|[^a-z0-9-]+|', '', $type );
-
-	if ( empty( $templates ) ) {
-		$templates = array( "{$type}.php" );
-	}
-
-	/**
-	 * Filters the list of template filenames that are searched for when retrieving a template to use.
-	 *
-	 * The dynamic portion of the hook name, `$type`, refers to the filename -- minus the file
-	 * extension and any non-alphanumeric characters delimiting words -- of the file to load.
-	 * The last element in the array should always be the fallback template for this query type.
-	 *
-	 * Possible hook names include:
-	 *
-	 *  - `404_template_hierarchy`
-	 *  - `archive_template_hierarchy`
-	 *  - `attachment_template_hierarchy`
-	 *  - `author_template_hierarchy`
-	 *  - `category_template_hierarchy`
-	 *  - `date_template_hierarchy`
-	 *  - `embed_template_hierarchy`
-	 *  - `frontpage_template_hierarchy`
-	 *  - `home_template_hierarchy`
-	 *  - `index_template_hierarchy`
-	 *  - `page_template_hierarchy`
-	 *  - `paged_template_hierarchy`
-	 *  - `privacypolicy_template_hierarchy`
-	 *  - `search_template_hierarchy`
-	 *  - `single_template_hierarchy`
-	 *  - `singular_template_hierarchy`
-	 *  - `tag_template_hierarchy`
-	 *  - `taxonomy_template_hierarchy`
-	 *
-	 * @since 4.7.0
-	 *
-	 * @param string[] $templates A list of template candidates, in descending order of priority.
-	 */
-	$templates = apply_filters( "{$type}_template_hierarchy", $templates );
-
-	$template = locate_template( $templates );
-
-	$template = locate_block_template( $template, $type, $templates );
-
-	/**
-	 * Filters the path of the queried template by type.
-	 *
-	 * The dynamic portion of the hook name, `$type`, refers to the filename -- minus the file
-	 * extension and any non-alphanumeric characters delimiting words -- of the file to load.
-	 * This hook also applies to various types of files loaded as part of the Template Hierarchy.
-	 *
-	 * Possible hook names include:
-	 *
-	 *  - `404_template`
-	 *  - `archive_template`
-	 *  - `attachment_template`
-	 *  - `author_template`
-	 *  - `category_template`
-	 *  - `date_template`
-	 *  - `embed_template`
-	 *  - `frontpage_template`
-	 *  - `home_template`
-	 *  - `index_template`
-	 *  - `page_template`
-	 *  - `paged_template`
-	 *  - `privacypolicy_template`
-	 *  - `search_template`
-	 *  - `single_template`
-	 *  - `singular_template`
-	 *  - `tag_template`
-	 *  - `taxonomy_template`
-	 *
-	 * @since 1.5.0
-	 * @since 4.8.0 The `$type` and `$templates` parameters were added.
-	 *
-	 * @param string   $template  Path to the template. See locate_template().
-	 * @param string   $type      Sanitized filename without extension.
-	 * @param string[] $templates A list of template candidates, in descending order of priority.
-	 */
-	return apply_filters( "{$type}_template", $template, $type, $templates );
+	return WP_Template_Functions::get_query_template( $type, $templates );
 }
 
 /**
@@ -116,7 +37,7 @@ function get_query_template( $type, $templates = array() ) {
  * @return string Full path to index template file.
  */
 function get_index_template() {
-	return get_query_template( 'index' );
+	return WP_Template_Functions::get_index_template();
 }
 
 /**
@@ -132,7 +53,7 @@ function get_index_template() {
  * @return string Full path to 404 template file.
  */
 function get_404_template() {
-	return get_query_template( '404' );
+	return WP_Template_Functions::get_404_template();
 }
 
 /**
@@ -148,17 +69,7 @@ function get_404_template() {
  * @return string Full path to archive template file.
  */
 function get_archive_template() {
-	$post_types = array_filter( (array) get_query_var( 'post_type' ) );
-
-	$templates = array();
-
-	if ( count( $post_types ) === 1 ) {
-		$post_type   = reset( $post_types );
-		$templates[] = "archive-{$post_type}.php";
-	}
-	$templates[] = 'archive.php';
-
-	return get_query_template( 'archive', $templates );
+	return WP_Template_Functions::get_archive_template();
 }
 
 /**
@@ -174,17 +85,7 @@ function get_archive_template() {
  * @return string Full path to archive template file.
  */
 function get_post_type_archive_template() {
-	$post_type = get_query_var( 'post_type' );
-	if ( is_array( $post_type ) ) {
-		$post_type = reset( $post_type );
-	}
-
-	$obj = get_post_type_object( $post_type );
-	if ( ! ( $obj instanceof WP_Post_Type ) || ! $obj->has_archive ) {
-		return '';
-	}
-
-	return get_archive_template();
+	return WP_Template_Functions::get_post_type_archive_template();
 }
 
 /**
@@ -212,17 +113,7 @@ function get_post_type_archive_template() {
  * @return string Full path to author template file.
  */
 function get_author_template() {
-	$author = get_queried_object();
-
-	$templates = array();
-
-	if ( $author instanceof WP_User ) {
-		$templates[] = "author-{$author->user_nicename}.php";
-		$templates[] = "author-{$author->ID}.php";
-	}
-	$templates[] = 'author.php';
-
-	return get_query_template( 'author', $templates );
+	return WP_Template_Functions::get_author_template();
 }
 
 /**
@@ -252,23 +143,7 @@ function get_author_template() {
  * @return string Full path to category template file.
  */
 function get_category_template() {
-	$category = get_queried_object();
-
-	$templates = array();
-
-	if ( ! empty( $category->slug ) ) {
-
-		$slug_decoded = urldecode( $category->slug );
-		if ( $slug_decoded !== $category->slug ) {
-			$templates[] = "category-{$slug_decoded}.php";
-		}
-
-		$templates[] = "category-{$category->slug}.php";
-		$templates[] = "category-{$category->term_id}.php";
-	}
-	$templates[] = 'category.php';
-
-	return get_query_template( 'category', $templates );
+	return WP_Template_Functions::get_category_template();
 }
 
 /**
@@ -298,23 +173,7 @@ function get_category_template() {
  * @return string Full path to tag template file.
  */
 function get_tag_template() {
-	$tag = get_queried_object();
-
-	$templates = array();
-
-	if ( ! empty( $tag->slug ) ) {
-
-		$slug_decoded = urldecode( $tag->slug );
-		if ( $slug_decoded !== $tag->slug ) {
-			$templates[] = "tag-{$slug_decoded}.php";
-		}
-
-		$templates[] = "tag-{$tag->slug}.php";
-		$templates[] = "tag-{$tag->term_id}.php";
-	}
-	$templates[] = 'tag.php';
-
-	return get_query_template( 'tag', $templates );
+	return WP_Template_Functions::get_tag_template();
 }
 
 /**
@@ -347,25 +206,7 @@ function get_tag_template() {
  * @return string Full path to custom taxonomy term template file.
  */
 function get_taxonomy_template() {
-	$term = get_queried_object();
-
-	$templates = array();
-
-	if ( ! empty( $term->slug ) ) {
-		$taxonomy = $term->taxonomy;
-
-		$slug_decoded = urldecode( $term->slug );
-		if ( $slug_decoded !== $term->slug ) {
-			$templates[] = "taxonomy-$taxonomy-{$slug_decoded}.php";
-		}
-
-		$templates[] = "taxonomy-$taxonomy-{$term->slug}.php";
-		$templates[] = "taxonomy-$taxonomy-{$term->term_id}.php";
-		$templates[] = "taxonomy-$taxonomy.php";
-	}
-	$templates[] = 'taxonomy.php';
-
-	return get_query_template( 'taxonomy', $templates );
+	return WP_Template_Functions::get_taxonomy_template();
 }
 
 /**
@@ -381,7 +222,7 @@ function get_taxonomy_template() {
  * @return string Full path to date template file.
  */
 function get_date_template() {
-	return get_query_template( 'date' );
+	return WP_Template_Functions::get_date_template();
 }
 
 /**
@@ -397,9 +238,7 @@ function get_date_template() {
  * @return string Full path to home template file.
  */
 function get_home_template() {
-	$templates = array( 'home.php', 'index.php' );
-
-	return get_query_template( 'home', $templates );
+	return WP_Template_Functions::get_home_template();
 }
 
 /**
@@ -415,9 +254,7 @@ function get_home_template() {
  * @return string Full path to front page template file.
  */
 function get_front_page_template() {
-	$templates = array( 'front-page.php' );
-
-	return get_query_template( 'frontpage', $templates );
+	return WP_Template_Functions::get_front_page_template();
 }
 
 /**
@@ -433,9 +270,7 @@ function get_front_page_template() {
  * @return string Full path to privacy policy template file.
  */
 function get_privacy_policy_template() {
-	$templates = array( 'privacy-policy.php' );
-
-	return get_query_template( 'privacypolicy', $templates );
+	return WP_Template_Functions::get_privacy_policy_template();
 }
 
 /**
@@ -469,38 +304,7 @@ function get_privacy_policy_template() {
  * @return string Full path to page template file.
  */
 function get_page_template() {
-	$id       = get_queried_object_id();
-	$template = get_page_template_slug();
-	$pagename = get_query_var( 'pagename' );
-
-	if ( ! $pagename && $id ) {
-		/*
-		 * If a static page is set as the front page, $pagename will not be set.
-		 * Retrieve it from the queried object.
-		 */
-		$post = get_queried_object();
-		if ( $post ) {
-			$pagename = $post->post_name;
-		}
-	}
-
-	$templates = array();
-	if ( $template && 0 === validate_file( $template ) ) {
-		$templates[] = $template;
-	}
-	if ( $pagename ) {
-		$pagename_decoded = urldecode( $pagename );
-		if ( $pagename_decoded !== $pagename && 0 === validate_file( $pagename_decoded ) ) {
-			$templates[] = "page-{$pagename_decoded}.php";
-		}
-		$templates[] = "page-{$pagename}.php";
-	}
-	if ( $id ) {
-		$templates[] = "page-{$id}.php";
-	}
-	$templates[] = 'page.php';
-
-	return get_query_template( 'page', $templates );
+	return WP_Template_Functions::get_page_template();
 }
 
 /**
@@ -516,7 +320,7 @@ function get_page_template() {
  * @return string Full path to search template file.
  */
 function get_search_template() {
-	return get_query_template( 'search' );
+	return WP_Template_Functions::get_search_template();
 }
 
 /**
@@ -551,28 +355,7 @@ function get_search_template() {
  * @return string Full path to single template file.
  */
 function get_single_template() {
-	$object = get_queried_object();
-
-	$templates = array();
-
-	if ( ! empty( $object->post_type ) ) {
-		$template = get_page_template_slug( $object );
-		if ( $template && 0 === validate_file( $template ) ) {
-			$templates[] = $template;
-		}
-
-		$name_decoded = urldecode( $object->post_name );
-		if ( $name_decoded !== $object->post_name ) {
-			$templates[] = "single-{$object->post_type}-{$name_decoded}.php";
-		}
-
-		$templates[] = "single-{$object->post_type}-{$object->post_name}.php";
-		$templates[] = "single-{$object->post_type}.php";
-	}
-
-	$templates[] = 'single.php';
-
-	return get_query_template( 'single', $templates );
+	return WP_Template_Functions::get_single_template();
 }
 
 /**
@@ -600,21 +383,7 @@ function get_single_template() {
  * @return string Full path to embed template file.
  */
 function get_embed_template() {
-	$object = get_queried_object();
-
-	$templates = array();
-
-	if ( ! empty( $object->post_type ) ) {
-		$post_format = get_post_format( $object );
-		if ( $post_format ) {
-			$templates[] = "embed-{$object->post_type}-{$post_format}.php";
-		}
-		$templates[] = "embed-{$object->post_type}.php";
-	}
-
-	$templates[] = 'embed.php';
-
-	return get_query_template( 'embed', $templates );
+	return WP_Template_Functions::get_embed_template();
 }
 
 /**
@@ -630,7 +399,7 @@ function get_embed_template() {
  * @return string Full path to singular template file.
  */
 function get_singular_template() {
-	return get_query_template( 'singular' );
+	return WP_Template_Functions::get_singular_template();
 }
 
 /**
@@ -661,26 +430,7 @@ function get_singular_template() {
  * @return string Full path to attachment template file.
  */
 function get_attachment_template() {
-	$attachment = get_queried_object();
-
-	$templates = array();
-
-	if ( $attachment ) {
-		if ( str_contains( $attachment->post_mime_type, '/' ) ) {
-			list( $type, $subtype ) = explode( '/', $attachment->post_mime_type );
-		} else {
-			list( $type, $subtype ) = array( $attachment->post_mime_type, '' );
-		}
-
-		if ( ! empty( $subtype ) ) {
-			$templates[] = "{$type}-{$subtype}.php";
-			$templates[] = "{$subtype}.php";
-		}
-		$templates[] = "{$type}.php";
-	}
-	$templates[] = 'attachment.php';
-
-	return get_query_template( 'attachment', $templates );
+	return WP_Template_Functions::get_attachment_template();
 }
 
 /**
@@ -692,10 +442,7 @@ function get_attachment_template() {
  * @global string $wp_template_path   Path to current theme's template directory.
  */
 function wp_set_template_globals() {
-	global $wp_stylesheet_path, $wp_template_path;
-
-	$wp_stylesheet_path = get_stylesheet_directory();
-	$wp_template_path   = get_template_directory();
+	return WP_Template_Functions::wp_set_template_globals();
 }
 
 /**
@@ -711,52 +458,7 @@ function wp_set_template_globals() {
  * @return bool Whether the template may be loaded.
  */
 function _wp_is_template_path_allowed( $path ) {
-	global $wp_stylesheet_path, $wp_template_path;
-
-	// A file path that exists and does not contain `..` is allowed.
-	if ( 0 === preg_match( '#(?:^|/)\.\.[. ]*(?:/|$)#', wp_normalize_path( $path ) ) ) {
-		return true;
-	}
-
-	// Resolve the true location of the requested file for later comparison.
-	$real_path = realpath( $path );
-
-	if ( false === $real_path ) {
-		return false;
-	}
-
-	$real_path = trailingslashit( wp_normalize_path( $real_path ) );
-
-	$directories = array(
-		$wp_stylesheet_path,
-		$wp_template_path,
-		ABSPATH . WPINC . '/theme-compat',
-	);
-
-	// If a theme is in a subdirectory, accept templates from its direct parent directory.
-	if ( str_contains( get_stylesheet(), '/' ) ) {
-		$directories[] = dirname( $wp_stylesheet_path );
-	}
-
-	// If a parent theme is in a subdirectory, accept templates from its direct parent directory.
-	if ( str_contains( get_template(), '/' ) ) {
-		$directories[] = dirname( $wp_template_path );
-	}
-
-	foreach ( $directories as $directory ) {
-		$real_directory = realpath( $directory );
-
-		if ( false === $real_directory ) {
-			continue;
-		}
-
-		// The true location of the requested file must be inside one of the allowed directories.
-		if ( str_starts_with( $real_path, trailingslashit( wp_normalize_path( $real_directory ) ) ) ) {
-			return true;
-		}
-	}
-
-	return false;
+	return WP_Template_Functions::_wp_is_template_path_allowed( $path );
 }
 
 /**
@@ -782,40 +484,7 @@ function _wp_is_template_path_allowed( $path ) {
  * @return string The template filename if one is located.
  */
 function locate_template( $template_names, $load = false, $load_once = true, $args = array() ) {
-	global $wp_stylesheet_path, $wp_template_path;
-
-	if ( ! isset( $wp_stylesheet_path ) || ! isset( $wp_template_path ) ) {
-		wp_set_template_globals();
-	}
-
-	$is_child_theme = is_child_theme();
-
-	$located = '';
-	foreach ( (array) $template_names as $template_name ) {
-		if ( ! $template_name ) {
-			continue;
-		}
-		if ( file_exists( $wp_stylesheet_path . '/' . $template_name ) ) {
-			$candidate = $wp_stylesheet_path . '/' . $template_name;
-		} elseif ( $is_child_theme && file_exists( $wp_template_path . '/' . $template_name ) ) {
-			$candidate = $wp_template_path . '/' . $template_name;
-		} elseif ( file_exists( ABSPATH . WPINC . '/theme-compat/' . $template_name ) ) {
-			$candidate = ABSPATH . WPINC . '/theme-compat/' . $template_name;
-		} else {
-			continue;
-		}
-
-		if ( _wp_is_template_path_allowed( $candidate ) ) {
-			$located = $candidate;
-			break;
-		}
-	}
-
-	if ( $load && '' !== $located ) {
-		load_template( $located, $load_once, $args );
-	}
-
-	return $located;
+	return WP_Template_Functions::locate_template( $template_names, $load, $load_once, $args );
 }
 
 /**
