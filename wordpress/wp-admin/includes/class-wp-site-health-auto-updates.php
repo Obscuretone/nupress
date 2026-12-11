@@ -9,12 +9,21 @@
 
 #[AllowDynamicProperties]
 class WP_Site_Health_Auto_Updates {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_filesystem' ) );
+	}
+
 	/**
 	 * WP_Site_Health_Auto_Updates constructor.
 	 *
 	 * @since 5.2.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 	}
 
@@ -328,7 +337,7 @@ class WP_Site_Health_Auto_Updates {
 	 *                     False if the core files are not writeable.
 	 */
 	public function test_all_files_writable() {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		require ABSPATH . WPINC . '/version.php'; // $wp_version; // x.y.z
 

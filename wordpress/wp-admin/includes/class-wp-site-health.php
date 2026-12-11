@@ -1758,7 +1758,7 @@ class WP_Site_Health {
 		 * Run the auto-update tests in a separate class,
 		 * as there are many considerations to be made.
 		 */
-		$automatic_updates = new WP_Site_Health_Auto_Updates();
+		$automatic_updates = new WP_Site_Health_Auto_Updates( _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$tests             = $automatic_updates->run_tests();
 
 		$output = '<ul>';
