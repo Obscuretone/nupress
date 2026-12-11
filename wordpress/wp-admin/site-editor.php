@@ -30,11 +30,13 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
  * @return string|false The new URL to redirect to, or false if no redirection is needed.
  */
 function _wp_get_site_editor_redirection_url() {
-	return WP_Admin_Page_Site_Editor_Functions::_wp_get_site_editor_redirection_url();
+	global $pagenow;
+
+	return WP_Admin_Page_Site_Editor_Functions::_wp_get_site_editor_redirection_url( $pagenow, $_REQUEST, $_SERVER );
 }
 
 // Redirect to the site editor to the new URLs if needed.
-$redirection = WP_Admin_Page_Site_Editor_Functions::_wp_get_site_editor_redirection_url();
+$redirection = \_wp_get_site_editor_redirection_url();
 if ( false !== $redirection ) {
 	wp_safe_redirect( $redirection );
 	exit;
