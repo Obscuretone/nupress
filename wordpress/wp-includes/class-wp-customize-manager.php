@@ -22,6 +22,13 @@
  */
 #[AllowDynamicProperties]
 final class WP_Customize_Manager {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', '_registered_pages', 'pagenow', 'wpdb' ) );
+	}
+
 	/**
 	 * An instance of the theme being previewed.
 	 *
@@ -259,7 +266,9 @@ final class WP_Customize_Manager {
 	 *     @type bool              $autosaved          If data from a changeset's autosaved revision should be loaded if it exists. Defaults to false.
 	 * }
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 
 		$args = array_merge(
 			array_fill_keys( array( 'changeset_uuid', 'theme', 'messenger_channel', 'settings_previewed', 'autosaved', 'branching' ), null ),
@@ -276,14 +285,14 @@ final class WP_Customize_Manager {
 		 * but they are also looked at in the $_REQUEST global here for back-compat.
 		 */
 		if ( ! isset( $args['theme'] ) ) {
-			if ( isset( $_REQUEST['customize_theme'] ) ) {
-				$args['theme'] = WP_Formatting_Functions::wp_unslash( $_REQUEST['customize_theme'] );
-			} elseif ( isset( $_REQUEST['theme'] ) ) { // Deprecated.
-				$args['theme'] = WP_Formatting_Functions::wp_unslash( $_REQUEST['theme'] );
+			if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['customize_theme'] ) ) {
+				$args['theme'] = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['customize_theme'] );
+			} elseif ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['theme'] ) ) { // Deprecated.
+				$args['theme'] = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['theme'] );
 			}
 		}
-		if ( ! isset( $args['messenger_channel'] ) && isset( $_REQUEST['customize_messenger_channel'] ) ) {
-			$args['messenger_channel'] = WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $_REQUEST['customize_messenger_channel'] ) );
+		if ( ! isset( $args['messenger_channel'] ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['customize_messenger_channel'] ) ) {
+			$args['messenger_channel'] = WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['customize_messenger_channel'] ) );
 		}
 
 		// Do not load 'widgets' component if a block theme is activated.
@@ -435,7 +444,7 @@ final class WP_Customize_Manager {
 			 * Note: we can't just use doing_action( "wp_ajax_{$action}" ) because we need
 			 * to check before admin-ajax.php gets to that point.
 			 */
-			return isset( $_REQUEST['action'] ) && WP_Formatting_Functions::wp_unslash( $_REQUEST['action'] ) === $action;
+			return isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['action'] ) && WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['action'] ) === $action;
 		}
 	}
 
@@ -497,7 +506,7 @@ final class WP_Customize_Manager {
 	public function wp_die_handler() {
 		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.7.0' );
 
-		if ( $this->doing_ajax() || isset( $_POST['customized'] ) ) {
+		if ( $this->doing_ajax() || isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized'] ) ) {
 			return '_ajax_wp_die_handler';
 		}
 
@@ -514,7 +523,7 @@ final class WP_Customize_Manager {
 	 * @global string $pagenow The filename of the current screen.
 	 */
 	public function setup_theme() {
-		global $pagenow;
+		$pagenow =& ( $this->wp_instance_dependencies()['pagenow'] )( 'pagenow' );
 
 		// Check permissions for customize.php access since this method is called before customize.php can run any code.
 		if ( 'customize.php' === $pagenow && ! WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
@@ -549,8 +558,8 @@ final class WP_Customize_Manager {
 			check_ajax_referer( 'preview-customize_' . $this->get_stylesheet(), 'customize_preview_nonce', false )
 		);
 		if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) || ! $has_post_data_nonce ) {
-			unset( $_POST['customized'] );
-			unset( $_REQUEST['customized'] );
+			unset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized'] );
+			unset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['customized'] );
 		}
 
 		/*
@@ -623,7 +632,7 @@ final class WP_Customize_Manager {
 	 * @global string $pagenow The filename of the current screen.
 	 */
 	public function establish_loaded_changeset() {
-		global $pagenow;
+		$pagenow =& ( $this->wp_instance_dependencies()['pagenow'] )( 'pagenow' );
 
 		if ( empty( $this->_changeset_uuid ) ) {
 			$changeset_uuid = null;
@@ -670,7 +679,7 @@ final class WP_Customize_Manager {
 	 * @since 3.4.0
 	 */
 	public function after_setup_theme() {
-		$doing_ajax_or_is_customized = ( $this->doing_ajax() || isset( $_POST['customized'] ) );
+		$doing_ajax_or_is_customized = ( $this->doing_ajax() || isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized'] ) );
 		if ( ! $doing_ajax_or_is_customized && ! WP_Theme_Functions::validate_current_theme() ) {
 			wp_redirect( 'themes.php?broken=true' );
 			exit;
@@ -1806,8 +1815,8 @@ final class WP_Customize_Manager {
 
 		if ( ! $args['exclude_post_data'] ) {
 			if ( ! isset( $this->_post_values ) ) {
-				if ( isset( $_POST['customized'] ) ) {
-					$post_values = json_decode( WP_Formatting_Functions::wp_unslash( $_POST['customized'] ), true );
+				if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized'] ) ) {
+					$post_values = json_decode( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized'] ), true );
 				} else {
 					$post_values = array();
 				}
@@ -2128,7 +2137,7 @@ final class WP_Customize_Manager {
 		$exported_setting_validities = array_map( array( $this, 'prepare_setting_validity_for_js' ), $setting_validities );
 
 		// Note that the REQUEST_URI is not passed into home_url() since this breaks subdirectory installations.
-		$self_url           = empty( $_SERVER['REQUEST_URI'] ) ? WP_Link_Template_Functions::home_url( '/' ) : WP_Formatting_Functions::sanitize_url( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
+		$self_url           = empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_URI'] ) ? WP_Link_Template_Functions::home_url( '/' ) : WP_Formatting_Functions::sanitize_url( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_URI'] ) );
 		$state_query_params = array(
 			'customize_theme',
 			'customize_changeset_uuid',
@@ -2465,8 +2474,8 @@ final class WP_Customize_Manager {
 			}
 		}
 
-		if ( ! empty( $_POST['customize_changeset_data'] ) ) {
-			$input_changeset_data = json_decode( WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_data'] ), true );
+		if ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_data'] ) ) {
+			$input_changeset_data = json_decode( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_data'] ), true );
 			if ( ! is_array( $input_changeset_data ) ) {
 				WP_Functions_Functions::wp_send_json_error( 'invalid_customize_changeset_data' );
 			}
@@ -2476,15 +2485,15 @@ final class WP_Customize_Manager {
 
 		// Validate title.
 		$changeset_title = null;
-		if ( isset( $_POST['customize_changeset_title'] ) ) {
-			$changeset_title = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_title'] ) );
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_title'] ) ) {
+			$changeset_title = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_title'] ) );
 		}
 
 		// Validate changeset status param.
 		$is_publish       = null;
 		$changeset_status = null;
-		if ( isset( $_POST['customize_changeset_status'] ) ) {
-			$changeset_status = WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_status'] );
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_status'] ) ) {
+			$changeset_status = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_status'] );
 			if ( ! \get_post_status_object( $changeset_status ) || ! in_array( $changeset_status, array( 'draft', 'pending', 'publish', 'future' ), true ) ) {
 				WP_Functions_Functions::wp_send_json_error( 'bad_customize_changeset_status', 400 );
 			}
@@ -2501,8 +2510,8 @@ final class WP_Customize_Manager {
 		 * or a string like "+10 minutes".
 		 */
 		$changeset_date_gmt = null;
-		if ( isset( $_POST['customize_changeset_date'] ) ) {
-			$changeset_date = WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_date'] );
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_date'] ) ) {
+			$changeset_date = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_date'] );
 			if ( preg_match( '/^\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d$/', $changeset_date ) ) {
 				$mm         = substr( $changeset_date, 5, 2 );
 				$jj         = substr( $changeset_date, 8, 2 );
@@ -2522,7 +2531,7 @@ final class WP_Customize_Manager {
 		}
 
 		$lock_user_id = null;
-		$autosave     = ! empty( $_POST['customize_changeset_autosave'] );
+		$autosave     = ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customize_changeset_autosave'] );
 		if ( ! $is_new_changeset ) {
 			$lock_user_id = WP_Admin_Post_Functions::wp_check_post_lock( $this->changeset_post_id() );
 		}
@@ -3075,7 +3084,7 @@ final class WP_Customize_Manager {
 	 * @return mixed A WP_Post object for the trashed post or an empty value on failure.
 	 */
 	public function trash_changeset_post( $post ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$post = \get_post( $post );
 
@@ -3310,7 +3319,7 @@ final class WP_Customize_Manager {
 	 * @return array Heartbeat settings.
 	 */
 	public function add_customize_screen_to_heartbeat_settings( $settings ) {
-		global $pagenow;
+		$pagenow =& ( $this->wp_instance_dependencies()['pagenow'] )( 'pagenow' );
 
 		if ( 'customize.php' === $pagenow ) {
 			$settings['screenId'] = 'customize';
@@ -3483,7 +3492,7 @@ final class WP_Customize_Manager {
 	 * @return true|WP_Error True or error info.
 	 */
 	public function _publish_changeset_values( $changeset_post_id ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$publishing_changeset_data = $this->get_changeset_post_data( $changeset_post_id );
 		if ( WP_Load_Functions::is_wp_error( $publishing_changeset_data ) ) {
@@ -3720,8 +3729,8 @@ final class WP_Customize_Manager {
 		}
 
 		$changeset_post_id = $this->changeset_post_id();
-		$dismiss_lock      = ! empty( $_POST['dismiss_lock'] );
-		$dismiss_autosave  = ! empty( $_POST['dismiss_autosave'] );
+		$dismiss_lock      = ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['dismiss_lock'] );
+		$dismiss_autosave  = ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['dismiss_autosave'] );
 
 		if ( $dismiss_lock ) {
 			if ( empty( $changeset_post_id ) && ! $dismiss_autosave ) {
@@ -4572,7 +4581,7 @@ final class WP_Customize_Manager {
 	 * @return bool Whether the user agent is iOS.
 	 */
 	public function is_ios() {
-		return \wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', $_SERVER['HTTP_USER_AGENT'] );
+		return \wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_USER_AGENT'] );
 	}
 
 	/**
@@ -4708,7 +4717,7 @@ final class WP_Customize_Manager {
 	 * @return string URL for link to close Customizer.
 	 */
 	public function get_return_url() {
-		global $_registered_pages;
+		$_registered_pages =& ( $this->wp_instance_dependencies()['_registered_pages'] )( '_registered_pages' );
 
 		$referer                    = \wp_get_referer();
 		$excluded_referer_basenames = array( 'customize.php', 'wp-login.php' );
@@ -5833,30 +5842,30 @@ final class WP_Customize_Manager {
 			\wp_die( -1 );
 		}
 
-		if ( empty( $_POST['theme_action'] ) ) {
+		if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['theme_action'] ) ) {
 			WP_Functions_Functions::wp_send_json_error( 'missing_theme_action' );
 		}
-		$theme_action = WP_Formatting_Functions::sanitize_key( $_POST['theme_action'] );
+		$theme_action = WP_Formatting_Functions::sanitize_key( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['theme_action'] );
 		$themes       = array();
 		$args         = array();
 
 		// Define query filters based on user input.
-		if ( ! array_key_exists( 'search', $_POST ) ) {
+		if ( ! array_key_exists( 'search', ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' ) ) ) {
 			$args['search'] = '';
 		} else {
-			$args['search'] = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['search'] ) );
+			$args['search'] = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['search'] ) );
 		}
 
-		if ( ! array_key_exists( 'tags', $_POST ) ) {
+		if ( ! array_key_exists( 'tags', ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' ) ) ) {
 			$args['tag'] = '';
 		} else {
-			$args['tag'] = array_map( 'sanitize_text_field', WP_Formatting_Functions::wp_unslash( (array) $_POST['tags'] ) );
+			$args['tag'] = array_map( 'sanitize_text_field', WP_Formatting_Functions::wp_unslash( (array) ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['tags'] ) );
 		}
 
-		if ( ! array_key_exists( 'page', $_POST ) ) {
+		if ( ! array_key_exists( 'page', ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' ) ) ) {
 			$args['page'] = 1;
 		} else {
-			$args['page'] = WP_Load_Functions::absint( $_POST['page'] );
+			$args['page'] = WP_Load_Functions::absint( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['page'] );
 		}
 
 		WP_Admin_Theme_Functions::register_legacy_functions();
@@ -5867,7 +5876,7 @@ final class WP_Customize_Manager {
 			$themes = array( 'themes' => array() );
 			foreach ( \wp_prepare_themes_for_js() as $theme ) {
 				$theme['type']      = 'installed';
-				$theme['active']    = ( isset( $_POST['customized_theme'] ) && $_POST['customized_theme'] === $theme['id'] );
+				$theme['active']    = ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized_theme'] ) && ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized_theme'] === $theme['id'] );
 				$themes['themes'][] = $theme;
 			}
 		} elseif ( 'wporg' === $theme_action ) {
@@ -5947,7 +5956,7 @@ final class WP_Customize_Manager {
 				}
 
 				// Set active based on customized theme.
-				$theme->active = ( isset( $_POST['customized_theme'] ) && $_POST['customized_theme'] === $theme->slug );
+				$theme->active = ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized_theme'] ) && ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['customized_theme'] === $theme->slug );
 
 				// Map available theme properties to installed theme properties.
 				$theme->id            = $theme->slug;

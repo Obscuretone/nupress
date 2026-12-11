@@ -2160,7 +2160,8 @@ class WP_Theme_Functions {
 				'settings_previewed',
 				'autosaved',
 				'branching'
-			)
+			),
+			_wp_compose_instance_dependencies( array( '@request', '_registered_pages', 'pagenow', 'wpdb' ) )
 		);
 	}
 
@@ -2183,7 +2184,8 @@ class WP_Theme_Functions {
 				array(
 					'changeset_uuid'     => $changeset_post->post_name,
 					'settings_previewed' => false,
-				)
+				),
+				_wp_compose_instance_dependencies( array( '@request', '_registered_pages', 'pagenow', 'wpdb' ) )
 			);
 		}
 
