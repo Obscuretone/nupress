@@ -7,7 +7,7 @@
 
 class WP_Blocks_Block_Functions {
 	/** @see render_block_core_block() */
-	public static function render_block_core_block( $attributes, $content, $block_instance ) {
+	public static function render_block_core_block( &$wp_embed, $attributes, $content, $block_instance ) {
 		static $seen_refs = array();
 
 		if ( empty( $attributes['ref'] ) ) {
@@ -37,7 +37,6 @@ class WP_Blocks_Block_Functions {
 		$seen_refs[ $attributes['ref'] ] = true;
 
 		// Handle embeds for reusable blocks.
-		global $wp_embed;
 		$content = $wp_embed->run_shortcode( $reusable_block->post_content );
 		$content = $wp_embed->autoembed( $content );
 

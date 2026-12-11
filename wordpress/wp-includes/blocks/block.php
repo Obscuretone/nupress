@@ -17,7 +17,9 @@
  * @return string Rendered HTML of the referenced block.
  */
 function render_block_core_block( $attributes, $content, $block_instance ) {
-	return WP_Blocks_Block_Functions::render_block_core_block( $attributes, $content, $block_instance );
+	global $wp_embed;
+
+	return WP_Blocks_Block_Functions::render_block_core_block( $wp_embed, $attributes, $content, $block_instance );
 }
 
 /**
