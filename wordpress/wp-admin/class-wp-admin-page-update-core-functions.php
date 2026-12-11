@@ -708,7 +708,7 @@ class WP_Admin_Page_Update_Core_Functions {
 		$wp_version     = wp_get_wp_version();
 		$cur_wp_version = preg_replace( '/-.*$/', '', $wp_version );
 
-		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		WP_Admin_Plugin_Install_Functions::register_legacy_functions();
 		$plugins = get_plugin_updates();
 		if ( empty( $plugins ) ) {
 			echo '<h2>' . __( 'Plugins' ) . '</h2>';

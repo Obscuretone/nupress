@@ -311,7 +311,7 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 
 		// Handle translation installation.
 		if ( ! empty( $_POST['WPLANG'] ) && current_user_can( 'install_languages' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+			WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
 			if ( wp_can_install_language_pack() ) {
 				$language = wp_download_language_pack( $_POST['WPLANG'] );

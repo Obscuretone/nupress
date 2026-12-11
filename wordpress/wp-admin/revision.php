@@ -12,7 +12,7 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-require ABSPATH . 'wp-admin/includes/revision.php';
+WP_Admin_Revision_Functions::register_legacy_functions();
 
 /**
  * @global int    $revision_id Optional. The revision ID.

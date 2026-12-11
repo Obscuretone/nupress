@@ -921,7 +921,7 @@ class WP_Update_Functions {
 
 		// If running blog-side, bail unless we've not checked in the last 12 hours.
 		if ( ! function_exists( 'get_plugins' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			WP_Admin_Plugin_Functions::register_legacy_functions();
 		}
 
 		$plugins      = get_plugins();

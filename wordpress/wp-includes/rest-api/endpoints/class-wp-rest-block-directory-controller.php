@@ -76,8 +76,8 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_items( $request ) {
-		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		WP_Admin_Plugin_Install_Functions::register_legacy_functions();
+		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		$response = plugins_api(
 			'query_plugins',
@@ -196,7 +196,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	 * @return string The plugin file found matching it.
 	 */
 	protected function find_plugin_for_slug( $slug ) {
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		$plugin_files = get_plugins( '/' . $slug );
 

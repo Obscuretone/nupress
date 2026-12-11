@@ -347,7 +347,7 @@ class WP_Site_Health_Auto_Updates {
 
 		// Make sure the `get_core_checksums()` function is available during our REST API call.
 		if ( ! function_exists( 'get_core_checksums' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/update.php';
+			WP_Admin_Update_Functions::register_legacy_functions();
 		}
 
 		$checksums = get_core_checksums( $wp_version, 'en_US' );

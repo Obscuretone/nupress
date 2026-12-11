@@ -2412,7 +2412,7 @@ class WP_Site_Health {
 		);
 
 		if ( ! function_exists( 'got_mod_rewrite' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/misc.php';
+			WP_Admin_Misc_Functions::register_legacy_functions();
 		}
 
 		if ( got_mod_rewrite() ) {

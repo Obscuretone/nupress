@@ -131,7 +131,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 	 * @global string                $term  The search term.
 	 */
 	public function prepare_items() {
-		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		WP_Admin_Plugin_Install_Functions::register_legacy_functions();
 
 		global $tabs, $tab, $paged, $type, $term;
 

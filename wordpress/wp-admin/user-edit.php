@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 /** WordPress Translation Installation API */
-require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
 /**
  * @global wpdb    $wpdb                  WordPress database abstraction object.

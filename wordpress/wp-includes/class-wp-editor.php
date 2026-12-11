@@ -225,7 +225,7 @@ final class _WP_Editors {
 				self::$has_medialib = true;
 
 				if ( ! function_exists( 'media_buttons' ) ) {
-					require ABSPATH . 'wp-admin/includes/media.php';
+					WP_Admin_Media_Functions::register_legacy_functions();
 				}
 
 				echo '<div id="wp-' . $editor_id_attr . '-media-buttons" class="wp-media-buttons">';

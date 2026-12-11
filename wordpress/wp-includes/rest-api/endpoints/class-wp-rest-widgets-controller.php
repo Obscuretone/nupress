@@ -526,7 +526,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	protected function save_widget( $request, $sidebar_id ) {
 		global $wp_widget_factory, $wp_registered_widget_updates;
 
-		require_once ABSPATH . 'wp-admin/includes/widgets.php'; // For next_widget_id_number().
+		WP_Admin_Widgets_Functions::register_legacy_functions(); // For next_widget_id_number().
 
 		if ( isset( $request['id'] ) ) {
 			// Saving an existing widget.

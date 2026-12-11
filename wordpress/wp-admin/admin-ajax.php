@@ -36,7 +36,7 @@ if ( empty( $_REQUEST['action'] ) || ! is_scalar( $_REQUEST['action'] ) ) {
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
 /** Load Ajax Handlers for WordPress Core */
-require_once ABSPATH . 'wp-admin/includes/ajax-actions.php';
+WP_Admin_Ajax_Actions_Functions::register_legacy_functions();
 
 send_nosniff_header();
 nocache_headers();

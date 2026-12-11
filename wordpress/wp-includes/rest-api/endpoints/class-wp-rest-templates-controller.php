@@ -913,7 +913,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 				return empty( $theme_name ) ? $template_object->theme : $theme_name;
 			case 'plugin':
 				if ( ! function_exists( 'get_plugins' ) ) {
-					require_once ABSPATH . 'wp-admin/includes/plugin.php';
+					WP_Admin_Plugin_Functions::register_legacy_functions();
 				}
 				if ( isset( $template_object->plugin ) ) {
 					$plugins = wp_get_active_and_valid_plugins();

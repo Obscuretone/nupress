@@ -524,7 +524,7 @@ wp_plugin_directory_constants();
 $GLOBALS['wp_plugin_paths'] = array();
 
 // To make get_plugin_data() available for both network-activated and site-activated plugins, see #62244 and #64249.
-require_once ABSPATH . 'wp-admin/includes/plugin.php';
+WP_Admin_Plugin_Functions::register_legacy_functions();
 
 // Load must-use plugins.
 foreach ( wp_get_mu_plugins() as $mu_plugin ) {

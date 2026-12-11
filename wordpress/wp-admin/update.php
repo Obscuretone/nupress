@@ -107,7 +107,7 @@ if ( isset( $_GET['action'] ) ) {
 			wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/plugin-install.php'; // For plugins_api().
+		WP_Admin_Plugin_Install_Functions::register_legacy_functions(); // For plugins_api().
 
 		check_admin_referer( 'install-plugin_' . $plugin );
 		$api = plugins_api(

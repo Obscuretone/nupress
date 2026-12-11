@@ -6797,7 +6797,7 @@ All at ###SITENAME###
 	/** @see wp_privacy_personal_data_cleanup_requests() */
 	public static function wp_privacy_personal_data_cleanup_requests(): void {
 		if ( ! function_exists( '_wp_personal_data_cleanup_requests' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
+			WP_Admin_Privacy_Tools_Functions::register_legacy_functions();
 		}
 		_wp_personal_data_cleanup_requests();
 	}

@@ -640,7 +640,7 @@ class WP_View_Config_Functions {
 					break;
 				case 'plugin':
 					if ( ! function_exists( 'get_plugins' ) ) {
-						require_once ABSPATH . 'wp-admin/includes/plugin.php';
+						WP_Admin_Plugin_Functions::register_legacy_functions();
 					}
 					$plugin_name = '';
 					if ( isset( $template->plugin ) ) {

@@ -244,4 +244,112 @@ class WP_Admin_Translation_Install_Functions {
 
 		return true;
 	}
+
+	/** Registers the public functions declared by translation-install.php. */
+	public static function register_legacy_functions(): void {
+		static $registered = false;
+
+		if ( $registered ) {
+			return;
+		}
+
+		$registered = true;
+
+		/**
+		 * Retrieve translations from WordPress Translation API.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @param string       $type Type of translations. Accepts 'plugins', 'themes', 'core'.
+		 * @param array|object $args Translation API arguments. Optional.
+		 * @return array|WP_Error {
+		 *     On success an associative array of translations, WP_Error on failure.
+		 *
+		 *     @type array $translations {
+		 *         List of translations, each an array of data.
+		 *
+		 *         @type array ...$0 {
+		 *             @type string   $language     Language code.
+		 *             @type string   $version      WordPress version.
+		 *             @type string   $updated      Date the translation was last updated, in MySQL datetime format.
+		 *             @type string   $english_name English name of the language.
+		 *             @type string   $native_name  Native name of the language.
+		 *             @type string   $package      URL to download the translation package.
+		 *             @type string[] $iso          Array of ISO language codes.
+		 *             @type array    $strings      Array of translated strings used in the installation process.
+		 *         }
+		 *     }
+		 * }
+		 */
+		function translations_api( $type, $args = null ) {
+			return WP_Admin_Translation_Install_Functions::translations_api( $type, $args );
+		}
+
+		/**
+		 * Get available translations from the WordPress.org API.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @see translations_api()
+		 *
+		 * @return array {
+		 *     Array of translations keyed by the language code, each an associative array of data.
+		 *     If the API response results in an error, an empty array will be returned.
+		 *
+		 *     @type array ...$0 {
+		 *         @type string   $language     Language code.
+		 *         @type string   $version      WordPress version.
+		 *         @type string   $updated      Date the translation was last updated, in MySQL datetime format.
+		 *         @type string   $english_name English name of the language.
+		 *         @type string   $native_name  Native name of the language.
+		 *         @type string   $package      URL to download the translation package.
+		 *         @type string[] $iso          Array of ISO language codes.
+		 *         @type array    $strings      Array of translated strings used in the installation process.
+		 *     }
+		 * }
+		 */
+		function wp_get_available_translations() {
+			return WP_Admin_Translation_Install_Functions::wp_get_available_translations();
+		}
+
+		/**
+		 * Output the select form for the language selection on the installation screen.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @global string $wp_local_package Locale code of the package.
+		 *
+		 * @param array[] $languages Array of available languages (populated via the Translation API).
+		 */
+		function wp_install_language_form( $languages ) {
+			return WP_Admin_Translation_Install_Functions::wp_install_language_form( $languages );
+		}
+
+		/**
+		 * Download a language pack.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @see wp_get_available_translations()
+		 *
+		 * @param string $download Language code to download.
+		 * @return string|false Returns the language code if successfully downloaded
+		 *                      (or already installed), or false on failure.
+		 */
+		function wp_download_language_pack( $download ) {
+			return WP_Admin_Translation_Install_Functions::wp_download_language_pack( $download );
+		}
+
+		/**
+		 * Check if WordPress has access to the filesystem without asking for
+		 * credentials.
+		 *
+		 * @since 4.0.0
+		 *
+		 * @return bool Returns true on success, false on failure.
+		 */
+		function wp_can_install_language_pack() {
+			return WP_Admin_Translation_Install_Functions::wp_can_install_language_pack();
+		}
+	}
 }

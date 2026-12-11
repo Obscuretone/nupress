@@ -78,7 +78,7 @@ require ABSPATH . 'wp-settings.php';
 require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 /** Load WordPress Translation Installation API */
-require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
 nocache_headers();
 

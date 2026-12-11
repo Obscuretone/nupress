@@ -22,44 +22,44 @@ if ( ! defined( 'WP_ADMIN' ) ) {
 require_once ABSPATH . 'wp-admin/includes/admin-filters.php';
 
 /** WordPress Bookmark Administration API */
-require_once ABSPATH . 'wp-admin/includes/bookmark.php';
+WP_Admin_Bookmark_Functions::register_legacy_functions();
 
 /** WordPress Comment Administration API */
-require_once ABSPATH . 'wp-admin/includes/comment.php';
+WP_Admin_Comment_Functions::register_legacy_functions();
 
 /** WordPress Administration File API */
 require_once ABSPATH . 'wp-admin/includes/file.php';
 
 /** WordPress Image Administration API */
-require_once ABSPATH . 'wp-admin/includes/image.php';
+WP_Admin_Image_Functions::register_legacy_functions();
 
 /** WordPress Media Administration API */
-require_once ABSPATH . 'wp-admin/includes/media.php';
+WP_Admin_Media_Functions::register_legacy_functions();
 
 /** WordPress Import Administration API */
-require_once ABSPATH . 'wp-admin/includes/import.php';
+WP_Admin_Import_Functions::register_legacy_functions();
 
 /** WordPress Misc Administration API */
-require_once ABSPATH . 'wp-admin/includes/misc.php';
+WP_Admin_Misc_Functions::register_legacy_functions();
 
 /** WordPress Misc Administration API */
 class_exists( 'WP_Privacy_Policy_Content' );
 
 /** WordPress Options Administration API */
-require_once ABSPATH . 'wp-admin/includes/options.php';
+WP_Admin_Options_Functions::register_legacy_functions();
 
 /** WordPress Plugin Administration API */
-require_once ABSPATH . 'wp-admin/includes/plugin.php';
+WP_Admin_Plugin_Functions::register_legacy_functions();
 
 /** WordPress Post Administration API */
-require_once ABSPATH . 'wp-admin/includes/post.php';
+WP_Admin_Post_Functions::register_legacy_functions();
 
 /** WordPress Administration Screen API */
 class_exists( 'WP_Screen' );
-require_once ABSPATH . 'wp-admin/includes/screen.php';
+WP_Admin_Screen_Functions::register_legacy_functions();
 
 /** WordPress Taxonomy Administration API */
-require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
+WP_Admin_Taxonomy_Functions::register_legacy_functions();
 
 /** WordPress Template Administration API */
 require_once ABSPATH . 'wp-admin/includes/template.php';
@@ -67,28 +67,28 @@ require_once ABSPATH . 'wp-admin/includes/template.php';
 /** WordPress List Table Administration API and base class */
 class_exists( 'WP_List_Table' );
 class_exists( '_WP_List_Table_Compat' );
-require_once ABSPATH . 'wp-admin/includes/list-table.php';
+WP_Admin_List_Table_Functions::register_legacy_functions();
 
 /** WordPress Theme Administration API */
-require_once ABSPATH . 'wp-admin/includes/theme.php';
+WP_Admin_Theme_Functions::register_legacy_functions();
 
 /** WordPress Privacy Functions */
-require_once ABSPATH . 'wp-admin/includes/privacy-tools.php';
+WP_Admin_Privacy_Tools_Functions::register_legacy_functions();
 
 /** WordPress Privacy List Table classes. */
 // Previously in wp-admin/includes/user.php. Need to be loaded for backward compatibility.
 class_exists( 'WP_Privacy_Requests_Table' );
-require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-data-export-requests-list-table.php';
-require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-data-removal-requests-list-table.php';
+class_exists( 'WP_Privacy_Data_Export_Requests_List_Table' );
+class_exists( 'WP_Privacy_Data_Removal_Requests_List_Table' );
 
 /** WordPress User Administration API */
-require_once ABSPATH . 'wp-admin/includes/user.php';
+WP_Admin_User_Functions::register_legacy_functions();
 
 /** WordPress Site Icon API */
 class_exists( 'WP_Site_Icon' );
 
 /** WordPress Update Administration API */
-require_once ABSPATH . 'wp-admin/includes/update.php';
+WP_Admin_Update_Functions::register_legacy_functions();
 
 /** WordPress Deprecated Administration API */
 require_once ABSPATH . 'wp-admin/includes/deprecated.php';
@@ -96,6 +96,6 @@ require_once ABSPATH . 'wp-admin/includes/deprecated.php';
 /** WordPress Multisite support API */
 if ( is_multisite() ) {
 	require_once ABSPATH . 'wp-admin/includes/ms-admin-filters.php';
-	require_once ABSPATH . 'wp-admin/includes/ms.php';
+	WP_Admin_MS_Functions::register_legacy_functions();
 	require_once ABSPATH . 'wp-admin/includes/ms-deprecated.php';
 }

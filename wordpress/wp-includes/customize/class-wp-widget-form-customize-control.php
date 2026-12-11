@@ -96,7 +96,7 @@ class WP_Widget_Form_Customize_Control extends WP_Customize_Control {
 		}
 
 		// Get the widget_control and widget_content.
-		require_once ABSPATH . 'wp-admin/includes/widgets.php';
+		WP_Admin_Widgets_Functions::register_legacy_functions();
 
 		$widget                = $wp_registered_widgets[ $this->widget_id ];
 		$widget['params'][0] ??= array();

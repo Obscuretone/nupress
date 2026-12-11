@@ -46,4 +46,15 @@ $_SERVER["SERVER_PROTOCOL"] = "HTTP/2";
 if ( "HTTP/2" !== wp_get_server_protocol() || "posts" !== _n_noop( "post", "posts" )["plural"] ) { exit( 1 ); }
 '
 printf '%s\n' 'PASS standalone bootstrap and translation helpers load.'
+
+php -d display_errors=stderr -r '
+require "/core/wp-includes/autoload.php";
+if ( ! class_exists( "WP_Bookmark_Functions" ) || function_exists( "get_bookmarks" ) ) { exit( 1 ); }
+require "/core/wp-includes/bookmark.php";
+require "/core/wp-includes/bookmark.php";
+require "/core/wp-admin/includes/ajax-actions.php";
+require "/core/wp-admin/includes/ajax-actions.php";
+if ( ! function_exists( "get_bookmarks" ) || ! function_exists( "wp_ajax_nopriv_heartbeat" ) ) { exit( 1 ); }
+'
+printf '%s\n' 'PASS legacy content and AJAX paths can register their functions twice.'
 SH

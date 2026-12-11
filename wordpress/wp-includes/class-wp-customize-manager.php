@@ -409,7 +409,7 @@ final class WP_Customize_Manager {
 
 		// Add theme update notices.
 		if ( current_user_can( 'install_themes' ) || current_user_can( 'update_themes' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/update.php';
+			WP_Admin_Update_Functions::register_legacy_functions();
 			add_action( 'customize_controls_print_footer_scripts', 'wp_print_admin_notice_templates' );
 		}
 	}
@@ -1670,8 +1670,8 @@ final class WP_Customize_Manager {
 
 		// Such is The WordPress Way.
 		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
+		WP_Admin_Media_Functions::register_legacy_functions();
+		WP_Admin_Image_Functions::register_legacy_functions();
 
 		foreach ( $attachments as $symbol => $attachment ) {
 
@@ -5856,7 +5856,7 @@ final class WP_Customize_Manager {
 			$args['page'] = absint( $_POST['page'] );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/theme.php';
+		WP_Admin_Theme_Functions::register_legacy_functions();
 
 		if ( 'installed' === $theme_action ) {
 

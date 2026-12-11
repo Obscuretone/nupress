@@ -30,7 +30,7 @@ if ( is_multisite() ) {
 	}
 }
 
-require_once __DIR__ . '/includes/network.php';
+WP_Admin_Network_Functions::register_legacy_functions();
 
 // We need to create references to ms global tables to enable Network.
 foreach ( $wpdb->tables( 'ms_global' ) as $table => $prefixed_table ) {

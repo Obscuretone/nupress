@@ -159,7 +159,7 @@ class WP_Plugin_Dependencies {
 	 * @return bool Whether the plugin has active dependents.
 	 */
 	public static function has_active_dependents( $plugin_file ) {
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		$dependents = self::get_dependents( self::convert_to_slug( $plugin_file ) );
 		foreach ( $dependents as $dependent ) {
@@ -231,7 +231,7 @@ class WP_Plugin_Dependencies {
 			return false;
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		foreach ( self::$dependencies[ $plugin_file ] as $dependency ) {
 			$dependency_filepath = self::get_dependency_filepath( $dependency );
@@ -488,7 +488,7 @@ class WP_Plugin_Dependencies {
 			wp_send_json_success( $status );
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		$inactive_dependencies = array();
 		foreach ( $dependencies as $dependency ) {
@@ -537,7 +537,7 @@ class WP_Plugin_Dependencies {
 			return self::$plugins;
 		}
 
-		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		WP_Admin_Plugin_Functions::register_legacy_functions();
 		self::$plugins = get_plugins();
 
 		return self::$plugins;
@@ -686,7 +686,7 @@ class WP_Plugin_Dependencies {
 			}
 
 			if ( ! function_exists( 'plugins_api' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+				WP_Admin_Plugin_Install_Functions::register_legacy_functions();
 			}
 
 			$information = plugins_api(

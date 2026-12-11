@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 /** Load WordPress dashboard API */
-require_once ABSPATH . 'wp-admin/includes/dashboard.php';
+WP_Admin_Dashboard_Functions::register_legacy_functions();
 
 wp_dashboard_setup();
 

@@ -22,7 +22,7 @@ require_once ABSPATH . 'wp-admin/admin.php';
 header( 'Content-Type: text/plain; charset=' . get_option( 'blog_charset' ) );
 
 if ( isset( $_REQUEST['action'] ) && 'upload-attachment' === $_REQUEST['action'] ) {
-	require ABSPATH . 'wp-admin/includes/ajax-actions.php';
+	WP_Admin_Ajax_Actions_Functions::register_legacy_functions();
 
 	send_nosniff_header();
 	nocache_headers();

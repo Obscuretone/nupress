@@ -631,8 +631,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// Include media and image functions to get access to wp_generate_attachment_metadata().
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
+		WP_Admin_Media_Functions::register_legacy_functions();
+		WP_Admin_Image_Functions::register_legacy_functions();
 
 		/*
 		 * Post-process the upload (create image sub-sizes, make PDF thumbnails, etc.) and insert attachment meta.
@@ -856,7 +856,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$alt  = '';
 
 		// Include image functions to get access to wp_read_image_metadata().
-		require_once ABSPATH . 'wp-admin/includes/image.php';
+		WP_Admin_Image_Functions::register_legacy_functions();
 
 		// Use image exif/iptc data for title and caption defaults if possible.
 		$image_meta = wp_read_image_metadata( $file );
@@ -1036,7 +1036,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	public function post_process_item( $request ) {
 		switch ( $request['action'] ) {
 			case 'create-image-subsizes':
-				require_once ABSPATH . 'wp-admin/includes/image.php';
+				WP_Admin_Image_Functions::register_legacy_functions();
 				wp_update_image_subsizes( $request['id'] );
 				break;
 		}
@@ -1089,7 +1089,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, WP_Error object on failure.
 	 */
 	public function edit_media_item( $request ) {
-		require_once ABSPATH . 'wp-admin/includes/image.php';
+		WP_Admin_Image_Functions::register_legacy_functions();
 
 		$attachment_id = $request['id'];
 
@@ -1542,7 +1542,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( in_array( 'missing_image_sizes', $fields, true ) ) {
-			require_once ABSPATH . 'wp-admin/includes/image.php';
+			WP_Admin_Image_Functions::register_legacy_functions();
 			$data['missing_image_sizes'] = array_keys( wp_get_missing_image_subsizes( $post->ID ) );
 
 			// Handle PDFs which don't use wp_get_missing_image_subsizes().
@@ -2291,7 +2291,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// Include multisite admin functions to get access to upload_is_user_over_quota().
-		require_once ABSPATH . 'wp-admin/includes/ms.php';
+		WP_Admin_MS_Functions::register_legacy_functions();
 
 		if ( upload_is_user_over_quota( false ) ) {
 			return new WP_Error(

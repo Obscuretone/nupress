@@ -1314,7 +1314,7 @@ class WP_L10n_Functions {
 
 		$translations = $parsed_args['translations'];
 		if ( empty( $translations ) ) {
-			require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+			WP_Admin_Translation_Install_Functions::register_legacy_functions();
 			$translations = wp_get_available_translations();
 		}
 

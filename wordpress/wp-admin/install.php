@@ -38,7 +38,7 @@ require_once dirname( __DIR__ ) . '/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 /** Load WordPress Translation Install API */
-require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
 /** Load wpdb */
 require_once ABSPATH . WPINC . '/class-wpdb.php';

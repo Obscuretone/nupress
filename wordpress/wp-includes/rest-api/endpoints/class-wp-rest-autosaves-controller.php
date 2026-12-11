@@ -226,7 +226,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 
 		// We need to check post lock to ensure the original author didn't leave their browser tab open.
 		if ( ! function_exists( 'wp_check_post_lock' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/post.php';
+			WP_Admin_Post_Functions::register_legacy_functions();
 		}
 
 		$post_lock_is_active = wp_check_post_lock( $post->ID );

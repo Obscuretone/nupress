@@ -8,7 +8,7 @@
 
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
-require_once __DIR__ . '/includes/credits.php';
+WP_Admin_Credits_Functions::register_legacy_functions();
 
 // Used in the HTML title tag.
 $title = __( 'Credits' );

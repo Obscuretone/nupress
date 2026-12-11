@@ -11,7 +11,7 @@
 require_once __DIR__ . '/admin.php';
 
 /** WordPress Translation Installation API */
-require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
 if ( ! current_user_can( 'create_sites' ) ) {
 	wp_die( __( 'Sorry, you are not allowed to add sites to this network.' ) );

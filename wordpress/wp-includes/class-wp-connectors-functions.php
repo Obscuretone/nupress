@@ -643,7 +643,7 @@ class WP_Connectors_Functions {
 		$registry = AiClient::defaultRegistry();
 
 		if ( ! function_exists( 'validate_plugin' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			WP_Admin_Plugin_Functions::register_legacy_functions();
 		}
 
 		$connectors = array();

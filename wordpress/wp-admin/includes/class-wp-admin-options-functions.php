@@ -120,4 +120,51 @@ class WP_Admin_Options_Functions {
 		echo '<input name="blog_charset" type="text" id="blog_charset" value="' . esc_attr( get_option( 'blog_charset' ) ) . '" class="regular-text" />';
 		echo '<p class="description">' . __( 'The <a href="https://wordpress.org/documentation/article/wordpress-glossary/#character-set">character encoding</a> of your site (UTF-8 is recommended)' ) . '</p>';
 	}
+
+	/** Registers the public functions declared by options.php. */
+	public static function register_legacy_functions(): void {
+		static $registered = false;
+
+		if ( $registered ) {
+			return;
+		}
+
+		$registered = true;
+
+		/**
+		 * Output JavaScript to toggle display of additional settings if avatars are disabled.
+		 *
+		 * @since 4.2.0
+		 */
+		function options_discussion_add_js() {
+			return WP_Admin_Options_Functions::options_discussion_add_js();
+		}
+
+		/**
+		 * Display JavaScript on the page.
+		 *
+		 * @since 3.5.0
+		 */
+		function options_general_add_js() {
+			return WP_Admin_Options_Functions::options_general_add_js();
+		}
+
+		/**
+		 * Display JavaScript on the page.
+		 *
+		 * @since 3.5.0
+		 */
+		function options_reading_add_js() {
+			return WP_Admin_Options_Functions::options_reading_add_js();
+		}
+
+		/**
+		 * Render the site charset setting.
+		 *
+		 * @since 3.5.0
+		 */
+		function options_reading_blog_charset() {
+			return WP_Admin_Options_Functions::options_reading_blog_charset();
+		}
+	}
 }
