@@ -19,7 +19,9 @@
  * @return string The rendered block content.
  */
 function render_block_core_query_total( $attributes, $content, $block ) {
-	return WP_Blocks_Query_Total_Functions::render_block_core_query_total( $attributes, $content, $block );
+	global $wp_query;
+
+	return WP_Blocks_Query_Total_Functions::render_block_core_query_total( $wp_query, $_GET, $attributes, $content, $block );
 }
 
 /**
