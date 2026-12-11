@@ -1667,7 +1667,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 			);
 		}
 
-		$comma       = WP_L10n_Functions::wp_get_list_item_separator();
+		$comma       = \wp_get_list_item_separator();
 		$required_by = sprintf(
 			/* translators: %s: List of dependencies. */
 			__( '<strong>Required by:</strong> %s' ),
@@ -1701,7 +1701,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		}
 
 		$is_active = WP_Load_Functions::is_multisite() ? WP_Admin_Plugin_Functions::is_plugin_active_for_network( $dependent ) : WP_Admin_Plugin_Functions::is_plugin_active( $dependent );
-		$comma     = WP_L10n_Functions::wp_get_list_item_separator();
+		$comma     = \wp_get_list_item_separator();
 		$requires  = sprintf(
 			/* translators: %s: List of dependency names. */
 			__( '<strong>Requires:</strong> %s' ),

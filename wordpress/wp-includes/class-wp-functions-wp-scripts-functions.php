@@ -241,8 +241,8 @@ class WP_Functions_Wp_Scripts_Functions {
 					/* translators: 1: $args, 2: List of unrecognized keys, 3: List of supported keys. */
 					__( 'Unrecognized key(s) in the %1$s param: %2$s. Supported keys: %3$s' ),
 					'$args',
-					implode( WP_L10n_Functions::wp_get_list_item_separator(), $unknown_keys ),
-					implode( WP_L10n_Functions::wp_get_list_item_separator(), $allowed_keys )
+					implode( \wp_get_list_item_separator(), $unknown_keys ),
+					implode( \wp_get_list_item_separator(), $allowed_keys )
 				),
 				'7.0.0'
 			);

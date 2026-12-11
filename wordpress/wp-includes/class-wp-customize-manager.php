@@ -2147,14 +2147,14 @@ final class WP_Customize_Manager {
 			$allowed_hosts[] = $host;
 		}
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( WP_User_Functions::get_current_user_id() );
+		$switched_locale = \switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 		$l10n            = array(
 			'shiftClickToEdit'  => __( 'Shift-click to edit this element.' ),
 			'linkUnpreviewable' => __( 'This link is not live-previewable.' ),
 			'formUnpreviewable' => __( 'This form is not live-previewable.' ),
 		);
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		$settings = array(

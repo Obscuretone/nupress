@@ -46,8 +46,8 @@ class WP_Locale_Switcher {
 	 * @since 4.7.0
 	 */
 	public function __construct() {
-		$this->original_locale     = WP_L10n_Functions::determine_locale();
-		$this->available_languages = array_merge( array( 'en_US' ), WP_L10n_Functions::get_available_languages() );
+		$this->original_locale     = \determine_locale();
+		$this->available_languages = array_merge( array( 'en_US' ), \get_available_languages() );
 	}
 
 	/**
@@ -73,7 +73,7 @@ class WP_Locale_Switcher {
 	 * @return bool True on success, false on failure.
 	 */
 	public function switch_to_locale( $locale, $user_id = false ) {
-		$current_locale = WP_L10n_Functions::determine_locale();
+		$current_locale = \determine_locale();
 		if ( $current_locale === $locale ) {
 			return false;
 		}
@@ -259,8 +259,8 @@ class WP_Locale_Switcher {
 			 * Unload current text domain but allow them to be reloaded
 			 * after switching back or to another locale.
 			 */
-			WP_L10n_Functions::unload_textdomain( $domain, true );
-			WP_L10n_Functions::get_translations_for_domain( $domain );
+			\unload_textdomain( $domain, true );
+			\get_translations_for_domain( $domain );
 		}
 	}
 

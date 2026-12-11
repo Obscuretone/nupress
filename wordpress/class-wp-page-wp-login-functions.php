@@ -137,7 +137,7 @@ class WP_Page_Wp_Login_Functions {
 
 		$classes = array( 'login-action-' . $action, 'wp-core-ui', 'admin-color-modern' );
 
-		if ( WP_L10n_Functions::is_rtl() ) {
+		if ( \is_rtl() ) {
 			$classes[] = 'rtl';
 		}
 
@@ -153,7 +153,7 @@ class WP_Page_Wp_Login_Functions {
 			}
 		}
 
-		$classes[] = 'locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_locale() ) ) );
+		$classes[] = 'locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', \get_locale() ) ) );
 
 		/**
 		 * Filters the login page body classes.
@@ -329,7 +329,7 @@ class WP_Page_Wp_Login_Functions {
 			 */
 			apply_filters( 'login_display_language_dropdown', true )
 		) {
-			$languages = WP_L10n_Functions::get_available_languages();
+			$languages = \get_available_languages();
 
 			if ( ! empty( $languages ) ) {
 				?>
@@ -344,7 +344,7 @@ class WP_Page_Wp_Login_Functions {
 						$args = array(
 							'id'                          => 'language-switcher-locales',
 							'name'                        => 'wp_lang',
-							'selected'                    => WP_L10n_Functions::determine_locale(),
+							'selected'                    => \determine_locale(),
 							'show_available_translations' => false,
 							'explicit_option_en_us'       => true,
 							'languages'                   => $languages,

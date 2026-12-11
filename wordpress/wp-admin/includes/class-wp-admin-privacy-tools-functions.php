@@ -271,9 +271,9 @@ class WP_Admin_Privacy_Tools_Functions {
 
 		// Localize message content for user; fallback to site default for visitors.
 		if ( ! empty( $request->user_id ) ) {
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $request->user_id );
+			$switched_locale = \switch_to_user_locale( $request->user_id );
 		} else {
-			$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+			$switched_locale = \switch_to_locale( \get_locale() );
 		}
 
 		/** This filter is documented in wp-includes/functions.php */
@@ -416,7 +416,7 @@ All at ###SITENAME###
 		$mail_success = wp_mail( $request_email, $subject, $content, $headers );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		if ( ! $mail_success ) {

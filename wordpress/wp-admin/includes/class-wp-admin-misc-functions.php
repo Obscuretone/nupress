@@ -97,7 +97,7 @@ class WP_Admin_Misc_Functions {
 			$insertion = explode( "\n", $insertion );
 		}
 
-		$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+		$switched_locale = \switch_to_locale( \get_locale() );
 
 		$instructions = sprintf(
 			/* translators: 1: Marker. */
@@ -126,7 +126,7 @@ Any changes to the directives between these markers will be overwritten.'
 		$instructions = apply_filters( 'insert_with_markers_inline_instructions', $instructions, $marker );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		$insertion = array_merge( $instructions, $insertion );
@@ -924,7 +924,7 @@ Any changes to the directives between these markers will be overwritten.'
 		);
 		WP_Option_Functions::update_option( 'adminhash', $new_admin_email, false );
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( WP_User_Functions::get_current_user_id() );
+		$switched_locale = \switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 
 		/* translators: Do not translate USERNAME, ADMIN_URL, EMAIL, SITENAME, SITEURL: those are placeholders. */
 		$email_text = __(
@@ -1002,7 +1002,7 @@ All at ###SITENAME###
 		wp_mail( $value, $subject, $content );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 	}
 

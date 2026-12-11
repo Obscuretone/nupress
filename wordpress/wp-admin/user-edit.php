@@ -406,7 +406,7 @@ switch ( $action ) {
 					<?php endif; ?>
 
 					<?php
-					$languages                = WP_L10n_Functions::get_available_languages();
+					$languages                = \get_available_languages();
 					$can_install_translations = WP_Capabilities_Functions::current_user_can( 'install_languages' ) && WP_Admin_Translation_Install_Functions::wp_can_install_language_pack();
 					?>
 					<?php if ( $languages || $can_install_translations ) : ?>

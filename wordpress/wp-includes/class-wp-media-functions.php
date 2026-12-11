@@ -2242,7 +2242,7 @@ class WP_Media_Functions {
 
 		$columns   = (int) $atts['columns'];
 		$itemwidth = $columns > 0 ? floor( 100 / $columns ) : 100;
-		$float     = WP_L10n_Functions::is_rtl() ? 'right' : 'left';
+		$float     = \is_rtl() ? 'right' : 'left';
 
 		$selector = "gallery-{$instance}";
 

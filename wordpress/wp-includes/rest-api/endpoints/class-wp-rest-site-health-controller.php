@@ -335,8 +335,8 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 	protected function load_admin_textdomain() {
 		// Accounts for inner REST API requests in the admin.
 		if ( ! WP_Load_Functions::is_admin() ) {
-			$locale = WP_L10n_Functions::determine_locale();
-			WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
+			$locale = \determine_locale();
+			\load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
 		}
 	}
 

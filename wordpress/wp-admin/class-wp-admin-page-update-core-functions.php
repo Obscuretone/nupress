@@ -11,9 +11,9 @@ class WP_Admin_Page_Update_Core_Functions {
 		static $first_pass = true;
 
 		$wp_version     = WP_Functions_Functions::wp_get_wp_version();
-		$version_string = sprintf( '%s&ndash;%s', $update->current, WP_L10n_Functions::get_locale() );
+		$version_string = sprintf( '%s&ndash;%s', $update->current, \get_locale() );
 
-		if ( 'en_US' === $update->locale && 'en_US' === WP_L10n_Functions::get_locale() ) {
+		if ( 'en_US' === $update->locale && 'en_US' === \get_locale() ) {
 			$version_string = $update->current;
 		} elseif ( 'en_US' === $update->locale && $update->packages->partial && $wp_version === $update->partial_version ) {
 			$updates = WP_Admin_Update_Functions::get_core_updates();
@@ -21,7 +21,7 @@ class WP_Admin_Page_Update_Core_Functions {
 				// If the only available update is a partial builds, it doesn't need a language-specific version string.
 				$version_string = $update->current;
 			}
-		} elseif ( 'en_US' === $update->locale && 'en_US' !== WP_L10n_Functions::get_locale() ) {
+		} elseif ( 'en_US' === $update->locale && 'en_US' !== \get_locale() ) {
 			$version_string = sprintf( '%s&ndash;%s', $update->current, $update->locale );
 		}
 
@@ -154,7 +154,7 @@ class WP_Admin_Page_Update_Core_Functions {
 
 		if ( 'en_US' !== $update->locale && ( ! isset( $wp_local_package ) || $wp_local_package !== $update->locale ) ) {
 			echo '<p class="hint">' . __( 'This localized version contains both the translation and various other localization fixes.' ) . '</p>';
-		} elseif ( 'en_US' === $update->locale && 'en_US' !== WP_L10n_Functions::get_locale() && ( ! $update->packages->partial && $wp_version === $update->partial_version ) ) {
+		} elseif ( 'en_US' === $update->locale && 'en_US' !== \get_locale() && ( ! $update->packages->partial && $wp_version === $update->partial_version ) ) {
 			// Partial builds don't need language-specific warnings.
 			echo '<p class="hint">' . sprintf(
 				/* translators: %s: WordPress version. */
@@ -382,7 +382,7 @@ class WP_Admin_Page_Update_Core_Functions {
 	public static function list_translation_updates() {
 		$translation_updates = WP_Admin_Update_Functions::wp_get_translation_update_data();
 		if ( ! $translation_updates ) {
-			if ( 'en_US' !== WP_L10n_Functions::get_locale() ) {
+			if ( 'en_US' !== \get_locale() ) {
 				echo '<h2>' . __( 'Translations' ) . '</h2>';
 				echo '<p>' . __( 'Your translations are all up to date.' ) . '</p>';
 			}

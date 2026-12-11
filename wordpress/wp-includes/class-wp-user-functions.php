@@ -1190,7 +1190,7 @@ class WP_User_Functions {
 
 		$switched_locale = false;
 		if ( ! empty( $send_password_change_email ) || ! empty( $send_email_change_email ) ) {
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user_id );
+			$switched_locale = \switch_to_user_locale( $user_id );
 		}
 
 		if ( ! empty( $send_password_change_email ) ) {
@@ -1312,7 +1312,7 @@ All at ###SITENAME###
 		}
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		// Update the cookies if the password changed.
@@ -1568,7 +1568,7 @@ All at ###SITENAME###
 		// Localize password reset message content for user.
 		$locale = WP_L10n_Functions::get_user_locale( $user_data );
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user_data->ID );
+		$switched_locale = \switch_to_user_locale( $user_data->ID );
 
 		if ( WP_Load_Functions::is_multisite() ) {
 			$site_name = WP_MS_Network_Functions::get_network()->site_name;
@@ -1674,7 +1674,7 @@ All at ###SITENAME###
 		$notification_email = apply_filters( 'retrieve_password_notification_email', $defaults, $key, $user_login, $user_data );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		if ( is_array( $notification_email ) ) {
@@ -1803,7 +1803,7 @@ All at ###SITENAME###
 
 		if ( ! empty( $request_cookies['wp_lang'] ) ) {
 			$wp_lang = WP_Formatting_Functions::sanitize_text_field( $request_cookies['wp_lang'] );
-			if ( in_array( $wp_lang, WP_L10n_Functions::get_available_languages(), true ) ) {
+			if ( in_array( $wp_lang, \get_available_languages(), true ) ) {
 				WP_User_Functions::update_user_meta( $user_id, 'locale', $wp_lang ); // Set user locale if defined on registration.
 			}
 		}
@@ -2332,9 +2332,9 @@ All at ###SITENAME###
 
 		// Localize message content for user; fallback to site default for visitors.
 		if ( ! empty( $request->user_id ) ) {
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $request->user_id );
+			$switched_locale = \switch_to_user_locale( $request->user_id );
 		} else {
-			$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+			$switched_locale = \switch_to_locale( \get_locale() );
 		}
 
 		/**
@@ -2571,7 +2571,7 @@ All at ###SITENAME###
 		$email_sent = wp_mail( $user_email, $subject, $content, $headers );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		if ( $email_sent ) {
@@ -2701,9 +2701,9 @@ All at ###SITENAME###
 
 		// Localize message content for user; fallback to site default for visitors.
 		if ( ! empty( $request->user_id ) ) {
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $request->user_id );
+			$switched_locale = \switch_to_user_locale( $request->user_id );
 		} else {
-			$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+			$switched_locale = \switch_to_locale( \get_locale() );
 		}
 
 		/*
@@ -2830,7 +2830,7 @@ All at ###SITENAME###
 		$email_sent = wp_mail( $email_data['email'], $subject, $content, $headers );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		if ( ! $email_sent ) {

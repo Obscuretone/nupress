@@ -2227,7 +2227,7 @@ class WP_Rewrite {
 			return $this->random_base;
 		}
 
-		$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+		$switched_locale = \switch_to_locale( \get_locale() );
 
 		/*
 		 * translators: Default base for random content URLs, such as example.com/random/.
@@ -2237,7 +2237,7 @@ class WP_Rewrite {
 		$random_base = _x( 'random', 'random content permalink base' );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		return '' !== $random_base ? $random_base : 'random';

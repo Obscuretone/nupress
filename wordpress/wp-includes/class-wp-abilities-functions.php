@@ -120,7 +120,7 @@ class WP_Abilities_Functions {
 					$result = array();
 					foreach ( $requested_fields as $field ) {
 						if ( 'language' === $field ) {
-							$result[ $field ] = str_replace( '_', '-', WP_L10n_Functions::get_locale() );
+							$result[ $field ] = str_replace( '_', '-', \get_locale() );
 						} else {
 							$result[ $field ] = WP_General_Template_Functions::get_bloginfo( $field );
 						}

@@ -143,7 +143,7 @@ if ( $wp_customize->is_ios() ) {
 	$body_class .= ' ios';
 }
 
-if ( WP_L10n_Functions::is_rtl() ) {
+if ( \is_rtl() ) {
 	$body_class .= ' rtl';
 }
 $body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );

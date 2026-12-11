@@ -1306,14 +1306,14 @@ final class WP_Customize_Widgets {
 	public function export_preview_data() {
 		global $wp_registered_sidebars, $wp_registered_widgets;
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( WP_User_Functions::get_current_user_id() );
+		$switched_locale = \switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 
 		$l10n = array(
 			'widgetTooltip' => __( 'Shift-click to edit this widget.' ),
 		);
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		$rendered_sidebars = array_filter( $this->rendered_sidebars );

@@ -929,10 +929,10 @@ Disable these notifications: %3$s'
 
 		if ( $network_admin ) {
 			// If the network admin email address corresponds to a user, switch to their locale.
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $network_admin->ID );
+			$switched_locale = \switch_to_user_locale( $network_admin->ID );
 		} else {
 			// Otherwise switch to the locale of the current site.
-			$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+			$switched_locale = \switch_to_locale( \get_locale() );
 		}
 
 		$subject = sprintf(
@@ -995,7 +995,7 @@ Name: %3$s'
 		);
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		return true;
@@ -1514,7 +1514,7 @@ Thanks!
 		);
 		WP_Option_Functions::update_site_option( 'network_admin_hash', $new_admin_email );
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( WP_User_Functions::get_current_user_id() );
+		$switched_locale = \switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 
 		/* translators: Do not translate USERNAME, ADMIN_URL, EMAIL, SITENAME, SITEURL: those are placeholders. */
 		$email_text = __(
@@ -1577,7 +1577,7 @@ All at ###SITENAME###
 		);
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 	}
 
@@ -1718,7 +1718,7 @@ All at ###SITENAME###
 		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . WP_Option_Functions::get_option( 'blog_charset' ) . "\"\n";
 
 		$user            = get_user_by( 'login', $user_login );
-		$switched_locale = $user && WP_L10n_Functions::switch_to_user_locale( $user->ID );
+		$switched_locale = $user && \switch_to_user_locale( $user->ID );
 
 		$message = sprintf(
 			/**
@@ -1788,7 +1788,7 @@ All at ###SITENAME###
 		wp_mail( $user_email, WP_Formatting_Functions::wp_specialchars_decode( $subject ), $message, $message_headers );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		return true;
@@ -1817,7 +1817,7 @@ All at ###SITENAME###
 		}
 
 		$user            = get_user_by( 'login', $user_login );
-		$switched_locale = $user && WP_L10n_Functions::switch_to_user_locale( $user->ID );
+		$switched_locale = $user && \switch_to_user_locale( $user->ID );
 
 		// Send email with activation link.
 		$admin_email = WP_Option_Functions::get_site_option( 'admin_email' );
@@ -1882,7 +1882,7 @@ All at ###SITENAME###
 		wp_mail( $user_email, WP_Formatting_Functions::wp_specialchars_decode( $subject ), $message, $message_headers );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		return true;
@@ -2078,7 +2078,7 @@ All at ###SITENAME###
 
 		$user = get_userdata( $user_id );
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user_id );
+		$switched_locale = \switch_to_user_locale( $user_id );
 
 		$welcome_email = WP_Option_Functions::get_site_option( 'welcome_email' );
 
@@ -2155,7 +2155,7 @@ We hope you enjoy your new site. Thanks!
 		wp_mail( $user->user_email, WP_Formatting_Functions::wp_specialchars_decode( $subject ), $message, $message_headers );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		return true;
@@ -2189,7 +2189,7 @@ We hope you enjoy your new site. Thanks!
 
 		$user = get_userdata( $user_id );
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user_id );
+		$switched_locale = \switch_to_user_locale( $user_id );
 
 		/**
 		 * Filters the content of the welcome email after user activation.
@@ -2238,7 +2238,7 @@ We hope you enjoy your new site. Thanks!
 		wp_mail( $user->user_email, WP_Formatting_Functions::wp_specialchars_decode( $subject ), $message, $message_headers );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		return true;

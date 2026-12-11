@@ -38,7 +38,7 @@ class WP_Admin_Translation_Install_Functions {
 	public static function wp_install_language_form( $languages ) {
 		global $wp_local_package;
 
-		$installed_languages = WP_L10n_Functions::get_available_languages();
+		$installed_languages = \get_available_languages();
 
 		echo "<label for='language'>Select a default language</label>\n";
 		echo "<select size='14' name='language' id='language'>\n";
@@ -104,7 +104,7 @@ class WP_Admin_Translation_Install_Functions {
 				'timeout' => 3,
 				'body'    => array(
 					'wp_version' => WP_Functions_Functions::wp_get_wp_version(),
-					'locale'     => WP_L10n_Functions::get_locale(),
+					'locale'     => \get_locale(),
 					'version'    => $args['version'], // Version of plugin, theme or core.
 				),
 			);
@@ -187,7 +187,7 @@ class WP_Admin_Translation_Install_Functions {
 	/** @see wp_download_language_pack() */
 	public static function wp_download_language_pack( $download ) {
 		// Check if the translation is already installed.
-		if ( in_array( $download, WP_L10n_Functions::get_available_languages(), true ) ) {
+		if ( in_array( $download, \get_available_languages(), true ) ) {
 			return $download;
 		}
 

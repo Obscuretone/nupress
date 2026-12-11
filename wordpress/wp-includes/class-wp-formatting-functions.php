@@ -1337,7 +1337,7 @@ class WP_Formatting_Functions {
 
 			// Used for locale-specific rules.
 			if ( empty( $locale ) ) {
-				$locale = WP_L10n_Functions::get_locale();
+				$locale = \get_locale();
 			}
 
 			/*
@@ -2937,7 +2937,7 @@ class WP_Formatting_Functions {
 		$text          = WP_Formatting_Functions::wp_strip_all_tags( $text );
 		$num_words     = (int) $num_words;
 
-		if ( str_starts_with( WP_L10n_Functions::wp_get_word_count_type(), 'characters' ) && preg_match( '/^utf\-?8$/i', WP_Option_Functions::get_option( 'blog_charset' ) ) ) {
+		if ( str_starts_with( \wp_get_word_count_type(), 'characters' ) && preg_match( '/^utf\-?8$/i', WP_Option_Functions::get_option( 'blog_charset' ) ) ) {
 			$text = trim( preg_replace( "/[\n\r\t ]+/", ' ', $text ), ' ' );
 			preg_match_all( '/./u', $text, $words_array );
 			$words_array = array_slice( $words_array[0], 0, $num_words + 1 );
@@ -3700,7 +3700,7 @@ EOF;
 				break;
 
 			case 'WPLANG':
-				$allowed = WP_L10n_Functions::get_available_languages();
+				$allowed = \get_available_languages();
 				if ( ! WP_Load_Functions::is_multisite() && defined( 'WPLANG' ) && '' !== WPLANG && 'en_US' !== WPLANG ) {
 					$allowed[] = WPLANG;
 				}

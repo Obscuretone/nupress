@@ -1012,7 +1012,7 @@ class WP_Admin_Image_Functions {
 			$node = $node_list->item( 0 );
 
 			// Get the site's locale.
-			$locale = WP_L10n_Functions::get_locale();
+			$locale = \get_locale();
 
 			// Get the alt text accessibility alternative most appropriate for the site language.
 			// There are 3 possibilities:

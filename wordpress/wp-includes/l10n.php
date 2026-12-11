@@ -30,7 +30,9 @@ require_once __DIR__ . '/autoload.php';
  * @return string The locale of the blog or from the {@see 'locale'} hook.
  */
 function get_locale() {
-	return WP_L10n_Functions::get_locale();
+	global $locale, $wp_local_package;
+
+	return WP_L10n_Functions::get_locale( $locale, $wp_local_package );
 }
 
 /**
@@ -59,7 +61,9 @@ function get_user_locale( $user = 0 ) {
  * @return string The determined locale.
  */
 function determine_locale() {
-	return WP_L10n_Functions::determine_locale();
+	global $pagenow, $wp_local_package, $locale;
+
+	return WP_L10n_Functions::determine_locale( $pagenow, $_GET, $_COOKIE, $_REQUEST, $wp_local_package, $locale, $wp_local_package );
 }
 
 /**
@@ -540,7 +544,9 @@ function translate_nooped_plural( $nooped_plural, $count, $domain = 'default' ) 
  * @return bool True on success, false on failure.
  */
 function load_textdomain( $domain, $mofile, $locale = null ) {
-	return WP_L10n_Functions::load_textdomain( $domain, $mofile, $locale );
+	global $l10n, $l10n_unloaded, $wp_textdomain_registry, $pagenow, $wp_local_package;
+
+	return WP_L10n_Functions::load_textdomain( $l10n, $l10n_unloaded, $wp_textdomain_registry, $pagenow, $_GET, $_COOKIE, $_REQUEST, $wp_local_package, $wp_local_package, $domain, $mofile, $locale );
 }
 
 /**
@@ -557,7 +563,9 @@ function load_textdomain( $domain, $mofile, $locale = null ) {
  * @return bool Whether textdomain was unloaded.
  */
 function unload_textdomain( $domain, $reloadable = false ) {
-	return WP_L10n_Functions::unload_textdomain( $domain, $reloadable );
+	global $l10n, $l10n_unloaded;
+
+	return WP_L10n_Functions::unload_textdomain( $l10n, $l10n_unloaded, $domain, $reloadable );
 }
 
 /**
@@ -601,7 +609,9 @@ function load_default_textdomain( $locale = null ) {
  * @phpstan-param false $deprecated
  */
 function load_plugin_textdomain( $domain, $deprecated = false, $plugin_rel_path = false ) {
-	return WP_L10n_Functions::load_plugin_textdomain( $domain, $deprecated, $plugin_rel_path );
+	global $wp_textdomain_registry, $l10n;
+
+	return WP_L10n_Functions::load_plugin_textdomain( $wp_textdomain_registry, $l10n, $domain, $deprecated, $plugin_rel_path );
 }
 
 /**
@@ -620,7 +630,9 @@ function load_plugin_textdomain( $domain, $deprecated = false, $plugin_rel_path 
  * @return bool True when textdomain is successfully loaded, false otherwise.
  */
 function load_muplugin_textdomain( $domain, $mu_plugin_rel_path = '' ) {
-	return WP_L10n_Functions::load_muplugin_textdomain( $domain, $mu_plugin_rel_path );
+	global $wp_textdomain_registry, $l10n;
+
+	return WP_L10n_Functions::load_muplugin_textdomain( $wp_textdomain_registry, $l10n, $domain, $mu_plugin_rel_path );
 }
 
 /**
@@ -644,7 +656,9 @@ function load_muplugin_textdomain( $domain, $mu_plugin_rel_path = '' ) {
  * @return bool True when textdomain is successfully loaded, false otherwise.
  */
 function load_theme_textdomain( $domain, $path = false ) {
-	return WP_L10n_Functions::load_theme_textdomain( $domain, $path );
+	global $wp_textdomain_registry, $l10n;
+
+	return WP_L10n_Functions::load_theme_textdomain( $wp_textdomain_registry, $l10n, $domain, $path );
 }
 
 /**
@@ -724,7 +738,9 @@ function load_script_module_textdomain( string $id, string $domain = 'default', 
  * @return string|false The JSON-encoded translated strings on success, false otherwise.
  */
 function _load_script_textdomain_from_src( string $handle, string $src, string $domain, string $path, bool $is_module ) {
-	return WP_L10n_Functions::_load_script_textdomain_from_src( $handle, $src, $domain, $path, $is_module );
+	global $wp_textdomain_registry, $pagenow, $wp_local_package;
+
+	return WP_L10n_Functions::_load_script_textdomain_from_src( $wp_textdomain_registry, $pagenow, $_GET, $_COOKIE, $_REQUEST, $wp_local_package, $wp_local_package, $handle, $src, $domain, $path, $is_module );
 }
 
 /**
@@ -759,7 +775,9 @@ function load_script_translations( $file, $handle, $domain ) {
  * @return bool True when the textdomain is successfully loaded, false otherwise.
  */
 function _load_textdomain_just_in_time( $domain ) {
-	return WP_L10n_Functions::_load_textdomain_just_in_time( $domain );
+	global $l10n_unloaded, $wp_textdomain_registry, $pagenow, $wp_local_package, $l10n;
+
+	return WP_L10n_Functions::_load_textdomain_just_in_time( $l10n_unloaded, $wp_textdomain_registry, $pagenow, $_GET, $_COOKIE, $_REQUEST, $wp_local_package, $wp_local_package, $l10n, $domain );
 }
 
 /**
@@ -775,7 +793,9 @@ function _load_textdomain_just_in_time( $domain ) {
  * @return WP_Translations|Translations|NOOP_Translations A Translations instance.
  */
 function get_translations_for_domain( $domain ) {
-	return WP_L10n_Functions::get_translations_for_domain( $domain );
+	global $l10n, $l10n_unloaded, $wp_textdomain_registry, $pagenow, $wp_local_package;
+
+	return WP_L10n_Functions::get_translations_for_domain( $l10n, $l10n_unloaded, $wp_textdomain_registry, $pagenow, $_GET, $_COOKIE, $_REQUEST, $wp_local_package, $wp_local_package, $domain );
 }
 
 /**
@@ -789,7 +809,9 @@ function get_translations_for_domain( $domain ) {
  * @return bool Whether there are translations.
  */
 function is_textdomain_loaded( $domain ) {
-	return WP_L10n_Functions::is_textdomain_loaded( $domain );
+	global $l10n;
+
+	return WP_L10n_Functions::is_textdomain_loaded( $l10n, $domain );
 }
 
 /**
@@ -833,7 +855,9 @@ function translate_user_role( $name, $domain = 'default' ) {
  *                  Language codes are formed by stripping the file extension from the language file names.
  */
 function get_available_languages( $dir = null ) {
-	return WP_L10n_Functions::get_available_languages( $dir );
+	global $wp_textdomain_registry;
+
+	return WP_L10n_Functions::get_available_languages( $wp_textdomain_registry, $dir );
 }
 
 /**
@@ -863,7 +887,9 @@ function get_available_languages( $dir = null ) {
  * )
  */
 function wp_get_installed_translations( $type ) {
-	return WP_L10n_Functions::wp_get_installed_translations( $type );
+	global $wp_textdomain_registry;
+
+	return WP_L10n_Functions::wp_get_installed_translations( $wp_textdomain_registry, $type );
 }
 
 /**
@@ -963,7 +989,9 @@ function wp_dropdown_languages( $args = array() ) {
  * @return bool Whether locale is RTL.
  */
 function is_rtl() {
-	return WP_L10n_Functions::is_rtl();
+	global $wp_locale;
+
+	return WP_L10n_Functions::is_rtl( $wp_locale );
 }
 
 /**
@@ -977,7 +1005,9 @@ function is_rtl() {
  * @return bool True on success, false on failure.
  */
 function switch_to_locale( $locale ) {
-	return WP_L10n_Functions::switch_to_locale( $locale );
+	global $wp_locale_switcher;
+
+	return WP_L10n_Functions::switch_to_locale( $wp_locale_switcher, $locale );
 }
 
 /**
@@ -991,7 +1021,9 @@ function switch_to_locale( $locale ) {
  * @return bool True on success, false on failure.
  */
 function switch_to_user_locale( $user_id ) {
-	return WP_L10n_Functions::switch_to_user_locale( $user_id );
+	global $wp_locale_switcher;
+
+	return WP_L10n_Functions::switch_to_user_locale( $wp_locale_switcher, $user_id );
 }
 
 /**
@@ -1004,7 +1036,9 @@ function switch_to_user_locale( $user_id ) {
  * @return string|false Locale on success, false on error.
  */
 function restore_previous_locale() {
-	return WP_L10n_Functions::restore_previous_locale();
+	global $wp_locale_switcher;
+
+	return WP_L10n_Functions::restore_previous_locale( $wp_locale_switcher );
 }
 
 /**
@@ -1017,7 +1051,9 @@ function restore_previous_locale() {
  * @return string|false Locale on success, false on error.
  */
 function restore_current_locale() {
-	return WP_L10n_Functions::restore_current_locale();
+	global $wp_locale_switcher;
+
+	return WP_L10n_Functions::restore_current_locale( $wp_locale_switcher );
 }
 
 /**
@@ -1030,7 +1066,9 @@ function restore_current_locale() {
  * @return bool True if the locale has been switched, false otherwise.
  */
 function is_locale_switched() {
-	return WP_L10n_Functions::is_locale_switched();
+	global $wp_locale_switcher;
+
+	return WP_L10n_Functions::is_locale_switched( $wp_locale_switcher );
 }
 
 /**
@@ -1058,7 +1096,9 @@ function translate_settings_using_i18n_schema( $i18n_schema, $settings, $textdom
  * @return string Locale-specific list item separator.
  */
 function wp_get_list_item_separator() {
-	return WP_L10n_Functions::wp_get_list_item_separator();
+	global $wp_locale;
+
+	return WP_L10n_Functions::wp_get_list_item_separator( $wp_locale );
 }
 
 /**
@@ -1074,7 +1114,9 @@ function wp_get_list_item_separator() {
  * @phpstan-return 'characters_excluding_spaces'|'characters_including_spaces'|'words'
  */
 function wp_get_word_count_type() {
-	return WP_L10n_Functions::wp_get_word_count_type();
+	global $wp_locale;
+
+	return WP_L10n_Functions::wp_get_word_count_type( $wp_locale );
 }
 
 /**

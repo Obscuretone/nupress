@@ -722,7 +722,7 @@ class WP_Media_List_Table extends WP_List_Table {
 					);
 				}
 
-				echo implode( WP_L10n_Functions::wp_get_list_item_separator(), $output );
+				echo implode( \wp_get_list_item_separator(), $output );
 			} else {
 				echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . \get_taxonomy( $taxonomy )->labels->no_terms . '</span>';
 			}

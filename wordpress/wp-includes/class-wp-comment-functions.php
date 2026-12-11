@@ -3310,7 +3310,7 @@ class WP_Comment_Functions {
 
 	/** @see wp_send_note_notification() */
 	public static function wp_send_note_notification( WP_User $user, WP_Comment $comment, ?WP_Post $post ): bool {
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user->ID );
+		$switched_locale = \switch_to_user_locale( $user->ID );
 
 		/*
 		 * The site title and the post title are escaped on the way into the database,
@@ -3356,7 +3356,7 @@ class WP_Comment_Functions {
 		$sent = wp_mail( $user->user_email, $subject, implode( "\n", $lines ), $headers );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		return $sent;

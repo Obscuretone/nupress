@@ -66,11 +66,11 @@ class WP_Admin_Plugin_Functions {
 		if ( $translate ) {
 			$textdomain = $plugin_data['TextDomain'];
 			if ( $textdomain ) {
-				if ( ! WP_L10n_Functions::is_textdomain_loaded( $textdomain ) ) {
+				if ( ! \is_textdomain_loaded( $textdomain ) ) {
 					if ( $plugin_data['DomainPath'] ) {
-						WP_L10n_Functions::load_plugin_textdomain( $textdomain, false, dirname( $plugin_file ) . $plugin_data['DomainPath'] );
+						\load_plugin_textdomain( $textdomain, false, dirname( $plugin_file ) . $plugin_data['DomainPath'] );
 					} else {
-						WP_L10n_Functions::load_plugin_textdomain( $textdomain, false, dirname( $plugin_file ) );
+						\load_plugin_textdomain( $textdomain, false, dirname( $plugin_file ) );
 					}
 				}
 			} elseif ( 'hello.php' === basename( $plugin_file ) ) {
@@ -769,7 +769,7 @@ class WP_Admin_Plugin_Functions {
 				),
 				$plugin_headers['Name'],
 				count( $unmet_dependency_names ),
-				implode( WP_L10n_Functions::wp_get_list_item_separator(), $unmet_dependency_names )
+				implode( \wp_get_list_item_separator(), $unmet_dependency_names )
 			);
 
 			if ( WP_Load_Functions::is_multisite() ) {
@@ -1691,7 +1691,7 @@ class WP_Admin_Plugin_Functions {
 
 		$plugins_dir = WP_Formatting_Functions::trailingslashit( $plugins_dir );
 
-		$plugin_translations = WP_L10n_Functions::wp_get_installed_translations( 'plugins' );
+		$plugin_translations = \wp_get_installed_translations( 'plugins' );
 
 		$errors = array();
 

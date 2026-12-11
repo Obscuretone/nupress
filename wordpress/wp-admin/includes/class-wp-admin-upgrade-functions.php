@@ -1099,7 +1099,7 @@ class WP_Admin_Upgrade_Functions {
 	public static function upgrade_400( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 29630 ) {
 			if ( ! WP_Load_Functions::is_multisite() && false === WP_Option_Functions::get_option( 'WPLANG' ) ) {
-				if ( defined( 'WPLANG' ) && ( '' !== WPLANG ) && in_array( WPLANG, WP_L10n_Functions::get_available_languages(), true ) ) {
+				if ( defined( 'WPLANG' ) && ( '' !== WPLANG ) && in_array( WPLANG, \get_available_languages(), true ) ) {
 					WP_Option_Functions::update_option( 'WPLANG', WPLANG );
 				} else {
 					WP_Option_Functions::update_option( 'WPLANG', '' );

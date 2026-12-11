@@ -168,7 +168,7 @@ final class WP_Customize_Selective_Refresh {
 			}
 		}
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( WP_User_Functions::get_current_user_id() );
+		$switched_locale = \switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 		$l10n            = array(
 			'shiftClickToEdit' => __( 'Shift-click to edit this element.' ),
 			'clickEditMenu'    => __( 'Click to edit this menu.' ),
@@ -179,7 +179,7 @@ final class WP_Customize_Selective_Refresh {
 			'badDocumentWrite' => sprintf( __( '%s is forbidden' ), 'document.write()' ),
 		);
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		$exports = array(

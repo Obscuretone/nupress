@@ -935,7 +935,7 @@ class WP_Admin_Theme_Functions {
 			);
 		}
 
-		$theme_translations = WP_L10n_Functions::wp_get_installed_translations( 'themes' );
+		$theme_translations = \wp_get_installed_translations( 'themes' );
 
 		// Remove language files, silently.
 		if ( ! empty( $theme_translations[ $stylesheet ] ) ) {

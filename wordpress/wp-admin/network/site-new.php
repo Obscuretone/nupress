@@ -73,7 +73,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	if ( isset( $_POST['WPLANG'] ) ) {
 		if ( '' === $_POST['WPLANG'] ) {
 			$meta['WPLANG'] = ''; // en_US
-		} elseif ( in_array( $_POST['WPLANG'], WP_L10n_Functions::get_available_languages(), true ) ) {
+		} elseif ( in_array( $_POST['WPLANG'], \get_available_languages(), true ) ) {
 			$meta['WPLANG'] = $_POST['WPLANG'];
 		} elseif ( WP_Capabilities_Functions::current_user_can( 'install_languages' ) && WP_Admin_Translation_Install_Functions::wp_can_install_language_pack() ) {
 			$language = WP_Admin_Translation_Install_Functions::wp_download_language_pack( WP_Formatting_Functions::wp_unslash( $_POST['WPLANG'] ) );
@@ -248,7 +248,7 @@ if ( ! empty( $messages ) ) {
 			<td><input name="blog[title]" type="text" class="regular-text" id="site-title" required /></td>
 		</tr>
 		<?php
-		$languages    = WP_L10n_Functions::get_available_languages();
+		$languages    = \get_available_languages();
 		$translations = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 		if ( ! empty( $languages ) || ! empty( $translations ) ) :
 			?>

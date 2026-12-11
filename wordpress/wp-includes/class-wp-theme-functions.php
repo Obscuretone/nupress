@@ -181,7 +181,7 @@ class WP_Theme_Functions {
 		global $wp_locale;
 		$stylesheet_dir_uri = WP_Theme_Functions::get_stylesheet_directory_uri();
 		$dir                = WP_Theme_Functions::get_stylesheet_directory();
-		$locale             = WP_L10n_Functions::get_locale();
+		$locale             = \get_locale();
 		if ( file_exists( "$dir/$locale.css" ) ) {
 			$stylesheet_uri = "$stylesheet_dir_uri/$locale.css";
 		} elseif ( ! empty( $wp_locale->text_direction ) && file_exists( "$dir/{$wp_locale->text_direction}.css" ) ) {
@@ -1408,7 +1408,7 @@ class WP_Theme_Functions {
 		$editor_styles = (array) $editor_styles;
 		$stylesheet    = (array) $stylesheet;
 
-		if ( WP_L10n_Functions::is_rtl() ) {
+		if ( \is_rtl() ) {
 			$rtl_stylesheet = str_replace( '.css', '-rtl.css', $stylesheet[0] );
 			$stylesheet[]   = $rtl_stylesheet;
 		}

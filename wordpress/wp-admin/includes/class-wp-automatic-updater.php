@@ -1068,9 +1068,9 @@ class WP_Automatic_Updater {
 		$admin_user = get_user_by( 'email', WP_Option_Functions::get_site_option( 'admin_email' ) );
 
 		if ( $admin_user ) {
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $admin_user->ID );
+			$switched_locale = \switch_to_user_locale( $admin_user->ID );
 		} else {
-			$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+			$switched_locale = \switch_to_locale( \get_locale() );
 		}
 
 		switch ( $type ) {
@@ -1278,7 +1278,7 @@ class WP_Automatic_Updater {
 		wp_mail( $email['to'], WP_Formatting_Functions::wp_specialchars_decode( $email['subject'] ), $email['body'], $email['headers'] );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 	}
 
@@ -1409,9 +1409,9 @@ class WP_Automatic_Updater {
 		$admin_user = get_user_by( 'email', WP_Option_Functions::get_site_option( 'admin_email' ) );
 
 		if ( $admin_user ) {
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $admin_user->ID );
+			$switched_locale = \switch_to_user_locale( $admin_user->ID );
 		} else {
-			$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+			$switched_locale = \switch_to_locale( \get_locale() );
 		}
 
 		$body               = array();
@@ -1694,7 +1694,7 @@ class WP_Automatic_Updater {
 		}
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 	}
 
@@ -1707,9 +1707,9 @@ class WP_Automatic_Updater {
 		$admin_user = get_user_by( 'email', WP_Option_Functions::get_site_option( 'admin_email' ) );
 
 		if ( $admin_user ) {
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $admin_user->ID );
+			$switched_locale = \switch_to_user_locale( $admin_user->ID );
 		} else {
-			$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+			$switched_locale = \switch_to_locale( \get_locale() );
 		}
 
 		$body     = array();
@@ -1890,7 +1890,7 @@ Thanks! -- The WordPress Team"
 		wp_mail( $email['to'], WP_Formatting_Functions::wp_specialchars_decode( $email['subject'] ), $email['body'], $email['headers'] );
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 	}
 

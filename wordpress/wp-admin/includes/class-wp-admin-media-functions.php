@@ -2030,7 +2030,7 @@ class WP_Admin_Media_Functions {
 						'ajaxurl'   => WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ),
 						'pagenow'   => 'media-upload-popup',
 						'adminpage' => 'media-upload-popup',
-						'isRtl'     => (int) WP_L10n_Functions::is_rtl(),
+						'isRtl'     => (int) \is_rtl(),
 					),
 					JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
 				)

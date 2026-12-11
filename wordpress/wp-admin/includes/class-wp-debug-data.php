@@ -175,7 +175,7 @@ class WP_Debug_Data {
 			),
 			'site_language'          => array(
 				'label' => __( 'Site Language' ),
-				'value' => WP_L10n_Functions::get_locale(),
+				'value' => \get_locale(),
 			),
 			'user_language'          => array(
 				'label' => __( 'User Language' ),

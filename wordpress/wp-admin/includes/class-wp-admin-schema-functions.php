@@ -1217,7 +1217,7 @@ We hope you enjoy your new site. Thanks!
 			'user_count'                  => WP_Option_Functions::get_site_option( 'user_count' ),
 			'initial_db_version'          => WP_Option_Functions::get_option( 'initial_db_version' ),
 			'active_sitewide_plugins'     => array(),
-			'WPLANG'                      => WP_L10n_Functions::get_locale(),
+			'WPLANG'                      => \get_locale(),
 		);
 		if ( ! $subdomain_install ) {
 			$sitemeta['illegal_names'][] = 'blog';

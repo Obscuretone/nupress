@@ -376,7 +376,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		}
 
 		// Install translations.
-		$installed_locales = array_values( WP_L10n_Functions::get_available_languages() );
+		$installed_locales = array_values( \get_available_languages() );
 		/** This filter is documented in wp-includes/update.php */
 		$installed_locales = apply_filters( 'plugins_update_check_locales', $installed_locales );
 

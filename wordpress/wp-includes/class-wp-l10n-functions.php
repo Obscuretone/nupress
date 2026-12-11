@@ -7,9 +7,7 @@
 
 class WP_L10n_Functions {
 	/** @see get_locale() */
-	public static function get_locale() {
-		global $locale, $wp_local_package;
-
+	public static function get_locale( &$locale, &$wp_local_package ) {
 		if ( isset( $locale ) ) {
 			if ( empty( $locale ) || ! is_string( $locale ) ) {
 				$locale = 'en_US';
@@ -91,20 +89,20 @@ class WP_L10n_Functions {
 		}
 
 		if ( ! $user_object ) {
-			return WP_L10n_Functions::get_locale();
+			return \get_locale();
 		}
 
 		$locale = $user_object->locale;
 
 		if ( empty( $locale ) || ! is_string( $locale ) ) {
-			return WP_L10n_Functions::get_locale();
+			return \get_locale();
 		}
 
 		return $locale;
 	}
 
 	/** @see determine_locale() */
-	public static function determine_locale() {
+	public static function determine_locale( &$wp_dependency_pagenow, &$request_get, &$request_cookies, &$request_parameters, &$wp_dependency_wp_local_package, &$locale, &$wp_local_package ) {
 		/**
 		 * Filters the locale for the current request prior to the default determination process.
 		 *
@@ -121,32 +119,32 @@ class WP_L10n_Functions {
 		}
 
 		if (
-			isset( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] &&
-			( ! empty( $_GET['wp_lang'] ) || ! empty( $_COOKIE['wp_lang'] ) )
+			isset( $wp_dependency_pagenow ) && 'wp-login.php' === $wp_dependency_pagenow &&
+			( ! empty( $request_get['wp_lang'] ) || ! empty( $request_cookies['wp_lang'] ) )
 		) {
-			if ( ! empty( $_GET['wp_lang'] ) ) {
-				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $_GET['wp_lang'] );
+			if ( ! empty( $request_get['wp_lang'] ) ) {
+				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $request_get['wp_lang'] );
 			} else {
-				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $_COOKIE['wp_lang'] );
+				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $request_cookies['wp_lang'] );
 			}
 		} elseif (
 			WP_Load_Functions::is_admin() ||
-			( isset( $_GET['_locale'] ) && 'user' === $_GET['_locale'] && WP_Load_Functions::wp_is_json_request() )
+			( isset( $request_get['_locale'] ) && 'user' === $request_get['_locale'] && WP_Load_Functions::wp_is_json_request() )
 		) {
 			$determined_locale = WP_L10n_Functions::get_user_locale();
 		} elseif (
-			( ! empty( $_REQUEST['language'] ) || isset( $GLOBALS['wp_local_package'] ) )
+			( ! empty( $request_parameters['language'] ) || isset( $wp_dependency_wp_local_package ) )
 			&& WP_Load_Functions::wp_installing()
 		) {
-			if ( ! empty( $_REQUEST['language'] ) ) {
-				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $_REQUEST['language'] );
+			if ( ! empty( $request_parameters['language'] ) ) {
+				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $request_parameters['language'] );
 			} else {
-				$determined_locale = $GLOBALS['wp_local_package'];
+				$determined_locale = $wp_dependency_wp_local_package;
 			}
 		}
 
 		if ( empty( $determined_locale ) || ! is_string( $determined_locale ) ) {
-			$determined_locale = WP_L10n_Functions::get_locale();
+			$determined_locale = WP_L10n_Functions::get_locale( $locale, $wp_local_package );
 		}
 
 		/**
@@ -169,7 +167,7 @@ class WP_L10n_Functions {
 
 	/** @see translate() */
 	public static function translate( $text, $domain = 'default' ) {
-		$translations = WP_L10n_Functions::get_translations_for_domain( $domain );
+		$translations = \get_translations_for_domain( $domain );
 		$translation  = $translations->translate( $text );
 
 		/**
@@ -211,7 +209,7 @@ class WP_L10n_Functions {
 
 	/** @see translate_with_gettext_context() */
 	public static function translate_with_gettext_context( $text, $context, $domain = 'default' ) {
-		$translations = WP_L10n_Functions::get_translations_for_domain( $domain );
+		$translations = \get_translations_for_domain( $domain );
 		$translation  = $translations->translate( $text, $context );
 
 		/**
@@ -295,7 +293,7 @@ class WP_L10n_Functions {
 
 	/** @see _n() */
 	public static function _n( $single, $plural, $number, $domain = 'default' ) {
-		$translations = WP_L10n_Functions::get_translations_for_domain( $domain );
+		$translations = \get_translations_for_domain( $domain );
 		$translation  = $translations->translate_plural( $single, $plural, $number );
 
 		/**
@@ -331,7 +329,7 @@ class WP_L10n_Functions {
 
 	/** @see _nx() */
 	public static function _nx( $single, $plural, $number, $context, $domain = 'default' ) {
-		$translations = WP_L10n_Functions::get_translations_for_domain( $domain );
+		$translations = \get_translations_for_domain( $domain );
 		$translation  = $translations->translate_plural( $single, $plural, $number, $context );
 
 		/**
@@ -406,9 +404,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see load_textdomain() */
-	public static function load_textdomain( $domain, $mofile, $locale = null ) {
-		global $l10n, $l10n_unloaded, $wp_textdomain_registry;
-
+	public static function load_textdomain( &$l10n, &$l10n_unloaded, &$wp_textdomain_registry, &$wp_dependency_pagenow, &$request_get, &$request_cookies, &$request_parameters, &$wp_dependency_wp_local_package, &$wp_local_package, $domain, $mofile, $locale = null ) {
 		$l10n_unloaded = (array) $l10n_unloaded;
 
 		if ( ! is_string( $domain ) ) {
@@ -477,7 +473,7 @@ class WP_L10n_Functions {
 		$mofile = apply_filters( 'load_textdomain_mofile', $mofile, $domain );
 
 		if ( ! $locale ) {
-			$locale = WP_L10n_Functions::determine_locale();
+			$locale = \determine_locale();
 		}
 
 		$i18n_controller = WP_Translation_Controller::get_instance();
@@ -546,9 +542,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see unload_textdomain() */
-	public static function unload_textdomain( $domain, $reloadable = false ) {
-		global $l10n, $l10n_unloaded;
-
+	public static function unload_textdomain( &$l10n, &$l10n_unloaded, $domain, $reloadable = false ) {
 		$l10n_unloaded = (array) $l10n_unloaded;
 
 		/**
@@ -609,34 +603,32 @@ class WP_L10n_Functions {
 	/** @see load_default_textdomain() */
 	public static function load_default_textdomain( $locale = null ) {
 		if ( null === $locale ) {
-			$locale = WP_L10n_Functions::determine_locale();
+			$locale = \determine_locale();
 		}
 
 		// Unload previously loaded strings so we can switch translations.
-		WP_L10n_Functions::unload_textdomain( 'default', true );
+		\unload_textdomain( 'default', true );
 
-		$return = WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/$locale.mo", $locale );
+		$return = \load_textdomain( 'default', WP_LANG_DIR . "/$locale.mo", $locale );
 
 		if ( ( WP_Load_Functions::is_multisite() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK ) ) && ! file_exists( WP_LANG_DIR . "/admin-$locale.mo" ) ) {
-			WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/ms-$locale.mo", $locale );
+			\load_textdomain( 'default', WP_LANG_DIR . "/ms-$locale.mo", $locale );
 			return $return;
 		}
 
 		if ( WP_Load_Functions::is_admin() || WP_Load_Functions::wp_installing() || ( defined( 'WP_REPAIRING' ) && WP_REPAIRING ) || WP_Plugin_Functions::doing_action( 'wp_maybe_auto_update' ) ) {
-			WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
+			\load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
 		}
 
 		if ( WP_Load_Functions::is_network_admin() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK ) ) {
-			WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/admin-network-$locale.mo", $locale );
+			\load_textdomain( 'default', WP_LANG_DIR . "/admin-network-$locale.mo", $locale );
 		}
 
 		return $return;
 	}
 
 	/** @see load_plugin_textdomain() */
-	public static function load_plugin_textdomain( $domain, $deprecated = false, $plugin_rel_path = false ) {
-		global $wp_textdomain_registry, $l10n;
-
+	public static function load_plugin_textdomain( &$wp_textdomain_registry, &$l10n, $domain, $deprecated = false, $plugin_rel_path = false ) {
 		if ( ! is_string( $domain ) ) {
 			return false;
 		}
@@ -661,9 +653,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see load_muplugin_textdomain() */
-	public static function load_muplugin_textdomain( $domain, $mu_plugin_rel_path = '' ) {
-		global $wp_textdomain_registry, $l10n;
-
+	public static function load_muplugin_textdomain( &$wp_textdomain_registry, &$l10n, $domain, $mu_plugin_rel_path = '' ) {
 		if ( ! is_string( $domain ) ) {
 			return false;
 		}
@@ -681,9 +671,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see load_theme_textdomain() */
-	public static function load_theme_textdomain( $domain, $path = false ) {
-		global $wp_textdomain_registry, $l10n;
-
+	public static function load_theme_textdomain( &$wp_textdomain_registry, &$l10n, $domain, $path = false ) {
 		if ( ! is_string( $domain ) ) {
 			return false;
 		}
@@ -707,7 +695,7 @@ class WP_L10n_Functions {
 		if ( ! $path ) {
 			$path = WP_Theme_Functions::get_stylesheet_directory();
 		}
-		return WP_L10n_Functions::load_theme_textdomain( $domain, $path );
+		return \load_theme_textdomain( $domain, $path );
 	}
 
 	/** @see load_script_textdomain() */
@@ -724,7 +712,7 @@ class WP_L10n_Functions {
 			$src = $wp_scripts->base_url . $src;
 		}
 
-		return WP_L10n_Functions::_load_script_textdomain_from_src( $handle, $src, $domain, $path, false );
+		return \_load_script_textdomain_from_src( $handle, $src, $domain, $path, false );
 	}
 
 	/** @see load_script_module_textdomain() */
@@ -740,14 +728,12 @@ class WP_L10n_Functions {
 			$src = WP_Link_Template_Functions::site_url( $src );
 		}
 
-		return WP_L10n_Functions::_load_script_textdomain_from_src( $id, $src, $domain, $path, true );
+		return \_load_script_textdomain_from_src( $id, $src, $domain, $path, true );
 	}
 
 	/** @see _load_script_textdomain_from_src() */
-	public static function _load_script_textdomain_from_src( string $handle, string $src, string $domain, string $path, bool $is_module ) {
-		global $wp_textdomain_registry;
-
-		$locale = WP_L10n_Functions::determine_locale();
+	public static function _load_script_textdomain_from_src( &$wp_textdomain_registry, &$wp_dependency_pagenow, &$request_get, &$request_cookies, &$request_parameters, &$wp_dependency_wp_local_package, &$wp_local_package, string $handle, string $src, string $domain, string $path, bool $is_module ) {
+		$locale = \determine_locale();
 
 		if ( ! $path ) {
 			$path = $wp_textdomain_registry->get( $domain, $locale );
@@ -933,9 +919,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see _load_textdomain_just_in_time() */
-	public static function _load_textdomain_just_in_time( $domain ) {
-		global $l10n_unloaded, $wp_textdomain_registry;
-
+	public static function _load_textdomain_just_in_time( &$l10n_unloaded, &$wp_textdomain_registry, &$wp_dependency_pagenow, &$request_get, &$request_cookies, &$request_parameters, &$wp_dependency_wp_local_package, &$wp_local_package, &$l10n, $domain ) {
 		$l10n_unloaded = (array) $l10n_unloaded;
 
 		// Short-circuit if domain is 'default' which is reserved for core.
@@ -947,7 +931,7 @@ class WP_L10n_Functions {
 			return false;
 		}
 
-		$locale = WP_L10n_Functions::determine_locale();
+		$locale = \determine_locale();
 		$path   = $wp_textdomain_registry->get( $domain, $locale );
 		if ( ! $path ) {
 			return false;
@@ -975,13 +959,12 @@ class WP_L10n_Functions {
 			$mofile = "{$path}{$domain}-{$locale}.mo";
 		}
 
-		return WP_L10n_Functions::load_textdomain( $domain, $mofile, $locale );
+		return WP_L10n_Functions::load_textdomain( $l10n, $l10n_unloaded, $wp_textdomain_registry, $wp_dependency_pagenow, $request_get, $request_cookies, $request_parameters, $wp_dependency_wp_local_package, $wp_local_package, $domain, $mofile, $locale );
 	}
 
 	/** @see get_translations_for_domain() */
-	public static function get_translations_for_domain( $domain ) {
-		global $l10n;
-		if ( isset( $l10n[ $domain ] ) || ( WP_L10n_Functions::_load_textdomain_just_in_time( $domain ) && isset( $l10n[ $domain ] ) ) ) {
+	public static function get_translations_for_domain( &$l10n, &$l10n_unloaded, &$wp_textdomain_registry, &$wp_dependency_pagenow, &$request_get, &$request_cookies, &$request_parameters, &$wp_dependency_wp_local_package, &$wp_local_package, $domain ) {
+		if ( isset( $l10n[ $domain ] ) || ( WP_L10n_Functions::_load_textdomain_just_in_time( $l10n_unloaded, $wp_textdomain_registry, $wp_dependency_pagenow, $request_get, $request_cookies, $request_parameters, $wp_dependency_wp_local_package, $wp_local_package, $l10n, $domain ) && isset( $l10n[ $domain ] ) ) ) {
 			return $l10n[ $domain ];
 		}
 
@@ -996,8 +979,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see is_textdomain_loaded() */
-	public static function is_textdomain_loaded( $domain ) {
-		global $l10n;
+	public static function is_textdomain_loaded( &$l10n, $domain ) {
 		return isset( $l10n[ $domain ] ) && ! $l10n[ $domain ] instanceof NOOP_Translations;
 	}
 
@@ -1007,9 +989,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see get_available_languages() */
-	public static function get_available_languages( $dir = null ) {
-		global $wp_textdomain_registry;
-
+	public static function get_available_languages( &$wp_textdomain_registry, $dir = null ) {
 		$languages = array();
 
 		$path       = $dir ?? WP_LANG_DIR;
@@ -1039,9 +1019,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see wp_get_installed_translations() */
-	public static function wp_get_installed_translations( $type ) {
-		global $wp_textdomain_registry;
-
+	public static function wp_get_installed_translations( &$wp_textdomain_registry, $type ) {
 		if ( 'themes' !== $type && 'plugins' !== $type && 'core' !== $type ) {
 			return array();
 		}
@@ -1128,8 +1106,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see is_rtl() */
-	public static function is_rtl() {
-		global $wp_locale;
+	public static function is_rtl( &$wp_locale ) {
 		if ( ! ( $wp_locale instanceof WP_Locale ) ) {
 			return false;
 		}
@@ -1137,10 +1114,8 @@ class WP_L10n_Functions {
 	}
 
 	/** @see switch_to_locale() */
-	public static function switch_to_locale( $locale ) {
+	public static function switch_to_locale( &$wp_locale_switcher, $locale ) {
 		/* @var WP_Locale_Switcher $wp_locale_switcher */
-		global $wp_locale_switcher;
-
 		if ( ! $wp_locale_switcher ) {
 			return false;
 		}
@@ -1149,10 +1124,8 @@ class WP_L10n_Functions {
 	}
 
 	/** @see switch_to_user_locale() */
-	public static function switch_to_user_locale( $user_id ) {
+	public static function switch_to_user_locale( &$wp_locale_switcher, $user_id ) {
 		/* @var WP_Locale_Switcher $wp_locale_switcher */
-		global $wp_locale_switcher;
-
 		if ( ! $wp_locale_switcher ) {
 			return false;
 		}
@@ -1161,10 +1134,8 @@ class WP_L10n_Functions {
 	}
 
 	/** @see restore_previous_locale() */
-	public static function restore_previous_locale() {
+	public static function restore_previous_locale( &$wp_locale_switcher ) {
 		/* @var WP_Locale_Switcher $wp_locale_switcher */
-		global $wp_locale_switcher;
-
 		if ( ! $wp_locale_switcher ) {
 			return false;
 		}
@@ -1173,10 +1144,8 @@ class WP_L10n_Functions {
 	}
 
 	/** @see restore_current_locale() */
-	public static function restore_current_locale() {
+	public static function restore_current_locale( &$wp_locale_switcher ) {
 		/* @var WP_Locale_Switcher $wp_locale_switcher */
-		global $wp_locale_switcher;
-
 		if ( ! $wp_locale_switcher ) {
 			return false;
 		}
@@ -1185,10 +1154,8 @@ class WP_L10n_Functions {
 	}
 
 	/** @see is_locale_switched() */
-	public static function is_locale_switched() {
+	public static function is_locale_switched( &$wp_locale_switcher ) {
 		/* @var WP_Locale_Switcher $wp_locale_switcher */
-		global $wp_locale_switcher;
-
 		return $wp_locale_switcher->is_switched();
 	}
 
@@ -1226,9 +1193,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see wp_get_list_item_separator() */
-	public static function wp_get_list_item_separator() {
-		global $wp_locale;
-
+	public static function wp_get_list_item_separator( &$wp_locale ) {
 		if ( ! ( $wp_locale instanceof WP_Locale ) ) {
 			// Default value of WP_Locale::get_list_item_separator().
 			/* translators: Used between list items, there is a space after the comma. */
@@ -1239,9 +1204,7 @@ class WP_L10n_Functions {
 	}
 
 	/** @see wp_get_word_count_type() */
-	public static function wp_get_word_count_type() {
-		global $wp_locale;
-
+	public static function wp_get_word_count_type( &$wp_locale ) {
 		if ( ! ( $wp_locale instanceof WP_Locale ) ) {
 			// Default value of WP_Locale::get_word_count_type().
 			return 'words';

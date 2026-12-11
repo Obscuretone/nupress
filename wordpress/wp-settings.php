@@ -743,7 +743,7 @@ WP_Template_Functions::wp_set_template_globals();
 // Load the default text localization domain.
 WP_L10n_Functions::load_default_textdomain();
 
-$locale      = WP_L10n_Functions::get_locale();
+$locale      = \get_locale();
 $locale_file = WP_LANG_DIR . "/$locale.php";
 if ( ( 0 === WP_Functions_Functions::validate_file( $locale ) ) && is_readable( $locale_file ) ) {
 	require $locale_file;

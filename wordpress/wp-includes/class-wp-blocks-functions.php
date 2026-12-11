@@ -172,7 +172,7 @@ class WP_Blocks_Functions {
 				$rtl_file = str_replace( '.css', '-rtl.css', $style_path_norm );
 			}
 
-			if ( WP_L10n_Functions::is_rtl() && file_exists( $rtl_file ) ) {
+			if ( \is_rtl() && file_exists( $rtl_file ) ) {
 				WP_Functions_Wp_Styles_Functions::wp_style_add_data( $style_handle_name, 'rtl', 'replace' );
 				WP_Functions_Wp_Styles_Functions::wp_style_add_data( $style_handle_name, 'suffix', $suffix );
 				WP_Functions_Wp_Styles_Functions::wp_style_add_data( $style_handle_name, 'path', $rtl_file );

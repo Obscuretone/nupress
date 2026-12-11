@@ -273,7 +273,7 @@ class WP_Functions_Functions {
 		}
 
 		// Used for locale-specific rules.
-		$locale = WP_L10n_Functions::get_locale();
+		$locale = \get_locale();
 
 		if ( 'ca' === $locale ) {
 			// " de abril| de agost| de octubre..." -> " d'abril| d'agost| d'octubre..."
@@ -3020,7 +3020,7 @@ EOD;
 		}
 		if ( empty( $args['text_direction'] ) || ! in_array( $args['text_direction'], array( 'ltr', 'rtl' ), true ) ) {
 			$args['text_direction'] = 'ltr';
-			if ( function_exists( 'is_rtl' ) && WP_L10n_Functions::is_rtl() ) {
+			if ( function_exists( 'is_rtl' ) && \is_rtl() ) {
 				$args['text_direction'] = 'rtl';
 			}
 		}
@@ -3269,7 +3269,7 @@ EOD;
 
 	/** @see _mce_set_direction() */
 	public static function _mce_set_direction( $mce_init ) {
-		if ( WP_L10n_Functions::is_rtl() ) {
+		if ( \is_rtl() ) {
 			$mce_init['directionality'] = 'rtl';
 			$mce_init['rtl_ui']         = true;
 
@@ -4541,10 +4541,10 @@ EOD;
 
 		// Load translations for continents and cities.
 		if ( ! $mo_loaded || $locale !== $locale_loaded ) {
-			$locale_loaded = $locale ? $locale : WP_L10n_Functions::get_locale();
+			$locale_loaded = $locale ? $locale : \get_locale();
 			$mofile        = WP_LANG_DIR . '/continents-cities-' . $locale_loaded . '.mo';
-			WP_L10n_Functions::unload_textdomain( 'continents-cities', true );
-			WP_L10n_Functions::load_textdomain( 'continents-cities', $mofile, $locale_loaded );
+			\unload_textdomain( 'continents-cities', true );
+			\load_textdomain( 'continents-cities', $mofile, $locale_loaded );
 			$mo_loaded = true;
 		}
 
@@ -6253,7 +6253,7 @@ All at ###SITENAME###
 			return;
 		}
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user->ID );
+		$switched_locale = \switch_to_user_locale( $user->ID );
 
 		/* translators: Do not translate USERNAME, APPLICATION_PASSWORD_NAME, ADMIN_EMAIL, SITENAME, SITEURL, EMAIL: those are placeholders. */
 		$application_password_create_text = __(
@@ -6340,7 +6340,7 @@ All at ###SITENAME###
 		);
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 	}
 

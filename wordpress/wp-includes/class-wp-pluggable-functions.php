@@ -968,9 +968,9 @@ class WP_Pluggable_Functions {
 			$user = get_user_by( 'email', $email );
 
 			if ( $user ) {
-				$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user->ID );
+				$switched_locale = \switch_to_user_locale( $user->ID );
 			} else {
-				$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+				$switched_locale = \switch_to_locale( \get_locale() );
 			}
 
 			switch ( $comment->comment_type ) {
@@ -1070,7 +1070,7 @@ class WP_Pluggable_Functions {
 			wp_mail( $email, WP_Formatting_Functions::wp_specialchars_decode( $subject ), $notify_message, $message_headers );
 
 			if ( $switched_locale ) {
-				WP_L10n_Functions::restore_previous_locale();
+				\restore_previous_locale();
 			}
 		}
 
@@ -1088,9 +1088,9 @@ class WP_Pluggable_Functions {
 			$admin_user = get_user_by( 'email', WP_Option_Functions::get_option( 'admin_email' ) );
 
 			if ( $admin_user ) {
-				$switched_locale = WP_L10n_Functions::switch_to_user_locale( $admin_user->ID );
+				$switched_locale = \switch_to_user_locale( $admin_user->ID );
 			} else {
-				$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+				$switched_locale = \switch_to_locale( \get_locale() );
 			}
 
 			/* translators: %s: User name. */
@@ -1136,7 +1136,7 @@ class WP_Pluggable_Functions {
 			);
 
 			if ( $switched_locale ) {
-				WP_L10n_Functions::restore_previous_locale();
+				\restore_previous_locale();
 			}
 		}
 	}
@@ -1175,9 +1175,9 @@ class WP_Pluggable_Functions {
 			$admin_user = get_user_by( 'email', WP_Option_Functions::get_option( 'admin_email' ) );
 
 			if ( $admin_user ) {
-				$switched_locale = WP_L10n_Functions::switch_to_user_locale( $admin_user->ID );
+				$switched_locale = \switch_to_user_locale( $admin_user->ID );
 			} else {
-				$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+				$switched_locale = \switch_to_locale( \get_locale() );
 			}
 
 			/* translators: %s: Site title. */
@@ -1221,7 +1221,7 @@ class WP_Pluggable_Functions {
 			);
 
 			if ( $switched_locale ) {
-				WP_L10n_Functions::restore_previous_locale();
+				\restore_previous_locale();
 			}
 		}
 
@@ -1245,7 +1245,7 @@ class WP_Pluggable_Functions {
 			return;
 		}
 
-		$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user_id );
+		$switched_locale = \switch_to_user_locale( $user_id );
 
 		$message = __( 'To set your password, visit the following address:' ) . "\r\n\r\n";
 
@@ -1292,7 +1292,7 @@ class WP_Pluggable_Functions {
 		);
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 	}
 
@@ -2651,9 +2651,9 @@ class WP_Pluggable_Functions {
 			$user = get_user_by( 'email', $email );
 
 			if ( $user ) {
-				$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user->ID );
+				$switched_locale = \switch_to_user_locale( $user->ID );
 			} else {
-				$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+				$switched_locale = \switch_to_locale( \get_locale() );
 			}
 
 			switch ( $comment->comment_type ) {
@@ -2765,7 +2765,7 @@ class WP_Pluggable_Functions {
 			wp_mail( $email, WP_Formatting_Functions::wp_specialchars_decode( $subject ), $notify_message, $message_headers );
 
 			if ( $switched_locale ) {
-				WP_L10n_Functions::restore_previous_locale();
+				\restore_previous_locale();
 			}
 		}
 

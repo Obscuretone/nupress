@@ -945,7 +945,7 @@ final class _WP_Editors {
 			$settings['indent']      = true;
 			$settings['elementpath'] = false;
 
-			if ( WP_L10n_Functions::is_rtl() ) {
+			if ( \is_rtl() ) {
 				$settings['directionality'] = 'rtl';
 			}
 
@@ -1502,7 +1502,7 @@ final class _WP_Editors {
 		}
 
 		// Set direction.
-		if ( WP_L10n_Functions::is_rtl() ) {
+		if ( \is_rtl() ) {
 			$mce_translation['_dir'] = 'rtl';
 		}
 

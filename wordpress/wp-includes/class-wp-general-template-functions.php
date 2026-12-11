@@ -438,7 +438,7 @@ class WP_General_Template_Functions {
 		 */
 		$login_form_bottom = apply_filters( 'login_form_bottom', '', $args );
 
-		$direction_style = WP_L10n_Functions::is_rtl() ? ' style="direction: ltr;"' : '';
+		$direction_style = \is_rtl() ? ' style="direction: ltr;"' : '';
 
 		$form =
 			sprintf(
@@ -3138,7 +3138,7 @@ class WP_General_Template_Functions {
 	public static function get_language_attributes( $doctype = 'html' ) {
 		$attributes = array();
 
-		if ( function_exists( 'is_rtl' ) && WP_L10n_Functions::is_rtl() ) {
+		if ( function_exists( 'is_rtl' ) && \is_rtl() ) {
 			$attributes[] = 'dir="rtl"';
 		}
 
@@ -3388,7 +3388,7 @@ class WP_General_Template_Functions {
 
 	/** @see register_admin_color_schemes() */
 	public static function register_admin_color_schemes() {
-		$suffix  = WP_L10n_Functions::is_rtl() ? '-rtl' : '';
+		$suffix  = \is_rtl() ? '-rtl' : '';
 		$suffix .= SCRIPT_DEBUG ? '' : '.min';
 
 		WP_General_Template_Functions::wp_admin_css_color(
@@ -3554,7 +3554,7 @@ class WP_General_Template_Functions {
 		 */
 		echo apply_filters( 'wp_admin_css', $stylesheet_link, $file );
 
-		if ( function_exists( 'is_rtl' ) && WP_L10n_Functions::is_rtl() ) {
+		if ( function_exists( 'is_rtl' ) && \is_rtl() ) {
 			$rtl_stylesheet_link = sprintf(
 				"<link rel='stylesheet' href='%s' />\n",
 				WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_admin_css_uri( "$file-rtl" ) )
@@ -3826,7 +3826,7 @@ class WP_General_Template_Functions {
 				 */
 				$output = __( 'html_lang_attribute' );
 				if ( 'html_lang_attribute' === $output || preg_match( '/[^a-zA-Z0-9-]/', $output ) ) {
-					$output = WP_L10n_Functions::determine_locale();
+					$output = \determine_locale();
 					$output = str_replace( '_', '-', $output );
 				}
 				break;
@@ -3843,7 +3843,7 @@ class WP_General_Template_Functions {
 					)
 				);
 				if ( function_exists( 'is_rtl' ) ) {
-					$output = WP_L10n_Functions::is_rtl() ? 'rtl' : 'ltr';
+					$output = \is_rtl() ? 'rtl' : 'ltr';
 				} else {
 					$output = 'ltr';
 				}

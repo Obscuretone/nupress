@@ -582,7 +582,7 @@ class WP_Dependencies {
 			/* translators: 1: Handle, 2: List of missing dependency handles. */
 			__( 'The handle "%1$s" was enqueued with dependencies that are not registered: %2$s.' ),
 			$handle,
-			implode( WP_L10n_Functions::wp_get_list_item_separator(), $missing_dependency_handles )
+			implode( \wp_get_list_item_separator(), $missing_dependency_handles )
 		);
 	}
 }

@@ -482,7 +482,7 @@ $pending_new_network_admin_email = $new_network_admin_email && WP_Option_Functio
 		</table>
 
 		<?php
-		$languages    = WP_L10n_Functions::get_available_languages();
+		$languages    = \get_available_languages();
 		$translations = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 		if ( ! empty( $languages ) || ! empty( $translations ) ) {
 			?>

@@ -143,7 +143,7 @@ WP_Script_Loader_Functions::wp_print_inline_script_tag(
 				'adminpage'          => $admin_body_class,
 				'thousandsSeparator' => $wp_locale->number_format['thousands_sep'],
 				'decimalPoint'       => $wp_locale->number_format['decimal_point'],
-				'isRtl'              => (int) WP_L10n_Functions::is_rtl(),
+				'isRtl'              => (int) \is_rtl(),
 			),
 			JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
 		)
@@ -216,7 +216,7 @@ if ( \is_admin_bar_showing() ) {
 	$admin_body_class .= ' admin-bar';
 }
 
-if ( WP_L10n_Functions::is_rtl() ) {
+if ( \is_rtl() ) {
 	$admin_body_class .= ' rtl';
 }
 

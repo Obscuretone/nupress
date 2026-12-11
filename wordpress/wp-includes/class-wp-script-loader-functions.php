@@ -888,7 +888,7 @@ class WP_Script_Loader_Functions {
 				'var mejsL10n = %s;',
 				WP_Functions_Functions::wp_json_encode(
 					array(
-						'language' => strtolower( strtok( WP_L10n_Functions::determine_locale(), '_-' ) ),
+						'language' => strtolower( strtok( \determine_locale(), '_-' ) ),
 						'strings'  => array(
 							'mejs.download-file'       => __( 'Download File' ),
 							'mejs.install-flash'       => __( 'You are using a browser that does not have Flash player enabled or installed. Please turn on your Flash player plugin or download the latest version from https://get.adobe.com/flashplayer/' ),
@@ -1351,7 +1351,7 @@ class WP_Script_Loader_Functions {
 		$styles->base_url        = $guessurl;
 		$styles->content_url     = defined( 'WP_CONTENT_URL' ) ? WP_CONTENT_URL : '';
 		$styles->default_version = WP_General_Template_Functions::get_bloginfo( 'version' );
-		$styles->text_direction  = WP_L10n_Functions::is_rtl() ? 'rtl' : 'ltr';
+		$styles->text_direction  = \is_rtl() ? 'rtl' : 'ltr';
 		$styles->default_dirs    = array( '/wp-admin/', '/wp-includes/css/' ); // Deprecated, but still set for plugins that read it.
 
 		// Open Sans is no longer used by core, but may be relied upon by themes and plugins.
@@ -1729,7 +1729,7 @@ class WP_Script_Loader_Functions {
 			'word-count',
 			'wordCountL10n',
 			array(
-				'type'       => WP_L10n_Functions::wp_get_word_count_type(),
+				'type'       => \wp_get_word_count_type(),
 				'shortcodes' => ! empty( $GLOBALS['shortcode_tags'] ) ? array_keys( $GLOBALS['shortcode_tags'] ) : array(),
 			)
 		);
@@ -3062,7 +3062,7 @@ class WP_Script_Loader_Functions {
 				if ( file_exists( $rtl_file_path ) ) {
 					WP_Functions_Wp_Styles_Functions::wp_style_add_data( $args['handle'], 'rtl', 'replace' );
 
-					if ( WP_L10n_Functions::is_rtl() ) {
+					if ( \is_rtl() ) {
 						WP_Functions_Wp_Styles_Functions::wp_style_add_data( $args['handle'], 'path', $rtl_file_path );
 					}
 				}

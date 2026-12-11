@@ -2308,7 +2308,7 @@ class WP_Deprecated_Functions {
 			}
 		}
 
-		$locale = WP_L10n_Functions::determine_locale();
+		$locale = \determine_locale();
 		$mofile = "{$domain}-{$locale}.mo";
 
 		$path = WP_LANG_DIR . '/plugins/' . $mofile;

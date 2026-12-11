@@ -52,7 +52,7 @@ if ( isset( $_POST['action'] ) && 'deleteblog' === $_POST['action'] && isset( $_
 
 	$url_delete = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'ms-delete-site.php?h=' . $hash ) );
 
-	$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+	$switched_locale = \switch_to_locale( \get_locale() );
 
 	/* translators: Do not translate USERNAME, URL_DELETE, SITENAME, SITEURL: those are placeholders. */
 	$content = __(
@@ -104,7 +104,7 @@ All at ###SITENAME###
 	);
 
 	if ( $switched_locale ) {
-		WP_L10n_Functions::restore_previous_locale();
+		\restore_previous_locale();
 	}
 	?>
 

@@ -1068,7 +1068,7 @@ final class WP_Theme implements ArrayAccess {
 			case 'Tags':
 				static $comma = null;
 				if ( ! isset( $comma ) ) {
-					$comma = WP_L10n_Functions::wp_get_list_item_separator();
+					$comma = \wp_get_list_item_separator();
 				}
 				$value = implode( $comma, $value );
 				break;
@@ -1571,7 +1571,7 @@ final class WP_Theme implements ArrayAccess {
 			return false;
 		}
 
-		if ( WP_L10n_Functions::is_textdomain_loaded( $textdomain ) ) {
+		if ( \is_textdomain_loaded( $textdomain ) ) {
 			$this->textdomain_loaded = true;
 			return true;
 		}
@@ -1584,7 +1584,7 @@ final class WP_Theme implements ArrayAccess {
 			$path .= '/languages';
 		}
 
-		$this->textdomain_loaded = WP_L10n_Functions::load_theme_textdomain( $textdomain, $path );
+		$this->textdomain_loaded = \load_theme_textdomain( $textdomain, $path );
 		return $this->textdomain_loaded;
 	}
 

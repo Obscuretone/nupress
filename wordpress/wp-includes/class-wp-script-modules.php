@@ -725,7 +725,7 @@ class WP_Script_Modules {
 								__( 'The script with the handle "%1$s" was enqueued with script module dependencies ("%2$s") that are not registered: %3$s.' ),
 								$handle,
 								'module_dependencies',
-								implode( WP_L10n_Functions::wp_get_list_item_separator(), $missing_module_dependencies )
+								implode( \wp_get_list_item_separator(), $missing_module_dependencies )
 							),
 							'7.0.0'
 						);
@@ -973,7 +973,7 @@ class WP_Script_Modules {
 						/* translators: 1: Script module ID, 2: List of missing dependency IDs. */
 						__( 'The script module with the ID "%1$s" was enqueued with dependencies that are not registered: %2$s.' ),
 						$id,
-						implode( WP_L10n_Functions::wp_get_list_item_separator(), $missing_dependencies )
+						implode( \wp_get_list_item_separator(), $missing_dependencies )
 					),
 					'6.9.1'
 				);

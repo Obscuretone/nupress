@@ -80,7 +80,7 @@ class WP_Blocks_Post_Time_To_Read_Functions {
 
 		$display_mode = $attributes['displayMode'] ?? 'time';
 
-		$word_count_type = WP_L10n_Functions::wp_get_word_count_type();
+		$word_count_type = \wp_get_word_count_type();
 		$total_words     = WP_Blocks_Post_Time_To_Read_Functions::block_core_post_time_to_read_word_count( $content, $word_count_type );
 
 		$parts = array();

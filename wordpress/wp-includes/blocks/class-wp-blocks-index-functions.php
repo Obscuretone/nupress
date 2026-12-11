@@ -99,7 +99,7 @@ class WP_Blocks_Index_Functions {
 			$wp_styles->add_data( $style_handle, 'path', $path );
 
 			$rtl_file = "{$name}/{$filename}-rtl{$suffix}.css";
-			if ( WP_L10n_Functions::is_rtl() && in_array( $rtl_file, $files, true ) ) {
+			if ( \is_rtl() && in_array( $rtl_file, $files, true ) ) {
 				$wp_styles->add_data( $style_handle, 'rtl', 'replace' );
 				$wp_styles->add_data( $style_handle, 'suffix', $suffix );
 				$wp_styles->add_data( $style_handle, 'path', str_replace( "{$suffix}.css", "-rtl{$suffix}.css", $path ) );

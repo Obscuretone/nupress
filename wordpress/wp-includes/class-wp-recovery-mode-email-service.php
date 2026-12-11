@@ -116,7 +116,7 @@ final class WP_Recovery_Mode_Email_Service {
 		$url      = $this->link_service->generate_url();
 		$blogname = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
 
-		$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
+		$switched_locale = \switch_to_locale( \get_locale() );
 
 		if ( $extension ) {
 			$cause   = $this->get_cause( $extension );
@@ -231,7 +231,7 @@ When seeking help with this issue, you may be asked for some of the following in
 		);
 
 		if ( $switched_locale ) {
-			WP_L10n_Functions::restore_previous_locale();
+			\restore_previous_locale();
 		}
 
 		return $sent;

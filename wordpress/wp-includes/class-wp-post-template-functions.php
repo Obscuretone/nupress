@@ -427,7 +427,7 @@ class WP_Post_Template_Functions {
 	public static function get_body_class( &$wp_query, $css_class = '' ) {
 		$classes = array();
 
-		if ( WP_L10n_Functions::is_rtl() ) {
+		if ( \is_rtl() ) {
 			$classes[] = 'rtl';
 		}
 

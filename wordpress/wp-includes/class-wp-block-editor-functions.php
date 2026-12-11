@@ -187,7 +187,7 @@ class WP_Block_Editor_Functions {
 			'autoAttachMediaEnabled'           => ! WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ),
 			'defaultEditorStyles'              => $default_editor_styles,
 			'blockCategories'                  => WP_Block_Editor_Functions::get_default_block_categories(),
-			'isRTL'                            => WP_L10n_Functions::is_rtl(),
+			'isRTL'                            => \is_rtl(),
 			'imageDefaultSize'                 => $image_default_size,
 			'imageDimensions'                  => $image_dimensions,
 			'imageEditing'                     => true,

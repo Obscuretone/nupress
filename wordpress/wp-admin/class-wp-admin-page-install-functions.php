@@ -9,7 +9,7 @@ class WP_Admin_Page_Install_Functions {
 	/** @see display_header() */
 	public static function display_header( $body_classes = '' ) {
 		header( 'Content-Type: text/html; charset=utf-8' );
-		if ( WP_L10n_Functions::is_rtl() ) {
+		if ( \is_rtl() ) {
 			$body_classes .= 'rtl';
 		}
 		if ( $body_classes ) {

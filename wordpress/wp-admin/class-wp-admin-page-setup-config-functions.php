@@ -12,7 +12,7 @@ class WP_Admin_Page_Setup_Config_Functions {
 		$body_classes[] = 'wp-core-ui';
 		$body_classes[] = 'admin-color-modern';
 
-		if ( WP_L10n_Functions::is_rtl() ) {
+		if ( \is_rtl() ) {
 			$body_classes[] = 'rtl';
 		}
 

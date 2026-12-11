@@ -1035,7 +1035,7 @@ class WP_Admin_Template_Functions {
 
 		if ( ! empty( $post_states ) ) {
 			$state_count = count( $post_states );
-			$separator   = WP_L10n_Functions::wp_get_list_item_separator();
+			$separator   = \wp_get_list_item_separator();
 
 			$i = 0;
 
@@ -1146,7 +1146,7 @@ class WP_Admin_Template_Functions {
 
 		if ( ! empty( $media_states ) ) {
 			$state_count = count( $media_states );
-			$separator   = WP_L10n_Functions::wp_get_list_item_separator();
+			$separator   = \wp_get_list_item_separator();
 
 			$i = 0;
 
@@ -2066,7 +2066,7 @@ class WP_Admin_Template_Functions {
 						'adminpage'          => $admin_body_class,
 						'thousandsSeparator' => $wp_locale->number_format['thousands_sep'],
 						'decimalPoint'       => $wp_locale->number_format['decimal_point'],
-						'isRtl'              => (int) WP_L10n_Functions::is_rtl(),
+						'isRtl'              => (int) \is_rtl(),
 					),
 					JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
 				)
@@ -2097,7 +2097,7 @@ class WP_Admin_Template_Functions {
 		$admin_body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
 		$admin_body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( \get_user_option( 'admin_color' ), 'modern' );
 
-		if ( WP_L10n_Functions::is_rtl() ) {
+		if ( \is_rtl() ) {
 			$admin_body_class .= ' rtl';
 		}
 

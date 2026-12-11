@@ -737,7 +737,7 @@ class WP_Page_Wp_Signup_Functions {
 		 * @param string[] $languages Array of available language codes. Language codes are formed by
 		 *                            stripping the .mo extension from the language file names.
 		 */
-		$languages = (array) apply_filters( 'signup_get_available_languages', WP_L10n_Functions::get_available_languages() );
+		$languages = (array) apply_filters( 'signup_get_available_languages', \get_available_languages() );
 
 		/*
 		 * Strip any non-installed languages and return.
@@ -745,6 +745,6 @@ class WP_Page_Wp_Signup_Functions {
 		 * Re-call get_available_languages() here in case a language pack was installed
 		 * in a callback hooked to the 'signup_get_available_languages' filter before this point.
 		 */
-		return array_intersect_assoc( $languages, WP_L10n_Functions::get_available_languages() );
+		return array_intersect_assoc( $languages, \get_available_languages() );
 	}
 }

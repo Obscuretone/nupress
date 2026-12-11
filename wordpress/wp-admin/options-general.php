@@ -361,7 +361,7 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 	<?php
 }
 
-$languages    = WP_L10n_Functions::get_available_languages();
+$languages    = \get_available_languages();
 $translations = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 if ( ! WP_Load_Functions::is_multisite() && defined( 'WPLANG' ) && '' !== WPLANG && 'en_US' !== WPLANG && ! in_array( WPLANG, $languages, true ) ) {
 	$languages[] = WPLANG;
@@ -372,7 +372,7 @@ if ( ! empty( $languages ) || ! empty( $translations ) ) {
 		<th scope="row"><label for="WPLANG"><?php _e( 'Site Language' ); ?><span class="dashicons dashicons-translation" aria-hidden="true"></span></label></th>
 		<td>
 			<?php
-			$locale = WP_L10n_Functions::get_locale();
+			$locale = \get_locale();
 			if ( ! in_array( $locale, $languages, true ) ) {
 				$locale = '';
 			}

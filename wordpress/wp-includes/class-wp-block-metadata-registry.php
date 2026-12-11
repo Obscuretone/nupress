@@ -125,7 +125,7 @@ class WP_Block_Metadata_Registry {
 				sprintf(
 					/* translators: %s: list of allowed collection roots */
 					__( 'Block metadata collections cannot be registered as one of the following directories or their parent directories: %s' ),
-					WP_Formatting_Functions::esc_html( implode( WP_L10n_Functions::wp_get_list_item_separator(), $collection_roots ) )
+					WP_Formatting_Functions::esc_html( implode( \wp_get_list_item_separator(), $collection_roots ) )
 				),
 				'6.7.2'
 			);

@@ -308,7 +308,7 @@ class WP_Update_Functions {
 		}
 
 		$installed_themes = WP_Theme_Functions::wp_get_themes();
-		$translations     = WP_L10n_Functions::wp_get_installed_translations( 'themes' );
+		$translations     = \wp_get_installed_translations( 'themes' );
 
 		$last_update = WP_Option_Functions::get_site_transient( 'update_themes' );
 
@@ -392,7 +392,7 @@ class WP_Update_Functions {
 
 		$request['themes'] = $themes;
 
-		$locales = array_values( WP_L10n_Functions::get_available_languages() );
+		$locales = array_values( \get_available_languages() );
 
 		/**
 		 * Filters the locales requested for theme translations.
@@ -613,7 +613,7 @@ class WP_Update_Functions {
 		$php_version = PHP_VERSION;
 
 		$current      = WP_Option_Functions::get_site_transient( 'update_core' );
-		$translations = WP_L10n_Functions::wp_get_installed_translations( 'core' );
+		$translations = \wp_get_installed_translations( 'core' );
 
 		// Invalidate the transient when $wp_version changes.
 		if ( is_object( $current ) && WP_Functions_Functions::wp_get_wp_version() !== $current->version_checked ) {
@@ -645,7 +645,7 @@ class WP_Update_Functions {
 		 *
 		 * @param string $locale Current locale.
 		 */
-		$locale = apply_filters( 'core_version_check_locale', WP_L10n_Functions::get_locale() );
+		$locale = apply_filters( 'core_version_check_locale', \get_locale() );
 
 		// Update last_checked for current to prevent multiple blocking requests if request hangs.
 		$current->last_checked = time();
@@ -925,7 +925,7 @@ class WP_Update_Functions {
 		}
 
 		$plugins      = WP_Admin_Plugin_Functions::get_plugins();
-		$translations = WP_L10n_Functions::wp_get_installed_translations( 'plugins' );
+		$translations = \wp_get_installed_translations( 'plugins' );
 
 		$active  = WP_Option_Functions::get_option( 'active_plugins', array() );
 		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
@@ -988,7 +988,7 @@ class WP_Update_Functions {
 
 		$to_send = compact( 'plugins', 'active' );
 
-		$locales = array_values( WP_L10n_Functions::get_available_languages() );
+		$locales = array_values( \get_available_languages() );
 
 		/**
 		 * Filters the locales requested for plugin translations.

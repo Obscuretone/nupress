@@ -110,7 +110,7 @@ class WP_Admin_User_Functions {
 				$locale = '';
 			} elseif ( '' === $locale ) {
 				$locale = 'en_US';
-			} elseif ( ! in_array( $locale, WP_L10n_Functions::get_available_languages(), true ) ) {
+			} elseif ( ! in_array( $locale, \get_available_languages(), true ) ) {
 				if ( WP_Capabilities_Functions::current_user_can( 'install_languages' ) && WP_Admin_Translation_Install_Functions::wp_can_install_language_pack() ) {
 					if ( ! WP_Admin_Translation_Install_Functions::wp_download_language_pack( $locale ) ) {
 						$locale = '';

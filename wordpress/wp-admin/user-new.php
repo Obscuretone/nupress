@@ -121,7 +121,7 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 			 */
 			do_action( 'invite_user', $user_id, $role, $newuser_key );
 
-			$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user_id );
+			$switched_locale = \switch_to_user_locale( $user_id );
 
 			if ( '' !== WP_Option_Functions::get_option( 'blogname' ) ) {
 				$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
@@ -183,7 +183,7 @@ Please click the following link to confirm the invite:
 			);
 
 			if ( $switched_locale ) {
-				WP_L10n_Functions::restore_previous_locale();
+				\restore_previous_locale();
 			}
 
 			$redirect = \add_query_arg( array( 'update' => 'add' ), 'user-new.php' );
@@ -567,7 +567,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 		<td><input name="url" type="url" id="url" class="code" value="<?php echo WP_Formatting_Functions::esc_attr( $new_user_uri ); ?>" /></td>
 	</tr>
 		<?php
-		$languages = WP_L10n_Functions::get_available_languages();
+		$languages = \get_available_languages();
 		if ( $languages ) :
 			?>
 		<tr class="form-field user-language-wrap">

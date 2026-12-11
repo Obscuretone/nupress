@@ -1476,10 +1476,10 @@ class WP_Load_Functions {
 			foreach ( $locales as $locale ) {
 				foreach ( $locations as $location ) {
 					if ( file_exists( $location . '/' . $locale . '.mo' ) ) {
-						WP_L10n_Functions::load_textdomain( 'default', $location . '/' . $locale . '.mo', $locale );
+						\load_textdomain( 'default', $location . '/' . $locale . '.mo', $locale );
 
 						if ( defined( 'WP_SETUP_CONFIG' ) && file_exists( $location . '/admin-' . $locale . '.mo' ) ) {
-							WP_L10n_Functions::load_textdomain( 'default', $location . '/admin-' . $locale . '.mo', $locale );
+							\load_textdomain( 'default', $location . '/admin-' . $locale . '.mo', $locale );
 						}
 
 						break 2;
