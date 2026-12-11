@@ -38,9 +38,9 @@ class WP_Comments_List_Table extends WP_List_Table {
 	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
 		$this->list_table_state = $list_table_state;
 
-		global $post_id;
+		$post_id =& $this->list_table_state()->value( 'post_id' );
 
-		$post_id = isset( $_REQUEST['p'] ) ? WP_Load_Functions::absint( $_REQUEST['p'] ) : 0;
+		$post_id = isset( $this->list_table_state()->request->data( 'parameters' )['p'] ) ? WP_Load_Functions::absint( $this->list_table_state()->request->data( 'parameters' )['p'] ) : 0;
 
 		if ( \get_option( 'show_avatars' ) ) {
 			\add_filter( 'comment_author', array( $this, 'floated_admin_avatar' ), 10, 2 );
@@ -93,16 +93,20 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @global string $search         Search term.
 	 */
 	public function prepare_items() {
-		global $mode, $post_id, $comment_status, $comment_type, $search;
+		$mode =& $this->list_table_state()->value( 'mode' );
+		$post_id =& $this->list_table_state()->value( 'post_id' );
+		$comment_status =& $this->list_table_state()->value( 'comment_status' );
+		$comment_type =& $this->list_table_state()->value( 'comment_type' );
+		$search =& $this->list_table_state()->value( 'search' );
 
-		if ( ! empty( $_REQUEST['mode'] ) ) {
-			$mode = 'excerpt' === $_REQUEST['mode'] ? 'excerpt' : 'list';
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['mode'] ) ) {
+			$mode = 'excerpt' === $this->list_table_state()->request->data( 'parameters' )['mode'] ? 'excerpt' : 'list';
 			WP_Option_Functions::set_user_setting( 'posts_list_mode', $mode );
 		} else {
 			$mode = WP_Option_Functions::get_user_setting( 'posts_list_mode', 'list' );
 		}
 
-		$comment_status = $_REQUEST['comment_status'] ?? 'all';
+		$comment_status = $this->list_table_state()->request->data( 'parameters' )['comment_status'] ?? 'all';
 
 		if ( ! in_array( $comment_status, array( 'all', 'mine', 'moderated', 'approved', 'spam', 'trash' ), true ) ) {
 			$comment_status = 'all';
@@ -110,39 +114,39 @@ class WP_Comments_List_Table extends WP_List_Table {
 
 		$comment_type = '';
 
-		if ( ! empty( $_REQUEST['comment_type'] ) && ! in_array( $_REQUEST['comment_type'], array( 'note', 'reaction' ), true ) ) {
-			$comment_type = $_REQUEST['comment_type'];
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['comment_type'] ) && ! in_array( $this->list_table_state()->request->data( 'parameters' )['comment_type'], array( 'note', 'reaction' ), true ) ) {
+			$comment_type = $this->list_table_state()->request->data( 'parameters' )['comment_type'];
 		}
 
-		$search = $_REQUEST['s'] ?? '';
+		$search = $this->list_table_state()->request->data( 'parameters' )['s'] ?? '';
 
-		$post_type = ( isset( $_REQUEST['post_type'] ) ) ? WP_Formatting_Functions::sanitize_key( $_REQUEST['post_type'] ) : '';
+		$post_type = ( isset( $this->list_table_state()->request->data( 'parameters' )['post_type'] ) ) ? WP_Formatting_Functions::sanitize_key( $this->list_table_state()->request->data( 'parameters' )['post_type'] ) : '';
 
-		$user_id = $_REQUEST['user_id'] ?? '';
+		$user_id = $this->list_table_state()->request->data( 'parameters' )['user_id'] ?? '';
 
-		$orderby = $_REQUEST['orderby'] ?? '';
-		$order   = $_REQUEST['order'] ?? '';
+		$orderby = $this->list_table_state()->request->data( 'parameters' )['orderby'] ?? '';
+		$order   = $this->list_table_state()->request->data( 'parameters' )['order'] ?? '';
 
 		$comments_per_page = $this->get_per_page( $comment_status );
 
 		$doing_ajax = WP_Load_Functions::wp_doing_ajax();
 
-		if ( isset( $_REQUEST['number'] ) ) {
-			$number = (int) $_REQUEST['number'];
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['number'] ) ) {
+			$number = (int) $this->list_table_state()->request->data( 'parameters' )['number'];
 		} else {
 			$number = $comments_per_page + min( 8, $comments_per_page ); // Grab a few extra.
 		}
 
 		$page = $this->get_pagenum();
 
-		if ( isset( $_REQUEST['start'] ) ) {
-			$start = $_REQUEST['start'];
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['start'] ) ) {
+			$start = $this->list_table_state()->request->data( 'parameters' )['start'];
 		} else {
 			$start = ( $page - 1 ) * $comments_per_page;
 		}
 
-		if ( $doing_ajax && isset( $_REQUEST['offset'] ) ) {
-			$start += $_REQUEST['offset'];
+		if ( $doing_ajax && isset( $this->list_table_state()->request->data( 'parameters' )['offset'] ) ) {
+			$start += $this->list_table_state()->request->data( 'parameters' )['offset'];
 		}
 
 		$status_map = array(
@@ -232,7 +236,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @global string $comment_status The current comment status filter.
 	 */
 	public function no_items() {
-		global $comment_status;
+		$comment_status =& $this->list_table_state()->value( 'comment_status' );
 
 		if ( 'moderated' === $comment_status ) {
 			_e( 'No comments awaiting moderation.' );
@@ -253,7 +257,9 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @return array<string, string> Comment status HTML links keyed by view.
 	 */
 	protected function get_views() {
-		global $post_id, $comment_status, $comment_type;
+		$post_id =& $this->list_table_state()->value( 'post_id' );
+		$comment_status =& $this->list_table_state()->value( 'comment_status' );
+		$comment_type =& $this->list_table_state()->value( 'comment_type' );
 
 		$status_links = array();
 		$num_comments = ( $post_id ) ? WP_Comment_Functions::wp_count_comments( $post_id ) : WP_Comment_Functions::wp_count_comments();
@@ -378,7 +384,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @return array<string, string> Bulk action labels keyed by action name.
 	 */
 	protected function get_bulk_actions() {
-		global $comment_status;
+		$comment_status =& $this->list_table_state()->value( 'comment_status' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 			return array(); // Return an empty array if the user doesn't have permission
@@ -422,7 +428,8 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @param string $which The location of the extra table nav markup: Either 'top' or 'bottom'.
 	 */
 	protected function extra_tablenav( $which ) {
-		global $comment_status, $comment_type;
+		$comment_status =& $this->list_table_state()->value( 'comment_status' );
+		$comment_type =& $this->list_table_state()->value( 'comment_type' );
 		static $has_items;
 
 		if ( ! isset( $has_items ) ) {
@@ -479,7 +486,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @return string|false Current action or false if none.
 	 */
 	public function current_action() {
-		if ( isset( $_REQUEST['delete_all'] ) || isset( $_REQUEST['delete_all2'] ) ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['delete_all'] ) || isset( $this->list_table_state()->request->data( 'parameters' )['delete_all2'] ) ) {
 			return 'delete_all';
 		}
 
@@ -494,7 +501,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @return string[] Array of column titles keyed by their column name.
 	 */
 	public function get_columns() {
-		global $post_id;
+		$post_id =& $this->list_table_state()->value( 'post_id' );
 
 		$columns = array();
 
@@ -619,7 +626,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 		?>
 <table class="wp-list-table <?php echo implode( ' ', $this->get_table_classes() ); ?>">
 		<?php
-		if ( ! isset( $_GET['orderby'] ) ) {
+		if ( ! isset( $this->list_table_state()->request->data( 'query' )['orderby'] ) ) {
 			// In the initial view, Comments are ordered by comment's date but there's no column for that.
 			echo '<caption class="screen-reader-text">' .
 			/* translators: Hidden accessibility text. */
@@ -673,7 +680,8 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @param WP_Comment $item The comment object.
 	 */
 	public function single_row( $item ) {
-		global $post, $comment;
+		$post =& $this->list_table_state()->value( 'post' );
+		$comment =& $this->list_table_state()->value( 'comment' );
 
 		// Restores the more descriptive, specific name for use within this method.
 		$comment = $item;
@@ -706,7 +714,8 @@ class WP_Comments_List_Table extends WP_List_Table {
 		$this->single_row_columns( $comment );
 		echo "</tr>\n";
 
-		unset( $GLOBALS['post'], $GLOBALS['comment'] );
+		$this->list_table_state()->clear( 'post' );
+		$this->list_table_state()->clear( 'comment' );
 	}
 
 	/**
@@ -725,7 +734,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 *                or if the current user cannot edit the comment.
 	 */
 	protected function handle_row_actions( $item, $column_name, $primary ) {
-		global $comment_status;
+		$comment_status =& $this->list_table_state()->value( 'comment_status' );
 
 		if ( $primary !== $column_name ) {
 			return '';
@@ -1021,7 +1030,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 * @param WP_Comment $comment The comment object.
 	 */
 	public function column_author( $comment ) {
-		global $comment_status;
+		$comment_status =& $this->list_table_state()->value( 'comment_status' );
 
 		$author_url = WP_Comment_Template_Functions::get_comment_author_url( $comment );
 
