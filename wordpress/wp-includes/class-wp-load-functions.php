@@ -1247,7 +1247,7 @@ class WP_Load_Functions {
 		$dbname     = defined( 'DB_NAME' ) ? DB_NAME : '';
 		$dbhost     = defined( 'DB_HOST' ) ? DB_HOST : '';
 
-		$wpdb = new wpdb( $dbuser, $dbpassword, $dbname, $dbhost );
+		$wpdb = new wpdb( $dbuser, $dbpassword, $dbname, $dbhost, _wp_compose_instance_dependencies( array( 'EZSQL_ERROR', 'required_mysql_version' ) ) );
 	}
 
 	/** @see wp_start_object_cache() */

@@ -31,6 +31,13 @@
  */
 #[AllowDynamicProperties]
 class wpdb {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'EZSQL_ERROR', 'required_mysql_version' ) );
+	}
+
 
 	/**
 	 * Whether to show SQL/DB errors.
@@ -739,8 +746,9 @@ class wpdb {
 		#[\SensitiveParameter]
 		$dbpassword,
 		$dbname,
-		$dbhost
-	) {
+		$dbhost, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		if ( WP_DEBUG && WP_DEBUG_DISPLAY ) {
 			$this->show_errors();
 		}
@@ -1794,7 +1802,7 @@ class wpdb {
 	 * @return void|false Void if the showing of errors is enabled, false if disabled.
 	 */
 	public function print_error( $str = '' ) {
-		global $EZSQL_ERROR;
+		$EZSQL_ERROR =& ( $this->wp_instance_dependencies()['EZSQL_ERROR'] )( 'EZSQL_ERROR' );
 
 		if ( ! $str ) {
 			$str = mysqli_error( $this->dbh );
@@ -4072,7 +4080,7 @@ class wpdb {
 	 * @return void|WP_Error Void if the server meets the minimum version, WP_Error if not.
 	 */
 	public function check_database_version() {
-		global $required_mysql_version;
+		$required_mysql_version =& ( $this->wp_instance_dependencies()['required_mysql_version'] )( 'required_mysql_version' );
 		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		// Make sure the server has the required MySQL version.
