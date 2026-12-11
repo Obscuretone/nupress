@@ -157,9 +157,7 @@ class WP_Admin_Update_Functions {
 	}
 
 	/** @see update_nag() */
-	public static function update_nag() {
-		global $pagenow;
-
+	public static function update_nag( &$pagenow ) {
 		if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 			return false;
 		}
@@ -763,9 +761,7 @@ class WP_Admin_Update_Functions {
 	}
 
 	/** @see maintenance_nag() */
-	public static function maintenance_nag() {
-		global $upgrading;
-
+	public static function maintenance_nag( &$upgrading ) {
 		$nag = isset( $upgrading );
 
 		if ( ! $nag ) {
@@ -1264,7 +1260,9 @@ class WP_Admin_Update_Functions {
 		 * @return void|false Void on success, false if the update nag should not be displayed.
 		 */
 		function update_nag() {
-			return WP_Admin_Update_Functions::update_nag();
+			global $pagenow;
+
+			return WP_Admin_Update_Functions::update_nag( $pagenow );
 		}
 
 		/**
@@ -1433,7 +1431,9 @@ class WP_Admin_Update_Functions {
 		 * @return void|false Void on success, false if the maintenance nag should not be displayed.
 		 */
 		function maintenance_nag() {
-			return WP_Admin_Update_Functions::maintenance_nag();
+			global $upgrading;
+
+			return WP_Admin_Update_Functions::maintenance_nag( $upgrading );
 		}
 
 		/**
