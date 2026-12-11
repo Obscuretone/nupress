@@ -148,7 +148,7 @@ class WP_Pluggable_Functions {
 	}
 
 	/** @see wp_validate_auth_cookie() */
-	public static function wp_validate_auth_cookie( &$request_server, &$wp_dependency_login_grace_period, $cookie = '', $scheme = '' ) {
+	public static function wp_validate_auth_cookie( &$request_server, callable $write_state, $cookie = '', $scheme = '' ) {
 		$cookie_elements = wp_parse_auth_cookie( $cookie, $scheme );
 		if ( ! $cookie_elements ) {
 			/**
@@ -278,7 +278,7 @@ class WP_Pluggable_Functions {
 
 		// Ajax/POST grace period set above.
 		if ( $expiration < time() ) {
-			$wp_dependency_login_grace_period = 1;
+			$write_state( 'login_grace_period', 1 );
 		}
 
 		/**

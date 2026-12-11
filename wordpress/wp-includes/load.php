@@ -264,9 +264,9 @@ function wp_populate_basic_auth_from_authorization_header() {
  * @global string   $wp_version              The WordPress version string.
  */
 function wp_check_php_mysql_versions() {
-	global $required_php_version, $required_php_extensions, $wp_version, $wp_textdomain_registry, $wp_locale;
+	global $required_php_version, $required_php_extensions, $wp_version;
 
-	return WP_Load_Functions::wp_check_php_mysql_versions( $required_php_version, $required_php_extensions, $wp_version, $_SERVER, $wp_textdomain_registry, $wp_locale );
+	return WP_Load_Functions::wp_check_php_mysql_versions( $required_php_version, $required_php_extensions, $wp_version, $_SERVER );
 }
 
 /**
@@ -310,9 +310,7 @@ function wp_get_environment_type() {
  * @return string The current development mode.
  */
 function wp_get_development_mode() {
-	global $_wp_tests_development_mode;
-
-	return WP_Load_Functions::wp_get_development_mode( $_wp_tests_development_mode );
+	return WP_Load_Functions::wp_get_development_mode( $GLOBALS['_wp_tests_development_mode'] ?? null );
 }
 
 /**
@@ -502,9 +500,9 @@ function require_wp_db() {
  * @global string $table_prefix The database table prefix.
  */
 function wp_set_wpdb_vars() {
-	global $wpdb, $table_prefix, $wp_textdomain_registry, $wp_locale;
+	global $wpdb, $table_prefix;
 
-	return WP_Load_Functions::wp_set_wpdb_vars( $wpdb, $table_prefix, $wp_textdomain_registry, $wp_locale );
+	return WP_Load_Functions::wp_set_wpdb_vars( $wpdb, $table_prefix );
 }
 
 /**
@@ -598,9 +596,7 @@ function wp_get_active_and_valid_plugins() {
  * @return string[] Filtered array of plugins, without any paused plugins.
  */
 function wp_skip_paused_plugins( array $plugins ) {
-	global $_paused_plugins;
-
-	return WP_Load_Functions::wp_skip_paused_plugins( $_paused_plugins, $plugins );
+	return WP_Load_Functions::wp_skip_paused_plugins( '_wp_instance_global_reference', $plugins );
 }
 
 /**
@@ -618,9 +614,9 @@ function wp_skip_paused_plugins( array $plugins ) {
  * @return string[] Array of absolute paths to theme directories.
  */
 function wp_get_active_and_valid_themes() {
-	global $pagenow, $wp_stylesheet_path, $wp_template_path, $_paused_themes;
+	global $pagenow, $wp_stylesheet_path, $wp_template_path;
 
-	return WP_Load_Functions::wp_get_active_and_valid_themes( $pagenow, $wp_stylesheet_path, $wp_template_path, $_paused_themes );
+	return WP_Load_Functions::wp_get_active_and_valid_themes( $pagenow, $wp_stylesheet_path, $wp_template_path );
 }
 
 /**
@@ -634,9 +630,7 @@ function wp_get_active_and_valid_themes() {
  * @return string[] Filtered array of absolute paths to themes, without any paused themes.
  */
 function wp_skip_paused_themes( array $themes ) {
-	global $_paused_themes;
-
-	return WP_Load_Functions::wp_skip_paused_themes( $_paused_themes, $themes );
+	return WP_Load_Functions::wp_skip_paused_themes( '_wp_instance_global_reference', $themes );
 }
 
 /**
@@ -662,9 +656,7 @@ function wp_is_recovery_mode() {
  * @return bool True if the current endpoint should be protected.
  */
 function is_protected_endpoint() {
-	global $pagenow, $current_screen;
-
-	return WP_Load_Functions::is_protected_endpoint( $pagenow, $current_screen, $_REQUEST );
+	return WP_Load_Functions::is_protected_endpoint( $GLOBALS['pagenow'] ?? null, $GLOBALS['current_screen'] ?? null, $_REQUEST );
 }
 
 /**
@@ -757,9 +749,7 @@ function is_login() {
  * @return bool True if inside WordPress administration interface, false otherwise.
  */
 function is_admin() {
-	global $current_screen;
-
-	return WP_Load_Functions::is_admin( $current_screen );
+	return WP_Load_Functions::is_admin( $GLOBALS['current_screen'] ?? null );
 }
 
 /**
@@ -777,9 +767,7 @@ function is_admin() {
  * @return bool True if inside WordPress site administration pages.
  */
 function is_blog_admin() {
-	global $current_screen;
-
-	return WP_Load_Functions::is_blog_admin( $current_screen );
+	return WP_Load_Functions::is_blog_admin( $GLOBALS['current_screen'] ?? null );
 }
 
 /**
@@ -800,9 +788,7 @@ function is_blog_admin() {
  * @return bool True if inside WordPress network administration pages.
  */
 function is_network_admin() {
-	global $current_screen;
-
-	return WP_Load_Functions::is_network_admin( $current_screen );
+	return WP_Load_Functions::is_network_admin( $GLOBALS['current_screen'] ?? null );
 }
 
 /**
@@ -820,9 +806,7 @@ function is_network_admin() {
  * @return bool True if inside WordPress user administration pages.
  */
 function is_user_admin() {
-	global $current_screen;
-
-	return WP_Load_Functions::is_user_admin( $current_screen );
+	return WP_Load_Functions::is_user_admin( $GLOBALS['current_screen'] ?? null );
 }
 
 /**
@@ -1112,7 +1096,7 @@ function wp_is_xml_request() {
  * @return bool Whether the site is protected by Basic Auth.
  */
 function wp_is_site_protected_by_basic_auth( $context = '' ) {
-	global $pagenow, $current_screen;
+	global $pagenow;
 
-	return WP_Load_Functions::wp_is_site_protected_by_basic_auth( $pagenow, $_SERVER, $current_screen, $context );
+	return WP_Load_Functions::wp_is_site_protected_by_basic_auth( $pagenow, $_SERVER, $GLOBALS['current_screen'] ?? null, $context );
 }

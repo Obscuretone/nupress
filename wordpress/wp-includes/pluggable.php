@@ -208,9 +208,7 @@ if ( ! function_exists( 'wp_validate_auth_cookie' ) ) :
 	 * @return int|false User ID if valid cookie, false if invalid.
 	 */
 	function wp_validate_auth_cookie( $cookie = '', $scheme = '' ) {
-		global $login_grace_period;
-
-		return WP_Pluggable_Functions::wp_validate_auth_cookie( $_SERVER, $login_grace_period, $cookie, $scheme );
+		return WP_Pluggable_Functions::wp_validate_auth_cookie( $_SERVER, '_wp_instance_global_set', $cookie, $scheme );
 	}
 endif;
 

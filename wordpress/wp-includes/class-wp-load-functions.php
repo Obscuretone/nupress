@@ -168,7 +168,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_get_development_mode() */
-	public static function wp_get_development_mode( &$wp_dependency__wp_tests_development_mode ) {
+	public static function wp_get_development_mode( $wp_dependency__wp_tests_development_mode ) {
 		static $current_mode = null;
 
 		if ( ! defined( 'WP_RUN_CORE_TESTS' ) && null !== $current_mode ) {
@@ -364,7 +364,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_set_wpdb_vars() */
-	public static function wp_set_wpdb_vars( &$wpdb, &$table_prefix, &$wp_textdomain_registry, &$wp_locale ) {
+	public static function wp_set_wpdb_vars( &$wpdb, &$table_prefix ) {
 		if ( ! empty( $wpdb->error ) ) {
 			\dead_db();
 		}
@@ -410,7 +410,7 @@ class WP_Load_Functions {
 		$prefix = $wpdb->set_prefix( $table_prefix );
 
 		if ( WP_Load_Functions::is_wp_error( $prefix ) ) {
-			WP_Load_Functions::wp_load_translations_early( $wp_textdomain_registry, $wp_locale );
+			\wp_load_translations_early();
 			\wp_die(
 				sprintf(
 					/* translators: 1: $table_prefix, 2: wp-config.php */
@@ -499,7 +499,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_skip_paused_plugins() */
-	public static function wp_skip_paused_plugins( &$wp_dependency__paused_plugins, array $plugins ) {
+	public static function wp_skip_paused_plugins( callable $paused_listing, array $plugins ) {
 		$paused_plugins = WP_Error_Protection_Functions::wp_paused_plugins()->get_all();
 
 		if ( empty( $paused_plugins ) ) {
@@ -513,7 +513,8 @@ class WP_Load_Functions {
 				unset( $plugins[ $index ] );
 
 				// Store list of paused plugins for displaying an admin notice.
-				$wp_dependency__paused_plugins[ $plugin ] = $paused_plugins[ $plugin ];
+				$listing =& $paused_listing( '_paused_plugins' );
+				$listing[ $plugin ] = $paused_plugins[ $plugin ];
 			}
 		}
 
@@ -521,7 +522,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_get_active_and_valid_themes() */
-	public static function wp_get_active_and_valid_themes( &$pagenow, &$wp_stylesheet_path, &$wp_template_path, &$wp_dependency__paused_themes ) {
+	public static function wp_get_active_and_valid_themes( &$pagenow, &$wp_stylesheet_path, &$wp_template_path ) {
 		$themes = array();
 
 		if ( WP_Load_Functions::wp_installing() && 'wp-activate.php' !== $pagenow ) {
@@ -539,7 +540,7 @@ class WP_Load_Functions {
 		 * that should be protected against WSODs and the theme is paused.
 		 */
 		if ( WP_Load_Functions::wp_is_recovery_mode() ) {
-			$themes = WP_Load_Functions::wp_skip_paused_themes( $wp_dependency__paused_themes, $themes );
+			$themes = \wp_skip_paused_themes( $themes );
 
 			// If no active and valid themes exist, skip loading themes.
 			if ( empty( $themes ) ) {
@@ -551,7 +552,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_skip_paused_themes() */
-	public static function wp_skip_paused_themes( &$wp_dependency__paused_themes, array $themes ) {
+	public static function wp_skip_paused_themes( callable $paused_listing, array $themes ) {
 		$paused_themes = WP_Error_Protection_Functions::wp_paused_themes()->get_all();
 
 		if ( empty( $paused_themes ) ) {
@@ -565,7 +566,8 @@ class WP_Load_Functions {
 				unset( $themes[ $index ] );
 
 				// Store list of paused themes for displaying an admin notice.
-				$wp_dependency__paused_themes[ $theme ] = $paused_themes[ $theme ];
+				$listing =& $paused_listing( '_paused_themes' );
+				$listing[ $theme ] = $paused_themes[ $theme ];
 			}
 		}
 
@@ -578,7 +580,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_protected_endpoint() */
-	public static function is_protected_endpoint( &$wp_dependency_pagenow, &$wp_dependency_current_screen, &$request_parameters ) {
+	public static function is_protected_endpoint( $wp_dependency_pagenow, $wp_dependency_current_screen, &$request_parameters ) {
 		// Protect login pages.
 		if ( isset( $wp_dependency_pagenow ) && 'wp-login.php' === $wp_dependency_pagenow ) {
 			return true;
@@ -696,7 +698,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_admin() */
-	public static function is_admin( &$wp_dependency_current_screen ) {
+	public static function is_admin( $wp_dependency_current_screen ) {
 		if ( isset( $wp_dependency_current_screen ) ) {
 			return $wp_dependency_current_screen->in_admin();
 		} elseif ( defined( 'WP_ADMIN' ) ) {
@@ -707,7 +709,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_blog_admin() */
-	public static function is_blog_admin( &$wp_dependency_current_screen ) {
+	public static function is_blog_admin( $wp_dependency_current_screen ) {
 		if ( isset( $wp_dependency_current_screen ) ) {
 			return $wp_dependency_current_screen->in_admin( 'site' );
 		} elseif ( defined( 'WP_BLOG_ADMIN' ) ) {
@@ -718,7 +720,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_network_admin() */
-	public static function is_network_admin( &$wp_dependency_current_screen ) {
+	public static function is_network_admin( $wp_dependency_current_screen ) {
 		if ( isset( $wp_dependency_current_screen ) ) {
 			return $wp_dependency_current_screen->in_admin( 'network' );
 		} elseif ( defined( 'WP_NETWORK_ADMIN' ) ) {
@@ -729,7 +731,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see is_user_admin() */
-	public static function is_user_admin( &$wp_dependency_current_screen ) {
+	public static function is_user_admin( $wp_dependency_current_screen ) {
 		if ( isset( $wp_dependency_current_screen ) ) {
 			return $wp_dependency_current_screen->in_admin( 'user' );
 		} elseif ( defined( 'WP_USER_ADMIN' ) ) {
@@ -1058,7 +1060,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_is_site_protected_by_basic_auth() */
-	public static function wp_is_site_protected_by_basic_auth( &$pagenow, &$request_server, &$wp_dependency_current_screen, $context = '' ) {
+	public static function wp_is_site_protected_by_basic_auth( &$pagenow, &$request_server, $wp_dependency_current_screen, $context = '' ) {
 		if ( ! $context ) {
 			if ( 'wp-login.php' === $pagenow ) {
 				$context = 'login';
@@ -1083,7 +1085,7 @@ class WP_Load_Functions {
 	}
 
 	/** @see wp_check_php_mysql_versions() */
-	public static function wp_check_php_mysql_versions( &$required_php_version, &$required_php_extensions, &$wp_version, &$request_server, &$wp_textdomain_registry, &$wp_locale ) {
+	public static function wp_check_php_mysql_versions( &$required_php_version, &$required_php_extensions, &$wp_version, &$request_server ) {
 		$php_version = PHP_VERSION;
 
 		if ( version_compare( $required_php_version, $php_version, '>' ) ) {
@@ -1130,7 +1132,7 @@ class WP_Load_Functions {
 			&& ! file_exists( $wp_content_dir . '/db.php' )
 		) {
 			require_once ABSPATH . WPINC . '/functions.php';
-			WP_Load_Functions::wp_load_translations_early( $wp_textdomain_registry, $wp_locale );
+			\wp_load_translations_early();
 
 			$message = '<p>' . __( 'Your PHP installation appears to be missing the MySQL extension which is required by WordPress.' ) . "</p>\n";
 
