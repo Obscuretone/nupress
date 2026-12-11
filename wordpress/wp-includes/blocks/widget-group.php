@@ -20,7 +20,9 @@
  * @return string Rendered block.
  */
 function render_block_core_widget_group( $attributes, $content, $block ) {
-	return WP_Blocks_Widget_Group_Functions::render_block_core_widget_group( $attributes, $content, $block );
+	global $wp_registered_sidebars, $_sidebar_being_rendered;
+
+	return WP_Blocks_Widget_Group_Functions::render_block_core_widget_group( $wp_registered_sidebars, $_sidebar_being_rendered, $attributes, $content, $block );
 }
 
 /**
@@ -46,7 +48,9 @@ WP_Plugin_Functions::add_action( 'init', 'register_block_core_widget_group' );
  * @param int|string $index Index, name, or ID of the dynamic sidebar.
  */
 function note_sidebar_being_rendered( $index ) {
-	return WP_Blocks_Widget_Group_Functions::note_sidebar_being_rendered( $index );
+	global $_sidebar_being_rendered;
+
+	return WP_Blocks_Widget_Group_Functions::note_sidebar_being_rendered( $_sidebar_being_rendered, $index );
 }
 WP_Plugin_Functions::add_action( 'dynamic_sidebar_before', 'note_sidebar_being_rendered' );
 
@@ -59,6 +63,8 @@ WP_Plugin_Functions::add_action( 'dynamic_sidebar_before', 'note_sidebar_being_r
  * @global int|string $_sidebar_being_rendered
  */
 function discard_sidebar_being_rendered() {
-	return WP_Blocks_Widget_Group_Functions::discard_sidebar_being_rendered();
+	global $_sidebar_being_rendered;
+
+	return WP_Blocks_Widget_Group_Functions::discard_sidebar_being_rendered( $_sidebar_being_rendered );
 }
 WP_Plugin_Functions::add_action( 'dynamic_sidebar_after', 'discard_sidebar_being_rendered' );

@@ -7,9 +7,7 @@
 
 class WP_Blocks_Widget_Group_Functions {
 	/** @see render_block_core_widget_group() */
-	public static function render_block_core_widget_group( $attributes, $content, $block ) {
-		global $wp_registered_sidebars, $_sidebar_being_rendered;
-
+	public static function render_block_core_widget_group( &$wp_registered_sidebars, &$_sidebar_being_rendered, $attributes, $content, $block ) {
 		if ( isset( $wp_registered_sidebars[ $_sidebar_being_rendered ] ) ) {
 			$before_title = $wp_registered_sidebars[ $_sidebar_being_rendered ]['before_title'];
 			$after_title  = $wp_registered_sidebars[ $_sidebar_being_rendered ]['after_title'];
@@ -44,14 +42,12 @@ class WP_Blocks_Widget_Group_Functions {
 	}
 
 	/** @see note_sidebar_being_rendered() */
-	public static function note_sidebar_being_rendered( $index ) {
-		global $_sidebar_being_rendered;
+	public static function note_sidebar_being_rendered( &$_sidebar_being_rendered, $index ) {
 		$_sidebar_being_rendered = $index;
 	}
 
 	/** @see discard_sidebar_being_rendered() */
-	public static function discard_sidebar_being_rendered() {
-		global $_sidebar_being_rendered;
+	public static function discard_sidebar_being_rendered( &$_sidebar_being_rendered ) {
 		unset( $_sidebar_being_rendered );
 	}
 }
