@@ -59,17 +59,17 @@ class WP_Widget_RSS extends WP_Widget {
 		}
 
 		// Self-URL destruction sequence.
-		if ( in_array( untrailingslashit( $url ), array( WP_Link_Template_Functions::site_url(), WP_Link_Template_Functions::home_url() ), true ) ) {
+		if ( in_array( WP_Formatting_Functions::untrailingslashit( $url ), array( WP_Link_Template_Functions::site_url(), WP_Link_Template_Functions::home_url() ), true ) ) {
 			return;
 		}
 
-		$rss   = fetch_feed( $url );
+		$rss   = WP_Feed_Functions::fetch_feed( $url );
 		$title = $instance['title'];
 		$desc  = '';
 		$link  = '';
 
-		if ( ! is_wp_error( $rss ) ) {
-			$desc = esc_attr( strip_tags( html_entity_decode( $rss->get_description(), ENT_QUOTES, get_option( 'blog_charset' ) ) ) );
+		if ( ! WP_Load_Functions::is_wp_error( $rss ) ) {
+			$desc = WP_Formatting_Functions::esc_attr( strip_tags( html_entity_decode( $rss->get_description(), ENT_QUOTES, WP_Option_Functions::get_option( 'blog_charset' ) ) ) );
 			if ( empty( $title ) ) {
 				$title = strip_tags( $rss->get_title() );
 			}
@@ -92,11 +92,11 @@ class WP_Widget_RSS extends WP_Widget {
 
 			$feed_link = sprintf(
 				'<a class="rsswidget rss-widget-feed" href="%1$s"><img class="rss-widget-icon" style="border:0" width="14" height="14" src="%2$s" alt="%3$s"%4$s /></a> ',
-				esc_url( $feed_url ),
-				esc_url( $feed_icon ),
+				WP_Formatting_Functions::esc_url( $feed_url ),
+				WP_Formatting_Functions::esc_url( $feed_icon ),
 				/* translators: %s: RSS feed title. */
-				esc_attr( sprintf( __( 'RSS feed: %s' ), wp_strip_all_tags( $title ) ) ),
-				( wp_lazy_loading_enabled( 'img', 'rss_widget_feed_icon' ) ? ' loading="lazy"' : '' )
+				WP_Formatting_Functions::esc_attr( sprintf( __( 'RSS feed: %s' ), WP_Formatting_Functions::wp_strip_all_tags( $title ) ) ),
+				( WP_Media_Functions::wp_lazy_loading_enabled( 'img', 'rss_widget_feed_icon' ) ? ' loading="lazy"' : '' )
 			);
 
 			/**
@@ -111,7 +111,7 @@ class WP_Widget_RSS extends WP_Widget {
 			 */
 			$feed_link = apply_filters( 'rss_widget_feed_link', $feed_link, $instance );
 
-			$title = $feed_link . '<a class="rsswidget rss-widget-title" href="' . esc_url( $link ) . '">' . esc_html( $title ) . '</a>';
+			$title = $feed_link . '<a class="rsswidget rss-widget-title" href="' . WP_Formatting_Functions::esc_url( $link ) . '">' . WP_Formatting_Functions::esc_html( $title ) . '</a>';
 		}
 
 		echo $args['before_widget'];
@@ -119,7 +119,7 @@ class WP_Widget_RSS extends WP_Widget {
 			echo $args['before_title'] . $title . $args['after_title'];
 		}
 
-		$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+		$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 		/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 		$format = apply_filters( 'navigation_widgets_format', $format );
@@ -128,7 +128,7 @@ class WP_Widget_RSS extends WP_Widget {
 			// The title may be filtered: Strip out HTML and make sure the aria-label is never empty.
 			$title      = trim( strip_tags( $title ) );
 			$aria_label = $title ? $title : __( 'RSS Feed' );
-			echo '<nav aria-label="' . esc_attr( $aria_label ) . '">';
+			echo '<nav aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '">';
 		}
 
 		WP_Widgets_Functions::wp_widget_rss_output( $rss, $instance );
@@ -139,7 +139,7 @@ class WP_Widget_RSS extends WP_Widget {
 
 		echo $args['after_widget'];
 
-		if ( ! is_wp_error( $rss ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $rss ) ) {
 			$rss->__destruct();
 		}
 		unset( $rss );
@@ -181,6 +181,6 @@ class WP_Widget_RSS extends WP_Widget {
 		}
 		$instance['number'] = $this->number;
 
-		wp_widget_rss_form( $instance );
+		WP_Widgets_Functions::wp_widget_rss_form( $instance );
 	}
 }

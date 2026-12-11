@@ -42,7 +42,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 				'missing_attachment'         => sprintf(
 					/* translators: %s: URL to media library. */
 					__( 'That image cannot be found. Check your <a href="%s">media library</a> and make sure it was not deleted.' ),
-					esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) )
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) )
 				),
 				/* translators: %d: Widget count. */
 				'media_library_state_multi'  => _n_noop( 'Image Widget (%d)', 'Image Widget (%d)' ),
@@ -67,7 +67,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 			array(
 				'size'              => array(
 					'type'        => 'string',
-					'enum'        => array_merge( get_intermediate_image_sizes(), array( 'full', 'custom' ) ),
+					'enum'        => array_merge( WP_Media_Functions::get_intermediate_image_sizes(), array( 'full', 'custom' ) ),
 					'default'     => 'medium',
 					'description' => __( 'Size' ),
 				),
@@ -175,8 +175,8 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 	 * @param array $instance Widget instance props.
 	 */
 	public function render_media( $instance ) {
-		$instance = array_merge( wp_list_pluck( $this->get_instance_schema(), 'default' ), $instance );
-		$instance = wp_parse_args(
+		$instance = array_merge( WP_Functions_Functions::wp_list_pluck( $this->get_instance_schema(), 'default' ), $instance );
+		$instance = WP_Functions_Functions::wp_parse_args(
 			$instance,
 			array(
 				'size' => 'thumbnail',
@@ -211,17 +211,17 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 
 			$size = $instance['size'];
 
-			if ( 'custom' === $size || ! in_array( $size, array_merge( get_intermediate_image_sizes(), array( 'full' ) ), true ) ) {
+			if ( 'custom' === $size || ! in_array( $size, array_merge( WP_Media_Functions::get_intermediate_image_sizes(), array( 'full' ) ), true ) ) {
 				$size  = array( $instance['width'], $instance['height'] );
 				$width = $instance['width'];
 			} else {
-				$caption_size = _wp_get_image_size_from_meta( $instance['size'], WP_Post_Functions::wp_get_attachment_metadata( $attachment->ID ) );
+				$caption_size = WP_Media_Functions::_wp_get_image_size_from_meta( $instance['size'], WP_Post_Functions::wp_get_attachment_metadata( $attachment->ID ) );
 				$width        = empty( $caption_size[0] ) ? 0 : $caption_size[0];
 			}
 
 			$image_attributes['class'] .= sprintf( ' attachment-%1$s size-%1$s', is_array( $size ) ? implode( 'x', $size ) : $size );
 
-			$image = wp_get_attachment_image( $attachment->ID, $size, false, $image_attributes );
+			$image = WP_Media_Functions::wp_get_attachment_image( $attachment->ID, $size, false, $image_attributes );
 
 		} else {
 			if ( empty( $instance['url'] ) ) {
@@ -247,7 +247,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 				'height' => $instance['height'],
 			);
 
-			$loading_optimization_attr = wp_get_loading_optimization_attributes(
+			$loading_optimization_attr = WP_Media_Functions::wp_get_loading_optimization_attributes(
 				'img',
 				$attr,
 				'widget_media_image'
@@ -275,12 +275,12 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 		}
 
 		if ( $url ) {
-			$link = sprintf( '<a href="%s"', esc_url( $url ) );
+			$link = sprintf( '<a href="%s"', WP_Formatting_Functions::esc_url( $url ) );
 			if ( ! empty( $instance['link_classes'] ) ) {
-				$link .= sprintf( ' class="%s"', esc_attr( $instance['link_classes'] ) );
+				$link .= sprintf( ' class="%s"', WP_Formatting_Functions::esc_attr( $instance['link_classes'] ) );
 			}
 			if ( ! empty( $instance['link_rel'] ) ) {
-				$link .= sprintf( ' rel="%s"', esc_attr( $instance['link_rel'] ) );
+				$link .= sprintf( ' rel="%s"', WP_Formatting_Functions::esc_attr( $instance['link_rel'] ) );
 			}
 			if ( ! empty( $instance['link_target_blank'] ) ) {
 				$link .= ' target="_blank"';
@@ -292,7 +292,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 		}
 
 		if ( $caption ) {
-			$image = img_caption_shortcode(
+			$image = WP_Media_Functions::img_caption_shortcode(
 				array(
 					'width'   => $width,
 					'caption' => $caption,
@@ -313,31 +313,31 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 		parent::enqueue_admin_scripts();
 
 		$handle = 'media-image-widget';
-		wp_enqueue_script( $handle );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( $handle );
 
 		$exported_schema = array();
 		foreach ( $this->get_instance_schema() as $field => $field_schema ) {
-			$exported_schema[ $field ] = wp_array_slice_assoc( $field_schema, array( 'type', 'default', 'enum', 'minimum', 'format', 'media_prop', 'should_preview_update' ) );
+			$exported_schema[ $field ] = WP_Functions_Functions::wp_array_slice_assoc( $field_schema, array( 'type', 'default', 'enum', 'minimum', 'format', 'media_prop', 'should_preview_update' ) );
 		}
-		wp_add_inline_script(
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 			$handle,
 			sprintf(
 				'wp.mediaWidgets.modelConstructors[ %s ].prototype.schema = %s;',
-				wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-				wp_json_encode( $exported_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+				WP_Functions_Functions::wp_json_encode( $exported_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			)
 		);
 
-		wp_add_inline_script(
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 			$handle,
 			sprintf(
 				'
 					wp.mediaWidgets.controlConstructors[ %1$s ].prototype.mime_type = %2$s;
 					wp.mediaWidgets.controlConstructors[ %1$s ].prototype.l10n = _.extend( {}, wp.mediaWidgets.controlConstructors[ %1$s ].prototype.l10n, %3$s );
 				',
-				wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-				wp_json_encode( $this->widget_options['mime_type'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-				wp_json_encode( $this->l10n, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+				WP_Functions_Functions::wp_json_encode( $this->widget_options['mime_type'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+				WP_Functions_Functions::wp_json_encode( $this->l10n, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			)
 		);
 	}
@@ -363,7 +363,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 		<script type="text/html" id="tmpl-wp-media-widget-image-preview">
 			<# if ( data.error && 'missing_attachment' === data.error ) { #>
 				<?php
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					$this->l10n['missing_attachment'],
 					array(
 						'type'               => 'error',
@@ -373,7 +373,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 				?>
 			<# } else if ( data.error ) { #>
 				<?php
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					__( 'Unable to preview media due to an unknown error.' ),
 					array(
 						'type'               => 'error',
@@ -386,7 +386,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 					<# if ( ! data.alt && data.currentFilename ) { #>
 						aria-label="
 						<?php
-						echo esc_attr(
+						echo WP_Formatting_Functions::esc_attr(
 							sprintf(
 								/* translators: %s: The image file name. */
 								__( 'The current image has no alternative text. The file name is: %s' ),

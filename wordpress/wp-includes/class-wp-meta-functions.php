@@ -14,7 +14,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$object_id = absint( $object_id );
+		$object_id = WP_Load_Functions::absint( $object_id );
 		if ( ! $object_id ) {
 			return false;
 		}
@@ -26,11 +26,11 @@ class WP_Meta_Functions {
 
 		$meta_subtype = WP_Meta_Functions::get_object_subtype( $meta_type, $object_id );
 
-		$column = sanitize_key( $meta_type . '_id' );
+		$column = WP_Formatting_Functions::sanitize_key( $meta_type . '_id' );
 
 		// expected_slashed ($meta_key)
-		$meta_key   = wp_unslash( $meta_key );
-		$meta_value = wp_unslash( $meta_value );
+		$meta_key   = WP_Formatting_Functions::wp_unslash( $meta_key );
+		$meta_value = WP_Formatting_Functions::wp_unslash( $meta_value );
 		$meta_value = WP_Meta_Functions::sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
 
 		/**
@@ -73,7 +73,7 @@ class WP_Meta_Functions {
 		}
 
 		$_meta_value = $meta_value;
-		$meta_value  = maybe_serialize( $meta_value );
+		$meta_value  = WP_Functions_Functions::maybe_serialize( $meta_value );
 
 		/**
 		 * Fires immediately before meta of a specific type is added.
@@ -148,7 +148,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$object_id = absint( $object_id );
+		$object_id = WP_Load_Functions::absint( $object_id );
 		if ( ! $object_id ) {
 			return false;
 		}
@@ -160,14 +160,14 @@ class WP_Meta_Functions {
 
 		$meta_subtype = WP_Meta_Functions::get_object_subtype( $meta_type, $object_id );
 
-		$column    = sanitize_key( $meta_type . '_id' );
+		$column    = WP_Formatting_Functions::sanitize_key( $meta_type . '_id' );
 		$id_column = ( 'user' === $meta_type ) ? 'umeta_id' : 'meta_id';
 
 		// expected_slashed ($meta_key)
 		$raw_meta_key = $meta_key;
-		$meta_key     = wp_unslash( $meta_key );
+		$meta_key     = WP_Formatting_Functions::wp_unslash( $meta_key );
 		$passed_value = $meta_value;
-		$meta_value   = wp_unslash( $meta_value );
+		$meta_value   = WP_Formatting_Functions::wp_unslash( $meta_value );
 		$meta_value   = WP_Meta_Functions::sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
 
 		/**
@@ -216,7 +216,7 @@ class WP_Meta_Functions {
 		}
 
 		$_meta_value = $meta_value;
-		$meta_value  = maybe_serialize( $meta_value );
+		$meta_value  = WP_Functions_Functions::maybe_serialize( $meta_value );
 
 		$data  = compact( 'meta_value' );
 		$where = array(
@@ -225,7 +225,7 @@ class WP_Meta_Functions {
 		);
 
 		if ( ! empty( $prev_value ) ) {
-			$prev_value          = maybe_serialize( $prev_value );
+			$prev_value          = WP_Functions_Functions::maybe_serialize( $prev_value );
 			$where['meta_value'] = $prev_value;
 		}
 
@@ -327,7 +327,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$object_id = absint( $object_id );
+		$object_id = WP_Load_Functions::absint( $object_id );
 		if ( ! $object_id && ! $delete_all ) {
 			return false;
 		}
@@ -337,12 +337,12 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$type_column = sanitize_key( $meta_type . '_id' );
+		$type_column = WP_Formatting_Functions::sanitize_key( $meta_type . '_id' );
 		$id_column   = ( 'user' === $meta_type ) ? 'umeta_id' : 'meta_id';
 
 		// expected_slashed ($meta_key)
-		$meta_key   = wp_unslash( $meta_key );
-		$meta_value = wp_unslash( $meta_value );
+		$meta_key   = WP_Formatting_Functions::wp_unslash( $meta_key );
+		$meta_value = WP_Formatting_Functions::wp_unslash( $meta_value );
 
 		/**
 		 * Short-circuits deleting metadata of a specific type.
@@ -375,7 +375,7 @@ class WP_Meta_Functions {
 		}
 
 		$_meta_value = $meta_value;
-		$meta_value  = maybe_serialize( $meta_value );
+		$meta_value  = WP_Functions_Functions::maybe_serialize( $meta_value );
 
 		$query = $wpdb->prepare( "SELECT $id_column FROM $table WHERE meta_key = %s", $meta_key );
 
@@ -504,7 +504,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$object_id = absint( $object_id );
+		$object_id = WP_Load_Functions::absint( $object_id );
 		if ( ! $object_id ) {
 			return false;
 		}
@@ -558,7 +558,7 @@ class WP_Meta_Functions {
 
 		if ( isset( $meta_cache[ $meta_key ] ) ) {
 			if ( $single ) {
-				return maybe_unserialize( $meta_cache[ $meta_key ][0] );
+				return WP_Functions_Functions::maybe_unserialize( $meta_cache[ $meta_key ][0] );
 			} else {
 				return array_map( 'maybe_unserialize', $meta_cache[ $meta_key ] );
 			}
@@ -601,7 +601,7 @@ class WP_Meta_Functions {
 		 */
 		$value = apply_filters( "default_{$meta_type}_metadata", $value, $object_id, $meta_key, $single, $meta_type );
 
-		if ( ! $single && ! wp_is_numeric_array( $value ) ) {
+		if ( ! $single && ! WP_Functions_Functions::wp_is_numeric_array( $value ) ) {
 			$value = array( $value );
 		}
 
@@ -614,7 +614,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$object_id = absint( $object_id );
+		$object_id = WP_Load_Functions::absint( $object_id );
 		if ( ! $object_id ) {
 			return false;
 		}
@@ -692,7 +692,7 @@ class WP_Meta_Functions {
 		}
 
 		if ( isset( $meta->meta_value ) ) {
-			$meta->meta_value = maybe_unserialize( $meta->meta_value );
+			$meta->meta_value = WP_Functions_Functions::maybe_unserialize( $meta->meta_value );
 		}
 
 		return $meta;
@@ -717,7 +717,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$column    = sanitize_key( $meta_type . '_id' );
+		$column    = WP_Formatting_Functions::sanitize_key( $meta_type . '_id' );
 		$id_column = ( 'user' === $meta_type ) ? 'umeta_id' : 'meta_id';
 
 		/**
@@ -768,7 +768,7 @@ class WP_Meta_Functions {
 			// Sanitize the meta.
 			$_meta_value = $meta_value;
 			$meta_value  = WP_Meta_Functions::sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
-			$meta_value  = maybe_serialize( $meta_value );
+			$meta_value  = WP_Functions_Functions::maybe_serialize( $meta_value );
 
 			// Format the data query arguments.
 			$data = array(
@@ -832,7 +832,7 @@ class WP_Meta_Functions {
 		}
 
 		// Object and ID columns.
-		$column    = sanitize_key( $meta_type . '_id' );
+		$column    = WP_Formatting_Functions::sanitize_key( $meta_type . '_id' );
 		$id_column = ( 'user' === $meta_type ) ? 'umeta_id' : 'meta_id';
 
 		/**
@@ -938,7 +938,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$column = sanitize_key( $meta_type . '_id' );
+		$column = WP_Formatting_Functions::sanitize_key( $meta_type . '_id' );
 
 		if ( ! is_array( $object_ids ) ) {
 			$object_ids = preg_replace( '|[^0-9,]|', '', $object_ids );
@@ -1089,7 +1089,7 @@ class WP_Meta_Functions {
 
 	/** @see sanitize_meta() */
 	public static function sanitize_meta( $meta_key, $meta_value, $object_type, $object_subtype = '' ) {
-		if ( ! empty( $object_subtype ) && has_filter( "sanitize_{$object_type}_meta_{$meta_key}_for_{$object_subtype}" ) ) {
+		if ( ! empty( $object_subtype ) && WP_Plugin_Functions::has_filter( "sanitize_{$object_type}_meta_{$meta_key}_for_{$object_subtype}" ) ) {
 
 			/**
 			 * Filters the sanitization of a specific meta key of a specific meta type and subtype.
@@ -1130,7 +1130,7 @@ class WP_Meta_Functions {
 	public static function filter_default_metadata( $value, $object_id, $meta_key, $single, $meta_type ) {
 		global $wp_meta_keys;
 
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return $value;
 		}
 
@@ -1190,17 +1190,17 @@ class WP_Meta_Functions {
 
 		if ( isset( $args['sanitize_callback'] ) && is_callable( $args['sanitize_callback'] ) ) {
 			if ( ! empty( $object_subtype ) ) {
-				remove_filter( "sanitize_{$object_type}_meta_{$meta_key}_for_{$object_subtype}", $args['sanitize_callback'] );
+				WP_Plugin_Functions::remove_filter( "sanitize_{$object_type}_meta_{$meta_key}_for_{$object_subtype}", $args['sanitize_callback'] );
 			} else {
-				remove_filter( "sanitize_{$object_type}_meta_{$meta_key}", $args['sanitize_callback'] );
+				WP_Plugin_Functions::remove_filter( "sanitize_{$object_type}_meta_{$meta_key}", $args['sanitize_callback'] );
 			}
 		}
 
 		if ( isset( $args['auth_callback'] ) && is_callable( $args['auth_callback'] ) ) {
 			if ( ! empty( $object_subtype ) ) {
-				remove_filter( "auth_{$object_type}_meta_{$meta_key}_for_{$object_subtype}", $args['auth_callback'] );
+				WP_Plugin_Functions::remove_filter( "auth_{$object_type}_meta_{$meta_key}_for_{$object_subtype}", $args['auth_callback'] );
 			} else {
-				remove_filter( "auth_{$object_type}_meta_{$meta_key}", $args['auth_callback'] );
+				WP_Plugin_Functions::remove_filter( "auth_{$object_type}_meta_{$meta_key}", $args['auth_callback'] );
 			}
 		}
 
@@ -1309,7 +1309,7 @@ class WP_Meta_Functions {
 				break;
 
 			case 'blog':
-				if ( ! is_multisite() || $object_id <= 0 ) {
+				if ( ! WP_Load_Functions::is_multisite() || $object_id <= 0 ) {
 					break;
 				}
 
@@ -1397,12 +1397,12 @@ class WP_Meta_Functions {
 		 */
 		$args = apply_filters( 'register_meta_args', $args, $defaults, $object_type, $meta_key );
 		unset( $defaults['default'] );
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		// Require an item schema when registering array meta.
 		if ( false !== $args['show_in_rest'] && 'array' === $args['type'] ) {
 			if ( ! is_array( $args['show_in_rest'] ) || ! isset( $args['show_in_rest']['schema']['items'] ) ) {
-				_doing_it_wrong( 'register_meta', __( 'When registering an "array" meta type to show in the REST API, you must specify the schema for each array item in "show_in_rest.schema.items".' ), '5.3.0' );
+				WP_Functions_Functions::_doing_it_wrong( 'register_meta', __( 'When registering an "array" meta type to show in the REST API, you must specify the schema for each array item in "show_in_rest.schema.items".' ), '5.3.0' );
 
 				return false;
 			}
@@ -1411,11 +1411,11 @@ class WP_Meta_Functions {
 		$object_subtype = ! empty( $args['object_subtype'] ) ? $args['object_subtype'] : '';
 		if ( $args['revisions_enabled'] ) {
 			if ( 'post' !== $object_type ) {
-				_doing_it_wrong( 'register_meta', __( 'Meta keys cannot enable revisions support unless the object type supports revisions.' ), '6.4.0' );
+				WP_Functions_Functions::_doing_it_wrong( 'register_meta', __( 'Meta keys cannot enable revisions support unless the object type supports revisions.' ), '6.4.0' );
 
 				return false;
-			} elseif ( ! empty( $object_subtype ) && ! post_type_supports( $object_subtype, 'revisions' ) ) {
-				_doing_it_wrong( 'register_meta', __( 'Meta keys cannot enable revisions support unless the object subtype supports revisions.' ), '6.4.0' );
+			} elseif ( ! empty( $object_subtype ) && ! WP_Post_Functions::post_type_supports( $object_subtype, 'revisions' ) ) {
+				WP_Functions_Functions::_doing_it_wrong( 'register_meta', __( 'Meta keys cannot enable revisions support unless the object subtype supports revisions.' ), '6.4.0' );
 
 				return false;
 			}
@@ -1423,7 +1423,7 @@ class WP_Meta_Functions {
 
 		// If `auth_callback` is not provided, fall back to `is_protected_meta()`.
 		if ( empty( $args['auth_callback'] ) ) {
-			if ( is_protected_meta( $meta_key, $object_type ) ) {
+			if ( WP_Meta_Functions::is_protected_meta( $meta_key, $object_type ) ) {
 				$args['auth_callback'] = '__return_false';
 			} else {
 				$args['auth_callback'] = '__return_true';
@@ -1433,17 +1433,17 @@ class WP_Meta_Functions {
 		// Back-compat: old sanitize and auth callbacks are applied to all of an object type.
 		if ( is_callable( $args['sanitize_callback'] ) ) {
 			if ( ! empty( $object_subtype ) ) {
-				add_filter( "sanitize_{$object_type}_meta_{$meta_key}_for_{$object_subtype}", $args['sanitize_callback'], 10, 4 );
+				WP_Plugin_Functions::add_filter( "sanitize_{$object_type}_meta_{$meta_key}_for_{$object_subtype}", $args['sanitize_callback'], 10, 4 );
 			} else {
-				add_filter( "sanitize_{$object_type}_meta_{$meta_key}", $args['sanitize_callback'], 10, 3 );
+				WP_Plugin_Functions::add_filter( "sanitize_{$object_type}_meta_{$meta_key}", $args['sanitize_callback'], 10, 3 );
 			}
 		}
 
 		if ( is_callable( $args['auth_callback'] ) ) {
 			if ( ! empty( $object_subtype ) ) {
-				add_filter( "auth_{$object_type}_meta_{$meta_key}_for_{$object_subtype}", $args['auth_callback'], 10, 6 );
+				WP_Plugin_Functions::add_filter( "auth_{$object_type}_meta_{$meta_key}_for_{$object_subtype}", $args['auth_callback'], 10, 6 );
 			} else {
-				add_filter( "auth_{$object_type}_meta_{$meta_key}", $args['auth_callback'], 10, 6 );
+				WP_Plugin_Functions::add_filter( "auth_{$object_type}_meta_{$meta_key}", $args['auth_callback'], 10, 6 );
 			}
 		}
 
@@ -1453,15 +1453,15 @@ class WP_Meta_Functions {
 				$schema = array_merge( $schema, $args['show_in_rest']['schema'] );
 			}
 
-			$check = rest_validate_value_from_schema( $args['default'], $schema );
-			if ( is_wp_error( $check ) ) {
-				_doing_it_wrong( 'register_meta', __( 'When registering a default meta value the data must match the type provided.' ), '5.5.0' );
+			$check = WP_REST_Api_Functions::rest_validate_value_from_schema( $args['default'], $schema );
+			if ( WP_Load_Functions::is_wp_error( $check ) ) {
+				WP_Functions_Functions::_doing_it_wrong( 'register_meta', __( 'When registering a default meta value the data must match the type provided.' ), '5.5.0' );
 
 				return false;
 			}
 
-			if ( ! has_filter( "default_{$object_type}_metadata", 'filter_default_metadata' ) ) {
-				add_filter( "default_{$object_type}_metadata", 'filter_default_metadata', 10, 5 );
+			if ( ! WP_Plugin_Functions::has_filter( "default_{$object_type}_metadata", 'filter_default_metadata' ) ) {
+				WP_Plugin_Functions::add_filter( "default_{$object_type}_metadata", 'filter_default_metadata', 10, 5 );
 			}
 		}
 

@@ -396,7 +396,7 @@ final class WP_Comment {
 		);
 
 		/** @var array{ format: 'tree'|'flat', status: string, hierarchical: 'threaded'|'flat'|false, orderby: string|string[]|false, fields?: 'ids'|'', count?: bool, type?: string, number?: int, post_id?: int, order?: 'ASC'|'DESC', ... } $_args */
-		$_args           = wp_parse_args( $args, $defaults );
+		$_args           = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		$_args['parent'] = $this->comment_ID;
 
 		/*

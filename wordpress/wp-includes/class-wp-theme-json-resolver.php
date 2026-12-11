@@ -117,7 +117,7 @@ class WP_Theme_JSON_Resolver {
 				return static::$theme_json_file_cache[ $file_path ];
 			}
 
-			$decoded_file = wp_json_file_decode( $file_path, array( 'associative' => true ) );
+			$decoded_file = WP_Functions_Functions::wp_json_file_decode( $file_path, array( 'associative' => true ) );
 			if ( is_array( $decoded_file ) ) {
 				static::$theme_json_file_cache[ $file_path ] = $decoded_file;
 				return static::$theme_json_file_cache[ $file_path ];
@@ -136,7 +136,7 @@ class WP_Theme_JSON_Resolver {
 	 * @return array An array of theme.json fields that are translatable and the keys that are translatable.
 	 */
 	public static function get_fields_to_translate() {
-		_deprecated_function( __METHOD__, '5.9.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.9.0' );
 		return array();
 	}
 
@@ -153,11 +153,11 @@ class WP_Theme_JSON_Resolver {
 	 */
 	protected static function translate( $theme_json, $domain = 'default' ) {
 		if ( null === static::$i18n_schema ) {
-			$i18n_schema         = wp_json_file_decode( __DIR__ . '/theme-i18n.json' );
+			$i18n_schema         = WP_Functions_Functions::wp_json_file_decode( __DIR__ . '/theme-i18n.json' );
 			static::$i18n_schema = $i18n_schema ?? array();
 		}
 
-		return translate_settings_using_i18n_schema( static::$i18n_schema, $theme_json, $domain );
+		return WP_L10n_Functions::translate_settings_using_i18n_schema( static::$i18n_schema, $theme_json, $domain );
 	}
 
 	/**
@@ -257,10 +257,10 @@ class WP_Theme_JSON_Resolver {
 	 */
 	public static function get_theme_data( $deprecated = array(), $options = array() ) {
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( __METHOD__, '5.9.0' );
+			WP_Functions_Functions::_deprecated_argument( __METHOD__, '5.9.0' );
 		}
 
-		$options = wp_parse_args( $options, array( 'with_supports' => true ) );
+		$options = WP_Functions_Functions::wp_parse_args( $options, array( 'with_supports' => true ) );
 
 		if ( null === static::$theme || ! static::has_same_registered_blocks( 'theme' ) ) {
 			$wp_theme        = WP_Theme_Functions::wp_get_theme();
@@ -277,7 +277,7 @@ class WP_Theme_JSON_Resolver {
 			 * This is required so the variations pass sanitization of theme.json data.
 			 */
 			$variations = static::get_style_variations( 'block' );
-			wp_register_block_style_variations_from_theme_json_partials( $variations );
+			WP_Block_Supports_Block_Style_Variations_Functions::wp_register_block_style_variations_from_theme_json_partials( $variations );
 
 			/*
 			 * Source variations from the block registry and block style variation files. Then, merge them into the existing theme.json data.
@@ -354,16 +354,16 @@ class WP_Theme_JSON_Resolver {
 			 */
 			$theme_support_data['settings']['color']['defaultPalette']        =
 				! isset( $theme_support_data['settings']['color']['palette'] ) ||
-				current_theme_supports( 'default-color-palette' );
+				WP_Theme_Functions::current_theme_supports( 'default-color-palette' );
 			$theme_support_data['settings']['color']['defaultGradients']      =
 				! isset( $theme_support_data['settings']['color']['gradients'] ) ||
-				current_theme_supports( 'default-gradient-presets' );
+				WP_Theme_Functions::current_theme_supports( 'default-gradient-presets' );
 			$theme_support_data['settings']['typography']['defaultFontSizes'] =
 				! isset( $theme_support_data['settings']['typography']['fontSizes'] ) ||
-				current_theme_supports( 'default-font-sizes' );
+				WP_Theme_Functions::current_theme_supports( 'default-font-sizes' );
 			$theme_support_data['settings']['spacing']['defaultSpacingSizes'] =
 				! isset( $theme_support_data['settings']['spacing']['spacingSizes'] ) ||
-				current_theme_supports( 'default-spacing-sizes' );
+				WP_Theme_Functions::current_theme_supports( 'default-spacing-sizes' );
 
 			/*
 			 * Shadow presets are explicitly disabled for classic themes until a
@@ -374,12 +374,12 @@ class WP_Theme_JSON_Resolver {
 			$theme_support_data['settings']['shadow']['defaultPresets'] = false;
 
 			// Allow themes to enable link color setting via theme_support.
-			if ( current_theme_supports( 'link-color' ) ) {
+			if ( WP_Theme_Functions::current_theme_supports( 'link-color' ) ) {
 				$theme_support_data['settings']['color']['link'] = true;
 			}
 
 			// Allow themes to enable all border settings via theme_support.
-			if ( current_theme_supports( 'border' ) ) {
+			if ( WP_Theme_Functions::current_theme_supports( 'border' ) ) {
 				$theme_support_data['settings']['border']['color']  = true;
 				$theme_support_data['settings']['border']['radius'] = true;
 				$theme_support_data['settings']['border']['style']  = true;
@@ -387,7 +387,7 @@ class WP_Theme_JSON_Resolver {
 			}
 
 			// Allow themes to enable appearance tools via theme_support.
-			if ( current_theme_supports( 'appearance-tools' ) ) {
+			if ( WP_Theme_Functions::current_theme_supports( 'appearance-tools' ) ) {
 				$theme_support_data['settings']['appearanceTools'] = true;
 			}
 		}
@@ -521,7 +521,7 @@ class WP_Theme_JSON_Resolver {
 		if ( count( $recent_posts ) === 1 && $recent_posts[0] instanceof WP_Post ) {
 			$user_cpt = get_object_vars( $recent_posts[0] );
 		} elseif ( $create_post ) {
-			$cpt_post_id = wp_insert_post(
+			$cpt_post_id = WP_Post_Functions::wp_insert_post(
 				array(
 					'post_content' => '{"version": ' . WP_Theme_JSON::LATEST_SCHEMA . ', "isGlobalStylesUserThemeJSON": true }',
 					'post_status'  => 'publish',
@@ -534,7 +534,7 @@ class WP_Theme_JSON_Resolver {
 				),
 				true
 			);
-			if ( ! is_wp_error( $cpt_post_id ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $cpt_post_id ) ) {
 				$post = WP_Post_Functions::get_post( $cpt_post_id );
 				if ( $post instanceof WP_Post ) {
 					$user_cpt = get_object_vars( $post );
@@ -567,7 +567,7 @@ class WP_Theme_JSON_Resolver {
 
 			$json_decoding_error = json_last_error();
 			if ( JSON_ERROR_NONE !== $json_decoding_error ) {
-				wp_trigger_error( __METHOD__, 'Error when decoding a theme.json schema for user data. ' . json_last_error_msg() );
+				WP_Functions_Functions::wp_trigger_error( __METHOD__, 'Error when decoding a theme.json schema for user data. ' . json_last_error_msg() );
 				/**
 				 * Filters the data provided by the user for global styles & settings.
 				 *
@@ -658,7 +658,7 @@ class WP_Theme_JSON_Resolver {
 	 */
 	public static function get_merged_data( $origin = 'custom' ) {
 		if ( is_array( $origin ) ) {
-			_deprecated_argument( __FUNCTION__, '5.9.0' );
+			WP_Functions_Functions::_deprecated_argument( __FUNCTION__, '5.9.0' );
 		}
 
 		if ( ! in_array( $origin, array( 'default', 'blocks', 'theme', 'custom' ), true ) ) {
@@ -728,7 +728,7 @@ class WP_Theme_JSON_Resolver {
 	 * @return bool Whether the active theme has a theme.json file.
 	 */
 	public static function theme_has_support() {
-		_deprecated_function( __METHOD__, '6.2.0', 'wp_theme_has_theme_json()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.2.0', 'wp_theme_has_theme_json()' );
 
 		return WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json();
 	}
@@ -893,11 +893,11 @@ class WP_Theme_JSON_Resolver {
 			// Skip if the src doesn't start with the placeholder, as there's nothing to replace.
 			str_starts_with( $background_image_url, $placeholder )
 		) {
-			$file_type          = wp_check_filetype( $background_image_url );
+			$file_type          = WP_Functions_Functions::wp_check_filetype( $background_image_url );
 			$src_url            = str_replace( $placeholder, '', $background_image_url );
 			$resolved_theme_uri = array(
 				'name'   => $background_image_url,
-				'href'   => sanitize_url( WP_Link_Template_Functions::get_theme_file_uri( $src_url ) ),
+				'href'   => WP_Formatting_Functions::sanitize_url( WP_Link_Template_Functions::get_theme_file_uri( $src_url ) ),
 				'target' => 'styles.background.backgroundImage.url',
 			);
 			if ( isset( $file_type['type'] ) ) {
@@ -918,11 +918,11 @@ class WP_Theme_JSON_Resolver {
 					// Skip if the src doesn't start with the placeholder, as there's nothing to replace.
 					str_starts_with( $background_image_url, $placeholder )
 				) {
-					$file_type          = wp_check_filetype( $background_image_url );
+					$file_type          = WP_Functions_Functions::wp_check_filetype( $background_image_url );
 					$src_url            = str_replace( $placeholder, '', $background_image_url );
 					$resolved_theme_uri = array(
 						'name'   => $background_image_url,
-						'href'   => sanitize_url( WP_Link_Template_Functions::get_theme_file_uri( $src_url ) ),
+						'href'   => WP_Formatting_Functions::sanitize_url( WP_Link_Template_Functions::get_theme_file_uri( $src_url ) ),
 						'target' => "styles.blocks.{$block_name}.background.backgroundImage.url",
 					);
 					if ( isset( $file_type['type'] ) ) {
@@ -955,7 +955,7 @@ class WP_Theme_JSON_Resolver {
 
 		foreach ( $resolved_urls as $resolved_url ) {
 			$path = explode( '.', $resolved_url['target'] );
-			_wp_array_set( $resolved_theme_json_data, $path, $resolved_url['href'] );
+			WP_Functions_Functions::_wp_array_set( $resolved_theme_json_data, $path, $resolved_url['href'] );
 		}
 
 		return new WP_Theme_JSON( $resolved_theme_json_data );
@@ -980,7 +980,7 @@ class WP_Theme_JSON_Resolver {
 				continue;
 			}
 
-			$variation_name = $variation['slug'] ?? _wp_to_kebab_case( $variation['title'] );
+			$variation_name = $variation['slug'] ?? WP_Functions_Functions::_wp_to_kebab_case( $variation['title'] );
 
 			foreach ( $variation['blockTypes'] as $block_type ) {
 				// First, override partial styles with any top-level styles.
@@ -996,7 +996,7 @@ class WP_Theme_JSON_Resolver {
 				}
 
 				$path = array( 'styles', 'blocks', $block_type, 'variations', $variation_name );
-				_wp_array_set( $data, $path, $variation['styles'] );
+				WP_Functions_Functions::_wp_array_set( $data, $path, $variation['styles'] );
 			}
 		}
 
@@ -1034,7 +1034,7 @@ class WP_Theme_JSON_Resolver {
 				}
 
 				$path = array( 'styles', 'blocks', $block_type, 'variations', $variation_name );
-				_wp_array_set( $data, $path, $variation['style_data'] );
+				WP_Functions_Functions::_wp_array_set( $data, $path, $variation['style_data'] );
 			}
 		}
 

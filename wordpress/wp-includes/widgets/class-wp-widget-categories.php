@@ -87,11 +87,11 @@ class WP_Widget_Categories extends WP_Widget {
 		);
 
 		if ( $dropdown ) {
-			printf( '<form action="%s" method="get">', esc_url( WP_Link_Template_Functions::home_url() ) );
+			printf( '<form action="%s" method="get">', WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url() ) );
 			$dropdown_id    = ( $first_dropdown ) ? 'cat' : "{$this->id_base}-dropdown-{$this->number}";
 			$first_dropdown = false;
 
-			echo '<label class="screen-reader-text" for="' . esc_attr( $dropdown_id ) . '">' . $title . '</label>';
+			echo '<label class="screen-reader-text" for="' . WP_Formatting_Functions::esc_attr( $dropdown_id ) . '">' . $title . '</label>';
 
 			$cat_args['show_option_none'] = __( 'Select Category' );
 			$cat_args['id']               = $dropdown_id;
@@ -125,7 +125,7 @@ class WP_Widget_Categories extends WP_Widget {
 			 *     @type 0|1    $dropdown     Whether to display the categories as a drop-down.
 			 * }
 			 */
-			wp_dropdown_categories( apply_filters( 'widget_categories_dropdown_args', $cat_args, $instance ) );
+			WP_Category_Template_Functions::wp_dropdown_categories( apply_filters( 'widget_categories_dropdown_args', $cat_args, $instance ) );
 
 			echo '</form>';
 
@@ -158,13 +158,13 @@ class WP_Widget_Categories extends WP_Widget {
 	dropdown.addEventListener( 'keyup', onKeyUp );
 	dropdown.addEventListener( 'click', onClick );
 	dropdown.addEventListener( 'change', onSelectChange );
-})( <?php echo wp_json_encode( $dropdown_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
+})( <?php echo WP_Functions_Functions::wp_json_encode( $dropdown_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
 </script>
 
 			<?php
-			wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
+			WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 		} else {
-			$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+			$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 			/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 			$format = apply_filters( 'navigation_widgets_format', $format );
@@ -173,7 +173,7 @@ class WP_Widget_Categories extends WP_Widget {
 				// The title may be filtered: Strip out HTML and make sure the aria-label is never empty.
 				$title      = trim( strip_tags( $title ) );
 				$aria_label = $title ? $title : $default_title;
-				echo '<nav aria-label="' . esc_attr( $aria_label ) . '">';
+				echo '<nav aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '">';
 			}
 			?>
 
@@ -254,7 +254,7 @@ class WP_Widget_Categories extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance                 = $old_instance;
-		$instance['title']        = sanitize_text_field( $new_instance['title'] ?? '' );
+		$instance['title']        = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] ?? '' );
 		$instance['count']        = ! empty( $new_instance['count'] ) ? 1 : 0;
 		$instance['hierarchical'] = ! empty( $new_instance['hierarchical'] ) ? 1 : 0;
 		$instance['dropdown']     = ! empty( $new_instance['dropdown'] ) ? 1 : 0;
@@ -278,14 +278,14 @@ class WP_Widget_Categories extends WP_Widget {
 	 */
 	public function form( $instance ) {
 		// Defaults.
-		$instance     = wp_parse_args( (array) $instance, array( 'title' => '' ) );
+		$instance     = WP_Functions_Functions::wp_parse_args( (array) $instance, array( 'title' => '' ) );
 		$count        = isset( $instance['count'] ) ? (bool) $instance['count'] : false;
 		$hierarchical = isset( $instance['hierarchical'] ) ? (bool) $instance['hierarchical'] : false;
 		$dropdown     = isset( $instance['dropdown'] ) ? (bool) $instance['dropdown'] : false;
 		?>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $instance['title'] ); ?>" />
+			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['title'] ); ?>" />
 		</p>
 
 		<p>

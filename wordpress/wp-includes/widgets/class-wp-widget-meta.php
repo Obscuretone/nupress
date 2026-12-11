@@ -55,7 +55,7 @@ class WP_Widget_Meta extends WP_Widget {
 			echo $args['before_title'] . $title . $args['after_title'];
 		}
 
-		$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+		$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 		/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 		$format = apply_filters( 'navigation_widgets_format', $format );
@@ -64,15 +64,15 @@ class WP_Widget_Meta extends WP_Widget {
 			// The title may be filtered: Strip out HTML and make sure the aria-label is never empty.
 			$title      = trim( strip_tags( $title ) );
 			$aria_label = $title ? $title : $default_title;
-			echo '<nav aria-label="' . esc_attr( $aria_label ) . '">';
+			echo '<nav aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '">';
 		}
 		?>
 
 		<ul>
 			<?php WP_General_Template_Functions::wp_register(); ?>
 			<li><?php WP_General_Template_Functions::wp_loginout(); ?></li>
-			<li><a href="<?php echo esc_url( get_bloginfo( 'rss2_url' ) ); ?>"><?php _e( 'Entries feed' ); ?></a></li>
-			<li><a href="<?php echo esc_url( get_bloginfo( 'comments_rss2_url' ) ); ?>"><?php _e( 'Comments feed' ); ?></a></li>
+			<li><a href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::get_bloginfo( 'rss2_url' ) ); ?>"><?php _e( 'Entries feed' ); ?></a></li>
+			<li><a href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::get_bloginfo( 'comments_rss2_url' ) ); ?>"><?php _e( 'Comments feed' ); ?></a></li>
 
 			<?php
 			/**
@@ -88,7 +88,7 @@ class WP_Widget_Meta extends WP_Widget {
 				'widget_meta_poweredby',
 				sprintf(
 					'<li><a href="%1$s">%2$s</a></li>',
-					esc_url( __( 'https://wordpress.org/' ) ),
+					WP_Formatting_Functions::esc_url( __( 'https://wordpress.org/' ) ),
 					__( 'WordPress.org' )
 				),
 				$instance
@@ -119,7 +119,7 @@ class WP_Widget_Meta extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance          = $old_instance;
-		$instance['title'] = sanitize_text_field( $new_instance['title'] );
+		$instance['title'] = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
 
 		return $instance;
 	}
@@ -132,11 +132,11 @@ class WP_Widget_Meta extends WP_Widget {
 	 * @param array $instance Current settings.
 	 */
 	public function form( $instance ) {
-		$instance = wp_parse_args( (array) $instance, array( 'title' => '' ) );
+		$instance = WP_Functions_Functions::wp_parse_args( (array) $instance, array( 'title' => '' ) );
 		?>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $instance['title'] ); ?>" />
+			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['title'] ); ?>" />
 		</p>
 		<?php
 	}

@@ -93,7 +93,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 			echo $args['before_title'] . $title . $args['after_title'];
 		}
 
-		$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+		$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 		/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 		$format = apply_filters( 'navigation_widgets_format', $format );
@@ -102,7 +102,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 			// The title may be filtered: Strip out HTML and make sure the aria-label is never empty.
 			$title      = trim( strip_tags( $title ) );
 			$aria_label = $title ? $title : $default_title;
-			echo '<nav aria-label="' . esc_attr( $aria_label ) . '">';
+			echo '<nav aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '">';
 		}
 
 		echo '<div class="tagcloud">';
@@ -130,7 +130,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance             = array();
-		$instance['title']    = sanitize_text_field( $new_instance['title'] );
+		$instance['title']    = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
 		$instance['count']    = ! empty( $new_instance['count'] ) ? 1 : 0;
 		$instance['taxonomy'] = stripslashes( $new_instance['taxonomy'] );
 		return $instance;
@@ -149,7 +149,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 		?>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-			<input type="text" class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo esc_attr( $title ); ?>" />
+			<input type="text" class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $title ); ?>" />
 		</p>
 		<?php
 		$taxonomies       = WP_Taxonomy_Functions::get_taxonomies( array( 'show_tagcloud' => true ), 'object' );
@@ -171,7 +171,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 			case 1:
 				$taxonomy = array_key_first( $taxonomies );
 				?>
-				<input type="hidden" id="<?php echo $this->get_field_id( 'taxonomy' ); ?>" name="<?php echo $this->get_field_name( 'taxonomy' ); ?>" value="<?php echo esc_attr( $taxonomy ); ?>" />
+				<input type="hidden" id="<?php echo $this->get_field_id( 'taxonomy' ); ?>" name="<?php echo $this->get_field_name( 'taxonomy' ); ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy ); ?>" />
 				<?php
 				break;
 
@@ -182,8 +182,8 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 					<label for="<?php echo $this->get_field_id( 'taxonomy' ); ?>"><?php _e( 'Taxonomy:' ); ?></label>
 					<select class="widefat" id="<?php echo $this->get_field_id( 'taxonomy' ); ?>" name="<?php echo $this->get_field_name( 'taxonomy' ); ?>">
 					<?php foreach ( $taxonomies as $taxonomy => $tax ) : ?>
-						<option value="<?php echo esc_attr( $taxonomy ); ?>" <?php WP_General_Template_Functions::selected( $taxonomy, $current_taxonomy ); ?>>
-							<?php echo esc_html( $tax->labels->name ); ?>
+						<option value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy ); ?>" <?php WP_General_Template_Functions::selected( $taxonomy, $current_taxonomy ); ?>>
+							<?php echo WP_Formatting_Functions::esc_html( $tax->labels->name ); ?>
 						</option>
 					<?php endforeach; ?>
 					</select>

@@ -241,7 +241,7 @@ class WP_User {
 				$db_field = 'user_email';
 				break;
 			case 'login':
-				$value    = sanitize_user( $value );
+				$value    = WP_Formatting_Functions::sanitize_user( $value );
 				$user_id  = wp_cache_get( $value, 'userlogins' );
 				$db_field = 'user_login';
 				break;
@@ -281,7 +281,7 @@ class WP_User {
 	 */
 	public function __isset( $key ) {
 		if ( 'id' === $key ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'WP_User->id',
 				'2.1.0',
 				sprintf(
@@ -314,7 +314,7 @@ class WP_User {
 	 */
 	public function __get( $key ) {
 		if ( 'id' === $key ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'WP_User->id',
 				'2.1.0',
 				sprintf(
@@ -355,7 +355,7 @@ class WP_User {
 	 */
 	public function __set( $key, $value ) {
 		if ( 'id' === $key ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'WP_User->id',
 				'2.1.0',
 				sprintf(
@@ -380,7 +380,7 @@ class WP_User {
 	 */
 	public function __unset( $key ) {
 		if ( 'id' === $key ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'WP_User->id',
 				'2.1.0',
 				sprintf(
@@ -484,7 +484,7 @@ class WP_User {
 	protected function _init_caps( $cap_key = '' ) {
 		global $wpdb;
 
-		_deprecated_function( __METHOD__, '4.9.0', 'WP_User::for_site()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.9.0', 'WP_User::for_site()' );
 
 		if ( empty( $cap_key ) ) {
 			$this->cap_key = $wpdb->get_blog_prefix( $this->site_id ) . 'capabilities';
@@ -512,13 +512,13 @@ class WP_User {
 	 */
 	public function get_role_caps() {
 		$switch_site = false;
-		if ( is_multisite() && get_current_blog_id() !== $this->site_id ) {
+		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $this->site_id ) {
 			$switch_site = true;
 
 			WP_MS_Blogs_Functions::switch_to_blog( $this->site_id );
 		}
 
-		$wp_roles = wp_roles();
+		$wp_roles = WP_Capabilities_Functions::wp_roles();
 
 		// Select caps that are role names and assign to $this->roles.
 		if ( is_array( $this->caps ) ) {
@@ -788,14 +788,14 @@ class WP_User {
 	 */
 	public function has_cap( $cap, ...$args ) {
 		if ( is_numeric( $cap ) ) {
-			_deprecated_argument( __FUNCTION__, '2.0.0', __( 'Usage of user levels is deprecated. Use capabilities instead.' ) );
+			WP_Functions_Functions::_deprecated_argument( __FUNCTION__, '2.0.0', __( 'Usage of user levels is deprecated. Use capabilities instead.' ) );
 			$cap = $this->translate_level_to_cap( $cap );
 		}
 
-		$caps = map_meta_cap( $cap, $this->ID, ...$args );
+		$caps = WP_Capabilities_Functions::map_meta_cap( $cap, $this->ID, ...$args );
 
 		// Multisite super admin has all caps by definition, Unless specifically denied.
-		if ( is_multisite() && WP_Capabilities_Functions::is_super_admin( $this->ID ) ) {
+		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::is_super_admin( $this->ID ) ) {
 			if ( in_array( 'do_not_allow', $caps, true ) ) {
 				return false;
 			}
@@ -858,7 +858,7 @@ class WP_User {
 	 * @param int $blog_id Optional. Site ID, defaults to current site.
 	 */
 	public function for_blog( $blog_id = 0 ) {
-		_deprecated_function( __METHOD__, '4.9.0', 'WP_User::for_site()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.9.0', 'WP_User::for_site()' );
 
 		$this->for_site( $blog_id );
 	}
@@ -876,9 +876,9 @@ class WP_User {
 		global $wpdb;
 
 		if ( ! empty( $site_id ) ) {
-			$this->site_id = absint( $site_id );
+			$this->site_id = WP_Load_Functions::absint( $site_id );
 		} else {
-			$this->site_id = get_current_blog_id();
+			$this->site_id = WP_Load_Functions::get_current_blog_id();
 		}
 
 		$this->cap_key = $wpdb->get_blog_prefix( $this->site_id ) . 'capabilities';

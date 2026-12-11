@@ -310,7 +310,7 @@ final class WP_Taxonomy {
 	 * @param array|string    $args        Array or query string of arguments for registering a taxonomy.
 	 */
 	public function set_props( $object_type, $args ) {
-		$args = wp_parse_args( $args );
+		$args = WP_Functions_Functions::wp_parse_args( $args );
 
 		/**
 		 * Filters the arguments for registering a taxonomy.
@@ -378,19 +378,19 @@ final class WP_Taxonomy {
 		// If not set, default to the setting for 'public'.
 		$args['publicly_queryable'] ??= $args['public'];
 
-		if ( false !== $args['query_var'] && ( is_admin() || false !== $args['publicly_queryable'] ) ) {
+		if ( false !== $args['query_var'] && ( WP_Load_Functions::is_admin() || false !== $args['publicly_queryable'] ) ) {
 			if ( true === $args['query_var'] ) {
 				$args['query_var'] = $this->name;
 			} else {
-				$args['query_var'] = sanitize_title_with_dashes( $args['query_var'] );
+				$args['query_var'] = WP_Formatting_Functions::sanitize_title_with_dashes( $args['query_var'] );
 			}
 		} else {
 			// Force 'query_var' to false for non-public taxonomies.
 			$args['query_var'] = false;
 		}
 
-		if ( false !== $args['rewrite'] && ( is_admin() || get_option( 'permalink_structure' ) ) ) {
-			$args['rewrite'] = wp_parse_args(
+		if ( false !== $args['rewrite'] && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
+			$args['rewrite'] = WP_Functions_Functions::wp_parse_args(
 				$args['rewrite'],
 				array(
 					'with_front'   => true,
@@ -400,7 +400,7 @@ final class WP_Taxonomy {
 			);
 
 			if ( empty( $args['rewrite']['slug'] ) ) {
-				$args['rewrite']['slug'] = sanitize_title_with_dashes( $this->name );
+				$args['rewrite']['slug'] = WP_Formatting_Functions::sanitize_title_with_dashes( $this->name );
 			}
 		}
 
@@ -468,7 +468,7 @@ final class WP_Taxonomy {
 			if ( ! is_array( $args['default_term'] ) ) {
 				$args['default_term'] = array( 'name' => $args['default_term'] );
 			}
-			$args['default_term'] = wp_parse_args(
+			$args['default_term'] = WP_Functions_Functions::wp_parse_args(
 				$args['default_term'],
 				array(
 					'name'        => '',
@@ -502,7 +502,7 @@ final class WP_Taxonomy {
 			$wp->add_query_var( $this->query_var );
 		}
 
-		if ( false !== $this->rewrite && ( is_admin() || get_option( 'permalink_structure' ) ) ) {
+		if ( false !== $this->rewrite && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
 			if ( $this->hierarchical && $this->rewrite['hierarchical'] ) {
 				$tag = '(.+?)';
 			} else {
@@ -510,7 +510,7 @@ final class WP_Taxonomy {
 			}
 
 			WP_Rewrite_Functions::add_rewrite_tag( "%$this->name%", $tag, $this->query_var ? "{$this->query_var}=" : "taxonomy=$this->name&term=" );
-			add_permastruct( $this->name, "{$this->rewrite['slug']}/%$this->name%", $this->rewrite );
+			WP_Rewrite_Functions::add_permastruct( $this->name, "{$this->rewrite['slug']}/%$this->name%", $this->rewrite );
 		}
 	}
 
@@ -543,7 +543,7 @@ final class WP_Taxonomy {
 	 * @since 4.7.0
 	 */
 	public function add_hooks() {
-		add_filter( 'wp_ajax_add-' . $this->name, '_wp_ajax_add_hierarchical_term' );
+		WP_Plugin_Functions::add_filter( 'wp_ajax_add-' . $this->name, '_wp_ajax_add_hierarchical_term' );
 	}
 
 	/**
@@ -552,7 +552,7 @@ final class WP_Taxonomy {
 	 * @since 4.7.0
 	 */
 	public function remove_hooks() {
-		remove_filter( 'wp_ajax_add-' . $this->name, '_wp_ajax_add_hierarchical_term' );
+		WP_Plugin_Functions::remove_filter( 'wp_ajax_add-' . $this->name, '_wp_ajax_add_hierarchical_term' );
 	}
 
 	/**

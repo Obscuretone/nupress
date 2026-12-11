@@ -91,7 +91,7 @@ class WP_User_Query {
 	 */
 	public static function fill_query_vars( $args ) {
 		$defaults = array(
-			'blog_id'             => get_current_blog_id(),
+			'blog_id'             => WP_Load_Functions::get_current_blog_id(),
 			'role'                => '',
 			'role__in'            => array(),
 			'role__not_in'        => array(),
@@ -123,7 +123,7 @@ class WP_User_Query {
 			'cache_results'       => true,
 		);
 
-		return wp_parse_args( $args, $defaults );
+		return WP_Functions_Functions::wp_parse_args( $args, $defaults );
 	}
 
 	/**
@@ -298,7 +298,7 @@ class WP_User_Query {
 			'user_status',
 			'display_name',
 		);
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			$allowed_fields[] = 'spam';
 			$allowed_fields[] = 'deleted';
 		}
@@ -313,14 +313,14 @@ class WP_User_Query {
 
 			$this->query_fields = array();
 			foreach ( $qv['fields'] as $field ) {
-				$field                = 'id' === $field ? 'ID' : sanitize_key( $field );
+				$field                = 'id' === $field ? 'ID' : WP_Formatting_Functions::sanitize_key( $field );
 				$this->query_fields[] = "$wpdb->users.$field";
 			}
 			$this->query_fields = implode( ',', $this->query_fields );
 		} elseif ( 'all_with_meta' === $qv['fields'] || 'all' === $qv['fields'] || ! in_array( $qv['fields'], $allowed_fields, true ) ) {
 			$this->query_fields = "$wpdb->users.ID";
 		} else {
-			$field              = 'id' === strtolower( $qv['fields'] ) ? 'ID' : sanitize_key( $qv['fields'] );
+			$field              = 'id' === strtolower( $qv['fields'] ) ? 'ID' : WP_Formatting_Functions::sanitize_key( $qv['fields'] );
 			$this->query_fields = "$wpdb->users.$field";
 		}
 
@@ -333,14 +333,14 @@ class WP_User_Query {
 
 		// Parse and sanitize 'include', for use by 'orderby' as well as 'include' below.
 		if ( ! empty( $qv['include'] ) ) {
-			$include = wp_parse_id_list( $qv['include'] );
+			$include = WP_Functions_Functions::wp_parse_id_list( $qv['include'] );
 		} else {
 			$include = false;
 		}
 
 		$blog_id = 0;
 		if ( isset( $qv['blog_id'] ) ) {
-			$blog_id = absint( $qv['blog_id'] );
+			$blog_id = WP_Load_Functions::absint( $qv['blog_id'] );
 		}
 
 		if ( $qv['has_published_posts'] && $blog_id ) {
@@ -397,7 +397,7 @@ class WP_User_Query {
 		$this->meta_query->parse_query_vars( $qv );
 
 		if ( isset( $qv['who'] ) && 'authors' === $qv['who'] && $blog_id ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'WP_User_Query',
 				'5.9.0',
 				sprintf(
@@ -554,7 +554,7 @@ class WP_User_Query {
 			$this->meta_query->parse_query_vars( $this->meta_query->queries );
 		}
 
-		if ( $blog_id && ( ! empty( $roles ) || ! empty( $role__in ) || ! empty( $role__not_in ) || is_multisite() ) ) {
+		if ( $blog_id && ( ! empty( $roles ) || ! empty( $role__in ) || ! empty( $role__not_in ) || WP_Load_Functions::is_multisite() ) ) {
 			$role_queries = array();
 
 			$roles_clauses = array( 'relation' => 'AND' );
@@ -719,7 +719,7 @@ class WP_User_Query {
 					$search_columns = array( 'user_email' );
 				} elseif ( is_numeric( $search ) ) {
 					$search_columns = array( 'user_login', 'ID' );
-				} elseif ( preg_match( '|^https?://|', $search ) && ! ( is_multisite() && WP_MS_Functions_Functions::wp_is_large_network( 'users' ) ) ) {
+				} elseif ( preg_match( '|^https?://|', $search ) && ! ( WP_Load_Functions::is_multisite() && WP_MS_Functions_Functions::wp_is_large_network( 'users' ) ) ) {
 					$search_columns = array( 'user_url' );
 				} else {
 					$search_columns = array( 'user_login', 'user_url', 'user_email', 'user_nicename', 'display_name' );
@@ -748,7 +748,7 @@ class WP_User_Query {
 			$ids                = implode( ',', $include );
 			$this->query_where .= " AND $wpdb->users.ID IN ($ids)";
 		} elseif ( ! empty( $qv['exclude'] ) ) {
-			$ids                = implode( ',', wp_parse_id_list( $qv['exclude'] ) );
+			$ids                = implode( ',', WP_Functions_Functions::wp_parse_id_list( $qv['exclude'] ) );
 			$this->query_where .= " AND $wpdb->users.ID NOT IN ($ids)";
 		}
 
@@ -782,8 +782,8 @@ class WP_User_Query {
 	public function query() {
 		global $wpdb;
 
-		if ( ! did_action( 'plugins_loaded' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::did_action( 'plugins_loaded' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				'WP_User_Query::query',
 				sprintf(
 				/* translators: %s: plugins_loaded */
@@ -1019,7 +1019,7 @@ class WP_User_Query {
 		} elseif ( 'meta_value_num' === $orderby ) {
 			$_orderby = "$wpdb->usermeta.meta_value+0";
 		} elseif ( 'include' === $orderby && ! empty( $this->query_vars['include'] ) ) {
-			$include     = wp_parse_id_list( $this->query_vars['include'] );
+			$include     = WP_Functions_Functions::wp_parse_id_list( $this->query_vars['include'] );
 			$include_sql = implode( ',', $include );
 			$_orderby    = "FIELD( $wpdb->users.ID, $include_sql )";
 		} elseif ( 'nicename__in' === $orderby ) {
@@ -1032,7 +1032,7 @@ class WP_User_Query {
 			$_orderby            = "FIELD( user_login, '$login__in' )";
 		} elseif ( isset( $meta_query_clauses[ $orderby ] ) ) {
 			$meta_clause = $meta_query_clauses[ $orderby ];
-			$_orderby    = sprintf( 'CAST(%s.meta_value AS %s)', esc_sql( $meta_clause['alias'] ), esc_sql( $meta_clause['cast'] ) );
+			$_orderby    = sprintf( 'CAST(%s.meta_value AS %s)', WP_Formatting_Functions::esc_sql( $meta_clause['alias'] ), WP_Formatting_Functions::esc_sql( $meta_clause['cast'] ) );
 		}
 
 		return $_orderby;
@@ -1070,7 +1070,7 @@ class WP_User_Query {
 	 * @return string[] The last changed timestamp string for the relevant cache groups.
 	 */
 	protected function get_cache_last_changed( array $args ) {
-		$last_changed = (array) wp_cache_get_last_changed( 'users' );
+		$last_changed = (array) WP_Functions_Functions::wp_cache_get_last_changed( 'users' );
 
 		if ( empty( $args['orderby'] ) ) {
 			// Default order is by 'user_login'.
@@ -1084,16 +1084,16 @@ class WP_User_Query {
 
 		$blog_id = 0;
 		if ( isset( $args['blog_id'] ) ) {
-			$blog_id = absint( $args['blog_id'] );
+			$blog_id = WP_Load_Functions::absint( $args['blog_id'] );
 		}
 
 		if ( $args['has_published_posts'] || in_array( 'post_count', $ordersby, true ) ) {
-			$switch = $blog_id && get_current_blog_id() !== $blog_id;
+			$switch = $blog_id && WP_Load_Functions::get_current_blog_id() !== $blog_id;
 			if ( $switch ) {
 				WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
 			}
 
-			$last_changed[] = wp_cache_get_last_changed( 'posts' );
+			$last_changed[] = WP_Functions_Functions::wp_cache_get_last_changed( 'posts' );
 
 			if ( $switch ) {
 				WP_MS_Blogs_Functions::restore_current_blog();
@@ -1137,7 +1137,7 @@ class WP_User_Query {
 			return $this->$name;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Getting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -1161,7 +1161,7 @@ class WP_User_Query {
 			return;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Setting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -1183,7 +1183,7 @@ class WP_User_Query {
 			return isset( $this->$name );
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Checking `isset()` on a dynamic property " .
 			'is deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -1206,7 +1206,7 @@ class WP_User_Query {
 			return;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"A property `{$name}` is not declared. Unsetting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',

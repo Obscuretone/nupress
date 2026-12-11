@@ -91,7 +91,7 @@ class WP_Metadata_Lazyloader {
 			$this->pending_objects[ $object_type ][ $object_id ] ??= 1;
 		}
 
-		add_filter( $type_settings['filter'], $type_settings['callback'], 10, 5 );
+		WP_Plugin_Functions::add_filter( $type_settings['filter'], $type_settings['callback'], 10, 5 );
 
 		/**
 		 * Fires after objects are added to the metadata lazy-load queue.
@@ -121,7 +121,7 @@ class WP_Metadata_Lazyloader {
 		$type_settings = $this->settings[ $object_type ];
 
 		$this->pending_objects[ $object_type ] = array();
-		remove_filter( $type_settings['filter'], $type_settings['callback'] );
+		WP_Plugin_Functions::remove_filter( $type_settings['filter'], $type_settings['callback'] );
 	}
 
 	/**
@@ -138,7 +138,7 @@ class WP_Metadata_Lazyloader {
 	 *               another value if filtered by a plugin.
 	 */
 	public function lazyload_term_meta( $check ) {
-		_deprecated_function( __METHOD__, '6.3.0', 'WP_Metadata_Lazyloader::lazyload_meta_callback' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.3.0', 'WP_Metadata_Lazyloader::lazyload_meta_callback' );
 		return $this->lazyload_meta_callback( $check, 0, '', false, 'term' );
 	}
 
@@ -155,7 +155,7 @@ class WP_Metadata_Lazyloader {
 	 * @return mixed The original value of `$check`, so as not to short-circuit `get_comment_metadata()`.
 	 */
 	public function lazyload_comment_meta( $check ) {
-		_deprecated_function( __METHOD__, '6.3.0', 'WP_Metadata_Lazyloader::lazyload_meta_callback' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.3.0', 'WP_Metadata_Lazyloader::lazyload_meta_callback' );
 		return $this->lazyload_meta_callback( $check, 0, '', false, 'comment' );
 	}
 

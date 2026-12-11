@@ -79,7 +79,7 @@ class WP_Widget_Media_Gallery extends WP_Widget_Media {
 			),
 			'size'           => array(
 				'type'    => 'string',
-				'enum'    => array_merge( get_intermediate_image_sizes(), array( 'full', 'custom' ) ),
+				'enum'    => array_merge( WP_Media_Functions::get_intermediate_image_sizes(), array( 'full', 'custom' ) ),
 				'default' => 'thumbnail',
 			),
 			'link_type'      => array(
@@ -111,7 +111,7 @@ class WP_Widget_Media_Gallery extends WP_Widget_Media {
 	 * @param array $instance Widget instance props.
 	 */
 	public function render_media( $instance ) {
-		$instance = array_merge( wp_list_pluck( $this->get_instance_schema(), 'default' ), $instance );
+		$instance = array_merge( WP_Functions_Functions::wp_list_pluck( $this->get_instance_schema(), 'default' ), $instance );
 
 		$shortcode_atts = array_merge(
 			$instance,
@@ -126,7 +126,7 @@ class WP_Widget_Media_Gallery extends WP_Widget_Media {
 		}
 
 		// @codeCoverageIgnoreEnd
-		echo gallery_shortcode( $shortcode_atts );
+		echo WP_Media_Functions::gallery_shortcode( $shortcode_atts );
 	}
 
 	/**
@@ -138,31 +138,31 @@ class WP_Widget_Media_Gallery extends WP_Widget_Media {
 		parent::enqueue_admin_scripts();
 
 		$handle = 'media-gallery-widget';
-		wp_enqueue_script( $handle );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( $handle );
 
 		$exported_schema = array();
 		foreach ( $this->get_instance_schema() as $field => $field_schema ) {
-			$exported_schema[ $field ] = wp_array_slice_assoc( $field_schema, array( 'type', 'default', 'enum', 'minimum', 'format', 'media_prop', 'should_preview_update', 'items' ) );
+			$exported_schema[ $field ] = WP_Functions_Functions::wp_array_slice_assoc( $field_schema, array( 'type', 'default', 'enum', 'minimum', 'format', 'media_prop', 'should_preview_update', 'items' ) );
 		}
-		wp_add_inline_script(
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 			$handle,
 			sprintf(
 				'wp.mediaWidgets.modelConstructors[ %s ].prototype.schema = %s;',
-				wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-				wp_json_encode( $exported_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+				WP_Functions_Functions::wp_json_encode( $exported_schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			)
 		);
 
-		wp_add_inline_script(
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 			$handle,
 			sprintf(
 				'
 					wp.mediaWidgets.controlConstructors[ %1$s ].prototype.mime_type = %2$s;
 					_.extend( wp.mediaWidgets.controlConstructors[ %1$s ].prototype.l10n, %3$s );
 				',
-				wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-				wp_json_encode( $this->widget_options['mime_type'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-				wp_json_encode( $this->l10n, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+				WP_Functions_Functions::wp_json_encode( $this->widget_options['mime_type'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+				WP_Functions_Functions::wp_json_encode( $this->l10n, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			)
 		);
 	}
@@ -198,7 +198,7 @@ class WP_Widget_Media_Gallery extends WP_Widget_Media {
 										<# if ( ! attachment.alt && attachment.filename ) { #>
 											aria-label="
 											<?php
-											echo esc_attr(
+											echo WP_Formatting_Functions::esc_attr(
 												sprintf(
 													/* translators: %s: The image file name. */
 													__( 'The current image has no alternative text. The file name is: %s' ),
@@ -229,7 +229,7 @@ class WP_Widget_Media_Gallery extends WP_Widget_Media {
 				</ul>
 			<# } else { #>
 				<div class="attachment-media-view">
-					<button type="button" class="placeholder button-add-media"><?php echo esc_html( $this->l10n['add_media'] ); ?></button>
+					<button type="button" class="placeholder button-add-media"><?php echo WP_Formatting_Functions::esc_html( $this->l10n['add_media'] ); ?></button>
 				</div>
 			<# } #>
 		</script>
@@ -249,7 +249,7 @@ class WP_Widget_Media_Gallery extends WP_Widget_Media {
 			return false;
 		}
 
-		$attachments = wp_parse_id_list( $instance['ids'] );
+		$attachments = WP_Functions_Functions::wp_parse_id_list( $instance['ids'] );
 		// Prime attachment post caches.
 		WP_Post_Functions::_prime_post_caches( $attachments, false, false );
 

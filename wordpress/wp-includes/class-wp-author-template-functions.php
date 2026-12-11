@@ -89,15 +89,15 @@ class WP_Author_Template_Functions {
 			global $authordata;
 
 			$author_url          = WP_Author_Template_Functions::get_the_author_meta( 'url' );
-			$author_display_name = get_the_author();
+			$author_display_name = WP_Author_Template_Functions::get_the_author();
 
 			/* translators: %s: Author's display name. */
 			$author_title = sprintf( __( 'Visit %s&#8217;s website' ), $author_display_name );
 
 			$link = sprintf(
 				'<a href="%1$s"%2$s rel="author external">%3$s</a>',
-				esc_url( $author_url ),
-				$use_title_attr ? ' title="' . esc_attr( $author_title ) . '"' : '',
+				WP_Formatting_Functions::esc_url( $author_url ),
+				$use_title_attr ? ' title="' . WP_Formatting_Functions::esc_attr( $author_title ) . '"' : '',
 				$author_display_name
 			);
 
@@ -112,7 +112,7 @@ class WP_Author_Template_Functions {
 			 */
 			return apply_filters( 'the_author_link', $link, $author_url, $authordata );
 		} else {
-			return get_the_author();
+			return WP_Author_Template_Functions::get_the_author();
 		}
 	}
 
@@ -143,13 +143,13 @@ class WP_Author_Template_Functions {
 			return '';
 		}
 
-		$author = get_the_author();
+		$author = WP_Author_Template_Functions::get_the_author();
 		/* translators: %s: Author's display name. */
 		$title = sprintf( __( 'Posts by %s' ), $author );
 
 		$link = sprintf(
 			'<a href="%1$s" rel="author">%2$s</a>',
-			esc_url( WP_Author_Template_Functions::get_author_posts_url( $authordata->ID, $authordata->user_nicename ) ),
+			WP_Formatting_Functions::esc_url( WP_Author_Template_Functions::get_author_posts_url( $authordata->ID, $authordata->user_nicename ) ),
 			$author
 		);
 
@@ -223,11 +223,11 @@ class WP_Author_Template_Functions {
 			'include'       => '',
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$return = '';
 
-		$query_args           = wp_array_slice_assoc( $parsed_args, array( 'orderby', 'order', 'number', 'exclude', 'include' ) );
+		$query_args           = WP_Functions_Functions::wp_array_slice_assoc( $parsed_args, array( 'orderby', 'order', 'number', 'exclude', 'include' ) );
 		$query_args['fields'] = 'ids';
 
 		/**
@@ -302,7 +302,7 @@ class WP_Author_Template_Functions {
 
 			$link = sprintf(
 				'<a href="%1$s">%2$s</a>',
-				esc_url( WP_Author_Template_Functions::get_author_posts_url( $author->ID, $author->user_nicename ) ),
+				WP_Formatting_Functions::esc_url( WP_Author_Template_Functions::get_author_posts_url( $author->ID, $author->user_nicename ) ),
 				$name
 			);
 
@@ -316,14 +316,14 @@ class WP_Author_Template_Functions {
 
 				$alt = '';
 				if ( ! empty( $parsed_args['feed'] ) ) {
-					$alt  = ' alt="' . esc_attr( $parsed_args['feed'] ) . '"';
+					$alt  = ' alt="' . WP_Formatting_Functions::esc_attr( $parsed_args['feed'] ) . '"';
 					$name = $parsed_args['feed'];
 				}
 
 				$link .= '>';
 
 				if ( ! empty( $parsed_args['feed_image'] ) ) {
-					$link .= '<img src="' . esc_url( $parsed_args['feed_image'] ) . '" style="border: none;"' . $alt . ' />';
+					$link .= '<img src="' . WP_Formatting_Functions::esc_url( $parsed_args['feed_image'] ) . '" style="border: none;"' . $alt . ' />';
 				} else {
 					$link .= $name;
 				}
@@ -378,7 +378,7 @@ class WP_Author_Template_Functions {
 		global $authordata;
 
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( 'get_the_author', '2.1.0' );
+			WP_Functions_Functions::_deprecated_argument( 'get_the_author', '2.1.0' );
 		}
 
 		/**
@@ -394,11 +394,11 @@ class WP_Author_Template_Functions {
 	/** @see the_author() */
 	public static function the_author( $deprecated = '', $deprecated_echo = true ) {
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( 'the_author', '2.1.0' );
+			WP_Functions_Functions::_deprecated_argument( 'the_author', '2.1.0' );
 		}
 
 		if ( true !== $deprecated_echo ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'the_author',
 				'1.5.0',
 				sprintf(
@@ -410,23 +410,23 @@ class WP_Author_Template_Functions {
 		}
 
 		if ( $deprecated_echo ) {
-			echo get_the_author();
+			echo WP_Author_Template_Functions::get_the_author();
 		}
 
-		return get_the_author();
+		return WP_Author_Template_Functions::get_the_author();
 	}
 
 	/** @see the_author_posts_link() */
 	public static function the_author_posts_link( $deprecated = '' ) {
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( 'the_author_posts_link', '2.1.0' );
+			WP_Functions_Functions::_deprecated_argument( 'the_author_posts_link', '2.1.0' );
 		}
-		echo get_the_author_posts_link();
+		echo WP_Author_Template_Functions::get_the_author_posts_link();
 	}
 
 	/** @see __clear_multi_author_cache() */
 	public static function __clear_multi_author_cache() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionDoubleUnderscore,PHPCompatibility.FunctionNameRestrictions.ReservedFunctionNames.FunctionDoubleUnderscore
-		delete_transient( 'is_multi_author' );
+		WP_Option_Functions::delete_transient( 'is_multi_author' );
 	}
 
 	/** Registers the public functions declared by author-template.php. */

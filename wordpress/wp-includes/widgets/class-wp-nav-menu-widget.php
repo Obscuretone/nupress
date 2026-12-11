@@ -59,7 +59,7 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 			echo $args['before_title'] . $title . $args['after_title'];
 		}
 
-		$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+		$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 		/**
 		 * Filters the HTML format of widgets with navigation links.
@@ -124,7 +124,7 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 	public function update( $new_instance, $old_instance ) {
 		$instance = array();
 		if ( ! empty( $new_instance['title'] ) ) {
-			$instance['title'] = sanitize_text_field( $new_instance['title'] );
+			$instance['title'] = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
 		}
 		if ( ! empty( $new_instance['nav_menu'] ) ) {
 			$instance['nav_menu'] = (int) $new_instance['nav_menu'];
@@ -176,22 +176,22 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 				/* translators: %s: URL to create a new menu. */
 				__( 'No menus have been created yet. <a href="%s">Create some</a>.' ),
 				// The URL can be a `javascript:` link, so esc_attr() is used here instead of esc_url().
-				esc_attr( $url )
+				WP_Formatting_Functions::esc_attr( $url )
 			);
 			?>
 		</p>
 		<div class="nav-menu-widget-form-controls" <?php echo $empty_menus_style; ?>>
 			<p>
 				<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-				<input type="text" class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo esc_attr( $title ); ?>" />
+				<input type="text" class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $title ); ?>" />
 			</p>
 			<p>
 				<label for="<?php echo $this->get_field_id( 'nav_menu' ); ?>"><?php _e( 'Select Menu:' ); ?></label>
 				<select id="<?php echo $this->get_field_id( 'nav_menu' ); ?>" name="<?php echo $this->get_field_name( 'nav_menu' ); ?>">
 					<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
 					<?php foreach ( $menus as $menu ) : ?>
-						<option value="<?php echo esc_attr( $menu->term_id ); ?>" <?php WP_General_Template_Functions::selected( $nav_menu, $menu->term_id ); ?>>
-							<?php echo esc_html( $menu->name ); ?>
+						<option value="<?php echo WP_Formatting_Functions::esc_attr( $menu->term_id ); ?>" <?php WP_General_Template_Functions::selected( $nav_menu, $menu->term_id ); ?>>
+							<?php echo WP_Formatting_Functions::esc_html( $menu->name ); ?>
 						</option>
 					<?php endforeach; ?>
 				</select>

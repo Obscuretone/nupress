@@ -134,7 +134,7 @@ class WP_Post_Thumbnail_Template_Functions {
 				WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache();
 			}
 
-			$html = wp_get_attachment_image( $post_thumbnail_id, $size, false, $attr );
+			$html = WP_Media_Functions::wp_get_attachment_image( $post_thumbnail_id, $size, false, $attr );
 
 			/**
 			 * Fires after fetching the post thumbnail HTML.
@@ -175,7 +175,7 @@ class WP_Post_Thumbnail_Template_Functions {
 			return false;
 		}
 
-		$thumbnail_url = wp_get_attachment_image_url( $post_thumbnail_id, $size );
+		$thumbnail_url = WP_Media_Functions::wp_get_attachment_image_url( $post_thumbnail_id, $size );
 
 		/**
 		 * Filters the post thumbnail URL.
@@ -195,7 +195,7 @@ class WP_Post_Thumbnail_Template_Functions {
 		$url = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail_url( null, $size );
 
 		if ( $url ) {
-			echo esc_url( $url );
+			echo WP_Formatting_Functions::esc_url( $url );
 		}
 	}
 

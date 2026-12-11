@@ -44,7 +44,7 @@ class WP_Widget_Block extends WP_Widget {
 		);
 		parent::__construct( 'block', __( 'Block' ), $widget_ops, $control_ops );
 
-		add_filter( 'is_wide_widget_in_customizer', array( $this, 'set_is_wide_widget_in_customizer' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'is_wide_widget_in_customizer', array( $this, 'set_is_wide_widget_in_customizer' ), 10, 2 );
 	}
 
 	/**
@@ -57,7 +57,7 @@ class WP_Widget_Block extends WP_Widget {
 	 * @param array $instance Settings for the current Block widget instance.
 	 */
 	public function widget( $args, $instance ) {
-		$instance = wp_parse_args( $instance, $this->default_instance );
+		$instance = WP_Functions_Functions::wp_parse_args( $instance, $this->default_instance );
 
 		echo str_replace(
 			'widget_block',
@@ -180,10 +180,10 @@ class WP_Widget_Block extends WP_Widget {
 	public function update( $new_instance, $old_instance ) {
 		$instance = array_merge( $this->default_instance, $old_instance );
 
-		if ( current_user_can( 'unfiltered_html' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
 			$instance['content'] = $new_instance['content'];
 		} else {
-			$instance['content'] = wp_kses_post( $new_instance['content'] );
+			$instance['content'] = WP_Kses_Functions::wp_kses_post( $new_instance['content'] );
 		}
 
 		return $instance;
@@ -199,7 +199,7 @@ class WP_Widget_Block extends WP_Widget {
 	 * @param array $instance Current instance.
 	 */
 	public function form( $instance ) {
-		$instance = wp_parse_args( (array) $instance, $this->default_instance );
+		$instance = WP_Functions_Functions::wp_parse_args( (array) $instance, $this->default_instance );
 		?>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'content' ); ?>">
@@ -208,7 +208,7 @@ class WP_Widget_Block extends WP_Widget {
 				_e( 'Block HTML:' );
 				?>
 			</label>
-			<textarea id="<?php echo $this->get_field_id( 'content' ); ?>" name="<?php echo $this->get_field_name( 'content' ); ?>" rows="6" cols="50" class="widefat code"><?php echo esc_textarea( $instance['content'] ); ?></textarea>
+			<textarea id="<?php echo $this->get_field_id( 'content' ); ?>" name="<?php echo $this->get_field_name( 'content' ); ?>" rows="6" cols="50" class="widefat code"><?php echo WP_Formatting_Functions::esc_textarea( $instance['content'] ); ?></textarea>
 		</p>
 		<?php
 	}

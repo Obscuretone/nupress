@@ -171,14 +171,14 @@ class WP_Widget {
 		$this->id_base         = $id_base;
 		$this->name            = $name;
 		$this->option_name     = 'widget_' . $this->id_base;
-		$this->widget_options  = wp_parse_args(
+		$this->widget_options  = WP_Functions_Functions::wp_parse_args(
 			$widget_options,
 			array(
 				'classname'                   => str_replace( '\\', '_', $this->option_name ),
 				'customize_selective_refresh' => false,
 			)
 		);
-		$this->control_options = wp_parse_args( $control_options, array( 'id_base' => $this->id_base ) );
+		$this->control_options = WP_Functions_Functions::wp_parse_args( $control_options, array( 'id_base' => $this->id_base ) );
 	}
 
 	/**
@@ -198,7 +198,7 @@ class WP_Widget {
 	 *                                information on accepted arguments. Default empty array.
 	 */
 	public function WP_Widget( $id_base, $name, $widget_options = array(), $control_options = array() ) {
-		_deprecated_constructor( 'WP_Widget', '4.3.0', get_class( $this ) );
+		WP_Functions_Functions::_deprecated_constructor( 'WP_Widget', '4.3.0', get_class( $this ) );
 		WP_Widget::__construct( $id_base, $name, $widget_options, $control_options );
 	}
 
@@ -367,7 +367,7 @@ class WP_Widget {
 			$widget_args = array( 'number' => $widget_args );
 		}
 
-		$widget_args = wp_parse_args( $widget_args, array( 'number' => -1 ) );
+		$widget_args = WP_Functions_Functions::wp_parse_args( $widget_args, array( 'number' => -1 ) );
 		$this->_set( $widget_args['number'] );
 		$instances = $this->get_settings();
 
@@ -391,15 +391,15 @@ class WP_Widget {
 				return;
 			}
 
-			$was_cache_addition_suspended = wp_suspend_cache_addition();
+			$was_cache_addition_suspended = WP_Functions_Functions::wp_suspend_cache_addition();
 			if ( $this->is_preview() && ! $was_cache_addition_suspended ) {
-				wp_suspend_cache_addition( true );
+				WP_Functions_Functions::wp_suspend_cache_addition( true );
 			}
 
 			$this->widget( $args, $instance );
 
 			if ( $this->is_preview() ) {
-				wp_suspend_cache_addition( $was_cache_addition_suspended );
+				WP_Functions_Functions::wp_suspend_cache_addition( $was_cache_addition_suspended );
 			}
 		}
 	}
@@ -451,20 +451,20 @@ class WP_Widget {
 			}
 
 			foreach ( $settings as $number => $new_instance ) {
-				$new_instance = stripslashes_deep( $new_instance );
+				$new_instance = WP_Formatting_Functions::stripslashes_deep( $new_instance );
 				$this->_set( $number );
 
 				$old_instance = $all_instances[ $number ] ?? array();
 
-				$was_cache_addition_suspended = wp_suspend_cache_addition();
+				$was_cache_addition_suspended = WP_Functions_Functions::wp_suspend_cache_addition();
 				if ( $this->is_preview() && ! $was_cache_addition_suspended ) {
-					wp_suspend_cache_addition( true );
+					WP_Functions_Functions::wp_suspend_cache_addition( true );
 				}
 
 				$instance = $this->update( $new_instance, $old_instance );
 
 				if ( $this->is_preview() ) {
-					wp_suspend_cache_addition( $was_cache_addition_suspended );
+					WP_Functions_Functions::wp_suspend_cache_addition( $was_cache_addition_suspended );
 				}
 
 				/**
@@ -514,7 +514,7 @@ class WP_Widget {
 			$widget_args = array( 'number' => $widget_args );
 		}
 
-		$widget_args   = wp_parse_args( $widget_args, array( 'number' => -1 ) );
+		$widget_args   = WP_Functions_Functions::wp_parse_args( $widget_args, array( 'number' => -1 ) );
 		$all_instances = $this->get_settings();
 
 		if ( -1 === $widget_args['number'] ) {
@@ -574,7 +574,7 @@ class WP_Widget {
 	 *                    compared to other instances of the same class. Default -1.
 	 */
 	public function _register_one( $number = -1 ) {
-		wp_register_sidebar_widget(
+		WP_Widgets_Functions::wp_register_sidebar_widget(
 			$this->id,
 			$this->name,
 			$this->_get_display_callback(),
@@ -582,14 +582,14 @@ class WP_Widget {
 			array( 'number' => $number )
 		);
 
-		_register_widget_update_callback(
+		WP_Widgets_Functions::_register_widget_update_callback(
 			$this->id_base,
 			$this->_get_update_callback(),
 			$this->control_options,
 			array( 'number' => -1 )
 		);
 
-		_register_widget_form_callback(
+		WP_Widgets_Functions::_register_widget_form_callback(
 			$this->id,
 			$this->name,
 			$this->_get_form_callback(),
@@ -607,7 +607,7 @@ class WP_Widget {
 	 */
 	public function save_settings( $settings ) {
 		$settings['_multiwidget'] = 1;
-		update_option( $this->option_name, $settings );
+		WP_Option_Functions::update_option( $this->option_name, $settings );
 	}
 
 	/**
@@ -619,13 +619,13 @@ class WP_Widget {
 	 */
 	public function get_settings() {
 
-		$settings = get_option( $this->option_name );
+		$settings = WP_Option_Functions::get_option( $this->option_name );
 
 		if ( false === $settings ) {
 			$settings = array();
 			if ( isset( $this->alt_option_name ) ) {
 				// Get settings from alternative (legacy) option.
-				$settings = get_option( $this->alt_option_name, array() );
+				$settings = WP_Option_Functions::get_option( $this->alt_option_name, array() );
 
 				// Delete the alternative (legacy) option as the new option will be created using `$this->option_name`.
 				WP_Option_Functions::delete_option( $this->alt_option_name );

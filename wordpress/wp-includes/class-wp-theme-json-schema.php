@@ -198,10 +198,10 @@ class WP_Theme_JSON_Schema {
 		foreach ( $paths_to_rename as $original => $renamed ) {
 			$original_path = explode( '.', $original );
 			$renamed_path  = explode( '.', $renamed );
-			$current_value = _wp_array_get( $settings, $original_path, null );
+			$current_value = WP_Functions_Functions::_wp_array_get( $settings, $original_path, null );
 
 			if ( null !== $current_value ) {
-				_wp_array_set( $settings, $renamed_path, $current_value );
+				WP_Functions_Functions::_wp_array_set( $settings, $renamed_path, $current_value );
 				self::unset_setting_by_path( $settings, $original_path );
 			}
 		}

@@ -254,12 +254,12 @@ class WP_Template_Functions {
 		}
 
 		$templates = array();
-		if ( $template && 0 === validate_file( $template ) ) {
+		if ( $template && 0 === WP_Functions_Functions::validate_file( $template ) ) {
 			$templates[] = $template;
 		}
 		if ( $pagename ) {
 			$pagename_decoded = urldecode( $pagename );
-			if ( $pagename_decoded !== $pagename && 0 === validate_file( $pagename_decoded ) ) {
+			if ( $pagename_decoded !== $pagename && 0 === WP_Functions_Functions::validate_file( $pagename_decoded ) ) {
 				$templates[] = "page-{$pagename_decoded}.php";
 			}
 			$templates[] = "page-{$pagename}.php";
@@ -285,7 +285,7 @@ class WP_Template_Functions {
 
 		if ( ! empty( $object->post_type ) ) {
 			$template = WP_Post_Template_Functions::get_page_template_slug( $object );
-			if ( $template && 0 === validate_file( $template ) ) {
+			if ( $template && 0 === WP_Functions_Functions::validate_file( $template ) ) {
 				$templates[] = $template;
 			}
 
@@ -375,7 +375,7 @@ class WP_Template_Functions {
 			return false;
 		}
 
-		$real_path = trailingslashit( wp_normalize_path( $real_path ) );
+		$real_path = WP_Formatting_Functions::trailingslashit( wp_normalize_path( $real_path ) );
 
 		$directories = array(
 			$wp_stylesheet_path,
@@ -401,7 +401,7 @@ class WP_Template_Functions {
 			}
 
 			// The true location of the requested file must be inside one of the allowed directories.
-			if ( str_starts_with( $real_path, trailingslashit( wp_normalize_path( $real_directory ) ) ) ) {
+			if ( str_starts_with( $real_path, WP_Formatting_Functions::trailingslashit( wp_normalize_path( $real_directory ) ) ) ) {
 				return true;
 			}
 		}
@@ -441,7 +441,7 @@ class WP_Template_Functions {
 		}
 
 		if ( $load && '' !== $located ) {
-			load_template( $located, $load_once, $args );
+			WP_Template_Functions::load_template( $located, $load_once, $args );
 		}
 
 		return $located;
@@ -463,12 +463,12 @@ class WP_Template_Functions {
 		 *
 		 * @param bool $use_output_buffer Whether an output buffer is started.
 		 */
-		return (bool) apply_filters( 'wp_should_output_buffer_template_for_enhancement', has_filter( 'wp_template_enhancement_output_buffer' ) || has_action( 'wp_finalized_template_enhancement_output_buffer' ) );
+		return (bool) apply_filters( 'wp_should_output_buffer_template_for_enhancement', WP_Plugin_Functions::has_filter( 'wp_template_enhancement_output_buffer' ) || WP_Plugin_Functions::has_action( 'wp_finalized_template_enhancement_output_buffer' ) );
 	}
 
 	/** @see wp_start_template_enhancement_output_buffer() */
 	public static function wp_start_template_enhancement_output_buffer(): bool {
-		if ( ! wp_should_output_buffer_template_for_enhancement() ) {
+		if ( ! WP_Template_Functions::wp_should_output_buffer_template_for_enhancement() ) {
 			return false;
 		}
 
@@ -724,7 +724,7 @@ class WP_Template_Functions {
 		}
 
 		if ( isset( $s ) ) {
-			$s = esc_attr( (string) $s );
+			$s = WP_Formatting_Functions::esc_attr( (string) $s );
 		}
 
 		/**

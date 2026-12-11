@@ -79,7 +79,7 @@ class WP_Revision_Functions {
 			return;
 		}
 
-		if ( ! has_action( 'post_updated', 'wp_save_post_revision' ) ) {
+		if ( ! WP_Plugin_Functions::has_action( 'post_updated', 'wp_save_post_revision' ) ) {
 			return;
 		}
 
@@ -93,7 +93,7 @@ class WP_Revision_Functions {
 		}
 
 		// Prevent saving post revisions if revisions should be saved on wp_after_insert_post.
-		if ( doing_action( 'post_updated' ) && has_action( 'wp_after_insert_post', 'wp_save_post_revision_on_insert' ) ) {
+		if ( WP_Plugin_Functions::doing_action( 'post_updated' ) && WP_Plugin_Functions::has_action( 'wp_after_insert_post', 'wp_save_post_revision_on_insert' ) ) {
 			return null;
 		}
 
@@ -147,7 +147,7 @@ class WP_Revision_Functions {
 				$post_has_changed = false;
 
 				foreach ( array_keys( WP_Revision_Functions::_wp_post_revision_fields( $post ) ) as $field ) {
-					if ( normalize_whitespace( maybe_serialize( $post->$field ) ) !== normalize_whitespace( maybe_serialize( $latest_revision->$field ) ) ) {
+					if ( WP_Formatting_Functions::normalize_whitespace( WP_Functions_Functions::maybe_serialize( $post->$field ) ) !== WP_Formatting_Functions::normalize_whitespace( WP_Functions_Functions::maybe_serialize( $latest_revision->$field ) ) ) {
 						$post_has_changed = true;
 						break;
 					}
@@ -250,7 +250,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_is_post_revision() */
 	public static function wp_is_post_revision( $post ) {
-		$post = wp_get_post_revision( $post );
+		$post = WP_Revision_Functions::wp_get_post_revision( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -261,7 +261,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_is_post_autosave() */
 	public static function wp_is_post_autosave( $post ) {
-		$post = wp_get_post_revision( $post );
+		$post = WP_Revision_Functions::wp_get_post_revision( $post );
 
 		if ( ! $post ) {
 			return false;
@@ -291,10 +291,10 @@ class WP_Revision_Functions {
 		}
 
 		$post = WP_Revision_Functions::_wp_post_revision_data( $post, $autosave );
-		$post = wp_slash( $post ); // Since data is from DB.
+		$post = WP_Formatting_Functions::wp_slash( $post ); // Since data is from DB.
 
-		$revision_id = wp_insert_post( $post, true );
-		if ( is_wp_error( $revision_id ) ) {
+		$revision_id = WP_Post_Functions::wp_insert_post( $post, true );
+		if ( WP_Load_Functions::is_wp_error( $revision_id ) ) {
 			return $revision_id;
 		}
 
@@ -330,7 +330,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_restore_post_revision() */
 	public static function wp_restore_post_revision( $revision, $fields = null ) {
-		$revision = wp_get_post_revision( $revision, ARRAY_A );
+		$revision = WP_Revision_Functions::wp_get_post_revision( $revision, ARRAY_A );
 
 		if ( ! $revision ) {
 			return $revision;
@@ -351,11 +351,11 @@ class WP_Revision_Functions {
 
 		$update['ID'] = $revision['post_parent'];
 
-		$update = wp_slash( $update ); // Since data is from DB.
+		$update = WP_Formatting_Functions::wp_slash( $update ); // Since data is from DB.
 
 		$post_id = WP_Post_Functions::wp_update_post( $update );
 
-		if ( ! $post_id || is_wp_error( $post_id ) ) {
+		if ( ! $post_id || WP_Load_Functions::is_wp_error( $post_id ) ) {
 			return $post_id;
 		}
 
@@ -400,7 +400,7 @@ class WP_Revision_Functions {
 			 * We use add_metadata() function vs add_post_meta() here
 			 * to allow for a revision post target OR regular post.
 			 */
-			WP_Meta_Functions::add_metadata( 'post', $target_post_id, $meta_key, wp_slash( $meta_value ) );
+			WP_Meta_Functions::add_metadata( 'post', $target_post_id, $meta_key, WP_Formatting_Functions::wp_slash( $meta_value ) );
 		}
 	}
 
@@ -445,13 +445,13 @@ class WP_Revision_Functions {
 
 	/** @see wp_delete_post_revision() */
 	public static function wp_delete_post_revision( $revision ) {
-		$revision = wp_get_post_revision( $revision );
+		$revision = WP_Revision_Functions::wp_get_post_revision( $revision );
 
 		if ( ! $revision ) {
 			return $revision;
 		}
 
-		$delete = wp_delete_post( $revision->ID );
+		$delete = WP_Post_Functions::wp_delete_post( $revision->ID );
 
 		if ( $delete ) {
 			/**
@@ -481,7 +481,7 @@ class WP_Revision_Functions {
 			'orderby'       => 'date ID',
 			'check_enabled' => true,
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( $args['check_enabled'] && ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
 			return array();
@@ -563,7 +563,7 @@ class WP_Revision_Functions {
 
 		$revisions = WP_Revision_Functions::wp_get_latest_revision_id_and_total_count( $post->ID );
 
-		if ( is_wp_error( $revisions ) || 0 === $revisions['count'] ) {
+		if ( WP_Load_Functions::is_wp_error( $revisions ) || 0 === $revisions['count'] ) {
 			return null;
 		}
 
@@ -636,9 +636,9 @@ class WP_Revision_Functions {
 			$post->post_excerpt = $preview->post_excerpt;
 		}
 
-		add_filter( 'get_the_terms', '_wp_preview_terms_filter', 10, 3 );
-		add_filter( 'get_post_metadata', '_wp_preview_post_thumbnail_filter', 10, 3 );
-		add_filter( 'get_post_metadata', '_wp_preview_meta_filter', 10, 4 );
+		WP_Plugin_Functions::add_filter( 'get_the_terms', '_wp_preview_terms_filter', 10, 3 );
+		WP_Plugin_Functions::add_filter( 'get_post_metadata', '_wp_preview_post_thumbnail_filter', 10, 3 );
+		WP_Plugin_Functions::add_filter( 'get_post_metadata', '_wp_preview_meta_filter', 10, 4 );
 
 		return $post;
 	}
@@ -649,10 +649,10 @@ class WP_Revision_Functions {
 			$id = (int) $_GET['preview_id'];
 
 			if ( false === wp_verify_nonce( $_GET['preview_nonce'], 'post_preview_' . $id ) ) {
-				wp_die( __( 'Sorry, you are not allowed to preview drafts.' ), 403 );
+				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to preview drafts.' ), 403 );
 			}
 
-			add_filter( 'the_preview', '_set_preview' );
+			WP_Plugin_Functions::add_filter( 'the_preview', '_set_preview' );
 		}
 	}
 
@@ -673,7 +673,7 @@ class WP_Revision_Functions {
 		if ( 'standard' === $_REQUEST['post_format'] ) {
 			$terms = array();
 		} else {
-			$term = WP_Taxonomy_Functions::get_term_by( 'slug', 'post-format-' . sanitize_key( $_REQUEST['post_format'] ), 'post_format' );
+			$term = WP_Taxonomy_Functions::get_term_by( 'slug', 'post-format-' . WP_Formatting_Functions::sanitize_key( $_REQUEST['post_format'] ), 'post_format' );
 
 			if ( $term ) {
 				$terms = array( $term ); // Can only have one post format.
@@ -733,7 +733,7 @@ class WP_Revision_Functions {
 
 		if ( ! $result ) {
 			// If we couldn't get a lock, see how old the previous lock is.
-			$locked = get_option( $lock );
+			$locked = WP_Option_Functions::get_option( $lock );
 
 			if ( ! $locked ) {
 				/*
@@ -752,7 +752,7 @@ class WP_Revision_Functions {
 		}
 
 		// If we could get a lock, re-"add" the option to fire all the correct filters.
-		update_option( $lock, $now );
+		WP_Option_Functions::update_option( $lock, $now );
 
 		reset( $revisions );
 		$add_last = true;
@@ -837,7 +837,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_get_post_revision() */
 	public static function wp_get_post_revision( &$post, $output = OBJECT, $filter = 'raw' ) {
-		$revision = get_post( $post, OBJECT, $filter );
+		$revision = WP_Post_Functions::get_post( $post, OBJECT, $filter );
 
 		if ( ! $revision ) {
 			return $revision;

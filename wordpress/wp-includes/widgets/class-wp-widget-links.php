@@ -125,7 +125,7 @@ class WP_Widget_Links extends WP_Widget {
 	public function form( $instance ) {
 
 		// Defaults.
-		$instance  = wp_parse_args(
+		$instance  = WP_Functions_Functions::wp_parse_args(
 			(array) $instance,
 			array(
 				'images'      => true,
@@ -149,7 +149,7 @@ class WP_Widget_Links extends WP_Widget {
 				<option value=""><?php _ex( 'All Links', 'links widget' ); ?></option>
 				<?php foreach ( $link_cats as $link_cat ) : ?>
 					<option value="<?php echo (int) $link_cat->term_id; ?>" <?php WP_General_Template_Functions::selected( $instance['category'], $link_cat->term_id ); ?>>
-						<?php echo esc_html( $link_cat->name ); ?>
+						<?php echo WP_Formatting_Functions::esc_html( $link_cat->name ); ?>
 					</option>
 				<?php endforeach; ?>
 			</select>

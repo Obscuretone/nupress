@@ -47,7 +47,7 @@ class WP_Theme_Templates_Functions {
 		 */
 		$theme = WP_Theme_Functions::get_stylesheet();
 		$terms = WP_Category_Template_Functions::get_the_terms( $post_id, 'wp_theme' );
-		if ( $terms && ! is_wp_error( $terms ) ) {
+		if ( $terms && ! WP_Load_Functions::is_wp_error( $terms ) ) {
 			$theme = $terms[0]->name;
 		}
 
@@ -72,7 +72,7 @@ class WP_Theme_Templates_Functions {
 			$suffix = 2;
 			do {
 				$query_args                  = $check_query_args;
-				$alt_post_name               = wp_truncate_slug( $override_slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
+				$alt_post_name               = WP_Formatting_Functions::wp_truncate_slug( $override_slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
 				$query_args['post_name__in'] = array( $alt_post_name );
 				$query                       = new WP_Query( $query_args );
 				++$suffix;
@@ -88,13 +88,13 @@ class WP_Theme_Templates_Functions {
 		global $_wp_current_template_content;
 
 		// Back-compat for plugins that disable functionality by unhooking this action.
-		if ( ! has_action( 'wp_footer', 'the_block_template_skip_link' ) ) {
+		if ( ! WP_Plugin_Functions::has_action( 'wp_footer', 'the_block_template_skip_link' ) ) {
 			return;
 		}
-		remove_action( 'wp_footer', 'the_block_template_skip_link' );
+		WP_Plugin_Functions::remove_action( 'wp_footer', 'the_block_template_skip_link' );
 
 		// Early exit if not a block theme.
-		if ( ! current_theme_supports( 'block-templates' ) ) {
+		if ( ! WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
 			return;
 		}
 
@@ -103,13 +103,13 @@ class WP_Theme_Templates_Functions {
 			return;
 		}
 
-		wp_enqueue_style( 'wp-block-template-skip-link' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-block-template-skip-link' );
 	}
 
 	/** @see wp_enable_block_templates() */
 	public static function wp_enable_block_templates() {
-		if ( wp_is_block_theme() || WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
-			add_theme_support( 'block-templates' );
+		if ( WP_Theme_Functions::wp_is_block_theme() || WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
+			WP_Theme_Functions::add_theme_support( 'block-templates' );
 		}
 	}
 

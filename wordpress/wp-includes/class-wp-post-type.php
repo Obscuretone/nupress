@@ -514,7 +514,7 @@ final class WP_Post_Type {
 	 * @param array|string $args Array or string of arguments for registering a post type.
 	 */
 	public function set_props( $args ) {
-		$args = wp_parse_args( $args );
+		$args = WP_Functions_Functions::wp_parse_args( $args );
 
 		/**
 		 * Filters the arguments for registering a post type.
@@ -655,11 +655,11 @@ final class WP_Post_Type {
 			if ( true === $args['query_var'] ) {
 				$args['query_var'] = $this->name;
 			} else {
-				$args['query_var'] = sanitize_title_with_dashes( $args['query_var'] );
+				$args['query_var'] = WP_Formatting_Functions::sanitize_title_with_dashes( $args['query_var'] );
 			}
 		}
 
-		if ( false !== $args['rewrite'] && ( is_admin() || get_option( 'permalink_structure' ) ) ) {
+		if ( false !== $args['rewrite'] && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
 			if ( ! is_array( $args['rewrite'] ) ) {
 				$args['rewrite'] = array();
 			}
@@ -695,9 +695,9 @@ final class WP_Post_Type {
 		if ( ! empty( $this->supports ) ) {
 			foreach ( $this->supports as $feature => $args ) {
 				if ( is_array( $args ) ) {
-					add_post_type_support( $this->name, $feature, $args );
+					WP_Post_Functions::add_post_type_support( $this->name, $feature, $args );
 				} else {
-					add_post_type_support( $this->name, $args );
+					WP_Post_Functions::add_post_type_support( $this->name, $args );
 				}
 			}
 			unset( $this->supports );
@@ -710,11 +710,11 @@ final class WP_Post_Type {
 				WP_Post_Functions::post_type_supports( $this->name, 'editor' ) &&
 				! WP_Post_Functions::post_type_supports( $this->name, 'autosave' )
 			) {
-				add_post_type_support( $this->name, 'autosave' );
+				WP_Post_Functions::add_post_type_support( $this->name, 'autosave' );
 			}
 		} elseif ( false !== $this->supports ) {
 			// Add default features.
-			add_post_type_support( $this->name, array( 'title', 'editor', 'autosave' ) );
+			WP_Post_Functions::add_post_type_support( $this->name, array( 'title', 'editor', 'autosave' ) );
 		}
 	}
 
@@ -733,7 +733,7 @@ final class WP_Post_Type {
 			$wp->add_query_var( $this->query_var );
 		}
 
-		if ( false !== $this->rewrite && ( is_admin() || get_option( 'permalink_structure' ) ) ) {
+		if ( false !== $this->rewrite && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
 			if ( $this->hierarchical ) {
 				WP_Rewrite_Functions::add_rewrite_tag( "%$this->name%", '(.+?)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&pagename=" );
 			} else {
@@ -761,7 +761,7 @@ final class WP_Post_Type {
 
 			$permastruct_args         = $this->rewrite;
 			$permastruct_args['feed'] = $permastruct_args['feeds'];
-			add_permastruct( $this->name, "{$this->rewrite['slug']}/%$this->name%", $permastruct_args );
+			WP_Rewrite_Functions::add_permastruct( $this->name, "{$this->rewrite['slug']}/%$this->name%", $permastruct_args );
 		}
 	}
 
@@ -772,7 +772,7 @@ final class WP_Post_Type {
 	 */
 	public function register_meta_boxes() {
 		if ( $this->register_meta_box_cb ) {
-			add_action( 'add_meta_boxes_' . $this->name, $this->register_meta_box_cb, 10, 1 );
+			WP_Plugin_Functions::add_action( 'add_meta_boxes_' . $this->name, $this->register_meta_box_cb, 10, 1 );
 		}
 	}
 
@@ -782,7 +782,7 @@ final class WP_Post_Type {
 	 * @since 4.6.0
 	 */
 	public function add_hooks() {
-		add_action( 'future_' . $this->name, '_future_post_hook', 5, 2 );
+		WP_Plugin_Functions::add_action( 'future_' . $this->name, '_future_post_hook', 5, 2 );
 	}
 
 	/**
@@ -846,7 +846,7 @@ final class WP_Post_Type {
 	 */
 	public function unregister_meta_boxes() {
 		if ( $this->register_meta_box_cb ) {
-			remove_action( 'add_meta_boxes_' . $this->name, $this->register_meta_box_cb, 10 );
+			WP_Plugin_Functions::remove_action( 'add_meta_boxes_' . $this->name, $this->register_meta_box_cb, 10 );
 		}
 	}
 
@@ -867,7 +867,7 @@ final class WP_Post_Type {
 	 * @since 4.6.0
 	 */
 	public function remove_hooks() {
-		remove_action( 'future_' . $this->name, '_future_post_hook', 5 );
+		WP_Plugin_Functions::remove_action( 'future_' . $this->name, '_future_post_hook', 5 );
 	}
 
 	/**

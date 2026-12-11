@@ -10,7 +10,7 @@ class WP_Post_Functions {
 	public static function create_initial_post_types() {
 		WP_Post_Type::reset_default_labels();
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'post',
 			array(
 				'labels'                => array(
@@ -47,7 +47,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'page',
 			array(
 				'labels'                => array(
@@ -83,7 +83,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'attachment',
 			array(
 				'labels'                => array(
@@ -92,7 +92,7 @@ class WP_Post_Functions {
 					'add_new'        => __( 'Add Media File' ),
 					'add_new_item'   => __( 'Add Media File' ),
 					'edit_item'      => __( 'Edit Media' ),
-					'view_item'      => ( '1' === get_option( 'wp_attachment_pages_enabled' ) ) ? __( 'View Attachment Page' ) : __( 'View Media File' ),
+					'view_item'      => ( '1' === WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ) ) ? __( 'View Attachment Page' ) : __( 'View Media File' ),
 					'attributes'     => __( 'Attachment Attributes' ),
 				),
 				'public'                => true,
@@ -117,10 +117,10 @@ class WP_Post_Functions {
 				'rest_controller_class' => 'WP_REST_Attachments_Controller',
 			)
 		);
-		add_post_type_support( 'attachment:audio', 'thumbnail' );
-		add_post_type_support( 'attachment:video', 'thumbnail' );
+		WP_Post_Functions::add_post_type_support( 'attachment:audio', 'thumbnail' );
+		WP_Post_Functions::add_post_type_support( 'attachment:video', 'thumbnail' );
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'revision',
 			array(
 				'labels'           => array(
@@ -141,7 +141,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'nav_menu_item',
 			array(
 				'labels'                => array(
@@ -180,7 +180,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'custom_css',
 			array(
 				'labels'           => array(
@@ -212,7 +212,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'customize_changeset',
 			array(
 				'labels'           => array(
@@ -258,7 +258,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'oembed_cache',
 			array(
 				'labels'           => array(
@@ -276,7 +276,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'user_request',
 			array(
 				'labels'           => array(
@@ -294,7 +294,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'wp_block',
 			array(
 				'labels'                => array(
@@ -355,14 +355,14 @@ class WP_Post_Functions {
 			)
 		);
 
-		$template_edit_link = 'site-editor.php?' . build_query(
+		$template_edit_link = 'site-editor.php?' . WP_Functions_Functions::build_query(
 			array(
 				'p'      => '/%s/%s',
 				'canvas' => 'edit',
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'wp_template',
 			array(
 				'labels'                          => array(
@@ -427,7 +427,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'wp_template_part',
 			array(
 				'labels'                          => array(
@@ -491,7 +491,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'wp_global_styles',
 			array(
 				'label'                           => _x( 'Global Styles', 'post type general name' ),
@@ -526,14 +526,14 @@ class WP_Post_Functions {
 		// Disable autosave endpoints for global styles.
 		WP_Post_Functions::remove_post_type_support( 'wp_global_styles', 'autosave' );
 
-		$navigation_post_edit_link = 'site-editor.php?' . build_query(
+		$navigation_post_edit_link = 'site-editor.php?' . WP_Functions_Functions::build_query(
 			array(
 				'p'      => '/wp_navigation/%s',
 				'canvas' => 'edit',
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'wp_navigation',
 			array(
 				'labels'                => array(
@@ -591,7 +591,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'wp_font_family',
 			array(
 				'labels'                => array(
@@ -623,7 +623,7 @@ class WP_Post_Functions {
 			)
 		);
 
-		register_post_type(
+		WP_Post_Functions::register_post_type(
 			'wp_font_face',
 			array(
 				'labels'                => array(
@@ -829,7 +829,7 @@ class WP_Post_Functions {
 
 		// If the file is relative, prepend upload dir.
 		if ( $file && ! str_starts_with( $file, '/' ) && ! preg_match( '|^.:\\\|', $file ) ) {
-			$uploads = wp_get_upload_dir();
+			$uploads = WP_Functions_Functions::wp_get_upload_dir();
 			if ( false === $uploads['error'] ) {
 				$file = $uploads['basedir'] . "/$file";
 			}
@@ -878,7 +878,7 @@ class WP_Post_Functions {
 	public static function _wp_relative_upload_path( $path ) {
 		$new_path = $path;
 
-		$uploads = wp_get_upload_dir();
+		$uploads = WP_Functions_Functions::wp_get_upload_dir();
 		if ( str_starts_with( $new_path, $uploads['basedir'] ) ) {
 				$new_path = str_replace( $uploads['basedir'], '', $new_path );
 				$new_path = ltrim( $new_path, '/' );
@@ -917,7 +917,7 @@ class WP_Post_Functions {
 			'post_parent' => 0,
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$children = WP_Post_Functions::get_posts( $parsed_args );
 
@@ -929,7 +929,7 @@ class WP_Post_Functions {
 			return $children;
 		}
 
-		update_post_cache( $children );
+		WP_Post_Functions::update_post_cache( $children );
 
 		foreach ( $children as $key => $child ) {
 			$kids[ $child->ID ] = $children[ $key ];
@@ -1197,10 +1197,10 @@ class WP_Post_Functions {
 			'show_in_admin_all_list'    => null,
 			'date_floating'             => null,
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		$args     = (object) $args;
 
-		$post_status = sanitize_key( $post_status );
+		$post_status = WP_Formatting_Functions::sanitize_key( $post_status );
 		$args->name  = $post_status;
 
 		// Set various defaults.
@@ -1249,7 +1249,7 @@ class WP_Post_Functions {
 
 		$field = ( 'names' === $output ) ? 'name' : false;
 
-		return wp_filter_object_list( $wp_post_statuses, $args, $operator, $field );
+		return WP_Functions_Functions::wp_filter_object_list( $wp_post_statuses, $args, $operator, $field );
 	}
 
 	/** @see is_post_type_hierarchical() */
@@ -1294,7 +1294,7 @@ class WP_Post_Functions {
 
 		$field = ( 'names' === $output ) ? 'name' : false;
 
-		return wp_filter_object_list( $wp_post_types, $args, $operator, $field );
+		return WP_Functions_Functions::wp_filter_object_list( $wp_post_types, $args, $operator, $field );
 	}
 
 	/** @see unregister_post_type() */
@@ -1329,7 +1329,7 @@ class WP_Post_Functions {
 		$post_type_meta_caps = array();
 		foreach ( $wp_post_types as $registered_post_type ) {
 			if ( $registered_post_type->map_meta_cap ) {
-				_post_type_meta_capabilities( get_object_vars( $registered_post_type->cap ) );
+				WP_Post_Functions::_post_type_meta_capabilities( get_object_vars( $registered_post_type->cap ) );
 			}
 		}
 
@@ -1389,7 +1389,7 @@ class WP_Post_Functions {
 
 		// Remember meta capabilities for future reference.
 		if ( $args->map_meta_cap ) {
-			_post_type_meta_capabilities( $capabilities );
+			WP_Post_Functions::_post_type_meta_capabilities( $capabilities );
 		}
 
 		return (object) $capabilities;
@@ -1485,7 +1485,7 @@ class WP_Post_Functions {
 			if ( ! $ptype_obj->show_in_menu || true === $ptype_obj->show_in_menu ) {
 				continue;
 			}
-			add_submenu_page( $ptype_obj->show_in_menu, $ptype_obj->labels->name, $ptype_obj->labels->all_items, $ptype_obj->cap->edit_posts, "edit.php?post_type=$ptype" );
+			WP_Admin_Plugin_Functions::add_submenu_page( $ptype_obj->show_in_menu, $ptype_obj->labels->name, $ptype_obj->labels->all_items, $ptype_obj->cap->edit_posts, "edit.php?post_type=$ptype" );
 		}
 	}
 
@@ -1515,7 +1515,7 @@ class WP_Post_Functions {
 
 		$features = array_fill_keys( (array) $feature, true );
 
-		return array_keys( wp_filter_object_list( $_wp_post_type_features, $features, $operator ) );
+		return array_keys( WP_Functions_Functions::wp_filter_object_list( $_wp_post_type_features, $features, $operator ) );
 	}
 
 	/** @see set_post_type() */
@@ -1660,7 +1660,7 @@ class WP_Post_Functions {
 			'suppress_filters' => true,
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		if ( empty( $parsed_args['post_status'] ) ) {
 			$parsed_args['post_status'] = ( 'attachment' === $parsed_args['post_type'] ) ? 'inherit' : 'publish';
 		}
@@ -1671,11 +1671,11 @@ class WP_Post_Functions {
 			$parsed_args['cat'] = $parsed_args['category'];
 		}
 		if ( ! empty( $parsed_args['include'] ) ) {
-			$incposts                      = wp_parse_id_list( $parsed_args['include'] );
+			$incposts                      = WP_Functions_Functions::wp_parse_id_list( $parsed_args['include'] );
 			$parsed_args['posts_per_page'] = count( $incposts );  // Only the number of posts included.
 			$parsed_args['post__in']       = $incposts;
 		} elseif ( ! empty( $parsed_args['exclude'] ) ) {
-			$parsed_args['post__not_in'] = wp_parse_id_list( $parsed_args['exclude'] );
+			$parsed_args['post__not_in'] = WP_Functions_Functions::wp_parse_id_list( $parsed_args['exclude'] );
 		}
 
 		$parsed_args['ignore_sticky_posts'] = true;
@@ -1732,7 +1732,7 @@ class WP_Post_Functions {
 	public static function register_post_meta( $post_type, $meta_key, array $args ) {
 		$args['object_subtype'] = $post_type;
 
-		return register_meta( 'post', $meta_key, $args );
+		return WP_Meta_Functions::register_meta( 'post', $meta_key, $args );
 	}
 
 	/** @see unregister_post_meta() */
@@ -1742,10 +1742,10 @@ class WP_Post_Functions {
 
 	/** @see get_post_custom() */
 	public static function get_post_custom( $post_id = 0 ) {
-		$post_id = absint( $post_id );
+		$post_id = WP_Load_Functions::absint( $post_id );
 
 		if ( ! $post_id ) {
-			$post_id = get_the_ID();
+			$post_id = WP_Post_Template_Functions::get_the_ID();
 			if ( false === $post_id ) {
 				return false;
 			}
@@ -1782,13 +1782,13 @@ class WP_Post_Functions {
 
 	/** @see is_sticky() */
 	public static function is_sticky( $post_id = 0 ) {
-		$post_id = absint( $post_id );
+		$post_id = WP_Load_Functions::absint( $post_id );
 
 		if ( ! $post_id ) {
-			$post_id = get_the_ID();
+			$post_id = WP_Post_Template_Functions::get_the_ID();
 		}
 
-		$stickies = get_option( 'sticky_posts' );
+		$stickies = WP_Option_Functions::get_option( 'sticky_posts' );
 
 		if ( is_array( $stickies ) ) {
 			$stickies  = array_map( 'intval', $stickies );
@@ -1954,12 +1954,12 @@ class WP_Post_Functions {
 
 			if ( in_array( $field, $format_to_edit, true ) ) {
 				if ( 'post_content' === $field ) {
-					$value = format_to_edit( $value, WP_General_Template_Functions::user_can_richedit() );
+					$value = WP_Formatting_Functions::format_to_edit( $value, WP_General_Template_Functions::user_can_richedit() );
 				} else {
-					$value = format_to_edit( $value );
+					$value = WP_Formatting_Functions::format_to_edit( $value );
 				}
 			} else {
-				$value = esc_attr( $value );
+				$value = WP_Formatting_Functions::esc_attr( $value );
 			}
 		} elseif ( 'db' === $context ) {
 			if ( $prefixed ) {
@@ -2140,9 +2140,9 @@ class WP_Post_Functions {
 			}
 
 			if ( 'attribute' === $context ) {
-				$value = esc_attr( $value );
+				$value = WP_Formatting_Functions::esc_attr( $value );
 			} elseif ( 'js' === $context ) {
-				$value = esc_js( $value );
+				$value = WP_Formatting_Functions::esc_js( $value );
 			}
 		}
 
@@ -2156,7 +2156,7 @@ class WP_Post_Functions {
 	/** @see stick_post() */
 	public static function stick_post( $post_id ) {
 		$post_id  = (int) $post_id;
-		$stickies = get_option( 'sticky_posts' );
+		$stickies = WP_Option_Functions::get_option( 'sticky_posts' );
 		$updated  = false;
 
 		if ( ! is_array( $stickies ) ) {
@@ -2167,7 +2167,7 @@ class WP_Post_Functions {
 
 		if ( ! in_array( $post_id, $stickies, true ) ) {
 			$stickies[] = $post_id;
-			$updated    = update_option( 'sticky_posts', array_values( $stickies ) );
+			$updated    = WP_Option_Functions::update_option( 'sticky_posts', array_values( $stickies ) );
 		}
 
 		if ( $updated ) {
@@ -2185,7 +2185,7 @@ class WP_Post_Functions {
 	/** @see unstick_post() */
 	public static function unstick_post( $post_id ) {
 		$post_id  = (int) $post_id;
-		$stickies = get_option( 'sticky_posts' );
+		$stickies = WP_Option_Functions::get_option( 'sticky_posts' );
 
 		if ( ! is_array( $stickies ) ) {
 			return;
@@ -2204,7 +2204,7 @@ class WP_Post_Functions {
 
 		array_splice( $stickies, $offset, 1 );
 
-		$updated = update_option( 'sticky_posts', $stickies );
+		$updated = WP_Option_Functions::update_option( 'sticky_posts', $stickies );
 
 		if ( $updated ) {
 			/**
@@ -2225,7 +2225,7 @@ class WP_Post_Functions {
 		if ( 'readable' === $perm && is_user_logged_in() ) {
 			$post_type_object = WP_Post_Functions::get_post_type_object( $type );
 
-			if ( $post_type_object && ! current_user_can( $post_type_object->cap->read_private_posts ) ) {
+			if ( $post_type_object && ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->read_private_posts ) ) {
 				$cache_key .= '_' . $perm . '_' . WP_User_Functions::get_current_user_id();
 			}
 		}
@@ -2296,7 +2296,7 @@ class WP_Post_Functions {
 		if (
 			'readable' === $perm &&
 			is_user_logged_in() &&
-			! current_user_can( WP_Post_Functions::get_post_type_object( $type )->cap->read_private_posts )
+			! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( $type )->cap->read_private_posts )
 		) {
 			// Optimized query uses subqueries which can leverage DB indexes for better performance. See #61097.
 			$query = "
@@ -2486,8 +2486,8 @@ class WP_Post_Functions {
 			),
 		);
 
-		$ext_types  = wp_get_ext_types();
-		$mime_types = wp_get_mime_types();
+		$ext_types  = WP_Functions_Functions::wp_get_ext_types();
+		$mime_types = WP_Functions_Functions::wp_get_mime_types();
 
 		foreach ( $post_mime_types as $group => $labels ) {
 			if ( in_array( $group, array( 'image', 'audio', 'video' ), true ) ) {
@@ -2640,12 +2640,12 @@ class WP_Post_Functions {
 			 * If the page is defined in option page_on_front or post_for_posts,
 			 * adjust the corresponding options.
 			 */
-			if ( (int) get_option( 'page_on_front' ) === $post->ID ) {
-				update_option( 'show_on_front', 'posts' );
-				update_option( 'page_on_front', 0 );
+			if ( (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID ) {
+				WP_Option_Functions::update_option( 'show_on_front', 'posts' );
+				WP_Option_Functions::update_option( 'page_on_front', 0 );
 			}
-			if ( (int) get_option( 'page_for_posts' ) === $post->ID ) {
-				update_option( 'page_for_posts', 0 );
+			if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID ) {
+				WP_Option_Functions::update_option( 'page_for_posts', 0 );
 			}
 		}
 
@@ -2655,7 +2655,7 @@ class WP_Post_Functions {
 	/** @see wp_trash_post() */
 	public static function wp_trash_post( $post_id = 0 ) {
 		if ( ! EMPTY_TRASH_DAYS ) {
-			return wp_delete_post( $post_id, true );
+			return WP_Post_Functions::wp_delete_post( $post_id, true );
 		}
 
 		$post = WP_Post_Functions::get_post( $post_id );
@@ -2933,7 +2933,7 @@ class WP_Post_Functions {
 		$post_id = (int) $post_id;
 
 		$defaults = array( 'fields' => 'ids' );
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$cats = WP_Taxonomy_Functions::wp_get_object_terms( $post_id, 'category', $args );
 		return $cats;
@@ -2949,7 +2949,7 @@ class WP_Post_Functions {
 		$post_id = (int) $post_id;
 
 		$defaults = array( 'fields' => 'all' );
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$tags = WP_Taxonomy_Functions::wp_get_object_terms( $post_id, $taxonomy, $args );
 
@@ -2961,7 +2961,7 @@ class WP_Post_Functions {
 		if ( is_object( $postarr ) ) {
 			// Non-escaped post was passed.
 			$postarr = get_object_vars( $postarr );
-			$postarr = wp_slash( $postarr );
+			$postarr = WP_Formatting_Functions::wp_slash( $postarr );
 		}
 
 		// First, get all of the original fields.
@@ -2975,7 +2975,7 @@ class WP_Post_Functions {
 		}
 
 		// Escape data pulled from DB.
-		$post = wp_slash( $post );
+		$post = WP_Formatting_Functions::wp_slash( $post );
 
 		// Passed post category list overwrites existing category list if not empty.
 		if ( isset( $postarr['post_category'] ) && is_array( $postarr['post_category'] )
@@ -3000,7 +3000,7 @@ class WP_Post_Functions {
 		$postarr                  = array_merge( $post, $postarr );
 		$postarr['post_category'] = $post_cats;
 		if ( $clear_date ) {
-			$postarr['post_date']     = current_time( 'mysql' );
+			$postarr['post_date']     = WP_Functions_Functions::current_time( 'mysql' );
 			$postarr['post_date_gmt'] = '';
 		}
 
@@ -3013,8 +3013,8 @@ class WP_Post_Functions {
 			$tags      = WP_Category_Template_Functions::get_the_terms( $postarr['ID'], 'post_tag' );
 			$tag_names = array();
 
-			if ( $tags && ! is_wp_error( $tags ) ) {
-				$tag_names = wp_list_pluck( $tags, 'name' );
+			if ( $tags && ! WP_Load_Functions::is_wp_error( $tags ) ) {
+				$tag_names = WP_Functions_Functions::wp_list_pluck( $tags, 'name' );
 			}
 
 			if ( $postarr['tags_input'] === $tag_names ) {
@@ -3022,7 +3022,7 @@ class WP_Post_Functions {
 			}
 		}
 
-		return wp_insert_post( $postarr, $wp_error, $fire_after_hooks );
+		return WP_Post_Functions::wp_insert_post( $postarr, $wp_error, $fire_after_hooks );
 	}
 
 	/** @see wp_publish_post() */
@@ -3057,9 +3057,9 @@ class WP_Post_Functions {
 			}
 
 			if ( 'category' === $taxonomy ) {
-				$default_term_id = (int) get_option( 'default_category', 0 );
+				$default_term_id = (int) WP_Option_Functions::get_option( 'default_category', 0 );
 			} else {
-				$default_term_id = (int) get_option( 'default_term_' . $taxonomy, 0 );
+				$default_term_id = (int) WP_Option_Functions::get_option( 'default_term_' . $taxonomy, 0 );
 			}
 
 			if ( ! $default_term_id ) {
@@ -3110,7 +3110,7 @@ class WP_Post_Functions {
 
 		// Uh oh, someone jumped the gun!
 		if ( $time > time() ) {
-			wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) ); // Clear anything else in the system.
+			WP_Cron_Functions::wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) ); // Clear anything else in the system.
 			WP_Cron_Functions::wp_schedule_single_event( $time, 'publish_future_post', array( $post->ID ) );
 			return;
 		}
@@ -3124,9 +3124,9 @@ class WP_Post_Functions {
 		// If the date is empty, set the date to now.
 		if ( empty( $post_date ) || '0000-00-00 00:00:00' === $post_date ) {
 			if ( empty( $post_date_gmt ) || '0000-00-00 00:00:00' === $post_date_gmt ) {
-				$post_date = current_time( 'mysql' );
+				$post_date = WP_Functions_Functions::current_time( 'mysql' );
 			} else {
-				$post_date = get_date_from_gmt( $post_date_gmt );
+				$post_date = WP_Formatting_Functions::get_date_from_gmt( $post_date_gmt );
 			}
 		}
 
@@ -3137,7 +3137,7 @@ class WP_Post_Functions {
 			return false;
 		}
 
-		$valid_date = wp_checkdate( $matches[2], $matches[3], $matches[1], $post_date );
+		$valid_date = WP_Functions_Functions::wp_checkdate( $matches[2], $matches[3], $matches[1], $post_date );
 
 		if ( ! $valid_date ) {
 			return false;
@@ -3203,7 +3203,7 @@ class WP_Post_Functions {
 			) {
 				$suffix = 2;
 				do {
-					$alt_post_name   = wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
+					$alt_post_name   = WP_Formatting_Functions::wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
 					$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $alt_post_name, $post_id ) );
 					++$suffix;
 				} while ( $post_name_check );
@@ -3240,7 +3240,7 @@ class WP_Post_Functions {
 			) {
 				$suffix = 2;
 				do {
-					$alt_post_name   = wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
+					$alt_post_name   = WP_Formatting_Functions::wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
 					$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $alt_post_name, $post_type, $post_id, $post_parent ) );
 					++$suffix;
 				} while ( $post_name_check );
@@ -3259,7 +3259,7 @@ class WP_Post_Functions {
 				$slug_num = (int) $slug;
 
 				if ( $slug_num ) {
-					$permastructs   = array_values( array_filter( explode( '/', get_option( 'permalink_structure' ) ) ) );
+					$permastructs   = array_values( array_filter( explode( '/', WP_Option_Functions::get_option( 'permalink_structure' ) ) ) );
 					$postname_index = array_search( '%postname%', $permastructs, true );
 
 					/*
@@ -3296,7 +3296,7 @@ class WP_Post_Functions {
 			) {
 				$suffix = 2;
 				do {
-					$alt_post_name   = wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
+					$alt_post_name   = WP_Formatting_Functions::wp_truncate_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
 					$post_name_check = $wpdb->get_var( $wpdb->prepare( $check_sql, $alt_post_name, $post_type, $post_id ) );
 					++$suffix;
 				} while ( $post_name_check );
@@ -3386,7 +3386,7 @@ class WP_Post_Functions {
 				&& WP_Taxonomy_Functions::is_object_in_taxonomy( $post_type, 'category' )
 				&& 'auto-draft' !== $post_status
 			) {
-				$post_categories = array( get_option( 'default_category' ) );
+				$post_categories = array( WP_Option_Functions::get_option( 'default_category' ) );
 				$append          = false;
 			} else {
 				$post_categories = array();
@@ -3594,7 +3594,7 @@ class WP_Post_Functions {
 			return false;
 		}
 
-		$to_ping = sanitize_trackback_urls( $post->to_ping );
+		$to_ping = WP_Formatting_Functions::sanitize_trackback_urls( $post->to_ping );
 		$to_ping = preg_split( '/\s/', $to_ping, -1, PREG_SPLIT_NO_EMPTY );
 
 		/**
@@ -3627,7 +3627,7 @@ class WP_Post_Functions {
 			$trackback_urls = explode( ',', $tb_list );
 			foreach ( (array) $trackback_urls as $tb_url ) {
 				$tb_url = trim( $tb_url );
-				WP_Comment_Functions::trackback( $tb_url, wp_unslash( $postdata['post_title'] ), $excerpt, $post_id );
+				WP_Comment_Functions::trackback( $tb_url, WP_Formatting_Functions::wp_unslash( $postdata['post_title'] ), $excerpt, $post_id );
 			}
 		}
 	}
@@ -3654,7 +3654,7 @@ class WP_Post_Functions {
 	public static function get_page_by_path( $page_path, $output = OBJECT, $post_type = 'page' ) {
 		global $wpdb;
 
-		$last_changed = wp_cache_get_last_changed( 'posts' );
+		$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'posts' );
 
 		$hash      = md5( $page_path . serialize( $post_type ) );
 		$cache_key = "get_page_by_path:$hash";
@@ -3673,7 +3673,7 @@ class WP_Post_Functions {
 		$page_path     = str_replace( '%20', ' ', $page_path );
 		$parts         = explode( '/', trim( $page_path, '/' ) );
 		$parts         = array_map( 'sanitize_title_for_query', $parts );
-		$escaped_parts = esc_sql( $parts );
+		$escaped_parts = WP_Formatting_Functions::esc_sql( $parts );
 
 		$in_string = "'" . implode( "','", $escaped_parts ) . "'";
 
@@ -3683,7 +3683,7 @@ class WP_Post_Functions {
 			$post_types = array( $post_type, 'attachment' );
 		}
 
-		$post_types          = esc_sql( $post_types );
+		$post_types          = WP_Formatting_Functions::esc_sql( $post_types );
 		$post_type_in_string = "'" . implode( "','", $post_types ) . "'";
 		$sql                 = "
 		SELECT ID, post_name, post_parent, post_type
@@ -3837,7 +3837,7 @@ class WP_Post_Functions {
 			'post_parent' => 0,
 		);
 
-		$data = wp_parse_args( $args, $defaults );
+		$data = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( ! empty( $parent_post_id ) ) {
 			$data['post_parent'] = $parent_post_id;
@@ -3845,7 +3845,7 @@ class WP_Post_Functions {
 
 		$data['post_type'] = 'attachment';
 
-		return wp_insert_post( $data, $wp_error, $fire_after_hooks );
+		return WP_Post_Functions::wp_insert_post( $data, $wp_error, $fire_after_hooks );
 	}
 
 	/** @see wp_delete_attachment() */
@@ -3889,8 +3889,8 @@ class WP_Post_Functions {
 		$backup_sizes = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_backup_sizes', true );
 		$file         = WP_Post_Functions::get_attached_file( $post_id );
 
-		if ( is_multisite() && is_string( $file ) && ! empty( $file ) ) {
-			clean_dirsize_cache( $file );
+		if ( WP_Load_Functions::is_multisite() && is_string( $file ) && ! empty( $file ) ) {
+			WP_Functions_Functions::clean_dirsize_cache( $file );
 		}
 
 		/**
@@ -3944,19 +3944,19 @@ class WP_Post_Functions {
 	public static function wp_delete_attachment_files( $post_id, $meta, $backup_sizes, $file ) {
 		global $wpdb;
 
-		$uploadpath = wp_get_upload_dir();
+		$uploadpath = WP_Functions_Functions::wp_get_upload_dir();
 		$deleted    = true;
 
 		if ( ! empty( $meta['thumb'] ) ) {
 			// Don't delete the thumb if another attachment uses it.
 			if ( ! $wpdb->get_row( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE meta_key = '_wp_attachment_metadata' AND meta_value LIKE %s AND post_id <> %d", '%' . $wpdb->esc_like( $meta['thumb'] ) . '%', $post_id ) ) ) {
-				$thumbfile = str_replace( wp_basename( $file ), $meta['thumb'], $file );
+				$thumbfile = str_replace( WP_Formatting_Functions::wp_basename( $file ), $meta['thumb'], $file );
 
 				if ( ! empty( $thumbfile ) ) {
-					$thumbfile = path_join( $uploadpath['basedir'], $thumbfile );
-					$thumbdir  = path_join( $uploadpath['basedir'], dirname( $file ) );
+					$thumbfile = WP_Functions_Functions::path_join( $uploadpath['basedir'], $thumbfile );
+					$thumbdir  = WP_Functions_Functions::path_join( $uploadpath['basedir'], dirname( $file ) );
 
-					if ( ! wp_delete_file_from_directory( $thumbfile, $thumbdir ) ) {
+					if ( ! WP_Functions_Functions::wp_delete_file_from_directory( $thumbfile, $thumbdir ) ) {
 						$deleted = false;
 					}
 				}
@@ -3965,15 +3965,15 @@ class WP_Post_Functions {
 
 		// Remove intermediate and backup images if there are any.
 		if ( isset( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
-			$intermediate_dir = path_join( $uploadpath['basedir'], dirname( $file ) );
+			$intermediate_dir = WP_Functions_Functions::path_join( $uploadpath['basedir'], dirname( $file ) );
 
 			foreach ( $meta['sizes'] as $size => $sizeinfo ) {
-				$intermediate_file = str_replace( wp_basename( $file ), $sizeinfo['file'], $file );
+				$intermediate_file = str_replace( WP_Formatting_Functions::wp_basename( $file ), $sizeinfo['file'], $file );
 
 				if ( ! empty( $intermediate_file ) ) {
-					$intermediate_file = path_join( $uploadpath['basedir'], $intermediate_file );
+					$intermediate_file = WP_Functions_Functions::path_join( $uploadpath['basedir'], $intermediate_file );
 
-					if ( ! wp_delete_file_from_directory( $intermediate_file, $intermediate_dir ) ) {
+					if ( ! WP_Functions_Functions::wp_delete_file_from_directory( $intermediate_file, $intermediate_dir ) ) {
 						$deleted = false;
 					}
 				}
@@ -3982,15 +3982,15 @@ class WP_Post_Functions {
 
 		if ( ! empty( $meta['original_image'] ) ) {
 			if ( empty( $intermediate_dir ) ) {
-				$intermediate_dir = path_join( $uploadpath['basedir'], dirname( $file ) );
+				$intermediate_dir = WP_Functions_Functions::path_join( $uploadpath['basedir'], dirname( $file ) );
 			}
 
-			$original_image = str_replace( wp_basename( $file ), $meta['original_image'], $file );
+			$original_image = str_replace( WP_Formatting_Functions::wp_basename( $file ), $meta['original_image'], $file );
 
 			if ( ! empty( $original_image ) ) {
-				$original_image = path_join( $uploadpath['basedir'], $original_image );
+				$original_image = WP_Functions_Functions::path_join( $uploadpath['basedir'], $original_image );
 
-				if ( ! wp_delete_file_from_directory( $original_image, $intermediate_dir ) ) {
+				if ( ! WP_Functions_Functions::wp_delete_file_from_directory( $original_image, $intermediate_dir ) ) {
 					$deleted = false;
 				}
 			}
@@ -4005,15 +4005,15 @@ class WP_Post_Functions {
 		 */
 		if ( ! empty( $meta['source_image'] ) && is_string( $meta['source_image'] ) ) {
 			if ( empty( $intermediate_dir ) ) {
-				$intermediate_dir = path_join( $uploadpath['basedir'], dirname( $file ) );
+				$intermediate_dir = WP_Functions_Functions::path_join( $uploadpath['basedir'], dirname( $file ) );
 			}
 
-			$source_image = str_replace( wp_basename( $file ), $meta['source_image'], $file );
+			$source_image = str_replace( WP_Formatting_Functions::wp_basename( $file ), $meta['source_image'], $file );
 
 			if ( ! empty( $source_image ) ) {
-				$source_image = path_join( $uploadpath['basedir'], $source_image );
+				$source_image = WP_Functions_Functions::path_join( $uploadpath['basedir'], $source_image );
 
-				if ( ! wp_delete_file_from_directory( $source_image, $intermediate_dir ) ) {
+				if ( ! WP_Functions_Functions::wp_delete_file_from_directory( $source_image, $intermediate_dir ) ) {
 					$deleted = false;
 				}
 			}
@@ -4032,37 +4032,37 @@ class WP_Post_Functions {
 			}
 
 			if ( empty( $intermediate_dir ) ) {
-				$intermediate_dir = path_join( $uploadpath['basedir'], dirname( $file ) );
+				$intermediate_dir = WP_Functions_Functions::path_join( $uploadpath['basedir'], dirname( $file ) );
 			}
 
-			$companion_file = str_replace( wp_basename( $file ), $meta[ $companion_key ], $file );
+			$companion_file = str_replace( WP_Formatting_Functions::wp_basename( $file ), $meta[ $companion_key ], $file );
 
 			if ( ! empty( $companion_file ) ) {
-				$companion_file = path_join( $uploadpath['basedir'], $companion_file );
+				$companion_file = WP_Functions_Functions::path_join( $uploadpath['basedir'], $companion_file );
 
-				if ( ! wp_delete_file_from_directory( $companion_file, $intermediate_dir ) ) {
+				if ( ! WP_Functions_Functions::wp_delete_file_from_directory( $companion_file, $intermediate_dir ) ) {
 					$deleted = false;
 				}
 			}
 		}
 
 		if ( is_array( $backup_sizes ) ) {
-			$del_dir = path_join( $uploadpath['basedir'], dirname( $meta['file'] ) );
+			$del_dir = WP_Functions_Functions::path_join( $uploadpath['basedir'], dirname( $meta['file'] ) );
 
 			foreach ( $backup_sizes as $size ) {
-				$del_file = path_join( dirname( $meta['file'] ), $size['file'] );
+				$del_file = WP_Functions_Functions::path_join( dirname( $meta['file'] ), $size['file'] );
 
 				if ( ! empty( $del_file ) ) {
-					$del_file = path_join( $uploadpath['basedir'], $del_file );
+					$del_file = WP_Functions_Functions::path_join( $uploadpath['basedir'], $del_file );
 
-					if ( ! wp_delete_file_from_directory( $del_file, $del_dir ) ) {
+					if ( ! WP_Functions_Functions::wp_delete_file_from_directory( $del_file, $del_dir ) ) {
 						$deleted = false;
 					}
 				}
 			}
 		}
 
-		if ( ! wp_delete_file_from_directory( $file, $uploadpath['basedir'] ) ) {
+		if ( ! WP_Functions_Functions::wp_delete_file_from_directory( $file, $uploadpath['basedir'] ) ) {
 			$deleted = false;
 		}
 
@@ -4161,7 +4161,7 @@ class WP_Post_Functions {
 		$file = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attached_file', true );
 		if ( $file ) {
 			// Get upload directory.
-			$uploads = wp_get_upload_dir();
+			$uploads = WP_Functions_Functions::wp_get_upload_dir();
 			if ( $uploads && false === $uploads['error'] ) {
 				// Check that the upload base exists in the file location.
 				if ( str_starts_with( $file, $uploads['basedir'] ) ) {
@@ -4169,7 +4169,7 @@ class WP_Post_Functions {
 					$url = str_replace( $uploads['basedir'], $uploads['baseurl'], $file );
 				} elseif ( str_contains( $file, 'wp-content/uploads' ) ) {
 					// Get the directory name relative to the basedir (back compat for pre-2.7 uploads).
-					$url = trailingslashit( $uploads['baseurl'] . '/' . _wp_get_attachment_relative_path( $file ) ) . wp_basename( $file );
+					$url = WP_Formatting_Functions::trailingslashit( $uploads['baseurl'] . '/' . WP_Media_Functions::_wp_get_attachment_relative_path( $file ) ) . WP_Formatting_Functions::wp_basename( $file );
 				} else {
 					// It's a newly-uploaded file, therefore $file is relative to the basedir.
 					$url = $uploads['baseurl'] . "/$file";
@@ -4186,7 +4186,7 @@ class WP_Post_Functions {
 		}
 
 		// On SSL front end, URLs should be HTTPS.
-		if ( is_ssl() && ! is_admin() && 'wp-login.php' !== $pagenow ) {
+		if ( WP_Load_Functions::is_ssl() && ! WP_Load_Functions::is_admin() && 'wp-login.php' !== $pagenow ) {
 			$url = WP_Link_Template_Functions::set_url_scheme( $url );
 		}
 
@@ -4241,7 +4241,7 @@ class WP_Post_Functions {
 		 * This uses image_downsize() which also looks for the (very) old format $image_meta['thumb']
 		 * when the newer format $image_meta['sizes']['thumbnail'] doesn't exist.
 		 */
-		$thumbnail_url = wp_get_attachment_image_url( $post_id, 'thumbnail' );
+		$thumbnail_url = WP_Media_Functions::wp_get_attachment_image_url( $post_id, 'thumbnail' );
 
 		if ( empty( $thumbnail_url ) ) {
 			return false;
@@ -4276,7 +4276,7 @@ class WP_Post_Functions {
 			return true;
 		}
 
-		$check = wp_check_filetype( $file );
+		$check = WP_Functions_Functions::wp_check_filetype( $file );
 
 		if ( empty( $check['ext'] ) ) {
 			return false;
@@ -4294,10 +4294,10 @@ class WP_Post_Functions {
 				return in_array( $ext, $image_exts, true );
 
 			case 'audio':
-				return in_array( $ext, wp_get_audio_extensions(), true );
+				return in_array( $ext, WP_Media_Functions::wp_get_audio_extensions(), true );
 
 			case 'video':
-				return in_array( $ext, wp_get_video_extensions(), true );
+				return in_array( $ext, WP_Media_Functions::wp_get_video_extensions(), true );
 
 			default:
 				return $type === $ext;
@@ -4336,7 +4336,7 @@ class WP_Post_Functions {
 					$ext     = preg_replace( '/^.+?\.([^.]+)$/', '$1', $file );
 					if ( ! empty( $ext ) ) {
 						$post_mimes[] = $ext;
-						$ext_type     = wp_ext2type( $ext );
+						$ext_type     = WP_Functions_Functions::wp_ext2type( $ext );
 						if ( $ext_type ) {
 							$post_mimes[] = $ext_type;
 						}
@@ -4387,7 +4387,7 @@ class WP_Post_Functions {
 					$dh   = opendir( $dir );
 					if ( $dh ) {
 						while ( false !== $file = readdir( $dh ) ) {
-							$file = wp_basename( $file );
+							$file = WP_Formatting_Functions::wp_basename( $file );
 							if ( str_starts_with( $file, '.' ) ) {
 								continue;
 							}
@@ -4417,7 +4417,7 @@ class WP_Post_Functions {
 			$types = array();
 			// Icon wp_basename - extension = MIME wildcard.
 			foreach ( $icon_files as $file => $uri ) {
-				$types[ preg_replace( '/^([^.]*).*$/', '$1', wp_basename( $file ) ) ] =& $icon_files[ $file ];
+				$types[ preg_replace( '/^([^.]*).*$/', '$1', WP_Formatting_Functions::wp_basename( $file ) ) ] =& $icon_files[ $file ];
 			}
 
 			if ( ! empty( $mime ) ) {
@@ -4547,10 +4547,10 @@ class WP_Post_Functions {
 			 *
 			 * @param string $cap Capability.
 			 */
-			$cap = apply_filters_deprecated( 'pub_priv_sql_capability', array( '' ), '3.2.0' );
+			$cap = WP_Plugin_Functions::apply_filters_deprecated( 'pub_priv_sql_capability', array( '' ), '3.2.0' );
 
 			if ( ! $cap ) {
-				$cap = current_user_can( $post_type_obj->cap->read_private_posts );
+				$cap = WP_Capabilities_Functions::current_user_can( $post_type_obj->cap->read_private_posts );
 			}
 
 			// Only need to check the cap if $public_only is false.
@@ -4664,7 +4664,7 @@ class WP_Post_Functions {
 
 		$key = "lastpost{$field}:$timezone";
 		if ( 'any' !== $post_type ) {
-			$key .= ':' . sanitize_key( $post_type );
+			$key .= ':' . WP_Formatting_Functions::sanitize_key( $post_type );
 		}
 
 		$date = wp_cache_get( $key, 'timeinfo' );
@@ -4677,7 +4677,7 @@ class WP_Post_Functions {
 			array_walk( $post_types, array( $wpdb, 'escape_by_ref' ) );
 			$post_types = "'" . implode( "', '", $post_types ) . "'";
 		} else {
-			$post_types = "'" . sanitize_key( $post_type ) . "'";
+			$post_types = "'" . WP_Formatting_Functions::sanitize_key( $post_type ) . "'";
 		}
 
 		switch ( $timezone ) {
@@ -4761,7 +4761,7 @@ class WP_Post_Functions {
 			return;
 		}
 
-		$author_ids = wp_list_pluck( $posts, 'post_author' );
+		$author_ids = WP_Functions_Functions::wp_list_pluck( $posts, 'post_author' );
 		$author_ids = array_map( 'absint', $author_ids );
 		$author_ids = array_unique( array_filter( $author_ids ) );
 
@@ -4770,7 +4770,7 @@ class WP_Post_Functions {
 
 	/** @see update_post_parent_caches() */
 	public static function update_post_parent_caches( $posts ) {
-		$parent_ids = wp_list_pluck( $posts, 'post_parent' );
+		$parent_ids = WP_Functions_Functions::wp_list_pluck( $posts, 'post_parent' );
 		$parent_ids = array_map( 'absint', $parent_ids );
 		$parent_ids = array_unique( array_filter( $parent_ids ) );
 
@@ -4829,7 +4829,7 @@ class WP_Post_Functions {
 			 *
 			 * @param int $post_id Post ID.
 			 */
-			do_action_deprecated( 'private_to_published', array( $post->ID ), '2.3.0', 'private_to_publish' );
+			WP_Plugin_Functions::do_action_deprecated( 'private_to_published', array( $post->ID ), '2.3.0', 'private_to_publish' );
 		}
 
 		// If published posts changed clear the lastpostmodified cache.
@@ -4847,13 +4847,13 @@ class WP_Post_Functions {
 		}
 
 		// Always clears the hook in case the post status bounced from future to draft.
-		wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) );
+		WP_Cron_Functions::wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) );
 	}
 
 	/** @see _future_post_hook() */
 	public static function _future_post_hook( $deprecated, $post ) {
-		wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) );
-		WP_Cron_Functions::wp_schedule_single_event( strtotime( get_gmt_from_date( $post->post_date ) . ' GMT' ), 'publish_future_post', array( $post->ID ) );
+		WP_Cron_Functions::wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) );
+		WP_Cron_Functions::wp_schedule_single_event( strtotime( WP_Formatting_Functions::get_gmt_from_date( $post->post_date ) . ' GMT' ), 'publish_future_post', array( $post->ID ) );
 	}
 
 	/** @see _publish_post_hook() */
@@ -4873,7 +4873,7 @@ class WP_Post_Functions {
 			return;
 		}
 
-		if ( get_option( 'default_pingback_flag' ) ) {
+		if ( WP_Option_Functions::get_option( 'default_pingback_flag' ) ) {
 			WP_Post_Functions::add_post_meta( $post_id, '_pingme', '1', true );
 		}
 		WP_Post_Functions::add_post_meta( $post_id, '_encloseme', '1', true );
@@ -4892,7 +4892,7 @@ class WP_Post_Functions {
 	public static function wp_get_post_parent_id( $post = null ) {
 		$post = WP_Post_Functions::get_post( $post );
 
-		if ( ! $post || is_wp_error( $post ) ) {
+		if ( ! $post || WP_Load_Functions::is_wp_error( $post ) ) {
 			return false;
 		}
 
@@ -4917,7 +4917,7 @@ class WP_Post_Functions {
 		}
 
 		// Now look for larger loops.
-		$loop = wp_find_hierarchy_loop( 'wp_get_post_parent_id', $post_id, $post_parent );
+		$loop = WP_Functions_Functions::wp_find_hierarchy_loop( 'wp_get_post_parent_id', $post_id, $post_parent );
 		if ( ! $loop ) {
 			return $post_parent; // No loop.
 		}
@@ -4943,9 +4943,9 @@ class WP_Post_Functions {
 	/** @see set_post_thumbnail() */
 	public static function set_post_thumbnail( $post, $thumbnail_id ) {
 		$post         = WP_Post_Functions::get_post( $post );
-		$thumbnail_id = absint( $thumbnail_id );
+		$thumbnail_id = WP_Load_Functions::absint( $thumbnail_id );
 		if ( $post && $thumbnail_id && WP_Post_Functions::get_post( $thumbnail_id ) ) {
-			if ( wp_get_attachment_image( $thumbnail_id, 'thumbnail' ) ) {
+			if ( WP_Media_Functions::wp_get_attachment_image( $thumbnail_id, 'thumbnail' ) ) {
 				return WP_Post_Functions::update_post_meta( $post->ID, '_thumbnail_id', $thumbnail_id );
 			} else {
 				return WP_Post_Functions::delete_post_meta( $post->ID, '_thumbnail_id' );
@@ -4971,7 +4971,7 @@ class WP_Post_Functions {
 		$old_posts = $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_status = 'auto-draft' AND DATE_SUB( NOW(), INTERVAL 7 DAY ) > post_date" );
 		foreach ( (array) $old_posts as $delete ) {
 			// Force delete.
-			wp_delete_post( $delete, true );
+			WP_Post_Functions::wp_delete_post( $delete, true );
 		}
 	}
 
@@ -5055,13 +5055,13 @@ class WP_Post_Functions {
 	public static function _prime_post_caches( $ids, $update_term_cache = true, $update_meta_cache = true ) {
 		global $wpdb;
 
-		$non_cached_ids = _get_non_cached_ids( $ids, 'posts' );
+		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $ids, 'posts' );
 		if ( ! empty( $non_cached_ids ) ) {
 			$fresh_posts = $wpdb->get_results( sprintf( "SELECT $wpdb->posts.* FROM $wpdb->posts WHERE ID IN (%s)", implode( ',', $non_cached_ids ) ) );
 
 			if ( $fresh_posts ) {
 				// Despite the name, update_post_cache() expects an array rather than a single post.
-				update_post_cache( $fresh_posts );
+				WP_Post_Functions::update_post_cache( $fresh_posts );
 			}
 		}
 
@@ -5144,7 +5144,7 @@ class WP_Post_Functions {
 			return $post->post_name;
 		}
 		WP_Post_Functions::add_post_meta( $post->ID, '_wp_desired_post_slug', $post->post_name );
-		$post_name = wp_truncate_slug( $post->post_name, 191 ) . '__trashed';
+		$post_name = WP_Formatting_Functions::wp_truncate_slug( $post->post_name, 191 ) . '__trashed';
 		$wpdb->update( $wpdb->posts, array( 'post_name' => $post_name ), array( 'ID' => $post->ID ) );
 		WP_Post_Functions::clean_post_cache( $post->ID );
 		return $post_name;
@@ -5152,7 +5152,7 @@ class WP_Post_Functions {
 
 	/** @see wp_cache_set_posts_last_changed() */
 	public static function wp_cache_set_posts_last_changed() {
-		wp_cache_set_last_changed( 'posts' );
+		WP_Functions_Functions::wp_cache_set_last_changed( 'posts' );
 	}
 
 	/** @see get_available_post_mime_types() */
@@ -5189,7 +5189,7 @@ class WP_Post_Functions {
 		if ( empty( $image_meta['original_image'] ) ) {
 			$original_image = $image_file;
 		} else {
-			$original_image = path_join( dirname( $image_file ), $image_meta['original_image'] );
+			$original_image = WP_Functions_Functions::path_join( dirname( $image_file ), $image_meta['original_image'] );
 		}
 
 		/**
@@ -5220,7 +5220,7 @@ class WP_Post_Functions {
 		if ( empty( $image_meta['original_image'] ) ) {
 			$original_image_url = $image_url;
 		} else {
-			$original_image_url = path_join( dirname( $image_url ), $image_meta['original_image'] );
+			$original_image_url = WP_Functions_Functions::path_join( dirname( $image_url ), $image_meta['original_image'] );
 		}
 
 		/**
@@ -5276,7 +5276,7 @@ class WP_Post_Functions {
 		}
 
 		// We're in the meta box loader, so don't use the block editor.
-		if ( is_admin() && isset( $_GET['meta-box-loader'] ) ) {
+		if ( WP_Load_Functions::is_admin() && isset( $_GET['meta-box-loader'] ) ) {
 			check_admin_referer( 'meta-box-loader', 'meta-box-loader-nonce' );
 			return false;
 		}
@@ -5348,10 +5348,10 @@ class WP_Post_Functions {
 		}
 
 		// Sanitize post type name.
-		$post_type = sanitize_key( $post_type );
+		$post_type = WP_Formatting_Functions::sanitize_key( $post_type );
 
 		if ( empty( $post_type ) || strlen( $post_type ) > 20 ) {
-			_doing_it_wrong( 'register_post_type', __( 'Post type names must be between 1 and 20 characters in length.' ), '4.2.0' );
+			WP_Functions_Functions::_doing_it_wrong( 'register_post_type', __( 'Post type names must be between 1 and 20 characters in length.' ), '4.2.0' );
 			return new WP_Error( 'post_type_length_invalid', __( 'Post type names must be between 1 and 20 characters in length.' ) );
 		}
 
@@ -5427,7 +5427,7 @@ class WP_Post_Functions {
 
 		$post_id = (int) $post_id;
 		if ( $post_id <= 0 ) {
-			_doing_it_wrong( 'wp_delete_post', __( 'The post ID must be greater than 0.' ), '6.9.0' );
+			WP_Functions_Functions::_doing_it_wrong( 'wp_delete_post', __( 'The post ID must be greater than 0.' ), '6.9.0' );
 			return false;
 		}
 
@@ -5437,17 +5437,17 @@ class WP_Post_Functions {
 			return $post;
 		}
 
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $force_delete
 			&& ( 'post' === $post->post_type || 'page' === $post->post_type )
-			&& 'trash' !== get_post_status( $post_id ) && EMPTY_TRASH_DAYS
+			&& 'trash' !== WP_Post_Functions::get_post_status( $post_id ) && EMPTY_TRASH_DAYS
 		) {
-			return wp_trash_post( $post_id );
+			return WP_Post_Functions::wp_trash_post( $post_id );
 		}
 
 		if ( 'attachment' === $post->post_type ) {
-			return wp_delete_attachment( $post_id, $force_delete );
+			return WP_Post_Functions::wp_delete_attachment( $post_id, $force_delete );
 		}
 
 		/**
@@ -5477,15 +5477,15 @@ class WP_Post_Functions {
 		 */
 		do_action( 'before_delete_post', $post_id, $post );
 
-		delete_post_meta( $post_id, '_wp_trash_meta_status' );
-		delete_post_meta( $post_id, '_wp_trash_meta_time' );
+		WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_status' );
+		WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_time' );
 
-		wp_delete_object_term_relationships( $post_id, get_object_taxonomies( $post->post_type ) );
+		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $post_id, WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type ) );
 
 		$parent_data  = array( 'post_parent' => $post->post_parent );
 		$parent_where = array( 'post_parent' => $post_id );
 
-		if ( is_post_type_hierarchical( $post->post_type ) ) {
+		if ( WP_Post_Functions::is_post_type_hierarchical( $post->post_type ) ) {
 			// Point children of this page to its parent, also clean the cache of affected children.
 			$children_query = $wpdb->prepare(
 				"SELECT * FROM $wpdb->posts WHERE post_parent = %d AND post_type = %s",
@@ -5507,30 +5507,30 @@ class WP_Post_Functions {
 
 		// Use wp_delete_post (via wp_delete_post_revision) again. Ensures any meta/misplaced data gets cleaned up.
 		foreach ( $revision_ids as $revision_id ) {
-			wp_delete_post_revision( $revision_id );
+			WP_Revision_Functions::wp_delete_post_revision( $revision_id );
 		}
 
 		// Point all attachments to this post up one level.
 		$wpdb->update( $wpdb->posts, $parent_data, $parent_where + array( 'post_type' => 'attachment' ) );
 
-		wp_defer_comment_counting( true );
+		WP_Comment_Functions::wp_defer_comment_counting( true );
 
 		$comment_ids = $wpdb->get_col(
 			$wpdb->prepare( "SELECT comment_ID FROM $wpdb->comments WHERE comment_post_ID = %d ORDER BY comment_ID DESC", $post_id )
 		);
 
 		foreach ( $comment_ids as $comment_id ) {
-			wp_delete_comment( $comment_id, true );
+			WP_Comment_Functions::wp_delete_comment( $comment_id, true );
 		}
 
-		wp_defer_comment_counting( false );
+		WP_Comment_Functions::wp_defer_comment_counting( false );
 
 		$post_meta_ids = $wpdb->get_col(
 			$wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d ", $post_id )
 		);
 
 		foreach ( $post_meta_ids as $mid ) {
-			delete_metadata_by_mid( 'post', $mid );
+			WP_Meta_Functions::delete_metadata_by_mid( 'post', $mid );
 		}
 
 		/**
@@ -5586,15 +5586,15 @@ class WP_Post_Functions {
 		 */
 		do_action( 'deleted_post', $post_id, $post );
 
-		clean_post_cache( $post );
+		WP_Post_Functions::clean_post_cache( $post );
 
-		if ( is_post_type_hierarchical( $post->post_type ) && $children ) {
+		if ( WP_Post_Functions::is_post_type_hierarchical( $post->post_type ) && $children ) {
 			foreach ( $children as $child ) {
-				clean_post_cache( $child );
+				WP_Post_Functions::clean_post_cache( $child );
 			}
 		}
 
-		wp_clear_scheduled_hook( 'publish_future_post', array( $post_id ) );
+		WP_Cron_Functions::wp_clear_scheduled_hook( 'publish_future_post', array( $post_id ) );
 
 		/**
 		 * Fires after a post is deleted, at the conclusion of wp_delete_post().
@@ -5614,8 +5614,8 @@ class WP_Post_Functions {
 
 	/** @see _reset_privacy_policy_page_for_post() */
 	public static function _reset_privacy_policy_page_for_post( int $post_id ): void {
-		if ( 'page' === get_post_type( $post_id ) && ( (int) get_option( 'wp_page_for_privacy_policy' ) === $post_id ) ) {
-			update_option( 'wp_page_for_privacy_policy', 0 );
+		if ( 'page' === WP_Post_Functions::get_post_type( $post_id ) && ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post_id ) ) {
+			WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', 0 );
 		}
 	}
 
@@ -5623,8 +5623,8 @@ class WP_Post_Functions {
 	public static function wp_get_recent_posts( $args = array(), $output = ARRAY_A ) {
 
 		if ( is_numeric( $args ) ) {
-			_deprecated_argument( 'wp_get_recent_posts', '3.1.0', __( 'Passing an integer number of posts is deprecated. Pass an array of arguments instead.' ) );
-			$args = array( 'numberposts' => absint( $args ) );
+			WP_Functions_Functions::_deprecated_argument( 'wp_get_recent_posts', '3.1.0', __( 'Passing an integer number of posts is deprecated. Pass an array of arguments instead.' ) );
+			$args = array( 'numberposts' => WP_Load_Functions::absint( $args ) );
 		}
 
 		// Set default arguments.
@@ -5644,9 +5644,9 @@ class WP_Post_Functions {
 		);
 
 		/** @var array{ fields: null, ... } $parsed_args */
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
-		$results = get_posts( $parsed_args );
+		$results = WP_Post_Functions::get_posts( $parsed_args );
 
 		// Backward compatibility. Prior to 3.1 expected posts to be returned in array.
 		if ( ARRAY_A === $output ) {
@@ -5669,7 +5669,7 @@ class WP_Post_Functions {
 		// Capture original pre-sanitized array for passing into filters.
 		$unsanitized_postarr = $postarr;
 
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 
 		$defaults = array(
 			'post_author'           => $user_id,
@@ -5693,11 +5693,11 @@ class WP_Post_Functions {
 			'post_date_gmt'         => '',
 		);
 
-		$postarr = wp_parse_args( $postarr, $defaults );
+		$postarr = WP_Functions_Functions::wp_parse_args( $postarr, $defaults );
 
 		unset( $postarr['filter'] );
 
-		$postarr = sanitize_post( $postarr, 'db' );
+		$postarr = WP_Post_Functions::sanitize_post( $postarr, 'db' );
 
 		// Are we updating or creating?
 		$post_id = 0;
@@ -5709,7 +5709,7 @@ class WP_Post_Functions {
 
 			// Get the post ID and GUID.
 			$post_id     = $postarr['ID'];
-			$post_before = get_post( $post_id );
+			$post_before = WP_Post_Functions::get_post( $post_id );
 
 			if ( is_null( $post_before ) ) {
 				if ( $wp_error ) {
@@ -5718,8 +5718,8 @@ class WP_Post_Functions {
 				return 0;
 			}
 
-			$guid            = get_post_field( 'guid', $post_id );
-			$previous_status = get_post_field( 'post_status', $post_id );
+			$guid            = WP_Post_Functions::get_post_field( 'guid', $post_id );
+			$previous_status = WP_Post_Functions::get_post_field( 'post_status', $post_id );
 		} else {
 			$previous_status = 'new';
 			$post_before     = null;
@@ -5740,9 +5740,9 @@ class WP_Post_Functions {
 
 		$maybe_empty = 'attachment' !== $post_type
 			&& ! $post_content && ! $post_title && ! $post_excerpt
-			&& post_type_supports( $post_type, 'editor' )
-			&& post_type_supports( $post_type, 'title' )
-			&& post_type_supports( $post_type, 'excerpt' );
+			&& WP_Post_Functions::post_type_supports( $post_type, 'editor' )
+			&& WP_Post_Functions::post_type_supports( $post_type, 'title' )
+			&& WP_Post_Functions::post_type_supports( $post_type, 'excerpt' );
 
 		/**
 		 * Filters whether the post should be considered "empty".
@@ -5785,7 +5785,7 @@ class WP_Post_Functions {
 		if ( empty( $post_category ) || 0 === count( $post_category ) || ! is_array( $post_category ) ) {
 			// 'post' requires at least one category.
 			if ( 'post' === $post_type && 'auto-draft' !== $post_status ) {
-				$post_category = array( get_option( 'default_category' ) );
+				$post_category = array( WP_Option_Functions::get_option( 'default_category' ) );
 			} else {
 				$post_category = array();
 			}
@@ -5797,11 +5797,11 @@ class WP_Post_Functions {
 		 * For new posts check the primitive capability, for updates check the meta capability.
 		 */
 		if ( 'pending' === $post_status ) {
-			$post_type_object = get_post_type_object( $post_type );
+			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 
-			if ( ! $update && $post_type_object && ! current_user_can( $post_type_object->cap->publish_posts ) ) {
+			if ( ! $update && $post_type_object && ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->publish_posts ) ) {
 				$post_name = '';
-			} elseif ( $update && ! current_user_can( 'publish_post', $post_id ) ) {
+			} elseif ( $update && ! WP_Capabilities_Functions::current_user_can( 'publish_post', $post_id ) ) {
 				$post_name = '';
 			}
 		}
@@ -5812,21 +5812,21 @@ class WP_Post_Functions {
 		 */
 		if ( empty( $post_name ) ) {
 			if ( ! in_array( $post_status, array( 'draft', 'pending', 'auto-draft' ), true ) ) {
-				$post_name = sanitize_title( $post_title );
+				$post_name = WP_Formatting_Functions::sanitize_title( $post_title );
 			} else {
 				$post_name = '';
 			}
 		} else {
 			// On updates, we need to check to see if it's using the old, fixed sanitization context.
-			$check_name = sanitize_title( $post_name, '', 'old-save' );
+			$check_name = WP_Formatting_Functions::sanitize_title( $post_name, '', 'old-save' );
 
 			if ( $update
 				&& strtolower( urlencode( $post_name ) ) === $check_name
-				&& get_post_field( 'post_name', $post_id ) === $check_name
+				&& WP_Post_Functions::get_post_field( 'post_name', $post_id ) === $check_name
 			) {
 				$post_name = $check_name;
 			} else { // New post, or slug has changed.
-				$post_name = sanitize_title( $post_name );
+				$post_name = WP_Formatting_Functions::sanitize_title( $post_name );
 			}
 		}
 
@@ -5834,7 +5834,7 @@ class WP_Post_Functions {
 		 * Resolve the post date from any provided post date or post date GMT strings;
 		 * if none are provided, the date will be set to now.
 		 */
-		$post_date = wp_resolve_post_date( $postarr['post_date'], $postarr['post_date_gmt'] );
+		$post_date = WP_Post_Functions::wp_resolve_post_date( $postarr['post_date'], $postarr['post_date_gmt'] );
 
 		if ( ! $post_date ) {
 			if ( $wp_error ) {
@@ -5845,8 +5845,8 @@ class WP_Post_Functions {
 		}
 
 		if ( empty( $postarr['post_date_gmt'] ) || '0000-00-00 00:00:00' === $postarr['post_date_gmt'] ) {
-			if ( ! in_array( $post_status, get_post_stati( array( 'date_floating' => true ) ), true ) ) {
-				$post_date_gmt = get_gmt_from_date( $post_date );
+			if ( ! in_array( $post_status, WP_Post_Functions::get_post_stati( array( 'date_floating' => true ) ), true ) ) {
+				$post_date_gmt = WP_Formatting_Functions::get_gmt_from_date( $post_date );
 			} else {
 				$post_date_gmt = '0000-00-00 00:00:00';
 			}
@@ -5855,8 +5855,8 @@ class WP_Post_Functions {
 		}
 
 		if ( $update || '0000-00-00 00:00:00' === $post_date ) {
-			$post_modified     = current_time( 'mysql' );
-			$post_modified_gmt = current_time( 'mysql', true );
+			$post_modified     = WP_Functions_Functions::current_time( 'mysql' );
+			$post_modified_gmt = WP_Functions_Functions::current_time( 'mysql', true );
 		} else {
 			$post_modified     = $post_date;
 			$post_modified_gmt = $post_date_gmt;
@@ -5881,7 +5881,7 @@ class WP_Post_Functions {
 			if ( $update ) {
 				$comment_status = 'closed';
 			} else {
-				$comment_status = get_default_comment_status( $post_type );
+				$comment_status = WP_Comment_Functions::get_default_comment_status( $post_type );
 			}
 		} else {
 			$comment_status = $postarr['comment_status'];
@@ -5890,8 +5890,8 @@ class WP_Post_Functions {
 		// These variables are needed by compact() later.
 		$post_content_filtered = $postarr['post_content_filtered'];
 		$post_author           = $postarr['post_author'] ?? $user_id;
-		$ping_status           = empty( $postarr['ping_status'] ) ? get_default_comment_status( $post_type, 'pingback' ) : $postarr['ping_status'];
-		$to_ping               = isset( $postarr['to_ping'] ) ? sanitize_trackback_urls( $postarr['to_ping'] ) : '';
+		$ping_status           = empty( $postarr['ping_status'] ) ? WP_Comment_Functions::get_default_comment_status( $post_type, 'pingback' ) : $postarr['ping_status'];
+		$to_ping               = isset( $postarr['to_ping'] ) ? WP_Formatting_Functions::sanitize_trackback_urls( $postarr['to_ping'] ) : '';
 		$pinged                = $postarr['pinged'] ?? '';
 		$import_id             = $postarr['import_id'] ?? 0;
 
@@ -5940,10 +5940,10 @@ class WP_Post_Functions {
 		 * reassign it.
 		 */
 		if ( 'trash' === $previous_status && 'trash' !== $post_status ) {
-			$desired_post_slug = get_post_meta( $post_id, '_wp_desired_post_slug', true );
+			$desired_post_slug = WP_Post_Functions::get_post_meta( $post_id, '_wp_desired_post_slug', true );
 
 			if ( $desired_post_slug ) {
-				delete_post_meta( $post_id, '_wp_desired_post_slug' );
+				WP_Post_Functions::delete_post_meta( $post_id, '_wp_desired_post_slug' );
 				$post_name = $desired_post_slug;
 			}
 		}
@@ -5962,16 +5962,16 @@ class WP_Post_Functions {
 			$add_trashed_suffix = apply_filters( 'add_trashed_suffix_to_trashed_posts', true, $post_name, $post_id );
 
 			if ( $add_trashed_suffix ) {
-				wp_add_trashed_suffix_to_post_name_for_trashed_posts( $post_name, $post_id );
+				WP_Post_Functions::wp_add_trashed_suffix_to_post_name_for_trashed_posts( $post_name, $post_id );
 			}
 		}
 
 		// When trashing an existing post, change its slug to allow non-trashed posts to use it.
 		if ( 'trash' === $post_status && 'trash' !== $previous_status && 'new' !== $previous_status ) {
-			$post_name = wp_add_trashed_suffix_to_post_name_for_post( $post_id );
+			$post_name = WP_Post_Functions::wp_add_trashed_suffix_to_post_name_for_post( $post_id );
 		}
 
-		$post_name = wp_unique_post_slug( $post_name, $post_id, $post_status, $post_type, $post_parent );
+		$post_name = WP_Post_Functions::wp_unique_post_slug( $post_name, $post_id, $post_status, $post_type, $post_parent );
 
 		// Don't unslash.
 		$post_mime_type = $postarr['post_mime_type'] ?? '';
@@ -6009,7 +6009,7 @@ class WP_Post_Functions {
 
 				// The 'utf8' character set is a deprecated alias of 'utf8mb3'. See <https://dev.mysql.com/doc/refman/8.4/en/charset-unicode-utf8.html>.
 				if ( 'utf8' === $charset || 'utf8mb3' === $charset ) {
-					$data[ $emoji_field ] = wp_encode_emoji( $data[ $emoji_field ] );
+					$data[ $emoji_field ] = WP_Formatting_Functions::wp_encode_emoji( $data[ $emoji_field ] );
 				}
 			}
 		}
@@ -6046,7 +6046,7 @@ class WP_Post_Functions {
 			$data = apply_filters( 'wp_insert_post_data', $data, $postarr, $unsanitized_postarr, $update );
 		}
 
-		$data  = wp_unslash( $data );
+		$data  = WP_Formatting_Functions::wp_unslash( $data );
 		$where = array( 'ID' => $post_id );
 
 		if ( $update ) {
@@ -6113,23 +6113,23 @@ class WP_Post_Functions {
 		}
 
 		if ( empty( $data['post_name'] ) && ! in_array( $data['post_status'], array( 'draft', 'pending', 'auto-draft' ), true ) ) {
-			$data['post_name'] = wp_unique_post_slug( sanitize_title( $data['post_title'], $post_id ), $post_id, $data['post_status'], $post_type, $post_parent );
+			$data['post_name'] = WP_Post_Functions::wp_unique_post_slug( WP_Formatting_Functions::sanitize_title( $data['post_title'], $post_id ), $post_id, $data['post_status'], $post_type, $post_parent );
 
 			$wpdb->update( $wpdb->posts, array( 'post_name' => $data['post_name'] ), $where );
-			clean_post_cache( $post_id );
+			WP_Post_Functions::clean_post_cache( $post_id );
 		}
 
-		if ( is_object_in_taxonomy( $post_type, 'category' ) ) {
-			wp_set_post_categories( $post_id, $post_category );
+		if ( WP_Taxonomy_Functions::is_object_in_taxonomy( $post_type, 'category' ) ) {
+			WP_Post_Functions::wp_set_post_categories( $post_id, $post_category );
 		}
 
-		if ( isset( $postarr['tags_input'] ) && is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
-			wp_set_post_tags( $post_id, $postarr['tags_input'] );
+		if ( isset( $postarr['tags_input'] ) && WP_Taxonomy_Functions::is_object_in_taxonomy( $post_type, 'post_tag' ) ) {
+			WP_Post_Functions::wp_set_post_tags( $post_id, $postarr['tags_input'] );
 		}
 
 		// Add default term for all associated custom taxonomies.
 		if ( 'auto-draft' !== $post_status ) {
-			foreach ( get_object_taxonomies( $post_type, 'object' ) as $taxonomy => $tax_object ) {
+			foreach ( WP_Taxonomy_Functions::get_object_taxonomies( $post_type, 'object' ) as $taxonomy => $tax_object ) {
 
 				if ( ! empty( $tax_object->default_term ) ) {
 
@@ -6139,13 +6139,13 @@ class WP_Post_Functions {
 					}
 
 					// Passed custom taxonomy list overwrites the existing list if not empty.
-					$terms = wp_get_object_terms( $post_id, $taxonomy, array( 'fields' => 'ids' ) );
+					$terms = WP_Taxonomy_Functions::wp_get_object_terms( $post_id, $taxonomy, array( 'fields' => 'ids' ) );
 					if ( ! empty( $terms ) && empty( $postarr['tax_input'][ $taxonomy ] ) ) {
 						$postarr['tax_input'][ $taxonomy ] = $terms;
 					}
 
 					if ( empty( $postarr['tax_input'][ $taxonomy ] ) ) {
-						$default_term_id = get_option( 'default_term_' . $taxonomy );
+						$default_term_id = WP_Option_Functions::get_option( 'default_term_' . $taxonomy );
 						if ( ! empty( $default_term_id ) ) {
 							$postarr['tax_input'][ $taxonomy ] = array( (int) $default_term_id );
 						}
@@ -6157,11 +6157,11 @@ class WP_Post_Functions {
 		// New-style support for all custom taxonomies.
 		if ( ! empty( $postarr['tax_input'] ) ) {
 			foreach ( $postarr['tax_input'] as $taxonomy => $tags ) {
-				$taxonomy_obj = get_taxonomy( $taxonomy );
+				$taxonomy_obj = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 				if ( ! $taxonomy_obj ) {
 					/* translators: %s: Taxonomy name. */
-					_doing_it_wrong( 'wp_insert_post', sprintf( __( 'Invalid taxonomy: %s.' ), $taxonomy ), '4.4.0' );
+					WP_Functions_Functions::_doing_it_wrong( 'wp_insert_post', sprintf( __( 'Invalid taxonomy: %s.' ), $taxonomy ), '4.4.0' );
 					continue;
 				}
 
@@ -6170,78 +6170,78 @@ class WP_Post_Functions {
 					$tags = array_filter( $tags );
 				}
 
-				if ( current_user_can( $taxonomy_obj->cap->assign_terms ) ) {
-					wp_set_post_terms( $post_id, $tags, $taxonomy );
+				if ( WP_Capabilities_Functions::current_user_can( $taxonomy_obj->cap->assign_terms ) ) {
+					WP_Post_Functions::wp_set_post_terms( $post_id, $tags, $taxonomy );
 				}
 			}
 		}
 
 		if ( ! empty( $postarr['meta_input'] ) ) {
 			foreach ( $postarr['meta_input'] as $field => $value ) {
-				update_post_meta( $post_id, $field, $value );
+				WP_Post_Functions::update_post_meta( $post_id, $field, $value );
 			}
 		}
 
-		$current_guid = get_post_field( 'guid', $post_id );
+		$current_guid = WP_Post_Functions::get_post_field( 'guid', $post_id );
 
 		// Set GUID.
 		if ( ! $update && '' === $current_guid ) {
-			$wpdb->update( $wpdb->posts, array( 'guid' => get_permalink( $post_id ) ), $where );
+			$wpdb->update( $wpdb->posts, array( 'guid' => WP_Link_Template_Functions::get_permalink( $post_id ) ), $where );
 		}
 
 		if ( 'attachment' === $postarr['post_type'] ) {
 			if ( ! empty( $postarr['file'] ) ) {
-				update_attached_file( $post_id, $postarr['file'] );
+				WP_Post_Functions::update_attached_file( $post_id, $postarr['file'] );
 			}
 
 			if ( ! empty( $postarr['context'] ) ) {
-				add_post_meta( $post_id, '_wp_attachment_context', $postarr['context'], true );
+				WP_Post_Functions::add_post_meta( $post_id, '_wp_attachment_context', $postarr['context'], true );
 			}
 		}
 
 		// Set or remove featured image.
 		if ( isset( $postarr['_thumbnail_id'] ) ) {
-			$thumbnail_support = current_theme_supports( 'post-thumbnails', $post_type ) && post_type_supports( $post_type, 'thumbnail' ) || 'revision' === $post_type;
+			$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && WP_Post_Functions::post_type_supports( $post_type, 'thumbnail' ) || 'revision' === $post_type;
 
 			if ( ! $thumbnail_support && 'attachment' === $post_type && $post_mime_type ) {
-				if ( wp_attachment_is( 'audio', $post_id ) ) {
-					$thumbnail_support = post_type_supports( 'attachment:audio', 'thumbnail' ) || current_theme_supports( 'post-thumbnails', 'attachment:audio' );
-				} elseif ( wp_attachment_is( 'video', $post_id ) ) {
-					$thumbnail_support = post_type_supports( 'attachment:video', 'thumbnail' ) || current_theme_supports( 'post-thumbnails', 'attachment:video' );
+				if ( WP_Post_Functions::wp_attachment_is( 'audio', $post_id ) ) {
+					$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+				} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post_id ) ) {
+					$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
 				}
 			}
 
 			if ( $thumbnail_support ) {
 				$thumbnail_id = (int) $postarr['_thumbnail_id'];
 				if ( -1 === $thumbnail_id ) {
-					delete_post_thumbnail( $post_id );
+					WP_Post_Functions::delete_post_thumbnail( $post_id );
 				} else {
-					set_post_thumbnail( $post_id, $thumbnail_id );
+					WP_Post_Functions::set_post_thumbnail( $post_id, $thumbnail_id );
 				}
 			}
 		}
 
-		clean_post_cache( $post_id );
+		WP_Post_Functions::clean_post_cache( $post_id );
 
-		$post = get_post( $post_id );
+		$post = WP_Post_Functions::get_post( $post_id );
 
 		if ( ! empty( $postarr['page_template'] ) ) {
 			$post->page_template = $postarr['page_template'];
-			$page_templates      = wp_get_theme()->get_page_templates( $post );
+			$page_templates      = WP_Theme_Functions::wp_get_theme()->get_page_templates( $post );
 
 			if ( 'default' !== $postarr['page_template'] && ! isset( $page_templates[ $postarr['page_template'] ] ) ) {
 				if ( $wp_error ) {
 					return new WP_Error( 'invalid_page_template', __( 'Invalid page template.' ) );
 				}
 
-				update_post_meta( $post_id, '_wp_page_template', 'default' );
+				WP_Post_Functions::update_post_meta( $post_id, '_wp_page_template', 'default' );
 			} else {
-				update_post_meta( $post_id, '_wp_page_template', $postarr['page_template'] );
+				WP_Post_Functions::update_post_meta( $post_id, '_wp_page_template', $postarr['page_template'] );
 			}
 		}
 
 		if ( 'attachment' !== $postarr['post_type'] ) {
-			wp_transition_post_status( $data['post_status'], $previous_status, $post );
+			WP_Post_Functions::wp_transition_post_status( $data['post_status'], $previous_status, $post );
 		} else {
 			if ( $update ) {
 				/**
@@ -6253,7 +6253,7 @@ class WP_Post_Functions {
 				 */
 				do_action( 'edit_attachment', $post_id );
 
-				$post_after = get_post( $post_id );
+				$post_after = WP_Post_Functions::get_post( $post_id );
 
 				/**
 				 * Fires once an existing attachment has been updated.
@@ -6309,7 +6309,7 @@ class WP_Post_Functions {
 			 */
 			do_action( 'edit_post', $post_id, $post );
 
-			$post_after = get_post( $post_id );
+			$post_after = WP_Post_Functions::get_post( $post_id );
 
 			/**
 			 * Fires once an existing post has been updated.
@@ -6365,7 +6365,7 @@ class WP_Post_Functions {
 		do_action( 'wp_insert_post', $post_id, $post, $update );
 
 		if ( $fire_after_hooks ) {
-			wp_after_insert_post( $post, $update, $post_before );
+			WP_Post_Functions::wp_after_insert_post( $post, $update, $post_before );
 		}
 
 		return $post_id;
@@ -6384,7 +6384,7 @@ class WP_Post_Functions {
 		}
 
 		$result = array();
-		_page_traverse_name( $page_id, $children, $result );
+		WP_Post_Functions::_page_traverse_name( $page_id, $children, $result );
 
 		return $result;
 	}
@@ -6394,7 +6394,7 @@ class WP_Post_Functions {
 		if ( isset( $children[ $page_id ] ) ) {
 			foreach ( (array) $children[ $page_id ] as $child ) {
 				$result[ $child->ID ] = $child->post_name;
-				_page_traverse_name( $child->ID, $children, $result );
+				WP_Post_Functions::_page_traverse_name( $child->ID, $children, $result );
 			}
 		}
 	}
@@ -6419,7 +6419,7 @@ class WP_Post_Functions {
 			'post_status'  => 'publish',
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$number       = (int) $parsed_args['number'];
 		$offset       = (int) $parsed_args['offset'];
@@ -6432,7 +6432,7 @@ class WP_Post_Functions {
 		$post_status  = $parsed_args['post_status'];
 
 		// Make sure the post type is hierarchical.
-		$hierarchical_post_types = get_post_types( array( 'hierarchical' => true ) );
+		$hierarchical_post_types = WP_Post_Functions::get_post_types( array( 'hierarchical' => true ) );
 		if ( ! in_array( $parsed_args['post_type'], $hierarchical_post_types, true ) ) {
 			return false;
 		}
@@ -6445,14 +6445,14 @@ class WP_Post_Functions {
 		if ( ! is_array( $post_status ) ) {
 			$post_status = explode( ',', $post_status );
 		}
-		if ( array_diff( $post_status, get_post_stati() ) ) {
+		if ( array_diff( $post_status, WP_Post_Functions::get_post_stati() ) ) {
 			return false;
 		}
 
 		$query_args = array(
 			'orderby'                => 'post_title',
 			'order'                  => 'ASC',
-			'post__not_in'           => wp_parse_id_list( $exclude ),
+			'post__not_in'           => WP_Functions_Functions::wp_parse_id_list( $exclude ),
 			'meta_key'               => $meta_key,
 			'meta_value'             => $meta_value,
 			'posts_per_page'         => -1,
@@ -6470,11 +6470,11 @@ class WP_Post_Functions {
 			$parent   = -1;
 			unset( $query_args['post__not_in'], $query_args['meta_key'], $query_args['meta_value'] );
 			$hierarchical           = false;
-			$query_args['post__in'] = wp_parse_id_list( $parsed_args['include'] );
+			$query_args['post__in'] = WP_Functions_Functions::wp_parse_id_list( $parsed_args['include'] );
 		}
 
 		if ( ! empty( $parsed_args['authors'] ) ) {
-			$post_authors = wp_parse_list( $parsed_args['authors'] );
+			$post_authors = WP_Functions_Functions::wp_parse_list( $parsed_args['authors'] );
 
 			if ( ! empty( $post_authors ) ) {
 				$query_args['author__in'] = array();
@@ -6509,7 +6509,7 @@ class WP_Post_Functions {
 		 * Additionally to `WP_Query`, it has been supporting the `post_modified_gmt` field, so this logic will translate
 		 * it to `post_modified` which should result in the same order given the two dates in the fields match.
 		 */
-		$orderby = wp_parse_list( $parsed_args['sort_column'] );
+		$orderby = WP_Functions_Functions::wp_parse_list( $parsed_args['sort_column'] );
 		$orderby = array_map(
 			static function ( $orderby_field ) {
 				$orderby_field = trim( $orderby_field );
@@ -6547,13 +6547,13 @@ class WP_Post_Functions {
 		$pages = $pages->query( $query_args );
 
 		if ( $child_of || $hierarchical ) {
-			$pages = get_page_children( $child_of, $pages );
+			$pages = WP_Post_Functions::get_page_children( $child_of, $pages );
 		}
 
 		if ( ! empty( $parsed_args['exclude_tree'] ) ) {
-			$exclude = wp_parse_id_list( $parsed_args['exclude_tree'] );
+			$exclude = WP_Functions_Functions::wp_parse_id_list( $parsed_args['exclude_tree'] );
 			foreach ( $exclude as $id ) {
-				$children = get_page_children( $id, $pages );
+				$children = WP_Post_Functions::get_page_children( $id, $pages );
 				foreach ( $children as $child ) {
 					$exclude[] = $child->ID;
 				}
@@ -6587,7 +6587,7 @@ class WP_Post_Functions {
 		$data = array();
 		foreach ( $posts as $post ) {
 			if ( empty( $post->filter ) || 'raw' !== $post->filter ) {
-				$post = sanitize_post( $post, 'raw' );
+				$post = WP_Post_Functions::sanitize_post( $post, 'raw' );
 			}
 			$data[ $post->ID ] = $post;
 		}
@@ -6601,7 +6601,7 @@ class WP_Post_Functions {
 			return;
 		}
 
-		update_post_cache( $posts );
+		WP_Post_Functions::update_post_cache( $posts );
 
 		$post_ids = array();
 		foreach ( $posts as $post ) {
@@ -6627,12 +6627,12 @@ class WP_Post_Functions {
 			}
 
 			if ( ! empty( $ptypes ) ) {
-				update_object_term_cache( $post_ids, $ptypes );
+				WP_Taxonomy_Functions::update_object_term_cache( $post_ids, $ptypes );
 			}
 		}
 
 		if ( $update_meta_cache ) {
-			update_postmeta_cache( $post_ids );
+			WP_Post_Functions::update_postmeta_cache( $post_ids );
 		}
 	}
 

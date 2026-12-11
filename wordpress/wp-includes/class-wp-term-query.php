@@ -259,10 +259,10 @@ class WP_Term_Query {
 		 */
 		$this->query_var_defaults = apply_filters( 'get_terms_defaults', $this->query_var_defaults, $taxonomies );
 
-		$query = wp_parse_args( $query, $this->query_var_defaults );
+		$query = WP_Functions_Functions::wp_parse_args( $query, $this->query_var_defaults );
 
-		$query['number'] = absint( $query['number'] );
-		$query['offset'] = absint( $query['offset'] );
+		$query['number'] = WP_Load_Functions::absint( $query['number'] );
+		$query['offset'] = WP_Load_Functions::absint( $query['offset'] );
 
 		// 'parent' overrides 'child_of'.
 		if ( 0 < (int) $query['parent'] ) {
@@ -320,7 +320,7 @@ class WP_Term_Query {
 	 * )
 	 */
 	public function query( $query ) {
-		$this->query_vars = wp_parse_args( $query );
+		$this->query_vars = WP_Functions_Functions::wp_parse_args( $query );
 		return $this->get_terms();
 	}
 
@@ -491,14 +491,14 @@ class WP_Term_Query {
 		if ( ! empty( $include ) ) {
 			$exclude      = '';
 			$exclude_tree = '';
-			$inclusions   = implode( ',', wp_parse_id_list( $include ) );
+			$inclusions   = implode( ',', WP_Functions_Functions::wp_parse_id_list( $include ) );
 
 			$this->sql_clauses['where']['inclusions'] = 't.term_id IN ( ' . $inclusions . ' )';
 		}
 
 		$exclusions = array();
 		if ( ! empty( $exclude_tree ) ) {
-			$exclude_tree      = wp_parse_id_list( $exclude_tree );
+			$exclude_tree      = WP_Functions_Functions::wp_parse_id_list( $exclude_tree );
 			$excluded_children = $exclude_tree;
 
 			foreach ( $exclude_tree as $extrunk ) {
@@ -519,7 +519,7 @@ class WP_Term_Query {
 		}
 
 		if ( ! empty( $exclude ) ) {
-			$exclusions = array_merge( wp_parse_id_list( $exclude ), $exclusions );
+			$exclusions = array_merge( WP_Functions_Functions::wp_parse_id_list( $exclude ), $exclusions );
 		}
 
 		// 'childless' terms are those without an entry in the flattened term hierarchy.
@@ -793,7 +793,7 @@ class WP_Term_Query {
 
 		if ( $args['cache_results'] ) {
 			$cache_key    = $this->generate_cache_key( $args, $this->request );
-			$last_changed = wp_cache_get_last_changed( 'terms' );
+			$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'terms' );
 			$cache        = wp_cache_get_salted( $cache_key, 'term-queries', $last_changed );
 
 			if ( false !== $cache ) {
@@ -803,7 +803,7 @@ class WP_Term_Query {
 					if ( ( 'all_with_object_id' === $_fields && ! empty( $args['object_ids'] ) )
 					|| ( 'all' === $_fields && $args['pad_counts'] || $fields_is_filtered )
 					) {
-						$term_ids = wp_list_pluck( $cache, 'term_id' );
+						$term_ids = WP_Functions_Functions::wp_list_pluck( $cache, 'term_id' );
 					} else {
 						$term_ids = array_map( 'intval', $cache );
 					}
@@ -841,7 +841,7 @@ class WP_Term_Query {
 			return $this->terms;
 		}
 
-		$term_ids = wp_list_pluck( $terms, 'term_id' );
+		$term_ids = WP_Functions_Functions::wp_list_pluck( $terms, 'term_id' );
 		WP_Taxonomy_Functions::_prime_term_caches( $term_ids, false );
 		$term_objects = $this->populate_terms( $terms );
 
@@ -849,7 +849,7 @@ class WP_Term_Query {
 			foreach ( $taxonomies as $_tax ) {
 				$children = WP_Taxonomy_Functions::_get_term_hierarchy( $_tax );
 				if ( ! empty( $children ) ) {
-					$term_objects = _get_term_children( $child_of, $term_objects, $_tax );
+					$term_objects = WP_Taxonomy_Functions::_get_term_children( $child_of, $term_objects, $_tax );
 				}
 			}
 		}
@@ -857,7 +857,7 @@ class WP_Term_Query {
 		// Update term counts to include children.
 		if ( $args['pad_counts'] && 'all' === $_fields ) {
 			foreach ( $taxonomies as $_tax ) {
-				_pad_term_counts( $term_objects, $_tax );
+				WP_Taxonomy_Functions::_pad_term_counts( $term_objects, $_tax );
 			}
 		}
 
@@ -894,7 +894,7 @@ class WP_Term_Query {
 
 		// Prime termmeta cache.
 		if ( $args['update_term_meta_cache'] ) {
-			$term_ids = wp_list_pluck( $term_objects, 'term_id' );
+			$term_ids = WP_Functions_Functions::wp_list_pluck( $term_objects, 'term_id' );
 			WP_Taxonomy_Functions::wp_lazyload_term_meta( $term_ids );
 		}
 
@@ -917,7 +917,7 @@ class WP_Term_Query {
 		} elseif ( $fields_is_filtered ) {
 			$term_cache = $term_objects;
 		} else {
-			$term_cache = wp_list_pluck( $term_objects, 'term_id' );
+			$term_cache = WP_Functions_Functions::wp_list_pluck( $term_objects, 'term_id' );
 		}
 
 		if ( $args['cache_results'] ) {
@@ -948,7 +948,7 @@ class WP_Term_Query {
 		} elseif ( 'term_order' === $_orderby ) {
 			$orderby = 'tr.term_order';
 		} elseif ( 'include' === $_orderby && ! empty( $this->query_vars['include'] ) ) {
-			$include = implode( ',', wp_parse_id_list( $this->query_vars['include'] ) );
+			$include = implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['include'] ) );
 			$orderby = "FIELD( t.term_id, $include )";
 		} elseif ( 'slug__in' === $_orderby && ! empty( $this->query_vars['slug'] ) && is_array( $this->query_vars['slug'] ) ) {
 			$slugs   = implode( "', '", array_map( 'sanitize_title_for_query', $this->query_vars['slug'] ) );
@@ -1180,7 +1180,7 @@ class WP_Term_Query {
 	protected function generate_cache_key( array $args, $sql ) {
 		global $wpdb;
 		// $args can be anything. Only use the args defined in defaults to compute the key.
-		$cache_args = wp_array_slice_assoc( $args, array_keys( $this->query_var_defaults ) );
+		$cache_args = WP_Functions_Functions::wp_array_slice_assoc( $args, array_keys( $this->query_var_defaults ) );
 
 		unset( $cache_args['cache_results'], $cache_args['update_term_meta_cache'] );
 

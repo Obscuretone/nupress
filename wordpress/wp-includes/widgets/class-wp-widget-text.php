@@ -57,20 +57,20 @@ class WP_Widget_Text extends WP_Widget {
 		$this->registered = true;
 
 		if ( $this->is_preview() ) {
-			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_preview_scripts' ) );
+			WP_Plugin_Functions::add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_preview_scripts' ) );
 		}
 
 		/*
 		 * Note that the widgets component in the customizer will also do
 		 * the 'admin_print_scripts-widgets.php' action in WP_Customize_Widgets::print_scripts().
 		 */
-		add_action( 'admin_print_scripts-widgets.php', array( $this, 'enqueue_admin_scripts' ) );
+		WP_Plugin_Functions::add_action( 'admin_print_scripts-widgets.php', array( $this, 'enqueue_admin_scripts' ) );
 
 		/*
 		 * Note that the widgets component in the customizer will also do
 		 * the 'admin_footer-widgets.php' action in WP_Customize_Widgets::print_footer_scripts().
 		 */
-		add_action( 'admin_footer-widgets.php', array( 'WP_Widget_Text', 'render_control_template_scripts' ) );
+		WP_Plugin_Functions::add_action( 'admin_footer-widgets.php', array( 'WP_Widget_Text', 'render_control_template_scripts' ) );
 	}
 
 	/**
@@ -132,7 +132,7 @@ class WP_Widget_Text extends WP_Widget {
 		@$doc->loadHTML(
 			sprintf(
 				'<!DOCTYPE html><html><head><meta charset="%s"></head><body>%s</body></html>',
-				esc_attr( get_bloginfo( 'charset' ) ),
+				WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_bloginfo( 'charset' ) ),
 				$instance['text']
 			)
 		);
@@ -207,7 +207,7 @@ class WP_Widget_Text extends WP_Widget {
 	 * @return array Attributes.
 	 */
 	public function _filter_gallery_shortcode_attrs( $attrs ) {
-		if ( ! is_singular() && empty( $attrs['id'] ) && empty( $attrs['include'] ) ) {
+		if ( ! WP_Query_Functions::is_singular() && empty( $attrs['id'] ) && empty( $attrs['include'] ) ) {
 			$attrs['id'] = -1;
 		}
 		return $attrs;
@@ -250,15 +250,15 @@ class WP_Widget_Text extends WP_Widget {
 		 * and it applies after wpautop() to prevent corrupting HTML output added by the shortcode. When do_shortcode() is
 		 * added to 'widget_text_content' then do_shortcode() will be manually called when in legacy mode as well.
 		 */
-		$widget_text_do_shortcode_priority       = has_filter( 'widget_text', 'do_shortcode' );
+		$widget_text_do_shortcode_priority       = WP_Plugin_Functions::has_filter( 'widget_text', 'do_shortcode' );
 		$should_suspend_legacy_shortcode_support = ( $is_visual_text_widget && false !== $widget_text_do_shortcode_priority );
 		if ( $should_suspend_legacy_shortcode_support ) {
-			remove_filter( 'widget_text', 'do_shortcode', $widget_text_do_shortcode_priority );
+			WP_Plugin_Functions::remove_filter( 'widget_text', 'do_shortcode', $widget_text_do_shortcode_priority );
 		}
 
 		// Override global $post so filters (and shortcodes) apply in a consistent context.
 		$original_post = $post;
-		if ( is_singular() ) {
+		if ( WP_Query_Functions::is_singular() ) {
 			// Make sure post is always the queried object on singular queries (not from another sub-query that failed to clean up the global $post).
 			$post = WP_Query_Functions::get_queried_object();
 		} else {
@@ -267,7 +267,7 @@ class WP_Widget_Text extends WP_Widget {
 		}
 
 		// Prevent dumping out all attachments from the media library.
-		add_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
+		WP_Plugin_Functions::add_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
 
 		/**
 		 * Filters the content of the Text widget.
@@ -299,7 +299,7 @@ class WP_Widget_Text extends WP_Widget {
 		} else {
 			// Now in legacy mode, add paragraphs and line breaks when checkbox is checked.
 			if ( ! empty( $instance['filter'] ) ) {
-				$text = wpautop( $text );
+				$text = WP_Formatting_Functions::wpautop( $text );
 			}
 
 			/*
@@ -310,9 +310,9 @@ class WP_Widget_Text extends WP_Widget {
 			 * core filter for 'widget_text_content' has been removed, or if do_shortcode() has already
 			 * been applied via a plugin adding do_shortcode() to 'widget_text' filters.
 			 */
-			if ( has_filter( 'widget_text_content', 'do_shortcode' ) && ! $widget_text_do_shortcode_priority ) {
+			if ( WP_Plugin_Functions::has_filter( 'widget_text_content', 'do_shortcode' ) && ! $widget_text_do_shortcode_priority ) {
 				if ( ! empty( $instance['filter'] ) ) {
-					$text = shortcode_unautop( $text );
+					$text = WP_Formatting_Functions::shortcode_unautop( $text );
 				}
 				$text = WP_Shortcodes_Functions::do_shortcode( $text );
 			}
@@ -320,11 +320,11 @@ class WP_Widget_Text extends WP_Widget {
 
 		// Restore post global.
 		$post = $original_post;
-		remove_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
+		WP_Plugin_Functions::remove_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
 
 		// Undo suspension of legacy plugin-supplied shortcode handling.
 		if ( $should_suspend_legacy_shortcode_support ) {
-			add_filter( 'widget_text', 'do_shortcode', $widget_text_do_shortcode_priority );
+			WP_Plugin_Functions::add_filter( 'widget_text', 'do_shortcode', $widget_text_do_shortcode_priority );
 		}
 
 		echo $args['before_widget'];
@@ -369,7 +369,7 @@ class WP_Widget_Text extends WP_Widget {
 	 * @return array Settings to save or bool false to cancel saving.
 	 */
 	public function update( $new_instance, $old_instance ) {
-		$new_instance = wp_parse_args(
+		$new_instance = WP_Functions_Functions::wp_parse_args(
 			$new_instance,
 			array(
 				'title'  => '',
@@ -381,11 +381,11 @@ class WP_Widget_Text extends WP_Widget {
 
 		$instance = $old_instance;
 
-		$instance['title'] = sanitize_text_field( $new_instance['title'] );
-		if ( current_user_can( 'unfiltered_html' ) ) {
+		$instance['title'] = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
+		if ( WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
 			$instance['text'] = $new_instance['text'];
 		} else {
-			$instance['text'] = wp_kses_post( $new_instance['text'] );
+			$instance['text'] = WP_Kses_Functions::wp_kses_post( $new_instance['text'] );
 		}
 
 		$instance['filter'] = ! empty( $new_instance['filter'] );
@@ -422,8 +422,8 @@ class WP_Widget_Text extends WP_Widget {
 	public function enqueue_preview_scripts() {
 		require_once dirname( __DIR__ ) . '/media.php';
 
-		wp_playlist_scripts( 'audio' );
-		wp_playlist_scripts( 'video' );
+		WP_Media_Functions::wp_playlist_scripts( 'audio' );
+		WP_Media_Functions::wp_playlist_scripts( 'video' );
 	}
 
 	/**
@@ -433,10 +433,10 @@ class WP_Widget_Text extends WP_Widget {
 	 */
 	public function enqueue_admin_scripts() {
 		WP_General_Template_Functions::wp_enqueue_editor();
-		wp_enqueue_media();
-		wp_enqueue_script( 'text-widgets' );
-		wp_add_inline_script( 'text-widgets', sprintf( 'wp.textWidgets.idBases.push( %s );', wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) );
-		wp_add_inline_script( 'text-widgets', 'wp.textWidgets.init();', 'after' );
+		WP_Media_Functions::wp_enqueue_media();
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'text-widgets' );
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'text-widgets', sprintf( 'wp.textWidgets.idBases.push( %s );', WP_Functions_Functions::wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) );
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'text-widgets', 'wp.textWidgets.init();', 'after' );
 	}
 
 	/**
@@ -452,7 +452,7 @@ class WP_Widget_Text extends WP_Widget {
 	 * @param array $instance Current settings.
 	 */
 	public function form( $instance ) {
-		$instance = wp_parse_args(
+		$instance = WP_Functions_Functions::wp_parse_args(
 			(array) $instance,
 			array(
 				'title' => '',
@@ -464,7 +464,7 @@ class WP_Widget_Text extends WP_Widget {
 			<?php
 
 			if ( WP_General_Template_Functions::user_can_richedit() ) {
-				add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
+				WP_Plugin_Functions::add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
 				$default_editor = 'tinymce';
 			} else {
 				$default_editor = 'html';
@@ -475,14 +475,14 @@ class WP_Widget_Text extends WP_Widget {
 
 			// Reset filter addition.
 			if ( WP_General_Template_Functions::user_can_richedit() ) {
-				remove_filter( 'the_editor_content', 'format_for_editor' );
+				WP_Plugin_Functions::remove_filter( 'the_editor_content', 'format_for_editor' );
 			}
 
 			// Prevent premature closing of textarea in case format_for_editor() didn't apply or the_editor_content filter did a wrong thing.
 			$escaped_text = preg_replace( '#</textarea#i', '&lt;/textarea', $text );
 
 			?>
-			<input id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" class="title sync-input" type="hidden" value="<?php echo esc_attr( $instance['title'] ); ?>">
+			<input id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" class="title sync-input" type="hidden" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['title'] ); ?>">
 			<textarea id="<?php echo $this->get_field_id( 'text' ); ?>" name="<?php echo $this->get_field_name( 'text' ); ?>" class="text sync-input" hidden><?php echo $escaped_text; ?></textarea>
 			<input id="<?php echo $this->get_field_id( 'filter' ); ?>" name="<?php echo $this->get_field_name( 'filter' ); ?>" class="filter sync-input" type="hidden" value="on">
 			<input id="<?php echo $this->get_field_id( 'visual' ); ?>" name="<?php echo $this->get_field_name( 'visual' ); ?>" class="visual sync-input" type="hidden" value="on">
@@ -490,7 +490,7 @@ class WP_Widget_Text extends WP_Widget {
 			<input id="<?php echo $this->get_field_id( 'visual' ); ?>" name="<?php echo $this->get_field_name( 'visual' ); ?>" class="visual" type="hidden" value="">
 			<p>
 				<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $instance['title'] ); ?>" />
+				<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['title'] ); ?>" />
 			</p>
 			<?php
 			if ( ! isset( $instance['visual'] ) ) {
@@ -499,7 +499,7 @@ class WP_Widget_Text extends WP_Widget {
 				$widget_info_message = __( 'This widget may have contained code that may work better in the &#8220;Custom HTML&#8221; widget. If you have not yet, how about trying that widget instead?' );
 			}
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$widget_info_message,
 				array(
 					'type'               => 'info',
@@ -509,7 +509,7 @@ class WP_Widget_Text extends WP_Widget {
 			?>
 			<p>
 				<label for="<?php echo $this->get_field_id( 'text' ); ?>"><?php _e( 'Content:' ); ?></label>
-				<textarea class="widefat" rows="16" cols="20" id="<?php echo $this->get_field_id( 'text' ); ?>" name="<?php echo $this->get_field_name( 'text' ); ?>"><?php echo esc_textarea( $instance['text'] ); ?></textarea>
+				<textarea class="widefat" rows="16" cols="20" id="<?php echo $this->get_field_id( 'text' ); ?>" name="<?php echo $this->get_field_name( 'text' ); ?>"><?php echo WP_Formatting_Functions::esc_textarea( $instance['text'] ); ?></textarea>
 			</p>
 			<p>
 				<input id="<?php echo $this->get_field_id( 'filter' ); ?>" name="<?php echo $this->get_field_name( 'filter' ); ?>" type="checkbox"<?php WP_General_Template_Functions::checked( ! empty( $instance['filter'] ) ); ?> />&nbsp;<label for="<?php echo $this->get_field_id( 'filter' ); ?>"><?php _e( 'Automatically add paragraphs' ); ?></label>

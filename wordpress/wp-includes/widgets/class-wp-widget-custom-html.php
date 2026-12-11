@@ -73,16 +73,16 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 		 * Note that the widgets component in the customizer will also do
 		 * the 'admin_print_scripts-widgets.php' action in WP_Customize_Widgets::print_scripts().
 		 */
-		add_action( 'admin_print_scripts-widgets.php', array( $this, 'enqueue_admin_scripts' ) );
+		WP_Plugin_Functions::add_action( 'admin_print_scripts-widgets.php', array( $this, 'enqueue_admin_scripts' ) );
 
 		/*
 		 * Note that the widgets component in the customizer will also do
 		 * the 'admin_footer-widgets.php' action in WP_Customize_Widgets::print_footer_scripts().
 		 */
-		add_action( 'admin_footer-widgets.php', array( 'WP_Widget_Custom_HTML', 'render_control_template_scripts' ) );
+		WP_Plugin_Functions::add_action( 'admin_footer-widgets.php', array( 'WP_Widget_Custom_HTML', 'render_control_template_scripts' ) );
 
 		// Note this action is used to ensure the help text is added to the end.
-		add_action( 'admin_head-widgets.php', array( 'WP_Widget_Custom_HTML', 'add_help_text' ) );
+		WP_Plugin_Functions::add_action( 'admin_head-widgets.php', array( 'WP_Widget_Custom_HTML', 'add_help_text' ) );
 	}
 
 	/**
@@ -97,7 +97,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 	 * @return array Attributes.
 	 */
 	public function _filter_gallery_shortcode_attrs( $attrs ) {
-		if ( ! is_singular() && empty( $attrs['id'] ) && empty( $attrs['include'] ) ) {
+		if ( ! WP_Query_Functions::is_singular() && empty( $attrs['id'] ) && empty( $attrs['include'] ) ) {
 			$attrs['id'] = -1;
 		}
 		return $attrs;
@@ -119,7 +119,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 
 		// Override global $post so filters (and shortcodes) apply in a consistent context.
 		$original_post = $post;
-		if ( is_singular() ) {
+		if ( WP_Query_Functions::is_singular() ) {
 			// Make sure post is always the queried object on singular queries (not from another sub-query that failed to clean up the global $post).
 			$post = WP_Query_Functions::get_queried_object();
 		} else {
@@ -128,7 +128,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 		}
 
 		// Prevent dumping out all attachments from the media library.
-		add_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
+		WP_Plugin_Functions::add_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
 
 		$instance = array_merge( $this->default_instance, $instance );
 
@@ -162,7 +162,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 
 		// Restore post global.
 		$post = $original_post;
-		remove_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
+		WP_Plugin_Functions::remove_filter( 'shortcode_atts_gallery', array( $this, '_filter_gallery_shortcode_attrs' ) );
 
 		// Inject the Text widget's container class name alongside this widget's class name for theme styling compatibility.
 		$args['before_widget'] = preg_replace( '/(?<=\sclass=["\'])/', 'widget_text ', $args['before_widget'] );
@@ -189,11 +189,11 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance          = array_merge( $this->default_instance, $old_instance );
-		$instance['title'] = sanitize_text_field( $new_instance['title'] );
-		if ( current_user_can( 'unfiltered_html' ) ) {
+		$instance['title'] = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
+		if ( WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
 			$instance['content'] = $new_instance['content'];
 		} else {
-			$instance['content'] = wp_kses_post( $new_instance['content'] );
+			$instance['content'] = WP_Kses_Functions::wp_kses_post( $new_instance['content'] );
 		}
 		return $instance;
 	}
@@ -214,15 +214,15 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 			)
 		);
 
-		wp_enqueue_script( 'custom-html-widgets' );
-		wp_add_inline_script( 'custom-html-widgets', sprintf( 'wp.customHtmlWidgets.idBases.push( %s );', wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'custom-html-widgets' );
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'custom-html-widgets', sprintf( 'wp.customHtmlWidgets.idBases.push( %s );', WP_Functions_Functions::wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) );
 
 		if ( empty( $settings ) ) {
 			$settings = array(
 				'disabled' => true,
 			);
 		}
-		wp_add_inline_script( 'custom-html-widgets', sprintf( 'wp.customHtmlWidgets.init( %s );', wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ), 'after' );
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'custom-html-widgets', sprintf( 'wp.customHtmlWidgets.init( %s );', WP_Functions_Functions::wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ), 'after' );
 
 		$l10n = array(
 			'errorNotice' => array(
@@ -233,7 +233,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 				// @todo This is lacking, as some languages have a dedicated dual form. For proper handling of plurals in JS, see #20491.
 			),
 		);
-		wp_add_inline_script( 'custom-html-widgets', sprintf( 'jQuery.extend( wp.customHtmlWidgets.l10n, %s );', wp_json_encode( $l10n, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ), 'after' );
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'custom-html-widgets', sprintf( 'jQuery.extend( wp.customHtmlWidgets.l10n, %s );', WP_Functions_Functions::wp_json_encode( $l10n, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ), 'after' );
 	}
 
 	/**
@@ -247,10 +247,10 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 	 * @param array $instance Current instance.
 	 */
 	public function form( $instance ) {
-		$instance = wp_parse_args( (array) $instance, $this->default_instance );
+		$instance = WP_Functions_Functions::wp_parse_args( (array) $instance, $this->default_instance );
 		?>
-		<input id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" class="title sync-input" type="hidden" value="<?php echo esc_attr( $instance['title'] ); ?>" />
-		<textarea id="<?php echo $this->get_field_id( 'content' ); ?>" name="<?php echo $this->get_field_name( 'content' ); ?>" class="content sync-input" hidden><?php echo esc_textarea( $instance['content'] ); ?></textarea>
+		<input id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" class="title sync-input" type="hidden" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['title'] ); ?>" />
+		<textarea id="<?php echo $this->get_field_id( 'content' ); ?>" name="<?php echo $this->get_field_name( 'content' ); ?>" class="content sync-input" hidden><?php echo WP_Formatting_Functions::esc_textarea( $instance['content'] ); ?></textarea>
 		<?php
 	}
 
@@ -273,10 +273,10 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 				<textarea id="{{ elementIdPrefix }}content" class="widefat code content" rows="16" cols="20"></textarea>
 			</p>
 
-			<?php if ( ! current_user_can( 'unfiltered_html' ) ) : ?>
+			<?php if ( ! WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) : ?>
 				<?php
 				$probably_unsafe_html = array( 'script', 'iframe', 'form', 'input', 'style' );
-				$allowed_html         = wp_kses_allowed_html( 'post' );
+				$allowed_html         = WP_Kses_Functions::wp_kses_allowed_html( 'post' );
 				$disallowed_html      = array_diff( $probably_unsafe_html, array_keys( $allowed_html ) );
 				?>
 				<?php if ( ! empty( $disallowed_html ) ) : ?>
@@ -311,7 +311,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 			$content .= sprintf(
 				/* translators: 1: Link to user profile, 2: Additional link attributes, 3: Accessibility text. */
 				__( 'The edit field automatically highlights code syntax. You can disable this in your <a href="%1$s" %2$s>user profile%3$s</a> to work in plain text mode.' ),
-				esc_url( WP_Link_Template_Functions::get_edit_profile_url() ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_profile_url() ),
 				'class="external-link" target="_blank"',
 				sprintf(
 					'<span class="screen-reader-text"> %s</span>',

@@ -394,7 +394,7 @@ class WP_Meta_Query {
 		$this->table_aliases = array();
 
 		$this->meta_table     = $meta_table;
-		$this->meta_id_column = sanitize_key( $type . '_id' );
+		$this->meta_id_column = WP_Formatting_Functions::sanitize_key( $type . '_id' );
 
 		$this->primary_table     = $primary_table;
 		$this->primary_id_column = $primary_id_column;

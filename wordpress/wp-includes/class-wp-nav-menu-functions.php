@@ -26,7 +26,7 @@ class WP_Nav_Menu_Functions {
 			}
 		}
 
-		if ( ! $menu_obj || is_wp_error( $menu_obj ) ) {
+		if ( ! $menu_obj || WP_Load_Functions::is_wp_error( $menu_obj ) ) {
 			$menu_obj = false;
 		}
 
@@ -51,7 +51,7 @@ class WP_Nav_Menu_Functions {
 
 		if (
 			$menu_obj &&
-			! is_wp_error( $menu_obj ) &&
+			! WP_Load_Functions::is_wp_error( $menu_obj ) &&
 			! empty( $menu_obj->taxonomy ) &&
 			'nav_menu' === $menu_obj->taxonomy
 		) {
@@ -77,7 +77,7 @@ class WP_Nav_Menu_Functions {
 
 	/** @see register_nav_menu() */
 	public static function register_nav_menu( $location, $description ) {
-		register_nav_menus( array( $location => $description ) );
+		WP_Nav_Menu_Functions::register_nav_menus( array( $location => $description ) );
 	}
 
 	/** @see get_registered_nav_menus() */
@@ -140,7 +140,7 @@ class WP_Nav_Menu_Functions {
 
 	/** @see is_nav_menu_item() */
 	public static function is_nav_menu_item( $menu_item_id = 0 ) {
-		return ( ! is_wp_error( $menu_item_id ) && ( 'nav_menu_item' === WP_Post_Functions::get_post_type( $menu_item_id ) ) );
+		return ( ! WP_Load_Functions::is_wp_error( $menu_item_id ) && ( 'nav_menu_item' === WP_Post_Functions::get_post_type( $menu_item_id ) ) );
 	}
 
 	/** @see wp_create_nav_menu() */
@@ -159,7 +159,7 @@ class WP_Nav_Menu_Functions {
 		$menu_objects = WP_Taxonomy_Functions::get_objects_in_term( $menu->term_id, 'nav_menu' );
 		if ( ! empty( $menu_objects ) ) {
 			foreach ( $menu_objects as $item ) {
-				wp_delete_post( $item );
+				WP_Post_Functions::wp_delete_post( $item );
 			}
 		}
 
@@ -174,7 +174,7 @@ class WP_Nav_Menu_Functions {
 		}
 		WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $locations );
 
-		if ( $result && ! is_wp_error( $result ) ) {
+		if ( $result && ! WP_Load_Functions::is_wp_error( $result ) ) {
 
 			/**
 			 * Fires after a navigation menu has been successfully deleted.
@@ -207,7 +207,7 @@ class WP_Nav_Menu_Functions {
 		$_possible_existing = WP_Taxonomy_Functions::get_term_by( 'name', $menu_data['menu-name'], 'nav_menu' );
 		if (
 			$_possible_existing &&
-			! is_wp_error( $_possible_existing ) &&
+			! WP_Load_Functions::is_wp_error( $_possible_existing ) &&
 			isset( $_possible_existing->term_id ) &&
 			$_possible_existing->term_id !== $menu_id
 		) {
@@ -216,13 +216,13 @@ class WP_Nav_Menu_Functions {
 				sprintf(
 					/* translators: %s: Menu name. */
 					__( 'The menu name %s conflicts with another menu name. Please try another.' ),
-					'<strong>' . esc_html( $menu_data['menu-name'] ) . '</strong>'
+					'<strong>' . WP_Formatting_Functions::esc_html( $menu_data['menu-name'] ) . '</strong>'
 				)
 			);
 		}
 
 		// Menu doesn't already exist, so create a new menu.
-		if ( ! $_menu || is_wp_error( $_menu ) ) {
+		if ( ! $_menu || WP_Load_Functions::is_wp_error( $_menu ) ) {
 			$menu_exists = WP_Taxonomy_Functions::get_term_by( 'name', $menu_data['menu-name'], 'nav_menu' );
 
 			if ( $menu_exists ) {
@@ -231,14 +231,14 @@ class WP_Nav_Menu_Functions {
 					sprintf(
 						/* translators: %s: Menu name. */
 						__( 'The menu name %s conflicts with another menu name. Please try another.' ),
-						'<strong>' . esc_html( $menu_data['menu-name'] ) . '</strong>'
+						'<strong>' . WP_Formatting_Functions::esc_html( $menu_data['menu-name'] ) . '</strong>'
 					)
 				);
 			}
 
 			$_menu = WP_Taxonomy_Functions::wp_insert_term( $menu_data['menu-name'], 'nav_menu', $args );
 
-			if ( is_wp_error( $_menu ) ) {
+			if ( WP_Load_Functions::is_wp_error( $_menu ) ) {
 				return $_menu;
 			}
 
@@ -263,7 +263,7 @@ class WP_Nav_Menu_Functions {
 
 		$update_response = WP_Taxonomy_Functions::wp_update_term( $menu_id, 'nav_menu', $args );
 
-		if ( is_wp_error( $update_response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $update_response ) ) {
 			return $update_response;
 		}
 
@@ -297,7 +297,7 @@ class WP_Nav_Menu_Functions {
 			return new WP_Error( 'invalid_menu_id', __( 'Invalid menu ID.' ) );
 		}
 
-		if ( is_wp_error( $menu ) ) {
+		if ( WP_Load_Functions::is_wp_error( $menu ) ) {
 			return $menu;
 		}
 
@@ -320,7 +320,7 @@ class WP_Nav_Menu_Functions {
 			'menu-item-post-date-gmt' => '',
 		);
 
-		$args = wp_parse_args( $menu_item_data, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $menu_item_data, $defaults );
 
 		if ( 0 === $menu_id ) {
 			$args['menu-item-position'] = 1;
@@ -374,7 +374,7 @@ class WP_Nav_Menu_Functions {
 				}
 			}
 
-			if ( wp_unslash( $args['menu-item-title'] ) === $original_title ) {
+			if ( WP_Formatting_Functions::wp_unslash( $args['menu-item-title'] ) === $original_title ) {
 				$args['menu-item-title'] = '';
 			}
 
@@ -406,8 +406,8 @@ class WP_Nav_Menu_Functions {
 		if ( ! $update ) {
 			$post['ID']          = 0;
 			$post['post_status'] = 'publish' === $args['menu-item-status'] ? 'publish' : 'draft';
-			$menu_item_db_id     = wp_insert_post( $post, true, $fire_after_hooks );
-			if ( ! $menu_item_db_id || is_wp_error( $menu_item_db_id ) ) {
+			$menu_item_db_id     = WP_Post_Functions::wp_insert_post( $post, true, $fire_after_hooks );
+			if ( ! $menu_item_db_id || WP_Load_Functions::is_wp_error( $menu_item_db_id ) ) {
 				return $menu_item_db_id;
 			}
 
@@ -431,7 +431,7 @@ class WP_Nav_Menu_Functions {
 		 */
 		if ( $menu_id && ( ! $update || ! WP_Taxonomy_Functions::is_object_in_term( $menu_item_db_id, 'nav_menu', (int) $menu->term_id ) ) ) {
 			$update_terms = WP_Taxonomy_Functions::wp_set_object_terms( $menu_item_db_id, array( $menu->term_id ), 'nav_menu' );
-			if ( is_wp_error( $update_terms ) ) {
+			if ( WP_Load_Functions::is_wp_error( $update_terms ) ) {
 				return $update_terms;
 			}
 		}
@@ -448,17 +448,17 @@ class WP_Nav_Menu_Functions {
 			$args['menu-item-parent-id'] = 0;
 		}
 
-		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_type', sanitize_key( $args['menu-item-type'] ) );
+		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_type', WP_Formatting_Functions::sanitize_key( $args['menu-item-type'] ) );
 		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_menu_item_parent', (string) ( (int) $args['menu-item-parent-id'] ) );
 		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_object_id', (string) ( (int) $args['menu-item-object-id'] ) );
-		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_object', sanitize_key( $args['menu-item-object'] ) );
-		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_target', sanitize_key( $args['menu-item-target'] ) );
+		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_object', WP_Formatting_Functions::sanitize_key( $args['menu-item-object'] ) );
+		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_target', WP_Formatting_Functions::sanitize_key( $args['menu-item-target'] ) );
 
 		$args['menu-item-classes'] = array_map( 'sanitize_html_class', explode( ' ', $args['menu-item-classes'] ) );
 		$args['menu-item-xfn']     = implode( ' ', array_map( 'sanitize_html_class', explode( ' ', $args['menu-item-xfn'] ) ) );
 		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_classes', $args['menu-item-classes'] );
 		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_xfn', $args['menu-item-xfn'] );
-		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_url', sanitize_url( $args['menu-item-url'] ) );
+		WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_url', WP_Formatting_Functions::sanitize_url( $args['menu-item-url'] ) );
 
 		if ( 0 === $menu_id ) {
 			WP_Post_Functions::update_post_meta( $menu_item_db_id, '_menu_item_orphaned', (string) time() );
@@ -472,7 +472,7 @@ class WP_Nav_Menu_Functions {
 			$post['post_status'] = ( 'draft' === $args['menu-item-status'] ) ? 'draft' : 'publish';
 
 			$update_post = WP_Post_Functions::wp_update_post( $post, true );
-			if ( is_wp_error( $update_post ) ) {
+			if ( WP_Load_Functions::is_wp_error( $update_post ) ) {
 				return $update_post;
 			}
 		}
@@ -500,7 +500,7 @@ class WP_Nav_Menu_Functions {
 			'hide_empty' => false,
 			'orderby'    => 'name',
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		/**
 		 * Filters the navigation menu objects being returned.
@@ -549,17 +549,17 @@ class WP_Nav_Menu_Functions {
 				),
 			),
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$items = WP_Post_Functions::get_posts( $args );
 		$items = array_map( 'wp_setup_nav_menu_item', $items );
 
-		if ( ! is_admin() ) { // Remove invalid items only on front end.
+		if ( ! WP_Load_Functions::is_admin() ) { // Remove invalid items only on front end.
 			$items = array_filter( $items, '_is_valid_nav_menu_item' );
 		}
 
 		if ( ARRAY_A === $args['output'] ) {
-			$items = wp_list_sort(
+			$items = WP_Functions_Functions::wp_list_sort(
 				$items,
 				array(
 					$args['output_key'] => 'ASC',
@@ -650,9 +650,9 @@ class WP_Nav_Menu_Functions {
 						if ( function_exists( 'get_post_states' ) ) {
 							$menu_post = WP_Post_Functions::get_post( $menu_item->object_id );
 							if ( $menu_post instanceof WP_Post ) {
-								$post_states = get_post_states( $menu_post );
+								$post_states = WP_Admin_Template_Functions::get_post_states( $menu_post );
 								if ( $post_states ) {
-									$menu_item->type_label = wp_strip_all_tags( implode( ', ', $post_states ) );
+									$menu_item->type_label = WP_Formatting_Functions::wp_strip_all_tags( implode( ', ', $post_states ) );
 								}
 							}
 						}
@@ -695,7 +695,7 @@ class WP_Nav_Menu_Functions {
 					}
 
 					$menu_item->type_label = __( 'Post Type Archive' );
-					$post_content          = wp_trim_words( $menu_item->post_content, 200 );
+					$post_content          = WP_Formatting_Functions::wp_trim_words( $menu_item->post_content, 200 );
 					$post_type_description = ( '' === $post_content ) ? $post_type_description : $post_content;
 					$menu_item->url        = WP_Link_Template_Functions::get_post_type_archive_link( $menu_item->object );
 
@@ -710,7 +710,7 @@ class WP_Nav_Menu_Functions {
 
 					$original_object = WP_Taxonomy_Functions::get_term( (int) $menu_item->object_id, $menu_item->object );
 
-					if ( $original_object && ! is_wp_error( $original_object ) ) {
+					if ( $original_object && ! WP_Load_Functions::is_wp_error( $original_object ) ) {
 						$menu_item->url = WP_Taxonomy_Functions::get_term_link( (int) $menu_item->object_id, $menu_item->object );
 						$original_title = $original_object->name;
 					} else {
@@ -751,7 +751,7 @@ class WP_Nav_Menu_Functions {
 					 *
 					 * @param string $description The menu item description.
 					 */
-					$menu_item->description = apply_filters( 'nav_menu_description', wp_trim_words( $menu_item->post_content, 200 ) );
+					$menu_item->description = apply_filters( 'nav_menu_description', WP_Formatting_Functions::wp_trim_words( $menu_item->post_content, 200 ) );
 				}
 
 				$menu_item->classes = ! isset( $menu_item->classes ) ? (array) WP_Post_Functions::get_post_meta( $menu_item->ID, '_menu_item_classes', true ) : $menu_item->classes;
@@ -858,7 +858,7 @@ class WP_Nav_Menu_Functions {
 		$menu_item_ids = WP_Nav_Menu_Functions::wp_get_associated_nav_menu_items( $object_id, 'post_type' );
 
 		foreach ( (array) $menu_item_ids as $menu_item_id ) {
-			wp_delete_post( $menu_item_id, true );
+			WP_Post_Functions::wp_delete_post( $menu_item_id, true );
 		}
 	}
 
@@ -869,7 +869,7 @@ class WP_Nav_Menu_Functions {
 		$menu_item_ids = WP_Nav_Menu_Functions::wp_get_associated_nav_menu_items( $object_id, 'taxonomy', $taxonomy );
 
 		foreach ( (array) $menu_item_ids as $menu_item_id ) {
-			wp_delete_post( $menu_item_id, true );
+			WP_Post_Functions::wp_delete_post( $menu_item_id, true );
 		}
 	}
 
@@ -881,7 +881,7 @@ class WP_Nav_Menu_Functions {
 		if ( ! empty( $post->post_parent ) ) {
 			return;
 		}
-		$auto_add = get_option( 'nav_menu_options' );
+		$auto_add = WP_Option_Functions::get_option( 'nav_menu_options' );
 		if ( empty( $auto_add ) || ! is_array( $auto_add ) || ! isset( $auto_add['auto_add'] ) ) {
 			return;
 		}
@@ -923,24 +923,24 @@ class WP_Nav_Menu_Functions {
 		if ( empty( $data['nav_menus_created_posts']['value'] ) ) {
 			return;
 		}
-		remove_action( 'delete_post', '_wp_delete_customize_changeset_dependent_auto_drafts' );
+		WP_Plugin_Functions::remove_action( 'delete_post', '_wp_delete_customize_changeset_dependent_auto_drafts' );
 		foreach ( $data['nav_menus_created_posts']['value'] as $stub_post_id ) {
 			if ( empty( $stub_post_id ) ) {
 				continue;
 			}
 			if ( 'auto-draft' === WP_Post_Functions::get_post_status( $stub_post_id ) ) {
-				wp_delete_post( $stub_post_id, true );
+				WP_Post_Functions::wp_delete_post( $stub_post_id, true );
 			} elseif ( 'draft' === WP_Post_Functions::get_post_status( $stub_post_id ) ) {
 				WP_Post_Functions::wp_trash_post( $stub_post_id );
 				WP_Post_Functions::delete_post_meta( $stub_post_id, '_customize_changeset_uuid' );
 			}
 		}
-		add_action( 'delete_post', '_wp_delete_customize_changeset_dependent_auto_drafts' );
+		WP_Plugin_Functions::add_action( 'delete_post', '_wp_delete_customize_changeset_dependent_auto_drafts' );
 	}
 
 	/** @see _wp_menus_changed() */
 	public static function _wp_menus_changed() {
-		$old_nav_menu_locations    = get_option( 'theme_switch_menu_locations', array() );
+		$old_nav_menu_locations    = WP_Option_Functions::get_option( 'theme_switch_menu_locations', array() );
 		$new_nav_menu_locations    = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		$mapped_nav_menu_locations = WP_Nav_Menu_Functions::wp_map_nav_menu_locations( $new_nav_menu_locations, $old_nav_menu_locations );
 
@@ -1060,11 +1060,11 @@ class WP_Nav_Menu_Functions {
 	public static function register_nav_menus( $locations = array() ) {
 		global $_wp_registered_nav_menus;
 
-		add_theme_support( 'menus' );
+		WP_Theme_Functions::add_theme_support( 'menus' );
 
 		foreach ( $locations as $key => $value ) {
 			if ( is_int( $key ) ) {
-				_doing_it_wrong( 'register_nav_menus', __( 'Nav menu locations must be strings.' ), '5.3.0' );
+				WP_Functions_Functions::_doing_it_wrong( 'register_nav_menus', __( 'Nav menu locations must be strings.' ), '5.3.0' );
 				break;
 			}
 		}

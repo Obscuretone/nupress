@@ -32,7 +32,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		$this->alt_option_name = 'widget_recent_comments';
 
 		if ( WP_Widgets_Functions::is_active_widget( false, false, $this->id_base ) || WP_Theme_Functions::is_customize_preview() ) {
-			add_action( 'wp_head', array( $this, 'recent_comments_style' ) );
+			WP_Plugin_Functions::add_action( 'wp_head', array( $this, 'recent_comments_style' ) );
 		}
 	}
 
@@ -50,7 +50,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		 * @param bool   $active  Whether the widget is active. Default true.
 		 * @param string $id_base The widget ID.
 		 */
-		if ( ! current_theme_supports( 'widgets' ) // Temp hack #14876.
+		if ( ! WP_Theme_Functions::current_theme_supports( 'widgets' ) // Temp hack #14876.
 			|| ! apply_filters( 'show_recent_comments_widget_style', true, $this->id_base ) ) {
 			return;
 		}
@@ -84,7 +84,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		/** This filter is documented in wp-includes/widgets/class-wp-widget-pages.php */
 		$title = apply_filters( 'widget_title', $title, $instance, $this->id_base );
 
-		$number = ( ! empty( $instance['number'] ) ) ? absint( $instance['number'] ) : 5;
+		$number = ( ! empty( $instance['number'] ) ) ? WP_Load_Functions::absint( $instance['number'] ) : 5;
 		if ( ! $number ) {
 			$number = 5;
 		}
@@ -120,7 +120,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		$recent_comments_id = ( $first_instance ) ? 'recentcomments' : "recentcomments-{$this->number}";
 		$first_instance     = false;
 
-		$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+		$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 		/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 		$format = apply_filters( 'navigation_widgets_format', $format );
@@ -129,14 +129,14 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 			// The title may be filtered: Strip out HTML and make sure the aria-label is never empty.
 			$title      = trim( strip_tags( $title ) );
 			$aria_label = $title ? $title : $default_title;
-			$output    .= '<nav aria-label="' . esc_attr( $aria_label ) . '">';
+			$output    .= '<nav aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '">';
 		}
 
-		$output .= '<ul id="' . esc_attr( $recent_comments_id ) . '">';
+		$output .= '<ul id="' . WP_Formatting_Functions::esc_attr( $recent_comments_id ) . '">';
 		if ( is_array( $comments ) && $comments ) {
 			// Prime cache for associated posts. (Prime post term cache if we need it for permalinks.)
-			$post_ids = array_unique( wp_list_pluck( $comments, 'comment_post_ID' ) );
-			WP_Post_Functions::_prime_post_caches( $post_ids, strpos( get_option( 'permalink_structure' ), '%category%' ), false );
+			$post_ids = array_unique( WP_Functions_Functions::wp_list_pluck( $comments, 'comment_post_ID' ) );
+			WP_Post_Functions::_prime_post_caches( $post_ids, strpos( WP_Option_Functions::get_option( 'permalink_structure' ), '%category%' ), false );
 
 			foreach ( (array) $comments as $comment ) {
 				$output .= '<li class="recentcomments">';
@@ -144,7 +144,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 					/* translators: Comments widget. 1: Comment author, 2: Post link. */
 					_x( '%1$s on %2$s', 'widgets' ),
 					'<span class="comment-author-link">' . WP_Comment_Template_Functions::get_comment_author_link( $comment ) . '</span>',
-					'<a href="' . esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ) . '">' . WP_Post_Template_Functions::get_the_title( $comment->comment_post_ID ) . '</a>'
+					'<a href="' . WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ) . '">' . WP_Post_Template_Functions::get_the_title( $comment->comment_post_ID ) . '</a>'
 				);
 				$output .= '</li>';
 			}
@@ -172,8 +172,8 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance           = $old_instance;
-		$instance['title']  = sanitize_text_field( $new_instance['title'] );
-		$instance['number'] = absint( $new_instance['number'] );
+		$instance['title']  = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
+		$instance['number'] = WP_Load_Functions::absint( $new_instance['number'] );
 		return $instance;
 	}
 
@@ -186,11 +186,11 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 	 */
 	public function form( $instance ) {
 		$title  = $instance['title'] ?? '';
-		$number = isset( $instance['number'] ) ? absint( $instance['number'] ) : 5;
+		$number = isset( $instance['number'] ) ? WP_Load_Functions::absint( $instance['number'] ) : 5;
 		?>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" />
+			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $title ); ?>" />
 		</p>
 
 		<p>
@@ -208,6 +208,6 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 	 * @deprecated 4.4.0 Fragment caching was removed in favor of split queries.
 	 */
 	public function flush_widget_cache() {
-		_deprecated_function( __METHOD__, '4.4.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.4.0' );
 	}
 }

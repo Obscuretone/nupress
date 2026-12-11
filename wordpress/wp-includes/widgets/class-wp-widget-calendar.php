@@ -62,7 +62,7 @@ class WP_Widget_Calendar extends WP_Widget {
 		} else {
 			echo '<div class="calendar_wrap">';
 		}
-		get_calendar();
+		WP_General_Template_Functions::get_calendar();
 		echo '</div>';
 		echo $args['after_widget'];
 
@@ -81,7 +81,7 @@ class WP_Widget_Calendar extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance          = $old_instance;
-		$instance['title'] = sanitize_text_field( $new_instance['title'] );
+		$instance['title'] = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
 
 		return $instance;
 	}
@@ -94,11 +94,11 @@ class WP_Widget_Calendar extends WP_Widget {
 	 * @param array $instance Current settings.
 	 */
 	public function form( $instance ) {
-		$instance = wp_parse_args( (array) $instance, array( 'title' => '' ) );
+		$instance = WP_Functions_Functions::wp_parse_args( (array) $instance, array( 'title' => '' ) );
 		?>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $instance['title'] ); ?>" />
+			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['title'] ); ?>" />
 		</p>
 		<?php
 	}

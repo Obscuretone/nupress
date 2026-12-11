@@ -92,7 +92,7 @@ class WP_Widget_Pages extends WP_Widget {
 				echo $args['before_title'] . $title . $args['after_title'];
 			}
 
-			$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+			$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 			/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 			$format = apply_filters( 'navigation_widgets_format', $format );
@@ -101,7 +101,7 @@ class WP_Widget_Pages extends WP_Widget {
 				// The title may be filtered: Strip out HTML and make sure the aria-label is never empty.
 				$title      = trim( strip_tags( $title ) );
 				$aria_label = $title ? $title : $default_title;
-				echo '<nav aria-label="' . esc_attr( $aria_label ) . '">';
+				echo '<nav aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '">';
 			}
 			?>
 
@@ -130,14 +130,14 @@ class WP_Widget_Pages extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance          = $old_instance;
-		$instance['title'] = sanitize_text_field( $new_instance['title'] );
+		$instance['title'] = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
 		if ( in_array( $new_instance['sortby'], array( 'post_title', 'menu_order', 'ID' ), true ) ) {
 			$instance['sortby'] = $new_instance['sortby'];
 		} else {
 			$instance['sortby'] = 'menu_order';
 		}
 
-		$instance['exclude'] = sanitize_text_field( $new_instance['exclude'] );
+		$instance['exclude'] = WP_Formatting_Functions::sanitize_text_field( $new_instance['exclude'] );
 
 		return $instance;
 	}
@@ -151,7 +151,7 @@ class WP_Widget_Pages extends WP_Widget {
 	 */
 	public function form( $instance ) {
 		// Defaults.
-		$instance = wp_parse_args(
+		$instance = WP_Functions_Functions::wp_parse_args(
 			(array) $instance,
 			array(
 				'sortby'  => 'post_title',
@@ -161,13 +161,13 @@ class WP_Widget_Pages extends WP_Widget {
 		);
 		?>
 		<p>
-			<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php _e( 'Title:' ); ?></label>
-			<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text" value="<?php echo esc_attr( $instance['title'] ); ?>" />
+			<label for="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php _e( 'Title:' ); ?></label>
+			<input class="widefat" id="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_id( 'title' ) ); ?>" name="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['title'] ); ?>" />
 		</p>
 
 		<p>
-			<label for="<?php echo esc_attr( $this->get_field_id( 'sortby' ) ); ?>"><?php _e( 'Sort by:' ); ?></label>
-			<select name="<?php echo esc_attr( $this->get_field_name( 'sortby' ) ); ?>" id="<?php echo esc_attr( $this->get_field_id( 'sortby' ) ); ?>" class="widefat">
+			<label for="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_id( 'sortby' ) ); ?>"><?php _e( 'Sort by:' ); ?></label>
+			<select name="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_name( 'sortby' ) ); ?>" id="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_id( 'sortby' ) ); ?>" class="widefat">
 				<option value="post_title"<?php WP_General_Template_Functions::selected( $instance['sortby'], 'post_title' ); ?>><?php _e( 'Page title' ); ?></option>
 				<option value="menu_order"<?php WP_General_Template_Functions::selected( $instance['sortby'], 'menu_order' ); ?>><?php _e( 'Page order' ); ?></option>
 				<option value="ID"<?php WP_General_Template_Functions::selected( $instance['sortby'], 'ID' ); ?>><?php _e( 'Page ID' ); ?></option>
@@ -175,8 +175,8 @@ class WP_Widget_Pages extends WP_Widget {
 		</p>
 
 		<p>
-			<label for="<?php echo esc_attr( $this->get_field_id( 'exclude' ) ); ?>"><?php _e( 'Exclude:' ); ?></label>
-			<input type="text" value="<?php echo esc_attr( $instance['exclude'] ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'exclude' ) ); ?>" id="<?php echo esc_attr( $this->get_field_id( 'exclude' ) ); ?>" class="widefat" />
+			<label for="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_id( 'exclude' ) ); ?>"><?php _e( 'Exclude:' ); ?></label>
+			<input type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['exclude'] ); ?>" name="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_name( 'exclude' ) ); ?>" id="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_id( 'exclude' ) ); ?>" class="widefat" />
 			<br />
 			<small><?php _e( 'Page IDs, separated by commas.' ); ?></small>
 		</p>

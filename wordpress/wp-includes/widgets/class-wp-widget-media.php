@@ -70,7 +70,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 *                                for information on accepted arguments. Default empty array.
 	 */
 	public function __construct( $id_base, $name, $widget_options = array(), $control_options = array() ) {
-		$widget_opts = wp_parse_args(
+		$widget_opts = WP_Functions_Functions::wp_parse_args(
 			$widget_options,
 			array(
 				'description'                 => self::get_default_description(),
@@ -80,7 +80,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 			)
 		);
 
-		$control_opts = wp_parse_args( $control_options, array() );
+		$control_opts = WP_Functions_Functions::wp_parse_args( $control_options, array() );
 
 		$this->l10n = array_merge( self::get_l10n_defaults(), array_filter( $this->l10n ) );
 
@@ -111,19 +111,19 @@ abstract class WP_Widget_Media extends WP_Widget {
 		 * Note that the widgets component in the customizer will also do
 		 * the 'admin_print_scripts-widgets.php' action in WP_Customize_Widgets::print_scripts().
 		 */
-		add_action( 'admin_print_scripts-widgets.php', array( $this, 'enqueue_admin_scripts' ) );
+		WP_Plugin_Functions::add_action( 'admin_print_scripts-widgets.php', array( $this, 'enqueue_admin_scripts' ) );
 
 		if ( $this->is_preview() ) {
-			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_preview_scripts' ) );
+			WP_Plugin_Functions::add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_preview_scripts' ) );
 		}
 
 		/*
 		 * Note that the widgets component in the customizer will also do
 		 * the 'admin_footer-widgets.php' action in WP_Customize_Widgets::print_footer_scripts().
 		 */
-		add_action( 'admin_footer-widgets.php', array( $this, 'render_control_template_scripts' ) );
+		WP_Plugin_Functions::add_action( 'admin_footer-widgets.php', array( $this, 'render_control_template_scripts' ) );
 
-		add_filter( 'display_media_states', array( $this, 'display_media_state' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'display_media_states', array( $this, 'display_media_state' ), 10, 2 );
 	}
 
 	/**
@@ -227,7 +227,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 * @param array $instance Saved setting from the database.
 	 */
 	public function widget( $args, $instance ) {
-		$instance = wp_parse_args( $instance, wp_list_pluck( $this->get_instance_schema(), 'default' ) );
+		$instance = WP_Functions_Functions::wp_parse_args( $instance, WP_Functions_Functions::wp_list_pluck( $this->get_instance_schema(), 'default' ) );
 
 		// Short-circuit if no media is selected.
 		if ( ! $this->has_content( $instance ) ) {
@@ -291,14 +291,14 @@ abstract class WP_Widget_Media extends WP_Widget {
 				$value = false;
 			}
 
-			if ( true !== rest_validate_value_from_schema( $value, $field_schema, $field ) ) {
+			if ( true !== WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $field_schema, $field ) ) {
 				continue;
 			}
 
-			$value = rest_sanitize_value_from_schema( $value, $field_schema );
+			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $field_schema );
 
 			// @codeCoverageIgnoreStart
-			if ( is_wp_error( $value ) ) {
+			if ( WP_Load_Functions::is_wp_error( $value ) ) {
 				continue; // Handle case when rest_sanitize_value_from_schema() ever returns WP_Error as its phpdoc @return tag indicates.
 			}
 
@@ -306,7 +306,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 			if ( isset( $field_schema['sanitize_callback'] ) ) {
 				$value = call_user_func( $field_schema['sanitize_callback'], $value );
 			}
-			if ( is_wp_error( $value ) ) {
+			if ( WP_Load_Functions::is_wp_error( $value ) ) {
 				continue;
 			}
 			$old_instance[ $field ] = $value;
@@ -337,19 +337,19 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 */
 	final public function form( $instance ) {
 		$instance_schema = $this->get_instance_schema();
-		$instance        = wp_array_slice_assoc(
-			wp_parse_args( (array) $instance, wp_list_pluck( $instance_schema, 'default' ) ),
+		$instance        = WP_Functions_Functions::wp_array_slice_assoc(
+			WP_Functions_Functions::wp_parse_args( (array) $instance, WP_Functions_Functions::wp_list_pluck( $instance_schema, 'default' ) ),
 			array_keys( $instance_schema )
 		);
 
 		foreach ( $instance as $name => $value ) : ?>
 			<input
 				type="hidden"
-				data-property="<?php echo esc_attr( $name ); ?>"
+				data-property="<?php echo WP_Formatting_Functions::esc_attr( $name ); ?>"
 				class="media-widget-instance-property"
-				name="<?php echo esc_attr( $this->get_field_name( $name ) ); ?>"
-				id="<?php echo esc_attr( $this->get_field_id( $name ) ); // Needed specifically by wpWidgets.appendTitle(). ?>"
-				value="<?php echo esc_attr( is_array( $value ) ? implode( ',', $value ) : (string) $value ); ?>"
+				name="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_name( $name ) ); ?>"
+				id="<?php echo WP_Formatting_Functions::esc_attr( $this->get_field_id( $name ) ); // Needed specifically by wpWidgets.appendTitle(). ?>"
+				value="<?php echo WP_Formatting_Functions::esc_attr( is_array( $value ) ? implode( ',', $value ) : (string) $value ); ?>"
 			/>
 			<?php
 		endforeach;
@@ -380,7 +380,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 		if ( 1 === $use_count ) {
 			$states[] = $this->l10n['media_library_state_single'];
 		} elseif ( $use_count > 0 ) {
-			$states[] = sprintf( translate_nooped_plural( $this->l10n['media_library_state_multi'], $use_count ), number_format_i18n( $use_count ) );
+			$states[] = sprintf( WP_L10n_Functions::translate_nooped_plural( $this->l10n['media_library_state_multi'], $use_count ), WP_Functions_Functions::number_format_i18n( $use_count ) );
 		}
 
 		return $states;
@@ -404,8 +404,8 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 * @since 4.8.0
 	 */
 	public function enqueue_admin_scripts() {
-		wp_enqueue_media();
-		wp_enqueue_script( 'media-widgets' );
+		WP_Media_Functions::wp_enqueue_media();
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-widgets' );
 	}
 
 	/**
@@ -415,26 +415,26 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 */
 	public function render_control_template_scripts() {
 		?>
-		<script type="text/html" id="tmpl-widget-media-<?php echo esc_attr( $this->id_base ); ?>-control">
+		<script type="text/html" id="tmpl-widget-media-<?php echo WP_Formatting_Functions::esc_attr( $this->id_base ); ?>-control">
 			<# var elementIdPrefix = 'el' + String( Math.random() ) + '_' #>
 			<p>
 				<label for="{{ elementIdPrefix }}title"><?php esc_html_e( 'Title:' ); ?></label>
 				<input id="{{ elementIdPrefix }}title" type="text" class="widefat title">
 			</p>
-			<div class="media-widget-preview <?php echo esc_attr( $this->id_base ); ?>">
+			<div class="media-widget-preview <?php echo WP_Formatting_Functions::esc_attr( $this->id_base ); ?>">
 				<div class="attachment-media-view">
 					<button type="button" class="select-media button-add-media not-selected">
-						<?php echo esc_html( $this->l10n['add_media'] ); ?>
+						<?php echo WP_Formatting_Functions::esc_html( $this->l10n['add_media'] ); ?>
 					</button>
 				</div>
 			</div>
 			<p class="media-widget-buttons">
 				<button type="button" class="button edit-media selected">
-					<?php echo esc_html( $this->l10n['edit_media'] ); ?>
+					<?php echo WP_Formatting_Functions::esc_html( $this->l10n['edit_media'] ); ?>
 				</button>
 			<?php if ( ! empty( $this->l10n['replace_media'] ) ) : ?>
 				<button type="button" class="button change-media select-media selected">
-					<?php echo esc_html( $this->l10n['replace_media'] ); ?>
+					<?php echo WP_Formatting_Functions::esc_html( $this->l10n['replace_media'] ); ?>
 				</button>
 			<?php endif; ?>
 			</p>
@@ -503,7 +503,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 			'missing_attachment'         => sprintf(
 				/* translators: %s: URL to media library. */
 				__( 'That file cannot be found. Check your <a href="%s">media library</a> and make sure it was not deleted.' ),
-				esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) )
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) )
 			),
 			/* translators: %d: Widget count. */
 			'media_library_state_multi'  => _n_noop( 'Media Widget (%d)', 'Media Widget (%d)' ),

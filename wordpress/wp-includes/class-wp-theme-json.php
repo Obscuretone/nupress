@@ -1023,7 +1023,7 @@ class WP_Theme_JSON {
 		// Nearest first: this node, then its variation's block.
 		$base_styles = array( $node );
 		foreach ( array( $style_variation['path'] ?? null, $block_metadata['path'] ?? null ) as $path ) {
-			$layer = $path ? _wp_array_get( $this->theme_json, $path ) : null;
+			$layer = $path ? WP_Functions_Functions::_wp_array_get( $this->theme_json, $path ) : null;
 			if ( is_array( $layer ) ) {
 				$base_styles[] = $layer;
 			}
@@ -1157,11 +1157,11 @@ class WP_Theme_JSON {
 				foreach ( $preset_metadata['path'] as $subpath ) {
 					$path[] = $subpath;
 				}
-				$preset = _wp_array_get( $this->theme_json, $path, null );
+				$preset = WP_Functions_Functions::_wp_array_get( $this->theme_json, $path, null );
 				if ( null !== $preset ) {
 					// If the preset is not already keyed by origin.
 					if ( isset( $preset[0] ) || empty( $preset ) ) {
-						_wp_array_set( $this->theme_json, $path, array( $origin => $preset ) );
+						WP_Functions_Functions::_wp_array_set( $this->theme_json, $path, array( $origin => $preset ) );
 					}
 				}
 			}
@@ -1169,23 +1169,23 @@ class WP_Theme_JSON {
 
 		// In addition to presets, spacingScale (which generates presets) is also keyed by origin.
 		$scale_path    = array( 'settings', 'spacing', 'spacingScale' );
-		$spacing_scale = _wp_array_get( $this->theme_json, $scale_path, null );
+		$spacing_scale = WP_Functions_Functions::_wp_array_get( $this->theme_json, $scale_path, null );
 		if ( is_array( $spacing_scale ) ) {
 			// If the spacingScale is not already keyed by origin.
 			if ( empty( array_intersect( array_keys( $spacing_scale ), static::VALID_ORIGINS ) ) ) {
-				_wp_array_set( $this->theme_json, $scale_path, array( $origin => $spacing_scale ) );
+				WP_Functions_Functions::_wp_array_set( $this->theme_json, $scale_path, array( $origin => $spacing_scale ) );
 			}
 		}
 
 		// Pre-generate the spacingSizes from spacingScale.
 		$scale_path    = array( 'settings', 'spacing', 'spacingScale', $origin );
-		$spacing_scale = _wp_array_get( $this->theme_json, $scale_path, null );
+		$spacing_scale = WP_Functions_Functions::_wp_array_get( $this->theme_json, $scale_path, null );
 		if ( isset( $spacing_scale ) ) {
 			$sizes_path           = array( 'settings', 'spacing', 'spacingSizes', $origin );
-			$spacing_sizes        = _wp_array_get( $this->theme_json, $sizes_path, array() );
+			$spacing_sizes        = WP_Functions_Functions::_wp_array_get( $this->theme_json, $sizes_path, array() );
 			$spacing_scale_sizes  = self::compute_spacing_sizes( $spacing_scale );
 			$merged_spacing_sizes = self::merge_spacing_sizes( $spacing_scale_sizes, $spacing_sizes );
-			_wp_array_set( $this->theme_json, $sizes_path, $merged_spacing_sizes );
+			WP_Functions_Functions::_wp_array_set( $this->theme_json, $sizes_path, $merged_spacing_sizes );
 		}
 	}
 
@@ -1249,7 +1249,7 @@ class WP_Theme_JSON {
 				}
 				$merged_data = array_replace_recursive( $top_level_data, $block_level_data );
 				if ( ! empty( $merged_data ) ) {
-					_wp_array_set( $new_theme_json, array( 'styles', 'blocks', $block_type, 'variations', $variation_name ), $merged_data );
+					WP_Functions_Functions::_wp_array_set( $new_theme_json, array( 'styles', 'blocks', $block_type, 'variations', $variation_name ), $merged_data );
 				}
 			}
 		}
@@ -1301,8 +1301,8 @@ class WP_Theme_JSON {
 			 * Use "unset prop" as a marker instead of "null" because
 			 * "null" can be a valid value for some props (e.g. blockGap).
 			 */
-			if ( 'unset prop' === _wp_array_get( $context, $path, 'unset prop' ) ) {
-				_wp_array_set( $context, $path, true );
+			if ( 'unset prop' === WP_Functions_Functions::_wp_array_get( $context, $path, 'unset prop' ) ) {
+				WP_Functions_Functions::_wp_array_set( $context, $path, true );
 			}
 		}
 
@@ -1574,7 +1574,7 @@ class WP_Theme_JSON {
 				foreach ( static::get_setting_nodes( array( 'settings' => $result ) ) as $node ) {
 					foreach ( static::PRESETS_METADATA as $preset_metadata ) {
 						$path    = array_merge( array_slice( $node['path'], 1 ), $preset_metadata['path'] );
-						$presets = _wp_array_get( $result, $path, null );
+						$presets = WP_Functions_Functions::_wp_array_get( $result, $path, null );
 						if ( ! is_array( $presets ) ) {
 							continue;
 						}
@@ -1587,7 +1587,7 @@ class WP_Theme_JSON {
 								}
 							}
 						}
-						_wp_array_set( $result, $path, $presets );
+						WP_Functions_Functions::_wp_array_set( $result, $path, $presets );
 					}
 				}
 			}
@@ -2051,7 +2051,7 @@ class WP_Theme_JSON {
 			if ( is_array( $schema[ $key ] ) ) {
 				if ( ! is_array( $value ) ) {
 					unset( $tree[ $key ] );
-				} elseif ( wp_is_numeric_array( $value ) ) {
+				} elseif ( WP_Functions_Functions::wp_is_numeric_array( $value ) ) {
 					// If indexed, process each item in the array.
 					foreach ( $value as $item_key => $item_value ) {
 						if ( isset( $schema[ $key ][0] ) && is_array( $schema[ $key ][0] ) ) {
@@ -2140,7 +2140,7 @@ class WP_Theme_JSON {
 
 		if ( is_string( $types ) ) {
 			// Dispatch error and map old arguments to new ones.
-			_deprecated_argument( __FUNCTION__, '5.9.0' );
+			WP_Functions_Functions::_deprecated_argument( __FUNCTION__, '5.9.0' );
 			if ( 'block_styles' === $types ) {
 				$types = array( 'styles', 'presets' );
 			} elseif ( 'css_variables' === $types ) {
@@ -2273,7 +2273,7 @@ class WP_Theme_JSON {
 	 * @return string The global styles custom CSS.
 	 */
 	public function get_custom_css() {
-		_deprecated_function( __METHOD__, '6.7.0', 'get_stylesheet' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.7.0', 'get_stylesheet' );
 		// Add the global styles root CSS.
 		$stylesheet = $this->theme_json['styles']['css'] ?? '';
 
@@ -2392,7 +2392,7 @@ class WP_Theme_JSON {
 		$block_type  = null;
 
 		// Skip outputting layout styles if explicitly disabled.
-		if ( current_theme_supports( 'disable-layout-styles' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' ) ) {
 			return $block_rules;
 		}
 
@@ -2406,8 +2406,8 @@ class WP_Theme_JSON {
 		$selector                 = $block_metadata['selector'] ?? '';
 		$has_block_gap_support    = isset( $this->theme_json['settings']['spacing']['blockGap'] );
 		$has_fallback_gap_support = ! $has_block_gap_support; // This setting isn't useful yet: it exists as a placeholder for a future explicit fallback gap styles support.
-		$node                     = $options['node'] ?? _wp_array_get( $this->theme_json, $block_metadata['path'], array() );
-		$layout_definitions       = wp_get_layout_definitions();
+		$node                     = $options['node'] ?? WP_Functions_Functions::_wp_array_get( $this->theme_json, $block_metadata['path'], array() );
+		$layout_definitions       = WP_Block_Supports_Layout_Functions::wp_get_layout_definitions();
 		$layout_selector_pattern  = '/^[a-zA-Z0-9\-\.\,\ *+>:\(\)]*$/'; // Allow alphanumeric classnames, spaces, wildcard, sibling, child combinator and pseudo class selectors.
 
 		/*
@@ -2637,7 +2637,7 @@ class WP_Theme_JSON {
 			}
 
 			$selector      = $metadata['selector'];
-			$node          = _wp_array_get( $this->theme_json, $metadata['path'], array() );
+			$node          = WP_Functions_Functions::_wp_array_get( $this->theme_json, $metadata['path'], array() );
 			$preset_rules .= static::compute_preset_classes( $node, $selector, $origins );
 		}
 
@@ -2674,7 +2674,7 @@ class WP_Theme_JSON {
 
 			$selector          = $metadata['selector'];
 			$feature_selectors = $metadata['selectors'] ?? array();
-			$node              = _wp_array_get( $this->theme_json, $metadata['path'], array() );
+			$node              = WP_Functions_Functions::_wp_array_get( $this->theme_json, $metadata['path'], array() );
 
 			/*
 			 * Group preset declarations by selector. Blocks that define
@@ -2964,7 +2964,7 @@ class WP_Theme_JSON {
 	 * @return array Array of presets where each key is a slug and each value is the preset value.
 	 */
 	protected static function get_settings_values_by_slug( $settings, $preset_metadata, $origins ) {
-		$preset_per_origin = _wp_array_get( $settings, $preset_metadata['path'], array() );
+		$preset_per_origin = WP_Functions_Functions::_wp_array_get( $settings, $preset_metadata['path'], array() );
 
 		$result = array();
 		foreach ( $origins as $origin ) {
@@ -2972,7 +2972,7 @@ class WP_Theme_JSON {
 				continue;
 			}
 			foreach ( $preset_per_origin[ $origin ] as $preset ) {
-				$slug = _wp_to_kebab_case( $preset['slug'] );
+				$slug = WP_Functions_Functions::_wp_to_kebab_case( $preset['slug'] );
 
 				$value = '';
 				if ( isset( $preset_metadata['value_key'], $preset[ $preset_metadata['value_key'] ] ) ) {
@@ -3010,7 +3010,7 @@ class WP_Theme_JSON {
 			$origins = static::VALID_ORIGINS;
 		}
 
-		$preset_per_origin = _wp_array_get( $settings, $preset_metadata['path'], array() );
+		$preset_per_origin = WP_Functions_Functions::_wp_array_get( $settings, $preset_metadata['path'], array() );
 
 		$result = array();
 		foreach ( $origins as $origin ) {
@@ -3018,7 +3018,7 @@ class WP_Theme_JSON {
 				continue;
 			}
 			foreach ( $preset_per_origin[ $origin ] as $preset ) {
-				$slug = _wp_to_kebab_case( $preset['slug'] );
+				$slug = WP_Functions_Functions::_wp_to_kebab_case( $preset['slug'] );
 
 				// Use the array as a set so we don't get duplicates.
 				$result[ $slug ] = $slug;
@@ -3147,7 +3147,7 @@ class WP_Theme_JSON {
 			$new_key = $prefix . str_replace(
 				'/',
 				'-',
-				strtolower( _wp_to_kebab_case( $property ) )
+				strtolower( WP_Functions_Functions::_wp_to_kebab_case( $property ) )
 			);
 
 			if ( is_array( $value ) ) {
@@ -3274,7 +3274,7 @@ class WP_Theme_JSON {
 				 * and therefore the original $value will be returned.
 				 * Pass the current theme_json settings to override any global settings.
 				 */
-				$value = wp_get_typography_font_size_value( array( 'size' => $value ), $settings );
+				$value = WP_Block_Supports_Typography_Functions::wp_get_typography_font_size_value( array( 'size' => $value ), $settings );
 			}
 
 			if ( 'aspect-ratio' === $css_property ) {
@@ -3353,7 +3353,7 @@ class WP_Theme_JSON {
 	 * @return string|array Style property value.
 	 */
 	protected static function get_property_value( $styles, $path, $theme_json = null ) {
-		$value = _wp_array_get( $styles, $path, '' );
+		$value = WP_Functions_Functions::_wp_array_get( $styles, $path, '' );
 
 		if ( '' === $value || null === $value ) {
 			// No need to process the value further.
@@ -3369,7 +3369,7 @@ class WP_Theme_JSON {
 		 */
 		if ( is_array( $value ) && isset( $value['ref'] ) && is_string( $value['ref'] ) ) {
 			$value_path = explode( '.', $value['ref'] );
-			$ref_value  = _wp_array_get( $theme_json, $value_path );
+			$ref_value  = WP_Functions_Functions::_wp_array_get( $theme_json, $value_path );
 			// Background Image refs can refer to a string or an array containing a URL string.
 			$ref_value_url = $ref_value['url'] ?? null;
 			// Only use the ref value if we find anything.
@@ -3380,7 +3380,7 @@ class WP_Theme_JSON {
 			if ( is_array( $ref_value ) && isset( $ref_value['ref'] ) ) {
 				$path_string      = json_encode( $path );
 				$ref_value_string = json_encode( $ref_value );
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'get_property_value',
 					sprintf(
 						/* translators: 1: theme.json, 2: Value name, 3: Value path, 4: Another value name. */
@@ -4067,7 +4067,7 @@ class WP_Theme_JSON {
 			}
 
 			unset( $base_path[ $index ] );
-			$layer = _wp_array_get( $tree, array_values( $base_path ) );
+			$layer = WP_Functions_Functions::_wp_array_get( $tree, array_values( $base_path ) );
 			if ( is_array( $layer ) ) {
 				$base_styles[] = $layer;
 			}
@@ -4103,8 +4103,8 @@ class WP_Theme_JSON {
 		}
 
 		$escapes = array_merge(
-			wp_get_state_text_clip_escape( $state_style, $base_clip ),
-			wp_get_state_text_fill_reset( $state_style )
+			WP_Block_Supports_States_Functions::wp_get_state_text_clip_escape( $state_style, $base_clip ),
+			WP_Block_Supports_States_Functions::wp_get_state_text_fill_reset( $state_style )
 		);
 
 		foreach ( $escapes as $name => $value ) {
@@ -4129,7 +4129,7 @@ class WP_Theme_JSON {
 	 * @return string Styles for the block.
 	 */
 	public function get_styles_for_block( $block_metadata ) {
-		$node                     = _wp_array_get( $this->theme_json, $block_metadata['path'], array() );
+		$node                     = WP_Functions_Functions::_wp_array_get( $this->theme_json, $block_metadata['path'], array() );
 		$use_root_padding         = isset( $this->theme_json['settings']['useRootPaddingAwareAlignments'] ) && true === $this->theme_json['settings']['useRootPaddingAwareAlignments'];
 		$selector                 = $block_metadata['selector'];
 		$settings                 = $this->theme_json['settings'] ?? array();
@@ -4162,7 +4162,7 @@ class WP_Theme_JSON {
 		$style_variation_layout_metadata       = array();
 		if ( ! $media_query && ! empty( $block_metadata['variations'] ) ) {
 			foreach ( $block_metadata['variations'] as $style_variation ) {
-				$style_variation_node = _wp_array_get( $this->theme_json, $style_variation['path'], array() );
+				$style_variation_node = WP_Functions_Functions::_wp_array_get( $this->theme_json, $style_variation['path'], array() );
 
 				// Generate any feature/subfeature style declarations for the current style variation.
 				$variation_declarations = static::get_feature_declarations_for_node( $block_metadata, $style_variation_node );
@@ -4653,7 +4653,7 @@ class WP_Theme_JSON {
 		}
 
 		if ( is_array( $path ) ) {
-			$value = _wp_array_get( $data, $path );
+			$value = WP_Functions_Functions::_wp_array_get( $data, $path );
 			if ( null !== $value ) {
 				return $value;
 			}
@@ -4689,12 +4689,12 @@ class WP_Theme_JSON {
 			$scale_path = array( 'settings', 'spacing', 'spacingScale', $origin );
 
 			// Apply the base spacing scale to the current layer.
-			$base_spacing_scale = _wp_array_get( $this->theme_json, $scale_path, array() );
+			$base_spacing_scale = WP_Functions_Functions::_wp_array_get( $this->theme_json, $scale_path, array() );
 			if ( is_array( $base_spacing_scale ) ) {
 				$flattened_spacing_scale = array_replace( $flattened_spacing_scale, $base_spacing_scale );
 			}
 
-			$spacing_scale = _wp_array_get( $incoming_data, $scale_path, null );
+			$spacing_scale = WP_Functions_Functions::_wp_array_get( $incoming_data, $scale_path, null );
 			if ( ! is_array( $spacing_scale ) ) {
 				continue;
 			}
@@ -4704,11 +4704,11 @@ class WP_Theme_JSON {
 
 			// Generate and merge the scales for this layer.
 			$sizes_path           = array( 'settings', 'spacing', 'spacingSizes', $origin );
-			$spacing_sizes        = _wp_array_get( $incoming_data, $sizes_path, array() );
+			$spacing_sizes        = WP_Functions_Functions::_wp_array_get( $incoming_data, $sizes_path, array() );
 			$spacing_scale_sizes  = self::compute_spacing_sizes( $flattened_spacing_scale );
 			$merged_spacing_sizes = self::merge_spacing_sizes( $spacing_scale_sizes, $spacing_sizes );
 
-			_wp_array_set( $incoming_data, $sizes_path, $merged_spacing_sizes );
+			WP_Functions_Functions::_wp_array_set( $incoming_data, $sizes_path, $merged_spacing_sizes );
 		}
 
 		/*
@@ -4741,9 +4741,9 @@ class WP_Theme_JSON {
 			$path[] = 'spacing';
 			$path[] = 'units';
 
-			$content = _wp_array_get( $incoming_data, $path, null );
+			$content = WP_Functions_Functions::_wp_array_get( $incoming_data, $path, null );
 			if ( isset( $content ) ) {
-				_wp_array_set( $this->theme_json, $path, $content );
+				WP_Functions_Functions::_wp_array_set( $this->theme_json, $path, $content );
 			}
 
 			// Replace the presets.
@@ -4751,10 +4751,10 @@ class WP_Theme_JSON {
 				$prevent_override = $preset_metadata['prevent_override'];
 				if ( is_array( $prevent_override ) ) {
 					$global_path  = array_merge( array( 'settings' ), $prevent_override );
-					$global_value = _wp_array_get( $this->theme_json, $global_path, null );
+					$global_value = WP_Functions_Functions::_wp_array_get( $this->theme_json, $global_path, null );
 
 					$node_level_path  = array_merge( $node['path'], $prevent_override );
-					$prevent_override = _wp_array_get( $this->theme_json, $node_level_path, $global_value );
+					$prevent_override = WP_Functions_Functions::_wp_array_get( $this->theme_json, $node_level_path, $global_value );
 				}
 
 				foreach ( static::VALID_ORIGINS as $origin ) {
@@ -4766,7 +4766,7 @@ class WP_Theme_JSON {
 					$path   = $base_path;
 					$path[] = $origin;
 
-					$content = _wp_array_get( $incoming_data, $path, null );
+					$content = WP_Functions_Functions::_wp_array_get( $incoming_data, $path, null );
 					if ( ! isset( $content ) ) {
 						continue;
 					}
@@ -4786,14 +4786,14 @@ class WP_Theme_JSON {
 					// Filter out default slugs from theme presets when defaults should not be overridden.
 					if ( 'theme' === $origin && $prevent_override ) {
 						$slugs_node    = static::get_default_slugs( $this->theme_json, $node['path'] );
-						$preset_global = _wp_array_get( $slugs_global, $preset_metadata['path'], array() );
-						$preset_node   = _wp_array_get( $slugs_node, $preset_metadata['path'], array() );
+						$preset_global = WP_Functions_Functions::_wp_array_get( $slugs_global, $preset_metadata['path'], array() );
+						$preset_node   = WP_Functions_Functions::_wp_array_get( $slugs_node, $preset_metadata['path'], array() );
 						$preset_slugs  = array_merge_recursive( $preset_global, $preset_node );
 
 						$content = static::filter_slugs( $content, $preset_slugs );
 					}
 
-					_wp_array_set( $this->theme_json, $path, $content );
+					WP_Functions_Functions::_wp_array_set( $this->theme_json, $path, $content );
 				}
 			}
 		}
@@ -4819,9 +4819,9 @@ class WP_Theme_JSON {
 			 * as they themselves are specific object definitions for the style.
 			 */
 			$background_image_path = array_merge( $path, static::PROPERTIES_METADATA['background-image'] );
-			$content               = _wp_array_get( $incoming_data, $background_image_path, null );
+			$content               = WP_Functions_Functions::_wp_array_get( $incoming_data, $background_image_path, null );
 			if ( isset( $content ) ) {
-				_wp_array_set( $this->theme_json, $background_image_path, $content );
+				WP_Functions_Functions::_wp_array_set( $this->theme_json, $background_image_path, $content );
 			}
 		}
 	}
@@ -4840,7 +4840,7 @@ class WP_Theme_JSON {
 
 		$filters = '';
 		foreach ( $setting_nodes as $metadata ) {
-			$node = _wp_array_get( $this->theme_json, $metadata['path'], array() );
+			$node = WP_Functions_Functions::_wp_array_get( $this->theme_json, $metadata['path'], array() );
 			if ( empty( $node['color']['duotone'] ) ) {
 				continue;
 			}
@@ -4872,7 +4872,7 @@ class WP_Theme_JSON {
 	 * @return bool|null True if the preset should override the defaults, false if not. Null if the override parameter is invalid.
 	 */
 	protected static function should_override_preset( $theme_json, $path, $override ) {
-		_deprecated_function( __METHOD__, '6.0.0', 'get_metadata_boolean' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.0.0', 'get_metadata_boolean' );
 
 		if ( is_bool( $override ) ) {
 			return $override;
@@ -4891,13 +4891,13 @@ class WP_Theme_JSON {
 		 * so they should override the defaults.
 		 */
 		if ( is_array( $override ) ) {
-			$value = _wp_array_get( $theme_json, array_merge( $path, $override ) );
+			$value = WP_Functions_Functions::_wp_array_get( $theme_json, array_merge( $path, $override ) );
 			if ( isset( $value ) ) {
 				return ! $value;
 			}
 
 			// Search the top-level key if none was found for this node.
-			$value = _wp_array_get( $theme_json, array_merge( array( 'settings' ), $override ) );
+			$value = WP_Functions_Functions::_wp_array_get( $theme_json, array_merge( array( 'settings' ), $override ) );
 			if ( isset( $value ) ) {
 				return ! $value;
 			}
@@ -4937,7 +4937,7 @@ class WP_Theme_JSON {
 			}
 			$path[] = 'default';
 
-			$preset = _wp_array_get( $data, $path, null );
+			$preset = WP_Functions_Functions::_wp_array_get( $data, $path, null );
 			if ( ! isset( $preset ) ) {
 				continue;
 			}
@@ -4949,7 +4949,7 @@ class WP_Theme_JSON {
 				}
 			}
 
-			_wp_array_set( $slugs, $metadata['path'], $slugs_for_preset );
+			WP_Functions_Functions::_wp_array_set( $slugs, $metadata['path'], $slugs_for_preset );
 		}
 
 		return $slugs;
@@ -4967,7 +4967,7 @@ class WP_Theme_JSON {
 	protected function get_name_from_defaults( $slug, $base_path ) {
 		$path            = $base_path;
 		$path[]          = 'default';
-		$default_content = _wp_array_get( $this->theme_json, $path, null );
+		$default_content = WP_Functions_Functions::_wp_array_get( $this->theme_json, $path, null );
 		if ( ! $default_content ) {
 			return null;
 		}
@@ -5037,7 +5037,7 @@ class WP_Theme_JSON {
 		$responsive_media_queries = static::get_viewport_media_queries( $theme_json['settings']['viewport'] ?? null );
 
 		foreach ( $style_nodes as $metadata ) {
-			$input = _wp_array_get( $theme_json, $metadata['path'], array() );
+			$input = WP_Functions_Functions::_wp_array_get( $theme_json, $metadata['path'], array() );
 			if ( empty( $input ) ) {
 				continue;
 			}
@@ -5047,7 +5047,7 @@ class WP_Theme_JSON {
 				: null;
 
 			// The global styles custom CSS is not sanitized, but can only be edited by users with 'edit_css' capability.
-			if ( isset( $input['css'] ) && current_user_can( 'edit_css' ) ) {
+			if ( isset( $input['css'] ) && WP_Capabilities_Functions::current_user_can( 'edit_css' ) ) {
 				$output = $input;
 			} else {
 				$output = static::remove_insecure_styles( $input );
@@ -5093,19 +5093,19 @@ class WP_Theme_JSON {
 					}
 
 					// Responsive custom CSS is allowed for users with 'edit_css' capability.
-					if ( isset( $input[ $breakpoint ]['css'] ) && current_user_can( 'edit_css' ) ) {
+					if ( isset( $input[ $breakpoint ]['css'] ) && WP_Capabilities_Functions::current_user_can( 'edit_css' ) ) {
 						$output[ $breakpoint ]['css'] = $input[ $breakpoint ]['css'];
 					}
 				}
 			}
 
 			if ( ! empty( $output ) ) {
-				_wp_array_set( $sanitized, $metadata['path'], $output );
+				WP_Functions_Functions::_wp_array_set( $sanitized, $metadata['path'], $output );
 			}
 
 			if ( isset( $metadata['variations'] ) ) {
 				foreach ( $metadata['variations'] as $variation ) {
-					$variation_input = _wp_array_get( $theme_json, $variation['path'], array() );
+					$variation_input = WP_Functions_Functions::_wp_array_get( $theme_json, $variation['path'], array() );
 					if ( empty( $variation_input ) ) {
 						continue;
 					}
@@ -5142,14 +5142,14 @@ class WP_Theme_JSON {
 							}
 
 							// Responsive custom CSS is allowed for users with 'edit_css' capability.
-							if ( isset( $variation_input[ $breakpoint ]['css'] ) && current_user_can( 'edit_css' ) ) {
+							if ( isset( $variation_input[ $breakpoint ]['css'] ) && WP_Capabilities_Functions::current_user_can( 'edit_css' ) ) {
 								$variation_output[ $breakpoint ]['css'] = $variation_input[ $breakpoint ]['css'];
 							}
 						}
 					}
 
 					if ( ! empty( $variation_output ) ) {
-						_wp_array_set( $sanitized, $variation['path'], $variation_output );
+						WP_Functions_Functions::_wp_array_set( $sanitized, $variation['path'], $variation_output );
 					}
 				}
 			}
@@ -5157,14 +5157,14 @@ class WP_Theme_JSON {
 
 		$setting_nodes = static::get_setting_nodes( $theme_json );
 		foreach ( $setting_nodes as $metadata ) {
-			$input = _wp_array_get( $theme_json, $metadata['path'], array() );
+			$input = WP_Functions_Functions::_wp_array_get( $theme_json, $metadata['path'], array() );
 			if ( empty( $input ) ) {
 				continue;
 			}
 
 			$output = static::remove_insecure_settings( $input, array( 'settings' ) === $metadata['path'] );
 			if ( ! empty( $output ) ) {
-				_wp_array_set( $sanitized, $metadata['path'], $output );
+				WP_Functions_Functions::_wp_array_set( $sanitized, $metadata['path'], $output );
 			}
 		}
 
@@ -5301,9 +5301,9 @@ class WP_Theme_JSON {
 
 			// Validate boolean type markers.
 			if ( is_bool( $schema_value ) ) {
-				$value = _wp_array_get( $input, $current_path, null );
+				$value = WP_Functions_Functions::_wp_array_get( $input, $current_path, null );
 				if ( is_bool( $value ) ) {
-					_wp_array_set( $output, $current_path, $value ); // Preserve boolean value.
+					WP_Functions_Functions::_wp_array_set( $output, $current_path, $value ); // Preserve boolean value.
 				}
 			} elseif ( is_array( $schema_value ) ) {
 				self::preserve_valid_typed_settings( $input, $output, $schema_value, $current_path ); // Recurse into nested structure.
@@ -5328,7 +5328,7 @@ class WP_Theme_JSON {
 			foreach ( static::VALID_ORIGINS as $origin ) {
 				$path_with_origin   = $preset_metadata['path'];
 				$path_with_origin[] = $origin;
-				$presets            = _wp_array_get( $input, $path_with_origin, null );
+				$presets            = WP_Functions_Functions::_wp_array_get( $input, $path_with_origin, null );
 				if ( null === $presets ) {
 					continue;
 				}
@@ -5336,8 +5336,8 @@ class WP_Theme_JSON {
 				$escaped_preset = array();
 				foreach ( $presets as $preset ) {
 					if (
-						esc_attr( esc_html( $preset['name'] ) ) === $preset['name'] &&
-						sanitize_html_class( $preset['slug'] ) === $preset['slug']
+						WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::esc_html( $preset['name'] ) ) === $preset['name'] &&
+						WP_Formatting_Functions::sanitize_html_class( $preset['slug'] ) === $preset['slug']
 					) {
 						$value = null;
 						if ( isset( $preset_metadata['value_key'], $preset[ $preset_metadata['value_key'] ] ) ) {
@@ -5364,7 +5364,7 @@ class WP_Theme_JSON {
 				}
 
 				if ( ! empty( $escaped_preset ) ) {
-					_wp_array_set( $output, $path_with_origin, $escaped_preset );
+					WP_Functions_Functions::_wp_array_set( $output, $path_with_origin, $escaped_preset );
 				}
 			}
 		}
@@ -5403,9 +5403,9 @@ class WP_Theme_JSON {
 				 * Check the value isn't an array before adding so as to not
 				 * double up shorthand and longhand styles.
 				 */
-				$value = _wp_array_get( $input, $path, array() );
+				$value = WP_Functions_Functions::_wp_array_get( $input, $path, array() );
 				if ( ! is_array( $value ) ) {
-					_wp_array_set( $output, $path, $value );
+					WP_Functions_Functions::_wp_array_set( $output, $path, $value );
 				}
 			}
 		}
@@ -5427,7 +5427,7 @@ class WP_Theme_JSON {
 	 */
 	protected static function is_safe_css_declaration( $property_name, $property_value ) {
 		$style_to_validate = $property_name . ': ' . $property_value;
-		$filtered          = esc_html( safecss_filter_attr( $style_to_validate ) );
+		$filtered          = WP_Formatting_Functions::esc_html( WP_Kses_Functions::safecss_filter_attr( $style_to_validate ) );
 		return ! empty( trim( $filtered ) );
 	}
 
@@ -5443,12 +5443,12 @@ class WP_Theme_JSON {
 	private static function remove_indirect_properties( $input, &$output ) {
 		foreach ( static::INDIRECT_PROPERTIES_METADATA as $property => $paths ) {
 			foreach ( $paths as $path ) {
-				$value = _wp_array_get( $input, $path );
+				$value = WP_Functions_Functions::_wp_array_get( $input, $path );
 				if (
 					is_string( $value ) &&
 					static::is_safe_css_declaration( $property, $value )
 				) {
-					_wp_array_set( $output, $path, $value );
+					WP_Functions_Functions::_wp_array_set( $output, $path, $value );
 				}
 			}
 		}
@@ -5594,7 +5594,7 @@ class WP_Theme_JSON {
 				foreach ( $preset_metadata['path'] as $preset_metadata_path ) {
 					$path[] = $preset_metadata_path;
 				}
-				$preset = _wp_array_get( $output, $path, null );
+				$preset = WP_Functions_Functions::_wp_array_get( $output, $path, null );
 				if ( null === $preset ) {
 					continue;
 				}
@@ -5618,7 +5618,7 @@ class WP_Theme_JSON {
 				foreach ( $items as $slug => $value ) {
 					$flattened_preset[] = array_merge( array( 'slug' => (string) $slug ), $value );
 				}
-				_wp_array_set( $output, $path, $flattened_preset );
+				WP_Functions_Functions::_wp_array_set( $output, $path, $flattened_preset );
 			}
 		}
 
@@ -5637,7 +5637,7 @@ class WP_Theme_JSON {
 				 * Use "unset prop" as a marker instead of "null" because
 				 * "null" can be a valid value for some props (e.g. blockGap).
 				 */
-				$opt_in_value = _wp_array_get( $output, $full_path, 'unset prop' );
+				$opt_in_value = WP_Functions_Functions::_wp_array_get( $output, $full_path, 'unset prop' );
 				if ( 'unset prop' === $opt_in_value ) {
 					$all_opt_ins_are_set = false;
 					break;
@@ -5647,7 +5647,7 @@ class WP_Theme_JSON {
 			if ( $all_opt_ins_are_set ) {
 				$node_path_with_appearance_tools   = $node['path'];
 				$node_path_with_appearance_tools[] = 'appearanceTools';
-				_wp_array_set( $output, $node_path_with_appearance_tools, true );
+				WP_Functions_Functions::_wp_array_set( $output, $node_path_with_appearance_tools, true );
 				foreach ( static::APPEARANCE_TOOLS_OPT_INS as $opt_in_path ) {
 					$full_path = $node['path'];
 					foreach ( $opt_in_path as $opt_in_path_item ) {
@@ -5657,7 +5657,7 @@ class WP_Theme_JSON {
 					 * Use "unset prop" as a marker instead of "null" because
 					 * "null" can be a valid value for some props (e.g. blockGap).
 					 */
-					$opt_in_value = _wp_array_get( $output, $full_path, 'unset prop' );
+					$opt_in_value = WP_Functions_Functions::_wp_array_get( $output, $full_path, 'unset prop' );
 					if ( true !== $opt_in_value ) {
 						continue;
 					}
@@ -5694,7 +5694,7 @@ class WP_Theme_JSON {
 			}
 		}
 
-		wp_recursive_ksort( $output );
+		WP_Functions_Functions::wp_recursive_ksort( $output );
 
 		return $output;
 	}
@@ -5710,7 +5710,7 @@ class WP_Theme_JSON {
 	 * @return void
 	 */
 	public function set_spacing_sizes() {
-		_deprecated_function( __METHOD__, '6.6.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.6.0' );
 
 		$spacing_scale = $this->theme_json['settings']['spacing']['spacingScale'] ?? array();
 
@@ -5725,7 +5725,7 @@ class WP_Theme_JSON {
 			|| ! is_numeric( $spacing_scale['mediumStep'] )
 			|| ( '+' !== $spacing_scale['operator'] && '*' !== $spacing_scale['operator'] ) ) {
 			if ( ! empty( $spacing_scale ) ) {
-				wp_trigger_error(
+				WP_Functions_Functions::wp_trigger_error(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: theme.json, 2: settings.spacing.spacingScale */
@@ -5753,7 +5753,7 @@ class WP_Theme_JSON {
 			}
 		}
 
-		_wp_array_set( $this->theme_json, array( 'settings', 'spacing', 'spacingSizes', 'default' ), $spacing_sizes );
+		WP_Functions_Functions::_wp_array_set( $this->theme_json, array( 'settings', 'spacing', 'spacingSizes', 'default' ), $spacing_sizes );
 	}
 
 	/**
@@ -5838,7 +5838,7 @@ class WP_Theme_JSON {
 			return array();
 		}
 
-		$unit            = '%' === $spacing_scale['unit'] ? '%' : sanitize_title( $spacing_scale['unit'] );
+		$unit            = '%' === $spacing_scale['unit'] ? '%' : WP_Formatting_Functions::sanitize_title( $spacing_scale['unit'] );
 		$current_step    = $spacing_scale['mediumStep'];
 		$steps_mid_point = round( $spacing_scale['steps'] / 2, 0 );
 		$x_small_count   = null;
@@ -5958,7 +5958,7 @@ class WP_Theme_JSON {
 			 * `WP_Duotone` looks up presets by kebab-cased filter ID.
 			 */
 			if ( 3 === count( $parts ) && 'preset' === $parts[0] ) {
-				$parts[2] = _wp_to_kebab_case( $parts[2] );
+				$parts[2] = WP_Functions_Functions::_wp_to_kebab_case( $parts[2] );
 			}
 
 			$value = 'var(--wp--' . implode( $token_out, $parts ) . ')';

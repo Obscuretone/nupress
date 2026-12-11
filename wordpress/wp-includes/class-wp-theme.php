@@ -323,7 +323,7 @@ final class WP_Theme implements ArrayAccess {
 					sprintf(
 						/* translators: %s: Theme directory name. */
 						__( 'The theme directory "%s" does not exist.' ),
-						esc_html( $this->stylesheet )
+						WP_Formatting_Functions::esc_html( $this->stylesheet )
 					)
 				);
 			} else {
@@ -366,7 +366,7 @@ final class WP_Theme implements ArrayAccess {
 			);
 			return;
 		} else {
-			$this->headers = get_file_data( $this->theme_root . '/' . $theme_file, self::$file_headers, 'theme' );
+			$this->headers = WP_Functions_Functions::get_file_data( $this->theme_root . '/' . $theme_file, self::$file_headers, 'theme' );
 			/*
 			 * Default themes always trump their pretenders.
 			 * Properly identify default themes that are inside a directory within wp-content/themes.
@@ -449,7 +449,7 @@ final class WP_Theme implements ArrayAccess {
 			 * wp-content/themes/directory-of-themes/*
 			 */
 			$parent_dir  = dirname( $this->stylesheet );
-			$directories = search_theme_directories();
+			$directories = WP_Theme_Functions::search_theme_directories();
 
 			if ( '.' !== $parent_dir
 				&& file_exists( $this->theme_root . '/' . $parent_dir . '/' . $this->template . '/index.php' )
@@ -468,7 +468,7 @@ final class WP_Theme implements ArrayAccess {
 					sprintf(
 						/* translators: %s: Theme directory name. */
 						__( 'The parent theme is missing. Please install the "%s" parent theme.' ),
-						esc_html( $this->template )
+						WP_Formatting_Functions::esc_html( $this->template )
 					)
 				);
 				$this->cache_add(
@@ -497,7 +497,7 @@ final class WP_Theme implements ArrayAccess {
 					sprintf(
 						/* translators: %s: Theme directory name. */
 						__( 'The "%s" theme is not a valid parent theme.' ),
-						esc_html( $_child->template )
+						WP_Formatting_Functions::esc_html( $_child->template )
 					)
 				);
 				$_child->cache_add(
@@ -518,7 +518,7 @@ final class WP_Theme implements ArrayAccess {
 						sprintf(
 							/* translators: %s: Theme directory name. */
 							__( 'The "%s" theme is not a valid parent theme.' ),
-							esc_html( $this->template )
+							WP_Formatting_Functions::esc_html( $this->template )
 						)
 					);
 					$this->cache_add(
@@ -539,7 +539,7 @@ final class WP_Theme implements ArrayAccess {
 			$this->parent = new WP_Theme( $this->template, $theme_root_template ?? $this->theme_root, $this );
 		}
 
-		if ( wp_paused_themes()->get( $this->stylesheet ) && ( ! is_wp_error( $this->errors ) || ! isset( $this->errors->errors['theme_paused'] ) ) ) {
+		if ( WP_Error_Protection_Functions::wp_paused_themes()->get( $this->stylesheet ) && ( ! WP_Load_Functions::is_wp_error( $this->errors ) || ! isset( $this->errors->errors['theme_paused'] ) ) ) {
 			$this->errors = new WP_Error( 'theme_paused', __( 'This theme failed to load properly and was paused within the admin backend.' ) );
 		}
 
@@ -776,7 +776,7 @@ final class WP_Theme implements ArrayAccess {
 	 * @return WP_Error|false WP_Error if there are errors, or false.
 	 */
 	public function errors() {
-		return is_wp_error( $this->errors ) ? $this->errors : false;
+		return WP_Load_Functions::is_wp_error( $this->errors ) ? $this->errors : false;
 	}
 
 	/**
@@ -1001,7 +1001,7 @@ final class WP_Theme implements ArrayAccess {
 					'strong'  => true,
 				);
 
-				$value = wp_kses( $value, $header_tags );
+				$value = WP_Kses_Functions::wp_kses( $value, $header_tags );
 				break;
 			case 'Author':
 				// There shouldn't be anchor tags in Author, but some themes like to be challenging.
@@ -1018,11 +1018,11 @@ final class WP_Theme implements ArrayAccess {
 					'strong'  => true,
 				);
 
-				$value = wp_kses( $value, $header_tags_with_a );
+				$value = WP_Kses_Functions::wp_kses( $value, $header_tags_with_a );
 				break;
 			case 'ThemeURI':
 			case 'AuthorURI':
-				$value = sanitize_url( $value );
+				$value = WP_Formatting_Functions::sanitize_url( $value );
 				break;
 			case 'Tags':
 				$value = array_filter( array_map( 'trim', explode( ',', strip_tags( $value ) ) ) );
@@ -1052,11 +1052,11 @@ final class WP_Theme implements ArrayAccess {
 		switch ( $header ) {
 			case 'Name':
 				if ( empty( $value ) ) {
-					$value = esc_html( $this->get_stylesheet() );
+					$value = WP_Formatting_Functions::esc_html( $this->get_stylesheet() );
 				}
 				break;
 			case 'Description':
-				$value = wptexturize( $value );
+				$value = WP_Formatting_Functions::wptexturize( $value );
 				break;
 			case 'Author':
 				if ( $this->get( 'AuthorURI' ) ) {
@@ -1068,13 +1068,13 @@ final class WP_Theme implements ArrayAccess {
 			case 'Tags':
 				static $comma = null;
 				if ( ! isset( $comma ) ) {
-					$comma = wp_get_list_item_separator();
+					$comma = WP_L10n_Functions::wp_get_list_item_separator();
 				}
 				$value = implode( $comma, $value );
 				break;
 			case 'ThemeURI':
 			case 'AuthorURI':
-				$value = esc_url( $value );
+				$value = WP_Formatting_Functions::esc_url( $value );
 				break;
 		}
 
@@ -1101,7 +1101,7 @@ final class WP_Theme implements ArrayAccess {
 				}
 
 				// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain
-				$this->name_translated = translate( $value, $this->get( 'TextDomain' ) );
+				$this->name_translated = WP_L10n_Functions::translate( $value, $this->get( 'TextDomain' ) );
 
 				return $this->name_translated;
 			case 'Tags':
@@ -1155,7 +1155,7 @@ final class WP_Theme implements ArrayAccess {
 
 			default:
 				// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain
-				$value = translate( $value, $this->get( 'TextDomain' ) );
+				$value = WP_L10n_Functions::translate( $value, $this->get( 'TextDomain' ) );
 		}
 		return $value;
 	}
@@ -1375,7 +1375,7 @@ final class WP_Theme implements ArrayAccess {
 			$files = (array) $this->get_files( 'php', 1, true );
 
 			foreach ( $files as $file => $full_path ) {
-				$headers = get_file_data(
+				$headers = WP_Functions_Functions::get_file_data(
 					$full_path,
 					array(
 						'TemplateName'     => 'Template Name',
@@ -1394,7 +1394,7 @@ final class WP_Theme implements ArrayAccess {
 				}
 
 				foreach ( $types as $type ) {
-					$type                      = sanitize_key( $type );
+					$type                      = WP_Formatting_Functions::sanitize_key( $type );
 					$post_templates[ $type ] ??= array();
 
 					$post_templates[ $type ][ $file ] = $headers['TemplateName'];
@@ -1404,8 +1404,8 @@ final class WP_Theme implements ArrayAccess {
 			$this->cache_add( 'post_templates', $post_templates );
 		}
 
-		if ( current_theme_supports( 'block-templates' ) ) {
-			$block_templates = get_block_templates( array(), 'wp_template' );
+		if ( WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
+			$block_templates = WP_Block_Template_Utils_Functions::get_block_templates( array(), 'wp_template' );
 			foreach ( WP_Post_Functions::get_post_types( array( 'public' => true ) ) as $type ) {
 				foreach ( $block_templates as $block_template ) {
 					if ( ! $block_template->is_custom ) {
@@ -1514,7 +1514,7 @@ final class WP_Theme implements ArrayAccess {
 			$_extensions = implode( '|', $extensions );
 		}
 
-		$relative_path = trailingslashit( $relative_path );
+		$relative_path = WP_Formatting_Functions::trailingslashit( $relative_path );
 		if ( '/' === $relative_path ) {
 			$relative_path = '';
 		}
@@ -1571,7 +1571,7 @@ final class WP_Theme implements ArrayAccess {
 			return false;
 		}
 
-		if ( is_textdomain_loaded( $textdomain ) ) {
+		if ( WP_L10n_Functions::is_textdomain_loaded( $textdomain ) ) {
 			$this->textdomain_loaded = true;
 			return true;
 		}
@@ -1584,7 +1584,7 @@ final class WP_Theme implements ArrayAccess {
 			$path .= '/languages';
 		}
 
-		$this->textdomain_loaded = load_theme_textdomain( $textdomain, $path );
+		$this->textdomain_loaded = WP_L10n_Functions::load_theme_textdomain( $textdomain, $path );
 		return $this->textdomain_loaded;
 	}
 
@@ -1599,7 +1599,7 @@ final class WP_Theme implements ArrayAccess {
 	 * @return bool Whether the theme is allowed for the network. Returns true in single-site.
 	 */
 	public function is_allowed( $check = 'both', $blog_id = null ) {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return true;
 		}
 
@@ -1757,8 +1757,8 @@ final class WP_Theme implements ArrayAccess {
 	public static function get_allowed_on_site( $blog_id = null ) {
 		static $allowed_themes = array();
 
-		if ( ! $blog_id || ! is_multisite() ) {
-			$blog_id = get_current_blog_id();
+		if ( ! $blog_id || ! WP_Load_Functions::is_multisite() ) {
+			$blog_id = WP_Load_Functions::get_current_blog_id();
 		}
 
 		if ( isset( $allowed_themes[ $blog_id ] ) ) {
@@ -1773,13 +1773,13 @@ final class WP_Theme implements ArrayAccess {
 			return (array) apply_filters( 'site_allowed_themes', $allowed_themes[ $blog_id ], $blog_id );
 		}
 
-		$current = get_current_blog_id() === $blog_id;
+		$current = WP_Load_Functions::get_current_blog_id() === $blog_id;
 
 		if ( $current ) {
-			$allowed_themes[ $blog_id ] = get_option( 'allowedthemes' );
+			$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowedthemes' );
 		} else {
 			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
-			$allowed_themes[ $blog_id ] = get_option( 'allowedthemes' );
+			$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowedthemes' );
 			WP_MS_Blogs_Functions::restore_current_blog();
 		}
 
@@ -1789,10 +1789,10 @@ final class WP_Theme implements ArrayAccess {
 		 */
 		if ( false === $allowed_themes[ $blog_id ] ) {
 			if ( $current ) {
-				$allowed_themes[ $blog_id ] = get_option( 'allowed_themes' );
+				$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowed_themes' );
 			} else {
 				WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
-				$allowed_themes[ $blog_id ] = get_option( 'allowed_themes' );
+				$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowed_themes' );
 				WP_MS_Blogs_Functions::restore_current_blog();
 			}
 
@@ -1809,13 +1809,13 @@ final class WP_Theme implements ArrayAccess {
 				$allowed_themes[ $blog_id ] = $converted;
 			}
 			// Set the option so we never have to go through this pain again.
-			if ( is_admin() && $allowed_themes[ $blog_id ] ) {
+			if ( WP_Load_Functions::is_admin() && $allowed_themes[ $blog_id ] ) {
 				if ( $current ) {
-					update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
+					WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
 					WP_Option_Functions::delete_option( 'allowed_themes' );
 				} else {
 					WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
-					update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
+					WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
 					WP_Option_Functions::delete_option( 'allowed_themes' );
 					WP_MS_Blogs_Functions::restore_current_blog();
 				}
@@ -1889,7 +1889,7 @@ final class WP_Theme implements ArrayAccess {
 	 * @return array Block pattern data.
 	 */
 	public function get_block_patterns() {
-		$can_use_cached = ! wp_is_development_mode( 'theme' );
+		$can_use_cached = ! WP_Load_Functions::wp_is_development_mode( 'theme' );
 
 		$pattern_data = $this->get_pattern_cache();
 		if ( is_array( $pattern_data ) ) {
@@ -1922,7 +1922,7 @@ final class WP_Theme implements ArrayAccess {
 		 */
 		$files = apply_filters( 'theme_block_pattern_files', $files, $dirpath );
 
-		$dirpath = trailingslashit( $dirpath );
+		$dirpath = WP_Formatting_Functions::trailingslashit( $dirpath );
 
 		if ( ! $files ) {
 			if ( $can_use_cached ) {
@@ -1953,10 +1953,10 @@ final class WP_Theme implements ArrayAccess {
 		);
 
 		foreach ( $files as $file ) {
-			$pattern = get_file_data( $file, $default_headers );
+			$pattern = WP_Functions_Functions::get_file_data( $file, $default_headers );
 
 			if ( empty( $pattern['slug'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__FUNCTION__,
 					sprintf(
 						/* translators: 1: file name. */
@@ -1969,7 +1969,7 @@ final class WP_Theme implements ArrayAccess {
 			}
 
 			if ( ! preg_match( '/^[A-z0-9\/_-]+$/', $pattern['slug'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__FUNCTION__,
 					sprintf(
 						/* translators: 1: file name; 2: slug value found. */
@@ -1983,7 +1983,7 @@ final class WP_Theme implements ArrayAccess {
 
 			// Title is a required property.
 			if ( ! $pattern['title'] ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__FUNCTION__,
 					sprintf(
 						/* translators: 1: file name. */
@@ -1998,7 +1998,7 @@ final class WP_Theme implements ArrayAccess {
 			// For properties of type array, parse data as comma-separated.
 			foreach ( $properties_to_parse as $property ) {
 				if ( ! empty( $pattern[ $property ] ) ) {
-					$pattern[ $property ] = array_filter( wp_parse_list( (string) $pattern[ $property ] ) );
+					$pattern[ $property ] = array_filter( WP_Functions_Functions::wp_parse_list( (string) $pattern[ $property ] ) );
 				} else {
 					unset( $pattern[ $property ] );
 				}
@@ -2083,7 +2083,7 @@ final class WP_Theme implements ArrayAccess {
 
 		// We don't want to cache patterns infinitely.
 		if ( $cache_expiration <= 0 ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %1$s: The filter name.*/
@@ -2117,7 +2117,7 @@ final class WP_Theme implements ArrayAccess {
 	 * @param string|string[] $stylesheets Stylesheet name or array of stylesheet names.
 	 */
 	public static function network_enable_theme( $stylesheets ) {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return;
 		}
 
@@ -2141,7 +2141,7 @@ final class WP_Theme implements ArrayAccess {
 	 * @param string|string[] $stylesheets Stylesheet name or array of stylesheet names.
 	 */
 	public static function network_disable_theme( $stylesheets ) {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return;
 		}
 
@@ -2167,7 +2167,7 @@ final class WP_Theme implements ArrayAccess {
 	 * @param WP_Theme[] $themes Array of theme objects to sort (passed by reference).
 	 */
 	public static function sort_by_name( &$themes ) {
-		if ( str_starts_with( get_user_locale(), 'en_' ) ) {
+		if ( str_starts_with( WP_L10n_Functions::get_user_locale(), 'en_' ) ) {
 			uasort( $themes, array( 'WP_Theme', '_name_sort' ) );
 		} else {
 			foreach ( $themes as $key => $theme ) {

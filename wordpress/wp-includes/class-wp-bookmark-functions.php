@@ -57,7 +57,7 @@ class WP_Bookmark_Functions {
 		$bookmark = (int) $bookmark;
 		$bookmark = WP_Bookmark_Functions::get_bookmark( $bookmark );
 
-		if ( is_wp_error( $bookmark ) ) {
+		if ( WP_Load_Functions::is_wp_error( $bookmark ) ) {
 			return $bookmark;
 		}
 
@@ -89,7 +89,7 @@ class WP_Bookmark_Functions {
 			'search'         => '',
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$key   = md5( serialize( $parsed_args ) );
 		$cache = wp_cache_get( 'get_bookmarks', 'bookmark' );
@@ -126,7 +126,7 @@ class WP_Bookmark_Functions {
 			$parsed_args['category']      = '';
 			$parsed_args['category_name'] = '';
 
-			$inclinks = wp_parse_id_list( $parsed_args['include'] );
+			$inclinks = WP_Functions_Functions::wp_parse_id_list( $parsed_args['include'] );
 			if ( count( $inclinks ) ) {
 				foreach ( $inclinks as $inclink ) {
 					if ( empty( $inclusions ) ) {
@@ -143,7 +143,7 @@ class WP_Bookmark_Functions {
 
 		$exclusions = '';
 		if ( ! empty( $parsed_args['exclude'] ) ) {
-			$exlinks = wp_parse_id_list( $parsed_args['exclude'] );
+			$exlinks = WP_Functions_Functions::wp_parse_id_list( $parsed_args['exclude'] );
 			if ( count( $exlinks ) ) {
 				foreach ( $exlinks as $exlink ) {
 					if ( empty( $exclusions ) ) {
@@ -179,7 +179,7 @@ class WP_Bookmark_Functions {
 		$category_query = '';
 		$join           = '';
 		if ( ! empty( $parsed_args['category'] ) ) {
-			$incategories = wp_parse_id_list( $parsed_args['category'] );
+			$incategories = WP_Functions_Functions::wp_parse_id_list( $parsed_args['category'] );
 			if ( count( $incategories ) ) {
 				foreach ( $incategories as $incat ) {
 					if ( empty( $category_query ) ) {
@@ -248,7 +248,7 @@ class WP_Bookmark_Functions {
 		$query .= " $exclusions $inclusions $search";
 		$query .= " ORDER BY $orderby $order";
 		if ( -1 !== $parsed_args['limit'] ) {
-			$query .= ' LIMIT ' . absint( $parsed_args['limit'] );
+			$query .= ' LIMIT ' . WP_Load_Functions::absint( $parsed_args['limit'] );
 		}
 
 		$results = $wpdb->get_results( $query );
@@ -340,9 +340,9 @@ class WP_Bookmark_Functions {
 			$value = apply_filters( "edit_{$field}", $value, $bookmark_id );
 
 			if ( 'link_notes' === $field ) {
-				$value = esc_html( $value ); // textarea_escaped
+				$value = WP_Formatting_Functions::esc_html( $value ); // textarea_escaped
 			} else {
-				$value = esc_attr( $value );
+				$value = WP_Formatting_Functions::esc_attr( $value );
 			}
 		} elseif ( 'db' === $context ) {
 			/** This filter is documented in wp-includes/post.php */
@@ -352,9 +352,9 @@ class WP_Bookmark_Functions {
 			$value = apply_filters( "{$field}", $value, $bookmark_id, $context );
 
 			if ( 'attribute' === $context ) {
-				$value = esc_attr( $value );
+				$value = WP_Formatting_Functions::esc_attr( $value );
 			} elseif ( 'js' === $context ) {
-				$value = esc_js( $value );
+				$value = WP_Formatting_Functions::esc_js( $value );
 			}
 		}
 

@@ -52,7 +52,7 @@ class WP_Widget_Search extends WP_Widget {
 		}
 
 		// Use active theme search form if it exists.
-		get_search_form();
+		WP_General_Template_Functions::get_search_form();
 
 		echo $args['after_widget'];
 	}
@@ -65,12 +65,12 @@ class WP_Widget_Search extends WP_Widget {
 	 * @param array $instance Current settings.
 	 */
 	public function form( $instance ) {
-		$instance = wp_parse_args( (array) $instance, array( 'title' => '' ) );
+		$instance = WP_Functions_Functions::wp_parse_args( (array) $instance, array( 'title' => '' ) );
 		$title    = $instance['title'];
 		?>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" />
+			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $title ); ?>" />
 		</p>
 		<?php
 	}
@@ -87,8 +87,8 @@ class WP_Widget_Search extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance          = $old_instance;
-		$new_instance      = wp_parse_args( (array) $new_instance, array( 'title' => '' ) );
-		$instance['title'] = sanitize_text_field( $new_instance['title'] );
+		$new_instance      = WP_Functions_Functions::wp_parse_args( (array) $new_instance, array( 'title' => '' ) );
+		$instance['title'] = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
 		return $instance;
 	}
 }

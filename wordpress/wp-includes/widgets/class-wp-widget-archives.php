@@ -59,8 +59,8 @@ class WP_Widget_Archives extends WP_Widget {
 		if ( $dropdown ) {
 			$dropdown_id = "{$this->id_base}-dropdown-{$this->number}";
 			?>
-		<label class="screen-reader-text" for="<?php echo esc_attr( $dropdown_id ); ?>"><?php echo $title; ?></label>
-		<select id="<?php echo esc_attr( $dropdown_id ); ?>" name="archive-dropdown">
+		<label class="screen-reader-text" for="<?php echo WP_Formatting_Functions::esc_attr( $dropdown_id ); ?>"><?php echo $title; ?></label>
+		<select id="<?php echo WP_Formatting_Functions::esc_attr( $dropdown_id ); ?>" name="archive-dropdown">
 			<?php
 			/**
 			 * Filters the arguments for the Archives widget drop-down.
@@ -102,7 +102,7 @@ class WP_Widget_Archives extends WP_Widget {
 			}
 			?>
 
-			<option value=""><?php echo esc_html( $label ); ?></option>
+			<option value=""><?php echo WP_Formatting_Functions::esc_html( $label ); ?></option>
 			<?php WP_General_Template_Functions::wp_get_archives( $dropdown_args ); ?>
 
 		</select>
@@ -134,12 +134,12 @@ class WP_Widget_Archives extends WP_Widget {
 	dropdown.addEventListener( 'keyup', onKeyUp );
 	dropdown.addEventListener( 'click', onClick );
 	dropdown.addEventListener( 'change', onSelectChange );
-})( <?php echo wp_json_encode( $dropdown_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
+})( <?php echo WP_Functions_Functions::wp_json_encode( $dropdown_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
 </script>
 			<?php
-			wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
+			WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 		} else {
-			$format = current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+			$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 			/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 			$format = apply_filters( 'navigation_widgets_format', $format );
@@ -148,7 +148,7 @@ class WP_Widget_Archives extends WP_Widget {
 				// The title may be filtered: Strip out HTML and make sure the aria-label is never empty.
 				$title      = trim( strip_tags( $title ) );
 				$aria_label = $title ? $title : $default_title;
-				echo '<nav aria-label="' . esc_attr( $aria_label ) . '">';
+				echo '<nav aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '">';
 			}
 			?>
 
@@ -199,7 +199,7 @@ class WP_Widget_Archives extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance             = $old_instance;
-		$new_instance         = wp_parse_args(
+		$new_instance         = WP_Functions_Functions::wp_parse_args(
 			(array) $new_instance,
 			array(
 				'title'    => '',
@@ -207,7 +207,7 @@ class WP_Widget_Archives extends WP_Widget {
 				'dropdown' => '',
 			)
 		);
-		$instance['title']    = sanitize_text_field( $new_instance['title'] );
+		$instance['title']    = WP_Formatting_Functions::sanitize_text_field( $new_instance['title'] );
 		$instance['count']    = $new_instance['count'] ? 1 : 0;
 		$instance['dropdown'] = $new_instance['dropdown'] ? 1 : 0;
 
@@ -222,7 +222,7 @@ class WP_Widget_Archives extends WP_Widget {
 	 * @param array $instance Current settings.
 	 */
 	public function form( $instance ) {
-		$instance = wp_parse_args(
+		$instance = WP_Functions_Functions::wp_parse_args(
 			(array) $instance,
 			array(
 				'title'    => '',
@@ -233,7 +233,7 @@ class WP_Widget_Archives extends WP_Widget {
 		?>
 		<p>
 			<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Title:' ); ?></label>
-			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $instance['title'] ); ?>" />
+			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo WP_Formatting_Functions::esc_attr( $instance['title'] ); ?>" />
 		</p>
 		<p>
 			<input class="checkbox" type="checkbox"<?php WP_General_Template_Functions::checked( $instance['dropdown'] ); ?> id="<?php echo $this->get_field_id( 'dropdown' ); ?>" name="<?php echo $this->get_field_name( 'dropdown' ); ?>" />

@@ -368,7 +368,7 @@ final class WP_Post {
 				return array();
 			}
 
-			return wp_list_pluck( $terms, 'term_id' );
+			return WP_Functions_Functions::wp_list_pluck( $terms, 'term_id' );
 		}
 
 		if ( 'tags_input' === $key ) {
@@ -380,7 +380,7 @@ final class WP_Post {
 				return array();
 			}
 
-			return wp_list_pluck( $terms, 'name' );
+			return WP_Functions_Functions::wp_list_pluck( $terms, 'name' );
 		}
 
 		// Rest of the values need filtering.

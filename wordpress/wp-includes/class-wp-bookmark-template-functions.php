@@ -21,7 +21,7 @@ class WP_Bookmark_Template_Functions {
 			'link_after'       => '',
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$output = ''; // Blank string to start with.
 
@@ -35,10 +35,10 @@ class WP_Bookmark_Template_Functions {
 			}
 			$the_link = '#';
 			if ( ! empty( $bookmark->link_url ) ) {
-				$the_link = esc_url( $bookmark->link_url );
+				$the_link = WP_Formatting_Functions::esc_url( $bookmark->link_url );
 			}
-			$desc  = esc_attr( WP_Bookmark_Functions::sanitize_bookmark_field( 'link_description', $bookmark->link_description, $bookmark->link_id, 'display' ) );
-			$name  = esc_attr( WP_Bookmark_Functions::sanitize_bookmark_field( 'link_name', $bookmark->link_name, $bookmark->link_id, 'display' ) );
+			$desc  = WP_Formatting_Functions::esc_attr( WP_Bookmark_Functions::sanitize_bookmark_field( 'link_description', $bookmark->link_description, $bookmark->link_id, 'display' ) );
+			$name  = WP_Formatting_Functions::esc_attr( WP_Bookmark_Functions::sanitize_bookmark_field( 'link_name', $bookmark->link_name, $bookmark->link_id, 'display' ) );
 			$title = $desc;
 
 			if ( $parsed_args['show_updated'] ) {
@@ -48,8 +48,8 @@ class WP_Bookmark_Template_Functions {
 						/* translators: %s: Date and time of last update. */
 						__( 'Last updated: %s' ),
 						gmdate(
-							get_option( 'links_updated_date_format' ),
-							$bookmark->link_updated_f + (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS )
+							WP_Option_Functions::get_option( 'links_updated_date_format' ),
+							$bookmark->link_updated_f + (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS )
 						)
 					);
 					$title .= ')';
@@ -68,7 +68,7 @@ class WP_Bookmark_Template_Functions {
 			}
 
 			if ( '' !== $rel ) {
-				$rel = ' rel="' . esc_attr( $rel ) . '"';
+				$rel = ' rel="' . WP_Formatting_Functions::esc_attr( $rel ) . '"';
 			}
 
 			$output .= '<a href="' . $the_link . '"' . $rel . $title . $target . '>';
@@ -79,7 +79,7 @@ class WP_Bookmark_Template_Functions {
 				if ( str_starts_with( $bookmark->link_image, 'http' ) ) {
 					$output .= '<img src="' . $bookmark->link_image . '"' . $alt . $title . ' />';
 				} else { // If it's a relative path.
-					$output .= '<img src="' . get_option( 'siteurl' ) . $bookmark->link_image . '"' . $alt . $title . ' />';
+					$output .= '<img src="' . WP_Option_Functions::get_option( 'siteurl' ) . $bookmark->link_image . '"' . $alt . $title . ' />';
 				}
 				if ( $parsed_args['show_name'] ) {
 					$output .= " $name";
@@ -137,7 +137,7 @@ class WP_Bookmark_Template_Functions {
 			'category_after'   => '</li>',
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$output = '';
 
