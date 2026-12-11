@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
 if ( ! defined( 'WP_ADMIN' ) ) {
 	require_once __DIR__ . '/admin.php';
 }
@@ -88,7 +88,7 @@ if ( WP_Load_Functions::wp_is_recovery_mode() ) {
  */
 $admin_title = apply_filters( 'admin_title', $admin_title, $title );
 
-WP_Option_Functions::wp_user_settings();
+\wp_user_settings();
 
 WP_Admin_Template_Functions::_wp_admin_html_begin();
 ?>

@@ -136,7 +136,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		if ( is_array( $comments ) && $comments ) {
 			// Prime cache for associated posts. (Prime post term cache if we need it for permalinks.)
 			$post_ids = array_unique( WP_Functions_Functions::wp_list_pluck( $comments, 'comment_post_ID' ) );
-			\_prime_post_caches( $post_ids, strpos( WP_Option_Functions::get_option( 'permalink_structure' ), '%category%' ), false );
+			\_prime_post_caches( $post_ids, strpos( \get_option( 'permalink_structure' ), '%category%' ), false );
 
 			foreach ( (array) $comments as $comment ) {
 				$output .= '<li class="recentcomments">';

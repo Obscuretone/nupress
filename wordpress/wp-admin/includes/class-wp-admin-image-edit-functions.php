@@ -364,9 +364,9 @@ class WP_Admin_Image_Edit_Functions {
 					$height = (int) $_wp_additional_image_sizes[ $size ]['height'];
 					$crop   = ( $nocrop ) ? false : $_wp_additional_image_sizes[ $size ]['crop'];
 				} else {
-					$height = WP_Option_Functions::get_option( "{$size}_size_h" );
-					$width  = WP_Option_Functions::get_option( "{$size}_size_w" );
-					$crop   = ( $nocrop ) ? false : WP_Option_Functions::get_option( "{$size}_crop" );
+					$height = \get_option( "{$size}_size_h" );
+					$width  = \get_option( "{$size}_size_w" );
+					$crop   = ( $nocrop ) ? false : \get_option( "{$size}_crop" );
 				}
 
 				$_sizes[ $size ] = array(

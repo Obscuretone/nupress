@@ -731,7 +731,7 @@ class WP_Revision_Functions {
 
 		if ( ! $result ) {
 			// If we couldn't get a lock, see how old the previous lock is.
-			$locked = WP_Option_Functions::get_option( $lock );
+			$locked = \get_option( $lock );
 
 			if ( ! $locked ) {
 				/*
@@ -750,7 +750,7 @@ class WP_Revision_Functions {
 		}
 
 		// If we could get a lock, re-"add" the option to fire all the correct filters.
-		WP_Option_Functions::update_option( $lock, $now );
+		\update_option( $lock, $now );
 
 		reset( $revisions );
 		$add_last = true;
@@ -802,7 +802,7 @@ class WP_Revision_Functions {
 			}
 		} while ( $prev_revision );
 
-		WP_Option_Functions::delete_option( $lock );
+		\delete_option( $lock );
 
 		// Add a copy of the post as latest revision.
 		if ( $add_last ) {

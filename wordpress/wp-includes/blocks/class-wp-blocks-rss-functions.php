@@ -63,13 +63,13 @@ class WP_Blocks_Rss_Functions {
 				$timestamp = $item->get_date( 'U' );
 
 				if ( $timestamp ) {
-					$gmt_offset = WP_Option_Functions::get_option( 'gmt_offset' );
+					$gmt_offset = \get_option( 'gmt_offset' );
 					$timestamp += (int) ( (float) $gmt_offset * HOUR_IN_SECONDS );
 
 					$date_markup = sprintf(
 						'<time datetime="%1$s" class="wp-block-rss__item-publish-date">%2$s</time> ',
 						WP_Formatting_Functions::esc_attr( WP_Functions_Functions::date_i18n( 'c', $timestamp ) ),
-						WP_Formatting_Functions::esc_html( WP_Functions_Functions::date_i18n( WP_Option_Functions::get_option( 'date_format' ), $timestamp ) )
+						WP_Formatting_Functions::esc_html( WP_Functions_Functions::date_i18n( \get_option( 'date_format' ), $timestamp ) )
 					);
 				}
 			}
@@ -92,7 +92,7 @@ class WP_Blocks_Rss_Functions {
 			$excerpt     = '';
 			$description = $item->get_description();
 			if ( $attributes['displayExcerpt'] && ! empty( $description ) ) {
-				$excerpt = html_entity_decode( $description, ENT_QUOTES, WP_Option_Functions::get_option( 'blog_charset' ) );
+				$excerpt = html_entity_decode( $description, ENT_QUOTES, \get_option( 'blog_charset' ) );
 				$excerpt = WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_trim_words( $excerpt, $attributes['excerptLength'], ' [&hellip;]' ) );
 
 				// Change existing [...] to [&hellip;].

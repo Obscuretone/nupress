@@ -211,7 +211,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 	/** @see update_recently_edited() */
 	public static function update_recently_edited( $file ) {
-		$oldfiles = (array) WP_Option_Functions::get_option( 'recently_edited' );
+		$oldfiles = (array) \get_option( 'recently_edited' );
 
 		if ( $oldfiles ) {
 			$oldfiles   = array_reverse( $oldfiles );
@@ -226,7 +226,7 @@ Any changes to the directives between these markers will be overwritten.'
 			$oldfiles[] = $file;
 		}
 
-		WP_Option_Functions::update_option( 'recently_edited', $oldfiles );
+		\update_option( 'recently_edited', $oldfiles );
 	}
 
 	/** @see wp_make_theme_file_tree() */
@@ -272,7 +272,7 @@ Any changes to the directives between these markers will be overwritten.'
 		}
 
 		if ( WP_Load_Functions::is_multisite() && \ms_is_switched() ) {
-			WP_Option_Functions::delete_option( 'rewrite_rules' );
+			\delete_option( 'rewrite_rules' );
 		} else {
 			\flush_rewrite_rules();
 		}
@@ -738,7 +738,7 @@ Any changes to the directives between these markers will be overwritten.'
 							'text' => sprintf( __( '%s is currently editing' ), $user->display_name ),
 						);
 
-						if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+						if ( \get_option( 'show_avatars' ) ) {
 							$send['avatar_src']    = WP_Link_Template_Functions::get_avatar_url( $user->ID, array( 'size' => 18 ) );
 							$send['avatar_src_2x'] = WP_Link_Template_Functions::get_avatar_url( $user->ID, array( 'size' => 36 ) );
 						}
@@ -782,7 +782,7 @@ Any changes to the directives between these markers will be overwritten.'
 					'text' => sprintf( __( '%s has taken over and is currently editing.' ), $user->display_name ),
 				);
 
-				if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+				if ( \get_option( 'show_avatars' ) ) {
 					$error['avatar_src']    = WP_Link_Template_Functions::get_avatar_url( $user->ID, array( 'size' => 64 ) );
 					$error['avatar_src_2x'] = WP_Link_Template_Functions::get_avatar_url( $user->ID, array( 'size' => 128 ) );
 				}
@@ -913,7 +913,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 	/** @see update_option_new_admin_email() */
 	public static function update_option_new_admin_email( $old_value, $value ) {
-		if ( WP_Option_Functions::get_option( 'admin_email' ) === $value || ! WP_Formatting_Functions::is_email( $value ) ) {
+		if ( \get_option( 'admin_email' ) === $value || ! WP_Formatting_Functions::is_email( $value ) ) {
 			return;
 		}
 
@@ -922,7 +922,7 @@ Any changes to the directives between these markers will be overwritten.'
 			'hash'     => $hash,
 			'newemail' => $value,
 		);
-		WP_Option_Functions::update_option( 'adminhash', $new_admin_email, false );
+		\update_option( 'adminhash', $new_admin_email, false );
 
 		$switched_locale = \switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 
@@ -975,11 +975,11 @@ All at ###SITENAME###
 		$content      = str_replace( '###USERNAME###', $current_user->user_login, $content );
 		$content      = str_replace( '###ADMIN_URL###', WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::self_admin_url( 'options.php?adminhash=' . $hash ) ), $content );
 		$content      = str_replace( '###EMAIL###', $value, $content );
-		$content      = str_replace( '###SITENAME###', WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES ), $content );
+		$content      = str_replace( '###SITENAME###', WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES ), $content );
 		$content      = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $content );
 
-		if ( '' !== WP_Option_Functions::get_option( 'blogname' ) ) {
-			$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		if ( '' !== \get_option( 'blogname' ) ) {
+			$site_title = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 		} else {
 			$site_title = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST );
 		}

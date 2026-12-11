@@ -129,7 +129,7 @@ final class WP_Abilities_Settings {
 			 * default, or leave it out when it has none: get_option() would return false, which a
 			 * boolean schema accepts as a value and an array schema reads as an empty list.
 			 */
-			$value = WP_Option_Functions::get_option( $setting['option'], $setting['default'] );
+			$value = \get_option( $setting['option'], $setting['default'] );
 			if ( null === $value ) {
 				continue;
 			}
@@ -232,7 +232,7 @@ final class WP_Abilities_Settings {
 	private function get_exposed_settings(): array {
 		$settings = array();
 
-		foreach ( WP_Option_Functions::get_registered_settings() as $option_name => $args ) {
+		foreach ( \get_registered_settings() as $option_name => $args ) {
 			if ( empty( $args['show_in_abilities'] ) ) {
 				continue;
 			}

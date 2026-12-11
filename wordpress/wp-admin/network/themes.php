@@ -111,7 +111,7 @@ if ( $action ) {
 				exit;
 			}
 
-			$themes = array_diff( $themes, array( WP_Option_Functions::get_option( 'stylesheet' ), WP_Option_Functions::get_option( 'template' ) ) );
+			$themes = array_diff( $themes, array( \get_option( 'stylesheet' ), \get_option( 'template' ) ) );
 
 			if ( empty( $themes ) ) {
 				wp_safe_redirect( \add_query_arg( 'error', 'main', $referer ) );

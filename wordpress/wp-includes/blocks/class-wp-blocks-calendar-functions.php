@@ -23,7 +23,7 @@ class WP_Blocks_Calendar_Functions {
 		$previous_year     = $year;
 
 		if ( isset( $attributes['month'] ) && isset( $attributes['year'] ) ) {
-			$permalink_structure = WP_Option_Functions::get_option( 'permalink_structure' );
+			$permalink_structure = \get_option( 'permalink_structure' );
 			if (
 				str_contains( $permalink_structure, '%monthnum%' ) &&
 				str_contains( $permalink_structure, '%year%' )
@@ -84,11 +84,11 @@ class WP_Blocks_Calendar_Functions {
 		// Multisite already has an option that stores the count of the published posts.
 		// Let's use that for multisites.
 		if ( WP_Load_Functions::is_multisite() ) {
-			return 0 < (int) WP_Option_Functions::get_option( 'post_count' );
+			return 0 < (int) \get_option( 'post_count' );
 		}
 
 		// On single sites we try our own cached option first.
-		$has_published_posts = WP_Option_Functions::get_option( 'wp_calendar_block_has_published_posts', null );
+		$has_published_posts = \get_option( 'wp_calendar_block_has_published_posts', null );
 		if ( null !== $has_published_posts ) {
 			return (bool) $has_published_posts;
 		}
@@ -101,7 +101,7 @@ class WP_Blocks_Calendar_Functions {
 	public static function block_core_calendar_update_has_published_posts() {
 		global $wpdb;
 		$has_published_posts = (bool) $wpdb->get_var( "SELECT 1 as test FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' LIMIT 1" );
-		WP_Option_Functions::update_option( 'wp_calendar_block_has_published_posts', $has_published_posts );
+		\update_option( 'wp_calendar_block_has_published_posts', $has_published_posts );
 		return $has_published_posts;
 	}
 

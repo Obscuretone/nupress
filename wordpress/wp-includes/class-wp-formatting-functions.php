@@ -802,7 +802,7 @@ class WP_Formatting_Functions {
 			$quote_style = ENT_QUOTES;
 		}
 
-		$charset = WP_Functions_Functions::_canonical_charset( $charset ? $charset : WP_Option_Functions::get_option( 'blog_charset' ) );
+		$charset = WP_Functions_Functions::_canonical_charset( $charset ? $charset : \get_option( 'blog_charset' ) );
 
 		$_quote_style = $quote_style;
 
@@ -1826,7 +1826,7 @@ class WP_Formatting_Functions {
 
 	/** @see balanceTags() */
 	public static function balanceTags( $text, $force = false ) {  // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-		if ( $force || 1 === (int) WP_Option_Functions::get_option( 'use_balanceTags' ) ) {
+		if ( $force || 1 === (int) \get_option( 'use_balanceTags' ) ) {
 			return WP_Formatting_Functions::force_balance_tags( $text );
 		} else {
 			return $text;
@@ -2492,7 +2492,7 @@ class WP_Formatting_Functions {
 	public static function convert_smilies( $text ) {
 		global $wp_smiliessearch;
 
-		if ( ! WP_Option_Functions::get_option( 'use_smilies' ) || empty( $wp_smiliessearch ) ) {
+		if ( ! \get_option( 'use_smilies' ) || empty( $wp_smiliessearch ) ) {
 			// Return default text.
 			return $text;
 		}
@@ -2937,7 +2937,7 @@ class WP_Formatting_Functions {
 		$text          = WP_Formatting_Functions::wp_strip_all_tags( $text );
 		$num_words     = (int) $num_words;
 
-		if ( str_starts_with( \wp_get_word_count_type(), 'characters' ) && preg_match( '/^utf\-?8$/i', WP_Option_Functions::get_option( 'blog_charset' ) ) ) {
+		if ( str_starts_with( \wp_get_word_count_type(), 'characters' ) && preg_match( '/^utf\-?8$/i', \get_option( 'blog_charset' ) ) ) {
 			$text = trim( preg_replace( "/[\n\r\t ]+/", ' ', $text ), ' ' );
 			preg_match_all( '/./u', $text, $words_array );
 			$words_array = array_slice( $words_array[0], 0, $num_words + 1 );
@@ -3251,7 +3251,7 @@ class WP_Formatting_Functions {
 	/** @see format_for_editor() */
 	public static function format_for_editor( $text, $default_editor = null ) {
 		if ( $text ) {
-			$text = htmlspecialchars( $text, ENT_NOQUOTES, WP_Option_Functions::get_option( 'blog_charset' ) );
+			$text = htmlspecialchars( $text, ENT_NOQUOTES, \get_option( 'blog_charset' ) );
 		}
 
 		/**
@@ -3468,7 +3468,7 @@ class WP_Formatting_Functions {
 	/** @see esc_textarea() */
 	public static function esc_textarea( $text ) {
 		$text      = (string) $text;
-		$safe_text = htmlspecialchars( $text, ENT_QUOTES, WP_Option_Functions::get_option( 'blog_charset' ) );
+		$safe_text = htmlspecialchars( $text, ENT_QUOTES, \get_option( 'blog_charset' ) );
 		/**
 		 * Filters a string cleaned and escaped for output in a textarea element.
 		 *
@@ -3705,7 +3705,7 @@ EOF;
 					$allowed[] = WPLANG;
 				}
 				if ( ! in_array( $value, $allowed, true ) && ! empty( $value ) ) {
-					$value = WP_Option_Functions::get_option( $option );
+					$value = \get_option( $option );
 				}
 				break;
 
@@ -3813,7 +3813,7 @@ EOF;
 				$error = sprintf( __( 'Could not sanitize the %1$s option. Error code: %2$s' ), $option, $value->get_error_code() );
 			}
 
-			$value = WP_Option_Functions::get_option( $option );
+			$value = \get_option( $option );
 			if ( function_exists( 'add_settings_error' ) ) {
 				WP_Admin_Template_Functions::add_settings_error( $option, "invalid_{$option}", $error );
 			}

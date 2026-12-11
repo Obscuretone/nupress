@@ -270,7 +270,7 @@ class WP_Network {
 			$main_site_id = (int) $site->id;
 		} else {
 
-			$main_site_id = WP_Option_Functions::get_network_option( $this->id, 'main_site' );
+			$main_site_id = \get_network_option( $this->id, 'main_site' );
 			if ( false === $main_site_id ) {
 				$_sites       = WP_MS_Site_Functions::get_sites(
 					array(
@@ -283,7 +283,7 @@ class WP_Network {
 				);
 				$main_site_id = ! empty( $_sites ) ? array_shift( $_sites ) : 0;
 
-				WP_Option_Functions::update_network_option( $this->id, 'main_site', $main_site_id );
+				\update_network_option( $this->id, 'main_site', $main_site_id );
 			}
 		}
 
@@ -303,7 +303,7 @@ class WP_Network {
 		}
 
 		$default         = ucfirst( $this->domain );
-		$this->site_name = WP_Option_Functions::get_network_option( $this->id, 'site_name', $default );
+		$this->site_name = \get_network_option( $this->id, 'site_name', $default );
 	}
 
 	/**

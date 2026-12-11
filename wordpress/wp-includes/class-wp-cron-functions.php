@@ -740,7 +740,7 @@ class WP_Cron_Functions {
 
 	/** @see _get_cron_array() */
 	public static function _get_cron_array() {
-		$cron = WP_Option_Functions::get_option( 'cron' );
+		$cron = \get_option( 'cron' );
 		if ( ! is_array( $cron ) ) {
 			return array();
 		}
@@ -767,7 +767,7 @@ class WP_Cron_Functions {
 
 		$cron['version'] = 2;
 
-		$result = WP_Option_Functions::update_option( 'cron', $cron, true );
+		$result = \update_option( 'cron', $cron, true );
 
 		if ( $wp_error && ! $result ) {
 			return new WP_Error(
@@ -797,7 +797,7 @@ class WP_Cron_Functions {
 
 		$new_cron['version'] = 2;
 
-		WP_Option_Functions::update_option( 'cron', $new_cron, true );
+		\update_option( 'cron', $new_cron, true );
 
 		return $new_cron;
 	}

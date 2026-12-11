@@ -344,10 +344,10 @@ final class WP_Site {
 			foreach ( get_object_vars( $this ) as $key => $value ) {
 				$details->$key = $value;
 			}
-			$details->blogname   = WP_Option_Functions::get_option( 'blogname' );
-			$details->siteurl    = WP_Option_Functions::get_option( 'siteurl' );
-			$details->post_count = WP_Option_Functions::get_option( 'post_count' );
-			$details->home       = WP_Option_Functions::get_option( 'home' );
+			$details->blogname   = \get_option( 'blogname' );
+			$details->siteurl    = \get_option( 'siteurl' );
+			$details->post_count = \get_option( 'post_count' );
+			$details->home       = \get_option( 'home' );
 			\restore_current_blog();
 
 			wp_cache_set( $this->blog_id, $details, 'site-details' );

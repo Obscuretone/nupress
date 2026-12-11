@@ -1071,7 +1071,7 @@ class WP_Query {
 		}
 
 		// Correct `is_*` for 'page_on_front' and 'page_for_posts'.
-		if ( $this->is_home && 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && WP_Option_Functions::get_option( 'page_on_front' ) ) {
+		if ( $this->is_home && 'page' === \get_option( 'show_on_front' ) && \get_option( 'page_on_front' ) ) {
 			$_query = WP_Functions_Functions::wp_parse_args( $this->query );
 			// 'pagename' can be set and empty depending on matched rewrite rules. Ignore an empty 'pagename'.
 			if ( isset( $_query['pagename'] ) && '' === $_query['pagename'] ) {
@@ -1083,7 +1083,7 @@ class WP_Query {
 			if ( empty( $_query ) || ! array_diff( array_keys( $_query ), array( 'preview', 'page', 'paged', 'cpage' ) ) ) {
 				$this->is_page         = true;
 				$this->is_home         = false;
-				$query_vars['page_id'] = WP_Option_Functions::get_option( 'page_on_front' );
+				$query_vars['page_id'] = \get_option( 'page_on_front' );
 				// Correct <!--nextpage--> for 'page_on_front'.
 				if ( ! empty( $query_vars['paged'] ) ) {
 					$query_vars['page'] = $query_vars['paged'];
@@ -1096,7 +1096,7 @@ class WP_Query {
 			$this->queried_object = \get_page_by_path( $query_vars['pagename'] );
 
 			if ( $this->queried_object && 'attachment' === $this->queried_object->post_type ) {
-				if ( preg_match( '/^[^%]*%(?:postname)%/', WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
+				if ( preg_match( '/^[^%]*%(?:postname)%/', \get_option( 'permalink_structure' ) ) ) {
 					// See if we also have a post with the same slug.
 					$post = \get_page_by_path( $query_vars['pagename'], OBJECT, 'post' );
 					if ( $post ) {
@@ -1113,25 +1113,25 @@ class WP_Query {
 				unset( $this->queried_object );
 			}
 
-			if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && isset( $this->queried_object_id ) && WP_Option_Functions::get_option( 'page_for_posts' ) == $this->queried_object_id ) {
+			if ( 'page' === \get_option( 'show_on_front' ) && isset( $this->queried_object_id ) && \get_option( 'page_for_posts' ) == $this->queried_object_id ) {
 				$this->is_page       = false;
 				$this->is_home       = true;
 				$this->is_posts_page = true;
 			}
 
-			if ( isset( $this->queried_object_id ) && WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) == $this->queried_object_id ) {
+			if ( isset( $this->queried_object_id ) && \get_option( 'wp_page_for_privacy_policy' ) == $this->queried_object_id ) {
 				$this->is_privacy_policy = true;
 			}
 		}
 
 		if ( $query_vars['page_id'] ) {
-			if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && WP_Option_Functions::get_option( 'page_for_posts' ) == $query_vars['page_id'] ) {
+			if ( 'page' === \get_option( 'show_on_front' ) && \get_option( 'page_for_posts' ) == $query_vars['page_id'] ) {
 				$this->is_page       = false;
 				$this->is_home       = true;
 				$this->is_posts_page = true;
 			}
 
-			if ( WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) == $query_vars['page_id'] ) {
+			if ( \get_option( 'wp_page_for_privacy_policy' ) == $query_vars['page_id'] ) {
 				$this->is_privacy_policy = true;
 			}
 		}
@@ -2021,7 +2021,7 @@ class WP_Query {
 		}
 		$post_type = $query_vars['post_type'];
 		if ( empty( $query_vars['posts_per_page'] ) ) {
-			$query_vars['posts_per_page'] = WP_Option_Functions::get_option( 'posts_per_page' );
+			$query_vars['posts_per_page'] = \get_option( 'posts_per_page' );
 		}
 		if ( isset( $query_vars['showposts'] ) && $query_vars['showposts'] ) {
 			$query_vars['showposts']      = (int) $query_vars['showposts'];
@@ -2043,7 +2043,7 @@ class WP_Query {
 			if ( ! empty( $query_vars['posts_per_rss'] ) ) {
 				$query_vars['posts_per_page'] = $query_vars['posts_per_rss'];
 			} else {
-				$query_vars['posts_per_page'] = WP_Option_Functions::get_option( 'posts_per_rss' );
+				$query_vars['posts_per_page'] = \get_option( 'posts_per_rss' );
 			}
 			$query_vars['nopaging'] = false;
 		}
@@ -2056,13 +2056,13 @@ class WP_Query {
 		}
 
 		if ( ! isset( $query_vars['comments_per_page'] ) || 0 == $query_vars['comments_per_page'] ) {
-			$query_vars['comments_per_page'] = WP_Option_Functions::get_option( 'comments_per_page' );
+			$query_vars['comments_per_page'] = \get_option( 'comments_per_page' );
 		}
 
-		if ( $this->is_home && ( empty( $this->query ) || 'true' === $query_vars['preview'] ) && ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ) && WP_Option_Functions::get_option( 'page_on_front' ) ) {
+		if ( $this->is_home && ( empty( $this->query ) || 'true' === $query_vars['preview'] ) && ( 'page' === \get_option( 'show_on_front' ) ) && \get_option( 'page_on_front' ) ) {
 			$this->is_page         = true;
 			$this->is_home         = false;
-			$query_vars['page_id'] = WP_Option_Functions::get_option( 'page_on_front' );
+			$query_vars['page_id'] = \get_option( 'page_on_front' );
 		}
 
 		if ( isset( $query_vars['page'] ) ) {
@@ -2221,8 +2221,8 @@ class WP_Query {
 				}
 			}
 
-			$page_for_posts = WP_Option_Functions::get_option( 'page_for_posts' );
-			if ( ( 'page' !== WP_Option_Functions::get_option( 'show_on_front' ) ) || empty( $page_for_posts ) || ( $reqpage != $page_for_posts ) ) {
+			$page_for_posts = \get_option( 'page_for_posts' );
+			if ( ( 'page' !== \get_option( 'show_on_front' ) ) || empty( $page_for_posts ) || ( $reqpage != $page_for_posts ) ) {
 				$query_vars['pagename'] = WP_Formatting_Functions::sanitize_title_for_query( WP_Formatting_Functions::wp_basename( $query_vars['pagename'] ) );
 				$query_vars['name']     = $query_vars['pagename'];
 				// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
@@ -2287,7 +2287,7 @@ class WP_Query {
 		}
 
 		if ( $query_vars['page_id'] ) {
-			if ( ( 'page' !== WP_Option_Functions::get_option( 'show_on_front' ) ) || ( WP_Option_Functions::get_option( 'page_for_posts' ) != $query_vars['page_id'] ) ) {
+			if ( ( 'page' !== \get_option( 'show_on_front' ) ) || ( \get_option( 'page_for_posts' ) != $query_vars['page_id'] ) ) {
 				$query_vars['p'] = $query_vars['page_id'];
 				// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
 				$where = $wpdb->prepare( " AND {$wpdb->posts}.ID = %d", array( $query_vars['page_id'] ) );
@@ -2891,7 +2891,7 @@ class WP_Query {
 				$corderby = apply_filters_ref_array( 'comment_feed_orderby', array( 'comment_date_gmt DESC', &$this ) );
 
 				// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
-				$climits = $wpdb->prepare( 'LIMIT %d', array( WP_Option_Functions::get_option( 'posts_per_rss' ) ) );
+				$climits = $wpdb->prepare( 'LIMIT %d', array( \get_option( 'posts_per_rss' ) ) );
 
 				/**
 				 * Filters the LIMIT clause of the comments feed query before sending.
@@ -3576,7 +3576,7 @@ class WP_Query {
 			$corderby = ( ! empty( $corderby ) ) ? 'ORDER BY ' . $corderby : '';
 
 			// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
-			$climits = $wpdb->prepare( 'LIMIT %d', array( WP_Option_Functions::get_option( 'posts_per_rss' ) ) );
+			$climits = $wpdb->prepare( 'LIMIT %d', array( \get_option( 'posts_per_rss' ) ) );
 
 			/** This filter is documented in wp-includes/class-wp-query.php */
 			$climits = apply_filters_ref_array( 'comment_feed_limits', array( $climits, &$this ) );
@@ -3601,7 +3601,7 @@ class WP_Query {
 		}
 
 		// Put sticky posts at the top of the posts array.
-		$sticky_posts = WP_Option_Functions::get_option( 'sticky_posts' );
+		$sticky_posts = \get_option( 'sticky_posts' );
 		if ( $this->is_home && $page <= 1 && is_array( $sticky_posts ) && ! empty( $sticky_posts ) && ! $query_vars['ignore_sticky_posts'] ) {
 			$num_posts     = count( $this->posts );
 			$sticky_offset = 0;
@@ -4077,7 +4077,7 @@ class WP_Query {
 
 			$this->queried_object = \get_post_type_object( $post_type );
 		} elseif ( $this->is_posts_page ) {
-			$posts_page = \get_post( WP_Option_Functions::get_option( 'page_for_posts' ) );
+			$posts_page = \get_post( \get_option( 'page_for_posts' ) );
 			if ( $posts_page ) {
 				$this->queried_object    = $posts_page;
 				$this->queried_object_id = (int) $posts_page->ID;
@@ -4527,10 +4527,10 @@ class WP_Query {
 	 */
 	public function is_front_page() {
 		// Most likely case.
-		if ( 'posts' === WP_Option_Functions::get_option( 'show_on_front' ) && $this->is_home() ) {
+		if ( 'posts' === \get_option( 'show_on_front' ) && $this->is_home() ) {
 			return true;
-		} elseif ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && WP_Option_Functions::get_option( 'page_on_front' )
-			&& $this->is_page( WP_Option_Functions::get_option( 'page_on_front' ) )
+		} elseif ( 'page' === \get_option( 'show_on_front' ) && \get_option( 'page_on_front' )
+			&& $this->is_page( \get_option( 'page_on_front' ) )
 		) {
 			return true;
 		} else {
@@ -4572,8 +4572,8 @@ class WP_Query {
 	 * @return bool Whether the query is for the Privacy Policy page.
 	 */
 	public function is_privacy_policy() {
-		if ( WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' )
-			&& $this->is_page( WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) )
+		if ( \get_option( 'wp_page_for_privacy_policy' )
+			&& $this->is_page( \get_option( 'wp_page_for_privacy_policy' ) )
 		) {
 			return true;
 		} else {

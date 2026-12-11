@@ -71,7 +71,7 @@ class WP_Admin_MS_Functions {
 			$drop = false;
 		}
 
-		$upload_path = trim( WP_Option_Functions::get_option( 'upload_path' ) );
+		$upload_path = trim( \get_option( 'upload_path' ) );
 
 		// If ms_files_rewriting is enabled and upload_path is empty, wp_upload_dir is not reliable.
 		if ( $drop && WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) && empty( $upload_path ) ) {
@@ -235,7 +235,7 @@ class WP_Admin_MS_Functions {
 	/** @see upload_space_setting() */
 	public static function upload_space_setting( $id ) {
 		\switch_to_blog( $id );
-		$quota = WP_Option_Functions::get_option( 'blog_upload_space' );
+		$quota = \get_option( 'blog_upload_space' );
 		\restore_current_blog();
 
 		if ( ! $quota ) {

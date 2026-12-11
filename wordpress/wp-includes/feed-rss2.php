@@ -5,10 +5,10 @@
  * @package WordPress
  */
 
-header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'rss2' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
+header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'rss2' ) . '; charset=' . \get_option( 'blog_charset' ), true );
 $more = 1;
 
-echo '<?xml version="1.0" encoding="' . WP_Option_Functions::get_option( 'blog_charset' ) . '"?' . '>';
+echo '<?xml version="1.0" encoding="' . \get_option( 'blog_charset' ) . '"?' . '>';
 
 /**
  * Fires between the xml and rss tags in a feed.
@@ -96,7 +96,7 @@ do_action( 'rss_tag_pre', 'rss2' );
 		<?php WP_Feed_Functions::the_category_rss( 'rss2' ); ?>
 		<guid isPermaLink="false"><?php WP_Post_Template_Functions::the_guid(); ?></guid>
 
-		<?php if ( WP_Option_Functions::get_option( 'rss_use_excerpt' ) ) : ?>
+		<?php if ( \get_option( 'rss_use_excerpt' ) ) : ?>
 			<description><![CDATA[<?php WP_Feed_Functions::the_excerpt_rss(); ?>]]></description>
 		<?php else : ?>
 			<description><![CDATA[<?php WP_Feed_Functions::the_excerpt_rss(); ?>]]></description>

@@ -14,7 +14,7 @@
 
 require_once __DIR__ . '/wp-load.php';
 
-header( 'Content-Type: text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
+header( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ), true );
 $link_cat = '';
 if ( ! empty( $_GET['link_cat'] ) ) {
 	$link_cat = $_GET['link_cat'];

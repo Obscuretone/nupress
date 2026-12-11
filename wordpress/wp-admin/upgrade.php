@@ -69,13 +69,13 @@ if ( isset( $required_php_extensions ) && is_array( $required_php_extensions ) )
 	}
 }
 
-header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
 ?>
 <!DOCTYPE html>
 <html <?php WP_General_Template_Functions::language_attributes(); ?>>
 <head>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php echo WP_Option_Functions::get_option( 'blog_charset' ); ?>" />
+	<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php echo \get_option( 'blog_charset' ); ?>" />
 	<meta name="robots" content="noindex,nofollow" />
 	<title><?php _e( 'WordPress &rsaquo; Update' ); ?></title>
 	<?php WP_General_Template_Functions::wp_admin_css( 'install', true ); ?>
@@ -83,11 +83,11 @@ header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; c
 <body class="wp-core-ui admin-color-modern">
 <p id="logo"><?php _e( 'WordPress' ); ?></p>
 
-<?php if ( (int) WP_Option_Functions::get_option( 'db_version' ) === $wp_db_version || ! \is_blog_installed() ) : ?>
+<?php if ( (int) \get_option( 'db_version' ) === $wp_db_version || ! \is_blog_installed() ) : ?>
 
 <h1><?php _e( 'No Update Required' ); ?></h1>
 <p><?php _e( 'Your WordPress database is already up to date!' ); ?></p>
-<p class="step"><a class="button button-large" href="<?php echo WP_Formatting_Functions::esc_url( WP_Option_Functions::get_option( 'home' ) ); ?>/"><?php _e( 'Continue' ); ?></a></p>
+<p class="step"><a class="button button-large" href="<?php echo WP_Formatting_Functions::esc_url( \get_option( 'home' ) ); ?>/"><?php _e( 'Continue' ); ?></a></p>
 
 	<?php
 elseif ( ! $php_compat || ! $mysql_compat ) :

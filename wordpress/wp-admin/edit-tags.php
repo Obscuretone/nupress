@@ -631,7 +631,7 @@ if ( $can_edit_terms ) {
 		/* translators: %s: Default category. */
 		__( 'Deleting a category does not delete the posts in that category. Instead, posts that were only assigned to the deleted category are set to the default category %s. The default category cannot be deleted.' ),
 		/** This filter is documented in wp-includes/category-template.php */
-		'<strong>' . apply_filters( 'the_category', WP_Category_Functions::get_cat_name( WP_Option_Functions::get_option( 'default_category' ) ), '', '' ) . '</strong>'
+		'<strong>' . apply_filters( 'the_category', WP_Category_Functions::get_cat_name( \get_option( 'default_category' ) ), '', '' ) . '</strong>'
 	);
 	?>
 </p>

@@ -607,7 +607,7 @@ class WP_Widget {
 	 */
 	public function save_settings( $settings ) {
 		$settings['_multiwidget'] = 1;
-		WP_Option_Functions::update_option( $this->option_name, $settings );
+		\update_option( $this->option_name, $settings );
 	}
 
 	/**
@@ -619,16 +619,16 @@ class WP_Widget {
 	 */
 	public function get_settings() {
 
-		$settings = WP_Option_Functions::get_option( $this->option_name );
+		$settings = \get_option( $this->option_name );
 
 		if ( false === $settings ) {
 			$settings = array();
 			if ( isset( $this->alt_option_name ) ) {
 				// Get settings from alternative (legacy) option.
-				$settings = WP_Option_Functions::get_option( $this->alt_option_name, array() );
+				$settings = \get_option( $this->alt_option_name, array() );
 
 				// Delete the alternative (legacy) option as the new option will be created using `$this->option_name`.
-				WP_Option_Functions::delete_option( $this->alt_option_name );
+				\delete_option( $this->alt_option_name );
 			}
 			// Save an option so it can be autoloaded next time.
 			$this->save_settings( $settings );

@@ -472,10 +472,10 @@ class WP_Load_Functions {
 	/** @see wp_get_active_and_valid_plugins() */
 	public static function wp_get_active_and_valid_plugins() {
 		$plugins        = array();
-		$active_plugins = (array) WP_Option_Functions::get_option( 'active_plugins', array() );
+		$active_plugins = (array) \get_option( 'active_plugins', array() );
 
 		// Check for hacks file if the option is enabled.
-		if ( WP_Option_Functions::get_option( 'hack_file' ) && file_exists( ABSPATH . 'my-hacks.php' ) ) {
+		if ( \get_option( 'hack_file' ) && file_exists( ABSPATH . 'my-hacks.php' ) ) {
 			WP_Functions_Functions::_deprecated_file( 'my-hacks.php', '1.5.0' );
 			array_unshift( $plugins, ABSPATH . 'my-hacks.php' );
 		}
@@ -664,7 +664,7 @@ class WP_Load_Functions {
 	/** @see wp_set_internal_encoding() */
 	public static function wp_set_internal_encoding() {
 		if ( function_exists( 'mb_internal_encoding' ) ) {
-			$charset = WP_Option_Functions::get_option( 'blog_charset' );
+			$charset = \get_option( 'blog_charset' );
 			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			if ( ! $charset || ! @mb_internal_encoding( $charset ) ) {
 				mb_internal_encoding( 'UTF-8' );

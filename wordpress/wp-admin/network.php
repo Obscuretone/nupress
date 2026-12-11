@@ -96,7 +96,7 @@ if ( $_POST ) {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	// Create network tables.
 	install_network();
-	$base              = parse_url( WP_Formatting_Functions::trailingslashit( WP_Option_Functions::get_option( 'home' ) ), PHP_URL_PATH );
+	$base              = parse_url( WP_Formatting_Functions::trailingslashit( \get_option( 'home' ) ), PHP_URL_PATH );
 	$subdomain_install = WP_Admin_Network_Functions::allow_subdomain_install() ? ! empty( $_POST['subdomain_install'] ) : false;
 	if ( ! \network_domain_check() ) {
 		$result = \populate_network( 1, WP_Admin_Network_Functions::get_clean_basedomain(), WP_Formatting_Functions::sanitize_email( $_POST['email'] ), WP_Formatting_Functions::wp_unslash( $_POST['sitename'] ), $base, $subdomain_install );

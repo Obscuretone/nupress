@@ -31,20 +31,20 @@ class WP_Media_Functions {
 			$max_width  = $size[0];
 			$max_height = $size[1];
 		} elseif ( 'thumb' === $size || 'thumbnail' === $size ) {
-			$max_width  = (int) WP_Option_Functions::get_option( 'thumbnail_size_w' );
-			$max_height = (int) WP_Option_Functions::get_option( 'thumbnail_size_h' );
+			$max_width  = (int) \get_option( 'thumbnail_size_w' );
+			$max_height = (int) \get_option( 'thumbnail_size_h' );
 			// Last chance thumbnail size defaults.
 			if ( ! $max_width && ! $max_height ) {
 				$max_width  = 128;
 				$max_height = 96;
 			}
 		} elseif ( 'medium' === $size ) {
-			$max_width  = (int) WP_Option_Functions::get_option( 'medium_size_w' );
-			$max_height = (int) WP_Option_Functions::get_option( 'medium_size_h' );
+			$max_width  = (int) \get_option( 'medium_size_w' );
+			$max_height = (int) \get_option( 'medium_size_h' );
 
 		} elseif ( 'medium_large' === $size ) {
-			$max_width  = (int) WP_Option_Functions::get_option( 'medium_large_size_w' );
-			$max_height = (int) WP_Option_Functions::get_option( 'medium_large_size_h' );
+			$max_width  = (int) \get_option( 'medium_large_size_w' );
+			$max_height = (int) \get_option( 'medium_large_size_h' );
 
 			if ( (int) $content_width > 0 ) {
 				$max_width = min( (int) $content_width, $max_width );
@@ -56,8 +56,8 @@ class WP_Media_Functions {
 			 * itself, and within the theme's content width if it's known. The user
 			 * can resize it in the editor if they wish.
 			 */
-			$max_width  = (int) WP_Option_Functions::get_option( 'large_size_w' );
-			$max_height = (int) WP_Option_Functions::get_option( 'large_size_h' );
+			$max_width  = (int) \get_option( 'large_size_w' );
+			$max_height = (int) \get_option( 'large_size_h' );
 
 			if ( (int) $content_width > 0 ) {
 				$max_width = min( (int) $content_width, $max_width );
@@ -650,13 +650,13 @@ class WP_Media_Functions {
 				$size_data['width'] = (int) $additional_sizes[ $size_name ]['width'];
 			} else {
 				// For default sizes set in options.
-				$size_data['width'] = (int) WP_Option_Functions::get_option( "{$size_name}_size_w" );
+				$size_data['width'] = (int) \get_option( "{$size_name}_size_w" );
 			}
 
 			if ( isset( $additional_sizes[ $size_name ]['height'] ) ) {
 				$size_data['height'] = (int) $additional_sizes[ $size_name ]['height'];
 			} else {
-				$size_data['height'] = (int) WP_Option_Functions::get_option( "{$size_name}_size_h" );
+				$size_data['height'] = (int) \get_option( "{$size_name}_size_h" );
 			}
 
 			if ( empty( $size_data['width'] ) && empty( $size_data['height'] ) ) {
@@ -667,7 +667,7 @@ class WP_Media_Functions {
 			if ( isset( $additional_sizes[ $size_name ]['crop'] ) ) {
 				$size_data['crop'] = $additional_sizes[ $size_name ]['crop'];
 			} else {
-				$size_data['crop'] = WP_Option_Functions::get_option( "{$size_name}_crop" );
+				$size_data['crop'] = \get_option( "{$size_name}_crop" );
 			}
 
 			if ( ! is_array( $size_data['crop'] ) || empty( $size_data['crop'] ) ) {
@@ -5008,9 +5008,9 @@ class WP_Media_Functions {
 		unset( $tabs['type'], $tabs['type_url'], $tabs['gallery'], $tabs['library'] );
 
 		$props = array(
-			'link'  => WP_Option_Functions::get_option( 'image_default_link_type' ), // DB default is 'file'.
-			'align' => WP_Option_Functions::get_option( 'image_default_align' ),     // Empty default.
-			'size'  => WP_Option_Functions::get_option( 'image_default_size' ),      // Empty default.
+			'link'  => \get_option( 'image_default_link_type' ), // DB default is 'file'.
+			'align' => \get_option( 'image_default_align' ),     // Empty default.
+			'size'  => \get_option( 'image_default_size' ),      // Empty default.
 		);
 
 		$exts      = array_merge( WP_Media_Functions::wp_get_audio_extensions(), WP_Media_Functions::wp_get_video_extensions() );

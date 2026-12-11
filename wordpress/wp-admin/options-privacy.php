@@ -51,9 +51,9 @@ if ( ! empty( $action ) ) {
 	check_admin_referer( $action );
 
 	if ( 'set-privacy-page' === $action ) {
-		$previous_privacy_policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+		$previous_privacy_policy_page_id = (int) \get_option( 'wp_page_for_privacy_policy' );
 		$privacy_policy_page_id          = isset( $_POST['page_for_privacy_policy'] ) ? (int) $_POST['page_for_privacy_policy'] : 0;
-		WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', $privacy_policy_page_id );
+		\update_option( 'wp_page_for_privacy_policy', $privacy_policy_page_id );
 
 		$privacy_page_message_type = 'success';
 
@@ -113,7 +113,7 @@ if ( ! empty( $action ) ) {
 				'error'
 			);
 		} else {
-			WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', $privacy_policy_page_id );
+			\update_option( 'wp_page_for_privacy_policy', $privacy_policy_page_id );
 
 			wp_redirect( WP_Link_Template_Functions::admin_url( 'post.php?post=' . $privacy_policy_page_id . '&action=edit' ) );
 			exit;
@@ -123,7 +123,7 @@ if ( ! empty( $action ) ) {
 
 // If a Privacy Policy page ID is available, make sure the page actually exists. If not, display an error.
 $privacy_policy_page_exists = false;
-$privacy_policy_page_id     = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+$privacy_policy_page_id     = (int) \get_option( 'wp_page_for_privacy_policy' );
 
 if ( ! empty( $privacy_policy_page_id ) ) {
 

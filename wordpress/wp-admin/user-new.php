@@ -98,7 +98,7 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 			}
 		} else {
 			$newuser_key = wp_generate_password( 20, false );
-			WP_Option_Functions::add_option(
+			\add_option(
 				'new_user_' . $newuser_key,
 				array(
 					'user_id' => $user_id,
@@ -123,8 +123,8 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 
 			$switched_locale = \switch_to_user_locale( $user_id );
 
-			if ( '' !== WP_Option_Functions::get_option( 'blogname' ) ) {
-				$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+			if ( '' !== \get_option( 'blogname' ) ) {
+				$site_title = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 			} else {
 				$site_title = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST );
 			}
@@ -148,7 +148,7 @@ Please click the following link to confirm the invite:
 			);
 			$new_user_email['message'] = sprintf(
 				$message,
-				WP_Option_Functions::get_option( 'blogname' ),
+				\get_option( 'blogname' ),
 				WP_Link_Template_Functions::home_url(),
 				WP_Formatting_Functions::wp_specialchars_decode( WP_L10n_Functions::translate_user_role( $role['name'] ) ),
 				WP_Link_Template_Functions::home_url( "/newbloguser/$newuser_key/" )
@@ -483,7 +483,7 @@ if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_use
 	<tr class="form-field">
 		<th scope="row"><label for="adduser-role"><?php _e( 'Role' ); ?></label></th>
 		<td><select name="role" id="adduser-role">
-			<?php WP_Admin_Template_Functions::wp_dropdown_roles( WP_Option_Functions::get_option( 'default_role' ) ); ?>
+			<?php WP_Admin_Template_Functions::wp_dropdown_roles( \get_option( 'default_role' ) ); ?>
 			</select>
 		</td>
 	</tr>
@@ -646,7 +646,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 		<td><select name="role" id="role">
 			<?php
 			if ( ! $new_user_role ) {
-				$new_user_role = WP_Option_Functions::get_option( 'default_role' );
+				$new_user_role = \get_option( 'default_role' );
 			}
 			WP_Admin_Template_Functions::wp_dropdown_roles( $new_user_role );
 			?>

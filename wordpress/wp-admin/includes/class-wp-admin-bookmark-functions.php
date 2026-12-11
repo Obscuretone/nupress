@@ -147,7 +147,7 @@ class WP_Admin_Bookmark_Functions {
 
 		// Make sure we set a valid category.
 		if ( ! is_array( $link_category ) || 0 === count( $link_category ) ) {
-			$link_category = array( WP_Option_Functions::get_option( 'default_link_category' ) );
+			$link_category = array( \get_option( 'default_link_category' ) );
 		}
 
 		if ( $update ) {
@@ -199,7 +199,7 @@ class WP_Admin_Bookmark_Functions {
 	public static function wp_set_link_cats( $link_id = 0, $link_categories = array() ) {
 		// If $link_categories isn't already an array, make it one:
 		if ( ! is_array( $link_categories ) || 0 === count( $link_categories ) ) {
-			$link_categories = array( WP_Option_Functions::get_option( 'default_link_category' ) );
+			$link_categories = array( \get_option( 'default_link_category' ) );
 		}
 
 		$link_categories = array_map( 'intval', $link_categories );

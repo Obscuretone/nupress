@@ -5,8 +5,8 @@
  * @package WordPress
  */
 
-header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'atom' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
-echo '<?xml version="1.0" encoding="' . WP_Option_Functions::get_option( 'blog_charset' ) . '" ?' . '>';
+header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'atom' ) . '; charset=' . \get_option( 'blog_charset' ), true );
+echo '<?xml version="1.0" encoding="' . \get_option( 'blog_charset' ) . '" ?' . '>';
 
 /** This action is documented in wp-includes/feed-rss2.php */
 do_action( 'rss_tag_pre', 'atom-comments' );

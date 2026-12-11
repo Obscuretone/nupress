@@ -9,7 +9,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see wp_install_maybe_enable_pretty_permalinks() */
 	public static function wp_install_maybe_enable_pretty_permalinks( &$wp_rewrite ) {
 		// Bail if a permalink structure is already enabled.
-		if ( WP_Option_Functions::get_option( 'permalink_structure' ) ) {
+		if ( \get_option( 'permalink_structure' ) ) {
 			return true;
 		}
 
@@ -250,8 +250,8 @@ class WP_Admin_Upgrade_Functions {
 
 		WP_Admin_Upgrade_Functions::maybe_disable_automattic_widgets();
 
-		WP_Option_Functions::update_option( 'db_version', $wp_db_version );
-		WP_Option_Functions::update_option( 'db_upgraded', true );
+		\update_option( 'db_version', $wp_db_version );
+		\update_option( 'db_upgraded', true );
 	}
 
 	/** @see upgrade_100() */
@@ -348,7 +348,7 @@ class WP_Admin_Upgrade_Functions {
 		$gmt_offset            = -$diff_gmt_weblogger;
 
 		// Add a gmt_offset option, with value $gmt_offset.
-		WP_Option_Functions::add_option( 'gmt_offset', $gmt_offset );
+		\add_option( 'gmt_offset', $gmt_offset );
 
 		/*
 		 * Check if we already set the GMT fields. If we did, then
@@ -420,7 +420,7 @@ class WP_Admin_Upgrade_Functions {
 		 */
 		if ( ! is_array( $active_plugins ) ) {
 			$active_plugins = explode( "\n", trim( $active_plugins ) );
-			WP_Option_Functions::update_option( 'active_plugins', $active_plugins );
+			\update_option( 'active_plugins', $active_plugins );
 		}
 
 		// Obsolete tables.
@@ -779,7 +779,7 @@ class WP_Admin_Upgrade_Functions {
 			}
 
 			// Set default to the last category we grabbed during the upgrade loop.
-			WP_Option_Functions::update_option( 'default_link_category', $default_link_cat );
+			\update_option( 'default_link_category', $default_link_cat );
 		} else {
 			$links = $wpdb->get_results( "SELECT link_id, category_id FROM $wpdb->link2cat GROUP BY link_id, category_id" );
 			foreach ( $links as $link ) {
@@ -885,7 +885,7 @@ class WP_Admin_Upgrade_Functions {
 						$value = stripslashes( $value );
 					}
 					if ( $value !== $row->option_value ) {
-						WP_Option_Functions::update_option( $row->option_name, $value );
+						\update_option( $row->option_name, $value );
 					}
 				}
 				$start += 20;
@@ -901,9 +901,9 @@ class WP_Admin_Upgrade_Functions {
 			 * Previously, setting depth to 1 would redundantly disable threading,
 			 * but now 2 is the minimum depth to avoid confusion.
 			 */
-			if ( 1 === (int) WP_Option_Functions::get_option( 'thread_comments_depth' ) ) {
-				WP_Option_Functions::update_option( 'thread_comments_depth', 2 );
-				WP_Option_Functions::update_option( 'thread_comments', 0 );
+			if ( 1 === (int) \get_option( 'thread_comments_depth' ) ) {
+				\update_option( 'thread_comments_depth', 2 );
+				\update_option( 'thread_comments', 0 );
 			}
 		}
 	}
@@ -958,7 +958,7 @@ class WP_Admin_Upgrade_Functions {
 			return;
 		}
 
-		$sidebars_widgets  = WP_Option_Functions::get_option( 'sidebars_widgets', array() );
+		$sidebars_widgets  = \get_option( 'sidebars_widgets', array() );
 		$_sidebars_widgets = array();
 
 		if ( isset( $sidebars_widgets['wp_inactive_widgets'] ) || empty( $sidebars_widgets ) ) {
@@ -1016,7 +1016,7 @@ class WP_Admin_Upgrade_Functions {
 			case 2:
 				$sidebars_widgets                  = \retrieve_widgets();
 				$sidebars_widgets['array_version'] = 3;
-				WP_Option_Functions::update_option( 'sidebars_widgets', $sidebars_widgets );
+				\update_option( 'sidebars_widgets', $sidebars_widgets );
 		}
 	}
 
@@ -1040,9 +1040,9 @@ class WP_Admin_Upgrade_Functions {
 
 		if ( $wp_current_db_version < 20080 ) {
 			if ( 'yes' === $wpdb->get_var( "SELECT autoload FROM $wpdb->options WHERE option_name = 'uninstall_plugins'" ) ) {
-				$uninstall_plugins = WP_Option_Functions::get_option( 'uninstall_plugins' );
-				WP_Option_Functions::delete_option( 'uninstall_plugins' );
-				WP_Option_Functions::add_option( 'uninstall_plugins', $uninstall_plugins, '', false );
+				$uninstall_plugins = \get_option( 'uninstall_plugins' );
+				\delete_option( 'uninstall_plugins' );
+				\add_option( 'uninstall_plugins', $uninstall_plugins, '', false );
 			}
 		}
 	}
@@ -1050,7 +1050,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see upgrade_350() */
 	public static function upgrade_350( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 22006 && $wpdb->get_var( "SELECT link_id FROM $wpdb->links LIMIT 1" ) ) {
-			WP_Option_Functions::update_option( 'link_manager_enabled', 1 ); // Previously set to 0 by populate_options().
+			\update_option( 'link_manager_enabled', 1 ); // Previously set to 0 by populate_options().
 		}
 
 		if ( $wp_current_db_version < 21811 && WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
@@ -1098,11 +1098,11 @@ class WP_Admin_Upgrade_Functions {
 	/** @see upgrade_400() */
 	public static function upgrade_400( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 29630 ) {
-			if ( ! WP_Load_Functions::is_multisite() && false === WP_Option_Functions::get_option( 'WPLANG' ) ) {
+			if ( ! WP_Load_Functions::is_multisite() && false === \get_option( 'WPLANG' ) ) {
 				if ( defined( 'WPLANG' ) && ( '' !== WPLANG ) && in_array( WPLANG, \get_available_languages(), true ) ) {
-					WP_Option_Functions::update_option( 'WPLANG', WPLANG );
+					\update_option( 'WPLANG', WPLANG );
 				} else {
-					WP_Option_Functions::update_option( 'WPLANG', '' );
+					\update_option( 'WPLANG', '' );
 				}
 			}
 		}
@@ -1119,7 +1119,7 @@ class WP_Admin_Upgrade_Functions {
 
 		// Shared terms are split in a separate process.
 		if ( $wp_current_db_version < 32814 ) {
-			WP_Option_Functions::update_option( 'finished_splitting_shared_terms', 0 );
+			\update_option( 'finished_splitting_shared_terms', 0 );
 			WP_Cron_Functions::wp_schedule_single_event( time() + ( 1 * MINUTE_IN_SECONDS ), 'wp_split_shared_term_batch' );
 		}
 
@@ -1219,7 +1219,7 @@ class WP_Admin_Upgrade_Functions {
 
 		// Remove plugins with callback as an array object/method as the uninstall hook, see #13786.
 		if ( $wp_current_db_version < 37965 ) {
-			$uninstall_plugins = WP_Option_Functions::get_option( 'uninstall_plugins', array() );
+			$uninstall_plugins = \get_option( 'uninstall_plugins', array() );
 
 			if ( ! empty( $uninstall_plugins ) ) {
 				foreach ( $uninstall_plugins as $basename => $callback ) {
@@ -1228,7 +1228,7 @@ class WP_Admin_Upgrade_Functions {
 					}
 				}
 
-				WP_Option_Functions::update_option( 'uninstall_plugins', $uninstall_plugins );
+				\update_option( 'uninstall_plugins', $uninstall_plugins );
 			}
 		}
 	}
@@ -1252,37 +1252,37 @@ class WP_Admin_Upgrade_Functions {
 		 * is shown next time an admin logs in.
 		 */
 		if ( function_exists( 'current_user_can' ) && ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
-			WP_Option_Functions::update_option( 'admin_email_lifespan', 0 );
+			\update_option( 'admin_email_lifespan', 0 );
 		}
 	}
 
 	/** @see upgrade_550() */
 	public static function upgrade_550( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 48121 ) {
-			$comment_previously_approved = WP_Option_Functions::get_option( 'comment_whitelist', '' );
-			WP_Option_Functions::update_option( 'comment_previously_approved', $comment_previously_approved );
-			WP_Option_Functions::delete_option( 'comment_whitelist' );
+			$comment_previously_approved = \get_option( 'comment_whitelist', '' );
+			\update_option( 'comment_previously_approved', $comment_previously_approved );
+			\delete_option( 'comment_whitelist' );
 		}
 
 		if ( $wp_current_db_version < 48575 ) {
 			// Use more clear and inclusive language.
-			$disallowed_list = WP_Option_Functions::get_option( 'blacklist_keys' );
+			$disallowed_list = \get_option( 'blacklist_keys' );
 
 			/*
 			 * This option key was briefly renamed `blocklist_keys`.
 			 * Account for sites that have this key present when the original key does not exist.
 			 */
 			if ( false === $disallowed_list ) {
-				$disallowed_list = WP_Option_Functions::get_option( 'blocklist_keys' );
+				$disallowed_list = \get_option( 'blocklist_keys' );
 			}
 
-			WP_Option_Functions::update_option( 'disallowed_keys', $disallowed_list );
-			WP_Option_Functions::delete_option( 'blacklist_keys' );
-			WP_Option_Functions::delete_option( 'blocklist_keys' );
+			\update_option( 'disallowed_keys', $disallowed_list );
+			\delete_option( 'blacklist_keys' );
+			\delete_option( 'blocklist_keys' );
 		}
 
 		if ( $wp_current_db_version < 48748 ) {
-			WP_Option_Functions::update_option( 'finished_updating_comment_type', 0 );
+			\update_option( 'finished_updating_comment_type', 0 );
 			WP_Cron_Functions::wp_schedule_single_event( time() + ( 1 * MINUTE_IN_SECONDS ), 'wp_update_comment_type_batch' );
 		}
 	}
@@ -1304,7 +1304,7 @@ class WP_Admin_Upgrade_Functions {
 			 * This overrides the same option from populate_options() that is intended for new installs.
 			 * See https://core.trac.wordpress.org/ticket/51742.
 			 */
-			WP_Option_Functions::update_option( 'auto_update_core_major', 'unset' );
+			\update_option( 'auto_update_core_major', 'unset' );
 		}
 
 		if ( $wp_current_db_version < 49632 ) {
@@ -1329,7 +1329,7 @@ class WP_Admin_Upgrade_Functions {
 
 			if ( ! empty( $results ) ) {
 				$network_id = WP_Functions_Functions::get_main_network_id();
-				WP_Option_Functions::update_network_option( $network_id, WP_Application_Passwords::OPTION_KEY_IN_USE, 1 );
+				\update_network_option( $network_id, WP_Application_Passwords::OPTION_KEY_IN_USE, 1 );
 			}
 		}
 	}
@@ -1359,10 +1359,10 @@ class WP_Admin_Upgrade_Functions {
 		if ( $wp_current_db_version < 55853 ) {
 			if ( ! WP_Load_Functions::is_multisite() ) {
 				// Replace non-autoload option can_compress_scripts with autoload option, see #55270
-				$can_compress_scripts = WP_Option_Functions::get_option( 'can_compress_scripts', false );
+				$can_compress_scripts = \get_option( 'can_compress_scripts', false );
 				if ( false !== $can_compress_scripts ) {
-					WP_Option_Functions::delete_option( 'can_compress_scripts' );
-					WP_Option_Functions::add_option( 'can_compress_scripts', $can_compress_scripts, '', true );
+					\delete_option( 'can_compress_scripts' );
+					\add_option( 'can_compress_scripts', $can_compress_scripts, '', true );
 				}
 			}
 		}
@@ -1372,7 +1372,7 @@ class WP_Admin_Upgrade_Functions {
 	public static function upgrade_640( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 56657 ) {
 			// Enable attachment pages.
-			WP_Option_Functions::update_option( 'wp_attachment_pages_enabled', 1 );
+			\update_option( 'wp_attachment_pages_enabled', 1 );
 
 			// Remove the wp_https_detection cron. Https status is checked directly in an async Site Health check.
 			$scheduled = WP_Cron_Functions::wp_get_scheduled_event( 'wp_https_detection' );
@@ -1397,7 +1397,7 @@ class WP_Admin_Upgrade_Functions {
 			);
 
 			$autoload = array_fill_keys( $theme_mods_options, false );
-			WP_Option_Functions::wp_set_option_autoload_values( $autoload );
+			\wp_set_option_autoload_values( $autoload );
 		}
 	}
 
@@ -1427,7 +1427,7 @@ class WP_Admin_Upgrade_Functions {
 	public static function upgrade_682( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 60421 ) {
 			// Upgrade Ping-O-Matic and Twingly to use HTTPS.
-			$ping_sites_value = WP_Option_Functions::get_option( 'ping_sites' );
+			$ping_sites_value = \get_option( 'ping_sites' );
 			$ping_sites_value = explode( "\n", $ping_sites_value );
 			$ping_sites_value = array_map(
 				function ( $url ) {
@@ -1445,7 +1445,7 @@ class WP_Admin_Upgrade_Functions {
 			);
 			$ping_sites_value = array_filter( $ping_sites_value );
 			$ping_sites_value = implode( "\n", $ping_sites_value );
-			WP_Option_Functions::update_option( 'ping_sites', $ping_sites_value );
+			\update_option( 'ping_sites', $ping_sites_value );
 		}
 	}
 
@@ -1467,7 +1467,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see upgrade_network() */
 	public static function upgrade_network( &$wp_current_db_version, &$wpdb ) {
 		// Always clear expired transients.
-		WP_Option_Functions::delete_expired_transients( true );
+		\delete_expired_transients( true );
 
 		// 2.8.0
 		if ( $wp_current_db_version < 11549 ) {
@@ -1602,7 +1602,7 @@ class WP_Admin_Upgrade_Functions {
 		// 5.1.0
 		if ( $wp_current_db_version < 44467 ) {
 			$network_id = WP_Functions_Functions::get_main_network_id();
-			WP_Option_Functions::delete_network_option( $network_id, 'site_meta_supported' );
+			\delete_network_option( $network_id, 'site_meta_supported' );
 			\is_site_meta_supported();
 		}
 
@@ -2469,8 +2469,8 @@ class WP_Admin_Upgrade_Functions {
 		// Make the new site theme active.
 		$current_template = \__get_option( 'template' );
 		if ( WP_DEFAULT_THEME === $current_template ) {
-			WP_Option_Functions::update_option( 'template', $template );
-			WP_Option_Functions::update_option( 'stylesheet', $template );
+			\update_option( 'template', $template );
+			\update_option( 'stylesheet', $template );
 		}
 		return $template;
 	}
@@ -2513,7 +2513,7 @@ class WP_Admin_Upgrade_Functions {
 		foreach ( (array) $plugins as $plugin ) {
 			if ( 'widgets.php' === basename( $plugin ) ) {
 				array_splice( $plugins, array_search( $plugin, $plugins, true ), 1 );
-				WP_Option_Functions::update_option( 'active_plugins', $plugins );
+				\update_option( 'active_plugins', $plugins );
 				break;
 			}
 		}
@@ -2521,8 +2521,8 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see maybe_disable_link_manager() */
 	public static function maybe_disable_link_manager( &$wp_current_db_version, &$wpdb ) {
-		if ( $wp_current_db_version >= 22006 && WP_Option_Functions::get_option( 'link_manager_enabled' ) && ! $wpdb->get_var( "SELECT link_id FROM $wpdb->links LIMIT 1" ) ) {
-			WP_Option_Functions::update_option( 'link_manager_enabled', 0 );
+		if ( $wp_current_db_version >= 22006 && \get_option( 'link_manager_enabled' ) && ! $wpdb->get_var( "SELECT link_id FROM $wpdb->links LIMIT 1" ) ) {
+			\update_option( 'link_manager_enabled', 0 );
 		}
 	}
 
@@ -2660,24 +2660,24 @@ class WP_Admin_Upgrade_Functions {
 		\populate_options();
 		WP_Admin_Schema_Functions::populate_roles();
 
-		WP_Option_Functions::update_option( 'blogname', $blog_title );
-		WP_Option_Functions::update_option( 'admin_email', $user_email );
-		WP_Option_Functions::update_option( 'blog_public', $is_public );
+		\update_option( 'blogname', $blog_title );
+		\update_option( 'admin_email', $user_email );
+		\update_option( 'blog_public', $is_public );
 
 		// Freshness of site - in the future, this could get more specific about actions taken, perhaps.
-		WP_Option_Functions::update_option( 'fresh_site', 1, false );
+		\update_option( 'fresh_site', 1, false );
 
 		if ( $language ) {
-			WP_Option_Functions::update_option( 'WPLANG', $language );
+			\update_option( 'WPLANG', $language );
 		}
 
 		$guessurl = \wp_guess_url();
 
-		WP_Option_Functions::update_option( 'siteurl', $guessurl );
+		\update_option( 'siteurl', $guessurl );
 
 		// If not a public site, don't ping.
 		if ( ! $is_public ) {
-			WP_Option_Functions::update_option( 'default_pingback_flag', 0 );
+			\update_option( 'default_pingback_flag', 0 );
 		}
 
 		/*
@@ -2773,7 +2773,7 @@ class WP_Admin_Upgrade_Functions {
 		// First post.
 		$now             = WP_Functions_Functions::current_time( 'mysql' );
 		$now_gmt         = WP_Functions_Functions::current_time( 'mysql', true );
-		$first_post_guid = WP_Option_Functions::get_option( 'home' ) . '/?p=1';
+		$first_post_guid = \get_option( 'home' ) . '/?p=1';
 
 		if ( WP_Load_Functions::is_multisite() ) {
 			$first_post = WP_Option_Functions::get_site_option( 'first_post' );
@@ -2903,7 +2903,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 			$first_page .= "</p>\n<!-- /wp:paragraph -->";
 		}
 
-		$first_post_guid = WP_Option_Functions::get_option( 'home' ) . '/?page_id=2';
+		$first_post_guid = \get_option( 'home' ) . '/?page_id=2';
 		$wpdb->insert(
 			$wpdb->posts,
 			array(
@@ -2947,7 +2947,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 		}
 
 		if ( ! empty( $privacy_policy_content ) ) {
-			$privacy_policy_guid = WP_Option_Functions::get_option( 'home' ) . '/?page_id=3';
+			$privacy_policy_guid = \get_option( 'home' ) . '/?page_id=3';
 
 			$wpdb->insert(
 				$wpdb->posts,
@@ -2979,11 +2979,11 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 					'meta_value' => 'default',
 				)
 			);
-			WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', 3 );
+			\update_option( 'wp_page_for_privacy_policy', 3 );
 		}
 
 		// Set up default widgets for default theme.
-		WP_Option_Functions::update_option(
+		\update_option(
 			'widget_block',
 			array(
 				2              => array( 'content' => '<!-- wp:search /-->' ),
@@ -2994,7 +2994,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 				'_multiwidget' => 1,
 			)
 		);
-		WP_Option_Functions::update_option(
+		\update_option(
 			'sidebars_widgets',
 			array(
 				'wp_inactive_widgets' => array(),

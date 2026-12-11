@@ -48,15 +48,15 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <th scope="row"><?php echo $default_post_settings_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $default_post_settings_title; ?></span></legend>
 <label for="default_pingback_flag">
-<input name="default_pingback_flag" type="checkbox" id="default_pingback_flag" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'default_pingback_flag' ) ); ?> />
+<input name="default_pingback_flag" type="checkbox" id="default_pingback_flag" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'default_pingback_flag' ) ); ?> />
 <?php _e( 'Attempt to notify any blogs linked to from the post' ); ?></label>
 <br />
 <label for="default_ping_status">
-<input name="default_ping_status" type="checkbox" id="default_ping_status" value="open" <?php WP_General_Template_Functions::checked( 'open', WP_Option_Functions::get_option( 'default_ping_status' ) ); ?> />
+<input name="default_ping_status" type="checkbox" id="default_ping_status" value="open" <?php WP_General_Template_Functions::checked( 'open', \get_option( 'default_ping_status' ) ); ?> />
 <?php _e( 'Allow link notifications from other blogs (pingbacks and trackbacks) on new posts' ); ?></label>
 <br />
 <label for="default_comment_status">
-<input name="default_comment_status" type="checkbox" id="default_comment_status" value="open" <?php WP_General_Template_Functions::checked( 'open', WP_Option_Functions::get_option( 'default_comment_status' ) ); ?> />
+<input name="default_comment_status" type="checkbox" id="default_comment_status" value="open" <?php WP_General_Template_Functions::checked( 'open', \get_option( 'default_comment_status' ) ); ?> />
 <?php _e( 'Allow people to submit comments on new posts' ); ?></label>
 <br />
 <p class="description"><?php _e( 'Individual posts may override these settings. Changes here will only be applied to new posts.' ); ?></p>
@@ -66,30 +66,30 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <tr>
 <th scope="row"><?php echo $other_comment_settings_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $other_comment_settings_title; ?></span></legend>
-<label for="require_name_email"><input type="checkbox" name="require_name_email" id="require_name_email" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'require_name_email' ) ); ?> /> <?php _e( 'Comment author must fill out name and email' ); ?></label>
+<label for="require_name_email"><input type="checkbox" name="require_name_email" id="require_name_email" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'require_name_email' ) ); ?> /> <?php _e( 'Comment author must fill out name and email' ); ?></label>
 <br />
 <label for="comment_registration">
-<input name="comment_registration" type="checkbox" id="comment_registration" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'comment_registration' ) ); ?> />
+<input name="comment_registration" type="checkbox" id="comment_registration" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'comment_registration' ) ); ?> />
 <?php _e( 'Users must be registered and logged in to comment' ); ?>
 <?php
-if ( ! WP_Option_Functions::get_option( 'users_can_register' ) && WP_Load_Functions::is_multisite() ) {
+if ( ! \get_option( 'users_can_register' ) && WP_Load_Functions::is_multisite() ) {
 	echo ' ' . __( '(Signup has been disabled. Only members of this site can comment.)' );
 }
 ?>
 </label>
 <br />
-<input name="close_comments_for_old_posts" type="checkbox" id="close_comments_for_old_posts" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'close_comments_for_old_posts' ) ); ?> /> <label for="close_comments_for_old_posts"><?php _e( 'Automatically close comments on old posts' ); ?></label>
+<input name="close_comments_for_old_posts" type="checkbox" id="close_comments_for_old_posts" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'close_comments_for_old_posts' ) ); ?> /> <label for="close_comments_for_old_posts"><?php _e( 'Automatically close comments on old posts' ); ?></label>
 <ul>
 	<li>
 		<label for="close_comments_days_old"><?php _e( 'Close comments when post is how many days old' ); ?></label>
-		<input name="close_comments_days_old" type="number" step="1" min="0" id="close_comments_days_old" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( 'close_comments_days_old' ) ); ?>" class="small-text" />
+		<input name="close_comments_days_old" type="number" step="1" min="0" id="close_comments_days_old" value="<?php echo WP_Formatting_Functions::esc_attr( \get_option( 'close_comments_days_old' ) ); ?>" class="small-text" />
 	</li>
 </ul>
 
-<input name="show_comments_cookies_opt_in" type="checkbox" id="show_comments_cookies_opt_in" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'show_comments_cookies_opt_in' ) ); ?> />
+<input name="show_comments_cookies_opt_in" type="checkbox" id="show_comments_cookies_opt_in" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'show_comments_cookies_opt_in' ) ); ?> />
 <label for="show_comments_cookies_opt_in"><?php _e( 'Show comments cookies opt-in checkbox, allowing comment author cookies to be set' ); ?></label>
 <br />
-<input name="thread_comments" type="checkbox" id="thread_comments" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'thread_comments' ) ); ?> />
+<input name="thread_comments" type="checkbox" id="thread_comments" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'thread_comments' ) ); ?> />
 <label for="thread_comments"><?php _e( 'Enable threaded (nested) comments' ); ?></label>
 
 <?php
@@ -105,7 +105,7 @@ $maxdeep = (int) apply_filters( 'thread_comments_depth_max', 10 );
 $thread_comments_depth = '<select name="thread_comments_depth" id="thread_comments_depth">';
 for ( $i = 2; $i <= $maxdeep; $i++ ) {
 	$thread_comments_depth .= "<option value='" . WP_Formatting_Functions::esc_attr( $i ) . "'";
-	if ( (int) WP_Option_Functions::get_option( 'thread_comments_depth' ) === $i ) {
+	if ( (int) \get_option( 'thread_comments_depth' ) === $i ) {
 		$thread_comments_depth .= " selected='selected'";
 	}
 	$thread_comments_depth .= ">$i</option>";
@@ -125,25 +125,25 @@ $thread_comments_depth .= '</select>';
 <tr>
 <th scope="row"><?php echo $comment_pagination_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $comment_pagination_title; ?></span></legend>
-<input name="page_comments" type="checkbox" id="page_comments" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'page_comments' ) ); ?> />
+<input name="page_comments" type="checkbox" id="page_comments" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'page_comments' ) ); ?> />
 <label for="page_comments"><?php _e( 'Break comments into pages' ); ?></label>
 <ul>
 	<li>
 		<label for="comments_per_page"><?php _e( 'Top level comments per page' ); ?></label>
-		<input name="comments_per_page" type="number" step="1" min="0" id="comments_per_page" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( 'comments_per_page' ) ); ?>" class="small-text" />
+		<input name="comments_per_page" type="number" step="1" min="0" id="comments_per_page" value="<?php echo WP_Formatting_Functions::esc_attr( \get_option( 'comments_per_page' ) ); ?>" class="small-text" />
 	</li>
 	<li>
 		<label for="default_comments_page"><?php _e( 'Comments page to display by default' ); ?></label>
 		<select name="default_comments_page" id="default_comments_page">
-			<option value="newest" <?php WP_General_Template_Functions::selected( 'newest', WP_Option_Functions::get_option( 'default_comments_page' ) ); ?>><?php _e( 'last page' ); ?></option>
-			<option value="oldest" <?php WP_General_Template_Functions::selected( 'oldest', WP_Option_Functions::get_option( 'default_comments_page' ) ); ?>><?php _e( 'first page' ); ?></option>
+			<option value="newest" <?php WP_General_Template_Functions::selected( 'newest', \get_option( 'default_comments_page' ) ); ?>><?php _e( 'last page' ); ?></option>
+			<option value="oldest" <?php WP_General_Template_Functions::selected( 'oldest', \get_option( 'default_comments_page' ) ); ?>><?php _e( 'first page' ); ?></option>
 		</select>
 	</li>
 	<li>
 		<label for="comment_order"><?php _e( 'Comments to display at the top of each page' ); ?></label>
 		<select name="comment_order" id="comment_order">
-			<option value="asc" <?php WP_General_Template_Functions::selected( 'asc', WP_Option_Functions::get_option( 'comment_order' ) ); ?>><?php _e( 'older' ); ?></option>
-			<option value="desc" <?php WP_General_Template_Functions::selected( 'desc', WP_Option_Functions::get_option( 'comment_order' ) ); ?>><?php _e( 'newer' ); ?></option>
+			<option value="asc" <?php WP_General_Template_Functions::selected( 'asc', \get_option( 'comment_order' ) ); ?>><?php _e( 'older' ); ?></option>
+			<option value="desc" <?php WP_General_Template_Functions::selected( 'desc', \get_option( 'comment_order' ) ); ?>><?php _e( 'newer' ); ?></option>
 		</select>
 	</li>
 </ul>
@@ -154,15 +154,15 @@ $thread_comments_depth .= '</select>';
 <th scope="row"><?php echo $email_me_whenever_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $email_me_whenever_title; ?></span></legend>
 <label for="comments_notify">
-<input name="comments_notify" type="checkbox" id="comments_notify" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'comments_notify' ) ); ?> />
+<input name="comments_notify" type="checkbox" id="comments_notify" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'comments_notify' ) ); ?> />
 <?php _e( 'Anyone posts a comment' ); ?> </label>
 <br />
 <label for="moderation_notify">
-<input name="moderation_notify" type="checkbox" id="moderation_notify" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'moderation_notify' ) ); ?> />
+<input name="moderation_notify" type="checkbox" id="moderation_notify" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'moderation_notify' ) ); ?> />
 <?php _e( 'A comment is held for moderation' ); ?> </label>
 <br />
 <label for="wp_notes_notify">
-<input name="wp_notes_notify" type="checkbox" id="wp_notes_notify" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'wp_notes_notify', 1 ) ); ?> />
+<input name="wp_notes_notify" type="checkbox" id="wp_notes_notify" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'wp_notes_notify', 1 ) ); ?> />
 <?php _e( 'Anyone posts a note' ); ?> </label>
 
 </fieldset></td>
@@ -172,10 +172,10 @@ $thread_comments_depth .= '</select>';
 <th scope="row"><?php echo $before_comment_appears_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $before_comment_appears_title; ?></span></legend>
 <label for="comment_moderation">
-<input name="comment_moderation" type="checkbox" id="comment_moderation" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'comment_moderation' ) ); ?> />
+<input name="comment_moderation" type="checkbox" id="comment_moderation" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'comment_moderation' ) ); ?> />
 <?php _e( 'Comment must be manually approved' ); ?> </label>
 <br />
-<label for="comment_previously_approved"><input type="checkbox" name="comment_previously_approved" id="comment_previously_approved" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'comment_previously_approved' ) ); ?> /> <?php _e( 'Comment author must have a previously approved comment' ); ?></label>
+<label for="comment_previously_approved"><input type="checkbox" name="comment_previously_approved" id="comment_previously_approved" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'comment_previously_approved' ) ); ?> /> <?php _e( 'Comment author must have a previously approved comment' ); ?></label>
 </fieldset></td>
 </tr>
 <?php $comment_moderation_title = __( 'Comment Moderation' ); ?>
@@ -183,13 +183,13 @@ $thread_comments_depth .= '</select>';
 <th scope="row"><?php echo $comment_moderation_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $comment_moderation_title; ?></span></legend>
 <p><label for="comment_max_links"><?php _e( 'Number of links to allow in a comment before holding for moderation:' ); ?></label>
-<input name="comment_max_links" type="number" step="1" min="0" id="comment_max_links" value="<?php echo WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( 'comment_max_links' ) ); ?>" class="small-text" aria-describedby="comment_links_moderation_desc" />
+<input name="comment_max_links" type="number" step="1" min="0" id="comment_max_links" value="<?php echo WP_Formatting_Functions::esc_attr( \get_option( 'comment_max_links' ) ); ?>" class="small-text" aria-describedby="comment_links_moderation_desc" />
 <span id="comment_links_moderation_desc"><?php _e( '(A common characteristic of comment spam is a large number of hyperlinks.)' ); ?></span>
 </p>
 
 <p><label for="moderation_keys"><?php _e( 'When a comment contains any of these words in its content, author name, URL, email, IP address, or browser&#8217;s user agent string, it will be held in the <a href="edit-comments.php?comment_status=moderated">moderation queue</a>. One word or IP address per line. It will match inside words, so &#8220;press&#8221; will match &#8220;WordPress&#8221;.' ); ?></label></p>
 <p>
-<textarea name="moderation_keys" rows="10" cols="50" id="moderation_keys" class="large-text code"><?php echo WP_Formatting_Functions::esc_textarea( WP_Option_Functions::get_option( 'moderation_keys' ) ); ?></textarea>
+<textarea name="moderation_keys" rows="10" cols="50" id="moderation_keys" class="large-text code"><?php echo WP_Formatting_Functions::esc_textarea( \get_option( 'moderation_keys' ) ); ?></textarea>
 </p>
 </fieldset></td>
 </tr>
@@ -199,7 +199,7 @@ $thread_comments_depth .= '</select>';
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $disallowed_comment_keys_title; ?></span></legend>
 <p><label for="disallowed_keys"><?php _e( 'When a comment contains any of these words in its content, author name, URL, email, IP address, or browser&#8217;s user agent string, it will be put in the Trash. One word or IP address per line. It will match inside words, so &#8220;press&#8221; will match &#8220;WordPress&#8221;.' ); ?></label></p>
 <p>
-<textarea name="disallowed_keys" rows="10" cols="50" id="disallowed_keys" class="large-text code"><?php echo WP_Formatting_Functions::esc_textarea( WP_Option_Functions::get_option( 'disallowed_keys' ) ); ?></textarea>
+<textarea name="disallowed_keys" rows="10" cols="50" id="disallowed_keys" class="large-text code"><?php echo WP_Formatting_Functions::esc_textarea( \get_option( 'disallowed_keys' ) ); ?></textarea>
 </p>
 </fieldset></td>
 </tr>
@@ -213,7 +213,7 @@ $thread_comments_depth .= '</select>';
 <?php
 // The above would be a good place to link to the documentation on the Gravatar functions, for putting it in themes. Anything like that?
 
-$show_avatars       = WP_Option_Functions::get_option( 'show_avatars' );
+$show_avatars       = \get_option( 'show_avatars' );
 $show_avatars_class = '';
 if ( ! $show_avatars ) {
 	$show_avatars_class = ' hide-if-js';
@@ -247,7 +247,7 @@ $ratings = array(
 	'X'  => __( 'X &#8212; Even more mature than above' ),
 );
 foreach ( $ratings as $key => $rating ) :
-	$selected = ( WP_Option_Functions::get_option( 'avatar_rating' ) === $key ) ? 'checked="checked"' : '';
+	$selected = ( \get_option( 'avatar_rating' ) === $key ) ? 'checked="checked"' : '';
 	echo "\n\t<label><input type='radio' name='avatar_rating' value='" . WP_Formatting_Functions::esc_attr( $key ) . "' $selected/> $rating</label><br />";
 endforeach;
 ?>
@@ -287,7 +287,7 @@ $avatar_defaults = array(
  * @param string[] $avatar_defaults Associative array of default avatars.
  */
 $avatar_defaults = apply_filters( 'avatar_defaults', $avatar_defaults );
-$default         = WP_Option_Functions::get_option( 'avatar_default', 'mystery' );
+$default         = \get_option( 'avatar_default', 'mystery' );
 $avatar_list     = '';
 
 // Force avatars on to display these choices.

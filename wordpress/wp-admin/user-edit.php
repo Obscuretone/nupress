@@ -663,7 +663,7 @@ switch ( $action ) {
 						<p class="description" id="description-description"><?php _e( 'Share a little biographical information to fill out your profile. This may be shown publicly.' ); ?></p></td>
 					</tr>
 
-					<?php if ( WP_Option_Functions::get_option( 'show_avatars' ) ) : ?>
+					<?php if ( \get_option( 'show_avatars' ) ) : ?>
 						<tr class="user-profile-picture">
 							<th><?php _e( 'Profile Picture' ); ?></th>
 							<td>

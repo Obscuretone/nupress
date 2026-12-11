@@ -66,7 +66,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 			}
 		}
 
-		unset( $themes[ WP_Option_Functions::get_option( 'stylesheet' ) ] );
+		unset( $themes[ \get_option( 'stylesheet' ) ] );
 		WP_Theme::sort_by_name( $themes );
 
 		$per_page = 36;

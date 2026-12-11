@@ -90,13 +90,13 @@ class WP_Script_Loader_Functions {
 						'weekdays'       => array_values( $wp_locale->weekday ),
 						'weekdaysShort'  => array_values( $wp_locale->weekday_abbrev ),
 						'week'           => array(
-							'dow' => (int) WP_Option_Functions::get_option( 'start_of_week', 0 ),
+							'dow' => (int) \get_option( 'start_of_week', 0 ),
 						),
 						'longDateFormat' => array(
-							'LT'   => WP_Option_Functions::get_option( 'time_format', __( 'g:i a' ) ),
+							'LT'   => \get_option( 'time_format', __( 'g:i a' ) ),
 							'LTS'  => null,
 							'L'    => null,
-							'LL'   => WP_Option_Functions::get_option( 'date_format', __( 'F j, Y' ) ),
+							'LL'   => \get_option( 'date_format', __( 'F j, Y' ) ),
 							'LLL'  => __( 'F j, Y g:i a' ),
 							'LLLL' => null,
 						),
@@ -254,7 +254,7 @@ class WP_Script_Loader_Functions {
 		);
 
 		// Calculate the timezone abbr (EDT, PST) if possible.
-		$timezone_string = WP_Option_Functions::get_option( 'timezone_string', 'UTC' );
+		$timezone_string = \get_option( 'timezone_string', 'UTC' );
 		$timezone_abbr   = '';
 
 		if ( ! empty( $timezone_string ) ) {
@@ -262,7 +262,7 @@ class WP_Script_Loader_Functions {
 			$timezone_abbr = $timezone_date->format( 'T' );
 		}
 
-		$gmt_offset = WP_Option_Functions::get_option( 'gmt_offset', 0 );
+		$gmt_offset = \get_option( 'gmt_offset', 0 );
 
 		$scripts->add_inline_script(
 			'wp-date',
@@ -307,13 +307,13 @@ class WP_Script_Loader_Functions {
 								/* translators: %d: Duration in years from or to a particular datetime, e.g., "4 years ago" or "4 years from now". */
 								'yy'     => __( '%d years' ),
 							),
-							'startOfWeek'   => (int) WP_Option_Functions::get_option( 'start_of_week', 0 ),
+							'startOfWeek'   => (int) \get_option( 'start_of_week', 0 ),
 						),
 						'formats'  => array(
 							/* translators: Time format, see https://www.php.net/manual/datetime.format.php */
-							'time'                => WP_Option_Functions::get_option( 'time_format', __( 'g:i a' ) ),
+							'time'                => \get_option( 'time_format', __( 'g:i a' ) ),
 							/* translators: Date format, see https://www.php.net/manual/datetime.format.php */
-							'date'                => WP_Option_Functions::get_option( 'date_format', __( 'F j, Y' ) ),
+							'date'                => \get_option( 'date_format', __( 'F j, Y' ) ),
 							/* translators: Date/Time format, see https://www.php.net/manual/datetime.format.php */
 							'datetime'            => __( 'F j, Y g:i a' ),
 							/* translators: Abbreviated date/time format, see https://www.php.net/manual/datetime.format.php */
@@ -1769,7 +1769,7 @@ class WP_Script_Loader_Functions {
 				'yy',
 				'y',
 			),
-			WP_Option_Functions::get_option( 'date_format' )
+			\get_option( 'date_format' )
 		);
 
 		$datepicker_defaults = WP_Functions_Functions::wp_json_encode(
@@ -1784,7 +1784,7 @@ class WP_Script_Loader_Functions {
 				'dayNamesShort'   => array_values( $wp_locale->weekday_abbrev ),
 				'dayNamesMin'     => array_values( $wp_locale->weekday_initial ),
 				'dateFormat'      => $datepicker_date_format,
-				'firstDay'        => WP_Load_Functions::absint( WP_Option_Functions::get_option( 'start_of_week' ) ),
+				'firstDay'        => WP_Load_Functions::absint( \get_option( 'start_of_week' ) ),
 				'isRTL'           => $wp_locale->is_rtl(),
 			),
 			JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
@@ -1826,7 +1826,7 @@ class WP_Script_Loader_Functions {
 			array(
 				'nonce'       => wp_create_nonce( 'community_events' ),
 				'cache'       => $events_client->get_cached_events(),
-				'time_format' => WP_Option_Functions::get_option( 'time_format' ),
+				'time_format' => \get_option( 'time_format' ),
 			)
 		);
 	}

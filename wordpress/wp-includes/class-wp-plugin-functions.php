@@ -308,12 +308,12 @@ class WP_Plugin_Functions {
 		 * cases. Emphasis should be put on using the 'uninstall.php' way of
 		 * uninstalling the plugin.
 		 */
-		$uninstallable_plugins = (array) WP_Option_Functions::get_option( 'uninstall_plugins' );
+		$uninstallable_plugins = (array) \get_option( 'uninstall_plugins' );
 		$plugin_basename       = WP_Plugin_Functions::plugin_basename( $file );
 
 		if ( ! isset( $uninstallable_plugins[ $plugin_basename ] ) || $uninstallable_plugins[ $plugin_basename ] !== $callback ) {
 			$uninstallable_plugins[ $plugin_basename ] = $callback;
-			WP_Option_Functions::update_option( 'uninstall_plugins', $uninstallable_plugins );
+			\update_option( 'uninstall_plugins', $uninstallable_plugins );
 		}
 	}
 

@@ -476,7 +476,7 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard_rss_output() */
 	public static function wp_dashboard_rss_output( $widget_id ) {
-		$widgets = WP_Option_Functions::get_option( 'dashboard_widget_options' );
+		$widgets = \get_option( 'dashboard_widget_options' );
 		echo '<div class="rss-widget">';
 		WP_Widgets_Functions::wp_widget_rss_output( $widgets[ $widget_id ] );
 		echo '</div>';
@@ -501,7 +501,7 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see wp_dashboard_rss_control() */
 	public static function wp_dashboard_rss_control( &$request_server, &$request_post, $widget_id, $form_inputs = array() ) {
-		$widget_options = WP_Option_Functions::get_option( 'dashboard_widget_options' );
+		$widget_options = \get_option( 'dashboard_widget_options' );
 
 		if ( ! $widget_options ) {
 			$widget_options = array();
@@ -530,7 +530,7 @@ class WP_Admin_Dashboard_Functions {
 				}
 			}
 
-			WP_Option_Functions::update_option( 'dashboard_widget_options', $widget_options, false );
+			\update_option( 'dashboard_widget_options', $widget_options, false );
 
 			$locale    = WP_L10n_Functions::get_user_locale();
 			$cache_key = 'dash_v2_' . md5( $widget_id . '_' . $locale );
@@ -902,7 +902,7 @@ class WP_Admin_Dashboard_Functions {
 
 		// Check if search engines are asked not to index this site.
 		if ( ! WP_Load_Functions::is_network_admin() && ! WP_Load_Functions::is_user_admin()
-			&& WP_Capabilities_Functions::current_user_can( 'manage_options' ) && ! WP_Option_Functions::get_option( 'blog_public' )
+			&& WP_Capabilities_Functions::current_user_can( 'manage_options' ) && ! \get_option( 'blog_public' )
 		) {
 
 			/**
@@ -1276,7 +1276,7 @@ class WP_Admin_Dashboard_Functions {
 			<?php
 				$comment_row_class = '';
 
-				if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+				if ( \get_option( 'show_avatars' ) ) {
 					echo get_avatar( $comment, 50, 'mystery' );
 					$comment_row_class .= ' has-avatar';
 				}
@@ -1362,7 +1362,7 @@ class WP_Admin_Dashboard_Functions {
 		$loading    = '<p class="widget-loading hide-if-no-js">' . __( 'Loading&hellip;' ) . '</p>';
 
 		if ( empty( $check_urls ) ) {
-			$widgets = WP_Option_Functions::get_option( 'dashboard_widget_options' );
+			$widgets = \get_option( 'dashboard_widget_options' );
 
 			if ( empty( $widgets[ $widget_id ]['url'] ) && ! $doing_ajax ) {
 				echo $loading;

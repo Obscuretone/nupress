@@ -77,7 +77,7 @@ class WP_MS_Site_Functions {
 
 			// WPLANG was passed with `$meta` to the `wpmu_new_blog` hook prior to 5.1.0.
 			if ( ! array_key_exists( 'WPLANG', $meta ) ) {
-				$meta['WPLANG'] = WP_Option_Functions::get_network_option( $new_site->network_id, 'WPLANG' );
+				$meta['WPLANG'] = \get_network_option( $new_site->network_id, 'WPLANG' );
 			}
 
 			/*
@@ -970,7 +970,7 @@ class WP_MS_Site_Functions {
 			if ( 'https' === parse_url( WP_Link_Template_Functions::get_home_url( $network->site_id ), PHP_URL_SCHEME ) ) {
 				$home_scheme = 'https';
 			}
-			if ( 'https' === parse_url( WP_Option_Functions::get_network_option( $network->id, 'siteurl' ), PHP_URL_SCHEME ) ) {
+			if ( 'https' === parse_url( \get_network_option( $network->id, 'siteurl' ), PHP_URL_SCHEME ) ) {
 				$siteurl_scheme = 'https';
 			}
 		}
@@ -983,9 +983,9 @@ class WP_MS_Site_Functions {
 					'siteurl'     => WP_Formatting_Functions::untrailingslashit( $siteurl_scheme . '://' . $site->domain . $site->path ),
 					'blogname'    => WP_Formatting_Functions::wp_unslash( $args['title'] ),
 					'admin_email' => '',
-					'upload_path' => WP_Option_Functions::get_network_option( $network->id, 'ms_files_rewriting' ) ? UPLOADBLOGSDIR . "/{$site->id}/files" : WP_MS_Blogs_Functions::get_blog_option( $network->site_id, 'upload_path' ),
+					'upload_path' => \get_network_option( $network->id, 'ms_files_rewriting' ) ? UPLOADBLOGSDIR . "/{$site->id}/files" : WP_MS_Blogs_Functions::get_blog_option( $network->site_id, 'upload_path' ),
 					'blog_public' => (int) $site->public,
-					'WPLANG'      => WP_Option_Functions::get_network_option( $network->id, 'WPLANG' ),
+					'WPLANG'      => \get_network_option( $network->id, 'WPLANG' ),
 				),
 				$args['options']
 			)

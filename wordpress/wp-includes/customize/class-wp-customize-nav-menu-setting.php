@@ -175,7 +175,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 				if ( $term ) {
 					$value = WP_Functions_Functions::wp_array_slice_assoc( (array) $term, array_keys( $this->default ) );
 
-					$nav_menu_options  = (array) WP_Option_Functions::get_option( 'nav_menu_options', array() );
+					$nav_menu_options  = (array) \get_option( 'nav_menu_options', array() );
 					$value['auto_add'] = false;
 
 					if ( isset( $nav_menu_options['auto_add'] ) && is_array( $nav_menu_options['auto_add'] ) ) {
@@ -542,11 +542,11 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 
 		if ( null !== $auto_add ) {
 			$nav_menu_options = $this->filter_nav_menu_options_value(
-				(array) WP_Option_Functions::get_option( 'nav_menu_options', array() ),
+				(array) \get_option( 'nav_menu_options', array() ),
 				$this->term_id,
 				$auto_add
 			);
-			WP_Option_Functions::update_option( 'nav_menu_options', $nav_menu_options );
+			\update_option( 'nav_menu_options', $nav_menu_options );
 		}
 
 		if ( 'inserted' === $this->update_status ) {

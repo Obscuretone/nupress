@@ -761,9 +761,9 @@ class WP_Post_Template_Functions {
 		if ( 1 === $i ) {
 			$url = WP_Link_Template_Functions::get_permalink();
 		} else {
-			if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) || in_array( $post->post_status, array( 'draft', 'pending' ), true ) ) {
+			if ( ! \get_option( 'permalink_structure' ) || in_array( $post->post_status, array( 'draft', 'pending' ), true ) ) {
 				$url = \add_query_arg( 'page', $i, WP_Link_Template_Functions::get_permalink() );
-			} elseif ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID ) {
+			} elseif ( 'page' === \get_option( 'show_on_front' ) && (int) \get_option( 'page_on_front' ) === $post->ID ) {
 				$url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . \user_trailingslashit( "$wp_rewrite->pagination_base/" . $i, 'single_paged' );
 			} else {
 				$url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . \user_trailingslashit( $i, 'single_paged' );
@@ -863,7 +863,7 @@ class WP_Post_Template_Functions {
 		$defaults = array(
 			'depth'        => 0,
 			'show_date'    => '',
-			'date_format'  => WP_Option_Functions::get_option( 'date_format' ),
+			'date_format'  => \get_option( 'date_format' ),
 			'child_of'     => 0,
 			'exclude'      => array(),
 			'title_li'     => __( 'Pages' ),
@@ -1006,9 +1006,9 @@ class WP_Post_Template_Functions {
 			}
 			$menu .= '<li ' . $class . '><a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url( '/' ) ) . '">' . $args['link_before'] . $text . $args['link_after'] . '</a></li>';
 			// If the front page is a page, add it to the exclude list.
-			if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ) {
+			if ( 'page' === \get_option( 'show_on_front' ) ) {
 				$list_args['exclude']   = WP_Functions_Functions::wp_parse_id_list( $list_args['exclude'] ?? array() );
-				$list_args['exclude'][] = (int) WP_Option_Functions::get_option( 'page_on_front' );
+				$list_args['exclude'][] = (int) \get_option( 'page_on_front' );
 			}
 		}
 

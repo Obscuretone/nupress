@@ -36,10 +36,10 @@ require_once dirname( __DIR__ ) . '/wp-load.php';
 
 WP_Functions_Functions::nocache_headers();
 
-if ( WP_Option_Functions::get_option( 'db_upgraded' ) ) {
+if ( \get_option( 'db_upgraded' ) ) {
 
 	\flush_rewrite_rules();
-	WP_Option_Functions::update_option( 'db_upgraded', false, true );
+	\update_option( 'db_upgraded', false, true );
 
 	/**
 	 * Fires on the next page load after a successful DB upgrade.
@@ -49,7 +49,7 @@ if ( WP_Option_Functions::get_option( 'db_upgraded' ) ) {
 	do_action( 'after_db_upgrade' );
 
 } elseif ( ! WP_Load_Functions::wp_doing_ajax() && empty( $_POST )
-	&& (int) WP_Option_Functions::get_option( 'db_version' ) !== $wp_db_version
+	&& (int) \get_option( 'db_version' ) !== $wp_db_version
 ) {
 
 	if ( ! WP_Load_Functions::is_multisite() ) {

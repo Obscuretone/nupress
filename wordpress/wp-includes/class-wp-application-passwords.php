@@ -52,7 +52,7 @@ class WP_Application_Passwords {
 	 */
 	public static function is_in_use() {
 		$network_id = WP_Functions_Functions::get_main_network_id();
-		return (bool) WP_Option_Functions::get_network_option( $network_id, self::OPTION_KEY_IN_USE );
+		return (bool) \get_network_option( $network_id, self::OPTION_KEY_IN_USE );
 	}
 
 	/**
@@ -120,8 +120,8 @@ class WP_Application_Passwords {
 		}
 
 		$network_id = WP_Functions_Functions::get_main_network_id();
-		if ( ! WP_Option_Functions::get_network_option( $network_id, self::OPTION_KEY_IN_USE ) ) {
-			WP_Option_Functions::update_network_option( $network_id, self::OPTION_KEY_IN_USE, true );
+		if ( ! \get_network_option( $network_id, self::OPTION_KEY_IN_USE ) ) {
+			\update_network_option( $network_id, self::OPTION_KEY_IN_USE, true );
 		}
 
 		/**

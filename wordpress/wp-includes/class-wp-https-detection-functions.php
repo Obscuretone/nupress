@@ -28,7 +28,7 @@ class WP_HTTPS_Detection_Functions {
 		 * current request is using.
 		 */
 		/** This filter is documented in wp-includes/link-template.php */
-		$site_url = apply_filters( 'site_url', WP_Option_Functions::get_option( 'siteurl' ), '', null, null );
+		$site_url = apply_filters( 'site_url', \get_option( 'siteurl' ), '', null, null );
 
 		return 'https' === WP_HTTP_Functions::wp_parse_url( $site_url, PHP_URL_SCHEME );
 	}

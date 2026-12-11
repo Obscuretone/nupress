@@ -282,7 +282,7 @@ class WP_HTTP_Functions {
 			return false;
 		}
 
-		$parsed_home = parse_url( WP_Option_Functions::get_option( 'home' ) );
+		$parsed_home = parse_url( \get_option( 'home' ) );
 		$same_host   = isset( $parsed_home['host'] ) && strtolower( $parsed_home['host'] ) === strtolower( $parsed_url['host'] );
 		$host        = trim( $parsed_url['host'], '.' );
 

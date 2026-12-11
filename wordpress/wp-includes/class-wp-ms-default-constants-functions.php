@@ -58,7 +58,7 @@ class WP_MS_Default_Constants_Functions {
 		 * @since 2.6.0
 		 */
 		if ( ! defined( 'ADMIN_COOKIE_PATH' ) ) {
-			$site_path = parse_url( WP_Option_Functions::get_option( 'siteurl' ), PHP_URL_PATH );
+			$site_path = parse_url( \get_option( 'siteurl' ), PHP_URL_PATH );
 			if ( ! WP_MS_Load_Functions::is_subdomain_install() || is_string( $site_path ) && trim( $site_path, '/' ) ) {
 				define( 'ADMIN_COOKIE_PATH', SITECOOKIEPATH );
 			} else {

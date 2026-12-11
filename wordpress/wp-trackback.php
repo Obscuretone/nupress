@@ -67,9 +67,9 @@ if ( str_contains( $charset, 'UTF-7' ) ) {
 
 // For international trackbacks.
 if ( function_exists( 'mb_convert_encoding' ) ) {
-	$title     = mb_convert_encoding( $title, WP_Option_Functions::get_option( 'blog_charset' ), $charset );
-	$excerpt   = mb_convert_encoding( $excerpt, WP_Option_Functions::get_option( 'blog_charset' ), $charset );
-	$blog_name = mb_convert_encoding( $blog_name, WP_Option_Functions::get_option( 'blog_charset' ), $charset );
+	$title     = mb_convert_encoding( $title, \get_option( 'blog_charset' ), $charset );
+	$excerpt   = mb_convert_encoding( $excerpt, \get_option( 'blog_charset' ), $charset );
+	$blog_name = mb_convert_encoding( $blog_name, \get_option( 'blog_charset' ), $charset );
 }
 
 // Escape values to use in the trackback.
@@ -112,7 +112,7 @@ if ( ! empty( $trackback_url ) && ! empty( $title ) ) {
 	 */
 	do_action( 'pre_trackback_post', $post_id, $trackback_url, $charset, $title, $excerpt, $blog_name );
 
-	header( 'Content-Type: text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+	header( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ) );
 
 	if ( ! WP_Comment_Template_Functions::pings_open( $post_id ) ) {
 		WP_Page_Wp_Trackback_Functions::trackback_response( 1, __( 'Sorry, trackbacks are closed for this item.' ) );

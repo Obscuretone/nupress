@@ -187,7 +187,7 @@ class WP_Roles {
 			'capabilities' => $capabilities,
 		);
 		if ( $this->use_db ) {
-			WP_Option_Functions::update_option( $this->role_key, $this->roles, true );
+			\update_option( $this->role_key, $this->roles, true );
 		}
 		$this->role_objects[ $role ] = new WP_Role( $role, $capabilities );
 		$this->role_names[ $role ]   = $display_name;
@@ -211,11 +211,11 @@ class WP_Roles {
 		unset( $this->roles[ $role ] );
 
 		if ( $this->use_db ) {
-			WP_Option_Functions::update_option( $this->role_key, $this->roles );
+			\update_option( $this->role_key, $this->roles );
 		}
 
-		if ( WP_Option_Functions::get_option( 'default_role' ) === $role ) {
-			WP_Option_Functions::update_option( 'default_role', 'subscriber' );
+		if ( \get_option( 'default_role' ) === $role ) {
+			\update_option( 'default_role', 'subscriber' );
 		}
 	}
 
@@ -236,7 +236,7 @@ class WP_Roles {
 
 		$this->roles[ $role ]['capabilities'][ $cap ] = $grant;
 		if ( $this->use_db ) {
-			WP_Option_Functions::update_option( $this->role_key, $this->roles );
+			\update_option( $this->role_key, $this->roles );
 		}
 	}
 
@@ -255,7 +255,7 @@ class WP_Roles {
 
 		unset( $this->roles[ $role ]['capabilities'][ $cap ] );
 		if ( $this->use_db ) {
-			WP_Option_Functions::update_option( $this->role_key, $this->roles );
+			\update_option( $this->role_key, $this->roles );
 		}
 	}
 
@@ -387,6 +387,6 @@ class WP_Roles {
 			return $roles;
 		}
 
-		return WP_Option_Functions::get_option( $this->role_key, array() );
+		return \get_option( $this->role_key, array() );
 	}
 }

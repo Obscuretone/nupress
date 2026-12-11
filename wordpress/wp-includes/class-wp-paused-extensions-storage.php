@@ -63,7 +63,7 @@ class WP_Paused_Extensions_Storage {
 			return false;
 		}
 
-		$paused_extensions = (array) WP_Option_Functions::get_option( $option_name, array() );
+		$paused_extensions = (array) \get_option( $option_name, array() );
 
 		// Do not update if the error is already stored.
 		if ( isset( $paused_extensions[ $this->type ][ $extension ] ) && $paused_extensions[ $this->type ][ $extension ] === $error ) {
@@ -72,7 +72,7 @@ class WP_Paused_Extensions_Storage {
 
 		$paused_extensions[ $this->type ][ $extension ] = $error;
 
-		return WP_Option_Functions::update_option( $option_name, $paused_extensions, false );
+		return \update_option( $option_name, $paused_extensions, false );
 	}
 
 	/**
@@ -94,7 +94,7 @@ class WP_Paused_Extensions_Storage {
 			return false;
 		}
 
-		$paused_extensions = (array) WP_Option_Functions::get_option( $option_name, array() );
+		$paused_extensions = (array) \get_option( $option_name, array() );
 
 		// Do not delete if no error is stored.
 		if ( ! isset( $paused_extensions[ $this->type ][ $extension ] ) ) {
@@ -109,10 +109,10 @@ class WP_Paused_Extensions_Storage {
 
 		// Clean up the entire option if we're removing the only error.
 		if ( ! $paused_extensions ) {
-			return WP_Option_Functions::delete_option( $option_name );
+			return \delete_option( $option_name );
 		}
 
-		return WP_Option_Functions::update_option( $option_name, $paused_extensions, false );
+		return \update_option( $option_name, $paused_extensions, false );
 	}
 
 	/**
@@ -159,7 +159,7 @@ class WP_Paused_Extensions_Storage {
 			return array();
 		}
 
-		$paused_extensions = (array) WP_Option_Functions::get_option( $option_name, array() );
+		$paused_extensions = (array) \get_option( $option_name, array() );
 
 		return $paused_extensions[ $this->type ] ?? array();
 	}
@@ -182,15 +182,15 @@ class WP_Paused_Extensions_Storage {
 			return false;
 		}
 
-		$paused_extensions = (array) WP_Option_Functions::get_option( $option_name, array() );
+		$paused_extensions = (array) \get_option( $option_name, array() );
 
 		unset( $paused_extensions[ $this->type ] );
 
 		if ( ! $paused_extensions ) {
-			return WP_Option_Functions::delete_option( $option_name );
+			return \delete_option( $option_name );
 		}
 
-		return WP_Option_Functions::update_option( $option_name, $paused_extensions, false );
+		return \update_option( $option_name, $paused_extensions, false );
 	}
 
 	/**

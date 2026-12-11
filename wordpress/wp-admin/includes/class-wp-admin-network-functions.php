@@ -17,7 +17,7 @@ class WP_Admin_Network_Functions {
 
 	/** @see allow_subdomain_install() */
 	public static function allow_subdomain_install() {
-		$home   = WP_Option_Functions::get_option( 'home' );
+		$home   = \get_option( 'home' );
 		$domain = parse_url( $home, PHP_URL_HOST );
 		if ( parse_url( $home, PHP_URL_PATH ) || 'localhost' === $domain || preg_match( '|^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$|', $domain ) ) {
 			return false;
@@ -58,7 +58,7 @@ class WP_Admin_Network_Functions {
 		if ( $existing_domain ) {
 			return $existing_domain;
 		}
-		$domain = preg_replace( '|https?://|', '', WP_Option_Functions::get_option( 'siteurl' ) );
+		$domain = preg_replace( '|https?://|', '', \get_option( 'siteurl' ) );
 		$slash  = strpos( $domain, '/' );
 		if ( $slash ) {
 			$domain = substr( $domain, 0, $slash );
@@ -69,7 +69,7 @@ class WP_Admin_Network_Functions {
 	/** @see network_step2() */
 	public static function network_step2( &$wpdb, &$is_nginx, &$request_server, &$request_post, $errors = false ) {
 		$hostname          = WP_Admin_Network_Functions::get_clean_basedomain();
-		$slashed_home      = WP_Formatting_Functions::trailingslashit( WP_Option_Functions::get_option( 'home' ) );
+		$slashed_home      = WP_Formatting_Functions::trailingslashit( \get_option( 'home' ) );
 		$base              = parse_url( $slashed_home, PHP_URL_PATH );
 		$document_root_fix = str_replace( '\\', '/', realpath( $request_server['DOCUMENT_ROOT'] ) );
 		$abspath_fix       = str_replace( '\\', '/', ABSPATH );
@@ -423,7 +423,7 @@ EOF;
 			die();
 		}
 
-		$active_plugins = WP_Option_Functions::get_option( 'active_plugins' );
+		$active_plugins = \get_option( 'active_plugins' );
 		if ( ! empty( $active_plugins ) ) {
 			WP_Functions_Functions::wp_admin_notice(
 				'<strong>' . __( 'Warning:' ) . '</strong> ' . sprintf(
@@ -466,13 +466,13 @@ EOF;
 			$site_name = $request_post['sitename'];
 		} else {
 			/* translators: %s: Default network title. */
-			$site_name = sprintf( __( '%s Sites' ), WP_Option_Functions::get_option( 'blogname' ) );
+			$site_name = sprintf( __( '%s Sites' ), \get_option( 'blogname' ) );
 		}
 
 		if ( ! empty( $request_post['email'] ) && ! in_array( 'invalid_email', $error_codes, true ) ) {
 			$admin_email = $request_post['email'];
 		} else {
-			$admin_email = WP_Option_Functions::get_option( 'admin_email' );
+			$admin_email = \get_option( 'admin_email' );
 		}
 		?>
 	<p><?php _e( 'Welcome to the Network installation process!' ); ?></p>

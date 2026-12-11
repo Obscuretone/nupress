@@ -375,7 +375,7 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see is_plugin_active() */
 	public static function is_plugin_active( $plugin ) {
-		return in_array( $plugin, (array) WP_Option_Functions::get_option( 'active_plugins', array() ), true ) || WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin );
+		return in_array( $plugin, (array) \get_option( 'active_plugins', array() ), true ) || WP_Admin_Plugin_Functions::is_plugin_active_for_network( $plugin );
 	}
 
 	/** @see is_plugin_inactive() */
@@ -418,7 +418,7 @@ class WP_Admin_Plugin_Functions {
 			$current             = WP_Option_Functions::get_site_option( 'active_sitewide_plugins', array() );
 			$_GET['networkwide'] = 1; // Back compat for plugins looking for this value.
 		} else {
-			$current = WP_Option_Functions::get_option( 'active_plugins', array() );
+			$current = \get_option( 'active_plugins', array() );
 		}
 
 		$valid = WP_Admin_Plugin_Functions::validate_plugin( $plugin );
@@ -480,10 +480,10 @@ class WP_Admin_Plugin_Functions {
 				$current[ $plugin ] = time();
 				WP_Option_Functions::update_site_option( 'active_sitewide_plugins', $current );
 			} else {
-				$current   = WP_Option_Functions::get_option( 'active_plugins', array() );
+				$current   = \get_option( 'active_plugins', array() );
 				$current[] = $plugin;
 				sort( $current );
-				WP_Option_Functions::update_option( 'active_plugins', $current );
+				\update_option( 'active_plugins', $current );
 			}
 
 			if ( ! $silent ) {
@@ -518,7 +518,7 @@ class WP_Admin_Plugin_Functions {
 		if ( WP_Load_Functions::is_multisite() ) {
 			$network_current = WP_Option_Functions::get_site_option( 'active_sitewide_plugins', array() );
 		}
-		$current    = WP_Option_Functions::get_option( 'active_plugins', array() );
+		$current    = \get_option( 'active_plugins', array() );
 		$do_blog    = false;
 		$do_network = false;
 
@@ -601,7 +601,7 @@ class WP_Admin_Plugin_Functions {
 		}
 
 		if ( $do_blog ) {
-			WP_Option_Functions::update_option( 'active_plugins', $current );
+			\update_option( 'active_plugins', $current );
 		}
 		if ( $do_network ) {
 			WP_Option_Functions::update_site_option( 'active_sitewide_plugins', $network_current );
@@ -634,10 +634,10 @@ class WP_Admin_Plugin_Functions {
 
 	/** @see validate_active_plugins() */
 	public static function validate_active_plugins() {
-		$plugins = WP_Option_Functions::get_option( 'active_plugins', array() );
+		$plugins = \get_option( 'active_plugins', array() );
 		// Validate vartype: array.
 		if ( ! is_array( $plugins ) ) {
-			WP_Option_Functions::update_option( 'active_plugins', array() );
+			\update_option( 'active_plugins', array() );
 			$plugins = array();
 		}
 
@@ -817,7 +817,7 @@ class WP_Admin_Plugin_Functions {
 	public static function is_uninstallable_plugin( $plugin ) {
 		$file = WP_Plugin_Functions::plugin_basename( $plugin );
 
-		$uninstallable_plugins = (array) WP_Option_Functions::get_option( 'uninstall_plugins' );
+		$uninstallable_plugins = (array) \get_option( 'uninstall_plugins' );
 		if ( isset( $uninstallable_plugins[ $file ] ) || file_exists( WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php' ) ) {
 			return true;
 		}
@@ -1566,12 +1566,12 @@ class WP_Admin_Plugin_Functions {
 			return;
 		}
 
-		$blog_deactivated_plugins = WP_Option_Functions::get_option( 'wp_force_deactivated_plugins' );
+		$blog_deactivated_plugins = \get_option( 'wp_force_deactivated_plugins' );
 		$site_deactivated_plugins = array();
 
 		if ( false === $blog_deactivated_plugins ) {
 			// Option not in database, add an empty array to avoid extra DB queries on subsequent loads.
-			WP_Option_Functions::update_option( 'wp_force_deactivated_plugins', array(), false );
+			\update_option( 'wp_force_deactivated_plugins', array(), false );
 		}
 
 		if ( WP_Load_Functions::is_multisite() ) {
@@ -1625,7 +1625,7 @@ class WP_Admin_Plugin_Functions {
 		}
 
 		// Empty the options.
-		WP_Option_Functions::update_option( 'wp_force_deactivated_plugins', array(), false );
+		\update_option( 'wp_force_deactivated_plugins', array(), false );
 		if ( WP_Load_Functions::is_multisite() ) {
 			WP_Option_Functions::update_site_option( 'wp_force_deactivated_plugins', array() );
 		}
@@ -1792,7 +1792,7 @@ class WP_Admin_Plugin_Functions {
 	public static function uninstall_plugin( $plugin ) {
 		$file = WP_Plugin_Functions::plugin_basename( $plugin );
 
-		$uninstallable_plugins = (array) WP_Option_Functions::get_option( 'uninstall_plugins' );
+		$uninstallable_plugins = (array) \get_option( 'uninstall_plugins' );
 
 		/**
 		 * Fires in uninstall_plugin() immediately before the plugin is uninstalled.
@@ -1807,7 +1807,7 @@ class WP_Admin_Plugin_Functions {
 		if ( file_exists( WP_PLUGIN_DIR . '/' . dirname( $file ) . '/uninstall.php' ) ) {
 			if ( isset( $uninstallable_plugins[ $file ] ) ) {
 				unset( $uninstallable_plugins[ $file ] );
-				WP_Option_Functions::update_option( 'uninstall_plugins', $uninstallable_plugins );
+				\update_option( 'uninstall_plugins', $uninstallable_plugins );
 			}
 			unset( $uninstallable_plugins );
 
@@ -1822,7 +1822,7 @@ class WP_Admin_Plugin_Functions {
 		if ( isset( $uninstallable_plugins[ $file ] ) ) {
 			$callable = $uninstallable_plugins[ $file ];
 			unset( $uninstallable_plugins[ $file ] );
-			WP_Option_Functions::update_option( 'uninstall_plugins', $uninstallable_plugins );
+			\update_option( 'uninstall_plugins', $uninstallable_plugins );
 			unset( $uninstallable_plugins );
 
 			WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $file );

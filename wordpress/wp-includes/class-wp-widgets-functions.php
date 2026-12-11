@@ -329,7 +329,7 @@ class WP_Widgets_Functions {
 
 	/** @see is_dynamic_sidebar() */
 	public static function is_dynamic_sidebar( &$wp_registered_widgets, &$wp_registered_sidebars ) {
-		$sidebars_widgets = WP_Option_Functions::get_option( 'sidebars_widgets' );
+		$sidebars_widgets = \get_option( 'sidebars_widgets' );
 
 		foreach ( (array) $wp_registered_sidebars as $index => $sidebar ) {
 			if ( ! empty( $sidebars_widgets[ $index ] ) ) {
@@ -389,7 +389,7 @@ class WP_Widgets_Functions {
 			$sidebars_widgets['array_version'] = 3;
 		}
 
-		WP_Option_Functions::update_option( 'sidebars_widgets', $sidebars_widgets );
+		\update_option( 'sidebars_widgets', $sidebars_widgets );
 	}
 
 	/** @see wp_get_widget_defaults() */
@@ -428,10 +428,10 @@ class WP_Widgets_Functions {
 
 			// If loading from the front page, update sidebar in memory but don't save to options.
 			if ( WP_Load_Functions::is_admin() ) {
-				$sidebars_widgets = WP_Option_Functions::get_option( 'sidebars_widgets' );
+				$sidebars_widgets = \get_option( 'sidebars_widgets' );
 			} else {
 				if ( empty( $wp_dependency__wp_sidebars_widgets ) ) {
-					$wp_dependency__wp_sidebars_widgets = WP_Option_Functions::get_option( 'sidebars_widgets', array() );
+					$wp_dependency__wp_sidebars_widgets = \get_option( 'sidebars_widgets', array() );
 				}
 				$sidebars_widgets = &$wp_dependency__wp_sidebars_widgets;
 			}
@@ -449,13 +449,13 @@ class WP_Widgets_Functions {
 			}
 
 			if ( WP_Load_Functions::is_admin() && $changed ) {
-				WP_Option_Functions::update_option( 'sidebars_widgets', $sidebars_widgets );
+				\update_option( 'sidebars_widgets', $sidebars_widgets );
 			}
 		}
 
 		$settings['_multiwidget'] = 1;
 		if ( WP_Load_Functions::is_admin() ) {
-			WP_Option_Functions::update_option( $option_name, $settings );
+			\update_option( $option_name, $settings );
 		}
 
 		return $settings;
@@ -759,8 +759,8 @@ class WP_Widgets_Functions {
 			return;
 		}
 
-		$blog_charset = WP_Option_Functions::get_option( 'blog_charset' );
-		$date_format  = $show_date ? WP_Option_Functions::get_option( 'date_format' ) : '';
+		$blog_charset = \get_option( 'blog_charset' );
+		$date_format  = $show_date ? \get_option( 'date_format' ) : '';
 
 		echo '<ul>';
 		foreach ( $rss->get_items( 0, $items ) as $item ) {
@@ -866,7 +866,7 @@ class WP_Widgets_Functions {
 
 		\register_widget( 'WP_Widget_Archives' );
 
-		if ( WP_Option_Functions::get_option( 'link_manager_enabled' ) ) {
+		if ( \get_option( 'link_manager_enabled' ) ) {
 			\register_widget( 'WP_Widget_Links' );
 		}
 
@@ -1317,12 +1317,12 @@ class WP_Widgets_Functions {
 		 */
 		if ( ! WP_Load_Functions::is_admin() ) {
 			if ( empty( $_wp_sidebars_widgets ) ) {
-				$_wp_sidebars_widgets = WP_Option_Functions::get_option( 'sidebars_widgets', array() );
+				$_wp_sidebars_widgets = \get_option( 'sidebars_widgets', array() );
 			}
 
 			$sidebars_widgets = $_wp_sidebars_widgets;
 		} else {
-			$sidebars_widgets = WP_Option_Functions::get_option( 'sidebars_widgets', array() );
+			$sidebars_widgets = \get_option( 'sidebars_widgets', array() );
 		}
 
 		if ( is_array( $sidebars_widgets ) && isset( $sidebars_widgets['array_version'] ) ) {

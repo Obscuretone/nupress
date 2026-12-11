@@ -15,7 +15,7 @@ if ( ! apply_filters( 'enable_post_by_email_configuration', true ) ) {
 	\wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
 }
 
-$mailserver_url = WP_Option_Functions::get_option( 'mailserver_url' );
+$mailserver_url = \get_option( 'mailserver_url' );
 
 if ( empty( $mailserver_url ) || 'mail.example.com' === $mailserver_url ) {
 	\wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
@@ -52,17 +52,17 @@ if ( $last_checked ) {
 
 WP_Option_Functions::set_transient( 'mailserver_last_checked', true, WP_MAIL_INTERVAL );
 
-$time_difference = (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
+$time_difference = (int) ( (float) \get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
 
 $phone_delim = '::';
 
 $pop3 = new POP3();
 
-if ( ! $pop3->connect( WP_Option_Functions::get_option( 'mailserver_url' ), WP_Option_Functions::get_option( 'mailserver_port' ) ) || ! $pop3->user( WP_Option_Functions::get_option( 'mailserver_login' ) ) ) {
+if ( ! $pop3->connect( \get_option( 'mailserver_url' ), \get_option( 'mailserver_port' ) ) || ! $pop3->user( \get_option( 'mailserver_login' ) ) ) {
 	\wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
 }
 
-$count = $pop3->pass( WP_Option_Functions::get_option( 'mailserver_pass' ) );
+$count = $pop3->pass( \get_option( 'mailserver_pass' ) );
 
 if ( false === $count ) {
 	\wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
@@ -76,7 +76,7 @@ if ( 0 === $count ) {
 // Always run as an unauthenticated user.
 wp_set_current_user( 0 );
 
-$blog_charset = WP_Option_Functions::get_option( 'blog_charset' );
+$blog_charset = \get_option( 'blog_charset' );
 
 for ( $i = 1; $i <= $count; $i++ ) {
 
@@ -232,7 +232,7 @@ for ( $i = 1; $i <= $count; $i++ ) {
 		$post_title = $subject;
 	}
 
-	$post_category = array( WP_Option_Functions::get_option( 'default_email_category' ) );
+	$post_category = array( \get_option( 'default_email_category' ) );
 
 	$post_data = compact( 'post_content', 'post_title', 'post_date', 'post_date_gmt', 'post_author', 'post_category', 'post_status' );
 	$post_data = WP_Formatting_Functions::wp_slash( $post_data );

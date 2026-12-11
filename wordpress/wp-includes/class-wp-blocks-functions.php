@@ -1313,15 +1313,15 @@ class WP_Blocks_Functions {
 			$comment_args['post_id'] = (int) $block->context['postId'];
 		}
 
-		if ( WP_Option_Functions::get_option( 'thread_comments' ) ) {
+		if ( \get_option( 'thread_comments' ) ) {
 			$comment_args['hierarchical'] = 'threaded';
 		} else {
 			$comment_args['hierarchical'] = false;
 		}
 
-		if ( WP_Option_Functions::get_option( 'page_comments' ) === '1' || WP_Option_Functions::get_option( 'page_comments' ) === true ) {
-			$per_page     = WP_Option_Functions::get_option( 'comments_per_page' );
-			$default_page = WP_Option_Functions::get_option( 'default_comments_page' );
+		if ( \get_option( 'page_comments' ) === '1' || \get_option( 'page_comments' ) === true ) {
+			$per_page     = \get_option( 'comments_per_page' );
+			$default_page = \get_option( 'default_comments_page' );
 			if ( $per_page > 0 ) {
 				$comment_args['number'] = $per_page;
 
@@ -1874,7 +1874,7 @@ class WP_Blocks_Functions {
 				}
 			}
 			if ( isset( $block->context['query']['sticky'] ) && ! empty( $block->context['query']['sticky'] ) ) {
-				$sticky = WP_Option_Functions::get_option( 'sticky_posts' );
+				$sticky = \get_option( 'sticky_posts' );
 				if ( 'only' === $block->context['query']['sticky'] ) {
 					/*
 					 * Passing an empty array to post__in will return have_posts() as true (and all posts will be returned).

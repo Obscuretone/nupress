@@ -144,7 +144,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	if ( ! empty( $_GET['admin_email_remind_later'] ) ) :
 		/** This filter is documented in wp-login.php */
 		$remind_interval = (int) apply_filters( 'admin_email_remind_interval', 3 * DAY_IN_SECONDS );
-		$postponed_time  = WP_Option_Functions::get_option( 'admin_email_lifespan' );
+		$postponed_time  = \get_option( 'admin_email_lifespan' );
 
 		/*
 		 * Calculate how many seconds it's been since the reminder was postponed.
@@ -176,7 +176,7 @@ if ( WP_Plugin_Functions::has_action( 'welcome_panel' ) && WP_Capabilities_Funct
 
 	$option = (int) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'show_welcome_panel', true );
 	// 0 = hide, 1 = toggled to show or single site creator, 2 = multisite site owner.
-	$hide = ( 0 === $option || ( 2 === $option && wp_get_current_user()->user_email !== WP_Option_Functions::get_option( 'admin_email' ) ) );
+	$hide = ( 0 === $option || ( 2 === $option && wp_get_current_user()->user_email !== \get_option( 'admin_email' ) ) );
 	if ( $hide ) {
 		$classes .= ' hidden';
 	}

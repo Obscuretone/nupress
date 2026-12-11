@@ -69,7 +69,7 @@ class WP_Widget_RSS extends WP_Widget {
 		$link  = '';
 
 		if ( ! WP_Load_Functions::is_wp_error( $rss ) ) {
-			$desc = WP_Formatting_Functions::esc_attr( strip_tags( html_entity_decode( $rss->get_description(), ENT_QUOTES, WP_Option_Functions::get_option( 'blog_charset' ) ) ) );
+			$desc = WP_Formatting_Functions::esc_attr( strip_tags( html_entity_decode( $rss->get_description(), ENT_QUOTES, \get_option( 'blog_charset' ) ) ) );
 			if ( empty( $title ) ) {
 				$title = strip_tags( $rss->get_title() );
 			}

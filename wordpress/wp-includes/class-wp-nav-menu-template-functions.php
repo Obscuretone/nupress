@@ -334,7 +334,7 @@ class WP_Nav_Menu_Template_Functions {
 		$active_parent_object_ids    = array();
 		$possible_taxonomy_ancestors = array();
 		$possible_object_parents     = array();
-		$home_page_id                = (int) WP_Option_Functions::get_option( 'page_for_posts' );
+		$home_page_id                = (int) \get_option( 'page_for_posts' );
 
 		if ( $wp_query->is_singular && ! empty( $queried_object->post_type ) && ! WP_Post_Functions::is_post_type_hierarchical( $queried_object->post_type ) ) {
 			foreach ( (array) \get_object_taxonomies( $queried_object->post_type ) as $taxonomy ) {
@@ -389,8 +389,8 @@ class WP_Nav_Menu_Template_Functions {
 		$possible_object_parents = array_filter( $possible_object_parents );
 
 		$front_page_url         = WP_Link_Template_Functions::home_url();
-		$front_page_id          = (int) WP_Option_Functions::get_option( 'page_on_front' );
-		$privacy_policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+		$front_page_id          = (int) \get_option( 'page_on_front' );
+		$privacy_policy_page_id = (int) \get_option( 'wp_page_for_privacy_policy' );
 
 		foreach ( (array) $menu_items as $key => $menu_item ) {
 

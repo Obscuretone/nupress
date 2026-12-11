@@ -101,9 +101,9 @@ if ( ! empty( $autofocus ) ) {
 }
 
 // Let's roll.
-header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
 
-WP_Option_Functions::wp_user_settings();
+\wp_user_settings();
 WP_Admin_Template_Functions::_wp_admin_html_begin();
 
 $registered             = $wp_scripts->registered;

@@ -727,8 +727,8 @@ class WP_Admin_Post_Functions {
 
 			$post = \get_post( $post_id );
 
-			if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( $post->post_type, 'post-formats' ) && WP_Option_Functions::get_option( 'default_post_format' ) ) {
-				WP_Post_Formats_Functions::set_post_format( $post, WP_Option_Functions::get_option( 'default_post_format' ) );
+			if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( $post->post_type, 'post-formats' ) && \get_option( 'default_post_format' ) ) {
+				WP_Post_Formats_Functions::set_post_format( $post, \get_option( 'default_post_format' ) );
 			}
 
 			WP_Post_Functions::wp_after_insert_post( $post, false, null );
@@ -751,8 +751,8 @@ class WP_Admin_Post_Functions {
 			$post->pinged         = '';
 			$post->comment_status = WP_Comment_Functions::get_default_comment_status( $post_type );
 			$post->ping_status    = WP_Comment_Functions::get_default_comment_status( $post_type, 'pingback' );
-			$post->post_pingback  = WP_Option_Functions::get_option( 'default_pingback_flag' );
-			$post->post_category  = WP_Option_Functions::get_option( 'default_category' );
+			$post->post_pingback  = \get_option( 'default_pingback_flag' );
+			$post->post_category  = \get_option( 'default_category' );
 			$post->page_template  = 'default';
 			$post->post_parent    = 0;
 			$post->menu_order     = 0;
@@ -1006,7 +1006,7 @@ class WP_Admin_Post_Functions {
 		$content = $post['post_content'];
 
 		// Don't run if no pretty permalinks or post is not published, scheduled, or privately published.
-		if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) || ! in_array( $post['post_status'], array( 'publish', 'future', 'private' ), true ) ) {
+		if ( ! \get_option( 'permalink_structure' ) || ! in_array( $post['post_status'], array( 'publish', 'future', 'private' ), true ) ) {
 			return;
 		}
 
@@ -1144,7 +1144,7 @@ class WP_Admin_Post_Functions {
 		}
 
 		if ( ! empty( $q['show_sticky'] ) ) {
-			$query['post__in'] = (array) WP_Option_Functions::get_option( 'sticky_posts' );
+			$query['post__in'] = (array) \get_option( 'sticky_posts' );
 		}
 
 		\wp( $query );
@@ -1371,8 +1371,8 @@ class WP_Admin_Post_Functions {
 			}
 
 			// Encourage a pretty permalink setting.
-			if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) && WP_Capabilities_Functions::current_user_can( 'manage_options' )
-				&& ! ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID )
+			if ( ! \get_option( 'permalink_structure' ) && WP_Capabilities_Functions::current_user_can( 'manage_options' )
+				&& ! ( 'page' === \get_option( 'show_on_front' ) && (int) \get_option( 'page_on_front' ) === $post->ID )
 			) {
 				$return .= '<span id="change-permalinks"><a href="options-permalink.php" class="button button-small">' . __( 'Change Permalink Structure' ) . "</a></span>\n";
 			}

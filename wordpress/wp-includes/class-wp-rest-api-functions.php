@@ -320,7 +320,7 @@ class WP_REST_Api_Functions {
 
 		$path = '/' . ltrim( $path, '/' );
 
-		if ( WP_Load_Functions::is_multisite() && WP_MS_Blogs_Functions::get_blog_option( $blog_id, 'permalink_structure' ) || WP_Option_Functions::get_option( 'permalink_structure' ) ) {
+		if ( WP_Load_Functions::is_multisite() && WP_MS_Blogs_Functions::get_blog_option( $blog_id, 'permalink_structure' ) || \get_option( 'permalink_structure' ) ) {
 			global $wp_rewrite;
 
 			if ( $wp_rewrite->using_index_permalinks() ) {

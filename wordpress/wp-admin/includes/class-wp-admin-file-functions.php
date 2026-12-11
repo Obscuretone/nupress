@@ -29,8 +29,8 @@ class WP_Admin_File_Functions {
 
 	/** @see get_home_path() */
 	public static function get_home_path() {
-		$home    = WP_Link_Template_Functions::set_url_scheme( WP_Option_Functions::get_option( 'home' ), 'http' );
-		$siteurl = WP_Link_Template_Functions::set_url_scheme( WP_Option_Functions::get_option( 'siteurl' ), 'http' );
+		$home    = WP_Link_Template_Functions::set_url_scheme( \get_option( 'home' ), 'http' );
+		$siteurl = WP_Link_Template_Functions::set_url_scheme( \get_option( 'siteurl' ), 'http' );
 
 		if ( ! empty( $home ) && 0 !== strcasecmp( $home, $siteurl ) ) {
 			$wp_path_rel_to_home = str_ireplace( $home, '', $siteurl ); /* $siteurl - $home */
@@ -1810,7 +1810,7 @@ class WP_Admin_File_Functions {
 			$extra_fields = array( 'version', 'locale' );
 		}
 
-		$credentials = WP_Option_Functions::get_option(
+		$credentials = \get_option(
 			'ftp_credentials',
 			array(
 				'hostname' => '',
@@ -1895,7 +1895,7 @@ class WP_Admin_File_Functions {
 			);
 
 			if ( ! WP_Load_Functions::wp_installing() ) {
-				WP_Option_Functions::update_option( 'ftp_credentials', $stored_credentials, false );
+				\update_option( 'ftp_credentials', $stored_credentials, false );
 			}
 
 			return $credentials;

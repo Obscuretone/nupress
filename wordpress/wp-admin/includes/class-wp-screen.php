@@ -1158,7 +1158,7 @@ final class WP_Screen {
 				WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'show_welcome_panel', $welcome_checked );
 			} else {
 				$welcome_checked = (int) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'show_welcome_panel', true );
-				if ( 2 === $welcome_checked && wp_get_current_user()->user_email !== WP_Option_Functions::get_option( 'admin_email' ) ) {
+				if ( 2 === $welcome_checked && wp_get_current_user()->user_email !== \get_option( 'admin_email' ) ) {
 					$welcome_checked = false;
 				}
 			}

@@ -597,7 +597,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 		// Store 'auto-add' pages.
 		$auto_add        = ! empty( $request_post['auto-add-pages'] );
-		$nav_menu_option = (array) WP_Option_Functions::get_option( 'nav_menu_options' );
+		$nav_menu_option = (array) \get_option( 'nav_menu_options' );
 
 		$nav_menu_option['auto_add'] ??= array();
 
@@ -618,7 +618,7 @@ class WP_Admin_Nav_Menu_Functions {
 			WP_Nav_Menu_Functions::wp_get_nav_menus( array( 'fields' => 'ids' ) )
 		);
 
-		WP_Option_Functions::update_option( 'nav_menu_options', $nav_menu_option, false );
+		\update_option( 'nav_menu_options', $nav_menu_option, false );
 
 		WP_Taxonomy_Functions::wp_defer_term_counting( false );
 
@@ -751,7 +751,7 @@ class WP_Admin_Nav_Menu_Functions {
 			$suppress_page_ids = array();
 
 			// Insert Front Page or custom Home link.
-			$front_page = 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ? (int) WP_Option_Functions::get_option( 'page_on_front' ) : 0;
+			$front_page = 'page' === \get_option( 'show_on_front' ) ? (int) \get_option( 'page_on_front' ) : 0;
 
 			$front_page_obj = null;
 
@@ -783,7 +783,7 @@ class WP_Admin_Nav_Menu_Functions {
 			}
 
 			// Insert Posts Page.
-			$posts_page = 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ? (int) WP_Option_Functions::get_option( 'page_for_posts' ) : 0;
+			$posts_page = 'page' === \get_option( 'show_on_front' ) ? (int) \get_option( 'page_for_posts' ) : 0;
 
 			if ( ! empty( $posts_page ) ) {
 				$posts_page_obj = \get_post( $posts_page );
@@ -797,7 +797,7 @@ class WP_Admin_Nav_Menu_Functions {
 			}
 
 			// Insert Privacy Policy Page.
-			$privacy_policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+			$privacy_policy_page_id = (int) \get_option( 'wp_page_for_privacy_policy' );
 
 			if ( ! empty( $privacy_policy_page_id ) ) {
 				$privacy_policy_page = \get_post( $privacy_policy_page_id );

@@ -99,7 +99,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 
 			if ( is_null( $response[ $name ] ) ) {
 				// Default to a null value as "null" in the response means "not set".
-				$response[ $name ] = WP_Option_Functions::get_option( $args['option_name'], $args['schema']['default'] );
+				$response[ $name ] = \get_option( $args['option_name'], $args['schema']['default'] );
 			}
 
 			/*
@@ -189,7 +189,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 				 * delete all options that have invalid values from the
 				 * database.
 				 */
-				if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( WP_Option_Functions::get_option( $args['option_name'], false ), $args['schema'] ) ) ) {
+				if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( \get_option( $args['option_name'], false ), $args['schema'] ) ) ) {
 					return new WP_Error(
 						'rest_invalid_stored_value',
 						/* translators: %s: Property name. */
@@ -198,9 +198,9 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 					);
 				}
 
-				WP_Option_Functions::delete_option( $args['option_name'] );
+				\delete_option( $args['option_name'] );
 			} else {
-				WP_Option_Functions::update_option( $args['option_name'], $request[ $name ] );
+				\update_option( $args['option_name'], $request[ $name ] );
 			}
 		}
 
@@ -217,7 +217,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 	protected function get_registered_options() {
 		$rest_options = array();
 
-		foreach ( WP_Option_Functions::get_registered_settings() as $name => $args ) {
+		foreach ( \get_registered_settings() as $name => $args ) {
 			if ( empty( $args['show_in_rest'] ) ) {
 				continue;
 			}

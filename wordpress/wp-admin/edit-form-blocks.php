@@ -241,7 +241,7 @@ if ( $user_id ) {
 			'name' => $user->display_name,
 		);
 
-		if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+		if ( \get_option( 'show_avatars' ) ) {
 			$user_details['avatar'] = WP_Link_Template_Functions::get_avatar_url( $user_id, array( 'size' => 128 ) );
 		}
 	}
@@ -388,7 +388,7 @@ $script = sprintf(
 );
 WP_Functions_Wp_Scripts_Functions::wp_add_inline_script( 'wp-edit-post', $script );
 
-if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID ) {
+if ( (int) \get_option( 'page_for_posts' ) === $post->ID ) {
 	WP_Plugin_Functions::add_action( 'admin_enqueue_scripts', '_wp_block_editor_posts_page_notice' );
 }
 

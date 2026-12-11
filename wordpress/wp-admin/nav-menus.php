@@ -1173,7 +1173,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 								<h3><?php _e( 'Menu Settings' ); ?></h3>
 								<?php
 								if ( ! isset( $auto_add ) ) {
-									$auto_add = WP_Option_Functions::get_option( 'nav_menu_options' );
+									$auto_add = \get_option( 'nav_menu_options' );
 
 									if ( ! isset( $auto_add['auto_add'] ) ) {
 										$auto_add = false;

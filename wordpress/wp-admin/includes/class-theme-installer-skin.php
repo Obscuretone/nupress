@@ -191,7 +191,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 
 		if ( ! $this->result || WP_Load_Functions::is_wp_error( $this->result ) || WP_Load_Functions::is_network_admin() || ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 			unset( $install_actions['activate'], $install_actions['preview'] );
-		} elseif ( WP_Option_Functions::get_option( 'template' ) === $stylesheet ) {
+		} elseif ( \get_option( 'template' ) === $stylesheet ) {
 			unset( $install_actions['activate'] );
 		}
 

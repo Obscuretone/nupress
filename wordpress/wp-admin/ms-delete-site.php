@@ -17,8 +17,8 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'delete_site' ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to delete this site.' ) );
 }
 
-if ( isset( $_GET['h'] ) && '' !== $_GET['h'] && false !== WP_Option_Functions::get_option( 'delete_blog_hash' ) ) {
-	if ( hash_equals( WP_Option_Functions::get_option( 'delete_blog_hash' ), $_GET['h'] ) ) {
+if ( isset( $_GET['h'] ) && '' !== $_GET['h'] && false !== \get_option( 'delete_blog_hash' ) ) {
+	if ( hash_equals( \get_option( 'delete_blog_hash' ), $_GET['h'] ) ) {
 		WP_Admin_MS_Functions::wpmu_delete_blog( WP_Load_Functions::get_current_blog_id() );
 		\wp_die(
 			sprintf(
@@ -48,7 +48,7 @@ if ( isset( $_POST['action'] ) && 'deleteblog' === $_POST['action'] && isset( $_
 	check_admin_referer( 'delete-blog' );
 
 	$hash = wp_generate_password( 20, false );
-	WP_Option_Functions::update_option( 'delete_blog_hash', $hash, false );
+	\update_option( 'delete_blog_hash', $hash, false );
 
 	$url_delete = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'ms-delete-site.php?h=' . $hash ) );
 
@@ -94,11 +94,11 @@ All at ###SITENAME###
 	$content = str_replace( '###SITEURL###', WP_Link_Template_Functions::network_home_url(), $content );
 
 	wp_mail(
-		WP_Option_Functions::get_option( 'admin_email' ),
+		\get_option( 'admin_email' ),
 		sprintf(
 			/* translators: %s: Site title. */
 			__( '[%s] Delete My Site' ),
-			WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ) )
+			WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ) )
 		),
 		$content
 	);

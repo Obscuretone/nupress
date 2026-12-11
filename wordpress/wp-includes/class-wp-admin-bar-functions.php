@@ -796,7 +796,7 @@ class WP_Admin_Bar_Functions {
 				&& ( $post_type_object->public )
 				&& ( $post_type_object->show_in_admin_bar )
 				&& ( \get_post_type_archive_link( $post_type_object->name ) )
-				&& ! ( 'post' === $post_type_object->name && 'posts' === WP_Option_Functions::get_option( 'show_on_front' ) ) ) {
+				&& ! ( 'post' === $post_type_object->name && 'posts' === \get_option( 'show_on_front' ) ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'id'    => 'archive',

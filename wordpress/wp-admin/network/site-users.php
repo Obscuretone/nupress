@@ -346,7 +346,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'promote_users' ) && apply_fil
 			<td><select name="new_role" id="new_role_adduser">
 			<?php
 			\switch_to_blog( $id );
-			WP_Admin_Template_Functions::wp_dropdown_roles( WP_Option_Functions::get_option( 'default_role' ) );
+			WP_Admin_Template_Functions::wp_dropdown_roles( \get_option( 'default_role' ) );
 			\restore_current_blog();
 			?>
 			</select></td>
@@ -387,7 +387,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) && apply_filt
 			<td><select name="new_role" id="new_role_newuser">
 			<?php
 			\switch_to_blog( $id );
-			WP_Admin_Template_Functions::wp_dropdown_roles( WP_Option_Functions::get_option( 'default_role' ) );
+			WP_Admin_Template_Functions::wp_dropdown_roles( \get_option( 'default_role' ) );
 			\restore_current_blog();
 			?>
 			</select></td>

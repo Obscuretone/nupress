@@ -602,7 +602,7 @@ final class WP_Customize_Manager {
 		 * Import starter content at after_setup_theme:100 so that any
 		 * add_theme_support( 'starter-content' ) calls will have been made.
 		 */
-		if ( WP_Option_Functions::get_option( 'fresh_site' ) && 'customize.php' === $pagenow ) {
+		if ( \get_option( 'fresh_site' ) && 'customize.php' === $pagenow ) {
 			WP_Plugin_Functions::add_action( 'after_setup_theme', array( $this, 'import_theme_starter_content' ), 100 );
 		}
 
@@ -1247,7 +1247,7 @@ final class WP_Customize_Manager {
 				if ( ! isset( $max_widget_numbers[ $id_base ] ) ) {
 
 					// When $settings is an array-like object, get an intrinsic array for use with array_keys().
-					$settings = WP_Option_Functions::get_option( "widget_{$id_base}", array() );
+					$settings = \get_option( "widget_{$id_base}", array() );
 					if ( $settings instanceof ArrayObject || $settings instanceof ArrayIterator ) {
 						$settings = $settings->getArrayCopy();
 					}
@@ -1776,7 +1776,7 @@ final class WP_Customize_Manager {
 
 		// Let default values be from the stashed theme mods if doing a theme switch and if no changeset is present.
 		if ( ! $this->is_theme_active() ) {
-			$stashed_theme_mods = WP_Option_Functions::get_option( 'customize_stashed_theme_mods' );
+			$stashed_theme_mods = \get_option( 'customize_stashed_theme_mods' );
 			$stylesheet         = $this->get_stylesheet();
 			if ( isset( $stashed_theme_mods[ $stylesheet ] ) ) {
 				$values = array_merge( $values, WP_Functions_Functions::wp_list_pluck( $stashed_theme_mods[ $stylesheet ], 'value' ) );
@@ -2913,7 +2913,7 @@ final class WP_Customize_Manager {
 			// Temporarily stop previewing the theme to allow switch_themes() to operate properly.
 			$this->stop_previewing_theme();
 			WP_Theme_Functions::switch_theme( $this->get_stylesheet() );
-			WP_Option_Functions::update_option( 'theme_switched_via_customizer', true );
+			\update_option( 'theme_switched_via_customizer', true );
 			$this->start_previewing_theme();
 		}
 
@@ -3340,7 +3340,7 @@ final class WP_Customize_Manager {
 			'name' => $lock_user->display_name,
 		);
 
-		if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+		if ( \get_option( 'show_avatars' ) ) {
 			$user_details['avatar'] = WP_Link_Template_Functions::get_avatar_url( $lock_user->ID, array( 'size' => 128 ) );
 		}
 
@@ -3654,7 +3654,7 @@ final class WP_Customize_Manager {
 	 * @return array|false Returns array of updated stashed theme mods or false if the update failed or there were no changes.
 	 */
 	protected function update_stashed_theme_mod_settings( $inactive_theme_mod_settings ) {
-		$stashed_theme_mod_settings = WP_Option_Functions::get_option( 'customize_stashed_theme_mods' );
+		$stashed_theme_mod_settings = \get_option( 'customize_stashed_theme_mods' );
 		if ( empty( $stashed_theme_mod_settings ) ) {
 			$stashed_theme_mod_settings = array();
 		}
@@ -3673,7 +3673,7 @@ final class WP_Customize_Manager {
 		}
 
 		$autoload = false;
-		$result   = WP_Option_Functions::update_option( 'customize_stashed_theme_mods', $stashed_theme_mod_settings, $autoload );
+		$result   = \update_option( 'customize_stashed_theme_mods', $stashed_theme_mod_settings, $autoload );
 		if ( ! $result ) {
 			return false;
 		}
@@ -4904,8 +4904,8 @@ final class WP_Customize_Manager {
 				'lockUser'              => $lock_user_id ? $this->get_lock_user_data( $lock_user_id ) : null,
 			),
 			'initialServerDate'      => $current_time,
-			'dateFormat'             => WP_Option_Functions::get_option( 'date_format' ),
-			'timeFormat'             => WP_Option_Functions::get_option( 'time_format' ),
+			'dateFormat'             => \get_option( 'date_format' ),
+			'timeFormat'             => \get_option( 'time_format' ),
 			'initialServerTimestamp' => floor( microtime( true ) * 1000 ),
 			'initialClientTimestamp' => -1, // To be set with JS below.
 			'timeouts'               => array(
@@ -5135,7 +5135,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'blogname',
 			array(
-				'default'    => WP_Option_Functions::get_option( 'blogname' ),
+				'default'    => \get_option( 'blogname' ),
 				'type'       => 'option',
 				'capability' => 'manage_options',
 			)
@@ -5152,7 +5152,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'blogdescription',
 			array(
-				'default'    => WP_Option_Functions::get_option( 'blogdescription' ),
+				'default'    => \get_option( 'blogdescription' ),
 				'type'       => 'option',
 				'capability' => 'manage_options',
 			)
@@ -5643,7 +5643,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'show_on_front',
 			array(
-				'default'    => WP_Option_Functions::get_option( 'show_on_front' ),
+				'default'    => \get_option( 'show_on_front' ),
 				'capability' => 'manage_options',
 				'type'       => 'option',
 			)

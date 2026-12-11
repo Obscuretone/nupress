@@ -48,8 +48,8 @@ class WP_Bookmark_Template_Functions {
 						/* translators: %s: Date and time of last update. */
 						__( 'Last updated: %s' ),
 						gmdate(
-							WP_Option_Functions::get_option( 'links_updated_date_format' ),
-							$bookmark->link_updated_f + (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS )
+							\get_option( 'links_updated_date_format' ),
+							$bookmark->link_updated_f + (int) ( (float) \get_option( 'gmt_offset' ) * HOUR_IN_SECONDS )
 						)
 					);
 					$title .= ')';
@@ -79,7 +79,7 @@ class WP_Bookmark_Template_Functions {
 				if ( str_starts_with( $bookmark->link_image, 'http' ) ) {
 					$output .= '<img src="' . $bookmark->link_image . '"' . $alt . $title . ' />';
 				} else { // If it's a relative path.
-					$output .= '<img src="' . WP_Option_Functions::get_option( 'siteurl' ) . $bookmark->link_image . '"' . $alt . $title . ' />';
+					$output .= '<img src="' . \get_option( 'siteurl' ) . $bookmark->link_image . '"' . $alt . $title . ' />';
 				}
 				if ( $parsed_args['show_name'] ) {
 					$output .= " $name";

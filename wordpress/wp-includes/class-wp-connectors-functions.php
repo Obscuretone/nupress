@@ -291,7 +291,7 @@ class WP_Connectors_Functions {
 		}
 
 		// Check database.
-		$db_value = WP_Option_Functions::get_option( $setting_name, '' );
+		$db_value = \get_option( $setting_name, '' );
 		if ( '' !== $db_value ) {
 			return 'database';
 		}
@@ -369,7 +369,7 @@ class WP_Connectors_Functions {
 		}
 
 		// Check database.
-		$stored   = WP_Option_Functions::get_option( $auth['setting_name'] ?? '', array() );
+		$stored   = \get_option( $auth['setting_name'] ?? '', array() );
 		$username = is_array( $stored ) && isset( $stored['username'] ) && is_string( $stored['username'] ) ? $stored['username'] : '';
 		$password = is_array( $stored ) && isset( $stored['password'] ) && is_string( $stored['password'] ) ? $stored['password'] : '';
 
@@ -420,7 +420,7 @@ class WP_Connectors_Functions {
 			$option = str_replace( 'sanitize_option_', '', (string) WP_Plugin_Functions::current_filter() );
 		}
 
-		$stored = WP_Option_Functions::get_option( $option );
+		$stored = \get_option( $option );
 		if ( ! is_array( $stored ) ) {
 			$stored = array();
 		}
@@ -496,7 +496,7 @@ class WP_Connectors_Functions {
 				&& 'ai_provider' === $connector_data['type']
 			) {
 				if ( true !== WP_Connectors_Functions::_wp_connectors_is_ai_api_key_valid( $value, $connector_id ) ) {
-					WP_Option_Functions::update_option( $setting_name, '' );
+					\update_option( $setting_name, '' );
 					$data[ $setting_name ] = '';
 					continue;
 				}
@@ -514,7 +514,7 @@ class WP_Connectors_Functions {
 
 	/** @see _wp_register_default_connector_settings() */
 	public static function _wp_register_default_connector_settings(): void {
-		$registered_settings = WP_Option_Functions::get_registered_settings();
+		$registered_settings = \get_registered_settings();
 
 		foreach ( WP_Connectors_Functions::wp_get_connectors() as $connector_data ) {
 			$auth = $connector_data['authentication'];
@@ -536,7 +536,7 @@ class WP_Connectors_Functions {
 			}
 
 			if ( 'api_key' === $auth['method'] ) {
-				WP_Option_Functions::register_setting(
+				\register_setting(
 					'connectors',
 					$setting_name,
 					array(
@@ -557,7 +557,7 @@ class WP_Connectors_Functions {
 					)
 				);
 			} elseif ( 'application_password' === $auth['method'] ) {
-				WP_Option_Functions::register_setting(
+				\register_setting(
 					'connectors',
 					$setting_name,
 					array(
@@ -623,7 +623,7 @@ class WP_Connectors_Functions {
 					continue;
 				}
 
-				$api_key = WP_Option_Functions::get_option( $auth['setting_name'], '' );
+				$api_key = \get_option( $auth['setting_name'], '' );
 				if ( ! is_string( $api_key ) || '' === $api_key ) {
 					continue;
 				}

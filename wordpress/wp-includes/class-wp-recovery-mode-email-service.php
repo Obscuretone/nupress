@@ -52,10 +52,10 @@ final class WP_Recovery_Mode_Email_Service {
 	 */
 	public function maybe_send_recovery_mode_email( $rate_limit, $error, $extension ) {
 
-		$last_sent = WP_Option_Functions::get_option( self::RATE_LIMIT_OPTION );
+		$last_sent = \get_option( self::RATE_LIMIT_OPTION );
 
 		if ( ! $last_sent || time() > $last_sent + $rate_limit ) {
-			if ( ! WP_Option_Functions::update_option( self::RATE_LIMIT_OPTION, time() ) ) {
+			if ( ! \update_option( self::RATE_LIMIT_OPTION, time() ) ) {
 				return new WP_Error( 'storage_error', __( 'Could not update the email last sent time.' ) );
 			}
 
@@ -93,7 +93,7 @@ final class WP_Recovery_Mode_Email_Service {
 	 * @return bool True on success, false on failure.
 	 */
 	public function clear_rate_limit() {
-		return WP_Option_Functions::delete_option( self::RATE_LIMIT_OPTION );
+		return \delete_option( self::RATE_LIMIT_OPTION );
 	}
 
 	/**
@@ -114,7 +114,7 @@ final class WP_Recovery_Mode_Email_Service {
 	private function send_recovery_mode_email( $rate_limit, $error, $extension ) {
 
 		$url      = $this->link_service->generate_url();
-		$blogname = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$blogname = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 
 		$switched_locale = \switch_to_locale( \get_locale() );
 
@@ -249,7 +249,7 @@ When seeking help with this issue, you may be asked for some of the following in
 			return RECOVERY_MODE_EMAIL;
 		}
 
-		return WP_Option_Functions::get_option( 'admin_email' );
+		return \get_option( 'admin_email' );
 	}
 
 	/**

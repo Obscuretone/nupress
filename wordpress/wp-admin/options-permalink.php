@@ -74,7 +74,7 @@ global $wp_rewrite;
 
 $home_path           = WP_Admin_File_Functions::get_home_path();
 $iis7_permalinks     = \iis7_supports_permalinks();
-$permalink_structure = WP_Option_Functions::get_option( 'permalink_structure' );
+$permalink_structure = \get_option( 'permalink_structure' );
 
 $index_php_prefix = '';
 $blog_prefix      = '';
@@ -95,9 +95,9 @@ if ( WP_Load_Functions::is_multisite() && ! WP_MS_Load_Functions::is_subdomain_i
 	$blog_prefix = '/blog';
 }
 
-$category_base = WP_Option_Functions::get_option( 'category_base' );
-$tag_base      = WP_Option_Functions::get_option( 'tag_base' );
-$random_base   = WP_Option_Functions::get_option( 'wp_random_base' );
+$category_base = \get_option( 'category_base' );
+$tag_base      = \get_option( 'tag_base' );
+$random_base   = \get_option( 'wp_random_base' );
 $random_base   = is_string( $random_base ) ? $random_base : '';
 
 $structure_updated        = false;

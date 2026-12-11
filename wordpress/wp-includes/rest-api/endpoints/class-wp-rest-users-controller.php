@@ -1535,7 +1535,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			),
 		);
 
-		if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+		if ( \get_option( 'show_avatars' ) ) {
 			$avatar_properties = array();
 
 			$avatar_sizes = WP_REST_Api_Functions::rest_get_avatar_sizes();

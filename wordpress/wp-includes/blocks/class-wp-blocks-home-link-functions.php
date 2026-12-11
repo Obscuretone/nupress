@@ -64,7 +64,7 @@ class WP_Blocks_Home_Link_Functions {
 
 		if ( \is_front_page() ) {
 			$classes[] = 'current-menu-item';
-		} elseif ( \is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== \get_queried_object_id() ) ) {
+		} elseif ( \is_home() && ( (int) \get_option( 'page_for_posts' ) !== \get_queried_object_id() ) ) {
 			// Edge case where the Reading settings has a posts page set but not a static homepage.
 			$classes[] = 'current-menu-item';
 		}
@@ -88,7 +88,7 @@ class WP_Blocks_Home_Link_Functions {
 
 		if ( \is_front_page() ) {
 			$aria_current = ' aria-current="page"';
-		} elseif ( \is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== \get_queried_object_id() ) ) {
+		} elseif ( \is_home() && ( (int) \get_option( 'page_for_posts' ) !== \get_queried_object_id() ) ) {
 			// Edge case where the Reading settings has a posts page set but not a static homepage.
 			$aria_current = ' aria-current="page"';
 		}

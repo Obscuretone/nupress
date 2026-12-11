@@ -109,7 +109,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$_GET['author'] = WP_User_Functions::get_current_user_id();
 		}
 
-		$sticky_posts = WP_Option_Functions::get_option( 'sticky_posts' );
+		$sticky_posts = \get_option( 'sticky_posts' );
 
 		if ( 'post' === $post_type && $sticky_posts ) {
 			$sticky_posts = implode( ', ', array_map( 'absint', (array) $sticky_posts ) );

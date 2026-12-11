@@ -395,7 +395,7 @@ class WP_Deprecated_Functions {
 	public static function get_settings($option) {
 		WP_Functions_Functions::_deprecated_function( 'get_settings', '2.1.0', 'get_option()' );
 
-		return WP_Option_Functions::get_option($option);
+		return \get_option($option);
 	}
 
 	/** @see permalink_link() */
@@ -466,7 +466,7 @@ class WP_Deprecated_Functions {
 				$row->recently_updated = false;
 			$output .= $before;
 			if ( $show_updated && $row->recently_updated )
-				$output .= WP_Option_Functions::get_option('links_recently_updated_prepend');
+				$output .= \get_option('links_recently_updated_prepend');
 			$the_link = '#';
 			if ( !empty($row->link_url) )
 				$the_link = WP_Formatting_Functions::esc_url($row->link_url);
@@ -480,7 +480,7 @@ class WP_Deprecated_Functions {
 
 			if ( $show_updated )
 				if ( !str_starts_with($row->link_updated_f, '00') )
-					$title .= ' ('.__('Last updated') . ' ' . gmdate(WP_Option_Functions::get_option('links_updated_date_format'), $row->link_updated_f + (WP_Option_Functions::get_option('gmt_offset') * HOUR_IN_SECONDS)) . ')';
+					$title .= ' ('.__('Last updated') . ' ' . gmdate(\get_option('links_updated_date_format'), $row->link_updated_f + (\get_option('gmt_offset') * HOUR_IN_SECONDS)) . ')';
 
 			if ( '' != $title )
 				$title = ' title="' . $title . '"';
@@ -497,7 +497,7 @@ class WP_Deprecated_Functions {
 				if ( str_contains( $row->link_image, 'http' ) )
 					$output .= '<img src="' . $row->link_image . '"' . $alt . $title . ' />';
 				else // If it's a relative path.
-					$output .= '<img src="' . WP_Option_Functions::get_option('siteurl') . $row->link_image . '"' . $alt . $title . ' />';
+					$output .= '<img src="' . \get_option('siteurl') . $row->link_image . '"' . $alt . $title . ' />';
 			} else {
 				$output .= $name;
 			}
@@ -505,7 +505,7 @@ class WP_Deprecated_Functions {
 			$output .= '</a>';
 
 			if ( $show_updated && $row->recently_updated )
-				$output .= WP_Option_Functions::get_option('links_recently_updated_append');
+				$output .= \get_option('links_recently_updated_append');
 
 			if ( $show_description && '' != $desc )
 				$output .= $between . $desc;
@@ -889,7 +889,7 @@ class WP_Deprecated_Functions {
 			$link_url = $matches[2][$i];
 			$link_text = $matches[4][$i];
 			$content = str_replace( $link_match, $link_text . ' ' . $link_number, $content );
-			$link_url = ( ( strtolower( substr( $link_url, 0, 7 ) ) !== 'http://' ) && ( strtolower( substr( $link_url, 0, 8 ) ) !== 'https://' ) ) ? WP_Option_Functions::get_option( 'home' ) . $link_url : $link_url;
+			$link_url = ( ( strtolower( substr( $link_url, 0, 7 ) ) !== 'http://' ) && ( strtolower( substr( $link_url, 0, 8 ) ) !== 'https://' ) ) ? \get_option( 'home' ) . $link_url : $link_url;
 			$links_summary .= "\n" . $link_number . ' ' . $link_url;
 		}
 		$content  = strip_tags( $content );
@@ -931,7 +931,7 @@ class WP_Deprecated_Functions {
 	/** @see get_alloptions() */
 	public static function get_alloptions() {
 		WP_Functions_Functions::_deprecated_function( 'get_alloptions', '3.0.0', 'wp_load_alloptions()' );
-		return WP_Option_Functions::wp_load_alloptions();
+		return \wp_load_alloptions();
 	}
 
 	/** @see get_the_attachment_link() */
@@ -1412,7 +1412,7 @@ class WP_Deprecated_Functions {
 		if ( empty($post->post_title) )
 			$post->post_title = $start ? __('First Post') : __('Last Post');
 
-		$date = WP_Functions_Functions::mysql2date(WP_Option_Functions::get_option('date_format'), $post->post_date);
+		$date = WP_Functions_Functions::mysql2date(\get_option('date_format'), $post->post_date);
 
 		$title = str_replace('%title', $post->post_title, $title);
 		$title = str_replace('%date', $date, $title);
@@ -1459,7 +1459,7 @@ class WP_Deprecated_Functions {
 		if ( empty($post) )
 			return;
 
-		$date = WP_Functions_Functions::mysql2date(WP_Option_Functions::get_option('date_format'), $post->post_date);
+		$date = WP_Functions_Functions::mysql2date(\get_option('date_format'), $post->post_date);
 
 		$title = str_replace('%title', $post->post_title, $title);
 		$title = str_replace('%date', $date, $title);
@@ -1557,7 +1557,7 @@ class WP_Deprecated_Functions {
 	public static function get_current_theme() {
 		WP_Functions_Functions::_deprecated_function( 'get_current_theme', '3.4.0', 'wp_get_theme()' );
 
-		if ( $theme = WP_Option_Functions::get_option( 'current_theme' ) )
+		if ( $theme = \get_option( 'current_theme' ) )
 			return $theme;
 
 		return WP_Theme_Functions::wp_get_theme()->get('Name');
@@ -1901,7 +1901,7 @@ class WP_Deprecated_Functions {
 
 		$output = WP_Formatting_Functions::convert_chars($text);
 		$output = WP_Formatting_Functions::wpautop($output);
-		$output = htmlspecialchars($output, ENT_NOQUOTES, WP_Option_Functions::get_option( 'blog_charset' ) );
+		$output = htmlspecialchars($output, ENT_NOQUOTES, \get_option( 'blog_charset' ) );
 
 		/** This filter is documented in wp-includes/deprecated.php */
 		return apply_filters( 'richedit_pre', $output );
@@ -1912,7 +1912,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'wp_htmledit_pre', '4.3.0', 'format_for_editor()' );
 
 		if ( !empty($output) )
-			$output = htmlspecialchars($output, ENT_NOQUOTES, WP_Option_Functions::get_option( 'blog_charset' ) ); // Convert only '< > &'.
+			$output = htmlspecialchars($output, ENT_NOQUOTES, \get_option( 'blog_charset' ) ); // Convert only '< > &'.
 
 		/**
 		 * Filters the text before it is formatted for the HTML editor.
@@ -2162,7 +2162,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'noindex', '5.7.0', 'wp_robots_noindex()' );
 
 		// If the blog is not public, tell robots to go away.
-		if ( '0' == WP_Option_Functions::get_option( 'blog_public' ) ) {
+		if ( '0' == \get_option( 'blog_public' ) ) {
 			WP_Deprecated_Functions::wp_no_robots();
 		}
 	}
@@ -2171,7 +2171,7 @@ class WP_Deprecated_Functions {
 	public static function wp_no_robots() {
 		WP_Functions_Functions::_deprecated_function( 'wp_no_robots', '5.7.0', 'wp_robots_no_robots()' );
 
-		if ( WP_Option_Functions::get_option( 'blog_public' ) ) {
+		if ( \get_option( 'blog_public' ) ) {
 			echo "<meta name='robots' content='noindex,follow' />\n";
 			return;
 		}
@@ -2409,8 +2409,8 @@ class WP_Deprecated_Functions {
 	public static function _resolve_home_block_template() {
 		WP_Functions_Functions::_deprecated_function( '_resolve_home_block_template', '6.2.0' );
 
-		$show_on_front = WP_Option_Functions::get_option( 'show_on_front' );
-		$front_page_id = WP_Option_Functions::get_option( 'page_on_front' );
+		$show_on_front = \get_option( 'show_on_front' );
+		$front_page_id = \get_option( 'page_on_front' );
 
 		if ( 'page' === $show_on_front && $front_page_id ) {
 			return array(
@@ -2970,13 +2970,13 @@ class WP_Deprecated_Functions {
 		 */
 		$support_errors = apply_filters( 'pre_wp_update_https_detection_errors', null );
 		if ( WP_Load_Functions::is_wp_error( $support_errors ) ) {
-			WP_Option_Functions::update_option( 'https_detection_errors', $support_errors->errors, false );
+			\update_option( 'https_detection_errors', $support_errors->errors, false );
 			return;
 		}
 
 		$support_errors = WP_HTTPS_Detection_Functions::wp_get_https_detection_errors();
 
-		WP_Option_Functions::update_option( 'https_detection_errors', $support_errors );
+		\update_option( 'https_detection_errors', $support_errors );
 	}
 
 	/** @see wp_img_tag_add_decoding_attr() */

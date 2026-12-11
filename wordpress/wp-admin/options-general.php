@@ -22,8 +22,8 @@ $parent_file = 'options-general.php';
 /* translators: Date and time format for exact current time, mainly about timezones, see https://www.php.net/manual/datetime.format.php */
 $timezone_format = _x( 'Y-m-d H:i:s', 'timezone date format' );
 
-$new_admin_email         = WP_Option_Functions::get_option( 'new_admin_email' );
-$pending_new_admin_email = $new_admin_email && WP_Option_Functions::get_option( 'admin_email' ) !== $new_admin_email;
+$new_admin_email         = \get_option( 'new_admin_email' );
+$pending_new_admin_email = $new_admin_email && \get_option( 'admin_email' ) !== $new_admin_email;
 
 WP_Plugin_Functions::add_action( 'admin_head', 'options_general_add_js' );
 
@@ -153,7 +153,7 @@ $tagline_description = sprintf(
 	}
 
 	// Handle alt text for site icon on page load.
-	$site_icon_id           = (int) WP_Option_Functions::get_option( 'site_icon' );
+	$site_icon_id           = (int) \get_option( 'site_icon' );
 	$app_icon_alt_value     = '';
 	$browser_icon_alt_value = '';
 
@@ -325,7 +325,7 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 <tr>
 <th scope="row"><?php echo $membership_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $membership_title; ?></span></legend><label for="users_can_register">
-<input name="users_can_register" type="checkbox" id="users_can_register" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'users_can_register' ) ); ?> />
+<input name="users_can_register" type="checkbox" id="users_can_register" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'users_can_register' ) ); ?> />
 	<?php _e( 'Anyone can register' ); ?></label>
 </fieldset></td>
 </tr>
@@ -346,7 +346,7 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 
 	$editable_roles = array_reverse( WP_Admin_User_Functions::get_editable_roles() );
 
-	$selected = WP_Option_Functions::get_option( 'default_role' );
+	$selected = \get_option( 'default_role' );
 
 	foreach ( $editable_roles as $role => $details ) {
 		if ( in_array( $role, $excluded_roles, true ) && $role !== $selected ) {
@@ -405,8 +405,8 @@ if ( ! empty( $languages ) || ! empty( $translations ) ) {
 ?>
 <tr>
 <?php
-$current_offset = WP_Option_Functions::get_option( 'gmt_offset' );
-$tzstring       = WP_Option_Functions::get_option( 'timezone_string' );
+$current_offset = \get_option( 'gmt_offset' );
+$tzstring       = \get_option( 'timezone_string' );
 
 $check_zone_info = true;
 
@@ -454,7 +454,7 @@ if ( empty( $tzstring ) ) { // Create a UTC+- zone if no timezone string exists.
 		);
 		?>
 	</span>
-<?php if ( WP_Option_Functions::get_option( 'timezone_string' ) || ! empty( $current_offset ) ) : ?>
+<?php if ( \get_option( 'timezone_string' ) || ! empty( $current_offset ) ) : ?>
 	<span id="local-time">
 	<?php
 		printf(
@@ -530,7 +530,7 @@ if ( empty( $tzstring ) ) { // Create a UTC+- zone if no timezone string exists.
 
 foreach ( $date_formats as $format ) {
 	echo "\t<label><input type='radio' name='date_format' value='" . WP_Formatting_Functions::esc_attr( $format ) . "'";
-	if ( WP_Option_Functions::get_option( 'date_format' ) === $format ) { // checked() uses "==" rather than "===".
+	if ( \get_option( 'date_format' ) === $format ) { // checked() uses "==" rather than "===".
 		echo " checked='checked'";
 		$custom = false;
 	}
@@ -547,9 +547,9 @@ foreach ( $date_formats as $format ) {
 			/* translators: Hidden accessibility text. */
 			__( 'Custom date format:' ) .
 		'</label>' .
-		'<input type="text" name="date_format_custom" id="date_format_custom" value="' . WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( 'date_format' ) ) . '" class="small-text" />' .
+		'<input type="text" name="date_format_custom" id="date_format_custom" value="' . WP_Formatting_Functions::esc_attr( \get_option( 'date_format' ) ) . '" class="small-text" />' .
 		'<br />' .
-		'<p><strong>' . __( 'Preview:' ) . '</strong> <span class="example">' . WP_Functions_Functions::date_i18n( WP_Option_Functions::get_option( 'date_format' ) ) . '</span>' .
+		'<p><strong>' . __( 'Preview:' ) . '</strong> <span class="example">' . WP_Functions_Functions::date_i18n( \get_option( 'date_format' ) ) . '</span>' .
 		"<span class='spinner'></span>\n" . '</p>';
 ?>
 	</fieldset>
@@ -575,7 +575,7 @@ foreach ( $date_formats as $format ) {
 
 foreach ( $time_formats as $format ) {
 	echo "\t<label><input type='radio' name='time_format' value='" . WP_Formatting_Functions::esc_attr( $format ) . "'";
-	if ( WP_Option_Functions::get_option( 'time_format' ) === $format ) { // checked() uses "==" rather than "===".
+	if ( \get_option( 'time_format' ) === $format ) { // checked() uses "==" rather than "===".
 		echo " checked='checked'";
 		$custom = false;
 	}
@@ -592,9 +592,9 @@ foreach ( $time_formats as $format ) {
 			/* translators: Hidden accessibility text. */
 			__( 'Custom time format:' ) .
 		'</label>' .
-		'<input type="text" name="time_format_custom" id="time_format_custom" value="' . WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( 'time_format' ) ) . '" class="small-text" />' .
+		'<input type="text" name="time_format_custom" id="time_format_custom" value="' . WP_Formatting_Functions::esc_attr( \get_option( 'time_format' ) ) . '" class="small-text" />' .
 		'<br />' .
-		'<p><strong>' . __( 'Preview:' ) . '</strong> <span class="example">' . WP_Functions_Functions::date_i18n( WP_Option_Functions::get_option( 'time_format' ) ) . '</span>' .
+		'<p><strong>' . __( 'Preview:' ) . '</strong> <span class="example">' . WP_Functions_Functions::date_i18n( \get_option( 'time_format' ) ) . '</span>' .
 		"<span class='spinner'></span>\n" . '</p>';
 
 	echo "\t<p class='date-time-doc'>" . __( '<a href="https://wordpress.org/documentation/article/customize-date-and-time-format/">Documentation on date and time formatting</a>.' ) . "</p>\n";
@@ -612,7 +612,7 @@ foreach ( $time_formats as $format ) {
 global $wp_locale;
 
 for ( $day_index = 0; $day_index <= 6; $day_index++ ) :
-	$selected = ( (int) WP_Option_Functions::get_option( 'start_of_week' ) === $day_index ) ? 'selected="selected"' : '';
+	$selected = ( (int) \get_option( 'start_of_week' ) === $day_index ) ? 'selected="selected"' : '';
 	echo "\n\t<option value='" . WP_Formatting_Functions::esc_attr( $day_index ) . "' $selected>" . $wp_locale->get_weekday( $day_index ) . '</option>';
 endfor;
 ?>

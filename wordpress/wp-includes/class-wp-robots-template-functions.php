@@ -41,7 +41,7 @@ class WP_Robots_Template_Functions {
 
 	/** @see wp_robots_noindex() */
 	public static function wp_robots_noindex( array $robots ) {
-		if ( ! WP_Option_Functions::get_option( 'blog_public' ) ) {
+		if ( ! \get_option( 'blog_public' ) ) {
 			return WP_Robots_Template_Functions::wp_robots_no_robots( $robots );
 		}
 
@@ -70,7 +70,7 @@ class WP_Robots_Template_Functions {
 	public static function wp_robots_no_robots( array $robots ) {
 		$robots['noindex'] = true;
 
-		if ( WP_Option_Functions::get_option( 'blog_public' ) ) {
+		if ( \get_option( 'blog_public' ) ) {
 			$robots['follow'] = true;
 		} else {
 			$robots['nofollow'] = true;
@@ -88,7 +88,7 @@ class WP_Robots_Template_Functions {
 
 	/** @see wp_robots_max_image_preview_large() */
 	public static function wp_robots_max_image_preview_large( array $robots ) {
-		if ( WP_Option_Functions::get_option( 'blog_public' ) ) {
+		if ( \get_option( 'blog_public' ) ) {
 			$robots['max-image-preview'] = 'large';
 		}
 		return $robots;

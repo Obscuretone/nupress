@@ -122,7 +122,7 @@ class WP_Theme_Functions {
 		 *
 		 * @param string $stylesheet Name of the current stylesheet.
 		 */
-		return apply_filters( 'stylesheet', WP_Option_Functions::get_option( 'stylesheet' ) );
+		return apply_filters( 'stylesheet', \get_option( 'stylesheet' ) );
 	}
 
 	/** @see get_stylesheet_directory() */
@@ -209,7 +209,7 @@ class WP_Theme_Functions {
 		 *
 		 * @param string $template active theme's directory name.
 		 */
-		return apply_filters( 'template', WP_Option_Functions::get_option( 'template' ) );
+		return apply_filters( 'template', \get_option( 'template' ) );
 	}
 
 	/** @see get_template_directory() */
@@ -358,7 +358,7 @@ class WP_Theme_Functions {
 		 * @param string $siteurl                WordPress web address which is set in General Options.
 		 * @param string $stylesheet_or_template The stylesheet or template name of the theme.
 		 */
-		return apply_filters( 'theme_root_uri', $theme_root_uri, WP_Option_Functions::get_option( 'siteurl' ), $stylesheet_or_template );
+		return apply_filters( 'theme_root_uri', $theme_root_uri, \get_option( 'siteurl' ), $stylesheet_or_template );
 	}
 
 	/** @see get_raw_theme_root() */
@@ -373,10 +373,10 @@ class WP_Theme_Functions {
 
 		// If requesting the root for the active theme, consult options to avoid calling get_theme_roots().
 		if ( ! $skip_cache ) {
-			if ( WP_Option_Functions::get_option( 'stylesheet' ) === $stylesheet_or_template ) {
-				$theme_root = WP_Option_Functions::get_option( 'stylesheet_root' );
-			} elseif ( WP_Option_Functions::get_option( 'template' ) === $stylesheet_or_template ) {
-				$theme_root = WP_Option_Functions::get_option( 'template_root' );
+			if ( \get_option( 'stylesheet' ) === $stylesheet_or_template ) {
+				$theme_root = \get_option( 'stylesheet_root' );
+			} elseif ( \get_option( 'template' ) === $stylesheet_or_template ) {
+				$theme_root = \get_option( 'template_root' );
 			}
 		}
 
@@ -515,19 +515,19 @@ class WP_Theme_Functions {
 
 	/** @see get_theme_mods() */
 	public static function get_theme_mods() {
-		$theme_slug = WP_Option_Functions::get_option( 'stylesheet' );
-		$mods       = WP_Option_Functions::get_option( "theme_mods_$theme_slug" );
+		$theme_slug = \get_option( 'stylesheet' );
+		$mods       = \get_option( "theme_mods_$theme_slug" );
 
 		if ( false === $mods ) {
-			$theme_name = WP_Option_Functions::get_option( 'current_theme' );
+			$theme_name = \get_option( 'current_theme' );
 			if ( false === $theme_name ) {
 				$theme_name = WP_Theme_Functions::wp_get_theme()->get( 'Name' );
 			}
 
-			$mods = WP_Option_Functions::get_option( "mods_$theme_name" ); // Deprecated location.
+			$mods = \get_option( "mods_$theme_name" ); // Deprecated location.
 			if ( WP_Load_Functions::is_admin() && false !== $mods ) {
-				WP_Option_Functions::update_option( "theme_mods_$theme_slug", $mods );
-				WP_Option_Functions::delete_option( "mods_$theme_name" );
+				\update_option( "theme_mods_$theme_slug", $mods );
+				\delete_option( "mods_$theme_name" );
 			}
 		}
 
@@ -589,9 +589,9 @@ class WP_Theme_Functions {
 		 */
 		$mods[ $name ] = apply_filters( "pre_set_theme_mod_{$name}", $value, $old_value );
 
-		$theme = WP_Option_Functions::get_option( 'stylesheet' );
+		$theme = \get_option( 'stylesheet' );
 
-		return WP_Option_Functions::update_option( "theme_mods_$theme", $mods );
+		return \update_option( "theme_mods_$theme", $mods );
 	}
 
 	/** @see remove_theme_mod() */
@@ -609,22 +609,22 @@ class WP_Theme_Functions {
 			return;
 		}
 
-		$theme = WP_Option_Functions::get_option( 'stylesheet' );
+		$theme = \get_option( 'stylesheet' );
 
-		WP_Option_Functions::update_option( "theme_mods_$theme", $mods );
+		\update_option( "theme_mods_$theme", $mods );
 	}
 
 	/** @see remove_theme_mods() */
 	public static function remove_theme_mods() {
-		WP_Option_Functions::delete_option( 'theme_mods_' . WP_Option_Functions::get_option( 'stylesheet' ) );
+		\delete_option( 'theme_mods_' . \get_option( 'stylesheet' ) );
 
 		// Old style.
-		$theme_name = WP_Option_Functions::get_option( 'current_theme' );
+		$theme_name = \get_option( 'current_theme' );
 		if ( false === $theme_name ) {
 			$theme_name = WP_Theme_Functions::wp_get_theme()->get( 'Name' );
 		}
 
-		WP_Option_Functions::delete_option( 'mods_' . $theme_name );
+		\delete_option( 'mods_' . $theme_name );
 	}
 
 	/** @see get_header_textcolor() */
@@ -888,7 +888,7 @@ class WP_Theme_Functions {
 			array(
 				'post_type'  => 'attachment',
 				'meta_key'   => '_wp_attachment_is_custom_header',
-				'meta_value' => WP_Option_Functions::get_option( 'stylesheet' ),
+				'meta_value' => \get_option( 'stylesheet' ),
 				'orderby'    => 'none',
 				'nopaging'   => true,
 			)
@@ -2030,7 +2030,7 @@ class WP_Theme_Functions {
 		$header_image     = WP_Theme_Functions::get_header_image();
 		$background_image = WP_Theme_Functions::get_background_image();
 		$custom_logo_id   = (int) WP_Theme_Functions::get_theme_mod( 'custom_logo' );
-		$site_logo_id     = (int) WP_Option_Functions::get_option( 'site_logo' );
+		$site_logo_id     = (int) \get_option( 'site_logo' );
 
 		if ( $custom_logo_id && $custom_logo_id === $id ) {
 			WP_Theme_Functions::remove_theme_mod( 'custom_logo' );
@@ -2038,7 +2038,7 @@ class WP_Theme_Functions {
 		}
 
 		if ( $site_logo_id && $site_logo_id === $id ) {
-			WP_Option_Functions::delete_option( 'site_logo' );
+			\delete_option( 'site_logo' );
 		}
 
 		if ( $header_image && $header_image === $attachment_image ) {
@@ -2053,16 +2053,16 @@ class WP_Theme_Functions {
 
 	/** @see check_theme_switched() */
 	public static function check_theme_switched() {
-		$stylesheet = WP_Option_Functions::get_option( 'theme_switched' );
+		$stylesheet = \get_option( 'theme_switched' );
 
 		if ( $stylesheet ) {
 			$old_theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
 
 			// Prevent widget & menu mapping from running since Customizer already called it up front.
-			if ( WP_Option_Functions::get_option( 'theme_switched_via_customizer' ) ) {
+			if ( \get_option( 'theme_switched_via_customizer' ) ) {
 				WP_Plugin_Functions::remove_action( 'after_switch_theme', '_wp_menus_changed' );
 				WP_Plugin_Functions::remove_action( 'after_switch_theme', '_wp_sidebars_changed' );
-				WP_Option_Functions::update_option( 'theme_switched_via_customizer', false );
+				\update_option( 'theme_switched_via_customizer', false );
 			}
 
 			if ( $old_theme->exists() ) {
@@ -2088,7 +2088,7 @@ class WP_Theme_Functions {
 
 			\flush_rewrite_rules();
 
-			WP_Option_Functions::update_option( 'theme_switched', false );
+			\update_option( 'theme_switched', false );
 		}
 	}
 
@@ -2553,7 +2553,7 @@ class WP_Theme_Functions {
 		}
 
 		$nav_menu_locations = WP_Theme_Functions::get_theme_mod( 'nav_menu_locations' );
-		WP_Option_Functions::update_option( 'theme_switch_menu_locations', $nav_menu_locations, true );
+		\update_option( 'theme_switch_menu_locations', $nav_menu_locations, true );
 
 		if ( func_num_args() > 1 ) {
 			$stylesheet = func_get_arg( 1 );
@@ -2569,28 +2569,28 @@ class WP_Theme_Functions {
 			$paused_themes->delete( $old_theme->get_template() );
 		}
 
-		WP_Option_Functions::update_option( 'template', $template );
-		WP_Option_Functions::update_option( 'stylesheet', $stylesheet );
+		\update_option( 'template', $template );
+		\update_option( 'stylesheet', $stylesheet );
 
 		if ( count( $wp_theme_directories ) > 1 ) {
-			WP_Option_Functions::update_option( 'template_root', WP_Theme_Functions::get_raw_theme_root( $template, true ) );
-			WP_Option_Functions::update_option( 'stylesheet_root', WP_Theme_Functions::get_raw_theme_root( $stylesheet, true ) );
+			\update_option( 'template_root', WP_Theme_Functions::get_raw_theme_root( $template, true ) );
+			\update_option( 'stylesheet_root', WP_Theme_Functions::get_raw_theme_root( $stylesheet, true ) );
 		} else {
-			WP_Option_Functions::delete_option( 'template_root' );
-			WP_Option_Functions::delete_option( 'stylesheet_root' );
+			\delete_option( 'template_root' );
+			\delete_option( 'stylesheet_root' );
 		}
 
 		$new_name = $new_theme->get( 'Name' );
 
-		WP_Option_Functions::update_option( 'current_theme', $new_name );
+		\update_option( 'current_theme', $new_name );
 
 		// Migrate from the old mods_{name} option to theme_mods_{slug}.
-		if ( WP_Load_Functions::is_admin() && false === WP_Option_Functions::get_option( 'theme_mods_' . $stylesheet ) ) {
-			$default_theme_mods = (array) WP_Option_Functions::get_option( 'mods_' . $new_name );
+		if ( WP_Load_Functions::is_admin() && false === \get_option( 'theme_mods_' . $stylesheet ) ) {
+			$default_theme_mods = (array) \get_option( 'mods_' . $new_name );
 			if ( ! empty( $nav_menu_locations ) && empty( $default_theme_mods['nav_menu_locations'] ) ) {
 				$default_theme_mods['nav_menu_locations'] = $nav_menu_locations;
 			}
-			WP_Option_Functions::add_option( "theme_mods_$stylesheet", $default_theme_mods );
+			\add_option( "theme_mods_$stylesheet", $default_theme_mods );
 		} else {
 			/*
 			 * Since retrieve_widgets() is called when initializing a theme in the Customizer,
@@ -2607,7 +2607,7 @@ class WP_Theme_Functions {
 			WP_Theme_Functions::set_theme_mod( 'wp_classic_sidebars', $wp_registered_sidebars );
 		}
 
-		WP_Option_Functions::update_option( 'theme_switched', $old_theme->get_stylesheet() );
+		\update_option( 'theme_switched', $old_theme->get_stylesheet() );
 
 		/*
 		 * Reset template globals when switching themes outside of a switched blog
@@ -2628,7 +2628,7 @@ class WP_Theme_Functions {
 			'theme_mods_' . $stylesheet                  => 'yes',
 			'theme_mods_' . $old_theme->get_stylesheet() => 'no',
 		);
-		WP_Option_Functions::wp_set_option_autoload_values( $theme_mods_options );
+		\wp_set_option_autoload_values( $theme_mods_options );
 
 		/**
 		 * Fires after the theme is switched.

@@ -81,7 +81,7 @@ class WP_Rewrite_Functions {
 		}
 
 		// Identify the 'postname' position in the permastruct array.
-		$permastructs   = array_values( array_filter( explode( '/', WP_Option_Functions::get_option( 'permalink_structure' ) ) ) );
+		$permastructs   = array_values( array_filter( explode( '/', \get_option( 'permalink_structure' ) ) ) );
 		$postname_index = array_search( '%postname%', $permastructs, true );
 
 		if ( false === $postname_index ) {
@@ -234,8 +234,8 @@ class WP_Rewrite_Functions {
 			$url = str_replace( '://www.', '://', $url );
 		}
 
-		if ( trim( $url, '/' ) === WP_Link_Template_Functions::home_url() && 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ) {
-			$page_on_front = WP_Option_Functions::get_option( 'page_on_front' );
+		if ( trim( $url, '/' ) === WP_Link_Template_Functions::home_url() && 'page' === \get_option( 'show_on_front' ) ) {
+			$page_on_front = \get_option( 'page_on_front' );
 
 			if ( $page_on_front && \get_post( $page_on_front ) instanceof WP_Post ) {
 				return (int) $page_on_front;
@@ -359,6 +359,6 @@ class WP_Rewrite_Functions {
 
 	/** @see wp_flush_rewrite_rules_on_site_language_change() */
 	public static function wp_flush_rewrite_rules_on_site_language_change(): void {
-		WP_Option_Functions::update_option( 'rewrite_rules', '' );
+		\update_option( 'rewrite_rules', '' );
 	}
 }

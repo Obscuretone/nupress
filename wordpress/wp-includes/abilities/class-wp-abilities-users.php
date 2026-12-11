@@ -881,7 +881,7 @@ final class WP_Abilities_Users {
 		 * The schemas always declare avatar_urls; availability is enforced here,
 		 * since the option can change after the schemas are registered.
 		 */
-		if ( $this->is_field_requested( 'avatar_urls', $fields ) && WP_Option_Functions::get_option( 'show_avatars' ) ) {
+		if ( $this->is_field_requested( 'avatar_urls', $fields ) && \get_option( 'show_avatars' ) ) {
 			$data['avatar_urls'] = array_map(
 				static function ( $url ) {
 					return is_string( $url ) ? $url : null;

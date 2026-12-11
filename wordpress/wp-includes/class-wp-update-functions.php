@@ -292,7 +292,7 @@ class WP_Update_Functions {
 		 * in which case there is a chance an update is running.
 		 * Reschedule for an hour from now and exit early.
 		 */
-		if ( WP_Option_Functions::get_option( 'core_updater.lock' ) || WP_Option_Functions::get_option( 'auto_updater.lock' ) || WP_Load_Functions::wp_doing_ajax() ) {
+		if ( \get_option( 'core_updater.lock' ) || \get_option( 'auto_updater.lock' ) || WP_Load_Functions::wp_doing_ajax() ) {
 			WP_Cron_Functions::wp_schedule_single_event( time() + HOUR_IN_SECONDS, 'wp_delete_temp_updater_backups' );
 			return;
 		}
@@ -321,7 +321,7 @@ class WP_Update_Functions {
 		$request = array();
 
 		// Put slug of active theme into request.
-		$request['active'] = WP_Option_Functions::get_option( 'stylesheet' );
+		$request['active'] = \get_option( 'stylesheet' );
 
 		foreach ( $installed_themes as $theme ) {
 			$checked[ $theme->get_stylesheet() ] = $theme->get( 'Version' );
@@ -927,7 +927,7 @@ class WP_Update_Functions {
 		$plugins      = WP_Admin_Plugin_Functions::get_plugins();
 		$translations = \wp_get_installed_translations( 'plugins' );
 
-		$active  = WP_Option_Functions::get_option( 'active_plugins', array() );
+		$active  = \get_option( 'active_plugins', array() );
 		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
 		if ( ! is_object( $current ) ) {

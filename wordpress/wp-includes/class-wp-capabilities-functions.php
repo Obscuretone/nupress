@@ -233,8 +233,8 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID
-					|| (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID
+				if ( (int) \get_option( 'page_for_posts' ) === $post->ID
+					|| (int) \get_option( 'page_on_front' ) === $post->ID
 				) {
 					$caps[] = 'manage_options';
 					break;
@@ -299,7 +299,7 @@ class WP_Capabilities_Functions {
 				 * Setting the privacy policy page requires `manage_privacy_options`,
 				 * so deleting it should require that too.
 				 */
-				if ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
+				if ( (int) \get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
 					$caps = array_merge( $caps, WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'manage_privacy_options', $user_id ) );
 				}
 
@@ -402,7 +402,7 @@ class WP_Capabilities_Functions {
 				 * Setting the privacy policy page requires `manage_privacy_options`,
 				 * so editing it should require that too.
 				 */
-				if ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
+				if ( (int) \get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
 					$caps = array_merge( $caps, WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'manage_privacy_options', $user_id ) );
 				}
 
@@ -812,7 +812,7 @@ class WP_Capabilities_Functions {
 				}
 				break;
 			case 'manage_links':
-				if ( WP_Option_Functions::get_option( 'link_manager_enabled' ) ) {
+				if ( \get_option( 'link_manager_enabled' ) ) {
 					$caps[] = $cap;
 				} else {
 					$caps[] = 'do_not_allow';
@@ -859,8 +859,8 @@ class WP_Capabilities_Functions {
 				}
 
 				if ( 'delete_term' === $cap
-					&& ( (int) WP_Option_Functions::get_option( 'default_' . $term->taxonomy ) === $term->term_id
-						|| (int) WP_Option_Functions::get_option( 'default_term_' . $term->taxonomy ) === $term->term_id )
+					&& ( (int) \get_option( 'default_' . $term->taxonomy ) === $term->term_id
+						|| (int) \get_option( 'default_term_' . $term->taxonomy ) === $term->term_id )
 				) {
 					$caps[] = 'do_not_allow';
 					break;

@@ -878,7 +878,7 @@ class WP_Nav_Menu_Functions {
 		if ( ! empty( $post->post_parent ) ) {
 			return;
 		}
-		$auto_add = WP_Option_Functions::get_option( 'nav_menu_options' );
+		$auto_add = \get_option( 'nav_menu_options' );
 		if ( empty( $auto_add ) || ! is_array( $auto_add ) || ! isset( $auto_add['auto_add'] ) ) {
 			return;
 		}
@@ -937,12 +937,12 @@ class WP_Nav_Menu_Functions {
 
 	/** @see _wp_menus_changed() */
 	public static function _wp_menus_changed() {
-		$old_nav_menu_locations    = WP_Option_Functions::get_option( 'theme_switch_menu_locations', array() );
+		$old_nav_menu_locations    = \get_option( 'theme_switch_menu_locations', array() );
 		$new_nav_menu_locations    = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		$mapped_nav_menu_locations = WP_Nav_Menu_Functions::wp_map_nav_menu_locations( $new_nav_menu_locations, $old_nav_menu_locations );
 
 		WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $mapped_nav_menu_locations );
-		WP_Option_Functions::delete_option( 'theme_switch_menu_locations' );
+		\delete_option( 'theme_switch_menu_locations' );
 	}
 
 	/** @see wp_map_nav_menu_locations() */

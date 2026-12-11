@@ -73,7 +73,7 @@ if ( ! empty( $_GET['postId'] ) && is_numeric( $_GET['postId'] ) ) {
 $block_editor_context = new WP_Block_Editor_Context( $context_settings );
 $custom_settings      = array(
 	'siteUrl'                   => WP_Link_Template_Functions::site_url(),
-	'postsPerPage'              => WP_Option_Functions::get_option( 'posts_per_page' ),
+	'postsPerPage'              => \get_option( 'posts_per_page' ),
 	'styles'                    => \get_block_editor_theme_styles(),
 	'defaultTemplateTypes'      => $indexed_template_types,
 	'defaultTemplatePartAreas'  => WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas(),

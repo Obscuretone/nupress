@@ -26,7 +26,7 @@ WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'set-post-thumbnail' );
 WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'imgareaselect' );
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-gallery' );
 
-header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
 
 // IDs should be integers.
 $ID      = isset( $ID ) ? (int) $ID : 0; // phpcs:ignore WordPress.NamingConventions.ValidVariableName

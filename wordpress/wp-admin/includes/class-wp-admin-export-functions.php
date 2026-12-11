@@ -229,7 +229,7 @@ class WP_Admin_Export_Functions {
 
 		header( 'Content-Description: File Transfer' );
 		header( 'Content-Disposition: attachment; filename=' . $filename );
-		header( 'Content-Type: text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
+		header( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ), true );
 
 		if ( 'all' !== $args['content'] && WP_Post_Functions::post_type_exists( $args['content'] ) ) {
 			$ptype = \get_post_type_object( $args['content'] );

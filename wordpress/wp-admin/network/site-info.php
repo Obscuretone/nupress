@@ -41,7 +41,7 @@ if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] ) {
 	\switch_to_blog( $id );
 
 	// Rewrite rules can't be flushed during switch to blog.
-	WP_Option_Functions::delete_option( 'rewrite_rules' );
+	\delete_option( 'rewrite_rules' );
 
 	$blog_data           = WP_Formatting_Functions::wp_unslash( $_POST['blog'] );
 	$blog_data['scheme'] = $parsed_scheme;
@@ -92,22 +92,22 @@ if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] ) {
 	// Maybe update home and siteurl options.
 	$new_details = WP_MS_Site_Functions::get_site( $id );
 
-	$old_home_url    = WP_Formatting_Functions::trailingslashit( WP_Formatting_Functions::esc_url( WP_Option_Functions::get_option( 'home' ) ) );
+	$old_home_url    = WP_Formatting_Functions::trailingslashit( WP_Formatting_Functions::esc_url( \get_option( 'home' ) ) );
 	$old_home_parsed = parse_url( $old_home_url );
 	$old_home_host   = $old_home_parsed['host'] . ( isset( $old_home_parsed['port'] ) ? ':' . $old_home_parsed['port'] : '' );
 
 	if ( $old_home_host === $existing_details->domain && $old_home_parsed['path'] === $existing_details->path ) {
 		$new_home_url = WP_Formatting_Functions::untrailingslashit( WP_Formatting_Functions::sanitize_url( $blog_data['scheme'] . '://' . $new_details->domain . $new_details->path ) );
-		WP_Option_Functions::update_option( 'home', $new_home_url );
+		\update_option( 'home', $new_home_url );
 	}
 
-	$old_site_url    = WP_Formatting_Functions::trailingslashit( WP_Formatting_Functions::esc_url( WP_Option_Functions::get_option( 'siteurl' ) ) );
+	$old_site_url    = WP_Formatting_Functions::trailingslashit( WP_Formatting_Functions::esc_url( \get_option( 'siteurl' ) ) );
 	$old_site_parsed = parse_url( $old_site_url );
 	$old_site_host   = $old_site_parsed['host'] . ( isset( $old_site_parsed['port'] ) ? ':' . $old_site_parsed['port'] : '' );
 
 	if ( $old_site_host === $existing_details->domain && $old_site_parsed['path'] === $existing_details->path ) {
 		$new_site_url = WP_Formatting_Functions::untrailingslashit( WP_Formatting_Functions::sanitize_url( $blog_data['scheme'] . '://' . $new_details->domain . $new_details->path ) );
-		WP_Option_Functions::update_option( 'siteurl', $new_site_url );
+		\update_option( 'siteurl', $new_site_url );
 	}
 
 	\restore_current_blog();

@@ -241,7 +241,7 @@ class WP_Embed_Functions {
 		$embed_url     = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink( $post ) ) . \user_trailingslashit( 'embed' );
 		$path_conflict = \get_page_by_path( str_replace( WP_Link_Template_Functions::home_url(), '', $embed_url ), OBJECT, \get_post_types( array( 'public' => true ) ) );
 
-		if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) || $path_conflict ) {
+		if ( ! \get_option( 'permalink_structure' ) || $path_conflict ) {
 			$embed_url = \add_query_arg( array( 'embed' => 'true' ), WP_Link_Template_Functions::get_permalink( $post ) );
 		}
 
@@ -557,7 +557,7 @@ class WP_Embed_Functions {
 		}
 
 		if ( ! headers_sent() ) {
-			$server->send_header( 'Content-Type', 'text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+			$server->send_header( 'Content-Type', 'text/xml; charset=' . \get_option( 'blog_charset' ) );
 		}
 
 		echo $result;

@@ -165,7 +165,7 @@ final class WP_Recovery_Mode_Key_Service {
 	 * }
 	 */
 	private function get_keys() {
-		return (array) WP_Option_Functions::get_option( $this->option_name, array() );
+		return (array) \get_option( $this->option_name, array() );
 	}
 
 	/**
@@ -188,6 +188,6 @@ final class WP_Recovery_Mode_Key_Service {
 	 * @return bool True on success, false on failure.
 	 */
 	private function update_keys( array $keys ) {
-		return WP_Option_Functions::update_option( $this->option_name, $keys, false );
+		return \update_option( $this->option_name, $keys, false );
 	}
 }

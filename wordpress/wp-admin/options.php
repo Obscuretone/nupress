@@ -56,16 +56,16 @@ if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
 
 // Handle admin email change requests.
 if ( ! empty( $_GET['adminhash'] ) ) {
-	$new_admin_details = WP_Option_Functions::get_option( 'adminhash' );
+	$new_admin_details = \get_option( 'adminhash' );
 	$redirect          = \add_query_arg( array( 'updated' => 'false' ), 'options-general.php' );
 
 	if ( is_array( $new_admin_details )
 		&& hash_equals( $new_admin_details['hash'], $_GET['adminhash'] )
 		&& ! empty( $new_admin_details['newemail'] )
 	) {
-		WP_Option_Functions::update_option( 'admin_email', $new_admin_details['newemail'] );
-		WP_Option_Functions::delete_option( 'adminhash' );
-		WP_Option_Functions::delete_option( 'new_admin_email' );
+		\update_option( 'admin_email', $new_admin_details['newemail'] );
+		\delete_option( 'adminhash' );
+		\delete_option( 'new_admin_email' );
 		$redirect = \add_query_arg(
 			array(
 				'updated'             => 'true',
@@ -79,8 +79,8 @@ if ( ! empty( $_GET['adminhash'] ) ) {
 	exit;
 } elseif ( ! empty( $_GET['dismiss'] ) && 'new_admin_email' === $_GET['dismiss'] ) {
 	check_admin_referer( 'dismiss-' . WP_Load_Functions::get_current_blog_id() . '-new_admin_email' );
-	WP_Option_Functions::delete_option( 'adminhash' );
-	WP_Option_Functions::delete_option( 'new_admin_email' );
+	\delete_option( 'adminhash' );
+	\delete_option( 'new_admin_email' );
 	wp_redirect( WP_Link_Template_Functions::admin_url( 'options-general.php?updated=true' ) );
 	exit;
 }
@@ -199,7 +199,7 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 	$allowed_options['general'][] = 'users_can_register';
 	$allowed_options['general'][] = 'default_role';
 
-	if ( '1' === WP_Option_Functions::get_option( 'blog_public' ) ) {
+	if ( '1' === \get_option( 'blog_public' ) ) {
 		$allowed_options['writing'][] = 'ping_sites';
 	}
 
@@ -210,8 +210,8 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 	 * or upload_path is not the default ('wp-content/uploads' or empty),
 	 * they can be edited, otherwise they're locked.
 	 */
-	if ( WP_Option_Functions::get_option( 'upload_url_path' )
-		|| WP_Option_Functions::get_option( 'upload_path' ) && 'wp-content/uploads' !== WP_Option_Functions::get_option( 'upload_path' )
+	if ( \get_option( 'upload_url_path' )
+		|| \get_option( 'upload_path' ) && 'wp-content/uploads' !== \get_option( 'upload_path' )
 	) {
 		$allowed_options['media'][] = 'upload_path';
 		$allowed_options['media'][] = 'upload_url_path';
@@ -292,12 +292,12 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 			$_POST['timezone_string'] = '';
 		} elseif ( isset( $_POST['timezone_string'] ) && ! in_array( $_POST['timezone_string'], timezone_identifiers_list( DateTimeZone::ALL_WITH_BC ), true ) ) {
 			// Reset to the current value.
-			$current_timezone_string = WP_Option_Functions::get_option( 'timezone_string' );
+			$current_timezone_string = \get_option( 'timezone_string' );
 
 			if ( ! empty( $current_timezone_string ) ) {
 				$_POST['timezone_string'] = $current_timezone_string;
 			} else {
-				$_POST['gmt_offset']      = WP_Option_Functions::get_option( 'gmt_offset' );
+				$_POST['gmt_offset']      = \get_option( 'gmt_offset' );
 				$_POST['timezone_string'] = '';
 			}
 
@@ -348,7 +348,7 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 				}
 				$value = WP_Formatting_Functions::wp_unslash( $value );
 			}
-			WP_Option_Functions::update_option( $option, $value );
+			\update_option( $option, $value );
 		}
 
 		/*

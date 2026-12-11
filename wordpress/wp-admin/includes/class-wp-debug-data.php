@@ -146,11 +146,11 @@ class WP_Debug_Data {
 	 */
 	private static function get_wp_core(): array {
 		// Save few function calls.
-		$permalink_structure    = WP_Option_Functions::get_option( 'permalink_structure' );
+		$permalink_structure    = \get_option( 'permalink_structure' );
 		$is_ssl                 = WP_Load_Functions::is_ssl();
-		$users_can_register     = WP_Option_Functions::get_option( 'users_can_register' );
-		$blog_public            = WP_Option_Functions::get_option( 'blog_public' );
-		$default_comment_status = WP_Option_Functions::get_option( 'default_comment_status' );
+		$users_can_register     = \get_option( 'users_can_register' );
+		$blog_public            = \get_option( 'blog_public' );
+		$default_comment_status = \get_option( 'default_comment_status' );
 		$environment_type       = WP_Load_Functions::wp_get_environment_type();
 		$core_version           = WP_Functions_Functions::wp_get_wp_version();
 		$core_updates           = WP_Admin_Update_Functions::get_core_updates();

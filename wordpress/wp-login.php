@@ -122,8 +122,8 @@ if ( defined( 'RELOCATE' ) && RELOCATE ) { // Move flag is set.
 
 	$url = dirname( WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'] ) );
 
-	if ( WP_Option_Functions::get_option( 'siteurl' ) !== $url ) {
-		WP_Option_Functions::update_option( 'siteurl', $url );
+	if ( \get_option( 'siteurl' ) !== $url ) {
+		\update_option( 'siteurl', $url );
 	}
 }
 
@@ -203,7 +203,7 @@ switch ( $action ) {
 		}
 
 		if ( WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
-			$admin_email = WP_Option_Functions::get_option( 'admin_email' );
+			$admin_email = \get_option( 'admin_email' );
 		} else {
 			wp_safe_redirect( $redirect_to );
 			exit;
@@ -227,7 +227,7 @@ switch ( $action ) {
 			}
 
 			if ( $remind_interval > 0 ) {
-				WP_Option_Functions::update_option( 'admin_email_lifespan', time() + $remind_interval );
+				\update_option( 'admin_email_lifespan', time() + $remind_interval );
 			}
 
 			$redirect_to = \add_query_arg( 'admin_email_remind_later', 1, $redirect_to );
@@ -253,7 +253,7 @@ switch ( $action ) {
 			$admin_email_check_interval = (int) apply_filters( 'admin_email_check_interval', 6 * MONTH_IN_SECONDS );
 
 			if ( $admin_email_check_interval > 0 ) {
-				WP_Option_Functions::update_option( 'admin_email_lifespan', time() + $admin_email_check_interval );
+				\update_option( 'admin_email_lifespan', time() + $admin_email_check_interval );
 			}
 
 			wp_safe_redirect( $redirect_to );
@@ -520,7 +520,7 @@ switch ( $action ) {
 			<a class="wp-login-log-in" href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
 			<?php
 
-			if ( WP_Option_Functions::get_option( 'users_can_register' ) ) {
+			if ( \get_option( 'users_can_register' ) ) {
 				$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_registration_url() ), __( 'Register' ) );
 
 				echo WP_Formatting_Functions::esc_html( $login_link_separator );
@@ -683,7 +683,7 @@ switch ( $action ) {
 			<a class="wp-login-log-in" href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
 			<?php
 
-			if ( WP_Option_Functions::get_option( 'users_can_register' ) ) {
+			if ( \get_option( 'users_can_register' ) ) {
 				$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_registration_url() ), __( 'Register' ) );
 
 				echo WP_Formatting_Functions::esc_html( $login_link_separator );
@@ -712,7 +712,7 @@ switch ( $action ) {
 			exit;
 		}
 
-		if ( ! WP_Option_Functions::get_option( 'users_can_register' ) ) {
+		if ( ! \get_option( 'users_can_register' ) ) {
 			wp_redirect( WP_Link_Template_Functions::site_url( 'wp-login.php?registration=disabled' ) );
 			exit;
 		}
@@ -989,7 +989,7 @@ switch ( $action ) {
 
 			// Check if it is time to add a redirect to the admin email confirmation screen.
 			if ( $user instanceof WP_User && $user->exists() && $user->has_cap( 'manage_options' ) ) {
-				$admin_email_lifespan = (int) WP_Option_Functions::get_option( 'admin_email_lifespan' );
+				$admin_email_lifespan = (int) \get_option( 'admin_email_lifespan' );
 
 				/*
 				 * If `0` (or anything "falsey" as it is cast to int) is returned, the user will not be redirected
@@ -1203,7 +1203,7 @@ switch ( $action ) {
 			<p id="nav">
 				<?php
 
-				if ( WP_Option_Functions::get_option( 'users_can_register' ) ) {
+				if ( \get_option( 'users_can_register' ) ) {
 					$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_registration_url() ), __( 'Register' ) );
 
 					/** This filter is documented in wp-includes/general-template.php */

@@ -151,7 +151,7 @@ class WP_Block_Editor_Functions {
 			);
 		}
 
-		$default_size       = WP_Option_Functions::get_option( 'image_default_size', 'large' );
+		$default_size       = \get_option( 'image_default_size', 'large' );
 		$image_default_size = isset( $image_size_names[ $default_size ] ) ? $default_size : 'large';
 
 		$image_dimensions = array();
@@ -184,7 +184,7 @@ class WP_Block_Editor_Functions {
 			 * Attaching media to a post moves its attachment page URL, and the old URL then returns a 404.
 			 * Only attach on save when attachment pages are disabled, since they then redirect to the file.
 			 */
-			'autoAttachMediaEnabled'           => ! WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ),
+			'autoAttachMediaEnabled'           => ! \get_option( 'wp_attachment_pages_enabled' ),
 			'defaultEditorStyles'              => $default_editor_styles,
 			'blockCategories'                  => WP_Block_Editor_Functions::get_default_block_categories(),
 			'isRTL'                            => \is_rtl(),
@@ -526,19 +526,19 @@ class WP_Block_Editor_Functions {
 		$editor_settings['localAutosaveInterval']            = 15;
 		$editor_settings['disableLayoutStyles']              = WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' );
 		$editor_settings['__experimentalDiscussionSettings'] = array(
-			'commentOrder'         => WP_Option_Functions::get_option( 'comment_order' ),
-			'commentsPerPage'      => WP_Option_Functions::get_option( 'comments_per_page' ),
-			'defaultCommentsPage'  => WP_Option_Functions::get_option( 'default_comments_page' ),
-			'pageComments'         => WP_Option_Functions::get_option( 'page_comments' ),
-			'threadComments'       => WP_Option_Functions::get_option( 'thread_comments' ),
-			'threadCommentsDepth'  => WP_Option_Functions::get_option( 'thread_comments_depth' ),
-			'defaultCommentStatus' => WP_Option_Functions::get_option( 'default_comment_status' ),
+			'commentOrder'         => \get_option( 'comment_order' ),
+			'commentsPerPage'      => \get_option( 'comments_per_page' ),
+			'defaultCommentsPage'  => \get_option( 'default_comments_page' ),
+			'pageComments'         => \get_option( 'page_comments' ),
+			'threadComments'       => \get_option( 'thread_comments' ),
+			'threadCommentsDepth'  => \get_option( 'thread_comments_depth' ),
+			'defaultCommentStatus' => \get_option( 'default_comment_status' ),
 			'avatarURL'            => WP_Link_Template_Functions::get_avatar_url(
 				'',
 				array(
 					'size'          => 96,
 					'force_default' => true,
-					'default'       => WP_Option_Functions::get_option( 'avatar_default' ),
+					'default'       => \get_option( 'avatar_default' ),
 				)
 			),
 		);

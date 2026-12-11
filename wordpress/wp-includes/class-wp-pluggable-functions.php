@@ -416,7 +416,7 @@ class WP_Pluggable_Functions {
 		}
 
 		// Front-end cookie is secure when the auth cookie is secure and the site's home URL uses HTTPS.
-		$secure_logged_in_cookie = $secure && 'https' === parse_url( WP_Option_Functions::get_option( 'home' ), PHP_URL_SCHEME );
+		$secure_logged_in_cookie = $secure && 'https' === parse_url( \get_option( 'home' ), PHP_URL_SCHEME );
 
 		/**
 		 * Filters whether the auth cookie should only be sent over HTTPS.
@@ -888,7 +888,7 @@ class WP_Pluggable_Functions {
 	public static function wp_notify_moderator( $comment_id ) {
 		global $wpdb;
 
-		$maybe_notify = WP_Option_Functions::get_option( 'moderation_notify' );
+		$maybe_notify = \get_option( 'moderation_notify' );
 
 		/**
 		 * Filters whether to send the site moderator email notifications, overriding the site setting.
@@ -908,9 +908,9 @@ class WP_Pluggable_Functions {
 		$post    = \get_post( $comment->comment_post_ID );
 		$user    = get_userdata( $post->post_author );
 		// Send to the administration and to the post author if the author can modify the comment.
-		$emails = array( WP_Option_Functions::get_option( 'admin_email' ) );
+		$emails = array( \get_option( 'admin_email' ) );
 		if ( $user && WP_Capabilities_Functions::user_can( $user->ID, 'edit_comment', $comment_id ) && ! empty( $user->user_email ) ) {
-			if ( 0 !== strcasecmp( $user->user_email, WP_Option_Functions::get_option( 'admin_email' ) ) ) {
+			if ( 0 !== strcasecmp( $user->user_email, \get_option( 'admin_email' ) ) ) {
 				$emails[] = $user->user_email;
 			}
 		}
@@ -926,7 +926,7 @@ class WP_Pluggable_Functions {
 		 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 		 * We want to reverse this for the plain text arena of emails.
 		 */
-		$blogname        = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$blogname        = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 		$comment_content = WP_Formatting_Functions::wp_specialchars_decode( $comment->comment_content );
 
 		/*
@@ -1083,9 +1083,9 @@ class WP_Pluggable_Functions {
 		 * Send a copy of password change notification to the admin,
 		 * but check to see if it's the admin whose password we're changing, and skip this.
 		 */
-		if ( 0 !== strcasecmp( $user->user_email, WP_Option_Functions::get_option( 'admin_email' ) ) ) {
+		if ( 0 !== strcasecmp( $user->user_email, \get_option( 'admin_email' ) ) ) {
 
-			$admin_user = get_user_by( 'email', WP_Option_Functions::get_option( 'admin_email' ) );
+			$admin_user = get_user_by( 'email', \get_option( 'admin_email' ) );
 
 			if ( $admin_user ) {
 				$switched_locale = \switch_to_user_locale( $admin_user->ID );
@@ -1100,10 +1100,10 @@ class WP_Pluggable_Functions {
 			 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 			 * We want to reverse this for the plain text arena of emails.
 			 */
-			$blogname = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+			$blogname = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 
 			$wp_password_change_notification_email = array(
-				'to'      => WP_Option_Functions::get_option( 'admin_email' ),
+				'to'      => \get_option( 'admin_email' ),
 				/* translators: Password change notification email subject. %s: Site title. */
 				'subject' => __( '[%s] Password Changed' ),
 				'message' => $message,
@@ -1158,7 +1158,7 @@ class WP_Pluggable_Functions {
 		 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 		 * We want to reverse this for the plain text arena of emails.
 		 */
-		$blogname = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$blogname = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 
 		/**
 		 * Filters whether the admin is notified of a new user registration.
@@ -1172,7 +1172,7 @@ class WP_Pluggable_Functions {
 
 		if ( 'user' !== $notify && true === $send_notification_to_admin ) {
 
-			$admin_user = get_user_by( 'email', WP_Option_Functions::get_option( 'admin_email' ) );
+			$admin_user = get_user_by( 'email', \get_option( 'admin_email' ) );
 
 			if ( $admin_user ) {
 				$switched_locale = \switch_to_user_locale( $admin_user->ID );
@@ -1188,7 +1188,7 @@ class WP_Pluggable_Functions {
 			$message .= sprintf( __( 'Email: %s' ), $user->user_email ) . "\r\n";
 
 			$wp_new_user_notification_email_admin = array(
-				'to'      => WP_Option_Functions::get_option( 'admin_email' ),
+				'to'      => \get_option( 'admin_email' ),
 				/* translators: New user registration notification email subject. %s: Site title. */
 				'subject' => __( '[%s] New User Registration' ),
 				'message' => $message,
@@ -1764,9 +1764,9 @@ class WP_Pluggable_Functions {
 			'size'          => 96,
 			'height'        => null,
 			'width'         => null,
-			'default'       => WP_Option_Functions::get_option( 'avatar_default', 'mystery' ),
+			'default'       => \get_option( 'avatar_default', 'mystery' ),
 			'force_default' => false,
-			'rating'        => WP_Option_Functions::get_option( 'avatar_rating' ),
+			'rating'        => \get_option( 'avatar_rating' ),
 			'scheme'        => null,
 			'alt'           => '',
 			'class'         => null,
@@ -1823,7 +1823,7 @@ class WP_Pluggable_Functions {
 			return apply_filters( 'get_avatar', $avatar, $id_or_email, $args['size'], $args['default'], $args['alt'], $args );
 		}
 
-		if ( ! $args['force_display'] && ! WP_Option_Functions::get_option( 'show_avatars' ) ) {
+		if ( ! $args['force_display'] && ! \get_option( 'show_avatars' ) ) {
 			return false;
 		}
 
@@ -2600,7 +2600,7 @@ class WP_Pluggable_Functions {
 		 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 		 * We want to reverse this for the plain text arena of emails.
 		 */
-		$blogname        = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$blogname        = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 		$comment_content = WP_Formatting_Functions::wp_specialchars_decode( $comment->comment_content );
 
 		/*
@@ -2631,7 +2631,7 @@ class WP_Pluggable_Functions {
 		}
 
 		$message_headers = "$from\n"
-		. 'Content-Type: text/plain; charset="' . WP_Option_Functions::get_option( 'blog_charset' ) . "\"\n";
+		. 'Content-Type: text/plain; charset="' . \get_option( 'blog_charset' ) . "\"\n";
 
 		if ( isset( $reply_to ) ) {
 			$message_headers .= $reply_to . "\n";

@@ -278,13 +278,13 @@ class WP_Admin_Privacy_Tools_Functions {
 
 		/** This filter is documented in wp-includes/functions.php */
 		$expiration      = apply_filters( 'wp_privacy_export_expiration', 3 * DAY_IN_SECONDS );
-		$expiration_date = WP_Functions_Functions::date_i18n( WP_Option_Functions::get_option( 'date_format' ), time() + $expiration );
+		$expiration_date = WP_Functions_Functions::date_i18n( \get_option( 'date_format' ), time() + $expiration );
 
 		$exports_url      = WP_Functions_Functions::wp_privacy_exports_url();
 		$export_file_name = WP_Post_Functions::get_post_meta( $request_id, '_export_file_name', true );
 		$export_file_url  = $exports_url . $export_file_name;
 
-		$site_name = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$site_name = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 		$site_url  = WP_Link_Template_Functions::home_url();
 
 		/**

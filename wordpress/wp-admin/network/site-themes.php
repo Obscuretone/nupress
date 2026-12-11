@@ -61,7 +61,7 @@ $is_main_site = WP_Functions_Functions::is_main_site( $id );
 
 if ( $action ) {
 	\switch_to_blog( $id );
-	$allowed_themes = WP_Option_Functions::get_option( 'allowedthemes' );
+	$allowed_themes = \get_option( 'allowedthemes' );
 
 	switch ( $action ) {
 		case 'enable':
@@ -143,7 +143,7 @@ if ( $action ) {
 			}
 	}
 
-	WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes, false );
+	\update_option( 'allowedthemes', $allowed_themes, false );
 	\restore_current_blog();
 
 	wp_safe_redirect(

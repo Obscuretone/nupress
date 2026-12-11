@@ -389,7 +389,7 @@ final class WP_Taxonomy {
 			$args['query_var'] = false;
 		}
 
-		if ( false !== $args['rewrite'] && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
+		if ( false !== $args['rewrite'] && ( WP_Load_Functions::is_admin() || \get_option( 'permalink_structure' ) ) ) {
 			$args['rewrite'] = WP_Functions_Functions::wp_parse_args(
 				$args['rewrite'],
 				array(
@@ -502,7 +502,7 @@ final class WP_Taxonomy {
 			$wp->add_query_var( $this->query_var );
 		}
 
-		if ( false !== $this->rewrite && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
+		if ( false !== $this->rewrite && ( WP_Load_Functions::is_admin() || \get_option( 'permalink_structure' ) ) ) {
 			if ( $this->hierarchical && $this->rewrite['hierarchical'] ) {
 				$tag = '(.+?)';
 			} else {

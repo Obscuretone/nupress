@@ -111,7 +111,7 @@ class WP_Admin_Plugin_Install_Functions {
 
 		// Determine the status of plugin dependencies.
 		$installed_plugins                   = WP_Admin_Plugin_Functions::get_plugins();
-		$active_plugins                      = WP_Option_Functions::get_option( 'active_plugins', array() );
+		$active_plugins                      = \get_option( 'active_plugins', array() );
 		$plugin_dependencies_count           = count( $requires_plugins );
 		$installed_plugin_dependencies_count = 0;
 		$active_plugin_dependencies_count    = 0;

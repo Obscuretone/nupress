@@ -216,10 +216,10 @@ if ( $comment->comment_parent ) {
 }
 
 // The parent can only be changed when threaded comments are enabled.
-$comment_threading_enabled = WP_Option_Functions::get_option( 'thread_comments' );
+$comment_threading_enabled = \get_option( 'thread_comments' );
 
 if ( $comment_threading_enabled ) {
-	$max_thread_depth = (int) WP_Option_Functions::get_option( 'thread_comments_depth' );
+	$max_thread_depth = (int) \get_option( 'thread_comments_depth' );
 
 	// Pending comments may be nested under pending parents, but approved comments require publicly visible parents.
 	$parent_statuses = '1' === $comment->comment_approved ? 'approve' : array( 'approve', 'hold' );

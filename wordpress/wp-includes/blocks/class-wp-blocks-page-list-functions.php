@@ -113,7 +113,7 @@ class WP_Blocks_Page_List_Functions {
 		if ( empty( $nested_pages ) ) {
 			return;
 		}
-		$front_page_id = (int) WP_Option_Functions::get_option( 'page_on_front' );
+		$front_page_id = (int) \get_option( 'page_on_front' );
 		$markup        = '';
 
 		// Compute visibility mode flags once

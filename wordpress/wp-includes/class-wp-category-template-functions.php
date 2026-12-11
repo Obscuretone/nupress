@@ -255,8 +255,8 @@ class WP_Category_Template_Functions {
 
 				// Fallback for the 'All' link is the posts page.
 				if ( ! $posts_page ) {
-					if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && WP_Option_Functions::get_option( 'page_for_posts' ) ) {
-						$posts_page = WP_Link_Template_Functions::get_permalink( WP_Option_Functions::get_option( 'page_for_posts' ) );
+					if ( 'page' === \get_option( 'show_on_front' ) && \get_option( 'page_for_posts' ) ) {
+						$posts_page = WP_Link_Template_Functions::get_permalink( \get_option( 'page_for_posts' ) );
 					} else {
 						$posts_page = WP_Link_Template_Functions::home_url( '/' );
 					}

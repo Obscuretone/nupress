@@ -415,7 +415,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	 * @return bool The value of auto_add.
 	 */
 	protected function get_menu_auto_add( $menu_id ) {
-		$nav_menu_option = (array) WP_Option_Functions::get_option( 'nav_menu_options', array( 'auto_add' => array() ) );
+		$nav_menu_option = (array) \get_option( 'nav_menu_options', array( 'auto_add' => array() ) );
 
 		return in_array( $menu_id, $nav_menu_option['auto_add'], true );
 	}
@@ -434,7 +434,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			return true;
 		}
 
-		$nav_menu_option = (array) WP_Option_Functions::get_option( 'nav_menu_options', array( 'auto_add' => array() ) );
+		$nav_menu_option = (array) \get_option( 'nav_menu_options', array( 'auto_add' => array() ) );
 
 		$nav_menu_option['auto_add'] ??= array();
 
@@ -448,7 +448,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			array_splice( $nav_menu_option['auto_add'], $i, 1 );
 		}
 
-		$update = WP_Option_Functions::update_option( 'nav_menu_options', $nav_menu_option );
+		$update = \update_option( 'nav_menu_options', $nav_menu_option );
 
 		/** This action is documented in wp-includes/nav-menu.php */
 		do_action( 'wp_update_nav_menu', $menu_id, array() );

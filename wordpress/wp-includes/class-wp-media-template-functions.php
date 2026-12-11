@@ -548,7 +548,7 @@ class WP_Media_Template_Functions {
 			<div class="actions">
 				<# if ( data.link ) { #>
 					<?php
-						$view_media_text = ( '1' === WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ) ) ? __( 'View attachment page' ) : __( 'View media file' );
+						$view_media_text = ( '1' === \get_option( 'wp_attachment_pages_enabled' ) ) ? __( 'View attachment page' ) : __( 'View media file' );
 						?>
 					<a class="view-attachment" href="{{ data.link }}"><?php echo $view_media_text; ?></a>
 				<# } #>

@@ -439,11 +439,11 @@ class WP_User_Functions {
 			$site_id                        = WP_Load_Functions::get_current_blog_id();
 			$sites                          = array( $site_id => new stdClass() );
 			$sites[ $site_id ]->userblog_id = $site_id;
-			$sites[ $site_id ]->blogname    = WP_Option_Functions::get_option( 'blogname' );
+			$sites[ $site_id ]->blogname    = \get_option( 'blogname' );
 			$sites[ $site_id ]->domain      = '';
 			$sites[ $site_id ]->path        = '';
 			$sites[ $site_id ]->site_id     = 1;
-			$sites[ $site_id ]->siteurl     = WP_Option_Functions::get_option( 'siteurl' );
+			$sites[ $site_id ]->siteurl     = \get_option( 'siteurl' );
 			$sites[ $site_id ]->archived    = 0;
 			$sites[ $site_id ]->spam        = 0;
 			$sites[ $site_id ]->deleted     = 0;
@@ -1186,7 +1186,7 @@ class WP_User_Functions {
 			return $user_id;
 		}
 
-		$blog_name = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$blog_name = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 
 		$switched_locale = false;
 		if ( ! empty( $send_password_change_email ) || ! empty( $send_email_change_email ) ) {
@@ -1243,7 +1243,7 @@ All at ###SITENAME###
 			$pass_change_email = apply_filters( 'password_change_email', $pass_change_email, $user, $userdata );
 
 			$pass_change_email['message'] = str_replace( '###USERNAME###', $user['user_login'], $pass_change_email['message'] );
-			$pass_change_email['message'] = str_replace( '###ADMIN_EMAIL###', WP_Option_Functions::get_option( 'admin_email' ), $pass_change_email['message'] );
+			$pass_change_email['message'] = str_replace( '###ADMIN_EMAIL###', \get_option( 'admin_email' ), $pass_change_email['message'] );
 			$pass_change_email['message'] = str_replace( '###EMAIL###', $user['user_email'], $pass_change_email['message'] );
 			$pass_change_email['message'] = str_replace( '###SITENAME###', $blog_name, $pass_change_email['message'] );
 			$pass_change_email['message'] = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $pass_change_email['message'] );
@@ -1302,7 +1302,7 @@ All at ###SITENAME###
 			$email_change_email = apply_filters( 'email_change_email', $email_change_email, $user, $userdata );
 
 			$email_change_email['message'] = str_replace( '###USERNAME###', $user['user_login'], $email_change_email['message'] );
-			$email_change_email['message'] = str_replace( '###ADMIN_EMAIL###', WP_Option_Functions::get_option( 'admin_email' ), $email_change_email['message'] );
+			$email_change_email['message'] = str_replace( '###ADMIN_EMAIL###', \get_option( 'admin_email' ), $email_change_email['message'] );
 			$email_change_email['message'] = str_replace( '###NEW_EMAIL###', $userdata['user_email'], $email_change_email['message'] );
 			$email_change_email['message'] = str_replace( '###EMAIL###', $user['user_email'], $email_change_email['message'] );
 			$email_change_email['message'] = str_replace( '###SITENAME###', $blog_name, $email_change_email['message'] );
@@ -1577,7 +1577,7 @@ All at ###SITENAME###
 			 * The blogname option is escaped with esc_html on the way into the database
 			 * in sanitize_option. We want to reverse this for the plain text arena of emails.
 			 */
-			$site_name = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+			$site_name = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 		}
 
 		$message = __( 'Someone has requested a password reset for the following account:' ) . "\r\n\r\n";
@@ -1793,7 +1793,7 @@ All at ###SITENAME###
 				sprintf(
 					/* translators: %s: Admin email address. */
 					__( '<strong>Error:</strong> Could not register you&hellip; please contact the <a href="mailto:%s">site admin</a>!' ),
-					WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( 'admin_email' ) )
+					WP_Formatting_Functions::esc_attr( \get_option( 'admin_email' ) )
 				)
 			);
 			return $errors;
@@ -1993,7 +1993,7 @@ All at ###SITENAME###
 			);
 			WP_User_Functions::update_user_meta( $current_user->ID, '_new_email', $new_user_email );
 
-			$sitename = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+			$sitename = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 
 			/* translators: Do not translate USERNAME, ADMIN_URL, EMAIL, SITENAME, SITEURL: those are placeholders. */
 			$email_text = __(
@@ -2154,7 +2154,7 @@ All at ###SITENAME###
 			'user_email'  => $request->email,
 			'description' => $action_description,
 			'manage_url'  => $manage_url,
-			'sitename'    => WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES ),
+			'sitename'    => WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES ),
 			'siteurl'     => WP_Link_Template_Functions::home_url(),
 			'admin_email' => $admin_email,
 		);
@@ -2351,7 +2351,7 @@ All at ###SITENAME###
 			'request'            => $request,
 			'message_recipient'  => $user_email,
 			'privacy_policy_url' => WP_Link_Template_Functions::get_privacy_policy_url(),
-			'sitename'           => WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES ),
+			'sitename'           => WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES ),
 			'siteurl'            => WP_Link_Template_Functions::home_url(),
 		);
 
@@ -2725,7 +2725,7 @@ All at ###SITENAME###
 				),
 				WP_General_Template_Functions::wp_login_url()
 			),
-			'sitename'    => WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES ),
+			'sitename'    => WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES ),
 			'siteurl'     => WP_Link_Template_Functions::home_url(),
 		);
 
@@ -3357,7 +3357,7 @@ All at ###SITENAME###
 			);
 		}
 
-		return (int) WP_Option_Functions::get_network_option( $network_id, 'user_count', -1 );
+		return (int) \get_network_option( $network_id, 'user_count', -1 );
 	}
 
 	/** @see wp_maybe_update_user_counts() */
@@ -3404,7 +3404,7 @@ All at ###SITENAME###
 
 		$count = $wpdb->get_var( $query );
 
-		return WP_Option_Functions::update_network_option( $network_id, 'user_count', $count );
+		return \update_network_option( $network_id, 'user_count', $count );
 	}
 
 	/** @see wp_is_large_user_count() */
@@ -3875,7 +3875,7 @@ All at ###SITENAME###
 		if ( isset( $userdata['role'] ) ) {
 			$user->set_role( $userdata['role'] );
 		} elseif ( ! $update ) {
-			$user->set_role( WP_Option_Functions::get_option( 'default_role' ) );
+			$user->set_role( \get_option( 'default_role' ) );
 		}
 
 		WP_User_Functions::clean_user_cache( $user_id );

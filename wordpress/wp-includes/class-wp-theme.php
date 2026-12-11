@@ -1776,10 +1776,10 @@ final class WP_Theme implements ArrayAccess {
 		$current = WP_Load_Functions::get_current_blog_id() === $blog_id;
 
 		if ( $current ) {
-			$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowedthemes' );
+			$allowed_themes[ $blog_id ] = \get_option( 'allowedthemes' );
 		} else {
 			\switch_to_blog( $blog_id );
-			$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowedthemes' );
+			$allowed_themes[ $blog_id ] = \get_option( 'allowedthemes' );
 			\restore_current_blog();
 		}
 
@@ -1789,10 +1789,10 @@ final class WP_Theme implements ArrayAccess {
 		 */
 		if ( false === $allowed_themes[ $blog_id ] ) {
 			if ( $current ) {
-				$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowed_themes' );
+				$allowed_themes[ $blog_id ] = \get_option( 'allowed_themes' );
 			} else {
 				\switch_to_blog( $blog_id );
-				$allowed_themes[ $blog_id ] = WP_Option_Functions::get_option( 'allowed_themes' );
+				$allowed_themes[ $blog_id ] = \get_option( 'allowed_themes' );
 				\restore_current_blog();
 			}
 
@@ -1811,12 +1811,12 @@ final class WP_Theme implements ArrayAccess {
 			// Set the option so we never have to go through this pain again.
 			if ( WP_Load_Functions::is_admin() && $allowed_themes[ $blog_id ] ) {
 				if ( $current ) {
-					WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
-					WP_Option_Functions::delete_option( 'allowed_themes' );
+					\update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
+					\delete_option( 'allowed_themes' );
 				} else {
 					\switch_to_blog( $blog_id );
-					WP_Option_Functions::update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
-					WP_Option_Functions::delete_option( 'allowed_themes' );
+					\update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
+					\delete_option( 'allowed_themes' );
 					\restore_current_blog();
 				}
 			}

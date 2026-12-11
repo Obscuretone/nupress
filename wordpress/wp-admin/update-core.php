@@ -263,7 +263,7 @@ if ( 'upgrade-core' === $action ) {
 	$current           = WP_Option_Functions::get_site_transient( 'update_core' );
 
 	if ( $current && isset( $current->last_checked ) ) {
-		$last_update_check = $current->last_checked + (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
+		$last_update_check = $current->last_checked + (int) ( (float) \get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
 	}
 
 	echo '<h2 class="wp-current-version">';

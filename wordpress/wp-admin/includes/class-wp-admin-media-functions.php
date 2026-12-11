@@ -1101,7 +1101,7 @@ class WP_Admin_Media_Functions {
 			'url'          => array(
 				'label' => __( 'Link URL' ),
 				'input' => 'html',
-				'html'  => WP_Admin_Media_Functions::image_link_input_fields( $post, WP_Option_Functions::get_option( 'image_default_link_type' ) ),
+				'html'  => WP_Admin_Media_Functions::image_link_input_fields( $post, \get_option( 'image_default_link_type' ) ),
 				'helps' => __( 'Enter a link URL or click above for presets.' ),
 			),
 			'menu_order'   => array(
@@ -1176,10 +1176,10 @@ class WP_Admin_Media_Functions {
 			$form_fields['align'] = array(
 				'label' => __( 'Alignment' ),
 				'input' => 'html',
-				'html'  => WP_Admin_Media_Functions::image_align_input_fields( $post, WP_Option_Functions::get_option( 'image_default_align' ) ),
+				'html'  => WP_Admin_Media_Functions::image_align_input_fields( $post, \get_option( 'image_default_align' ) ),
 			);
 
-			$form_fields['image-size'] = WP_Admin_Media_Functions::image_size_input_fields( $post, WP_Option_Functions::get_option( 'image_default_size', 'medium' ) );
+			$form_fields['image-size'] = WP_Admin_Media_Functions::image_size_input_fields( $post, \get_option( 'image_default_size', 'medium' ) );
 
 		} else {
 			unset( $form_fields['image_alt'] );
@@ -1749,7 +1749,7 @@ class WP_Admin_Media_Functions {
 			$caption = '';
 		}
 
-		$default_align = WP_Option_Functions::get_option( 'image_default_align' );
+		$default_align = \get_option( 'image_default_align' );
 
 		if ( empty( $default_align ) ) {
 			$default_align = 'none';
@@ -2248,13 +2248,13 @@ class WP_Admin_Media_Functions {
 		$plupload_init = apply_filters( 'plupload_init', $plupload_init );
 
 		// Verify size is an int. If not return default value.
-		$large_size_h = WP_Load_Functions::absint( WP_Option_Functions::get_option( 'large_size_h' ) );
+		$large_size_h = WP_Load_Functions::absint( \get_option( 'large_size_h' ) );
 
 		if ( ! $large_size_h ) {
 			$large_size_h = 1024;
 		}
 
-		$large_size_w = WP_Load_Functions::absint( WP_Option_Functions::get_option( 'large_size_w' ) );
+		$large_size_w = WP_Load_Functions::absint( \get_option( 'large_size_w' ) );
 
 		if ( ! $large_size_w ) {
 			$large_size_w = 1024;
@@ -2979,7 +2979,7 @@ class WP_Admin_Media_Functions {
 	<input name="image_resize" type="checkbox" id="image_resize" value="true"<?php echo $checked; ?> />
 	<?php
 		/* translators: 1: Link start tag, 2: Link end tag, 3: Width, 4: Height. */
-		printf( __( 'Scale images to match the large size selected in %1$simage options%2$s (%3$d &times; %4$d).' ), $a, $end, (int) WP_Option_Functions::get_option( 'large_size_w', '1024' ), (int) WP_Option_Functions::get_option( 'large_size_h', '1024' ) );
+		printf( __( 'Scale images to match the large size selected in %1$simage options%2$s (%3$d &times; %4$d).' ), $a, $end, (int) \get_option( 'large_size_w', '1024' ), (int) \get_option( 'large_size_h', '1024' ) );
 
 		?>
 	</label></p>

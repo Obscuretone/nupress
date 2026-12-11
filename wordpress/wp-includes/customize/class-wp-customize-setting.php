@@ -837,7 +837,7 @@ class WP_Customize_Setting {
 	protected function get_root_value( $default_value = null ) {
 		$id_base = $this->id_data['base'];
 		if ( 'option' === $this->type ) {
-			return WP_Option_Functions::get_option( $id_base, $default_value );
+			return \get_option( $id_base, $default_value );
 		} elseif ( 'theme_mod' === $this->type ) {
 			return WP_Theme_Functions::get_theme_mod( $id_base, $default_value );
 		} else {
@@ -865,7 +865,7 @@ class WP_Customize_Setting {
 			if ( isset( self::$aggregated_multidimensionals[ $this->type ][ $this->id_data['base'] ]['autoload'] ) ) {
 				$autoload = self::$aggregated_multidimensionals[ $this->type ][ $this->id_data['base'] ]['autoload'];
 			}
-			return WP_Option_Functions::update_option( $id_base, $value, $autoload );
+			return \update_option( $id_base, $value, $autoload );
 		} elseif ( 'theme_mod' === $this->type ) {
 			WP_Theme_Functions::set_theme_mod( $id_base, $value );
 			return true;

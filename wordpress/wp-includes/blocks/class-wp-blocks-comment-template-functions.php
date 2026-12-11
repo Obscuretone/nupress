@@ -9,8 +9,8 @@ class WP_Blocks_Comment_Template_Functions {
 	/** @see block_core_comment_template_render_comments() */
 	public static function block_core_comment_template_render_comments( $comments, $block ) {
 		global $comment_depth;
-		$thread_comments       = WP_Option_Functions::get_option( 'thread_comments' );
-		$thread_comments_depth = WP_Option_Functions::get_option( 'thread_comments_depth' );
+		$thread_comments       = \get_option( 'thread_comments' );
+		$thread_comments_depth = \get_option( 'thread_comments_depth' );
 
 		if ( empty( $comment_depth ) ) {
 			$comment_depth = 1;
@@ -101,7 +101,7 @@ class WP_Blocks_Comment_Template_Functions {
 			return '';
 		}
 
-		$comment_order = WP_Option_Functions::get_option( 'comment_order' );
+		$comment_order = \get_option( 'comment_order' );
 
 		if ( 'desc' === $comment_order ) {
 			$comments = array_reverse( $comments );

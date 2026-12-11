@@ -966,7 +966,7 @@ class WP_Rewrite {
 		$front = preg_replace( '|^/+|', '', $front );
 
 		// Read the front page ID.
-		$page_on_front = WP_Option_Functions::get_option( 'page_on_front' );
+		$page_on_front = \get_option( 'page_on_front' );
 
 		// The main workhorse loop.
 		$post_rewrite = array();
@@ -1663,7 +1663,7 @@ class WP_Rewrite {
 	 * @return string[] Array of rewrite rules keyed by their regex pattern.
 	 */
 	public function wp_rewrite_rules() {
-		$this->rules = WP_Option_Functions::get_option( 'rewrite_rules' );
+		$this->rules = \get_option( 'rewrite_rules' );
 		if ( empty( $this->rules ) ) {
 			$this->refresh_rewrite_rules();
 		}
@@ -1691,7 +1691,7 @@ class WP_Rewrite {
 			 */
 			WP_Plugin_Functions::add_action( 'wp_loaded', array( $this, 'flush_rules' ) );
 		} else {
-			WP_Option_Functions::update_option( 'rewrite_rules', $this->rules );
+			\update_option( 'rewrite_rules', $this->rules );
 		}
 	}
 
@@ -2092,7 +2092,7 @@ class WP_Rewrite {
 		$this->extra_rules         = array();
 		$this->non_wp_rules        = array();
 		$this->endpoints           = array();
-		$this->permalink_structure = WP_Option_Functions::get_option( 'permalink_structure' );
+		$this->permalink_structure = \get_option( 'permalink_structure' );
 		$this->front               = substr( $this->permalink_structure, 0, strpos( $this->permalink_structure, '%' ) );
 		$this->root                = '';
 
@@ -2100,7 +2100,7 @@ class WP_Rewrite {
 			$this->root = $this->index . '/';
 		}
 
-		$random_base       = WP_Option_Functions::get_option( 'wp_random_base' );
+		$random_base       = \get_option( 'wp_random_base' );
 		$this->random_base = is_string( $random_base ) ? $random_base : '';
 
 		unset( $this->author_structure );
@@ -2137,7 +2137,7 @@ class WP_Rewrite {
 	public function set_permalink_structure( $permalink_structure ) {
 		if ( $this->permalink_structure !== $permalink_structure ) {
 			$old_permalink_structure = $this->permalink_structure;
-			WP_Option_Functions::update_option( 'permalink_structure', $permalink_structure );
+			\update_option( 'permalink_structure', $permalink_structure );
 
 			$this->init();
 
@@ -2165,8 +2165,8 @@ class WP_Rewrite {
 	 * @param string $category_base Category permalink structure base.
 	 */
 	public function set_category_base( $category_base ) {
-		if ( WP_Option_Functions::get_option( 'category_base' ) !== $category_base ) {
-			WP_Option_Functions::update_option( 'category_base', $category_base );
+		if ( \get_option( 'category_base' ) !== $category_base ) {
+			\update_option( 'category_base', $category_base );
 			$this->init();
 		}
 	}
@@ -2183,8 +2183,8 @@ class WP_Rewrite {
 	 * @param string $tag_base Tag permalink structure base.
 	 */
 	public function set_tag_base( $tag_base ) {
-		if ( WP_Option_Functions::get_option( 'tag_base' ) !== $tag_base ) {
-			WP_Option_Functions::update_option( 'tag_base', $tag_base );
+		if ( \get_option( 'tag_base' ) !== $tag_base ) {
+			\update_option( 'tag_base', $tag_base );
 			$this->init();
 		}
 	}
@@ -2201,8 +2201,8 @@ class WP_Rewrite {
 	 * @param string $random_base Random content permalink base.
 	 */
 	public function set_random_base( string $random_base ): void {
-		if ( WP_Option_Functions::get_option( 'wp_random_base' ) !== $random_base ) {
-			WP_Option_Functions::update_option( 'wp_random_base', $random_base );
+		if ( \get_option( 'wp_random_base' ) !== $random_base ) {
+			\update_option( 'wp_random_base', $random_base );
 			$this->init();
 		}
 	}

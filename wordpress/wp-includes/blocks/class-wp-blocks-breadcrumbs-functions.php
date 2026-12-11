@@ -15,13 +15,13 @@ class WP_Blocks_Breadcrumbs_Functions {
 		}
 
 		$is_home          = \is_home();
-		$page_for_posts   = WP_Option_Functions::get_option( 'page_for_posts' );
+		$page_for_posts   = \get_option( 'page_for_posts' );
 		$breadcrumb_items = array();
 
 		if ( $attributes['showHomeItem'] ) {
 			// We make `home` a link if not on front page, or if front page
 			// is set to a custom page and is paged.
-			if ( ! $is_front_page || ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) \get_query_var( 'page' ) > 1 ) ) {
+			if ( ! $is_front_page || ( 'page' === \get_option( 'show_on_front' ) && (int) \get_query_var( 'page' ) > 1 ) ) {
 				$breadcrumb_items[] = array(
 					'label' => __( 'Home' ),
 					'url'   => WP_Link_Template_Functions::home_url( '/' ),

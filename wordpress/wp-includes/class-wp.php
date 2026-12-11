@@ -459,12 +459,12 @@ class WP {
 					$headers = array_merge( $headers, WP_Functions_Functions::wp_get_nocache_headers() );
 				}
 
-				$headers['Content-Type'] = WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' );
+				$headers['Content-Type'] = \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' );
 			} elseif ( in_array( $status, array( 403, 500, 502, 503 ), true ) ) {
 				$exit_required = true;
 			}
 		} elseif ( empty( $this->query_vars['feed'] ) ) {
-			$headers['Content-Type'] = WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' );
+			$headers['Content-Type'] = \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' );
 		} else {
 			// Set the correct content type for feeds.
 			$type = $this->query_vars['feed'];
@@ -472,7 +472,7 @@ class WP {
 				$type = WP_Feed_Functions::get_default_feed();
 			}
 
-			$headers['Content-Type'] = WP_Feed_Functions::feed_content_type( $type ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' );
+			$headers['Content-Type'] = WP_Feed_Functions::feed_content_type( $type ) . '; charset=' . \get_option( 'blog_charset' );
 
 			// We're showing a feed, so WP is indeed the only thing that last changed.
 			if ( ! empty( $this->query_vars['withcomments'] )

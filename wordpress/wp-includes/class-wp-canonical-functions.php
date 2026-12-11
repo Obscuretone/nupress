@@ -241,14 +241,14 @@ class WP_Canonical_Functions {
 					$redirect['query'] = WP_Functions_Functions::remove_query_arg( 'page_id', $redirect['query'] );
 				}
 			} elseif ( \is_page() && ! \is_feed() && ! $redirect_url
-				&& 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && \get_queried_object_id() === (int) WP_Option_Functions::get_option( 'page_on_front' )
+				&& 'page' === \get_option( 'show_on_front' ) && \get_queried_object_id() === (int) \get_option( 'page_on_front' )
 			) {
 				$redirect_url = WP_Link_Template_Functions::home_url( '/' );
 			} elseif ( \is_home() && ! empty( $_GET['page_id'] ) && ! $redirect_url
-				&& 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && \get_query_var( 'page_id' ) === (int) WP_Option_Functions::get_option( 'page_for_posts' )
+				&& 'page' === \get_option( 'show_on_front' ) && \get_query_var( 'page_id' ) === (int) \get_option( 'page_for_posts' )
 			) {
-				$redirect_url = WP_Link_Template_Functions::get_permalink( WP_Option_Functions::get_option( 'page_for_posts' ) );
-				$redirect_obj = \get_post( WP_Option_Functions::get_option( 'page_for_posts' ) );
+				$redirect_url = WP_Link_Template_Functions::get_permalink( \get_option( 'page_for_posts' ) );
+				$redirect_obj = \get_post( \get_option( 'page_for_posts' ) );
 
 				if ( $redirect_url ) {
 					$redirect['query'] = WP_Functions_Functions::remove_query_arg( 'page_id', $redirect['query'] );
@@ -482,9 +482,9 @@ class WP_Canonical_Functions {
 					}
 				}
 
-				$default_comments_page = WP_Option_Functions::get_option( 'default_comments_page' );
+				$default_comments_page = \get_option( 'default_comments_page' );
 
-				if ( WP_Option_Functions::get_option( 'page_comments' )
+				if ( \get_option( 'page_comments' )
 					&& ( 'newest' === $default_comments_page && $cpage > 0
 						|| 'newest' !== $default_comments_page && $cpage > 1 )
 				) {
@@ -527,7 +527,7 @@ class WP_Canonical_Functions {
 
 		$is_attachment_redirect = false;
 
-		if ( \is_attachment() && ! WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ) ) {
+		if ( \is_attachment() && ! \get_option( 'wp_attachment_pages_enabled' ) ) {
 			$attachment_id        = \get_query_var( 'attachment_id' );
 			$attachment_post      = \get_post( $attachment_id );
 			$attachment_parent_id = $attachment_post ? $attachment_post->post_parent : 0;

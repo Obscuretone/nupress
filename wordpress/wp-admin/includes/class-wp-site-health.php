@@ -1897,8 +1897,8 @@ class WP_Site_Health {
 	 * @return array The test results.
 	 */
 	public function get_test_insecure_registration() {
-		$users_can_register = WP_Option_Functions::get_option( 'users_can_register' );
-		$default_role       = WP_Option_Functions::get_option( 'default_role' );
+		$users_can_register = \get_option( 'users_can_register' );
+		$default_role       = \get_option( 'default_role' );
 
 		$result = array(
 			'label'       => __( 'New users are not given a privileged role' ),
@@ -2653,7 +2653,7 @@ class WP_Site_Health {
 	 * @return int Autoloaded data in bytes.
 	 */
 	public function get_autoloaded_options_size() {
-		$alloptions = WP_Option_Functions::wp_load_alloptions();
+		$alloptions = \wp_load_alloptions();
 
 		$total_length = 0;
 
@@ -2676,7 +2676,7 @@ class WP_Site_Health {
 	 */
 	public function get_test_autoloaded_options() {
 		$autoloaded_options_size  = $this->get_autoloaded_options_size();
-		$autoloaded_options_count = count( WP_Option_Functions::wp_load_alloptions() );
+		$autoloaded_options_count = count( \wp_load_alloptions() );
 
 		$base_description = __( 'Autoloaded options are configuration settings for plugins and themes that are automatically loaded with every page load in WordPress. Having too many autoloaded options can slow down your site.' );
 
@@ -2776,7 +2776,7 @@ class WP_Site_Health {
 		);
 
 		// If indexing is discouraged, flip to “recommended”:
-		if ( ! WP_Option_Functions::get_option( 'blog_public' ) ) {
+		if ( ! \get_option( 'blog_public' ) ) {
 			$result['status']         = 'recommended';
 			$result['label']          = __( 'Search engines are discouraged from indexing this site.' );
 			$result['badge']['color'] = 'blue';
@@ -3793,7 +3793,7 @@ class WP_Site_Health {
 			)
 		);
 
-		$alloptions = WP_Option_Functions::wp_load_alloptions();
+		$alloptions = \wp_load_alloptions();
 
 		if ( $thresholds['alloptions_count'] < count( $alloptions ) ) {
 			return true;

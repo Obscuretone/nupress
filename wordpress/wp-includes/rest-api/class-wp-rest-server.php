@@ -369,7 +369,7 @@ class WP_REST_Server {
 		}
 
 		$content_type = ( $jsonp_callback && $jsonp_enabled ) ? 'application/javascript' : 'application/json';
-		$this->send_header( 'Content-Type', $content_type . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+		$this->send_header( 'Content-Type', $content_type . '; charset=' . \get_option( 'blog_charset' ) );
 		$this->send_header( 'X-Robots-Tag', 'noindex' );
 
 		$api_root = WP_REST_Api_Functions::get_rest_url();
@@ -1565,15 +1565,15 @@ class WP_REST_Server {
 	public function get_index( $request ) {
 		// General site data.
 		$available = array(
-			'name'            => WP_Option_Functions::get_option( 'blogname' ),
-			'description'     => WP_Option_Functions::get_option( 'blogdescription' ),
-			'url'             => WP_Option_Functions::get_option( 'siteurl' ),
+			'name'            => \get_option( 'blogname' ),
+			'description'     => \get_option( 'blogdescription' ),
+			'url'             => \get_option( 'siteurl' ),
 			'home'            => WP_Link_Template_Functions::home_url(),
-			'gmt_offset'      => WP_Option_Functions::get_option( 'gmt_offset' ),
-			'timezone_string' => WP_Option_Functions::get_option( 'timezone_string' ),
-			'page_for_posts'  => (int) WP_Option_Functions::get_option( 'page_for_posts' ),
-			'page_on_front'   => (int) WP_Option_Functions::get_option( 'page_on_front' ),
-			'show_on_front'   => WP_Option_Functions::get_option( 'show_on_front' ),
+			'gmt_offset'      => \get_option( 'gmt_offset' ),
+			'timezone_string' => \get_option( 'timezone_string' ),
+			'page_for_posts'  => (int) \get_option( 'page_for_posts' ),
+			'page_on_front'   => (int) \get_option( 'page_on_front' ),
+			'show_on_front'   => \get_option( 'show_on_front' ),
 			'namespaces'      => array_keys( $this->namespaces ),
 			'authentication'  => array(),
 			'routes'          => $this->get_data_for_routes( $this->get_routes(), $request['context'] ),
@@ -1682,7 +1682,7 @@ class WP_REST_Server {
 	 * @param WP_REST_Response $response REST API response.
 	 */
 	protected function add_site_icon_to_index( WP_REST_Response $response ) {
-		$site_icon_id = WP_Option_Functions::get_option( 'site_icon', 0 );
+		$site_icon_id = \get_option( 'site_icon', 0 );
 
 		$this->add_image_to_index( $response, $site_icon_id, 'site_icon' );
 

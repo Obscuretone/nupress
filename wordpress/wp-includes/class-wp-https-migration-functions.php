@@ -9,7 +9,7 @@ class WP_HTTPS_Migration_Functions {
 	/** @see wp_should_replace_insecure_home_url() */
 	public static function wp_should_replace_insecure_home_url() {
 		$should_replace_insecure_home_url = WP_HTTPS_Detection_Functions::wp_is_using_https()
-			&& WP_Option_Functions::get_option( 'https_migration_required' )
+			&& \get_option( 'https_migration_required' )
 			// For automatic replacement, both 'home' and 'siteurl' need to not only use HTTPS, they also need to be using
 			// the same domain.
 			&& WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST ) === WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::site_url(), PHP_URL_HOST );
@@ -56,24 +56,24 @@ class WP_HTTPS_Migration_Functions {
 	/** @see wp_update_urls_to_https() */
 	public static function wp_update_urls_to_https() {
 		// Get current URL options.
-		$orig_home    = WP_Option_Functions::get_option( 'home' );
-		$orig_siteurl = WP_Option_Functions::get_option( 'siteurl' );
+		$orig_home    = \get_option( 'home' );
+		$orig_siteurl = \get_option( 'siteurl' );
 
 		// Get current URL options, replacing HTTP with HTTPS.
 		$home    = str_replace( 'http://', 'https://', $orig_home );
 		$siteurl = str_replace( 'http://', 'https://', $orig_siteurl );
 
 		// Update the options.
-		WP_Option_Functions::update_option( 'home', $home );
-		WP_Option_Functions::update_option( 'siteurl', $siteurl );
+		\update_option( 'home', $home );
+		\update_option( 'siteurl', $siteurl );
 
 		if ( ! WP_HTTPS_Detection_Functions::wp_is_using_https() ) {
 			/*
 			 * If this did not result in the site recognizing HTTPS as being used,
 			 * revert the change and return false.
 			 */
-			WP_Option_Functions::update_option( 'home', $orig_home );
-			WP_Option_Functions::update_option( 'siteurl', $orig_siteurl );
+			\update_option( 'home', $orig_home );
+			\update_option( 'siteurl', $orig_siteurl );
 			return false;
 		}
 
@@ -90,14 +90,14 @@ class WP_HTTPS_Migration_Functions {
 
 		// Delete/reset the option if the new URL is not the HTTPS version of the old URL.
 		if ( WP_Formatting_Functions::untrailingslashit( (string) $old_url ) !== str_replace( 'https://', 'http://', WP_Formatting_Functions::untrailingslashit( (string) $new_url ) ) ) {
-			WP_Option_Functions::delete_option( 'https_migration_required' );
+			\delete_option( 'https_migration_required' );
 			return;
 		}
 
 		// If this is a fresh site, there is no content to migrate, so do not require migration.
-		$https_migration_required = WP_Option_Functions::get_option( 'fresh_site' ) ? false : true;
+		$https_migration_required = \get_option( 'fresh_site' ) ? false : true;
 
-		WP_Option_Functions::update_option( 'https_migration_required', $https_migration_required );
+		\update_option( 'https_migration_required', $https_migration_required );
 	}
 
 	/** Registers the public functions declared by https-migration.php. */

@@ -200,10 +200,10 @@ class WP_MS_Blogs_Functions {
 			$switched_blog = true;
 		}
 
-		$details->blogname   = WP_Option_Functions::get_option( 'blogname' );
-		$details->siteurl    = WP_Option_Functions::get_option( 'siteurl' );
-		$details->post_count = WP_Option_Functions::get_option( 'post_count' );
-		$details->home       = WP_Option_Functions::get_option( 'home' );
+		$details->blogname   = \get_option( 'blogname' );
+		$details->siteurl    = \get_option( 'siteurl' );
+		$details->post_count = \get_option( 'post_count' );
+		$details->home       = \get_option( 'home' );
 
 		if ( $switched_blog ) {
 			WP_MS_Blogs_Functions::restore_current_blog( $wpdb, $wp_dependency__wp_switched_stack, $wp_dependency_switched, $wp_dependency_blog_id, $wp_dependency_table_prefix );
@@ -276,11 +276,11 @@ class WP_MS_Blogs_Functions {
 		}
 
 		if ( WP_Load_Functions::get_current_blog_id() === $id ) {
-			return WP_Option_Functions::get_option( $option, $default_value );
+			return \get_option( $option, $default_value );
 		}
 
 		\switch_to_blog( $id );
-		$value = WP_Option_Functions::get_option( $option, $default_value );
+		$value = \get_option( $option, $default_value );
 		\restore_current_blog();
 
 		/**
@@ -305,11 +305,11 @@ class WP_MS_Blogs_Functions {
 		}
 
 		if ( WP_Load_Functions::get_current_blog_id() === $id ) {
-			return WP_Option_Functions::add_option( $option, $value );
+			return \add_option( $option, $value );
 		}
 
 		\switch_to_blog( $id );
-		$return = WP_Option_Functions::add_option( $option, $value );
+		$return = \add_option( $option, $value );
 		\restore_current_blog();
 
 		return $return;
@@ -324,11 +324,11 @@ class WP_MS_Blogs_Functions {
 		}
 
 		if ( WP_Load_Functions::get_current_blog_id() === $id ) {
-			return WP_Option_Functions::delete_option( $option );
+			return \delete_option( $option );
 		}
 
 		\switch_to_blog( $id );
-		$return = WP_Option_Functions::delete_option( $option );
+		$return = \delete_option( $option );
 		\restore_current_blog();
 
 		return $return;
@@ -628,11 +628,11 @@ class WP_MS_Blogs_Functions {
 		}
 
 		if ( WP_Load_Functions::get_current_blog_id() === $id ) {
-			return WP_Option_Functions::update_option( $option, $value );
+			return \update_option( $option, $value );
 		}
 
 		\switch_to_blog( $id );
-		$return = WP_Option_Functions::update_option( $option, $value );
+		$return = \update_option( $option, $value );
 		\restore_current_blog();
 
 		return $return;

@@ -35,7 +35,7 @@ class WP_Functions_Functions {
 	public static function current_time( $type, $gmt = false ) {
 		// Don't use non-GMT timestamp, unless you know the difference and really need to.
 		if ( 'timestamp' === $type || 'U' === $type ) {
-			return $gmt ? time() : time() + (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
+			return $gmt ? time() : time() + (int) ( (float) \get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
 		}
 
 		if ( 'mysql' === $type ) {
@@ -55,13 +55,13 @@ class WP_Functions_Functions {
 
 	/** @see wp_timezone_string() */
 	public static function wp_timezone_string() {
-		$timezone_string = WP_Option_Functions::get_option( 'timezone_string' );
+		$timezone_string = \get_option( 'timezone_string' );
 
 		if ( $timezone_string ) {
 			return $timezone_string;
 		}
 
-		$offset  = (float) WP_Option_Functions::get_option( 'gmt_offset' );
+		$offset  = (float) \get_option( 'gmt_offset' );
 		$hours   = (int) $offset;
 		$minutes = ( $offset - $hours );
 
@@ -427,7 +427,7 @@ class WP_Functions_Functions {
 		$weekday = (int) gmdate( 'w', $day );
 
 		if ( ! is_numeric( $start_of_week ) ) {
-			$start_of_week = (int) WP_Option_Functions::get_option( 'start_of_week' );
+			$start_of_week = (int) \get_option( 'start_of_week' );
 		}
 
 		if ( $weekday < $start_of_week ) {
@@ -1099,7 +1099,7 @@ class WP_Functions_Functions {
 		do_action( 'do_robotstxt' );
 
 		$output = "User-agent: *\n";
-		$public = (bool) WP_Option_Functions::get_option( 'blog_public' );
+		$public = (bool) \get_option( 'blog_public' );
 
 		$output .= 'Disallow: ' . WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::admin_url(), PHP_URL_PATH ) . "\n";
 		$output .= 'Allow: ' . WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::admin_url( 'admin-ajax.php' ), PHP_URL_PATH ) . "\n";
@@ -1141,7 +1141,7 @@ class WP_Functions_Functions {
 		$suppress = $wpdb->suppress_errors();
 
 		if ( ! WP_Load_Functions::wp_installing() ) {
-			$alloptions = WP_Option_Functions::wp_load_alloptions();
+			$alloptions = \wp_load_alloptions();
 		}
 
 		// If siteurl is not set to autoload, check it specifically.
@@ -1570,8 +1570,8 @@ class WP_Functions_Functions {
 
 	/** @see _wp_upload_dir() */
 	public static function _wp_upload_dir( $time = null ) {
-		$siteurl     = WP_Option_Functions::get_option( 'siteurl' );
-		$upload_path = trim( WP_Option_Functions::get_option( 'upload_path' ) );
+		$siteurl     = \get_option( 'siteurl' );
+		$upload_path = trim( \get_option( 'upload_path' ) );
 
 		if ( empty( $upload_path ) || 'wp-content/uploads' === $upload_path ) {
 			$dir = WP_CONTENT_DIR . '/uploads';
@@ -1582,7 +1582,7 @@ class WP_Functions_Functions {
 			$dir = $upload_path;
 		}
 
-		$url = WP_Option_Functions::get_option( 'upload_url_path' );
+		$url = \get_option( 'upload_url_path' );
 		if ( ! $url ) {
 			if ( empty( $upload_path ) || ( 'wp-content/uploads' === $upload_path ) || ( $upload_path === $dir ) ) {
 				$url = WP_CONTENT_URL . '/uploads';
@@ -1650,7 +1650,7 @@ class WP_Functions_Functions {
 		$baseurl = $url;
 
 		$subdir = '';
-		if ( WP_Option_Functions::get_option( 'uploads_use_yearmonth_folders' ) ) {
+		if ( \get_option( 'uploads_use_yearmonth_folders' ) ) {
 			// Generate the yearly and monthly directories.
 			if ( ! $time ) {
 				$time = WP_Functions_Functions::current_time( 'mysql' );
@@ -3142,7 +3142,7 @@ EOD;
 		}
 
 		if ( ! headers_sent() ) {
-			header( 'Content-Type: application/json; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+			header( 'Content-Type: application/json; charset=' . \get_option( 'blog_charset' ) );
 			if ( null !== $status_code ) {
 				WP_Functions_Functions::status_header( $status_code );
 			}
@@ -3264,7 +3264,7 @@ EOD;
 
 	/** @see _delete_option_fresh_site() */
 	public static function _delete_option_fresh_site() {
-		WP_Option_Functions::update_option( 'fresh_site', '0', false );
+		\update_option( 'fresh_site', '0', false );
 	}
 
 	/** @see _mce_set_direction() */
@@ -3293,7 +3293,7 @@ EOD;
 	/** @see smilies_init() */
 	public static function smilies_init( &$wpsmiliestrans, &$wp_smiliessearch ) {
 		// Don't bother setting up smilies if they are disabled.
-		if ( ! WP_Option_Functions::get_option( 'use_smilies' ) ) {
+		if ( ! \get_option( 'use_smilies' ) ) {
 			return;
 		}
 
@@ -4459,11 +4459,11 @@ EOD;
 
 		$network_id = WP_Functions_Functions::get_main_network_id();
 
-		$supported = WP_Option_Functions::get_network_option( $network_id, 'site_meta_supported', false );
+		$supported = \get_network_option( $network_id, 'site_meta_supported', false );
 		if ( false === $supported ) {
 			$supported = $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->blogmeta}'" ) ? 1 : 0;
 
-			WP_Option_Functions::update_network_option( $network_id, 'site_meta_supported', $supported );
+			\update_network_option( $network_id, 'site_meta_supported', $supported );
 		}
 
 		return (bool) $supported;
@@ -4471,7 +4471,7 @@ EOD;
 
 	/** @see wp_timezone_override_offset() */
 	public static function wp_timezone_override_offset() {
-		$timezone_string = WP_Option_Functions::get_option( 'timezone_string' );
+		$timezone_string = \get_option( 'timezone_string' );
 		if ( ! $timezone_string ) {
 			return false;
 		}
@@ -4848,7 +4848,7 @@ EOD;
 
 	/** @see _wp_mysql_week() */
 	public static function _wp_mysql_week( $column ) {
-		$start_of_week = (int) WP_Option_Functions::get_option( 'start_of_week' );
+		$start_of_week = (int) \get_option( 'start_of_week' );
 		switch ( $start_of_week ) {
 			case 1:
 				return "WEEK( $column, 1 )";
@@ -5097,7 +5097,7 @@ EOD;
 
 	/** @see is_utf8_charset() */
 	public static function is_utf8_charset( $blog_charset = null ) {
-		return _is_utf8_charset( $blog_charset ?? WP_Option_Functions::get_option( 'blog_charset' ) );
+		return _is_utf8_charset( $blog_charset ?? \get_option( 'blog_charset' ) );
 	}
 
 	/** @see _canonical_charset() */
@@ -5513,7 +5513,7 @@ All at ###SITENAME###
 		);
 
 		// Get site name.
-		$site_name = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$site_name = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 
 		/**
 		 * Filters the contents of the email notification sent when the site admin email address is changed.
@@ -6285,7 +6285,7 @@ All at ###SITENAME###
 		);
 
 		// Get site name.
-		$site_name = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$site_name = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 
 		/**
 		 * Filters the contents of the email notification sent to a user when a new application password is created.
@@ -6324,7 +6324,7 @@ All at ###SITENAME###
 
 		$email['message'] = str_replace( '###USERNAME###', $user->display_name, $email['message'] );
 		$email['message'] = str_replace( '###APPLICATION_PASSWORD_NAME###', $new_item['name'], $email['message'] );
-		$email['message'] = str_replace( '###ADMIN_EMAIL###', WP_Option_Functions::get_option( 'admin_email' ), $email['message'] );
+		$email['message'] = str_replace( '###ADMIN_EMAIL###', \get_option( 'admin_email' ), $email['message'] );
 		$email['message'] = str_replace( '###EMAIL###', $user->user_email, $email['message'] );
 		$email['message'] = str_replace( '###SITENAME###', $site_name, $email['message'] );
 		$email['message'] = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $email['message'] );

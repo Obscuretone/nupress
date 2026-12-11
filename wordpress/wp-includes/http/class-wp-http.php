@@ -904,7 +904,7 @@ class WP_Http {
 			return true;
 		}
 
-		$home = parse_url( WP_Option_Functions::get_option( 'siteurl' ) );
+		$home = parse_url( \get_option( 'siteurl' ) );
 
 		// Don't block requests back to ourselves by default.
 		if ( 'localhost' === $check['host'] || ( isset( $home['host'] ) && $home['host'] === $check['host'] ) ) {

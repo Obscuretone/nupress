@@ -659,7 +659,7 @@ final class WP_Post_Type {
 			}
 		}
 
-		if ( false !== $args['rewrite'] && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
+		if ( false !== $args['rewrite'] && ( WP_Load_Functions::is_admin() || \get_option( 'permalink_structure' ) ) ) {
 			if ( ! is_array( $args['rewrite'] ) ) {
 				$args['rewrite'] = array();
 			}
@@ -733,7 +733,7 @@ final class WP_Post_Type {
 			$wp->add_query_var( $this->query_var );
 		}
 
-		if ( false !== $this->rewrite && ( WP_Load_Functions::is_admin() || WP_Option_Functions::get_option( 'permalink_structure' ) ) ) {
+		if ( false !== $this->rewrite && ( WP_Load_Functions::is_admin() || \get_option( 'permalink_structure' ) ) ) {
 			if ( $this->hierarchical ) {
 				\add_rewrite_tag( "%$this->name%", '(.+?)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&pagename=" );
 			} else {

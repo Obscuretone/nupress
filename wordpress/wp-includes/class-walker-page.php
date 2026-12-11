@@ -139,7 +139,7 @@ class Walker_Page extends Walker {
 			} elseif ( $_current_page && $page->ID === $_current_page->post_parent ) {
 				$css_class[] = 'current_page_parent';
 			}
-		} elseif ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $page->ID ) {
+		} elseif ( (int) \get_option( 'page_for_posts' ) === $page->ID ) {
 			$css_class[] = 'current_page_parent';
 		}
 

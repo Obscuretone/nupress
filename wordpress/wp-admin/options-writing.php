@@ -72,9 +72,9 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <th scope="row"><?php echo $formatting_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $formatting_title; ?></span></legend>
 <label for="use_smilies">
-<input name="use_smilies" type="checkbox" id="use_smilies" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'use_smilies' ) ); ?> />
+<input name="use_smilies" type="checkbox" id="use_smilies" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'use_smilies' ) ); ?> />
 	<?php _e( 'Convert emoticons like <code>:-)</code> and <code>:-P</code> to graphics on display' ); ?></label><br />
-<label for="use_balanceTags"><input name="use_balanceTags" type="checkbox" id="use_balanceTags" value="1" <?php WP_General_Template_Functions::checked( '1', WP_Option_Functions::get_option( 'use_balanceTags' ) ); ?> /> <?php _e( 'WordPress should correct invalidly nested XHTML automatically' ); ?></label>
+<label for="use_balanceTags"><input name="use_balanceTags" type="checkbox" id="use_balanceTags" value="1" <?php WP_General_Template_Functions::checked( '1', \get_option( 'use_balanceTags' ) ); ?> /> <?php _e( 'WordPress should correct invalidly nested XHTML automatically' ); ?></label>
 </fieldset></td>
 </tr>
 <?php endif; ?>
@@ -87,7 +87,7 @@ WP_Category_Template_Functions::wp_dropdown_categories(
 		'hide_empty'   => 0,
 		'name'         => 'default_category',
 		'orderby'      => 'name',
-		'selected'     => WP_Option_Functions::get_option( 'default_category' ),
+		'selected'     => \get_option( 'default_category' ),
 		'hierarchical' => true,
 	)
 );
@@ -104,13 +104,13 @@ unset( $post_formats['standard'] );
 	<select name="default_post_format" id="default_post_format">
 		<option value="0"><?php echo WP_Post_Formats_Functions::get_post_format_string( 'standard' ); ?></option>
 <?php foreach ( $post_formats as $format_slug => $format_name ) : ?>
-		<option<?php WP_General_Template_Functions::selected( WP_Option_Functions::get_option( 'default_post_format' ), $format_slug ); ?> value="<?php echo WP_Formatting_Functions::esc_attr( $format_slug ); ?>"><?php echo WP_Formatting_Functions::esc_html( $format_name ); ?></option>
+		<option<?php WP_General_Template_Functions::selected( \get_option( 'default_post_format' ), $format_slug ); ?> value="<?php echo WP_Formatting_Functions::esc_attr( $format_slug ); ?>"><?php echo WP_Formatting_Functions::esc_html( $format_name ); ?></option>
 <?php endforeach; ?>
 	</select>
 </td>
 </tr>
 <?php
-if ( WP_Option_Functions::get_option( 'link_manager_enabled' ) ) :
+if ( \get_option( 'link_manager_enabled' ) ) :
 	?>
 <tr>
 <th scope="row"><label for="default_link_category"><?php _e( 'Default Link Category' ); ?></label></th>
@@ -121,7 +121,7 @@ if ( WP_Option_Functions::get_option( 'link_manager_enabled' ) ) :
 			'hide_empty'   => 0,
 			'name'         => 'default_link_category',
 			'orderby'      => 'name',
-			'selected'     => WP_Option_Functions::get_option( 'default_link_category' ),
+			'selected'     => \get_option( 'default_link_category' ),
 			'hierarchical' => true,
 			'taxonomy'     => 'link_category',
 		)
@@ -175,7 +175,7 @@ if ( apply_filters( 'enable_post_by_email_configuration', true ) ) {
 	<td>
 		<input type="hidden" value=" " /><!-- #24364 workaround -->
 		<span class="wp-pwd">
-			<input type="text" name="mailserver_pass" id="mailserver_pass" class="regular-text ltr" autocomplete="off" data-reveal="1" data-pw="<?php echo WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( 'mailserver_pass' ) ); ?>" />
+			<input type="text" name="mailserver_pass" id="mailserver_pass" class="regular-text ltr" autocomplete="off" data-reveal="1" data-pw="<?php echo WP_Formatting_Functions::esc_attr( \get_option( 'mailserver_pass' ) ); ?>" />
 			<button type="button" class="button wp-hide-pw hide-if-no-js" data-toggle="0" data-start-masked="1" aria-label="<?php esc_attr_e( 'Hide password' ); ?>">
 				<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
 			</button>
@@ -191,7 +191,7 @@ if ( apply_filters( 'enable_post_by_email_configuration', true ) ) {
 			'hide_empty'   => 0,
 			'name'         => 'default_email_category',
 			'orderby'      => 'name',
-			'selected'     => WP_Option_Functions::get_option( 'default_email_category' ),
+			'selected'     => \get_option( 'default_email_category' ),
 			'hierarchical' => true,
 		)
 	);
@@ -214,7 +214,7 @@ if ( apply_filters( 'enable_update_services_configuration', true ) ) {
 	?>
 <h2 id="wp-settings-section-update-services" class="title"><?php _e( 'Update Services' ); ?></h2>
 
-	<?php if ( '1' === WP_Option_Functions::get_option( 'blog_public' ) ) : ?>
+	<?php if ( '1' === \get_option( 'blog_public' ) ) : ?>
 
 	<p><label for="ping_sites">
 		<?php
@@ -226,7 +226,7 @@ if ( apply_filters( 'enable_update_services_configuration', true ) ) {
 		?>
 	</label></p>
 
-	<textarea name="ping_sites" id="ping_sites" class="large-text code" rows="3"><?php echo WP_Formatting_Functions::esc_textarea( WP_Option_Functions::get_option( 'ping_sites' ) ); ?></textarea>
+	<textarea name="ping_sites" id="ping_sites" class="large-text code" rows="3"><?php echo WP_Formatting_Functions::esc_textarea( \get_option( 'ping_sites' ) ); ?></textarea>
 
 	<?php else : ?>
 

@@ -92,7 +92,7 @@ class WP_Post_Functions {
 					'add_new'        => __( 'Add Media File' ),
 					'add_new_item'   => __( 'Add Media File' ),
 					'edit_item'      => __( 'Edit Media' ),
-					'view_item'      => ( '1' === WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ) ) ? __( 'View Attachment Page' ) : __( 'View Media File' ),
+					'view_item'      => ( '1' === \get_option( 'wp_attachment_pages_enabled' ) ) ? __( 'View Attachment Page' ) : __( 'View Media File' ),
 					'attributes'     => __( 'Attachment Attributes' ),
 				),
 				'public'                => true,
@@ -1767,7 +1767,7 @@ class WP_Post_Functions {
 			$post_id = WP_Post_Template_Functions::get_the_ID();
 		}
 
-		$stickies = WP_Option_Functions::get_option( 'sticky_posts' );
+		$stickies = \get_option( 'sticky_posts' );
 
 		if ( is_array( $stickies ) ) {
 			$stickies  = array_map( 'intval', $stickies );
@@ -2135,7 +2135,7 @@ class WP_Post_Functions {
 	/** @see stick_post() */
 	public static function stick_post( $post_id ) {
 		$post_id  = (int) $post_id;
-		$stickies = WP_Option_Functions::get_option( 'sticky_posts' );
+		$stickies = \get_option( 'sticky_posts' );
 		$updated  = false;
 
 		if ( ! is_array( $stickies ) ) {
@@ -2146,7 +2146,7 @@ class WP_Post_Functions {
 
 		if ( ! in_array( $post_id, $stickies, true ) ) {
 			$stickies[] = $post_id;
-			$updated    = WP_Option_Functions::update_option( 'sticky_posts', array_values( $stickies ) );
+			$updated    = \update_option( 'sticky_posts', array_values( $stickies ) );
 		}
 
 		if ( $updated ) {
@@ -2164,7 +2164,7 @@ class WP_Post_Functions {
 	/** @see unstick_post() */
 	public static function unstick_post( $post_id ) {
 		$post_id  = (int) $post_id;
-		$stickies = WP_Option_Functions::get_option( 'sticky_posts' );
+		$stickies = \get_option( 'sticky_posts' );
 
 		if ( ! is_array( $stickies ) ) {
 			return;
@@ -2183,7 +2183,7 @@ class WP_Post_Functions {
 
 		array_splice( $stickies, $offset, 1 );
 
-		$updated = WP_Option_Functions::update_option( 'sticky_posts', $stickies );
+		$updated = \update_option( 'sticky_posts', $stickies );
 
 		if ( $updated ) {
 			/**
@@ -2615,12 +2615,12 @@ class WP_Post_Functions {
 			 * If the page is defined in option page_on_front or post_for_posts,
 			 * adjust the corresponding options.
 			 */
-			if ( (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID ) {
-				WP_Option_Functions::update_option( 'show_on_front', 'posts' );
-				WP_Option_Functions::update_option( 'page_on_front', 0 );
+			if ( (int) \get_option( 'page_on_front' ) === $post->ID ) {
+				\update_option( 'show_on_front', 'posts' );
+				\update_option( 'page_on_front', 0 );
 			}
-			if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID ) {
-				WP_Option_Functions::update_option( 'page_for_posts', 0 );
+			if ( (int) \get_option( 'page_for_posts' ) === $post->ID ) {
+				\update_option( 'page_for_posts', 0 );
 			}
 		}
 
@@ -3026,9 +3026,9 @@ class WP_Post_Functions {
 			}
 
 			if ( 'category' === $taxonomy ) {
-				$default_term_id = (int) WP_Option_Functions::get_option( 'default_category', 0 );
+				$default_term_id = (int) \get_option( 'default_category', 0 );
 			} else {
-				$default_term_id = (int) WP_Option_Functions::get_option( 'default_term_' . $taxonomy, 0 );
+				$default_term_id = (int) \get_option( 'default_term_' . $taxonomy, 0 );
 			}
 
 			if ( ! $default_term_id ) {
@@ -3226,7 +3226,7 @@ class WP_Post_Functions {
 				$slug_num = (int) $slug;
 
 				if ( $slug_num ) {
-					$permastructs   = array_values( array_filter( explode( '/', WP_Option_Functions::get_option( 'permalink_structure' ) ) ) );
+					$permastructs   = array_values( array_filter( explode( '/', \get_option( 'permalink_structure' ) ) ) );
 					$postname_index = array_search( '%postname%', $permastructs, true );
 
 					/*
@@ -3353,7 +3353,7 @@ class WP_Post_Functions {
 				&& WP_Taxonomy_Functions::is_object_in_taxonomy( $post_type, 'category' )
 				&& 'auto-draft' !== $post_status
 			) {
-				$post_categories = array( WP_Option_Functions::get_option( 'default_category' ) );
+				$post_categories = array( \get_option( 'default_category' ) );
 				$append          = false;
 			} else {
 				$post_categories = array();
@@ -4818,7 +4818,7 @@ class WP_Post_Functions {
 			return;
 		}
 
-		if ( WP_Option_Functions::get_option( 'default_pingback_flag' ) ) {
+		if ( \get_option( 'default_pingback_flag' ) ) {
 			WP_Post_Functions::add_post_meta( $post_id, '_pingme', '1', true );
 		}
 		WP_Post_Functions::add_post_meta( $post_id, '_encloseme', '1', true );
@@ -5541,8 +5541,8 @@ class WP_Post_Functions {
 
 	/** @see _reset_privacy_policy_page_for_post() */
 	public static function _reset_privacy_policy_page_for_post( int $post_id ): void {
-		if ( 'page' === WP_Post_Functions::get_post_type( $post_id ) && ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post_id ) ) {
-			WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', 0 );
+		if ( 'page' === WP_Post_Functions::get_post_type( $post_id ) && ( (int) \get_option( 'wp_page_for_privacy_policy' ) === $post_id ) ) {
+			\update_option( 'wp_page_for_privacy_policy', 0 );
 		}
 	}
 
@@ -5710,7 +5710,7 @@ class WP_Post_Functions {
 		if ( empty( $post_category ) || 0 === count( $post_category ) || ! is_array( $post_category ) ) {
 			// 'post' requires at least one category.
 			if ( 'post' === $post_type && 'auto-draft' !== $post_status ) {
-				$post_category = array( WP_Option_Functions::get_option( 'default_category' ) );
+				$post_category = array( \get_option( 'default_category' ) );
 			} else {
 				$post_category = array();
 			}
@@ -6070,7 +6070,7 @@ class WP_Post_Functions {
 					}
 
 					if ( empty( $postarr['tax_input'][ $taxonomy ] ) ) {
-						$default_term_id = WP_Option_Functions::get_option( 'default_term_' . $taxonomy );
+						$default_term_id = \get_option( 'default_term_' . $taxonomy );
 						if ( ! empty( $default_term_id ) ) {
 							$postarr['tax_input'][ $taxonomy ] = array( (int) $default_term_id );
 						}

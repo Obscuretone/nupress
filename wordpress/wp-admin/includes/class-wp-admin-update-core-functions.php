@@ -101,9 +101,9 @@ class WP_Admin_Update_Core_Functions {
 				$deactivated_plugins = array_merge( $deactivated_plugins, $deactivated_gutenberg );
 				WP_Option_Functions::update_site_option( 'wp_force_deactivated_plugins', $deactivated_plugins );
 			} else {
-				$deactivated_plugins = WP_Option_Functions::get_option( 'wp_force_deactivated_plugins', array() );
+				$deactivated_plugins = \get_option( 'wp_force_deactivated_plugins', array() );
 				$deactivated_plugins = array_merge( $deactivated_plugins, $deactivated_gutenberg );
-				WP_Option_Functions::update_option( 'wp_force_deactivated_plugins', $deactivated_plugins, false );
+				\update_option( 'wp_force_deactivated_plugins', $deactivated_plugins, false );
 			}
 			WP_Admin_Plugin_Functions::deactivate_plugins( array( 'gutenberg/gutenberg.php' ), true );
 		}
@@ -664,7 +664,7 @@ class WP_Admin_Update_Core_Functions {
 		if ( function_exists( 'delete_site_transient' ) ) {
 			WP_Option_Functions::delete_site_transient( 'update_core' );
 		} else {
-			WP_Option_Functions::delete_option( 'update_core' );
+			\delete_option( 'update_core' );
 		}
 
 		/**

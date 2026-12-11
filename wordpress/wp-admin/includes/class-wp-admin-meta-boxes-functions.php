@@ -880,7 +880,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			endif; // End empty pages check.
 		endif;  // End hierarchical check.
 
-		if ( count( WP_Admin_Theme_Functions::get_page_templates( $post ) ) > 0 && (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== $post->ID ) :
+		if ( count( WP_Admin_Theme_Functions::get_page_templates( $post ) ) > 0 && (int) \get_option( 'page_for_posts' ) !== $post->ID ) :
 			$template = ! empty( $post->page_template ) ? $post->page_template : false;
 			?>
 <p class="post-attributes-label-wrapper page-template-label-wrapper"><label class="post-attributes-label" for="page_template"><?php _e( 'Template' ); ?></label>

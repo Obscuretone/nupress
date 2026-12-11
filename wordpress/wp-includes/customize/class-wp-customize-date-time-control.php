@@ -99,7 +99,7 @@ class WP_Customize_Date_Time_Control extends WP_Customize_Control {
 		$data          = array_merge( $this->json(), $this->get_month_choices() );
 		$timezone_info = $this->get_timezone_info();
 
-		$date_format = WP_Option_Functions::get_option( 'date_format' );
+		$date_format = \get_option( 'date_format' );
 		$date_format = preg_replace( '/(?<!\\\\)[Yyo]/', '%1$s', $date_format );
 		$date_format = preg_replace( '/(?<!\\\\)[FmMn]/', '%2$s', $date_format );
 		$date_format = preg_replace( '/(?<!\\\\)[jd]/', '%3$s', $date_format );
@@ -252,7 +252,7 @@ class WP_Customize_Date_Time_Control extends WP_Customize_Control {
 	 * }
 	 */
 	public function get_timezone_info() {
-		$tz_string     = WP_Option_Functions::get_option( 'timezone_string' );
+		$tz_string     = \get_option( 'timezone_string' );
 		$timezone_info = array();
 
 		if ( $tz_string ) {
@@ -280,7 +280,7 @@ class WP_Customize_Date_Time_Control extends WP_Customize_Control {
 				$timezone_info['description'] = '';
 			}
 		} else {
-			$formatted_gmt_offset = $this->format_gmt_offset( (int) WP_Option_Functions::get_option( 'gmt_offset', 0 ) );
+			$formatted_gmt_offset = $this->format_gmt_offset( (int) \get_option( 'gmt_offset', 0 ) );
 
 			$timezone_info['description'] = sprintf(
 				/* translators: 1: UTC abbreviation and offset, 2: UTC offset. */

@@ -395,7 +395,7 @@ class WP_Community_Events {
 				 */
 				/* translators: Date format for upcoming events on the dashboard. Include the day of the week. See https://www.php.net/manual/datetime.format.php */
 				$formatted_date = WP_Functions_Functions::date_i18n( __( 'l, M j, Y' ), $timestamp );
-				$formatted_time = WP_Functions_Functions::date_i18n( WP_Option_Functions::get_option( 'time_format' ), $timestamp );
+				$formatted_time = WP_Functions_Functions::date_i18n( \get_option( 'time_format' ), $timestamp );
 
 				if ( isset( $event['end_date'] ) ) {
 					$end_timestamp      = strtotime( $event['end_date'] );

@@ -55,7 +55,7 @@ final class WP_Privacy_Policy_Content {
 	 */
 	public static function text_change_check() {
 
-		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id = (int) \get_option( 'wp_page_for_privacy_policy' );
 
 		// The site doesn't have a privacy policy.
 		if ( empty( $policy_page_id ) ) {
@@ -73,7 +73,7 @@ final class WP_Privacy_Policy_Content {
 			return false;
 		}
 
-		$cached = WP_Option_Functions::get_option( '_wp_suggested_policy_text_has_changed' );
+		$cached = \get_option( '_wp_suggested_policy_text_has_changed' );
 
 		/*
 		 * When this function is called before `admin_init`, `self::$policy_content`
@@ -120,7 +120,7 @@ final class WP_Privacy_Policy_Content {
 
 		// Cache the result for use before `admin_init` (see above).
 		if ( $cached !== $state ) {
-			WP_Option_Functions::update_option( '_wp_suggested_policy_text_has_changed', $state, false );
+			\update_option( '_wp_suggested_policy_text_has_changed', $state, false );
 		}
 
 		return 'changed' === $state;
@@ -163,7 +163,7 @@ final class WP_Privacy_Policy_Content {
 	 * @param int $post_id The ID of the updated post.
 	 */
 	public static function _policy_page_updated( $post_id ) {
-		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id = (int) \get_option( 'wp_page_for_privacy_policy' );
 
 		if ( ! $policy_page_id || $policy_page_id !== (int) $post_id ) {
 			return;
@@ -213,7 +213,7 @@ final class WP_Privacy_Policy_Content {
 	 * @return array The privacy policy text/information added by core and plugins.
 	 */
 	public static function get_suggested_policy_text() {
-		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id = (int) \get_option( 'wp_page_for_privacy_policy' );
 		$checked        = array();
 		$time           = time();
 		$update_cache   = false;
@@ -327,11 +327,11 @@ final class WP_Privacy_Policy_Content {
 		}
 
 		$current_screen = \get_current_screen();
-		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id = (int) \get_option( 'wp_page_for_privacy_policy' );
 
 		// If the privacy policy page has been deleted, reset the option and bail.
 		if ( $policy_page_id && ! \get_post( $policy_page_id ) ) {
-			WP_Option_Functions::update_option( 'wp_page_for_privacy_policy', 0 );
+			\update_option( 'wp_page_for_privacy_policy', 0 );
 			return;
 		}
 

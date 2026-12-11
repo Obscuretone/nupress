@@ -529,7 +529,7 @@ class WP_General_Template_Functions {
 	/** @see wp_register() */
 	public static function wp_register( $before = '<li>', $after = '</li>', $display = true ) {
 		if ( ! is_user_logged_in() ) {
-			if ( WP_Option_Functions::get_option( 'users_can_register' ) ) {
+			if ( \get_option( 'users_can_register' ) ) {
 				$link = $before . '<a href="' . WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_registration_url() ) . '">' . __( 'Register' ) . '</a>' . $after;
 			} else {
 				$link = '';
@@ -583,7 +583,7 @@ class WP_General_Template_Functions {
 			$switched_blog = true;
 		}
 
-		$site_icon_id = (int) WP_Option_Functions::get_option( 'site_icon' );
+		$site_icon_id = (int) \get_option( 'site_icon' );
 
 		if ( $site_icon_id ) {
 			if ( $size >= 512 ) {
@@ -706,7 +706,7 @@ class WP_General_Template_Functions {
 						$image
 					);
 				} else {
-					$aria_current = ! \is_paged() && ( \is_front_page() || \is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== \get_queried_object_id() ) ) ? ' aria-current="page"' : '';
+					$aria_current = ! \is_paged() && ( \is_front_page() || \is_home() && ( (int) \get_option( 'page_for_posts' ) !== \get_queried_object_id() ) ) ? ' aria-current="page"' : '';
 
 					$html = sprintf(
 						'<a href="%1$s" class="custom-logo-link" rel="home"%2$s>%3$s</a>',
@@ -1503,7 +1503,7 @@ class WP_General_Template_Functions {
 			}
 			if ( $results ) {
 				$after       = $parsed_args['after'];
-				$date_format = WP_Option_Functions::get_option( 'date_format' );
+				$date_format = \get_option( 'date_format' );
 				foreach ( (array) $results as $result ) {
 					$url = \get_day_link( $result->year, $result->month, $result->dayofmonth );
 					if ( 'post' !== $parsed_args['post_type'] ) {
@@ -1531,8 +1531,8 @@ class WP_General_Template_Functions {
 			$arc_w_last = '';
 			if ( $results ) {
 				$after         = $parsed_args['after'];
-				$start_of_week = WP_Option_Functions::get_option( 'start_of_week' );
-				$date_format   = WP_Option_Functions::get_option( 'date_format' );
+				$start_of_week = \get_option( 'start_of_week' );
+				$date_format   = \get_option( 'date_format' );
 				foreach ( (array) $results as $result ) {
 					if ( $result->week !== $arc_w_last ) {
 						$arc_year       = $result->yr;
@@ -1663,7 +1663,7 @@ class WP_General_Template_Functions {
 			return false;
 		}
 
-		$_format = ! empty( $format ) ? $format : WP_Option_Functions::get_option( 'date_format' );
+		$_format = ! empty( $format ) ? $format : \get_option( 'date_format' );
 
 		$the_date = WP_General_Template_Functions::get_post_time( $_format, false, $post, true );
 
@@ -1710,7 +1710,7 @@ class WP_General_Template_Functions {
 			// For backward compatibility, failures go through the filter below.
 			$the_time = false;
 		} else {
-			$_format = ! empty( $format ) ? $format : WP_Option_Functions::get_option( 'date_format' );
+			$_format = ! empty( $format ) ? $format : \get_option( 'date_format' );
 
 			$the_time = WP_General_Template_Functions::get_post_modified_time( $_format, false, $post, true );
 		}
@@ -1750,7 +1750,7 @@ class WP_General_Template_Functions {
 			return false;
 		}
 
-		$_format = ! empty( $format ) ? $format : WP_Option_Functions::get_option( 'time_format' );
+		$_format = ! empty( $format ) ? $format : \get_option( 'time_format' );
 
 		$the_time = WP_General_Template_Functions::get_post_time( $_format, false, $post, true );
 
@@ -1882,7 +1882,7 @@ class WP_General_Template_Functions {
 			// For backward compatibility, failures go through the filter below.
 			$the_time = false;
 		} else {
-			$_format = ! empty( $format ) ? $format : WP_Option_Functions::get_option( 'time_format' );
+			$_format = ! empty( $format ) ? $format : \get_option( 'time_format' );
 
 			$the_time = WP_General_Template_Functions::get_post_modified_time( $_format, false, $post, true );
 		}
@@ -3143,7 +3143,7 @@ class WP_General_Template_Functions {
 		}
 
 		$lang      = WP_General_Template_Functions::get_bloginfo( 'language' );
-		$html_type = WP_Option_Functions::get_option( 'html_type' );
+		$html_type = \get_option( 'html_type' );
 
 		if ( $lang ) {
 			if ( 'text/html' === $html_type || 'html' === $doctype ) {
@@ -3769,7 +3769,7 @@ class WP_General_Template_Functions {
 				$output = WP_Link_Template_Functions::site_url();
 				break;
 			case 'description':
-				$output = WP_Option_Functions::get_option( 'blogdescription' );
+				$output = \get_option( 'blogdescription' );
 				break;
 			case 'rdf_url':
 				$output = \get_feed_link( 'rdf' );
@@ -3803,16 +3803,16 @@ class WP_General_Template_Functions {
 				$output = WP_Theme_Functions::get_template_directory_uri();
 				break;
 			case 'admin_email':
-				$output = WP_Option_Functions::get_option( 'admin_email' );
+				$output = \get_option( 'admin_email' );
 				break;
 			case 'charset':
-				$output = WP_Option_Functions::get_option( 'blog_charset' );
+				$output = \get_option( 'blog_charset' );
 				if ( '' === $output ) {
 					$output = 'UTF-8';
 				}
 				break;
 			case 'html_type':
-				$output = WP_Option_Functions::get_option( 'html_type' );
+				$output = \get_option( 'html_type' );
 				break;
 			case 'version':
 				global $wp_version;
@@ -3850,7 +3850,7 @@ class WP_General_Template_Functions {
 				break;
 			case 'name':
 			default:
-				$output = WP_Option_Functions::get_option( 'blogname' );
+				$output = \get_option( 'blogname' );
 				break;
 		}
 
@@ -4000,7 +4000,7 @@ class WP_General_Template_Functions {
 		}
 
 		// week_begins = 0 stands for Sunday.
-		$week_begins = WP_Load_Functions::absint( WP_Option_Functions::get_option( 'start_of_week' ) ) % 7;
+		$week_begins = WP_Load_Functions::absint( \get_option( 'start_of_week' ) ) % 7;
 
 		// Read the current date.
 		list( $current_year, $current_month, $current_day ) = array_map( 'intval', explode( '-', WP_Functions_Functions::current_time( 'Y-m-j' ) ) );

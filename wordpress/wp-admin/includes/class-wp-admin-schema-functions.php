@@ -577,7 +577,7 @@ CREATE TABLE $wpdb->signups (
 
 		// In case it is set, but blank, update "home".
 		if ( ! \__get_option( 'home' ) ) {
-			WP_Option_Functions::update_option( 'home', $guessurl );
+			\update_option( 'home', $guessurl );
 		}
 
 		// Delete unused options.
@@ -660,14 +660,14 @@ CREATE TABLE $wpdb->signups (
 			'advanced_edit',
 		);
 		foreach ( $unusedoptions as $option ) {
-			WP_Option_Functions::delete_option( $option );
+			\delete_option( $option );
 		}
 
 		// Delete obsolete magpie stuff.
 		$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name REGEXP '^rss_[0-9a-f]{32}(_ts)?$'" );
 
 		// Clear expired transients.
-		WP_Option_Functions::delete_expired_transients( true );
+		\delete_expired_transients( true );
 	}
 
 	/** @see populate_roles() */
@@ -690,7 +690,7 @@ CREATE TABLE $wpdb->signups (
 
 		// Save the updated roles to the database.
 		if ( $original_use_db ) {
-			WP_Option_Functions::update_option( $wp_roles->role_key, $wp_roles->roles, true );
+			\update_option( $wp_roles->role_key, $wp_roles->roles, true );
 		}
 
 		// Restore original value for writing to database.
@@ -1122,8 +1122,8 @@ CREATE TABLE $wpdb->signups (
 			$email = $site_user->user_email;
 		}
 
-		$template       = WP_Option_Functions::get_option( 'template' );
-		$stylesheet     = WP_Option_Functions::get_option( 'stylesheet' );
+		$template       = \get_option( 'template' );
+		$stylesheet     = \get_option( 'stylesheet' );
 		$allowed_themes = array( $stylesheet => true );
 
 		if ( $template !== $stylesheet ) {
@@ -1209,13 +1209,13 @@ We hope you enjoy your new site. Thanks!
 			/* translators: %s: Site link. */
 			'first_post'                  => __( 'Welcome to %s. This is your first post. Edit or delete it, then start writing!' ),
 			// @todo - Network admins should have a method of editing the network siteurl (used for cookie hash).
-			'siteurl'                     => WP_Option_Functions::get_option( 'siteurl' ) . '/',
+			'siteurl'                     => \get_option( 'siteurl' ) . '/',
 			'add_new_users'               => '0',
 			'upload_space_check_disabled' => WP_Load_Functions::is_multisite() ? WP_Option_Functions::get_site_option( 'upload_space_check_disabled' ) : '1',
 			'subdomain_install'           => $subdomain_install,
 			'ms_files_rewriting'          => WP_Load_Functions::is_multisite() ? WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) : '0',
 			'user_count'                  => WP_Option_Functions::get_site_option( 'user_count' ),
-			'initial_db_version'          => WP_Option_Functions::get_option( 'initial_db_version' ),
+			'initial_db_version'          => \get_option( 'initial_db_version' ),
 			'active_sitewide_plugins'     => array(),
 			'WPLANG'                      => \get_locale(),
 		);

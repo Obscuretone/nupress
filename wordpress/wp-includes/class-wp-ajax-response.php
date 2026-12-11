@@ -154,8 +154,8 @@ class WP_Ajax_Response {
 	 * @return never
 	 */
 	public function send() {
-		header( 'Content-Type: text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
-		echo "<?xml version='1.0' encoding='" . WP_Option_Functions::get_option( 'blog_charset' ) . "' standalone='yes'?><wp_ajax>";
+		header( 'Content-Type: text/xml; charset=' . \get_option( 'blog_charset' ) );
+		echo "<?xml version='1.0' encoding='" . \get_option( 'blog_charset' ) . "' standalone='yes'?><wp_ajax>";
 		foreach ( (array) $this->responses as $response ) {
 			echo $response;
 		}

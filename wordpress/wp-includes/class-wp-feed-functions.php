@@ -236,7 +236,7 @@ class WP_Feed_Functions {
 			if ( 'atom' === $type ) {
 				$atom_scheme = WP_Feed_Functions::get_bloginfo_rss( 'url' );
 			} elseif ( 'rdf' !== $type ) {
-				$blog_charset = WP_Option_Functions::get_option( 'blog_charset' );
+				$blog_charset = \get_option( 'blog_charset' );
 			}
 		}
 

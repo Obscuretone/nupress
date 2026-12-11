@@ -407,17 +407,17 @@ class WP_MS_Deprecated_Functions {
 			}
 		}
 
-		WP_Option_Functions::update_option( 'siteurl', $siteurl );
-		WP_Option_Functions::update_option( 'home', $home );
+		\update_option( 'siteurl', $siteurl );
+		\update_option( 'home', $home );
 
 		if ( WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) ) {
-			WP_Option_Functions::update_option( 'upload_path', UPLOADBLOGSDIR . "/$blog_id/files" );
+			\update_option( 'upload_path', UPLOADBLOGSDIR . "/$blog_id/files" );
 		} else {
-			WP_Option_Functions::update_option( 'upload_path', WP_MS_Blogs_Functions::get_blog_option( WP_MS_Network_Functions::get_network()->site_id, 'upload_path' ) );
+			\update_option( 'upload_path', WP_MS_Blogs_Functions::get_blog_option( WP_MS_Network_Functions::get_network()->site_id, 'upload_path' ) );
 		}
 
-		WP_Option_Functions::update_option( 'blogname', WP_Formatting_Functions::wp_unslash( $blog_title ) );
-		WP_Option_Functions::update_option( 'admin_email', '' );
+		\update_option( 'blogname', WP_Formatting_Functions::wp_unslash( $blog_title ) );
+		\update_option( 'admin_email', '' );
 
 		// Remove all permissions.
 		$table_prefix = $wpdb->get_blog_prefix();

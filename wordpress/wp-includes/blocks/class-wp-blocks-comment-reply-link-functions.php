@@ -12,7 +12,7 @@ class WP_Blocks_Comment_Reply_Link_Functions {
 			return '';
 		}
 
-		$thread_comments = WP_Option_Functions::get_option( 'thread_comments' );
+		$thread_comments = \get_option( 'thread_comments' );
 		if ( ! $thread_comments ) {
 			return '';
 		}
@@ -23,7 +23,7 @@ class WP_Blocks_Comment_Reply_Link_Functions {
 		}
 
 		$depth     = 1;
-		$max_depth = WP_Option_Functions::get_option( 'thread_comments_depth' );
+		$max_depth = \get_option( 'thread_comments_depth' );
 		$parent_id = $comment->comment_parent;
 
 		// Compute comment's depth iterating over its ancestors.

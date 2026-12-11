@@ -100,7 +100,7 @@ class WP_Admin_Comment_Functions {
 			$_POST['comment_parent'] = $comment_parent;
 
 			if ( $comment && $comment_parent && $comment_parent !== (int) $comment->comment_parent ) {
-				if ( ! WP_Option_Functions::get_option( 'thread_comments' ) ) {
+				if ( ! \get_option( 'thread_comments' ) ) {
 					return new WP_Error( 'comment_parent_invalid', __( 'The comment parent cannot be changed because threaded comments are disabled.' ) );
 				}
 
@@ -140,7 +140,7 @@ class WP_Admin_Comment_Functions {
 					$ancestor = \get_comment( $ancestor->comment_parent );
 				}
 
-				$max_thread_depth = (int) WP_Option_Functions::get_option( 'thread_comments_depth' );
+				$max_thread_depth = (int) \get_option( 'thread_comments_depth' );
 
 				if ( $max_thread_depth ) {
 					/*

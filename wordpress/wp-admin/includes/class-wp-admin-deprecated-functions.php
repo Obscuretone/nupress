@@ -77,13 +77,13 @@ class WP_Admin_Deprecated_Functions {
 	/** @see add_option_update_handler() */
 	public static function add_option_update_handler( $option_group, $option_name, $sanitize_callback = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'add_option_update_handler', '3.0.0', 'register_setting()' );
-		WP_Option_Functions::register_setting( $option_group, $option_name, $sanitize_callback );
+		\register_setting( $option_group, $option_name, $sanitize_callback );
 	}
 
 	/** @see remove_option_update_handler() */
 	public static function remove_option_update_handler( $option_group, $option_name, $sanitize_callback = '' ) {
 		WP_Functions_Functions::_deprecated_function( 'remove_option_update_handler', '3.0.0', 'unregister_setting()' );
-		WP_Option_Functions::unregister_setting( $option_group, $option_name, $sanitize_callback );
+		\unregister_setting( $option_group, $option_name, $sanitize_callback );
 	}
 
 	/** @see codepress_get_lang() */

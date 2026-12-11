@@ -556,7 +556,7 @@ class Custom_Background {
 
 		// Add the metadata.
 		WP_Post_Functions::wp_update_attachment_metadata( $id, WP_Admin_Image_Functions::wp_generate_attachment_metadata( $id, $file ) );
-		WP_Post_Functions::update_post_meta( $id, '_wp_attachment_is_custom_background', WP_Option_Functions::get_option( 'stylesheet' ) );
+		WP_Post_Functions::update_post_meta( $id, '_wp_attachment_is_custom_background', \get_option( 'stylesheet' ) );
 
 		WP_Theme_Functions::set_theme_mod( 'background_image', WP_Formatting_Functions::sanitize_url( $url ) );
 
@@ -651,7 +651,7 @@ class Custom_Background {
 			$size = WP_Formatting_Functions::esc_attr( $_POST['size'] );
 		}
 
-		WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_is_custom_background', WP_Option_Functions::get_option( 'stylesheet' ) );
+		WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_is_custom_background', \get_option( 'stylesheet' ) );
 
 		$url       = WP_Media_Functions::wp_get_attachment_image_src( $attachment_id, $size );
 		$thumbnail = WP_Media_Functions::wp_get_attachment_image_src( $attachment_id, 'thumbnail' );

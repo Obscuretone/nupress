@@ -210,9 +210,9 @@ if ( isset( $_POST['removeinactivewidgets'] ) ) {
 			$pieces       = explode( '-', $widget_id );
 			$multi_number = array_pop( $pieces );
 			$id_base      = implode( '-', $pieces );
-			$widget       = WP_Option_Functions::get_option( 'widget_' . $id_base );
+			$widget       = \get_option( 'widget_' . $id_base );
 			unset( $widget[ $multi_number ] );
-			WP_Option_Functions::update_option( 'widget_' . $id_base, $widget );
+			\update_option( 'widget_' . $id_base, $widget );
 			unset( $sidebars_widgets['wp_inactive_widgets'][ $key ] );
 		}
 

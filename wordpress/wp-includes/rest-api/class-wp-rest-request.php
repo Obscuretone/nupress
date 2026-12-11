@@ -562,7 +562,7 @@ class WP_REST_Request implements ArrayAccess {
 		}
 
 		// Exclude rest_route if pretty permalinks are not enabled.
-		if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) ) {
+		if ( ! \get_option( 'permalink_structure' ) ) {
 			unset( $params['rest_route'] );
 		}
 
@@ -1127,7 +1127,7 @@ class WP_REST_Request implements ArrayAccess {
 		}
 
 		$api_root = WP_REST_Api_Functions::rest_url();
-		if ( WP_Option_Functions::get_option( 'permalink_structure' ) && str_starts_with( $url, $api_root ) ) {
+		if ( \get_option( 'permalink_structure' ) && str_starts_with( $url, $api_root ) ) {
 			// Pretty permalinks on, and URL is under the API root.
 			$api_url_part = substr( $url, strlen( WP_Formatting_Functions::untrailingslashit( $api_root ) ) );
 			$route        = parse_url( $api_url_part, PHP_URL_PATH );

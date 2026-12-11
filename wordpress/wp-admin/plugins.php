@@ -77,9 +77,9 @@ if ( $action ) {
 			}
 
 			if ( ! WP_Load_Functions::is_network_admin() ) {
-				$recent = (array) WP_Option_Functions::get_option( 'recently_activated' );
+				$recent = (array) \get_option( 'recently_activated' );
 				unset( $recent[ $plugin ] );
-				WP_Option_Functions::update_option( 'recently_activated', $recent, false );
+				\update_option( 'recently_activated', $recent, false );
 			} else {
 				$recent = (array) WP_Option_Functions::get_site_option( 'recently_activated' );
 				unset( $recent[ $plugin ] );
@@ -134,7 +134,7 @@ if ( $action ) {
 			WP_Admin_Plugin_Functions::activate_plugins( $plugins, WP_Link_Template_Functions::self_admin_url( 'plugins.php?error=true' ), WP_Load_Functions::is_network_admin() );
 
 			if ( ! WP_Load_Functions::is_network_admin() ) {
-				$recent = (array) WP_Option_Functions::get_option( 'recently_activated' );
+				$recent = (array) \get_option( 'recently_activated' );
 			} else {
 				$recent = (array) WP_Option_Functions::get_site_option( 'recently_activated' );
 			}
@@ -144,7 +144,7 @@ if ( $action ) {
 			}
 
 			if ( ! WP_Load_Functions::is_network_admin() ) {
-				WP_Option_Functions::update_option( 'recently_activated', $recent, false );
+				\update_option( 'recently_activated', $recent, false );
 			} else {
 				WP_Option_Functions::update_site_option( 'recently_activated', $recent );
 			}
@@ -219,7 +219,7 @@ if ( $action ) {
 			WP_Admin_Plugin_Functions::deactivate_plugins( $plugin, false, WP_Load_Functions::is_network_admin() );
 
 			if ( ! WP_Load_Functions::is_network_admin() ) {
-				WP_Option_Functions::update_option( 'recently_activated', array( $plugin => time() ) + (array) WP_Option_Functions::get_option( 'recently_activated' ), false );
+				\update_option( 'recently_activated', array( $plugin => time() ) + (array) \get_option( 'recently_activated' ), false );
 			} else {
 				WP_Option_Functions::update_site_option( 'recently_activated', array( $plugin => time() ) + (array) WP_Option_Functions::get_site_option( 'recently_activated' ) );
 			}
@@ -266,7 +266,7 @@ if ( $action ) {
 			}
 
 			if ( ! WP_Load_Functions::is_network_admin() ) {
-				WP_Option_Functions::update_option( 'recently_activated', $deactivated + (array) WP_Option_Functions::get_option( 'recently_activated' ), false );
+				\update_option( 'recently_activated', $deactivated + (array) \get_option( 'recently_activated' ), false );
 			} else {
 				WP_Option_Functions::update_site_option( 'recently_activated', $deactivated + (array) WP_Option_Functions::get_site_option( 'recently_activated' ) );
 			}
@@ -439,12 +439,12 @@ if ( $action ) {
 
 			// Store the result in an option rather than a URL param due to object type & length.
 			// Cannot use transient/cache, as that could get flushed if any plugin flushes data on uninstall/delete.
-			WP_Option_Functions::update_option( 'plugins_delete_result_' . $user_ID, $delete_result, false );
+			\update_option( 'plugins_delete_result_' . $user_ID, $delete_result, false );
 			wp_redirect( WP_Link_Template_Functions::self_admin_url( "plugins.php?deleted=$plugins_to_delete&plugin_status=$status&paged=$page&s=$s" ) );
 			exit;
 		case 'clear-recent-list':
 			if ( ! WP_Load_Functions::is_network_admin() ) {
-				WP_Option_Functions::update_option( 'recently_activated', array(), false );
+				\update_option( 'recently_activated', array(), false );
 			} else {
 				WP_Option_Functions::update_site_option( 'recently_activated', array() );
 			}
@@ -714,9 +714,9 @@ if ( isset( $_GET['error'] ) ) {
 	);
 
 } elseif ( isset( $_GET['deleted'] ) ) {
-	$delete_result = WP_Option_Functions::get_option( 'plugins_delete_result_' . $user_ID );
+	$delete_result = \get_option( 'plugins_delete_result_' . $user_ID );
 	// Delete it once we're done.
-	WP_Option_Functions::delete_option( 'plugins_delete_result_' . $user_ID );
+	\delete_option( 'plugins_delete_result_' . $user_ID );
 
 	if ( WP_Load_Functions::is_wp_error( $delete_result ) ) {
 		$plugin_not_deleted_message = sprintf(

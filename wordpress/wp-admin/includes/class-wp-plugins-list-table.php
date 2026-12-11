@@ -205,7 +205,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		if ( $screen->in_admin( 'network' ) ) {
 			$recently_activated = WP_Option_Functions::get_site_option( 'recently_activated', array() );
 		} else {
-			$recently_activated = WP_Option_Functions::get_option( 'recently_activated', array() );
+			$recently_activated = \get_option( 'recently_activated', array() );
 		}
 
 		foreach ( $recently_activated as $key => $time ) {
@@ -217,7 +217,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		if ( $screen->in_admin( 'network' ) ) {
 			WP_Option_Functions::update_site_option( 'recently_activated', $recently_activated );
 		} else {
-			WP_Option_Functions::update_option( 'recently_activated', $recently_activated, false );
+			\update_option( 'recently_activated', $recently_activated, false );
 		}
 
 		$plugin_info = WP_Option_Functions::get_site_transient( 'update_plugins' );

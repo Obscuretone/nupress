@@ -1059,7 +1059,7 @@ class WP_Upgrader {
 		$lock_result = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO `$wpdb->options` ( `option_name`, `option_value`, `autoload` ) VALUES (%s, %s, 'off') /* LOCK */", $lock_option, time() ) );
 
 		if ( ! $lock_result ) {
-			$lock_result = WP_Option_Functions::get_option( $lock_option );
+			$lock_result = \get_option( $lock_option );
 
 			// If a lock couldn't be created, and there isn't a lock, bail.
 			if ( ! $lock_result ) {
@@ -1078,7 +1078,7 @@ class WP_Upgrader {
 		}
 
 		// Update the lock, as by this point we've definitely got a lock, just need to fire the actions.
-		WP_Option_Functions::update_option( $lock_option, time(), false );
+		\update_option( $lock_option, time(), false );
 
 		return true;
 	}
@@ -1094,7 +1094,7 @@ class WP_Upgrader {
 	 * @return bool True if the lock was successfully released. False on failure.
 	 */
 	public static function release_lock( $lock_name ) {
-		return WP_Option_Functions::delete_option( $lock_name . '.lock' );
+		return \delete_option( $lock_name . '.lock' );
 	}
 
 	/**

@@ -108,7 +108,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 		 * Add a URL for the homepage in the pages sitemap.
 		 * Shows only on the first page if the reading settings are set to display latest posts.
 		 */
-		if ( 'page' === $post_type && 1 === $page_num && 'posts' === WP_Option_Functions::get_option( 'show_on_front' ) ) {
+		if ( 'page' === $post_type && 1 === $page_num && 'posts' === \get_option( 'show_on_front' ) ) {
 			// Extract the data needed for home URL to add to the array.
 			$sitemap_entry = array(
 				'loc' => WP_Link_Template_Functions::home_url( '/' ),
@@ -211,7 +211,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 
 		$query = new WP_Query( $args );
 
-		$min_num_pages = ( 'page' === $post_type && 'posts' === WP_Option_Functions::get_option( 'show_on_front' ) ) ? 1 : 0;
+		$min_num_pages = ( 'page' === $post_type && 'posts' === \get_option( 'show_on_front' ) ) ? 1 : 0;
 		return max( $min_num_pages, $query->max_num_pages );
 	}
 

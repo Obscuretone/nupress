@@ -651,8 +651,8 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 
 		if ( ! $allowed && ! $this->is_site_themes
 			&& WP_Capabilities_Functions::current_user_can( 'delete_themes' )
-			&& WP_Option_Functions::get_option( 'stylesheet' ) !== $stylesheet
-			&& WP_Option_Functions::get_option( 'template' ) !== $stylesheet
+			&& \get_option( 'stylesheet' ) !== $stylesheet
+			&& \get_option( 'template' ) !== $stylesheet
 		) {
 			$url = \add_query_arg(
 				array(

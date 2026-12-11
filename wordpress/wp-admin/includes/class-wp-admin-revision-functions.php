@@ -175,7 +175,7 @@ class WP_Admin_Revision_Functions {
 			$revisions = array( $post->ID => $post ) + $revisions;
 		}
 
-		$show_avatars = WP_Option_Functions::get_option( 'show_avatars' );
+		$show_avatars = \get_option( 'show_avatars' );
 
 		WP_Post_Functions::update_post_author_caches( $revisions );
 

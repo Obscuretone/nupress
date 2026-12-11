@@ -308,7 +308,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $registered['sticky'], $request['sticky'] ) ) {
-			$sticky_posts = WP_Option_Functions::get_option( 'sticky_posts', array() );
+			$sticky_posts = \get_option( 'sticky_posts', array() );
 			if ( ! is_array( $sticky_posts ) ) {
 				$sticky_posts = array();
 			}
@@ -1941,7 +1941,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			 * with the site's timezone offset applied.
 			 */
 			if ( '0000-00-00 00:00:00' === $post->post_modified_gmt ) {
-				$post_modified_gmt = gmdate( 'Y-m-d H:i:s', strtotime( $post->post_modified ) - (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
+				$post_modified_gmt = gmdate( 'Y-m-d H:i:s', strtotime( $post->post_modified ) - (int) ( (float) \get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
 			} else {
 				$post_modified_gmt = $post->post_modified_gmt;
 			}
@@ -2387,7 +2387,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		 * and posts page get neither link.
 		 */
 		if ( 'page' === $post_type->name && 'publish' === $post->post_status && WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
-			if ( (int) WP_Option_Functions::get_option( 'page_on_front' ) !== $post->ID && (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== $post->ID ) {
+			if ( (int) \get_option( 'page_on_front' ) !== $post->ID && (int) \get_option( 'page_for_posts' ) !== $post->ID ) {
 				$rels[] = 'https://api.w.org/action-set-homepage';
 				$rels[] = 'https://api.w.org/action-set-posts-page';
 			}

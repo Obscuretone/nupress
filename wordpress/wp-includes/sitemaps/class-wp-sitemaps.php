@@ -97,7 +97,7 @@ class WP_Sitemaps {
 	 * @return bool Whether sitemaps are enabled.
 	 */
 	public function sitemaps_enabled() {
-		$is_enabled = (bool) WP_Option_Functions::get_option( 'blog_public' );
+		$is_enabled = (bool) \get_option( 'blog_public' );
 
 		/**
 		 * Filters whether XML Sitemaps are enabled or not.

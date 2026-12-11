@@ -5,10 +5,10 @@
  * @package WordPress
  */
 
-header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'rdf' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
+header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'rdf' ) . '; charset=' . \get_option( 'blog_charset' ), true );
 $more = 1;
 
-echo '<?xml version="1.0" encoding="' . WP_Option_Functions::get_option( 'blog_charset' ) . '"?' . '>';
+echo '<?xml version="1.0" encoding="' . \get_option( 'blog_charset' ) . '"?' . '>';
 
 /** This action is documented in wp-includes/feed-rss2.php */
 do_action( 'rss_tag_pre', 'rdf' );
@@ -79,7 +79,7 @@ while ( \have_posts() ) :
 	<dc:date><?php echo WP_Functions_Functions::mysql2date( 'Y-m-d\TH:i:s\Z', $post->post_date_gmt, false ); ?></dc:date>
 	<?php WP_Feed_Functions::the_category_rss( 'rdf' ); ?>
 
-	<?php if ( WP_Option_Functions::get_option( 'rss_use_excerpt' ) ) : ?>
+	<?php if ( \get_option( 'rss_use_excerpt' ) ) : ?>
 		<description><![CDATA[<?php WP_Feed_Functions::the_excerpt_rss(); ?>]]></description>
 	<?php else : ?>
 		<description><![CDATA[<?php WP_Feed_Functions::the_excerpt_rss(); ?>]]></description>

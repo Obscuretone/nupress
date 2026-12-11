@@ -87,7 +87,7 @@ class WP_MS_Functions_Functions {
 
 	/** @see get_blog_count() */
 	public static function get_blog_count( $network_id = null ) {
-		return WP_Option_Functions::get_network_option( $network_id, 'blog_count' );
+		return \get_network_option( $network_id, 'blog_count' );
 	}
 
 	/** @see get_blog_post() */
@@ -787,7 +787,7 @@ class WP_MS_Functions_Functions {
 		$options_site_url = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'settings.php' ) );
 
 		\switch_to_blog( $blog_id );
-		$blogname = WP_Option_Functions::get_option( 'blogname' );
+		$blogname = \get_option( 'blogname' );
 		$siteurl  = WP_Link_Template_Functions::site_url();
 		\restore_current_blog();
 
@@ -1062,7 +1062,7 @@ Name: %3$s'
 	/** @see update_posts_count() */
 	public static function update_posts_count( $deprecated = '' ) {
 		global $wpdb;
-		WP_Option_Functions::update_option( 'post_count', (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' and post_type = 'post'" ), true );
+		\update_option( 'post_count', (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' and post_type = 'post'" ), true );
 	}
 
 	/** @see wpmu_log_new_registrations() */
@@ -1168,9 +1168,9 @@ Name: %3$s'
 			$key = array_pop( $parts );
 		}
 
-		$details = WP_Option_Functions::get_option( 'new_user_' . $key );
+		$details = \get_option( 'new_user_' . $key );
 		if ( ! empty( $details ) ) {
-			WP_Option_Functions::delete_option( 'new_user_' . $key );
+			\delete_option( 'new_user_' . $key );
 		}
 
 		if ( empty( $details ) || WP_Load_Functions::is_wp_error( WP_MS_Functions_Functions::add_existing_user_to_blog( $details ) ) ) {
@@ -1352,7 +1352,7 @@ Thanks!
 			)
 		);
 
-		WP_Option_Functions::update_network_option( $network_id, 'blog_count', $count );
+		\update_network_option( $network_id, 'blog_count', $count );
 	}
 
 	/** @see wp_update_network_user_counts() */
@@ -1381,7 +1381,7 @@ Thanks!
 
 	/** @see get_space_allowed() */
 	public static function get_space_allowed() {
-		$space_allowed = WP_Option_Functions::get_option( 'blog_upload_space' );
+		$space_allowed = \get_option( 'blog_upload_space' );
 
 		if ( ! is_numeric( $space_allowed ) ) {
 			$space_allowed = WP_Option_Functions::get_site_option( 'blog_upload_space' );
@@ -1715,7 +1715,7 @@ All at ###SITENAME###
 		}
 
 		$from_name       = ( '' !== WP_Option_Functions::get_site_option( 'site_name' ) ) ? WP_Formatting_Functions::esc_html( WP_Option_Functions::get_site_option( 'site_name' ) ) : 'WordPress';
-		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . WP_Option_Functions::get_option( 'blog_charset' ) . "\"\n";
+		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . \get_option( 'blog_charset' ) . "\"\n";
 
 		$user            = get_user_by( 'login', $user_login );
 		$switched_locale = $user && \switch_to_user_locale( $user->ID );
@@ -1827,7 +1827,7 @@ All at ###SITENAME###
 		}
 
 		$from_name       = ( '' !== WP_Option_Functions::get_site_option( 'site_name' ) ) ? WP_Formatting_Functions::esc_html( WP_Option_Functions::get_site_option( 'site_name' ) ) : 'WordPress';
-		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . WP_Option_Functions::get_option( 'blog_charset' ) . "\"\n";
+		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . \get_option( 'blog_charset' ) . "\"\n";
 		$message         = sprintf(
 			/**
 			 * Filters the content of the notification email for new user sign-up.
@@ -2133,7 +2133,7 @@ We hope you enjoy your new site. Thanks!
 		}
 
 		$from_name       = ( '' !== WP_Option_Functions::get_site_option( 'site_name' ) ) ? WP_Formatting_Functions::esc_html( WP_Option_Functions::get_site_option( 'site_name' ) ) : 'WordPress';
-		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . WP_Option_Functions::get_option( 'blog_charset' ) . "\"\n";
+		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . \get_option( 'blog_charset' ) . "\"\n";
 		$message         = $welcome_email;
 
 		if ( empty( $current_network->site_name ) ) {
@@ -2216,7 +2216,7 @@ We hope you enjoy your new site. Thanks!
 		}
 
 		$from_name       = ( '' !== WP_Option_Functions::get_site_option( 'site_name' ) ) ? WP_Formatting_Functions::esc_html( WP_Option_Functions::get_site_option( 'site_name' ) ) : 'WordPress';
-		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . WP_Option_Functions::get_option( 'blog_charset' ) . "\"\n";
+		$message_headers = "From: \"{$from_name}\" <{$admin_email}>\n" . 'Content-Type: text/plain; charset="' . \get_option( 'blog_charset' ) . "\"\n";
 		$message         = $welcome_email;
 
 		if ( empty( $current_network->site_name ) ) {

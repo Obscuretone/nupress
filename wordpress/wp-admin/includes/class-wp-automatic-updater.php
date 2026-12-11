@@ -1096,7 +1096,7 @@ class WP_Automatic_Updater {
 
 		// If the auto-update is not to the latest version, say that the current version of WP is available instead.
 		$version = 'success' === $type ? $core_update->current : $next_user_core_update->current;
-		$subject = sprintf( $subject, WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES ), $version );
+		$subject = sprintf( $subject, WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES ), $version );
 
 		$body = '';
 
@@ -1379,7 +1379,7 @@ class WP_Automatic_Updater {
 		}
 
 		$unique_failures     = false;
-		$past_failure_emails = WP_Option_Functions::get_option( 'auto_plugin_theme_update_emails', array() );
+		$past_failure_emails = \get_option( 'auto_plugin_theme_update_emails', array() );
 
 		/*
 		 * When only failures have occurred, an email should only be sent if there are unique failures.
@@ -1654,8 +1654,8 @@ class WP_Automatic_Updater {
 		$body[] = __( 'https://wordpress.org/support/forums/' );
 		$body[] = "\n" . __( 'The WordPress Team' );
 
-		if ( '' !== WP_Option_Functions::get_option( 'blogname' ) ) {
-			$site_title = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		if ( '' !== \get_option( 'blogname' ) ) {
+			$site_title = WP_Formatting_Functions::wp_specialchars_decode( \get_option( 'blogname' ), ENT_QUOTES );
 		} else {
 			$site_title = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST );
 		}
@@ -1690,7 +1690,7 @@ class WP_Automatic_Updater {
 		$result = wp_mail( $email['to'], WP_Formatting_Functions::wp_specialchars_decode( $email['subject'] ), $email['body'], $email['headers'] );
 
 		if ( $result ) {
-			WP_Option_Functions::update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
+			\update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
 		}
 
 		if ( $switched_locale ) {

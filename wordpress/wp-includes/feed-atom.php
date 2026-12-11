@@ -10,10 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'atom' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
+header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'atom' ) . '; charset=' . \get_option( 'blog_charset' ), true );
 $more = 1;
 
-echo '<?xml version="1.0" encoding="' . WP_Option_Functions::get_option( 'blog_charset' ) . '"?' . '>';
+echo '<?xml version="1.0" encoding="' . \get_option( 'blog_charset' ) . '"?' . '>';
 
 /** This action is documented in wp-includes/feed-rss2.php */
 do_action( 'rss_tag_pre', 'atom' );
@@ -85,7 +85,7 @@ do_action( 'rss_tag_pre', 'atom' );
 
 		<summary type="<?php WP_Feed_Functions::html_type_rss(); ?>"><![CDATA[<?php WP_Feed_Functions::the_excerpt_rss(); ?>]]></summary>
 
-		<?php if ( ! WP_Option_Functions::get_option( 'rss_use_excerpt' ) ) : ?>
+		<?php if ( ! \get_option( 'rss_use_excerpt' ) ) : ?>
 			<content type="<?php WP_Feed_Functions::html_type_rss(); ?>" xml:base="<?php WP_Feed_Functions::the_permalink_rss(); ?>"><![CDATA[<?php WP_Feed_Functions::the_content_feed( 'atom' ); ?>]]></content>
 		<?php endif; ?>
 

@@ -918,7 +918,7 @@ class WP_Admin_Template_Functions {
 		 * any settings errors you want to show by default.
 		 */
 		if ( $sanitize ) {
-			WP_Formatting_Functions::sanitize_option( $setting, WP_Option_Functions::get_option( $setting ) );
+			WP_Formatting_Functions::sanitize_option( $setting, \get_option( $setting ) );
 		}
 
 		// If settings were passed back from options.php then use them.
@@ -1109,17 +1109,17 @@ class WP_Admin_Template_Functions {
 			$post_states['scheduled'] = _x( 'Scheduled', 'post status' );
 		}
 
-		if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ) {
-			if ( (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID ) {
+		if ( 'page' === \get_option( 'show_on_front' ) ) {
+			if ( (int) \get_option( 'page_on_front' ) === $post->ID ) {
 				$post_states['page_on_front'] = _x( 'Front Page', 'page label' );
 			}
 
-			if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID ) {
+			if ( (int) \get_option( 'page_for_posts' ) === $post->ID ) {
 				$post_states['page_for_posts'] = _x( 'Posts Page', 'page label' );
 			}
 		}
 
-		if ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
+		if ( (int) \get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
 			$post_states['page_for_privacy_policy'] = _x( 'Privacy Policy Page', 'page label' );
 		}
 
@@ -1173,7 +1173,7 @@ class WP_Admin_Template_Functions {
 		static $header_images;
 
 		$media_states = array();
-		$stylesheet   = WP_Option_Functions::get_option( 'stylesheet' );
+		$stylesheet   = \get_option( 'stylesheet' );
 
 		if ( WP_Theme_Functions::current_theme_supports( 'custom-header' ) ) {
 			$meta_header = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_is_custom_header', true );
@@ -1221,7 +1221,7 @@ class WP_Admin_Template_Functions {
 			}
 		}
 
-		if ( (int) WP_Option_Functions::get_option( 'site_icon' ) === $post->ID ) {
+		if ( (int) \get_option( 'site_icon' ) === $post->ID ) {
 			$media_states[] = __( 'Site Icon' );
 		}
 
@@ -2023,7 +2023,7 @@ class WP_Admin_Template_Functions {
 
 		$current_screen = \get_current_screen();
 
-		header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+		header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
 		WP_Admin_Template_Functions::_wp_admin_html_begin();
 		?>
 <title><?php WP_General_Template_Functions::bloginfo( 'name' ); ?> &rsaquo; <?php echo $title; ?> &#8212; <?php _e( 'WordPress' ); ?></title>
@@ -2183,7 +2183,7 @@ class WP_Admin_Template_Functions {
 		?>
 >
 <head>
-<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php echo WP_Option_Functions::get_option( 'blog_charset' ); ?>" />
+<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php echo \get_option( 'blog_charset' ); ?>" />
 	<?php
 	}
 }

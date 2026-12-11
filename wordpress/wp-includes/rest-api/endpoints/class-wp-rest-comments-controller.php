@@ -554,7 +554,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! is_user_logged_in() ) {
-			if ( WP_Option_Functions::get_option( 'comment_registration' ) ) {
+			if ( \get_option( 'comment_registration' ) ) {
 				return new WP_Error(
 					'rest_comment_login_required',
 					__( 'Sorry, you must be logged in to comment.' ),
@@ -943,7 +943,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		// Honor the discussion setting that requires a name and email address of the comment author.
-		if ( WP_Option_Functions::get_option( 'require_name_email' ) ) {
+		if ( \get_option( 'require_name_email' ) ) {
 			if ( empty( $prepared_comment['comment_author'] ) || empty( $prepared_comment['comment_author_email'] ) ) {
 				return new WP_Error(
 					'rest_comment_author_data_required',
@@ -2105,7 +2105,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			),
 		);
 
-		if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+		if ( \get_option( 'show_avatars' ) ) {
 			$avatar_properties = array();
 
 			$avatar_sizes = WP_REST_Api_Functions::rest_get_avatar_sizes();

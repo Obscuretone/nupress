@@ -263,11 +263,11 @@ class Plugin_Upgrader extends WP_Upgrader {
 		 * Ensure any future auto-update failures trigger a failure email by removing
 		 * the last failure notification from the list when plugins update successfully.
 		 */
-		$past_failure_emails = WP_Option_Functions::get_option( 'auto_plugin_theme_update_emails', array() );
+		$past_failure_emails = \get_option( 'auto_plugin_theme_update_emails', array() );
 
 		if ( isset( $past_failure_emails[ $plugin ] ) ) {
 			unset( $past_failure_emails[ $plugin ] );
-			WP_Option_Functions::update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
+			\update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
 		}
 
 		return true;
@@ -436,7 +436,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 		 * Ensure any future auto-update failures trigger a failure email by removing
 		 * the last failure notification from the list when plugins update successfully.
 		 */
-		$past_failure_emails = WP_Option_Functions::get_option( 'auto_plugin_theme_update_emails', array() );
+		$past_failure_emails = \get_option( 'auto_plugin_theme_update_emails', array() );
 
 		foreach ( $results as $plugin => $result ) {
 			// Maintain last failure notification when plugins failed to update manually.
@@ -447,7 +447,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 			unset( $past_failure_emails[ $plugin ] );
 		}
 
-		WP_Option_Functions::update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
+		\update_option( 'auto_plugin_theme_update_emails', $past_failure_emails );
 
 		return $results;
 	}

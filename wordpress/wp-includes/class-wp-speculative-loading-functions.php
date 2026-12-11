@@ -9,7 +9,7 @@ class WP_Speculative_Loading_Functions {
 	/** @see wp_get_speculation_rules_configuration() */
 	public static function wp_get_speculation_rules_configuration(): ?array {
 		// By default, speculative loading is only enabled for sites with pretty permalinks when no user is logged in.
-		if ( ! is_user_logged_in() && WP_Option_Functions::get_option( 'permalink_structure' ) ) {
+		if ( ! is_user_logged_in() && \get_option( 'permalink_structure' ) ) {
 			$config = array(
 				'mode'      => 'auto',
 				'eagerness' => 'auto',
@@ -158,7 +158,7 @@ class WP_Speculative_Loading_Functions {
 		 * Otherwise, exclude specifically the URLs with a `_wpnonce` query parameter or any other query parameter
 		 * containing the word `nonce`.
 		 */
-		if ( WP_Option_Functions::get_option( 'permalink_structure' ) ) {
+		if ( \get_option( 'permalink_structure' ) ) {
 			$base_href_exclude_paths[] = $prefixer->prefix_path_pattern( '/*\\?(.+)', 'home' );
 		} else {
 			$base_href_exclude_paths[] = $prefixer->prefix_path_pattern( '/*\\?*(^|&)*nonce*=*', 'home' );

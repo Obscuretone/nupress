@@ -808,7 +808,7 @@ class wp_xmlrpc_server extends IXR_Server {
 				'isPrimary' => $is_primary,
 				'url'       => WP_Link_Template_Functions::home_url( '/' ),
 				'blogid'    => (string) $blog_id,
-				'blogName'  => WP_Option_Functions::get_option( 'blogname' ),
+				'blogName'  => \get_option( 'blogname' ),
 				'xmlrpc'    => WP_Link_Template_Functions::site_url( 'xmlrpc.php', 'rpc' ),
 			);
 
@@ -4088,7 +4088,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		if ( ! $user ) {
 			$logged_in = false;
-			if ( $allow_anon && WP_Option_Functions::get_option( 'comment_registration' ) ) {
+			if ( $allow_anon && \get_option( 'comment_registration' ) ) {
 				return new IXR_Error( 403, __( 'Sorry, you must be logged in to comment.' ) );
 			} elseif ( ! $allow_anon ) {
 				return $this->error;
@@ -4162,7 +4162,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 			$comment['user_id'] = 0;
 
-			if ( WP_Option_Functions::get_option( 'require_name_email' ) ) {
+			if ( \get_option( 'require_name_email' ) ) {
 				if ( strlen( $comment['comment_author_email'] ) < 6 || '' === $comment['comment_author'] ) {
 					return new IXR_Error( 403, __( 'Comment author name and email are required.' ) );
 				} elseif ( ! WP_Formatting_Functions::is_email( $comment['comment_author_email'] ) ) {
@@ -4445,7 +4445,7 @@ class wp_xmlrpc_server extends IXR_Server {
 				$data[ $option ] = $this->blog_options[ $option ];
 				// Is the value static or dynamic?
 				if ( isset( $data[ $option ]['option'] ) ) {
-					$data[ $option ]['value'] = WP_Option_Functions::get_option( $data[ $option ]['option'] );
+					$data[ $option ]['value'] = \get_option( $data[ $option ]['option'] );
 					unset( $data[ $option ]['option'] );
 				}
 
@@ -4500,7 +4500,7 @@ class wp_xmlrpc_server extends IXR_Server {
 				continue;
 			}
 
-			WP_Option_Functions::update_option( $this->blog_options[ $o_name ]['option'], WP_Formatting_Functions::wp_unslash( $o_value ) );
+			\update_option( $this->blog_options[ $o_name ]['option'], WP_Formatting_Functions::wp_unslash( $o_value ) );
 		}
 
 		// Now return the updated values.
@@ -5034,9 +5034,9 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$struct = array(
 			'isAdmin'  => $is_admin,
-			'url'      => WP_Option_Functions::get_option( 'home' ) . '/',
+			'url'      => \get_option( 'home' ) . '/',
 			'blogid'   => '1',
-			'blogName' => WP_Option_Functions::get_option( 'blogname' ),
+			'blogName' => \get_option( 'blogname' ),
 			'xmlrpc'   => WP_Link_Template_Functions::site_url( 'xmlrpc.php', 'rpc' ),
 		);
 
@@ -7149,7 +7149,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		// Check if the page linked to is on our site.
-		$pos1 = strpos( $pagelinkedto, str_replace( array( 'http://www.', 'http://', 'https://www.', 'https://' ), '', WP_Option_Functions::get_option( 'home' ) ) );
+		$pos1 = strpos( $pagelinkedto, str_replace( array( 'http://www.', 'http://', 'https://www.', 'https://' ), '', \get_option( 'home' ) ) );
 		if ( ! $pos1 ) {
 			return $this->pingback_error( 0, __( 'Is there no link to us?' ) );
 		}

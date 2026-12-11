@@ -138,7 +138,7 @@ class WP_Link_Template_Functions {
 			return \get_post_permalink( $post, $leavename, $sample );
 		}
 
-		$permalink = WP_Option_Functions::get_option( 'permalink_structure' );
+		$permalink = \get_option( 'permalink_structure' );
 
 		/**
 		 * Filters the permalink structure for a post before token replacement occurs.
@@ -191,7 +191,7 @@ class WP_Link_Template_Functions {
 				 * without having to assign it explicitly.
 				 */
 				if ( empty( $category ) ) {
-					$default_category = WP_Taxonomy_Functions::get_term( WP_Option_Functions::get_option( 'default_category' ), 'category' );
+					$default_category = WP_Taxonomy_Functions::get_term( \get_option( 'default_category' ), 'category' );
 					if ( $default_category && ! WP_Load_Functions::is_wp_error( $default_category ) ) {
 						$category = $default_category->slug;
 					}
@@ -302,7 +302,7 @@ class WP_Link_Template_Functions {
 	public static function get_page_link( $post = 0, $leavename = false, $sample = false ) {
 		$post = \get_post( $post );
 
-		if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID ) {
+		if ( 'page' === \get_option( 'show_on_front' ) && (int) \get_option( 'page_on_front' ) === $post->ID ) {
 			$link = WP_Link_Template_Functions::home_url( '/' );
 		} else {
 			$link = \_get_page_link( $post, $leavename, $sample );
@@ -380,7 +380,7 @@ class WP_Link_Template_Functions {
 				$parentlink = WP_Link_Template_Functions::get_permalink( $post->post_parent );
 			}
 
-			if ( is_numeric( $post->post_name ) || str_contains( WP_Option_Functions::get_option( 'permalink_structure' ), '%category%' ) ) {
+			if ( is_numeric( $post->post_name ) || str_contains( \get_option( 'permalink_structure' ), '%category%' ) ) {
 				$name = 'attachment/' . $post->post_name; // <permalink>/<int>/ is paged so we use the explicit attachment marker.
 			} else {
 				$name = $post->post_name;
@@ -580,8 +580,8 @@ class WP_Link_Template_Functions {
 
 		$unattached = 'attachment' === $post->post_type && 0 === (int) $post->post_parent;
 
-		if ( WP_Option_Functions::get_option( 'permalink_structure' ) ) {
-			if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post_id ) {
+		if ( \get_option( 'permalink_structure' ) ) {
+			if ( 'page' === \get_option( 'show_on_front' ) && (int) \get_option( 'page_on_front' ) === $post_id ) {
 				$url = \_get_page_link( $post_id );
 			} else {
 				$url = WP_Link_Template_Functions::get_permalink( $post_id );
@@ -662,7 +662,7 @@ class WP_Link_Template_Functions {
 	/** @see get_author_feed_link() */
 	public static function get_author_feed_link( $author_id, $feed = '' ) {
 		$author_id           = (int) $author_id;
-		$permalink_structure = WP_Option_Functions::get_option( 'permalink_structure' );
+		$permalink_structure = \get_option( 'permalink_structure' );
 
 		if ( empty( $feed ) ) {
 			$feed = WP_Feed_Functions::get_default_feed();
@@ -717,7 +717,7 @@ class WP_Link_Template_Functions {
 			$feed = WP_Feed_Functions::get_default_feed();
 		}
 
-		$permalink_structure = WP_Option_Functions::get_option( 'permalink_structure' );
+		$permalink_structure = \get_option( 'permalink_structure' );
 
 		if ( ! $permalink_structure ) {
 			if ( 'category' === $taxonomy ) {
@@ -976,8 +976,8 @@ class WP_Link_Template_Functions {
 		}
 
 		if ( 'post' === $post_type ) {
-			$show_on_front  = WP_Option_Functions::get_option( 'show_on_front' );
-			$page_for_posts = WP_Option_Functions::get_option( 'page_for_posts' );
+			$show_on_front  = \get_option( 'show_on_front' );
+			$page_for_posts = \get_option( 'page_for_posts' );
 
 			if ( 'page' === $show_on_front && $page_for_posts ) {
 				$link = WP_Link_Template_Functions::get_permalink( $page_for_posts );
@@ -992,7 +992,7 @@ class WP_Link_Template_Functions {
 			return false;
 		}
 
-		if ( WP_Option_Functions::get_option( 'permalink_structure' ) && is_array( $post_type_obj->rewrite ) ) {
+		if ( \get_option( 'permalink_structure' ) && is_array( $post_type_obj->rewrite ) ) {
 			$struct = ( true === $post_type_obj->has_archive ) ? $post_type_obj->rewrite['slug'] : $post_type_obj->has_archive;
 			if ( $post_type_obj->rewrite['with_front'] ) {
 				$struct = $wp_rewrite->front . $struct;
@@ -1028,7 +1028,7 @@ class WP_Link_Template_Functions {
 		}
 
 		$post_type_obj = \get_post_type_object( $post_type );
-		if ( WP_Option_Functions::get_option( 'permalink_structure' ) && is_array( $post_type_obj->rewrite ) && $post_type_obj->rewrite['feeds'] ) {
+		if ( \get_option( 'permalink_structure' ) && is_array( $post_type_obj->rewrite ) && $post_type_obj->rewrite['feeds'] ) {
 			$link  = WP_Formatting_Functions::trailingslashit( $link );
 			$link .= 'feed/';
 			if ( $feed !== $default_feed ) {
@@ -1332,7 +1332,7 @@ class WP_Link_Template_Functions {
 			$post_title = $previous ? __( 'Previous Post' ) : __( 'Next Post' );
 		}
 
-		$date = WP_Functions_Functions::mysql2date( WP_Option_Functions::get_option( 'date_format' ), $post->post_date );
+		$date = WP_Functions_Functions::mysql2date( \get_option( 'date_format' ), $post->post_date );
 
 		$title = str_replace( '%title', $post_title, $title );
 		$title = str_replace( '%date', $date, $title );
@@ -1481,7 +1481,7 @@ class WP_Link_Template_Functions {
 			/** This filter is documented in wp-includes/post-template.php */
 			$title = apply_filters( 'the_title', $title, $post->ID );
 
-			$date = WP_Functions_Functions::mysql2date( WP_Option_Functions::get_option( 'date_format' ), $post->post_date );
+			$date = WP_Functions_Functions::mysql2date( \get_option( 'date_format' ), $post->post_date );
 			$rel  = $previous ? 'prev' : 'next';
 
 			$string = '<a href="' . WP_Link_Template_Functions::get_permalink( $post ) . '" rel="' . $rel . '">';
@@ -1961,7 +1961,7 @@ class WP_Link_Template_Functions {
 
 		$result = WP_Link_Template_Functions::get_permalink();
 
-		if ( 'newest' === WP_Option_Functions::get_option( 'default_comments_page' ) ) {
+		if ( 'newest' === \get_option( 'default_comments_page' ) ) {
 			if ( $pagenum !== $max_page ) {
 				if ( $wp_rewrite->using_permalinks() ) {
 					$result = WP_Link_Template_Functions::user_trailingslashit( $wp_rewrite, WP_Formatting_Functions::trailingslashit( $result ) . $wp_rewrite->comments_pagination_base . '-' . $pagenum, 'commentpaged' );
@@ -2211,10 +2211,10 @@ class WP_Link_Template_Functions {
 		$orig_scheme = $scheme;
 
 		if ( empty( $blog_id ) || ! WP_Load_Functions::is_multisite() ) {
-			$url = WP_Option_Functions::get_option( 'home' );
+			$url = \get_option( 'home' );
 		} else {
 			\switch_to_blog( $blog_id );
-			$url = WP_Option_Functions::get_option( 'home' );
+			$url = \get_option( 'home' );
 			\restore_current_blog();
 		}
 
@@ -2254,10 +2254,10 @@ class WP_Link_Template_Functions {
 	/** @see get_site_url() */
 	public static function get_site_url( $blog_id = null, $path = '', $scheme = null ) {
 		if ( empty( $blog_id ) || ! WP_Load_Functions::is_multisite() ) {
-			$url = WP_Option_Functions::get_option( 'siteurl' );
+			$url = \get_option( 'siteurl' );
 		} else {
 			\switch_to_blog( $blog_id );
-			$url = WP_Option_Functions::get_option( 'siteurl' );
+			$url = \get_option( 'siteurl' );
 			\restore_current_blog();
 		}
 
@@ -2654,7 +2654,7 @@ class WP_Link_Template_Functions {
 		if ( \get_queried_object_id() === $post->ID ) {
 			$page = \get_query_var( 'page', 0 );
 			if ( $page >= 2 ) {
-				if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) ) {
+				if ( ! \get_option( 'permalink_structure' ) ) {
 					$canonical_url = \add_query_arg( 'page', $page, $canonical_url );
 				} else {
 					$canonical_url = WP_Formatting_Functions::trailingslashit( $canonical_url ) . \user_trailingslashit( $page, 'single_paged' );
@@ -2736,7 +2736,7 @@ class WP_Link_Template_Functions {
 			$post_type = \get_post_type_object( $post->post_type );
 
 			if ( 'page' === $post->post_type
-				&& 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID
+				&& 'page' === \get_option( 'show_on_front' ) && (int) \get_option( 'page_on_front' ) === $post->ID
 			) {
 				$shortlink = WP_Link_Template_Functions::home_url( '/' );
 			} elseif ( $post_type && $post_type->public ) {
@@ -2843,9 +2843,9 @@ class WP_Link_Template_Functions {
 				'size'           => 96,
 				'height'         => null,
 				'width'          => null,
-				'default'        => WP_Option_Functions::get_option( 'avatar_default', 'mystery' ),
+				'default'        => \get_option( 'avatar_default', 'mystery' ),
 				'force_default'  => false,
-				'rating'         => WP_Option_Functions::get_option( 'avatar_rating' ),
+				'rating'         => \get_option( 'avatar_rating' ),
 				'scheme'         => null,
 				'processed_args' => null, // If used, should be a reference.
 				'extra_attr'     => '',
@@ -2880,7 +2880,7 @@ class WP_Link_Template_Functions {
 		}
 
 		if ( empty( $args['default'] ) ) {
-			$args['default'] = WP_Option_Functions::get_option( 'avatar_default', 'mystery' );
+			$args['default'] = \get_option( 'avatar_default', 'mystery' );
 		}
 
 		switch ( $args['default'] ) {
@@ -3153,7 +3153,7 @@ class WP_Link_Template_Functions {
 	/** @see get_privacy_policy_url() */
 	public static function get_privacy_policy_url() {
 		$url            = '';
-		$policy_page_id = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id = (int) \get_option( 'wp_page_for_privacy_policy' );
 
 		if ( ! empty( $policy_page_id ) && WP_Post_Functions::get_post_status( $policy_page_id ) === 'publish' ) {
 			$url = (string) WP_Link_Template_Functions::get_permalink( $policy_page_id );
@@ -3180,7 +3180,7 @@ class WP_Link_Template_Functions {
 	public static function get_the_privacy_policy_link( $before = '', $after = '' ) {
 		$link               = '';
 		$privacy_policy_url = WP_Link_Template_Functions::get_privacy_policy_url();
-		$policy_page_id     = (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' );
+		$policy_page_id     = (int) \get_option( 'wp_page_for_privacy_policy' );
 		$page_title         = ( $policy_page_id ) ? WP_Post_Template_Functions::get_the_title( $policy_page_id ) : '';
 
 		if ( $privacy_policy_url && $page_title ) {
