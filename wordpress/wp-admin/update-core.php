@@ -210,7 +210,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) || WP_Capabi
 if ( 'upgrade-core' === $action ) {
 	// Force an update check when requested.
 	$force_check = ! empty( $_GET['force-check'] );
-	WP_Update_Functions::wp_version_check( array(), $force_check );
+	\wp_version_check( array(), $force_check );
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
 	?>

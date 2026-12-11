@@ -837,7 +837,7 @@ class WP_Automatic_Updater {
 		}
 
 		// Next, process any core update.
-		WP_Update_Functions::wp_version_check(); // Check for core updates.
+		\wp_version_check(); // Check for core updates.
 		$core_update = WP_Admin_Update_Functions::find_core_auto_update();
 
 		if ( $core_update ) {
@@ -874,7 +874,7 @@ class WP_Automatic_Updater {
 			// Clear existing caches.
 			WP_Update_Functions::wp_clean_update_cache();
 
-			WP_Update_Functions::wp_version_check();  // Check for core updates.
+			\wp_version_check();  // Check for core updates.
 			WP_Update_Functions::wp_update_themes();  // Check for theme updates.
 			WP_Update_Functions::wp_update_plugins(); // Check for plugin updates.
 		}

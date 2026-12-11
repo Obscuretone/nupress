@@ -29,7 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *                           Defaults to false, true if $extra_stats is set.
  */
 function wp_version_check( $extra_stats = array(), $force_check = false ) {
-	return WP_Update_Functions::wp_version_check( $extra_stats, $force_check );
+	global $wpdb, $wp_local_package;
+
+	return WP_Update_Functions::wp_version_check( $wpdb, $wp_local_package, $extra_stats, $force_check );
 }
 
 /**
@@ -245,7 +247,9 @@ function wp_delete_all_temp_backups() {
  * @global WP_Filesystem_Base $wp_filesystem WordPress filesystem subclass.
  */
 function _wp_delete_all_temp_backups() {
-	return WP_Update_Functions::_wp_delete_all_temp_backups();
+	global $wp_filesystem;
+
+	return WP_Update_Functions::_wp_delete_all_temp_backups( $wp_filesystem );
 }
 
 if ( ( ! WP_Functions_Functions::is_main_site() && ! WP_Load_Functions::is_network_admin() ) || WP_Load_Functions::wp_doing_ajax() ) {

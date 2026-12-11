@@ -228,7 +228,7 @@ class WP_Update_Functions {
 			return;
 		}
 
-		WP_Update_Functions::wp_version_check();
+		\wp_version_check();
 	}
 
 	/** @see _maybe_update_plugins() */
@@ -564,9 +564,7 @@ class WP_Update_Functions {
 	}
 
 	/** @see _wp_delete_all_temp_backups() */
-	public static function _wp_delete_all_temp_backups() {
-		global $wp_filesystem;
-
+	public static function _wp_delete_all_temp_backups( &$wp_filesystem ) {
 		if ( ! function_exists( 'WP_Filesystem' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
@@ -603,9 +601,7 @@ class WP_Update_Functions {
 	}
 
 	/** @see wp_version_check() */
-	public static function wp_version_check( $extra_stats = array(), $force_check = false ) {
-		global $wpdb, $wp_local_package;
-
+	public static function wp_version_check( &$wpdb, &$wp_local_package, $extra_stats = array(), $force_check = false ) {
 		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}

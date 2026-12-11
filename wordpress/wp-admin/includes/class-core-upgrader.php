@@ -137,7 +137,7 @@ class Core_Upgrader extends WP_Upgrader {
 			apply_filters( 'update_feedback', $download->get_error_message() );
 
 			// Report this failure back to WordPress.org for debugging purposes.
-			WP_Update_Functions::wp_version_check(
+			\wp_version_check(
 				array(
 					'signature_failure_code' => $download->get_error_code(),
 					'signature_failure_data' => $download->get_error_data(),
@@ -260,7 +260,7 @@ class Core_Upgrader extends WP_Upgrader {
 				}
 			}
 
-			WP_Update_Functions::wp_version_check( $stats );
+			\wp_version_check( $stats );
 		}
 
 		WP_Upgrader::release_lock( 'core_updater' );

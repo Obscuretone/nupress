@@ -15,7 +15,7 @@ class WP_Debug_Data {
 	 * @since 5.2.0
 	 */
 	public static function check_for_updates() {
-		WP_Update_Functions::wp_version_check();
+		\wp_version_check();
 		WP_Update_Functions::wp_update_plugins();
 		WP_Update_Functions::wp_update_themes();
 	}
