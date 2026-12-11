@@ -575,7 +575,7 @@ class WP_Admin_Page_Update_Core_Functions {
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$updater = new WP_Automatic_Updater();
+		$updater = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
 
 		// Defaults:
 		$upgrade_dev   = WP_Option_Functions::get_site_option( 'auto_update_core_dev', 'enabled' ) === 'enabled';

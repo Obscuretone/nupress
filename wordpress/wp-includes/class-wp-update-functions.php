@@ -559,7 +559,7 @@ class WP_Update_Functions {
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
-		$upgrader = new WP_Automatic_Updater();
+		$upgrader = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
 		$upgrader->run();
 	}
 

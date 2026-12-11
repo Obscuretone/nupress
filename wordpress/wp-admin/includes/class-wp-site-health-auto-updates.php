@@ -148,7 +148,7 @@ class WP_Site_Health_Auto_Updates {
 			class_exists( 'WP_Automatic_Updater' );
 		}
 
-		$auto_updates = new WP_Automatic_Updater();
+		$auto_updates = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
 
 		if ( ! $auto_updates->is_disabled() ) {
 			return false;
@@ -234,7 +234,7 @@ class WP_Site_Health_Auto_Updates {
 		}
 
 		$check_dirs = array_unique( $check_dirs );
-		$updater    = new WP_Automatic_Updater();
+		$updater    = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
 		$checkout   = false;
 
 		// Search all directories we've found for evidence of version control.

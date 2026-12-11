@@ -72,6 +72,17 @@
  */
 #[AllowDynamicProperties]
 class WP_Automatic_Updater {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 
 	/**
 	 * Tracks update results during processing.
@@ -365,7 +376,7 @@ class WP_Automatic_Updater {
 
 		// If it's a core update, are we actually compatible with its requirements?
 		if ( 'core' === $type ) {
-			global $wpdb;
+			$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 			/** @phpstan-var Core_Update_Offer $item */
 			$php_compat = version_compare( PHP_VERSION, $item->php_version, '>=' );
@@ -1907,7 +1918,7 @@ Thanks! -- The WordPress Team"
 	 * @return bool Whether a fatal error was detected.
 	 */
 	protected function has_fatal_error() {
-		global $upgrading;
+		$upgrading =& ( $this->wp_instance_dependencies()['upgrading'] )( 'upgrading' );
 
 		$this->fatal_error_message = null;
 
@@ -1926,7 +1937,7 @@ Thanks! -- The WordPress Team"
 		$transient    = 'scrape_key_' . $scrape_key;
 		WP_Option_Functions::set_transient( $transient, $scrape_nonce, 30 );
 
-		$cookies       = WP_Formatting_Functions::wp_unslash( $_COOKIE );
+		$cookies       = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'cookies' ) );
 		$scrape_params = array(
 			'wp_scrape_key'   => $scrape_key,
 			'wp_scrape_nonce' => $scrape_nonce,
@@ -1936,8 +1947,8 @@ Thanks! -- The WordPress Team"
 		);
 
 		// Include Basic auth in the loopback request.
-		if ( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) ) {
-			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) ) {
+			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) );
 		}
 
 		// Time to wait for loopback request to finish.

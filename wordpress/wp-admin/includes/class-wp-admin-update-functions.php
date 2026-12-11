@@ -830,7 +830,7 @@ class WP_Admin_Update_Functions {
 			class_exists( 'WP_Automatic_Updater' );
 		}
 
-		$updater = new WP_Automatic_Updater();
+		$updater = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
 		$enabled = ! $updater->is_disabled();
 
 		switch ( $type ) {
@@ -992,7 +992,7 @@ class WP_Admin_Update_Functions {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 		$auto_update = false;
-		$upgrader    = new WP_Automatic_Updater();
+		$upgrader    = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
 
 		foreach ( $updates->updates as $update ) {
 			if ( 'autoupdate' !== $update->response ) {
@@ -1091,7 +1091,7 @@ class WP_Admin_Update_Functions {
 		 * the update regardless of the schedule if either one fails.
 		 */
 		$skin    = new Automatic_Upgrader_Skin();
-		$updater = new WP_Automatic_Updater();
+		$updater = new WP_Automatic_Updater( _wp_compose_instance_dependencies( array( '@request', 'upgrading', 'wpdb' ) ) );
 
 		$message = '';
 		if ( ! $skin->request_filesystem_credentials( false, $context ) ) {
