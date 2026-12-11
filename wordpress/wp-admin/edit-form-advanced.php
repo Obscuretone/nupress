@@ -711,14 +711,14 @@ if ( 'page' === $post_type ) {
 }
 
 
-WP_Admin_Template_Functions::do_meta_boxes( $post_type, 'side', $post );
+\do_meta_boxes( $post_type, 'side', $post );
 
 ?>
 </div>
 <div id="postbox-container-2" class="postbox-container">
 <?php
 
-WP_Admin_Template_Functions::do_meta_boxes( null, 'normal', $post );
+\do_meta_boxes( null, 'normal', $post );
 
 if ( 'page' === $post_type ) {
 	/**
@@ -741,7 +741,7 @@ if ( 'page' === $post_type ) {
 }
 
 
-WP_Admin_Template_Functions::do_meta_boxes( null, 'advanced', $post );
+\do_meta_boxes( null, 'advanced', $post );
 
 ?>
 </div>
@@ -764,7 +764,7 @@ do_action( 'dbx_post_sidebar', $post );
 
 <?php
 if ( \post_type_supports( $post_type, 'comments' ) ) {
-	WP_Admin_Template_Functions::wp_comment_reply();
+	\wp_comment_reply();
 }
 ?>
 

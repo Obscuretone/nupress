@@ -2088,7 +2088,7 @@ class WP_Admin_Post_Functions {
 			<div id="poststuff" class="sidebar-open">
 				<div id="postbox-container-2" class="postbox-container">
 					<?php
-						WP_Admin_Template_Functions::do_meta_boxes(
+						\do_meta_boxes(
 							$current_screen,
 							$location,
 							$post

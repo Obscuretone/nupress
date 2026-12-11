@@ -251,7 +251,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				}
 
 				if ( $failures ) {
-					WP_Admin_Template_Functions::add_settings_error(
+					\add_settings_error(
 						'bulk_action',
 						'bulk_action',
 						sprintf(
@@ -268,7 +268,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				}
 
 				if ( $count ) {
-					WP_Admin_Template_Functions::add_settings_error(
+					\add_settings_error(
 						'bulk_action',
 						'bulk_action',
 						sprintf(
@@ -295,7 +295,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 					}
 				}
 
-				WP_Admin_Template_Functions::add_settings_error(
+				\add_settings_error(
 					'bulk_action',
 					'bulk_action',
 					sprintf(
@@ -321,7 +321,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				}
 
 				if ( $failures ) {
-					WP_Admin_Template_Functions::add_settings_error(
+					\add_settings_error(
 						'bulk_action',
 						'bulk_action',
 						sprintf(
@@ -338,7 +338,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				}
 
 				if ( $count ) {
-					WP_Admin_Template_Functions::add_settings_error(
+					\add_settings_error(
 						'bulk_action',
 						'bulk_action',
 						sprintf(

@@ -45,12 +45,12 @@ if ( isset( $_GET['action'] ) ) {
 		$nonce = 'bulk-update-plugins';
 
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
-		WP_Admin_Template_Functions::iframe_header();
+		\iframe_header();
 
 		$upgrader = new Plugin_Upgrader( new Bulk_Plugin_Upgrader_Skin( compact( 'nonce', 'url' ) ) );
 		$upgrader->bulk_upgrade( $plugins );
 
-		WP_Admin_Template_Functions::iframe_footer();
+		\iframe_footer();
 
 	} elseif ( 'upgrade-plugin' === $action ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
@@ -87,7 +87,7 @@ if ( isset( $_GET['action'] ) ) {
 			wp_redirect( WP_Link_Template_Functions::admin_url( 'update.php?action=activate-plugin&success=true&plugin=' . urlencode( $plugin ) . '&_wpnonce=' . $_GET['_wpnonce'] ) );
 			die();
 		}
-		WP_Admin_Template_Functions::iframe_header( __( 'Plugin Reactivation' ) );
+		\iframe_header( __( 'Plugin Reactivation' ) );
 		if ( isset( $_GET['success'] ) ) {
 			echo '<p>' . __( 'Plugin reactivated successfully.' ) . '</p>';
 		}
@@ -100,7 +100,7 @@ if ( isset( $_GET['action'] ) ) {
 			WP_Plugin_Functions::wp_register_plugin_realpath( WP_PLUGIN_DIR . '/' . $plugin );
 			include WP_PLUGIN_DIR . '/' . $plugin;
 		}
-		WP_Admin_Template_Functions::iframe_footer();
+		\iframe_footer();
 	} elseif ( 'install-plugin' === $action ) {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
@@ -250,12 +250,12 @@ if ( isset( $_GET['action'] ) ) {
 		$nonce = 'bulk-update-themes';
 
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
-		WP_Admin_Template_Functions::iframe_header();
+		\iframe_header();
 
 		$upgrader = new Theme_Upgrader( new Bulk_Theme_Upgrader_Skin( compact( 'nonce', 'url' ) ) );
 		$upgrader->bulk_upgrade( $themes );
 
-		WP_Admin_Template_Functions::iframe_footer();
+		\iframe_footer();
 	} elseif ( 'install-theme' === $action ) {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {

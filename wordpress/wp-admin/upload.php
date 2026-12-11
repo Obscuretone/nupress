@@ -207,7 +207,7 @@ if ( 'grid' === $mode ) {
 
 	require_once ABSPATH . 'wp-admin/admin-header.php';
 	?>
-	<div class="wrap" id="wp-media-grid" data-search="<?php WP_Admin_Template_Functions::_admin_search_query(); ?>">
+	<div class="wrap" id="wp-media-grid" data-search="<?php \_admin_search_query(); ?>">
 		<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( $title ); ?></h1>
 
 		<?php

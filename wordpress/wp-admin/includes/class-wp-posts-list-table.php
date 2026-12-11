@@ -1809,7 +1809,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 				<?php if ( ! $bulk ) : ?>
 					<fieldset class="inline-edit-date">
 						<legend><span class="title"><?php _e( 'Date' ); ?></span></legend>
-						<?php WP_Admin_Template_Functions::touch_time( 1, 1, 0, 1 ); ?>
+						<?php \touch_time( 1, 1, 0, 1 ); ?>
 					</fieldset>
 					<br class="clear" />
 				<?php endif; // $bulk ?>

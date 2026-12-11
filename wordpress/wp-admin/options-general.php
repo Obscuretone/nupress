@@ -618,10 +618,10 @@ endfor;
 ?>
 </select></td>
 </tr>
-<?php WP_Admin_Template_Functions::do_settings_fields( 'general', 'default' ); ?>
+<?php \do_settings_fields( 'general', 'default' ); ?>
 </table>
 
-<?php WP_Admin_Template_Functions::do_settings_sections( 'general' ); ?>
+<?php \do_settings_sections( 'general' ); ?>
 
 <?php WP_Admin_Template_Functions::submit_button(); ?>
 </form>

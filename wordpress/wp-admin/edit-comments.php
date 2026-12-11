@@ -456,6 +456,6 @@ if ( isset( $_REQUEST['approved'] )
 <div id="ajax-response"></div>
 
 <?php
-WP_Admin_Template_Functions::wp_comment_reply( '-1', true, 'detail' );
+\wp_comment_reply( '-1', true, 'detail' );
 WP_Admin_Template_Functions::wp_comment_trashnotice();
 require_once ABSPATH . 'wp-admin/admin-footer.php'; ?>

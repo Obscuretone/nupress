@@ -243,7 +243,7 @@ final class WP_Customize_Nav_Menus {
 				}
 
 				$post_type_label = \get_post_type_object( $post->post_type )->labels->singular_name;
-				$post_states     = WP_Admin_Template_Functions::get_post_states( $post );
+				$post_states     = \get_post_states( $post );
 				if ( ! empty( $post_states ) ) {
 					$post_type_label = implode( ',', $post_states );
 				}
@@ -410,7 +410,7 @@ final class WP_Customize_Nav_Menus {
 			}
 
 			$post_type_label = $post_type_objects[ $post->post_type ]->labels->singular_name;
-			$post_states     = WP_Admin_Template_Functions::get_post_states( $post );
+			$post_states     = \get_post_states( $post );
 			if ( ! empty( $post_states ) ) {
 				$post_type_label = implode( ',', $post_states );
 			}

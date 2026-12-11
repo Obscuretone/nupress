@@ -169,7 +169,7 @@ class WP_Admin_Nav_Menu_Functions {
 	public static function wp_nav_menu_setup() {
 		// Register meta boxes.
 		WP_Admin_Nav_Menu_Functions::wp_nav_menu_post_type_meta_boxes();
-		WP_Admin_Template_Functions::add_meta_box(
+		\add_meta_box(
 			'add-custom-links',
 			__( 'Custom Links' ),
 			'wp_nav_menu_item_link_meta_box',
@@ -251,7 +251,7 @@ class WP_Admin_Nav_Menu_Functions {
 				$id = $post_type->name;
 				// Give pages a higher priority.
 				$priority = ( 'page' === $post_type->name ? 'core' : 'default' );
-				WP_Admin_Template_Functions::add_meta_box(
+				\add_meta_box(
 					"add-post-type-{$id}",
 					$post_type->labels->name,
 					'wp_nav_menu_item_post_type_meta_box',
@@ -278,7 +278,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 			if ( $tax ) {
 				$id = $tax->name;
-				WP_Admin_Template_Functions::add_meta_box(
+				\add_meta_box(
 					"add-{$id}",
 					$tax->labels->name,
 					'wp_nav_menu_item_taxonomy_meta_box',

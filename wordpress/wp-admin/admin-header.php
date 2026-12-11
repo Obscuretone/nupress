@@ -90,7 +90,7 @@ $admin_title = apply_filters( 'admin_title', $admin_title, $title );
 
 \wp_user_settings();
 
-WP_Admin_Template_Functions::_wp_admin_html_begin();
+\_wp_admin_html_begin();
 ?>
 <title><?php echo WP_Formatting_Functions::esc_html( $admin_title ); ?></title>
 <?php

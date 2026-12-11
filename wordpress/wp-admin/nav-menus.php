@@ -1065,7 +1065,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			<input type="hidden" name="action" value="add-menu-item" />
 			<?php WP_Functions_Functions::wp_nonce_field( 'add-menu_item', 'menu-settings-column-nonce' ); ?>
 			<h2><?php _e( 'Add menu items' ); ?></h2>
-			<?php WP_Admin_Template_Functions::do_accordion_sections( 'nav-menus', 'side', null ); ?>
+			<?php \do_accordion_sections( 'nav-menus', 'side', null ); ?>
 		</form>
 
 	</div><!-- /#menu-settings-column -->

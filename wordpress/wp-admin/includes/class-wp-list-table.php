@@ -433,7 +433,7 @@ class WP_List_Table {
 		?>
 <p class="search-box">
 	<label class="screen-reader-text" for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>"><?php echo $text; ?>:</label>
-	<input type="search" id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" name="s" value="<?php WP_Admin_Template_Functions::_admin_search_query(); ?>" />
+	<input type="search" id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" name="s" value="<?php \_admin_search_query(); ?>" />
 		<?php WP_Admin_Template_Functions::submit_button( $text, 'compact', '', false, array( 'id' => 'search-submit' ) ); ?>
 </p>
 		<?php

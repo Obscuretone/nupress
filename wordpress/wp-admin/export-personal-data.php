@@ -108,7 +108,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 	<p><?php _e( 'This tool helps site owners comply with local laws and regulations by exporting known data for a given user in a .zip file.' ); ?></p>
 	<hr class="wp-header-end" />
 
-	<?php WP_Admin_Template_Functions::settings_errors(); ?>
+	<?php \settings_errors(); ?>
 
 	<form action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'export-personal-data.php' ) ); ?>" method="post" class="wp-privacy-request-form">
 		<h2><?php esc_html_e( 'Add Data Export Request' ); ?></h2>

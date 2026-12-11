@@ -1989,7 +1989,7 @@ class WP_Admin_Media_Functions {
 	public static function wp_iframe( $content_func, ...$args ) {
 		global $body_id;
 
-		WP_Admin_Template_Functions::_wp_admin_html_begin();
+		\_wp_admin_html_begin();
 		?>
 	<title><?php WP_General_Template_Functions::bloginfo( 'name' ); ?> &rsaquo; <?php _e( 'Uploads' ); ?> &#8212; <?php _e( 'WordPress' ); ?></title>
 	<?php

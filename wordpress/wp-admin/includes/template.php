@@ -128,7 +128,9 @@ function get_inline_data( $post ) {
  * @param bool   $table_row Optional. Whether to use a table instead of a div element. Default true.
  */
 function wp_comment_reply( $position = 1, $checkbox = false, $mode = 'single', $table_row = true ) {
-	return WP_Admin_Template_Functions::wp_comment_reply( $position, $checkbox, $mode, $table_row );
+	global $wp_list_table;
+
+	return WP_Admin_Template_Functions::wp_comment_reply( $wp_list_table, $position, $checkbox, $mode, $table_row );
 }
 
 /**
@@ -174,7 +176,9 @@ function _list_meta_row( $entry, &$count ) {
  * @param WP_Post $post Optional. The post being edited.
  */
 function meta_form( $post = null ) {
-	return WP_Admin_Template_Functions::meta_form( $post );
+	global $wpdb;
+
+	return WP_Admin_Template_Functions::meta_form( $wpdb, $post );
 }
 
 /**
@@ -192,7 +196,9 @@ function meta_form( $post = null ) {
  *                            Default 0|false.
  */
 function touch_time( $edit = 1, $for_post = 1, $tab_index = 0, $multi = 0 ) {
-	return WP_Admin_Template_Functions::touch_time( $edit, $for_post, $tab_index, $multi );
+	global $wp_locale;
+
+	return WP_Admin_Template_Functions::touch_time( $wp_locale, $edit, $for_post, $tab_index, $multi );
 }
 
 /**
@@ -223,7 +229,9 @@ function page_template_dropdown( $default_template = '', $post_type = 'page' ) {
  * @return void|false Void on success, false if the page has no children.
  */
 function parent_dropdown( $default_page = 0, $parent_page = 0, $level = 0, $post = null ) {
-	return WP_Admin_Template_Functions::parent_dropdown( $default_page, $parent_page, $level, $post );
+	global $wpdb;
+
+	return WP_Admin_Template_Functions::parent_dropdown( $wpdb, $default_page, $parent_page, $level, $post );
 }
 
 /**
@@ -283,7 +291,9 @@ function wp_import_upload_form( $action ) {
  *                                              to your callback). Default null.
  */
 function add_meta_box( $id, $title, $callback, $screen = null, $context = 'advanced', $priority = 'default', $callback_args = null ) {
-	return WP_Admin_Template_Functions::add_meta_box( $id, $title, $callback, $screen, $context, $priority, $callback_args );
+	global $wp_meta_boxes;
+
+	return WP_Admin_Template_Functions::add_meta_box( $wp_meta_boxes, $id, $title, $callback, $screen, $context, $priority, $callback_args );
 }
 
 
@@ -339,7 +349,9 @@ function _get_plugin_from_callback( $callback ) {
  * @return int Number of meta_boxes.
  */
 function do_meta_boxes( $screen, $context, $data_object ) {
-	return WP_Admin_Template_Functions::do_meta_boxes( $screen, $context, $data_object );
+	global $wp_meta_boxes;
+
+	return WP_Admin_Template_Functions::do_meta_boxes( $wp_meta_boxes, $_GET, $screen, $context, $data_object );
 }
 
 /**
@@ -361,7 +373,9 @@ function do_meta_boxes( $screen, $context, $data_object ) {
  *                                        all use the 'side' context.
  */
 function remove_meta_box( $id, $screen, $context ) {
-	return WP_Admin_Template_Functions::remove_meta_box( $id, $screen, $context );
+	global $wp_meta_boxes;
+
+	return WP_Admin_Template_Functions::remove_meta_box( $wp_meta_boxes, $id, $screen, $context );
 }
 
 /**
@@ -381,7 +395,9 @@ function remove_meta_box( $id, $screen, $context ) {
  * @return int Number of meta boxes as accordion sections.
  */
 function do_accordion_sections( $screen, $context, $data_object ) {
-	return WP_Admin_Template_Functions::do_accordion_sections( $screen, $context, $data_object );
+	global $wp_meta_boxes;
+
+	return WP_Admin_Template_Functions::do_accordion_sections( $wp_meta_boxes, $screen, $context, $data_object );
 }
 
 /**
@@ -416,7 +432,9 @@ function do_accordion_sections( $screen, $context, $data_object ) {
  * }
  */
 function add_settings_section( $id, $title, $callback, $page, $args = array() ) {
-	return WP_Admin_Template_Functions::add_settings_section( $id, $title, $callback, $page, $args );
+	global $wp_settings_sections;
+
+	return WP_Admin_Template_Functions::add_settings_section( $wp_settings_sections, $id, $title, $callback, $page, $args );
 }
 
 /**
@@ -455,7 +473,9 @@ function add_settings_section( $id, $title, $callback, $page, $args = array() ) 
  * }
  */
 function add_settings_field( $id, $title, $callback, $page, $section = 'default', $args = array() ) {
-	return WP_Admin_Template_Functions::add_settings_field( $id, $title, $callback, $page, $section, $args );
+	global $wp_settings_fields;
+
+	return WP_Admin_Template_Functions::add_settings_field( $wp_settings_fields, $id, $title, $callback, $page, $section, $args );
 }
 
 /**
@@ -473,7 +493,9 @@ function add_settings_field( $id, $title, $callback, $page, $section = 'default'
  * @param string $page The slug name of the page whose settings sections you want to output.
  */
 function do_settings_sections( $page ) {
-	return WP_Admin_Template_Functions::do_settings_sections( $page );
+	global $wp_settings_sections, $wp_settings_fields;
+
+	return WP_Admin_Template_Functions::do_settings_sections( $wp_settings_sections, $wp_settings_fields, $page );
 }
 
 /**
@@ -491,7 +513,9 @@ function do_settings_sections( $page ) {
  * @param string $section Slug title of the settings section whose fields you want to show.
  */
 function do_settings_fields( $page, $section ) {
-	return WP_Admin_Template_Functions::do_settings_fields( $page, $section );
+	global $wp_settings_fields;
+
+	return WP_Admin_Template_Functions::do_settings_fields( $wp_settings_fields, $page, $section );
 }
 
 /**
@@ -520,7 +544,9 @@ function do_settings_fields( $page, $section ) {
  *                        'success', 'warning', 'info'. Default 'error'.
  */
 function add_settings_error( $setting, $code, $message, $type = 'error' ) {
-	return WP_Admin_Template_Functions::add_settings_error( $setting, $code, $message, $type );
+	global $wp_settings_errors;
+
+	return WP_Admin_Template_Functions::add_settings_error( $wp_settings_errors, $setting, $code, $message, $type );
 }
 
 /**
@@ -560,7 +586,9 @@ function add_settings_error( $setting, $code, $message, $type = 'error' ) {
  * }
  */
 function get_settings_errors( $setting = '', $sanitize = false ) {
-	return WP_Admin_Template_Functions::get_settings_errors( $setting, $sanitize );
+	global $wp_settings_errors;
+
+	return WP_Admin_Template_Functions::get_settings_errors( $wp_settings_errors, $_GET, $setting, $sanitize );
 }
 
 /**
@@ -595,7 +623,9 @@ function get_settings_errors( $setting = '', $sanitize = false ) {
  *                               already been submitted.
  */
 function settings_errors( $setting = '', $sanitize = false, $hide_on_update = false ) {
-	return WP_Admin_Template_Functions::settings_errors( $setting, $sanitize, $hide_on_update );
+	global $wp_settings_errors;
+
+	return WP_Admin_Template_Functions::settings_errors( $_GET, $wp_settings_errors, $setting, $sanitize, $hide_on_update );
 }
 
 /**
@@ -644,7 +674,7 @@ function _draft_or_post_title( $post = 0 ) {
  * @since 2.7.0
  */
 function _admin_search_query() {
-	return WP_Admin_Template_Functions::_admin_search_query();
+	return WP_Admin_Template_Functions::_admin_search_query( $_REQUEST );
 }
 
 /**
@@ -663,7 +693,9 @@ function _admin_search_query() {
  * @phpstan-param false $deprecated
  */
 function iframe_header( $title = '', $deprecated = false ) {
-	return WP_Admin_Template_Functions::iframe_header( $title, $deprecated );
+	global $hook_suffix, $admin_body_class, $body_id, $wp_locale, $is_IE;
+
+	return WP_Admin_Template_Functions::iframe_header( $hook_suffix, $admin_body_class, $body_id, $wp_locale, $is_IE, $title, $deprecated );
 }
 
 /**
@@ -672,7 +704,9 @@ function iframe_header( $title = '', $deprecated = false ) {
  * @since 2.7.0
  */
 function iframe_footer() {
-	return WP_Admin_Template_Functions::iframe_footer();
+	global $hook_suffix;
+
+	return WP_Admin_Template_Functions::iframe_footer( $hook_suffix );
 }
 
 /**
@@ -701,7 +735,7 @@ function _post_states( $post, $display = true ) {
  * @return string[] Array of post state labels keyed by their state.
  */
 function get_post_states( $post ) {
-	return WP_Admin_Template_Functions::get_post_states( $post );
+	return WP_Admin_Template_Functions::get_post_states( $_REQUEST, $post );
 }
 
 /**
@@ -792,7 +826,9 @@ function get_submit_button( $text = '', $type = 'primary large', $name = 'submit
  * @global bool $is_IE
  */
 function _wp_admin_html_begin() {
-	return WP_Admin_Template_Functions::_wp_admin_html_begin();
+	global $is_IE;
+
+	return WP_Admin_Template_Functions::_wp_admin_html_begin( $is_IE );
 }
 
 /**

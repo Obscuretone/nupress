@@ -281,7 +281,7 @@ class WP_Admin_Meta_Boxes_Functions {
 							_e( 'Date and time' );
 							?>
 					</legend>
-					<?php WP_Admin_Template_Functions::touch_time( ( 'edit' === $action ), 1 ); ?>
+					<?php \touch_time( ( 'edit' === $action ), 1 ); ?>
 				</fieldset>
 			</div>
 			<?php
@@ -721,7 +721,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			}
 		}
 		WP_Admin_Template_Functions::list_meta( $metadata );
-		WP_Admin_Template_Functions::meta_form( $post );
+		\meta_form( $post );
 		?>
 </div>
 <p>
@@ -1333,25 +1333,25 @@ class WP_Admin_Meta_Boxes_Functions {
 					'__back_compat_meta_box' => true,
 				);
 
-				WP_Admin_Template_Functions::add_meta_box( 'revisionsdiv', __( 'Revisions' ), 'post_revisions_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+				\add_meta_box( 'revisionsdiv', __( 'Revisions' ), 'post_revisions_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 			}
 		}
 
 		if ( 'attachment' === $post_type ) {
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'image-edit' );
 			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'imgareaselect' );
-			WP_Admin_Template_Functions::add_meta_box( 'submitdiv', __( 'Save' ), 'attachment_submit_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'submitdiv', __( 'Save' ), 'attachment_submit_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
 			WP_Plugin_Functions::add_action( 'edit_form_after_title', 'edit_form_image_editor' );
 
 			if ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
-				WP_Admin_Template_Functions::add_meta_box( 'attachment-id3', __( 'Metadata' ), 'attachment_id3_data_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+				\add_meta_box( 'attachment-id3', __( 'Metadata' ), 'attachment_id3_data_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 			}
 		} else {
-			WP_Admin_Template_Functions::add_meta_box( 'submitdiv', __( 'Publish' ), 'post_submit_meta_box', null, 'side', 'core', $publish_callback_args );
+			\add_meta_box( 'submitdiv', __( 'Publish' ), 'post_submit_meta_box', null, 'side', 'core', $publish_callback_args );
 		}
 
 		if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( $post_type, 'post-formats' ) ) {
-			WP_Admin_Template_Functions::add_meta_box( 'formatdiv', _x( 'Format', 'post format' ), 'post_format_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'formatdiv', _x( 'Format', 'post format' ), 'post_format_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		// All taxonomies.
@@ -1369,7 +1369,7 @@ class WP_Admin_Meta_Boxes_Functions {
 				$tax_meta_box_id = $tax_name . 'div';
 			}
 
-			WP_Admin_Template_Functions::add_meta_box(
+			\add_meta_box(
 				$tax_meta_box_id,
 				$label,
 				$taxonomy->meta_box_cb,
@@ -1384,23 +1384,23 @@ class WP_Admin_Meta_Boxes_Functions {
 		}
 
 		if ( \post_type_supports( $post_type, 'page-attributes' ) || count( WP_Admin_Theme_Functions::get_page_templates( $post ) ) > 0 ) {
-			WP_Admin_Template_Functions::add_meta_box( 'pageparentdiv', $post_type_object->labels->attributes, 'page_attributes_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'pageparentdiv', $post_type_object->labels->attributes, 'page_attributes_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		if ( $thumbnail_support && WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-			WP_Admin_Template_Functions::add_meta_box( 'postimagediv', WP_Formatting_Functions::esc_html( $post_type_object->labels->featured_image ), 'post_thumbnail_meta_box', null, 'side', 'low', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'postimagediv', WP_Formatting_Functions::esc_html( $post_type_object->labels->featured_image ), 'post_thumbnail_meta_box', null, 'side', 'low', array( '__back_compat_meta_box' => true ) );
 		}
 
 		if ( \post_type_supports( $post_type, 'excerpt' ) ) {
-			WP_Admin_Template_Functions::add_meta_box( 'postexcerpt', __( 'Excerpt' ), 'post_excerpt_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'postexcerpt', __( 'Excerpt' ), 'post_excerpt_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		if ( \post_type_supports( $post_type, 'trackbacks' ) ) {
-			WP_Admin_Template_Functions::add_meta_box( 'trackbacksdiv', __( 'Send Trackbacks' ), 'post_trackback_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'trackbacksdiv', __( 'Send Trackbacks' ), 'post_trackback_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		if ( \post_type_supports( $post_type, 'custom-fields' ) ) {
-			WP_Admin_Template_Functions::add_meta_box(
+			\add_meta_box(
 				'postcustom',
 				__( 'Custom Fields' ),
 				'post_custom_meta_box',
@@ -1429,7 +1429,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		 * or if comments or pings are open.
 		 */
 		if ( WP_Comment_Template_Functions::comments_open( $post ) || WP_Comment_Template_Functions::pings_open( $post ) || \post_type_supports( $post_type, 'comments' ) ) {
-			WP_Admin_Template_Functions::add_meta_box( 'commentstatusdiv', __( 'Discussion' ), 'post_comment_status_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'commentstatusdiv', __( 'Discussion' ), 'post_comment_status_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		$statuses = \get_post_stati( array( 'public' => true ) );
@@ -1446,16 +1446,16 @@ class WP_Admin_Meta_Boxes_Functions {
 			 * allow the Comments meta box.
 			 */
 			if ( WP_Comment_Template_Functions::comments_open( $post ) || WP_Comment_Template_Functions::pings_open( $post ) || $post->comment_count > 0 || \post_type_supports( $post_type, 'comments' ) ) {
-				WP_Admin_Template_Functions::add_meta_box( 'commentsdiv', __( 'Comments' ), 'post_comment_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+				\add_meta_box( 'commentsdiv', __( 'Comments' ), 'post_comment_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 			}
 		}
 
 		if ( ! ( 'pending' === WP_Post_Functions::get_post_status( $post ) && ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->publish_posts ) ) ) {
-			WP_Admin_Template_Functions::add_meta_box( 'slugdiv', __( 'Slug' ), 'post_slug_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'slugdiv', __( 'Slug' ), 'post_slug_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		if ( \post_type_supports( $post_type, 'author' ) && WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_others_posts ) ) {
-			WP_Admin_Template_Functions::add_meta_box( 'authordiv', __( 'Author' ), 'post_author_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
+			\add_meta_box( 'authordiv', __( 'Author' ), 'post_author_meta_box', null, 'normal', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 
 		/**

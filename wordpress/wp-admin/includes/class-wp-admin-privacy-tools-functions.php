@@ -57,14 +57,14 @@ class WP_Admin_Privacy_Tools_Functions {
 			$result     = WP_Admin_Privacy_Tools_Functions::_wp_privacy_resend_request( $request_id );
 
 			if ( WP_Load_Functions::is_wp_error( $result ) ) {
-				WP_Admin_Template_Functions::add_settings_error(
+				\add_settings_error(
 					'privacy_action_email_retry',
 					'privacy_action_email_retry',
 					$result->get_error_message(),
 					'error'
 				);
 			} else {
-				WP_Admin_Template_Functions::add_settings_error(
+				\add_settings_error(
 					'privacy_action_email_retry',
 					'privacy_action_email_retry',
 					__( 'Confirmation request sent again successfully.' ),
@@ -80,7 +80,7 @@ class WP_Admin_Privacy_Tools_Functions {
 					check_admin_referer( 'personal-data-request' );
 
 					if ( ! isset( $_POST['type_of_action'], $_POST['username_or_email_for_privacy_request'] ) ) {
-						WP_Admin_Template_Functions::add_settings_error(
+						\add_settings_error(
 							'action_type',
 							'action_type',
 							__( 'Invalid personal data action.' ),
@@ -97,7 +97,7 @@ class WP_Admin_Privacy_Tools_Functions {
 					}
 
 					if ( ! in_array( $action_type, WP_User_Functions::_wp_privacy_action_request_types(), true ) ) {
-						WP_Admin_Template_Functions::add_settings_error(
+						\add_settings_error(
 							'action_type',
 							'action_type',
 							__( 'Invalid personal data action.' ),
@@ -108,7 +108,7 @@ class WP_Admin_Privacy_Tools_Functions {
 					if ( ! WP_Formatting_Functions::is_email( $username_or_email_address ) ) {
 						$user = get_user_by( 'login', $username_or_email_address );
 						if ( ! $user instanceof WP_User ) {
-							WP_Admin_Template_Functions::add_settings_error(
+							\add_settings_error(
 								'username_or_email_for_privacy_request',
 								'username_or_email_for_privacy_request',
 								__( 'Unable to add this request. A valid email address or username must be supplied.' ),
@@ -135,7 +135,7 @@ class WP_Admin_Privacy_Tools_Functions {
 					}
 
 					if ( $message ) {
-						WP_Admin_Template_Functions::add_settings_error(
+						\add_settings_error(
 							'username_or_email_for_privacy_request',
 							'username_or_email_for_privacy_request',
 							$message,
@@ -153,7 +153,7 @@ class WP_Admin_Privacy_Tools_Functions {
 					}
 
 					if ( $message ) {
-						WP_Admin_Template_Functions::add_settings_error(
+						\add_settings_error(
 							'username_or_email_for_privacy_request',
 							'username_or_email_for_privacy_request',
 							$message,

@@ -647,7 +647,7 @@ class WP_Nav_Menu_Functions {
 						if ( function_exists( 'get_post_states' ) ) {
 							$menu_post = \get_post( $menu_item->object_id );
 							if ( $menu_post instanceof WP_Post ) {
-								$post_states = WP_Admin_Template_Functions::get_post_states( $menu_post );
+								$post_states = \get_post_states( $menu_post );
 								if ( $post_states ) {
 									$menu_item->type_label = WP_Formatting_Functions::wp_strip_all_tags( implode( ', ', $post_states ) );
 								}

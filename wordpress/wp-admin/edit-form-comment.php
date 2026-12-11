@@ -175,7 +175,7 @@ printf( __( 'Submitted on: %s' ), '<b>' . $submitted . '</b>' );
  */
 global $action;
 
-WP_Admin_Template_Functions::touch_time( ( 'editcomment' === $action ), 0 );
+\touch_time( ( 'editcomment' === $action ), 0 );
 ?>
 </fieldset>
 </div>
@@ -426,7 +426,7 @@ do_action( 'add_meta_boxes', 'comment', $comment );
  */
 do_action( 'add_meta_boxes_comment', $comment );
 
-WP_Admin_Template_Functions::do_meta_boxes( null, 'normal', $comment );
+\do_meta_boxes( null, 'normal', $comment );
 
 $referer = \wp_get_referer();
 ?>

@@ -95,7 +95,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 </fieldset></td>
 </tr>
 
-<?php WP_Admin_Template_Functions::do_settings_fields( 'media', 'default' ); ?>
+<?php \do_settings_fields( 'media', 'default' ); ?>
 </table>
 
 <?php
@@ -106,7 +106,7 @@ if ( isset( $GLOBALS['wp_settings']['media']['embeds'] ) ) :
 	?>
 <h2 id="wp-settings-section-embeds" class="title"><?php _e( 'Embeds' ); ?></h2>
 <table class="form-table" role="presentation">
-	<?php WP_Admin_Template_Functions::do_settings_fields( 'media', 'embeds' ); ?>
+	<?php \do_settings_fields( 'media', 'embeds' ); ?>
 </table>
 <?php endif; ?>
 
@@ -150,11 +150,11 @@ if ( isset( $GLOBALS['wp_settings']['media']['embeds'] ) ) :
 </td>
 </tr>
 
-	<?php WP_Admin_Template_Functions::do_settings_fields( 'media', 'uploads' ); ?>
+	<?php \do_settings_fields( 'media', 'uploads' ); ?>
 </table>
 <?php endif; ?>
 
-<?php WP_Admin_Template_Functions::do_settings_sections( 'media' ); ?>
+<?php \do_settings_sections( 'media' ); ?>
 
 <?php WP_Admin_Template_Functions::submit_button(); ?>
 

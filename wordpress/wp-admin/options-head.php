@@ -17,7 +17,7 @@ $action = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_tex
 
 if ( isset( $_GET['updated'] ) && isset( $_GET['page'] ) ) {
 	// For back-compat with plugins that don't use the Settings API and just set updated=1 in the redirect.
-	WP_Admin_Template_Functions::add_settings_error( 'general', 'settings_updated', __( 'Settings saved.' ), 'success' );
+	\add_settings_error( 'general', 'settings_updated', __( 'Settings saved.' ), 'success' );
 }
 
-WP_Admin_Template_Functions::settings_errors();
+\settings_errors();

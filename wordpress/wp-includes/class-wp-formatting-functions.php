@@ -3815,7 +3815,7 @@ EOF;
 
 			$value = \get_option( $option );
 			if ( function_exists( 'add_settings_error' ) ) {
-				WP_Admin_Template_Functions::add_settings_error( $option, "invalid_{$option}", $error );
+				\add_settings_error( $option, "invalid_{$option}", $error );
 			}
 		}
 

@@ -490,7 +490,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		?>
 		<p class="search-box">
 			<label for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>"><?php echo $text; ?></label>
-			<input type="search" id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" class="wp-filter-search" name="s" value="<?php WP_Admin_Template_Functions::_admin_search_query(); ?>" />
+			<input type="search" id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" class="wp-filter-search" name="s" value="<?php \_admin_search_query(); ?>" />
 			<?php WP_Admin_Template_Functions::submit_button( $text, 'hide-if-js', '', false, array( 'id' => 'search-submit' ) ); ?>
 		</p>
 		<?php

@@ -23,12 +23,12 @@ class WP_Admin_Theme_Install_Functions {
 			\wp_die( $theme );
 		}
 
-		WP_Admin_Template_Functions::iframe_header( __( 'Theme Installation' ) );
+		\iframe_header( __( 'Theme Installation' ) );
 		if ( ! isset( $wp_list_table ) ) {
 			$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Theme_Install_List_Table' );
 		}
 		$wp_list_table->theme_installer_single( $theme );
-		WP_Admin_Template_Functions::iframe_footer();
+		\iframe_footer();
 		exit;
 	}
 

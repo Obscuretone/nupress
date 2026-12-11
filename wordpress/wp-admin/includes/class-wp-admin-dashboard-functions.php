@@ -198,7 +198,7 @@ class WP_Admin_Dashboard_Functions {
 			$priority = 'core';
 		}
 
-		WP_Admin_Template_Functions::add_meta_box( $widget_id, $widget_name, $callback, $screen, $context, $priority, $callback_args );
+		\add_meta_box( $widget_id, $widget_name, $callback, $screen, $context, $priority, $callback_args );
 	}
 
 	/** @see _wp_dashboard_control_callback() */
@@ -464,7 +464,7 @@ class WP_Admin_Dashboard_Functions {
 				WP_Admin_List_Table_Functions::_get_list_table( 'WP_Comments_List_Table' )->views();
 			}
 
-			WP_Admin_Template_Functions::wp_comment_reply( -1, false, 'dashboard', false );
+			\wp_comment_reply( -1, false, 'dashboard', false );
 			WP_Admin_Template_Functions::wp_comment_trashnotice();
 
 			echo '</div>';
@@ -801,16 +801,16 @@ class WP_Admin_Dashboard_Functions {
 		?>
 <div id="dashboard-widgets" class="metabox-holder<?php echo $columns_css; ?>">
 	<div id="postbox-container-1" class="postbox-container">
-	<?php WP_Admin_Template_Functions::do_meta_boxes( $screen->id, 'normal', '' ); ?>
+	<?php \do_meta_boxes( $screen->id, 'normal', '' ); ?>
 	</div>
 	<div id="postbox-container-2" class="postbox-container">
-	<?php WP_Admin_Template_Functions::do_meta_boxes( $screen->id, 'side', '' ); ?>
+	<?php \do_meta_boxes( $screen->id, 'side', '' ); ?>
 	</div>
 	<div id="postbox-container-3" class="postbox-container">
-	<?php WP_Admin_Template_Functions::do_meta_boxes( $screen->id, 'column3', '' ); ?>
+	<?php \do_meta_boxes( $screen->id, 'column3', '' ); ?>
 	</div>
 	<div id="postbox-container-4" class="postbox-container">
-	<?php WP_Admin_Template_Functions::do_meta_boxes( $screen->id, 'column4', '' ); ?>
+	<?php \do_meta_boxes( $screen->id, 'column4', '' ); ?>
 	</div>
 </div>
 

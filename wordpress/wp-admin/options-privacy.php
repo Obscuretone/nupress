@@ -87,7 +87,7 @@ if ( ! empty( $action ) ) {
 			$privacy_page_message_type    = 'info';
 		}
 
-		WP_Admin_Template_Functions::add_settings_error( 'page_for_privacy_policy', 'page_for_privacy_policy', $privacy_page_updated_message, $privacy_page_message_type );
+		\add_settings_error( 'page_for_privacy_policy', 'page_for_privacy_policy', $privacy_page_updated_message, $privacy_page_message_type );
 	} elseif ( 'create-privacy-page' === $action ) {
 
 		if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
@@ -106,7 +106,7 @@ if ( ! empty( $action ) ) {
 		);
 
 		if ( WP_Load_Functions::is_wp_error( $privacy_policy_page_id ) ) {
-			WP_Admin_Template_Functions::add_settings_error(
+			\add_settings_error(
 				'page_for_privacy_policy',
 				'page_for_privacy_policy',
 				__( 'Unable to create a Privacy Policy page.' ),
@@ -130,7 +130,7 @@ if ( ! empty( $privacy_policy_page_id ) ) {
 	$privacy_policy_page = \get_post( $privacy_policy_page_id );
 
 	if ( ! $privacy_policy_page instanceof WP_Post ) {
-		WP_Admin_Template_Functions::add_settings_error(
+		\add_settings_error(
 			'page_for_privacy_policy',
 			'page_for_privacy_policy',
 			__( 'The currently selected Privacy Policy page does not exist. Please create or select a new page.' ),
@@ -138,7 +138,7 @@ if ( ! empty( $privacy_policy_page_id ) ) {
 		);
 	} else {
 		if ( 'trash' === $privacy_policy_page->post_status ) {
-			WP_Admin_Template_Functions::add_settings_error(
+			\add_settings_error(
 				'page_for_privacy_policy',
 				'page_for_privacy_policy',
 				sprintf(

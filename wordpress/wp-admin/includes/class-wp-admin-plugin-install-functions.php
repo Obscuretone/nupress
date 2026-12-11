@@ -572,7 +572,7 @@ class WP_Admin_Plugin_Install_Functions {
 			$section = array_key_first( (array) $api->sections );
 		}
 
-		WP_Admin_Template_Functions::iframe_header( __( 'Plugin Installation' ) );
+		\iframe_header( __( 'Plugin Installation' ) );
 
 		$_with_banner = '';
 
@@ -860,7 +860,7 @@ class WP_Admin_Plugin_Install_Functions {
 		WP_Admin_File_Functions::wp_print_request_filesystem_credentials_modal();
 		WP_Admin_Update_Functions::wp_print_admin_notice_templates();
 
-		WP_Admin_Template_Functions::iframe_footer();
+		\iframe_footer();
 		exit;
 	}
 

@@ -203,7 +203,7 @@ $thread_comments_depth .= '</select>';
 </p>
 </fieldset></td>
 </tr>
-<?php WP_Admin_Template_Functions::do_settings_fields( 'discussion', 'default' ); ?>
+<?php \do_settings_fields( 'discussion', 'default' ); ?>
 </table>
 
 <h2 id="wp-settings-section-avatars" class="title"><?php _e( 'Avatars' ); ?></h2>
@@ -315,10 +315,10 @@ echo apply_filters( 'default_avatar_select', $avatar_list );
 
 </fieldset></td>
 </tr>
-<?php WP_Admin_Template_Functions::do_settings_fields( 'discussion', 'avatars' ); ?>
+<?php \do_settings_fields( 'discussion', 'avatars' ); ?>
 </table>
 
-<?php WP_Admin_Template_Functions::do_settings_sections( 'discussion' ); ?>
+<?php \do_settings_sections( 'discussion' ); ?>
 
 <?php WP_Admin_Template_Functions::submit_button(); ?>
 </form>

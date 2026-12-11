@@ -214,11 +214,11 @@ if ( $structure_updated ) {
 		}
 	}
 
-	if ( ! WP_Admin_Template_Functions::get_settings_errors() ) {
-		WP_Admin_Template_Functions::add_settings_error( 'general', 'settings_updated', $message, 'success' );
+	if ( ! \get_settings_errors() ) {
+		\add_settings_error( 'general', 'settings_updated', $message, 'success' );
 	}
 
-	WP_Option_Functions::set_transient( 'settings_errors', WP_Admin_Template_Functions::get_settings_errors(), 30 ); // 30 seconds.
+	WP_Option_Functions::set_transient( 'settings_errors', \get_settings_errors(), 30 ); // 30 seconds.
 
 	wp_redirect( WP_Link_Template_Functions::admin_url( 'options-permalink.php?settings-updated=true' ) );
 	exit;
@@ -496,10 +496,10 @@ printf(
 		</td>
 	</tr>
 	<?php endif; ?>
-	<?php WP_Admin_Template_Functions::do_settings_fields( 'permalink', 'optional' ); ?>
+	<?php \do_settings_fields( 'permalink', 'optional' ); ?>
 </table>
 
-<?php WP_Admin_Template_Functions::do_settings_sections( 'permalink' ); ?>
+<?php \do_settings_sections( 'permalink' ); ?>
 
 <?php WP_Admin_Template_Functions::submit_button(); ?>
 </form>

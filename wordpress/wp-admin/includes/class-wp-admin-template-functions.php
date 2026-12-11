@@ -332,9 +332,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see parent_dropdown() */
-	public static function parent_dropdown( $default_page = 0, $parent_page = 0, $level = 0, $post = null ) {
-		global $wpdb;
-
+	public static function parent_dropdown( &$wpdb, $default_page = 0, $parent_page = 0, $level = 0, $post = null ) {
 		$post  = \get_post( $post );
 		$items = $wpdb->get_results(
 			$wpdb->prepare(
@@ -357,7 +355,7 @@ class WP_Admin_Template_Functions {
 				$selected = WP_General_Template_Functions::selected( $default_page, $item->ID, false );
 
 				echo "\n\t<option class='level-$level' value='$item->ID' $selected>$pad " . WP_Formatting_Functions::esc_html( $item->post_title ) . '</option>';
-				WP_Admin_Template_Functions::parent_dropdown( $default_page, $item->ID, $level + 1 );
+				WP_Admin_Template_Functions::parent_dropdown( $wpdb, $default_page, $item->ID, $level + 1 );
 			}
 		} else {
 			return false;
@@ -386,16 +384,14 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see add_meta_box() */
-	public static function add_meta_box( $id, $title, $callback, $screen = null, $context = 'advanced', $priority = 'default', $callback_args = null ) {
-		global $wp_meta_boxes;
-
+	public static function add_meta_box( &$wp_meta_boxes, $id, $title, $callback, $screen = null, $context = 'advanced', $priority = 'default', $callback_args = null ) {
 		if ( empty( $screen ) ) {
 			$screen = \get_current_screen();
 		} elseif ( is_string( $screen ) ) {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		} elseif ( is_array( $screen ) ) {
 			foreach ( $screen as $single_screen ) {
-				WP_Admin_Template_Functions::add_meta_box( $id, $title, $callback, $single_screen, $context, $priority, $callback_args );
+				WP_Admin_Template_Functions::add_meta_box( $wp_meta_boxes, $id, $title, $callback, $single_screen, $context, $priority, $callback_args );
 			}
 		}
 
@@ -557,8 +553,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see do_meta_boxes() */
-	public static function do_meta_boxes( $screen, $context, $data_object ) {
-		global $wp_meta_boxes;
+	public static function do_meta_boxes( &$wp_meta_boxes, &$request_get, $screen, $context, $data_object ) {
 		static $already_sorted = false;
 
 		if ( empty( $screen ) ) {
@@ -583,7 +578,7 @@ class WP_Admin_Template_Functions {
 			foreach ( $sorted as $box_context => $ids ) {
 				foreach ( explode( ',', $ids ) as $id ) {
 					if ( $id && 'dashboard_browser_nag' !== $id ) {
-						WP_Admin_Template_Functions::add_meta_box( $id, null, null, $screen, $box_context, 'sorted' );
+						WP_Admin_Template_Functions::add_meta_box( $wp_meta_boxes, $id, null, null, $screen, $box_context, 'sorted' );
 					}
 				}
 			}
@@ -689,7 +684,7 @@ class WP_Admin_Template_Functions {
 
 						echo '<div class="inside">' . "\n";
 
-						if ( WP_DEBUG && ! $block_compatible && 'edit' === $screen->parent_base && ! $screen->is_block_editor() && ! isset( $_GET['meta-box-loader'] ) ) {
+						if ( WP_DEBUG && ! $block_compatible && 'edit' === $screen->parent_base && ! $screen->is_block_editor() && ! isset( $request_get['meta-box-loader'] ) ) {
 							$plugin = WP_Admin_Template_Functions::_get_plugin_from_callback( $box['callback'] );
 							if ( $plugin ) {
 								$meta_box_not_compatible_message = sprintf(
@@ -720,16 +715,14 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see remove_meta_box() */
-	public static function remove_meta_box( $id, $screen, $context ) {
-		global $wp_meta_boxes;
-
+	public static function remove_meta_box( &$wp_meta_boxes, $id, $screen, $context ) {
 		if ( empty( $screen ) ) {
 			$screen = \get_current_screen();
 		} elseif ( is_string( $screen ) ) {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		} elseif ( is_array( $screen ) ) {
 			foreach ( $screen as $single_screen ) {
-				WP_Admin_Template_Functions::remove_meta_box( $id, $single_screen, $context );
+				WP_Admin_Template_Functions::remove_meta_box( $wp_meta_boxes, $id, $single_screen, $context );
 			}
 		}
 
@@ -747,9 +740,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see add_settings_section() */
-	public static function add_settings_section( $id, $title, $callback, $page, $args = array() ) {
-		global $wp_settings_sections;
-
+	public static function add_settings_section( &$wp_settings_sections, $id, $title, $callback, $page, $args = array() ) {
 		$defaults = array(
 			'id'             => $id,
 			'title'          => $title,
@@ -791,9 +782,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see add_settings_field() */
-	public static function add_settings_field( $id, $title, $callback, $page, $section = 'default', $args = array() ) {
-		global $wp_settings_fields;
-
+	public static function add_settings_field( &$wp_settings_fields, $id, $title, $callback, $page, $section = 'default', $args = array() ) {
 		if ( 'misc' === $page ) {
 			WP_Functions_Functions::_deprecated_argument(
 				'add_settings_field',
@@ -829,9 +818,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see do_settings_sections() */
-	public static function do_settings_sections( $page ) {
-		global $wp_settings_sections, $wp_settings_fields;
-
+	public static function do_settings_sections( &$wp_settings_sections, &$wp_settings_fields, $page ) {
 		if ( ! isset( $wp_settings_sections[ $page ] ) ) {
 			return;
 		}
@@ -856,7 +843,7 @@ class WP_Admin_Template_Functions {
 
 			if ( isset( $wp_settings_fields[ $page ][ $section['id'] ] ) ) {
 				echo '<table class="form-table" role="presentation">';
-				WP_Admin_Template_Functions::do_settings_fields( $page, $section['id'] );
+				WP_Admin_Template_Functions::do_settings_fields( $wp_settings_fields, $page, $section['id'] );
 				echo '</table>';
 			}
 
@@ -867,9 +854,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see do_settings_fields() */
-	public static function do_settings_fields( $page, $section ) {
-		global $wp_settings_fields;
-
+	public static function do_settings_fields( &$wp_settings_fields, $page, $section ) {
 		if ( ! isset( $wp_settings_fields[ $page ][ $section ] ) ) {
 			return;
 		}
@@ -897,9 +882,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see add_settings_error() */
-	public static function add_settings_error( $setting, $code, $message, $type = 'error' ) {
-		global $wp_settings_errors;
-
+	public static function add_settings_error( &$wp_settings_errors, $setting, $code, $message, $type = 'error' ) {
 		$wp_settings_errors[] = array(
 			'setting' => $setting,
 			'code'    => $code,
@@ -909,9 +892,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see get_settings_errors() */
-	public static function get_settings_errors( $setting = '', $sanitize = false ) {
-		global $wp_settings_errors;
-
+	public static function get_settings_errors( &$wp_settings_errors, &$request_get, $setting = '', $sanitize = false ) {
 		/*
 		 * If $sanitize is true, manually re-run the sanitization for this option
 		 * This allows the $sanitize_callback from register_setting() to run, adding
@@ -922,7 +903,7 @@ class WP_Admin_Template_Functions {
 		}
 
 		// If settings were passed back from options.php then use them.
-		if ( isset( $_GET['settings-updated'] ) && $_GET['settings-updated'] && WP_Option_Functions::get_transient( 'settings_errors' ) ) {
+		if ( isset( $request_get['settings-updated'] ) && $request_get['settings-updated'] && WP_Option_Functions::get_transient( 'settings_errors' ) ) {
 			$wp_settings_errors = array_merge( (array) $wp_settings_errors, WP_Option_Functions::get_transient( 'settings_errors' ) );
 			WP_Option_Functions::delete_transient( 'settings_errors' );
 		}
@@ -949,13 +930,13 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see settings_errors() */
-	public static function settings_errors( $setting = '', $sanitize = false, $hide_on_update = false ) {
+	public static function settings_errors( &$request_get, &$wp_settings_errors, $setting = '', $sanitize = false, $hide_on_update = false ) {
 
-		if ( $hide_on_update && ! empty( $_GET['settings-updated'] ) ) {
+		if ( $hide_on_update && ! empty( $request_get['settings-updated'] ) ) {
 			return;
 		}
 
-		$settings_errors = WP_Admin_Template_Functions::get_settings_errors( $setting, $sanitize );
+		$settings_errors = WP_Admin_Template_Functions::get_settings_errors( $wp_settings_errors, $request_get, $setting, $sanitize );
 
 		if ( empty( $settings_errors ) ) {
 			return;
@@ -1024,13 +1005,13 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see _admin_search_query() */
-	public static function _admin_search_query() {
-		echo isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) : '';
+	public static function _admin_search_query( &$request_parameters ) {
+		echo isset( $request_parameters['s'] ) ? WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $request_parameters['s'] ) ) : '';
 	}
 
 	/** @see _post_states() */
 	public static function _post_states( $post, $display = true ) {
-		$post_states      = WP_Admin_Template_Functions::get_post_states( $post );
+		$post_states      = \get_post_states( $post );
 		$post_states_html = '';
 
 		if ( ! empty( $post_states ) ) {
@@ -1071,13 +1052,13 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see get_post_states() */
-	public static function get_post_states( $post ) {
+	public static function get_post_states( &$request_parameters, $post ) {
 		$post_states = array();
 		if ( ! $post instanceof WP_Post ) {
 			return $post_states;
 		}
 
-		$post_status = $_REQUEST['post_status'] ?? '';
+		$post_status = $request_parameters['post_status'] ?? '';
 
 		if ( ! empty( $post->post_password ) ) {
 			$post_states['protected'] = _x( 'Password protected', 'post status' );
@@ -1462,8 +1443,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see wp_comment_reply() */
-	public static function wp_comment_reply( $position = 1, $checkbox = false, $mode = 'single', $table_row = true ) {
-		global $wp_list_table;
+	public static function wp_comment_reply( &$wp_list_table, $position = 1, $checkbox = false, $mode = 'single', $table_row = true ) {
 		/**
 		 * Filters the in-line comment reply-to form output in the Comments
 		 * list table.
@@ -1662,8 +1642,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see meta_form() */
-	public static function meta_form( $post = null ) {
-		global $wpdb;
+	public static function meta_form( &$wpdb, $post = null ) {
 		$post = \get_post( $post );
 
 		/**
@@ -1764,8 +1743,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see touch_time() */
-	public static function touch_time( $edit = 1, $for_post = 1, $tab_index = 0, $multi = 0 ) {
-		global $wp_locale;
+	public static function touch_time( &$wp_locale, $edit = 1, $for_post = 1, $tab_index = 0, $multi = 0 ) {
 		$post = \get_post();
 
 		if ( $for_post ) {
@@ -1905,9 +1883,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see do_accordion_sections() */
-	public static function do_accordion_sections( $screen, $context, $data_object ) {
-		global $wp_meta_boxes;
-
+	public static function do_accordion_sections( &$wp_meta_boxes, $screen, $context, $data_object ) {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'accordion' );
 
 		if ( empty( $screen ) ) {
@@ -2014,9 +1990,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see iframe_header() */
-	public static function iframe_header( $title = '', $deprecated = false ) {
-		global $hook_suffix, $admin_body_class, $body_id, $wp_locale;
-
+	public static function iframe_header( &$hook_suffix, &$admin_body_class, &$body_id, &$wp_locale, &$is_IE, $title = '', $deprecated = false ) {
 		\show_admin_bar( false );
 
 		$admin_body_class = preg_replace( '/[^a-z0-9_-]+/i', '-', $hook_suffix );
@@ -2024,7 +1998,7 @@ class WP_Admin_Template_Functions {
 		$current_screen = \get_current_screen();
 
 		header( 'Content-Type: ' . \get_option( 'html_type' ) . '; charset=' . \get_option( 'blog_charset' ) );
-		WP_Admin_Template_Functions::_wp_admin_html_begin();
+		WP_Admin_Template_Functions::_wp_admin_html_begin( $is_IE );
 		?>
 <title><?php WP_General_Template_Functions::bloginfo( 'name' ); ?> &rsaquo; <?php echo $title; ?> &#8212; <?php _e( 'WordPress' ); ?></title>
 	<?php
@@ -2120,7 +2094,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see iframe_footer() */
-	public static function iframe_footer() {
+	public static function iframe_footer( &$hook_suffix ) {
 		/*
 		 * We're going to hide any footer output on iFrame pages,
 		 * but run the hooks anyway since they output JavaScript
@@ -2130,7 +2104,6 @@ class WP_Admin_Template_Functions {
 		/**
 		 * @global string $hook_suffix
 		 */
-		global $hook_suffix;
 		?>
 	<div class="hidden">
 	<?php
@@ -2159,9 +2132,7 @@ class WP_Admin_Template_Functions {
 	}
 
 	/** @see _wp_admin_html_begin() */
-	public static function _wp_admin_html_begin() {
-		global $is_IE;
-
+	public static function _wp_admin_html_begin( &$is_IE ) {
 		$admin_html_class = ( \is_admin_bar_showing() ) ? 'wp-toolbar' : '';
 
 		if ( $is_IE ) {

@@ -301,7 +301,7 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 				$_POST['timezone_string'] = '';
 			}
 
-			WP_Admin_Template_Functions::add_settings_error(
+			\add_settings_error(
 				'general',
 				'settings_updated',
 				__( 'The timezone you have entered is not valid. Please select a valid timezone.' ),
@@ -362,7 +362,7 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 			WP_L10n_Functions::load_default_textdomain( $user_language_new );
 		}
 	} else {
-		WP_Admin_Template_Functions::add_settings_error( 'general', 'settings_updated', __( 'Settings save failed.' ), 'error' );
+		\add_settings_error( 'general', 'settings_updated', __( 'Settings save failed.' ), 'error' );
 	}
 
 	/*
@@ -370,11 +370,11 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 	 */
 
 	// If no settings errors were registered add a general 'updated' message.
-	if ( ! count( WP_Admin_Template_Functions::get_settings_errors() ) ) {
-		WP_Admin_Template_Functions::add_settings_error( 'general', 'settings_updated', __( 'Settings saved.' ), 'success' );
+	if ( ! count( \get_settings_errors() ) ) {
+		\add_settings_error( 'general', 'settings_updated', __( 'Settings saved.' ), 'success' );
 	}
 
-	WP_Option_Functions::set_transient( 'settings_errors', WP_Admin_Template_Functions::get_settings_errors(), 30 ); // 30 seconds.
+	WP_Option_Functions::set_transient( 'settings_errors', \get_settings_errors(), 30 ); // 30 seconds.
 
 	// Redirect back to the settings page that was submitted.
 	$goback = \add_query_arg( 'settings-updated', 'true', \wp_get_referer() );

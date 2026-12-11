@@ -132,8 +132,8 @@ if ( \get_option( 'link_manager_enabled' ) ) :
 <?php endif; ?>
 
 <?php
-WP_Admin_Template_Functions::do_settings_fields( 'writing', 'default' );
-WP_Admin_Template_Functions::do_settings_fields( 'writing', 'remote_publishing' ); // A deprecated section.
+\do_settings_fields( 'writing', 'default' );
+\do_settings_fields( 'writing', 'remote_publishing' ); // A deprecated section.
 ?>
 </table>
 
@@ -198,7 +198,7 @@ if ( apply_filters( 'enable_post_by_email_configuration', true ) ) {
 	?>
 </td>
 </tr>
-	<?php WP_Admin_Template_Functions::do_settings_fields( 'writing', 'post_via_email' ); ?>
+	<?php \do_settings_fields( 'writing', 'post_via_email' ); ?>
 </table>
 <?php } ?>
 
@@ -244,7 +244,7 @@ if ( apply_filters( 'enable_update_services_configuration', true ) ) {
 	<?php endif; ?>
 <?php } // enable_update_services_configuration ?>
 
-<?php WP_Admin_Template_Functions::do_settings_sections( 'writing' ); ?>
+<?php \do_settings_sections( 'writing' ); ?>
 
 <?php WP_Admin_Template_Functions::submit_button(); ?>
 </form>

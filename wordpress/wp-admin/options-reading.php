@@ -67,7 +67,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 WP_Admin_Plugin_Functions::settings_fields( 'reading' );
 
 if ( ! WP_Functions_Functions::is_utf8_charset() ) {
-	WP_Admin_Template_Functions::add_settings_field( 'blog_charset', __( 'Encoding for pages and feeds' ), 'options_reading_blog_charset', 'reading', 'default', array( 'label_for' => 'blog_charset' ) );
+	\add_settings_field( 'blog_charset', __( 'Encoding for pages and feeds' ), 'options_reading_blog_charset', 'reading', 'default', array( 'label_for' => 'blog_charset' ) );
 }
 ?>
 
@@ -247,10 +247,10 @@ $fieldset_aria_describedby   = $has_action_blog_privacy_selector ? ' aria-descri
 </fieldset></td>
 </tr>
 
-<?php WP_Admin_Template_Functions::do_settings_fields( 'reading', 'default' ); ?>
+<?php \do_settings_fields( 'reading', 'default' ); ?>
 </table>
 
-<?php WP_Admin_Template_Functions::do_settings_sections( 'reading' ); ?>
+<?php \do_settings_sections( 'reading' ); ?>
 
 <?php WP_Admin_Template_Functions::submit_button(); ?>
 </form>
