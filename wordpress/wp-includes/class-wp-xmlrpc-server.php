@@ -22,6 +22,13 @@
  */
 #[AllowDynamicProperties]
 class wp_xmlrpc_server extends IXR_Server {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'wpdb' ) );
+	}
+
 	/**
 	 * Methods.
 	 *
@@ -77,7 +84,9 @@ class wp_xmlrpc_server extends IXR_Server {
 	 *
 	 * @since 1.5.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->methods = array(
 			// WordPress API.
 			'wp.getUsersBlogs'                 => 'this:wp_getUsersBlogs',
@@ -3376,7 +3385,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 * @return array|IXR_Error
 	 */
 	public function wp_getPageList( $args ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$this->escape( $args );
 
@@ -5068,11 +5077,11 @@ class wp_xmlrpc_server extends IXR_Server {
 			return $blogs;
 		}
 
-		if ( $_SERVER['HTTP_HOST'] === $domain && $_SERVER['REQUEST_URI'] === $path ) {
+		if ( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_HOST'] === $domain && ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REQUEST_URI'] === $path ) {
 			return $blogs;
 		} else {
 			foreach ( (array) $blogs as $blog ) {
-				if ( str_contains( $blog['url'], $_SERVER['HTTP_HOST'] ) ) {
+				if ( str_contains( $blog['url'], ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['HTTP_HOST'] ) ) {
 					return array( $blog );
 				}
 			}
@@ -5908,7 +5917,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 * @param string $post_content Post Content for attachment.
 	 */
 	public function attach_uploads( $post_id, $post_content ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		// Find any unattached files.
 		$attachments = $wpdb->get_results( "SELECT ID, guid FROM {$wpdb->posts} WHERE post_parent = '0' AND post_type = 'attachment'" );
@@ -7012,7 +7021,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 * @return array|IXR_Error
 	 */
 	public function mt_getTrackbackPings( $post_id ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'mt.getTrackbackPings', $post_id, $this );
@@ -7113,7 +7122,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 * @return string|IXR_Error
 	 */
 	public function pingback_ping( $args ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		/*
 		 * Checked before the `xmlrpc_call` action and any database or network work, so repeated
@@ -7231,7 +7240,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		 */
 		sleep( 1 );
 
-		$remote_ip = preg_replace( '/[^0-9a-fA-F:., ]/', '', $_SERVER['REMOTE_ADDR'] );
+		$remote_ip = preg_replace( '/[^0-9a-fA-F:., ]/', '', ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['REMOTE_ADDR'] );
 
 		/** This filter is documented in wp-includes/class-wp-http.php */
 		$user_agent = apply_filters( 'http_headers_useragent', 'WordPress/' . \get_bloginfo( 'version' ) . '; ' . \get_bloginfo( 'url' ), $pagelinkedfrom );
@@ -7380,7 +7389,7 @@ class wp_xmlrpc_server extends IXR_Server {
 	 * @return array|IXR_Error
 	 */
 	public function pingback_extensions_getPingbacks( $url ) {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'pingback.extensions.getPingbacks', $url, $this );
