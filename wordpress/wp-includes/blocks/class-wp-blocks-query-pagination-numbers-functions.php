@@ -7,15 +7,14 @@
 
 class WP_Blocks_Query_Pagination_Numbers_Functions {
 	/** @see render_block_core_query_pagination_numbers() */
-	public static function render_block_core_query_pagination_numbers( $attributes, $content, $block ) {
+	public static function render_block_core_query_pagination_numbers( &$wp_query, &$request_get, $attributes, $content, $block ) {
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
 		$enhanced_pagination = (bool) ( $block->context['enhancedPagination'] ?? false );
-		$page                = empty( $_GET[ $page_key ] ) ? 1 : (int) $_GET[ $page_key ];
+		$page                = empty( $request_get[ $page_key ] ) ? 1 : (int) $request_get[ $page_key ];
 		$max_page            = (int) ( $block->context['query']['pages'] ?? 0 );
 
 		$wrapper_attributes = get_block_wrapper_attributes();
 		$content            = '';
-		global $wp_query;
 		$mid_size = isset( $block->attributes['midSize'] ) ? (int) $block->attributes['midSize'] : null;
 		if ( isset( $block->context['query']['inherit'] ) && $block->context['query']['inherit'] ) {
 			// Take into account if we have set a bigger `max page`
@@ -70,7 +69,7 @@ class WP_Blocks_Query_Pagination_Numbers_Functions {
 			}
 			// We still need to preserve `paged` query param if exists, as is used
 			// for Queries that inherit from global context.
-			$paged = empty( $_GET['paged'] ) ? null : (int) $_GET['paged'];
+			$paged = empty( $request_get['paged'] ) ? null : (int) $request_get['paged'];
 			if ( $paged ) {
 				$paginate_args['add_args'] = array( 'paged' => $paged );
 			}
