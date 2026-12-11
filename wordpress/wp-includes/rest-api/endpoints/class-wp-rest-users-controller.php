@@ -15,6 +15,13 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Users_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_roles' ) );
+	}
+
 
 	/**
 	 * Instance of a user meta fields object.
@@ -37,7 +44,9 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'users';
 
@@ -1264,7 +1273,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 *                       otherwise a WP_Error object.
 	 */
 	protected function check_role_update( $user_id, $roles ) {
-		global $wp_roles;
+		$wp_roles =& ( $this->wp_instance_dependencies()['wp_roles'] )( 'wp_roles' );
 
 		foreach ( $roles as $role ) {
 

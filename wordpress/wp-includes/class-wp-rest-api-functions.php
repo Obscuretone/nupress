@@ -111,7 +111,7 @@ class WP_REST_Api_Functions {
 		}
 
 		// Users.
-		$controller = new WP_REST_Users_Controller();
+		$controller = new WP_REST_Users_Controller( _wp_compose_instance_dependencies( array( 'wp_roles' ) ) );
 		$controller->register_routes();
 
 		// Application Passwords
