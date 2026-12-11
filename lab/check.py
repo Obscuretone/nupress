@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, build_opener, urlopen
+from xml.etree import ElementTree
 
 
 BASE_URL = 'http://127.0.0.1:8789'
@@ -67,3 +68,9 @@ for path, marker in (
         assert response.status == 200 and response.url == BASE_URL + path, (path, response.status, response.url)
         assert marker in response.read().decode("utf-8"), path
     print("PASS " + path + " renders for the lab admin")
+
+export_path = "/wp-admin/export.php?download=true&content=all"
+with client.open(BASE_URL + export_path, timeout=10) as response:
+    export = ElementTree.fromstring(response.read())
+    assert FIXTURE in [item.findtext("title") for item in export.findall("./channel/item")]
+print("PASS the WordPress XML export contains the published fixture")
