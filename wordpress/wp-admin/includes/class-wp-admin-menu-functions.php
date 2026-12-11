@@ -67,9 +67,7 @@ class WP_Admin_Menu_Functions {
 	}
 
 	/** @see sort_menu() */
-	public static function sort_menu( $a, $b ) {
-		global $menu_order, $default_menu_order;
-
+	public static function sort_menu( &$menu_order, &$default_menu_order, $a, $b ) {
 		$a = $a[2];
 		$b = $b[2];
 

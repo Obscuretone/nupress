@@ -278,7 +278,9 @@ if ( apply_filters( 'custom_menu_order', false ) ) {
 	 * @return int
 	 */
 	function sort_menu( $a, $b ) {
-		return WP_Admin_Menu_Functions::sort_menu( $a, $b );
+		global $menu_order, $default_menu_order;
+
+		return WP_Admin_Menu_Functions::sort_menu( $menu_order, $default_menu_order, $a, $b );
 	}
 
 	usort( $menu, 'sort_menu' );
