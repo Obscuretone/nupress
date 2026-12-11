@@ -19,7 +19,9 @@
  * @return string Returns the wrapper for the no results block.
  */
 function render_block_core_query_no_results( $attributes, $content, $block ) {
-	return WP_Blocks_Query_No_Results_Functions::render_block_core_query_no_results( $attributes, $content, $block );
+	global $wp_query;
+
+	return WP_Blocks_Query_No_Results_Functions::render_block_core_query_no_results( $wp_query, $_GET, $attributes, $content, $block );
 }
 
 /**
