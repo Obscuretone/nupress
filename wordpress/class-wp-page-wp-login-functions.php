@@ -7,9 +7,7 @@
 
 class WP_Page_Wp_Login_Functions {
 	/** @see login_header() */
-	public static function login_header( $title = null, $message = '', $wp_error = null ) {
-		global $error, $interim_login, $action;
-
+	public static function login_header( &$error, &$interim_login, &$action, $title = null, $message = '', $wp_error = null ) {
 		if ( null === $title ) {
 			$title = __( 'Log In' );
 		}
@@ -282,9 +280,7 @@ class WP_Page_Wp_Login_Functions {
 	}
 
 	/** @see login_footer() */
-	public static function login_footer( $input_id = '' ) {
-		global $interim_login;
-
+	public static function login_footer( &$interim_login, &$request_get, $input_id = '' ) {
 		// Don't allow interim logins to navigate away from the page.
 		if ( ! $interim_login ) {
 			?>
@@ -362,12 +358,12 @@ class WP_Page_Wp_Login_Functions {
 						WP_L10n_Functions::wp_dropdown_languages( apply_filters( 'login_language_dropdown_args', $args ) );
 						?>
 
-					<?php if ( isset( $_GET['redirect_to'] ) && '' !== $_GET['redirect_to'] ) { ?>
-						<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::sanitize_url( $_GET['redirect_to'] ); ?>" />
+					<?php if ( isset( $request_get['redirect_to'] ) && '' !== $request_get['redirect_to'] ) { ?>
+						<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::sanitize_url( $request_get['redirect_to'] ); ?>" />
 					<?php } ?>
 
-					<?php if ( isset( $_GET['action'] ) && '' !== $_GET['action'] ) { ?>
-						<input type="hidden" name="action" value="<?php echo WP_Formatting_Functions::esc_attr( $_GET['action'] ); ?>" />
+					<?php if ( isset( $request_get['action'] ) && '' !== $request_get['action'] ) { ?>
+						<input type="hidden" name="action" value="<?php echo WP_Formatting_Functions::esc_attr( $request_get['action'] ); ?>" />
 					<?php } ?>
 
 						<input type="submit" class="button" value="<?php esc_attr_e( 'Change' ); ?>">

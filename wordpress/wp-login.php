@@ -39,7 +39,9 @@ if ( WP_Functions_Functions::force_ssl_admin() && ! WP_Load_Functions::is_ssl() 
  * @param WP_Error|null $wp_error Optional. The error to pass. Defaults to a WP_Error instance.
  */
 function login_header( $title = null, $message = '', $wp_error = null ) {
-	return WP_Page_Wp_Login_Functions::login_header( $title, $message, $wp_error );
+	global $error, $interim_login, $action;
+
+	return WP_Page_Wp_Login_Functions::login_header( $error, $interim_login, $action, $title, $message, $wp_error );
 } // End of login_header().
 
 /**
@@ -53,7 +55,9 @@ function login_header( $title = null, $message = '', $wp_error = null ) {
  * @param string $input_id Which input to auto-focus.
  */
 function login_footer( $input_id = '' ) {
-	return WP_Page_Wp_Login_Functions::login_footer( $input_id );
+	global $interim_login;
+
+	return WP_Page_Wp_Login_Functions::login_footer( $interim_login, $_GET, $input_id );
 }
 
 /**
@@ -260,7 +264,7 @@ switch ( $action ) {
 			exit;
 		}
 
-		WP_Page_Wp_Login_Functions::login_header( __( 'Confirm your administration email' ), '', $errors );
+		\login_header( __( 'Confirm your administration email' ), '', $errors );
 
 		/**
 		 * Fires before the admin email confirm form.
@@ -361,7 +365,7 @@ switch ( $action ) {
 
 		<?php
 
-		WP_Page_Wp_Login_Functions::login_footer();
+		\login_footer();
 		break;
 
 	case 'postpass':
@@ -475,7 +479,7 @@ switch ( $action ) {
 		 */
 		do_action( 'lost_password', $errors );
 
-		WP_Page_Wp_Login_Functions::login_header(
+		\login_header(
 			__( 'Lost Password' ),
 			WP_Functions_Functions::wp_get_admin_notice(
 				__( 'Please enter your username or email address. You will receive an email message with instructions on how to reset your password.' ),
@@ -533,7 +537,7 @@ switch ( $action ) {
 		</p>
 		<?php
 
-		WP_Page_Wp_Login_Functions::login_footer( 'user_login' );
+		\login_footer( 'user_login' );
 		break;
 
 	case 'resetpass':
@@ -601,7 +605,7 @@ switch ( $action ) {
 
 		if ( ( ! $errors->has_errors() ) && isset( $_POST['pass1'] ) && ! empty( $_POST['pass1'] ) ) {
 			WP_User_Functions::reset_password( $user, $_POST['pass1'] );
-			WP_Page_Wp_Login_Functions::login_header(
+			\login_header(
 				__( 'Password Reset' ),
 				WP_Functions_Functions::wp_get_admin_notice(
 					__( 'Your password has been reset.' ) . ' <a href="' . WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ) . '">' . __( 'Log in' ) . '</a>',
@@ -611,14 +615,14 @@ switch ( $action ) {
 					)
 				)
 			);
-			WP_Page_Wp_Login_Functions::login_footer();
+			\login_footer();
 			exit;
 		}
 
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'utils' );
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-profile' );
 
-		WP_Page_Wp_Login_Functions::login_header(
+		\login_header(
 			__( 'Reset Password' ),
 			WP_Functions_Functions::wp_get_admin_notice(
 				__( 'Enter your new password below or generate one.' ),
@@ -696,7 +700,7 @@ switch ( $action ) {
 		</p>
 		<?php
 
-		WP_Page_Wp_Login_Functions::login_footer( 'pass1' );
+		\login_footer( 'pass1' );
 		break;
 
 	case 'register':
@@ -752,7 +756,7 @@ switch ( $action ) {
 		 */
 		$redirect_to = apply_filters( 'registration_redirect', $registration_redirect, $errors );
 
-		WP_Page_Wp_Login_Functions::login_header(
+		\login_header(
 			__( 'Registration Form' ),
 			WP_Functions_Functions::wp_get_admin_notice(
 				__( 'Register For This Site' ),
@@ -808,7 +812,7 @@ switch ( $action ) {
 		</p>
 		<?php
 
-		WP_Page_Wp_Login_Functions::login_footer( 'user_login' );
+		\login_footer( 'user_login' );
 		break;
 
 	case 'checkemail':
@@ -840,8 +844,8 @@ switch ( $action ) {
 		/** This action is documented in wp-login.php */
 		$errors = apply_filters( 'wp_login_errors', $errors, $redirect_to );
 
-		WP_Page_Wp_Login_Functions::login_header( __( 'Check your email' ), '', $errors );
-		WP_Page_Wp_Login_Functions::login_footer();
+		\login_header( __( 'Check your email' ), '', $errors );
+		\login_footer();
 		break;
 
 	case 'confirmaction':
@@ -878,8 +882,8 @@ switch ( $action ) {
 
 		$message = WP_User_Functions::_wp_privacy_account_request_confirmed_message( $request_id );
 
-		WP_Page_Wp_Login_Functions::login_header( __( 'User action confirmed.' ), $message );
-		WP_Page_Wp_Login_Functions::login_footer();
+		\login_header( __( 'User action confirmed.' ), $message );
+		\login_footer();
 		exit;
 
 	case 'login':
@@ -963,7 +967,7 @@ switch ( $action ) {
 			if ( $interim_login ) {
 				$message       = '<p class="message">' . __( 'You have logged in successfully.' ) . '</p>';
 				$interim_login = 'success';
-				WP_Page_Wp_Login_Functions::login_header( '', $message );
+				\login_header( '', $message );
 
 				?>
 				</div>
@@ -1095,7 +1099,7 @@ switch ( $action ) {
 			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
 		}
 
-		WP_Page_Wp_Login_Functions::login_header( __( 'Log In' ), '', $errors );
+		\login_header( __( 'Log In' ), '', $errors );
 
 		if ( isset( $_POST['log'] ) ) {
 			$user_login = ( 'incorrect_password' === $errors->get_error_code() || 'empty_password' === $errors->get_error_code() ) ? WP_Formatting_Functions::wp_unslash( $_POST['log'] ) : '';
@@ -1282,6 +1286,6 @@ switch ( $action ) {
 			WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
 		}
 
-		WP_Page_Wp_Login_Functions::login_footer();
+		\login_footer();
 		break;
 } // End action switch.
