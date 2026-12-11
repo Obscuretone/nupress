@@ -2027,7 +2027,7 @@ class WP_Media_Functions {
 
 		$class = trim( 'wp-caption ' . $atts['align'] . ' ' . $atts['class'] );
 
-		$html5 = WP_Theme_Functions::current_theme_supports( 'html5', 'caption' );
+		$html5 = \current_theme_supports( 'html5', 'caption' );
 		// HTML5 captions never added the extra 10px to the image width.
 		$width = $html5 ? $atts['width'] : ( 10 + $atts['width'] );
 
@@ -2122,7 +2122,7 @@ class WP_Media_Functions {
 			return $output;
 		}
 
-		$html5 = WP_Theme_Functions::current_theme_supports( 'html5', 'gallery' );
+		$html5 = \current_theme_supports( 'html5', 'gallery' );
 		$atts  = WP_Shortcodes_Functions::shortcode_atts(
 			array(
 				'order'      => 'ASC',
@@ -4416,7 +4416,7 @@ class WP_Media_Functions {
 		 * admin_init) where the screen is not yet available.
 		 */
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( 'site-editor.php' === $pagenow && ! WP_Theme_Functions::wp_is_block_theme() && ( ! isset( $request_get['p'] ) || '/' === $request_get['p'] ) ) {
+		if ( 'site-editor.php' === $pagenow && ! \wp_is_block_theme() && ( ! isset( $request_get['p'] ) || '/' === $request_get['p'] ) ) {
 			return false;
 		}
 
@@ -5151,12 +5151,12 @@ class WP_Media_Functions {
 				'nonce' => wp_create_nonce( 'update-post_' . $post->ID ),
 			);
 
-			$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post->post_type ) && \post_type_supports( $post->post_type, 'thumbnail' );
+			$thumbnail_support = \current_theme_supports( 'post-thumbnails', $post->post_type ) && \post_type_supports( $post->post_type, 'thumbnail' );
 			if ( ! $thumbnail_support && 'attachment' === $post->post_type && $post->post_mime_type ) {
 				if ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
-					$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+					$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || \current_theme_supports( 'post-thumbnails', 'attachment:audio' );
 				} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post ) ) {
-					$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
+					$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || \current_theme_supports( 'post-thumbnails', 'attachment:video' );
 				}
 			}
 

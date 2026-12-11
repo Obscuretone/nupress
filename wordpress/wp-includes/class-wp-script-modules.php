@@ -457,7 +457,7 @@ class WP_Script_Modules {
 	 * @since 6.5.0
 	 */
 	public function add_hooks() {
-		$is_block_theme = WP_Theme_Functions::wp_is_block_theme();
+		$is_block_theme = \wp_is_block_theme();
 		$position       = $is_block_theme ? 'wp_head' : 'wp_footer';
 		WP_Plugin_Functions::add_action( $position, array( $this, 'print_import_map' ) );
 		if ( $is_block_theme ) {

@@ -1423,7 +1423,7 @@ class WP_Admin_Media_Functions {
 		}
 
 		if ( 'image' === $type && $calling_post_id
-			&& WP_Theme_Functions::current_theme_supports( 'post-thumbnails', WP_Post_Functions::get_post_type( $calling_post_id ) )
+			&& \current_theme_supports( 'post-thumbnails', WP_Post_Functions::get_post_type( $calling_post_id ) )
 			&& \post_type_supports( WP_Post_Functions::get_post_type( $calling_post_id ), 'thumbnail' )
 			&& WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $calling_post_id ) !== $attachment_id
 		) {

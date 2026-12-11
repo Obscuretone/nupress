@@ -664,7 +664,7 @@ final class WP_Customize_Nav_Menus {
 
 		// Create a panel for Menus.
 		$description = '<p>' . __( 'This panel is used for managing navigation menus for content you have already published on your site. You can create menus and add items for existing content such as pages, posts, categories, tags, formats, or custom links.' ) . '</p>';
-		if ( WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+		if ( \current_theme_supports( 'widgets' ) ) {
 			$description .= '<p>' . sprintf(
 				/* translators: %s: URL to the Widgets panel of the Customizer. */
 				__( 'Menus can be displayed in locations defined by your theme or in <a href="%s">widget areas</a> by adding a &#8220;Navigation Menu&#8221; widget.' ),
@@ -702,7 +702,7 @@ final class WP_Customize_Nav_Menus {
 			$description = '<p>' . sprintf( _n( 'Your theme can display menus in %s location. Select which menu you would like to use.', 'Your theme can display menus in %s locations. Select which menu appears in each location.', $num_locations ), \number_format_i18n( $num_locations ) ) . '</p>';
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+		if ( \current_theme_supports( 'widgets' ) ) {
 			/* translators: URL to the Widgets panel of the Customizer. */
 			$description .= '<p>' . sprintf( __( 'If your theme has widget areas, you can also add menus there. Visit the <a href="%s">Widgets panel</a> and add a &#8220;Navigation Menu widget&#8221; to display a menu in a sidebar or footer.' ), "javascript:wp.customize.panel( 'widgets' ).focus();" ) . '</p>';
 		}
@@ -917,7 +917,7 @@ final class WP_Customize_Nav_Menus {
 		$taxonomies = \get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' );
 		if ( $taxonomies ) {
 			foreach ( $taxonomies as $slug => $taxonomy ) {
-				if ( 'post_format' === $taxonomy && ! WP_Theme_Functions::current_theme_supports( 'post-formats' ) ) {
+				if ( 'post_format' === $taxonomy && ! \current_theme_supports( 'post-formats' ) ) {
 					continue;
 				}
 				$item_types[] = array(

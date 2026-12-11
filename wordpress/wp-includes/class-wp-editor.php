@@ -576,7 +576,7 @@ final class _WP_Editors {
 				 * by using `get_editor_stylesheets()` and the `mce_css` or `tiny_mce_before_init` filters, see below.
 				 */
 				if ( WP_Load_Functions::is_admin() ) {
-					$editor_styles = WP_Theme_Functions::get_editor_stylesheets();
+					$editor_styles = \get_editor_stylesheets();
 
 					if ( ! empty( $editor_styles ) ) {
 						// Force urlencoding of commas.

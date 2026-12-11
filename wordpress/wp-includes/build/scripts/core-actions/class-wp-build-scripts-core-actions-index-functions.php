@@ -9,7 +9,7 @@ class WP_Build_Scripts_Core_Actions_Index_Functions {
 	/** @see register_core_entity_actions() */
 	public static function register_core_entity_actions() {
 		$is_gutenberg   = defined( 'IS_GUTENBERG_PLUGIN' ) && IS_GUTENBERG_PLUGIN;
-		$is_block_theme = WP_Theme_Functions::wp_is_block_theme();
+		$is_block_theme = \wp_is_block_theme();
 		$design_types   = array( 'wp_block', 'wp_template', 'wp_template_part' );
 		$definitions    = array();
 

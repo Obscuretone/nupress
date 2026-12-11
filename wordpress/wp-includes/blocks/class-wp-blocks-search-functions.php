@@ -196,7 +196,7 @@ class WP_Blocks_Search_Functions {
 		 *              matching the opt-in added to get_search_form() in core
 		 */
 		$tag_name           = $attributes['tagName'] ?? '';
-		$use_search_element = 'search' === $tag_name || ( '' === $tag_name && WP_Theme_Functions::current_theme_supports( 'html5', 'search-element' ) );
+		$use_search_element = 'search' === $tag_name || ( '' === $tag_name && \current_theme_supports( 'html5', 'search-element' ) );
 
 		/*
 		 * Only the wrapper markup differs between the semantic <search> landmark

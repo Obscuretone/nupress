@@ -31,7 +31,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		parent::__construct( 'recent-comments', __( 'Recent Comments' ), $widget_ops );
 		$this->alt_option_name = 'widget_recent_comments';
 
-		if ( \is_active_widget( false, false, $this->id_base ) || WP_Theme_Functions::is_customize_preview() ) {
+		if ( \is_active_widget( false, false, $this->id_base ) || \is_customize_preview() ) {
 			WP_Plugin_Functions::add_action( 'wp_head', array( $this, 'recent_comments_style' ) );
 		}
 	}
@@ -50,7 +50,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		 * @param bool   $active  Whether the widget is active. Default true.
 		 * @param string $id_base The widget ID.
 		 */
-		if ( ! WP_Theme_Functions::current_theme_supports( 'widgets' ) // Temp hack #14876.
+		if ( ! \current_theme_supports( 'widgets' ) // Temp hack #14876.
 			|| ! apply_filters( 'show_recent_comments_widget_style', true, $this->id_base ) ) {
 			return;
 		}
@@ -120,7 +120,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		$recent_comments_id = ( $first_instance ) ? 'recentcomments' : "recentcomments-{$this->number}";
 		$first_instance     = false;
 
-		$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+		$format = \current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 		/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 		$format = apply_filters( 'navigation_widgets_format', $format );

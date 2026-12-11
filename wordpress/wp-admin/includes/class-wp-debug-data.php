@@ -908,7 +908,7 @@ class WP_Debug_Data {
 			),
 			'themes_path'    => array(
 				'label' => __( 'Themes directory location' ),
-				'value' => WP_Theme_Functions::get_theme_root(),
+				'value' => \get_theme_root(),
 			),
 			'themes_size'    => array(
 				'label' => __( 'Themes directory size' ),
@@ -1124,7 +1124,7 @@ class WP_Debug_Data {
 			}
 		}
 
-		$active_theme  = WP_Theme_Functions::wp_get_theme();
+		$active_theme  = \wp_get_theme();
 		$theme_updates = WP_Admin_Update_Functions::get_theme_updates();
 		$transient     = WP_Option_Functions::get_site_transient( 'update_themes' );
 
@@ -1266,7 +1266,7 @@ class WP_Debug_Data {
 			$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
 		}
 
-		$active_theme = WP_Theme_Functions::wp_get_theme();
+		$active_theme = \wp_get_theme();
 		$parent_theme = $active_theme->parent();
 		$fields       = array();
 
@@ -1369,7 +1369,7 @@ class WP_Debug_Data {
 	 * @return array<string, string|bool|array> The inactive themes debug data.
 	 */
 	private static function get_wp_themes_inactive(): array {
-		$active_theme  = WP_Theme_Functions::wp_get_theme();
+		$active_theme  = \wp_get_theme();
 		$parent_theme  = $active_theme->parent();
 		$theme_updates = WP_Admin_Update_Functions::get_theme_updates();
 		$transient     = WP_Option_Functions::get_site_transient( 'update_themes' );
@@ -1381,7 +1381,7 @@ class WP_Debug_Data {
 		}
 
 		// Populate a list of all themes available in the installation.
-		$all_themes = WP_Theme_Functions::wp_get_themes();
+		$all_themes = \wp_get_themes();
 		$fields     = array();
 
 		foreach ( $all_themes as $theme_slug => $theme ) {
@@ -1716,7 +1716,7 @@ class WP_Debug_Data {
 		$is_writable_wp_content_dir     = WP_Functions_Functions::wp_is_writable( WP_CONTENT_DIR );
 		$is_writable_upload_dir         = WP_Functions_Functions::wp_is_writable( $upload_dir['basedir'] );
 		$is_writable_wp_plugin_dir      = WP_Functions_Functions::wp_is_writable( WP_PLUGIN_DIR );
-		$is_writable_template_directory = WP_Functions_Functions::wp_is_writable( WP_Theme_Functions::get_theme_root( WP_Theme_Functions::get_template() ) );
+		$is_writable_template_directory = WP_Functions_Functions::wp_is_writable( \get_theme_root( WP_Theme_Functions::get_template() ) );
 		$is_writable_fonts_dir          = $fonts_dir_exists ? WP_Functions_Functions::wp_is_writable( WP_Fonts_Functions::wp_get_font_dir()['basedir'] ) : false;
 
 		$fields = array(
@@ -1936,7 +1936,7 @@ class WP_Debug_Data {
 		 */
 		$paths = array(
 			'wordpress_size' => WP_Formatting_Functions::untrailingslashit( ABSPATH ),
-			'themes_size'    => WP_Theme_Functions::get_theme_root(),
+			'themes_size'    => \get_theme_root(),
 			'plugins_size'   => WP_PLUGIN_DIR,
 			'uploads_size'   => $upload_dir['basedir'],
 			'fonts_size'     => WP_Fonts_Functions::wp_get_font_dir()['basedir'],

@@ -230,10 +230,10 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 	$submenu['themes.php'][6] = array( __( 'Add Theme' ), 'install_themes', 'theme-install.php', '', 'hide-if-no-js' );
 }
 
-if ( WP_Theme_Functions::wp_is_block_theme() ) {
+if ( \wp_is_block_theme() ) {
 	$submenu['themes.php'][7] = array( _x( 'Editor', 'site editor menu item' ), 'edit_theme_options', 'site-editor.php' );
 } else {
-	$supports_stylebook = ( WP_Theme_Functions::current_theme_supports( 'editor-styles' ) || WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() );
+	$supports_stylebook = ( \current_theme_supports( 'editor-styles' ) || WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() );
 
 	if ( $supports_stylebook ) {
 		$submenu['themes.php'][7] = array( _x( 'Design', 'design menu item' ), 'edit_theme_options', 'site-editor.php' );
@@ -249,20 +249,20 @@ $customize_url = \add_query_arg( 'return', urlencode( WP_Functions_Functions::re
 
 // Hide Customize link on block themes unless a plugin or theme
 // is using 'customize_register' to add a setting.
-if ( ! WP_Theme_Functions::wp_is_block_theme() || WP_Plugin_Functions::has_action( 'customize_register' ) ) {
+if ( ! \wp_is_block_theme() || WP_Plugin_Functions::has_action( 'customize_register' ) ) {
 	$submenu['themes.php'][8] = array( __( 'Customize' ), 'customize', WP_Formatting_Functions::esc_url( $customize_url ), '', 'hide-if-no-customize' );
 }
 
-if ( WP_Theme_Functions::current_theme_supports( 'menus' ) || WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+if ( \current_theme_supports( 'menus' ) || \current_theme_supports( 'widgets' ) ) {
 	$submenu['themes.php'][11] = array( __( 'Menus' ), 'edit_theme_options', 'nav-menus.php' );
 }
 
-if ( WP_Theme_Functions::current_theme_supports( 'custom-header' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
+if ( \current_theme_supports( 'custom-header' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 	$customize_header_url      = \add_query_arg( array( 'autofocus' => array( 'control' => 'header_image' ) ), $customize_url );
 	$submenu['themes.php'][15] = array( _x( 'Header', 'custom image header' ), $appearance_capability, WP_Formatting_Functions::esc_url( $customize_header_url ), '', 'hide-if-no-customize' );
 }
 
-if ( WP_Theme_Functions::current_theme_supports( 'custom-background' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
+if ( \current_theme_supports( 'custom-background' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 	$customize_background_url  = \add_query_arg( array( 'autofocus' => array( 'control' => 'background_image' ) ), $customize_url );
 	$submenu['themes.php'][20] = array( _x( 'Background', 'custom background' ), $appearance_capability, WP_Formatting_Functions::esc_url( $customize_background_url ), '', 'hide-if-no-customize' );
 }
@@ -317,7 +317,7 @@ $submenu['plugins.php'][5] = array( __( 'Installed Plugins' ), 'activate_plugins
 
 if ( ! WP_Load_Functions::is_multisite() ) {
 	$submenu['plugins.php'][10] = array( __( 'Add Plugin' ), 'install_plugins', 'plugin-install.php' );
-	if ( WP_Theme_Functions::wp_is_block_theme() ) {
+	if ( \wp_is_block_theme() ) {
 		// Place the menu item below the Theme File Editor menu item.
 		WP_Plugin_Functions::add_action( 'admin_menu', '_add_plugin_file_editor_to_tools', 101 );
 	} else {

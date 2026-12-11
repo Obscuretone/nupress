@@ -1523,7 +1523,7 @@ class WP_Admin_Upgrade_Functions {
 			$allowed_themes = WP_Option_Functions::get_site_option( 'allowed_themes' );
 			if ( false === $allowedthemes && is_array( $allowed_themes ) && $allowed_themes ) {
 				$converted = array();
-				$themes    = WP_Theme_Functions::wp_get_themes();
+				$themes    = \wp_get_themes();
 				foreach ( $themes as $stylesheet => $theme_data ) {
 					if ( isset( $allowed_themes[ $theme_data->get( 'Name' ) ] ) ) {
 						$converted[ $stylesheet ] = true;

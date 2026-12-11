@@ -131,12 +131,12 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 			 *
 			 * @param WP_Theme[] $all Array of WP_Theme objects to display in the list table.
 			 */
-			'all'      => apply_filters( 'all_themes', WP_Theme_Functions::wp_get_themes() ),
+			'all'      => apply_filters( 'all_themes', \wp_get_themes() ),
 			'search'   => array(),
 			'enabled'  => array(),
 			'disabled' => array(),
 			'upgrade'  => array(),
-			'broken'   => $this->is_site_themes ? array() : WP_Theme_Functions::wp_get_themes( array( 'errors' => true ) ),
+			'broken'   => $this->is_site_themes ? array() : \wp_get_themes( array( 'errors' => true ) ),
 		);
 
 		if ( $this->show_autoupdates ) {

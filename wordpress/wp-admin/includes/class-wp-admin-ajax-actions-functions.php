@@ -2759,7 +2759,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		$update_php = WP_Link_Template_Functions::network_admin_url( 'update.php?action=install-theme' );
 
-		$installed_themes = WP_Theme_Functions::search_theme_directories();
+		$installed_themes = \search_theme_directories();
 
 		if ( false === $installed_themes ) {
 			$installed_themes = array();
@@ -2806,7 +2806,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$is_theme_installed = array_key_exists( $theme->slug, $installed_themes );
 
 			// We only care about installed themes.
-			$theme->block_theme = $is_theme_installed && WP_Theme_Functions::wp_get_theme( $theme->slug )->is_block_theme();
+			$theme->block_theme = $is_theme_installed && \wp_get_theme( $theme->slug )->is_block_theme();
 
 			if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 				$customize_url = $theme->block_theme ? WP_Link_Template_Functions::admin_url( 'site-editor.php' ) : WP_Theme_Functions::wp_customize_url( $theme->slug );
@@ -4071,7 +4071,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				}
 
 				$option    = 'auto_update_themes';
-				$all_items = WP_Theme_Functions::wp_get_themes();
+				$all_items = \wp_get_themes();
 				break;
 			default:
 				WP_Functions_Functions::wp_send_json_error( array( 'error' => __( 'Invalid data. Unknown type.' ) ) );
@@ -4733,7 +4733,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
-		$status['themeName'] = WP_Theme_Functions::wp_get_theme( $slug )->get( 'Name' );
+		$status['themeName'] = \wp_get_theme( $slug )->get( 'Name' );
 
 		if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 			if ( WP_Load_Functions::is_multisite() ) {
@@ -4757,7 +4757,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			}
 		}
 
-		$theme                = WP_Theme_Functions::wp_get_theme( $slug );
+		$theme                = \wp_get_theme( $slug );
 		$status['blockTheme'] = $theme->is_block_theme();
 
 		if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
@@ -4803,7 +4803,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
-		$theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
+		$theme = \wp_get_theme( $stylesheet );
 		if ( $theme->exists() ) {
 			$status['oldVersion'] = $theme->get( 'Version' );
 		}
@@ -4838,7 +4838,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				WP_Functions_Functions::wp_send_json_error( $status );
 			}
 
-			$theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
+			$theme = \wp_get_theme( $stylesheet );
 			if ( $theme->exists() ) {
 				$status['newVersion'] = $theme->get( 'Version' );
 			}
@@ -4888,7 +4888,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
-		if ( ! WP_Theme_Functions::wp_get_theme( $stylesheet )->exists() ) {
+		if ( ! \wp_get_theme( $stylesheet )->exists() ) {
 			$status['errorMessage'] = __( 'The requested theme does not exist.' );
 			WP_Functions_Functions::wp_send_json_error( $status );
 		}

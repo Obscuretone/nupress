@@ -208,7 +208,7 @@ class WP_Admin_Update_Functions {
 
 	/** @see update_right_now_message() */
 	public static function update_right_now_message() {
-		$theme_name = WP_Theme_Functions::wp_get_theme();
+		$theme_name = \wp_get_theme();
 
 		if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 			$theme_name = sprintf( '<a href="themes.php">%1$s</a>', $theme_name );
@@ -462,7 +462,7 @@ class WP_Admin_Update_Functions {
 		$update_themes = array();
 
 		foreach ( $current->response as $stylesheet => $data ) {
-			$update_themes[ $stylesheet ]         = WP_Theme_Functions::wp_get_theme( $stylesheet );
+			$update_themes[ $stylesheet ]         = \wp_get_theme( $stylesheet );
 			$update_themes[ $stylesheet ]->update = $data;
 		}
 
@@ -479,7 +479,7 @@ class WP_Admin_Update_Functions {
 				return 'WordPress'; // Not translated.
 
 			case 'theme':
-				$theme = WP_Theme_Functions::wp_get_theme( $slug );
+				$theme = \wp_get_theme( $slug );
 				if ( $theme->exists() ) {
 					return $theme->get( 'Name' );
 				}
@@ -1080,7 +1080,7 @@ class WP_Admin_Update_Functions {
 				$context = WP_PLUGIN_DIR;
 				break;
 			case 'theme':
-				$context = WP_Theme_Functions::get_theme_root();
+				$context = \get_theme_root();
 				break;
 			default:
 				$context = ABSPATH;

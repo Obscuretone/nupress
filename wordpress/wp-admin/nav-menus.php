@@ -15,7 +15,7 @@ require_once __DIR__ . '/admin.php';
 // Load all the nav menu interface functions.
 require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
 
-if ( ! WP_Theme_Functions::current_theme_supports( 'menus' ) && ! WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+if ( ! \current_theme_supports( 'menus' ) && ! \current_theme_supports( 'widgets' ) ) {
 	\wp_die( __( 'Your theme does not support navigation menus or widgets.' ) );
 }
 
@@ -650,7 +650,7 @@ foreach ( (array) $nav_menus as $key => $_nav_menu ) {
 }
 
 // Retrieve menu locations.
-if ( WP_Theme_Functions::current_theme_supports( 'menus' ) ) {
+if ( \current_theme_supports( 'menus' ) ) {
 	$locations      = \get_registered_nav_menus();
 	$menu_locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 }
@@ -691,7 +691,7 @@ function wp_nav_menu_max_depth( $classes ) {
 WP_Admin_Nav_Menu_Functions::wp_nav_menu_setup();
 \wp_initial_nav_menu_meta_boxes();
 
-if ( ! WP_Theme_Functions::current_theme_supports( 'menus' ) && ! $num_locations ) {
+if ( ! \current_theme_supports( 'menus' ) && ! $num_locations ) {
 	$message_no_theme_support = sprintf(
 		/* translators: %s: URL to Widgets screen. */
 		__( 'Your theme does not natively support menus, but you can use them in sidebars by adding a &#8220;Navigation Menu&#8221; widget on the <a href="%s">Widgets</a> screen.' ),
@@ -1194,7 +1194,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 									</div>
 								</fieldset>
 
-								<?php if ( WP_Theme_Functions::current_theme_supports( 'menus' ) ) : ?>
+								<?php if ( \current_theme_supports( 'menus' ) ) : ?>
 
 									<fieldset class="menu-settings-group menu-theme-locations">
 										<legend class="menu-settings-group-name howto"><?php _e( 'Menu location' ); ?></legend>

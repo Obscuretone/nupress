@@ -227,7 +227,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 		$folder = rtrim( $folder, '/' );
 
 		$current_theme_data = false;
-		$all_themes         = WP_Theme_Functions::wp_get_themes( array( 'errors' => null ) );
+		$all_themes         = \wp_get_themes( array( 'errors' => null ) );
 
 		foreach ( $all_themes as $theme ) {
 			$stylesheet_dir = wp_normalize_path( $theme->get_stylesheet_directory() );

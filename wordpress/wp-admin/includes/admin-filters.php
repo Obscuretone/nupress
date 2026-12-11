@@ -54,7 +54,7 @@ WP_Plugin_Functions::add_action( 'customize_controls_head', 'wp_admin_viewport_m
 \add_filter( 'nav_menu_meta_box_object', '_wp_nav_menu_meta_box_object' );
 
 // Prerendering.
-if ( ! WP_Theme_Functions::is_customize_preview() ) {
+if ( ! \is_customize_preview() ) {
 	WP_Plugin_Functions::add_action( 'admin_print_styles', 'wp_resource_hints', 1 );
 }
 

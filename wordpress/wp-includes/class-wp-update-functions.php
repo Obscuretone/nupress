@@ -307,7 +307,7 @@ class WP_Update_Functions {
 			return;
 		}
 
-		$installed_themes = WP_Theme_Functions::wp_get_themes();
+		$installed_themes = \wp_get_themes();
 		$translations     = \wp_get_installed_translations( 'themes' );
 
 		$last_update = WP_Option_Functions::get_site_transient( 'update_themes' );

@@ -120,7 +120,7 @@ if ( $action ) {
 
 			$theme_info = array();
 			foreach ( $themes as $key => $theme ) {
-				$theme_info[ $theme ] = WP_Theme_Functions::wp_get_theme( $theme );
+				$theme_info[ $theme ] = \wp_get_theme( $theme );
 			}
 
 			require ABSPATH . 'wp-admin/update.php';
@@ -275,7 +275,7 @@ if ( $action ) {
 				}
 			}
 
-			$all_items = WP_Theme_Functions::wp_get_themes();
+			$all_items = \wp_get_themes();
 
 			// Remove themes that don't exist or have been deleted since the option was last updated.
 			$auto_updates = array_intersect( $auto_updates, array_keys( $all_items ) );

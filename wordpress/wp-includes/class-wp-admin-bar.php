@@ -54,12 +54,12 @@ class WP_Admin_Bar {
 
 		WP_Plugin_Functions::add_action( 'admin_head', 'wp_admin_bar_header' );
 
-		if ( WP_Theme_Functions::current_theme_supports( 'admin-bar' ) ) {
+		if ( \current_theme_supports( 'admin-bar' ) ) {
 			/**
 			 * To remove the default padding styles from WordPress for the Toolbar, use the following code:
 			 * add_theme_support( 'admin-bar', array( 'callback' => '__return_false' ) );
 			 */
-			$admin_bar_args  = WP_Theme_Functions::get_theme_support( 'admin-bar' );
+			$admin_bar_args  = \get_theme_support( 'admin-bar' );
 			$header_callback = $admin_bar_args[0]['callback'];
 		}
 

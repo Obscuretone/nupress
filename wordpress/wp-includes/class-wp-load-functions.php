@@ -540,7 +540,7 @@ class WP_Load_Functions {
 			return $themes;
 		}
 
-		if ( WP_Theme_Functions::is_child_theme() ) {
+		if ( \is_child_theme() ) {
 			$themes[] = $wp_stylesheet_path;
 		}
 

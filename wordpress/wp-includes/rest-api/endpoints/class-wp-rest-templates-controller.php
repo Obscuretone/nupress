@@ -909,7 +909,7 @@ class WP_REST_Templates_Controller extends WP_REST_Controller {
 		$original_source = self::get_wp_templates_original_source_field( $template_object );
 		switch ( $original_source ) {
 			case 'theme':
-				$theme_name = WP_Theme_Functions::wp_get_theme( $template_object->theme )->get( 'Name' );
+				$theme_name = \wp_get_theme( $template_object->theme )->get( 'Name' );
 				return empty( $theme_name ) ? $template_object->theme : $theme_name;
 			case 'plugin':
 				if ( ! function_exists( 'get_plugins' ) ) {

@@ -528,11 +528,11 @@ class WP_Site_Health {
 		$using_default_theme = false;
 
 		// Populate a list of all themes available in the install.
-		$all_themes   = WP_Theme_Functions::wp_get_themes();
-		$active_theme = WP_Theme_Functions::wp_get_theme();
+		$all_themes   = \wp_get_themes();
+		$active_theme = \wp_get_theme();
 
 		// If WP_DEFAULT_THEME doesn't exist, fall back to the latest core default theme.
-		$default_theme = WP_Theme_Functions::wp_get_theme( WP_DEFAULT_THEME );
+		$default_theme = \wp_get_theme( WP_DEFAULT_THEME );
 		if ( ! $default_theme->exists() ) {
 			$default_theme = WP_Theme::get_core_default_theme();
 		}
@@ -543,7 +543,7 @@ class WP_Site_Health {
 			if (
 				$active_theme->get_stylesheet() === $default_theme->get_stylesheet()
 			||
-				WP_Theme_Functions::is_child_theme() && $active_theme->get_template() === $default_theme->get_template()
+				\is_child_theme() && $active_theme->get_template() === $default_theme->get_template()
 			) {
 				$using_default_theme = true;
 			}
@@ -558,7 +558,7 @@ class WP_Site_Health {
 		}
 
 		// If this is a child theme, increase the allowed theme count by one, to account for the parent.
-		if ( WP_Theme_Functions::is_child_theme() ) {
+		if ( \is_child_theme() ) {
 			++$allowed_theme_count;
 		}
 

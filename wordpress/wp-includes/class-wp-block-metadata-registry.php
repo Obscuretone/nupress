@@ -344,7 +344,7 @@ class WP_Block_Metadata_Registry {
 			wp_normalize_path( WP_PLUGIN_DIR ),
 		);
 
-		$theme_roots = WP_Theme_Functions::get_theme_roots();
+		$theme_roots = \get_theme_roots();
 		if ( ! is_array( $theme_roots ) ) {
 			$theme_roots = array( $theme_roots );
 		}

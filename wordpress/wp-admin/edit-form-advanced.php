@@ -76,12 +76,12 @@ if ( (int) \get_option( 'page_for_posts' ) === $post->ID && empty( $post->post_c
 	\remove_post_type_support( $post_type, 'editor' );
 }
 
-$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && \post_type_supports( $post_type, 'thumbnail' );
+$thumbnail_support = \current_theme_supports( 'post-thumbnails', $post_type ) && \post_type_supports( $post_type, 'thumbnail' );
 if ( ! $thumbnail_support && 'attachment' === $post_type && $post->post_mime_type ) {
 	if ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
-		$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+		$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || \current_theme_supports( 'post-thumbnails', 'attachment:audio' );
 	} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post ) ) {
-		$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
+		$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || \current_theme_supports( 'post-thumbnails', 'attachment:video' );
 	}
 }
 
@@ -369,11 +369,11 @@ if ( 'post' === $post_type ) {
 		__( '<strong>Publish</strong> &mdash; You can set the terms of publishing your post in the Publish box. For Status, Visibility, and Publish (immediately), click on the Edit link to reveal more options. Visibility includes options for password-protecting a post or making it stay at the top of your blog indefinitely (sticky). The Password protected option allows you to set an arbitrary password for each post. The Private option hides the post from everyone except editors and administrators. Publish (immediately) allows you to set a future or past date and time, so you can schedule a post to be published in the future or backdate a post.' ) .
 	'</li>';
 
-	if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( 'post', 'post-formats' ) ) {
+	if ( \current_theme_supports( 'post-formats' ) && \post_type_supports( 'post', 'post-formats' ) ) {
 		$publish_box .= '<li>' . __( '<strong>Format</strong> &mdash; Post Formats designate how your theme will display a specific post. For example, you could have a <em>standard</em> blog post with a title and paragraphs, or a short <em>aside</em> that omits the title and contains a short text blurb. Your theme could enable all or some of 10 possible formats. <a href="https://developer.wordpress.org/advanced-administration/wordpress/post-formats/#supported-formats">Learn more about each post format</a>.' ) . '</li>';
 	}
 
-	if ( WP_Theme_Functions::current_theme_supports( 'post-thumbnails' ) && \post_type_supports( 'post', 'thumbnail' ) ) {
+	if ( \current_theme_supports( 'post-thumbnails' ) && \post_type_supports( 'post', 'thumbnail' ) ) {
 		$publish_box .= '<li>' . sprintf(
 			/* translators: %s: Featured image. */
 			__( '<strong>%s</strong> &mdash; This allows you to associate an image with your post without inserting it. This is usually useful only if your theme makes use of the image as a post thumbnail on the home page, a custom header, etc.' ),

@@ -6,7 +6,7 @@
  * @since 5.5.0
  */
 
-WP_Theme_Functions::add_theme_support( 'core-block-patterns' );
+\add_theme_support( 'core-block-patterns' );
 
 /**
  * Registers a new block pattern.

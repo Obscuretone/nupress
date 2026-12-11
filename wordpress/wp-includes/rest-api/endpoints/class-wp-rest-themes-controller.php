@@ -127,8 +127,8 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		$wp_theme      = WP_Theme_Functions::wp_get_theme( $request['stylesheet'] );
-		$current_theme = WP_Theme_Functions::wp_get_theme();
+		$wp_theme      = \wp_get_theme( $request['stylesheet'] );
+		$current_theme = \wp_get_theme();
 
 		if ( $this->is_same_theme( $wp_theme, $current_theme ) ) {
 			return $this->check_read_active_theme_permission();
@@ -175,7 +175,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$wp_theme = WP_Theme_Functions::wp_get_theme( $request['stylesheet'] );
+		$wp_theme = \wp_get_theme( $request['stylesheet'] );
 		if ( ! $wp_theme->exists() ) {
 			return new WP_Error(
 				'rest_theme_not_found',
@@ -199,14 +199,14 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		$themes = array();
 
-		$current_theme = WP_Theme_Functions::wp_get_theme();
+		$current_theme = \wp_get_theme();
 		$status        = $request['status'];
 
 		if ( array( 'active' ) === $status ) {
 			$prepared = $this->prepare_item_for_response( $current_theme, $request );
 			$themes[] = $this->prepare_response_for_collection( $prepared );
 		} else {
-			foreach ( WP_Theme_Functions::wp_get_themes() as $theme ) {
+			foreach ( \wp_get_themes() as $theme ) {
 				$theme_status = ( $this->is_same_theme( $theme, $current_theme ) ) ? 'active' : 'inactive';
 				if ( is_array( $status ) && ! in_array( $theme_status, $status, true ) ) {
 					continue;
@@ -294,13 +294,13 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$current_theme = WP_Theme_Functions::wp_get_theme();
+		$current_theme = \wp_get_theme();
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'status', $fields ) ) {
 			$data['status'] = ( $this->is_same_theme( $theme, $current_theme ) ) ? 'active' : 'inactive';
 		}
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'theme_supports', $fields ) && $this->is_same_theme( $theme, $current_theme ) ) {
-			foreach ( WP_Theme_Functions::get_registered_theme_features() as $feature => $config ) {
+			foreach ( \get_registered_theme_features() as $feature => $config ) {
 				if ( ! is_array( $config['show_in_rest'] ) ) {
 					continue;
 				}
@@ -311,12 +311,12 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 					continue;
 				}
 
-				if ( ! WP_Theme_Functions::current_theme_supports( $feature ) ) {
+				if ( ! \current_theme_supports( $feature ) ) {
 					$data['theme_supports'][ $name ] = $config['show_in_rest']['schema']['default'];
 					continue;
 				}
 
-				$support = WP_Theme_Functions::get_theme_support( $feature );
+				$support = \get_theme_support( $feature );
 
 				if ( isset( $config['show_in_rest']['prepare_callback'] ) ) {
 					$prepare = $config['show_in_rest']['prepare_callback'];
@@ -406,7 +406,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			),
 		);
 
-		if ( $this->is_same_theme( $theme, WP_Theme_Functions::wp_get_theme() ) ) {
+		if ( $this->is_same_theme( $theme, \wp_get_theme() ) ) {
 			// This creates a record for the active theme if not existent.
 			$id = WP_Theme_JSON_Resolver::get_user_global_styles_post_id();
 		} else {
@@ -420,7 +420,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( $theme->is_block_theme() && $this->is_same_theme( $theme, WP_Theme_Functions::wp_get_theme() ) ) {
+		if ( $theme->is_block_theme() && $this->is_same_theme( $theme, \wp_get_theme() ) ) {
 			$links['https://api.w.org/export-theme'] = array(
 				'href'        => WP_REST_Api_Functions::rest_url( 'wp-block-editor/v1/export' ),
 				'targetHints' => array(
@@ -695,7 +695,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			),
 		);
 
-		foreach ( WP_Theme_Functions::get_registered_theme_features() as $feature => $config ) {
+		foreach ( \get_registered_theme_features() as $feature => $config ) {
 			if ( ! is_array( $config['show_in_rest'] ) ) {
 				continue;
 			}

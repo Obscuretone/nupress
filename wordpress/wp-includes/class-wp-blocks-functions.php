@@ -86,7 +86,7 @@ class WP_Blocks_Functions {
 			return WP_Link_Template_Functions::get_theme_file_uri( str_replace( $template_paths_norm[ $template ], '', $path ) );
 		}
 
-		if ( WP_Theme_Functions::is_child_theme() ) {
+		if ( \is_child_theme() ) {
 			$stylesheet = WP_Theme_Functions::get_stylesheet();
 			if ( ! isset( $template_paths_norm[ $stylesheet ] ) ) {
 				$template_paths_norm[ $stylesheet ] = wp_normalize_path( realpath( WP_Theme_Functions::get_stylesheet_directory() ) );
@@ -2285,7 +2285,7 @@ class WP_Blocks_Functions {
 			if ( ! isset( $metadata['style'] ) ) {
 				$metadata['style'] = "wp-block-$block_name";
 			}
-			if ( WP_Theme_Functions::current_theme_supports( 'wp-block-styles' ) && WP_Script_Loader_Functions::wp_should_load_separate_core_block_assets() ) {
+			if ( \current_theme_supports( 'wp-block-styles' ) && WP_Script_Loader_Functions::wp_should_load_separate_core_block_assets() ) {
 				$metadata['style']   = (array) $metadata['style'];
 				$metadata['style'][] = "wp-block-{$block_name}-theme";
 			}

@@ -1656,7 +1656,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		// If this is a create request, get_post() will return null and wp theme will fallback to the passed post type.
-		$allowed_templates = WP_Theme_Functions::wp_get_theme()->get_page_templates( $post, $this->post_type );
+		$allowed_templates = \wp_get_theme()->get_page_templates( $post, $this->post_type );
 
 		if ( isset( $allowed_templates[ $template ] ) ) {
 			return true;
@@ -1681,7 +1681,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function handle_template( $template, $post_id, $validate = false ) {
 
-		if ( $validate && ! array_key_exists( $template, WP_Theme_Functions::wp_get_theme()->get_page_templates( \get_post( $post_id ) ) ) ) {
+		if ( $validate && ! array_key_exists( $template, \wp_get_theme()->get_page_templates( \get_post( $post_id ) ) ) ) {
 			$template = '';
 		}
 

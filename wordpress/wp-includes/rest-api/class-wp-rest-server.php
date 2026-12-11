@@ -1650,7 +1650,7 @@ class WP_REST_Server {
 		}
 
 		if ( $should_add ) {
-			$theme = WP_Theme_Functions::wp_get_theme();
+			$theme = \wp_get_theme();
 			$response->add_link( 'https://api.w.org/active-theme', WP_REST_Api_Functions::rest_url( 'wp/v2/themes/' . $theme->get_stylesheet() ) );
 		}
 	}

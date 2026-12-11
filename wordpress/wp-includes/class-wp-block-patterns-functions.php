@@ -43,7 +43,7 @@ class WP_Block_Patterns_Functions {
 
 	/** @see _load_remote_featured_patterns() */
 	public static function _load_remote_featured_patterns() {
-		$supports_core_patterns = WP_Theme_Functions::get_theme_support( 'core-block-patterns' );
+		$supports_core_patterns = \get_theme_support( 'core-block-patterns' );
 
 		/** This filter is documented in wp-includes/block-patterns.php */
 		$should_load_remote = apply_filters( 'should_load_remote_block_patterns', true );
@@ -119,7 +119,7 @@ class WP_Block_Patterns_Functions {
 			}
 		}
 
-		$supports_core_patterns = WP_Theme_Functions::get_theme_support( 'core-block-patterns' );
+		$supports_core_patterns = \get_theme_support( 'core-block-patterns' );
 
 		/**
 		 * Filter to disable remote block patterns.
@@ -167,7 +167,7 @@ class WP_Block_Patterns_Functions {
 		 * let it override any patterns from the parent theme that shares the same slug.
 		 */
 		$themes   = array();
-		$theme    = WP_Theme_Functions::wp_get_theme();
+		$theme    = \wp_get_theme();
 		$themes[] = $theme;
 		if ( $theme->parent() ) {
 			$themes[] = $theme->parent();
@@ -217,7 +217,7 @@ class WP_Block_Patterns_Functions {
 
 	/** @see _register_core_block_patterns_and_categories() */
 	public static function _register_core_block_patterns_and_categories() {
-		$should_register_core_patterns = WP_Theme_Functions::get_theme_support( 'core-block-patterns' );
+		$should_register_core_patterns = \get_theme_support( 'core-block-patterns' );
 
 		if ( $should_register_core_patterns ) {
 			$core_block_patterns = array(

@@ -80,10 +80,10 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 			'_wpCustomizeHeader',
 			array(
 				'data'     => array(
-					'width'         => WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) ),
-					'height'        => WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ) ),
-					'flex-width'    => WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'flex-width' ) ),
-					'flex-height'   => WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'flex-height' ) ),
+					'width'         => WP_Load_Functions::absint( \get_theme_support( 'custom-header', 'width' ) ),
+					'height'        => WP_Load_Functions::absint( \get_theme_support( 'custom-header', 'height' ) ),
+					'flex-width'    => WP_Load_Functions::absint( \get_theme_support( 'custom-header', 'flex-width' ) ),
+					'flex-height'   => WP_Load_Functions::absint( \get_theme_support( 'custom-header', 'flex-height' ) ),
 					'currentImgSrc' => $this->get_current_image_src(),
 				),
 				'nonces'   => array(
@@ -212,19 +212,19 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 	 */
 	public function render_content() {
 		$visibility = $this->get_current_image_src() ? '' : ' style="display:none" ';
-		$width      = WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) );
-		$height     = WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ) );
+		$width      = WP_Load_Functions::absint( \get_theme_support( 'custom-header', 'width' ) );
+		$height     = WP_Load_Functions::absint( \get_theme_support( 'custom-header', 'height' ) );
 		?>
 		<div class="customize-control-content">
 			<?php
-			if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'video' ) ) {
+			if ( \current_theme_supports( 'custom-header', 'video' ) ) {
 				echo '<span class="customize-control-title">' . $this->label . '</span>';
 			}
 			?>
 			<div class="customize-control-notifications-container"></div>
 			<p class="customizer-section-intro customize-control-description">
 				<?php
-				if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'video' ) ) {
+				if ( \current_theme_supports( 'custom-header', 'video' ) ) {
 					_e( 'Click &#8220;Add Image&#8221; to upload an image file from your computer. Your theme works best with an image that matches the size of your video &#8212; you&#8217;ll be able to crop your image once you upload it for a perfect fit.' );
 				} elseif ( $width && $height ) {
 					printf(

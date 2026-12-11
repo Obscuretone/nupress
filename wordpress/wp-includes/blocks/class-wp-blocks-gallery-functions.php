@@ -471,7 +471,7 @@ class WP_Blocks_Gallery_Functions {
 		 * of layout styles. The responsive aspect ratio rules are not layout styles,
 		 * so they keep rendering either way.
 		 */
-		$should_generate_gap_styles = $is_flex_layout && ! WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' );
+		$should_generate_gap_styles = $is_flex_layout && ! \current_theme_supports( 'disable-layout-styles' );
 
 		if ( $should_generate_gap_styles || $has_viewport_aspect_ratio ) {
 			$unique_gallery_classname = WP_Functions_Functions::wp_unique_id( 'wp-block-gallery-' );

@@ -438,7 +438,7 @@ class WP_Admin_Bar_Functions {
 	/** @see wp_admin_bar_edit_site_menu() */
 	public static function wp_admin_bar_edit_site_menu( &$_wp_current_template_id, $wp_admin_bar ) {
 		// Don't show if a block theme is not activated.
-		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( ! \wp_is_block_theme() ) {
 			return;
 		}
 
@@ -467,7 +467,7 @@ class WP_Admin_Bar_Functions {
 	/** @see wp_admin_bar_customize_menu() */
 	public static function wp_admin_bar_customize_menu( &$wp_customize, &$request_server, $wp_admin_bar ) {
 		// Don't show if a block theme is activated and no plugins use the customizer.
-		if ( WP_Theme_Functions::wp_is_block_theme() && ! WP_Plugin_Functions::has_action( 'customize_register' ) ) {
+		if ( \wp_is_block_theme() && ! WP_Plugin_Functions::has_action( 'customize_register' ) ) {
 			return;
 		}
 
@@ -477,19 +477,19 @@ class WP_Admin_Bar_Functions {
 		}
 
 		// Don't show if the user cannot edit a given customize_changeset post currently being previewed.
-		if ( WP_Theme_Functions::is_customize_preview() && $wp_customize->changeset_post_id()
+		if ( \is_customize_preview() && $wp_customize->changeset_post_id()
 			&& ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->edit_post, $wp_customize->changeset_post_id() )
 		) {
 			return;
 		}
 
 		$current_url = ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $request_server['HTTP_HOST'] . $request_server['REQUEST_URI'];
-		if ( WP_Theme_Functions::is_customize_preview() && $wp_customize->changeset_uuid() ) {
+		if ( \is_customize_preview() && $wp_customize->changeset_uuid() ) {
 			$current_url = WP_Functions_Functions::remove_query_arg( 'customize_changeset_uuid', $current_url );
 		}
 
 		$customize_url = \add_query_arg( 'url', urlencode( $current_url ), WP_Theme_Functions::wp_customize_url() );
-		if ( WP_Theme_Functions::is_customize_preview() ) {
+		if ( \is_customize_preview() ) {
 			$customize_url = \add_query_arg( array( 'changeset_uuid' => $wp_customize->changeset_uuid() ), $customize_url );
 		}
 
@@ -1075,7 +1075,7 @@ class WP_Admin_Bar_Functions {
 			return;
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+		if ( \current_theme_supports( 'widgets' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
@@ -1086,7 +1086,7 @@ class WP_Admin_Bar_Functions {
 			);
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'menus' ) || WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+		if ( \current_theme_supports( 'menus' ) || \current_theme_supports( 'widgets' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
@@ -1097,7 +1097,7 @@ class WP_Admin_Bar_Functions {
 			);
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'custom-background' ) ) {
+		if ( \current_theme_supports( 'custom-background' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
@@ -1111,7 +1111,7 @@ class WP_Admin_Bar_Functions {
 			);
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'custom-header' ) ) {
+		if ( \current_theme_supports( 'custom-header' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
@@ -1239,8 +1239,8 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_enqueue_admin_bar_bump_styles() */
 	public static function wp_enqueue_admin_bar_bump_styles() {
-		if ( WP_Theme_Functions::current_theme_supports( 'admin-bar' ) ) {
-			$admin_bar_args  = WP_Theme_Functions::get_theme_support( 'admin-bar' );
+		if ( \current_theme_supports( 'admin-bar' ) ) {
+			$admin_bar_args  = \get_theme_support( 'admin-bar' );
 			$header_callback = $admin_bar_args[0]['callback'];
 		}
 

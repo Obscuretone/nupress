@@ -70,7 +70,7 @@ if ( ! empty( $action ) ) {
 			if (
 				'publish' === WP_Post_Functions::get_post_status( $privacy_policy_page_id )
 				&& WP_Capabilities_Functions::current_user_can( 'edit_theme_options' )
-				&& WP_Theme_Functions::current_theme_supports( 'menus' )
+				&& \current_theme_supports( 'menus' )
 			) {
 				$privacy_page_updated_message = sprintf(
 					/* translators: %s: URL to Customizer -> Menus. */

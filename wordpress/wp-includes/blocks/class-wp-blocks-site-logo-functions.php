@@ -128,7 +128,7 @@ class WP_Blocks_Site_Logo_Functions {
 			return;
 		}
 
-		if ( false !== WP_Theme_Functions::get_theme_support( 'custom-logo' ) ) {
+		if ( false !== \get_theme_support( 'custom-logo' ) ) {
 			\delete_option( 'site_logo' );
 		}
 	}

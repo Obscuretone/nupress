@@ -1055,7 +1055,7 @@ class WP_Nav_Menu_Functions {
 
 	/** @see register_nav_menus() */
 	public static function register_nav_menus( &$_wp_registered_nav_menus, $locations = array() ) {
-		WP_Theme_Functions::add_theme_support( 'menus' );
+		\add_theme_support( 'menus' );
 
 		foreach ( $locations as $key => $value ) {
 			if ( is_int( $key ) ) {

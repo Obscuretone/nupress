@@ -239,7 +239,7 @@ if ( is_string( $additional_body_class ) && '' !== $additional_body_class ) {
 				<ul></ul>
 			</div>
 			<div class="wp-full-overlay-sidebar-content" tabindex="-1">
-				<div id="customize-info" class="accordion-section customize-info" data-block-theme="<?php echo (int) WP_Theme_Functions::wp_is_block_theme(); ?>">
+				<div id="customize-info" class="accordion-section customize-info" data-block-theme="<?php echo (int) \wp_is_block_theme(); ?>">
 					<div class="accordion-section-title">
 						<h2 class="preview-notice">
 						<?php

@@ -307,7 +307,7 @@ final class WP_Customize_Selective_Refresh {
 		 * user passed the 'customize' capability check and the nonce check, since
 		 * WP_Customize_Manager::setup_theme() is where the previewing flag is set.
 		 */
-		if ( ! WP_Theme_Functions::is_customize_preview() ) {
+		if ( ! \is_customize_preview() ) {
 			WP_Functions_Functions::wp_send_json_error( 'expected_customize_preview', 403 );
 		} elseif ( ! isset( $_POST['partials'] ) ) {
 			WP_Functions_Functions::wp_send_json_error( 'missing_partials', 400 );

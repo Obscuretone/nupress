@@ -169,7 +169,7 @@ class WP_Taxonomy_Functions {
 				'rewrite'           => $rewrite['post_format'],
 				'show_ui'           => false,
 				'_builtin'          => true,
-				'show_in_nav_menus' => WP_Theme_Functions::current_theme_supports( 'post-formats' ),
+				'show_in_nav_menus' => \current_theme_supports( 'post-formats' ),
 			)
 		);
 

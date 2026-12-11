@@ -2392,7 +2392,7 @@ class WP_Theme_JSON {
 		$block_type  = null;
 
 		// Skip outputting layout styles if explicitly disabled.
-		if ( WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' ) ) {
+		if ( \current_theme_supports( 'disable-layout-styles' ) ) {
 			return $block_rules;
 		}
 

@@ -8,7 +8,7 @@
 class WP_Block_Template_Functions {
 	/** @see _add_template_loader_filters() */
 	public static function _add_template_loader_filters( &$request_get ) {
-		if ( isset( $request_get['_wp-find-template'] ) && WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
+		if ( isset( $request_get['_wp-find-template'] ) && \current_theme_supports( 'block-templates' ) ) {
 			WP_Plugin_Functions::add_action( 'pre_get_posts', '_resolve_template_for_new_post' );
 		}
 	}
@@ -34,7 +34,7 @@ class WP_Block_Template_Functions {
 
 	/** @see locate_block_template() */
 	public static function locate_block_template( &$_wp_current_template_content, &$_wp_current_template_id, &$request_get, $template, $type, array $templates ) {
-		if ( ! WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
+		if ( ! \current_theme_supports( 'block-templates' ) ) {
 			return $template;
 		}
 

@@ -353,7 +353,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 			$sidebar['class']       = '';
 		}
 
-		if ( WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( \wp_is_block_theme() ) {
 			$sidebar['status'] = 'inactive';
 		}
 

@@ -32,7 +32,7 @@ class WP_Blocks_Loginout_Functions {
 			// Get the form.
 			$contents = \wp_login_form( array( 'echo' => false ) );
 
-			if ( WP_Theme_Functions::wp_is_block_theme() ) {
+			if ( \wp_is_block_theme() ) {
 				$processor = new WP_HTML_Tag_Processor( $contents );
 
 				while ( $processor->next_tag( 'input' ) ) {

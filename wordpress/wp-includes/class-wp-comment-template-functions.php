@@ -1249,7 +1249,7 @@ class WP_Comment_Template_Functions {
 			'avatar_size'       => 32,
 			'reverse_top_level' => null,
 			'reverse_children'  => '',
-			'format'            => WP_Theme_Functions::current_theme_supports( 'html5', 'comment-list' ) ? 'html5' : 'xhtml',
+			'format'            => \current_theme_supports( 'html5', 'comment-list' ) ? 'html5' : 'xhtml',
 			'short_ping'        => false,
 			'echo'              => true,
 		);
@@ -1558,7 +1558,7 @@ class WP_Comment_Template_Functions {
 
 		$args = WP_Functions_Functions::wp_parse_args( $args );
 		if ( ! isset( $args['format'] ) ) {
-			$args['format'] = WP_Theme_Functions::current_theme_supports( 'html5', 'comment-form' ) ? 'html5' : 'xhtml';
+			$args['format'] = \current_theme_supports( 'html5', 'comment-form' ) ? 'html5' : 'xhtml';
 		}
 
 		$req   = \get_option( 'require_name_email' );

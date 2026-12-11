@@ -6126,13 +6126,13 @@ class WP_Post_Functions {
 
 		// Set or remove featured image.
 		if ( isset( $postarr['_thumbnail_id'] ) ) {
-			$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && WP_Post_Functions::post_type_supports( $_wp_post_type_features, $post_type, 'thumbnail' ) || 'revision' === $post_type;
+			$thumbnail_support = \current_theme_supports( 'post-thumbnails', $post_type ) && WP_Post_Functions::post_type_supports( $_wp_post_type_features, $post_type, 'thumbnail' ) || 'revision' === $post_type;
 
 			if ( ! $thumbnail_support && 'attachment' === $post_type && $post_mime_type ) {
 				if ( WP_Post_Functions::wp_attachment_is( 'audio', $post_id ) ) {
-					$thumbnail_support = WP_Post_Functions::post_type_supports( $_wp_post_type_features, 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+					$thumbnail_support = WP_Post_Functions::post_type_supports( $_wp_post_type_features, 'attachment:audio', 'thumbnail' ) || \current_theme_supports( 'post-thumbnails', 'attachment:audio' );
 				} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post_id ) ) {
-					$thumbnail_support = WP_Post_Functions::post_type_supports( $_wp_post_type_features, 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
+					$thumbnail_support = WP_Post_Functions::post_type_supports( $_wp_post_type_features, 'attachment:video', 'thumbnail' ) || \current_theme_supports( 'post-thumbnails', 'attachment:video' );
 				}
 			}
 
@@ -6152,7 +6152,7 @@ class WP_Post_Functions {
 
 		if ( ! empty( $postarr['page_template'] ) ) {
 			$post->page_template = $postarr['page_template'];
-			$page_templates      = WP_Theme_Functions::wp_get_theme()->get_page_templates( $post );
+			$page_templates      = \wp_get_theme()->get_page_templates( $post );
 
 			if ( 'default' !== $postarr['page_template'] && ! isset( $page_templates[ $postarr['page_template'] ] ) ) {
 				if ( $wp_error ) {

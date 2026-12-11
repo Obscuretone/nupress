@@ -279,7 +279,7 @@ When seeking help with this issue, you may be asked for some of the following in
 			/* translators: %s: Plugin name. */
 			$cause = sprintf( __( 'In this case, WordPress caught an error with one of your plugins, %s.' ), $name );
 		} else {
-			$theme = WP_Theme_Functions::wp_get_theme( $extension['slug'] );
+			$theme = \wp_get_theme( $extension['slug'] );
 			$name  = $theme->exists() ? $theme->display( 'Name' ) : $extension['slug'];
 
 			/* translators: %s: Theme name. */
@@ -337,7 +337,7 @@ When seeking help with this issue, you may be asked for some of the following in
 	 * @return array An associative array of debug information.
 	 */
 	private function get_debug( $extension ) {
-		$theme      = WP_Theme_Functions::wp_get_theme();
+		$theme      = \wp_get_theme();
 		$wp_version = \get_bloginfo( 'version' );
 
 		$debug = array(

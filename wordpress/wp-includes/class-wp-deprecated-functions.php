@@ -1255,7 +1255,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'automatic_feed_links', '3.0.0', "add_theme_support( 'automatic-feed-links' )" );
 
 		if ( $add )
-			WP_Theme_Functions::add_theme_support( 'automatic-feed-links' );
+			\add_theme_support( 'automatic-feed-links' );
 		else
 			WP_Plugin_Functions::remove_action( 'wp_head', 'feed_links_extra', 3 ); // Just do this yourself in 3.0+.
 	}
@@ -1516,7 +1516,7 @@ class WP_Deprecated_Functions {
 		if ( isset( $wp_themes ) )
 			return $wp_themes;
 
-		$themes = WP_Theme_Functions::wp_get_themes();
+		$themes = \wp_get_themes();
 		$wp_themes = array();
 
 		foreach ( $themes as $theme ) {
@@ -1547,7 +1547,7 @@ class WP_Deprecated_Functions {
 		if ( $theme = \get_option( 'current_theme' ) )
 			return $theme;
 
-		return WP_Theme_Functions::wp_get_theme()->get('Name');
+		return \wp_get_theme()->get('Name');
 	}
 
 	/** @see clean_pre() */
@@ -1575,7 +1575,7 @@ class WP_Deprecated_Functions {
 		);
 		if ( $admin_preview_callback )
 			$args['admin-preview-callback'] = $admin_preview_callback;
-		return WP_Theme_Functions::add_theme_support( 'custom-header', $args );
+		return \add_theme_support( 'custom-header', $args );
 	}
 
 	/** @see remove_custom_image_header() */
@@ -1594,7 +1594,7 @@ class WP_Deprecated_Functions {
 			$args['admin-head-callback'] = $admin_head_callback;
 		if ( $admin_preview_callback )
 			$args['admin-preview-callback'] = $admin_preview_callback;
-		return WP_Theme_Functions::add_theme_support( 'custom-background', $args );
+		return \add_theme_support( 'custom-background', $args );
 	}
 
 	/** @see remove_custom_background() */
@@ -3123,7 +3123,7 @@ class WP_Deprecated_Functions {
 	/** @see wp_enqueue_global_styles_custom_css() */
 	public static function wp_enqueue_global_styles_custom_css() {
 		WP_Functions_Functions::_deprecated_function( 'wp_enqueue_global_styles_custom_css', '6.7.0', 'wp_enqueue_global_styles' );
-		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( ! \wp_is_block_theme() ) {
 			return;
 		}
 
@@ -3335,7 +3335,7 @@ class WP_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'the_block_template_skip_link', '6.4.0', 'wp_enqueue_block_template_skip_link()' );
 
 		// Early exit if not a block theme.
-		if ( ! WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
+		if ( ! \current_theme_supports( 'block-templates' ) ) {
 			return;
 		}
 

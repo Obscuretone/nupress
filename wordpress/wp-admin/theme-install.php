@@ -29,7 +29,7 @@ if ( ! WP_Load_Functions::is_network_admin() ) {
 	$submenu_file = 'theme-install.php';
 }
 
-$installed_themes = WP_Theme_Functions::search_theme_directories();
+$installed_themes = \search_theme_directories();
 
 if ( false === $installed_themes ) {
 	$installed_themes = array();

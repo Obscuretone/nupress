@@ -622,7 +622,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			'post_thumbnail'          => array(
 				'desc'     => __( 'Post Thumbnail' ),
 				'readonly' => true,
-				'value'    => WP_Theme_Functions::current_theme_supports( 'post-thumbnails' ),
+				'value'    => \current_theme_supports( 'post-thumbnails' ),
 			),
 
 			// Updatable options.
@@ -1001,7 +1001,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$post_fields['post_thumbnail'] = array();
 		$thumbnail_id                  = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post['ID'] );
 		if ( $thumbnail_id ) {
-			$thumbnail_size                = WP_Theme_Functions::current_theme_supports( 'post-thumbnail' ) ? 'post-thumbnail' : 'thumbnail';
+			$thumbnail_size                = \current_theme_supports( 'post-thumbnail' ) ? 'post-thumbnail' : 'thumbnail';
 			$post_fields['post_thumbnail'] = $this->_prepare_media_item( \get_post( $thumbnail_id ), $thumbnail_size );
 		}
 
@@ -4666,8 +4666,8 @@ class wp_xmlrpc_server extends IXR_Server {
 		// Find out if they want a list of currently supports formats.
 		if ( isset( $args[3] ) && is_array( $args[3] ) ) {
 			if ( $args[3]['show-supported'] ) {
-				if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) ) {
-					$supported = WP_Theme_Functions::get_theme_support( 'post-formats' );
+				if ( \current_theme_supports( 'post-formats' ) ) {
+					$supported = \get_theme_support( 'post-formats' );
 
 					$data              = array();
 					$data['all']       = $formats;

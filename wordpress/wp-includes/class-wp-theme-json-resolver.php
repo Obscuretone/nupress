@@ -263,7 +263,7 @@ class WP_Theme_JSON_Resolver {
 		$options = WP_Functions_Functions::wp_parse_args( $options, array( 'with_supports' => true ) );
 
 		if ( null === static::$theme || ! static::has_same_registered_blocks( 'theme' ) ) {
-			$wp_theme        = WP_Theme_Functions::wp_get_theme();
+			$wp_theme        = \wp_get_theme();
 			$theme_json_file = $wp_theme->get_file_path( 'theme.json' );
 			if ( is_readable( $theme_json_file ) ) {
 				$theme_json_data = static::read_json_file( $theme_json_file );
@@ -354,16 +354,16 @@ class WP_Theme_JSON_Resolver {
 			 */
 			$theme_support_data['settings']['color']['defaultPalette']        =
 				! isset( $theme_support_data['settings']['color']['palette'] ) ||
-				WP_Theme_Functions::current_theme_supports( 'default-color-palette' );
+				\current_theme_supports( 'default-color-palette' );
 			$theme_support_data['settings']['color']['defaultGradients']      =
 				! isset( $theme_support_data['settings']['color']['gradients'] ) ||
-				WP_Theme_Functions::current_theme_supports( 'default-gradient-presets' );
+				\current_theme_supports( 'default-gradient-presets' );
 			$theme_support_data['settings']['typography']['defaultFontSizes'] =
 				! isset( $theme_support_data['settings']['typography']['fontSizes'] ) ||
-				WP_Theme_Functions::current_theme_supports( 'default-font-sizes' );
+				\current_theme_supports( 'default-font-sizes' );
 			$theme_support_data['settings']['spacing']['defaultSpacingSizes'] =
 				! isset( $theme_support_data['settings']['spacing']['spacingSizes'] ) ||
-				WP_Theme_Functions::current_theme_supports( 'default-spacing-sizes' );
+				\current_theme_supports( 'default-spacing-sizes' );
 
 			/*
 			 * Shadow presets are explicitly disabled for classic themes until a
@@ -374,12 +374,12 @@ class WP_Theme_JSON_Resolver {
 			$theme_support_data['settings']['shadow']['defaultPresets'] = false;
 
 			// Allow themes to enable link color setting via theme_support.
-			if ( WP_Theme_Functions::current_theme_supports( 'link-color' ) ) {
+			if ( \current_theme_supports( 'link-color' ) ) {
 				$theme_support_data['settings']['color']['link'] = true;
 			}
 
 			// Allow themes to enable all border settings via theme_support.
-			if ( WP_Theme_Functions::current_theme_supports( 'border' ) ) {
+			if ( \current_theme_supports( 'border' ) ) {
 				$theme_support_data['settings']['border']['color']  = true;
 				$theme_support_data['settings']['border']['radius'] = true;
 				$theme_support_data['settings']['border']['style']  = true;
@@ -387,7 +387,7 @@ class WP_Theme_JSON_Resolver {
 			}
 
 			// Allow themes to enable appearance tools via theme_support.
-			if ( WP_Theme_Functions::current_theme_supports( 'appearance-tools' ) ) {
+			if ( \current_theme_supports( 'appearance-tools' ) ) {
 				$theme_support_data['settings']['appearanceTools'] = true;
 			}
 		}
@@ -491,7 +491,7 @@ class WP_Theme_JSON_Resolver {
 	 */
 	public static function get_user_data_from_wp_global_styles( $theme, $create_post = false, $post_status_filter = array( 'publish' ) ) {
 		if ( ! $theme instanceof WP_Theme ) {
-			$theme = WP_Theme_Functions::wp_get_theme();
+			$theme = \wp_get_theme();
 		}
 
 		$user_cpt         = array();
@@ -560,7 +560,7 @@ class WP_Theme_JSON_Resolver {
 		}
 
 		$config   = array();
-		$user_cpt = static::get_user_data_from_wp_global_styles( WP_Theme_Functions::wp_get_theme() );
+		$user_cpt = static::get_user_data_from_wp_global_styles( \wp_get_theme() );
 
 		if ( array_key_exists( 'post_content', $user_cpt ) ) {
 			$decoded_data = json_decode( $user_cpt['post_content'], true );
@@ -709,7 +709,7 @@ class WP_Theme_JSON_Resolver {
 			return static::$user_custom_post_type_id;
 		}
 
-		$user_cpt = static::get_user_data_from_wp_global_styles( WP_Theme_Functions::wp_get_theme(), true );
+		$user_cpt = static::get_user_data_from_wp_global_styles( \wp_get_theme(), true );
 
 		if ( array_key_exists( 'ID', $user_cpt ) ) {
 			static::$user_custom_post_type_id = $user_cpt['ID'];
@@ -849,7 +849,7 @@ class WP_Theme_JSON_Resolver {
 		foreach ( $variation_files as $path => $file ) {
 			$decoded_file = self::read_json_file( $path );
 			if ( is_array( $decoded_file ) && self::style_variation_has_scope( $decoded_file, $scope ) ) {
-				$translated = static::translate( $decoded_file, WP_Theme_Functions::wp_get_theme()->get( 'TextDomain' ) );
+				$translated = static::translate( $decoded_file, \wp_get_theme()->get( 'TextDomain' ) );
 				$variation  = ( new WP_Theme_JSON( $translated ) )->get_raw_data();
 				if ( empty( $variation['title'] ) ) {
 					$variation['title'] = basename( $path, '.json' );

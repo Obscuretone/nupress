@@ -239,7 +239,7 @@ class WP_Upgrader {
 						return new WP_Error( 'fs_no_plugins_dir', $this->strings['fs_no_plugins_dir'] );
 					}
 					break;
-				case WP_Theme_Functions::get_theme_root():
+				case \get_theme_root():
 					if ( ! $wp_filesystem->wp_themes_dir() ) {
 						return new WP_Error( 'fs_no_themes_dir', $this->strings['fs_no_themes_dir'] );
 					}

@@ -603,7 +603,7 @@ WP_Post_Functions::create_initial_post_types();
 WP_Load_Functions::wp_start_scraping_edited_file_errors();
 
 // Register the default theme directory root.
-WP_Theme_Functions::register_theme_directory( WP_Theme_Functions::get_theme_root() );
+\register_theme_directory( \get_theme_root() );
 
 if ( ! WP_Load_Functions::is_multisite() && WP_Error_Protection_Functions::wp_is_fatal_error_handler_enabled() ) {
 	// Handle users requesting a recovery mode link and initiating recovery mode.
@@ -771,7 +771,7 @@ $GLOBALS['wp_locale_switcher']->init();
 
 // Load the functions for the active theme, for both parent and child theme if applicable.
 foreach ( WP_Load_Functions::wp_get_active_and_valid_themes() as $theme ) {
-	$wp_theme = WP_Theme_Functions::wp_get_theme( basename( $theme ) );
+	$wp_theme = \wp_get_theme( basename( $theme ) );
 
 	$wp_theme->load_textdomain();
 

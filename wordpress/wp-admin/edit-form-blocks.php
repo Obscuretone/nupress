@@ -215,7 +215,7 @@ WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
  * not empty so we do not trigger the template select element without any options
  * besides the default value.
  */
-$available_templates = WP_Theme_Functions::wp_get_theme()->get_page_templates( \get_post( $post->ID ) );
+$available_templates = \wp_get_theme()->get_page_templates( \get_post( $post->ID ) );
 $available_templates = ! empty( $available_templates ) ? array_replace(
 	array(
 		/** This filter is documented in wp-admin/includes/meta-boxes.php */
@@ -276,7 +276,7 @@ $body_placeholder = apply_filters( 'write_your_story', __( 'Type / to choose a b
 
 $editor_settings = array(
 	'availableTemplates'   => $available_templates,
-	'disablePostFormats'   => ! WP_Theme_Functions::current_theme_supports( 'post-formats' ),
+	'disablePostFormats'   => ! \current_theme_supports( 'post-formats' ),
 	/** This filter is documented in wp-admin/edit-form-advanced.php */
 	'titlePlaceholder'     => apply_filters( 'enter_title_here', __( 'Add title' ), $post ),
 	'bodyPlaceholder'      => $body_placeholder,
@@ -289,7 +289,7 @@ $editor_settings = array(
 		'ajaxUrl'     => WP_Link_Template_Functions::admin_url( 'admin-ajax.php' ),
 	),
 	'supportsLayout'       => WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json(),
-	'supportsTemplateMode' => WP_Theme_Functions::current_theme_supports( 'block-templates' ),
+	'supportsTemplateMode' => \current_theme_supports( 'block-templates' ),
 
 	// Whether or not to load the 'postcustom' meta box is stored as a user meta
 	// field so that we're not always loading its assets.
@@ -324,7 +324,7 @@ if ( $is_new_post && ! isset( $editor_settings['template'] ) && 'post' === $post
 	}
 }
 
-if ( WP_Theme_Functions::wp_is_block_theme() && $editor_settings['supportsTemplateMode'] ) {
+if ( \wp_is_block_theme() && $editor_settings['supportsTemplateMode'] ) {
 	$editor_settings['defaultTemplatePartAreas'] = WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas();
 }
 

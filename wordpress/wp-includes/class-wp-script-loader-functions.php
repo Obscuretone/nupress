@@ -1497,7 +1497,7 @@ class WP_Script_Loader_Functions {
 		}
 
 		if (
-			WP_Theme_Functions::current_theme_supports( 'wp-block-styles' ) &&
+			\current_theme_supports( 'wp-block-styles' ) &&
 			( ! is_array( $editor_styles ) || count( $editor_styles ) === 0 )
 		) {
 			/*
@@ -2449,7 +2449,7 @@ class WP_Script_Loader_Functions {
 
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-block-library' );
 
-		if ( WP_Theme_Functions::current_theme_supports( 'wp-block-styles' ) && ! WP_Script_Loader_Functions::wp_should_load_separate_core_block_assets() ) {
+		if ( \current_theme_supports( 'wp-block-styles' ) && ! WP_Script_Loader_Functions::wp_should_load_separate_core_block_assets() ) {
 			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-block-library-theme' );
 		}
 
@@ -2480,7 +2480,7 @@ class WP_Script_Loader_Functions {
 	/** @see wp_enqueue_global_styles() */
 	public static function wp_enqueue_global_styles() {
 		$assets_on_demand = WP_Script_Loader_Functions::wp_should_load_block_assets_on_demand();
-		$is_block_theme   = WP_Theme_Functions::wp_is_block_theme();
+		$is_block_theme   = \wp_is_block_theme();
 		$is_classic_theme = ! $is_block_theme;
 
 		/**
@@ -2546,8 +2546,8 @@ class WP_Script_Loader_Functions {
 			 * Always do this in Customizer preview for the sake of live preview since it be empty.
 			 */
 			$custom_css = trim( WP_Theme_Functions::wp_get_custom_css() );
-			if ( $custom_css || WP_Theme_Functions::is_customize_preview() ) {
-				if ( WP_Theme_Functions::is_customize_preview() ) {
+			if ( $custom_css || \is_customize_preview() ) {
+				if ( \is_customize_preview() ) {
 					/*
 					 * When in the Customizer preview, wrap the Custom CSS in milestone comments to allow customize-preview.js
 					 * to locate the CSS to replace for live previewing. Make sure that the milestone comments are omitted from
@@ -2651,7 +2651,7 @@ class WP_Script_Loader_Functions {
 			 * are not loaded on demand. This happens right after {@see wp_common_block_scripts_and_styles()} is called
 			 * at which time wp-block-library is enqueued.
 			 */
-			if ( ! WP_Theme_Functions::wp_is_block_theme() && WP_Plugin_Functions::has_action( 'wp_template_enhancement_output_buffer_started', 'wp_hoist_late_printed_styles' ) ) {
+			if ( ! \wp_is_block_theme() && WP_Plugin_Functions::has_action( 'wp_template_enhancement_output_buffer_started', 'wp_hoist_late_printed_styles' ) ) {
 				WP_Functions_Wp_Styles_Functions::wp_register_style( 'wp-block-styles-placeholder', false );
 				WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'wp-block-styles-placeholder', ':root { --wp-internal-comment: "Placeholder for wp_hoist_late_printed_styles() to replace with the block styles printed at wp_footer." }' );
 				WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-block-styles-placeholder' );
@@ -2929,7 +2929,7 @@ class WP_Script_Loader_Functions {
 	/** @see wp_enqueue_block_support_styles() */
 	public static function wp_enqueue_block_support_styles( $style, $priority = 10 ) {
 		$action_hook_name = 'wp_footer';
-		if ( WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( \wp_is_block_theme() ) {
 			$action_hook_name = 'wp_head';
 		}
 		WP_Plugin_Functions::add_action(
@@ -2947,7 +2947,7 @@ class WP_Script_Loader_Functions {
 	/** @see wp_enqueue_stored_styles() */
 	public static function wp_enqueue_stored_styles( $options = array() ) {
 		// Note: Styles printed at wp_footer for classic themes may still end up in the head due to wp_load_classic_theme_block_styles_on_demand().
-		$is_block_theme   = WP_Theme_Functions::wp_is_block_theme();
+		$is_block_theme   = \wp_is_block_theme();
 		$is_classic_theme = ! $is_block_theme;
 
 		/*
@@ -3254,7 +3254,7 @@ class WP_Script_Loader_Functions {
 	/** @see wp_load_classic_theme_block_styles_on_demand() */
 	public static function wp_load_classic_theme_block_styles_on_demand(): void {
 		// This is not relevant to block themes, as they are opted in to loading separate styles on demand via _add_default_theme_supports().
-		if ( WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( \wp_is_block_theme() ) {
 			return;
 		}
 

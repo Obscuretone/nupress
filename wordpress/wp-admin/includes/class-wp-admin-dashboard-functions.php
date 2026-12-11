@@ -1838,7 +1838,7 @@ class WP_Admin_Dashboard_Functions {
 	public static function wp_welcome_panel() {
 		list( $display_version ) = explode( '-', WP_Functions_Functions::wp_get_wp_version() );
 		$can_customize           = WP_Capabilities_Functions::current_user_can( 'customize' );
-		$is_block_theme          = WP_Theme_Functions::wp_is_block_theme();
+		$is_block_theme          = \wp_is_block_theme();
 		?>
 	<div class="welcome-panel-content">
 	<div class="welcome-panel-header-wrap">

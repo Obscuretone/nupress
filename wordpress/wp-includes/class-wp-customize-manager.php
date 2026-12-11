@@ -287,12 +287,12 @@ final class WP_Customize_Manager {
 		}
 
 		// Do not load 'widgets' component if a block theme is activated.
-		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( ! \wp_is_block_theme() ) {
 			$this->components[] = 'widgets';
 		}
 
 		$this->original_stylesheet = WP_Theme_Functions::get_stylesheet();
-		$this->theme               = WP_Theme_Functions::wp_get_theme( 0 === WP_Functions_Functions::validate_file( $args['theme'] ) ? $args['theme'] : null );
+		$this->theme               = \wp_get_theme( 0 === WP_Functions_Functions::validate_file( $args['theme'] ) ? $args['theme'] : null );
 		$this->messenger_channel   = $args['messenger_channel'];
 		$this->_changeset_uuid     = $args['changeset_uuid'];
 
@@ -845,7 +845,7 @@ final class WP_Customize_Manager {
 	 */
 	public function theme() {
 		if ( ! $this->theme ) {
-			$this->theme = WP_Theme_Functions::wp_get_theme();
+			$this->theme = \wp_get_theme();
 		}
 		return $this->theme;
 	}
@@ -1686,7 +1686,7 @@ final class WP_Customize_Manager {
 			$file_path = null;
 			if ( file_exists( $attachment['file'] ) ) {
 				$file_path = $attachment['file']; // Could be absolute path to file in plugin.
-			} elseif ( WP_Theme_Functions::is_child_theme() && file_exists( WP_Theme_Functions::get_stylesheet_directory() . '/' . $attachment['file'] ) ) {
+			} elseif ( \is_child_theme() && file_exists( WP_Theme_Functions::get_stylesheet_directory() . '/' . $attachment['file'] ) ) {
 				$file_path = WP_Theme_Functions::get_stylesheet_directory() . '/' . $attachment['file'];
 			} elseif ( file_exists( WP_Theme_Functions::get_template_directory() . '/' . $attachment['file'] ) ) {
 				$file_path = WP_Theme_Functions::get_template_directory() . '/' . $attachment['file'];
@@ -2172,7 +2172,7 @@ final class WP_Customize_Manager {
 			'theme'             => array(
 				'stylesheet'   => $this->get_stylesheet(),
 				'active'       => $this->is_theme_active(),
-				'isBlockTheme' => WP_Theme_Functions::wp_is_block_theme(),
+				'isBlockTheme' => \wp_is_block_theme(),
 			),
 			'url'               => array(
 				'self'          => $self_url,
@@ -2306,7 +2306,7 @@ final class WP_Customize_Manager {
 	 * @return string Theme root.
 	 */
 	public function get_template_root() {
-		return WP_Theme_Functions::get_raw_theme_root( $this->get_template(), true );
+		return \get_raw_theme_root( $this->get_template(), true );
 	}
 
 	/**
@@ -2317,7 +2317,7 @@ final class WP_Customize_Manager {
 	 * @return string Theme root.
 	 */
 	public function get_stylesheet_root() {
-		return WP_Theme_Functions::get_raw_theme_root( $this->get_stylesheet(), true );
+		return \get_raw_theme_root( $this->get_stylesheet(), true );
 	}
 
 	/**
@@ -2915,7 +2915,7 @@ final class WP_Customize_Manager {
 		if ( 'publish' === $args['status'] && ! $this->is_theme_active() ) {
 			// Temporarily stop previewing the theme to allow switch_themes() to operate properly.
 			$this->stop_previewing_theme();
-			WP_Theme_Functions::switch_theme( $this->get_stylesheet() );
+			\switch_theme( $this->get_stylesheet() );
 			\update_option( 'theme_switched_via_customizer', true );
 			$this->start_previewing_theme();
 		}
@@ -5170,7 +5170,7 @@ final class WP_Customize_Manager {
 		);
 
 		// Add a setting to hide header text if the theme doesn't support custom headers.
-		if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'header-text' ) ) {
+		if ( ! \current_theme_supports( 'custom-header', 'header-text' ) ) {
 			$this->add_setting(
 				'header_text',
 				array(
@@ -5229,7 +5229,7 @@ final class WP_Customize_Manager {
 			)
 		);
 
-		$custom_logo_args = WP_Theme_Functions::get_theme_support( 'custom-logo' );
+		$custom_logo_args = \get_theme_support( 'custom-logo' );
 		$this->add_control(
 			new WP_Customize_Cropped_Image_Control(
 				$this,
@@ -5279,7 +5279,7 @@ final class WP_Customize_Manager {
 			'header_textcolor',
 			array(
 				'theme_supports'       => array( 'custom-header', 'header-text' ),
-				'default'              => WP_Theme_Functions::get_theme_support( 'custom-header', 'default-text-color' ),
+				'default'              => \get_theme_support( 'custom-header', 'default-text-color' ),
 
 				'sanitize_callback'    => array( $this, '_sanitize_header_textcolor' ),
 				'sanitize_js_callback' => 'maybe_hash_hex_color',
@@ -5313,7 +5313,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_color',
 			array(
-				'default'              => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-color' ),
+				'default'              => \get_theme_support( 'custom-background', 'default-color' ),
 				'theme_supports'       => 'custom-background',
 
 				'sanitize_callback'    => 'sanitize_hex_color_no_hash',
@@ -5334,12 +5334,12 @@ final class WP_Customize_Manager {
 
 		/* Custom Header */
 
-		if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'video' ) ) {
+		if ( \current_theme_supports( 'custom-header', 'video' ) ) {
 			$title       = __( 'Header Media' );
 			$description = '<p>' . __( 'If you add a video, the image will be used as a fallback while the video loads.' ) . '</p>';
 
-			$width  = WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) );
-			$height = WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ) );
+			$width  = WP_Load_Functions::absint( \get_theme_support( 'custom-header', 'width' ) );
+			$height = WP_Load_Functions::absint( \get_theme_support( 'custom-header', 'height' ) );
 			if ( $width && $height ) {
 				$control_description = sprintf(
 					/* translators: 1: .mp4, 2: Header size in pixels. */
@@ -5403,7 +5403,7 @@ final class WP_Customize_Manager {
 				$this,
 				'header_image',
 				array(
-					'default'        => sprintf( WP_Theme_Functions::get_theme_support( 'custom-header', 'default-image' ), WP_Theme_Functions::get_template_directory_uri(), WP_Theme_Functions::get_stylesheet_directory_uri() ),
+					'default'        => sprintf( \get_theme_support( 'custom-header', 'default-image' ), WP_Theme_Functions::get_template_directory_uri(), WP_Theme_Functions::get_stylesheet_directory_uri() ),
 					'theme_supports' => 'custom-header',
 				)
 			)
@@ -5424,7 +5424,7 @@ final class WP_Customize_Manager {
 		 * it entails that the_custom_header_markup() will be used, and thus selective
 		 * refresh can be utilized.
 		 */
-		if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'video' ) ) {
+		if ( \current_theme_supports( 'custom-header', 'video' ) ) {
 			$this->get_setting( 'header_image' )->transport      = 'postMessage';
 			$this->get_setting( 'header_image_data' )->transport = 'postMessage';
 		}
@@ -5481,7 +5481,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_image',
 			array(
-				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-image' ),
+				'default'           => \get_theme_support( 'custom-background', 'default-image' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5503,7 +5503,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_preset',
 			array(
-				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-preset' ),
+				'default'           => \get_theme_support( 'custom-background', 'default-preset' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5528,7 +5528,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_position_x',
 			array(
-				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-x' ),
+				'default'           => \get_theme_support( 'custom-background', 'default-position-x' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5537,7 +5537,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_position_y',
 			array(
-				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-y' ),
+				'default'           => \get_theme_support( 'custom-background', 'default-position-y' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5561,7 +5561,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_size',
 			array(
-				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ),
+				'default'           => \get_theme_support( 'custom-background', 'default-size' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5584,7 +5584,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_repeat',
 			array(
-				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-repeat' ),
+				'default'           => \get_theme_support( 'custom-background', 'default-repeat' ),
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 				'theme_supports'    => 'custom-background',
 			)
@@ -5602,7 +5602,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_attachment',
 			array(
-				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-attachment' ),
+				'default'           => \get_theme_support( 'custom-background', 'default-attachment' ),
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 				'theme_supports'    => 'custom-background',
 			)
@@ -5621,7 +5621,7 @@ final class WP_Customize_Manager {
 		 * If the theme is using the default background callback, we can update
 		 * the background CSS using postMessage.
 		 */
-		if ( WP_Theme_Functions::get_theme_support( 'custom-background', 'wp-head-callback' ) === '_custom_background_cb' ) {
+		if ( \get_theme_support( 'custom-background', 'wp-head-callback' ) === '_custom_background_cb' ) {
 			foreach ( array( 'color', 'image', 'preset', 'position_x', 'position_y', 'size', 'repeat', 'attachment' ) as $prop ) {
 				$this->get_setting( 'background_' . $prop )->transport = 'postMessage';
 			}
@@ -5909,7 +5909,7 @@ final class WP_Customize_Manager {
 
 			// Prepare a list of installed themes to check against before the loop.
 			$installed_themes = array();
-			$wp_themes        = WP_Theme_Functions::wp_get_themes();
+			$wp_themes        = \wp_get_themes();
 			foreach ( $wp_themes as $theme ) {
 				$installed_themes[] = $theme->get_stylesheet();
 			}
@@ -6007,7 +6007,7 @@ final class WP_Customize_Manager {
 
 		$color = WP_Formatting_Functions::sanitize_hex_color_no_hash( $color );
 		if ( empty( $color ) ) {
-			$color = WP_Theme_Functions::get_theme_support( 'custom-header', 'default-text-color' );
+			$color = \get_theme_support( 'custom-header', 'default-text-color' );
 		}
 
 		return $color;

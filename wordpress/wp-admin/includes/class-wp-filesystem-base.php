@@ -118,7 +118,7 @@ class WP_Filesystem_Base {
 	 * @return string|false The location of the remote path, or false on failure.
 	 */
 	public function wp_themes_dir( $theme = false ) {
-		$theme_root = WP_Theme_Functions::get_theme_root( is_string( $theme ) ? $theme : '' );
+		$theme_root = \get_theme_root( is_string( $theme ) ? $theme : '' );
 
 		// Account for relative theme roots.
 		if ( '/themes' === $theme_root || ! is_dir( $theme_root ) ) {

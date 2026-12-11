@@ -8,7 +8,7 @@
 class WP_Admin_Theme_Functions {
 	/** @see get_page_templates() */
 	public static function get_page_templates( $post = null, $post_type = 'page' ) {
-		return array_flip( WP_Theme_Functions::wp_get_theme()->get_page_templates( $post, $post_type ) );
+		return array_flip( \wp_get_theme()->get_page_templates( $post, $post_type ) );
 	}
 
 	/** @see _get_template_edit_filename() */
@@ -231,9 +231,9 @@ class WP_Admin_Theme_Functions {
 		$prepared_themes[ $current_theme ] = array();
 
 		if ( null === $themes ) {
-			$themes = WP_Theme_Functions::wp_get_themes( array( 'allowed' => true ) );
+			$themes = \wp_get_themes( array( 'allowed' => true ) );
 			if ( ! isset( $themes[ $current_theme ] ) ) {
-				$themes[ $current_theme ] = WP_Theme_Functions::wp_get_theme();
+				$themes[ $current_theme ] = \wp_get_theme();
 			}
 		}
 
@@ -911,7 +911,7 @@ class WP_Admin_Theme_Functions {
 		 */
 		do_action( 'delete_theme', $stylesheet );
 
-		$theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
+		$theme = \wp_get_theme( $stylesheet );
 
 		$themes_dir = WP_Formatting_Functions::trailingslashit( $themes_dir );
 		$theme_dir  = WP_Formatting_Functions::trailingslashit( $themes_dir . $stylesheet );

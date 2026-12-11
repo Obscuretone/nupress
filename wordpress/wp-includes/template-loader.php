@@ -131,7 +131,7 @@ if ( WP_Load_Functions::wp_using_themes() ) {
 
 		include $template;
 	} elseif ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
-		$theme = WP_Theme_Functions::wp_get_theme();
+		$theme = \wp_get_theme();
 		if ( $theme->errors() ) {
 			\wp_die( $theme->errors() );
 		}

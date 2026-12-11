@@ -405,7 +405,7 @@ class Language_Pack_Upgrader extends WP_Upgrader {
 				return 'WordPress'; // Not translated.
 
 			case 'theme':
-				$theme = WP_Theme_Functions::wp_get_theme( $update->slug );
+				$theme = \wp_get_theme( $update->slug );
 				if ( $theme->exists() ) {
 					return $theme->get( 'Name' );
 				}

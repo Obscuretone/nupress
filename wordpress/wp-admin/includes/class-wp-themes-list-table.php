@@ -48,7 +48,7 @@ class WP_Themes_List_Table extends WP_List_Table {
 	/**
 	 */
 	public function prepare_items() {
-		$themes = WP_Theme_Functions::wp_get_themes( array( 'allowed' => true ) );
+		$themes = \wp_get_themes( array( 'allowed' => true ) );
 
 		if ( ! empty( $_REQUEST['s'] ) ) {
 			$this->search_terms = array_unique( array_filter( array_map( 'trim', explode( ',', strtolower( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) ) ) ) );

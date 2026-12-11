@@ -20,7 +20,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && ! WP_Ca
 if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_GET['action'] ) ) {
 	if ( 'activate' === $_GET['action'] ) {
 		check_admin_referer( 'switch-theme_' . $_GET['stylesheet'] );
-		$theme = WP_Theme_Functions::wp_get_theme( $_GET['stylesheet'] );
+		$theme = \wp_get_theme( $_GET['stylesheet'] );
 
 		if ( ! $theme->exists() || ! $theme->is_allowed() ) {
 			\wp_die(
@@ -30,12 +30,12 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 			);
 		}
 
-		WP_Theme_Functions::switch_theme( $theme->get_stylesheet() );
+		\switch_theme( $theme->get_stylesheet() );
 		wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?activated=true' ) );
 		exit;
 	} elseif ( 'resume' === $_GET['action'] ) {
 		check_admin_referer( 'resume-theme_' . $_GET['stylesheet'] );
-		$theme = WP_Theme_Functions::wp_get_theme( $_GET['stylesheet'] );
+		$theme = \wp_get_theme( $_GET['stylesheet'] );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'resume_theme', $_GET['stylesheet'] ) ) {
 			\wp_die(
@@ -55,7 +55,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 		exit;
 	} elseif ( 'delete' === $_GET['action'] ) {
 		check_admin_referer( 'delete-theme_' . $_GET['stylesheet'] );
-		$theme = WP_Theme_Functions::wp_get_theme( $_GET['stylesheet'] );
+		$theme = \wp_get_theme( $_GET['stylesheet'] );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) {
 			\wp_die(
@@ -73,7 +73,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 			);
 		}
 
-		$active = WP_Theme_Functions::wp_get_theme();
+		$active = \wp_get_theme();
 		if ( $active->get( 'Template' ) === $_GET['stylesheet'] ) {
 			wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?delete-active-child=true' ) );
 		} else {
@@ -88,7 +88,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 
 		check_admin_referer( 'updates' );
 
-		$all_items    = WP_Theme_Functions::wp_get_themes();
+		$all_items    = \wp_get_themes();
 		$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
 
 		$auto_updates[] = $_GET['stylesheet'];
@@ -108,7 +108,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 
 		check_admin_referer( 'updates' );
 
-		$all_items    = WP_Theme_Functions::wp_get_themes();
+		$all_items    = \wp_get_themes();
 		$auto_updates = (array) WP_Option_Functions::get_site_option( 'auto_update_themes', array() );
 
 		$auto_updates = array_diff( $auto_updates, array( $_GET['stylesheet'] ) );
@@ -214,7 +214,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_
 if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 	$themes = \wp_prepare_themes_for_js();
 } else {
-	$themes = \wp_prepare_themes_for_js( array( WP_Theme_Functions::wp_get_theme() ) );
+	$themes = \wp_prepare_themes_for_js( array( \wp_get_theme() ) );
 }
 
 $theme  = ! empty( $_REQUEST['theme'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['theme'] ) : '';
@@ -351,7 +351,7 @@ if ( ! WP_Theme_Functions::validate_current_theme() || isset( $_GET['broken'] ) 
 	);
 }
 
-$current_theme = WP_Theme_Functions::wp_get_theme();
+$current_theme = \wp_get_theme();
 
 if ( $current_theme->errors() && ( ! WP_Load_Functions::is_multisite() || WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) ) {
 	WP_Functions_Functions::wp_admin_notice(
@@ -677,7 +677,7 @@ foreach ( $themes as $theme ) :
 
 <?php
 // List broken themes, if any.
-$broken_themes = WP_Theme_Functions::wp_get_themes( array( 'errors' => true ) );
+$broken_themes = \wp_get_themes( array( 'errors' => true ) );
 if ( ! WP_Load_Functions::is_multisite() && $broken_themes ) {
 	?>
 

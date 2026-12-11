@@ -99,7 +99,7 @@ class WP_Global_Styles_And_Settings_Functions {
 		 * This skips alignment styles that target .wp-site-blocks which is only used by block themes.
 		 */
 		$options = array();
-		if ( ! WP_Theme_Functions::wp_is_block_theme() && ! WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
+		if ( ! \wp_is_block_theme() && ! WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			$options['base_layout_styles'] = true;
 		}
 

@@ -910,7 +910,7 @@ class WP_Widgets_Functions {
 
 	/** @see wp_setup_widgets_block_editor() */
 	public static function wp_setup_widgets_block_editor() {
-		WP_Theme_Functions::add_theme_support( 'widgets-block-editor' );
+		\add_theme_support( 'widgets-block-editor' );
 	}
 
 	/** @see wp_use_widgets_block_editor() */
@@ -924,7 +924,7 @@ class WP_Widgets_Functions {
 		 */
 		return apply_filters(
 			'use_widgets_block_editor',
-			WP_Theme_Functions::get_theme_support( 'widgets-block-editor' )
+			\get_theme_support( 'widgets-block-editor' )
 		);
 	}
 
@@ -1088,7 +1088,7 @@ class WP_Widgets_Functions {
 
 	/** @see _wp_block_theme_register_classic_sidebars() */
 	public static function _wp_block_theme_register_classic_sidebars( &$wp_registered_sidebars ) {
-		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( ! \wp_is_block_theme() ) {
 			return;
 		}
 
@@ -1151,7 +1151,7 @@ class WP_Widgets_Functions {
 
 		$wp_registered_sidebars[ $sidebar['id'] ] = $sidebar;
 
-		WP_Theme_Functions::add_theme_support( 'widgets' );
+		\add_theme_support( 'widgets' );
 
 		/**
 		 * Fires once a sidebar has been registered.

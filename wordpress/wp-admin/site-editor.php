@@ -80,7 +80,7 @@ $custom_settings      = array(
 	'defaultTemplateTypes'      => $indexed_template_types,
 	'defaultTemplatePartAreas'  => WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas(),
 	'supportsLayout'            => WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json(),
-	'supportsTemplatePartsMode' => ! WP_Theme_Functions::wp_is_block_theme() && WP_Theme_Functions::current_theme_supports( 'block-template-parts' ),
+	'supportsTemplatePartsMode' => ! \wp_is_block_theme() && \current_theme_supports( 'block-template-parts' ),
 );
 
 // Add additional back-compat patterns registered by `current_screen` et al.
@@ -232,7 +232,7 @@ WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-format-library' );
 \wp_enqueue_media();
 
 if (
-	WP_Theme_Functions::current_theme_supports( 'wp-block-styles' ) &&
+	\current_theme_supports( 'wp-block-styles' ) &&
 	( ! is_array( $editor_styles ) || count( $editor_styles ) === 0 )
 ) {
 	WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-block-library-theme' );

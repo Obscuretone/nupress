@@ -476,7 +476,7 @@ class WP_Nav_Menu_Template_Functions {
 				$_root_relative_current = WP_Formatting_Functions::untrailingslashit( $_SERVER['REQUEST_URI'] );
 
 				// If it's the customize page then it will strip the query var off the URL before entering the comparison block.
-				if ( WP_Theme_Functions::is_customize_preview() ) {
+				if ( \is_customize_preview() ) {
 					$_root_relative_current = strtok( WP_Formatting_Functions::untrailingslashit( $_SERVER['REQUEST_URI'] ), '?' );
 				}
 

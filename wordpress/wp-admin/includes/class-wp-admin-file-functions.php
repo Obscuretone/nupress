@@ -307,7 +307,7 @@ class WP_Admin_File_Functions {
 				return new WP_Error( 'unauthorized', __( 'Sorry, you are not allowed to edit templates for this site.' ) );
 			}
 
-			$theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
+			$theme = \wp_get_theme( $stylesheet );
 			if ( ! $theme->exists() ) {
 				return new WP_Error( 'non_existent_theme', __( 'The requested theme does not exist.' ) );
 			}

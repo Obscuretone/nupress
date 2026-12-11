@@ -256,7 +256,7 @@ if ( ! WP_Admin_Screen_Functions::wp_is_meta_box_reordering_enabled() ) {
 }
 
 $admin_body_class .= ' wp-theme-' . WP_Formatting_Functions::sanitize_html_class( WP_Theme_Functions::get_template() );
-if ( WP_Theme_Functions::is_child_theme() ) {
+if ( \is_child_theme() ) {
 	$admin_body_class .= ' wp-child-theme-' . WP_Formatting_Functions::sanitize_html_class( WP_Theme_Functions::get_stylesheet() );
 }
 

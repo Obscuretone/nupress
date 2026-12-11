@@ -723,7 +723,7 @@ class WP_Admin_Post_Functions {
 
 			$post = \get_post( $post_id );
 
-			if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( $post->post_type, 'post-formats' ) && \get_option( 'default_post_format' ) ) {
+			if ( \current_theme_supports( 'post-formats' ) && \post_type_supports( $post->post_type, 'post-formats' ) && \get_option( 'default_post_format' ) ) {
 				WP_Post_Formats_Functions::set_post_format( $post, \get_option( 'default_post_format' ) );
 			}
 

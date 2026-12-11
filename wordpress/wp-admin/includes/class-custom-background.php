@@ -301,11 +301,11 @@ class Custom_Background {
 			$background_image_thumb = WP_Theme_Functions::get_background_image();
 			if ( $background_image_thumb ) {
 				$background_image_thumb = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::set_url_scheme( WP_Theme_Functions::get_theme_mod( 'background_image_thumb', str_replace( '%', '%%', $background_image_thumb ) ) ) );
-				$background_position_x  = WP_Theme_Functions::get_theme_mod( 'background_position_x', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-x' ) );
-				$background_position_y  = WP_Theme_Functions::get_theme_mod( 'background_position_y', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-y' ) );
-				$background_size        = WP_Theme_Functions::get_theme_mod( 'background_size', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ) );
-				$background_repeat      = WP_Theme_Functions::get_theme_mod( 'background_repeat', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-repeat' ) );
-				$background_attachment  = WP_Theme_Functions::get_theme_mod( 'background_attachment', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-attachment' ) );
+				$background_position_x  = WP_Theme_Functions::get_theme_mod( 'background_position_x', \get_theme_support( 'custom-background', 'default-position-x' ) );
+				$background_position_y  = WP_Theme_Functions::get_theme_mod( 'background_position_y', \get_theme_support( 'custom-background', 'default-position-y' ) );
+				$background_size        = WP_Theme_Functions::get_theme_mod( 'background_size', \get_theme_support( 'custom-background', 'default-size' ) );
+				$background_repeat      = WP_Theme_Functions::get_theme_mod( 'background_repeat', \get_theme_support( 'custom-background', 'default-repeat' ) );
+				$background_attachment  = WP_Theme_Functions::get_theme_mod( 'background_attachment', \get_theme_support( 'custom-background', 'default-attachment' ) );
 
 				// Background-image URL must be single quote, see below.
 				$background_styles .= " background-image: url('$background_image_thumb');"
@@ -338,7 +338,7 @@ class Custom_Background {
 </tr>
 		<?php endif; ?>
 
-		<?php $default_image = WP_Theme_Functions::get_theme_support( 'custom-background', 'default-image' ); ?>
+		<?php $default_image = \get_theme_support( 'custom-background', 'default-image' ); ?>
 		<?php if ( $default_image && WP_Theme_Functions::get_background_image() !== $default_image ) : ?>
 <tr>
 <th scope="row"><?php _e( 'Restore Original Image' ); ?></th>
@@ -388,8 +388,8 @@ class Custom_Background {
 
 			$background_position = sprintf(
 				'%s %s',
-				WP_Theme_Functions::get_theme_mod( 'background_position_x', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-x' ) ),
-				WP_Theme_Functions::get_theme_mod( 'background_position_y', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-y' ) )
+				WP_Theme_Functions::get_theme_mod( 'background_position_x', \get_theme_support( 'custom-background', 'default-position-x' ) ),
+				WP_Theme_Functions::get_theme_mod( 'background_position_y', \get_theme_support( 'custom-background', 'default-position-y' ) )
 			);
 
 			$background_position_options = array(
@@ -461,9 +461,9 @@ class Custom_Background {
 <th scope="row"><label for="background-size"><?php echo $image_size_title; ?></label></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $image_size_title; ?></span></legend>
 <select id="background-size" name="background-size">
-<option value="auto"<?php WP_General_Template_Functions::selected( 'auto', WP_Theme_Functions::get_theme_mod( 'background_size', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _ex( 'Original', 'Original Size' ); ?></option>
-<option value="contain"<?php WP_General_Template_Functions::selected( 'contain', WP_Theme_Functions::get_theme_mod( 'background_size', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _e( 'Fit to Screen' ); ?></option>
-<option value="cover"<?php WP_General_Template_Functions::selected( 'cover', WP_Theme_Functions::get_theme_mod( 'background_size', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _e( 'Fill Screen' ); ?></option>
+<option value="auto"<?php WP_General_Template_Functions::selected( 'auto', WP_Theme_Functions::get_theme_mod( 'background_size', \get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _ex( 'Original', 'Original Size' ); ?></option>
+<option value="contain"<?php WP_General_Template_Functions::selected( 'contain', WP_Theme_Functions::get_theme_mod( 'background_size', \get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _e( 'Fit to Screen' ); ?></option>
+<option value="cover"<?php WP_General_Template_Functions::selected( 'cover', WP_Theme_Functions::get_theme_mod( 'background_size', \get_theme_support( 'custom-background', 'default-size' ) ) ); ?>><?php _e( 'Fill Screen' ); ?></option>
 </select>
 </fieldset></td>
 </tr>
@@ -473,7 +473,7 @@ class Custom_Background {
 <th scope="row"><?php echo $background_repeat_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $background_repeat_title; ?></span></legend>
 <input name="background-repeat" type="hidden" value="no-repeat">
-<label><input type="checkbox" name="background-repeat" value="repeat"<?php WP_General_Template_Functions::checked( 'repeat', WP_Theme_Functions::get_theme_mod( 'background_repeat', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-repeat' ) ) ); ?>> <?php _e( 'Repeat Background Image' ); ?></label>
+<label><input type="checkbox" name="background-repeat" value="repeat"<?php WP_General_Template_Functions::checked( 'repeat', WP_Theme_Functions::get_theme_mod( 'background_repeat', \get_theme_support( 'custom-background', 'default-repeat' ) ) ); ?>> <?php _e( 'Repeat Background Image' ); ?></label>
 </fieldset></td>
 </tr>
 
@@ -482,7 +482,7 @@ class Custom_Background {
 <th scope="row"><?php echo $background_scroll_title; ?></th>
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $background_scroll_title; ?></span></legend>
 <input name="background-attachment" type="hidden" value="fixed">
-<label><input name="background-attachment" type="checkbox" value="scroll" <?php WP_General_Template_Functions::checked( 'scroll', WP_Theme_Functions::get_theme_mod( 'background_attachment', WP_Theme_Functions::get_theme_support( 'custom-background', 'default-attachment' ) ) ); ?>> <?php _e( 'Scroll with Page' ); ?></label>
+<label><input name="background-attachment" type="checkbox" value="scroll" <?php WP_General_Template_Functions::checked( 'scroll', WP_Theme_Functions::get_theme_mod( 'background_attachment', \get_theme_support( 'custom-background', 'default-attachment' ) ) ); ?>> <?php _e( 'Scroll with Page' ); ?></label>
 </fieldset></td>
 </tr>
 <?php endif; // get_background_image() ?>
@@ -493,8 +493,8 @@ class Custom_Background {
 <td><fieldset><legend class="screen-reader-text"><span><?php echo $background_color_title; ?></span></legend>
 		<?php
 		$default_color = '';
-		if ( WP_Theme_Functions::current_theme_supports( 'custom-background', 'default-color' ) ) {
-			$default_color = ' data-default-color="#' . WP_Formatting_Functions::esc_attr( WP_Theme_Functions::get_theme_support( 'custom-background', 'default-color' ) ) . '"';
+		if ( \current_theme_supports( 'custom-background', 'default-color' ) ) {
+			$default_color = ' data-default-color="#' . WP_Formatting_Functions::esc_attr( \get_theme_support( 'custom-background', 'default-color' ) ) . '"';
 		}
 		?>
 <input type="text" name="background-color" id="background-color" value="#<?php echo WP_Formatting_Functions::esc_attr( WP_Theme_Functions::get_background_color() ); ?>"<?php echo $default_color; ?>>

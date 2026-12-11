@@ -497,10 +497,10 @@ class WP_Admin_Image_Functions {
 			$metadata = WP_Admin_Image_Functions::wp_create_image_subsizes( $file, $attachment_id );
 		} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $attachment ) ) {
 			$metadata = WP_Admin_Media_Functions::wp_read_video_metadata( $file );
-			$support  = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' ) || \post_type_supports( 'attachment:video', 'thumbnail' );
+			$support  = \current_theme_supports( 'post-thumbnails', 'attachment:video' ) || \post_type_supports( 'attachment:video', 'thumbnail' );
 		} elseif ( WP_Post_Functions::wp_attachment_is( 'audio', $attachment ) ) {
 			$metadata = WP_Admin_Media_Functions::wp_read_audio_metadata( $file );
-			$support  = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' ) || \post_type_supports( 'attachment:audio', 'thumbnail' );
+			$support  = \current_theme_supports( 'post-thumbnails', 'attachment:audio' ) || \post_type_supports( 'attachment:audio', 'thumbnail' );
 		}
 
 		/*

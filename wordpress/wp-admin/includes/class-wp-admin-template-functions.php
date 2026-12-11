@@ -1156,7 +1156,7 @@ class WP_Admin_Template_Functions {
 		$media_states = array();
 		$stylesheet   = \get_option( 'stylesheet' );
 
-		if ( WP_Theme_Functions::current_theme_supports( 'custom-header' ) ) {
+		if ( \current_theme_supports( 'custom-header' ) ) {
 			$meta_header = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_is_custom_header', true );
 
 			if ( WP_Theme_Functions::is_random_header_image() ) {
@@ -1181,7 +1181,7 @@ class WP_Admin_Template_Functions {
 				}
 			}
 
-			if ( WP_Theme_Functions::get_theme_support( 'custom-header', 'video' ) && WP_Theme_Functions::has_header_video() ) {
+			if ( \get_theme_support( 'custom-header', 'video' ) && WP_Theme_Functions::has_header_video() ) {
 				$mods = WP_Theme_Functions::get_theme_mods();
 				if ( isset( $mods['header_video'] ) && $post->ID === $mods['header_video'] ) {
 					$media_states[] = __( 'Current Header Video' );
@@ -1189,7 +1189,7 @@ class WP_Admin_Template_Functions {
 			}
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'custom-background' ) ) {
+		if ( \current_theme_supports( 'custom-background' ) ) {
 			$meta_background = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_is_custom_background', true );
 
 			if ( ! empty( $meta_background ) && $meta_background === $stylesheet ) {

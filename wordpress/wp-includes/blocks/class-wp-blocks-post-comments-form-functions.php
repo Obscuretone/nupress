@@ -58,7 +58,7 @@ class WP_Blocks_Post_Comments_Form_Functions {
 
 	/** @see post_comments_form_block_form_defaults() */
 	public static function post_comments_form_block_form_defaults( $fields ) {
-		if ( WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( \wp_is_block_theme() ) {
 			$fields['submit_button'] = '<input name="%1$s" type="submit" id="%2$s" class="wp-block-button__link ' . WP_Theme_Functions::wp_theme_get_element_class_name( 'button' ) . '" value="%4$s" />';
 			$fields['submit_field']  = '<p class="form-submit wp-block-button">%1$s %2$s</p>';
 		}

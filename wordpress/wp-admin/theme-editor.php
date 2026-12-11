@@ -67,7 +67,7 @@ if ( $theme ) {
 	$stylesheet = WP_Theme_Functions::get_stylesheet();
 }
 
-$theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
+$theme = \wp_get_theme( $stylesheet );
 
 if ( ! $theme->exists() ) {
 	\wp_die( __( 'The requested theme does not exist.' ) );
@@ -213,7 +213,7 @@ if ( isset( $_GET['a'] ) ) {
 }
 
 if ( preg_match( '/\.css$/', $file ) ) {
-	if ( ! WP_Theme_Functions::wp_is_block_theme() && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
+	if ( ! \wp_is_block_theme() && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 		$message = '<p><strong>' . __( 'Did you know?' ) . '</strong></p><p>' . sprintf(
 			/* translators: %s: Link to add custom CSS section in either the Customizer (classic themes) or Site Editor (block themes). */
 			__( 'There is no need to change your CSS here &mdash; you can edit and live preview CSS changes in the <a href="%s">built-in CSS editor</a>.' ),
@@ -226,7 +226,7 @@ if ( preg_match( '/\.css$/', $file ) ) {
 				'id'   => 'message',
 			)
 		);
-	} elseif ( WP_Theme_Functions::wp_is_block_theme() && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+	} elseif ( \wp_is_block_theme() && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 		$site_editor_url = WP_Link_Template_Functions::admin_url(
 			\add_query_arg(
 				WP_Formatting_Functions::urlencode_deep(
@@ -270,7 +270,7 @@ if ( preg_match( '/\.css$/', $file ) ) {
 <div class="alignleft">
 <h2>
 	<?php
-	if ( WP_Theme_Functions::wp_get_theme()->get( 'Name' ) === $theme->display( 'Name' ) ) {
+	if ( \wp_get_theme()->get( 'Name' ) === $theme->display( 'Name' ) ) {
 		/* translators: %s: Theme name. */
 		printf( __( 'Editing %s (active)' ), '<strong>' . $theme->display( 'Name' ) . '</strong>' );
 	} else {
@@ -292,7 +292,7 @@ printf(
 		<label for="theme" id="theme-plugin-editor-selector"><?php _e( 'Select theme to edit:' ); ?> </label>
 		<select name="theme" id="theme">
 		<?php
-		foreach ( WP_Theme_Functions::wp_get_themes( array( 'errors' => null ) ) as $a_stylesheet => $a_theme ) {
+		foreach ( \wp_get_themes( array( 'errors' => null ) ) as $a_stylesheet => $a_theme ) {
 			if ( $a_theme->errors() && 'theme_no_stylesheet' === $a_theme->errors()->get_error_code() ) {
 				continue;
 			}
@@ -376,7 +376,7 @@ else :
 		<div>
 			<div class="editor-notices">
 				<?php
-				if ( WP_Theme_Functions::is_child_theme() && $theme->get_stylesheet() === WP_Theme_Functions::get_template() ) :
+				if ( \is_child_theme() && $theme->get_stylesheet() === WP_Theme_Functions::get_template() ) :
 					$message  = ( is_writable( $file ) ) ? '<strong>' . __( 'Caution:' ) . '</strong> ' : '';
 					$message .= __( 'This is a file in your current parent theme.' );
 					WP_Functions_Functions::wp_admin_notice(

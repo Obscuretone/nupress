@@ -20,7 +20,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 	);
 }
 
-if ( ! WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+if ( ! \current_theme_supports( 'widgets' ) ) {
 	\wp_die( __( 'The theme you are currently using is not widget-aware, meaning that it has no sidebars that you are able to change. For information on making your theme widget-aware, please <a href="https://developer.wordpress.org/themes/functionality/widgets/">follow these instructions</a>.' ) );
 }
 

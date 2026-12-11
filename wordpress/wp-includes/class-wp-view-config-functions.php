@@ -635,7 +635,7 @@ class WP_View_Config_Functions {
 			$author_text = '';
 			switch ( $original_source ) {
 				case 'theme':
-					$theme_name  = WP_Theme_Functions::wp_get_theme( $template->theme )->get( 'Name' );
+					$theme_name  = \wp_get_theme( $template->theme )->get( 'Name' );
 					$author_text = empty( $theme_name ) ? $template->theme : $theme_name;
 					break;
 				case 'plugin':

@@ -771,7 +771,7 @@ class WP_L10n_Functions {
 
 		$plugins_url = WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::plugins_url() );
 		$site_url    = WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::site_url() );
-		$theme_root  = WP_Theme_Functions::get_theme_root();
+		$theme_root  = \get_theme_root();
 
 		// If the host is the same or it's a relative URL.
 		if (

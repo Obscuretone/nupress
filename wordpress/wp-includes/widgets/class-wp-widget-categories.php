@@ -164,7 +164,7 @@ class WP_Widget_Categories extends WP_Widget {
 			<?php
 			WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 		} else {
-			$format = WP_Theme_Functions::current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
+			$format = \current_theme_supports( 'html5', 'navigation-widgets' ) ? 'html5' : 'xhtml';
 
 			/** This filter is documented in wp-includes/widgets/class-wp-nav-menu-widget.php */
 			$format = apply_filters( 'navigation_widgets_format', $format );

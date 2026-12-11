@@ -211,7 +211,7 @@ class WP_Blocks_Template_Part_Functions {
 			return array();
 		}
 
-		if ( ! WP_Theme_Functions::current_theme_supports( 'block-templates' ) && ! WP_Theme_Functions::current_theme_supports( 'block-template-parts' ) ) {
+		if ( ! \current_theme_supports( 'block-templates' ) && ! \current_theme_supports( 'block-template-parts' ) ) {
 			return array();
 		}
 

@@ -176,7 +176,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		$parent_result = $this->run(
 			array(
 				'package'           => $api->download_link,
-				'destination'       => WP_Theme_Functions::get_theme_root(),
+				'destination'       => \get_theme_root(),
 				'clear_destination' => false, // Do not overwrite files.
 				'clear_working'     => true,
 			)
@@ -253,7 +253,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		$this->run(
 			array(
 				'package'           => $package,
-				'destination'       => WP_Theme_Functions::get_theme_root(),
+				'destination'       => \get_theme_root(),
 				'clear_destination' => $parsed_args['overwrite_package'],
 				'clear_working'     => true,
 				'hook_extra'        => array(
@@ -331,7 +331,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		$this->run(
 			array(
 				'package'           => $upgrade_data['package'],
-				'destination'       => WP_Theme_Functions::get_theme_root( $theme ),
+				'destination'       => \get_theme_root( $theme ),
 				'clear_destination' => true,
 				'clear_working'     => true,
 				'hook_extra'        => array(
@@ -340,7 +340,7 @@ class Theme_Upgrader extends WP_Upgrader {
 					'action'      => 'update',
 					'temp_backup' => array(
 						'slug' => $theme,
-						'src'  => WP_Theme_Functions::get_theme_root( $theme ),
+						'src'  => \get_theme_root( $theme ),
 						'dir'  => 'themes',
 					),
 				),
@@ -483,7 +483,7 @@ class Theme_Upgrader extends WP_Upgrader {
 				$result = $this->run(
 					array(
 						'package'           => $upgrade_data['package'],
-						'destination'       => WP_Theme_Functions::get_theme_root( $theme ),
+						'destination'       => \get_theme_root( $theme ),
 						'clear_destination' => true,
 						'clear_working'     => true,
 						'is_multi'          => true,
@@ -491,7 +491,7 @@ class Theme_Upgrader extends WP_Upgrader {
 							'theme'       => $theme,
 							'temp_backup' => array(
 								'slug' => $theme,
-								'src'  => WP_Theme_Functions::get_theme_root( $theme ),
+								'src'  => \get_theme_root( $theme ),
 								'dir'  => 'themes',
 							),
 						),
@@ -735,7 +735,7 @@ class Theme_Upgrader extends WP_Upgrader {
 		if ( WP_Theme_Functions::get_stylesheet() === $theme && $theme !== $this->result['destination_name'] ) {
 			WP_Theme_Functions::wp_clean_themes_cache();
 			$stylesheet = $this->result['destination_name'];
-			WP_Theme_Functions::switch_theme( $stylesheet );
+			\switch_theme( $stylesheet );
 		}
 
 		// Time to remove maintenance mode. Bulk edit handles this separately.
@@ -803,7 +803,7 @@ class Theme_Upgrader extends WP_Upgrader {
 			}
 		}
 
-		$theme = WP_Theme_Functions::wp_get_theme( $theme );
+		$theme = \wp_get_theme( $theme );
 		$theme->cache_delete();
 
 		return $theme;

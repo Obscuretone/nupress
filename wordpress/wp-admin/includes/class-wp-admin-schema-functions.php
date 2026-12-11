@@ -329,7 +329,7 @@ CREATE TABLE $wpdb->signups (
 		// If WP_DEFAULT_THEME doesn't exist, fall back to the latest core default theme.
 		$stylesheet = WP_DEFAULT_THEME;
 		$template   = WP_DEFAULT_THEME;
-		$theme      = WP_Theme_Functions::wp_get_theme( WP_DEFAULT_THEME );
+		$theme      = \wp_get_theme( WP_DEFAULT_THEME );
 		if ( ! $theme->exists() ) {
 			$theme = WP_Theme::get_core_default_theme();
 		}
@@ -1135,7 +1135,7 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		// If WP_DEFAULT_THEME doesn't exist, also include the latest core default theme.
-		if ( ! WP_Theme_Functions::wp_get_theme( WP_DEFAULT_THEME )->exists() ) {
+		if ( ! \wp_get_theme( WP_DEFAULT_THEME )->exists() ) {
 			$core_default = WP_Theme::get_core_default_theme();
 			if ( $core_default ) {
 				$allowed_themes[ $core_default->get_stylesheet() ] = true;

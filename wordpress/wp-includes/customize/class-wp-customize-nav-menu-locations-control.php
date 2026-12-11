@@ -37,7 +37,7 @@ class WP_Customize_Nav_Menu_Locations_Control extends WP_Customize_Control {
 	 * @since 4.9.0
 	 */
 	public function content_template() {
-		if ( WP_Theme_Functions::current_theme_supports( 'menus' ) ) :
+		if ( \current_theme_supports( 'menus' ) ) :
 			?>
 			<# var elementId; #>
 			<ul class="menu-location-settings">

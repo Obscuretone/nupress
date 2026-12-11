@@ -177,7 +177,7 @@ class WP_Block_Editor_Functions {
 		);
 
 		$editor_settings = array(
-			'alignWide'                        => WP_Theme_Functions::get_theme_support( 'align-wide' ),
+			'alignWide'                        => \get_theme_support( 'align-wide' ),
 			'allowedBlockTypes'                => true,
 			'allowedMimeTypes'                 => WP_Functions_Functions::get_allowed_mime_types(),
 			/*
@@ -275,7 +275,7 @@ class WP_Block_Editor_Functions {
 		// Enqueue the `editorStyle` handles for all core block, and dependencies.
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-edit-blocks' );
 
-		if ( WP_Theme_Functions::current_theme_supports( 'wp-block-styles' ) ) {
+		if ( \current_theme_supports( 'wp-block-styles' ) ) {
 			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-block-library-theme' );
 		}
 
@@ -356,7 +356,7 @@ class WP_Block_Editor_Functions {
 
 	/** @see wp_get_post_content_block_attributes() */
 	public static function wp_get_post_content_block_attributes( &$post_ID ) {
-		$is_block_theme = WP_Theme_Functions::wp_is_block_theme();
+		$is_block_theme = \wp_is_block_theme();
 
 		if ( ! $is_block_theme || ! $post_ID ) {
 			return null;
@@ -522,9 +522,9 @@ class WP_Block_Editor_Functions {
 		}
 
 		$editor_settings['__unstableResolvedAssets']         = \_wp_get_iframed_editor_assets();
-		$editor_settings['__unstableIsBlockBasedTheme']      = WP_Theme_Functions::wp_is_block_theme();
+		$editor_settings['__unstableIsBlockBasedTheme']      = \wp_is_block_theme();
 		$editor_settings['localAutosaveInterval']            = 15;
-		$editor_settings['disableLayoutStyles']              = WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' );
+		$editor_settings['disableLayoutStyles']              = \current_theme_supports( 'disable-layout-styles' );
 		$editor_settings['__experimentalDiscussionSettings'] = array(
 			'commentOrder'         => \get_option( 'comment_order' ),
 			'commentsPerPage'      => \get_option( 'comments_per_page' ),
@@ -677,7 +677,7 @@ class WP_Block_Editor_Functions {
 	public static function get_block_editor_theme_styles( &$editor_styles ) {
 		$styles = array();
 
-		if ( $editor_styles && WP_Theme_Functions::current_theme_supports( 'editor-styles' ) ) {
+		if ( $editor_styles && \current_theme_supports( 'editor-styles' ) ) {
 			foreach ( $editor_styles as $style ) {
 				if ( preg_match( '~^(https?:)?//~', $style ) ) {
 					$response = WP_HTTP_Functions::wp_remote_get( $style );
@@ -708,32 +708,32 @@ class WP_Block_Editor_Functions {
 	/** @see get_classic_theme_supports_block_editor_settings() */
 	public static function get_classic_theme_supports_block_editor_settings() {
 		$theme_settings = array(
-			'disableCustomColors'    => WP_Theme_Functions::get_theme_support( 'disable-custom-colors' ),
-			'disableCustomFontSizes' => WP_Theme_Functions::get_theme_support( 'disable-custom-font-sizes' ),
-			'disableCustomGradients' => WP_Theme_Functions::get_theme_support( 'disable-custom-gradients' ),
-			'disableLayoutStyles'    => WP_Theme_Functions::get_theme_support( 'disable-layout-styles' ),
-			'enableCustomLineHeight' => WP_Theme_Functions::get_theme_support( 'custom-line-height' ),
-			'enableCustomSpacing'    => WP_Theme_Functions::get_theme_support( 'custom-spacing' ),
-			'enableCustomUnits'      => WP_Theme_Functions::get_theme_support( 'custom-units' ),
+			'disableCustomColors'    => \get_theme_support( 'disable-custom-colors' ),
+			'disableCustomFontSizes' => \get_theme_support( 'disable-custom-font-sizes' ),
+			'disableCustomGradients' => \get_theme_support( 'disable-custom-gradients' ),
+			'disableLayoutStyles'    => \get_theme_support( 'disable-layout-styles' ),
+			'enableCustomLineHeight' => \get_theme_support( 'custom-line-height' ),
+			'enableCustomSpacing'    => \get_theme_support( 'custom-spacing' ),
+			'enableCustomUnits'      => \get_theme_support( 'custom-units' ),
 		);
 
 		// Theme settings.
-		$color_palette = current( (array) WP_Theme_Functions::get_theme_support( 'editor-color-palette' ) );
+		$color_palette = current( (array) \get_theme_support( 'editor-color-palette' ) );
 		if ( false !== $color_palette ) {
 			$theme_settings['colors'] = $color_palette;
 		}
 
-		$font_sizes = current( (array) WP_Theme_Functions::get_theme_support( 'editor-font-sizes' ) );
+		$font_sizes = current( (array) \get_theme_support( 'editor-font-sizes' ) );
 		if ( false !== $font_sizes ) {
 			$theme_settings['fontSizes'] = $font_sizes;
 		}
 
-		$gradient_presets = current( (array) WP_Theme_Functions::get_theme_support( 'editor-gradient-presets' ) );
+		$gradient_presets = current( (array) \get_theme_support( 'editor-gradient-presets' ) );
 		if ( false !== $gradient_presets ) {
 			$theme_settings['gradients'] = $gradient_presets;
 		}
 
-		$spacing_sizes = current( (array) WP_Theme_Functions::get_theme_support( 'editor-spacing-sizes' ) );
+		$spacing_sizes = current( (array) \get_theme_support( 'editor-spacing-sizes' ) );
 		if ( false !== $spacing_sizes ) {
 			$theme_settings['spacingSizes'] = $spacing_sizes;
 		}

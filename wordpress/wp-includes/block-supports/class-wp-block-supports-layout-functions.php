@@ -1120,7 +1120,7 @@ class WP_Block_Supports_Layout_Functions {
 		 * Only generate Layout styles if the theme has not opted-out.
 		 * Attribute-based Layout classnames are output in all cases.
 		 */
-		if ( ! WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' ) ) {
+		if ( ! \current_theme_supports( 'disable-layout-styles' ) ) {
 
 			$gap_value          = WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value( $style_attr['spacing']['blockGap'] ?? null );
 			$fallback_gap_value = WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value(

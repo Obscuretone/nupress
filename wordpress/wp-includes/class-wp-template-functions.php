@@ -417,7 +417,7 @@ class WP_Template_Functions {
 			WP_Template_Functions::wp_set_template_globals();
 		}
 
-		$is_child_theme = WP_Theme_Functions::is_child_theme();
+		$is_child_theme = \is_child_theme();
 
 		$located = '';
 		foreach ( (array) $template_names as $template_name ) {

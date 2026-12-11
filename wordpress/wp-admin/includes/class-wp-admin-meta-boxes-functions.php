@@ -473,8 +473,8 @@ class WP_Admin_Meta_Boxes_Functions {
 
 	/** @see post_format_meta_box() */
 	public static function post_format_meta_box( $post, $box ) {
-		if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( $post->post_type, 'post-formats' ) ) :
-			$post_formats = WP_Theme_Functions::get_theme_support( 'post-formats' );
+		if ( \current_theme_supports( 'post-formats' ) && \post_type_supports( $post->post_type, 'post-formats' ) ) :
+			$post_formats = \get_theme_support( 'post-formats' );
 
 			if ( is_array( $post_formats[0] ) ) :
 				$post_format = WP_Post_Formats_Functions::get_post_format( $post->ID );
@@ -1311,12 +1311,12 @@ class WP_Admin_Meta_Boxes_Functions {
 		$post_type        = $post->post_type;
 		$post_type_object = \get_post_type_object( $post_type );
 
-		$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && \post_type_supports( $post_type, 'thumbnail' );
+		$thumbnail_support = \current_theme_supports( 'post-thumbnails', $post_type ) && \post_type_supports( $post_type, 'thumbnail' );
 		if ( ! $thumbnail_support && 'attachment' === $post_type && $post->post_mime_type ) {
 			if ( WP_Post_Functions::wp_attachment_is( 'audio', $post ) ) {
-				$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+				$thumbnail_support = \post_type_supports( 'attachment:audio', 'thumbnail' ) || \current_theme_supports( 'post-thumbnails', 'attachment:audio' );
 			} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post ) ) {
-				$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
+				$thumbnail_support = \post_type_supports( 'attachment:video', 'thumbnail' ) || \current_theme_supports( 'post-thumbnails', 'attachment:video' );
 			}
 		}
 
@@ -1350,7 +1350,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			\add_meta_box( 'submitdiv', __( 'Publish' ), 'post_submit_meta_box', null, 'side', 'core', $publish_callback_args );
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( $post_type, 'post-formats' ) ) {
+		if ( \current_theme_supports( 'post-formats' ) && \post_type_supports( $post_type, 'post-formats' ) ) {
 			\add_meta_box( 'formatdiv', _x( 'Format', 'post format' ), 'post_format_meta_box', null, 'side', 'core', array( '__back_compat_meta_box' => true ) );
 		}
 

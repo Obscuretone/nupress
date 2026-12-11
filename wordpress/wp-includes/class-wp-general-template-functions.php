@@ -660,7 +660,7 @@ class WP_General_Template_Functions {
 				'loading' => false,
 			);
 
-			$unlink_homepage_logo = (bool) WP_Theme_Functions::get_theme_support( 'custom-logo', 'unlink-homepage-logo' );
+			$unlink_homepage_logo = (bool) \get_theme_support( 'custom-logo', 'unlink-homepage-logo' );
 
 			if ( $unlink_homepage_logo && \is_front_page() && ! \is_paged() ) {
 				/*
@@ -716,7 +716,7 @@ class WP_General_Template_Functions {
 					);
 				}
 			}
-		} elseif ( WP_Theme_Functions::is_customize_preview() ) {
+		} elseif ( \is_customize_preview() ) {
 			// If no logo is set but we're in the Customizer, leave a placeholder (needed for the live preview).
 			$html = sprintf(
 				'<a href="%1$s" class="custom-logo-link" style="display:none;"><img class="custom-logo" alt="" /></a>',
@@ -869,7 +869,7 @@ class WP_General_Template_Functions {
 
 	/** @see _wp_render_title_tag() */
 	public static function _wp_render_title_tag() {
-		if ( ! WP_Theme_Functions::current_theme_supports( 'title-tag' ) ) {
+		if ( ! \current_theme_supports( 'title-tag' ) ) {
 			return;
 		}
 
@@ -2026,7 +2026,7 @@ class WP_General_Template_Functions {
 
 	/** @see feed_links() */
 	public static function feed_links( $args = array() ) {
-		if ( ! WP_Theme_Functions::current_theme_supports( 'automatic-feed-links' ) ) {
+		if ( ! \current_theme_supports( 'automatic-feed-links' ) ) {
 			return;
 		}
 
@@ -2327,13 +2327,13 @@ class WP_General_Template_Functions {
 
 	/** @see wp_site_icon() */
 	public static function wp_site_icon() {
-		if ( ! WP_General_Template_Functions::has_site_icon() && ! WP_Theme_Functions::is_customize_preview() ) {
+		if ( ! WP_General_Template_Functions::has_site_icon() && ! \is_customize_preview() ) {
 			return;
 		}
 
 		$meta_tags = array();
 		$icon_32   = WP_General_Template_Functions::get_site_icon_url( 32 );
-		if ( empty( $icon_32 ) && WP_Theme_Functions::is_customize_preview() ) {
+		if ( empty( $icon_32 ) && \is_customize_preview() ) {
 			$icon_32 = '/favicon.ico'; // Serve default favicon URL in customizer so element can be updated for preview.
 		}
 		if ( $icon_32 ) {
@@ -4279,7 +4279,7 @@ class WP_General_Template_Functions {
 		// Ensure that the filtered arguments contain all required default values.
 		$args = array_merge( $defaults, $args );
 
-		$format = WP_Theme_Functions::current_theme_supports( 'html5', 'search-form' ) ? 'html5' : 'xhtml';
+		$format = \current_theme_supports( 'html5', 'search-form' ) ? 'html5' : 'xhtml';
 
 		/**
 		 * Filters the HTML format of the search form.

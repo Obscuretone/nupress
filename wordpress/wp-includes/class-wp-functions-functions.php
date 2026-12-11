@@ -3670,12 +3670,12 @@ EOD;
 
 	/** @see wp_widgets_add_menu() */
 	public static function wp_widgets_add_menu( &$submenu ) {
-		if ( ! WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
+		if ( ! \current_theme_supports( 'widgets' ) ) {
 			return;
 		}
 
 		$menu_name = __( 'Widgets' );
-		if ( WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( \wp_is_block_theme() ) {
 			$submenu['themes.php'][] = array( $menu_name, 'edit_theme_options', 'widgets.php' );
 		} else {
 			$submenu['themes.php'][9] = array( $menu_name, 'edit_theme_options', 'widgets.php' );

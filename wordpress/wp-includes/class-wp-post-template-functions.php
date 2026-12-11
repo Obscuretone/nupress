@@ -343,7 +343,7 @@ class WP_Post_Template_Functions {
 		}
 
 		// Post thumbnails.
-		if ( WP_Theme_Functions::current_theme_supports( 'post-thumbnails' ) && WP_Post_Thumbnail_Template_Functions::has_post_thumbnail( $post->ID ) && ! \is_attachment( $post ) && ! $post_password_required ) {
+		if ( \current_theme_supports( 'post-thumbnails' ) && WP_Post_Thumbnail_Template_Functions::has_post_thumbnail( $post->ID ) && ! \is_attachment( $post ) && ! $post_password_required ) {
 			$classes[] = 'has-post-thumbnail';
 		}
 
@@ -586,8 +586,8 @@ class WP_Post_Template_Functions {
 			$classes[] = 'no-customize-support';
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'custom-background' )
-			&& ( WP_Theme_Functions::get_background_color() !== WP_Theme_Functions::get_theme_support( 'custom-background', 'default-color' ) || WP_Theme_Functions::get_background_image() ) ) {
+		if ( \current_theme_supports( 'custom-background' )
+			&& ( WP_Theme_Functions::get_background_color() !== \get_theme_support( 'custom-background', 'default-color' ) || WP_Theme_Functions::get_background_image() ) ) {
 			$classes[] = 'custom-background';
 		}
 
@@ -595,7 +595,7 @@ class WP_Post_Template_Functions {
 			$classes[] = 'wp-custom-logo';
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'responsive-embeds' ) ) {
+		if ( \current_theme_supports( 'responsive-embeds' ) ) {
 			$classes[] = 'wp-embed-responsive';
 		}
 
@@ -628,7 +628,7 @@ class WP_Post_Template_Functions {
 		}
 
 		$classes[] = 'wp-theme-' . WP_Formatting_Functions::sanitize_html_class( WP_Theme_Functions::get_template() );
-		if ( WP_Theme_Functions::is_child_theme() ) {
+		if ( \is_child_theme() ) {
 			$classes[] = 'wp-child-theme-' . WP_Formatting_Functions::sanitize_html_class( WP_Theme_Functions::get_stylesheet() );
 		}
 
@@ -1234,7 +1234,7 @@ class WP_Post_Template_Functions {
 		$button_wrapper_open  = '';
 		$button_wrapper_close = '';
 
-		if ( WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( \wp_is_block_theme() ) {
 			$button_class         = ' class="wp-block-button__link ' . WP_Theme_Functions::wp_theme_get_element_class_name( 'button' ) . '"';
 			$button_wrapper_open  = '<span class="wp-block-button">';
 			$button_wrapper_close = '</span>';

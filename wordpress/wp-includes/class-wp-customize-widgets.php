@@ -145,7 +145,7 @@ final class WP_Customize_Widgets {
 	 */
 	public function get_selective_refreshable_widgets() {
 		global $wp_widget_factory;
-		if ( ! WP_Theme_Functions::current_theme_supports( 'customize-selective-refresh-widgets' ) ) {
+		if ( ! \current_theme_supports( 'customize-selective-refresh-widgets' ) ) {
 			return array();
 		}
 		if ( ! isset( $this->selective_refreshable_widgets ) ) {
@@ -1003,7 +1003,7 @@ final class WP_Customize_Widgets {
 		if ( preg_match( $this->setting_id_patterns['sidebar_widgets'], $id, $matches ) ) {
 			$args['sanitize_callback']    = array( $this, 'sanitize_sidebar_widgets' );
 			$args['sanitize_js_callback'] = array( $this, 'sanitize_sidebar_widgets_js_instance' );
-			$args['transport']            = WP_Theme_Functions::current_theme_supports( 'customize-selective-refresh-widgets' ) ? 'postMessage' : 'refresh';
+			$args['transport']            = \current_theme_supports( 'customize-selective-refresh-widgets' ) ? 'postMessage' : 'refresh';
 		} elseif ( preg_match( $this->setting_id_patterns['widget_instance'], $id, $matches ) ) {
 			$id_base                      = $matches['id_base'];
 			$args['sanitize_callback']    = function ( $value ) use ( $id_base ) {
@@ -1765,7 +1765,7 @@ final class WP_Customize_Widgets {
 	 * @return array (Maybe) modified partial arguments.
 	 */
 	public function customize_dynamic_partial_args( $partial_args, $partial_id ) {
-		if ( ! WP_Theme_Functions::current_theme_supports( 'customize-selective-refresh-widgets' ) ) {
+		if ( ! \current_theme_supports( 'customize-selective-refresh-widgets' ) ) {
 			return $partial_args;
 		}
 
@@ -1794,7 +1794,7 @@ final class WP_Customize_Widgets {
 	 * @since 4.5.0
 	 */
 	public function selective_refresh_init() {
-		if ( ! WP_Theme_Functions::current_theme_supports( 'customize-selective-refresh-widgets' ) ) {
+		if ( ! \current_theme_supports( 'customize-selective-refresh-widgets' ) ) {
 			return;
 		}
 		\add_filter( 'dynamic_sidebar_params', array( $this, 'filter_dynamic_sidebar_params' ) );

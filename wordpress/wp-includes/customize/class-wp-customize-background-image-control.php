@@ -51,7 +51,7 @@ class WP_Customize_Background_Image_Control extends WP_Customize_Image_Control {
 	public function enqueue() {
 		parent::enqueue();
 
-		$custom_background = WP_Theme_Functions::get_theme_support( 'custom-background' );
+		$custom_background = \get_theme_support( 'custom-background' );
 		WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 			'customize-controls',
 			'_wpCustomizeBackground',

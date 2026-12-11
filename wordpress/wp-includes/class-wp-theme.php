@@ -449,7 +449,7 @@ final class WP_Theme implements ArrayAccess {
 			 * wp-content/themes/directory-of-themes/*
 			 */
 			$parent_dir  = dirname( $this->stylesheet );
-			$directories = WP_Theme_Functions::search_theme_directories();
+			$directories = \search_theme_directories();
 
 			if ( '.' !== $parent_dir
 				&& file_exists( $this->theme_root . '/' . $parent_dir . '/' . $this->template . '/index.php' )
@@ -1286,7 +1286,7 @@ final class WP_Theme implements ArrayAccess {
 	 */
 	public function get_theme_root_uri() {
 		if ( ! isset( $this->theme_root_uri ) ) {
-			$this->theme_root_uri = WP_Theme_Functions::get_theme_root_uri( $this->stylesheet, $this->theme_root );
+			$this->theme_root_uri = \get_theme_root_uri( $this->stylesheet, $this->theme_root );
 		}
 		return $this->theme_root_uri;
 	}
@@ -1404,7 +1404,7 @@ final class WP_Theme implements ArrayAccess {
 			$this->cache_add( 'post_templates', $post_templates );
 		}
 
-		if ( WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
+		if ( \current_theme_supports( 'block-templates' ) ) {
 			$block_templates = WP_Block_Template_Utils_Functions::get_block_templates( array(), 'wp_template' );
 			foreach ( \get_post_types( array( 'public' => true ) ) as $type ) {
 				foreach ( $block_templates as $block_template ) {
@@ -1689,7 +1689,7 @@ final class WP_Theme implements ArrayAccess {
 	 */
 	public static function get_core_default_theme() {
 		foreach ( array_reverse( self::$default_themes ) as $slug => $name ) {
-			$theme = WP_Theme_Functions::wp_get_theme( $slug );
+			$theme = \wp_get_theme( $slug );
 			if ( $theme->exists() ) {
 				return $theme;
 			}
@@ -1800,7 +1800,7 @@ final class WP_Theme implements ArrayAccess {
 				$allowed_themes[ $blog_id ] = array();
 			} else {
 				$converted = array();
-				$themes    = WP_Theme_Functions::wp_get_themes();
+				$themes    = \wp_get_themes();
 				foreach ( $themes as $stylesheet => $theme_data ) {
 					if ( isset( $allowed_themes[ $blog_id ][ $theme_data->get( 'Name' ) ] ) ) {
 						$converted[ $stylesheet ] = true;

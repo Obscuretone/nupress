@@ -2142,8 +2142,8 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 					</div>
 
-				<?php if ( $bulk && WP_Theme_Functions::current_theme_supports( 'post-formats' ) && \post_type_supports( $screen->post_type, 'post-formats' ) ) : ?>
-					<?php $post_formats = WP_Theme_Functions::get_theme_support( 'post-formats' ); ?>
+				<?php if ( $bulk && \current_theme_supports( 'post-formats' ) && \post_type_supports( $screen->post_type, 'post-formats' ) ) : ?>
+					<?php $post_formats = \get_theme_support( 'post-formats' ); ?>
 
 					<label class="alignleft">
 						<span class="title"><?php _ex( 'Format', 'post format' ); ?></span>

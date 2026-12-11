@@ -346,7 +346,7 @@ class WP_Admin_Deprecated_Functions {
 	public static function get_allowed_themes() {
 		WP_Functions_Functions::_deprecated_function( 'get_allowed_themes', '3.4.0', "wp_get_themes( array( 'allowed' => true ) )" );
 
-		$themes = WP_Theme_Functions::wp_get_themes( array( 'allowed' => true ) );
+		$themes = \wp_get_themes( array( 'allowed' => true ) );
 
 		$wp_themes = array();
 		foreach ( $themes as $theme ) {
@@ -360,7 +360,7 @@ class WP_Admin_Deprecated_Functions {
 	public static function get_broken_themes() {
 		WP_Functions_Functions::_deprecated_function( 'get_broken_themes', '3.4.0', "wp_get_themes( array( 'errors' => true )" );
 
-		$themes = WP_Theme_Functions::wp_get_themes( array( 'errors' => true ) );
+		$themes = \wp_get_themes( array( 'errors' => true ) );
 		$broken = array();
 		foreach ( $themes as $theme ) {
 			$name = $theme->get('Name');
@@ -377,7 +377,7 @@ class WP_Admin_Deprecated_Functions {
 	public static function current_theme_info() {
 		WP_Functions_Functions::_deprecated_function( 'current_theme_info', '3.4.0', 'wp_get_theme()' );
 
-		return WP_Theme_Functions::wp_get_theme();
+		return \wp_get_theme();
 	}
 
 	/** @see _insert_into_post_button() */

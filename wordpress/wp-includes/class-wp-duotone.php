@@ -1248,7 +1248,7 @@ class WP_Duotone {
 		}
 
 		// In block themes, the CSS is added in the head via wp_add_inline_style in the wp_enqueue_scripts action.
-		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
+		if ( ! \wp_is_block_theme() ) {
 			$style_tag_id = 'core-block-supports-duotone';
 			WP_Functions_Wp_Styles_Functions::wp_register_style( $style_tag_id, false );
 			if ( ! empty( self::$used_global_styles_presets ) ) {

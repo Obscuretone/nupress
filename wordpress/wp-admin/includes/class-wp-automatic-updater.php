@@ -488,7 +488,7 @@ class WP_Automatic_Updater {
 			case 'theme':
 				/** @phpstan-var Theme_Update_Offer $item */
 				$upgrader = new Theme_Upgrader( $skin );
-				$context  = WP_Theme_Functions::get_theme_root( $item->theme );
+				$context  = \get_theme_root( $item->theme );
 				break;
 			case 'translation':
 				/** @phpstan-var Translation_Update_Offer $item */
@@ -527,7 +527,7 @@ class WP_Automatic_Updater {
 			case 'theme':
 				/** @phpstan-var Theme_Update_Offer $item */
 				$upgrader_item = $item->theme;
-				$theme         = WP_Theme_Functions::wp_get_theme( $upgrader_item );
+				$theme         = \wp_get_theme( $upgrader_item );
 				$item_name     = $theme->get( 'Name' );
 				// Add the current version so that it can be reported in the notification email.
 				$item->current_version = $theme->get( 'Version' );
