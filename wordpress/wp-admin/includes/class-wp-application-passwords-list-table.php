@@ -41,7 +41,7 @@ class WP_Application_Passwords_List_Table extends WP_List_Table {
 	 * @global int $user_id User ID.
 	 */
 	public function prepare_items() {
-		global $user_id;
+		$user_id =& $this->list_table_state()->value( 'user_id' );
 		$this->items = array_reverse( WP_Application_Passwords::get_user_application_passwords( $user_id ) );
 	}
 
