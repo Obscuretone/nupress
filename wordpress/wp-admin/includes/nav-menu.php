@@ -41,7 +41,9 @@ function wp_nav_menu_setup() {
  * @global array $wp_meta_boxes Global meta box state.
  */
 function wp_initial_nav_menu_meta_boxes() {
-	return WP_Admin_Nav_Menu_Functions::wp_initial_nav_menu_meta_boxes();
+	global $wp_meta_boxes;
+
+	return WP_Admin_Nav_Menu_Functions::wp_initial_nav_menu_meta_boxes( $wp_meta_boxes );
 }
 
 /**
@@ -75,7 +77,9 @@ function wp_nav_menu_taxonomy_meta_boxes() {
  * @return string|false Disabled attribute if at least one menu exists, false if not.
  */
 function wp_nav_menu_disabled_check( $nav_menu_selected_id, $display = true ) {
-	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $nav_menu_selected_id, $display );
+	global $one_theme_location_no_menus;
+
+	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_disabled_check( $one_theme_location_no_menus, $nav_menu_selected_id, $display );
 }
 
 /**
@@ -87,7 +91,9 @@ function wp_nav_menu_disabled_check( $nav_menu_selected_id, $display = true ) {
  * @global int|string $nav_menu_selected_id
  */
 function wp_nav_menu_item_link_meta_box() {
-	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_item_link_meta_box();
+	global $_nav_menu_placeholder, $nav_menu_selected_id, $one_theme_location_no_menus;
+
+	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_item_link_meta_box( $_nav_menu_placeholder, $nav_menu_selected_id, $one_theme_location_no_menus );
 }
 
 /**
@@ -109,7 +115,9 @@ function wp_nav_menu_item_link_meta_box() {
  * }
  */
 function wp_nav_menu_item_post_type_meta_box( $data_object, $box ) {
-	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_item_post_type_meta_box( $data_object, $box );
+	global $_nav_menu_placeholder, $nav_menu_selected_id, $one_theme_location_no_menus;
+
+	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_item_post_type_meta_box( $_nav_menu_placeholder, $nav_menu_selected_id, $_REQUEST, $one_theme_location_no_menus, $data_object, $box );
 }
 
 /**
@@ -130,7 +138,9 @@ function wp_nav_menu_item_post_type_meta_box( $data_object, $box ) {
  * }
  */
 function wp_nav_menu_item_taxonomy_meta_box( $data_object, $box ) {
-	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_item_taxonomy_meta_box( $data_object, $box );
+	global $nav_menu_selected_id, $one_theme_location_no_menus;
+
+	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_item_taxonomy_meta_box( $nav_menu_selected_id, $_REQUEST, $one_theme_location_no_menus, $data_object, $box );
 }
 
 /**
@@ -193,7 +203,9 @@ function wp_nav_menu_manage_columns() {
  * @global wpdb $wpdb WordPress database abstraction object.
  */
 function _wp_delete_orphaned_draft_menu_items() {
-	return WP_Admin_Nav_Menu_Functions::_wp_delete_orphaned_draft_menu_items();
+	global $wpdb;
+
+	return WP_Admin_Nav_Menu_Functions::_wp_delete_orphaned_draft_menu_items( $wpdb );
 }
 
 /**
@@ -206,7 +218,7 @@ function _wp_delete_orphaned_draft_menu_items() {
  * @return string[] The menu updated messages.
  */
 function wp_nav_menu_update_menu_items( $nav_menu_selected_id, $nav_menu_selected_title ) {
-	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_update_menu_items( $nav_menu_selected_id, $nav_menu_selected_title );
+	return WP_Admin_Nav_Menu_Functions::wp_nav_menu_update_menu_items( $_POST, $nav_menu_selected_id, $nav_menu_selected_title );
 }
 
 /**
@@ -218,5 +230,5 @@ function wp_nav_menu_update_menu_items( $nav_menu_selected_id, $nav_menu_selecte
  * @access private
  */
 function _wp_expand_nav_menu_post_data() {
-	return WP_Admin_Nav_Menu_Functions::_wp_expand_nav_menu_post_data();
+	return WP_Admin_Nav_Menu_Functions::_wp_expand_nav_menu_post_data( $_POST );
 }

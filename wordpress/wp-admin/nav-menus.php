@@ -58,7 +58,7 @@ $action = $_REQUEST['action'] ?? 'edit';
  * If a JSON blob of navigation menu data is found, expand it and inject it
  * into `$_POST` to avoid PHP `max_input_vars` limitations. See #14134.
  */
-WP_Admin_Nav_Menu_Functions::_wp_expand_nav_menu_post_data();
+\_wp_expand_nav_menu_post_data();
 
 switch ( $action ) {
 	case 'add-menu-item':
@@ -402,7 +402,7 @@ switch ( $action ) {
 
 					if ( isset( $_REQUEST['zero-menu-state'] ) || ! empty( $_POST['auto-add-pages'] ) ) {
 						// If there are menu items, add them.
-						WP_Admin_Nav_Menu_Functions::wp_nav_menu_update_menu_items( $nav_menu_selected_id, $nav_menu_selected_title );
+						\wp_nav_menu_update_menu_items( $nav_menu_selected_id, $nav_menu_selected_title );
 					}
 
 					if ( isset( $_REQUEST['zero-menu-state'] ) ) {
@@ -502,7 +502,7 @@ switch ( $action ) {
 
 			// Update menu items.
 			if ( ! WP_Load_Functions::is_wp_error( $_menu_object ) ) {
-				$messages = array_merge( $messages, WP_Admin_Nav_Menu_Functions::wp_nav_menu_update_menu_items( $_nav_menu_selected_id, $nav_menu_selected_title ) );
+				$messages = array_merge( $messages, \wp_nav_menu_update_menu_items( $_nav_menu_selected_id, $nav_menu_selected_title ) );
 
 				// If the menu ID changed, redirect to the new URL.
 				if ( $nav_menu_selected_id !== $_nav_menu_selected_id ) {
@@ -687,7 +687,7 @@ function wp_nav_menu_max_depth( $classes ) {
 WP_Plugin_Functions::add_filter( 'admin_body_class', 'wp_nav_menu_max_depth' );
 
 WP_Admin_Nav_Menu_Functions::wp_nav_menu_setup();
-WP_Admin_Nav_Menu_Functions::wp_initial_nav_menu_meta_boxes();
+\wp_initial_nav_menu_meta_boxes();
 
 if ( ! WP_Theme_Functions::current_theme_supports( 'menus' ) && ! $num_locations ) {
 	$message_no_theme_support = sprintf(
