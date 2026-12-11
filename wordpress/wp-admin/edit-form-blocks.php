@@ -336,7 +336,7 @@ if ( WP_Theme_Functions::wp_is_block_theme() && $editor_settings['supportsTempla
 		'post' => $post->ID,
 	)
 );
-WP_Script_Loader_Functions::wp_tinymce_inline_scripts();
+\wp_tinymce_inline_scripts();
 WP_General_Template_Functions::wp_enqueue_editor();
 
 /**

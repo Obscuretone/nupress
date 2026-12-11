@@ -102,7 +102,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 
 		// Enqueue command palette assets for boot-based pages
 		if ( function_exists( 'wp_enqueue_command_palette_assets' ) ) {
-			WP_Script_Loader_Functions::wp_enqueue_command_palette_assets();
+			\wp_enqueue_command_palette_assets();
 		}
 
 		// Preload REST API data
@@ -269,7 +269,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 
 		// Print import map first so it's available for inline scripts
 		\wp_script_modules()->print_import_map();
-		WP_Script_Loader_Functions::print_footer_scripts();
+		\print_footer_scripts();
 		\wp_script_modules()->print_enqueued_script_modules();
 		\wp_script_modules()->print_script_module_preloads();
 		\wp_script_modules()->print_script_module_data();

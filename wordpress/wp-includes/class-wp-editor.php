@@ -1542,7 +1542,7 @@ final class _WP_Editors {
 		$wp_scripts = \wp_scripts();
 
 		$wp_scripts->remove( 'wp-tinymce' );
-		WP_Script_Loader_Functions::wp_register_tinymce_scripts( $wp_scripts );
+		\wp_register_tinymce_scripts( $wp_scripts );
 	}
 
 	/**

@@ -47,7 +47,9 @@ WP_Functions_Wp_Styles_Functions::register_legacy_functions();
  * @phpstan-param false $deprecated
  */
 function wp_register_tinymce_scripts( $scripts, $deprecated = false ): void {
-	WP_Script_Loader_Functions::wp_register_tinymce_scripts( $scripts, $deprecated );
+	global $tinymce_version;
+
+	WP_Script_Loader_Functions::wp_register_tinymce_scripts( $tinymce_version, $scripts, $deprecated );
 }
 
 /**
@@ -63,7 +65,9 @@ function wp_register_tinymce_scripts( $scripts, $deprecated = false ): void {
  * @param WP_Scripts $scripts WP_Scripts object.
  */
 function wp_default_packages_vendor( $scripts ) {
-	return WP_Script_Loader_Functions::wp_default_packages_vendor( $scripts );
+	global $wp_locale;
+
+	return WP_Script_Loader_Functions::wp_default_packages_vendor( $wp_locale, $scripts );
 }
 
 /**
@@ -123,7 +127,9 @@ function wp_default_packages_scripts( $scripts ) {
  * @param WP_Scripts $scripts WP_Scripts object.
  */
 function wp_default_packages_inline_scripts( $scripts ) {
-	return WP_Script_Loader_Functions::wp_default_packages_inline_scripts( $scripts );
+	global $wp_locale, $wpdb;
+
+	return WP_Script_Loader_Functions::wp_default_packages_inline_scripts( $wp_locale, $wpdb, $scripts );
 }
 
 /**
@@ -137,7 +143,9 @@ function wp_default_packages_inline_scripts( $scripts ) {
  * @global WP_Scripts $wp_scripts
  */
 function wp_tinymce_inline_scripts() {
-	return WP_Script_Loader_Functions::wp_tinymce_inline_scripts();
+	global $wp_scripts;
+
+	return WP_Script_Loader_Functions::wp_tinymce_inline_scripts( $wp_scripts );
 }
 
 /**
@@ -177,7 +185,7 @@ function wp_scripts_get_suffix( $type = '' ) {
  * @param WP_Scripts $scripts WP_Scripts object.
  */
 function wp_default_scripts( $scripts ) {
-	return WP_Script_Loader_Functions::wp_default_scripts( $scripts );
+	return WP_Script_Loader_Functions::wp_default_scripts( $_GET, $scripts );
 }
 
 /**
@@ -198,7 +206,9 @@ function wp_default_scripts( $scripts ) {
  * @param WP_Styles $styles
  */
 function wp_default_styles( $styles ) {
-	return WP_Script_Loader_Functions::wp_default_styles( $styles );
+	global $editor_styles;
+
+	return WP_Script_Loader_Functions::wp_default_styles( $editor_styles, $styles );
 }
 
 /**
@@ -223,7 +233,9 @@ function wp_prototype_before_jquery( $js_array ) {
  * @global array $shortcode_tags
  */
 function wp_just_in_time_script_localization() {
-	return WP_Script_Loader_Functions::wp_just_in_time_script_localization();
+	global $shortcode_tags;
+
+	return WP_Script_Loader_Functions::wp_just_in_time_script_localization( $shortcode_tags );
 }
 
 /**
@@ -236,7 +248,9 @@ function wp_just_in_time_script_localization() {
  * @global WP_Locale $wp_locale WordPress date and time locale object.
  */
 function wp_localize_jquery_ui_datepicker() {
-	return WP_Script_Loader_Functions::wp_localize_jquery_ui_datepicker();
+	global $wp_locale;
+
+	return WP_Script_Loader_Functions::wp_localize_jquery_ui_datepicker( $wp_locale );
 }
 
 /**
@@ -270,7 +284,9 @@ function wp_localize_community_events() {
  * @return string|false URL path to CSS stylesheet for Administration Screens.
  */
 function wp_style_loader_src( $src, $handle ) {
-	return WP_Script_Loader_Functions::wp_style_loader_src( $src, $handle );
+	global $_wp_admin_css_colors;
+
+	return WP_Script_Loader_Functions::wp_style_loader_src( $_wp_admin_css_colors, $src, $handle );
 }
 
 /**
@@ -299,7 +315,9 @@ function print_head_scripts() {
  * @return string[] Handles of the scripts that were printed.
  */
 function print_footer_scripts() {
-	return WP_Script_Loader_Functions::print_footer_scripts();
+	global $wp_scripts;
+
+	return WP_Script_Loader_Functions::print_footer_scripts( $wp_scripts );
 }
 
 /**
@@ -315,7 +333,9 @@ function print_footer_scripts() {
  * @return string[] Handles of the scripts that were printed.
  */
 function wp_print_head_scripts() {
-	return WP_Script_Loader_Functions::wp_print_head_scripts();
+	global $wp_scripts;
+
+	return WP_Script_Loader_Functions::wp_print_head_scripts( $wp_scripts );
 }
 
 /**
@@ -378,7 +398,9 @@ function print_admin_styles() {
  * @return string[]|null
  */
 function print_late_styles() {
-	return WP_Script_Loader_Functions::print_late_styles();
+	global $wp_styles;
+
+	return WP_Script_Loader_Functions::print_late_styles( $wp_styles );
 }
 
 /**
@@ -430,7 +452,9 @@ function print_late_styles() {
  * @global WP_Screen|null $current_screen The current admin screen, if any.
  */
 function wp_prefetch_admin_assets(): void {
-	WP_Script_Loader_Functions::wp_prefetch_admin_assets();
+	global $current_screen;
+
+	WP_Script_Loader_Functions::wp_prefetch_admin_assets( $current_screen, $_REQUEST );
 }
 
 /**
@@ -481,7 +505,9 @@ function wp_enqueue_global_styles() {
  * @return bool Whether scripts and styles should be enqueued.
  */
 function wp_should_load_block_editor_scripts_and_styles() {
-	return WP_Script_Loader_Functions::wp_should_load_block_editor_scripts_and_styles();
+	global $current_screen;
+
+	return WP_Script_Loader_Functions::wp_should_load_block_editor_scripts_and_styles( $current_screen );
 }
 
 /**
@@ -544,7 +570,9 @@ function wp_enqueue_registered_block_scripts_and_styles() {
  * @global WP_Styles $wp_styles
  */
 function enqueue_block_styles_assets() {
-	return WP_Script_Loader_Functions::enqueue_block_styles_assets();
+	global $wp_styles;
+
+	return WP_Script_Loader_Functions::enqueue_block_styles_assets( $wp_styles );
 }
 
 /**
@@ -663,7 +691,9 @@ function wp_print_inline_script_tag( $data, $attributes = array() ) {
  * @global WP_Styles $wp_styles
  */
 function wp_maybe_inline_styles() {
-	return WP_Script_Loader_Functions::wp_maybe_inline_styles();
+	global $wp_styles;
+
+	return WP_Script_Loader_Functions::wp_maybe_inline_styles( $wp_styles );
 }
 
 /**
@@ -776,7 +806,9 @@ function wp_enqueue_classic_theme_styles() {
  * @global array  $submenu
  */
 function wp_enqueue_command_palette_assets() {
-	return WP_Script_Loader_Functions::wp_enqueue_command_palette_assets();
+	global $menu, $submenu;
+
+	return WP_Script_Loader_Functions::wp_enqueue_command_palette_assets( $menu, $submenu );
 }
 
 /**

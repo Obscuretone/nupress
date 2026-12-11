@@ -322,7 +322,7 @@ class WP_Block_Editor_Functions {
 		}
 
 		ob_start();
-		WP_Script_Loader_Functions::wp_print_head_scripts();
+		\wp_print_head_scripts();
 		WP_Script_Loader_Functions::wp_print_footer_scripts();
 		$scripts = ob_get_clean();
 
