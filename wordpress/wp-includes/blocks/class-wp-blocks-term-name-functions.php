@@ -29,7 +29,7 @@ class WP_Blocks_Term_Name_Functions {
 		$tag_name  = 0 === $level ? 'p' : 'h' . (int) $level;
 
 		if ( isset( $attributes['isLink'] ) && $attributes['isLink'] ) {
-			$term_link = WP_Taxonomy_Functions::get_term_link( $term );
+			$term_link = \get_term_link( $term );
 			if ( ! WP_Load_Functions::is_wp_error( $term_link ) ) {
 				$term_name = sprintf(
 					'<a href="%1$s">%2$s</a>',

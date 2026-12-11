@@ -515,7 +515,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		}
 		$parsed_args           = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		$tax_name              = WP_Formatting_Functions::esc_attr( $parsed_args['taxonomy'] );
-		$taxonomy              = WP_Taxonomy_Functions::get_taxonomy( $parsed_args['taxonomy'] );
+		$taxonomy              = \get_taxonomy( $parsed_args['taxonomy'] );
 		$user_can_assign_terms = WP_Capabilities_Functions::current_user_can( $taxonomy->cap->assign_terms );
 		$comma                 = _x( ',', 'tag delimiter' );
 		$terms_to_edit         = WP_Admin_Taxonomy_Functions::get_terms_to_edit( $post->ID, $tax_name );
@@ -558,7 +558,7 @@ class WP_Admin_Meta_Boxes_Functions {
 		}
 		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		$tax_name    = WP_Formatting_Functions::esc_attr( $parsed_args['taxonomy'] );
-		$taxonomy    = WP_Taxonomy_Functions::get_taxonomy( $parsed_args['taxonomy'] );
+		$taxonomy    = \get_taxonomy( $parsed_args['taxonomy'] );
 		?>
 	<div id="taxonomy-<?php echo $tax_name; ?>" class="categorydiv">
 		<ul id="<?php echo $tax_name; ?>-tabs" class="category-tabs" role="tablist">
@@ -1355,8 +1355,8 @@ class WP_Admin_Meta_Boxes_Functions {
 		}
 
 		// All taxonomies.
-		foreach ( WP_Taxonomy_Functions::get_object_taxonomies( $post ) as $tax_name ) {
-			$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $tax_name );
+		foreach ( \get_object_taxonomies( $post ) as $tax_name ) {
+			$taxonomy = \get_taxonomy( $tax_name );
 			if ( ! $taxonomy->show_ui || false === $taxonomy->meta_box_cb ) {
 				continue;
 			}

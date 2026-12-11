@@ -53,11 +53,11 @@ class WP_Terms_List_Table extends WP_List_Table {
 			$taxonomy = 'post_tag';
 		}
 
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
+		if ( ! \taxonomy_exists( $taxonomy ) ) {
 			\wp_die( __( 'Invalid taxonomy.' ) );
 		}
 
-		$tax = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$tax = \get_taxonomy( $taxonomy );
 
 		// @todo Still needed? Maybe just the show_ui part.
 		if ( empty( $post_type ) || ! in_array( $post_type, \get_post_types( array( 'show_ui' => true ) ), true ) ) {
@@ -69,7 +69,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @return bool
 	 */
 	public function ajax_user_can() {
-		return WP_Capabilities_Functions::current_user_can( WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy )->cap->manage_terms );
+		return WP_Capabilities_Functions::current_user_can( \get_taxonomy( $this->screen->taxonomy )->cap->manage_terms );
 	}
 
 	/**
@@ -156,7 +156,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	/**
 	 */
 	public function no_items() {
-		echo WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy )->labels->not_found;
+		echo \get_taxonomy( $this->screen->taxonomy )->labels->not_found;
 	}
 
 	/**
@@ -165,7 +165,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	protected function get_bulk_actions() {
 		$actions = array();
 
-		if ( WP_Capabilities_Functions::current_user_can( WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy )->cap->delete_terms ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( \get_taxonomy( $this->screen->taxonomy )->cap->delete_terms ) ) {
 			$actions['delete'] = __( 'Delete' );
 		}
 
@@ -523,7 +523,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 		if ( WP_Taxonomy_Functions::is_term_publicly_viewable( $tag ) ) {
 			$actions['view'] = sprintf(
 				'<a href="%s" aria-label="%s">%s</a>',
-				WP_Taxonomy_Functions::get_term_link( $tag ),
+				\get_term_link( $tag ),
 				/* translators: %s: Taxonomy term name. */
 				WP_Formatting_Functions::esc_attr( sprintf( __( 'View &#8220;%s&#8221; archive' ), $tag->name ) ),
 				__( 'View' )
@@ -595,7 +595,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	public function column_posts( $tag ) {
 		$count = \number_format_i18n( $tag->count );
 
-		$tax = WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy );
+		$tax = \get_taxonomy( $this->screen->taxonomy );
 
 		$ptype_object = \get_post_type_object( $this->screen->post_type );
 		if ( ! $ptype_object->show_ui ) {
@@ -673,7 +673,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @since 3.1.0
 	 */
 	public function inline_edit() {
-		$tax = WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy );
+		$tax = \get_taxonomy( $this->screen->taxonomy );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $tax->cap->edit_terms ) ) {
 			return;

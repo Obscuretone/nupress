@@ -8,7 +8,7 @@
 class WP_Admin_Taxonomy_Functions {
 	/** @see category_exists() */
 	public static function category_exists( $cat_name, $category_parent = null ) {
-		$id = WP_Taxonomy_Functions::term_exists( $cat_name, 'category', $category_parent );
+		$id = \term_exists( $cat_name, 'category', $category_parent );
 		if ( is_array( $id ) ) {
 			$id = $id['term_id'];
 		}
@@ -93,7 +93,7 @@ class WP_Admin_Taxonomy_Functions {
 		}
 
 		if ( empty( $parent )
-			|| ! WP_Taxonomy_Functions::term_exists( $parent, $catarr['taxonomy'] )
+			|| ! \term_exists( $parent, $catarr['taxonomy'] )
 			|| ( $catarr['cat_ID'] && WP_Taxonomy_Functions::term_is_ancestor_of( $catarr['cat_ID'], $parent, $catarr['taxonomy'] ) ) ) {
 			$parent = 0;
 		}
@@ -101,9 +101,9 @@ class WP_Admin_Taxonomy_Functions {
 		$args = compact( 'name', 'slug', 'parent', 'description' );
 
 		if ( $update ) {
-			$catarr['cat_ID'] = WP_Taxonomy_Functions::wp_update_term( $catarr['cat_ID'], $catarr['taxonomy'], $args );
+			$catarr['cat_ID'] = \wp_update_term( $catarr['cat_ID'], $catarr['taxonomy'], $args );
 		} else {
-			$catarr['cat_ID'] = WP_Taxonomy_Functions::wp_insert_term( $catarr['cat_name'], $catarr['taxonomy'], $args );
+			$catarr['cat_ID'] = \wp_insert_term( $catarr['cat_name'], $catarr['taxonomy'], $args );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $catarr['cat_ID'] ) ) {
@@ -139,7 +139,7 @@ class WP_Admin_Taxonomy_Functions {
 
 	/** @see tag_exists() */
 	public static function tag_exists( $tag_name ) {
-		return WP_Taxonomy_Functions::term_exists( $tag_name, 'post_tag' );
+		return \term_exists( $tag_name, 'post_tag' );
 	}
 
 	/** @see wp_create_tag() */
@@ -195,12 +195,12 @@ class WP_Admin_Taxonomy_Functions {
 
 	/** @see wp_create_term() */
 	public static function wp_create_term( $tag_name, $taxonomy = 'post_tag' ) {
-		$id = WP_Taxonomy_Functions::term_exists( $tag_name, $taxonomy );
+		$id = \term_exists( $tag_name, $taxonomy );
 		if ( $id ) {
 			return $id;
 		}
 
-		return WP_Taxonomy_Functions::wp_insert_term( $tag_name, $taxonomy );
+		return \wp_insert_term( $tag_name, $taxonomy );
 	}
 
 	/** Registers the public functions declared by taxonomy.php. */

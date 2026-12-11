@@ -609,7 +609,7 @@ class WP_Admin_Media_Functions {
 
 				foreach ( WP_Media_Functions::get_attachment_taxonomies( $post ) as $t ) {
 					if ( isset( $attachment[ $t ] ) ) {
-						WP_Taxonomy_Functions::wp_set_object_terms( $attachment_id, array_map( 'trim', preg_split( '/,+/', $attachment[ $t ] ) ), $t, false );
+						\wp_set_object_terms( $attachment_id, array_map( 'trim', preg_split( '/,+/', $attachment[ $t ] ) ), $t, false );
 					}
 				}
 			}
@@ -1118,7 +1118,7 @@ class WP_Admin_Media_Functions {
 		);
 
 		foreach ( WP_Media_Functions::get_attachment_taxonomies( $post ) as $taxonomy ) {
-			$t = (array) WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+			$t = (array) \get_taxonomy( $taxonomy );
 
 			if ( ! $t['public'] || ! $t['show_ui'] ) {
 				continue;
@@ -1547,7 +1547,7 @@ class WP_Admin_Media_Functions {
 
 		if ( $args['in_modal'] ) {
 			foreach ( WP_Media_Functions::get_attachment_taxonomies( $post ) as $taxonomy ) {
-				$t = (array) WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+				$t = (array) \get_taxonomy( $taxonomy );
 
 				if ( ! $t['public'] || ! $t['show_ui'] ) {
 					continue;

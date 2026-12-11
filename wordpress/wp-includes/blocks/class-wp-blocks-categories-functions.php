@@ -11,7 +11,7 @@ class WP_Blocks_Categories_Functions {
 		static $block_id = 0;
 		++$block_id;
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $attributes['taxonomy'] );
+		$taxonomy = \get_taxonomy( $attributes['taxonomy'] );
 
 		if ( ! $taxonomy ) {
 			return '';

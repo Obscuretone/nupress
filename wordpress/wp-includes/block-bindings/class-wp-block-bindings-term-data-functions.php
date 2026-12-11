@@ -47,7 +47,7 @@ class WP_Block_Bindings_Term_Data_Functions {
 		}
 
 		// Check if taxonomy exists and is publicly queryable.
-		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy_object = \get_taxonomy( $taxonomy );
 		if ( ! $taxonomy_object || ! $taxonomy_object->publicly_queryable ) {
 			if ( ! WP_Capabilities_Functions::current_user_can( 'read' ) ) {
 				return null;
@@ -63,7 +63,7 @@ class WP_Block_Bindings_Term_Data_Functions {
 
 			case 'link':
 				// Only taxonomy entities are supported by Term Data.
-				$term_link = WP_Taxonomy_Functions::get_term_link( $term );
+				$term_link = \get_term_link( $term );
 				return WP_Load_Functions::is_wp_error( $term_link ) ? null : WP_Formatting_Functions::esc_url( $term_link );
 
 			case 'slug':

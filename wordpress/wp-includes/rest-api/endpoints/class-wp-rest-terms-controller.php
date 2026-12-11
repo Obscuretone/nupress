@@ -65,7 +65,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	 */
 	public function __construct( $taxonomy ) {
 		$this->taxonomy  = $taxonomy;
-		$tax_obj         = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$tax_obj         = \get_taxonomy( $taxonomy );
 		$this->rest_base = ! empty( $tax_obj->rest_base ) ? $tax_obj->rest_base : $tax_obj->name;
 		$this->namespace = ! empty( $tax_obj->rest_namespace ) ? $tax_obj->rest_namespace : 'wp/v2';
 
@@ -182,7 +182,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	 * @return bool|WP_Error True if the request has read access, otherwise false or WP_Error object.
 	 */
 	public function get_items_permissions_check( $request ) {
-		$tax_obj = WP_Taxonomy_Functions::get_taxonomy( $this->taxonomy );
+		$tax_obj = \get_taxonomy( $this->taxonomy );
 
 		if ( ! $tax_obj || ! $this->check_is_taxonomy_allowed( $this->taxonomy ) ) {
 			return false;
@@ -283,7 +283,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			$prepared_args['offset'] = ( $request['page'] - 1 ) * $prepared_args['number'];
 		}
 
-		$taxonomy_obj = WP_Taxonomy_Functions::get_taxonomy( $this->taxonomy );
+		$taxonomy_obj = \get_taxonomy( $this->taxonomy );
 
 		if ( $taxonomy_obj->hierarchical && isset( $registered['parent'], $request['parent'] ) ) {
 			if ( 0 === $request['parent'] ) {
@@ -500,7 +500,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			return false;
 		}
 
-		$taxonomy_obj = WP_Taxonomy_Functions::get_taxonomy( $this->taxonomy );
+		$taxonomy_obj = \get_taxonomy( $this->taxonomy );
 
 		if ( ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $this->taxonomy )
 				&& ! WP_Capabilities_Functions::current_user_can( $taxonomy_obj->cap->edit_terms ) )
@@ -547,7 +547,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 
 		$prepared_term = $this->prepare_item_for_database( $request );
 
-		$term = WP_Taxonomy_Functions::wp_insert_term( WP_Formatting_Functions::wp_slash( $prepared_term->name ), $this->taxonomy, WP_Formatting_Functions::wp_slash( (array) $prepared_term ) );
+		$term = \wp_insert_term( WP_Formatting_Functions::wp_slash( $prepared_term->name ), $this->taxonomy, WP_Formatting_Functions::wp_slash( (array) $prepared_term ) );
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
 			/*
 			 * If we're going to inform the client that the term already exists,
@@ -696,7 +696,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 
 		// Only update the term if we have something to update.
 		if ( ! empty( $prepared_term ) ) {
-			$update = WP_Taxonomy_Functions::wp_update_term( $term->term_id, $term->taxonomy, WP_Formatting_Functions::wp_slash( (array) $prepared_term ) );
+			$update = \wp_update_term( $term->term_id, $term->taxonomy, WP_Formatting_Functions::wp_slash( (array) $prepared_term ) );
 
 			if ( WP_Load_Functions::is_wp_error( $update ) ) {
 				return $update;
@@ -789,7 +789,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 
 		$previous = $this->prepare_item_for_response( $term, $request );
 
-		$retval = WP_Taxonomy_Functions::wp_delete_term( $term->term_id, $term->taxonomy );
+		$retval = \wp_delete_term( $term->term_id, $term->taxonomy );
 
 		if ( ! $retval ) {
 			return new WP_Error(
@@ -922,7 +922,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 		}
 
 		if ( in_array( 'link', $fields, true ) ) {
-			$data['link'] = WP_Taxonomy_Functions::get_term_link( $item );
+			$data['link'] = \get_term_link( $item );
 		}
 
 		if ( in_array( 'name', $fields, true ) ) {
@@ -1008,7 +1008,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$taxonomy_obj = WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy );
+		$taxonomy_obj = \get_taxonomy( $term->taxonomy );
 
 		if ( empty( $taxonomy_obj->object_type ) ) {
 			return $links;
@@ -1103,7 +1103,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 			),
 		);
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $this->taxonomy );
+		$taxonomy = \get_taxonomy( $this->taxonomy );
 
 		if ( $taxonomy->hierarchical ) {
 			$schema['properties']['parent'] = array(
@@ -1129,7 +1129,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	 */
 	public function get_collection_params() {
 		$query_params = parent::get_collection_params();
-		$taxonomy     = WP_Taxonomy_Functions::get_taxonomy( $this->taxonomy );
+		$taxonomy     = \get_taxonomy( $this->taxonomy );
 
 		$query_params['context']['default'] = 'view';
 
@@ -1238,7 +1238,7 @@ class WP_REST_Terms_Controller extends WP_REST_Controller {
 	 * @return bool Whether the taxonomy is allowed for REST management.
 	 */
 	protected function check_is_taxonomy_allowed( $taxonomy ) {
-		$taxonomy_obj = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy_obj = \get_taxonomy( $taxonomy );
 		if ( $taxonomy_obj && ! empty( $taxonomy_obj->show_in_rest ) ) {
 			return true;
 		}

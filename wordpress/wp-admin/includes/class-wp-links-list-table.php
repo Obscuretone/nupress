@@ -112,14 +112,14 @@ class WP_Links_List_Table extends WP_List_Table {
 				'selected'        => $cat_id,
 				'name'            => 'cat_id',
 				'taxonomy'        => 'link_category',
-				'show_option_all' => WP_Taxonomy_Functions::get_taxonomy( 'link_category' )->labels->all_items,
+				'show_option_all' => \get_taxonomy( 'link_category' )->labels->all_items,
 				'hide_empty'      => true,
 				'hierarchical'    => 1,
 				'show_count'      => 0,
 				'orderby'         => 'name',
 			);
 
-			echo '<label class="screen-reader-text" for="cat_id">' . WP_Taxonomy_Functions::get_taxonomy( 'link_category' )->labels->filter_by_item . '</label>';
+			echo '<label class="screen-reader-text" for="cat_id">' . \get_taxonomy( 'link_category' )->labels->filter_by_item . '</label>';
 
 			WP_Category_Template_Functions::wp_dropdown_categories( $dropdown_options );
 

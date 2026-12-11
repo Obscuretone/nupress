@@ -65,8 +65,8 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 <?php
 
 if ( WP_Capabilities_Functions::current_user_can( 'import' ) ) :
-	$cats = WP_Taxonomy_Functions::get_taxonomy( 'category' );
-	$tags = WP_Taxonomy_Functions::get_taxonomy( 'post_tag' );
+	$cats = \get_taxonomy( 'category' );
+	$tags = \get_taxonomy( 'post_tag' );
 	if ( WP_Capabilities_Functions::current_user_can( $cats->cap->manage_terms ) || WP_Capabilities_Functions::current_user_can( $tags->cap->manage_terms ) ) :
 		?>
 		<div class="card">

@@ -391,7 +391,7 @@ class WP_Media_List_Table extends WP_List_Table {
 				$column_key = 'taxonomy-' . $taxonomy;
 			}
 
-			$posts_columns[ $column_key ] = WP_Taxonomy_Functions::get_taxonomy( $taxonomy )->labels->name;
+			$posts_columns[ $column_key ] = \get_taxonomy( $taxonomy )->labels->name;
 		}
 
 		/* translators: Column name. */
@@ -724,7 +724,7 @@ class WP_Media_List_Table extends WP_List_Table {
 
 				echo implode( WP_L10n_Functions::wp_get_list_item_separator(), $output );
 			} else {
-				echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . WP_Taxonomy_Functions::get_taxonomy( $taxonomy )->labels->no_terms . '</span>';
+				echo '<span aria-hidden="true">&#8212;</span><span class="screen-reader-text">' . \get_taxonomy( $taxonomy )->labels->no_terms . '</span>';
 			}
 
 			return;

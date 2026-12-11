@@ -288,10 +288,10 @@ final class WP_Customize_Nav_Menus {
 					'title'          => $title,
 					'original_title' => $title,
 					'type'           => 'taxonomy',
-					'type_label'     => WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy )->labels->singular_name,
+					'type_label'     => \get_taxonomy( $term->taxonomy )->labels->singular_name,
 					'object'         => $term->taxonomy,
 					'object_id'      => (int) $term->term_id,
-					'url'            => WP_Taxonomy_Functions::get_term_link( (int) $term->term_id, $term->taxonomy ),
+					'url'            => \get_term_link( (int) $term->term_id, $term->taxonomy ),
 				);
 			}
 		}
@@ -427,7 +427,7 @@ final class WP_Customize_Nav_Menus {
 		}
 
 		// Query taxonomy terms.
-		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'show_in_nav_menus' => true ), 'names' );
+		$taxonomies = \get_taxonomies( array( 'show_in_nav_menus' => true ), 'names' );
 		$terms      = WP_Taxonomy_Functions::get_terms(
 			array(
 				'taxonomies' => $taxonomies,
@@ -445,10 +445,10 @@ final class WP_Customize_Nav_Menus {
 					'id'         => 'term-' . $term->term_id,
 					'title'      => html_entity_decode( $term->name, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) ),
 					'type'       => 'taxonomy',
-					'type_label' => WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy )->labels->singular_name,
+					'type_label' => \get_taxonomy( $term->taxonomy )->labels->singular_name,
 					'object'     => $term->taxonomy,
 					'object_id'  => (int) $term->term_id,
-					'url'        => WP_Taxonomy_Functions::get_term_link( (int) $term->term_id, $term->taxonomy ),
+					'url'        => \get_term_link( (int) $term->term_id, $term->taxonomy ),
 				);
 			}
 		}
@@ -913,7 +913,7 @@ final class WP_Customize_Nav_Menus {
 			}
 		}
 
-		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' );
+		$taxonomies = \get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' );
 		if ( $taxonomies ) {
 			foreach ( $taxonomies as $slug => $taxonomy ) {
 				if ( 'post_format' === $taxonomy && ! WP_Theme_Functions::current_theme_supports( 'post-formats' ) ) {

@@ -323,7 +323,7 @@ class WP_Canonical_Functions {
 				$obj = $wp_query->get_queried_object();
 
 				if ( $term_count <= 1 && ! empty( $obj->term_id ) ) {
-					$tax_url = WP_Taxonomy_Functions::get_term_link( (int) $obj->term_id, $obj->taxonomy );
+					$tax_url = \get_term_link( (int) $obj->term_id, $obj->taxonomy );
 
 					if ( $tax_url && ! WP_Load_Functions::is_wp_error( $tax_url ) ) {
 						if ( ! empty( $redirect['query'] ) ) {
@@ -338,7 +338,7 @@ class WP_Canonical_Functions {
 								$qv_remove[] = 'tag_id';
 							} else {
 								// Custom taxonomies will have a custom query var, remove those too.
-								$tax_obj = WP_Taxonomy_Functions::get_taxonomy( $obj->taxonomy );
+								$tax_obj = \get_taxonomy( $obj->taxonomy );
 								if ( false !== $tax_obj->query_var ) {
 									$qv_remove[] = $tax_obj->query_var;
 								}

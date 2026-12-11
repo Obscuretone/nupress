@@ -105,7 +105,7 @@ class WP_REST_Api_Functions {
 		$controller->register_routes();
 
 		// Terms.
-		foreach ( WP_Taxonomy_Functions::get_taxonomies( array( 'show_in_rest' => true ), 'object' ) as $taxonomy ) {
+		foreach ( \get_taxonomies( array( 'show_in_rest' => true ), 'object' ) as $taxonomy ) {
 			$controller = $taxonomy->get_rest_controller();
 
 			if ( ! $controller ) {
@@ -2075,7 +2075,7 @@ class WP_REST_Api_Functions {
 
 	/** @see rest_get_route_for_taxonomy_items() */
 	public static function rest_get_route_for_taxonomy_items( $taxonomy ) {
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy = \get_taxonomy( $taxonomy );
 		if ( ! $taxonomy ) {
 			return '';
 		}

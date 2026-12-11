@@ -205,7 +205,7 @@ class WP_Admin_Bookmark_Functions {
 		$link_categories = array_map( 'intval', $link_categories );
 		$link_categories = array_unique( $link_categories );
 
-		WP_Taxonomy_Functions::wp_set_object_terms( $link_id, $link_categories, 'link_category' );
+		\wp_set_object_terms( $link_id, $link_categories, 'link_category' );
 
 		WP_Bookmark_Functions::clean_bookmark_cache( $link_id );
 	}

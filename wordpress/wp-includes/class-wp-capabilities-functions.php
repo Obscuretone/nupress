@@ -852,7 +852,7 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$tax = WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy );
+				$tax = \get_taxonomy( $term->taxonomy );
 				if ( ! $tax ) {
 					$caps[] = 'do_not_allow';
 					break;

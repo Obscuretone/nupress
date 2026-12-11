@@ -1605,7 +1605,7 @@ class WP_Rewrite {
 
 		$randomable_post_types = \get_post_types( array( 'randomable' => true ) );
 
-		foreach ( WP_Taxonomy_Functions::get_taxonomies( array( 'publicly_queryable' => true ), 'objects' ) as $taxonomy ) {
+		foreach ( \get_taxonomies( array( 'publicly_queryable' => true ), 'objects' ) as $taxonomy ) {
 			$taxonomy_slug = is_array( $taxonomy->rewrite ) && isset( $taxonomy->rewrite['slug'] ) && is_string( $taxonomy->rewrite['slug'] ) ? $taxonomy->rewrite['slug'] : '';
 
 			// Only taxonomies with pretty permalinks have a registered rewrite tag.

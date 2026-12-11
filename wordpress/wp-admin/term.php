@@ -31,11 +31,11 @@ if ( ! $tag instanceof WP_Term ) {
 	\wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
 }
 
-$tax      = WP_Taxonomy_Functions::get_taxonomy( $tag->taxonomy );
+$tax      = \get_taxonomy( $tag->taxonomy );
 $taxonomy = $tax->name;
 $title    = $tax->labels->edit_item;
 
-if ( ! in_array( $taxonomy, WP_Taxonomy_Functions::get_taxonomies( array( 'show_ui' => true ) ), true )
+if ( ! in_array( $taxonomy, \get_taxonomies( array( 'show_ui' => true ) ), true )
 	|| ! WP_Capabilities_Functions::current_user_can( 'edit_term', $tag->term_id )
 ) {
 	\wp_die(

@@ -505,7 +505,7 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$custom_fields = array();
 
-		foreach ( (array) WP_Taxonomy_Functions::has_term_meta( $term_id ) as $meta ) {
+		foreach ( (array) \has_term_meta( $term_id ) as $meta ) {
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_term_meta', $term_id ) ) {
 				continue;
@@ -1027,7 +1027,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		$all_taxonomy_fields = in_array( 'taxonomies', $fields, true );
 
 		if ( $all_taxonomy_fields || in_array( 'terms', $fields, true ) ) {
-			$post_type_taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post['post_type'], 'names' );
+			$post_type_taxonomies = \get_object_taxonomies( $post['post_type'], 'names' );
 			$terms                = WP_Taxonomy_Functions::wp_get_object_terms( $post['ID'], $post_type_taxonomies );
 			$_post['terms']       = array();
 			foreach ( $terms as $term ) {
@@ -1100,7 +1100,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( in_array( 'taxonomies', $fields, true ) ) {
-			$_post_type['taxonomies'] = WP_Taxonomy_Functions::get_object_taxonomies( $post_type->name, 'names' );
+			$_post_type['taxonomies'] = \get_object_taxonomies( $post_type->name, 'names' );
 		}
 
 		/**
@@ -1653,7 +1653,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		}
 
 		if ( isset( $post_data['terms'] ) || isset( $post_data['terms_names'] ) ) {
-			$post_type_taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post_data['post_type'], 'objects' );
+			$post_type_taxonomies = \get_object_taxonomies( $post_data['post_type'], 'objects' );
 
 			// Accumulate term IDs from terms and terms_names.
 			$terms = array();
@@ -1737,7 +1737,7 @@ class wp_xmlrpc_server extends IXR_Server {
 							}
 
 							// Create the new term.
-							$term_info = WP_Taxonomy_Functions::wp_insert_term( $term_name, $taxonomy );
+							$term_info = \wp_insert_term( $term_name, $taxonomy );
 							if ( WP_Load_Functions::is_wp_error( $term_info ) ) {
 								return new IXR_Error( 500, $term_info->get_error_message() );
 							}
@@ -2197,11 +2197,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.newTerm', $args, $this );
 
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $content_struct['taxonomy'] ) ) {
+		if ( ! \taxonomy_exists( $content_struct['taxonomy'] ) ) {
 			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
 		}
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $content_struct['taxonomy'] );
+		$taxonomy = \get_taxonomy( $content_struct['taxonomy'] );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy->cap->edit_terms ) ) {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to create terms in this taxonomy.' ) );
@@ -2244,7 +2244,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			$term_data['slug'] = $content_struct['slug'];
 		}
 
-		$term = WP_Taxonomy_Functions::wp_insert_term( $term_data['name'], $taxonomy['name'], $term_data );
+		$term = \wp_insert_term( $term_data['name'], $taxonomy['name'], $term_data );
 
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
 			return new IXR_Error( 500, $term->get_error_message() );
@@ -2303,12 +2303,12 @@ class wp_xmlrpc_server extends IXR_Server {
 		do_action( 'xmlrpc_call', 'wp.editTerm', $args, $this );
 
 		if ( ! isset( $content_struct['taxonomy'] )
-			|| ! WP_Taxonomy_Functions::taxonomy_exists( $content_struct['taxonomy'] )
+			|| ! \taxonomy_exists( $content_struct['taxonomy'] )
 		) {
 			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
 		}
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $content_struct['taxonomy'] );
+		$taxonomy = \get_taxonomy( $content_struct['taxonomy'] );
 
 		$taxonomy = (array) $taxonomy;
 
@@ -2364,7 +2364,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			$term_data['slug'] = $content_struct['slug'];
 		}
 
-		$term = WP_Taxonomy_Functions::wp_update_term( $term_id, $taxonomy['name'], $term_data );
+		$term = \wp_update_term( $term_id, $taxonomy['name'], $term_data );
 
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
 			return new IXR_Error( 500, $term->get_error_message() );
@@ -2420,11 +2420,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.deleteTerm', $args, $this );
 
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
+		if ( ! \taxonomy_exists( $taxonomy ) ) {
 			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
 		}
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy = \get_taxonomy( $taxonomy );
 		$term     = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy->name );
 
 		if ( WP_Load_Functions::is_wp_error( $term ) ) {
@@ -2439,7 +2439,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this term.' ) );
 		}
 
-		$result = WP_Taxonomy_Functions::wp_delete_term( $term_id, $taxonomy->name );
+		$result = \wp_delete_term( $term_id, $taxonomy->name );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return new IXR_Error( 500, $result->get_error_message() );
@@ -2499,11 +2499,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getTerm', $args, $this );
 
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
+		if ( ! \taxonomy_exists( $taxonomy ) ) {
 			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
 		}
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy = \get_taxonomy( $taxonomy );
 
 		$term = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy->name, ARRAY_A );
 
@@ -2564,11 +2564,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getTerms', $args, $this );
 
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
+		if ( ! \taxonomy_exists( $taxonomy ) ) {
 			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
 		}
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy = \get_taxonomy( $taxonomy );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy->cap->assign_terms ) ) {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to assign terms in this taxonomy.' ) );
@@ -2676,11 +2676,11 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getTaxonomy', $args, $this );
 
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
+		if ( ! \taxonomy_exists( $taxonomy ) ) {
 			return new IXR_Error( 403, __( 'Invalid taxonomy.' ) );
 		}
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy = \get_taxonomy( $taxonomy );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy->cap->assign_terms ) ) {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to assign terms in this taxonomy.' ) );
@@ -2739,7 +2739,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		/** This action is documented in wp-includes/class-wp-xmlrpc-server.php */
 		do_action( 'xmlrpc_call', 'wp.getTaxonomies', $args, $this );
 
-		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( $filter, 'objects' );
+		$taxonomies = \get_taxonomies( $filter, 'objects' );
 
 		// Holds all the taxonomy data.
 		$struct = array();
@@ -3641,7 +3641,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			return new IXR_Error( 401, __( 'Sorry, you are not allowed to delete this category.' ) );
 		}
 
-		$status = WP_Taxonomy_Functions::wp_delete_term( $category_id, 'category' );
+		$status = \wp_delete_term( $category_id, 'category' );
 
 		if ( true === $status ) {
 			/**

@@ -378,7 +378,7 @@ class WP_Blocks_Navigation_Link_Functions {
 	/** @see block_core_navigation_link_build_variations() */
 	public static function block_core_navigation_link_build_variations() {
 		$post_types = \get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
-		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' );
+		$taxonomies = \get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' );
 
 		/*
 		 * Use two separate arrays as a way to order the variations in the UI.

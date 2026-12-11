@@ -597,7 +597,7 @@ require ABSPATH . WPINC . '/vars.php';
 
 // Make taxonomies and posts available to plugins and themes.
 // @plugin authors: warning: these get registered again on the init hook.
-WP_Taxonomy_Functions::create_initial_taxonomies();
+\create_initial_taxonomies();
 WP_Post_Functions::create_initial_post_types();
 
 WP_Load_Functions::wp_start_scraping_edited_file_errors();

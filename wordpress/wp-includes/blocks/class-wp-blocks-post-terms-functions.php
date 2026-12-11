@@ -55,7 +55,7 @@ class WP_Blocks_Post_Terms_Functions {
 
 	/** @see block_core_post_terms_build_variations() */
 	public static function block_core_post_terms_build_variations() {
-		$taxonomies = WP_Taxonomy_Functions::get_taxonomies(
+		$taxonomies = \get_taxonomies(
 			array(
 				'publicly_queryable' => true,
 				'show_in_rest'       => true,

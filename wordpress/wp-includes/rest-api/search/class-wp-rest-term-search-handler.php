@@ -25,7 +25,7 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 		$this->type = 'term';
 
 		$this->subtypes = array_values(
-			WP_Taxonomy_Functions::get_taxonomies(
+			\get_taxonomies(
 				array(
 					'public'       => true,
 					'show_in_rest' => true,
@@ -144,7 +144,7 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 			$data[ WP_REST_Search_Controller::PROP_TITLE ] = $term->name;
 		}
 		if ( in_array( WP_REST_Search_Controller::PROP_URL, $fields, true ) ) {
-			$data[ WP_REST_Search_Controller::PROP_URL ] = WP_Taxonomy_Functions::get_term_link( $id );
+			$data[ WP_REST_Search_Controller::PROP_URL ] = \get_term_link( $id );
 		}
 		if ( in_array( WP_REST_Search_Controller::PROP_TYPE, $fields, true ) ) {
 			$data[ WP_REST_Search_Controller::PROP_TYPE ] = $term->taxonomy;

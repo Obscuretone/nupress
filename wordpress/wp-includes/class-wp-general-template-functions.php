@@ -917,7 +917,7 @@ class WP_General_Template_Functions {
 		if ( \is_tax() ) {
 			$term = \get_queried_object();
 			if ( $term ) {
-				$tax   = WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy );
+				$tax   = \get_taxonomy( $term->taxonomy );
 				$title = WP_General_Template_Functions::single_term_title( $tax->labels->name . $t_sep, false );
 			}
 		}
@@ -1229,7 +1229,7 @@ class WP_General_Template_Functions {
 		} elseif ( \is_tax() ) {
 			$queried_object = \get_queried_object();
 			if ( $queried_object ) {
-				$tax    = WP_Taxonomy_Functions::get_taxonomy( $queried_object->taxonomy );
+				$tax    = \get_taxonomy( $queried_object->taxonomy );
 				$title  = WP_General_Template_Functions::single_term_title( '', false );
 				$prefix = sprintf(
 					/* translators: %s: Taxonomy singular name. */
@@ -2265,7 +2265,7 @@ class WP_General_Template_Functions {
 				$term = \get_queried_object();
 
 				if ( $term ) {
-					$tax = WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy );
+					$tax = \get_taxonomy( $term->taxonomy );
 
 					$title = sprintf(
 						$args['taxtitle'],

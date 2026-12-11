@@ -512,7 +512,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _wp_build_title_and_description_for_taxonomy_block_template() */
 	public static function _wp_build_title_and_description_for_taxonomy_block_template( $taxonomy, $slug, WP_Block_Template $template ) {
-		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy_object = \get_taxonomy( $taxonomy );
 
 		$default_args = array(
 			'taxonomy'               => $taxonomy,
@@ -752,7 +752,7 @@ class WP_Block_Template_Utils_Functions {
 						WP_Block_Template_Utils_Functions::_wp_build_title_and_description_for_taxonomy_block_template( 'category', $slug_remaining, $template );
 						break;
 					case 'taxonomy':
-						$taxonomies = WP_Taxonomy_Functions::get_taxonomies();
+						$taxonomies = \get_taxonomies();
 
 						foreach ( $taxonomies as $taxonomy ) {
 							$taxonomy_length = strlen( $taxonomy ) + 1;
@@ -1086,7 +1086,7 @@ class WP_Block_Template_Utils_Functions {
 			$type           = $matches[1];
 			$slug_remaining = $matches[2];
 
-			$items = 'single' === $type ? \get_post_types() : WP_Taxonomy_Functions::get_taxonomies();
+			$items = 'single' === $type ? \get_post_types() : \get_taxonomies();
 			foreach ( $items as $item ) {
 				if ( ! str_starts_with( $slug_remaining, $item ) ) {
 						continue;

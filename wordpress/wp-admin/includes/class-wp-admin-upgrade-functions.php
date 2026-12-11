@@ -1055,7 +1055,7 @@ class WP_Admin_Upgrade_Functions {
 
 		if ( $wp_current_db_version < 21811 && WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
 			$meta_keys = array();
-			foreach ( array_merge( \get_post_types(), WP_Taxonomy_Functions::get_taxonomies() ) as $name ) {
+			foreach ( array_merge( \get_post_types(), \get_taxonomies() ) as $name ) {
 				if ( str_contains( $name, '-' ) ) {
 					$meta_keys[] = 'edit_' . str_replace( '-', '_', $name ) . '_per_page';
 				}
@@ -1069,7 +1069,7 @@ class WP_Admin_Upgrade_Functions {
 		if ( $wp_current_db_version < 22422 ) {
 			$term = WP_Taxonomy_Functions::get_term_by( 'slug', 'post-format-standard', 'post_format' );
 			if ( $term ) {
-				WP_Taxonomy_Functions::wp_delete_term( $term->term_id, 'post_format' );
+				\wp_delete_term( $term->term_id, 'post_format' );
 			}
 		}
 	}

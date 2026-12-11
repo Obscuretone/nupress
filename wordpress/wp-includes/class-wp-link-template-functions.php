@@ -737,11 +737,11 @@ class WP_Link_Template_Functions {
 			} elseif ( 'post_tag' === $taxonomy ) {
 				$link = WP_Link_Template_Functions::home_url( "?feed=$feed&amp;tag=$term->slug" );
 			} else {
-				$t    = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+				$t    = \get_taxonomy( $taxonomy );
 				$link = WP_Link_Template_Functions::home_url( "?feed=$feed&amp;$t->query_var=$term->slug" );
 			}
 		} else {
-			$link = WP_Taxonomy_Functions::get_term_link( $term, $term->taxonomy );
+			$link = \get_term_link( $term, $term->taxonomy );
 			if ( WP_Feed_Functions::get_default_feed() === $feed ) {
 				$feed_link = 'feed';
 			} else {
@@ -825,7 +825,7 @@ class WP_Link_Template_Functions {
 			return null;
 		}
 
-		$tax     = WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy );
+		$tax     = \get_taxonomy( $term->taxonomy );
 		$term_id = $term->term_id;
 		if ( ! $tax || ! WP_Capabilities_Functions::current_user_can( 'edit_term', $term_id ) ) {
 			return null;
@@ -1406,7 +1406,7 @@ class WP_Link_Template_Functions {
 
 	/** @see get_boundary_post() */
 	public static function get_boundary_post( $in_same_term = false, $excluded_terms = '', $start = true, $taxonomy = 'category' ) {
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
+		if ( ! \taxonomy_exists( $taxonomy ) ) {
 			return null;
 		}
 
@@ -3342,7 +3342,7 @@ class WP_Link_Template_Functions {
 
 		$post = \get_post();
 
-		if ( ! $post || ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
+		if ( ! $post || ! \taxonomy_exists( $taxonomy ) ) {
 			return null;
 		}
 

@@ -83,9 +83,9 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	public function get_items_permissions_check( $request ) {
 		if ( 'edit' === $request['context'] ) {
 			if ( ! empty( $request['type'] ) ) {
-				$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $request['type'], 'objects' );
+				$taxonomies = \get_object_taxonomies( $request['type'], 'objects' );
 			} else {
-				$taxonomies = WP_Taxonomy_Functions::get_taxonomies( '', 'objects' );
+				$taxonomies = \get_taxonomies( '', 'objects' );
 			}
 
 			foreach ( $taxonomies as $taxonomy ) {
@@ -122,9 +122,9 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 		$registered = $this->get_collection_params();
 
 		if ( isset( $registered['type'] ) && ! empty( $request['type'] ) ) {
-			$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $request['type'], 'objects' );
+			$taxonomies = \get_object_taxonomies( $request['type'], 'objects' );
 		} else {
-			$taxonomies = WP_Taxonomy_Functions::get_taxonomies( '', 'objects' );
+			$taxonomies = \get_taxonomies( '', 'objects' );
 		}
 
 		$data = array();
@@ -157,7 +157,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 
-		$tax_obj = WP_Taxonomy_Functions::get_taxonomy( $request['taxonomy'] );
+		$tax_obj = \get_taxonomy( $request['taxonomy'] );
 
 		if ( $tax_obj ) {
 			if ( empty( $tax_obj->show_in_rest ) ) {
@@ -185,7 +185,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$tax_obj = WP_Taxonomy_Functions::get_taxonomy( $request['taxonomy'] );
+		$tax_obj = \get_taxonomy( $request['taxonomy'] );
 
 		if ( empty( $tax_obj ) ) {
 			return new WP_Error(

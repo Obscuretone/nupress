@@ -58,7 +58,7 @@ class WP_Admin_Template_Functions {
 
 		$args = array( 'taxonomy' => $taxonomy );
 
-		$tax              = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$tax              = \get_taxonomy( $taxonomy );
 		$args['disabled'] = ! WP_Capabilities_Functions::current_user_can( $tax->cap->assign_terms );
 
 		$args['list_only'] = ! empty( $parsed_args['list_only'] );
@@ -212,10 +212,10 @@ class WP_Admin_Template_Functions {
 			echo '<div class="menu_order">' . $post->menu_order . '</div>';
 		}
 
-		$taxonomy_names = WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type );
+		$taxonomy_names = \get_object_taxonomies( $post->post_type );
 
 		foreach ( $taxonomy_names as $taxonomy_name ) {
-			$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy_name );
+			$taxonomy = \get_taxonomy( $taxonomy_name );
 
 			if ( ! $taxonomy->show_in_quick_edit ) {
 				continue;
@@ -1431,7 +1431,7 @@ class WP_Admin_Template_Functions {
 			)
 		);
 
-		$tax = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$tax = \get_taxonomy( $taxonomy );
 
 		$popular_ids = array();
 

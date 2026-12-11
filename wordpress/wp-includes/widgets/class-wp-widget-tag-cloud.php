@@ -48,7 +48,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 			if ( 'post_tag' === $current_taxonomy ) {
 				$title = __( 'Tags' );
 			} else {
-				$tax   = WP_Taxonomy_Functions::get_taxonomy( $current_taxonomy );
+				$tax   = \get_taxonomy( $current_taxonomy );
 				$title = $tax->labels->name;
 			}
 		}
@@ -152,7 +152,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 			<input type="text" class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $title ); ?>" />
 		</p>
 		<?php
-		$taxonomies       = WP_Taxonomy_Functions::get_taxonomies( array( 'show_tagcloud' => true ), 'object' );
+		$taxonomies       = \get_taxonomies( array( 'show_tagcloud' => true ), 'object' );
 		$current_taxonomy = $this->_get_current_taxonomy( $instance );
 
 		switch ( count( $taxonomies ) ) {
@@ -210,7 +210,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 	 * @return string Name of the current taxonomy if set, otherwise 'post_tag'.
 	 */
 	public function _get_current_taxonomy( $instance ) {
-		if ( ! empty( $instance['taxonomy'] ) && WP_Taxonomy_Functions::taxonomy_exists( $instance['taxonomy'] ) ) {
+		if ( ! empty( $instance['taxonomy'] ) && \taxonomy_exists( $instance['taxonomy'] ) ) {
 			return $instance['taxonomy'];
 		}
 

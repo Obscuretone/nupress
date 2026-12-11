@@ -153,7 +153,7 @@ if ( isset( $_REQUEST['post_type'] ) && WP_Post_Functions::post_type_exists( $_R
 	$typenow = '';
 }
 
-if ( isset( $_REQUEST['taxonomy'] ) && WP_Taxonomy_Functions::taxonomy_exists( $_REQUEST['taxonomy'] ) ) {
+if ( isset( $_REQUEST['taxonomy'] ) && \taxonomy_exists( $_REQUEST['taxonomy'] ) ) {
 	$taxnow = $_REQUEST['taxonomy'];
 } else {
 	$taxnow = '';

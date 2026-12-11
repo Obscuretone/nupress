@@ -159,7 +159,7 @@ final class WP_Term {
 			} else {
 				// If the term is shared only with invalid taxonomies, return the one valid term.
 				foreach ( $terms as $t ) {
-					if ( ! WP_Taxonomy_Functions::taxonomy_exists( $t->taxonomy ) ) {
+					if ( ! \taxonomy_exists( $t->taxonomy ) ) {
 						continue;
 					}
 
@@ -177,7 +177,7 @@ final class WP_Term {
 			}
 
 			// Don't return terms from invalid taxonomies.
-			if ( ! WP_Taxonomy_Functions::taxonomy_exists( $_term->taxonomy ) ) {
+			if ( ! \taxonomy_exists( $_term->taxonomy ) ) {
 				return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 			}
 

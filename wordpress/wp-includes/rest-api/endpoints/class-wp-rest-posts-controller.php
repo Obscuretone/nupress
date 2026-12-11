@@ -1698,7 +1698,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return null|WP_Error WP_Error on an error assigning any of the terms, otherwise null.
 	 */
 	protected function handle_terms( $post_id, $request ) {
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
@@ -1707,7 +1707,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				continue;
 			}
 
-			$result = WP_Taxonomy_Functions::wp_set_object_terms( $post_id, $request[ $base ], $taxonomy->name );
+			$result = \wp_set_object_terms( $post_id, $request[ $base ], $taxonomy->name );
 
 			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				return $result;
@@ -1726,7 +1726,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return bool Whether the current user can assign the provided terms.
 	 */
 	protected function check_assign_terms_permission( $request ) {
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
 
@@ -2101,7 +2101,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			$data['meta'] = $this->meta->get_value( $post->ID, $request );
 		}
 
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
@@ -2299,7 +2299,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type );
+		$taxonomies = \get_object_taxonomies( $post->post_type );
 
 		if ( ! empty( $taxonomies ) ) {
 			$links['https://api.w.org/term'] = array();
@@ -2393,7 +2393,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $tax ) {
 			$tax_base   = ! empty( $tax->rest_base ) ? $tax->rest_base : $tax->name;
@@ -2783,7 +2783,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			),
 		);
 
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
@@ -2962,7 +2962,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $tax ) {
 			$tax_base = ! empty( $tax->rest_base ) ? $tax->rest_base : $tax->name;
@@ -3286,7 +3286,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		$taxonomies = WP_Functions_Functions::wp_list_filter(
-			WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ),
+			\get_object_taxonomies( $this->post_type, 'objects' ),
 			array( 'show_in_rest' => true )
 		);
 
@@ -3358,7 +3358,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return array Updated schema.
 	 */
 	private function prepare_taxonomy_limit_schema( array $query_params ) {
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		if ( ! $taxonomies ) {
 			return $query_params;

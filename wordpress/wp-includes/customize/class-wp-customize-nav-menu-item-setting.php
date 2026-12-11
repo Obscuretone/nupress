@@ -327,7 +327,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 				$type_label = $item->object;
 			}
 		} elseif ( 'taxonomy' === $item->type ) {
-			$object = WP_Taxonomy_Functions::get_taxonomy( $item->object );
+			$object = \get_taxonomy( $item->object );
 			if ( $object ) {
 				$type_label = $object->labels->singular_name;
 			} else {
@@ -399,7 +399,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 			$is_known_invalid        = (
 				( ( 'post_type' === $this->value['type'] || 'post_type_archive' === $this->value['type'] ) && ! WP_Post_Functions::post_type_exists( $this->value['object'] ) )
 				||
-				( 'taxonomy' === $this->value['type'] && ! WP_Taxonomy_Functions::taxonomy_exists( $this->value['object'] ) )
+				( 'taxonomy' === $this->value['type'] && ! \taxonomy_exists( $this->value['object'] ) )
 			);
 			if ( $is_known_invalid ) {
 				$this->value['_invalid'] = true;
@@ -636,7 +636,7 @@ class WP_Customize_Nav_Menu_Item_Setting extends WP_Customize_Setting {
 		if ( 'post_type' === $post->type && ! empty( $post->object_id ) ) {
 			$post->url = WP_Link_Template_Functions::get_permalink( $post->object_id );
 		} elseif ( 'taxonomy' === $post->type && ! empty( $post->object ) && ! empty( $post->object_id ) ) {
-			$post->url = WP_Taxonomy_Functions::get_term_link( (int) $post->object_id, $post->object );
+			$post->url = \get_term_link( (int) $post->object_id, $post->object );
 		} elseif ( 'post_type_archive' === $post->type && ! empty( $post->object ) ) {
 			$post->url = WP_Link_Template_Functions::get_post_type_archive_link( $post->object );
 		}

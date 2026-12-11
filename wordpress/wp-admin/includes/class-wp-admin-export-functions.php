@@ -168,7 +168,7 @@ class WP_Admin_Export_Functions {
 	public static function wxr_post_taxonomy() {
 		$post = \get_post();
 
-		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type );
+		$taxonomies = \get_object_taxonomies( $post->post_type );
 		if ( empty( $taxonomies ) ) {
 			return;
 		}
@@ -254,7 +254,7 @@ class WP_Admin_Export_Functions {
 
 		$join = '';
 		if ( $args['category'] && 'post' === $args['content'] ) {
-			$term = WP_Taxonomy_Functions::term_exists( $args['category'], 'category' );
+			$term = \term_exists( $args['category'], 'category' );
 			if ( $term ) {
 				$join   = "INNER JOIN {$wpdb->term_relationships} ON ({$wpdb->posts}.ID = {$wpdb->term_relationships}.object_id)";
 				$where .= $wpdb->prepare( " AND {$wpdb->term_relationships}.term_taxonomy_id = %d", $term['term_taxonomy_id'] );
@@ -343,7 +343,7 @@ class WP_Admin_Export_Functions {
 			$categories = (array) WP_Category_Functions::get_categories( array( 'get' => 'all' ) );
 			$tags       = (array) WP_Category_Functions::get_tags( array( 'get' => 'all' ) );
 
-			$custom_taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( '_builtin' => false ) );
+			$custom_taxonomies = \get_taxonomies( array( '_builtin' => false ) );
 			$custom_terms      = (array) WP_Taxonomy_Functions::get_terms(
 				array(
 					'taxonomy' => $custom_taxonomies,

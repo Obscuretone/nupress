@@ -812,7 +812,7 @@ class WP_Term_Query {
 						$term_ids = array_map( 'intval', $cache );
 					}
 
-					WP_Taxonomy_Functions::_prime_term_caches( $term_ids, $args['update_term_meta_cache'] );
+					\_prime_term_caches( $term_ids, $args['update_term_meta_cache'] );
 
 					$term_objects = $this->populate_terms( $cache );
 					$cache        = $this->format_terms( $term_objects, $_fields );
@@ -846,7 +846,7 @@ class WP_Term_Query {
 		}
 
 		$term_ids = WP_Functions_Functions::wp_list_pluck( $terms, 'term_id' );
-		WP_Taxonomy_Functions::_prime_term_caches( $term_ids, false );
+		\_prime_term_caches( $term_ids, false );
 		$term_objects = $this->populate_terms( $terms );
 
 		if ( $child_of ) {
@@ -861,7 +861,7 @@ class WP_Term_Query {
 		// Update term counts to include children.
 		if ( $args['pad_counts'] && 'all' === $_fields ) {
 			foreach ( $taxonomies as $_tax ) {
-				WP_Taxonomy_Functions::_pad_term_counts( $term_objects, $_tax );
+				\_pad_term_counts( $term_objects, $_tax );
 			}
 		}
 

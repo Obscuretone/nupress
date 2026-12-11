@@ -254,7 +254,7 @@ final class WP_Screen {
 			$id = WP_Formatting_Functions::sanitize_key( $id );
 			if ( 'edit-comments' !== $id && 'edit-tags' !== $id && str_starts_with( $id, 'edit-' ) ) {
 				$maybe = substr( $id, 5 );
-				if ( WP_Taxonomy_Functions::taxonomy_exists( $maybe ) ) {
+				if ( \taxonomy_exists( $maybe ) ) {
 					$id       = 'edit-tags';
 					$taxonomy = $maybe;
 				} elseif ( WP_Post_Functions::post_type_exists( $maybe ) ) {
@@ -290,7 +290,7 @@ final class WP_Screen {
 				$post_type = WP_Post_Functions::post_type_exists( $_REQUEST['post_type'] ) ? $_REQUEST['post_type'] : false;
 			}
 			if ( isset( $_REQUEST['taxonomy'] ) ) {
-				$taxonomy = WP_Taxonomy_Functions::taxonomy_exists( $_REQUEST['taxonomy'] ) ? $_REQUEST['taxonomy'] : false;
+				$taxonomy = \taxonomy_exists( $_REQUEST['taxonomy'] ) ? $_REQUEST['taxonomy'] : false;
 			}
 
 			switch ( $base ) {

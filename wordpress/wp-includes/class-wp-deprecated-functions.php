@@ -1306,13 +1306,13 @@ class WP_Deprecated_Functions {
 	/** @see is_taxonomy() */
 	public static function is_taxonomy( $taxonomy ) {
 		WP_Functions_Functions::_deprecated_function( 'is_taxonomy', '3.0.0', 'taxonomy_exists()' );
-		return WP_Taxonomy_Functions::taxonomy_exists( $taxonomy );
+		return \taxonomy_exists( $taxonomy );
 	}
 
 	/** @see is_term() */
 	public static function is_term( $term, $taxonomy = '', $parent = 0 ) {
 		WP_Functions_Functions::_deprecated_function( 'is_term', '3.0.0', 'term_exists()' );
-		return WP_Taxonomy_Functions::term_exists( $term, $taxonomy, $parent );
+		return \term_exists( $term, $taxonomy, $parent );
 	}
 
 	/** @see is_plugin_page() */

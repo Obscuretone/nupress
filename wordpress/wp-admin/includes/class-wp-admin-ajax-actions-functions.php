@@ -86,7 +86,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$taxonomy        = WP_Formatting_Functions::sanitize_key( $request_get['tax'] );
-		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy_object = \get_taxonomy( $taxonomy );
 
 		if ( ! $taxonomy_object ) {
 			\wp_die( 0 );
@@ -426,7 +426,7 @@ class WP_Admin_Ajax_Actions_Functions {
 	/** @see _wp_ajax_add_hierarchical_term() */
 	public static function _wp_ajax_add_hierarchical_term( &$wp_request_post ) {
 		$action   = $wp_request_post['action'];
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( substr( $action, 4 ) );
+		$taxonomy = \get_taxonomy( substr( $action, 4 ) );
 		check_ajax_referer( $action, '_ajax_nonce-add-' . $taxonomy->name );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy->cap->edit_terms ) ) {
@@ -457,7 +457,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				continue;
 			}
 
-			$category_id = WP_Taxonomy_Functions::wp_insert_term( $category_name, $taxonomy->name, array( 'parent' => $parent ) );
+			$category_id = \wp_insert_term( $category_name, $taxonomy->name, array( 'parent' => $parent ) );
 
 			if ( ! $category_id || WP_Load_Functions::is_wp_error( $category_id ) ) {
 				continue;
@@ -633,7 +633,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			\wp_die( 1 );
 		}
 
-		if ( WP_Taxonomy_Functions::wp_delete_term( $tag_id, $taxonomy ) ) {
+		if ( \wp_delete_term( $tag_id, $taxonomy ) ) {
 			\wp_die( 1 );
 		} else {
 			\wp_die( 0 );
@@ -831,7 +831,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		check_ajax_referer( $action );
 
-		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( 'link_category' );
+		$taxonomy_object = \get_taxonomy( 'link_category' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy_object->cap->manage_terms ) ) {
 			\wp_die( -1 );
@@ -848,7 +848,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				continue;
 			}
 
-			$category_id = WP_Taxonomy_Functions::wp_insert_term( $category_name, 'link_category' );
+			$category_id = \wp_insert_term( $category_name, 'link_category' );
 
 			if ( ! $category_id || WP_Load_Functions::is_wp_error( $category_id ) ) {
 				continue;
@@ -878,7 +878,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$taxonomy        = WP_Formatting_Functions::sanitize_key( $wp_request_post['tax'] );
-		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy_object = \get_taxonomy( $taxonomy );
 
 		if ( ! $taxonomy_object ) {
 			\wp_die( 0 );
@@ -1474,7 +1474,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		// Exclude terms from taxonomies that are not supposed to appear in Quick Edit.
 		if ( ! empty( $data['tax_input'] ) ) {
 			foreach ( $data['tax_input'] as $taxonomy => $terms ) {
-				$tax_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+				$tax_object = \get_taxonomy( $taxonomy );
 				/** This filter is documented in wp-admin/includes/class-wp-posts-list-table.php */
 				if ( ! apply_filters( 'quick_edit_show_taxonomy', $tax_object->show_in_quick_edit, $taxonomy, $post['post_type'] ) ) {
 					unset( $data['tax_input'][ $taxonomy ] );
@@ -1517,7 +1517,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		check_ajax_referer( 'taxinlineeditnonce', '_inline_edit' );
 
 		$taxonomy        = WP_Formatting_Functions::sanitize_key( $wp_request_post['taxonomy'] );
-		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy_object = \get_taxonomy( $taxonomy );
 
 		if ( ! $taxonomy_object ) {
 			\wp_die( 0 );
@@ -1538,7 +1538,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$tag                  = WP_Taxonomy_Functions::get_term( $id, $taxonomy );
 		$wp_request_post['description'] = $tag->description;
 
-		$updated = WP_Taxonomy_Functions::wp_update_term( $id, $taxonomy, $wp_request_post );
+		$updated = \wp_update_term( $id, $taxonomy, $wp_request_post );
 
 		if ( $updated && ! WP_Load_Functions::is_wp_error( $updated ) ) {
 			$tag = WP_Taxonomy_Functions::get_term( $updated['term_id'], $taxonomy );
@@ -2434,7 +2434,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		foreach ( WP_Media_Functions::get_attachment_taxonomies( $post ) as $taxonomy ) {
 			if ( isset( $attachment_data[ $taxonomy ] ) ) {
-				WP_Taxonomy_Functions::wp_set_object_terms( $id, array_map( 'trim', preg_split( '/,+/', $attachment_data[ $taxonomy ] ) ), $taxonomy, false );
+				\wp_set_object_terms( $id, array_map( 'trim', preg_split( '/,+/', $attachment_data[ $taxonomy ] ) ), $taxonomy, false );
 			}
 		}
 
@@ -4165,7 +4165,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		check_ajax_referer( 'add-tag', '_wpnonce_add-tag' );
 
 		$taxonomy        = ! empty( $wp_request_post['taxonomy'] ) ? $wp_request_post['taxonomy'] : 'post_tag';
-		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+		$taxonomy_object = \get_taxonomy( $taxonomy );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $taxonomy_object->cap->edit_terms ) ) {
 			\wp_die( -1 );
@@ -4173,7 +4173,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		$response = new WP_Ajax_Response();
 
-		$tag = WP_Taxonomy_Functions::wp_insert_term( $wp_request_post['tag-name'], $taxonomy, $wp_request_post );
+		$tag = \wp_insert_term( $wp_request_post['tag-name'], $taxonomy, $wp_request_post );
 
 		if ( $tag && ! WP_Load_Functions::is_wp_error( $tag ) ) {
 			$tag = WP_Taxonomy_Functions::get_term( $tag['term_id'], $taxonomy );
@@ -4525,7 +4525,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		} elseif ( isset( $wp_request_post['item-type'] ) && 'taxonomy' === $wp_request_post['item-type'] ) {
 			$type     = 'taxonomy';
 			$callback = 'wp_nav_menu_item_taxonomy_meta_box';
-			$items    = (array) WP_Taxonomy_Functions::get_taxonomies( array( 'show_ui' => true ), 'object' );
+			$items    = (array) \get_taxonomies( array( 'show_ui' => true ), 'object' );
 		}
 
 		if ( ! empty( $wp_request_post['item-object'] ) && isset( $items[ $wp_request_post['item-object'] ] ) ) {

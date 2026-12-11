@@ -101,7 +101,7 @@ class WP_Post_Formats_Functions {
 		if ( ! $term || WP_Load_Functions::is_wp_error( $term ) ) {
 			return false;
 		}
-		return WP_Taxonomy_Functions::get_term_link( $term );
+		return \get_term_link( $term );
 	}
 
 	/** @see _post_format_request() */
@@ -113,7 +113,7 @@ class WP_Post_Formats_Functions {
 		if ( isset( $slugs[ $qvs['post_format'] ] ) ) {
 			$qvs['post_format'] = 'post-format-' . $slugs[ $qvs['post_format'] ];
 		}
-		$tax = WP_Taxonomy_Functions::get_taxonomy( 'post_format' );
+		$tax = \get_taxonomy( 'post_format' );
 		if ( ! WP_Load_Functions::is_admin() ) {
 			$qvs['post_type'] = $tax->object_type;
 		}

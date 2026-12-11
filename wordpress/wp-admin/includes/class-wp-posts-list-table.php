@@ -464,7 +464,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 		if ( WP_Taxonomy_Functions::is_object_in_taxonomy( $post_type, 'category' ) ) {
 			$dropdown_options = array(
-				'show_option_all' => WP_Taxonomy_Functions::get_taxonomy( 'category' )->labels->all_items,
+				'show_option_all' => \get_taxonomy( 'category' )->labels->all_items,
 				'hide_empty'      => 0,
 				'hierarchical'    => 1,
 				'show_count'      => 0,
@@ -472,7 +472,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 				'selected'        => $cat,
 			);
 
-			echo '<label class="screen-reader-text" for="cat">' . WP_Taxonomy_Functions::get_taxonomy( 'category' )->labels->filter_by_item . '</label>';
+			echo '<label class="screen-reader-text" for="cat">' . \get_taxonomy( 'category' )->labels->filter_by_item . '</label>';
 
 			WP_Category_Template_Functions::wp_dropdown_categories( $dropdown_options );
 		}
@@ -658,7 +658,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$posts_columns['author'] = __( 'Author' );
 		}
 
-		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post_type, 'objects' );
+		$taxonomies = \get_object_taxonomies( $post_type, 'objects' );
 		$taxonomies = WP_Functions_Functions::wp_filter_object_list( $taxonomies, array( 'show_admin_column' => true ), 'and', 'name' );
 
 		/**
@@ -689,7 +689,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 				$column_key = 'taxonomy-' . $taxonomy;
 			}
 
-			$posts_columns[ $column_key ] = WP_Taxonomy_Functions::get_taxonomy( $taxonomy )->labels->name;
+			$posts_columns[ $column_key ] = \get_taxonomy( $taxonomy )->labels->name;
 		}
 
 		$post_status = ! empty( $_REQUEST['post_status'] ) ? $_REQUEST['post_status'] : 'all';
@@ -1409,7 +1409,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		}
 
 		if ( $taxonomy ) {
-			$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+			$taxonomy_object = \get_taxonomy( $taxonomy );
 			$terms           = WP_Category_Template_Functions::get_the_terms( $post->ID, $taxonomy );
 
 			if ( is_array( $terms ) ) {
@@ -1715,12 +1715,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$post             = WP_Admin_Post_Functions::get_default_post_to_edit( $screen->post_type );
 		$post_type_object = \get_post_type_object( $screen->post_type );
 
-		$taxonomy_names          = WP_Taxonomy_Functions::get_object_taxonomies( $screen->post_type );
+		$taxonomy_names          = \get_object_taxonomies( $screen->post_type );
 		$hierarchical_taxonomies = array();
 		$flat_taxonomies         = array();
 
 		foreach ( $taxonomy_names as $taxonomy_name ) {
-			$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy_name );
+			$taxonomy = \get_taxonomy( $taxonomy_name );
 
 			$show_in_quick_edit = $taxonomy->show_in_quick_edit;
 

@@ -3011,7 +3011,7 @@ class WP_Post_Functions {
 		$post_before = WP_Post_Functions::get_post( $wp_dependency_post, $post->ID );
 
 		// Ensure at least one term is applied for taxonomies with a default term.
-		foreach ( WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type, 'object' ) as $taxonomy => $tax_object ) {
+		foreach ( \get_object_taxonomies( $post->post_type, 'object' ) as $taxonomy => $tax_object ) {
 			// Skip taxonomy if no default term is set.
 			if (
 				'category' !== $taxonomy &&
@@ -3324,7 +3324,7 @@ class WP_Post_Functions {
 			$terms = array_unique( array_map( 'intval', $terms ) );
 		}
 
-		return WP_Taxonomy_Functions::wp_set_object_terms( $post_id, $terms, $taxonomy, $append );
+		return \wp_set_object_terms( $post_id, $terms, $taxonomy, $append );
 	}
 
 	/** @see wp_set_post_categories() */
@@ -3864,7 +3864,7 @@ class WP_Post_Functions {
 		do_action( 'delete_attachment', $post_id, $post );
 
 		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $post_id, array( 'category', 'post_tag' ) );
-		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $post_id, WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type ) );
+		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $post_id, \get_object_taxonomies( $post->post_type ) );
 
 		// Delete all for any posts.
 		\delete_metadata( 'post', 0, '_thumbnail_id', $post_id, true );
@@ -4669,7 +4669,7 @@ class WP_Post_Functions {
 		wp_cache_delete( 'post_parent:' . (string) $post->ID, 'posts' );
 		wp_cache_delete( $post->ID, 'post_meta' );
 
-		WP_Taxonomy_Functions::clean_object_term_cache( $post->ID, $post->post_type );
+		\clean_object_term_cache( $post->ID, $post->post_type );
 
 		wp_cache_delete( 'wp_get_archives', 'general' );
 
@@ -4745,7 +4745,7 @@ class WP_Post_Functions {
 		wp_cache_delete( $id, 'post_meta' );
 
 		if ( $clean_terms ) {
-			WP_Taxonomy_Functions::clean_object_term_cache( $id, 'attachment' );
+			\clean_object_term_cache( $id, 'attachment' );
 		}
 
 		/**
@@ -4928,7 +4928,7 @@ class WP_Post_Functions {
 			}
 
 			if ( ! isset( $post_type_taxonomies[ $post->post_type ] ) ) {
-				$post_type_taxonomies[ $post->post_type ] = WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type );
+				$post_type_taxonomies[ $post->post_type ] = \get_object_taxonomies( $post->post_type );
 			}
 
 			foreach ( $post_type_taxonomies[ $post->post_type ] as $taxonomy ) {
@@ -4967,7 +4967,7 @@ class WP_Post_Functions {
 		}
 
 		// Update counts for the post's terms.
-		foreach ( (array) WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type, 'objects' ) as $taxonomy ) {
+		foreach ( (array) \get_object_taxonomies( $post->post_type, 'objects' ) as $taxonomy ) {
 			/** This filter is documented in wp-includes/taxonomy.php */
 			$counted_statuses = apply_filters( 'update_post_term_count_statuses', array( 'publish' ), $taxonomy );
 
@@ -5407,7 +5407,7 @@ class WP_Post_Functions {
 		WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_status' );
 		WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_time' );
 
-		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $post_id, WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type ) );
+		WP_Taxonomy_Functions::wp_delete_object_term_relationships( $post_id, \get_object_taxonomies( $post->post_type ) );
 
 		$parent_data  = array( 'post_parent' => $post->post_parent );
 		$parent_where = array( 'post_parent' => $post_id );
@@ -6054,7 +6054,7 @@ class WP_Post_Functions {
 
 		// Add default term for all associated custom taxonomies.
 		if ( 'auto-draft' !== $post_status ) {
-			foreach ( WP_Taxonomy_Functions::get_object_taxonomies( $post_type, 'object' ) as $taxonomy => $tax_object ) {
+			foreach ( \get_object_taxonomies( $post_type, 'object' ) as $taxonomy => $tax_object ) {
 
 				if ( ! empty( $tax_object->default_term ) ) {
 
@@ -6082,7 +6082,7 @@ class WP_Post_Functions {
 		// New-style support for all custom taxonomies.
 		if ( ! empty( $postarr['tax_input'] ) ) {
 			foreach ( $postarr['tax_input'] as $taxonomy => $tags ) {
-				$taxonomy_obj = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+				$taxonomy_obj = \get_taxonomy( $taxonomy );
 
 				if ( ! $taxonomy_obj ) {
 					/* translators: %s: Taxonomy name. */

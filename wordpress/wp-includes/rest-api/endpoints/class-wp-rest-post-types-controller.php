@@ -189,7 +189,7 @@ class WP_REST_Post_Types_Controller extends WP_REST_Controller {
 			return apply_filters( 'rest_prepare_post_type', new WP_REST_Response( array() ), $post_type, $request );
 		}
 
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $post_type->name, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $post_type->name, 'objects' ), array( 'show_in_rest' => true ) );
 		$taxonomies = WP_Functions_Functions::wp_list_pluck( $taxonomies, 'name' );
 		$base       = ! empty( $post_type->rest_base ) ? $post_type->rest_base : $post_type->name;
 		$namespace  = ! empty( $post_type->rest_namespace ) ? $post_type->rest_namespace : 'wp/v2';

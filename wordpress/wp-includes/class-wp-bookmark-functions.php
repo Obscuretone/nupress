@@ -366,7 +366,7 @@ class WP_Bookmark_Functions {
 	public static function clean_bookmark_cache( $bookmark_id ) {
 		wp_cache_delete( $bookmark_id, 'bookmark' );
 		wp_cache_delete( 'get_bookmarks', 'bookmark' );
-		WP_Taxonomy_Functions::clean_object_term_cache( $bookmark_id, 'link' );
+		\clean_object_term_cache( $bookmark_id, 'link' );
 	}
 
 	/** Registers the public functions declared by bookmark.php. */

@@ -12,7 +12,7 @@ class WP_Category_Template_Functions {
 			$category = (int) $category;
 		}
 
-		$category = WP_Taxonomy_Functions::get_term_link( $category );
+		$category = \get_term_link( $category );
 
 		if ( WP_Load_Functions::is_wp_error( $category ) ) {
 			return '';
@@ -209,7 +209,7 @@ class WP_Category_Template_Functions {
 			$parsed_args['class'] = ( 'category' === $parsed_args['taxonomy'] ) ? 'categories' : $parsed_args['taxonomy'];
 		}
 
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $parsed_args['taxonomy'] ) ) {
+		if ( ! \taxonomy_exists( $parsed_args['taxonomy'] ) ) {
 			return false;
 		}
 
@@ -240,7 +240,7 @@ class WP_Category_Template_Functions {
 				$posts_page = '';
 
 				// For taxonomies that belong only to custom post types, point to a valid archive.
-				$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $parsed_args['taxonomy'] );
+				$taxonomy_object = \get_taxonomy( $parsed_args['taxonomy'] );
 				if ( ! in_array( 'post', $taxonomy_object->object_type, true ) && ! in_array( 'page', $taxonomy_object->object_type, true ) ) {
 					foreach ( $taxonomy_object->object_type as $object_type ) {
 						$_object_type = \get_post_type_object( $object_type );
@@ -349,7 +349,7 @@ class WP_Category_Template_Functions {
 			if ( 'edit' === $args['link'] ) {
 				$link = WP_Link_Template_Functions::get_edit_term_link( $tag, $tag->taxonomy, $args['post_type'] );
 			} else {
-				$link = WP_Taxonomy_Functions::get_term_link( $tag, $tag->taxonomy );
+				$link = \get_term_link( $tag, $tag->taxonomy );
 			}
 
 			if ( WP_Load_Functions::is_wp_error( $link ) ) {
@@ -736,7 +736,7 @@ class WP_Category_Template_Functions {
 		$links = array();
 
 		foreach ( $terms as $term ) {
-			$link = WP_Taxonomy_Functions::get_term_link( $term, $taxonomy );
+			$link = \get_term_link( $term, $taxonomy );
 			if ( WP_Load_Functions::is_wp_error( $link ) ) {
 				return $link;
 			}
@@ -803,7 +803,7 @@ class WP_Category_Template_Functions {
 			$name   = ( 'slug' === $args['format'] ) ? $parent->slug : $parent->name;
 
 			if ( $args['link'] ) {
-				$list .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Taxonomy_Functions::get_term_link( $parent->term_id, $taxonomy ) ) . '">' . $name . '</a>' . $args['separator'];
+				$list .= '<a href="' . WP_Formatting_Functions::esc_url( \get_term_link( $parent->term_id, $taxonomy ) ) . '">' . $name . '</a>' . $args['separator'];
 			} else {
 				$list .= $name . $args['separator'];
 			}

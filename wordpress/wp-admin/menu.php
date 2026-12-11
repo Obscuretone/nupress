@@ -193,7 +193,7 @@ foreach ( array_merge( $builtin, $post_types ) as $post_type ) {
 
 	$submenu_index = 15;
 
-	foreach ( WP_Taxonomy_Functions::get_taxonomies( array(), 'objects' ) as $taxonomy ) {
+	foreach ( \get_taxonomies( array(), 'objects' ) as $taxonomy ) {
 		if ( ! $taxonomy->show_ui || ! $taxonomy->show_in_menu || ! in_array( $post_type, (array) $taxonomy->object_type, true ) ) {
 			continue;
 		}

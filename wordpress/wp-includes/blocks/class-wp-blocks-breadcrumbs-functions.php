@@ -100,7 +100,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 			$show_terms = false;
 			if ( ! WP_Post_Functions::is_post_type_hierarchical( $post_type ) && ! $post_parent ) {
 				$show_terms = true;
-			} elseif ( empty( WP_Taxonomy_Functions::get_object_taxonomies( $post_type, 'objects' ) ) ) {
+			} elseif ( empty( \get_object_taxonomies( $post_type, 'objects' ) ) ) {
 				$show_terms = false;
 			} else {
 				$show_terms = $attributes['prefersTaxonomy'];
@@ -280,7 +280,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 				if ( $ancestor_term && ! WP_Load_Functions::is_wp_error( $ancestor_term ) ) {
 					$breadcrumb_items[] = array(
 						'label' => $ancestor_term->name,
-						'url'   => WP_Taxonomy_Functions::get_term_link( $ancestor_term ),
+						'url'   => \get_term_link( $ancestor_term ),
 					);
 				}
 			}
@@ -422,7 +422,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 
 		// Get public taxonomies for this post type.
 		$taxonomies = WP_Functions_Functions::wp_filter_object_list(
-			WP_Taxonomy_Functions::get_object_taxonomies( $post_type, 'objects' ),
+			\get_object_taxonomies( $post_type, 'objects' ),
 			array(
 				'publicly_queryable' => true,
 				'show_in_rest'       => true,
@@ -509,7 +509,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 			);
 			$breadcrumb_items[] = array(
 				'label' => $term->name,
-				'url'   => WP_Taxonomy_Functions::get_term_link( $term ),
+				'url'   => \get_term_link( $term ),
 			);
 		}
 		return $breadcrumb_items;

@@ -2976,7 +2976,7 @@ class WP_Media_Functions {
 		$taxonomies = array();
 
 		foreach ( $objects as $object ) {
-			$taxes = WP_Taxonomy_Functions::get_object_taxonomies( $object, $output );
+			$taxes = \get_object_taxonomies( $object, $output );
 
 			if ( $taxes ) {
 				$taxonomies = array_merge( $taxonomies, $taxes );
@@ -2996,7 +2996,7 @@ class WP_Media_Functions {
 	public static function get_taxonomies_for_attachments( $output = 'names' ) {
 		$taxonomies = array();
 
-		foreach ( WP_Taxonomy_Functions::get_taxonomies( array(), 'objects' ) as $taxonomy ) {
+		foreach ( \get_taxonomies( array(), 'objects' ) as $taxonomy ) {
 			foreach ( $taxonomy->object_type as $object_type ) {
 				if ( 'attachment' === $object_type || str_starts_with( $object_type, 'attachment:' ) ) {
 					if ( 'names' === $output ) {

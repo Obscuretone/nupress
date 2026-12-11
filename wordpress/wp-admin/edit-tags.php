@@ -13,13 +13,13 @@ if ( ! $taxnow ) {
 	\wp_die( __( 'Invalid taxonomy.' ) );
 }
 
-$tax = WP_Taxonomy_Functions::get_taxonomy( $taxnow );
+$tax = \get_taxonomy( $taxnow );
 
 if ( ! $tax ) {
 	\wp_die( __( 'Invalid taxonomy.' ) );
 }
 
-if ( ! in_array( $tax->name, WP_Taxonomy_Functions::get_taxonomies( array( 'show_ui' => true ) ), true ) ) {
+if ( ! in_array( $tax->name, \get_taxonomies( array( 'show_ui' => true ) ), true ) ) {
 	\wp_die( __( 'Sorry, you are not allowed to edit terms in this taxonomy.' ) );
 }
 
@@ -88,7 +88,7 @@ switch ( $wp_list_table->current_action() ) {
 			);
 		}
 
-		$ret = WP_Taxonomy_Functions::wp_insert_term( $_POST['tag-name'], $taxonomy, $_POST );
+		$ret = \wp_insert_term( $_POST['tag-name'], $taxonomy, $_POST );
 		if ( $ret && ! WP_Load_Functions::is_wp_error( $ret ) ) {
 			$location = \add_query_arg( 'message', 1, $referer );
 		} else {
@@ -119,7 +119,7 @@ switch ( $wp_list_table->current_action() ) {
 			);
 		}
 
-		WP_Taxonomy_Functions::wp_delete_term( $tag_ID, $taxonomy );
+		\wp_delete_term( $tag_ID, $taxonomy );
 
 		$location = \add_query_arg( 'message', 2, $referer );
 
@@ -141,7 +141,7 @@ switch ( $wp_list_table->current_action() ) {
 
 		$tags = (array) $_REQUEST['delete_tags'];
 		foreach ( $tags as $tag_ID ) {
-			WP_Taxonomy_Functions::wp_delete_term( $tag_ID, $taxonomy );
+			\wp_delete_term( $tag_ID, $taxonomy );
 		}
 
 		$location = \add_query_arg( 'message', 6, $referer );
@@ -180,7 +180,7 @@ switch ( $wp_list_table->current_action() ) {
 			\wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
 		}
 
-		$ret = WP_Taxonomy_Functions::wp_update_term( $tag_ID, $taxonomy, $_POST );
+		$ret = \wp_update_term( $tag_ID, $taxonomy, $_POST );
 
 		if ( $ret && ! WP_Load_Functions::is_wp_error( $ret ) ) {
 			$location = \add_query_arg( 'message', 3, $referer );

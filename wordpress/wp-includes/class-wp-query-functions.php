@@ -624,7 +624,7 @@ class WP_Query_Functions {
 			$post_types = array();
 
 			foreach ( \get_post_types( array( 'exclude_from_search' => false ) ) as $post_type ) {
-				$object_taxonomies = 'attachment' === $post_type ? WP_Media_Functions::get_taxonomies_for_attachments() : WP_Taxonomy_Functions::get_object_taxonomies( $post_type );
+				$object_taxonomies = 'attachment' === $post_type ? WP_Media_Functions::get_taxonomies_for_attachments() : \get_object_taxonomies( $post_type );
 				if ( array_intersect( $taxonomies, $object_taxonomies ) ) {
 					$post_types[] = $post_type;
 				}

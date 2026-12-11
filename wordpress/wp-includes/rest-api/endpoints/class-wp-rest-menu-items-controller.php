@@ -409,7 +409,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			}
 		}
 
-		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( 'nav_menu' );
+		$taxonomy = \get_taxonomy( 'nav_menu' );
 		$base     = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
 		// If menus submitted, cast to int.
 		if ( ! empty( $request[ $base ] ) ) {
@@ -600,7 +600,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			$data['meta'] = $this->meta->get_value( $menu_item->ID, $request );
 		}
 
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
@@ -924,7 +924,7 @@ class WP_REST_Menu_Items_Controller extends WP_REST_Posts_Controller {
 			'readonly'    => true,
 		);
 
-		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( \get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$base                          = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;

@@ -130,7 +130,7 @@ class WP_REST_Entity_Actions_Controller extends WP_REST_Controller {
 				return null;
 
 			case 'taxonomy':
-				$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $name );
+				$taxonomy = \get_taxonomy( $name );
 				if ( $taxonomy && $taxonomy->show_in_rest ) {
 					return $taxonomy->cap->manage_terms;
 				}

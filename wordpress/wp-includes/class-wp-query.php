@@ -1213,7 +1213,7 @@ class WP_Query {
 			);
 		}
 
-		foreach ( WP_Taxonomy_Functions::get_taxonomies( array(), 'objects' ) as $taxonomy => $t ) {
+		foreach ( \get_taxonomies( array(), 'objects' ) as $taxonomy => $t ) {
 			if ( 'post_tag' === $taxonomy ) {
 				continue; // Handled further down in the $query_vars['tag'] block.
 			}
@@ -2327,7 +2327,7 @@ class WP_Query {
 				$post_type  = array();
 				$taxonomies = array_keys( $this->tax_query->queried_terms );
 				foreach ( \get_post_types( array( 'exclude_from_search' => false ) ) as $pt ) {
-					$object_taxonomies = 'attachment' === $pt ? WP_Media_Functions::get_taxonomies_for_attachments() : WP_Taxonomy_Functions::get_object_taxonomies( $pt );
+					$object_taxonomies = 'attachment' === $pt ? WP_Media_Functions::get_taxonomies_for_attachments() : \get_object_taxonomies( $pt );
 					if ( array_intersect( $taxonomies, $object_taxonomies ) ) {
 						$post_type[] = $pt;
 					}

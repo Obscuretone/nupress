@@ -792,7 +792,7 @@ final class WP_Post_Type {
 	 */
 	public function register_taxonomies() {
 		foreach ( $this->taxonomies as $taxonomy ) {
-			WP_Taxonomy_Functions::register_taxonomy_for_object_type( $taxonomy, $this->name );
+			\register_taxonomy_for_object_type( $taxonomy, $this->name );
 		}
 	}
 
@@ -856,8 +856,8 @@ final class WP_Post_Type {
 	 * @since 4.6.0
 	 */
 	public function unregister_taxonomies() {
-		foreach ( WP_Taxonomy_Functions::get_object_taxonomies( $this->name ) as $taxonomy ) {
-			WP_Taxonomy_Functions::unregister_taxonomy_for_object_type( $taxonomy, $this->name );
+		foreach ( \get_object_taxonomies( $this->name ) as $taxonomy ) {
+			\unregister_taxonomy_for_object_type( $taxonomy, $this->name );
 		}
 	}
 

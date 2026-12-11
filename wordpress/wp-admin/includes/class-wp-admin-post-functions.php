@@ -208,7 +208,7 @@ class WP_Admin_Post_Functions {
 		}
 
 		if ( isset( $post_data['post_category'] ) ) {
-			$category_object = WP_Taxonomy_Functions::get_taxonomy( 'category' );
+			$category_object = \get_taxonomy( 'category' );
 			if ( ! WP_Capabilities_Functions::current_user_can( $category_object->cap->assign_terms ) ) {
 				unset( $post_data['post_category'] );
 			}
@@ -414,7 +414,7 @@ class WP_Admin_Post_Functions {
 		// Convert taxonomy input to term IDs, to avoid ambiguity.
 		if ( isset( $post_data['tax_input'] ) ) {
 			foreach ( (array) $post_data['tax_input'] as $taxonomy => $terms ) {
-				$tax_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
+				$tax_object = \get_taxonomy( $taxonomy );
 
 				if ( $tax_object && isset( $tax_object->meta_box_sanitize_cb ) ) {
 					$translated['tax_input'][ $taxonomy ] = call_user_func_array( $tax_object->meta_box_sanitize_cb, array( $taxonomy, $terms ) );
@@ -587,10 +587,10 @@ class WP_Admin_Post_Functions {
 			}
 
 			$post      = \get_post( $post_id );
-			$tax_names = WP_Taxonomy_Functions::get_object_taxonomies( $post );
+			$tax_names = \get_object_taxonomies( $post );
 
 			foreach ( $tax_names as $tax_name ) {
-				$taxonomy_obj = WP_Taxonomy_Functions::get_taxonomy( $tax_name );
+				$taxonomy_obj = \get_taxonomy( $tax_name );
 
 				if ( ! $taxonomy_obj->show_in_quick_edit ) {
 					continue;

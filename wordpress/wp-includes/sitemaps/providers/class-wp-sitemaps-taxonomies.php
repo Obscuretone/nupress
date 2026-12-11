@@ -36,7 +36,7 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 	 * @return array<string, WP_Taxonomy> Array of registered taxonomy objects keyed by their name.
 	 */
 	public function get_object_subtypes() {
-		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'public' => true ), 'objects' );
+		$taxonomies = \get_taxonomies( array( 'public' => true ), 'objects' );
 
 		$taxonomies = array_filter( $taxonomies, 'is_taxonomy_viewable' );
 
@@ -108,7 +108,7 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 
 		if ( ! empty( $taxonomy_terms->terms ) ) {
 			foreach ( $taxonomy_terms->terms as $term ) {
-				$term_link = WP_Taxonomy_Functions::get_term_link( $term, $taxonomy );
+				$term_link = \get_term_link( $term, $taxonomy );
 
 				if ( WP_Load_Functions::is_wp_error( $term_link ) ) {
 					continue;

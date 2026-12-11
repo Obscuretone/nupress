@@ -805,13 +805,13 @@ class WP_Admin_Bar_Functions {
 					)
 				);
 			} elseif ( 'term' === $current_screen->base && isset( $tag ) && is_object( $tag ) && ! WP_Load_Functions::is_wp_error( $tag ) ) {
-				$tax = WP_Taxonomy_Functions::get_taxonomy( $tag->taxonomy );
+				$tax = \get_taxonomy( $tag->taxonomy );
 				if ( WP_Taxonomy_Functions::is_term_publicly_viewable( $tag ) ) {
 					$wp_admin_bar->add_node(
 						array(
 							'id'    => 'view',
 							'title' => $tax->labels->view_item,
-							'href'  => WP_Taxonomy_Functions::get_term_link( $tag ),
+							'href'  => \get_term_link( $tag ),
 						)
 					);
 				}
@@ -852,7 +852,7 @@ class WP_Admin_Bar_Functions {
 					);
 				}
 			} elseif ( ! empty( $current_object->taxonomy ) ) {
-				$tax            = WP_Taxonomy_Functions::get_taxonomy( $current_object->taxonomy );
+				$tax            = \get_taxonomy( $current_object->taxonomy );
 				$edit_term_link = WP_Link_Template_Functions::get_edit_term_link( $current_object->term_id, $current_object->taxonomy );
 				if ( $tax && $edit_term_link && WP_Capabilities_Functions::current_user_can( 'edit_term', $current_object->term_id ) ) {
 					$wp_admin_bar->add_node(

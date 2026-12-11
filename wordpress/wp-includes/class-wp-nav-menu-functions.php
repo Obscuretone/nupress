@@ -153,14 +153,14 @@ class WP_Nav_Menu_Functions {
 			return false;
 		}
 
-		$menu_objects = WP_Taxonomy_Functions::get_objects_in_term( $menu->term_id, 'nav_menu' );
+		$menu_objects = \get_objects_in_term( $menu->term_id, 'nav_menu' );
 		if ( ! empty( $menu_objects ) ) {
 			foreach ( $menu_objects as $item ) {
 				\wp_delete_post( $item );
 			}
 		}
 
-		$result = WP_Taxonomy_Functions::wp_delete_term( $menu->term_id, 'nav_menu' );
+		$result = \wp_delete_term( $menu->term_id, 'nav_menu' );
 
 		// Remove this menu from any locations.
 		$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
@@ -233,7 +233,7 @@ class WP_Nav_Menu_Functions {
 				);
 			}
 
-			$_menu = WP_Taxonomy_Functions::wp_insert_term( $menu_data['menu-name'], 'nav_menu', $args );
+			$_menu = \wp_insert_term( $menu_data['menu-name'], 'nav_menu', $args );
 
 			if ( WP_Load_Functions::is_wp_error( $_menu ) ) {
 				return $_menu;
@@ -258,7 +258,7 @@ class WP_Nav_Menu_Functions {
 
 		$menu_id = (int) $_menu->term_id;
 
-		$update_response = WP_Taxonomy_Functions::wp_update_term( $menu_id, 'nav_menu', $args );
+		$update_response = \wp_update_term( $menu_id, 'nav_menu', $args );
 
 		if ( WP_Load_Functions::is_wp_error( $update_response ) ) {
 			return $update_response;
@@ -427,7 +427,7 @@ class WP_Nav_Menu_Functions {
 		 * Only set the menu term if it isn't set to avoid unnecessary wp_get_object_terms().
 		 */
 		if ( $menu_id && ( ! $update || ! WP_Taxonomy_Functions::is_object_in_term( $menu_item_db_id, 'nav_menu', (int) $menu->term_id ) ) ) {
-			$update_terms = WP_Taxonomy_Functions::wp_set_object_terms( $menu_item_db_id, array( $menu->term_id ), 'nav_menu' );
+			$update_terms = \wp_set_object_terms( $menu_item_db_id, array( $menu->term_id ), 'nav_menu' );
 			if ( WP_Load_Functions::is_wp_error( $update_terms ) ) {
 				return $update_terms;
 			}
@@ -525,7 +525,7 @@ class WP_Nav_Menu_Functions {
 			return false;
 		}
 
-		if ( ! WP_Taxonomy_Functions::taxonomy_exists( 'nav_menu' ) ) {
+		if ( ! \taxonomy_exists( 'nav_menu' ) ) {
 			return false;
 		}
 
@@ -607,7 +607,7 @@ class WP_Nav_Menu_Functions {
 		}
 
 		if ( ! empty( $term_ids ) ) {
-			WP_Taxonomy_Functions::_prime_term_caches( $term_ids );
+			\_prime_term_caches( $term_ids );
 		}
 	}
 
@@ -697,7 +697,7 @@ class WP_Nav_Menu_Functions {
 					$menu_item->url        = WP_Link_Template_Functions::get_post_type_archive_link( $menu_item->object );
 
 				} elseif ( 'taxonomy' === $menu_item->type ) {
-					$object = WP_Taxonomy_Functions::get_taxonomy( $menu_item->object );
+					$object = \get_taxonomy( $menu_item->object );
 					if ( $object ) {
 						$menu_item->type_label = $object->labels->singular_name;
 					} else {
@@ -708,7 +708,7 @@ class WP_Nav_Menu_Functions {
 					$original_object = WP_Taxonomy_Functions::get_term( (int) $menu_item->object_id, $menu_item->object );
 
 					if ( $original_object && ! WP_Load_Functions::is_wp_error( $original_object ) ) {
-						$menu_item->url = WP_Taxonomy_Functions::get_term_link( (int) $menu_item->object_id, $menu_item->object );
+						$menu_item->url = \get_term_link( (int) $menu_item->object_id, $menu_item->object );
 						$original_title = $original_object->name;
 					} else {
 						$menu_item->url      = '';
@@ -788,12 +788,12 @@ class WP_Nav_Menu_Functions {
 			$menu_item->post_parent      = (int) $menu_item->parent;
 			$menu_item->type             = 'taxonomy';
 
-			$object                = WP_Taxonomy_Functions::get_taxonomy( $menu_item->taxonomy );
+			$object                = \get_taxonomy( $menu_item->taxonomy );
 			$menu_item->object     = $object->name;
 			$menu_item->type_label = $object->labels->singular_name;
 
 			$menu_item->title       = $menu_item->name;
-			$menu_item->url         = WP_Taxonomy_Functions::get_term_link( $menu_item, $menu_item->taxonomy );
+			$menu_item->url         = \get_term_link( $menu_item, $menu_item->taxonomy );
 			$menu_item->target      = '';
 			$menu_item->attr_title  = '';
 			$menu_item->description = WP_Taxonomy_Functions::get_term_field( 'description', $menu_item->term_id, $menu_item->taxonomy );

@@ -337,7 +337,7 @@ class WP_Nav_Menu_Template_Functions {
 		$home_page_id                = (int) WP_Option_Functions::get_option( 'page_for_posts' );
 
 		if ( $wp_query->is_singular && ! empty( $queried_object->post_type ) && ! WP_Post_Functions::is_post_type_hierarchical( $queried_object->post_type ) ) {
-			foreach ( (array) WP_Taxonomy_Functions::get_object_taxonomies( $queried_object->post_type ) as $taxonomy ) {
+			foreach ( (array) \get_object_taxonomies( $queried_object->post_type ) as $taxonomy ) {
 				if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
 					$term_hierarchy = WP_Taxonomy_Functions::_get_term_hierarchy( $taxonomy );
 					$terms          = WP_Taxonomy_Functions::wp_get_object_terms( $queried_object_id, $taxonomy, array( 'fields' => 'ids' ) );

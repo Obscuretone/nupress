@@ -44,7 +44,7 @@ class WP_Admin_Nav_Menu_Functions {
 						echo "\n";
 					}
 				}
-			} elseif ( WP_Taxonomy_Functions::taxonomy_exists( $object_type ) ) {
+			} elseif ( \taxonomy_exists( $object_type ) ) {
 				if ( isset( $request['ID'] ) ) {
 					$object_id = (int) $request['ID'];
 
@@ -266,7 +266,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 	/** @see wp_nav_menu_taxonomy_meta_boxes() */
 	public static function wp_nav_menu_taxonomy_meta_boxes() {
-		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'show_in_nav_menus' => true ), 'object' );
+		$taxonomies = \get_taxonomies( array( 'show_in_nav_menus' => true ), 'object' );
 
 		if ( ! $taxonomies ) {
 			return;
@@ -1148,7 +1148,7 @@ class WP_Admin_Nav_Menu_Functions {
 	/** @see wp_nav_menu_item_taxonomy_meta_box() */
 	public static function wp_nav_menu_item_taxonomy_meta_box( &$nav_menu_selected_id, &$request_parameters, &$one_theme_location_no_menus, $data_object, $box ) {
 		$taxonomy_name = $box['args']->name;
-		$taxonomy      = WP_Taxonomy_Functions::get_taxonomy( $taxonomy_name );
+		$taxonomy      = \get_taxonomy( $taxonomy_name );
 		$tab_name      = $taxonomy_name . '-tab';
 
 		// Paginate browsing for large numbers of objects.

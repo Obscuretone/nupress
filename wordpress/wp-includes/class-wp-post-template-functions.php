@@ -360,7 +360,7 @@ class WP_Post_Template_Functions {
 		$classes[] = 'hentry';
 
 		// All public taxonomies.
-		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'public' => true ) );
+		$taxonomies = \get_taxonomies( array( 'public' => true ) );
 
 		/**
 		 * Filters the taxonomies to generate classes for each individual term.

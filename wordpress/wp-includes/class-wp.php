@@ -353,7 +353,7 @@ class WP {
 		}
 
 		// Convert urldecoded spaces back into '+'.
-		foreach ( WP_Taxonomy_Functions::get_taxonomies( array(), 'objects' ) as $taxonomy => $t ) {
+		foreach ( \get_taxonomies( array(), 'objects' ) as $taxonomy => $t ) {
 			if ( $t->query_var && isset( $this->query_vars[ $t->query_var ] ) ) {
 				$this->query_vars[ $t->query_var ] = str_replace( ' ', '+', $this->query_vars[ $t->query_var ] );
 			}
@@ -361,7 +361,7 @@ class WP {
 
 		// Don't allow non-publicly queryable taxonomies to be queried from the front end.
 		if ( ! WP_Load_Functions::is_admin() ) {
-			foreach ( WP_Taxonomy_Functions::get_taxonomies( array( 'publicly_queryable' => false ), 'objects' ) as $taxonomy => $t ) {
+			foreach ( \get_taxonomies( array( 'publicly_queryable' => false ), 'objects' ) as $taxonomy => $t ) {
 				/*
 				 * Disallow when set to the 'taxonomy' query var.
 				 * Non-publicly queryable taxonomies cannot register custom query vars. See register_taxonomy().

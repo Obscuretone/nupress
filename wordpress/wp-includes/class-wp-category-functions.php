@@ -148,7 +148,7 @@ class WP_Category_Functions {
 
 	/** @see clean_category_cache() */
 	public static function clean_category_cache( $id ) {
-		WP_Taxonomy_Functions::clean_term_cache( $id, 'category' );
+		\clean_term_cache( $id, 'category' );
 	}
 
 	/** @see get_categories() */
