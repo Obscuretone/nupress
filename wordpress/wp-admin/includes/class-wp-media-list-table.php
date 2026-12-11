@@ -673,7 +673,7 @@ class WP_Media_List_Table extends WP_List_Table {
 		if ( isset( $this->comment_pending_count[ $post->ID ] ) ) {
 			$pending_comments = $this->comment_pending_count[ $post->ID ];
 		} else {
-			$pending_comments = WP_Admin_Comment_Functions::get_pending_comments_num( $post->ID );
+			$pending_comments = \get_pending_comments_num( $post->ID );
 		}
 
 		$this->comments_bubble( $post->ID, $pending_comments );
@@ -757,7 +757,7 @@ class WP_Media_List_Table extends WP_List_Table {
 		$post_ids = WP_Functions_Functions::wp_list_pluck( $wp_query->posts, 'ID' );
 		reset( $wp_query->posts );
 
-		$this->comment_pending_count = WP_Admin_Comment_Functions::get_pending_comments_num( $post_ids );
+		$this->comment_pending_count = \get_pending_comments_num( $post_ids );
 
 		\add_filter( 'the_title', 'esc_html' );
 

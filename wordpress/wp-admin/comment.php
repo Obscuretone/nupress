@@ -360,7 +360,7 @@ switch ( $action ) {
 
 		check_admin_referer( 'update-comment_' . $comment_id );
 
-		$updated = WP_Admin_Comment_Functions::edit_comment();
+		$updated = \edit_comment();
 		if ( WP_Load_Functions::is_wp_error( $updated ) ) {
 			\wp_die( $updated->get_error_message() );
 		}

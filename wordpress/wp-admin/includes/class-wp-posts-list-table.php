@@ -822,7 +822,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		}
 
 		if ( \post_type_supports( $post_type, 'comments' ) ) {
-			$this->comment_pending_count = WP_Admin_Comment_Functions::get_pending_comments_num( $post_ids );
+			$this->comment_pending_count = \get_pending_comments_num( $post_ids );
 		}
 		WP_Post_Functions::update_post_author_caches( $posts );
 

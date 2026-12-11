@@ -181,7 +181,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 
 			$_comment_post_ids = array_unique( WP_Functions_Functions::wp_list_pluck( $_comments, 'comment_post_ID' ) );
 
-			$this->pending_count = WP_Admin_Comment_Functions::get_pending_comments_num( $_comment_post_ids );
+			$this->pending_count = \get_pending_comments_num( $_comment_post_ids );
 		}
 
 		$total_comments = WP_Comment_Functions::get_comments(
@@ -1116,7 +1116,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 		if ( isset( $this->pending_count[ $post->ID ] ) ) {
 			$pending_comments = $this->pending_count[ $post->ID ];
 		} else {
-			$_pending_count_temp              = WP_Admin_Comment_Functions::get_pending_comments_num( array( $post->ID ) );
+			$_pending_count_temp              = \get_pending_comments_num( array( $post->ID ) );
 			$pending_comments                 = $_pending_count_temp[ $post->ID ];
 			$this->pending_count[ $post->ID ] = $pending_comments;
 		}

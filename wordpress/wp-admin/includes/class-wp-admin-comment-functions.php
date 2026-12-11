@@ -7,9 +7,7 @@
 
 class WP_Admin_Comment_Functions {
 	/** @see comment_exists() */
-	public static function comment_exists( $comment_author, $comment_date, $timezone = 'blog' ) {
-		global $wpdb;
-
+	public static function comment_exists( &$wpdb, $comment_author, $comment_date, $timezone = 'blog' ) {
 		$date_field = 'comment_date';
 		if ( 'gmt' === $timezone ) {
 			$date_field = 'comment_date_gmt';
@@ -26,31 +24,31 @@ class WP_Admin_Comment_Functions {
 	}
 
 	/** @see edit_comment() */
-	public static function edit_comment() {
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', (int) $_POST['comment_ID'] ) ) {
+	public static function edit_comment( &$wp_request_post ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', (int) $wp_request_post['comment_ID'] ) ) {
 			\wp_die( __( 'Sorry, you are not allowed to edit comments on this post.' ) );
 		}
 
-		if ( isset( $_POST['newcomment_author'] ) ) {
-			$_POST['comment_author'] = $_POST['newcomment_author'];
+		if ( isset( $wp_request_post['newcomment_author'] ) ) {
+			$wp_request_post['comment_author'] = $wp_request_post['newcomment_author'];
 		}
-		if ( isset( $_POST['newcomment_author_email'] ) ) {
-			$_POST['comment_author_email'] = $_POST['newcomment_author_email'];
+		if ( isset( $wp_request_post['newcomment_author_email'] ) ) {
+			$wp_request_post['comment_author_email'] = $wp_request_post['newcomment_author_email'];
 		}
-		if ( isset( $_POST['newcomment_author_url'] ) ) {
-			$_POST['comment_author_url'] = $_POST['newcomment_author_url'];
+		if ( isset( $wp_request_post['newcomment_author_url'] ) ) {
+			$wp_request_post['comment_author_url'] = $wp_request_post['newcomment_author_url'];
 		}
-		if ( isset( $_POST['comment_status'] ) ) {
-			$_POST['comment_approved'] = $_POST['comment_status'];
+		if ( isset( $wp_request_post['comment_status'] ) ) {
+			$wp_request_post['comment_approved'] = $wp_request_post['comment_status'];
 		}
-		if ( isset( $_POST['content'] ) ) {
-			$_POST['comment_content'] = $_POST['content'];
+		if ( isset( $wp_request_post['content'] ) ) {
+			$wp_request_post['comment_content'] = $wp_request_post['content'];
 		}
-		if ( isset( $_POST['comment_ID'] ) ) {
-			$_POST['comment_ID'] = (int) $_POST['comment_ID'];
+		if ( isset( $wp_request_post['comment_ID'] ) ) {
+			$wp_request_post['comment_ID'] = (int) $wp_request_post['comment_ID'];
 		}
 
-		$comment_id = (int) $_POST['comment_ID'];
+		$comment_id = (int) $wp_request_post['comment_ID'];
 		$comment    = \get_comment( $comment_id );
 
 		// Reactions are only validated on creation. Removing one is a delete.
@@ -63,7 +61,7 @@ class WP_Admin_Comment_Functions {
 		 * would turn a private note into a public comment or vice versa, and would
 		 * break the rule that replies share their parent's type.
 		 */
-		if ( $comment && isset( $_POST['comment_type'] ) && $_POST['comment_type'] !== $comment->comment_type ) {
+		if ( $comment && isset( $wp_request_post['comment_type'] ) && $wp_request_post['comment_type'] !== $comment->comment_type ) {
 			return new WP_Error( 'comment_type_invalid', __( 'The comment type cannot be changed.' ) );
 		}
 
@@ -78,10 +76,10 @@ class WP_Admin_Comment_Functions {
 
 		$comment_post_id = $comment ? (int) $comment->comment_post_ID : 0;
 
-		if ( $comment && isset( $_POST['comment_post_ID'] ) ) {
-			$target_post_id = (int) $_POST['comment_post_ID'];
+		if ( $comment && isset( $wp_request_post['comment_post_ID'] ) ) {
+			$target_post_id = (int) $wp_request_post['comment_post_ID'];
 
-			$_POST['comment_post_ID'] = $target_post_id;
+			$wp_request_post['comment_post_ID'] = $target_post_id;
 
 			if ( $target_post_id !== $comment_post_id ) {
 				$target_post_check = WP_Admin_Comment_Functions::_wp_check_comment_target_post( $comment, $target_post_id );
@@ -94,10 +92,10 @@ class WP_Admin_Comment_Functions {
 			}
 		}
 
-		if ( isset( $_POST['comment_parent'] ) ) {
-			$comment_parent = (int) $_POST['comment_parent'];
+		if ( isset( $wp_request_post['comment_parent'] ) ) {
+			$comment_parent = (int) $wp_request_post['comment_parent'];
 
-			$_POST['comment_parent'] = $comment_parent;
+			$wp_request_post['comment_parent'] = $comment_parent;
 
 			if ( $comment && $comment_parent && $comment_parent !== (int) $comment->comment_parent ) {
 				if ( ! \get_option( 'thread_comments' ) ) {
@@ -110,7 +108,7 @@ class WP_Admin_Comment_Functions {
 
 				$parent              = \get_comment( $comment_parent );
 				$parent_status       = $parent ? WP_Comment_Functions::wp_get_comment_status( $parent ) : false;
-				$comment_status      = $_POST['comment_approved'] ?? $comment->comment_approved;
+				$comment_status      = $wp_request_post['comment_approved'] ?? $comment->comment_approved;
 				$comment_is_approved = in_array( $comment_status, array( 1, '1', 'approve' ), true );
 
 				// The parent must be a comment of the same type, on the post the comment will be on, and publicly visible if the comment is approved.
@@ -176,7 +174,7 @@ class WP_Admin_Comment_Functions {
 
 		// The checks above only run when the parent changes. A kept parent must be on the destination post too.
 		if ( $comment && $comment_post_id !== (int) $comment->comment_post_ID ) {
-			$kept_parent = (int) ( isset( $_POST['comment_parent'] ) && is_numeric( $_POST['comment_parent'] ) ? $_POST['comment_parent'] : $comment->comment_parent );
+			$kept_parent = (int) ( isset( $wp_request_post['comment_parent'] ) && is_numeric( $wp_request_post['comment_parent'] ) ? $wp_request_post['comment_parent'] : $comment->comment_parent );
 
 			if ( $kept_parent ) {
 				$parent = \get_comment( $kept_parent );
@@ -188,28 +186,28 @@ class WP_Admin_Comment_Functions {
 		}
 
 		foreach ( array( 'aa', 'mm', 'jj', 'hh', 'mn' ) as $timeunit ) {
-			if ( ! empty( $_POST[ 'hidden_' . $timeunit ] ) && $_POST[ 'hidden_' . $timeunit ] !== $_POST[ $timeunit ] ) {
-				$_POST['edit_date'] = '1';
+			if ( ! empty( $wp_request_post[ 'hidden_' . $timeunit ] ) && $wp_request_post[ 'hidden_' . $timeunit ] !== $wp_request_post[ $timeunit ] ) {
+				$wp_request_post['edit_date'] = '1';
 				break;
 			}
 		}
 
-		if ( ! empty( $_POST['edit_date'] ) ) {
-			$aa = $_POST['aa'];
-			$mm = $_POST['mm'];
-			$jj = $_POST['jj'];
-			$hh = $_POST['hh'];
-			$mn = $_POST['mn'];
-			$ss = $_POST['ss'];
+		if ( ! empty( $wp_request_post['edit_date'] ) ) {
+			$aa = $wp_request_post['aa'];
+			$mm = $wp_request_post['mm'];
+			$jj = $wp_request_post['jj'];
+			$hh = $wp_request_post['hh'];
+			$mn = $wp_request_post['mn'];
+			$ss = $wp_request_post['ss'];
 			$jj = ( $jj > 31 ) ? 31 : $jj;
 			$hh = ( $hh > 23 ) ? $hh - 24 : $hh;
 			$mn = ( $mn > 59 ) ? $mn - 60 : $mn;
 			$ss = ( $ss > 59 ) ? $ss - 60 : $ss;
 
-			$_POST['comment_date'] = "$aa-$mm-$jj $hh:$mn:$ss";
+			$wp_request_post['comment_date'] = "$aa-$mm-$jj $hh:$mn:$ss";
 		}
 
-		return \wp_update_comment( $_POST, true );
+		return \wp_update_comment( $wp_request_post, true );
 	}
 
 	/** @see get_comment_to_edit() */
@@ -241,9 +239,7 @@ class WP_Admin_Comment_Functions {
 	}
 
 	/** @see get_pending_comments_num() */
-	public static function get_pending_comments_num( $post_id ) {
-		global $wpdb;
-
+	public static function get_pending_comments_num( &$wpdb, $post_id ) {
 		$single = false;
 		if ( ! is_array( $post_id ) ) {
 			$post_id_array = (array) $post_id;
@@ -394,7 +390,9 @@ class WP_Admin_Comment_Functions {
 		 * @return string|null Comment post ID on success.
 		 */
 		function comment_exists( $comment_author, $comment_date, $timezone = 'blog' ) {
-			return WP_Admin_Comment_Functions::comment_exists( $comment_author, $comment_date, $timezone );
+			global $wpdb;
+
+			return WP_Admin_Comment_Functions::comment_exists( $wpdb, $comment_author, $comment_date, $timezone );
 		}
 
 		/**
@@ -410,7 +408,7 @@ class WP_Admin_Comment_Functions {
 		 *                      A WP_Error object on failure.
 		 */
 		function edit_comment() {
-			return WP_Admin_Comment_Functions::edit_comment();
+			return WP_Admin_Comment_Functions::edit_comment( $_POST );
 		}
 
 		/**
@@ -455,7 +453,9 @@ class WP_Admin_Comment_Functions {
 		 * @return int|int[] Either a single Posts pending comments as an int or an array of ints keyed on the Post IDs
 		 */
 		function get_pending_comments_num( $post_id ) {
-			return WP_Admin_Comment_Functions::get_pending_comments_num( $post_id );
+			global $wpdb;
+
+			return WP_Admin_Comment_Functions::get_pending_comments_num( $wpdb, $post_id );
 		}
 
 		/**

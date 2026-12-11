@@ -998,7 +998,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$wp_request_post['comment_status'] = $wp_request_post['status'];
 		}
 
-		$updated = WP_Admin_Comment_Functions::edit_comment();
+		$updated = \edit_comment();
 		if ( WP_Load_Functions::is_wp_error( $updated ) ) {
 			\wp_die( $updated->get_error_message() );
 		}
