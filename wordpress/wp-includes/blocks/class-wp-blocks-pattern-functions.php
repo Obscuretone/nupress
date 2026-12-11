@@ -17,7 +17,7 @@ class WP_Blocks_Pattern_Functions {
 	}
 
 	/** @see render_block_core_pattern() */
-	public static function render_block_core_pattern( $attributes ) {
+	public static function render_block_core_pattern( &$wp_embed, $attributes ) {
 		static $seen_refs = array();
 
 		$slug = $attributes['slug'] ?? null;
@@ -47,7 +47,6 @@ class WP_Blocks_Pattern_Functions {
 
 		$seen_refs[ $slug ] = true;
 
-		global $wp_embed;
 		$content = $wp_embed->autoembed( $content );
 
 		$content = WP_Blocks_Functions::do_blocks( $content );

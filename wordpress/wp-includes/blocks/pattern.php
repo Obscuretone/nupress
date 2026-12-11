@@ -26,7 +26,9 @@ function register_block_core_pattern() {
  * @return string Returns the output of the pattern.
  */
 function render_block_core_pattern( $attributes ) {
-	return WP_Blocks_Pattern_Functions::render_block_core_pattern( $attributes );
+	global $wp_embed;
+
+	return WP_Blocks_Pattern_Functions::render_block_core_pattern( $wp_embed, $attributes );
 }
 
 WP_Plugin_Functions::add_action( 'init', 'register_block_core_pattern' );
