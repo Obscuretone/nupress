@@ -598,9 +598,9 @@ class WP_Cron_Functions {
 	}
 
 	/** @see _wp_cron() */
-	public static function _wp_cron() {
+	public static function _wp_cron( &$request_server, &$request_get ) {
 		// Prevent infinite loops caused by lack of wp-cron.php.
-		if ( str_contains( $_SERVER['REQUEST_URI'], '/wp-cron.php' )
+		if ( str_contains( $request_server['REQUEST_URI'], '/wp-cron.php' )
 			|| ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON )
 		) {
 			return 0;
@@ -631,7 +631,7 @@ class WP_Cron_Functions {
 					continue;
 				}
 
-				$results[] = WP_Cron_Functions::spawn_cron( $gmt_time );
+				$results[] = WP_Cron_Functions::spawn_cron( $request_get, $request_server, $gmt_time );
 				break 2;
 			}
 		}
@@ -893,24 +893,24 @@ class WP_Cron_Functions {
 	public static function wp_cron(): void {
 		if ( defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON ) {
 			if ( \did_action( 'wp_loaded' ) ) {
-				WP_Cron_Functions::_wp_cron();
+				\_wp_cron();
 			} else {
 				WP_Plugin_Functions::add_action( 'wp_loaded', '_wp_cron', 20 );
 			}
 		} elseif ( WP_Plugin_Functions::doing_action( 'shutdown' ) ) {
-			WP_Cron_Functions::_wp_cron();
+			\_wp_cron();
 		} else {
 			WP_Plugin_Functions::add_action( 'shutdown', '_wp_cron' );
 		}
 	}
 
 	/** @see spawn_cron() */
-	public static function spawn_cron( $gmt_time = 0 ) {
+	public static function spawn_cron( &$request_get, &$request_server, $gmt_time = 0 ) {
 		if ( ! $gmt_time ) {
 			$gmt_time = microtime( true );
 		}
 
-		if ( defined( 'DOING_CRON' ) || isset( $_GET['doing_wp_cron'] ) ) {
+		if ( defined( 'DOING_CRON' ) || isset( $request_get['doing_wp_cron'] ) ) {
 			return false;
 		}
 
@@ -943,7 +943,7 @@ class WP_Cron_Functions {
 		}
 
 		if ( defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON ) {
-			if ( 'GET' !== $_SERVER['REQUEST_METHOD'] || defined( 'DOING_AJAX' ) || defined( 'XMLRPC_REQUEST' ) ) {
+			if ( 'GET' !== $request_server['REQUEST_METHOD'] || defined( 'DOING_AJAX' ) || defined( 'XMLRPC_REQUEST' ) ) {
 				return false;
 			}
 
@@ -951,7 +951,7 @@ class WP_Cron_Functions {
 			WP_Option_Functions::set_transient( 'doing_cron', $doing_wp_cron );
 
 			ob_start();
-			wp_redirect( \add_query_arg( 'doing_wp_cron', $doing_wp_cron, WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
+			wp_redirect( \add_query_arg( 'doing_wp_cron', $doing_wp_cron, WP_Formatting_Functions::wp_unslash( $request_server['REQUEST_URI'] ) ) );
 			echo ' ';
 
 			// Flush any buffers and send the headers.
@@ -1287,7 +1287,7 @@ class WP_Cron_Functions {
 		 * @return bool True if spawned, false if no events spawned.
 		 */
 		function spawn_cron( $gmt_time = 0 ) {
-			return WP_Cron_Functions::spawn_cron( $gmt_time );
+			return WP_Cron_Functions::spawn_cron( $_GET, $_SERVER, $gmt_time );
 		}
 
 		/**
@@ -1325,7 +1325,7 @@ class WP_Cron_Functions {
 		 *                   events needed to be spawned), false if spawning fails for one or more events.
 		 */
 		function _wp_cron() {
-			return WP_Cron_Functions::_wp_cron();
+			return WP_Cron_Functions::_wp_cron( $_SERVER, $_GET );
 		}
 
 		/**
