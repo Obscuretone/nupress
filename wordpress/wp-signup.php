@@ -88,7 +88,7 @@ do_action( 'before_signup_form' );
  * @param WP_Error|string $errors     A WP_Error object containing existing errors. Defaults to empty string.
  */
 function show_blog_form( $blogname = '', $blog_title = '', $errors = '' ) {
-	return WP_Page_Wp_Signup_Functions::show_blog_form( $blogname, $blog_title, $errors );
+	return WP_Page_Wp_Signup_Functions::show_blog_form( $_POST, $blogname, $blog_title, $errors );
 }
 
 /**
@@ -100,7 +100,7 @@ function show_blog_form( $blogname = '', $blog_title = '', $errors = '' ) {
  *               See wpmu_validate_blog_signup() for details.
  */
 function validate_blog_form() {
-	return WP_Page_Wp_Signup_Functions::validate_blog_form();
+	return WP_Page_Wp_Signup_Functions::validate_blog_form( $_POST );
 }
 
 /**
@@ -125,7 +125,7 @@ function show_user_form( $user_name = '', $user_email = '', $errors = '' ) {
  *               See wpmu_validate_user_signup() for details.
  */
 function validate_user_form() {
-	return WP_Page_Wp_Signup_Functions::validate_user_form();
+	return WP_Page_Wp_Signup_Functions::validate_user_form( $_POST );
 }
 
 /**
@@ -156,7 +156,9 @@ function signup_another_blog( $blogname = '', $blog_title = '', $errors = '' ) {
  *              The function halts all execution if the user is not logged in.
  */
 function validate_another_blog_signup() {
-	return WP_Page_Wp_Signup_Functions::validate_another_blog_signup();
+	global $blogname, $blog_title, $errors, $domain, $path;
+
+	return WP_Page_Wp_Signup_Functions::validate_another_blog_signup( $blogname, $blog_title, $errors, $domain, $path, $_POST );
 }
 
 /**
@@ -190,7 +192,9 @@ function confirm_another_blog_signup( $domain, $path, $blog_title, $user_name, $
  * @param WP_Error|string $errors     A WP_Error object containing existing errors. Defaults to empty string.
  */
 function signup_user( $user_name = '', $user_email = '', $errors = '' ) {
-	return WP_Page_Wp_Signup_Functions::signup_user( $user_name, $user_email, $errors );
+	global $active_signup;
+
+	return WP_Page_Wp_Signup_Functions::signup_user( $active_signup, $_POST, $user_name, $user_email, $errors );
 }
 
 /**
@@ -201,7 +205,9 @@ function signup_user( $user_name = '', $user_email = '', $errors = '' ) {
  * @return bool True if new user sign-up was validated, false on error.
  */
 function validate_user_signup() {
-	return WP_Page_Wp_Signup_Functions::validate_user_signup();
+	global $active_signup;
+
+	return WP_Page_Wp_Signup_Functions::validate_user_signup( $_POST, $active_signup );
 }
 
 /**
@@ -239,7 +245,9 @@ function signup_blog( $user_name = '', $user_email = '', $blogname = '', $blog_t
  * @return bool True if the site sign-up was validated, false on error.
  */
 function validate_blog_signup() {
-	return WP_Page_Wp_Signup_Functions::validate_blog_signup();
+	global $active_signup;
+
+	return WP_Page_Wp_Signup_Functions::validate_blog_signup( $_POST, $active_signup );
 }
 
 /**
@@ -329,21 +337,21 @@ if ( 'none' === $active_signup ) {
 				|| ( 'blog' === $_POST['signup_for'] && 'blog' === $active_signup )
 				|| ( 'user' === $_POST['signup_for'] && 'user' === $active_signup )
 			) {
-				WP_Page_Wp_Signup_Functions::validate_user_signup();
+				\validate_user_signup();
 			} else {
 				_e( 'User registration has been disabled.' );
 			}
 			break;
 		case 'validate-blog-signup':
 			if ( 'all' === $active_signup || 'blog' === $active_signup ) {
-				WP_Page_Wp_Signup_Functions::validate_blog_signup();
+				\validate_blog_signup();
 			} else {
 				_e( 'Site registration has been disabled.' );
 			}
 			break;
 		case 'gimmeanotherblog':
 			if ( 'all' === $active_signup || 'blog' === $active_signup ) {
-				WP_Page_Wp_Signup_Functions::validate_another_blog_signup();
+				\validate_another_blog_signup();
 			} else {
 				_e( 'Site registration has been disabled.' );
 			}
@@ -360,7 +368,7 @@ if ( 'none' === $active_signup ) {
 			if ( is_user_logged_in() && ( 'all' === $active_signup || 'blog' === $active_signup ) ) {
 				WP_Page_Wp_Signup_Functions::signup_another_blog( $newblogname );
 			} elseif ( ! is_user_logged_in() && ( 'all' === $active_signup || 'user' === $active_signup ) ) {
-				WP_Page_Wp_Signup_Functions::signup_user( $newblogname, $user_email );
+				\signup_user( $newblogname, $user_email );
 			} elseif ( ! is_user_logged_in() && ( 'blog' === $active_signup ) ) {
 				_e( 'Sorry, new registrations are not allowed at this time.' );
 			} else {

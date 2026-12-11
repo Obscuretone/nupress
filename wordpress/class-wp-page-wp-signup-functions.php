@@ -55,7 +55,7 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see show_blog_form() */
-	public static function show_blog_form( $blogname = '', $blog_title = '', $errors = '' ) {
+	public static function show_blog_form( &$request_post, $blogname = '', $blog_title = '', $errors = '' ) {
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
 			$errors = new WP_Error();
 		}
@@ -122,8 +122,8 @@ class WP_Page_Wp_Signup_Functions {
 				// Network default.
 				$lang = WP_Option_Functions::get_site_option( 'WPLANG' );
 
-				if ( isset( $_POST['WPLANG'] ) ) {
-					$lang = $_POST['WPLANG'];
+				if ( isset( $request_post['WPLANG'] ) ) {
+					$lang = $request_post['WPLANG'];
 				}
 
 				// Use US English if the default isn't available.
@@ -147,7 +147,7 @@ class WP_Page_Wp_Signup_Functions {
 
 			$blog_public_on_checked  = '';
 			$blog_public_off_checked = '';
-		if ( isset( $_POST['blog_public'] ) && '0' === $_POST['blog_public'] ) {
+		if ( isset( $request_post['blog_public'] ) && '0' === $request_post['blog_public'] ) {
 			$blog_public_off_checked = 'checked="checked"';
 		} else {
 			$blog_public_on_checked = 'checked="checked"';
@@ -185,13 +185,13 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see validate_blog_form() */
-	public static function validate_blog_form() {
+	public static function validate_blog_form( &$request_post ) {
 		$user = '';
 		if ( is_user_logged_in() ) {
 			$user = wp_get_current_user();
 		}
 
-		return WP_MS_Functions_Functions::wpmu_validate_blog_signup( $_POST['blogname'], $_POST['blog_title'], $user );
+		return WP_MS_Functions_Functions::wpmu_validate_blog_signup( $request_post['blogname'], $request_post['blog_title'], $user );
 	}
 
 	/** @see show_user_form() */
@@ -242,8 +242,8 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see validate_user_form() */
-	public static function validate_user_form() {
-		return WP_MS_Functions_Functions::wpmu_validate_user_signup( $_POST['user_name'], $_POST['user_email'] );
+	public static function validate_user_form( &$request_post ) {
+		return WP_MS_Functions_Functions::wpmu_validate_user_signup( $request_post['user_name'], $request_post['user_email'] );
 	}
 
 	/** @see signup_another_blog() */
@@ -326,21 +326,20 @@ class WP_Page_Wp_Signup_Functions {
 			 */
 			do_action( 'signup_hidden_fields', 'create-another-site' );
 			?>
-		<?php WP_Page_Wp_Signup_Functions::show_blog_form( $blogname, $blog_title, $errors ); ?>
+		<?php \show_blog_form( $blogname, $blog_title, $errors ); ?>
 		<p class="submit"><input type="submit" name="submit" class="submit" value="<?php esc_attr_e( 'Create Site' ); ?>" /></p>
 	</form>
 	<?php
 	}
 
 	/** @see validate_another_blog_signup() */
-	public static function validate_another_blog_signup() {
-		global $blogname, $blog_title, $errors, $domain, $path;
+	public static function validate_another_blog_signup( &$blogname, &$blog_title, &$errors, &$domain, &$path, &$request_post ) {
 		$current_user = wp_get_current_user();
 		if ( ! is_user_logged_in() ) {
 			die();
 		}
 
-		$result = WP_Page_Wp_Signup_Functions::validate_blog_form();
+		$result = WP_Page_Wp_Signup_Functions::validate_blog_form( $request_post );
 
 		// Extracted values set/overwrite globals.
 		$domain     = $result['domain'];
@@ -354,7 +353,7 @@ class WP_Page_Wp_Signup_Functions {
 			return false;
 		}
 
-		$public = (int) $_POST['blog_public'];
+		$public = (int) $request_post['blog_public'];
 
 		$blog_meta_defaults = array(
 			'lang_id' => 1,
@@ -362,12 +361,12 @@ class WP_Page_Wp_Signup_Functions {
 		);
 
 		// Handle the language setting for the new site.
-		if ( ! empty( $_POST['WPLANG'] ) ) {
+		if ( ! empty( $request_post['WPLANG'] ) ) {
 
 			$languages = WP_Page_Wp_Signup_Functions::signup_get_available_languages();
 
-			if ( in_array( $_POST['WPLANG'], $languages, true ) ) {
-				$language = WP_Formatting_Functions::wp_unslash( WP_Formatting_Functions::sanitize_text_field( $_POST['WPLANG'] ) );
+			if ( in_array( $request_post['WPLANG'], $languages, true ) ) {
+				$language = WP_Formatting_Functions::wp_unslash( WP_Formatting_Functions::sanitize_text_field( $request_post['WPLANG'] ) );
 
 				if ( $language ) {
 					$blog_meta_defaults['WPLANG'] = $language;
@@ -462,14 +461,12 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see signup_user() */
-	public static function signup_user( $user_name = '', $user_email = '', $errors = '' ) {
-		global $active_signup;
-
+	public static function signup_user( &$active_signup, &$request_post, $user_name = '', $user_email = '', $errors = '' ) {
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
 			$errors = new WP_Error();
 		}
 
-		$signup_for = isset( $_POST['signup_for'] ) ? WP_Formatting_Functions::esc_html( $_POST['signup_for'] ) : 'blog';
+		$signup_for = isset( $request_post['signup_for'] ) ? WP_Formatting_Functions::esc_html( $request_post['signup_for'] ) : 'blog';
 
 		$signup_user_defaults = array(
 			'user_name'  => $user_name,
@@ -537,18 +534,18 @@ class WP_Page_Wp_Signup_Functions {
 	}
 
 	/** @see validate_user_signup() */
-	public static function validate_user_signup() {
-		$result     = WP_Page_Wp_Signup_Functions::validate_user_form();
+	public static function validate_user_signup( &$request_post, &$active_signup ) {
+		$result     = WP_Page_Wp_Signup_Functions::validate_user_form( $request_post );
 		$user_name  = $result['user_name'];
 		$user_email = $result['user_email'];
 		$errors     = $result['errors'];
 
 		if ( $errors->has_errors() ) {
-			WP_Page_Wp_Signup_Functions::signup_user( $user_name, $user_email, $errors );
+			WP_Page_Wp_Signup_Functions::signup_user( $active_signup, $request_post, $user_name, $user_email, $errors );
 			return false;
 		}
 
-		if ( 'blog' === $_POST['signup_for'] ) {
+		if ( 'blog' === $request_post['signup_for'] ) {
 			WP_Page_Wp_Signup_Functions::signup_blog( $user_name, $user_email );
 			return false;
 		}
@@ -631,26 +628,26 @@ class WP_Page_Wp_Signup_Functions {
 			/** This action is documented in wp-signup.php */
 			do_action( 'signup_hidden_fields', 'validate-site' );
 			?>
-		<?php WP_Page_Wp_Signup_Functions::show_blog_form( $blogname, $blog_title, $errors ); ?>
+		<?php \show_blog_form( $blogname, $blog_title, $errors ); ?>
 		<p class="submit"><input type="submit" name="submit" class="submit" value="<?php esc_attr_e( 'Sign up' ); ?>" /></p>
 	</form>
 	<?php
 	}
 
 	/** @see validate_blog_signup() */
-	public static function validate_blog_signup() {
+	public static function validate_blog_signup( &$request_post, &$active_signup ) {
 		// Re-validate user info.
-		$user_result = WP_MS_Functions_Functions::wpmu_validate_user_signup( $_POST['user_name'], $_POST['user_email'] );
+		$user_result = WP_MS_Functions_Functions::wpmu_validate_user_signup( $request_post['user_name'], $request_post['user_email'] );
 		$user_name   = $user_result['user_name'];
 		$user_email  = $user_result['user_email'];
 		$user_errors = $user_result['errors'];
 
 		if ( $user_errors->has_errors() ) {
-			WP_Page_Wp_Signup_Functions::signup_user( $user_name, $user_email, $user_errors );
+			WP_Page_Wp_Signup_Functions::signup_user( $active_signup, $request_post, $user_name, $user_email, $user_errors );
 			return false;
 		}
 
-		$result     = WP_MS_Functions_Functions::wpmu_validate_blog_signup( $_POST['blogname'], $_POST['blog_title'] );
+		$result     = WP_MS_Functions_Functions::wpmu_validate_blog_signup( $request_post['blogname'], $request_post['blog_title'] );
 		$domain     = $result['domain'];
 		$path       = $result['path'];
 		$blogname   = $result['blogname'];
@@ -662,19 +659,19 @@ class WP_Page_Wp_Signup_Functions {
 			return false;
 		}
 
-		$public      = (int) $_POST['blog_public'];
+		$public      = (int) $request_post['blog_public'];
 		$signup_meta = array(
 			'lang_id' => 1,
 			'public'  => $public,
 		);
 
 		// Handle the language setting for the new site.
-		if ( ! empty( $_POST['WPLANG'] ) ) {
+		if ( ! empty( $request_post['WPLANG'] ) ) {
 
 			$languages = WP_Page_Wp_Signup_Functions::signup_get_available_languages();
 
-			if ( in_array( $_POST['WPLANG'], $languages, true ) ) {
-				$language = WP_Formatting_Functions::wp_unslash( WP_Formatting_Functions::sanitize_text_field( $_POST['WPLANG'] ) );
+			if ( in_array( $request_post['WPLANG'], $languages, true ) ) {
+				$language = WP_Formatting_Functions::wp_unslash( WP_Formatting_Functions::sanitize_text_field( $request_post['WPLANG'] ) );
 
 				if ( $language ) {
 					$signup_meta['WPLANG'] = $language;
