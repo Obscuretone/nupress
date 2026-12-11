@@ -79,7 +79,8 @@ class WP_Widget_Recent_Posts extends WP_Widget {
 					'ignore_sticky_posts' => true,
 				),
 				$instance
-			)
+			),
+			_wp_query_dependencies()
 		);
 
 		if ( ! $r->have_posts() ) {

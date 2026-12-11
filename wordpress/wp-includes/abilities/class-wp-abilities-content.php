@@ -638,7 +638,7 @@ final class WP_Abilities_Content {
 			return $this->prepare_output( array(), 0, 0 );
 		}
 
-		$query = new WP_Query( $query_args );
+		$query = new WP_Query( $query_args, _wp_query_dependencies() );
 		$total = $this->get_query_total( $query, $query_args, $page );
 
 		/*
@@ -770,7 +770,7 @@ final class WP_Abilities_Content {
 		$count_args['update_post_term_cache'] = false;
 		unset( $count_args['paged'] );
 
-		$count_query = new WP_Query( $count_args );
+		$count_query = new WP_Query( $count_args, _wp_query_dependencies() );
 
 		return (int) $count_query->found_posts;
 	}

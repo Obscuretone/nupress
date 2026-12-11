@@ -35,7 +35,7 @@ class WP_Blocks_Latest_Posts_Functions {
 			$args['author'] = $attributes['selectedAuthor'];
 		}
 
-		$query = new WP_Query( $args );
+		$query = new WP_Query( $args, _wp_query_dependencies() );
 
 		if ( isset( $attributes['displayFeaturedImage'] ) && $attributes['displayFeaturedImage'] ) {
 			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $query );

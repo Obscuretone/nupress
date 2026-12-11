@@ -342,7 +342,8 @@ class WP_REST_Font_Faces_Controller extends WP_REST_Posts_Controller {
 				'title'                  => WP_Font_Utils::get_font_face_slug( $settings ),
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-			)
+			),
+			_wp_query_dependencies()
 		);
 		if ( ! empty( $query->posts ) ) {
 			return new WP_Error(

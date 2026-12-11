@@ -392,13 +392,14 @@ final class WP_Customize_Nav_Menus {
 						'post__in'       => $nav_menus_created_posts_setting->value(),
 						'posts_per_page' => -1,
 					)
-				)
+				),
+				_wp_query_dependencies()
 			);
 			$posts           = array_merge( $posts, $stub_post_query->posts );
 		}
 
 		// Query posts.
-		$get_posts = new WP_Query( $query );
+		$get_posts = new WP_Query( $query, _wp_query_dependencies() );
 		$posts     = array_merge( $posts, $get_posts->posts );
 
 		// Create items for posts.

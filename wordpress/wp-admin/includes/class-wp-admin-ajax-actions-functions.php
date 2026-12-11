@@ -2279,7 +2279,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		 * @param array $query An array of query variables.
 		 */
 		$query             = apply_filters( 'ajax_query_attachments_args', $query );
-		$attachments_query = new WP_Query( $query );
+		$attachments_query = new WP_Query( $query, _wp_query_dependencies() );
 		WP_Post_Functions::update_post_parent_caches( $attachments_query->posts );
 
 		$posts       = array_map( 'wp_prepare_attachment_for_js', $attachments_query->posts );
@@ -2290,7 +2290,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			// Out-of-bounds, run the query again without LIMIT for total count.
 			unset( $query['paged'] );
 
-			$count_query = new WP_Query();
+			$count_query = new WP_Query( '', _wp_query_dependencies() );
 			$count_query->query( $query );
 			$total_posts = $count_query->found_posts;
 		}

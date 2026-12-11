@@ -520,7 +520,8 @@ class WP_Embed {
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
 				'lazy_load_term_meta'    => false,
-			)
+			),
+			_wp_query_dependencies()
 		);
 
 		if ( ! empty( $oembed_post_query->posts ) ) {

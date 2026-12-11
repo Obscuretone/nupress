@@ -1012,7 +1012,8 @@ final class WP_Customize_Manager {
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
 				'lazy_load_term_meta'    => false,
-			)
+			),
+			_wp_query_dependencies()
 		);
 		if ( ! empty( $changeset_post_query->posts ) ) {
 			// Note: 'fields'=>'ids' is not being used in order to cache the post object as it will be needed.
@@ -1328,7 +1329,8 @@ final class WP_Customize_Manager {
 					'post_status'    => 'auto-draft',
 					'post_type'      => $post_types,
 					'posts_per_page' => -1,
-				)
+				),
+				_wp_query_dependencies()
 			);
 			foreach ( $existing_posts_query->posts as $existing_post ) {
 				$post_name = $existing_post->post_name;
@@ -1347,7 +1349,8 @@ final class WP_Customize_Manager {
 					'post_status'    => array_diff( \get_post_stati(), array( 'auto-draft' ) ),
 					'post_type'      => 'any',
 					'posts_per_page' => -1,
-				)
+				),
+				_wp_query_dependencies()
 			);
 			foreach ( $existing_posts_query->posts as $existing_post ) {
 				$key = $existing_post->post_type . ':' . $existing_post->post_name;

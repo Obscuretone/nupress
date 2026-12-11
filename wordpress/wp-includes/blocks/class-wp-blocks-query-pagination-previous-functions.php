@@ -36,7 +36,7 @@ class WP_Blocks_Query_Pagination_Previous_Functions {
 			$content = \get_previous_posts_link( $label );
 			\remove_filter( 'previous_posts_link_attributes', $filter_link_attributes );
 		} else {
-			$block_query     = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
+			$block_query     = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ), _wp_query_dependencies() );
 			$block_max_pages = $block_query->max_num_pages;
 			$total           = ! $max_page || $max_page > $block_max_pages ? $block_max_pages : $max_page;
 			\wp_reset_postdata();

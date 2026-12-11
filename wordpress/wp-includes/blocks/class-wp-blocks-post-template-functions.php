@@ -50,7 +50,7 @@ class WP_Blocks_Post_Template_Functions {
 			}
 		} else {
 			$query_args = WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page );
-			$query      = new WP_Query( $query_args );
+			$query      = new WP_Query( $query_args, _wp_query_dependencies() );
 		}
 
 		if ( ! $query->have_posts() ) {

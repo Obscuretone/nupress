@@ -342,7 +342,7 @@ class WP_Admin_Dashboard_Functions {
 		 */
 		$query_args = apply_filters( 'dashboard_recent_posts_query_args', $query_args );
 
-		$posts = new WP_Query( $query_args );
+		$posts = new WP_Query( $query_args, _wp_query_dependencies() );
 
 		if ( $posts->have_posts() ) {
 

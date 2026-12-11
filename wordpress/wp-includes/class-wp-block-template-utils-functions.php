@@ -462,7 +462,7 @@ class WP_Block_Template_Utils_Functions {
 		);
 		$args = WP_Functions_Functions::wp_parse_args( $args, $default_args );
 
-		$posts_query = new WP_Query( $args );
+		$posts_query = new WP_Query( $args, _wp_query_dependencies() );
 
 		if ( empty( $posts_query->posts ) ) {
 			$template->title = sprintf(
@@ -496,7 +496,7 @@ class WP_Block_Template_Utils_Functions {
 		);
 		$args = WP_Functions_Functions::wp_parse_args( $args, $default_args );
 
-		$posts_with_same_title_query = new WP_Query( $args );
+		$posts_with_same_title_query = new WP_Query( $args, _wp_query_dependencies() );
 
 		if ( count( $posts_with_same_title_query->posts ) > 1 ) {
 			$template->title = sprintf(
@@ -853,7 +853,7 @@ class WP_Block_Template_Utils_Functions {
 				),
 			),
 		);
-		$template_query       = new WP_Query( $wp_query_args );
+		$template_query       = new WP_Query( $wp_query_args, _wp_query_dependencies() );
 		$posts                = $template_query->posts;
 
 		if ( count( $posts ) > 0 ) {
@@ -1251,7 +1251,7 @@ class WP_Block_Template_Utils_Functions {
 			$wp_query_args['post_status'] = 'publish';
 		}
 
-		$template_query = new WP_Query( $wp_query_args );
+		$template_query = new WP_Query( $wp_query_args, _wp_query_dependencies() );
 		$query_result   = array();
 		foreach ( $template_query->posts as $post ) {
 			$template = WP_Block_Template_Utils_Functions::_build_block_template_result_from_post( $post );

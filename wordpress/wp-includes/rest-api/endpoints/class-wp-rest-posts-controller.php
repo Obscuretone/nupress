@@ -447,7 +447,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 		$query_args = $this->prepare_items_query( $args, $request );
 
-		$posts_query  = new WP_Query();
+		$posts_query  = new WP_Query( '', _wp_query_dependencies() );
 		$query_result = $posts_query->query( $query_args );
 
 		// Allow access to all password protected posts if the context is edit.
@@ -492,7 +492,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			// Out-of-bounds, run the query without pagination/offset to get the total count.
 			unset( $query_args['paged'] );
 
-			$count_query                          = new WP_Query();
+			$count_query                          = new WP_Query( '', _wp_query_dependencies() );
 			$query_args['fields']                 = 'ids';
 			$query_args['posts_per_page']         = 1;
 			$query_args['update_post_meta_cache'] = false;

@@ -681,7 +681,7 @@ do_action( 'sanitize_comment_cookies' );
  *
  * @global WP_Query $wp_the_query WordPress Query object.
  */
-$GLOBALS['wp_the_query'] = new WP_Query();
+$GLOBALS['wp_the_query'] = new WP_Query( '', _wp_query_dependencies() );
 
 /**
  * Holds the reference to {@see $wp_the_query}.

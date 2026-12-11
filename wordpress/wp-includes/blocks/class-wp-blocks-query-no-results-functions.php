@@ -22,7 +22,7 @@ class WP_Blocks_Query_No_Results_Functions {
 			$query = $wp_query;
 		} else {
 			$query_args = WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page );
-			$query      = new WP_Query( $query_args );
+			$query      = new WP_Query( $query_args, _wp_query_dependencies() );
 		}
 
 		if ( $query->post_count > 0 ) {

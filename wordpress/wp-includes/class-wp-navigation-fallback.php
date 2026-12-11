@@ -120,7 +120,7 @@ class WP_Navigation_Fallback {
 			'posts_per_page'         => 1,
 		);
 
-		$navigation_post = new WP_Query( $parsed_args );
+		$navigation_post = new WP_Query( $parsed_args, _wp_query_dependencies() );
 
 		if ( count( $navigation_post->posts ) > 0 ) {
 			return $navigation_post->posts[0];

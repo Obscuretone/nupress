@@ -21,6 +21,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Query {
+	/**
+	 * Late-bound providers for query and template state.
+	 *
+	 * @var array<string, callable>|null
+	 */
+	private $query_dependencies;
+
 
 	/**
 	 * Query vars set by the user.
@@ -1431,7 +1438,7 @@ class WP_Query {
 			);
 		}
 
-		$this->tax_query = new WP_Tax_Query( $tax_query, '_wp_current_database' );
+		$this->tax_query = new WP_Tax_Query( $tax_query, $this->get_query_dependencies()['database'] );
 
 		/**
 		 * Fires after taxonomy-related query vars have been parsed.
@@ -1448,19 +1455,19 @@ class WP_Query {
 	 *
 	 * @since 3.7.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
 	 * @param array $query_vars Query variables.
 	 * @return string WHERE clause.
 	 */
 	protected function parse_search( &$query_vars ) {
-		global $wpdb;
+		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
 		$search = '';
 
 		// Added slashes screw with quote grouping when done early, so done later.
 		$query_vars['s'] = stripslashes( $query_vars['s'] );
-		if ( empty( $_GET['s'] ) && $this->is_main_query() ) {
+		$query_parameters = ( $this->get_query_dependencies()['query_parameters'] )();
+		if ( empty( $query_parameters['s'] ) && $this->is_main_query() ) {
 			$query_vars['s'] = urldecode( $query_vars['s'] );
 		}
 		// There are no line breaks in <input /> fields.
@@ -1654,13 +1661,12 @@ class WP_Query {
 	 *
 	 * @since 3.7.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
 	 * @param array $query_vars Query variables.
 	 * @return string ORDER BY clause.
 	 */
 	protected function parse_search_order( &$query_vars ) {
-		global $wpdb;
+		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
 		if ( $query_vars['search_terms_count'] > 1 ) {
 			$num_terms = count( $query_vars['search_orderby_title'] );
@@ -1713,13 +1719,12 @@ class WP_Query {
 	 *
 	 * @since 4.0.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
 	 * @param string $orderby Alias for the field to order by.
 	 * @return string|false Table-prefixed value to used in the ORDER clause. False otherwise.
 	 */
 	protected function parse_orderby( $orderby ) {
-		global $wpdb;
+		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
 		// Used to filter values.
 		$allowed_keys = array(
@@ -1921,12 +1926,11 @@ class WP_Query {
 	 *
 	 * @since 1.5.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
 	 * @return WP_Post[]|int[] Array of post objects or post IDs.
 	 */
 	public function get_posts() {
-		global $wpdb;
+		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
 		$this->parse_query();
 
@@ -1960,7 +1964,7 @@ class WP_Query {
 		\remove_all_filters( 'wp_allow_query_attachment_by_filename' );
 
 		// Parse meta query.
-		$this->meta_query = new WP_Meta_Query( array(), '_wp_current_database' );
+		$this->meta_query = new WP_Meta_Query( array(), $this->get_query_dependencies()['database'] );
 		$this->meta_query->parse_query_vars( $query_vars );
 
 		// Set a flag if a 'pre_get_posts' hook changed the query vars.
@@ -2152,14 +2156,14 @@ class WP_Query {
 		}
 
 		if ( $date_parameters ) {
-			$date_query = new WP_Date_Query( array( $date_parameters ), 'post_date', '_wp_current_database' );
+			$date_query = new WP_Date_Query( array( $date_parameters ), 'post_date', $this->get_query_dependencies()['database'] );
 			$where     .= $date_query->get_sql();
 		}
 		unset( $date_parameters, $date_query );
 
 		// Handle complex date queries.
 		if ( ! empty( $query_vars['date_query'] ) ) {
-			$this->date_query = new WP_Date_Query( $query_vars['date_query'], 'post_date', '_wp_current_database' );
+			$this->date_query = new WP_Date_Query( $query_vars['date_query'], 'post_date', $this->get_query_dependencies()['database'] );
 			$where           .= $this->date_query->get_sql();
 		}
 
@@ -3705,13 +3709,12 @@ class WP_Query {
 	 *
 	 * @since 3.5.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
 	 * @param array  $query_vars Query variables.
 	 * @param string $limits     LIMIT clauses of the query.
 	 */
 	private function set_found_posts( $query_vars, $limits ) {
-		global $wpdb;
+		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
 		/*
 		 * Bail if posts is an empty array. Continue if posts is an empty string,
@@ -3788,10 +3791,9 @@ class WP_Query {
 	 *
 	 * @since 1.5.0
 	 *
-	 * @global WP_Post $post Global post object.
 	 */
 	public function the_post() {
-		global $post;
+		$post =& ( $this->get_query_dependencies()['post'] )();
 
 		if ( ! $this->in_the_loop ) {
 			if ( 'all' === $this->query_vars['fields'] ) {
@@ -3932,10 +3934,9 @@ class WP_Query {
 	 *
 	 * @since 2.2.0
 	 *
-	 * @global WP_Comment $comment Global comment object.
 	 */
 	public function the_comment() {
-		global $comment;
+		$comment =& ( $this->get_query_dependencies()['comment'] )();
 
 		$comment = $this->next_comment();
 
@@ -4130,9 +4131,12 @@ class WP_Query {
 	 *
 	 * @see WP_Query::parse_query() for all available arguments.
 	 *
-	 * @param string|array $query URL query string or array of vars.
+	 * @param string|array                 $query              URL query string or array of vars.
+	 * @param array<string, callable>|null $query_dependencies Optional. Query state providers.
 	 */
-	public function __construct( $query = '' ) {
+	public function __construct( $query = '', ?array $query_dependencies = null ) {
+		$this->query_dependencies = $query_dependencies;
+
 		if ( ! empty( $query ) ) {
 			$this->query( $query );
 		}
@@ -4396,7 +4400,6 @@ class WP_Query {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @global WP_Taxonomy[] $wp_taxonomies Registered taxonomies.
 	 *
 	 * @param string|string[]           $taxonomy Optional. Taxonomy slug or slugs to check against.
 	 *                                            Default empty.
@@ -4407,7 +4410,7 @@ class WP_Query {
 	 *              (category and tag archives).
 	 */
 	public function is_tax( $taxonomy = '', $term = '' ) {
-		global $wp_taxonomies;
+		$wp_taxonomies =& ( $this->get_query_dependencies()['taxonomies'] )();
 
 		if ( ! $this->is_tax ) {
 			return false;
@@ -4870,12 +4873,11 @@ class WP_Query {
 	 *
 	 * @since 3.3.0
 	 *
-	 * @global WP_Query $wp_the_query WordPress Query object.
 	 *
 	 * @return bool Whether the query is the main query.
 	 */
 	public function is_main_query() {
-		global $wp_the_query;
+		$wp_the_query =& ( $this->get_query_dependencies()['main_query'] )();
 		return $wp_the_query === $this;
 	}
 
@@ -4885,21 +4887,12 @@ class WP_Query {
 	 * @since 4.1.0
 	 * @since 4.4.0 Added the ability to pass a post ID to `$post`.
 	 *
-	 * @global int                $id
-	 * @global WP_User|false|null $authordata
-	 * @global string             $currentday
-	 * @global string             $currentmonth
-	 * @global int                $page
-	 * @global array              $pages
-	 * @global int                $multipage
-	 * @global int                $more
-	 * @global int                $numpages
 	 *
 	 * @param WP_Post|object|int $post WP_Post instance or Post ID/object.
 	 * @return bool True on success, false on failure.
 	 */
 	public function setup_postdata( $post ) {
-		global $id, $authordata, $currentday, $currentmonth, $page, $pages, $multipage, $more, $numpages;
+		$loop_state = ( $this->get_query_dependencies()['post_loop'] )();
 
 		if ( ! ( $post instanceof WP_Post ) ) {
 			$post = \get_post( $post );
@@ -4914,15 +4907,15 @@ class WP_Query {
 			return false;
 		}
 
-		$id           = $elements['id'];
-		$authordata   = $elements['authordata'];
-		$currentday   = $elements['currentday'];
-		$currentmonth = $elements['currentmonth'];
-		$page         = $elements['page'];
-		$pages        = $elements['pages'];
-		$multipage    = $elements['multipage'];
-		$more         = $elements['more'];
-		$numpages     = $elements['numpages'];
+		$loop_state['id']             = $elements['id'];
+		$loop_state['authordata']     = $elements['authordata'];
+		$loop_state['currentday']     = $elements['currentday'];
+		$loop_state['currentmonth']   = $elements['currentmonth'];
+		$loop_state['page']           = $elements['page'];
+		$loop_state['pages']          = $elements['pages'];
+		$loop_state['multipage']      = $elements['multipage'];
+		$loop_state['more']           = $elements['more'];
+		$loop_state['numpages']       = $elements['numpages'];
 
 		/**
 		 * Fires once the post data has been set up.
@@ -4936,6 +4929,11 @@ class WP_Query {
 		do_action_ref_array( 'the_post', array( &$post, &$this ) );
 
 		return true;
+	}
+
+	/** @return array<string, callable> The query state providers. */
+	private function get_query_dependencies() {
+		return $this->query_dependencies ??= _wp_query_dependencies();
 	}
 
 	/**
@@ -5046,14 +5044,13 @@ class WP_Query {
 	 *
 	 * @since 6.1.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
 	 * @param array  $args Query arguments.
 	 * @param string $sql  SQL statement.
 	 * @return string Cache key.
 	 */
 	protected function generate_cache_key( array $args, $sql ) {
-		global $wpdb;
+		$wpdb =& ( $this->get_query_dependencies()['database'] )();
 
 		unset(
 			$args['cache_results'],
@@ -5150,11 +5147,11 @@ class WP_Query {
 	 *
 	 * @since 3.7.0
 	 *
-	 * @global WP_Post $post Global post object.
 	 */
 	public function reset_postdata() {
 		if ( ! empty( $this->post ) ) {
-			$GLOBALS['post'] = $this->post;
+			$post =& ( $this->get_query_dependencies()['post'] )();
+			$post  = $this->post;
 			$this->setup_postdata( $this->post );
 		}
 	}

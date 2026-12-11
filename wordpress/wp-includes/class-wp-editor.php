@@ -1809,7 +1809,7 @@ final class _WP_Editors {
 		$query = apply_filters( 'wp_link_query_args', $query );
 
 		// Do main query.
-		$get_posts = new WP_Query();
+		$get_posts = new WP_Query( '', _wp_query_dependencies() );
 		$posts     = $get_posts->query( $query );
 
 		// Build results.

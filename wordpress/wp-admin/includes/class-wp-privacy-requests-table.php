@@ -394,7 +394,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 			$args['post_status'] = $filter_status;
 		}
 
-		$requests_query = new WP_Query( $args );
+		$requests_query = new WP_Query( $args, _wp_query_dependencies() );
 		$requests       = $requests_query->posts;
 
 		foreach ( $requests as $request ) {

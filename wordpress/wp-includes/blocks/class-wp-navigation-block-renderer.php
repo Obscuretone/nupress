@@ -385,7 +385,8 @@ class WP_Navigation_Block_Renderer {
 				'posts_per_page'      => 1,
 				'no_found_rows'       => true,
 				'lazy_load_term_meta' => false, // Do not lazy load term meta, as template parts only have one term.
-			)
+			),
+			_wp_query_dependencies()
 		);
 
 		$template_part_post = $template_part_query->have_posts() ? $template_part_query->next_post() : null;

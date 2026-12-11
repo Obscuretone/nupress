@@ -1660,7 +1660,7 @@ class WP_Post_Functions {
 		$parsed_args['ignore_sticky_posts'] = true;
 		$parsed_args['no_found_rows']       = true;
 
-		$get_posts = new WP_Query();
+		$get_posts = new WP_Query( '', _wp_query_dependencies() );
 		return $get_posts->query( $parsed_args );
 	}
 
@@ -6468,7 +6468,7 @@ class WP_Post_Functions {
 		 */
 		$query_args = apply_filters( 'get_pages_query_args', $query_args, $parsed_args );
 
-		$pages = new WP_Query();
+		$pages = new WP_Query( '', _wp_query_dependencies() );
 		$pages = $pages->query( $query_args );
 
 		if ( $child_of || $hierarchical ) {

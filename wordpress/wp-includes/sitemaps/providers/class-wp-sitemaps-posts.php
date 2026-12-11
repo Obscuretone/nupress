@@ -100,7 +100,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 		$args          = $this->get_posts_query_args( $post_type );
 		$args['paged'] = $page_num;
 
-		$query = new WP_Query( $args );
+		$query = new WP_Query( $args, _wp_query_dependencies() );
 
 		$url_list = array();
 
@@ -128,7 +128,8 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 					'no_found_rows'          => true,
 					'update_post_meta_cache' => false,
 					'update_post_term_cache' => false,
-				)
+				),
+				_wp_query_dependencies()
 			);
 
 			if ( ! empty( $latest_posts->posts ) ) {
@@ -209,7 +210,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 		$args['fields']        = 'ids';
 		$args['no_found_rows'] = false;
 
-		$query = new WP_Query( $args );
+		$query = new WP_Query( $args, _wp_query_dependencies() );
 
 		$min_num_pages = ( 'page' === $post_type && 'posts' === \get_option( 'show_on_front' ) ) ? 1 : 0;
 		return max( $min_num_pages, $query->max_num_pages );

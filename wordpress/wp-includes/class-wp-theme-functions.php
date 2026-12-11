@@ -1269,7 +1269,7 @@ class WP_Theme_Functions {
 
 			// `-1` indicates no post exists; no query necessary.
 			if ( ! $post && -1 !== $post_id ) {
-				$query = new WP_Query( $custom_css_query_vars );
+				$query = new WP_Query( $custom_css_query_vars, _wp_query_dependencies() );
 				$post  = $query->post;
 				/*
 				 * Cache the lookup. See wp_update_custom_css_post().
@@ -1278,7 +1278,7 @@ class WP_Theme_Functions {
 				WP_Theme_Functions::set_theme_mod( 'custom_css_post_id', $post ? $post->ID : -1 );
 			}
 		} else {
-			$query = new WP_Query( $custom_css_query_vars );
+			$query = new WP_Query( $custom_css_query_vars, _wp_query_dependencies() );
 			$post  = $query->post;
 		}
 

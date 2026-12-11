@@ -16,7 +16,7 @@ class WP_Blocks_Query_Total_Functions {
 		} else {
 			$page_key     = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
 			$current_page = (int) ( $_GET[ $page_key ] ?? 1 );
-			$query_to_use = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $current_page ) );
+			$query_to_use = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $current_page ), _wp_query_dependencies() );
 		}
 
 		$max_rows       = $query_to_use->found_posts;

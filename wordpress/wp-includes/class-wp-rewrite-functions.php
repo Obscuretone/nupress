@@ -332,7 +332,7 @@ class WP_Rewrite_Functions {
 				$query = WP_Rewrite_Functions::wp_resolve_numeric_slug_conflicts( $query );
 
 				// Do the query.
-				$query = new WP_Query( $query );
+				$query = new WP_Query( $query, _wp_query_dependencies() );
 				if ( ! empty( $query->posts ) && $query->is_singular ) {
 					return $query->post->ID;
 				} else {

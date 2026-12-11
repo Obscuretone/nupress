@@ -230,7 +230,8 @@ class WP_Blocks_Gallery_Functions {
 						'posts_per_page' => $max_images,
 						'fields'         => 'ids',
 						'no_found_rows'  => true,
-					)
+					),
+					_wp_query_dependencies()
 				);
 
 				return array_map( 'intval', $query->posts );

@@ -30,7 +30,7 @@ class WP_Blocks_Query_Pagination_Numbers_Functions {
 			}
 			$content = \paginate_links( $paginate_args );
 		} else {
-			$block_query = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
+			$block_query = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ), _wp_query_dependencies() );
 			// `paginate_links` works with the global $wp_query, so we have to
 			// temporarily switch it with our custom query.
 			$prev_wp_query = $wp_query;

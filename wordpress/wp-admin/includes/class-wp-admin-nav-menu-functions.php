@@ -103,7 +103,7 @@ class WP_Admin_Nav_Menu_Functions {
 					$args = array_merge( $args, (array) $post_type_obj->_default_query );
 				}
 
-				$search_results_query = new WP_Query( $args );
+				$search_results_query = new WP_Query( $args, _wp_query_dependencies() );
 				if ( ! $search_results_query->have_posts() ) {
 					return;
 				}
@@ -816,14 +816,14 @@ class WP_Admin_Nav_Menu_Functions {
 			}
 		}
 
-		$get_posts = new WP_Query();
+		$get_posts = new WP_Query( '', _wp_query_dependencies() );
 		$posts     = $get_posts->query( $args );
 
 		// Only suppress and insert when more than just suppression pages available.
 		if ( ! $get_posts->post_count ) {
 			if ( ! empty( $suppress_page_ids ) ) {
 				unset( $args['post__not_in'] );
-				$get_posts = new WP_Query();
+				$get_posts = new WP_Query( '', _wp_query_dependencies() );
 				$posts     = $get_posts->query( $args );
 			} else {
 				echo '<p>' . __( 'No items.' ) . '</p>';

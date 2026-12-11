@@ -2640,7 +2640,8 @@ All at ###SITENAME###
 					'request-confirmed',
 				),
 				'fields'        => 'ids',
-			)
+			),
+			_wp_query_dependencies()
 		);
 
 		if ( $requests_query->found_posts ) {

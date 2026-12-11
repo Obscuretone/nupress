@@ -189,7 +189,8 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 				'name'                   => $settings['slug'],
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-			)
+			),
+			_wp_query_dependencies()
 		);
 		if ( ! empty( $query->posts ) ) {
 			return new WP_Error(
@@ -469,7 +470,8 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 				'orderby'                => 'id',
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
-			)
+			),
+			_wp_query_dependencies()
 		);
 
 		return $query->posts;

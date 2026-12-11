@@ -92,7 +92,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 		 */
 		$query_args = apply_filters( 'rest_post_search_query', $query_args, $request );
 
-		$query = new WP_Query();
+		$query = new WP_Query( '', _wp_query_dependencies() );
 		$posts = $query->query( $query_args );
 		// Querying the whole post object will warm the object cache, avoiding an extra query per result.
 		$found_ids = WP_Functions_Functions::wp_list_pluck( $posts, 'ID' );

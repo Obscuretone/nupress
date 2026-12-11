@@ -817,7 +817,7 @@ class WP_Nav_Menu_Functions {
 		$object_id     = (int) $object_id;
 		$menu_item_ids = array();
 
-		$query      = new WP_Query();
+		$query      = new WP_Query( '', _wp_query_dependencies() );
 		$menu_items = $query->query(
 			array(
 				'meta_key'       => '_menu_item_object_id',

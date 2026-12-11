@@ -188,7 +188,8 @@ class WP_Admin_Privacy_Tools_Functions {
 						'before' => $expires . ' seconds ago',
 					),
 				),
-			)
+			),
+			_wp_query_dependencies()
 		);
 
 		$request_ids = $requests_query->posts;

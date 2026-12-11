@@ -516,7 +516,7 @@ class WP_Theme_JSON_Resolver {
 			),
 		);
 
-		$global_style_query = new WP_Query();
+		$global_style_query = new WP_Query( '', _wp_query_dependencies() );
 		$recent_posts       = $global_style_query->query( $args );
 		if ( count( $recent_posts ) === 1 && $recent_posts[0] instanceof WP_Post ) {
 			$user_cpt = get_object_vars( $recent_posts[0] );

@@ -239,7 +239,7 @@ class WP_Revision_Functions {
 			$args['author'] = $user_id;
 		}
 
-		$query = new WP_Query( $args );
+		$query = new WP_Query( $args, _wp_query_dependencies() );
 
 		if ( ! $query->have_posts() ) {
 			return false;
@@ -528,7 +528,7 @@ class WP_Revision_Functions {
 			'ignore_sticky_posts' => true,
 		);
 
-		$revision_query = new WP_Query();
+		$revision_query = new WP_Query( '', _wp_query_dependencies() );
 		$revisions      = $revision_query->query( $args );
 
 		if ( ! $revisions ) {

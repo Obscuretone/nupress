@@ -656,7 +656,7 @@ class WP_Blocks_Navigation_Functions {
 			'posts_per_page'         => 1, // get only the most recent.
 		);
 
-		$navigation_post = new WP_Query( $parsed_args );
+		$navigation_post = new WP_Query( $parsed_args, _wp_query_dependencies() );
 		if ( count( $navigation_post->posts ) > 0 ) {
 			return $navigation_post->posts[0];
 		}

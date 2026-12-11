@@ -43,7 +43,7 @@ class WP_Blocks_Query_Pagination_Next_Functions {
 			$content = \get_next_posts_link( $label, $max_page );
 			\remove_filter( 'next_posts_link_attributes', $filter_link_attributes );
 		} elseif ( ! $max_page || $max_page > $page ) {
-			$custom_query           = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ) );
+			$custom_query           = new WP_Query( WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page ), _wp_query_dependencies() );
 			$custom_query_max_pages = (int) $custom_query->max_num_pages;
 			if ( $custom_query_max_pages && $custom_query_max_pages !== $page ) {
 				$content = sprintf(

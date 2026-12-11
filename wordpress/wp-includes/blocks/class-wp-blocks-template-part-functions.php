@@ -32,7 +32,8 @@ class WP_Blocks_Template_Part_Functions {
 					'posts_per_page'      => 1,
 					'no_found_rows'       => true,
 					'lazy_load_term_meta' => false, // Do not lazy load term meta, as template parts only have one term.
-				)
+				),
+				_wp_query_dependencies()
 			);
 			$template_part_post  = $template_part_query->have_posts() ? $template_part_query->next_post() : null;
 			$block_template      = $template_part_post ? WP_Block_Template_Utils_Functions::_build_block_template_result_from_post( $template_part_post ) : null;

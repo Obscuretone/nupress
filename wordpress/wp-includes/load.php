@@ -19,6 +19,64 @@ function _wp_current_query_parameters(): array {
 	return $_GET ?? array();
 }
 
+/** @internal Supplies the WordPress state providers used when composing a query. */
+function _wp_query_dependencies(): array {
+	return array(
+		'database'         => '_wp_current_database',
+		'query_parameters' => '_wp_current_query_parameters',
+		'post'             => '_wp_query_current_post',
+		'comment'          => '_wp_query_current_comment',
+		'taxonomies'       => '_wp_query_taxonomies',
+		'main_query'       => '_wp_query_current_main_query',
+		'post_loop'        => '_wp_query_post_loop_state',
+	);
+}
+
+/** @internal Supplies the active query state by reference. */
+function &_wp_query_current_post() {
+	global $post;
+
+	return $post;
+}
+
+/** @internal Supplies the active query state by reference. */
+function &_wp_query_current_comment() {
+	global $comment;
+
+	return $comment;
+}
+
+/** @internal Supplies the active query state by reference. */
+function &_wp_query_taxonomies() {
+	global $wp_taxonomies;
+
+	return $wp_taxonomies;
+}
+
+/** @internal Supplies the active query state by reference. */
+function &_wp_query_current_main_query() {
+	global $wp_the_query;
+
+	return $wp_the_query;
+}
+
+/** @internal Supplies references to the template state populated for each post. */
+function _wp_query_post_loop_state(): array {
+	global $id, $authordata, $currentday, $currentmonth, $page, $pages, $multipage, $more, $numpages;
+
+	return array(
+		'id'            => &$id,
+		'authordata'    => &$authordata,
+		'currentday'    => &$currentday,
+		'currentmonth'  => &$currentmonth,
+		'page'          => &$page,
+		'pages'         => &$pages,
+		'multipage'     => &$multipage,
+		'more'          => &$more,
+		'numpages'      => &$numpages,
+	);
+}
+
 /** @internal Supplies the active role manager by reference. */
 function &_wp_current_role_manager() {
 	global $wp_roles;

@@ -3859,7 +3859,8 @@ class WP_Media_Functions {
 				'post_status'    => 'any',
 				'orderby'        => 'ID',
 				'order'          => 'ASC',
-			)
+			),
+			_wp_query_dependencies()
 		);
 
 		foreach ( (array) $post_query->posts as $post ) {
