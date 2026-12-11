@@ -35,19 +35,23 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	public function prepare_items() {
 		require ABSPATH . 'wp-admin/includes/theme-install.php';
 
-		global $tabs, $tab, $paged, $type, $theme_field_defaults;
+		$tabs =& $this->list_table_state()->value( 'tabs' );
+		$tab =& $this->list_table_state()->value( 'tab' );
+		$paged =& $this->list_table_state()->value( 'paged' );
+		$type =& $this->list_table_state()->value( 'type' );
+		$theme_field_defaults =& $this->list_table_state()->value( 'theme_field_defaults' );
 
-		$tab = ! empty( $_REQUEST['tab'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['tab'] ) : '';
+		$tab = ! empty( $this->list_table_state()->request->data( 'parameters' )['tab'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['tab'] ) : '';
 
 		$search_terms  = array();
 		$search_string = '';
-		if ( ! empty( $_REQUEST['s'] ) ) {
-			$search_string = strtolower( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) );
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) {
+			$search_string = strtolower( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['s'] ) );
 			$search_terms  = array_unique( array_filter( array_map( 'trim', explode( ',', $search_string ) ) ) );
 		}
 
-		if ( ! empty( $_REQUEST['features'] ) ) {
-			$this->features = $_REQUEST['features'];
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['features'] ) ) {
+			$this->features = $this->list_table_state()->request->data( 'parameters' )['features'];
 		}
 
 		$paged = $this->get_pagenum();
@@ -94,7 +98,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 
 		switch ( $tab ) {
 			case 'search':
-				$type = isset( $_REQUEST['type'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['type'] ) : 'term';
+				$type = isset( $this->list_table_state()->request->data( 'parameters' )['type'] ) ? WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['type'] ) : 'term';
 				switch ( $type ) {
 					case 'tag':
 						$args['tag'] = array_map( 'sanitize_key', $search_terms );
@@ -109,8 +113,8 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 
 				if ( ! empty( $this->features ) ) {
 					$args['tag']      = $this->features;
-					$_REQUEST['s']    = implode( ',', $this->features );
-					$_REQUEST['type'] = 'tag';
+					$this->list_table_state()->request->data( 'parameters' )['s']    = implode( ',', $this->features );
+					$this->list_table_state()->request->data( 'parameters' )['type'] = 'tag';
 				}
 
 				WP_Plugin_Functions::add_action( 'install_themes_table_header', 'install_theme_search_form', 10, 0 );
@@ -182,7 +186,8 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	 * @return array<string, string> An array of links for the available views.
 	 */
 	protected function get_views() {
-		global $tabs, $tab;
+		$tabs =& $this->list_table_state()->value( 'tabs' );
+		$tab =& $this->list_table_state()->value( 'tab' );
 
 		$display_tabs = array();
 		foreach ( (array) $tabs as $action => $text ) {
@@ -273,7 +278,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	 * }
 	 */
 	public function single_row( $theme ) {
-		global $themes_allowedtags;
+		$themes_allowedtags =& $this->list_table_state()->value( 'themes_allowedtags' );
 
 		if ( empty( $theme ) ) {
 			return;
@@ -439,7 +444,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	 * @param stdClass $theme A WordPress.org Theme API object.
 	 */
 	public function install_theme_info( $theme ) {
-		global $themes_allowedtags;
+		$themes_allowedtags =& $this->list_table_state()->value( 'themes_allowedtags' );
 
 		if ( empty( $theme ) ) {
 			return;
@@ -540,7 +545,8 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 	 * @param array $extra_args Unused.
 	 */
 	public function _js_vars( $extra_args = array() ) {
-		global $tab, $type;
+		$tab =& $this->list_table_state()->value( 'tab' );
+		$type =& $this->list_table_state()->value( 'type' );
 		parent::_js_vars( compact( 'tab', 'type' ) );
 	}
 
