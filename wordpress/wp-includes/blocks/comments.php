@@ -26,7 +26,9 @@
  * @return string Returns the filtered post comments for the current post wrapped inside "p" tags.
  */
 function render_block_core_comments( $attributes, $content, $block ) {
-	return WP_Blocks_Comments_Functions::render_block_core_comments( $attributes, $content, $block );
+	global $post;
+
+	return WP_Blocks_Comments_Functions::render_block_core_comments( $post, $attributes, $content, $block );
 }
 
 /**

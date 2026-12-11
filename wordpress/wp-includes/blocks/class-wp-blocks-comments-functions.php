@@ -7,9 +7,7 @@
 
 class WP_Blocks_Comments_Functions {
 	/** @see render_block_core_comments() */
-	public static function render_block_core_comments( $attributes, $content, $block ) {
-		global $post;
-
+	public static function render_block_core_comments( &$post, $attributes, $content, $block ) {
 		if ( ! isset( $block->context['postId'] ) ) {
 			return '';
 		}
