@@ -430,7 +430,7 @@ class WP_Feed_Functions {
 	}
 
 	/** @see get_self_link() */
-	public static function get_self_link() {
+	public static function get_self_link( &$request_server ) {
 		$parsed = parse_url( WP_Link_Template_Functions::home_url() );
 
 		$domain = $parsed['host'];
@@ -438,7 +438,7 @@ class WP_Feed_Functions {
 			$domain .= ':' . $parsed['port'];
 		}
 
-		return WP_Link_Template_Functions::set_url_scheme( 'http://' . $domain . WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
+		return WP_Link_Template_Functions::set_url_scheme( 'http://' . $domain . WP_Formatting_Functions::wp_unslash( $request_server['REQUEST_URI'] ) );
 	}
 
 	/** @see self_link() */
@@ -453,13 +453,11 @@ class WP_Feed_Functions {
 		 *
 		 * @param string $feed_link The link for the feed with set URL scheme.
 		 */
-		echo WP_Formatting_Functions::esc_url( apply_filters( 'self_link', WP_Feed_Functions::get_self_link() ) );
+		echo WP_Formatting_Functions::esc_url( apply_filters( 'self_link', \get_self_link() ) );
 	}
 
 	/** @see get_feed_build_date() */
-	public static function get_feed_build_date( $format ) {
-		global $wp_query;
-
+	public static function get_feed_build_date( &$wp_query, $format ) {
 		$datetime          = false;
 		$max_modified_time = false;
 		$utc               = new DateTimeZone( 'UTC' );
@@ -1156,7 +1154,7 @@ class WP_Feed_Functions {
 		 * @return string Correct link for the atom:self element.
 		 */
 		function get_self_link() {
-			return WP_Feed_Functions::get_self_link();
+			return WP_Feed_Functions::get_self_link( $_SERVER );
 		}
 
 		/**
@@ -1221,7 +1219,9 @@ class WP_Feed_Functions {
 		 * @return string|false The time in requested format, or false on failure.
 		 */
 		function get_feed_build_date( $format ) {
-			return WP_Feed_Functions::get_feed_build_date( $format );
+			global $wp_query;
+
+			return WP_Feed_Functions::get_feed_build_date( $wp_query, $format );
 		}
 
 		/**

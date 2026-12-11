@@ -50,7 +50,7 @@ do_action( 'rss_tag_pre', 'rss2-comments' );
 	<atom:link href="<?php WP_Feed_Functions::self_link(); ?>" rel="self" type="application/rss+xml" />
 	<link><?php ( \is_single() ) ? WP_Feed_Functions::the_permalink_rss() : WP_Feed_Functions::bloginfo_rss( 'url' ); ?></link>
 	<description><?php WP_Feed_Functions::bloginfo_rss( 'description' ); ?></description>
-	<lastBuildDate><?php echo WP_Feed_Functions::get_feed_build_date( 'r' ); ?></lastBuildDate>
+	<lastBuildDate><?php echo \get_feed_build_date( 'r' ); ?></lastBuildDate>
 	<sy:updatePeriod>
 	<?php
 		/** This filter is documented in wp-includes/feed-rss2.php */

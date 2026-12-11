@@ -1918,7 +1918,7 @@ HTML;
 			$this->state(
 				'core/router',
 				array(
-					'url' => WP_Feed_Functions::get_self_link(),
+					'url' => \get_self_link(),
 				)
 			);
 

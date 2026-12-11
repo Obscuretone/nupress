@@ -38,7 +38,7 @@ do_action( 'rss_tag_pre', 'atom' );
 	<title type="text"><?php WP_Feed_Functions::wp_title_rss(); ?></title>
 	<subtitle type="text"><?php WP_Feed_Functions::bloginfo_rss( 'description' ); ?></subtitle>
 
-	<updated><?php echo WP_Feed_Functions::get_feed_build_date( 'Y-m-d\TH:i:s\Z' ); ?></updated>
+	<updated><?php echo \get_feed_build_date( 'Y-m-d\TH:i:s\Z' ); ?></updated>
 
 	<link rel="alternate" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" href="<?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?>" />
 	<id><?php WP_General_Template_Functions::bloginfo( 'atom_url' ); ?></id>

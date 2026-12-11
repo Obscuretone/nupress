@@ -41,7 +41,7 @@ do_action( 'rss_tag_pre', 'rss2' );
 	<atom:link href="<?php WP_Feed_Functions::self_link(); ?>" rel="self" type="application/rss+xml" />
 	<link><?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?></link>
 	<description><?php WP_Feed_Functions::bloginfo_rss( 'description' ); ?></description>
-	<lastBuildDate><?php echo WP_Feed_Functions::get_feed_build_date( 'r' ); ?></lastBuildDate>
+	<lastBuildDate><?php echo \get_feed_build_date( 'r' ); ?></lastBuildDate>
 	<language><?php WP_Feed_Functions::bloginfo_rss( 'language' ); ?></language>
 	<sy:updatePeriod>
 	<?php
