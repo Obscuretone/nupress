@@ -50,7 +50,8 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
 		$this->list_table_state = $list_table_state;
 
-		global $status, $page;
+		$status =& $this->list_table_state()->value( 'status' );
+		$page =& $this->list_table_state()->value( 'page' );
 
 		parent::__construct(
 			array(
@@ -61,12 +62,12 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		);
 
 		$status = 'all';
-		if ( isset( $_REQUEST['plugin_status'] ) ) {
-			$status = WP_Formatting_Functions::sanitize_key( $_REQUEST['plugin_status'] );
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['plugin_status'] ) ) {
+			$status = WP_Formatting_Functions::sanitize_key( $this->list_table_state()->request->data( 'parameters' )['plugin_status'] );
 		}
 
-		if ( isset( $_REQUEST['s'] ) ) {
-			$_SERVER['REQUEST_URI'] = \add_query_arg( 's', WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) );
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) {
+			$this->list_table_state()->request->data( 'server' )['REQUEST_URI'] = \add_query_arg( 's', WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['s'] ) );
 		}
 
 		$page = $this->get_pagenum();
@@ -114,10 +115,16 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @global string                                             $s       URL-encoded search term.
 	 */
 	public function prepare_items() {
-		global $status, $plugins, $totals, $page, $orderby, $order, $s;
+		$status =& $this->list_table_state()->value( 'status' );
+		$plugins =& $this->list_table_state()->value( 'plugins' );
+		$totals =& $this->list_table_state()->value( 'totals' );
+		$page =& $this->list_table_state()->value( 'page' );
+		$orderby =& $this->list_table_state()->value( 'orderby' );
+		$order =& $this->list_table_state()->value( 'order' );
+		$s =& $this->list_table_state()->value( 's' );
 
-		$orderby = ! empty( $_REQUEST['orderby'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['orderby'] ) : '';
-		$order   = ! empty( $_REQUEST['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['order'] ) : '';
+		$orderby = ! empty( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) : '';
+		$order   = ! empty( $this->list_table_state()->request->data( 'parameters' )['order'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['order'] ) : '';
 
 		/**
 		 * Filters the full array of plugins to list in the Plugins list table.
@@ -402,7 +409,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return bool True if the plugin matches the search term, false otherwise.
 	 */
 	public function _search_callback( $plugin ) {
-		global $s;
+		$s =& $this->list_table_state()->value( 's' );
 
 		foreach ( $plugin as $value ) {
 			if ( is_string( $value ) && false !== stripos( strip_tags( $value ), urldecode( $s ) ) ) {
@@ -426,7 +433,8 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return int Negative if $plugin_a sorts before $plugin_b, positive if after, 0 if equal.
 	 */
 	public function _order_callback( $plugin_a, $plugin_b ) {
-		global $orderby, $order;
+		$orderby =& $this->list_table_state()->value( 'orderby' );
+		$order =& $this->list_table_state()->value( 'order' );
 
 		$a = $plugin_a[ $orderby ];
 		$b = $plugin_b[ $orderby ];
@@ -450,10 +458,10 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @global array<string, array<string, array<string, mixed>>> $plugins Array of plugin data arrays grouped by status.
 	 */
 	public function no_items() {
-		global $plugins;
+		$plugins =& $this->list_table_state()->value( 'plugins' );
 
-		if ( ! empty( $_REQUEST['s'] ) ) {
-			$s = WP_Formatting_Functions::esc_html( urldecode( WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) ) );
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) {
+			$s = WP_Formatting_Functions::esc_html( urldecode( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) );
 
 			/* translators: %s: Plugin search term. */
 			printf( __( 'No plugins found for: %s.' ), '<strong>' . $s . '</strong>' );
@@ -478,17 +486,17 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @param string $input_id ID attribute value for the search input field.
 	 */
 	public function search_box( $text, $input_id ) {
-		if ( empty( $_REQUEST['s'] ) && ! $this->has_items() ) {
+		if ( empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) && ! $this->has_items() ) {
 			return;
 		}
 
 		$input_id = $input_id . '-search-input';
 
-		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			echo '<input type="hidden" name="orderby" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['orderby'] ) . '" />';
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ) {
+			echo '<input type="hidden" name="orderby" value="' . WP_Formatting_Functions::esc_attr( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) . '" />';
 		}
-		if ( ! empty( $_REQUEST['order'] ) ) {
-			echo '<input type="hidden" name="order" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['order'] ) . '" />';
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['order'] ) ) {
+			echo '<input type="hidden" name="order" value="' . WP_Formatting_Functions::esc_attr( $this->list_table_state()->request->data( 'parameters' )['order'] ) . '" />';
 		}
 		?>
 		<p class="search-box">
@@ -509,7 +517,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return array<string, string> An associative array of column titles keyed by their column name.
 	 */
 	public function get_columns() {
-		global $status;
+		$status =& $this->list_table_state()->value( 'status' );
 
 		$columns = array(
 			'cb'          => ! in_array( $status, array( 'mustuse', 'dropins' ), true ) ? '<input type="checkbox" />' : '',
@@ -546,7 +554,8 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return array<string, string> An associative array of views.
 	 */
 	protected function get_views() {
-		global $totals, $status;
+		$totals =& $this->list_table_state()->value( 'totals' );
+		$status =& $this->list_table_state()->value( 'status' );
 
 		$status_links = array();
 		foreach ( $totals as $type => $count ) {
@@ -679,7 +688,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return array<string, string> An associative array of bulk actions.
 	 */
 	protected function get_bulk_actions() {
-		global $status;
+		$status =& $this->list_table_state()->value( 'status' );
 
 		$actions = array();
 
@@ -724,7 +733,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 *                      This is designated as optional for backward compatibility.
 	 */
 	public function bulk_actions( $which = '' ) {
-		global $status;
+		$status =& $this->list_table_state()->value( 'status' );
 
 		if ( in_array( $status, array( 'mustuse', 'dropins' ), true ) ) {
 			return;
@@ -743,7 +752,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @param string $which The location: 'top' or 'bottom'.
 	 */
 	protected function extra_tablenav( $which ) {
-		global $status;
+		$status =& $this->list_table_state()->value( 'status' );
 
 		if ( ! in_array( $status, array( 'recently_activated', 'mustuse', 'dropins' ), true ) ) {
 			return;
@@ -779,7 +788,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return string|false The action name. False if no action was selected.
 	 */
 	public function current_action() {
-		if ( isset( $_POST['clear-recent-list'] ) ) {
+		if ( isset( $this->list_table_state()->request->data( 'form' )['clear-recent-list'] ) ) {
 			return 'clear-recent-list';
 		}
 
@@ -794,7 +803,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @global string $status Current plugin status filter slug.
 	 */
 	public function display_rows() {
-		global $status;
+		$status =& $this->list_table_state()->value( 'status' );
 
 		if ( WP_Load_Functions::is_multisite() && ! $this->screen->in_admin( 'network' ) && in_array( $status, array( 'mustuse', 'dropins' ), true ) ) {
 			return;
@@ -819,7 +828,10 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @phpstan-param array{string, array<string, mixed>} $item
 	 */
 	public function single_row( $item ) {
-		global $status, $page, $s, $totals;
+		$status =& $this->list_table_state()->value( 'status' );
+		$page =& $this->list_table_state()->value( 'page' );
+		$s =& $this->list_table_state()->value( 's' );
+		$totals =& $this->list_table_state()->value( 'totals' );
 		static $plugin_id_attrs = array();
 
 		list( $plugin_file, $plugin_data ) = $item;
