@@ -15,6 +15,13 @@
  * @see WP_Widget
  */
 class WP_Widget_Custom_HTML extends WP_Widget {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'post' ) );
+	}
+
 
 	/**
 	 * Whether or not the widget has been registered yet.
@@ -40,7 +47,9 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 	 *
 	 * @since 4.8.1
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$widget_ops  = array(
 			'classname'                   => 'widget_custom_html',
 			'description'                 => __( 'Arbitrary HTML code.' ),
@@ -115,7 +124,7 @@ class WP_Widget_Custom_HTML extends WP_Widget {
 	 * @param array $instance Settings for the current Custom HTML widget instance.
 	 */
 	public function widget( $args, $instance ) {
-		global $post;
+		$post =& ( $this->wp_instance_dependencies()['post'] )( 'post' );
 
 		// Override global $post so filters (and shortcodes) apply in a consistent context.
 		$original_post = $post;
