@@ -71,7 +71,9 @@ $submenu_file = apply_filters( 'submenu_file', $submenu_file, $parent_file );
  * @param bool  $submenu_as_parent
  */
 function _wp_menu_output( $menu, $submenu, $submenu_as_parent = true ) {
-	return WP_Admin_Page_Menu_Header_Functions::_wp_menu_output( $menu, $submenu, $submenu_as_parent );
+	global $self, $parent_file, $submenu_file, $plugin_page, $typenow;
+
+	return WP_Admin_Page_Menu_Header_Functions::_wp_menu_output( $self, $parent_file, $submenu_file, $plugin_page, $typenow, $menu, $submenu, $submenu_as_parent );
 }
 
 ?>
@@ -85,7 +87,7 @@ function _wp_menu_output( $menu, $submenu, $submenu_as_parent = true ) {
 
 <?php
 
-WP_Admin_Page_Menu_Header_Functions::_wp_menu_output( $menu, $submenu );
+\_wp_menu_output( $menu, $submenu );
 /**
  * Fires after the admin menu has been output.
  *

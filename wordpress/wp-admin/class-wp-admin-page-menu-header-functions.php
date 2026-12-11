@@ -7,9 +7,7 @@
 
 class WP_Admin_Page_Menu_Header_Functions {
 	/** @see _wp_menu_output() */
-	public static function _wp_menu_output( $menu, $submenu, $submenu_as_parent = true ) {
-		global $self, $parent_file, $submenu_file, $plugin_page, $typenow;
-
+	public static function _wp_menu_output( &$self, &$parent_file, &$submenu_file, &$plugin_page, &$typenow, $menu, $submenu, $submenu_as_parent = true ) {
 		$first = true;
 		// 0 = menu_title, 1 = capability, 2 = menu_slug, 3 = page_title, 4 = classes, 5 = hookname, 6 = icon_url.
 		foreach ( $menu as $key => $item ) {
