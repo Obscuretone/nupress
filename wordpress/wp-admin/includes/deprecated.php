@@ -78,7 +78,9 @@ function get_udims( $width, $height ) {
  * @param array $popular_ids      Unused.
  */
 function dropdown_categories( $default_category = 0, $category_parent = 0, $popular_ids = array() ) {
-	return WP_Admin_Deprecated_Functions::dropdown_categories( $default_category, $category_parent, $popular_ids );
+	global $post_ID;
+
+	return WP_Admin_Deprecated_Functions::dropdown_categories( $post_ID, $default_category, $category_parent, $popular_ids );
 }
 
 /**
@@ -93,7 +95,9 @@ function dropdown_categories( $default_category = 0, $category_parent = 0, $popu
  * @param int $default_link_category Unused.
  */
 function dropdown_link_categories( $default_link_category = 0 ) {
-	return WP_Admin_Deprecated_Functions::dropdown_link_categories( $default_link_category );
+	global $link_id;
+
+	return WP_Admin_Deprecated_Functions::dropdown_link_categories( $link_id, $default_link_category );
 }
 
 /**
@@ -202,7 +206,9 @@ function use_codepress() {
  * @return array List of user IDs.
  */
 function get_author_user_ids() {
-	return WP_Admin_Deprecated_Functions::get_author_user_ids();
+	global $wpdb;
+
+	return WP_Admin_Deprecated_Functions::get_author_user_ids( $wpdb );
 }
 
 /**
@@ -216,7 +222,9 @@ function get_author_user_ids() {
  * @return array|false List of editable authors. False if no editable users.
  */
 function get_editable_authors( $user_id ) {
-	return WP_Admin_Deprecated_Functions::get_editable_authors( $user_id );
+	global $wpdb;
+
+	return WP_Admin_Deprecated_Functions::get_editable_authors( $wpdb, $user_id );
 }
 
 /**
@@ -231,7 +239,9 @@ function get_editable_authors( $user_id ) {
  * @return array Array of editable user IDs, empty array otherwise.
  */
 function get_editable_user_ids( $user_id, $exclude_zeros = true, $post_type = 'post' ) {
-	return WP_Admin_Deprecated_Functions::get_editable_user_ids( $user_id, $exclude_zeros, $post_type );
+	global $wpdb;
+
+	return WP_Admin_Deprecated_Functions::get_editable_user_ids( $wpdb, $user_id, $exclude_zeros, $post_type );
 }
 
 /**
@@ -242,7 +252,9 @@ function get_editable_user_ids( $user_id, $exclude_zeros = true, $post_type = 'p
  * @global wpdb $wpdb WordPress database abstraction object.
  */
 function get_nonauthor_user_ids() {
-	return WP_Admin_Deprecated_Functions::get_nonauthor_user_ids();
+	global $wpdb;
+
+	return WP_Admin_Deprecated_Functions::get_nonauthor_user_ids( $wpdb );
 }
 
 if ( ! class_exists( 'WP_User_Search', false ) ) :
@@ -608,7 +620,9 @@ endif;
  * @return array List of posts from others.
  */
 function get_others_unpublished_posts( $user_id, $type = 'any' ) {
-	return WP_Admin_Deprecated_Functions::get_others_unpublished_posts( $user_id, $type );
+	global $wpdb;
+
+	return WP_Admin_Deprecated_Functions::get_others_unpublished_posts( $wpdb, $user_id, $type );
 }
 
 /**
@@ -1176,7 +1190,9 @@ function _relocate_children( $old_ID, $new_ID ) {
  * @phpstan-param ''|(callable(): mixed)|null $callback
  */
 function add_object_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '') {
-	return WP_Admin_Deprecated_Functions::add_object_page( $page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url );
+	global $_wp_last_object_menu;
+
+	return WP_Admin_Deprecated_Functions::add_object_page( $_wp_last_object_menu, $page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url );
 }
 
 /**
@@ -1205,7 +1221,9 @@ function add_object_page( $page_title, $menu_title, $capability, $menu_slug, $ca
  * @phpstan-param ''|(callable(): mixed)|null $callback
  */
 function add_utility_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '') {
-	return WP_Admin_Deprecated_Functions::add_utility_page( $page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url );
+	global $_wp_last_utility_menu;
+
+	return WP_Admin_Deprecated_Functions::add_utility_page( $_wp_last_utility_menu, $page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url );
 }
 
 /**
@@ -1224,7 +1242,9 @@ function add_utility_page( $page_title, $menu_title, $capability, $menu_slug, $c
  * @global bool $is_chrome
  */
 function post_form_autocomplete_off() {
-	return WP_Admin_Deprecated_Functions::post_form_autocomplete_off();
+	global $is_safari, $is_chrome;
+
+	return WP_Admin_Deprecated_Functions::post_form_autocomplete_off( $is_safari, $is_chrome );
 }
 
 /**

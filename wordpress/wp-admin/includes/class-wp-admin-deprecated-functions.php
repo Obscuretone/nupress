@@ -31,16 +31,14 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see dropdown_categories() */
-	public static function dropdown_categories( $default_category = 0, $category_parent = 0, $popular_ids = array() ) {
+	public static function dropdown_categories( &$post_ID, $default_category = 0, $category_parent = 0, $popular_ids = array() ) {
 		WP_Functions_Functions::_deprecated_function( 'dropdown_categories', '2.6.0', 'wp_category_checklist()' );
-		global $post_ID;
 		WP_Admin_Template_Functions::wp_category_checklist( $post_ID );
 	}
 
 	/** @see dropdown_link_categories() */
-	public static function dropdown_link_categories( $default_link_category = 0 ) {
+	public static function dropdown_link_categories( &$link_id, $default_link_category = 0 ) {
 		WP_Functions_Functions::_deprecated_function( 'dropdown_link_categories', '2.6.0', 'wp_link_category_checklist()' );
-		global $link_id;
 		WP_Admin_Template_Functions::wp_link_category_checklist( $link_id );
 	}
 
@@ -102,10 +100,9 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see get_author_user_ids() */
-	public static function get_author_user_ids() {
+	public static function get_author_user_ids( &$wpdb ) {
 		WP_Functions_Functions::_deprecated_function( 'get_author_user_ids', '3.1.0', 'get_users()' );
 
-		global $wpdb;
 		if ( !WP_Load_Functions::is_multisite() )
 			$level_key = $wpdb->get_blog_prefix() . 'user_level';
 		else
@@ -115,12 +112,10 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see get_editable_authors() */
-	public static function get_editable_authors( $user_id ) {
+	public static function get_editable_authors( &$wpdb, $user_id ) {
 		WP_Functions_Functions::_deprecated_function( 'get_editable_authors', '3.1.0', 'get_users()' );
 
-		global $wpdb;
-
-		$editable = WP_Admin_Deprecated_Functions::get_editable_user_ids( $user_id );
+		$editable = WP_Admin_Deprecated_Functions::get_editable_user_ids( $wpdb, $user_id );
 
 		if ( !$editable ) {
 			return false;
@@ -133,10 +128,8 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see get_editable_user_ids() */
-	public static function get_editable_user_ids( $user_id, $exclude_zeros = true, $post_type = 'post' ) {
+	public static function get_editable_user_ids( &$wpdb, $user_id, $exclude_zeros = true, $post_type = 'post' ) {
 		WP_Functions_Functions::_deprecated_function( 'get_editable_user_ids', '3.1.0', 'get_users()' );
-
-		global $wpdb;
 
 		if ( ! $user = get_userdata( $user_id ) )
 			return array();
@@ -162,10 +155,8 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see get_nonauthor_user_ids() */
-	public static function get_nonauthor_user_ids() {
+	public static function get_nonauthor_user_ids( &$wpdb ) {
 		WP_Functions_Functions::_deprecated_function( 'get_nonauthor_user_ids', '3.1.0', 'get_users()' );
-
-		global $wpdb;
 
 		if ( !WP_Load_Functions::is_multisite() )
 			$level_key = $wpdb->get_blog_prefix() . 'user_level';
@@ -176,12 +167,10 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see get_others_unpublished_posts() */
-	public static function get_others_unpublished_posts( $user_id, $type = 'any' ) {
+	public static function get_others_unpublished_posts( &$wpdb, $user_id, $type = 'any' ) {
 		WP_Functions_Functions::_deprecated_function( 'get_others_unpublished_posts', '3.1.0' );
 
-		global $wpdb;
-
-		$editable = WP_Admin_Deprecated_Functions::get_editable_user_ids( $user_id );
+		$editable = WP_Admin_Deprecated_Functions::get_editable_user_ids( $wpdb, $user_id );
 
 		if ( in_array($type, array('draft', 'pending')) )
 			$type_sql = " post_status = '$type' ";
@@ -204,14 +193,14 @@ class WP_Admin_Deprecated_Functions {
 	public static function get_others_drafts($user_id) {
 		WP_Functions_Functions::_deprecated_function( 'get_others_drafts', '3.1.0' );
 
-		return WP_Admin_Deprecated_Functions::get_others_unpublished_posts($user_id, 'draft');
+		return \get_others_unpublished_posts($user_id, 'draft');
 	}
 
 	/** @see get_others_pending() */
 	public static function get_others_pending($user_id) {
 		WP_Functions_Functions::_deprecated_function( 'get_others_pending', '3.1.0' );
 
-		return WP_Admin_Deprecated_Functions::get_others_unpublished_posts($user_id, 'pending');
+		return \get_others_unpublished_posts($user_id, 'pending');
 	}
 
 	/** @see wp_dashboard_quick_press_output() */
@@ -552,10 +541,8 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see add_object_page() */
-	public static function add_object_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '') {
+	public static function add_object_page( &$_wp_last_object_menu, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '') {
 		WP_Functions_Functions::_deprecated_function( 'add_object_page', '4.5.0', 'add_menu_page()' );
-
-		global $_wp_last_object_menu;
 
 		$_wp_last_object_menu++;
 
@@ -563,10 +550,8 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see add_utility_page() */
-	public static function add_utility_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '') {
+	public static function add_utility_page( &$_wp_last_utility_menu, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '') {
 		WP_Functions_Functions::_deprecated_function( 'add_utility_page', '4.5.0', 'add_menu_page()' );
-
-		global $_wp_last_utility_menu;
 
 		$_wp_last_utility_menu++;
 
@@ -574,9 +559,7 @@ class WP_Admin_Deprecated_Functions {
 	}
 
 	/** @see post_form_autocomplete_off() */
-	public static function post_form_autocomplete_off() {
-		global $is_safari, $is_chrome;
-
+	public static function post_form_autocomplete_off( &$is_safari, &$is_chrome ) {
 		WP_Functions_Functions::_deprecated_function( 'post_form_autocomplete_off', '4.6.0' );
 
 		if ( $is_safari || $is_chrome ) {
