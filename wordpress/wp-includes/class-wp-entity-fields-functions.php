@@ -53,7 +53,7 @@ class WP_Entity_Fields_Functions {
 
 	/** @see _wp_preload_entity_fields() */
 	public static function _wp_preload_entity_fields( $paths, $context = null ) {
-		return WP_Entity_Utils_Functions::_wp_add_entity_preload_paths( $paths, $context, '/wp/v2/entity-fields' );
+		return \_wp_add_entity_preload_paths( $paths, $context, '/wp/v2/entity-fields' );
 	}
 
 	/** Registers the public functions declared by entity-fields.php. */

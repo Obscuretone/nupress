@@ -38,7 +38,7 @@ class WP_Entity_Actions_Functions {
 
 	/** @see _wp_preload_entity_actions() */
 	public static function _wp_preload_entity_actions( $paths, $context = null ) {
-		return WP_Entity_Utils_Functions::_wp_add_entity_preload_paths( $paths, $context, '/wp/v2/entity-actions' );
+		return \_wp_add_entity_preload_paths( $paths, $context, '/wp/v2/entity-actions' );
 	}
 
 	/** Registers the public functions declared by entity-actions.php. */

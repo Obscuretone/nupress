@@ -7,7 +7,7 @@
 
 class WP_Entity_Utils_Functions {
 	/** @see _wp_add_entity_preload_paths() */
-	public static function _wp_add_entity_preload_paths( $paths, $context, $route ) {
+	public static function _wp_add_entity_preload_paths( &$request_get, $paths, $context, $route ) {
 		if ( empty( $paths ) && ! is_array( $paths ) ) {
 			$paths = array();
 		}
@@ -40,7 +40,7 @@ class WP_Entity_Utils_Functions {
 			);
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks what to preload.
-			$screen   = isset( $_GET['p'] ) && is_string( $_GET['p'] ) ? WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_GET['p'] ) ) : '';
+			$screen   = isset( $request_get['p'] ) && is_string( $request_get['p'] ) ? WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $request_get['p'] ) ) : '';
 			$segments = explode( '/', trim( $screen, '/' ) );
 			if ( isset( $screen_post_types[ $segments[0] ] ) ) {
 				$post_types = array_merge( $post_types, $screen_post_types[ $segments[0] ] );
@@ -138,7 +138,7 @@ class WP_Entity_Utils_Functions {
 		 *               context, returns `$paths` unchanged.
 		 */
 		function _wp_add_entity_preload_paths( $paths, $context, $route ) {
-			return WP_Entity_Utils_Functions::_wp_add_entity_preload_paths( $paths, $context, $route );
+			return WP_Entity_Utils_Functions::_wp_add_entity_preload_paths( $_GET, $paths, $context, $route );
 		}
 
 		/**
