@@ -62,7 +62,9 @@ WP_Functions_Functions::wp_raise_memory_limit( 'cron' );
  * @return string|int|false Value of the `doing_cron` transient, 0|false otherwise.
  */
 function _get_cron_lock() {
-	return WP_Page_Wp_Cron_Functions::_get_cron_lock();
+	global $wpdb;
+
+	return WP_Page_Wp_Cron_Functions::_get_cron_lock( $wpdb );
 }
 
 $crons = WP_Cron_Functions::wp_get_ready_cron_jobs();
@@ -175,14 +177,14 @@ foreach ( $crons as $timestamp => $cronhooks ) {
 			do_action_ref_array( $hook, $v['args'] );
 
 			// If the hook ran too long and another cron process stole the lock, quit.
-			if ( WP_Page_Wp_Cron_Functions::_get_cron_lock() !== $doing_wp_cron ) {
+			if ( \_get_cron_lock() !== $doing_wp_cron ) {
 				return;
 			}
 		}
 	}
 }
 
-if ( WP_Page_Wp_Cron_Functions::_get_cron_lock() === $doing_wp_cron ) {
+if ( \_get_cron_lock() === $doing_wp_cron ) {
 	WP_Option_Functions::delete_transient( 'doing_cron' );
 }
 
