@@ -655,7 +655,7 @@ final class _WP_Editors {
 					'spellchecker',
 				);
 
-				if ( ! WP_Vars_Functions::wp_is_mobile() ) {
+				if ( ! \wp_is_mobile() ) {
 					if ( $set['_content_editor_dfw'] ) {
 						$mce_buttons[] = 'wp_adv';
 						$mce_buttons[] = 'dfw';
@@ -692,7 +692,7 @@ final class _WP_Editors {
 					'redo',
 				);
 
-				if ( ! WP_Vars_Functions::wp_is_mobile() ) {
+				if ( ! \wp_is_mobile() ) {
 					$mce_buttons_2[] = 'wp_help';
 				}
 

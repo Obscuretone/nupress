@@ -3135,7 +3135,7 @@ class WP_Media_Functions {
 		 * but iOS 7.x has a bug that prevents uploading of videos when enabled.
 		 * See #29602.
 		 */
-		if ( WP_Vars_Functions::wp_is_mobile()
+		if ( \wp_is_mobile()
 			&& str_contains( $request_server['HTTP_USER_AGENT'], 'OS 7_' )
 			&& str_contains( $request_server['HTTP_USER_AGENT'], 'like Mac OS X' )
 		) {
@@ -3186,7 +3186,7 @@ class WP_Media_Functions {
 		$settings = array(
 			'defaults'      => $defaults,
 			'browser'       => array(
-				'mobile'    => WP_Vars_Functions::wp_is_mobile(),
+				'mobile'    => \wp_is_mobile(),
 				'supported' => \_device_can_upload(),
 			),
 			'limitExceeded' => WP_Load_Functions::is_multisite() && ! WP_MS_Functions_Functions::is_upload_space_available(),

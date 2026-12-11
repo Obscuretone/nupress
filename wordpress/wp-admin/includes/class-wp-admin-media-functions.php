@@ -2203,7 +2203,7 @@ class WP_Admin_Media_Functions {
 		 * See #29602.
 		 */
 		if (
-			WP_Vars_Functions::wp_is_mobile() &&
+			\wp_is_mobile() &&
 			str_contains( $request_server['HTTP_USER_AGENT'], 'OS 7_' ) &&
 			str_contains( $request_server['HTTP_USER_AGENT'], 'like Mac OS X' )
 		) {

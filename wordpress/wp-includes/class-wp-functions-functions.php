@@ -4999,7 +4999,7 @@ EOD;
 
 	/** @see _device_can_upload() */
 	public static function _device_can_upload( &$request_server ) {
-		if ( ! WP_Vars_Functions::wp_is_mobile() ) {
+		if ( ! \wp_is_mobile() ) {
 			return true;
 		}
 

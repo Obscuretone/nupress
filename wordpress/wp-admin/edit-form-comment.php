@@ -443,7 +443,7 @@ $referer = \wp_get_referer();
 </div>
 </form>
 
-<?php if ( ! WP_Vars_Functions::wp_is_mobile() ) : ?>
+<?php if ( ! \wp_is_mobile() ) : ?>
 <script>
 try{document.post.name.focus();}catch(e){}
 </script>

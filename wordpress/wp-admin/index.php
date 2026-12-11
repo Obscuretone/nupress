@@ -25,7 +25,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 }
 WP_General_Template_Functions::add_thickbox();
 
-if ( WP_Vars_Functions::wp_is_mobile() ) {
+if ( \wp_is_mobile() ) {
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery-touch-punch' );
 }
 

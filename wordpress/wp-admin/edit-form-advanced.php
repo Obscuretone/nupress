@@ -38,7 +38,7 @@ $_wp_editor_expand   = false;
 $_content_editor_dfw = false;
 
 if ( \post_type_supports( $post_type, 'editor' )
-	&& ! WP_Vars_Functions::wp_is_mobile()
+	&& ! \wp_is_mobile()
 	&& ! ( $is_IE && preg_match( '/MSIE [5678]/', $_SERVER['HTTP_USER_AGENT'] ) )
 ) {
 	/**
@@ -57,7 +57,7 @@ if ( \post_type_supports( $post_type, 'editor' )
 	}
 }
 
-if ( WP_Vars_Functions::wp_is_mobile() ) {
+if ( \wp_is_mobile() ) {
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery-touch-punch' );
 }
 
@@ -768,7 +768,7 @@ if ( \post_type_supports( $post_type, 'comments' ) ) {
 }
 ?>
 
-<?php if ( ! WP_Vars_Functions::wp_is_mobile() && \post_type_supports( $post_type, 'title' ) && '' === $post->post_title ) : ?>
+<?php if ( ! \wp_is_mobile() && \post_type_supports( $post_type, 'title' ) && '' === $post->post_title ) : ?>
 <script>
 try{document.post.title.focus();}catch(e){}
 </script>

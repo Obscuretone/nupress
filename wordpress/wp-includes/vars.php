@@ -161,5 +161,5 @@ $is_iis7 = $is_IIS && (int) substr( $_SERVER['SERVER_SOFTWARE'], strpos( $_SERVE
  * @return bool Whether the request is from a mobile device.
  */
 function wp_is_mobile() {
-	return WP_Vars_Functions::wp_is_mobile();
+	return WP_Vars_Functions::wp_is_mobile( $_SERVER );
 }

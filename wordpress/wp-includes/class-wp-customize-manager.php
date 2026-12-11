@@ -4572,7 +4572,7 @@ final class WP_Customize_Manager {
 	 * @return bool Whether the user agent is iOS.
 	 */
 	public function is_ios() {
-		return WP_Vars_Functions::wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', $_SERVER['HTTP_USER_AGENT'] );
+		return \wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', $_SERVER['HTTP_USER_AGENT'] );
 	}
 
 	/**
@@ -4935,7 +4935,7 @@ final class WP_Customize_Manager {
 				'login'         => WP_Formatting_Functions::sanitize_url( $login_url ),
 			),
 			'browser'                => array(
-				'mobile' => WP_Vars_Functions::wp_is_mobile(),
+				'mobile' => \wp_is_mobile(),
 				'ios'    => $this->is_ios(),
 			),
 			'panels'                 => array(),

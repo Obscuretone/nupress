@@ -2243,8 +2243,8 @@ class WP_Theme_Functions {
 		$cross_domain = ( strtolower( $admin_origin['host'] ) !== strtolower( $home_origin['host'] ) );
 
 		$browser = array(
-			'mobile' => WP_Vars_Functions::wp_is_mobile(),
-			'ios'    => WP_Vars_Functions::wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', $request_server['HTTP_USER_AGENT'] ),
+			'mobile' => \wp_is_mobile(),
+			'ios'    => \wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', $request_server['HTTP_USER_AGENT'] ),
 		);
 
 		$settings = array(

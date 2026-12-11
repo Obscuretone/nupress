@@ -470,7 +470,7 @@ class WP_Admin_Bar {
 		 * We have to do this here since admin bar shows on the front end.
 		 */
 		$class = 'nojq nojs';
-		if ( WP_Vars_Functions::wp_is_mobile() ) {
+		if ( \wp_is_mobile() ) {
 			$class .= ' mobile';
 		}
 

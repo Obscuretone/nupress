@@ -209,7 +209,7 @@ switch ( $step ) {
 
 		WP_Admin_Page_Setup_Config_Functions::setup_config_display_header();
 
-		$autofocus = WP_Vars_Functions::wp_is_mobile() ? '' : ' autofocus';
+		$autofocus = \wp_is_mobile() ? '' : ' autofocus';
 		?>
 <h1 class="screen-reader-text">
 		<?php

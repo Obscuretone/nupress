@@ -330,7 +330,7 @@ switch ( $step ) {
 		break;
 }
 
-if ( ! WP_Vars_Functions::wp_is_mobile() ) {
+if ( ! \wp_is_mobile() ) {
 	WP_Script_Loader_Functions::wp_print_inline_script_tag(
 		<<<'JS'
 		const t = document.getElementById( 'weblog_title' );

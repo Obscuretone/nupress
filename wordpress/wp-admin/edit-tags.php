@@ -688,7 +688,7 @@ if ( $can_edit_terms ) {
 
 </div><!-- /wrap -->
 
-<?php if ( ! WP_Vars_Functions::wp_is_mobile() ) : ?>
+<?php if ( ! \wp_is_mobile() ) : ?>
 <script>
 try{document.forms.addtag['tag-name'].focus();}catch(e){}
 </script>

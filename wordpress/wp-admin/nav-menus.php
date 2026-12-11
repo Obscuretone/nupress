@@ -33,7 +33,7 @@ $title = __( 'Menus' );
 
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'nav-menu' );
 
-if ( WP_Vars_Functions::wp_is_mobile() ) {
+if ( \wp_is_mobile() ) {
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery-touch-punch' );
 }
 

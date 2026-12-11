@@ -134,7 +134,7 @@ do_action( 'customize_controls_enqueue_scripts' );
 
 $body_class = 'wp-core-ui wp-customizer js';
 
-if ( WP_Vars_Functions::wp_is_mobile() ) :
+if ( \wp_is_mobile() ) :
 	$body_class .= ' mobile';
 	\add_filter( 'admin_viewport_meta', '_customizer_mobile_viewport_meta' );
 endif;

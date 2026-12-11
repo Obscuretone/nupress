@@ -233,7 +233,7 @@ $admin_body_class .= ' version-' . str_replace( '.', '-', preg_replace( '/^([.0-
 $admin_body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( \get_user_option( 'admin_color' ), 'modern' );
 $admin_body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
 
-if ( WP_Vars_Functions::wp_is_mobile() ) {
+if ( \wp_is_mobile() ) {
 	$admin_body_class .= ' mobile';
 }
 
