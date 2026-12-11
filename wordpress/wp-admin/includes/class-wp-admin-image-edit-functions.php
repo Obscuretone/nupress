@@ -30,7 +30,7 @@ class WP_Admin_Image_Edit_Functions {
 	}
 
 	/** @see stream_preview_image() */
-	public static function stream_preview_image( $post_id ) {
+	public static function stream_preview_image( &$request_parameters, $post_id ) {
 		$post = \get_post( $post_id );
 
 		WP_Functions_Functions::wp_raise_memory_limit( 'admin' );
@@ -41,7 +41,7 @@ class WP_Admin_Image_Edit_Functions {
 			return false;
 		}
 
-		$changes = ! empty( $_REQUEST['history'] ) ? json_decode( WP_Formatting_Functions::wp_unslash( $_REQUEST['history'] ) ) : null;
+		$changes = ! empty( $request_parameters['history'] ) ? json_decode( WP_Formatting_Functions::wp_unslash( $request_parameters['history'] ) ) : null;
 		if ( $changes ) {
 			$img = WP_Admin_Image_Edit_Functions::image_edit_apply_changes( $img, $changes );
 		}
@@ -160,7 +160,7 @@ class WP_Admin_Image_Edit_Functions {
 	}
 
 	/** @see wp_save_image() */
-	public static function wp_save_image( $post_id ) {
+	public static function wp_save_image( &$request_parameters, $post_id ) {
 		$_wp_additional_image_sizes = \wp_get_additional_image_sizes();
 
 		$return  = new stdClass();
@@ -177,10 +177,10 @@ class WP_Admin_Image_Edit_Functions {
 			return $return;
 		}
 
-		$full_width  = ! empty( $_REQUEST['fwidth'] ) ? (int) $_REQUEST['fwidth'] : 0;
-		$full_height = ! empty( $_REQUEST['fheight'] ) ? (int) $_REQUEST['fheight'] : 0;
-		$target      = ! empty( $_REQUEST['target'] ) ? preg_replace( '/[^a-z0-9_-]+/i', '', $_REQUEST['target'] ) : '';
-		$scale       = ! empty( $_REQUEST['do'] ) && 'scale' === $_REQUEST['do'];
+		$full_width  = ! empty( $request_parameters['fwidth'] ) ? (int) $request_parameters['fwidth'] : 0;
+		$full_height = ! empty( $request_parameters['fheight'] ) ? (int) $request_parameters['fheight'] : 0;
+		$target      = ! empty( $request_parameters['target'] ) ? preg_replace( '/[^a-z0-9_-]+/i', '', $request_parameters['target'] ) : '';
+		$scale       = ! empty( $request_parameters['do'] ) && 'scale' === $request_parameters['do'];
 
 		/** This filter is documented in wp-admin/includes/image-edit.php */
 		$edit_thumbnails_separately = (bool) apply_filters( 'image_edit_thumbnails_separately', false );
@@ -210,8 +210,8 @@ class WP_Admin_Image_Edit_Functions {
 					return $return;
 				}
 			}
-		} elseif ( ! empty( $_REQUEST['history'] ) ) {
-			$changes = json_decode( WP_Formatting_Functions::wp_unslash( $_REQUEST['history'] ) );
+		} elseif ( ! empty( $request_parameters['history'] ) ) {
+			$changes = json_decode( WP_Formatting_Functions::wp_unslash( $request_parameters['history'] ) );
 			if ( $changes ) {
 				$img = WP_Admin_Image_Edit_Functions::image_edit_apply_changes( $img, $changes );
 			}
@@ -387,7 +387,7 @@ class WP_Admin_Image_Edit_Functions {
 
 			if ( 'thumbnail' === $target || 'all' === $target || 'full' === $target ) {
 				// Check if it's an image edit from attachment edit screen.
-				if ( ! empty( $_REQUEST['context'] ) && 'edit-attachment' === $_REQUEST['context'] ) {
+				if ( ! empty( $request_parameters['context'] ) && 'edit-attachment' === $request_parameters['context'] ) {
 					$thumb_url = WP_Media_Functions::wp_get_attachment_image_src( $post_id, array( 900, 600 ), true );
 
 					$return->thumbnail = $thumb_url[0];
@@ -1227,7 +1227,7 @@ class WP_Admin_Image_Edit_Functions {
 		 * @return bool True on success, false on failure.
 		 */
 		function stream_preview_image( $post_id ) {
-			return WP_Admin_Image_Edit_Functions::stream_preview_image( $post_id );
+			return WP_Admin_Image_Edit_Functions::stream_preview_image( $_REQUEST, $post_id );
 		}
 
 		/**
@@ -1252,7 +1252,7 @@ class WP_Admin_Image_Edit_Functions {
 		 * @return stdClass
 		 */
 		function wp_save_image( $post_id ) {
-			return WP_Admin_Image_Edit_Functions::wp_save_image( $post_id );
+			return WP_Admin_Image_Edit_Functions::wp_save_image( $_REQUEST, $post_id );
 		}
 	}
 }

@@ -4136,7 +4136,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		WP_Admin_Image_Edit_Functions::register_legacy_functions();
 
-		if ( ! WP_Admin_Image_Edit_Functions::stream_preview_image( $post_id ) ) {
+		if ( ! \stream_preview_image( $post_id ) ) {
 			\wp_die( -1 );
 		}
 
@@ -4585,7 +4585,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		switch ( $wp_request_post['do'] ) {
 			case 'save':
-				$message = WP_Admin_Image_Edit_Functions::wp_save_image( $attachment_id );
+				$message = \wp_save_image( $attachment_id );
 				if ( ! empty( $message->error ) ) {
 					WP_Functions_Functions::wp_send_json_error( $message );
 				}
@@ -4593,7 +4593,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				WP_Functions_Functions::wp_send_json_success( $message );
 				break;
 			case 'scale':
-				$message = WP_Admin_Image_Edit_Functions::wp_save_image( $attachment_id );
+				$message = \wp_save_image( $attachment_id );
 				break;
 			case 'restore':
 				$message = WP_Admin_Image_Edit_Functions::wp_restore_image( $attachment_id );
