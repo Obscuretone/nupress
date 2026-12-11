@@ -2043,9 +2043,7 @@ class WP_Admin_Dashboard_Functions {
 		 * @param bool       $show_date Optional. Whether to display the date.
 		 */
 		function _wp_dashboard_recent_comments_row( &$comment, $show_date = true ) {
-			global $comment;
-
-			return WP_Admin_Dashboard_Functions::_wp_dashboard_recent_comments_row( $comment, $comment, $show_date );
+			return WP_Admin_Dashboard_Functions::_wp_dashboard_recent_comments_row( $GLOBALS['comment'], $comment, $show_date );
 		}
 
 		/**

@@ -56,7 +56,12 @@ login_form = urlencode({
 }).encode()
 with client.open(BASE_URL + '/wp-login.php', data=login_form, timeout=10) as response:
     assert response.url == BASE_URL + '/wp-admin/', response.url
-    assert 'id="wpadminbar"' in response.read().decode('utf-8')
+    dashboard = response.read().decode('utf-8')
+    assert 'id="wpadminbar"' in dashboard, "The dashboard is missing the admin toolbar"
+    assert 'id="the-comment-list"' in dashboard, "The dashboard is missing the recent comments list"
+    assert 'id="wpfooter"' in dashboard and dashboard.rstrip().endswith("</html>"), (
+        "WordPress returned an incomplete dashboard"
+    )
 print('PASS the lab admin can sign in and load the dashboard')
 
 for path, marker in (
