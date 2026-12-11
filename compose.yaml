@@ -1,0 +1,40 @@
+name: wpcms
+
+services:
+  mysql:
+    image: mysql:8.4.13.1@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: ${WPCMS_DB_PASSWORD:?run lab/bootstrap.sh first}
+      MYSQL_ROOT_PASSWORD: ${WPCMS_DB_ROOT_PASSWORD:?run lab/bootstrap.sh first}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -Nse "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  wordpress:
+    image: wordpress:7.2.0-php8.4-apache@sha256:02455f508d81449410453411396cdaadf630c5f950c062af4bd195e8301a22e4
+    env_file: .lab-secrets/wordpress.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: mysql:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${WPCMS_DB_PASSWORD:?run lab/bootstrap.sh first}
+    ports:
+      - '127.0.0.1:8789:80'
+    volumes:
+      - ./wordpress:/var/www/html:ro
+      - ./lab:/lab:ro
+      - uploads:/var/www/html/wp-content/uploads
+
+volumes:
+  mysql:
+  uploads:
