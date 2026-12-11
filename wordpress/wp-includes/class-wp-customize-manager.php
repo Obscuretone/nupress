@@ -377,7 +377,7 @@ final class WP_Customize_Manager {
 
 		if ( in_array( 'nav_menus', $components, true ) ) {
 			class_exists( 'WP_Customize_Nav_Menus' );
-			$this->nav_menus = new WP_Customize_Nav_Menus( $this );
+			$this->nav_menus = new WP_Customize_Nav_Menus( $this, _wp_compose_instance_dependencies( array( '@request', 'wp_post_statuses' ) ) );
 		}
 
 		WP_Plugin_Functions::add_action( 'setup_theme', array( $this, 'setup_theme' ) );

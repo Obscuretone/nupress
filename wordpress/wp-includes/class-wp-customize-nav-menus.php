@@ -18,6 +18,13 @@
  */
 #[AllowDynamicProperties]
 final class WP_Customize_Nav_Menus {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'wp_post_statuses' ) );
+	}
+
 
 	/**
 	 * WP_Customize_Manager instance.
@@ -42,7 +49,9 @@ final class WP_Customize_Nav_Menus {
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 */
-	public function __construct( $manager ) {
+	public function __construct( $manager, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->manager                     = $manager;
 		$this->original_nav_menu_locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 
@@ -100,13 +109,13 @@ final class WP_Customize_Nav_Menus {
 
 		$all_items  = array();
 		$item_types = array();
-		if ( isset( $_POST['item_types'] ) && is_array( $_POST['item_types'] ) ) {
-			$item_types = WP_Formatting_Functions::wp_unslash( $_POST['item_types'] );
-		} elseif ( isset( $_POST['type'] ) && isset( $_POST['object'] ) ) { // Back compat.
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['item_types'] ) && is_array( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['item_types'] ) ) {
+			$item_types = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['item_types'] );
+		} elseif ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['type'] ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['object'] ) ) { // Back compat.
 			$item_types[] = array(
-				'type'   => WP_Formatting_Functions::wp_unslash( $_POST['type'] ),
-				'object' => WP_Formatting_Functions::wp_unslash( $_POST['object'] ),
-				'page'   => empty( $_POST['page'] ) ? 0 : WP_Load_Functions::absint( $_POST['page'] ),
+				'type'   => WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['type'] ),
+				'object' => WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['object'] ),
+				'page'   => empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['page'] ) ? 0 : WP_Load_Functions::absint( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['page'] ),
 			);
 		} else {
 			WP_Functions_Functions::wp_send_json_error( 'nav_menus_missing_type_or_object_parameter' );
@@ -325,16 +334,16 @@ final class WP_Customize_Nav_Menus {
 			\wp_die( -1 );
 		}
 
-		if ( empty( $_POST['search'] ) ) {
+		if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['search'] ) ) {
 			WP_Functions_Functions::wp_send_json_error( 'nav_menus_missing_search_parameter' );
 		}
 
-		$p = isset( $_POST['page'] ) ? WP_Load_Functions::absint( $_POST['page'] ) : 0;
+		$p = isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['page'] ) ? WP_Load_Functions::absint( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['page'] ) : 0;
 		if ( $p < 1 ) {
 			$p = 1;
 		}
 
-		$s     = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['search'] ) );
+		$s     = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['search'] ) );
 		$items = $this->search_available_items_query(
 			array(
 				'pagenum' => $p,
@@ -1009,11 +1018,11 @@ final class WP_Customize_Nav_Menus {
 			WP_Functions_Functions::wp_send_json_error( 'customize_not_allowed', 403 );
 		}
 
-		if ( empty( $_POST['params'] ) || ! is_array( $_POST['params'] ) ) {
+		if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['params'] ) || ! is_array( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['params'] ) ) {
 			WP_Functions_Functions::wp_send_json_error( 'missing_params', 400 );
 		}
 
-		$params         = WP_Formatting_Functions::wp_unslash( $_POST['params'] );
+		$params         = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['params'] );
 		$illegal_params = array_diff( array_keys( $params ), array( 'post_type', 'post_title' ) );
 		if ( ! empty( $illegal_params ) ) {
 			WP_Functions_Functions::wp_send_json_error( 'illegal_params', 400 );
@@ -1361,7 +1370,7 @@ final class WP_Customize_Nav_Menus {
 	 * @global stdClass[] $wp_post_statuses List of post statuses.
 	 */
 	public function make_auto_draft_status_previewable() {
-		global $wp_post_statuses;
+		$wp_post_statuses =& ( $this->wp_instance_dependencies()['wp_post_statuses'] )( 'wp_post_statuses' );
 		$wp_post_statuses['auto-draft']->protected = true;
 	}
 
