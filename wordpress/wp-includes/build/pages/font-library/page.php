@@ -20,7 +20,9 @@ $wp_font_library_menu_items = array();
  * @param string|null $route_module   Script module ID for route lifecycle hooks.
  */
 function wp_register_font_library_route( $path, $content_module = null, $route_module = null ) {
-	return WP_Build_Pages_Font_Library_Page_Functions::wp_register_font_library_route( $path, $content_module, $route_module );
+	global $wp_font_library_routes;
+
+	return WP_Build_Pages_Font_Library_Page_Functions::wp_register_font_library_route( $wp_font_library_routes, $path, $content_module, $route_module );
 }
 
 /**
@@ -33,7 +35,9 @@ function wp_register_font_library_route( $path, $content_module = null, $route_m
  * @param string $parent_type Optional. Parent type: 'drilldown' or 'dropdown'.
  */
 function wp_register_font_library_menu_item( $id, $label, $to, $parent_id = '', $parent_type = '' ) {
-	return WP_Build_Pages_Font_Library_Page_Functions::wp_register_font_library_menu_item( $id, $label, $to, $parent_id, $parent_type );
+	global $wp_font_library_menu_items;
+
+	return WP_Build_Pages_Font_Library_Page_Functions::wp_register_font_library_menu_item( $wp_font_library_menu_items, $id, $label, $to, $parent_id, $parent_type );
 }
 
 /**
@@ -42,7 +46,9 @@ function wp_register_font_library_menu_item( $id, $label, $to, $parent_id = '', 
  * @return array Array of route objects.
  */
 function wp_get_font_library_routes() {
-	return WP_Build_Pages_Font_Library_Page_Functions::wp_get_font_library_routes();
+	global $wp_font_library_routes;
+
+	return WP_Build_Pages_Font_Library_Page_Functions::wp_get_font_library_routes( $wp_font_library_routes );
 }
 
 /**
@@ -51,7 +57,9 @@ function wp_get_font_library_routes() {
  * @return array Array of menu item objects.
  */
 function wp_get_font_library_menu_items() {
-	return WP_Build_Pages_Font_Library_Page_Functions::wp_get_font_library_menu_items();
+	global $wp_font_library_menu_items;
+
+	return WP_Build_Pages_Font_Library_Page_Functions::wp_get_font_library_menu_items( $wp_font_library_menu_items );
 }
 
 /**
@@ -67,7 +75,9 @@ function wp_font_library_preload_data() {
  * Call this function from add_menu_page or add_submenu_page.
  */
 function wp_font_library_render_page() {
-	return WP_Build_Pages_Font_Library_Page_Functions::wp_font_library_render_page();
+	global $hook_suffix, $wp_font_library_menu_items, $wp_font_library_routes;
+
+	return WP_Build_Pages_Font_Library_Page_Functions::wp_font_library_render_page( $hook_suffix, $wp_font_library_menu_items, $wp_font_library_routes );
 }
 
 /**
@@ -75,7 +85,9 @@ function wp_font_library_render_page() {
  * This bypasses the default WordPress admin template.
  */
 function wp_font_library_intercept_render() {
-	return WP_Build_Pages_Font_Library_Page_Functions::wp_font_library_intercept_render();
+	global $hook_suffix, $wp_font_library_menu_items, $wp_font_library_routes;
+
+	return WP_Build_Pages_Font_Library_Page_Functions::wp_font_library_intercept_render( $_GET, $hook_suffix, $wp_font_library_menu_items, $wp_font_library_routes );
 }
 
 // Hook the interceptor to admin_init
