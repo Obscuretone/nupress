@@ -634,7 +634,7 @@ class WP_Admin_Deprecated_Functions {
 			\add_filter('update_feedback', $feedback);
 
 		require ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		$upgrader = new Plugin_Upgrader();
+		$upgrader = new Plugin_Upgrader( null, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		return $upgrader->upgrade($plugin);
 	}
 

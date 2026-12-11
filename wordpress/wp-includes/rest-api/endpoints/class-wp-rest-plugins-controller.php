@@ -308,7 +308,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 		}
 
 		$skin     = new WP_Ajax_Upgrader_Skin();
-		$upgrader = new Plugin_Upgrader( $skin );
+		$upgrader = new Plugin_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 
 		$result = $upgrader->install( $api->download_link );
 

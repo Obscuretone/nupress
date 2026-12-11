@@ -47,7 +47,7 @@ if ( isset( $_GET['action'] ) ) {
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
 		\iframe_header();
 
-		$upgrader = new Plugin_Upgrader( new Bulk_Plugin_Upgrader_Skin( compact( 'nonce', 'url' ) ) );
+		$upgrader = new Plugin_Upgrader( new Bulk_Plugin_Upgrader_Skin( compact( 'nonce', 'url' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$upgrader->bulk_upgrade( $plugins );
 
 		\iframe_footer();
@@ -70,7 +70,7 @@ if ( isset( $_GET['action'] ) ) {
 		$nonce = 'upgrade-plugin_' . $plugin;
 		$url   = 'update.php?action=upgrade-plugin&plugin=' . urlencode( $plugin );
 
-		$upgrader = new Plugin_Upgrader( new Plugin_Upgrader_Skin( compact( 'title', 'nonce', 'url', 'plugin' ) ) );
+		$upgrader = new Plugin_Upgrader( new Plugin_Upgrader_Skin( compact( 'title', 'nonce', 'url', 'plugin' ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$upgrader->upgrade( $plugin );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -141,7 +141,7 @@ if ( isset( $_GET['action'] ) ) {
 
 		$type = 'web'; // Install plugin type, From Web or an Upload.
 
-		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ), _wp_compose_instance_dependencies( array( '@request' ) ) ) );
+		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ), _wp_compose_instance_dependencies( array( '@request' ) ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$upgrader->install( $api->download_link );
 
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
@@ -176,7 +176,7 @@ if ( isset( $_GET['action'] ) ) {
 		$overwrite = isset( $_GET['overwrite'] ) ? WP_Formatting_Functions::sanitize_text_field( $_GET['overwrite'] ) : '';
 		$overwrite = in_array( $overwrite, array( 'update-plugin', 'downgrade-plugin' ), true ) ? $overwrite : '';
 
-		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ), _wp_compose_instance_dependencies( array( '@request' ) ) ) );
+		$upgrader = new Plugin_Upgrader( new Plugin_Installer_Skin( compact( 'type', 'title', 'nonce', 'url', 'overwrite' ), _wp_compose_instance_dependencies( array( '@request' ) ) ), _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$result   = $upgrader->install( $file_upload->package, array( 'overwrite_package' => $overwrite ) );
 
 		if ( $result ) {

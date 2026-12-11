@@ -482,7 +482,7 @@ class WP_Automatic_Updater {
 				break;
 			case 'plugin':
 				/** @phpstan-var Plugin_Update_Offer $item */
-				$upgrader = new Plugin_Upgrader( $skin );
+				$upgrader = new Plugin_Upgrader( $skin, _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 				$context  = WP_PLUGIN_DIR; // We don't support custom Plugin directories, or updates for WPMU_PLUGIN_DIR.
 				break;
 			case 'theme':
