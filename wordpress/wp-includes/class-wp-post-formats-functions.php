@@ -121,8 +121,7 @@ class WP_Post_Formats_Functions {
 	}
 
 	/** @see _post_format_link() */
-	public static function _post_format_link( $link, $term, $taxonomy ) {
-		global $wp_rewrite;
+	public static function _post_format_link( &$wp_rewrite, $link, $term, $taxonomy ) {
 		if ( 'post_format' !== $taxonomy ) {
 			return $link;
 		}
@@ -292,7 +291,9 @@ class WP_Post_Formats_Functions {
 		 * @return string
 		 */
 		function _post_format_link( $link, $term, $taxonomy ) {
-			return WP_Post_Formats_Functions::_post_format_link( $link, $term, $taxonomy );
+			global $wp_rewrite;
+
+			return WP_Post_Formats_Functions::_post_format_link( $wp_rewrite, $link, $term, $taxonomy );
 		}
 
 		/**
