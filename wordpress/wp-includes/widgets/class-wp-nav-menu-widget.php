@@ -15,13 +15,22 @@
  * @see WP_Widget
  */
 class WP_Nav_Menu_Widget extends WP_Widget {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_customize' ) );
+	}
+
 
 	/**
 	 * Sets up a new Navigation Menu widget instance.
 	 *
 	 * @since 3.0.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$widget_ops = array(
 			'description'                 => __( 'Add a navigation menu to your sidebar.' ),
 			'customize_selective_refresh' => true,
@@ -142,7 +151,7 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 	 * @param array $instance Current settings.
 	 */
 	public function form( $instance ) {
-		global $wp_customize;
+		$wp_customize =& ( $this->wp_instance_dependencies()['wp_customize'] )( 'wp_customize' );
 		$title    = $instance['title'] ?? '';
 		$nav_menu = $instance['nav_menu'] ?? '';
 
