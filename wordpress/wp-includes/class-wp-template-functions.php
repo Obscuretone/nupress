@@ -441,7 +441,7 @@ class WP_Template_Functions {
 		}
 
 		if ( $load && '' !== $located ) {
-			WP_Template_Functions::load_template( $located, $load_once, $args );
+			\load_template( $located, $load_once, $args );
 		}
 
 		return $located;
@@ -705,55 +705,57 @@ class WP_Template_Functions {
 	}
 
 	/** @see load_template() */
-	public static function load_template( $_template_file, $load_once = true, $args = array() ) {
-		global $posts, $post, $wp_did_header, $wp_query, $wp_rewrite, $wpdb, $wp_version, $wp, $id, $comment, $user_ID;
+	public static function load_template( &$posts, &$post, &$wp_did_header, &$wp_query, &$wp_rewrite, &$wpdb, &$wp_version, &$wp, &$id, &$comment, &$user_ID, $_template_file, $load_once = true, $args = array() ) {
+		$load = static function ( $_template_file, $load_once, $args ) use ( &$posts, &$post, &$wp_did_header, &$wp_query, &$wp_rewrite, &$wpdb, &$wp_version, &$wp, &$id, &$comment, &$user_ID ) {
+			/** @var array{ s?: scalar, ... } $query_vars */
+			$query_vars = $wp_query->query_vars;
+			if ( is_array( $query_vars ) ) {
+				/*
+				 * This use of extract() cannot be removed. There are many possible ways that
+				 * templates could depend on variables that it creates existing, and no way to
+				 * detect and deprecate it.
+				 *
+				 * Passing the EXTR_SKIP flag is the safest option, ensuring globals and
+				 * function variables cannot be overwritten.
+				 */
+				// phpcs:ignore WordPress.PHP.DontExtract.extract_extract
+				extract( $query_vars, EXTR_SKIP );
+			}
 
-		/** @var array{ s?: scalar, ... } $query_vars */
-		$query_vars = $wp_query->query_vars;
-		if ( is_array( $query_vars ) ) {
-			/*
-			 * This use of extract() cannot be removed. There are many possible ways that
-			 * templates could depend on variables that it creates existing, and no way to
-			 * detect and deprecate it.
+			if ( isset( $s ) ) {
+				$s = WP_Formatting_Functions::esc_attr( (string) $s );
+			}
+
+			/**
+			 * Fires before a template file is loaded.
 			 *
-			 * Passing the EXTR_SKIP flag is the safest option, ensuring globals and
-			 * function variables cannot be overwritten.
+			 * @since 6.1.0
+			 *
+			 * @param string $_template_file The full path to the template file.
+			 * @param bool   $load_once      Whether to require_once or require.
+			 * @param array  $args           Additional arguments passed to the template.
 			 */
-			// phpcs:ignore WordPress.PHP.DontExtract.extract_extract
-			extract( $query_vars, EXTR_SKIP );
-		}
+			do_action( 'wp_before_load_template', $_template_file, $load_once, $args );
 
-		if ( isset( $s ) ) {
-			$s = WP_Formatting_Functions::esc_attr( (string) $s );
-		}
+			if ( $load_once ) {
+				require_once $_template_file;
+			} else {
+				require $_template_file;
+			}
 
-		/**
-		 * Fires before a template file is loaded.
-		 *
-		 * @since 6.1.0
-		 *
-		 * @param string $_template_file The full path to the template file.
-		 * @param bool   $load_once      Whether to require_once or require.
-		 * @param array  $args           Additional arguments passed to the template.
-		 */
-		do_action( 'wp_before_load_template', $_template_file, $load_once, $args );
+			/**
+			 * Fires after a template file is loaded.
+			 *
+			 * @since 6.1.0
+			 *
+			 * @param string $_template_file The full path to the template file.
+			 * @param bool   $load_once      Whether to require_once or require.
+			 * @param array  $args           Additional arguments passed to the template.
+			 */
+			do_action( 'wp_after_load_template', $_template_file, $load_once, $args );
+		};
 
-		if ( $load_once ) {
-			require_once $_template_file;
-		} else {
-			require $_template_file;
-		}
-
-		/**
-		 * Fires after a template file is loaded.
-		 *
-		 * @since 6.1.0
-		 *
-		 * @param string $_template_file The full path to the template file.
-		 * @param bool   $load_once      Whether to require_once or require.
-		 * @param array  $args           Additional arguments passed to the template.
-		 */
-		do_action( 'wp_after_load_template', $_template_file, $load_once, $args );
+		$load( $_template_file, $load_once, $args );
 	}
 
 	/** Registers the public functions declared by template.php. */
@@ -1275,7 +1277,9 @@ class WP_Template_Functions {
 		 *                               Default empty array.
 		 */
 		function load_template( $_template_file, $load_once = true, $args = array() ) {
-			return WP_Template_Functions::load_template( $_template_file, $load_once, $args );
+			global $posts, $post, $wp_did_header, $wp_query, $wp_rewrite, $wpdb, $wp_version, $wp, $id, $comment, $user_ID;
+
+			return WP_Template_Functions::load_template( $posts, $post, $wp_did_header, $wp_query, $wp_rewrite, $wpdb, $wp_version, $wp, $id, $comment, $user_ID, $_template_file, $load_once, $args );
 		}
 
 		/**

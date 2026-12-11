@@ -1059,29 +1059,29 @@ class WP_Functions_Functions {
 
 	/** @see do_feed_rdf() */
 	public static function do_feed_rdf() {
-		WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-rdf.php' );
+		\load_template( ABSPATH . WPINC . '/feed-rdf.php' );
 	}
 
 	/** @see do_feed_rss() */
 	public static function do_feed_rss() {
-		WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-rss.php' );
+		\load_template( ABSPATH . WPINC . '/feed-rss.php' );
 	}
 
 	/** @see do_feed_rss2() */
 	public static function do_feed_rss2( $for_comments ) {
 		if ( $for_comments ) {
-			WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-rss2-comments.php' );
+			\load_template( ABSPATH . WPINC . '/feed-rss2-comments.php' );
 		} else {
-			WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-rss2.php' );
+			\load_template( ABSPATH . WPINC . '/feed-rss2.php' );
 		}
 	}
 
 	/** @see do_feed_atom() */
 	public static function do_feed_atom( $for_comments ) {
 		if ( $for_comments ) {
-			WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-atom-comments.php' );
+			\load_template( ABSPATH . WPINC . '/feed-atom-comments.php' );
 		} else {
-			WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-atom.php' );
+			\load_template( ABSPATH . WPINC . '/feed-atom.php' );
 		}
 	}
 
