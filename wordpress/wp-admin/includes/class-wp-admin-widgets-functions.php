@@ -17,7 +17,7 @@ class WP_Admin_Widgets_Functions {
 				continue;
 			}
 
-			$sidebar = WP_Widgets_Functions::is_active_widget( $widget['callback'], $widget['id'], false, false );
+			$sidebar = \is_active_widget( $widget['callback'], $widget['id'], false, false );
 			$done[]  = $widget['callback'];
 
 			$widget['params'][0] ??= array();
@@ -100,7 +100,7 @@ class WP_Admin_Widgets_Functions {
 	public static function wp_list_widget_controls( $sidebar, $sidebar_name = '' ) {
 		WP_Plugin_Functions::add_filter( 'dynamic_sidebar_params', 'wp_list_widget_controls_dynamic_sidebar' );
 
-		$description = WP_Widgets_Functions::wp_sidebar_description( $sidebar );
+		$description = \wp_sidebar_description( $sidebar );
 
 		echo '<div id="' . WP_Formatting_Functions::esc_attr( $sidebar ) . '" class="widgets-sortables">';
 
@@ -129,7 +129,7 @@ class WP_Admin_Widgets_Functions {
 		<?php
 		}
 
-		WP_Widgets_Functions::dynamic_sidebar( $sidebar );
+		\dynamic_sidebar( $sidebar );
 
 		echo '</div>';
 	}
@@ -255,7 +255,7 @@ class WP_Admin_Widgets_Functions {
 
 	<div class="widget-description">
 	<?php
-		$widget_description = WP_Widgets_Functions::wp_widget_description( $widget_id );
+		$widget_description = \wp_widget_description( $widget_id );
 		echo ( $widget_description ) ? "$widget_description\n" : "$widget_title\n";
 		?>
 	</div>

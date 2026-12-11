@@ -73,10 +73,10 @@ do_action( 'sidebar_admin_setup' );
 );
 
 // These are the widgets grouped by sidebar.
-$sidebars_widgets = WP_Widgets_Functions::wp_get_sidebars_widgets();
+$sidebars_widgets = \wp_get_sidebars_widgets();
 
 if ( empty( $sidebars_widgets ) ) {
-	$sidebars_widgets = WP_Widgets_Functions::wp_get_widget_defaults();
+	$sidebars_widgets = \wp_get_widget_defaults();
 }
 
 foreach ( $sidebars_widgets as $sidebar_id => $widgets ) {
@@ -84,9 +84,9 @@ foreach ( $sidebars_widgets as $sidebar_id => $widgets ) {
 		continue;
 	}
 
-	if ( ! WP_Widgets_Functions::is_registered_sidebar( $sidebar_id ) ) {
+	if ( ! \is_registered_sidebar( $sidebar_id ) ) {
 		if ( ! empty( $widgets ) ) { // Register the inactive_widgets area as sidebar.
-			WP_Widgets_Functions::register_sidebar(
+			\register_sidebar(
 				array(
 					'name'          => __( 'Inactive Sidebar (not used)' ),
 					'id'            => $sidebar_id,
@@ -105,7 +105,7 @@ foreach ( $sidebars_widgets as $sidebar_id => $widgets ) {
 }
 
 // Register the inactive_widgets area as sidebar.
-WP_Widgets_Functions::register_sidebar(
+\register_sidebar(
 	array(
 		'name'          => __( 'Inactive Widgets' ),
 		'id'            => 'wp_inactive_widgets',
@@ -118,7 +118,7 @@ WP_Widgets_Functions::register_sidebar(
 	)
 );
 
-WP_Widgets_Functions::retrieve_widgets();
+\retrieve_widgets();
 
 // We're saving a widget without JS.
 if ( isset( $_POST['savewidget'] ) || isset( $_POST['removewidget'] ) ) {
@@ -196,7 +196,7 @@ if ( isset( $_POST['savewidget'] ) || isset( $_POST['removewidget'] ) ) {
 		array_splice( $sidebars_widgets[ $sidebar_id ], $position, 0, $widget_id );
 	}
 
-	WP_Widgets_Functions::wp_set_sidebars_widgets( $sidebars_widgets );
+	\wp_set_sidebars_widgets( $sidebars_widgets );
 	wp_redirect( WP_Link_Template_Functions::admin_url( 'widgets.php?message=0' ) );
 	exit;
 }
@@ -216,7 +216,7 @@ if ( isset( $_POST['removeinactivewidgets'] ) ) {
 			unset( $sidebars_widgets['wp_inactive_widgets'][ $key ] );
 		}
 
-		WP_Widgets_Functions::wp_set_sidebars_widgets( $sidebars_widgets );
+		\wp_set_sidebars_widgets( $sidebars_widgets );
 	}
 
 	wp_redirect( WP_Link_Template_Functions::admin_url( 'widgets.php?message=0' ) );

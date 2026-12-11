@@ -1099,7 +1099,7 @@ class WP_Deprecated_Functions {
 			$options['classname'] = $classname;
 		}
 
-		WP_Widgets_Functions::wp_register_sidebar_widget( $id, $name, $output_callback, $options, ...$params );
+		\wp_register_sidebar_widget( $id, $name, $output_callback, $options, ...$params );
 	}
 
 	/** @see unregister_sidebar_widget() */
@@ -1129,7 +1129,7 @@ class WP_Deprecated_Functions {
 			$options['height'] = $height;
 		}
 
-		WP_Widgets_Functions::wp_register_widget_control( $id, $name, $control_callback, $options, ...$params );
+		\wp_register_widget_control( $id, $name, $control_callback, $options, ...$params );
 	}
 
 	/** @see unregister_widget_control() */

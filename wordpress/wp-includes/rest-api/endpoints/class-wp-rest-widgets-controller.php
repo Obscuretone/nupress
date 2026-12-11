@@ -118,7 +118,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		foreach ( WP_Widgets_Functions::wp_get_sidebars_widgets() as $sidebar_id => $widget_ids ) {
+		foreach ( \wp_get_sidebars_widgets() as $sidebar_id => $widget_ids ) {
 			if ( $this->check_read_sidebar_permission( $sidebar_id ) ) {
 				return true;
 			}
@@ -146,7 +146,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$prepared          = array();
 		$permissions_check = $this->permissions_check( $request );
 
-		foreach ( WP_Widgets_Functions::wp_get_sidebars_widgets() as $sidebar_id => $widget_ids ) {
+		foreach ( \wp_get_sidebars_widgets() as $sidebar_id => $widget_ids ) {
 			if ( isset( $request['sidebar'] ) && $sidebar_id !== $request['sidebar'] ) {
 				continue;
 			}
@@ -197,7 +197,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 * @return bool Whether the sidebar can be read.
 	 */
 	protected function check_read_sidebar_permission( $sidebar_id ) {
-		$sidebar = WP_Widgets_Functions::wp_get_sidebar( $sidebar_id );
+		$sidebar = \wp_get_sidebar( $sidebar_id );
 
 		return ! empty( $sidebar['show_in_rest'] );
 	}
@@ -306,7 +306,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		 *
 		 * See https://core.trac.wordpress.org/ticket/53657.
 		 */
-		WP_Widgets_Functions::wp_get_sidebars_widgets();
+		\wp_get_sidebars_widgets();
 		$this->retrieve_widgets();
 
 		$widget_id  = $request['id'];
@@ -381,7 +381,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		 *
 		 * See https://core.trac.wordpress.org/ticket/53657.
 		 */
-		WP_Widgets_Functions::wp_get_sidebars_widgets();
+		\wp_get_sidebars_widgets();
 		$this->retrieve_widgets();
 
 		$widget_id  = $request['id'];
@@ -506,7 +506,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 */
 	protected function retrieve_widgets() {
 		if ( ! $this->widgets_retrieved ) {
-			WP_Widgets_Functions::retrieve_widgets();
+			\retrieve_widgets();
 			$this->widgets_retrieved = true;
 		}
 	}
@@ -705,11 +705,11 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			WP_REST_Api_Functions::rest_is_field_included( 'rendered', $fields ) &&
 			'wp_inactive_widgets' !== $sidebar_id
 		) {
-			$prepared['rendered'] = trim( WP_Widgets_Functions::wp_render_widget( $widget_id, $sidebar_id ) );
+			$prepared['rendered'] = trim( \wp_render_widget( $widget_id, $sidebar_id ) );
 		}
 
 		if ( WP_REST_Api_Functions::rest_is_field_included( 'rendered_form', $fields ) ) {
-			$rendered_form = WP_Widgets_Functions::wp_render_widget_control( $widget_id );
+			$rendered_form = \wp_render_widget_control( $widget_id );
 			if ( ! is_null( $rendered_form ) ) {
 				$prepared['rendered_form'] = trim( $rendered_form );
 			}

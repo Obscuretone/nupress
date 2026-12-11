@@ -19,7 +19,7 @@ WP_Functions_Functions::_deprecated_file(
 		<ul>
 			<?php
 			/* Widgetized sidebar, if you have the plugin installed. */
-			if ( ! function_exists( 'dynamic_sidebar' ) || ! WP_Widgets_Functions::dynamic_sidebar() ) :
+			if ( ! function_exists( 'dynamic_sidebar' ) || ! \dynamic_sidebar() ) :
 				?>
 			<li>
 				<?php WP_General_Template_Functions::get_search_form(); ?>

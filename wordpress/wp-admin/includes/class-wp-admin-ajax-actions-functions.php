@@ -1662,7 +1662,7 @@ class WP_Admin_Ajax_Actions_Functions {
 				$sidebars[ $key ] = $sidebar;
 			}
 
-			WP_Widgets_Functions::wp_set_sidebars_widgets( $sidebars );
+			\wp_set_sidebars_widgets( $sidebars );
 			\wp_die( 1 );
 		}
 
@@ -1703,7 +1703,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$settings     = isset( $wp_request_post[ 'widget-' . $id_base ] ) && is_array( $wp_request_post[ 'widget-' . $id_base ] ) ? $wp_request_post[ 'widget-' . $id_base ] : false;
 		$error        = '<p>' . __( 'An error has occurred. Please reload the page and try again.' ) . '</p>';
 
-		$sidebars = WP_Widgets_Functions::wp_get_sidebars_widgets();
+		$sidebars = \wp_get_sidebars_widgets();
 		$sidebar  = $sidebars[ $sidebar_id ] ?? array();
 
 		// Delete.
@@ -1751,7 +1751,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		if ( isset( $wp_request_post['delete_widget'] ) && $wp_request_post['delete_widget'] ) {
 			$sidebars[ $sidebar_id ] = $sidebar;
-			WP_Widgets_Functions::wp_set_sidebars_widgets( $sidebars );
+			\wp_set_sidebars_widgets( $sidebars );
 			echo "deleted:$widget_id";
 			\wp_die();
 		}
@@ -1789,7 +1789,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		/** This action is documented in wp-admin/widgets-form.php */
 		do_action( 'sidebar_admin_setup' );
 
-		$sidebars_widgets = WP_Widgets_Functions::wp_get_sidebars_widgets();
+		$sidebars_widgets = \wp_get_sidebars_widgets();
 
 		foreach ( $sidebars_widgets['wp_inactive_widgets'] as $key => $widget_id ) {
 			$pieces       = explode( '-', $widget_id );
@@ -1801,7 +1801,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			unset( $sidebars_widgets['wp_inactive_widgets'][ $key ] );
 		}
 
-		WP_Widgets_Functions::wp_set_sidebars_widgets( $sidebars_widgets );
+		\wp_set_sidebars_widgets( $sidebars_widgets );
 
 		\wp_die();
 	}

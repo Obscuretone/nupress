@@ -1014,7 +1014,7 @@ class WP_Admin_Upgrade_Functions {
 
 				// Intentional fall-through to upgrade to the next version.
 			case 2:
-				$sidebars_widgets                  = WP_Widgets_Functions::retrieve_widgets();
+				$sidebars_widgets                  = \retrieve_widgets();
 				$sidebars_widgets['array_version'] = 3;
 				WP_Option_Functions::update_option( 'sidebars_widgets', $sidebars_widgets );
 		}

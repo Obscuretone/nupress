@@ -574,7 +574,7 @@ class WP_Widget {
 	 *                    compared to other instances of the same class. Default -1.
 	 */
 	public function _register_one( $number = -1 ) {
-		WP_Widgets_Functions::wp_register_sidebar_widget(
+		\wp_register_sidebar_widget(
 			$this->id,
 			$this->name,
 			$this->_get_display_callback(),
@@ -582,14 +582,14 @@ class WP_Widget {
 			array( 'number' => $number )
 		);
 
-		WP_Widgets_Functions::_register_widget_update_callback(
+		\_register_widget_update_callback(
 			$this->id_base,
 			$this->_get_update_callback(),
 			$this->control_options,
 			array( 'number' => -1 )
 		);
 
-		WP_Widgets_Functions::_register_widget_form_callback(
+		\_register_widget_form_callback(
 			$this->id,
 			$this->name,
 			$this->_get_form_callback(),
@@ -640,7 +640,7 @@ class WP_Widget {
 
 		if ( ! empty( $settings ) && ! isset( $settings['_multiwidget'] ) ) {
 			// Old format, convert if single widget.
-			$settings = WP_Widgets_Functions::wp_convert_widget_settings( $this->id_base, $this->option_name, $settings );
+			$settings = \wp_convert_widget_settings( $this->id_base, $this->option_name, $settings );
 		}
 
 		unset( $settings['_multiwidget'], $settings['__i__'] );

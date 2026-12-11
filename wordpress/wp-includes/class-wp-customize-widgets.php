@@ -274,13 +274,13 @@ final class WP_Customize_Widgets {
 			return;
 		}
 
-		$this->old_sidebars_widgets = WP_Widgets_Functions::wp_get_sidebars_widgets();
+		$this->old_sidebars_widgets = \wp_get_sidebars_widgets();
 		WP_Plugin_Functions::add_filter( 'customize_value_old_sidebars_widgets_data', array( $this, 'filter_customize_value_old_sidebars_widgets_data' ) );
 		$this->manager->set_post_value( 'old_sidebars_widgets_data', $this->old_sidebars_widgets ); // Override any value cached in changeset.
 
 		// retrieve_widgets() looks at the global $sidebars_widgets.
 		$sidebars_widgets = $this->old_sidebars_widgets;
-		$sidebars_widgets = WP_Widgets_Functions::retrieve_widgets( 'customize' );
+		$sidebars_widgets = \retrieve_widgets( 'customize' );
 		WP_Plugin_Functions::add_filter( 'option_sidebars_widgets', array( $this, 'filter_option_sidebars_widgets_for_theme_switch' ), 1 );
 		// Reset global cache var used by wp_get_sidebars_widgets().
 		unset( $GLOBALS['_wp_sidebars_widgets'] );
@@ -379,7 +379,7 @@ final class WP_Customize_Widgets {
 		$sidebars_widgets = array_merge(
 			array( 'wp_inactive_widgets' => array() ),
 			array_fill_keys( array_keys( $wp_registered_sidebars ), array() ),
-			WP_Widgets_Functions::wp_get_sidebars_widgets()
+			\wp_get_sidebars_widgets()
 		);
 
 		$new_setting_ids = array();
@@ -432,7 +432,7 @@ final class WP_Customize_Widgets {
 				$sidebar_widget_ids = array();
 			}
 
-			$is_registered_sidebar = WP_Widgets_Functions::is_registered_sidebar( $sidebar_id );
+			$is_registered_sidebar = \is_registered_sidebar( $sidebar_id );
 			$is_inactive_widgets   = ( 'wp_inactive_widgets' === $sidebar_id );
 			$is_active_sidebar     = ( $is_registered_sidebar && ! $is_inactive_widgets );
 
@@ -1079,7 +1079,7 @@ final class WP_Customize_Widgets {
 				continue;
 			}
 
-			$sidebar = WP_Widgets_Functions::is_active_widget( $widget['callback'], $widget['id'], false, false );
+			$sidebar = \is_active_widget( $widget['callback'], $widget['id'], false, false );
 			$done[]  = $widget['callback'];
 
 			$widget['params'][0] ??= array();
@@ -1386,7 +1386,7 @@ final class WP_Customize_Widgets {
 	 * @return bool Whether the sidebar is active.
 	 */
 	public function tally_sidebars_via_is_active_sidebar_calls( $is_active, $sidebar_id ) {
-		if ( WP_Widgets_Functions::is_registered_sidebar( $sidebar_id ) ) {
+		if ( \is_registered_sidebar( $sidebar_id ) ) {
 			$this->rendered_sidebars[ $sidebar_id ] = true;
 		}
 
@@ -1412,7 +1412,7 @@ final class WP_Customize_Widgets {
 	 * @return bool Whether the current sidebar has widgets.
 	 */
 	public function tally_sidebars_via_dynamic_sidebar_calls( $has_widgets, $sidebar_id ) {
-		if ( WP_Widgets_Functions::is_registered_sidebar( $sidebar_id ) ) {
+		if ( \is_registered_sidebar( $sidebar_id ) ) {
 			$this->rendered_sidebars[ $sidebar_id ] = true;
 		}
 
@@ -1832,7 +1832,7 @@ final class WP_Customize_Widgets {
 		$is_valid = (
 			isset( $sidebar_args['id'] )
 			&&
-			WP_Widgets_Functions::is_registered_sidebar( $sidebar_args['id'] )
+			\is_registered_sidebar( $sidebar_args['id'] )
 			&&
 			( isset( $this->current_dynamic_sidebar_id_stack[0] ) && $this->current_dynamic_sidebar_id_stack[0] === $sidebar_args['id'] )
 			&&
@@ -2015,7 +2015,7 @@ final class WP_Customize_Widgets {
 
 		if ( ! is_array( $context )
 			|| empty( $context['sidebar_id'] )
-			|| ! WP_Widgets_Functions::is_registered_sidebar( $context['sidebar_id'] )
+			|| ! \is_registered_sidebar( $context['sidebar_id'] )
 		) {
 			return false;
 		}
@@ -2035,7 +2035,7 @@ final class WP_Customize_Widgets {
 		// Render the widget.
 		ob_start();
 		$this->rendering_sidebar_id = $context['sidebar_id'];
-		WP_Widgets_Functions::dynamic_sidebar( $this->rendering_sidebar_id );
+		\dynamic_sidebar( $this->rendering_sidebar_id );
 		$container = ob_get_clean();
 
 		// Reset variables for next partial render.

@@ -12,7 +12,7 @@ class WP_Blocks_Legacy_Widget_Functions {
 
 		if ( isset( $attributes['id'] ) ) {
 			$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $attributes['id'] );
-			return WP_Widgets_Functions::wp_render_widget( $attributes['id'], $sidebar_id );
+			return \wp_render_widget( $attributes['id'], $sidebar_id );
 		}
 
 		if ( ! isset( $attributes['idBase'] ) ) {
@@ -43,7 +43,7 @@ class WP_Blocks_Legacy_Widget_Functions {
 		);
 
 		ob_start();
-		WP_Widgets_Functions::the_widget( $widget_key, $instance, $args );
+		\the_widget( $widget_key, $instance, $args );
 		return ob_get_clean();
 	}
 

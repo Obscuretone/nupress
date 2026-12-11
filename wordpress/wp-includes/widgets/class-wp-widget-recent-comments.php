@@ -31,7 +31,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		parent::__construct( 'recent-comments', __( 'Recent Comments' ), $widget_ops );
 		$this->alt_option_name = 'widget_recent_comments';
 
-		if ( WP_Widgets_Functions::is_active_widget( false, false, $this->id_base ) || WP_Theme_Functions::is_customize_preview() ) {
+		if ( \is_active_widget( false, false, $this->id_base ) || WP_Theme_Functions::is_customize_preview() ) {
 			WP_Plugin_Functions::add_action( 'wp_head', array( $this, 'recent_comments_style' ) );
 		}
 	}

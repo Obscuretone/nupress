@@ -561,7 +561,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 */
 	private function get_widget_preview( $widget, $instance ) {
 		ob_start();
-		WP_Widgets_Functions::the_widget( $widget, $instance );
+		\the_widget( $widget, $instance );
 		return ob_get_clean();
 	}
 
