@@ -8,7 +8,7 @@
 class WP_Block_Supports_Position_Functions {
 	/** @see wp_register_position_support() */
 	public static function wp_register_position_support( $block_type ) {
-		$has_position_support = block_has_support( $block_type, 'position', false );
+		$has_position_support = WP_Blocks_Functions::block_has_support( $block_type, 'position', false );
 
 		// Set up attributes and styles within that if needed.
 		if ( ! $block_type->attributes ) {
@@ -78,7 +78,7 @@ class WP_Block_Supports_Position_Functions {
 	/** @see wp_render_position_support() */
 	public static function wp_render_position_support( $block_content, $block ) {
 		$block_type           = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
-		$has_position_support = block_has_support( $block_type, 'position', false );
+		$has_position_support = WP_Blocks_Functions::block_has_support( $block_type, 'position', false );
 		$style_attribute      = $block['attrs']['style'] ?? null;
 
 		if ( ! $has_position_support || ! is_array( $style_attribute ) ) {
@@ -107,7 +107,7 @@ class WP_Block_Supports_Position_Functions {
 			return $block_content;
 		}
 
-		$global_settings          = wp_get_global_settings();
+		$global_settings          = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
 		$theme_has_sticky_support = $global_settings['position']['sticky'] ?? false;
 		$theme_has_fixed_support  = $global_settings['position']['fixed'] ?? false;
 
@@ -122,14 +122,14 @@ class WP_Block_Supports_Position_Functions {
 
 		$viewport_settings        = $global_settings['viewport'] ?? null;
 		$responsive_media_queries = WP_Theme_JSON::get_viewport_media_queries( $viewport_settings );
-		$class_name               = wp_unique_id( 'wp-container-' );
+		$class_name               = WP_Functions_Functions::wp_unique_id( 'wp-container-' );
 		$selector                 = ".$class_name";
 		$position_styles          = array();
 		$wrapper_classes          = array();
 		$base_position            = $style_attribute['position'] ?? null;
 
 		// Default viewport (base) position styles.
-		$base_styles = wp_get_position_support_styles(
+		$base_styles = WP_Block_Supports_Position_Functions::wp_get_position_support_styles(
 			$selector,
 			$base_position,
 			$allowed_position_types
@@ -156,7 +156,7 @@ class WP_Block_Supports_Position_Functions {
 				? array_replace( $base_position, $viewport_position_style )
 				: $viewport_position_style;
 
-			$viewport_styles = wp_get_position_support_styles(
+			$viewport_styles = WP_Block_Supports_Position_Functions::wp_get_position_support_styles(
 				$selector,
 				$viewport_position,
 				$allowed_position_types
@@ -190,7 +190,7 @@ class WP_Block_Supports_Position_Functions {
 			/*
 			 * Add to the style engine store to enqueue and render position styles.
 			 */
-			wp_style_engine_get_stylesheet_from_css_rules(
+			WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules(
 				$position_styles,
 				array(
 					'context'  => 'block-supports',

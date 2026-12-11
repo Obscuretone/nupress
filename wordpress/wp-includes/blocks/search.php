@@ -26,7 +26,7 @@ function render_block_core_search( $attributes ) {
 function register_block_core_search() {
 	return WP_Blocks_Search_Functions::register_block_core_search();
 }
-add_action( 'init', 'register_block_core_search' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_search' );
 
 /**
  * Builds the correct top level classnames for the 'core/search' block.

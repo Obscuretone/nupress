@@ -74,7 +74,7 @@ final class WP_Interactivity_Dangerous_HTML implements JsonSerializable, Iterato
 	public function __wakeup(): void {
 		$this->html = null;
 
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			__METHOD__,
 			__( 'A token that marks HTML as trusted should not be unserialized. The unserialized token holds no HTML and does not render.' ),
 			'7.2.0'

@@ -141,4 +141,4 @@ function block_core_breadcrumbs_get_terms_breadcrumbs( $post_id, $post_type ) {
 function register_block_core_breadcrumbs() {
 	return WP_Blocks_Breadcrumbs_Functions::register_block_core_breadcrumbs();
 }
-add_action( 'init', 'register_block_core_breadcrumbs' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_breadcrumbs' );

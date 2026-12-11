@@ -57,7 +57,7 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -71,7 +71,7 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<namespace>[a-zA-Z0-9_-]+)',
 			array(
@@ -85,7 +85,7 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<namespace>[a-zA-Z0-9_-]+)/(?P<name>[a-zA-Z0-9_-]+)',
 			array(
@@ -160,7 +160,7 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 			$data[]     = $this->prepare_response_for_collection( $block_type );
 		}
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -173,12 +173,12 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		$check = $this->check_read_permission();
-		if ( is_wp_error( $check ) ) {
+		if ( WP_Load_Functions::is_wp_error( $check ) ) {
 			return $check;
 		}
 		$block_name = sprintf( '%s/%s', $request['namespace'], $request['name'] );
 		$block_type = $this->get_block( $block_name );
-		if ( is_wp_error( $block_type ) ) {
+		if ( WP_Load_Functions::is_wp_error( $block_type ) ) {
 			return $block_type;
 		}
 
@@ -193,16 +193,16 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the block type is visible, WP_Error otherwise.
 	 */
 	protected function check_read_permission() {
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-			if ( current_user_can( $post_type->cap->edit_posts ) ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
 		}
 
-		return new WP_Error( 'rest_block_type_cannot_view', __( 'Sorry, you are not allowed to manage block types.' ), array( 'status' => rest_authorization_required_code() ) );
+		return new WP_Error( 'rest_block_type_cannot_view', __( 'Sorry, you are not allowed to manage block types.' ), array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() ) );
 	}
 
 	/**
@@ -233,12 +233,12 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 	public function get_item( $request ) {
 		$block_name = sprintf( '%s/%s', $request['namespace'], $request['name'] );
 		$block_type = $this->get_block( $block_name );
-		if ( is_wp_error( $block_type ) ) {
+		if ( WP_Load_Functions::is_wp_error( $block_type ) ) {
 			return $block_type;
 		}
 		$data = $this->prepare_item_for_response( $block_type, $request );
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -266,11 +266,11 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 		$fields = $this->get_fields_for_response( $request );
 		$data   = array();
 
-		if ( rest_is_field_included( 'attributes', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'attributes', $fields ) ) {
 			$data['attributes'] = $block_type->get_attributes();
 		}
 
-		if ( rest_is_field_included( 'is_dynamic', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'is_dynamic', $fields ) ) {
 			$data['is_dynamic'] = $block_type->is_dynamic();
 		}
 
@@ -315,7 +315,7 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 			$deprecated_fields
 		);
 		foreach ( $extra_fields as $extra_field ) {
-			if ( rest_is_field_included( $extra_field, $fields ) ) {
+			if ( WP_REST_Api_Functions::rest_is_field_included( $extra_field, $fields ) ) {
 				if ( isset( $block_type->$extra_field ) ) {
 					$field = $block_type->$extra_field;
 					if ( in_array( $extra_field, $deprecated_fields, true ) && is_array( $field ) ) {
@@ -327,11 +327,11 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 				} else {
 					$field = '';
 				}
-				$data[ $extra_field ] = rest_sanitize_value_from_schema( $field, $schema['properties'][ $extra_field ] );
+				$data[ $extra_field ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $field, $schema['properties'][ $extra_field ] );
 			}
 		}
 
-		if ( rest_is_field_included( 'styles', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'styles', $fields ) ) {
 			$styles = $this->style_registry->get_registered_styles_for_block( $block_type->name );
 			$styles = array_values( $styles );
 
@@ -354,9 +354,9 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $block_type ) );
 		}
 
@@ -387,22 +387,22 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 
 		$links = array(
 			'collection' => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 			'self'       => array(
-				'href' => rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $block_type->name ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $block_type->name ) ),
 			),
 			'up'         => array(
-				'href' => rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $namespace ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $namespace ) ),
 			),
 		);
 
 		if ( $block_type->is_dynamic() ) {
 			$links['https://api.w.org/render-block'] = array(
-				'href' => add_query_arg(
+				'href' => WP_Functions_Functions::add_query_arg(
 					'context',
 					'edit',
-					rest_url( sprintf( '%s/%s/%s', 'wp/v2', 'block-renderer', $block_type->name ) )
+					WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', 'wp/v2', 'block-renderer', $block_type->name ) )
 				),
 			);
 		}

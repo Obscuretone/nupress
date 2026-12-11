@@ -12,7 +12,7 @@ class WP_Blocks_Gallery_Functions {
 			foreach ( $parsed_block['innerBlocks'] as $key => $inner_block ) {
 				if ( 'core/image' === $inner_block['blockName'] ) {
 					if ( ! isset( $parsed_block['innerBlocks'][ $key ]['attrs']['data-id'] ) && isset( $inner_block['attrs']['id'] ) ) {
-						$parsed_block['innerBlocks'][ $key ]['attrs']['data-id'] = esc_attr( $inner_block['attrs']['id'] );
+						$parsed_block['innerBlocks'][ $key ]['attrs']['data-id'] = WP_Formatting_Functions::esc_attr( $inner_block['attrs']['id'] );
 					}
 				}
 			}
@@ -46,7 +46,7 @@ class WP_Blocks_Gallery_Functions {
 		// Get spacing CSS variable from preset value if provided.
 		if ( is_string( $gap ) && str_contains( $gap, 'var:preset|spacing|' ) ) {
 			$index_to_splice = strrpos( $gap, '|' ) + 1;
-			$slug            = _wp_to_kebab_case( substr( $gap, $index_to_splice ) );
+			$slug            = WP_Functions_Functions::_wp_to_kebab_case( substr( $gap, $index_to_splice ) );
 			$gap             = "var(--wp--preset--spacing--$slug)";
 		}
 
@@ -68,7 +68,7 @@ class WP_Blocks_Gallery_Functions {
 		}
 
 		$aspect_ratio = $viewport_style['aspectRatio'] ?? null;
-		if ( ! block_core_gallery_is_valid_aspect_ratio( $aspect_ratio ) ) {
+		if ( ! WP_Blocks_Gallery_Functions::block_core_gallery_is_valid_aspect_ratio( $aspect_ratio ) ) {
 			return array();
 		}
 
@@ -197,7 +197,7 @@ class WP_Blocks_Gallery_Functions {
 				// `single`/`page`) resolve against the actual post at render time even
 				// though the editor has no concrete post to preview — the editor gates
 				// the dynamic-mode UI on that same context (see `use-dynamic-gallery.js`).
-				$post_id = $block->context['postId'] ?? get_the_ID();
+				$post_id = $block->context['postId'] ?? WP_Post_Template_Functions::get_the_ID();
 				if ( ! $post_id ) {
 					return array();
 				}
@@ -249,12 +249,12 @@ class WP_Blocks_Gallery_Functions {
 			// Gutenberg uses 'media'/'attachment'; WP Core uses 'file'/'post'.
 			case 'media':
 			case 'file':
-				$attrs['href']            = wp_get_attachment_url( $attachment_id );
+				$attrs['href']            = WP_Post_Functions::wp_get_attachment_url( $attachment_id );
 				$attrs['linkDestination'] = 'media';
 				break;
 			case 'attachment':
 			case 'post':
-				$attrs['href']            = get_attachment_link( $attachment_id );
+				$attrs['href']            = WP_Link_Template_Functions::get_attachment_link( $attachment_id );
 				$attrs['linkDestination'] = 'attachment';
 				break;
 			case 'lightbox':
@@ -281,12 +281,12 @@ class WP_Blocks_Gallery_Functions {
 			// Run the aspect ratio through the same sanitization used for every other
 			// block inline style, so an unsafe value can't break out of the style
 			// attribute or inject additional markup.
-			$img_attr['style'] = safecss_filter_attr(
+			$img_attr['style'] = WP_Kses_Functions::safecss_filter_attr(
 				sprintf( 'aspect-ratio:%s;object-fit:cover;', $aspect_ratio )
 			);
 		}
 
-		$image_markup = wp_get_attachment_image( $attachment_id, $size_slug, false, $img_attr );
+		$image_markup = WP_Media_Functions::wp_get_attachment_image( $attachment_id, $size_slug, false, $img_attr );
 		if ( ! $image_markup ) {
 			return '';
 		}
@@ -297,7 +297,7 @@ class WP_Blocks_Gallery_Functions {
 				'data-id'  => (string) $attachment_id,
 				'sizeSlug' => $size_slug,
 			),
-			block_core_gallery_dynamic_image_link_attributes( $attachment_id, $attributes )
+			WP_Blocks_Gallery_Functions::block_core_gallery_dynamic_image_link_attributes( $attachment_id, $attributes )
 		);
 
 		if ( $aspect_ratio && 'auto' !== $aspect_ratio ) {
@@ -309,9 +309,9 @@ class WP_Blocks_Gallery_Functions {
 		if ( ! empty( $image_attributes['href'] ) ) {
 			$image_markup = sprintf(
 				'<a href="%1$s"%2$s%3$s>%4$s</a>',
-				esc_url( $image_attributes['href'] ),
-				isset( $image_attributes['linkTarget'] ) ? ' target="' . esc_attr( $image_attributes['linkTarget'] ) . '"' : '',
-				isset( $image_attributes['rel'] ) ? ' rel="' . esc_attr( $image_attributes['rel'] ) . '"' : '',
+				WP_Formatting_Functions::esc_url( $image_attributes['href'] ),
+				isset( $image_attributes['linkTarget'] ) ? ' target="' . WP_Formatting_Functions::esc_attr( $image_attributes['linkTarget'] ) . '"' : '',
+				isset( $image_attributes['rel'] ) ? ' rel="' . WP_Formatting_Functions::esc_attr( $image_attributes['rel'] ) . '"' : '',
 				$image_markup
 			);
 		}
@@ -320,18 +320,18 @@ class WP_Blocks_Gallery_Functions {
 		// preview, which builds the caption from the REST `caption.raw` value. Gap:
 		// the REST API exposes no caption run through `wp_get_attachment_caption`, so
 		// that filter isn't applied here either.
-		$attachment = get_post( $attachment_id );
+		$attachment = WP_Post_Functions::get_post( $attachment_id );
 		$caption    = $attachment ? $attachment->post_excerpt : '';
 		if ( '' !== $caption ) {
 			$image_markup .= sprintf(
 				'<figcaption class="wp-element-caption">%s</figcaption>',
-				wp_kses_post( $caption )
+				WP_Kses_Functions::wp_kses_post( $caption )
 			);
 		}
 
 		$figure = sprintf(
 			'<figure class="wp-block-image size-%1$s">%2$s</figure>',
-			esc_attr( $size_slug ),
+			WP_Formatting_Functions::esc_attr( $size_slug ),
 			$image_markup
 		);
 
@@ -370,7 +370,7 @@ class WP_Blocks_Gallery_Functions {
 		// The gap/randomOrder/lightbox post-processing below then runs over the
 		// constructed markup unchanged.
 		if ( ! empty( $attributes['dynamicContent'] ) ) {
-			$attachment_ids = block_core_gallery_resolve_dynamic_source( $attributes['dynamicContent'], $block );
+			$attachment_ids = WP_Blocks_Gallery_Functions::block_core_gallery_resolve_dynamic_source( $attributes['dynamicContent'], $block );
 
 			// Nothing resolved — no attachments, or an unrecognized source. Render
 			// nothing rather than an empty gallery wrapper; a saved caption is
@@ -386,7 +386,7 @@ class WP_Blocks_Gallery_Functions {
 			// of queries up front instead of paying ~two queries per attachment.
 			// Term cache is left cold: the render path doesn't read attachment terms.
 			if ( count( $attachment_ids ) > 1 ) {
-				_prime_post_caches( $attachment_ids, false, true );
+				WP_Post_Functions::_prime_post_caches( $attachment_ids, false, true );
 			}
 
 			// Expose the gallery's provided context (plus galleryId/postId/postType)
@@ -404,7 +404,7 @@ class WP_Blocks_Gallery_Functions {
 
 			$images_markup = '';
 			foreach ( $attachment_ids as $attachment_id ) {
-				$images_markup .= block_core_gallery_render_dynamic_image( $attachment_id, $attributes, $image_context );
+				$images_markup .= WP_Blocks_Gallery_Functions::block_core_gallery_render_dynamic_image( $attachment_id, $attributes, $image_context );
 			}
 
 			// Build the wrapper rather than parsing/splicing saved markup.
@@ -439,7 +439,7 @@ class WP_Blocks_Gallery_Functions {
 			? $attributes['style']
 			: array();
 
-		$global_settings          = wp_get_global_settings();
+		$global_settings          = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
 		$viewport_settings        = $global_settings['viewport'] ?? null;
 		$responsive_media_queries = array();
 		foreach ( array( 'WP_Theme_JSON_Gutenberg', 'WP_Theme_JSON' ) as $theme_json_class_name ) {
@@ -457,7 +457,7 @@ class WP_Blocks_Gallery_Functions {
 			$viewport_style = $style_attr[ $breakpoint ] ?? null;
 			if (
 				is_array( $viewport_style ) &&
-				block_core_gallery_is_valid_aspect_ratio( $viewport_style['aspectRatio'] ?? null )
+				WP_Blocks_Gallery_Functions::block_core_gallery_is_valid_aspect_ratio( $viewport_style['aspectRatio'] ?? null )
 			) {
 				$has_viewport_aspect_ratio = true;
 				break;
@@ -470,10 +470,10 @@ class WP_Blocks_Gallery_Functions {
 		 * of layout styles. The responsive aspect ratio rules are not layout styles,
 		 * so they keep rendering either way.
 		 */
-		$should_generate_gap_styles = $is_flex_layout && ! current_theme_supports( 'disable-layout-styles' );
+		$should_generate_gap_styles = $is_flex_layout && ! WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' );
 
 		if ( $should_generate_gap_styles || $has_viewport_aspect_ratio ) {
-			$unique_gallery_classname = wp_unique_id( 'wp-block-gallery-' );
+			$unique_gallery_classname = WP_Functions_Functions::wp_unique_id( 'wp-block-gallery-' );
 			$processed_content->add_class( $unique_gallery_classname );
 			$gallery_styles = array();
 
@@ -487,7 +487,7 @@ class WP_Blocks_Gallery_Functions {
 				$fallback_gap = 'var( --wp--style--gallery-gap-default, var( --gallery-block--gutter-size, var( --wp--style--block-gap, 0.5em ) ) )';
 
 				if ( null === $global_styles ) {
-					$global_styles = function_exists( 'wp_get_global_styles' ) ? wp_get_global_styles() : array();
+					$global_styles = function_exists( 'wp_get_global_styles' ) ? WP_Global_Styles_And_Settings_Functions::wp_get_global_styles() : array();
 				}
 
 				$global_gallery_styles = $global_styles['blocks']['core/gallery'] ?? array();
@@ -498,7 +498,7 @@ class WP_Blocks_Gallery_Functions {
 				$block_gap  = $has_block_gap
 					? $style_attr['spacing']['blockGap']
 					: $global_gallery_gap;
-				$gap_column = block_core_gallery_get_column_gap_value( $block_gap, $fallback_gap );
+				$gap_column = WP_Blocks_Gallery_Functions::block_core_gallery_get_column_gap_value( $block_gap, $fallback_gap );
 
 				// Set the CSS variable to the column value for Gallery's flex width calculations.
 				$gallery_styles[] = array(
@@ -533,7 +533,7 @@ class WP_Blocks_Gallery_Functions {
 						$gallery_styles[] = array(
 							'selector'     => ".wp-block-gallery.{$unique_gallery_classname}",
 							'declarations' => array(
-								'--wp--style--unstable-gallery-gap' => block_core_gallery_get_column_gap_value(
+								'--wp--style--unstable-gallery-gap' => WP_Blocks_Gallery_Functions::block_core_gallery_get_column_gap_value(
 									$viewport_gap,
 									$fallback_gap
 								),
@@ -544,7 +544,7 @@ class WP_Blocks_Gallery_Functions {
 
 					$gallery_styles = array_merge(
 						$gallery_styles,
-						block_core_gallery_get_responsive_flex_style_rules(
+						WP_Blocks_Gallery_Functions::block_core_gallery_get_responsive_flex_style_rules(
 							".{$unique_gallery_classname}",
 							$viewport_style,
 							$media_query
@@ -554,7 +554,7 @@ class WP_Blocks_Gallery_Functions {
 
 				$gallery_styles = array_merge(
 					$gallery_styles,
-					block_core_gallery_get_responsive_aspect_ratio_style_rules(
+					WP_Blocks_Gallery_Functions::block_core_gallery_get_responsive_aspect_ratio_style_rules(
 						".{$unique_gallery_classname}",
 						$viewport_style,
 						$media_query
@@ -562,7 +562,7 @@ class WP_Blocks_Gallery_Functions {
 				);
 			}
 
-			wp_style_engine_get_stylesheet_from_css_rules(
+			WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules(
 				$gallery_styles,
 				array( 'context' => 'block-supports' )
 			);
@@ -606,7 +606,7 @@ class WP_Blocks_Gallery_Functions {
 		}
 
 		// Gets all image IDs from the state that match this gallery's ID.
-		$state      = wp_interactivity_state( 'core/image' );
+		$state      = WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_state( 'core/image' );
 		$gallery_id = $block->context['galleryId'] ?? null;
 		$image_ids  = array();
 
@@ -629,7 +629,7 @@ class WP_Blocks_Gallery_Functions {
 			$processor->set_attribute( 'data-wp-interactive', 'core/gallery' );
 			$processor->set_attribute(
 				'data-wp-context',
-				wp_json_encode(
+				WP_Functions_Functions::wp_json_encode(
 					array( 'galleryId' => $gallery_id ),
 					JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
 				)
@@ -638,7 +638,7 @@ class WP_Blocks_Gallery_Functions {
 				$wp_key = $processor->get_attribute( 'data-wp-key' );
 				if ( $wp_key && isset( $state['metadata'][ $wp_key ] ) ) {
 					$alt = $state['metadata'][ $wp_key ]['alt'];
-					wp_interactivity_state(
+					WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_state(
 						'core/image',
 						array(
 							'metadata' => array(
@@ -666,7 +666,7 @@ class WP_Blocks_Gallery_Functions {
 
 	/** @see register_block_core_gallery() */
 	public static function register_block_core_gallery() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/gallery',
 			array(
 				'render_callback' => 'block_core_gallery_render',

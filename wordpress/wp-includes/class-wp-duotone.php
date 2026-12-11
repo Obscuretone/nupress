@@ -680,7 +680,7 @@ class WP_Duotone {
 					'theme.json',
 					'settings.color.duotone'
 				);
-				_doing_it_wrong( __METHOD__, $error_message, '6.3.0' );
+				WP_Functions_Functions::_doing_it_wrong( __METHOD__, $error_message, '6.3.0' );
 			} else {
 				$duotone_values['r'][] = $color['r'] / 255;
 				$duotone_values['g'][] = $color['g'] / 255;
@@ -703,7 +703,7 @@ class WP_Duotone {
 			style="visibility: hidden; position: absolute; left: -9999px; overflow: hidden;"
 		>
 			<defs>
-				<filter id="<?php echo esc_attr( $filter_id ); ?>">
+				<filter id="<?php echo WP_Formatting_Functions::esc_attr( $filter_id ); ?>">
 					<feColorMatrix
 						color-interpolation-filters="sRGB"
 						type="matrix"
@@ -715,10 +715,10 @@ class WP_Duotone {
 						"
 					/>
 					<feComponentTransfer color-interpolation-filters="sRGB" >
-						<feFuncR type="table" tableValues="<?php echo esc_attr( implode( ' ', $duotone_values['r'] ) ); ?>" />
-						<feFuncG type="table" tableValues="<?php echo esc_attr( implode( ' ', $duotone_values['g'] ) ); ?>" />
-						<feFuncB type="table" tableValues="<?php echo esc_attr( implode( ' ', $duotone_values['b'] ) ); ?>" />
-						<feFuncA type="table" tableValues="<?php echo esc_attr( implode( ' ', $duotone_values['a'] ) ); ?>" />
+						<feFuncR type="table" tableValues="<?php echo WP_Formatting_Functions::esc_attr( implode( ' ', $duotone_values['r'] ) ); ?>" />
+						<feFuncG type="table" tableValues="<?php echo WP_Formatting_Functions::esc_attr( implode( ' ', $duotone_values['g'] ) ); ?>" />
+						<feFuncB type="table" tableValues="<?php echo WP_Formatting_Functions::esc_attr( implode( ' ', $duotone_values['b'] ) ); ?>" />
+						<feFuncA type="table" tableValues="<?php echo WP_Formatting_Functions::esc_attr( implode( ' ', $duotone_values['a'] ) ); ?>" />
 					</feComponentTransfer>
 					<feComposite in2="SourceGraphic" operator="in" />
 				</filter>
@@ -753,7 +753,7 @@ class WP_Duotone {
 	 * @return string Duotone filter CSS id.
 	 */
 	public static function get_filter_id_from_preset( $preset ) {
-		_deprecated_function( __FUNCTION__, '6.3.0' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '6.3.0' );
 
 		$filter_id = '';
 		if ( isset( $preset['slug'] ) ) {
@@ -776,7 +776,7 @@ class WP_Duotone {
 	 * @return string The SVG for the filter definition.
 	 */
 	public static function get_filter_svg_from_preset( $preset ) {
-		_deprecated_function( __FUNCTION__, '6.3.0' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '6.3.0' );
 
 		$filter_id = self::get_filter_id_from_preset( $preset );
 		return self::get_filter_svg( $filter_id, $preset['colors'] );
@@ -909,7 +909,7 @@ class WP_Duotone {
 				$filter_id,
 				'theme.json'
 			);
-			_doing_it_wrong( __METHOD__, $error_message, '6.3.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, $error_message, '6.3.0' );
 			return;
 		}
 		self::$used_global_styles_presets[ $filter_id ] = $global_styles_presets[ $filter_id ];
@@ -930,7 +930,7 @@ class WP_Duotone {
 		 * Previous `color.__experimentalDuotone` support flag is migrated
 		 * to `filter.duotone` via `block_type_metadata_settings` filter.
 		 */
-		if ( block_has_support( $block_type, array( 'filter', 'duotone' ), null ) ) {
+		if ( WP_Blocks_Functions::block_has_support( $block_type, array( 'filter', 'duotone' ), null ) ) {
 			if ( ! $block_type->attributes ) {
 				$block_type->attributes = array();
 			}
@@ -967,7 +967,7 @@ class WP_Duotone {
 		 * property has been, the experimental property value is copied into
 		 * `supports.filter.duotone`.
 		 */
-		$duotone_support = block_has_support( $block_type, array( 'filter', 'duotone' ) );
+		$duotone_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'filter', 'duotone' ) );
 		if ( ! $duotone_support ) {
 			return null;
 		}
@@ -978,14 +978,14 @@ class WP_Duotone {
 		 */
 		$experimental_duotone = $block_type->supports['color']['__experimentalDuotone'] ?? false;
 		if ( $experimental_duotone ) {
-			$root_selector = wp_get_block_css_selector( $block_type );
+			$root_selector = WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type );
 			return is_string( $experimental_duotone )
 				? WP_Theme_JSON::scope_selector( $root_selector, $experimental_duotone )
 				: $root_selector;
 		}
 
 		// Regular filter.duotone support uses filter.duotone selectors with fallbacks.
-		return wp_get_block_css_selector( $block_type, array( 'filter', 'duotone' ), true );
+		return WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type, array( 'filter', 'duotone' ), true );
 	}
 
 	/**
@@ -1004,13 +1004,13 @@ class WP_Duotone {
 			return self::$global_styles_presets;
 		}
 		// Get the per block settings from the theme.json.
-		$tree              = wp_get_global_settings();
+		$tree              = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
 		$presets_by_origin = $tree['color']['duotone'] ?? array();
 
 		self::$global_styles_presets = array();
 		foreach ( $presets_by_origin as $presets ) {
 			foreach ( $presets as $preset ) {
-				$filter_id = self::get_filter_id( _wp_to_kebab_case( $preset['slug'] ) );
+				$filter_id = self::get_filter_id( WP_Functions_Functions::_wp_to_kebab_case( $preset['slug'] ) );
 
 				self::$global_styles_presets[ $filter_id ] = $preset;
 			}
@@ -1048,7 +1048,7 @@ class WP_Duotone {
 
 			// Value looks like this: 'var(--wp--preset--duotone--blue-orange)' or 'var:preset|duotone|blue-orange'.
 			$duotone_attr_path = array_merge( $block_node['path'], array( 'filter', 'duotone' ) );
-			$duotone_attr      = _wp_array_get( $theme_json, $duotone_attr_path, array() );
+			$duotone_attr      = WP_Functions_Functions::_wp_array_get( $theme_json, $duotone_attr_path, array() );
 
 			if ( empty( $duotone_attr ) ) {
 				continue;
@@ -1129,14 +1129,14 @@ class WP_Duotone {
 				self::enqueue_global_styles_preset( $filter_id, $duotone_selector, $filter_value );
 
 			} elseif ( $is_css ) {
-				$slug         = wp_unique_id( sanitize_key( $duotone_attr . '-' ) ); // e.g. 'unset-1'.
+				$slug         = WP_Functions_Functions::wp_unique_id( WP_Formatting_Functions::sanitize_key( $duotone_attr . '-' ) ); // e.g. 'unset-1'.
 				$filter_id    = self::get_filter_id( $slug ); // e.g. 'wp-duotone-filter-unset-1'.
 				$filter_value = $duotone_attr; // e.g. 'unset'.
 
 				// Just block CSS.
 				self::enqueue_block_css( $filter_id, $duotone_selector, $filter_value );
 			} else {
-				$slug         = wp_unique_id( sanitize_key( implode( '-', $duotone_attr ) . '-' ) ); // e.g. '000000-ffffff-2'.
+				$slug         = WP_Functions_Functions::wp_unique_id( WP_Formatting_Functions::sanitize_key( implode( '-', $duotone_attr ) . '-' ) ); // e.g. '000000-ffffff-2'.
 				$filter_id    = self::get_filter_id( $slug ); // e.g. 'wp-duotone-filter-000000-ffffff-2'.
 				$filter_value = self::get_filter_url( $filter_id ); // e.g. 'url(#wp-duotone-filter-000000-ffffff-2)'.
 				$filter_data  = array(
@@ -1174,7 +1174,7 @@ class WP_Duotone {
 	 * @return string Filtered block content.
 	 */
 	public static function restore_image_outer_container( $block_content ) {
-		if ( wp_theme_has_theme_json() ) {
+		if ( WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			return $block_content;
 		}
 
@@ -1211,7 +1211,7 @@ class WP_Duotone {
 	 */
 	public static function output_block_styles() {
 		if ( ! empty( self::$block_css_declarations ) ) {
-			wp_style_engine_get_stylesheet_from_css_rules(
+			WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules(
 				self::$block_css_declarations,
 				array(
 					'context' => 'block-supports',
@@ -1230,7 +1230,7 @@ class WP_Duotone {
 	 */
 	public static function output_global_styles() {
 		if ( ! empty( self::$used_global_styles_presets ) ) {
-			wp_add_inline_style( 'global-styles', self::get_global_styles_presets( self::$used_global_styles_presets ) );
+			WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'global-styles', self::get_global_styles_presets( self::$used_global_styles_presets ) );
 		}
 	}
 
@@ -1248,16 +1248,16 @@ class WP_Duotone {
 		}
 
 		// In block themes, the CSS is added in the head via wp_add_inline_style in the wp_enqueue_scripts action.
-		if ( ! wp_is_block_theme() ) {
+		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
 			$style_tag_id = 'core-block-supports-duotone';
-			wp_register_style( $style_tag_id, false );
+			WP_Functions_Wp_Styles_Functions::wp_register_style( $style_tag_id, false );
 			if ( ! empty( self::$used_global_styles_presets ) ) {
-				wp_add_inline_style( $style_tag_id, self::get_global_styles_presets( self::$used_global_styles_presets ) );
+				WP_Functions_Wp_Styles_Functions::wp_add_inline_style( $style_tag_id, self::get_global_styles_presets( self::$used_global_styles_presets ) );
 			}
 			if ( ! empty( self::$block_css_declarations ) ) {
-				wp_add_inline_style( $style_tag_id, wp_style_engine_get_stylesheet_from_css_rules( self::$block_css_declarations ) );
+				WP_Functions_Wp_Styles_Functions::wp_add_inline_style( $style_tag_id, WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules( self::$block_css_declarations ) );
 			}
-			wp_enqueue_style( $style_tag_id );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( $style_tag_id );
 		}
 	}
 
@@ -1314,7 +1314,7 @@ class WP_Duotone {
 		$duotone_support = $metadata['supports']['color']['__experimentalDuotone'] ?? null;
 
 		if ( ! isset( $settings['supports']['filter']['duotone'] ) && null !== $duotone_support ) {
-			_wp_array_set( $settings, array( 'supports', 'filter', 'duotone' ), (bool) $duotone_support );
+			WP_Functions_Functions::_wp_array_set( $settings, array( 'supports', 'filter', 'duotone' ), (bool) $duotone_support );
 		}
 
 		return $settings;
@@ -1334,7 +1334,7 @@ class WP_Duotone {
 	 * @return string The CSS filter property value.
 	 */
 	public static function get_filter_css_property_value_from_preset( $preset ) {
-		_deprecated_function( __FUNCTION__, '6.3.0' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '6.3.0' );
 
 		if ( isset( $preset['colors'] ) && is_string( $preset['colors'] ) ) {
 			return $preset['colors'];

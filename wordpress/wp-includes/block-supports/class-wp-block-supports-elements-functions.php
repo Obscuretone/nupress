@@ -8,7 +8,7 @@
 class WP_Block_Supports_Elements_Functions {
 	/** @see wp_get_elements_class_name() */
 	public static function wp_get_elements_class_name(): string {
-		return wp_unique_prefixed_id( 'wp-elements-' );
+		return WP_Functions_Functions::wp_unique_prefixed_id( 'wp-elements-' );
 	}
 
 	/** @see wp_should_add_elements_class_name() */
@@ -69,7 +69,7 @@ class WP_Block_Supports_Elements_Functions {
 			}
 
 			foreach ( $element_config['paths'] as $path ) {
-				if ( null !== _wp_array_get( $elements_style_attributes, $path, null ) ) {
+				if ( null !== WP_Functions_Functions::_wp_array_get( $elements_style_attributes, $path, null ) ) {
 					return true;
 				}
 			}
@@ -91,7 +91,7 @@ class WP_Block_Supports_Elements_Functions {
 		 * have changed and require deprecating.
 		 */
 		if ( is_string( $parsed_block ) ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'wp_render_elements_support_styles',
 				'6.6.0',
 				__( 'Use as a `pre_render_block` filter is deprecated. Use with `render_block_data` instead.' )
@@ -108,9 +108,9 @@ class WP_Block_Supports_Elements_Functions {
 			return $parsed_block;
 		}
 
-		$skip_link_color_serialization         = wp_should_skip_block_supports_serialization( $block_type, 'color', 'link' );
-		$skip_heading_color_serialization      = wp_should_skip_block_supports_serialization( $block_type, 'color', 'heading' );
-		$skip_button_color_serialization       = wp_should_skip_block_supports_serialization( $block_type, 'color', 'button' );
+		$skip_link_color_serialization         = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'color', 'link' );
+		$skip_heading_color_serialization      = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'color', 'heading' );
+		$skip_button_color_serialization       = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'color', 'button' );
 		$skips_all_element_color_serialization = $skip_link_color_serialization &&
 			$skip_heading_color_serialization &&
 			$skip_button_color_serialization;
@@ -125,14 +125,14 @@ class WP_Block_Supports_Elements_Functions {
 			'heading' => array( 'skip' => $skip_heading_color_serialization ),
 		);
 
-		if ( ! wp_should_add_elements_class_name( $parsed_block, $options ) ) {
+		if ( ! WP_Block_Supports_Elements_Functions::wp_should_add_elements_class_name( $parsed_block, $options ) ) {
 			return $parsed_block;
 		}
 
-		$class_name         = wp_get_elements_class_name();
+		$class_name         = WP_Block_Supports_Elements_Functions::wp_get_elements_class_name();
 		$updated_class_name = isset( $parsed_block['attrs']['className'] ) ? $parsed_block['attrs']['className'] . " $class_name" : $class_name;
 
-		_wp_array_set( $parsed_block, array( 'attrs', 'className' ), $updated_class_name );
+		WP_Functions_Functions::_wp_array_set( $parsed_block, array( 'attrs', 'className' ), $updated_class_name );
 
 		// Generate element styles based on selector and store in style engine for enqueuing.
 		$element_types = array(
@@ -161,7 +161,7 @@ class WP_Block_Supports_Elements_Functions {
 
 			// Process primary element type styles.
 			if ( $element_style_object ) {
-				wp_style_engine_get_styles(
+				WP_Style_Engine_Functions::wp_style_engine_get_styles(
 					$element_style_object,
 					array(
 						'selector' => $element_config['selector'],
@@ -170,7 +170,7 @@ class WP_Block_Supports_Elements_Functions {
 				);
 
 				if ( isset( $element_style_object[':hover'], $element_config['hover_selector'] ) ) {
-					wp_style_engine_get_styles(
+					WP_Style_Engine_Functions::wp_style_engine_get_styles(
 						$element_style_object[':hover'],
 						array(
 							'selector' => $element_config['hover_selector'],
@@ -186,7 +186,7 @@ class WP_Block_Supports_Elements_Functions {
 					$element_style_object = $element_block_styles[ $element ] ?? null;
 
 					if ( $element_style_object ) {
-						wp_style_engine_get_styles(
+						WP_Style_Engine_Functions::wp_style_engine_get_styles(
 							$element_style_object,
 							array(
 								'selector' => ".$class_name $element",

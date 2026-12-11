@@ -41,4 +41,4 @@ function block_core_archives_build_dropdown_script( $dropdown_id ) {
 function register_block_core_archives() {
 	return WP_Blocks_Archives_Functions::register_block_core_archives();
 }
-add_action( 'init', 'register_block_core_archives' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_archives' );

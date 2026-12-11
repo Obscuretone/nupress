@@ -6,7 +6,7 @@
  * @since 5.5.0
  */
 
-add_theme_support( 'core-block-patterns' );
+WP_Theme_Functions::add_theme_support( 'core-block-patterns' );
 
 /**
  * Registers a new block pattern.
@@ -143,4 +143,4 @@ function _register_remote_theme_patterns() {
 function _register_theme_block_patterns() {
 	return WP_Block_Patterns_Functions::_register_theme_block_patterns();
 }
-add_action( 'init', '_register_theme_block_patterns' );
+WP_Plugin_Functions::add_action( 'init', '_register_theme_block_patterns' );

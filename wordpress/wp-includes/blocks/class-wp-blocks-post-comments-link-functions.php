@@ -11,7 +11,7 @@ class WP_Blocks_Post_Comments_Link_Functions {
 		if (
 			! isset( $block->context['postId'] ) ||
 			isset( $block->context['postId'] ) &&
-			! comments_open( $block->context['postId'] )
+			! WP_Comment_Template_Functions::comments_open( $block->context['postId'] )
 		) {
 			return '';
 		}
@@ -24,9 +24,9 @@ class WP_Blocks_Post_Comments_Link_Functions {
 			$classes[] = 'has-link-color';
 		}
 		$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => implode( ' ', $classes ) ) );
-		$comments_number    = (int) get_comments_number( $block->context['postId'] );
-		$comments_link      = get_comments_link( $block->context['postId'] );
-		$post_title         = get_the_title( $block->context['postId'] );
+		$comments_number    = (int) WP_Comment_Template_Functions::get_comments_number( $block->context['postId'] );
+		$comments_link      = WP_Comment_Template_Functions::get_comments_link( $block->context['postId'] );
+		$post_title         = WP_Post_Template_Functions::get_the_title( $block->context['postId'] );
 		$comment_html       = '';
 
 		if ( 0 === $comments_number ) {
@@ -43,17 +43,17 @@ class WP_Blocks_Post_Comments_Link_Functions {
 					'%1$s comments<span class="screen-reader-text"> on %2$s</span>',
 					$comments_number
 				),
-				esc_html( number_format_i18n( $comments_number ) ),
+				WP_Formatting_Functions::esc_html( WP_Functions_Functions::number_format_i18n( $comments_number ) ),
 				$post_title
 			);
 		}
 
-		return '<div ' . $wrapper_attributes . '><a href=' . esc_url( $comments_link ) . '>' . $comment_html . '</a></div>';
+		return '<div ' . $wrapper_attributes . '><a href=' . WP_Formatting_Functions::esc_url( $comments_link ) . '>' . $comment_html . '</a></div>';
 	}
 
 	/** @see register_block_core_post_comments_link() */
 	public static function register_block_core_post_comments_link() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-comments-link',
 			array(
 				'render_callback' => 'render_block_core_post_comments_link',

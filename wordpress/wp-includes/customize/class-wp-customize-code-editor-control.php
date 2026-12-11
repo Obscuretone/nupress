@@ -47,7 +47,7 @@ class WP_Customize_Code_Editor_Control extends WP_Customize_Control {
 	 * @since 4.9.0
 	 */
 	public function enqueue() {
-		$this->editor_settings = wp_enqueue_code_editor(
+		$this->editor_settings = WP_General_Template_Functions::wp_enqueue_code_editor(
 			array_merge(
 				array(
 					'type'       => $this->code_type,

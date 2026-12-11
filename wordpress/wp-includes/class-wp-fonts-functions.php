@@ -29,7 +29,7 @@ class WP_Fonts_Functions {
 			return;
 		}
 
-		wp_print_font_faces( $fonts );
+		WP_Fonts_Functions::wp_print_font_faces( $fonts );
 	}
 
 	/** @see wp_register_font_collection() */
@@ -44,7 +44,7 @@ class WP_Fonts_Functions {
 
 	/** @see wp_get_font_dir() */
 	public static function wp_get_font_dir() {
-		return wp_font_dir( false );
+		return WP_Fonts_Functions::wp_font_dir( false );
 	}
 
 	/** @see wp_font_dir() */
@@ -56,25 +56,25 @@ class WP_Fonts_Functions {
 		 * directly and when the upload directory is filtered in the Font Face
 		 * REST API endpoint.
 		 */
-		add_filter( 'upload_dir', '_wp_filter_font_directory' );
-		$font_dir = wp_upload_dir( null, $create_dir, false );
-		remove_filter( 'upload_dir', '_wp_filter_font_directory' );
+		WP_Plugin_Functions::add_filter( 'upload_dir', '_wp_filter_font_directory' );
+		$font_dir = WP_Functions_Functions::wp_upload_dir( null, $create_dir, false );
+		WP_Plugin_Functions::remove_filter( 'upload_dir', '_wp_filter_font_directory' );
 		return $font_dir;
 	}
 
 	/** @see _wp_filter_font_directory() */
 	public static function _wp_filter_font_directory( $font_dir ) {
-		if ( doing_filter( 'font_dir' ) ) {
+		if ( WP_Plugin_Functions::doing_filter( 'font_dir' ) ) {
 			// Avoid an infinite loop.
 			return $font_dir;
 		}
 
 		$font_dir = array(
-			'path'    => untrailingslashit( $font_dir['basedir'] ) . '/fonts',
-			'url'     => untrailingslashit( $font_dir['baseurl'] ) . '/fonts',
+			'path'    => WP_Formatting_Functions::untrailingslashit( $font_dir['basedir'] ) . '/fonts',
+			'url'     => WP_Formatting_Functions::untrailingslashit( $font_dir['baseurl'] ) . '/fonts',
 			'subdir'  => '',
-			'basedir' => untrailingslashit( $font_dir['basedir'] ) . '/fonts',
-			'baseurl' => untrailingslashit( $font_dir['baseurl'] ) . '/fonts',
+			'basedir' => WP_Formatting_Functions::untrailingslashit( $font_dir['basedir'] ) . '/fonts',
+			'baseurl' => WP_Formatting_Functions::untrailingslashit( $font_dir['baseurl'] ) . '/fonts',
 			'error'   => false,
 		);
 
@@ -105,7 +105,7 @@ class WP_Fonts_Functions {
 			return;
 		}
 
-		$font_faces_ids = get_children(
+		$font_faces_ids = WP_Post_Functions::get_children(
 			array(
 				'post_parent' => $post_id,
 				'post_type'   => 'wp_font_face',
@@ -114,7 +114,7 @@ class WP_Fonts_Functions {
 		);
 
 		foreach ( $font_faces_ids as $font_faces_id ) {
-			wp_delete_post( $font_faces_id, true );
+			WP_Post_Functions::wp_delete_post( $font_faces_id, true );
 		}
 	}
 
@@ -124,17 +124,17 @@ class WP_Fonts_Functions {
 			return;
 		}
 
-		$font_files = get_post_meta( $post_id, '_wp_font_face_file', false );
-		$font_dir   = untrailingslashit( wp_get_font_dir()['basedir'] );
+		$font_files = WP_Post_Functions::get_post_meta( $post_id, '_wp_font_face_file', false );
+		$font_dir   = WP_Formatting_Functions::untrailingslashit( WP_Fonts_Functions::wp_get_font_dir()['basedir'] );
 
 		foreach ( $font_files as $font_file ) {
-			wp_delete_file( $font_dir . '/' . $font_file );
+			WP_Functions_Functions::wp_delete_file( $font_dir . '/' . $font_file );
 		}
 	}
 
 	/** @see _wp_register_default_font_collections() */
 	public static function _wp_register_default_font_collections() {
-		wp_register_font_collection(
+		WP_Fonts_Functions::wp_register_font_collection(
 			'google-fonts',
 			array(
 				'name'          => _x( 'Google Fonts', 'font collection name' ),

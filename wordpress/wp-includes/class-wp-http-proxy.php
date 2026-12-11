@@ -176,7 +176,7 @@ class WP_HTTP_Proxy {
 			return true;
 		}
 
-		$home = parse_url( get_option( 'siteurl' ) );
+		$home = parse_url( WP_Option_Functions::get_option( 'siteurl' ) );
 
 		/**
 		 * Filters whether to preempt sending the request through the proxy.

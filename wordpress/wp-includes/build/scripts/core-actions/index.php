@@ -48,4 +48,4 @@
 function register_core_entity_actions() {
 	return WP_Build_Scripts_Core_Actions_Index_Functions::register_core_entity_actions();
 }
-add_action( 'wp_entity_actions_api_init', 'register_core_entity_actions', 0 );
+WP_Plugin_Functions::add_action( 'wp_entity_actions_api_init', 'register_core_entity_actions', 0 );

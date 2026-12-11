@@ -80,7 +80,7 @@ class WP_Textdomain_Registry {
 	 * @since 6.5.0
 	 */
 	public function init() {
-		add_action( 'upgrader_process_complete', array( $this, 'invalidate_mo_files_cache' ), 10, 2 );
+		WP_Plugin_Functions::add_action( 'upgrader_process_complete', array( $this, 'invalidate_mo_files_cache' ), 10, 2 );
 	}
 
 	/**
@@ -272,7 +272,7 @@ class WP_Textdomain_Registry {
 			return;
 		}
 
-		$translation_types = array_unique( wp_list_pluck( $hook_extra['translations'], 'type' ) );
+		$translation_types = array_unique( WP_Functions_Functions::wp_list_pluck( $hook_extra['translations'], 'type' ) );
 
 		foreach ( $translation_types as $type ) {
 			switch ( $type ) {

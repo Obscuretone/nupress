@@ -28,4 +28,4 @@ function render_block_core_term_description( $attributes, $content, $block ) {
 function register_block_core_term_description() {
 	return WP_Blocks_Term_Description_Functions::register_block_core_term_description();
 }
-add_action( 'init', 'register_block_core_term_description' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_term_description' );

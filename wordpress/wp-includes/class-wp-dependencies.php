@@ -221,7 +221,7 @@ class WP_Dependencies {
 				$keep_going = false; // Item doesn't exist.
 			} elseif ( count( $missing_dependencies ) > 0 ) {
 				if ( ! in_array( $handle, $this->dependencies_with_missing_dependencies, true ) ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						get_class( $this ) . '::add',
 						$this->get_dependency_warning_message( $handle, $missing_dependencies ),
 						'6.9.1'
@@ -315,7 +315,7 @@ class WP_Dependencies {
 			return false;
 		}
 		if ( 'conditional' === $key && '_required-conditional-dependency_' !== $value ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'WP_Dependencies::add_data()',
 				'6.9.0',
 				__( 'IE conditional comments are ignored by all supported browsers.' )
@@ -546,7 +546,7 @@ class WP_Dependencies {
 	public function get_etag( $load ) {
 		global $wp_version;
 
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 
 		$etag = "WP:{$wp_version};";
 
@@ -582,7 +582,7 @@ class WP_Dependencies {
 			/* translators: 1: Handle, 2: List of missing dependency handles. */
 			__( 'The handle "%1$s" was enqueued with dependencies that are not registered: %2$s.' ),
 			$handle,
-			implode( wp_get_list_item_separator(), $missing_dependency_handles )
+			implode( WP_L10n_Functions::wp_get_list_item_separator(), $missing_dependency_handles )
 		);
 	}
 }

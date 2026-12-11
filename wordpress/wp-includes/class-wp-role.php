@@ -58,7 +58,7 @@ class WP_Role {
 	 */
 	public function add_cap( $cap, $grant = true ) {
 		$this->capabilities[ $cap ] = $grant;
-		wp_roles()->add_cap( $this->name, $cap, $grant );
+		WP_Capabilities_Functions::wp_roles()->add_cap( $this->name, $cap, $grant );
 	}
 
 	/**
@@ -70,7 +70,7 @@ class WP_Role {
 	 */
 	public function remove_cap( $cap ) {
 		unset( $this->capabilities[ $cap ] );
-		wp_roles()->remove_cap( $this->name, $cap );
+		WP_Capabilities_Functions::wp_roles()->remove_cap( $this->name, $cap );
 	}
 
 	/**

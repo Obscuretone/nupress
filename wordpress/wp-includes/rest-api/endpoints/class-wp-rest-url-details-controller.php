@@ -33,7 +33,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 	 * @since 5.9.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -132,7 +132,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error The parsed details as a response object. WP_Error if there are errors.
 	 */
 	public function parse_url_details( $request ) {
-		$url = untrailingslashit( $request['url'] );
+		$url = WP_Formatting_Functions::untrailingslashit( $request['url'] );
 
 		if ( empty( $url ) ) {
 			return new WP_Error( 'rest_invalid_url', __( 'Invalid URL' ), array( 'status' => 404 ) );
@@ -150,7 +150,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 			$remote_url_response = $this->get_remote_url( $url );
 
 			// Exit if we don't have a valid body or it's empty.
-			if ( is_wp_error( $remote_url_response ) || empty( $remote_url_response ) ) {
+			if ( WP_Load_Functions::is_wp_error( $remote_url_response ) || empty( $remote_url_response ) ) {
 				return $remote_url_response;
 			}
 
@@ -172,7 +172,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 		);
 
 		// Wrap the data in a response object.
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
 		/**
 		 * Filters the URL data for the response.
@@ -195,12 +195,12 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has permission, else WP_Error.
 	 */
 	public function permissions_check() {
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
 
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-			if ( current_user_can( $post_type->cap->edit_posts ) ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
 		}
@@ -208,7 +208,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 		return new WP_Error(
 			'rest_cannot_view_url_details',
 			__( 'Sorry, you are not allowed to process remote URLs.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -232,7 +232,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 		 * we are able to work around this issue.
 		 * Example UA string: `WP-URLDetails/5.9-alpha-51389 (+http://localhost:8888)`.
 		*/
-		$modified_user_agent = 'WP-URLDetails/' . get_bloginfo( 'version' ) . ' (+' . get_bloginfo( 'url' ) . ')';
+		$modified_user_agent = 'WP-URLDetails/' . WP_General_Template_Functions::get_bloginfo( 'version' ) . ' (+' . WP_General_Template_Functions::get_bloginfo( 'url' ) . ')';
 
 		$args = array(
 			'limit_response_size' => 150 * KB_IN_BYTES,
@@ -251,9 +251,9 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 		 */
 		$args = apply_filters( 'rest_url_details_http_request_args', $args, $url );
 
-		$response = wp_safe_remote_get( $url, $args );
+		$response = WP_HTTP_Functions::wp_safe_remote_get( $url, $args );
 
-		if ( WP_Http::OK !== wp_remote_retrieve_response_code( $response ) ) {
+		if ( WP_Http::OK !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
 			// Not saving the error response to cache since the error might be temporary.
 			return new WP_Error(
 				'no_response',
@@ -262,7 +262,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$remote_body = wp_remote_retrieve_body( $response );
+		$remote_body = WP_HTTP_Functions::wp_remote_retrieve_body( $response );
 
 		if ( empty( $remote_body ) ) {
 			return new WP_Error(
@@ -425,8 +425,8 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 	 * @return string The prepared metadata.
 	 */
 	private function prepare_metadata_for_output( $metadata ) {
-		$metadata = html_entity_decode( $metadata, ENT_QUOTES, get_bloginfo( 'charset' ) );
-		$metadata = wp_strip_all_tags( $metadata );
+		$metadata = html_entity_decode( $metadata, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
+		$metadata = WP_Formatting_Functions::wp_strip_all_tags( $metadata );
 		return $metadata;
 	}
 
@@ -451,7 +451,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 	 * @return mixed The value from the cache.
 	 */
 	private function get_cache( $key ) {
-		return get_site_transient( $key );
+		return WP_Option_Functions::get_site_transient( $key );
 	}
 
 	/**
@@ -478,7 +478,7 @@ class WP_REST_URL_Details_Controller extends WP_REST_Controller {
 		 */
 		$cache_expiration = apply_filters( 'rest_url_details_cache_expiration', $ttl );
 
-		return set_site_transient( $key, $data, $cache_expiration );
+		return WP_Option_Functions::set_site_transient( $key, $data, $cache_expiration );
 	}
 
 	/**

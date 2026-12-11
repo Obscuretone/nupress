@@ -8,7 +8,7 @@
 class WP_Media_Template_Functions {
 	/** @see wp_underscore_audio_template() */
 	public static function wp_underscore_audio_template() {
-		$audio_types = wp_get_audio_extensions();
+		$audio_types = WP_Media_Functions::wp_get_audio_extensions();
 		?>
 <audio style="visibility: hidden"
 	controls
@@ -43,7 +43,7 @@ class WP_Media_Template_Functions {
 
 	/** @see wp_underscore_video_template() */
 	public static function wp_underscore_video_template() {
-		$video_types = wp_get_video_extensions();
+		$video_types = WP_Media_Functions::wp_get_video_extensions();
 		?>
 <#  var w_rule = '', classes = [],
 		w, h, settings = wp.media.view.settings,
@@ -145,7 +145,7 @@ class WP_Media_Template_Functions {
 			/* translators: 1: Link to tutorial, 2: Additional link attributes, 3: Accessibility text. */
 			__( '<a href="%1$s" %2$s>Learn how to describe the purpose of the image%3$s</a>. Leave empty if the image is purely decorative.' ),
 			/* translators: Localized tutorial, if one exists. W3C Web Accessibility Initiative link has list of existing translations. */
-			esc_url( __( 'https://www.w3.org/WAI/tutorials/images/decision-tree/' ) ),
+			WP_Formatting_Functions::esc_url( __( 'https://www.w3.org/WAI/tutorials/images/decision-tree/' ) ),
 			'target="_blank"',
 			sprintf(
 				'<span class="screen-reader-text"> %s</span><span aria-hidden="true" class="dashicons dashicons-external"></span>',
@@ -223,7 +223,7 @@ class WP_Media_Template_Functions {
 		<# if ( data.message ) { #>
 			<h2 class="upload-message">{{ data.message }}</h2>
 		<# } #>
-		<?php if ( ! _device_can_upload() ) : ?>
+		<?php if ( ! WP_Functions_Functions::_device_can_upload() ) : ?>
 			<div class="upload-ui">
 				<h2 class="upload-instructions"><?php _e( 'Your browser cannot upload files' ); ?></h2>
 				<p>
@@ -236,7 +236,7 @@ class WP_Media_Template_Functions {
 					?>
 				</p>
 			</div>
-		<?php elseif ( is_multisite() && ! is_upload_space_available() ) : ?>
+		<?php elseif ( WP_Load_Functions::is_multisite() && ! WP_MS_Functions_Functions::is_upload_space_available() ) : ?>
 			<div class="upload-ui">
 				<h2 class="upload-instructions"><?php _e( 'Upload Limit Exceeded' ); ?></h2>
 				<?php
@@ -260,16 +260,16 @@ class WP_Media_Template_Functions {
 					/** This action is documented in wp-admin/includes/media.php */
 					do_action( 'pre-plupload-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
 
-					if ( 10 === remove_action( 'post-plupload-upload-ui', 'media_upload_flash_bypass' ) ) {
+					if ( 10 === WP_Plugin_Functions::remove_action( 'post-plupload-upload-ui', 'media_upload_flash_bypass' ) ) {
 						/** This action is documented in wp-admin/includes/media.php */
 						do_action( 'post-plupload-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
-						add_action( 'post-plupload-upload-ui', 'media_upload_flash_bypass' );
+						WP_Plugin_Functions::add_action( 'post-plupload-upload-ui', 'media_upload_flash_bypass' );
 					} else {
 						/** This action is documented in wp-admin/includes/media.php */
 						do_action( 'post-plupload-upload-ui' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
 					}
 
-					$max_upload_size = wp_max_upload_size();
+					$max_upload_size = WP_Media_Functions::wp_max_upload_size();
 					if ( ! $max_upload_size ) {
 						$max_upload_size = 0;
 					}
@@ -280,7 +280,7 @@ class WP_Media_Template_Functions {
 						printf(
 							/* translators: %s: Maximum allowed file size. */
 							__( 'Maximum upload file size: %s.' ),
-							esc_html( size_format( $max_upload_size ) )
+							WP_Formatting_Functions::esc_html( WP_Functions_Functions::size_format( $max_upload_size ) )
 						);
 					?>
 				</p>
@@ -305,7 +305,7 @@ class WP_Media_Template_Functions {
 
 	<?php // Template for the view switchers, used for example in the Media Grid. ?>
 	<script type="text/html" id="tmpl-media-library-view-switcher">
-		<a href="<?php echo esc_url( add_query_arg( 'mode', 'list', admin_url( 'upload.php' ) ) ); ?>" class="view-list">
+		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'mode', 'list', WP_Link_Template_Functions::admin_url( 'upload.php' ) ) ); ?>" class="view-list">
 			<span class="screen-reader-text">
 				<?php
 					/* translators: Hidden accessibility text. */
@@ -313,7 +313,7 @@ class WP_Media_Template_Functions {
 					?>
 			</span>
 		</a>
-		<a href="<?php echo esc_url( add_query_arg( 'mode', 'grid', admin_url( 'upload.php' ) ) ); ?>" class="view-grid current" aria-current="page">
+		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'mode', 'grid', WP_Link_Template_Functions::admin_url( 'upload.php' ) ) ); ?>" class="view-grid current" aria-current="page">
 			<span class="screen-reader-text">
 				<?php
 					/* translators: Hidden accessibility text. */
@@ -361,7 +361,7 @@ class WP_Media_Template_Functions {
 		<div class="attachment-media-view {{ data.orientation }}">
 			<?php
 				if ( isset( $_GET['error'] ) && 'deprecated' === $_GET['error'] ) {
-					wp_admin_notice(
+					WP_Functions_Functions::wp_admin_notice(
 						__( 'The Edit Media screen is deprecated as of WordPress 6.3. Please use the Media Library instead.' ),
 						array(
 							'id'                 => 'message',
@@ -503,7 +503,7 @@ class WP_Media_Template_Functions {
 					</span>
 					<p class="description" id="alt-text-description"><?php echo $alt_text_description; ?></p>
 				<# } #>
-				<?php if ( post_type_supports( 'attachment', 'title' ) ) : ?>
+				<?php if ( WP_Post_Functions::post_type_supports( 'attachment', 'title' ) ) : ?>
 				<span class="setting" data-setting="title">
 					<label for="attachment-details-two-column-title" class="name"><?php _e( 'Title' ); ?></label>
 					<input type="text" id="attachment-details-two-column-title" value="{{ data.title }}" {{ maybeReadOnly }} />
@@ -516,9 +516,9 @@ class WP_Media_Template_Functions {
 						'album'  => __( 'Album' ),
 					) as $key => $label ) :
 						?>
-				<span class="setting" data-setting="<?php echo esc_attr( $key ); ?>">
-					<label for="attachment-details-two-column-<?php echo esc_attr( $key ); ?>" class="name"><?php echo $label; ?></label>
-					<input type="text" id="attachment-details-two-column-<?php echo esc_attr( $key ); ?>" value="{{ data.<?php echo $key; ?> || data.meta.<?php echo $key; ?> || '' }}" />
+				<span class="setting" data-setting="<?php echo WP_Formatting_Functions::esc_attr( $key ); ?>">
+					<label for="attachment-details-two-column-<?php echo WP_Formatting_Functions::esc_attr( $key ); ?>" class="name"><?php echo $label; ?></label>
+					<input type="text" id="attachment-details-two-column-<?php echo WP_Formatting_Functions::esc_attr( $key ); ?>" value="{{ data.<?php echo $key; ?> || data.meta.<?php echo $key; ?> || '' }}" />
 				</span>
 				<?php endforeach; ?>
 				<# } #>
@@ -548,7 +548,7 @@ class WP_Media_Template_Functions {
 			<div class="actions">
 				<# if ( data.link ) { #>
 					<?php
-						$view_media_text = ( '1' === get_option( 'wp_attachment_pages_enabled' ) ) ? __( 'View attachment page' ) : __( 'View media file' );
+						$view_media_text = ( '1' === WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ) ) ? __( 'View attachment page' ) : __( 'View media file' );
 						?>
 					<a class="view-attachment" href="{{ data.link }}"><?php echo $view_media_text; ?></a>
 				<# } #>
@@ -759,7 +759,7 @@ class WP_Media_Template_Functions {
 			</span>
 			<p class="description" id="alt-text-description"><?php echo $alt_text_description; ?></p>
 		<# } #>
-		<?php if ( post_type_supports( 'attachment', 'title' ) ) : ?>
+		<?php if ( WP_Post_Functions::post_type_supports( 'attachment', 'title' ) ) : ?>
 		<span class="setting" data-setting="title">
 			<label for="attachment-details-title" class="name"><?php _e( 'Title' ); ?></label>
 			<input type="text" id="attachment-details-title" value="{{ data.title }}" {{ maybeReadOnly }} />
@@ -772,9 +772,9 @@ class WP_Media_Template_Functions {
 				'album'  => __( 'Album' ),
 			) as $key => $label ) :
 				?>
-		<span class="setting" data-setting="<?php echo esc_attr( $key ); ?>">
-			<label for="attachment-details-<?php echo esc_attr( $key ); ?>" class="name"><?php echo $label; ?></label>
-			<input type="text" id="attachment-details-<?php echo esc_attr( $key ); ?>" value="{{ data.<?php echo $key; ?> || data.meta.<?php echo $key; ?> || '' }}" />
+		<span class="setting" data-setting="<?php echo WP_Formatting_Functions::esc_attr( $key ); ?>">
+			<label for="attachment-details-<?php echo WP_Formatting_Functions::esc_attr( $key ); ?>" class="name"><?php echo $label; ?></label>
+			<input type="text" id="attachment-details-<?php echo WP_Formatting_Functions::esc_attr( $key ); ?>" value="{{ data.<?php echo $key; ?> || data.meta.<?php echo $key; ?> || '' }}" />
 		</span>
 		<?php endforeach; ?>
 		<# } #>
@@ -916,10 +916,10 @@ class WP_Media_Template_Functions {
 						foreach ( $sizes as $value => $name ) :
 							?>
 						<#
-						var size = data.sizes['<?php echo esc_js( $value ); ?>'];
+						var size = data.sizes['<?php echo WP_Formatting_Functions::esc_js( $value ); ?>'];
 						if ( size ) { #>
-							<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $value, 'full' ); ?>>
-								<?php echo esc_html( $name ); ?> &ndash; {{ size.width }} &times; {{ size.height }}
+							<option value="<?php echo WP_Formatting_Functions::esc_attr( $value ); ?>" <?php WP_General_Template_Functions::selected( $value, 'full' ); ?>>
+								<?php echo WP_Formatting_Functions::esc_html( $name ); ?> &ndash; {{ size.width }} &times; {{ size.height }}
 							</option>
 						<# } #>
 					<?php endforeach; ?>
@@ -959,10 +959,10 @@ class WP_Media_Template_Functions {
 			<select id="gallery-settings-columns" class="columns" name="columns"
 				data-setting="columns">
 				<?php for ( $i = 1; $i <= 9; $i++ ) : ?>
-					<option value="<?php echo esc_attr( $i ); ?>" <#
+					<option value="<?php echo WP_Formatting_Functions::esc_attr( $i ); ?>" <#
 						if ( <?php echo $i; ?> == wp.media.galleryDefaults.columns ) { #>selected="selected"<# }
 					#>>
-						<?php echo esc_html( $i ); ?>
+						<?php echo WP_Formatting_Functions::esc_html( $i ); ?>
 					</option>
 				<?php endfor; ?>
 			</select>
@@ -995,8 +995,8 @@ class WP_Media_Template_Functions {
 
 					foreach ( $size_names as $size => $label ) :
 						?>
-					<option value="<?php echo esc_attr( $size ); ?>">
-						<?php echo esc_html( $label ); ?>
+					<option value="<?php echo WP_Formatting_Functions::esc_attr( $size ); ?>">
+						<?php echo WP_Formatting_Functions::esc_html( $label ); ?>
 					</option>
 				<?php endforeach; ?>
 			</select>
@@ -1187,14 +1187,14 @@ class WP_Media_Template_Functions {
 										foreach ( $sizes as $value => $name ) :
 											?>
 										<#
-										var size = data.sizes['<?php echo esc_js( $value ); ?>'];
+										var size = data.sizes['<?php echo WP_Formatting_Functions::esc_js( $value ); ?>'];
 										if ( size ) { #>
-											<option value="<?php echo esc_attr( $value ); ?>">
-												<?php echo esc_html( $name ); ?> &ndash; {{ size.width }} &times; {{ size.height }}
+											<option value="<?php echo WP_Formatting_Functions::esc_attr( $value ); ?>">
+												<?php echo WP_Formatting_Functions::esc_html( $name ); ?> &ndash; {{ size.width }} &times; {{ size.height }}
 											</option>
 										<# } #>
 									<?php endforeach; ?>
-									<option value="<?php echo esc_attr( 'custom' ); ?>">
+									<option value="<?php echo WP_Formatting_Functions::esc_attr( 'custom' ); ?>">
 										<?php _e( 'Custom Size' ); ?>
 									</option>
 								</select>
@@ -1300,10 +1300,10 @@ class WP_Media_Template_Functions {
 			ogg: wp.media.view.settings.embedMimes.ogg
 		}; #>
 
-		<?php $audio_types = wp_get_audio_extensions(); ?>
+		<?php $audio_types = WP_Media_Functions::wp_get_audio_extensions(); ?>
 		<div class="media-embed media-embed-details">
 			<div class="embed-media-settings embed-audio-settings">
-				<?php wp_underscore_audio_template(); ?>
+				<?php WP_Media_Template_Functions::wp_underscore_audio_template(); ?>
 
 				<# if ( ! _.isEmpty( data.model.src ) ) {
 					ext = data.model.src.split('.').pop();
@@ -1381,7 +1381,7 @@ class WP_Media_Template_Functions {
 			webm: wp.media.view.settings.embedMimes.webm
 		}; #>
 
-		<?php $video_types = wp_get_video_extensions(); ?>
+		<?php $video_types = WP_Media_Functions::wp_get_video_extensions(); ?>
 		<div class="media-embed media-embed-details">
 			<div class="embed-media-settings embed-video-settings">
 				<div class="wp-video-holder">
@@ -1394,7 +1394,7 @@ class WP_Media_Template_Functions {
 				}
 				#>
 
-				<?php wp_underscore_video_template(); ?>
+				<?php WP_Media_Template_Functions::wp_underscore_video_template(); ?>
 
 				<# if ( ! _.isEmpty( data.model.src ) ) {
 					ext = data.model.src.split('.').pop();
@@ -1557,7 +1557,7 @@ class WP_Media_Template_Functions {
 					<div class="image-preview-wrap browser">
 						<img id="preview-favicon" src="{{ data.url }}" class="browser-icon-preview" alt="<?php esc_attr_e( 'Preview as a browser icon' ); ?>" />
 					</div>
-					<div class="site-icon-preview-site-title" aria-hidden="true"><# print( '<?php echo esc_js( get_bloginfo( 'name' ) ); ?>' ) #></div>
+					<div class="site-icon-preview-site-title" aria-hidden="true"><# print( '<?php echo WP_Formatting_Functions::esc_js( WP_General_Template_Functions::get_bloginfo( 'name' ) ); ?>' ) #></div>
 						<svg role="img" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg" class="close-button">
 							<path d="M12 13.0607L15.7123 16.773L16.773 15.7123L13.0607 12L16.773 8.28772L15.7123 7.22706L12 10.9394L8.28771 7.22705L7.22705 8.28771L10.9394 12L7.22706 15.7123L8.28772 16.773L12 13.0607Z" />
 						</svg>

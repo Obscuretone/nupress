@@ -52,10 +52,10 @@ final class WP_Recovery_Mode_Email_Service {
 	 */
 	public function maybe_send_recovery_mode_email( $rate_limit, $error, $extension ) {
 
-		$last_sent = get_option( self::RATE_LIMIT_OPTION );
+		$last_sent = WP_Option_Functions::get_option( self::RATE_LIMIT_OPTION );
 
 		if ( ! $last_sent || time() > $last_sent + $rate_limit ) {
-			if ( ! update_option( self::RATE_LIMIT_OPTION, time() ) ) {
+			if ( ! WP_Option_Functions::update_option( self::RATE_LIMIT_OPTION, time() ) ) {
 				return new WP_Error( 'storage_error', __( 'Could not update the email last sent time.' ) );
 			}
 
@@ -78,8 +78,8 @@ final class WP_Recovery_Mode_Email_Service {
 		$err_message = sprintf(
 			/* translators: 1: Last sent as a human time diff, 2: Wait time as a human time diff. */
 			__( 'A recovery link was already sent %1$s ago. Please wait another %2$s before requesting a new email.' ),
-			human_time_diff( $last_sent ),
-			human_time_diff( $last_sent + $rate_limit )
+			WP_Formatting_Functions::human_time_diff( $last_sent ),
+			WP_Formatting_Functions::human_time_diff( $last_sent + $rate_limit )
 		);
 
 		return new WP_Error( 'email_sent_already', $err_message );
@@ -93,7 +93,7 @@ final class WP_Recovery_Mode_Email_Service {
 	 * @return bool True on success, false on failure.
 	 */
 	public function clear_rate_limit() {
-		return delete_option( self::RATE_LIMIT_OPTION );
+		return WP_Option_Functions::delete_option( self::RATE_LIMIT_OPTION );
 	}
 
 	/**
@@ -114,13 +114,13 @@ final class WP_Recovery_Mode_Email_Service {
 	private function send_recovery_mode_email( $rate_limit, $error, $extension ) {
 
 		$url      = $this->link_service->generate_url();
-		$blogname = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+		$blogname = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
 
-		$switched_locale = switch_to_locale( get_locale() );
+		$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
 
 		if ( $extension ) {
 			$cause   = $this->get_cause( $extension );
-			$details = wp_strip_all_tags( wp_get_extension_error_description( $error ) );
+			$details = WP_Formatting_Functions::wp_strip_all_tags( WP_Error_Protection_Functions::wp_get_extension_error_description( $error ) );
 
 			if ( $details ) {
 				$header  = __( 'Error Details' );
@@ -183,11 +183,11 @@ When seeking help with this issue, you may be asked for some of the following in
 			),
 			array(
 				$url,
-				human_time_diff( time() + $rate_limit ),
+				WP_Formatting_Functions::human_time_diff( time() + $rate_limit ),
 				$cause ? "\n{$cause}\n" : "\n",
 				$details,
-				home_url( '/' ),
-				home_url( $_SERVER['REQUEST_URI'] ),
+				WP_Link_Template_Functions::home_url( '/' ),
+				WP_Link_Template_Functions::home_url( $_SERVER['REQUEST_URI'] ),
 				$support,
 				implode( "\r\n", $debug ),
 			),
@@ -224,14 +224,14 @@ When seeking help with this issue, you may be asked for some of the following in
 
 		$sent = wp_mail(
 			$email['to'],
-			wp_specialchars_decode( sprintf( $email['subject'], $blogname ) ),
+			WP_Formatting_Functions::wp_specialchars_decode( sprintf( $email['subject'], $blogname ) ),
 			$email['message'],
 			$email['headers'],
 			$email['attachments']
 		);
 
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 
 		return $sent;
@@ -245,11 +245,11 @@ When seeking help with this issue, you may be asked for some of the following in
 	 * @return string Email address to send recovery mode link to.
 	 */
 	private function get_recovery_mode_email_address() {
-		if ( defined( 'RECOVERY_MODE_EMAIL' ) && is_email( RECOVERY_MODE_EMAIL ) ) {
+		if ( defined( 'RECOVERY_MODE_EMAIL' ) && WP_Formatting_Functions::is_email( RECOVERY_MODE_EMAIL ) ) {
 			return RECOVERY_MODE_EMAIL;
 		}
 
-		return get_option( 'admin_email' );
+		return WP_Option_Functions::get_option( 'admin_email' );
 	}
 
 	/**
@@ -279,7 +279,7 @@ When seeking help with this issue, you may be asked for some of the following in
 			/* translators: %s: Plugin name. */
 			$cause = sprintf( __( 'In this case, WordPress caught an error with one of your plugins, %s.' ), $name );
 		} else {
-			$theme = wp_get_theme( $extension['slug'] );
+			$theme = WP_Theme_Functions::wp_get_theme( $extension['slug'] );
 			$name  = $theme->exists() ? $theme->display( 'Name' ) : $extension['slug'];
 
 			/* translators: %s: Theme name. */
@@ -307,7 +307,7 @@ When seeking help with this issue, you may be asked for some of the following in
 			WP_Admin_Plugin_Functions::register_legacy_functions();
 		}
 
-		$plugins = get_plugins();
+		$plugins = WP_Admin_Plugin_Functions::get_plugins();
 
 		// Assume plugin main file name first since it is a common convention.
 		if ( isset( $plugins[ "{$extension['slug']}/{$extension['slug']}.php" ] ) ) {
@@ -337,8 +337,8 @@ When seeking help with this issue, you may be asked for some of the following in
 	 * @return array An associative array of debug information.
 	 */
 	private function get_debug( $extension ) {
-		$theme      = wp_get_theme();
-		$wp_version = get_bloginfo( 'version' );
+		$theme      = WP_Theme_Functions::wp_get_theme();
+		$wp_version = WP_General_Template_Functions::get_bloginfo( 'version' );
 
 		$debug = array(
 			'wp'    => sprintf(

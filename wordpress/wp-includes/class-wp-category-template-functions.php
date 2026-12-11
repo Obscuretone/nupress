@@ -12,9 +12,9 @@ class WP_Category_Template_Functions {
 			$category = (int) $category;
 		}
 
-		$category = get_term_link( $category );
+		$category = WP_Taxonomy_Functions::get_term_link( $category );
 
-		if ( is_wp_error( $category ) ) {
+		if ( WP_Load_Functions::is_wp_error( $category ) ) {
 			return '';
 		}
 
@@ -23,15 +23,15 @@ class WP_Category_Template_Functions {
 
 	/** @see get_the_category() */
 	public static function get_the_category( $post_id = false ) {
-		$categories = get_the_terms( $post_id, 'category' );
-		if ( ! $categories || is_wp_error( $categories ) ) {
+		$categories = WP_Category_Template_Functions::get_the_terms( $post_id, 'category' );
+		if ( ! $categories || WP_Load_Functions::is_wp_error( $categories ) ) {
 			$categories = array();
 		}
 
 		$categories = array_values( $categories );
 
 		foreach ( array_keys( $categories ) as $key ) {
-			_make_cat_compat( $categories[ $key ] );
+			WP_Category_Functions::_make_cat_compat( $categories[ $key ] );
 		}
 
 		/**
@@ -50,7 +50,7 @@ class WP_Category_Template_Functions {
 	public static function get_the_category_list( $separator = '', $parents = '', $post_id = false ) {
 		global $wp_rewrite;
 
-		if ( ! is_object_in_taxonomy( get_post_type( $post_id ), 'category' ) ) {
+		if ( ! WP_Taxonomy_Functions::is_object_in_taxonomy( WP_Post_Functions::get_post_type( $post_id ), 'category' ) ) {
 			/** This filter is documented in wp-includes/category-template.php */
 			return apply_filters( 'the_category', '', $separator, $parents );
 		}
@@ -64,7 +64,7 @@ class WP_Category_Template_Functions {
 		 * @param int|false $post_id    ID of the post to retrieve categories for.
 		 *                              When `false`, defaults to the current post in the loop.
 		 */
-		$categories = apply_filters( 'the_category_list', get_the_category( $post_id ), $post_id );
+		$categories = apply_filters( 'the_category_list', WP_Category_Template_Functions::get_the_category( $post_id ), $post_id );
 
 		if ( empty( $categories ) ) {
 			/** This filter is documented in wp-includes/category-template.php */
@@ -81,20 +81,20 @@ class WP_Category_Template_Functions {
 				switch ( strtolower( $parents ) ) {
 					case 'multiple':
 						if ( $category->parent ) {
-							$thelist .= get_category_parents( $category->parent, true, $separator );
+							$thelist .= WP_Category_Template_Functions::get_category_parents( $category->parent, true, $separator );
 						}
-						$thelist .= '<a href="' . esc_url( get_category_link( $category->term_id ) ) . '" ' . $rel . '>' . $category->name . '</a></li>';
+						$thelist .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Category_Template_Functions::get_category_link( $category->term_id ) ) . '" ' . $rel . '>' . $category->name . '</a></li>';
 						break;
 					case 'single':
-						$thelist .= '<a href="' . esc_url( get_category_link( $category->term_id ) ) . '"  ' . $rel . '>';
+						$thelist .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Category_Template_Functions::get_category_link( $category->term_id ) ) . '"  ' . $rel . '>';
 						if ( $category->parent ) {
-							$thelist .= get_category_parents( $category->parent, false, $separator );
+							$thelist .= WP_Category_Template_Functions::get_category_parents( $category->parent, false, $separator );
 						}
 						$thelist .= $category->name . '</a></li>';
 						break;
 					case '':
 					default:
-						$thelist .= '<a href="' . esc_url( get_category_link( $category->term_id ) ) . '" ' . $rel . '>' . $category->name . '</a></li>';
+						$thelist .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Category_Template_Functions::get_category_link( $category->term_id ) ) . '" ' . $rel . '>' . $category->name . '</a></li>';
 				}
 			}
 			$thelist .= '</ul>';
@@ -107,20 +107,20 @@ class WP_Category_Template_Functions {
 				switch ( strtolower( $parents ) ) {
 					case 'multiple':
 						if ( $category->parent ) {
-							$thelist .= get_category_parents( $category->parent, true, $separator );
+							$thelist .= WP_Category_Template_Functions::get_category_parents( $category->parent, true, $separator );
 						}
-						$thelist .= '<a href="' . esc_url( get_category_link( $category->term_id ) ) . '" ' . $rel . '>' . $category->name . '</a>';
+						$thelist .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Category_Template_Functions::get_category_link( $category->term_id ) ) . '" ' . $rel . '>' . $category->name . '</a>';
 						break;
 					case 'single':
-						$thelist .= '<a href="' . esc_url( get_category_link( $category->term_id ) ) . '" ' . $rel . '>';
+						$thelist .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Category_Template_Functions::get_category_link( $category->term_id ) ) . '" ' . $rel . '>';
 						if ( $category->parent ) {
-							$thelist .= get_category_parents( $category->parent, false, $separator );
+							$thelist .= WP_Category_Template_Functions::get_category_parents( $category->parent, false, $separator );
 						}
 						$thelist .= "$category->name</a>";
 						break;
 					case '':
 					default:
-						$thelist .= '<a href="' . esc_url( get_category_link( $category->term_id ) ) . '" ' . $rel . '>' . $category->name . '</a>';
+						$thelist .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Category_Template_Functions::get_category_link( $category->term_id ) ) . '" ' . $rel . '>' . $category->name . '</a>';
 				}
 				++$i;
 			}
@@ -145,17 +145,17 @@ class WP_Category_Template_Functions {
 			return false;
 		}
 
-		return has_category( $category, $post );
+		return WP_Category_Template_Functions::has_category( $category, $post );
 	}
 
 	/** @see the_category() */
 	public static function the_category( $separator = '', $parents = '', $post_id = false ) {
-		echo get_the_category_list( $separator, $parents, $post_id );
+		echo WP_Category_Template_Functions::get_the_category_list( $separator, $parents, $post_id );
 	}
 
 	/** @see category_description() */
 	public static function category_description( $category = 0 ) {
-		return term_description( $category );
+		return WP_Category_Template_Functions::term_description( $category );
 	}
 
 	/** @see wp_list_categories() */
@@ -185,7 +185,7 @@ class WP_Category_Template_Functions {
 			'use_desc_for_title'  => 0,
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( ! isset( $parsed_args['pad_counts'] ) && $parsed_args['show_count'] && $parsed_args['hierarchical'] ) {
 			$parsed_args['pad_counts'] = true;
@@ -196,11 +196,11 @@ class WP_Category_Template_Functions {
 			$exclude_tree = array();
 
 			if ( $parsed_args['exclude_tree'] ) {
-				$exclude_tree = array_merge( $exclude_tree, wp_parse_id_list( $parsed_args['exclude_tree'] ) );
+				$exclude_tree = array_merge( $exclude_tree, WP_Functions_Functions::wp_parse_id_list( $parsed_args['exclude_tree'] ) );
 			}
 
 			if ( $parsed_args['exclude'] ) {
-				$exclude_tree = array_merge( $exclude_tree, wp_parse_id_list( $parsed_args['exclude'] ) );
+				$exclude_tree = array_merge( $exclude_tree, WP_Functions_Functions::wp_parse_id_list( $parsed_args['exclude'] ) );
 			}
 
 			$parsed_args['exclude_tree'] = $exclude_tree;
@@ -211,21 +211,21 @@ class WP_Category_Template_Functions {
 			$parsed_args['class'] = ( 'category' === $parsed_args['taxonomy'] ) ? 'categories' : $parsed_args['taxonomy'];
 		}
 
-		if ( ! taxonomy_exists( $parsed_args['taxonomy'] ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $parsed_args['taxonomy'] ) ) {
 			return false;
 		}
 
 		$show_option_all  = $parsed_args['show_option_all'];
 		$show_option_none = $parsed_args['show_option_none'];
 
-		$categories = get_categories( $parsed_args );
+		$categories = WP_Category_Functions::get_categories( $parsed_args );
 
 		$output = '';
 
 		if ( $parsed_args['title_li'] && 'list' === $parsed_args['style']
 			&& ( ! empty( $categories ) || ! $parsed_args['hide_title_if_empty'] )
 		) {
-			$output = '<li class="' . esc_attr( $parsed_args['class'] ) . '">' . $parsed_args['title_li'] . '<ul>';
+			$output = '<li class="' . WP_Formatting_Functions::esc_attr( $parsed_args['class'] ) . '">' . $parsed_args['title_li'] . '<ul>';
 		}
 
 		if ( empty( $categories ) ) {
@@ -242,14 +242,14 @@ class WP_Category_Template_Functions {
 				$posts_page = '';
 
 				// For taxonomies that belong only to custom post types, point to a valid archive.
-				$taxonomy_object = get_taxonomy( $parsed_args['taxonomy'] );
+				$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $parsed_args['taxonomy'] );
 				if ( ! in_array( 'post', $taxonomy_object->object_type, true ) && ! in_array( 'page', $taxonomy_object->object_type, true ) ) {
 					foreach ( $taxonomy_object->object_type as $object_type ) {
-						$_object_type = get_post_type_object( $object_type );
+						$_object_type = WP_Post_Functions::get_post_type_object( $object_type );
 
 						// Grab the first one.
 						if ( ! empty( $_object_type->has_archive ) ) {
-							$posts_page = get_post_type_archive_link( $object_type );
+							$posts_page = WP_Link_Template_Functions::get_post_type_archive_link( $object_type );
 							break;
 						}
 					}
@@ -257,14 +257,14 @@ class WP_Category_Template_Functions {
 
 				// Fallback for the 'All' link is the posts page.
 				if ( ! $posts_page ) {
-					if ( 'page' === get_option( 'show_on_front' ) && get_option( 'page_for_posts' ) ) {
-						$posts_page = get_permalink( get_option( 'page_for_posts' ) );
+					if ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && WP_Option_Functions::get_option( 'page_for_posts' ) ) {
+						$posts_page = WP_Link_Template_Functions::get_permalink( WP_Option_Functions::get_option( 'page_for_posts' ) );
 					} else {
-						$posts_page = home_url( '/' );
+						$posts_page = WP_Link_Template_Functions::home_url( '/' );
 					}
 				}
 
-				$posts_page = esc_url( $posts_page );
+				$posts_page = WP_Formatting_Functions::esc_url( $posts_page );
 				if ( 'list' === $parsed_args['style'] ) {
 					$output .= "<li class='cat-item-all'><a href='$posts_page'>$show_option_all</a></li>";
 				} else {
@@ -272,10 +272,10 @@ class WP_Category_Template_Functions {
 				}
 			}
 
-			if ( empty( $parsed_args['current_category'] ) && ( is_category() || is_tax() || is_tag() ) ) {
-				$current_term_object = get_queried_object();
+			if ( empty( $parsed_args['current_category'] ) && ( WP_Query_Functions::is_category() || WP_Query_Functions::is_tax() || WP_Query_Functions::is_tag() ) ) {
+				$current_term_object = WP_Query_Functions::get_queried_object();
 				if ( $current_term_object && $parsed_args['taxonomy'] === $current_term_object->taxonomy ) {
-					$parsed_args['current_category'] = get_queried_object_id();
+					$parsed_args['current_category'] = WP_Query_Functions::get_queried_object_id();
 				}
 			}
 
@@ -284,7 +284,7 @@ class WP_Category_Template_Functions {
 			} else {
 				$depth = -1; // Flat.
 			}
-			$output .= walk_category_tree( $categories, $depth, $parsed_args );
+			$output .= WP_Category_Template_Functions::walk_category_tree( $categories, $depth, $parsed_args );
 		}
 
 		if ( $parsed_args['title_li'] && 'list' === $parsed_args['style']
@@ -331,9 +331,9 @@ class WP_Category_Template_Functions {
 			'show_count' => 0,
 		);
 
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
-		$tags = get_terms(
+		$tags = WP_Taxonomy_Functions::get_terms(
 			array_merge(
 				$args,
 				array(
@@ -343,18 +343,18 @@ class WP_Category_Template_Functions {
 			)
 		); // Always query top tags.
 
-		if ( empty( $tags ) || is_wp_error( $tags ) ) {
+		if ( empty( $tags ) || WP_Load_Functions::is_wp_error( $tags ) ) {
 			return null;
 		}
 
 		foreach ( $tags as $key => $tag ) {
 			if ( 'edit' === $args['link'] ) {
-				$link = get_edit_term_link( $tag, $tag->taxonomy, $args['post_type'] );
+				$link = WP_Link_Template_Functions::get_edit_term_link( $tag, $tag->taxonomy, $args['post_type'] );
 			} else {
-				$link = get_term_link( $tag, $tag->taxonomy );
+				$link = WP_Taxonomy_Functions::get_term_link( $tag, $tag->taxonomy );
 			}
 
-			if ( is_wp_error( $link ) ) {
+			if ( WP_Load_Functions::is_wp_error( $link ) ) {
 				return null;
 			}
 
@@ -363,7 +363,7 @@ class WP_Category_Template_Functions {
 		}
 
 		// Here's where those top tags get sorted according to $args.
-		$return = wp_generate_tag_cloud( $tags, $args );
+		$return = WP_Category_Template_Functions::wp_generate_tag_cloud( $tags, $args );
 
 		/**
 		 * Filters the tag cloud output.
@@ -406,7 +406,7 @@ class WP_Category_Template_Functions {
 			'show_count'                 => 0,
 		);
 
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$return = ( 'array' === $args['format'] ) ? array() : '';
 
@@ -516,7 +516,7 @@ class WP_Category_Template_Functions {
 			$real_count = $real_counts[ $key ];
 
 			if ( $translate_nooped_plural ) {
-				$formatted_count = sprintf( translate_nooped_plural( $translate_nooped_plural, $real_count ), number_format_i18n( $real_count ) );
+				$formatted_count = sprintf( WP_L10n_Functions::translate_nooped_plural( $translate_nooped_plural, $real_count ), WP_Functions_Functions::number_format_i18n( $real_count ) );
 			} else {
 				$formatted_count = call_user_func( $args['topic_count_text_callback'], $real_count, $tag, $args );
 			}
@@ -531,7 +531,7 @@ class WP_Category_Template_Functions {
 				'real_count'      => $real_count,
 				'class'           => 'tag-cloud-link tag-link-' . $tag_id,
 				'font_size'       => $args['smallest'] + ( $count - $min_count ) * $font_step,
-				'aria_label'      => $aria_label ? sprintf( ' aria-label="%1$s (%2$s)"', esc_attr( $tag->name ), esc_attr( $formatted_count ) ) : '',
+				'aria_label'      => $aria_label ? sprintf( ' aria-label="%1$s (%2$s)"', WP_Formatting_Functions::esc_attr( $tag->name ), WP_Formatting_Functions::esc_attr( $formatted_count ) ) : '',
 				'show_count'      => $args['show_count'] ? '<span class="tag-link-count"> (' . $real_count . ')</span>' : '',
 			);
 		}
@@ -552,12 +552,12 @@ class WP_Category_Template_Functions {
 			$class = $tag_data['class'] . ' tag-link-position-' . ( $key + 1 );
 			$a[]   = sprintf(
 				'<a href="%1$s"%2$s class="%3$s" style="font-size: %4$s;"%5$s>%6$s%7$s</a>',
-				esc_url( $tag_data['url'] ),
+				WP_Formatting_Functions::esc_url( $tag_data['url'] ),
 				$tag_data['role'],
-				esc_attr( $class ),
-				esc_attr( str_replace( ',', '.', $tag_data['font_size'] ) . $args['unit'] ),
+				WP_Formatting_Functions::esc_attr( $class ),
+				WP_Formatting_Functions::esc_attr( str_replace( ',', '.', $tag_data['font_size'] ) . $args['unit'] ),
 				$tag_data['aria_label'],
-				esc_html( $tag_data['name'] ),
+				WP_Formatting_Functions::esc_html( $tag_data['name'] ),
 				$tag_data['show_count']
 			);
 		}
@@ -616,12 +616,12 @@ class WP_Category_Template_Functions {
 
 	/** @see get_tag_link() */
 	public static function get_tag_link( $tag ) {
-		return get_category_link( $tag );
+		return WP_Category_Template_Functions::get_category_link( $tag );
 	}
 
 	/** @see get_the_tags() */
 	public static function get_the_tags( $post = 0 ) {
-		$terms = get_the_terms( $post, 'post_tag' );
+		$terms = WP_Category_Template_Functions::get_the_terms( $post, 'post_tag' );
 
 		/**
 		 * Filters the array of tags for the given post.
@@ -638,7 +638,7 @@ class WP_Category_Template_Functions {
 
 	/** @see get_the_tag_list() */
 	public static function get_the_tag_list( $before = '', $sep = '', $after = '', $post_id = 0 ) {
-		$tag_list = get_the_term_list( $post_id, 'post_tag', $before, $sep, $after );
+		$tag_list = WP_Category_Template_Functions::get_the_term_list( $post_id, 'post_tag', $before, $sep, $after );
 
 		/**
 		 * Filters the tags list for a given post.
@@ -661,46 +661,46 @@ class WP_Category_Template_Functions {
 			$before = __( 'Tags:' ) . ' ';
 		}
 
-		$the_tags = get_the_tag_list( $before, $sep, $after );
+		$the_tags = WP_Category_Template_Functions::get_the_tag_list( $before, $sep, $after );
 
-		if ( ! is_wp_error( $the_tags ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $the_tags ) ) {
 			echo $the_tags;
 		}
 	}
 
 	/** @see tag_description() */
 	public static function tag_description( $tag = 0 ) {
-		return term_description( $tag );
+		return WP_Category_Template_Functions::term_description( $tag );
 	}
 
 	/** @see term_description() */
 	public static function term_description( $term = 0, $deprecated = null ) {
-		if ( ! $term && ( is_tax() || is_tag() || is_category() ) ) {
-			$term = get_queried_object();
+		if ( ! $term && ( WP_Query_Functions::is_tax() || WP_Query_Functions::is_tag() || WP_Query_Functions::is_category() ) ) {
+			$term = WP_Query_Functions::get_queried_object();
 			if ( $term ) {
 				$term = $term->term_id;
 			}
 		}
 
-		$description = get_term_field( 'description', $term );
+		$description = WP_Taxonomy_Functions::get_term_field( 'description', $term );
 
-		return is_wp_error( $description ) ? '' : $description;
+		return WP_Load_Functions::is_wp_error( $description ) ? '' : $description;
 	}
 
 	/** @see get_the_terms() */
 	public static function get_the_terms( $post, $taxonomy ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post ) {
 			return false;
 		}
 
-		$terms = get_object_term_cache( $post->ID, $taxonomy );
+		$terms = WP_Taxonomy_Functions::get_object_term_cache( $post->ID, $taxonomy );
 
 		if ( false === $terms ) {
-			$terms = wp_get_object_terms( $post->ID, $taxonomy );
-			if ( ! is_wp_error( $terms ) ) {
-				$term_ids = wp_list_pluck( $terms, 'term_id' );
+			$terms = WP_Taxonomy_Functions::wp_get_object_terms( $post->ID, $taxonomy );
+			if ( ! WP_Load_Functions::is_wp_error( $terms ) ) {
+				$term_ids = WP_Functions_Functions::wp_list_pluck( $terms, 'term_id' );
 				wp_cache_add( $post->ID, $term_ids, $taxonomy . '_relationships' );
 			}
 		}
@@ -725,9 +725,9 @@ class WP_Category_Template_Functions {
 
 	/** @see get_the_term_list() */
 	public static function get_the_term_list( $post_id, $taxonomy, $before = '', $sep = '', $after = '' ) {
-		$terms = get_the_terms( $post_id, $taxonomy );
+		$terms = WP_Category_Template_Functions::get_the_terms( $post_id, $taxonomy );
 
-		if ( is_wp_error( $terms ) ) {
+		if ( WP_Load_Functions::is_wp_error( $terms ) ) {
 			return $terms;
 		}
 
@@ -738,11 +738,11 @@ class WP_Category_Template_Functions {
 		$links = array();
 
 		foreach ( $terms as $term ) {
-			$link = get_term_link( $term, $taxonomy );
-			if ( is_wp_error( $link ) ) {
+			$link = WP_Taxonomy_Functions::get_term_link( $term, $taxonomy );
+			if ( WP_Load_Functions::is_wp_error( $link ) ) {
 				return $link;
 			}
-			$links[] = '<a href="' . esc_url( $link ) . '" rel="tag">' . $term->name . '</a>';
+			$links[] = '<a href="' . WP_Formatting_Functions::esc_url( $link ) . '" rel="tag">' . $term->name . '</a>';
 		}
 
 		/**
@@ -769,9 +769,9 @@ class WP_Category_Template_Functions {
 	/** @see get_term_parents_list() */
 	public static function get_term_parents_list( $term_id, $taxonomy, $args = array() ) {
 		$list = '';
-		$term = get_term( $term_id, $taxonomy );
+		$term = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy );
 
-		if ( is_wp_error( $term ) ) {
+		if ( WP_Load_Functions::is_wp_error( $term ) ) {
 			return $term;
 		}
 
@@ -788,24 +788,24 @@ class WP_Category_Template_Functions {
 			'inclusive' => true,
 		);
 
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		foreach ( array( 'link', 'inclusive' ) as $bool ) {
-			$args[ $bool ] = wp_validate_boolean( $args[ $bool ] );
+			$args[ $bool ] = WP_Functions_Functions::wp_validate_boolean( $args[ $bool ] );
 		}
 
-		$parents = get_ancestors( $term_id, $taxonomy, 'taxonomy' );
+		$parents = WP_Taxonomy_Functions::get_ancestors( $term_id, $taxonomy, 'taxonomy' );
 
 		if ( $args['inclusive'] ) {
 			array_unshift( $parents, $term_id );
 		}
 
 		foreach ( array_reverse( $parents ) as $term_id ) {
-			$parent = get_term( $term_id, $taxonomy );
+			$parent = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy );
 			$name   = ( 'slug' === $args['format'] ) ? $parent->slug : $parent->name;
 
 			if ( $args['link'] ) {
-				$list .= '<a href="' . esc_url( get_term_link( $parent->term_id, $taxonomy ) ) . '">' . $name . '</a>' . $args['separator'];
+				$list .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Taxonomy_Functions::get_term_link( $parent->term_id, $taxonomy ) ) . '">' . $name . '</a>' . $args['separator'];
 			} else {
 				$list .= $name . $args['separator'];
 			}
@@ -816,9 +816,9 @@ class WP_Category_Template_Functions {
 
 	/** @see the_terms() */
 	public static function the_terms( $post_id, $taxonomy, $before = '', $sep = ', ', $after = '' ) {
-		$term_list = get_the_term_list( $post_id, $taxonomy, $before, $sep, $after );
+		$term_list = WP_Category_Template_Functions::get_the_term_list( $post_id, $taxonomy, $before, $sep, $after );
 
-		if ( is_wp_error( $term_list ) ) {
+		if ( WP_Load_Functions::is_wp_error( $term_list ) ) {
 			return false;
 		}
 
@@ -838,24 +838,24 @@ class WP_Category_Template_Functions {
 
 	/** @see has_category() */
 	public static function has_category( $category = '', $post = null ) {
-		return has_term( $category, 'category', $post );
+		return WP_Category_Template_Functions::has_term( $category, 'category', $post );
 	}
 
 	/** @see has_tag() */
 	public static function has_tag( $tag = '', $post = null ) {
-		return has_term( $tag, 'post_tag', $post );
+		return WP_Category_Template_Functions::has_term( $tag, 'post_tag', $post );
 	}
 
 	/** @see has_term() */
 	public static function has_term( $term = '', $taxonomy = '', $post = null ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post ) {
 			return false;
 		}
 
-		$r = is_object_in_term( $post->ID, $taxonomy, $term );
-		if ( is_wp_error( $r ) ) {
+		$r = WP_Taxonomy_Functions::is_object_in_term( $post->ID, $taxonomy, $term );
+		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			return false;
 		}
 
@@ -866,7 +866,7 @@ class WP_Category_Template_Functions {
 	public static function get_category_parents( $category_id, $link = false, $separator = '/', $nicename = false, $deprecated = array() ) {
 
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( 'get_category_parents', '4.8.0' );
+			WP_Functions_Functions::_deprecated_argument( 'get_category_parents', '4.8.0' );
 		}
 
 		$format = $nicename ? 'slug' : 'name';
@@ -877,15 +877,15 @@ class WP_Category_Template_Functions {
 			'format'    => $format,
 		);
 
-		return get_term_parents_list( $category_id, 'category', $args );
+		return WP_Category_Template_Functions::get_term_parents_list( $category_id, 'category', $args );
 	}
 
 	/** @see get_the_category_by_ID() */
 	public static function get_the_category_by_ID( $cat_id ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
 		$cat_id   = (int) $cat_id;
-		$category = get_term( $cat_id );
+		$category = WP_Taxonomy_Functions::get_term( $cat_id );
 
-		if ( is_wp_error( $category ) ) {
+		if ( WP_Load_Functions::is_wp_error( $category ) ) {
 			return $category;
 		}
 
@@ -919,11 +919,11 @@ class WP_Category_Template_Functions {
 			'aria_describedby'  => '',
 		);
 
-		$defaults['selected'] = ( is_category() ) ? get_query_var( 'cat' ) : 0;
+		$defaults['selected'] = ( WP_Query_Functions::is_category() ) ? WP_Query_Functions::get_query_var( 'cat' ) : 0;
 
 		// Back compat.
 		if ( isset( $args['type'] ) && 'link' === $args['type'] ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'wp_dropdown_categories',
 				'3.0.0',
 				sprintf(
@@ -937,7 +937,7 @@ class WP_Category_Template_Functions {
 		}
 
 		// Parse incoming $args into an array and merge it with $defaults.
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$option_none_value = $parsed_args['option_none_value'];
 
@@ -955,14 +955,14 @@ class WP_Category_Template_Functions {
 		// Avoid clashes with the 'name' param of get_terms().
 		$get_terms_args = $parsed_args;
 		unset( $get_terms_args['name'] );
-		$categories = get_terms( $get_terms_args );
+		$categories = WP_Taxonomy_Functions::get_terms( $get_terms_args );
 
-		$name     = esc_attr( $parsed_args['name'] );
-		$class    = esc_attr( $parsed_args['class'] );
-		$id       = $parsed_args['id'] ? esc_attr( $parsed_args['id'] ) : $name;
+		$name     = WP_Formatting_Functions::esc_attr( $parsed_args['name'] );
+		$class    = WP_Formatting_Functions::esc_attr( $parsed_args['class'] );
+		$id       = $parsed_args['id'] ? WP_Formatting_Functions::esc_attr( $parsed_args['id'] ) : $name;
 		$required = $parsed_args['required'] ? 'required' : '';
 
-		$aria_describedby_attribute = $parsed_args['aria_describedby'] ? ' aria-describedby="' . esc_attr( $parsed_args['aria_describedby'] ) . '"' : '';
+		$aria_describedby_attribute = $parsed_args['aria_describedby'] ? ' aria-describedby="' . WP_Formatting_Functions::esc_attr( $parsed_args['aria_describedby'] ) . '"' : '';
 
 		if ( ! $parsed_args['hide_if_empty'] || ! empty( $categories ) ) {
 			$output = "<select $required name='$name' id='$id' class='$class'$tab_index_attribute$aria_describedby_attribute>\n";
@@ -987,7 +987,7 @@ class WP_Category_Template_Functions {
 			 * @param WP_Term|null $category The category object, or null if there's no corresponding category.
 			 */
 			$show_option_none = apply_filters( 'list_cats', $parsed_args['show_option_none'], null );
-			$output          .= "\t<option value='" . esc_attr( $option_none_value ) . "' selected='selected'>$show_option_none</option>\n";
+			$output          .= "\t<option value='" . WP_Formatting_Functions::esc_attr( $option_none_value ) . "' selected='selected'>$show_option_none</option>\n";
 		}
 
 		if ( ! empty( $categories ) ) {
@@ -1004,8 +1004,8 @@ class WP_Category_Template_Functions {
 
 				/** This filter is documented in wp-includes/category-template.php */
 				$show_option_none = apply_filters( 'list_cats', $parsed_args['show_option_none'], null );
-				$selected         = selected( $option_none_value, $parsed_args['selected'], false );
-				$output          .= "\t<option value='" . esc_attr( $option_none_value ) . "'$selected>$show_option_none</option>\n";
+				$selected         = WP_General_Template_Functions::selected( $option_none_value, $parsed_args['selected'], false );
+				$output          .= "\t<option value='" . WP_Formatting_Functions::esc_attr( $option_none_value ) . "'$selected>$show_option_none</option>\n";
 			}
 
 			if ( $parsed_args['hierarchical'] ) {
@@ -1013,7 +1013,7 @@ class WP_Category_Template_Functions {
 			} else {
 				$depth = -1; // Flat.
 			}
-			$output .= walk_category_dropdown_tree( $categories, $depth, $parsed_args );
+			$output .= WP_Category_Template_Functions::walk_category_dropdown_tree( $categories, $depth, $parsed_args );
 		}
 
 		if ( ! $parsed_args['hide_if_empty'] || ! empty( $categories ) ) {

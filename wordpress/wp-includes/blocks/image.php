@@ -66,4 +66,4 @@ function block_core_image_print_lightbox_overlay() {
 function register_block_core_image() {
 	return WP_Blocks_Image_Functions::register_block_core_image();
 }
-add_action( 'init', 'register_block_core_image' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_image' );

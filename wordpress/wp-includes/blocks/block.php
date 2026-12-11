@@ -28,4 +28,4 @@ function render_block_core_block( $attributes, $content, $block_instance ) {
 function register_block_core_block() {
 	return WP_Blocks_Block_Functions::register_block_core_block();
 }
-add_action( 'init', 'register_block_core_block' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_block' );

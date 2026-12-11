@@ -35,7 +35,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -49,7 +49,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<taxonomy>[\w-]+)',
 			array(
@@ -83,13 +83,13 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	public function get_items_permissions_check( $request ) {
 		if ( 'edit' === $request['context'] ) {
 			if ( ! empty( $request['type'] ) ) {
-				$taxonomies = get_object_taxonomies( $request['type'], 'objects' );
+				$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $request['type'], 'objects' );
 			} else {
-				$taxonomies = get_taxonomies( '', 'objects' );
+				$taxonomies = WP_Taxonomy_Functions::get_taxonomies( '', 'objects' );
 			}
 
 			foreach ( $taxonomies as $taxonomy ) {
-				if ( ! empty( $taxonomy->show_in_rest ) && current_user_can( $taxonomy->cap->assign_terms ) ) {
+				if ( ! empty( $taxonomy->show_in_rest ) && WP_Capabilities_Functions::current_user_can( $taxonomy->cap->assign_terms ) ) {
 					return true;
 				}
 			}
@@ -97,7 +97,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to manage terms in this taxonomy.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -122,15 +122,15 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 		$registered = $this->get_collection_params();
 
 		if ( isset( $registered['type'] ) && ! empty( $request['type'] ) ) {
-			$taxonomies = get_object_taxonomies( $request['type'], 'objects' );
+			$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $request['type'], 'objects' );
 		} else {
-			$taxonomies = get_taxonomies( '', 'objects' );
+			$taxonomies = WP_Taxonomy_Functions::get_taxonomies( '', 'objects' );
 		}
 
 		$data = array();
 
 		foreach ( $taxonomies as $tax_type => $value ) {
-			if ( empty( $value->show_in_rest ) || ( 'edit' === $request['context'] && ! current_user_can( $value->cap->assign_terms ) ) ) {
+			if ( empty( $value->show_in_rest ) || ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $value->cap->assign_terms ) ) ) {
 				continue;
 			}
 
@@ -144,7 +144,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 			$data = (object) $data;
 		}
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -157,18 +157,18 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 
-		$tax_obj = get_taxonomy( $request['taxonomy'] );
+		$tax_obj = WP_Taxonomy_Functions::get_taxonomy( $request['taxonomy'] );
 
 		if ( $tax_obj ) {
 			if ( empty( $tax_obj->show_in_rest ) ) {
 				return false;
 			}
 
-			if ( 'edit' === $request['context'] && ! current_user_can( $tax_obj->cap->assign_terms ) ) {
+			if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $tax_obj->cap->assign_terms ) ) {
 				return new WP_Error(
 					'rest_forbidden_context',
 					__( 'Sorry, you are not allowed to manage terms in this taxonomy.' ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 		}
@@ -185,7 +185,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$tax_obj = get_taxonomy( $request['taxonomy'] );
+		$tax_obj = WP_Taxonomy_Functions::get_taxonomy( $request['taxonomy'] );
 
 		if ( empty( $tax_obj ) ) {
 			return new WP_Error(
@@ -197,7 +197,7 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 
 		$data = $this->prepare_item_for_response( $tax_obj, $request );
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -281,9 +281,9 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 		$data    = $this->filter_response_by_context( $data, $context );
 
 		// Wrap the data in a response object.
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $taxonomy ) );
 		}
 
@@ -312,10 +312,10 @@ class WP_REST_Taxonomies_Controller extends WP_REST_Controller {
 	protected function prepare_links( $taxonomy ) {
 		return array(
 			'collection'              => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 			'https://api.w.org/items' => array(
-				'href' => rest_url( rest_get_route_for_taxonomy_items( $taxonomy->name ) ),
+				'href' => WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_taxonomy_items( $taxonomy->name ) ),
 			),
 		);
 	}

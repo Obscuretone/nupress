@@ -85,7 +85,7 @@ class WP_Block_Supports_Typography_Functions {
 			return array();
 		}
 
-		if ( wp_should_skip_block_supports_serialization( $block_type, 'typography' ) ) {
+		if ( WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography' ) ) {
 			return array();
 		}
 
@@ -104,19 +104,19 @@ class WP_Block_Supports_Typography_Functions {
 		$has_writing_mode_support    = $typography_supports['__experimentalWritingMode'] ?? false;
 
 		// Whether to skip individual block support features.
-		$should_skip_font_size       = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'fontSize' );
-		$should_skip_font_family     = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'fontFamily' );
-		$should_skip_font_style      = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'fontStyle' );
-		$should_skip_font_weight     = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'fontWeight' );
-		$should_skip_line_height     = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'lineHeight' );
-		$should_skip_text_align      = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textAlign' );
-		$should_skip_text_columns    = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textColumns' );
-		$should_skip_text_decoration = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textDecoration' );
-		$should_skip_text_transform  = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textTransform' );
-		$should_skip_letter_spacing  = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'letterSpacing' );
-		$should_skip_text_indent     = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textIndent' );
-		$should_skip_text_shadow     = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textShadow' );
-		$should_skip_writing_mode    = wp_should_skip_block_supports_serialization( $block_type, 'typography', 'writingMode' );
+		$should_skip_font_size       = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'fontSize' );
+		$should_skip_font_family     = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'fontFamily' );
+		$should_skip_font_style      = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'fontStyle' );
+		$should_skip_font_weight     = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'fontWeight' );
+		$should_skip_line_height     = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'lineHeight' );
+		$should_skip_text_align      = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textAlign' );
+		$should_skip_text_columns    = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textColumns' );
+		$should_skip_text_decoration = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textDecoration' );
+		$should_skip_text_transform  = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textTransform' );
+		$should_skip_letter_spacing  = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'letterSpacing' );
+		$should_skip_text_indent     = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textIndent' );
+		$should_skip_text_shadow     = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'textShadow' );
+		$should_skip_writing_mode    = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'typography', 'writingMode' );
 
 		$typography_block_styles = array();
 		if ( $has_font_size_support && ! $should_skip_font_size ) {
@@ -124,7 +124,7 @@ class WP_Block_Supports_Typography_Functions {
 				? "var:preset|font-size|{$block_attributes['fontSize']}"
 				: null;
 			$custom_font_size                    = $block_attributes['style']['typography']['fontSize'] ?? null;
-			$typography_block_styles['fontSize'] = $preset_font_size ? $preset_font_size : wp_get_typography_font_size_value(
+			$typography_block_styles['fontSize'] = $preset_font_size ? $preset_font_size : WP_Block_Supports_Typography_Functions::wp_get_typography_font_size_value(
 				array(
 					'size' => $custom_font_size,
 				)
@@ -136,7 +136,7 @@ class WP_Block_Supports_Typography_Functions {
 				? "var:preset|font-family|{$block_attributes['fontFamily']}"
 				: null;
 			$custom_font_family                    = isset( $block_attributes['style']['typography']['fontFamily'] )
-				? wp_typography_get_preset_inline_style_value( $block_attributes['style']['typography']['fontFamily'], 'font-family' )
+				? WP_Block_Supports_Typography_Functions::wp_typography_get_preset_inline_style_value( $block_attributes['style']['typography']['fontFamily'], 'font-family' )
 				: null;
 			$typography_block_styles['fontFamily'] = $preset_font_family ? $preset_font_family : $custom_font_family;
 		}
@@ -146,7 +146,7 @@ class WP_Block_Supports_Typography_Functions {
 			! $should_skip_font_style &&
 			isset( $block_attributes['style']['typography']['fontStyle'] )
 		) {
-			$typography_block_styles['fontStyle'] = wp_typography_get_preset_inline_style_value(
+			$typography_block_styles['fontStyle'] = WP_Block_Supports_Typography_Functions::wp_typography_get_preset_inline_style_value(
 				$block_attributes['style']['typography']['fontStyle'],
 				'font-style'
 			);
@@ -157,7 +157,7 @@ class WP_Block_Supports_Typography_Functions {
 			! $should_skip_font_weight &&
 			isset( $block_attributes['style']['typography']['fontWeight'] )
 		) {
-			$typography_block_styles['fontWeight'] = wp_typography_get_preset_inline_style_value(
+			$typography_block_styles['fontWeight'] = WP_Block_Supports_Typography_Functions::wp_typography_get_preset_inline_style_value(
 				$block_attributes['style']['typography']['fontWeight'],
 				'font-weight'
 			);
@@ -180,7 +180,7 @@ class WP_Block_Supports_Typography_Functions {
 			! $should_skip_text_decoration &&
 			isset( $block_attributes['style']['typography']['textDecoration'] )
 		) {
-			$typography_block_styles['textDecoration'] = wp_typography_get_preset_inline_style_value(
+			$typography_block_styles['textDecoration'] = WP_Block_Supports_Typography_Functions::wp_typography_get_preset_inline_style_value(
 				$block_attributes['style']['typography']['textDecoration'],
 				'text-decoration'
 			);
@@ -191,7 +191,7 @@ class WP_Block_Supports_Typography_Functions {
 			! $should_skip_text_transform &&
 			isset( $block_attributes['style']['typography']['textTransform'] )
 		) {
-			$typography_block_styles['textTransform'] = wp_typography_get_preset_inline_style_value(
+			$typography_block_styles['textTransform'] = WP_Block_Supports_Typography_Functions::wp_typography_get_preset_inline_style_value(
 				$block_attributes['style']['typography']['textTransform'],
 				'text-transform'
 			);
@@ -202,7 +202,7 @@ class WP_Block_Supports_Typography_Functions {
 			! $should_skip_letter_spacing &&
 			isset( $block_attributes['style']['typography']['letterSpacing'] )
 		) {
-			$typography_block_styles['letterSpacing'] = wp_typography_get_preset_inline_style_value(
+			$typography_block_styles['letterSpacing'] = WP_Block_Supports_Typography_Functions::wp_typography_get_preset_inline_style_value(
 				$block_attributes['style']['typography']['letterSpacing'],
 				'letter-spacing'
 			);
@@ -227,7 +227,7 @@ class WP_Block_Supports_Typography_Functions {
 
 		$attributes = array();
 		$classnames = array();
-		$styles     = wp_style_engine_get_styles(
+		$styles     = WP_Style_Engine_Functions::wp_style_engine_get_styles(
 			array( 'typography' => $typography_block_styles ),
 			array( 'convert_vars_to_classnames' => true )
 		);
@@ -265,7 +265,7 @@ class WP_Block_Supports_Typography_Functions {
 		 * Gets the style value from the string and return CSS style.
 		 */
 		$index_to_splice = strrpos( $style_value, '|' ) + 1;
-		$slug            = _wp_to_kebab_case( substr( $style_value, $index_to_splice ) );
+		$slug            = WP_Functions_Functions::_wp_to_kebab_case( substr( $style_value, $index_to_splice ) );
 
 		// Return the actual CSS inline style value,
 		// e.g. `var(--wp--preset--text-decoration--underline);`.
@@ -274,8 +274,8 @@ class WP_Block_Supports_Typography_Functions {
 
 	/** @see wp_render_typography_support() */
 	public static function wp_render_typography_support( $block_content, $block ) {
-		if ( ! empty( $block['attrs']['fitText'] ) && ! is_admin() ) {
-			wp_enqueue_script_module( '@wordpress/block-editor/utils/fit-text-frontend' );
+		if ( ! empty( $block['attrs']['fitText'] ) && ! WP_Load_Functions::is_admin() ) {
+			WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-editor/utils/fit-text-frontend' );
 
 			// Add Interactivity API directives for fit text to work with client-side navigation.
 			if ( ! empty( $block_content ) ) {
@@ -299,7 +299,7 @@ class WP_Block_Supports_Typography_Functions {
 		}
 
 		$custom_font_size = $block['attrs']['style']['typography']['fontSize'];
-		$fluid_font_size  = wp_get_typography_font_size_value( array( 'size' => $custom_font_size ) );
+		$fluid_font_size  = WP_Block_Supports_Typography_Functions::wp_get_typography_font_size_value( array( 'size' => $custom_font_size ) );
 
 		/*
 		 * Checks that $fluid_font_size does not match $custom_font_size,
@@ -307,7 +307,7 @@ class WP_Block_Supports_Typography_Functions {
 		 */
 		if ( ! empty( $fluid_font_size ) && $fluid_font_size !== $custom_font_size ) {
 			// Replaces the first instance of `font-size:$custom_font_size` with `font-size:$fluid_font_size`.
-			return preg_replace( '/font-size\s*:\s*' . preg_quote( $custom_font_size, '/' ) . '\s*;?/', 'font-size:' . esc_attr( $fluid_font_size ) . ';', $block_content, 1 );
+			return preg_replace( '/font-size\s*:\s*' . preg_quote( $custom_font_size, '/' ) . '\s*;?/', 'font-size:' . WP_Formatting_Functions::esc_attr( $fluid_font_size ) . ';', $block_content, 1 );
 		}
 
 		return $block_content;
@@ -316,7 +316,7 @@ class WP_Block_Supports_Typography_Functions {
 	/** @see wp_get_typography_value_and_unit() */
 	public static function wp_get_typography_value_and_unit( $raw_value, $options = array() ): ?array {
 		if ( ! is_string( $raw_value ) && ! is_int( $raw_value ) && ! is_float( $raw_value ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_get_typography_value_and_unit',
 				__( 'Raw size value must be a string, integer, or float.' ),
 				'6.1.0'
@@ -346,7 +346,7 @@ class WP_Block_Supports_Typography_Functions {
 		 *     acceptable_units: non-empty-array<non-empty-string>,
 		 * } $options
 		 */
-		$options = wp_parse_args( $options, $defaults );
+		$options = WP_Functions_Functions::wp_parse_args( $options, $defaults );
 
 		// Bails out if the raw value can't be parsed.
 		if ( ! preg_match( '/^(\d*\.?\d+)([a-zA-Z]+|%)$/', $raw_value, $matches ) ) {
@@ -398,7 +398,7 @@ class WP_Block_Supports_Typography_Functions {
 		$scale_factor               = $args['scale_factor'] ?? null;
 
 		// Normalizes the minimum font size in order to use the value for calculations.
-		$minimum_font_size = wp_get_typography_value_and_unit( $minimum_font_size_raw );
+		$minimum_font_size = WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit( $minimum_font_size_raw );
 
 		/*
 		 * We get a 'preferred' unit to keep units consistent when calculating,
@@ -407,7 +407,7 @@ class WP_Block_Supports_Typography_Functions {
 		$font_size_unit = $minimum_font_size['unit'] ?? 'rem';
 
 		// Normalizes the maximum font size in order to use the value for calculations.
-		$maximum_font_size = wp_get_typography_value_and_unit(
+		$maximum_font_size = WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit(
 			$maximum_font_size_raw,
 			array(
 				'coerce_to' => $font_size_unit,
@@ -420,7 +420,7 @@ class WP_Block_Supports_Typography_Functions {
 		}
 
 		// Uses rem for accessible fluid target font scaling.
-		$minimum_font_size_rem = wp_get_typography_value_and_unit(
+		$minimum_font_size_rem = WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit(
 			$minimum_font_size_raw,
 			array(
 				'coerce_to' => 'rem',
@@ -428,13 +428,13 @@ class WP_Block_Supports_Typography_Functions {
 		);
 
 		// Viewport widths defined for fluid typography. Normalize units.
-		$maximum_viewport_width = wp_get_typography_value_and_unit(
+		$maximum_viewport_width = WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit(
 			$maximum_viewport_width_raw,
 			array(
 				'coerce_to' => $font_size_unit,
 			)
 		);
-		$minimum_viewport_width = wp_get_typography_value_and_unit(
+		$minimum_viewport_width = WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit(
 			$minimum_viewport_width_raw,
 			array(
 				'coerce_to' => $font_size_unit,
@@ -484,7 +484,7 @@ class WP_Block_Supports_Typography_Functions {
 		 * As a boolean (deprecated since 6.6), $settings acts as an override to switch fluid typography "on" (`true`) or "off" (`false`).
 		 */
 		if ( is_bool( $settings ) ) {
-			_deprecated_argument( 'wp_get_typography_font_size_value', '6.6.0', __( '`boolean` type for second argument `$settings` is deprecated. Use `array()` instead.' ) );
+			WP_Functions_Functions::_deprecated_argument( 'wp_get_typography_font_size_value', '6.6.0', __( '`boolean` type for second argument `$settings` is deprecated. Use `array()` instead.' ) );
 			$settings = array(
 				'typography' => array(
 					'fluid' => $settings,
@@ -493,8 +493,8 @@ class WP_Block_Supports_Typography_Functions {
 		}
 
 		// Fallback to global settings as default.
-		$global_settings = wp_get_global_settings();
-		$settings        = wp_parse_args(
+		$global_settings = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
+		$settings        = WP_Functions_Functions::wp_parse_args(
 			$settings,
 			$global_settings
 		);
@@ -525,11 +525,11 @@ class WP_Block_Supports_Typography_Functions {
 
 		// Defaults overrides.
 		$minimum_viewport_width = $fluid_settings['minViewportWidth'] ?? $default_minimum_viewport_width;
-		$maximum_viewport_width = isset( $layout_settings['wideSize'] ) && ! empty( wp_get_typography_value_and_unit( $layout_settings['wideSize'] ) ) ? $layout_settings['wideSize'] : $default_maximum_viewport_width;
+		$maximum_viewport_width = isset( $layout_settings['wideSize'] ) && ! empty( WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit( $layout_settings['wideSize'] ) ) ? $layout_settings['wideSize'] : $default_maximum_viewport_width;
 		if ( isset( $fluid_settings['maxViewportWidth'] ) ) {
 			$maximum_viewport_width = $fluid_settings['maxViewportWidth'];
 		}
-		$has_min_font_size       = isset( $fluid_settings['minFontSize'] ) && ! empty( wp_get_typography_value_and_unit( $fluid_settings['minFontSize'] ) );
+		$has_min_font_size       = isset( $fluid_settings['minFontSize'] ) && ! empty( WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit( $fluid_settings['minFontSize'] ) );
 		$minimum_font_size_limit = $has_min_font_size ? $fluid_settings['minFontSize'] : $default_minimum_font_size_limit;
 
 		// Try to grab explicit min and max fluid font sizes.
@@ -537,7 +537,7 @@ class WP_Block_Supports_Typography_Functions {
 		$maximum_font_size_raw = $fluid_font_size_settings['max'] ?? null;
 
 		// Font sizes.
-		$preferred_size = wp_get_typography_value_and_unit( $preset['size'] );
+		$preferred_size = WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit( $preset['size'] );
 
 		// Protects against unsupported units.
 		if ( empty( $preferred_size['unit'] ) ) {
@@ -548,7 +548,7 @@ class WP_Block_Supports_Typography_Functions {
 		 * Normalizes the minimum font size limit according to the incoming unit,
 		 * in order to perform comparative checks.
 		 */
-		$minimum_font_size_limit = wp_get_typography_value_and_unit(
+		$minimum_font_size_limit = WP_Block_Supports_Typography_Functions::wp_get_typography_value_and_unit(
 			$minimum_font_size_limit,
 			array(
 				'coerce_to' => $preferred_size['unit'],
@@ -596,7 +596,7 @@ class WP_Block_Supports_Typography_Functions {
 			}
 		}
 
-		$fluid_font_size_value = wp_get_computed_fluid_typography_value(
+		$fluid_font_size_value = WP_Block_Supports_Typography_Functions::wp_get_computed_fluid_typography_value(
 			array(
 				'minimum_viewport_width' => $minimum_viewport_width,
 				'maximum_viewport_width' => $maximum_viewport_width,

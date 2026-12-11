@@ -53,7 +53,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -74,7 +74,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[\d]+)',
 			array(
@@ -121,7 +121,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/me',
 			array(
@@ -209,45 +209,45 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		// Check if roles is specified in GET request and if user can list users.
-		if ( ! empty( $request['roles'] ) && ! current_user_can( 'list_users' ) ) {
+		if ( ! empty( $request['roles'] ) && ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 			return new WP_Error(
 				'rest_user_cannot_view',
 				__( 'Sorry, you are not allowed to filter users by role.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
 		// Check if capabilities is specified in GET request and if user can list users.
-		if ( ! empty( $request['capabilities'] ) && ! current_user_can( 'list_users' ) ) {
+		if ( ! empty( $request['capabilities'] ) && ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 			return new WP_Error(
 				'rest_user_cannot_view',
 				__( 'Sorry, you are not allowed to filter users by capability.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( 'edit' === $request['context'] && ! current_user_can( 'list_users' ) ) {
+		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 			return new WP_Error(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit users.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( in_array( $request['orderby'], array( 'email', 'registered_date' ), true ) && ! current_user_can( 'list_users' ) ) {
+		if ( in_array( $request['orderby'], array( 'email', 'registered_date' ), true ) && ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 			return new WP_Error(
 				'rest_forbidden_orderby',
 				__( 'Sorry, you are not allowed to order users by this parameter.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
 		if ( 'authors' === $request['who'] ) {
-			$types = get_post_types( array( 'show_in_rest' => true ), 'objects' );
+			$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' );
 
 			foreach ( $types as $type ) {
-				if ( post_type_supports( $type->name, 'author' )
-					&& current_user_can( $type->cap->edit_posts ) ) {
+				if ( WP_Post_Functions::post_type_supports( $type->name, 'author' )
+					&& WP_Capabilities_Functions::current_user_can( $type->cap->edit_posts ) ) {
 					return true;
 				}
 			}
@@ -255,7 +255,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_forbidden_who',
 				__( 'Sorry, you are not allowed to query users by this parameter.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -327,18 +327,18 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 		if ( isset( $registered['who'] ) && ! empty( $request['who'] ) && 'authors' === $request['who'] ) {
 			$prepared_args['who'] = 'authors';
-		} elseif ( ! current_user_can( 'list_users' ) ) {
-			$prepared_args['has_published_posts'] = get_post_types( array( 'show_in_rest' => true ), 'names' );
+		} elseif ( ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
+			$prepared_args['has_published_posts'] = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'names' );
 		}
 
 		if ( ! empty( $request['has_published_posts'] ) ) {
 			$prepared_args['has_published_posts'] = ( true === $request['has_published_posts'] )
-				? get_post_types( array( 'show_in_rest' => true ), 'names' )
+				? WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'names' )
 				: (array) $request['has_published_posts'];
 		}
 
 		if ( ! empty( $prepared_args['search'] ) ) {
-			if ( ! current_user_can( 'list_users' ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 				$prepared_args['search_columns'] = array( 'ID', 'user_login', 'user_nicename', 'display_name' );
 			}
 			$search_columns         = $request->get_param( 'search_columns' );
@@ -386,7 +386,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			$users = array();
 
 			foreach ( $query->get_results() as $user ) {
-				if ( 'edit' === $request['context'] && ! current_user_can( 'edit_user', $user->ID ) ) {
+				if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
 					continue;
 				}
 
@@ -395,7 +395,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : rest_ensure_response( $users );
+		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $users );
 
 		// Store pagination values for headers then unset for count query.
 		$per_page = (int) $prepared_args['number'];
@@ -421,7 +421,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 		$response->header( 'X-WP-TotalPages', $max_pages );
 
-		$base = add_query_arg( urlencode_deep( $request->get_query_params() ), rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
+		$base = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request->get_query_params() ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
 
@@ -429,12 +429,12 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = add_query_arg( 'page', $prev_page, $base );
+			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $max_pages > $page ) {
 			$next_page = $page + 1;
-			$next_link = add_query_arg( 'page', $next_page, $base );
+			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}
@@ -466,7 +466,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		if ( is_multisite() && ! is_user_member_of_blog( $user->ID ) ) {
+		if ( WP_Load_Functions::is_multisite() && ! WP_User_Functions::is_user_member_of_blog( $user->ID ) ) {
 			return $error;
 		}
 
@@ -483,29 +483,29 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		$user = $this->get_user( $request['id'] );
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		$types = get_post_types( array( 'show_in_rest' => true ), 'names' );
+		$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'names' );
 
-		if ( get_current_user_id() === $user->ID ) {
+		if ( WP_User_Functions::get_current_user_id() === $user->ID ) {
 			return true;
 		}
 
-		if ( 'edit' === $request['context'] && ! current_user_can( 'edit_user', $user->ID ) ) {
+		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
 			return new WP_Error(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( ! current_user_can( 'edit_user', $user->ID ) && ! current_user_can( 'list_users' ) && ! count_user_posts( $user->ID, $types ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) && ! WP_Capabilities_Functions::current_user_can( 'list_users' ) && ! WP_User_Functions::count_user_posts( $user->ID, $types ) ) {
 			return new WP_Error(
 				'rest_user_cannot_view',
 				__( 'Sorry, you are not allowed to list users.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -522,12 +522,12 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function get_item( $request ) {
 		$user = $this->get_user( $request['id'] );
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
 		$user     = $this->prepare_item_for_response( $user, $request );
-		$response = rest_ensure_response( $user );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $user );
 
 		return $response;
 	}
@@ -541,7 +541,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_current_item( $request ) {
-		$current_user_id = get_current_user_id();
+		$current_user_id = WP_User_Functions::get_current_user_id();
 
 		if ( empty( $current_user_id ) ) {
 			return new WP_Error(
@@ -553,7 +553,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 		$user     = wp_get_current_user();
 		$response = $this->prepare_item_for_response( $user, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		return $response;
 	}
@@ -568,11 +568,11 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function create_item_permissions_check( $request ) {
 
-		if ( ! current_user_can( 'create_users' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
 			return new WP_Error(
 				'rest_cannot_create_user',
 				__( 'Sorry, you are not allowed to create new users.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -601,17 +601,17 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		if ( ! empty( $request['roles'] ) && ! empty( $schema['properties']['roles'] ) ) {
 			$check_permission = $this->check_role_update( $request['id'], $request['roles'] );
 
-			if ( is_wp_error( $check_permission ) ) {
+			if ( WP_Load_Functions::is_wp_error( $check_permission ) ) {
 				return $check_permission;
 			}
 		}
 
 		$user = $this->prepare_item_for_database( $request );
 
-		if ( is_multisite() ) {
-			$ret = wpmu_validate_user_signup( $user->user_login, $user->user_email );
+		if ( WP_Load_Functions::is_multisite() ) {
+			$ret = WP_MS_Functions_Functions::wpmu_validate_user_signup( $user->user_login, $user->user_email );
 
-			if ( is_wp_error( $ret['errors'] ) && $ret['errors']->has_errors() ) {
+			if ( WP_Load_Functions::is_wp_error( $ret['errors'] ) && $ret['errors']->has_errors() ) {
 				$error = new WP_Error(
 					'rest_invalid_param',
 					__( 'Invalid user parameter(s).' ),
@@ -633,8 +633,8 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			}
 		}
 
-		if ( is_multisite() ) {
-			$user_id = wpmu_create_user( $user->user_login, $user->user_pass, $user->user_email );
+		if ( WP_Load_Functions::is_multisite() ) {
+			$user_id = WP_MS_Functions_Functions::wpmu_create_user( $user->user_login, $user->user_pass, $user->user_email );
 
 			if ( ! $user_id ) {
 				return new WP_Error(
@@ -645,20 +645,20 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			}
 
 			$user->ID = $user_id;
-			$user_id  = wp_update_user( wp_slash( (array) $user ) );
+			$user_id  = WP_User_Functions::wp_update_user( WP_Formatting_Functions::wp_slash( (array) $user ) );
 
-			if ( is_wp_error( $user_id ) ) {
+			if ( WP_Load_Functions::is_wp_error( $user_id ) ) {
 				return $user_id;
 			}
 
-			$result = add_user_to_blog( get_site()->id, $user_id, '' );
-			if ( is_wp_error( $result ) ) {
+			$result = WP_MS_Functions_Functions::add_user_to_blog( WP_MS_Site_Functions::get_site()->id, $user_id, '' );
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				return $result;
 			}
 		} else {
-			$user_id = wp_insert_user( wp_slash( (array) $user ) );
+			$user_id = WP_User_Functions::wp_insert_user( WP_Formatting_Functions::wp_slash( (array) $user ) );
 
-			if ( is_wp_error( $user_id ) ) {
+			if ( WP_Load_Functions::is_wp_error( $user_id ) ) {
 				return $user_id;
 			}
 		}
@@ -683,7 +683,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $user_id );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				return $meta_update;
 			}
 		}
@@ -691,7 +691,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		$user          = get_user_by( 'id', $user_id );
 		$fields_update = $this->update_additional_fields_for_object( $user, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -709,10 +709,10 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		do_action( 'rest_after_insert_user', $user, $request, true );
 
 		$response = $this->prepare_item_for_response( $user, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		$response->set_status( 201 );
-		$response->header( 'Location', rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $user_id ) ) );
+		$response->header( 'Location', WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $user_id ) ) );
 
 		return $response;
 	}
@@ -727,16 +727,16 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function update_item_permissions_check( $request ) {
 		$user = $this->get_user( $request['id'] );
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
 		if ( ! empty( $request['roles'] ) ) {
-			if ( ! current_user_can( 'promote_user', $user->ID ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'promote_user', $user->ID ) ) {
 				return new WP_Error(
 					'rest_cannot_edit_roles',
 					__( 'Sorry, you are not allowed to edit roles of this user.' ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 
@@ -751,11 +751,11 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			}
 		}
 
-		if ( ! current_user_can( 'edit_user', $user->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -772,7 +772,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function update_item( $request ) {
 		$user = $this->get_user( $request['id'] );
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
@@ -780,7 +780,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 		$owner_id = false;
 		if ( is_string( $request['email'] ) ) {
-			$owner_id = email_exists( $request['email'] );
+			$owner_id = WP_User_Functions::email_exists( $request['email'] );
 		}
 
 		if ( $owner_id && $owner_id !== $id ) {
@@ -810,7 +810,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		if ( ! empty( $request['roles'] ) ) {
 			$check_permission = $this->check_role_update( $id, $request['roles'] );
 
-			if ( is_wp_error( $check_permission ) ) {
+			if ( WP_Load_Functions::is_wp_error( $check_permission ) ) {
 				return $check_permission;
 			}
 		}
@@ -820,9 +820,9 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		// Ensure we're operating on the same user we already checked.
 		$user->ID = $id;
 
-		$user_id = wp_update_user( wp_slash( (array) $user ) );
+		$user_id = WP_User_Functions::wp_update_user( WP_Formatting_Functions::wp_slash( (array) $user ) );
 
-		if ( is_wp_error( $user_id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user_id ) ) {
 			return $user_id;
 		}
 
@@ -840,7 +840,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $id );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				return $meta_update;
 			}
 		}
@@ -848,7 +848,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		$user          = get_user_by( 'id', $user_id );
 		$fields_update = $this->update_additional_fields_for_object( $user, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -858,7 +858,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		do_action( 'rest_after_insert_user', $user, $request, false );
 
 		$response = $this->prepare_item_for_response( $user, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		return $response;
 	}
@@ -872,7 +872,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has access to update the item, WP_Error object otherwise.
 	 */
 	public function update_current_item_permissions_check( $request ) {
-		$request['id'] = get_current_user_id();
+		$request['id'] = WP_User_Functions::get_current_user_id();
 
 		return $this->update_item_permissions_check( $request );
 	}
@@ -886,7 +886,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function update_current_item( $request ) {
-		$request['id'] = get_current_user_id();
+		$request['id'] = WP_User_Functions::get_current_user_id();
 
 		return $this->update_item( $request );
 	}
@@ -901,15 +901,15 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item_permissions_check( $request ) {
 		$user = $this->get_user( $request['id'] );
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( ! current_user_can( 'delete_user', $user->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $user->ID ) ) {
 			return new WP_Error(
 				'rest_user_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -926,7 +926,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item( $request ) {
 		// We don't support delete requests in multisite.
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			return new WP_Error(
 				'rest_cannot_delete',
 				__( 'The user cannot be deleted.' ),
@@ -936,12 +936,12 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 		$user = $this->get_user( $request['id'] );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
 		$id       = $user->ID;
-		$reassign = false === $request['reassign'] ? null : absint( $request['reassign'] );
+		$reassign = false === $request['reassign'] ? null : WP_Load_Functions::absint( $request['reassign'] );
 		$force    = isset( $request['force'] ) ? (bool) $request['force'] : false;
 
 		// We don't support trashing for users.
@@ -971,7 +971,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		// Include user admin functions to get access to wp_delete_user().
 		WP_Admin_User_Functions::register_legacy_functions();
 
-		$result = wp_delete_user( $id, $reassign );
+		$result = WP_Admin_User_Functions::wp_delete_user( $id, $reassign );
 
 		if ( ! $result ) {
 			return new WP_Error(
@@ -1012,7 +1012,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has access to delete the item, WP_Error object otherwise.
 	 */
 	public function delete_current_item_permissions_check( $request ) {
-		$request['id'] = get_current_user_id();
+		$request['id'] = WP_User_Functions::get_current_user_id();
 
 		return $this->delete_item_permissions_check( $request );
 	}
@@ -1026,7 +1026,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function delete_current_item( $request ) {
-		$request['id'] = get_current_user_id();
+		$request['id'] = WP_User_Functions::get_current_user_id();
 
 		return $this->delete_item( $request );
 	}
@@ -1087,11 +1087,11 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		}
 
 		if ( in_array( 'link', $fields, true ) ) {
-			$data['link'] = get_author_posts_url( $user->ID, $user->user_nicename );
+			$data['link'] = WP_Author_Template_Functions::get_author_posts_url( $user->ID, $user->user_nicename );
 		}
 
 		if ( in_array( 'locale', $fields, true ) ) {
-			$data['locale'] = get_user_locale( $user );
+			$data['locale'] = WP_L10n_Functions::get_user_locale( $user );
 		}
 
 		if ( in_array( 'nickname', $fields, true ) ) {
@@ -1102,7 +1102,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			$data['slug'] = $user->user_nicename;
 		}
 
-		if ( in_array( 'roles', $fields, true ) && ( current_user_can( 'list_users' ) || current_user_can( 'edit_user', $user->ID ) ) ) {
+		if ( in_array( 'roles', $fields, true ) && ( WP_Capabilities_Functions::current_user_can( 'list_users' ) || WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) ) {
 			// Defensively call array_values() to ensure an array is returned.
 			$data['roles'] = array_values( $user->roles );
 		}
@@ -1120,7 +1120,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		}
 
 		if ( in_array( 'avatar_urls', $fields, true ) ) {
-			$data['avatar_urls'] = rest_get_avatar_urls( $user );
+			$data['avatar_urls'] = WP_REST_Api_Functions::rest_get_avatar_urls( $user );
 		}
 
 		if ( in_array( 'meta', $fields, true ) ) {
@@ -1133,9 +1133,9 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		$data = $this->filter_response_by_context( $data, $context );
 
 		// Wrap the data in a response object.
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $user ) );
 		}
 
@@ -1162,10 +1162,10 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	protected function prepare_links( $user ) {
 		$links = array(
 			'self'       => array(
-				'href' => rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $user->ID ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $user->ID ) ),
 			),
 			'collection' => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 		);
 
@@ -1200,7 +1200,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 		// Optional arguments.
 		if ( isset( $request['id'] ) ) {
-			$prepared_user->ID = absint( $request['id'] );
+			$prepared_user->ID = WP_Load_Functions::absint( $request['id'] );
 		}
 
 		if ( isset( $request['name'] ) && ! empty( $schema['properties']['name'] ) ) {
@@ -1283,15 +1283,15 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			 * Don't let anyone with 'edit_users' (admins) edit their own role to something without it.
 			 * Multisite super admins can freely edit their blog roles -- they possess all caps.
 			 */
-			if ( ! ( is_multisite()
-				&& current_user_can( 'manage_sites' ) )
-				&& get_current_user_id() === $user_id
+			if ( ! ( WP_Load_Functions::is_multisite()
+				&& WP_Capabilities_Functions::current_user_can( 'manage_sites' ) )
+				&& WP_User_Functions::get_current_user_id() === $user_id
 				&& ! $potential_role->has_cap( 'edit_users' )
 			) {
 				return new WP_Error(
 					'rest_user_invalid_role',
 					__( 'Sorry, you are not allowed to give users that role.' ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 
@@ -1299,7 +1299,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			WP_Admin_User_Functions::register_legacy_functions();
 
 			// The new role must be editable by the logged-in user.
-			$editable_roles = get_editable_roles();
+			$editable_roles = WP_Admin_User_Functions::get_editable_roles();
 
 			if ( empty( $editable_roles[ $role ] ) ) {
 				return new WP_Error(
@@ -1328,7 +1328,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	public function check_username( $value, $request, $param ) {
 		$username = (string) $value;
 
-		if ( ! validate_username( $username ) ) {
+		if ( ! WP_User_Functions::validate_username( $username ) ) {
 			return new WP_Error(
 				'rest_user_invalid_username',
 				__( 'This username is invalid because it uses illegal characters. Please enter a valid username.' ),
@@ -1477,7 +1477,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 				'locale'             => array(
 					'description' => __( 'Locale for the user.' ),
 					'type'        => 'string',
-					'enum'        => array_merge( array( '', 'en_US' ), get_available_languages() ),
+					'enum'        => array_merge( array( '', 'en_US' ), WP_L10n_Functions::get_available_languages() ),
 					'context'     => array( 'edit' ),
 				),
 				'nickname'           => array(
@@ -1535,10 +1535,10 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			),
 		);
 
-		if ( get_option( 'show_avatars' ) ) {
+		if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
 			$avatar_properties = array();
 
-			$avatar_sizes = rest_get_avatar_sizes();
+			$avatar_sizes = WP_REST_Api_Functions::rest_get_avatar_sizes();
 
 			foreach ( $avatar_sizes as $size ) {
 				$avatar_properties[ $size ] = array(
@@ -1661,7 +1661,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			'type'        => array( 'boolean', 'array' ),
 			'items'       => array(
 				'type' => 'string',
-				'enum' => get_post_types( array( 'show_in_rest' => true ), 'names' ),
+				'enum' => WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'names' ),
 			),
 		);
 

@@ -206,7 +206,7 @@ class WP_Block_Supports {
 						rtrim( trim( $extra_attribute ), ';' ),
 					)
 				);
-				return safecss_filter_attr( implode( ';', array_filter( $styles ) ) );
+				return WP_Kses_Functions::safecss_filter_attr( implode( ';', array_filter( $styles ) ) );
 			},
 			'class'      => static function ( $new_attribute, $extra_attribute ) {
 				$classes = array_merge(
@@ -251,7 +251,7 @@ class WP_Block_Supports {
 
 		$normalized_attributes = array();
 		foreach ( $attributes as $key => $value ) {
-			$normalized_attributes[] = $key . '="' . esc_attr( $value ) . '"';
+			$normalized_attributes[] = $key . '="' . WP_Formatting_Functions::esc_attr( $value ) . '"';
 		}
 
 		return implode( ' ', $normalized_attributes );

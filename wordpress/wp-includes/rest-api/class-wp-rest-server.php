@@ -258,7 +258,7 @@ class WP_REST_Server {
 	 * @return WP_REST_Response List of associative arrays with code and message keys.
 	 */
 	protected function error_to_response( $error ) {
-		return rest_convert_error_to_response( $error );
+		return WP_REST_Api_Functions::rest_convert_error_to_response( $error );
 	}
 
 	/**
@@ -285,7 +285,7 @@ class WP_REST_Server {
 
 		$error = compact( 'code', 'message' );
 
-		return wp_json_encode( $error );
+		return WP_Functions_Functions::wp_json_encode( $error );
 	}
 
 	/**
@@ -369,12 +369,12 @@ class WP_REST_Server {
 		}
 
 		$content_type = ( $jsonp_callback && $jsonp_enabled ) ? 'application/javascript' : 'application/json';
-		$this->send_header( 'Content-Type', $content_type . '; charset=' . get_option( 'blog_charset' ) );
+		$this->send_header( 'Content-Type', $content_type . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
 		$this->send_header( 'X-Robots-Tag', 'noindex' );
 
-		$api_root = get_rest_url();
+		$api_root = WP_REST_Api_Functions::get_rest_url();
 		if ( ! empty( $api_root ) ) {
-			$this->send_header( 'Link', '<' . sanitize_url( $api_root ) . '>; rel="https://api.w.org/"' );
+			$this->send_header( 'Link', '<' . WP_Formatting_Functions::sanitize_url( $api_root ) . '>; rel="https://api.w.org/"' );
 		}
 
 		/*
@@ -393,7 +393,7 @@ class WP_REST_Server {
 		 *
 		 * @param bool $rest_enabled Whether the REST API is enabled. Default true.
 		 */
-		apply_filters_deprecated(
+		WP_Plugin_Functions::apply_filters_deprecated(
 			'rest_enabled',
 			array( true ),
 			'4.7.0',
@@ -411,7 +411,7 @@ class WP_REST_Server {
 				return false;
 			}
 
-			if ( ! wp_check_jsonp_callback( $jsonp_callback ) ) {
+			if ( ! WP_Functions_Functions::wp_check_jsonp_callback( $jsonp_callback ) ) {
 				echo $this->json_error( 'rest_callback_invalid', __( 'Invalid JSONP callback function.' ), 400 );
 				return false;
 			}
@@ -423,10 +423,10 @@ class WP_REST_Server {
 
 		$request = new WP_REST_Request( $_SERVER['REQUEST_METHOD'], $path );
 
-		$request->set_query_params( wp_unslash( $_GET ) );
-		$request->set_body_params( wp_unslash( $_POST ) );
+		$request->set_query_params( WP_Formatting_Functions::wp_unslash( $_GET ) );
+		$request->set_body_params( WP_Formatting_Functions::wp_unslash( $_POST ) );
 		$request->set_file_params( $_FILES );
-		$request->set_headers( $this->get_headers( wp_unslash( $_SERVER ) ) );
+		$request->set_headers( $this->get_headers( WP_Formatting_Functions::wp_unslash( $_SERVER ) ) );
 		$request->set_body( self::get_raw_data() );
 
 		/*
@@ -485,15 +485,15 @@ class WP_REST_Server {
 
 		$result = $this->check_authentication();
 
-		if ( ! is_wp_error( $result ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
 			$result = $this->dispatch( $request );
 		}
 
 		// Normalize to either WP_Error or WP_REST_Response...
-		$result = rest_ensure_response( $result );
+		$result = WP_REST_Api_Functions::rest_ensure_response( $result );
 
 		// ...then convert WP_Error across.
-		if ( is_wp_error( $result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			$result = $this->error_to_response( $result );
 		}
 
@@ -509,11 +509,11 @@ class WP_REST_Server {
 		 * @param WP_REST_Server   $server  Server instance.
 		 * @param WP_REST_Request  $request Request used to generate the response.
 		 */
-		$result = apply_filters( 'rest_post_dispatch', rest_ensure_response( $result ), $this, $request );
+		$result = apply_filters( 'rest_post_dispatch', WP_REST_Api_Functions::rest_ensure_response( $result ), $this, $request );
 
 		// Wrap the response in an envelope if asked for.
 		if ( isset( $_GET['_envelope'] ) ) {
-			$embed  = isset( $_GET['_embed'] ) ? rest_parse_embed_param( $_GET['_embed'] ) : false;
+			$embed  = isset( $_GET['_embed'] ) ? WP_REST_Api_Functions::rest_parse_embed_param( $_GET['_embed'] ) : false;
 			$result = $this->envelope_response( $result, $embed );
 		}
 
@@ -539,7 +539,7 @@ class WP_REST_Server {
 		 * OR if the HTTP_X_HTTP_METHOD_OVERRIDE is used but resulted a 4xx response code.
 		 */
 		if ( $send_no_cache_headers || ( true === $method_overridden && $code >= 400 && $code < 500 ) ) {
-			foreach ( wp_get_nocache_headers() as $header => $header_value ) {
+			foreach ( WP_Functions_Functions::wp_get_nocache_headers() as $header => $header_value ) {
 				if ( empty( $header_value ) ) {
 					$this->remove_header( $header );
 				} else {
@@ -569,7 +569,7 @@ class WP_REST_Server {
 			}
 
 			// Embed links inside the request.
-			$embed  = isset( $_GET['_embed'] ) ? rest_parse_embed_param( $_GET['_embed'] ) : false;
+			$embed  = isset( $_GET['_embed'] ) ? WP_REST_Api_Functions::rest_parse_embed_param( $_GET['_embed'] ) : false;
 			$result = $this->response_to_data( $result, $embed );
 
 			/**
@@ -591,7 +591,7 @@ class WP_REST_Server {
 				return null;
 			}
 
-			$result = wp_json_encode( $result, $this->get_json_encode_options( $request ) );
+			$result = WP_Functions_Functions::wp_json_encode( $result, $this->get_json_encode_options( $request ) );
 
 			$json_error_message = $this->get_json_last_error();
 
@@ -604,7 +604,7 @@ class WP_REST_Server {
 				);
 
 				$result = $this->error_to_response( $json_error_obj );
-				$result = wp_json_encode( $result->data, $this->get_json_encode_options( $request ) );
+				$result = WP_Functions_Functions::wp_json_encode( $result->data, $this->get_json_encode_options( $request ) );
 			}
 
 			if ( $jsonp_callback ) {
@@ -656,7 +656,7 @@ class WP_REST_Server {
 		if ( $embed && $processing['embed'] ) {
 			$this->embed_cache = array();
 			// Determine if this is a numeric array.
-			if ( wp_is_numeric_array( $data ) ) {
+			if ( WP_Functions_Functions::wp_is_numeric_array( $data ) ) {
 				foreach ( $data as $key => $item ) {
 					$data[ $key ] = is_array( $item ) || $item instanceof ArrayAccess ? $this->embed_links( $item, $embed ) : $item;
 				}
@@ -741,18 +741,18 @@ class WP_REST_Server {
 			return null;
 		}
 
-		$server = rest_get_server();
+		$server = WP_REST_Api_Functions::rest_get_server();
 		$match  = $server->match_request_to_handler( $request );
 
-		if ( is_wp_error( $match ) ) {
+		if ( WP_Load_Functions::is_wp_error( $match ) ) {
 			return null;
 		}
 
-		if ( is_wp_error( $request->has_valid_params() ) ) {
+		if ( WP_Load_Functions::is_wp_error( $request->has_valid_params() ) ) {
 			return null;
 		}
 
-		if ( is_wp_error( $request->sanitize_params() ) ) {
+		if ( WP_Load_Functions::is_wp_error( $request->sanitize_params() ) ) {
 			return null;
 		}
 
@@ -761,7 +761,7 @@ class WP_REST_Server {
 		$response = new WP_REST_Response();
 		$response->set_matched_route( $match[0] );
 		$response->set_matched_handler( $match[1] );
-		$headers = rest_send_allow_header( $response, $server, $request )->get_headers();
+		$headers = WP_REST_Api_Functions::rest_send_allow_header( $response, $server, $request )->get_headers();
 
 		foreach ( $headers as $name => $value ) {
 			$name = $request::canonicalize_header_name( $name );
@@ -880,7 +880,7 @@ class WP_REST_Server {
 
 					if ( empty( $request['per_page'] ) ) {
 						$matched = $this->match_request_to_handler( $request );
-						if ( ! is_wp_error( $matched ) && isset( $matched[1]['args']['per_page']['maximum'] ) ) {
+						if ( ! WP_Load_Functions::is_wp_error( $matched ) && isset( $matched[1]['args']['per_page']['maximum'] ) ) {
 							$request['per_page'] = (int) $matched[1]['args']['per_page']['maximum'];
 						}
 					}
@@ -888,7 +888,7 @@ class WP_REST_Server {
 					$response = $this->dispatch( $request );
 
 					/** This filter is documented in wp-includes/rest-api/class-wp-rest-server.php */
-					$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $response ), $this, $request );
+					$response = apply_filters( 'rest_post_dispatch', WP_REST_Api_Functions::rest_ensure_response( $response ), $this, $request );
 
 					$this->embed_cache[ $item['href'] ] = $this->response_to_data( $response, false );
 				}
@@ -949,7 +949,7 @@ class WP_REST_Server {
 		$envelope = apply_filters( 'rest_envelope_response', $envelope, $response );
 
 		// Ensure it's still a response and return.
-		return rest_ensure_response( $envelope );
+		return WP_REST_Api_Functions::rest_ensure_response( $envelope );
 	}
 
 	/**
@@ -1033,7 +1033,7 @@ class WP_REST_Server {
 		$endpoints = $this->endpoints;
 
 		if ( $route_namespace ) {
-			$endpoints = wp_list_filter( $endpoints, array( 'namespace' => $route_namespace ) );
+			$endpoints = WP_Functions_Functions::wp_list_filter( $endpoints, array( 'namespace' => $route_namespace ) );
 		}
 
 		/**
@@ -1077,7 +1077,7 @@ class WP_REST_Server {
 					continue;
 				}
 
-				$handler = wp_parse_args( $handler, $defaults );
+				$handler = WP_Functions_Functions::wp_parse_args( $handler, $defaults );
 
 				// Allow comma-separated HTTP methods.
 				if ( is_string( $handler['methods'] ) ) {
@@ -1242,10 +1242,10 @@ class WP_REST_Server {
 		if ( ! empty( $result ) ) {
 
 			// Normalize to either WP_Error or WP_REST_Response...
-			$result = rest_ensure_response( $result );
+			$result = WP_REST_Api_Functions::rest_ensure_response( $result );
 
 			// ...then convert WP_Error across.
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				$result = $this->error_to_response( $result );
 			}
 
@@ -1262,7 +1262,7 @@ class WP_REST_Server {
 		$error   = null;
 		$matched = $this->match_request_to_handler( $request );
 
-		if ( is_wp_error( $matched ) ) {
+		if ( WP_Load_Functions::is_wp_error( $matched ) ) {
 			$response = $this->error_to_response( $matched );
 			array_pop( $this->dispatching_requests );
 			return $response;
@@ -1278,13 +1278,13 @@ class WP_REST_Server {
 			);
 		}
 
-		if ( ! is_wp_error( $error ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $error ) ) {
 			$check_required = $request->has_valid_params();
-			if ( is_wp_error( $check_required ) ) {
+			if ( WP_Load_Functions::is_wp_error( $check_required ) ) {
 				$error = $check_required;
 			} else {
 				$check_sanitized = $request->sanitize_params();
-				if ( is_wp_error( $check_sanitized ) ) {
+				if ( WP_Load_Functions::is_wp_error( $check_sanitized ) ) {
 					$error = $check_sanitized;
 				}
 			}
@@ -1373,7 +1373,7 @@ class WP_REST_Server {
 		$with_namespace = array();
 
 		foreach ( $this->get_namespaces() as $namespace ) {
-			if ( str_starts_with( trailingslashit( ltrim( $path, '/' ) ), $namespace ) ) {
+			if ( str_starts_with( WP_Formatting_Functions::trailingslashit( ltrim( $path, '/' ) ), $namespace ) ) {
 				$with_namespace[] = $this->get_routes( $namespace );
 			}
 		}
@@ -1456,21 +1456,21 @@ class WP_REST_Server {
 		$response = apply_filters( 'rest_request_before_callbacks', $response, $handler, $request );
 
 		// Check permission specified on the route.
-		if ( ! is_wp_error( $response ) && ! empty( $handler['permission_callback'] ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $response ) && ! empty( $handler['permission_callback'] ) ) {
 			$permission = call_user_func( $handler['permission_callback'], $request );
 
-			if ( is_wp_error( $permission ) ) {
+			if ( WP_Load_Functions::is_wp_error( $permission ) ) {
 				$response = $permission;
 			} elseif ( false === $permission || null === $permission ) {
 				$response = new WP_Error(
 					'rest_forbidden',
 					__( 'Sorry, you are not allowed to do that.' ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 		}
 
-		if ( ! is_wp_error( $response ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $response ) ) {
 			/**
 			 * Filters the REST API dispatch request result.
 			 *
@@ -1521,10 +1521,10 @@ class WP_REST_Server {
 		 */
 		$response = apply_filters( 'rest_request_after_callbacks', $response, $handler, $request );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			$response = $this->error_to_response( $response );
 		} else {
-			$response = rest_ensure_response( $response );
+			$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 		}
 
 		$response->set_matched_route( $route );
@@ -1565,29 +1565,29 @@ class WP_REST_Server {
 	public function get_index( $request ) {
 		// General site data.
 		$available = array(
-			'name'            => get_option( 'blogname' ),
-			'description'     => get_option( 'blogdescription' ),
-			'url'             => get_option( 'siteurl' ),
-			'home'            => home_url(),
-			'gmt_offset'      => get_option( 'gmt_offset' ),
-			'timezone_string' => get_option( 'timezone_string' ),
-			'page_for_posts'  => (int) get_option( 'page_for_posts' ),
-			'page_on_front'   => (int) get_option( 'page_on_front' ),
-			'show_on_front'   => get_option( 'show_on_front' ),
+			'name'            => WP_Option_Functions::get_option( 'blogname' ),
+			'description'     => WP_Option_Functions::get_option( 'blogdescription' ),
+			'url'             => WP_Option_Functions::get_option( 'siteurl' ),
+			'home'            => WP_Link_Template_Functions::home_url(),
+			'gmt_offset'      => WP_Option_Functions::get_option( 'gmt_offset' ),
+			'timezone_string' => WP_Option_Functions::get_option( 'timezone_string' ),
+			'page_for_posts'  => (int) WP_Option_Functions::get_option( 'page_for_posts' ),
+			'page_on_front'   => (int) WP_Option_Functions::get_option( 'page_on_front' ),
+			'show_on_front'   => WP_Option_Functions::get_option( 'show_on_front' ),
 			'namespaces'      => array_keys( $this->namespaces ),
 			'authentication'  => array(),
 			'routes'          => $this->get_data_for_routes( $this->get_routes(), $request['context'] ),
 		);
 
 		// Add media processing settings for users who can upload files.
-		if ( wp_is_client_side_media_processing_enabled() && current_user_can( 'upload_files' ) ) {
-			$available = array_merge( $available, _wp_get_client_side_media_image_settings() );
+		if ( WP_Media_Functions::wp_is_client_side_media_processing_enabled() && WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
+			$available = array_merge( $available, WP_Media_Functions::_wp_get_client_side_media_image_settings() );
 		}
 
 		$response = new WP_REST_Response( $available );
 
 		$fields = $request['_fields'] ?? '';
-		$fields = wp_parse_list( $fields );
+		$fields = WP_Functions_Functions::wp_parse_list( $fields );
 		if ( empty( $fields ) ) {
 			$fields[] = '_links';
 		}
@@ -1596,16 +1596,16 @@ class WP_REST_Server {
 			$fields[] = '_embedded';
 		}
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_link( 'help', 'https://developer.wordpress.org/rest-api/' );
 			$this->add_active_theme_link_to_index( $response );
 			$this->add_site_logo_to_index( $response );
 			$this->add_site_icon_to_index( $response );
 		} else {
-			if ( rest_is_field_included( 'site_logo', $fields ) ) {
+			if ( WP_REST_Api_Functions::rest_is_field_included( 'site_logo', $fields ) ) {
 				$this->add_site_logo_to_index( $response );
 			}
-			if ( rest_is_field_included( 'site_icon', $fields ) || rest_is_field_included( 'site_icon_url', $fields ) ) {
+			if ( WP_REST_Api_Functions::rest_is_field_included( 'site_icon', $fields ) || WP_REST_Api_Functions::rest_is_field_included( 'site_icon_url', $fields ) ) {
 				$this->add_site_icon_to_index( $response );
 			}
 		}
@@ -1634,15 +1634,15 @@ class WP_REST_Server {
 	 * @param WP_REST_Response $response REST API response.
 	 */
 	protected function add_active_theme_link_to_index( WP_REST_Response $response ) {
-		$should_add = current_user_can( 'switch_themes' ) || current_user_can( 'manage_network_themes' );
+		$should_add = WP_Capabilities_Functions::current_user_can( 'switch_themes' ) || WP_Capabilities_Functions::current_user_can( 'manage_network_themes' );
 
-		if ( ! $should_add && current_user_can( 'edit_posts' ) ) {
+		if ( ! $should_add && WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			$should_add = true;
 		}
 
 		if ( ! $should_add ) {
-			foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-				if ( current_user_can( $post_type->cap->edit_posts ) ) {
+			foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+				if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 					$should_add = true;
 					break;
 				}
@@ -1650,8 +1650,8 @@ class WP_REST_Server {
 		}
 
 		if ( $should_add ) {
-			$theme = wp_get_theme();
-			$response->add_link( 'https://api.w.org/active-theme', rest_url( 'wp/v2/themes/' . $theme->get_stylesheet() ) );
+			$theme = WP_Theme_Functions::wp_get_theme();
+			$response->add_link( 'https://api.w.org/active-theme', WP_REST_Api_Functions::rest_url( 'wp/v2/themes/' . $theme->get_stylesheet() ) );
 		}
 	}
 
@@ -1666,7 +1666,7 @@ class WP_REST_Server {
 	 * @param WP_REST_Response $response REST API response.
 	 */
 	protected function add_site_logo_to_index( WP_REST_Response $response ) {
-		$site_logo_id = get_theme_mod( 'custom_logo', 0 );
+		$site_logo_id = WP_Theme_Functions::get_theme_mod( 'custom_logo', 0 );
 
 		$this->add_image_to_index( $response, $site_logo_id, 'site_logo' );
 	}
@@ -1682,11 +1682,11 @@ class WP_REST_Server {
 	 * @param WP_REST_Response $response REST API response.
 	 */
 	protected function add_site_icon_to_index( WP_REST_Response $response ) {
-		$site_icon_id = get_option( 'site_icon', 0 );
+		$site_icon_id = WP_Option_Functions::get_option( 'site_icon', 0 );
 
 		$this->add_image_to_index( $response, $site_icon_id, 'site_icon' );
 
-		$response->data['site_icon_url'] = get_site_icon_url();
+		$response->data['site_icon_url'] = WP_General_Template_Functions::get_site_icon_url();
 	}
 
 	/**
@@ -1705,7 +1705,7 @@ class WP_REST_Server {
 		if ( $image_id ) {
 			$response->add_link(
 				'https://api.w.org/featuredmedia',
-				rest_url( rest_get_route_for_post( $image_id ) ),
+				WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $image_id ) ),
 				array(
 					'embeddable' => true,
 					'type'       => $type,
@@ -1741,10 +1741,10 @@ class WP_REST_Server {
 			'namespace' => $namespace,
 			'routes'    => $this->get_data_for_routes( $endpoints, $request['context'] ),
 		);
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
 		// Link to the root index.
-		$response->add_link( 'up', rest_url( '/' ) );
+		$response->add_link( 'up', WP_REST_Api_Functions::rest_url( '/' ) );
 
 		/**
 		 * Filters the REST API namespace index data.
@@ -1838,7 +1838,7 @@ class WP_REST_Server {
 			}
 		}
 
-		$allowed_schema_keywords = array_flip( wp_get_json_schema_allowed_keywords( 'rest-api' ) );
+		$allowed_schema_keywords = array_flip( WP_Json_Schema_Functions::wp_get_json_schema_allowed_keywords( 'rest-api' ) );
 
 		$route = preg_replace( '#\(\?P<(\w+?)>.*?\)#', '{$1}', $route );
 
@@ -1882,7 +1882,7 @@ class WP_REST_Server {
 				$data['_links'] = array(
 					'self' => array(
 						array(
-							'href' => rest_url( $route ),
+							'href' => WP_REST_Api_Functions::rest_url( $route ),
 						),
 					),
 				);
@@ -1927,7 +1927,7 @@ class WP_REST_Server {
 		$requests = array();
 
 		foreach ( $batch_request['requests'] as $args ) {
-			$parsed_url = wp_parse_url( $args['path'] );
+			$parsed_url = WP_HTTP_Functions::wp_parse_url( $args['path'] );
 
 			if ( false === $parsed_url ) {
 				$requests[] = new WP_Error( 'parse_path_failed', __( 'Could not parse the path.' ), array( 'status' => 400 ) );
@@ -1939,7 +1939,7 @@ class WP_REST_Server {
 
 			if ( ! empty( $parsed_url['query'] ) ) {
 				$query_args = array();
-				wp_parse_str( $parsed_url['query'], $query_args );
+				WP_Formatting_Functions::wp_parse_str( $parsed_url['query'], $query_args );
 				$single_request->set_query_params( $query_args );
 			}
 
@@ -1959,7 +1959,7 @@ class WP_REST_Server {
 		$has_error  = false;
 
 		foreach ( $requests as $single_request ) {
-			if ( is_wp_error( $single_request ) ) {
+			if ( WP_Load_Functions::is_wp_error( $single_request ) ) {
 				$has_error    = true;
 				$matches[]    = $single_request;
 				$validation[] = $single_request;
@@ -1970,7 +1970,7 @@ class WP_REST_Server {
 			$matches[] = $match;
 			$error     = null;
 
-			if ( is_wp_error( $match ) ) {
+			if ( WP_Load_Functions::is_wp_error( $match ) ) {
 				$error = $match;
 			}
 
@@ -1995,14 +1995,14 @@ class WP_REST_Server {
 
 			if ( ! $error ) {
 				$check_required = $single_request->has_valid_params();
-				if ( is_wp_error( $check_required ) ) {
+				if ( WP_Load_Functions::is_wp_error( $check_required ) ) {
 					$error = $check_required;
 				}
 			}
 
 			if ( ! $error ) {
 				$check_sanitized = $single_request->sanitize_params();
-				if ( is_wp_error( $check_sanitized ) ) {
+				if ( WP_Load_Functions::is_wp_error( $check_sanitized ) ) {
 					$error = $check_sanitized;
 				}
 			}
@@ -2019,7 +2019,7 @@ class WP_REST_Server {
 
 		if ( $has_error && 'require-all-validate' === $batch_request['validation'] ) {
 			foreach ( $validation as $valid ) {
-				if ( is_wp_error( $valid ) ) {
+				if ( WP_Load_Functions::is_wp_error( $valid ) ) {
 					$responses[] = $this->envelope_response( $this->error_to_response( $valid ), false )->get_data();
 				} else {
 					$responses[] = null;
@@ -2036,7 +2036,7 @@ class WP_REST_Server {
 		}
 
 		foreach ( $requests as $i => $single_request ) {
-			if ( is_wp_error( $single_request ) ) {
+			if ( WP_Load_Functions::is_wp_error( $single_request ) ) {
 				$result      = $this->error_to_response( $single_request );
 				$responses[] = $this->envelope_response( $result, false )->get_data();
 				continue;
@@ -2054,11 +2054,11 @@ class WP_REST_Server {
 				$match = $matches[ $i ];
 				$error = null;
 
-				if ( is_wp_error( $validation[ $i ] ) ) {
+				if ( WP_Load_Functions::is_wp_error( $validation[ $i ] ) ) {
 					$error = $validation[ $i ];
 				}
 
-				if ( is_wp_error( $match ) ) {
+				if ( WP_Load_Functions::is_wp_error( $match ) ) {
 					$result = $this->error_to_response( $match );
 				} else {
 					list( $route, $handler ) = $match;
@@ -2073,16 +2073,16 @@ class WP_REST_Server {
 
 					$result = $this->respond_to_request( $single_request, $route, $handler, $error );
 				}
-			} elseif ( ! is_wp_error( $matches[ $i ] ) ) {
+			} elseif ( ! WP_Load_Functions::is_wp_error( $matches[ $i ] ) ) {
 				// The response matched no handler, so it follows the settings of the handler the request matched.
-				$result = rest_ensure_response( $result );
+				$result = WP_REST_Api_Functions::rest_ensure_response( $result );
 				if ( $result instanceof WP_REST_Response ) {
 					$result->set_data_processing( $matches[ $i ][1]['data_processing'] ?? true );
 				}
 			}
 
 			/** This filter is documented in wp-includes/rest-api/class-wp-rest-server.php */
-			$result = apply_filters( 'rest_post_dispatch', rest_ensure_response( $result ), $this, $single_request );
+			$result = apply_filters( 'rest_post_dispatch', WP_REST_Api_Functions::rest_ensure_response( $result ), $this, $single_request );
 
 			$responses[] = $this->envelope_response( $result, false )->get_data();
 		}
@@ -2100,7 +2100,7 @@ class WP_REST_Server {
 	 * @phpstan-param int<100, 599> $code
 	 */
 	protected function set_status( $code ) {
-		status_header( $code );
+		WP_Functions_Functions::status_header( $code );
 	}
 
 	/**

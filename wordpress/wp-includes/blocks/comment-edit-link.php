@@ -29,4 +29,4 @@ function register_block_core_comment_edit_link() {
 	return WP_Blocks_Comment_Edit_Link_Functions::register_block_core_comment_edit_link();
 }
 
-add_action( 'init', 'register_block_core_comment_edit_link' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comment_edit_link' );

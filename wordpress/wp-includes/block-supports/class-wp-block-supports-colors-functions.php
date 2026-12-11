@@ -64,7 +64,7 @@ class WP_Block_Supports_Colors_Functions {
 
 		if (
 			is_array( $color_support ) &&
-			wp_should_skip_block_supports_serialization( $block_type, 'color' )
+			WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'color' )
 		) {
 			return array();
 		}
@@ -79,14 +79,14 @@ class WP_Block_Supports_Colors_Functions {
 		$color_block_styles            = array();
 
 		// Text colors.
-		if ( $has_text_colors_support && ! wp_should_skip_block_supports_serialization( $block_type, 'color', 'text' ) ) {
+		if ( $has_text_colors_support && ! WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'color', 'text' ) ) {
 			$preset_text_color          = array_key_exists( 'textColor', $block_attributes ) ? "var:preset|color|{$block_attributes['textColor']}" : null;
 			$custom_text_color          = $block_attributes['style']['color']['text'] ?? null;
 			$color_block_styles['text'] = $preset_text_color ? $preset_text_color : $custom_text_color;
 		}
 
 		// Background colors.
-		if ( $has_background_colors_support && ! wp_should_skip_block_supports_serialization( $block_type, 'color', 'background' ) ) {
+		if ( $has_background_colors_support && ! WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'color', 'background' ) ) {
 			$preset_background_color          = array_key_exists( 'backgroundColor', $block_attributes ) ? "var:preset|color|{$block_attributes['backgroundColor']}" : null;
 			$custom_background_color          = $block_attributes['style']['color']['background'] ?? null;
 			$color_block_styles['background'] = $preset_background_color ? $preset_background_color : $custom_background_color;
@@ -96,12 +96,12 @@ class WP_Block_Supports_Colors_Functions {
 		// Suppress color.gradient CSS when background.gradient is supported and
 		// explicitly set. background.php owns CSS generation in that case, and
 		// emitting the background shorthand here would conflict with it.
-		$has_background_gradient_support = block_has_support( $block_type, array( 'background', 'gradient' ), false );
+		$has_background_gradient_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'background', 'gradient' ), false );
 		$has_background_gradient_value   = ! empty( $block_attributes['style']['background']['gradient'] );
 
 		if (
 			$has_gradients_support &&
-			! wp_should_skip_block_supports_serialization( $block_type, 'color', 'gradients' ) &&
+			! WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'color', 'gradients' ) &&
 			! ( $has_background_gradient_support && $has_background_gradient_value )
 		) {
 			$preset_gradient_color          = array_key_exists( 'gradient', $block_attributes ) ? "var:preset|gradient|{$block_attributes['gradient']}" : null;
@@ -110,15 +110,15 @@ class WP_Block_Supports_Colors_Functions {
 		}
 
 		$attributes = array();
-		$styles     = wp_style_engine_get_styles( array( 'color' => $color_block_styles ), array( 'convert_vars_to_classnames' => true ) );
+		$styles     = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'color' => $color_block_styles ), array( 'convert_vars_to_classnames' => true ) );
 
 		/*
 		 * Mirror of the background support: a color clipped to the text paints the
 		 * glyphs, not the box, so only a gradient still adds `has-background`.
 		 */
 		$clips_to_text = 'text' === ( $block_attributes['style']['background']['backgroundClip'] ?? null ) &&
-			block_has_support( $block_type, array( 'background', 'backgroundClip' ), false ) &&
-			! wp_should_skip_block_supports_serialization( $block_type, 'background', 'backgroundClip' );
+			WP_Blocks_Functions::block_has_support( $block_type, array( 'background', 'backgroundClip' ), false ) &&
+			! WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'background', 'backgroundClip' );
 
 		if ( $clips_to_text && ! empty( $styles['classnames'] ) && empty( $color_block_styles['gradient'] ) ) {
 			$styles['classnames'] = implode( ' ', array_diff( explode( ' ', $styles['classnames'] ), array( 'has-background' ) ) );

@@ -91,7 +91,7 @@ class WP_Block_Parser {
 	 */
 	public function parse( $document ) {
 		if ( is_object( $document ) && method_exists( $document, '__toString' ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Convert the document to a string before calling parse().' ),
 				'7.2.0'
@@ -100,7 +100,7 @@ class WP_Block_Parser {
 		}
 
 		if ( ! is_string( $document ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The document must be a string.' ),
 				'7.2.0'

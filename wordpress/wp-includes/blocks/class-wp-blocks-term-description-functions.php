@@ -12,12 +12,12 @@ class WP_Blocks_Term_Description_Functions {
 
 		// Get term from context or from the current query.
 		if ( isset( $block->context['termId'] ) && isset( $block->context['taxonomy'] ) ) {
-			$term = get_term( $block->context['termId'], $block->context['taxonomy'] );
-			if ( $term && ! is_wp_error( $term ) ) {
-				$term_description = get_term_field( 'description', $term );
+			$term = WP_Taxonomy_Functions::get_term( $block->context['termId'], $block->context['taxonomy'] );
+			if ( $term && ! WP_Load_Functions::is_wp_error( $term ) ) {
+				$term_description = WP_Taxonomy_Functions::get_term_field( 'description', $term );
 			}
-		} elseif ( is_category() || is_tag() || is_tax() ) {
-			$term_description = term_description();
+		} elseif ( WP_Query_Functions::is_category() || WP_Query_Functions::is_tag() || WP_Query_Functions::is_tax() ) {
+			$term_description = WP_Category_Template_Functions::term_description();
 		}
 
 		if ( empty( $term_description ) ) {
@@ -38,7 +38,7 @@ class WP_Blocks_Term_Description_Functions {
 
 	/** @see register_block_core_term_description() */
 	public static function register_block_core_term_description() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/term-description',
 			array(
 				'render_callback' => 'render_block_core_term_description',

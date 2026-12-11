@@ -308,4 +308,4 @@ function wp_build_state_selector( $base_selector, $block_selector, $state, $bloc
 function wp_render_block_states_support( $block_content, $block ) {
 	return WP_Block_Supports_States_Functions::wp_render_block_states_support( $block_content, $block );
 }
-add_filter( 'render_block', 'wp_render_block_states_support', 10, 2 );
+WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_block_states_support', 10, 2 );

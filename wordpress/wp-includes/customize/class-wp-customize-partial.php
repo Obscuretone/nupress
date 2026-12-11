@@ -223,7 +223,7 @@ class WP_Customize_Partial {
 			$ob_render     = ob_get_clean();
 
 			if ( null !== $return_render && '' !== $ob_render ) {
-				_doing_it_wrong( __FUNCTION__, __( 'Partial render must echo the content or return the content string (or array), but not both.' ), '4.5.0' );
+				WP_Functions_Functions::_doing_it_wrong( __FUNCTION__, __( 'Partial render must echo the content or return the content string (or array), but not both.' ), '4.5.0' );
 			}
 
 			/*
@@ -316,7 +316,7 @@ class WP_Customize_Partial {
 	 *                    or if one of the associated settings does not exist.
 	 */
 	final public function check_capabilities() {
-		if ( ! empty( $this->capability ) && ! current_user_can( $this->capability ) ) {
+		if ( ! empty( $this->capability ) && ! WP_Capabilities_Functions::current_user_can( $this->capability ) ) {
 			return false;
 		}
 		foreach ( $this->settings as $setting_id ) {

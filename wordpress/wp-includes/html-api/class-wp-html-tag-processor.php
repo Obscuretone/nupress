@@ -877,7 +877,7 @@ class WP_HTML_Tag_Processor {
 	 */
 	public function __construct( $html ) {
 		if ( ! is_string( $html ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The HTML parameter must be a string.' ),
 				'6.9.0'
@@ -1390,7 +1390,7 @@ class WP_HTML_Tag_Processor {
 		}
 
 		if ( ! array_key_exists( $name, $this->bookmarks ) && count( $this->bookmarks ) >= static::MAX_BOOKMARKS ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Too many bookmarks: cannot create any more.' ),
 				'6.2.0'
@@ -2742,7 +2742,7 @@ class WP_HTML_Tag_Processor {
 	 */
 	public function seek( $bookmark_name ): bool {
 		if ( ! array_key_exists( $bookmark_name, $this->bookmarks ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Unknown bookmark name.' ),
 				'6.2.0'
@@ -2760,7 +2760,7 @@ class WP_HTML_Tag_Processor {
 		}
 
 		if ( ++$this->seek_count > static::MAX_SEEK_OPS ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Too many calls to seek() - this can lead to performance issues.' ),
 				'6.2.0'
@@ -4029,7 +4029,7 @@ class WP_HTML_Tag_Processor {
 		) {
 			// Check if the text could close the comment.
 			if ( 1 === preg_match( '/^-?>|--!?>/', $plaintext_content ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Comment text cannot contain a comment closer.' ),
 					'7.1.0'
@@ -4053,7 +4053,7 @@ class WP_HTML_Tag_Processor {
 			 * raw syntax: data containing one cannot be represented.
 			 */
 			if ( str_contains( $plaintext_content, '>' ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Processing instruction data cannot contain ">".' ),
 					'7.1.0'
@@ -4066,7 +4066,7 @@ class WP_HTML_Tag_Processor {
 			 * parsing: data with leading whitespace cannot be represented.
 			 */
 			if ( 0 !== strspn( $plaintext_content, " \t\f\r\n" ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Processing instruction data cannot start with whitespace. Try ltrim( $plaintext_content, " \t\f\r\n" ).' ),
 					'7.1.0'
@@ -4103,7 +4103,7 @@ class WP_HTML_Tag_Processor {
 			self::STATE_MATCHED_TAG !== $this->parser_state ||
 			'html' !== $this->get_namespace()
 		) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'This token does not support setting modifiable text.' ),
 				'7.1.0'
@@ -4150,7 +4150,7 @@ class WP_HTML_Tag_Processor {
 				 * @link https://html.spec.whatwg.org/#script-data-double-escape-start-state
 				 */
 				if ( 1 === preg_match( '~</?script[ \t\f\r\n/>]~i', $plaintext_content ) ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						__( 'SCRIPT text with an unrecognized content type cannot contain a SCRIPT tag. Apply the escaping appropriate for the content type.' ),
 						'7.1.0'
@@ -4177,7 +4177,7 @@ class WP_HTML_Tag_Processor {
 				 * @link https://html.spec.whatwg.org/#rawtext-end-tag-name-state
 				 */
 				if ( 1 === preg_match( '~</' . preg_quote( $tag_name, '~' ) . '[ \t\f\r\n/>]~i', $plaintext_content ) ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: %s: HTML tag name. */
@@ -4259,7 +4259,7 @@ class WP_HTML_Tag_Processor {
 				return true;
 		}
 
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			__METHOD__,
 			__( 'Only the IFRAME, NOEMBED, NOFRAMES, SCRIPT, STYLE, TEXTAREA, TITLE, and XMP tags support setting modifiable text.' ),
 			'7.1.0'
@@ -4677,9 +4677,9 @@ class WP_HTML_Tag_Processor {
 				"\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F"
 			) !== $name_length ||
 			// Unicode noncharacters.
-			wp_has_noncharacters( $name )
+			WP_Utf8_Functions::wp_has_noncharacters( $name )
 		) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Invalid attribute name.' ),
 				'6.2.0'
@@ -4707,8 +4707,8 @@ class WP_HTML_Tag_Processor {
 			 *
 			 * @link https://html.spec.whatwg.org/#attributes-3
 			 */
-			$escaped_new_value = in_array( $comparable_name, wp_kses_uri_attributes(), true )
-				? esc_url( $value )
+			$escaped_new_value = in_array( $comparable_name, WP_Kses_Functions::wp_kses_uri_attributes(), true )
+				? WP_Formatting_Functions::esc_url( $value )
 				: strtr(
 					$value,
 					array(
@@ -5063,7 +5063,7 @@ class WP_HTML_Tag_Processor {
 
 		// If not using the string interface, an associative array is required.
 		if ( ! is_array( $query ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The query argument must be an array or a tag name.' ),
 				'6.2.0'

@@ -184,7 +184,7 @@ final class WP_Site {
 		) {
 			$_site = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->blogs} WHERE blog_id = %d LIMIT 1", $site_id ) );
 
-			if ( empty( $_site ) || is_wp_error( $_site ) ) {
+			if ( empty( $_site ) || WP_Load_Functions::is_wp_error( $_site ) ) {
 				$_site = -1;
 			}
 
@@ -248,7 +248,7 @@ final class WP_Site {
 			case 'post_count':
 			case 'home':
 			default: // Custom properties added by 'site_details' filter.
-				if ( ! did_action( 'ms_loaded' ) ) {
+				if ( ! WP_Plugin_Functions::did_action( 'ms_loaded' ) ) {
 					return null;
 				}
 
@@ -281,12 +281,12 @@ final class WP_Site {
 			case 'siteurl':
 			case 'post_count':
 			case 'home':
-				if ( ! did_action( 'ms_loaded' ) ) {
+				if ( ! WP_Plugin_Functions::did_action( 'ms_loaded' ) ) {
 					return false;
 				}
 				return true;
 			default: // Custom properties added by 'site_details' filter.
-				if ( ! did_action( 'ms_loaded' ) ) {
+				if ( ! WP_Plugin_Functions::did_action( 'ms_loaded' ) ) {
 					return false;
 				}
 
@@ -338,23 +338,23 @@ final class WP_Site {
 
 		if ( false === $details ) {
 
-			switch_to_blog( $this->blog_id );
+			WP_MS_Blogs_Functions::switch_to_blog( $this->blog_id );
 			// Create a raw copy of the object for backward compatibility with the filter below.
 			$details = new stdClass();
 			foreach ( get_object_vars( $this ) as $key => $value ) {
 				$details->$key = $value;
 			}
-			$details->blogname   = get_option( 'blogname' );
-			$details->siteurl    = get_option( 'siteurl' );
-			$details->post_count = get_option( 'post_count' );
-			$details->home       = get_option( 'home' );
-			restore_current_blog();
+			$details->blogname   = WP_Option_Functions::get_option( 'blogname' );
+			$details->siteurl    = WP_Option_Functions::get_option( 'siteurl' );
+			$details->post_count = WP_Option_Functions::get_option( 'post_count' );
+			$details->home       = WP_Option_Functions::get_option( 'home' );
+			WP_MS_Blogs_Functions::restore_current_blog();
 
 			wp_cache_set( $this->blog_id, $details, 'site-details' );
 		}
 
 		/** This filter is documented in wp-includes/ms-blogs.php */
-		$details = apply_filters_deprecated( 'blog_details', array( $details ), '4.7.0', 'site_details' );
+		$details = WP_Plugin_Functions::apply_filters_deprecated( 'blog_details', array( $details ), '4.7.0', 'site_details' );
 
 		/**
 		 * Filters a site's extended properties.

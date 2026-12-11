@@ -79,4 +79,4 @@ function wp_font_library_intercept_render() {
 }
 
 // Hook the interceptor to admin_init
-add_action( 'admin_init', 'wp_font_library_intercept_render' );
+WP_Plugin_Functions::add_action( 'admin_init', 'wp_font_library_intercept_render' );

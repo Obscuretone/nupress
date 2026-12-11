@@ -33,7 +33,7 @@ class WP_Plugin_Functions {
 		if ( isset( $wp_filter['all'] ) ) {
 			$wp_current_filter[] = $hook_name;
 			$all_args            = func_get_args(); // phpcs:ignore PHPCompatibility.FunctionUse.ArgumentFunctionsReportCurrentValue.NeedsInspection
-			_wp_call_all_hook( $all_args );
+			WP_Plugin_Functions::_wp_call_all_hook( $all_args );
 		}
 
 		if ( ! isset( $wp_filter[ $hook_name ] ) ) {
@@ -129,7 +129,7 @@ class WP_Plugin_Functions {
 
 	/** @see add_action() */
 	public static function add_action( $hook_name, $callback, $priority = 10, $accepted_args = 1 ) {
-		return add_filter( $hook_name, $callback, $priority, $accepted_args );
+		return WP_Plugin_Functions::add_filter( $hook_name, $callback, $priority, $accepted_args );
 	}
 
 	/** @see do_action_ref_array() */
@@ -146,7 +146,7 @@ class WP_Plugin_Functions {
 		if ( isset( $wp_filter['all'] ) ) {
 			$wp_current_filter[] = $hook_name;
 			$all_args            = func_get_args(); // phpcs:ignore PHPCompatibility.FunctionUse.ArgumentFunctionsReportCurrentValue.NeedsInspection
-			_wp_call_all_hook( $all_args );
+			WP_Plugin_Functions::_wp_call_all_hook( $all_args );
 		}
 
 		if ( ! isset( $wp_filter[ $hook_name ] ) ) {
@@ -168,27 +168,27 @@ class WP_Plugin_Functions {
 
 	/** @see has_action() */
 	public static function has_action( $hook_name, $callback = false, $priority = false ) {
-		return has_filter( $hook_name, $callback, $priority );
+		return WP_Plugin_Functions::has_filter( $hook_name, $callback, $priority );
 	}
 
 	/** @see remove_action() */
 	public static function remove_action( $hook_name, $callback, $priority = 10 ) {
-		return remove_filter( $hook_name, $callback, $priority );
+		return WP_Plugin_Functions::remove_filter( $hook_name, $callback, $priority );
 	}
 
 	/** @see remove_all_actions() */
 	public static function remove_all_actions( $hook_name, $priority = false ) {
-		return remove_all_filters( $hook_name, $priority );
+		return WP_Plugin_Functions::remove_all_filters( $hook_name, $priority );
 	}
 
 	/** @see current_action() */
 	public static function current_action() {
-		return current_filter();
+		return WP_Plugin_Functions::current_filter();
 	}
 
 	/** @see doing_action() */
 	public static function doing_action( $hook_name = null ) {
-		return doing_filter( $hook_name );
+		return WP_Plugin_Functions::doing_filter( $hook_name );
 	}
 
 	/** @see did_action() */
@@ -204,22 +204,22 @@ class WP_Plugin_Functions {
 
 	/** @see apply_filters_deprecated() */
 	public static function apply_filters_deprecated( $hook_name, $args, $version, $replacement = '', $message = '' ) {
-		if ( ! has_filter( $hook_name ) ) {
+		if ( ! WP_Plugin_Functions::has_filter( $hook_name ) ) {
 			return $args[0];
 		}
 
-		_deprecated_hook( $hook_name, $version, $replacement, $message );
+		WP_Functions_Functions::_deprecated_hook( $hook_name, $version, $replacement, $message );
 
 		return apply_filters_ref_array( $hook_name, $args );
 	}
 
 	/** @see do_action_deprecated() */
 	public static function do_action_deprecated( $hook_name, $args, $version, $replacement = '', $message = '' ) {
-		if ( ! has_action( $hook_name ) ) {
+		if ( ! WP_Plugin_Functions::has_action( $hook_name ) ) {
 			return;
 		}
 
-		_deprecated_hook( $hook_name, $version, $replacement, $message );
+		WP_Functions_Functions::_deprecated_hook( $hook_name, $version, $replacement, $message );
 
 		do_action_ref_array( $hook_name, $args );
 	}
@@ -276,30 +276,30 @@ class WP_Plugin_Functions {
 
 	/** @see plugin_dir_path() */
 	public static function plugin_dir_path( $file ) {
-		return trailingslashit( dirname( $file ) );
+		return WP_Formatting_Functions::trailingslashit( dirname( $file ) );
 	}
 
 	/** @see plugin_dir_url() */
 	public static function plugin_dir_url( $file ) {
-		return trailingslashit( plugins_url( '', $file ) );
+		return WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::plugins_url( '', $file ) );
 	}
 
 	/** @see register_activation_hook() */
 	public static function register_activation_hook( $file, $callback ) {
-		$file = plugin_basename( $file );
-		add_action( 'activate_' . $file, $callback );
+		$file = WP_Plugin_Functions::plugin_basename( $file );
+		WP_Plugin_Functions::add_action( 'activate_' . $file, $callback );
 	}
 
 	/** @see register_deactivation_hook() */
 	public static function register_deactivation_hook( $file, $callback ) {
-		$file = plugin_basename( $file );
-		add_action( 'deactivate_' . $file, $callback );
+		$file = WP_Plugin_Functions::plugin_basename( $file );
+		WP_Plugin_Functions::add_action( 'deactivate_' . $file, $callback );
 	}
 
 	/** @see register_uninstall_hook() */
 	public static function register_uninstall_hook( $file, $callback ) {
 		if ( is_array( $callback ) && is_object( $callback[0] ) ) {
-			_doing_it_wrong( 'register_uninstall_hook', __( 'Only a static class method or function can be used in an uninstall hook.' ), '3.1.0' );
+			WP_Functions_Functions::_doing_it_wrong( 'register_uninstall_hook', __( 'Only a static class method or function can be used in an uninstall hook.' ), '3.1.0' );
 			return;
 		}
 
@@ -308,12 +308,12 @@ class WP_Plugin_Functions {
 		 * cases. Emphasis should be put on using the 'uninstall.php' way of
 		 * uninstalling the plugin.
 		 */
-		$uninstallable_plugins = (array) get_option( 'uninstall_plugins' );
-		$plugin_basename       = plugin_basename( $file );
+		$uninstallable_plugins = (array) WP_Option_Functions::get_option( 'uninstall_plugins' );
+		$plugin_basename       = WP_Plugin_Functions::plugin_basename( $file );
 
 		if ( ! isset( $uninstallable_plugins[ $plugin_basename ] ) || $uninstallable_plugins[ $plugin_basename ] !== $callback ) {
 			$uninstallable_plugins[ $plugin_basename ] = $callback;
-			update_option( 'uninstall_plugins', $uninstallable_plugins );
+			WP_Option_Functions::update_option( 'uninstall_plugins', $uninstallable_plugins );
 		}
 	}
 
@@ -369,7 +369,7 @@ class WP_Plugin_Functions {
 			$wp_current_filter[] = $hook_name;
 
 			$all_args = func_get_args(); // phpcs:ignore PHPCompatibility.FunctionUse.ArgumentFunctionsReportCurrentValue.NeedsInspection
-			_wp_call_all_hook( $all_args );
+			WP_Plugin_Functions::_wp_call_all_hook( $all_args );
 		}
 
 		if ( ! isset( $wp_filter[ $hook_name ] ) ) {
@@ -408,7 +408,7 @@ class WP_Plugin_Functions {
 		if ( isset( $wp_filter['all'] ) ) {
 			$wp_current_filter[] = $hook_name;
 			$all_args            = func_get_args(); // phpcs:ignore PHPCompatibility.FunctionUse.ArgumentFunctionsReportCurrentValue.NeedsInspection
-			_wp_call_all_hook( $all_args );
+			WP_Plugin_Functions::_wp_call_all_hook( $all_args );
 		}
 
 		if ( ! isset( $wp_filter[ $hook_name ] ) ) {

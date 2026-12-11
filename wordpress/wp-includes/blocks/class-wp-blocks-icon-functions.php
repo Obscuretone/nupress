@@ -94,7 +94,7 @@ class WP_Blocks_Icon_Functions {
 		}
 
 		// Generate styles and classes.
-		$styles = wp_style_engine_get_styles(
+		$styles = WP_Style_Engine_Functions::wp_style_engine_get_styles(
 			array(
 				'color'      => $color_styles,
 				'background' => $background_styles,
@@ -105,7 +105,7 @@ class WP_Blocks_Icon_Functions {
 			),
 		);
 
-		$svg = wp_get_icon(
+		$svg = WP_Icons_Functions::wp_get_icon(
 			$attributes['icon'],
 			array(
 				// Width is applied via the dimensions block support styles below.
@@ -174,7 +174,7 @@ class WP_Blocks_Icon_Functions {
 
 	/** @see register_block_core_icon() */
 	public static function register_block_core_icon() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/icon',
 			array(
 				'render_callback' => 'render_block_core_icon',

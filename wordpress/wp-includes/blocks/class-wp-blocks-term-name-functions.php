@@ -12,28 +12,28 @@ class WP_Blocks_Term_Name_Functions {
 
 		// Get term from context or from the current query.
 		if ( isset( $block->context['termId'] ) && isset( $block->context['taxonomy'] ) ) {
-			$term = get_term( $block->context['termId'], $block->context['taxonomy'] );
+			$term = WP_Taxonomy_Functions::get_term( $block->context['termId'], $block->context['taxonomy'] );
 		} else {
-			$term = get_queried_object();
+			$term = WP_Query_Functions::get_queried_object();
 			if ( ! $term instanceof WP_Term ) {
 				$term = null;
 			}
 		}
 
-		if ( ! $term || is_wp_error( $term ) ) {
+		if ( ! $term || WP_Load_Functions::is_wp_error( $term ) ) {
 			return '';
 		}
 
-		$term_name = get_term_field( 'name', $term );
+		$term_name = WP_Taxonomy_Functions::get_term_field( 'name', $term );
 		$level     = $attributes['level'] ?? 0;
 		$tag_name  = 0 === $level ? 'p' : 'h' . (int) $level;
 
 		if ( isset( $attributes['isLink'] ) && $attributes['isLink'] ) {
-			$term_link = get_term_link( $term );
-			if ( ! is_wp_error( $term_link ) ) {
+			$term_link = WP_Taxonomy_Functions::get_term_link( $term );
+			if ( ! WP_Load_Functions::is_wp_error( $term_link ) ) {
 				$term_name = sprintf(
 					'<a href="%1$s">%2$s</a>',
-					esc_url( $term_link ),
+					WP_Formatting_Functions::esc_url( $term_link ),
 					$term_name
 				);
 			}
@@ -58,7 +58,7 @@ class WP_Blocks_Term_Name_Functions {
 
 	/** @see register_block_core_term_name() */
 	public static function register_block_core_term_name() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/term-name',
 			array(
 				'render_callback' => 'render_block_core_term_name',

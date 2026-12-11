@@ -14,7 +14,7 @@ class WP_Blocks_Cover_Functions {
 			isset( $attributes['backgroundType'] ) &&
 			in_array( $attributes['backgroundType'], array( 'video', 'embed-video' ), true )
 		) {
-			wp_enqueue_script_module( '@wordpress/block-library/cover/view' );
+			WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/cover/view' );
 		}
 
 		// Handle embed video background.
@@ -28,7 +28,7 @@ class WP_Blocks_Cover_Functions {
 			$url = $attributes['url'];
 
 			// Use WordPress's native oEmbed processing (includes caching).
-			$oembed_html = wp_oembed_get( $url );
+			$oembed_html = WP_Embed_Functions::wp_oembed_get( $url );
 
 			if ( $oembed_html ) {
 				// Read the iframe src with the HTML API, which returns the attribute
@@ -53,7 +53,7 @@ class WP_Blocks_Cover_Functions {
 					}
 
 					// Modify iframe src to add background video parameters based on provider.
-					$parsed_url         = wp_parse_url( $iframe_src );
+					$parsed_url         = WP_HTTP_Functions::wp_parse_url( $iframe_src );
 					$reduced_motion_src = null;
 					if ( $parsed_url && isset( $parsed_url['host'] ) ) {
 						// Parse existing query parameters.
@@ -120,15 +120,15 @@ class WP_Blocks_Cover_Functions {
 					// one without autoplay for a visitor who prefers reduced motion.
 					$iframe_html = sprintf(
 						'<div class="wp-block-cover__video-background wp-block-cover__embed-background" data-wp-interactive="core/cover" data-wp-context=\'%s\'><iframe src="%s" data-wp-bind--src="state.videoSrc" title="Background video" frameborder="0" allow="autoplay; fullscreen"></iframe></div>',
-						esc_attr(
-							wp_json_encode(
+						WP_Formatting_Functions::esc_attr(
+							WP_Functions_Functions::wp_json_encode(
 								array(
 									'src'              => $iframe_src,
 									'reducedMotionSrc' => $reduced_motion_src,
 								)
 							)
 						),
-						esc_url( $iframe_src )
+						WP_Formatting_Functions::esc_url( $iframe_src )
 					);
 
 					// Use the HTML API to find and replace the figure.wp-block-embed element.
@@ -209,22 +209,22 @@ class WP_Blocks_Cover_Functions {
 				$attr['style']                = 'object-position:' . $object_position . ';';
 			}
 
-			$image = get_the_post_thumbnail( null, $attributes['sizeSlug'] ?? 'post-thumbnail', $attr );
+			$image = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail( null, $attributes['sizeSlug'] ?? 'post-thumbnail', $attr );
 		} else {
-			if ( in_the_loop() ) {
-				update_post_thumbnail_cache();
+			if ( WP_Query_Functions::in_the_loop() ) {
+				WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache();
 			}
-			$current_featured_image = get_the_post_thumbnail_url( null, $attributes['sizeSlug'] ?? 'full' );
+			$current_featured_image = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail_url( null, $attributes['sizeSlug'] ?? 'full' );
 			if ( ! $current_featured_image ) {
 				return $content;
 			}
 
-			$current_thumbnail_id = get_post_thumbnail_id();
+			$current_thumbnail_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id();
 
 			$processor = new WP_HTML_Tag_Processor( '<div></div>' );
 			$processor->next_tag();
 
-			$current_alt = trim( strip_tags( get_post_meta( $current_thumbnail_id, '_wp_attachment_image_alt', true ) ) );
+			$current_alt = trim( strip_tags( WP_Post_Functions::get_post_meta( $current_thumbnail_id, '_wp_attachment_image_alt', true ) ) );
 			if ( $current_alt ) {
 				$processor->set_attribute( 'role', 'img' );
 				$processor->set_attribute( 'aria-label', $current_alt );
@@ -240,7 +240,7 @@ class WP_Blocks_Cover_Functions {
 			}
 
 			$styles  = 'background-position:' . ( $object_position ?? '50% 50%' ) . ';';
-			$styles .= 'background-image:url(' . esc_url( $current_featured_image ) . ');';
+			$styles .= 'background-image:url(' . WP_Formatting_Functions::esc_url( $current_featured_image ) . ');';
 			$processor->set_attribute( 'style', $styles );
 
 			$image = $processor->get_updated_html();
@@ -261,7 +261,7 @@ class WP_Blocks_Cover_Functions {
 
 	/** @see register_block_core_cover() */
 	public static function register_block_core_cover() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/cover',
 			array(
 				'render_callback' => 'render_block_core_cover',

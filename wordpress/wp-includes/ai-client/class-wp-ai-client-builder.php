@@ -91,7 +91,7 @@ abstract class WP_AI_Client_Builder {
 		if ( is_numeric( $filtered_default_timeout ) && (float) $filtered_default_timeout >= 0.0 ) {
 			$default_timeout = (float) $filtered_default_timeout;
 		} else {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				get_class( $this ) . '::__construct',
 				sprintf(
 					/* translators: %s: wp_ai_client_default_request_timeout */
@@ -223,7 +223,7 @@ abstract class WP_AI_Client_Builder {
 		// Check if execution should be prevented for support check and generating methods.
 		if ( $this->is_support_check_method( $name ) || $this->is_generating_method( $name ) ) {
 			// If AI is not supported, then there's no need to apply the filter as execution will be prevented anyway.
-			$is_ai_disabled = ! wp_supports_ai();
+			$is_ai_disabled = ! WP_Ai_Client_Functions::wp_supports_ai();
 			$prevent        = $is_ai_disabled;
 			if ( ! $prevent ) {
 				$prevent = $this->is_prevented_by_filter();

@@ -67,7 +67,7 @@ class WP_Customize_Nav_Menu_Location_Control extends WP_Customize_Control {
 		?>
 		<label>
 			<?php if ( ! empty( $this->label ) ) : ?>
-			<span class="customize-control-title"><?php echo esc_html( $this->label ); ?></span>
+			<span class="customize-control-title"><?php echo WP_Formatting_Functions::esc_html( $this->label ); ?></span>
 			<?php endif; ?>
 
 			<?php if ( ! empty( $this->description ) ) : ?>
@@ -77,12 +77,12 @@ class WP_Customize_Nav_Menu_Location_Control extends WP_Customize_Control {
 			<select <?php $this->link(); ?>>
 				<?php
 				foreach ( $this->choices as $value => $label ) :
-					echo '<option value="' . esc_attr( $value ) . '"' . selected( $this->value(), $value, false ) . '>' . esc_html( $label ) . '</option>';
+					echo '<option value="' . WP_Formatting_Functions::esc_attr( $value ) . '"' . WP_General_Template_Functions::selected( $this->value(), $value, false ) . '>' . WP_Formatting_Functions::esc_html( $label ) . '</option>';
 				endforeach;
 				?>
 			</select>
 		</label>
-		<button type="button" class="button-link create-menu<?php echo $value_hidden_class; ?>" data-location-id="<?php echo esc_attr( $this->location_id ); ?>" aria-label="<?php esc_attr_e( 'Create a menu for this location' ); ?>"><?php _e( '+ Create New Menu' ); ?></button>
+		<button type="button" class="button-link create-menu<?php echo $value_hidden_class; ?>" data-location-id="<?php echo WP_Formatting_Functions::esc_attr( $this->location_id ); ?>" aria-label="<?php esc_attr_e( 'Create a menu for this location' ); ?>"><?php _e( '+ Create New Menu' ); ?></button>
 		<button type="button" class="button-link edit-menu<?php echo $no_value_hidden_class; ?>" aria-label="<?php esc_attr_e( 'Edit selected menu' ); ?>"><?php _e( 'Edit Menu' ); ?></button>
 		<?php
 	}

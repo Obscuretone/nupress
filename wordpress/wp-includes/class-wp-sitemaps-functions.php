@@ -32,14 +32,14 @@ class WP_Sitemaps_Functions {
 
 	/** @see wp_get_sitemap_providers() */
 	public static function wp_get_sitemap_providers() {
-		$sitemaps = wp_sitemaps_get_server();
+		$sitemaps = WP_Sitemaps_Functions::wp_sitemaps_get_server();
 
 		return $sitemaps->registry->get_providers();
 	}
 
 	/** @see wp_register_sitemap_provider() */
 	public static function wp_register_sitemap_provider( $name, WP_Sitemaps_Provider $provider ) {
-		$sitemaps = wp_sitemaps_get_server();
+		$sitemaps = WP_Sitemaps_Functions::wp_sitemaps_get_server();
 
 		return $sitemaps->registry->add_provider( $name, $provider );
 	}
@@ -59,7 +59,7 @@ class WP_Sitemaps_Functions {
 
 	/** @see get_sitemap_url() */
 	public static function get_sitemap_url( $name, $subtype_name = '', $page = 1 ) {
-		$sitemaps = wp_sitemaps_get_server();
+		$sitemaps = WP_Sitemaps_Functions::wp_sitemaps_get_server();
 
 		if ( ! $sitemaps ) {
 			return false;
@@ -82,7 +82,7 @@ class WP_Sitemaps_Functions {
 			}
 		}
 
-		$page = absint( $page );
+		$page = WP_Load_Functions::absint( $page );
 		if ( 0 >= $page ) {
 			$page = 1;
 		}

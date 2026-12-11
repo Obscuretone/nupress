@@ -16,9 +16,9 @@ if ( ! headers_sent() ) {
 
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?> class="no-js">
+<html <?php WP_General_Template_Functions::language_attributes(); ?> class="no-js">
 <head>
-	<title><?php echo wp_get_document_title(); ?></title>
+	<title><?php echo WP_General_Template_Functions::wp_get_document_title(); ?></title>
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<?php
 	/**
@@ -29,4 +29,4 @@ if ( ! headers_sent() ) {
 	do_action( 'embed_head' );
 	?>
 </head>
-<body <?php body_class(); ?>>
+<body <?php WP_Post_Template_Functions::body_class(); ?>>

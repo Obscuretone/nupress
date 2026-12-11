@@ -30,7 +30,7 @@ function register_block_core_calendar() {
 	return WP_Blocks_Calendar_Functions::register_block_core_calendar();
 }
 
-add_action( 'init', 'register_block_core_calendar' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_calendar' );
 
 /**
  * Returns whether or not there are any published posts.
@@ -62,7 +62,7 @@ function block_core_calendar_update_has_published_posts() {
 
 // We only want to register these functions and actions when
 // we are on single sites. On multi sites we use `post_count` option.
-if ( ! is_multisite() ) {
+if ( ! WP_Load_Functions::is_multisite() ) {
 	/**
 	 * Handler for updating the has published posts flag when a post is deleted.
 	 *
@@ -87,6 +87,6 @@ if ( ! is_multisite() ) {
 		return WP_Blocks_Calendar_Functions::block_core_calendar_update_has_published_post_on_transition_post_status( $new_status, $old_status, $post );
 	}
 
-	add_action( 'delete_post', 'block_core_calendar_update_has_published_post_on_delete' );
-	add_action( 'transition_post_status', 'block_core_calendar_update_has_published_post_on_transition_post_status', 10, 3 );
+	WP_Plugin_Functions::add_action( 'delete_post', 'block_core_calendar_update_has_published_post_on_delete' );
+	WP_Plugin_Functions::add_action( 'transition_post_status', 'block_core_calendar_update_has_published_post_on_transition_post_status', 10, 3 );
 }

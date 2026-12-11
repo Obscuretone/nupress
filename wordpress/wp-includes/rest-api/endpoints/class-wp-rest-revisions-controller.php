@@ -58,7 +58,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	public function __construct( $parent_post_type ) {
 		$this->parent_post_type = $parent_post_type;
-		$post_type_object       = get_post_type_object( $parent_post_type );
+		$post_type_object       = WP_Post_Functions::get_post_type_object( $parent_post_type );
 		$parent_controller      = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {
@@ -81,7 +81,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->parent_base . '/(?P<parent>[\d]+)/' . $this->rest_base,
 			array(
@@ -101,7 +101,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->parent_base . '/(?P<parent>[\d]+)/' . $this->rest_base . '/(?P<id>[\d]+)',
 			array(
@@ -159,7 +159,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		$parent_post = get_post( (int) $parent_post_id );
+		$parent_post = WP_Post_Functions::get_post( (int) $parent_post_id );
 
 		if ( empty( $parent_post ) || empty( $parent_post->ID )
 			|| $this->parent_post_type !== $parent_post->post_type
@@ -180,15 +180,15 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		$parent = $this->get_parent( $request['parent'] );
-		if ( is_wp_error( $parent ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parent ) ) {
 			return $parent;
 		}
 
-		if ( ! current_user_can( 'edit_post', $parent->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $parent->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to view revisions of this post.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -214,7 +214,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		$revision = get_post( (int) $id );
+		$revision = WP_Post_Functions::get_post( (int) $id );
 		if ( empty( $revision ) || empty( $revision->ID ) || 'revision' !== $revision->post_type ) {
 			return $error;
 		}
@@ -234,7 +234,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	public function get_items( $request ) {
 		$parent = $this->get_parent( $request['parent'] );
-		if ( is_wp_error( $parent ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parent ) ) {
 			return $parent;
 		}
 
@@ -258,7 +258,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 		$is_head_request = $request->is_method( 'HEAD' );
 
-		if ( wp_revisions_enabled( $parent ) ) {
+		if ( WP_Revision_Functions::wp_revisions_enabled( $parent ) ) {
 			$registered = $this->get_collection_params();
 			$args       = array(
 				'post_parent'      => $parent->ID,
@@ -373,7 +373,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 				$response[] = $this->prepare_response_for_collection( $data );
 			}
 
-			$response = rest_ensure_response( $response );
+			$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 		} else {
 			$response = new WP_REST_Response( array() );
 		}
@@ -382,8 +382,8 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		$response->header( 'X-WP-TotalPages', (int) $max_pages );
 
 		$request_params = $request->get_query_params();
-		$base_path      = rest_url( sprintf( '%s/%s/%d/%s', $this->namespace, $this->parent_base, $request['parent'], $this->rest_base ) );
-		$base           = add_query_arg( urlencode_deep( $request_params ), $base_path );
+		$base_path      = WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d/%s', $this->namespace, $this->parent_base, $request['parent'], $this->rest_base ) );
+		$base           = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), $base_path );
 
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
@@ -392,12 +392,12 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = add_query_arg( 'page', $prev_page, $base );
+			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $max_pages > $page ) {
 			$next_page = $page + 1;
-			$next_link = add_query_arg( 'page', $next_page, $base );
+			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}
@@ -428,12 +428,12 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	public function get_item( $request ) {
 		$parent = $this->get_parent( $request['parent'] );
-		if ( is_wp_error( $parent ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parent ) ) {
 			return $parent;
 		}
 
 		$revision = $this->get_revision( $request['id'] );
-		if ( is_wp_error( $revision ) ) {
+		if ( WP_Load_Functions::is_wp_error( $revision ) ) {
 			return $revision;
 		}
 
@@ -447,7 +447,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		}
 
 		$response = $this->prepare_item_for_response( $revision, $request );
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -460,33 +460,33 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item_permissions_check( $request ) {
 		$parent = $this->get_parent( $request['parent'] );
-		if ( is_wp_error( $parent ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parent ) ) {
 			return $parent;
 		}
 
-		if ( ! current_user_can( 'delete_post', $parent->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $parent->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete revisions of this post.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
 		$revision = $this->get_revision( $request['id'] );
-		if ( is_wp_error( $revision ) ) {
+		if ( WP_Load_Functions::is_wp_error( $revision ) ) {
 			return $revision;
 		}
 
 		$response = $this->get_items_permissions_check( $request );
-		if ( ! $response || is_wp_error( $response ) ) {
+		if ( ! $response || WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
-		if ( ! current_user_can( 'delete_post', $revision->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $revision->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this revision.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -503,7 +503,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item( $request ) {
 		$revision = $this->get_revision( $request['id'] );
-		if ( is_wp_error( $revision ) ) {
+		if ( WP_Load_Functions::is_wp_error( $revision ) ) {
 			return $revision;
 		}
 
@@ -521,7 +521,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 		$previous = $this->prepare_item_for_response( $revision, $request );
 
-		$result = wp_delete_post( $request['id'], true );
+		$result = WP_Post_Functions::wp_delete_post( $request['id'], true );
 
 		/**
 		 * Fires after a revision is deleted via the REST API.
@@ -625,7 +625,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 
 		$GLOBALS['post'] = $post;
 
-		setup_postdata( $post );
+		WP_Query_Functions::setup_postdata( $post );
 
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
@@ -672,59 +672,59 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 			$data['slug'] = $post->post_name;
 		}
 
-		if ( rest_is_field_included( 'guid', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'guid', $fields ) ) {
 			$data['guid'] = array();
 		}
-		if ( rest_is_field_included( 'guid.rendered', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'guid.rendered', $fields ) ) {
 			/** This filter is documented in wp-includes/post-template.php */
 			$data['guid']['rendered'] = apply_filters( 'get_the_guid', $post->guid, $post->ID );
 		}
-		if ( rest_is_field_included( 'guid.raw', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'guid.raw', $fields ) ) {
 			$data['guid']['raw'] = $post->guid;
 		}
 
-		if ( rest_is_field_included( 'title', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title', $fields ) ) {
 			$data['title'] = array();
 		}
-		if ( rest_is_field_included( 'title.raw', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.raw', $fields ) ) {
 			$data['title']['raw'] = $post->post_title;
 		}
-		if ( rest_is_field_included( 'title.rendered', $fields ) ) {
-			$data['title']['rendered'] = get_the_title( $post->ID );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.rendered', $fields ) ) {
+			$data['title']['rendered'] = WP_Post_Template_Functions::get_the_title( $post->ID );
 		}
 
-		if ( rest_is_field_included( 'content', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'content', $fields ) ) {
 			$data['content'] = array();
 		}
-		if ( rest_is_field_included( 'content.raw', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'content.raw', $fields ) ) {
 			$data['content']['raw'] = $post->post_content;
 		}
-		if ( rest_is_field_included( 'content.rendered', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'content.rendered', $fields ) ) {
 			/** This filter is documented in wp-includes/post-template.php */
 			$data['content']['rendered'] = apply_filters( 'the_content', $post->post_content );
 		}
 
-		if ( rest_is_field_included( 'excerpt', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'excerpt', $fields ) ) {
 			$data['excerpt'] = array();
 		}
-		if ( rest_is_field_included( 'excerpt.raw', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'excerpt.raw', $fields ) ) {
 			$data['excerpt']['raw'] = $post->post_excerpt;
 		}
-		if ( rest_is_field_included( 'excerpt.rendered', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'excerpt.rendered', $fields ) ) {
 			$data['excerpt']['rendered'] = $this->prepare_excerpt_response( $post->post_excerpt, $post );
 		}
 
-		if ( rest_is_field_included( 'meta', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'meta', $fields ) ) {
 			$data['meta'] = $this->meta->get_value( $post->ID, $request );
 		}
 
 		$context  = ! empty( $request['context'] ) ? $request['context'] : 'view';
 		$data     = $this->add_additional_fields_to_object( $data, $request );
 		$data     = $this->filter_response_by_context( $data, $context );
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
 		if ( ! empty( $data['parent'] ) ) {
-			$response->add_link( 'parent', rest_url( rest_get_route_for_post( $data['parent'] ) ) );
+			$response->add_link( 'parent', WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $data['parent'] ) ) );
 		}
 
 		/**
@@ -767,7 +767,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 	private function restore_post_data( ?WP_Post $previous_post ): void {
 		if ( $previous_post ) {
 			$GLOBALS['post'] = $previous_post;
-			setup_postdata( $previous_post );
+			WP_Query_Functions::setup_postdata( $previous_post );
 			return;
 		}
 
@@ -778,7 +778,7 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		 * that it is a no-op when the main query has no post, in which case only
 		 * the global post below is cleared.
 		 */
-		wp_reset_postdata();
+		WP_Query_Functions::wp_reset_postdata();
 
 		/*
 		 * Assigned rather than unset so that any `global $post` binding made before
@@ -805,10 +805,10 @@ class WP_REST_Revisions_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $date ) ) {
-			return mysql_to_rfc3339( $date );
+			return WP_Functions_Functions::mysql_to_rfc3339( $date );
 		}
 
-		return mysql_to_rfc3339( $date_gmt );
+		return WP_Functions_Functions::mysql_to_rfc3339( $date_gmt );
 	}
 
 	/**

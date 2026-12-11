@@ -43,7 +43,7 @@ class WP_Block_Patterns_Functions {
 
 	/** @see _load_remote_featured_patterns() */
 	public static function _load_remote_featured_patterns() {
-		$supports_core_patterns = get_theme_support( 'core-block-patterns' );
+		$supports_core_patterns = WP_Theme_Functions::get_theme_support( 'core-block-patterns' );
 
 		/** This filter is documented in wp-includes/block-patterns.php */
 		$should_load_remote = apply_filters( 'should_load_remote_block_patterns', true );
@@ -55,7 +55,7 @@ class WP_Block_Patterns_Functions {
 		$request         = new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
 		$featured_cat_id = 26; // This is the `Featured` category id from pattern directory.
 		$request->set_param( 'category', $featured_cat_id );
-		$response = rest_do_request( $request );
+		$response = WP_REST_Api_Functions::rest_do_request( $request );
 		if ( $response->is_error() ) {
 			return;
 		}
@@ -63,12 +63,12 @@ class WP_Block_Patterns_Functions {
 		$registry = WP_Block_Patterns_Registry::get_instance();
 		foreach ( $patterns as $pattern ) {
 			$pattern['source']  = 'pattern-directory/featured';
-			$normalized_pattern = wp_normalize_remote_block_pattern( $pattern );
-			$pattern_name       = sanitize_title( $normalized_pattern['title'] );
+			$normalized_pattern = WP_Block_Patterns_Functions::wp_normalize_remote_block_pattern( $pattern );
+			$pattern_name       = WP_Formatting_Functions::sanitize_title( $normalized_pattern['title'] );
 			// Some patterns might be already registered as core patterns with the `core` prefix.
 			$is_registered = $registry->is_registered( $pattern_name ) || $registry->is_registered( "core/$pattern_name" );
 			if ( ! $is_registered ) {
-				register_block_pattern( $pattern_name, $normalized_pattern );
+				WP_Block_Patterns_Functions::register_block_pattern( $pattern_name, $normalized_pattern );
 			}
 		}
 	}
@@ -80,18 +80,18 @@ class WP_Block_Patterns_Functions {
 			return;
 		}
 
-		if ( ! wp_theme_has_theme_json() ) {
+		if ( ! WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			return;
 		}
 
-		$pattern_settings = wp_get_theme_directory_pattern_slugs();
+		$pattern_settings = WP_Global_Styles_And_Settings_Functions::wp_get_theme_directory_pattern_slugs();
 		if ( empty( $pattern_settings ) ) {
 			return;
 		}
 
 		$request         = new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
 		$request['slug'] = $pattern_settings;
-		$response        = rest_do_request( $request );
+		$response        = WP_REST_Api_Functions::rest_do_request( $request );
 		if ( $response->is_error() ) {
 			return;
 		}
@@ -99,12 +99,12 @@ class WP_Block_Patterns_Functions {
 		$patterns_registry = WP_Block_Patterns_Registry::get_instance();
 		foreach ( $patterns as $pattern ) {
 			$pattern['source']  = 'pattern-directory/theme';
-			$normalized_pattern = wp_normalize_remote_block_pattern( $pattern );
-			$pattern_name       = sanitize_title( $normalized_pattern['title'] );
+			$normalized_pattern = WP_Block_Patterns_Functions::wp_normalize_remote_block_pattern( $pattern );
+			$pattern_name       = WP_Formatting_Functions::sanitize_title( $normalized_pattern['title'] );
 			// Some patterns might be already registered as core patterns with the `core` prefix.
 			$is_registered = $patterns_registry->is_registered( $pattern_name ) || $patterns_registry->is_registered( "core/$pattern_name" );
 			if ( ! $is_registered ) {
-				register_block_pattern( $pattern_name, $normalized_pattern );
+				WP_Block_Patterns_Functions::register_block_pattern( $pattern_name, $normalized_pattern );
 			}
 		}
 	}
@@ -112,14 +112,14 @@ class WP_Block_Patterns_Functions {
 	/** @see _load_remote_block_patterns() */
 	public static function _load_remote_block_patterns( $deprecated = null ) {
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( '_load_remote_block_patterns', '5.9.0' );
+			WP_Functions_Functions::_deprecated_argument( '_load_remote_block_patterns', '5.9.0' );
 			$current_screen = $deprecated;
 			if ( ! $current_screen->is_block_editor ) {
 				return;
 			}
 		}
 
-		$supports_core_patterns = get_theme_support( 'core-block-patterns' );
+		$supports_core_patterns = WP_Theme_Functions::get_theme_support( 'core-block-patterns' );
 
 		/**
 		 * Filter to disable remote block patterns.
@@ -134,7 +134,7 @@ class WP_Block_Patterns_Functions {
 			$request         = new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
 			$core_keyword_id = 11; // 11 is the ID for "core".
 			$request->set_param( 'keyword', $core_keyword_id );
-			$response = rest_do_request( $request );
+			$response = WP_REST_Api_Functions::rest_do_request( $request );
 			if ( $response->is_error() ) {
 				return;
 			}
@@ -142,9 +142,9 @@ class WP_Block_Patterns_Functions {
 
 			foreach ( $patterns as $pattern ) {
 				$pattern['source']  = 'pattern-directory/core';
-				$normalized_pattern = wp_normalize_remote_block_pattern( $pattern );
-				$pattern_name       = 'core/' . sanitize_title( $normalized_pattern['title'] );
-				register_block_pattern( $pattern_name, $normalized_pattern );
+				$normalized_pattern = WP_Block_Patterns_Functions::wp_normalize_remote_block_pattern( $pattern );
+				$pattern_name       = 'core/' . WP_Formatting_Functions::sanitize_title( $normalized_pattern['title'] );
+				WP_Block_Patterns_Functions::register_block_pattern( $pattern_name, $normalized_pattern );
 			}
 		}
 	}
@@ -158,7 +158,7 @@ class WP_Block_Patterns_Functions {
 		 * which can lead to errors if patterns expect some variables or constants to
 		 * already be set at this point, so bail early if that is the case.
 		 */
-		if ( empty( wp_get_active_and_valid_themes() ) ) {
+		if ( empty( WP_Load_Functions::wp_get_active_and_valid_themes() ) ) {
 			return;
 		}
 
@@ -167,7 +167,7 @@ class WP_Block_Patterns_Functions {
 		 * let it override any patterns from the parent theme that shares the same slug.
 		 */
 		$themes   = array();
-		$theme    = wp_get_theme();
+		$theme    = WP_Theme_Functions::wp_get_theme();
 		$themes[] = $theme;
 		if ( $theme->parent() ) {
 			$themes[] = $theme->parent();
@@ -187,7 +187,7 @@ class WP_Block_Patterns_Functions {
 				$file_path = $dirpath . $file;
 
 				if ( ! file_exists( $file_path ) ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'_register_theme_block_patterns',
 						sprintf(
 							/* translators: %s: file name. */
@@ -204,20 +204,20 @@ class WP_Block_Patterns_Functions {
 
 				// Translate the pattern metadata.
 				// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain,WordPress.WP.I18n.LowLevelTranslationFunction
-				$pattern_data['title'] = translate_with_gettext_context( $pattern_data['title'], 'Pattern title', $text_domain );
+				$pattern_data['title'] = WP_L10n_Functions::translate_with_gettext_context( $pattern_data['title'], 'Pattern title', $text_domain );
 				if ( ! empty( $pattern_data['description'] ) ) {
 					// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain,WordPress.WP.I18n.LowLevelTranslationFunction
-					$pattern_data['description'] = translate_with_gettext_context( $pattern_data['description'], 'Pattern description', $text_domain );
+					$pattern_data['description'] = WP_L10n_Functions::translate_with_gettext_context( $pattern_data['description'], 'Pattern description', $text_domain );
 				}
 
-				register_block_pattern( $pattern_data['slug'], $pattern_data );
+				WP_Block_Patterns_Functions::register_block_pattern( $pattern_data['slug'], $pattern_data );
 			}
 		}
 	}
 
 	/** @see _register_core_block_patterns_and_categories() */
 	public static function _register_core_block_patterns_and_categories() {
-		$should_register_core_patterns = get_theme_support( 'core-block-patterns' );
+		$should_register_core_patterns = WP_Theme_Functions::get_theme_support( 'core-block-patterns' );
 
 		if ( $should_register_core_patterns ) {
 			$core_block_patterns = array(
@@ -237,151 +237,151 @@ class WP_Block_Patterns_Functions {
 			foreach ( $core_block_patterns as $core_block_pattern ) {
 				$pattern           = require __DIR__ . '/block-patterns/' . $core_block_pattern . '.php';
 				$pattern['source'] = 'core';
-				register_block_pattern( 'core/' . $core_block_pattern, $pattern );
+				WP_Block_Patterns_Functions::register_block_pattern( 'core/' . $core_block_pattern, $pattern );
 			}
 		}
 
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'banner',
 			array(
 				'label'       => _x( 'Banners', 'Block pattern category' ),
 				'description' => __( 'Bold sections designed to showcase key content.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'buttons',
 			array(
 				'label'       => _x( 'Buttons', 'Block pattern category' ),
 				'description' => __( 'Patterns that contain buttons and call to actions.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'columns',
 			array(
 				'label'       => _x( 'Columns', 'Block pattern category' ),
 				'description' => __( 'Multi-column patterns with more complex layouts.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'text',
 			array(
 				'label'       => _x( 'Text', 'Block pattern category' ),
 				'description' => __( 'Patterns containing mostly text.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'query',
 			array(
 				'label'       => _x( 'Posts', 'Block pattern category' ),
 				'description' => __( 'Display your latest posts in lists, grids or other layouts.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'featured',
 			array(
 				'label'       => _x( 'Featured', 'Block pattern category' ),
 				'description' => __( 'A set of high quality curated patterns.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'call-to-action',
 			array(
 				'label'       => _x( 'Call to action', 'Block pattern category' ),
 				'description' => __( 'Sections whose purpose is to trigger a specific action.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'team',
 			array(
 				'label'       => _x( 'Team', 'Block pattern category' ),
 				'description' => __( 'A variety of designs to display your team members.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'testimonials',
 			array(
 				'label'       => _x( 'Testimonials', 'Block pattern category' ),
 				'description' => __( 'Share reviews and feedback about your brand/business.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'services',
 			array(
 				'label'       => _x( 'Services', 'Block pattern category' ),
 				'description' => __( 'Briefly describe what your business does and how you can help.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'contact',
 			array(
 				'label'       => _x( 'Contact', 'Block pattern category' ),
 				'description' => __( 'Display your contact information.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'about',
 			array(
 				'label'       => _x( 'About', 'Block pattern category' ),
 				'description' => __( 'Introduce yourself.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'portfolio',
 			array(
 				'label'       => _x( 'Portfolio', 'Block pattern category' ),
 				'description' => __( 'Showcase your latest work.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'gallery',
 			array(
 				'label'       => _x( 'Gallery', 'Block pattern category' ),
 				'description' => __( 'Different layouts for displaying images.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'media',
 			array(
 				'label'       => _x( 'Media', 'Block pattern category' ),
 				'description' => __( 'Different layouts containing video or audio.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'videos',
 			array(
 				'label'       => _x( 'Videos', 'Block pattern category' ),
 				'description' => __( 'Different layouts containing videos.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'audio',
 			array(
 				'label'       => _x( 'Audio', 'Block pattern category' ),
 				'description' => __( 'Different layouts containing audio.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'posts',
 			array(
 				'label'       => _x( 'Posts', 'Block pattern category' ),
 				'description' => __( 'Display your latest posts in lists, grids or other layouts.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'footer',
 			array(
 				'label'       => _x( 'Footers', 'Block pattern category' ),
 				'description' => __( 'A variety of footer designs displaying information and site navigation.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'header',
 			array(
 				'label'       => _x( 'Headers', 'Block pattern category' ),
 				'description' => __( 'A variety of header designs displaying your site title and navigation.' ),
 			)
 		);
-		register_block_pattern_category(
+		WP_Block_Patterns_Functions::register_block_pattern_category(
 			'navigation',
 			array(
 				'label'       => _x( 'Navigation', 'Block pattern category' ),

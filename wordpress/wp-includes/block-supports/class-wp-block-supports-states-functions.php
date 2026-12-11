@@ -10,7 +10,7 @@ class WP_Block_Supports_States_Functions {
 	public static function wp_normalize_state_preset_vars( $value ) {
 		if ( is_array( $value ) ) {
 			foreach ( $value as $key => $nested_value ) {
-				$value[ $key ] = wp_normalize_state_preset_vars( $nested_value );
+				$value[ $key ] = WP_Block_Supports_States_Functions::wp_normalize_state_preset_vars( $nested_value );
 			}
 			return $value;
 		}
@@ -30,7 +30,7 @@ class WP_Block_Supports_States_Functions {
 		 * engine's `getCSSValueFromRawStyle()`.
 		 */
 		if ( 3 === count( $parts ) ) {
-			$parts[2] = _wp_to_kebab_case( $parts[2] );
+			$parts[2] = WP_Functions_Functions::_wp_to_kebab_case( $parts[2] );
 		}
 
 		return 'var(--wp--' . implode( '--', $parts ) . ')';
@@ -40,7 +40,7 @@ class WP_Block_Supports_States_Functions {
 	public static function wp_normalize_state_style_for_css_output( $style ) {
 		// Layout is processed separately by wp_render_layout_support_flag(), so we remove it before declaration generation.
 		unset( $style['layout'] );
-		$style = wp_normalize_state_preset_vars( $style );
+		$style = WP_Block_Supports_States_Functions::wp_normalize_state_preset_vars( $style );
 		return $style;
 	}
 
@@ -108,7 +108,7 @@ class WP_Block_Supports_States_Functions {
 
 		foreach ( $source as $key => $value ) {
 			$merged[ $key ] = is_array( $value ) && isset( $merged[ $key ] ) && is_array( $merged[ $key ] )
-				? wp_merge_state_style_objects( $merged[ $key ], $value )
+				? WP_Block_Supports_States_Functions::wp_merge_state_style_objects( $merged[ $key ], $value )
 				: $value;
 		}
 
@@ -128,7 +128,7 @@ class WP_Block_Supports_States_Functions {
 		if ( ! in_array( $state_clip, WP_Style_Engine::VALID_BACKGROUND_CLIP_VALUES, true ) ) {
 			$state_clip = '';
 		}
-		if ( empty( $state_clip ) || 'text' === $state_clip || 'text' !== $base_clip || wp_state_paints_own_background( $state_style ) ) {
+		if ( empty( $state_clip ) || 'text' === $state_clip || 'text' !== $base_clip || WP_Block_Supports_States_Functions::wp_state_paints_own_background( $state_style ) ) {
 			return array();
 		}
 		return array( 'background-image' => 'unset' );
@@ -140,7 +140,7 @@ class WP_Block_Supports_States_Functions {
 		if ( ! in_array( $state_clip, WP_Style_Engine::VALID_BACKGROUND_CLIP_VALUES, true ) ) {
 			$state_clip = '';
 		}
-		if ( ! empty( $state_clip ) || empty( $state_style['color']['text'] ) || wp_state_paints_own_background( $state_style ) ) {
+		if ( ! empty( $state_clip ) || empty( $state_style['color']['text'] ) || WP_Block_Supports_States_Functions::wp_state_paints_own_background( $state_style ) ) {
 			return array();
 		}
 		return array( '-webkit-text-fill-color' => 'currentColor' );
@@ -160,7 +160,7 @@ class WP_Block_Supports_States_Functions {
 			return $state_style;
 		}
 
-		if ( wp_is_explicit_aspect_ratio_value( $dimensions['aspectRatio'] ?? null ) ) {
+		if ( WP_Block_Supports_Dimensions_Functions::wp_is_explicit_aspect_ratio_value( $dimensions['aspectRatio'] ?? null ) ) {
 			return array_replace_recursive(
 				$state_style,
 				array(
@@ -211,7 +211,7 @@ class WP_Block_Supports_States_Functions {
 			$feature_selectors = $block_selectors[ $feature ] ?? null;
 
 			if ( is_string( $feature_selectors ) ) {
-				wp_add_state_style_group(
+				WP_Block_Supports_States_Functions::wp_add_state_style_group(
 					$groups,
 					$feature_selectors,
 					array( $feature => $feature_styles )
@@ -231,7 +231,7 @@ class WP_Block_Supports_States_Functions {
 						continue;
 					}
 
-					wp_add_state_style_group(
+					WP_Block_Supports_States_Functions::wp_add_state_style_group(
 						$groups,
 						$subfeature_selector,
 						array(
@@ -244,7 +244,7 @@ class WP_Block_Supports_States_Functions {
 				}
 
 				if ( array() !== $remaining_styles ) {
-					wp_add_state_style_group(
+					WP_Block_Supports_States_Functions::wp_add_state_style_group(
 						$groups,
 						$feature_selectors['root'] ?? ( $block_selectors['root'] ?? null ),
 						array( $feature => $remaining_styles )
@@ -253,7 +253,7 @@ class WP_Block_Supports_States_Functions {
 				continue;
 			}
 
-			wp_add_state_style_group(
+			WP_Block_Supports_States_Functions::wp_add_state_style_group(
 				$groups,
 				$block_selectors['root'] ?? null,
 				array( $feature => $feature_styles )
@@ -283,7 +283,7 @@ class WP_Block_Supports_States_Functions {
 			return array();
 		}
 
-		$block_selectors   = wp_split_selector_list( $root_selector );
+		$block_selectors   = WP_Block_Supports_States_Functions::wp_split_selector_list( $root_selector );
 		$element_selectors = array();
 
 		foreach ( WP_Theme_JSON::ELEMENTS as $element_name => $element_selector ) {
@@ -307,7 +307,7 @@ class WP_Block_Supports_States_Functions {
 				}
 
 				$prepended_selectors = array();
-				foreach ( wp_split_selector_list( $element_selector ) as $selector ) {
+				foreach ( WP_Block_Supports_States_Functions::wp_split_selector_list( $element_selector ) as $selector ) {
 					$prepended_selectors[] = $selector_prefix . $selector;
 				}
 				$selectors[] = implode( ',', $prepended_selectors );
@@ -327,10 +327,10 @@ class WP_Block_Supports_States_Functions {
 			return;
 		}
 
-		$style = wp_get_state_style_with_fallback_dimension_styles( $style );
+		$style = WP_Block_Supports_States_Functions::wp_get_state_style_with_fallback_dimension_styles( $style );
 
-		$compiled     = wp_style_engine_get_styles(
-			wp_normalize_state_style_for_css_output( $style )
+		$compiled     = WP_Style_Engine_Functions::wp_style_engine_get_styles(
+			WP_Block_Supports_States_Functions::wp_normalize_state_style_for_css_output( $style )
 		);
 		$declarations = $compiled['declarations'] ?? array();
 		$text_align   = $style['typography']['textAlign'] ?? null;
@@ -344,8 +344,8 @@ class WP_Block_Supports_States_Functions {
 			$base_clip    = $base_style['background']['backgroundClip'] ?? '';
 			$declarations = array_merge(
 				$declarations,
-				wp_get_state_text_clip_escape( $style, is_string( $base_clip ) ? $base_clip : '' ),
-				wp_get_state_text_fill_reset( $style )
+				WP_Block_Supports_States_Functions::wp_get_state_text_clip_escape( $style, is_string( $base_clip ) ? $base_clip : '' ),
+				WP_Block_Supports_States_Functions::wp_get_state_text_fill_reset( $style )
 			);
 		}
 
@@ -366,7 +366,7 @@ class WP_Block_Supports_States_Functions {
 	/** @see wp_get_block_state_style_rules() */
 	public static function wp_get_block_state_style_rules( $state_styles, $block_type, $rules_group = null, $base_style = null ) {
 		// Only a block that supports the clip can sit under a text clip to escape.
-		if ( ! block_has_support( $block_type, array( 'background', 'backgroundClip' ), false ) ) {
+		if ( ! WP_Blocks_Functions::block_has_support( $block_type, array( 'background', 'backgroundClip' ), false ) ) {
 			$base_style = null;
 		}
 
@@ -380,8 +380,8 @@ class WP_Block_Supports_States_Functions {
 				continue;
 			}
 
-			foreach ( wp_get_state_style_groups( $state_style, $block_selectors ) as $group ) {
-				wp_add_block_state_style_rule(
+			foreach ( WP_Block_Supports_States_Functions::wp_get_state_style_groups( $state_style, $block_selectors ) as $group ) {
+				WP_Block_Supports_States_Functions::wp_add_block_state_style_rule(
 					$css_rules,
 					$state,
 					$group['selector'],
@@ -399,7 +399,7 @@ class WP_Block_Supports_States_Functions {
 	public static function wp_get_block_state_unique_class( $block_name, $css_rules ) {
 		return 'wp-states-' . substr(
 			md5(
-				wp_json_encode(
+				WP_Functions_Functions::wp_json_encode(
 					array(
 						'blockName' => $block_name,
 						'rules'     => $css_rules,
@@ -449,7 +449,7 @@ class WP_Block_Supports_States_Functions {
 			! is_string( $block_name ) ||
 			'' === $block_name ||
 			! preg_match( '/^\.(wp-block-[-_a-zA-Z0-9]+)/', $selector, $matches ) ||
-			wp_get_block_default_classname( $block_name ) === $matches[1]
+			WP_Block_Supports_Generated_Classname_Functions::wp_get_block_default_classname( $block_name ) === $matches[1]
 		) {
 			return '';
 		}
@@ -490,7 +490,7 @@ class WP_Block_Supports_States_Functions {
 			return $base_selector . $state;
 		}
 
-		$selectors        = wp_split_selector_list( $block_selector );
+		$selectors        = WP_Block_Supports_States_Functions::wp_split_selector_list( $block_selector );
 		$scoped_selectors = array();
 
 		foreach ( $selectors as $selector ) {
@@ -499,7 +499,7 @@ class WP_Block_Supports_States_Functions {
 				continue;
 			}
 
-			$ancestor = wp_get_state_selector_ancestor( $selector, $block_name );
+			$ancestor = WP_Block_Supports_States_Functions::wp_get_state_selector_ancestor( $selector, $block_name );
 			$selector = substr( $selector, strlen( $ancestor ) );
 
 			/*
@@ -545,11 +545,11 @@ class WP_Block_Supports_States_Functions {
 
 		$supported_pseudo_states  = WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS[ $block_name ] ?? array();
 		$css_rules                = array();
-		$default_root_style       = wp_get_root_state_style(
+		$default_root_style       = WP_Block_Supports_States_Functions::wp_get_root_state_style(
 			$style,
 			array_merge( array( 'elements' ), $supported_pseudo_states )
 		);
-		$viewport_settings        = wp_get_global_settings( array( 'viewport' ) );
+		$viewport_settings        = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings( array( 'viewport' ) );
 		$responsive_media_queries = WP_Theme_JSON::get_viewport_media_queries( $viewport_settings );
 
 		foreach ( $supported_pseudo_states as $pseudo_state ) {
@@ -559,7 +559,7 @@ class WP_Block_Supports_States_Functions {
 
 			$css_rules = array_merge(
 				$css_rules,
-				wp_get_block_state_style_rules(
+				WP_Block_Supports_States_Functions::wp_get_block_state_style_rules(
 					array( $pseudo_state => $style[ $pseudo_state ] ),
 					$block_type,
 					null,
@@ -573,7 +573,7 @@ class WP_Block_Supports_States_Functions {
 				continue;
 			}
 
-			$root_state_style = wp_get_root_state_style(
+			$root_state_style = WP_Block_Supports_States_Functions::wp_get_root_state_style(
 				$style[ $breakpoint ],
 				array_merge( array( 'elements' ), $supported_pseudo_states )
 			);
@@ -581,7 +581,7 @@ class WP_Block_Supports_States_Functions {
 			if ( ! empty( $root_state_style ) ) {
 				$css_rules = array_merge(
 					$css_rules,
-					wp_get_block_state_style_rules(
+					WP_Block_Supports_States_Functions::wp_get_block_state_style_rules(
 						array( '' => $root_state_style ),
 						$block_type,
 						$media_query,
@@ -594,8 +594,8 @@ class WP_Block_Supports_States_Functions {
 				! empty( $style[ $breakpoint ]['elements'] ) &&
 				is_array( $style[ $breakpoint ]['elements'] )
 			) {
-				$element_selectors = wp_get_block_state_element_selectors(
-					wp_get_block_css_selector( $block_type )
+				$element_selectors = WP_Block_Supports_States_Functions::wp_get_block_state_element_selectors(
+					WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type )
 				);
 
 				foreach ( $style[ $breakpoint ]['elements'] as $element_name => $element_style ) {
@@ -609,12 +609,12 @@ class WP_Block_Supports_States_Functions {
 
 					$element_pseudo_states = WP_Theme_JSON::VALID_ELEMENT_PSEUDO_SELECTORS[ $element_name ]
 						?? array();
-					$root_element_style    = wp_get_root_state_style(
+					$root_element_style    = WP_Block_Supports_States_Functions::wp_get_root_state_style(
 						$element_style,
 						$element_pseudo_states
 					);
 
-					wp_add_block_state_style_rule(
+					WP_Block_Supports_States_Functions::wp_add_block_state_style_rule(
 						$css_rules,
 						'',
 						$element_selectors[ $element_name ],
@@ -630,7 +630,7 @@ class WP_Block_Supports_States_Functions {
 							continue;
 						}
 
-						wp_add_block_state_style_rule(
+						WP_Block_Supports_States_Functions::wp_add_block_state_style_rule(
 							$css_rules,
 							$pseudo_state,
 							$element_selectors[ $element_name ],
@@ -648,11 +648,11 @@ class WP_Block_Supports_States_Functions {
 
 				$css_rules = array_merge(
 					$css_rules,
-					wp_get_block_state_style_rules(
+					WP_Block_Supports_States_Functions::wp_get_block_state_style_rules(
 						array( $pseudo_state => $style[ $breakpoint ][ $pseudo_state ] ),
 						$block_type,
 						$media_query,
-						wp_merge_state_style_objects(
+						WP_Block_Supports_States_Functions::wp_merge_state_style_objects(
 							$default_root_style,
 							$root_state_style
 						)
@@ -665,7 +665,7 @@ class WP_Block_Supports_States_Functions {
 			return $block_content;
 		}
 
-		$unique_class = wp_get_block_state_unique_class( $block_name, $css_rules );
+		$unique_class = WP_Block_Supports_States_Functions::wp_get_block_state_unique_class( $block_name, $css_rules );
 
 		/*
 		 * Register each state's CSS rules with the block-supports style engine store.
@@ -684,7 +684,7 @@ class WP_Block_Supports_States_Functions {
 		$style_rules = array();
 		foreach ( $css_rules as $rule ) {
 			$declarations                 = $rule['declarations'];
-			$important_declaration_values = wp_get_state_declarations_with_background_resets( $declarations );
+			$important_declaration_values = WP_Block_Supports_States_Functions::wp_get_state_declarations_with_background_resets( $declarations );
 			$important_declarations       = new WP_Style_Engine_CSS_Declarations();
 			foreach ( $important_declaration_values as $property => $value ) {
 				$important_declarations->add_declaration(
@@ -695,7 +695,7 @@ class WP_Block_Supports_States_Functions {
 					)
 				);
 			}
-			$selector             = wp_build_state_selector(
+			$selector             = WP_Block_Supports_States_Functions::wp_build_state_selector(
 				".$unique_class",
 				$rule['selector'],
 				$rule['state'],
@@ -710,7 +710,7 @@ class WP_Block_Supports_States_Functions {
 			}
 			$style_rules[] = $important_style_rule;
 
-			$fallback_declarations = wp_get_state_declarations_with_fallback_border_styles( $declarations );
+			$fallback_declarations = WP_Block_Supports_States_Functions::wp_get_state_declarations_with_fallback_border_styles( $declarations );
 			foreach ( array_keys( $declarations ) as $property ) {
 				unset( $fallback_declarations[ $property ] );
 			}
@@ -729,7 +729,7 @@ class WP_Block_Supports_States_Functions {
 			$style_rules[] = $fallback_style_rule;
 		}
 
-		wp_style_engine_get_stylesheet_from_css_rules(
+		WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules(
 			$style_rules,
 			array(
 				'context'  => 'block-supports',

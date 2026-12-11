@@ -27,4 +27,4 @@ function render_block_core_query_pagination( $attributes, $content ) {
 function register_block_core_query_pagination() {
 	return WP_Blocks_Query_Pagination_Functions::register_block_core_query_pagination();
 }
-add_action( 'init', 'register_block_core_query_pagination' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_query_pagination' );

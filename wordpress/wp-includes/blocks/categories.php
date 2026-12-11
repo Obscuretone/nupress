@@ -42,4 +42,4 @@ function build_dropdown_script_block_core_categories( $dropdown_id ) {
 function register_block_core_categories() {
 	return WP_Blocks_Categories_Functions::register_block_core_categories();
 }
-add_action( 'init', 'register_block_core_categories' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_categories' );

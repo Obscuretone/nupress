@@ -10,14 +10,14 @@
 /** Sets up the WordPress Environment. */
 require __DIR__ . '/wp-load.php';
 
-add_filter( 'wp_robots', 'wp_robots_no_robots' );
+WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_no_robots' );
 
 require __DIR__ . '/wp-blog-header.php';
 
-nocache_headers();
+WP_Functions_Functions::nocache_headers();
 
-if ( is_array( get_site_option( 'illegal_names' ) ) && isset( $_GET['new'] ) && in_array( $_GET['new'], get_site_option( 'illegal_names' ), true ) ) {
-	wp_redirect( network_home_url() );
+if ( is_array( WP_Option_Functions::get_site_option( 'illegal_names' ) ) && isset( $_GET['new'] ) && in_array( $_GET['new'], WP_Option_Functions::get_site_option( 'illegal_names' ), true ) ) {
+	wp_redirect( WP_Link_Template_Functions::network_home_url() );
 	die();
 }
 
@@ -29,15 +29,15 @@ if ( is_array( get_site_option( 'illegal_names' ) ) && isset( $_GET['new'] ) && 
 function do_signup_header() {
 	return WP_Page_Wp_Signup_Functions::do_signup_header();
 }
-add_action( 'wp_head', 'do_signup_header' );
+WP_Plugin_Functions::add_action( 'wp_head', 'do_signup_header' );
 
-if ( ! is_multisite() ) {
-	wp_redirect( wp_registration_url() );
+if ( ! WP_Load_Functions::is_multisite() ) {
+	wp_redirect( WP_General_Template_Functions::wp_registration_url() );
 	die();
 }
 
-if ( ! is_main_site() ) {
-	wp_redirect( network_site_url( 'wp-signup.php' ) );
+if ( ! WP_Functions_Functions::is_main_site() ) {
+	wp_redirect( WP_Link_Template_Functions::network_site_url( 'wp-signup.php' ) );
 	die();
 }
 
@@ -64,9 +64,9 @@ do_action( 'before_signup_header' );
 function wpmu_signup_stylesheet() {
 	return WP_Page_Wp_Signup_Functions::wpmu_signup_stylesheet();
 }
-add_action( 'wp_head', 'wpmu_signup_stylesheet' );
+WP_Plugin_Functions::add_action( 'wp_head', 'wpmu_signup_stylesheet' );
 
-get_header( 'wp-signup' );
+WP_General_Template_Functions::get_header( 'wp-signup' );
 
 /**
  * Fires before the site Sign-up form.
@@ -273,7 +273,7 @@ function signup_get_available_languages() {
 }
 
 // Main.
-$active_signup = get_site_option( 'registration', 'none' );
+$active_signup = WP_Option_Functions::get_site_option( 'registration', 'none' );
 
 /**
  * Filters the type of site sign-up.
@@ -285,7 +285,7 @@ $active_signup = get_site_option( 'registration', 'none' );
  */
 $active_signup = apply_filters( 'wpmu_active_signup', $active_signup );
 
-if ( current_user_can( 'manage_network' ) ) {
+if ( WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
 	echo '<div class="mu_alert">';
 	_e( 'Greetings Network Administrator!' );
 	echo ' ';
@@ -308,7 +308,7 @@ if ( current_user_can( 'manage_network' ) ) {
 	echo ' ';
 
 	/* translators: %s: URL to Network Settings screen. */
-	printf( __( 'To change or disable registration go to your <a href="%s">Options page</a>.' ), esc_url( network_admin_url( 'settings.php' ) ) );
+	printf( __( 'To change or disable registration go to your <a href="%s">Options page</a>.' ), WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'settings.php' ) ) );
 	echo '</div>';
 }
 
@@ -318,7 +318,7 @@ $current_user = wp_get_current_user();
 if ( 'none' === $active_signup ) {
 	_e( 'Registration has been disabled.' );
 } elseif ( 'blog' === $active_signup && ! is_user_logged_in() ) {
-	$login_url = wp_login_url( network_site_url( 'wp-signup.php' ) );
+	$login_url = WP_General_Template_Functions::wp_login_url( WP_Link_Template_Functions::network_site_url( 'wp-signup.php' ) );
 	/* translators: %s: Login URL. */
 	printf( __( 'You must first <a href="%s">log in</a>, and then you can create a new site.' ), $login_url );
 } else {
@@ -329,21 +329,21 @@ if ( 'none' === $active_signup ) {
 				|| ( 'blog' === $_POST['signup_for'] && 'blog' === $active_signup )
 				|| ( 'user' === $_POST['signup_for'] && 'user' === $active_signup )
 			) {
-				validate_user_signup();
+				WP_Page_Wp_Signup_Functions::validate_user_signup();
 			} else {
 				_e( 'User registration has been disabled.' );
 			}
 			break;
 		case 'validate-blog-signup':
 			if ( 'all' === $active_signup || 'blog' === $active_signup ) {
-				validate_blog_signup();
+				WP_Page_Wp_Signup_Functions::validate_blog_signup();
 			} else {
 				_e( 'Site registration has been disabled.' );
 			}
 			break;
 		case 'gimmeanotherblog':
 			if ( 'all' === $active_signup || 'blog' === $active_signup ) {
-				validate_another_blog_signup();
+				WP_Page_Wp_Signup_Functions::validate_another_blog_signup();
 			} else {
 				_e( 'Site registration has been disabled.' );
 			}
@@ -358,9 +358,9 @@ if ( 'none' === $active_signup ) {
 			 */
 			do_action( 'preprocess_signup_form' );
 			if ( is_user_logged_in() && ( 'all' === $active_signup || 'blog' === $active_signup ) ) {
-				signup_another_blog( $newblogname );
+				WP_Page_Wp_Signup_Functions::signup_another_blog( $newblogname );
 			} elseif ( ! is_user_logged_in() && ( 'all' === $active_signup || 'user' === $active_signup ) ) {
-				signup_user( $newblogname, $user_email );
+				WP_Page_Wp_Signup_Functions::signup_user( $newblogname, $user_email );
 			} elseif ( ! is_user_logged_in() && ( 'blog' === $active_signup ) ) {
 				_e( 'Sorry, new registrations are not allowed at this time.' );
 			} else {
@@ -368,7 +368,7 @@ if ( 'none' === $active_signup ) {
 			}
 
 			if ( $newblogname ) {
-				$newblog = get_blogaddress_by_name( $newblogname );
+				$newblog = WP_MS_Blogs_Functions::get_blogaddress_by_name( $newblogname );
 
 				if ( 'blog' === $active_signup || 'all' === $active_signup ) {
 					printf(
@@ -400,4 +400,4 @@ do_action( 'after_signup_form' );
 ?>
 
 <?php
-get_footer( 'wp-signup' );
+WP_General_Template_Functions::get_footer( 'wp-signup' );

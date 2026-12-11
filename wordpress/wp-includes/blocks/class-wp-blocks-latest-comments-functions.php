@@ -8,7 +8,7 @@
 class WP_Blocks_Latest_Comments_Functions {
 	/** @see wp_latest_comments_draft_or_post_title() */
 	public static function wp_latest_comments_draft_or_post_title( $post = 0 ) {
-		$title = get_the_title( $post );
+		$title = WP_Post_Template_Functions::get_the_title( $post );
 		if ( empty( $title ) ) {
 			$title = __( '(no title)' );
 		}
@@ -24,7 +24,7 @@ class WP_Blocks_Latest_Comments_Functions {
 			$display_content = $attributes['displayContent'] ?? 'excerpt';
 		}
 
-		$comments = get_comments(
+		$comments = WP_Comment_Functions::get_comments(
 			/** This filter is documented in wp-includes/widgets/class-wp-widget-recent-comments.php */
 			apply_filters(
 				'widget_comments_args',
@@ -40,8 +40,8 @@ class WP_Blocks_Latest_Comments_Functions {
 		$list_items_markup = '';
 		if ( ! empty( $comments ) ) {
 			// Prime the cache for associated posts. This is copied from \WP_Widget_Recent_Comments::widget().
-			$post_ids = array_unique( wp_list_pluck( $comments, 'comment_post_ID' ) );
-			_prime_post_caches( $post_ids, strpos( get_option( 'permalink_structure' ), '%category%' ), false );
+			$post_ids = array_unique( WP_Functions_Functions::wp_list_pluck( $comments, 'comment_post_ID' ) );
+			WP_Post_Functions::_prime_post_caches( $post_ids, strpos( WP_Option_Functions::get_option( 'permalink_structure' ), '%category%' ), false );
 
 			foreach ( $comments as $comment ) {
 				$list_items_markup .= '<li class="wp-block-latest-comments__comment">';
@@ -62,21 +62,21 @@ class WP_Blocks_Latest_Comments_Functions {
 
 				$list_items_markup .= '<article>';
 				$list_items_markup .= '<footer class="wp-block-latest-comments__comment-meta">';
-				$author_url         = get_comment_author_url( $comment );
+				$author_url         = WP_Comment_Template_Functions::get_comment_author_url( $comment );
 				if ( empty( $author_url ) && ! empty( $comment->user_id ) ) {
-					$author_url = get_author_posts_url( $comment->user_id );
+					$author_url = WP_Author_Template_Functions::get_author_posts_url( $comment->user_id );
 				}
 
 				$author_markup = '';
 				if ( $author_url ) {
-					$author_markup .= '<a class="wp-block-latest-comments__comment-author" href="' . esc_url( $author_url ) . '">' . get_comment_author( $comment ) . '</a>';
+					$author_markup .= '<a class="wp-block-latest-comments__comment-author" href="' . WP_Formatting_Functions::esc_url( $author_url ) . '">' . WP_Comment_Template_Functions::get_comment_author( $comment ) . '</a>';
 				} else {
-					$author_markup .= '<span class="wp-block-latest-comments__comment-author">' . get_comment_author( $comment ) . '</span>';
+					$author_markup .= '<span class="wp-block-latest-comments__comment-author">' . WP_Comment_Template_Functions::get_comment_author( $comment ) . '</span>';
 				}
 
 				// `_draft_or_post_title` calls `esc_html()` so we don't need to wrap that call in
 				// `esc_html`.
-				$post_title = '<a class="wp-block-latest-comments__comment-link" href="' . esc_url( get_comment_link( $comment ) ) . '">' . wp_latest_comments_draft_or_post_title( $comment->comment_post_ID ) . '</a>';
+				$post_title = '<a class="wp-block-latest-comments__comment-link" href="' . WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ) . '">' . WP_Blocks_Latest_Comments_Functions::wp_latest_comments_draft_or_post_title( $comment->comment_post_ID ) . '</a>';
 
 				$list_items_markup .= sprintf(
 					/* translators: 1: author name (inside <a> or <span> tag, based on if they have a URL), 2: post title related to this comment */
@@ -88,18 +88,18 @@ class WP_Blocks_Latest_Comments_Functions {
 				if ( $attributes['displayDate'] ) {
 					$list_items_markup .= sprintf(
 						'<time datetime="%1$s" class="wp-block-latest-comments__comment-date">%2$s</time>',
-						esc_attr( get_comment_date( 'c', $comment ) ),
-						date_i18n( get_option( 'date_format' ), get_comment_date( 'U', $comment ) )
+						WP_Formatting_Functions::esc_attr( WP_Comment_Template_Functions::get_comment_date( 'c', $comment ) ),
+						WP_Functions_Functions::date_i18n( WP_Option_Functions::get_option( 'date_format' ), WP_Comment_Template_Functions::get_comment_date( 'U', $comment ) )
 					);
 				}
 				$list_items_markup .= '</footer>';
 				if ( 'full' === $display_content ) {
-					$comment_text       = post_password_required( $comment->comment_post_ID )
+					$comment_text       = WP_Post_Template_Functions::post_password_required( $comment->comment_post_ID )
 						? __( 'Password protected' )
-						: get_comment_text( $comment );
-					$list_items_markup .= '<div class="wp-block-latest-comments__comment-excerpt">' . wpautop( $comment_text ) . '</div>';
+						: WP_Comment_Template_Functions::get_comment_text( $comment );
+					$list_items_markup .= '<div class="wp-block-latest-comments__comment-excerpt">' . WP_Formatting_Functions::wpautop( $comment_text ) . '</div>';
 				} elseif ( 'excerpt' === $display_content ) {
-					$list_items_markup .= '<div class="wp-block-latest-comments__comment-excerpt">' . wpautop( get_comment_excerpt( $comment ) ) . '</div>';
+					$list_items_markup .= '<div class="wp-block-latest-comments__comment-excerpt">' . WP_Formatting_Functions::wpautop( WP_Comment_Template_Functions::get_comment_excerpt( $comment ) ) . '</div>';
 				}
 				$list_items_markup .= '</article></li>';
 			}
@@ -133,7 +133,7 @@ class WP_Blocks_Latest_Comments_Functions {
 
 	/** @see register_block_core_latest_comments() */
 	public static function register_block_core_latest_comments() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/latest-comments',
 			array(
 				'render_callback' => 'render_block_core_latest_comments',

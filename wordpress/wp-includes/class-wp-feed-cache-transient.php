@@ -85,8 +85,8 @@ class WP_Feed_Cache_Transient implements SimplePie\Cache\Base {
 			$data = $data->data;
 		}
 
-		set_site_transient( $this->name, $data, $this->lifetime );
-		set_site_transient( $this->mod_name, time(), $this->lifetime );
+		WP_Option_Functions::set_site_transient( $this->name, $data, $this->lifetime );
+		WP_Option_Functions::set_site_transient( $this->mod_name, time(), $this->lifetime );
 		return true;
 	}
 
@@ -98,7 +98,7 @@ class WP_Feed_Cache_Transient implements SimplePie\Cache\Base {
 	 * @return array Data for `SimplePie::$data`.
 	 */
 	public function load() {
-		return get_site_transient( $this->name );
+		return WP_Option_Functions::get_site_transient( $this->name );
 	}
 
 	/**
@@ -109,7 +109,7 @@ class WP_Feed_Cache_Transient implements SimplePie\Cache\Base {
 	 * @return int Timestamp.
 	 */
 	public function mtime() {
-		return get_site_transient( $this->mod_name );
+		return WP_Option_Functions::get_site_transient( $this->mod_name );
 	}
 
 	/**
@@ -120,7 +120,7 @@ class WP_Feed_Cache_Transient implements SimplePie\Cache\Base {
 	 * @return bool False if value was not set and true if value was set.
 	 */
 	public function touch() {
-		return set_site_transient( $this->mod_name, time(), $this->lifetime );
+		return WP_Option_Functions::set_site_transient( $this->mod_name, time(), $this->lifetime );
 	}
 
 	/**
@@ -131,8 +131,8 @@ class WP_Feed_Cache_Transient implements SimplePie\Cache\Base {
 	 * @return true Always true.
 	 */
 	public function unlink() {
-		delete_site_transient( $this->name );
-		delete_site_transient( $this->mod_name );
+		WP_Option_Functions::delete_site_transient( $this->name );
+		WP_Option_Functions::delete_site_transient( $this->mod_name );
 		return true;
 	}
 }

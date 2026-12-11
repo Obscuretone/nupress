@@ -8,7 +8,7 @@
 
 require_once __DIR__ . '/autoload.php';
 
-_deprecated_file( basename( __FILE__ ), '4.7.0' );
+WP_Functions_Functions::_deprecated_file( basename( __FILE__ ), '4.7.0' );
 
 class_exists( 'WP_Session_Tokens' );
 class_exists( 'WP_User_Meta_Session_Tokens' );

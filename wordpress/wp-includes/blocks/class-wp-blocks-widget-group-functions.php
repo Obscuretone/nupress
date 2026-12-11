@@ -21,7 +21,7 @@ class WP_Blocks_Widget_Group_Functions {
 		$html = '';
 
 		if ( ! empty( $attributes['title'] ) ) {
-			$html .= $before_title . esc_html( $attributes['title'] ) . $after_title;
+			$html .= $before_title . WP_Formatting_Functions::esc_html( $attributes['title'] ) . $after_title;
 		}
 
 		$html .= '<div class="wp-widget-group__inner-blocks">';
@@ -35,7 +35,7 @@ class WP_Blocks_Widget_Group_Functions {
 
 	/** @see register_block_core_widget_group() */
 	public static function register_block_core_widget_group() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/widget-group',
 			array(
 				'render_callback' => 'render_block_core_widget_group',

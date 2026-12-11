@@ -295,7 +295,7 @@ class WP_Token_Map {
 				self::MAX_LENGTH <= strlen( $word ) ||
 				self::MAX_LENGTH <= strlen( $mapping )
 			) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: maximum byte length (a count) */
@@ -396,7 +396,7 @@ class WP_Token_Map {
 		);
 
 		if ( ! $has_necessary_state ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Missing required inputs to pre-computed WP_Token_Map.' ),
 				'6.6.0'
@@ -405,7 +405,7 @@ class WP_Token_Map {
 		}
 
 		if ( self::STORAGE_VERSION !== $state['storage_version'] ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: 1: version string, 2: version string. */
 				sprintf( __( 'Loaded version \'%1$s\' incompatible with expected version \'%2$s\'.' ), $state['storage_version'], self::STORAGE_VERSION ),

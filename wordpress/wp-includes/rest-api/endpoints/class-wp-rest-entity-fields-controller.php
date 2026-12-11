@@ -39,7 +39,7 @@ class WP_REST_Entity_Fields_Controller extends WP_REST_Controller {
 	 * @since 7.2.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -89,11 +89,11 @@ class WP_REST_Entity_Fields_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( ! current_user_can( $capability ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
 			return new WP_Error(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to read the fields of this entity.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -123,14 +123,14 @@ class WP_REST_Entity_Fields_Controller extends WP_REST_Controller {
 	protected function get_required_capability( $kind, $name ) {
 		switch ( $kind ) {
 			case 'postType':
-				$post_type = get_post_type_object( $name );
+				$post_type = WP_Post_Functions::get_post_type_object( $name );
 				if ( $post_type && $post_type->show_in_rest ) {
 					return $post_type->cap->edit_posts;
 				}
 				return null;
 
 			case 'taxonomy':
-				$taxonomy = get_taxonomy( $name );
+				$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $name );
 				if ( $taxonomy && $taxonomy->show_in_rest ) {
 					return $taxonomy->cap->manage_terms;
 				}
@@ -157,18 +157,18 @@ class WP_REST_Entity_Fields_Controller extends WP_REST_Controller {
 
 		$field_schema = $this->get_field_schema();
 		$fields       = array();
-		foreach ( wp_get_registered_entity_fields( $kind, $name ) as $field ) {
-			$fields[] = wp_prepare_json_value_for_client( $field, $field_schema );
+		foreach ( WP_Entity_Fields_Functions::wp_get_registered_entity_fields( $kind, $name ) as $field ) {
+			$fields[] = WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $field, $field_schema );
 		}
 
 		$response = array(
 			'kind'           => $kind,
 			'name'           => $name,
 			'fields'         => $fields,
-			'script_modules' => wp_get_registered_entity_field_modules( $kind, $name ),
+			'script_modules' => WP_Entity_Fields_Functions::wp_get_registered_entity_field_modules( $kind, $name ),
 		);
 
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**

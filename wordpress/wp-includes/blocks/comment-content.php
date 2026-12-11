@@ -27,4 +27,4 @@ function render_block_core_comment_content( $attributes, $content, $block ) {
 function register_block_core_comment_content() {
 	return WP_Blocks_Comment_Content_Functions::register_block_core_comment_content();
 }
-add_action( 'init', 'register_block_core_comment_content' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comment_content' );

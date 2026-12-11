@@ -13,13 +13,13 @@ class WP_Blocks_Comments_Pagination_Numbers_Functions {
 			return '';
 		}
 
-		$comment_vars = build_comment_query_vars_from_block( $block );
+		$comment_vars = WP_Blocks_Functions::build_comment_query_vars_from_block( $block );
 
 		$total   = ( new WP_Comment_Query( $comment_vars ) )->max_num_pages;
 		$current = ! empty( $comment_vars['paged'] ) ? $comment_vars['paged'] : null;
 
 		// Render links.
-		$content = paginate_comments_links(
+		$content = WP_Link_Template_Functions::paginate_comments_links(
 			array(
 				'total'     => $total,
 				'current'   => $current,
@@ -43,7 +43,7 @@ class WP_Blocks_Comments_Pagination_Numbers_Functions {
 
 	/** @see register_block_core_comments_pagination_numbers() */
 	public static function register_block_core_comments_pagination_numbers() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/comments-pagination-numbers',
 			array(
 				'render_callback' => 'render_block_core_comments_pagination_numbers',

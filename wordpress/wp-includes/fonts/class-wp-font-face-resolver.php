@@ -26,7 +26,7 @@ class WP_Font_Face_Resolver {
 	 * @return array Returns the font-families, each with their font-face variations.
 	 */
 	public static function get_fonts_from_theme_json() {
-		$settings = wp_get_global_settings();
+		$settings = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
 
 		// Bail out early if there are no font settings.
 		if ( empty( $settings['typography']['fontFamilies'] ) ) {
@@ -177,7 +177,7 @@ class WP_Font_Face_Resolver {
 			}
 
 			$src_file        = str_replace( $placeholder, '', $src_url );
-			$src[ $src_key ] = get_theme_file_uri( $src_file );
+			$src[ $src_key ] = WP_Link_Template_Functions::get_theme_file_uri( $src_file );
 		}
 
 		return $src;
@@ -193,7 +193,7 @@ class WP_Font_Face_Resolver {
 	 */
 	private static function to_kebab_case( array $data ) {
 		foreach ( $data as $key => $value ) {
-			$kebab_case          = _wp_to_kebab_case( $key );
+			$kebab_case          = WP_Functions_Functions::_wp_to_kebab_case( $key );
 			$data[ $kebab_case ] = $value;
 			if ( $kebab_case !== $key ) {
 				unset( $data[ $key ] );

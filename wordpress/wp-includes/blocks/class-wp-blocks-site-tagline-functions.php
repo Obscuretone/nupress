@@ -8,7 +8,7 @@
 class WP_Blocks_Site_Tagline_Functions {
 	/** @see render_block_core_site_tagline() */
 	public static function render_block_core_site_tagline( $attributes ) {
-		$site_tagline = get_bloginfo( 'description' );
+		$site_tagline = WP_General_Template_Functions::get_bloginfo( 'description' );
 		if ( ! $site_tagline ) {
 			return;
 		}
@@ -31,7 +31,7 @@ class WP_Blocks_Site_Tagline_Functions {
 
 	/** @see register_block_core_site_tagline() */
 	public static function register_block_core_site_tagline() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/site-tagline',
 			array(
 				'render_callback' => 'render_block_core_site_tagline',

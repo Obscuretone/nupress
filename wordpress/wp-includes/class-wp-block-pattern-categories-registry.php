@@ -53,7 +53,7 @@ final class WP_Block_Pattern_Categories_Registry {
 	 */
 	public function register( $category_name, $category_properties ) {
 		if ( ! isset( $category_name ) || ! is_string( $category_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Block pattern category name must be a string.' ),
 				'5.5.0'
@@ -71,7 +71,7 @@ final class WP_Block_Pattern_Categories_Registry {
 		// If the category is registered inside an action other than `init`, store it
 		// also to a dedicated array. Used to detect deprecated registrations inside
 		// `admin_init` or `current_screen`.
-		if ( current_action() && 'init' !== current_action() ) {
+		if ( WP_Plugin_Functions::current_action() && 'init' !== WP_Plugin_Functions::current_action() ) {
 			$this->registered_categories_outside_init[ $category_name ] = $category;
 		}
 
@@ -88,7 +88,7 @@ final class WP_Block_Pattern_Categories_Registry {
 	 */
 	public function unregister( $category_name ) {
 		if ( ! $this->is_registered( $category_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Block pattern name. */
 				sprintf( __( 'Block pattern category "%s" not found.' ), $category_name ),

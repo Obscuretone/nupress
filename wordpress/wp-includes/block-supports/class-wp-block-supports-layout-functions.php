@@ -57,7 +57,7 @@ class WP_Block_Supports_Layout_Functions {
 	public static function wp_sanitize_block_gap_value( $gap_value ) {
 		if ( is_array( $gap_value ) ) {
 			foreach ( $gap_value as $key => $value ) {
-				$sanitized_value = wp_sanitize_block_gap_value( $value );
+				$sanitized_value = WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value( $value );
 				if ( ! is_string( $sanitized_value ) ) {
 					unset( $gap_value[ $key ] );
 					continue;
@@ -428,7 +428,7 @@ class WP_Block_Supports_Layout_Functions {
 
 	/** @see wp_register_layout_support() */
 	public static function wp_register_layout_support( $block_type ) {
-		$support_layout = block_has_support( $block_type, 'layout', false ) || block_has_support( $block_type, '__experimentalLayout', false );
+		$support_layout = WP_Blocks_Functions::block_has_support( $block_type, 'layout', false ) || WP_Blocks_Functions::block_has_support( $block_type, '__experimentalLayout', false );
 		if ( $support_layout ) {
 			if ( ! $block_type->attributes ) {
 				$block_type->attributes = array();
@@ -445,8 +445,8 @@ class WP_Block_Supports_Layout_Functions {
 	/** @see wp_get_layout_style() */
 	public static function wp_get_layout_style( $selector, $layout, $has_block_gap_support = false, $gap_value = null, $should_skip_gap_serialization = false, $fallback_gap_value = '0.5em', $block_spacing = null, $options = array() ) {
 		// Normalize here as well as at external data boundaries because this function has direct callers.
-		$gap_value          = wp_sanitize_block_gap_value( $gap_value );
-		$fallback_gap_value = wp_sanitize_block_gap_value( $fallback_gap_value ) ?? '0.5em';
+		$gap_value          = WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value( $gap_value );
+		$fallback_gap_value = WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value( $fallback_gap_value ) ?? '0.5em';
 
 		$base_layout             = is_array( $layout ) ? $layout : array();
 		$viewport_overrides      = $options['viewport_overrides'] ?? null;
@@ -475,7 +475,7 @@ class WP_Block_Supports_Layout_Functions {
 					// Get spacing CSS variable from preset value if provided.
 					if ( is_string( $gap_value ) && str_contains( $gap_value, 'var:preset|spacing|' ) ) {
 						$index_to_splice = strrpos( $gap_value, '|' ) + 1;
-						$slug            = _wp_to_kebab_case( substr( $gap_value, $index_to_splice ) );
+						$slug            = WP_Functions_Functions::_wp_to_kebab_case( substr( $gap_value, $index_to_splice ) );
 						$gap_value       = "var(--wp--preset--spacing--$slug)";
 					}
 
@@ -533,8 +533,8 @@ class WP_Block_Supports_Layout_Functions {
 				: ( $content_size && ! $has_wide_size_override ? $content_size : 'var(--wp--style--global--wide-size, none)' );
 
 			// Make sure there is a single CSS rule, and all tags are stripped for security.
-			$all_max_width_value  = safecss_filter_attr( explode( ';', $all_max_width_value )[0] );
-			$wide_max_width_value = safecss_filter_attr( explode( ';', $wide_max_width_value )[0] );
+			$all_max_width_value  = WP_Kses_Functions::safecss_filter_attr( explode( ';', $all_max_width_value )[0] );
+			$wide_max_width_value = WP_Kses_Functions::safecss_filter_attr( explode( ';', $wide_max_width_value )[0] );
 
 			$margin_left  = 'left' === $justify_content ? '0 !important' : 'auto !important';
 			$margin_right = 'right' === $justify_content ? '0 !important' : 'auto !important';
@@ -567,7 +567,7 @@ class WP_Block_Supports_Layout_Functions {
 			}
 
 			if ( null === $viewport_overrides && isset( $block_spacing ) ) {
-				$block_spacing_values = wp_style_engine_get_styles(
+				$block_spacing_values = WP_Style_Engine_Functions::wp_style_engine_get_styles(
 					array(
 						'spacing' => $block_spacing,
 					)
@@ -633,7 +633,7 @@ class WP_Block_Supports_Layout_Functions {
 					// Get spacing CSS variable from preset value if provided.
 					if ( is_string( $gap_value ) && str_contains( $gap_value, 'var:preset|spacing|' ) ) {
 						$index_to_splice = strrpos( $gap_value, '|' ) + 1;
-						$slug            = _wp_to_kebab_case( substr( $gap_value, $index_to_splice ) );
+						$slug            = WP_Functions_Functions::_wp_to_kebab_case( substr( $gap_value, $index_to_splice ) );
 						$gap_value       = "var(--wp--preset--spacing--$slug)";
 					}
 
@@ -712,7 +712,7 @@ class WP_Block_Supports_Layout_Functions {
 					// Get spacing CSS variable from preset value if provided.
 					if ( is_string( $process_value ) && str_contains( $process_value, 'var:preset|spacing|' ) ) {
 						$index_to_splice = strrpos( $process_value, '|' ) + 1;
-						$slug            = _wp_to_kebab_case( substr( $process_value, $index_to_splice ) );
+						$slug            = WP_Functions_Functions::_wp_to_kebab_case( substr( $process_value, $index_to_splice ) );
 						$process_value   = "var(--wp--preset--spacing--$slug)";
 					}
 					$combined_gap_value .= "$process_value ";
@@ -822,7 +822,7 @@ class WP_Block_Supports_Layout_Functions {
 					// Get spacing CSS variable from preset value if provided.
 					if ( is_string( $process_value ) && str_contains( $process_value, 'var:preset|spacing|' ) ) {
 						$index_to_splice = strrpos( $process_value, '|' ) + 1;
-						$slug            = _wp_to_kebab_case( substr( $process_value, $index_to_splice ) );
+						$slug            = WP_Functions_Functions::_wp_to_kebab_case( substr( $process_value, $index_to_splice ) );
 						$process_value   = "var(--wp--preset--spacing--$slug)";
 					}
 					if ( ! is_array( $gap_value ) || 'left' === $gap_side ) {
@@ -908,7 +908,7 @@ class WP_Block_Supports_Layout_Functions {
 			 * Since https://github.com/WordPress/gutenberg/pull/42452,
 			 * wp_enqueue_block_support_styles is no longer called in this block supports file.
 			 */
-			return wp_style_engine_get_stylesheet_from_css_rules(
+			return WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules(
 				$layout_styles,
 				array(
 					'context'  => 'block-supports',
@@ -923,7 +923,7 @@ class WP_Block_Supports_Layout_Functions {
 	/** @see wp_render_layout_support_flag() */
 	public static function wp_render_layout_support_flag( $block_content, $block ) {
 		$block_type            = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
-		$block_supports_layout = block_has_support( $block_type, 'layout', false ) || block_has_support( $block_type, '__experimentalLayout', false );
+		$block_supports_layout = WP_Blocks_Functions::block_has_support( $block_type, 'layout', false ) || WP_Blocks_Functions::block_has_support( $block_type, '__experimentalLayout', false );
 		$style_attr            = $block['attrs']['style'] ?? array();
 		/*
 		 * A block with no layout support and no style attribute at all cannot
@@ -940,7 +940,7 @@ class WP_Block_Supports_Layout_Functions {
 			return $block_content;
 		}
 
-		$global_settings          = wp_get_global_settings();
+		$global_settings          = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
 		$viewport_settings        = $global_settings['viewport'] ?? null;
 		$responsive_media_queries = WP_Theme_JSON::get_viewport_media_queries( $viewport_settings );
 		$child_layout             = $style_attr['layout'] ?? null;
@@ -951,7 +951,7 @@ class WP_Block_Supports_Layout_Functions {
 		 */
 		$viewport_child_layouts = array();
 		foreach ( $responsive_media_queries as $breakpoint => $media_query ) {
-			$viewport_child = wp_get_layout_child_values( $style_attr[ $breakpoint ]['layout'] ?? null );
+			$viewport_child = WP_Block_Supports_Layout_Functions::wp_get_layout_child_values( $style_attr[ $breakpoint ]['layout'] ?? null );
 
 			if ( ! empty( $viewport_child ) ) {
 				$viewport_child_layouts[ $breakpoint ] = array(
@@ -969,7 +969,7 @@ class WP_Block_Supports_Layout_Functions {
 
 		// Child layout specific logic.
 		if ( $child_layout || ! empty( $viewport_child_layouts ) ) {
-			$base_child_layout = wp_get_layout_child_values( $child_layout );
+			$base_child_layout = WP_Block_Supports_Layout_Functions::wp_get_layout_child_values( $child_layout );
 			$parent_layout     = $block['parentLayout'] ?? array();
 			/*
 			 * Generates a unique class for child block layout styles.
@@ -993,19 +993,19 @@ class WP_Block_Supports_Layout_Functions {
 				$container_content_hash_input[ $breakpoint ] = $viewport_data['child_layout'];
 			}
 
-			$container_content_class = wp_unique_id_from_values(
+			$container_content_class = WP_Functions_Functions::wp_unique_id_from_values(
 				$container_content_hash_input,
 				'wp-container-content-'
 			);
 
-			$child_layout_styles = wp_get_child_layout_style_rules( ".$container_content_class", $base_child_layout, $parent_layout );
+			$child_layout_styles = WP_Block_Supports_Layout_Functions::wp_get_child_layout_style_rules( ".$container_content_class", $base_child_layout, $parent_layout );
 
 			/*
 			 * Emit responsive child layout CSS using the same container-content class
 			 * so that base and responsive child layout share the exact same selector.
 			 */
 			foreach ( $viewport_child_layouts as $viewport_data ) {
-				$viewport_child_styles = wp_get_child_layout_style_rules(
+				$viewport_child_styles = WP_Block_Supports_Layout_Functions::wp_get_child_layout_style_rules(
 					".$container_content_class",
 					$base_child_layout,
 					$parent_layout,
@@ -1023,7 +1023,7 @@ class WP_Block_Supports_Layout_Functions {
 			 * Add to the style engine store to enqueue and render layout styles.
 			 * Return styles here just to check if any exist.
 			 */
-			$child_css = wp_style_engine_get_stylesheet_from_css_rules(
+			$child_css = WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules(
 				$child_layout_styles,
 				array(
 					'context'  => 'block-supports',
@@ -1067,7 +1067,7 @@ class WP_Block_Supports_Layout_Functions {
 		$used_layout = $block['attrs']['layout'] ?? $fallback_layout;
 
 		$class_names        = array();
-		$layout_definitions = wp_get_layout_definitions();
+		$layout_definitions = WP_Block_Supports_Layout_Functions::wp_get_layout_definitions();
 
 		// Set the correct layout type for blocks using legacy content width.
 		if ( isset( $used_layout['inherit'] ) && $used_layout['inherit'] || isset( $used_layout['contentSize'] ) && $used_layout['contentSize'] ) {
@@ -1092,12 +1092,12 @@ class WP_Block_Supports_Layout_Functions {
 		 */
 		$orientation = $block['attrs']['layout']['orientation'] ?? null;
 		if ( ! empty( $orientation ) && is_string( $orientation ) ) {
-			$class_names[] = 'is-' . sanitize_title( $orientation );
+			$class_names[] = 'is-' . WP_Formatting_Functions::sanitize_title( $orientation );
 		}
 
 		$justify_content = $block['attrs']['layout']['justifyContent'] ?? null;
 		if ( ! empty( $justify_content ) && is_string( $justify_content ) ) {
-			$class_names[] = 'is-content-justification-' . sanitize_title( $justify_content );
+			$class_names[] = 'is-content-justification-' . WP_Formatting_Functions::sanitize_title( $justify_content );
 		}
 
 		$flex_wrap = $block['attrs']['layout']['flexWrap'] ?? null;
@@ -1113,17 +1113,17 @@ class WP_Block_Supports_Layout_Functions {
 		}
 
 		if ( $layout_classname && is_string( $layout_classname ) ) {
-			$class_names[] = sanitize_title( $layout_classname );
+			$class_names[] = WP_Formatting_Functions::sanitize_title( $layout_classname );
 		}
 
 		/*
 		 * Only generate Layout styles if the theme has not opted-out.
 		 * Attribute-based Layout classnames are output in all cases.
 		 */
-		if ( ! current_theme_supports( 'disable-layout-styles' ) ) {
+		if ( ! WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' ) ) {
 
-			$gap_value          = wp_sanitize_block_gap_value( $style_attr['spacing']['blockGap'] ?? null );
-			$fallback_gap_value = wp_sanitize_block_gap_value(
+			$gap_value          = WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value( $style_attr['spacing']['blockGap'] ?? null );
+			$fallback_gap_value = WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value(
 				$block_type->supports['spacing']['blockGap']['__experimentalDefault'] ?? null
 			) ?? '0.5em';
 			$block_spacing      = $style_attr['spacing'] ?? null;
@@ -1132,7 +1132,7 @@ class WP_Block_Supports_Layout_Functions {
 			 * If a block's block.json skips serialization for spacing or spacing.blockGap,
 			 * don't apply the user-defined value to the styles.
 			 */
-			$should_skip_gap_serialization = wp_should_skip_block_supports_serialization( $block_type, 'spacing', 'blockGap' );
+			$should_skip_gap_serialization = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'spacing', 'blockGap' );
 
 			$block_gap             = $global_settings['spacing']['blockGap'] ?? null;
 			$has_block_gap_support = isset( $block_gap );
@@ -1140,7 +1140,7 @@ class WP_Block_Supports_Layout_Functions {
 			// Get default blockGap value from global styles for use in layouts like grid.
 			// Check style variation first, then block-specific styles, then fall back to root styles.
 			$block_name    = $block['blockName'] ?? '';
-			$global_styles = wp_get_global_styles();
+			$global_styles = WP_Global_Styles_And_Settings_Functions::wp_get_global_styles();
 
 			// Check if the block has an active style variation with a blockGap value.
 			// Only check the registry if the className contains a variation class to avoid unnecessary lookups.
@@ -1151,7 +1151,7 @@ class WP_Block_Supports_Layout_Functions {
 			if ( $block_class_name && str_contains( $block_class_name, 'is-style-' ) && $block_name ) {
 				$styles_registry   = WP_Block_Styles_Registry::get_instance();
 				$registered_styles = $styles_registry->get_registered_styles_for_block( $block_name );
-				$variation_name    = wp_get_block_style_variation_name_from_registered_style( $block_class_name, $registered_styles );
+				$variation_name    = WP_Block_Supports_Layout_Functions::wp_get_block_style_variation_name_from_registered_style( $block_class_name, $registered_styles );
 				if ( $variation_name ) {
 					$variation_block_gap_value = $global_styles['blocks'][ $block_name ]['variations'][ $variation_name ]['spacing']['blockGap'] ?? null;
 				}
@@ -1164,7 +1164,7 @@ class WP_Block_Supports_Layout_Functions {
 			);
 			$global_block_gap_value      = null;
 			foreach ( $global_block_gap_candidates as $candidate_gap_value ) {
-				$candidate_gap_value = wp_sanitize_block_gap_value( $candidate_gap_value );
+				$candidate_gap_value = WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value( $candidate_gap_value );
 				if ( null !== $candidate_gap_value ) {
 					$global_block_gap_value = $candidate_gap_value;
 					break;
@@ -1190,7 +1190,7 @@ class WP_Block_Supports_Layout_Functions {
 					continue;
 				}
 
-				$viewport_container_layout = wp_get_layout_container_values( $viewport_style['layout'] ?? null );
+				$viewport_container_layout = WP_Block_Supports_Layout_Functions::wp_get_layout_container_values( $viewport_style['layout'] ?? null );
 				if ( ! empty( $viewport_container_layout ) ) {
 					$container_class_hash_input[] = array(
 						'breakpoint' => $breakpoint,
@@ -1201,7 +1201,7 @@ class WP_Block_Supports_Layout_Functions {
 				if ( isset( $viewport_style['spacing']['blockGap'] ) ) {
 					$container_class_hash_input[] = array(
 						'breakpoint' => $breakpoint,
-						'blockGap'   => wp_sanitize_block_gap_value( $viewport_style['spacing']['blockGap'] ),
+						'blockGap'   => WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value( $viewport_style['spacing']['blockGap'] ),
 					);
 				}
 			}
@@ -1213,12 +1213,12 @@ class WP_Block_Supports_Layout_Functions {
 			 * the same layout definition. Makes the CSS class names stable across
 			 * paginations for features like the enhanced pagination of the Query block.
 			 */
-			$container_class = wp_unique_id_from_values(
+			$container_class = WP_Functions_Functions::wp_unique_id_from_values(
 				$container_class_hash_input,
-				'wp-container-' . sanitize_title( $block['blockName'] ) . '-is-layout-'
+				'wp-container-' . WP_Formatting_Functions::sanitize_title( $block['blockName'] ) . '-is-layout-'
 			);
 
-			$style = wp_get_layout_style(
+			$style = WP_Block_Supports_Layout_Functions::wp_get_layout_style(
 				".$container_class",
 				$used_layout,
 				$has_block_gap_support,
@@ -1238,7 +1238,7 @@ class WP_Block_Supports_Layout_Functions {
 					continue;
 				}
 
-				$viewport_container_layout = wp_get_layout_container_values( $viewport_style['layout'] ?? null );
+				$viewport_container_layout = WP_Block_Supports_Layout_Functions::wp_get_layout_container_values( $viewport_style['layout'] ?? null );
 				$has_viewport_layout       = ! empty( $viewport_container_layout );
 				$has_viewport_block_gap    = isset( $viewport_style['spacing']['blockGap'] );
 
@@ -1247,14 +1247,14 @@ class WP_Block_Supports_Layout_Functions {
 				}
 
 				$viewport_gap_value = $has_viewport_block_gap
-					? wp_sanitize_block_gap_value( $viewport_style['spacing']['blockGap'] )
+					? WP_Block_Supports_Layout_Functions::wp_sanitize_block_gap_value( $viewport_style['spacing']['blockGap'] )
 					: $gap_value;
 
 				$viewport_block_spacing = is_array( $viewport_style['spacing'] ?? null )
 					? array_replace( is_array( $block_spacing ) ? $block_spacing : array(), $viewport_style['spacing'] )
 					: $block_spacing;
 
-				$viewport_styles = wp_get_layout_style(
+				$viewport_styles = WP_Block_Supports_Layout_Functions::wp_get_layout_style(
 					".$container_class",
 					$used_layout,
 					$has_block_gap_support,
@@ -1419,7 +1419,7 @@ class WP_Block_Supports_Layout_Functions {
 		);
 
 		if (
-			wp_theme_has_theme_json() ||
+			WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ||
 			1 === preg_match( $group_with_inner_container_regex, $block_content ) ||
 			( isset( $block['attrs']['layout']['type'] ) && ( 'flex' === $block['attrs']['layout']['type'] || 'grid' === $block['attrs']['layout']['type'] ) )
 		) {
@@ -1470,7 +1470,7 @@ class WP_Block_Supports_Layout_Functions {
 
 	/** @see wp_restore_image_outer_container() */
 	public static function wp_restore_image_outer_container( $block_content, $block ) {
-		if ( wp_theme_has_theme_json() ) {
+		if ( WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			return $block_content;
 		}
 

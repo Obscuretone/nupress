@@ -16,7 +16,7 @@ class WP_Blocks_Query_Functions {
 		// Enqueue the script module and add the necessary directives if the block is
 		// interactive.
 		if ( $is_interactive ) {
-			wp_enqueue_script_module( '@wordpress/block-library/query/view' );
+			WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/query/view' );
 
 			$p = new WP_HTML_Tag_Processor( $content );
 			if ( $p->next_tag() ) {
@@ -32,7 +32,7 @@ class WP_Blocks_Query_Functions {
 		// Add the styles to the block type if the block is interactive and remove
 		// them if it's not.
 		$style_asset = 'wp-block-query';
-		if ( ! wp_style_is( $style_asset ) ) {
+		if ( ! WP_Functions_Wp_Styles_Functions::wp_style_is( $style_asset ) ) {
 			$style_handles = $block->block_type->style_handles;
 			// If the styles are not needed, and they are still in the `style_handles`, remove them.
 			if ( ! $is_interactive && in_array( $style_asset, $style_handles, true ) ) {
@@ -49,7 +49,7 @@ class WP_Blocks_Query_Functions {
 
 	/** @see register_block_core_query() */
 	public static function register_block_core_query() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/query',
 			array(
 				'render_callback' => 'render_block_core_query',
@@ -97,21 +97,21 @@ class WP_Blocks_Query_Functions {
 
 					if ( isset( $dirty_enhanced_queries[ $block['attrs']['queryId'] ] ) ) {
 						// Disable navigation in the router store config.
-						wp_interactivity_config( 'core/router', array( 'clientNavigationDisabled' => true ) );
+						WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_config( 'core/router', array( 'clientNavigationDisabled' => true ) );
 						$dirty_enhanced_queries[ $block['attrs']['queryId'] ] = null;
 					}
 
 					array_pop( $enhanced_query_stack );
 
 					if ( empty( $enhanced_query_stack ) ) {
-						remove_filter( 'render_block_core/query', $render_query_callback );
+						WP_Plugin_Functions::remove_filter( 'render_block_core/query', $render_query_callback );
 						$render_query_callback = null;
 					}
 
 					return $content;
 				};
 
-				add_filter( 'render_block_core/query', $render_query_callback, 10, 2 );
+				WP_Plugin_Functions::add_filter( 'render_block_core/query', $render_query_callback, 10, 2 );
 			}
 		} elseif (
 			! empty( $enhanced_query_stack ) &&

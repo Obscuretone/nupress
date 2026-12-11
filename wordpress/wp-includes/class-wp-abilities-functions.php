@@ -10,7 +10,7 @@ declare( strict_types = 1 );
 class WP_Abilities_Functions {
 	/** @see wp_register_core_ability_categories() */
 	public static function wp_register_core_ability_categories(): void {
-		wp_register_ability_category(
+		WP_Abilities_Api_Functions::wp_register_ability_category(
 			'site',
 			array(
 				'label'       => __( 'Site' ),
@@ -18,7 +18,7 @@ class WP_Abilities_Functions {
 			)
 		);
 
-		wp_register_ability_category(
+		WP_Abilities_Api_Functions::wp_register_ability_category(
 			'user',
 			array(
 				'label'       => __( 'User' ),
@@ -26,7 +26,7 @@ class WP_Abilities_Functions {
 			)
 		);
 
-		wp_register_ability_category(
+		WP_Abilities_Api_Functions::wp_register_ability_category(
 			'content',
 			array(
 				'label'       => __( 'Content' ),
@@ -84,7 +84,7 @@ class WP_Abilities_Functions {
 		);
 		$site_info_fields     = array_keys( $site_info_properties );
 
-		wp_register_ability(
+		WP_Abilities_Api_Functions::wp_register_ability(
 			'core/get-site-info',
 			array(
 				'label'                 => __( 'Get Site Information' ),
@@ -111,8 +111,8 @@ class WP_Abilities_Functions {
 					'additionalProperties' => false,
 				),
 				'execute_callback'      => static function ( $input = array() ) use ( $site_info_fields ): array {
-					$input            = rest_sanitize_object( $input );
-					$requested_fields = rest_sanitize_array( $input['fields'] ?? array() );
+					$input            = WP_REST_Api_Functions::rest_sanitize_object( $input );
+					$requested_fields = WP_REST_Api_Functions::rest_sanitize_array( $input['fields'] ?? array() );
 					if ( empty( $requested_fields ) ) {
 						$requested_fields = $site_info_fields;
 					}
@@ -120,9 +120,9 @@ class WP_Abilities_Functions {
 					$result = array();
 					foreach ( $requested_fields as $field ) {
 						if ( 'language' === $field ) {
-							$result[ $field ] = str_replace( '_', '-', get_locale() );
+							$result[ $field ] = str_replace( '_', '-', WP_L10n_Functions::get_locale() );
 						} else {
-							$result[ $field ] = get_bloginfo( $field );
+							$result[ $field ] = WP_General_Template_Functions::get_bloginfo( $field );
 						}
 					}
 
@@ -202,7 +202,7 @@ class WP_Abilities_Functions {
 		);
 		$user_info_fields     = array_keys( $user_info_properties );
 
-		wp_register_ability(
+		WP_Abilities_Api_Functions::wp_register_ability(
 			'core/get-user-info',
 			array(
 				'label'               => __( 'Get User Information' ),
@@ -229,8 +229,8 @@ class WP_Abilities_Functions {
 					'additionalProperties' => false,
 				),
 				'execute_callback'    => static function ( $input = array() ) use ( $user_info_fields ): array {
-					$input            = rest_sanitize_object( $input );
-					$requested_fields = rest_sanitize_array( $input['fields'] ?? array() );
+					$input            = WP_REST_Api_Functions::rest_sanitize_object( $input );
+					$requested_fields = WP_REST_Api_Functions::rest_sanitize_array( $input['fields'] ?? array() );
 					if ( empty( $requested_fields ) ) {
 						$requested_fields = $user_info_fields;
 					}
@@ -243,7 +243,7 @@ class WP_Abilities_Functions {
 						'user_login'    => $current_user->user_login,
 						// Ensure roles are encoded as a JSON array, regardless of their array keys.
 						'roles'         => array_values( $current_user->roles ),
-						'locale'        => get_user_locale( $current_user ),
+						'locale'        => WP_L10n_Functions::get_user_locale( $current_user ),
 						'first_name'    => $current_user->first_name,
 						'last_name'     => $current_user->last_name,
 						'nickname'      => $current_user->nickname,
@@ -292,7 +292,7 @@ class WP_Abilities_Functions {
 		);
 		$environment_info_fields     = array_keys( $environment_info_properties );
 
-		wp_register_ability(
+		WP_Abilities_Api_Functions::wp_register_ability(
 			'core/get-environment-info',
 			array(
 				'label'                 => __( 'Get Environment Info' ),
@@ -321,9 +321,9 @@ class WP_Abilities_Functions {
 				'execute_callback'      => static function ( $input = array() ) use ( $environment_info_fields ): array {
 					global $wpdb;
 
-					$input = rest_sanitize_object( $input );
+					$input = WP_REST_Api_Functions::rest_sanitize_object( $input );
 					/** @var array{ fields?: string[]|string } $input */
-					$requested_fields = rest_sanitize_array( $input['fields'] ?? array() );
+					$requested_fields = WP_REST_Api_Functions::rest_sanitize_array( $input['fields'] ?? array() );
 					if ( empty( $requested_fields ) ) {
 						$requested_fields = $environment_info_fields;
 					}
@@ -334,10 +334,10 @@ class WP_Abilities_Functions {
 					}
 
 					$all = array(
-						'environment'    => wp_get_environment_type(),
+						'environment'    => WP_Load_Functions::wp_get_environment_type(),
 						'php_version'    => phpversion(),
 						'db_server_info' => $db_server_info,
-						'wp_version'     => get_bloginfo( 'version' ),
+						'wp_version'     => WP_General_Template_Functions::get_bloginfo( 'version' ),
 					);
 
 					return array_intersect_key( $all, array_flip( $requested_fields ) );

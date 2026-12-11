@@ -34,7 +34,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -48,7 +48,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<location>[\w-]+)',
 			array(
@@ -94,7 +94,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		$data = array();
 
-		foreach ( get_registered_nav_menus() as $name => $description ) {
+		foreach ( WP_Nav_Menu_Functions::get_registered_nav_menus() as $name => $description ) {
 			$location              = new stdClass();
 			$location->name        = $name;
 			$location->description = $description;
@@ -103,7 +103,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 			$data[ $name ] = $this->prepare_response_for_collection( $location );
 		}
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -127,7 +127,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$registered_menus = get_registered_nav_menus();
+		$registered_menus = WP_Nav_Menu_Functions::get_registered_nav_menus();
 		if ( ! array_key_exists( $request['location'], $registered_menus ) ) {
 			return new WP_Error( 'rest_menu_location_invalid', __( 'Invalid menu location.' ), array( 'status' => 404 ) );
 		}
@@ -138,7 +138,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 
 		$data = $this->prepare_item_for_response( $location, $request );
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -156,11 +156,11 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return new WP_Error(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to view menu locations.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -180,21 +180,21 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 		// Restores the more descriptive, specific name for use within this method.
 		$location = $item;
 
-		$locations = get_nav_menu_locations();
+		$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		$menu      = $locations[ $location->name ] ?? 0;
 
 		$fields = $this->get_fields_for_response( $request );
 		$data   = array();
 
-		if ( rest_is_field_included( 'name', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'name', $fields ) ) {
 			$data['name'] = $location->name;
 		}
 
-		if ( rest_is_field_included( 'description', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'description', $fields ) ) {
 			$data['description'] = $location->description;
 		}
 
-		if ( rest_is_field_included( 'menu', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'menu', $fields ) ) {
 			$data['menu'] = (int) $menu;
 		}
 
@@ -202,9 +202,9 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $location ) );
 		}
 
@@ -234,19 +234,19 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 		// Entity meta.
 		$links = array(
 			'self'       => array(
-				'href' => rest_url( trailingslashit( $base ) . $location->name ),
+				'href' => WP_REST_Api_Functions::rest_url( WP_Formatting_Functions::trailingslashit( $base ) . $location->name ),
 			),
 			'collection' => array(
-				'href' => rest_url( $base ),
+				'href' => WP_REST_Api_Functions::rest_url( $base ),
 			),
 		);
 
-		$locations = get_nav_menu_locations();
+		$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		$menu      = $locations[ $location->name ] ?? 0;
 		if ( $menu ) {
-			$path = rest_get_route_for_term( $menu );
+			$path = WP_REST_Api_Functions::rest_get_route_for_term( $menu );
 			if ( $path ) {
-				$url = rest_url( $path );
+				$url = WP_REST_Api_Functions::rest_url( $path );
 
 				$links['https://api.w.org/menu'][] = array(
 					'href'       => $url,

@@ -137,7 +137,7 @@ class WP_REST_Response extends WP_HTTP_Response {
 		}
 
 		if ( $href ) {
-			$this->links[ $rel ] = wp_list_filter( $this->links[ $rel ], array( 'href' => $href ), 'NOT' );
+			$this->links[ $rel ] = WP_Functions_Functions::wp_list_filter( $this->links[ $rel ], array( 'href' => $href ), 'NOT' );
 		} else {
 			$this->links[ $rel ] = array();
 		}

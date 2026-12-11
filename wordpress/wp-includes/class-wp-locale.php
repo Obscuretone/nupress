@@ -320,7 +320,7 @@ class WP_Locale {
 	 * @return string Translated full month name. If the month number is not found, an empty string is returned.
 	 */
 	public function get_month( $month_number ) {
-		$month_number = zeroise( $month_number, 2 );
+		$month_number = WP_Formatting_Functions::zeroise( $month_number, 2 );
 		if ( ! isset( $this->month[ $month_number ] ) ) {
 			return '';
 		}
@@ -361,7 +361,7 @@ class WP_Locale {
 	 * @phpstan-param int<1, 12>|'1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'|'10'|'11'|'12'|'01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09' $month_number
 	 */
 	public function get_month_genitive( $month_number ) {
-		return $this->month_genitive[ zeroise( $month_number, 2 ) ];
+		return $this->month_genitive[ WP_Formatting_Functions::zeroise( $month_number, 2 ) ];
 	}
 
 	/**

@@ -30,22 +30,22 @@ class WP_Blocks_Playlist_Track_Functions {
 		$html .= '<button data-wp-on--click="actions.changeTrack" data-wp-bind--aria-current="state.isCurrentTrack" class="wp-block-playlist-track__button">';
 
 		if ( $show_images && $image ) {
-			$html .= '<img class="wp-block-playlist-track__image" src="' . esc_url( $image ) . '" alt="' . esc_attr( $alt ) . '" />';
+			$html .= '<img class="wp-block-playlist-track__image" src="' . WP_Formatting_Functions::esc_url( $image ) . '" alt="' . WP_Formatting_Functions::esc_attr( $alt ) . '" />';
 		}
 
 		$html .= '<span class="wp-block-playlist-track__content">';
 		if ( $title ) {
-			$html .= '<span class="wp-block-playlist-track__title">' . esc_html( $title ) . '</span>';
+			$html .= '<span class="wp-block-playlist-track__title">' . WP_Formatting_Functions::esc_html( $title ) . '</span>';
 		}
 		if ( $artist ) {
-			$html .= '<span class="wp-block-playlist-track__artist">' . esc_html( $artist ) . '</span>';
+			$html .= '<span class="wp-block-playlist-track__artist">' . WP_Formatting_Functions::esc_html( $artist ) . '</span>';
 		}
 		$html .= '</span>';
 
 		if ( $length ) {
 			$html .= '<span class="wp-block-playlist-track__length">';
 			$html .= '<span class="screen-reader-text">' . esc_html__( 'Duration:' ) . ' </span>';
-			$html .= esc_html( $length );
+			$html .= WP_Formatting_Functions::esc_html( $length );
 			$html .= '</span>';
 		}
 
@@ -60,7 +60,7 @@ class WP_Blocks_Playlist_Track_Functions {
 
 	/** @see register_block_core_playlist_track() */
 	public static function register_block_core_playlist_track() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/playlist-track',
 			array(
 				'render_callback' => 'render_block_core_playlist_track',

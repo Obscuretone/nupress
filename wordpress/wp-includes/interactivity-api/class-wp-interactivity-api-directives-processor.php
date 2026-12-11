@@ -80,7 +80,7 @@ final class WP_Interactivity_API_Directives_Processor extends WP_HTML_Tag_Proces
 		$this->lexical_updates[] = new WP_HTML_Text_Replacement(
 			$after_opener_tag,
 			$before_closer_tag - $after_opener_tag,
-			esc_html( $new_content )
+			WP_Formatting_Functions::esc_html( $new_content )
 		);
 
 		return true;
@@ -246,7 +246,7 @@ final class WP_Interactivity_API_Directives_Processor extends WP_HTML_Tag_Proces
 			if ( ! $this->is_tag_closer() && $this->get_attribute_names_with_prefix( 'data-wp-' ) ) {
 				/* translators: 1: SVG or MATH HTML tag. */
 				$message = sprintf( __( 'Interactivity directives were detected inside an incompatible %1$s tag. These directives will be ignored in the server side render.' ), $tag_name );
-				_doing_it_wrong( __METHOD__, $message, '6.6.0' );
+				WP_Functions_Functions::_doing_it_wrong( __METHOD__, $message, '6.6.0' );
 			}
 			if ( $this->get_tag() === $tag_name ) {
 				if ( $this->has_self_closing_flag() ) {

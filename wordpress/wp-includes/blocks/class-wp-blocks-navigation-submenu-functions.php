@@ -8,8 +8,8 @@
 class WP_Blocks_Navigation_Submenu_Functions {
 	/** @see block_core_navigation_submenu_render_submenu_icon() */
 	public static function block_core_navigation_submenu_render_submenu_icon() {
-		_deprecated_function( 'block_core_navigation_submenu_render_submenu_icon', '7.0.0', 'block_core_shared_navigation_render_submenu_icon()' );
-		return block_core_shared_navigation_render_submenu_icon();
+		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_submenu_render_submenu_icon', '7.0.0', 'block_core_shared_navigation_render_submenu_icon()' );
+		return WP_Blocks_Navigation_Link_Shared_Render_Submenu_Icon_Functions::block_core_shared_navigation_render_submenu_icon();
 	}
 
 	/** @see block_core_navigation_submenu_get_submenu_visibility() */
@@ -35,7 +35,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 		if ( defined( 'IS_GUTENBERG_PLUGIN' ) && IS_GUTENBERG_PLUGIN ) {
 			$should_render = gutenberg_block_core_shared_navigation_item_should_render( $attributes, $block );
 		} else {
-			$should_render = block_core_shared_navigation_item_should_render( $attributes, $block );
+			$should_render = WP_Blocks_Navigation_Link_Shared_Item_Should_Render_Functions::block_core_shared_navigation_item_should_render( $attributes, $block );
 		}
 		if ( ! $should_render ) {
 			return '';
@@ -54,17 +54,17 @@ class WP_Blocks_Navigation_Submenu_Functions {
 		$has_submenu = ! empty( trim( $inner_blocks_html ) );
 
 		$kind      = empty( $attributes['kind'] ) ? 'post_type' : str_replace( '-', '_', $attributes['kind'] );
-		$is_active = ! empty( $attributes['id'] ) && get_queried_object_id() === (int) $attributes['id'] && ! empty( get_queried_object()->$kind );
+		$is_active = ! empty( $attributes['id'] ) && WP_Query_Functions::get_queried_object_id() === (int) $attributes['id'] && ! empty( WP_Query_Functions::get_queried_object()->$kind );
 
-		if ( is_post_type_archive() && ! empty( $attributes['url'] ) ) {
-			$queried_archive_link = get_post_type_archive_link( get_queried_object()->name );
+		if ( WP_Query_Functions::is_post_type_archive() && ! empty( $attributes['url'] ) ) {
+			$queried_archive_link = WP_Link_Template_Functions::get_post_type_archive_link( WP_Query_Functions::get_queried_object()->name );
 			if ( $attributes['url'] === $queried_archive_link ) {
 				$is_active = true;
 			}
 		}
 
 		$show_submenu_indicators = isset( $block->context['showSubmenuIcon'] ) && $block->context['showSubmenuIcon'];
-		$computed_visibility     = block_core_navigation_submenu_get_submenu_visibility( $block->context );
+		$computed_visibility     = WP_Blocks_Navigation_Submenu_Functions::block_core_navigation_submenu_get_submenu_visibility( $block->context );
 		$open_on_click           = 'click' === $computed_visibility;
 		$open_on_hover           = 'hover' === $computed_visibility;
 		$open_on_hover_and_click = $open_on_hover && $show_submenu_indicators;
@@ -98,13 +98,13 @@ class WP_Blocks_Navigation_Submenu_Functions {
 		$label = '';
 
 		if ( isset( $attributes['label'] ) ) {
-			$label .= wp_kses_post( $attributes['label'] );
+			$label .= WP_Kses_Functions::wp_kses_post( $attributes['label'] );
 		}
 
 		$aria_label = sprintf(
 			/* translators: Accessibility text. %s: Parent page title. */
 			__( '%s submenu' ),
-			wp_strip_all_tags( $label )
+			WP_Formatting_Functions::wp_strip_all_tags( $label )
 		);
 
 		$html = '<li ' . $wrapper_attributes . '>';
@@ -122,7 +122,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 			// surrounded by spaces.
 			// see: https://html.spec.whatwg.org/multipage/links.html#links-created-by-a-and-area-elements.
 			if ( ! empty( $item_url ) ) {
-				$html .= ' href="' . esc_url( $item_url ) . '"';
+				$html .= ' href="' . WP_Formatting_Functions::esc_url( $item_url ) . '"';
 			}
 
 			if ( $is_active ) {
@@ -134,13 +134,13 @@ class WP_Blocks_Navigation_Submenu_Functions {
 			}
 
 			if ( isset( $attributes['rel'] ) ) {
-				$html .= ' rel="' . esc_attr( $attributes['rel'] ) . '"';
+				$html .= ' rel="' . WP_Formatting_Functions::esc_attr( $attributes['rel'] ) . '"';
 			} elseif ( isset( $attributes['nofollow'] ) && $attributes['nofollow'] ) {
 				$html .= ' rel="nofollow"';
 			}
 
 			if ( isset( $attributes['title'] ) ) {
-				$html .= ' title="' . esc_attr( $attributes['title'] ) . '"';
+				$html .= ' title="' . WP_Formatting_Functions::esc_attr( $attributes['title'] ) . '"';
 			}
 
 			$html .= '>';
@@ -153,7 +153,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 			// Add description if available.
 			if ( ! empty( $attributes['description'] ) ) {
 				$html .= '<span class="wp-block-navigation-item__description">';
-				$html .= wp_kses_post( $attributes['description'] );
+				$html .= WP_Kses_Functions::wp_kses_post( $attributes['description'] );
 				$html .= '</span>';
 			}
 
@@ -163,16 +163,16 @@ class WP_Blocks_Navigation_Submenu_Functions {
 			if ( $show_submenu_indicators && $has_submenu ) {
 				// The submenu icon is rendered in a button here
 				// so that there's a clickable element to open the submenu.
-				$html .= '<button aria-label="' . esc_attr( $aria_label ) . '" class="wp-block-navigation__submenu-icon wp-block-navigation-submenu__toggle" aria-expanded="false">';
+				$html .= '<button aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '" class="wp-block-navigation__submenu-icon wp-block-navigation-submenu__toggle" aria-expanded="false">';
 				if ( defined( 'IS_GUTENBERG_PLUGIN' ) && IS_GUTENBERG_PLUGIN ) {
 					$html .= gutenberg_block_core_shared_navigation_render_submenu_icon();
 				} else {
-					$html .= block_core_shared_navigation_render_submenu_icon();
+					$html .= WP_Blocks_Navigation_Link_Shared_Render_Submenu_Icon_Functions::block_core_shared_navigation_render_submenu_icon();
 				}
 				$html .= '</button>';
 			}
 		} else {
-			$html .= '<button aria-label="' . esc_attr( $aria_label ) . '" class="wp-block-navigation-item__content wp-block-navigation-submenu__toggle" aria-expanded="false">';
+			$html .= '<button aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '" class="wp-block-navigation-item__content wp-block-navigation-submenu__toggle" aria-expanded="false">';
 
 			// Wrap title with span to isolate it from submenu icon.
 			$html .= '<span class="wp-block-navigation-item__label">';
@@ -184,7 +184,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 			// Add description if available.
 			if ( ! empty( $attributes['description'] ) ) {
 				$html .= '<span class="wp-block-navigation-item__description">';
-				$html .= wp_kses_post( $attributes['description'] );
+				$html .= WP_Kses_Functions::wp_kses_post( $attributes['description'] );
 				$html .= '</span>';
 			}
 
@@ -195,7 +195,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 				if ( defined( 'IS_GUTENBERG_PLUGIN' ) && IS_GUTENBERG_PLUGIN ) {
 					$html .= gutenberg_block_core_shared_navigation_render_submenu_icon();
 				} else {
-					$html .= block_core_shared_navigation_render_submenu_icon();
+					$html .= WP_Blocks_Navigation_Link_Shared_Render_Submenu_Icon_Functions::block_core_shared_navigation_render_submenu_icon();
 				}
 				$html .= '</span>';
 			}
@@ -219,7 +219,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 
 			// This allows us to be able to get a response from wp_apply_colors_support.
 			$block->block_type->supports['color'] = true;
-			$colors_supports                      = wp_apply_colors_support( $block->block_type, $attributes );
+			$colors_supports                      = WP_Block_Supports_Colors_Functions::wp_apply_colors_support( $block->block_type, $attributes );
 			$css_classes                          = 'wp-block-navigation__submenu-container';
 			if ( array_key_exists( 'class', $colors_supports ) ) {
 				$css_classes .= ' ' . $colors_supports['class'];
@@ -235,7 +235,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 			 * dropdown panel, the floating layer it is meant for, and not the menu item.
 			 */
 			if ( ! empty( $attributes['style']['shadow'] ) ) {
-				$shadow_styles = wp_style_engine_get_styles( array( 'shadow' => $attributes['style']['shadow'] ) );
+				$shadow_styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'shadow' => $attributes['style']['shadow'] ) );
 				if ( ! empty( $shadow_styles['css'] ) ) {
 					$style_attribute .= $shadow_styles['css'];
 				}
@@ -271,7 +271,7 @@ class WP_Blocks_Navigation_Submenu_Functions {
 
 	/** @see register_block_core_navigation_submenu() */
 	public static function register_block_core_navigation_submenu() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/navigation-submenu',
 			array(
 				'render_callback' => 'render_block_core_navigation_submenu',

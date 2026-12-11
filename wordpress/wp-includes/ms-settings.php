@@ -53,7 +53,7 @@ if ( defined( 'SUNRISE' ) ) {
 }
 
 /** Check for and define SUBDOMAIN_INSTALL and the deprecated VHOST constant. */
-ms_subdomain_constants();
+WP_MS_Default_Constants_Functions::ms_subdomain_constants();
 
 // This block will process a request if the current network or current site objects
 // have not been populated in the global scope through something like `sunrise.php`.
@@ -69,17 +69,17 @@ if ( ! isset( $current_site ) || ! isset( $current_blog ) ) {
 	}
 
 	$path = stripslashes( $_SERVER['REQUEST_URI'] );
-	if ( is_admin() ) {
+	if ( WP_Load_Functions::is_admin() ) {
 		$path = preg_replace( '#(.*)/wp-admin/.*#', '$1/', $path );
 	}
 	list( $path ) = explode( '?', $path );
 
-	$bootstrap_result = ms_load_current_site_and_network( $domain, $path, is_subdomain_install() );
+	$bootstrap_result = WP_MS_Load_Functions::ms_load_current_site_and_network( $domain, $path, WP_MS_Load_Functions::is_subdomain_install() );
 
 	if ( true === $bootstrap_result ) {
 		// `$current_blog` and `$current_site` are now populated.
 	} elseif ( false === $bootstrap_result ) {
-		ms_not_installed( $domain, $path );
+		WP_MS_Load_Functions::ms_not_installed( $domain, $path );
 	} else {
 		header( 'Location: ' . $bootstrap_result );
 		exit;
@@ -96,7 +96,7 @@ if ( ! isset( $current_site ) || ! isset( $current_blog ) ) {
 	}
 
 	$site_id = $current_blog->site_id;
-	wp_load_core_site_options( $site_id );
+	WP_Option_Functions::wp_load_core_site_options( $site_id );
 }
 
 $wpdb->set_prefix( $table_prefix, false ); // $table_prefix can be set in sunrise.php.
@@ -106,7 +106,7 @@ $_wp_switched_stack = array();
 $switched           = false;
 
 // Need to init cache again after blog_id is set.
-wp_start_object_cache();
+WP_Load_Functions::wp_start_object_cache();
 
 if ( ! $current_site instanceof WP_Network ) {
 	$current_site = new WP_Network( $current_site );
@@ -117,7 +117,7 @@ if ( ! $current_blog instanceof WP_Site ) {
 }
 
 // Define upload directory constants.
-ms_upload_constants();
+WP_MS_Default_Constants_Functions::ms_upload_constants();
 
 /**
  * Fires after the current site and network have been detected and loaded

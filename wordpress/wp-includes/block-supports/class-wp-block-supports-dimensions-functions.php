@@ -18,7 +18,7 @@ class WP_Block_Supports_Dimensions_Functions {
 			return;
 		}
 
-		$has_dimensions_support = block_has_support( $block_type, 'dimensions', false );
+		$has_dimensions_support = WP_Blocks_Functions::block_has_support( $block_type, 'dimensions', false );
 
 		if ( $has_dimensions_support ) {
 			$block_type->attributes['style'] = array(
@@ -31,7 +31,7 @@ class WP_Block_Supports_Dimensions_Functions {
 	public static function wp_apply_dimensions_support( $block_type, $block_attributes ) {
 		$attributes = array();
 
-		if ( wp_should_skip_block_supports_serialization( $block_type, 'dimensions' ) ) {
+		if ( WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'dimensions' ) ) {
 			return $attributes;
 		}
 
@@ -45,8 +45,8 @@ class WP_Block_Supports_Dimensions_Functions {
 		$supported_features      = array( 'minHeight', 'minWidth', 'height', 'width' );
 
 		foreach ( $supported_features as $feature ) {
-			$has_support        = block_has_support( $block_type, array( 'dimensions', $feature ), false );
-			$skip_serialization = wp_should_skip_block_supports_serialization( $block_type, 'dimensions', $feature );
+			$has_support        = WP_Blocks_Functions::block_has_support( $block_type, array( 'dimensions', $feature ), false );
+			$skip_serialization = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'dimensions', $feature );
 
 			$dimensions_block_styles[ $feature ] = null;
 
@@ -55,7 +55,7 @@ class WP_Block_Supports_Dimensions_Functions {
 			}
 		}
 
-		$styles = wp_style_engine_get_styles( array( 'dimensions' => $dimensions_block_styles ) );
+		$styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'dimensions' => $dimensions_block_styles ) );
 
 		if ( ! empty( $styles['css'] ) ) {
 			$attributes['style'] = $styles['css'];
@@ -79,11 +79,11 @@ class WP_Block_Supports_Dimensions_Functions {
 	public static function wp_render_dimensions_support( $block_content, $block ) {
 		$block_type               = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
 		$block_attributes         = ( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ) ? $block['attrs'] : array();
-		$has_aspect_ratio_support = block_has_support( $block_type, array( 'dimensions', 'aspectRatio' ), false );
+		$has_aspect_ratio_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'dimensions', 'aspectRatio' ), false );
 
 		if (
 			! $has_aspect_ratio_support ||
-			wp_should_skip_block_supports_serialization( $block_type, 'dimensions', 'aspectRatio' )
+			WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'dimensions', 'aspectRatio' )
 		) {
 			return $block_content;
 		}
@@ -93,7 +93,7 @@ class WP_Block_Supports_Dimensions_Functions {
 
 		// To ensure the aspect ratio does not get overridden by `minHeight` or `height` unset any existing rule.
 		if (
-			wp_is_explicit_aspect_ratio_value( $dimensions_block_styles['aspectRatio'] )
+			WP_Block_Supports_Dimensions_Functions::wp_is_explicit_aspect_ratio_value( $dimensions_block_styles['aspectRatio'] )
 		) {
 			$dimensions_block_styles['minHeight'] = 'unset';
 			$dimensions_block_styles['height']    = 'unset';
@@ -104,7 +104,7 @@ class WP_Block_Supports_Dimensions_Functions {
 			$dimensions_block_styles['aspectRatio'] = 'unset';
 		}
 
-		$styles = wp_style_engine_get_styles( array( 'dimensions' => $dimensions_block_styles ) );
+		$styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'dimensions' => $dimensions_block_styles ) );
 
 		if ( ! empty( $styles['css'] ) ) {
 			// Inject dimensions styles to the first element, presuming it's the wrapper, if it exists.
@@ -128,7 +128,7 @@ class WP_Block_Supports_Dimensions_Functions {
 					foreach ( explode( ' ', $styles['classnames'] ) as $class_name ) {
 						if (
 							str_contains( $class_name, 'aspect-ratio' ) &&
-							! wp_is_explicit_aspect_ratio_value( $block_attributes['style']['dimensions']['aspectRatio'] ?? null )
+							! WP_Block_Supports_Dimensions_Functions::wp_is_explicit_aspect_ratio_value( $block_attributes['style']['dimensions']['aspectRatio'] ?? null )
 						) {
 							continue;
 						}

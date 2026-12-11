@@ -88,7 +88,7 @@ final class WP_Block_Patterns_Registry {
 	 */
 	public function register( $pattern_name, $pattern_properties ) {
 		if ( ! isset( $pattern_name ) || ! is_string( $pattern_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Pattern name must be a string.' ),
 				'5.5.0'
@@ -97,7 +97,7 @@ final class WP_Block_Patterns_Registry {
 		}
 
 		if ( ! isset( $pattern_properties['title'] ) || ! is_string( $pattern_properties['title'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Pattern title must be a string.' ),
 				'5.5.0'
@@ -107,7 +107,7 @@ final class WP_Block_Patterns_Registry {
 
 		if ( ! isset( $pattern_properties['filePath'] ) ) {
 			if ( ! isset( $pattern_properties['content'] ) || ! is_string( $pattern_properties['content'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Pattern content must be a string.' ),
 					'5.5.0'
@@ -126,7 +126,7 @@ final class WP_Block_Patterns_Registry {
 		// If the pattern is registered inside an action other than `init`, store it
 		// also to a dedicated array. Used to detect deprecated registrations inside
 		// `admin_init` or `current_screen`.
-		if ( current_action() && 'init' !== current_action() ) {
+		if ( WP_Plugin_Functions::current_action() && 'init' !== WP_Plugin_Functions::current_action() ) {
 			$this->registered_patterns_outside_init[ $pattern_name ] = $pattern;
 		}
 
@@ -143,7 +143,7 @@ final class WP_Block_Patterns_Registry {
 	 */
 	public function unregister( $pattern_name ) {
 		if ( ! $this->is_registered( $pattern_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Pattern name. */
 				sprintf( __( 'Pattern "%s" not found.' ), $pattern_name ),
@@ -208,7 +208,7 @@ final class WP_Block_Patterns_Registry {
 
 		$pattern            = $this->registered_patterns[ $pattern_name ];
 		$content            = $this->get_content( $pattern_name );
-		$pattern['content'] = apply_block_hooks_to_content(
+		$pattern['content'] = WP_Blocks_Functions::apply_block_hooks_to_content(
 			$content,
 			$pattern,
 			'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata'
@@ -233,7 +233,7 @@ final class WP_Block_Patterns_Registry {
 
 		foreach ( $patterns as $index => $pattern ) {
 			$content                       = $this->get_content( $pattern['name'], $outside_init_only );
-			$patterns[ $index ]['content'] = apply_block_hooks_to_content(
+			$patterns[ $index ]['content'] = WP_Blocks_Functions::apply_block_hooks_to_content(
 				$content,
 				$pattern,
 				'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata'

@@ -54,7 +54,7 @@ class WP_Widget_Area_Customize_Control extends WP_Customize_Control {
 		$id = 'reorder-widgets-desc-' . str_replace( array( '[', ']' ), array( '-', '' ), $this->id );
 		?>
 		<div class="customize-control-widgets-buttons">
-			<button type="button" class="button-link reorder-toggle" aria-label="<?php esc_attr_e( 'Reorder widgets' ); ?>" aria-describedby="<?php echo esc_attr( $id ); ?>">
+			<button type="button" class="button-link reorder-toggle" aria-label="<?php esc_attr_e( 'Reorder widgets' ); ?>" aria-describedby="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>">
 				<span class="reorder"><?php _e( 'Reorder' ); ?></span>
 				<span class="reorder-done"><?php _e( 'Done' ); ?></span>
 			</button>
@@ -62,7 +62,7 @@ class WP_Widget_Area_Customize_Control extends WP_Customize_Control {
 				<?php _e( 'Add a Widget' ); ?>
 			</button>
 		</div>
-		<p class="screen-reader-text" id="<?php echo esc_attr( $id ); ?>">
+		<p class="screen-reader-text" id="<?php echo WP_Formatting_Functions::esc_attr( $id ); ?>">
 			<?php
 			/* translators: Hidden accessibility text. */
 			_e( 'When in reorder mode, additional controls to reorder widgets will be available in the widgets list above.' );

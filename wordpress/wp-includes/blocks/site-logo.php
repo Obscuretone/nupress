@@ -27,7 +27,7 @@ function register_block_core_site_logo_setting() {
 	return WP_Blocks_Site_Logo_Functions::register_block_core_site_logo_setting();
 }
 
-add_action( 'rest_api_init', 'register_block_core_site_logo_setting', 10 );
+WP_Plugin_Functions::add_action( 'rest_api_init', 'register_block_core_site_logo_setting', 10 );
 
 /**
  * Register a core site setting for a site icon
@@ -38,7 +38,7 @@ function register_block_core_site_icon_setting() {
 	return WP_Blocks_Site_Logo_Functions::register_block_core_site_icon_setting();
 }
 
-add_action( 'rest_api_init', 'register_block_core_site_icon_setting', 10 );
+WP_Plugin_Functions::add_action( 'rest_api_init', 'register_block_core_site_icon_setting', 10 );
 
 /**
  * Registers the `core/site-logo` block on the server.
@@ -49,7 +49,7 @@ function register_block_core_site_logo() {
 	return WP_Blocks_Site_Logo_Functions::register_block_core_site_logo();
 }
 
-add_action( 'init', 'register_block_core_site_logo' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_site_logo' );
 
 /**
  * Overrides the custom logo with a site logo, if the option is set.
@@ -64,7 +64,7 @@ function _override_custom_logo_theme_mod( $custom_logo ) {
 	return WP_Blocks_Site_Logo_Functions::_override_custom_logo_theme_mod( $custom_logo );
 }
 
-add_filter( 'theme_mod_custom_logo', '_override_custom_logo_theme_mod' );
+WP_Plugin_Functions::add_filter( 'theme_mod_custom_logo', '_override_custom_logo_theme_mod' );
 
 /**
  * Updates the site_logo option when the custom_logo theme-mod gets updated.
@@ -78,7 +78,7 @@ function _sync_custom_logo_to_site_logo( $value ) {
 	return WP_Blocks_Site_Logo_Functions::_sync_custom_logo_to_site_logo( $value );
 }
 
-add_filter( 'pre_set_theme_mod_custom_logo', '_sync_custom_logo_to_site_logo' );
+WP_Plugin_Functions::add_filter( 'pre_set_theme_mod_custom_logo', '_sync_custom_logo_to_site_logo' );
 
 /**
  * Deletes the site_logo when the custom_logo theme mod is removed.
@@ -116,7 +116,7 @@ function _delete_site_logo_on_remove_theme_mods() {
 function _delete_site_logo_on_remove_custom_logo_on_setup_theme() {
 	return WP_Blocks_Site_Logo_Functions::_delete_site_logo_on_remove_custom_logo_on_setup_theme();
 }
-add_action( 'setup_theme', '_delete_site_logo_on_remove_custom_logo_on_setup_theme', 11 );
+WP_Plugin_Functions::add_action( 'setup_theme', '_delete_site_logo_on_remove_custom_logo_on_setup_theme', 11 );
 
 /**
  * Removes the custom_logo theme-mod when the site_logo option gets deleted.
@@ -128,4 +128,4 @@ add_action( 'setup_theme', '_delete_site_logo_on_remove_custom_logo_on_setup_the
 function _delete_custom_logo_on_remove_site_logo() {
 	return WP_Blocks_Site_Logo_Functions::_delete_custom_logo_on_remove_site_logo();
 }
-add_action( 'delete_option_site_logo', '_delete_custom_logo_on_remove_site_logo' );
+WP_Plugin_Functions::add_action( 'delete_option_site_logo', '_delete_custom_logo_on_remove_site_logo' );

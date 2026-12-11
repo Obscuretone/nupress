@@ -128,7 +128,7 @@ class Walker_Page extends Walker {
 		}
 
 		if ( ! empty( $current_page_id ) ) {
-			$_current_page = get_post( $current_page_id );
+			$_current_page = WP_Post_Functions::get_post( $current_page_id );
 
 			if ( $_current_page && in_array( $page->ID, $_current_page->ancestors, true ) ) {
 				$css_class[] = 'current_page_ancestor';
@@ -139,7 +139,7 @@ class Walker_Page extends Walker {
 			} elseif ( $_current_page && $page->ID === $_current_page->post_parent ) {
 				$css_class[] = 'current_page_parent';
 			}
-		} elseif ( (int) get_option( 'page_for_posts' ) === $page->ID ) {
+		} elseif ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $page->ID ) {
 			$css_class[] = 'current_page_parent';
 		}
 
@@ -157,7 +157,7 @@ class Walker_Page extends Walker {
 		 * @param int      $current_page_id ID of the current page.
 		 */
 		$css_classes = implode( ' ', apply_filters( 'page_css_class', $css_class, $page, $depth, $args, $current_page_id ) );
-		$css_classes = $css_classes ? ' class="' . esc_attr( $css_classes ) . '"' : '';
+		$css_classes = $css_classes ? ' class="' . WP_Formatting_Functions::esc_attr( $css_classes ) . '"' : '';
 
 		if ( '' === $page->post_title ) {
 			/* translators: %d: ID of a post. */
@@ -168,7 +168,7 @@ class Walker_Page extends Walker {
 		$args['link_after']  = empty( $args['link_after'] ) ? '' : $args['link_after'];
 
 		$atts                 = array();
-		$atts['href']         = get_permalink( $page->ID );
+		$atts['href']         = WP_Link_Template_Functions::get_permalink( $page->ID );
 		$atts['aria-current'] = ( $page->ID === (int) $current_page_id ) ? 'page' : '';
 
 		/**
@@ -192,7 +192,7 @@ class Walker_Page extends Walker {
 		$attributes = '';
 		foreach ( $atts as $attr => $value ) {
 			if ( is_scalar( $value ) && '' !== $value && false !== $value ) {
-				$value       = ( 'href' === $attr ) ? esc_url( $value ) : esc_attr( $value );
+				$value       = ( 'href' === $attr ) ? WP_Formatting_Functions::esc_url( $value ) : WP_Formatting_Functions::esc_attr( $value );
 				$attributes .= ' ' . $attr . '="' . $value . '"';
 			}
 		}
@@ -215,7 +215,7 @@ class Walker_Page extends Walker {
 			}
 
 			$date_format = empty( $args['date_format'] ) ? '' : $args['date_format'];
-			$output     .= ' ' . mysql2date( $date_format, $time );
+			$output     .= ' ' . WP_Functions_Functions::mysql2date( $date_format, $time );
 		}
 	}
 

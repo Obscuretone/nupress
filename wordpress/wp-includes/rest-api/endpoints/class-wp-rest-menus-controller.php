@@ -63,11 +63,11 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	protected function get_term( $id ) {
 		$term = parent::get_term( $id );
 
-		if ( is_wp_error( $term ) ) {
+		if ( WP_Load_Functions::is_wp_error( $term ) ) {
 			return $term;
 		}
 
-		$nav_term           = wp_get_nav_menu_object( $term );
+		$nav_term           = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $term );
 		$nav_term->auto_add = $this->get_menu_auto_add( $nav_term->term_id );
 
 		return $nav_term;
@@ -90,16 +90,16 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			return true;
 		}
 
-		if ( current_user_can( 'edit_theme_options' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return true;
 		}
 
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
 
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-			if ( current_user_can( $post_type->cap->edit_posts ) ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
 		}
@@ -107,7 +107,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		return new WP_Error(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view menus.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -121,17 +121,17 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	 * @return WP_REST_Response Response object.
 	 */
 	public function prepare_item_for_response( $term, $request ) {
-		$nav_menu = wp_get_nav_menu_object( $term );
+		$nav_menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $term );
 		$response = parent::prepare_item_for_response( $nav_menu, $request );
 
 		$fields = $this->get_fields_for_response( $request );
 		$data   = $response->get_data();
 
-		if ( rest_is_field_included( 'locations', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'locations', $fields ) ) {
 			$data['locations'] = $this->get_menu_locations( $nav_menu->term_id );
 		}
 
-		if ( rest_is_field_included( 'auto_add', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'auto_add', $fields ) ) {
 			$data['auto_add'] = $this->get_menu_auto_add( $nav_menu->term_id );
 		}
 
@@ -139,9 +139,9 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $term ) );
 		}
 
@@ -162,7 +162,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 
 		$locations = $this->get_menu_locations( $term->term_id );
 		foreach ( $locations as $location ) {
-			$url = rest_url( sprintf( 'wp/v2/menu-locations/%s', $location ) );
+			$url = WP_REST_Api_Functions::rest_url( sprintf( 'wp/v2/menu-locations/%s', $location ) );
 
 			$links['https://api.w.org/menu-location'][] = array(
 				'href'       => $url,
@@ -203,11 +203,11 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	 */
 	public function create_item( $request ) {
 		if ( isset( $request['parent'] ) ) {
-			if ( ! is_taxonomy_hierarchical( $this->taxonomy ) ) {
+			if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $this->taxonomy ) ) {
 				return new WP_Error( 'rest_taxonomy_not_hierarchical', __( 'Cannot set parent term, taxonomy is not hierarchical.' ), array( 'status' => 400 ) );
 			}
 
-			$parent = wp_get_nav_menu_object( (int) $request['parent'] );
+			$parent = WP_Nav_Menu_Functions::wp_get_nav_menu_object( (int) $request['parent'] );
 
 			if ( ! $parent ) {
 				return new WP_Error( 'rest_term_invalid', __( 'Parent term does not exist.' ), array( 'status' => 400 ) );
@@ -216,16 +216,16 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 
 		$prepared_term = $this->prepare_item_for_database( $request );
 
-		$term = wp_update_nav_menu_object( 0, wp_slash( (array) $prepared_term ) );
+		$term = WP_Nav_Menu_Functions::wp_update_nav_menu_object( 0, WP_Formatting_Functions::wp_slash( (array) $prepared_term ) );
 
-		if ( is_wp_error( $term ) ) {
+		if ( WP_Load_Functions::is_wp_error( $term ) ) {
 			/*
 			 * If we're going to inform the client that the term already exists,
 			 * give them the identifier for future use.
 			 */
 
 			if ( in_array( 'menu_exists', $term->get_error_codes(), true ) ) {
-				$existing_term = get_term_by( 'name', $prepared_term->{'menu-name'}, $this->taxonomy );
+				$existing_term = WP_Taxonomy_Functions::get_term_by( 'name', $prepared_term->{'menu-name'}, $this->taxonomy );
 				$term->add_data( $existing_term->term_id, 'menu_exists' );
 				$term->add_data(
 					array(
@@ -249,14 +249,14 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $term->term_id );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				return $meta_update;
 			}
 		}
 
 		$locations_update = $this->handle_locations( $term->term_id, $request );
 
-		if ( is_wp_error( $locations_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $locations_update ) ) {
 			return $locations_update;
 		}
 
@@ -264,7 +264,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 
 		$fields_update = $this->update_additional_fields_for_object( $term, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -274,10 +274,10 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		do_action( "rest_after_insert_{$this->taxonomy}", $term, $request, true );
 
 		$response = $this->prepare_item_for_response( $term, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		$response->set_status( 201 );
-		$response->header( 'Location', rest_url( $this->namespace . '/' . $this->rest_base . '/' . $term->term_id ) );
+		$response->header( 'Location', WP_REST_Api_Functions::rest_url( $this->namespace . '/' . $this->rest_base . '/' . $term->term_id ) );
 
 		return $response;
 	}
@@ -292,16 +292,16 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	 */
 	public function update_item( $request ) {
 		$term = $this->get_term( $request['id'] );
-		if ( is_wp_error( $term ) ) {
+		if ( WP_Load_Functions::is_wp_error( $term ) ) {
 			return $term;
 		}
 
 		if ( isset( $request['parent'] ) ) {
-			if ( ! is_taxonomy_hierarchical( $this->taxonomy ) ) {
+			if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $this->taxonomy ) ) {
 				return new WP_Error( 'rest_taxonomy_not_hierarchical', __( 'Cannot set parent term, taxonomy is not hierarchical.' ), array( 'status' => 400 ) );
 			}
 
-			$parent = get_term( (int) $request['parent'], $this->taxonomy );
+			$parent = WP_Taxonomy_Functions::get_term( (int) $request['parent'], $this->taxonomy );
 
 			if ( ! $parent ) {
 				return new WP_Error( 'rest_term_invalid', __( 'Parent term does not exist.' ), array( 'status' => 400 ) );
@@ -317,14 +317,14 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 				$prepared_term->{'menu-name'} = $term->name;
 			}
 
-			$update = wp_update_nav_menu_object( $term->term_id, wp_slash( (array) $prepared_term ) );
+			$update = WP_Nav_Menu_Functions::wp_update_nav_menu_object( $term->term_id, WP_Formatting_Functions::wp_slash( (array) $prepared_term ) );
 
-			if ( is_wp_error( $update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $update ) ) {
 				return $update;
 			}
 		}
 
-		$term = get_term( $term->term_id, $this->taxonomy );
+		$term = WP_Taxonomy_Functions::get_term( $term->term_id, $this->taxonomy );
 
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-terms-controller.php */
 		do_action( "rest_insert_{$this->taxonomy}", $term, $request, false );
@@ -333,14 +333,14 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $term->term_id );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				return $meta_update;
 			}
 		}
 
 		$locations_update = $this->handle_locations( $term->term_id, $request );
 
-		if ( is_wp_error( $locations_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $locations_update ) ) {
 			return $locations_update;
 		}
 
@@ -348,7 +348,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 
 		$fields_update = $this->update_additional_fields_for_object( $term, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -359,7 +359,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 
 		$response = $this->prepare_item_for_response( $term, $request );
 
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -372,7 +372,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	 */
 	public function delete_item( $request ) {
 		$term = $this->get_term( $request['id'] );
-		if ( is_wp_error( $term ) ) {
+		if ( WP_Load_Functions::is_wp_error( $term ) ) {
 			return $term;
 		}
 
@@ -386,9 +386,9 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 
 		$previous = $this->prepare_item_for_response( $term, $request );
 
-		$result = wp_delete_nav_menu( $term );
+		$result = WP_Nav_Menu_Functions::wp_delete_nav_menu( $term );
 
-		if ( ! $result || is_wp_error( $result ) ) {
+		if ( ! $result || WP_Load_Functions::is_wp_error( $result ) ) {
 			return new WP_Error( 'rest_cannot_delete', __( 'The menu cannot be deleted.' ), array( 'status' => 500 ) );
 		}
 
@@ -415,7 +415,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	 * @return bool The value of auto_add.
 	 */
 	protected function get_menu_auto_add( $menu_id ) {
-		$nav_menu_option = (array) get_option( 'nav_menu_options', array( 'auto_add' => array() ) );
+		$nav_menu_option = (array) WP_Option_Functions::get_option( 'nav_menu_options', array( 'auto_add' => array() ) );
 
 		return in_array( $menu_id, $nav_menu_option['auto_add'], true );
 	}
@@ -434,7 +434,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			return true;
 		}
 
-		$nav_menu_option = (array) get_option( 'nav_menu_options', array( 'auto_add' => array() ) );
+		$nav_menu_option = (array) WP_Option_Functions::get_option( 'nav_menu_options', array( 'auto_add' => array() ) );
 
 		$nav_menu_option['auto_add'] ??= array();
 
@@ -448,7 +448,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			array_splice( $nav_menu_option['auto_add'], $i, 1 );
 		}
 
-		$update = update_option( 'nav_menu_options', $nav_menu_option );
+		$update = WP_Option_Functions::update_option( 'nav_menu_options', $nav_menu_option );
 
 		/** This action is documented in wp-includes/nav-menu.php */
 		do_action( 'wp_update_nav_menu', $menu_id, array() );
@@ -465,7 +465,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 	 * @return string[] The locations assigned to the menu.
 	 */
 	protected function get_menu_locations( $menu_id ) {
-		$locations      = get_nav_menu_locations();
+		$locations      = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		$menu_locations = array();
 
 		foreach ( $locations as $location => $assigned_menu_id ) {
@@ -491,7 +491,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			return true;
 		}
 
-		$menu_locations = get_registered_nav_menus();
+		$menu_locations = WP_Nav_Menu_Functions::get_registered_nav_menus();
 		$menu_locations = array_keys( $menu_locations );
 		$new_locations  = array();
 		foreach ( $request['locations'] as $location ) {
@@ -507,14 +507,14 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			}
 			$new_locations[ $location ] = $menu_id;
 		}
-		$assigned_menu = get_nav_menu_locations();
+		$assigned_menu = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		foreach ( $assigned_menu as $location => $term_id ) {
 			if ( $term_id === $menu_id ) {
 				unset( $assigned_menu[ $location ] );
 			}
 		}
 		$new_assignments = array_merge( $assigned_menu, $new_locations );
-		set_theme_mod( 'nav_menu_locations', $new_assignments );
+		WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $new_assignments );
 
 		return true;
 	}
@@ -543,16 +543,16 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			'context'     => array( 'view', 'edit' ),
 			'arg_options' => array(
 				'validate_callback' => static function ( $locations, $request, $param ) {
-					$valid = rest_validate_request_arg( $locations, $request, $param );
+					$valid = WP_REST_Api_Functions::rest_validate_request_arg( $locations, $request, $param );
 
 					if ( true !== $valid ) {
 						return $valid;
 					}
 
-					$locations = rest_sanitize_request_arg( $locations, $request, $param );
+					$locations = WP_REST_Api_Functions::rest_sanitize_request_arg( $locations, $request, $param );
 
 					foreach ( $locations as $location ) {
-						if ( ! array_key_exists( $location, get_registered_nav_menus() ) ) {
+						if ( ! array_key_exists( $location, WP_Nav_Menu_Functions::get_registered_nav_menus() ) ) {
 							return new WP_Error(
 								'rest_invalid_menu_location',
 								__( 'Invalid menu location.' ),

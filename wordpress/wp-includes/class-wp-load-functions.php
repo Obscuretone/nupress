@@ -78,7 +78,7 @@ class WP_Load_Functions {
 			$PHP_SELF            = $_SERVER['PHP_SELF'];
 		}
 
-		wp_populate_basic_auth_from_authorization_header();
+		WP_Load_Functions::wp_populate_basic_auth_from_authorization_header();
 	}
 
 	/** @see wp_populate_basic_auth_from_authorization_header() */
@@ -141,7 +141,7 @@ class WP_Load_Functions {
 				$message = sprintf( 'The %s constant is no longer supported.', 'WP_ENVIRONMENT_TYPES' );
 			}
 
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'define()',
 				'5.5.1',
 				$message
@@ -203,7 +203,7 @@ class WP_Load_Functions {
 
 	/** @see wp_is_development_mode() */
 	public static function wp_is_development_mode( $mode ) {
-		$current_mode = wp_get_development_mode();
+		$current_mode = WP_Load_Functions::wp_get_development_mode();
 		if ( empty( $current_mode ) ) {
 			return false;
 		}
@@ -247,7 +247,7 @@ class WP_Load_Functions {
 		$timetotal = $timeend - $timestart;
 
 		if ( function_exists( 'number_format_i18n' ) ) {
-			$r = number_format_i18n( $timetotal, $precision );
+			$r = WP_Functions_Functions::number_format_i18n( $timetotal, $precision );
 		} else {
 			$r = number_format( $timetotal, $precision );
 		}
@@ -326,7 +326,7 @@ class WP_Load_Functions {
 		 */
 		if ( defined( 'XMLRPC_REQUEST' ) || defined( 'REST_REQUEST' ) || defined( 'MS_FILES_REQUEST' )
 			|| ( defined( 'WP_INSTALLING' ) && WP_INSTALLING )
-			|| wp_doing_ajax() || wp_is_json_request()
+			|| WP_Load_Functions::wp_doing_ajax() || WP_Load_Functions::wp_is_json_request()
 		) {
 			ini_set( 'display_errors', 0 );
 		}
@@ -374,7 +374,7 @@ class WP_Load_Functions {
 		global $wpdb, $table_prefix;
 
 		if ( ! empty( $wpdb->error ) ) {
-			dead_db();
+			WP_Functions_Functions::dead_db();
 		}
 
 		$wpdb->field_types = array(
@@ -417,9 +417,9 @@ class WP_Load_Functions {
 
 		$prefix = $wpdb->set_prefix( $table_prefix );
 
-		if ( is_wp_error( $prefix ) ) {
-			wp_load_translations_early();
-			wp_die(
+		if ( WP_Load_Functions::is_wp_error( $prefix ) ) {
+			WP_Load_Functions::wp_load_translations_early();
+			WP_Functions_Functions::wp_die(
 				sprintf(
 					/* translators: 1: $table_prefix, 2: wp-config.php */
 					__( '<strong>Error:</strong> %1$s in %2$s can only contain numbers, letters, and underscores.' ),
@@ -472,22 +472,22 @@ class WP_Load_Functions {
 	/** @see wp_get_active_and_valid_plugins() */
 	public static function wp_get_active_and_valid_plugins() {
 		$plugins        = array();
-		$active_plugins = (array) get_option( 'active_plugins', array() );
+		$active_plugins = (array) WP_Option_Functions::get_option( 'active_plugins', array() );
 
 		// Check for hacks file if the option is enabled.
-		if ( get_option( 'hack_file' ) && file_exists( ABSPATH . 'my-hacks.php' ) ) {
-			_deprecated_file( 'my-hacks.php', '1.5.0' );
+		if ( WP_Option_Functions::get_option( 'hack_file' ) && file_exists( ABSPATH . 'my-hacks.php' ) ) {
+			WP_Functions_Functions::_deprecated_file( 'my-hacks.php', '1.5.0' );
 			array_unshift( $plugins, ABSPATH . 'my-hacks.php' );
 		}
 
-		if ( empty( $active_plugins ) || wp_installing() ) {
+		if ( empty( $active_plugins ) || WP_Load_Functions::wp_installing() ) {
 			return $plugins;
 		}
 
-		$network_plugins = is_multisite() ? wp_get_active_network_plugins() : false;
+		$network_plugins = WP_Load_Functions::is_multisite() ? WP_MS_Load_Functions::wp_get_active_network_plugins() : false;
 
 		foreach ( $active_plugins as $plugin ) {
-			if ( ! validate_file( $plugin )                     // $plugin must validate as file.
+			if ( ! WP_Functions_Functions::validate_file( $plugin )                     // $plugin must validate as file.
 				&& str_ends_with( $plugin, '.php' )             // $plugin must end with '.php'.
 				&& file_exists( WP_PLUGIN_DIR . '/' . $plugin ) // $plugin must exist.
 				// Not already included as a network plugin.
@@ -501,8 +501,8 @@ class WP_Load_Functions {
 		 * Remove plugins from the list of active plugins when we're on an endpoint
 		 * that should be protected against WSODs and the plugin is paused.
 		 */
-		if ( wp_is_recovery_mode() ) {
-			$plugins = wp_skip_paused_plugins( $plugins );
+		if ( WP_Load_Functions::wp_is_recovery_mode() ) {
+			$plugins = WP_Load_Functions::wp_skip_paused_plugins( $plugins );
 		}
 
 		return $plugins;
@@ -510,14 +510,14 @@ class WP_Load_Functions {
 
 	/** @see wp_skip_paused_plugins() */
 	public static function wp_skip_paused_plugins( array $plugins ) {
-		$paused_plugins = wp_paused_plugins()->get_all();
+		$paused_plugins = WP_Error_Protection_Functions::wp_paused_plugins()->get_all();
 
 		if ( empty( $paused_plugins ) ) {
 			return $plugins;
 		}
 
 		foreach ( $plugins as $index => $plugin ) {
-			list( $plugin ) = explode( '/', plugin_basename( $plugin ) );
+			list( $plugin ) = explode( '/', WP_Plugin_Functions::plugin_basename( $plugin ) );
 
 			if ( array_key_exists( $plugin, $paused_plugins ) ) {
 				unset( $plugins[ $index ] );
@@ -536,11 +536,11 @@ class WP_Load_Functions {
 
 		$themes = array();
 
-		if ( wp_installing() && 'wp-activate.php' !== $pagenow ) {
+		if ( WP_Load_Functions::wp_installing() && 'wp-activate.php' !== $pagenow ) {
 			return $themes;
 		}
 
-		if ( is_child_theme() ) {
+		if ( WP_Theme_Functions::is_child_theme() ) {
 			$themes[] = $wp_stylesheet_path;
 		}
 
@@ -550,12 +550,12 @@ class WP_Load_Functions {
 		 * Remove themes from the list of active themes when we're on an endpoint
 		 * that should be protected against WSODs and the theme is paused.
 		 */
-		if ( wp_is_recovery_mode() ) {
-			$themes = wp_skip_paused_themes( $themes );
+		if ( WP_Load_Functions::wp_is_recovery_mode() ) {
+			$themes = WP_Load_Functions::wp_skip_paused_themes( $themes );
 
 			// If no active and valid themes exist, skip loading themes.
 			if ( empty( $themes ) ) {
-				add_filter( 'wp_using_themes', '__return_false' );
+				WP_Plugin_Functions::add_filter( 'wp_using_themes', '__return_false' );
 			}
 		}
 
@@ -564,7 +564,7 @@ class WP_Load_Functions {
 
 	/** @see wp_skip_paused_themes() */
 	public static function wp_skip_paused_themes( array $themes ) {
-		$paused_themes = wp_paused_themes()->get_all();
+		$paused_themes = WP_Error_Protection_Functions::wp_paused_themes()->get_all();
 
 		if ( empty( $paused_themes ) ) {
 			return $themes;
@@ -586,7 +586,7 @@ class WP_Load_Functions {
 
 	/** @see wp_is_recovery_mode() */
 	public static function wp_is_recovery_mode() {
-		return wp_recovery_mode()->is_active();
+		return WP_Error_Protection_Functions::wp_recovery_mode()->is_active();
 	}
 
 	/** @see is_protected_endpoint() */
@@ -597,12 +597,12 @@ class WP_Load_Functions {
 		}
 
 		// Protect the admin backend.
-		if ( is_admin() && ! wp_doing_ajax() ) {
+		if ( WP_Load_Functions::is_admin() && ! WP_Load_Functions::wp_doing_ajax() ) {
 			return true;
 		}
 
 		// Protect Ajax actions that could help resolve a fatal error should be available.
-		if ( is_protected_ajax_action() ) {
+		if ( WP_Load_Functions::is_protected_ajax_action() ) {
 			return true;
 		}
 
@@ -623,7 +623,7 @@ class WP_Load_Functions {
 
 	/** @see is_protected_ajax_action() */
 	public static function is_protected_ajax_action() {
-		if ( ! wp_doing_ajax() ) {
+		if ( ! WP_Load_Functions::wp_doing_ajax() ) {
 			return false;
 		}
 
@@ -664,7 +664,7 @@ class WP_Load_Functions {
 	/** @see wp_set_internal_encoding() */
 	public static function wp_set_internal_encoding() {
 		if ( function_exists( 'mb_internal_encoding' ) ) {
-			$charset = get_option( 'blog_charset' );
+			$charset = WP_Option_Functions::get_option( 'blog_charset' );
 			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			if ( ! $charset || ! @mb_internal_encoding( $charset ) ) {
 				mb_internal_encoding( 'UTF-8' );
@@ -675,10 +675,10 @@ class WP_Load_Functions {
 	/** @see wp_magic_quotes() */
 	public static function wp_magic_quotes() {
 		// Escape with wpdb.
-		$_GET    = add_magic_quotes( $_GET );
-		$_POST   = add_magic_quotes( $_POST );
-		$_COOKIE = add_magic_quotes( $_COOKIE );
-		$_SERVER = add_magic_quotes( $_SERVER );
+		$_GET    = WP_Functions_Functions::add_magic_quotes( $_GET );
+		$_POST   = WP_Functions_Functions::add_magic_quotes( $_POST );
+		$_COOKIE = WP_Functions_Functions::add_magic_quotes( $_COOKIE );
+		$_SERVER = WP_Functions_Functions::add_magic_quotes( $_SERVER );
 
 		// Force REQUEST to be GET + POST.
 		$_REQUEST = array_merge( $_GET, $_POST );
@@ -704,7 +704,7 @@ class WP_Load_Functions {
 
 	/** @see is_login() */
 	public static function is_login() {
-		return false !== stripos( wp_login_url(), $_SERVER['SCRIPT_NAME'] );
+		return false !== stripos( WP_General_Template_Functions::wp_login_url(), $_SERVER['SCRIPT_NAME'] );
 	}
 
 	/** @see is_admin() */
@@ -799,22 +799,22 @@ class WP_Load_Functions {
 	public static function get_current_blog_id() {
 		global $blog_id;
 
-		return absint( $blog_id );
+		return WP_Load_Functions::absint( $blog_id );
 	}
 
 	/** @see get_current_network_id() */
 	public static function get_current_network_id() {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return 1;
 		}
 
-		$current_network = get_network();
+		$current_network = WP_MS_Network_Functions::get_network();
 
 		if ( ! isset( $current_network->id ) ) {
-			return get_main_network_id();
+			return WP_Functions_Functions::get_main_network_id();
 		}
 
-		return absint( $current_network->id );
+		return WP_Load_Functions::absint( $current_network->id );
 	}
 
 	/** @see wp_installing() */
@@ -969,13 +969,13 @@ class WP_Load_Functions {
 			return;
 		}
 
-		$key   = substr( sanitize_key( wp_unslash( $_REQUEST['wp_scrape_key'] ) ), 0, 32 );
-		$nonce = wp_unslash( $_REQUEST['wp_scrape_nonce'] );
+		$key   = substr( WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $_REQUEST['wp_scrape_key'] ) ), 0, 32 );
+		$nonce = WP_Formatting_Functions::wp_unslash( $_REQUEST['wp_scrape_nonce'] );
 		if ( empty( $key ) || empty( $nonce ) ) {
 			return;
 		}
 
-		$transient = get_transient( 'scrape_key_' . $key );
+		$transient = WP_Option_Functions::get_transient( 'scrape_key_' . $key );
 		if ( false === $transient ) {
 			return;
 		}
@@ -983,10 +983,10 @@ class WP_Load_Functions {
 		if ( $transient !== $nonce ) {
 			if ( ! headers_sent() ) {
 				header( 'X-Robots-Tag: noindex' );
-				nocache_headers();
+				WP_Functions_Functions::nocache_headers();
 			}
 			echo "###### wp_scraping_result_start:$key ######";
-			echo wp_json_encode(
+			echo WP_Functions_Functions::wp_json_encode(
 				array(
 					'code'    => 'scrape_nonce_failure',
 					'message' => __( 'Scrape key check failed. Please try again.' ),
@@ -1013,9 +1013,9 @@ class WP_Load_Functions {
 			&& in_array( $error['type'], array( E_CORE_ERROR, E_COMPILE_ERROR, E_ERROR, E_PARSE, E_USER_ERROR, E_RECOVERABLE_ERROR ), true )
 		) {
 			$error = str_replace( ABSPATH, '', $error );
-			echo wp_json_encode( $error );
+			echo WP_Functions_Functions::wp_json_encode( $error );
 		} else {
-			echo wp_json_encode( true );
+			echo WP_Functions_Functions::wp_json_encode( true );
 		}
 
 		echo "\n###### wp_scraping_result_end:$scrape_key ######\n";
@@ -1023,11 +1023,11 @@ class WP_Load_Functions {
 
 	/** @see wp_is_json_request() */
 	public static function wp_is_json_request() {
-		if ( isset( $_SERVER['HTTP_ACCEPT'] ) && wp_is_json_media_type( $_SERVER['HTTP_ACCEPT'] ) ) {
+		if ( isset( $_SERVER['HTTP_ACCEPT'] ) && WP_Load_Functions::wp_is_json_media_type( $_SERVER['HTTP_ACCEPT'] ) ) {
 			return true;
 		}
 
-		if ( isset( $_SERVER['CONTENT_TYPE'] ) && wp_is_json_media_type( $_SERVER['CONTENT_TYPE'] ) ) {
+		if ( isset( $_SERVER['CONTENT_TYPE'] ) && WP_Load_Functions::wp_is_json_media_type( $_SERVER['CONTENT_TYPE'] ) ) {
 			return true;
 		}
 
@@ -1078,7 +1078,7 @@ class WP_Load_Functions {
 		if ( ! $context ) {
 			if ( 'wp-login.php' === $pagenow ) {
 				$context = 'login';
-			} elseif ( is_admin() ) {
+			} elseif ( WP_Load_Functions::is_admin() ) {
 				$context = 'admin';
 			} else {
 				$context = 'front';
@@ -1105,7 +1105,7 @@ class WP_Load_Functions {
 		$php_version = PHP_VERSION;
 
 		if ( version_compare( $required_php_version, $php_version, '>' ) ) {
-			$protocol = wp_get_server_protocol();
+			$protocol = WP_Load_Functions::wp_get_server_protocol();
 			header( sprintf( '%s 500 Internal Server Error', $protocol ), true, 500 );
 			header( 'Content-Type: text/html; charset=utf-8' );
 			printf(
@@ -1134,7 +1134,7 @@ class WP_Load_Functions {
 		}
 
 		if ( count( $missing_extensions ) > 0 ) {
-			$protocol = wp_get_server_protocol();
+			$protocol = WP_Load_Functions::wp_get_server_protocol();
 			header( sprintf( '%s 500 Internal Server Error', $protocol ), true, 500 );
 			header( 'Content-Type: text/html; charset=utf-8' );
 			echo implode( '<br>', $missing_extensions );
@@ -1148,7 +1148,7 @@ class WP_Load_Functions {
 			&& ! file_exists( $wp_content_dir . '/db.php' )
 		) {
 			require_once ABSPATH . WPINC . '/functions.php';
-			wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early();
 
 			$message = '<p>' . __( 'Your PHP installation appears to be missing the MySQL extension which is required by WordPress.' ) . "</p>\n";
 
@@ -1168,7 +1168,7 @@ class WP_Load_Functions {
 				'exit' => false,
 				'code' => 'mysql_not_found',
 			);
-			wp_die(
+			WP_Functions_Functions::wp_die(
 				$message,
 				__( 'Requirements Not Met' ),
 				$args
@@ -1180,25 +1180,25 @@ class WP_Load_Functions {
 	/** @see wp_maintenance() */
 	public static function wp_maintenance() {
 		// Return if maintenance mode is disabled.
-		if ( ! wp_is_maintenance_mode() ) {
+		if ( ! WP_Load_Functions::wp_is_maintenance_mode() ) {
 			return;
 		}
 
 		require_once ABSPATH . WPINC . '/functions.php';
 
 		if ( file_exists( WP_CONTENT_DIR . '/maintenance.php' ) ) {
-			status_header( 503 );
-			nocache_headers();
+			WP_Functions_Functions::status_header( 503 );
+			WP_Functions_Functions::nocache_headers();
 			header( 'Retry-After: 600' );
 			require_once WP_CONTENT_DIR . '/maintenance.php';
 			die();
 		}
 
-		wp_load_translations_early();
+		WP_Load_Functions::wp_load_translations_early();
 
 		header( 'Retry-After: 600' );
 
-		wp_die(
+		WP_Functions_Functions::wp_die(
 			__( 'Briefly unavailable for scheduled maintenance. Check back in a minute.' ),
 			__( 'Maintenance' ),
 			503
@@ -1209,7 +1209,7 @@ class WP_Load_Functions {
 	public static function wp_is_maintenance_mode() {
 		global $upgrading;
 
-		if ( ! file_exists( ABSPATH . '.maintenance' ) || wp_installing() ) {
+		if ( ! file_exists( ABSPATH . '.maintenance' ) || WP_Load_Functions::wp_installing() ) {
 			return false;
 		}
 
@@ -1304,7 +1304,7 @@ class WP_Load_Functions {
 					require_once WP_CONTENT_DIR . '/object-cache.php';
 
 					if ( function_exists( 'wp_cache_init' ) ) {
-						wp_using_ext_object_cache( true );
+						WP_Load_Functions::wp_using_ext_object_cache( true );
 					}
 
 					// Re-initialize any hooks added manually by object-cache.php.
@@ -1312,18 +1312,18 @@ class WP_Load_Functions {
 						$wp_filter = WP_Hook::build_preinitialized_hooks( $wp_filter );
 					}
 				}
-			} elseif ( ! wp_using_ext_object_cache() && file_exists( WP_CONTENT_DIR . '/object-cache.php' ) ) {
+			} elseif ( ! WP_Load_Functions::wp_using_ext_object_cache() && file_exists( WP_CONTENT_DIR . '/object-cache.php' ) ) {
 				/*
 				 * Sometimes advanced-cache.php can load object-cache.php before
 				 * this function is run. This breaks the function_exists() check
 				 * above and can result in wp_using_ext_object_cache() returning
 				 * false when actually an external cache is in use.
 				 */
-				wp_using_ext_object_cache( true );
+				WP_Load_Functions::wp_using_ext_object_cache( true );
 			}
 		}
 
-		if ( ! wp_using_ext_object_cache() ) {
+		if ( ! WP_Load_Functions::wp_using_ext_object_cache() ) {
 			require_once ABSPATH . WPINC . '/cache.php';
 		}
 
@@ -1335,7 +1335,7 @@ class WP_Load_Functions {
 		 * have changed and it may need to update keys and cleanup caches.
 		 */
 		if ( ! $first_init && function_exists( 'wp_cache_switch_to_blog' ) ) {
-			wp_cache_switch_to_blog( get_current_blog_id() );
+			wp_cache_switch_to_blog( WP_Load_Functions::get_current_blog_id() );
 		} elseif ( function_exists( 'wp_cache_init' ) ) {
 			wp_cache_init();
 		}
@@ -1376,20 +1376,20 @@ class WP_Load_Functions {
 
 	/** @see wp_not_installed() */
 	public static function wp_not_installed() {
-		if ( is_blog_installed() || wp_installing() ) {
+		if ( WP_Functions_Functions::is_blog_installed() || WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
-		nocache_headers();
+		WP_Functions_Functions::nocache_headers();
 
-		if ( is_multisite() ) {
-			wp_die( __( 'The site you have requested is not installed properly. Please contact the system administrator.' ) );
+		if ( WP_Load_Functions::is_multisite() ) {
+			WP_Functions_Functions::wp_die( __( 'The site you have requested is not installed properly. Please contact the system administrator.' ) );
 		}
 
 		require ABSPATH . WPINC . '/kses.php';
 		require ABSPATH . WPINC . '/pluggable.php';
 
-		$link = wp_guess_url() . '/wp-admin/install.php';
+		$link = WP_Functions_Functions::wp_guess_url() . '/wp-admin/install.php';
 
 		wp_redirect( $link );
 		die();
@@ -1406,7 +1406,7 @@ class WP_Load_Functions {
 
 		$loaded = true;
 
-		if ( function_exists( 'did_action' ) && did_action( 'init' ) ) {
+		if ( function_exists( 'did_action' ) && WP_Plugin_Functions::did_action( 'init' ) ) {
 			return;
 		}
 
@@ -1476,10 +1476,10 @@ class WP_Load_Functions {
 			foreach ( $locales as $locale ) {
 				foreach ( $locations as $location ) {
 					if ( file_exists( $location . '/' . $locale . '.mo' ) ) {
-						load_textdomain( 'default', $location . '/' . $locale . '.mo', $locale );
+						WP_L10n_Functions::load_textdomain( 'default', $location . '/' . $locale . '.mo', $locale );
 
 						if ( defined( 'WP_SETUP_CONFIG' ) && file_exists( $location . '/admin-' . $locale . '.mo' ) ) {
-							load_textdomain( 'default', $location . '/admin-' . $locale . '.mo', $locale );
+							WP_L10n_Functions::load_textdomain( 'default', $location . '/admin-' . $locale . '.mo', $locale );
 						}
 
 						break 2;
@@ -1504,7 +1504,7 @@ class WP_Load_Functions {
 		}
 
 		$jsonp_callback = $_GET['_jsonp'];
-		if ( ! wp_check_jsonp_callback( $jsonp_callback ) ) {
+		if ( ! WP_Functions_Functions::wp_check_jsonp_callback( $jsonp_callback ) ) {
 			return false;
 		}
 

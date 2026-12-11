@@ -27,7 +27,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 		// Support all public post types except attachments.
 		$this->subtypes = array_diff(
 			array_values(
-				get_post_types(
+				WP_Post_Functions::get_post_types(
 					array(
 						'public'       => true,
 						'show_in_rest' => true,
@@ -95,7 +95,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 		$query = new WP_Query();
 		$posts = $query->query( $query_args );
 		// Querying the whole post object will warm the object cache, avoiding an extra query per result.
-		$found_ids = wp_list_pluck( $posts, 'ID' );
+		$found_ids = WP_Functions_Functions::wp_list_pluck( $posts, 'ID' );
 		$total     = $query->found_posts;
 
 		return array(
@@ -121,7 +121,7 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 	 * }
 	 */
 	public function prepare_item( $id, array $fields ) {
-		$post = get_post( $id );
+		$post = WP_Post_Functions::get_post( $id );
 
 		$data = array();
 
@@ -130,19 +130,19 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 		}
 
 		if ( in_array( WP_REST_Search_Controller::PROP_TITLE, $fields, true ) ) {
-			if ( post_type_supports( $post->post_type, 'title' ) ) {
-				add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-				add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
-				$data[ WP_REST_Search_Controller::PROP_TITLE ] = get_the_title( $post->ID );
-				remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-				remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			if ( WP_Post_Functions::post_type_supports( $post->post_type, 'title' ) ) {
+				WP_Plugin_Functions::add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+				WP_Plugin_Functions::add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+				$data[ WP_REST_Search_Controller::PROP_TITLE ] = WP_Post_Template_Functions::get_the_title( $post->ID );
+				WP_Plugin_Functions::remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+				WP_Plugin_Functions::remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 			} else {
 				$data[ WP_REST_Search_Controller::PROP_TITLE ] = '';
 			}
 		}
 
 		if ( in_array( WP_REST_Search_Controller::PROP_URL, $fields, true ) ) {
-			$data[ WP_REST_Search_Controller::PROP_URL ] = get_permalink( $post->ID );
+			$data[ WP_REST_Search_Controller::PROP_URL ] = WP_Link_Template_Functions::get_permalink( $post->ID );
 		}
 
 		if ( in_array( WP_REST_Search_Controller::PROP_TYPE, $fields, true ) ) {
@@ -165,20 +165,20 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 	 * @return array Links for the given item.
 	 */
 	public function prepare_item_links( $id ) {
-		$post = get_post( $id );
+		$post = WP_Post_Functions::get_post( $id );
 
 		$links = array();
 
-		$item_route = rest_get_route_for_post( $post );
+		$item_route = WP_REST_Api_Functions::rest_get_route_for_post( $post );
 		if ( ! empty( $item_route ) ) {
 			$links['self'] = array(
-				'href'       => rest_url( $item_route ),
+				'href'       => WP_REST_Api_Functions::rest_url( $item_route ),
 				'embeddable' => true,
 			);
 		}
 
 		$links['about'] = array(
-			'href' => rest_url( 'wp/v2/types/' . $post->post_type ),
+			'href' => WP_REST_Api_Functions::rest_url( 'wp/v2/types/' . $post->post_type ),
 		);
 
 		return $links;
@@ -210,8 +210,8 @@ class WP_REST_Post_Search_Handler extends WP_REST_Search_Handler {
 	 * @return string REST route relative to the REST base URI, or empty string if unknown.
 	 */
 	protected function detect_rest_item_route( $post ) {
-		_deprecated_function( __METHOD__, '5.5.0', 'rest_get_route_for_post()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.5.0', 'rest_get_route_for_post()' );
 
-		return rest_get_route_for_post( $post );
+		return WP_REST_Api_Functions::rest_get_route_for_post( $post );
 	}
 }

@@ -27,4 +27,4 @@ function render_block_core_file( $attributes, $content ) {
 function register_block_core_file() {
 	return WP_Blocks_File_Functions::register_block_core_file();
 }
-add_action( 'init', 'register_block_core_file' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_file' );

@@ -28,7 +28,7 @@ function render_block_core_query( $attributes, $content, $block ) {
 function register_block_core_query() {
 	return WP_Blocks_Query_Functions::register_block_core_query();
 }
-add_action( 'init', 'register_block_core_query' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_query' );
 
 /**
  * Traverse the tree of blocks looking for any plugin block (i.e., a block from
@@ -45,4 +45,4 @@ function block_core_query_disable_enhanced_pagination( $parsed_block ) {
 	return WP_Blocks_Query_Functions::block_core_query_disable_enhanced_pagination( $parsed_block );
 }
 
-add_filter( 'render_block_data', 'block_core_query_disable_enhanced_pagination', 10, 1 );
+WP_Plugin_Functions::add_filter( 'render_block_data', 'block_core_query_disable_enhanced_pagination', 10, 1 );

@@ -65,7 +65,7 @@ final class WP_Customize_Selective_Refresh {
 		$this->manager = $manager;
 		class_exists( 'WP_Customize_Partial' );
 
-		add_action( 'customize_preview_init', array( $this, 'init_preview' ) );
+		WP_Plugin_Functions::add_action( 'customize_preview_init', array( $this, 'init_preview' ) );
 	}
 
 	/**
@@ -140,8 +140,8 @@ final class WP_Customize_Selective_Refresh {
 	 * @since 4.5.0
 	 */
 	public function init_preview() {
-		add_action( 'template_redirect', array( $this, 'handle_render_partials_request' ) );
-		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_preview_scripts' ) );
+		WP_Plugin_Functions::add_action( 'template_redirect', array( $this, 'handle_render_partials_request' ) );
+		WP_Plugin_Functions::add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_preview_scripts' ) );
 	}
 
 	/**
@@ -150,8 +150,8 @@ final class WP_Customize_Selective_Refresh {
 	 * @since 4.5.0
 	 */
 	public function enqueue_preview_scripts() {
-		wp_enqueue_script( 'customize-selective-refresh' );
-		add_action( 'wp_footer', array( $this, 'export_preview_data' ), 1000 );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-selective-refresh' );
+		WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'export_preview_data' ), 1000 );
 	}
 
 	/**
@@ -168,7 +168,7 @@ final class WP_Customize_Selective_Refresh {
 			}
 		}
 
-		$switched_locale = switch_to_user_locale( get_current_user_id() );
+		$switched_locale = WP_L10n_Functions::switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 		$l10n            = array(
 			'shiftClickToEdit' => __( 'Shift-click to edit this element.' ),
 			'clickEditMenu'    => __( 'Click to edit this menu.' ),
@@ -179,7 +179,7 @@ final class WP_Customize_Selective_Refresh {
 			'badDocumentWrite' => sprintf( __( '%s is forbidden' ), 'document.write()' ),
 		);
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 
 		$exports = array(
@@ -189,7 +189,7 @@ final class WP_Customize_Selective_Refresh {
 		);
 
 		// Export data to JS.
-		wp_print_inline_script_tag( sprintf( 'var _customizePartialRefreshExports = %s;', wp_json_encode( $exports, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( sprintf( 'var _customizePartialRefreshExports = %s;', WP_Functions_Functions::wp_json_encode( $exports, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 	}
 
 	/**
@@ -307,19 +307,19 @@ final class WP_Customize_Selective_Refresh {
 		 * user passed the 'customize' capability check and the nonce check, since
 		 * WP_Customize_Manager::setup_theme() is where the previewing flag is set.
 		 */
-		if ( ! is_customize_preview() ) {
-			wp_send_json_error( 'expected_customize_preview', 403 );
+		if ( ! WP_Theme_Functions::is_customize_preview() ) {
+			WP_Functions_Functions::wp_send_json_error( 'expected_customize_preview', 403 );
 		} elseif ( ! isset( $_POST['partials'] ) ) {
-			wp_send_json_error( 'missing_partials', 400 );
+			WP_Functions_Functions::wp_send_json_error( 'missing_partials', 400 );
 		}
 
 		// Ensure that doing selective refresh on 404 template doesn't result in fallback rendering behavior (full refreshes).
-		status_header( 200 );
+		WP_Functions_Functions::status_header( 200 );
 
-		$partials = json_decode( wp_unslash( $_POST['partials'] ), true );
+		$partials = json_decode( WP_Formatting_Functions::wp_unslash( $_POST['partials'] ), true );
 
 		if ( ! is_array( $partials ) ) {
-			wp_send_json_error( 'malformed_partials' );
+			WP_Functions_Functions::wp_send_json_error( 'malformed_partials' );
 		}
 
 		$this->add_dynamic_partials( array_keys( $partials ) );
@@ -347,7 +347,7 @@ final class WP_Customize_Selective_Refresh {
 			$this->current_partial_id = $partial_id;
 
 			if ( ! is_array( $container_contexts ) ) {
-				wp_send_json_error( 'malformed_container_contexts' );
+				WP_Functions_Functions::wp_send_json_error( 'malformed_container_contexts' );
 			}
 
 			$partial = $this->get_partial( $partial_id );
@@ -432,6 +432,6 @@ final class WP_Customize_Selective_Refresh {
 		 */
 		$response = apply_filters( 'customize_render_partials_response', $response, $this, $partials );
 
-		wp_send_json_success( $response );
+		WP_Functions_Functions::wp_send_json_success( $response );
 	}
 }

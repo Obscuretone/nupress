@@ -10,7 +10,7 @@ class WP_Admin_Bar_Functions {
 	public static function _wp_admin_bar_init() {
 		global $wp_admin_bar;
 
-		if ( ! is_admin_bar_showing() ) {
+		if ( ! WP_Admin_Bar_Functions::is_admin_bar_showing() ) {
 			return false;
 		}
 
@@ -48,7 +48,7 @@ class WP_Admin_Bar_Functions {
 			return;
 		}
 
-		if ( ! is_admin_bar_showing() || ! is_object( $wp_admin_bar ) ) {
+		if ( ! WP_Admin_Bar_Functions::is_admin_bar_showing() || ! is_object( $wp_admin_bar ) ) {
 			return;
 		}
 
@@ -87,7 +87,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see _wp_admin_bar_icon() */
 	public static function _wp_admin_bar_icon( $icon_name ) {
-		$icon = wp_get_icon( $icon_name );
+		$icon = WP_Icons_Functions::wp_get_icon( $icon_name );
 
 		if ( '' === $icon ) {
 			return '';
@@ -98,12 +98,12 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_wp_menu() */
 	public static function wp_admin_bar_wp_menu( $wp_admin_bar ) {
-		if ( current_user_can( 'read' ) ) {
-			$about_url      = self_admin_url( 'about.php' );
-			$contribute_url = self_admin_url( 'contribute.php' );
-		} elseif ( is_multisite() ) {
-			$about_url      = get_dashboard_url( get_current_user_id(), 'about.php' );
-			$contribute_url = get_dashboard_url( get_current_user_id(), 'contribute.php' );
+		if ( WP_Capabilities_Functions::current_user_can( 'read' ) ) {
+			$about_url      = WP_Link_Template_Functions::self_admin_url( 'about.php' );
+			$contribute_url = WP_Link_Template_Functions::self_admin_url( 'contribute.php' );
+		} elseif ( WP_Load_Functions::is_multisite() ) {
+			$about_url      = WP_Link_Template_Functions::get_dashboard_url( WP_User_Functions::get_current_user_id(), 'about.php' );
+			$contribute_url = WP_Link_Template_Functions::get_dashboard_url( WP_User_Functions::get_current_user_id(), 'contribute.php' );
 		} else {
 			$about_url      = false;
 			$contribute_url = false;
@@ -115,7 +115,7 @@ class WP_Admin_Bar_Functions {
 			 * Dashicons back-compat: the icon is part of the title, so that a plugin that replaces
 			 * the title with its own logo does not also get the WordPress logo.
 			 */
-			'title' => _wp_admin_bar_icon( 'core-admin/wordpress' ) . '<span class="screen-reader-text">' .
+			'title' => WP_Admin_Bar_Functions::_wp_admin_bar_icon( 'core-admin/wordpress' ) . '<span class="screen-reader-text">' .
 					/* translators: Hidden accessibility text. */
 					__( 'About WordPress' ) .
 				'</span>',
@@ -211,7 +211,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_sidebar_toggle() */
 	public static function wp_admin_bar_sidebar_toggle( $wp_admin_bar ) {
-		if ( is_admin() ) {
+		if ( WP_Load_Functions::is_admin() ) {
 			$wp_admin_bar->add_node(
 				array(
 					'id'    => 'menu-toggle',
@@ -228,15 +228,15 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_my_account_item() */
 	public static function wp_admin_bar_my_account_item( $wp_admin_bar ) {
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 		if ( ! $user_id ) {
 			return;
 		}
 
-		if ( current_user_can( 'read' ) ) {
-			$profile_url = get_edit_profile_url( $user_id );
-		} elseif ( is_multisite() ) {
-			$profile_url = get_dashboard_url( $user_id, 'profile.php' );
+		if ( WP_Capabilities_Functions::current_user_can( 'read' ) ) {
+			$profile_url = WP_Link_Template_Functions::get_edit_profile_url( $user_id );
+		} elseif ( WP_Load_Functions::is_multisite() ) {
+			$profile_url = WP_Link_Template_Functions::get_dashboard_url( $user_id, 'profile.php' );
 		} else {
 			$profile_url = false;
 		}
@@ -253,11 +253,11 @@ class WP_Admin_Bar_Functions {
 				'id'     => 'my-account',
 				'parent' => 'top-secondary',
 				'icon'   => empty( $avatar ) ? 'core-admin/people' : false,
-				'title'  => '<span class="display-name user-display-name">' . esc_html( $display_name ) . '</span>' . $avatar,
+				'title'  => '<span class="display-name user-display-name">' . WP_Formatting_Functions::esc_html( $display_name ) . '</span>' . $avatar,
 				'href'   => $profile_url,
 				'meta'   => array(
 					'class'      => empty( $avatar ) ? '' : 'with-avatar',
-					'menu_title' => wp_strip_all_tags( $display_name ),
+					'menu_title' => WP_Formatting_Functions::wp_strip_all_tags( $display_name ),
 					'tabindex'   => ( false !== $profile_url ) ? '' : 0,
 				),
 			)
@@ -266,17 +266,17 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_my_account_menu() */
 	public static function wp_admin_bar_my_account_menu( $wp_admin_bar ) {
-		$user_id      = get_current_user_id();
+		$user_id      = WP_User_Functions::get_current_user_id();
 		$current_user = wp_get_current_user();
 
 		if ( ! $user_id ) {
 			return;
 		}
 
-		if ( current_user_can( 'read' ) ) {
-			$profile_url = get_edit_profile_url( $user_id );
-		} elseif ( is_multisite() ) {
-			$profile_url = get_dashboard_url( $user_id, 'profile.php' );
+		if ( WP_Capabilities_Functions::current_user_can( 'read' ) ) {
+			$profile_url = WP_Link_Template_Functions::get_edit_profile_url( $user_id );
+		} elseif ( WP_Load_Functions::is_multisite() ) {
+			$profile_url = WP_Link_Template_Functions::get_dashboard_url( $user_id, 'profile.php' );
 		} else {
 			$profile_url = false;
 		}
@@ -294,13 +294,13 @@ class WP_Admin_Bar_Functions {
 		}
 
 		/* translators: %s: Current user's display name. */
-		$howdy = sprintf( __( 'Howdy, %s' ), "<span class='user-display-name'>" . esc_html( $display_name ) . '</span>' );
+		$howdy = sprintf( __( 'Howdy, %s' ), "<span class='user-display-name'>" . WP_Formatting_Functions::esc_html( $display_name ) . '</span>' );
 
 		$user_info  = get_avatar( $user_id, 64 );
 		$user_info .= "<span class='display-name howdy'>" . $howdy . '</span>';
 
 		$username_hidden = ( $display_name === $current_user->user_login ) ? ' hidden' : '';
-		$user_info      .= "<span class='username'{$username_hidden}>" . esc_html( $current_user->user_login ) . '</span>';
+		$user_info      .= "<span class='username'{$username_hidden}>" . WP_Formatting_Functions::esc_html( $current_user->user_login ) . '</span>';
 
 		if ( false !== $profile_url ) {
 			$user_info .= "<span class='display-name edit-profile'>" . __( 'Edit Profile' ) . '</span>';
@@ -320,7 +320,7 @@ class WP_Admin_Bar_Functions {
 				'parent' => 'user-actions',
 				'id'     => 'logout',
 				'title'  => __( 'Log Out' ),
-				'href'   => wp_logout_url(),
+				'href'   => WP_General_Template_Functions::wp_logout_url(),
 			)
 		);
 	}
@@ -333,40 +333,40 @@ class WP_Admin_Bar_Functions {
 		}
 
 		// Show only when the user is a member of this site, or they're a super admin.
-		if ( ! is_user_member_of_blog() && ! current_user_can( 'manage_network' ) ) {
+		if ( ! WP_User_Functions::is_user_member_of_blog() && ! WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
 			return;
 		}
 
-		$blogname = get_bloginfo( 'name' );
+		$blogname = WP_General_Template_Functions::get_bloginfo( 'name' );
 
 		if ( ! $blogname ) {
-			$blogname = preg_replace( '#^(https?://)?(www\.)?#', '', get_home_url() );
+			$blogname = preg_replace( '#^(https?://)?(www\.)?#', '', WP_Link_Template_Functions::get_home_url() );
 		}
 
-		if ( is_network_admin() ) {
+		if ( WP_Load_Functions::is_network_admin() ) {
 			/* translators: %s: Site title. */
-			$blogname = sprintf( __( 'Network Admin: %s' ), esc_html( get_network()->site_name ) );
-		} elseif ( is_user_admin() ) {
+			$blogname = sprintf( __( 'Network Admin: %s' ), WP_Formatting_Functions::esc_html( WP_MS_Network_Functions::get_network()->site_name ) );
+		} elseif ( WP_Load_Functions::is_user_admin() ) {
 			/* translators: %s: Site title. */
-			$blogname = sprintf( __( 'User Dashboard: %s' ), esc_html( get_network()->site_name ) );
+			$blogname = sprintf( __( 'User Dashboard: %s' ), WP_Formatting_Functions::esc_html( WP_MS_Network_Functions::get_network()->site_name ) );
 		}
 
-		$title = wp_html_excerpt( $blogname, 40, '&hellip;' );
+		$title = WP_Formatting_Functions::wp_html_excerpt( $blogname, 40, '&hellip;' );
 		$meta  = array(
 			'menu_title' => $title,
 		);
 
-		if ( ! is_network_admin() && ! is_user_admin() ) {
+		if ( ! WP_Load_Functions::is_network_admin() && ! WP_Load_Functions::is_user_admin() ) {
 			/** This filter is documented in wp-includes/admin-bar.php */
 			$show_site_icons = apply_filters( 'wp_admin_bar_show_site_icons', true );
 
-			if ( true === $show_site_icons && has_site_icon() ) {
-				$site_icon_url    = get_site_icon_url( 32 );
-				$site_icon_url_2x = get_site_icon_url( 64 );
-				$srcset           = ( $site_icon_url_2x && $site_icon_url !== $site_icon_url_2x ) ? sprintf( ' srcset="%s 2x"', esc_url( $site_icon_url_2x ) ) : '';
+			if ( true === $show_site_icons && WP_General_Template_Functions::has_site_icon() ) {
+				$site_icon_url    = WP_General_Template_Functions::get_site_icon_url( 32 );
+				$site_icon_url_2x = WP_General_Template_Functions::get_site_icon_url( 64 );
+				$srcset           = ( $site_icon_url_2x && $site_icon_url !== $site_icon_url_2x ) ? sprintf( ' srcset="%s 2x"', WP_Formatting_Functions::esc_url( $site_icon_url_2x ) ) : '';
 				$site_icon        = sprintf(
 					'<img class="site-icon" src="%s"%s alt="" width="20" height="20" />',
-					esc_url( $site_icon_url ),
+					WP_Formatting_Functions::esc_url( $site_icon_url ),
 					$srcset
 				);
 
@@ -375,63 +375,63 @@ class WP_Admin_Bar_Functions {
 			}
 		}
 
-		$links_to_home = is_admin() || ! current_user_can( 'read' );
+		$links_to_home = WP_Load_Functions::is_admin() || ! WP_Capabilities_Functions::current_user_can( 'read' );
 
 		$wp_admin_bar->add_node(
 			array(
 				'id'    => 'site-name',
 				'icon'  => $links_to_home ? 'core-admin/home' : 'core-admin/dashboard',
 				'title' => $title,
-				'href'  => $links_to_home ? home_url( '/' ) : admin_url(),
+				'href'  => $links_to_home ? WP_Link_Template_Functions::home_url( '/' ) : WP_Link_Template_Functions::admin_url(),
 				'meta'  => $meta,
 			)
 		);
 
 		// Create submenu items.
 
-		if ( is_admin() ) {
+		if ( WP_Load_Functions::is_admin() ) {
 			// Add an option to visit the site.
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'site-name',
 					'id'     => 'view-site',
 					'title'  => __( 'Visit Site' ),
-					'href'   => home_url( '/' ),
+					'href'   => WP_Link_Template_Functions::home_url( '/' ),
 				)
 			);
 
-			if ( is_blog_admin() && is_multisite() && current_user_can( 'manage_sites' ) ) {
+			if ( WP_Load_Functions::is_blog_admin() && WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'site-name',
 						'id'     => 'edit-site',
 						'title'  => __( 'Manage Site' ),
-						'href'   => network_admin_url( 'site-info.php?id=' . get_current_blog_id() ),
+						'href'   => WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . WP_Load_Functions::get_current_blog_id() ),
 					)
 				);
 			}
-		} elseif ( current_user_can( 'read' ) ) {
+		} elseif ( WP_Capabilities_Functions::current_user_can( 'read' ) ) {
 			// We're on the front end, link to the Dashboard.
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'site-name',
 					'id'     => 'dashboard',
 					'title'  => __( 'Dashboard' ),
-					'href'   => admin_url(),
+					'href'   => WP_Link_Template_Functions::admin_url(),
 				)
 			);
 
 			// Add the appearance submenu items.
-			wp_admin_bar_appearance_menu( $wp_admin_bar );
+			WP_Admin_Bar_Functions::wp_admin_bar_appearance_menu( $wp_admin_bar );
 
 			// Add a Plugins link.
-			if ( current_user_can( 'activate_plugins' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'site-name',
 						'id'     => 'plugins',
 						'title'  => __( 'Plugins' ),
-						'href'   => admin_url( 'plugins.php' ),
+						'href'   => WP_Link_Template_Functions::admin_url( 'plugins.php' ),
 					)
 				);
 			}
@@ -443,12 +443,12 @@ class WP_Admin_Bar_Functions {
 		global $_wp_current_template_id;
 
 		// Don't show if a block theme is not activated.
-		if ( ! wp_is_block_theme() ) {
+		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
 			return;
 		}
 
 		// Don't show for users who can't edit theme options or when in the admin.
-		if ( ! current_user_can( 'edit_theme_options' ) || is_admin() ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || WP_Load_Functions::is_admin() ) {
 			return;
 		}
 
@@ -457,13 +457,13 @@ class WP_Admin_Bar_Functions {
 				'id'    => 'site-editor',
 				'icon'  => 'core-admin/brush',
 				'title' => __( 'Edit Site' ),
-				'href'  => add_query_arg(
+				'href'  => WP_Functions_Functions::add_query_arg(
 					array(
 						'postType' => 'wp_template',
 						'postId'   => $_wp_current_template_id,
 						'canvas'   => 'edit',
 					),
-					admin_url( 'site-editor.php' )
+					WP_Link_Template_Functions::admin_url( 'site-editor.php' )
 				),
 			)
 		);
@@ -474,30 +474,30 @@ class WP_Admin_Bar_Functions {
 		global $wp_customize;
 
 		// Don't show if a block theme is activated and no plugins use the customizer.
-		if ( wp_is_block_theme() && ! has_action( 'customize_register' ) ) {
+		if ( WP_Theme_Functions::wp_is_block_theme() && ! WP_Plugin_Functions::has_action( 'customize_register' ) ) {
 			return;
 		}
 
 		// Don't show for users who can't access the customizer or when in the admin.
-		if ( ! current_user_can( 'customize' ) || is_admin() ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) || WP_Load_Functions::is_admin() ) {
 			return;
 		}
 
 		// Don't show if the user cannot edit a given customize_changeset post currently being previewed.
-		if ( is_customize_preview() && $wp_customize->changeset_post_id()
-			&& ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->edit_post, $wp_customize->changeset_post_id() )
+		if ( WP_Theme_Functions::is_customize_preview() && $wp_customize->changeset_post_id()
+			&& ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $wp_customize->changeset_post_id() )
 		) {
 			return;
 		}
 
-		$current_url = ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-		if ( is_customize_preview() && $wp_customize->changeset_uuid() ) {
-			$current_url = remove_query_arg( 'customize_changeset_uuid', $current_url );
+		$current_url = ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+		if ( WP_Theme_Functions::is_customize_preview() && $wp_customize->changeset_uuid() ) {
+			$current_url = WP_Functions_Functions::remove_query_arg( 'customize_changeset_uuid', $current_url );
 		}
 
-		$customize_url = add_query_arg( 'url', urlencode( $current_url ), wp_customize_url() );
-		if ( is_customize_preview() ) {
-			$customize_url = add_query_arg( array( 'changeset_uuid' => $wp_customize->changeset_uuid() ), $customize_url );
+		$customize_url = WP_Functions_Functions::add_query_arg( 'url', urlencode( $current_url ), WP_Theme_Functions::wp_customize_url() );
+		if ( WP_Theme_Functions::is_customize_preview() ) {
+			$customize_url = WP_Functions_Functions::add_query_arg( array( 'changeset_uuid' => $wp_customize->changeset_uuid() ), $customize_url );
 		}
 
 		$wp_admin_bar->add_node(
@@ -511,25 +511,25 @@ class WP_Admin_Bar_Functions {
 				),
 			)
 		);
-		add_action( 'wp_before_admin_bar_render', 'wp_customize_support_script' );
+		WP_Plugin_Functions::add_action( 'wp_before_admin_bar_render', 'wp_customize_support_script' );
 	}
 
 	/** @see wp_admin_bar_my_sites_menu() */
 	public static function wp_admin_bar_my_sites_menu( $wp_admin_bar ) {
 		// Don't show for logged out users or single site mode.
-		if ( ! is_user_logged_in() || ! is_multisite() ) {
+		if ( ! is_user_logged_in() || ! WP_Load_Functions::is_multisite() ) {
 			return;
 		}
 
 		// Show only when the user has at least one site, or they're a super admin.
-		if ( count( $wp_admin_bar->user->blogs ) < 1 && ! current_user_can( 'manage_network' ) ) {
+		if ( count( $wp_admin_bar->user->blogs ) < 1 && ! WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
 			return;
 		}
 
 		if ( $wp_admin_bar->user->active_blog ) {
-			$my_sites_url = get_admin_url( $wp_admin_bar->user->active_blog->blog_id, 'my-sites.php' );
+			$my_sites_url = WP_Link_Template_Functions::get_admin_url( $wp_admin_bar->user->active_blog->blog_id, 'my-sites.php' );
 		} else {
-			$my_sites_url = admin_url( 'my-sites.php' );
+			$my_sites_url = WP_Link_Template_Functions::admin_url( 'my-sites.php' );
 		}
 
 		$wp_admin_bar->add_node(
@@ -541,7 +541,7 @@ class WP_Admin_Bar_Functions {
 			)
 		);
 
-		if ( current_user_can( 'manage_network' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
 			$wp_admin_bar->add_group(
 				array(
 					'parent' => 'my-sites',
@@ -554,7 +554,7 @@ class WP_Admin_Bar_Functions {
 					'parent' => 'my-sites-super-admin',
 					'id'     => 'network-admin',
 					'title'  => __( 'Network Admin' ),
-					'href'   => network_admin_url(),
+					'href'   => WP_Link_Template_Functions::network_admin_url(),
 				)
 			);
 
@@ -563,61 +563,61 @@ class WP_Admin_Bar_Functions {
 					'parent' => 'network-admin',
 					'id'     => 'network-admin-d',
 					'title'  => __( 'Dashboard' ),
-					'href'   => network_admin_url(),
+					'href'   => WP_Link_Template_Functions::network_admin_url(),
 				)
 			);
 
-			if ( current_user_can( 'manage_sites' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'network-admin',
 						'id'     => 'network-admin-s',
 						'title'  => __( 'Sites' ),
-						'href'   => network_admin_url( 'sites.php' ),
+						'href'   => WP_Link_Template_Functions::network_admin_url( 'sites.php' ),
 					)
 				);
 			}
 
-			if ( current_user_can( 'manage_network_users' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'network-admin',
 						'id'     => 'network-admin-u',
 						'title'  => __( 'Users' ),
-						'href'   => network_admin_url( 'users.php' ),
+						'href'   => WP_Link_Template_Functions::network_admin_url( 'users.php' ),
 					)
 				);
 			}
 
-			if ( current_user_can( 'manage_network_themes' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'network-admin',
 						'id'     => 'network-admin-t',
 						'title'  => __( 'Themes' ),
-						'href'   => network_admin_url( 'themes.php' ),
+						'href'   => WP_Link_Template_Functions::network_admin_url( 'themes.php' ),
 					)
 				);
 			}
 
-			if ( current_user_can( 'manage_network_plugins' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'network-admin',
 						'id'     => 'network-admin-p',
 						'title'  => __( 'Plugins' ),
-						'href'   => network_admin_url( 'plugins.php' ),
+						'href'   => WP_Link_Template_Functions::network_admin_url( 'plugins.php' ),
 					)
 				);
 			}
 
-			if ( current_user_can( 'manage_network_options' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'network-admin',
 						'id'     => 'network-admin-o',
 						'title'  => __( 'Settings' ),
-						'href'   => network_admin_url( 'settings.php' ),
+						'href'   => WP_Link_Template_Functions::network_admin_url( 'settings.php' ),
 					)
 				);
 			}
@@ -629,7 +629,7 @@ class WP_Admin_Bar_Functions {
 				'parent' => 'my-sites',
 				'id'     => 'my-sites-list',
 				'meta'   => array(
-					'class' => current_user_can( 'manage_network' ) ? 'ab-sub-secondary' : '',
+					'class' => WP_Capabilities_Functions::current_user_can( 'manage_network' ) ? 'ab-sub-secondary' : '',
 				),
 			)
 		);
@@ -646,17 +646,17 @@ class WP_Admin_Bar_Functions {
 		 */
 		$show_site_icons = apply_filters( 'wp_admin_bar_show_site_icons', true );
 
-		$default_blavatar = '<div class="blavatar">' . wp_get_icon( 'core-admin/wordpress', array( 'size' => 16 ) ) . '</div>';
+		$default_blavatar = '<div class="blavatar">' . WP_Icons_Functions::wp_get_icon( 'core-admin/wordpress', array( 'size' => 16 ) ) . '</div>';
 
 		foreach ( (array) $wp_admin_bar->user->blogs as $blog ) {
-			switch_to_blog( $blog->userblog_id );
+			WP_MS_Blogs_Functions::switch_to_blog( $blog->userblog_id );
 
-			if ( true === $show_site_icons && has_site_icon() ) {
+			if ( true === $show_site_icons && WP_General_Template_Functions::has_site_icon() ) {
 				$blavatar = sprintf(
 					'<img class="blavatar" src="%s" srcset="%s 2x" alt="" width="16" height="16"%s />',
-					esc_url( get_site_icon_url( 16 ) ),
-					esc_url( get_site_icon_url( 32 ) ),
-					( wp_lazy_loading_enabled( 'img', 'site_icon_in_toolbar' ) ? ' loading="lazy"' : '' )
+					WP_Formatting_Functions::esc_url( WP_General_Template_Functions::get_site_icon_url( 16 ) ),
+					WP_Formatting_Functions::esc_url( WP_General_Template_Functions::get_site_icon_url( 32 ) ),
+					( WP_Media_Functions::wp_lazy_loading_enabled( 'img', 'site_icon_in_toolbar' ) ? ' loading="lazy"' : '' )
 				);
 			} else {
 				$blavatar = $default_blavatar;
@@ -665,18 +665,18 @@ class WP_Admin_Bar_Functions {
 			$blogname = $blog->blogname;
 
 			if ( ! $blogname ) {
-				$blogname = preg_replace( '#^(https?://)?(www\.)?#', '', get_home_url() );
+				$blogname = preg_replace( '#^(https?://)?(www\.)?#', '', WP_Link_Template_Functions::get_home_url() );
 			}
 
 			$menu_id = 'blog-' . $blog->userblog_id;
 
-			if ( current_user_can( 'read' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'read' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => 'my-sites-list',
 						'id'     => $menu_id,
 						'title'  => $blavatar . $blogname,
-						'href'   => admin_url(),
+						'href'   => WP_Link_Template_Functions::admin_url(),
 					)
 				);
 
@@ -685,7 +685,7 @@ class WP_Admin_Bar_Functions {
 						'parent' => $menu_id,
 						'id'     => $menu_id . '-d',
 						'title'  => __( 'Dashboard' ),
-						'href'   => admin_url(),
+						'href'   => WP_Link_Template_Functions::admin_url(),
 					)
 				);
 			} else {
@@ -694,29 +694,29 @@ class WP_Admin_Bar_Functions {
 						'parent' => 'my-sites-list',
 						'id'     => $menu_id,
 						'title'  => $blavatar . $blogname,
-						'href'   => home_url(),
+						'href'   => WP_Link_Template_Functions::home_url(),
 					)
 				);
 			}
 
-			if ( current_user_can( get_post_type_object( 'post' )->cap->create_posts ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => $menu_id,
 						'id'     => $menu_id . '-n',
-						'title'  => get_post_type_object( 'post' )->labels->new_item,
-						'href'   => admin_url( 'post-new.php' ),
+						'title'  => WP_Post_Functions::get_post_type_object( 'post' )->labels->new_item,
+						'href'   => WP_Link_Template_Functions::admin_url( 'post-new.php' ),
 					)
 				);
 			}
 
-			if ( current_user_can( 'edit_posts' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'parent' => $menu_id,
 						'id'     => $menu_id . '-c',
 						'title'  => __( 'Manage Comments' ),
-						'href'   => admin_url( 'edit-comments.php' ),
+						'href'   => WP_Link_Template_Functions::admin_url( 'edit-comments.php' ),
 					)
 				);
 			}
@@ -726,24 +726,24 @@ class WP_Admin_Bar_Functions {
 					'parent' => $menu_id,
 					'id'     => $menu_id . '-v',
 					'title'  => __( 'Visit Site' ),
-					'href'   => home_url( '/' ),
+					'href'   => WP_Link_Template_Functions::home_url( '/' ),
 				)
 			);
 
-			restore_current_blog();
+			WP_MS_Blogs_Functions::restore_current_blog();
 		}
 	}
 
 	/** @see wp_admin_bar_shortlink_menu() */
 	public static function wp_admin_bar_shortlink_menu( $wp_admin_bar ) {
-		$short = wp_get_shortlink( 0, 'query' );
+		$short = WP_Link_Template_Functions::wp_get_shortlink( 0, 'query' );
 		$id    = 'get-shortlink';
 
 		if ( empty( $short ) ) {
 			return;
 		}
 
-		$html = '<input class="shortlink-input" type="text" readonly="readonly" value="' . esc_attr( $short ) . '" aria-label="' . __( 'Shortlink' ) . '" />';
+		$html = '<input class="shortlink-input" type="text" readonly="readonly" value="' . WP_Formatting_Functions::esc_attr( $short ) . '" aria-label="' . __( 'Shortlink' ) . '" />';
 
 		$wp_admin_bar->add_node(
 			array(
@@ -759,35 +759,35 @@ class WP_Admin_Bar_Functions {
 	public static function wp_admin_bar_edit_menu( $wp_admin_bar ) {
 		global $tag, $wp_the_query, $user_id, $post_id;
 
-		if ( is_admin() ) {
-			$current_screen   = get_current_screen();
-			$post             = get_post();
+		if ( WP_Load_Functions::is_admin() ) {
+			$current_screen   = WP_Admin_Screen_Functions::get_current_screen();
+			$post             = WP_Post_Functions::get_post();
 			$post_type_object = null;
 
 			if ( 'post' === $current_screen->base ) {
-				$post_type_object = get_post_type_object( $post->post_type );
+				$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
 			} elseif ( 'edit' === $current_screen->base ) {
-				$post_type_object = get_post_type_object( $current_screen->post_type );
+				$post_type_object = WP_Post_Functions::get_post_type_object( $current_screen->post_type );
 			} elseif ( 'edit-comments' === $current_screen->base && $post_id ) {
-				$post = get_post( $post_id );
+				$post = WP_Post_Functions::get_post( $post_id );
 				if ( $post ) {
-					$post_type_object = get_post_type_object( $post->post_type );
+					$post_type_object = WP_Post_Functions::get_post_type_object( $post->post_type );
 				}
 			}
 
 			if ( ( 'post' === $current_screen->base || 'edit-comments' === $current_screen->base )
 				&& 'add' !== $current_screen->action
 				&& ( $post_type_object )
-				&& current_user_can( 'read_post', $post->ID )
+				&& WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID )
 				&& ( $post_type_object->public )
 				&& ( $post_type_object->show_in_admin_bar ) ) {
 				if ( 'draft' === $post->post_status ) {
-					$preview_link = get_preview_post_link( $post );
+					$preview_link = WP_Link_Template_Functions::get_preview_post_link( $post );
 					$wp_admin_bar->add_node(
 						array(
 							'id'    => 'preview',
 							'title' => $post_type_object->labels->view_item,
-							'href'  => esc_url( $preview_link ),
+							'href'  => WP_Formatting_Functions::esc_url( $preview_link ),
 							'meta'  => array( 'target' => 'wp-preview-' . $post->ID ),
 						)
 					);
@@ -796,7 +796,7 @@ class WP_Admin_Bar_Functions {
 						array(
 							'id'    => 'view',
 							'title' => $post_type_object->labels->view_item,
-							'href'  => get_permalink( $post->ID ),
+							'href'  => WP_Link_Template_Functions::get_permalink( $post->ID ),
 						)
 					);
 				}
@@ -804,29 +804,29 @@ class WP_Admin_Bar_Functions {
 				&& ( $post_type_object )
 				&& ( $post_type_object->public )
 				&& ( $post_type_object->show_in_admin_bar )
-				&& ( get_post_type_archive_link( $post_type_object->name ) )
-				&& ! ( 'post' === $post_type_object->name && 'posts' === get_option( 'show_on_front' ) ) ) {
+				&& ( WP_Link_Template_Functions::get_post_type_archive_link( $post_type_object->name ) )
+				&& ! ( 'post' === $post_type_object->name && 'posts' === WP_Option_Functions::get_option( 'show_on_front' ) ) ) {
 				$wp_admin_bar->add_node(
 					array(
 						'id'    => 'archive',
 						'title' => $post_type_object->labels->view_items,
-						'href'  => get_post_type_archive_link( $current_screen->post_type ),
+						'href'  => WP_Link_Template_Functions::get_post_type_archive_link( $current_screen->post_type ),
 					)
 				);
-			} elseif ( 'term' === $current_screen->base && isset( $tag ) && is_object( $tag ) && ! is_wp_error( $tag ) ) {
-				$tax = get_taxonomy( $tag->taxonomy );
-				if ( is_term_publicly_viewable( $tag ) ) {
+			} elseif ( 'term' === $current_screen->base && isset( $tag ) && is_object( $tag ) && ! WP_Load_Functions::is_wp_error( $tag ) ) {
+				$tax = WP_Taxonomy_Functions::get_taxonomy( $tag->taxonomy );
+				if ( WP_Taxonomy_Functions::is_term_publicly_viewable( $tag ) ) {
 					$wp_admin_bar->add_node(
 						array(
 							'id'    => 'view',
 							'title' => $tax->labels->view_item,
-							'href'  => get_term_link( $tag ),
+							'href'  => WP_Taxonomy_Functions::get_term_link( $tag ),
 						)
 					);
 				}
 			} elseif ( 'user-edit' === $current_screen->base && isset( $user_id ) ) {
 				$user_object = get_userdata( $user_id );
-				$view_link   = get_author_posts_url( $user_object->ID );
+				$view_link   = WP_Author_Template_Functions::get_author_posts_url( $user_object->ID );
 				if ( $user_object->exists() && $view_link ) {
 					$wp_admin_bar->add_node(
 						array(
@@ -845,11 +845,11 @@ class WP_Admin_Bar_Functions {
 			}
 
 			if ( ! empty( $current_object->post_type ) ) {
-				$post_type_object = get_post_type_object( $current_object->post_type );
-				$edit_post_link   = get_edit_post_link( $current_object->ID );
+				$post_type_object = WP_Post_Functions::get_post_type_object( $current_object->post_type );
+				$edit_post_link   = WP_Link_Template_Functions::get_edit_post_link( $current_object->ID );
 				if ( $post_type_object
 					&& $edit_post_link
-					&& current_user_can( 'edit_post', $current_object->ID )
+					&& WP_Capabilities_Functions::current_user_can( 'edit_post', $current_object->ID )
 					&& $post_type_object->show_in_admin_bar ) {
 					$wp_admin_bar->add_node(
 						array(
@@ -861,9 +861,9 @@ class WP_Admin_Bar_Functions {
 					);
 				}
 			} elseif ( ! empty( $current_object->taxonomy ) ) {
-				$tax            = get_taxonomy( $current_object->taxonomy );
-				$edit_term_link = get_edit_term_link( $current_object->term_id, $current_object->taxonomy );
-				if ( $tax && $edit_term_link && current_user_can( 'edit_term', $current_object->term_id ) ) {
+				$tax            = WP_Taxonomy_Functions::get_taxonomy( $current_object->taxonomy );
+				$edit_term_link = WP_Link_Template_Functions::get_edit_term_link( $current_object->term_id, $current_object->taxonomy );
+				if ( $tax && $edit_term_link && WP_Capabilities_Functions::current_user_can( 'edit_term', $current_object->term_id ) ) {
 					$wp_admin_bar->add_node(
 						array(
 							'id'    => 'edit',
@@ -873,8 +873,8 @@ class WP_Admin_Bar_Functions {
 						)
 					);
 				}
-			} elseif ( $current_object instanceof WP_User && current_user_can( 'edit_user', $current_object->ID ) ) {
-				$edit_user_link = get_edit_user_link( $current_object->ID );
+			} elseif ( $current_object instanceof WP_User && WP_Capabilities_Functions::current_user_can( 'edit_user', $current_object->ID ) ) {
+				$edit_user_link = WP_Link_Template_Functions::get_edit_user_link( $current_object->ID );
 				if ( $edit_user_link ) {
 					$wp_admin_bar->add_node(
 						array(
@@ -891,7 +891,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_command_palette_menu() */
 	public static function wp_admin_bar_command_palette_menu( WP_Admin_Bar $wp_admin_bar ): void {
-		if ( ! is_admin() || ! wp_script_is( 'wp-core-commands', 'enqueued' ) ) {
+		if ( ! WP_Load_Functions::is_admin() || ! WP_Functions_Wp_Scripts_Functions::wp_script_is( 'wp-core-commands', 'enqueued' ) ) {
 			return;
 		}
 
@@ -929,8 +929,8 @@ class WP_Admin_Bar_Functions {
 		$script   = sprintf(
 			'( %s )( %s, %s );',
 			$function,
-			wp_json_encode( $apple_pattern, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-			wp_json_encode( $shortcut_labels['appleOS'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+			WP_Functions_Functions::wp_json_encode( $apple_pattern, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+			WP_Functions_Functions::wp_json_encode( $shortcut_labels['appleOS'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 		);
 		$script  .= "\n//# sourceURL=" . rawurlencode( 'wp_admin_bar_command_palette_menu' );
 		$wp_admin_bar->add_node(
@@ -942,7 +942,7 @@ class WP_Admin_Bar_Functions {
 				'meta'  => array(
 					'class'   => 'hide-if-no-js',
 					'onclick' => 'wp.data.dispatch( "core/commands" ).open(); return false;',
-					'html'    => wp_get_inline_script_tag( $script ),
+					'html'    => WP_Script_Loader_Functions::wp_get_inline_script_tag( $script ),
 				),
 			)
 		);
@@ -952,21 +952,21 @@ class WP_Admin_Bar_Functions {
 	public static function wp_admin_bar_new_content_menu( $wp_admin_bar ) {
 		$actions = array();
 
-		$cpts = (array) get_post_types( array( 'show_in_admin_bar' => true ), 'objects' );
+		$cpts = (array) WP_Post_Functions::get_post_types( array( 'show_in_admin_bar' => true ), 'objects' );
 
-		if ( isset( $cpts['post'] ) && current_user_can( $cpts['post']->cap->create_posts ) ) {
+		if ( isset( $cpts['post'] ) && WP_Capabilities_Functions::current_user_can( $cpts['post']->cap->create_posts ) ) {
 			$actions['post-new.php'] = array( $cpts['post']->labels->name_admin_bar, 'new-post' );
 		}
 
-		if ( isset( $cpts['attachment'] ) && current_user_can( 'upload_files' ) ) {
+		if ( isset( $cpts['attachment'] ) && WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 			$actions['media-new.php'] = array( $cpts['attachment']->labels->name_admin_bar, 'new-media' );
 		}
 
-		if ( current_user_can( 'manage_links' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
 			$actions['link-add.php'] = array( _x( 'Link', 'add new from admin bar' ), 'new-link' );
 		}
 
-		if ( isset( $cpts['page'] ) && current_user_can( $cpts['page']->cap->create_posts ) ) {
+		if ( isset( $cpts['page'] ) && WP_Capabilities_Functions::current_user_can( $cpts['page']->cap->create_posts ) ) {
 			$actions['post-new.php?post_type=page'] = array( $cpts['page']->labels->name_admin_bar, 'new-page' );
 		}
 
@@ -974,7 +974,7 @@ class WP_Admin_Bar_Functions {
 
 		// Add any additional custom post types.
 		foreach ( $cpts as $cpt ) {
-			if ( ! current_user_can( $cpt->cap->create_posts ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( $cpt->cap->create_posts ) ) {
 				continue;
 			}
 
@@ -986,7 +986,7 @@ class WP_Admin_Bar_Functions {
 			$actions['post-new.php?post_type=content'][1] = 'add-new-content';
 		}
 
-		if ( current_user_can( 'create_users' ) || ( is_multisite() && current_user_can( 'promote_users' ) ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'create_users' ) || ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) ) {
 			$actions['user-new.php'] = array( _x( 'User', 'add new from admin bar' ), 'new-user' );
 		}
 
@@ -1001,7 +1001,7 @@ class WP_Admin_Bar_Functions {
 				'id'    => 'new-content',
 				'icon'  => 'core-admin/plus',
 				'title' => $title,
-				'href'  => admin_url( array_key_first( $actions ) ),
+				'href'  => WP_Link_Template_Functions::admin_url( array_key_first( $actions ) ),
 				'meta'  => array(
 					'menu_title' => _x( 'New', 'admin bar menu group label' ),
 				),
@@ -1016,18 +1016,18 @@ class WP_Admin_Bar_Functions {
 					'parent' => 'new-content',
 					'id'     => $id,
 					'title'  => $title,
-					'href'   => admin_url( $link ),
+					'href'   => WP_Link_Template_Functions::admin_url( $link ),
 				)
 			);
 		}
 
-		if ( is_multisite() && current_user_can( 'create_sites' ) ) {
+		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'create_sites' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'new-content',
 					'id'     => 'add-new-site',
 					'title'  => _x( 'Site', 'add new from admin bar' ),
-					'href'   => network_admin_url( 'site-new.php' ),
+					'href'   => WP_Link_Template_Functions::network_admin_url( 'site-new.php' ),
 				)
 			);
 		}
@@ -1035,19 +1035,19 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_comments_menu() */
 	public static function wp_admin_bar_comments_menu( $wp_admin_bar ) {
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return;
 		}
 
-		$awaiting_mod  = wp_count_comments();
+		$awaiting_mod  = WP_Comment_Functions::wp_count_comments();
 		$awaiting_mod  = $awaiting_mod->moderated;
 		$awaiting_text = sprintf(
 			/* translators: Hidden accessibility text. %s: Number of comments. */
 			_n( '%s Comment in moderation', '%s Comments in moderation', $awaiting_mod ),
-			number_format_i18n( $awaiting_mod )
+			WP_Functions_Functions::number_format_i18n( $awaiting_mod )
 		);
 
-		$title  = '<span class="ab-label awaiting-mod pending-count count-' . $awaiting_mod . '" aria-hidden="true">' . number_format_i18n( $awaiting_mod ) . '</span>';
+		$title  = '<span class="ab-label awaiting-mod pending-count count-' . $awaiting_mod . '" aria-hidden="true">' . WP_Functions_Functions::number_format_i18n( $awaiting_mod ) . '</span>';
 		$title .= '<span class="screen-reader-text comments-in-moderation-text">' . $awaiting_text . '</span>';
 
 		$wp_admin_bar->add_node(
@@ -1055,7 +1055,7 @@ class WP_Admin_Bar_Functions {
 				'id'    => 'comments',
 				'icon'  => 'core-admin/comment',
 				'title' => $title,
-				'href'  => admin_url( 'edit-comments.php' ),
+				'href'  => WP_Link_Template_Functions::admin_url( 'edit-comments.php' ),
 			)
 		);
 	}
@@ -1069,50 +1069,50 @@ class WP_Admin_Bar_Functions {
 			)
 		);
 
-		if ( current_user_can( 'switch_themes' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
 					'id'     => 'themes',
 					'title'  => __( 'Themes' ),
-					'href'   => admin_url( 'themes.php' ),
+					'href'   => WP_Link_Template_Functions::admin_url( 'themes.php' ),
 				)
 			);
 		}
 
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return;
 		}
 
-		if ( current_theme_supports( 'widgets' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
 					'id'     => 'widgets',
 					'title'  => __( 'Widgets' ),
-					'href'   => admin_url( 'widgets.php' ),
+					'href'   => WP_Link_Template_Functions::admin_url( 'widgets.php' ),
 				)
 			);
 		}
 
-		if ( current_theme_supports( 'menus' ) || current_theme_supports( 'widgets' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'menus' ) || WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
 					'id'     => 'menus',
 					'title'  => __( 'Menus' ),
-					'href'   => admin_url( 'nav-menus.php' ),
+					'href'   => WP_Link_Template_Functions::admin_url( 'nav-menus.php' ),
 				)
 			);
 		}
 
-		if ( current_theme_supports( 'custom-background' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-background' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
 					'id'     => 'background',
 					'title'  => _x( 'Background', 'custom background' ),
-					'href'   => admin_url( 'themes.php?page=custom-background' ),
+					'href'   => WP_Link_Template_Functions::admin_url( 'themes.php?page=custom-background' ),
 					'meta'   => array(
 						'class' => 'hide-if-customize',
 					),
@@ -1120,13 +1120,13 @@ class WP_Admin_Bar_Functions {
 			);
 		}
 
-		if ( current_theme_supports( 'custom-header' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-header' ) ) {
 			$wp_admin_bar->add_node(
 				array(
 					'parent' => 'appearance',
 					'id'     => 'header',
 					'title'  => _x( 'Header', 'custom image header' ),
-					'href'   => admin_url( 'themes.php?page=custom-header' ),
+					'href'   => WP_Link_Template_Functions::admin_url( 'themes.php?page=custom-header' ),
 					'meta'   => array(
 						'class' => 'hide-if-customize',
 					),
@@ -1138,7 +1138,7 @@ class WP_Admin_Bar_Functions {
 	/** @see wp_admin_bar_updates_menu() */
 	public static function wp_admin_bar_updates_menu( $wp_admin_bar ) {
 
-		$update_data = wp_get_update_data();
+		$update_data = WP_Update_Functions::wp_get_update_data();
 
 		if ( ! $update_data['counts']['total'] ) {
 			return;
@@ -1147,10 +1147,10 @@ class WP_Admin_Bar_Functions {
 		$updates_text = sprintf(
 			/* translators: Hidden accessibility text. %s: Total number of updates available. */
 			_n( '%s update available', '%s updates available', $update_data['counts']['total'] ),
-			number_format_i18n( $update_data['counts']['total'] )
+			WP_Functions_Functions::number_format_i18n( $update_data['counts']['total'] )
 		);
 
-		$title  = '<span class="ab-label" aria-hidden="true">' . number_format_i18n( $update_data['counts']['total'] ) . '</span>';
+		$title  = '<span class="ab-label" aria-hidden="true">' . WP_Functions_Functions::number_format_i18n( $update_data['counts']['total'] ) . '</span>';
 		$title .= '<span class="screen-reader-text updates-available-text">' . $updates_text . '</span>';
 
 		$wp_admin_bar->add_node(
@@ -1158,19 +1158,19 @@ class WP_Admin_Bar_Functions {
 				'id'    => 'updates',
 				'icon'  => 'core-admin/update',
 				'title' => $title,
-				'href'  => network_admin_url( 'update-core.php' ),
+				'href'  => WP_Link_Template_Functions::network_admin_url( 'update-core.php' ),
 			)
 		);
 	}
 
 	/** @see wp_admin_bar_search_menu() */
 	public static function wp_admin_bar_search_menu( $wp_admin_bar ) {
-		if ( is_admin() ) {
+		if ( WP_Load_Functions::is_admin() ) {
 			return;
 		}
 
-		$form  = '<form action="' . esc_url( home_url( '/' ) ) . '" method="get" id="adminbarsearch">';
-		$form .= _wp_admin_bar_icon( 'core-admin/search' );
+		$form  = '<form action="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url( '/' ) ) . '" method="get" id="adminbarsearch">';
+		$form .= WP_Admin_Bar_Functions::_wp_admin_bar_icon( 'core-admin/search' );
 		$form .= '<input class="adminbar-input" name="s" id="adminbar-search" type="text" value="" maxlength="150" />';
 		$form .= '<label for="adminbar-search" class="screen-reader-text">' .
 				/* translators: Hidden accessibility text. */
@@ -1194,13 +1194,13 @@ class WP_Admin_Bar_Functions {
 
 	/** @see wp_admin_bar_recovery_mode_menu() */
 	public static function wp_admin_bar_recovery_mode_menu( $wp_admin_bar ) {
-		if ( ! wp_is_recovery_mode() ) {
+		if ( ! WP_Load_Functions::wp_is_recovery_mode() ) {
 			return;
 		}
 
-		$url = wp_login_url();
-		$url = add_query_arg( 'action', WP_Recovery_Mode::EXIT_ACTION, $url );
-		$url = wp_nonce_url( $url, WP_Recovery_Mode::EXIT_ACTION );
+		$url = WP_General_Template_Functions::wp_login_url();
+		$url = WP_Functions_Functions::add_query_arg( 'action', WP_Recovery_Mode::EXIT_ACTION, $url );
+		$url = WP_Functions_Functions::wp_nonce_url( $url, WP_Recovery_Mode::EXIT_ACTION );
 
 		$wp_admin_bar->add_node(
 			array(
@@ -1237,19 +1237,19 @@ class WP_Admin_Bar_Functions {
 	/** @see wp_enqueue_admin_bar_header_styles() */
 	public static function wp_enqueue_admin_bar_header_styles() {
 		// Back-compat for plugins that disable functionality by unhooking this action.
-		$action = is_admin() ? 'admin_head' : 'wp_head';
-		if ( ! has_action( $action, 'wp_admin_bar_header' ) ) {
+		$action = WP_Load_Functions::is_admin() ? 'admin_head' : 'wp_head';
+		if ( ! WP_Plugin_Functions::has_action( $action, 'wp_admin_bar_header' ) ) {
 			return;
 		}
-		remove_action( $action, 'wp_admin_bar_header' );
+		WP_Plugin_Functions::remove_action( $action, 'wp_admin_bar_header' );
 
-		wp_add_inline_style( 'admin-bar', '@media print { #wpadminbar { display:none; } }' );
+		WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'admin-bar', '@media print { #wpadminbar { display:none; } }' );
 	}
 
 	/** @see wp_enqueue_admin_bar_bump_styles() */
 	public static function wp_enqueue_admin_bar_bump_styles() {
-		if ( current_theme_supports( 'admin-bar' ) ) {
-			$admin_bar_args  = get_theme_support( 'admin-bar' );
+		if ( WP_Theme_Functions::current_theme_supports( 'admin-bar' ) ) {
+			$admin_bar_args  = WP_Theme_Functions::get_theme_support( 'admin-bar' );
 			$header_callback = $admin_bar_args[0]['callback'];
 		}
 
@@ -1262,16 +1262,16 @@ class WP_Admin_Bar_Functions {
 		}
 
 		// Back-compat for plugins that disable functionality by unhooking this action.
-		if ( ! has_action( 'wp_head', $header_callback ) ) {
+		if ( ! WP_Plugin_Functions::has_action( 'wp_head', $header_callback ) ) {
 			return;
 		}
-		remove_action( 'wp_head', $header_callback );
+		WP_Plugin_Functions::remove_action( 'wp_head', $header_callback );
 
 		$css = '
 		@media screen { html { margin-top: 32px !important; } }
 		@media screen and ( max-width: 782px ) { html { margin-top: 46px !important; } }
 	';
-		wp_add_inline_style( 'admin-bar', $css );
+		WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'admin-bar', $css );
 	}
 
 	/** @see show_admin_bar() */
@@ -1285,16 +1285,16 @@ class WP_Admin_Bar_Functions {
 		global $show_admin_bar, $pagenow;
 
 		// For all these types of requests, we never want an admin bar.
-		if ( defined( 'XMLRPC_REQUEST' ) || defined( 'DOING_AJAX' ) || defined( 'IFRAME_REQUEST' ) || wp_is_json_request() ) {
+		if ( defined( 'XMLRPC_REQUEST' ) || defined( 'DOING_AJAX' ) || defined( 'IFRAME_REQUEST' ) || WP_Load_Functions::wp_is_json_request() ) {
 			return false;
 		}
 
-		if ( is_embed() ) {
+		if ( WP_Query_Functions::is_embed() ) {
 			return false;
 		}
 
 		// Integrated into the admin.
-		if ( is_admin() ) {
+		if ( WP_Load_Functions::is_admin() ) {
 			return true;
 		}
 
@@ -1302,7 +1302,7 @@ class WP_Admin_Bar_Functions {
 			if ( ! is_user_logged_in() || 'wp-login.php' === $pagenow ) {
 				$show_admin_bar = false;
 			} else {
-				$show_admin_bar = _get_admin_bar_pref();
+				$show_admin_bar = WP_Admin_Bar_Functions::_get_admin_bar_pref();
 			}
 		}
 
@@ -1323,7 +1323,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see _get_admin_bar_pref() */
 	public static function _get_admin_bar_pref( $context = 'front', $user = 0 ) {
-		$pref = get_user_option( "show_admin_bar_{$context}", $user );
+		$pref = WP_User_Functions::get_user_option( "show_admin_bar_{$context}", $user );
 		if ( false === $pref ) {
 			return true;
 		}

@@ -92,26 +92,26 @@ class WP_HTTP_IXR_Client extends IXR_Client {
 			echo '<pre class="ixr_request">' . htmlspecialchars( $xml ) . "\n</pre>\n\n";
 		}
 
-		$response = wp_safe_remote_post( $url, $args );
+		$response = WP_HTTP_Functions::wp_safe_remote_post( $url, $args );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			$errno       = $response->get_error_code();
 			$errorstr    = $response->get_error_message();
 			$this->error = new IXR_Error( -32300, "transport error: $errno $errorstr" );
 			return false;
 		}
 
-		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			$this->error = new IXR_Error( -32301, 'transport error - HTTP status code was not 200 (' . wp_remote_retrieve_response_code( $response ) . ')' );
+		if ( 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
+			$this->error = new IXR_Error( -32301, 'transport error - HTTP status code was not 200 (' . WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) . ')' );
 			return false;
 		}
 
 		if ( $this->debug ) {
-			echo '<pre class="ixr_response">' . htmlspecialchars( wp_remote_retrieve_body( $response ) ) . "\n</pre>\n\n";
+			echo '<pre class="ixr_response">' . htmlspecialchars( WP_HTTP_Functions::wp_remote_retrieve_body( $response ) ) . "\n</pre>\n\n";
 		}
 
 		// Now parse what we've got back.
-		$this->message = new IXR_Message( wp_remote_retrieve_body( $response ) );
+		$this->message = new IXR_Message( WP_HTTP_Functions::wp_remote_retrieve_body( $response ) );
 		if ( ! $this->message->parse() ) {
 			// XML error.
 			$this->error = new IXR_Error( -32700, 'parse error. not well formed' );

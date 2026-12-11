@@ -28,4 +28,4 @@ function render_block_core_term_count( $attributes, $content, $block ) {
 function register_block_core_term_count() {
 	return WP_Blocks_Term_Count_Functions::register_block_core_term_count();
 }
-add_action( 'init', 'register_block_core_term_count' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_term_count' );

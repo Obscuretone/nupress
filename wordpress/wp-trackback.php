@@ -10,7 +10,7 @@
 
 if ( empty( $wp ) ) {
 	require_once __DIR__ . '/wp-load.php';
-	wp( array( 'tb' => '1' ) );
+	WP_Functions_Functions::wp( array( 'tb' => '1' ) );
 }
 
 // Always run as an unauthenticated user.
@@ -39,13 +39,13 @@ if ( ! isset( $_GET['tb_id'] ) || ! $_GET['tb_id'] ) {
 	$post_id = (int) array_last( $post_id );
 }
 
-$trackback_url = isset( $_POST['url'] ) ? sanitize_url( $_POST['url'] ) : '';
-$charset       = isset( $_POST['charset'] ) ? sanitize_text_field( $_POST['charset'] ) : '';
+$trackback_url = isset( $_POST['url'] ) ? WP_Formatting_Functions::sanitize_url( $_POST['url'] ) : '';
+$charset       = isset( $_POST['charset'] ) ? WP_Formatting_Functions::sanitize_text_field( $_POST['charset'] ) : '';
 
 // These three are stripslashed here so they can be properly escaped after mb_convert_encoding().
-$title     = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
-$excerpt   = isset( $_POST['excerpt'] ) ? sanitize_textarea_field( wp_unslash( $_POST['excerpt'] ) ) : '';
-$blog_name = isset( $_POST['blog_name'] ) ? sanitize_text_field( wp_unslash( $_POST['blog_name'] ) ) : '';
+$title     = isset( $_POST['title'] ) ? WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['title'] ) ) : '';
+$excerpt   = isset( $_POST['excerpt'] ) ? WP_Formatting_Functions::sanitize_textarea_field( WP_Formatting_Functions::wp_unslash( $_POST['excerpt'] ) ) : '';
+$blog_name = isset( $_POST['blog_name'] ) ? WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['blog_name'] ) ) : '';
 
 if ( $charset ) {
 	$charset = str_replace( array( ',', ' ' ), '', strtoupper( trim( $charset ) ) );
@@ -67,15 +67,15 @@ if ( str_contains( $charset, 'UTF-7' ) ) {
 
 // For international trackbacks.
 if ( function_exists( 'mb_convert_encoding' ) ) {
-	$title     = mb_convert_encoding( $title, get_option( 'blog_charset' ), $charset );
-	$excerpt   = mb_convert_encoding( $excerpt, get_option( 'blog_charset' ), $charset );
-	$blog_name = mb_convert_encoding( $blog_name, get_option( 'blog_charset' ), $charset );
+	$title     = mb_convert_encoding( $title, WP_Option_Functions::get_option( 'blog_charset' ), $charset );
+	$excerpt   = mb_convert_encoding( $excerpt, WP_Option_Functions::get_option( 'blog_charset' ), $charset );
+	$blog_name = mb_convert_encoding( $blog_name, WP_Option_Functions::get_option( 'blog_charset' ), $charset );
 }
 
 // Escape values to use in the trackback.
-$title     = wp_slash( $title );
-$excerpt   = wp_slash( $excerpt );
-$blog_name = wp_slash( $blog_name );
+$title     = WP_Formatting_Functions::wp_slash( $title );
+$excerpt   = WP_Formatting_Functions::wp_slash( $excerpt );
+$blog_name = WP_Formatting_Functions::wp_slash( $blog_name );
 
 /**
  * @global wpdb      $wpdb  WordPress database abstraction object.
@@ -83,17 +83,17 @@ $blog_name = wp_slash( $blog_name );
  */
 global $wpdb, $posts;
 
-if ( is_single() || is_page() ) {
+if ( WP_Query_Functions::is_single() || WP_Query_Functions::is_page() ) {
 	$post_id = $posts[0]->ID;
 }
 
 if ( ! isset( $post_id ) || ! (int) $post_id ) {
-	trackback_response( 1, __( 'I really need an ID for this to work.' ) );
+	WP_Page_Wp_Trackback_Functions::trackback_response( 1, __( 'I really need an ID for this to work.' ) );
 }
 
 if ( empty( $title ) && empty( $trackback_url ) && empty( $blog_name ) ) {
 	// If it doesn't look like a trackback at all.
-	wp_redirect( get_permalink( $post_id ) );
+	wp_redirect( WP_Link_Template_Functions::get_permalink( $post_id ) );
 	exit;
 }
 
@@ -112,14 +112,14 @@ if ( ! empty( $trackback_url ) && ! empty( $title ) ) {
 	 */
 	do_action( 'pre_trackback_post', $post_id, $trackback_url, $charset, $title, $excerpt, $blog_name );
 
-	header( 'Content-Type: text/xml; charset=' . get_option( 'blog_charset' ) );
+	header( 'Content-Type: text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
 
-	if ( ! pings_open( $post_id ) ) {
-		trackback_response( 1, __( 'Sorry, trackbacks are closed for this item.' ) );
+	if ( ! WP_Comment_Template_Functions::pings_open( $post_id ) ) {
+		WP_Page_Wp_Trackback_Functions::trackback_response( 1, __( 'Sorry, trackbacks are closed for this item.' ) );
 	}
 
-	$title   = wp_html_excerpt( $title, 250, '&#8230;' );
-	$excerpt = wp_html_excerpt( $excerpt, 252, '&#8230;' );
+	$title   = WP_Formatting_Functions::wp_html_excerpt( $title, 250, '&#8230;' );
+	$excerpt = WP_Formatting_Functions::wp_html_excerpt( $excerpt, 252, '&#8230;' );
 
 	$comment_post_id      = (int) $post_id;
 	$comment_author       = $blog_name;
@@ -137,7 +137,7 @@ if ( ! empty( $trackback_url ) && ! empty( $title ) ) {
 	);
 
 	if ( $dupe ) {
-		trackback_response( 1, __( 'There is already a ping from that URL for this post.' ) );
+		WP_Page_Wp_Trackback_Functions::trackback_response( 1, __( 'There is already a ping from that URL for this post.' ) );
 	}
 
 	$commentdata = array(
@@ -152,10 +152,10 @@ if ( ! empty( $trackback_url ) && ! empty( $title ) ) {
 		'comment_type'
 	);
 
-	$result = wp_new_comment( $commentdata );
+	$result = WP_Comment_Functions::wp_new_comment( $commentdata );
 
-	if ( is_wp_error( $result ) ) {
-		trackback_response( 1, $result->get_error_message() );
+	if ( WP_Load_Functions::is_wp_error( $result ) ) {
+		WP_Page_Wp_Trackback_Functions::trackback_response( 1, $result->get_error_message() );
 	}
 
 	$trackback_id = $wpdb->insert_id;
@@ -169,5 +169,5 @@ if ( ! empty( $trackback_url ) && ! empty( $title ) ) {
 	 */
 	do_action( 'trackback_post', $trackback_id );
 
-	trackback_response( 0 );
+	WP_Page_Wp_Trackback_Functions::trackback_response( 0 );
 }

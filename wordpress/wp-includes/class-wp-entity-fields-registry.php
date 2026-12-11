@@ -159,7 +159,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( $duplicated ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of field ids. */
@@ -173,7 +173,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( $registered_ids ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of field ids. 4: update() */
@@ -274,7 +274,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( $unregistered_ids ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of field ids. 4: register() */
@@ -576,8 +576,8 @@ class WP_Entity_Fields_Registry {
 			return;
 		}
 
-		if ( ! did_action( 'init' ) || doing_action( 'init' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::did_action( 'init' ) || WP_Plugin_Functions::doing_action( 'init' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: init, 2: wp_entity_fields_api_init */
@@ -638,7 +638,7 @@ class WP_Entity_Fields_Registry {
 			return true;
 		}
 
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			$method,
 			sprintf(
 				/* translators: %s: wp_entity_fields_api_init */
@@ -670,15 +670,15 @@ class WP_Entity_Fields_Registry {
 			if ( ! isset( $field['type'] ) ) {
 				continue;
 			}
-			$valid = rest_validate_value_from_schema( $field['type'], $type_schema, 'type' );
-			if ( is_wp_error( $valid ) ) {
+			$valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $field['type'], $type_schema, 'type' );
+			if ( WP_Load_Functions::is_wp_error( $valid ) ) {
 				$unknown[] = sprintf( '%s (%s)', $field['id'], $valid->get_error_message() );
 			}
 		}
 		if ( ! $unknown ) {
 			return;
 		}
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			$method,
 			sprintf(
 				/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of field ids, each with the error of its type. */
@@ -711,7 +711,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( ! is_string( $origin ) || '' === $origin ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				__( 'The origin must be a non-empty string.' ),
 				'7.2.0'
@@ -724,7 +724,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( ! is_array( $fields ) || empty( $fields ) || ! array_is_list( $fields ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				__( 'The fields must be a list of non-empty field definitions.' ),
 				'7.2.0'
@@ -733,7 +733,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( null !== $script_module && ( ! is_string( $script_module ) || '' === $script_module ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				__( 'The script module must be the id of a script module.' ),
 				'7.2.0'
@@ -758,7 +758,7 @@ class WP_Entity_Fields_Registry {
 	protected function validate_entity( $method, $kind, $name ) {
 		foreach ( array( $kind, $name ) as $argument ) {
 			if ( ! is_string( $argument ) || '' === $argument ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					$method,
 					__( 'The entity kind and the entity name must be non-empty strings.' ),
 					'7.2.0'
@@ -795,7 +795,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( $invalid ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				sprintf(
 					/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of positions, e.g. #2, #4. 4: id */
@@ -837,7 +837,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( $invalid ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				sprintf(
 					/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of positions, e.g. #2, #4. */
@@ -909,7 +909,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( null !== $error ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				/* translators: 1: The name of a field collection. 2: The error. */
 				sprintf( __( 'The field collection "%1$s" is skipped. %2$s' ), $slug, $error ),
@@ -987,7 +987,7 @@ class WP_Entity_Fields_Registry {
 
 		$collection = basename( $directory );
 		if ( $invalid ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				sprintf(
 					/* translators: 1: The name of a field collection. 2: Comma-separated list of folder names. 3: field.php 4: id */
@@ -1002,7 +1002,7 @@ class WP_Entity_Fields_Registry {
 		}
 
 		if ( $duplicated ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				sprintf(
 					/* translators: 1: The name of a field collection. 2: Comma-separated list of folder names. */

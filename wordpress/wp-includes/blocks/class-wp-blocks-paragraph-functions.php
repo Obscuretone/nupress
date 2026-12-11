@@ -23,6 +23,6 @@ class WP_Blocks_Paragraph_Functions {
 
 	/** @see register_block_core_paragraph() */
 	public static function register_block_core_paragraph() {
-		register_block_type_from_metadata( __DIR__ . '/paragraph' );
+		WP_Blocks_Functions::register_block_type_from_metadata( __DIR__ . '/paragraph' );
 	}
 }

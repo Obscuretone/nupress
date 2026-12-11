@@ -27,7 +27,7 @@ function render_block_core_post_comments_form( $attributes, $content, $block ) {
 function register_block_core_post_comments_form() {
 	return WP_Blocks_Post_Comments_Form_Functions::register_block_core_post_comments_form();
 }
-add_action( 'init', 'register_block_core_post_comments_form' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_comments_form' );
 
 /**
  * Use the button block classes for the form-submit button.

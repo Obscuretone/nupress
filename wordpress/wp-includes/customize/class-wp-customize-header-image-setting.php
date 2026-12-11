@@ -52,7 +52,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 		// If _custom_header_background_just_in_time() fails to initialize $custom_image_header when not is_admin().
 		if ( empty( $custom_image_header ) ) {
 			class_exists( 'Custom_Image_Header' );
-			$args                   = get_theme_support( 'custom-header' );
+			$args                   = WP_Theme_Functions::get_theme_support( 'custom-header' );
 			$admin_head_callback    = $args[0]['admin-head-callback'] ?? null;
 			$admin_preview_callback = $args[0]['admin-preview-callback'] ?? null;
 			$custom_image_header    = new Custom_Image_Header( $admin_head_callback, $admin_preview_callback );
@@ -107,13 +107,13 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 		 */
 		if ( is_array( $value ) && isset( $value['choice'] ) ) {
 			$choice = $this->sanitize_choice( $value['choice'] );
-			if ( is_null( $choice ) || is_wp_error( $choice ) ) {
+			if ( is_null( $choice ) || WP_Load_Functions::is_wp_error( $choice ) ) {
 				return $choice;
 			}
 			$value = array( 'choice' => $choice );
 		} else {
 			$value = $this->sanitize_choice( $value );
-			if ( is_null( $value ) || is_wp_error( $value ) ) {
+			if ( is_null( $value ) || WP_Load_Functions::is_wp_error( $value ) ) {
 				return $value;
 			}
 		}
@@ -141,7 +141,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 		}
 
 		if ( is_string( $value ) ) {
-			return sanitize_text_field( $value );
+			return WP_Formatting_Functions::sanitize_text_field( $value );
 		}
 
 		if ( ! is_array( $value ) ) {
@@ -158,7 +158,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 			if ( ! is_scalar( $value['attachment_id'] ) ) {
 				return null;
 			}
-			$attachment_id = absint( $value['attachment_id'] );
+			$attachment_id = WP_Load_Functions::absint( $value['attachment_id'] );
 
 			/*
 			 * A supplied attachment must be an existing image, since its ID is written to postmeta and its
@@ -166,7 +166,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 			 * get_post_mime_type() falls back to the global post when passed an empty value.
 			 */
 			if ( $attachment_id > 0 ) {
-				$mime_type = get_post_mime_type( $attachment_id );
+				$mime_type = WP_Post_Functions::get_post_mime_type( $attachment_id );
 				if ( ! is_string( $mime_type ) || ! str_starts_with( $mime_type, 'image/' ) ) {
 					return null;
 				}
@@ -179,7 +179,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 			if ( ! is_string( $value['url'] ) ) {
 				return null;
 			}
-			$sanitized['url'] = sanitize_url( $value['url'] );
+			$sanitized['url'] = WP_Formatting_Functions::sanitize_url( $value['url'] );
 			if ( '' === $sanitized['url'] ) {
 				return new WP_Error( 'invalid_url', __( 'Invalid URL.' ) );
 			}
@@ -189,7 +189,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 			if ( ! is_string( $value['thumbnail_url'] ) ) {
 				return null;
 			}
-			$sanitized['thumbnail_url'] = sanitize_url( $value['thumbnail_url'] );
+			$sanitized['thumbnail_url'] = WP_Formatting_Functions::sanitize_url( $value['thumbnail_url'] );
 			if ( '' === $sanitized['thumbnail_url'] ) {
 				return new WP_Error( 'invalid_url', __( 'Invalid URL.' ) );
 			}
@@ -199,35 +199,35 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 			if ( ! is_scalar( $value['timestamp'] ) ) {
 				return null;
 			}
-			$sanitized['timestamp'] = absint( $value['timestamp'] );
+			$sanitized['timestamp'] = WP_Load_Functions::absint( $value['timestamp'] );
 		}
 
 		if ( isset( $value['width'] ) ) {
 			if ( ! is_scalar( $value['width'] ) ) {
 				return null;
 			}
-			$sanitized['width'] = absint( $value['width'] );
+			$sanitized['width'] = WP_Load_Functions::absint( $value['width'] );
 		}
 
 		if ( isset( $value['height'] ) ) {
 			if ( ! is_scalar( $value['height'] ) ) {
 				return null;
 			}
-			$sanitized['height'] = absint( $value['height'] );
+			$sanitized['height'] = WP_Load_Functions::absint( $value['height'] );
 		}
 
 		if ( isset( $value['alt_text'] ) ) {
 			if ( ! is_string( $value['alt_text'] ) ) {
 				return null;
 			}
-			$sanitized['alt_text'] = sanitize_text_field( $value['alt_text'] );
+			$sanitized['alt_text'] = WP_Formatting_Functions::sanitize_text_field( $value['alt_text'] );
 		}
 
 		if ( isset( $value['attachment_parent'] ) ) {
 			if ( ! is_scalar( $value['attachment_parent'] ) ) {
 				return null;
 			}
-			$sanitized['attachment_parent'] = absint( $value['attachment_parent'] );
+			$sanitized['attachment_parent'] = WP_Load_Functions::absint( $value['attachment_parent'] );
 		}
 
 		return $sanitized;

@@ -49,7 +49,7 @@ class WP_Block_Editor_Functions {
 
 	/** @see get_block_categories() */
 	public static function get_block_categories( $post_or_block_editor_context ) {
-		$block_categories     = get_default_block_categories();
+		$block_categories     = WP_Block_Editor_Functions::get_default_block_categories();
 		$block_editor_context = $post_or_block_editor_context instanceof WP_Post ?
 			new WP_Block_Editor_Context(
 				array(
@@ -79,7 +79,7 @@ class WP_Block_Editor_Functions {
 			 * @param array[] $block_categories Array of categories for block types.
 			 * @param WP_Post $post             Post being loaded.
 			 */
-			$block_categories = apply_filters_deprecated( 'block_categories', array( $block_categories, $post ), '5.8.0', 'block_categories_all' );
+			$block_categories = WP_Plugin_Functions::apply_filters_deprecated( 'block_categories', array( $block_categories, $post ), '5.8.0', 'block_categories_all' );
 		}
 
 		return $block_categories;
@@ -113,7 +113,7 @@ class WP_Block_Editor_Functions {
 			 *                                           Default true (all registered block types supported)
 			 * @param WP_Post       $post                The post resource data.
 			 */
-			$allowed_block_types = apply_filters_deprecated( 'allowed_block_types', array( $allowed_block_types, $post ), '5.8.0', 'allowed_block_types_all' );
+			$allowed_block_types = WP_Plugin_Functions::apply_filters_deprecated( 'allowed_block_types', array( $allowed_block_types, $post ), '5.8.0', 'allowed_block_types_all' );
 		}
 
 		return $allowed_block_types;
@@ -125,8 +125,8 @@ class WP_Block_Editor_Functions {
 
 		// wp_max_upload_size() can be expensive, so only call it when relevant for the current user.
 		$max_upload_size = 0;
-		if ( current_user_can( 'upload_files' ) ) {
-			$max_upload_size = wp_max_upload_size();
+		if ( WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
+			$max_upload_size = WP_Media_Functions::wp_max_upload_size();
 			if ( ! $max_upload_size ) {
 				$max_upload_size = 0;
 			}
@@ -151,11 +151,11 @@ class WP_Block_Editor_Functions {
 			);
 		}
 
-		$default_size       = get_option( 'image_default_size', 'large' );
+		$default_size       = WP_Option_Functions::get_option( 'image_default_size', 'large' );
 		$image_default_size = isset( $image_size_names[ $default_size ] ) ? $default_size : 'large';
 
 		$image_dimensions = array();
-		$all_sizes        = wp_get_registered_image_subsizes();
+		$all_sizes        = WP_Media_Functions::wp_get_registered_image_subsizes();
 		foreach ( $available_image_sizes as $size ) {
 			$key = $size['slug'];
 			if ( isset( $all_sizes[ $key ] ) ) {
@@ -177,28 +177,28 @@ class WP_Block_Editor_Functions {
 		);
 
 		$editor_settings = array(
-			'alignWide'                        => get_theme_support( 'align-wide' ),
+			'alignWide'                        => WP_Theme_Functions::get_theme_support( 'align-wide' ),
 			'allowedBlockTypes'                => true,
-			'allowedMimeTypes'                 => get_allowed_mime_types(),
+			'allowedMimeTypes'                 => WP_Functions_Functions::get_allowed_mime_types(),
 			/*
 			 * Attaching media to a post moves its attachment page URL, and the old URL then returns a 404.
 			 * Only attach on save when attachment pages are disabled, since they then redirect to the file.
 			 */
-			'autoAttachMediaEnabled'           => ! get_option( 'wp_attachment_pages_enabled' ),
+			'autoAttachMediaEnabled'           => ! WP_Option_Functions::get_option( 'wp_attachment_pages_enabled' ),
 			'defaultEditorStyles'              => $default_editor_styles,
-			'blockCategories'                  => get_default_block_categories(),
-			'isRTL'                            => is_rtl(),
+			'blockCategories'                  => WP_Block_Editor_Functions::get_default_block_categories(),
+			'isRTL'                            => WP_L10n_Functions::is_rtl(),
 			'imageDefaultSize'                 => $image_default_size,
 			'imageDimensions'                  => $image_dimensions,
 			'imageEditing'                     => true,
 			'imageSizes'                       => $available_image_sizes,
 			'maxUploadFileSize'                => $max_upload_size,
-			'__experimentalDashboardLink'      => admin_url( '/' ),
+			'__experimentalDashboardLink'      => WP_Link_Template_Functions::admin_url( '/' ),
 			// The following flag is required to enable the new Gallery block format on the mobile apps in 5.9.
 			'__unstableGalleryWithImageBlocks' => true,
 		);
 
-		$theme_settings = get_classic_theme_supports_block_editor_settings();
+		$theme_settings = WP_Block_Editor_Functions::get_classic_theme_supports_block_editor_settings();
 		foreach ( $theme_settings as $key => $value ) {
 			$editor_settings[ $key ] = $value;
 		}
@@ -271,24 +271,24 @@ class WP_Block_Editor_Functions {
 		 * these reset styles.
 		 */
 		$wp_styles->done =
-			wp_theme_has_theme_json() ? array( 'wp-reset-editor-styles' ) : array();
+			WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ? array( 'wp-reset-editor-styles' ) : array();
 
-		wp_enqueue_script( 'wp-polyfill' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-polyfill' );
 		// Enqueue the `editorStyle` handles for all core block, and dependencies.
-		wp_enqueue_style( 'wp-edit-blocks' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-edit-blocks' );
 
-		if ( current_theme_supports( 'wp-block-styles' ) ) {
-			wp_enqueue_style( 'wp-block-library-theme' );
+		if ( WP_Theme_Functions::current_theme_supports( 'wp-block-styles' ) ) {
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-block-library-theme' );
 		}
 
 		/*
 		 * We don't want to load EDITOR scripts in the iframe, only enqueue
 		 * front-end assets for the content.
 		 */
-		add_filter( 'should_load_block_editor_scripts_and_styles', '__return_false' );
+		WP_Plugin_Functions::add_filter( 'should_load_block_editor_scripts_and_styles', '__return_false' );
 		/** This action is documented in wp-includes/script-loader.php */
 		do_action( 'enqueue_block_assets' );
-		remove_filter( 'should_load_block_editor_scripts_and_styles', '__return_false' );
+		WP_Plugin_Functions::remove_filter( 'should_load_block_editor_scripts_and_styles', '__return_false' );
 
 		$block_registry = WP_Block_Type_Registry::get_instance();
 
@@ -299,7 +299,7 @@ class WP_Block_Editor_Functions {
 		foreach ( $block_registry->get_all_registered() as $block_type ) {
 			if ( isset( $block_type->editor_style_handles ) && is_array( $block_type->editor_style_handles ) ) {
 				foreach ( $block_type->editor_style_handles as $style_handle ) {
-					wp_enqueue_style( $style_handle );
+					WP_Functions_Wp_Styles_Functions::wp_enqueue_style( $style_handle );
 				}
 			}
 		}
@@ -308,24 +308,24 @@ class WP_Block_Editor_Functions {
 		 * Remove the deprecated `print_emoji_styles` handler.
 		 * It avoids breaking style generation with a deprecation message.
 		 */
-		$has_emoji_styles = has_action( 'wp_print_styles', 'print_emoji_styles' );
+		$has_emoji_styles = WP_Plugin_Functions::has_action( 'wp_print_styles', 'print_emoji_styles' );
 		if ( $has_emoji_styles ) {
-			remove_action( 'wp_print_styles', 'print_emoji_styles' );
+			WP_Plugin_Functions::remove_action( 'wp_print_styles', 'print_emoji_styles' );
 		}
 
 		ob_start();
-		wp_print_styles();
-		wp_print_font_faces();
-		wp_print_font_faces_from_style_variations();
+		WP_Functions_Wp_Styles_Functions::wp_print_styles();
+		WP_Fonts_Functions::wp_print_font_faces();
+		WP_Fonts_Functions::wp_print_font_faces_from_style_variations();
 		$styles = ob_get_clean();
 
 		if ( $has_emoji_styles ) {
-			add_action( 'wp_print_styles', 'print_emoji_styles' );
+			WP_Plugin_Functions::add_action( 'wp_print_styles', 'print_emoji_styles' );
 		}
 
 		ob_start();
-		wp_print_head_scripts();
-		wp_print_footer_scripts();
+		WP_Script_Loader_Functions::wp_print_head_scripts();
+		WP_Script_Loader_Functions::wp_print_footer_scripts();
 		$scripts = ob_get_clean();
 
 		// Restore the original instances.
@@ -345,7 +345,7 @@ class WP_Block_Editor_Functions {
 				return $block;
 			}
 			if ( ! empty( $block['innerBlocks'] ) ) {
-				$found_block = wp_get_first_block( $block['innerBlocks'], $block_name );
+				$found_block = WP_Block_Editor_Functions::wp_get_first_block( $block['innerBlocks'], $block_name );
 
 				if ( ! empty( $found_block ) ) {
 					return $found_block;
@@ -360,18 +360,18 @@ class WP_Block_Editor_Functions {
 	public static function wp_get_post_content_block_attributes() {
 		global $post_ID;
 
-		$is_block_theme = wp_is_block_theme();
+		$is_block_theme = WP_Theme_Functions::wp_is_block_theme();
 
 		if ( ! $is_block_theme || ! $post_ID ) {
 			return null;
 		}
 
-		$template_slug = get_page_template_slug( $post_ID );
+		$template_slug = WP_Post_Template_Functions::get_page_template_slug( $post_ID );
 
 		if ( ! $template_slug ) {
 			$post_slug      = 'singular';
 			$page_slug      = 'singular';
-			$template_types = get_block_templates();
+			$template_types = WP_Block_Template_Utils_Functions::get_block_templates();
 
 			foreach ( $template_types as $template_type ) {
 				if ( 'page' === $template_type->slug ) {
@@ -382,7 +382,7 @@ class WP_Block_Editor_Functions {
 				}
 			}
 
-			$what_post_type = get_post_type( $post_ID );
+			$what_post_type = WP_Post_Functions::get_post_type( $post_ID );
 			switch ( $what_post_type ) {
 				case 'page':
 					$template_slug = $page_slug;
@@ -393,11 +393,11 @@ class WP_Block_Editor_Functions {
 			}
 		}
 
-		$current_template = get_block_templates( array( 'slug__in' => array( $template_slug ) ) );
+		$current_template = WP_Block_Template_Utils_Functions::get_block_templates( array( 'slug__in' => array( $template_slug ) ) );
 
 		if ( ! empty( $current_template ) ) {
-			$template_blocks    = parse_blocks( $current_template[0]->content );
-			$post_content_block = wp_get_first_block( $template_blocks, 'core/post-content' );
+			$template_blocks    = WP_Blocks_Functions::parse_blocks( $current_template[0]->content );
+			$post_content_block = WP_Block_Editor_Functions::wp_get_first_block( $template_blocks, 'core/post-content' );
 
 			if ( isset( $post_content_block['attrs'] ) ) {
 				return $post_content_block['attrs'];
@@ -410,17 +410,17 @@ class WP_Block_Editor_Functions {
 	/** @see get_block_editor_settings() */
 	public static function get_block_editor_settings( array $custom_settings, $block_editor_context ) {
 		$editor_settings = array_merge(
-			get_default_block_editor_settings(),
+			WP_Block_Editor_Functions::get_default_block_editor_settings(),
 			array(
-				'allowedBlockTypes' => get_allowed_block_types( $block_editor_context ),
-				'blockCategories'   => get_block_categories( $block_editor_context ),
+				'allowedBlockTypes' => WP_Block_Editor_Functions::get_allowed_block_types( $block_editor_context ),
+				'blockCategories'   => WP_Block_Editor_Functions::get_block_categories( $block_editor_context ),
 			),
 			$custom_settings
 		);
 
 		$editor_settings['__experimentalBlockBindingsSupportedAttributes'] = array();
 		foreach ( array_keys( WP_Block_Type_Registry::get_instance()->get_all_registered() ) as $block_type ) {
-			$supported_block_attributes = get_block_bindings_supported_attributes( $block_type );
+			$supported_block_attributes = WP_Block_Bindings_Functions::get_block_bindings_supported_attributes( $block_type );
 			if ( ! empty( $supported_block_attributes ) ) {
 				$editor_settings['__experimentalBlockBindingsSupportedAttributes'][ $block_type ] = $supported_block_attributes;
 			}
@@ -440,7 +440,7 @@ class WP_Block_Editor_Functions {
 			),
 		);
 		foreach ( $presets as $preset_style ) {
-			$actual_css = wp_get_global_stylesheet( array( $preset_style['css'] ) );
+			$actual_css = WP_Global_Styles_And_Settings_Functions::wp_get_global_stylesheet( array( $preset_style['css'] ) );
 			if ( '' !== $actual_css ) {
 				$preset_style['css'] = $actual_css;
 				$global_styles[]     = $preset_style;
@@ -452,7 +452,7 @@ class WP_Block_Editor_Functions {
 			'__unstableType' => 'theme',
 			'isGlobalStyles' => true,
 		);
-		$actual_css    = wp_get_global_stylesheet( array( $block_classes['css'] ) );
+		$actual_css    = WP_Global_Styles_And_Settings_Functions::wp_get_global_stylesheet( array( $block_classes['css'] ) );
 		if ( '' !== $actual_css ) {
 			$block_classes['css'] = $actual_css;
 			$global_styles[]      = $block_classes;
@@ -460,7 +460,7 @@ class WP_Block_Editor_Functions {
 
 		// Get any additional css from the customizer and add it before global styles custom CSS.
 		$global_styles[] = array(
-			'css'            => wp_get_custom_css(),
+			'css'            => WP_Theme_Functions::wp_get_custom_css(),
 			'__unstableType' => 'user',
 			'isGlobalStyles' => false,
 		);
@@ -470,14 +470,14 @@ class WP_Block_Editor_Functions {
 		 * entered by users does not break other global styles.
 		 */
 		$global_styles[] = array(
-			'css'            => wp_get_global_stylesheet( array( 'custom-css' ) ),
+			'css'            => WP_Global_Styles_And_Settings_Functions::wp_get_global_stylesheet( array( 'custom-css' ) ),
 			'__unstableType' => 'user',
 			'isGlobalStyles' => true,
 		);
 
-		$editor_settings['styles'] = array_merge( $global_styles, get_block_editor_theme_styles() );
+		$editor_settings['styles'] = array_merge( $global_styles, WP_Block_Editor_Functions::get_block_editor_theme_styles() );
 
-		$editor_settings['__experimentalFeatures'] = wp_get_global_settings();
+		$editor_settings['__experimentalFeatures'] = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
 		// These settings may need to be updated based on data coming from theme.json sources.
 		if ( isset( $editor_settings['__experimentalFeatures']['color']['palette'] ) ) {
 			$colors_by_origin          = $editor_settings['__experimentalFeatures']['color']['palette'];
@@ -525,35 +525,35 @@ class WP_Block_Editor_Functions {
 			$editor_settings['spacingSizes'] = $spacing_sizes_by_origin['custom'] ?? $spacing_sizes_by_origin['theme'] ?? $spacing_sizes_by_origin['default'];
 		}
 
-		$editor_settings['__unstableResolvedAssets']         = _wp_get_iframed_editor_assets();
-		$editor_settings['__unstableIsBlockBasedTheme']      = wp_is_block_theme();
+		$editor_settings['__unstableResolvedAssets']         = WP_Block_Editor_Functions::_wp_get_iframed_editor_assets();
+		$editor_settings['__unstableIsBlockBasedTheme']      = WP_Theme_Functions::wp_is_block_theme();
 		$editor_settings['localAutosaveInterval']            = 15;
-		$editor_settings['disableLayoutStyles']              = current_theme_supports( 'disable-layout-styles' );
+		$editor_settings['disableLayoutStyles']              = WP_Theme_Functions::current_theme_supports( 'disable-layout-styles' );
 		$editor_settings['__experimentalDiscussionSettings'] = array(
-			'commentOrder'         => get_option( 'comment_order' ),
-			'commentsPerPage'      => get_option( 'comments_per_page' ),
-			'defaultCommentsPage'  => get_option( 'default_comments_page' ),
-			'pageComments'         => get_option( 'page_comments' ),
-			'threadComments'       => get_option( 'thread_comments' ),
-			'threadCommentsDepth'  => get_option( 'thread_comments_depth' ),
-			'defaultCommentStatus' => get_option( 'default_comment_status' ),
-			'avatarURL'            => get_avatar_url(
+			'commentOrder'         => WP_Option_Functions::get_option( 'comment_order' ),
+			'commentsPerPage'      => WP_Option_Functions::get_option( 'comments_per_page' ),
+			'defaultCommentsPage'  => WP_Option_Functions::get_option( 'default_comments_page' ),
+			'pageComments'         => WP_Option_Functions::get_option( 'page_comments' ),
+			'threadComments'       => WP_Option_Functions::get_option( 'thread_comments' ),
+			'threadCommentsDepth'  => WP_Option_Functions::get_option( 'thread_comments_depth' ),
+			'defaultCommentStatus' => WP_Option_Functions::get_option( 'default_comment_status' ),
+			'avatarURL'            => WP_Link_Template_Functions::get_avatar_url(
 				'',
 				array(
 					'size'          => 96,
 					'force_default' => true,
-					'default'       => get_option( 'avatar_default' ),
+					'default'       => WP_Option_Functions::get_option( 'avatar_default' ),
 				)
 			),
 		);
 
-		$post_content_block_attributes = wp_get_post_content_block_attributes();
+		$post_content_block_attributes = WP_Block_Editor_Functions::wp_get_post_content_block_attributes();
 
 		if ( isset( $post_content_block_attributes ) ) {
 			$editor_settings['postContentAttributes'] = $post_content_block_attributes;
 		}
 
-		$editor_settings['canUpdateBlockBindings'] = current_user_can( 'edit_block_binding', $block_editor_context );
+		$editor_settings['canUpdateBlockBindings'] = WP_Capabilities_Functions::current_user_can( 'edit_block_binding', $block_editor_context );
 
 		/**
 		 * Filters the settings to pass to the block editor for all editor type.
@@ -577,10 +577,10 @@ class WP_Block_Editor_Functions {
 			 * @param array   $editor_settings Default editor settings.
 			 * @param WP_Post $post            Post being edited.
 			 */
-			$editor_settings = apply_filters_deprecated( 'block_editor_settings', array( $editor_settings, $post ), '5.8.0', 'block_editor_settings_all' );
+			$editor_settings = WP_Plugin_Functions::apply_filters_deprecated( 'block_editor_settings', array( $editor_settings, $post ), '5.8.0', 'block_editor_settings_all' );
 		}
 
-		$editor_settings['canEditCSS'] = current_user_can( 'edit_css' );
+		$editor_settings['canEditCSS'] = WP_Capabilities_Functions::current_user_can( 'edit_css' );
 
 		return $editor_settings;
 	}
@@ -613,7 +613,7 @@ class WP_Block_Editor_Functions {
 			 * @param (string|string[])[] $preload_paths Array of paths to preload.
 			 * @param WP_Post             $selected_post Post being edited.
 			 */
-			$preload_paths = apply_filters_deprecated( 'block_editor_preload_paths', array( $preload_paths, $selected_post ), '5.8.0', 'block_editor_rest_api_preload_paths' );
+			$preload_paths = WP_Plugin_Functions::apply_filters_deprecated( 'block_editor_preload_paths', array( $preload_paths, $selected_post ), '5.8.0', 'block_editor_rest_api_preload_paths' );
 		}
 
 		if ( empty( $preload_paths ) ) {
@@ -663,17 +663,17 @@ class WP_Block_Editor_Functions {
 		// Restore the original $post, $wp_scripts, $wp_styles, and $wp_script_modules instances.
 		$post = $original_post;
 		if ( ! empty( $post ) ) {
-			setup_postdata( $post );
+			WP_Query_Functions::setup_postdata( $post );
 		}
 		$wp_scripts        = $original_wp_scripts;
 		$wp_styles         = $original_wp_styles;
 		$wp_script_modules = $original_wp_script_modules;
 
-		wp_add_inline_script(
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 			'wp-api-fetch',
 			sprintf(
 				'wp.apiFetch.use( wp.apiFetch.createPreloadingMiddleware( %s ) );',
-				wp_json_encode( $preload_data, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( $preload_data, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			),
 			'after'
 		);
@@ -685,23 +685,23 @@ class WP_Block_Editor_Functions {
 
 		$styles = array();
 
-		if ( $editor_styles && current_theme_supports( 'editor-styles' ) ) {
+		if ( $editor_styles && WP_Theme_Functions::current_theme_supports( 'editor-styles' ) ) {
 			foreach ( $editor_styles as $style ) {
 				if ( preg_match( '~^(https?:)?//~', $style ) ) {
-					$response = wp_remote_get( $style );
-					if ( ! is_wp_error( $response ) ) {
+					$response = WP_HTTP_Functions::wp_remote_get( $style );
+					if ( ! WP_Load_Functions::is_wp_error( $response ) ) {
 						$styles[] = array(
-							'css'            => wp_remote_retrieve_body( $response ),
+							'css'            => WP_HTTP_Functions::wp_remote_retrieve_body( $response ),
 							'__unstableType' => 'theme',
 							'isGlobalStyles' => false,
 						);
 					}
 				} else {
-					$file = get_theme_file_path( $style );
+					$file = WP_Link_Template_Functions::get_theme_file_path( $style );
 					if ( is_file( $file ) ) {
 						$styles[] = array(
 							'css'            => file_get_contents( $file ),
-							'baseURL'        => get_theme_file_uri( $style ),
+							'baseURL'        => WP_Link_Template_Functions::get_theme_file_uri( $style ),
 							'__unstableType' => 'theme',
 							'isGlobalStyles' => false,
 						);
@@ -716,32 +716,32 @@ class WP_Block_Editor_Functions {
 	/** @see get_classic_theme_supports_block_editor_settings() */
 	public static function get_classic_theme_supports_block_editor_settings() {
 		$theme_settings = array(
-			'disableCustomColors'    => get_theme_support( 'disable-custom-colors' ),
-			'disableCustomFontSizes' => get_theme_support( 'disable-custom-font-sizes' ),
-			'disableCustomGradients' => get_theme_support( 'disable-custom-gradients' ),
-			'disableLayoutStyles'    => get_theme_support( 'disable-layout-styles' ),
-			'enableCustomLineHeight' => get_theme_support( 'custom-line-height' ),
-			'enableCustomSpacing'    => get_theme_support( 'custom-spacing' ),
-			'enableCustomUnits'      => get_theme_support( 'custom-units' ),
+			'disableCustomColors'    => WP_Theme_Functions::get_theme_support( 'disable-custom-colors' ),
+			'disableCustomFontSizes' => WP_Theme_Functions::get_theme_support( 'disable-custom-font-sizes' ),
+			'disableCustomGradients' => WP_Theme_Functions::get_theme_support( 'disable-custom-gradients' ),
+			'disableLayoutStyles'    => WP_Theme_Functions::get_theme_support( 'disable-layout-styles' ),
+			'enableCustomLineHeight' => WP_Theme_Functions::get_theme_support( 'custom-line-height' ),
+			'enableCustomSpacing'    => WP_Theme_Functions::get_theme_support( 'custom-spacing' ),
+			'enableCustomUnits'      => WP_Theme_Functions::get_theme_support( 'custom-units' ),
 		);
 
 		// Theme settings.
-		$color_palette = current( (array) get_theme_support( 'editor-color-palette' ) );
+		$color_palette = current( (array) WP_Theme_Functions::get_theme_support( 'editor-color-palette' ) );
 		if ( false !== $color_palette ) {
 			$theme_settings['colors'] = $color_palette;
 		}
 
-		$font_sizes = current( (array) get_theme_support( 'editor-font-sizes' ) );
+		$font_sizes = current( (array) WP_Theme_Functions::get_theme_support( 'editor-font-sizes' ) );
 		if ( false !== $font_sizes ) {
 			$theme_settings['fontSizes'] = $font_sizes;
 		}
 
-		$gradient_presets = current( (array) get_theme_support( 'editor-gradient-presets' ) );
+		$gradient_presets = current( (array) WP_Theme_Functions::get_theme_support( 'editor-gradient-presets' ) );
 		if ( false !== $gradient_presets ) {
 			$theme_settings['gradients'] = $gradient_presets;
 		}
 
-		$spacing_sizes = current( (array) get_theme_support( 'editor-spacing-sizes' ) );
+		$spacing_sizes = current( (array) WP_Theme_Functions::get_theme_support( 'editor-spacing-sizes' ) );
 		if ( false !== $spacing_sizes ) {
 			$theme_settings['spacingSizes'] = $spacing_sizes;
 		}
@@ -755,7 +755,7 @@ class WP_Block_Editor_Functions {
 			! defined( 'IFRAME_REQUEST' ) &&
 			isset( $_GET['wp_site_preview'] ) &&
 			1 === (int) $_GET['wp_site_preview'] &&
-			current_user_can( 'edit_theme_options' )
+			WP_Capabilities_Functions::current_user_can( 'edit_theme_options' )
 		) {
 			define( 'IFRAME_REQUEST', true );
 		}

@@ -27,4 +27,4 @@ function render_block_core_post_comments_count( $attributes, $content, $block ) 
 function register_block_core_post_comments_count() {
 	return WP_Blocks_Post_Comments_Count_Functions::register_block_core_post_comments_count();
 }
-add_action( 'init', 'register_block_core_post_comments_count' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_comments_count' );

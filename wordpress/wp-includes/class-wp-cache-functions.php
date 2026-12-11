@@ -149,7 +149,7 @@ class WP_Cache_Functions {
 
 	/** @see wp_cache_reset() */
 	public static function wp_cache_reset() {
-		_deprecated_function( 'wp_cache_reset', '3.5.0', 'wp_cache_switch_to_blog()' );
+		WP_Functions_Functions::_deprecated_function( 'wp_cache_reset', '3.5.0', 'wp_cache_switch_to_blog()' );
 
 		global $wp_object_cache;
 

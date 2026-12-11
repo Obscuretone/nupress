@@ -41,42 +41,42 @@ class WP_Block_Bindings_Term_Data_Functions {
 		}
 
 		// Get the term data.
-		$term = get_term( $term_id, $taxonomy );
-		if ( is_wp_error( $term ) || ! $term ) {
+		$term = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy );
+		if ( WP_Load_Functions::is_wp_error( $term ) || ! $term ) {
 			return null;
 		}
 
 		// Check if taxonomy exists and is publicly queryable.
-		$taxonomy_object = get_taxonomy( $taxonomy );
+		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 		if ( ! $taxonomy_object || ! $taxonomy_object->publicly_queryable ) {
-			if ( ! current_user_can( 'read' ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'read' ) ) {
 				return null;
 			}
 		}
 
 		switch ( $source_args['field'] ) {
 			case 'id':
-				return esc_html( (string) $term_id );
+				return WP_Formatting_Functions::esc_html( (string) $term_id );
 
 			case 'name':
-				return esc_html( $term->name );
+				return WP_Formatting_Functions::esc_html( $term->name );
 
 			case 'link':
 				// Only taxonomy entities are supported by Term Data.
-				$term_link = get_term_link( $term );
-				return is_wp_error( $term_link ) ? null : esc_url( $term_link );
+				$term_link = WP_Taxonomy_Functions::get_term_link( $term );
+				return WP_Load_Functions::is_wp_error( $term_link ) ? null : WP_Formatting_Functions::esc_url( $term_link );
 
 			case 'slug':
-				return esc_html( $term->slug );
+				return WP_Formatting_Functions::esc_html( $term->slug );
 
 			case 'description':
-				return wp_kses_post( $term->description );
+				return WP_Kses_Functions::wp_kses_post( $term->description );
 
 			case 'parent':
-				return esc_html( (string) $term->parent );
+				return WP_Formatting_Functions::esc_html( (string) $term->parent );
 
 			case 'count':
-				return esc_html( (string) $term->count );
+				return WP_Formatting_Functions::esc_html( (string) $term->count );
 
 			default:
 				return null;
@@ -85,12 +85,12 @@ class WP_Block_Bindings_Term_Data_Functions {
 
 	/** @see _register_block_bindings_term_data_source() */
 	public static function _register_block_bindings_term_data_source() {
-		if ( get_block_bindings_source( 'core/term-data' ) ) {
+		if ( WP_Block_Bindings_Functions::get_block_bindings_source( 'core/term-data' ) ) {
 			// The source is already registered.
 			return;
 		}
 
-		register_block_bindings_source(
+		WP_Block_Bindings_Functions::register_block_bindings_source(
 			'core/term-data',
 			array(
 				'label'              => _x( 'Term Data', 'block bindings source' ),

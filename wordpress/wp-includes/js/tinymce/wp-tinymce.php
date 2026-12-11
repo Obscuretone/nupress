@@ -26,12 +26,12 @@ header( 'Vary: Accept-Encoding' ); // Handle proxies.
 header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', time() + $expires_offset ) . ' GMT' );
 header( "Cache-Control: public, max-age=$expires_offset" );
 
-$file = get_file( $basepath . '/wp-tinymce.js' );
+$file = WP_Js_Tinymce_Wp_Tinymce_Functions::get_file( $basepath . '/wp-tinymce.js' );
 if ( isset( $_GET['c'] ) && $file ) {
 	echo $file;
 } else {
 	// Even further back compat.
-	echo get_file( $basepath . '/tinymce.min.js' );
-	echo get_file( $basepath . '/plugins/compat3x/plugin.min.js' );
+	echo WP_Js_Tinymce_Wp_Tinymce_Functions::get_file( $basepath . '/tinymce.min.js' );
+	echo WP_Js_Tinymce_Wp_Tinymce_Functions::get_file( $basepath . '/plugins/compat3x/plugin.min.js' );
 }
 exit;

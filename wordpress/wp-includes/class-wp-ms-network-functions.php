@@ -66,7 +66,7 @@ class WP_MS_Network_Functions {
 			do_action( 'clean_network_cache', $id );
 		}
 
-		wp_cache_set_last_changed( 'networks' );
+		WP_Functions_Functions::wp_cache_set_last_changed( 'networks' );
 	}
 
 	/** @see update_network_cache() */
@@ -82,11 +82,11 @@ class WP_MS_Network_Functions {
 	public static function _prime_network_caches( $network_ids ) {
 		global $wpdb;
 
-		$non_cached_ids = _get_non_cached_ids( $network_ids, 'networks' );
+		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $network_ids, 'networks' );
 		if ( ! empty( $non_cached_ids ) ) {
 			$fresh_networks = $wpdb->get_results( sprintf( "SELECT $wpdb->site.* FROM $wpdb->site WHERE id IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
-			update_network_cache( $fresh_networks );
+			WP_MS_Network_Functions::update_network_cache( $fresh_networks );
 		}
 	}
 

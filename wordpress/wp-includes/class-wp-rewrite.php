@@ -441,7 +441,7 @@ class WP_Rewrite {
 
 		// Get pages in order of hierarchy, i.e. children after parents.
 		$pages = $wpdb->get_results( "SELECT ID, post_name, post_parent FROM $wpdb->posts WHERE post_type = 'page' AND post_status != 'auto-draft'" );
-		$posts = get_page_hierarchy( $pages );
+		$posts = WP_Post_Functions::get_page_hierarchy( $pages );
 
 		// If we have no pages get out quick.
 		if ( ! $posts ) {
@@ -456,11 +456,11 @@ class WP_Rewrite {
 
 		foreach ( $posts as $id => $post ) {
 			// URL => page name.
-			$uri         = get_page_uri( $id );
+			$uri         = WP_Post_Functions::get_page_uri( $id );
 			$attachments = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_name, post_parent FROM $wpdb->posts WHERE post_type = 'attachment' AND post_parent = %d", $id ) );
 			if ( ! empty( $attachments ) ) {
 				foreach ( $attachments as $attachment ) {
-					$attach_uri                          = get_page_uri( $attachment->ID );
+					$attach_uri                          = WP_Post_Functions::get_page_uri( $attachment->ID );
 					$page_attachment_uris[ $attach_uri ] = $attachment->ID;
 				}
 			}
@@ -966,7 +966,7 @@ class WP_Rewrite {
 		$front = preg_replace( '|^/+|', '', $front );
 
 		// Read the front page ID.
-		$page_on_front = get_option( 'page_on_front' );
+		$page_on_front = WP_Option_Functions::get_option( 'page_on_front' );
 
 		// The main workhorse loop.
 		$post_rewrite = array();
@@ -1095,12 +1095,12 @@ class WP_Rewrite {
 
 				if ( ! $post ) {
 					// For custom post types, we need to add on endpoints as well.
-					foreach ( get_post_types( array( '_builtin' => false ) ) as $ptype ) {
+					foreach ( WP_Post_Functions::get_post_types( array( '_builtin' => false ) ) as $ptype ) {
 						if ( str_contains( $struct, "%$ptype%" ) ) {
 							$post = true;
 
 							// This is for page style attachment URLs.
-							$page = is_post_type_hierarchical( $ptype );
+							$page = WP_Post_Functions::is_post_type_hierarchical( $ptype );
 							break;
 						}
 					}
@@ -1300,7 +1300,7 @@ class WP_Rewrite {
 		}
 
 		// robots.txt -- only if installed at the root.
-		$home_path      = parse_url( home_url() );
+		$home_path      = parse_url( WP_Link_Template_Functions::home_url() );
 		$robots_rewrite = ( empty( $home_path['path'] ) || '/' === $home_path['path'] ) ? array( 'robots\.txt$' => $this->index . '?robots=1' ) : array();
 
 		// favicon.ico -- only if installed at the root.
@@ -1317,7 +1317,7 @@ class WP_Rewrite {
 
 		// Registration rules.
 		$registration_pages = array();
-		if ( is_multisite() && is_main_site() ) {
+		if ( WP_Load_Functions::is_multisite() && WP_Functions_Functions::is_main_site() ) {
 			$registration_pages['.*wp-signup.php$']   = $this->index . '?signup=true';
 			$registration_pages['.*wp-activate.php$'] = $this->index . '?activate=true';
 		}
@@ -1463,7 +1463,7 @@ class WP_Rewrite {
 				 *
 				 * @param string[] $rules Array of rewrite rules generated for tags, keyed by their regex pattern.
 				 */
-				$rules = apply_filters_deprecated( 'tag_rewrite_rules', array( $rules ), '3.1.0', 'post_tag_rewrite_rules' );
+				$rules = WP_Plugin_Functions::apply_filters_deprecated( 'tag_rewrite_rules', array( $rules ), '3.1.0', 'post_tag_rewrite_rules' );
 			}
 
 			$this->extra_rules_top = array_merge( $this->extra_rules_top, $rules );
@@ -1575,7 +1575,7 @@ class WP_Rewrite {
 	 * @phpstan-return array<non-falsy-string, non-falsy-string>
 	 */
 	public function random_rewrite_rules(): array {
-		if ( ! wp_is_random_content_redirect_enabled() ) {
+		if ( ! WP_Query_Functions::wp_is_random_content_redirect_enabled() ) {
 			return array();
 		}
 
@@ -1585,14 +1585,14 @@ class WP_Rewrite {
 		$rules = array();
 
 		// A published page or post at the random base, for example example.com/random/, takes precedence.
-		$random_base_posts = array( get_page_by_path( $random_slug ) );
+		$random_base_posts = array( WP_Post_Functions::get_page_by_path( $random_slug ) );
 		if ( $this->post_permalinks_share_random_base() ) {
-			$random_base_posts[] = get_page_by_path( $random_slug, OBJECT, 'post' );
+			$random_base_posts[] = WP_Post_Functions::get_page_by_path( $random_slug, OBJECT, 'post' );
 		}
 
 		$random_base_is_taken = array_any(
 			$random_base_posts,
-			fn( $random_base_post ) => $random_base_post instanceof WP_Post && is_post_publicly_viewable( $random_base_post )
+			fn( $random_base_post ) => $random_base_post instanceof WP_Post && WP_Post_Functions::is_post_publicly_viewable( $random_base_post )
 		);
 
 		if ( ! $random_base_is_taken ) {
@@ -1603,9 +1603,9 @@ class WP_Rewrite {
 			"{$random_base}/{$this->author_base}/%author%",
 		);
 
-		$randomable_post_types = get_post_types( array( 'randomable' => true ) );
+		$randomable_post_types = WP_Post_Functions::get_post_types( array( 'randomable' => true ) );
 
-		foreach ( get_taxonomies( array( 'publicly_queryable' => true ), 'objects' ) as $taxonomy ) {
+		foreach ( WP_Taxonomy_Functions::get_taxonomies( array( 'publicly_queryable' => true ), 'objects' ) as $taxonomy ) {
 			$taxonomy_slug = is_array( $taxonomy->rewrite ) && isset( $taxonomy->rewrite['slug'] ) && is_string( $taxonomy->rewrite['slug'] ) ? $taxonomy->rewrite['slug'] : '';
 
 			// Only taxonomies with pretty permalinks have a registered rewrite tag.
@@ -1629,7 +1629,7 @@ class WP_Rewrite {
 			}
 		}
 
-		foreach ( get_post_types( array( 'randomable' => true ), 'objects' ) as $post_type ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'randomable' => true ), 'objects' ) as $post_type ) {
 			// Post types without rewrites have no pretty permalinks, see {@see WP_Post_Type::add_rewrite_rules()}.
 			if ( ! is_array( $post_type->rewrite ) ) {
 				continue;
@@ -1663,7 +1663,7 @@ class WP_Rewrite {
 	 * @return string[] Array of rewrite rules keyed by their regex pattern.
 	 */
 	public function wp_rewrite_rules() {
-		$this->rules = get_option( 'rewrite_rules' );
+		$this->rules = WP_Option_Functions::get_option( 'rewrite_rules' );
 		if ( empty( $this->rules ) ) {
 			$this->refresh_rewrite_rules();
 		}
@@ -1684,14 +1684,14 @@ class WP_Rewrite {
 
 		$this->rewrite_rules();
 
-		if ( ! did_action( 'wp_loaded' ) ) {
+		if ( ! WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
 			/*
 			 * It is not safe to save the results right now, as the rules may be partial.
 			 * Need to give all rules the chance to register.
 			 */
-			add_action( 'wp_loaded', array( $this, 'flush_rules' ) );
+			WP_Plugin_Functions::add_action( 'wp_loaded', array( $this, 'flush_rules' ) );
 		} else {
-			update_option( 'rewrite_rules', $this->rules );
+			WP_Option_Functions::update_option( 'rewrite_rules', $this->rules );
 		}
 	}
 
@@ -1713,14 +1713,14 @@ class WP_Rewrite {
 			return '';
 		}
 
-		$site_root = parse_url( site_url() );
+		$site_root = parse_url( WP_Link_Template_Functions::site_url() );
 		if ( isset( $site_root['path'] ) ) {
-			$site_root = trailingslashit( $site_root['path'] );
+			$site_root = WP_Formatting_Functions::trailingslashit( $site_root['path'] );
 		}
 
-		$home_root = parse_url( home_url() );
+		$home_root = parse_url( WP_Link_Template_Functions::home_url() );
 		if ( isset( $home_root['path'] ) ) {
-			$home_root = trailingslashit( $home_root['path'] );
+			$home_root = WP_Formatting_Functions::trailingslashit( $home_root['path'] );
 		} else {
 			$home_root = '/';
 		}
@@ -1784,7 +1784,7 @@ class WP_Rewrite {
 		 *
 		 * @param string $rules mod_rewrite Rewrite rules formatted for .htaccess.
 		 */
-		return apply_filters_deprecated( 'rewrite_rules', array( $rules ), '1.5.0', 'mod_rewrite_rules' );
+		return WP_Plugin_Functions::apply_filters_deprecated( 'rewrite_rules', array( $rules ), '1.5.0', 'mod_rewrite_rules' );
 	}
 
 	/**
@@ -1812,7 +1812,7 @@ class WP_Rewrite {
 		}
 
 		$rules .= '
-			<rule name="WordPress: ' . esc_attr( home_url() ) . '" patternSyntax="Wildcard">
+			<rule name="WordPress: ' . WP_Formatting_Functions::esc_attr( WP_Link_Template_Functions::home_url() ) . '" patternSyntax="Wildcard">
 				<match url="*" />
 					<conditions>
 						<add input="{REQUEST_FILENAME}" matchType="IsFile" negate="true" />
@@ -1856,7 +1856,7 @@ class WP_Rewrite {
 	public function add_rule( $regex, $query, $after = 'bottom' ) {
 		if ( is_array( $query ) ) {
 			$external = false;
-			$query    = add_query_arg( $query, 'index.php' );
+			$query    = WP_Functions_Functions::add_query_arg( $query, 'index.php' );
 		} else {
 			$index = ! str_contains( $query, '?' ) ? strlen( $query ) : strpos( $query, '?' );
 			$front = substr( $query, 0, $index );
@@ -2008,7 +2008,7 @@ class WP_Rewrite {
 		);
 
 		$args = array_intersect_key( $args, $defaults );
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( $args['with_front'] ) {
 			$struct = $this->front . $struct;
@@ -2046,8 +2046,8 @@ class WP_Rewrite {
 		static $do_hard_later = null;
 
 		// Prevent this action from running before everyone has registered their rewrites.
-		if ( ! did_action( 'wp_loaded' ) ) {
-			add_action( 'wp_loaded', array( $this, 'flush_rules' ) );
+		if ( ! WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+			WP_Plugin_Functions::add_action( 'wp_loaded', array( $this, 'flush_rules' ) );
 			$do_hard_later = ( isset( $do_hard_later ) ) ? $do_hard_later || $hard : $hard;
 			return;
 		}
@@ -2072,10 +2072,10 @@ class WP_Rewrite {
 			return;
 		}
 		if ( function_exists( 'save_mod_rewrite_rules' ) ) {
-			save_mod_rewrite_rules();
+			WP_Admin_Misc_Functions::save_mod_rewrite_rules();
 		}
 		if ( function_exists( 'iis7_save_url_rewrite_rules' ) ) {
-			iis7_save_url_rewrite_rules();
+			WP_Admin_Misc_Functions::iis7_save_url_rewrite_rules();
 		}
 	}
 
@@ -2092,7 +2092,7 @@ class WP_Rewrite {
 		$this->extra_rules         = array();
 		$this->non_wp_rules        = array();
 		$this->endpoints           = array();
-		$this->permalink_structure = get_option( 'permalink_structure' );
+		$this->permalink_structure = WP_Option_Functions::get_option( 'permalink_structure' );
 		$this->front               = substr( $this->permalink_structure, 0, strpos( $this->permalink_structure, '%' ) );
 		$this->root                = '';
 
@@ -2100,7 +2100,7 @@ class WP_Rewrite {
 			$this->root = $this->index . '/';
 		}
 
-		$random_base       = get_option( 'wp_random_base' );
+		$random_base       = WP_Option_Functions::get_option( 'wp_random_base' );
 		$this->random_base = is_string( $random_base ) ? $random_base : '';
 
 		unset( $this->author_structure );
@@ -2137,7 +2137,7 @@ class WP_Rewrite {
 	public function set_permalink_structure( $permalink_structure ) {
 		if ( $this->permalink_structure !== $permalink_structure ) {
 			$old_permalink_structure = $this->permalink_structure;
-			update_option( 'permalink_structure', $permalink_structure );
+			WP_Option_Functions::update_option( 'permalink_structure', $permalink_structure );
 
 			$this->init();
 
@@ -2165,8 +2165,8 @@ class WP_Rewrite {
 	 * @param string $category_base Category permalink structure base.
 	 */
 	public function set_category_base( $category_base ) {
-		if ( get_option( 'category_base' ) !== $category_base ) {
-			update_option( 'category_base', $category_base );
+		if ( WP_Option_Functions::get_option( 'category_base' ) !== $category_base ) {
+			WP_Option_Functions::update_option( 'category_base', $category_base );
 			$this->init();
 		}
 	}
@@ -2183,8 +2183,8 @@ class WP_Rewrite {
 	 * @param string $tag_base Tag permalink structure base.
 	 */
 	public function set_tag_base( $tag_base ) {
-		if ( get_option( 'tag_base' ) !== $tag_base ) {
-			update_option( 'tag_base', $tag_base );
+		if ( WP_Option_Functions::get_option( 'tag_base' ) !== $tag_base ) {
+			WP_Option_Functions::update_option( 'tag_base', $tag_base );
 			$this->init();
 		}
 	}
@@ -2201,8 +2201,8 @@ class WP_Rewrite {
 	 * @param string $random_base Random content permalink base.
 	 */
 	public function set_random_base( string $random_base ): void {
-		if ( get_option( 'wp_random_base' ) !== $random_base ) {
-			update_option( 'wp_random_base', $random_base );
+		if ( WP_Option_Functions::get_option( 'wp_random_base' ) !== $random_base ) {
+			WP_Option_Functions::update_option( 'wp_random_base', $random_base );
 			$this->init();
 		}
 	}
@@ -2227,7 +2227,7 @@ class WP_Rewrite {
 			return $this->random_base;
 		}
 
-		$switched_locale = switch_to_locale( get_locale() );
+		$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
 
 		/*
 		 * translators: Default base for random content URLs, such as example.com/random/.
@@ -2237,7 +2237,7 @@ class WP_Rewrite {
 		$random_base = _x( 'random', 'random content permalink base' );
 
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 
 		return '' !== $random_base ? $random_base : 'random';

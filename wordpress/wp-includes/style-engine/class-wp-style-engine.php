@@ -422,7 +422,7 @@ final class WP_Style_Engine {
 			&& str_contains( $style_value, "var:preset|{$property_key}|" )
 		) {
 			$index_to_splice = strrpos( $style_value, '|' ) + 1;
-			return _wp_to_kebab_case( substr( $style_value, $index_to_splice ) );
+			return WP_Functions_Functions::_wp_to_kebab_case( substr( $style_value, $index_to_splice ) );
 		}
 		return '';
 	}
@@ -552,7 +552,7 @@ final class WP_Style_Engine {
 				continue;
 			}
 			foreach ( $definition_group_style as $style_definition ) {
-				$style_value = _wp_array_get( $block_styles, $style_definition['path'], null );
+				$style_value = WP_Functions_Functions::_wp_array_get( $block_styles, $style_definition['path'], null );
 
 				if ( ! static::is_valid_style_value( $style_value ) ) {
 					continue;
@@ -685,7 +685,7 @@ final class WP_Style_Engine {
 					$value = static::get_css_var_value( $value, $style_definition['css_vars'] );
 				}
 
-				$individual_property = sprintf( $style_property_keys['individual'], _wp_to_kebab_case( $key ) );
+				$individual_property = sprintf( $style_property_keys['individual'], WP_Functions_Functions::_wp_to_kebab_case( $key ) );
 
 				if ( $individual_property && is_string( $value ) && static::is_valid_style_value( $value ) ) {
 					$css_declarations[ $individual_property ] = $value;

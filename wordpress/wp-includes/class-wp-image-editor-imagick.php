@@ -152,7 +152,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			return true;
 		}
 
-		$is_stream = wp_is_stream( $this->file );
+		$is_stream = WP_Functions_Functions::wp_is_stream( $this->file );
 		$is_file   = ! $is_stream && is_file( $this->file );
 
 		// Only allow loading files or streams.
@@ -179,7 +179,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			 * proxy to avoid adding the additional complexity of reading and
 			 * parsing the returned HTTP headers.
 			 */
-			$url_path = wp_parse_url( $this->file, PHP_URL_PATH );
+			$url_path = WP_HTTP_Functions::wp_parse_url( $this->file, PHP_URL_PATH );
 
 			// This URL can not be parsed, so it is not a valid image resource.
 			if ( false === $url_path ) {
@@ -230,7 +230,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		 * Even though Imagick uses less PHP memory than GD, set higher limit
 		 * for users that have low PHP.ini limits.
 		 */
-		wp_raise_memory_limit( 'image' );
+		WP_Functions_Functions::wp_raise_memory_limit( 'image' );
 
 		/**
 		 * Read the resource header for MIME sniffing.
@@ -348,7 +348,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 				$this->stream_file_data = null;
 				$this->image_given_name = null;
 
-				if ( is_wp_error( $pdf_loaded ) ) {
+				if ( WP_Load_Functions::is_wp_error( $pdf_loaded ) ) {
 					return $pdf_loaded;
 				}
 			} else {
@@ -379,7 +379,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 		$updated_size = $this->update_size();
 
-		if ( is_wp_error( $updated_size ) ) {
+		if ( WP_Load_Functions::is_wp_error( $updated_size ) ) {
 			return $updated_size;
 		}
 
@@ -398,7 +398,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 	 */
 	public function set_quality( $quality = null, $dims = array() ) {
 		$quality_result = parent::set_quality( $quality, $dims );
-		if ( is_wp_error( $quality_result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $quality_result ) ) {
 			return $quality_result;
 		} else {
 			$quality = $this->get_quality();
@@ -412,7 +412,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 					$this->image->setImageCompression( imagick::COMPRESSION_JPEG );
 					break;
 				case 'image/webp':
-					$webp_info = wp_get_webp_info( $this->file );
+					$webp_info = WP_Media_Functions::wp_get_webp_info( $this->file );
 
 					if ( 'lossless' === $webp_info['type'] ) {
 						// Use WebP lossless settings.
@@ -474,8 +474,8 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		 * If we still don't have the image size, fall back to `wp_getimagesize`. This ensures AVIF and HEIC images
 		 * are properly sized without affecting previous `getImageGeometry` behavior.
 		 */
-		if ( ( ! $width || ! $height ) && ( 'image/avif' === $this->mime_type || wp_is_heic_image_mime_type( $this->mime_type ) ) ) {
-			$size   = wp_getimagesize( $this->file );
+		if ( ( ! $width || ! $height ) && ( 'image/avif' === $this->mime_type || WP_Functions_Functions::wp_is_heic_image_mime_type( $this->mime_type ) ) ) {
+			$size   = WP_Media_Functions::wp_getimagesize( $this->file );
 			$width  = $size[0];
 			$height = $size[1];
 		}
@@ -511,7 +511,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 	 * @return int|null The new limit on success, null on failure.
 	 */
 	public static function set_imagick_time_limit() {
-		_deprecated_function( __METHOD__, '6.3.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.3.0' );
 
 		if ( ! defined( 'Imagick::RESOURCETYPE_TIME' ) ) {
 			return null;
@@ -561,7 +561,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 			return true;
 		}
 
-		$dims = image_resize_dimensions( $this->size['width'], $this->size['height'], $max_w, $max_h, $crop );
+		$dims = WP_Media_Functions::image_resize_dimensions( $this->size['width'], $this->size['height'], $max_w, $max_h, $crop );
 		if ( ! $dims ) {
 			return new WP_Error( 'error_getting_dimensions', __( 'Could not calculate resized image dimensions' ) );
 		}
@@ -582,7 +582,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 		// Execute the resize.
 		$thumb_result = $this->thumbnail_image( $dst_w, $dst_h );
-		if ( is_wp_error( $thumb_result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $thumb_result ) ) {
 			return $thumb_result;
 		}
 
@@ -844,7 +844,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		foreach ( $sizes as $size => $size_data ) {
 			$meta = $this->make_subsize( $size_data );
 
-			if ( ! is_wp_error( $meta ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $meta ) ) {
 				$metadata[ $size ] = $meta;
 			}
 		}
@@ -885,7 +885,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 		$resized = $this->resize( $size_data['width'], $size_data['height'], $size_data['crop'] );
 
-		if ( is_wp_error( $resized ) ) {
+		if ( WP_Load_Functions::is_wp_error( $resized ) ) {
 			$saved = $resized;
 		} else {
 			$saved = $this->_save( $this->image );
@@ -898,7 +898,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		$this->size  = $orig_size;
 		$this->image = $orig_image;
 
-		if ( ! is_wp_error( $saved ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $saved ) ) {
 			unset( $saved['path'] );
 		}
 
@@ -942,7 +942,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 				}
 
 				$thumb_result = $this->thumbnail_image( $dst_w, $dst_h );
-				if ( is_wp_error( $thumb_result ) ) {
+				if ( WP_Load_Functions::is_wp_error( $thumb_result ) ) {
 					return $thumb_result;
 				}
 
@@ -978,7 +978,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 
 			// Since this changes the dimensions of the image, update the size.
 			$result = $this->update_size();
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				return $result;
 			}
 
@@ -1061,7 +1061,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 	public function save( $destfilename = null, $mime_type = null ) {
 		$saved = $this->_save( $this->image, $destfilename, $mime_type );
 
-		if ( ! is_wp_error( $saved ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $saved ) ) {
 			$this->file      = $saved['path'];
 			$this->mime_type = $saved['mime-type'];
 
@@ -1146,7 +1146,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		}
 
 		$write_image_result = $this->write_image( $this->image, $filename );
-		if ( is_wp_error( $write_image_result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $write_image_result ) ) {
 			return $write_image_result;
 		}
 
@@ -1169,11 +1169,11 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		return array(
 			'path'      => $filename,
 			/** This filter is documented in wp-includes/class-wp-image-editor-gd.php */
-			'file'      => wp_basename( apply_filters( 'image_make_intermediate_size', $filename ) ),
+			'file'      => WP_Formatting_Functions::wp_basename( apply_filters( 'image_make_intermediate_size', $filename ) ),
 			'width'     => $this->size['width'],
 			'height'    => $this->size['height'],
 			'mime-type' => $mime_type,
-			'filesize'  => wp_filesize( $filename ),
+			'filesize'  => WP_Functions_Functions::wp_filesize( $filename ),
 		);
 	}
 
@@ -1187,7 +1187,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 	 * @return true|WP_Error
 	 */
 	private function write_image( $image, $filename ) {
-		if ( wp_is_stream( $filename ) ) {
+		if ( WP_Functions_Functions::wp_is_stream( $filename ) ) {
 			/*
 			 * Due to reports of issues with streams with `Imagick::writeImageFile()` and `Imagick::writeImage()`, copies the blob instead.
 			 * Checks for exact type due to: https://www.php.net/manual/en/function.file-put-contents.php
@@ -1208,13 +1208,13 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 		} else {
 			$dirname = dirname( $filename );
 
-			if ( ! wp_mkdir_p( $dirname ) ) {
+			if ( ! WP_Functions_Functions::wp_mkdir_p( $dirname ) ) {
 				return new WP_Error(
 					'image_save_error',
 					sprintf(
 						/* translators: %s: Directory path. */
 						__( 'Unable to create directory %s. Is its parent directory writable by the server?' ),
-						esc_html( $dirname )
+						WP_Formatting_Functions::esc_html( $dirname )
 					)
 				);
 			}
@@ -1353,7 +1353,7 @@ class WP_Image_Editor_Imagick extends WP_Image_Editor {
 	protected function pdf_load_source() {
 		$filename = $this->pdf_setup();
 
-		if ( is_wp_error( $filename ) ) {
+		if ( WP_Load_Functions::is_wp_error( $filename ) ) {
 			return $filename;
 		}
 

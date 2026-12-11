@@ -16,7 +16,7 @@ class WP_Blocks_Social_Link_Functions {
 		$service_attr = $attributes['service'] ?? null;
 		$service      = is_string( $service_attr ) ? $service_attr : 'Icon';
 		$url          = $attributes['url'] ?? false;
-		$text         = $text ? $text : block_core_social_link_get_name( $service );
+		$text         = $text ? $text : WP_Blocks_Social_Link_Functions::block_core_social_link_get_name( $service );
 		$rel_attr     = $attributes['rel'] ?? null;
 		$rel          = is_string( $rel_attr ) ? $rel_attr : '';
 		$show_labels  = array_key_exists( 'showLabels', $block->context ) ? $block->context['showLabels'] : false;
@@ -34,8 +34,8 @@ class WP_Blocks_Social_Link_Functions {
 		 * Prepend emails with `mailto:` if not set.
 		 * The `is_email` returns false for emails with schema.
 		 */
-		if ( is_email( $url ) ) {
-			$url = 'mailto:' . antispambot( $url );
+		if ( WP_Formatting_Functions::is_email( $url ) ) {
+			$url = 'mailto:' . WP_Formatting_Functions::antispambot( $url );
 		}
 
 		/*
@@ -46,18 +46,18 @@ class WP_Blocks_Social_Link_Functions {
 			$url = 'https://' . $url;
 		}
 
-		$icon               = block_core_social_link_get_icon( $service );
+		$icon               = WP_Blocks_Social_Link_Functions::block_core_social_link_get_icon( $service );
 		$wrapper_attributes = get_block_wrapper_attributes(
 			array(
-				'class' => 'wp-social-link wp-social-link-' . $service . block_core_social_link_get_color_classes( $block->context ),
-				'style' => block_core_social_link_get_color_styles( $block->context ),
+				'class' => 'wp-social-link wp-social-link-' . $service . WP_Blocks_Social_Link_Functions::block_core_social_link_get_color_classes( $block->context ),
+				'style' => WP_Blocks_Social_Link_Functions::block_core_social_link_get_color_styles( $block->context ),
 			)
 		);
 
 		$link  = '<li ' . $wrapper_attributes . '>';
-		$link .= '<a href="' . esc_url( $url ) . '" class="wp-block-social-link-anchor">';
+		$link .= '<a href="' . WP_Formatting_Functions::esc_url( $url ) . '" class="wp-block-social-link-anchor">';
 		$link .= $icon;
-		$link .= '<span class="wp-block-social-link-label' . ( $show_labels ? '' : ' screen-reader-text' ) . '">' . esc_html( $text ) . '</span>';
+		$link .= '<span class="wp-block-social-link-label' . ( $show_labels ? '' : ' screen-reader-text' ) . '">' . WP_Formatting_Functions::esc_html( $text ) . '</span>';
 		$link .= '</a></li>';
 
 		$processor = new WP_HTML_Tag_Processor( $link );
@@ -73,7 +73,7 @@ class WP_Blocks_Social_Link_Functions {
 
 	/** @see register_block_core_social_link() */
 	public static function register_block_core_social_link() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/social-link',
 			array(
 				'render_callback' => 'render_block_core_social_link',
@@ -83,7 +83,7 @@ class WP_Blocks_Social_Link_Functions {
 
 	/** @see block_core_social_link_get_icon() */
 	public static function block_core_social_link_get_icon( $service ) {
-		$services = block_core_social_link_services();
+		$services = WP_Blocks_Social_Link_Functions::block_core_social_link_services();
 		if ( is_string( $service ) && isset( $services[ $service ] ) && isset( $services[ $service ]['icon'] ) ) {
 			return $services[ $service ]['icon'];
 		}
@@ -93,7 +93,7 @@ class WP_Blocks_Social_Link_Functions {
 
 	/** @see block_core_social_link_get_name() */
 	public static function block_core_social_link_get_name( $service ) {
-		$services = block_core_social_link_services();
+		$services = WP_Blocks_Social_Link_Functions::block_core_social_link_services();
 		if ( is_string( $service ) && isset( $services[ $service ] ) && isset( $services[ $service ]['name'] ) ) {
 			return $services[ $service ]['name'];
 		}

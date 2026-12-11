@@ -27,4 +27,4 @@ function render_block_core_comments_pagination( $attributes, $content ) {
 function register_block_core_comments_pagination() {
 	return WP_Blocks_Comments_Pagination_Functions::register_block_core_comments_pagination();
 }
-add_action( 'init', 'register_block_core_comments_pagination' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comments_pagination' );

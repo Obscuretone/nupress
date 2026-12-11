@@ -8,16 +8,16 @@
 class WP_Blocks_Comment_Edit_Link_Functions {
 	/** @see render_block_core_comment_edit_link() */
 	public static function render_block_core_comment_edit_link( $attributes, $content, $block ) {
-		if ( ! isset( $block->context['commentId'] ) || ! current_user_can( 'edit_comment', $block->context['commentId'] ) ) {
+		if ( ! isset( $block->context['commentId'] ) || ! WP_Capabilities_Functions::current_user_can( 'edit_comment', $block->context['commentId'] ) ) {
 			return '';
 		}
 
-		$edit_comment_link = get_edit_comment_link( $block->context['commentId'] );
+		$edit_comment_link = WP_Link_Template_Functions::get_edit_comment_link( $block->context['commentId'] );
 
 		$link_atts = '';
 
 		if ( ! empty( $attributes['linkTarget'] ) ) {
-			$link_atts .= sprintf( 'target="%s"', esc_attr( $attributes['linkTarget'] ) );
+			$link_atts .= sprintf( 'target="%s"', WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ) );
 		}
 
 		$classes = array();
@@ -33,7 +33,7 @@ class WP_Blocks_Comment_Edit_Link_Functions {
 		return sprintf(
 			'<div %1$s><a href="%2$s" %3$s>%4$s</a></div>',
 			$wrapper_attributes,
-			esc_url( $edit_comment_link ),
+			WP_Formatting_Functions::esc_url( $edit_comment_link ),
 			$link_atts,
 			esc_html__( 'Edit' )
 		);
@@ -41,7 +41,7 @@ class WP_Blocks_Comment_Edit_Link_Functions {
 
 	/** @see register_block_core_comment_edit_link() */
 	public static function register_block_core_comment_edit_link() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/comment-edit-link',
 			array(
 				'render_callback' => 'render_block_core_comment_edit_link',

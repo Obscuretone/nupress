@@ -162,7 +162,7 @@ class WP_Scripts extends WP_Dependencies {
 	 */
 	public function __construct() {
 		$this->init();
-		add_action( 'init', array( $this, 'init' ), 0 );
+		WP_Plugin_Functions::add_action( 'init', array( $this, 'init' ), 0 );
 	}
 
 	/**
@@ -217,7 +217,7 @@ class WP_Scripts extends WP_Dependencies {
 	 * @phpstan-return ( $display is true ? true|null : string|null )
 	 */
 	public function print_scripts_l10n( $handle, $display = true ) {
-		_deprecated_function( __FUNCTION__, '3.3.0', 'WP_Scripts::print_extra_script()' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '3.3.0', 'WP_Scripts::print_extra_script()' );
 		return $this->print_extra_script( $handle, $display );
 	}
 
@@ -248,7 +248,7 @@ class WP_Scripts extends WP_Dependencies {
 			return $output;
 		}
 
-		wp_print_inline_script_tag( $output, array( 'id' => "{$handle}-js-extra" ) );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( $output, array( 'id' => "{$handle}-js-extra" ) );
 
 		return true;
 	}
@@ -351,7 +351,7 @@ class WP_Scripts extends WP_Dependencies {
 			 */
 			$source_url    = rawurlencode( "{$handle}-js-translations" );
 			$translations .= "\n//# sourceURL={$source_url}";
-			$translations  = wp_get_inline_script_tag( $translations, array( 'id' => "{$handle}-js-translations" ) );
+			$translations  = WP_Script_Loader_Functions::wp_get_inline_script_tag( $translations, array( 'id' => "{$handle}-js-translations" ) );
 		}
 
 		$this->print_extra_script( $handle );
@@ -365,7 +365,7 @@ class WP_Scripts extends WP_Dependencies {
 			return true;
 		}
 
-		$src = esc_url_raw( $this->get_src( $handle ) );
+		$src = WP_Formatting_Functions::esc_url_raw( $this->get_src( $handle ) );
 
 		if ( ! $src ) {
 			return true;
@@ -401,7 +401,7 @@ class WP_Scripts extends WP_Dependencies {
 		}
 
 		$tag  = $translations . $before_script;
-		$tag .= wp_get_script_tag( $attr );
+		$tag .= WP_Script_Loader_Functions::wp_get_script_tag( $attr );
 		$tag .= $after_script;
 
 		/**
@@ -533,7 +533,7 @@ class WP_Scripts extends WP_Dependencies {
 	 * @return string|false Script data on success, false otherwise.
 	 */
 	public function print_inline_script( $handle, $position = 'after', $display = true ) {
-		_deprecated_function( __METHOD__, '6.3.0', 'WP_Scripts::get_inline_script_data() or WP_Scripts::get_inline_script_tag()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.3.0', 'WP_Scripts::get_inline_script_data() or WP_Scripts::get_inline_script_tag()' );
 
 		$output = $this->get_inline_script_data( $handle, $position );
 		if ( empty( $output ) ) {
@@ -590,7 +590,7 @@ class WP_Scripts extends WP_Dependencies {
 
 		$id = "{$handle}-js-{$position}";
 
-		return wp_get_inline_script_tag( $js, compact( 'id' ) );
+		return WP_Script_Loader_Functions::wp_get_inline_script_tag( $js, compact( 'id' ) );
 	}
 
 	/**
@@ -614,7 +614,7 @@ class WP_Scripts extends WP_Dependencies {
 		}
 
 		if ( ! is_array( $l10n ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: $l10n, 2: wp_add_inline_script() */
@@ -643,7 +643,7 @@ class WP_Scripts extends WP_Dependencies {
 			}
 		}
 
-		$script = "var $object_name = " . wp_json_encode( $l10n, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';';
+		$script = "var $object_name = " . WP_Functions_Functions::wp_json_encode( $l10n, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';';
 
 		if ( ! empty( $after ) ) {
 			$script .= "\n$after;";
@@ -734,7 +734,7 @@ class WP_Scripts extends WP_Dependencies {
 			$path = $this->registered[ $handle ]->translations_path;
 		}
 
-		$json_translations = load_script_textdomain( $handle, $domain, $path );
+		$json_translations = WP_L10n_Functions::load_script_textdomain( $handle, $domain, $path );
 
 		if ( ! $json_translations ) {
 			return false;
@@ -751,7 +751,7 @@ JS;
 		if ( $display ) {
 			$source_url = rawurlencode( "{$handle}-js-translations" );
 			$output    .= "\n//# sourceURL={$source_url}";
-			wp_print_inline_script_tag( $output, array( 'id' => "{$handle}-js-translations" ) );
+			WP_Script_Loader_Functions::wp_print_inline_script_tag( $output, array( 'id' => "{$handle}-js-translations" ) );
 		}
 
 		return $output;
@@ -824,7 +824,7 @@ JS;
 	 * @return bool True if found, false if not.
 	 */
 	public function in_default_dir( $src ) {
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 
 		if ( ! $this->default_dirs ) {
 			return true;
@@ -859,7 +859,7 @@ JS;
 
 		if ( 'strategy' === $key ) {
 			if ( ! empty( $value ) && ! $this->is_delayed_strategy( $value ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: $strategy, 2: $handle */
@@ -871,7 +871,7 @@ JS;
 				);
 				return false;
 			} elseif ( ! $this->registered[ $handle ]->src && $this->is_delayed_strategy( $value ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: $strategy, 2: $handle */
@@ -888,7 +888,7 @@ JS;
 				$value = 'auto';
 			}
 			if ( ! $this->is_valid_fetchpriority( $value ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: $fetchpriority, 2: $handle */
@@ -900,7 +900,7 @@ JS;
 				);
 				return false;
 			} elseif ( ! $this->registered[ $handle ]->src ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: $fetchpriority, 2: $handle */
@@ -914,7 +914,7 @@ JS;
 			}
 		} elseif ( 'module_dependencies' === $key ) {
 			if ( ! is_array( $value ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: 'module_dependencies', 2: Script handle. */
@@ -941,7 +941,7 @@ JS;
 			}
 
 			if ( $has_invalid_ids ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: Script handle, 2: 'module_dependencies' */
@@ -1228,7 +1228,7 @@ JS;
 			/* translators: 1: Script handle, 2: List of missing dependency handles. */
 			__( 'The script with the handle "%1$s" was enqueued with dependencies that are not registered: %2$s.' ),
 			$handle,
-			implode( wp_get_list_item_separator(), $missing_dependency_handles )
+			implode( WP_L10n_Functions::wp_get_list_item_separator(), $missing_dependency_handles )
 		);
 	}
 }

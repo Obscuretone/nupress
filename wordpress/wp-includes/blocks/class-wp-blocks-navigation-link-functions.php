@@ -70,7 +70,7 @@ class WP_Blocks_Navigation_Link_Functions {
 
 	/** @see block_core_navigation_link_build_css_font_sizes() */
 	public static function block_core_navigation_link_build_css_font_sizes( $context ) {
-		_deprecated_function( 'block_core_navigation_link_build_css_font_sizes', '7.0.0' );
+		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_link_build_css_font_sizes', '7.0.0' );
 
 		// CSS classes.
 		$font_sizes = array(
@@ -88,7 +88,7 @@ class WP_Blocks_Navigation_Link_Functions {
 			// Add the custom font size inline style.
 			$font_sizes['inline_styles'] = sprintf(
 				'font-size: %s;',
-				wp_get_typography_font_size_value(
+				WP_Block_Supports_Typography_Functions::wp_get_typography_font_size_value(
 					array(
 						'size' => $context['style']['typography']['fontSize'],
 					)
@@ -101,12 +101,12 @@ class WP_Blocks_Navigation_Link_Functions {
 
 	/** @see block_core_navigation_link_render_submenu_icon() */
 	public static function block_core_navigation_link_render_submenu_icon() {
-		_deprecated_function(
+		WP_Functions_Functions::_deprecated_function(
 			'block_core_navigation_link_render_submenu_icon',
 			'7.0.0',
 			'block_core_shared_navigation_render_submenu_icon()'
 		);
-		return block_core_shared_navigation_render_submenu_icon();
+		return WP_Blocks_Navigation_Link_Shared_Render_Submenu_Icon_Functions::block_core_shared_navigation_render_submenu_icon();
 	}
 
 	/** @see block_core_navigation_link_maybe_urldecode() */
@@ -117,7 +117,7 @@ class WP_Blocks_Navigation_Link_Functions {
 
 		$is_url_encoded = false;
 		$query          = parse_url( $url, PHP_URL_QUERY );
-		$query_params   = wp_parse_args( $query );
+		$query_params   = WP_Functions_Functions::wp_parse_args( $query );
 
 		foreach ( $query_params as $query_param ) {
 			$can_query_param_be_encoded = is_string( $query_param ) && ! empty( $query_param );
@@ -143,7 +143,7 @@ class WP_Blocks_Navigation_Link_Functions {
 		if ( defined( 'IS_GUTENBERG_PLUGIN' ) && IS_GUTENBERG_PLUGIN ) {
 			$should_render = gutenberg_block_core_shared_navigation_item_should_render( $attributes, $block );
 		} else {
-			$should_render = block_core_shared_navigation_item_should_render( $attributes, $block );
+			$should_render = WP_Blocks_Navigation_Link_Shared_Item_Should_Render_Functions::block_core_shared_navigation_item_should_render( $attributes, $block );
 		}
 		if ( ! $should_render ) {
 			return '';
@@ -165,10 +165,10 @@ class WP_Blocks_Navigation_Link_Functions {
 
 		$css_classes = trim( implode( ' ', $classes ) );
 		$kind        = empty( $attributes['kind'] ) ? 'post_type' : str_replace( '-', '_', $attributes['kind'] );
-		$is_active   = ! empty( $attributes['id'] ) && get_queried_object_id() === (int) $attributes['id'] && ! empty( get_queried_object()->$kind );
+		$is_active   = ! empty( $attributes['id'] ) && WP_Query_Functions::get_queried_object_id() === (int) $attributes['id'] && ! empty( WP_Query_Functions::get_queried_object()->$kind );
 
-		if ( is_post_type_archive() && ! empty( $attributes['url'] ) ) {
-			$queried_archive_link = get_post_type_archive_link( get_queried_object()->name );
+		if ( WP_Query_Functions::is_post_type_archive() && ! empty( $attributes['url'] ) ) {
+			$queried_archive_link = WP_Link_Template_Functions::get_post_type_archive_link( WP_Query_Functions::get_queried_object()->name );
 			if ( $attributes['url'] === $queried_archive_link ) {
 				$is_active = true;
 			}
@@ -185,7 +185,7 @@ class WP_Blocks_Navigation_Link_Functions {
 
 		// Start appending HTML attributes to anchor tag.
 		if ( isset( $attributes['url'] ) ) {
-			$html .= ' href="' . esc_url( block_core_navigation_link_maybe_urldecode( $attributes['url'] ) ) . '"';
+			$html .= ' href="' . WP_Formatting_Functions::esc_url( WP_Blocks_Navigation_Link_Functions::block_core_navigation_link_maybe_urldecode( $attributes['url'] ) ) . '"';
 		}
 
 		if ( $is_active ) {
@@ -197,13 +197,13 @@ class WP_Blocks_Navigation_Link_Functions {
 		}
 
 		if ( isset( $attributes['rel'] ) ) {
-			$html .= ' rel="' . esc_attr( $attributes['rel'] ) . '"';
+			$html .= ' rel="' . WP_Formatting_Functions::esc_attr( $attributes['rel'] ) . '"';
 		} elseif ( isset( $attributes['nofollow'] ) && $attributes['nofollow'] ) {
 			$html .= ' rel="nofollow"';
 		}
 
 		if ( isset( $attributes['title'] ) ) {
-			$html .= ' title="' . esc_attr( $attributes['title'] ) . '"';
+			$html .= ' title="' . WP_Formatting_Functions::esc_attr( $attributes['title'] ) . '"';
 		}
 
 		// End appending HTML attributes to anchor tag.
@@ -214,7 +214,7 @@ class WP_Blocks_Navigation_Link_Functions {
 			'<span class="wp-block-navigation-item__label">';
 
 		if ( isset( $attributes['label'] ) ) {
-			$html .= wp_kses_post( $attributes['label'] );
+			$html .= WP_Kses_Functions::wp_kses_post( $attributes['label'] );
 		}
 
 		$html .= '</span>';
@@ -222,7 +222,7 @@ class WP_Blocks_Navigation_Link_Functions {
 		// Add description if available.
 		if ( ! empty( $attributes['description'] ) ) {
 			$html .= '<span class="wp-block-navigation-item__description">';
-			$html .= wp_kses_post( $attributes['description'] );
+			$html .= WP_Kses_Functions::wp_kses_post( $attributes['description'] );
 			$html .= '</span>';
 		}
 
@@ -235,7 +235,7 @@ class WP_Blocks_Navigation_Link_Functions {
 			if ( defined( 'IS_GUTENBERG_PLUGIN' ) && IS_GUTENBERG_PLUGIN ) {
 				$html .= gutenberg_block_core_shared_navigation_render_submenu_icon();
 			} else {
-				$html .= block_core_shared_navigation_render_submenu_icon();
+				$html .= WP_Blocks_Navigation_Link_Shared_Render_Submenu_Icon_Functions::block_core_shared_navigation_render_submenu_icon();
 			}
 			$html .= '</span>';
 		}
@@ -350,7 +350,7 @@ class WP_Blocks_Navigation_Link_Functions {
 			return $variations;
 		}
 
-		$generated_variations = block_core_navigation_link_build_variations();
+		$generated_variations = WP_Blocks_Navigation_Link_Functions::block_core_navigation_link_build_variations();
 
 		/*
 		 * IMPORTANT: Order matters for deduplication.
@@ -377,8 +377,8 @@ class WP_Blocks_Navigation_Link_Functions {
 
 	/** @see block_core_navigation_link_build_variations() */
 	public static function block_core_navigation_link_build_variations() {
-		$post_types = get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
-		$taxonomies = get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' );
+		$post_types = WP_Post_Functions::get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
+		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' );
 
 		/*
 		 * Use two separate arrays as a way to order the variations in the UI.
@@ -391,7 +391,7 @@ class WP_Blocks_Navigation_Link_Functions {
 
 		if ( $post_types ) {
 			foreach ( $post_types as $post_type ) {
-				$variation = build_variation_for_navigation_link( $post_type, 'post-type' );
+				$variation = WP_Blocks_Navigation_Link_Functions::build_variation_for_navigation_link( $post_type, 'post-type' );
 				if ( $post_type->_builtin ) {
 					$built_ins[] = $variation;
 				} else {
@@ -401,7 +401,7 @@ class WP_Blocks_Navigation_Link_Functions {
 		}
 		if ( $taxonomies ) {
 			foreach ( $taxonomies as $taxonomy ) {
-				$variation = build_variation_for_navigation_link( $taxonomy, 'taxonomy' );
+				$variation = WP_Blocks_Navigation_Link_Functions::build_variation_for_navigation_link( $taxonomy, 'taxonomy' );
 				if ( $taxonomy->_builtin ) {
 					$built_ins[] = $variation;
 				} else {
@@ -417,7 +417,7 @@ class WP_Blocks_Navigation_Link_Functions {
 
 	/** @see register_block_core_navigation_link() */
 	public static function register_block_core_navigation_link() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/navigation-link',
 			array(
 				'render_callback' => 'render_block_core_navigation_link',

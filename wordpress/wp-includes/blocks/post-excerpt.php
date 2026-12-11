@@ -27,7 +27,7 @@ function render_block_core_post_excerpt( $attributes, $content, $block ) {
 function register_block_core_post_excerpt() {
 	return WP_Blocks_Post_Excerpt_Functions::register_block_core_post_excerpt();
 }
-add_action( 'init', 'register_block_core_post_excerpt' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_excerpt' );
 
 /**
  * Callback for the excerpt_length filter to override the excerpt length.
@@ -46,6 +46,6 @@ function block_core_post_excerpt_excerpt_length() {
 	return WP_Blocks_Post_Excerpt_Functions::block_core_post_excerpt_excerpt_length();
 }
 
-if ( is_admin() ) {
-	add_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
+if ( WP_Load_Functions::is_admin() ) {
+	WP_Plugin_Functions::add_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
 }

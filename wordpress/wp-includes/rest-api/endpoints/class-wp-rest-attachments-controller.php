@@ -81,7 +81,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function register_routes() {
 		parent::register_routes();
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[\d]+)/post-process',
 			array(
@@ -101,7 +101,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				),
 			)
 		);
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[\d]+)/edit',
 			array(
@@ -112,8 +112,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			)
 		);
 
-		if ( wp_is_client_side_media_processing_enabled() ) {
-			register_rest_route(
+		if ( WP_Media_Functions::wp_is_client_side_media_processing_enabled() ) {
+			WP_REST_Api_Functions::register_rest_route(
 				$this->namespace,
 				'/' . $this->rest_base . '/(?P<id>[\d]+)/sideload',
 				array(
@@ -150,8 +150,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 									 * validation, so apply the declared schema (type, minLength,
 									 * minItems) before the enum check below.
 									 */
-									$schema_validity = rest_validate_request_arg( $value, $request, $param );
-									if ( is_wp_error( $schema_validity ) ) {
+									$schema_validity = WP_REST_Api_Functions::rest_validate_request_arg( $value, $request, $param );
+									if ( WP_Load_Functions::is_wp_error( $schema_validity ) ) {
 										return $schema_validity;
 									}
 
@@ -170,7 +170,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				)
 			);
 
-			register_rest_route(
+			WP_REST_Api_Functions::register_rest_route(
 				$this->namespace,
 				'/' . $this->rest_base . '/(?P<id>[\d]+)/finalize',
 				array(
@@ -207,8 +207,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 									 * guarantees each entry is an object carrying an image_size of
 									 * the declared type.
 									 */
-									$schema_validity = rest_validate_request_arg( $value, $request, $param );
-									if ( is_wp_error( $schema_validity ) ) {
+									$schema_validity = WP_REST_Api_Functions::rest_validate_request_arg( $value, $request, $param );
+									if ( WP_Load_Functions::is_wp_error( $schema_validity ) ) {
 										return $schema_validity;
 									}
 
@@ -220,7 +220,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 											sprintf( '%s[%s][image_size]', $param, $index )
 										);
 
-										if ( is_wp_error( $validity ) ) {
+										if ( WP_Load_Functions::is_wp_error( $validity ) ) {
 											return $validity;
 										}
 									}
@@ -318,8 +318,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				 * rest_validate_request_arg(), so re-apply it first to keep
 				 * the schema checks (string type, uri format) enforced.
 				 */
-				$valid = rest_validate_request_arg( $url, $request, $param );
-				if ( is_wp_error( $valid ) ) {
+				$valid = WP_REST_Api_Functions::rest_validate_request_arg( $url, $request, $param );
+				if ( WP_Load_Functions::is_wp_error( $valid ) ) {
 					return $valid;
 				}
 
@@ -328,7 +328,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				 * enforces an HTTP(S) scheme and blocks private, local, and otherwise
 				 * disallowed hosts, guarding the sideload against SSRF.
 				 */
-				if ( false === wp_http_validate_url( $url ) ) {
+				if ( false === WP_HTTP_Functions::wp_http_validate_url( $url ) ) {
 					return new WP_Error(
 						'rest_invalid_url',
 						__( 'Invalid URL. Provide a valid, publicly reachable HTTP or HTTPS image URL.' ),
@@ -387,7 +387,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Filter query clauses to include filenames.
 		if ( isset( $query_args['s'] ) ) {
-			add_filter( 'wp_allow_query_attachment_by_filename', '__return_true' );
+			WP_Plugin_Functions::add_filter( 'wp_allow_query_attachment_by_filename', '__return_true' );
 		}
 
 		return $query_args;
@@ -404,11 +404,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	public function create_item_permissions_check( $request ) {
 		$ret = parent::create_item_permissions_check( $request );
 
-		if ( ! $ret || is_wp_error( $ret ) ) {
+		if ( ! $ret || WP_Load_Functions::is_wp_error( $ret ) ) {
 			return $ret;
 		}
 
-		if ( ! current_user_can( 'upload_files' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 			return new WP_Error(
 				'rest_cannot_create',
 				__( 'Sorry, you are not allowed to upload media on this site.' ),
@@ -417,11 +417,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// Attaching media to a post requires ability to edit said post.
-		if ( ! empty( $request['post'] ) && ! current_user_can( 'edit_post', (int) $request['post'] ) ) {
+		if ( ! empty( $request['post'] ) && ! WP_Capabilities_Functions::current_user_can( 'edit_post', (int) $request['post'] ) ) {
 			return new WP_Error(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to upload media to this post.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 		$files = $request->get_file_params();
@@ -447,7 +447,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * to skip sub sizes on a site without it does not make an unsupported
 		 * image type any more usable.
 		 */
-		if ( wp_is_client_side_media_processing_enabled() && false === $request['generate_sub_sizes'] ) {
+		if ( WP_Media_Functions::wp_is_client_side_media_processing_enabled() && false === $request['generate_sub_sizes'] ) {
 			$prevent_unsupported_uploads = false;
 		}
 
@@ -485,7 +485,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			// Check if the image editor supports the type or ignore if it isn't a format resizable by an editor.
 			if (
 				! in_array( $files['file']['type'], $editor_non_resizable_formats, true ) &&
-				! wp_image_editor_supports( array( 'mime_type' => $files['file']['type'] ) )
+				! WP_Media_Functions::wp_image_editor_supports( array( 'mime_type' => $files['file']['type'] ) )
 			) {
 				return new WP_Error(
 					'rest_upload_image_type_not_supported',
@@ -508,7 +508,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, WP_Error object on failure.
 	 */
 	public function create_item( $request ) {
-		if ( ! empty( $request['post'] ) && in_array( get_post_type( $request['post'] ), array( 'revision', 'attachment' ), true ) ) {
+		if ( ! empty( $request['post'] ) && in_array( WP_Post_Functions::get_post_type( $request['post'] ), array( 'revision', 'attachment' ), true ) ) {
 			return new WP_Error(
 				'rest_invalid_param',
 				__( 'Invalid parent type.' ),
@@ -541,25 +541,25 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Handle generate_sub_sizes parameter.
 		if ( false === $request['generate_sub_sizes'] ) {
-			add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 100 );
-			add_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
+			WP_Plugin_Functions::add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 100 );
+			WP_Plugin_Functions::add_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
 			// Disable server-side EXIF rotation so the client can handle it.
 			// This preserves the original orientation value in the metadata.
-			add_filter( 'wp_image_maybe_exif_rotate', '__return_false', 100 );
+			WP_Plugin_Functions::add_filter( 'wp_image_maybe_exif_rotate', '__return_false', 100 );
 			// Disable server-side "big image" downscaling; the client supplies its
 			// own scaled version via the sideload endpoint. Scaling here would
 			// create a conflicting "-scaled" file and orphan the full-size upload.
-			add_filter( 'big_image_size_threshold', '__return_false', 100 );
+			WP_Plugin_Functions::add_filter( 'big_image_size_threshold', '__return_false', 100 );
 		}
 
 		// Handle convert_format parameter.
 		if ( false === $request['convert_format'] ) {
-			add_filter( 'image_editor_output_format', '__return_empty_array', 100 );
+			WP_Plugin_Functions::add_filter( 'image_editor_output_format', '__return_empty_array', 100 );
 		}
 
 		$insert = $this->insert_attachment( $request );
 
-		if ( is_wp_error( $insert ) ) {
+		if ( WP_Load_Functions::is_wp_error( $insert ) ) {
 			$this->remove_client_side_media_processing_filters();
 			return $insert;
 		}
@@ -571,13 +571,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$file          = $insert['file'];
 
 		if ( isset( $request['alt_text'] ) ) {
-			update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $request['alt_text'] ) );
+			WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_image_alt', WP_Formatting_Functions::sanitize_text_field( $request['alt_text'] ) );
 		}
 
 		if ( ! empty( $schema['properties']['featured_media'] ) && isset( $request['featured_media'] ) ) {
 			$thumbnail_update = $this->handle_featured_media( $request['featured_media'], $attachment_id );
 
-			if ( is_wp_error( $thumbnail_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $thumbnail_update ) ) {
 				$this->remove_client_side_media_processing_filters();
 				return $thumbnail_update;
 			}
@@ -586,23 +586,23 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $attachment_id );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				$this->remove_client_side_media_processing_filters();
 				return $meta_update;
 			}
 		}
 
-		$attachment    = get_post( $attachment_id );
+		$attachment    = WP_Post_Functions::get_post( $attachment_id );
 		$fields_update = $this->update_additional_fields_for_object( $attachment, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			$this->remove_client_side_media_processing_filters();
 			return $fields_update;
 		}
 
 		$terms_update = $this->handle_terms( $attachment_id, $request );
 
-		if ( is_wp_error( $terms_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $terms_update ) ) {
 			$this->remove_client_side_media_processing_filters();
 			return $terms_update;
 		}
@@ -620,9 +620,9 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 */
 		do_action( 'rest_after_insert_attachment', $attachment, $request, true );
 
-		wp_after_insert_post( $attachment, false, null );
+		WP_Post_Functions::wp_after_insert_post( $attachment, false, null );
 
-		if ( wp_is_serving_rest_request() ) {
+		if ( WP_Functions_Functions::wp_is_serving_rest_request() ) {
 			/*
 			 * Set a custom header with the attachment_id.
 			 * Used by the browser/client to resume creating image sub-sizes after a PHP fatal error.
@@ -638,14 +638,14 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * Post-process the upload (create image sub-sizes, make PDF thumbnails, etc.) and insert attachment meta.
 		 * At this point the server may run out of resources and post-processing of uploaded images may fail.
 		 */
-		wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $file ) );
+		WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, WP_Admin_Image_Functions::wp_generate_attachment_metadata( $attachment_id, $file ) );
 
 		$this->remove_client_side_media_processing_filters();
 
 		$response = $this->prepare_item_for_response( $attachment, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 		$response->set_status( 201 );
-		$response->header( 'Location', rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $attachment_id ) ) );
+		$response->header( 'Location', WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $attachment_id ) ) );
 
 		return $response;
 	}
@@ -670,8 +670,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
 		// Derive the filename from the URL path before downloading anything.
-		$url_path = wp_parse_url( $url, PHP_URL_PATH );
-		$filename = $url_path ? wp_basename( $url_path ) : '';
+		$url_path = WP_HTTP_Functions::wp_parse_url( $url, PHP_URL_PATH );
+		$filename = $url_path ? WP_Formatting_Functions::wp_basename( $url_path ) : '';
 		if ( '' === $filename ) {
 			return new WP_Error(
 				'rest_invalid_url',
@@ -686,7 +686,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * wp_check_filetype_and_ext()), but checking first avoids downloading
 		 * files that can never be accepted, such as PHP scripts.
 		 */
-		$filetype = wp_check_filetype( $filename );
+		$filetype = WP_Functions_Functions::wp_check_filetype( $filename );
 		if ( ! $filetype['type'] || ! str_starts_with( $filetype['type'], 'image/' ) ) {
 			return new WP_Error(
 				'rest_invalid_url',
@@ -704,7 +704,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 *
 		 * When `wp_max_upload_size` returns 0, no ceiling is applied.
 		 */
-		$max_size = (int) wp_max_upload_size();
+		$max_size = (int) WP_Media_Functions::wp_max_upload_size();
 
 		/*
 		 * Download the remote file with WordPress's HTTP API, which validates
@@ -721,16 +721,16 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		};
 
 		if ( $max_size > 0 ) {
-			add_filter( 'http_request_args', $limit_response_size );
+			WP_Plugin_Functions::add_filter( 'http_request_args', $limit_response_size );
 		}
 
-		$tmp_file = download_url( $url );
+		$tmp_file = WP_Admin_File_Functions::download_url( $url );
 
 		if ( $max_size > 0 ) {
-			remove_filter( 'http_request_args', $limit_response_size );
+			WP_Plugin_Functions::remove_filter( 'http_request_args', $limit_response_size );
 		}
 
-		if ( is_wp_error( $tmp_file ) ) {
+		if ( WP_Load_Functions::is_wp_error( $tmp_file ) ) {
 			return $tmp_file;
 		}
 
@@ -740,16 +740,16 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		);
 
 		$size_check = self::check_upload_size( $file_array );
-		if ( is_wp_error( $size_check ) ) {
+		if ( WP_Load_Functions::is_wp_error( $size_check ) ) {
 			if ( file_exists( $tmp_file ) ) {
-				wp_delete_file( $tmp_file );
+				WP_Functions_Functions::wp_delete_file( $tmp_file );
 			}
 			return $size_check;
 		}
 
-		if ( $max_size > 0 && wp_filesize( $tmp_file ) > $max_size ) {
+		if ( $max_size > 0 && WP_Functions_Functions::wp_filesize( $tmp_file ) > $max_size ) {
 			if ( file_exists( $tmp_file ) ) {
-				wp_delete_file( $tmp_file );
+				WP_Functions_Functions::wp_delete_file( $tmp_file );
 			}
 
 			return new WP_Error(
@@ -760,7 +760,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			);
 		}
 
-		$sideloaded = wp_handle_sideload( $file_array, array( 'test_form' => false ), $time );
+		$sideloaded = WP_Admin_File_Functions::wp_handle_sideload( $file_array, array( 'test_form' => false ), $time );
 
 		if ( isset( $sideloaded['error'] ) ) {
 			/*
@@ -768,7 +768,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			 * explicitly when it fails.
 			 */
 			if ( file_exists( $tmp_file ) ) {
-				wp_delete_file( $tmp_file );
+				WP_Functions_Functions::wp_delete_file( $tmp_file );
 			}
 
 			// Content that does not match an allowed type is a client error, not a server one.
@@ -796,11 +796,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @since 7.1.0
 	 */
 	private function remove_client_side_media_processing_filters(): void {
-		remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 100 );
-		remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
-		remove_filter( 'wp_image_maybe_exif_rotate', '__return_false', 100 );
-		remove_filter( 'image_editor_output_format', '__return_empty_array', 100 );
-		remove_filter( 'big_image_size_threshold', '__return_false', 100 );
+		WP_Plugin_Functions::remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 100 );
+		WP_Plugin_Functions::remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
+		WP_Plugin_Functions::remove_filter( 'wp_image_maybe_exif_rotate', '__return_false', 100 );
+		WP_Plugin_Functions::remove_filter( 'image_editor_output_format', '__return_empty_array', 100 );
+		WP_Plugin_Functions::remove_filter( 'big_image_size_threshold', '__return_false', 100 );
 	}
 
 	/**
@@ -820,7 +820,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Matches logic in media_handle_upload().
 		if ( ! empty( $request['post'] ) ) {
-			$post = get_post( $request['post'] );
+			$post = WP_Post_Functions::get_post( $request['post'] );
 			// The post date doesn't usually matter for pages, so don't backdate this upload.
 			if ( $post && 'page' !== $post->post_type && substr( $post->post_date, 0, 4 ) > 0 ) {
 				$time = $post->post_date;
@@ -842,11 +842,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$file = $this->upload_from_data( $request->get_body(), $headers, $time );
 		}
 
-		if ( is_wp_error( $file ) ) {
+		if ( WP_Load_Functions::is_wp_error( $file ) ) {
 			return $file;
 		}
 
-		$name       = wp_basename( $file['file'] );
+		$name       = WP_Formatting_Functions::wp_basename( $file['file'] );
 		$name_parts = pathinfo( $name );
 		$name       = trim( substr( $name, 0, -( 1 + strlen( $name_parts['extension'] ) ) ) );
 
@@ -859,10 +859,10 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		WP_Admin_Image_Functions::register_legacy_functions();
 
 		// Use image exif/iptc data for title and caption defaults if possible.
-		$image_meta = wp_read_image_metadata( $file );
+		$image_meta = WP_Admin_Image_Functions::wp_read_image_metadata( $file );
 
 		if ( ! empty( $image_meta ) ) {
-			if ( empty( $request['title'] ) && trim( $image_meta['title'] ) && ! is_numeric( sanitize_title( $image_meta['title'] ) ) ) {
+			if ( empty( $request['title'] ) && trim( $image_meta['title'] ) && ! is_numeric( WP_Formatting_Functions::sanitize_title( $image_meta['title'] ) ) ) {
 				$request['title'] = $image_meta['title'];
 			}
 
@@ -878,7 +878,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$attachment = $this->prepare_item_for_database( $request );
 
 		// The rest_pre_insert_attachment filter can return an error.
-		if ( is_wp_error( $attachment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $attachment ) ) {
 			return $attachment;
 		}
 
@@ -897,17 +897,17 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Fall back to the original approach.
 		if ( empty( $attachment->post_title ) ) {
-			$attachment->post_title = preg_replace( '/\.[^.]+$/', '', wp_basename( $file ) );
+			$attachment->post_title = preg_replace( '/\.[^.]+$/', '', WP_Formatting_Functions::wp_basename( $file ) );
 		}
 
 		// $post_parent is inherited from $attachment['post_parent'].
-		$id = wp_insert_attachment( wp_slash( (array) $attachment ), $file, 0, true, false );
+		$id = WP_Post_Functions::wp_insert_attachment( WP_Formatting_Functions::wp_slash( (array) $attachment ), $file, 0, true, false );
 
 		if ( trim( $alt ) ) {
-			update_post_meta( $id, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
+			WP_Post_Functions::update_post_meta( $id, '_wp_attachment_image_alt', WP_Formatting_Functions::sanitize_text_field( $alt ) );
 		}
 
-		if ( is_wp_error( $id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $id ) ) {
 			if ( 'db_update_error' === $id->get_error_code() ) {
 				$id->add_data( array( 'status' => 500 ) );
 			} else {
@@ -917,7 +917,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			return $id;
 		}
 
-		$attachment = get_post( $id );
+		$attachment = WP_Post_Functions::get_post( $id );
 
 		/**
 		 * Fires after a single attachment is created or updated via the REST API.
@@ -946,15 +946,15 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @return bool|WP_Error Whether the post thumbnail was successfully deleted, otherwise WP_Error.
 	 */
 	protected function handle_featured_media( $featured_media, $post_id ) {
-		$post_type         = get_post_type( $post_id );
-		$thumbnail_support = current_theme_supports( 'post-thumbnails', $post_type ) && post_type_supports( $post_type, 'thumbnail' );
+		$post_type         = WP_Post_Functions::get_post_type( $post_id );
+		$thumbnail_support = WP_Theme_Functions::current_theme_supports( 'post-thumbnails', $post_type ) && WP_Post_Functions::post_type_supports( $post_type, 'thumbnail' );
 
 		// Similar check as in wp_insert_post().
-		if ( ! $thumbnail_support && get_post_mime_type( $post_id ) ) {
-			if ( wp_attachment_is( 'audio', $post_id ) ) {
-				$thumbnail_support = post_type_supports( 'attachment:audio', 'thumbnail' ) || current_theme_supports( 'post-thumbnails', 'attachment:audio' );
-			} elseif ( wp_attachment_is( 'video', $post_id ) ) {
-				$thumbnail_support = post_type_supports( 'attachment:video', 'thumbnail' ) || current_theme_supports( 'post-thumbnails', 'attachment:video' );
+		if ( ! $thumbnail_support && WP_Post_Functions::get_post_mime_type( $post_id ) ) {
+			if ( WP_Post_Functions::wp_attachment_is( 'audio', $post_id ) ) {
+				$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:audio', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:audio' );
+			} elseif ( WP_Post_Functions::wp_attachment_is( 'video', $post_id ) ) {
+				$thumbnail_support = WP_Post_Functions::post_type_supports( 'attachment:video', 'thumbnail' ) || WP_Theme_Functions::current_theme_supports( 'post-thumbnails', 'attachment:video' );
 			}
 		}
 
@@ -967,7 +967,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			sprintf(
 				/* translators: %s: attachment mime type */
 				__( 'This site does not support post thumbnails on attachments with MIME type %s.' ),
-				get_post_mime_type( $post_id )
+				WP_Post_Functions::get_post_mime_type( $post_id )
 			),
 			array( 'status' => 400 )
 		);
@@ -982,7 +982,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, WP_Error object on failure.
 	 */
 	public function update_item( $request ) {
-		if ( ! empty( $request['post'] ) && in_array( get_post_type( $request['post'] ), array( 'revision', 'attachment' ), true ) ) {
+		if ( ! empty( $request['post'] ) && in_array( WP_Post_Functions::get_post_type( $request['post'] ), array( 'revision', 'attachment' ), true ) ) {
 			return new WP_Error(
 				'rest_invalid_param',
 				__( 'Invalid parent type.' ),
@@ -990,25 +990,25 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			);
 		}
 
-		$attachment_before = get_post( $request['id'] );
+		$attachment_before = WP_Post_Functions::get_post( $request['id'] );
 		$response          = parent::update_item( $request );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 		$data     = $response->get_data();
 
 		if ( isset( $request['alt_text'] ) ) {
-			update_post_meta( $data['id'], '_wp_attachment_image_alt', $request['alt_text'] );
+			WP_Post_Functions::update_post_meta( $data['id'], '_wp_attachment_image_alt', $request['alt_text'] );
 		}
 
-		$attachment = get_post( $request['id'] );
+		$attachment = WP_Post_Functions::get_post( $request['id'] );
 
 		$fields_update = $this->update_additional_fields_for_object( $attachment, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -1017,10 +1017,10 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-attachments-controller.php */
 		do_action( 'rest_after_insert_attachment', $attachment, $request, false );
 
-		wp_after_insert_post( $attachment, true, $attachment_before );
+		WP_Post_Functions::wp_after_insert_post( $attachment, true, $attachment_before );
 
 		$response = $this->prepare_item_for_response( $attachment, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		return $response;
 	}
@@ -1037,13 +1037,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		switch ( $request['action'] ) {
 			case 'create-image-subsizes':
 				WP_Admin_Image_Functions::register_legacy_functions();
-				wp_update_image_subsizes( $request['id'] );
+				WP_Admin_Image_Functions::wp_update_image_subsizes( $request['id'] );
 				break;
 		}
 
 		$request['context'] = 'edit';
 
-		return $this->prepare_item_for_response( get_post( $request['id'] ), $request );
+		return $this->prepare_item_for_response( WP_Post_Functions::get_post( $request['id'] ), $request );
 	}
 
 	/**
@@ -1067,11 +1067,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
 	 */
 	public function edit_media_item_permissions_check( $request ) {
-		if ( ! current_user_can( 'upload_files' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 			return new WP_Error(
 				'rest_cannot_edit_image',
 				__( 'Sorry, you are not allowed to upload media on this site.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -1094,13 +1094,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$attachment_id = $request['id'];
 
 		// This also confirms the attachment is an image.
-		$image_file = wp_get_original_image_path( $attachment_id );
-		$image_meta = wp_get_attachment_metadata( $attachment_id );
+		$image_file = WP_Post_Functions::wp_get_original_image_path( $attachment_id );
+		$image_meta = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
 
 		if (
 			! $image_meta ||
 			! $image_file ||
-			! wp_image_file_matches_image_meta( $request['src'], $image_meta, $attachment_id )
+			! WP_Media_Functions::wp_image_file_matches_image_meta( $request['src'], $image_meta, $attachment_id )
 		) {
 			return new WP_Error(
 				'rest_unknown_attachment',
@@ -1110,7 +1110,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		$supported_types = array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/heic' );
-		$mime_type       = get_post_mime_type( $attachment_id );
+		$mime_type       = WP_Post_Functions::get_post_mime_type( $attachment_id );
 		if ( ! in_array( $mime_type, $supported_types, true ) ) {
 			return new WP_Error(
 				'rest_cannot_edit_file_type',
@@ -1176,12 +1176,12 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 */
 		$image_file_to_edit = $image_file;
 		if ( ! file_exists( $image_file_to_edit ) ) {
-			$image_file_to_edit = _load_image_to_edit_path( $attachment_id );
+			$image_file_to_edit = WP_Admin_Image_Functions::_load_image_to_edit_path( $attachment_id );
 		}
 
-		$image_editor = wp_get_image_editor( $image_file_to_edit );
+		$image_editor = WP_Media_Functions::wp_get_image_editor( $image_file_to_edit );
 
-		if ( is_wp_error( $image_editor ) ) {
+		if ( WP_Load_Functions::is_wp_error( $image_editor ) ) {
 			return new WP_Error(
 				'rest_unknown_image_file_type',
 				__( 'Unable to edit this image.' ),
@@ -1202,7 +1202,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 					 * See: WP_Image_Editor::flip()
 					 */
 					$result = $image_editor->flip( $args['flip']['vertical'], $args['flip']['horizontal'] );
-					if ( is_wp_error( $result ) ) {
+					if ( WP_Load_Functions::is_wp_error( $result ) ) {
 						return new WP_Error(
 							'rest_image_flip_failed',
 							__( 'Unable to flip this image.' ),
@@ -1217,7 +1217,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 					if ( 0 !== $rotate ) {
 						$result = $image_editor->rotate( $rotate );
 
-						if ( is_wp_error( $result ) ) {
+						if ( WP_Load_Functions::is_wp_error( $result ) ) {
 							return new WP_Error(
 								'rest_image_rotation_failed',
 								__( 'Unable to rotate this image.' ),
@@ -1239,7 +1239,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 					if ( $size['width'] !== $width || $size['height'] !== $height ) {
 						$result = $image_editor->crop( $crop_x, $crop_y, $width, $height );
 
-						if ( is_wp_error( $result ) ) {
+						if ( WP_Load_Functions::is_wp_error( $result ) ) {
 							return new WP_Error(
 								'rest_image_crop_failed',
 								__( 'Unable to crop this image.' ),
@@ -1255,7 +1255,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		// Calculate the file name.
 		$image_ext  = pathinfo( $image_file, PATHINFO_EXTENSION );
-		$image_name = wp_basename( $image_file, ".{$image_ext}" );
+		$image_name = WP_Formatting_Functions::wp_basename( $image_file, ".{$image_ext}" );
 
 		/*
 		 * Do not append multiple `-edited` to the file name.
@@ -1272,20 +1272,20 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$filename = "{$image_name}.{$image_ext}";
 
 		// Create the uploads subdirectory if needed.
-		$uploads = wp_upload_dir();
+		$uploads = WP_Functions_Functions::wp_upload_dir();
 
 		// Make the file name unique in the (new) upload directory.
-		$filename = wp_unique_filename( $uploads['path'], $filename );
+		$filename = WP_Functions_Functions::wp_unique_filename( $uploads['path'], $filename );
 
 		// Save to disk.
 		$saved = $image_editor->save( $uploads['path'] . "/$filename" );
 
-		if ( is_wp_error( $saved ) ) {
+		if ( WP_Load_Functions::is_wp_error( $saved ) ) {
 			return $saved;
 		}
 
 		// Grab original attachment post so we can use it to set defaults.
-		$original_attachment_post = get_post( $attachment_id );
+		$original_attachment_post = WP_Post_Functions::get_post( $attachment_id );
 
 		// Check request fields and assign default values.
 		$new_attachment_post                 = $this->prepare_item_for_database( $request );
@@ -1308,9 +1308,9 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$new_attachment_post->post_parent ??= 0;
 
 		// Insert the new attachment post.
-		$new_attachment_id = wp_insert_attachment( wp_slash( (array) $new_attachment_post ), $saved['path'], 0, true );
+		$new_attachment_id = WP_Post_Functions::wp_insert_attachment( WP_Formatting_Functions::wp_slash( (array) $new_attachment_post ), $saved['path'], 0, true );
 
-		if ( is_wp_error( $new_attachment_id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $new_attachment_id ) ) {
 			if ( 'db_update_error' === $new_attachment_id->get_error_code() ) {
 				$new_attachment_id->add_data( array( 'status' => 500 ) );
 			} else {
@@ -1321,14 +1321,14 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// First, try to use the alt text from the request. If not set, copy the image alt text from the original attachment.
-		$image_alt = isset( $request['alt_text'] ) ? sanitize_text_field( $request['alt_text'] ) : get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+		$image_alt = isset( $request['alt_text'] ) ? WP_Formatting_Functions::sanitize_text_field( $request['alt_text'] ) : WP_Post_Functions::get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
 
 		if ( ! empty( $image_alt ) ) {
 			// update_post_meta() expects slashed.
-			update_post_meta( $new_attachment_id, '_wp_attachment_image_alt', wp_slash( $image_alt ) );
+			WP_Post_Functions::update_post_meta( $new_attachment_id, '_wp_attachment_image_alt', WP_Formatting_Functions::wp_slash( $image_alt ) );
 		}
 
-		if ( wp_is_serving_rest_request() ) {
+		if ( WP_Functions_Functions::wp_is_serving_rest_request() ) {
 			/*
 			 * Set a custom header with the attachment_id.
 			 * Used by the browser/client to resume creating image sub-sizes after a PHP fatal error.
@@ -1337,7 +1337,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// Generate image sub-sizes and meta.
-		$new_image_meta = wp_generate_attachment_metadata( $new_attachment_id, $saved['path'] );
+		$new_image_meta = WP_Admin_Image_Functions::wp_generate_attachment_metadata( $new_attachment_id, $saved['path'] );
 
 		// Copy the EXIF metadata from the original attachment if not generated for the edited image.
 		if ( isset( $image_meta['image_meta'] ) && isset( $new_image_meta['image_meta'] ) && is_array( $new_image_meta['image_meta'] ) ) {
@@ -1358,7 +1358,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$new_image_meta['parent_image'] = array(
 			'attachment_id' => $attachment_id,
 			// Path to the originally uploaded image file relative to the uploads directory.
-			'file'          => _wp_relative_upload_path( $image_file ),
+			'file'          => WP_Post_Functions::_wp_relative_upload_path( $image_file ),
 		);
 
 		/*
@@ -1367,13 +1367,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * the edit root recorded on the image being edited, or that image itself when it was
 		 * uploaded rather than edited.
 		 */
-		$edit_root_id = wp_get_edit_root_attachment_id( $attachment_id );
+		$edit_root_id = WP_Post_Functions::wp_get_edit_root_attachment_id( $attachment_id );
 
 		if ( ! $edit_root_id ) {
 			$edit_root_id = (int) $attachment_id;
 		}
 
-		update_post_meta( $new_attachment_id, '_wp_attachment_edit_root_id', $edit_root_id );
+		WP_Post_Functions::update_post_meta( $new_attachment_id, '_wp_attachment_edit_root_id', $edit_root_id );
 
 		/**
 		 * Filters the meta data for the new image created by editing an existing image.
@@ -1386,11 +1386,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 */
 		$new_image_meta = apply_filters( 'wp_edited_image_metadata', $new_image_meta, $new_attachment_id, $attachment_id );
 
-		wp_update_attachment_metadata( $new_attachment_id, $new_image_meta );
+		WP_Post_Functions::wp_update_attachment_metadata( $new_attachment_id, $new_image_meta );
 
-		$response = $this->prepare_item_for_response( get_post( $new_attachment_id ), $request );
+		$response = $this->prepare_item_for_response( WP_Post_Functions::get_post( $new_attachment_id ), $request );
 		$response->set_status( 201 );
-		$response->header( 'Location', rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $new_attachment_id ) ) );
+		$response->header( 'Location', WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $new_attachment_id ) ) );
 
 		return $response;
 	}
@@ -1472,11 +1472,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( in_array( 'alt_text', $fields, true ) ) {
-			$data['alt_text'] = get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
+			$data['alt_text'] = WP_Post_Functions::get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
 		}
 
 		if ( in_array( 'media_type', $fields, true ) ) {
-			$data['media_type'] = wp_attachment_is_image( $post->ID ) ? 'image' : 'file';
+			$data['media_type'] = WP_Post_Functions::wp_attachment_is_image( $post->ID ) ? 'image' : 'file';
 		}
 
 		if ( in_array( 'mime_type', $fields, true ) ) {
@@ -1484,7 +1484,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		if ( in_array( 'media_details', $fields, true ) ) {
-			$data['media_details'] = wp_get_attachment_metadata( $post->ID );
+			$data['media_details'] = WP_Post_Functions::wp_get_attachment_metadata( $post->ID );
 
 			// Ensure empty details is an empty object.
 			if ( empty( $data['media_details'] ) ) {
@@ -1499,7 +1499,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 					}
 
 					// Use the same method image_downsize() does.
-					$image_src = wp_get_attachment_image_src( $post->ID, $size );
+					$image_src = WP_Media_Functions::wp_get_attachment_image_src( $post->ID, $size );
 					if ( ! $image_src ) {
 						continue;
 					}
@@ -1508,11 +1508,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				}
 				unset( $size_data );
 
-				$full_src = wp_get_attachment_image_src( $post->ID, 'full' );
+				$full_src = WP_Media_Functions::wp_get_attachment_image_src( $post->ID, 'full' );
 
 				if ( ! empty( $full_src ) ) {
 					$data['media_details']['sizes']['full'] = array(
-						'file'       => wp_basename( $full_src[0] ),
+						'file'       => WP_Formatting_Functions::wp_basename( $full_src[0] ),
 						'width'      => $full_src[1],
 						'height'     => $full_src[2],
 						'mime_type'  => $post->post_mime_type,
@@ -1534,20 +1534,20 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * Not validated: deleting an attachment clears it from images edited from it.
 		 */
 		if ( in_array( 'edit_root', $fields, true ) && 'edit' === $request['context'] ) {
-			$data['edit_root'] = wp_get_edit_root_attachment_id( $post->ID );
+			$data['edit_root'] = WP_Post_Functions::wp_get_edit_root_attachment_id( $post->ID );
 		}
 
 		if ( in_array( 'source_url', $fields, true ) ) {
-			$data['source_url'] = wp_get_attachment_url( $post->ID );
+			$data['source_url'] = WP_Post_Functions::wp_get_attachment_url( $post->ID );
 		}
 
 		if ( in_array( 'missing_image_sizes', $fields, true ) ) {
 			WP_Admin_Image_Functions::register_legacy_functions();
-			$data['missing_image_sizes'] = array_keys( wp_get_missing_image_subsizes( $post->ID ) );
+			$data['missing_image_sizes'] = array_keys( WP_Admin_Image_Functions::wp_get_missing_image_subsizes( $post->ID ) );
 
 			// Handle PDFs which don't use wp_get_missing_image_subsizes().
-			if ( empty( $data['missing_image_sizes'] ) && 'application/pdf' === get_post_mime_type( $post ) ) {
-				$metadata = wp_get_attachment_metadata( $post->ID, true );
+			if ( empty( $data['missing_image_sizes'] ) && 'application/pdf' === WP_Post_Functions::get_post_mime_type( $post ) ) {
+				$metadata = WP_Post_Functions::wp_get_attachment_metadata( $post->ID, true );
 
 				if ( ! is_array( $metadata ) ) {
 					$metadata = array();
@@ -1562,12 +1562,12 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				);
 
 				// The filter might have been added by ::create_item().
-				remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
+				WP_Plugin_Functions::remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 100 );
 
 				/** This filter is documented in wp-admin/includes/image.php */
 				$fallback_sizes = apply_filters( 'fallback_intermediate_image_sizes', $fallback_sizes, $metadata );
 
-				$registered_sizes = wp_get_registered_image_subsizes();
+				$registered_sizes = WP_Media_Functions::wp_get_registered_image_subsizes();
 				$merged_sizes     = array_keys( array_intersect_key( $registered_sizes, array_flip( $fallback_sizes ) ) );
 
 				$data['missing_image_sizes'] = array_values( array_diff( $merged_sizes, array_keys( $metadata['sizes'] ) ) );
@@ -1582,8 +1582,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$data['filesize'] = $this->get_attachment_filesize( $post->ID );
 		}
 
-		if ( in_array( 'exif_orientation', $fields, true ) && wp_attachment_is_image( $post ) ) {
-			$metadata = wp_get_attachment_metadata( $post->ID, true );
+		if ( in_array( 'exif_orientation', $fields, true ) && WP_Post_Functions::wp_attachment_is_image( $post ) ) {
+			$metadata = WP_Post_Functions::wp_get_attachment_metadata( $post->ID, true );
 
 			// Default to 1 (no rotation needed) if orientation not set.
 			$orientation = 1;
@@ -1599,8 +1599,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$data['exif_orientation'] = $orientation;
 		}
 
-		if ( wp_attachment_is_image( $post ) ) {
-			$mime_type = (string) get_post_mime_type( $post );
+		if ( WP_Post_Functions::wp_attachment_is_image( $post ) ) {
+			$mime_type = (string) WP_Post_Functions::get_post_mime_type( $post );
 
 			/*
 			 * Per-file output format for images, so plugins filtering
@@ -1621,7 +1621,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			}
 
 			if ( in_array( 'image_quality', $fields, true ) ) {
-				$filename = get_attached_file( $post->ID );
+				$filename = WP_Post_Functions::get_attached_file( $post->ID );
 
 				/** This filter is documented in wp-includes/media.php */
 				$output_formats = apply_filters(
@@ -1632,11 +1632,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				);
 				$output_mime    = $output_formats[ $mime_type ] ?? $mime_type;
 
-				$metadata    = wp_get_attachment_metadata( $post->ID, true );
+				$metadata    = WP_Post_Functions::wp_get_attachment_metadata( $post->ID, true );
 				$full_width  = max( 0, ( is_array( $metadata ) && isset( $metadata['width'] ) ) ? (int) $metadata['width'] : 0 );
 				$full_height = max( 0, ( is_array( $metadata ) && isset( $metadata['height'] ) ) ? (int) $metadata['height'] : 0 );
 
-				$full_quality = wp_get_image_encode_quality(
+				$full_quality = WP_Media_Functions::wp_get_image_encode_quality(
 					$output_mime,
 					array(
 						'width'  => $full_width,
@@ -1646,8 +1646,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 				$size_quality = array();
 
-				foreach ( wp_get_registered_image_subsizes() as $size_name => $size_data ) {
-					$quality = wp_get_image_encode_quality(
+				foreach ( WP_Media_Functions::wp_get_registered_image_subsizes() as $size_name => $size_data ) {
+					$quality = WP_Media_Functions::wp_get_image_encode_quality(
 						$output_mime,
 						array(
 							'width'  => (int) $size_data['width'],
@@ -1675,7 +1675,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$links = $response->get_links();
 
 		// Wrap the data in a response object.
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
 		foreach ( $links as $rel => $rel_links ) {
 			foreach ( $rel_links as $link ) {
@@ -1692,17 +1692,17 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 */
 		if (
 			'edit' === $request['context'] &&
-			( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) )
+			( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) )
 		) {
-			$edit_root_id = wp_get_edit_root_attachment_id( $post->ID );
+			$edit_root_id = WP_Post_Functions::wp_get_edit_root_attachment_id( $post->ID );
 
 			if (
 				$edit_root_id &&
-				( 'publish' === get_post_status( $edit_root_id ) || current_user_can( 'read_post', $edit_root_id ) )
+				( 'publish' === WP_Post_Functions::get_post_status( $edit_root_id ) || WP_Capabilities_Functions::current_user_can( 'read_post', $edit_root_id ) )
 			) {
 				$response->add_link(
 					'https://api.w.org/edit-root',
-					rest_url( rest_get_route_for_post( $edit_root_id ) ),
+					WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $edit_root_id ) ),
 					array( 'embeddable' => true )
 				);
 			}
@@ -1734,11 +1734,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$links = parent::prepare_links( $post );
 
 		if ( ! empty( $post->post_parent ) ) {
-			$post = get_post( $post->post_parent );
+			$post = WP_Post_Functions::get_post( $post->post_parent );
 
 			if ( ! empty( $post ) ) {
 				$links['https://api.w.org/attached-to'] = array(
-					'href'       => rest_url( rest_get_route_for_post( $post ) ),
+					'href'       => WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $post ) ),
 					'embeddable' => true,
 					'post_type'  => $post->post_type,
 					'id'         => $post->ID,
@@ -1893,7 +1893,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		// Enumerate the registered sub-sizes so the schema documents exactly which
 		// keys may appear under "sizes".
 		$size_quality_properties = array();
-		foreach ( array_keys( wp_get_registered_image_subsizes() ) as $size_name ) {
+		foreach ( array_keys( WP_Media_Functions::wp_get_registered_image_subsizes() ) as $size_name ) {
 			$size_quality_properties[ $size_name ] = array(
 				'type'    => 'integer',
 				'minimum' => 1,
@@ -2007,7 +2007,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
 		// Save the file.
-		$tmpfname = wp_tempnam( $filename );
+		$tmpfname = WP_Admin_File_Functions::wp_tempnam( $filename );
 
 		$fp = fopen( $tmpfname, 'w+' );
 
@@ -2031,7 +2031,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		);
 
 		$size_check = self::check_upload_size( $file_data );
-		if ( is_wp_error( $size_check ) ) {
+		if ( WP_Load_Functions::is_wp_error( $size_check ) ) {
 			return $size_check;
 		}
 
@@ -2039,7 +2039,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			'test_form' => false,
 		);
 
-		$sideloaded = wp_handle_sideload( $file_data, $overrides, $time );
+		$sideloaded = WP_Admin_File_Functions::wp_handle_sideload( $file_data, $overrides, $time );
 
 		if ( isset( $sideloaded['error'] ) ) {
 			@unlink( $tmpfname );
@@ -2206,14 +2206,14 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		$size_check = self::check_upload_size( $files['file'] );
-		if ( is_wp_error( $size_check ) ) {
+		if ( WP_Load_Functions::is_wp_error( $size_check ) ) {
 			return $size_check;
 		}
 
 		// Include filesystem functions to get access to wp_handle_upload().
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		$file = wp_handle_upload( $files['file'], $overrides, $time );
+		$file = WP_Admin_File_Functions::wp_handle_upload( $files['file'], $overrides, $time );
 
 		if ( isset( $file['error'] ) ) {
 			return new WP_Error(
@@ -2238,7 +2238,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	protected function get_media_types() {
 		$media_types = array();
 
-		foreach ( get_allowed_mime_types() as $mime_type ) {
+		foreach ( WP_Functions_Functions::get_allowed_mime_types() as $mime_type ) {
 			$parts = explode( '/', $mime_type );
 
 			$media_types[ $parts[0] ] ??= array();
@@ -2260,15 +2260,15 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @return true|WP_Error True if can upload, error for errors.
 	 */
 	protected function check_upload_size( $file ) {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return true;
 		}
 
-		if ( get_site_option( 'upload_space_check_disabled' ) ) {
+		if ( WP_Option_Functions::get_site_option( 'upload_space_check_disabled' ) ) {
 			return true;
 		}
 
-		$space_left = get_upload_space_available();
+		$space_left = WP_MS_Functions_Functions::get_upload_space_available();
 
 		$file_size = filesize( $file['tmp_name'] );
 
@@ -2281,11 +2281,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			);
 		}
 
-		if ( $file_size > ( KB_IN_BYTES * get_site_option( 'fileupload_maxk', 1500 ) ) ) {
+		if ( $file_size > ( KB_IN_BYTES * WP_Option_Functions::get_site_option( 'fileupload_maxk', 1500 ) ) ) {
 			return new WP_Error(
 				'rest_upload_file_too_big',
 				/* translators: %s: Maximum allowed file size in kilobytes. */
-				sprintf( __( 'This file is too big. Files must be less than %s KB in size.' ), get_site_option( 'fileupload_maxk', 1500 ) ),
+				sprintf( __( 'This file is too big. Files must be less than %s KB in size.' ), WP_Option_Functions::get_site_option( 'fileupload_maxk', 1500 ) ),
 				array( 'status' => 400 )
 			);
 		}
@@ -2293,7 +2293,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		// Include multisite admin functions to get access to upload_is_user_over_quota().
 		WP_Admin_MS_Functions::register_legacy_functions();
 
-		if ( upload_is_user_over_quota( false ) ) {
+		if ( WP_Admin_MS_Functions::upload_is_user_over_quota( false ) ) {
 			return new WP_Error(
 				'rest_upload_user_quota_exceeded',
 				__( 'You have used your space quota. Please delete files before uploading.' ),
@@ -2506,16 +2506,16 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @return string|null Attachment file name, or null if not found.
 	 */
 	protected function get_attachment_filename( int $attachment_id ): ?string {
-		$path = wp_get_original_image_path( $attachment_id );
+		$path = WP_Post_Functions::wp_get_original_image_path( $attachment_id );
 
 		if ( $path ) {
-			return wp_basename( $path );
+			return WP_Formatting_Functions::wp_basename( $path );
 		}
 
-		$path = get_attached_file( $attachment_id );
+		$path = WP_Post_Functions::get_attached_file( $attachment_id );
 
 		if ( $path ) {
-			return wp_basename( $path );
+			return WP_Formatting_Functions::wp_basename( $path );
 		}
 
 		return null;
@@ -2531,17 +2531,17 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @phpstan-return non-negative-int|null
 	 */
 	protected function get_attachment_filesize( int $attachment_id ): ?int {
-		$meta = wp_get_attachment_metadata( $attachment_id );
+		$meta = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
 
 		if ( isset( $meta['filesize'] ) && is_numeric( $meta['filesize'] ) && $meta['filesize'] > 0 ) {
 			return (int) $meta['filesize'];
 		}
 
-		$original_path = wp_get_original_image_path( $attachment_id );
-		$attached_file = $original_path ? $original_path : get_attached_file( $attachment_id );
+		$original_path = WP_Post_Functions::wp_get_original_image_path( $attachment_id );
+		$attached_file = $original_path ? $original_path : WP_Post_Functions::get_attached_file( $attachment_id );
 
 		if ( is_string( $attached_file ) && is_readable( $attached_file ) ) {
-			return wp_filesize( $attached_file );
+			return WP_Functions_Functions::wp_filesize( $attached_file );
 		}
 
 		return null;
@@ -2583,7 +2583,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$regular_sizes = array_values(
 			array_diff(
 				array_merge(
-					array_keys( wp_get_registered_image_subsizes() ),
+					array_keys( WP_Media_Functions::wp_get_registered_image_subsizes() ),
 					// Not a registered sub-size, but stored as an ordinary
 					// entry in the metadata 'sizes' array (PDF thumbnails).
 					array( 'full' )
@@ -2681,7 +2681,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * their transpose.
 		 */
 		if ( 'original' === $image_size ) {
-			$metadata = wp_get_attachment_metadata( $attachment_id, true );
+			$metadata = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id, true );
 			if ( is_array( $metadata ) && isset( $metadata['width'], $metadata['height'] ) ) {
 				$expected_width  = (int) $metadata['width'];
 				$expected_height = (int) $metadata['height'];
@@ -2722,7 +2722,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// Regular image sizes: validate against registered size constraints.
-		$registered_sizes = wp_get_registered_image_subsizes();
+		$registered_sizes = WP_Media_Functions::wp_get_registered_image_subsizes();
 
 		if ( ! isset( $registered_sizes[ $image_size ] ) ) {
 			return new WP_Error(
@@ -2783,8 +2783,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @return string|null The output MIME type, or null if it matches the attachment's own.
 	 */
 	private function get_image_output_format( WP_Post $post ): ?string {
-		$mime_type = (string) get_post_mime_type( $post );
-		$filename  = get_attached_file( $post->ID );
+		$mime_type = (string) WP_Post_Functions::get_post_mime_type( $post );
+		$filename  = WP_Post_Functions::get_attached_file( $post->ID );
 
 		/** This filter is documented in wp-includes/media.php */
 		$output_formats = apply_filters(
@@ -2828,13 +2828,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 		$post = $this->get_post( $attachment_id );
 
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
 		if (
-			! wp_attachment_is_image( $post ) &&
-			! wp_attachment_is( 'pdf', $post )
+			! WP_Post_Functions::wp_attachment_is_image( $post ) &&
+			! WP_Post_Functions::wp_attachment_is( 'pdf', $post )
 		) {
 			return new WP_Error(
 				'rest_post_invalid_id',
@@ -2850,7 +2850,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * directory has no such directory to use, so there is nowhere the names
 		 * this would produce could resolve.
 		 */
-		$attached_file = get_attached_file( $attachment_id, true );
+		$attached_file = WP_Post_Functions::get_attached_file( $attachment_id, true );
 		$subdir        = is_string( $attached_file ) && '' !== $attached_file
 			? $this->get_attachment_upload_subdir( $attached_file )
 			: null;
@@ -2869,8 +2869,8 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * sideload in that format is exempt from them too. Resolved before the
 		 * output format filter below is added.
 		 */
-		$output_format     = wp_attachment_is_image( $post ) ? $this->get_image_output_format( $post ) : null;
-		$output_extensions = null !== $output_format ? array_search( $output_format, wp_get_mime_types(), true ) : false;
+		$output_format     = WP_Post_Functions::wp_attachment_is_image( $post ) ? $this->get_image_output_format( $post ) : null;
+		$output_extensions = null !== $output_format ? array_search( $output_format, WP_Functions_Functions::wp_get_mime_types(), true ) : false;
 		$filter_filetypes  = null;
 
 		if ( is_string( $output_extensions ) ) {
@@ -2878,13 +2878,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				return is_string( $filetypes ) ? $filetypes . ' ' . str_replace( '|', ' ', $output_extensions ) : $filetypes;
 			};
 
-			add_filter( 'site_option_upload_filetypes', $filter_filetypes );
-			add_filter( 'default_site_option_upload_filetypes', $filter_filetypes );
+			WP_Plugin_Functions::add_filter( 'site_option_upload_filetypes', $filter_filetypes );
+			WP_Plugin_Functions::add_filter( 'default_site_option_upload_filetypes', $filter_filetypes );
 		}
 
 		if ( false === $request['convert_format'] ) {
 			// Prevent image conversion as that is done client-side.
-			add_filter( 'image_editor_output_format', '__return_empty_array', 100 );
+			WP_Plugin_Functions::add_filter( 'image_editor_output_format', '__return_empty_array', 100 );
 		}
 
 		// Get the file via $_FILES or raw data.
@@ -2896,13 +2896,13 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * See /wp-includes/functions.php.
 		 * With the following filter we can work around this safeguard.
 		 */
-		$attachment_filename = wp_basename( $attached_file );
+		$attachment_filename = WP_Formatting_Functions::wp_basename( $attached_file );
 
 		$filter_filename = static function ( $filename, $ext, $dir, $unique_filename_callback, $alt_filenames, $number ) use ( $attachment_filename ) {
 			return self::filter_wp_unique_filename( $filename, $dir, $number, $attachment_filename );
 		};
 
-		add_filter( 'wp_unique_filename', $filter_filename, 10, 6 );
+		WP_Plugin_Functions::add_filter( 'wp_unique_filename', $filter_filename, 10, 6 );
 
 		// Pin the upload to the attachment's own directory, rather than deriving
 		// it from the parent post's date as media_handle_upload() does for a
@@ -2921,7 +2921,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			return $uploads;
 		};
 
-		add_filter( 'upload_dir', $filter_upload_dir, 100 );
+		WP_Plugin_Functions::add_filter( 'upload_dir', $filter_upload_dir, 100 );
 
 		if ( ! empty( $files ) ) {
 			$file = $this->upload_from_file( $files, $headers );
@@ -2929,16 +2929,16 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$file = $this->upload_from_data( $request->get_body(), $headers );
 		}
 
-		remove_filter( 'wp_unique_filename', $filter_filename );
-		remove_filter( 'image_editor_output_format', '__return_empty_array', 100 );
-		remove_filter( 'upload_dir', $filter_upload_dir, 100 );
+		WP_Plugin_Functions::remove_filter( 'wp_unique_filename', $filter_filename );
+		WP_Plugin_Functions::remove_filter( 'image_editor_output_format', '__return_empty_array', 100 );
+		WP_Plugin_Functions::remove_filter( 'upload_dir', $filter_upload_dir, 100 );
 
 		if ( null !== $filter_filetypes ) {
-			remove_filter( 'site_option_upload_filetypes', $filter_filetypes );
-			remove_filter( 'default_site_option_upload_filetypes', $filter_filetypes );
+			WP_Plugin_Functions::remove_filter( 'site_option_upload_filetypes', $filter_filetypes );
+			WP_Plugin_Functions::remove_filter( 'default_site_option_upload_filetypes', $filter_filetypes );
 		}
 
-		if ( is_wp_error( $file ) ) {
+		if ( WP_Load_Functions::is_wp_error( $file ) ) {
 			return $file;
 		}
 
@@ -2968,11 +2968,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			 * read is corrupted or an unsupported format and must be rejected
 			 * rather than silently stored with zero dimensions.
 			 */
-			$size = wp_getimagesize( $path );
+			$size = WP_Media_Functions::wp_getimagesize( $path );
 
 			if ( ! $size ) {
 				// Clean up the uploaded file.
-				wp_delete_file( $path );
+				WP_Functions_Functions::wp_delete_file( $path );
 				return new WP_Error(
 					'rest_upload_invalid_image',
 					__( 'Could not read image dimensions. The file may be corrupted or an unsupported format.' ),
@@ -2989,9 +2989,9 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			 */
 			foreach ( (array) $image_size as $size_name ) {
 				$validation = $this->validate_image_dimensions( $size[0], $size[1], $size_name, $attachment_id );
-				if ( is_wp_error( $validation ) ) {
+				if ( WP_Load_Functions::is_wp_error( $validation ) ) {
 					// Clean up the uploaded file.
-					wp_delete_file( $path );
+					WP_Functions_Functions::wp_delete_file( $path );
 					return $validation;
 				}
 			}
@@ -3016,23 +3016,23 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			 */
 			$sub_size_data['width']     = $size ? $size[0] : 0;
 			$sub_size_data['height']    = $size ? $size[1] : 0;
-			$sub_size_data['file']      = wp_basename( $path );
+			$sub_size_data['file']      = WP_Formatting_Functions::wp_basename( $path );
 			$sub_size_data['mime_type'] = $type;
-			$sub_size_data['filesize']  = wp_filesize( $path );
+			$sub_size_data['filesize']  = WP_Functions_Functions::wp_filesize( $path );
 		} elseif ( self::IMAGE_SIZE_SOURCE_ORIGINAL === $image_size ) {
 			/*
 			 * Source-format original (e.g. the HEIC kept next to its JPEG
 			 * derivative). Record the filename so finalize_item can store it
 			 * under the dedicated source-image meta key.
 			 */
-			$sub_size_data['file'] = wp_basename( $path );
+			$sub_size_data['file'] = WP_Formatting_Functions::wp_basename( $path );
 		} elseif ( 'animated_video' === $image_size || 'animated_video_poster' === $image_size ) {
 			/*
 			 * Converted-video companion of an animated GIF (the MP4/WebM or
 			 * its static first-frame poster). Record the filename so
 			 * finalize_item can store it under its dedicated meta key.
 			 */
-			$sub_size_data['file'] = wp_basename( $path );
+			$sub_size_data['file'] = WP_Formatting_Functions::wp_basename( $path );
 		} elseif ( 'scaled' === $image_size || 'original' === $image_size ) {
 			/*
 			 * 'scaled' and 'original' both replace the attachment's main file
@@ -3047,11 +3047,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 
 			// Validate the supplied image before updating the attached file.
 			// $size was read above: neither of these sizes skips that read.
-			$filesize = wp_filesize( $path );
+			$filesize = WP_Functions_Functions::wp_filesize( $path );
 
 			if ( ! $size || ! $filesize ) {
 				// Clean up the uploaded file, which nothing references yet.
-				wp_delete_file( $path );
+				WP_Functions_Functions::wp_delete_file( $path );
 				return new WP_Error(
 					'rest_sideload_invalid_image',
 					__( 'Unable to read the sideloaded image file.' ),
@@ -3063,10 +3063,10 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			// This writes to _wp_attached_file meta, not _wp_attachment_metadata.
 			if (
 				$attached_file !== $path &&
-				! update_attached_file( $attachment_id, $path )
+				! WP_Post_Functions::update_attached_file( $attachment_id, $path )
 			) {
 				// Clean up the uploaded file, which nothing references yet.
-				wp_delete_file( $path );
+				WP_Functions_Functions::wp_delete_file( $path );
 				return new WP_Error(
 					'rest_sideload_update_attached_file_failed',
 					__( 'Unable to update the attached file for this attachment.' ),
@@ -3077,14 +3077,14 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			$sub_size_data['width']    = $size[0];
 			$sub_size_data['height']   = $size[1];
 			$sub_size_data['filesize'] = $filesize;
-			$sub_size_data['file']     = _wp_relative_upload_path( $path );
+			$sub_size_data['file']     = WP_Post_Functions::_wp_relative_upload_path( $path );
 		} else {
 			// As above, $size was already read for every size reaching here.
 			$sub_size_data['width']     = $size ? $size[0] : 0;
 			$sub_size_data['height']    = $size ? $size[1] : 0;
-			$sub_size_data['file']      = wp_basename( $path );
+			$sub_size_data['file']      = WP_Formatting_Functions::wp_basename( $path );
 			$sub_size_data['mime_type'] = $type;
-			$sub_size_data['filesize']  = wp_filesize( $path );
+			$sub_size_data['filesize']  = WP_Functions_Functions::wp_filesize( $path );
 		}
 
 		/*
@@ -3099,11 +3099,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 				is_string( $sub_size_data[ $provenance_key ] ) &&
 				'' !== $sub_size_data[ $provenance_key ]
 			) {
-				add_post_meta( $attachment_id, self::META_KEY_SIDELOAD_FILE_NAME, wp_slash( $sub_size_data[ $provenance_key ] ) );
+				WP_Post_Functions::add_post_meta( $attachment_id, self::META_KEY_SIDELOAD_FILE_NAME, WP_Formatting_Functions::wp_slash( $sub_size_data[ $provenance_key ] ) );
 			}
 		}
 
-		return rest_ensure_response( $sub_size_data );
+		return WP_REST_Api_Functions::rest_ensure_response( $sub_size_data );
 	}
 
 	/**
@@ -3237,17 +3237,17 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$allowed = array();
 
 		if ( $include_provenance ) {
-			foreach ( (array) get_post_meta( $attachment_id, self::META_KEY_SIDELOAD_FILE_NAME ) as $name ) {
+			foreach ( (array) WP_Post_Functions::get_post_meta( $attachment_id, self::META_KEY_SIDELOAD_FILE_NAME ) as $name ) {
 				if ( is_string( $name ) && '' !== $name ) {
 					$allowed[] = $name;
 				}
 			}
 		}
 
-		$attached_file = get_post_meta( $attachment_id, '_wp_attached_file', true );
+		$attached_file = WP_Post_Functions::get_post_meta( $attachment_id, '_wp_attached_file', true );
 		if ( is_string( $attached_file ) && strlen( $attached_file ) > 0 ) {
 			$allowed[] = $attached_file;
-			$allowed[] = wp_basename( $attached_file );
+			$allowed[] = WP_Formatting_Functions::wp_basename( $attached_file );
 		}
 
 		/*
@@ -3255,7 +3255,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * check when they were written, so accepting them again introduces
 		 * nothing new.
 		 */
-		$metadata = wp_get_attachment_metadata( $attachment_id, true );
+		$metadata = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id, true );
 		if ( is_array( $metadata ) ) {
 			$stored = array(
 				$metadata['file'] ?? null,
@@ -3274,7 +3274,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 			foreach ( $stored as $name ) {
 				if ( is_string( $name ) && '' !== $name ) {
 					$allowed[] = $name;
-					$allowed[] = wp_basename( $name );
+					$allowed[] = WP_Formatting_Functions::wp_basename( $name );
 				}
 			}
 		}
@@ -3300,12 +3300,12 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 	 * @phpstan-param non-empty-string $attached_file
 	 */
 	protected function get_attachment_upload_subdir( string $attached_file ): ?string {
-		$uploads = wp_get_upload_dir();
+		$uploads = WP_Functions_Functions::wp_get_upload_dir();
 		if ( empty( $uploads['basedir'] ) ) {
 			return null;
 		}
 
-		$basedir  = untrailingslashit( wp_normalize_path( $uploads['basedir'] ) );
+		$basedir  = WP_Formatting_Functions::untrailingslashit( wp_normalize_path( $uploads['basedir'] ) );
 		$file_dir = wp_normalize_path( dirname( $attached_file ) );
 
 		/*
@@ -3314,7 +3314,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * keeps a sibling directory that merely shares the prefix (for example
 		 * 'uploads-elsewhere' next to 'uploads') from matching.
 		 */
-		if ( $file_dir !== $basedir && ! str_starts_with( $file_dir, trailingslashit( $basedir ) ) ) {
+		if ( $file_dir !== $basedir && ! str_starts_with( $file_dir, WP_Formatting_Functions::trailingslashit( $basedir ) ) ) {
 			return null;
 		}
 
@@ -3346,7 +3346,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		$attachment_id = (int) $request['id'];
 
 		$post = $this->get_post( $attachment_id );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
@@ -3360,11 +3360,11 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 */
 		$sub_sizes  = $request['sub_sizes'] ?? array();
 		$provenance = $this->validate_sub_size_provenance( $attachment_id, $sub_sizes );
-		if ( is_wp_error( $provenance ) ) {
+		if ( WP_Load_Functions::is_wp_error( $provenance ) ) {
 			return $provenance;
 		}
 
-		$metadata = wp_get_attachment_metadata( $attachment_id );
+		$metadata = WP_Post_Functions::wp_get_attachment_metadata( $attachment_id );
 		if ( ! is_array( $metadata ) ) {
 			$metadata = array();
 		}
@@ -3497,7 +3497,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		/** This filter is documented in wp-admin/includes/image.php */
 		$metadata = apply_filters( 'wp_generate_attachment_metadata', $metadata, $attachment_id, 'update' );
 
-		wp_update_attachment_metadata( $attachment_id, $metadata );
+		WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $metadata );
 
 		/*
 		 * Drop only the provenance rows this request consumed, now that the
@@ -3537,12 +3537,12 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		}
 
 		foreach ( array_unique( $consumed ) as $file_name ) {
-			delete_post_meta( $attachment_id, self::META_KEY_SIDELOAD_FILE_NAME, wp_slash( $file_name ) );
+			WP_Post_Functions::delete_post_meta( $attachment_id, self::META_KEY_SIDELOAD_FILE_NAME, WP_Formatting_Functions::wp_slash( $file_name ) );
 		}
 
 		$response_request = new WP_REST_Request(
 			WP_REST_Server::READABLE,
-			rest_get_route_for_post( $attachment_id )
+			WP_REST_Api_Functions::rest_get_route_for_post( $attachment_id )
 		);
 
 		$response_request['context'] = 'edit';
@@ -3562,7 +3562,7 @@ class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
 		 * nothing to respond with, so that is reported as the error it is.
 		 */
 		$post = $this->get_post( $attachment_id );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 

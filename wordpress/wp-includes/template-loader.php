@@ -4,7 +4,7 @@
  *
  * @package WordPress
  */
-if ( wp_using_themes() ) {
+if ( WP_Load_Functions::wp_using_themes() ) {
 	/**
 	 * Fires before determining which template to load.
 	 *
@@ -38,7 +38,7 @@ if ( 'HEAD' === $_SERVER['REQUEST_METHOD'] && apply_filters( 'exit_on_http_head'
 }
 
 // Process feeds and trackbacks even if not using themes.
-if ( is_robots() ) {
+if ( WP_Query_Functions::is_robots() ) {
 	/**
 	 * Fired when the template loader determines a robots.txt request.
 	 *
@@ -46,7 +46,7 @@ if ( is_robots() ) {
 	 */
 	do_action( 'do_robots' );
 	return;
-} elseif ( is_favicon() ) {
+} elseif ( WP_Query_Functions::is_favicon() ) {
 	/**
 	 * Fired when the template loader determines a favicon.ico request.
 	 *
@@ -54,15 +54,15 @@ if ( is_robots() ) {
 	 */
 	do_action( 'do_favicon' );
 	return;
-} elseif ( is_feed() ) {
-	do_feed();
+} elseif ( WP_Query_Functions::is_feed() ) {
+	WP_Functions_Functions::do_feed();
 	return;
-} elseif ( is_trackback() ) {
+} elseif ( WP_Query_Functions::is_trackback() ) {
 	require ABSPATH . 'wp-trackback.php';
 	return;
 }
 
-if ( wp_using_themes() ) {
+if ( WP_Load_Functions::wp_using_themes() ) {
 
 	$tag_templates = array(
 		'is_embed'             => 'get_embed_template',
@@ -93,7 +93,7 @@ if ( wp_using_themes() ) {
 
 		if ( $template ) {
 			if ( 'is_attachment' === $tag ) {
-				remove_filter( 'the_content', 'prepend_attachment' );
+				WP_Plugin_Functions::remove_filter( 'the_content', 'prepend_attachment' );
 			}
 
 			break;
@@ -101,7 +101,7 @@ if ( wp_using_themes() ) {
 	}
 
 	if ( ! $template ) {
-		$template = get_index_template();
+		$template = WP_Template_Functions::get_index_template();
 	}
 
 	/**
@@ -130,10 +130,10 @@ if ( wp_using_themes() ) {
 		do_action( 'wp_before_include_template', $template );
 
 		include $template;
-	} elseif ( current_user_can( 'switch_themes' ) ) {
-		$theme = wp_get_theme();
+	} elseif ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
+		$theme = WP_Theme_Functions::wp_get_theme();
 		if ( $theme->errors() ) {
-			wp_die( $theme->errors() );
+			WP_Functions_Functions::wp_die( $theme->errors() );
 		}
 	}
 	return;

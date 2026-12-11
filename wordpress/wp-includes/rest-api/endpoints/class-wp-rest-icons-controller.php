@@ -35,7 +35,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 	 * @since 7.1.0 Added the `/icons/<collection>` collection-scoped route.
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -49,7 +49,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<collection>[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?)',
 			array(
@@ -69,7 +69,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<name>[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?/[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?)',
 			array(
@@ -104,12 +104,12 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 		// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
 		$request
 	) {
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
 
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-			if ( current_user_can( $post_type->cap->edit_posts ) ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
 		}
@@ -117,7 +117,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 		return new WP_Error(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view the registered icons.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -131,7 +131,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		$check = $this->get_items_permissions_check( $request );
-		if ( is_wp_error( $check ) ) {
+		if ( WP_Load_Functions::is_wp_error( $check ) ) {
 			return $check;
 		}
 
@@ -180,7 +180,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 			$prepared_icon = $this->prepare_item_for_response( $icon, $request );
 			$response[]    = $this->prepare_response_for_collection( $prepared_icon );
 		}
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -193,12 +193,12 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 	 */
 	public function get_item( $request ) {
 		$icon = $this->get_icon( $request['name'] );
-		if ( is_wp_error( $icon ) ) {
+		if ( WP_Load_Functions::is_wp_error( $icon ) ) {
 			return $icon;
 		}
 
 		$data = $this->prepare_item_for_response( $icon, $request );
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -257,7 +257,7 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 		);
 		$data   = array();
 		foreach ( $keys as $item_key => $rest_key ) {
-			if ( isset( $item[ $item_key ] ) && rest_is_field_included( $rest_key, $fields ) ) {
+			if ( isset( $item[ $item_key ] ) && WP_REST_Api_Functions::rest_is_field_included( $rest_key, $fields ) ) {
 				$data[ $rest_key ] = $item[ $item_key ];
 			}
 		}
@@ -266,14 +266,14 @@ class WP_REST_Icons_Controller extends WP_REST_Controller {
 		 * Keywords are optional at registration time, but the field is always
 		 * present in the response so consumers do not have to handle its absence.
 		 */
-		if ( rest_is_field_included( 'keywords', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'keywords', $fields ) ) {
 			$data['keywords'] = isset( $item['keywords'] ) ? array_values( $item['keywords'] ) : array();
 		}
 
 		$context = ! empty( $request['context'] ) ? $request['context'] : 'view';
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**

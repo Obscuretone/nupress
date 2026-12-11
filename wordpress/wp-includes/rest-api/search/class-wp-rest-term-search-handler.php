@@ -25,7 +25,7 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 		$this->type = 'term';
 
 		$this->subtypes = array_values(
-			get_taxonomies(
+			WP_Taxonomy_Functions::get_taxonomies(
 				array(
 					'public'       => true,
 					'show_in_rest' => true,
@@ -99,11 +99,11 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 
 		$query       = new WP_Term_Query();
 		$found_terms = $query->query( $query_args );
-		$found_ids   = wp_list_pluck( $found_terms, 'term_id' );
+		$found_ids   = WP_Functions_Functions::wp_list_pluck( $found_terms, 'term_id' );
 
 		unset( $query_args['offset'], $query_args['number'] );
 
-		$total = wp_count_terms( $query_args );
+		$total = WP_Taxonomy_Functions::wp_count_terms( $query_args );
 
 		// wp_count_terms() can return a falsey value when the term has no children.
 		if ( ! $total ) {
@@ -133,7 +133,7 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 	 * }
 	 */
 	public function prepare_item( $id, array $fields ) {
-		$term = get_term( $id );
+		$term = WP_Taxonomy_Functions::get_term( $id );
 
 		$data = array();
 
@@ -144,7 +144,7 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 			$data[ WP_REST_Search_Controller::PROP_TITLE ] = $term->name;
 		}
 		if ( in_array( WP_REST_Search_Controller::PROP_URL, $fields, true ) ) {
-			$data[ WP_REST_Search_Controller::PROP_URL ] = get_term_link( $id );
+			$data[ WP_REST_Search_Controller::PROP_URL ] = WP_Taxonomy_Functions::get_term_link( $id );
 		}
 		if ( in_array( WP_REST_Search_Controller::PROP_TYPE, $fields, true ) ) {
 			$data[ WP_REST_Search_Controller::PROP_TYPE ] = $term->taxonomy;
@@ -162,20 +162,20 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 	 * @return array[] Array of link arrays for the given item.
 	 */
 	public function prepare_item_links( $id ) {
-		$term = get_term( $id );
+		$term = WP_Taxonomy_Functions::get_term( $id );
 
 		$links = array();
 
-		$item_route = rest_get_route_for_term( $term );
+		$item_route = WP_REST_Api_Functions::rest_get_route_for_term( $term );
 		if ( $item_route ) {
 			$links['self'] = array(
-				'href'       => rest_url( $item_route ),
+				'href'       => WP_REST_Api_Functions::rest_url( $item_route ),
 				'embeddable' => true,
 			);
 		}
 
 		$links['about'] = array(
-			'href' => rest_url( sprintf( 'wp/v2/taxonomies/%s', $term->taxonomy ) ),
+			'href' => WP_REST_Api_Functions::rest_url( sprintf( 'wp/v2/taxonomies/%s', $term->taxonomy ) ),
 		);
 
 		return $links;

@@ -81,7 +81,7 @@ final class WP_Block_Styles_Registry {
 	public function register( $block_name, $style_properties ) {
 
 		if ( ! is_string( $block_name ) && ! is_array( $block_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Block name must be a string or array.' ),
 				'6.6.0'
@@ -90,7 +90,7 @@ final class WP_Block_Styles_Registry {
 		}
 
 		if ( ! isset( $style_properties['name'] ) || ! is_string( $style_properties['name'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Block style name must be a string.' ),
 				'5.3.0'
@@ -99,7 +99,7 @@ final class WP_Block_Styles_Registry {
 		}
 
 		if ( str_contains( $style_properties['name'], ' ' ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Block style name must not contain any spaces.' ),
 				'5.9.0'
@@ -133,7 +133,7 @@ final class WP_Block_Styles_Registry {
 	 */
 	public function unregister( $block_name, $block_style_name ) {
 		if ( ! $this->is_registered( $block_name, $block_style_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: 1: Block name, 2: Block style name. */
 				sprintf( __( 'Block "%1$s" does not contain a style named "%2$s".' ), $block_name, $block_style_name ),

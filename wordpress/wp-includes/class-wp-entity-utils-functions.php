@@ -40,7 +40,7 @@ class WP_Entity_Utils_Functions {
 			);
 
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks what to preload.
-			$screen   = isset( $_GET['p'] ) && is_string( $_GET['p'] ) ? sanitize_text_field( wp_unslash( $_GET['p'] ) ) : '';
+			$screen   = isset( $_GET['p'] ) && is_string( $_GET['p'] ) ? WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_GET['p'] ) ) : '';
 			$segments = explode( '/', trim( $screen, '/' ) );
 			if ( isset( $screen_post_types[ $segments[0] ] ) ) {
 				$post_types = array_merge( $post_types, $screen_post_types[ $segments[0] ] );
@@ -48,10 +48,10 @@ class WP_Entity_Utils_Functions {
 		}
 
 		foreach ( array_unique( $post_types ) as $post_type ) {
-			if ( ! post_type_exists( $post_type ) ) {
+			if ( ! WP_Post_Functions::post_type_exists( $post_type ) ) {
 				continue;
 			}
-			$paths[] = add_query_arg(
+			$paths[] = WP_Functions_Functions::add_query_arg(
 				array(
 					'kind' => 'postType',
 					'name' => $post_type,
@@ -66,7 +66,7 @@ class WP_Entity_Utils_Functions {
 	/** @see _wp_add_entity_modules_to_editor_script() */
 	public static function _wp_add_entity_modules_to_editor_script( $scripts, $get_modules ) {
 		if ( ! $scripts instanceof WP_Scripts ) {
-			$scripts = wp_scripts();
+			$scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
 		}
 
 		if ( ! $scripts->query( 'wp-editor', 'enqueued' ) && ! $scripts->query( 'wp-editor', 'done' ) ) {

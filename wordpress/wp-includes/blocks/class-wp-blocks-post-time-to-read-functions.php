@@ -75,13 +75,13 @@ class WP_Blocks_Post_Time_To_Read_Functions {
 			return '';
 		}
 
-		$content              = get_the_content();
+		$content              = WP_Post_Template_Functions::get_the_content();
 		$average_reading_rate = $attributes['averageReadingSpeed'] ?? 189;
 
 		$display_mode = $attributes['displayMode'] ?? 'time';
 
-		$word_count_type = wp_get_word_count_type();
-		$total_words     = block_core_post_time_to_read_word_count( $content, $word_count_type );
+		$word_count_type = WP_L10n_Functions::wp_get_word_count_type();
+		$total_words     = WP_Blocks_Post_Time_To_Read_Functions::block_core_post_time_to_read_word_count( $content, $word_count_type );
 
 		$parts = array();
 
@@ -118,11 +118,11 @@ class WP_Blocks_Post_Time_To_Read_Functions {
 			$word_count_string = 'words' === $word_count_type ? sprintf(
 				/* translators: %s: the number of words in the post. */
 				_n( '%s word', '%s words', $total_words ),
-				number_format_i18n( $total_words )
+				WP_Functions_Functions::number_format_i18n( $total_words )
 			) : sprintf(
 				/* translators: %s: the number of characters in the post. */
 				_n( '%s character', '%s characters', $total_words ),
-				number_format_i18n( $total_words )
+				WP_Functions_Functions::number_format_i18n( $total_words )
 			);
 			$parts[] = $word_count_string;
 		}
@@ -142,7 +142,7 @@ class WP_Blocks_Post_Time_To_Read_Functions {
 
 	/** @see register_block_core_post_time_to_read() */
 	public static function register_block_core_post_time_to_read() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-time-to-read',
 			array(
 				'render_callback' => 'render_block_core_post_time_to_read',

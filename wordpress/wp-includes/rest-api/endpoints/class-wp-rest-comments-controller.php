@@ -73,7 +73,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -93,7 +93,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[\d]+)',
 			array(
@@ -158,24 +158,24 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( ! empty( $request['post'] ) ) {
 			foreach ( (array) $request['post'] as $post_id ) {
-				$post = get_post( $post_id );
+				$post = WP_Post_Functions::get_post( $post_id );
 
 				if ( ! empty( $post_id ) && $post && ! $this->check_read_post_permission( $post, $request ) ) {
 					return new WP_Error(
 						'rest_cannot_read_post',
 						__( 'Sorry, you are not allowed to read the post for this comment.' ),
-						array( 'status' => rest_authorization_required_code() )
+						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 					);
-				} elseif ( 0 === $post_id && ! current_user_can( 'moderate_comments' ) ) {
+				} elseif ( 0 === $post_id && ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 					return new WP_Error(
 						'rest_cannot_read',
 						__( 'Sorry, you are not allowed to read comments without a post.' ),
-						array( 'status' => rest_authorization_required_code() )
+						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 					);
 				}
 
 				if ( $post && $is_note && ! $this->check_post_type_supports_notes( $post->post_type ) ) {
-					if ( current_user_can( 'edit_post', $post->ID ) ) {
+					if ( WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 						return new WP_Error(
 							'rest_comment_not_supported_post_type',
 							__( 'Sorry, this post type does not support notes.' ),
@@ -200,7 +200,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 						'rest_forbidden_param',
 						/* translators: %s: List of forbidden parameters. */
 						sprintf( __( 'Query parameter not permitted: %s' ), implode( ', ', $forbidden_params ) ),
-						array( 'status' => rest_authorization_required_code() )
+						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 					);
 				}
 			}
@@ -209,23 +209,23 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		// Re-map edit context capabilities when requesting `note` for a post.
 		if ( $is_edit_context && $is_note && ! empty( $request['post'] ) ) {
 			foreach ( (array) $request['post'] as $post_id ) {
-				if ( ! current_user_can( 'edit_post', $post_id ) ) {
+				if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 					return new WP_Error(
 						'rest_forbidden_context',
 						__( 'Sorry, you are not allowed to edit comments.' ),
-						array( 'status' => rest_authorization_required_code() )
+						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 					);
 				}
 			}
-		} elseif ( $is_edit_context && ! current_user_can( 'moderate_comments' ) ) {
+		} elseif ( $is_edit_context && ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 			return new WP_Error(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit comments.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			foreach ( $protected_params as $param ) {
 				if ( 'status' === $param ) {
 					if ( array( 'approve' ) !== $request[ $param ] ) {
@@ -245,7 +245,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 					'rest_forbidden_param',
 					/* translators: %s: List of forbidden parameters. */
 					sprintf( __( 'Query parameter not permitted: %s' ), implode( ', ', $forbidden_params ) ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 		}
@@ -329,7 +329,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $registered['page'] ) && empty( $request['offset'] ) ) {
-			$prepared_args['offset'] = $prepared_args['number'] * ( absint( $request['page'] ) - 1 );
+			$prepared_args['offset'] = $prepared_args['number'] * ( WP_Load_Functions::absint( $request['page'] ) - 1 );
 		}
 
 		$is_head_request = $request->is_method( 'HEAD' );
@@ -366,9 +366,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			if (
 				! empty( $request['type'] ) &&
 				'note' === $request['type'] &&
-				rest_is_field_included( 'reaction_summary', $fields )
+				WP_REST_Api_Functions::rest_is_field_included( 'reaction_summary', $fields )
 			) {
-				$note_ids = array_map( 'intval', wp_list_pluck( $query_result, 'comment_ID' ) );
+				$note_ids = array_map( 'intval', WP_Functions_Functions::wp_list_pluck( $query_result, 'comment_ID' ) );
 				if ( ! empty( $note_ids ) ) {
 					$this->prefetch_reaction_summaries( $note_ids );
 				}
@@ -402,11 +402,11 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$max_pages      = (int) ceil( $total_comments / $request['per_page'] );
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : rest_ensure_response( $comments );
+		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $comments );
 		$response->header( 'X-WP-Total', (string) $total_comments );
 		$response->header( 'X-WP-TotalPages', (string) $max_pages );
 
-		$base = add_query_arg( urlencode_deep( $request->get_query_params() ), rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
+		$base = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request->get_query_params() ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
 
 		if ( $request['page'] > 1 ) {
 			$prev_page = $request['page'] - 1;
@@ -415,13 +415,13 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = add_query_arg( 'page', $prev_page, $base );
+			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 
 		if ( $max_pages > $request['page'] ) {
 			$next_page = $request['page'] + 1;
-			$next_link = add_query_arg( 'page', $next_page, $base );
+			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}
@@ -449,13 +449,13 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		$id      = (int) $id;
-		$comment = get_comment( $id );
+		$comment = WP_Comment_Functions::get_comment( $id );
 		if ( empty( $comment ) ) {
 			return $error;
 		}
 
 		if ( ! empty( $comment->comment_post_ID ) ) {
-			$post = get_post( (int) $comment->comment_post_ID );
+			$post = WP_Post_Functions::get_post( (int) $comment->comment_post_ID );
 
 			if ( empty( $post ) ) {
 				return new WP_Error(
@@ -479,27 +479,27 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		$comment = $this->get_comment( $request['id'] );
-		if ( is_wp_error( $comment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $comment ) ) {
 			return $comment;
 		}
 
 		// Re-map edit context capabilities when requesting `note` or `reaction` type.
 		$edit_cap = in_array( $comment->comment_type, array( 'note', 'reaction' ), true ) ? array( 'edit_comment', $comment->comment_ID ) : array( 'moderate_comments' );
-		if ( ! empty( $request['context'] ) && 'edit' === $request['context'] && ! current_user_can( ...$edit_cap ) ) {
+		if ( ! empty( $request['context'] ) && 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( ...$edit_cap ) ) {
 			return new WP_Error(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit comments.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		$post = get_post( $comment->comment_post_ID );
+		$post = WP_Post_Functions::get_post( $comment->comment_post_ID );
 
 		if ( ! $this->check_read_permission( $comment, $request ) ) {
 			return new WP_Error(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to read this comment.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -507,7 +507,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_read_post',
 				__( 'Sorry, you are not allowed to read the post for this comment.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -524,12 +524,12 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	public function get_item( $request ) {
 		$comment = $this->get_comment( $request['id'] );
-		if ( is_wp_error( $comment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $comment ) ) {
 			return $comment;
 		}
 
 		$data     = $this->prepare_item_for_response( $comment, $request );
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
 		return $response;
 	}
@@ -554,7 +554,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! is_user_logged_in() ) {
-			if ( get_option( 'comment_registration' ) ) {
+			if ( WP_Option_Functions::get_option( 'comment_registration' ) ) {
 				return new WP_Error(
 					'rest_comment_login_required',
 					__( 'Sorry, you must be logged in to comment.' ),
@@ -586,12 +586,12 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		// Limit who can set comment `author`, `author_ip` or `status` to anything other than the default.
-		if ( isset( $request['author'] ) && get_current_user_id() !== $request['author'] && ! $this->check_assign_author_permission( $request['author'] ) ) {
+		if ( isset( $request['author'] ) && WP_User_Functions::get_current_user_id() !== $request['author'] && ! $this->check_assign_author_permission( $request['author'] ) ) {
 			return new WP_Error(
 				'rest_comment_invalid_author',
 				/* translators: %s: Request parameter. */
 				sprintf( __( "Sorry, you are not allowed to edit '%s' for comments." ), 'author' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -603,22 +603,22 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		 */
 		if (
 			! empty( $request['type'] ) && 'reaction' === $request['type'] &&
-			isset( $request['author'] ) && get_current_user_id() !== (int) $request['author']
+			isset( $request['author'] ) && WP_User_Functions::get_current_user_id() !== (int) $request['author']
 		) {
 			return new WP_Error(
 				'rest_comment_invalid_author',
 				__( 'Sorry, you are not allowed to add a reaction on behalf of another user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( isset( $request['author_ip'] ) && ! current_user_can( 'moderate_comments' ) ) {
+		if ( isset( $request['author_ip'] ) && ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 			if ( empty( $_SERVER['REMOTE_ADDR'] ) || $request['author_ip'] !== $_SERVER['REMOTE_ADDR'] ) {
 				return new WP_Error(
 					'rest_comment_invalid_author_ip',
 					/* translators: %s: Request parameter. */
 					sprintf( __( "Sorry, you are not allowed to edit '%s' for comments." ), 'author_ip' ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 		}
@@ -626,7 +626,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		if ( $is_note && ! empty( $request['post'] ) ) {
 			$target_check = $this->check_target_post_permission( (int) $request['post'], $request, true );
 
-			if ( is_wp_error( $target_check ) ) {
+			if ( WP_Load_Functions::is_wp_error( $target_check ) ) {
 				return $target_check;
 			}
 		}
@@ -640,12 +640,12 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		$edit_cap = $is_note ? array( 'edit_post', (int) $request['post'] ) : array( 'moderate_comments' );
-		if ( isset( $request['status'] ) && ! current_user_can( ...$edit_cap ) ) {
+		if ( isset( $request['status'] ) && ! WP_Capabilities_Functions::current_user_can( ...$edit_cap ) ) {
 			return new WP_Error(
 				'rest_comment_invalid_status',
 				/* translators: %s: Request parameter. */
 				sprintf( __( "Sorry, you are not allowed to edit '%s' for comments." ), 'status' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -659,7 +659,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		$post = get_post( (int) $request['post'] );
+		$post = WP_Post_Functions::get_post( (int) $request['post'] );
 
 		if ( ! $post ) {
 			return new WP_Error(
@@ -689,11 +689,11 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_read_post',
 				__( 'Sorry, you are not allowed to read the post for this comment.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( ! comments_open( $post->ID ) ) {
+		if ( ! WP_Comment_Template_Functions::comments_open( $post->ID ) ) {
 			return new WP_Error(
 				'rest_comment_closed',
 				__( 'Sorry, comments are closed for this item.' ),
@@ -732,9 +732,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'note' === $request['type'] && $request['parent'] ) {
-			$parent_check = $this->check_note_parent( absint( $request['parent'] ), absint( $request['post'] ) );
+			$parent_check = $this->check_note_parent( WP_Load_Functions::absint( $request['parent'] ), WP_Load_Functions::absint( $request['post'] ) );
 
-			if ( is_wp_error( $parent_check ) ) {
+			if ( WP_Load_Functions::is_wp_error( $parent_check ) ) {
 				return $parent_check;
 			}
 		}
@@ -757,7 +757,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 
 			// Reaction parent must exist and be a note.
-			$parent_comment = get_comment( $request['parent'] );
+			$parent_comment = WP_Comment_Functions::get_comment( $request['parent'] );
 			if ( ! $parent_comment || 'note' !== $parent_comment->comment_type ) {
 				return new WP_Error(
 					'rest_comment_invalid_parent',
@@ -820,7 +820,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				$raw_content = $request['content']['raw'];
 			}
 
-			$emoji_key = trim( wp_strip_all_tags( $raw_content ) );
+			$emoji_key = trim( WP_Formatting_Functions::wp_strip_all_tags( $raw_content ) );
 
 			if ( ! in_array( $emoji_key, self::get_note_reaction_keys(), true ) ) {
 				return new WP_Error(
@@ -852,18 +852,18 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			 * same emoji. The same goes for a reaction stored on another
 			 * post, which the reaction summary leaves out.
 			 */
-			$existing = get_comments(
+			$existing = WP_Comment_Functions::get_comments(
 				array(
-					'post_id' => absint( $request['post'] ),
+					'post_id' => WP_Load_Functions::absint( $request['post'] ),
 					'parent'  => $request['parent'],
-					'user_id' => get_current_user_id(),
+					'user_id' => WP_User_Functions::get_current_user_id(),
 					'type'    => 'reaction',
 					'status'  => 'approve',
 				)
 			);
 
 			foreach ( $existing as $existing_reaction ) {
-				if ( wp_strip_all_tags( $existing_reaction->comment_content ) === $emoji_key ) {
+				if ( WP_Formatting_Functions::wp_strip_all_tags( $existing_reaction->comment_content ) === $emoji_key ) {
 					return new WP_Error(
 						'rest_comment_duplicate_reaction',
 						__( 'You have already reacted with this emoji.' ),
@@ -876,7 +876,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		$prepared_comment = $this->prepare_item_for_database( $request );
-		if ( is_wp_error( $prepared_comment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $prepared_comment ) ) {
 			return $prepared_comment;
 		}
 
@@ -910,7 +910,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		// Setting remaining values before wp_insert_comment so we can use wp_allow_comment().
 		if ( ! isset( $prepared_comment['comment_date_gmt'] ) ) {
-			$prepared_comment['comment_date_gmt'] = current_time( 'mysql', true );
+			$prepared_comment['comment_date_gmt'] = WP_Functions_Functions::current_time( 'mysql', true );
 		}
 
 		// Set author data if the user's logged in.
@@ -943,7 +943,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		// Honor the discussion setting that requires a name and email address of the comment author.
-		if ( get_option( 'require_name_email' ) ) {
+		if ( WP_Option_Functions::get_option( 'require_name_email' ) ) {
 			if ( empty( $prepared_comment['comment_author'] ) || empty( $prepared_comment['comment_author_email'] ) ) {
 				return new WP_Error(
 					'rest_comment_author_data_required',
@@ -965,9 +965,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$prepared_comment['comment_agent'] = '';
 		}
 
-		$check_comment_lengths = wp_check_comment_data_max_lengths( $prepared_comment );
+		$check_comment_lengths = WP_Comment_Functions::wp_check_comment_data_max_lengths( $prepared_comment );
 
-		if ( is_wp_error( $check_comment_lengths ) ) {
+		if ( WP_Load_Functions::is_wp_error( $check_comment_lengths ) ) {
 			$error_code = $check_comment_lengths->get_error_code();
 			return new WP_Error(
 				$error_code,
@@ -980,9 +980,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$prepared_comment['comment_approved'] =
 			in_array( $prepared_comment['comment_type'], array( 'note', 'reaction' ), true ) ?
 			'1' :
-			wp_allow_comment( $prepared_comment, true );
+			WP_Comment_Functions::wp_allow_comment( $prepared_comment, true );
 
-		if ( is_wp_error( $prepared_comment['comment_approved'] ) ) {
+		if ( WP_Load_Functions::is_wp_error( $prepared_comment['comment_approved'] ) ) {
 			$error_code    = $prepared_comment['comment_approved']->get_error_code();
 			$error_message = $prepared_comment['comment_approved']->get_error_message();
 
@@ -1019,11 +1019,11 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		 * @param WP_REST_Request $request          Request used to insert the comment.
 		 */
 		$prepared_comment = apply_filters( 'rest_pre_insert_comment', $prepared_comment, $request );
-		if ( is_wp_error( $prepared_comment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $prepared_comment ) ) {
 			return $prepared_comment;
 		}
 
-		$comment_id = wp_insert_comment( wp_filter_comment( wp_slash( (array) $prepared_comment ) ) );
+		$comment_id = WP_Comment_Functions::wp_insert_comment( WP_Comment_Functions::wp_filter_comment( WP_Formatting_Functions::wp_slash( (array) $prepared_comment ) ) );
 
 		if ( ! $comment_id ) {
 			return new WP_Error(
@@ -1043,11 +1043,11 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		 * the race, repoint the response to the survivor.
 		 */
 		if ( null !== $reaction_key ) {
-			$matching   = get_comments(
+			$matching   = WP_Comment_Functions::get_comments(
 				array(
-					'post_id' => absint( $request['post'] ),
+					'post_id' => WP_Load_Functions::absint( $request['post'] ),
 					'parent'  => $request['parent'],
-					'user_id' => get_current_user_id(),
+					'user_id' => WP_User_Functions::get_current_user_id(),
 					'type'    => 'reaction',
 					'status'  => 'approve',
 					'orderby' => 'comment_ID',
@@ -1056,7 +1056,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			);
 			$duplicates = array();
 			foreach ( $matching as $candidate ) {
-				if ( wp_strip_all_tags( $candidate->comment_content ) === $reaction_key ) {
+				if ( WP_Formatting_Functions::wp_strip_all_tags( $candidate->comment_content ) === $reaction_key ) {
 					$duplicates[] = (int) $candidate->comment_ID;
 				}
 			}
@@ -1070,7 +1070,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			if ( ! empty( $duplicates ) ) {
 				$survivor_id = array_shift( $duplicates );
 				foreach ( $duplicates as $duplicate_id ) {
-					wp_delete_comment( $duplicate_id, true );
+					WP_Comment_Functions::wp_delete_comment( $duplicate_id, true );
 				}
 				$comment_id = $survivor_id;
 			}
@@ -1085,7 +1085,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$this->handle_status_param( $request['status'], $comment_id );
 		}
 
-		$comment = get_comment( $comment_id );
+		$comment = WP_Comment_Functions::get_comment( $comment_id );
 
 		/**
 		 * Fires after a comment is created or updated via the REST API.
@@ -1104,18 +1104,18 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $comment_id );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				return $meta_update;
 			}
 		}
 
 		$fields_update = $this->update_additional_fields_for_object( $comment, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
-		$context = current_user_can( 'moderate_comments' ) ? 'edit' : 'view';
+		$context = WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ? 'edit' : 'view';
 		$request->set_param( 'context', $context );
 
 		/**
@@ -1131,10 +1131,10 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		do_action( 'rest_after_insert_comment', $comment, $request, true );
 
 		$response = $this->prepare_item_for_response( $comment, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		$response->set_status( 201 );
-		$response->header( 'Location', rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $comment_id ) ) );
+		$response->header( 'Location', WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $comment_id ) ) );
 
 		return $response;
 	}
@@ -1151,7 +1151,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	public function update_item_permissions_check( $request ) {
 		$comment = $this->get_comment( $request['id'] );
-		if ( is_wp_error( $comment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $comment ) ) {
 			return $comment;
 		}
 
@@ -1175,7 +1175,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this comment.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -1186,14 +1186,14 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		if (
 			isset( $request['author'] ) &&
 			(int) $request['author'] !== (int) $comment->user_id &&
-			get_current_user_id() !== (int) $request['author'] &&
+			WP_User_Functions::get_current_user_id() !== (int) $request['author'] &&
 			! $this->check_assign_author_permission( $request['author'] )
 		) {
 			return new WP_Error(
 				'rest_comment_invalid_author',
 				/* translators: %s: Request parameter. */
 				sprintf( __( "Sorry, you are not allowed to edit '%s' for comments." ), 'author' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -1212,7 +1212,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				'note' === $comment->comment_type
 			);
 
-			if ( is_wp_error( $target_check ) ) {
+			if ( WP_Load_Functions::is_wp_error( $target_check ) ) {
 				return $target_check;
 			}
 		}
@@ -1230,13 +1230,13 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	public function update_item( $request ) {
 		$comment = $this->get_comment( $request['id'] );
-		if ( is_wp_error( $comment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $comment ) ) {
 			return $comment;
 		}
 
 		$id = $comment->comment_ID;
 
-		if ( isset( $request['type'] ) && get_comment_type( $id ) !== $request['type'] ) {
+		if ( isset( $request['type'] ) && WP_Comment_Template_Functions::get_comment_type( $id ) !== $request['type'] ) {
 			return new WP_Error(
 				'rest_comment_invalid_type',
 				__( 'Sorry, you are not allowed to change the comment type.' ),
@@ -1245,21 +1245,21 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( 'note' === $comment->comment_type ) {
-			$post_id   = isset( $request['post'] ) ? absint( $request['post'] ) : (int) $comment->comment_post_ID;
-			$parent_id = isset( $request['parent'] ) ? absint( $request['parent'] ) : (int) $comment->comment_parent;
+			$post_id   = isset( $request['post'] ) ? WP_Load_Functions::absint( $request['post'] ) : (int) $comment->comment_post_ID;
+			$parent_id = isset( $request['parent'] ) ? WP_Load_Functions::absint( $request['parent'] ) : (int) $comment->comment_parent;
 			$is_moving = $post_id !== (int) $comment->comment_post_ID;
 
 			if ( $parent_id && ( $is_moving || $parent_id !== (int) $comment->comment_parent ) ) {
 				$parent_check = $this->check_note_parent( $parent_id, $post_id );
 
-				if ( is_wp_error( $parent_check ) ) {
+				if ( WP_Load_Functions::is_wp_error( $parent_check ) ) {
 					return $parent_check;
 				}
 			}
 
 			// Replies and reactions stay on the note's post, so a move would separate them.
 			if ( $is_moving ) {
-				$children = get_comments(
+				$children = WP_Comment_Functions::get_comments(
 					array(
 						'parent' => $id,
 						'type'   => array( 'note', 'reaction' ),
@@ -1289,12 +1289,12 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		$prepared_args = $this->prepare_item_for_database( $request );
 
-		if ( is_wp_error( $prepared_args ) ) {
+		if ( WP_Load_Functions::is_wp_error( $prepared_args ) ) {
 			return $prepared_args;
 		}
 
 		if ( ! empty( $prepared_args['comment_post_ID'] ) ) {
-			$post = get_post( $prepared_args['comment_post_ID'] );
+			$post = WP_Post_Functions::get_post( $prepared_args['comment_post_ID'] );
 
 			if ( empty( $post ) ) {
 				return new WP_Error(
@@ -1317,7 +1317,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				);
 			}
 		} elseif ( ! empty( $prepared_args ) ) {
-			if ( is_wp_error( $prepared_args ) ) {
+			if ( WP_Load_Functions::is_wp_error( $prepared_args ) ) {
 				return $prepared_args;
 			}
 			if ( ! $this->check_is_comment_content_allowed( $prepared_args ) ) {
@@ -1330,9 +1330,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 			$prepared_args['comment_ID'] = $id;
 
-			$check_comment_lengths = wp_check_comment_data_max_lengths( $prepared_args );
+			$check_comment_lengths = WP_Comment_Functions::wp_check_comment_data_max_lengths( $prepared_args );
 
-			if ( is_wp_error( $check_comment_lengths ) ) {
+			if ( WP_Load_Functions::is_wp_error( $check_comment_lengths ) ) {
 				$error_code = $check_comment_lengths->get_error_code();
 				return new WP_Error(
 					$error_code,
@@ -1341,9 +1341,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				);
 			}
 
-			$updated = wp_update_comment( wp_slash( (array) $prepared_args ), true );
+			$updated = WP_Comment_Functions::wp_update_comment( WP_Formatting_Functions::wp_slash( (array) $prepared_args ), true );
 
-			if ( is_wp_error( $updated ) ) {
+			if ( WP_Load_Functions::is_wp_error( $updated ) ) {
 				return new WP_Error(
 					'rest_comment_failed_edit',
 					__( 'Updating comment failed.' ),
@@ -1356,7 +1356,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$comment = get_comment( $id );
+		$comment = WP_Comment_Functions::get_comment( $id );
 
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php */
 		do_action( 'rest_insert_comment', $comment, $request, false );
@@ -1366,14 +1366,14 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $id );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				return $meta_update;
 			}
 		}
 
 		$fields_update = $this->update_additional_fields_for_object( $comment, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -1384,7 +1384,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		$response = $this->prepare_item_for_response( $comment, $request );
 
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -1397,7 +1397,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item_permissions_check( $request ) {
 		$comment = $this->get_comment( $request['id'] );
-		if ( is_wp_error( $comment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $comment ) ) {
 			return $comment;
 		}
 
@@ -1405,22 +1405,22 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this comment.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
 		if ( 'reaction' === strtolower( $comment->comment_type ) ) {
 			// A reaction speaks for its author, so only they can remove it.
-			if ( get_current_user_id() !== (int) $comment->user_id ) {
+			if ( WP_User_Functions::get_current_user_id() !== (int) $comment->user_id ) {
 				return new WP_Error(
 					'rest_cannot_delete',
 					__( 'Sorry, you can only remove your own reactions.' ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 
 			// Reactions on a resolved thread are frozen, like adding new ones.
-			$note = get_comment( $comment->comment_parent );
+			$note = WP_Comment_Functions::get_comment( $comment->comment_parent );
 			if ( $note instanceof WP_Comment && $this->is_thread_resolved( $note ) ) {
 				return new WP_Error(
 					'rest_cannot_delete',
@@ -1443,7 +1443,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item( $request ) {
 		$comment = $this->get_comment( $request['id'] );
-		if ( is_wp_error( $comment ) ) {
+		if ( WP_Load_Functions::is_wp_error( $comment ) ) {
 			return $comment;
 		}
 
@@ -1465,7 +1465,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( $force ) {
 			$previous = $this->prepare_item_for_response( $comment, $request );
-			$result   = wp_delete_comment( $comment->comment_ID, true );
+			$result   = WP_Comment_Functions::wp_delete_comment( $comment->comment_ID, true );
 			$response = new WP_REST_Response();
 			$response->set_data(
 				array(
@@ -1492,8 +1492,8 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				);
 			}
 
-			$result   = wp_trash_comment( $comment->comment_ID );
-			$comment  = get_comment( $comment->comment_ID );
+			$result   = WP_Comment_Functions::wp_trash_comment( $comment->comment_ID );
+			$comment  = WP_Comment_Functions::get_comment( $comment->comment_ID );
 			$response = $this->prepare_item_for_response( $comment, $request );
 		}
 
@@ -1579,11 +1579,11 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( in_array( 'date', $fields, true ) ) {
-			$data['date'] = mysql_to_rfc3339( $comment->comment_date );
+			$data['date'] = WP_Functions_Functions::mysql_to_rfc3339( $comment->comment_date );
 		}
 
 		if ( in_array( 'date_gmt', $fields, true ) ) {
-			$data['date_gmt'] = mysql_to_rfc3339( $comment->comment_date_gmt );
+			$data['date_gmt'] = WP_Functions_Functions::mysql_to_rfc3339( $comment->comment_date_gmt );
 		}
 
 		if ( in_array( 'content', $fields, true ) ) {
@@ -1595,7 +1595,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( in_array( 'link', $fields, true ) ) {
-			$data['link'] = get_comment_link( $comment );
+			$data['link'] = WP_Comment_Template_Functions::get_comment_link( $comment );
 		}
 
 		if ( in_array( 'status', $fields, true ) ) {
@@ -1603,11 +1603,11 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( in_array( 'type', $fields, true ) ) {
-			$data['type'] = get_comment_type( $comment->comment_ID );
+			$data['type'] = WP_Comment_Template_Functions::get_comment_type( $comment->comment_ID );
 		}
 
 		if ( in_array( 'author_avatar_urls', $fields, true ) ) {
-			$data['author_avatar_urls'] = rest_get_avatar_urls( $comment );
+			$data['author_avatar_urls'] = WP_REST_Api_Functions::rest_get_avatar_urls( $comment );
 		}
 
 		if ( in_array( 'meta', $fields, true ) ) {
@@ -1633,9 +1633,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$data    = $this->filter_response_by_context( $data, $context );
 
 		// Wrap the data in a response object.
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$links = $this->prepare_links( $comment );
 			$response->add_links( $links );
 
@@ -1675,27 +1675,27 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	protected function prepare_links( $comment ) {
 		$links = array(
 			'self'       => array(
-				'href' => rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $comment->comment_ID ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $comment->comment_ID ) ),
 			),
 			'collection' => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 		);
 
 		if ( 0 !== (int) $comment->user_id ) {
 			$links['author'] = array(
-				'href'       => rest_url( 'wp/v2/users/' . $comment->user_id ),
+				'href'       => WP_REST_Api_Functions::rest_url( 'wp/v2/users/' . $comment->user_id ),
 				'embeddable' => true,
 			);
 		}
 
 		if ( 0 !== (int) $comment->comment_post_ID ) {
-			$post       = get_post( $comment->comment_post_ID );
-			$post_route = rest_get_route_for_post( $post );
+			$post       = WP_Post_Functions::get_post( $comment->comment_post_ID );
+			$post_route = WP_REST_Api_Functions::rest_get_route_for_post( $post );
 
 			if ( ! empty( $post->ID ) && $post_route ) {
 				$links['up'] = array(
-					'href'       => rest_url( $post_route ),
+					'href'       => WP_REST_Api_Functions::rest_url( $post_route ),
 					'embeddable' => true,
 					'post_type'  => $post->post_type,
 				);
@@ -1704,7 +1704,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		if ( 0 !== (int) $comment->comment_parent ) {
 			$links['in-reply-to'] = array(
-				'href'       => rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $comment->comment_parent ) ),
+				'href'       => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $comment->comment_parent ) ),
 				'embeddable' => true,
 			);
 		}
@@ -1728,7 +1728,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				'parent' => $comment->comment_ID,
 			);
 
-			$rest_url = add_query_arg( $args, rest_url( $this->namespace . '/' . $this->rest_base ) );
+			$rest_url = WP_Functions_Functions::add_query_arg( $args, WP_REST_Api_Functions::rest_url( $this->namespace . '/' . $this->rest_base ) );
 
 			$links['children'] = array(
 				'href'       => $rest_url,
@@ -1744,7 +1744,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				'status' => 'all',
 			);
 
-			$rest_url = add_query_arg( $args, rest_url( $this->namespace . '/' . $this->rest_base ) );
+			$rest_url = WP_Functions_Functions::add_query_arg( $args, WP_REST_Api_Functions::rest_url( $this->namespace . '/' . $this->rest_base ) );
 
 			$links['children'] = array(
 				'href'       => $rest_url,
@@ -1904,9 +1904,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			$prepared_comment['comment_author_url'] = $request['author_url'];
 		}
 
-		if ( isset( $request['author_ip'] ) && current_user_can( 'moderate_comments' ) ) {
+		if ( isset( $request['author_ip'] ) && WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 			$prepared_comment['comment_author_IP'] = $request['author_ip'];
-		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) && rest_is_ip_address( $_SERVER['REMOTE_ADDR'] ) ) {
+		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) && WP_REST_Api_Functions::rest_is_ip_address( $_SERVER['REMOTE_ADDR'] ) ) {
 			$prepared_comment['comment_author_IP'] = $_SERVER['REMOTE_ADDR'];
 		} else {
 			$prepared_comment['comment_author_IP'] = '127.0.0.1';
@@ -1919,13 +1919,13 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $request['date'] ) ) {
-			$date_data = rest_get_date_with_gmt( $request['date'] );
+			$date_data = WP_REST_Api_Functions::rest_get_date_with_gmt( $request['date'] );
 
 			if ( ! empty( $date_data ) ) {
 				list( $prepared_comment['comment_date'], $prepared_comment['comment_date_gmt'] ) = $date_data;
 			}
 		} elseif ( ! empty( $request['date_gmt'] ) ) {
-			$date_data = rest_get_date_with_gmt( $request['date_gmt'], true );
+			$date_data = WP_REST_Api_Functions::rest_get_date_with_gmt( $request['date_gmt'], true );
 
 			if ( ! empty( $date_data ) ) {
 				list( $prepared_comment['comment_date'], $prepared_comment['comment_date_gmt'] ) = $date_data;
@@ -2105,10 +2105,10 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			),
 		);
 
-		if ( get_option( 'show_avatars' ) ) {
+		if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
 			$avatar_properties = array();
 
-			$avatar_sizes = rest_get_avatar_sizes();
+			$avatar_sizes = WP_REST_Api_Functions::rest_get_avatar_sizes();
 
 			foreach ( $avatar_sizes as $size ) {
 				$avatar_properties[ $size ] = array(
@@ -2307,7 +2307,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return bool Whether the status was changed.
 	 */
 	protected function handle_status_param( $new_status, $comment_id ) {
-		$old_status = wp_get_comment_status( $comment_id );
+		$old_status = WP_Comment_Functions::wp_get_comment_status( $comment_id );
 
 		if ( $new_status === $old_status ) {
 			return false;
@@ -2317,23 +2317,23 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			case 'approved':
 			case 'approve':
 			case '1':
-				$changed = wp_set_comment_status( $comment_id, 'approve' );
+				$changed = WP_Comment_Functions::wp_set_comment_status( $comment_id, 'approve' );
 				break;
 			case 'hold':
 			case '0':
-				$changed = wp_set_comment_status( $comment_id, 'hold' );
+				$changed = WP_Comment_Functions::wp_set_comment_status( $comment_id, 'hold' );
 				break;
 			case 'spam':
-				$changed = wp_spam_comment( $comment_id );
+				$changed = WP_Comment_Functions::wp_spam_comment( $comment_id );
 				break;
 			case 'unspam':
-				$changed = wp_unspam_comment( $comment_id );
+				$changed = WP_Comment_Functions::wp_unspam_comment( $comment_id );
 				break;
 			case 'trash':
-				$changed = wp_trash_comment( $comment_id );
+				$changed = WP_Comment_Functions::wp_trash_comment( $comment_id );
 				break;
 			case 'untrash':
-				$changed = wp_untrash_comment( $comment_id );
+				$changed = WP_Comment_Functions::wp_untrash_comment( $comment_id );
 				break;
 			default:
 				$changed = false;
@@ -2355,7 +2355,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return bool Whether post can be read.
 	 */
 	protected function check_read_post_permission( $post, $request ) {
-		$post_type = get_post_type_object( $post->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 
 		// Return false if custom post type doesn't exist
 		if ( ! $post_type ) {
@@ -2378,19 +2378,19 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$requested_post    = ! empty( $request['post'] ) && ( ! is_array( $request['post'] ) || 1 === count( $request['post'] ) );
 		$requested_comment = ! empty( $request['id'] );
 		if ( ( $requested_post || $requested_comment ) && $posts_controller->can_access_password_content( $post, $request ) ) {
-			add_filter( 'post_password_required', '__return_false' );
+			WP_Plugin_Functions::add_filter( 'post_password_required', '__return_false' );
 
 			$has_password_filter = true;
 		}
 
-		if ( post_password_required( $post ) ) {
-			$result = current_user_can( 'edit_post', $post->ID );
+		if ( WP_Post_Template_Functions::post_password_required( $post ) ) {
+			$result = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 		} else {
 			$result = $posts_controller->check_read_permission( $post );
 		}
 
 		if ( $has_password_filter ) {
-			remove_filter( 'post_password_required', '__return_false' );
+			WP_Plugin_Functions::remove_filter( 'post_password_required', '__return_false' );
 		}
 
 		return $result;
@@ -2420,7 +2420,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return;
 		}
 
-		$current_user_id = get_current_user_id();
+		$current_user_id = WP_User_Functions::get_current_user_id();
 
 		// Only reactions stored on their note's post count, which is what create_item() writes.
 		$from   = "FROM $wpdb->comments AS r INNER JOIN $wpdb->comments AS n";
@@ -2446,7 +2446,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 			if ( $user_rows ) {
 				foreach ( $user_rows as $row ) {
-					$key                  = (int) $row->comment_parent . ':' . wp_strip_all_tags( $row->comment_content );
+					$key                  = (int) $row->comment_parent . ':' . WP_Formatting_Functions::wp_strip_all_tags( $row->comment_content );
 					$my_reactions[ $key ] = (int) $row->comment_ID;
 				}
 			}
@@ -2465,7 +2465,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 
 		foreach ( $counts as $row ) {
 			$note_id   = (int) $row->comment_parent;
-			$emoji_key = wp_strip_all_tags( $row->comment_content );
+			$emoji_key = WP_Formatting_Functions::wp_strip_all_tags( $row->comment_content );
 			$key       = $note_id . ':' . $emoji_key;
 
 			// Only curated emoji keys are summarized.
@@ -2496,7 +2496,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 */
 	protected function check_read_permission( $comment, $request ) {
 		if ( ! in_array( $comment->comment_type, array( 'note', 'reaction' ), true ) && ! empty( $comment->comment_post_ID ) ) {
-			$post = get_post( $comment->comment_post_ID );
+			$post = WP_Post_Functions::get_post( $comment->comment_post_ID );
 			if ( $post ) {
 				if ( $this->check_read_post_permission( $post, $request ) && 1 === (int) $comment->comment_approved ) {
 					return true;
@@ -2504,19 +2504,19 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			}
 		}
 
-		if ( 0 === get_current_user_id() ) {
+		if ( 0 === WP_User_Functions::get_current_user_id() ) {
 			return false;
 		}
 
-		if ( empty( $comment->comment_post_ID ) && ! current_user_can( 'moderate_comments' ) ) {
+		if ( empty( $comment->comment_post_ID ) && ! WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 			return false;
 		}
 
-		if ( ! empty( $comment->user_id ) && get_current_user_id() === (int) $comment->user_id ) {
+		if ( ! empty( $comment->user_id ) && WP_User_Functions::get_current_user_id() === (int) $comment->user_id ) {
 			return true;
 		}
 
-		return current_user_can( 'edit_comment', $comment->comment_ID );
+		return WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID );
 	}
 
 	/**
@@ -2528,7 +2528,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return bool Whether the comment can be edited or deleted.
 	 */
 	protected function check_edit_permission( $comment ) {
-		if ( 0 === (int) get_current_user_id() ) {
+		if ( 0 === (int) WP_User_Functions::get_current_user_id() ) {
 			return false;
 		}
 
@@ -2537,14 +2537,14 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		 * to the note's post rather than the moderate_comments capability.
 		 */
 		if ( in_array( strtolower( $comment->comment_type ), array( 'note', 'reaction' ), true ) ) {
-			return current_user_can( 'edit_comment', $comment->comment_ID );
+			return WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID );
 		}
 
-		if ( current_user_can( 'moderate_comments' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) ) {
 			return true;
 		}
 
-		return current_user_can( 'edit_comment', $comment->comment_ID );
+		return WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID );
 	}
 
 	/**
@@ -2556,7 +2556,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return bool Whether the comment can be attributed to the user.
 	 */
 	protected function check_assign_author_permission( $author_id ) {
-		return current_user_can( 'moderate_comments' ) && is_user_member_of_blog( $author_id );
+		return WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) && WP_User_Functions::is_user_member_of_blog( $author_id );
 	}
 
 	/**
@@ -2580,8 +2580,8 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return $email;
 		}
 
-		$check_email = rest_validate_request_arg( $email, $request, $param );
-		if ( is_wp_error( $check_email ) ) {
+		$check_email = WP_REST_Api_Functions::rest_validate_request_arg( $email, $request, $param );
+		if ( WP_Load_Functions::is_wp_error( $check_email ) ) {
 			return $check_email;
 		}
 
@@ -2601,7 +2601,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		$check = wp_parse_args(
+		$check = WP_Functions_Functions::wp_parse_args(
 			$prepared_comment,
 			array(
 				'comment_post_ID'      => 0,
@@ -2647,7 +2647,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @phpstan-return list<non-empty-lowercase-string>
 	 */
 	public function sanitize_comment_statuses( $statuses ): array {
-		$statuses = array_unique( array_map( 'sanitize_key', wp_parse_list( $statuses ) ) );
+		$statuses = array_unique( array_map( 'sanitize_key', WP_Functions_Functions::wp_parse_list( $statuses ) ) );
 
 		// Only drop empty values. A literal '0' is a queryable status, as comments are held with `comment_approved` of '0'.
 		$statuses = array_filter(
@@ -2691,9 +2691,9 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		 * destination means both ends of a move are authorized alike.
 		 */
 		if ( $is_note ) {
-			$can_target_post = current_user_can( 'edit_post', $post_id );
+			$can_target_post = WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id );
 		} else {
-			$can_target_post = current_user_can( 'moderate_comments' ) || current_user_can( 'edit_post', $post_id );
+			$can_target_post = WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) || WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id );
 		}
 
 		if ( ! $can_target_post ) {
@@ -2701,18 +2701,18 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				return new WP_Error(
 					'rest_cannot_create_note',
 					__( 'Sorry, you are not allowed to create notes for this post.' ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 
 			return new WP_Error(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this comment.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		$post = get_post( $post_id );
+		$post = WP_Post_Functions::get_post( $post_id );
 
 		if ( ! $post ) {
 			return new WP_Error(
@@ -2753,7 +2753,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_read_post',
 				__( 'Sorry, you are not allowed to read the post for this comment.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -2770,7 +2770,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the parent is valid, error object otherwise.
 	 */
 	private function check_note_parent( int $parent_id, int $post_id ) {
-		$parent = get_comment( $parent_id );
+		$parent = WP_Comment_Functions::get_comment( $parent_id );
 
 		if (
 			! $parent ||
@@ -2801,7 +2801,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$thread_root = $note;
 		$visited     = array( (int) $thread_root->comment_ID => true );
 		while ( $thread_root->comment_parent ) {
-			$ancestor = get_comment( $thread_root->comment_parent );
+			$ancestor = WP_Comment_Functions::get_comment( $thread_root->comment_parent );
 
 			// Stop at a missing ancestor or a corrupt, cyclic chain.
 			if ( ! $ancestor || isset( $visited[ (int) $ancestor->comment_ID ] ) ) {
@@ -2824,7 +2824,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return bool True if post type supports notes, false otherwise.
 	 */
 	private function check_post_type_supports_notes( $post_type ) {
-		$supports = get_all_post_type_supports( $post_type );
+		$supports = WP_Post_Functions::get_all_post_type_supports( $post_type );
 
 		if ( ! isset( $supports['editor'] ) ) {
 			return false;

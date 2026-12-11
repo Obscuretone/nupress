@@ -10,15 +10,15 @@
  * @since 4.4.0
  */
 
-get_header( 'embed' );
+WP_General_Template_Functions::get_header( 'embed' );
 
-if ( have_posts() ) :
-	while ( have_posts() ) :
-		the_post();
-		get_template_part( 'embed', 'content' );
+if ( WP_Query_Functions::have_posts() ) :
+	while ( WP_Query_Functions::have_posts() ) :
+		WP_Query_Functions::the_post();
+		WP_General_Template_Functions::get_template_part( 'embed', 'content' );
 	endwhile;
 else :
-	get_template_part( 'embed', '404' );
+	WP_General_Template_Functions::get_template_part( 'embed', '404' );
 endif;
 
-get_footer( 'embed' );
+WP_General_Template_Functions::get_footer( 'embed' );

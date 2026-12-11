@@ -53,7 +53,7 @@ class Walker_Nav_Menu extends Walker {
 	 * @since 6.8.0
 	 */
 	public function __construct() {
-		$this->privacy_policy_url = get_privacy_policy_url();
+		$this->privacy_policy_url = WP_Link_Template_Functions::get_privacy_policy_url();
 	}
 
 	/**
@@ -368,7 +368,7 @@ class Walker_Nav_Menu extends Walker {
 		$attribute_string = '';
 		foreach ( $atts as $attr => $value ) {
 			if ( false !== $value && '' !== $value && is_scalar( $value ) ) {
-				$value             = ( 'href' === $attr ) ? esc_url( $value ) : esc_attr( $value );
+				$value             = ( 'href' === $attr ) ? WP_Formatting_Functions::esc_url( $value ) : WP_Formatting_Functions::esc_attr( $value );
 				$attribute_string .= ' ' . $attr . '="' . $value . '"';
 			}
 		}

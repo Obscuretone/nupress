@@ -103,7 +103,7 @@ class Walker_Category extends Walker {
 		$category = $data_object;
 
 		/** This filter is documented in wp-includes/category-template.php */
-		$cat_name = apply_filters( 'list_cats', esc_attr( $category->name ), $category );
+		$cat_name = apply_filters( 'list_cats', WP_Formatting_Functions::esc_attr( $category->name ), $category );
 
 		// Don't generate an element if the category name is empty.
 		if ( '' === $cat_name ) {
@@ -111,7 +111,7 @@ class Walker_Category extends Walker {
 		}
 
 		$atts         = array();
-		$atts['href'] = get_term_link( $category );
+		$atts['href'] = WP_Taxonomy_Functions::get_term_link( $category );
 
 		if ( $args['use_desc_for_title'] && ! empty( $category->description ) ) {
 			/**
@@ -146,7 +146,7 @@ class Walker_Category extends Walker {
 		$attributes = '';
 		foreach ( $atts as $attr => $value ) {
 			if ( is_scalar( $value ) && '' !== $value && false !== $value ) {
-				$value       = ( 'href' === $attr ) ? esc_url( $value ) : esc_attr( $value );
+				$value       = ( 'href' === $attr ) ? WP_Formatting_Functions::esc_url( $value ) : WP_Formatting_Functions::esc_attr( $value );
 				$attributes .= ' ' . $attr . '="' . $value . '"';
 			}
 		}
@@ -164,7 +164,7 @@ class Walker_Category extends Walker {
 				$link .= '(';
 			}
 
-			$link .= '<a href="' . esc_url( get_term_feed_link( $category, $category->taxonomy, $args['feed_type'] ) ) . '"';
+			$link .= '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_term_feed_link( $category, $category->taxonomy, $args['feed_type'] ) ) . '"';
 
 			if ( empty( $args['feed'] ) ) {
 				/* translators: %s: Category name. */
@@ -180,7 +180,7 @@ class Walker_Category extends Walker {
 			if ( empty( $args['feed_image'] ) ) {
 				$link .= $name;
 			} else {
-				$link .= "<img src='" . esc_url( $args['feed_image'] ) . "'$alt" . ' />';
+				$link .= "<img src='" . WP_Formatting_Functions::esc_url( $args['feed_image'] ) . "'$alt" . ' />';
 			}
 
 			$link .= '</a>';
@@ -191,7 +191,7 @@ class Walker_Category extends Walker {
 		}
 
 		if ( ! empty( $args['show_count'] ) ) {
-			$link .= ' (' . number_format_i18n( $category->count ) . ')';
+			$link .= ' (' . WP_Functions_Functions::number_format_i18n( $category->count ) . ')';
 		}
 
 		if ( 'list' === $args['style'] ) {
@@ -203,7 +203,7 @@ class Walker_Category extends Walker {
 
 			if ( ! empty( $args['current_category'] ) ) {
 				// 'current_category' can be an array, so we use `get_terms()`.
-				$_current_terms = get_terms(
+				$_current_terms = WP_Taxonomy_Functions::get_terms(
 					array(
 						'taxonomy'   => $category->taxonomy,
 						'include'    => $args['current_category'],
@@ -225,7 +225,7 @@ class Walker_Category extends Walker {
 							break;
 						}
 
-						$_current_term = get_term( $_current_term->parent, $category->taxonomy );
+						$_current_term = WP_Taxonomy_Functions::get_term( $_current_term->parent, $category->taxonomy );
 					}
 				}
 			}
@@ -243,7 +243,7 @@ class Walker_Category extends Walker {
 			 * @param array    $args        An array of wp_list_categories() arguments.
 			 */
 			$css_classes = implode( ' ', apply_filters( 'category_css_class', $css_classes, $category, $depth, $args ) );
-			$css_classes = $css_classes ? ' class="' . esc_attr( $css_classes ) . '"' : '';
+			$css_classes = $css_classes ? ' class="' . WP_Formatting_Functions::esc_attr( $css_classes ) . '"' : '';
 
 			$output .= $css_classes;
 			$output .= ">$link\n";

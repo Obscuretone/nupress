@@ -11,7 +11,7 @@ class WP_Page_Wp_Cron_Functions {
 		global $wpdb;
 
 		$value = 0;
-		if ( wp_using_ext_object_cache() ) {
+		if ( WP_Load_Functions::wp_using_ext_object_cache() ) {
 			/*
 			 * Skip local cache and force re-fetch of doing_cron transient
 			 * in case another process updated the cache.

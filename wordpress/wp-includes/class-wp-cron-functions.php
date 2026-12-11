@@ -69,7 +69,7 @@ class WP_Cron_Functions {
 				);
 			}
 
-			if ( ! $wp_error && is_wp_error( $pre ) ) {
+			if ( ! $wp_error && WP_Load_Functions::is_wp_error( $pre ) ) {
 				return false;
 			}
 
@@ -89,7 +89,7 @@ class WP_Cron_Functions {
 		 * current time) all events scheduled within the next ten minutes
 		 * are considered duplicates.
 		 */
-		$crons = _get_cron_array();
+		$crons = WP_Cron_Functions::_get_cron_array();
 
 		$key       = md5( serialize( $event->args ) );
 		$duplicate = false;
@@ -168,7 +168,7 @@ class WP_Cron_Functions {
 
 		ksort( $crons );
 
-		return _set_cron_array( $crons, $wp_error );
+		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error );
 	}
 
 	/** @see wp_schedule_event() */
@@ -185,7 +185,7 @@ class WP_Cron_Functions {
 			return false;
 		}
 
-		$schedules = wp_get_schedules();
+		$schedules = WP_Cron_Functions::wp_get_schedules();
 
 		if ( ! isset( $schedules[ $recurrence ] ) ) {
 			if ( $wp_error ) {
@@ -217,7 +217,7 @@ class WP_Cron_Functions {
 				);
 			}
 
-			if ( ! $wp_error && is_wp_error( $pre ) ) {
+			if ( ! $wp_error && WP_Load_Functions::is_wp_error( $pre ) ) {
 				return false;
 			}
 
@@ -241,7 +241,7 @@ class WP_Cron_Functions {
 
 		$key = md5( serialize( $event->args ) );
 
-		$crons = _get_cron_array();
+		$crons = WP_Cron_Functions::_get_cron_array();
 
 		$crons[ $event->timestamp ][ $event->hook ][ $key ] = array(
 			'schedule' => $event->schedule,
@@ -251,7 +251,7 @@ class WP_Cron_Functions {
 
 		ksort( $crons );
 
-		return _set_cron_array( $crons, $wp_error );
+		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error );
 	}
 
 	/** @see wp_reschedule_event() */
@@ -268,7 +268,7 @@ class WP_Cron_Functions {
 			return false;
 		}
 
-		$schedules = wp_get_schedules();
+		$schedules = WP_Cron_Functions::wp_get_schedules();
 		$interval  = 0;
 
 		// First we try to get the interval from the schedule.
@@ -278,7 +278,7 @@ class WP_Cron_Functions {
 
 		// Now we try to get it from the saved interval in case the schedule disappears.
 		if ( 0 === $interval ) {
-			$scheduled_event = wp_get_scheduled_event( $hook, $args, $timestamp );
+			$scheduled_event = WP_Cron_Functions::wp_get_scheduled_event( $hook, $args, $timestamp );
 
 			if ( $scheduled_event && isset( $scheduled_event->interval ) ) {
 				$interval = $scheduled_event->interval;
@@ -327,7 +327,7 @@ class WP_Cron_Functions {
 				);
 			}
 
-			if ( ! $wp_error && is_wp_error( $pre ) ) {
+			if ( ! $wp_error && WP_Load_Functions::is_wp_error( $pre ) ) {
 				return false;
 			}
 
@@ -354,7 +354,7 @@ class WP_Cron_Functions {
 			$timestamp = $now + ( $interval - ( ( $now - $timestamp ) % $interval ) );
 		}
 
-		return wp_schedule_event( $timestamp, $recurrence, $hook, $args, $wp_error );
+		return WP_Cron_Functions::wp_schedule_event( $timestamp, $recurrence, $hook, $args, $wp_error );
 	}
 
 	/** @see wp_unschedule_event() */
@@ -399,14 +399,14 @@ class WP_Cron_Functions {
 				);
 			}
 
-			if ( ! $wp_error && is_wp_error( $pre ) ) {
+			if ( ! $wp_error && WP_Load_Functions::is_wp_error( $pre ) ) {
 				return false;
 			}
 
 			return $pre;
 		}
 
-		$crons = _get_cron_array();
+		$crons = WP_Cron_Functions::_get_cron_array();
 		$key   = md5( serialize( $args ) );
 
 		unset( $crons[ $timestamp ][ $hook ][ $key ] );
@@ -419,7 +419,7 @@ class WP_Cron_Functions {
 			unset( $crons[ $timestamp ] );
 		}
 
-		return _set_cron_array( $crons, $wp_error );
+		return WP_Cron_Functions::_set_cron_array( $crons, $wp_error );
 	}
 
 	/** @see wp_unschedule_hook() */
@@ -452,14 +452,14 @@ class WP_Cron_Functions {
 				);
 			}
 
-			if ( ! $wp_error && is_wp_error( $pre ) ) {
+			if ( ! $wp_error && WP_Load_Functions::is_wp_error( $pre ) ) {
 				return false;
 			}
 
 			return $pre;
 		}
 
-		$crons = _get_cron_array();
+		$crons = WP_Cron_Functions::_get_cron_array();
 		if ( empty( $crons ) ) {
 			return 0;
 		}
@@ -486,7 +486,7 @@ class WP_Cron_Functions {
 			return 0;
 		}
 
-		$set = _set_cron_array( $crons, $wp_error );
+		$set = WP_Cron_Functions::_set_cron_array( $crons, $wp_error );
 
 		if ( true === $set ) {
 			return array_sum( $results );
@@ -525,7 +525,7 @@ class WP_Cron_Functions {
 			return false;
 		}
 
-		$crons = _get_cron_array();
+		$crons = WP_Cron_Functions::_get_cron_array();
 		if ( empty( $crons ) ) {
 			return false;
 		}
@@ -567,7 +567,7 @@ class WP_Cron_Functions {
 
 	/** @see wp_next_scheduled() */
 	public static function wp_next_scheduled( $hook, $args = array() ) {
-		$next_event = wp_get_scheduled_event( $hook, $args );
+		$next_event = WP_Cron_Functions::wp_get_scheduled_event( $hook, $args );
 
 		if ( ! $next_event ) {
 			return false;
@@ -606,7 +606,7 @@ class WP_Cron_Functions {
 			return 0;
 		}
 
-		$crons = wp_get_ready_cron_jobs();
+		$crons = WP_Cron_Functions::wp_get_ready_cron_jobs();
 		if ( empty( $crons ) ) {
 			return 0;
 		}
@@ -616,7 +616,7 @@ class WP_Cron_Functions {
 			return 0;
 		}
 
-		$schedules = wp_get_schedules();
+		$schedules = WP_Cron_Functions::wp_get_schedules();
 		$results   = array();
 
 		foreach ( $crons as $timestamp => $cronhooks ) {
@@ -631,7 +631,7 @@ class WP_Cron_Functions {
 					continue;
 				}
 
-				$results[] = spawn_cron( $gmt_time );
+				$results[] = WP_Cron_Functions::spawn_cron( $gmt_time );
 				break 2;
 			}
 		}
@@ -686,7 +686,7 @@ class WP_Cron_Functions {
 	/** @see wp_get_schedule() */
 	public static function wp_get_schedule( $hook, $args = array() ) {
 		$schedule = false;
-		$event    = wp_get_scheduled_event( $hook, $args );
+		$event    = WP_Cron_Functions::wp_get_scheduled_event( $hook, $args );
 
 		if ( $event ) {
 			$schedule = $event->schedule;
@@ -723,7 +723,7 @@ class WP_Cron_Functions {
 			return $pre;
 		}
 
-		$crons    = _get_cron_array();
+		$crons    = WP_Cron_Functions::_get_cron_array();
 		$gmt_time = microtime( true );
 		$results  = array();
 
@@ -740,7 +740,7 @@ class WP_Cron_Functions {
 
 	/** @see _get_cron_array() */
 	public static function _get_cron_array() {
-		$cron = get_option( 'cron' );
+		$cron = WP_Option_Functions::get_option( 'cron' );
 		if ( ! is_array( $cron ) ) {
 			return array();
 		}
@@ -750,7 +750,7 @@ class WP_Cron_Functions {
 		 *     |array<int, array<string, array{ schedule: string|false, args: array<mixed>, interval?: non-negative-int }>> $cron
 		 */
 		if ( ! isset( $cron['version'] ) ) {
-			$cron = _upgrade_cron_array( $cron );
+			$cron = WP_Cron_Functions::_upgrade_cron_array( $cron );
 		}
 
 		unset( $cron['version'] );
@@ -767,7 +767,7 @@ class WP_Cron_Functions {
 
 		$cron['version'] = 2;
 
-		$result = update_option( 'cron', $cron, true );
+		$result = WP_Option_Functions::update_option( 'cron', $cron, true );
 
 		if ( $wp_error && ! $result ) {
 			return new WP_Error(
@@ -797,7 +797,7 @@ class WP_Cron_Functions {
 
 		$new_cron['version'] = 2;
 
-		update_option( 'cron', $new_cron, true );
+		WP_Option_Functions::update_option( 'cron', $new_cron, true );
 
 		return $new_cron;
 	}
@@ -809,7 +809,7 @@ class WP_Cron_Functions {
 		 * Previously, this function took the arguments as discrete vars rather than an array like the rest of the API.
 		 */
 		if ( ! is_array( $args ) ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'wp_clear_scheduled_hook',
 				'3.0.0',
 				__( 'This argument has changed to an array to match the behavior of the other cron functions.' )
@@ -847,7 +847,7 @@ class WP_Cron_Functions {
 				);
 			}
 
-			if ( ! $wp_error && is_wp_error( $pre ) ) {
+			if ( ! $wp_error && WP_Load_Functions::is_wp_error( $pre ) ) {
 				return false;
 			}
 
@@ -859,7 +859,7 @@ class WP_Cron_Functions {
 		 * It's required due to a scenario where wp_unschedule_event() fails due to update_option() failing,
 		 * and, wp_next_scheduled() returns the same schedule in an infinite loop.
 		 */
-		$crons = _get_cron_array();
+		$crons = WP_Cron_Functions::_get_cron_array();
 		if ( empty( $crons ) ) {
 			return 0;
 		}
@@ -869,7 +869,7 @@ class WP_Cron_Functions {
 
 		foreach ( $crons as $timestamp => $cron ) {
 			if ( isset( $cron[ $hook ][ $key ] ) ) {
-				$results[] = wp_unschedule_event( $timestamp, $hook, $args, true );
+				$results[] = WP_Cron_Functions::wp_unschedule_event( $timestamp, $hook, $args, true );
 			}
 		}
 
@@ -892,15 +892,15 @@ class WP_Cron_Functions {
 	/** @see wp_cron() */
 	public static function wp_cron(): void {
 		if ( defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON ) {
-			if ( did_action( 'wp_loaded' ) ) {
-				_wp_cron();
+			if ( WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
+				WP_Cron_Functions::_wp_cron();
 			} else {
-				add_action( 'wp_loaded', '_wp_cron', 20 );
+				WP_Plugin_Functions::add_action( 'wp_loaded', '_wp_cron', 20 );
 			}
-		} elseif ( doing_action( 'shutdown' ) ) {
-			_wp_cron();
+		} elseif ( WP_Plugin_Functions::doing_action( 'shutdown' ) ) {
+			WP_Cron_Functions::_wp_cron();
 		} else {
-			add_action( 'shutdown', '_wp_cron' );
+			WP_Plugin_Functions::add_action( 'shutdown', '_wp_cron' );
 		}
 	}
 
@@ -921,7 +921,7 @@ class WP_Cron_Functions {
 		 * Multiple processes on multiple web servers can run this code concurrently,
 		 * this lock attempts to make spawning as atomic as possible.
 		 */
-		$lock = (float) get_transient( 'doing_cron' );
+		$lock = (float) WP_Option_Functions::get_transient( 'doing_cron' );
 
 		if ( $lock > $gmt_time + 10 * MINUTE_IN_SECONDS ) {
 			$lock = 0;
@@ -933,7 +933,7 @@ class WP_Cron_Functions {
 		}
 
 		// Confidence check.
-		$crons = wp_get_ready_cron_jobs();
+		$crons = WP_Cron_Functions::wp_get_ready_cron_jobs();
 		if ( empty( $crons ) ) {
 			return false;
 		}
@@ -948,14 +948,14 @@ class WP_Cron_Functions {
 			}
 
 			$doing_wp_cron = sprintf( '%.22F', $gmt_time );
-			set_transient( 'doing_cron', $doing_wp_cron );
+			WP_Option_Functions::set_transient( 'doing_cron', $doing_wp_cron );
 
 			ob_start();
-			wp_redirect( add_query_arg( 'doing_wp_cron', $doing_wp_cron, wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
+			wp_redirect( WP_Functions_Functions::add_query_arg( 'doing_wp_cron', $doing_wp_cron, WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
 			echo ' ';
 
 			// Flush any buffers and send the headers.
-			wp_ob_end_flush_all();
+			WP_Functions_Functions::wp_ob_end_flush_all();
 			flush();
 
 			require_once ABSPATH . 'wp-cron.php';
@@ -964,9 +964,9 @@ class WP_Cron_Functions {
 
 		// Set the cron lock with the current unix timestamp, when the cron is being spawned.
 		$doing_wp_cron = sprintf( '%.22F', $gmt_time );
-		set_transient( 'doing_cron', $doing_wp_cron );
+		WP_Option_Functions::set_transient( 'doing_cron', $doing_wp_cron );
 
-		$cron_url = add_query_arg( 'doing_wp_cron', $doing_wp_cron, site_url( 'wp-cron.php' ) );
+		$cron_url = WP_Functions_Functions::add_query_arg( 'doing_wp_cron', $doing_wp_cron, WP_Link_Template_Functions::site_url( 'wp-cron.php' ) );
 
 		/**
 		 * Filters the cron request arguments.
@@ -1004,9 +1004,9 @@ class WP_Cron_Functions {
 			$doing_wp_cron
 		);
 
-		$result = wp_remote_post( $cron_request['url'], $cron_request['args'] );
+		$result = WP_HTTP_Functions::wp_remote_post( $cron_request['url'], $cron_request['args'] );
 
-		return ! is_wp_error( $result );
+		return ! WP_Load_Functions::is_wp_error( $result );
 	}
 
 	/** Registers the public functions declared by cron.php. */

@@ -26,4 +26,4 @@ function render_block_core_loginout( $attributes ) {
 function register_block_core_loginout() {
 	return WP_Blocks_Loginout_Functions::register_block_core_loginout();
 }
-add_action( 'init', 'register_block_core_loginout' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_loginout' );

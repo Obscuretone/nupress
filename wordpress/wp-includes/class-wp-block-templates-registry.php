@@ -62,15 +62,15 @@ final class WP_Block_Templates_Registry {
 		}
 
 		if ( $error_message ) {
-			_doing_it_wrong( __METHOD__, $error_message, '6.7.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, $error_message, '6.7.0' );
 
 			return new WP_Error( $error_code, $error_message );
 		}
 
 		if ( ! $template ) {
-			$theme_name             = get_stylesheet();
+			$theme_name             = WP_Theme_Functions::get_stylesheet();
 			list( $plugin, $slug )  = explode( '//', $template_name );
-			$default_template_types = get_default_block_template_types();
+			$default_template_types = WP_Block_Template_Utils_Functions::get_default_block_template_types();
 
 			$template              = new WP_Block_Template();
 			$template->id          = $theme_name . '//' . $slug;
@@ -166,7 +166,7 @@ final class WP_Block_Templates_Registry {
 			return array();
 		}
 
-		$query            = wp_parse_args(
+		$query            = WP_Functions_Functions::wp_parse_args(
 			$query,
 			array(
 				'slug__in'     => array(),
@@ -223,7 +223,7 @@ final class WP_Block_Templates_Registry {
 			/* translators: %s: Template name. */
 			$error_message = sprintf( __( 'Template "%s" is not registered.' ), $template_name );
 
-			_doing_it_wrong( __METHOD__, $error_message, '6.7.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, $error_message, '6.7.0' );
 
 			return new WP_Error( 'template_not_registered', $error_message );
 		}

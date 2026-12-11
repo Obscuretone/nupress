@@ -120,7 +120,7 @@ class WP_HTTP_Response {
 	 * @phpstan-param int<100, 599> $code
 	 */
 	public function set_status( $code ) {
-		$this->status = absint( $code );
+		$this->status = WP_Load_Functions::absint( $code );
 	}
 
 	/**

@@ -27,4 +27,4 @@ function render_block_core_icon( $attributes ) {
 function register_block_core_icon() {
 	return WP_Blocks_Icon_Functions::register_block_core_icon();
 }
-add_action( 'init', 'register_block_core_icon' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_icon' );

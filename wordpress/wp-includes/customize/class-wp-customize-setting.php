@@ -217,13 +217,13 @@ class WP_Customize_Setting {
 		}
 
 		if ( $this->validate_callback ) {
-			add_filter( "customize_validate_{$this->id}", $this->validate_callback, 10, 3 );
+			WP_Plugin_Functions::add_filter( "customize_validate_{$this->id}", $this->validate_callback, 10, 3 );
 		}
 		if ( $this->sanitize_callback ) {
-			add_filter( "customize_sanitize_{$this->id}", $this->sanitize_callback, 10, 2 );
+			WP_Plugin_Functions::add_filter( "customize_sanitize_{$this->id}", $this->sanitize_callback, 10, 2 );
 		}
 		if ( $this->sanitize_js_callback ) {
-			add_filter( "customize_sanitize_js_{$this->id}", $this->sanitize_js_callback, 10, 2 );
+			WP_Plugin_Functions::add_filter( "customize_sanitize_js_{$this->id}", $this->sanitize_js_callback, 10, 2 );
 		}
 
 		if ( 'option' === $this->type || 'theme_mod' === $this->type ) {
@@ -274,7 +274,7 @@ class WP_Customize_Setting {
 
 		if ( ! empty( $this->id_data['keys'] ) ) {
 			// Note the preview-applied flag is cleared at priority 9 to ensure it is cleared before a deferred-preview runs.
-			add_action( "customize_post_value_set_{$this->id}", array( $this, '_clear_aggregated_multidimensional_preview_applied_flag' ), 9 );
+			WP_Plugin_Functions::add_action( "customize_post_value_set_{$this->id}", array( $this, '_clear_aggregated_multidimensional_preview_applied_flag' ), 9 );
 			$this->is_multidimensional_aggregated = true;
 		}
 	}
@@ -310,7 +310,7 @@ class WP_Customize_Setting {
 		if ( ! isset( $this->_previewed_blog_id ) ) {
 			return false;
 		}
-		return ( get_current_blog_id() === $this->_previewed_blog_id );
+		return ( WP_Load_Functions::get_current_blog_id() === $this->_previewed_blog_id );
 	}
 
 	/**
@@ -336,7 +336,7 @@ class WP_Customize_Setting {
 	 */
 	public function preview() {
 		if ( ! isset( $this->_previewed_blog_id ) ) {
-			$this->_previewed_blog_id = get_current_blog_id();
+			$this->_previewed_blog_id = WP_Load_Functions::get_current_blog_id();
 		}
 
 		// Prevent re-previewing an already-previewed setting.
@@ -374,8 +374,8 @@ class WP_Customize_Setting {
 
 		// If the setting does not need previewing now, defer to when it has a value to preview.
 		if ( ! $needs_preview ) {
-			if ( ! has_action( "customize_post_value_set_{$this->id}", array( $this, 'preview' ) ) ) {
-				add_action( "customize_post_value_set_{$this->id}", array( $this, 'preview' ) );
+			if ( ! WP_Plugin_Functions::has_action( "customize_post_value_set_{$this->id}", array( $this, 'preview' ) ) ) {
+				WP_Plugin_Functions::add_action( "customize_post_value_set_{$this->id}", array( $this, 'preview' ) );
 			}
 			return false;
 		}
@@ -383,23 +383,23 @@ class WP_Customize_Setting {
 		switch ( $this->type ) {
 			case 'theme_mod':
 				if ( ! $is_multidimensional ) {
-					add_filter( "theme_mod_{$id_base}", array( $this, '_preview_filter' ) );
+					WP_Plugin_Functions::add_filter( "theme_mod_{$id_base}", array( $this, '_preview_filter' ) );
 				} else {
 					if ( empty( self::$aggregated_multidimensionals[ $this->type ][ $id_base ]['previewed_instances'] ) ) {
 						// Only add this filter once for this ID base.
-						add_filter( "theme_mod_{$id_base}", $multidimensional_filter );
+						WP_Plugin_Functions::add_filter( "theme_mod_{$id_base}", $multidimensional_filter );
 					}
 					self::$aggregated_multidimensionals[ $this->type ][ $id_base ]['previewed_instances'][ $this->id ] = $this;
 				}
 				break;
 			case 'option':
 				if ( ! $is_multidimensional ) {
-					add_filter( "pre_option_{$id_base}", array( $this, '_preview_filter' ) );
+					WP_Plugin_Functions::add_filter( "pre_option_{$id_base}", array( $this, '_preview_filter' ) );
 				} else {
 					if ( empty( self::$aggregated_multidimensionals[ $this->type ][ $id_base ]['previewed_instances'] ) ) {
 						// Only add these filters once for this ID base.
-						add_filter( "option_{$id_base}", $multidimensional_filter );
-						add_filter( "default_option_{$id_base}", $multidimensional_filter );
+						WP_Plugin_Functions::add_filter( "option_{$id_base}", $multidimensional_filter );
+						WP_Plugin_Functions::add_filter( "default_option_{$id_base}", $multidimensional_filter );
 					}
 					self::$aggregated_multidimensionals[ $this->type ][ $id_base ]['previewed_instances'][ $this->id ] = $this;
 				}
@@ -696,7 +696,7 @@ class WP_Customize_Setting {
 		 * that the previewed value is sanitized in the same way as the value which would be
 		 * persisted. When saving, this is skipped since update_option() sanitizes the value.
 		 */
-		if ( 'option' === $this->type && ! $this->is_saving && ! is_null( $value ) && ! is_wp_error( $value ) ) {
+		if ( 'option' === $this->type && ! $this->is_saving && ! is_null( $value ) && ! WP_Load_Functions::is_wp_error( $value ) ) {
 			$value = $this->sanitize_option_value( $value );
 		}
 
@@ -753,7 +753,7 @@ class WP_Customize_Setting {
 		 */
 		$this->suspend_option_preview();
 		try {
-			$value = sanitize_option( $id_base, $value );
+			$value = WP_Formatting_Functions::sanitize_option( $id_base, $value );
 		} catch ( Exception $e ) {
 			$this->resume_option_preview();
 			$wp_settings_errors = $previous_settings_errors;
@@ -796,7 +796,7 @@ class WP_Customize_Setting {
 	 * @return true|WP_Error True if the input was validated, otherwise WP_Error.
 	 */
 	public function validate( $value ) {
-		if ( is_wp_error( $value ) ) {
+		if ( WP_Load_Functions::is_wp_error( $value ) ) {
 			return $value;
 		}
 		if ( is_null( $value ) ) {
@@ -820,7 +820,7 @@ class WP_Customize_Setting {
 		 */
 		$validity = apply_filters( "customize_validate_{$this->id}", $validity, $value, $this );
 
-		if ( is_wp_error( $validity ) && ! $validity->has_errors() ) {
+		if ( WP_Load_Functions::is_wp_error( $validity ) && ! $validity->has_errors() ) {
 			$validity = true;
 		}
 		return $validity;
@@ -837,9 +837,9 @@ class WP_Customize_Setting {
 	protected function get_root_value( $default_value = null ) {
 		$id_base = $this->id_data['base'];
 		if ( 'option' === $this->type ) {
-			return get_option( $id_base, $default_value );
+			return WP_Option_Functions::get_option( $id_base, $default_value );
 		} elseif ( 'theme_mod' === $this->type ) {
-			return get_theme_mod( $id_base, $default_value );
+			return WP_Theme_Functions::get_theme_mod( $id_base, $default_value );
 		} else {
 			/*
 			 * Any WP_Customize_Setting subclass implementing aggregate multidimensional
@@ -865,9 +865,9 @@ class WP_Customize_Setting {
 			if ( isset( self::$aggregated_multidimensionals[ $this->type ][ $this->id_data['base'] ]['autoload'] ) ) {
 				$autoload = self::$aggregated_multidimensionals[ $this->type ][ $this->id_data['base'] ]['autoload'];
 			}
-			return update_option( $id_base, $value, $autoload );
+			return WP_Option_Functions::update_option( $id_base, $value, $autoload );
 		} elseif ( 'theme_mod' === $this->type ) {
-			set_theme_mod( $id_base, $value );
+			WP_Theme_Functions::set_theme_mod( $id_base, $value );
 			return true;
 		} else {
 			/*
@@ -912,7 +912,7 @@ class WP_Customize_Setting {
 			 */
 			do_action( "customize_update_{$this->type}", $value, $this );
 
-			return (bool) has_action( "customize_update_{$this->type}" );
+			return (bool) WP_Plugin_Functions::has_action( "customize_update_{$this->type}" );
 		}
 	}
 
@@ -923,7 +923,7 @@ class WP_Customize_Setting {
 	 * @deprecated 4.4.0 Deprecated in favor of update() method.
 	 */
 	protected function _update_theme_mod() {
-		_deprecated_function( __METHOD__, '4.4.0', __CLASS__ . '::update()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.4.0', __CLASS__ . '::update()' );
 	}
 
 	/**
@@ -933,7 +933,7 @@ class WP_Customize_Setting {
 	 * @deprecated 4.4.0 Deprecated in favor of update() method.
 	 */
 	protected function _update_option() {
-		_deprecated_function( __METHOD__, '4.4.0', __CLASS__ . '::update()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.4.0', __CLASS__ . '::update()' );
 	}
 
 	/**
@@ -1041,11 +1041,11 @@ class WP_Customize_Setting {
 	 * @return bool False if theme doesn't support the setting or user can't change setting, otherwise true.
 	 */
 	final public function check_capabilities() {
-		if ( $this->capability && ! current_user_can( $this->capability ) ) {
+		if ( $this->capability && ! WP_Capabilities_Functions::current_user_can( $this->capability ) ) {
 			return false;
 		}
 
-		if ( $this->theme_supports && ! current_theme_supports( ...(array) $this->theme_supports ) ) {
+		if ( $this->theme_supports && ! WP_Theme_Functions::current_theme_supports( ...(array) $this->theme_supports ) ) {
 			return false;
 		}
 

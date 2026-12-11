@@ -280,7 +280,7 @@ class WP_Block {
 		$block_type                 = $this->name;
 		$parsed_block               = $this->parsed_block;
 		$computed_attributes        = array();
-		$supported_block_attributes = get_block_bindings_supported_attributes( $block_type );
+		$supported_block_attributes = WP_Block_Bindings_Functions::get_block_bindings_supported_attributes( $block_type );
 
 		// If the block doesn't have the bindings property, isn't one of the supported
 		// block types, or the bindings property is not an array, return the block content.
@@ -334,7 +334,7 @@ class WP_Block {
 				continue;
 			}
 
-			$block_binding_source = get_block_bindings_source( $block_binding['source'] );
+			$block_binding_source = WP_Block_Bindings_Functions::get_block_bindings_source( $block_binding['source'] );
 			if ( null === $block_binding_source ) {
 				continue;
 			}
@@ -408,7 +408,7 @@ class WP_Block {
 						 * offset, leaving inner block output untouched.
 						 */
 						$block_reader->release_bookmark( 'iterate-selectors' );
-						$block_reader->replace_rich_text( wp_kses_post( $source_value ), $inner_block_offsets );
+						$block_reader->replace_rich_text( WP_Kses_Functions::wp_kses_post( $source_value ), $inner_block_offsets );
 						return $block_reader->get_updated_html();
 					} else {
 						$block_reader->seek( 'iterate-selectors' );
@@ -529,12 +529,12 @@ class WP_Block {
 	public function render( $options = array() ) {
 		global $post;
 
-		$before_wp_enqueue_scripts_count = did_action( 'wp_enqueue_scripts' );
+		$before_wp_enqueue_scripts_count = WP_Plugin_Functions::did_action( 'wp_enqueue_scripts' );
 
 		// Capture the current assets queues.
-		$before_styles_queue         = wp_styles()->queue;
-		$before_scripts_queue        = wp_scripts()->queue;
-		$before_script_modules_queue = wp_script_modules()->get_queue();
+		$before_styles_queue         = WP_Functions_Wp_Styles_Functions::wp_styles()->queue;
+		$before_scripts_queue        = WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue;
+		$before_script_modules_queue = WP_Script_Modules_Functions::wp_script_modules()->get_queue();
 
 		/*
 		 * There can be only one root interactive block at a time because the rendered HTML of that block contains
@@ -558,7 +558,7 @@ class WP_Block {
 			$root_interactive_block = $this;
 		}
 
-		$options = wp_parse_args(
+		$options = WP_Functions_Functions::wp_parse_args(
 			$options,
 			array(
 				'dynamic' => true,
@@ -671,19 +671,19 @@ class WP_Block {
 
 		if ( ( ! empty( $this->block_type->script_handles ) ) ) {
 			foreach ( $this->block_type->script_handles as $script_handle ) {
-				wp_enqueue_script( $script_handle );
+				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( $script_handle );
 			}
 		}
 
 		if ( ! empty( $this->block_type->view_script_handles ) ) {
 			foreach ( $this->block_type->view_script_handles as $view_script_handle ) {
-				wp_enqueue_script( $view_script_handle );
+				WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( $view_script_handle );
 			}
 		}
 
 		if ( ! empty( $this->block_type->view_script_module_ids ) ) {
 			foreach ( $this->block_type->view_script_module_ids as $view_script_module_id ) {
-				wp_enqueue_script_module( $view_script_module_id );
+				WP_Script_Modules_Functions::wp_enqueue_script_module( $view_script_module_id );
 			}
 		}
 
@@ -694,13 +694,13 @@ class WP_Block {
 		 */
 		if ( ( ! empty( $this->block_type->style_handles ) ) ) {
 			foreach ( $this->block_type->style_handles as $style_handle ) {
-				wp_enqueue_style( $style_handle );
+				WP_Functions_Wp_Styles_Functions::wp_enqueue_style( $style_handle );
 			}
 		}
 
 		if ( ( ! empty( $this->block_type->view_style_handles ) ) ) {
 			foreach ( $this->block_type->view_style_handles as $view_style_handle ) {
-				wp_enqueue_style( $view_style_handle );
+				WP_Functions_Wp_Styles_Functions::wp_enqueue_style( $view_style_handle );
 			}
 		}
 
@@ -733,21 +733,21 @@ class WP_Block {
 
 		if ( $root_interactive_block === $this ) {
 			// The root interactive block has finished rendering. Time to process directives.
-			$block_content          = wp_interactivity_process_directives( $block_content );
+			$block_content          = WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_process_directives( $block_content );
 			$root_interactive_block = null;
 		}
 
 		// Capture the new assets enqueued during rendering, and restore the queues the state prior to rendering.
-		$after_styles_queue         = wp_styles()->queue;
-		$after_scripts_queue        = wp_scripts()->queue;
-		$after_script_modules_queue = wp_script_modules()->get_queue();
+		$after_styles_queue         = WP_Functions_Wp_Styles_Functions::wp_styles()->queue;
+		$after_scripts_queue        = WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue;
+		$after_script_modules_queue = WP_Script_Modules_Functions::wp_script_modules()->get_queue();
 
 		/*
 		 * As a very special case, a dynamic block may in fact include a call to wp_head() (and thus wp_enqueue_scripts()),
 		 * in which all of its enqueued assets are targeting wp_footer. In this case, nothing would be printed, but this
 		 * shouldn't indicate that the just-enqueued assets should be dequeued due to it being an empty block.
 		 */
-		$just_did_wp_enqueue_scripts = ( did_action( 'wp_enqueue_scripts' ) !== $before_wp_enqueue_scripts_count );
+		$just_did_wp_enqueue_scripts = ( WP_Plugin_Functions::did_action( 'wp_enqueue_scripts' ) !== $before_wp_enqueue_scripts_count );
 
 		$has_new_styles         = ( $before_styles_queue !== $after_styles_queue );
 		$has_new_scripts        = ( $before_scripts_queue !== $after_scripts_queue );
@@ -771,13 +771,13 @@ class WP_Block {
 			)
 		) {
 			foreach ( array_diff( $after_styles_queue, $before_styles_queue ) as $handle ) {
-				wp_dequeue_style( $handle );
+				WP_Functions_Wp_Styles_Functions::wp_dequeue_style( $handle );
 			}
 			foreach ( array_diff( $after_scripts_queue, $before_scripts_queue ) as $handle ) {
-				wp_dequeue_script( $handle );
+				WP_Functions_Wp_Scripts_Functions::wp_dequeue_script( $handle );
 			}
 			foreach ( array_diff( $after_script_modules_queue, $before_script_modules_queue ) as $handle ) {
-				wp_dequeue_script_module( $handle );
+				WP_Script_Modules_Functions::wp_dequeue_script_module( $handle );
 			}
 		}
 

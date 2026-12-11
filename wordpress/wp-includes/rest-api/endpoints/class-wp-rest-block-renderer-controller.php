@@ -34,7 +34,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<name>[a-z0-9-]+/[a-z0-9-]+)',
 			array(
@@ -68,7 +68,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 									'additionalProperties' => false,
 								);
 
-								return rest_validate_value_from_schema( $value, $schema );
+								return WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema );
 							},
 							'sanitize_callback' => static function ( $value, $request ) {
 								$block = WP_Block_Type_Registry::get_instance()->get_registered( $request['name'] );
@@ -84,7 +84,7 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 									'additionalProperties' => false,
 								);
 
-								return rest_sanitize_value_from_schema( $value, $schema );
+								return WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $schema );
 							},
 						),
 						'post_id'    => array(
@@ -114,24 +114,24 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 		$post_id = isset( $request['post_id'] ) ? (int) $request['post_id'] : 0;
 
 		if ( $post_id > 0 ) {
-			$post = get_post( $post_id );
+			$post = WP_Post_Functions::get_post( $post_id );
 
-			if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) ) {
+			if ( ! $post || ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
 				return new WP_Error(
 					'block_cannot_read',
 					__( 'Sorry, you are not allowed to read blocks of this post.' ),
 					array(
-						'status' => rest_authorization_required_code(),
+						'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 					)
 				);
 			}
 		} else {
-			if ( ! current_user_can( 'edit_posts' ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 				return new WP_Error(
 					'block_cannot_read',
 					__( 'Sorry, you are not allowed to read blocks as this user.' ),
 					array(
-						'status' => rest_authorization_required_code(),
+						'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 					)
 				);
 			}
@@ -156,10 +156,10 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 		$post_id = isset( $request['post_id'] ) ? (int) $request['post_id'] : 0;
 
 		if ( $post_id > 0 ) {
-			$post = get_post( $post_id );
+			$post = WP_Post_Functions::get_post( $post_id );
 
 			// Set up postdata since this will be needed if post_id was set.
-			setup_postdata( $post );
+			WP_Query_Functions::setup_postdata( $post );
 		}
 
 		$registry   = WP_Block_Type_Registry::get_instance();
@@ -188,10 +188,10 @@ class WP_REST_Block_Renderer_Controller extends WP_REST_Controller {
 
 		// Render using render_block to ensure all relevant filters are used.
 		$data = array(
-			'rendered' => render_block( $block ),
+			'rendered' => WP_Blocks_Functions::render_block( $block ),
 		);
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**

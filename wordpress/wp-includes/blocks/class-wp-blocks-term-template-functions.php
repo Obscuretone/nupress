@@ -23,15 +23,15 @@ class WP_Blocks_Term_Template_Functions {
 
 		$inherit_query = isset( $query['inherit'] )
 			&& $query['inherit']
-			&& ( is_tax() || is_category() || is_tag() );
+			&& ( WP_Query_Functions::is_tax() || WP_Query_Functions::is_category() || WP_Query_Functions::is_tag() );
 
 		if ( $inherit_query ) {
 			// Get the current term and taxonomy from the queried object.
-			$queried_object = get_queried_object();
+			$queried_object = WP_Query_Functions::get_queried_object();
 
 			// For hierarchical taxonomies, show children of the current term.
 			// For non-hierarchical taxonomies, show all terms (don't set parent).
-			if ( is_taxonomy_hierarchical( $queried_object->taxonomy ) ) {
+			if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $queried_object->taxonomy ) ) {
 				// If showNested is true, use child_of to include nested terms.
 				// Otherwise, use parent to show only direct children.
 				if ( ! empty( $query['showNested'] ) ) {
@@ -50,16 +50,16 @@ class WP_Blocks_Term_Template_Functions {
 				$query_args['include'] = array_unique( array_map( 'intval', $query['include'] ) );
 				$query_args['orderby'] = 'include';
 				$query_args['order']   = 'asc';
-			} elseif ( is_taxonomy_hierarchical( $query['taxonomy'] ) && empty( $query['showNested'] ) ) {
+			} elseif ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $query['taxonomy'] ) && empty( $query['showNested'] ) ) {
 				// We set parent only when inheriting from the taxonomy archive context or not
 				// showing nested terms, otherwise nested terms are not displayed.
 				$query_args['parent'] = 0;
 			}
 		}
 
-		$terms = get_terms( $query_args );
+		$terms = WP_Taxonomy_Functions::get_terms( $query_args );
 
-		if ( ! $terms || is_wp_error( $terms ) ) {
+		if ( ! $terms || WP_Load_Functions::is_wp_error( $terms ) ) {
 			return '';
 		}
 
@@ -83,18 +83,18 @@ class WP_Blocks_Term_Template_Functions {
 			};
 
 			// Use an early priority to so that other 'render_block_context' filters have access to the values.
-			add_filter( 'render_block_context', $filter_block_context, 1 );
+			WP_Plugin_Functions::add_filter( 'render_block_context', $filter_block_context, 1 );
 
 			// Render the inner blocks of the Term Template block with `dynamic` set to `false` to prevent calling
 			// `render_callback` and ensure that no wrapper markup is included.
 			$block_content = ( new WP_Block( $block_instance ) )->render( array( 'dynamic' => false ) );
 
-			remove_filter( 'render_block_context', $filter_block_context, 1 );
+			WP_Plugin_Functions::remove_filter( 'render_block_context', $filter_block_context, 1 );
 
 			// Wrap the render inner blocks in a `li` element with the appropriate term classes.
 			$term_classes = "wp-block-term term-{$term->term_id} {$term->taxonomy} taxonomy-{$term->taxonomy}";
 
-			$content .= '<li class="' . esc_attr( $term_classes ) . '">' . $block_content . '</li>';
+			$content .= '<li class="' . WP_Formatting_Functions::esc_attr( $term_classes ) . '">' . $block_content . '</li>';
 		}
 
 		$classnames = '';
@@ -114,7 +114,7 @@ class WP_Blocks_Term_Template_Functions {
 
 	/** @see register_block_core_term_template() */
 	public static function register_block_core_term_template() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/term-template',
 			array(
 				'render_callback' => 'render_block_core_term_template',

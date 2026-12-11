@@ -44,7 +44,7 @@ class WP_Customize_Themes_Panel extends WP_Customize_Panel {
 					echo '<span class="customize-action">' . __( 'Previewing theme' ) . '</span> {{ data.title }}';
 				}
 				?>
-				<?php if ( current_user_can( 'switch_themes' ) ) : ?>
+				<?php if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) : ?>
 					<button type="button" class="button change-theme" aria-label="<?php esc_attr_e( 'Change theme' ); ?>"><?php _ex( 'Change', 'theme' ); ?></button>
 				<?php endif; ?>
 			</h3>
@@ -82,7 +82,7 @@ class WP_Customize_Themes_Panel extends WP_Customize_Panel {
 					); // Separate strings for consistency with other panels.
 					?>
 				</span>
-				<?php if ( current_user_can( 'install_themes' ) && ! is_multisite() ) : ?>
+				<?php if ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) && ! WP_Load_Functions::is_multisite() ) : ?>
 					<# if ( data.description ) { #>
 						<button class="customize-help-toggle dashicons dashicons-editor-help" type="button" aria-expanded="false"><span class="screen-reader-text">
 							<?php
@@ -93,7 +93,7 @@ class WP_Customize_Themes_Panel extends WP_Customize_Panel {
 					<# } #>
 				<?php endif; ?>
 			</div>
-			<?php if ( current_user_can( 'install_themes' ) && ! is_multisite() ) : ?>
+			<?php if ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) && ! WP_Load_Functions::is_multisite() ) : ?>
 				<# if ( data.description ) { #>
 					<div class="description customize-panel-description">
 						{{{ data.description }}}

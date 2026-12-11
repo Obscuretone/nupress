@@ -38,28 +38,28 @@ class WP_Admin_Bar {
 
 		if ( is_user_logged_in() ) {
 			/* Populate settings we need for the menu based on the current user. */
-			$this->user->blogs = get_blogs_of_user( get_current_user_id() );
-			if ( is_multisite() ) {
-				$this->user->active_blog    = get_active_blog_for_user( get_current_user_id() );
-				$this->user->domain         = empty( $this->user->active_blog ) ? user_admin_url() : trailingslashit( get_home_url( $this->user->active_blog->blog_id ) );
+			$this->user->blogs = WP_User_Functions::get_blogs_of_user( WP_User_Functions::get_current_user_id() );
+			if ( WP_Load_Functions::is_multisite() ) {
+				$this->user->active_blog    = WP_MS_Functions_Functions::get_active_blog_for_user( WP_User_Functions::get_current_user_id() );
+				$this->user->domain         = empty( $this->user->active_blog ) ? WP_Link_Template_Functions::user_admin_url() : WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_home_url( $this->user->active_blog->blog_id ) );
 				$this->user->account_domain = $this->user->domain;
 			} else {
-				$this->user->active_blog    = $this->user->blogs[ get_current_blog_id() ];
-				$this->user->domain         = trailingslashit( home_url() );
+				$this->user->active_blog    = $this->user->blogs[ WP_Load_Functions::get_current_blog_id() ];
+				$this->user->domain         = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::home_url() );
 				$this->user->account_domain = $this->user->domain;
 			}
 		}
 
-		add_action( 'wp_head', 'wp_admin_bar_header' );
+		WP_Plugin_Functions::add_action( 'wp_head', 'wp_admin_bar_header' );
 
-		add_action( 'admin_head', 'wp_admin_bar_header' );
+		WP_Plugin_Functions::add_action( 'admin_head', 'wp_admin_bar_header' );
 
-		if ( current_theme_supports( 'admin-bar' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'admin-bar' ) ) {
 			/**
 			 * To remove the default padding styles from WordPress for the Toolbar, use the following code:
 			 * add_theme_support( 'admin-bar', array( 'callback' => '__return_false' ) );
 			 */
-			$admin_bar_args  = get_theme_support( 'admin-bar' );
+			$admin_bar_args  = WP_Theme_Functions::get_theme_support( 'admin-bar' );
 			$header_callback = $admin_bar_args[0]['callback'];
 		}
 
@@ -67,11 +67,11 @@ class WP_Admin_Bar {
 			$header_callback = '_admin_bar_bump_cb';
 		}
 
-		add_action( 'wp_head', $header_callback );
+		WP_Plugin_Functions::add_action( 'wp_head', $header_callback );
 
-		wp_enqueue_script( 'admin-bar' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'admin-bar' );
 		// Prefetched from the login screen by wp_prefetch_admin_assets(), which needs updating if this changes.
-		wp_enqueue_style( 'admin-bar' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'admin-bar' );
 
 		/**
 		 * Fires after WP_Admin_Bar is initialized.
@@ -143,9 +143,9 @@ class WP_Admin_Bar {
 				return;
 			}
 
-			_doing_it_wrong( __METHOD__, __( 'The menu ID should not be empty.' ), '3.3.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, __( 'The menu ID should not be empty.' ), '3.3.0' );
 			// Deprecated: Generate an ID from the title.
-			$args['id'] = esc_attr( sanitize_title( trim( $args['title'] ) ) );
+			$args['id'] = WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::sanitize_title( trim( $args['title'] ) ) );
 		}
 
 		$defaults = array(
@@ -166,10 +166,10 @@ class WP_Admin_Bar {
 
 		// Do the same for 'meta' items.
 		if ( ! empty( $defaults['meta'] ) && ! empty( $args['meta'] ) ) {
-			$args['meta'] = wp_parse_args( $args['meta'], $defaults['meta'] );
+			$args['meta'] = WP_Functions_Functions::wp_parse_args( $args['meta'], $defaults['meta'] );
 		}
 
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$back_compat_parents = array(
 			'my-account-with-avatar' => array( 'my-account', '3.3' ),
@@ -178,7 +178,7 @@ class WP_Admin_Bar {
 
 		if ( is_string( $args['parent'] ) && isset( $back_compat_parents[ $args['parent'] ] ) ) {
 			list( $new_parent, $version ) = $back_compat_parents[ $args['parent'] ];
-			_deprecated_argument( __METHOD__, $version, sprintf( 'Use <code>%s</code> as the parent for the <code>%s</code> admin bar node instead of <code>%s</code>.', $new_parent, $args['id'], $args['parent'] ) );
+			WP_Functions_Functions::_deprecated_argument( __METHOD__, $version, sprintf( 'Use <code>%s</code> as the parent for the <code>%s</code> admin bar node instead of <code>%s</code>.', $new_parent, $args['id'], $args['parent'] ) );
 			$args['parent'] = $new_parent;
 		}
 
@@ -470,7 +470,7 @@ class WP_Admin_Bar {
 		 * We have to do this here since admin bar shows on the front end.
 		 */
 		$class = 'nojq nojs';
-		if ( wp_is_mobile() ) {
+		if ( WP_Vars_Functions::wp_is_mobile() ) {
 			$class .= ' mobile';
 		}
 
@@ -478,8 +478,8 @@ class WP_Admin_Bar {
 		 * On the front end, add a link to reach the toolbar when it is rendered in the footer
 		 * by themes without 'wp_body_open' support, or to skip it when it precedes the content.
 		 */
-		$skip_to_toolbar   = ! is_admin() && ! did_action( 'wp_body_open' );
-		$skip_past_toolbar = ! is_admin() && did_action( 'wp_body_open' ) && ! doing_action( 'wp_footer' );
+		$skip_to_toolbar   = ! WP_Load_Functions::is_admin() && ! WP_Plugin_Functions::did_action( 'wp_body_open' );
+		$skip_past_toolbar = ! WP_Load_Functions::is_admin() && WP_Plugin_Functions::did_action( 'wp_body_open' ) && ! WP_Plugin_Functions::doing_action( 'wp_footer' );
 
 		?>
 		<div id="wpadminbar" class="<?php echo $class; ?>">
@@ -513,7 +513,7 @@ class WP_Admin_Bar {
 			return;
 		}
 
-		echo '<div id="' . esc_attr( 'wp-admin-bar-' . $node->id ) . '" class="ab-group-container">';
+		echo '<div id="' . WP_Formatting_Functions::esc_attr( 'wp-admin-bar-' . $node->id ) . '" class="ab-group-container">';
 		foreach ( $node->children as $group ) {
 			$this->_render_group( $group );
 		}
@@ -537,15 +537,15 @@ class WP_Admin_Bar {
 		}
 
 		if ( ! empty( $node->meta['class'] ) ) {
-			$class = ' class="' . esc_attr( trim( $node->meta['class'] ) ) . '"';
+			$class = ' class="' . WP_Formatting_Functions::esc_attr( trim( $node->meta['class'] ) ) . '"';
 		} else {
 			$class = '';
 		}
 
 		if ( empty( $menu_title ) ) {
-			echo "<ul role='menu' id='" . esc_attr( 'wp-admin-bar-' . $node->id ) . "'$class>";
+			echo "<ul role='menu' id='" . WP_Formatting_Functions::esc_attr( 'wp-admin-bar-' . $node->id ) . "'$class>";
 		} else {
-			echo "<ul role='menu' aria-label='" . esc_attr( $menu_title ) . "' id='" . esc_attr( 'wp-admin-bar-' . $node->id ) . "'$class>";
+			echo "<ul role='menu' aria-label='" . WP_Formatting_Functions::esc_attr( $menu_title ) . "' id='" . WP_Formatting_Functions::esc_attr( 'wp-admin-bar-' . $node->id ) . "'$class>";
 		}
 		foreach ( $node->children as $item ) {
 			$this->_render_item( $item );
@@ -591,17 +591,17 @@ class WP_Admin_Bar {
 		}
 
 		if ( $menuclass ) {
-			$menuclass = ' class="' . esc_attr( trim( $menuclass ) ) . '"';
+			$menuclass = ' class="' . WP_Formatting_Functions::esc_attr( trim( $menuclass ) ) . '"';
 		}
 
 		$icon_name = $node->icon;
 
 		$icon = '';
-		if ( wp_is_valid_icon_name( $icon_name ) ) {
-			$icon = _wp_admin_bar_icon( $icon_name );
+		if ( WP_Icons_Functions::wp_is_valid_icon_name( $icon_name ) ) {
+			$icon = WP_Admin_Bar_Functions::_wp_admin_bar_icon( $icon_name );
 
 			if ( ! WP_Icons_Registry::get_instance()->is_registered( $icon_name ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: Icon name, 2: Admin bar node ID. */
@@ -614,11 +614,11 @@ class WP_Admin_Bar {
 			}
 		}
 
-		echo "<li role='group' id='" . esc_attr( 'wp-admin-bar-' . $node->id ) . "'$menuclass>";
+		echo "<li role='group' id='" . WP_Formatting_Functions::esc_attr( 'wp-admin-bar-' . $node->id ) . "'$menuclass>";
 
 		if ( $has_link ) {
 			$attributes = array( 'onclick', 'target', 'title', 'rel', 'lang', 'dir' );
-			echo "<a class='ab-item'$aria_attributes href='" . esc_url( $node->href ) . "'";
+			echo "<a class='ab-item'$aria_attributes href='" . WP_Formatting_Functions::esc_url( $node->href ) . "'";
 		} else {
 			$attributes = array( 'onclick', 'target', 'title', 'rel', 'lang', 'dir' );
 			echo '<div class="ab-item ab-empty-item"' . $aria_attributes;
@@ -630,9 +630,9 @@ class WP_Admin_Bar {
 			}
 
 			if ( 'onclick' === $attribute ) {
-				echo " $attribute='" . esc_js( $node->meta[ $attribute ] ) . "'";
+				echo " $attribute='" . WP_Formatting_Functions::esc_js( $node->meta[ $attribute ] ) . "'";
 			} else {
-				echo " $attribute='" . esc_attr( $node->meta[ $attribute ] ) . "'";
+				echo " $attribute='" . WP_Formatting_Functions::esc_attr( $node->meta[ $attribute ] ) . "'";
 			}
 		}
 
@@ -675,7 +675,7 @@ class WP_Admin_Bar {
 	 * @param object $node
 	 */
 	public function recursive_render( $id, $node ) {
-		_deprecated_function( __METHOD__, '3.3.0', 'WP_Admin_bar::render(), WP_Admin_Bar::_render_item()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '3.3.0', 'WP_Admin_bar::render(), WP_Admin_Bar::_render_item()' );
 		$this->_render_item( $node );
 	}
 
@@ -686,31 +686,31 @@ class WP_Admin_Bar {
 	 */
 	public function add_menus() {
 		// User-related, aligned right.
-		add_action( 'admin_bar_menu', 'wp_admin_bar_my_account_menu', 0 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_my_account_item', 9991 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_recovery_mode_menu', 9992 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_search_menu', 9999 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_my_account_menu', 0 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_my_account_item', 9991 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_recovery_mode_menu', 9992 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_search_menu', 9999 );
 
 		// Site-related.
-		add_action( 'admin_bar_menu', 'wp_admin_bar_sidebar_toggle', 0 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_wp_menu', 10 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_my_sites_menu', 20 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_site_menu', 30 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_edit_site_menu', 40 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_customize_menu', 40 );
-		add_action( 'admin_bar_menu', 'wp_admin_bar_updates_menu', 50 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_sidebar_toggle', 0 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_wp_menu', 10 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_my_sites_menu', 20 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_site_menu', 30 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_edit_site_menu', 40 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_customize_menu', 40 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_updates_menu', 50 );
 
 		// Command palette.
-		add_action( 'admin_bar_menu', 'wp_admin_bar_command_palette_menu', 55 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_command_palette_menu', 55 );
 
 		// Content-related.
-		if ( ! is_network_admin() && ! is_user_admin() ) {
-			add_action( 'admin_bar_menu', 'wp_admin_bar_comments_menu', 60 );
-			add_action( 'admin_bar_menu', 'wp_admin_bar_new_content_menu', 70 );
+		if ( ! WP_Load_Functions::is_network_admin() && ! WP_Load_Functions::is_user_admin() ) {
+			WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_comments_menu', 60 );
+			WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_new_content_menu', 70 );
 		}
-		add_action( 'admin_bar_menu', 'wp_admin_bar_edit_menu', 80 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_edit_menu', 80 );
 
-		add_action( 'admin_bar_menu', 'wp_admin_bar_add_secondary_groups', 200 );
+		WP_Plugin_Functions::add_action( 'admin_bar_menu', 'wp_admin_bar_add_secondary_groups', 200 );
 
 		/**
 		 * Fires after menus are added to the menu bar.

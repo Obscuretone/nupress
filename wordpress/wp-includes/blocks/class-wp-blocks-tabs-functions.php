@@ -24,7 +24,7 @@ class WP_Blocks_Tabs_Functions {
 								? $tabs_id . '-tab-' . $tab_number
 								: 'tab-' . $tab_number );
 
-						$tabs_list[] = esc_attr( $tab_id );
+						$tabs_list[] = WP_Formatting_Functions::esc_attr( $tab_id );
 						++$tab_number;
 					}
 				}
@@ -40,8 +40,8 @@ class WP_Blocks_Tabs_Functions {
 		if ( 'core/tabs' === $parsed_block['blockName'] ) {
 			// Generate a unique ID for the tabs instance first, so it can be used
 			// to derive stable tab IDs.
-			$tabs_id                   = $parsed_block['attrs']['anchor'] ?? wp_unique_prefixed_id( 'tabs_' );
-			$tabs_list                 = block_core_tabs_generate_tabs_list( $parsed_block['innerBlocks'] ?? array(), $tabs_id );
+			$tabs_id                   = $parsed_block['attrs']['anchor'] ?? WP_Functions_Functions::wp_unique_prefixed_id( 'tabs_' );
+			$tabs_list                 = WP_Blocks_Tabs_Functions::block_core_tabs_generate_tabs_list( $parsed_block['innerBlocks'] ?? array(), $tabs_id );
 			$context['core/tabs-list'] = $tabs_list;
 			$context['core/tabs-id']   = $tabs_id;
 		}
@@ -67,7 +67,7 @@ class WP_Blocks_Tabs_Functions {
 
 		$tag_processor->set_attribute(
 			'data-wp-context',
-			wp_json_encode(
+			WP_Functions_Functions::wp_json_encode(
 				array(
 					'tabsId'         => $tabs_id,
 					'activeTabIndex' => $active_tab_index,
@@ -84,7 +84,7 @@ class WP_Blocks_Tabs_Functions {
 		 * Builds a client side state for just this tabs instance, so each
 		 * core/tabs block manages its own state, like context.
 		 */
-		wp_interactivity_state(
+		WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_state(
 			'core/tabs',
 			array(
 				$tabs_id => $tabs_list,
@@ -96,7 +96,7 @@ class WP_Blocks_Tabs_Functions {
 
 	/** @see register_block_core_tabs() */
 	public static function register_block_core_tabs() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/tabs',
 			array(
 				'render_callback' => 'block_core_tabs_render_block_callback',

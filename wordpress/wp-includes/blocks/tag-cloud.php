@@ -26,4 +26,4 @@ function render_block_core_tag_cloud( $attributes ) {
 function register_block_core_tag_cloud() {
 	return WP_Blocks_Tag_Cloud_Functions::register_block_core_tag_cloud();
 }
-add_action( 'init', 'register_block_core_tag_cloud' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_tag_cloud' );

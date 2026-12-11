@@ -34,4 +34,4 @@ function register_block_core_heading() {
 	return WP_Blocks_Heading_Functions::register_block_core_heading();
 }
 
-add_action( 'init', 'register_block_core_heading' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_heading' );

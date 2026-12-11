@@ -27,4 +27,4 @@ function render_block_core_read_more( $attributes, $content, $block ) {
 function register_block_core_read_more() {
 	return WP_Blocks_Read_More_Functions::register_block_core_read_more();
 }
-add_action( 'init', 'register_block_core_read_more' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_read_more' );

@@ -18,7 +18,7 @@ class WP_Block_Supports_Background_Functions {
 			return;
 		}
 
-		$has_background_support = block_has_support( $block_type, array( 'background' ), false );
+		$has_background_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'background' ), false );
 
 		if ( $has_background_support ) {
 			$block_type->attributes['style'] = array(
@@ -35,9 +35,9 @@ class WP_Block_Supports_Background_Functions {
 		}
 
 		$block_attributes                = ( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ) ? $block['attrs'] : array();
-		$has_background_image_support    = block_has_support( $block_type, array( 'background', 'backgroundImage' ), false );
-		$has_background_gradient_support = block_has_support( $block_type, array( 'background', 'gradient' ), false );
-		$has_background_clip_support     = block_has_support( $block_type, array( 'background', 'backgroundClip' ), false );
+		$has_background_image_support    = WP_Blocks_Functions::block_has_support( $block_type, array( 'background', 'backgroundImage' ), false );
+		$has_background_gradient_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'background', 'gradient' ), false );
+		$has_background_clip_support     = WP_Blocks_Functions::block_has_support( $block_type, array( 'background', 'backgroundClip' ), false );
 
 		if (
 			( ! $has_background_image_support && ! $has_background_gradient_support && ! $has_background_clip_support ) ||
@@ -47,9 +47,9 @@ class WP_Block_Supports_Background_Functions {
 		}
 
 		// Check serialization skip for each feature individually.
-		$skip_background_image    = ! $has_background_image_support || wp_should_skip_block_supports_serialization( $block_type, 'background', 'backgroundImage' );
-		$skip_background_gradient = ! $has_background_gradient_support || wp_should_skip_block_supports_serialization( $block_type, 'background', 'gradient' );
-		$skip_background_clip     = ! $has_background_clip_support || wp_should_skip_block_supports_serialization( $block_type, 'background', 'backgroundClip' );
+		$skip_background_image    = ! $has_background_image_support || WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'background', 'backgroundImage' );
+		$skip_background_gradient = ! $has_background_gradient_support || WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'background', 'gradient' );
+		$skip_background_clip     = ! $has_background_clip_support || WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'background', 'backgroundClip' );
 
 		if ( $skip_background_image && $skip_background_gradient && $skip_background_clip ) {
 			return $block_content;
@@ -82,7 +82,7 @@ class WP_Block_Supports_Background_Functions {
 			$background_styles['backgroundClip'] = $block_attributes['style']['background']['backgroundClip'] ?? null;
 		}
 
-		$styles = wp_style_engine_get_styles( array( 'background' => $background_styles ) );
+		$styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'background' => $background_styles ) );
 
 		if ( ! empty( $styles['css'] ) ) {
 			// Inject background styles to the first element, presuming it's the wrapper, if it exists.

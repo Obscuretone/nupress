@@ -37,7 +37,7 @@ require ABSPATH . WPINC . '/compat.php';
 require ABSPATH . WPINC . '/load.php';
 
 // Check the server requirements.
-wp_check_php_mysql_versions();
+WP_Load_Functions::wp_check_php_mysql_versions();
 
 
 // Include files required for initialization.
@@ -64,26 +64,26 @@ require_once ABSPATH . WPINC . '/plugin.php';
 global $blog_id;
 
 // Set initial default constants including WP_MEMORY_LIMIT, WP_MAX_MEMORY_LIMIT, WP_DEBUG, SCRIPT_DEBUG, WP_CONTENT_DIR and WP_CACHE.
-wp_initial_constants();
+WP_Default_Constants_Functions::wp_initial_constants();
 
 // Register the shutdown handler for fatal errors as soon as possible.
-wp_register_fatal_error_handler();
+WP_Error_Protection_Functions::wp_register_fatal_error_handler();
 
 // WordPress calculates offsets from UTC.
 // phpcs:ignore WordPress.DateTime.RestrictedFunctions.timezone_change_date_default_timezone_set
 date_default_timezone_set( 'UTC' );
 
 // Standardize $_SERVER variables across setups.
-wp_fix_server_vars();
+WP_Load_Functions::wp_fix_server_vars();
 
 // Check if the site is in maintenance mode.
-wp_maintenance();
+WP_Load_Functions::wp_maintenance();
 
 // Start loading timer.
-timer_start();
+WP_Load_Functions::timer_start();
 
 // Check if WP_DEBUG mode is enabled.
-wp_debug_mode();
+WP_Load_Functions::wp_debug_mode();
 
 /**
  * Filters whether to enable loading of the advanced-cache.php drop-in.
@@ -107,7 +107,7 @@ if ( WP_CACHE && apply_filters( 'enable_loading_advanced_cache_dropin', true ) &
 }
 
 // Define WP_LANG_DIR if not set.
-wp_set_lang_dir();
+WP_Load_Functions::wp_set_lang_dir();
 
 // Load early WordPress files.
 class_exists( 'WP_List_Util' );
@@ -134,7 +134,7 @@ class_exists( 'WP_Translation_File_PHP' );
  */
 global $wpdb;
 // Include the wpdb class and, if present, a db.php database drop-in.
-require_wp_db();
+WP_Load_Functions::require_wp_db();
 
 /**
  * @since 3.3.0
@@ -146,16 +146,16 @@ if ( ! isset( $GLOBALS['table_prefix'] ) ) {
 }
 
 // Set the database table prefix and the format specifiers for database table columns.
-wp_set_wpdb_vars();
+WP_Load_Functions::wp_set_wpdb_vars();
 
 // Start the WordPress object cache, or an external object cache if the drop-in is present.
-wp_start_object_cache();
+WP_Load_Functions::wp_start_object_cache();
 
 // Attach the default filters.
 require ABSPATH . WPINC . '/default-filters.php';
 
 // Initialize multisite if enabled.
-if ( is_multisite() ) {
+if ( WP_Load_Functions::is_multisite() ) {
 	class_exists( 'WP_Site_Query' );
 	class_exists( 'WP_Network_Query' );
 	require ABSPATH . WPINC . '/ms-blogs.php';
@@ -178,7 +178,7 @@ class_exists( 'WP_Locale' );
 class_exists( 'WP_Locale_Switcher' );
 
 // Run the installer if WordPress is not installed.
-wp_not_installed();
+WP_Load_Functions::wp_not_installed();
 
 // Load most of WordPress.
 class_exists( 'Walker' );
@@ -478,8 +478,8 @@ class_exists( 'WP_Speculation_Rules' );
 WP_Speculative_Loading_Functions::register_legacy_functions();
 WP_View_Transitions_Functions::register_legacy_functions();
 
-add_action( 'after_setup_theme', array( wp_script_modules(), 'add_hooks' ) );
-add_action( 'after_setup_theme', array( wp_interactivity(), 'add_hooks' ) );
+WP_Plugin_Functions::add_action( 'after_setup_theme', array( WP_Script_Modules_Functions::wp_script_modules(), 'add_hooks' ) );
+WP_Plugin_Functions::add_action( 'after_setup_theme', array( WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity(), 'add_hooks' ) );
 
 /**
  * @since 3.3.0
@@ -506,7 +506,7 @@ WordPress\AiClient\AiClient::setCache( new WP_AI_Client_Cache() );
 WordPress\AiClient\AiClient::setEventDispatcher( new WP_AI_Client_Event_Dispatcher() );
 
 // Load multisite-specific files.
-if ( is_multisite() ) {
+if ( WP_Load_Functions::is_multisite() ) {
 	WP_MS_Functions_Functions::register_legacy_functions();
 	require ABSPATH . WPINC . '/ms-default-filters.php';
 	require ABSPATH . WPINC . '/ms-deprecated.php';
@@ -514,7 +514,7 @@ if ( is_multisite() ) {
 
 // Define constants that rely on the API to obtain the default value.
 // Define must-use plugin directory constants, which may be overridden in the sunrise.php drop-in.
-wp_plugin_directory_constants();
+WP_Default_Constants_Functions::wp_plugin_directory_constants();
 
 /**
  * @since 3.9.0
@@ -527,7 +527,7 @@ $GLOBALS['wp_plugin_paths'] = array();
 WP_Admin_Plugin_Functions::register_legacy_functions();
 
 // Load must-use plugins.
-foreach ( wp_get_mu_plugins() as $mu_plugin ) {
+foreach ( WP_Load_Functions::wp_get_mu_plugins() as $mu_plugin ) {
 	$_wp_plugin_file = $mu_plugin;
 	include_once $mu_plugin;
 	$mu_plugin = $_wp_plugin_file; // Avoid stomping of the $mu_plugin variable in a plugin.
@@ -544,11 +544,11 @@ foreach ( wp_get_mu_plugins() as $mu_plugin ) {
 unset( $mu_plugin, $_wp_plugin_file );
 
 // Load network activated plugins.
-if ( is_multisite() ) {
-	foreach ( wp_get_active_network_plugins() as $network_plugin ) {
-		wp_register_plugin_realpath( $network_plugin );
+if ( WP_Load_Functions::is_multisite() ) {
+	foreach ( WP_MS_Load_Functions::wp_get_active_network_plugins() as $network_plugin ) {
+		WP_Plugin_Functions::wp_register_plugin_realpath( $network_plugin );
 
-		$plugin_data = get_plugin_data( $network_plugin, false, false );
+		$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( $network_plugin, false, false );
 
 		$textdomain = $plugin_data['TextDomain'];
 		if ( $textdomain ) {
@@ -582,39 +582,39 @@ if ( is_multisite() ) {
  */
 do_action( 'muplugins_loaded' );
 
-if ( is_multisite() ) {
-	ms_cookie_constants();
+if ( WP_Load_Functions::is_multisite() ) {
+	WP_MS_Default_Constants_Functions::ms_cookie_constants();
 }
 
 // Define constants after multisite is loaded.
-wp_cookie_constants();
+WP_Default_Constants_Functions::wp_cookie_constants();
 
 // Define and enforce our SSL constants.
-wp_ssl_constants();
+WP_Default_Constants_Functions::wp_ssl_constants();
 
 // Create common globals.
 require ABSPATH . WPINC . '/vars.php';
 
 // Make taxonomies and posts available to plugins and themes.
 // @plugin authors: warning: these get registered again on the init hook.
-create_initial_taxonomies();
-create_initial_post_types();
+WP_Taxonomy_Functions::create_initial_taxonomies();
+WP_Post_Functions::create_initial_post_types();
 
-wp_start_scraping_edited_file_errors();
+WP_Load_Functions::wp_start_scraping_edited_file_errors();
 
 // Register the default theme directory root.
-register_theme_directory( get_theme_root() );
+WP_Theme_Functions::register_theme_directory( WP_Theme_Functions::get_theme_root() );
 
-if ( ! is_multisite() && wp_is_fatal_error_handler_enabled() ) {
+if ( ! WP_Load_Functions::is_multisite() && WP_Error_Protection_Functions::wp_is_fatal_error_handler_enabled() ) {
 	// Handle users requesting a recovery mode link and initiating recovery mode.
-	wp_recovery_mode()->initialize();
+	WP_Error_Protection_Functions::wp_recovery_mode()->initialize();
 }
 
 // Load active plugins.
-foreach ( wp_get_active_and_valid_plugins() as $plugin ) {
-	wp_register_plugin_realpath( $plugin );
+foreach ( WP_Load_Functions::wp_get_active_and_valid_plugins() as $plugin ) {
+	WP_Plugin_Functions::wp_register_plugin_realpath( $plugin );
 
-	$plugin_data = get_plugin_data( $plugin, false, false );
+	$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( $plugin, false, false );
 
 	$textdomain = $plugin_data['TextDomain'];
 	if ( $textdomain ) {
@@ -645,7 +645,7 @@ require ABSPATH . WPINC . '/pluggable.php';
 require ABSPATH . WPINC . '/pluggable-deprecated.php';
 
 // Set internal encoding.
-wp_set_internal_encoding();
+WP_Load_Functions::wp_set_internal_encoding();
 
 // Run wp_cache_postload() if object cache is enabled and the function exists.
 if ( WP_CACHE && function_exists( 'wp_cache_postload' ) ) {
@@ -662,10 +662,10 @@ if ( WP_CACHE && function_exists( 'wp_cache_postload' ) ) {
 do_action( 'plugins_loaded' );
 
 // Define constants which affect functionality if not already defined.
-wp_functionality_constants();
+WP_Default_Constants_Functions::wp_functionality_constants();
 
 // Add magic quotes and set up $_REQUEST ( $_GET + $_POST ).
-wp_magic_quotes();
+WP_Load_Functions::wp_magic_quotes();
 
 /**
  * Fires when comment cookies are sanitized.
@@ -737,15 +737,15 @@ $GLOBALS['wp_roles'] = new WP_Roles();
 do_action( 'setup_theme' );
 
 // Define the template related constants and globals.
-wp_templating_constants();
-wp_set_template_globals();
+WP_Default_Constants_Functions::wp_templating_constants();
+WP_Template_Functions::wp_set_template_globals();
 
 // Load the default text localization domain.
-load_default_textdomain();
+WP_L10n_Functions::load_default_textdomain();
 
-$locale      = get_locale();
+$locale      = WP_L10n_Functions::get_locale();
 $locale_file = WP_LANG_DIR . "/$locale.php";
-if ( ( 0 === validate_file( $locale ) ) && is_readable( $locale_file ) ) {
+if ( ( 0 === WP_Functions_Functions::validate_file( $locale ) ) && is_readable( $locale_file ) ) {
 	require $locale_file;
 }
 unset( $locale_file );
@@ -770,8 +770,8 @@ $GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
 $GLOBALS['wp_locale_switcher']->init();
 
 // Load the functions for the active theme, for both parent and child theme if applicable.
-foreach ( wp_get_active_and_valid_themes() as $theme ) {
-	$wp_theme = wp_get_theme( basename( $theme ) );
+foreach ( WP_Load_Functions::wp_get_active_and_valid_themes() as $theme ) {
+	$wp_theme = WP_Theme_Functions::wp_get_theme( basename( $theme ) );
 
 	$wp_theme->load_textdomain();
 
@@ -811,8 +811,8 @@ $GLOBALS['wp']->init();
 do_action( 'init' );
 
 // Check site status.
-if ( is_multisite() ) {
-	$file = ms_site_check();
+if ( WP_Load_Functions::is_multisite() ) {
+	$file = WP_MS_Load_Functions::ms_site_check();
 	if ( true !== $file ) {
 		require $file;
 		die();

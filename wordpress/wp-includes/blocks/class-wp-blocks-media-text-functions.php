@@ -12,11 +12,11 @@ class WP_Blocks_Media_Text_Functions {
 			return $content;
 		}
 
-		if ( in_the_loop() ) {
-			update_post_thumbnail_cache();
+		if ( WP_Query_Functions::in_the_loop() ) {
+			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache();
 		}
 
-		$current_featured_image = get_the_post_thumbnail_url();
+		$current_featured_image = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail_url();
 		if ( ! $current_featured_image ) {
 			return $content;
 		}
@@ -33,7 +33,7 @@ class WP_Blocks_Media_Text_Functions {
 		$focal_point = null !== $focal_point_x && null !== $focal_point_y
 			? round( $focal_point_x * 100 ) . '% ' . round( $focal_point_y * 100 ) . '%'
 			: '50% 50%';
-		$unique_id   = 'wp-block-media-text__media-' . wp_unique_id();
+		$unique_id   = 'wp-block-media-text__media-' . WP_Functions_Functions::wp_unique_id();
 
 		$block_tag_processor = new WP_HTML_Tag_Processor( $content );
 		$block_query         = array(
@@ -102,9 +102,9 @@ class WP_Blocks_Media_Text_Functions {
 					'class_name' => 'wp-block-media-text__featured_image',
 				)
 			) ) {
-				$image_tag_processor->set_attribute( 'src', esc_url( $current_featured_image ) );
-				$image_tag_processor->set_attribute( 'class', 'wp-image-' . get_post_thumbnail_id() . ' size-' . $media_size_slug );
-				$image_tag_processor->set_attribute( 'alt', trim( strip_tags( get_post_meta( get_post_thumbnail_id(), '_wp_attachment_image_alt', true ) ) ) );
+				$image_tag_processor->set_attribute( 'src', WP_Formatting_Functions::esc_url( $current_featured_image ) );
+				$image_tag_processor->set_attribute( 'class', 'wp-image-' . WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id() . ' size-' . $media_size_slug );
+				$image_tag_processor->set_attribute( 'alt', trim( strip_tags( WP_Post_Functions::get_post_meta( WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id(), '_wp_attachment_image_alt', true ) ) ) );
 				if ( $image_fill ) {
 					$image_tag_processor->set_attribute( 'style', 'object-position:' . $focal_point . ';' );
 				}
@@ -118,7 +118,7 @@ class WP_Blocks_Media_Text_Functions {
 
 	/** @see register_block_core_media_text() */
 	public static function register_block_core_media_text() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/media-text',
 			array(
 				'render_callback' => 'render_block_core_media_text',

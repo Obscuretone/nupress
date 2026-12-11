@@ -60,4 +60,4 @@ WP_Block_Supports::get_instance()->register(
 	)
 );
 
-add_filter( 'render_block', 'wp_render_background_support', 10, 2 );
+WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_background_support', 10, 2 );

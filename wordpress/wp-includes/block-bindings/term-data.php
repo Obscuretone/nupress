@@ -32,4 +32,4 @@ function _register_block_bindings_term_data_source() {
 	return WP_Block_Bindings_Term_Data_Functions::_register_block_bindings_term_data_source();
 }
 
-add_action( 'init', '_register_block_bindings_term_data_source' );
+WP_Plugin_Functions::add_action( 'init', '_register_block_bindings_term_data_source' );

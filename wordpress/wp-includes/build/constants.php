@@ -10,5 +10,5 @@
 
 return array(
 	'version' => '24.3.0-rc.1',
-	'build_url' => includes_url( 'build/' ),
+	'build_url' => WP_Link_Template_Functions::includes_url( 'build/' ),
 );

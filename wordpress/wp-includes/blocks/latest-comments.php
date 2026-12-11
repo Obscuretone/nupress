@@ -51,4 +51,4 @@ function register_block_core_latest_comments() {
 	return WP_Blocks_Latest_Comments_Functions::register_block_core_latest_comments();
 }
 
-add_action( 'init', 'register_block_core_latest_comments' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_latest_comments' );

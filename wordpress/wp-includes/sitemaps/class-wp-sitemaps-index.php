@@ -88,9 +88,9 @@ class WP_Sitemaps_Index {
 		global $wp_rewrite;
 
 		if ( ! $wp_rewrite->using_permalinks() ) {
-			return home_url( '/?sitemap=index' );
+			return WP_Link_Template_Functions::home_url( '/?sitemap=index' );
 		}
 
-		return home_url( '/wp-sitemap.xml' );
+		return WP_Link_Template_Functions::home_url( '/wp-sitemap.xml' );
 	}
 }

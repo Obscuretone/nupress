@@ -33,4 +33,4 @@ function _register_block_bindings_pattern_overrides_source() {
 	return WP_Block_Bindings_Pattern_Overrides_Functions::_register_block_bindings_pattern_overrides_source();
 }
 
-add_action( 'init', '_register_block_bindings_pattern_overrides_source' );
+WP_Plugin_Functions::add_action( 'init', '_register_block_bindings_pattern_overrides_source' );

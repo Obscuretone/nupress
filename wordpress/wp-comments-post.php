@@ -20,13 +20,13 @@ if ( 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
 /** Sets up the WordPress Environment. */
 require __DIR__ . '/wp-load.php';
 
-nocache_headers();
+WP_Functions_Functions::nocache_headers();
 
-$comment = wp_handle_comment_submission( wp_unslash( $_POST ) );
-if ( is_wp_error( $comment ) ) {
+$comment = WP_Comment_Functions::wp_handle_comment_submission( WP_Formatting_Functions::wp_unslash( $_POST ) );
+if ( WP_Load_Functions::is_wp_error( $comment ) ) {
 	$data = (int) $comment->get_error_data();
 	if ( ! empty( $data ) ) {
-		wp_die(
+		WP_Functions_Functions::wp_die(
 			'<p>' . $comment->get_error_message() . '</p>',
 			__( 'Comment Submission Failure' ),
 			array(
@@ -54,11 +54,11 @@ $cookies_consent = ( isset( $_POST['wp-comment-cookies-consent'] ) );
  */
 do_action( 'set_comment_cookies', $comment, $user, $cookies_consent );
 
-$location = empty( $_POST['redirect_to'] ) ? get_comment_link( $comment ) : $_POST['redirect_to'] . '#comment-' . $comment->comment_ID;
+$location = empty( $_POST['redirect_to'] ) ? WP_Comment_Template_Functions::get_comment_link( $comment ) : $_POST['redirect_to'] . '#comment-' . $comment->comment_ID;
 
 // If user didn't consent to cookies, add specific query arguments to display the awaiting moderation message.
-if ( ! $cookies_consent && 'unapproved' === wp_get_comment_status( $comment ) && ! empty( $comment->comment_author_email ) ) {
-	$location = add_query_arg(
+if ( ! $cookies_consent && 'unapproved' === WP_Comment_Functions::wp_get_comment_status( $comment ) && ! empty( $comment->comment_author_email ) ) {
+	$location = WP_Functions_Functions::add_query_arg(
 		array(
 			'unapproved'      => $comment->comment_ID,
 			'moderation-hash' => wp_hash( $comment->comment_date_gmt ),

@@ -41,7 +41,7 @@ class WP_Style_Engine_Processor {
 	 */
 	public function add_store( $store ) {
 		if ( ! $store instanceof WP_Style_Engine_CSS_Rules_Store ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( '$store must be an instance of WP_Style_Engine_CSS_Rules_Store' ),
 				'6.1.0'
@@ -120,7 +120,7 @@ class WP_Style_Engine_Processor {
 			'optimize' => false,
 			'prettify' => defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG,
 		);
-		$options  = wp_parse_args( $options, $defaults );
+		$options  = WP_Functions_Functions::wp_parse_args( $options, $defaults );
 
 		// If we have stores, get the rules from them.
 		foreach ( $this->stores as $store ) {
@@ -162,7 +162,7 @@ class WP_Style_Engine_Processor {
 					$declaration_options[ $property ] = $options;
 				}
 			}
-			$selectors_json[ $rule->get_selector() ] = wp_json_encode(
+			$selectors_json[ $rule->get_selector() ] = WP_Functions_Functions::wp_json_encode(
 				array(
 					'declarations'        => $declarations,
 					'declaration_options' => $declaration_options,

@@ -53,7 +53,7 @@ class WP_Cache_Compat_Functions {
 	/** @see wp_cache_flush_runtime() */
 	public static function wp_cache_flush_runtime() {
 		if ( ! wp_cache_supports( 'flush_runtime' ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_cache_flush_runtime',
 				__( 'Your object cache implementation does not support flushing the in-memory runtime cache.' ),
 				'6.1.0'
@@ -70,7 +70,7 @@ class WP_Cache_Compat_Functions {
 		global $wp_object_cache;
 
 		if ( ! wp_cache_supports( 'flush_group' ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_cache_flush_group',
 				__( 'Your object cache implementation does not support flushing individual groups.' ),
 				'6.1.0'
@@ -164,6 +164,6 @@ class WP_Cache_Compat_Functions {
 		 * Perform a fallback blog switch, which will reinitialize the caches
 		 * for the new blog ID.
 		 */
-		wp_cache_switch_to_blog_fallback();
+		WP_MS_Blogs_Functions::wp_cache_switch_to_blog_fallback();
 	}
 }

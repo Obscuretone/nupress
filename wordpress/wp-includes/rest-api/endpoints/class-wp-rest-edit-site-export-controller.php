@@ -32,7 +32,7 @@ class WP_REST_Edit_Site_Export_Controller extends WP_REST_Controller {
 	 * @since 5.9.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -53,14 +53,14 @@ class WP_REST_Edit_Site_Export_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has access, or WP_Error object.
 	 */
 	public function permissions_check() {
-		if ( current_user_can( 'export' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'export' ) ) {
 			return true;
 		}
 
 		return new WP_Error(
 			'rest_cannot_export_templates',
 			__( 'Sorry, you are not allowed to export templates and template parts.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -74,15 +74,15 @@ class WP_REST_Edit_Site_Export_Controller extends WP_REST_Controller {
 	 */
 	public function export() {
 		// Generate the export file.
-		$filename = wp_generate_block_templates_export_file();
+		$filename = WP_Block_Template_Utils_Functions::wp_generate_block_templates_export_file();
 
-		if ( is_wp_error( $filename ) ) {
+		if ( WP_Load_Functions::is_wp_error( $filename ) ) {
 			$filename->add_data( array( 'status' => 500 ) );
 
 			return $filename;
 		}
 
-		$theme_name = basename( get_stylesheet() );
+		$theme_name = basename( WP_Theme_Functions::get_stylesheet() );
 		header( 'Content-Type: application/zip' );
 		header( 'Content-Disposition: attachment; filename=' . $theme_name . '.zip' );
 		header( 'Content-Length: ' . filesize( $filename ) );

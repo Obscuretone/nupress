@@ -29,7 +29,7 @@ require BLOCKS_PATH . 'require-dynamic-blocks.php';
 function register_core_block_style_handles() {
 	return WP_Blocks_Index_Functions::register_core_block_style_handles();
 }
-add_action( 'init', 'register_core_block_style_handles', 9 );
+WP_Plugin_Functions::add_action( 'init', 'register_core_block_style_handles', 9 );
 
 /**
  * Registers core block types using metadata files.
@@ -40,7 +40,7 @@ add_action( 'init', 'register_core_block_style_handles', 9 );
 function register_core_block_types_from_metadata() {
 	return WP_Blocks_Index_Functions::register_core_block_types_from_metadata();
 }
-add_action( 'init', 'register_core_block_types_from_metadata' );
+WP_Plugin_Functions::add_action( 'init', 'register_core_block_types_from_metadata' );
 
 /**
  * Registers the core block metadata collection.
@@ -54,4 +54,4 @@ add_action( 'init', 'register_core_block_types_from_metadata' );
 function wp_register_core_block_metadata_collection() {
 	return WP_Blocks_Index_Functions::wp_register_core_block_metadata_collection();
 }
-add_action( 'init', 'wp_register_core_block_metadata_collection', 9 );
+WP_Plugin_Functions::add_action( 'init', 'wp_register_core_block_metadata_collection', 9 );

@@ -47,7 +47,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Attempt to raise the PHP memory limit for cron event processing.
-wp_raise_memory_limit( 'cron' );
+WP_Functions_Functions::wp_raise_memory_limit( 'cron' );
 
 /**
  * Retrieves the cron lock.
@@ -65,7 +65,7 @@ function _get_cron_lock() {
 	return WP_Page_Wp_Cron_Functions::_get_cron_lock();
 }
 
-$crons = wp_get_ready_cron_jobs();
+$crons = WP_Cron_Functions::wp_get_ready_cron_jobs();
 if ( empty( $crons ) ) {
 	die();
 }
@@ -73,7 +73,7 @@ if ( empty( $crons ) ) {
 $gmt_time = microtime( true );
 
 // The cron lock: a unix timestamp from when the cron was spawned.
-$doing_cron_transient = get_transient( 'doing_cron' );
+$doing_cron_transient = WP_Option_Functions::get_transient( 'doing_cron' );
 
 // Use global $doing_wp_cron lock, otherwise use the GET lock. If no lock, try to grab a new lock.
 if ( empty( $doing_wp_cron ) ) {
@@ -84,7 +84,7 @@ if ( empty( $doing_wp_cron ) ) {
 		}
 		$doing_wp_cron        = sprintf( '%.22F', microtime( true ) );
 		$doing_cron_transient = $doing_wp_cron;
-		set_transient( 'doing_cron', $doing_wp_cron );
+		WP_Option_Functions::set_transient( 'doing_cron', $doing_wp_cron );
 	} else {
 		$doing_wp_cron = $_GET['doing_wp_cron'];
 	}
@@ -110,9 +110,9 @@ foreach ( $crons as $timestamp => $cronhooks ) {
 			$schedule = $v['schedule'];
 
 			if ( $schedule ) {
-				$result = wp_reschedule_event( $timestamp, $schedule, $hook, $v['args'], true );
+				$result = WP_Cron_Functions::wp_reschedule_event( $timestamp, $schedule, $hook, $v['args'], true );
 
-				if ( is_wp_error( $result ) ) {
+				if ( WP_Load_Functions::is_wp_error( $result ) ) {
 					error_log(
 						sprintf(
 							/* translators: 1: Hook name, 2: Error code, 3: Error message, 4: Event data. */
@@ -120,7 +120,7 @@ foreach ( $crons as $timestamp => $cronhooks ) {
 							$hook,
 							$result->get_error_code(),
 							$result->get_error_message(),
-							wp_json_encode( $v )
+							WP_Functions_Functions::wp_json_encode( $v )
 						)
 					);
 
@@ -137,9 +137,9 @@ foreach ( $crons as $timestamp => $cronhooks ) {
 				}
 			}
 
-			$result = wp_unschedule_event( $timestamp, $hook, $v['args'], true );
+			$result = WP_Cron_Functions::wp_unschedule_event( $timestamp, $hook, $v['args'], true );
 
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				error_log(
 					sprintf(
 						/* translators: 1: Hook name, 2: Error code, 3: Error message, 4: Event data. */
@@ -147,7 +147,7 @@ foreach ( $crons as $timestamp => $cronhooks ) {
 						$hook,
 						$result->get_error_code(),
 						$result->get_error_message(),
-						wp_json_encode( $v )
+						WP_Functions_Functions::wp_json_encode( $v )
 					)
 				);
 
@@ -175,15 +175,15 @@ foreach ( $crons as $timestamp => $cronhooks ) {
 			do_action_ref_array( $hook, $v['args'] );
 
 			// If the hook ran too long and another cron process stole the lock, quit.
-			if ( _get_cron_lock() !== $doing_wp_cron ) {
+			if ( WP_Page_Wp_Cron_Functions::_get_cron_lock() !== $doing_wp_cron ) {
 				return;
 			}
 		}
 	}
 }
 
-if ( _get_cron_lock() === $doing_wp_cron ) {
-	delete_transient( 'doing_cron' );
+if ( WP_Page_Wp_Cron_Functions::_get_cron_lock() === $doing_wp_cron ) {
+	WP_Option_Functions::delete_transient( 'doing_cron' );
 }
 
 die();

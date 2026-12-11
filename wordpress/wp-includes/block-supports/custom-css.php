@@ -152,9 +152,9 @@ function wp_render_custom_css_class_name( $block_content, $block ) {
 	return WP_Block_Supports_Custom_Css_Functions::wp_render_custom_css_class_name( $block_content, $block );
 }
 
-add_filter( 'render_block', 'wp_render_custom_css_class_name', 10, 2 );
-add_filter( 'render_block_data', 'wp_render_custom_css_support_styles', 10, 1 );
-add_action( 'wp_enqueue_scripts', 'wp_enqueue_block_custom_css', 1 );
+WP_Plugin_Functions::add_filter( 'render_block', 'wp_render_custom_css_class_name', 10, 2 );
+WP_Plugin_Functions::add_filter( 'render_block_data', 'wp_render_custom_css_support_styles', 10, 1 );
+WP_Plugin_Functions::add_action( 'wp_enqueue_scripts', 'wp_enqueue_block_custom_css', 1 );
 
 /**
  * Registers the style block attribute for block types that support it.
@@ -248,9 +248,9 @@ function wp_custom_css_force_filtered_html_on_import_filter( $arg ) {
 }
 
 // Run before wp_filter_global_styles_post (priority 9) and wp_filter_post_kses (priority 10).
-add_action( 'init', 'wp_custom_css_kses_init', 20 );
-add_action( 'set_current_user', 'wp_custom_css_kses_init' );
-add_filter( 'force_filtered_html_on_import', 'wp_custom_css_force_filtered_html_on_import_filter', 999 );
+WP_Plugin_Functions::add_action( 'init', 'wp_custom_css_kses_init', 20 );
+WP_Plugin_Functions::add_action( 'set_current_user', 'wp_custom_css_kses_init' );
+WP_Plugin_Functions::add_filter( 'force_filtered_html_on_import', 'wp_custom_css_force_filtered_html_on_import_filter', 999 );
 
 // Register the block support.
 WP_Block_Supports::get_instance()->register(

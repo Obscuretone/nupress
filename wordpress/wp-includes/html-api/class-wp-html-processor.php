@@ -313,7 +313,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 		}
 
 		if ( ! is_string( $html ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The HTML parameter must be a string.' ),
 				'6.9.0'
@@ -336,7 +336,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 			! $context_processor->has_bookmark( 'final_node' ) ||
 			! $context_processor->seek( 'final_node' )
 		) {
-			_doing_it_wrong( __METHOD__, __( 'No valid context element was detected.' ), '6.8.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, __( 'No valid context element was detected.' ), '6.8.0' );
 			return null;
 		}
 
@@ -366,7 +366,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 			return null;
 		}
 		if ( ! is_string( $html ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The HTML parameter must be a string.' ),
 				'6.9.0'
@@ -399,7 +399,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 		parent::__construct( $html );
 
 		if ( self::CONSTRUCTOR_UNLOCK_CODE !== $use_the_static_create_methods_instead ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: WP_HTML_Processor::create_fragment(). */
@@ -493,7 +493,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 	 */
 	private function create_fragment_at_current_node( string $html ) {
 		if ( $this->get_token_type() !== '#tag' || $this->is_tag_closer() ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The context element must be a start tag.' ),
 				'6.8.0'
@@ -505,7 +505,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 		$namespace = $this->current_element->token->namespace;
 
 		if ( 'html' === $namespace && self::is_void( $tag_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					// translators: %s: A tag name like INPUT or BR.
@@ -525,7 +525,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 			'html' === $namespace &&
 			in_array( $tag_name, array( 'IFRAME', 'NOEMBED', 'NOFRAMES', 'SCRIPT', 'STYLE', 'TEXTAREA', 'TITLE', 'XMP', 'PLAINTEXT' ), true )
 		) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					// translators: %s: A tag name like IFRAME or TEXTAREA.
@@ -721,7 +721,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 		}
 
 		if ( ! is_array( $query ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Please pass a query array to this function.' ),
 				'6.4.0'
@@ -1333,7 +1333,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 	 */
 	public function serialize(): ?string {
 		if ( WP_HTML_Tag_Processor::STATE_READY !== $this->parser_state ) {
-			wp_trigger_error(
+			WP_Functions_Functions::wp_trigger_error(
 				__METHOD__,
 				'An HTML Processor which has already started processing cannot serialize its contents. Serialize immediately after creating the instance.',
 				E_USER_WARNING
@@ -1347,7 +1347,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 		}
 
 		if ( null !== $this->get_last_error() ) {
-			wp_trigger_error(
+			WP_Functions_Functions::wp_trigger_error(
 				__METHOD__,
 				"Cannot serialize HTML Processor with parsing error: {$this->get_last_error()}.",
 				E_USER_WARNING
@@ -5796,7 +5796,7 @@ class WP_HTML_Processor extends WP_HTML_Tag_Processor {
 	 */
 	public function set_bookmark( $bookmark_name ): bool {
 		if ( $this->is_virtual() ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Cannot set bookmarks on tokens that do no appear in the original HTML text.' ),
 				'6.8.0'

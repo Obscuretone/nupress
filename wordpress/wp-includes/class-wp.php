@@ -175,7 +175,7 @@ class WP {
 			list( $req_uri ) = explode( '?', $_SERVER['REQUEST_URI'] );
 			$self            = $_SERVER['PHP_SELF'];
 
-			$home_path       = parse_url( home_url(), PHP_URL_PATH );
+			$home_path       = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_PATH );
 			$home_path_regex = '';
 			if ( is_string( $home_path ) && '' !== $home_path ) {
 				$home_path       = trim( $home_path, '/' );
@@ -244,13 +244,13 @@ class WP {
 							&& preg_match( '/pagename=\$matches\[([0-9]+)\]/', $query, $varmatch )
 						) {
 							// This is a verbose page match, let's check to be sure about it.
-							$page = get_page_by_path( $matches[ $varmatch[1] ] );
+							$page = WP_Post_Functions::get_page_by_path( $matches[ $varmatch[1] ] );
 
 							if ( ! $page ) {
 								continue;
 							}
 
-							$post_status_obj = get_post_status_object( $page->post_status );
+							$post_status_obj = WP_Post_Functions::get_post_status_object( $page->post_status );
 
 							if ( ! $post_status_obj->public && ! $post_status_obj->protected
 								&& ! $post_status_obj->private && $post_status_obj->exclude_from_search
@@ -309,8 +309,8 @@ class WP {
 		 */
 		$this->public_query_vars = apply_filters( 'query_vars', $this->public_query_vars );
 
-		foreach ( get_post_types( array(), 'objects' ) as $post_type => $t ) {
-			if ( is_post_type_viewable( $t ) && $t->query_var ) {
+		foreach ( WP_Post_Functions::get_post_types( array(), 'objects' ) as $post_type => $t ) {
+			if ( WP_Post_Functions::is_post_type_viewable( $t ) && $t->query_var ) {
 				$post_type_query_vars[ $t->query_var ] = $post_type;
 			}
 		}
@@ -321,7 +321,7 @@ class WP {
 			} elseif ( isset( $_GET[ $wpvar ] ) && isset( $_POST[ $wpvar ] )
 				&& $_GET[ $wpvar ] !== $_POST[ $wpvar ]
 			) {
-				wp_die(
+				WP_Functions_Functions::wp_die(
 					__( 'A variable mismatch has been detected.' ),
 					__( 'Sorry, you are not allowed to view this item.' ),
 					400
@@ -353,15 +353,15 @@ class WP {
 		}
 
 		// Convert urldecoded spaces back into '+'.
-		foreach ( get_taxonomies( array(), 'objects' ) as $taxonomy => $t ) {
+		foreach ( WP_Taxonomy_Functions::get_taxonomies( array(), 'objects' ) as $taxonomy => $t ) {
 			if ( $t->query_var && isset( $this->query_vars[ $t->query_var ] ) ) {
 				$this->query_vars[ $t->query_var ] = str_replace( ' ', '+', $this->query_vars[ $t->query_var ] );
 			}
 		}
 
 		// Don't allow non-publicly queryable taxonomies to be queried from the front end.
-		if ( ! is_admin() ) {
-			foreach ( get_taxonomies( array( 'publicly_queryable' => false ), 'objects' ) as $taxonomy => $t ) {
+		if ( ! WP_Load_Functions::is_admin() ) {
+			foreach ( WP_Taxonomy_Functions::get_taxonomies( array( 'publicly_queryable' => false ), 'objects' ) as $taxonomy => $t ) {
 				/*
 				 * Disallow when set to the 'taxonomy' query var.
 				 * Non-publicly queryable taxonomies cannot register custom query vars. See register_taxonomy().
@@ -374,7 +374,7 @@ class WP {
 
 		// Limit publicly queried post_types to those that are 'publicly_queryable'.
 		if ( isset( $this->query_vars['post_type'] ) ) {
-			$queryable_post_types = get_post_types( array( 'publicly_queryable' => true ) );
+			$queryable_post_types = WP_Post_Functions::get_post_types( array( 'publicly_queryable' => true ) );
 
 			if ( ! is_array( $this->query_vars['post_type'] ) ) {
 				if ( ! in_array( $this->query_vars['post_type'], $queryable_post_types, true ) ) {
@@ -386,7 +386,7 @@ class WP {
 		}
 
 		// Resolve conflicts between posts with numeric slugs and date archive queries.
-		$this->query_vars = wp_resolve_numeric_slug_conflicts( $this->query_vars );
+		$this->query_vars = WP_Rewrite_Functions::wp_resolve_numeric_slug_conflicts( $this->query_vars );
 
 		foreach ( (array) $this->private_query_vars as $var ) {
 			if ( isset( $this->extra_query_vars[ $var ] ) ) {
@@ -440,7 +440,7 @@ class WP {
 		$date_format   = 'D, d M Y H:i:s';
 
 		if ( is_user_logged_in() ) {
-			$headers = array_merge( $headers, wp_get_nocache_headers() );
+			$headers = array_merge( $headers, WP_Functions_Functions::wp_get_nocache_headers() );
 		} elseif ( ! empty( $_GET['unapproved'] ) && ! empty( $_GET['moderation-hash'] ) ) {
 			// Unmoderated comments are only visible for 10 minutes via the moderation hash.
 			$expires = 10 * MINUTE_IN_SECONDS;
@@ -456,23 +456,23 @@ class WP {
 
 			if ( 404 === $status ) {
 				if ( ! is_user_logged_in() ) {
-					$headers = array_merge( $headers, wp_get_nocache_headers() );
+					$headers = array_merge( $headers, WP_Functions_Functions::wp_get_nocache_headers() );
 				}
 
-				$headers['Content-Type'] = get_option( 'html_type' ) . '; charset=' . get_option( 'blog_charset' );
+				$headers['Content-Type'] = WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' );
 			} elseif ( in_array( $status, array( 403, 500, 502, 503 ), true ) ) {
 				$exit_required = true;
 			}
 		} elseif ( empty( $this->query_vars['feed'] ) ) {
-			$headers['Content-Type'] = get_option( 'html_type' ) . '; charset=' . get_option( 'blog_charset' );
+			$headers['Content-Type'] = WP_Option_Functions::get_option( 'html_type' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' );
 		} else {
 			// Set the correct content type for feeds.
 			$type = $this->query_vars['feed'];
 			if ( 'feed' === $this->query_vars['feed'] ) {
-				$type = get_default_feed();
+				$type = WP_Feed_Functions::get_default_feed();
 			}
 
-			$headers['Content-Type'] = feed_content_type( $type ) . '; charset=' . get_option( 'blog_charset' );
+			$headers['Content-Type'] = WP_Feed_Functions::feed_content_type( $type ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' );
 
 			// We're showing a feed, so WP is indeed the only thing that last changed.
 			if ( ! empty( $this->query_vars['withcomments'] )
@@ -487,8 +487,8 @@ class WP {
 					)
 				)
 			) {
-				$wp_last_modified_post    = mysql2date( $date_format, get_lastpostmodified( 'GMT' ), false );
-				$wp_last_modified_comment = mysql2date( $date_format, get_lastcommentmodified( 'GMT' ), false );
+				$wp_last_modified_post    = WP_Functions_Functions::mysql2date( $date_format, WP_Post_Functions::get_lastpostmodified( 'GMT' ), false );
+				$wp_last_modified_comment = WP_Functions_Functions::mysql2date( $date_format, WP_Comment_Functions::get_lastcommentmodified( 'GMT' ), false );
 
 				if ( strtotime( $wp_last_modified_post ) > strtotime( $wp_last_modified_comment ) ) {
 					$wp_last_modified = $wp_last_modified_post;
@@ -496,7 +496,7 @@ class WP {
 					$wp_last_modified = $wp_last_modified_comment;
 				}
 			} else {
-				$wp_last_modified = mysql2date( $date_format, get_lastpostmodified( 'GMT' ), false );
+				$wp_last_modified = WP_Functions_Functions::mysql2date( $date_format, WP_Post_Functions::get_lastpostmodified( 'GMT' ), false );
 			}
 
 			if ( ! $wp_last_modified ) {
@@ -511,7 +511,7 @@ class WP {
 
 			// Support for conditional GET.
 			if ( isset( $_SERVER['HTTP_IF_NONE_MATCH'] ) ) {
-				$client_etag = wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] );
+				$client_etag = WP_Formatting_Functions::wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] );
 			} else {
 				$client_etag = '';
 			}
@@ -537,17 +537,17 @@ class WP {
 			}
 		}
 
-		if ( is_singular() ) {
+		if ( WP_Query_Functions::is_singular() ) {
 			$post = $wp_query->post ?? null;
 
 			// Only set X-Pingback for single posts that allow pings.
-			if ( $post && pings_open( $post ) ) {
-				$headers['X-Pingback'] = get_bloginfo( 'pingback_url', 'display' );
+			if ( $post && WP_Comment_Template_Functions::pings_open( $post ) ) {
+				$headers['X-Pingback'] = WP_General_Template_Functions::get_bloginfo( 'pingback_url', 'display' );
 			}
 
 			// Send nocache headers for password protected posts to avoid unwanted caching.
 			if ( ! empty( $post->post_password ) ) {
-				$headers = array_merge( $headers, wp_get_nocache_headers() );
+				$headers = array_merge( $headers, WP_Functions_Functions::wp_get_nocache_headers() );
 			}
 		}
 
@@ -562,7 +562,7 @@ class WP {
 		$headers = apply_filters( 'wp_headers', $headers, $this );
 
 		if ( ! empty( $status ) ) {
-			status_header( $status );
+			WP_Functions_Functions::status_header( $status );
 		}
 
 		// If Last-Modified is set to false, it should not be sent (no-cache situation).
@@ -620,7 +620,7 @@ class WP {
 			}
 		}
 
-		if ( has_filter( 'query_string' ) ) {  // Don't bother filtering and parsing if no plugins are hooked in.
+		if ( WP_Plugin_Functions::has_filter( 'query_string' ) ) {  // Don't bother filtering and parsing if no plugins are hooked in.
 			/**
 			 * Filters the query string before parsing.
 			 *
@@ -629,7 +629,7 @@ class WP {
 			 *
 			 * @param string $query_string The query string to modify.
 			 */
-			$this->query_string = apply_filters_deprecated(
+			$this->query_string = WP_Plugin_Functions::apply_filters_deprecated(
 				'query_string',
 				array( $this->query_string ),
 				'2.1.0',
@@ -677,7 +677,7 @@ class WP {
 		}
 
 		if ( $wp_query->is_author() ) {
-			$GLOBALS['authordata'] = get_userdata( get_queried_object_id() );
+			$GLOBALS['authordata'] = get_userdata( WP_Query_Functions::get_queried_object_id() );
 		}
 	}
 
@@ -755,7 +755,7 @@ class WP {
 	public function handle_random(): bool {
 		global $wp_the_query;
 
-		if ( ! isset( $this->query_vars['random'] ) || ! wp_is_random_content_redirect_enabled() ) {
+		if ( ! isset( $this->query_vars['random'] ) || ! WP_Query_Functions::wp_is_random_content_redirect_enabled() ) {
 			return false;
 		}
 
@@ -779,34 +779,34 @@ class WP {
 			return false;
 		}
 
-		add_action( 'pre_get_posts', 'wp_random_content_pre_get_posts', 20 );
-		add_filter( 'posts_where', 'wp_random_content_posts_where', 20, 2 );
-		add_filter( 'posts_orderby', 'wp_random_content_posts_orderby', 20, 2 );
-		add_filter( 'post_limits', 'wp_random_content_post_limits', 20, 2 );
-		add_filter( 'posts_fields', 'wp_random_content_posts_fields', 20, 2 );
-		add_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20, 2 );
+		WP_Plugin_Functions::add_action( 'pre_get_posts', 'wp_random_content_pre_get_posts', 20 );
+		WP_Plugin_Functions::add_filter( 'posts_where', 'wp_random_content_posts_where', 20, 2 );
+		WP_Plugin_Functions::add_filter( 'posts_orderby', 'wp_random_content_posts_orderby', 20, 2 );
+		WP_Plugin_Functions::add_filter( 'post_limits', 'wp_random_content_post_limits', 20, 2 );
+		WP_Plugin_Functions::add_filter( 'posts_fields', 'wp_random_content_posts_fields', 20, 2 );
+		WP_Plugin_Functions::add_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20, 2 );
 
 		$this->query_posts();
 
-		remove_action( 'pre_get_posts', 'wp_random_content_pre_get_posts', 20 );
-		remove_filter( 'posts_where', 'wp_random_content_posts_where', 20 );
-		remove_filter( 'posts_orderby', 'wp_random_content_posts_orderby', 20 );
-		remove_filter( 'post_limits', 'wp_random_content_post_limits', 20 );
-		remove_filter( 'posts_fields', 'wp_random_content_posts_fields', 20 );
-		remove_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20 );
+		WP_Plugin_Functions::remove_action( 'pre_get_posts', 'wp_random_content_pre_get_posts', 20 );
+		WP_Plugin_Functions::remove_filter( 'posts_where', 'wp_random_content_posts_where', 20 );
+		WP_Plugin_Functions::remove_filter( 'posts_orderby', 'wp_random_content_posts_orderby', 20 );
+		WP_Plugin_Functions::remove_filter( 'post_limits', 'wp_random_content_post_limits', 20 );
+		WP_Plugin_Functions::remove_filter( 'posts_fields', 'wp_random_content_posts_fields', 20 );
+		WP_Plugin_Functions::remove_filter( 'posts_pre_query', 'wp_random_content_posts_pre_query', 20 );
 
-		if ( ! wp_is_random_content_query( $wp_the_query ) ) {
+		if ( ! WP_Query_Functions::wp_is_random_content_query( $wp_the_query ) ) {
 			/*
 			 * A random content rewrite rule has no archive to display, so a home or archive
 			 * request is a 404 when none of the queried post types are randomable.
 			 */
-			if ( $wp_the_query->is_random() && array() === wp_get_random_content_post_types( $wp_the_query ) ) {
-				wp_parse_str( $this->matched_query, $matched_query_vars );
+			if ( $wp_the_query->is_random() && array() === WP_Query_Functions::wp_get_random_content_post_types( $wp_the_query ) ) {
+				WP_Formatting_Functions::wp_parse_str( $this->matched_query, $matched_query_vars );
 
 				if ( isset( $matched_query_vars['random'] ) ) {
 					$wp_the_query->set_404();
-					status_header( 404 );
-					nocache_headers();
+					WP_Functions_Functions::status_header( 404 );
+					WP_Functions_Functions::nocache_headers();
 				}
 			}
 
@@ -814,11 +814,11 @@ class WP {
 		}
 
 		if ( $wp_the_query->post instanceof WP_Post ) {
-			add_action( 'template_redirect', 'wp_random_content_redirect', 100 );
+			WP_Plugin_Functions::add_action( 'template_redirect', 'wp_random_content_redirect', 100 );
 		} else {
 			$wp_the_query->set_404();
-			status_header( 404 );
-			nocache_headers();
+			WP_Functions_Functions::status_header( 404 );
+			WP_Functions_Functions::nocache_headers();
 		}
 
 		return true;
@@ -857,7 +857,7 @@ class WP {
 	protected function redirect_random_search(): void {
 		global $wp_rewrite;
 
-		if ( is_admin() ) {
+		if ( WP_Load_Functions::is_admin() ) {
 			return;
 		}
 
@@ -881,9 +881,9 @@ class WP {
 			$requested_path = (string) preg_replace_callback(
 				'|[^a-z0-9\-._~+%/]|i',
 				static fn ( array $matches ): string => rawurlencode( $matches[0] ),
-				wp_unslash( $this->request )
+				WP_Formatting_Functions::wp_unslash( $this->request )
 			);
-			$requested_path = user_trailingslashit( $requested_path );
+			$requested_path = WP_Link_Template_Functions::user_trailingslashit( $requested_path );
 
 			// PATHINFO permalinks are prefixed by the index file, which PATH_INFO does not include.
 			if ( '' !== $wp_rewrite->root && ! str_starts_with( $requested_path, $wp_rewrite->root ) ) {
@@ -894,7 +894,7 @@ class WP {
 		$path       = $requested_path;
 		$query_args = $_GET;
 
-		wp_parse_str( $this->matched_query, $matched_query_vars );
+		WP_Formatting_Functions::wp_parse_str( $this->matched_query, $matched_query_vars );
 
 		if ( isset( $matched_query_vars['random'] ) ) {
 			/*
@@ -907,7 +907,7 @@ class WP {
 
 		unset( $query_args['random'] );
 
-		$location = add_query_arg( $this->urlencode_query_args( $query_args ), home_url( '/' . $path ) );
+		$location = WP_Functions_Functions::add_query_arg( $this->urlencode_query_args( $query_args ), WP_Link_Template_Functions::home_url( '/' . $path ) );
 
 		/*
 		 * The redirect removes the random request from the URL. If there is nothing to
@@ -915,7 +915,7 @@ class WP {
 		 * is the case when random content is not requested by the URL, for example by a
 		 * filter, or is requested by a rewrite rule for the home page.
 		 */
-		if ( add_query_arg( $this->urlencode_query_args( $_GET ), home_url( '/' . $requested_path ) ) === $location ) {
+		if ( WP_Functions_Functions::add_query_arg( $this->urlencode_query_args( $_GET ), WP_Link_Template_Functions::home_url( '/' . $requested_path ) ) === $location ) {
 			return;
 		}
 
@@ -954,7 +954,7 @@ class WP {
 			if ( is_array( $value ) ) {
 				$encoded[ $name ] = $this->urlencode_query_args( $value );
 			} elseif ( is_scalar( $value ) ) {
-				$encoded[ $name ] = urlencode( wp_unslash( (string) $value ) );
+				$encoded[ $name ] = urlencode( WP_Formatting_Functions::wp_unslash( (string) $value ) );
 			}
 		}
 
@@ -997,7 +997,7 @@ class WP {
 		}
 
 		// If we've already issued a 404, bail.
-		if ( is_404() ) {
+		if ( WP_Query_Functions::is_404() ) {
 			return;
 		}
 
@@ -1005,14 +1005,14 @@ class WP {
 
 		// Never 404 here for the admin, robots, favicon, or sitemaps.
 		// Sitemap routes send their own status in WP_Sitemaps::render_sitemaps().
-		if ( is_admin() || is_robots() || is_favicon() || is_sitemap() ) {
+		if ( WP_Load_Functions::is_admin() || WP_Query_Functions::is_robots() || WP_Query_Functions::is_favicon() || WP_Query_Functions::is_sitemap() ) {
 			$set_404 = false;
 
 			// If posts were found, check for paged content.
 		} elseif ( $wp_query->posts ) {
 			$content_found = true;
 
-			if ( is_singular() ) {
+			if ( WP_Query_Functions::is_singular() ) {
 				$post = $wp_query->post ?? null;
 				$next = '<!--nextpage-->';
 
@@ -1038,15 +1038,15 @@ class WP {
 			}
 
 			// We will 404 for paged queries, as no posts were found.
-		} elseif ( ! is_paged() ) {
-			$author = get_query_var( 'author' );
+		} elseif ( ! WP_Query_Functions::is_paged() ) {
+			$author = WP_Query_Functions::get_query_var( 'author' );
 
 			// Don't 404 for authors without posts as long as they matched an author on this site.
-			if ( is_author() && is_numeric( $author ) && $author > 0 && is_user_member_of_blog( $author )
+			if ( WP_Query_Functions::is_author() && is_numeric( $author ) && $author > 0 && WP_User_Functions::is_user_member_of_blog( $author )
 				// Don't 404 for these queries if they matched an object.
-				|| ( is_tag() || is_category() || is_tax() || is_post_type_archive() ) && get_queried_object()
+				|| ( WP_Query_Functions::is_tag() || WP_Query_Functions::is_category() || WP_Query_Functions::is_tax() || WP_Query_Functions::is_post_type_archive() ) && WP_Query_Functions::get_queried_object()
 				// Don't 404 for these queries either.
-				|| is_home() || is_search() || is_feed()
+				|| WP_Query_Functions::is_home() || WP_Query_Functions::is_search() || WP_Query_Functions::is_feed()
 			) {
 				$set_404 = false;
 			}
@@ -1055,10 +1055,10 @@ class WP {
 		if ( $set_404 ) {
 			// Guess it's time to 404.
 			$wp_query->set_404();
-			status_header( 404 );
-			nocache_headers();
+			WP_Functions_Functions::status_header( 404 );
+			WP_Functions_Functions::nocache_headers();
 		} else {
-			status_header( 200 );
+			WP_Functions_Functions::status_header( 200 );
 		}
 	}
 

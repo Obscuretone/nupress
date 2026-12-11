@@ -189,10 +189,10 @@ class WP_Styles extends WP_Dependencies {
 		$tag = sprintf(
 			"<link rel='%s' id='%s-css'%s href='%s' media='%s' />\n",
 			$rel,
-			esc_attr( $handle ),
-			$title ? sprintf( " title='%s'", esc_attr( $title ) ) : '',
+			WP_Formatting_Functions::esc_attr( $handle ),
+			$title ? sprintf( " title='%s'", WP_Formatting_Functions::esc_attr( $title ) ) : '',
 			$href,
-			esc_attr( $media )
+			WP_Formatting_Functions::esc_attr( $media )
 		);
 
 		/**
@@ -212,14 +212,14 @@ class WP_Styles extends WP_Dependencies {
 		$rtl_src = $this->get_rtl_src( $handle );
 
 		if ( null !== $rtl_src ) {
-			$rtl_href = esc_url( $rtl_src );
+			$rtl_href = WP_Formatting_Functions::esc_url( $rtl_src );
 			$rtl_tag  = sprintf(
 				"<link rel='%s' id='%s-rtl-css'%s href='%s' media='%s' />\n",
 				$rel,
-				esc_attr( $handle ),
-				$title ? sprintf( " title='%s'", esc_attr( $title ) ) : '',
+				WP_Formatting_Functions::esc_attr( $handle ),
+				$title ? sprintf( " title='%s'", WP_Formatting_Functions::esc_attr( $title ) ) : '',
 				$rtl_href,
-				esc_attr( $media )
+				WP_Formatting_Functions::esc_attr( $media )
 			);
 
 			/** This filter is documented in wp-includes/class-wp-styles.php */
@@ -335,7 +335,7 @@ class WP_Styles extends WP_Dependencies {
 		// as the sourceURL. Otherwise, if there is more than one inline `after` style associated with the handle,
 		// then resort to using the handle to construct the sourceURL since there isn't a single source.
 		if ( count( $output ) === 1 && is_string( $inlined_src ) && strlen( $inlined_src ) > 0 ) {
-			$source_url = esc_url_raw( $inlined_src );
+			$source_url = WP_Formatting_Functions::esc_url_raw( $inlined_src );
 		} else {
 			$source_url = rawurlencode( "{$handle}-inline-css" );
 		}
@@ -422,7 +422,7 @@ class WP_Styles extends WP_Dependencies {
 	 * @return string Style's fully-qualified URL, escaped for use in an HTML attribute.
 	 */
 	public function _css_href( $src, $ver, $handle ) {
-		return esc_url( $this->build_src( $src, $ver, (string) $handle ) );
+		return WP_Formatting_Functions::esc_url( $this->build_src( $src, $ver, (string) $handle ) );
 	}
 
 	/**
@@ -533,7 +533,7 @@ class WP_Styles extends WP_Dependencies {
 	 * @return bool True if found, false if not.
 	 */
 	public function in_default_dir( $src ) {
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 
 		if ( ! $this->default_dirs ) {
 			return true;
@@ -584,7 +584,7 @@ class WP_Styles extends WP_Dependencies {
 			/* translators: 1: Style handle, 2: List of missing dependency handles. */
 			__( 'The style with the handle "%1$s" was enqueued with dependencies that are not registered: %2$s.' ),
 			$handle,
-			implode( wp_get_list_item_separator(), $missing_dependency_handles )
+			implode( WP_L10n_Functions::wp_get_list_item_separator(), $missing_dependency_handles )
 		);
 	}
 }

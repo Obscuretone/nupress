@@ -27,4 +27,4 @@ function render_block_core_comment_author_name( $attributes, $content, $block ) 
 function register_block_core_comment_author_name() {
 	return WP_Blocks_Comment_Author_Name_Functions::register_block_core_comment_author_name();
 }
-add_action( 'init', 'register_block_core_comment_author_name' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comment_author_name' );

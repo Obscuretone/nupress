@@ -71,4 +71,4 @@ function wp_register_core_post_type_supports_fields() {
 function wp_register_core_field_collections() {
 	return WP_Build_Scripts_Core_Fields_Index_Functions::wp_register_core_field_collections();
 }
-add_action( 'wp_entity_fields_api_init', 'wp_register_core_field_collections', 0 );
+WP_Plugin_Functions::add_action( 'wp_entity_fields_api_init', 'wp_register_core_field_collections', 0 );

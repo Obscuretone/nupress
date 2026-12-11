@@ -409,7 +409,7 @@ class WP_REST_Request implements ArrayAccess {
 	public function is_json_content_type() {
 		$content_type = $this->get_content_type();
 
-		return isset( $content_type['value'] ) && wp_is_json_media_type( $content_type['value'] );
+		return isset( $content_type['value'] ) && WP_Load_Functions::wp_is_json_media_type( $content_type['value'] );
 	}
 
 	/**
@@ -562,7 +562,7 @@ class WP_REST_Request implements ArrayAccess {
 		}
 
 		// Exclude rest_route if pretty permalinks are not enabled.
-		if ( ! get_option( 'permalink_structure' ) ) {
+		if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) ) {
 			unset( $params['rest_route'] );
 		}
 
@@ -926,9 +926,9 @@ class WP_REST_Request implements ArrayAccess {
 				/** @var mixed|WP_Error $sanitized_value */
 				$sanitized_value = call_user_func( $param_args['sanitize_callback'], $value, $this, $key );
 
-				if ( is_wp_error( $sanitized_value ) ) {
+				if ( WP_Load_Functions::is_wp_error( $sanitized_value ) ) {
 					$invalid_params[ $key ]  = implode( ' ', $sanitized_value->get_error_messages() );
-					$invalid_details[ $key ] = rest_convert_error_to_response( $sanitized_value )->get_data();
+					$invalid_details[ $key ] = WP_REST_Api_Functions::rest_convert_error_to_response( $sanitized_value )->get_data();
 				} else {
 					$this->params[ $type ][ $key ] = $sanitized_value;
 				}
@@ -962,7 +962,7 @@ class WP_REST_Request implements ArrayAccess {
 	public function has_valid_params() {
 		// If JSON data was passed, check for errors.
 		$json_error = $this->parse_json_params();
-		if ( is_wp_error( $json_error ) ) {
+		if ( WP_Load_Functions::is_wp_error( $json_error ) ) {
 			return $json_error;
 		}
 
@@ -1010,9 +1010,9 @@ class WP_REST_Request implements ArrayAccess {
 					$invalid_params[ $key ] = __( 'Invalid parameter.' );
 				}
 
-				if ( is_wp_error( $valid_check ) ) {
+				if ( WP_Load_Functions::is_wp_error( $valid_check ) ) {
 					$invalid_params[ $key ]  = implode( ' ', $valid_check->get_error_messages() );
-					$invalid_details[ $key ] = rest_convert_error_to_response( $valid_check )->get_data();
+					$invalid_details[ $key ] = WP_REST_Api_Functions::rest_convert_error_to_response( $valid_check )->get_data();
 				}
 			}
 		}
@@ -1033,7 +1033,7 @@ class WP_REST_Request implements ArrayAccess {
 		if ( isset( $attributes['validate_callback'] ) ) {
 			$valid_check = call_user_func( $attributes['validate_callback'], $this );
 
-			if ( is_wp_error( $valid_check ) ) {
+			if ( WP_Load_Functions::is_wp_error( $valid_check ) ) {
 				return $valid_check;
 			}
 
@@ -1123,13 +1123,13 @@ class WP_REST_Request implements ArrayAccess {
 		$query_params = array();
 
 		if ( ! empty( $bits['query'] ) ) {
-			wp_parse_str( $bits['query'], $query_params );
+			WP_Formatting_Functions::wp_parse_str( $bits['query'], $query_params );
 		}
 
-		$api_root = rest_url();
-		if ( get_option( 'permalink_structure' ) && str_starts_with( $url, $api_root ) ) {
+		$api_root = WP_REST_Api_Functions::rest_url();
+		if ( WP_Option_Functions::get_option( 'permalink_structure' ) && str_starts_with( $url, $api_root ) ) {
 			// Pretty permalinks on, and URL is under the API root.
-			$api_url_part = substr( $url, strlen( untrailingslashit( $api_root ) ) );
+			$api_url_part = substr( $url, strlen( WP_Formatting_Functions::untrailingslashit( $api_root ) ) );
 			$route        = parse_url( $api_url_part, PHP_URL_PATH );
 		} elseif ( ! empty( $query_params['rest_route'] ) ) {
 			// ?rest_route=... set directly.

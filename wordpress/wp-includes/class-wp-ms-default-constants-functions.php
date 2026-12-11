@@ -9,9 +9,9 @@ class WP_MS_Default_Constants_Functions {
 	/** @see ms_upload_constants() */
 	public static function ms_upload_constants() {
 		// This filter is attached in ms-default-filters.php but that file is not included during SHORTINIT.
-		add_filter( 'default_site_option_ms_files_rewriting', '__return_true' );
+		WP_Plugin_Functions::add_filter( 'default_site_option_ms_files_rewriting', '__return_true' );
 
-		if ( ! get_site_option( 'ms_files_rewriting' ) ) {
+		if ( ! WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) ) {
 			return;
 		}
 
@@ -25,7 +25,7 @@ class WP_MS_Default_Constants_Functions {
 		 * This is handled in wp_upload_dir() by ignoring UPLOADS for this case.
 		 */
 		if ( ! defined( 'UPLOADS' ) ) {
-			$site_id = get_current_blog_id();
+			$site_id = WP_Load_Functions::get_current_blog_id();
 
 			define( 'UPLOADS', UPLOADBLOGSDIR . '/' . $site_id . '/files/' );
 
@@ -38,7 +38,7 @@ class WP_MS_Default_Constants_Functions {
 
 	/** @see ms_cookie_constants() */
 	public static function ms_cookie_constants() {
-		$current_network = get_network();
+		$current_network = WP_MS_Network_Functions::get_network();
 
 		/**
 		 * @since 1.2.0
@@ -58,8 +58,8 @@ class WP_MS_Default_Constants_Functions {
 		 * @since 2.6.0
 		 */
 		if ( ! defined( 'ADMIN_COOKIE_PATH' ) ) {
-			$site_path = parse_url( get_option( 'siteurl' ), PHP_URL_PATH );
-			if ( ! is_subdomain_install() || is_string( $site_path ) && trim( $site_path, '/' ) ) {
+			$site_path = parse_url( WP_Option_Functions::get_option( 'siteurl' ), PHP_URL_PATH );
+			if ( ! WP_MS_Load_Functions::is_subdomain_install() || is_string( $site_path ) && trim( $site_path, '/' ) ) {
 				define( 'ADMIN_COOKIE_PATH', SITECOOKIEPATH );
 			} else {
 				define( 'ADMIN_COOKIE_PATH', SITECOOKIEPATH . 'wp-admin' );
@@ -69,7 +69,7 @@ class WP_MS_Default_Constants_Functions {
 		/**
 		 * @since 2.0.0
 		 */
-		if ( ! defined( 'COOKIE_DOMAIN' ) && is_subdomain_install() ) {
+		if ( ! defined( 'COOKIE_DOMAIN' ) && WP_MS_Load_Functions::is_subdomain_install() ) {
 			if ( ! empty( $current_network->cookie_domain ) ) {
 				define( 'COOKIE_DOMAIN', '.' . $current_network->cookie_domain );
 			} else {
@@ -119,7 +119,7 @@ class WP_MS_Default_Constants_Functions {
 			);
 
 			if ( $subdomain_error_warn ) {
-				wp_trigger_error(
+				WP_Functions_Functions::wp_trigger_error(
 					'ms_subdomain_constants',
 					sprintf(
 						/* translators: 1: VHOST, 2: SUBDOMAIN_INSTALL */
@@ -130,7 +130,7 @@ class WP_MS_Default_Constants_Functions {
 					E_USER_WARNING
 				);
 			} else {
-				_deprecated_argument( 'define()', '3.0.0', $vhost_deprecated );
+				WP_Functions_Functions::_deprecated_argument( 'define()', '3.0.0', $vhost_deprecated );
 			}
 
 			return;

@@ -27,7 +27,7 @@ function render_block_core_social_link( $attributes, $content, $block ) {
 function register_block_core_social_link() {
 	return WP_Blocks_Social_Link_Functions::register_block_core_social_link();
 }
-add_action( 'init', 'register_block_core_social_link' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_social_link' );
 
 /**
  * Returns the SVG for social link.

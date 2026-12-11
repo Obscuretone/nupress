@@ -367,7 +367,7 @@ abstract class WP_Image_Editor {
 			$new_ext   = $file_ext;
 		}
 
-		$output_format = wp_get_image_editor_output_format( $filename, $mime_type );
+		$output_format = WP_Media_Functions::wp_get_image_editor_output_format( $filename, $mime_type );
 
 		if ( isset( $output_format[ $mime_type ] )
 			&& $this->supports_mime_type( $output_format[ $mime_type ] )
@@ -403,7 +403,7 @@ abstract class WP_Image_Editor {
 			$dir = pathinfo( $filename, PATHINFO_DIRNAME );
 			$ext = pathinfo( $filename, PATHINFO_EXTENSION );
 
-			$filename = trailingslashit( $dir ) . wp_basename( $filename, ".$ext" ) . ".{$new_ext}";
+			$filename = WP_Formatting_Functions::trailingslashit( $dir ) . WP_Formatting_Functions::wp_basename( $filename, ".$ext" ) . ".{$new_ext}";
 		}
 
 		if ( $mime_type && ( $mime_type !== $this->mime_type ) ) {
@@ -443,11 +443,11 @@ abstract class WP_Image_Editor {
 		$dir = pathinfo( $this->file, PATHINFO_DIRNAME );
 		$ext = pathinfo( $this->file, PATHINFO_EXTENSION );
 
-		$name    = wp_basename( $this->file, ".$ext" );
+		$name    = WP_Formatting_Functions::wp_basename( $this->file, ".$ext" );
 		$new_ext = strtolower( $extension ? $extension : $ext );
 
 		if ( ! is_null( $dest_path ) ) {
-			if ( ! wp_is_stream( $dest_path ) ) {
+			if ( ! WP_Functions_Functions::wp_is_stream( $dest_path ) ) {
 				$_dest_path = realpath( $dest_path );
 				if ( $_dest_path ) {
 					$dir = $_dest_path;
@@ -457,7 +457,7 @@ abstract class WP_Image_Editor {
 			}
 		}
 
-		return trailingslashit( $dir ) . "{$name}{$suffix}.{$new_ext}";
+		return WP_Formatting_Functions::trailingslashit( $dir ) . "{$name}{$suffix}.{$new_ext}";
 	}
 
 	/**
@@ -528,7 +528,7 @@ abstract class WP_Image_Editor {
 				// Rotate 90 degrees counter-clockwise and flip vertically.
 				$result = $this->rotate( 90 );
 
-				if ( ! is_wp_error( $result ) ) {
+				if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
 					$result = $this->flip( true, false );
 				}
 
@@ -541,7 +541,7 @@ abstract class WP_Image_Editor {
 				// Rotate 90 degrees counter-clockwise and flip horizontally.
 				$result = $this->rotate( 90 );
 
-				if ( ! is_wp_error( $result ) ) {
+				if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
 					$result = $this->flip( false, true );
 				}
 
@@ -567,12 +567,12 @@ abstract class WP_Image_Editor {
 	 * @return bool
 	 */
 	protected function make_image( $filename, $callback, $arguments ) {
-		$stream = wp_is_stream( $filename );
+		$stream = WP_Functions_Functions::wp_is_stream( $filename );
 		if ( $stream ) {
 			ob_start();
 		} else {
 			// The directory containing the original file may no longer exist when using a replication plugin.
-			wp_mkdir_p( dirname( $filename ) );
+			WP_Functions_Functions::wp_mkdir_p( dirname( $filename ) );
 		}
 
 		$result = call_user_func_array( $callback, $arguments );
@@ -614,7 +614,7 @@ abstract class WP_Image_Editor {
 			return false;
 		}
 
-		$mime_types = wp_get_mime_types();
+		$mime_types = WP_Functions_Functions::wp_get_mime_types();
 		$extensions = array_keys( $mime_types );
 
 		foreach ( $extensions as $_extension ) {
@@ -640,6 +640,6 @@ abstract class WP_Image_Editor {
 			return false;
 		}
 
-		return wp_get_default_extension_for_mime_type( $mime_type );
+		return WP_Functions_Functions::wp_get_default_extension_for_mime_type( $mime_type );
 	}
 }

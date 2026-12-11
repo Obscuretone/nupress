@@ -85,7 +85,7 @@ class WP_Icons_Registry {
 	 */
 	public function register( $icon_name, $icon_properties ) {
 		if ( ! isset( $icon_name ) || ! is_string( $icon_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon name must be a string.' ),
 				'7.0.0'
@@ -95,7 +95,7 @@ class WP_Icons_Registry {
 
 		// Require a namespaced name in the form "collection/icon-name".
 		if ( ! str_contains( $icon_name, '/' ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon name must be namespaced in the form "collection/icon-name".' ),
 				'7.1.0'
@@ -107,7 +107,7 @@ class WP_Icons_Registry {
 		list( $collection, $unqualified_name ) = explode( '/', $icon_name, 2 );
 
 		if ( preg_match( '/[A-Z]/', $unqualified_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon names must not contain uppercase characters.' ),
 				'7.1.0'
@@ -116,7 +116,7 @@ class WP_Icons_Registry {
 		}
 
 		if ( ! preg_match( '/^[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?$/', $unqualified_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon names must start and end with a lowercase letter or digit and contain only lowercase letters, digits, hyphens, and underscores.' ),
 				'7.1.0'
@@ -127,7 +127,7 @@ class WP_Icons_Registry {
 		$allowed_keys = array_fill_keys( array( 'label', 'content', 'file_path', 'keywords' ), 1 );
 		foreach ( array_keys( $icon_properties ) as $key ) {
 			if ( ! array_key_exists( $key, $allowed_keys ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: The name of a user-provided key. */
@@ -141,7 +141,7 @@ class WP_Icons_Registry {
 		}
 
 		if ( ! WP_Icon_Collections_Registry::get_instance()->is_registered( $collection ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: Icon collection slug. */
@@ -154,7 +154,7 @@ class WP_Icons_Registry {
 		}
 
 		if ( ! isset( $icon_properties['label'] ) || ! is_string( $icon_properties['label'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon label must be a string.' ),
 				'7.0.0'
@@ -164,7 +164,7 @@ class WP_Icons_Registry {
 
 		if ( array_key_exists( 'keywords', $icon_properties ) ) {
 			if ( ! is_array( $icon_properties['keywords'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Icon keywords must be an array of strings.' ),
 					'7.2.0'
@@ -174,7 +174,7 @@ class WP_Icons_Registry {
 
 			foreach ( $icon_properties['keywords'] as $keyword ) {
 				if ( ! is_string( $keyword ) ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						__( 'Icon keywords must be an array of strings.' ),
 						'7.2.0'
@@ -188,7 +188,7 @@ class WP_Icons_Registry {
 			( ! isset( $icon_properties['content'] ) && ! isset( $icon_properties['file_path'] ) ) ||
 			( isset( $icon_properties['content'] ) && isset( $icon_properties['file_path'] ) )
 		) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icons must provide either `content` or `file_path`.' ),
 				'7.0.0'
@@ -198,7 +198,7 @@ class WP_Icons_Registry {
 
 		if ( isset( $icon_properties['content'] ) ) {
 			if ( ! is_string( $icon_properties['content'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Icon content must be a string.' ),
 					'7.0.0'
@@ -208,7 +208,7 @@ class WP_Icons_Registry {
 
 			$sanitized_icon_content = $this->sanitize_icon_content( $icon_properties['content'] );
 			if ( empty( $sanitized_icon_content ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Icon content does not contain valid SVG markup.' ),
 					'7.0.0'
@@ -222,7 +222,7 @@ class WP_Icons_Registry {
 		$qualified_name = $collection . '/' . $unqualified_name;
 
 		if ( $this->is_registered( $qualified_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon is already registered.' ),
 				'7.1.0'
@@ -254,7 +254,7 @@ class WP_Icons_Registry {
 	 */
 	public function unregister( $icon_name ) {
 		if ( ! $this->is_registered( $icon_name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: Icon name. */
@@ -368,7 +368,7 @@ class WP_Icons_Registry {
 				$stroke_attributes
 			),
 		);
-		return wp_kses( $icon_content, $allowed_tags );
+		return WP_Kses_Functions::wp_kses( $icon_content, $allowed_tags );
 	}
 
 	/**
@@ -392,7 +392,7 @@ class WP_Icons_Registry {
 				! is_file( $icon_path ) ||
 				! is_readable( $icon_path )
 			) {
-				wp_trigger_error(
+				WP_Functions_Functions::wp_trigger_error(
 					__METHOD__,
 					__( 'Icon file is missing or unreadable.' )
 				);
@@ -407,7 +407,7 @@ class WP_Icons_Registry {
 			}
 
 			if ( empty( $content ) ) {
-				wp_trigger_error(
+				WP_Functions_Functions::wp_trigger_error(
 					__METHOD__,
 					__( 'Icon content does not contain valid SVG markup.' )
 				);

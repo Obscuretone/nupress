@@ -56,7 +56,7 @@ class WP_Icon_Collections_Registry {
 	 */
 	public function register( $collection_slug, $collection_properties ) {
 		if ( ! isset( $collection_slug ) || ! is_string( $collection_slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon collection slug must be a string.' ),
 				'7.1.0'
@@ -65,7 +65,7 @@ class WP_Icon_Collections_Registry {
 		}
 
 		if ( ! preg_match( '/^[a-z0-9]([a-z0-9_-]*[a-z0-9])?$/', $collection_slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon collection slug must start and end with a lowercase letter or digit and contain only lowercase letters, digits, hyphens, and underscores.' ),
 				'7.1.0'
@@ -74,7 +74,7 @@ class WP_Icon_Collections_Registry {
 		}
 
 		if ( $this->is_registered( $collection_slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon collection is already registered.' ),
 				'7.1.0'
@@ -83,7 +83,7 @@ class WP_Icon_Collections_Registry {
 		}
 
 		if ( ! is_array( $collection_properties ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon collection properties must be an array.' ),
 				'7.1.0'
@@ -94,7 +94,7 @@ class WP_Icon_Collections_Registry {
 		$allowed_keys = array_fill_keys( array( 'label', 'description', 'public' ), 1 );
 		foreach ( array_keys( $collection_properties ) as $key ) {
 			if ( ! array_key_exists( $key, $allowed_keys ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: The name of a user-provided key. */
@@ -108,7 +108,7 @@ class WP_Icon_Collections_Registry {
 		}
 
 		if ( ! isset( $collection_properties['label'] ) || ! is_string( $collection_properties['label'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon collection label must be a string.' ),
 				'7.1.0'
@@ -117,7 +117,7 @@ class WP_Icon_Collections_Registry {
 		}
 
 		if ( isset( $collection_properties['description'] ) && ! is_string( $collection_properties['description'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon collection description must be a string.' ),
 				'7.1.0'
@@ -126,7 +126,7 @@ class WP_Icon_Collections_Registry {
 		}
 
 		if ( array_key_exists( 'public', $collection_properties ) && ! is_bool( $collection_properties['public'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Icon collection public property must be a boolean.' ),
 				'7.2.0'
@@ -162,7 +162,7 @@ class WP_Icon_Collections_Registry {
 	 */
 	public function unregister( $collection_slug ) {
 		if ( ! $this->is_registered( $collection_slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: Icon collection slug. */

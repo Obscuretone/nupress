@@ -9,8 +9,8 @@ class WP_Blocks_Comment_Template_Functions {
 	/** @see block_core_comment_template_render_comments() */
 	public static function block_core_comment_template_render_comments( $comments, $block ) {
 		global $comment_depth;
-		$thread_comments       = get_option( 'thread_comments' );
-		$thread_comments_depth = get_option( 'thread_comments_depth' );
+		$thread_comments       = WP_Option_Functions::get_option( 'thread_comments' );
+		$thread_comments_depth = WP_Option_Functions::get_option( 'thread_comments_depth' );
 
 		if ( empty( $comment_depth ) ) {
 			$comment_depth = 1;
@@ -32,7 +32,7 @@ class WP_Blocks_Comment_Template_Functions {
 			 * Use an early priority to so that other 'render_block_context' filters
 			 * have access to the values.
 			 */
-			add_filter( 'render_block_context', $filter_block_context, 1 );
+			WP_Plugin_Functions::add_filter( 'render_block_context', $filter_block_context, 1 );
 
 			/*
 			 * We construct a new WP_Block instance from the parsed block so that
@@ -40,7 +40,7 @@ class WP_Blocks_Comment_Template_Functions {
 			 */
 			$block_content = ( new WP_Block( $block->parsed_block ) )->render( array( 'dynamic' => false ) );
 
-			remove_filter( 'render_block_context', $filter_block_context, 1 );
+			WP_Plugin_Functions::remove_filter( 'render_block_context', $filter_block_context, 1 );
 
 			$children = $comment->get_children();
 
@@ -53,21 +53,21 @@ class WP_Blocks_Comment_Template_Functions {
 			 * to `echo` the output but to return a string.
 			 * See https://developer.wordpress.org/reference/functions/comment_class/#parameters.
 			 */
-			$comment_classes = comment_class( '', $comment->comment_ID, $comment->comment_post_ID, false );
+			$comment_classes = WP_Comment_Template_Functions::comment_class( '', $comment->comment_ID, $comment->comment_post_ID, false );
 
 			// If the comment has children, recurse to create the HTML for the nested
 			// comments.
 			if ( ! empty( $children ) && ! empty( $thread_comments ) ) {
 				if ( $comment_depth < $thread_comments_depth ) {
 					++$comment_depth;
-					$inner_content  = block_core_comment_template_render_comments(
+					$inner_content  = WP_Blocks_Comment_Template_Functions::block_core_comment_template_render_comments(
 						$children,
 						$block
 					);
 					$block_content .= sprintf( '<ol>%1$s</ol>', $inner_content );
 					--$comment_depth;
 				} else {
-					$block_content .= block_core_comment_template_render_comments(
+					$block_content .= WP_Blocks_Comment_Template_Functions::block_core_comment_template_render_comments(
 						$children,
 						$block
 					);
@@ -87,12 +87,12 @@ class WP_Blocks_Comment_Template_Functions {
 			return '';
 		}
 
-		if ( post_password_required( $block->context['postId'] ) ) {
+		if ( WP_Post_Template_Functions::post_password_required( $block->context['postId'] ) ) {
 			return;
 		}
 
 		$comment_query = new WP_Comment_Query(
-			build_comment_query_vars_from_block( $block )
+			WP_Blocks_Functions::build_comment_query_vars_from_block( $block )
 		);
 
 		// Get an array of comments for the current post.
@@ -101,7 +101,7 @@ class WP_Blocks_Comment_Template_Functions {
 			return '';
 		}
 
-		$comment_order = get_option( 'comment_order' );
+		$comment_order = WP_Option_Functions::get_option( 'comment_order' );
 
 		if ( 'desc' === $comment_order ) {
 			$comments = array_reverse( $comments );
@@ -112,13 +112,13 @@ class WP_Blocks_Comment_Template_Functions {
 		return sprintf(
 			'<ol %1$s>%2$s</ol>',
 			$wrapper_attributes,
-			block_core_comment_template_render_comments( $comments, $block )
+			WP_Blocks_Comment_Template_Functions::block_core_comment_template_render_comments( $comments, $block )
 		);
 	}
 
 	/** @see register_block_core_comment_template() */
 	public static function register_block_core_comment_template() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/comment-template',
 			array(
 				'render_callback'   => 'render_block_core_comment_template',

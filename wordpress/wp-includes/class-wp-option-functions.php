@@ -10,7 +10,7 @@ class WP_Option_Functions {
 	public static function wp_prime_option_caches( $options ) {
 		global $wpdb;
 
-		$alloptions     = wp_load_alloptions();
+		$alloptions     = WP_Option_Functions::wp_load_alloptions();
 		$cached_options = wp_cache_get_multiple( $options, 'options' );
 		$notoptions     = wp_cache_get( 'notoptions', 'options' );
 		if ( ! is_array( $notoptions ) ) {
@@ -82,17 +82,17 @@ class WP_Option_Functions {
 		global $new_allowed_options;
 
 		if ( isset( $new_allowed_options[ $option_group ] ) ) {
-			wp_prime_option_caches( $new_allowed_options[ $option_group ] );
+			WP_Option_Functions::wp_prime_option_caches( $new_allowed_options[ $option_group ] );
 		}
 	}
 
 	/** @see get_options() */
 	public static function get_options( $options ) {
-		wp_prime_option_caches( $options );
+		WP_Option_Functions::wp_prime_option_caches( $options );
 
 		$result = array();
 		foreach ( $options as $option ) {
-			$result[ $option ] = get_option( $option );
+			$result[ $option ] = WP_Option_Functions::get_option( $option );
 		}
 
 		return $result;
@@ -112,7 +112,7 @@ class WP_Option_Functions {
 		);
 		$results         = array();
 		foreach ( $options as $option => $autoload ) {
-			wp_protect_special_option( $option ); // Ensure only valid options can be passed.
+			WP_Option_Functions::wp_protect_special_option( $option ); // Ensure only valid options can be passed.
 
 			/*
 			 * Sanitize autoload value and categorize accordingly.
@@ -195,7 +195,7 @@ class WP_Option_Functions {
 			wp_cache_delete_multiple( $grouped_options['on'], 'options' );
 			wp_cache_delete( 'alloptions', 'options' );
 		} elseif ( $grouped_options['off'] ) {
-			$alloptions = wp_load_alloptions( true );
+			$alloptions = WP_Option_Functions::wp_load_alloptions( true );
 
 			foreach ( $grouped_options['off'] as $option ) {
 				if ( isset( $alloptions[ $option ] ) ) {
@@ -211,25 +211,25 @@ class WP_Option_Functions {
 
 	/** @see wp_set_options_autoload() */
 	public static function wp_set_options_autoload( array $options, $autoload ) {
-		return wp_set_option_autoload_values(
+		return WP_Option_Functions::wp_set_option_autoload_values(
 			array_fill_keys( $options, $autoload )
 		);
 	}
 
 	/** @see wp_set_option_autoload() */
 	public static function wp_set_option_autoload( $option, $autoload ) {
-		$result = wp_set_option_autoload_values( array( $option => $autoload ) );
+		$result = WP_Option_Functions::wp_set_option_autoload_values( array( $option => $autoload ) );
 		return $result[ $option ] ?? false;
 	}
 
 	/** @see wp_protect_special_option() */
 	public static function wp_protect_special_option( $option ) {
 		if ( 'alloptions' === $option || 'notoptions' === $option ) {
-			wp_die(
+			WP_Functions_Functions::wp_die(
 				sprintf(
 					/* translators: %s: Option name. */
 					__( '%s is a protected WP option and may not be modified' ),
-					esc_html( $option )
+					WP_Formatting_Functions::esc_html( $option )
 				)
 			);
 		}
@@ -237,7 +237,7 @@ class WP_Option_Functions {
 
 	/** @see form_option() */
 	public static function form_option( $option ) {
-		echo esc_attr( get_option( $option ) );
+		echo WP_Formatting_Functions::esc_attr( WP_Option_Functions::get_option( $option ) );
 	}
 
 	/** @see wp_load_alloptions() */
@@ -260,7 +260,7 @@ class WP_Option_Functions {
 			return $alloptions;
 		}
 
-		if ( ! wp_installing() || ! is_multisite() ) {
+		if ( ! WP_Load_Functions::wp_installing() || ! WP_Load_Functions::is_multisite() ) {
 			$alloptions = wp_cache_get( 'alloptions', 'options', $force_cache );
 		} else {
 			$alloptions = false;
@@ -268,7 +268,7 @@ class WP_Option_Functions {
 
 		if ( ! $alloptions ) {
 			$suppress      = $wpdb->suppress_errors();
-			$alloptions_db = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options WHERE autoload IN ( '" . implode( "', '", esc_sql( wp_autoload_values_to_autoload() ) ) . "' )" );
+			$alloptions_db = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options WHERE autoload IN ( '" . implode( "', '", WP_Formatting_Functions::esc_sql( WP_Option_Functions::wp_autoload_values_to_autoload() ) ) . "' )" );
 
 			if ( ! $alloptions_db ) {
 				$alloptions_db = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options" );
@@ -280,7 +280,7 @@ class WP_Option_Functions {
 				$alloptions[ $o->option_name ] = $o->option_value;
 			}
 
-			if ( ! wp_installing() || ! is_multisite() ) {
+			if ( ! WP_Load_Functions::wp_installing() || ! WP_Load_Functions::is_multisite() ) {
 				/**
 				 * Filters all options before caching them.
 				 *
@@ -306,19 +306,19 @@ class WP_Option_Functions {
 
 	/** @see wp_prime_site_option_caches() */
 	public static function wp_prime_site_option_caches( array $options ) {
-		wp_prime_network_option_caches( null, $options );
+		WP_Option_Functions::wp_prime_network_option_caches( null, $options );
 	}
 
 	/** @see wp_prime_network_option_caches() */
 	public static function wp_prime_network_option_caches( $network_id, array $options ) {
 		global $wpdb;
 
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
-		if ( ! is_multisite() ) {
-			wp_prime_option_caches( $options );
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			WP_Option_Functions::wp_prime_option_caches( $options );
 			return;
 		}
 
@@ -330,7 +330,7 @@ class WP_Option_Functions {
 
 		// Fallback to the current network if a network ID is not specified.
 		if ( ! $network_id ) {
-			$network_id = get_current_network_id();
+			$network_id = WP_Load_Functions::get_current_network_id();
 		}
 
 		$cache_keys = array();
@@ -382,7 +382,7 @@ class WP_Option_Functions {
 		foreach ( $results as $result ) {
 			$key                = $result->meta_key;
 			$cache_key          = $cache_keys[ $key ];
-			$data[ $cache_key ] = maybe_unserialize( $result->meta_value );
+			$data[ $cache_key ] = WP_Functions_Functions::maybe_unserialize( $result->meta_value );
 			$options_found[]    = $key;
 		}
 		wp_cache_set_multiple( $data, $cache_group );
@@ -410,12 +410,12 @@ class WP_Option_Functions {
 
 	/** @see wp_load_core_site_options() */
 	public static function wp_load_core_site_options( $network_id = null ) {
-		if ( ! is_multisite() || wp_installing() ) {
+		if ( ! WP_Load_Functions::is_multisite() || WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 		$core_options = array( 'site_name', 'siteurl', 'active_sitewide_plugins', '_site_transient_timeout_theme_roots', '_site_transient_theme_roots', 'site_admins', 'global_terms_enabled', 'ms_files_rewriting', 'WPLANG' );
 
-		wp_prime_network_option_caches( $network_id, $core_options );
+		WP_Option_Functions::wp_prime_network_option_caches( $network_id, $core_options );
 	}
 
 	/** @see delete_option() */
@@ -430,7 +430,7 @@ class WP_Option_Functions {
 			return false;
 		}
 
-		wp_protect_special_option( $option );
+		WP_Option_Functions::wp_protect_special_option( $option );
 
 		// Get the ID, if no ID then return.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT autoload FROM $wpdb->options WHERE option_name = %s", $option ) );
@@ -449,9 +449,9 @@ class WP_Option_Functions {
 
 		$result = $wpdb->delete( $wpdb->options, array( 'option_name' => $option ) );
 
-		if ( ! wp_installing() ) {
-			if ( in_array( $row->autoload, wp_autoload_values_to_autoload(), true ) ) {
-				$alloptions = wp_load_alloptions( true );
+		if ( ! WP_Load_Functions::wp_installing() ) {
+			if ( in_array( $row->autoload, WP_Option_Functions::wp_autoload_values_to_autoload(), true ) ) {
+				$alloptions = WP_Option_Functions::wp_load_alloptions( true );
 
 				if ( is_array( $alloptions ) && isset( $alloptions[ $option ] ) ) {
 					unset( $alloptions[ $option ] );
@@ -569,15 +569,15 @@ class WP_Option_Functions {
 		 */
 		do_action( "delete_transient_{$transient}", $transient );
 
-		if ( wp_using_ext_object_cache() || wp_installing() ) {
+		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$result = wp_cache_delete( $transient, 'transient' );
 		} else {
 			$option_timeout = '_transient_timeout_' . $transient;
 			$option         = '_transient_' . $transient;
-			$result         = delete_option( $option );
+			$result         = WP_Option_Functions::delete_option( $option );
 
 			if ( $result ) {
-				delete_option( $option_timeout );
+				WP_Option_Functions::delete_option( $option_timeout );
 			}
 		}
 
@@ -621,27 +621,27 @@ class WP_Option_Functions {
 			return $pre;
 		}
 
-		if ( wp_using_ext_object_cache() || wp_installing() ) {
+		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$value = wp_cache_get( $transient, 'transient' );
 		} else {
 			$transient_option = '_transient_' . $transient;
-			if ( ! wp_installing() ) {
+			if ( ! WP_Load_Functions::wp_installing() ) {
 				// If option is not in alloptions, it is not autoloaded and thus has a timeout.
-				$alloptions = wp_load_alloptions();
+				$alloptions = WP_Option_Functions::wp_load_alloptions();
 
 				if ( ! isset( $alloptions[ $transient_option ] ) ) {
 					$transient_timeout = '_transient_timeout_' . $transient;
-					wp_prime_option_caches( array( $transient_option, $transient_timeout ) );
-					$timeout = get_option( $transient_timeout );
+					WP_Option_Functions::wp_prime_option_caches( array( $transient_option, $transient_timeout ) );
+					$timeout = WP_Option_Functions::get_option( $transient_timeout );
 					if ( false !== $timeout && $timeout < time() ) {
-						delete_option( $transient_option );
-						delete_option( $transient_timeout );
+						WP_Option_Functions::delete_option( $transient_option );
+						WP_Option_Functions::delete_option( $transient_timeout );
 						$value = false;
 					}
 				}
 			}
 
-			$value ??= get_option( $transient_option );
+			$value ??= WP_Option_Functions::get_option( $transient_option );
 		}
 
 		/**
@@ -691,20 +691,20 @@ class WP_Option_Functions {
 		 */
 		$expiration = apply_filters( "expiration_of_transient_{$transient}", $expiration, $value, $transient );
 
-		if ( wp_using_ext_object_cache() || wp_installing() ) {
+		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$result = wp_cache_set( $transient, $value, 'transient', $expiration );
 		} else {
 			$transient_timeout = '_transient_timeout_' . $transient;
 			$transient_option  = '_transient_' . $transient;
-			wp_prime_option_caches( array( $transient_option, $transient_timeout ) );
+			WP_Option_Functions::wp_prime_option_caches( array( $transient_option, $transient_timeout ) );
 
-			if ( false === get_option( $transient_option ) ) {
+			if ( false === WP_Option_Functions::get_option( $transient_option ) ) {
 				$autoload = true;
 				if ( $expiration ) {
 					$autoload = false;
-					add_option( $transient_timeout, time() + $expiration, '', false );
+					WP_Option_Functions::add_option( $transient_timeout, time() + $expiration, '', false );
 				}
-				$result = add_option( $transient_option, $value, '', $autoload );
+				$result = WP_Option_Functions::add_option( $transient_option, $value, '', $autoload );
 			} else {
 				/*
 				 * If expiration is requested, but the transient has no timeout option,
@@ -713,18 +713,18 @@ class WP_Option_Functions {
 				$update = true;
 
 				if ( $expiration ) {
-					if ( false === get_option( $transient_timeout ) ) {
-						delete_option( $transient_option );
-						add_option( $transient_timeout, time() + $expiration, '', false );
-						$result = add_option( $transient_option, $value, '', false );
+					if ( false === WP_Option_Functions::get_option( $transient_timeout ) ) {
+						WP_Option_Functions::delete_option( $transient_option );
+						WP_Option_Functions::add_option( $transient_timeout, time() + $expiration, '', false );
+						$result = WP_Option_Functions::add_option( $transient_option, $value, '', false );
 						$update = false;
 					} else {
-						update_option( $transient_timeout, time() + $expiration );
+						WP_Option_Functions::update_option( $transient_timeout, time() + $expiration );
 					}
 				}
 
 				if ( $update ) {
-					$result = update_option( $transient_option, $value );
+					$result = WP_Option_Functions::update_option( $transient_option, $value );
 				}
 			}
 		}
@@ -768,7 +768,7 @@ class WP_Option_Functions {
 			 * @param mixed  $value      Transient value.
 			 * @param int    $expiration Time until expiration in seconds.
 			 */
-			do_action_deprecated( 'setted_transient', array( $transient, $value, $expiration ), '6.8.0', 'set_transient' );
+			WP_Plugin_Functions::do_action_deprecated( 'setted_transient', array( $transient, $value, $expiration ), '6.8.0', 'set_transient' );
 		}
 
 		return $result;
@@ -778,7 +778,7 @@ class WP_Option_Functions {
 	public static function delete_expired_transients( $force_db = false ) {
 		global $wpdb;
 
-		if ( ! $force_db && wp_using_ext_object_cache() ) {
+		if ( ! $force_db && WP_Load_Functions::wp_using_ext_object_cache() ) {
 			return;
 		}
 
@@ -795,7 +795,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			// Single site stores site transients in the options table.
 			$wpdb->query(
 				$wpdb->prepare(
@@ -809,7 +809,7 @@ class WP_Option_Functions {
 					time()
 				)
 			);
-		} elseif ( is_main_site() && is_main_network() ) {
+		} elseif ( WP_Functions_Functions::is_main_site() && WP_Functions_Functions::is_main_network() ) {
 			// Multisite stores site transients in the sitemeta table.
 			$wpdb->query(
 				$wpdb->prepare(
@@ -829,20 +829,20 @@ class WP_Option_Functions {
 	/** @see wp_user_settings() */
 	public static function wp_user_settings() {
 
-		if ( ! is_admin() || wp_doing_ajax() ) {
+		if ( ! WP_Load_Functions::is_admin() || WP_Load_Functions::wp_doing_ajax() ) {
 			return;
 		}
 
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 		if ( ! $user_id ) {
 			return;
 		}
 
-		if ( ! is_user_member_of_blog() ) {
+		if ( ! WP_User_Functions::is_user_member_of_blog() ) {
 			return;
 		}
 
-		$settings = (string) get_user_option( 'user-settings', $user_id );
+		$settings = (string) WP_User_Functions::get_user_option( 'user-settings', $user_id );
 
 		if ( isset( $_COOKIE[ 'wp-settings-' . $user_id ] ) ) {
 			$cookie = preg_replace( '/[^A-Za-z0-9=&_]/', '', $_COOKIE[ 'wp-settings-' . $user_id ] );
@@ -852,7 +852,7 @@ class WP_Option_Functions {
 				return;
 			}
 
-			$last_saved = (int) get_user_option( 'user-settings-time', $user_id );
+			$last_saved = (int) WP_User_Functions::get_user_option( 'user-settings-time', $user_id );
 			$current    = 0;
 
 			if ( isset( $_COOKIE[ 'wp-settings-time-' . $user_id ] ) ) {
@@ -861,14 +861,14 @@ class WP_Option_Functions {
 
 			// The cookie is newer than the saved value. Update the user_option and leave the cookie as-is.
 			if ( $current > $last_saved ) {
-				update_user_option( $user_id, 'user-settings', $cookie, false );
-				update_user_option( $user_id, 'user-settings-time', time() - 5, false );
+				WP_User_Functions::update_user_option( $user_id, 'user-settings', $cookie, false );
+				WP_User_Functions::update_user_option( $user_id, 'user-settings-time', time() - 5, false );
 				return;
 			}
 		}
 
 		// The cookie is not set in the current browser or the saved value is newer.
-		$secure = ( 'https' === parse_url( admin_url(), PHP_URL_SCHEME ) );
+		$secure = ( 'https' === parse_url( WP_Link_Template_Functions::admin_url(), PHP_URL_SCHEME ) );
 		setcookie( 'wp-settings-' . $user_id, $settings, time() + YEAR_IN_SECONDS, SITECOOKIEPATH, '', $secure );
 		setcookie( 'wp-settings-time-' . $user_id, time(), time() + YEAR_IN_SECONDS, SITECOOKIEPATH, '', $secure );
 		$_COOKIE[ 'wp-settings-' . $user_id ] = $settings;
@@ -876,7 +876,7 @@ class WP_Option_Functions {
 
 	/** @see get_user_setting() */
 	public static function get_user_setting( $name, $default_value = false ) {
-		$all_user_settings = get_all_user_settings();
+		$all_user_settings = WP_Option_Functions::get_all_user_settings();
 
 		return $all_user_settings[ $name ] ?? $default_value;
 	}
@@ -887,10 +887,10 @@ class WP_Option_Functions {
 			return false;
 		}
 
-		$all_user_settings          = get_all_user_settings();
+		$all_user_settings          = WP_Option_Functions::get_all_user_settings();
 		$all_user_settings[ $name ] = $value;
 
-		return wp_set_all_user_settings( $all_user_settings );
+		return WP_Option_Functions::wp_set_all_user_settings( $all_user_settings );
 	}
 
 	/** @see delete_user_setting() */
@@ -899,7 +899,7 @@ class WP_Option_Functions {
 			return false;
 		}
 
-		$all_user_settings = get_all_user_settings();
+		$all_user_settings = WP_Option_Functions::get_all_user_settings();
 		$names             = (array) $names;
 		$deleted           = false;
 
@@ -911,7 +911,7 @@ class WP_Option_Functions {
 		}
 
 		if ( $deleted ) {
-			return wp_set_all_user_settings( $all_user_settings );
+			return WP_Option_Functions::wp_set_all_user_settings( $all_user_settings );
 		}
 
 		return false;
@@ -921,7 +921,7 @@ class WP_Option_Functions {
 	public static function get_all_user_settings() {
 		global $_updated_user_settings;
 
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 		if ( ! $user_id ) {
 			return array();
 		}
@@ -939,7 +939,7 @@ class WP_Option_Functions {
 				parse_str( $cookie, $user_settings );
 			}
 		} else {
-			$option = get_user_option( 'user-settings', $user_id );
+			$option = WP_User_Functions::get_user_option( 'user-settings', $user_id );
 
 			if ( $option && is_string( $option ) ) {
 				parse_str( $option, $user_settings );
@@ -954,12 +954,12 @@ class WP_Option_Functions {
 	public static function wp_set_all_user_settings( $user_settings ) {
 		global $_updated_user_settings;
 
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 		if ( ! $user_id ) {
 			return false;
 		}
 
-		if ( ! is_user_member_of_blog() ) {
+		if ( ! WP_User_Functions::is_user_member_of_blog() ) {
 			return null;
 		}
 
@@ -976,41 +976,41 @@ class WP_Option_Functions {
 		$settings = rtrim( $settings, '&' );
 		parse_str( $settings, $_updated_user_settings );
 
-		update_user_option( $user_id, 'user-settings', $settings, false );
-		update_user_option( $user_id, 'user-settings-time', time(), false );
+		WP_User_Functions::update_user_option( $user_id, 'user-settings', $settings, false );
+		WP_User_Functions::update_user_option( $user_id, 'user-settings-time', time(), false );
 
 		return true;
 	}
 
 	/** @see delete_all_user_settings() */
 	public static function delete_all_user_settings() {
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 		if ( ! $user_id ) {
 			return;
 		}
 
-		update_user_option( $user_id, 'user-settings', '', false );
+		WP_User_Functions::update_user_option( $user_id, 'user-settings', '', false );
 		setcookie( 'wp-settings-' . $user_id, ' ', time() - YEAR_IN_SECONDS, SITECOOKIEPATH );
 	}
 
 	/** @see get_site_option() */
 	public static function get_site_option( $option, $default_value = false, $deprecated = true ) {
-		return get_network_option( null, $option, $default_value );
+		return WP_Option_Functions::get_network_option( null, $option, $default_value );
 	}
 
 	/** @see add_site_option() */
 	public static function add_site_option( $option, $value ) {
-		return add_network_option( null, $option, $value );
+		return WP_Option_Functions::add_network_option( null, $option, $value );
 	}
 
 	/** @see delete_site_option() */
 	public static function delete_site_option( $option ) {
-		return delete_network_option( null, $option );
+		return WP_Option_Functions::delete_network_option( null, $option );
 	}
 
 	/** @see update_site_option() */
 	public static function update_site_option( $option, $value ) {
-		return update_network_option( null, $option, $value );
+		return WP_Option_Functions::update_network_option( null, $option, $value );
 	}
 
 	/** @see get_network_option() */
@@ -1025,7 +1025,7 @@ class WP_Option_Functions {
 
 		// Fallback to the current network if a network ID is not specified.
 		if ( ! $network_id ) {
-			$network_id = get_current_network_id();
+			$network_id = WP_Load_Functions::get_current_network_id();
 		}
 
 		/**
@@ -1099,10 +1099,10 @@ class WP_Option_Functions {
 			return apply_filters( "default_site_option_{$option}", $default_value, $option, $network_id );
 		}
 
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			/** This filter is documented in wp-includes/option.php */
 			$default_value = apply_filters( 'default_site_option_' . $option, $default_value, $option, $network_id );
-			$value         = get_option( $option, $default_value );
+			$value         = WP_Option_Functions::get_option( $option, $default_value );
 		} else {
 			$cache_key = "$network_id:$option";
 			$value     = wp_cache_get( $cache_key, 'site-options' );
@@ -1113,7 +1113,7 @@ class WP_Option_Functions {
 				// Has to be get_row() instead of get_var() because of funkiness with 0, false, null values.
 				if ( is_object( $row ) ) {
 					$value = $row->meta_value;
-					$value = maybe_unserialize( $value );
+					$value = WP_Functions_Functions::maybe_unserialize( $value );
 					wp_cache_set( $cache_key, $value, 'site-options' );
 				} else {
 					if ( ! is_array( $notoptions ) ) {
@@ -1163,10 +1163,10 @@ class WP_Option_Functions {
 
 		// Fallback to the current network if a network ID is not specified.
 		if ( ! $network_id ) {
-			$network_id = get_current_network_id();
+			$network_id = WP_Load_Functions::get_current_network_id();
 		}
 
-		wp_protect_special_option( $option );
+		WP_Option_Functions::wp_protect_special_option( $option );
 
 		/**
 		 * Filters the value of a specific network option before it is added.
@@ -1186,8 +1186,8 @@ class WP_Option_Functions {
 
 		$notoptions_key = "$network_id:notoptions";
 
-		if ( ! is_multisite() ) {
-			$result = add_option( $option, $value, '', false );
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			$result = WP_Option_Functions::add_option( $option, $value, '', false );
 		} else {
 			$cache_key = "$network_id:$option";
 
@@ -1198,14 +1198,14 @@ class WP_Option_Functions {
 			$notoptions = wp_cache_get( $notoptions_key, 'site-options' );
 
 			if ( ! is_array( $notoptions ) || ! isset( $notoptions[ $option ] ) ) {
-				if ( false !== get_network_option( $network_id, $option, false ) ) {
+				if ( false !== WP_Option_Functions::get_network_option( $network_id, $option, false ) ) {
 					return false;
 				}
 			}
 
-			$value = sanitize_option( $option, $value );
+			$value = WP_Formatting_Functions::sanitize_option( $option, $value );
 
-			$serialized_value = maybe_serialize( $value );
+			$serialized_value = WP_Functions_Functions::maybe_serialize( $value );
 			$result           = $wpdb->insert(
 				$wpdb->sitemeta,
 				array(
@@ -1277,7 +1277,7 @@ class WP_Option_Functions {
 
 		// Fallback to the current network if a network ID is not specified.
 		if ( ! $network_id ) {
-			$network_id = get_current_network_id();
+			$network_id = WP_Load_Functions::get_current_network_id();
 		}
 
 		/**
@@ -1294,8 +1294,8 @@ class WP_Option_Functions {
 		 */
 		do_action( "pre_delete_site_option_{$option}", $option, $network_id );
 
-		if ( ! is_multisite() ) {
-			$result = delete_option( $option );
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			$result = WP_Option_Functions::delete_option( $option );
 		} else {
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT meta_id FROM {$wpdb->sitemeta} WHERE meta_key = %s AND site_id = %d", $option, $network_id ) );
 			if ( is_null( $row ) || ! $row->meta_id ) {
@@ -1369,12 +1369,12 @@ class WP_Option_Functions {
 
 		// Fallback to the current network if a network ID is not specified.
 		if ( ! $network_id ) {
-			$network_id = get_current_network_id();
+			$network_id = WP_Load_Functions::get_current_network_id();
 		}
 
-		wp_protect_special_option( $option );
+		WP_Option_Functions::wp_protect_special_option( $option );
 
-		$old_value = get_network_option( $network_id, $option );
+		$old_value = WP_Option_Functions::get_network_option( $network_id, $option );
 
 		/**
 		 * Filters a specific network option before its value is updated.
@@ -1402,12 +1402,12 @@ class WP_Option_Functions {
 		 *
 		 * See https://core.trac.wordpress.org/ticket/44956
 		 */
-		if ( $value === $old_value || maybe_serialize( $value ) === maybe_serialize( $old_value ) ) {
+		if ( $value === $old_value || WP_Functions_Functions::maybe_serialize( $value ) === WP_Functions_Functions::maybe_serialize( $old_value ) ) {
 			return false;
 		}
 
 		if ( false === $old_value ) {
-			return add_network_option( $network_id, $option, $value );
+			return WP_Option_Functions::add_network_option( $network_id, $option, $value );
 		}
 
 		$notoptions_key = "$network_id:notoptions";
@@ -1418,12 +1418,12 @@ class WP_Option_Functions {
 			wp_cache_set( $notoptions_key, $notoptions, 'site-options' );
 		}
 
-		if ( ! is_multisite() ) {
-			$result = update_option( $option, $value, false );
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			$result = WP_Option_Functions::update_option( $option, $value, false );
 		} else {
-			$value = sanitize_option( $option, $value );
+			$value = WP_Formatting_Functions::sanitize_option( $option, $value );
 
-			$serialized_value = maybe_serialize( $value );
+			$serialized_value = WP_Functions_Functions::maybe_serialize( $value );
 			$result           = $wpdb->update(
 				$wpdb->sitemeta,
 				array( 'meta_value' => $serialized_value ),
@@ -1490,15 +1490,15 @@ class WP_Option_Functions {
 		 */
 		do_action( "delete_site_transient_{$transient}", $transient );
 
-		if ( wp_using_ext_object_cache() || wp_installing() ) {
+		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$result = wp_cache_delete( $transient, 'site-transient' );
 		} else {
 			$option_timeout = '_site_transient_timeout_' . $transient;
 			$option         = '_site_transient_' . $transient;
-			$result         = delete_site_option( $option );
+			$result         = WP_Option_Functions::delete_site_option( $option );
 
 			if ( $result ) {
-				delete_site_option( $option_timeout );
+				WP_Option_Functions::delete_site_option( $option_timeout );
 			}
 		}
 
@@ -1542,7 +1542,7 @@ class WP_Option_Functions {
 			return $pre;
 		}
 
-		if ( wp_using_ext_object_cache() || wp_installing() ) {
+		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$value = wp_cache_get( $transient, 'site-transient' );
 		} else {
 			// Core transients that do not have a timeout. Listed here so querying timeouts can be avoided.
@@ -1550,17 +1550,17 @@ class WP_Option_Functions {
 			$transient_option = '_site_transient_' . $transient;
 			if ( ! in_array( $transient, $no_timeout, true ) ) {
 				$transient_timeout = '_site_transient_timeout_' . $transient;
-				wp_prime_site_option_caches( array( $transient_option, $transient_timeout ) );
+				WP_Option_Functions::wp_prime_site_option_caches( array( $transient_option, $transient_timeout ) );
 
-				$timeout = get_site_option( $transient_timeout );
+				$timeout = WP_Option_Functions::get_site_option( $transient_timeout );
 				if ( false !== $timeout && $timeout < time() ) {
-					delete_site_option( $transient_option );
-					delete_site_option( $transient_timeout );
+					WP_Option_Functions::delete_site_option( $transient_option );
+					WP_Option_Functions::delete_site_option( $transient_timeout );
 					$value = false;
 				}
 			}
 
-			$value ??= get_site_option( $transient_option );
+			$value ??= WP_Option_Functions::get_site_option( $transient_option );
 		}
 
 		/**
@@ -1608,23 +1608,23 @@ class WP_Option_Functions {
 		 */
 		$expiration = apply_filters( "expiration_of_site_transient_{$transient}", $expiration, $value, $transient );
 
-		if ( wp_using_ext_object_cache() || wp_installing() ) {
+		if ( WP_Load_Functions::wp_using_ext_object_cache() || WP_Load_Functions::wp_installing() ) {
 			$result = wp_cache_set( $transient, $value, 'site-transient', $expiration );
 		} else {
 			$transient_timeout = '_site_transient_timeout_' . $transient;
 			$option            = '_site_transient_' . $transient;
-			wp_prime_site_option_caches( array( $option, $transient_timeout ) );
+			WP_Option_Functions::wp_prime_site_option_caches( array( $option, $transient_timeout ) );
 
-			if ( false === get_site_option( $option ) ) {
+			if ( false === WP_Option_Functions::get_site_option( $option ) ) {
 				if ( $expiration ) {
-					add_site_option( $transient_timeout, time() + $expiration );
+					WP_Option_Functions::add_site_option( $transient_timeout, time() + $expiration );
 				}
-				$result = add_site_option( $option, $value );
+				$result = WP_Option_Functions::add_site_option( $option, $value );
 			} else {
 				if ( $expiration ) {
-					update_site_option( $transient_timeout, time() + $expiration );
+					WP_Option_Functions::update_site_option( $transient_timeout, time() + $expiration );
 				}
-				$result = update_site_option( $option, $value );
+				$result = WP_Option_Functions::update_site_option( $option, $value );
 			}
 		}
 
@@ -1665,7 +1665,7 @@ class WP_Option_Functions {
 			 * @param mixed  $value      Site transient value.
 			 * @param int    $expiration Time until expiration in seconds.
 			 */
-			do_action_deprecated( 'setted_site_transient', array( $transient, $value, $expiration ), '6.8.0', 'set_site_transient' );
+			WP_Plugin_Functions::do_action_deprecated( 'setted_site_transient', array( $transient, $value, $expiration ), '6.8.0', 'set_site_transient' );
 		}
 
 		return $result;
@@ -1673,7 +1673,7 @@ class WP_Option_Functions {
 
 	/** @see register_initial_settings() */
 	public static function register_initial_settings() {
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'general',
 			'blogname',
 			array(
@@ -1687,7 +1687,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'general',
 			'blogdescription',
 			array(
@@ -1701,8 +1701,8 @@ class WP_Option_Functions {
 			)
 		);
 
-		if ( ! is_multisite() ) {
-			register_setting(
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			WP_Option_Functions::register_setting(
 				'general',
 				'siteurl',
 				array(
@@ -1719,8 +1719,8 @@ class WP_Option_Functions {
 			);
 		}
 
-		if ( ! is_multisite() ) {
-			register_setting(
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			WP_Option_Functions::register_setting(
 				'general',
 				'admin_email',
 				array(
@@ -1737,7 +1737,7 @@ class WP_Option_Functions {
 			);
 		}
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'general',
 			'timezone_string',
 			array(
@@ -1750,7 +1750,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'general',
 			'date_format',
 			array(
@@ -1761,7 +1761,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'general',
 			'time_format',
 			array(
@@ -1772,7 +1772,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'general',
 			'start_of_week',
 			array(
@@ -1783,7 +1783,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'general',
 			'WPLANG',
 			array(
@@ -1797,7 +1797,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'writing',
 			'use_smilies',
 			array(
@@ -1809,7 +1809,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'writing',
 			'default_category',
 			array(
@@ -1820,7 +1820,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'writing',
 			'default_post_format',
 			array(
@@ -1831,7 +1831,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'reading',
 			'posts_per_page',
 			array(
@@ -1844,7 +1844,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'reading',
 			'show_on_front',
 			array(
@@ -1856,7 +1856,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'reading',
 			'page_on_front',
 			array(
@@ -1868,7 +1868,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'reading',
 			'page_for_posts',
 			array(
@@ -1879,7 +1879,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'reading',
 			'wp_page_for_privacy_policy',
 			array(
@@ -1892,7 +1892,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'discussion',
 			'default_ping_status',
 			array(
@@ -1907,7 +1907,7 @@ class WP_Option_Functions {
 			)
 		);
 
-		register_setting(
+		WP_Option_Functions::register_setting(
 			'discussion',
 			'default_comment_status',
 			array(
@@ -1941,7 +1941,7 @@ class WP_Option_Functions {
 			return $default_value;
 		}
 
-		$registered = get_registered_settings();
+		$registered = WP_Option_Functions::get_registered_settings();
 		if ( empty( $registered[ $option ] ) ) {
 			return $default_value;
 		}
@@ -1989,8 +1989,8 @@ class WP_Option_Functions {
 			'comment_whitelist' => 'comment_previously_approved',
 		);
 
-		if ( isset( $deprecated_keys[ $option ] ) && ! wp_installing() ) {
-			_deprecated_argument(
+		if ( isset( $deprecated_keys[ $option ] ) && ! WP_Load_Functions::wp_installing() ) {
+			WP_Functions_Functions::_deprecated_argument(
 				'get_option',
 				'5.5.0',
 				sprintf(
@@ -2000,7 +2000,7 @@ class WP_Option_Functions {
 					$deprecated_keys[ $option ]
 				)
 			);
-			return get_option( $deprecated_keys[ $option ], $default_value );
+			return WP_Option_Functions::get_option( $deprecated_keys[ $option ], $default_value );
 		}
 
 		/**
@@ -2054,8 +2054,8 @@ class WP_Option_Functions {
 		// Distinguish between `false` as a default, and not passing one.
 		$passed_default = func_num_args() > 1;
 
-		if ( ! wp_installing() ) {
-			$alloptions = wp_load_alloptions();
+		if ( ! WP_Load_Functions::wp_installing() ) {
+			$alloptions = WP_Option_Functions::wp_load_alloptions();
 			/*
 			 * When getting an option value, we check in the following order for performance:
 			 *
@@ -2127,11 +2127,11 @@ class WP_Option_Functions {
 
 		// If home is not set, use siteurl.
 		if ( 'home' === $option && '' === $value ) {
-			return get_option( 'siteurl' );
+			return WP_Option_Functions::get_option( 'siteurl' );
 		}
 
 		if ( in_array( $option, array( 'siteurl', 'home', 'category_base', 'tag_base', 'wp_random_base' ), true ) ) {
-			$value = untrailingslashit( $value );
+			$value = WP_Formatting_Functions::untrailingslashit( $value );
 		}
 
 		/**
@@ -2147,7 +2147,7 @@ class WP_Option_Functions {
 		 *                       unserialized prior to being returned.
 		 * @param string $option Option name.
 		 */
-		return apply_filters( "option_{$option}", maybe_unserialize( $value ), $option );
+		return apply_filters( "option_{$option}", WP_Functions_Functions::maybe_unserialize( $value ), $option );
 	}
 
 	/** @see update_option() */
@@ -2171,8 +2171,8 @@ class WP_Option_Functions {
 			'comment_whitelist' => 'comment_previously_approved',
 		);
 
-		if ( isset( $deprecated_keys[ $option ] ) && ! wp_installing() ) {
-			_deprecated_argument(
+		if ( isset( $deprecated_keys[ $option ] ) && ! WP_Load_Functions::wp_installing() ) {
+			WP_Functions_Functions::_deprecated_argument(
 				'update_option',
 				'5.5.0',
 				sprintf(
@@ -2182,17 +2182,17 @@ class WP_Option_Functions {
 					$deprecated_keys[ $option ]
 				)
 			);
-			return update_option( $deprecated_keys[ $option ], $value, $autoload );
+			return WP_Option_Functions::update_option( $deprecated_keys[ $option ], $value, $autoload );
 		}
 
-		wp_protect_special_option( $option );
+		WP_Option_Functions::wp_protect_special_option( $option );
 
 		if ( is_object( $value ) ) {
 			$value = clone $value;
 		}
 
-		$value     = sanitize_option( $option, $value );
-		$old_value = get_option( $option );
+		$value     = WP_Formatting_Functions::sanitize_option( $option, $value );
+		$old_value = WP_Option_Functions::get_option( $option );
 
 		/**
 		 * Filters a specific option before its value is (maybe) serialized and updated.
@@ -2228,16 +2228,16 @@ class WP_Option_Functions {
 		 *
 		 * See https://core.trac.wordpress.org/ticket/38903
 		 */
-		if ( $value === $old_value || maybe_serialize( $value ) === maybe_serialize( $old_value ) ) {
+		if ( $value === $old_value || WP_Functions_Functions::maybe_serialize( $value ) === WP_Functions_Functions::maybe_serialize( $old_value ) ) {
 			return false;
 		}
 
 		/** This filter is documented in wp-includes/option.php */
 		if ( apply_filters( "default_option_{$option}", false, $option, false ) === $old_value ) {
-			return add_option( $option, $value, '', $autoload );
+			return WP_Option_Functions::add_option( $option, $value, '', $autoload );
 		}
 
-		$serialized_value = maybe_serialize( $value );
+		$serialized_value = WP_Functions_Functions::maybe_serialize( $value );
 
 		/**
 		 * Fires immediately before an option value is updated.
@@ -2255,13 +2255,13 @@ class WP_Option_Functions {
 		);
 
 		if ( null !== $autoload ) {
-			$update_args['autoload'] = wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
+			$update_args['autoload'] = WP_Option_Functions::wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
 		} else {
 			// Retrieve the current autoload value to reevaluate it in case it was set automatically.
 			$raw_autoload = $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM $wpdb->options WHERE option_name = %s LIMIT 1", $option ) );
 			$allow_values = array( 'auto-on', 'auto-off', 'auto' );
 			if ( in_array( $raw_autoload, $allow_values, true ) ) {
-				$autoload = wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
+				$autoload = WP_Option_Functions::wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
 				if ( $autoload !== $raw_autoload ) {
 					$update_args['autoload'] = $autoload;
 				}
@@ -2280,10 +2280,10 @@ class WP_Option_Functions {
 			wp_cache_set( 'notoptions', $notoptions, 'options' );
 		}
 
-		if ( ! wp_installing() ) {
+		if ( ! WP_Load_Functions::wp_installing() ) {
 			if ( ! isset( $update_args['autoload'] ) ) {
 				// Update the cached value based on where it is currently cached.
-				$alloptions = wp_load_alloptions( true );
+				$alloptions = WP_Option_Functions::wp_load_alloptions( true );
 
 				if ( isset( $alloptions[ $option ] ) ) {
 					$alloptions[ $option ] = $serialized_value;
@@ -2291,17 +2291,17 @@ class WP_Option_Functions {
 				} else {
 					wp_cache_set( $option, $serialized_value, 'options' );
 				}
-			} elseif ( in_array( $update_args['autoload'], wp_autoload_values_to_autoload(), true ) ) {
+			} elseif ( in_array( $update_args['autoload'], WP_Option_Functions::wp_autoload_values_to_autoload(), true ) ) {
 				// Delete the individual cache, then set in alloptions cache.
 				wp_cache_delete( $option, 'options' );
 
-				$alloptions = wp_load_alloptions( true );
+				$alloptions = WP_Option_Functions::wp_load_alloptions( true );
 
 				$alloptions[ $option ] = $serialized_value;
 				wp_cache_set( 'alloptions', $alloptions, 'options' );
 			} else {
 				// Delete the alloptions cache, then set the individual cache.
-				$alloptions = wp_load_alloptions( true );
+				$alloptions = WP_Option_Functions::wp_load_alloptions( true );
 
 				if ( isset( $alloptions[ $option ] ) ) {
 					unset( $alloptions[ $option ] );
@@ -2345,7 +2345,7 @@ class WP_Option_Functions {
 		global $wpdb;
 
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( 'add_option', '2.3.0' );
+			WP_Functions_Functions::_deprecated_argument( 'add_option', '2.3.0' );
 		}
 
 		if ( is_scalar( $option ) ) {
@@ -2365,8 +2365,8 @@ class WP_Option_Functions {
 			'comment_whitelist' => 'comment_previously_approved',
 		);
 
-		if ( isset( $deprecated_keys[ $option ] ) && ! wp_installing() ) {
-			_deprecated_argument(
+		if ( isset( $deprecated_keys[ $option ] ) && ! WP_Load_Functions::wp_installing() ) {
+			WP_Functions_Functions::_deprecated_argument(
 				'add_option',
 				'5.5.0',
 				sprintf(
@@ -2376,16 +2376,16 @@ class WP_Option_Functions {
 					$deprecated_keys[ $option ]
 				)
 			);
-			return add_option( $deprecated_keys[ $option ], $value, $deprecated, $autoload );
+			return WP_Option_Functions::add_option( $deprecated_keys[ $option ], $value, $deprecated, $autoload );
 		}
 
-		wp_protect_special_option( $option );
+		WP_Option_Functions::wp_protect_special_option( $option );
 
 		if ( is_object( $value ) ) {
 			$value = clone $value;
 		}
 
-		$value = sanitize_option( $option, $value );
+		$value = WP_Formatting_Functions::sanitize_option( $option, $value );
 
 		/*
 		 * Make sure the option doesn't already exist.
@@ -2395,14 +2395,14 @@ class WP_Option_Functions {
 
 		if ( ! is_array( $notoptions ) || ! isset( $notoptions[ $option ] ) ) {
 			/** This filter is documented in wp-includes/option.php */
-			if ( apply_filters( "default_option_{$option}", false, $option, false ) !== get_option( $option ) ) {
+			if ( apply_filters( "default_option_{$option}", false, $option, false ) !== WP_Option_Functions::get_option( $option ) ) {
 				return false;
 			}
 		}
 
-		$serialized_value = maybe_serialize( $value );
+		$serialized_value = WP_Functions_Functions::maybe_serialize( $value );
 
-		$autoload = wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
+		$autoload = WP_Option_Functions::wp_determine_option_autoload_value( $option, $value, $serialized_value, $autoload );
 
 		/**
 		 * Fires before an option is added.
@@ -2419,9 +2419,9 @@ class WP_Option_Functions {
 			return false;
 		}
 
-		if ( ! wp_installing() ) {
-			if ( in_array( $autoload, wp_autoload_values_to_autoload(), true ) ) {
-				$alloptions            = wp_load_alloptions( true );
+		if ( ! WP_Load_Functions::wp_installing() ) {
+			if ( in_array( $autoload, WP_Option_Functions::wp_autoload_values_to_autoload(), true ) ) {
+				$alloptions            = WP_Option_Functions::wp_load_alloptions( true );
 				$alloptions[ $option ] = $serialized_value;
 				wp_cache_set( 'alloptions', $alloptions, 'options' );
 			} else {
@@ -2467,13 +2467,13 @@ class WP_Option_Functions {
 	public static function _wp_register_initial_settings_for_abilities(): void {
 		global $new_allowed_options;
 
-		if ( did_action( 'rest_api_init' ) && ! doing_action( 'rest_api_init' ) ) {
+		if ( WP_Plugin_Functions::did_action( 'rest_api_init' ) && ! WP_Plugin_Functions::doing_action( 'rest_api_init' ) ) {
 			return;
 		}
 
 		$allowed_options = $new_allowed_options;
 
-		register_initial_settings();
+		WP_Option_Functions::register_initial_settings();
 
 		/*
 		 * Registering a setting also allows it on the options screen of its group. Restore
@@ -2522,11 +2522,11 @@ class WP_Option_Functions {
 		 */
 		$args = apply_filters( 'register_setting_args', $args, $defaults, $option_group, $option_name );
 
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		// Require an item schema when registering settings with an array type.
 		if ( false !== $args['show_in_rest'] && 'array' === $args['type'] && ( ! is_array( $args['show_in_rest'] ) || ! isset( $args['show_in_rest']['schema']['items'] ) ) ) {
-			_doing_it_wrong( 'register_setting', __( 'When registering an "array" setting to show in the REST API, you must specify the schema for each array item in "show_in_rest.schema.items".' ), '5.4.0' );
+			WP_Functions_Functions::_doing_it_wrong( 'register_setting', __( 'When registering an "array" setting to show in the REST API, you must specify the schema for each array item in "show_in_rest.schema.items".' ), '5.4.0' );
 		}
 
 		if ( ! is_array( $wp_registered_settings ) ) {
@@ -2534,7 +2534,7 @@ class WP_Option_Functions {
 		}
 
 		if ( 'misc' === $option_group ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'register_setting',
 				'3.0.0',
 				sprintf(
@@ -2547,7 +2547,7 @@ class WP_Option_Functions {
 		}
 
 		if ( 'privacy' === $option_group ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'register_setting',
 				'3.5.0',
 				sprintf(
@@ -2562,10 +2562,10 @@ class WP_Option_Functions {
 		$new_allowed_options[ $option_group ][] = $option_name;
 
 		if ( ! empty( $args['sanitize_callback'] ) ) {
-			add_filter( "sanitize_option_{$option_name}", $args['sanitize_callback'] );
+			WP_Plugin_Functions::add_filter( "sanitize_option_{$option_name}", $args['sanitize_callback'] );
 		}
 		if ( array_key_exists( 'default', $args ) ) {
-			add_filter( "default_option_{$option_name}", 'filter_default_option', 10, 3 );
+			WP_Plugin_Functions::add_filter( "default_option_{$option_name}", 'filter_default_option', 10, 3 );
 		}
 
 		/**
@@ -2593,7 +2593,7 @@ class WP_Option_Functions {
 		$GLOBALS['new_whitelist_options'] = &$new_allowed_options;
 
 		if ( 'misc' === $option_group ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'unregister_setting',
 				'3.0.0',
 				sprintf(
@@ -2606,7 +2606,7 @@ class WP_Option_Functions {
 		}
 
 		if ( 'privacy' === $option_group ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'unregister_setting',
 				'3.5.0',
 				sprintf(
@@ -2628,7 +2628,7 @@ class WP_Option_Functions {
 		}
 
 		if ( '' !== $deprecated ) {
-			_deprecated_argument(
+			WP_Functions_Functions::_deprecated_argument(
 				'unregister_setting',
 				'4.7.0',
 				sprintf(
@@ -2638,18 +2638,18 @@ class WP_Option_Functions {
 					'<code>register_setting()</code>'
 				)
 			);
-			remove_filter( "sanitize_option_{$option_name}", $deprecated );
+			WP_Plugin_Functions::remove_filter( "sanitize_option_{$option_name}", $deprecated );
 		}
 
 		if ( isset( $wp_registered_settings[ $option_name ] ) ) {
 			// Remove the sanitize callback if one was set during registration.
 			if ( ! empty( $wp_registered_settings[ $option_name ]['sanitize_callback'] ) ) {
-				remove_filter( "sanitize_option_{$option_name}", $wp_registered_settings[ $option_name ]['sanitize_callback'] );
+				WP_Plugin_Functions::remove_filter( "sanitize_option_{$option_name}", $wp_registered_settings[ $option_name ]['sanitize_callback'] );
 			}
 
 			// Remove the default filter if a default was provided during registration.
 			if ( array_key_exists( 'default', $wp_registered_settings[ $option_name ] ) ) {
-				remove_filter( "default_option_{$option_name}", 'filter_default_option', 10 );
+				WP_Plugin_Functions::remove_filter( "default_option_{$option_name}", 'filter_default_option', 10 );
 			}
 
 			/**

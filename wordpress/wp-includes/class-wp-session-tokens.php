@@ -136,7 +136,7 @@ abstract class WP_Session_Tokens {
 
 		// User-agent.
 		if ( ! empty( $_SERVER['HTTP_USER_AGENT'] ) ) {
-			$session['ua'] = wp_unslash( $_SERVER['HTTP_USER_AGENT'] );
+			$session['ua'] = WP_Formatting_Functions::wp_unslash( $_SERVER['HTTP_USER_AGENT'] );
 		}
 
 		// Timestamp.

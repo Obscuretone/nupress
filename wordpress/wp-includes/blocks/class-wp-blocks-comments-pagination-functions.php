@@ -12,7 +12,7 @@ class WP_Blocks_Comments_Pagination_Functions {
 			return '';
 		}
 
-		if ( post_password_required() ) {
+		if ( WP_Post_Template_Functions::post_password_required() ) {
 			return;
 		}
 
@@ -33,7 +33,7 @@ class WP_Blocks_Comments_Pagination_Functions {
 
 	/** @see register_block_core_comments_pagination() */
 	public static function register_block_core_comments_pagination() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/comments-pagination',
 			array(
 				'render_callback' => 'render_block_core_comments_pagination',

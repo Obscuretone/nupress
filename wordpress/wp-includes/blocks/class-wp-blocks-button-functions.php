@@ -73,7 +73,7 @@ class WP_Blocks_Button_Functions {
 				}
 			}
 
-			$styles = wp_style_engine_get_styles( array( 'background' => $background_styles ) );
+			$styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'background' => $background_styles ) );
 
 			if ( ! empty( $styles['css'] ) ) {
 				$processor = new WP_HTML_Tag_Processor( $content );
@@ -108,7 +108,7 @@ class WP_Blocks_Button_Functions {
 
 			if ( $is_preset ) {
 				$slug              = substr( $width, strlen( 'var:preset|dimension|' ) );
-				$dimension_presets = wp_get_global_settings(
+				$dimension_presets = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings(
 					array( 'dimensions', 'dimensionSizes' ),
 					array( 'block_name' => 'core/button' )
 				);
@@ -157,7 +157,7 @@ class WP_Blocks_Button_Functions {
 					$processor->set_attribute( 'style', $width_style . ( $existing_style ? ' ' . $existing_style : '' ) );
 				} else {
 					$css_value   = $is_preset
-						? 'var(--wp--preset--dimension--' . _wp_to_kebab_case( $slug ) . ')'
+						? 'var(--wp--preset--dimension--' . WP_Functions_Functions::_wp_to_kebab_case( $slug ) . ')'
 						: $width;
 					$width_style = "width: $css_value;";
 					$processor->set_attribute( 'style', $width_style . ( $existing_style ? ' ' . $existing_style : '' ) );
@@ -172,7 +172,7 @@ class WP_Blocks_Button_Functions {
 
 	/** @see register_block_core_button() */
 	public static function register_block_core_button() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/button',
 			array(
 				'render_callback' => 'render_block_core_button',

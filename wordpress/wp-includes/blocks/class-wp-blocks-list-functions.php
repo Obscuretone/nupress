@@ -27,7 +27,7 @@ class WP_Blocks_List_Functions {
 
 	/** @see register_block_core_list() */
 	public static function register_block_core_list() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/list',
 			array(
 				'render_callback' => 'block_core_list_render',

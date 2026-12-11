@@ -24,8 +24,8 @@ class WP_Build_Routes_Functions {
 					$extension = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '.js' : '.min.js';
 					// Deregister first to override any previously registered version
 					// (e.g., Core's default modules when running as a plugin).
-					wp_deregister_script_module( $content_handle );
-					wp_register_script_module(
+					WP_Script_Modules_Functions::wp_deregister_script_module( $content_handle );
+					WP_Script_Modules_Functions::wp_register_script_module(
 						$content_handle,
 						$build_constants['build_url'] . 'routes/' . $route['name'] . '/content' . $extension,
 						$content_asset['module_dependencies'] ?? array(),
@@ -43,8 +43,8 @@ class WP_Build_Routes_Functions {
 					$extension = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '.js' : '.min.js';
 					// Deregister first to override any previously registered version
 					// (e.g., Core's default modules when running as a plugin).
-					wp_deregister_script_module( $route_handle );
-					wp_register_script_module(
+					WP_Script_Modules_Functions::wp_deregister_script_module( $route_handle );
+					WP_Script_Modules_Functions::wp_register_script_module(
 						$route_handle,
 						$build_constants['build_url'] . 'routes/' . $route['name'] . '/route' . $extension,
 						$route_asset['module_dependencies'] ?? array(),
@@ -63,24 +63,24 @@ class WP_Build_Routes_Functions {
 	/** @see wp_register_options_connectors_page_routes() */
 	public static function wp_register_options_connectors_page_routes() {
 		global $wp_options_connectors_routes_data;
-		wp_register_page_routes( $wp_options_connectors_routes_data, 'wp_register_options_connectors_route' );
+		WP_Build_Routes_Functions::wp_register_page_routes( $wp_options_connectors_routes_data, 'wp_register_options_connectors_route' );
 	}
 
 	/** @see wp_register_options_connectors_wp_admin_page_routes() */
 	public static function wp_register_options_connectors_wp_admin_page_routes() {
 		global $wp_options_connectors_routes_data;
-		wp_register_page_routes( $wp_options_connectors_routes_data, 'wp_register_options_connectors_wp_admin_route' );
+		WP_Build_Routes_Functions::wp_register_page_routes( $wp_options_connectors_routes_data, 'wp_register_options_connectors_wp_admin_route' );
 	}
 
 	/** @see wp_register_font_library_page_routes() */
 	public static function wp_register_font_library_page_routes() {
 		global $wp_font_library_routes_data;
-		wp_register_page_routes( $wp_font_library_routes_data, 'wp_register_font_library_route' );
+		WP_Build_Routes_Functions::wp_register_page_routes( $wp_font_library_routes_data, 'wp_register_font_library_route' );
 	}
 
 	/** @see wp_register_font_library_wp_admin_page_routes() */
 	public static function wp_register_font_library_wp_admin_page_routes() {
 		global $wp_font_library_routes_data;
-		wp_register_page_routes( $wp_font_library_routes_data, 'wp_register_font_library_wp_admin_route' );
+		WP_Build_Routes_Functions::wp_register_page_routes( $wp_font_library_routes_data, 'wp_register_font_library_wp_admin_route' );
 	}
 }

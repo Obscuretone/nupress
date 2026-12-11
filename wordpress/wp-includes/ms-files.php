@@ -14,34 +14,34 @@ define( 'SHORTINIT', true );
 /** Load WordPress Bootstrap */
 require_once dirname( __DIR__ ) . '/wp-load.php';
 
-if ( ! is_multisite() ) {
+if ( ! WP_Load_Functions::is_multisite() ) {
 	die( 'Multisite support not enabled' );
 }
 
-ms_file_constants();
+WP_MS_Default_Constants_Functions::ms_file_constants();
 
 if ( '1' === $current_blog->archived || '1' === $current_blog->spam || '1' === $current_blog->deleted ) {
-	status_header( 404 );
+	WP_Functions_Functions::status_header( 404 );
 	die( '404 &#8212; File not found.' );
 }
 
 if ( ! defined( 'BLOGUPLOADDIR' ) ) {
-	status_header( 500 );
+	WP_Functions_Functions::status_header( 500 );
 	die( '500 &#8212; Directory not configured.' );
 }
 
 if ( ! isset( $_GET['file'] ) || ! is_string( $_GET['file'] ) ) {
-	status_header( 404 );
+	WP_Functions_Functions::status_header( 404 );
 	die( '404 &#8212; File not found.' );
 }
 
 $file = rtrim( BLOGUPLOADDIR, '/' ) . '/' . str_replace( '..', '', $_GET['file'] );
 if ( ! is_file( $file ) ) {
-	status_header( 404 );
+	WP_Functions_Functions::status_header( 404 );
 	die( '404 &#8212; File not found.' );
 }
 
-$mime = wp_check_filetype( $file );
+$mime = WP_Functions_Functions::wp_check_filetype( $file );
 if ( false === $mime['type'] && function_exists( 'mime_content_type' ) ) {
 	$mime['type'] = mime_content_type( $file );
 }
@@ -96,7 +96,7 @@ if ( ( $client_last_modified && $client_etag )
 	? ( ( $client_modified_timestamp >= $wp_modified_timestamp ) && ( $client_etag === $wp_etag ) )
 	: ( ( $client_modified_timestamp >= $wp_modified_timestamp ) || ( $client_etag === $wp_etag ) )
 ) {
-	status_header( 304 );
+	WP_Functions_Functions::status_header( 304 );
 	exit;
 }
 

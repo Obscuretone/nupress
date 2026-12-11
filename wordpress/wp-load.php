@@ -64,15 +64,15 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 	require_once ABSPATH . WPINC . '/load.php';
 
 	// Check for the required PHP version and for the MySQL extension or a database drop-in.
-	wp_check_php_mysql_versions();
+	WP_Load_Functions::wp_check_php_mysql_versions();
 
 	// Standardize $_SERVER variables across setups.
-	wp_fix_server_vars();
+	WP_Load_Functions::wp_fix_server_vars();
 
 	define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
 	require_once ABSPATH . WPINC . '/functions.php';
 
-	$path = wp_guess_url() . '/wp-admin/setup-config.php';
+	$path = WP_Functions_Functions::wp_guess_url() . '/wp-admin/setup-config.php';
 
 	// Redirect to setup-config.php.
 	if ( ! str_contains( $_SERVER['REQUEST_URI'], 'setup-config' ) ) {
@@ -80,7 +80,7 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 		exit;
 	}
 
-	wp_load_translations_early();
+	WP_Load_Functions::wp_load_translations_early();
 
 	// Die with an error message.
 	$die = '<p>' . sprintf(
@@ -101,5 +101,5 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 	) . '</p>';
 	$die .= '<p><a href="' . $path . '" class="button button-large">' . __( 'Create a Configuration File' ) . '</a></p>';
 
-	wp_die( $die, __( 'WordPress &rsaquo; Error' ) );
+	WP_Functions_Functions::wp_die( $die, __( 'WordPress &rsaquo; Error' ) );
 }

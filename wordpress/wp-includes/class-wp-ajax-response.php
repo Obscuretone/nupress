@@ -77,7 +77,7 @@ class WP_Ajax_Response {
 			'supplemental' => array(),
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		$position = preg_replace( '/[^a-z0-9:_-]/i', '', $parsed_args['position'] );
 		$id       = $parsed_args['id'];
@@ -86,13 +86,13 @@ class WP_Ajax_Response {
 		$old_id   = $parsed_args['old_id'];
 		$data     = $parsed_args['data'];
 
-		if ( is_wp_error( $id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $id ) ) {
 			$data = $id;
 			$id   = 0;
 		}
 
 		$response = '';
-		if ( is_wp_error( $data ) ) {
+		if ( WP_Load_Functions::is_wp_error( $data ) ) {
 			foreach ( (array) $data->get_error_codes() as $code ) {
 				$response  .= "<wp_error code='$code'><![CDATA[" . $data->get_error_message( $code ) . ']]></wp_error>';
 				$error_data = $data->get_error_data( $code );
@@ -154,14 +154,14 @@ class WP_Ajax_Response {
 	 * @return never
 	 */
 	public function send() {
-		header( 'Content-Type: text/xml; charset=' . get_option( 'blog_charset' ) );
-		echo "<?xml version='1.0' encoding='" . get_option( 'blog_charset' ) . "' standalone='yes'?><wp_ajax>";
+		header( 'Content-Type: text/xml; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
+		echo "<?xml version='1.0' encoding='" . WP_Option_Functions::get_option( 'blog_charset' ) . "' standalone='yes'?><wp_ajax>";
 		foreach ( (array) $this->responses as $response ) {
 			echo $response;
 		}
 		echo '</wp_ajax>';
-		if ( wp_doing_ajax() ) {
-			wp_die();
+		if ( WP_Load_Functions::wp_doing_ajax() ) {
+			WP_Functions_Functions::wp_die();
 		} else {
 			die();
 		}

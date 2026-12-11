@@ -21,7 +21,7 @@ class WP_Blocks_Query_No_Results_Functions {
 			global $wp_query;
 			$query = $wp_query;
 		} else {
-			$query_args = build_query_vars_from_query_block( $block, $page );
+			$query_args = WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page );
 			$query      = new WP_Query( $query_args );
 		}
 
@@ -40,7 +40,7 @@ class WP_Blocks_Query_No_Results_Functions {
 
 	/** @see register_block_core_query_no_results() */
 	public static function register_block_core_query_no_results() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/query-no-results',
 			array(
 				'render_callback' => 'render_block_core_query_no_results',

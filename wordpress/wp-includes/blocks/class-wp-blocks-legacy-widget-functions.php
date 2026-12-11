@@ -11,8 +11,8 @@ class WP_Blocks_Legacy_Widget_Functions {
 		global $wp_widget_factory;
 
 		if ( isset( $attributes['id'] ) ) {
-			$sidebar_id = wp_find_widgets_sidebar( $attributes['id'] );
-			return wp_render_widget( $attributes['id'], $sidebar_id );
+			$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $attributes['id'] );
+			return WP_Widgets_Functions::wp_render_widget( $attributes['id'], $sidebar_id );
 		}
 
 		if ( ! isset( $attributes['idBase'] ) ) {
@@ -43,13 +43,13 @@ class WP_Blocks_Legacy_Widget_Functions {
 		);
 
 		ob_start();
-		the_widget( $widget_key, $instance, $args );
+		WP_Widgets_Functions::the_widget( $widget_key, $instance, $args );
 		return ob_get_clean();
 	}
 
 	/** @see register_block_core_legacy_widget() */
 	public static function register_block_core_legacy_widget() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/legacy-widget',
 			array(
 				'render_callback' => 'render_block_core_legacy_widget',
@@ -63,7 +63,7 @@ class WP_Blocks_Legacy_Widget_Functions {
 			return;
 		}
 
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return;
 		}
 
@@ -71,12 +71,12 @@ class WP_Blocks_Legacy_Widget_Functions {
 
 		?>
 	<!doctype html>
-	<html <?php language_attributes(); ?>>
+	<html <?php WP_General_Template_Functions::language_attributes(); ?>>
 	<head>
-		<meta charset="<?php bloginfo( 'charset' ); ?>" />
+		<meta charset="<?php WP_General_Template_Functions::bloginfo( 'charset' ); ?>" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="profile" href="https://gmpg.org/xfn/11" />
-		<?php wp_head(); ?>
+		<?php WP_General_Template_Functions::wp_head(); ?>
 		<style>
 			/* Reset theme styles */
 			html, body, #page, #content {
@@ -112,7 +112,7 @@ class WP_Blocks_Legacy_Widget_Functions {
 			}
 		</style>
 	</head>
-	<body <?php body_class(); ?>>
+	<body <?php WP_Post_Template_Functions::body_class(); ?>>
 		<div id="page" class="site">
 			<div id="content" class="site-content">
 				<?php
@@ -122,7 +122,7 @@ class WP_Blocks_Legacy_Widget_Functions {
 					?>
 			</div><!-- #content -->
 		</div><!-- #page -->
-		<?php wp_footer(); ?>
+		<?php WP_General_Template_Functions::wp_footer(); ?>
 	</body>
 	</html>
 	<?php

@@ -50,4 +50,4 @@ function block_core_post_navigation_link_get_support_styles( $attributes ) {
 function register_block_core_post_navigation_link() {
 	return WP_Blocks_Post_Navigation_Link_Functions::register_block_core_post_navigation_link();
 }
-add_action( 'init', 'register_block_core_post_navigation_link' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_navigation_link' );

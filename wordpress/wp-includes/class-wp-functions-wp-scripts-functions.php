@@ -19,8 +19,8 @@ class WP_Functions_Wp_Scripts_Functions {
 
 	/** @see _wp_scripts_maybe_doing_it_wrong() */
 	public static function _wp_scripts_maybe_doing_it_wrong( $function_name, $handle = '' ) {
-		if ( did_action( 'init' ) || did_action( 'wp_enqueue_scripts' )
-			|| did_action( 'admin_enqueue_scripts' ) || did_action( 'login_enqueue_scripts' )
+		if ( WP_Plugin_Functions::did_action( 'init' ) || WP_Plugin_Functions::did_action( 'wp_enqueue_scripts' )
+			|| WP_Plugin_Functions::did_action( 'admin_enqueue_scripts' ) || WP_Plugin_Functions::did_action( 'login_enqueue_scripts' )
 		) {
 			return;
 		}
@@ -41,7 +41,7 @@ class WP_Functions_Wp_Scripts_Functions {
 			);
 		}
 
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			$function_name,
 			$message,
 			'3.3.0'
@@ -50,14 +50,14 @@ class WP_Functions_Wp_Scripts_Functions {
 
 	/** @see wp_localize_script() */
 	public static function wp_localize_script( $handle, $object_name, $l10n ) {
-		$wp_scripts = wp_scripts();
+		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
 
 		return $wp_scripts->localize( $handle, $object_name, $l10n );
 	}
 
 	/** @see wp_script_add_data() */
 	public static function wp_script_add_data( $handle, $key, $value ) {
-		return wp_scripts()->add_data( $handle, $key, $value );
+		return WP_Functions_Wp_Scripts_Functions::wp_scripts()->add_data( $handle, $key, $value );
 	}
 
 	/** @see wp_print_scripts() */
@@ -75,7 +75,7 @@ class WP_Functions_Wp_Scripts_Functions {
 			$handles = false;
 		}
 
-		_wp_scripts_maybe_doing_it_wrong( 'wp_print_scripts' );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_print_scripts' );
 
 		if ( ! ( $wp_scripts instanceof WP_Scripts ) ) {
 			if ( ! $handles ) {
@@ -83,15 +83,15 @@ class WP_Functions_Wp_Scripts_Functions {
 			}
 		}
 
-		return wp_scripts()->do_items( $handles );
+		return WP_Functions_Wp_Scripts_Functions::wp_scripts()->do_items( $handles );
 	}
 
 	/** @see wp_add_inline_script() */
 	public static function wp_add_inline_script( $handle, $data, $position = 'after' ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_add_inline_script', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_add_inline_script', $handle );
 
 		if ( false !== stripos( $data, '</script>' ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_add_inline_script',
 				sprintf(
 					/* translators: 1: <script>, 2: wp_add_inline_script() */
@@ -104,7 +104,7 @@ class WP_Functions_Wp_Scripts_Functions {
 			$data = trim( (string) preg_replace( '#<script[^>]*>(.*)</script>#is', '$1', $data ) );
 		}
 
-		return wp_scripts()->add_inline_script( $handle, $data, $position );
+		return WP_Functions_Wp_Scripts_Functions::wp_scripts()->add_inline_script( $handle, $data, $position );
 	}
 
 	/** @see wp_register_script() */
@@ -114,9 +114,9 @@ class WP_Functions_Wp_Scripts_Functions {
 				'in_footer' => (bool) $args,
 			);
 		}
-		_wp_scripts_maybe_doing_it_wrong( 'wp_register_script', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_register_script', $handle );
 
-		$wp_scripts = wp_scripts();
+		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
 
 		$registered = $wp_scripts->add( $handle, $src, $deps, $ver );
 		_wp_scripts_add_args_data( $wp_scripts, $handle, $args );
@@ -129,7 +129,7 @@ class WP_Functions_Wp_Scripts_Functions {
 		global $wp_scripts;
 
 		if ( ! ( $wp_scripts instanceof WP_Scripts ) ) {
-			_wp_scripts_maybe_doing_it_wrong( 'wp_set_script_translations', $handle );
+			WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_set_script_translations', $handle );
 			return false;
 		}
 
@@ -140,14 +140,14 @@ class WP_Functions_Wp_Scripts_Functions {
 	public static function wp_deregister_script( $handle ) {
 		global $pagenow;
 
-		_wp_scripts_maybe_doing_it_wrong( 'wp_deregister_script', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_deregister_script', $handle );
 
 		/**
 		 * Do not allow accidental or negligent de-registering of critical scripts in the admin.
 		 * Show minimal remorse if the correct hook is used.
 		 */
-		$current_filter = current_filter();
-		if ( ( is_admin() && 'admin_enqueue_scripts' !== $current_filter ) ||
+		$current_filter = WP_Plugin_Functions::current_filter();
+		if ( ( WP_Load_Functions::is_admin() && 'admin_enqueue_scripts' !== $current_filter ) ||
 			( 'wp-login.php' === $pagenow && 'login_enqueue_scripts' !== $current_filter )
 		) {
 			$not_allowed = array(
@@ -179,7 +179,7 @@ class WP_Functions_Wp_Scripts_Functions {
 			);
 
 			if ( in_array( $handle, $not_allowed, true ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'wp_deregister_script',
 					sprintf(
 						/* translators: 1: Script name, 2: wp_enqueue_scripts */
@@ -193,14 +193,14 @@ class WP_Functions_Wp_Scripts_Functions {
 			}
 		}
 
-		wp_scripts()->remove( $handle );
+		WP_Functions_Wp_Scripts_Functions::wp_scripts()->remove( $handle );
 	}
 
 	/** @see wp_enqueue_script() */
 	public static function wp_enqueue_script( $handle, $src = '', $deps = array(), $ver = false, $args = array() ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_enqueue_script', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_enqueue_script', $handle );
 
-		$wp_scripts = wp_scripts();
+		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
 
 		if ( $src || ! empty( $args ) ) {
 			/** @var array{ 0: non-empty-string, 1?: string } $_handle */
@@ -224,16 +224,16 @@ class WP_Functions_Wp_Scripts_Functions {
 
 	/** @see wp_dequeue_script() */
 	public static function wp_dequeue_script( $handle ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_dequeue_script', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_dequeue_script', $handle );
 
-		wp_scripts()->dequeue( $handle );
+		WP_Functions_Wp_Scripts_Functions::wp_scripts()->dequeue( $handle );
 	}
 
 	/** @see wp_script_is() */
 	public static function wp_script_is( $handle, $status = 'enqueued' ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_script_is', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_script_is', $handle );
 
-		return (bool) wp_scripts()->query( $handle, $status );
+		return (bool) WP_Functions_Wp_Scripts_Functions::wp_scripts()->query( $handle, $status );
 	}
 
 	/** @see _wp_scripts_add_args_data() */
@@ -243,14 +243,14 @@ class WP_Functions_Wp_Scripts_Functions {
 		if ( ! empty( $unknown_keys ) ) {
 			$caller_class  = $trace[1]['class'] ?? '';
 			$function_name = ( self::class === $caller_class ? '' : $caller_class . ( $trace[1]['type'] ?? '' ) ) . ( $trace[1]['function'] ?? '_wp_scripts_add_args_data' );
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$function_name,
 				sprintf(
 					/* translators: 1: $args, 2: List of unrecognized keys, 3: List of supported keys. */
 					__( 'Unrecognized key(s) in the %1$s param: %2$s. Supported keys: %3$s' ),
 					'$args',
-					implode( wp_get_list_item_separator(), $unknown_keys ),
-					implode( wp_get_list_item_separator(), $allowed_keys )
+					implode( WP_L10n_Functions::wp_get_list_item_separator(), $unknown_keys ),
+					implode( WP_L10n_Functions::wp_get_list_item_separator(), $allowed_keys )
 				),
 				'7.0.0'
 			);
@@ -279,7 +279,7 @@ class WP_Functions_Wp_Scripts_Functions {
 			if ( ! $in_footer && ! $is_deferred ) {
 				$caller_class  = $trace[1]['class'] ?? '';
 				$function_name = ( self::class === $caller_class ? '' : $caller_class . ( $trace[1]['type'] ?? '' ) ) . ( $trace[1]['function'] ?? '_wp_scripts_add_args_data' );
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					$function_name,
 					sprintf(
 						/* translators: 1: 'module_dependencies', 2: Script handle, 3: 'in_footer', 4: 'strategy', 5: 'defer'. */

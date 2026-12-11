@@ -33,12 +33,12 @@ class WP_Entity_Actions_Functions {
 
 	/** @see _wp_add_entity_action_modules_to_editor_script() */
 	public static function _wp_add_entity_action_modules_to_editor_script( $scripts = null ) {
-		_wp_add_entity_modules_to_editor_script( $scripts, 'wp_get_all_registered_entity_action_modules' );
+		WP_Entity_Utils_Functions::_wp_add_entity_modules_to_editor_script( $scripts, 'wp_get_all_registered_entity_action_modules' );
 	}
 
 	/** @see _wp_preload_entity_actions() */
 	public static function _wp_preload_entity_actions( $paths, $context = null ) {
-		return _wp_add_entity_preload_paths( $paths, $context, '/wp/v2/entity-actions' );
+		return WP_Entity_Utils_Functions::_wp_add_entity_preload_paths( $paths, $context, '/wp/v2/entity-actions' );
 	}
 
 	/** Registers the public functions declared by entity-actions.php. */

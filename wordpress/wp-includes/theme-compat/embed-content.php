@@ -10,16 +10,16 @@
  * @since 4.5.0
  */
 ?>
-	<div <?php post_class( 'wp-embed' ); ?>>
+	<div <?php WP_Post_Template_Functions::post_class( 'wp-embed' ); ?>>
 		<?php
 		$thumbnail_id = 0;
 
-		if ( has_post_thumbnail() ) {
-			$thumbnail_id = get_post_thumbnail_id();
+		if ( WP_Post_Thumbnail_Template_Functions::has_post_thumbnail() ) {
+			$thumbnail_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id();
 		}
 
-		if ( 'attachment' === get_post_type() && wp_attachment_is_image() ) {
-			$thumbnail_id = get_the_ID();
+		if ( 'attachment' === WP_Post_Functions::get_post_type() && WP_Post_Functions::wp_attachment_is_image() ) {
+			$thumbnail_id = WP_Post_Template_Functions::get_the_ID();
 		}
 
 		/**
@@ -36,7 +36,7 @@
 			$measurements = array( 1, 1 );
 			$image_size   = 'full'; // Fallback.
 
-			$meta = wp_get_attachment_metadata( $thumbnail_id );
+			$meta = WP_Post_Functions::wp_get_attachment_metadata( $thumbnail_id );
 			if ( ! empty( $meta['sizes'] ) ) {
 				foreach ( $meta['sizes'] as $size => $data ) {
 					if ( $data['height'] > 0 && $data['width'] / $data['height'] > $aspect_ratio ) {
@@ -78,27 +78,27 @@
 		if ( $thumbnail_id && 'rectangular' === $shape ) :
 			?>
 			<div class="wp-embed-featured-image rectangular">
-				<a href="<?php the_permalink(); ?>" target="_top">
-					<?php echo wp_get_attachment_image( $thumbnail_id, $image_size ); ?>
+				<a href="<?php WP_Link_Template_Functions::the_permalink(); ?>" target="_top">
+					<?php echo WP_Media_Functions::wp_get_attachment_image( $thumbnail_id, $image_size ); ?>
 				</a>
 			</div>
 		<?php endif; ?>
 
 		<p class="wp-embed-heading">
-			<a href="<?php the_permalink(); ?>" target="_top">
-				<?php the_title(); ?>
+			<a href="<?php WP_Link_Template_Functions::the_permalink(); ?>" target="_top">
+				<?php WP_Post_Template_Functions::the_title(); ?>
 			</a>
 		</p>
 
 		<?php if ( $thumbnail_id && 'square' === $shape ) : ?>
 			<div class="wp-embed-featured-image square">
-				<a href="<?php the_permalink(); ?>" target="_top">
-					<?php echo wp_get_attachment_image( $thumbnail_id, $image_size ); ?>
+				<a href="<?php WP_Link_Template_Functions::the_permalink(); ?>" target="_top">
+					<?php echo WP_Media_Functions::wp_get_attachment_image( $thumbnail_id, $image_size ); ?>
 				</a>
 			</div>
 		<?php endif; ?>
 
-		<div class="wp-embed-excerpt"><?php the_excerpt_embed(); ?></div>
+		<div class="wp-embed-excerpt"><?php WP_Embed_Functions::the_excerpt_embed(); ?></div>
 
 		<?php
 		/**
@@ -110,7 +110,7 @@
 		?>
 
 		<div class="wp-embed-footer">
-			<?php the_embed_site_title(); ?>
+			<?php WP_Embed_Functions::the_embed_site_title(); ?>
 
 			<div class="wp-embed-meta">
 				<?php

@@ -85,4 +85,4 @@ function wp_options_connectors_wp_admin_render_page() {
 }
 
 // Hook the enqueue function to admin_enqueue_scripts
-add_action( 'admin_enqueue_scripts', 'wp_options_connectors_wp_admin_enqueue_scripts' );
+WP_Plugin_Functions::add_action( 'admin_enqueue_scripts', 'wp_options_connectors_wp_admin_enqueue_scripts' );

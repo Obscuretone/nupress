@@ -549,7 +549,7 @@ class WP_Text_Diff_Renderer_Table extends Text_Diff_Renderer {
 			return $this->$name;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Getting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -573,7 +573,7 @@ class WP_Text_Diff_Renderer_Table extends Text_Diff_Renderer {
 			return;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Setting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -595,7 +595,7 @@ class WP_Text_Diff_Renderer_Table extends Text_Diff_Renderer {
 			return isset( $this->$name );
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"The property `{$name}` is not declared. Checking `isset()` on a dynamic property " .
 			'is deprecated since version 6.4.0! Instead, declare the property on the class.',
@@ -618,7 +618,7 @@ class WP_Text_Diff_Renderer_Table extends Text_Diff_Renderer {
 			return;
 		}
 
-		wp_trigger_error(
+		WP_Functions_Functions::wp_trigger_error(
 			__METHOD__,
 			"A property `{$name}` is not declared. Unsetting a dynamic property is " .
 			'deprecated since version 6.4.0! Instead, declare the property on the class.',

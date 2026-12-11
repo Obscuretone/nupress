@@ -8,7 +8,7 @@
 class WP_Feed_Functions {
 	/** @see get_bloginfo_rss() */
 	public static function get_bloginfo_rss( $show = '' ) {
-		$info = strip_tags( get_bloginfo( $show ) );
+		$info = strip_tags( WP_General_Template_Functions::get_bloginfo( $show ) );
 		/**
 		 * Filters the bloginfo for use in RSS feeds.
 		 *
@@ -20,7 +20,7 @@ class WP_Feed_Functions {
 		 * @param string $info Converted string value of the blog information.
 		 * @param string $show The type of blog information to retrieve.
 		 */
-		return apply_filters( 'get_bloginfo_rss', convert_chars( $info ), $show );
+		return apply_filters( 'get_bloginfo_rss', WP_Formatting_Functions::convert_chars( $info ), $show );
 	}
 
 	/** @see bloginfo_rss() */
@@ -35,7 +35,7 @@ class WP_Feed_Functions {
 		 * @param string $rss_container RSS container for the blog information.
 		 * @param string $show          The type of blog information to retrieve.
 		 */
-		echo apply_filters( 'bloginfo_rss', get_bloginfo_rss( $show ), $show );
+		echo apply_filters( 'bloginfo_rss', WP_Feed_Functions::get_bloginfo_rss( $show ), $show );
 	}
 
 	/** @see get_default_feed() */
@@ -55,7 +55,7 @@ class WP_Feed_Functions {
 
 	/** @see get_the_title_rss() */
 	public static function get_the_title_rss( $post = 0 ) {
-		$title = get_the_title( $post );
+		$title = WP_Post_Template_Functions::get_the_title( $post );
 
 		/**
 		 * Filters the post title for use in a feed.
@@ -69,17 +69,17 @@ class WP_Feed_Functions {
 
 	/** @see the_title_rss() */
 	public static function the_title_rss() {
-		echo get_the_title_rss();
+		echo WP_Feed_Functions::get_the_title_rss();
 	}
 
 	/** @see get_the_content_feed() */
 	public static function get_the_content_feed( $feed_type = null ) {
 		if ( ! $feed_type ) {
-			$feed_type = get_default_feed();
+			$feed_type = WP_Feed_Functions::get_default_feed();
 		}
 
 		/** This filter is documented in wp-includes/post-template.php */
-		$content = apply_filters( 'the_content', get_the_content() );
+		$content = apply_filters( 'the_content', WP_Post_Template_Functions::get_the_content() );
 		$content = str_replace( ']]>', ']]&gt;', $content );
 
 		/**
@@ -96,12 +96,12 @@ class WP_Feed_Functions {
 
 	/** @see the_content_feed() */
 	public static function the_content_feed( $feed_type = null ) {
-		echo get_the_content_feed( $feed_type );
+		echo WP_Feed_Functions::get_the_content_feed( $feed_type );
 	}
 
 	/** @see the_excerpt_rss() */
 	public static function the_excerpt_rss() {
-		$output = get_the_excerpt();
+		$output = WP_Post_Template_Functions::get_the_excerpt();
 		/**
 		 * Filters the post excerpt for a feed.
 		 *
@@ -121,7 +121,7 @@ class WP_Feed_Functions {
 		 *
 		 * @param string $post_permalink The current post permalink.
 		 */
-		echo esc_url( apply_filters( 'the_permalink_rss', get_permalink() ) );
+		echo WP_Formatting_Functions::esc_url( apply_filters( 'the_permalink_rss', WP_Link_Template_Functions::get_permalink() ) );
 	}
 
 	/** @see comments_link_feed() */
@@ -134,23 +134,23 @@ class WP_Feed_Functions {
 		 * @param string $comment_permalink The current comment permalink with
 		 *                                  '#comments' appended.
 		 */
-		echo esc_url( apply_filters( 'comments_link_feed', get_comments_link() ) );
+		echo WP_Formatting_Functions::esc_url( apply_filters( 'comments_link_feed', WP_Comment_Template_Functions::get_comments_link() ) );
 	}
 
 	/** @see comment_guid() */
 	public static function comment_guid( $comment_id = null ) {
-		echo esc_url( get_comment_guid( $comment_id ) );
+		echo WP_Formatting_Functions::esc_url( WP_Feed_Functions::get_comment_guid( $comment_id ) );
 	}
 
 	/** @see get_comment_guid() */
 	public static function get_comment_guid( $comment_id = null ) {
-		$comment = get_comment( $comment_id );
+		$comment = WP_Comment_Functions::get_comment( $comment_id );
 
 		if ( ! is_object( $comment ) ) {
 			return false;
 		}
 
-		return get_the_guid( $comment->comment_post_ID ) . '#comment-' . $comment->comment_ID;
+		return WP_Post_Template_Functions::get_the_guid( $comment->comment_post_ID ) . '#comment-' . $comment->comment_ID;
 	}
 
 	/** @see comment_link() */
@@ -164,7 +164,7 @@ class WP_Feed_Functions {
 		 *
 		 * @param string $comment_permalink The current comment permalink.
 		 */
-		echo esc_url( apply_filters( 'comment_link', get_comment_link( $comment ) ) );
+		echo WP_Formatting_Functions::esc_url( apply_filters( 'comment_link', WP_Comment_Template_Functions::get_comment_link( $comment ) ) );
 	}
 
 	/** @see get_comment_author_rss() */
@@ -178,17 +178,17 @@ class WP_Feed_Functions {
 		 *
 		 * @param string $comment_author The current comment author.
 		 */
-		return apply_filters( 'comment_author_rss', get_comment_author() );
+		return apply_filters( 'comment_author_rss', WP_Comment_Template_Functions::get_comment_author() );
 	}
 
 	/** @see comment_author_rss() */
 	public static function comment_author_rss() {
-		echo get_comment_author_rss();
+		echo WP_Feed_Functions::get_comment_author_rss();
 	}
 
 	/** @see comment_text_rss() */
 	public static function comment_text_rss() {
-		$comment_text = get_comment_text();
+		$comment_text = WP_Comment_Template_Functions::get_comment_text();
 		/**
 		 * Filters the current comment content for use in a feed.
 		 *
@@ -203,10 +203,10 @@ class WP_Feed_Functions {
 	/** @see get_the_category_rss() */
 	public static function get_the_category_rss( $type = null ) {
 		if ( empty( $type ) ) {
-			$type = get_default_feed();
+			$type = WP_Feed_Functions::get_default_feed();
 		}
-		$categories = get_the_category();
-		$tags       = get_the_tags();
+		$categories = WP_Category_Template_Functions::get_the_category();
+		$tags       = WP_Category_Template_Functions::get_the_tags();
 		$the_list   = '';
 		$cat_names  = array();
 
@@ -217,13 +217,13 @@ class WP_Feed_Functions {
 
 		if ( ! empty( $categories ) ) {
 			foreach ( (array) $categories as $category ) {
-				$cat_names[] = sanitize_term_field( 'name', $category->name, $category->term_id, 'category', $filter );
+				$cat_names[] = WP_Taxonomy_Functions::sanitize_term_field( 'name', $category->name, $category->term_id, 'category', $filter );
 			}
 		}
 
 		if ( ! empty( $tags ) ) {
 			foreach ( (array) $tags as $tag ) {
-				$cat_names[] = sanitize_term_field( 'name', $tag->name, $tag->term_id, 'post_tag', $filter );
+				$cat_names[] = WP_Taxonomy_Functions::sanitize_term_field( 'name', $tag->name, $tag->term_id, 'post_tag', $filter );
 			}
 		}
 
@@ -234,9 +234,9 @@ class WP_Feed_Functions {
 
 		if ( $cat_names ) {
 			if ( 'atom' === $type ) {
-				$atom_scheme = get_bloginfo_rss( 'url' );
+				$atom_scheme = WP_Feed_Functions::get_bloginfo_rss( 'url' );
 			} elseif ( 'rdf' !== $type ) {
-				$blog_charset = get_option( 'blog_charset' );
+				$blog_charset = WP_Option_Functions::get_option( 'blog_charset' );
 			}
 		}
 
@@ -244,7 +244,7 @@ class WP_Feed_Functions {
 			if ( 'rdf' === $type ) {
 				$the_list .= "\t\t<dc:subject><![CDATA[$cat_name]]></dc:subject>\n";
 			} elseif ( 'atom' === $type ) {
-				$the_list .= sprintf( '<category scheme="%1$s" term="%2$s" />', esc_attr( $atom_scheme ), esc_attr( $cat_name ) );
+				$the_list .= sprintf( '<category scheme="%1$s" term="%2$s" />', WP_Formatting_Functions::esc_attr( $atom_scheme ), WP_Formatting_Functions::esc_attr( $cat_name ) );
 			} else {
 				$the_list .= "\t\t<category><![CDATA[" . html_entity_decode( $cat_name, ENT_COMPAT, $blog_charset ) . "]]></category>\n";
 			}
@@ -264,12 +264,12 @@ class WP_Feed_Functions {
 
 	/** @see the_category_rss() */
 	public static function the_category_rss( $type = null ) {
-		echo get_the_category_rss( $type );
+		echo WP_Feed_Functions::get_the_category_rss( $type );
 	}
 
 	/** @see html_type_rss() */
 	public static function html_type_rss() {
-		$type = get_bloginfo( 'html_type' );
+		$type = WP_General_Template_Functions::get_bloginfo( 'html_type' );
 		if ( str_contains( $type, 'xhtml' ) ) {
 			$type = 'xhtml';
 		} else {
@@ -280,11 +280,11 @@ class WP_Feed_Functions {
 
 	/** @see rss_enclosure() */
 	public static function rss_enclosure() {
-		if ( post_password_required() ) {
+		if ( WP_Post_Template_Functions::post_password_required() ) {
 			return;
 		}
 
-		foreach ( (array) get_post_custom() as $key => $val ) {
+		foreach ( (array) WP_Post_Functions::get_post_custom() as $key => $val ) {
 			if ( 'enclosure' === $key ) {
 				foreach ( (array) $val as $enc ) {
 					$enclosure = explode( "\n", $enc );
@@ -304,7 +304,7 @@ class WP_Feed_Functions {
 					 *
 					 * @param string $html_link_tag The HTML link tag with a URI and other attributes.
 					 */
-					echo apply_filters( 'rss_enclosure', '<enclosure url="' . esc_url( trim( $enclosure[0] ) ) . '" length="' . absint( trim( $enclosure[1] ) ) . '" type="' . esc_attr( $type ) . '" />' . "\n" );
+					echo apply_filters( 'rss_enclosure', '<enclosure url="' . WP_Formatting_Functions::esc_url( trim( $enclosure[0] ) ) . '" length="' . WP_Load_Functions::absint( trim( $enclosure[1] ) ) . '" type="' . WP_Formatting_Functions::esc_attr( $type ) . '" />' . "\n" );
 				}
 			}
 		}
@@ -312,11 +312,11 @@ class WP_Feed_Functions {
 
 	/** @see atom_enclosure() */
 	public static function atom_enclosure() {
-		if ( post_password_required() ) {
+		if ( WP_Post_Template_Functions::post_password_required() ) {
 			return;
 		}
 
-		foreach ( (array) get_post_custom() as $key => $val ) {
+		foreach ( (array) WP_Post_Functions::get_post_custom() as $key => $val ) {
 			if ( 'enclosure' === $key ) {
 				foreach ( (array) $val as $enc ) {
 					$enclosure = explode( "\n", $enc );
@@ -325,7 +325,7 @@ class WP_Feed_Functions {
 					$type   = '';
 					$length = 0;
 
-					$mimes = get_allowed_mime_types();
+					$mimes = WP_Functions_Functions::get_allowed_mime_types();
 
 					// Parse URL.
 					if ( isset( $enclosure[0] ) && is_string( $enclosure[0] ) ) {
@@ -345,9 +345,9 @@ class WP_Feed_Functions {
 
 					$html_link_tag = sprintf(
 						"<link href=\"%s\" rel=\"enclosure\" length=\"%d\" type=\"%s\" />\n",
-						esc_url( $url ),
-						esc_attr( $length ),
-						esc_attr( $type )
+						WP_Formatting_Functions::esc_url( $url ),
+						WP_Formatting_Functions::esc_attr( $length ),
+						WP_Formatting_Functions::esc_attr( $type )
 					);
 
 					/**
@@ -370,7 +370,7 @@ class WP_Feed_Functions {
 		}
 
 		if ( ! function_exists( 'xml_parser_create' ) ) {
-			wp_trigger_error( '', __( "PHP's XML extension is not available. Please contact your hosting provider to enable PHP's XML extension." ) );
+			WP_Functions_Functions::wp_trigger_error( '', __( "PHP's XML extension is not available. Please contact your hosting provider to enable PHP's XML extension." ) );
 
 			return array( 'html', "<![CDATA[$data]]>" );
 		}
@@ -403,26 +403,26 @@ class WP_Feed_Functions {
 
 	/** @see atom_site_icon() */
 	public static function atom_site_icon() {
-		$url = get_site_icon_url( 32 );
+		$url = WP_General_Template_Functions::get_site_icon_url( 32 );
 		if ( $url ) {
-			echo '<icon>' . convert_chars( $url ) . "</icon>\n";
+			echo '<icon>' . WP_Formatting_Functions::convert_chars( $url ) . "</icon>\n";
 		}
 	}
 
 	/** @see rss2_site_icon() */
 	public static function rss2_site_icon() {
-		$rss_title = get_wp_title_rss();
+		$rss_title = WP_Feed_Functions::get_wp_title_rss();
 		if ( empty( $rss_title ) ) {
-			$rss_title = get_bloginfo_rss( 'name' );
+			$rss_title = WP_Feed_Functions::get_bloginfo_rss( 'name' );
 		}
 
-		$url = get_site_icon_url( 32 );
+		$url = WP_General_Template_Functions::get_site_icon_url( 32 );
 		if ( $url ) {
 			echo '
 <image>
-	<url>' . convert_chars( $url ) . '</url>
+	<url>' . WP_Formatting_Functions::convert_chars( $url ) . '</url>
 	<title>' . $rss_title . '</title>
-	<link>' . get_bloginfo_rss( 'url' ) . '</link>
+	<link>' . WP_Feed_Functions::get_bloginfo_rss( 'url' ) . '</link>
 	<width>32</width>
 	<height>32</height>
 </image> ' . "\n";
@@ -431,14 +431,14 @@ class WP_Feed_Functions {
 
 	/** @see get_self_link() */
 	public static function get_self_link() {
-		$parsed = parse_url( home_url() );
+		$parsed = parse_url( WP_Link_Template_Functions::home_url() );
 
 		$domain = $parsed['host'];
 		if ( isset( $parsed['port'] ) ) {
 			$domain .= ':' . $parsed['port'];
 		}
 
-		return set_url_scheme( 'http://' . $domain . wp_unslash( $_SERVER['REQUEST_URI'] ) );
+		return WP_Link_Template_Functions::set_url_scheme( 'http://' . $domain . WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
 	}
 
 	/** @see self_link() */
@@ -453,7 +453,7 @@ class WP_Feed_Functions {
 		 *
 		 * @param string $feed_link The link for the feed with set URL scheme.
 		 */
-		echo esc_url( apply_filters( 'self_link', get_self_link() ) );
+		echo WP_Formatting_Functions::esc_url( apply_filters( 'self_link', WP_Feed_Functions::get_self_link() ) );
 	}
 
 	/** @see get_feed_build_date() */
@@ -491,9 +491,9 @@ class WP_Feed_Functions {
 			}
 
 			if ( $post_ids ) {
-				_prime_post_caches( $post_ids, false, false );
+				WP_Post_Functions::_prime_post_caches( $post_ids, false, false );
 				foreach ( $post_ids as $post_id ) {
-					$post = get_post( $post_id );
+					$post = WP_Post_Functions::get_post( $post_id );
 					if ( $post instanceof WP_Post ) {
 						$modified_times[] = $post->post_modified_gmt;
 					}
@@ -518,7 +518,7 @@ class WP_Feed_Functions {
 
 		if ( false === $datetime ) {
 			// Fall back to last time any post was modified or published.
-			$datetime = date_create_immutable_from_format( 'Y-m-d H:i:s', get_lastpostmodified( 'GMT' ), $utc );
+			$datetime = date_create_immutable_from_format( 'Y-m-d H:i:s', WP_Post_Functions::get_lastpostmodified( 'GMT' ), $utc );
 		}
 
 		if ( false !== $datetime ) {
@@ -540,7 +540,7 @@ class WP_Feed_Functions {
 	/** @see feed_content_type() */
 	public static function feed_content_type( $type = '' ) {
 		if ( empty( $type ) ) {
-			$type = get_default_feed();
+			$type = WP_Feed_Functions::get_default_feed();
 		}
 
 		$types = array(
@@ -568,7 +568,7 @@ class WP_Feed_Functions {
 	public static function get_wp_title_rss( $deprecated = '&#8211;' ) {
 		if ( '&#8211;' !== $deprecated ) {
 			/* translators: %s: 'document_title_separator' filter name. */
-			_deprecated_argument( 'get_wp_title_rss', '4.4.0', sprintf( __( 'Use the %s filter instead.' ), '<code>document_title_separator</code>' ) );
+			WP_Functions_Functions::_deprecated_argument( 'get_wp_title_rss', '4.4.0', sprintf( __( 'Use the %s filter instead.' ), '<code>document_title_separator</code>' ) );
 		}
 
 		/**
@@ -580,14 +580,14 @@ class WP_Feed_Functions {
 		 * @param string $title      The current blog title.
 		 * @param string $deprecated Unused.
 		 */
-		return apply_filters( 'get_wp_title_rss', wp_get_document_title(), $deprecated );
+		return apply_filters( 'get_wp_title_rss', WP_General_Template_Functions::wp_get_document_title(), $deprecated );
 	}
 
 	/** @see wp_title_rss() */
 	public static function wp_title_rss( $deprecated = '&#8211;' ) {
 		if ( '&#8211;' !== $deprecated ) {
 			/* translators: %s: 'document_title_separator' filter name. */
-			_deprecated_argument( 'wp_title_rss', '4.4.0', sprintf( __( 'Use the %s filter instead.' ), '<code>document_title_separator</code>' ) );
+			WP_Functions_Functions::_deprecated_argument( 'wp_title_rss', '4.4.0', sprintf( __( 'Use the %s filter instead.' ), '<code>document_title_separator</code>' ) );
 		}
 
 		/**
@@ -601,7 +601,7 @@ class WP_Feed_Functions {
 		 * @param string $wp_title_rss The current blog title.
 		 * @param string $deprecated   Unused.
 		 */
-		echo apply_filters( 'wp_title_rss', get_wp_title_rss(), $deprecated );
+		echo apply_filters( 'wp_title_rss', WP_Feed_Functions::get_wp_title_rss(), $deprecated );
 	}
 
 	/** @see wp_get_feed_namespaces() */
@@ -692,8 +692,8 @@ class WP_Feed_Functions {
 
 	/** @see wp_feed_namespaces() */
 	public static function wp_feed_namespaces( string $type ): void {
-		foreach ( wp_get_feed_namespaces( $type ) as $prefix => $uri ) {
-			printf( "xmlns:%s=\"%s\"\n\t", $prefix, esc_attr( $uri ) );
+		foreach ( WP_Feed_Functions::wp_get_feed_namespaces( $type ) as $prefix => $uri ) {
+			printf( "xmlns:%s=\"%s\"\n\t", $prefix, WP_Formatting_Functions::esc_attr( $uri ) );
 		}
 	}
 
@@ -753,7 +753,7 @@ class WP_Feed_Functions {
 			 * is upgraded to a version that includes the fix.
 			 */
 			$feed->init();
-			$feed->set_output_encoding( get_bloginfo( 'charset' ) );
+			$feed->set_output_encoding( WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 
 			if ( $feed->error() ) {
 				return new WP_Error( 'simplepie-error', $feed->error() );
@@ -769,13 +769,13 @@ class WP_Feed_Functions {
 				$simplepie_instance = clone $feed;
 				$simplepie_instance->set_feed_url( $feed_url );
 				$simplepie_instance->init();
-				$simplepie_instance->set_output_encoding( get_bloginfo( 'charset' ) );
+				$simplepie_instance->set_output_encoding( WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 
 				if ( $simplepie_instance->error() ) {
 					$simplepie_errors[] = sprintf(
 						/* translators: %1$s is the feed URL, %2$s is the error message. */
 						__( 'Error fetching feed %1$s: %2$s' ),
-						esc_url( $feed_url ),
+						WP_Formatting_Functions::esc_url( $feed_url ),
 						$simplepie_instance->error()
 					);
 					unset( $simplepie_instance );
@@ -797,7 +797,7 @@ class WP_Feed_Functions {
 
 		$feed->set_feed_url( $url );
 		$feed->init();
-		$feed->set_output_encoding( get_bloginfo( 'charset' ) );
+		$feed->set_output_encoding( WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 
 		if ( $feed->error() ) {
 			return new WP_Error( 'simplepie-error', $feed->error() );

@@ -163,7 +163,7 @@ class WP_Plugin_Dependencies {
 
 		$dependents = self::get_dependents( self::convert_to_slug( $plugin_file ) );
 		foreach ( $dependents as $dependent ) {
-			if ( is_plugin_active( $dependent ) ) {
+			if ( WP_Admin_Plugin_Functions::is_plugin_active( $dependent ) ) {
 				return true;
 			}
 		}
@@ -236,7 +236,7 @@ class WP_Plugin_Dependencies {
 		foreach ( self::$dependencies[ $plugin_file ] as $dependency ) {
 			$dependency_filepath = self::get_dependency_filepath( $dependency );
 
-			if ( false === $dependency_filepath || is_plugin_inactive( $dependency_filepath ) ) {
+			if ( false === $dependency_filepath || WP_Admin_Plugin_Functions::is_plugin_inactive( $dependency_filepath ) ) {
 				return true;
 			}
 		}
@@ -362,25 +362,25 @@ class WP_Plugin_Dependencies {
 		if ( in_array( false, self::get_dependency_filepaths(), true ) ) {
 			$error_message = __( 'Some required plugins are missing or inactive.' );
 
-			if ( is_multisite() ) {
-				if ( current_user_can( 'manage_network_plugins' ) ) {
+			if ( WP_Load_Functions::is_multisite() ) {
+				if ( WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
 					$error_message .= ' ' . sprintf(
 						/* translators: %s: Link to the network plugins page. */
 						__( '<a href="%s">Manage plugins</a>.' ),
-						esc_url( network_admin_url( 'plugins.php' ) )
+						WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'plugins.php' ) )
 					);
 				} else {
 					$error_message .= ' ' . __( 'Please contact your network administrator.' );
 				}
-			} elseif ( 'plugins' !== get_current_screen()->base ) {
+			} elseif ( 'plugins' !== WP_Admin_Screen_Functions::get_current_screen()->base ) {
 				$error_message .= ' ' . sprintf(
 					/* translators: %s: Link to the plugins page. */
 					__( '<a href="%s">Manage plugins</a>.' ),
-					esc_url( admin_url( 'plugins.php' ) )
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'plugins.php' ) )
 				);
 			}
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				$error_message,
 				array(
 					'type' => 'warning',
@@ -409,12 +409,12 @@ class WP_Plugin_Dependencies {
 				$circular_dependency_lines .= sprintf(
 					/* translators: 1: First plugin name, 2: Second plugin name. */
 					'<li>' . _x( '%1$s requires %2$s', 'The first plugin requires the second plugin.' ) . '</li>',
-					'<strong>' . esc_html( $plugins[ $first_filepath ]['Name'] ) . '</strong>',
-					'<strong>' . esc_html( $plugins[ $second_filepath ]['Name'] ) . '</strong>'
+					'<strong>' . WP_Formatting_Functions::esc_html( $plugins[ $first_filepath ]['Name'] ) . '</strong>',
+					'<strong>' . WP_Formatting_Functions::esc_html( $plugins[ $second_filepath ]['Name'] ) . '</strong>'
 				);
 			}
 
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				sprintf(
 					'<p>%1$s</p><ul>%2$s</ul><p>%3$s</p>',
 					__( 'These plugins cannot be activated because their requirements are invalid.' ),
@@ -440,7 +440,7 @@ class WP_Plugin_Dependencies {
 		check_ajax_referer( 'updates' );
 
 		if ( empty( $_POST['slug'] ) ) {
-			wp_send_json_error(
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'slug'         => '',
 					'pluginName'   => '',
@@ -450,7 +450,7 @@ class WP_Plugin_Dependencies {
 			);
 		}
 
-		$slug   = sanitize_key( wp_unslash( $_POST['slug'] ) );
+		$slug   = WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $_POST['slug'] ) );
 		$status = array( 'slug' => $slug );
 
 		self::get_plugins();
@@ -459,40 +459,40 @@ class WP_Plugin_Dependencies {
 		if ( ! isset( self::$plugin_dirnames[ $slug ] ) ) {
 			$status['errorCode']    = 'plugin_not_installed';
 			$status['errorMessage'] = __( 'The plugin is not installed.' );
-			wp_send_json_error( $status );
+			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
 		$plugin_file          = self::$plugin_dirnames[ $slug ];
 		$status['pluginName'] = self::$plugins[ $plugin_file ]['Name'];
 		$status['plugin']     = $plugin_file;
 
-		if ( current_user_can( 'activate_plugin', $plugin_file ) && is_plugin_inactive( $plugin_file ) ) {
-			$status['activateUrl'] = add_query_arg(
+		if ( WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin_file ) && WP_Admin_Plugin_Functions::is_plugin_inactive( $plugin_file ) ) {
+			$status['activateUrl'] = WP_Functions_Functions::add_query_arg(
 				array(
 					'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $plugin_file ),
 					'action'   => 'activate',
 					'plugin'   => $plugin_file,
 				),
-				is_multisite() ? network_admin_url( 'plugins.php' ) : admin_url( 'plugins.php' )
+				WP_Load_Functions::is_multisite() ? WP_Link_Template_Functions::network_admin_url( 'plugins.php' ) : WP_Link_Template_Functions::admin_url( 'plugins.php' )
 			);
 		}
 
-		if ( is_multisite() && current_user_can( 'manage_network_plugins' ) ) {
-			$status['activateUrl'] = add_query_arg( array( 'networkwide' => 1 ), $status['activateUrl'] );
+		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
+			$status['activateUrl'] = WP_Functions_Functions::add_query_arg( array( 'networkwide' => 1 ), $status['activateUrl'] );
 		}
 
 		self::initialize();
 		$dependencies = self::get_dependencies( $plugin_file );
 		if ( empty( $dependencies ) ) {
 			$status['message'] = __( 'The plugin has no required plugins.' );
-			wp_send_json_success( $status );
+			WP_Functions_Functions::wp_send_json_success( $status );
 		}
 
 		WP_Admin_Plugin_Functions::register_legacy_functions();
 
 		$inactive_dependencies = array();
 		foreach ( $dependencies as $dependency ) {
-			if ( false === self::$plugin_dirnames[ $dependency ] || is_plugin_inactive( self::$plugin_dirnames[ $dependency ] ) ) {
+			if ( false === self::$plugin_dirnames[ $dependency ] || WP_Admin_Plugin_Functions::is_plugin_inactive( self::$plugin_dirnames[ $dependency ] ) ) {
 				$inactive_dependencies[] = $dependency;
 			}
 		}
@@ -518,11 +518,11 @@ class WP_Plugin_Dependencies {
 			);
 			$status['errorData'] = array_combine( $inactive_dependencies, $inactive_dependency_names );
 
-			wp_send_json_error( $status );
+			WP_Functions_Functions::wp_send_json_error( $status );
 		}
 
 		$status['message'] = __( 'All required plugins are installed and activated.' );
-		wp_send_json_success( $status );
+		WP_Functions_Functions::wp_send_json_success( $status );
 	}
 
 	/**
@@ -538,7 +538,7 @@ class WP_Plugin_Dependencies {
 		}
 
 		WP_Admin_Plugin_Functions::register_legacy_functions();
-		self::$plugins = get_plugins();
+		self::$plugins = WP_Admin_Plugin_Functions::get_plugins();
 
 		return self::$plugins;
 	}
@@ -650,7 +650,7 @@ class WP_Plugin_Dependencies {
 	protected static function get_dependency_api_data() {
 		global $pagenow;
 
-		if ( ! is_admin() || ( 'plugins.php' !== $pagenow && 'plugin-install.php' !== $pagenow ) ) {
+		if ( ! WP_Load_Functions::is_admin() || ( 'plugins.php' !== $pagenow && 'plugin-install.php' !== $pagenow ) ) {
 			return null;
 		}
 
@@ -659,12 +659,12 @@ class WP_Plugin_Dependencies {
 		}
 
 		$plugins                   = self::get_plugins();
-		self::$dependency_api_data = (array) get_site_transient( 'wp_plugin_dependencies_plugin_data' );
+		self::$dependency_api_data = (array) WP_Option_Functions::get_site_transient( 'wp_plugin_dependencies_plugin_data' );
 		foreach ( self::$dependency_slugs as $slug ) {
 			// Set transient for individual data, remove from self::$dependency_api_data if transient expired.
-			if ( ! get_site_transient( "wp_plugin_dependencies_plugin_timeout_{$slug}" ) ) {
+			if ( ! WP_Option_Functions::get_site_transient( "wp_plugin_dependencies_plugin_timeout_{$slug}" ) ) {
 				unset( self::$dependency_api_data[ $slug ] );
-				set_site_transient( "wp_plugin_dependencies_plugin_timeout_{$slug}", true, 12 * HOUR_IN_SECONDS );
+				WP_Option_Functions::set_site_transient( "wp_plugin_dependencies_plugin_timeout_{$slug}", true, 12 * HOUR_IN_SECONDS );
 			}
 
 			if ( isset( self::$dependency_api_data[ $slug ] ) ) {
@@ -689,7 +689,7 @@ class WP_Plugin_Dependencies {
 				WP_Admin_Plugin_Install_Functions::register_legacy_functions();
 			}
 
-			$information = plugins_api(
+			$information = WP_Admin_Plugin_Install_Functions::plugins_api(
 				'plugin_information',
 				array(
 					'slug'   => $slug,
@@ -700,14 +700,14 @@ class WP_Plugin_Dependencies {
 				)
 			);
 
-			if ( is_wp_error( $information ) ) {
+			if ( WP_Load_Functions::is_wp_error( $information ) ) {
 				continue;
 			}
 
 			self::$dependency_api_data[ $slug ] = (array) $information;
 			// plugins_api() returns 'name' not 'Name'.
 			self::$dependency_api_data[ $slug ]['Name'] = self::$dependency_api_data[ $slug ]['name'];
-			set_site_transient( 'wp_plugin_dependencies_plugin_data', self::$dependency_api_data, 0 );
+			WP_Option_Functions::set_site_transient( 'wp_plugin_dependencies_plugin_data', self::$dependency_api_data, 0 );
 		}
 
 		// Remove from self::$dependency_api_data if slug no longer a dependency.
@@ -719,7 +719,7 @@ class WP_Plugin_Dependencies {
 		ksort( self::$dependency_api_data );
 		// Remove empty elements.
 		self::$dependency_api_data = array_filter( self::$dependency_api_data );
-		set_site_transient( 'wp_plugin_dependencies_plugin_data', self::$dependency_api_data, 0 );
+		WP_Option_Functions::set_site_transient( 'wp_plugin_dependencies_plugin_data', self::$dependency_api_data, 0 );
 
 		return self::$dependency_api_data;
 	}

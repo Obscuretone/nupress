@@ -61,8 +61,8 @@ class WP_Customize_Color_Control extends WP_Customize_Control {
 	 * @since 3.4.0
 	 */
 	public function enqueue() {
-		wp_enqueue_script( 'wp-color-picker' );
-		wp_enqueue_style( 'wp-color-picker' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-color-picker' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-color-picker' );
 	}
 
 	/**

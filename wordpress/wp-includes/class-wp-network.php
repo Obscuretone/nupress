@@ -115,7 +115,7 @@ class WP_Network {
 		) {
 			$_network = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->site} WHERE id = %d LIMIT 1", $network_id ) );
 
-			if ( empty( $_network ) || is_wp_error( $_network ) ) {
+			if ( empty( $_network ) || WP_Load_Functions::is_wp_error( $_network ) ) {
 				$_network = -1;
 			}
 
@@ -265,14 +265,14 @@ class WP_Network {
 			}
 		}
 
-		$site = get_site();
+		$site = WP_MS_Site_Functions::get_site();
 		if ( $site->domain === $this->domain && $site->path === $this->path ) {
 			$main_site_id = (int) $site->id;
 		} else {
 
-			$main_site_id = get_network_option( $this->id, 'main_site' );
+			$main_site_id = WP_Option_Functions::get_network_option( $this->id, 'main_site' );
 			if ( false === $main_site_id ) {
-				$_sites       = get_sites(
+				$_sites       = WP_MS_Site_Functions::get_sites(
 					array(
 						'fields'     => 'ids',
 						'number'     => 1,
@@ -283,7 +283,7 @@ class WP_Network {
 				);
 				$main_site_id = ! empty( $_sites ) ? array_shift( $_sites ) : 0;
 
-				update_network_option( $this->id, 'main_site', $main_site_id );
+				WP_Option_Functions::update_network_option( $this->id, 'main_site', $main_site_id );
 			}
 		}
 
@@ -303,7 +303,7 @@ class WP_Network {
 		}
 
 		$default         = ucfirst( $this->domain );
-		$this->site_name = get_network_option( $this->id, 'site_name', $default );
+		$this->site_name = WP_Option_Functions::get_network_option( $this->id, 'site_name', $default );
 	}
 
 	/**
@@ -366,8 +366,8 @@ class WP_Network {
 		 * drawbacks depending on the setup, so this is best done per-installation.
 		 */
 		$using_paths = true;
-		if ( wp_using_ext_object_cache() ) {
-			$using_paths = get_networks(
+		if ( WP_Load_Functions::wp_using_ext_object_cache() ) {
+			$using_paths = WP_MS_Network_Functions::get_networks(
 				array(
 					'number'       => 1,
 					'count'        => true,
@@ -431,7 +431,7 @@ class WP_Network {
 		}
 
 		if ( ! $using_paths ) {
-			$networks = get_networks(
+			$networks = WP_MS_Network_Functions::get_networks(
 				array(
 					'number'     => 1,
 					'orderby'    => array(
@@ -448,7 +448,7 @@ class WP_Network {
 			return false;
 		}
 
-		$networks = get_networks(
+		$networks = WP_MS_Network_Functions::get_networks(
 			array(
 				'orderby'    => array(
 					'domain_length' => 'DESC',

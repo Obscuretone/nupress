@@ -85,7 +85,7 @@ class WP_Style_Engine_CSS_Declarations {
 			return $this;
 		}
 
-		$options = wp_parse_args(
+		$options = WP_Functions_Functions::wp_parse_args(
 			$options,
 			array(
 				'important' => false,
@@ -188,16 +188,16 @@ class WP_Style_Engine_CSS_Declarations {
 	 * @return string The filtered declaration or an empty string.
 	 */
 	protected static function filter_declaration( $property, $value, $spacer = '', $options = array() ) {
-		$filtered_value = wp_strip_all_tags( $value, true );
+		$filtered_value = WP_Formatting_Functions::wp_strip_all_tags( $value, true );
 		if ( '' !== $filtered_value ) {
-			$options = wp_parse_args(
+			$options = WP_Functions_Functions::wp_parse_args(
 				$options,
 				array(
 					'important' => false,
 				)
 			);
 
-			$filtered_declaration = safecss_filter_attr( "{$property}:{$spacer}{$filtered_value}" );
+			$filtered_declaration = WP_Kses_Functions::safecss_filter_attr( "{$property}:{$spacer}{$filtered_value}" );
 
 			// Only append !important in the presence of an option value and when sanitization returns a single declaration.
 			if ( true === $options['important'] && '' !== $filtered_declaration && ! str_contains( $filtered_declaration, ';' ) ) {
@@ -247,6 +247,6 @@ class WP_Style_Engine_CSS_Declarations {
 	 * @return string The sanitized property name.
 	 */
 	protected function sanitize_property( $property ) {
-		return sanitize_key( $property );
+		return WP_Formatting_Functions::sanitize_key( $property );
 	}
 }

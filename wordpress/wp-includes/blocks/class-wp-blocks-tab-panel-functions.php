@@ -49,7 +49,7 @@ class WP_Blocks_Tab_Panel_Functions {
 
 	/** @see register_block_core_tab_panel() */
 	public static function register_block_core_tab_panel() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/tab-panel',
 			array(
 				'render_callback' => 'block_core_tab_panel_render',

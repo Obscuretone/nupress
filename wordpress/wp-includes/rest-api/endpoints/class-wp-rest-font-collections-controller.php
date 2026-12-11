@@ -32,7 +32,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 	 * @since 6.5.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -47,7 +47,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<slug>[\/\w-]+)',
 			array(
@@ -97,7 +97,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			$item = $this->prepare_item_for_response( $collection, $request );
 
 			// If there's an error loading a collection, skip it and continue loading valid collections.
-			if ( is_wp_error( $item ) ) {
+			if ( WP_Load_Functions::is_wp_error( $item ) ) {
 				continue;
 			}
 
@@ -114,14 +114,14 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			$items[] = $item;
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : rest_ensure_response( $items );
+		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $items );
 
 		$response->header( 'X-WP-Total', (int) $total_items );
 		$response->header( 'X-WP-TotalPages', $max_pages );
 
 		$request_params = $request->get_query_params();
-		$collection_url = rest_url( $this->namespace . '/' . $this->rest_base );
-		$base           = add_query_arg( urlencode_deep( $request_params ), $collection_url );
+		$collection_url = WP_REST_Api_Functions::rest_url( $this->namespace . '/' . $this->rest_base );
+		$base           = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), $collection_url );
 
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
@@ -130,12 +130,12 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = add_query_arg( 'page', $prev_page, $base );
+			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $max_pages > $page ) {
 			$next_page = $page + 1;
-			$next_link = add_query_arg( 'page', $next_page, $base );
+			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}
@@ -175,7 +175,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 		$fields = $this->get_fields_for_response( $request );
 		$data   = array();
 
-		if ( rest_is_field_included( 'slug', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'slug', $fields ) ) {
 			$data['slug'] = $item->slug;
 		}
 
@@ -183,7 +183,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 		$data_fields = array( 'name', 'description', 'font_families', 'categories' );
 		if ( ! empty( array_intersect( $fields, $data_fields ) ) ) {
 			$collection_data = $item->get_data();
-			if ( is_wp_error( $collection_data ) ) {
+			if ( WP_Load_Functions::is_wp_error( $collection_data ) ) {
 				$collection_data->add_data( array( 'status' => 500 ) );
 				return $collection_data;
 			}
@@ -198,7 +198,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			}
 
 			foreach ( $data_fields as $field ) {
-				if ( rest_is_field_included( $field, $fields ) ) {
+				if ( WP_REST_Api_Functions::rest_is_field_included( $field, $fields ) ) {
 					$data[ $field ] = $collection_data[ $field ];
 				}
 			}
@@ -213,9 +213,9 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			return apply_filters( 'rest_prepare_font_collection', new WP_REST_Response( array() ), $item, $request );
 		}
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) ) {
 			$links = $this->prepare_links( $item );
 			$response->add_links( $links );
 		}
@@ -298,10 +298,10 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 	protected function prepare_links( $collection ) {
 		return array(
 			'self'       => array(
-				'href' => rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $collection->slug ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $collection->slug ) ),
 			),
 			'collection' => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 		);
 	}
@@ -339,7 +339,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
 	 */
 	public function get_items_permissions_check( $request ) {
-		if ( current_user_can( 'edit_theme_options' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return true;
 		}
 
@@ -347,7 +347,7 @@ class WP_REST_Font_Collections_Controller extends WP_REST_Controller {
 			'rest_cannot_read',
 			__( 'Sorry, you are not allowed to access font collections.' ),
 			array(
-				'status' => rest_authorization_required_code(),
+				'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 			)
 		);
 	}

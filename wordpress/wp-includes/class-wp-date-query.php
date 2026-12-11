@@ -162,9 +162,9 @@ class WP_Date_Query {
 		}
 
 		if ( ! empty( $date_query['column'] ) ) {
-			$date_query['column'] = esc_sql( $date_query['column'] );
+			$date_query['column'] = WP_Formatting_Functions::esc_sql( $date_query['column'] );
 		} else {
-			$date_query['column'] = esc_sql( $default_column );
+			$date_query['column'] = WP_Formatting_Functions::esc_sql( $default_column );
 		}
 
 		$this->column = $this->validate_column( $this->column );
@@ -400,13 +400,13 @@ class WP_Date_Query {
 					$error = sprintf(
 						/* translators: Date query invalid date message. 1: Invalid value, 2: Type of value, 3: Minimum valid value, 4: Maximum valid value. */
 						__( 'Invalid value %1$s for %2$s. Expected value should be between %3$s and %4$s.' ),
-						'<code>' . esc_html( $_value ) . '</code>',
-						'<code>' . esc_html( $key ) . '</code>',
-						'<code>' . esc_html( $check['min'] ) . '</code>',
-						'<code>' . esc_html( $check['max'] ) . '</code>'
+						'<code>' . WP_Formatting_Functions::esc_html( $_value ) . '</code>',
+						'<code>' . WP_Formatting_Functions::esc_html( $key ) . '</code>',
+						'<code>' . WP_Formatting_Functions::esc_html( $check['min'] ) . '</code>',
+						'<code>' . WP_Formatting_Functions::esc_html( $check['max'] ) . '</code>'
 					);
 
-					_doing_it_wrong( __CLASS__, $error, '4.1.0' );
+					WP_Functions_Functions::_doing_it_wrong( __CLASS__, $error, '4.1.0' );
 
 					$valid = false;
 				}
@@ -426,13 +426,13 @@ class WP_Date_Query {
 
 		if ( $day_exists && $month_exists && $year_exists ) {
 			// 1. Checking day, month, year combination.
-			if ( ! wp_checkdate( $date_query['month'], $date_query['day'], $date_query['year'], sprintf( '%s-%s-%s', $date_query['year'], $date_query['month'], $date_query['day'] ) ) ) {
+			if ( ! WP_Functions_Functions::wp_checkdate( $date_query['month'], $date_query['day'], $date_query['year'], sprintf( '%s-%s-%s', $date_query['year'], $date_query['month'], $date_query['day'] ) ) ) {
 				$day_month_year_error_msg = sprintf(
 					/* translators: 1: Year, 2: Month, 3: Day of month. */
 					__( 'The following values do not describe a valid date: year %1$s, month %2$s, day %3$s.' ),
-					'<code>' . esc_html( $date_query['year'] ) . '</code>',
-					'<code>' . esc_html( $date_query['month'] ) . '</code>',
-					'<code>' . esc_html( $date_query['day'] ) . '</code>'
+					'<code>' . WP_Formatting_Functions::esc_html( $date_query['year'] ) . '</code>',
+					'<code>' . WP_Formatting_Functions::esc_html( $date_query['month'] ) . '</code>',
+					'<code>' . WP_Formatting_Functions::esc_html( $date_query['day'] ) . '</code>'
 				);
 
 				$valid = false;
@@ -442,12 +442,12 @@ class WP_Date_Query {
 			 * 2. checking day, month combination
 			 * We use 2012 because, as a leap year, it's the most permissive.
 			 */
-			if ( ! wp_checkdate( $date_query['month'], $date_query['day'], 2012, sprintf( '2012-%s-%s', $date_query['month'], $date_query['day'] ) ) ) {
+			if ( ! WP_Functions_Functions::wp_checkdate( $date_query['month'], $date_query['day'], 2012, sprintf( '2012-%s-%s', $date_query['month'], $date_query['day'] ) ) ) {
 				$day_month_year_error_msg = sprintf(
 					/* translators: 1: Month, 2: Day of month. */
 					__( 'The following values do not describe a valid date: month %1$s, day %2$s.' ),
-					'<code>' . esc_html( $date_query['month'] ) . '</code>',
-					'<code>' . esc_html( $date_query['day'] ) . '</code>'
+					'<code>' . WP_Formatting_Functions::esc_html( $date_query['month'] ) . '</code>',
+					'<code>' . WP_Formatting_Functions::esc_html( $date_query['day'] ) . '</code>'
 				);
 
 				$valid = false;
@@ -455,7 +455,7 @@ class WP_Date_Query {
 		}
 
 		if ( ! empty( $day_month_year_error_msg ) ) {
-			_doing_it_wrong( __CLASS__, $day_month_year_error_msg, '4.1.0' );
+			WP_Functions_Functions::_doing_it_wrong( __CLASS__, $day_month_year_error_msg, '4.1.0' );
 		}
 
 		return $valid;
@@ -489,7 +489,7 @@ class WP_Date_Query {
 			'user_registered',   // Part of $wpdb->users.
 		);
 
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			$valid_columns = array_merge(
 				$valid_columns,
 				array(
@@ -533,7 +533,7 @@ class WP_Date_Query {
 				),
 			);
 
-			if ( is_multisite() ) {
+			if ( WP_Load_Functions::is_multisite() ) {
 				$known_columns[ $wpdb->blogs ] = array(
 					'registered',
 					'last_updated',
@@ -727,7 +727,7 @@ class WP_Date_Query {
 		// The sub-parts of a $where part.
 		$where_parts = array();
 
-		$column = ( ! empty( $query['column'] ) ) ? esc_sql( $query['column'] ) : $this->column;
+		$column = ( ! empty( $query['column'] ) ) ? WP_Formatting_Functions::esc_sql( $query['column'] ) : $this->column;
 
 		$column = $this->validate_column( $column );
 
@@ -771,7 +771,7 @@ class WP_Date_Query {
 					if ( $value ) {
 						switch ( $sql_part ) {
 							case '_wp_mysql_week':
-								$where_parts[] = _wp_mysql_week( $column ) . " $compare $value";
+								$where_parts[] = WP_Functions_Functions::_wp_mysql_week( $column ) . " $compare $value";
 								break;
 							case 'WEEKDAY':
 								$where_parts[] = "$sql_part( $column ) + 1 $compare $value";
@@ -934,7 +934,7 @@ class WP_Date_Query {
 
 			// If no match is found, we don't support default_to_max.
 			if ( ! is_array( $datetime ) ) {
-				$wp_timezone = wp_timezone();
+				$wp_timezone = WP_Functions_Functions::wp_timezone();
 
 				// Assume local timezone if not provided.
 				$dt = date_create( $datetime, $wp_timezone );
@@ -949,7 +949,7 @@ class WP_Date_Query {
 
 		$datetime = array_map( 'absint', $datetime );
 
-		$datetime['year']   ??= (int) current_time( 'Y' );
+		$datetime['year']   ??= (int) WP_Functions_Functions::current_time( 'Y' );
 		$datetime['month']  ??= ( $default_to_max ) ? 12 : 1;
 		$datetime['day']    ??= ( $default_to_max ) ? (int) gmdate( 't', mktime( 0, 0, 0, $datetime['month'], 1, $datetime['year'] ) ) : 1;
 		$datetime['hour']   ??= ( $default_to_max ) ? 23 : 0;

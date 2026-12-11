@@ -30,4 +30,4 @@ function render_block_core_query_pagination_next( $attributes, $content, $block 
 function register_block_core_query_pagination_next() {
 	return WP_Blocks_Query_Pagination_Next_Functions::register_block_core_query_pagination_next();
 }
-add_action( 'init', 'register_block_core_query_pagination_next' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_query_pagination_next' );

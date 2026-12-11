@@ -78,7 +78,7 @@ final class WP_Abilities_Settings {
 	private function register_settings_get(): void {
 		$groups = array_values( array_unique( array_filter( array_column( $this->exposed_settings, 'group' ) ) ) );
 
-		wp_register_ability(
+		WP_Abilities_Api_Functions::wp_register_ability(
 			'core/settings-get',
 			array(
 				'label'                 => __( 'Get Settings' ),
@@ -111,9 +111,9 @@ final class WP_Abilities_Settings {
 	 * @return array<string, mixed> Map of exposed setting name to current value.
 	 */
 	private function execute_settings_get( $input = array() ): array {
-		$input  = rest_sanitize_object( $input );
+		$input  = WP_REST_Api_Functions::rest_sanitize_object( $input );
 		$group  = isset( $input['group'] ) && is_string( $input['group'] ) ? $input['group'] : '';
-		$fields = rest_sanitize_array( $input['fields'] ?? array() );
+		$fields = WP_REST_Api_Functions::rest_sanitize_array( $input['fields'] ?? array() );
 
 		$result = array();
 		foreach ( $this->exposed_settings as $exposed_name => $setting ) {
@@ -129,7 +129,7 @@ final class WP_Abilities_Settings {
 			 * default, or leave it out when it has none: get_option() would return false, which a
 			 * boolean schema accepts as a value and an array schema reads as an empty list.
 			 */
-			$value = get_option( $setting['option'], $setting['default'] );
+			$value = WP_Option_Functions::get_option( $setting['option'], $setting['default'] );
 			if ( null === $value ) {
 				continue;
 			}
@@ -143,12 +143,12 @@ final class WP_Abilities_Settings {
 			 * Leave out a value its schema rejects, before sanitizing (which could make it pass) or
 			 * after (which could make it fail), instead of failing output validation for every setting.
 			 */
-			if ( is_wp_error( rest_validate_value_from_schema( $value, $setting['schema'] ) ) ) {
+			if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $setting['schema'] ) ) ) {
 				continue;
 			}
 
-			$value = rest_sanitize_value_from_schema( $value, $setting['schema'] );
-			if ( is_wp_error( rest_validate_value_from_schema( $value, $setting['schema'] ) ) ) {
+			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $setting['schema'] );
+			if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $setting['schema'] ) ) ) {
 				continue;
 			}
 
@@ -209,7 +209,7 @@ final class WP_Abilities_Settings {
 		return array(
 			'type'                 => 'object',
 			'description'          => __( 'A map of setting name to its current value.' ),
-			'properties'           => wp_list_pluck( $this->exposed_settings, 'schema' ),
+			'properties'           => WP_Functions_Functions::wp_list_pluck( $this->exposed_settings, 'schema' ),
 			'additionalProperties' => false,
 		);
 	}
@@ -232,7 +232,7 @@ final class WP_Abilities_Settings {
 	private function get_exposed_settings(): array {
 		$settings = array();
 
-		foreach ( get_registered_settings() as $option_name => $args ) {
+		foreach ( WP_Option_Functions::get_registered_settings() as $option_name => $args ) {
 			if ( empty( $args['show_in_abilities'] ) ) {
 				continue;
 			}
@@ -248,14 +248,14 @@ final class WP_Abilities_Settings {
 			$exposed_name = empty( $show['name'] ) ? $option_name : (string) $show['name'];
 
 			if ( isset( $settings[ $exposed_name ] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: Option name, 2: Setting name exposed to abilities, 3: Option name. */
 						__( 'The "%1$s" setting is exposed to abilities as "%2$s", a name already used by the "%3$s" setting, which is no longer exposed.' ),
-						esc_html( $option_name ),
-						esc_html( $exposed_name ),
-						esc_html( $settings[ $exposed_name ]['option'] )
+						WP_Formatting_Functions::esc_html( $option_name ),
+						WP_Formatting_Functions::esc_html( $exposed_name ),
+						WP_Formatting_Functions::esc_html( $settings[ $exposed_name ]['option'] )
 					),
 					'7.2.0'
 				);
@@ -324,6 +324,6 @@ final class WP_Abilities_Settings {
 			$schema      = array_merge( $schema, $show_schema );
 		}
 
-		return rest_default_additional_properties_to_false( $schema );
+		return WP_REST_Api_Functions::rest_default_additional_properties_to_false( $schema );
 	}
 }

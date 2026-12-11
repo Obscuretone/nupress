@@ -166,7 +166,7 @@ abstract class WP_Sitemaps_Provider {
 			$basename = '/?' . http_build_query( $params, '', '&' );
 		}
 
-		return home_url( $basename );
+		return WP_Link_Template_Functions::home_url( $basename );
 	}
 
 	/**

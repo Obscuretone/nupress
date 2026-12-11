@@ -13,11 +13,11 @@ class WP_Blocks_Footnotes_Functions {
 			return '';
 		}
 
-		if ( post_password_required( $block->context['postId'] ) ) {
+		if ( WP_Post_Template_Functions::post_password_required( $block->context['postId'] ) ) {
 			return '';
 		}
 
-		$footnotes = get_post_meta( $block->context['postId'], 'footnotes', true );
+		$footnotes = WP_Post_Functions::get_post_meta( $block->context['postId'], 'footnotes', true );
 
 		if ( ! $footnotes ) {
 			return '';
@@ -39,9 +39,9 @@ class WP_Blocks_Footnotes_Functions {
 			$aria_label     = sprintf( __( 'Jump to footnote reference %1$d' ), $footnote_index );
 			$block_content .= sprintf(
 				'<li id="%1$s">%2$s <a href="#%1$s-link" aria-label="%3$s">↩︎</a></li>',
-				esc_attr( $footnote['id'] ),
-				wp_kses_post( $footnote['content'] ),
-				esc_attr( $aria_label )
+				WP_Formatting_Functions::esc_attr( $footnote['id'] ),
+				WP_Kses_Functions::wp_kses_post( $footnote['content'] ),
+				WP_Formatting_Functions::esc_attr( $aria_label )
 			);
 			++$footnote_index;
 		}
@@ -55,7 +55,7 @@ class WP_Blocks_Footnotes_Functions {
 
 	/** @see register_block_core_footnotes() */
 	public static function register_block_core_footnotes() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/footnotes',
 			array(
 				'render_callback' => 'render_block_core_footnotes',
@@ -65,15 +65,15 @@ class WP_Blocks_Footnotes_Functions {
 
 	/** @see register_block_core_footnotes_post_meta() */
 	public static function register_block_core_footnotes_post_meta() {
-		$post_types = get_post_types( array( 'show_in_rest' => true ) );
+		$post_types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ) );
 		foreach ( $post_types as $post_type ) {
 			// Only register the meta field if the post type supports the editor, custom fields, and revisions.
 			if (
-				post_type_supports( $post_type, 'editor' ) &&
-				post_type_supports( $post_type, 'custom-fields' ) &&
-				post_type_supports( $post_type, 'revisions' )
+				WP_Post_Functions::post_type_supports( $post_type, 'editor' ) &&
+				WP_Post_Functions::post_type_supports( $post_type, 'custom-fields' ) &&
+				WP_Post_Functions::post_type_supports( $post_type, 'revisions' )
 			) {
-				register_post_meta(
+				WP_Post_Functions::register_post_meta(
 					$post_type,
 					'footnotes',
 					array(
@@ -95,6 +95,6 @@ class WP_Blocks_Footnotes_Functions {
 
 	/** @see wp_get_footnotes_from_revision() */
 	public static function wp_get_footnotes_from_revision( $revision_field, $field, $revision ) {
-		return get_metadata( 'post', $revision->ID, $field, true );
+		return WP_Meta_Functions::get_metadata( 'post', $revision->ID, $field, true );
 	}
 }

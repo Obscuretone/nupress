@@ -8,7 +8,7 @@
  * @deprecated 5.6.0
  */
 
-_deprecated_file(
+WP_Functions_Functions::_deprecated_file(
 	basename( __FILE__ ),
 	'5.6.0',
 	'',

@@ -8,7 +8,7 @@
 class WP_Blocks_Index_Functions {
 	/** @see wp_register_core_block_metadata_collection() */
 	public static function wp_register_core_block_metadata_collection() {
-		wp_register_block_metadata_collection(
+		WP_Blocks_Functions::wp_register_block_metadata_collection(
 			BLOCKS_PATH,
 			BLOCKS_PATH . 'blocks-json.php'
 		);
@@ -16,15 +16,15 @@ class WP_Blocks_Index_Functions {
 
 	/** @see register_core_block_style_handles() */
 	public static function register_core_block_style_handles() {
-		$wp_version = wp_get_wp_version();
+		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
-		if ( ! wp_should_load_separate_core_block_assets() ) {
+		if ( ! WP_Script_Loader_Functions::wp_should_load_separate_core_block_assets() ) {
 			return;
 		}
 
-		$blocks_url   = includes_url( 'blocks/' );
-		$suffix       = wp_scripts_get_suffix();
-		$wp_styles    = wp_styles();
+		$blocks_url   = WP_Link_Template_Functions::includes_url( 'blocks/' );
+		$suffix       = WP_Script_Loader_Functions::wp_scripts_get_suffix();
+		$wp_styles    = WP_Functions_Wp_Styles_Functions::wp_styles();
 		$style_fields = array(
 			'style'       => 'style',
 			'editorStyle' => 'editor',
@@ -42,10 +42,10 @@ class WP_Blocks_Index_Functions {
 		 * Ignore transient cache when the development mode is set to 'core'. Why? To avoid interfering with
 		 * the core developer's workflow.
 		 */
-		$can_use_cached = ! wp_is_development_mode( 'core' );
+		$can_use_cached = ! WP_Load_Functions::wp_is_development_mode( 'core' );
 
 		if ( $can_use_cached ) {
-			$cached_files = get_transient( $transient_name );
+			$cached_files = WP_Option_Functions::get_transient( $transient_name );
 
 			// Check the validity of cached values by checking against the current WordPress version.
 			if (
@@ -73,7 +73,7 @@ class WP_Blocks_Index_Functions {
 
 			// Save core block style paths in cache when not in development mode.
 			if ( $can_use_cached ) {
-				set_transient(
+				WP_Option_Functions::set_transient(
 					$transient_name,
 					array(
 						'version' => $wp_version,
@@ -99,7 +99,7 @@ class WP_Blocks_Index_Functions {
 			$wp_styles->add_data( $style_handle, 'path', $path );
 
 			$rtl_file = "{$name}/{$filename}-rtl{$suffix}.css";
-			if ( is_rtl() && in_array( $rtl_file, $files, true ) ) {
+			if ( WP_L10n_Functions::is_rtl() && in_array( $rtl_file, $files, true ) ) {
 				$wp_styles->add_data( $style_handle, 'rtl', 'replace' );
 				$wp_styles->add_data( $style_handle, 'suffix', $suffix );
 				$wp_styles->add_data( $style_handle, 'path', str_replace( "{$suffix}.css", "-rtl{$suffix}.css", $path ) );
@@ -135,7 +135,7 @@ class WP_Blocks_Index_Functions {
 	public static function register_core_block_types_from_metadata() {
 		$block_folders = require BLOCKS_PATH . 'require-static-blocks.php';
 		foreach ( $block_folders as $block_folder ) {
-			register_block_type_from_metadata(
+			WP_Blocks_Functions::register_block_type_from_metadata(
 				BLOCKS_PATH . $block_folder
 			);
 		}

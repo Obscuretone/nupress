@@ -8,14 +8,14 @@
 class WP_Block_Template_Functions {
 	/** @see _add_template_loader_filters() */
 	public static function _add_template_loader_filters() {
-		if ( isset( $_GET['_wp-find-template'] ) && current_theme_supports( 'block-templates' ) ) {
-			add_action( 'pre_get_posts', '_resolve_template_for_new_post' );
+		if ( isset( $_GET['_wp-find-template'] ) && WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
+			WP_Plugin_Functions::add_action( 'pre_get_posts', '_resolve_template_for_new_post' );
 		}
 	}
 
 	/** @see wp_render_empty_block_template_warning() */
 	public static function wp_render_empty_block_template_warning( $block_template ) {
-		wp_enqueue_style( 'wp-empty-template-alert' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-empty-template-alert' );
 		return sprintf(
 			/* translators: %1$s: Block template title. %2$s: Empty template warning message. %3$s: Edit template link. %4$s: Edit template button label. */
 			'<div id="wp-empty-template-alert">
@@ -25,9 +25,9 @@ class WP_Block_Template_Functions {
 				%4$s
 			</a>
 		</div>',
-			esc_html( $block_template->title ),
+			WP_Formatting_Functions::esc_html( $block_template->title ),
 			__( 'This page is blank because the template is empty. You can reset or customize it in the Site Editor.' ),
-			get_edit_post_link( $block_template->wp_id, 'site-editor' ),
+			WP_Link_Template_Functions::get_edit_post_link( $block_template->wp_id, 'site-editor' ),
 			__( 'Edit template' )
 		);
 	}
@@ -36,7 +36,7 @@ class WP_Block_Template_Functions {
 	public static function locate_block_template( $template, $type, array $templates ) {
 		global $_wp_current_template_content, $_wp_current_template_id;
 
-		if ( ! current_theme_supports( 'block-templates' ) ) {
+		if ( ! WP_Theme_Functions::current_theme_supports( 'block-templates' ) ) {
 			return $template;
 		}
 
@@ -52,7 +52,7 @@ class WP_Block_Template_Functions {
 
 			// Locate the index of $template (without the theme directory path) in $templates.
 			$relative_template_path = str_replace(
-				array( get_stylesheet_directory() . '/', get_template_directory() . '/' ),
+				array( WP_Theme_Functions::get_stylesheet_directory() . '/', WP_Theme_Functions::get_template_directory() . '/' ),
 				'',
 				$template
 			);
@@ -63,18 +63,18 @@ class WP_Block_Template_Functions {
 			$templates = array_slice( $templates, 0, $index + 1 );
 		}
 
-		$block_template = resolve_block_template( $type, $templates, $template );
+		$block_template = WP_Block_Template_Functions::resolve_block_template( $type, $templates, $template );
 
 		if ( $block_template ) {
 			$_wp_current_template_id = $block_template->id;
 
 			if ( empty( $block_template->content ) ) {
 				if ( is_user_logged_in() ) {
-					$_wp_current_template_content = wp_render_empty_block_template_warning( $block_template );
+					$_wp_current_template_content = WP_Block_Template_Functions::wp_render_empty_block_template_warning( $block_template );
 				} else {
 					if ( $block_template->has_theme_file ) {
 						// Show contents from theme template if user is not logged in.
-						$theme_template               = _get_block_template_file( 'wp_template', $block_template->slug );
+						$theme_template               = WP_Block_Template_Utils_Functions::_get_block_template_file( 'wp_template', $block_template->slug );
 						$_wp_current_template_content = file_get_contents( $theme_template['path'] );
 					} else {
 						$_wp_current_template_content = $block_template->content;
@@ -84,7 +84,7 @@ class WP_Block_Template_Functions {
 				$_wp_current_template_content = $block_template->content;
 			}
 			if ( isset( $_GET['_wp-find-template'] ) ) {
-				wp_send_json_success( $block_template );
+				WP_Functions_Functions::wp_send_json_success( $block_template );
 			}
 		} else {
 			if ( $template ) {
@@ -93,7 +93,7 @@ class WP_Block_Template_Functions {
 
 			if ( 'index' === $type ) {
 				if ( isset( $_GET['_wp-find-template'] ) ) {
-					wp_send_json_error( array( 'message' => __( 'No matching template found.' ) ) );
+					WP_Functions_Functions::wp_send_json_error( array( 'message' => __( 'No matching template found.' ) ) );
 				}
 			} else {
 				return ''; // So that the template loader keeps looking for templates.
@@ -102,11 +102,11 @@ class WP_Block_Template_Functions {
 
 		// Add hooks for template canvas.
 		// Add viewport meta tag.
-		add_action( 'wp_head', '_block_template_viewport_meta_tag', 0 );
+		WP_Plugin_Functions::add_action( 'wp_head', '_block_template_viewport_meta_tag', 0 );
 
 		// Render title tag with content, regardless of whether theme has title-tag support.
-		remove_action( 'wp_head', '_wp_render_title_tag', 1 );    // Remove conditional title tag rendering...
-		add_action( 'wp_head', '_block_template_render_title_tag', 1 ); // ...and make it unconditional.
+		WP_Plugin_Functions::remove_action( 'wp_head', '_wp_render_title_tag', 1 );    // Remove conditional title tag rendering...
+		WP_Plugin_Functions::add_action( 'wp_head', '_block_template_render_title_tag', 1 ); // ...and make it unconditional.
 
 		// This file will be included instead of the theme's template file.
 		return ABSPATH . WPINC . '/template-canvas.php';
@@ -114,7 +114,7 @@ class WP_Block_Template_Functions {
 
 	/** @see _block_template_render_title_tag() */
 	public static function _block_template_render_title_tag() {
-		echo '<title>' . wp_get_document_title() . '</title>' . "\n";
+		echo '<title>' . WP_General_Template_Functions::wp_get_document_title() . '</title>' . "\n";
 	}
 
 	/** @see get_the_block_template_html() */
@@ -130,8 +130,8 @@ class WP_Block_Template_Functions {
 
 		$content = $wp_embed->run_shortcode( $_wp_current_template_content );
 		$content = $wp_embed->autoembed( $content );
-		$content = shortcode_unautop( $content );
-		$content = do_shortcode( $content );
+		$content = WP_Formatting_Functions::shortcode_unautop( $content );
+		$content = WP_Shortcodes_Functions::do_shortcode( $content );
 
 		/*
 		 * Most block themes omit the `core/query` and `core/post-template` blocks in their singular content templates.
@@ -153,22 +153,22 @@ class WP_Block_Template_Functions {
 		 */
 		if (
 			$_wp_current_template_id &&
-			str_starts_with( $_wp_current_template_id, get_stylesheet() . '//' ) &&
-			is_singular() &&
+			str_starts_with( $_wp_current_template_id, WP_Theme_Functions::get_stylesheet() . '//' ) &&
+			WP_Query_Functions::is_singular() &&
 			1 === $wp_query->post_count &&
-			have_posts()
+			WP_Query_Functions::have_posts()
 		) {
-			while ( have_posts() ) {
-				the_post();
-				$content = do_blocks( $content );
+			while ( WP_Query_Functions::have_posts() ) {
+				WP_Query_Functions::the_post();
+				$content = WP_Blocks_Functions::do_blocks( $content );
 			}
 		} else {
-			$content = do_blocks( $content );
+			$content = WP_Blocks_Functions::do_blocks( $content );
 		}
 
-		$content = wptexturize( $content );
-		$content = convert_smilies( $content );
-		$content = wp_filter_content_tags( $content, 'template' );
+		$content = WP_Formatting_Functions::wptexturize( $content );
+		$content = WP_Formatting_Functions::convert_smilies( $content );
+		$content = WP_Media_Functions::wp_filter_content_tags( $content, 'template' );
 		$content = str_replace( ']]>', ']]&gt;', $content );
 
 		// Wrap block template in .wp-site-blocks to allow for specific descendant styles
@@ -177,13 +177,13 @@ class WP_Block_Template_Functions {
 
 		// Back-compat for plugins that disable functionality by unhooking one of these actions.
 		if (
-			! has_action( 'wp_footer', 'the_block_template_skip_link' ) ||
-			! has_action( 'wp_enqueue_scripts', 'wp_enqueue_block_template_skip_link' )
+			! WP_Plugin_Functions::has_action( 'wp_footer', 'the_block_template_skip_link' ) ||
+			! WP_Plugin_Functions::has_action( 'wp_enqueue_scripts', 'wp_enqueue_block_template_skip_link' )
 		) {
 			return $template_html;
 		}
 
-		return _block_template_add_skip_link( $template_html );
+		return WP_Block_Template_Functions::_block_template_add_skip_link( $template_html );
 	}
 
 	/** @see _block_template_viewport_meta_tag() */
@@ -218,7 +218,7 @@ class WP_Block_Template_Functions {
 			return;
 		}
 
-		remove_filter( 'pre_get_posts', '_resolve_template_for_new_post' );
+		WP_Plugin_Functions::remove_filter( 'pre_get_posts', '_resolve_template_for_new_post' );
 
 		// Pages.
 		$page_id = $wp_query->query['page_id'] ?? null;
@@ -227,12 +227,12 @@ class WP_Block_Template_Functions {
 		$p = $wp_query->query['p'] ?? null;
 
 		$post_id = $page_id ? $page_id : $p;
-		$post    = get_post( $post_id );
+		$post    = WP_Post_Functions::get_post( $post_id );
 
 		if (
 			$post &&
 			'auto-draft' === $post->post_status &&
-			current_user_can( 'edit_post', $post->ID )
+			WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID )
 		) {
 			$wp_query->set( 'post_status', 'auto-draft' );
 		}
@@ -267,7 +267,7 @@ class WP_Block_Template_Functions {
 		$query     = array(
 			'slug__in' => $slugs,
 		);
-		$templates = get_block_templates( $query );
+		$templates = WP_Block_Template_Utils_Functions::get_block_templates( $query );
 
 		// Order these templates per slug priority.
 		// Build map of template slugs to their priority in the current hierarchy.
@@ -280,8 +280,8 @@ class WP_Block_Template_Functions {
 			}
 		);
 
-		$theme_base_path        = get_stylesheet_directory() . DIRECTORY_SEPARATOR;
-		$parent_theme_base_path = get_template_directory() . DIRECTORY_SEPARATOR;
+		$theme_base_path        = WP_Theme_Functions::get_stylesheet_directory() . DIRECTORY_SEPARATOR;
+		$parent_theme_base_path = WP_Theme_Functions::get_template_directory() . DIRECTORY_SEPARATOR;
 
 		// Is the active theme a child theme, and is the PHP fallback template part of it?
 		if (
@@ -308,8 +308,8 @@ class WP_Block_Template_Functions {
 				// (The reason for this is that we want it to be associated with the active theme
 				// -- not its parent -- once we edit it and store it to the DB as a wp_template CPT.)
 				// Instead, we use _get_block_template_file() to locate the block template file.
-				$template_file = _get_block_template_file( 'wp_template', $fallback_template_slug );
-				if ( $template_file && get_template() === $template_file['theme'] ) {
+				$template_file = WP_Block_Template_Utils_Functions::_get_block_template_file( 'wp_template', $fallback_template_slug );
+				if ( $template_file && WP_Theme_Functions::get_template() === $template_file['theme'] ) {
 					// The block template is part of the parent theme, so we
 					// have to give precedence to the child theme's PHP template.
 					array_shift( $templates );
@@ -364,7 +364,7 @@ class WP_Block_Template_Functions {
 
 		$skip_link = sprintf(
 			'<a class="skip-link screen-reader-text" id="wp-skip-link" href="%s">%s</a>',
-			esc_url( '#' . $skip_link_target_id ),
+			WP_Formatting_Functions::esc_url( '#' . $skip_link_target_id ),
 			/* translators: Hidden accessibility text. */
 			esc_html__( 'Skip to content' )
 		);

@@ -18,30 +18,30 @@ class WP_Block_Bindings_Post_Meta_Functions {
 		$post_id = $block_instance->context['postId'];
 
 		// If a post isn't public, we need to prevent unauthorized users from accessing the post meta.
-		$post = get_post( $post_id );
-		if ( ( ! is_post_publicly_viewable( $post ) && ! current_user_can( 'read_post', $post_id ) ) || post_password_required( $post ) ) {
+		$post = WP_Post_Functions::get_post( $post_id );
+		if ( ( ! WP_Post_Functions::is_post_publicly_viewable( $post ) && ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_id ) ) || WP_Post_Template_Functions::post_password_required( $post ) ) {
 			return null;
 		}
 
 		// Check if the meta field is protected.
-		if ( is_protected_meta( $source_args['key'], 'post' ) ) {
+		if ( WP_Meta_Functions::is_protected_meta( $source_args['key'], 'post' ) ) {
 			return null;
 		}
 
 		// Check if the meta field is registered to be shown in REST.
-		$meta_keys = get_registered_meta_keys( 'post', $block_instance->context['postType'] );
+		$meta_keys = WP_Meta_Functions::get_registered_meta_keys( 'post', $block_instance->context['postType'] );
 		// Add fields registered for all subtypes.
-		$meta_keys = array_merge( $meta_keys, get_registered_meta_keys( 'post', '' ) );
+		$meta_keys = array_merge( $meta_keys, WP_Meta_Functions::get_registered_meta_keys( 'post', '' ) );
 		if ( empty( $meta_keys[ $source_args['key'] ]['show_in_rest'] ) ) {
 			return null;
 		}
 
-		return get_post_meta( $post_id, $source_args['key'], true );
+		return WP_Post_Functions::get_post_meta( $post_id, $source_args['key'], true );
 	}
 
 	/** @see _register_block_bindings_post_meta_source() */
 	public static function _register_block_bindings_post_meta_source() {
-		register_block_bindings_source(
+		WP_Block_Bindings_Functions::register_block_bindings_source(
 			'core/post-meta',
 			array(
 				'label'              => _x( 'Post Meta', 'block bindings source' ),

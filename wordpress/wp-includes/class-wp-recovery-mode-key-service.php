@@ -48,7 +48,7 @@ final class WP_Recovery_Mode_Key_Service {
 		$records = $this->get_keys();
 
 		$records[ $token ] = array(
-			'hashed_key' => wp_fast_hash( $key ),
+			'hashed_key' => WP_Functions_Functions::wp_fast_hash( $key ),
 			'created_at' => time(),
 		);
 
@@ -94,7 +94,7 @@ final class WP_Recovery_Mode_Key_Service {
 			return new WP_Error( 'invalid_recovery_key_format', __( 'Invalid recovery key format.' ) );
 		}
 
-		if ( ! wp_verify_fast_hash( $key, $record['hashed_key'] ) ) {
+		if ( ! WP_Functions_Functions::wp_verify_fast_hash( $key, $record['hashed_key'] ) ) {
 			return new WP_Error( 'hash_mismatch', __( 'Invalid recovery key.' ) );
 		}
 
@@ -165,7 +165,7 @@ final class WP_Recovery_Mode_Key_Service {
 	 * }
 	 */
 	private function get_keys() {
-		return (array) get_option( $this->option_name, array() );
+		return (array) WP_Option_Functions::get_option( $this->option_name, array() );
 	}
 
 	/**
@@ -188,6 +188,6 @@ final class WP_Recovery_Mode_Key_Service {
 	 * @return bool True on success, false on failure.
 	 */
 	private function update_keys( array $keys ) {
-		return update_option( $this->option_name, $keys, false );
+		return WP_Option_Functions::update_option( $this->option_name, $keys, false );
 	}
 }

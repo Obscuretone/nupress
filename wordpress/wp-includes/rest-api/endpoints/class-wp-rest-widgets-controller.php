@@ -48,7 +48,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 * @since 5.8.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			$this->rest_base,
 			array(
@@ -69,7 +69,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			$this->rest_base . '/(?P<id>[\w\-]+)',
 			array(
@@ -118,7 +118,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		foreach ( wp_get_sidebars_widgets() as $sidebar_id => $widget_ids ) {
+		foreach ( WP_Widgets_Functions::wp_get_sidebars_widgets() as $sidebar_id => $widget_ids ) {
 			if ( $this->check_read_sidebar_permission( $sidebar_id ) ) {
 				return true;
 			}
@@ -146,19 +146,19 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$prepared          = array();
 		$permissions_check = $this->permissions_check( $request );
 
-		foreach ( wp_get_sidebars_widgets() as $sidebar_id => $widget_ids ) {
+		foreach ( WP_Widgets_Functions::wp_get_sidebars_widgets() as $sidebar_id => $widget_ids ) {
 			if ( isset( $request['sidebar'] ) && $sidebar_id !== $request['sidebar'] ) {
 				continue;
 			}
 
-			if ( is_wp_error( $permissions_check ) && ! $this->check_read_sidebar_permission( $sidebar_id ) ) {
+			if ( WP_Load_Functions::is_wp_error( $permissions_check ) && ! $this->check_read_sidebar_permission( $sidebar_id ) ) {
 				continue;
 			}
 
 			foreach ( $widget_ids as $widget_id ) {
 				$response = $this->prepare_item_for_response( compact( 'sidebar_id', 'widget_id' ), $request );
 
-				if ( ! is_wp_error( $response ) ) {
+				if ( ! WP_Load_Functions::is_wp_error( $response ) ) {
 					$prepared[] = $this->prepare_response_for_collection( $response );
 				}
 			}
@@ -179,7 +179,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$this->retrieve_widgets();
 
 		$widget_id  = $request['id'];
-		$sidebar_id = wp_find_widgets_sidebar( $widget_id );
+		$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $widget_id );
 
 		if ( $sidebar_id && $this->check_read_sidebar_permission( $sidebar_id ) ) {
 			return true;
@@ -197,7 +197,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 * @return bool Whether the sidebar can be read.
 	 */
 	protected function check_read_sidebar_permission( $sidebar_id ) {
-		$sidebar = wp_get_sidebar( $sidebar_id );
+		$sidebar = WP_Widgets_Functions::wp_get_sidebar( $sidebar_id );
 
 		return ! empty( $sidebar['show_in_rest'] );
 	}
@@ -214,7 +214,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$this->retrieve_widgets();
 
 		$widget_id  = $request['id'];
-		$sidebar_id = wp_find_widgets_sidebar( $widget_id );
+		$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $widget_id );
 
 		if ( is_null( $sidebar_id ) ) {
 			return new WP_Error(
@@ -252,17 +252,17 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 
 		$widget_id = $this->save_widget( $request, $sidebar_id );
 
-		if ( is_wp_error( $widget_id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $widget_id ) ) {
 			return $widget_id;
 		}
 
-		wp_assign_widget_to_sidebar( $widget_id, $sidebar_id );
+		WP_Widgets_Functions::wp_assign_widget_to_sidebar( $widget_id, $sidebar_id );
 
 		$request['context'] = 'edit';
 
 		$response = $this->prepare_item_for_response( compact( 'sidebar_id', 'widget_id' ), $request );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
@@ -306,14 +306,14 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		 *
 		 * See https://core.trac.wordpress.org/ticket/53657.
 		 */
-		wp_get_sidebars_widgets();
+		WP_Widgets_Functions::wp_get_sidebars_widgets();
 		$this->retrieve_widgets();
 
 		$widget_id  = $request['id'];
-		$sidebar_id = wp_find_widgets_sidebar( $widget_id );
+		$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $widget_id );
 
 		// Allow sidebar to be unset or missing when widget is not a WP_Widget.
-		$parsed_id     = wp_parse_widget_id( $widget_id );
+		$parsed_id     = WP_Widgets_Functions::wp_parse_widget_id( $widget_id );
 		$widget_object = $wp_widget_factory->get_widget_object( $parsed_id['id_base'] );
 		if ( is_null( $sidebar_id ) && $widget_object ) {
 			return new WP_Error(
@@ -328,7 +328,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			$request->has_param( 'form_data' )
 		) {
 			$maybe_error = $this->save_widget( $request, $sidebar_id );
-			if ( is_wp_error( $maybe_error ) ) {
+			if ( WP_Load_Functions::is_wp_error( $maybe_error ) ) {
 				return $maybe_error;
 			}
 		}
@@ -336,7 +336,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		if ( $request->has_param( 'sidebar' ) ) {
 			if ( $sidebar_id !== $request['sidebar'] ) {
 				$sidebar_id = $request['sidebar'];
-				wp_assign_widget_to_sidebar( $widget_id, $sidebar_id );
+				WP_Widgets_Functions::wp_assign_widget_to_sidebar( $widget_id, $sidebar_id );
 			}
 		}
 
@@ -381,11 +381,11 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		 *
 		 * See https://core.trac.wordpress.org/ticket/53657.
 		 */
-		wp_get_sidebars_widgets();
+		WP_Widgets_Functions::wp_get_sidebars_widgets();
 		$this->retrieve_widgets();
 
 		$widget_id  = $request['id'];
-		$sidebar_id = wp_find_widgets_sidebar( $widget_id );
+		$sidebar_id = WP_Widgets_Functions::wp_find_widgets_sidebar( $widget_id );
 
 		if ( is_null( $sidebar_id ) ) {
 			return new WP_Error(
@@ -400,7 +400,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		if ( $request['force'] ) {
 			$response = $this->prepare_item_for_response( compact( 'widget_id', 'sidebar_id' ), $request );
 
-			$parsed_id = wp_parse_widget_id( $widget_id );
+			$parsed_id = WP_Widgets_Functions::wp_parse_widget_id( $widget_id );
 			$id_base   = $parsed_id['id_base'];
 
 			$original_post    = $_POST;
@@ -440,7 +440,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 				$widget_object->updated = false;
 			}
 
-			wp_assign_widget_to_sidebar( $widget_id, '' );
+			WP_Widgets_Functions::wp_assign_widget_to_sidebar( $widget_id, '' );
 
 			$response->set_data(
 				array(
@@ -449,7 +449,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 				)
 			);
 		} else {
-			wp_assign_widget_to_sidebar( $widget_id, 'wp_inactive_widgets' );
+			WP_Widgets_Functions::wp_assign_widget_to_sidebar( $widget_id, 'wp_inactive_widgets' );
 
 			$response = $this->prepare_item_for_response(
 				array(
@@ -484,12 +484,12 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error
 	 */
 	protected function permissions_check( $request ) {
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return new WP_Error(
 				'rest_cannot_manage_widgets',
 				__( 'Sorry, you are not allowed to manage widgets on this site.' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 				)
 			);
 		}
@@ -506,7 +506,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 	 */
 	protected function retrieve_widgets() {
 		if ( ! $this->widgets_retrieved ) {
-			retrieve_widgets();
+			WP_Widgets_Functions::retrieve_widgets();
 			$this->widgets_retrieved = true;
 		}
 	}
@@ -531,7 +531,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		if ( isset( $request['id'] ) ) {
 			// Saving an existing widget.
 			$id            = $request['id'];
-			$parsed_id     = wp_parse_widget_id( $id );
+			$parsed_id     = WP_Widgets_Functions::wp_parse_widget_id( $id );
 			$id_base       = $parsed_id['id_base'];
 			$number        = $parsed_id['number'] ?? null;
 			$widget_object = $wp_widget_factory->get_widget_object( $id_base );
@@ -540,7 +540,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			// Saving a new widget.
 			$id_base       = $request['id_base'];
 			$widget_object = $wp_widget_factory->get_widget_object( $id_base );
-			$number        = $widget_object ? next_widget_id_number( $id_base ) : null;
+			$number        = $widget_object ? WP_Admin_Widgets_Functions::next_widget_id_number( $id_base ) : null;
 			$id            = $widget_object ? $id_base . '-' . $number : $id_base;
 			$creating      = true;
 		} else {
@@ -611,7 +611,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$original_request = $_REQUEST;
 
 		foreach ( $form_data as $key => $value ) {
-			$slashed_value    = wp_slash( $value );
+			$slashed_value    = WP_Formatting_Functions::wp_slash( $value );
 			$_POST[ $key ]    = $slashed_value;
 			$_REQUEST[ $key ] = $slashed_value;
 		}
@@ -689,7 +689,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 			return apply_filters( 'rest_prepare_widget', new WP_REST_Response( array() ), $widget, $request );
 		}
 
-		$parsed_id = wp_parse_widget_id( $widget_id );
+		$parsed_id = WP_Widgets_Functions::wp_parse_widget_id( $widget_id );
 		$fields    = $this->get_fields_for_response( $request );
 
 		$prepared = array(
@@ -702,20 +702,20 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		);
 
 		if (
-			rest_is_field_included( 'rendered', $fields ) &&
+			WP_REST_Api_Functions::rest_is_field_included( 'rendered', $fields ) &&
 			'wp_inactive_widgets' !== $sidebar_id
 		) {
-			$prepared['rendered'] = trim( wp_render_widget( $widget_id, $sidebar_id ) );
+			$prepared['rendered'] = trim( WP_Widgets_Functions::wp_render_widget( $widget_id, $sidebar_id ) );
 		}
 
-		if ( rest_is_field_included( 'rendered_form', $fields ) ) {
-			$rendered_form = wp_render_widget_control( $widget_id );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'rendered_form', $fields ) ) {
+			$rendered_form = WP_Widgets_Functions::wp_render_widget_control( $widget_id );
 			if ( ! is_null( $rendered_form ) ) {
 				$prepared['rendered_form'] = trim( $rendered_form );
 			}
 		}
 
-		if ( rest_is_field_included( 'instance', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'instance', $fields ) ) {
 			$widget_object = $wp_widget_factory->get_widget_object( $parsed_id['id_base'] );
 			if ( $widget_object && isset( $parsed_id['number'] ) ) {
 				$all_instances                   = $widget_object->get_settings();
@@ -735,9 +735,9 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 		$prepared = $this->add_additional_fields_to_object( $prepared, $request );
 		$prepared = $this->filter_response_by_context( $prepared, $context );
 
-		$response = rest_ensure_response( $prepared );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $prepared );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $prepared ) );
 		}
 
@@ -766,17 +766,17 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 
 		return array(
 			'self'                      => array(
-				'href' => rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $prepared['id'] ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $prepared['id'] ) ),
 			),
 			'collection'                => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 			'about'                     => array(
-				'href'       => rest_url( sprintf( 'wp/v2/widget-types/%s', $id_base ) ),
+				'href'       => WP_REST_Api_Functions::rest_url( sprintf( 'wp/v2/widget-types/%s', $id_base ) ),
 				'embeddable' => true,
 			),
 			'https://api.w.org/sidebar' => array(
-				'href' => rest_url( sprintf( 'wp/v2/sidebars/%s/', $prepared['sidebar'] ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( 'wp/v2/sidebars/%s/', $prepared['sidebar'] ) ),
 			),
 		);
 	}
@@ -874,7 +874,7 @@ class WP_REST_Widgets_Controller extends WP_REST_Controller {
 					'arg_options' => array(
 						'sanitize_callback' => static function ( $form_data ) {
 							$array = array();
-							wp_parse_str( $form_data, $array );
+							WP_Formatting_Functions::wp_parse_str( $form_data, $array );
 							return $array;
 						},
 					),

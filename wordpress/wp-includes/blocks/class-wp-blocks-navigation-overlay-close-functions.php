@@ -19,7 +19,7 @@ class WP_Blocks_Navigation_Overlay_Close_Functions {
 		}
 
 		if ( $show_text ) {
-			$button_text .= '<span class="wp-block-navigation-overlay-close__text">' . wp_kses_post( $text ) . '</span>';
+			$button_text .= '<span class="wp-block-navigation-overlay-close__text">' . WP_Kses_Functions::wp_kses_post( $text ) . '</span>';
 		}
 
 		$wrapper_attributes = get_block_wrapper_attributes();
@@ -35,7 +35,7 @@ class WP_Blocks_Navigation_Overlay_Close_Functions {
 
 	/** @see register_block_core_navigation_overlay_close() */
 	public static function register_block_core_navigation_overlay_close() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/navigation-overlay-close',
 			array(
 				'render_callback' => 'render_block_core_navigation_overlay_close',

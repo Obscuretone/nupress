@@ -8,22 +8,22 @@
 class WP_Script_Modules_Functions {
 	/** @see wp_register_script_module() */
 	public static function wp_register_script_module( string $id, string $src, array $deps = array(), $version = false, array $args = array() ) {
-		wp_script_modules()->register( $id, $src, $deps, $version, $args );
+		WP_Script_Modules_Functions::wp_script_modules()->register( $id, $src, $deps, $version, $args );
 	}
 
 	/** @see wp_enqueue_script_module() */
 	public static function wp_enqueue_script_module( string $id, string $src = '', array $deps = array(), $version = false, array $args = array() ) {
-		wp_script_modules()->enqueue( $id, $src, $deps, $version, $args );
+		WP_Script_Modules_Functions::wp_script_modules()->enqueue( $id, $src, $deps, $version, $args );
 	}
 
 	/** @see wp_dequeue_script_module() */
 	public static function wp_dequeue_script_module( string $id ) {
-		wp_script_modules()->dequeue( $id );
+		WP_Script_Modules_Functions::wp_script_modules()->dequeue( $id );
 	}
 
 	/** @see wp_deregister_script_module() */
 	public static function wp_deregister_script_module( string $id ) {
-		wp_script_modules()->deregister( $id );
+		WP_Script_Modules_Functions::wp_script_modules()->deregister( $id );
 	}
 
 	/** @see wp_enqueue_block_editor_script_modules() */
@@ -32,7 +32,7 @@ class WP_Script_Modules_Functions {
 		 * Enqueue the LaTeX to MathML loader for the math block editor.
 		 * The loader dynamically imports the main LaTeX to MathML module when needed.
 		 */
-		wp_enqueue_script_module( '@wordpress/latex-to-mathml/loader' );
+		WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/latex-to-mathml/loader' );
 	}
 
 	/** @see wp_script_modules() */
@@ -48,12 +48,12 @@ class WP_Script_Modules_Functions {
 
 	/** @see wp_set_script_module_translations() */
 	public static function wp_set_script_module_translations( string $id, string $domain = 'default', string $path = '' ): bool {
-		return wp_script_modules()->set_translations( $id, $domain, $path );
+		return WP_Script_Modules_Functions::wp_script_modules()->set_translations( $id, $domain, $path );
 	}
 
 	/** @see wp_default_script_modules() */
 	public static function wp_default_script_modules() {
-		$suffix = defined( 'WP_RUN_CORE_TESTS' ) ? '.min' : wp_scripts_get_suffix();
+		$suffix = defined( 'WP_RUN_CORE_TESTS' ) ? '.min' : WP_Script_Loader_Functions::wp_scripts_get_suffix();
 
 		/*
 		 * Expects multidimensional array like:
@@ -96,7 +96,7 @@ class WP_Script_Modules_Functions {
 
 			// Marks all Core blocks as compatible with client-side navigation.
 			if ( str_starts_with( $script_module_id, '@wordpress/block-library' ) ) {
-				wp_interactivity()->add_client_navigation_support_to_script_module( $script_module_id );
+				WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->add_client_navigation_support_to_script_module( $script_module_id );
 			}
 
 			// VIPS files and the video-conversion worker are always minified — the
@@ -108,9 +108,9 @@ class WP_Script_Modules_Functions {
 				$file_name = str_replace( '.js', $suffix . '.js', $file_name );
 			}
 
-			$path        = includes_url( "js/dist/script-modules/{$file_name}" );
+			$path        = WP_Link_Template_Functions::includes_url( "js/dist/script-modules/{$file_name}" );
 			$module_deps = $script_module_data['module_dependencies'] ?? array();
-			wp_register_script_module( $script_module_id, $path, $module_deps, $script_module_data['version'], $args );
+			WP_Script_Modules_Functions::wp_register_script_module( $script_module_id, $path, $module_deps, $script_module_data['version'], $args );
 		}
 	}
 

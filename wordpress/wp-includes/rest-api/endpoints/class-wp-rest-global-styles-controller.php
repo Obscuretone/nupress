@@ -38,7 +38,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 * @since 5.9.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/themes/(?P<stylesheet>[\/\s%\w\.\(\)\[\]\@_\-]+)/variations',
 			array(
@@ -58,7 +58,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		);
 
 		// List themes global styles.
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			// The route.
 			sprintf(
@@ -88,7 +88,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		);
 
 		// Lists/updates a single global style variation based on the given id.
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[\/\d+]+)',
 			array(
@@ -149,7 +149,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			return $error;
 		}
 
-		$post = get_post( $id );
+		$post = WP_Post_Functions::get_post( $id );
 		if ( empty( $post ) || empty( $post->ID ) || $this->post_type !== $post->post_type ) {
 			return $error;
 		}
@@ -167,7 +167,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		$post = $this->get_post( $request['id'] );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
@@ -175,7 +175,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			return new WP_Error(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit this global style.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -183,7 +183,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			return new WP_Error(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to view this global style.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -199,7 +199,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 * @return bool Whether the post can be read.
 	 */
 	public function check_read_permission( $post ) {
-		return current_user_can( 'read_post', $post->ID );
+		return WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID );
 	}
 
 	/**
@@ -212,7 +212,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function update_item_permissions_check( $request ) {
 		$post = $this->get_post( $request['id'] );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
@@ -220,7 +220,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			return new WP_Error(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this global style.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -241,7 +241,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		$changes     = new stdClass();
 		$changes->ID = $request['id'];
 
-		$post            = get_post( $request['id'] );
+		$post            = WP_Post_Functions::get_post( $request['id'] );
 		$existing_config = array();
 		if ( $post ) {
 			$existing_config     = json_decode( $post->post_content, true );
@@ -257,7 +257,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			if ( isset( $request['styles'] ) ) {
 				if ( isset( $request['styles']['css'] ) ) {
 					$css_validation_result = $this->validate_custom_css( $request['styles']['css'] );
-					if ( is_wp_error( $css_validation_result ) ) {
+					if ( WP_Load_Functions::is_wp_error( $css_validation_result ) ) {
 						return $css_validation_result;
 					}
 				}
@@ -268,7 +268,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 
 			// Register theme-defined variations e.g. from block style variation partials under `/styles`.
 			$variations = WP_Theme_JSON_Resolver::get_style_variations( 'block' );
-			wp_register_block_style_variations_from_theme_json_partials( $variations );
+			WP_Block_Supports_Block_Style_Variations_Functions::wp_register_block_style_variations_from_theme_json_partials( $variations );
 
 			if ( isset( $request['settings'] ) ) {
 				$config['settings'] = $request['settings'];
@@ -284,7 +284,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			 * This data is later re-encoded by {@see wp_filter_global_styles_post()}.
 			 * The escaping is also applied here as a precaution.
 			 */
-			$changes->post_content = wp_json_encode( $config, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP );
+			$changes->post_content = WP_Functions_Functions::wp_json_encode( $config, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP );
 		}
 
 		// Post title.
@@ -323,31 +323,31 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		$fields = $this->get_fields_for_response( $request );
 		$data   = array();
 
-		if ( rest_is_field_included( 'id', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'id', $fields ) ) {
 			$data['id'] = $post->ID;
 		}
 
-		if ( rest_is_field_included( 'title', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title', $fields ) ) {
 			$data['title'] = array();
 		}
-		if ( rest_is_field_included( 'title.raw', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.raw', $fields ) ) {
 			$data['title']['raw'] = $post->post_title;
 		}
-		if ( rest_is_field_included( 'title.rendered', $fields ) ) {
-			add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.rendered', $fields ) ) {
+			WP_Plugin_Functions::add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			WP_Plugin_Functions::add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 
-			$data['title']['rendered'] = get_the_title( $post->ID );
+			$data['title']['rendered'] = WP_Post_Template_Functions::get_the_title( $post->ID );
 
-			remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			WP_Plugin_Functions::remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			WP_Plugin_Functions::remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 		}
 
-		if ( rest_is_field_included( 'settings', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'settings', $fields ) ) {
 			$data['settings'] = ! empty( $config['settings'] ) && $is_global_styles_user_theme_json ? $config['settings'] : new stdClass();
 		}
 
-		if ( rest_is_field_included( 'styles', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'styles', $fields ) ) {
 			$data['styles'] = ! empty( $config['styles'] ) && $is_global_styles_user_theme_json ? $config['styles'] : new stdClass();
 		}
 
@@ -356,9 +356,9 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		$data    = $this->filter_response_by_context( $data, $context );
 
 		// Wrap the data in a response object.
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			// The ID is passed on purpose, since subclasses that override prepare_links() may expect an ID rather than a post object.
 			$links = $this->prepare_links( $post->ID );
 
@@ -405,19 +405,19 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 
 		$links = array(
 			'self'  => array(
-				'href' => rest_url( trailingslashit( $base ) . $id ),
+				'href' => WP_REST_Api_Functions::rest_url( WP_Formatting_Functions::trailingslashit( $base ) . $id ),
 			),
 			'about' => array(
-				'href' => rest_url( 'wp/v2/types/' . $this->post_type ),
+				'href' => WP_REST_Api_Functions::rest_url( 'wp/v2/types/' . $this->post_type ),
 			),
 		);
 
-		if ( post_type_supports( $this->post_type, 'revisions' ) ) {
-			$revisions                = wp_get_latest_revision_id_and_total_count( $post );
-			$revisions_count          = ! is_wp_error( $revisions ) ? $revisions['count'] : 0;
+		if ( WP_Post_Functions::post_type_supports( $this->post_type, 'revisions' ) ) {
+			$revisions                = WP_Revision_Functions::wp_get_latest_revision_id_and_total_count( $post );
+			$revisions_count          = ! WP_Load_Functions::is_wp_error( $revisions ) ? $revisions['count'] : 0;
 			$revisions_base           = sprintf( '/%s/%d/revisions', $base, $id );
 			$links['version-history'] = array(
-				'href'  => rest_url( $revisions_base ),
+				'href'  => WP_REST_Api_Functions::rest_url( $revisions_base ),
 				'count' => $revisions_count,
 			);
 		}
@@ -439,12 +439,12 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	protected function get_available_actions( $post, $request ) {
 		$rels = array();
 
-		$post_type = get_post_type_object( $post->post_type );
-		if ( current_user_can( $post_type->cap->publish_posts ) ) {
+		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
+		if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
 			$rels[] = 'https://api.w.org/action-publish';
 		}
 
-		if ( current_user_can( 'edit_css' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_css' ) ) {
 			$rels[] = 'https://api.w.org/action-edit-css';
 		}
 
@@ -536,12 +536,12 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		 * Verify if the current user has edit_posts capability.
 		 * This capability is required to view global styles.
 		 */
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
 
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-			if ( current_user_can( $post_type->cap->edit_posts ) ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
 		}
@@ -549,7 +549,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		/*
 		 * Verify if the current user has edit_theme_options capability.
 		 */
-		if ( current_user_can( 'edit_theme_options' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return true;
 		}
 
@@ -557,7 +557,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			'rest_cannot_read_global_styles',
 			__( 'Sorry, you are not allowed to access the global styles on this site.' ),
 			array(
-				'status' => rest_authorization_required_code(),
+				'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 			)
 		);
 	}
@@ -572,7 +572,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_theme_item( $request ) {
-		if ( get_stylesheet() !== $request['stylesheet'] ) {
+		if ( WP_Theme_Functions::get_stylesheet() !== $request['stylesheet'] ) {
 			// This endpoint only supports the active theme for now.
 			return new WP_Error(
 				'rest_theme_not_found',
@@ -585,11 +585,11 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		$fields = $this->get_fields_for_response( $request );
 		$data   = array();
 
-		if ( rest_is_field_included( 'settings', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'settings', $fields ) ) {
 			$data['settings'] = $theme->get_settings();
 		}
 
-		if ( rest_is_field_included( 'styles', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'styles', $fields ) ) {
 			$raw_data       = $theme->get_raw_data();
 			$data['styles'] = $raw_data['styles'] ?? array();
 		}
@@ -598,12 +598,12 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$links               = array(
 				'self' => array(
-					'href' => rest_url( sprintf( '%s/%s/themes/%s', $this->namespace, $this->rest_base, $request['stylesheet'] ) ),
+					'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/themes/%s', $this->namespace, $this->rest_base, $request['stylesheet'] ) ),
 				),
 			);
 			$resolved_theme_uris = WP_Theme_JSON_Resolver::get_resolved_theme_uris( $theme );
@@ -640,7 +640,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_theme_items( $request ) {
-		if ( get_stylesheet() !== $request['stylesheet'] ) {
+		if ( WP_Theme_Functions::get_stylesheet() !== $request['stylesheet'] ) {
 			// This endpoint only supports the active theme for now.
 			return new WP_Error(
 				'rest_theme_not_found',
@@ -653,13 +653,13 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 
 		// Register theme-defined variations e.g. from block style variation partials under `/styles`.
 		$partials = WP_Theme_JSON_Resolver::get_style_variations( 'block' );
-		wp_register_block_style_variations_from_theme_json_partials( $partials );
+		WP_Block_Supports_Block_Style_Variations_Functions::wp_register_block_style_variations_from_theme_json_partials( $partials );
 
 		$variations = WP_Theme_JSON_Resolver::get_style_variations();
 		foreach ( $variations as $variation ) {
 			$variation_theme_json = new WP_Theme_JSON( $variation );
 			$resolved_theme_uris  = WP_Theme_JSON_Resolver::get_resolved_theme_uris( $variation_theme_json );
-			$data                 = rest_ensure_response( $variation );
+			$data                 = WP_REST_Api_Functions::rest_ensure_response( $variation );
 			if ( ! empty( $resolved_theme_uris ) ) {
 				$data->add_links(
 					array(
@@ -670,7 +670,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 			$response[] = $this->prepare_response_for_collection( $data );
 		}
 
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -748,7 +748,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 						sprintf(
 							/* translators: %s is the CSS that was provided. */
 							__( 'The CSS must not end in "%s".' ),
-							esc_html( substr( $css, $at ) )
+							WP_Formatting_Functions::esc_html( substr( $css, $at ) )
 						),
 						array( 'status' => 400 )
 					);
@@ -760,7 +760,7 @@ class WP_REST_Global_Styles_Controller extends WP_REST_Posts_Controller {
 						sprintf(
 							/* translators: %s is the CSS that was provided. */
 							__( 'The CSS must not contain "%s".' ),
-							esc_html( substr( $css, $at, 8 ) )
+							WP_Formatting_Functions::esc_html( substr( $css, $at, 8 ) )
 						),
 						array( 'status' => 400 )
 					);

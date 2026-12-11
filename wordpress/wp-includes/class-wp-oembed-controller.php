@@ -32,7 +32,7 @@ final class WP_oEmbed_Controller {
 		 */
 		$maxwidth = apply_filters( 'oembed_default_width', 600 );
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			'oembed/1.0',
 			'/embed',
 			array(
@@ -60,7 +60,7 @@ final class WP_oEmbed_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			'oembed/1.0',
 			'/proxy',
 			array(
@@ -117,7 +117,7 @@ final class WP_oEmbed_Controller {
 	 * @return array|WP_Error oEmbed response data or WP_Error on failure.
 	 */
 	public function get_item( $request ) {
-		$post_id = url_to_postid( $request['url'] );
+		$post_id = WP_Rewrite_Functions::url_to_postid( $request['url'] );
 
 		/**
 		 * Filters the determined post ID.
@@ -129,10 +129,10 @@ final class WP_oEmbed_Controller {
 		 */
 		$post_id = apply_filters( 'oembed_request_post_id', $post_id, $request['url'] );
 
-		$data = get_oembed_response_data( $post_id, $request['maxwidth'] );
+		$data = WP_Embed_Functions::get_oembed_response_data( $post_id, $request['maxwidth'] );
 
 		if ( ! $data ) {
-			return new WP_Error( 'oembed_invalid_url', get_status_header_desc( 404 ), array( 'status' => 404 ) );
+			return new WP_Error( 'oembed_invalid_url', WP_Functions_Functions::get_status_header_desc( 404 ), array( 'status' => 404 ) );
 		}
 
 		return $data;
@@ -146,8 +146,8 @@ final class WP_oEmbed_Controller {
 	 * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
 	 */
 	public function get_proxy_item_permissions_check() {
-		if ( ! current_user_can( 'edit_posts' ) ) {
-			return new WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to make proxied oEmbed requests.' ), array( 'status' => rest_authorization_required_code() ) );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to make proxied oEmbed requests.' ), array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() ) );
 		}
 		return true;
 	}
@@ -174,7 +174,7 @@ final class WP_oEmbed_Controller {
 		// Serve oEmbed data from cache if set.
 		unset( $args['_wpnonce'] );
 		$cache_key = 'oembed_' . md5( serialize( $args ) );
-		$data      = get_transient( $cache_key );
+		$data      = WP_Option_Functions::get_transient( $cache_key );
 		if ( ! empty( $data ) ) {
 			// Only embed handlers return scripts, and their responses are not cached.
 			if ( is_object( $data ) ) {
@@ -195,13 +195,13 @@ final class WP_oEmbed_Controller {
 		}
 
 		// Short-circuit process for URLs belonging to the current site.
-		$data = get_oembed_response_data_for_url( $url, $args );
+		$data = WP_Embed_Functions::get_oembed_response_data_for_url( $url, $args );
 
 		if ( $data ) {
 			return $data;
 		}
 
-		$data = _wp_oembed_get_object()->get_data( $url, $args );
+		$data = WP_Embed_Functions::_wp_oembed_get_object()->get_data( $url, $args );
 
 		if ( false === $data ) {
 			// Try using a classic embed, instead.
@@ -223,7 +223,7 @@ final class WP_oEmbed_Controller {
 				);
 			}
 
-			return new WP_Error( 'oembed_invalid_url', get_status_header_desc( 404 ), array( 'status' => 404 ) );
+			return new WP_Error( 'oembed_invalid_url', WP_Functions_Functions::get_status_header_desc( 404 ), array( 'status' => 404 ) );
 		}
 
 		// Only embed handlers return scripts.
@@ -232,7 +232,7 @@ final class WP_oEmbed_Controller {
 		}
 
 		/** This filter is documented in wp-includes/class-wp-oembed.php */
-		$data->html = apply_filters( 'oembed_result', _wp_oembed_get_object()->data2html( (object) $data, $url ), $url, $args );
+		$data->html = apply_filters( 'oembed_result', WP_Embed_Functions::_wp_oembed_get_object()->data2html( (object) $data, $url ), $url, $args );
 
 		/**
 		 * Filters the oEmbed TTL value (time to live).
@@ -248,7 +248,7 @@ final class WP_oEmbed_Controller {
 		 */
 		$ttl = apply_filters( 'rest_oembed_ttl', DAY_IN_SECONDS, $url, $args );
 
-		set_transient( $cache_key, $data, $ttl );
+		WP_Option_Functions::set_transient( $cache_key, $data, $ttl );
 
 		return $data;
 	}

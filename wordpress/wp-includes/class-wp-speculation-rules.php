@@ -72,12 +72,12 @@ final class WP_Speculation_Rules implements JsonSerializable {
 	 */
 	public function add_rule( string $mode, string $id, array $rule ): bool {
 		if ( ! self::is_valid_mode( $mode ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: invalid mode value */
 					__( 'The value "%s" is not a valid speculation rules mode.' ),
-					esc_html( $mode )
+					WP_Formatting_Functions::esc_html( $mode )
 				),
 				'6.8.0'
 			);
@@ -85,12 +85,12 @@ final class WP_Speculation_Rules implements JsonSerializable {
 		}
 
 		if ( ! $this->is_valid_id( $id ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: invalid ID value */
 					__( 'The value "%s" is not a valid ID for a speculation rule.' ),
-					esc_html( $id )
+					WP_Formatting_Functions::esc_html( $id )
 				),
 				'6.8.0'
 			);
@@ -98,12 +98,12 @@ final class WP_Speculation_Rules implements JsonSerializable {
 		}
 
 		if ( $this->has_rule( $mode, $id ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: invalid ID value */
 					__( 'A speculation rule with ID "%s" already exists.' ),
-					esc_html( $id )
+					WP_Formatting_Functions::esc_html( $id )
 				),
 				'6.8.0'
 			);
@@ -120,7 +120,7 @@ final class WP_Speculation_Rules implements JsonSerializable {
 			( ! isset( $rule['where'] ) && ! isset( $rule['urls'] ) ) ||
 			( isset( $rule['where'] ) && isset( $rule['urls'] ) )
 		) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: allowed key, 2: alternative allowed key */
@@ -134,12 +134,12 @@ final class WP_Speculation_Rules implements JsonSerializable {
 		}
 		if ( isset( $rule['source'] ) ) {
 			if ( ! self::is_valid_source( $rule['source'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: invalid source value */
 						__( 'The value "%s" is not a valid source for a speculation rule.' ),
-						esc_html( $rule['source'] )
+						WP_Formatting_Functions::esc_html( $rule['source'] )
 					),
 					'6.8.0'
 				);
@@ -147,7 +147,7 @@ final class WP_Speculation_Rules implements JsonSerializable {
 			}
 
 			if ( 'list' === $rule['source'] && isset( $rule['where'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: source value, 2: forbidden key */
@@ -161,7 +161,7 @@ final class WP_Speculation_Rules implements JsonSerializable {
 			}
 
 			if ( 'document' === $rule['source'] && isset( $rule['urls'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: source value, 2: forbidden key */
@@ -178,12 +178,12 @@ final class WP_Speculation_Rules implements JsonSerializable {
 		// If there is an 'eagerness' key specified, make sure it's valid.
 		if ( isset( $rule['eagerness'] ) ) {
 			if ( ! self::is_valid_eagerness( $rule['eagerness'] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: invalid eagerness value */
 						__( 'The value "%s" is not a valid eagerness for a speculation rule.' ),
-						esc_html( $rule['eagerness'] )
+						WP_Formatting_Functions::esc_html( $rule['eagerness'] )
 					),
 					'6.8.0'
 				);
@@ -191,7 +191,7 @@ final class WP_Speculation_Rules implements JsonSerializable {
 			}
 
 			if ( isset( $rule['where'] ) && 'immediate' === $rule['eagerness'] ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: forbidden eagerness value */

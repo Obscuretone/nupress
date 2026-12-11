@@ -55,7 +55,7 @@ final class WP_Block_Type_Registry {
 		}
 
 		if ( ! is_string( $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: The received block type name type. */
 				sprintf( __( 'Block type names must be strings, received %s.' ), gettype( $name ) ),
@@ -65,10 +65,10 @@ final class WP_Block_Type_Registry {
 		}
 
 		if ( preg_match( '/[A-Z]+/', $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Block name. */
-				sprintf( __( 'Block type names must not contain uppercase characters. "%s" was given.' ), esc_html( $name ) ),
+				sprintf( __( 'Block type names must not contain uppercase characters. "%s" was given.' ), WP_Formatting_Functions::esc_html( $name ) ),
 				'5.0.0'
 			);
 			return false;
@@ -76,17 +76,17 @@ final class WP_Block_Type_Registry {
 
 		$name_matcher = '/^[a-z0-9-]+\/[a-z0-9-]+$/';
 		if ( ! preg_match( $name_matcher, $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Block name. */
-				sprintf( __( 'Block type names must contain a namespace prefix. Example: my-plugin/my-custom-block-type. "%s" was given.' ), esc_html( $name ) ),
+				sprintf( __( 'Block type names must contain a namespace prefix. Example: my-plugin/my-custom-block-type. "%s" was given.' ), WP_Formatting_Functions::esc_html( $name ) ),
 				'5.0.0'
 			);
 			return false;
 		}
 
 		if ( $this->is_registered( $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Block name. */
 				sprintf( __( 'Block type "%s" is already registered.' ), $name ),
@@ -119,7 +119,7 @@ final class WP_Block_Type_Registry {
 		}
 
 		if ( ! $this->is_registered( $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Block name. */
 				sprintf( __( 'Block type "%s" is not registered.' ), $name ),

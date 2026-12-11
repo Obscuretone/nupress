@@ -33,4 +33,4 @@ function block_core_tab_list_render_callback( array $attributes, string $content
 function register_block_core_tab_list() {
 	return WP_Blocks_Tab_List_Functions::register_block_core_tab_list();
 }
-add_action( 'init', 'register_block_core_tab_list' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_tab_list' );

@@ -9,7 +9,7 @@
  * @subpackage oEmbed
  */
 
-_deprecated_file( basename( __FILE__ ), '5.3.0', WPINC . '/class-wp-oembed.php' );
+WP_Functions_Functions::_deprecated_file( basename( __FILE__ ), '5.3.0', WPINC . '/class-wp-oembed.php' );
 
 /** WP_oEmbed class */
 class_exists( 'WP_oEmbed' );

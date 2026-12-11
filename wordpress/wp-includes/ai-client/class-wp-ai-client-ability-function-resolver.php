@@ -119,7 +119,7 @@ class WP_AI_Client_Ability_Function_Resolver {
 			);
 		}
 
-		$ability = wp_get_ability( $ability_name );
+		$ability = WP_Abilities_Api_Functions::wp_get_ability( $ability_name );
 
 		if ( ! $ability instanceof WP_Ability ) {
 			return new FunctionResponse(
@@ -136,7 +136,7 @@ class WP_AI_Client_Ability_Function_Resolver {
 		$args   = $call->getArgs();
 		$result = $ability->execute( ! empty( $args ) ? $args : null );
 
-		if ( is_wp_error( $result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return new FunctionResponse(
 				$function_id,
 				$function_name,
@@ -148,7 +148,7 @@ class WP_AI_Client_Ability_Function_Resolver {
 			);
 		}
 
-		$result = wp_prepare_json_value_for_client( $result, $ability->get_output_schema() );
+		$result = WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $result, $ability->get_output_schema() );
 
 		return new FunctionResponse(
 			$function_id,

@@ -198,13 +198,13 @@ class WP_Ability {
 
 		foreach ( $properties as $property_name => $property_value ) {
 			if ( ! property_exists( $this, $property_name ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: Property name. */
 						__( 'Property "%1$s" is not a valid property for ability "%2$s". Please check the %3$s class for allowed properties.' ),
-						'<code>' . esc_html( $property_name ) . '</code>',
-						'<code>' . esc_html( $this->name ) . '</code>',
+						'<code>' . WP_Formatting_Functions::esc_html( $property_name ) . '</code>',
+						'<code>' . WP_Formatting_Functions::esc_html( $this->name ) . '</code>',
 						'<code>' . __CLASS__ . '</code>'
 					),
 					'6.9.0'
@@ -393,14 +393,14 @@ class WP_Ability {
 		$args['required_capabilities'] ??= array();
 
 		// Set defaults for optional meta.
-		$args['meta'] = wp_parse_args(
+		$args['meta'] = WP_Functions_Functions::wp_parse_args(
 			$args['meta'] ?? array(),
 			array(
 				'annotations' => static::$default_annotations,
 			)
 		);
 
-		$args['meta']['annotations'] = wp_parse_args(
+		$args['meta']['annotations'] = WP_Functions_Functions::wp_parse_args(
 			$args['meta']['annotations'],
 			static::$default_annotations
 		);
@@ -588,11 +588,11 @@ class WP_Ability {
 			return $input;
 		}
 
-		$sanitized = rest_sanitize_value_from_schema( $input, $schema, 'input' );
+		$sanitized = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $input, $schema, 'input' );
 
 		// Values unique before sanitization can collide after casting, even in nested arrays.
 		$error = self::get_input_error( $sanitized );
-		if ( is_wp_error( $error ) ) {
+		if ( WP_Load_Functions::is_wp_error( $error ) ) {
 			return new WP_Error(
 				'ability_invalid_input',
 				sprintf(
@@ -616,14 +616,14 @@ class WP_Ability {
 	 * @return WP_Error|null The first error found, or null if the value contains no errors.
 	 */
 	private static function get_input_error( $value ): ?WP_Error {
-		if ( is_wp_error( $value ) ) {
+		if ( WP_Load_Functions::is_wp_error( $value ) ) {
 			return $value;
 		}
 
 		if ( is_array( $value ) ) {
 			foreach ( $value as $item ) {
 				$error = self::get_input_error( $item );
-				if ( is_wp_error( $error ) ) {
+				if ( WP_Load_Functions::is_wp_error( $error ) ) {
 					return $error;
 				}
 			}
@@ -658,8 +658,8 @@ class WP_Ability {
 			);
 		}
 
-		$valid_input = rest_validate_value_from_schema( $input, $input_schema, 'input' );
-		if ( is_wp_error( $valid_input ) ) {
+		$valid_input = WP_REST_Api_Functions::rest_validate_value_from_schema( $input, $input_schema, 'input' );
+		if ( WP_Load_Functions::is_wp_error( $valid_input ) ) {
 			$is_valid = new WP_Error(
 				'ability_invalid_input',
 				sprintf(
@@ -696,7 +696,7 @@ class WP_Ability {
 		if ( false === $validity ) {
 			return new WP_Error( 'ability_invalid_input', __( 'Invalid input.' ) );
 		}
-		if ( is_wp_error( $validity ) && $validity->has_errors() ) {
+		if ( WP_Load_Functions::is_wp_error( $validity ) && $validity->has_errors() ) {
 			return $validity;
 		}
 		return true;
@@ -722,17 +722,17 @@ class WP_Ability {
 	 */
 	public function prepare_input( $input = null ) {
 		$input = $this->normalize_input( $input );
-		if ( is_wp_error( $input ) ) {
+		if ( WP_Load_Functions::is_wp_error( $input ) ) {
 			return $input;
 		}
 
 		$is_valid = $this->validate_input( $input );
-		if ( is_wp_error( $is_valid ) ) {
+		if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 			return $is_valid;
 		}
 
 		$sanitized = $this->sanitize_input( $input );
-		if ( is_wp_error( $sanitized ) ) {
+		if ( WP_Load_Functions::is_wp_error( $sanitized ) ) {
 			return $sanitized;
 		}
 
@@ -744,7 +744,7 @@ class WP_Ability {
 		 */
 		if ( $sanitized !== $input ) {
 			$is_valid = $this->validate_input( $sanitized );
-			if ( is_wp_error( $is_valid ) ) {
+			if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 				return $is_valid;
 			}
 		}
@@ -796,7 +796,7 @@ class WP_Ability {
 					/* translators: 1: Ability name, 2: Exception message. */
 					__( 'Ability "%1$s" callback threw an exception: %2$s' ),
 					$this->name,
-					esc_html( $e->getMessage() )
+					WP_Formatting_Functions::esc_html( $e->getMessage() )
 				)
 			);
 		}
@@ -852,7 +852,7 @@ class WP_Ability {
 		// Both checks must pass. A check that isn't set is skipped.
 		$permission = true;
 		foreach ( $this->required_capabilities as $capability ) {
-			if ( ! current_user_can( $capability ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
 				$permission = false;
 				break;
 			}
@@ -884,7 +884,7 @@ class WP_Ability {
 		 * @param WP_Ability    $ability      The ability instance.
 		 */
 		$result = apply_filters( 'wp_ability_permission_result', $permission, $this->name, $input, $this );
-		if ( ! is_bool( $result ) && ! is_wp_error( $result ) ) {
+		if ( ! is_bool( $result ) && ! WP_Load_Functions::is_wp_error( $result ) ) {
 			$result = false;
 		}
 		return $result;
@@ -949,8 +949,8 @@ class WP_Ability {
 		if ( empty( $output_schema ) ) {
 			$is_valid = true;
 		} else {
-			$valid_output = rest_validate_value_from_schema( $output, $output_schema, 'output' );
-			if ( is_wp_error( $valid_output ) ) {
+			$valid_output = WP_REST_Api_Functions::rest_validate_value_from_schema( $output, $output_schema, 'output' );
+			if ( WP_Load_Functions::is_wp_error( $valid_output ) ) {
 				$is_valid = new WP_Error(
 					'ability_invalid_output',
 					sprintf(
@@ -984,7 +984,7 @@ class WP_Ability {
 		if ( false === $validity ) {
 			return new WP_Error( 'ability_invalid_output', __( 'Invalid output.' ) );
 		}
-		if ( is_wp_error( $validity ) && $validity->has_errors() ) {
+		if ( WP_Load_Functions::is_wp_error( $validity ) && $validity->has_errors() ) {
 			return $validity;
 		}
 		return true;
@@ -1048,17 +1048,17 @@ class WP_Ability {
 		}
 
 		$input = $this->prepare_input( $input );
-		if ( is_wp_error( $input ) ) {
+		if ( WP_Load_Functions::is_wp_error( $input ) ) {
 			return $input;
 		}
 
 		$has_permissions = $this->check_permissions( $input );
 		if ( true !== $has_permissions ) {
-			if ( is_wp_error( $has_permissions ) ) {
+			if ( WP_Load_Functions::is_wp_error( $has_permissions ) ) {
 				// Don't leak the permission check error to someone without the correct perms.
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
-					esc_html( $has_permissions->get_error_message() ),
+					WP_Formatting_Functions::esc_html( $has_permissions->get_error_message() ),
 					'6.9.0'
 				);
 			}
@@ -1083,12 +1083,12 @@ class WP_Ability {
 		do_action( 'wp_before_execute_ability', $this->name, $input, $this );
 
 		$result = $this->do_execute( $input );
-		if ( is_wp_error( $result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return $result;
 		}
 
 		$is_valid = $this->validate_output( $result );
-		if ( is_wp_error( $is_valid ) ) {
+		if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 			return $is_valid;
 		}
 

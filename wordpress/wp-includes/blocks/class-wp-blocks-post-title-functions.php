@@ -16,7 +16,7 @@ class WP_Blocks_Post_Title_Functions {
 		 * The `$post` argument is intentionally omitted so that changes are reflected when previewing a post.
 		 * See: https://github.com/WordPress/gutenberg/pull/37622#issuecomment-1000932816.
 		 */
-		$title = get_the_title();
+		$title = WP_Post_Template_Functions::get_the_title();
 
 		if ( ! $title ) {
 			return '';
@@ -28,8 +28,8 @@ class WP_Blocks_Post_Title_Functions {
 		}
 
 		if ( isset( $attributes['isLink'] ) && $attributes['isLink'] ) {
-			$rel   = ! empty( $attributes['rel'] ) ? 'rel="' . esc_attr( $attributes['rel'] ) . '"' : '';
-			$title = sprintf( '<a href="%1$s" target="%2$s" %3$s>%4$s</a>', esc_url( get_the_permalink( $block->context['postId'] ) ), esc_attr( $attributes['linkTarget'] ), $rel, $title );
+			$rel   = ! empty( $attributes['rel'] ) ? 'rel="' . WP_Formatting_Functions::esc_attr( $attributes['rel'] ) . '"' : '';
+			$title = sprintf( '<a href="%1$s" target="%2$s" %3$s>%4$s</a>', WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_the_permalink( $block->context['postId'] ) ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $rel, $title );
 		}
 
 		$classes = array();
@@ -51,7 +51,7 @@ class WP_Blocks_Post_Title_Functions {
 
 	/** @see register_block_core_post_title() */
 	public static function register_block_core_post_title() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-title',
 			array(
 				'render_callback' => 'render_block_core_post_title',

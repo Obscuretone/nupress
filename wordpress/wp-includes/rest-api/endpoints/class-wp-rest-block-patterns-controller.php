@@ -52,7 +52,7 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 	 * @since 6.0.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -75,12 +75,12 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
 	 */
 	public function get_items_permissions_check( $request ) {
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
 
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-			if ( current_user_can( $post_type->cap->edit_posts ) ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
 		}
@@ -88,7 +88,7 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 		return new WP_Error(
 			'rest_cannot_view',
 			__( 'Sorry, you are not allowed to view the registered block patterns.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -104,9 +104,9 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		if ( ! $this->remote_patterns_loaded ) {
 			// Load block patterns from w.org.
-			_load_remote_block_patterns(); // Patterns with the `core` keyword.
-			_load_remote_featured_patterns(); // Patterns in the `featured` category.
-			_register_remote_theme_patterns(); // Patterns requested by current theme.
+			WP_Block_Patterns_Functions::_load_remote_block_patterns(); // Patterns with the `core` keyword.
+			WP_Block_Patterns_Functions::_load_remote_featured_patterns(); // Patterns in the `featured` category.
+			WP_Block_Patterns_Functions::_register_remote_theme_patterns(); // Patterns requested by current theme.
 
 			$this->remote_patterns_loaded = true;
 		}
@@ -118,7 +118,7 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 			$prepared_pattern = $this->prepare_item_for_response( $migrated_pattern, $request );
 			$response[]       = $this->prepare_response_for_collection( $prepared_pattern );
 		}
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -164,9 +164,9 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 	public function prepare_item_for_response( $item, $request ) {
 		// Resolve pattern blocks so they don't need to be resolved client-side
 		// in the editor, improving performance.
-		$blocks          = parse_blocks( $item['content'] );
-		$blocks          = resolve_pattern_blocks( $blocks );
-		$item['content'] = serialize_blocks( $blocks );
+		$blocks          = WP_Blocks_Functions::parse_blocks( $item['content'] );
+		$blocks          = WP_Blocks_Functions::resolve_pattern_blocks( $blocks );
+		$item['content'] = WP_Blocks_Functions::serialize_blocks( $blocks );
 
 		$fields = $this->get_fields_for_response( $request );
 		$keys   = array(
@@ -185,7 +185,7 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 		);
 		$data   = array();
 		foreach ( $keys as $item_key => $rest_key ) {
-			if ( isset( $item[ $item_key ] ) && rest_is_field_included( $rest_key, $fields ) ) {
+			if ( isset( $item[ $item_key ] ) && WP_REST_Api_Functions::rest_is_field_included( $rest_key, $fields ) ) {
 				$data[ $rest_key ] = $item[ $item_key ];
 			}
 		}
@@ -193,7 +193,7 @@ class WP_REST_Block_Patterns_Controller extends WP_REST_Controller {
 		$context = ! empty( $request['context'] ) ? $request['context'] : 'view';
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**

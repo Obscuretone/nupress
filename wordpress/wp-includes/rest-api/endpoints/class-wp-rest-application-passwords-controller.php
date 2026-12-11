@@ -32,7 +32,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	 * @since 5.6.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -57,7 +57,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/introspect',
 			array(
@@ -73,7 +73,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<uuid>[\w\-]+)',
 			array(
@@ -112,15 +112,15 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function get_items_permissions_check( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( ! current_user_can( 'list_app_passwords', $user->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'list_app_passwords', $user->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_list_application_passwords',
 				__( 'Sorry, you are not allowed to list application passwords for this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -138,7 +138,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
@@ -165,15 +165,15 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function get_item_permissions_check( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( ! current_user_can( 'read_app_password', $user->ID, $request['uuid'] ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'read_app_password', $user->ID, $request['uuid'] ) ) {
 			return new WP_Error(
 				'rest_cannot_read_application_password',
 				__( 'Sorry, you are not allowed to read this application password.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -191,7 +191,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function get_item( $request ) {
 		$password = $this->get_application_password( $request );
 
-		if ( is_wp_error( $password ) ) {
+		if ( WP_Load_Functions::is_wp_error( $password ) ) {
 			return $password;
 		}
 
@@ -209,15 +209,15 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function create_item_permissions_check( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( ! current_user_can( 'create_app_password', $user->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'create_app_password', $user->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_create_application_passwords',
 				__( 'Sorry, you are not allowed to create application passwords for this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -235,19 +235,19 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function create_item( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
 		$prepared = $this->prepare_item_for_database( $request );
 
-		if ( is_wp_error( $prepared ) ) {
+		if ( WP_Load_Functions::is_wp_error( $prepared ) ) {
 			return $prepared;
 		}
 
-		$created = WP_Application_Passwords::create_new_application_password( $user->ID, wp_slash( (array) $prepared ) );
+		$created = WP_Application_Passwords::create_new_application_password( $user->ID, WP_Formatting_Functions::wp_slash( (array) $prepared ) );
 
-		if ( is_wp_error( $created ) ) {
+		if ( WP_Load_Functions::is_wp_error( $created ) ) {
 			return $created;
 		}
 
@@ -257,7 +257,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		$item['new_password'] = WP_Application_Passwords::chunk_password( $password );
 		$fields_update        = $this->update_additional_fields_for_object( $item, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -292,15 +292,15 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function update_item_permissions_check( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( ! current_user_can( 'edit_app_password', $user->ID, $request['uuid'] ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_app_password', $user->ID, $request['uuid'] ) ) {
 			return new WP_Error(
 				'rest_cannot_edit_application_password',
 				__( 'Sorry, you are not allowed to edit this application password.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -318,31 +318,31 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function update_item( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
 		$item = $this->get_application_password( $request );
 
-		if ( is_wp_error( $item ) ) {
+		if ( WP_Load_Functions::is_wp_error( $item ) ) {
 			return $item;
 		}
 
 		$prepared = $this->prepare_item_for_database( $request );
 
-		if ( is_wp_error( $prepared ) ) {
+		if ( WP_Load_Functions::is_wp_error( $prepared ) ) {
 			return $prepared;
 		}
 
-		$saved = WP_Application_Passwords::update_application_password( $user->ID, $item['uuid'], wp_slash( (array) $prepared ) );
+		$saved = WP_Application_Passwords::update_application_password( $user->ID, $item['uuid'], WP_Formatting_Functions::wp_slash( (array) $prepared ) );
 
-		if ( is_wp_error( $saved ) ) {
+		if ( WP_Load_Functions::is_wp_error( $saved ) ) {
 			return $saved;
 		}
 
 		$fields_update = $this->update_additional_fields_for_object( $item, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -366,15 +366,15 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function delete_items_permissions_check( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( ! current_user_can( 'delete_app_passwords', $user->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_app_passwords', $user->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_delete_application_passwords',
 				__( 'Sorry, you are not allowed to delete application passwords for this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -392,13 +392,13 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function delete_items( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
 		$deleted = WP_Application_Passwords::delete_all_application_passwords( $user->ID );
 
-		if ( is_wp_error( $deleted ) ) {
+		if ( WP_Load_Functions::is_wp_error( $deleted ) ) {
 			return $deleted;
 		}
 
@@ -421,15 +421,15 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function delete_item_permissions_check( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( ! current_user_can( 'delete_app_password', $user->ID, $request['uuid'] ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_app_password', $user->ID, $request['uuid'] ) ) {
 			return new WP_Error(
 				'rest_cannot_delete_application_password',
 				__( 'Sorry, you are not allowed to delete this application password.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -447,13 +447,13 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function delete_item( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
 		$password = $this->get_application_password( $request );
 
-		if ( is_wp_error( $password ) ) {
+		if ( WP_Load_Functions::is_wp_error( $password ) ) {
 			return $password;
 		}
 
@@ -461,7 +461,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 		$previous = $this->prepare_item_for_response( $password, $request );
 		$deleted  = WP_Application_Passwords::delete_application_password( $user->ID, $password['uuid'] );
 
-		if ( is_wp_error( $deleted ) ) {
+		if ( WP_Load_Functions::is_wp_error( $deleted ) ) {
 			return $deleted;
 		}
 
@@ -484,15 +484,15 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function get_current_item_permissions_check( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( get_current_user_id() !== $user->ID ) {
+		if ( WP_User_Functions::get_current_user_id() !== $user->ID ) {
 			return new WP_Error(
 				'rest_cannot_introspect_app_password_for_non_authenticated_user',
 				__( 'The authenticated application password can only be introspected for the current user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -510,11 +510,11 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function get_current_item( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		$uuid = rest_get_authenticated_app_password();
+		$uuid = WP_REST_Api_Functions::rest_get_authenticated_app_password();
 
 		if ( ! $uuid ) {
 			return new WP_Error(
@@ -547,19 +547,19 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error
 	 */
 	protected function do_permissions_check( $request ) {
-		_deprecated_function( __METHOD__, '5.7.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.7.0' );
 
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		if ( ! current_user_can( 'edit_user', $user->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_manage_application_passwords',
 				__( 'Sorry, you are not allowed to manage application passwords for this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -606,7 +606,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	public function prepare_item_for_response( $item, $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 
@@ -630,7 +630,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 
 		$response = new WP_REST_Response( $prepared );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $user, $item ) );
 		}
 
@@ -658,7 +658,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	protected function prepare_links( WP_User $user, $item ) {
 		return array(
 			'self' => array(
-				'href' => rest_url(
+				'href' => WP_REST_Api_Functions::rest_url(
 					sprintf(
 						'%s/users/%d/application-passwords/%s',
 						$this->namespace,
@@ -679,7 +679,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	 * @return WP_User|WP_Error The WordPress user associated with the request, or a WP_Error if none found.
 	 */
 	protected function get_user( $request ) {
-		if ( ! wp_is_application_passwords_available() ) {
+		if ( ! WP_User_Functions::wp_is_application_passwords_available() ) {
 			return new WP_Error(
 				'application_passwords_disabled',
 				__( 'Application passwords are not available.' ),
@@ -719,11 +719,11 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		if ( is_multisite() && ! user_can( $user->ID, 'manage_sites' ) && ! is_user_member_of_blog( $user->ID ) ) {
+		if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::user_can( $user->ID, 'manage_sites' ) && ! WP_User_Functions::is_user_member_of_blog( $user->ID ) ) {
 			return $error;
 		}
 
-		if ( ! wp_is_application_passwords_available_for_user( $user ) ) {
+		if ( ! WP_User_Functions::wp_is_application_passwords_available_for_user( $user ) ) {
 			return new WP_Error(
 				'application_passwords_disabled_for_user',
 				__( 'Application passwords are not available for your account. Please contact the site administrator for assistance.' ),
@@ -745,7 +745,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 	protected function get_application_password( $request ) {
 		$user = $this->get_user( $request );
 
-		if ( is_wp_error( $user ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) ) {
 			return $user;
 		}
 

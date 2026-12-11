@@ -217,8 +217,8 @@ class WP_Customize_Panel {
 	 * @return array The array to be exported to the client as JSON.
 	 */
 	public function json() {
-		$array                          = wp_array_slice_assoc( (array) $this, array( 'id', 'description', 'priority', 'type' ) );
-		$array['title']                 = html_entity_decode( $this->title, ENT_QUOTES, get_bloginfo( 'charset' ) );
+		$array                          = WP_Functions_Functions::wp_array_slice_assoc( (array) $this, array( 'id', 'description', 'priority', 'type' ) );
+		$array['title']                 = html_entity_decode( $this->title, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 		$array['content']               = $this->get_content();
 		$array['active']                = $this->active();
 		$array['instanceNumber']        = $this->instance_number;
@@ -236,11 +236,11 @@ class WP_Customize_Panel {
 	 * @return bool False if theme doesn't support the panel or the user doesn't have the capability.
 	 */
 	public function check_capabilities() {
-		if ( $this->capability && ! current_user_can( $this->capability ) ) {
+		if ( $this->capability && ! WP_Capabilities_Functions::current_user_can( $this->capability ) ) {
 			return false;
 		}
 
-		if ( $this->theme_supports && ! current_theme_supports( ...(array) $this->theme_supports ) ) {
+		if ( $this->theme_supports && ! WP_Theme_Functions::current_theme_supports( ...(array) $this->theme_supports ) ) {
 			return false;
 		}
 
@@ -322,10 +322,10 @@ class WP_Customize_Panel {
 	 */
 	public function print_template() {
 		?>
-		<script type="text/html" id="tmpl-customize-panel-<?php echo esc_attr( $this->type ); ?>-content">
+		<script type="text/html" id="tmpl-customize-panel-<?php echo WP_Formatting_Functions::esc_attr( $this->type ); ?>-content">
 			<?php $this->content_template(); ?>
 		</script>
-		<script type="text/html" id="tmpl-customize-panel-<?php echo esc_attr( $this->type ); ?>">
+		<script type="text/html" id="tmpl-customize-panel-<?php echo WP_Formatting_Functions::esc_attr( $this->type ); ?>">
 			<?php $this->render_template(); ?>
 		</script>
 		<?php

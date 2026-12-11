@@ -49,7 +49,7 @@ class WP_SimplePie_Sanitize_KSES extends SimplePie\Sanitize {
 			$data = base64_decode( $data );
 		}
 		if ( $type & ( SimplePie\SimplePie::CONSTRUCT_HTML | \SimplePie\SimplePie::CONSTRUCT_XHTML ) ) {
-			$data = wp_kses_post( $data );
+			$data = WP_Kses_Functions::wp_kses_post( $data );
 			if ( 'UTF-8' !== $this->output_encoding ) {
 				$data = $this->registry->call( 'Misc', 'change_encoding', array( $data, 'UTF-8', $this->output_encoding ) );
 			}

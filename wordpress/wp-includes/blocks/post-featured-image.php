@@ -53,4 +53,4 @@ function get_block_core_post_featured_image_border_attributes( $attributes ) {
 function register_block_core_post_featured_image() {
 	return WP_Blocks_Post_Featured_Image_Functions::register_block_core_post_featured_image();
 }
-add_action( 'init', 'register_block_core_post_featured_image' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_featured_image' );

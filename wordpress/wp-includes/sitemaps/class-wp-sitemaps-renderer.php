@@ -53,7 +53,7 @@ class WP_Sitemaps_Renderer {
 	 * @return string Empty string.
 	 */
 	public function get_sitemap_stylesheet_url() {
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 
 		/**
 		 * Filters the URL for the sitemap stylesheet.
@@ -66,7 +66,7 @@ class WP_Sitemaps_Renderer {
 		 *
 		 * @param string $sitemap_url Full URL for the sitemaps XSL file.
 		 */
-		apply_filters_deprecated( 'wp_sitemaps_stylesheet_url', array( '' ), '7.2.0' );
+		WP_Plugin_Functions::apply_filters_deprecated( 'wp_sitemaps_stylesheet_url', array( '' ), '7.2.0' );
 
 		return '';
 	}
@@ -80,7 +80,7 @@ class WP_Sitemaps_Renderer {
 	 * @return string Empty string.
 	 */
 	public function get_sitemap_index_stylesheet_url() {
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 
 		/**
 		 * Filters the URL for the sitemap index stylesheet.
@@ -93,7 +93,7 @@ class WP_Sitemaps_Renderer {
 		 *
 		 * @param string $sitemap_url Full URL for the sitemaps index XSL file.
 		 */
-		apply_filters_deprecated( 'wp_sitemaps_stylesheet_index_url', array( '' ), '7.2.0' );
+		WP_Plugin_Functions::apply_filters_deprecated( 'wp_sitemaps_stylesheet_index_url', array( '' ), '7.2.0' );
 
 		return '';
 	}
@@ -145,11 +145,11 @@ class WP_Sitemaps_Renderer {
 			// Add each element as a child node to the <sitemap> entry.
 			foreach ( $entry as $name => $value ) {
 				if ( 'loc' === $name ) {
-					$sitemap->addChild( $name, esc_url( $value ) );
+					$sitemap->addChild( $name, WP_Formatting_Functions::esc_url( $value ) );
 				} elseif ( 'lastmod' === $name ) {
-					$sitemap->addChild( $name, esc_xml( $value ) );
+					$sitemap->addChild( $name, WP_Formatting_Functions::esc_xml( $value ) );
 				} else {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: %s: List of element names. */
@@ -212,11 +212,11 @@ class WP_Sitemaps_Renderer {
 			// Add each element as a child node to the <url> entry.
 			foreach ( $url_item as $name => $value ) {
 				if ( 'loc' === $name ) {
-					$url->addChild( $name, esc_url( $value ) );
+					$url->addChild( $name, WP_Formatting_Functions::esc_url( $value ) );
 				} elseif ( in_array( $name, array( 'lastmod', 'changefreq', 'priority' ), true ) ) {
-					$url->addChild( $name, esc_xml( $value ) );
+					$url->addChild( $name, WP_Formatting_Functions::esc_xml( $value ) );
 				} else {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: %s: List of element names. */
@@ -246,7 +246,7 @@ class WP_Sitemaps_Renderer {
 	private function apply_deprecated_stylesheet_filters( string $type ): void {
 		if ( 'index' === $type ) {
 			/** This filter is documented in wp-includes/sitemaps/class-wp-sitemaps-renderer.php */
-			apply_filters_deprecated( 'wp_sitemaps_stylesheet_index_url', array( '' ), '7.2.0' );
+			WP_Plugin_Functions::apply_filters_deprecated( 'wp_sitemaps_stylesheet_index_url', array( '' ), '7.2.0' );
 
 			/**
 			 * Filters the content of the sitemap index stylesheet.
@@ -259,10 +259,10 @@ class WP_Sitemaps_Renderer {
 			 *
 			 * @param string $xsl_content Full content for the XML stylesheet.
 			 */
-			apply_filters_deprecated( 'wp_sitemaps_stylesheet_index_content', array( '' ), '7.2.0' );
+			WP_Plugin_Functions::apply_filters_deprecated( 'wp_sitemaps_stylesheet_index_content', array( '' ), '7.2.0' );
 		} else {
 			/** This filter is documented in wp-includes/sitemaps/class-wp-sitemaps-renderer.php */
-			apply_filters_deprecated( 'wp_sitemaps_stylesheet_url', array( '' ), '7.2.0' );
+			WP_Plugin_Functions::apply_filters_deprecated( 'wp_sitemaps_stylesheet_url', array( '' ), '7.2.0' );
 
 			/**
 			 * Filters the content of the sitemap stylesheet.
@@ -275,11 +275,11 @@ class WP_Sitemaps_Renderer {
 			 *
 			 * @param string $xsl_content Full content for the XML stylesheet.
 			 */
-			apply_filters_deprecated( 'wp_sitemaps_stylesheet_content', array( '' ), '7.2.0' );
+			WP_Plugin_Functions::apply_filters_deprecated( 'wp_sitemaps_stylesheet_content', array( '' ), '7.2.0' );
 		}
 
 		/** This filter is documented in wp-includes/sitemaps/class-wp-sitemaps-stylesheet.php */
-		apply_filters_deprecated( 'wp_sitemaps_stylesheet_css', array( '' ), '7.2.0' );
+		WP_Plugin_Functions::apply_filters_deprecated( 'wp_sitemaps_stylesheet_css', array( '' ), '7.2.0' );
 	}
 
 	/**
@@ -289,20 +289,20 @@ class WP_Sitemaps_Renderer {
 	 */
 	private function check_for_simple_xml_availability() {
 		if ( ! class_exists( 'SimpleXMLElement' ) ) {
-			add_filter(
+			WP_Plugin_Functions::add_filter(
 				'wp_die_handler',
 				static function () {
 					return '_xml_wp_die_handler';
 				}
 			);
 
-			wp_die(
+			WP_Functions_Functions::wp_die(
 				sprintf(
 					/* translators: %s: SimpleXML */
-					esc_xml( __( 'Could not generate XML sitemap due to missing %s extension' ) ),
+					WP_Formatting_Functions::esc_xml( __( 'Could not generate XML sitemap due to missing %s extension' ) ),
 					'SimpleXML'
 				),
-				esc_xml( __( 'WordPress &rsaquo; Error' ) ),
+				WP_Formatting_Functions::esc_xml( __( 'WordPress &rsaquo; Error' ) ),
 				array(
 					'response' => 501, // "Not implemented".
 				)

@@ -12,7 +12,7 @@ class WP_Blocks_Search_Functions {
 		// attributes to `__( 'Search' )` meaning that many posts contain `<!--
 		// wp:search /-->`. Support these by defaulting an undefined label and
 		// buttonText to `__( 'Search' )`.
-		$attributes = wp_parse_args(
+		$attributes = WP_Functions_Functions::wp_parse_args(
 			$attributes,
 			array(
 				'label'      => __( 'Search' ),
@@ -20,8 +20,8 @@ class WP_Blocks_Search_Functions {
 			)
 		);
 
-		$input_id            = wp_unique_id( 'wp-block-search__input-' );
-		$classnames          = classnames_for_block_core_search( $attributes );
+		$input_id            = WP_Functions_Functions::wp_unique_id( 'wp-block-search__input-' );
+		$classnames          = WP_Blocks_Search_Functions::classnames_for_block_core_search( $attributes );
 		$show_label          = ! empty( $attributes['showLabel'] );
 		$use_icon_button     = ! empty( $attributes['buttonUseIcon'] );
 		$show_button         = ( ! empty( $attributes['buttonPosition'] ) && 'no-button' === $attributes['buttonPosition'] ) ? false : true;
@@ -29,18 +29,18 @@ class WP_Blocks_Search_Functions {
 		$query_params        = ( ! empty( $attributes['query'] ) ) ? $attributes['query'] : array();
 		$button              = '';
 		$query_params_markup = '';
-		$inline_styles       = styles_for_block_core_search( $attributes );
-		$color_classes       = get_color_classes_for_block_core_search( $attributes );
-		$typography_classes  = get_typography_classes_for_block_core_search( $attributes );
+		$inline_styles       = WP_Blocks_Search_Functions::styles_for_block_core_search( $attributes );
+		$color_classes       = WP_Blocks_Search_Functions::get_color_classes_for_block_core_search( $attributes );
+		$typography_classes  = WP_Blocks_Search_Functions::get_typography_classes_for_block_core_search( $attributes );
 		$is_button_inside    = ! empty( $attributes['buttonPosition'] ) &&
 			'button-inside' === $attributes['buttonPosition'];
 		// Border color classes need to be applied to the elements that have a border color.
-		$border_color_classes = get_border_color_classes_for_block_core_search( $attributes );
+		$border_color_classes = WP_Blocks_Search_Functions::get_border_color_classes_for_block_core_search( $attributes );
 		// This variable is a constant and its value is always false at this moment.
 		// It is defined this way because some values depend on it, in case it changes in the future.
 		$open_by_default = false;
 
-		$label_inner_html = empty( $attributes['label'] ) ? __( 'Search' ) : wp_kses_post( $attributes['label'] );
+		$label_inner_html = empty( $attributes['label'] ) ? __( 'Search' ) : WP_Kses_Functions::wp_kses_post( $attributes['label'] );
 		$label            = new WP_HTML_Tag_Processor( sprintf( '<label %1$s>%2$s</label>', $inline_styles['label'], $label_inner_html ) );
 		if ( $label->next_tag() ) {
 			$label->set_attribute( 'for', $input_id );
@@ -68,13 +68,13 @@ class WP_Blocks_Search_Functions {
 		if ( $input->next_tag() ) {
 			$input->add_class( implode( ' ', $input_classes ) );
 			$input->set_attribute( 'id', $input_id );
-			$input->set_attribute( 'value', get_search_query( false ) );
+			$input->set_attribute( 'value', WP_General_Template_Functions::get_search_query( false ) );
 			$input->set_attribute( 'placeholder', $attributes['placeholder'] );
 
 			// If it's interactive, enqueue the script module and add the directives.
 			$is_expandable_searchfield = 'button-only' === $button_position;
 			if ( $is_expandable_searchfield ) {
-				wp_enqueue_script_module( '@wordpress/block-library/search/view' );
+				WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/search/view' );
 
 				$input->set_attribute( 'data-wp-bind--aria-hidden', '!context.isSearchInputVisible' );
 				$input->set_attribute( 'data-wp-bind--tabindex', 'state.tabindex' );
@@ -90,8 +90,8 @@ class WP_Blocks_Search_Functions {
 			foreach ( $query_params as $param => $value ) {
 				$query_params_markup .= sprintf(
 					'<input type="hidden" name="%s" value="%s" />',
-					esc_attr( $param ),
-					esc_attr( $value )
+					WP_Formatting_Functions::esc_attr( $param ),
+					WP_Formatting_Functions::esc_attr( $value )
 				);
 			}
 		}
@@ -111,7 +111,7 @@ class WP_Blocks_Search_Functions {
 			}
 			if ( ! $use_icon_button ) {
 				if ( ! empty( $attributes['buttonText'] ) ) {
-					$button_internal_markup = wp_kses_post( $attributes['buttonText'] );
+					$button_internal_markup = WP_Kses_Functions::wp_kses_post( $attributes['buttonText'] );
 				}
 			} else {
 				$button_classes[]       = 'has-icon';
@@ -122,7 +122,7 @@ class WP_Blocks_Search_Functions {
 			}
 
 			// Include the button element class.
-			$button_classes[] = wp_theme_get_element_class_name( 'button' );
+			$button_classes[] = WP_Theme_Functions::wp_theme_get_element_class_name( 'button' );
 			$button           = new WP_HTML_Tag_Processor( sprintf( '<button type="submit" %s>%s</button>', $inline_styles['button'], $button_internal_markup ) );
 
 			if ( $button->next_tag() ) {
@@ -141,7 +141,7 @@ class WP_Blocks_Search_Functions {
 					$button->set_attribute( 'aria-expanded', 'false' );
 					$button->set_attribute( 'type', 'button' );
 				} else {
-					$button->set_attribute( 'aria-label', wp_strip_all_tags( $attributes['buttonText'] ) );
+					$button->set_attribute( 'aria-label', WP_Formatting_Functions::wp_strip_all_tags( $attributes['buttonText'] ) );
 				}
 			}
 		}
@@ -154,7 +154,7 @@ class WP_Blocks_Search_Functions {
 		}
 		$field_markup       = sprintf(
 			'<div class="%s" %s>%s</div>',
-			esc_attr( implode( ' ', $field_markup_classes ) ),
+			WP_Formatting_Functions::esc_attr( implode( ' ', $field_markup_classes ) ),
 			$inline_styles['wrapper'],
 			$input . $query_params_markup . $button
 		);
@@ -167,7 +167,7 @@ class WP_Blocks_Search_Functions {
 		if ( $is_expandable_searchfield ) {
 			$aria_label_expanded  = __( 'Submit Search' );
 			$aria_label_collapsed = __( 'Expand search field' );
-			$form_context         = wp_interactivity_data_wp_context(
+			$form_context         = WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_data_wp_context(
 				array(
 					'isSearchInputVisible' => $open_by_default,
 					'inputId'              => $input_id,
@@ -196,7 +196,7 @@ class WP_Blocks_Search_Functions {
 		 *              matching the opt-in added to get_search_form() in core
 		 */
 		$tag_name           = $attributes['tagName'] ?? '';
-		$use_search_element = 'search' === $tag_name || ( '' === $tag_name && current_theme_supports( 'html5', 'search-element' ) );
+		$use_search_element = 'search' === $tag_name || ( '' === $tag_name && WP_Theme_Functions::current_theme_supports( 'html5', 'search-element' ) );
 
 		/*
 		 * Only the wrapper markup differs between the semantic <search> landmark
@@ -210,7 +210,7 @@ class WP_Blocks_Search_Functions {
 
 		return sprintf(
 			$format,
-			esc_url( home_url( '/' ) ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url( '/' ) ),
 			$wrapper_attributes,
 			$form_directives,
 			$label . $field_markup
@@ -219,7 +219,7 @@ class WP_Blocks_Search_Functions {
 
 	/** @see register_block_core_search() */
 	public static function register_block_core_search() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/search',
 			array(
 				'render_callback' => 'render_block_core_search',
@@ -272,7 +272,7 @@ class WP_Blocks_Search_Functions {
 			array_splice( $path, 2, 0, $side );
 		}
 
-		$value = _wp_array_get( $attributes, $path, false );
+		$value = WP_Functions_Functions::_wp_array_get( $attributes, $path, false );
 
 		if ( empty( $value ) ) {
 			return;
@@ -289,20 +289,20 @@ class WP_Blocks_Search_Functions {
 		$property_suffix = $side ? sprintf( '%s-%s', $side, $property ) : $property;
 
 		if ( $is_button_inside ) {
-			$wrapper_styles[] = sprintf( 'border-%s: %s;', $property_suffix, esc_attr( $value ) );
+			$wrapper_styles[] = sprintf( 'border-%s: %s;', $property_suffix, WP_Formatting_Functions::esc_attr( $value ) );
 		} else {
-			$button_styles[] = sprintf( 'border-%s: %s;', $property_suffix, esc_attr( $value ) );
-			$input_styles[]  = sprintf( 'border-%s: %s;', $property_suffix, esc_attr( $value ) );
+			$button_styles[] = sprintf( 'border-%s: %s;', $property_suffix, WP_Formatting_Functions::esc_attr( $value ) );
+			$input_styles[]  = sprintf( 'border-%s: %s;', $property_suffix, WP_Formatting_Functions::esc_attr( $value ) );
 		}
 	}
 
 	/** @see apply_block_core_search_border_styles() */
 	public static function apply_block_core_search_border_styles( $attributes, $property, &$wrapper_styles, &$button_styles, &$input_styles ) {
-		apply_block_core_search_border_style( $attributes, $property, null, $wrapper_styles, $button_styles, $input_styles );
-		apply_block_core_search_border_style( $attributes, $property, 'top', $wrapper_styles, $button_styles, $input_styles );
-		apply_block_core_search_border_style( $attributes, $property, 'right', $wrapper_styles, $button_styles, $input_styles );
-		apply_block_core_search_border_style( $attributes, $property, 'bottom', $wrapper_styles, $button_styles, $input_styles );
-		apply_block_core_search_border_style( $attributes, $property, 'left', $wrapper_styles, $button_styles, $input_styles );
+		WP_Blocks_Search_Functions::apply_block_core_search_border_style( $attributes, $property, null, $wrapper_styles, $button_styles, $input_styles );
+		WP_Blocks_Search_Functions::apply_block_core_search_border_style( $attributes, $property, 'top', $wrapper_styles, $button_styles, $input_styles );
+		WP_Blocks_Search_Functions::apply_block_core_search_border_style( $attributes, $property, 'right', $wrapper_styles, $button_styles, $input_styles );
+		WP_Blocks_Search_Functions::apply_block_core_search_border_style( $attributes, $property, 'bottom', $wrapper_styles, $button_styles, $input_styles );
+		WP_Blocks_Search_Functions::apply_block_core_search_border_style( $attributes, $property, 'left', $wrapper_styles, $button_styles, $input_styles );
 	}
 
 	/** @see styles_for_block_core_search() */
@@ -321,13 +321,13 @@ class WP_Blocks_Search_Functions {
 		if ( $has_width ) {
 			$wrapper_styles[] = sprintf(
 				'width: %d%s;',
-				esc_attr( $attributes['width'] ),
-				esc_attr( $attributes['widthUnit'] )
+				WP_Formatting_Functions::esc_attr( $attributes['width'] ),
+				WP_Formatting_Functions::esc_attr( $attributes['widthUnit'] )
 			);
 		}
 
 		// Add minimum width and height styles.
-		$dimensions_styles = wp_style_engine_get_styles(
+		$dimensions_styles = WP_Style_Engine_Functions::wp_style_engine_get_styles(
 			array(
 				'dimensions' => array(
 					'minWidth'  => $attributes['style']['dimensions']['minWidth'] ?? null,
@@ -341,9 +341,9 @@ class WP_Blocks_Search_Functions {
 		}
 
 		// Add border width and color styles.
-		apply_block_core_search_border_styles( $attributes, 'width', $wrapper_styles, $button_styles, $input_styles );
-		apply_block_core_search_border_styles( $attributes, 'color', $wrapper_styles, $button_styles, $input_styles );
-		apply_block_core_search_border_styles( $attributes, 'style', $wrapper_styles, $button_styles, $input_styles );
+		WP_Blocks_Search_Functions::apply_block_core_search_border_styles( $attributes, 'width', $wrapper_styles, $button_styles, $input_styles );
+		WP_Blocks_Search_Functions::apply_block_core_search_border_styles( $attributes, 'color', $wrapper_styles, $button_styles, $input_styles );
+		WP_Blocks_Search_Functions::apply_block_core_search_border_styles( $attributes, 'style', $wrapper_styles, $button_styles, $input_styles );
 
 		// Add border radius styles.
 		$has_border_radius = ! empty( $attributes['style']['border']['radius'] );
@@ -358,7 +358,7 @@ class WP_Blocks_Search_Functions {
 					// Get border-radius CSS variable from preset value if provided.
 					if ( is_string( $value ) && str_contains( $value, 'var:preset|border-radius|' ) ) {
 						$index_to_splice = strrpos( $value, '|' ) + 1;
-						$slug            = _wp_to_kebab_case( substr( $value, $index_to_splice ) );
+						$slug            = WP_Functions_Functions::_wp_to_kebab_case( substr( $value, $index_to_splice ) );
 						$value           = "var(--wp--preset--border-radius--$slug)";
 					}
 
@@ -369,8 +369,8 @@ class WP_Blocks_Search_Functions {
 						// Add shared styles for individual border radii for input & button.
 						$border_style    = sprintf(
 							'border-%s-radius: %s;',
-							esc_attr( $name ),
-							esc_attr( $value )
+							WP_Formatting_Functions::esc_attr( $name ),
+							WP_Formatting_Functions::esc_attr( $value )
 						);
 						$input_styles[]  = $border_style;
 						$button_styles[] = $border_style;
@@ -380,8 +380,8 @@ class WP_Blocks_Search_Functions {
 						if ( $is_button_inside && ( intval( $value ) !== 0 || str_contains( $value, 'var(--wp--preset--border-radius--' ) ) ) {
 							$wrapper_styles[] = sprintf(
 								'border-%s-radius: calc(%s + %s);',
-								esc_attr( $name ),
-								esc_attr( $value ),
+								WP_Formatting_Functions::esc_attr( $name ),
+								WP_Formatting_Functions::esc_attr( $value ),
 								$default_padding
 							);
 						}
@@ -393,11 +393,11 @@ class WP_Blocks_Search_Functions {
 				// Get border-radius CSS variable from preset value if provided.
 				if ( is_string( $border_radius ) && str_contains( $border_radius, 'var:preset|border-radius|' ) ) {
 					$index_to_splice = strrpos( $border_radius, '|' ) + 1;
-					$slug            = _wp_to_kebab_case( substr( $border_radius, $index_to_splice ) );
+					$slug            = WP_Functions_Functions::_wp_to_kebab_case( substr( $border_radius, $index_to_splice ) );
 					$border_radius   = "var(--wp--preset--border-radius--$slug)";
 				}
 
-				$border_style    = sprintf( 'border-radius: %s;', esc_attr( $border_radius ) );
+				$border_style    = sprintf( 'border-radius: %s;', WP_Formatting_Functions::esc_attr( $border_radius ) );
 				$input_styles[]  = $border_style;
 				$button_styles[] = $border_style;
 
@@ -406,7 +406,7 @@ class WP_Blocks_Search_Functions {
 					// with inner elements when button is positioned inside.
 					$wrapper_styles[] = sprintf(
 						'border-radius: calc(%s + %s);',
-						esc_attr( $border_radius ),
+						WP_Formatting_Functions::esc_attr( $border_radius ),
 						$default_padding
 					);
 				}
@@ -415,7 +415,7 @@ class WP_Blocks_Search_Functions {
 
 		// Shadow lands on the same elements as the border.
 		if ( ! empty( $attributes['style']['shadow'] ) && is_string( $attributes['style']['shadow'] ) ) {
-			$shadow_styles = wp_style_engine_get_styles( array( 'shadow' => $attributes['style']['shadow'] ) );
+			$shadow_styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'shadow' => $attributes['style']['shadow'] ) );
 
 			if ( ! empty( $shadow_styles['css'] ) ) {
 				if ( $is_button_inside ) {
@@ -462,7 +462,7 @@ class WP_Blocks_Search_Functions {
 
 		// Background skips serialization, so it follows color onto the same element.
 		if ( ! empty( $attributes['style']['background']['gradient'] ) ) {
-			$background_styles = wp_style_engine_get_styles(
+			$background_styles = WP_Style_Engine_Functions::wp_style_engine_get_styles(
 				array(
 					'background' => array(
 						'gradient' => $attributes['style']['background']['gradient'],
@@ -479,7 +479,7 @@ class WP_Blocks_Search_Functions {
 		}
 
 		// Get typography styles to be shared across inner elements.
-		$typography_styles = esc_attr( get_typography_styles_for_block_core_search( $attributes ) );
+		$typography_styles = WP_Formatting_Functions::esc_attr( WP_Blocks_Search_Functions::get_typography_styles_for_block_core_search( $attributes ) );
 		if ( ! empty( $typography_styles ) ) {
 			$label_styles [] = $typography_styles;
 			$button_styles[] = $typography_styles;
@@ -488,7 +488,7 @@ class WP_Blocks_Search_Functions {
 
 		// Typography text-decoration is only applied to the label and button.
 		if ( ! empty( $attributes['style']['typography']['textDecoration'] ) ) {
-			$text_decoration_value = sprintf( 'text-decoration: %s;', esc_attr( $attributes['style']['typography']['textDecoration'] ) );
+			$text_decoration_value = sprintf( 'text-decoration: %s;', WP_Formatting_Functions::esc_attr( $attributes['style']['typography']['textDecoration'] ) );
 			$button_styles[]       = $text_decoration_value;
 			// Input opts out of text decoration.
 			if ( $show_label ) {
@@ -497,10 +497,10 @@ class WP_Blocks_Search_Functions {
 		}
 
 		return array(
-			'input'   => ! empty( $input_styles ) ? sprintf( ' style="%s"', esc_attr( safecss_filter_attr( implode( ' ', $input_styles ) ) ) ) : '',
-			'button'  => ! empty( $button_styles ) ? sprintf( ' style="%s"', esc_attr( safecss_filter_attr( implode( ' ', $button_styles ) ) ) ) : '',
-			'wrapper' => ! empty( $wrapper_styles ) ? sprintf( ' style="%s"', esc_attr( safecss_filter_attr( implode( ' ', $wrapper_styles ) ) ) ) : '',
-			'label'   => ! empty( $label_styles ) ? sprintf( ' style="%s"', esc_attr( safecss_filter_attr( implode( ' ', $label_styles ) ) ) ) : '',
+			'input'   => ! empty( $input_styles ) ? sprintf( ' style="%s"', WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( implode( ' ', $input_styles ) ) ) ) : '',
+			'button'  => ! empty( $button_styles ) ? sprintf( ' style="%s"', WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( implode( ' ', $button_styles ) ) ) ) : '',
+			'wrapper' => ! empty( $wrapper_styles ) ? sprintf( ' style="%s"', WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( implode( ' ', $wrapper_styles ) ) ) ) : '',
+			'label'   => ! empty( $label_styles ) ? sprintf( ' style="%s"', WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( implode( ' ', $label_styles ) ) ) ) : '',
 		);
 	}
 
@@ -511,11 +511,11 @@ class WP_Blocks_Search_Functions {
 		$has_named_font_size   = ! empty( $attributes['fontSize'] );
 
 		if ( $has_named_font_size ) {
-			$typography_classes[] = sprintf( 'has-%s-font-size', esc_attr( $attributes['fontSize'] ) );
+			$typography_classes[] = sprintf( 'has-%s-font-size', WP_Formatting_Functions::esc_attr( $attributes['fontSize'] ) );
 		}
 
 		if ( $has_named_font_family ) {
-			$typography_classes[] = sprintf( 'has-%s-font-family', esc_attr( $attributes['fontFamily'] ) );
+			$typography_classes[] = sprintf( 'has-%s-font-family', WP_Formatting_Functions::esc_attr( $attributes['fontFamily'] ) );
 		}
 
 		return implode( ' ', $typography_classes );
@@ -529,7 +529,7 @@ class WP_Blocks_Search_Functions {
 		if ( ! empty( $attributes['style']['typography']['fontSize'] ) ) {
 			$typography_styles[] = sprintf(
 				'font-size: %s;',
-				wp_get_typography_font_size_value(
+				WP_Block_Supports_Typography_Functions::wp_get_typography_font_size_value(
 					array(
 						'size' => $attributes['style']['typography']['fontSize'],
 					)
@@ -576,7 +576,7 @@ class WP_Blocks_Search_Functions {
 		}
 
 		if ( $has_named_border_color ) {
-			$border_color_classes[] = sprintf( 'has-%s-border-color', esc_attr( $attributes['borderColor'] ) );
+			$border_color_classes[] = sprintf( 'has-%s-border-color', WP_Formatting_Functions::esc_attr( $attributes['borderColor'] ) );
 		}
 
 		return implode( ' ', $border_color_classes );

@@ -5,10 +5,10 @@
  * @package WordPress
  */
 
-header( 'Content-Type: ' . feed_content_type( 'rdf' ) . '; charset=' . get_option( 'blog_charset' ), true );
+header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'rdf' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
 $more = 1;
 
-echo '<?xml version="1.0" encoding="' . get_option( 'blog_charset' ) . '"?' . '>';
+echo '<?xml version="1.0" encoding="' . WP_Option_Functions::get_option( 'blog_charset' ) . '"?' . '>';
 
 /** This action is documented in wp-includes/feed-rss2.php */
 do_action( 'rss_tag_pre', 'rdf' );
@@ -16,7 +16,7 @@ do_action( 'rss_tag_pre', 'rdf' );
 <rdf:RDF
 	xmlns="http://purl.org/rss/1.0/"
 	<?php
-	wp_feed_namespaces( 'rdf' );
+	WP_Feed_Functions::wp_feed_namespaces( 'rdf' );
 
 	/**
 	 * Fires at the end of the feed root to add namespaces.
@@ -29,11 +29,11 @@ do_action( 'rss_tag_pre', 'rdf' );
 	do_action( 'rdf_ns' );
 	?>
 >
-<channel rdf:about="<?php bloginfo_rss( 'url' ); ?>">
-	<title><?php wp_title_rss(); ?></title>
-	<link><?php bloginfo_rss( 'url' ); ?></link>
-	<description><?php bloginfo_rss( 'description' ); ?></description>
-	<dc:date><?php echo get_feed_build_date( 'Y-m-d\TH:i:s\Z' ); ?>	</dc:date>
+<channel rdf:about="<?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?>">
+	<title><?php WP_Feed_Functions::wp_title_rss(); ?></title>
+	<link><?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?></link>
+	<description><?php WP_Feed_Functions::bloginfo_rss( 'description' ); ?></description>
+	<dc:date><?php echo WP_Feed_Functions::get_feed_build_date( 'Y-m-d\TH:i:s\Z' ); ?>	</dc:date>
 	<sy:updatePeriod>
 	<?php
 		/** This filter is documented in wp-includes/feed-rss2.php */
@@ -58,32 +58,32 @@ do_action( 'rss_tag_pre', 'rdf' );
 	<items>
 		<rdf:Seq>
 		<?php
-		while ( have_posts() ) :
-			the_post();
+		while ( WP_Query_Functions::have_posts() ) :
+			WP_Query_Functions::the_post();
 			?>
-			<rdf:li rdf:resource="<?php the_permalink_rss(); ?>"/>
+			<rdf:li rdf:resource="<?php WP_Feed_Functions::the_permalink_rss(); ?>"/>
 		<?php endwhile; ?>
 		</rdf:Seq>
 	</items>
 </channel>
 <?php
-rewind_posts();
-while ( have_posts() ) :
-	the_post();
+WP_Query_Functions::rewind_posts();
+while ( WP_Query_Functions::have_posts() ) :
+	WP_Query_Functions::the_post();
 	?>
-<item rdf:about="<?php the_permalink_rss(); ?>">
-	<title><?php the_title_rss(); ?></title>
-	<link><?php the_permalink_rss(); ?></link>
+<item rdf:about="<?php WP_Feed_Functions::the_permalink_rss(); ?>">
+	<title><?php WP_Feed_Functions::the_title_rss(); ?></title>
+	<link><?php WP_Feed_Functions::the_permalink_rss(); ?></link>
 
-	<dc:creator><![CDATA[<?php the_author(); ?>]]></dc:creator>
-	<dc:date><?php echo mysql2date( 'Y-m-d\TH:i:s\Z', $post->post_date_gmt, false ); ?></dc:date>
-	<?php the_category_rss( 'rdf' ); ?>
+	<dc:creator><![CDATA[<?php WP_Author_Template_Functions::the_author(); ?>]]></dc:creator>
+	<dc:date><?php echo WP_Functions_Functions::mysql2date( 'Y-m-d\TH:i:s\Z', $post->post_date_gmt, false ); ?></dc:date>
+	<?php WP_Feed_Functions::the_category_rss( 'rdf' ); ?>
 
-	<?php if ( get_option( 'rss_use_excerpt' ) ) : ?>
-		<description><![CDATA[<?php the_excerpt_rss(); ?>]]></description>
+	<?php if ( WP_Option_Functions::get_option( 'rss_use_excerpt' ) ) : ?>
+		<description><![CDATA[<?php WP_Feed_Functions::the_excerpt_rss(); ?>]]></description>
 	<?php else : ?>
-		<description><![CDATA[<?php the_excerpt_rss(); ?>]]></description>
-		<content:encoded><![CDATA[<?php the_content_feed( 'rdf' ); ?>]]></content:encoded>
+		<description><![CDATA[<?php WP_Feed_Functions::the_excerpt_rss(); ?>]]></description>
+		<content:encoded><![CDATA[<?php WP_Feed_Functions::the_content_feed( 'rdf' ); ?>]]></content:encoded>
 	<?php endif; ?>
 
 	<?php

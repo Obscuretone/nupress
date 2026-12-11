@@ -13,7 +13,7 @@ class WP_Blocks_Read_More_Functions {
 		}
 
 		$post_ID    = $block->context['postId'];
-		$post_title = get_the_title( $post_ID );
+		$post_title = WP_Post_Template_Functions::get_the_title( $post_ID );
 		if ( '' === $post_title ) {
 			$post_title = sprintf(
 				/* translators: %s is post ID to describe the link for screen readers. */
@@ -28,12 +28,12 @@ class WP_Blocks_Read_More_Functions {
 		);
 		$justify_class_name = empty( $attributes['justifyContent'] ) ? '' : "is-justified-{$attributes['justifyContent']}";
 		$wrapper_attributes = get_block_wrapper_attributes( array( 'class' => $justify_class_name ) );
-		$more_text          = ! empty( $attributes['content'] ) ? wp_kses_post( $attributes['content'] ) : __( 'Read more' );
+		$more_text          = ! empty( $attributes['content'] ) ? WP_Kses_Functions::wp_kses_post( $attributes['content'] ) : __( 'Read more' );
 		return sprintf(
 			'<a %1$s href="%2$s" target="%3$s">%4$s<span class="screen-reader-text">%5$s</span></a>',
 			$wrapper_attributes,
-			esc_url( get_the_permalink( $post_ID ) ),
-			esc_attr( $attributes['linkTarget'] ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_the_permalink( $post_ID ) ),
+			WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ),
 			$more_text,
 			$screen_reader_text
 		);
@@ -41,7 +41,7 @@ class WP_Blocks_Read_More_Functions {
 
 	/** @see register_block_core_read_more() */
 	public static function register_block_core_read_more() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/read-more',
 			array(
 				'render_callback' => 'render_block_core_read_more',

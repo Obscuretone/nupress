@@ -41,7 +41,7 @@ class WP_Customize_New_Menu_Control extends WP_Customize_Control {
 	 *                                      on accepted arguments. Default empty array.
 	 */
 	public function __construct( WP_Customize_Manager $manager, $id, array $args = array() ) {
-		_deprecated_function( __METHOD__, '4.9.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.9.0' );
 		parent::__construct( $manager, $id, $args );
 	}
 
@@ -52,7 +52,7 @@ class WP_Customize_New_Menu_Control extends WP_Customize_Control {
 	 * @deprecated 4.9.0
 	 */
 	public function render_content() {
-		_deprecated_function( __METHOD__, '4.9.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.9.0' );
 		?>
 		<button type="button" class="button button-primary" id="create-new-menu-submit"><?php _e( 'Create Menu' ); ?></button>
 		<span class="spinner"></span>

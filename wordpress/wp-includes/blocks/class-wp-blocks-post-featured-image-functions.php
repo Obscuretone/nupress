@@ -15,11 +15,11 @@ class WP_Blocks_Post_Featured_Image_Functions {
 
 		$is_link        = isset( $attributes['isLink'] ) && $attributes['isLink'];
 		$size_slug      = $attributes['sizeSlug'] ?? 'post-thumbnail';
-		$attr           = get_block_core_post_featured_image_border_attributes( $attributes );
-		$overlay_markup = get_block_core_post_featured_image_overlay_element_markup( $attributes );
+		$attr           = WP_Blocks_Post_Featured_Image_Functions::get_block_core_post_featured_image_border_attributes( $attributes );
+		$overlay_markup = WP_Blocks_Post_Featured_Image_Functions::get_block_core_post_featured_image_overlay_element_markup( $attributes );
 
 		if ( $is_link ) {
-			$title = get_the_title( $post_ID );
+			$title = WP_Post_Template_Functions::get_the_title( $post_ID );
 			if ( $title ) {
 				$attr['alt'] = trim( strip_tags( $title ) );
 			} else {
@@ -38,26 +38,26 @@ class WP_Blocks_Post_Featured_Image_Functions {
 		if ( ! empty( $attributes['aspectRatio'] ) ) {
 			// If there's no non-default value set, let the image's width and height attributes determine its intrinsic aspect ratio.
 			if ( 'auto' !== $attributes['aspectRatio'] ) {
-				$extra_styles .= esc_attr( safecss_filter_attr( 'aspect-ratio:' . $attributes['aspectRatio'] ) ) . ';';
+				$extra_styles .= WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( 'aspect-ratio:' . $attributes['aspectRatio'] ) ) . ';';
 			}
 			$extra_styles .= 'width:100%;';
 		}
 
 		if ( $has_height ) {
-			$extra_styles .= esc_attr( safecss_filter_attr( 'height:' . $attributes['height'] ) ) . ';';
+			$extra_styles .= WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( 'height:' . $attributes['height'] ) ) . ';';
 		} elseif ( $has_width ) {
 			$extra_styles .= 'height:auto;';
 		}
 
 		if ( $has_width ) {
-			$extra_styles .= esc_attr( safecss_filter_attr( 'width:' . $attributes['width'] ) ) . ';';
+			$extra_styles .= WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( 'width:' . $attributes['width'] ) ) . ';';
 		}
 
 		if ( ! empty( $attributes['scale'] ) ) {
-			$extra_styles .= esc_attr( safecss_filter_attr( 'object-fit:' . $attributes['scale'] ) ) . ';';
+			$extra_styles .= WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( 'object-fit:' . $attributes['scale'] ) ) . ';';
 		}
 		if ( ! empty( $attributes['style']['shadow'] ) ) {
-			$shadow_styles = wp_style_engine_get_styles( array( 'shadow' => $attributes['style']['shadow'] ) );
+			$shadow_styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'shadow' => $attributes['style']['shadow'] ) );
 
 			if ( ! empty( $shadow_styles['css'] ) ) {
 				$extra_styles .= $shadow_styles['css'];
@@ -68,11 +68,11 @@ class WP_Blocks_Post_Featured_Image_Functions {
 			$attr['style'] = empty( $attr['style'] ) ? $extra_styles : $attr['style'] . $extra_styles;
 		}
 
-		$featured_image = get_the_post_thumbnail( $post_ID, $size_slug, $attr );
+		$featured_image = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail( $post_ID, $size_slug, $attr );
 
 		// Get the first image from the post.
 		if ( $attributes['useFirstImageFromPost'] && ! $featured_image ) {
-			$content_post = get_post( $post_ID );
+			$content_post = WP_Post_Functions::get_post( $post_ID );
 			$content      = $content_post->post_content;
 			$processor    = new WP_HTML_Tag_Processor( $content );
 
@@ -112,11 +112,11 @@ class WP_Blocks_Post_Featured_Image_Functions {
 
 		if ( $is_link ) {
 			$link_target    = $attributes['linkTarget'];
-			$rel            = ! empty( $attributes['rel'] ) ? 'rel="' . esc_attr( $attributes['rel'] ) . '"' : '';
+			$rel            = ! empty( $attributes['rel'] ) ? 'rel="' . WP_Formatting_Functions::esc_attr( $attributes['rel'] ) . '"' : '';
 			$featured_image = sprintf(
 				'<a href="%1$s" target="%2$s" %3$s>%4$s%5$s</a>',
-				esc_url( get_the_permalink( $post_ID ) ),
-				esc_attr( $link_target ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_the_permalink( $post_ID ) ),
+				WP_Formatting_Functions::esc_attr( $link_target ),
 				$rel,
 				$featured_image,
 				$overlay_markup
@@ -144,7 +144,7 @@ class WP_Blocks_Post_Featured_Image_Functions {
 		}
 
 		// Apply border classes and styles.
-		$border_attributes = get_block_core_post_featured_image_border_attributes( $attributes );
+		$border_attributes = WP_Blocks_Post_Featured_Image_Functions::get_block_core_post_featured_image_border_attributes( $attributes );
 
 		if ( ! empty( $border_attributes['class'] ) ) {
 			$class_names[] = $border_attributes['class'];
@@ -181,8 +181,8 @@ class WP_Blocks_Post_Featured_Image_Functions {
 
 		return sprintf(
 			'<span class="%s" style="%s" aria-hidden="true"></span>',
-			esc_attr( implode( ' ', $class_names ) ),
-			esc_attr( safecss_filter_attr( implode( ' ', $styles ) ) )
+			WP_Formatting_Functions::esc_attr( implode( ' ', $class_names ) ),
+			WP_Formatting_Functions::esc_attr( WP_Kses_Functions::safecss_filter_attr( implode( ' ', $styles ) ) )
 		);
 	}
 
@@ -221,7 +221,7 @@ class WP_Blocks_Post_Featured_Image_Functions {
 			);
 		}
 
-		$styles     = wp_style_engine_get_styles( array( 'border' => $border_styles ) );
+		$styles     = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'border' => $border_styles ) );
 		$attributes = array();
 		if ( ! empty( $styles['classnames'] ) ) {
 			$attributes['class'] = $styles['classnames'];
@@ -234,7 +234,7 @@ class WP_Blocks_Post_Featured_Image_Functions {
 
 	/** @see register_block_core_post_featured_image() */
 	public static function register_block_core_post_featured_image() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-featured-image',
 			array(
 				'render_callback' => 'render_block_core_post_featured_image',

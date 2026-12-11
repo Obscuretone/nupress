@@ -72,7 +72,7 @@ class WP_Customize_Themes_Section extends WP_Customize_Section {
 		?>
 		<li id="accordion-section-{{ data.id }}" class="theme-section">
 			<button type="button" class="customize-themes-section-title themes-section-{{ data.id }}">{{ data.title }}</button>
-			<?php if ( current_user_can( 'install_themes' ) || is_multisite() ) : // @todo Upload support. ?>
+			<?php if ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) || WP_Load_Functions::is_multisite() ) : // @todo Upload support. ?>
 			<?php endif; ?>
 			<div class="customize-themes-section themes-section-{{ data.id }} control-section-content themes-php">
 				<div class="theme-overlay" tabindex="0" role="dialog" aria-label="<?php esc_attr_e( 'Theme Details' ); ?>"></div>
@@ -186,17 +186,17 @@ class WP_Customize_Themes_Section extends WP_Customize_Section {
 		 * @todo Use the .org API instead of the local core feature list.
 		 * The .org API is currently outdated and will be reconciled when the .org themes directory is next redesigned.
 		 */
-		$feature_list = get_theme_feature_list( false );
+		$feature_list = WP_Admin_Theme_Functions::get_theme_feature_list( false );
 		?>
 		<# if ( 'wporg' === data.action ) { #>
 			<div class="filter-drawer filter-details">
 				<?php foreach ( $feature_list as $feature_name => $features ) : ?>
 					<fieldset class="filter-group">
-						<legend><?php echo esc_html( $feature_name ); ?></legend>
+						<legend><?php echo WP_Formatting_Functions::esc_html( $feature_name ); ?></legend>
 						<div class="filter-group-feature">
 							<?php foreach ( $features as $feature => $feature_name ) : ?>
-								<input type="checkbox" id="filter-id-<?php echo esc_attr( $feature ); ?>" value="<?php echo esc_attr( $feature ); ?>" />
-								<label for="filter-id-<?php echo esc_attr( $feature ); ?>"><?php echo esc_html( $feature_name ); ?></label>
+								<input type="checkbox" id="filter-id-<?php echo WP_Formatting_Functions::esc_attr( $feature ); ?>" value="<?php echo WP_Formatting_Functions::esc_attr( $feature ); ?>" />
+								<label for="filter-id-<?php echo WP_Formatting_Functions::esc_attr( $feature ); ?>"><?php echo WP_Formatting_Functions::esc_html( $feature_name ); ?></label>
 							<?php endforeach; ?>
 						</div>
 					</fieldset>

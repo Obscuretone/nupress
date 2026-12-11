@@ -12,12 +12,12 @@ class WP_Block_Bindings_Pattern_Overrides_Functions {
 			return null;
 		}
 		$metadata_name = $block_instance->attributes['metadata']['name'];
-		return _wp_array_get( $block_instance->context, array( 'pattern/overrides', $metadata_name, $attribute_name ), null );
+		return WP_Functions_Functions::_wp_array_get( $block_instance->context, array( 'pattern/overrides', $metadata_name, $attribute_name ), null );
 	}
 
 	/** @see _register_block_bindings_pattern_overrides_source() */
 	public static function _register_block_bindings_pattern_overrides_source() {
-		register_block_bindings_source(
+		WP_Block_Bindings_Functions::register_block_bindings_source(
 			'core/pattern-overrides',
 			array(
 				'label'              => _x( 'Pattern Overrides', 'block bindings source' ),

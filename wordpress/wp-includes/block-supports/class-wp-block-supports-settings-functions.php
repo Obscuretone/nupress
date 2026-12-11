@@ -19,7 +19,7 @@ class WP_Block_Supports_Settings_Functions {
 
 		// return early if the block doesn't have support for settings.
 		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
-		if ( ! block_has_support( $block_type, '__experimentalSettings', false ) ) {
+		if ( ! WP_Blocks_Functions::block_has_support( $block_type, '__experimentalSettings', false ) ) {
 			return $block_content;
 		}
 
@@ -33,7 +33,7 @@ class WP_Block_Supports_Settings_Functions {
 		// Add the class name to the first element, presuming it's the wrapper, if it exists.
 		$tags = new WP_HTML_Tag_Processor( $block_content );
 		if ( $tags->next_tag() ) {
-			$tags->add_class( _wp_get_presets_class_name( $block ) );
+			$tags->add_class( WP_Block_Supports_Settings_Functions::_wp_get_presets_class_name( $block ) );
 		}
 
 		return $tags->get_updated_html();
@@ -43,7 +43,7 @@ class WP_Block_Supports_Settings_Functions {
 	public static function _wp_add_block_level_preset_styles( $pre_render, $block ) {
 		// Return early if the block does not support descendent block styles.
 		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block['blockName'] );
-		if ( ! block_has_support( $block_type, '__experimentalSettings', false ) ) {
+		if ( ! WP_Blocks_Functions::block_has_support( $block_type, '__experimentalSettings', false ) ) {
 			return null;
 		}
 
@@ -53,7 +53,7 @@ class WP_Block_Supports_Settings_Functions {
 			return null;
 		}
 
-		$class_name = '.' . _wp_get_presets_class_name( $block );
+		$class_name = '.' . WP_Block_Supports_Settings_Functions::_wp_get_presets_class_name( $block );
 
 		// the root selector for preset variables needs to target every possible block selector
 		// in order for the general setting to override any bock specific setting of a parent block or
@@ -71,7 +71,7 @@ class WP_Block_Supports_Settings_Functions {
 				( isset( $block_type->selectors['root'] ) && is_string( $block_type->selectors['root'] ) );
 
 			if ( $has_custom_selector ) {
-				$variables_root_selector .= ',' . wp_get_block_css_selector( $block_type );
+				$variables_root_selector .= ',' . WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type );
 			}
 		}
 		$variables_root_selector = WP_Theme_JSON::scope_selector( $class_name, $variables_root_selector );
@@ -108,7 +108,7 @@ class WP_Block_Supports_Settings_Functions {
 		);
 
 		if ( ! empty( $styles ) ) {
-			wp_enqueue_block_support_styles( $styles );
+			WP_Script_Loader_Functions::wp_enqueue_block_support_styles( $styles );
 		}
 
 		return null;

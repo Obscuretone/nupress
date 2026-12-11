@@ -28,4 +28,4 @@ function render_block_core_query_pagination_previous( $attributes, $content, $bl
 function register_block_core_query_pagination_previous() {
 	return WP_Blocks_Query_Pagination_Previous_Functions::register_block_core_query_pagination_previous();
 }
-add_action( 'init', 'register_block_core_query_pagination_previous' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_query_pagination_previous' );

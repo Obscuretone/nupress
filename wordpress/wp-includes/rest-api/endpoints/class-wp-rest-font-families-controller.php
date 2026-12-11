@@ -39,13 +39,13 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 	 * @return true|WP_Error True if the request has read access, WP_Error object otherwise.
 	 */
 	public function get_items_permissions_check( $request ) {
-		$post_type = get_post_type_object( $this->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
 
-		if ( ! current_user_can( $post_type->cap->read ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->read ) ) {
 			return new WP_Error(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to access font families.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -62,15 +62,15 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		$post = $this->get_post( $request['id'] );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
-		if ( ! current_user_can( 'read_post', $post->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to access this font family.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -89,9 +89,9 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 	public function validate_font_family_settings( $value, $request ) {
 		// Enforce JSON Schema validity for field before applying custom validation logic.
 		$args     = $this->get_endpoint_args_for_item_schema( $request->get_method() );
-		$validity = rest_validate_value_from_schema( $value, $args['font_family_settings'], 'font_family_settings' );
+		$validity = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $args['font_family_settings'], 'font_family_settings' );
 
-		if ( is_wp_error( $validity ) ) {
+		if ( WP_Load_Functions::is_wp_error( $validity ) ) {
 			return $validity;
 		}
 
@@ -126,9 +126,9 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		}
 
 		// Check that the font face settings match the theme.json schema.
-		$has_valid_settings = rest_validate_value_from_schema( $settings, $schema, 'font_family_settings' );
+		$has_valid_settings = WP_REST_Api_Functions::rest_validate_value_from_schema( $settings, $schema, 'font_family_settings' );
 
-		if ( is_wp_error( $has_valid_settings ) ) {
+		if ( WP_Load_Functions::is_wp_error( $has_valid_settings ) ) {
 			$has_valid_settings->add_data( array( 'status' => 400 ) );
 			return $has_valid_settings;
 		}
@@ -240,19 +240,19 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		$fields = $this->get_fields_for_response( $request );
 		$data   = array();
 
-		if ( rest_is_field_included( 'id', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'id', $fields ) ) {
 			$data['id'] = $item->ID;
 		}
 
-		if ( rest_is_field_included( 'theme_json_version', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'theme_json_version', $fields ) ) {
 			$data['theme_json_version'] = static::LATEST_THEME_JSON_VERSION_SUPPORTED;
 		}
 
-		if ( rest_is_field_included( 'font_faces', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'font_faces', $fields ) ) {
 			$data['font_faces'] = $this->get_font_face_ids( $item->ID );
 		}
 
-		if ( rest_is_field_included( 'font_family_settings', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'font_family_settings', $fields ) ) {
 			$data['font_family_settings'] = $this->get_settings_from_post( $item );
 		}
 
@@ -260,9 +260,9 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) ) {
 			$links = $this->prepare_links( $item );
 			$response->add_links( $links );
 		}
@@ -508,7 +508,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		foreach ( $font_face_ids as $font_face_id ) {
 			$links[] = array(
 				'embeddable' => true,
-				'href'       => rest_url( sprintf( '%s/%s/%s/font-faces/%s', $this->namespace, $this->rest_base, $font_family_id, $font_face_id ) ),
+				'href'       => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s/font-faces/%s', $this->namespace, $this->rest_base, $font_family_id, $font_face_id ) ),
 			);
 		}
 		return $links;
@@ -530,7 +530,7 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		// This is an update and we merge with the existing font family.
 		if ( isset( $request['id'] ) ) {
 			$existing_post = $this->get_post( $request['id'] );
-			if ( is_wp_error( $existing_post ) ) {
+			if ( WP_Load_Functions::is_wp_error( $existing_post ) ) {
 				return $existing_post;
 			}
 
@@ -542,13 +542,13 @@ class WP_REST_Font_Families_Controller extends WP_REST_Posts_Controller {
 		$prepared_post->post_type   = $this->post_type;
 		$prepared_post->post_status = 'publish';
 		$prepared_post->post_title  = $settings['name'];
-		$prepared_post->post_name   = sanitize_title( $settings['slug'] );
+		$prepared_post->post_name   = WP_Formatting_Functions::sanitize_title( $settings['slug'] );
 
 		// Remove duplicate information from settings.
 		unset( $settings['name'] );
 		unset( $settings['slug'] );
 
-		$prepared_post->post_content = wp_json_encode( $settings );
+		$prepared_post->post_content = WP_Functions_Functions::wp_json_encode( $settings );
 
 		return $prepared_post;
 	}

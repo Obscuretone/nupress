@@ -10,19 +10,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-header( 'Content-Type: ' . feed_content_type( 'atom' ) . '; charset=' . get_option( 'blog_charset' ), true );
+header( 'Content-Type: ' . WP_Feed_Functions::feed_content_type( 'atom' ) . '; charset=' . WP_Option_Functions::get_option( 'blog_charset' ), true );
 $more = 1;
 
-echo '<?xml version="1.0" encoding="' . get_option( 'blog_charset' ) . '"?' . '>';
+echo '<?xml version="1.0" encoding="' . WP_Option_Functions::get_option( 'blog_charset' ) . '"?' . '>';
 
 /** This action is documented in wp-includes/feed-rss2.php */
 do_action( 'rss_tag_pre', 'atom' );
 ?>
 <feed
 	xmlns="http://www.w3.org/2005/Atom"
-	xml:lang="<?php bloginfo_rss( 'language' ); ?>"
+	xml:lang="<?php WP_Feed_Functions::bloginfo_rss( 'language' ); ?>"
 	<?php
-	wp_feed_namespaces( 'atom' );
+	WP_Feed_Functions::wp_feed_namespaces( 'atom' );
 
 	/**
 	 * Fires at end of the Atom feed root to add namespaces.
@@ -35,14 +35,14 @@ do_action( 'rss_tag_pre', 'atom' );
 	do_action( 'atom_ns' );
 	?>
 >
-	<title type="text"><?php wp_title_rss(); ?></title>
-	<subtitle type="text"><?php bloginfo_rss( 'description' ); ?></subtitle>
+	<title type="text"><?php WP_Feed_Functions::wp_title_rss(); ?></title>
+	<subtitle type="text"><?php WP_Feed_Functions::bloginfo_rss( 'description' ); ?></subtitle>
 
-	<updated><?php echo get_feed_build_date( 'Y-m-d\TH:i:s\Z' ); ?></updated>
+	<updated><?php echo WP_Feed_Functions::get_feed_build_date( 'Y-m-d\TH:i:s\Z' ); ?></updated>
 
-	<link rel="alternate" type="<?php bloginfo_rss( 'html_type' ); ?>" href="<?php bloginfo_rss( 'url' ); ?>" />
-	<id><?php bloginfo( 'atom_url' ); ?></id>
-	<link rel="self" type="application/atom+xml" href="<?php self_link(); ?>" />
+	<link rel="alternate" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" href="<?php WP_Feed_Functions::bloginfo_rss( 'url' ); ?>" />
+	<id><?php WP_General_Template_Functions::bloginfo( 'atom_url' ); ?></id>
+	<link rel="self" type="application/atom+xml" href="<?php WP_Feed_Functions::self_link(); ?>" />
 
 	<?php
 	/**
@@ -52,17 +52,17 @@ do_action( 'rss_tag_pre', 'atom' );
 	 */
 	do_action( 'atom_head' );
 
-	while ( have_posts() ) :
-		the_post();
+	while ( WP_Query_Functions::have_posts() ) :
+		WP_Query_Functions::the_post();
 		?>
 	<entry>
 		<author>
-			<name><?php the_author(); ?></name>
+			<name><?php WP_Author_Template_Functions::the_author(); ?></name>
 			<?php
-			$author_url = get_the_author_meta( 'url' );
+			$author_url = WP_Author_Template_Functions::get_the_author_meta( 'url' );
 			if ( ! empty( $author_url ) ) :
 				?>
-				<uri><?php the_author_meta( 'url' ); ?></uri>
+				<uri><?php WP_Author_Template_Functions::the_author_meta( 'url' ); ?></uri>
 				<?php
 			endif;
 
@@ -75,22 +75,22 @@ do_action( 'rss_tag_pre', 'atom' );
 			?>
 		</author>
 
-		<title type="<?php html_type_rss(); ?>"><![CDATA[<?php the_title_rss(); ?>]]></title>
-		<link rel="alternate" type="<?php bloginfo_rss( 'html_type' ); ?>" href="<?php the_permalink_rss(); ?>" />
+		<title type="<?php WP_Feed_Functions::html_type_rss(); ?>"><![CDATA[<?php WP_Feed_Functions::the_title_rss(); ?>]]></title>
+		<link rel="alternate" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" href="<?php WP_Feed_Functions::the_permalink_rss(); ?>" />
 
-		<id><?php the_guid(); ?></id>
-		<updated><?php echo get_post_modified_time( 'Y-m-d\TH:i:s\Z', true ); ?></updated>
-		<published><?php echo get_post_time( 'Y-m-d\TH:i:s\Z', true ); ?></published>
-		<?php the_category_rss( 'atom' ); ?>
+		<id><?php WP_Post_Template_Functions::the_guid(); ?></id>
+		<updated><?php echo WP_General_Template_Functions::get_post_modified_time( 'Y-m-d\TH:i:s\Z', true ); ?></updated>
+		<published><?php echo WP_General_Template_Functions::get_post_time( 'Y-m-d\TH:i:s\Z', true ); ?></published>
+		<?php WP_Feed_Functions::the_category_rss( 'atom' ); ?>
 
-		<summary type="<?php html_type_rss(); ?>"><![CDATA[<?php the_excerpt_rss(); ?>]]></summary>
+		<summary type="<?php WP_Feed_Functions::html_type_rss(); ?>"><![CDATA[<?php WP_Feed_Functions::the_excerpt_rss(); ?>]]></summary>
 
-		<?php if ( ! get_option( 'rss_use_excerpt' ) ) : ?>
-			<content type="<?php html_type_rss(); ?>" xml:base="<?php the_permalink_rss(); ?>"><![CDATA[<?php the_content_feed( 'atom' ); ?>]]></content>
+		<?php if ( ! WP_Option_Functions::get_option( 'rss_use_excerpt' ) ) : ?>
+			<content type="<?php WP_Feed_Functions::html_type_rss(); ?>" xml:base="<?php WP_Feed_Functions::the_permalink_rss(); ?>"><![CDATA[<?php WP_Feed_Functions::the_content_feed( 'atom' ); ?>]]></content>
 		<?php endif; ?>
 
 		<?php
-		atom_enclosure();
+		WP_Feed_Functions::atom_enclosure();
 
 		/**
 		 * Fires at the end of each Atom feed item.
@@ -99,11 +99,11 @@ do_action( 'rss_tag_pre', 'atom' );
 		 */
 		do_action( 'atom_entry' );
 
-		if ( get_comments_number() || comments_open() ) :
+		if ( WP_Comment_Template_Functions::get_comments_number() || WP_Comment_Template_Functions::comments_open() ) :
 			?>
-			<link rel="replies" type="<?php bloginfo_rss( 'html_type' ); ?>" href="<?php the_permalink_rss(); ?>#comments" thr:count="<?php echo get_comments_number(); ?>" />
-			<link rel="replies" type="application/atom+xml" href="<?php echo esc_url( get_post_comments_feed_link( 0, 'atom' ) ); ?>" thr:count="<?php echo get_comments_number(); ?>" />
-			<thr:total><?php echo get_comments_number(); ?></thr:total>
+			<link rel="replies" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" href="<?php WP_Feed_Functions::the_permalink_rss(); ?>#comments" thr:count="<?php echo WP_Comment_Template_Functions::get_comments_number(); ?>" />
+			<link rel="replies" type="application/atom+xml" href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_post_comments_feed_link( 0, 'atom' ) ); ?>" thr:count="<?php echo WP_Comment_Template_Functions::get_comments_number(); ?>" />
+			<thr:total><?php echo WP_Comment_Template_Functions::get_comments_number(); ?></thr:total>
 		<?php endif; ?>
 	</entry>
 	<?php endwhile; ?>

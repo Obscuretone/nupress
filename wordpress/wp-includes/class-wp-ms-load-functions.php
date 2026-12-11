@@ -17,7 +17,7 @@ class WP_MS_Load_Functions {
 
 	/** @see wp_get_active_network_plugins() */
 	public static function wp_get_active_network_plugins() {
-		$active_plugins = (array) get_site_option( 'active_sitewide_plugins', array() );
+		$active_plugins = (array) WP_Option_Functions::get_site_option( 'active_sitewide_plugins', array() );
 		if ( empty( $active_plugins ) ) {
 			return array();
 		}
@@ -27,7 +27,7 @@ class WP_MS_Load_Functions {
 		sort( $active_plugins );
 
 		foreach ( $active_plugins as $plugin ) {
-			if ( ! validate_file( $plugin )                     // $plugin must validate as file.
+			if ( ! WP_Functions_Functions::validate_file( $plugin )                     // $plugin must validate as file.
 				&& str_ends_with( $plugin, '.php' )             // $plugin must end with '.php'.
 				&& file_exists( WP_PLUGIN_DIR . '/' . $plugin ) // $plugin must exist.
 				) {
@@ -54,17 +54,17 @@ class WP_MS_Load_Functions {
 		}
 
 		// Allow super admins to see blocked sites.
-		if ( is_super_admin() ) {
+		if ( WP_Capabilities_Functions::is_super_admin() ) {
 			return true;
 		}
 
-		$blog = get_site();
+		$blog = WP_MS_Site_Functions::get_site();
 
 		if ( '1' === $blog->deleted ) {
 			if ( file_exists( WP_CONTENT_DIR . '/blog-deleted.php' ) ) {
 				return WP_CONTENT_DIR . '/blog-deleted.php';
 			} else {
-				wp_die( __( 'This site is no longer available.' ), '', array( 'response' => 410 ) );
+				WP_Functions_Functions::wp_die( __( 'This site is no longer available.' ), '', array( 'response' => 410 ) );
 			}
 		}
 
@@ -72,8 +72,8 @@ class WP_MS_Load_Functions {
 			if ( file_exists( WP_CONTENT_DIR . '/blog-inactive.php' ) ) {
 				return WP_CONTENT_DIR . '/blog-inactive.php';
 			} else {
-				$admin_email = str_replace( '@', ' AT ', get_site_option( 'admin_email', 'support@' . get_network()->domain ) );
-				wp_die(
+				$admin_email = str_replace( '@', ' AT ', WP_Option_Functions::get_site_option( 'admin_email', 'support@' . WP_MS_Network_Functions::get_network()->domain ) );
+				WP_Functions_Functions::wp_die(
 					sprintf(
 						/* translators: %s: Admin email link. */
 						__( 'This site has not been activated yet. If you are having problems activating your site, please contact %s.' ),
@@ -87,7 +87,7 @@ class WP_MS_Load_Functions {
 			if ( file_exists( WP_CONTENT_DIR . '/blog-suspended.php' ) ) {
 				return WP_CONTENT_DIR . '/blog-suspended.php';
 			} else {
-				wp_die( __( 'This site has been archived or suspended.' ), '', array( 'response' => 410 ) );
+				WP_Functions_Functions::wp_die( __( 'This site has been archived or suspended.' ), '', array( 'response' => 410 ) );
 			}
 		}
 
@@ -194,7 +194,7 @@ class WP_MS_Load_Functions {
 			$args['path'] = array_shift( $paths );
 		}
 
-		$result = get_sites( $args );
+		$result = WP_MS_Site_Functions::get_sites( $args );
 		$site   = array_shift( $result );
 
 		if ( $site ) {
@@ -221,16 +221,16 @@ class WP_MS_Load_Functions {
 			}
 
 			if ( 0 === strcasecmp( $current_site->domain, $domain ) && 0 === strcasecmp( $current_site->path, $path ) ) {
-				$current_blog = get_site_by_path( $domain, $path );
+				$current_blog = WP_MS_Load_Functions::get_site_by_path( $domain, $path );
 			} elseif ( '/' !== $current_site->path && 0 === strcasecmp( $current_site->domain, $domain ) && 0 === stripos( $path, $current_site->path ) ) {
 				/*
 				 * If the current network has a path and also matches the domain and path of the request,
 				 * we need to look for a site using the first path segment following the network's path.
 				 */
-				$current_blog = get_site_by_path( $domain, $path, 1 + count( explode( '/', trim( $current_site->path, '/' ) ) ) );
+				$current_blog = WP_MS_Load_Functions::get_site_by_path( $domain, $path, 1 + count( explode( '/', trim( $current_site->path, '/' ) ) ) );
 			} else {
 				// Otherwise, use the first path segment (as usual).
-				$current_blog = get_site_by_path( $domain, $path, 1 );
+				$current_blog = WP_MS_Load_Functions::get_site_by_path( $domain, $path, 1 );
 			}
 		} elseif ( ! $subdomain ) {
 			/*
@@ -241,7 +241,7 @@ class WP_MS_Load_Functions {
 			$current_site = wp_cache_get( 'current_network', 'site-options' );
 			if ( ! $current_site ) {
 				// Are there even two networks installed?
-				$networks = get_networks( array( 'number' => 2 ) );
+				$networks = WP_MS_Network_Functions::get_networks( array( 'number' => 2 ) );
 				if ( count( $networks ) === 1 ) {
 					$current_site = array_shift( $networks );
 					wp_cache_add( 'current_network', $current_site, 'site-options' );
@@ -271,14 +271,14 @@ class WP_MS_Load_Functions {
 
 				return false;
 			} elseif ( $path === $current_site->path ) {
-				$current_blog = get_site_by_path( $domain, $path );
+				$current_blog = WP_MS_Load_Functions::get_site_by_path( $domain, $path );
 			} else {
 				// Search the network path + one more path segment (on top of the network path).
-				$current_blog = get_site_by_path( $domain, $path, substr_count( $current_site->path, '/' ) );
+				$current_blog = WP_MS_Load_Functions::get_site_by_path( $domain, $path, substr_count( $current_site->path, '/' ) );
 			}
 		} else {
 			// Find the site by the domain and at most the first path segment.
-			$current_blog = get_site_by_path( $domain, $path, 1 );
+			$current_blog = WP_MS_Load_Functions::get_site_by_path( $domain, $path, 1 );
 			if ( $current_blog ) {
 				$current_site = WP_Network::get_instance( $current_blog->site_id ? $current_blog->site_id : 1 );
 			} else {
@@ -301,7 +301,7 @@ class WP_MS_Load_Functions {
 		}
 
 		// During activation of a new subdomain, the requested site does not yet exist.
-		if ( empty( $current_blog ) && wp_installing() ) {
+		if ( empty( $current_blog ) && WP_Load_Functions::wp_installing() ) {
 			$current_blog          = new stdClass();
 			$current_blog->blog_id = 1;
 			$blog_id               = 1;
@@ -311,7 +311,7 @@ class WP_MS_Load_Functions {
 		// No site has been found, bail.
 		if ( empty( $current_blog ) ) {
 			// We're going to redirect to the network URL, with some possible modifications.
-			$scheme      = is_ssl() ? 'https' : 'http';
+			$scheme      = WP_Load_Functions::is_ssl() ? 'https' : 'http';
 			$destination = "$scheme://{$current_site->domain}{$current_site->path}";
 
 			/**
@@ -357,7 +357,7 @@ class WP_MS_Load_Functions {
 
 		// Figure out the current network's main site.
 		if ( empty( $current_site->blog_id ) ) {
-			$current_site->blog_id = get_main_site_id( $current_site->id );
+			$current_site->blog_id = WP_Functions_Functions::get_main_site_id( $current_site->id );
 		}
 
 		return true;
@@ -367,11 +367,11 @@ class WP_MS_Load_Functions {
 	public static function ms_not_installed( $domain, $path ) {
 		global $wpdb;
 
-		if ( ! is_admin() ) {
-			dead_db();
+		if ( ! WP_Load_Functions::is_admin() ) {
+			WP_Functions_Functions::dead_db();
 		}
 
-		wp_load_translations_early();
+		WP_Load_Functions::wp_load_translations_early();
 
 		$title = __( 'Error establishing a database connection' );
 
@@ -409,27 +409,27 @@ class WP_MS_Load_Functions {
 		}
 		$msg .= '</ul>';
 
-		wp_die( $msg, $title, array( 'response' => 500 ) );
+		WP_Functions_Functions::wp_die( $msg, $title, array( 'response' => 500 ) );
 	}
 
 	/** @see get_current_site_name() */
 	public static function get_current_site_name( $current_site ) {
-		_deprecated_function( 'get_current_site_name', '3.9.0', 'get_current_site()' );
+		WP_Functions_Functions::_deprecated_function( 'get_current_site_name', '3.9.0', 'get_current_site()' );
 		return $current_site;
 	}
 
 	/** @see wpmu_current_site() */
 	public static function wpmu_current_site() {
 		global $current_site;
-		_deprecated_function( 'wpmu_current_site', '3.9.0' );
+		WP_Functions_Functions::_deprecated_function( 'wpmu_current_site', '3.9.0' );
 		return $current_site;
 	}
 
 	/** @see wp_get_network() */
 	public static function wp_get_network( $network ) {
-		_deprecated_function( 'wp_get_network', '4.7.0', 'get_network()' );
+		WP_Functions_Functions::_deprecated_function( 'wp_get_network', '4.7.0', 'get_network()' );
 
-		$network = get_network( $network );
+		$network = WP_MS_Network_Functions::get_network( $network );
 		if ( null === $network ) {
 			return false;
 		}

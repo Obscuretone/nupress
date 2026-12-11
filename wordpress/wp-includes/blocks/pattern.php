@@ -29,4 +29,4 @@ function render_block_core_pattern( $attributes ) {
 	return WP_Blocks_Pattern_Functions::render_block_core_pattern( $attributes );
 }
 
-add_action( 'init', 'register_block_core_pattern' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_pattern' );

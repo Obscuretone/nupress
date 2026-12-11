@@ -8,26 +8,26 @@
 class WP_Pluggable_Deprecated_Functions {
 	/** @see set_current_user() */
 	public static function set_current_user($id, $name = '') {
-		_deprecated_function( 'set_current_user', '3.0.0', 'wp_set_current_user()' );
+		WP_Functions_Functions::_deprecated_function( 'set_current_user', '3.0.0', 'wp_set_current_user()' );
 		return wp_set_current_user($id, $name);
 	}
 
 	/** @see get_currentuserinfo() */
 	public static function get_currentuserinfo() {
-		_deprecated_function( 'get_currentuserinfo', '4.5.0', 'wp_get_current_user()' );
+		WP_Functions_Functions::_deprecated_function( 'get_currentuserinfo', '4.5.0', 'wp_get_current_user()' );
 
-		return _wp_get_current_user();
+		return WP_User_Functions::_wp_get_current_user();
 	}
 
 	/** @see get_userdatabylogin() */
 	public static function get_userdatabylogin($user_login) {
-		_deprecated_function( 'get_userdatabylogin', '3.3.0', "get_user_by('login')" );
+		WP_Functions_Functions::_deprecated_function( 'get_userdatabylogin', '3.3.0', "get_user_by('login')" );
 		return get_user_by('login', $user_login);
 	}
 
 	/** @see get_user_by_email() */
 	public static function get_user_by_email($email) {
-		_deprecated_function( 'get_user_by_email', '3.3.0', "get_user_by('email')" );
+		WP_Functions_Functions::_deprecated_function( 'get_user_by_email', '3.3.0', "get_user_by('email')" );
 		return get_user_by('email', $email);
 	}
 
@@ -41,20 +41,20 @@ class WP_Pluggable_Deprecated_Functions {
 		$siteurl = '',
 		$remember = false
 	) {
-		_deprecated_function( 'wp_setcookie', '2.5.0', 'wp_set_auth_cookie()' );
+		WP_Functions_Functions::_deprecated_function( 'wp_setcookie', '2.5.0', 'wp_set_auth_cookie()' );
 		$user = get_user_by('login', $username);
 		wp_set_auth_cookie($user->ID, $remember);
 	}
 
 	/** @see wp_clearcookie() */
 	public static function wp_clearcookie() {
-		_deprecated_function( 'wp_clearcookie', '2.5.0', 'wp_clear_auth_cookie()' );
+		WP_Functions_Functions::_deprecated_function( 'wp_clearcookie', '2.5.0', 'wp_clear_auth_cookie()' );
 		wp_clear_auth_cookie();
 	}
 
 	/** @see wp_get_cookie_login() */
 	public static function wp_get_cookie_login() {
-		_deprecated_function( 'wp_get_cookie_login', '2.5.0' );
+		WP_Functions_Functions::_deprecated_function( 'wp_get_cookie_login', '2.5.0' );
 		return false;
 	}
 
@@ -65,12 +65,12 @@ class WP_Pluggable_Deprecated_Functions {
 		$password,
 		$deprecated = ''
 	) {
-		_deprecated_function( 'wp_login', '2.5.0', 'wp_signon()' );
+		WP_Functions_Functions::_deprecated_function( 'wp_login', '2.5.0', 'wp_signon()' );
 		global $error;
 
 		$user = wp_authenticate($username, $password);
 
-		if ( ! is_wp_error($user) )
+		if ( ! WP_Load_Functions::is_wp_error($user) )
 			return true;
 
 		$error = $user->get_error_message();

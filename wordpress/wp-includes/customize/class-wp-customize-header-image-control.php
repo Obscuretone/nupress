@@ -70,20 +70,20 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 	 * @since 3.9.0
 	 */
 	public function enqueue() {
-		wp_enqueue_media();
-		wp_enqueue_script( 'customize-views' );
+		WP_Media_Functions::wp_enqueue_media();
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-views' );
 
 		$this->prepare_control();
 
-		wp_localize_script(
+		WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 			'customize-views',
 			'_wpCustomizeHeader',
 			array(
 				'data'     => array(
-					'width'         => absint( get_theme_support( 'custom-header', 'width' ) ),
-					'height'        => absint( get_theme_support( 'custom-header', 'height' ) ),
-					'flex-width'    => absint( get_theme_support( 'custom-header', 'flex-width' ) ),
-					'flex-height'   => absint( get_theme_support( 'custom-header', 'flex-height' ) ),
+					'width'         => WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) ),
+					'height'        => WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ) ),
+					'flex-width'    => WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'flex-width' ) ),
+					'flex-height'   => WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'flex-height' ) ),
 					'currentImgSrc' => $this->get_current_image_src(),
 				),
 				'nonces'   => array(
@@ -111,7 +111,7 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 			return;
 		}
 
-		add_action( 'customize_controls_print_footer_scripts', array( $this, 'print_header_image_template' ) );
+		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'print_header_image_template' ) );
 
 		// Process default headers and uploaded headers.
 		$custom_image_header->process_default_headers();
@@ -212,19 +212,19 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 	 */
 	public function render_content() {
 		$visibility = $this->get_current_image_src() ? '' : ' style="display:none" ';
-		$width      = absint( get_theme_support( 'custom-header', 'width' ) );
-		$height     = absint( get_theme_support( 'custom-header', 'height' ) );
+		$width      = WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) );
+		$height     = WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ) );
 		?>
 		<div class="customize-control-content">
 			<?php
-			if ( current_theme_supports( 'custom-header', 'video' ) ) {
+			if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'video' ) ) {
 				echo '<span class="customize-control-title">' . $this->label . '</span>';
 			}
 			?>
 			<div class="customize-control-notifications-container"></div>
 			<p class="customizer-section-intro customize-control-description">
 				<?php
-				if ( current_theme_supports( 'custom-header', 'video' ) ) {
+				if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'video' ) ) {
 					_e( 'Click &#8220;Add Image&#8221; to upload an image file from your computer. Your theme works best with an image that matches the size of your video &#8212; you&#8217;ll be able to crop your image once you upload it for a perfect fit.' );
 				} elseif ( $width && $height ) {
 					printf(
@@ -257,7 +257,7 @@ class WP_Customize_Header_Image_Control extends WP_Customize_Image_Control {
 				</div>
 			</div>
 			<div class="actions">
-				<?php if ( current_user_can( 'upload_files' ) ) : ?>
+				<?php if ( WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) : ?>
 				<button type="button"<?php echo $visibility; ?> class="button remove" aria-label="<?php esc_attr_e( 'Hide header image' ); ?>"><?php _e( 'Hide image' ); ?></button>
 				<button type="button" class="button new <?php echo ! $this->get_current_image_src() ? '' : 'customize-header-image-not-selected'; ?>" id="header_image-button" aria-label="<?php esc_attr_e( 'Add Header Image' ); ?>"><?php _e( 'Add Image' ); ?></button>
 				<?php endif; ?>

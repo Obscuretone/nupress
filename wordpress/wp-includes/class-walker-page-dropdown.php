@@ -69,7 +69,7 @@ class Walker_PageDropdown extends Walker {
 			$args['value_field'] = 'ID';
 		}
 
-		$output .= "\t<option class=\"level-$depth\" value=\"" . esc_attr( $page->{$args['value_field']} ) . '"';
+		$output .= "\t<option class=\"level-$depth\" value=\"" . WP_Formatting_Functions::esc_attr( $page->{$args['value_field']} ) . '"';
 		if ( $page->ID === (int) $args['selected'] ) {
 			$output .= ' selected="selected"';
 		}
@@ -91,7 +91,7 @@ class Walker_PageDropdown extends Walker {
 		 */
 		$title = apply_filters( 'list_pages', $title, $page );
 
-		$output .= $pad . esc_html( $title );
+		$output .= $pad . WP_Formatting_Functions::esc_html( $title );
 		$output .= "</option>\n";
 	}
 }

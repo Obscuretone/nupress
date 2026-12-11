@@ -30,4 +30,4 @@ function render_block_core_query_title( $attributes, $content, $block ) {
 function register_block_core_query_title() {
 	return WP_Blocks_Query_Title_Functions::register_block_core_query_title();
 }
-add_action( 'init', 'register_block_core_query_title' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_query_title' );

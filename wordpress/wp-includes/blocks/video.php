@@ -28,4 +28,4 @@ function render_block_core_video( array $attributes, string $content ): string {
 function register_block_core_video(): void {
 	WP_Blocks_Video_Functions::register_block_core_video();
 }
-add_action( 'init', 'register_block_core_video' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_video' );

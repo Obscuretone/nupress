@@ -126,7 +126,7 @@ final class WP_Abilities_Content {
 		 * Post types must be registered with `show_in_abilities` before the ability is
 		 * registered so they are included in its input schema.
 		 */
-		$post_types = array_values( get_post_types( array( 'show_in_abilities' => true ) ) );
+		$post_types = array_values( WP_Post_Functions::get_post_types( array( 'show_in_abilities' => true ) ) );
 		if ( empty( $post_types ) ) {
 			return;
 		}
@@ -137,9 +137,9 @@ final class WP_Abilities_Content {
 		 * cannot be queried, not even by ID. Revisit if such a post type is ever exposed via
 		 * `show_in_abilities`.
 		 */
-		$statuses = array_values( get_post_stati( array( 'internal' => false ) ) );
+		$statuses = array_values( WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) );
 
-		wp_register_ability(
+		WP_Abilities_Api_Functions::wp_register_ability(
 			'core/content-query',
 			array(
 				'label'               => __( 'Query Content' ),
@@ -179,7 +179,7 @@ final class WP_Abilities_Content {
 	 * @return bool True if the request may proceed, false otherwise.
 	 */
 	private function check_permission( $input = array() ): bool {
-		$input = rest_sanitize_object( $input );
+		$input = WP_REST_Api_Functions::rest_sanitize_object( $input );
 
 		if ( ! is_user_logged_in() ) {
 			return false;
@@ -231,7 +231,7 @@ final class WP_Abilities_Content {
 			return $int >= $min ? $int : null;
 		}
 
-		if ( ! rest_is_integer( $value ) ) {
+		if ( ! WP_REST_Api_Functions::rest_is_integer( $value ) ) {
 			return null;
 		}
 
@@ -266,7 +266,7 @@ final class WP_Abilities_Content {
 			return array();
 		}
 
-		return array_values( array_filter( wp_parse_list( $value ), 'is_string' ) );
+		return array_values( array_filter( WP_Functions_Functions::wp_parse_list( $value ), 'is_string' ) );
 	}
 
 	/**
@@ -303,7 +303,7 @@ final class WP_Abilities_Content {
 	 * @return bool True if the status may be queried.
 	 */
 	private function can_query_status( string $status, WP_Post_Type $post_type_object ): bool {
-		return in_array( $status, array( 'publish', 'private' ), true ) || is_post_status_viewable( $status ) || current_user_can( $post_type_object->cap->edit_posts );
+		return in_array( $status, array( 'publish', 'private' ), true ) || WP_Post_Functions::is_post_status_viewable( $status ) || WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_posts );
 	}
 
 	/**
@@ -334,7 +334,7 @@ final class WP_Abilities_Content {
 		 * and post status using Core's viewability helpers, which is stricter than
 		 * checking the status object's `public` flag alone.
 		 */
-		if ( is_post_publicly_viewable( $post ) ) {
+		if ( WP_Post_Functions::is_post_publicly_viewable( $post ) ) {
 			return true;
 		}
 
@@ -342,12 +342,12 @@ final class WP_Abilities_Content {
 		 * Use the normalized status for the status object lookup. For attachments,
 		 * get_post_status() resolves `inherit` through the parent before returning.
 		 */
-		$post_status = get_post_status( $post );
+		$post_status = WP_Post_Functions::get_post_status( $post );
 		if ( ! is_string( $post_status ) ) {
 			return false;
 		}
 
-		$post_status_object = get_post_status_object( $post_status );
+		$post_status_object = WP_Post_Functions::get_post_status_object( $post_status );
 		if ( ! $post_status_object instanceof stdClass ) {
 			return false;
 		}
@@ -358,14 +358,14 @@ final class WP_Abilities_Content {
 		 * public status is public but not viewable and should require edit access.
 		 */
 		if ( $post_status_object->public ) {
-			return current_user_can( 'edit_post', $post->ID );
+			return WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 		}
 
 		/*
 		 * For non-public statuses, defer to Core's meta-capability mapping. This
 		 * handles own drafts, private posts, and statuses that require edit access.
 		 */
-		if ( current_user_can( 'read_post', $post->ID ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID ) ) {
 			return true;
 		}
 
@@ -377,7 +377,7 @@ final class WP_Abilities_Content {
 		 * callback can still add it, so such posts keep their parent's read check.
 		 */
 		if ( 'inherit' === $post->post_status && $post->post_parent > 0 ) {
-			$parent = get_post( $post->post_parent );
+			$parent = WP_Post_Functions::get_post( $post->post_parent );
 			if ( $parent instanceof WP_Post ) {
 				return $this->check_read_permission( $parent, $checked_post_ids );
 			}
@@ -399,7 +399,7 @@ final class WP_Abilities_Content {
 	 * @return array<string, mixed>|WP_Error A page of posts, or a WP_Error on failure.
 	 */
 	private function execute_content_query( $input = array() ) {
-		$input  = rest_sanitize_object( $input );
+		$input  = WP_REST_Api_Functions::rest_sanitize_object( $input );
 		$fields = $this->normalize_fields( $input );
 
 		// The author visibility memo is per query; see get_visible_author().
@@ -448,7 +448,7 @@ final class WP_Abilities_Content {
 		 */
 		$parent = null;
 		if ( isset( $where['parent'] ) ) {
-			if ( ! is_post_type_hierarchical( $post_type ) ) {
+			if ( ! WP_Post_Functions::is_post_type_hierarchical( $post_type ) ) {
 				return $this->invalid_filter_error( 'where[parent]', __( 'The parent filter is only supported for hierarchical post types.' ) );
 			}
 
@@ -465,7 +465,7 @@ final class WP_Abilities_Content {
 		 */
 		$author_id = null;
 		if ( array_key_exists( 'author', $where ) ) {
-			if ( ! post_type_supports( $post_type, 'author' ) ) {
+			if ( ! WP_Post_Functions::post_type_supports( $post_type, 'author' ) ) {
 				return $this->invalid_filter_error(
 					'where[author]',
 					/* translators: %s: Parameter. */
@@ -579,7 +579,7 @@ final class WP_Abilities_Content {
 		 * when none is left, which would cover every status, including internal ones such as
 		 * `trash`.
 		 */
-		if ( ! empty( array_diff( $statuses, get_post_stati( array( 'internal' => false ) ) ) ) ) {
+		if ( ! empty( array_diff( $statuses, WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) ) ) ) {
 			return $this->invalid_filter_error(
 				'where[status]',
 				/* translators: %s: Parameter. */
@@ -606,7 +606,7 @@ final class WP_Abilities_Content {
 			'post_status'            => $this->normalize_statuses( $statuses, $post_type_object, $lists_posts ),
 			'posts_per_page'         => $per_page,
 			'paged'                  => $page,
-			'perm'                   => current_user_can( $post_type_object->cap->read_private_posts ) ? '' : 'readable',
+			'perm'                   => WP_Capabilities_Functions::current_user_can( $post_type_object->cap->read_private_posts ) ? '' : 'readable',
 			'ignore_sticky_posts'    => true,
 			'update_post_meta_cache' => $prime_post_caches,
 			'update_post_term_cache' => $prime_post_caches,
@@ -668,8 +668,8 @@ final class WP_Abilities_Content {
 		 * inherited read permissions read the parent, and format_post() sets up every post
 		 * with setup_postdata(), which reads the author.
 		 */
-		update_post_parent_caches( $query->posts );
-		update_post_author_caches( $query->posts );
+		WP_Post_Functions::update_post_parent_caches( $query->posts );
+		WP_Post_Functions::update_post_author_caches( $query->posts );
 
 		$posts = array();
 		foreach ( $query->posts as $post ) {
@@ -716,7 +716,7 @@ final class WP_Abilities_Content {
 			return array();
 		}
 
-		return rest_is_object( $input[ $key ] ) ? rest_sanitize_object( $input[ $key ] ) : null;
+		return WP_REST_Api_Functions::rest_is_object( $input[ $key ] ) ? WP_REST_Api_Functions::rest_sanitize_object( $input[ $key ] ) : null;
 	}
 
 	/**
@@ -808,7 +808,7 @@ final class WP_Abilities_Content {
 	 * @return bool Whether the field path is requested.
 	 */
 	private function is_field_requested( string $path, array $fields ): bool {
-		return rest_is_field_included( $path, $fields );
+		return WP_REST_Api_Functions::rest_is_field_included( $path, $fields );
 	}
 
 	/**
@@ -824,7 +824,7 @@ final class WP_Abilities_Content {
 	 * @return WP_Post_Type|null The post type object, or null when the post type is not exposed.
 	 */
 	private function get_exposed_post_type( $post_type ): ?WP_Post_Type {
-		$post_type_object = is_string( $post_type ) ? get_post_type_object( $post_type ) : null;
+		$post_type_object = is_string( $post_type ) ? WP_Post_Functions::get_post_type_object( $post_type ) : null;
 
 		return empty( $post_type_object->show_in_abilities ) ? null : $post_type_object;
 	}
@@ -867,7 +867,7 @@ final class WP_Abilities_Content {
 			return array( 'publish' );
 		}
 
-		foreach ( get_post_stati( array( 'internal' => false ) ) as $status ) {
+		foreach ( WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) as $status ) {
 			if ( $this->can_query_status( $status, $post_type_object ) ) {
 				$statuses[] = $status;
 			}
@@ -894,7 +894,7 @@ final class WP_Abilities_Content {
 	private function normalize_ids( array $where ): array {
 		$ids = $where['ids'] ?? null;
 		if ( is_string( $ids ) ) {
-			$ids = wp_parse_list( $ids );
+			$ids = WP_Functions_Functions::wp_parse_list( $ids );
 		} elseif ( is_int( $ids ) || is_float( $ids ) ) {
 			$ids = array( $ids );
 		} elseif ( ! is_array( $ids ) ) {
@@ -929,7 +929,7 @@ final class WP_Abilities_Content {
 	private function normalize_slugs( array $where ): array {
 		$slugs = array();
 		foreach ( $this->parse_list_input( $where, 'slugs' ) as $slug ) {
-			$slug = sanitize_title( $slug );
+			$slug = WP_Formatting_Functions::sanitize_title( $slug );
 			if ( '' !== $slug ) {
 				$slugs[] = $slug;
 			}
@@ -1357,13 +1357,13 @@ final class WP_Abilities_Content {
 			return null;
 		}
 
-		if ( get_current_user_id() === $user_id || current_user_can( 'list_users' ) || current_user_can( 'edit_user', $user_id ) ) {
+		if ( WP_User_Functions::get_current_user_id() === $user_id || WP_Capabilities_Functions::current_user_can( 'list_users' ) || WP_Capabilities_Functions::current_user_can( 'edit_user', $user_id ) ) {
 			return $user;
 		}
 
 		if ( ! isset( $this->visible_authors[ $user_id ] ) ) {
-			$post_types                        = array_values( array_filter( get_post_types( array( 'show_in_abilities' => true ), 'names' ), 'is_post_type_viewable' ) );
-			$this->visible_authors[ $user_id ] = (int) count_user_posts( $user_id, $post_types ) > 0;
+			$post_types                        = array_values( array_filter( WP_Post_Functions::get_post_types( array( 'show_in_abilities' => true ), 'names' ), 'is_post_type_viewable' ) );
+			$this->visible_authors[ $user_id ] = (int) WP_User_Functions::count_user_posts( $user_id, $post_types ) > 0;
 		}
 
 		return $this->visible_authors[ $user_id ] ? $user : null;
@@ -1386,11 +1386,11 @@ final class WP_Abilities_Content {
 	 * @return array<string, mixed> The formatted post data.
 	 */
 	private function format_post( WP_Post $post, array $fields ): array {
-		$can_edit          = current_user_can( 'edit_post', $post->ID );
-		$password_required = post_password_required( $post );
+		$can_edit          = WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
+		$password_required = WP_Post_Template_Functions::post_password_required( $post );
 		$unlock_password   = $password_required && $can_edit;
 		$previous_context  = $this->get_post_context();
-		$the_post_fired    = did_action( 'the_post' ) > 0;
+		$the_post_fired    = WP_Plugin_Functions::did_action( 'the_post' ) > 0;
 
 		/*
 		 * The filter unlocks only posts the current user can edit, mirroring the REST posts
@@ -1411,13 +1411,13 @@ final class WP_Abilities_Content {
 		try {
 			$this->set_up_post_context( $post );
 			if ( $unlock_password ) {
-				add_filter( 'post_password_required', $allow_password_content, 10, 2 );
+				WP_Plugin_Functions::add_filter( 'post_password_required', $allow_password_content, 10, 2 );
 			}
 
 			return $this->build_post_fields( $post, $fields, $can_edit, $password_required && ! $can_edit );
 		} finally {
 			if ( $unlock_password ) {
-				remove_filter( 'post_password_required', $allow_password_content, 10 );
+				WP_Plugin_Functions::remove_filter( 'post_password_required', $allow_password_content, 10 );
 			}
 
 			$this->restore_post_context( $previous_context, $the_post_fired );
@@ -1476,7 +1476,7 @@ final class WP_Abilities_Content {
 			$data['slug'] = $post->post_name;
 		}
 		if ( $this->is_field_requested( 'link', $fields ) ) {
-			$data['link'] = (string) get_permalink( $post );
+			$data['link'] = (string) WP_Link_Template_Functions::get_permalink( $post );
 		}
 
 		/*
@@ -1494,7 +1494,7 @@ final class WP_Abilities_Content {
 		);
 		foreach ( $rendered_fields as $field => $spec ) {
 			list( $feature, $property, $render, $protectable ) = $spec;
-			if ( ! $this->is_field_requested( $field, $fields ) || ! post_type_supports( $post_type, $feature ) ) {
+			if ( ! $this->is_field_requested( $field, $fields ) || ! WP_Post_Functions::post_type_supports( $post_type, $feature ) ) {
 				continue;
 			}
 
@@ -1513,7 +1513,7 @@ final class WP_Abilities_Content {
 			}
 		}
 
-		if ( $this->is_field_requested( 'author', $fields ) && post_type_supports( $post_type, 'author' ) ) {
+		if ( $this->is_field_requested( 'author', $fields ) && WP_Post_Functions::post_type_supports( $post_type, 'author' ) ) {
 			$user = null;
 			if ( $this->is_field_requested( 'author.name', $fields ) || $this->is_field_requested( 'author.slug', $fields ) ) {
 				$user = $this->get_visible_author( (int) $post->post_author );
@@ -1533,7 +1533,7 @@ final class WP_Abilities_Content {
 			}
 		}
 
-		if ( $this->is_field_requested( 'parent', $fields ) && is_post_type_hierarchical( $post_type ) ) {
+		if ( $this->is_field_requested( 'parent', $fields ) && WP_Post_Functions::is_post_type_hierarchical( $post_type ) ) {
 			$data['parent'] = (int) $post->post_parent;
 		}
 
@@ -1559,7 +1559,7 @@ final class WP_Abilities_Content {
 			return (bool) $required;
 		}
 
-		return ! current_user_can( 'edit_post', $post->ID );
+		return ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 	}
 
 	/**
@@ -1574,15 +1574,15 @@ final class WP_Abilities_Content {
 		$strip = static function (): string {
 			return '%s';
 		};
-		add_filter( 'protected_title_format', $strip );
-		add_filter( 'private_title_format', $strip );
+		WP_Plugin_Functions::add_filter( 'protected_title_format', $strip );
+		WP_Plugin_Functions::add_filter( 'private_title_format', $strip );
 
 		/*
 		 * The format filters are removed in a finally block so a throw from a title
 		 * filter cannot leave them attached for the rest of the request.
 		 */
 		try {
-			$title = get_the_title( $post );
+			$title = WP_Post_Template_Functions::get_the_title( $post );
 
 			/*
 			 * A title filter that returns a non-string would fail the return type, so guard
@@ -1590,8 +1590,8 @@ final class WP_Abilities_Content {
 			 */
 			return is_string( $title ) ? $title : '';
 		} finally {
-			remove_filter( 'protected_title_format', $strip );
-			remove_filter( 'private_title_format', $strip );
+			WP_Plugin_Functions::remove_filter( 'protected_title_format', $strip );
+			WP_Plugin_Functions::remove_filter( 'private_title_format', $strip );
 		}
 	}
 
@@ -1674,7 +1674,7 @@ final class WP_Abilities_Content {
 	private function set_up_post_context( WP_Post $post ): void {
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Temporarily mirrors REST post context for rendering.
 		$GLOBALS['post'] = $post;
-		setup_postdata( $post );
+		WP_Query_Functions::setup_postdata( $post );
 	}
 
 	/**
@@ -1712,7 +1712,7 @@ final class WP_Abilities_Content {
 			if ( $previous_post instanceof WP_Post ) {
 				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores the previous global post context.
 				$GLOBALS['post'] = $previous_post;
-				setup_postdata( $previous_post );
+				WP_Query_Functions::setup_postdata( $previous_post );
 			}
 		} finally {
 			if ( $restore_saved_values ) {
@@ -1754,9 +1754,9 @@ final class WP_Abilities_Content {
 	 * @return string|null The ISO 8601 date, or null if unavailable.
 	 */
 	private function format_date( WP_Post $post, string $field, bool $gmt ): ?string {
-		$datetime = $gmt ? get_post_datetime( $post, $field, 'gmt' ) : false;
+		$datetime = $gmt ? WP_General_Template_Functions::get_post_datetime( $post, $field, 'gmt' ) : false;
 		if ( ! $datetime ) {
-			$datetime = get_post_datetime( $post, $field );
+			$datetime = WP_General_Template_Functions::get_post_datetime( $post, $field );
 		}
 
 		if ( ! $datetime ) {
@@ -1770,7 +1770,7 @@ final class WP_Abilities_Content {
 		 */
 		$date = ( $gmt ? $datetime->setTimezone( new DateTimeZone( 'UTC' ) ) : $datetime )->format( 'c' );
 
-		return false !== rest_parse_date( $date ) ? $date : null;
+		return false !== WP_REST_Api_Functions::rest_parse_date( $date ) ? $date : null;
 	}
 
 	/**

@@ -27,4 +27,4 @@ function render_block_core_media_text( $attributes, $content ) {
 function register_block_core_media_text() {
 	return WP_Blocks_Media_Text_Functions::register_block_core_media_text();
 }
-add_action( 'init', 'register_block_core_media_text' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_media_text' );

@@ -51,9 +51,9 @@ final class WP_Font_Collection {
 	 * @param array  $args Font collection data. See wp_register_font_collection() for information on accepted arguments.
 	 */
 	public function __construct( string $slug, array $args ) {
-		$this->slug = sanitize_title( $slug );
+		$this->slug = WP_Formatting_Functions::sanitize_title( $slug );
 		if ( $this->slug !== $slug ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Font collection slug. */
 				sprintf( __( 'Font collection slug "%s" is not valid. Slugs must use only alphanumeric characters, dashes, and underscores.' ), $slug ),
@@ -82,7 +82,7 @@ final class WP_Font_Collection {
 	 * @return array|WP_Error An array containing the font collection data, or a WP_Error on failure.
 	 */
 	public function get_data() {
-		if ( is_wp_error( $this->data ) ) {
+		if ( WP_Load_Functions::is_wp_error( $this->data ) ) {
 			return $this->data;
 		}
 
@@ -91,7 +91,7 @@ final class WP_Font_Collection {
 			$this->data = $this->load_from_json( $this->src );
 		}
 
-		if ( is_wp_error( $this->data ) ) {
+		if ( WP_Load_Functions::is_wp_error( $this->data ) ) {
 			return $this->data;
 		}
 
@@ -101,7 +101,7 @@ final class WP_Font_Collection {
 			'categories'  => array(),
 		);
 
-		return wp_parse_args( $this->data, $defaults );
+		return WP_Functions_Functions::wp_parse_args( $this->data, $defaults );
 	}
 
 	/**
@@ -114,19 +114,19 @@ final class WP_Font_Collection {
 	 *                        else an instance of WP_Error on failure.
 	 */
 	private function load_from_json( $file_or_url ) {
-		$url  = wp_http_validate_url( $file_or_url );
+		$url  = WP_HTTP_Functions::wp_http_validate_url( $file_or_url );
 		$file = file_exists( $file_or_url ) ? wp_normalize_path( realpath( $file_or_url ) ) : false;
 
 		if ( ! $url && ! $file ) {
 			// translators: %s: File path or URL to font collection JSON file.
 			$message = __( 'Font collection JSON file is invalid or does not exist.' );
-			_doing_it_wrong( __METHOD__, $message, '6.5.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, $message, '6.5.0' );
 			return new WP_Error( 'font_collection_json_missing', $message );
 		}
 
 		$data = $url ? $this->load_from_url( $url ) : $this->load_from_file( $file );
 
-		if ( is_wp_error( $data ) ) {
+		if ( WP_Load_Functions::is_wp_error( $data ) ) {
 			return $data;
 		}
 
@@ -156,7 +156,7 @@ final class WP_Font_Collection {
 	 *                        else an instance of WP_Error on failure.
 	 */
 	private function load_from_file( $file ) {
-		$data = wp_json_file_decode( $file, array( 'associative' => true ) );
+		$data = WP_Functions_Functions::wp_json_file_decode( $file, array( 'associative' => true ) );
 		if ( empty( $data ) ) {
 			return new WP_Error( 'font_collection_decode_error', __( 'Error decoding the font collection JSON file contents.' ) );
 		}
@@ -176,11 +176,11 @@ final class WP_Font_Collection {
 	private function load_from_url( $url ) {
 		// Limit key to 167 characters to avoid failure in the case of a long URL.
 		$transient_key = substr( 'wp_font_collection_url_' . $url, 0, 167 );
-		$data          = get_site_transient( $transient_key );
+		$data          = WP_Option_Functions::get_site_transient( $transient_key );
 
 		if ( false === $data ) {
-			$response = wp_safe_remote_get( $url );
-			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			$response = WP_HTTP_Functions::wp_safe_remote_get( $url );
+			if ( WP_Load_Functions::is_wp_error( $response ) || 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
 				return new WP_Error(
 					'font_collection_request_error',
 					sprintf(
@@ -191,18 +191,18 @@ final class WP_Font_Collection {
 				);
 			}
 
-			$data = json_decode( wp_remote_retrieve_body( $response ), true );
+			$data = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $response ), true );
 			if ( empty( $data ) ) {
 				return new WP_Error( 'font_collection_decode_error', __( 'Error decoding the font collection data from the HTTP response JSON.' ) );
 			}
 
 			// Make sure the data is valid before storing it in a transient.
 			$data = $this->sanitize_and_validate_data( $data, array( 'font_families' ) );
-			if ( is_wp_error( $data ) ) {
+			if ( WP_Load_Functions::is_wp_error( $data ) ) {
 				return $data;
 			}
 
-			set_site_transient( $transient_key, $data, DAY_IN_SECONDS );
+			WP_Option_Functions::set_site_transient( $transient_key, $data, DAY_IN_SECONDS );
 		}
 
 		return $data;
@@ -229,7 +229,7 @@ final class WP_Font_Collection {
 					$this->slug,
 					$property
 				);
-				_doing_it_wrong( __METHOD__, $message, '6.5.0' );
+				WP_Functions_Functions::_doing_it_wrong( __METHOD__, $message, '6.5.0' );
 				return new WP_Error( 'font_collection_missing_property', $message );
 			}
 		}
@@ -253,7 +253,7 @@ final class WP_Font_Collection {
 					'font_family_settings' => array(
 						'name'       => 'sanitize_text_field',
 						'slug'       => static function ( $value ) {
-							return _wp_to_kebab_case( sanitize_title( $value ) );
+							return WP_Functions_Functions::_wp_to_kebab_case( WP_Formatting_Functions::sanitize_title( $value ) );
 						},
 						'fontFamily' => 'WP_Font_Utils::sanitize_font_family',
 						'preview'    => 'sanitize_url',
@@ -265,7 +265,7 @@ final class WP_Font_Collection {
 								'src'                   => static function ( $value ) {
 									return is_array( $value )
 										? array_map( 'sanitize_text_field', $value )
-										: sanitize_text_field( $value );
+										: WP_Formatting_Functions::sanitize_text_field( $value );
 								},
 								'preview'               => 'sanitize_url',
 								'fontDisplay'           => 'sanitize_text_field',

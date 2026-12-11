@@ -8,7 +8,7 @@
 class WP_Blocks_Post_Navigation_Link_Functions {
 	/** @see render_block_core_post_navigation_link() */
 	public static function render_block_core_post_navigation_link( $attributes, $content ) {
-		if ( ! is_singular() ) {
+		if ( ! WP_Query_Functions::is_singular() ) {
 			return '';
 		}
 
@@ -45,7 +45,7 @@ class WP_Blocks_Post_Navigation_Link_Functions {
 		// `$label` is used to prepend the provided label, if we want to show the page title as well.
 		if ( isset( $attributes['label'] ) && ! empty( $attributes['label'] ) ) {
 			$label = "{$attributes['label']}";
-			$link  = wp_kses_post( $label );
+			$link  = WP_Kses_Functions::wp_kses_post( $label );
 		}
 
 		// If we want to also show the page title, make the page title a link and prepend the label.
@@ -56,13 +56,13 @@ class WP_Blocks_Post_Navigation_Link_Functions {
 			 */
 			if ( ! $attributes['linkLabel'] ) {
 				if ( $label ) {
-					$format = '<span class="post-navigation-link__label">' . wp_kses_post( $label ) . '</span> %link';
+					$format = '<span class="post-navigation-link__label">' . WP_Kses_Functions::wp_kses_post( $label ) . '</span> %link';
 				}
 				$link = '%title';
 			} elseif ( isset( $attributes['linkLabel'] ) && $attributes['linkLabel'] ) {
 				// If the label link option is enabled and there is a custom label, display it before the title.
 				if ( $label ) {
-					$link = '<span class="post-navigation-link__label">' . wp_kses_post( $label ) . '</span> <span class="post-navigation-link__title">%title</span>';
+					$link = '<span class="post-navigation-link__label">' . WP_Kses_Functions::wp_kses_post( $label ) . '</span> <span class="post-navigation-link__title">%title</span>';
 				} else {
 					/*
 					 * If the label link option is enabled and there is no custom label,
@@ -71,7 +71,7 @@ class WP_Blocks_Post_Navigation_Link_Functions {
 					$label = 'next' === $navigation_type ? _x( 'Next:', 'label before the title of the next post' ) : _x( 'Previous:', 'label before the title of the previous post' );
 					$link  = sprintf(
 						'<span class="post-navigation-link__label">%1$s</span> <span class="post-navigation-link__title">%2$s</span>',
-						wp_kses_post( $label ),
+						WP_Kses_Functions::wp_kses_post( $label ),
 						'%title'
 					);
 				}
@@ -118,7 +118,7 @@ class WP_Blocks_Post_Navigation_Link_Functions {
 				'class' => '',
 				'style' => '',
 			)
-			: block_core_post_navigation_link_get_support_styles( $attributes );
+			: WP_Blocks_Post_Navigation_Link_Functions::block_core_post_navigation_link_get_support_styles( $attributes );
 
 		if ( '' !== $support_styles['class'] ) {
 			$classes .= " {$support_styles['class']}";
@@ -189,7 +189,7 @@ class WP_Blocks_Post_Navigation_Link_Functions {
 			}
 		}
 
-		$styles = wp_style_engine_get_styles(
+		$styles = WP_Style_Engine_Functions::wp_style_engine_get_styles(
 			array(
 				'background' => $background_styles,
 				'border'     => $border_styles,
@@ -220,7 +220,7 @@ class WP_Blocks_Post_Navigation_Link_Functions {
 
 	/** @see register_block_core_post_navigation_link() */
 	public static function register_block_core_post_navigation_link() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-navigation-link',
 			array(
 				'render_callback' => 'render_block_core_post_navigation_link',

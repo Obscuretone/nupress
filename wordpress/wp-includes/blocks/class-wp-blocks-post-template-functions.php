@@ -18,7 +18,7 @@ class WP_Blocks_Post_Template_Functions {
 			) {
 				return true;
 			}
-			if ( $block->inner_blocks && block_core_post_template_uses_featured_image( $block->inner_blocks ) ) {
+			if ( $block->inner_blocks && WP_Blocks_Post_Template_Functions::block_core_post_template_uses_featured_image( $block->inner_blocks ) ) {
 				return true;
 			}
 		}
@@ -42,14 +42,14 @@ class WP_Blocks_Post_Template_Functions {
 			 * Since this is a nested query, it should start at the beginning, therefore rewind posts.
 			 * Otherwise, the main query loop has not started yet and this block is responsible for doing so.
 			 */
-			if ( in_the_loop() ) {
+			if ( WP_Query_Functions::in_the_loop() ) {
 				$query = clone $wp_query;
 				$query->rewind_posts();
 			} else {
 				$query = $wp_query;
 			}
 		} else {
-			$query_args = build_query_vars_from_query_block( $block, $page );
+			$query_args = WP_Blocks_Functions::build_query_vars_from_query_block( $block, $page );
 			$query      = new WP_Query( $query_args );
 		}
 
@@ -57,8 +57,8 @@ class WP_Blocks_Post_Template_Functions {
 			return '';
 		}
 
-		if ( block_core_post_template_uses_featured_image( $block->inner_blocks ) ) {
-			update_post_thumbnail_cache( $query );
+		if ( WP_Blocks_Post_Template_Functions::block_core_post_template_uses_featured_image( $block->inner_blocks ) ) {
+			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $query );
 		}
 
 		$classnames = '';
@@ -73,7 +73,7 @@ class WP_Blocks_Post_Template_Functions {
 
 		// Ensure backwards compatibility by flagging the number of columns via classname when using grid layout.
 		if ( isset( $attributes['layout']['type'] ) && 'grid' === $attributes['layout']['type'] && ! empty( $attributes['layout']['columnCount'] ) ) {
-			$classnames .= ' ' . sanitize_title( 'columns-' . $attributes['layout']['columnCount'] );
+			$classnames .= ' ' . WP_Formatting_Functions::sanitize_title( 'columns-' . $attributes['layout']['columnCount'] );
 		}
 		if ( isset( $attributes['layout']['type'] ) && 'grid' === $attributes['layout']['type'] && ! empty( $attributes['layout']['columnCount'] ) && ! empty( $attributes['layout']['minimumColumnWidth'] ) ) {
 			$classnames .= ' has-native-responsive-grid';
@@ -92,8 +92,8 @@ class WP_Blocks_Post_Template_Functions {
 			// This ensures that for the inner instances of the Post Template block, we do not render any block supports.
 			$block_instance['blockName'] = 'core/null';
 
-			$post_id              = get_the_ID();
-			$post_type            = get_post_type();
+			$post_id              = WP_Post_Template_Functions::get_the_ID();
+			$post_type            = WP_Post_Functions::get_post_type();
 			$filter_block_context = static function ( $context ) use ( $post_id, $post_type ) {
 				$context['postType'] = $post_type;
 				$context['postId']   = $post_id;
@@ -101,18 +101,18 @@ class WP_Blocks_Post_Template_Functions {
 			};
 
 			// Use an early priority to so that other 'render_block_context' filters have access to the values.
-			add_filter( 'render_block_context', $filter_block_context, 1 );
+			WP_Plugin_Functions::add_filter( 'render_block_context', $filter_block_context, 1 );
 			// Render the inner blocks of the Post Template block with `dynamic` set to `false` to prevent calling
 			// `render_callback` and ensure that no wrapper markup is included.
 			$block_content = ( new WP_Block( $block_instance ) )->render( array( 'dynamic' => false ) );
-			remove_filter( 'render_block_context', $filter_block_context, 1 );
+			WP_Plugin_Functions::remove_filter( 'render_block_context', $filter_block_context, 1 );
 
 			// Wrap the render inner blocks in a `li` element with the appropriate post classes.
-			$post_classes = implode( ' ', get_post_class( 'wp-block-post' ) );
+			$post_classes = implode( ' ', WP_Post_Template_Functions::get_post_class( 'wp-block-post' ) );
 
 			$inner_block_directives = $enhanced_pagination ? ' data-wp-key="post-template-item-' . $post_id . '"' : '';
 
-			$content .= '<li' . $inner_block_directives . ' class="' . esc_attr( $post_classes ) . '">' . $block_content . '</li>';
+			$content .= '<li' . $inner_block_directives . ' class="' . WP_Formatting_Functions::esc_attr( $post_classes ) . '">' . $block_content . '</li>';
 		}
 
 		/*
@@ -120,7 +120,7 @@ class WP_Blocks_Post_Template_Functions {
 		 * from a secondary query loop back to the main query loop.
 		 * Since we use two custom loops, it's safest to always restore.
 		*/
-		wp_reset_postdata();
+		WP_Query_Functions::wp_reset_postdata();
 
 		return sprintf(
 			'<ul %1$s>%2$s</ul>',
@@ -131,7 +131,7 @@ class WP_Blocks_Post_Template_Functions {
 
 	/** @see register_block_core_post_template() */
 	public static function register_block_core_post_template() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-template',
 			array(
 				'render_callback'   => 'render_block_core_post_template',

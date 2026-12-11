@@ -42,7 +42,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes(): void {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -56,7 +56,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)',
 			array(
@@ -86,7 +86,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response Response object on success.
 	 */
 	public function get_items( $request ) {
-		$categories = wp_get_ability_categories();
+		$categories = WP_Abilities_Api_Functions::wp_get_ability_categories();
 
 		$page     = $request['page'];
 		$per_page = $request['per_page'];
@@ -106,27 +106,27 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 				$data[] = $this->prepare_response_for_collection( $item );
 			}
 
-			$response = rest_ensure_response( $data );
+			$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 		}
 
 		$response->header( 'X-WP-Total', (string) $total_categories );
 		$response->header( 'X-WP-TotalPages', (string) $max_pages );
 
 		$query_params = $request->get_query_params();
-		$base         = add_query_arg(
-			urlencode_deep( $query_params ),
-			rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) )
+		$base         = WP_Functions_Functions::add_query_arg(
+			WP_Formatting_Functions::urlencode_deep( $query_params ),
+			WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) )
 		);
 
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
-			$prev_link = add_query_arg( 'page', $prev_page, $base );
+			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 
 		if ( $page < $max_pages ) {
 			$next_page = $page + 1;
-			$next_link = add_query_arg( 'page', $next_page, $base );
+			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
 			$response->link_header( 'next', $next_link );
 		}
 
@@ -142,7 +142,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$category = wp_has_ability_category( $request['slug'] ) ? wp_get_ability_category( $request['slug'] ) : null;
+		$category = WP_Abilities_Api_Functions::wp_has_ability_category( $request['slug'] ) ? WP_Abilities_Api_Functions::wp_get_ability_category( $request['slug'] ) : null;
 		if ( ! $category ) {
 			return new WP_Error(
 				'rest_ability_category_not_found',
@@ -152,7 +152,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 		}
 
 		$data = $this->prepare_item_for_response( $category, $request );
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -164,7 +164,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 	 * @return bool True if the request has read access.
 	 */
 	public function get_items_permissions_check( $request ) {
-		return current_user_can( 'read' );
+		return WP_Capabilities_Functions::current_user_can( 'read' );
 	}
 
 	/**
@@ -176,7 +176,7 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 	 * @return bool True if the request has read access.
 	 */
 	public function get_item_permissions_check( $request ) {
-		return current_user_can( 'read' );
+		return WP_Capabilities_Functions::current_user_can( 'read' );
 	}
 
 	/**
@@ -200,19 +200,19 @@ class WP_REST_Abilities_V1_Categories_Controller extends WP_REST_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
 		$fields = $this->get_fields_for_response( $request );
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$links = array(
 				'self'       => array(
-					'href' => rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $category->get_slug() ) ),
+					'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $category->get_slug() ) ),
 				),
 				'collection' => array(
-					'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+					'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 				),
 				'abilities'  => array(
-					'href' => rest_url( sprintf( '%s/abilities?category=%s', $this->namespace, $category->get_slug() ) ),
+					'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/abilities?category=%s', $this->namespace, $category->get_slug() ) ),
 				),
 			);
 

@@ -49,7 +49,7 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 	 */
 	public function __construct( $parent_post_type ) {
 		parent::__construct( $parent_post_type );
-		$post_type_object       = get_post_type_object( $parent_post_type );
+		$post_type_object       = WP_Post_Functions::get_post_type_object( $parent_post_type );
 		$parent_controller      = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {
@@ -76,7 +76,7 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s/(?P<id>%s%s)/%s',
@@ -114,7 +114,7 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s/(?P<parent>%s%s)/%s/%s',
@@ -164,7 +164,7 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 	 * @return WP_REST_Response Response object.
 	 */
 	public function prepare_item_for_response( $item, $request ) {
-		$template = _build_block_template_result_from_post( $item );
+		$template = WP_Block_Template_Utils_Functions::_build_block_template_result_from_post( $item );
 		$response = $this->parent_controller->prepare_item_for_response( $template, $request );
 
 		// Don't prepare the response body for HEAD requests.
@@ -185,7 +185,7 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 		// Wrap the data in a response object.
 		$response = new WP_REST_Response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$links = $this->prepare_links( $template );
 			$response->add_links( $links );
 		}
@@ -203,11 +203,11 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 	 */
 	public function get_item( $request ) {
 		$parent = $this->get_parent( $request['parent'] );
-		if ( is_wp_error( $parent ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parent ) ) {
 			return $parent;
 		}
 
-		$autosave = wp_get_post_autosave( $parent->ID );
+		$autosave = WP_Revision_Functions::wp_get_post_autosave( $parent->ID );
 
 		if ( ! $autosave ) {
 			return new WP_Error(
@@ -244,10 +244,10 @@ class WP_REST_Template_Autosaves_Controller extends WP_REST_Autosaves_Controller
 	protected function prepare_links( $template ) {
 		$links = array(
 			'self'   => array(
-				'href' => rest_url( sprintf( '/%s/%s/%s/%s/%d', $this->namespace, $this->parent_base, $template->id, $this->rest_base, $template->wp_id ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '/%s/%s/%s/%s/%d', $this->namespace, $this->parent_base, $template->id, $this->rest_base, $template->wp_id ) ),
 			),
 			'parent' => array(
-				'href' => rest_url( sprintf( '/%s/%s/%s', $this->namespace, $this->parent_base, $template->id ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '/%s/%s/%s', $this->namespace, $this->parent_base, $template->id ) ),
 			),
 		);
 

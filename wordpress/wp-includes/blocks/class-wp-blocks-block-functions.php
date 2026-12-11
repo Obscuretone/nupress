@@ -14,7 +14,7 @@ class WP_Blocks_Block_Functions {
 			return '';
 		}
 
-		$reusable_block = get_post( $attributes['ref'] );
+		$reusable_block = WP_Post_Functions::get_post( $attributes['ref'] );
 		if ( ! $reusable_block || 'wp_block' !== $reusable_block->post_type ) {
 			return '';
 		}
@@ -50,7 +50,7 @@ class WP_Blocks_Block_Functions {
 		if ( isset( $attributes['content'] ) ) {
 			foreach ( $attributes['content'] as &$content_data ) {
 				if ( isset( $content_data['values'] ) ) {
-					$is_assoc_array = is_array( $content_data['values'] ) && ! wp_is_numeric_array( $content_data['values'] );
+					$is_assoc_array = is_array( $content_data['values'] ) && ! WP_Functions_Functions::wp_is_numeric_array( $content_data['values'] );
 
 					if ( $is_assoc_array ) {
 						$content_data = $content_data['values'];
@@ -65,14 +65,14 @@ class WP_Blocks_Block_Functions {
 		}
 
 		// Apply Block Hooks.
-		$content = apply_block_hooks_to_content_from_post_object( $content, $reusable_block );
+		$content = WP_Blocks_Functions::apply_block_hooks_to_content_from_post_object( $content, $reusable_block );
 
 		/**
 		 * We attach the blocks from $content as inner blocks to the Synced Pattern block instance.
 		 * This ensures that block context available to the Synced Pattern block instance is provided to
 		 * those blocks.
 		 */
-		$block_instance->parsed_block['innerBlocks']  = parse_blocks( $content );
+		$block_instance->parsed_block['innerBlocks']  = WP_Blocks_Functions::parse_blocks( $content );
 		$block_instance->parsed_block['innerContent'] = array_fill( 0, count( $block_instance->parsed_block['innerBlocks'] ), null );
 		$block_instance->refresh_context_dependents();
 
@@ -84,7 +84,7 @@ class WP_Blocks_Block_Functions {
 
 	/** @see register_block_core_block() */
 	public static function register_block_core_block() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/block',
 			array(
 				'render_callback' => 'render_block_core_block',

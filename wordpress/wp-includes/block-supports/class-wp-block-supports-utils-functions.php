@@ -13,7 +13,7 @@ class WP_Block_Supports_Utils_Functions {
 		}
 
 		$path               = array( $feature_set, '__experimentalSkipSerialization' );
-		$skip_serialization = _wp_array_get( $block_type->supports, $path, false );
+		$skip_serialization = WP_Functions_Functions::_wp_array_get( $block_type->supports, $path, false );
 
 		if ( is_array( $skip_serialization ) ) {
 			return in_array( $feature, $skip_serialization, true );

@@ -88,4 +88,4 @@ function render_block_core_page_list( $attributes, $content, $block ) {
 function register_block_core_page_list() {
 	return WP_Blocks_Page_List_Functions::register_block_core_page_list();
 }
-add_action( 'init', 'register_block_core_page_list' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_page_list' );

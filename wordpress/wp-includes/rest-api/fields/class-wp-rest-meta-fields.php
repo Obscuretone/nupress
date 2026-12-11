@@ -54,9 +54,9 @@ abstract class WP_REST_Meta_Fields {
 	 * @see register_rest_field()
 	 */
 	public function register_field() {
-		_deprecated_function( __METHOD__, '5.6.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.6.0' );
 
-		register_rest_field(
+		WP_REST_Api_Functions::register_rest_field(
 			$this->get_rest_field_type(),
 			'meta',
 			array(
@@ -82,7 +82,7 @@ abstract class WP_REST_Meta_Fields {
 
 		foreach ( $fields as $meta_key => $args ) {
 			$name       = $args['name'];
-			$all_values = get_metadata( $this->get_meta_type(), $object_id, $meta_key, false );
+			$all_values = WP_Meta_Functions::get_metadata( $this->get_meta_type(), $object_id, $meta_key, false );
 
 			if ( $args['single'] ) {
 				if ( empty( $all_values ) ) {
@@ -161,9 +161,9 @@ abstract class WP_REST_Meta_Fields {
 				$args = $this->get_registered_fields()[ $meta_key ];
 
 				if ( $args['single'] ) {
-					$current = get_metadata( $this->get_meta_type(), $object_id, $meta_key, true );
+					$current = WP_Meta_Functions::get_metadata( $this->get_meta_type(), $object_id, $meta_key, true );
 
-					if ( is_wp_error( rest_validate_value_from_schema( $current, $args['schema'] ) ) ) {
+					if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( $current, $args['schema'] ) ) ) {
 						$error->add(
 							'rest_invalid_stored_value',
 							/* translators: %s: Custom field key. */
@@ -175,7 +175,7 @@ abstract class WP_REST_Meta_Fields {
 				}
 
 				$result = $this->delete_meta_value( $object_id, $meta_key, $name );
-				if ( is_wp_error( $result ) ) {
+				if ( WP_Load_Functions::is_wp_error( $result ) ) {
 					$error->merge_from( $result );
 				}
 				continue;
@@ -191,14 +191,14 @@ abstract class WP_REST_Meta_Fields {
 				continue;
 			}
 
-			$is_valid = rest_validate_value_from_schema( $value, $args['schema'], 'meta.' . $name );
-			if ( is_wp_error( $is_valid ) ) {
+			$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $args['schema'], 'meta.' . $name );
+			if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 				$is_valid->add_data( array( 'status' => 400 ) );
 				$error->merge_from( $is_valid );
 				continue;
 			}
 
-			$value = rest_sanitize_value_from_schema( $value, $args['schema'] );
+			$value = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $args['schema'] );
 
 			if ( $args['single'] ) {
 				$result = $this->update_meta_value( $object_id, $meta_key, $name, $value );
@@ -206,7 +206,7 @@ abstract class WP_REST_Meta_Fields {
 				$result = $this->update_multi_meta_value( $object_id, $meta_key, $name, $value );
 			}
 
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				$error->merge_from( $result );
 				continue;
 			}
@@ -234,23 +234,23 @@ abstract class WP_REST_Meta_Fields {
 	protected function delete_meta_value( $object_id, $meta_key, $name ) {
 		$meta_type = $this->get_meta_type();
 
-		if ( ! current_user_can( "delete_{$meta_type}_meta", $object_id, $meta_key ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( "delete_{$meta_type}_meta", $object_id, $meta_key ) ) {
 			return new WP_Error(
 				'rest_cannot_delete',
 				/* translators: %s: Custom field key. */
 				sprintf( __( 'Sorry, you are not allowed to edit the %s custom field.' ), $name ),
 				array(
 					'key'    => $name,
-					'status' => rest_authorization_required_code(),
+					'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 				)
 			);
 		}
 
-		if ( null === get_metadata_raw( $meta_type, $object_id, wp_slash( $meta_key ) ) ) {
+		if ( null === WP_Meta_Functions::get_metadata_raw( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ) ) ) {
 			return true;
 		}
 
-		if ( ! delete_metadata( $meta_type, $object_id, wp_slash( $meta_key ) ) ) {
+		if ( ! WP_Meta_Functions::delete_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ) ) ) {
 			return new WP_Error(
 				'rest_meta_database_error',
 				__( 'Could not delete meta value from database.' ),
@@ -283,20 +283,20 @@ abstract class WP_REST_Meta_Fields {
 	protected function update_multi_meta_value( $object_id, $meta_key, $name, $values ) {
 		$meta_type = $this->get_meta_type();
 
-		if ( ! current_user_can( "edit_{$meta_type}_meta", $object_id, $meta_key ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( "edit_{$meta_type}_meta", $object_id, $meta_key ) ) {
 			return new WP_Error(
 				'rest_cannot_update',
 				/* translators: %s: Custom field key. */
 				sprintf( __( 'Sorry, you are not allowed to edit the %s custom field.' ), $name ),
 				array(
 					'key'    => $name,
-					'status' => rest_authorization_required_code(),
+					'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 				)
 			);
 		}
 
-		$current_values = get_metadata_raw( $meta_type, $object_id, $meta_key, false );
-		$subtype        = get_object_subtype( $meta_type, $object_id );
+		$current_values = WP_Meta_Functions::get_metadata_raw( $meta_type, $object_id, $meta_key, false );
+		$subtype        = WP_Meta_Functions::get_object_subtype( $meta_type, $object_id );
 
 		if ( ! is_array( $current_values ) ) {
 			$current_values = array();
@@ -338,7 +338,7 @@ abstract class WP_REST_Meta_Fields {
 		$to_remove = array_map( 'maybe_unserialize', array_unique( array_map( 'maybe_serialize', $to_remove ) ) );
 
 		foreach ( $to_remove as $value ) {
-			if ( ! delete_metadata( $meta_type, $object_id, wp_slash( $meta_key ), wp_slash( $value ) ) ) {
+			if ( ! WP_Meta_Functions::delete_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
 				return new WP_Error(
 					'rest_meta_database_error',
 					/* translators: %s: Custom field key. */
@@ -352,7 +352,7 @@ abstract class WP_REST_Meta_Fields {
 		}
 
 		foreach ( $to_add as $value ) {
-			if ( ! add_metadata( $meta_type, $object_id, wp_slash( $meta_key ), wp_slash( $value ) ) ) {
+			if ( ! WP_Meta_Functions::add_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
 				return new WP_Error(
 					'rest_meta_database_error',
 					/* translators: %s: Custom field key. */
@@ -384,8 +384,8 @@ abstract class WP_REST_Meta_Fields {
 		$meta_type = $this->get_meta_type();
 
 		// Do the exact same check for a duplicate value as in update_metadata() to avoid update_metadata() returning false.
-		$old_value = get_metadata_raw( $meta_type, $object_id, $meta_key );
-		$subtype   = get_object_subtype( $meta_type, $object_id );
+		$old_value = WP_Meta_Functions::get_metadata_raw( $meta_type, $object_id, $meta_key );
+		$subtype   = WP_Meta_Functions::get_object_subtype( $meta_type, $object_id );
 
 		if ( is_array( $old_value ) && 1 === count( $old_value )
 			&& $this->is_meta_value_same_as_stored_value( $meta_key, $subtype, $old_value[0], $value )
@@ -393,19 +393,19 @@ abstract class WP_REST_Meta_Fields {
 			return true;
 		}
 
-		if ( ! current_user_can( "edit_{$meta_type}_meta", $object_id, $meta_key ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( "edit_{$meta_type}_meta", $object_id, $meta_key ) ) {
 			return new WP_Error(
 				'rest_cannot_update',
 				/* translators: %s: Custom field key. */
 				sprintf( __( 'Sorry, you are not allowed to edit the %s custom field.' ), $name ),
 				array(
 					'key'    => $name,
-					'status' => rest_authorization_required_code(),
+					'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 				)
 			);
 		}
 
-		if ( ! update_metadata( $meta_type, $object_id, wp_slash( $meta_key ), wp_slash( $value ) ) ) {
+		if ( ! WP_Meta_Functions::update_metadata( $meta_type, $object_id, WP_Formatting_Functions::wp_slash( $meta_key ), WP_Formatting_Functions::wp_slash( $value ) ) ) {
 			return new WP_Error(
 				'rest_meta_database_error',
 				/* translators: %s: Custom field key. */
@@ -433,7 +433,7 @@ abstract class WP_REST_Meta_Fields {
 	 */
 	protected function is_meta_value_same_as_stored_value( $meta_key, $subtype, $stored_value, $user_value ) {
 		$args      = $this->get_registered_fields()[ $meta_key ];
-		$sanitized = sanitize_meta( $meta_key, $user_value, $this->get_meta_type(), $subtype );
+		$sanitized = WP_Meta_Functions::sanitize_meta( $meta_key, $user_value, $this->get_meta_type(), $subtype );
 
 		if ( in_array( $args['type'], array( 'string', 'number', 'integer', 'boolean' ), true ) ) {
 			// The return value of get_metadata will always be a string for scalar types.
@@ -456,9 +456,9 @@ abstract class WP_REST_Meta_Fields {
 		$meta_type    = $this->get_meta_type();
 		$meta_subtype = $this->get_meta_subtype();
 
-		$meta_keys = get_registered_meta_keys( $meta_type );
+		$meta_keys = WP_Meta_Functions::get_registered_meta_keys( $meta_type );
 		if ( ! empty( $meta_subtype ) ) {
-			$meta_keys = array_merge( $meta_keys, get_registered_meta_keys( $meta_type, $meta_subtype ) );
+			$meta_keys = array_merge( $meta_keys, WP_Meta_Functions::get_registered_meta_keys( $meta_type, $meta_subtype ) );
 		}
 
 		foreach ( $meta_keys as $name => $args ) {
@@ -497,7 +497,7 @@ abstract class WP_REST_Meta_Fields {
 				$rest_args['schema']['default'] = static::get_empty_value_for_type( $type );
 			}
 
-			$rest_args['schema'] = rest_default_additional_properties_to_false( $rest_args['schema'] );
+			$rest_args['schema'] = WP_REST_Api_Functions::rest_default_additional_properties_to_false( $rest_args['schema'] );
 
 			if ( ! in_array( $type, array( 'string', 'boolean', 'integer', 'number', 'array', 'object' ), true ) ) {
 				continue;
@@ -568,11 +568,11 @@ abstract class WP_REST_Meta_Fields {
 			$value = static::get_empty_value_for_type( $schema['type'] );
 		}
 
-		if ( is_wp_error( rest_validate_value_from_schema( $value, $schema ) ) ) {
+		if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema ) ) ) {
 			return null;
 		}
 
-		return rest_sanitize_value_from_schema( $value, $schema );
+		return WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $schema );
 	}
 
 	/**
@@ -608,9 +608,9 @@ abstract class WP_REST_Meta_Fields {
 	 * @return array
 	 */
 	protected function default_additional_properties_to_false( $schema ) {
-		_deprecated_function( __METHOD__, '5.6.0', 'rest_default_additional_properties_to_false()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.6.0', 'rest_default_additional_properties_to_false()' );
 
-		return rest_default_additional_properties_to_false( $schema );
+		return WP_REST_Api_Functions::rest_default_additional_properties_to_false( $schema );
 	}
 
 	/**

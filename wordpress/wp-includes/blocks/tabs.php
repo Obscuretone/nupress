@@ -34,7 +34,7 @@ function block_core_tabs_generate_tabs_list( array $innerblocks = array(), strin
 function block_core_tabs_provide_context( array $context, array $parsed_block ): array {
 	return WP_Blocks_Tabs_Functions::block_core_tabs_provide_context( $context, $parsed_block );
 }
-add_filter( 'render_block_context', 'block_core_tabs_provide_context', 10, 2 );
+WP_Plugin_Functions::add_filter( 'render_block_context', 'block_core_tabs_provide_context', 10, 2 );
 
 /**
  * Render callback for core/tabs.
@@ -59,4 +59,4 @@ function block_core_tabs_render_block_callback( array $attributes, string $conte
 function register_block_core_tabs() {
 	return WP_Blocks_Tabs_Functions::register_block_core_tabs();
 }
-add_action( 'init', 'register_block_core_tabs' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_tabs' );

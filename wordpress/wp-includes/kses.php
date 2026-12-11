@@ -934,7 +934,7 @@ if ( ! CUSTOM_TAGS ) {
 	}
 
 	if ( $missing_kses_globals ) {
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			'wp_kses_allowed_html',
 			sprintf(
 				/* translators: 1: CUSTOM_TAGS, 2: Global variable names. */
@@ -946,8 +946,8 @@ if ( ! CUSTOM_TAGS ) {
 		);
 	}
 
-	$allowedtags     = wp_kses_array_lc( $allowedtags );
-	$allowedposttags = wp_kses_array_lc( $allowedposttags );
+	$allowedtags     = WP_Kses_Functions::wp_kses_array_lc( $allowedtags );
+	$allowedposttags = WP_Kses_Functions::wp_kses_array_lc( $allowedposttags );
 }
 
 /**

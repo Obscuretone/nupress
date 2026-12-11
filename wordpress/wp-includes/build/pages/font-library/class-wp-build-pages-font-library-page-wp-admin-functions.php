@@ -80,11 +80,11 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 		);
 
 		// Register the preloading middleware with wp-api-fetch
-		wp_add_inline_script(
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 			'wp-api-fetch',
 			sprintf(
 				'wp.apiFetch.use( wp.apiFetch.createPreloadingMiddleware( %s ) );',
-				wp_json_encode( $preload_data )
+				WP_Functions_Functions::wp_json_encode( $preload_data )
 			),
 			'after'
 		);
@@ -95,7 +95,7 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 		// Check all possible ways this page can be accessed:
 		// 1. Menu page via admin.php?page=font-library-wp-admin (plugin)
 		// 2. Direct file via font-library.php (Core) - screen ID will be 'font-library'
-		$current_screen = get_current_screen();
+		$current_screen = WP_Admin_Screen_Functions::get_current_screen();
 		$is_our_page = (
 			( isset( $_GET['page'] ) && 'font-library-wp-admin' === $_GET['page'] ) || // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			( $current_screen && 'font-library' === $current_screen->id )
@@ -114,10 +114,10 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 		do_action( 'font-library-wp-admin_init' );
 
 		// Preload REST API data
-		wp_font_library_wp_admin_preload_data();
+		WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions::wp_font_library_wp_admin_preload_data();
 
 		// Get all registered routes
-		$routes = wp_get_font_library_wp_admin_routes();
+		$routes = WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions::wp_get_font_library_wp_admin_routes();
 
 		// Get boot module asset file for dependencies. Plugins that build their own
 		// boot module use it; everyone else falls back to the copy bundled with Core.
@@ -131,7 +131,7 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 			// This script serves two purposes:
 			// 1. It ensures all the globals that are made available to the modules are loaded.
 			// 2. It initializes the boot module as an inline script.
-			wp_register_script( 'font-library-wp-admin-prerequisites', '', $asset['dependencies'], $asset['version'], true );
+			WP_Functions_Wp_Scripts_Functions::wp_register_script( 'font-library-wp-admin-prerequisites', '', $asset['dependencies'], $asset['version'], true );
 
 			$init_modules = [];
 
@@ -158,14 +158,14 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 			}
 		}
 		JS;
-			wp_add_inline_script(
+			WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 				'font-library-wp-admin-prerequisites',
 				sprintf(
 					'( %s )( %s, %s, %s );',
 					$init_js_function,
-					wp_json_encode( 'font-library-wp-admin-app', JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-					wp_json_encode( $routes, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-					wp_json_encode( $init_modules, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+					WP_Functions_Functions::wp_json_encode( 'font-library-wp-admin-app', JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+					WP_Functions_Functions::wp_json_encode( $routes, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+					WP_Functions_Functions::wp_json_encode( $init_modules, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 				)
 			);
 
@@ -173,10 +173,10 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 			$style_dependencies = array_filter(
 				$asset['dependencies'],
 				function ( $handle ) {
-					return wp_style_is( $handle, 'registered' );
+					return WP_Functions_Wp_Styles_Functions::wp_style_is( $handle, 'registered' );
 				}
 			);
-			wp_register_style( 'font-library-wp-admin-prerequisites', false, $style_dependencies, $asset['version'] );
+			WP_Functions_Wp_Styles_Functions::wp_register_style( 'font-library-wp-admin-prerequisites', false, $style_dependencies, $asset['version'] );
 
 			// Build dependencies for font-library-wp-admin module
 			$boot_dependencies = array(
@@ -221,16 +221,16 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 			);
 
 			// Dummy script module to ensure dependencies are loaded
-			wp_register_script_module(
+			WP_Script_Modules_Functions::wp_register_script_module(
 				'font-library-wp-admin',
 				$build_constants['build_url'] . 'pages/font-library/loader.js',
 				$boot_dependencies
 			);
 
 			// Enqueue the boot scripts and styles
-			wp_enqueue_script( 'font-library-wp-admin-prerequisites' );
-			wp_enqueue_script_module( 'font-library-wp-admin' );
-			wp_enqueue_style( 'font-library-wp-admin-prerequisites' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'font-library-wp-admin-prerequisites' );
+			WP_Script_Modules_Functions::wp_enqueue_script_module( 'font-library-wp-admin' );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'font-library-wp-admin-prerequisites' );
 		}
 	}
 
@@ -289,9 +289,9 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 		}
 	</style>
 	<div class="wrap hide-if-js">
-		<h1 class="wp-heading-inline"><?php echo esc_html( get_admin_page_title() ); ?></h1>
+		<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( WP_Admin_Plugin_Functions::get_admin_page_title() ); ?></h1>
 		<?php
-			wp_admin_notice(
+			WP_Functions_Functions::wp_admin_notice(
 				__( 'This screen requires JavaScript. Enable JavaScript in your browser settings and reload the page.' ),
 				array( 'type' => 'error' )
 			);

@@ -42,7 +42,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 * @since 5.8.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -58,7 +58,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[\w-]+)',
 			array(
@@ -95,7 +95,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		$this->retrieve_widgets();
-		foreach ( wp_get_sidebars_widgets() as $id => $widgets ) {
+		foreach ( WP_Widgets_Functions::wp_get_sidebars_widgets() as $id => $widgets ) {
 			$sidebar = $this->get_sidebar( $id );
 
 			if ( ! $sidebar ) {
@@ -129,14 +129,14 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 		$data              = array();
 		$permissions_check = $this->do_permissions_check();
 
-		foreach ( wp_get_sidebars_widgets() as $id => $widgets ) {
+		foreach ( WP_Widgets_Functions::wp_get_sidebars_widgets() as $id => $widgets ) {
 			$sidebar = $this->get_sidebar( $id );
 
 			if ( ! $sidebar ) {
 				continue;
 			}
 
-			if ( is_wp_error( $permissions_check ) && ! $this->check_read_permission( $sidebar ) ) {
+			if ( WP_Load_Functions::is_wp_error( $permissions_check ) && ! $this->check_read_permission( $sidebar ) ) {
 				continue;
 			}
 
@@ -145,7 +145,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 			);
 		}
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -220,7 +220,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 */
 	public function update_item( $request ) {
 		if ( isset( $request['widgets'] ) ) {
-			$sidebars = wp_get_sidebars_widgets();
+			$sidebars = WP_Widgets_Functions::wp_get_sidebars_widgets();
 
 			foreach ( $sidebars as $sidebar_id => $widgets ) {
 				foreach ( $widgets as $i => $widget_id ) {
@@ -238,7 +238,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 
 			$sidebars[ $request['id'] ] = $request['widgets'];
 
-			wp_set_sidebars_widgets( $sidebars );
+			WP_Widgets_Functions::wp_set_sidebars_widgets( $sidebars );
 		}
 
 		$request['context'] = 'edit';
@@ -270,11 +270,11 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 		 * Verify if the current user has edit_theme_options capability.
 		 * This capability is required to access the widgets screen.
 		 */
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return new WP_Error(
 				'rest_cannot_manage_widgets',
 				__( 'Sorry, you are not allowed to manage widgets on this site.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -290,7 +290,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 * @return array|null The discovered sidebar, or null if it is not registered.
 	 */
 	protected function get_sidebar( $id ) {
-		return wp_get_sidebar( $id );
+		return WP_Widgets_Functions::wp_get_sidebar( $id );
 	}
 
 	/**
@@ -302,7 +302,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 */
 	protected function retrieve_widgets() {
 		if ( ! $this->widgets_retrieved ) {
-			retrieve_widgets();
+			WP_Widgets_Functions::retrieve_widgets();
 			$this->widgets_retrieved = true;
 		}
 	}
@@ -340,7 +340,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 
 			$sidebar['status']        = 'active';
 			$sidebar['name']          = $registered_sidebar['name'] ?? '';
-			$sidebar['description']   = isset( $registered_sidebar['description'] ) ? wp_sidebar_description( $id ) : '';
+			$sidebar['description']   = isset( $registered_sidebar['description'] ) ? WP_Widgets_Functions::wp_sidebar_description( $id ) : '';
 			$sidebar['class']         = $registered_sidebar['class'] ?? '';
 			$sidebar['before_widget'] = $registered_sidebar['before_widget'] ?? '';
 			$sidebar['after_widget']  = $registered_sidebar['after_widget'] ?? '';
@@ -353,13 +353,13 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 			$sidebar['class']       = '';
 		}
 
-		if ( wp_is_block_theme() ) {
+		if ( WP_Theme_Functions::wp_is_block_theme() ) {
 			$sidebar['status'] = 'inactive';
 		}
 
 		$fields = $this->get_fields_for_response( $request );
-		if ( rest_is_field_included( 'widgets', $fields ) ) {
-			$sidebars = wp_get_sidebars_widgets();
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'widgets', $fields ) ) {
+			$sidebars = WP_Widgets_Functions::wp_get_sidebars_widgets();
 			$widgets  = array_filter(
 				$sidebars[ $sidebar['id'] ] ?? array(),
 				static function ( $widget_id ) use ( $wp_registered_widgets ) {
@@ -373,7 +373,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 		$schema = $this->get_item_schema();
 		$data   = array();
 		foreach ( $schema['properties'] as $property_id => $property ) {
-			if ( isset( $sidebar[ $property_id ] ) && true === rest_validate_value_from_schema( $sidebar[ $property_id ], $property ) ) {
+			if ( isset( $sidebar[ $property_id ] ) && true === WP_REST_Api_Functions::rest_validate_value_from_schema( $sidebar[ $property_id ], $property ) ) {
 				$data[ $property_id ] = $sidebar[ $property_id ];
 			} elseif ( isset( $property['default'] ) ) {
 				$data[ $property_id ] = $property['default'];
@@ -384,9 +384,9 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $sidebar ) );
 		}
 
@@ -413,13 +413,13 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	protected function prepare_links( $sidebar ) {
 		return array(
 			'collection'               => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 			'self'                     => array(
-				'href' => rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $sidebar['id'] ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $sidebar['id'] ) ),
 			),
 			'https://api.w.org/widget' => array(
-				'href'       => add_query_arg( 'sidebar', $sidebar['id'], rest_url( '/wp/v2/widgets' ) ),
+				'href'       => WP_Functions_Functions::add_query_arg( 'sidebar', $sidebar['id'], WP_REST_Api_Functions::rest_url( '/wp/v2/widgets' ) ),
 				'embeddable' => true,
 			),
 		);

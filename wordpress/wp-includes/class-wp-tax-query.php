@@ -391,7 +391,7 @@ class WP_Tax_Query {
 
 		$this->clean_query( $clause );
 
-		if ( is_wp_error( $clause ) ) {
+		if ( WP_Load_Functions::is_wp_error( $clause ) ) {
 			return self::$no_results;
 		}
 
@@ -549,7 +549,7 @@ class WP_Tax_Query {
 
 			// So long as there are shared terms, 'include_children' requires that a taxonomy is set.
 			$query['include_children'] = false;
-		} elseif ( ! taxonomy_exists( $query['taxonomy'] ) ) {
+		} elseif ( ! WP_Taxonomy_Functions::taxonomy_exists( $query['taxonomy'] ) ) {
 			$query = new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 			return;
 		}
@@ -557,19 +557,19 @@ class WP_Tax_Query {
 		if ( 'slug' === $query['field'] || 'name' === $query['field'] ) {
 			$query['terms'] = array_unique( (array) $query['terms'] );
 		} else {
-			$query['terms'] = wp_parse_id_list( $query['terms'] );
+			$query['terms'] = WP_Functions_Functions::wp_parse_id_list( $query['terms'] );
 		}
 
-		if ( is_taxonomy_hierarchical( $query['taxonomy'] ) && $query['include_children'] ) {
+		if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $query['taxonomy'] ) && $query['include_children'] ) {
 			$this->transform_query( $query, 'term_id' );
 
-			if ( is_wp_error( $query ) ) {
+			if ( WP_Load_Functions::is_wp_error( $query ) ) {
 				return;
 			}
 
 			$children = array();
 			foreach ( $query['terms'] as $term ) {
-				$children   = array_merge( $children, get_term_children( $term, $query['taxonomy'] ) );
+				$children   = array_merge( $children, WP_Taxonomy_Functions::get_term_children( $term, $query['taxonomy'] ) );
 				$children[] = $term;
 			}
 			$query['terms'] = $children;
@@ -599,7 +599,7 @@ class WP_Tax_Query {
 			return;
 		}
 
-		$resulting_field = sanitize_key( $resulting_field );
+		$resulting_field = WP_Formatting_Functions::sanitize_key( $resulting_field );
 
 		// Empty 'terms' always results in a null transformation.
 		$terms = array_filter( $query['terms'] );
@@ -629,18 +629,18 @@ class WP_Tax_Query {
 				$args['term_taxonomy_id'] = $terms;
 				break;
 			default:
-				$args['include'] = wp_parse_id_list( $terms );
+				$args['include'] = WP_Functions_Functions::wp_parse_id_list( $terms );
 				break;
 		}
 
-		if ( ! is_taxonomy_hierarchical( $query['taxonomy'] ) ) {
+		if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $query['taxonomy'] ) ) {
 			$args['number'] = count( $terms );
 		}
 
 		$term_query = new WP_Term_Query();
 		$term_list  = $term_query->query( $args );
 
-		if ( is_wp_error( $term_list ) ) {
+		if ( WP_Load_Functions::is_wp_error( $term_list ) ) {
 			$query = $term_list;
 			return;
 		}
@@ -650,7 +650,7 @@ class WP_Tax_Query {
 			return;
 		}
 
-		$query['terms'] = wp_list_pluck( $term_list, $resulting_field );
+		$query['terms'] = WP_Functions_Functions::wp_list_pluck( $term_list, $resulting_field );
 		$query['field'] = $resulting_field;
 	}
 }

@@ -13,7 +13,7 @@ if ( ! isset( $wp_did_header ) ) {
 	require_once __DIR__ . '/wp-load.php';
 
 	// Set up the WordPress query.
-	wp();
+	WP_Functions_Functions::wp();
 
 	// Load the theme template.
 	require_once ABSPATH . WPINC . '/template-loader.php';

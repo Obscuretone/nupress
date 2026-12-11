@@ -48,7 +48,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s/%s',
@@ -67,7 +67,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s/%s',
@@ -86,7 +86,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s/%s',
@@ -105,7 +105,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s/%s',
@@ -124,7 +124,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s/%s',
@@ -143,7 +143,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s',
@@ -153,12 +153,12 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_directory_sizes' ),
 				'permission_callback' => function () {
-					return $this->validate_request_permission( 'directory_sizes' ) && ! is_multisite();
+					return $this->validate_request_permission( 'directory_sizes' ) && ! WP_Load_Functions::is_multisite();
 				},
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf(
 				'/%s/%s',
@@ -198,7 +198,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 		 */
 		$capability = apply_filters( "site_health_test_rest_capability_{$check}", $default_capability, $check );
 
-		return current_user_can( $capability );
+		return WP_Capabilities_Functions::current_user_can( $capability );
 	}
 
 	/**
@@ -291,12 +291,12 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 		$all_sizes  = array( 'raw' => 0 );
 
 		foreach ( $sizes_data as $name => $value ) {
-			$name = sanitize_text_field( $name );
+			$name = WP_Formatting_Functions::sanitize_text_field( $name );
 			$data = array();
 
 			if ( isset( $value['size'] ) ) {
 				if ( is_string( $value['size'] ) ) {
-					$data['size'] = sanitize_text_field( $value['size'] );
+					$data['size'] = WP_Formatting_Functions::sanitize_text_field( $value['size'] );
 				} else {
 					$data['size'] = (int) $value['size'];
 				}
@@ -304,7 +304,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 
 			if ( isset( $value['debug'] ) ) {
 				if ( is_string( $value['debug'] ) ) {
-					$data['debug'] = sanitize_text_field( $value['debug'] );
+					$data['debug'] = WP_Formatting_Functions::sanitize_text_field( $value['debug'] );
 				} else {
 					$data['debug'] = (int) $value['debug'];
 				}
@@ -334,9 +334,9 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 	 */
 	protected function load_admin_textdomain() {
 		// Accounts for inner REST API requests in the admin.
-		if ( ! is_admin() ) {
-			$locale = determine_locale();
-			load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
+		if ( ! WP_Load_Functions::is_admin() ) {
+			$locale = WP_L10n_Functions::determine_locale();
+			WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
 		}
 	}
 

@@ -69,9 +69,9 @@ class WP_AI_Client_HTTP_Client implements ClientInterface, ClientWithOptionsInte
 		$args = $this->prepare_wp_args( $request );
 		$url  = (string) $request->getUri();
 
-		$response = wp_safe_remote_request( $url, $args );
+		$response = WP_HTTP_Functions::wp_safe_remote_request( $url, $args );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			$message = sprintf(
 				/* translators: 1: HTTP method (e.g. GET, POST). 2: Request URL. 3: Error message. */
 				__( 'Network error occurred while sending %1$s request to %2$s: %3$s' ),
@@ -100,9 +100,9 @@ class WP_AI_Client_HTTP_Client implements ClientInterface, ClientWithOptionsInte
 		$args = $this->prepare_wp_args( $request, $options );
 		$url  = (string) $request->getUri();
 
-		$response = wp_safe_remote_request( $url, $args );
+		$response = WP_HTTP_Functions::wp_safe_remote_request( $url, $args );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			$message = sprintf(
 				/* translators: 1: HTTP method (e.g. GET, POST). 2: Request URL. 3: Error message. */
 				__( 'Network error occurred while sending %1$s request to %2$s: %3$s' ),
@@ -200,10 +200,10 @@ class WP_AI_Client_HTTP_Client implements ClientInterface, ClientWithOptionsInte
 	 * @return ResponseInterface PSR-7 response.
 	 */
 	private function create_psr_response( array $wp_response ): ResponseInterface {
-		$status_code   = wp_remote_retrieve_response_code( $wp_response );
-		$reason_phrase = wp_remote_retrieve_response_message( $wp_response );
-		$headers       = wp_remote_retrieve_headers( $wp_response );
-		$body          = wp_remote_retrieve_body( $wp_response );
+		$status_code   = WP_HTTP_Functions::wp_remote_retrieve_response_code( $wp_response );
+		$reason_phrase = WP_HTTP_Functions::wp_remote_retrieve_response_message( $wp_response );
+		$headers       = WP_HTTP_Functions::wp_remote_retrieve_headers( $wp_response );
+		$body          = WP_HTTP_Functions::wp_remote_retrieve_body( $wp_response );
 
 		$response = $this->response_factory->createResponse( (int) $status_code, $reason_phrase );
 

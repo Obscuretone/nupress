@@ -53,7 +53,7 @@ function render_block_core_latest_posts( $attributes ) {
 function register_block_core_latest_posts() {
 	return WP_Blocks_Latest_Posts_Functions::register_block_core_latest_posts();
 }
-add_action( 'init', 'register_block_core_latest_posts' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_latest_posts' );
 
 /**
  * Handles outdated versions of the `core/latest-posts` block by converting
@@ -76,4 +76,4 @@ add_action( 'init', 'register_block_core_latest_posts' );
 function block_core_latest_posts_migrate_categories( $block ) {
 	return WP_Blocks_Latest_Posts_Functions::block_core_latest_posts_migrate_categories( $block );
 }
-add_filter( 'render_block_data', 'block_core_latest_posts_migrate_categories' );
+WP_Plugin_Functions::add_filter( 'render_block_data', 'block_core_latest_posts_migrate_categories' );

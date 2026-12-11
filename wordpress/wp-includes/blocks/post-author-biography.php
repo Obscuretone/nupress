@@ -27,4 +27,4 @@ function render_block_core_post_author_biography( $attributes, $content, $block 
 function register_block_core_post_author_biography() {
 	return WP_Blocks_Post_Author_Biography_Functions::register_block_core_post_author_biography();
 }
-add_action( 'init', 'register_block_core_post_author_biography' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_author_biography' );

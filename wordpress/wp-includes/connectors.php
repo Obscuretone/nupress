@@ -318,7 +318,7 @@ function wp_connectors_sanitize_application_password_credentials( $value, string
 function _wp_connectors_rest_settings_dispatch( WP_REST_Response $response, WP_REST_Server $server, WP_REST_Request $request ): WP_REST_Response {
 	return WP_Connectors_Functions::_wp_connectors_rest_settings_dispatch( $response, $server, $request );
 }
-add_filter( 'rest_post_dispatch', '_wp_connectors_rest_settings_dispatch', 10, 3 );
+WP_Plugin_Functions::add_filter( 'rest_post_dispatch', '_wp_connectors_rest_settings_dispatch', 10, 3 );
 
 /**
  * Registers default connector settings.
@@ -329,7 +329,7 @@ add_filter( 'rest_post_dispatch', '_wp_connectors_rest_settings_dispatch', 10, 3
 function _wp_register_default_connector_settings(): void {
 	WP_Connectors_Functions::_wp_register_default_connector_settings();
 }
-add_action( 'init', '_wp_register_default_connector_settings', 20 );
+WP_Plugin_Functions::add_action( 'init', '_wp_register_default_connector_settings', 20 );
 
 /**
  * Passes stored connector API keys to the WP AI client.
@@ -340,7 +340,7 @@ add_action( 'init', '_wp_register_default_connector_settings', 20 );
 function _wp_connectors_pass_default_keys_to_ai_client(): void {
 	WP_Connectors_Functions::_wp_connectors_pass_default_keys_to_ai_client();
 }
-add_action( 'init', '_wp_connectors_pass_default_keys_to_ai_client', 20 );
+WP_Plugin_Functions::add_action( 'init', '_wp_connectors_pass_default_keys_to_ai_client', 20 );
 
 /**
  * Exposes connector settings to the connectors-wp-admin script module.
@@ -354,4 +354,4 @@ add_action( 'init', '_wp_connectors_pass_default_keys_to_ai_client', 20 );
 function _wp_connectors_get_connector_script_module_data( array $data ): array {
 	return WP_Connectors_Functions::_wp_connectors_get_connector_script_module_data( $data );
 }
-add_filter( 'script_module_data_options-connectors-wp-admin', '_wp_connectors_get_connector_script_module_data' );
+WP_Plugin_Functions::add_filter( 'script_module_data_options-connectors-wp-admin', '_wp_connectors_get_connector_script_module_data' );

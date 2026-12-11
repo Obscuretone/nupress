@@ -29,7 +29,7 @@ class WP_Blocks_Query_Pagination_Functions {
 
 	/** @see register_block_core_query_pagination() */
 	public static function register_block_core_query_pagination() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/query-pagination',
 			array(
 				'render_callback' => 'render_block_core_query_pagination',

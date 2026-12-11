@@ -80,7 +80,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 
 		foreach ( $search_handlers as $search_handler ) {
 			if ( ! $search_handler instanceof WP_REST_Search_Handler ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					/* translators: %s: PHP class name. */
 					sprintf( __( 'REST search handlers must extend the %s class.' ), 'WP_REST_Search_Handler' ),
@@ -101,7 +101,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -138,7 +138,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 	 */
 	public function get_items( $request ) {
 		$handler = $this->get_search_handler( $request );
-		if ( is_wp_error( $handler ) ) {
+		if ( WP_Load_Functions::is_wp_error( $handler ) ) {
 			return $handler;
 		}
 
@@ -177,19 +177,19 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : rest_ensure_response( $results );
+		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $results );
 		$response->header( 'X-WP-Total', $total );
 		$response->header( 'X-WP-TotalPages', $max_pages );
 
 		$request_params = $request->get_query_params();
-		$base           = add_query_arg( urlencode_deep( $request_params ), rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
+		$base           = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
 
 		if ( $page > 1 ) {
-			$prev_link = add_query_arg( 'page', $page - 1, $base );
+			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $page - 1, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $page < $max_pages ) {
-			$next_link = add_query_arg( 'page', $page + 1, $base );
+			$next_link = WP_Functions_Functions::add_query_arg( 'page', $page + 1, $base );
 			$response->link_header( 'next', $next_link );
 		}
 
@@ -212,7 +212,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 		$item_id = $item;
 
 		$handler = $this->get_search_handler( $request );
-		if ( is_wp_error( $handler ) ) {
+		if ( WP_Load_Functions::is_wp_error( $handler ) ) {
 			return new WP_REST_Response();
 		}
 
@@ -224,12 +224,12 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 		$context = ! empty( $request['context'] ) ? $request['context'] : 'view';
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$links               = $handler->prepare_item_links( $item_id );
 			$links['collection'] = array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			);
 			$response->add_links( $links );
 		}
@@ -379,10 +379,10 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 	 * @return string[]|WP_Error List of valid subtypes, or WP_Error object on failure.
 	 */
 	public function sanitize_subtypes( $subtypes, $request, $parameter ) {
-		$subtypes = wp_parse_slug_list( $subtypes );
+		$subtypes = WP_Functions_Functions::wp_parse_slug_list( $subtypes );
 
-		$subtypes = rest_parse_request_arg( $subtypes, $request, $parameter );
-		if ( is_wp_error( $subtypes ) ) {
+		$subtypes = WP_REST_Api_Functions::rest_parse_request_arg( $subtypes, $request, $parameter );
+		if ( WP_Load_Functions::is_wp_error( $subtypes ) ) {
 			return $subtypes;
 		}
 
@@ -392,7 +392,7 @@ class WP_REST_Search_Controller extends WP_REST_Controller {
 		}
 
 		$handler = $this->get_search_handler( $request );
-		if ( is_wp_error( $handler ) ) {
+		if ( WP_Load_Functions::is_wp_error( $handler ) ) {
 			return $handler;
 		}
 

@@ -29,7 +29,7 @@ class WP_REST_Blocks_Controller extends WP_REST_Posts_Controller {
 	 */
 	public function check_read_permission( $post ) {
 		// By default the read_post capability is mapped to edit_posts.
-		if ( ! current_user_can( 'read_post', $post->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID ) ) {
 			return false;
 		}
 

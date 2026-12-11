@@ -9,22 +9,22 @@ class WP_Blocks_Post_Author_Name_Functions {
 	/** @see render_block_core_post_author_name() */
 	public static function render_block_core_post_author_name( $attributes, $content, $block ) {
 		if ( isset( $block->context['postId'] ) ) {
-			$author_id = get_post_field( 'post_author', $block->context['postId'] );
+			$author_id = WP_Post_Functions::get_post_field( 'post_author', $block->context['postId'] );
 		} else {
-			$author_id = get_query_var( 'author' );
+			$author_id = WP_Query_Functions::get_query_var( 'author' );
 		}
 
 		if ( empty( $author_id ) ) {
 			return '';
 		}
 
-		if ( isset( $block->context['postType'] ) && ! post_type_supports( $block->context['postType'], 'author' ) ) {
+		if ( isset( $block->context['postType'] ) && ! WP_Post_Functions::post_type_supports( $block->context['postType'], 'author' ) ) {
 			return '';
 		}
 
-		$author_name = get_the_author_meta( 'display_name', $author_id );
+		$author_name = WP_Author_Template_Functions::get_the_author_meta( 'display_name', $author_id );
 		if ( isset( $attributes['isLink'] ) && $attributes['isLink'] ) {
-			$author_name = sprintf( '<a href="%1$s" target="%2$s" class="wp-block-post-author-name__link">%3$s</a>', esc_url( get_author_posts_url( $author_id ) ), esc_attr( $attributes['linkTarget'] ), $author_name );
+			$author_name = sprintf( '<a href="%1$s" target="%2$s" class="wp-block-post-author-name__link">%3$s</a>', WP_Formatting_Functions::esc_url( WP_Author_Template_Functions::get_author_posts_url( $author_id ) ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $author_name );
 		}
 
 		$classes = array();
@@ -41,7 +41,7 @@ class WP_Blocks_Post_Author_Name_Functions {
 
 	/** @see register_block_core_post_author_name() */
 	public static function register_block_core_post_author_name() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-author-name',
 			array(
 				'render_callback' => 'render_block_core_post_author_name',

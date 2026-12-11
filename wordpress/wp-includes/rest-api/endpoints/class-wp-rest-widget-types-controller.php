@@ -34,7 +34,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -48,7 +48,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[a-zA-Z0-9_-]+)',
 			array(
@@ -68,7 +68,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[a-zA-Z0-9_-]+)/encode',
 			array(
@@ -87,7 +87,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 						'type'              => 'string',
 						'sanitize_callback' => static function ( $form_data ) {
 							$array = array();
-							wp_parse_str( $form_data, $array );
+							WP_Formatting_Functions::wp_parse_str( $form_data, $array );
 							return $array;
 						},
 					),
@@ -100,7 +100,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[a-zA-Z0-9_-]+)/render',
 			array(
@@ -156,7 +156,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 			$data[]      = $this->prepare_response_for_collection( $widget_type );
 		}
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -169,12 +169,12 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		$check = $this->check_read_permission();
-		if ( is_wp_error( $check ) ) {
+		if ( WP_Load_Functions::is_wp_error( $check ) ) {
 			return $check;
 		}
 		$widget_id   = $request['id'];
 		$widget_type = $this->get_widget( $widget_id );
-		if ( is_wp_error( $widget_type ) ) {
+		if ( WP_Load_Functions::is_wp_error( $widget_type ) ) {
 			return $widget_type;
 		}
 
@@ -189,12 +189,12 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the widget type is visible, WP_Error otherwise.
 	 */
 	protected function check_read_permission() {
-		if ( ! current_user_can( 'edit_theme_options' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			return new WP_Error(
 				'rest_cannot_manage_widgets',
 				__( 'Sorry, you are not allowed to manage widgets on this site.' ),
 				array(
-					'status' => rest_authorization_required_code(),
+					'status' => WP_REST_Api_Functions::rest_authorization_required_code(),
 				)
 			);
 		}
@@ -236,18 +236,18 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 		$widgets = array();
 
 		foreach ( $wp_registered_widgets as $widget ) {
-			$parsed_id     = wp_parse_widget_id( $widget['id'] );
+			$parsed_id     = WP_Widgets_Functions::wp_parse_widget_id( $widget['id'] );
 			$widget_object = $wp_widget_factory->get_widget_object( $parsed_id['id_base'] );
 
 			$widget['id']       = $parsed_id['id_base'];
 			$widget['is_multi'] = (bool) $widget_object;
 
 			if ( isset( $widget['name'] ) ) {
-				$widget['name'] = html_entity_decode( $widget['name'], ENT_QUOTES, get_bloginfo( 'charset' ) );
+				$widget['name'] = html_entity_decode( $widget['name'], ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 			}
 
 			if ( isset( $widget['description'] ) ) {
-				$widget['description'] = html_entity_decode( $widget['description'], ENT_QUOTES, get_bloginfo( 'charset' ) );
+				$widget['description'] = html_entity_decode( $widget['description'], ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 			}
 
 			unset( $widget['callback'] );
@@ -281,12 +281,12 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	public function get_item( $request ) {
 		$widget_id   = $request['id'];
 		$widget_type = $this->get_widget( $widget_id );
-		if ( is_wp_error( $widget_type ) ) {
+		if ( WP_Load_Functions::is_wp_error( $widget_type ) ) {
 			return $widget_type;
 		}
 		$data = $this->prepare_item_for_response( $widget_type, $request );
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -326,7 +326,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 		);
 
 		foreach ( $extra_fields as $extra_field ) {
-			if ( ! rest_is_field_included( $extra_field, $fields ) ) {
+			if ( ! WP_REST_Api_Functions::rest_is_field_included( $extra_field, $fields ) ) {
 				continue;
 			}
 
@@ -338,16 +338,16 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 				$field = '';
 			}
 
-			$data[ $extra_field ] = rest_sanitize_value_from_schema( $field, $schema['properties'][ $extra_field ] );
+			$data[ $extra_field ] = WP_REST_Api_Functions::rest_sanitize_value_from_schema( $field, $schema['properties'][ $extra_field ] );
 		}
 
 		$context = ! empty( $request['context'] ) ? $request['context'] : 'view';
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $widget_type ) );
 		}
 
@@ -374,10 +374,10 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	protected function prepare_links( $widget_type ) {
 		return array(
 			'collection' => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 			'self'       => array(
-				'href' => rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $widget_type['id'] ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $widget_type['id'] ) ),
 			),
 		);
 	}
@@ -546,7 +546,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 			$response['instance']['raw'] = empty( $instance ) ? new stdClass() : $instance;
 		}
 
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -561,7 +561,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 	 */
 	private function get_widget_preview( $widget, $instance ) {
 		ob_start();
-		the_widget( $widget, $instance );
+		WP_Widgets_Functions::the_widget( $widget, $instance );
 		return ob_get_clean();
 	}
 
@@ -632,12 +632,12 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 		ob_start();
 		?>
 		<!doctype html>
-		<html <?php language_attributes(); ?>>
+		<html <?php WP_General_Template_Functions::language_attributes(); ?>>
 		<head>
-			<meta charset="<?php bloginfo( 'charset' ); ?>" />
+			<meta charset="<?php WP_General_Template_Functions::bloginfo( 'charset' ); ?>" />
 			<meta name="viewport" content="width=device-width, initial-scale=1" />
 			<link rel="profile" href="https://gmpg.org/xfn/11" />
-			<?php wp_head(); ?>
+			<?php WP_General_Template_Functions::wp_head(); ?>
 			<style>
 				/* Reset theme styles */
 				html, body, #page, #content {
@@ -646,7 +646,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 				}
 			</style>
 		</head>
-		<body <?php body_class(); ?>>
+		<body <?php WP_Post_Template_Functions::body_class(); ?>>
 		<div id="page" class="site">
 			<div id="content" class="site-content">
 				<?php
@@ -661,7 +661,7 @@ class WP_REST_Widget_Types_Controller extends WP_REST_Controller {
 				?>
 			</div><!-- #content -->
 		</div><!-- #page -->
-		<?php wp_footer(); ?>
+		<?php WP_General_Template_Functions::wp_footer(); ?>
 		</body>
 		</html>
 		<?php

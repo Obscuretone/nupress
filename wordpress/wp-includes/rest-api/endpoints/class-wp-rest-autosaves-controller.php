@@ -58,7 +58,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	 */
 	public function __construct( $parent_post_type ) {
 		$this->parent_post_type = $parent_post_type;
-		$post_type_object       = get_post_type_object( $parent_post_type );
+		$post_type_object       = WP_Post_Functions::get_post_type_object( $parent_post_type );
 		$parent_controller      = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {
@@ -85,7 +85,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->parent_base . '/(?P<id>[\d]+)/' . $this->rest_base,
 			array(
@@ -111,7 +111,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->parent_base . '/(?P<parent>[\d]+)/' . $this->rest_base . '/(?P<id>[\d]+)',
 			array(
@@ -160,15 +160,15 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		$parent = $this->get_parent( $request['id'] );
-		if ( is_wp_error( $parent ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parent ) ) {
 			return $parent;
 		}
 
-		if ( ! current_user_can( 'edit_post', $parent->ID ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $parent->ID ) ) {
 			return new WP_Error(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to view autosaves of this post.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -216,20 +216,20 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 
 		$post = $this->get_parent( $request['id'] );
 
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
 		$prepared_post     = $this->parent_controller->prepare_item_for_database( $request );
 		$prepared_post->ID = $post->ID;
-		$user_id           = get_current_user_id();
+		$user_id           = WP_User_Functions::get_current_user_id();
 
 		// We need to check post lock to ensure the original author didn't leave their browser tab open.
 		if ( ! function_exists( 'wp_check_post_lock' ) ) {
 			WP_Admin_Post_Functions::register_legacy_functions();
 		}
 
-		$post_lock_is_active = wp_check_post_lock( $post->ID );
+		$post_lock_is_active = WP_Admin_Post_Functions::wp_check_post_lock( $post->ID );
 		$is_draft            = 'draft' === $post->post_status || 'auto-draft' === $post->post_status;
 
 		/*
@@ -250,20 +250,20 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 			 * Draft posts for the same author: autosaving updates the post and does not create a revision.
 			 * Convert the post object to an array and add slashes, wp_update_post() expects escaped array.
 			 */
-			$autosave_id = wp_update_post( wp_slash( (array) $prepared_post ), true );
+			$autosave_id = WP_Post_Functions::wp_update_post( WP_Formatting_Functions::wp_slash( (array) $prepared_post ), true );
 		} else {
 			$autosave_id = $this->create_post_autosave( (array) $prepared_post, (array) $request->get_param( 'meta' ) );
 		}
 
-		if ( is_wp_error( $autosave_id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $autosave_id ) ) {
 			return $autosave_id;
 		}
 
-		$autosave = get_post( $autosave_id );
+		$autosave = WP_Post_Functions::get_post( $autosave_id );
 		$request->set_param( 'context', 'edit' );
 
 		$response = $this->prepare_item_for_response( $autosave, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		return $response;
 	}
@@ -287,7 +287,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 			);
 		}
 
-		$autosave = wp_get_post_autosave( $parent_id );
+		$autosave = WP_Revision_Functions::wp_get_post_autosave( $parent_id );
 
 		if ( ! $autosave ) {
 			return new WP_Error(
@@ -313,7 +313,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	 */
 	public function get_items( $request ) {
 		$parent = $this->get_parent( $request['id'] );
-		if ( is_wp_error( $parent ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parent ) ) {
 			return $parent;
 		}
 
@@ -323,7 +323,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 		}
 		$response  = array();
 		$parent_id = $parent->ID;
-		$revisions = wp_get_post_revisions( $parent_id, array( 'check_enabled' => false ) );
+		$revisions = WP_Revision_Functions::wp_get_post_revisions( $parent_id, array( 'check_enabled' => false ) );
 
 		foreach ( $revisions as $revision ) {
 			if ( str_contains( $revision->post_name, "{$parent_id}-autosave" ) ) {
@@ -332,7 +332,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 			}
 		}
 
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 
@@ -378,18 +378,18 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 	public function create_post_autosave( $post_data, array $meta = array() ) {
 
 		$post_id = (int) $post_data['ID'];
-		$post    = get_post( $post_id );
+		$post    = WP_Post_Functions::get_post( $post_id );
 
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
 		// Only create an autosave when it is different from the saved post.
 		$autosave_is_different = false;
-		$new_autosave          = _wp_post_revision_data( $post_data, true );
+		$new_autosave          = WP_Revision_Functions::_wp_post_revision_data( $post_data, true );
 
-		foreach ( array_intersect( array_keys( $new_autosave ), array_keys( _wp_post_revision_fields( $post ) ) ) as $field ) {
-			if ( normalize_whitespace( $new_autosave[ $field ] ) !== normalize_whitespace( $post->$field ) ) {
+		foreach ( array_intersect( array_keys( $new_autosave ), array_keys( WP_Revision_Functions::_wp_post_revision_fields( $post ) ) ) as $field ) {
+			if ( WP_Formatting_Functions::normalize_whitespace( $new_autosave[ $field ] ) !== WP_Formatting_Functions::normalize_whitespace( $post->$field ) ) {
 				$autosave_is_different = true;
 				break;
 			}
@@ -397,10 +397,10 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 
 		// Check if meta values have changed.
 		if ( ! empty( $meta ) ) {
-			$revisioned_meta_keys = wp_post_revision_meta_keys( $post->post_type );
+			$revisioned_meta_keys = WP_Revision_Functions::wp_post_revision_meta_keys( $post->post_type );
 			foreach ( $revisioned_meta_keys as $meta_key ) {
 				// get_metadata_raw is used to avoid retrieving the default value.
-				$old_meta = get_metadata_raw( 'post', $post_id, $meta_key, true );
+				$old_meta = WP_Meta_Functions::get_metadata_raw( 'post', $post_id, $meta_key, true );
 				$new_meta = $meta[ $meta_key ] ?? '';
 
 				if ( $new_meta !== $old_meta ) {
@@ -410,10 +410,10 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 			}
 		}
 
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 
 		// Store one autosave per author. If there is already an autosave, overwrite it.
-		$old_autosave = wp_get_post_autosave( $post_id, $user_id );
+		$old_autosave = WP_Revision_Functions::wp_get_post_autosave( $post_id, $user_id );
 
 		if ( ! $autosave_is_different && $old_autosave ) {
 			// Nothing to save, return the existing autosave.
@@ -428,13 +428,13 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 			do_action( 'wp_creating_autosave', $new_autosave, true );
 
 			// wp_update_post() expects escaped array.
-			$revision_id = wp_update_post( wp_slash( $new_autosave ) );
+			$revision_id = WP_Post_Functions::wp_update_post( WP_Formatting_Functions::wp_slash( $new_autosave ) );
 		} else {
 			// Create the new autosave as a special post revision.
-			$revision_id = _wp_put_post_revision( $post_data, true );
+			$revision_id = WP_Revision_Functions::_wp_put_post_revision( $post_data, true );
 		}
 
-		if ( is_wp_error( $revision_id ) || 0 === $revision_id ) {
+		if ( WP_Load_Functions::is_wp_error( $revision_id ) || 0 === $revision_id ) {
 			return $revision_id;
 		}
 
@@ -442,7 +442,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 		if ( ! empty( $meta ) ) {
 			foreach ( $revisioned_meta_keys as $meta_key ) {
 				if ( isset( $meta[ $meta_key ] ) ) {
-					update_metadata( 'post', $revision_id, $meta_key, wp_slash( $meta[ $meta_key ] ) );
+					WP_Meta_Functions::update_metadata( 'post', $revision_id, $meta_key, WP_Formatting_Functions::wp_slash( $meta[ $meta_key ] ) );
 				}
 			}
 		}
@@ -473,7 +473,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 		$fields   = $this->get_fields_for_response( $request );
 
 		if ( in_array( 'preview_link', $fields, true ) ) {
-			$parent_id          = wp_is_post_autosave( $post );
+			$parent_id          = WP_Revision_Functions::wp_is_post_autosave( $post );
 			$preview_post_id    = false === $parent_id ? $post->ID : $parent_id;
 			$preview_query_args = array();
 
@@ -482,7 +482,7 @@ class WP_REST_Autosaves_Controller extends WP_REST_Revisions_Controller {
 				$preview_query_args['preview_nonce'] = wp_create_nonce( 'post_preview_' . $parent_id );
 			}
 
-			$response->data['preview_link'] = get_preview_post_link( $preview_post_id, $preview_query_args );
+			$response->data['preview_link'] = WP_Link_Template_Functions::get_preview_post_link( $preview_post_id, $preview_query_args );
 		}
 
 		$context        = ! empty( $request['context'] ) ? $request['context'] : 'view';

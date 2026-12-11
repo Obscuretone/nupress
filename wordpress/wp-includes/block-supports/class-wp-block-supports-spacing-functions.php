@@ -8,7 +8,7 @@
 class WP_Block_Supports_Spacing_Functions {
 	/** @see wp_register_spacing_support() */
 	public static function wp_register_spacing_support( $block_type ) {
-		$has_spacing_support = block_has_support( $block_type, 'spacing', false );
+		$has_spacing_support = WP_Blocks_Functions::block_has_support( $block_type, 'spacing', false );
 
 		// Setup attributes and styles within that if needed.
 		if ( ! $block_type->attributes ) {
@@ -24,21 +24,21 @@ class WP_Block_Supports_Spacing_Functions {
 
 	/** @see wp_apply_spacing_support() */
 	public static function wp_apply_spacing_support( $block_type, $block_attributes ) {
-		if ( wp_should_skip_block_supports_serialization( $block_type, 'spacing' ) ) {
+		if ( WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'spacing' ) ) {
 			return array();
 		}
 
 		$attributes          = array();
-		$has_padding_support = block_has_support( $block_type, array( 'spacing', 'padding' ), false );
-		$has_margin_support  = block_has_support( $block_type, array( 'spacing', 'margin' ), false );
+		$has_padding_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'spacing', 'padding' ), false );
+		$has_margin_support  = WP_Blocks_Functions::block_has_support( $block_type, array( 'spacing', 'margin' ), false );
 		$block_styles        = $block_attributes['style'] ?? null;
 
 		if ( ! $block_styles ) {
 			return $attributes;
 		}
 
-		$skip_padding         = wp_should_skip_block_supports_serialization( $block_type, 'spacing', 'padding' );
-		$skip_margin          = wp_should_skip_block_supports_serialization( $block_type, 'spacing', 'margin' );
+		$skip_padding         = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'spacing', 'padding' );
+		$skip_margin          = WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'spacing', 'margin' );
 		$spacing_block_styles = array(
 			'padding' => null,
 			'margin'  => null,
@@ -49,7 +49,7 @@ class WP_Block_Supports_Spacing_Functions {
 		if ( $has_margin_support && ! $skip_margin ) {
 			$spacing_block_styles['margin'] = $block_styles['spacing']['margin'] ?? null;
 		}
-		$styles = wp_style_engine_get_styles( array( 'spacing' => $spacing_block_styles ) );
+		$styles = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'spacing' => $spacing_block_styles ) );
 
 		if ( ! empty( $styles['css'] ) ) {
 			$attributes['style'] = $styles['css'];

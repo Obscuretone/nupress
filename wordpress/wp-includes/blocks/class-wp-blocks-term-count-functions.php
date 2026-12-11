@@ -12,15 +12,15 @@ class WP_Blocks_Term_Count_Functions {
 		if ( isset( $block->context['termData'] ) && $block->context['termData'] instanceof WP_Term ) {
 			$term = $block->context['termData'];
 		} elseif ( isset( $block->context['termId'] ) && isset( $block->context['taxonomy'] ) ) {
-			$term = get_term( $block->context['termId'], $block->context['taxonomy'] );
+			$term = WP_Taxonomy_Functions::get_term( $block->context['termId'], $block->context['taxonomy'] );
 		} else {
-			$term = get_queried_object();
+			$term = WP_Query_Functions::get_queried_object();
 			if ( ! $term instanceof WP_Term ) {
 				$term = null;
 			}
 		}
 
-		if ( ! $term || is_wp_error( $term ) ) {
+		if ( ! $term || WP_Load_Functions::is_wp_error( $term ) ) {
 			return '';
 		}
 
@@ -59,7 +59,7 @@ class WP_Blocks_Term_Count_Functions {
 
 	/** @see register_block_core_term_count() */
 	public static function register_block_core_term_count() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/term-count',
 			array(
 				'render_callback' => 'render_block_core_term_count',

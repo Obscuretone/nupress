@@ -8,7 +8,7 @@
 class WP_Blocks_Pattern_Functions {
 	/** @see register_block_core_pattern() */
 	public static function register_block_core_pattern() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/pattern',
 			array(
 				'render_callback' => 'render_block_core_pattern',
@@ -50,7 +50,7 @@ class WP_Blocks_Pattern_Functions {
 		global $wp_embed;
 		$content = $wp_embed->autoembed( $content );
 
-		$content = do_blocks( $content );
+		$content = WP_Blocks_Functions::do_blocks( $content );
 
 		unset( $seen_refs[ $slug ] );
 		return $content;

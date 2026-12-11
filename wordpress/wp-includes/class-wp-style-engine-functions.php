@@ -8,7 +8,7 @@
 class WP_Style_Engine_Functions {
 	/** @see wp_style_engine_get_styles() */
 	public static function wp_style_engine_get_styles( $block_styles, $options = array() ) {
-		$options = wp_parse_args(
+		$options = WP_Functions_Functions::wp_parse_args(
 			$options,
 			array(
 				'selector'                   => null,
@@ -43,7 +43,7 @@ class WP_Style_Engine_Functions {
 			return '';
 		}
 
-		$options = wp_parse_args(
+		$options = WP_Functions_Functions::wp_parse_args(
 			$options,
 			array(
 				'context' => null,

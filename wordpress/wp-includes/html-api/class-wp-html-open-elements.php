@@ -481,7 +481,7 @@ class WP_HTML_Open_Elements {
 	 * @return bool Always false; select scope no longer exists.
 	 */
 	public function has_element_in_select_scope( string $tag_name ): bool {
-		_deprecated_function( __METHOD__, '7.1.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.1.0' );
 
 		return false;
 	}

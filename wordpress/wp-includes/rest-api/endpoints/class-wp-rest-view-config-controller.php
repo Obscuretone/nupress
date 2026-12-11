@@ -33,7 +33,7 @@ class WP_REST_View_Config_Controller extends WP_REST_Controller {
 	 * @since 7.1.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -81,11 +81,11 @@ class WP_REST_View_Config_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( ! current_user_can( $capability ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
 			return new WP_Error(
 				'rest_cannot_read',
 				__( 'Sorry, you are not allowed to read view config.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -116,14 +116,14 @@ class WP_REST_View_Config_Controller extends WP_REST_Controller {
 	protected function get_required_capability( $kind, $name ) {
 		switch ( $kind ) {
 			case 'postType':
-				$post_type = get_post_type_object( $name );
+				$post_type = WP_Post_Functions::get_post_type_object( $name );
 				if ( $post_type && $post_type->show_in_rest ) {
 					return $post_type->cap->edit_posts;
 				}
 				return null;
 
 			case 'taxonomy':
-				$taxonomy = get_taxonomy( $name );
+				$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $name );
 				if ( $taxonomy && $taxonomy->show_in_rest ) {
 					return $taxonomy->cap->manage_terms;
 				}
@@ -148,20 +148,20 @@ class WP_REST_View_Config_Controller extends WP_REST_Controller {
 		$kind = $request->get_param( 'kind' );
 		$name = $request->get_param( 'name' );
 
-		$config = wp_get_entity_view_config( $kind, $name );
+		$config = WP_View_Config_Functions::wp_get_entity_view_config( $kind, $name );
 		$schema = $this->get_item_schema();
 
 		$response = array(
 			'kind'            => $kind,
 			'name'            => $name,
 			'version'         => WP_View_Config_Data::LATEST_VERSION,
-			'default_view'    => wp_prepare_json_value_for_client( $config['default_view'], $schema['properties']['default_view'] ),
-			'default_layouts' => wp_prepare_json_value_for_client( $config['default_layouts'], $schema['properties']['default_layouts'] ),
-			'view_list'       => wp_prepare_json_value_for_client( $config['view_list'], $schema['properties']['view_list'] ),
-			'form'            => wp_prepare_json_value_for_client( $config['form'], $schema['properties']['form'] ),
+			'default_view'    => WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $config['default_view'], $schema['properties']['default_view'] ),
+			'default_layouts' => WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $config['default_layouts'], $schema['properties']['default_layouts'] ),
+			'view_list'       => WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $config['view_list'], $schema['properties']['view_list'] ),
+			'form'            => WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $config['form'], $schema['properties']['form'] ),
 		);
 
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -178,7 +178,7 @@ class WP_REST_View_Config_Controller extends WP_REST_Controller {
 	 * @return mixed The normalized value, with empty object-typed arrays cast to objects.
 	 */
 	protected function cast_empty_objects( $value, $schema ) {
-		return is_array( $schema ) ? wp_prepare_json_value_for_client( $value, $schema ) : $value;
+		return is_array( $schema ) ? WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $value, $schema ) : $value;
 	}
 
 	/**

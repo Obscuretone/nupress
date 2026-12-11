@@ -8,7 +8,7 @@
 class WP_Block_Template_Utils_Functions {
 	/** @see get_block_theme_folders() */
 	public static function get_block_theme_folders( $theme_stylesheet = null ) {
-		$theme = wp_get_theme( (string) $theme_stylesheet );
+		$theme = WP_Theme_Functions::wp_get_theme( (string) $theme_stylesheet );
 		if ( ! $theme->exists() ) {
 			// Return the default folders if the theme doesn't exist.
 			return array(
@@ -152,7 +152,7 @@ class WP_Block_Template_Utils_Functions {
 		);
 
 		// Add a title and description to post format templates.
-		$post_formats = get_post_format_strings();
+		$post_formats = WP_Post_Formats_Functions::get_post_format_strings();
 		foreach ( $post_formats as $post_format_slug => $post_format_name ) {
 			$default_template_types[ 'taxonomy-post_format-post-format-' . $post_format_slug ] = array(
 				'title'       => sprintf(
@@ -212,11 +212,11 @@ class WP_Block_Template_Utils_Functions {
 		}
 
 		$themes = array(
-			get_stylesheet() => get_stylesheet_directory(),
-			get_template()   => get_template_directory(),
+			WP_Theme_Functions::get_stylesheet() => WP_Theme_Functions::get_stylesheet_directory(),
+			WP_Theme_Functions::get_template()   => WP_Theme_Functions::get_template_directory(),
 		);
 		foreach ( $themes as $theme_slug => $theme_dir ) {
-			$template_base_paths = get_block_theme_folders( $theme_slug );
+			$template_base_paths = WP_Block_Template_Utils_Functions::get_block_theme_folders( $theme_slug );
 			$template_dir        = $theme_dir . '/' . $template_base_paths[ $template_type ];
 			$file_path           = $template_dir . '/' . $slug . '.html';
 			$template_file       = realpath( $file_path );
@@ -227,7 +227,7 @@ class WP_Block_Template_Utils_Functions {
 				false !== $template_root &&
 				str_starts_with(
 					wp_normalize_path( $template_file ),
-					trailingslashit( wp_normalize_path( $template_root ) )
+					WP_Formatting_Functions::trailingslashit( wp_normalize_path( $template_root ) )
 				)
 			) {
 				$new_template_item = array(
@@ -238,11 +238,11 @@ class WP_Block_Template_Utils_Functions {
 				);
 
 				if ( 'wp_template_part' === $template_type ) {
-					return _add_block_template_part_area_info( $new_template_item );
+					return WP_Block_Template_Utils_Functions::_add_block_template_part_area_info( $new_template_item );
 				}
 
 				// If it's not a `wp_template_part`, it must be a `wp_template`.
-				return _add_block_template_info( $new_template_item );
+				return WP_Block_Template_Utils_Functions::_add_block_template_info( $new_template_item );
 			}
 		}
 
@@ -257,7 +257,7 @@ class WP_Block_Template_Utils_Functions {
 
 		$default_template_types = array();
 		if ( 'wp_template' === $template_type ) {
-			$default_template_types = get_default_block_template_types();
+			$default_template_types = WP_Block_Template_Utils_Functions::get_default_block_template_types();
 		}
 
 		// Prepare metadata from $query.
@@ -266,19 +266,19 @@ class WP_Block_Template_Utils_Functions {
 		$area             = $query['area'] ?? null;
 		$post_type        = $query['post_type'] ?? '';
 
-		$stylesheet = get_stylesheet();
-		$template   = get_template();
+		$stylesheet = WP_Theme_Functions::get_stylesheet();
+		$template   = WP_Theme_Functions::get_template();
 		$themes     = array(
-			$stylesheet => get_stylesheet_directory(),
+			$stylesheet => WP_Theme_Functions::get_stylesheet_directory(),
 		);
 		// Add the parent theme if it's not the same as the current theme.
 		if ( $stylesheet !== $template ) {
-			$themes[ $template ] = get_template_directory();
+			$themes[ $template ] = WP_Theme_Functions::get_template_directory();
 		}
 		$template_files = array();
 		foreach ( $themes as $theme_slug => $theme_dir ) {
-			$template_base_paths  = get_block_theme_folders( $theme_slug );
-			$theme_template_files = _get_block_templates_paths( $theme_dir . '/' . $template_base_paths[ $template_type ] );
+			$template_base_paths  = WP_Block_Template_Utils_Functions::get_block_theme_folders( $theme_slug );
+			$theme_template_files = WP_Block_Template_Utils_Functions::_get_block_templates_paths( $theme_dir . '/' . $template_base_paths[ $template_type ] );
 			foreach ( $theme_template_files as $template_file ) {
 				$template_base_path = $template_base_paths[ $template_type ];
 				$template_slug      = substr(
@@ -315,14 +315,14 @@ class WP_Block_Template_Utils_Functions {
 				);
 
 				if ( 'wp_template_part' === $template_type ) {
-					$candidate = _add_block_template_part_area_info( $new_template_item );
+					$candidate = WP_Block_Template_Utils_Functions::_add_block_template_part_area_info( $new_template_item );
 					if ( ! isset( $area ) || $area === $candidate['area'] ) {
 						$template_files[ $template_slug ] = $candidate;
 					}
 				}
 
 				if ( 'wp_template' === $template_type ) {
-					$candidate = _add_block_template_info( $new_template_item );
+					$candidate = WP_Block_Template_Utils_Functions::_add_block_template_info( $new_template_item );
 					$is_custom = ! isset( $default_template_types[ $candidate['slug'] ] );
 
 					if (
@@ -345,11 +345,11 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _add_block_template_info() */
 	public static function _add_block_template_info( $template_item ) {
-		if ( ! wp_theme_has_theme_json() ) {
+		if ( ! WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			return $template_item;
 		}
 
-		$theme_data = wp_get_theme_data_custom_templates();
+		$theme_data = WP_Global_Styles_And_Settings_Functions::wp_get_theme_data_custom_templates();
 		if ( isset( $theme_data[ $template_item['slug'] ] ) ) {
 			$template_item['title']     = $theme_data[ $template_item['slug'] ]['title'];
 			$template_item['postTypes'] = $theme_data[ $template_item['slug'] ]['postTypes'];
@@ -360,13 +360,13 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _add_block_template_part_area_info() */
 	public static function _add_block_template_part_area_info( $template_info ) {
-		if ( wp_theme_has_theme_json() ) {
-			$theme_data = wp_get_theme_data_template_parts();
+		if ( WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
+			$theme_data = WP_Global_Styles_And_Settings_Functions::wp_get_theme_data_template_parts();
 		}
 
 		if ( isset( $theme_data[ $template_info['slug'] ]['area'] ) ) {
 			$template_info['title'] = $theme_data[ $template_info['slug'] ]['title'];
-			$template_info['area']  = _filter_block_template_part_area( $theme_data[ $template_info['slug'] ]['area'] );
+			$template_info['area']  = WP_Block_Template_Utils_Functions::_filter_block_template_part_area( $theme_data[ $template_info['slug'] ]['area'] );
 		} else {
 			$template_info['area'] = WP_TEMPLATE_PART_AREA_UNCATEGORIZED;
 		}
@@ -376,8 +376,8 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _build_block_template_result_from_file() */
 	public static function _build_block_template_result_from_file( $template_file, $template_type ) {
-		$default_template_types = get_default_block_template_types();
-		$theme                  = get_stylesheet();
+		$default_template_types = WP_Block_Template_Utils_Functions::get_default_block_template_types();
+		$theme                  = WP_Theme_Functions::get_stylesheet();
 
 		$template                 = new WP_Block_Template();
 		$template->id             = $theme . '//' . $template_file['slug'];
@@ -421,19 +421,19 @@ class WP_Block_Template_Utils_Functions {
 			 * In order for hooked blocks to be inserted at positions first_child and last_child in a template part,
 			 * we need to wrap its content a mock template part block and traverse it.
 			 */
-			$content           = get_comment_delimited_block_content(
+			$content           = WP_Blocks_Functions::get_comment_delimited_block_content(
 				'core/template-part',
 				array(),
 				$template->content
 			);
-			$content           = apply_block_hooks_to_content(
+			$content           = WP_Blocks_Functions::apply_block_hooks_to_content(
 				$content,
 				$template,
 				'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata'
 			);
-			$template->content = remove_serialized_parent_block( $content );
+			$template->content = WP_Blocks_Functions::remove_serialized_parent_block( $content );
 		} else {
-			$template->content = apply_block_hooks_to_content(
+			$template->content = WP_Blocks_Functions::apply_block_hooks_to_content(
 				$template->content,
 				$template,
 				'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata'
@@ -445,7 +445,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _wp_build_title_and_description_for_single_post_type_block_template() */
 	public static function _wp_build_title_and_description_for_single_post_type_block_template( $post_type, $slug, WP_Block_Template $template ) {
-		$post_type_object = get_post_type_object( $post_type );
+		$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 
 		$default_args = array(
 			'post_type'              => $post_type,
@@ -460,7 +460,7 @@ class WP_Block_Template_Utils_Functions {
 		$args = array(
 			'name' => $slug,
 		);
-		$args = wp_parse_args( $args, $default_args );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $default_args );
 
 		$posts_query = new WP_Query( $args );
 
@@ -494,7 +494,7 @@ class WP_Block_Template_Utils_Functions {
 			'title'          => $post_title,
 			'posts_per_page' => 2,
 		);
-		$args = wp_parse_args( $args, $default_args );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $default_args );
 
 		$posts_with_same_title_query = new WP_Query( $args );
 
@@ -512,7 +512,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _wp_build_title_and_description_for_taxonomy_block_template() */
 	public static function _wp_build_title_and_description_for_taxonomy_block_template( $taxonomy, $slug, WP_Block_Template $template ) {
-		$taxonomy_object = get_taxonomy( $taxonomy );
+		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 		$default_args = array(
 			'taxonomy'               => $taxonomy,
@@ -526,7 +526,7 @@ class WP_Block_Template_Utils_Functions {
 			'number' => 1,
 			'slug'   => $slug,
 		);
-		$args = wp_parse_args( $args, $default_args );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $default_args );
 
 		$terms_query = $term_query->query( $args );
 
@@ -561,7 +561,7 @@ class WP_Block_Template_Utils_Functions {
 			'number' => 2,
 			'name'   => $term_title,
 		);
-		$args = wp_parse_args( $args, $default_args );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $default_args );
 
 		$terms_with_same_title_query = $term_query->query( $args );
 
@@ -584,10 +584,10 @@ class WP_Block_Template_Utils_Functions {
 		}
 		$theme = $terms['wp_theme'];
 
-		$default_template_types = get_default_block_template_types();
+		$default_template_types = WP_Block_Template_Utils_Functions::get_default_block_template_types();
 
-		$template_file  = _get_block_template_file( $post->post_type, $post->post_name );
-		$has_theme_file = get_stylesheet() === $theme && null !== $template_file;
+		$template_file  = WP_Block_Template_Utils_Functions::_get_block_template_file( $post->post_type, $post->post_name );
+		$has_theme_file = WP_Theme_Functions::get_stylesheet() === $theme && null !== $template_file;
 
 		$template                 = new WP_Block_Template();
 		$template->wp_id          = $post->ID;
@@ -624,17 +624,17 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _build_block_template_result_from_post() */
 	public static function _build_block_template_result_from_post( $post ) {
-		$post_id = wp_is_post_revision( $post );
+		$post_id = WP_Revision_Functions::wp_is_post_revision( $post );
 		if ( ! $post_id ) {
 			$post_id = $post;
 		}
-		$parent_post     = get_post( $post_id );
+		$parent_post     = WP_Post_Functions::get_post( $post_id );
 		$post->post_name = $parent_post->post_name;
 		$post->post_type = $parent_post->post_type;
 
-		$terms = get_the_terms( $parent_post, 'wp_theme' );
+		$terms = WP_Category_Template_Functions::get_the_terms( $parent_post, 'wp_theme' );
 
-		if ( is_wp_error( $terms ) ) {
+		if ( WP_Load_Functions::is_wp_error( $terms ) ) {
 			return $terms;
 		}
 
@@ -647,20 +647,20 @@ class WP_Block_Template_Utils_Functions {
 		);
 
 		if ( 'wp_template_part' === $parent_post->post_type ) {
-			$type_terms = get_the_terms( $parent_post, 'wp_template_part_area' );
-			if ( ! is_wp_error( $type_terms ) && false !== $type_terms ) {
+			$type_terms = WP_Category_Template_Functions::get_the_terms( $parent_post, 'wp_template_part_area' );
+			if ( ! WP_Load_Functions::is_wp_error( $type_terms ) && false !== $type_terms ) {
 				$terms['wp_template_part_area'] = $type_terms[0]->name;
 			}
 		}
 
 		$meta = array(
-			'origin'           => get_post_meta( $parent_post->ID, 'origin', true ),
-			'is_wp_suggestion' => get_post_meta( $parent_post->ID, 'is_wp_suggestion', true ),
+			'origin'           => WP_Post_Functions::get_post_meta( $parent_post->ID, 'origin', true ),
+			'is_wp_suggestion' => WP_Post_Functions::get_post_meta( $parent_post->ID, 'is_wp_suggestion', true ),
 		);
 
-		$template = _build_block_template_object_from_post_object( $post, $terms, $meta );
+		$template = WP_Block_Template_Utils_Functions::_build_block_template_object_from_post_object( $post, $terms, $meta );
 
-		if ( is_wp_error( $template ) ) {
+		if ( WP_Load_Functions::is_wp_error( $template ) ) {
 			return $template;
 		}
 
@@ -676,7 +676,7 @@ class WP_Block_Template_Utils_Functions {
 				switch ( $type ) {
 					case 'author':
 						$nice_name = $slug_remaining;
-						$users     = get_users(
+						$users     = WP_User_Functions::get_users(
 							array(
 								'capability'     => 'edit_posts',
 								'search'         => $nice_name,
@@ -706,7 +706,7 @@ class WP_Block_Template_Utils_Functions {
 								$author_name
 							);
 
-							$users_with_same_name = get_users(
+							$users_with_same_name = WP_User_Functions::get_users(
 								array(
 									'capability'     => 'edit_posts',
 									'search'         => $author_name,
@@ -726,10 +726,10 @@ class WP_Block_Template_Utils_Functions {
 						}
 						break;
 					case 'page':
-						_wp_build_title_and_description_for_single_post_type_block_template( 'page', $slug_remaining, $template );
+						WP_Block_Template_Utils_Functions::_wp_build_title_and_description_for_single_post_type_block_template( 'page', $slug_remaining, $template );
 						break;
 					case 'single':
-						$post_types = get_post_types();
+						$post_types = WP_Post_Functions::get_post_types();
 
 						foreach ( $post_types as $post_type ) {
 							$post_type_length = strlen( $post_type ) + 1;
@@ -737,7 +737,7 @@ class WP_Block_Template_Utils_Functions {
 							// If $slug_remaining starts with $post_type followed by a hyphen.
 							if ( 0 === strncmp( $slug_remaining, $post_type . '-', $post_type_length ) ) {
 								$slug  = substr( $slug_remaining, $post_type_length, strlen( $slug_remaining ) );
-								$found = _wp_build_title_and_description_for_single_post_type_block_template( $post_type, $slug, $template );
+								$found = WP_Block_Template_Utils_Functions::_wp_build_title_and_description_for_single_post_type_block_template( $post_type, $slug, $template );
 
 								if ( $found ) {
 									break;
@@ -746,13 +746,13 @@ class WP_Block_Template_Utils_Functions {
 						}
 						break;
 					case 'tag':
-						_wp_build_title_and_description_for_taxonomy_block_template( 'post_tag', $slug_remaining, $template );
+						WP_Block_Template_Utils_Functions::_wp_build_title_and_description_for_taxonomy_block_template( 'post_tag', $slug_remaining, $template );
 						break;
 					case 'category':
-						_wp_build_title_and_description_for_taxonomy_block_template( 'category', $slug_remaining, $template );
+						WP_Block_Template_Utils_Functions::_wp_build_title_and_description_for_taxonomy_block_template( 'category', $slug_remaining, $template );
 						break;
 					case 'taxonomy':
-						$taxonomies = get_taxonomies();
+						$taxonomies = WP_Taxonomy_Functions::get_taxonomies();
 
 						foreach ( $taxonomies as $taxonomy ) {
 							$taxonomy_length = strlen( $taxonomy ) + 1;
@@ -760,7 +760,7 @@ class WP_Block_Template_Utils_Functions {
 							// If $slug_remaining starts with $taxonomy followed by a hyphen.
 							if ( 0 === strncmp( $slug_remaining, $taxonomy . '-', $taxonomy_length ) ) {
 								$slug  = substr( $slug_remaining, $taxonomy_length, strlen( $slug_remaining ) );
-								$found = _wp_build_title_and_description_for_taxonomy_block_template( $taxonomy, $slug, $template );
+								$found = WP_Block_Template_Utils_Functions::_wp_build_title_and_description_for_taxonomy_block_template( $taxonomy, $slug, $template );
 
 								if ( $found ) {
 									break;
@@ -786,26 +786,26 @@ class WP_Block_Template_Utils_Functions {
 		}
 
 		if ( 'wp_template_part' === $template->type ) {
-			$existing_ignored_hooked_blocks = get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
+			$existing_ignored_hooked_blocks = WP_Post_Functions::get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
 			$attributes                     = ! empty( $existing_ignored_hooked_blocks ) ? array( 'metadata' => array( 'ignoredHookedBlocks' => json_decode( $existing_ignored_hooked_blocks, true ) ) ) : array();
 
 			/*
 			 * In order for hooked blocks to be inserted at positions first_child and last_child in a template part,
 			 * we need to wrap its content a mock template part block and traverse it.
 			 */
-			$content           = get_comment_delimited_block_content(
+			$content           = WP_Blocks_Functions::get_comment_delimited_block_content(
 				'core/template-part',
 				$attributes,
 				$template->content
 			);
-			$content           = apply_block_hooks_to_content(
+			$content           = WP_Blocks_Functions::apply_block_hooks_to_content(
 				$content,
 				$template,
 				'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata'
 			);
-			$template->content = remove_serialized_parent_block( $content );
+			$template->content = WP_Blocks_Functions::remove_serialized_parent_block( $content );
 		} else {
-			$template->content = apply_block_hooks_to_content(
+			$template->content = WP_Blocks_Functions::apply_block_hooks_to_content(
 				$template->content,
 				$template,
 				'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata'
@@ -857,14 +857,14 @@ class WP_Block_Template_Utils_Functions {
 		$posts                = $template_query->posts;
 
 		if ( count( $posts ) > 0 ) {
-			$template = _build_block_template_result_from_post( $posts[0] );
+			$template = WP_Block_Template_Utils_Functions::_build_block_template_result_from_post( $posts[0] );
 
-			if ( ! is_wp_error( $template ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $template ) ) {
 				return $template;
 			}
 		}
 
-		$block_template = get_block_file_template( $id, $template_type );
+		$block_template = WP_Block_Template_Utils_Functions::get_block_file_template( $id, $template_type );
 
 		/**
 		 * Filters the queried block template object after it's been fetched.
@@ -904,10 +904,10 @@ class WP_Block_Template_Utils_Functions {
 		}
 		list( $theme, $slug ) = $parts;
 
-		if ( get_stylesheet() === $theme ) {
-			$template_file = _get_block_template_file( $template_type, $slug );
+		if ( WP_Theme_Functions::get_stylesheet() === $theme ) {
+			$template_file = WP_Block_Template_Utils_Functions::_get_block_template_file( $template_type, $slug );
 			if ( null !== $template_file ) {
-				$block_template = _build_block_template_result_from_file( $template_file, $template_type );
+				$block_template = WP_Block_Template_Utils_Functions::_build_block_template_result_from_file( $template_file, $template_type );
 
 				/** This filter is documented in wp-includes/block-template-utils.php */
 				return apply_filters( 'get_block_file_template', $block_template, $id, $template_type );
@@ -917,7 +917,7 @@ class WP_Block_Template_Utils_Functions {
 		$block_template = WP_Block_Templates_Registry::get_instance()->get_by_slug( $slug );
 
 		if ( $block_template ) {
-			$block_template->content = apply_block_hooks_to_content(
+			$block_template->content = WP_Blocks_Functions::apply_block_hooks_to_content(
 				$block_template->content,
 				$block_template,
 				'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata'
@@ -938,34 +938,34 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see block_template_part() */
 	public static function block_template_part( $part ) {
-		$template_part = get_block_template( get_stylesheet() . '//' . $part, 'wp_template_part' );
+		$template_part = WP_Block_Template_Utils_Functions::get_block_template( WP_Theme_Functions::get_stylesheet() . '//' . $part, 'wp_template_part' );
 		if ( ! $template_part || empty( $template_part->content ) ) {
 			return;
 		}
-		echo do_blocks( $template_part->content );
+		echo WP_Blocks_Functions::do_blocks( $template_part->content );
 	}
 
 	/** @see block_header_area() */
 	public static function block_header_area() {
-		block_template_part( 'header' );
+		WP_Block_Template_Utils_Functions::block_template_part( 'header' );
 	}
 
 	/** @see block_footer_area() */
 	public static function block_footer_area() {
-		block_template_part( 'footer' );
+		WP_Block_Template_Utils_Functions::block_template_part( 'footer' );
 	}
 
 	/** @see wp_generate_block_templates_export_file() */
 	public static function wp_generate_block_templates_export_file() {
-		$wp_version = wp_get_wp_version();
+		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		if ( ! class_exists( 'ZipArchive' ) ) {
 			return new WP_Error( 'missing_zip_package', __( 'Zip Export not supported.' ) );
 		}
 
 		$obscura    = wp_generate_password( 12, false, false );
-		$theme_name = basename( get_stylesheet() );
-		$filename   = get_temp_dir() . $theme_name . $obscura . '.zip';
+		$theme_name = basename( WP_Theme_Functions::get_stylesheet() );
+		$filename   = WP_Functions_Functions::get_temp_dir() . $theme_name . $obscura . '.zip';
 
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $filename, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
@@ -976,7 +976,7 @@ class WP_Block_Template_Utils_Functions {
 		$zip->addEmptyDir( 'parts' );
 
 		// Get path of the theme.
-		$theme_path = wp_normalize_path( get_stylesheet_directory() );
+		$theme_path = wp_normalize_path( WP_Theme_Functions::get_stylesheet_directory() );
 
 		// Create recursive directory iterator.
 		$theme_files = new RecursiveIteratorIterator(
@@ -992,17 +992,17 @@ class WP_Block_Template_Utils_Functions {
 				$file_path     = wp_normalize_path( $file );
 				$relative_path = substr( $file_path, strlen( $theme_path ) + 1 );
 
-				if ( ! wp_is_theme_directory_ignored( $relative_path ) ) {
+				if ( ! WP_Block_Template_Utils_Functions::wp_is_theme_directory_ignored( $relative_path ) ) {
 					$zip->addFile( $file_path, $relative_path );
 				}
 			}
 		}
 
 		// Load templates into the zip file.
-		$templates = get_block_templates();
+		$templates = WP_Block_Template_Utils_Functions::get_block_templates();
 		foreach ( $templates as $template ) {
-			$template->content = traverse_and_serialize_blocks(
-				parse_blocks( $template->content ),
+			$template->content = WP_Blocks_Functions::traverse_and_serialize_blocks(
+				WP_Blocks_Functions::parse_blocks( $template->content ),
 				'_remove_theme_attribute_from_template_part_block'
 			);
 
@@ -1013,7 +1013,7 @@ class WP_Block_Template_Utils_Functions {
 		}
 
 		// Load template parts into the zip file.
-		$template_parts = get_block_templates( array(), 'wp_template_part' );
+		$template_parts = WP_Block_Template_Utils_Functions::get_block_templates( array(), 'wp_template_part' );
 		foreach ( $template_parts as $template_part ) {
 			$zip->addFromString(
 				'parts/' . $template_part->slug . '.html',
@@ -1035,7 +1035,7 @@ class WP_Block_Template_Utils_Functions {
 		}
 
 		// Convert to a string.
-		$theme_json_encoded = wp_json_encode( $theme_json_raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$theme_json_encoded = WP_Functions_Functions::wp_json_encode( $theme_json_raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
 		// Replace 4 spaces with a tab.
 		$theme_json_tabbed = preg_replace( '~(?:^|\G)\h{4}~m', "\t", $theme_json_encoded );
@@ -1086,7 +1086,7 @@ class WP_Block_Template_Utils_Functions {
 			$type           = $matches[1];
 			$slug_remaining = $matches[2];
 
-			$items = 'single' === $type ? get_post_types() : get_taxonomies();
+			$items = 'single' === $type ? WP_Post_Functions::get_post_types() : WP_Taxonomy_Functions::get_taxonomies();
 			foreach ( $items as $item ) {
 				if ( ! str_starts_with( $slug_remaining, $item ) ) {
 						continue;
@@ -1174,7 +1174,7 @@ class WP_Block_Template_Utils_Functions {
 			'core/template-part' === $block['blockName'] &&
 			! isset( $block['attrs']['theme'] )
 		) {
-			$block['attrs']['theme'] = get_stylesheet();
+			$block['attrs']['theme'] = WP_Theme_Functions::get_stylesheet();
 		}
 	}
 
@@ -1225,7 +1225,7 @@ class WP_Block_Template_Utils_Functions {
 				array(
 					'taxonomy' => 'wp_theme',
 					'field'    => 'name',
-					'terms'    => get_stylesheet(),
+					'terms'    => WP_Theme_Functions::get_stylesheet(),
 				),
 			),
 		);
@@ -1254,9 +1254,9 @@ class WP_Block_Template_Utils_Functions {
 		$template_query = new WP_Query( $wp_query_args );
 		$query_result   = array();
 		foreach ( $template_query->posts as $post ) {
-			$template = _build_block_template_result_from_post( $post );
+			$template = WP_Block_Template_Utils_Functions::_build_block_template_result_from_post( $post );
 
-			if ( is_wp_error( $template ) ) {
+			if ( WP_Load_Functions::is_wp_error( $template ) ) {
 				continue;
 			}
 
@@ -1280,7 +1280,7 @@ class WP_Block_Template_Utils_Functions {
 			 * If the query has found some user templates, those have priority
 			 * over the theme-provided ones, so we skip querying and building them.
 			 */
-			$query['slug__not_in'] = wp_list_pluck( $query_result, 'slug' );
+			$query['slug__not_in'] = WP_Functions_Functions::wp_list_pluck( $query_result, 'slug' );
 			/*
 			 * We need to unset the post_type query param because some templates
 			 * would be excluded otherwise, like `page.html` when looking for
@@ -1290,7 +1290,7 @@ class WP_Block_Template_Utils_Functions {
 			 */
 			$template_files_query = $query;
 			unset( $template_files_query['post_type'] );
-			$template_files = _get_block_templates_files( $template_type, $template_files_query );
+			$template_files = WP_Block_Template_Utils_Functions::_get_block_templates_files( $template_type, $template_files_query );
 			foreach ( $template_files as $template_file ) {
 				// If the query doesn't specify a post type, or it does and the template matches the post type, add it.
 				if (
@@ -1300,12 +1300,12 @@ class WP_Block_Template_Utils_Functions {
 						in_array( $query['post_type'], $template_file['postTypes'], true )
 					)
 				) {
-					$query_result[] = _build_block_template_result_from_file( $template_file, $template_type );
+					$query_result[] = WP_Block_Template_Utils_Functions::_build_block_template_result_from_file( $template_file, $template_type );
 				} elseif ( ! isset( $template_file['postTypes'] ) ) {
 					// The custom templates with no associated post types are available for all post types as long
 					// as they are not default templates.
-					$candidate              = _build_block_template_result_from_file( $template_file, $template_type );
-					$default_template_types = get_default_block_template_types();
+					$candidate              = WP_Block_Template_Utils_Functions::_build_block_template_result_from_file( $template_file, $template_type );
+					$default_template_types = WP_Block_Template_Utils_Functions::get_default_block_template_types();
 					if ( ! isset( $default_template_types[ $candidate->slug ] ) ) {
 						$query_result[] = $candidate;
 					}
@@ -1329,7 +1329,7 @@ class WP_Block_Template_Utils_Functions {
 
 				$matching_registered_templates = array_map(
 					function ( $template ) {
-						$template->content = apply_block_hooks_to_content(
+						$template->content = WP_Blocks_Functions::apply_block_hooks_to_content(
 							$template->content,
 							$template,
 							'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata'
@@ -1372,15 +1372,15 @@ class WP_Block_Template_Utils_Functions {
 	/** @see inject_ignored_hooked_blocks_metadata_attributes() */
 	public static function inject_ignored_hooked_blocks_metadata_attributes( $changes, $deprecated = null ) {
 		if ( null !== $deprecated ) {
-			_deprecated_argument( 'inject_ignored_hooked_blocks_metadata_attributes', '6.5.3' );
+			WP_Functions_Functions::_deprecated_argument( 'inject_ignored_hooked_blocks_metadata_attributes', '6.5.3' );
 		}
 
 		if ( ! isset( $changes->post_content ) ) {
 			return $changes;
 		}
 
-		$hooked_blocks = get_hooked_blocks();
-		if ( empty( $hooked_blocks ) && ! has_filter( 'hooked_block_types' ) ) {
+		$hooked_blocks = WP_Blocks_Functions::get_hooked_blocks();
+		if ( empty( $hooked_blocks ) && ! WP_Plugin_Functions::has_filter( 'hooked_block_types' ) ) {
 			return $changes;
 		}
 
@@ -1392,12 +1392,12 @@ class WP_Block_Template_Utils_Functions {
 			$post = $changes;
 		} else {
 			// Find the existing post object.
-			$post = get_post( $changes->ID );
+			$post = WP_Post_Functions::get_post( $changes->ID );
 
 			// If the post is a revision, use the parent post's post_name and post_type.
-			$post_id = wp_is_post_revision( $post );
+			$post_id = WP_Revision_Functions::wp_is_post_revision( $post );
 			if ( $post_id ) {
-				$parent_post     = get_post( $post_id );
+				$parent_post     = WP_Post_Functions::get_post( $post_id );
 				$post->post_name = $parent_post->post_name;
 				$post->post_type = $parent_post->post_type;
 			}
@@ -1405,12 +1405,12 @@ class WP_Block_Template_Utils_Functions {
 			// Apply the changes to the existing post object.
 			$post = (object) array_merge( (array) $post, (array) $changes );
 
-			$type_terms        = get_the_terms( $changes->ID, 'wp_theme' );
-			$terms['wp_theme'] = ! is_wp_error( $type_terms ) && ! empty( $type_terms ) ? $type_terms[0]->name : null;
+			$type_terms        = WP_Category_Template_Functions::get_the_terms( $changes->ID, 'wp_theme' );
+			$terms['wp_theme'] = ! WP_Load_Functions::is_wp_error( $type_terms ) && ! empty( $type_terms ) ? $type_terms[0]->name : null;
 		}
 
 		// Required for the WP_Block_Template. Update the post object with the current time.
-		$post->post_modified = current_time( 'mysql' );
+		$post->post_modified = WP_Functions_Functions::current_time( 'mysql' );
 
 		/*
 		 * If the post_author is empty, set it to the current user. If it arrived as
@@ -1418,25 +1418,25 @@ class WP_Block_Template_Utils_Functions {
 		 * resulting object is passed to new WP_Post().
 		 */
 		if ( empty( $post->post_author ) ) {
-			$post->post_author = (string) get_current_user_id();
+			$post->post_author = (string) WP_User_Functions::get_current_user_id();
 		} elseif ( is_int( $post->post_author ) ) {
 			$post->post_author = (string) $post->post_author;
 		}
 
 		if ( 'wp_template_part' === $post->post_type && ! isset( $terms['wp_template_part_area'] ) ) {
-			$area_terms                     = get_the_terms( $changes->ID, 'wp_template_part_area' );
-			$terms['wp_template_part_area'] = ! is_wp_error( $area_terms ) && ! empty( $area_terms ) ? $area_terms[0]->name : null;
+			$area_terms                     = WP_Category_Template_Functions::get_the_terms( $changes->ID, 'wp_template_part_area' );
+			$terms['wp_template_part_area'] = ! WP_Load_Functions::is_wp_error( $area_terms ) && ! empty( $area_terms ) ? $area_terms[0]->name : null;
 		}
 
-		$template = _build_block_template_object_from_post_object( new WP_Post( $post ), $terms, $meta );
+		$template = WP_Block_Template_Utils_Functions::_build_block_template_object_from_post_object( new WP_Post( $post ), $terms, $meta );
 
-		if ( is_wp_error( $template ) ) {
+		if ( WP_Load_Functions::is_wp_error( $template ) ) {
 			return $template;
 		}
 
 		if ( 'wp_template_part' === $post->post_type ) {
 			$attributes                     = array();
-			$existing_ignored_hooked_blocks = isset( $post->ID ) ? get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true ) : '';
+			$existing_ignored_hooked_blocks = isset( $post->ID ) ? WP_Post_Functions::get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true ) : '';
 
 			if ( ! empty( $existing_ignored_hooked_blocks ) ) {
 				$attributes['metadata'] = array(
@@ -1444,22 +1444,22 @@ class WP_Block_Template_Utils_Functions {
 				);
 			}
 
-			$content               = get_comment_delimited_block_content(
+			$content               = WP_Blocks_Functions::get_comment_delimited_block_content(
 				'core/template-part',
 				$attributes,
 				$changes->post_content
 			);
-			$content               = apply_block_hooks_to_content( $content, $template, 'set_ignored_hooked_blocks_metadata' );
-			$changes->post_content = remove_serialized_parent_block( $content );
+			$content               = WP_Blocks_Functions::apply_block_hooks_to_content( $content, $template, 'set_ignored_hooked_blocks_metadata' );
+			$changes->post_content = WP_Blocks_Functions::remove_serialized_parent_block( $content );
 
-			$wrapper_block_markup  = extract_serialized_parent_block( $content );
-			$wrapper_block         = parse_blocks( $wrapper_block_markup )[0];
+			$wrapper_block_markup  = WP_Blocks_Functions::extract_serialized_parent_block( $content );
+			$wrapper_block         = WP_Blocks_Functions::parse_blocks( $wrapper_block_markup )[0];
 			$ignored_hooked_blocks = $wrapper_block['attrs']['metadata']['ignoredHookedBlocks'] ?? array();
 			if ( ! empty( $ignored_hooked_blocks ) ) {
-				$changes->meta_input['_wp_ignored_hooked_blocks'] = wp_json_encode( $ignored_hooked_blocks );
+				$changes->meta_input['_wp_ignored_hooked_blocks'] = WP_Functions_Functions::wp_json_encode( $ignored_hooked_blocks );
 			}
 		} else {
-			$changes->post_content = apply_block_hooks_to_content( $changes->post_content, $template, 'set_ignored_hooked_blocks_metadata' );
+			$changes->post_content = WP_Blocks_Functions::apply_block_hooks_to_content( $changes->post_content, $template, 'set_ignored_hooked_blocks_metadata' );
 		}
 
 		return $changes;
@@ -1471,7 +1471,7 @@ class WP_Block_Template_Utils_Functions {
 			static function ( $item ) {
 				return $item['area'];
 			},
-			get_allowed_block_template_part_areas()
+			WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas()
 		);
 		if ( in_array( $type, $allowed_areas, true ) ) {
 			return $type;
@@ -1483,7 +1483,7 @@ class WP_Block_Template_Utils_Functions {
 			$type,
 			WP_TEMPLATE_PART_AREA_UNCATEGORIZED
 		);
-		wp_trigger_error( '_filter_block_template_part_area', $warning_message );
+		WP_Functions_Functions::wp_trigger_error( '_filter_block_template_part_area', $warning_message );
 		return WP_TEMPLATE_PART_AREA_UNCATEGORIZED;
 	}
 }

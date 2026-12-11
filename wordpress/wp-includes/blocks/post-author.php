@@ -27,4 +27,4 @@ function render_block_core_post_author( $attributes, $content, $block ) {
 function register_block_core_post_author() {
 	return WP_Blocks_Post_Author_Functions::register_block_core_post_author();
 }
-add_action( 'init', 'register_block_core_post_author' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_author' );

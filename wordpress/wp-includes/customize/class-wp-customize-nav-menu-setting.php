@@ -156,7 +156,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 	 * @return array Instance data.
 	 */
 	public function value() {
-		if ( $this->is_previewed && get_current_blog_id() === $this->_previewed_blog_id ) {
+		if ( $this->is_previewed && WP_Load_Functions::get_current_blog_id() === $this->_previewed_blog_id ) {
 			$undefined  = new stdClass(); // Symbol.
 			$post_value = $this->post_value( $undefined );
 
@@ -170,12 +170,12 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 
 			// Note that a term_id of less than one indicates a nav_menu not yet inserted.
 			if ( $this->term_id > 0 ) {
-				$term = wp_get_nav_menu_object( $this->term_id );
+				$term = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $this->term_id );
 
 				if ( $term ) {
-					$value = wp_array_slice_assoc( (array) $term, array_keys( $this->default ) );
+					$value = WP_Functions_Functions::wp_array_slice_assoc( (array) $term, array_keys( $this->default ) );
 
-					$nav_menu_options  = (array) get_option( 'nav_menu_options', array() );
+					$nav_menu_options  = (array) WP_Option_Functions::get_option( 'nav_menu_options', array() );
 					$value['auto_add'] = false;
 
 					if ( isset( $nav_menu_options['auto_add'] ) && is_array( $nav_menu_options['auto_add'] ) ) {
@@ -216,12 +216,12 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 
 		$this->is_previewed       = true;
 		$this->_original_value    = $this->value();
-		$this->_previewed_blog_id = get_current_blog_id();
+		$this->_previewed_blog_id = WP_Load_Functions::get_current_blog_id();
 
-		add_filter( 'wp_get_nav_menus', array( $this, 'filter_wp_get_nav_menus' ), 10, 2 );
-		add_filter( 'wp_get_nav_menu_object', array( $this, 'filter_wp_get_nav_menu_object' ), 10, 2 );
-		add_filter( 'default_option_nav_menu_options', array( $this, 'filter_nav_menu_options' ) );
-		add_filter( 'option_nav_menu_options', array( $this, 'filter_nav_menu_options' ) );
+		WP_Plugin_Functions::add_filter( 'wp_get_nav_menus', array( $this, 'filter_wp_get_nav_menus' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'wp_get_nav_menu_object', array( $this, 'filter_wp_get_nav_menu_object' ), 10, 2 );
+		WP_Plugin_Functions::add_filter( 'default_option_nav_menu_options', array( $this, 'filter_nav_menu_options' ) );
+		WP_Plugin_Functions::add_filter( 'option_nav_menu_options', array( $this, 'filter_nav_menu_options' ) );
 
 		return true;
 	}
@@ -238,7 +238,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 	 * @return WP_Term[] Array of menu objects.
 	 */
 	public function filter_wp_get_nav_menus( $menus, $args ) {
-		if ( get_current_blog_id() !== $this->_previewed_blog_id ) {
+		if ( WP_Load_Functions::get_current_blog_id() !== $this->_previewed_blog_id ) {
 			return $menus;
 		}
 
@@ -265,7 +265,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 				array(
 					'term_id'          => $this->term_id,
 					'term_taxonomy_id' => $this->term_id,
-					'slug'             => sanitize_title( $setting_value['name'] ),
+					'slug'             => WP_Formatting_Functions::sanitize_title( $setting_value['name'] ),
 					'count'            => 0,
 					'term_group'       => 0,
 					'taxonomy'         => self::TAXONOMY,
@@ -279,7 +279,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 
 		// Make sure the menu objects get re-sorted after an update/insert.
 		if ( ! $is_delete && ! empty( $args['orderby'] ) ) {
-			$menus = wp_list_sort(
+			$menus = WP_Functions_Functions::wp_list_sort(
 				$menus,
 				array(
 					$args['orderby'] => 'ASC',
@@ -317,7 +317,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 	 * @return int
 	 */
 	protected function _sort_menus_by_orderby( $menu1, $menu2 ) {
-		_deprecated_function( __METHOD__, '4.7.0', 'wp_list_sort' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.7.0', 'wp_list_sort' );
 
 		$key = $this->_current_menus_sort_orderby;
 		return strcmp( $menu1->$key, $menu2->$key );
@@ -338,7 +338,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 	 */
 	public function filter_wp_get_nav_menu_object( $menu_obj, $menu_id ) {
 		$ok = (
-			get_current_blog_id() === $this->_previewed_blog_id
+			WP_Load_Functions::get_current_blog_id() === $this->_previewed_blog_id
 			&&
 			is_int( $menu_id )
 			&&
@@ -364,7 +364,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 			array(
 				'term_id'          => $this->term_id,
 				'term_taxonomy_id' => $this->term_id,
-				'slug'             => sanitize_title( $setting_value['name'] ),
+				'slug'             => WP_Formatting_Functions::sanitize_title( $setting_value['name'] ),
 				'count'            => 0,
 				'term_group'       => 0,
 				'taxonomy'         => self::TAXONOMY,
@@ -385,7 +385,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 	 * @return array (Maybe) modified nav menu options.
 	 */
 	public function filter_nav_menu_options( $nav_menu_options ) {
-		if ( get_current_blog_id() !== $this->_previewed_blog_id ) {
+		if ( WP_Load_Functions::get_current_blog_id() !== $this->_previewed_blog_id ) {
 			return $nav_menu_options;
 		}
 
@@ -429,10 +429,10 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 			'auto_add'    => false,
 		);
 		$value   = array_merge( $default, $value );
-		$value   = wp_array_slice_assoc( $value, array_keys( $default ) );
+		$value   = WP_Functions_Functions::wp_array_slice_assoc( $value, array_keys( $default ) );
 
-		$value['name']        = trim( esc_html( $value['name'] ) ); // This sanitization code is used in wp-admin/nav-menus.php.
-		$value['description'] = sanitize_text_field( $value['description'] );
+		$value['name']        = trim( WP_Formatting_Functions::esc_html( $value['name'] ) ); // This sanitization code is used in wp-admin/nav-menus.php.
+		$value['description'] = WP_Formatting_Functions::sanitize_text_field( $value['description'] );
 		$value['parent']      = max( 0, (int) $value['parent'] );
 		$value['auto_add']    = ! empty( $value['auto_add'] );
 
@@ -490,7 +490,7 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 		$is_placeholder   = ( $this->term_id < 0 );
 		$is_delete        = ( false === $value );
 
-		add_filter( 'customize_save_response', array( $this, 'amend_customize_save_response' ) );
+		WP_Plugin_Functions::add_filter( 'customize_save_response', array( $this, 'amend_customize_save_response' ) );
 
 		$auto_add = null;
 		if ( $is_delete ) {
@@ -498,9 +498,9 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 			if ( $is_placeholder ) {
 				$this->update_status = 'deleted';
 			} else {
-				$r = wp_delete_nav_menu( $this->term_id );
+				$r = WP_Nav_Menu_Functions::wp_delete_nav_menu( $this->term_id );
 
-				if ( is_wp_error( $r ) ) {
+				if ( WP_Load_Functions::is_wp_error( $r ) ) {
 					$this->update_status = 'error';
 					$this->update_error  = $r;
 				} else {
@@ -510,21 +510,21 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 			}
 		} else {
 			// Insert or update menu.
-			$menu_data              = wp_array_slice_assoc( $value, array( 'description', 'parent' ) );
+			$menu_data              = WP_Functions_Functions::wp_array_slice_assoc( $value, array( 'description', 'parent' ) );
 			$menu_data['menu-name'] = $value['name'];
 
 			$menu_id              = $is_placeholder ? 0 : $this->term_id;
-			$r                    = wp_update_nav_menu_object( $menu_id, wp_slash( $menu_data ) );
+			$r                    = WP_Nav_Menu_Functions::wp_update_nav_menu_object( $menu_id, WP_Formatting_Functions::wp_slash( $menu_data ) );
 			$original_name        = $menu_data['menu-name'];
 			$name_conflict_suffix = 1;
-			while ( is_wp_error( $r ) && 'menu_exists' === $r->get_error_code() ) {
+			while ( WP_Load_Functions::is_wp_error( $r ) && 'menu_exists' === $r->get_error_code() ) {
 				$name_conflict_suffix += 1;
 				/* translators: 1: Original menu name, 2: Duplicate count. */
 				$menu_data['menu-name'] = sprintf( __( '%1$s (%2$d)' ), $original_name, $name_conflict_suffix );
-				$r                      = wp_update_nav_menu_object( $menu_id, wp_slash( $menu_data ) );
+				$r                      = WP_Nav_Menu_Functions::wp_update_nav_menu_object( $menu_id, WP_Formatting_Functions::wp_slash( $menu_data ) );
 			}
 
-			if ( is_wp_error( $r ) ) {
+			if ( WP_Load_Functions::is_wp_error( $r ) ) {
 				$this->update_status = 'error';
 				$this->update_error  = $r;
 			} else {
@@ -542,11 +542,11 @@ class WP_Customize_Nav_Menu_Setting extends WP_Customize_Setting {
 
 		if ( null !== $auto_add ) {
 			$nav_menu_options = $this->filter_nav_menu_options_value(
-				(array) get_option( 'nav_menu_options', array() ),
+				(array) WP_Option_Functions::get_option( 'nav_menu_options', array() ),
 				$this->term_id,
 				$auto_add
 			);
-			update_option( 'nav_menu_options', $nav_menu_options );
+			WP_Option_Functions::update_option( 'nav_menu_options', $nav_menu_options );
 		}
 
 		if ( 'inserted' === $this->update_status ) {

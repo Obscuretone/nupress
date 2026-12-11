@@ -104,7 +104,7 @@ class WP_Error_Protection_Functions {
 
 	/** @see wp_register_fatal_error_handler() */
 	public static function wp_register_fatal_error_handler() {
-		if ( ! wp_is_fatal_error_handler_enabled() ) {
+		if ( ! WP_Error_Protection_Functions::wp_is_fatal_error_handler_enabled() ) {
 			return;
 		}
 

@@ -51,8 +51,8 @@ class WP_Application_Passwords {
 	 * @return bool
 	 */
 	public static function is_in_use() {
-		$network_id = get_main_network_id();
-		return (bool) get_network_option( $network_id, self::OPTION_KEY_IN_USE );
+		$network_id = WP_Functions_Functions::get_main_network_id();
+		return (bool) WP_Option_Functions::get_network_option( $network_id, self::OPTION_KEY_IN_USE );
 	}
 
 	/**
@@ -88,10 +88,10 @@ class WP_Application_Passwords {
 	 * }
 	 */
 	public static function create_new_application_password( $user_id, $args = array() ) {
-		$args = wp_unslash( $args );
+		$args = WP_Formatting_Functions::wp_unslash( $args );
 
 		if ( ! empty( $args['name'] ) ) {
-			$args['name'] = sanitize_text_field( $args['name'] );
+			$args['name'] = WP_Formatting_Functions::sanitize_text_field( $args['name'] );
 		}
 
 		if ( empty( $args['name'] ) ) {
@@ -102,7 +102,7 @@ class WP_Application_Passwords {
 		$hashed_password = self::hash_password( $new_password );
 
 		$new_item = array(
-			'uuid'      => wp_generate_uuid4(),
+			'uuid'      => WP_Functions_Functions::wp_generate_uuid4(),
 			'app_id'    => empty( $args['app_id'] ) ? '' : $args['app_id'],
 			'name'      => $args['name'],
 			'password'  => $hashed_password,
@@ -119,9 +119,9 @@ class WP_Application_Passwords {
 			return new WP_Error( 'db_error', __( 'Could not save application password.' ) );
 		}
 
-		$network_id = get_main_network_id();
-		if ( ! get_network_option( $network_id, self::OPTION_KEY_IN_USE ) ) {
-			update_network_option( $network_id, self::OPTION_KEY_IN_USE, true );
+		$network_id = WP_Functions_Functions::get_main_network_id();
+		if ( ! WP_Option_Functions::get_network_option( $network_id, self::OPTION_KEY_IN_USE ) ) {
+			WP_Option_Functions::update_network_option( $network_id, self::OPTION_KEY_IN_USE, true );
 		}
 
 		/**
@@ -177,7 +177,7 @@ class WP_Application_Passwords {
 	 * }
 	 */
 	public static function get_user_application_passwords( $user_id ) {
-		$passwords = get_user_meta( $user_id, static::USERMETA_KEY_APPLICATION_PASSWORDS, true );
+		$passwords = WP_User_Functions::get_user_meta( $user_id, static::USERMETA_KEY_APPLICATION_PASSWORDS, true );
 
 		if ( ! is_array( $passwords ) ) {
 			return array();
@@ -187,7 +187,7 @@ class WP_Application_Passwords {
 
 		foreach ( $passwords as $i => $password ) {
 			if ( ! isset( $password['uuid'] ) ) {
-				$passwords[ $i ]['uuid'] = wp_generate_uuid4();
+				$passwords[ $i ]['uuid'] = WP_Functions_Functions::wp_generate_uuid4();
 				$save                    = true;
 			}
 		}
@@ -273,7 +273,7 @@ class WP_Application_Passwords {
 	 * @return true|WP_Error True if successful, otherwise a WP_Error instance is returned on error.
 	 */
 	public static function update_application_password( $user_id, $uuid, $update = array() ) {
-		$update    = wp_unslash( $update );
+		$update    = WP_Formatting_Functions::wp_unslash( $update );
 		$passwords = static::get_user_application_passwords( $user_id );
 
 		foreach ( $passwords as &$item ) {
@@ -282,7 +282,7 @@ class WP_Application_Passwords {
 			}
 
 			if ( ! empty( $update['name'] ) ) {
-				$update['name'] = sanitize_text_field( $update['name'] );
+				$update['name'] = WP_Formatting_Functions::sanitize_text_field( $update['name'] );
 			}
 
 			$save = false;
@@ -461,7 +461,7 @@ class WP_Application_Passwords {
 	 */
 	protected static function set_user_application_passwords( $user_id, $passwords ) {
 		// The metadata API unslashes its input, so slash it to store the values as given.
-		return update_user_meta( $user_id, static::USERMETA_KEY_APPLICATION_PASSWORDS, wp_slash( $passwords ) );
+		return WP_User_Functions::update_user_meta( $user_id, static::USERMETA_KEY_APPLICATION_PASSWORDS, WP_Formatting_Functions::wp_slash( $passwords ) );
 	}
 
 	/**
@@ -493,7 +493,7 @@ class WP_Application_Passwords {
 		#[\SensitiveParameter]
 		string $password
 	): string {
-		return wp_fast_hash( $password );
+		return WP_Functions_Functions::wp_fast_hash( $password );
 	}
 
 	/**
@@ -518,6 +518,6 @@ class WP_Application_Passwords {
 			return wp_check_password( $password, $hash );
 		}
 
-		return wp_verify_fast_hash( $password, $hash );
+		return WP_Functions_Functions::wp_verify_fast_hash( $password, $hash );
 	}
 }

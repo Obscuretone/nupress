@@ -27,7 +27,7 @@ class WP_Blocks_Latest_Posts_Functions {
 		);
 
 		$block_core_latest_posts_excerpt_length = $attributes['excerptLength'];
-		add_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );
+		WP_Plugin_Functions::add_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );
 
 		$categories = $attributes['categories'] ?? null;
 		if ( ! empty( $categories ) && is_array( $categories ) ) {
@@ -40,7 +40,7 @@ class WP_Blocks_Latest_Posts_Functions {
 		$query = new WP_Query( $args );
 
 		if ( isset( $attributes['displayFeaturedImage'] ) && $attributes['displayFeaturedImage'] ) {
-			update_post_thumbnail_cache( $query );
+			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $query );
 		}
 
 		$list_items_markup = '';
@@ -52,8 +52,8 @@ class WP_Blocks_Latest_Posts_Functions {
 
 		while ( $query->have_posts() ) {
 			$query->the_post();
-			$post_link = esc_url( get_permalink() );
-			$title     = get_the_title();
+			$post_link = WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_permalink() );
+			$title     = WP_Post_Template_Functions::get_the_title();
 
 			if ( ! $title ) {
 				$title = __( '(no title)' );
@@ -61,7 +61,7 @@ class WP_Blocks_Latest_Posts_Functions {
 
 			$list_items_markup .= '<li>';
 
-			if ( $attributes['displayFeaturedImage'] && has_post_thumbnail() ) {
+			if ( $attributes['displayFeaturedImage'] && WP_Post_Thumbnail_Template_Functions::has_post_thumbnail() ) {
 				$image_style = '';
 				if ( isset( $attributes['featuredImageSizeWidth'] ) ) {
 					$image_style .= sprintf( 'max-width:%spx;', $attributes['featuredImageSizeWidth'] );
@@ -75,36 +75,36 @@ class WP_Blocks_Latest_Posts_Functions {
 					$image_classes .= ' align' . $attributes['featuredImageAlign'];
 				}
 
-				$featured_image = get_the_post_thumbnail(
+				$featured_image = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail(
 					null,
 					$attributes['featuredImageSizeSlug'],
 					array(
-						'style' => esc_attr( $image_style ),
+						'style' => WP_Formatting_Functions::esc_attr( $image_style ),
 					)
 				);
 				if ( $attributes['addLinkToFeaturedImage'] ) {
 					$featured_image = sprintf(
 						'<a href="%1$s" aria-label="%2$s">%3$s</a>',
-						esc_url( $post_link ),
-						esc_attr( $title ),
+						WP_Formatting_Functions::esc_url( $post_link ),
+						WP_Formatting_Functions::esc_attr( $title ),
 						$featured_image
 					);
 				}
 				$list_items_markup .= sprintf(
 					'<div class="%1$s">%2$s</div>',
-					esc_attr( $image_classes ),
+					WP_Formatting_Functions::esc_attr( $image_classes ),
 					$featured_image
 				);
 			}
 
 			$list_items_markup .= sprintf(
 				'<a class="wp-block-latest-posts__post-title" href="%1$s">%2$s</a>',
-				esc_url( $post_link ),
+				WP_Formatting_Functions::esc_url( $post_link ),
 				$title
 			);
 
 			if ( isset( $attributes['displayAuthor'] ) && $attributes['displayAuthor'] ) {
-				$author_display_name = get_the_author_meta( 'display_name' );
+				$author_display_name = WP_Author_Template_Functions::get_the_author_meta( 'display_name' );
 
 				/* translators: byline. %s: author. */
 				$byline = sprintf( __( 'by %s' ), $author_display_name );
@@ -120,15 +120,15 @@ class WP_Blocks_Latest_Posts_Functions {
 			if ( isset( $attributes['displayPostDate'] ) && $attributes['displayPostDate'] ) {
 				$list_items_markup .= sprintf(
 					'<time datetime="%1$s" class="wp-block-latest-posts__post-date">%2$s</time>',
-					esc_attr( get_the_date( 'c' ) ),
-					get_the_date( '' )
+					WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_the_date( 'c' ) ),
+					WP_General_Template_Functions::get_the_date( '' )
 				);
 			}
 
 			if ( isset( $attributes['displayPostContent'] ) && $attributes['displayPostContent']
 				&& isset( $attributes['displayPostContentRadio'] ) && 'excerpt' === $attributes['displayPostContentRadio'] ) {
 
-				$trimmed_excerpt = get_the_excerpt();
+				$trimmed_excerpt = WP_Post_Template_Functions::get_the_excerpt();
 
 				/*
 				 * Adds a "Read more" link with screen reader text.
@@ -142,13 +142,13 @@ class WP_Blocks_Latest_Posts_Functions {
 						$trimmed_excerpt .= sprintf(
 							/* translators: 1: A URL to a post, 2: Hidden accessibility text: Post title */
 							__( '… <a class="wp-block-latest-posts__read-more" href="%1$s" rel="noopener">Read more<span class="screen-reader-text">: %2$s</span></a>' ),
-							esc_url( $post_link ),
-							esc_html( $title )
+							WP_Formatting_Functions::esc_url( $post_link ),
+							WP_Formatting_Functions::esc_html( $title )
 						);
 					}
 				}
 
-				if ( post_password_required() ) {
+				if ( WP_Post_Template_Functions::post_password_required() ) {
 					$trimmed_excerpt = __( 'This content is password protected.' );
 				}
 
@@ -161,11 +161,11 @@ class WP_Blocks_Latest_Posts_Functions {
 			if ( isset( $attributes['displayPostContent'] ) && $attributes['displayPostContent']
 				&& isset( $attributes['displayPostContentRadio'] ) && 'full_post' === $attributes['displayPostContentRadio'] ) {
 
-				if ( post_password_required() ) {
+				if ( WP_Post_Template_Functions::post_password_required() ) {
 					$post_content = __( 'This content is password protected.' );
 				} else {
-					$post_id      = get_the_ID();
-					$post_content = get_post_field( 'post_content', $post_id, 'raw' );
+					$post_id      = WP_Post_Template_Functions::get_the_ID();
+					$post_content = WP_Post_Functions::get_post_field( 'post_content', $post_id, 'raw' );
 					// Check if we're already rendering this post to prevent infinite recursion.
 					if ( in_array( $post_id, $rendering_stack, true ) ) {
 						$post_content = '';
@@ -174,7 +174,7 @@ class WP_Blocks_Latest_Posts_Functions {
 
 						try {
 							// Run through the actions that are typically taken on the_content.
-							$post_content = _wp_apply_block_content_filters( $post_content, 'latest-posts' );
+							$post_content = WP_Blocks_Functions::_wp_apply_block_content_filters( $post_content, 'latest-posts' );
 						} finally {
 							array_pop( $rendering_stack );
 						}
@@ -197,10 +197,10 @@ class WP_Blocks_Latest_Posts_Functions {
 		// restore to the main query post rather than the outer rendering post.
 		$post = $previous_post;
 		if ( $previous_post instanceof WP_Post ) {
-			setup_postdata( $previous_post );
+			WP_Query_Functions::setup_postdata( $previous_post );
 		}
 
-		remove_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );
+		WP_Plugin_Functions::remove_filter( 'excerpt_length', 'block_core_latest_posts_get_excerpt_length', 20 );
 
 		$layout             = $attributes['layout'] ?? array();
 		$legacy_layout_type = (
@@ -215,7 +215,7 @@ class WP_Blocks_Latest_Posts_Functions {
 			$classes[] = 'is-grid';
 		}
 		if ( 'grid' === $layout_type && ! empty( $column_count ) ) {
-			$classes[] = sanitize_title( 'columns-' . $column_count );
+			$classes[] = WP_Formatting_Functions::sanitize_title( 'columns-' . $column_count );
 		}
 		if ( 'grid' === $layout_type && ! empty( $column_count ) && ! empty( $layout['minimumColumnWidth'] ) ) {
 			$classes[] = 'has-native-responsive-grid';
@@ -241,7 +241,7 @@ class WP_Blocks_Latest_Posts_Functions {
 
 	/** @see register_block_core_latest_posts() */
 	public static function register_block_core_latest_posts() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/latest-posts',
 			array(
 				'render_callback' => 'render_block_core_latest_posts',
@@ -257,7 +257,7 @@ class WP_Blocks_Latest_Posts_Functions {
 			is_string( $block['attrs']['categories'] )
 		) {
 			$block['attrs']['categories'] = array(
-				array( 'id' => absint( $block['attrs']['categories'] ) ),
+				array( 'id' => WP_Load_Functions::absint( $block['attrs']['categories'] ) ),
 			);
 		}
 

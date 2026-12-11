@@ -47,7 +47,7 @@ abstract class WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			'WP_REST_Controller::register_routes',
 			/* translators: %s: register_routes() */
 			sprintf( __( "Method '%s' must be overridden." ), __METHOD__ ),
@@ -274,7 +274,7 @@ abstract class WP_REST_Controller {
 		}
 
 		$data   = (array) $response->get_data();
-		$server = rest_get_server();
+		$server = WP_REST_Api_Functions::rest_get_server();
 		$links  = $server::get_compact_response_links( $response );
 
 		if ( ! empty( $links ) ) {
@@ -297,7 +297,7 @@ abstract class WP_REST_Controller {
 
 		$schema = $this->get_item_schema();
 
-		return rest_filter_response_by_context( $response_data, $schema, $context );
+		return WP_REST_Api_Functions::rest_filter_response_by_context( $response_data, $schema, $context );
 	}
 
 	/**
@@ -427,7 +427,7 @@ abstract class WP_REST_Controller {
 				continue;
 			}
 
-			if ( ! rest_is_field_included( $field_name, $requested_fields ) ) {
+			if ( ! WP_REST_Api_Functions::rest_is_field_included( $field_name, $requested_fields ) ) {
 				continue;
 			}
 
@@ -474,7 +474,7 @@ abstract class WP_REST_Controller {
 				$this->get_object_type()
 			);
 
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				return $result;
 			}
 		}
@@ -616,7 +616,7 @@ abstract class WP_REST_Controller {
 		if ( ! isset( $request['_fields'] ) || ! $processing['fields'] ) {
 			return $fields;
 		}
-		$requested_fields = wp_parse_list( $request['_fields'] );
+		$requested_fields = WP_Functions_Functions::wp_parse_list( $request['_fields'] );
 		if ( 0 === count( $requested_fields ) ) {
 			return $fields;
 		}
@@ -660,7 +660,7 @@ abstract class WP_REST_Controller {
 	 * @return array Endpoint arguments.
 	 */
 	public function get_endpoint_args_for_item_schema( $method = WP_REST_Server::CREATABLE ) {
-		return rest_get_endpoint_args_for_schema( $this->get_item_schema(), $method );
+		return WP_REST_Api_Functions::rest_get_endpoint_args_for_schema( $this->get_item_schema(), $method );
 	}
 
 	/**
@@ -680,6 +680,6 @@ abstract class WP_REST_Controller {
 	 * @return string Sanitized value for the slug.
 	 */
 	public function sanitize_slug( $slug ) {
-		return sanitize_title( $slug );
+		return WP_Formatting_Functions::sanitize_title( $slug );
 	}
 }

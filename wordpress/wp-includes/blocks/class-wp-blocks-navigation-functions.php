@@ -114,7 +114,7 @@ class WP_Blocks_Navigation_Functions {
 			// event.
 			$tags->set_attribute( 'tabindex', '-1' );
 
-			$computed_visibility = block_core_navigation_get_submenu_visibility( $block_attributes );
+			$computed_visibility = WP_Blocks_Navigation_Functions::block_core_navigation_get_submenu_visibility( $block_attributes );
 			$open_on_hover       = 'hover' === $computed_visibility;
 
 			if ( $open_on_hover ) {
@@ -144,7 +144,7 @@ class WP_Blocks_Navigation_Functions {
 			}
 
 			// Iterate through subitems if exist.
-			block_core_navigation_add_directives_to_submenu( $tags, $block_attributes );
+			WP_Blocks_Navigation_Functions::block_core_navigation_add_directives_to_submenu( $tags, $block_attributes );
 		}
 		return $tags->get_updated_html();
 	}
@@ -281,7 +281,7 @@ class WP_Blocks_Navigation_Functions {
 
 			// Recursively check inner blocks, skipping specified block types.
 			if ( ! in_array( $block->name, $skip_block_types, true ) && ! empty( $block->inner_blocks ) ) {
-				if ( block_core_navigation_block_tree_has_block_type( $block->inner_blocks, $block_type, $skip_block_types ) ) {
+				if ( WP_Blocks_Navigation_Functions::block_core_navigation_block_tree_has_block_type( $block->inner_blocks, $block_type, $skip_block_types ) ) {
 					return true;
 				}
 			}
@@ -292,9 +292,9 @@ class WP_Blocks_Navigation_Functions {
 
 	/** @see block_core_navigation_block_contains_core_navigation() */
 	public static function block_core_navigation_block_contains_core_navigation( $inner_blocks ) {
-		_deprecated_function( 'block_core_navigation_block_contains_core_navigation', '7.0.0', 'block_core_navigation_block_tree_has_block_type()' );
+		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_block_contains_core_navigation', '7.0.0', 'block_core_navigation_block_tree_has_block_type()' );
 
-		return block_core_navigation_block_tree_has_block_type(
+		return WP_Blocks_Navigation_Functions::block_core_navigation_block_tree_has_block_type(
 			$inner_blocks,
 			'core/navigation'
 		);
@@ -318,8 +318,8 @@ class WP_Blocks_Navigation_Functions {
 
 		// Use the first non-empty Navigation as fallback if available.
 		if ( $navigation_post ) {
-			$parsed_blocks  = parse_blocks( $navigation_post->post_content );
-			$maybe_fallback = block_core_navigation_filter_out_empty_blocks( $parsed_blocks );
+			$parsed_blocks  = WP_Blocks_Functions::parse_blocks( $navigation_post->post_content );
+			$maybe_fallback = WP_Blocks_Navigation_Functions::block_core_navigation_filter_out_empty_blocks( $parsed_blocks );
 
 			// Normalizing blocks may result in an empty array of blocks if they were all `null` blocks.
 			// In this case default to the (Page List) fallback.
@@ -329,9 +329,9 @@ class WP_Blocks_Navigation_Functions {
 			// We have to run it here because we need the post ID of the Navigation block to track ignored hooked blocks.
 			// TODO: See if we can move the apply_block_hooks_to_content_from_post_object() call
 			// before the parse_blocks() call further above, to avoid the extra serialization/parsing.
-			$markup          = serialize_blocks( $fallback_blocks );
-			$markup          = apply_block_hooks_to_content_from_post_object( $markup, $navigation_post );
-			$fallback_blocks = parse_blocks( $markup );
+			$markup          = WP_Blocks_Functions::serialize_blocks( $fallback_blocks );
+			$markup          = WP_Blocks_Functions::apply_block_hooks_to_content_from_post_object( $markup, $navigation_post );
+			$fallback_blocks = WP_Blocks_Functions::parse_blocks( $markup );
 		}
 
 		/**
@@ -359,7 +359,7 @@ class WP_Blocks_Navigation_Functions {
 		$post_ids = array();
 
 		if ( $block->inner_blocks ) {
-			$post_ids = block_core_navigation_get_post_ids( $block->inner_blocks );
+			$post_ids = WP_Blocks_Navigation_Functions::block_core_navigation_get_post_ids( $block->inner_blocks );
 		}
 
 		if ( 'core/navigation-link' === $block->name || 'core/navigation-submenu' === $block->name ) {
@@ -378,7 +378,7 @@ class WP_Blocks_Navigation_Functions {
 
 	/** @see register_block_core_navigation() */
 	public static function register_block_core_navigation() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/navigation',
 			array(
 				'render_callback' => 'render_block_core_navigation',
@@ -395,7 +395,7 @@ class WP_Blocks_Navigation_Functions {
 		$attributes = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array();
 		$style      = is_array( $attributes['style'] ?? null ) ? $attributes['style'] : array();
 
-		$global_settings          = wp_get_global_settings();
+		$global_settings          = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings();
 		$viewport_settings        = $global_settings['viewport'] ?? null;
 		$responsive_media_queries = array();
 		if ( method_exists( 'WP_Theme_JSON_Gutenberg', 'get_viewport_media_queries' ) ) {
@@ -414,7 +414,7 @@ class WP_Blocks_Navigation_Functions {
 			}
 
 			$styles[] = array(
-				'declarations' => block_core_navigation_get_layout_custom_property_declarations(
+				'declarations' => WP_Blocks_Navigation_Functions::block_core_navigation_get_layout_custom_property_declarations(
 					array_replace( $base_layout, $viewport_layout )
 				),
 				'rules_group'  => $media_query,
@@ -442,7 +442,7 @@ class WP_Blocks_Navigation_Functions {
 
 		$layout_class = null;
 		if ( ! empty( $styles ) ) {
-			$layout_class = wp_unique_id( 'wp-block-navigation-' );
+			$layout_class = WP_Functions_Functions::wp_unique_id( 'wp-block-navigation-' );
 			// The inner selector includes both Navigation classes so it overrides the
 			// default layout custom properties set by `.wp-block-navigation.items-*`.
 			$selector = ".wp-block-navigation.{$layout_class},.wp-block-navigation.wp-block-navigation__container.{$layout_class}";
@@ -452,7 +452,7 @@ class WP_Blocks_Navigation_Functions {
 			unset( $style_rule );
 
 			$processor->add_class( $layout_class );
-			wp_style_engine_get_stylesheet_from_css_rules(
+			WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules(
 				$styles,
 				array( 'context' => 'block-supports' )
 			);
@@ -525,7 +525,7 @@ class WP_Blocks_Navigation_Functions {
 	/** @see block_core_navigation_parse_blocks_from_menu_items() */
 	public static function block_core_navigation_parse_blocks_from_menu_items( $menu_items, $menu_items_by_parent_id ) {
 
-		_deprecated_function( 'block_core_navigation_parse_blocks_from_menu_items', '6.3.0', 'WP_Navigation_Fallback::parse_blocks_from_menu_items' );
+		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_parse_blocks_from_menu_items', '6.3.0', 'WP_Navigation_Fallback::parse_blocks_from_menu_items' );
 
 		if ( empty( $menu_items ) ) {
 			return array();
@@ -557,7 +557,7 @@ class WP_Blocks_Navigation_Functions {
 			);
 
 			$block['innerBlocks']  = isset( $menu_items_by_parent_id[ $menu_item->ID ] )
-				? block_core_navigation_parse_blocks_from_menu_items( $menu_items_by_parent_id[ $menu_item->ID ], $menu_items_by_parent_id )
+				? WP_Blocks_Navigation_Functions::block_core_navigation_parse_blocks_from_menu_items( $menu_items_by_parent_id[ $menu_item->ID ], $menu_items_by_parent_id )
 				: array();
 			$block['innerContent'] = array_map( 'serialize_block', $block['innerBlocks'] );
 
@@ -570,13 +570,13 @@ class WP_Blocks_Navigation_Functions {
 	/** @see block_core_navigation_get_classic_menu_fallback_blocks() */
 	public static function block_core_navigation_get_classic_menu_fallback_blocks( $classic_nav_menu ) {
 
-		_deprecated_function( 'block_core_navigation_get_classic_menu_fallback_blocks', '6.3.0', 'WP_Navigation_Fallback::get_classic_menu_fallback_blocks' );
+		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_get_classic_menu_fallback_blocks', '6.3.0', 'WP_Navigation_Fallback::get_classic_menu_fallback_blocks' );
 
 		// BEGIN: Code that already exists in wp_nav_menu().
-		$menu_items = wp_get_nav_menu_items( $classic_nav_menu->term_id, array( 'update_post_term_cache' => false ) );
+		$menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $classic_nav_menu->term_id, array( 'update_post_term_cache' => false ) );
 
 		// Set up the $menu_item variables.
-		_wp_menu_item_classes_by_context( $menu_items );
+		WP_Nav_Menu_Template_Functions::_wp_menu_item_classes_by_context( $menu_items );
 
 		$sorted_menu_items = array();
 		foreach ( (array) $menu_items as $menu_item ) {
@@ -592,35 +592,35 @@ class WP_Blocks_Navigation_Functions {
 			$menu_items_by_parent_id[ $menu_item->menu_item_parent ][] = $menu_item;
 		}
 
-		$inner_blocks = block_core_navigation_parse_blocks_from_menu_items(
+		$inner_blocks = WP_Blocks_Navigation_Functions::block_core_navigation_parse_blocks_from_menu_items(
 			$menu_items_by_parent_id[0] ?? array(),
 			$menu_items_by_parent_id
 		);
 
-		return serialize_blocks( $inner_blocks );
+		return WP_Blocks_Functions::serialize_blocks( $inner_blocks );
 	}
 
 	/** @see block_core_navigation_maybe_use_classic_menu_fallback() */
 	public static function block_core_navigation_maybe_use_classic_menu_fallback() {
 
-		_deprecated_function( 'block_core_navigation_maybe_use_classic_menu_fallback', '6.3.0', 'WP_Navigation_Fallback::create_classic_menu_fallback' );
+		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_maybe_use_classic_menu_fallback', '6.3.0', 'WP_Navigation_Fallback::create_classic_menu_fallback' );
 
 		// See if we have a classic menu.
-		$classic_nav_menu = block_core_navigation_get_classic_menu_fallback();
+		$classic_nav_menu = WP_Blocks_Navigation_Functions::block_core_navigation_get_classic_menu_fallback();
 
 		if ( ! $classic_nav_menu ) {
 			return;
 		}
 
 		// If we have a classic menu then convert it to blocks.
-		$classic_nav_menu_blocks = block_core_navigation_get_classic_menu_fallback_blocks( $classic_nav_menu );
+		$classic_nav_menu_blocks = WP_Blocks_Navigation_Functions::block_core_navigation_get_classic_menu_fallback_blocks( $classic_nav_menu );
 
 		if ( empty( $classic_nav_menu_blocks ) ) {
 			return;
 		}
 
 		// Create a new navigation menu from the classic menu.
-		$wp_insert_post_result = wp_insert_post(
+		$wp_insert_post_result = WP_Post_Functions::wp_insert_post(
 			array(
 				'post_content' => $classic_nav_menu_blocks,
 				'post_title'   => $classic_nav_menu->name,
@@ -631,18 +631,18 @@ class WP_Blocks_Navigation_Functions {
 			true // So that we can check whether the result is an error.
 		);
 
-		if ( is_wp_error( $wp_insert_post_result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $wp_insert_post_result ) ) {
 			return;
 		}
 
 		// Fetch the most recently published navigation which will be the classic one created above.
-		return block_core_navigation_get_most_recently_published_navigation();
+		return WP_Blocks_Navigation_Functions::block_core_navigation_get_most_recently_published_navigation();
 	}
 
 	/** @see block_core_navigation_get_most_recently_published_navigation() */
 	public static function block_core_navigation_get_most_recently_published_navigation() {
 
-		_deprecated_function( 'block_core_navigation_get_most_recently_published_navigation', '6.3.0', 'WP_Navigation_Fallback::get_most_recently_published_navigation' );
+		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_get_most_recently_published_navigation', '6.3.0', 'WP_Navigation_Fallback::get_most_recently_published_navigation' );
 
 		// Default to the most recently created menu.
 		$parsed_args = array(
@@ -667,18 +667,18 @@ class WP_Blocks_Navigation_Functions {
 	/** @see block_core_navigation_get_classic_menu_fallback() */
 	public static function block_core_navigation_get_classic_menu_fallback() {
 
-		_deprecated_function( 'block_core_navigation_get_classic_menu_fallback', '6.3.0', 'WP_Navigation_Fallback::get_classic_menu_fallback' );
+		WP_Functions_Functions::_deprecated_function( 'block_core_navigation_get_classic_menu_fallback', '6.3.0', 'WP_Navigation_Fallback::get_classic_menu_fallback' );
 
-		$classic_nav_menus = wp_get_nav_menus();
+		$classic_nav_menus = WP_Nav_Menu_Functions::wp_get_nav_menus();
 
 		// If menus exist.
-		if ( $classic_nav_menus && ! is_wp_error( $classic_nav_menus ) ) {
+		if ( $classic_nav_menus && ! WP_Load_Functions::is_wp_error( $classic_nav_menus ) ) {
 			// Handles simple use case where user has a classic menu and switches to a block theme.
 
 			// Returns the menu assigned to location `primary`.
-			$locations = get_nav_menu_locations();
+			$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 			if ( isset( $locations['primary'] ) ) {
-				$primary_menu = wp_get_nav_menu_object( $locations['primary'] );
+				$primary_menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $locations['primary'] );
 				if ( $primary_menu ) {
 					return $primary_menu;
 				}
@@ -713,20 +713,20 @@ class WP_Blocks_Navigation_Functions {
 
 		// Find the location in the list of locations, returning early if the
 		// location can't be found.
-		$locations = get_nav_menu_locations();
+		$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		if ( ! isset( $locations[ $location ] ) ) {
 			return;
 		}
 
 		// Get the menu from the location, returning early if there is no
 		// menu or there was an error.
-		$menu = wp_get_nav_menu_object( $locations[ $location ] );
-		if ( ! $menu || is_wp_error( $menu ) ) {
+		$menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $locations[ $location ] );
+		if ( ! $menu || WP_Load_Functions::is_wp_error( $menu ) ) {
 			return;
 		}
 
-		$menu_items = wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) );
-		_wp_menu_item_classes_by_context( $menu_items );
+		$menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) );
+		WP_Nav_Menu_Template_Functions::_wp_menu_item_classes_by_context( $menu_items );
 
 		return $menu_items;
 	}
@@ -749,13 +749,13 @@ class WP_Blocks_Navigation_Functions {
 
 	/** @see block_core_navigation_get_inner_blocks_from_unstable_location() */
 	public static function block_core_navigation_get_inner_blocks_from_unstable_location( $attributes ) {
-		$menu_items = block_core_navigation_get_menu_items_at_location( $attributes['__unstableLocation'] );
+		$menu_items = WP_Blocks_Navigation_Functions::block_core_navigation_get_menu_items_at_location( $attributes['__unstableLocation'] );
 		if ( empty( $menu_items ) ) {
 			return new WP_Block_List( array(), $attributes );
 		}
 
-		$menu_items_by_parent_id = block_core_navigation_sort_menu_items_by_parent_id( $menu_items );
-		$parsed_blocks           = block_core_navigation_parse_blocks_from_menu_items( $menu_items_by_parent_id[0], $menu_items_by_parent_id );
+		$menu_items_by_parent_id = WP_Blocks_Navigation_Functions::block_core_navigation_sort_menu_items_by_parent_id( $menu_items );
+		$parsed_blocks           = WP_Blocks_Navigation_Functions::block_core_navigation_parse_blocks_from_menu_items( $menu_items_by_parent_id[0], $menu_items_by_parent_id );
 		return new WP_Block_List( $parsed_blocks, $attributes );
 	}
 }

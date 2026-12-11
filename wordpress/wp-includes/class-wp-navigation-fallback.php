@@ -85,14 +85,14 @@ class WP_Navigation_Fallback {
 
 		$fallback = self::create_classic_menu_fallback();
 
-		if ( $fallback && ! is_wp_error( $fallback ) ) {
+		if ( $fallback && ! WP_Load_Functions::is_wp_error( $fallback ) ) {
 			// Return the newly created fallback post object which will now be the most recently created navigation menu.
 			return $fallback instanceof WP_Post ? $fallback : self::get_most_recently_published_navigation();
 		}
 
 		$fallback = self::create_default_fallback();
 
-		if ( $fallback && ! is_wp_error( $fallback ) ) {
+		if ( $fallback && ! WP_Load_Functions::is_wp_error( $fallback ) ) {
 			// Return the newly created fallback post object which will now be the most recently created navigation menu.
 			return $fallback instanceof WP_Post ? $fallback : self::get_most_recently_published_navigation();
 		}
@@ -147,7 +147,7 @@ class WP_Navigation_Fallback {
 		// If there is a classic menu then convert it to blocks.
 		$classic_nav_menu_blocks = WP_Classic_To_Block_Menu_Converter::convert( $classic_nav_menu );
 
-		if ( is_wp_error( $classic_nav_menu_blocks ) ) {
+		if ( WP_Load_Functions::is_wp_error( $classic_nav_menu_blocks ) ) {
 			return $classic_nav_menu_blocks;
 		}
 
@@ -156,7 +156,7 @@ class WP_Navigation_Fallback {
 		}
 
 		// Create a new navigation menu from the classic menu.
-		$classic_menu_fallback = wp_insert_post(
+		$classic_menu_fallback = WP_Post_Functions::wp_insert_post(
 			array(
 				'post_content' => $classic_nav_menu_blocks,
 				'post_title'   => $classic_nav_menu->name,
@@ -178,9 +178,9 @@ class WP_Navigation_Fallback {
 	 * @return WP_Term|null The most appropriate classic navigation menu to use as a fallback.
 	 */
 	private static function get_fallback_classic_menu() {
-		$classic_nav_menus = wp_get_nav_menus();
+		$classic_nav_menus = WP_Nav_Menu_Functions::wp_get_nav_menus();
 
-		if ( ! $classic_nav_menus || is_wp_error( $classic_nav_menus ) ) {
+		if ( ! $classic_nav_menus || WP_Load_Functions::is_wp_error( $classic_nav_menus ) ) {
 			return null;
 		}
 
@@ -247,10 +247,10 @@ class WP_Navigation_Fallback {
 	 * @return WP_Term|null The classic nav menu assigned to the `primary` location or null.
 	 */
 	private static function get_nav_menu_at_primary_location() {
-		$locations = get_nav_menu_locations();
+		$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 
 		if ( isset( $locations['primary'] ) ) {
-			$primary_menu = wp_get_nav_menu_object( $locations['primary'] );
+			$primary_menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $locations['primary'] );
 
 			if ( $primary_menu ) {
 				return $primary_menu;
@@ -272,7 +272,7 @@ class WP_Navigation_Fallback {
 		$default_blocks = self::get_default_fallback_blocks();
 
 		// Create a new navigation menu from the fallback blocks.
-		$default_fallback = wp_insert_post(
+		$default_fallback = WP_Post_Functions::wp_insert_post(
 			array(
 				'post_content' => $default_blocks,
 				'post_title'   => _x( 'Main', 'Title of a Navigation menu' ),

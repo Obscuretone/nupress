@@ -56,7 +56,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function __construct( $post_type ) {
 		$this->post_type = $post_type;
-		$obj             = get_post_type_object( $post_type );
+		$obj             = WP_Post_Functions::get_post_type_object( $post_type );
 		$this->rest_base = ! empty( $obj->rest_base ) ? $obj->rest_base : $obj->name;
 		$this->namespace = ! empty( $obj->rest_namespace ) ? $obj->rest_namespace : 'wp/v2';
 
@@ -72,7 +72,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -109,7 +109,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				'type'        => 'string',
 			);
 		}
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<id>[\d]+)',
 			array(
@@ -159,13 +159,13 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 
-		$post_type = get_post_type_object( $this->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
 
-		if ( 'edit' === $request['context'] && ! current_user_can( $post_type->cap->edit_posts ) ) {
+		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 			return new WP_Error(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit posts in this post type.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -190,7 +190,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return $required;
 		}
 
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post ) {
 			return $required;
@@ -201,7 +201,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return false;
 		}
 
-		return ! current_user_can( 'edit_post', $post->ID );
+		return ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 	}
 
 	/**
@@ -308,7 +308,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( isset( $registered['sticky'], $request['sticky'] ) ) {
-			$sticky_posts = get_option( 'sticky_posts', array() );
+			$sticky_posts = WP_Option_Functions::get_option( 'sticky_posts', array() );
 			if ( ! is_array( $sticky_posts ) ) {
 				$sticky_posts = array();
 			}
@@ -452,16 +452,16 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Allow access to all password protected posts if the context is edit.
 		if ( 'edit' === $request['context'] ) {
-			add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
+			WP_Plugin_Functions::add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
 		}
 
 		$posts = array();
 		if ( ! $is_head_request ) {
-			update_post_author_caches( $query_result );
-			update_post_parent_caches( $query_result );
+			WP_Post_Functions::update_post_author_caches( $query_result );
+			WP_Post_Functions::update_post_parent_caches( $query_result );
 
-			if ( post_type_supports( $this->post_type, 'thumbnail' ) ) {
-				update_post_thumbnail_cache( $posts_query );
+			if ( WP_Post_Functions::post_type_supports( $this->post_type, 'thumbnail' ) ) {
+				WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $posts_query );
 			}
 
 			foreach ( $query_result as $post ) {
@@ -482,7 +482,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Reset filter.
 		if ( 'edit' === $request['context'] ) {
-			remove_filter( 'post_password_required', array( $this, 'check_password_required' ) );
+			WP_Plugin_Functions::remove_filter( 'post_password_required', array( $this, 'check_password_required' ) );
 		}
 
 		$page        = (int) ( $query_args['paged'] ?? 0 );
@@ -512,14 +512,14 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$response = $is_head_request ? new WP_REST_Response( array() ) : rest_ensure_response( $posts );
+		$response = $is_head_request ? new WP_REST_Response( array() ) : WP_REST_Api_Functions::rest_ensure_response( $posts );
 
 		$response->header( 'X-WP-Total', (int) $total_posts );
 		$response->header( 'X-WP-TotalPages', (int) $max_pages );
 
 		$request_params = $request->get_query_params();
-		$collection_url = rest_url( rest_get_route_for_post_type_items( $this->post_type ) );
-		$base           = add_query_arg( urlencode_deep( $request_params ), $collection_url );
+		$collection_url = WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post_type_items( $this->post_type ) );
+		$base           = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), $collection_url );
 
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
@@ -528,12 +528,12 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = add_query_arg( 'page', $prev_page, $base );
+			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $max_pages > $page ) {
 			$next_page = $page + 1;
-			$next_link = add_query_arg( 'page', $next_page, $base );
+			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}
@@ -560,7 +560,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		$post = get_post( (int) $id );
+		$post = WP_Post_Functions::get_post( (int) $id );
 		if ( empty( $post ) || empty( $post->ID ) || $this->post_type !== $post->post_type ) {
 			return $error;
 		}
@@ -578,7 +578,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 		$post = $this->get_post( $request['id'] );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
@@ -586,7 +586,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit this post.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -603,7 +603,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Allow access to all password protected posts if the context is edit.
 		if ( 'edit' === $request['context'] ) {
-			add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
+			WP_Plugin_Functions::add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
 		}
 
 		if ( $post ) {
@@ -637,7 +637,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		 */
 		if (
 			'edit' === $request['context'] &&
-			current_user_can( 'edit_post', $post->ID )
+			WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID )
 		) {
 			return true;
 		}
@@ -661,15 +661,15 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function get_item( $request ) {
 		$post = $this->get_post( $request['id'] );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
 		$data     = $this->prepare_item_for_response( $post, $request );
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( is_post_type_viewable( get_post_type_object( $post->post_type ) ) ) {
-			$response->link_header( 'alternate', get_permalink( $post->ID ), array( 'type' => 'text/html' ) );
+		if ( WP_Post_Functions::is_post_type_viewable( WP_Post_Functions::get_post_type_object( $post->post_type ) ) ) {
+			$response->link_header( 'alternate', WP_Link_Template_Functions::get_permalink( $post->ID ), array( 'type' => 'text/html' ) );
 		}
 
 		return $response;
@@ -692,29 +692,29 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$post_type = get_post_type_object( $this->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
 
-		if ( ! empty( $request['author'] ) && get_current_user_id() !== $request['author'] && ! current_user_can( $post_type->cap->edit_others_posts ) ) {
+		if ( ! empty( $request['author'] ) && WP_User_Functions::get_current_user_id() !== $request['author'] && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) ) {
 			return new WP_Error(
 				'rest_cannot_edit_others',
 				__( 'Sorry, you are not allowed to create posts as this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( ! empty( $request['sticky'] ) && ( ! current_user_can( $post_type->cap->edit_others_posts ) || ! current_user_can( $post_type->cap->publish_posts ) ) ) {
+		if ( ! empty( $request['sticky'] ) && ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) || ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) ) {
 			return new WP_Error(
 				'rest_cannot_assign_sticky',
 				__( 'Sorry, you are not allowed to make posts sticky.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( ! current_user_can( $post_type->cap->create_posts ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->create_posts ) ) {
 			return new WP_Error(
 				'rest_cannot_create',
 				__( 'Sorry, you are not allowed to create posts as this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -722,7 +722,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_assign_term',
 				__( 'Sorry, you are not allowed to assign the provided terms.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -748,7 +748,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		$prepared_post = $this->prepare_item_for_database( $request );
 
-		if ( is_wp_error( $prepared_post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $prepared_post ) ) {
 			return $prepared_post;
 		}
 
@@ -763,7 +763,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			 *
 			 * To ensure that a unique slug is generated, pass the post data with the 'publish' status.
 			 */
-			$prepared_post->post_name = wp_unique_post_slug(
+			$prepared_post->post_name = WP_Post_Functions::wp_unique_post_slug(
 				$prepared_post->post_name,
 				$prepared_post->id,
 				'publish',
@@ -772,9 +772,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$post_id = wp_insert_post( wp_slash( (array) $prepared_post ), true, false );
+		$post_id = WP_Post_Functions::wp_insert_post( WP_Formatting_Functions::wp_slash( (array) $prepared_post ), true, false );
 
-		if ( is_wp_error( $post_id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
 
 			if ( 'db_insert_error' === $post_id->get_error_code() ) {
 				$post_id->add_data( array( 'status' => 500 ) );
@@ -785,7 +785,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return $post_id;
 		}
 
-		$post = get_post( $post_id );
+		$post = WP_Post_Functions::get_post( $post_id );
 
 		/**
 		 * Fires after a single post is created or updated via the REST API.
@@ -810,9 +810,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		if ( ! empty( $schema['properties']['sticky'] ) ) {
 			if ( ! empty( $request['sticky'] ) ) {
-				stick_post( $post_id );
+				WP_Post_Functions::stick_post( $post_id );
 			} else {
-				unstick_post( $post_id );
+				WP_Post_Functions::unstick_post( $post_id );
 			}
 		}
 
@@ -821,7 +821,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $schema['properties']['format'] ) && ! empty( $request['format'] ) ) {
-			set_post_format( $post, $request['format'] );
+			WP_Post_Formats_Functions::set_post_format( $post, $request['format'] );
 		}
 
 		if ( ! empty( $schema['properties']['template'] ) && isset( $request['template'] ) ) {
@@ -830,22 +830,22 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		$terms_update = $this->handle_terms( $post_id, $request );
 
-		if ( is_wp_error( $terms_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $terms_update ) ) {
 			return $terms_update;
 		}
 
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $post_id );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				return $meta_update;
 			}
 		}
 
-		$post          = get_post( $post_id );
+		$post          = WP_Post_Functions::get_post( $post_id );
 		$fields_update = $this->update_additional_fields_for_object( $post, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -870,13 +870,13 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		 */
 		do_action( "rest_after_insert_{$this->post_type}", $post, $request, true );
 
-		wp_after_insert_post( $post, false, null );
+		WP_Post_Functions::wp_after_insert_post( $post, false, null );
 
 		$response = $this->prepare_item_for_response( $post, $request );
-		$response = rest_ensure_response( $response );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 
 		$response->set_status( 201 );
-		$response->header( 'Location', rest_url( rest_get_route_for_post( $post ) ) );
+		$response->header( 'Location', WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $post ) ) );
 
 		return $response;
 	}
@@ -891,33 +891,33 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function update_item_permissions_check( $request ) {
 		$post = $this->get_post( $request['id'] );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
-		$post_type = get_post_type_object( $this->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
 
 		if ( $post && ! $this->check_update_permission( $post ) ) {
 			return new WP_Error(
 				'rest_cannot_edit',
 				__( 'Sorry, you are not allowed to edit this post.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( ! empty( $request['author'] ) && get_current_user_id() !== $request['author'] && ! current_user_can( $post_type->cap->edit_others_posts ) ) {
+		if ( ! empty( $request['author'] ) && WP_User_Functions::get_current_user_id() !== $request['author'] && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) ) {
 			return new WP_Error(
 				'rest_cannot_edit_others',
 				__( 'Sorry, you are not allowed to update posts as this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( isset( $request['sticky'] ) && is_sticky( $post->ID ) !== (bool) $request['sticky'] && ( ! current_user_can( $post_type->cap->edit_others_posts ) || ! current_user_can( $post_type->cap->publish_posts ) ) ) {
+		if ( isset( $request['sticky'] ) && WP_Post_Functions::is_sticky( $post->ID ) !== (bool) $request['sticky'] && ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) || ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) ) {
 			return new WP_Error(
 				'rest_cannot_assign_sticky',
 				__( 'Sorry, you are not allowed to make posts sticky.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -925,7 +925,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_assign_term',
 				__( 'Sorry, you are not allowed to assign the provided terms.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -942,14 +942,14 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function update_item( $request ) {
 		$valid_check = $this->get_post( $request['id'] );
-		if ( is_wp_error( $valid_check ) ) {
+		if ( WP_Load_Functions::is_wp_error( $valid_check ) ) {
 			return $valid_check;
 		}
 
-		$post_before = get_post( $request['id'] );
+		$post_before = WP_Post_Functions::get_post( $request['id'] );
 		$post        = $this->prepare_item_for_database( $request );
 
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
@@ -966,7 +966,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		 */
 		if ( ! empty( $post->post_name ) && in_array( $post_status, array( 'draft', 'pending' ), true ) ) {
 			$post_parent     = ! empty( $post->post_parent ) ? $post->post_parent : 0;
-			$post->post_name = wp_unique_post_slug(
+			$post->post_name = WP_Post_Functions::wp_unique_post_slug(
 				$post->post_name,
 				$post->ID,
 				'publish',
@@ -976,9 +976,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		// Convert the post object to an array, otherwise wp_update_post() will expect non-escaped input.
-		$post_id = wp_update_post( wp_slash( (array) $post ), true, false );
+		$post_id = WP_Post_Functions::wp_update_post( WP_Formatting_Functions::wp_slash( (array) $post ), true, false );
 
-		if ( is_wp_error( $post_id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
 			if ( 'db_update_error' === $post_id->get_error_code() ) {
 				$post_id->add_data( array( 'status' => 500 ) );
 			} else {
@@ -987,7 +987,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return $post_id;
 		}
 
-		$post = get_post( $post_id );
+		$post = WP_Post_Functions::get_post( $post_id );
 
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php */
 		do_action( "rest_insert_{$this->post_type}", $post, $request, false );
@@ -995,7 +995,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$schema = $this->get_item_schema();
 
 		if ( ! empty( $schema['properties']['format'] ) && ! empty( $request['format'] ) ) {
-			set_post_format( $post, $request['format'] );
+			WP_Post_Formats_Functions::set_post_format( $post, $request['format'] );
 		}
 
 		if ( ! empty( $schema['properties']['featured_media'] ) && isset( $request['featured_media'] ) ) {
@@ -1004,9 +1004,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		if ( ! empty( $schema['properties']['sticky'] ) && isset( $request['sticky'] ) ) {
 			if ( ! empty( $request['sticky'] ) ) {
-				stick_post( $post_id );
+				WP_Post_Functions::stick_post( $post_id );
 			} else {
-				unstick_post( $post_id );
+				WP_Post_Functions::unstick_post( $post_id );
 			}
 		}
 
@@ -1016,22 +1016,22 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		$terms_update = $this->handle_terms( $post->ID, $request );
 
-		if ( is_wp_error( $terms_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $terms_update ) ) {
 			return $terms_update;
 		}
 
 		if ( ! empty( $schema['properties']['meta'] ) && isset( $request['meta'] ) ) {
 			$meta_update = $this->meta->update_value( $request['meta'], $post->ID );
 
-			if ( is_wp_error( $meta_update ) ) {
+			if ( WP_Load_Functions::is_wp_error( $meta_update ) ) {
 				return $meta_update;
 			}
 		}
 
-		$post          = get_post( $post_id );
+		$post          = WP_Post_Functions::get_post( $post_id );
 		$fields_update = $this->update_additional_fields_for_object( $post, $request );
 
-		if ( is_wp_error( $fields_update ) ) {
+		if ( WP_Load_Functions::is_wp_error( $fields_update ) ) {
 			return $fields_update;
 		}
 
@@ -1040,17 +1040,17 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		// Filter is fired in WP_REST_Attachments_Controller subclass.
 		if ( 'attachment' === $this->post_type ) {
 			$response = $this->prepare_item_for_response( $post, $request );
-			return rest_ensure_response( $response );
+			return WP_REST_Api_Functions::rest_ensure_response( $response );
 		}
 
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php */
 		do_action( "rest_after_insert_{$this->post_type}", $post, $request, false );
 
-		wp_after_insert_post( $post, true, $post_before );
+		WP_Post_Functions::wp_after_insert_post( $post, true, $post_before );
 
 		$response = $this->prepare_item_for_response( $post, $request );
 
-		return rest_ensure_response( $response );
+		return WP_REST_Api_Functions::rest_ensure_response( $response );
 	}
 
 	/**
@@ -1063,7 +1063,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item_permissions_check( $request ) {
 		$post = $this->get_post( $request['id'] );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
@@ -1071,7 +1071,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_delete',
 				__( 'Sorry, you are not allowed to delete this post.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -1088,7 +1088,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function delete_item( $request ) {
 		$post = $this->get_post( $request['id'] );
-		if ( is_wp_error( $post ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post ) ) {
 			return $post;
 		}
 
@@ -1125,7 +1125,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_user_cannot_delete_post',
 				__( 'Sorry, you are not allowed to delete this post.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -1134,7 +1134,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		// If we're forcing, then delete permanently.
 		if ( $force ) {
 			$previous = $this->prepare_item_for_response( $post, $request );
-			$result   = wp_delete_post( $id, true );
+			$result   = WP_Post_Functions::wp_delete_post( $id, true );
 			$response = new WP_REST_Response();
 			$response->set_data(
 				array(
@@ -1166,8 +1166,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			 * (Note that internally this falls through to `wp_delete_post()`
 			 * if the Trash is disabled.)
 			 */
-			$result   = wp_trash_post( $id );
-			$post     = get_post( $id );
+			$result   = WP_Post_Functions::wp_trash_post( $id );
+			$post     = WP_Post_Functions::get_post( $id );
 			$response = $this->prepare_item_for_response( $post, $request );
 		}
 
@@ -1264,7 +1264,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	protected function prepare_date_response( $date_gmt, $date = null ) {
 		// Use the date if passed.
 		if ( isset( $date ) ) {
-			return mysql_to_rfc3339( $date );
+			return WP_Functions_Functions::mysql_to_rfc3339( $date );
 		}
 
 		// Return null if $date_gmt is empty/zeros.
@@ -1273,7 +1273,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		// Return the formatted datetime.
-		return mysql_to_rfc3339( $date_gmt );
+		return WP_Functions_Functions::mysql_to_rfc3339( $date_gmt );
 	}
 
 	/**
@@ -1291,7 +1291,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		// Post ID.
 		if ( isset( $request['id'] ) ) {
 			$existing_post = $this->get_post( $request['id'] );
-			if ( is_wp_error( $existing_post ) ) {
+			if ( WP_Load_Functions::is_wp_error( $existing_post ) ) {
 				return $existing_post;
 			}
 
@@ -1334,10 +1334,10 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			$prepared_post->post_type = $this->post_type;
 		} else {
 			// Updating a post, use previous type.
-			$prepared_post->post_type = get_post_type( $request['id'] );
+			$prepared_post->post_type = WP_Post_Functions::get_post_type( $request['id'] );
 		}
 
-		$post_type = get_post_type_object( $prepared_post->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $prepared_post->post_type );
 
 		// Post status.
 		if (
@@ -1347,7 +1347,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		) {
 			$status = $this->handle_status_param( $request['status'], $post_type );
 
-			if ( is_wp_error( $status ) ) {
+			if ( WP_Load_Functions::is_wp_error( $status ) ) {
 				return $status;
 			}
 
@@ -1356,16 +1356,16 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		// Post date.
 		if ( ! empty( $schema['properties']['date'] ) && ! empty( $request['date'] ) ) {
-			$current_date = isset( $prepared_post->ID ) ? get_post( $prepared_post->ID )->post_date : false;
-			$date_data    = rest_get_date_with_gmt( $request['date'] );
+			$current_date = isset( $prepared_post->ID ) ? WP_Post_Functions::get_post( $prepared_post->ID )->post_date : false;
+			$date_data    = WP_REST_Api_Functions::rest_get_date_with_gmt( $request['date'] );
 
 			if ( ! empty( $date_data ) && $current_date !== $date_data[0] ) {
 				list( $prepared_post->post_date, $prepared_post->post_date_gmt ) = $date_data;
 				$prepared_post->edit_date                                        = true;
 			}
 		} elseif ( ! empty( $schema['properties']['date_gmt'] ) && ! empty( $request['date_gmt'] ) ) {
-			$current_date = isset( $prepared_post->ID ) ? get_post( $prepared_post->ID )->post_date_gmt : false;
-			$date_data    = rest_get_date_with_gmt( $request['date_gmt'], true );
+			$current_date = isset( $prepared_post->ID ) ? WP_Post_Functions::get_post( $prepared_post->ID )->post_date_gmt : false;
+			$date_data    = WP_REST_Api_Functions::rest_get_date_with_gmt( $request['date_gmt'], true );
 
 			if ( ! empty( $date_data ) && $current_date !== $date_data[1] ) {
 				list( $prepared_post->post_date, $prepared_post->post_date_gmt ) = $date_data;
@@ -1395,8 +1395,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			$post_author    = (int) $request['author'];
 			$current_author = isset( $existing_post ) ? (int) $existing_post->post_author : 0;
 
-			if ( get_current_user_id() !== $post_author && $current_author !== $post_author ) {
-				if ( ! is_user_member_of_blog( $post_author ) ) {
+			if ( WP_User_Functions::get_current_user_id() !== $post_author && $current_author !== $post_author ) {
+				if ( ! WP_User_Functions::is_user_member_of_blog( $post_author ) ) {
 					return new WP_Error(
 						'rest_invalid_author',
 						__( 'Invalid author ID.' ),
@@ -1421,7 +1421,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 					);
 				}
 
-				if ( ! empty( $prepared_post->ID ) && is_sticky( $prepared_post->ID ) ) {
+				if ( ! empty( $prepared_post->ID ) && WP_Post_Functions::is_sticky( $prepared_post->ID ) ) {
 					return new WP_Error(
 						'rest_invalid_field',
 						__( 'A sticky post can not be password protected.' ),
@@ -1432,7 +1432,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $schema['properties']['sticky'] ) && ! empty( $request['sticky'] ) ) {
-			if ( ! empty( $prepared_post->ID ) && post_password_required( $prepared_post->ID ) ) {
+			if ( ! empty( $prepared_post->ID ) && WP_Post_Template_Functions::post_password_required( $prepared_post->ID ) ) {
 				return new WP_Error(
 					'rest_invalid_field',
 					__( 'A password protected post can not be set to sticky.' ),
@@ -1446,7 +1446,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			if ( 0 === (int) $request['parent'] ) {
 				$prepared_post->post_parent = 0;
 			} else {
-				$parent = get_post( (int) $request['parent'] );
+				$parent = WP_Post_Functions::get_post( (int) $request['parent'] );
 
 				if ( empty( $parent ) ) {
 					return new WP_Error(
@@ -1506,7 +1506,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$content_like_post_types = apply_filters( 'rest_block_hooks_post_types', $content_like_post_types, $this->post_type, $prepared_post );
 
 		if ( in_array( $this->post_type, $content_like_post_types, true ) ) {
-			$prepared_post = update_ignored_hooked_blocks_postmeta( $prepared_post );
+			$prepared_post = WP_Blocks_Functions::update_ignored_hooked_blocks_postmeta( $prepared_post );
 		}
 
 		/**
@@ -1545,14 +1545,14 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		if ( $request['id'] ) {
 			$post = $this->get_post( $request['id'] );
 
-			if ( ! is_wp_error( $post ) && $post->post_status === $status ) {
+			if ( ! WP_Load_Functions::is_wp_error( $post ) && $post->post_status === $status ) {
 				return true;
 			}
 		}
 
 		$args = $request->get_attributes()['args'][ $param ];
 
-		return rest_validate_value_from_schema( $status, $args, $param );
+		return WP_REST_Api_Functions::rest_validate_value_from_schema( $status, $args, $param );
 	}
 
 	/**
@@ -1571,26 +1571,26 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			case 'pending':
 				break;
 			case 'private':
-				if ( ! current_user_can( $post_type->cap->publish_posts ) ) {
+				if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
 					return new WP_Error(
 						'rest_cannot_publish',
 						__( 'Sorry, you are not allowed to create private posts in this post type.' ),
-						array( 'status' => rest_authorization_required_code() )
+						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 					);
 				}
 				break;
 			case 'publish':
 			case 'future':
-				if ( ! current_user_can( $post_type->cap->publish_posts ) ) {
+				if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
 					return new WP_Error(
 						'rest_cannot_publish',
 						__( 'Sorry, you are not allowed to publish posts in this post type.' ),
-						array( 'status' => rest_authorization_required_code() )
+						array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 					);
 				}
 				break;
 			default:
-				if ( ! get_post_status_object( $post_status ) ) {
+				if ( ! WP_Post_Functions::get_post_status_object( $post_status ) ) {
 					$post_status = 'draft';
 				}
 				break;
@@ -1612,7 +1612,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		$featured_media = (int) $featured_media;
 		if ( $featured_media ) {
-			$result = set_post_thumbnail( $post_id, $featured_media );
+			$result = WP_Post_Functions::set_post_thumbnail( $post_id, $featured_media );
 			if ( $result ) {
 				return true;
 			} else {
@@ -1623,7 +1623,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				);
 			}
 		} else {
-			return delete_post_thumbnail( $post_id );
+			return WP_Post_Functions::delete_post_thumbnail( $post_id );
 		}
 	}
 
@@ -1643,8 +1643,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( $request['id'] ) {
-			$post             = get_post( $request['id'] );
-			$current_template = get_page_template_slug( $request['id'] );
+			$post             = WP_Post_Functions::get_post( $request['id'] );
+			$current_template = WP_Post_Template_Functions::get_page_template_slug( $request['id'] );
 		} else {
 			$post             = null;
 			$current_template = '';
@@ -1656,7 +1656,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		// If this is a create request, get_post() will return null and wp theme will fallback to the passed post type.
-		$allowed_templates = wp_get_theme()->get_page_templates( $post, $this->post_type );
+		$allowed_templates = WP_Theme_Functions::wp_get_theme()->get_page_templates( $post, $this->post_type );
 
 		if ( isset( $allowed_templates[ $template ] ) ) {
 			return true;
@@ -1681,11 +1681,11 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	public function handle_template( $template, $post_id, $validate = false ) {
 
-		if ( $validate && ! array_key_exists( $template, wp_get_theme()->get_page_templates( get_post( $post_id ) ) ) ) {
+		if ( $validate && ! array_key_exists( $template, WP_Theme_Functions::wp_get_theme()->get_page_templates( WP_Post_Functions::get_post( $post_id ) ) ) ) {
 			$template = '';
 		}
 
-		update_post_meta( $post_id, '_wp_page_template', $template );
+		WP_Post_Functions::update_post_meta( $post_id, '_wp_page_template', $template );
 	}
 
 	/**
@@ -1698,7 +1698,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return null|WP_Error WP_Error on an error assigning any of the terms, otherwise null.
 	 */
 	protected function handle_terms( $post_id, $request ) {
-		$taxonomies = wp_list_filter( get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
@@ -1707,9 +1707,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				continue;
 			}
 
-			$result = wp_set_object_terms( $post_id, $request[ $base ], $taxonomy->name );
+			$result = WP_Taxonomy_Functions::wp_set_object_terms( $post_id, $request[ $base ], $taxonomy->name );
 
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				return $result;
 			}
 		}
@@ -1726,7 +1726,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return bool Whether the current user can assign the provided terms.
 	 */
 	protected function check_assign_terms_permission( $request ) {
-		$taxonomies = wp_list_filter( get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
 
@@ -1736,11 +1736,11 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 			foreach ( (array) $request[ $base ] as $term_id ) {
 				// Invalid terms will be rejected later.
-				if ( ! get_term( $term_id, $taxonomy->name ) ) {
+				if ( ! WP_Taxonomy_Functions::get_term( $term_id, $taxonomy->name ) ) {
 					continue;
 				}
 
-				if ( ! current_user_can( 'assign_term', (int) $term_id ) ) {
+				if ( ! WP_Capabilities_Functions::current_user_can( 'assign_term', (int) $term_id ) ) {
 					return false;
 				}
 			}
@@ -1759,7 +1759,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	protected function check_is_post_type_allowed( $post_type ) {
 		if ( ! is_object( $post_type ) ) {
-			$post_type = get_post_type_object( $post_type );
+			$post_type = WP_Post_Functions::get_post_type_object( $post_type );
 		}
 
 		if ( ! empty( $post_type ) && ! empty( $post_type->show_in_rest ) ) {
@@ -1780,24 +1780,24 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return bool Whether the post can be read.
 	 */
 	public function check_read_permission( $post ) {
-		$post_type = get_post_type_object( $post->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 		if ( ! $this->check_is_post_type_allowed( $post_type ) ) {
 			return false;
 		}
 
 		// Is the post readable?
-		if ( 'publish' === $post->post_status || current_user_can( 'read_post', $post->ID ) ) {
+		if ( 'publish' === $post->post_status || WP_Capabilities_Functions::current_user_can( 'read_post', $post->ID ) ) {
 			return true;
 		}
 
-		$post_status_obj = get_post_status_object( $post->post_status );
+		$post_status_obj = WP_Post_Functions::get_post_status_object( $post->post_status );
 		if ( $post_status_obj && $post_status_obj->public ) {
 			return true;
 		}
 
 		// Can we read the parent if we're inheriting?
 		if ( 'inherit' === $post->post_status && $post->post_parent > 0 ) {
-			$parent = get_post( $post->post_parent );
+			$parent = WP_Post_Functions::get_post( $post->post_parent );
 			if ( $parent ) {
 				return $this->check_read_permission( $parent );
 			}
@@ -1823,13 +1823,13 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return bool Whether the post can be edited.
 	 */
 	protected function check_update_permission( $post ) {
-		$post_type = get_post_type_object( $post->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 
 		if ( ! $this->check_is_post_type_allowed( $post_type ) ) {
 			return false;
 		}
 
-		return current_user_can( 'edit_post', $post->ID );
+		return WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID );
 	}
 
 	/**
@@ -1841,13 +1841,13 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return bool Whether the post can be created.
 	 */
 	protected function check_create_permission( $post ) {
-		$post_type = get_post_type_object( $post->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 
 		if ( ! $this->check_is_post_type_allowed( $post_type ) ) {
 			return false;
 		}
 
-		return current_user_can( $post_type->cap->create_posts );
+		return WP_Capabilities_Functions::current_user_can( $post_type->cap->create_posts );
 	}
 
 	/**
@@ -1859,13 +1859,13 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return bool Whether the post can be deleted.
 	 */
 	protected function check_delete_permission( $post ) {
-		$post_type = get_post_type_object( $post->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 
 		if ( ! $this->check_is_post_type_allowed( $post_type ) ) {
 			return false;
 		}
 
-		return current_user_can( 'delete_post', $post->ID );
+		return WP_Capabilities_Functions::current_user_can( 'delete_post', $post->ID );
 	}
 
 	/**
@@ -1886,7 +1886,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		$GLOBALS['post'] = $post;
 
-		setup_postdata( $post );
+		WP_Query_Functions::setup_postdata( $post );
 
 		// Don't prepare the response body for HEAD requests.
 		if ( $request->is_method( 'HEAD' ) ) {
@@ -1899,15 +1899,15 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		// Base fields for every post.
 		$data = array();
 
-		if ( rest_is_field_included( 'id', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'id', $fields ) ) {
 			$data['id'] = $post->ID;
 		}
 
-		if ( rest_is_field_included( 'date', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'date', $fields ) ) {
 			$data['date'] = $this->prepare_date_response( $post->post_date_gmt, $post->post_date );
 		}
 
-		if ( rest_is_field_included( 'date_gmt', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'date_gmt', $fields ) ) {
 			/*
 			 * For drafts, `post_date_gmt` may not be set, indicating that the date
 			 * of the draft should be updated each time it is saved (see #38883).
@@ -1915,14 +1915,14 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			 * with the site's timezone offset applied.
 			 */
 			if ( '0000-00-00 00:00:00' === $post->post_date_gmt ) {
-				$post_date_gmt = get_gmt_from_date( $post->post_date );
+				$post_date_gmt = WP_Formatting_Functions::get_gmt_from_date( $post->post_date );
 			} else {
 				$post_date_gmt = $post->post_date_gmt;
 			}
 			$data['date_gmt'] = $this->prepare_date_response( $post_date_gmt );
 		}
 
-		if ( rest_is_field_included( 'guid', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'guid', $fields ) ) {
 			$data['guid'] = array(
 				/** This filter is documented in wp-includes/post-template.php */
 				'rendered' => apply_filters( 'get_the_guid', $post->guid, $post->ID ),
@@ -1930,58 +1930,58 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( rest_is_field_included( 'modified', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'modified', $fields ) ) {
 			$data['modified'] = $this->prepare_date_response( $post->post_modified_gmt, $post->post_modified );
 		}
 
-		if ( rest_is_field_included( 'modified_gmt', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'modified_gmt', $fields ) ) {
 			/*
 			 * For drafts, `post_modified_gmt` may not be set (see `post_date_gmt` comments
 			 * above). In this case, shim the value based on the `post_modified` field
 			 * with the site's timezone offset applied.
 			 */
 			if ( '0000-00-00 00:00:00' === $post->post_modified_gmt ) {
-				$post_modified_gmt = gmdate( 'Y-m-d H:i:s', strtotime( $post->post_modified ) - (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
+				$post_modified_gmt = gmdate( 'Y-m-d H:i:s', strtotime( $post->post_modified ) - (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
 			} else {
 				$post_modified_gmt = $post->post_modified_gmt;
 			}
 			$data['modified_gmt'] = $this->prepare_date_response( $post_modified_gmt );
 		}
 
-		if ( rest_is_field_included( 'password', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'password', $fields ) ) {
 			$data['password'] = $post->post_password;
 		}
 
-		if ( rest_is_field_included( 'slug', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'slug', $fields ) ) {
 			$data['slug'] = $post->post_name;
 		}
 
-		if ( rest_is_field_included( 'status', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'status', $fields ) ) {
 			$data['status'] = $post->post_status;
 		}
 
-		if ( rest_is_field_included( 'type', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'type', $fields ) ) {
 			$data['type'] = $post->post_type;
 		}
 
-		if ( rest_is_field_included( 'link', $fields ) ) {
-			$data['link'] = get_permalink( $post->ID );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'link', $fields ) ) {
+			$data['link'] = WP_Link_Template_Functions::get_permalink( $post->ID );
 		}
 
-		if ( rest_is_field_included( 'title', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title', $fields ) ) {
 			$data['title'] = array();
 		}
-		if ( rest_is_field_included( 'title.raw', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.raw', $fields ) ) {
 			$data['title']['raw'] = $post->post_title;
 		}
-		if ( rest_is_field_included( 'title.rendered', $fields ) ) {
-			add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'title.rendered', $fields ) ) {
+			WP_Plugin_Functions::add_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			WP_Plugin_Functions::add_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 
-			$data['title']['rendered'] = get_the_title( $post->ID );
+			$data['title']['rendered'] = WP_Post_Template_Functions::get_the_title( $post->ID );
 
-			remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
-			remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
+			WP_Plugin_Functions::remove_filter( 'protected_title_format', array( $this, 'protected_title_format' ) );
+			WP_Plugin_Functions::remove_filter( 'private_title_format', array( $this, 'protected_title_format' ) );
 		}
 
 		$has_password_filter = false;
@@ -1989,36 +1989,36 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		if ( $this->can_access_password_content( $post, $request ) ) {
 			$this->password_check_passed[ $post->ID ] = true;
 			// Allow access to the post, permissions already checked before.
-			add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
+			WP_Plugin_Functions::add_filter( 'post_password_required', array( $this, 'check_password_required' ), 10, 2 );
 
 			$has_password_filter = true;
 		}
 
-		if ( rest_is_field_included( 'content', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'content', $fields ) ) {
 			$data['content'] = array();
 		}
-		if ( rest_is_field_included( 'content.raw', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'content.raw', $fields ) ) {
 			$data['content']['raw'] = $post->post_content;
 		}
-		if ( rest_is_field_included( 'content.rendered', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'content.rendered', $fields ) ) {
 			/** This filter is documented in wp-includes/post-template.php */
-			$data['content']['rendered'] = post_password_required( $post ) ? '' : apply_filters( 'the_content', $post->post_content );
+			$data['content']['rendered'] = WP_Post_Template_Functions::post_password_required( $post ) ? '' : apply_filters( 'the_content', $post->post_content );
 		}
-		if ( rest_is_field_included( 'content.protected', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'content.protected', $fields ) ) {
 			$data['content']['protected'] = (bool) $post->post_password;
 		}
-		if ( rest_is_field_included( 'content.block_version', $fields ) ) {
-			$data['content']['block_version'] = block_version( $post->post_content );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'content.block_version', $fields ) ) {
+			$data['content']['block_version'] = WP_Blocks_Functions::block_version( $post->post_content );
 		}
 
-		if ( rest_is_field_included( 'excerpt', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'excerpt', $fields ) ) {
 			if ( isset( $request['excerpt_length'] ) ) {
 				$excerpt_length          = $request['excerpt_length'];
 				$override_excerpt_length = static function () use ( $excerpt_length ) {
 					return $excerpt_length;
 				};
 
-				add_filter(
+				WP_Plugin_Functions::add_filter(
 					'excerpt_length',
 					$override_excerpt_length,
 					PHP_INT_MAX
@@ -2033,12 +2033,12 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 			$data['excerpt'] = array(
 				'raw'       => $post->post_excerpt,
-				'rendered'  => post_password_required( $post ) ? '' : $excerpt,
+				'rendered'  => WP_Post_Template_Functions::post_password_required( $post ) ? '' : $excerpt,
 				'protected' => (bool) $post->post_password,
 			);
 
 			if ( isset( $override_excerpt_length ) ) {
-				remove_filter(
+				WP_Plugin_Functions::remove_filter(
 					'excerpt_length',
 					$override_excerpt_length,
 					PHP_INT_MAX
@@ -2048,39 +2048,39 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		if ( $has_password_filter ) {
 			// Reset filter.
-			remove_filter( 'post_password_required', array( $this, 'check_password_required' ) );
+			WP_Plugin_Functions::remove_filter( 'post_password_required', array( $this, 'check_password_required' ) );
 		}
 
-		if ( rest_is_field_included( 'author', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'author', $fields ) ) {
 			$data['author'] = (int) $post->post_author;
 		}
 
-		if ( rest_is_field_included( 'featured_media', $fields ) ) {
-			$data['featured_media'] = (int) get_post_thumbnail_id( $post->ID );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'featured_media', $fields ) ) {
+			$data['featured_media'] = (int) WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post->ID );
 		}
 
-		if ( rest_is_field_included( 'parent', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'parent', $fields ) ) {
 			$data['parent'] = (int) $post->post_parent;
 		}
 
-		if ( rest_is_field_included( 'menu_order', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'menu_order', $fields ) ) {
 			$data['menu_order'] = (int) $post->menu_order;
 		}
 
-		if ( rest_is_field_included( 'comment_status', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'comment_status', $fields ) ) {
 			$data['comment_status'] = $post->comment_status;
 		}
 
-		if ( rest_is_field_included( 'ping_status', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'ping_status', $fields ) ) {
 			$data['ping_status'] = $post->ping_status;
 		}
 
-		if ( rest_is_field_included( 'sticky', $fields ) ) {
-			$data['sticky'] = is_sticky( $post->ID );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'sticky', $fields ) ) {
+			$data['sticky'] = WP_Post_Functions::is_sticky( $post->ID );
 		}
 
-		if ( rest_is_field_included( 'template', $fields ) ) {
-			$template = get_page_template_slug( $post->ID );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'template', $fields ) ) {
+			$template = WP_Post_Template_Functions::get_page_template_slug( $post->ID );
 			if ( $template ) {
 				$data['template'] = $template;
 			} else {
@@ -2088,8 +2088,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			}
 		}
 
-		if ( rest_is_field_included( 'format', $fields ) ) {
-			$data['format'] = get_post_format( $post->ID );
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'format', $fields ) ) {
+			$data['format'] = WP_Post_Formats_Functions::get_post_format( $post->ID );
 
 			// Fill in blank post format.
 			if ( empty( $data['format'] ) ) {
@@ -2097,32 +2097,32 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			}
 		}
 
-		if ( rest_is_field_included( 'meta', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'meta', $fields ) ) {
 			$data['meta'] = $this->meta->get_value( $post->ID, $request );
 		}
 
-		$taxonomies = wp_list_filter( get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
 
-			if ( rest_is_field_included( $base, $fields ) ) {
-				$terms         = get_the_terms( $post, $taxonomy->name );
-				$data[ $base ] = $terms ? array_values( wp_list_pluck( $terms, 'term_id' ) ) : array();
+			if ( WP_REST_Api_Functions::rest_is_field_included( $base, $fields ) ) {
+				$terms         = WP_Category_Template_Functions::get_the_terms( $post, $taxonomy->name );
+				$data[ $base ] = $terms ? array_values( WP_Functions_Functions::wp_list_pluck( $terms, 'term_id' ) ) : array();
 			}
 		}
 
-		$post_type_obj = get_post_type_object( $post->post_type );
-		if ( is_post_type_viewable( $post_type_obj ) && $post_type_obj->public ) {
-			$permalink_template_requested = rest_is_field_included( 'permalink_template', $fields );
-			$generated_slug_requested     = rest_is_field_included( 'generated_slug', $fields );
+		$post_type_obj = WP_Post_Functions::get_post_type_object( $post->post_type );
+		if ( WP_Post_Functions::is_post_type_viewable( $post_type_obj ) && $post_type_obj->public ) {
+			$permalink_template_requested = WP_REST_Api_Functions::rest_is_field_included( 'permalink_template', $fields );
+			$generated_slug_requested     = WP_REST_Api_Functions::rest_is_field_included( 'generated_slug', $fields );
 
 			if ( $permalink_template_requested || $generated_slug_requested ) {
 				if ( ! function_exists( 'get_sample_permalink' ) ) {
 					WP_Admin_Post_Functions::register_legacy_functions();
 				}
 
-				$sample_permalink = get_sample_permalink( $post->ID, $post->post_title, '' );
+				$sample_permalink = WP_Admin_Post_Functions::get_sample_permalink( $post->ID, $post->post_title, '' );
 
 				if ( $permalink_template_requested ) {
 					$data['permalink_template'] = $sample_permalink[0];
@@ -2133,8 +2133,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				}
 			}
 
-			if ( rest_is_field_included( 'class_list', $fields ) ) {
-				$data['class_list'] = get_post_class( array(), $post->ID );
+			if ( WP_REST_Api_Functions::rest_is_field_included( 'class_list', $fields ) ) {
+				$data['class_list'] = WP_Post_Template_Functions::get_post_class( array(), $post->ID );
 			}
 		}
 
@@ -2143,9 +2143,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$data    = $this->filter_response_by_context( $data, $context );
 
 		// Wrap the data in a response object.
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$links = $this->prepare_links( $post );
 			$response->add_links( $links );
 
@@ -2174,7 +2174,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$content_like_post_types = apply_filters( 'rest_block_hooks_post_types', $content_like_post_types, $this->post_type, $post );
 
 		if ( in_array( $this->post_type, $content_like_post_types, true ) ) {
-			$response = insert_hooked_blocks_into_rest_response( $response, $post );
+			$response = WP_Blocks_Functions::insert_hooked_blocks_into_rest_response( $response, $post );
 		}
 
 		/**
@@ -2224,27 +2224,27 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		// Entity meta.
 		$links = array(
 			'self'       => array(
-				'href' => rest_url( rest_get_route_for_post( $post->ID ) ),
+				'href' => WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $post->ID ) ),
 			),
 			'collection' => array(
-				'href' => rest_url( rest_get_route_for_post_type_items( $this->post_type ) ),
+				'href' => WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post_type_items( $this->post_type ) ),
 			),
 			'about'      => array(
-				'href' => rest_url( 'wp/v2/types/' . $this->post_type ),
+				'href' => WP_REST_Api_Functions::rest_url( 'wp/v2/types/' . $this->post_type ),
 			),
 		);
 
-		if ( ( in_array( $post->post_type, array( 'post', 'page' ), true ) || post_type_supports( $post->post_type, 'author' ) )
+		if ( ( in_array( $post->post_type, array( 'post', 'page' ), true ) || WP_Post_Functions::post_type_supports( $post->post_type, 'author' ) )
 			&& ! empty( $post->post_author ) ) {
 			$links['author'] = array(
-				'href'       => rest_url( 'wp/v2/users/' . $post->post_author ),
+				'href'       => WP_REST_Api_Functions::rest_url( 'wp/v2/users/' . $post->post_author ),
 				'embeddable' => true,
 			);
 		}
 
-		if ( in_array( $post->post_type, array( 'post', 'page' ), true ) || post_type_supports( $post->post_type, 'comments' ) ) {
-			$replies_url = rest_url( 'wp/v2/comments' );
-			$replies_url = add_query_arg( 'post', $post->ID, $replies_url );
+		if ( in_array( $post->post_type, array( 'post', 'page' ), true ) || WP_Post_Functions::post_type_supports( $post->post_type, 'comments' ) ) {
+			$replies_url = WP_REST_Api_Functions::rest_url( 'wp/v2/comments' );
+			$replies_url = WP_Functions_Functions::add_query_arg( 'post', $post->ID, $replies_url );
 
 			$links['replies'] = array(
 				'href'       => $replies_url,
@@ -2252,37 +2252,37 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( in_array( $post->post_type, array( 'post', 'page' ), true ) || post_type_supports( $post->post_type, 'revisions' ) ) {
-			$revisions       = wp_get_latest_revision_id_and_total_count( $post->ID );
-			$revisions_count = ! is_wp_error( $revisions ) ? $revisions['count'] : 0;
+		if ( in_array( $post->post_type, array( 'post', 'page' ), true ) || WP_Post_Functions::post_type_supports( $post->post_type, 'revisions' ) ) {
+			$revisions       = WP_Revision_Functions::wp_get_latest_revision_id_and_total_count( $post->ID );
+			$revisions_count = ! WP_Load_Functions::is_wp_error( $revisions ) ? $revisions['count'] : 0;
 			$revisions_base  = sprintf( '/%s/%s/%d/revisions', $this->namespace, $this->rest_base, $post->ID );
 
 			$links['version-history'] = array(
-				'href'  => rest_url( $revisions_base ),
+				'href'  => WP_REST_Api_Functions::rest_url( $revisions_base ),
 				'count' => $revisions_count,
 			);
 
 			if ( $revisions_count > 0 ) {
 				$links['predecessor-version'] = array(
-					'href' => rest_url( $revisions_base . '/' . $revisions['latest_id'] ),
+					'href' => WP_REST_Api_Functions::rest_url( $revisions_base . '/' . $revisions['latest_id'] ),
 					'id'   => $revisions['latest_id'],
 				);
 			}
 		}
 
-		$post_type_obj = get_post_type_object( $post->post_type );
+		$post_type_obj = WP_Post_Functions::get_post_type_object( $post->post_type );
 
 		if ( $post_type_obj->hierarchical && ! empty( $post->post_parent ) ) {
 			$links['up'] = array(
-				'href'       => rest_url( rest_get_route_for_post( $post->post_parent ) ),
+				'href'       => WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $post->post_parent ) ),
 				'embeddable' => true,
 			);
 		}
 
 		// If we have a featured media, add that.
-		$featured_media = get_post_thumbnail_id( $post->ID );
-		if ( $featured_media && ( 'publish' === get_post_status( $featured_media ) || current_user_can( 'read_post', $featured_media ) ) ) {
-			$image_url = rest_url( rest_get_route_for_post( $featured_media ) );
+		$featured_media = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post->ID );
+		if ( $featured_media && ( 'publish' === WP_Post_Functions::get_post_status( $featured_media ) || WP_Capabilities_Functions::current_user_can( 'read_post', $featured_media ) ) ) {
+			$image_url = WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $featured_media ) );
 
 			$links['https://api.w.org/featuredmedia'] = array(
 				'href'       => $image_url,
@@ -2291,30 +2291,30 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		if ( ! in_array( $post->post_type, array( 'attachment', 'nav_menu_item', 'revision' ), true ) ) {
-			$attachments_url = rest_url( rest_get_route_for_post_type_items( 'attachment' ) );
-			$attachments_url = add_query_arg( 'parent', $post->ID, $attachments_url );
+			$attachments_url = WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post_type_items( 'attachment' ) );
+			$attachments_url = WP_Functions_Functions::add_query_arg( 'parent', $post->ID, $attachments_url );
 
 			$links['https://api.w.org/attachment'] = array(
 				'href' => $attachments_url,
 			);
 		}
 
-		$taxonomies = get_object_taxonomies( $post->post_type );
+		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $post->post_type );
 
 		if ( ! empty( $taxonomies ) ) {
 			$links['https://api.w.org/term'] = array();
 
 			foreach ( $taxonomies as $tax ) {
-				$taxonomy_route = rest_get_route_for_taxonomy_items( $tax );
+				$taxonomy_route = WP_REST_Api_Functions::rest_get_route_for_taxonomy_items( $tax );
 
 				// Skip taxonomies that are not public.
 				if ( empty( $taxonomy_route ) ) {
 					continue;
 				}
-				$terms_url = add_query_arg(
+				$terms_url = WP_Functions_Functions::add_query_arg(
 					'post',
 					$post->ID,
-					rest_url( $taxonomy_route )
+					WP_REST_Api_Functions::rest_url( $taxonomy_route )
 				);
 
 				$links['https://api.w.org/term'][] = array(
@@ -2346,24 +2346,24 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		$rels = array();
 
-		$post_type = get_post_type_object( $post->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 
-		if ( 'attachment' !== $this->post_type && current_user_can( $post_type->cap->publish_posts ) ) {
+		if ( 'attachment' !== $this->post_type && WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
 			$rels[] = 'https://api.w.org/action-publish';
 		}
 
-		if ( current_user_can( 'unfiltered_html' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
 			$rels[] = 'https://api.w.org/action-unfiltered-html';
 		}
 
 		if ( 'post' === $post_type->name ) {
-			if ( current_user_can( $post_type->cap->edit_others_posts ) && current_user_can( $post_type->cap->publish_posts ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) && WP_Capabilities_Functions::current_user_can( $post_type->cap->publish_posts ) ) {
 				$rels[] = 'https://api.w.org/action-sticky';
 			}
 		}
 
-		if ( post_type_supports( $post_type->name, 'author' ) ) {
-			if ( current_user_can( $post_type->cap->edit_others_posts ) ) {
+		if ( WP_Post_Functions::post_type_supports( $post_type->name, 'author' ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_others_posts ) ) {
 				$rels[] = 'https://api.w.org/action-assign-author';
 			}
 		}
@@ -2386,24 +2386,24 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		 * so it requires the same capability as the settings route. The current homepage
 		 * and posts page get neither link.
 		 */
-		if ( 'page' === $post_type->name && 'publish' === $post->post_status && current_user_can( 'manage_options' ) ) {
-			if ( (int) get_option( 'page_on_front' ) !== $post->ID && (int) get_option( 'page_for_posts' ) !== $post->ID ) {
+		if ( 'page' === $post_type->name && 'publish' === $post->post_status && WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
+			if ( (int) WP_Option_Functions::get_option( 'page_on_front' ) !== $post->ID && (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== $post->ID ) {
 				$rels[] = 'https://api.w.org/action-set-homepage';
 				$rels[] = 'https://api.w.org/action-set-posts-page';
 			}
 		}
 
-		$taxonomies = wp_list_filter( get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $tax ) {
 			$tax_base   = ! empty( $tax->rest_base ) ? $tax->rest_base : $tax->name;
-			$create_cap = is_taxonomy_hierarchical( $tax->name ) ? $tax->cap->edit_terms : $tax->cap->assign_terms;
+			$create_cap = WP_Taxonomy_Functions::is_taxonomy_hierarchical( $tax->name ) ? $tax->cap->edit_terms : $tax->cap->assign_terms;
 
-			if ( current_user_can( $create_cap ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( $create_cap ) ) {
 				$rels[] = 'https://api.w.org/action-create-' . $tax_base;
 			}
 
-			if ( current_user_can( $tax->cap->assign_terms ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( $tax->cap->assign_terms ) ) {
 				$rels[] = 'https://api.w.org/action-assign-' . $tax_base;
 			}
 		}
@@ -2506,7 +2506,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				'status'       => array(
 					'description' => __( 'A named status for the post.' ),
 					'type'        => 'string',
-					'enum'        => array_keys( get_post_stati( array( 'internal' => false ) ) ),
+					'enum'        => array_keys( WP_Post_Functions::get_post_stati( array( 'internal' => false ) ) ),
 					'context'     => array( 'view', 'edit' ),
 					'arg_options' => array(
 						'validate_callback' => array( $this, 'check_status' ),
@@ -2526,8 +2526,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			),
 		);
 
-		$post_type_obj = get_post_type_object( $this->post_type );
-		if ( is_post_type_viewable( $post_type_obj ) && $post_type_obj->public ) {
+		$post_type_obj = WP_Post_Functions::get_post_type_object( $this->post_type );
+		if ( WP_Post_Functions::is_post_type_viewable( $post_type_obj ) && $post_type_obj->public ) {
 			$schema['properties']['permalink_template'] = array(
 				'description' => __( 'Permalink template for the post.' ),
 				'type'        => 'string',
@@ -2609,7 +2609,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		foreach ( $post_type_attributes as $attribute ) {
 			if ( isset( $fixed_schemas[ $this->post_type ] ) && ! in_array( $attribute, $fixed_schemas[ $this->post_type ], true ) ) {
 				continue;
-			} elseif ( ! isset( $fixed_schemas[ $this->post_type ] ) && ! post_type_supports( $this->post_type, $attribute ) ) {
+			} elseif ( ! isset( $fixed_schemas[ $this->post_type ] ) && ! WP_Post_Functions::post_type_supports( $this->post_type, $attribute ) ) {
 				continue;
 			}
 
@@ -2749,7 +2749,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 				case 'post-formats':
 					// Get the native post formats and remove the array keys.
-					$formats = array_values( get_post_format_slugs() );
+					$formats = array_values( WP_Post_Formats_Functions::get_post_format_slugs() );
 
 					$schema['properties']['format'] = array(
 						'description' => __( 'The format for the post.' ),
@@ -2783,14 +2783,14 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			),
 		);
 
-		$taxonomies = wp_list_filter( get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
 
 			if ( array_key_exists( $base, $schema['properties'] ) ) {
 				$taxonomy_field_name_with_conflict = ! empty( $taxonomy->rest_base ) ? 'rest_base' : 'name';
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'register_taxonomy',
 					sprintf(
 						/* translators: 1: The taxonomy name, 2: The property name, either 'rest_base' or 'name', 3: The conflicting value. */
@@ -2844,7 +2844,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		// Emit a _doing_it_wrong warning if user tries to add new properties using this filter.
 		$new_fields = array_diff( array_keys( $schema['properties'] ), $schema_fields );
 		if ( count( $new_fields ) > 0 ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: register_rest_field */
@@ -2870,7 +2870,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 */
 	protected function get_schema_links() {
 
-		$href = rest_url( "{$this->namespace}/{$this->rest_base}/{id}" );
+		$href = WP_REST_Api_Functions::rest_url( "{$this->namespace}/{$this->rest_base}/{id}" );
 
 		$links = array();
 
@@ -2926,7 +2926,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( post_type_supports( $this->post_type, 'author' ) ) {
+		if ( WP_Post_Functions::post_type_supports( $this->post_type, 'author' ) ) {
 			$links[] = array(
 				'rel'          => 'https://api.w.org/action-assign-author',
 				'title'        => __( 'The current user can change the author on this post.' ),
@@ -2962,7 +2962,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		$taxonomies = wp_list_filter( get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		foreach ( $taxonomies as $tax ) {
 			$tax_base = ! empty( $tax->rest_base ) ? $tax->rest_base : $tax->name;
@@ -3036,7 +3036,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			'format'      => 'date-time',
 		);
 
-		if ( post_type_supports( $this->post_type, 'author' ) ) {
+		if ( WP_Post_Functions::post_type_supports( $this->post_type, 'author' ) ) {
 			$query_params['author']         = array(
 				'description' => __( 'Limit result set to posts assigned to specific authors.' ),
 				'type'        => 'array',
@@ -3085,7 +3085,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			'default'     => array(),
 		);
 
-		if ( 'page' === $this->post_type || post_type_supports( $this->post_type, 'page-attributes' ) ) {
+		if ( 'page' === $this->post_type || WP_Post_Functions::post_type_supports( $this->post_type, 'page-attributes' ) ) {
 			$query_params['menu_order'] = array(
 				'description' => __( 'Limit result set to posts with a specific menu_order value.' ),
 				'type'        => 'integer',
@@ -3128,11 +3128,11 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			),
 		);
 
-		if ( 'page' === $this->post_type || post_type_supports( $this->post_type, 'page-attributes' ) ) {
+		if ( 'page' === $this->post_type || WP_Post_Functions::post_type_supports( $this->post_type, 'page-attributes' ) ) {
 			$query_params['orderby']['enum'][] = 'menu_order';
 		}
 
-		$post_type = get_post_type_object( $this->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
 
 		if ( $post_type->hierarchical || 'attachment' === $this->post_type ) {
 			$query_params['parent']         = array(
@@ -3176,7 +3176,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			'description'       => __( 'Limit result set to posts assigned one or more statuses.' ),
 			'type'              => 'array',
 			'items'             => array(
-				'enum' => array_merge( array_keys( get_post_stati() ), array( 'any' ) ),
+				'enum' => array_merge( array_keys( WP_Post_Functions::get_post_stati() ), array( 'any' ) ),
 				'type' => 'string',
 			),
 			'sanitize_callback' => array( $this, 'sanitize_post_statuses' ),
@@ -3197,13 +3197,13 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( post_type_supports( $this->post_type, 'post-formats' ) ) {
+		if ( WP_Post_Functions::post_type_supports( $this->post_type, 'post-formats' ) ) {
 			$query_params['format'] = array(
 				'description' => __( 'Limit result set to items assigned one or more given formats.' ),
 				'type'        => 'array',
 				'uniqueItems' => true,
 				'items'       => array(
-					'enum' => array_values( get_post_format_slugs() ),
+					'enum' => array_values( WP_Post_Formats_Functions::get_post_format_slugs() ),
 					'type' => 'string',
 				),
 			);
@@ -3239,7 +3239,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return array|WP_Error A list of valid statuses, otherwise WP_Error object.
 	 */
 	public function sanitize_post_statuses( $statuses, $request, $parameter ) {
-		$statuses = wp_parse_slug_list( $statuses );
+		$statuses = WP_Functions_Functions::wp_parse_slug_list( $statuses );
 
 		// The default status is different in WP_REST_Attachments_Controller.
 		$attributes     = $request->get_attributes();
@@ -3250,18 +3250,18 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				continue;
 			}
 
-			$post_type_obj = get_post_type_object( $this->post_type );
+			$post_type_obj = WP_Post_Functions::get_post_type_object( $this->post_type );
 
-			if ( current_user_can( $post_type_obj->cap->edit_posts ) || 'private' === $status && current_user_can( $post_type_obj->cap->read_private_posts ) ) {
-				$result = rest_validate_request_arg( $status, $request, $parameter );
-				if ( is_wp_error( $result ) ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type_obj->cap->edit_posts ) || 'private' === $status && WP_Capabilities_Functions::current_user_can( $post_type_obj->cap->read_private_posts ) ) {
+				$result = WP_REST_Api_Functions::rest_validate_request_arg( $status, $request, $parameter );
+				if ( WP_Load_Functions::is_wp_error( $result ) ) {
 					return $result;
 				}
 			} else {
 				return new WP_Error(
 					'rest_forbidden_status',
 					__( 'Status is forbidden.' ),
-					array( 'status' => rest_authorization_required_code() )
+					array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 				);
 			}
 		}
@@ -3285,8 +3285,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			$args['tax_query'] = array( 'relation' => $relation );
 		}
 
-		$taxonomies = wp_list_filter(
-			get_object_taxonomies( $this->post_type, 'objects' ),
+		$taxonomies = WP_Functions_Functions::wp_list_filter(
+			WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ),
 			array( 'show_in_rest' => true )
 		);
 
@@ -3301,9 +3301,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				$include_children = false;
 				$operator         = 'IN';
 
-				if ( rest_is_array( $tax_include ) ) {
+				if ( WP_REST_Api_Functions::rest_is_array( $tax_include ) ) {
 					$terms = $tax_include;
-				} elseif ( rest_is_object( $tax_include ) ) {
+				} elseif ( WP_REST_Api_Functions::rest_is_object( $tax_include ) ) {
 					$terms            = empty( $tax_include['terms'] ) ? array() : $tax_include['terms'];
 					$include_children = ! empty( $tax_include['include_children'] );
 
@@ -3327,9 +3327,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				$terms            = array();
 				$include_children = false;
 
-				if ( rest_is_array( $tax_exclude ) ) {
+				if ( WP_REST_Api_Functions::rest_is_array( $tax_exclude ) ) {
 					$terms = $tax_exclude;
-				} elseif ( rest_is_object( $tax_exclude ) ) {
+				} elseif ( WP_REST_Api_Functions::rest_is_object( $tax_exclude ) ) {
 					$terms            = empty( $tax_exclude['terms'] ) ? array() : $tax_exclude['terms'];
 					$include_children = ! empty( $tax_exclude['include_children'] );
 				}
@@ -3358,7 +3358,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 * @return array Updated schema.
 	 */
 	private function prepare_taxonomy_limit_schema( array $query_params ) {
-		$taxonomies = wp_list_filter( get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
+		$taxonomies = WP_Functions_Functions::wp_list_filter( WP_Taxonomy_Functions::get_object_taxonomies( $this->post_type, 'objects' ), array( 'show_in_rest' => true ) );
 
 		if ( ! $taxonomies ) {
 			return $query_params;

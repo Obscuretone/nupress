@@ -40,4 +40,4 @@ function get_block_core_avatar_border_attributes( $attributes ) {
 function register_block_core_avatar() {
 	return WP_Blocks_Avatar_Functions::register_block_core_avatar();
 }
-add_action( 'init', 'register_block_core_avatar' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_avatar' );

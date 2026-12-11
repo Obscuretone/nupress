@@ -42,7 +42,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes(): void {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<name>[a-zA-Z0-9\-\/]+?)/run',
 			array(
@@ -87,7 +87,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function execute_ability( $request ) {
-		$ability = wp_has_ability( $request['name'] ) ? wp_get_ability( $request['name'] ) : null;
+		$ability = WP_Abilities_Api_Functions::wp_has_ability( $request['name'] ) ? WP_Abilities_Api_Functions::wp_get_ability( $request['name'] ) : null;
 		if ( ! $ability ) {
 			return new WP_Error(
 				'rest_ability_not_found',
@@ -98,7 +98,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 
 		$input  = $this->get_input_from_request( $request );
 		$result = $ability->execute( $input );
-		if ( is_wp_error( $result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			return $result;
 		}
 
@@ -106,9 +106,9 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 		 * Preserve empty objects when encoding the result as JSON. Preparation can
 		 * convert empty PHP arrays to stdClass, also within object results.
 		 */
-		$result = wp_prepare_json_value_for_client( $result, $ability->get_output_schema() );
+		$result = WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $result, $ability->get_output_schema() );
 
-		return rest_ensure_response( $result );
+		return WP_REST_Api_Functions::rest_ensure_response( $result );
 	}
 
 	/**
@@ -155,7 +155,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has execution permission, WP_Error object otherwise.
 	 */
 	public function check_ability_permissions( $request ) {
-		$ability = wp_has_ability( $request['name'] ) ? wp_get_ability( $request['name'] ) : null;
+		$ability = WP_Abilities_Api_Functions::wp_has_ability( $request['name'] ) ? WP_Abilities_Api_Functions::wp_get_ability( $request['name'] ) : null;
 		if ( ! $ability || ! $ability->get_meta_item( 'show_in_rest' ) ) {
 			return new WP_Error(
 				'rest_ability_not_found',
@@ -168,25 +168,25 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 			$request->get_method(),
 			$ability->get_meta_item( 'annotations' )
 		);
-		if ( is_wp_error( $is_valid ) ) {
+		if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 			return $is_valid;
 		}
 
 		$input = $ability->prepare_input( $this->get_input_from_request( $request ) );
-		if ( is_wp_error( $input ) ) {
+		if ( WP_Load_Functions::is_wp_error( $input ) ) {
 			return $this->ensure_error_status( $input, 400 );
 		}
 
 		$result = $ability->check_permissions( $input );
-		if ( is_wp_error( $result ) ) {
-			$result->add_data( array( 'status' => rest_authorization_required_code() ) );
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
+			$result->add_data( array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() ) );
 			return $result;
 		}
 		if ( ! $result ) {
 			return new WP_Error(
 				'rest_ability_cannot_execute',
 				__( 'Sorry, you are not allowed to execute this ability.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -244,7 +244,7 @@ class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller {
 	 * @return mixed The unchanged input.
 	 */
 	public function sanitize_input_for_ability( $input, $request ) {
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 
 		return $input;
 	}

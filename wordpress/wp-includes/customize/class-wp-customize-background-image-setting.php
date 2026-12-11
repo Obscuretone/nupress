@@ -32,7 +32,7 @@ final class WP_Customize_Background_Image_Setting extends WP_Customize_Setting {
 	 * @return true Always returns true.
 	 */
 	public function update( $value ) {
-		remove_theme_mod( 'background_image_thumb' );
+		WP_Theme_Functions::remove_theme_mod( 'background_image_thumb' );
 		return true;
 	}
 }

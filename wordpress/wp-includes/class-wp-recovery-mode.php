@@ -92,12 +92,12 @@ class WP_Recovery_Mode {
 	public function initialize() {
 		$this->is_initialized = true;
 
-		add_action( 'wp_logout', array( $this, 'exit_recovery_mode' ) );
-		add_action( 'login_form_' . self::EXIT_ACTION, array( $this, 'handle_exit_recovery_mode' ) );
-		add_action( 'recovery_mode_clean_expired_keys', array( $this, 'clean_expired_keys' ) );
+		WP_Plugin_Functions::add_action( 'wp_logout', array( $this, 'exit_recovery_mode' ) );
+		WP_Plugin_Functions::add_action( 'login_form_' . self::EXIT_ACTION, array( $this, 'handle_exit_recovery_mode' ) );
+		WP_Plugin_Functions::add_action( 'recovery_mode_clean_expired_keys', array( $this, 'clean_expired_keys' ) );
 
-		if ( ! wp_next_scheduled( 'recovery_mode_clean_expired_keys' ) && ! wp_installing() ) {
-			wp_schedule_event( time(), 'daily', 'recovery_mode_clean_expired_keys' );
+		if ( ! WP_Cron_Functions::wp_next_scheduled( 'recovery_mode_clean_expired_keys' ) && ! WP_Load_Functions::wp_installing() ) {
+			WP_Cron_Functions::wp_schedule_event( time(), 'daily', 'recovery_mode_clean_expired_keys' );
 		}
 
 		if ( defined( 'WP_RECOVERY_MODE_SESSION_ID' ) ) {
@@ -174,7 +174,7 @@ class WP_Recovery_Mode {
 		}
 
 		if ( ! $this->is_active() ) {
-			if ( ! is_protected_endpoint() ) {
+			if ( ! WP_Load_Functions::is_protected_endpoint() ) {
 				return new WP_Error( 'non_protected_endpoint', __( 'Error occurred on a non-protected endpoint.' ) );
 			}
 
@@ -211,8 +211,8 @@ class WP_Recovery_Mode {
 		$this->email_service->clear_rate_limit();
 		$this->cookie_service->clear_cookie();
 
-		wp_paused_plugins()->delete_all();
-		wp_paused_themes()->delete_all();
+		WP_Error_Protection_Functions::wp_paused_plugins()->delete_all();
+		WP_Error_Protection_Functions::wp_paused_themes()->delete_all();
 
 		return true;
 	}
@@ -223,11 +223,11 @@ class WP_Recovery_Mode {
 	 * @since 5.2.0
 	 */
 	public function handle_exit_recovery_mode() {
-		$redirect_to = wp_get_referer();
+		$redirect_to = WP_Functions_Functions::wp_get_referer();
 
 		// Safety check in case referrer returns false.
 		if ( ! $redirect_to ) {
-			$redirect_to = is_user_logged_in() ? admin_url() : home_url();
+			$redirect_to = is_user_logged_in() ? WP_Link_Template_Functions::admin_url() : WP_Link_Template_Functions::home_url();
 		}
 
 		if ( ! $this->is_active() ) {
@@ -240,11 +240,11 @@ class WP_Recovery_Mode {
 		}
 
 		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], self::EXIT_ACTION ) ) {
-			wp_die( __( 'Exit recovery mode link expired.' ), 403 );
+			WP_Functions_Functions::wp_die( __( 'Exit recovery mode link expired.' ), 403 );
 		}
 
 		if ( ! $this->exit_recovery_mode() ) {
-			wp_die( __( 'Failed to exit recovery mode. Please try again later.' ) );
+			WP_Functions_Functions::wp_die( __( 'Failed to exit recovery mode. Please try again later.' ) );
 		}
 
 		wp_safe_redirect( $redirect_to );
@@ -270,19 +270,19 @@ class WP_Recovery_Mode {
 	protected function handle_cookie() {
 		$validated = $this->cookie_service->validate_cookie();
 
-		if ( is_wp_error( $validated ) ) {
+		if ( WP_Load_Functions::is_wp_error( $validated ) ) {
 			$this->cookie_service->clear_cookie();
 
 			$validated->add_data( array( 'status' => 403 ) );
-			wp_die( $validated );
+			WP_Functions_Functions::wp_die( $validated );
 		}
 
 		$session_id = $this->cookie_service->get_session_id_from_cookie();
-		if ( is_wp_error( $session_id ) ) {
+		if ( WP_Load_Functions::is_wp_error( $session_id ) ) {
 			$this->cookie_service->clear_cookie();
 
 			$session_id->add_data( array( 'status' => 403 ) );
-			wp_die( $session_id );
+			WP_Functions_Functions::wp_die( $session_id );
 		}
 
 		$this->is_active  = true;
@@ -406,15 +406,15 @@ class WP_Recovery_Mode {
 			return false;
 		}
 
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return false;
 		}
 
-		$network_plugins = wp_get_active_network_plugins();
+		$network_plugins = WP_MS_Load_Functions::wp_get_active_network_plugins();
 
 		foreach ( $network_plugins as $plugin ) {
 			// wp_get_active_network_plugins() returns full paths, while the slug is relative to the plugins directory.
-			$plugin = plugin_basename( $plugin );
+			$plugin = WP_Plugin_Functions::plugin_basename( $plugin );
 
 			if ( $plugin === $extension['slug'] || str_starts_with( $plugin, $extension['slug'] . '/' ) ) {
 				return true;
@@ -441,9 +441,9 @@ class WP_Recovery_Mode {
 
 		switch ( $extension['type'] ) {
 			case 'plugin':
-				return wp_paused_plugins()->set( $extension['slug'], $error );
+				return WP_Error_Protection_Functions::wp_paused_plugins()->set( $extension['slug'], $error );
 			case 'theme':
-				return wp_paused_themes()->set( $extension['slug'], $error );
+				return WP_Error_Protection_Functions::wp_paused_themes()->set( $extension['slug'], $error );
 			default:
 				return false;
 		}
@@ -467,7 +467,7 @@ class WP_Recovery_Mode {
 			require_once ABSPATH . WPINC . '/pluggable.php';
 		}
 
-		$scheme = is_ssl() ? 'https://' : 'http://';
+		$scheme = WP_Load_Functions::is_ssl() ? 'https://' : 'http://';
 
 		$url = "{$scheme}{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
 		wp_safe_redirect( $url );

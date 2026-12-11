@@ -25,7 +25,7 @@ function block_core_paragraph_add_class( $block_content ) {
 	return WP_Blocks_Paragraph_Functions::block_core_paragraph_add_class( $block_content );
 }
 
-add_filter( 'render_block_core/paragraph', 'block_core_paragraph_add_class' );
+WP_Plugin_Functions::add_filter( 'render_block_core/paragraph', 'block_core_paragraph_add_class' );
 
 /**
  * Registers the `core/paragraph` block on server.
@@ -35,4 +35,4 @@ add_filter( 'render_block_core/paragraph', 'block_core_paragraph_add_class' );
 function register_block_core_paragraph() {
 	return WP_Blocks_Paragraph_Functions::register_block_core_paragraph();
 }
-add_action( 'init', 'register_block_core_paragraph' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_paragraph' );

@@ -43,33 +43,33 @@ class WP_Block_Bindings_Post_Data_Functions {
 		}
 
 		// If a post isn't public, we need to prevent unauthorized users from accessing the post data.
-		$post = get_post( $post_id );
-		if ( ( ! is_post_publicly_viewable( $post ) && ! current_user_can( 'read_post', $post_id ) ) || post_password_required( $post ) ) {
+		$post = WP_Post_Functions::get_post( $post_id );
+		if ( ( ! WP_Post_Functions::is_post_publicly_viewable( $post ) && ! WP_Capabilities_Functions::current_user_can( 'read_post', $post_id ) ) || WP_Post_Template_Functions::post_password_required( $post ) ) {
 			return null;
 		}
 
 		if ( 'date' === $field ) {
-			return esc_attr( get_the_date( 'c', $post_id ) );
+			return WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_the_date( 'c', $post_id ) );
 		}
 
 		if ( 'modified' === $field ) {
 			// Only return the modified date if it is later than the publishing date.
-			if ( get_the_modified_date( 'U', $post_id ) > get_the_date( 'U', $post_id ) ) {
-				return esc_attr( get_the_modified_date( 'c', $post_id ) );
+			if ( WP_General_Template_Functions::get_the_modified_date( 'U', $post_id ) > WP_General_Template_Functions::get_the_date( 'U', $post_id ) ) {
+				return WP_Formatting_Functions::esc_attr( WP_General_Template_Functions::get_the_modified_date( 'c', $post_id ) );
 			} else {
 				return '';
 			}
 		}
 
 		if ( 'link' === $field ) {
-			$permalink = get_permalink( $post_id );
-			return false === $permalink ? null : esc_url( $permalink );
+			$permalink = WP_Link_Template_Functions::get_permalink( $post_id );
+			return false === $permalink ? null : WP_Formatting_Functions::esc_url( $permalink );
 		}
 	}
 
 	/** @see _register_block_bindings_post_data_source() */
 	public static function _register_block_bindings_post_data_source() {
-		register_block_bindings_source(
+		WP_Block_Bindings_Functions::register_block_bindings_source(
 			'core/post-data',
 			array(
 				'label'              => _x( 'Post Data', 'block bindings source' ),

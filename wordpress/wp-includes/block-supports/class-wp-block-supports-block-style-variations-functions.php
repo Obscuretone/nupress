@@ -29,7 +29,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 					}
 
 					$value_path = explode( '.', $value['ref'] ?? '' );
-					$ref_value  = _wp_array_get( $theme_json, $value_path );
+					$ref_value  = WP_Functions_Functions::_wp_array_get( $theme_json, $value_path );
 
 					// Only update the current value if the referenced path matched a value.
 					if ( null === $ref_value ) {
@@ -39,7 +39,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 					}
 				} else {
 					// Recursively look for ref instances.
-					wp_resolve_block_style_variation_ref_values( $value, $theme_json );
+					WP_Block_Supports_Block_Style_Variations_Functions::wp_resolve_block_style_variation_ref_values( $value, $theme_json );
 				}
 			}
 		}
@@ -48,7 +48,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 	/** @see wp_render_block_style_variation_support_styles() */
 	public static function wp_render_block_style_variation_support_styles( $parsed_block ) {
 		$classes    = $parsed_block['attrs']['className'] ?? null;
-		$variations = wp_get_block_style_variation_name_from_class( $classes );
+		$variations = WP_Block_Supports_Block_Style_Variations_Functions::wp_get_block_style_variation_name_from_class( $classes );
 
 		if ( ! $variations ) {
 			return $parsed_block;
@@ -75,9 +75,9 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 		 * Recursively resolve any ref values with the appropriate value within the
 		 * theme_json data.
 		 */
-		wp_resolve_block_style_variation_ref_values( $variation_data, $theme_json );
+		WP_Block_Supports_Block_Style_Variations_Functions::wp_resolve_block_style_variation_ref_values( $variation_data, $theme_json );
 
-		$variation_instance = wp_unique_id( $variation . '--' );
+		$variation_instance = WP_Functions_Functions::wp_unique_id( $variation . '--' );
 		$class_name         = "is-style-$variation_instance";
 		$updated_class_name = $parsed_block['attrs']['className'] . " $class_name";
 
@@ -103,7 +103,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 		unset( $variation_data['elements'] );
 		unset( $variation_data['blocks'] );
 
-		_wp_array_set(
+		WP_Functions_Functions::_wp_array_set(
 			$blocks_data,
 			array( $parsed_block['blockName'], 'variations', $variation_instance ),
 			$variation_data
@@ -128,8 +128,8 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 		}
 
 		// Turn off filter that excludes block nodes. They are needed here for the variation's inner block types.
-		if ( ! is_admin() ) {
-			remove_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
+		if ( ! WP_Load_Functions::is_admin() ) {
+			WP_Plugin_Functions::remove_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
 		}
 
 		// Temporarily prevent variation instance from being sanitized while processing theme.json.
@@ -151,22 +151,22 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 		$styles_registry->unregister( $parsed_block['blockName'], $variation_instance );
 
 		// Restore filter that excludes block nodes.
-		if ( ! is_admin() ) {
-			add_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
+		if ( ! WP_Load_Functions::is_admin() ) {
+			WP_Plugin_Functions::add_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
 		}
 
 		if ( empty( $variation_styles ) ) {
 			return $parsed_block;
 		}
 
-		wp_register_style( 'block-style-variation-styles', false, array( 'wp-block-library', 'global-styles' ) );
-		wp_add_inline_style( 'block-style-variation-styles', $variation_styles );
+		WP_Functions_Wp_Styles_Functions::wp_register_style( 'block-style-variation-styles', false, array( 'wp-block-library', 'global-styles' ) );
+		WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'block-style-variation-styles', $variation_styles );
 
 		/*
 		 * Add variation instance class name to block's className string so it can
 		 * be enforced in the block markup via render_block filter.
 		 */
-		_wp_array_set( $parsed_block, array( 'attrs', 'className' ), $updated_class_name );
+		WP_Functions_Functions::_wp_array_set( $parsed_block, array( 'attrs', 'className' ), $updated_class_name );
 
 		return $parsed_block;
 	}
@@ -208,7 +208,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 
 	/** @see wp_enqueue_block_style_variation_styles() */
 	public static function wp_enqueue_block_style_variation_styles() {
-		wp_enqueue_style( 'block-style-variation-styles' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'block-style-variation-styles' );
 	}
 
 	/** @see wp_register_block_style_variations_from_theme_json_partials() */
@@ -224,7 +224,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 				continue;
 			}
 
-			$variation_name  = $variation['slug'] ?? _wp_to_kebab_case( $variation['title'] );
+			$variation_name  = $variation['slug'] ?? WP_Functions_Functions::_wp_to_kebab_case( $variation['title'] );
 			$variation_label = $variation['title'] ?? $variation_name;
 
 			foreach ( $variation['blockTypes'] as $block_type ) {
@@ -232,7 +232,7 @@ class WP_Block_Supports_Block_Style_Variations_Functions {
 
 				// Register block style variation if it hasn't already been registered.
 				if ( ! array_key_exists( $variation_name, $registered_styles ) ) {
-					register_block_style(
+					WP_Blocks_Functions::register_block_style(
 						$block_type,
 						array(
 							'name'  => $variation_name,

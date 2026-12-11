@@ -11,12 +11,12 @@
  * @package WordPress
  */
 
-$format_labels = get_post_format_strings();
+$format_labels = WP_Post_Formats_Functions::get_post_format_strings();
 
 // A theme declares its formats as the first argument of the support. It may
 // also declare the support without arguments, or name a format WordPress
 // does not have.
-$format_support = get_theme_support( 'post-formats' );
+$format_support = WP_Theme_Functions::get_theme_support( 'post-formats' );
 $theme_formats  = is_array( $format_support ) && isset( $format_support[0] ) && is_array( $format_support[0] )
 	? $format_support[0]
 	: array();

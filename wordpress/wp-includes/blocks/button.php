@@ -27,4 +27,4 @@ function render_block_core_button( $attributes, $content ) {
 function register_block_core_button() {
 	return WP_Blocks_Button_Functions::register_block_core_button();
 }
-add_action( 'init', 'register_block_core_button' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_button' );

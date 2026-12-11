@@ -53,17 +53,17 @@ class WP_Connectors_Functions {
 
 		$mu_plugin_dir = wp_normalize_path( WPMU_PLUGIN_DIR );
 		if ( str_starts_with( $path, $mu_plugin_dir . '/' ) ) {
-			$logo_url = plugins_url( substr( $path, strlen( $mu_plugin_dir ) ), WPMU_PLUGIN_DIR . '/.' );
+			$logo_url = WP_Link_Template_Functions::plugins_url( substr( $path, strlen( $mu_plugin_dir ) ), WPMU_PLUGIN_DIR . '/.' );
 			return $logo_url ? $logo_url : null;
 		}
 
 		$plugin_dir = wp_normalize_path( WP_PLUGIN_DIR );
 		if ( str_starts_with( $path, $plugin_dir . '/' ) ) {
-			$logo_url = plugins_url( substr( $path, strlen( $plugin_dir ) ) );
+			$logo_url = WP_Link_Template_Functions::plugins_url( substr( $path, strlen( $plugin_dir ) ) );
 			return $logo_url ? $logo_url : null;
 		}
 
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			'_wp_connectors_resolve_ai_provider_logo_url',
 			__( 'Provider logo path must be located within the plugins or must-use plugins directory.' ),
 			'7.0.0'
@@ -78,8 +78,8 @@ class WP_Connectors_Functions {
 		WP_Connector_Registry::set_instance( $registry );
 
 		// Only register default AI providers if AI support is enabled.
-		if ( wp_supports_ai() ) {
-			_wp_connectors_register_default_ai_providers( $registry );
+		if ( WP_Ai_Client_Functions::wp_supports_ai() ) {
+			WP_Connectors_Functions::_wp_connectors_register_default_ai_providers( $registry );
 		}
 
 		// Non-AI default connectors.
@@ -204,7 +204,7 @@ class WP_Connectors_Functions {
 			$name        = $provider_metadata->getName();
 			$description = $provider_metadata->getDescription();
 			$logo_url    = $provider_metadata->getLogoPath()
-				? _wp_connectors_resolve_ai_provider_logo_url( $provider_metadata->getLogoPath() )
+				? WP_Connectors_Functions::_wp_connectors_resolve_ai_provider_logo_url( $provider_metadata->getLogoPath() )
 				: null;
 
 			if ( isset( $defaults[ $connector_id ] ) ) {
@@ -291,7 +291,7 @@ class WP_Connectors_Functions {
 		}
 
 		// Check database.
-		$db_value = get_option( $setting_name, '' );
+		$db_value = WP_Option_Functions::get_option( $setting_name, '' );
 		if ( '' !== $db_value ) {
 			return 'database';
 		}
@@ -327,18 +327,18 @@ class WP_Connectors_Functions {
 		if ( '' !== $env_var_name ) {
 			$env_value = getenv( $env_var_name );
 			if ( false !== $env_value && '' !== $env_value ) {
-				$credentials = wp_connectors_parse_application_password_credentials( $env_value );
+				$credentials = WP_Connectors_Functions::wp_connectors_parse_application_password_credentials( $env_value );
 				if ( '' !== $credentials['username'] && '' !== $credentials['password'] ) {
 					$credentials['source'] = 'env';
 					return $credentials;
 				}
 
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'wp_connectors_get_application_password_credentials',
 					sprintf(
 						/* translators: %s: Environment variable name. */
 						__( 'The %s environment variable must contain application password credentials in "username:password" format.' ),
-						esc_html( $env_var_name )
+						WP_Formatting_Functions::esc_html( $env_var_name )
 					),
 					'7.1.0'
 				);
@@ -350,18 +350,18 @@ class WP_Connectors_Functions {
 		if ( '' !== $constant_name && defined( $constant_name ) ) {
 			$const_value = constant( $constant_name );
 			if ( is_string( $const_value ) && '' !== $const_value ) {
-				$credentials = wp_connectors_parse_application_password_credentials( $const_value );
+				$credentials = WP_Connectors_Functions::wp_connectors_parse_application_password_credentials( $const_value );
 				if ( '' !== $credentials['username'] && '' !== $credentials['password'] ) {
 					$credentials['source'] = 'constant';
 					return $credentials;
 				}
 
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'wp_connectors_get_application_password_credentials',
 					sprintf(
 						/* translators: %s: PHP constant name. */
 						__( 'The %s constant must contain application password credentials in "username:password" format.' ),
-						esc_html( $constant_name )
+						WP_Formatting_Functions::esc_html( $constant_name )
 					),
 					'7.1.0'
 				);
@@ -369,7 +369,7 @@ class WP_Connectors_Functions {
 		}
 
 		// Check database.
-		$stored   = get_option( $auth['setting_name'] ?? '', array() );
+		$stored   = WP_Option_Functions::get_option( $auth['setting_name'] ?? '', array() );
 		$username = is_array( $stored ) && isset( $stored['username'] ) && is_string( $stored['username'] ) ? $stored['username'] : '';
 		$password = is_array( $stored ) && isset( $stored['password'] ) && is_string( $stored['password'] ) ? $stored['password'] : '';
 
@@ -386,7 +386,7 @@ class WP_Connectors_Functions {
 			$registry = AiClient::defaultRegistry();
 
 			if ( ! $registry->hasProvider( $provider_id ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'_wp_connectors_is_ai_api_key_valid',
 					sprintf(
 						/* translators: %s: AI provider ID. */
@@ -405,7 +405,7 @@ class WP_Connectors_Functions {
 
 			return $registry->isProviderConfigured( $provider_id );
 		} catch ( Exception $e ) {
-			wp_trigger_error( '_wp_connectors_is_ai_api_key_valid', $e->getMessage() );
+			WP_Functions_Functions::wp_trigger_error( '_wp_connectors_is_ai_api_key_valid', $e->getMessage() );
 			return null;
 		}
 	}
@@ -417,10 +417,10 @@ class WP_Connectors_Functions {
 		}
 
 		if ( '' === $option ) {
-			$option = str_replace( 'sanitize_option_', '', (string) current_filter() );
+			$option = str_replace( 'sanitize_option_', '', (string) WP_Plugin_Functions::current_filter() );
 		}
 
-		$stored = get_option( $option );
+		$stored = WP_Option_Functions::get_option( $option );
 		if ( ! is_array( $stored ) ) {
 			$stored = array();
 		}
@@ -428,7 +428,7 @@ class WP_Connectors_Functions {
 		$credentials = array();
 		foreach ( array( 'username', 'password' ) as $field ) {
 			if ( isset( $value[ $field ] ) && is_string( $value[ $field ] ) ) {
-				$credentials[ $field ] = sanitize_text_field( $value[ $field ] );
+				$credentials[ $field ] = WP_Formatting_Functions::sanitize_text_field( $value[ $field ] );
 			} else {
 				$credentials[ $field ] = isset( $stored[ $field ] ) && is_string( $stored[ $field ] ) ? $stored[ $field ] : '';
 			}
@@ -463,7 +463,7 @@ class WP_Connectors_Functions {
 
 		$is_update = 'POST' === $request->get_method() || 'PUT' === $request->get_method();
 
-		foreach ( wp_get_connectors() as $connector_id => $connector_data ) {
+		foreach ( WP_Connectors_Functions::wp_get_connectors() as $connector_id => $connector_data ) {
 			$auth = $connector_data['authentication'];
 
 			if ( 'application_password' === $auth['method'] && ! empty( $auth['setting_name'] ) ) {
@@ -495,8 +495,8 @@ class WP_Connectors_Functions {
 				&& is_string( $value ) && '' !== $value
 				&& 'ai_provider' === $connector_data['type']
 			) {
-				if ( true !== _wp_connectors_is_ai_api_key_valid( $value, $connector_id ) ) {
-					update_option( $setting_name, '' );
+				if ( true !== WP_Connectors_Functions::_wp_connectors_is_ai_api_key_valid( $value, $connector_id ) ) {
+					WP_Option_Functions::update_option( $setting_name, '' );
 					$data[ $setting_name ] = '';
 					continue;
 				}
@@ -504,7 +504,7 @@ class WP_Connectors_Functions {
 
 			// Mask the key in the response.
 			if ( is_string( $value ) && '' !== $value ) {
-				$data[ $setting_name ] = _wp_connectors_mask_api_key( $value );
+				$data[ $setting_name ] = WP_Connectors_Functions::_wp_connectors_mask_api_key( $value );
 			}
 		}
 
@@ -514,9 +514,9 @@ class WP_Connectors_Functions {
 
 	/** @see _wp_register_default_connector_settings() */
 	public static function _wp_register_default_connector_settings(): void {
-		$registered_settings = get_registered_settings();
+		$registered_settings = WP_Option_Functions::get_registered_settings();
 
-		foreach ( wp_get_connectors() as $connector_data ) {
+		foreach ( WP_Connectors_Functions::wp_get_connectors() as $connector_data ) {
 			$auth = $connector_data['authentication'];
 			if ( 'api_key' !== $auth['method'] && 'application_password' !== $auth['method'] ) {
 				continue;
@@ -536,7 +536,7 @@ class WP_Connectors_Functions {
 			}
 
 			if ( 'api_key' === $auth['method'] ) {
-				register_setting(
+				WP_Option_Functions::register_setting(
 					'connectors',
 					$setting_name,
 					array(
@@ -557,7 +557,7 @@ class WP_Connectors_Functions {
 					)
 				);
 			} elseif ( 'application_password' === $auth['method'] ) {
-				register_setting(
+				WP_Option_Functions::register_setting(
 					'connectors',
 					$setting_name,
 					array(
@@ -591,7 +591,7 @@ class WP_Connectors_Functions {
 							),
 						),
 						'sanitize_callback' => static function ( $value ) use ( $setting_name ) {
-							return wp_connectors_sanitize_application_password_credentials( $value, $setting_name );
+							return WP_Connectors_Functions::wp_connectors_sanitize_application_password_credentials( $value, $setting_name );
 						},
 					)
 				);
@@ -603,7 +603,7 @@ class WP_Connectors_Functions {
 	public static function _wp_connectors_pass_default_keys_to_ai_client(): void {
 		try {
 			$ai_registry = AiClient::defaultRegistry();
-			foreach ( wp_get_connectors() as $connector_id => $connector_data ) {
+			foreach ( WP_Connectors_Functions::wp_get_connectors() as $connector_id => $connector_data ) {
 				if ( 'ai_provider' !== $connector_data['type'] ) {
 					continue;
 				}
@@ -618,12 +618,12 @@ class WP_Connectors_Functions {
 				}
 
 				// Skip if the key is already provided via env var or constant.
-				$key_source = _wp_connectors_get_api_key_source( $auth['setting_name'], $auth['env_var_name'] ?? '', $auth['constant_name'] ?? '' );
+				$key_source = WP_Connectors_Functions::_wp_connectors_get_api_key_source( $auth['setting_name'], $auth['env_var_name'] ?? '', $auth['constant_name'] ?? '' );
 				if ( 'env' === $key_source || 'constant' === $key_source ) {
 					continue;
 				}
 
-				$api_key = get_option( $auth['setting_name'], '' );
+				$api_key = WP_Option_Functions::get_option( $auth['setting_name'], '' );
 				if ( ! is_string( $api_key ) || '' === $api_key ) {
 					continue;
 				}
@@ -634,7 +634,7 @@ class WP_Connectors_Functions {
 				);
 			}
 		} catch ( Exception $e ) {
-			wp_trigger_error( '_wp_connectors_pass_default_keys_to_ai_client', $e->getMessage() );
+			WP_Functions_Functions::wp_trigger_error( '_wp_connectors_pass_default_keys_to_ai_client', $e->getMessage() );
 		}
 	}
 
@@ -647,14 +647,14 @@ class WP_Connectors_Functions {
 		}
 
 		$connectors = array();
-		foreach ( wp_get_connectors() as $connector_id => $connector_data ) {
+		foreach ( WP_Connectors_Functions::wp_get_connectors() as $connector_id => $connector_data ) {
 			$auth     = $connector_data['authentication'];
 			$auth_out = array( 'method' => $auth['method'] );
 
 			if ( 'api_key' === $auth['method'] ) {
 				$auth_out['settingName']    = $auth['setting_name'] ?? '';
 				$auth_out['credentialsUrl'] = $auth['credentials_url'] ?? null;
-				$key_source                 = _wp_connectors_get_api_key_source( $auth['setting_name'] ?? '', $auth['env_var_name'] ?? '', $auth['constant_name'] ?? '' );
+				$key_source                 = WP_Connectors_Functions::_wp_connectors_get_api_key_source( $auth['setting_name'] ?? '', $auth['env_var_name'] ?? '', $auth['constant_name'] ?? '' );
 				$auth_out['keySource']      = $key_source;
 
 				if ( 'ai_provider' === $connector_data['type'] ) {
@@ -667,7 +667,7 @@ class WP_Connectors_Functions {
 					$auth_out['isConnected'] = 'none' !== $key_source;
 				}
 			} elseif ( 'application_password' === $auth['method'] ) {
-				$credentials = wp_connectors_get_application_password_credentials( $auth );
+				$credentials = WP_Connectors_Functions::wp_connectors_get_application_password_credentials( $auth );
 
 				$auth_out['settingName']    = $auth['setting_name'] ?? '';
 				$auth_out['credentialsUrl'] = $auth['credentials_url'] ?? null;
@@ -686,7 +686,7 @@ class WP_Connectors_Functions {
 			if ( ! empty( $connector_data['plugin']['file'] ) ) {
 				$file         = $connector_data['plugin']['file'];
 				$is_activated = (bool) call_user_func( $connector_data['plugin']['is_active'] );
-				$is_installed = $is_activated || 0 === validate_plugin( $file );
+				$is_installed = $is_activated || 0 === WP_Admin_Plugin_Functions::validate_plugin( $file );
 
 				$connector_out['plugin'] = array(
 					'file'        => $file,
@@ -699,7 +699,7 @@ class WP_Connectors_Functions {
 		}
 		ksort( $connectors );
 		$data['connectors']        = $connectors;
-		$data['isFileModDisabled'] = ! wp_is_file_mod_allowed( 'install_plugins' );
+		$data['isFileModDisabled'] = ! WP_Load_Functions::wp_is_file_mod_allowed( 'install_plugins' );
 		return $data;
 	}
 }

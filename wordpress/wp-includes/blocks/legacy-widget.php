@@ -29,7 +29,7 @@ function register_block_core_legacy_widget() {
 	return WP_Blocks_Legacy_Widget_Functions::register_block_core_legacy_widget();
 }
 
-add_action( 'init', 'register_block_core_legacy_widget' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_legacy_widget' );
 
 /**
  * Intercepts any request with legacy-widget-preview in the query param and, if
@@ -45,4 +45,4 @@ function handle_legacy_widget_preview_iframe() {
 // Use admin_init instead of init to ensure get_current_screen function is already available.
 // This isn't strictly required, but enables better compatibility with existing plugins.
 // See: https://github.com/WordPress/gutenberg/issues/32624.
-add_action( 'admin_init', 'handle_legacy_widget_preview_iframe', 20 );
+WP_Plugin_Functions::add_action( 'admin_init', 'handle_legacy_widget_preview_iframe', 20 );

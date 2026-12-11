@@ -27,4 +27,4 @@ function register_block_core_site_tagline() {
 	return WP_Blocks_Site_Tagline_Functions::register_block_core_site_tagline();
 }
 
-add_action( 'init', 'register_block_core_site_tagline' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_site_tagline' );

@@ -161,7 +161,7 @@ class WP_Network_Query {
 			$query = $this->query_vars;
 		}
 
-		$this->query_vars = wp_parse_args( $query, $this->query_var_defaults );
+		$this->query_vars = WP_Functions_Functions::wp_parse_args( $query, $this->query_var_defaults );
 
 		/**
 		 * Fires after the network query vars have been parsed.
@@ -189,7 +189,7 @@ class WP_Network_Query {
 	 * )
 	 */
 	public function query( $query ) {
-		$this->query_vars = wp_parse_args( $query );
+		$this->query_vars = WP_Functions_Functions::wp_parse_args( $query );
 		return $this->get_networks();
 	}
 
@@ -257,13 +257,13 @@ class WP_Network_Query {
 		}
 
 		// $args can include anything. Only use the args defined in the query_var_defaults to compute the key.
-		$_args = wp_array_slice_assoc( $this->query_vars, array_keys( $this->query_var_defaults ) );
+		$_args = WP_Functions_Functions::wp_array_slice_assoc( $this->query_vars, array_keys( $this->query_var_defaults ) );
 
 		// Ignore the $fields, $update_network_cache arguments as the queried result will be the same regardless.
 		unset( $_args['fields'], $_args['update_network_cache'] );
 
 		$key          = md5( serialize( $_args ) );
-		$last_changed = wp_cache_get_last_changed( 'networks' );
+		$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'networks' );
 
 		$cache_key   = "get_network_ids:$key";
 		$cache_value = wp_cache_get_salted( $cache_key, 'network-queries', $last_changed );
@@ -302,13 +302,13 @@ class WP_Network_Query {
 		}
 
 		if ( $this->query_vars['update_network_cache'] ) {
-			_prime_network_caches( $network_ids );
+			WP_MS_Network_Functions::_prime_network_caches( $network_ids );
 		}
 
 		// Fetch full network objects from the primed cache.
 		$_networks = array();
 		foreach ( $network_ids as $network_id ) {
-			$_network = get_network( $network_id );
+			$_network = WP_MS_Network_Functions::get_network( $network_id );
 			if ( $_network ) {
 				$_networks[] = $_network;
 			}
@@ -385,8 +385,8 @@ class WP_Network_Query {
 			$orderby = "$wpdb->site.id $order";
 		}
 
-		$number = absint( $this->query_vars['number'] );
-		$offset = absint( $this->query_vars['offset'] );
+		$number = WP_Load_Functions::absint( $this->query_vars['number'] );
+		$offset = WP_Load_Functions::absint( $this->query_vars['offset'] );
 		$limits = '';
 
 		if ( ! empty( $number ) ) {
@@ -405,12 +405,12 @@ class WP_Network_Query {
 
 		// Parse network IDs for an IN clause.
 		if ( ! empty( $this->query_vars['network__in'] ) ) {
-			$this->sql_clauses['where']['network__in'] = "$wpdb->site.id IN ( " . implode( ',', wp_parse_id_list( $this->query_vars['network__in'] ) ) . ' )';
+			$this->sql_clauses['where']['network__in'] = "$wpdb->site.id IN ( " . implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['network__in'] ) ) . ' )';
 		}
 
 		// Parse network IDs for a NOT IN clause.
 		if ( ! empty( $this->query_vars['network__not_in'] ) ) {
-			$this->sql_clauses['where']['network__not_in'] = "$wpdb->site.id NOT IN ( " . implode( ',', wp_parse_id_list( $this->query_vars['network__not_in'] ) ) . ' )';
+			$this->sql_clauses['where']['network__not_in'] = "$wpdb->site.id NOT IN ( " . implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['network__not_in'] ) ) . ' )';
 		}
 
 		if ( ! empty( $this->query_vars['domain'] ) ) {

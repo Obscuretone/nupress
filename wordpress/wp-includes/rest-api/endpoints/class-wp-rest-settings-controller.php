@@ -35,7 +35,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -65,7 +65,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 	 * @return bool True if the request has read access for the item, otherwise false.
 	 */
 	public function get_item_permissions_check( $request ) {
-		return current_user_can( 'manage_options' );
+		return WP_Capabilities_Functions::current_user_can( 'manage_options' );
 	}
 
 	/**
@@ -99,7 +99,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 
 			if ( is_null( $response[ $name ] ) ) {
 				// Default to a null value as "null" in the response means "not set".
-				$response[ $name ] = get_option( $args['option_name'], $args['schema']['default'] );
+				$response[ $name ] = WP_Option_Functions::get_option( $args['option_name'], $args['schema']['default'] );
 			}
 
 			/*
@@ -127,11 +127,11 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 		 * Null values are specifically non-destructive, so this will not cause
 		 * overwriting the current invalid value to null.
 		 */
-		if ( is_wp_error( rest_validate_value_from_schema( $value, $schema ) ) ) {
+		if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema ) ) ) {
 			return null;
 		}
 
-		return rest_sanitize_value_from_schema( $value, $schema );
+		return WP_REST_Api_Functions::rest_sanitize_value_from_schema( $value, $schema );
 	}
 
 	/**
@@ -189,7 +189,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 				 * delete all options that have invalid values from the
 				 * database.
 				 */
-				if ( is_wp_error( rest_validate_value_from_schema( get_option( $args['option_name'], false ), $args['schema'] ) ) ) {
+				if ( WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( WP_Option_Functions::get_option( $args['option_name'], false ), $args['schema'] ) ) ) {
 					return new WP_Error(
 						'rest_invalid_stored_value',
 						/* translators: %s: Property name. */
@@ -198,9 +198,9 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 					);
 				}
 
-				delete_option( $args['option_name'] );
+				WP_Option_Functions::delete_option( $args['option_name'] );
 			} else {
-				update_option( $args['option_name'], $request[ $name ] );
+				WP_Option_Functions::update_option( $args['option_name'], $request[ $name ] );
 			}
 		}
 
@@ -217,7 +217,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 	protected function get_registered_options() {
 		$rest_options = array();
 
-		foreach ( get_registered_settings() as $name => $args ) {
+		foreach ( WP_Option_Functions::get_registered_settings() as $name => $args ) {
 			if ( empty( $args['show_in_rest'] ) ) {
 				continue;
 			}
@@ -258,7 +258,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 				continue;
 			}
 
-			$rest_args['schema'] = rest_default_additional_properties_to_false( $rest_args['schema'] );
+			$rest_args['schema'] = WP_REST_Api_Functions::rest_default_additional_properties_to_false( $rest_args['schema'] );
 
 			$rest_options[ $rest_args['name'] ] = $rest_args;
 		}
@@ -318,7 +318,7 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 			return $value;
 		}
 
-		return rest_parse_request_arg( $value, $request, $param );
+		return WP_REST_Api_Functions::rest_parse_request_arg( $value, $request, $param );
 	}
 
 	/**
@@ -336,8 +336,8 @@ class WP_REST_Settings_Controller extends WP_REST_Controller {
 	 * @return array
 	 */
 	protected function set_additional_properties_to_false( $schema ) {
-		_deprecated_function( __METHOD__, '6.1.0', 'rest_default_additional_properties_to_false()' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.1.0', 'rest_default_additional_properties_to_false()' );
 
-		return rest_default_additional_properties_to_false( $schema );
+		return WP_REST_Api_Functions::rest_default_additional_properties_to_false( $schema );
 	}
 }

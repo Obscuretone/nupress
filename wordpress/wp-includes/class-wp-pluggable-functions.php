@@ -21,7 +21,7 @@ class WP_Pluggable_Functions {
 
 		$current_user = new WP_User( $id, $name );
 
-		setup_userdata( $current_user->ID );
+		WP_User_Functions::setup_userdata( $current_user->ID );
 
 		/**
 		 * Fires after the current user is set.
@@ -35,7 +35,7 @@ class WP_Pluggable_Functions {
 
 	/** @see wp_get_current_user() */
 	public static function wp_get_current_user() {
-		return _wp_get_current_user();
+		return WP_User_Functions::_wp_get_current_user();
 	}
 
 	/** @see get_userdata() */
@@ -61,9 +61,9 @@ class WP_Pluggable_Functions {
 	public static function cache_users( $user_ids ) {
 		global $wpdb;
 
-		update_meta_cache( 'user', $user_ids );
+		WP_Meta_Functions::update_meta_cache( 'user', $user_ids );
 
-		$clean = _get_non_cached_ids( $user_ids, 'users' );
+		$clean = WP_Functions_Functions::_get_non_cached_ids( $user_ids, 'users' );
 
 		if ( empty( $clean ) ) {
 			return;
@@ -74,7 +74,7 @@ class WP_Pluggable_Functions {
 		$users = $wpdb->get_results( "SELECT * FROM $wpdb->users WHERE ID IN ($list)" );
 
 		foreach ( $users as $user ) {
-			update_user_caches( $user );
+			WP_User_Functions::update_user_caches( $user );
 		}
 	}
 
@@ -84,7 +84,7 @@ class WP_Pluggable_Functions {
 		#[\SensitiveParameter]
 		$password
 	) {
-		$username = sanitize_user( $username );
+		$username = WP_Formatting_Functions::sanitize_user( $username );
 		$password = trim( $password );
 
 		/**
@@ -113,7 +113,7 @@ class WP_Pluggable_Functions {
 
 		$ignore_codes = array( 'empty_username', 'empty_password' );
 
-		if ( is_wp_error( $user ) && ! in_array( $user->get_error_code(), $ignore_codes, true ) ) {
+		if ( WP_Load_Functions::is_wp_error( $user ) && ! in_array( $user->get_error_code(), $ignore_codes, true ) ) {
 			$error = $user;
 
 			/**
@@ -134,9 +134,9 @@ class WP_Pluggable_Functions {
 
 	/** @see wp_logout() */
 	public static function wp_logout() {
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 
-		wp_destroy_current_session();
+		WP_User_Functions::wp_destroy_current_session();
 		wp_clear_auth_cookie();
 		wp_set_current_user( 0 );
 
@@ -177,7 +177,7 @@ class WP_Pluggable_Functions {
 		$expired = (int) $expiration;
 
 		// Allow a grace period for POST and Ajax requests.
-		if ( wp_doing_ajax() || 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+		if ( WP_Load_Functions::wp_doing_ajax() || 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 			$expired += HOUR_IN_SECONDS;
 		}
 
@@ -361,7 +361,7 @@ class WP_Pluggable_Functions {
 					$cookie_name = LOGGED_IN_COOKIE;
 					break;
 				default:
-					if ( is_ssl() ) {
+					if ( WP_Load_Functions::is_ssl() ) {
 						$cookie_name = SECURE_AUTH_COOKIE;
 						$scheme      = 'secure_auth';
 					} else {
@@ -412,11 +412,11 @@ class WP_Pluggable_Functions {
 		}
 
 		if ( '' === $secure ) {
-			$secure = is_ssl();
+			$secure = WP_Load_Functions::is_ssl();
 		}
 
 		// Front-end cookie is secure when the auth cookie is secure and the site's home URL uses HTTPS.
-		$secure_logged_in_cookie = $secure && 'https' === parse_url( get_option( 'home' ), PHP_URL_SCHEME );
+		$secure_logged_in_cookie = $secure && 'https' === parse_url( WP_Option_Functions::get_option( 'home' ), PHP_URL_SCHEME );
 
 		/**
 		 * Filters whether the auth cookie should only be sent over HTTPS.
@@ -540,8 +540,8 @@ class WP_Pluggable_Functions {
 		setcookie( LOGGED_IN_COOKIE, ' ', time() - YEAR_IN_SECONDS, SITECOOKIEPATH, COOKIE_DOMAIN );
 
 		// Settings cookies.
-		setcookie( 'wp-settings-' . get_current_user_id(), ' ', time() - YEAR_IN_SECONDS, SITECOOKIEPATH );
-		setcookie( 'wp-settings-time-' . get_current_user_id(), ' ', time() - YEAR_IN_SECONDS, SITECOOKIEPATH );
+		setcookie( 'wp-settings-' . WP_User_Functions::get_current_user_id(), ' ', time() - YEAR_IN_SECONDS, SITECOOKIEPATH );
+		setcookie( 'wp-settings-time-' . WP_User_Functions::get_current_user_id(), ' ', time() - YEAR_IN_SECONDS, SITECOOKIEPATH );
 
 		// Old cookies.
 		setcookie( AUTH_COOKIE, ' ', time() - YEAR_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN );
@@ -568,7 +568,7 @@ class WP_Pluggable_Functions {
 
 	/** @see auth_redirect() */
 	public static function auth_redirect() {
-		$secure = ( is_ssl() || force_ssl_admin() );
+		$secure = ( WP_Load_Functions::is_ssl() || WP_Functions_Functions::force_ssl_admin() );
 
 		/**
 		 * Filters whether to use a secure authentication redirect.
@@ -580,9 +580,9 @@ class WP_Pluggable_Functions {
 		$secure = apply_filters( 'secure_auth_redirect', $secure );
 
 		// If https is required and request is http, redirect.
-		if ( $secure && ! is_ssl() && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
+		if ( $secure && ! WP_Load_Functions::is_ssl() && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
 			if ( str_starts_with( $_SERVER['REQUEST_URI'], 'http' ) ) {
-				wp_redirect( set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
+				wp_redirect( WP_Link_Template_Functions::set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
 				exit;
 			} else {
 				wp_redirect( 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
@@ -611,9 +611,9 @@ class WP_Pluggable_Functions {
 			do_action( 'auth_redirect', $user_id );
 
 			// If the user wants ssl but the session is not ssl, redirect.
-			if ( ! $secure && get_user_option( 'use_ssl', $user_id ) && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
+			if ( ! $secure && WP_User_Functions::get_user_option( 'use_ssl', $user_id ) && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
 				if ( str_starts_with( $_SERVER['REQUEST_URI'], 'http' ) ) {
-					wp_redirect( set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
+					wp_redirect( WP_Link_Template_Functions::set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
 					exit;
 				} else {
 					wp_redirect( 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
@@ -625,15 +625,15 @@ class WP_Pluggable_Functions {
 		}
 
 		// The cookie is no good, so force login.
-		nocache_headers();
+		WP_Functions_Functions::nocache_headers();
 
-		if ( str_contains( $_SERVER['REQUEST_URI'], '/options.php' ) && wp_get_referer() ) {
-			$redirect = wp_get_referer();
+		if ( str_contains( $_SERVER['REQUEST_URI'], '/options.php' ) && WP_Functions_Functions::wp_get_referer() ) {
+			$redirect = WP_Functions_Functions::wp_get_referer();
 		} else {
-			$redirect = set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+			$redirect = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
 		}
 
-		$login_url = wp_login_url( $redirect, true );
+		$login_url = WP_General_Template_Functions::wp_login_url( $redirect, true );
 
 		wp_redirect( $login_url );
 		exit;
@@ -642,11 +642,11 @@ class WP_Pluggable_Functions {
 	/** @see check_admin_referer() */
 	public static function check_admin_referer( $action = -1, $query_arg = '_wpnonce' ) {
 		if ( -1 === $action ) {
-			_doing_it_wrong( 'check_admin_referer', __( 'You should specify an action to be verified by using the first parameter.' ), '3.2.0' );
+			WP_Functions_Functions::_doing_it_wrong( 'check_admin_referer', __( 'You should specify an action to be verified by using the first parameter.' ), '3.2.0' );
 		}
 
-		$adminurl = strtolower( admin_url() );
-		$referer  = strtolower( wp_get_referer() );
+		$adminurl = strtolower( WP_Link_Template_Functions::admin_url() );
+		$referer  = strtolower( WP_Functions_Functions::wp_get_referer() );
 		$result   = isset( $_REQUEST[ $query_arg ] ) ? wp_verify_nonce( $_REQUEST[ $query_arg ], $action ) : false;
 
 		/**
@@ -661,7 +661,7 @@ class WP_Pluggable_Functions {
 		do_action( 'check_admin_referer', $action, $result );
 
 		if ( ! $result && ! ( -1 === $action && str_starts_with( $referer, $adminurl ) ) ) {
-			wp_nonce_ays( $action );
+			WP_Functions_Functions::wp_nonce_ays( $action );
 			die();
 		}
 
@@ -671,7 +671,7 @@ class WP_Pluggable_Functions {
 	/** @see check_ajax_referer() */
 	public static function check_ajax_referer( $action = -1, $query_arg = false, $stop = true ) {
 		if ( -1 === $action ) {
-			_doing_it_wrong( 'check_ajax_referer', __( 'You should specify an action to be verified by using the first parameter.' ), '4.7.0' );
+			WP_Functions_Functions::_doing_it_wrong( 'check_ajax_referer', __( 'You should specify an action to be verified by using the first parameter.' ), '4.7.0' );
 		}
 
 		$nonce = '';
@@ -698,8 +698,8 @@ class WP_Pluggable_Functions {
 		do_action( 'check_ajax_referer', $action, $result );
 
 		if ( $stop && false === $result ) {
-			if ( wp_doing_ajax() ) {
-				wp_die( -1, 403 );
+			if ( WP_Load_Functions::wp_doing_ajax() ) {
+				WP_Functions_Functions::wp_die( -1, 403 );
 			} else {
 				die( '-1' );
 			}
@@ -737,13 +737,13 @@ class WP_Pluggable_Functions {
 		}
 
 		if ( $status < 300 || 399 < $status ) {
-			wp_die( __( 'HTTP redirect status code must be a redirection code, 3xx.' ) );
+			WP_Functions_Functions::wp_die( __( 'HTTP redirect status code must be a redirection code, 3xx.' ) );
 		}
 
 		$location = wp_sanitize_redirect( $location );
 
 		if ( ! $is_IIS && 'cgi-fcgi' !== PHP_SAPI ) {
-			status_header( $status ); // This causes problems on IIS and some FastCGI setups.
+			WP_Functions_Functions::status_header( $status ); // This causes problems on IIS and some FastCGI setups.
 		}
 
 		/**
@@ -786,11 +786,11 @@ class WP_Pluggable_Functions {
 		)/x';
 		$location = preg_replace_callback( $regex, '_wp_sanitize_utf8_in_redirect', $location );
 		$location = preg_replace( '|[^a-z0-9-~+_.?#=&;,/:%!*\[\]()@]|i', '', $location );
-		$location = wp_kses_no_null( $location );
+		$location = WP_Kses_Functions::wp_kses_no_null( $location );
 
 		// Remove %0D and %0A from location.
 		$strip = array( '%0d', '%0a', '%0D', '%0A' );
-		return _deep_replace( $strip, $location );
+		return WP_Formatting_Functions::_deep_replace( $strip, $location );
 	}
 
 	/** @see wp_safe_redirect() */
@@ -807,7 +807,7 @@ class WP_Pluggable_Functions {
 		 * @param string $fallback_url The fallback URL to use by default.
 		 * @param int    $status       The HTTP response status code to use.
 		 */
-		$fallback_url = apply_filters( 'wp_safe_redirect_fallback', admin_url(), $status );
+		$fallback_url = apply_filters( 'wp_safe_redirect_fallback', WP_Link_Template_Functions::admin_url(), $status );
 
 		$location = wp_validate_redirect( $location, $fallback_url );
 
@@ -865,7 +865,7 @@ class WP_Pluggable_Functions {
 			}
 		}
 
-		$wpp = parse_url( home_url() );
+		$wpp = parse_url( WP_Link_Template_Functions::home_url() );
 
 		/**
 		 * Filters the list of allowed hosts to redirect to.
@@ -888,7 +888,7 @@ class WP_Pluggable_Functions {
 	public static function wp_notify_moderator( $comment_id ) {
 		global $wpdb;
 
-		$maybe_notify = get_option( 'moderation_notify' );
+		$maybe_notify = WP_Option_Functions::get_option( 'moderation_notify' );
 
 		/**
 		 * Filters whether to send the site moderator email notifications, overriding the site setting.
@@ -904,13 +904,13 @@ class WP_Pluggable_Functions {
 			return true;
 		}
 
-		$comment = get_comment( $comment_id );
-		$post    = get_post( $comment->comment_post_ID );
+		$comment = WP_Comment_Functions::get_comment( $comment_id );
+		$post    = WP_Post_Functions::get_post( $comment->comment_post_ID );
 		$user    = get_userdata( $post->post_author );
 		// Send to the administration and to the post author if the author can modify the comment.
-		$emails = array( get_option( 'admin_email' ) );
-		if ( $user && user_can( $user->ID, 'edit_comment', $comment_id ) && ! empty( $user->user_email ) ) {
-			if ( 0 !== strcasecmp( $user->user_email, get_option( 'admin_email' ) ) ) {
+		$emails = array( WP_Option_Functions::get_option( 'admin_email' ) );
+		if ( $user && WP_Capabilities_Functions::user_can( $user->ID, 'edit_comment', $comment_id ) && ! empty( $user->user_email ) ) {
+			if ( 0 !== strcasecmp( $user->user_email, WP_Option_Functions::get_option( 'admin_email' ) ) ) {
 				$emails[] = $user->user_email;
 			}
 		}
@@ -926,8 +926,8 @@ class WP_Pluggable_Functions {
 		 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 		 * We want to reverse this for the plain text arena of emails.
 		 */
-		$blogname        = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-		$comment_content = wp_specialchars_decode( $comment->comment_content );
+		$blogname        = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$comment_content = WP_Formatting_Functions::wp_specialchars_decode( $comment->comment_content );
 
 		/*
 		 * Line breaks in the comment author fields would end the header or line they
@@ -968,16 +968,16 @@ class WP_Pluggable_Functions {
 			$user = get_user_by( 'email', $email );
 
 			if ( $user ) {
-				$switched_locale = switch_to_user_locale( $user->ID );
+				$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user->ID );
 			} else {
-				$switched_locale = switch_to_locale( get_locale() );
+				$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
 			}
 
 			switch ( $comment->comment_type ) {
 				case 'trackback':
 					/* translators: %s: Post title. */
 					$notify_message  = sprintf( __( 'A new trackback on the post "%s" is waiting for your approval' ), $post->post_title ) . "\r\n";
-					$notify_message .= get_permalink( $comment->comment_post_ID ) . "\r\n\r\n";
+					$notify_message .= WP_Link_Template_Functions::get_permalink( $comment->comment_post_ID ) . "\r\n\r\n";
 					/* translators: 1: Trackback/pingback website name, 2: Website IP address, 3: Website hostname. */
 					$notify_message .= sprintf( __( 'Website: %1$s (IP address: %2$s, %3$s)' ), $comment_author, $comment->comment_author_IP, $comment_author_domain ) . "\r\n";
 					/* translators: %s: Trackback/pingback/comment author URL. */
@@ -989,7 +989,7 @@ class WP_Pluggable_Functions {
 				case 'pingback':
 					/* translators: %s: Post title. */
 					$notify_message  = sprintf( __( 'A new pingback on the post "%s" is waiting for your approval' ), $post->post_title ) . "\r\n";
-					$notify_message .= get_permalink( $comment->comment_post_ID ) . "\r\n\r\n";
+					$notify_message .= WP_Link_Template_Functions::get_permalink( $comment->comment_post_ID ) . "\r\n\r\n";
 					/* translators: 1: Trackback/pingback website name, 2: Website IP address, 3: Website hostname. */
 					$notify_message .= sprintf( __( 'Website: %1$s (IP address: %2$s, %3$s)' ), $comment_author, $comment->comment_author_IP, $comment_author_domain ) . "\r\n";
 					/* translators: %s: Trackback/pingback/comment author URL. */
@@ -1001,7 +1001,7 @@ class WP_Pluggable_Functions {
 				default: // Comments.
 					/* translators: %s: Post title. */
 					$notify_message  = sprintf( __( 'A new comment on the post "%s" is waiting for your approval' ), $post->post_title ) . "\r\n";
-					$notify_message .= get_permalink( $comment->comment_post_ID ) . "\r\n\r\n";
+					$notify_message .= WP_Link_Template_Functions::get_permalink( $comment->comment_post_ID ) . "\r\n\r\n";
 					/* translators: 1: Comment author's name, 2: Comment author's IP address, 3: Comment author's hostname. */
 					$notify_message .= sprintf( __( 'Author: %1$s (IP address: %2$s, %3$s)' ), $comment_author, $comment->comment_author_IP, $comment_author_domain ) . "\r\n";
 					/* translators: %s: Comment author email. */
@@ -1011,7 +1011,7 @@ class WP_Pluggable_Functions {
 
 					if ( $comment->comment_parent ) {
 						/* translators: Comment moderation. %s: Parent comment edit URL. */
-						$notify_message .= sprintf( __( 'In reply to: %s' ), admin_url( "comment.php?action=editcomment&c={$comment->comment_parent}#wpbody-content" ) ) . "\r\n";
+						$notify_message .= sprintf( __( 'In reply to: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=editcomment&c={$comment->comment_parent}#wpbody-content" ) ) . "\r\n";
 					}
 
 					/* translators: %s: Comment text. */
@@ -1020,18 +1020,18 @@ class WP_Pluggable_Functions {
 			}
 
 			/* translators: Comment moderation. %s: Comment action URL. */
-			$notify_message .= sprintf( __( 'Approve it: %s' ), admin_url( "comment.php?action=approve&c={$comment_id}#wpbody-content" ) ) . "\r\n";
+			$notify_message .= sprintf( __( 'Approve it: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=approve&c={$comment_id}#wpbody-content" ) ) . "\r\n";
 
 			if ( EMPTY_TRASH_DAYS ) {
 				/* translators: Comment moderation. %s: Comment action URL. */
-				$notify_message .= sprintf( __( 'Trash it: %s' ), admin_url( "comment.php?action=trash&c={$comment_id}#wpbody-content" ) ) . "\r\n";
+				$notify_message .= sprintf( __( 'Trash it: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=trash&c={$comment_id}#wpbody-content" ) ) . "\r\n";
 			} else {
 				/* translators: Comment moderation. %s: Comment action URL. */
-				$notify_message .= sprintf( __( 'Delete it: %s' ), admin_url( "comment.php?action=delete&c={$comment_id}#wpbody-content" ) ) . "\r\n";
+				$notify_message .= sprintf( __( 'Delete it: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=delete&c={$comment_id}#wpbody-content" ) ) . "\r\n";
 			}
 
 			/* translators: Comment moderation. %s: Comment action URL. */
-			$notify_message .= sprintf( __( 'Spam it: %s' ), admin_url( "comment.php?action=spam&c={$comment_id}#wpbody-content" ) ) . "\r\n";
+			$notify_message .= sprintf( __( 'Spam it: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=spam&c={$comment_id}#wpbody-content" ) ) . "\r\n";
 
 			$notify_message .= sprintf(
 				/* translators: Comment moderation. %s: Number of comments awaiting approval. */
@@ -1040,9 +1040,9 @@ class WP_Pluggable_Functions {
 					'Currently %s comments are waiting for approval. Please visit the moderation panel:',
 					$comments_waiting
 				),
-				number_format_i18n( $comments_waiting )
+				WP_Functions_Functions::number_format_i18n( $comments_waiting )
 			) . "\r\n";
-			$notify_message .= admin_url( 'edit-comments.php?comment_status=moderated#wpbody-content' ) . "\r\n";
+			$notify_message .= WP_Link_Template_Functions::admin_url( 'edit-comments.php?comment_status=moderated#wpbody-content' ) . "\r\n";
 
 			/* translators: Comment moderation notification email subject. 1: Site title, 2: Post title. */
 			$subject = sprintf( __( '[%1$s] Please moderate: "%2$s"' ), $blogname, $post->post_title );
@@ -1067,10 +1067,10 @@ class WP_Pluggable_Functions {
 			 */
 			$subject = apply_filters( 'comment_moderation_subject', $subject, $comment_id );
 
-			wp_mail( $email, wp_specialchars_decode( $subject ), $notify_message, $message_headers );
+			wp_mail( $email, WP_Formatting_Functions::wp_specialchars_decode( $subject ), $notify_message, $message_headers );
 
 			if ( $switched_locale ) {
-				restore_previous_locale();
+				WP_L10n_Functions::restore_previous_locale();
 			}
 		}
 
@@ -1083,14 +1083,14 @@ class WP_Pluggable_Functions {
 		 * Send a copy of password change notification to the admin,
 		 * but check to see if it's the admin whose password we're changing, and skip this.
 		 */
-		if ( 0 !== strcasecmp( $user->user_email, get_option( 'admin_email' ) ) ) {
+		if ( 0 !== strcasecmp( $user->user_email, WP_Option_Functions::get_option( 'admin_email' ) ) ) {
 
-			$admin_user = get_user_by( 'email', get_option( 'admin_email' ) );
+			$admin_user = get_user_by( 'email', WP_Option_Functions::get_option( 'admin_email' ) );
 
 			if ( $admin_user ) {
-				$switched_locale = switch_to_user_locale( $admin_user->ID );
+				$switched_locale = WP_L10n_Functions::switch_to_user_locale( $admin_user->ID );
 			} else {
-				$switched_locale = switch_to_locale( get_locale() );
+				$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
 			}
 
 			/* translators: %s: User name. */
@@ -1100,10 +1100,10 @@ class WP_Pluggable_Functions {
 			 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 			 * We want to reverse this for the plain text arena of emails.
 			 */
-			$blogname = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+			$blogname = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
 
 			$wp_password_change_notification_email = array(
-				'to'      => get_option( 'admin_email' ),
+				'to'      => WP_Option_Functions::get_option( 'admin_email' ),
 				/* translators: Password change notification email subject. %s: Site title. */
 				'subject' => __( '[%s] Password Changed' ),
 				'message' => $message,
@@ -1130,13 +1130,13 @@ class WP_Pluggable_Functions {
 
 			wp_mail(
 				$wp_password_change_notification_email['to'],
-				wp_specialchars_decode( sprintf( $wp_password_change_notification_email['subject'], $blogname ) ),
+				WP_Formatting_Functions::wp_specialchars_decode( sprintf( $wp_password_change_notification_email['subject'], $blogname ) ),
 				$wp_password_change_notification_email['message'],
 				$wp_password_change_notification_email['headers']
 			);
 
 			if ( $switched_locale ) {
-				restore_previous_locale();
+				WP_L10n_Functions::restore_previous_locale();
 			}
 		}
 	}
@@ -1144,7 +1144,7 @@ class WP_Pluggable_Functions {
 	/** @see wp_new_user_notification() */
 	public static function wp_new_user_notification( $user_id, $deprecated = null, $notify = '' ) {
 		if ( null !== $deprecated ) {
-			_deprecated_argument( 'wp_new_user_notification', '4.3.1' );
+			WP_Functions_Functions::_deprecated_argument( 'wp_new_user_notification', '4.3.1' );
 		}
 
 		// Accepts only 'user', 'admin' , 'both' or default '' as $notify.
@@ -1158,7 +1158,7 @@ class WP_Pluggable_Functions {
 		 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 		 * We want to reverse this for the plain text arena of emails.
 		 */
-		$blogname = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+		$blogname = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
 
 		/**
 		 * Filters whether the admin is notified of a new user registration.
@@ -1172,12 +1172,12 @@ class WP_Pluggable_Functions {
 
 		if ( 'user' !== $notify && true === $send_notification_to_admin ) {
 
-			$admin_user = get_user_by( 'email', get_option( 'admin_email' ) );
+			$admin_user = get_user_by( 'email', WP_Option_Functions::get_option( 'admin_email' ) );
 
 			if ( $admin_user ) {
-				$switched_locale = switch_to_user_locale( $admin_user->ID );
+				$switched_locale = WP_L10n_Functions::switch_to_user_locale( $admin_user->ID );
 			} else {
-				$switched_locale = switch_to_locale( get_locale() );
+				$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
 			}
 
 			/* translators: %s: Site title. */
@@ -1188,7 +1188,7 @@ class WP_Pluggable_Functions {
 			$message .= sprintf( __( 'Email: %s' ), $user->user_email ) . "\r\n";
 
 			$wp_new_user_notification_email_admin = array(
-				'to'      => get_option( 'admin_email' ),
+				'to'      => WP_Option_Functions::get_option( 'admin_email' ),
 				/* translators: New user registration notification email subject. %s: Site title. */
 				'subject' => __( '[%s] New User Registration' ),
 				'message' => $message,
@@ -1215,13 +1215,13 @@ class WP_Pluggable_Functions {
 
 			wp_mail(
 				$wp_new_user_notification_email_admin['to'],
-				wp_specialchars_decode( sprintf( $wp_new_user_notification_email_admin['subject'], $blogname ) ),
+				WP_Formatting_Functions::wp_specialchars_decode( sprintf( $wp_new_user_notification_email_admin['subject'], $blogname ) ),
 				$wp_new_user_notification_email_admin['message'],
 				$wp_new_user_notification_email_admin['headers']
 			);
 
 			if ( $switched_locale ) {
-				restore_previous_locale();
+				WP_L10n_Functions::restore_previous_locale();
 			}
 		}
 
@@ -1240,12 +1240,12 @@ class WP_Pluggable_Functions {
 			return;
 		}
 
-		$key = get_password_reset_key( $user );
-		if ( is_wp_error( $key ) ) {
+		$key = WP_User_Functions::get_password_reset_key( $user );
+		if ( WP_Load_Functions::is_wp_error( $key ) ) {
 			return;
 		}
 
-		$switched_locale = switch_to_user_locale( $user_id );
+		$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user_id );
 
 		$message = __( 'To set your password, visit the following address:' ) . "\r\n\r\n";
 
@@ -1256,7 +1256,7 @@ class WP_Pluggable_Functions {
 		 *
 		 * @link https://core.trac.wordpress.org/ticket/42957
 		 */
-		$message .= network_site_url( 'wp-login.php?login=' . rawurlencode( $user->user_login ) . "&key=$key&action=rp", 'login' ) . "\r\n";
+		$message .= WP_Link_Template_Functions::network_site_url( 'wp-login.php?login=' . rawurlencode( $user->user_login ) . "&key=$key&action=rp", 'login' ) . "\r\n";
 
 		$wp_new_user_notification_email = array(
 			'to'      => $user->user_email,
@@ -1286,13 +1286,13 @@ class WP_Pluggable_Functions {
 
 		wp_mail(
 			$wp_new_user_notification_email['to'],
-			wp_specialchars_decode( sprintf( $wp_new_user_notification_email['subject'], $blogname ) ),
+			WP_Formatting_Functions::wp_specialchars_decode( sprintf( $wp_new_user_notification_email['subject'], $blogname ) ),
 			$wp_new_user_notification_email['message'],
 			$wp_new_user_notification_email['headers']
 		);
 
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 	}
 
@@ -1333,7 +1333,7 @@ class WP_Pluggable_Functions {
 			return false;
 		}
 
-		$token = wp_get_session_token();
+		$token = WP_User_Functions::wp_get_session_token();
 		$i     = wp_nonce_tick( $action );
 
 		// Nonce generated 0-12 hours ago.
@@ -1373,7 +1373,7 @@ class WP_Pluggable_Functions {
 			$uid = apply_filters( 'nonce_user_logged_out', $uid, $action );
 		}
 
-		$token = wp_get_session_token();
+		$token = WP_User_Functions::wp_get_session_token();
 		$i     = wp_nonce_tick( $action );
 
 		return substr( wp_hash( $i . '|' . $action . '|' . $uid . '|' . $token, 'nonce' ), -12, 10 );
@@ -1451,7 +1451,7 @@ class WP_Pluggable_Functions {
 			 * constants status.
 			 */
 			$options_to_prime[] = 'secret_key';
-			wp_prime_site_option_caches( $options_to_prime );
+			WP_Option_Functions::wp_prime_site_option_caches( $options_to_prime );
 		}
 
 		$values = array(
@@ -1471,19 +1471,19 @@ class WP_Pluggable_Functions {
 				if ( defined( $const ) && constant( $const ) && empty( $duplicated_keys[ constant( $const ) ] ) ) {
 					$values[ $type ] = constant( $const );
 				} elseif ( ! $values[ $type ] ) {
-					$values[ $type ] = get_site_option( "{$scheme}_{$type}" );
+					$values[ $type ] = WP_Option_Functions::get_site_option( "{$scheme}_{$type}" );
 					if ( ! $values[ $type ] ) {
 						$values[ $type ] = wp_generate_password( 64, true, true );
-						update_site_option( "{$scheme}_{$type}", $values[ $type ] );
+						WP_Option_Functions::update_site_option( "{$scheme}_{$type}", $values[ $type ] );
 					}
 				}
 			}
 		} else {
 			if ( ! $values['key'] ) {
-				$values['key'] = get_site_option( 'secret_key' );
+				$values['key'] = WP_Option_Functions::get_site_option( 'secret_key' );
 				if ( ! $values['key'] ) {
 					$values['key'] = wp_generate_password( 64, true, true );
-					update_site_option( 'secret_key', $values['key'] );
+					WP_Option_Functions::update_site_option( 'secret_key', $values['key'] );
 				}
 			}
 			$values['salt'] = hash_hmac( 'md5', $scheme, $values['key'] );
@@ -1678,7 +1678,7 @@ class WP_Pluggable_Functions {
 				$_min = min( $min, $max );
 				$val  = random_int( $_min, $_max );
 				if ( false !== $val ) {
-					return absint( $val );
+					return WP_Load_Functions::absint( $val );
 				} else {
 					$use_random_int_functionality = false;
 				}
@@ -1697,14 +1697,14 @@ class WP_Pluggable_Functions {
 			if ( defined( 'WP_SETUP_CONFIG' ) ) {
 				static $seed = '';
 			} else {
-				$seed = get_transient( 'random_seed' );
+				$seed = WP_Option_Functions::get_transient( 'random_seed' );
 			}
 			$rnd_value  = md5( uniqid( microtime() . mt_rand(), true ) . $seed );
 			$rnd_value .= sha1( $rnd_value );
 			$rnd_value .= sha1( $rnd_value . $seed );
 			$seed       = md5( $seed . $rnd_value );
 			if ( ! defined( 'WP_SETUP_CONFIG' ) && ! defined( 'WP_INSTALLING' ) ) {
-				set_transient( 'random_seed', $seed );
+				WP_Option_Functions::set_transient( 'random_seed', $seed );
 			}
 		}
 
@@ -1742,7 +1742,7 @@ class WP_Pluggable_Functions {
 			array( 'ID' => $user_id )
 		);
 
-		clean_user_cache( $user_id );
+		WP_User_Functions::clean_user_cache( $user_id );
 
 		/**
 		 * Fires after the user password is set.
@@ -1764,9 +1764,9 @@ class WP_Pluggable_Functions {
 			'size'          => 96,
 			'height'        => null,
 			'width'         => null,
-			'default'       => get_option( 'avatar_default', 'mystery' ),
+			'default'       => WP_Option_Functions::get_option( 'avatar_default', 'mystery' ),
 			'force_default' => false,
-			'rating'        => get_option( 'avatar_rating' ),
+			'rating'        => WP_Option_Functions::get_option( 'avatar_rating' ),
 			'scheme'        => null,
 			'alt'           => '',
 			'class'         => null,
@@ -1785,7 +1785,7 @@ class WP_Pluggable_Functions {
 		$args['default'] = $default_value;
 		$args['alt']     = $alt;
 
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( empty( $args['height'] ) ) {
 			$args['height'] = $args['size'];
@@ -1795,12 +1795,12 @@ class WP_Pluggable_Functions {
 		}
 
 		// Update args with loading optimized attributes.
-		$loading_optimization_attr = wp_get_loading_optimization_attributes( 'img', $args, 'get_avatar' );
+		$loading_optimization_attr = WP_Media_Functions::wp_get_loading_optimization_attributes( 'img', $args, 'get_avatar' );
 
 		$args = array_merge( $args, $loading_optimization_attr );
 
 		if ( is_object( $id_or_email ) && isset( $id_or_email->comment_ID ) ) {
-			$id_or_email = get_comment( $id_or_email );
+			$id_or_email = WP_Comment_Functions::get_comment( $id_or_email );
 		}
 
 		/**
@@ -1823,17 +1823,17 @@ class WP_Pluggable_Functions {
 			return apply_filters( 'get_avatar', $avatar, $id_or_email, $args['size'], $args['default'], $args['alt'], $args );
 		}
 
-		if ( ! $args['force_display'] && ! get_option( 'show_avatars' ) ) {
+		if ( ! $args['force_display'] && ! WP_Option_Functions::get_option( 'show_avatars' ) ) {
 			return false;
 		}
 
-		$url2x = get_avatar_url( $id_or_email, array_merge( $args, array( 'size' => $args['size'] * 2 ) ) );
+		$url2x = WP_Link_Template_Functions::get_avatar_url( $id_or_email, array_merge( $args, array( 'size' => $args['size'] * 2 ) ) );
 
-		$args = get_avatar_data( $id_or_email, $args );
+		$args = WP_Link_Template_Functions::get_avatar_data( $id_or_email, $args );
 
 		$url = $args['url'];
 
-		if ( ! $url || is_wp_error( $url ) ) {
+		if ( ! $url || WP_Load_Functions::is_wp_error( $url ) ) {
 			return false;
 		}
 
@@ -1886,10 +1886,10 @@ class WP_Pluggable_Functions {
 
 		$avatar = sprintf(
 			"<img alt='%s' src='%s' srcset='%s' class='%s' height='%d' width='%d' %s/>",
-			esc_attr( $args['alt'] ),
-			esc_url( $url ),
-			esc_url( $url2x ) . ' 2x',
-			esc_attr( implode( ' ', $class ) ),
+			WP_Formatting_Functions::esc_attr( $args['alt'] ),
+			WP_Formatting_Functions::esc_url( $url ),
+			WP_Formatting_Functions::esc_url( $url2x ) . ' 2x',
+			WP_Formatting_Functions::esc_attr( implode( ' ', $class ) ),
 			(int) $args['height'],
 			(int) $args['width'],
 			$extra_attr
@@ -2019,7 +2019,7 @@ class WP_Pluggable_Functions {
 			$phpmailer = new WP_PHPMailer( true );
 
 			$phpmailer::$validator = static function ( $email ) {
-				return (bool) is_email( $email );
+				return (bool) WP_Formatting_Functions::is_email( $email );
 			};
 		}
 
@@ -2151,7 +2151,7 @@ class WP_Pluggable_Functions {
 		 */
 		if ( ! isset( $from_email ) ) {
 			// Get the site domain and get rid of www.
-			$sitename   = wp_parse_url( network_home_url(), PHP_URL_HOST );
+			$sitename   = WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::network_home_url(), PHP_URL_HOST );
 			$from_email = 'wordpress@';
 
 			if ( null !== $sitename ) {
@@ -2265,7 +2265,7 @@ class WP_Pluggable_Functions {
 
 		// If we don't have a charset from the input headers.
 		if ( ! isset( $charset ) ) {
-			$charset = get_bloginfo( 'charset' );
+			$charset = WP_General_Template_Functions::get_bloginfo( 'charset' );
 		}
 
 		/**
@@ -2459,14 +2459,14 @@ class WP_Pluggable_Functions {
 			'title_right'     => '',
 			'show_split_view' => true,
 		);
-		$args     = wp_parse_args( $args, $defaults );
+		$args     = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( ! class_exists( 'WP_Text_Diff_Renderer_Table', false ) ) {
 			require ABSPATH . WPINC . '/wp-diff.php';
 		}
 
-		$left_string  = normalize_whitespace( $left_string );
-		$right_string = normalize_whitespace( $right_string );
+		$left_string  = WP_Formatting_Functions::normalize_whitespace( $left_string );
+		$right_string = WP_Formatting_Functions::normalize_whitespace( $right_string );
 
 		$left_lines  = explode( "\n", $left_string );
 		$right_lines = explode( "\n", $right_string );
@@ -2516,15 +2516,15 @@ class WP_Pluggable_Functions {
 	/** @see wp_notify_postauthor() */
 	public static function wp_notify_postauthor( $comment_id, $deprecated = null ) {
 		if ( null !== $deprecated ) {
-			_deprecated_argument( 'wp_notify_postauthor', '3.8.0' );
+			WP_Functions_Functions::_deprecated_argument( 'wp_notify_postauthor', '3.8.0' );
 		}
 
-		$comment = get_comment( $comment_id );
+		$comment = WP_Comment_Functions::get_comment( $comment_id );
 		if ( empty( $comment ) || empty( $comment->comment_post_ID ) ) {
 			return false;
 		}
 
-		$post   = get_post( $comment->comment_post_ID );
+		$post   = WP_Post_Functions::get_post( $comment->comment_post_ID );
 		$author = get_userdata( $post->post_author );
 
 		// Who to notify? By default, just the post author, but others can be added.
@@ -2575,12 +2575,12 @@ class WP_Pluggable_Functions {
 		}
 
 		// The author moderated a comment on their own post.
-		if ( $author && ! $notify_author && get_current_user_id() === (int) $post->post_author ) {
+		if ( $author && ! $notify_author && WP_User_Functions::get_current_user_id() === (int) $post->post_author ) {
 			unset( $emails[ $author->user_email ] );
 		}
 
 		// The post author is no longer a member of the blog.
-		if ( $author && ! $notify_author && ! user_can( $post->post_author, 'read_post', $post->ID ) ) {
+		if ( $author && ! $notify_author && ! WP_Capabilities_Functions::user_can( $post->post_author, 'read_post', $post->ID ) ) {
 			unset( $emails[ $author->user_email ] );
 		}
 
@@ -2600,8 +2600,8 @@ class WP_Pluggable_Functions {
 		 * The blogname option is escaped with esc_html() on the way into the database in sanitize_option().
 		 * We want to reverse this for the plain text arena of emails.
 		 */
-		$blogname        = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-		$comment_content = wp_specialchars_decode( $comment->comment_content );
+		$blogname        = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
+		$comment_content = WP_Formatting_Functions::wp_specialchars_decode( $comment->comment_content );
 
 		/*
 		 * Line breaks in the comment author fields would end the header or line they
@@ -2616,22 +2616,22 @@ class WP_Pluggable_Functions {
 		$comment_author_email = $isolate_header_value( $comment->comment_author_email );
 		$comment_author_url   = $isolate_header_value( $comment->comment_author_url );
 
-		$wp_email = 'wordpress@' . preg_replace( '#^www\.#', '', wp_parse_url( network_home_url(), PHP_URL_HOST ) );
+		$wp_email = 'wordpress@' . preg_replace( '#^www\.#', '', WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::network_home_url(), PHP_URL_HOST ) );
 
 		if ( '' === $comment_author ) {
 			$from = "From: \"$blogname\" <$wp_email>";
-			if ( is_email( $comment_author_email ) ) {
+			if ( WP_Formatting_Functions::is_email( $comment_author_email ) ) {
 				$reply_to = "Reply-To: $comment_author_email";
 			}
 		} else {
 			$from = "From: \"$comment_author\" <$wp_email>";
-			if ( is_email( $comment_author_email ) ) {
+			if ( WP_Formatting_Functions::is_email( $comment_author_email ) ) {
 				$reply_to = "Reply-To: \"$comment_author_email\" <$comment_author_email>";
 			}
 		}
 
 		$message_headers = "$from\n"
-		. 'Content-Type: text/plain; charset="' . get_option( 'blog_charset' ) . "\"\n";
+		. 'Content-Type: text/plain; charset="' . WP_Option_Functions::get_option( 'blog_charset' ) . "\"\n";
 
 		if ( isset( $reply_to ) ) {
 			$message_headers .= $reply_to . "\n";
@@ -2651,9 +2651,9 @@ class WP_Pluggable_Functions {
 			$user = get_user_by( 'email', $email );
 
 			if ( $user ) {
-				$switched_locale = switch_to_user_locale( $user->ID );
+				$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user->ID );
 			} else {
-				$switched_locale = switch_to_locale( get_locale() );
+				$switched_locale = WP_L10n_Functions::switch_to_locale( WP_L10n_Functions::get_locale() );
 			}
 
 			switch ( $comment->comment_type ) {
@@ -2709,9 +2709,9 @@ class WP_Pluggable_Functions {
 					/* translators: %s: Trackback/pingback/comment author URL. */
 					$notify_message .= sprintf( __( 'URL: %s' ), $comment_author_url ) . "\r\n";
 
-					if ( $comment->comment_parent && user_can( $post->post_author, 'edit_comment', $comment->comment_parent ) ) {
+					if ( $comment->comment_parent && WP_Capabilities_Functions::user_can( $post->post_author, 'edit_comment', $comment->comment_parent ) ) {
 						/* translators: Comment moderation. %s: Parent comment edit URL. */
-						$notify_message .= sprintf( __( 'In reply to: %s' ), admin_url( "comment.php?action=editcomment&c={$comment->comment_parent}#wpbody-content" ) ) . "\r\n";
+						$notify_message .= sprintf( __( 'In reply to: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=editcomment&c={$comment->comment_parent}#wpbody-content" ) ) . "\r\n";
 					}
 
 					/* translators: %s: Comment text. */
@@ -2723,23 +2723,23 @@ class WP_Pluggable_Functions {
 			}
 
 			if ( 'note' === $comment->comment_type ) {
-				$notify_message .= get_edit_post_link( $comment->comment_post_ID, 'url' ) . "\r\n";
+				$notify_message .= WP_Link_Template_Functions::get_edit_post_link( $comment->comment_post_ID, 'url' ) . "\r\n";
 			} else {
-				$notify_message .= get_permalink( $comment->comment_post_ID ) . "#comments\r\n\r\n";
+				$notify_message .= WP_Link_Template_Functions::get_permalink( $comment->comment_post_ID ) . "#comments\r\n\r\n";
 				/* translators: %s: Comment URL. */
-				$notify_message .= sprintf( __( 'Permalink: %s' ), get_comment_link( $comment ) ) . "\r\n";
+				$notify_message .= sprintf( __( 'Permalink: %s' ), WP_Comment_Template_Functions::get_comment_link( $comment ) ) . "\r\n";
 			}
 
-			if ( 'note' !== $comment->comment_type && user_can( $post->post_author, 'edit_comment', $comment->comment_ID ) ) {
+			if ( 'note' !== $comment->comment_type && WP_Capabilities_Functions::user_can( $post->post_author, 'edit_comment', $comment->comment_ID ) ) {
 				if ( EMPTY_TRASH_DAYS ) {
 					/* translators: Comment moderation. %s: Comment action URL. */
-					$notify_message .= sprintf( __( 'Trash it: %s' ), admin_url( "comment.php?action=trash&c={$comment->comment_ID}#wpbody-content" ) ) . "\r\n";
+					$notify_message .= sprintf( __( 'Trash it: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=trash&c={$comment->comment_ID}#wpbody-content" ) ) . "\r\n";
 				} else {
 					/* translators: Comment moderation. %s: Comment action URL. */
-					$notify_message .= sprintf( __( 'Delete it: %s' ), admin_url( "comment.php?action=delete&c={$comment->comment_ID}#wpbody-content" ) ) . "\r\n";
+					$notify_message .= sprintf( __( 'Delete it: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=delete&c={$comment->comment_ID}#wpbody-content" ) ) . "\r\n";
 				}
 				/* translators: Comment moderation. %s: Comment action URL. */
-				$notify_message .= sprintf( __( 'Spam it: %s' ), admin_url( "comment.php?action=spam&c={$comment->comment_ID}#wpbody-content" ) ) . "\r\n";
+				$notify_message .= sprintf( __( 'Spam it: %s' ), WP_Link_Template_Functions::admin_url( "comment.php?action=spam&c={$comment->comment_ID}#wpbody-content" ) ) . "\r\n";
 			}
 
 			/**
@@ -2762,10 +2762,10 @@ class WP_Pluggable_Functions {
 			 */
 			$subject = apply_filters( 'comment_notification_subject', $subject, $comment->comment_ID );
 
-			wp_mail( $email, wp_specialchars_decode( $subject ), $notify_message, $message_headers );
+			wp_mail( $email, WP_Formatting_Functions::wp_specialchars_decode( $subject ), $notify_message, $message_headers );
 
 			if ( $switched_locale ) {
-				restore_previous_locale();
+				WP_L10n_Functions::restore_previous_locale();
 			}
 		}
 

@@ -120,12 +120,12 @@ class WP_Block_Metadata_Registry {
 
 		// Check if the path is valid:
 		if ( ! self::is_valid_collection_path( $path, $collection_roots ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: list of allowed collection roots */
 					__( 'Block metadata collections cannot be registered as one of the following directories or their parent directories: %s' ),
-					esc_html( implode( wp_get_list_item_separator(), $collection_roots ) )
+					WP_Formatting_Functions::esc_html( implode( WP_L10n_Functions::wp_get_list_item_separator(), $collection_roots ) )
 				),
 				'6.7.2'
 			);
@@ -133,7 +133,7 @@ class WP_Block_Metadata_Registry {
 		}
 
 		if ( ! file_exists( $manifest ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The specified manifest file does not exist.' ),
 				'6.7.0'
@@ -199,7 +199,7 @@ class WP_Block_Metadata_Registry {
 		$path = rtrim( wp_normalize_path( $path ), '/' );
 
 		if ( ! isset( self::$collections[ $path ] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'No registered block metadata collection was found for the provided path.' ),
 				'6.8.0'
@@ -344,12 +344,12 @@ class WP_Block_Metadata_Registry {
 			wp_normalize_path( WP_PLUGIN_DIR ),
 		);
 
-		$theme_roots = get_theme_roots();
+		$theme_roots = WP_Theme_Functions::get_theme_roots();
 		if ( ! is_array( $theme_roots ) ) {
 			$theme_roots = array( $theme_roots );
 		}
 		foreach ( $theme_roots as $theme_root ) {
-			$collection_roots[] = trailingslashit( wp_normalize_path( WP_CONTENT_DIR ) ) . ltrim( wp_normalize_path( $theme_root ), '/' );
+			$collection_roots[] = WP_Formatting_Functions::trailingslashit( wp_normalize_path( WP_CONTENT_DIR ) ) . ltrim( wp_normalize_path( $theme_root ), '/' );
 		}
 
 		self::$default_collection_roots = array_unique( $collection_roots );

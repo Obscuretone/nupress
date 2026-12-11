@@ -30,4 +30,4 @@ function render_block_core_query_no_results( $attributes, $content, $block ) {
 function register_block_core_query_no_results() {
 	return WP_Blocks_Query_No_Results_Functions::register_block_core_query_no_results();
 }
-add_action( 'init', 'register_block_core_query_no_results' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_query_no_results' );

@@ -82,11 +82,11 @@ final class _WP_Editors {
 		 */
 		$settings = apply_filters( 'wp_editor_settings', $settings, $editor_id );
 
-		$set = wp_parse_args(
+		$set = WP_Functions_Functions::wp_parse_args(
 			$settings,
 			array(
 				// Disable autop if the current post has blocks in it.
-				'wpautop'             => ! has_blocks(),
+				'wpautop'             => ! WP_Blocks_Functions::has_blocks(),
 				'media_buttons'       => true,
 				'default_editor'      => '',
 				'drag_drop_upload'    => false,
@@ -103,12 +103,12 @@ final class _WP_Editors {
 			)
 		);
 
-		self::$this_tinymce = ( $set['tinymce'] && user_can_richedit() );
+		self::$this_tinymce = ( $set['tinymce'] && WP_General_Template_Functions::user_can_richedit() );
 
 		if ( self::$this_tinymce ) {
 			if ( str_contains( $editor_id, '[' ) ) {
 				self::$this_tinymce = false;
-				_deprecated_argument( 'wp_editor()', '3.9.0', 'TinyMCE editor IDs cannot have brackets.' );
+				WP_Functions_Functions::_deprecated_argument( 'wp_editor()', '3.9.0', 'TinyMCE editor IDs cannot have brackets.' );
 			}
 		}
 
@@ -128,7 +128,7 @@ final class _WP_Editors {
 
 		if ( 'content' === $editor_id && empty( $set['tinymce']['wp_autoresize_on'] ) ) {
 			// A cookie (set when a user resizes the editor) overrides the height.
-			$cookie = (int) get_user_setting( 'ed_size' );
+			$cookie = (int) WP_Option_Functions::get_user_setting( 'ed_size' );
 
 			if ( $cookie ) {
 				$set['editor_height'] = $cookie;
@@ -158,12 +158,12 @@ final class _WP_Editors {
 	 */
 	public static function editor( $content, $editor_id, $settings = array() ) {
 		$set            = self::parse_settings( $editor_id, $settings );
-		$editor_class   = ' class="' . trim( esc_attr( $set['editor_class'] ) . ' wp-editor-area' ) . '"';
+		$editor_class   = ' class="' . trim( WP_Formatting_Functions::esc_attr( $set['editor_class'] ) . ' wp-editor-area' ) . '"';
 		$tabindex       = $set['tabindex'] ? ' tabindex="' . (int) $set['tabindex'] . '"' : '';
 		$default_editor = 'html';
 		$buttons        = '';
 		$autocomplete   = '';
-		$editor_id_attr = esc_attr( $editor_id );
+		$editor_id_attr = WP_Formatting_Functions::esc_attr( $editor_id );
 
 		if ( $set['drag_drop_upload'] ) {
 			self::$drag_drop_upload = true;
@@ -175,7 +175,7 @@ final class _WP_Editors {
 			$height = ' rows="' . (int) $set['textarea_rows'] . '"';
 		}
 
-		if ( ! current_user_can( 'upload_files' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 			$set['media_buttons'] = false;
 		}
 
@@ -183,7 +183,7 @@ final class _WP_Editors {
 			$autocomplete = ' autocomplete="off"';
 
 			if ( self::$this_quicktags ) {
-				$default_editor = $set['default_editor'] ? $set['default_editor'] : wp_default_editor();
+				$default_editor = $set['default_editor'] ? $set['default_editor'] : WP_General_Template_Functions::wp_default_editor();
 				// 'html' is used for the "Code" editor tab.
 				if ( 'html' !== $default_editor ) {
 					$default_editor = 'tinymce';
@@ -210,7 +210,7 @@ final class _WP_Editors {
 		echo '<div id="wp-' . $editor_id_attr . '-wrap" class="' . $wrap_class . '">';
 
 		if ( self::$editor_buttons_css ) {
-			wp_print_styles( 'editor-buttons' );
+			WP_Functions_Wp_Styles_Functions::wp_print_styles( 'editor-buttons' );
 			self::$editor_buttons_css = false;
 		}
 
@@ -268,13 +268,13 @@ final class _WP_Editors {
 			'the_editor',
 			'<div id="wp-' . $editor_id_attr . '-editor-container" class="wp-editor-container">' .
 			$quicktags_toolbar .
-			'<textarea' . $editor_class . $height . $tabindex . $autocomplete . ' cols="40" name="' . esc_attr( $set['textarea_name'] ) . '" ' .
+			'<textarea' . $editor_class . $height . $tabindex . $autocomplete . ' cols="40" name="' . WP_Formatting_Functions::esc_attr( $set['textarea_name'] ) . '" ' .
 			'id="' . $editor_id_attr . '">%s</textarea></div>'
 		);
 
 		// Prepare the content for the Visual or Code editor, only when TinyMCE is used (back-compat).
 		if ( self::$this_tinymce ) {
-			add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
+			WP_Plugin_Functions::add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
 		}
 
 		/**
@@ -290,16 +290,16 @@ final class _WP_Editors {
 
 		// Remove the filter as the next editor on the same page may not need it.
 		if ( self::$this_tinymce ) {
-			remove_filter( 'the_editor_content', 'format_for_editor' );
+			WP_Plugin_Functions::remove_filter( 'the_editor_content', 'format_for_editor' );
 		}
 
 		// Back-compat for the `htmledit_pre` and `richedit_pre` filters.
-		if ( 'html' === $default_editor && has_filter( 'htmledit_pre' ) ) {
+		if ( 'html' === $default_editor && WP_Plugin_Functions::has_filter( 'htmledit_pre' ) ) {
 			/** This filter is documented in wp-includes/deprecated.php */
-			$content = apply_filters_deprecated( 'htmledit_pre', array( $content ), '4.3.0', 'format_for_editor' );
-		} elseif ( 'tinymce' === $default_editor && has_filter( 'richedit_pre' ) ) {
+			$content = WP_Plugin_Functions::apply_filters_deprecated( 'htmledit_pre', array( $content ), '4.3.0', 'format_for_editor' );
+		} elseif ( 'tinymce' === $default_editor && WP_Plugin_Functions::has_filter( 'richedit_pre' ) ) {
 			/** This filter is documented in wp-includes/deprecated.php */
-			$content = apply_filters_deprecated( 'richedit_pre', array( $content ), '4.3.0', 'format_for_editor' );
+			$content = WP_Plugin_Functions::apply_filters_deprecated( 'richedit_pre', array( $content ), '4.3.0', 'format_for_editor' );
 		}
 
 		if ( false !== stripos( $content, 'textarea' ) ) {
@@ -320,14 +320,14 @@ final class _WP_Editors {
 	 */
 	public static function editor_settings( $editor_id, $set ) {
 		if ( empty( self::$first_init ) ) {
-			if ( is_admin() ) {
-				add_action( 'admin_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50 );
-				add_action( 'admin_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
-				add_action( 'admin_print_footer_scripts', array( __CLASS__, 'enqueue_scripts' ), 1 );
+			if ( WP_Load_Functions::is_admin() ) {
+				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50 );
+				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
+				WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'enqueue_scripts' ), 1 );
 			} else {
-				add_action( 'wp_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50 );
-				add_action( 'wp_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
-				add_action( 'wp_print_footer_scripts', array( __CLASS__, 'enqueue_scripts' ), 1 );
+				WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'editor_js' ), 50 );
+				WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
+				WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'enqueue_scripts' ), 1 );
 			}
 		}
 
@@ -507,21 +507,21 @@ final class _WP_Editors {
 								continue;
 							}
 
-							$url                           = set_url_scheme( $url );
+							$url                           = WP_Link_Template_Functions::set_url_scheme( $url );
 							$mce_external_plugins[ $name ] = $url;
 							$plugurl                       = dirname( $url );
 							$strings                       = '';
 
 							// Try to load langs/[locale].js and langs/[locale]_dlg.js.
 							if ( ! in_array( $name, $loaded_langs, true ) ) {
-								$path = str_replace( content_url(), '', $plugurl );
+								$path = str_replace( WP_Link_Template_Functions::content_url(), '', $plugurl );
 								$path = realpath( WP_CONTENT_DIR . $path . '/langs/' );
 
 								if ( ! $path ) {
 									continue;
 								}
 
-								$path = trailingslashit( $path );
+								$path = WP_Formatting_Functions::trailingslashit( $path );
 
 								if ( @is_file( $path . $mce_locale . '.js' ) ) {
 									$strings .= @file_get_contents( $path . $mce_locale . '.js' ) . "\n";
@@ -560,7 +560,7 @@ final class _WP_Editors {
 				$settings['plugins'] = implode( ',', $plugins );
 
 				if ( ! empty( $mce_external_plugins ) ) {
-					$settings['external_plugins'] = wp_json_encode( $mce_external_plugins );
+					$settings['external_plugins'] = WP_Functions_Functions::wp_json_encode( $mce_external_plugins );
 				}
 
 				/** This filter is documented in wp-admin/includes/media.php */
@@ -575,8 +575,8 @@ final class _WP_Editors {
 				 * Plugins that use wp_editor() on the front-end can decide whether to add the theme stylesheet
 				 * by using `get_editor_stylesheets()` and the `mce_css` or `tiny_mce_before_init` filters, see below.
 				 */
-				if ( is_admin() ) {
-					$editor_styles = get_editor_stylesheets();
+				if ( WP_Load_Functions::is_admin() ) {
+					$editor_styles = WP_Theme_Functions::get_editor_stylesheets();
 
 					if ( ! empty( $editor_styles ) ) {
 						// Force urlencoding of commas.
@@ -655,7 +655,7 @@ final class _WP_Editors {
 					'spellchecker',
 				);
 
-				if ( ! wp_is_mobile() ) {
+				if ( ! WP_Vars_Functions::wp_is_mobile() ) {
 					if ( $set['_content_editor_dfw'] ) {
 						$mce_buttons[] = 'wp_adv';
 						$mce_buttons[] = 'dfw';
@@ -692,7 +692,7 @@ final class _WP_Editors {
 					'redo',
 				);
 
-				if ( ! wp_is_mobile() ) {
+				if ( ! WP_Vars_Functions::wp_is_mobile() ) {
 					$mce_buttons_2[] = 'wp_help';
 				}
 
@@ -735,28 +735,28 @@ final class _WP_Editors {
 
 			$body_class = $editor_id;
 
-			$post = get_post();
+			$post = WP_Post_Functions::get_post();
 			if ( $post ) {
-				$body_class .= ' post-type-' . sanitize_html_class( $post->post_type ) . ' post-status-' . sanitize_html_class( $post->post_status );
+				$body_class .= ' post-type-' . WP_Formatting_Functions::sanitize_html_class( $post->post_type ) . ' post-status-' . WP_Formatting_Functions::sanitize_html_class( $post->post_status );
 
-				if ( post_type_supports( $post->post_type, 'post-formats' ) ) {
-					$post_format = get_post_format( $post );
-					if ( $post_format && ! is_wp_error( $post_format ) ) {
-						$body_class .= ' post-format-' . sanitize_html_class( $post_format );
+				if ( WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) {
+					$post_format = WP_Post_Formats_Functions::get_post_format( $post );
+					if ( $post_format && ! WP_Load_Functions::is_wp_error( $post_format ) ) {
+						$body_class .= ' post-format-' . WP_Formatting_Functions::sanitize_html_class( $post_format );
 					} else {
 						$body_class .= ' post-format-standard';
 					}
 				}
 
-				$page_template = get_page_template_slug( $post );
+				$page_template = WP_Post_Template_Functions::get_page_template_slug( $post );
 
 				if ( false !== $page_template ) {
 					$page_template = empty( $page_template ) ? 'default' : str_replace( '.', '-', basename( $page_template, '.php' ) );
-					$body_class   .= ' page-template-' . sanitize_html_class( $page_template );
+					$body_class   .= ' page-template-' . WP_Formatting_Functions::sanitize_html_class( $page_template );
 				}
 			}
 
-			$body_class .= ' locale-' . sanitize_html_class( strtolower( str_replace( '_', '-', get_user_locale() ) ) );
+			$body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
 
 			if ( ! empty( $set['tinymce']['body_class'] ) ) {
 				$body_class .= ' ' . $set['tinymce']['body_class'];
@@ -861,25 +861,25 @@ final class _WP_Editors {
 	 */
 	public static function enqueue_scripts( $default_scripts = false ) {
 		if ( $default_scripts || self::$has_tinymce ) {
-			wp_enqueue_script( 'editor' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'editor' );
 		}
 
 		if ( $default_scripts || self::$has_quicktags ) {
-			wp_enqueue_script( 'quicktags' );
-			wp_enqueue_style( 'buttons' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'quicktags' );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'buttons' );
 		}
 
 		if ( $default_scripts || in_array( 'wplink', self::$plugins, true ) || in_array( 'link', self::$qt_buttons, true ) ) {
-			wp_enqueue_script( 'wplink' );
-			wp_enqueue_script( 'jquery-ui-autocomplete' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wplink' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery-ui-autocomplete' );
 		}
 
 		if ( self::$has_medialib ) {
-			add_thickbox();
-			wp_enqueue_script( 'media-upload' );
-			wp_enqueue_script( 'wp-embed' );
+			WP_General_Template_Functions::add_thickbox();
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-upload' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-embed' );
 		} elseif ( $default_scripts ) {
-			wp_enqueue_script( 'media-upload' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'media-upload' );
 		}
 
 		/**
@@ -907,7 +907,7 @@ final class _WP_Editors {
 	 */
 	public static function enqueue_default_editor() {
 		// We are past the point where scripts can be enqueued properly.
-		if ( did_action( 'wp_enqueue_editor' ) ) {
+		if ( WP_Plugin_Functions::did_action( 'wp_enqueue_editor' ) ) {
 			return;
 		}
 
@@ -917,14 +917,14 @@ final class _WP_Editors {
 		 * Also add wp-includes/css/editor.css. It is prefetched for the block editor by
 		 * wp_prefetch_admin_assets(), which needs updating if this changes.
 		 */
-		wp_enqueue_style( 'editor-buttons' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'editor-buttons' );
 
-		if ( is_admin() ) {
-			add_action( 'admin_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
-			add_action( 'admin_print_footer_scripts', array( __CLASS__, 'print_default_editor_scripts' ), 45 );
+		if ( WP_Load_Functions::is_admin() ) {
+			WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
+			WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( __CLASS__, 'print_default_editor_scripts' ), 45 );
 		} else {
-			add_action( 'wp_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
-			add_action( 'wp_print_footer_scripts', array( __CLASS__, 'print_default_editor_scripts' ), 45 );
+			WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'force_uncompressed_tinymce' ), 1 );
+			WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', array( __CLASS__, 'print_default_editor_scripts' ), 45 );
 		}
 	}
 
@@ -935,7 +935,7 @@ final class _WP_Editors {
 	 * @since 4.8.0
 	 */
 	public static function print_default_editor_scripts() {
-		$user_can_richedit = user_can_richedit();
+		$user_can_richedit = WP_General_Template_Functions::user_can_richedit();
 
 		if ( $user_can_richedit ) {
 			$settings = self::default_settings();
@@ -945,7 +945,7 @@ final class _WP_Editors {
 			$settings['indent']      = true;
 			$settings['elementpath'] = false;
 
-			if ( is_rtl() ) {
+			if ( WP_L10n_Functions::is_rtl() ) {
 				$settings['directionality'] = 'rtl';
 			}
 
@@ -1037,7 +1037,7 @@ final class _WP_Editors {
 	 */
 	public static function get_mce_locale() {
 		if ( empty( self::$mce_locale ) ) {
-			$mce_locale       = get_user_locale();
+			$mce_locale       = WP_L10n_Functions::get_user_locale();
 			self::$mce_locale = empty( $mce_locale ) ? 'en' : strtolower( substr( $mce_locale, 0, 2 ) ); // ISO 639-1.
 		}
 
@@ -1053,7 +1053,7 @@ final class _WP_Editors {
 	 */
 	public static function get_baseurl() {
 		if ( empty( self::$baseurl ) ) {
-			self::$baseurl = includes_url( 'js/tinymce' );
+			self::$baseurl = WP_Link_Template_Functions::includes_url( 'js/tinymce' );
 		}
 
 		return self::$baseurl;
@@ -1117,16 +1117,16 @@ final class _WP_Editors {
 
 			'end_container_on_empty_block' => true,
 			'wpeditimage_html5_captions'   => true,
-			'wp_lang_attr'                 => get_bloginfo( 'language' ),
-			'wp_shortcut_labels'           => wp_json_encode( $shortcut_labels ),
+			'wp_lang_attr'                 => WP_General_Template_Functions::get_bloginfo( 'language' ),
+			'wp_shortcut_labels'           => WP_Functions_Functions::wp_json_encode( $shortcut_labels ),
 		);
 
 		$suffix  = SCRIPT_DEBUG ? '' : '.min';
-		$version = 'ver=' . get_bloginfo( 'version' );
+		$version = 'ver=' . WP_General_Template_Functions::get_bloginfo( 'version' );
 
 		// Default stylesheets.
-		$settings['content_css'] = includes_url( "css/dashicons$suffix.css?$version" ) . ',' .
-			includes_url( "js/tinymce/skins/wordpress/wp-content.css?$version" );
+		$settings['content_css'] = WP_Link_Template_Functions::includes_url( "css/dashicons$suffix.css?$version" ) . ',' .
+			WP_Link_Template_Functions::includes_url( "js/tinymce/skins/wordpress/wp-content.css?$version" );
 
 		return $settings;
 	}
@@ -1502,17 +1502,17 @@ final class _WP_Editors {
 		}
 
 		// Set direction.
-		if ( is_rtl() ) {
+		if ( WP_L10n_Functions::is_rtl() ) {
 			$mce_translation['_dir'] = 'rtl';
 		}
 
 		if ( $json_only ) {
-			return wp_json_encode( $mce_translation );
+			return WP_Functions_Functions::wp_json_encode( $mce_translation );
 		}
 
 		$baseurl = self::get_baseurl();
 
-		return "tinymce.addI18n( '$mce_locale', " . wp_json_encode( $mce_translation ) . ");\n" .
+		return "tinymce.addI18n( '$mce_locale', " . WP_Functions_Functions::wp_json_encode( $mce_translation ) . ");\n" .
 			"tinymce.ScriptLoader.markDone( '$baseurl/langs/$mce_locale.js' );\n";
 	}
 
@@ -1539,10 +1539,10 @@ final class _WP_Editors {
 			return;
 		}
 
-		$wp_scripts = wp_scripts();
+		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
 
 		$wp_scripts->remove( 'wp-tinymce' );
-		wp_register_tinymce_scripts( $wp_scripts );
+		WP_Script_Loader_Functions::wp_register_tinymce_scripts( $wp_scripts );
 	}
 
 	/**
@@ -1557,7 +1557,7 @@ final class _WP_Editors {
 
 		self::$tinymce_scripts_printed = true;
 
-		wp_print_scripts( array( 'wp-tinymce' ) );
+		WP_Functions_Wp_Scripts_Functions::wp_print_scripts( array( 'wp-tinymce' ) );
 
 		echo "<script>\n" . self::wp_mce_translation() . "</script>\n";
 	}
@@ -1662,8 +1662,8 @@ final class _WP_Editors {
 			echo self::$ext_plugins . "\n";
 		}
 
-		if ( ! is_admin() ) {
-			echo 'var ajaxurl = "' . admin_url( 'admin-ajax.php', 'relative' ) . '";';
+		if ( ! WP_Load_Functions::is_admin() ) {
+			echo 'var ajaxurl = "' . WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ) . '";';
 		}
 
 		?>
@@ -1748,7 +1748,7 @@ final class _WP_Editors {
 	 * @deprecated 4.3.0
 	 */
 	public static function wp_fullscreen_html() {
-		_deprecated_function( __FUNCTION__, '4.3.0' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '4.3.0' );
 	}
 
 	/**
@@ -1775,7 +1775,7 @@ final class _WP_Editors {
 	 * }
 	 */
 	public static function wp_link_query( $args = array() ) {
-		$pts      = get_post_types( array( 'public' => true ), 'objects' );
+		$pts      = WP_Post_Functions::get_post_types( array( 'public' => true ), 'objects' );
 		$pt_names = array_keys( $pts );
 
 		$query = array(
@@ -1787,7 +1787,7 @@ final class _WP_Editors {
 			'posts_per_page'         => 20,
 		);
 
-		$args['pagenum'] = isset( $args['pagenum'] ) ? absint( $args['pagenum'] ) : 1;
+		$args['pagenum'] = isset( $args['pagenum'] ) ? WP_Load_Functions::absint( $args['pagenum'] ) : 1;
 
 		if ( isset( $args['s'] ) ) {
 			$query['s'] = $args['s'];
@@ -1816,15 +1816,15 @@ final class _WP_Editors {
 		$results = array();
 		foreach ( $posts as $post ) {
 			if ( 'post' === $post->post_type ) {
-				$info = mysql2date( __( 'Y/m/d' ), $post->post_date );
+				$info = WP_Functions_Functions::mysql2date( __( 'Y/m/d' ), $post->post_date );
 			} else {
 				$info = $pts[ $post->post_type ]->labels->singular_name;
 			}
 
 			$results[] = array(
 				'ID'        => $post->ID,
-				'title'     => trim( esc_html( strip_tags( get_the_title( $post ) ) ) ),
-				'permalink' => get_permalink( $post->ID ),
+				'title'     => trim( WP_Formatting_Functions::esc_html( strip_tags( WP_Post_Template_Functions::get_the_title( $post ) ) ) ),
+				'permalink' => WP_Link_Template_Functions::get_permalink( $post->ID ),
 				'info'      => $info,
 			);
 		}
@@ -1874,7 +1874,7 @@ final class _WP_Editors {
 		<div id="wp-link-backdrop" style="display: none"></div>
 		<div id="wp-link-wrap" class="wp-core-ui" style="display: none" role="dialog" aria-modal="true" aria-labelledby="link-modal-title">
 		<form id="wp-link" tabindex="-1">
-		<?php wp_nonce_field( 'internal-linking', '_ajax_linking_nonce', false ); ?>
+		<?php WP_Functions_Functions::wp_nonce_field( 'internal-linking', '_ajax_linking_nonce', false ); ?>
 		<h1 id="link-modal-title"><?php _e( 'Insert/edit link' ); ?></h1>
 		<button type="button" id="wp-link-close"><span class="screen-reader-text">
 			<?php

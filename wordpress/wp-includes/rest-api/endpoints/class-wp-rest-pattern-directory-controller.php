@@ -35,7 +35,7 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 	 * @since 5.8.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/patterns',
 			array(
@@ -59,12 +59,12 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has permission, WP_Error object otherwise.
 	 */
 	public function get_items_permissions_check( $request ) {
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
 
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-			if ( current_user_can( $post_type->cap->edit_posts ) ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
 		}
@@ -72,7 +72,7 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 		return new WP_Error(
 			'rest_pattern_directory_cannot_view',
 			__( 'Sorry, you are not allowed to browse the local block pattern directory.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -98,8 +98,8 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 		);
 		$query_args       = array_intersect_key( $request->get_params(), $valid_query_args );
 
-		$query_args['locale']             = get_user_locale();
-		$query_args['wp-version']         = wp_get_wp_version();
+		$query_args['locale']             = WP_L10n_Functions::get_user_locale();
+		$query_args['wp-version']         = WP_Functions_Functions::wp_get_wp_version();
 		$query_args['pattern-categories'] = $request['category'] ?? false;
 		$query_args['pattern-keywords']   = $request['keyword'] ?? false;
 
@@ -111,12 +111,12 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 		 * Use network-wide transient to improve performance. The locale is the only site
 		 * configuration that affects the response, and it's included in the transient key.
 		 */
-		$raw_patterns = get_site_transient( $transient_key );
+		$raw_patterns = WP_Option_Functions::get_site_transient( $transient_key );
 
 		if ( ! $raw_patterns ) {
-			$api_url = 'http://api.wordpress.org/patterns/1.0/?' . build_query( $query_args );
-			if ( wp_http_supports( array( 'ssl' ) ) ) {
-				$api_url = set_url_scheme( $api_url, 'https' );
+			$api_url = 'http://api.wordpress.org/patterns/1.0/?' . WP_Functions_Functions::build_query( $query_args );
+			if ( WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) ) ) {
+				$api_url = WP_Link_Template_Functions::set_url_scheme( $api_url, 'https' );
 			}
 
 			/*
@@ -127,10 +127,10 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 			 * re-trying a failed request.
 			 */
 			$cache_ttl      = 5;
-			$wporg_response = wp_remote_get( $api_url );
-			$raw_patterns   = json_decode( wp_remote_retrieve_body( $wporg_response ) );
+			$wporg_response = WP_HTTP_Functions::wp_remote_get( $api_url );
+			$raw_patterns   = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $wporg_response ) );
 
-			if ( is_wp_error( $wporg_response ) ) {
+			if ( WP_Load_Functions::is_wp_error( $wporg_response ) ) {
 				$raw_patterns = $wporg_response;
 
 			} elseif ( ! is_array( $raw_patterns ) ) {
@@ -143,7 +143,7 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 						__( 'https://wordpress.org/support/forums/' )
 					),
 					array(
-						'response' => wp_remote_retrieve_body( $wporg_response ),
+						'response' => WP_HTTP_Functions::wp_remote_retrieve_body( $wporg_response ),
 					)
 				);
 
@@ -152,10 +152,10 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 				$cache_ttl = HOUR_IN_SECONDS;
 			}
 
-			set_site_transient( $transient_key, $raw_patterns, $cache_ttl );
+			WP_Option_Functions::set_site_transient( $transient_key, $raw_patterns, $cache_ttl );
 		}
 
-		if ( is_wp_error( $raw_patterns ) ) {
+		if ( WP_Load_Functions::is_wp_error( $raw_patterns ) ) {
 			$raw_patterns->add_data( array( 'status' => 500 ) );
 
 			return $raw_patterns;
@@ -194,13 +194,13 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 		$raw_pattern = $item;
 
 		$prepared_pattern = array(
-			'id'             => absint( $raw_pattern->id ),
-			'title'          => sanitize_text_field( $raw_pattern->title->rendered ),
-			'content'        => wp_kses_post( $raw_pattern->pattern_content ),
+			'id'             => WP_Load_Functions::absint( $raw_pattern->id ),
+			'title'          => WP_Formatting_Functions::sanitize_text_field( $raw_pattern->title->rendered ),
+			'content'        => WP_Kses_Functions::wp_kses_post( $raw_pattern->pattern_content ),
 			'categories'     => array_map( 'sanitize_title', $raw_pattern->category_slugs ),
 			'keywords'       => array_map( 'sanitize_text_field', explode( ',', $raw_pattern->meta->wpop_keywords ) ),
-			'description'    => sanitize_text_field( $raw_pattern->meta->wpop_description ),
-			'viewport_width' => absint( $raw_pattern->meta->wpop_viewport_width ),
+			'description'    => WP_Formatting_Functions::sanitize_text_field( $raw_pattern->meta->wpop_description ),
+			'viewport_width' => WP_Load_Functions::absint( $raw_pattern->meta->wpop_viewport_width ),
 			'block_types'    => array_map( 'sanitize_text_field', $raw_pattern->meta->wpop_block_types ),
 		);
 
@@ -392,7 +392,7 @@ class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller {
 
 		if ( isset( $query_args['slug'] ) ) {
 			// This is an additional precaution because the "sort" function expects an array.
-			$query_args['slug'] = wp_parse_list( $query_args['slug'] );
+			$query_args['slug'] = WP_Functions_Functions::wp_parse_list( $query_args['slug'] );
 
 			// Empty arrays should not affect the transient key.
 			if ( empty( $query_args['slug'] ) ) {

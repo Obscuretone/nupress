@@ -6,7 +6,7 @@
  *
  * This file is here for backward compatibility with old themes and will be removed in a future version
  */
-_deprecated_file(
+WP_Functions_Functions::_deprecated_file(
 	/* translators: %s: Template name. */
 	sprintf( __( 'Theme without %s' ), basename( __FILE__ ) ),
 	'3.0.0',
@@ -24,7 +24,7 @@ _deprecated_file(
 		printf(
 			/* translators: 1: Site name, 2: WordPress */
 			__( '%1$s is proudly powered by %2$s' ),
-			get_bloginfo( 'name' ),
+			WP_General_Template_Functions::get_bloginfo( 'name' ),
 			'<a href="https://wordpress.org/">WordPress</a>'
 		);
 		?>
@@ -35,6 +35,6 @@ _deprecated_file(
 <!-- Gorgeous design by Michael Heilemann - http://binarybonsai.com/ -->
 <?php /* "Just what do you think you're doing Dave?" */ ?>
 
-		<?php wp_footer(); ?>
+		<?php WP_General_Template_Functions::wp_footer(); ?>
 </body>
 </html>

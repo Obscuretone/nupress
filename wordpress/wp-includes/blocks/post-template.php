@@ -43,4 +43,4 @@ function render_block_core_post_template( $attributes, $content, $block ) {
 function register_block_core_post_template() {
 	return WP_Blocks_Post_Template_Functions::register_block_core_post_template();
 }
-add_action( 'init', 'register_block_core_post_template' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_template' );

@@ -37,7 +37,7 @@ class WP_Customize_Nav_Menu_Locations_Control extends WP_Customize_Control {
 	 * @since 4.9.0
 	 */
 	public function content_template() {
-		if ( current_theme_supports( 'menus' ) ) :
+		if ( WP_Theme_Functions::current_theme_supports( 'menus' ) ) :
 			?>
 			<# var elementId; #>
 			<ul class="menu-location-settings">
@@ -65,11 +65,11 @@ class WP_Customize_Nav_Menu_Locations_Control extends WP_Customize_Control {
 					<# } #>
 				</li>
 
-				<?php foreach ( get_registered_nav_menus() as $location => $description ) : ?>
+				<?php foreach ( WP_Nav_Menu_Functions::get_registered_nav_menus() as $location => $description ) : ?>
 					<# elementId = _.uniqueId( 'customize-nav-menu-control-location-' ); #>
 					<li class="customize-control customize-control-checkbox assigned-menu-location">
 						<span class="customize-inside-control-row">
-							<input id="{{ elementId }}" type="checkbox" data-menu-id="{{ data.menu_id }}" data-location-id="<?php echo esc_attr( $location ); ?>" class="menu-location" />
+							<input id="{{ elementId }}" type="checkbox" data-menu-id="{{ data.menu_id }}" data-location-id="<?php echo WP_Formatting_Functions::esc_attr( $location ); ?>" class="menu-location" />
 							<label for="{{ elementId }}">
 								<?php echo $description; ?>
 								<span class="theme-location-set">
@@ -77,7 +77,7 @@ class WP_Customize_Nav_Menu_Locations_Control extends WP_Customize_Control {
 									printf(
 										/* translators: %s: Menu name. */
 										_x( '(Current: %s)', 'menu location' ),
-										'<span class="current-menu-location-name-' . esc_attr( $location ) . '"></span>'
+										'<span class="current-menu-location-name-' . WP_Formatting_Functions::esc_attr( $location ) . '"></span>'
 									);
 									?>
 								</span>

@@ -27,4 +27,4 @@ function render_block_core_shortcode( $attributes, $content ) {
 function register_block_core_shortcode() {
 	return WP_Blocks_Shortcode_Functions::register_block_core_shortcode();
 }
-add_action( 'init', 'register_block_core_shortcode' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_shortcode' );

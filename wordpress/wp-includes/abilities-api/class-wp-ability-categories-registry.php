@@ -58,17 +58,17 @@ final class WP_Ability_Categories_Registry {
 	 */
 	public function register( string $slug, array $args ): ?WP_Ability_Category {
 		if ( $this->is_registered( $slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Ability category slug. */
-				sprintf( __( 'Ability category "%s" is already registered.' ), esc_html( $slug ) ),
+				sprintf( __( 'Ability category "%s" is already registered.' ), WP_Formatting_Functions::esc_html( $slug ) ),
 				'6.9.0'
 			);
 			return null;
 		}
 
 		if ( ! preg_match( '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Ability category slug must contain only lowercase alphanumeric characters and dashes.' ),
 				'6.9.0'
@@ -96,7 +96,7 @@ final class WP_Ability_Categories_Registry {
 			// WP_Ability_Category::prepare_properties() will throw an exception if the properties are invalid.
 			$category = new WP_Ability_Category( $slug, $args );
 		} catch ( InvalidArgumentException $e ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				$e->getMessage(),
 				'6.9.0'
@@ -122,10 +122,10 @@ final class WP_Ability_Categories_Registry {
 	 */
 	public function unregister( string $slug ): ?WP_Ability_Category {
 		if ( ! $this->is_registered( $slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Ability category slug. */
-				sprintf( __( 'Ability category "%s" not found.' ), esc_html( $slug ) ),
+				sprintf( __( 'Ability category "%s" not found.' ), WP_Formatting_Functions::esc_html( $slug ) ),
 				'6.9.0'
 			);
 			return null;
@@ -182,10 +182,10 @@ final class WP_Ability_Categories_Registry {
 	 */
 	public function get_registered( string $slug ): ?WP_Ability_Category {
 		if ( ! $this->is_registered( $slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Ability category slug. */
-				sprintf( __( 'Ability category "%s" not found.' ), esc_html( $slug ) ),
+				sprintf( __( 'Ability category "%s" not found.' ), WP_Formatting_Functions::esc_html( $slug ) ),
 				'6.9.0'
 			);
 			return null;
@@ -203,8 +203,8 @@ final class WP_Ability_Categories_Registry {
 	 * @return WP_Ability_Categories_Registry|null The main registry instance, or null when `init` action has not fired.
 	 */
 	public static function get_instance(): ?self {
-		if ( ! did_action( 'init' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::did_action( 'init' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					// translators: %s: init action.

@@ -32,4 +32,4 @@ function register_block_core_list() {
 	return WP_Blocks_List_Functions::register_block_core_list();
 }
 
-add_action( 'init', 'register_block_core_list' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_list' );

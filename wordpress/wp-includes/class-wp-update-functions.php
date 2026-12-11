@@ -16,7 +16,7 @@ class WP_Update_Functions {
 		);
 
 		foreach ( $transients as $transient => $type ) {
-			$transient = get_site_transient( $transient );
+			$transient = WP_Option_Functions::get_site_transient( $transient );
 
 			if ( empty( $transient->translations ) ) {
 				continue;
@@ -35,7 +35,7 @@ class WP_Update_Functions {
 		$update = (object) $update;
 
 		return md5(
-			wp_json_encode(
+			WP_Functions_Functions::wp_json_encode(
 				array(
 					'type'     => $update->type ?? '',
 					'slug'     => $update->slug ?? '',
@@ -49,13 +49,13 @@ class WP_Update_Functions {
 	/** @see wp_get_translation_updates_by_id() */
 	public static function wp_get_translation_updates_by_id( $updates = null ) {
 		if ( null === $updates ) {
-			$updates = wp_get_translation_updates();
+			$updates = WP_Update_Functions::wp_get_translation_updates();
 		}
 
 		$translation_updates = array();
 
 		foreach ( (array) $updates as $update ) {
-			$translation_updates[ wp_get_translation_update_id( $update ) ] = (object) $update;
+			$translation_updates[ WP_Update_Functions::wp_get_translation_update_id( $update ) ] = (object) $update;
 		}
 
 		return $translation_updates;
@@ -63,7 +63,7 @@ class WP_Update_Functions {
 
 	/** @see wp_get_deferred_translation_updates() */
 	public static function wp_get_deferred_translation_updates( $updates = null ) {
-		$stored_updates = get_site_option( 'deferred_translation_updates', array() );
+		$stored_updates = WP_Option_Functions::get_site_option( 'deferred_translation_updates', array() );
 
 		if ( ! is_array( $stored_updates ) ) {
 			return array();
@@ -83,11 +83,11 @@ class WP_Update_Functions {
 				'version'  => $stored_update['version'] ?? '',
 			);
 
-			$deferred_updates[ wp_get_translation_update_id( $stored_update ) ] = (array) $stored_update;
+			$deferred_updates[ WP_Update_Functions::wp_get_translation_update_id( $stored_update ) ] = (array) $stored_update;
 		}
 
 		if ( null !== $updates ) {
-			$deferred_updates = array_intersect_key( $deferred_updates, wp_get_translation_updates_by_id( $updates ) );
+			$deferred_updates = array_intersect_key( $deferred_updates, WP_Update_Functions::wp_get_translation_updates_by_id( $updates ) );
 		}
 
 		return $deferred_updates;
@@ -96,10 +96,10 @@ class WP_Update_Functions {
 	/** @see wp_is_translation_update_deferred() */
 	public static function wp_is_translation_update_deferred( $update, $deferred_updates = null ) {
 		if ( null === $deferred_updates ) {
-			$deferred_updates = wp_get_deferred_translation_updates();
+			$deferred_updates = WP_Update_Functions::wp_get_deferred_translation_updates();
 		}
 
-		return isset( $deferred_updates[ wp_get_translation_update_id( $update ) ] );
+		return isset( $deferred_updates[ WP_Update_Functions::wp_get_translation_update_id( $update ) ] );
 	}
 
 	/** @see wp_set_deferred_translation_updates() */
@@ -116,15 +116,15 @@ class WP_Update_Functions {
 				'version'  => $update->version ?? '',
 			);
 
-			$deferred_updates[ wp_get_translation_update_id( $translation_update ) ] = $translation_update;
+			$deferred_updates[ WP_Update_Functions::wp_get_translation_update_id( $translation_update ) ] = $translation_update;
 		}
 
 		if ( empty( $deferred_updates ) ) {
-			delete_site_option( 'deferred_translation_updates' );
+			WP_Option_Functions::delete_site_option( 'deferred_translation_updates' );
 			return;
 		}
 
-		update_site_option( 'deferred_translation_updates', $deferred_updates );
+		WP_Option_Functions::update_site_option( 'deferred_translation_updates', $deferred_updates );
 	}
 
 	/** @see wp_get_update_data() */
@@ -136,41 +136,41 @@ class WP_Update_Functions {
 			'translations' => 0,
 		);
 
-		$plugins = current_user_can( 'update_plugins' );
+		$plugins = WP_Capabilities_Functions::current_user_can( 'update_plugins' );
 
 		if ( $plugins ) {
-			$update_plugins = get_site_transient( 'update_plugins' );
+			$update_plugins = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
 			if ( ! empty( $update_plugins->response ) ) {
 				$counts['plugins'] = count( $update_plugins->response );
 			}
 		}
 
-		$themes = current_user_can( 'update_themes' );
+		$themes = WP_Capabilities_Functions::current_user_can( 'update_themes' );
 
 		if ( $themes ) {
-			$update_themes = get_site_transient( 'update_themes' );
+			$update_themes = WP_Option_Functions::get_site_transient( 'update_themes' );
 
 			if ( ! empty( $update_themes->response ) ) {
 				$counts['themes'] = count( $update_themes->response );
 			}
 		}
 
-		$core = current_user_can( 'update_core' );
+		$core = WP_Capabilities_Functions::current_user_can( 'update_core' );
 
 		if ( $core && function_exists( 'get_core_updates' ) ) {
-			$update_wordpress = get_core_updates( array( 'dismissed' => false ) );
+			$update_wordpress = WP_Admin_Update_Functions::get_core_updates( array( 'dismissed' => false ) );
 
 			if ( ! empty( $update_wordpress )
 				&& ! in_array( $update_wordpress[0]->response, array( 'development', 'latest' ), true )
-				&& current_user_can( 'update_core' )
+				&& WP_Capabilities_Functions::current_user_can( 'update_core' )
 			) {
 				$counts['wordpress'] = 1;
 			}
 		}
 
 		if ( $core || $plugins || $themes ) {
-			$counts['translations'] = count( wp_get_translation_updates() );
+			$counts['translations'] = count( WP_Update_Functions::wp_get_translation_updates() );
 		}
 
 		$counts['total'] = $counts['plugins'] + $counts['themes'] + $counts['wordpress'] + $counts['translations'];
@@ -195,7 +195,7 @@ class WP_Update_Functions {
 			$titles['translations'] = __( 'Translation Updates' );
 		}
 
-		$update_title = $titles ? esc_attr( implode( ', ', $titles ) ) : '';
+		$update_title = $titles ? WP_Formatting_Functions::esc_attr( implode( ', ', $titles ) ) : '';
 
 		$update_data = array(
 			'counts' => $counts,
@@ -219,21 +219,21 @@ class WP_Update_Functions {
 
 	/** @see _maybe_update_core() */
 	public static function _maybe_update_core() {
-		$current = get_site_transient( 'update_core' );
+		$current = WP_Option_Functions::get_site_transient( 'update_core' );
 
 		if ( isset( $current->last_checked, $current->version_checked )
 			&& 12 * HOUR_IN_SECONDS > ( time() - $current->last_checked )
-			&& wp_get_wp_version() === $current->version_checked
+			&& WP_Functions_Functions::wp_get_wp_version() === $current->version_checked
 		) {
 			return;
 		}
 
-		wp_version_check();
+		WP_Update_Functions::wp_version_check();
 	}
 
 	/** @see _maybe_update_plugins() */
 	public static function _maybe_update_plugins() {
-		$current = get_site_transient( 'update_plugins' );
+		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
 		if ( isset( $current->last_checked )
 			&& 12 * HOUR_IN_SECONDS > ( time() - $current->last_checked )
@@ -241,12 +241,12 @@ class WP_Update_Functions {
 			return;
 		}
 
-		wp_update_plugins();
+		WP_Update_Functions::wp_update_plugins();
 	}
 
 	/** @see _maybe_update_themes() */
 	public static function _maybe_update_themes() {
-		$current = get_site_transient( 'update_themes' );
+		$current = WP_Option_Functions::get_site_transient( 'update_themes' );
 
 		if ( isset( $current->last_checked )
 			&& 12 * HOUR_IN_SECONDS > ( time() - $current->last_checked )
@@ -254,35 +254,35 @@ class WP_Update_Functions {
 			return;
 		}
 
-		wp_update_themes();
+		WP_Update_Functions::wp_update_themes();
 	}
 
 	/** @see wp_schedule_update_checks() */
 	public static function wp_schedule_update_checks() {
-		if ( ! wp_next_scheduled( 'wp_version_check' ) && ! wp_installing() ) {
-			wp_schedule_event( time(), 'twicedaily', 'wp_version_check' );
+		if ( ! WP_Cron_Functions::wp_next_scheduled( 'wp_version_check' ) && ! WP_Load_Functions::wp_installing() ) {
+			WP_Cron_Functions::wp_schedule_event( time(), 'twicedaily', 'wp_version_check' );
 		}
 
-		if ( ! wp_next_scheduled( 'wp_update_plugins' ) && ! wp_installing() ) {
-			wp_schedule_event( time(), 'twicedaily', 'wp_update_plugins' );
+		if ( ! WP_Cron_Functions::wp_next_scheduled( 'wp_update_plugins' ) && ! WP_Load_Functions::wp_installing() ) {
+			WP_Cron_Functions::wp_schedule_event( time(), 'twicedaily', 'wp_update_plugins' );
 		}
 
-		if ( ! wp_next_scheduled( 'wp_update_themes' ) && ! wp_installing() ) {
-			wp_schedule_event( time(), 'twicedaily', 'wp_update_themes' );
+		if ( ! WP_Cron_Functions::wp_next_scheduled( 'wp_update_themes' ) && ! WP_Load_Functions::wp_installing() ) {
+			WP_Cron_Functions::wp_schedule_event( time(), 'twicedaily', 'wp_update_themes' );
 		}
 	}
 
 	/** @see wp_clean_update_cache() */
 	public static function wp_clean_update_cache() {
 		if ( function_exists( 'wp_clean_plugins_cache' ) ) {
-			wp_clean_plugins_cache();
+			WP_Admin_Plugin_Functions::wp_clean_plugins_cache();
 		} else {
-			delete_site_transient( 'update_plugins' );
+			WP_Option_Functions::delete_site_transient( 'update_plugins' );
 		}
 
-		wp_clean_themes_cache();
+		WP_Theme_Functions::wp_clean_themes_cache();
 
-		delete_site_transient( 'update_core' );
+		WP_Option_Functions::delete_site_transient( 'update_core' );
 	}
 
 	/** @see wp_delete_all_temp_backups() */
@@ -292,25 +292,25 @@ class WP_Update_Functions {
 		 * in which case there is a chance an update is running.
 		 * Reschedule for an hour from now and exit early.
 		 */
-		if ( get_option( 'core_updater.lock' ) || get_option( 'auto_updater.lock' ) || wp_doing_ajax() ) {
-			wp_schedule_single_event( time() + HOUR_IN_SECONDS, 'wp_delete_temp_updater_backups' );
+		if ( WP_Option_Functions::get_option( 'core_updater.lock' ) || WP_Option_Functions::get_option( 'auto_updater.lock' ) || WP_Load_Functions::wp_doing_ajax() ) {
+			WP_Cron_Functions::wp_schedule_single_event( time() + HOUR_IN_SECONDS, 'wp_delete_temp_updater_backups' );
 			return;
 		}
 
 		// This action runs on shutdown to make sure there are no plugin updates currently running.
-		add_action( 'shutdown', '_wp_delete_all_temp_backups' );
+		WP_Plugin_Functions::add_action( 'shutdown', '_wp_delete_all_temp_backups' );
 	}
 
 	/** @see wp_update_themes() */
 	public static function wp_update_themes( $extra_stats = array() ) {
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
-		$installed_themes = wp_get_themes();
-		$translations     = wp_get_installed_translations( 'themes' );
+		$installed_themes = WP_Theme_Functions::wp_get_themes();
+		$translations     = WP_L10n_Functions::wp_get_installed_translations( 'themes' );
 
-		$last_update = get_site_transient( 'update_themes' );
+		$last_update = WP_Option_Functions::get_site_transient( 'update_themes' );
 
 		if ( ! is_object( $last_update ) ) {
 			$last_update = new stdClass();
@@ -321,7 +321,7 @@ class WP_Update_Functions {
 		$request = array();
 
 		// Put slug of active theme into request.
-		$request['active'] = get_option( 'stylesheet' );
+		$request['active'] = WP_Option_Functions::get_option( 'stylesheet' );
 
 		foreach ( $installed_themes as $theme ) {
 			$checked[ $theme->get_stylesheet() ] = $theme->get( 'Version' );
@@ -338,10 +338,10 @@ class WP_Update_Functions {
 			);
 		}
 
-		$doing_cron = wp_doing_cron();
+		$doing_cron = WP_Load_Functions::wp_doing_cron();
 
 		// Check for update on a different schedule, depending on the page.
-		switch ( current_filter() ) {
+		switch ( WP_Plugin_Functions::current_filter() ) {
 			case 'upgrader_process_complete':
 				$timeout = 0;
 				break;
@@ -388,11 +388,11 @@ class WP_Update_Functions {
 
 		// Update last_checked for current to prevent multiple blocking requests if request hangs.
 		$last_update->last_checked = time();
-		set_site_transient( 'update_themes', $last_update );
+		WP_Option_Functions::set_site_transient( 'update_themes', $last_update );
 
 		$request['themes'] = $themes;
 
-		$locales = array_values( get_available_languages() );
+		$locales = array_values( WP_L10n_Functions::get_available_languages() );
 
 		/**
 		 * Filters the locales requested for theme translations.
@@ -415,29 +415,29 @@ class WP_Update_Functions {
 		$options = array(
 			'timeout'    => $timeout,
 			'body'       => array(
-				'themes'       => wp_json_encode( $request ),
-				'translations' => wp_json_encode( $translations ),
-				'locale'       => wp_json_encode( $locales ),
+				'themes'       => WP_Functions_Functions::wp_json_encode( $request ),
+				'translations' => WP_Functions_Functions::wp_json_encode( $translations ),
+				'locale'       => WP_Functions_Functions::wp_json_encode( $locales ),
 			),
-			'user-agent' => 'WordPress/' . wp_get_wp_version() . '; ' . home_url( '/' ),
+			'user-agent' => 'WordPress/' . WP_Functions_Functions::wp_get_wp_version() . '; ' . WP_Link_Template_Functions::home_url( '/' ),
 		);
 
 		if ( $extra_stats ) {
-			$options['body']['update_stats'] = wp_json_encode( $extra_stats );
+			$options['body']['update_stats'] = WP_Functions_Functions::wp_json_encode( $extra_stats );
 		}
 
 		$url      = 'http://api.wordpress.org/themes/update-check/1.1/';
 		$http_url = $url;
-		$ssl      = wp_http_supports( array( 'ssl' ) );
+		$ssl      = WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) );
 
 		if ( $ssl ) {
-			$url = set_url_scheme( $url, 'https' );
+			$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 		}
 
-		$raw_response = wp_remote_post( $url, $options );
+		$raw_response = WP_HTTP_Functions::wp_remote_post( $url, $options );
 
-		if ( $ssl && is_wp_error( $raw_response ) ) {
-			wp_trigger_error(
+		if ( $ssl && WP_Load_Functions::is_wp_error( $raw_response ) ) {
+			WP_Functions_Functions::wp_trigger_error(
 				'wp_update_themes',
 				sprintf(
 					/* translators: %s: Support forums URL. */
@@ -446,10 +446,10 @@ class WP_Update_Functions {
 				) . ' ' . __( '(WordPress could not establish a secure connection to WordPress.org. Please contact your server administrator.)' ),
 				headers_sent() || WP_DEBUG ? E_USER_WARNING : E_USER_NOTICE
 			);
-			$raw_response = wp_remote_post( $http_url, $options );
+			$raw_response = WP_HTTP_Functions::wp_remote_post( $http_url, $options );
 		}
 
-		if ( is_wp_error( $raw_response ) || 200 !== wp_remote_retrieve_response_code( $raw_response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $raw_response ) || 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $raw_response ) ) {
 			return;
 		}
 
@@ -457,7 +457,7 @@ class WP_Update_Functions {
 		$new_update->last_checked = time();
 		$new_update->checked      = $checked;
 
-		$response = json_decode( wp_remote_retrieve_body( $raw_response ), true );
+		$response = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $raw_response ), true );
 
 		if ( is_array( $response ) ) {
 			$new_update->response     = $response['themes'];
@@ -471,7 +471,7 @@ class WP_Update_Functions {
 				continue;
 			}
 
-			$hostname = wp_parse_url( sanitize_url( $theme_data['UpdateURI'] ), PHP_URL_HOST );
+			$hostname = WP_HTTP_Functions::wp_parse_url( WP_Formatting_Functions::sanitize_url( $theme_data['UpdateURI'] ), PHP_URL_HOST );
 
 			/**
 			 * Filters the update response for a given theme hostname.
@@ -551,7 +551,7 @@ class WP_Update_Functions {
 			}
 		}
 
-		set_site_transient( 'update_themes', $new_update );
+		WP_Option_Functions::set_site_transient( 'update_themes', $new_update );
 	}
 
 	/** @see wp_maybe_auto_update() */
@@ -572,16 +572,16 @@ class WP_Update_Functions {
 		}
 
 		ob_start();
-		$credentials = request_filesystem_credentials( '' );
+		$credentials = WP_Admin_File_Functions::request_filesystem_credentials( '' );
 		ob_end_clean();
 
-		if ( false === $credentials || ! WP_Filesystem( $credentials ) ) {
-			wp_trigger_error( '_wp_delete_all_temp_backups', __( 'Could not access filesystem.' ) );
+		if ( false === $credentials || ! WP_Admin_File_Functions::WP_Filesystem( $credentials ) ) {
+			WP_Functions_Functions::wp_trigger_error( '_wp_delete_all_temp_backups', __( 'Could not access filesystem.' ) );
 			return;
 		}
 
 		if ( ! $wp_filesystem->wp_content_dir() ) {
-			wp_trigger_error(
+			WP_Functions_Functions::wp_trigger_error(
 				'_wp_delete_all_temp_backups',
 				/* translators: %s: Directory name. */
 				sprintf( __( 'Unable to locate WordPress content directory (%s).' ), 'wp-content' )
@@ -606,24 +606,24 @@ class WP_Update_Functions {
 	public static function wp_version_check( $extra_stats = array(), $force_check = false ) {
 		global $wpdb, $wp_local_package;
 
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
 		$php_version = PHP_VERSION;
 
-		$current      = get_site_transient( 'update_core' );
-		$translations = wp_get_installed_translations( 'core' );
+		$current      = WP_Option_Functions::get_site_transient( 'update_core' );
+		$translations = WP_L10n_Functions::wp_get_installed_translations( 'core' );
 
 		// Invalidate the transient when $wp_version changes.
-		if ( is_object( $current ) && wp_get_wp_version() !== $current->version_checked ) {
+		if ( is_object( $current ) && WP_Functions_Functions::wp_get_wp_version() !== $current->version_checked ) {
 			$current = false;
 		}
 
 		if ( ! is_object( $current ) ) {
 			$current                  = new stdClass();
 			$current->updates         = array();
-			$current->version_checked = wp_get_wp_version();
+			$current->version_checked = WP_Functions_Functions::wp_get_wp_version();
 		}
 
 		if ( ! empty( $extra_stats ) ) {
@@ -645,11 +645,11 @@ class WP_Update_Functions {
 		 *
 		 * @param string $locale Current locale.
 		 */
-		$locale = apply_filters( 'core_version_check_locale', get_locale() );
+		$locale = apply_filters( 'core_version_check_locale', WP_L10n_Functions::get_locale() );
 
 		// Update last_checked for current to prevent multiple blocking requests if request hangs.
 		$current->last_checked = time();
-		set_site_transient( 'update_core', $current );
+		WP_Option_Functions::set_site_transient( 'update_core', $current );
 
 		if ( method_exists( $wpdb, 'db_server_info' ) ) {
 			$mysql_version = $wpdb->db_server_info();
@@ -659,28 +659,28 @@ class WP_Update_Functions {
 			$mysql_version = 'N/A';
 		}
 
-		if ( is_multisite() ) {
-			$num_blogs         = get_blog_count();
-			$wp_install        = network_site_url();
+		if ( WP_Load_Functions::is_multisite() ) {
+			$num_blogs         = WP_MS_Functions_Functions::get_blog_count();
+			$wp_install        = WP_Link_Template_Functions::network_site_url();
 			$multisite_enabled = 1;
 		} else {
 			$multisite_enabled = 0;
 			$num_blogs         = 1;
-			$wp_install        = home_url( '/' );
+			$wp_install        = WP_Link_Template_Functions::home_url( '/' );
 		}
 
 		$extensions = get_loaded_extensions();
 		sort( $extensions, SORT_STRING | SORT_FLAG_CASE );
 		$query = array(
-			'version'            => wp_get_wp_version(),
+			'version'            => WP_Functions_Functions::wp_get_wp_version(),
 			'php'                => $php_version,
 			'locale'             => $locale,
 			'mysql'              => $mysql_version,
 			'local_package'      => $wp_local_package ?? '',
 			'blogs'              => $num_blogs,
-			'users'              => get_user_count(),
+			'users'              => WP_User_Functions::get_user_count(),
 			'multisite_enabled'  => $multisite_enabled,
-			'initial_db_version' => get_site_option( 'initial_db_version' ),
+			'initial_db_version' => WP_Option_Functions::get_site_option( 'initial_db_version' ),
 			'myisam_tables'      => array(),
 			'extensions'         => array_combine( $extensions, array_map( 'phpversion', $extensions ) ),
 			'platform_flags'     => array(
@@ -784,7 +784,7 @@ class WP_Update_Functions {
 		$query = apply_filters( 'core_version_check_query_args', $query );
 
 		$post_body = array(
-			'translations' => wp_json_encode( $translations ),
+			'translations' => WP_Functions_Functions::wp_json_encode( $translations ),
 		);
 
 		if ( is_array( $extra_stats ) ) {
@@ -800,28 +800,28 @@ class WP_Update_Functions {
 
 		$url      = 'http://api.wordpress.org/core/version-check/1.7/?' . http_build_query( $query, '', '&' );
 		$http_url = $url;
-		$ssl      = wp_http_supports( array( 'ssl' ) );
+		$ssl      = WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) );
 
 		if ( $ssl ) {
-			$url = set_url_scheme( $url, 'https' );
+			$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 		}
 
-		$doing_cron = wp_doing_cron();
+		$doing_cron = WP_Load_Functions::wp_doing_cron();
 
 		$options = array(
 			'timeout'    => $doing_cron ? 30 : 3,
-			'user-agent' => 'WordPress/' . wp_get_wp_version() . '; ' . home_url( '/' ),
+			'user-agent' => 'WordPress/' . WP_Functions_Functions::wp_get_wp_version() . '; ' . WP_Link_Template_Functions::home_url( '/' ),
 			'headers'    => array(
 				'wp_install' => $wp_install,
-				'wp_blog'    => home_url( '/' ),
+				'wp_blog'    => WP_Link_Template_Functions::home_url( '/' ),
 			),
 			'body'       => $post_body,
 		);
 
-		$response = wp_remote_post( $url, $options );
+		$response = WP_HTTP_Functions::wp_remote_post( $url, $options );
 
-		if ( $ssl && is_wp_error( $response ) ) {
-			wp_trigger_error(
+		if ( $ssl && WP_Load_Functions::is_wp_error( $response ) ) {
+			WP_Functions_Functions::wp_trigger_error(
 				'wp_version_check',
 				sprintf(
 					/* translators: %s: Support forums URL. */
@@ -830,14 +830,14 @@ class WP_Update_Functions {
 				) . ' ' . __( '(WordPress could not establish a secure connection to WordPress.org. Please contact your server administrator.)' ),
 				headers_sent() || WP_DEBUG ? E_USER_WARNING : E_USER_NOTICE
 			);
-			$response = wp_remote_post( $http_url, $options );
+			$response = WP_HTTP_Functions::wp_remote_post( $http_url, $options );
 		}
 
-		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) || 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
 			return;
 		}
 
-		$body = trim( wp_remote_retrieve_body( $response ) );
+		$body = trim( WP_HTTP_Functions::wp_remote_retrieve_body( $response ) );
 		$body = json_decode( $body, true );
 
 		if ( ! is_array( $body ) || ! isset( $body['offers'] ) ) {
@@ -854,9 +854,9 @@ class WP_Update_Functions {
 						array_fill_keys( array( 'full', 'no_content', 'new_bundled', 'partial', 'rollback' ), '' )
 					);
 				} elseif ( 'download' === $offer_key ) {
-					$offer['download'] = esc_url( $value );
+					$offer['download'] = WP_Formatting_Functions::esc_url( $value );
 				} else {
-					$offer[ $offer_key ] = esc_html( $value );
+					$offer[ $offer_key ] = WP_Formatting_Functions::esc_html( $value );
 				}
 			}
 			$offer = (object) array_intersect_key(
@@ -885,25 +885,25 @@ class WP_Update_Functions {
 		$updates                  = new stdClass();
 		$updates->updates         = $offers;
 		$updates->last_checked    = time();
-		$updates->version_checked = wp_get_wp_version();
+		$updates->version_checked = WP_Functions_Functions::wp_get_wp_version();
 
 		if ( isset( $body['translations'] ) ) {
 			$updates->translations = $body['translations'];
 		}
 
-		set_site_transient( 'update_core', $updates );
+		WP_Option_Functions::set_site_transient( 'update_core', $updates );
 
 		if ( ! empty( $body['ttl'] ) ) {
 			$ttl = (int) $body['ttl'];
 
-			if ( $ttl && ( time() + $ttl < wp_next_scheduled( 'wp_version_check' ) ) ) {
+			if ( $ttl && ( time() + $ttl < WP_Cron_Functions::wp_next_scheduled( 'wp_version_check' ) ) ) {
 				// Queue an event to re-run the update check in $ttl seconds.
-				wp_schedule_single_event( time() + $ttl, 'wp_version_check' );
+				WP_Cron_Functions::wp_schedule_single_event( time() + $ttl, 'wp_version_check' );
 			}
 		}
 
 		// Trigger background updates if running non-interactively, and we weren't called from the update handler.
-		if ( $doing_cron && ! doing_action( 'wp_maybe_auto_update' ) ) {
+		if ( $doing_cron && ! WP_Plugin_Functions::doing_action( 'wp_maybe_auto_update' ) ) {
 			/**
 			 * Fires during wp_cron, starting the auto-update process.
 			 *
@@ -915,7 +915,7 @@ class WP_Update_Functions {
 
 	/** @see wp_update_plugins() */
 	public static function wp_update_plugins( $extra_stats = array() ) {
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
@@ -924,20 +924,20 @@ class WP_Update_Functions {
 			WP_Admin_Plugin_Functions::register_legacy_functions();
 		}
 
-		$plugins      = get_plugins();
-		$translations = wp_get_installed_translations( 'plugins' );
+		$plugins      = WP_Admin_Plugin_Functions::get_plugins();
+		$translations = WP_L10n_Functions::wp_get_installed_translations( 'plugins' );
 
-		$active  = get_option( 'active_plugins', array() );
-		$current = get_site_transient( 'update_plugins' );
+		$active  = WP_Option_Functions::get_option( 'active_plugins', array() );
+		$current = WP_Option_Functions::get_site_transient( 'update_plugins' );
 
 		if ( ! is_object( $current ) ) {
 			$current = new stdClass();
 		}
 
-		$doing_cron = wp_doing_cron();
+		$doing_cron = WP_Load_Functions::wp_doing_cron();
 
 		// Check for update on a different schedule, depending on the page.
-		switch ( current_filter() ) {
+		switch ( WP_Plugin_Functions::current_filter() ) {
 			case 'upgrader_process_complete':
 				$timeout = 0;
 				break;
@@ -984,11 +984,11 @@ class WP_Update_Functions {
 
 		// Update last_checked for current to prevent multiple blocking requests if request hangs.
 		$current->last_checked = time();
-		set_site_transient( 'update_plugins', $current );
+		WP_Option_Functions::set_site_transient( 'update_plugins', $current );
 
 		$to_send = compact( 'plugins', 'active' );
 
-		$locales = array_values( get_available_languages() );
+		$locales = array_values( WP_L10n_Functions::get_available_languages() );
 
 		/**
 		 * Filters the locales requested for plugin translations.
@@ -1011,30 +1011,30 @@ class WP_Update_Functions {
 		$options = array(
 			'timeout'    => $timeout,
 			'body'       => array(
-				'plugins'      => wp_json_encode( $to_send ),
-				'translations' => wp_json_encode( $translations ),
-				'locale'       => wp_json_encode( $locales ),
-				'all'          => wp_json_encode( true ),
+				'plugins'      => WP_Functions_Functions::wp_json_encode( $to_send ),
+				'translations' => WP_Functions_Functions::wp_json_encode( $translations ),
+				'locale'       => WP_Functions_Functions::wp_json_encode( $locales ),
+				'all'          => WP_Functions_Functions::wp_json_encode( true ),
 			),
-			'user-agent' => 'WordPress/' . wp_get_wp_version() . '; ' . home_url( '/' ),
+			'user-agent' => 'WordPress/' . WP_Functions_Functions::wp_get_wp_version() . '; ' . WP_Link_Template_Functions::home_url( '/' ),
 		);
 
 		if ( $extra_stats ) {
-			$options['body']['update_stats'] = wp_json_encode( $extra_stats );
+			$options['body']['update_stats'] = WP_Functions_Functions::wp_json_encode( $extra_stats );
 		}
 
 		$url      = 'http://api.wordpress.org/plugins/update-check/1.1/';
 		$http_url = $url;
-		$ssl      = wp_http_supports( array( 'ssl' ) );
+		$ssl      = WP_HTTP_Functions::wp_http_supports( array( 'ssl' ) );
 
 		if ( $ssl ) {
-			$url = set_url_scheme( $url, 'https' );
+			$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 		}
 
-		$raw_response = wp_remote_post( $url, $options );
+		$raw_response = WP_HTTP_Functions::wp_remote_post( $url, $options );
 
-		if ( $ssl && is_wp_error( $raw_response ) ) {
-			wp_trigger_error(
+		if ( $ssl && WP_Load_Functions::is_wp_error( $raw_response ) ) {
+			WP_Functions_Functions::wp_trigger_error(
 				'wp_update_plugins',
 				sprintf(
 					/* translators: %s: Support forums URL. */
@@ -1043,10 +1043,10 @@ class WP_Update_Functions {
 				) . ' ' . __( '(WordPress could not establish a secure connection to WordPress.org. Please contact your server administrator.)' ),
 				headers_sent() || WP_DEBUG ? E_USER_WARNING : E_USER_NOTICE
 			);
-			$raw_response = wp_remote_post( $http_url, $options );
+			$raw_response = WP_HTTP_Functions::wp_remote_post( $http_url, $options );
 		}
 
-		if ( is_wp_error( $raw_response ) || 200 !== wp_remote_retrieve_response_code( $raw_response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $raw_response ) || 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $raw_response ) ) {
 			return;
 		}
 
@@ -1059,7 +1059,7 @@ class WP_Update_Functions {
 			$updates->checked[ $file ] = $p['Version'];
 		}
 
-		$response = json_decode( wp_remote_retrieve_body( $raw_response ), true );
+		$response = json_decode( WP_HTTP_Functions::wp_remote_retrieve_body( $raw_response ), true );
 
 		if ( $response && is_array( $response ) ) {
 			$updates->response     = $response['plugins'];
@@ -1073,7 +1073,7 @@ class WP_Update_Functions {
 				continue;
 			}
 
-			$hostname = wp_parse_url( sanitize_url( $plugin_data['UpdateURI'] ), PHP_URL_HOST );
+			$hostname = WP_HTTP_Functions::wp_parse_url( WP_Formatting_Functions::sanitize_url( $plugin_data['UpdateURI'] ), PHP_URL_HOST );
 
 			/**
 			 * Filters the update response for a given plugin hostname.
@@ -1168,6 +1168,6 @@ class WP_Update_Functions {
 		array_walk( $updates->response, $sanitize_plugin_update_payload );
 		array_walk( $updates->no_update, $sanitize_plugin_update_payload );
 
-		set_site_transient( 'update_plugins', $updates );
+		WP_Option_Functions::set_site_transient( 'update_plugins', $updates );
 	}
 }

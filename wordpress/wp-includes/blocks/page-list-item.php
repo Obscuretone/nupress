@@ -13,4 +13,4 @@
 function register_block_core_page_list_item() {
 	return WP_Blocks_Page_List_Item_Functions::register_block_core_page_list_item();
 }
-add_action( 'init', 'register_block_core_page_list_item' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_page_list_item' );

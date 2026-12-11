@@ -39,7 +39,7 @@ class WP_REST_Post_Format_Search_Handler extends WP_REST_Search_Handler {
 	 * }
 	 */
 	public function search_items( WP_REST_Request $request ) {
-		$format_strings = get_post_format_strings();
+		$format_strings = WP_Post_Formats_Functions::get_post_format_strings();
 		$format_slugs   = array_keys( $format_strings );
 
 		$query_args = array();
@@ -63,7 +63,7 @@ class WP_REST_Post_Format_Search_Handler extends WP_REST_Search_Handler {
 		$found_ids = array();
 		foreach ( $format_slugs as $format_slug ) {
 			if ( ! empty( $query_args['search'] ) ) {
-				$format_string       = get_post_format_string( $format_slug );
+				$format_string       = WP_Post_Formats_Functions::get_post_format_string( $format_slug );
 				$format_slug_match   = stripos( $format_slug, $query_args['search'] ) !== false;
 				$format_string_match = stripos( $format_string, $query_args['search'] ) !== false;
 				if ( ! $format_slug_match && ! $format_string_match ) {
@@ -71,7 +71,7 @@ class WP_REST_Post_Format_Search_Handler extends WP_REST_Search_Handler {
 				}
 			}
 
-			$format_link = get_post_format_link( $format_slug );
+			$format_link = WP_Post_Formats_Functions::get_post_format_link( $format_slug );
 			if ( $format_link ) {
 				$found_ids[] = $format_slug;
 			}
@@ -110,11 +110,11 @@ class WP_REST_Post_Format_Search_Handler extends WP_REST_Search_Handler {
 		}
 
 		if ( in_array( WP_REST_Search_Controller::PROP_TITLE, $fields, true ) ) {
-			$data[ WP_REST_Search_Controller::PROP_TITLE ] = get_post_format_string( $id );
+			$data[ WP_REST_Search_Controller::PROP_TITLE ] = WP_Post_Formats_Functions::get_post_format_string( $id );
 		}
 
 		if ( in_array( WP_REST_Search_Controller::PROP_URL, $fields, true ) ) {
-			$data[ WP_REST_Search_Controller::PROP_URL ] = get_post_format_link( $id );
+			$data[ WP_REST_Search_Controller::PROP_URL ] = WP_Post_Formats_Functions::get_post_format_link( $id );
 		}
 
 		if ( in_array( WP_REST_Search_Controller::PROP_TYPE, $fields, true ) ) {

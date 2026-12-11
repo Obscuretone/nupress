@@ -32,13 +32,13 @@ class WP_Default_Constants_Functions {
 		}
 
 		$current_limit     = ini_get( 'memory_limit' );
-		$current_limit_int = wp_convert_hr_to_bytes( $current_limit );
+		$current_limit_int = WP_Load_Functions::wp_convert_hr_to_bytes( $current_limit );
 
 		// Define memory limits.
 		if ( ! defined( 'WP_MEMORY_LIMIT' ) ) {
-			if ( false === wp_is_ini_value_changeable( 'memory_limit' ) ) {
+			if ( false === WP_Load_Functions::wp_is_ini_value_changeable( 'memory_limit' ) ) {
 				define( 'WP_MEMORY_LIMIT', $current_limit );
-			} elseif ( is_multisite() ) {
+			} elseif ( WP_Load_Functions::is_multisite() ) {
 				define( 'WP_MEMORY_LIMIT', '64M' );
 			} else {
 				define( 'WP_MEMORY_LIMIT', '40M' );
@@ -46,11 +46,11 @@ class WP_Default_Constants_Functions {
 		}
 
 		if ( ! defined( 'WP_MAX_MEMORY_LIMIT' ) ) {
-			if ( false === wp_is_ini_value_changeable( 'memory_limit' ) ) {
+			if ( false === WP_Load_Functions::wp_is_ini_value_changeable( 'memory_limit' ) ) {
 				define( 'WP_MAX_MEMORY_LIMIT', $current_limit );
 			} elseif ( -1 === $current_limit_int || $current_limit_int > 256 * MB_IN_BYTES ) {
 				define( 'WP_MAX_MEMORY_LIMIT', $current_limit );
-			} elseif ( wp_convert_hr_to_bytes( WP_MEMORY_LIMIT ) > 256 * MB_IN_BYTES ) {
+			} elseif ( WP_Load_Functions::wp_convert_hr_to_bytes( WP_MEMORY_LIMIT ) > 256 * MB_IN_BYTES ) {
 				define( 'WP_MAX_MEMORY_LIMIT', WP_MEMORY_LIMIT );
 			} else {
 				define( 'WP_MAX_MEMORY_LIMIT', '256M' );
@@ -58,7 +58,7 @@ class WP_Default_Constants_Functions {
 		}
 
 		// Set memory limits.
-		$wp_limit_int = wp_convert_hr_to_bytes( WP_MEMORY_LIMIT );
+		$wp_limit_int = WP_Load_Functions::wp_convert_hr_to_bytes( WP_MEMORY_LIMIT );
 		if ( -1 !== $current_limit_int && ( -1 === $wp_limit_int || $wp_limit_int > $current_limit_int ) ) {
 			ini_set( 'memory_limit', WP_MEMORY_LIMIT );
 		}
@@ -82,7 +82,7 @@ class WP_Default_Constants_Functions {
 
 		// Add define( 'WP_DEBUG', true ); to wp-config.php to enable display of notices during development.
 		if ( ! defined( 'WP_DEBUG' ) ) {
-			if ( wp_get_development_mode() || 'development' === wp_get_environment_type() || 'local' === wp_get_environment_type() ) {
+			if ( WP_Load_Functions::wp_get_development_mode() || 'development' === WP_Load_Functions::wp_get_environment_type() || 'local' === WP_Load_Functions::wp_get_environment_type() ) {
 				define( 'WP_DEBUG', true );
 			} else {
 				define( 'WP_DEBUG', false );
@@ -159,7 +159,7 @@ class WP_Default_Constants_Functions {
 	/** @see wp_plugin_directory_constants() */
 	public static function wp_plugin_directory_constants() {
 		if ( ! defined( 'WP_CONTENT_URL' ) ) {
-			define( 'WP_CONTENT_URL', get_option( 'siteurl' ) . '/wp-content' ); // Full URL - WP_CONTENT_DIR is defined further up.
+			define( 'WP_CONTENT_URL', WP_Option_Functions::get_option( 'siteurl' ) . '/wp-content' ); // Full URL - WP_CONTENT_DIR is defined further up.
 		}
 
 		/**
@@ -227,7 +227,7 @@ class WP_Default_Constants_Functions {
 		 * @since 1.5.0
 		 */
 		if ( ! defined( 'COOKIEHASH' ) ) {
-			$siteurl = get_site_option( 'siteurl' );
+			$siteurl = WP_Option_Functions::get_site_option( 'siteurl' );
 			if ( $siteurl ) {
 				define( 'COOKIEHASH', md5( $siteurl ) );
 			} else {
@@ -281,14 +281,14 @@ class WP_Default_Constants_Functions {
 		 * @since 1.2.0
 		 */
 		if ( ! defined( 'COOKIEPATH' ) ) {
-			define( 'COOKIEPATH', (string) preg_replace( '|https?://[^/]+|i', '', get_option( 'home' ) . '/' ) );
+			define( 'COOKIEPATH', (string) preg_replace( '|https?://[^/]+|i', '', WP_Option_Functions::get_option( 'home' ) . '/' ) );
 		}
 
 		/**
 		 * @since 1.5.0
 		 */
 		if ( ! defined( 'SITECOOKIEPATH' ) ) {
-			define( 'SITECOOKIEPATH', (string) preg_replace( '|https?://[^/]+|i', '', get_option( 'siteurl' ) . '/' ) );
+			define( 'SITECOOKIEPATH', (string) preg_replace( '|https?://[^/]+|i', '', WP_Option_Functions::get_option( 'siteurl' ) . '/' ) );
 		}
 
 		/**
@@ -327,20 +327,20 @@ class WP_Default_Constants_Functions {
 		 * @since 2.6.0
 		 */
 		if ( ! defined( 'FORCE_SSL_ADMIN' ) ) {
-			if ( 'https' === parse_url( get_option( 'siteurl' ), PHP_URL_SCHEME ) ) {
+			if ( 'https' === parse_url( WP_Option_Functions::get_option( 'siteurl' ), PHP_URL_SCHEME ) ) {
 				define( 'FORCE_SSL_ADMIN', true );
 			} else {
 				define( 'FORCE_SSL_ADMIN', false );
 			}
 		}
-		force_ssl_admin( FORCE_SSL_ADMIN );
+		WP_Functions_Functions::force_ssl_admin( FORCE_SSL_ADMIN );
 
 		/**
 		 * @since 2.6.0
 		 * @deprecated 4.0.0
 		 */
 		if ( defined( 'FORCE_SSL_LOGIN' ) && FORCE_SSL_LOGIN ) {
-			force_ssl_admin( true );
+			WP_Functions_Functions::force_ssl_admin( true );
 		}
 	}
 
@@ -381,7 +381,7 @@ class WP_Default_Constants_Functions {
 		 * @deprecated 6.4.0 Use get_template_directory() instead.
 		 * @see get_template_directory()
 		 */
-		define( 'TEMPLATEPATH', get_template_directory() );
+		define( 'TEMPLATEPATH', WP_Theme_Functions::get_template_directory() );
 
 		/**
 		 * Filesystem path to the current active template stylesheet directory.
@@ -390,7 +390,7 @@ class WP_Default_Constants_Functions {
 		 * @deprecated 6.4.0 Use get_stylesheet_directory() instead.
 		 * @see get_stylesheet_directory()
 		 */
-		define( 'STYLESHEETPATH', get_stylesheet_directory() );
+		define( 'STYLESHEETPATH', WP_Theme_Functions::get_stylesheet_directory() );
 
 		/**
 		 * Slug of the default theme for this installation.

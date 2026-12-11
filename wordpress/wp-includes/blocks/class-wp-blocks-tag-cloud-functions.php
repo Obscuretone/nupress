@@ -21,11 +21,11 @@ class WP_Blocks_Tag_Cloud_Functions {
 			'smallest'   => floatVal( $attributes['smallestFontSize'] ),
 			'largest'    => floatVal( $attributes['largestFontSize'] ),
 		);
-		$tag_cloud = wp_tag_cloud( $args );
+		$tag_cloud = WP_Category_Template_Functions::wp_tag_cloud( $args );
 
 		if ( empty( $tag_cloud ) ) {
 			// Display placeholder content when there are no tags only in editor.
-			if ( wp_is_serving_rest_request() ) {
+			if ( WP_Functions_Functions::wp_is_serving_rest_request() ) {
 				$tag_cloud = __( 'There&#8217;s no content to show here yet.' );
 			} else {
 				return '';
@@ -43,7 +43,7 @@ class WP_Blocks_Tag_Cloud_Functions {
 
 	/** @see register_block_core_tag_cloud() */
 	public static function register_block_core_tag_cloud() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/tag-cloud',
 			array(
 				'render_callback' => 'render_block_core_tag_cloud',

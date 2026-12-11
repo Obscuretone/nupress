@@ -349,7 +349,7 @@ class WP_Customize_Control {
 	 * @return bool False if theme doesn't support the control or user doesn't have the required permissions, otherwise true.
 	 */
 	final public function check_capabilities() {
-		if ( ! empty( $this->capability ) && ! current_user_can( $this->capability ) ) {
+		if ( ! empty( $this->capability ) && ! WP_Capabilities_Functions::current_user_can( $this->capability ) ) {
 			return false;
 		}
 
@@ -424,7 +424,7 @@ class WP_Customize_Control {
 		$id    = 'customize-control-' . str_replace( array( '[', ']' ), array( '-', '' ), $this->id );
 		$class = 'customize-control customize-control-' . $this->type;
 
-		printf( '<li id="%s" class="%s">', esc_attr( $id ), esc_attr( $class ) );
+		printf( '<li id="%s" class="%s">', WP_Formatting_Functions::esc_attr( $id ), WP_Formatting_Functions::esc_attr( $class ) );
 		$this->render_content();
 		echo '</li>';
 	}
@@ -442,9 +442,9 @@ class WP_Customize_Control {
 	 */
 	public function get_link( $setting_key = 'default' ) {
 		if ( isset( $this->settings[ $setting_key ] ) && $this->settings[ $setting_key ] instanceof WP_Customize_Setting ) {
-			return 'data-customize-setting-link="' . esc_attr( $this->settings[ $setting_key ]->id ) . '"';
+			return 'data-customize-setting-link="' . WP_Formatting_Functions::esc_attr( $this->settings[ $setting_key ]->id ) . '"';
 		} else {
-			return 'data-customize-setting-key-link="' . esc_attr( $setting_key ) . '"';
+			return 'data-customize-setting-key-link="' . WP_Formatting_Functions::esc_attr( $setting_key ) . '"';
 		}
 	}
 
@@ -467,7 +467,7 @@ class WP_Customize_Control {
 	 */
 	public function input_attrs() {
 		foreach ( $this->input_attrs as $attr => $value ) {
-			echo $attr . '="' . esc_attr( $value ) . '" ';
+			echo $attr . '="' . WP_Formatting_Functions::esc_attr( $value ) . '" ';
 		}
 	}
 
@@ -486,22 +486,22 @@ class WP_Customize_Control {
 	protected function render_content() {
 		$input_id         = '_customize-input-' . $this->id;
 		$description_id   = '_customize-description-' . $this->id;
-		$describedby_attr = ( ! empty( $this->description ) ) ? ' aria-describedby="' . esc_attr( $description_id ) . '" ' : '';
+		$describedby_attr = ( ! empty( $this->description ) ) ? ' aria-describedby="' . WP_Formatting_Functions::esc_attr( $description_id ) . '" ' : '';
 		switch ( $this->type ) {
 			case 'checkbox':
 				?>
 				<span class="customize-inside-control-row">
 					<input
-						id="<?php echo esc_attr( $input_id ); ?>"
+						id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>"
 						<?php echo $describedby_attr; ?>
 						type="checkbox"
-						value="<?php echo esc_attr( $this->value() ); ?>"
+						value="<?php echo WP_Formatting_Functions::esc_attr( $this->value() ); ?>"
 						<?php $this->link(); ?>
-						<?php checked( $this->value() ); ?>
+						<?php WP_General_Template_Functions::checked( $this->value() ); ?>
 					/>
-					<label for="<?php echo esc_attr( $input_id ); ?>"><?php echo esc_html( $this->label ); ?></label>
+					<label for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>"><?php echo WP_Formatting_Functions::esc_html( $this->label ); ?></label>
 					<?php if ( ! empty( $this->description ) ) : ?>
-						<span id="<?php echo esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
+						<span id="<?php echo WP_Formatting_Functions::esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
 					<?php endif; ?>
 				</span>
 				<?php
@@ -514,24 +514,24 @@ class WP_Customize_Control {
 				$name = '_customize-radio-' . $this->id;
 				?>
 				<?php if ( ! empty( $this->label ) ) : ?>
-					<span class="customize-control-title"><?php echo esc_html( $this->label ); ?></span>
+					<span class="customize-control-title"><?php echo WP_Formatting_Functions::esc_html( $this->label ); ?></span>
 				<?php endif; ?>
 				<?php if ( ! empty( $this->description ) ) : ?>
-					<span id="<?php echo esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
+					<span id="<?php echo WP_Formatting_Functions::esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
 				<?php endif; ?>
 
 				<?php foreach ( $this->choices as $value => $label ) : ?>
 					<span class="customize-inside-control-row">
 						<input
-							id="<?php echo esc_attr( $input_id . '-radio-' . $value ); ?>"
+							id="<?php echo WP_Formatting_Functions::esc_attr( $input_id . '-radio-' . $value ); ?>"
 							type="radio"
 							<?php echo $describedby_attr; ?>
-							value="<?php echo esc_attr( $value ); ?>"
-							name="<?php echo esc_attr( $name ); ?>"
+							value="<?php echo WP_Formatting_Functions::esc_attr( $value ); ?>"
+							name="<?php echo WP_Formatting_Functions::esc_attr( $name ); ?>"
 							<?php $this->link(); ?>
-							<?php checked( $this->value(), $value ); ?>
+							<?php WP_General_Template_Functions::checked( $this->value(), $value ); ?>
 							/>
-						<label for="<?php echo esc_attr( $input_id . '-radio-' . $value ); ?>"><?php echo esc_html( $label ); ?></label>
+						<label for="<?php echo WP_Formatting_Functions::esc_attr( $input_id . '-radio-' . $value ); ?>"><?php echo WP_Formatting_Functions::esc_html( $label ); ?></label>
 					</span>
 				<?php endforeach; ?>
 				<?php
@@ -543,16 +543,16 @@ class WP_Customize_Control {
 
 				?>
 				<?php if ( ! empty( $this->label ) ) : ?>
-					<label for="<?php echo esc_attr( $input_id ); ?>" class="customize-control-title"><?php echo esc_html( $this->label ); ?></label>
+					<label for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" class="customize-control-title"><?php echo WP_Formatting_Functions::esc_html( $this->label ); ?></label>
 				<?php endif; ?>
 				<?php if ( ! empty( $this->description ) ) : ?>
-					<span id="<?php echo esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
+					<span id="<?php echo WP_Formatting_Functions::esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
 				<?php endif; ?>
 
-				<select id="<?php echo esc_attr( $input_id ); ?>" <?php echo $describedby_attr; ?> <?php $this->link(); ?>>
+				<select id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" <?php echo $describedby_attr; ?> <?php $this->link(); ?>>
 					<?php
 					foreach ( $this->choices as $value => $label ) {
-						echo '<option value="' . esc_attr( $value ) . '"' . selected( $this->value(), $value, false ) . '>' . esc_html( $label ) . '</option>';
+						echo '<option value="' . WP_Formatting_Functions::esc_attr( $value ) . '"' . WP_General_Template_Functions::selected( $this->value(), $value, false ) . '>' . WP_Formatting_Functions::esc_html( $label ) . '</option>';
 					}
 					?>
 				</select>
@@ -564,33 +564,33 @@ class WP_Customize_Control {
 				}
 				?>
 				<?php if ( ! empty( $this->label ) ) : ?>
-					<label for="<?php echo esc_attr( $input_id ); ?>" class="customize-control-title"><?php echo esc_html( $this->label ); ?></label>
+					<label for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" class="customize-control-title"><?php echo WP_Formatting_Functions::esc_html( $this->label ); ?></label>
 				<?php endif; ?>
 				<?php if ( ! empty( $this->description ) ) : ?>
-					<span id="<?php echo esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
+					<span id="<?php echo WP_Formatting_Functions::esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
 				<?php endif; ?>
 				<textarea
-					id="<?php echo esc_attr( $input_id ); ?>"
+					id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>"
 					<?php echo $describedby_attr; ?>
 					<?php $this->input_attrs(); ?>
 					<?php $this->link(); ?>
-				><?php echo esc_textarea( $this->value() ); ?></textarea>
+				><?php echo WP_Formatting_Functions::esc_textarea( $this->value() ); ?></textarea>
 				<?php
 				break;
 			case 'dropdown-pages':
 				?>
 				<?php if ( ! empty( $this->label ) ) : ?>
-					<label for="<?php echo esc_attr( $input_id ); ?>" class="customize-control-title"><?php echo esc_html( $this->label ); ?></label>
+					<label for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" class="customize-control-title"><?php echo WP_Formatting_Functions::esc_html( $this->label ); ?></label>
 				<?php endif; ?>
 				<?php if ( ! empty( $this->description ) ) : ?>
-					<span id="<?php echo esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
+					<span id="<?php echo WP_Formatting_Functions::esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
 				<?php endif; ?>
 
 				<?php
 				$dropdown_name     = '_customize-dropdown-pages-' . $this->id;
 				$show_option_none  = __( '&mdash; Select &mdash;' );
 				$option_none_value = '0';
-				$dropdown          = wp_dropdown_pages(
+				$dropdown          = WP_Post_Template_Functions::wp_dropdown_pages(
 					array(
 						'name'              => $dropdown_name,
 						'echo'              => 0,
@@ -600,13 +600,13 @@ class WP_Customize_Control {
 					)
 				);
 				if ( empty( $dropdown ) ) {
-					$dropdown  = sprintf( '<select id="%1$s" name="%1$s">', esc_attr( $dropdown_name ) );
-					$dropdown .= sprintf( '<option value="%1$s">%2$s</option>', esc_attr( $option_none_value ), esc_html( $show_option_none ) );
+					$dropdown  = sprintf( '<select id="%1$s" name="%1$s">', WP_Formatting_Functions::esc_attr( $dropdown_name ) );
+					$dropdown .= sprintf( '<option value="%1$s">%2$s</option>', WP_Formatting_Functions::esc_attr( $option_none_value ), WP_Formatting_Functions::esc_html( $show_option_none ) );
 					$dropdown .= '</select>';
 				}
 
 				// Hackily add in the data link parameter.
-				$dropdown = str_replace( '<select', '<select ' . $this->get_link() . ' id="' . esc_attr( $input_id ) . '" ' . $describedby_attr, $dropdown );
+				$dropdown = str_replace( '<select', '<select ' . $this->get_link() . ' id="' . WP_Formatting_Functions::esc_attr( $input_id ) . '" ' . $describedby_attr, $dropdown );
 
 				/*
 				 * Even more hackily add auto-draft page stubs.
@@ -614,12 +614,12 @@ class WP_Customize_Control {
 				 * See <https://github.com/xwp/wp-customize-posts/pull/250>.
 				 */
 				$nav_menus_created_posts_setting = $this->manager->get_setting( 'nav_menus_created_posts' );
-				if ( $nav_menus_created_posts_setting && current_user_can( 'publish_pages' ) ) {
+				if ( $nav_menus_created_posts_setting && WP_Capabilities_Functions::current_user_can( 'publish_pages' ) ) {
 					$auto_draft_page_options = '';
 					foreach ( $nav_menus_created_posts_setting->value() as $auto_draft_page_id ) {
-						$post = get_post( $auto_draft_page_id );
+						$post = WP_Post_Functions::get_post( $auto_draft_page_id );
 						if ( $post && 'page' === $post->post_type ) {
-							$auto_draft_page_options .= sprintf( '<option value="%1$s">%2$s</option>', esc_attr( $post->ID ), esc_html( $post->post_title ) );
+							$auto_draft_page_options .= sprintf( '<option value="%1$s">%2$s</option>', WP_Formatting_Functions::esc_attr( $post->ID ), WP_Formatting_Functions::esc_html( $post->post_title ) );
 						}
 					}
 					if ( $auto_draft_page_options ) {
@@ -629,20 +629,20 @@ class WP_Customize_Control {
 
 				echo $dropdown;
 				?>
-				<?php if ( $this->allow_addition && current_user_can( 'publish_pages' ) && current_user_can( 'edit_theme_options' ) ) : // Currently tied to menus functionality. ?>
+				<?php if ( $this->allow_addition && WP_Capabilities_Functions::current_user_can( 'publish_pages' ) && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) : // Currently tied to menus functionality. ?>
 					<button type="button" class="button-link add-new-toggle">
 						<?php
 						/* translators: %s: Add Page label. */
-						printf( __( '+ %s' ), get_post_type_object( 'page' )->labels->add_new_item );
+						printf( __( '+ %s' ), WP_Post_Functions::get_post_type_object( 'page' )->labels->add_new_item );
 						?>
 					</button>
 					<div class="new-content-item-wrapper">
-						<label for="create-input-<?php echo esc_attr( $this->id ); ?>"><?php _e( 'New page title' ); ?></label>
+						<label for="create-input-<?php echo WP_Formatting_Functions::esc_attr( $this->id ); ?>"><?php _e( 'New page title' ); ?></label>
 						<div class="new-content-item">
-							<input type="text" id="create-input-<?php echo esc_attr( $this->id ); ?>" class="create-item-input form-required">
+							<input type="text" id="create-input-<?php echo WP_Formatting_Functions::esc_attr( $this->id ); ?>" class="create-item-input form-required">
 							<button type="button" class="button add-content"><?php _e( 'Add' ); ?></button>
 						</div>
-						<span id="create-input-<?php echo esc_attr( $this->id ); ?>-error" class="create-item-error error-message" style="display: none;"><?php _e( 'Please enter a page title' ); ?></span>
+						<span id="create-input-<?php echo WP_Formatting_Functions::esc_attr( $this->id ); ?>-error" class="create-item-error error-message" style="display: none;"><?php _e( 'Please enter a page title' ); ?></span>
 
 					</div>
 				<?php endif; ?>
@@ -651,18 +651,18 @@ class WP_Customize_Control {
 			default:
 				?>
 				<?php if ( ! empty( $this->label ) ) : ?>
-					<label for="<?php echo esc_attr( $input_id ); ?>" class="customize-control-title"><?php echo esc_html( $this->label ); ?></label>
+					<label for="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>" class="customize-control-title"><?php echo WP_Formatting_Functions::esc_html( $this->label ); ?></label>
 				<?php endif; ?>
 				<?php if ( ! empty( $this->description ) ) : ?>
-					<span id="<?php echo esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
+					<span id="<?php echo WP_Formatting_Functions::esc_attr( $description_id ); ?>" class="description customize-control-description"><?php echo $this->description; ?></span>
 				<?php endif; ?>
 				<input
-					id="<?php echo esc_attr( $input_id ); ?>"
-					type="<?php echo esc_attr( $this->type ); ?>"
+					id="<?php echo WP_Formatting_Functions::esc_attr( $input_id ); ?>"
+					type="<?php echo WP_Formatting_Functions::esc_attr( $this->type ); ?>"
 					<?php echo $describedby_attr; ?>
 					<?php $this->input_attrs(); ?>
 					<?php if ( ! isset( $this->input_attrs['value'] ) ) : ?>
-						value="<?php echo esc_attr( $this->value() ); ?>"
+						value="<?php echo WP_Formatting_Functions::esc_attr( $this->value() ); ?>"
 					<?php endif; ?>
 					<?php $this->link(); ?>
 					/>
@@ -684,7 +684,7 @@ class WP_Customize_Control {
 	 */
 	final public function print_template() {
 		?>
-		<script type="text/html" id="tmpl-customize-control-<?php echo esc_attr( $this->type ); ?>-content">
+		<script type="text/html" id="tmpl-customize-control-<?php echo WP_Formatting_Functions::esc_attr( $this->type ); ?>-content">
 			<?php $this->content_template(); ?>
 		</script>
 		<?php

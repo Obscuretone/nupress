@@ -15,12 +15,12 @@ class WP_Page_Wp_Login_Functions {
 		}
 
 		// Don't index any of these forms.
-		add_filter( 'wp_robots', 'wp_robots_sensitive_page' );
-		add_action( 'login_head', 'wp_strict_cross_origin_referrer' );
+		WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_sensitive_page' );
+		WP_Plugin_Functions::add_action( 'login_head', 'wp_strict_cross_origin_referrer' );
 
-		add_action( 'login_head', 'wp_login_viewport_meta' );
+		WP_Plugin_Functions::add_action( 'login_head', 'wp_login_viewport_meta' );
 
-		if ( ! is_wp_error( $wp_error ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $wp_error ) ) {
 			$wp_error = new WP_Error();
 		}
 
@@ -36,15 +36,15 @@ class WP_Page_Wp_Login_Functions {
 		$shake_error_codes = apply_filters( 'shake_error_codes', $shake_error_codes );
 
 		if ( $shake_error_codes && $wp_error->has_errors() && in_array( $wp_error->get_error_code(), $shake_error_codes, true ) ) {
-			add_action( 'login_footer', 'wp_shake_js', 12 );
+			WP_Plugin_Functions::add_action( 'login_footer', 'wp_shake_js', 12 );
 		}
 
-		$login_title = get_bloginfo( 'name', 'display' );
+		$login_title = WP_General_Template_Functions::get_bloginfo( 'name', 'display' );
 
 		/* translators: Login screen title. 1: Login screen name, 2: Network or site name. */
 		$login_title = sprintf( __( '%1$s &lsaquo; %2$s &#8212; WordPress' ), $title, $login_title );
 
-		if ( wp_is_recovery_mode() ) {
+		if ( WP_Load_Functions::wp_is_recovery_mode() ) {
 			/* translators: %s: Login screen title. */
 			$login_title = sprintf( __( 'Recovery Mode &#8212; %s' ), $login_title );
 		}
@@ -60,13 +60,13 @@ class WP_Page_Wp_Login_Functions {
 		$login_title = apply_filters( 'login_title', $login_title, $title );
 
 	?><!DOCTYPE html>
-	<html <?php language_attributes(); ?>>
+	<html <?php WP_General_Template_Functions::language_attributes(); ?>>
 	<head>
-	<meta http-equiv="Content-Type" content="<?php bloginfo( 'html_type' ); ?>; charset=<?php bloginfo( 'charset' ); ?>" />
+	<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php WP_General_Template_Functions::bloginfo( 'charset' ); ?>" />
 	<title><?php echo $login_title; ?></title>
 	<?php
 
-		wp_enqueue_style( 'login' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'login' );
 
 		/*
 		 * Remove all stored post data on logging out.
@@ -78,7 +78,7 @@ class WP_Page_Wp_Login_Functions {
 			?>
 		<script>if("sessionStorage" in window){try{for(var key in sessionStorage){if(key.indexOf("wp-autosave-")!=-1){sessionStorage.removeItem(key)}}}catch(e){}};</script>
 		<?php
-			wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
+			WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
 		}
 
 		/**
@@ -116,7 +116,7 @@ class WP_Page_Wp_Login_Functions {
 		 *
 		 * @param string $login_header_title Login header logo title attribute.
 		 */
-		$login_header_title = apply_filters_deprecated(
+		$login_header_title = WP_Plugin_Functions::apply_filters_deprecated(
 			'login_headertitle',
 			array( $login_header_title ),
 			'5.2.0',
@@ -137,7 +137,7 @@ class WP_Page_Wp_Login_Functions {
 
 		$classes = array( 'login-action-' . $action, 'wp-core-ui', 'admin-color-modern' );
 
-		if ( is_rtl() ) {
+		if ( WP_L10n_Functions::is_rtl() ) {
 			$classes[] = 'rtl';
 		}
 
@@ -153,7 +153,7 @@ class WP_Page_Wp_Login_Functions {
 			}
 		}
 
-		$classes[] = 'locale-' . sanitize_html_class( strtolower( str_replace( '_', '-', get_locale() ) ) );
+		$classes[] = 'locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_locale() ) ) );
 
 		/**
 		 * Filters the login page body classes.
@@ -167,9 +167,9 @@ class WP_Page_Wp_Login_Functions {
 
 		?>
 	</head>
-	<body class="login no-js <?php echo esc_attr( implode( ' ', $classes ) ); ?>">
+	<body class="login no-js <?php echo WP_Formatting_Functions::esc_attr( implode( ' ', $classes ) ); ?>">
 	<?php
-		wp_print_inline_script_tag( "document.body.className = document.body.className.replace('no-js','js');" );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( "document.body.className = document.body.className.replace('no-js','js');" );
 		?>
 
 	<?php
@@ -188,7 +188,7 @@ class WP_Page_Wp_Login_Functions {
 		endif;
 		?>
 	<div id="login">
-		<h1 role="presentation" class="wp-login-logo"><a href="<?php echo esc_url( $login_header_url ); ?>"><?php echo $login_header_text; ?></a></h1>
+		<h1 role="presentation" class="wp-login-logo"><a href="<?php echo WP_Formatting_Functions::esc_url( $login_header_url ); ?>"><?php echo $login_header_text; ?></a></h1>
 	<?php
 		/**
 		 * Filters the message to display above the login form.
@@ -248,7 +248,7 @@ class WP_Page_Wp_Login_Functions {
 				 */
 				$errors = apply_filters( 'login_errors', $errors );
 
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					$errors,
 					array(
 						'type'           => 'error',
@@ -268,7 +268,7 @@ class WP_Page_Wp_Login_Functions {
 				 */
 				$messages = apply_filters( 'login_messages', $messages );
 
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					$messages,
 					array(
 						'type'               => 'info',
@@ -292,11 +292,11 @@ class WP_Page_Wp_Login_Functions {
 			<?php
 				$html_link = sprintf(
 					'<a href="%s">%s</a>',
-					esc_url( home_url( '/' ) ),
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url( '/' ) ),
 					sprintf(
 						/* translators: %s: Site title. */
 						_x( '&larr; Go to %s', 'site' ),
-						get_bloginfo( 'title', 'display' )
+						WP_General_Template_Functions::get_bloginfo( 'title', 'display' )
 					)
 				);
 				/**
@@ -311,7 +311,7 @@ class WP_Page_Wp_Login_Functions {
 		</p>
 		<?php
 
-			the_privacy_policy_link( '<div class="privacy-policy-page-link">', '</div>' );
+			WP_Link_Template_Functions::the_privacy_policy_link( '<div class="privacy-policy-page-link">', '</div>' );
 		}
 
 		?>
@@ -329,7 +329,7 @@ class WP_Page_Wp_Login_Functions {
 			 */
 			apply_filters( 'login_display_language_dropdown', true )
 		) {
-			$languages = get_available_languages();
+			$languages = WP_L10n_Functions::get_available_languages();
 
 			if ( ! empty( $languages ) ) {
 				?>
@@ -344,7 +344,7 @@ class WP_Page_Wp_Login_Functions {
 						$args = array(
 							'id'                          => 'language-switcher-locales',
 							'name'                        => 'wp_lang',
-							'selected'                    => determine_locale(),
+							'selected'                    => WP_L10n_Functions::determine_locale(),
 							'show_available_translations' => false,
 							'explicit_option_en_us'       => true,
 							'languages'                   => $languages,
@@ -359,15 +359,15 @@ class WP_Page_Wp_Login_Functions {
 						 *
 						 * @param array $args Arguments for the Language select input on the login screen.
 						 */
-						wp_dropdown_languages( apply_filters( 'login_language_dropdown_args', $args ) );
+						WP_L10n_Functions::wp_dropdown_languages( apply_filters( 'login_language_dropdown_args', $args ) );
 						?>
 
 					<?php if ( isset( $_GET['redirect_to'] ) && '' !== $_GET['redirect_to'] ) { ?>
-						<input type="hidden" name="redirect_to" value="<?php echo sanitize_url( $_GET['redirect_to'] ); ?>" />
+						<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::sanitize_url( $_GET['redirect_to'] ); ?>" />
 					<?php } ?>
 
 					<?php if ( isset( $_GET['action'] ) && '' !== $_GET['action'] ) { ?>
-						<input type="hidden" name="action" value="<?php echo esc_attr( $_GET['action'] ); ?>" />
+						<input type="hidden" name="action" value="<?php echo WP_Formatting_Functions::esc_attr( $_GET['action'] ); ?>" />
 					<?php } ?>
 
 						<input type="submit" class="button" value="<?php esc_attr_e( 'Change' ); ?>">
@@ -387,7 +387,7 @@ class WP_Page_Wp_Login_Functions {
 		if(typeof wpOnload==='function')wpOnload();
 		</script>
 		<?php
-			wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
+			WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
 		}
 
 		/**
@@ -405,7 +405,7 @@ class WP_Page_Wp_Login_Functions {
 
 	/** @see wp_shake_js() */
 	public static function wp_shake_js() {
-		wp_print_inline_script_tag( "document.querySelector('form').classList.add('shake');" );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( "document.querySelector('form').classList.add('shake');" );
 	}
 
 	/** @see wp_login_viewport_meta() */

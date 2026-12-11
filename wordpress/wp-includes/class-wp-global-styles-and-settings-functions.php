@@ -24,7 +24,7 @@ class WP_Global_Styles_And_Settings_Functions {
 
 		$settings = WP_Theme_JSON_Resolver::get_merged_data( $origin )->get_settings();
 
-		return _wp_array_get( $settings, $path, $settings );
+		return WP_Functions_Functions::_wp_array_get( $settings, $path, $settings );
 	}
 
 	/** @see wp_get_viewport_media_queries() */
@@ -52,7 +52,7 @@ class WP_Global_Styles_And_Settings_Functions {
 			$merged_data = WP_Theme_JSON::resolve_variables( $merged_data );
 		}
 		$styles = $merged_data->get_raw_data()['styles'];
-		return _wp_array_get( $styles, $path, $styles );
+		return WP_Functions_Functions::_wp_array_get( $styles, $path, $styles );
 	}
 
 	/** @see wp_get_global_stylesheet() */
@@ -61,7 +61,7 @@ class WP_Global_Styles_And_Settings_Functions {
 		 * Ignore cache when the development mode is set to 'theme', so it doesn't interfere with the theme
 		 * developer's workflow.
 		 */
-		$can_use_cached = empty( $types ) && ! wp_is_development_mode( 'theme' );
+		$can_use_cached = empty( $types ) && ! WP_Load_Functions::wp_is_development_mode( 'theme' );
 
 		/*
 		 * By using the 'theme_json' group, this data is marked to be non-persistent across requests.
@@ -99,7 +99,7 @@ class WP_Global_Styles_And_Settings_Functions {
 		 * This skips alignment styles that target .wp-site-blocks which is only used by block themes.
 		 */
 		$options = array();
-		if ( ! wp_is_block_theme() && ! wp_theme_has_theme_json() ) {
+		if ( ! WP_Theme_Functions::wp_is_block_theme() && ! WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			$options['base_layout_styles'] = true;
 		}
 
@@ -156,14 +156,14 @@ class WP_Global_Styles_And_Settings_Functions {
 		$tree        = WP_Theme_JSON_Resolver::resolve_theme_file_uris( $tree );
 		$block_nodes = $tree->get_styles_block_nodes();
 
-		$can_use_cached = ! wp_is_development_mode( 'theme' );
+		$can_use_cached = ! WP_Load_Functions::wp_is_development_mode( 'theme' );
 		$update_cache   = false;
 
 		if ( $can_use_cached ) {
 			// Hash the merged WP_Theme_JSON data to bust cache on settings or styles change.
-			$cache_hash = md5( wp_json_encode( $tree->get_raw_data() ) );
+			$cache_hash = md5( WP_Functions_Functions::wp_json_encode( $tree->get_raw_data() ) );
 			$cache_key  = 'wp_styles_for_blocks';
-			$cached     = get_transient( $cache_key );
+			$cached     = WP_Option_Functions::get_transient( $cache_key );
 
 			// Reset the cached data if there is no value or if the hash has changed.
 			if ( ! is_array( $cached ) || $cached['hash'] !== $cache_hash ) {
@@ -181,7 +181,7 @@ class WP_Global_Styles_And_Settings_Functions {
 
 			if ( $can_use_cached ) {
 				// Generate a unique cache key based on the full metadata to ensure pseudo-selectors and other variations get unique keys.
-				$cache_node_key = md5( wp_json_encode( $metadata ) );
+				$cache_node_key = md5( WP_Functions_Functions::wp_json_encode( $metadata ) );
 
 				if ( isset( $cached['blocks'][ $cache_node_key ] ) ) {
 					$block_css = $cached['blocks'][ $cache_node_key ];
@@ -196,8 +196,8 @@ class WP_Global_Styles_And_Settings_Functions {
 				$block_css = $tree->get_styles_for_block( $metadata );
 			}
 
-			if ( ! wp_should_load_block_assets_on_demand() ) {
-				wp_add_inline_style( 'global-styles', $block_css );
+			if ( ! WP_Script_Loader_Functions::wp_should_load_block_assets_on_demand() ) {
+				WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'global-styles', $block_css );
 				continue;
 			}
 
@@ -218,32 +218,32 @@ class WP_Global_Styles_And_Settings_Functions {
 					$block_name   = str_replace( 'core/', '', $metadata['name'] );
 					$block_handle = 'wp-block-' . $block_name;
 					if ( in_array( $block_handle, $wp_styles->queue, true ) ) {
-						wp_add_inline_style( $stylesheet_handle, $block_css );
+						WP_Functions_Wp_Styles_Functions::wp_add_inline_style( $stylesheet_handle, $block_css );
 					}
 				} else {
-					wp_add_inline_style( $stylesheet_handle, $block_css );
+					WP_Functions_Wp_Styles_Functions::wp_add_inline_style( $stylesheet_handle, $block_css );
 				}
 			}
 
 			// The likes of block element styles from theme.json do not have  $metadata['name'] set.
 			if ( ! isset( $metadata['name'] ) && ! empty( $metadata['path'] ) ) {
-				$block_name = wp_get_block_name_from_theme_json_path( $metadata['path'] );
+				$block_name = WP_Global_Styles_And_Settings_Functions::wp_get_block_name_from_theme_json_path( $metadata['path'] );
 				if ( $block_name ) {
 					if ( str_starts_with( $block_name, 'core/' ) ) {
 						$block_name   = str_replace( 'core/', '', $block_name );
 						$block_handle = 'wp-block-' . $block_name;
 						if ( in_array( $block_handle, $wp_styles->queue, true ) ) {
-							wp_add_inline_style( $stylesheet_handle, $block_css );
+							WP_Functions_Wp_Styles_Functions::wp_add_inline_style( $stylesheet_handle, $block_css );
 						}
 					} else {
-						wp_add_inline_style( $stylesheet_handle, $block_css );
+						WP_Functions_Wp_Styles_Functions::wp_add_inline_style( $stylesheet_handle, $block_css );
 					}
 				}
 			}
 		}
 
 		if ( $update_cache ) {
-			set_transient( $cache_key, $cached );
+			WP_Option_Functions::set_transient( $cache_key, $cached );
 		}
 	}
 
@@ -281,7 +281,7 @@ class WP_Global_Styles_And_Settings_Functions {
 	public static function wp_theme_has_theme_json() {
 		static $theme_has_support = array();
 
-		$stylesheet = get_stylesheet();
+		$stylesheet = WP_Theme_Functions::get_stylesheet();
 
 		if (
 			isset( $theme_has_support[ $stylesheet ] ) &&
@@ -289,12 +289,12 @@ class WP_Global_Styles_And_Settings_Functions {
 			 * Ignore static cache when the development mode is set to 'theme', to avoid interfering with
 			 * the theme developer's workflow.
 			 */
-			! wp_is_development_mode( 'theme' )
+			! WP_Load_Functions::wp_is_development_mode( 'theme' )
 		) {
 			return $theme_has_support[ $stylesheet ];
 		}
 
-		$path = get_theme_file_path( 'theme.json' );
+		$path = WP_Link_Template_Functions::get_theme_file_path( 'theme.json' );
 
 		$theme_has_support[ $stylesheet ] = file_exists( $path );
 
@@ -324,7 +324,7 @@ class WP_Global_Styles_And_Settings_Functions {
 	public static function wp_get_theme_data_template_parts() {
 		$cache_group    = 'theme_json';
 		$cache_key      = 'wp_get_theme_data_template_parts';
-		$can_use_cached = ! wp_is_development_mode( 'theme' );
+		$can_use_cached = ! WP_Load_Functions::wp_is_development_mode( 'theme' );
 
 		if ( $can_use_cached ) {
 			$metadata = wp_cache_get( $cache_key, $cache_group );
@@ -386,21 +386,21 @@ class WP_Global_Styles_And_Settings_Functions {
 			if ( $has_selectors ) {
 				// Look for selector under `feature.root`.
 				$path             = array( current( $target ), 'root' );
-				$feature_selector = _wp_array_get( $block_type->selectors, $path, null );
+				$feature_selector = WP_Functions_Functions::_wp_array_get( $block_type->selectors, $path, null );
 
 				if ( $feature_selector ) {
 					return $feature_selector;
 				}
 
 				// Check if feature selector is set via shorthand.
-				$feature_selector = _wp_array_get( $block_type->selectors, $target, null );
+				$feature_selector = WP_Functions_Functions::_wp_array_get( $block_type->selectors, $target, null );
 
 				return is_string( $feature_selector ) ? $feature_selector : $fallback_selector;
 			}
 
 			// Try getting old experimental supports selector value.
 			$path             = array( current( $target ), '__experimentalSelector' );
-			$feature_selector = _wp_array_get( $block_type->supports, $path, null );
+			$feature_selector = WP_Functions_Functions::_wp_array_get( $block_type->supports, $path, null );
 
 			// Nothing to work with, provide fallback or null.
 			if ( null === $feature_selector ) {
@@ -417,7 +417,7 @@ class WP_Global_Styles_And_Settings_Functions {
 
 		// Use selectors API if available.
 		if ( $has_selectors ) {
-			$subfeature_selector = _wp_array_get( $block_type->selectors, $target, null );
+			$subfeature_selector = WP_Functions_Functions::_wp_array_get( $block_type->selectors, $target, null );
 		}
 
 		// Only return if we have a subfeature selector.
@@ -429,7 +429,7 @@ class WP_Global_Styles_And_Settings_Functions {
 		// has been requested, remove subfeature from target path and return
 		// results of a call for the parent feature's selector.
 		if ( $fallback ) {
-			return wp_get_block_css_selector( $block_type, $target[0], $fallback );
+			return WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type, $target[0], $fallback );
 		}
 
 		return null;

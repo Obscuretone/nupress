@@ -56,7 +56,7 @@ class WP_Customize_Media_Control extends WP_Customize_Control {
 	public function __construct( $manager, $id, $args = array() ) {
 		parent::__construct( $manager, $id, $args );
 
-		$this->button_labels = wp_parse_args( $this->button_labels, $this->get_default_button_labels() );
+		$this->button_labels = WP_Functions_Functions::wp_parse_args( $this->button_labels, $this->get_default_button_labels() );
 	}
 
 	/**
@@ -66,7 +66,7 @@ class WP_Customize_Media_Control extends WP_Customize_Control {
 	 * @since 4.2.0 Moved from WP_Customize_Upload_Control.
 	 */
 	public function enqueue() {
-		wp_enqueue_media();
+		WP_Media_Functions::wp_enqueue_media();
 	}
 
 	/**
@@ -79,10 +79,10 @@ class WP_Customize_Media_Control extends WP_Customize_Control {
 	 */
 	public function to_json() {
 		parent::to_json();
-		$this->json['label']         = html_entity_decode( $this->label, ENT_QUOTES, get_bloginfo( 'charset' ) );
+		$this->json['label']         = html_entity_decode( $this->label, ENT_QUOTES, WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 		$this->json['mime_type']     = $this->mime_type;
 		$this->json['button_labels'] = $this->button_labels;
-		$this->json['canUpload']     = current_user_can( 'upload_files' );
+		$this->json['canUpload']     = WP_Capabilities_Functions::current_user_can( 'upload_files' );
 
 		$value = $this->value();
 
@@ -92,16 +92,16 @@ class WP_Customize_Media_Control extends WP_Customize_Control {
 				 * Fake an attachment model - needs all fields used by template.
 				 * Note that the default value must be a URL, NOT an attachment ID.
 				 */
-				$ext       = wp_check_filetype( $this->setting->default )['ext'];
-				$ext_types = wp_get_ext_types();
+				$ext       = WP_Functions_Functions::wp_check_filetype( $this->setting->default )['ext'];
+				$ext_types = WP_Functions_Functions::wp_get_ext_types();
 				$type      = isset( $ext_types['image'] ) && in_array( $ext, $ext_types['image'], true ) ? 'image' : 'document';
 
 				$default_attachment = array(
 					'id'    => 1,
 					'url'   => $this->setting->default,
 					'type'  => $type,
-					'icon'  => wp_mime_type_icon( $type, '.svg' ),
-					'title' => wp_basename( $this->setting->default ),
+					'icon'  => WP_Post_Functions::wp_mime_type_icon( $type, '.svg' ),
+					'title' => WP_Formatting_Functions::wp_basename( $this->setting->default ),
 				);
 
 				if ( 'image' === $type ) {
@@ -117,7 +117,7 @@ class WP_Customize_Media_Control extends WP_Customize_Control {
 				// Set the default as the attachment.
 				$this->json['attachment'] = $this->json['defaultAttachment'];
 			} elseif ( $value ) {
-				$this->json['attachment'] = wp_prepare_attachment_for_js( $value );
+				$this->json['attachment'] = WP_Media_Functions::wp_prepare_attachment_for_js( $value );
 			}
 		}
 	}

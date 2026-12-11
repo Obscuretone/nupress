@@ -71,33 +71,33 @@ class WP_Blocks_Functions {
 		}
 
 		if ( str_starts_with( $path, $wpinc_path_norm ) ) {
-			return includes_url( str_replace( $wpinc_path_norm, '', $path ) );
+			return WP_Link_Template_Functions::includes_url( str_replace( $wpinc_path_norm, '', $path ) );
 		}
 
 		/** @var array<string, string> $template_paths_norm */
 		static $template_paths_norm = array();
 
-		$template = get_template();
+		$template = WP_Theme_Functions::get_template();
 		if ( ! isset( $template_paths_norm[ $template ] ) ) {
-			$template_paths_norm[ $template ] = wp_normalize_path( realpath( get_template_directory() ) );
+			$template_paths_norm[ $template ] = wp_normalize_path( realpath( WP_Theme_Functions::get_template_directory() ) );
 		}
 
-		if ( str_starts_with( $path, trailingslashit( $template_paths_norm[ $template ] ) ) ) {
-			return get_theme_file_uri( str_replace( $template_paths_norm[ $template ], '', $path ) );
+		if ( str_starts_with( $path, WP_Formatting_Functions::trailingslashit( $template_paths_norm[ $template ] ) ) ) {
+			return WP_Link_Template_Functions::get_theme_file_uri( str_replace( $template_paths_norm[ $template ], '', $path ) );
 		}
 
-		if ( is_child_theme() ) {
-			$stylesheet = get_stylesheet();
+		if ( WP_Theme_Functions::is_child_theme() ) {
+			$stylesheet = WP_Theme_Functions::get_stylesheet();
 			if ( ! isset( $template_paths_norm[ $stylesheet ] ) ) {
-				$template_paths_norm[ $stylesheet ] = wp_normalize_path( realpath( get_stylesheet_directory() ) );
+				$template_paths_norm[ $stylesheet ] = wp_normalize_path( realpath( WP_Theme_Functions::get_stylesheet_directory() ) );
 			}
 
-			if ( str_starts_with( $path, trailingslashit( $template_paths_norm[ $stylesheet ] ) ) ) {
-				return get_theme_file_uri( str_replace( $template_paths_norm[ $stylesheet ], '', $path ) );
+			if ( str_starts_with( $path, WP_Formatting_Functions::trailingslashit( $template_paths_norm[ $stylesheet ] ) ) ) {
+				return WP_Link_Template_Functions::get_theme_file_uri( str_replace( $template_paths_norm[ $stylesheet ], '', $path ) );
 			}
 		}
 
-		return plugins_url( basename( $path ), $path );
+		return WP_Link_Template_Functions::plugins_url( basename( $path ), $path );
 	}
 
 	/** @see register_block_style_handle() */
@@ -114,9 +114,9 @@ class WP_Blocks_Functions {
 			$style_handle = $style_handle[ $index ];
 		}
 
-		$style_handle_name = generate_block_asset_handle( $metadata['name'], $field_name, $index );
+		$style_handle_name = WP_Blocks_Functions::generate_block_asset_handle( $metadata['name'], $field_name, $index );
 		// If the style handle is already registered, skip re-registering.
-		if ( wp_style_is( $style_handle_name, 'registered' ) ) {
+		if ( WP_Functions_Wp_Styles_Functions::wp_style_is( $style_handle_name, 'registered' ) ) {
 			return $style_handle_name;
 		}
 
@@ -127,11 +127,11 @@ class WP_Blocks_Functions {
 
 		$is_core_block = isset( $metadata['file'] ) && str_starts_with( $metadata['file'], $wpinc_path_norm );
 		// Skip registering individual styles for each core block when a bundled version provided.
-		if ( $is_core_block && ! wp_should_load_separate_core_block_assets() ) {
+		if ( $is_core_block && ! WP_Script_Loader_Functions::wp_should_load_separate_core_block_assets() ) {
 			return false;
 		}
 
-		$style_path      = remove_block_asset_path_prefix( $style_handle );
+		$style_path      = WP_Blocks_Functions::remove_block_asset_path_prefix( $style_handle );
 		$is_style_handle = $style_handle === $style_path;
 		// Allow only passing style handles for core blocks.
 		if ( $is_core_block && ! $is_style_handle ) {
@@ -149,11 +149,11 @@ class WP_Blocks_Functions {
 		}
 
 		$style_path_norm = wp_normalize_path( realpath( dirname( $metadata['file'] ) . '/' . $style_path ) );
-		$style_uri       = get_block_asset_url( $style_path_norm );
+		$style_uri       = WP_Blocks_Functions::get_block_asset_url( $style_path_norm );
 
 		$block_version = ! $is_core_block && isset( $metadata['version'] ) ? $metadata['version'] : false;
 		$version       = $style_path_norm && defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? filemtime( $style_path_norm ) : $block_version;
-		$result        = wp_register_style(
+		$result        = WP_Functions_Wp_Styles_Functions::wp_register_style(
 			$style_handle_name,
 			$style_uri,
 			array(),
@@ -164,7 +164,7 @@ class WP_Blocks_Functions {
 		}
 
 		if ( $style_uri ) {
-			wp_style_add_data( $style_handle_name, 'path', $style_path_norm );
+			WP_Functions_Wp_Styles_Functions::wp_style_add_data( $style_handle_name, 'path', $style_path_norm );
 
 			if ( $is_core_block ) {
 				$rtl_file = str_replace( "{$suffix}.css", "-rtl{$suffix}.css", $style_path_norm );
@@ -172,10 +172,10 @@ class WP_Blocks_Functions {
 				$rtl_file = str_replace( '.css', '-rtl.css', $style_path_norm );
 			}
 
-			if ( is_rtl() && file_exists( $rtl_file ) ) {
-				wp_style_add_data( $style_handle_name, 'rtl', 'replace' );
-				wp_style_add_data( $style_handle_name, 'suffix', $suffix );
-				wp_style_add_data( $style_handle_name, 'path', $rtl_file );
+			if ( WP_L10n_Functions::is_rtl() && file_exists( $rtl_file ) ) {
+				WP_Functions_Wp_Styles_Functions::wp_style_add_data( $style_handle_name, 'rtl', 'replace' );
+				WP_Functions_Wp_Styles_Functions::wp_style_add_data( $style_handle_name, 'suffix', $suffix );
+				WP_Functions_Wp_Styles_Functions::wp_style_add_data( $style_handle_name, 'path', $rtl_file );
 			}
 		}
 
@@ -187,7 +187,7 @@ class WP_Blocks_Functions {
 		static $i18n_block_schema;
 
 		if ( ! isset( $i18n_block_schema ) ) {
-			$i18n_block_schema = wp_json_file_decode( __DIR__ . '/block-i18n.json' );
+			$i18n_block_schema = WP_Functions_Functions::wp_json_file_decode( __DIR__ . '/block-i18n.json' );
 		}
 
 		return $i18n_block_schema;
@@ -196,12 +196,12 @@ class WP_Blocks_Functions {
 	/** @see wp_register_block_types_from_metadata_collection() */
 	public static function wp_register_block_types_from_metadata_collection( $path, $manifest = '' ) {
 		if ( $manifest ) {
-			wp_register_block_metadata_collection( $path, $manifest );
+			WP_Blocks_Functions::wp_register_block_metadata_collection( $path, $manifest );
 		}
 
 		$block_metadata_files = WP_Block_Metadata_Registry::get_collection_block_metadata_files( $path );
 		foreach ( $block_metadata_files as $block_metadata_file ) {
-			register_block_type_from_metadata( $block_metadata_file );
+			WP_Blocks_Functions::register_block_type_from_metadata( $block_metadata_file );
 		}
 	}
 
@@ -213,7 +213,7 @@ class WP_Blocks_Functions {
 	/** @see register_block_type() */
 	public static function register_block_type( $block_type, $args = array() ) {
 		if ( is_string( $block_type ) && file_exists( $block_type ) ) {
-			return register_block_type_from_metadata( $block_type, $args );
+			return WP_Blocks_Functions::register_block_type_from_metadata( $block_type, $args );
 		}
 
 		/** @var (lowercase-string&non-falsy-string)|WP_Block_Type $block_type A string that is not a path to block metadata should be a block type name. */
@@ -228,7 +228,7 @@ class WP_Blocks_Functions {
 	/** @see has_blocks() */
 	public static function has_blocks( $post = null ) {
 		if ( ! is_string( $post ) ) {
-			$wp_post = get_post( $post );
+			$wp_post = WP_Post_Functions::get_post( $post );
 
 			if ( ! $wp_post instanceof WP_Post ) {
 				return false;
@@ -242,12 +242,12 @@ class WP_Blocks_Functions {
 
 	/** @see has_block() */
 	public static function has_block( $block_name, $post = null ) {
-		if ( ! has_blocks( $post ) ) {
+		if ( ! WP_Blocks_Functions::has_blocks( $post ) ) {
 			return false;
 		}
 
 		if ( ! is_string( $post ) ) {
-			$wp_post = get_post( $post );
+			$wp_post = WP_Post_Functions::get_post( $post );
 			if ( $wp_post instanceof WP_Post ) {
 				$post = $wp_post->post_content;
 			}
@@ -270,7 +270,7 @@ class WP_Blocks_Functions {
 			 * If the given block name would serialize to a different name, test for
 			 * existence by the serialized form.
 			 */
-			$serialized_block_name = strip_core_block_namespace( $block_name );
+			$serialized_block_name = WP_Blocks_Functions::strip_core_block_namespace( $block_name );
 			if ( $serialized_block_name !== $block_name ) {
 				$has_block = str_contains( $post, '<!-- wp:' . $serialized_block_name . ' ' );
 			}
@@ -350,7 +350,7 @@ class WP_Blocks_Functions {
 
 		$attributes = array();
 
-		$ignored_hooked_blocks = get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
+		$ignored_hooked_blocks = WP_Post_Functions::get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
 		if ( ! empty( $ignored_hooked_blocks ) ) {
 			$ignored_hooked_blocks  = json_decode( $ignored_hooked_blocks, true );
 			$attributes['metadata'] = array(
@@ -366,23 +366,23 @@ class WP_Blocks_Functions {
 			$wrapper_block_type = 'core/post-content';
 		}
 
-		$markup = get_comment_delimited_block_content(
+		$markup = WP_Blocks_Functions::get_comment_delimited_block_content(
 			$wrapper_block_type,
 			$attributes,
 			$post->post_content
 		);
 
-		$existing_post = get_post( $post->ID );
+		$existing_post = WP_Post_Functions::get_post( $post->ID );
 		// Merge the existing post object with the updated post object to pass to the block hooks algorithm for context.
 		$context          = (object) array_merge( (array) $existing_post, (array) $post );
 		$context          = new WP_Post( $context ); // Convert to WP_Post object.
-		$serialized_block = apply_block_hooks_to_content( $markup, $context, 'set_ignored_hooked_blocks_metadata' );
-		$root_block       = parse_blocks( $serialized_block )[0];
+		$serialized_block = WP_Blocks_Functions::apply_block_hooks_to_content( $markup, $context, 'set_ignored_hooked_blocks_metadata' );
+		$root_block       = WP_Blocks_Functions::parse_blocks( $serialized_block )[0];
 
 		$ignored_hooked_blocks = $root_block['attrs']['metadata']['ignoredHookedBlocks'] ?? array();
 
 		if ( ! empty( $ignored_hooked_blocks ) ) {
-			$existing_ignored_hooked_blocks = get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
+			$existing_ignored_hooked_blocks = WP_Post_Functions::get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
 			if ( ! empty( $existing_ignored_hooked_blocks ) ) {
 				$existing_ignored_hooked_blocks = json_decode( $existing_ignored_hooked_blocks, true );
 				$ignored_hooked_blocks          = array_unique( array_merge( $ignored_hooked_blocks, $existing_ignored_hooked_blocks ) );
@@ -391,7 +391,7 @@ class WP_Blocks_Functions {
 			$post->meta_input['_wp_ignored_hooked_blocks'] = json_encode( $ignored_hooked_blocks );
 		}
 
-		$post->post_content = remove_serialized_parent_block( $serialized_block );
+		$post->post_content = WP_Blocks_Functions::remove_serialized_parent_block( $serialized_block );
 		return $post;
 	}
 
@@ -402,7 +402,7 @@ class WP_Blocks_Functions {
 		}
 
 		$ignored_hooked_blocks_at_root    = array();
-		$response->data['content']['raw'] = apply_block_hooks_to_content_from_post_object(
+		$response->data['content']['raw'] = WP_Blocks_Functions::apply_block_hooks_to_content_from_post_object(
 			$response->data['content']['raw'],
 			$post,
 			'insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata',
@@ -410,7 +410,7 @@ class WP_Blocks_Functions {
 		);
 
 		if ( ! empty( $ignored_hooked_blocks_at_root ) ) {
-			$response->data['meta']['_wp_ignored_hooked_blocks'] = wp_json_encode( $ignored_hooked_blocks_at_root );
+			$response->data['meta']['_wp_ignored_hooked_blocks'] = WP_Functions_Functions::wp_json_encode( $ignored_hooked_blocks_at_root );
 		}
 
 		// If the rendered content was previously empty, we leave it like that.
@@ -419,9 +419,9 @@ class WP_Blocks_Functions {
 		}
 
 		// `apply_block_hooks_to_content` is called above. Ensure it is not called again as a filter.
-		$priority = has_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object' );
+		$priority = WP_Plugin_Functions::has_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object' );
 		if ( false !== $priority ) {
-			remove_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', $priority );
+			WP_Plugin_Functions::remove_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', $priority );
 		}
 
 		/** This filter is documented in wp-includes/post-template.php */
@@ -432,7 +432,7 @@ class WP_Blocks_Functions {
 
 		// Restore the filter if it was set initially.
 		if ( false !== $priority ) {
-			add_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', $priority );
+			WP_Plugin_Functions::add_filter( 'the_content', 'apply_block_hooks_to_content_from_post_object', $priority );
 		}
 
 		return $response;
@@ -440,7 +440,7 @@ class WP_Blocks_Functions {
 
 	/** @see serialize_block_attributes() */
 	public static function serialize_block_attributes( $block_attributes ) {
-		$encoded_attributes = wp_json_encode( $block_attributes, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$encoded_attributes = WP_Functions_Functions::wp_json_encode( $block_attributes, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
 		return strtr(
 			$encoded_attributes,
@@ -470,8 +470,8 @@ class WP_Blocks_Functions {
 			return $block_content;
 		}
 
-		$serialized_block_name = strip_core_block_namespace( $block_name );
-		$serialized_attributes = empty( $block_attributes ) ? '' : serialize_block_attributes( $block_attributes ) . ' ';
+		$serialized_block_name = WP_Blocks_Functions::strip_core_block_namespace( $block_name );
+		$serialized_attributes = empty( $block_attributes ) ? '' : WP_Blocks_Functions::serialize_block_attributes( $block_attributes ) . ' ';
 
 		if ( empty( $block_content ) ) {
 			return sprintf( '<!-- wp:%s %s/-->', $serialized_block_name, $serialized_attributes );
@@ -492,14 +492,14 @@ class WP_Blocks_Functions {
 
 		$index = 0;
 		foreach ( $block['innerContent'] as $chunk ) {
-			$block_content .= is_string( $chunk ) ? $chunk : serialize_block( $block['innerBlocks'][ $index++ ] );
+			$block_content .= is_string( $chunk ) ? $chunk : WP_Blocks_Functions::serialize_block( $block['innerBlocks'][ $index++ ] );
 		}
 
 		if ( ! is_array( $block['attrs'] ) ) {
 			$block['attrs'] = array();
 		}
 
-		return get_comment_delimited_block_content(
+		return WP_Blocks_Functions::get_comment_delimited_block_content(
 			$block['blockName'],
 			$block['attrs'],
 			$block_content
@@ -544,7 +544,7 @@ class WP_Blocks_Functions {
 					);
 				}
 
-				$block_content .= traverse_and_serialize_block( $inner_block, $pre_callback, $post_callback );
+				$block_content .= WP_Blocks_Functions::traverse_and_serialize_block( $inner_block, $pre_callback, $post_callback );
 				$block_content .= $post_markup ?? '';
 
 				++$block_index;
@@ -555,7 +555,7 @@ class WP_Blocks_Functions {
 			$block['attrs'] = array();
 		}
 
-		return get_comment_delimited_block_content(
+		return WP_Blocks_Functions::get_comment_delimited_block_content(
 			$block['blockName'],
 			$block['attrs'],
 			$block_content
@@ -594,7 +594,7 @@ class WP_Blocks_Functions {
 					continue;
 				}
 
-				$blocks_to_insert = parse_blocks( trim( $pattern['content'] ) );
+				$blocks_to_insert = WP_Blocks_Functions::parse_blocks( trim( $pattern['content'] ) );
 
 				/*
 				 * For single-root patterns, add the pattern name to make this a pattern instance in the editor.
@@ -620,7 +620,7 @@ class WP_Blocks_Functions {
 						if ( $value ) {
 							$block_metadata[ $key ] = is_array( $value )
 								? array_map( 'sanitize_text_field', $value )
-								: sanitize_text_field( $value );
+								: WP_Formatting_Functions::sanitize_text_field( $value );
 						}
 					}
 
@@ -630,7 +630,7 @@ class WP_Blocks_Functions {
 				$seen_refs[ $slug ] = true;
 				$prev_inner_content = $inner_content;
 				$inner_content      = null;
-				$blocks_to_insert   = resolve_pattern_blocks( $blocks_to_insert );
+				$blocks_to_insert   = WP_Blocks_Functions::resolve_pattern_blocks( $blocks_to_insert );
 				$inner_content      = $prev_inner_content;
 				unset( $seen_refs[ $slug ] );
 				array_splice( $blocks, $i, 1, $blocks_to_insert );
@@ -651,7 +651,7 @@ class WP_Blocks_Functions {
 				if ( ! empty( $blocks[ $i ]['innerBlocks'] ) ) {
 					$prev_inner_content           = $inner_content;
 					$inner_content                = $blocks[ $i ]['innerContent'];
-					$blocks[ $i ]['innerBlocks']  = resolve_pattern_blocks(
+					$blocks[ $i ]['innerBlocks']  = WP_Blocks_Functions::resolve_pattern_blocks(
 						$blocks[ $i ]['innerBlocks']
 					);
 					$blocks[ $i ]['innerContent'] = $inner_content;
@@ -694,7 +694,7 @@ class WP_Blocks_Functions {
 				);
 			}
 
-			$result .= traverse_and_serialize_block( $block, $pre_callback, $post_callback );
+			$result .= WP_Blocks_Functions::traverse_and_serialize_block( $block, $pre_callback, $post_callback );
 			$result .= $post_markup ?? '';
 		}
 
@@ -709,10 +709,10 @@ class WP_Blocks_Functions {
 			$text = preg_replace_callback( '%<!--(.*?)--->%', '_filter_block_content_callback', $text );
 		}
 
-		$blocks = parse_blocks( $text );
+		$blocks = WP_Blocks_Functions::parse_blocks( $text );
 		foreach ( $blocks as $block ) {
-			$block   = filter_block_kses( $block, $allowed_html, $allowed_protocols );
-			$result .= serialize_block( $block );
+			$block   = WP_Blocks_Functions::filter_block_kses( $block, $allowed_html, $allowed_protocols );
+			$result .= WP_Blocks_Functions::serialize_block( $block );
 		}
 
 		return $result;
@@ -725,11 +725,11 @@ class WP_Blocks_Functions {
 
 	/** @see filter_block_kses() */
 	public static function filter_block_kses( $block, $allowed_html, $allowed_protocols = array() ) {
-		$block['attrs'] = filter_block_kses_value( $block['attrs'], $allowed_html, $allowed_protocols, $block );
+		$block['attrs'] = WP_Blocks_Functions::filter_block_kses_value( $block['attrs'], $allowed_html, $allowed_protocols, $block );
 
 		if ( is_array( $block['innerBlocks'] ) ) {
 			foreach ( $block['innerBlocks'] as $i => $inner_block ) {
-				$block['innerBlocks'][ $i ] = filter_block_kses( $inner_block, $allowed_html, $allowed_protocols );
+				$block['innerBlocks'][ $i ] = WP_Blocks_Functions::filter_block_kses( $inner_block, $allowed_html, $allowed_protocols );
 			}
 		}
 
@@ -740,11 +740,11 @@ class WP_Blocks_Functions {
 	public static function filter_block_kses_value( $value, $allowed_html, $allowed_protocols = array(), $block_context = null ) {
 		if ( is_array( $value ) ) {
 			foreach ( $value as $key => $inner_value ) {
-				$filtered_key   = filter_block_kses_value( $key, $allowed_html, $allowed_protocols, $block_context );
-				$filtered_value = filter_block_kses_value( $inner_value, $allowed_html, $allowed_protocols, $block_context );
+				$filtered_key   = WP_Blocks_Functions::filter_block_kses_value( $key, $allowed_html, $allowed_protocols, $block_context );
+				$filtered_value = WP_Blocks_Functions::filter_block_kses_value( $inner_value, $allowed_html, $allowed_protocols, $block_context );
 
 				if ( isset( $block_context['blockName'] ) && 'core/template-part' === $block_context['blockName'] ) {
-					$filtered_value = filter_block_core_template_part_attributes( $filtered_value, $filtered_key, $allowed_html );
+					$filtered_value = WP_Blocks_Functions::filter_block_core_template_part_attributes( $filtered_value, $filtered_key, $allowed_html );
 				}
 				if ( $filtered_key !== $key ) {
 					unset( $value[ $key ] );
@@ -753,7 +753,7 @@ class WP_Blocks_Functions {
 				$value[ $filtered_key ] = $filtered_value;
 			}
 		} elseif ( is_string( $value ) ) {
-			return wp_kses( $value, $allowed_html, $allowed_protocols );
+			return WP_Kses_Functions::wp_kses( $value, $allowed_html, $allowed_protocols );
 		}
 
 		return $value;
@@ -765,14 +765,14 @@ class WP_Blocks_Functions {
 			return $attribute_value;
 		}
 		if ( ! is_array( $allowed_html ) ) {
-			$allowed_html = wp_kses_allowed_html( $allowed_html );
+			$allowed_html = WP_Kses_Functions::wp_kses_allowed_html( $allowed_html );
 		}
 		return isset( $allowed_html[ $attribute_value ] ) ? $attribute_value : '';
 	}
 
 	/** @see excerpt_remove_blocks() */
 	public static function excerpt_remove_blocks( $content ) {
-		if ( ! has_blocks( $content ) ) {
+		if ( ! WP_Blocks_Functions::has_blocks( $content ) ) {
 			return $content;
 		}
 
@@ -823,7 +823,7 @@ class WP_Blocks_Functions {
 		 * @param string[] $allowed_blocks The list of names of allowed blocks.
 		 */
 		$allowed_blocks = apply_filters( 'excerpt_allowed_blocks', $allowed_blocks );
-		$blocks         = parse_blocks( $content );
+		$blocks         = WP_Blocks_Functions::parse_blocks( $content );
 		$output         = '';
 
 		foreach ( $blocks as $block ) {
@@ -838,7 +838,7 @@ class WP_Blocks_Functions {
 			if ( in_array( $block['blockName'], $allowed_blocks, true ) ) {
 				if ( ! empty( $block['innerBlocks'] ) ) {
 					if ( in_array( $block['blockName'], $allowed_wrapper_blocks, true ) ) {
-						$output .= _excerpt_render_inner_blocks( $block, $allowed_blocks );
+						$output .= WP_Blocks_Functions::_excerpt_render_inner_blocks( $block, $allowed_blocks );
 						continue;
 					}
 
@@ -853,7 +853,7 @@ class WP_Blocks_Functions {
 					}
 				}
 
-				$output .= render_block( $block );
+				$output .= WP_Blocks_Functions::render_block( $block );
 			}
 		}
 
@@ -1010,9 +1010,9 @@ class WP_Blocks_Functions {
 			}
 
 			if ( empty( $inner_block['innerBlocks'] ) ) {
-				$output .= render_block( $inner_block );
+				$output .= WP_Blocks_Functions::render_block( $inner_block );
 			} else {
-				$output .= _excerpt_render_inner_blocks( $inner_block, $allowed_blocks );
+				$output .= WP_Blocks_Functions::_excerpt_render_inner_blocks( $inner_block, $allowed_blocks );
 			}
 		}
 
@@ -1142,7 +1142,7 @@ class WP_Blocks_Functions {
 
 	/** @see do_blocks() */
 	public static function do_blocks( $content ) {
-		$blocks                = parse_blocks( $content );
+		$blocks                = WP_Blocks_Functions::parse_blocks( $content );
 		$top_level_block_count = count( $blocks );
 		$output                = '';
 
@@ -1166,15 +1166,15 @@ class WP_Blocks_Functions {
 		 * out-of-memory crashes for certain posts that now run with this change.
 		 */
 		for ( $i = 0; $i < $top_level_block_count; $i++ ) {
-			$output      .= render_block( $blocks[ $i ] );
+			$output      .= WP_Blocks_Functions::render_block( $blocks[ $i ] );
 			$blocks[ $i ] = null;
 		}
 
 		// If there are blocks in this content, we shouldn't run wpautop() on it later.
-		$priority = has_filter( 'the_content', 'wpautop' );
-		if ( false !== $priority && doing_filter( 'the_content' ) && has_blocks( $content ) ) {
-			remove_filter( 'the_content', 'wpautop', $priority );
-			add_filter( 'the_content', '_restore_wpautop_hook', $priority + 1 );
+		$priority = WP_Plugin_Functions::has_filter( 'the_content', 'wpautop' );
+		if ( false !== $priority && WP_Plugin_Functions::doing_filter( 'the_content' ) && WP_Blocks_Functions::has_blocks( $content ) ) {
+			WP_Plugin_Functions::remove_filter( 'the_content', 'wpautop', $priority );
+			WP_Plugin_Functions::add_filter( 'the_content', '_restore_wpautop_hook', $priority + 1 );
 		}
 
 		return $output;
@@ -1182,17 +1182,17 @@ class WP_Blocks_Functions {
 
 	/** @see _restore_wpautop_hook() */
 	public static function _restore_wpautop_hook( $content ) {
-		$current_priority = has_filter( 'the_content', '_restore_wpautop_hook' );
+		$current_priority = WP_Plugin_Functions::has_filter( 'the_content', '_restore_wpautop_hook' );
 
-		add_filter( 'the_content', 'wpautop', $current_priority - 1 );
-		remove_filter( 'the_content', '_restore_wpautop_hook', $current_priority );
+		WP_Plugin_Functions::add_filter( 'the_content', 'wpautop', $current_priority - 1 );
+		WP_Plugin_Functions::remove_filter( 'the_content', '_restore_wpautop_hook', $current_priority );
 
 		return $content;
 	}
 
 	/** @see block_version() */
 	public static function block_version( $content ) {
-		return has_blocks( $content ) ? 1 : 0;
+		return WP_Blocks_Functions::has_blocks( $content ) ? 1 : 0;
 	}
 
 	/** @see register_block_style() */
@@ -1214,7 +1214,7 @@ class WP_Blocks_Functions {
 			}
 
 			if ( is_array( $feature ) ) {
-				$block_support = _wp_array_get( $block_type->supports, $feature, $default_value );
+				$block_support = WP_Functions_Functions::_wp_array_get( $block_type->supports, $feature, $default_value );
 			} elseif ( isset( $block_type->supports[ $feature ] ) ) {
 				$block_support = $block_type->supports[ $feature ];
 			}
@@ -1244,7 +1244,7 @@ class WP_Blocks_Functions {
 			$support_for_key = $metadata['supports'][ $typography_key ] ?? null;
 
 			if ( null !== $support_for_key ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'register_block_type_from_metadata()',
 					sprintf(
 						/* translators: 1: Block type, 2: Typography supports key, e.g: fontSize, lineHeight, etc. 3: block.json, 4: Old metadata key, 5: New metadata key. */
@@ -1258,7 +1258,7 @@ class WP_Blocks_Functions {
 					'5.8.0'
 				);
 
-				_wp_array_set( $metadata['supports'], array( 'typography', $typography_key ), $support_for_key );
+				WP_Functions_Functions::_wp_array_set( $metadata['supports'], array( 'typography', $typography_key ), $support_for_key );
 				unset( $metadata['supports'][ $typography_key ] );
 			}
 		}
@@ -1300,9 +1300,9 @@ class WP_Blocks_Functions {
 		);
 
 		if ( is_user_logged_in() ) {
-			$comment_args['include_unapproved'] = array( get_current_user_id() );
+			$comment_args['include_unapproved'] = array( WP_User_Functions::get_current_user_id() );
 		} else {
-			$unapproved_email = wp_get_unapproved_comment_author_email();
+			$unapproved_email = WP_Comment_Functions::wp_get_unapproved_comment_author_email();
 
 			if ( $unapproved_email ) {
 				$comment_args['include_unapproved'] = array( $unapproved_email );
@@ -1313,19 +1313,19 @@ class WP_Blocks_Functions {
 			$comment_args['post_id'] = (int) $block->context['postId'];
 		}
 
-		if ( get_option( 'thread_comments' ) ) {
+		if ( WP_Option_Functions::get_option( 'thread_comments' ) ) {
 			$comment_args['hierarchical'] = 'threaded';
 		} else {
 			$comment_args['hierarchical'] = false;
 		}
 
-		if ( get_option( 'page_comments' ) === '1' || get_option( 'page_comments' ) === true ) {
-			$per_page     = get_option( 'comments_per_page' );
-			$default_page = get_option( 'default_comments_page' );
+		if ( WP_Option_Functions::get_option( 'page_comments' ) === '1' || WP_Option_Functions::get_option( 'page_comments' ) === true ) {
+			$per_page     = WP_Option_Functions::get_option( 'comments_per_page' );
+			$default_page = WP_Option_Functions::get_option( 'default_comments_page' );
 			if ( $per_page > 0 ) {
 				$comment_args['number'] = $per_page;
 
-				$page = (int) get_query_var( 'cpage' );
+				$page = (int) WP_Query_Functions::get_query_var( 'cpage' );
 				if ( $page ) {
 					$comment_args['paged'] = $page;
 				} elseif ( 'oldest' === $default_page ) {
@@ -1374,29 +1374,29 @@ class WP_Blocks_Functions {
 		foreach ( $footnotes_decoded as $footnote ) {
 			if ( ! empty( $footnote['content'] ) && ! empty( $footnote['id'] ) ) {
 				$footnotes_sanitized[] = array(
-					'id'      => sanitize_key( $footnote['id'] ),
-					'content' => wp_unslash( wp_filter_post_kses( wp_slash( $footnote['content'] ) ) ),
+					'id'      => WP_Formatting_Functions::sanitize_key( $footnote['id'] ),
+					'content' => WP_Formatting_Functions::wp_unslash( WP_Kses_Functions::wp_filter_post_kses( WP_Formatting_Functions::wp_slash( $footnote['content'] ) ) ),
 				);
 			}
 		}
-		return wp_json_encode( $footnotes_sanitized );
+		return WP_Functions_Functions::wp_json_encode( $footnotes_sanitized );
 	}
 
 	/** @see _wp_footnotes_kses_init_filters() */
 	public static function _wp_footnotes_kses_init_filters() {
-		add_filter( 'sanitize_post_meta_footnotes', '_wp_filter_post_meta_footnotes' );
+		WP_Plugin_Functions::add_filter( 'sanitize_post_meta_footnotes', '_wp_filter_post_meta_footnotes' );
 	}
 
 	/** @see _wp_footnotes_remove_filters() */
 	public static function _wp_footnotes_remove_filters() {
-		remove_filter( 'sanitize_post_meta_footnotes', '_wp_filter_post_meta_footnotes' );
+		WP_Plugin_Functions::remove_filter( 'sanitize_post_meta_footnotes', '_wp_filter_post_meta_footnotes' );
 	}
 
 	/** @see _wp_footnotes_kses_init() */
 	public static function _wp_footnotes_kses_init() {
-		_wp_footnotes_remove_filters();
-		if ( ! current_user_can( 'unfiltered_html' ) ) {
-			_wp_footnotes_kses_init_filters();
+		WP_Blocks_Functions::_wp_footnotes_remove_filters();
+		if ( ! WP_Capabilities_Functions::current_user_can( 'unfiltered_html' ) ) {
+			WP_Blocks_Functions::_wp_footnotes_kses_init_filters();
 		}
 	}
 
@@ -1404,7 +1404,7 @@ class WP_Blocks_Functions {
 	public static function _wp_footnotes_force_filtered_html_on_import_filter( $arg ) {
 		// If `force_filtered_html_on_import` is true, we need to init the global styles kses filters.
 		if ( $arg ) {
-			_wp_footnotes_kses_init_filters();
+			WP_Blocks_Functions::_wp_footnotes_kses_init_filters();
 		}
 		return $arg;
 	}
@@ -1421,9 +1421,9 @@ class WP_Blocks_Functions {
 		}
 
 		if ( ! empty( $auto_register_blocks ) ) {
-			wp_add_inline_script(
+			WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 				'wp-block-library',
-				sprintf( 'window.__unstableAutoRegisterBlocks = %s;', wp_json_encode( $auto_register_blocks ) ),
+				sprintf( 'window.__unstableAutoRegisterBlocks = %s;', WP_Functions_Functions::wp_json_encode( $auto_register_blocks ) ),
 				'before'
 			);
 		}
@@ -1500,7 +1500,7 @@ class WP_Blocks_Functions {
 				! isset( $parsed_anchor_block['attrs']['metadata']['ignoredHookedBlocks'] ) ||
 				! in_array( $hooked_block_type, $parsed_anchor_block['attrs']['metadata']['ignoredHookedBlocks'], true )
 			) {
-				$markup .= serialize_block( $parsed_hooked_block );
+				$markup .= WP_Blocks_Functions::serialize_block( $parsed_hooked_block );
 			}
 		}
 
@@ -1556,16 +1556,16 @@ class WP_Blocks_Functions {
 	public static function apply_block_hooks_to_content( $content, $context = null, $callback = 'insert_hooked_blocks' ) {
 		// Default to the current post if no context is provided.
 		if ( null === $context ) {
-			$context = get_post();
+			$context = WP_Post_Functions::get_post();
 		}
 
-		$hooked_blocks = get_hooked_blocks();
+		$hooked_blocks = WP_Blocks_Functions::get_hooked_blocks();
 
 		$before_block_visitor = '_inject_theme_attribute_in_template_part_block';
 		$after_block_visitor  = null;
-		if ( ! empty( $hooked_blocks ) || has_filter( 'hooked_block_types' ) ) {
-			$before_block_visitor = make_before_block_visitor( $hooked_blocks, $context, $callback );
-			$after_block_visitor  = make_after_block_visitor( $hooked_blocks, $context, $callback );
+		if ( ! empty( $hooked_blocks ) || WP_Plugin_Functions::has_filter( 'hooked_block_types' ) ) {
+			$before_block_visitor = WP_Blocks_Functions::make_before_block_visitor( $hooked_blocks, $context, $callback );
+			$after_block_visitor  = WP_Blocks_Functions::make_after_block_visitor( $hooked_blocks, $context, $callback );
 		}
 
 		$block_allows_multiple_instances = array();
@@ -1580,11 +1580,11 @@ class WP_Blocks_Functions {
 						WP_Block_Type_Registry::get_instance()->get_registered( $hooked_block_type );
 
 					$block_allows_multiple_instances[ $hooked_block_type ] =
-						block_has_support( $hooked_block_type_definition, 'multiple', true );
+						WP_Blocks_Functions::block_has_support( $hooked_block_type_definition, 'multiple', true );
 
 					if (
 						! $block_allows_multiple_instances[ $hooked_block_type ] &&
-						has_block( $hooked_block_type, $content )
+						WP_Blocks_Functions::has_block( $hooked_block_type, $content )
 					) {
 						unset( $hooked_blocks[ $anchor_block_type ][ $relative_position ][ $index ] );
 					}
@@ -1610,7 +1610,7 @@ class WP_Blocks_Functions {
 						WP_Block_Type_Registry::get_instance()->get_registered( $hooked_block_type );
 
 					$block_allows_multiple_instances[ $hooked_block_type ] =
-						block_has_support( $hooked_block_type_definition, 'multiple', true );
+						WP_Blocks_Functions::block_has_support( $hooked_block_type_definition, 'multiple', true );
 				}
 
 				if ( $block_allows_multiple_instances[ $hooked_block_type ] ) {
@@ -1620,7 +1620,7 @@ class WP_Blocks_Functions {
 				// The block doesn't allow multiple instances, so we need to check if it's already present.
 				if (
 					in_array( $hooked_block_type, $single_instance_blocks_present_in_content, true ) ||
-					has_block( $hooked_block_type, $content )
+					WP_Blocks_Functions::has_block( $hooked_block_type, $content )
 				) {
 					unset( $hooked_block_types[ $index ] );
 				} else {
@@ -1630,13 +1630,13 @@ class WP_Blocks_Functions {
 			}
 			return $hooked_block_types;
 		};
-		add_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
-		$content = traverse_and_serialize_blocks(
-			parse_blocks( $content ),
+		WP_Plugin_Functions::add_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
+		$content = WP_Blocks_Functions::traverse_and_serialize_blocks(
+			WP_Blocks_Functions::parse_blocks( $content ),
 			$before_block_visitor,
 			$after_block_visitor
 		);
-		remove_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
+		WP_Plugin_Functions::remove_filter( 'hooked_block_types', $suppress_single_instance_blocks, PHP_INT_MAX );
 
 		return $content;
 	}
@@ -1650,11 +1650,11 @@ class WP_Blocks_Functions {
 	) {
 		// Default to the current post if no context is provided.
 		if ( null === $post ) {
-			$post = get_post();
+			$post = WP_Post_Functions::get_post();
 		}
 
 		if ( ! $post instanceof WP_Post ) {
-			return apply_block_hooks_to_content( $content, $post, $callback );
+			return WP_Blocks_Functions::apply_block_hooks_to_content( $content, $post, $callback );
 		}
 
 		/*
@@ -1664,10 +1664,10 @@ class WP_Blocks_Functions {
 		 * positions of the parent block. To be able to apply the Block Hooks algorithm, we wrap
 		 * the content in a `core/freeform` wrapper block.
 		 */
-		if ( ! has_blocks( $content ) ) {
+		if ( ! WP_Blocks_Functions::has_blocks( $content ) ) {
 			$original_content = $content;
 
-			$content_wrapped_in_classic_block = get_comment_delimited_block_content(
+			$content_wrapped_in_classic_block = WP_Blocks_Functions::get_comment_delimited_block_content(
 				'core/freeform',
 				array(),
 				$content
@@ -1679,7 +1679,7 @@ class WP_Blocks_Functions {
 		$attributes = array();
 
 		// If context is a post object, `ignoredHookedBlocks` information is stored in its post meta.
-		$ignored_hooked_blocks = get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
+		$ignored_hooked_blocks = WP_Post_Functions::get_post_meta( $post->ID, '_wp_ignored_hooked_blocks', true );
 		if ( ! empty( $ignored_hooked_blocks ) ) {
 			$ignored_hooked_blocks  = json_decode( $ignored_hooked_blocks, true );
 			$attributes['metadata'] = array(
@@ -1701,7 +1701,7 @@ class WP_Blocks_Functions {
 			$wrapper_block_type = 'core/post-content';
 		}
 
-		$content = get_comment_delimited_block_content(
+		$content = WP_Blocks_Functions::get_comment_delimited_block_content(
 			$wrapper_block_type,
 			$attributes,
 			$content
@@ -1723,14 +1723,14 @@ class WP_Blocks_Functions {
 		};
 
 		// Apply Block Hooks.
-		add_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX, 3 );
-		$content = apply_block_hooks_to_content( $content, $post, $callback );
-		remove_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX );
+		WP_Plugin_Functions::add_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX, 3 );
+		$content = WP_Blocks_Functions::apply_block_hooks_to_content( $content, $post, $callback );
+		WP_Plugin_Functions::remove_filter( 'hooked_block_types', $suppress_blocks_from_insertion_before_and_after_wrapper_block, PHP_INT_MAX );
 
 		if ( null !== $ignored_hooked_blocks_at_root ) {
 			// Check wrapper block's metadata for ignored hooked blocks at the root level, and populate the reference parameter if needed.
-			$wrapper_block_markup = extract_serialized_parent_block( $content );
-			$wrapper_block        = parse_blocks( $wrapper_block_markup )[0];
+			$wrapper_block_markup = WP_Blocks_Functions::extract_serialized_parent_block( $content );
+			$wrapper_block        = WP_Blocks_Functions::parse_blocks( $wrapper_block_markup )[0];
 
 			if ( ! empty( $wrapper_block['attrs']['metadata']['ignoredHookedBlocks'] ) ) {
 				$ignored_hooked_blocks_at_root = $wrapper_block['attrs']['metadata']['ignoredHookedBlocks'];
@@ -1738,7 +1738,7 @@ class WP_Blocks_Functions {
 		}
 
 		// Finally, we need to remove the temporary wrapper block.
-		$content = remove_serialized_parent_block( $content );
+		$content = WP_Blocks_Functions::remove_serialized_parent_block( $content );
 
 		// If we wrapped the content in a `core/freeform` block, we also need to remove that.
 		if ( ! empty( $content_wrapped_in_classic_block ) ) {
@@ -1756,8 +1756,8 @@ class WP_Blocks_Functions {
 
 	/** @see insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata() */
 	public static function insert_hooked_blocks_and_set_ignored_hooked_blocks_metadata( &$parsed_anchor_block, $relative_position, $hooked_blocks, $context ) {
-		$markup  = insert_hooked_blocks( $parsed_anchor_block, $relative_position, $hooked_blocks, $context );
-		$markup .= set_ignored_hooked_blocks_metadata( $parsed_anchor_block, $relative_position, $hooked_blocks, $context );
+		$markup  = WP_Blocks_Functions::insert_hooked_blocks( $parsed_anchor_block, $relative_position, $hooked_blocks, $context );
+		$markup .= WP_Blocks_Functions::set_ignored_hooked_blocks_metadata( $parsed_anchor_block, $relative_position, $hooked_blocks, $context );
 
 		return $markup;
 	}
@@ -1777,7 +1777,7 @@ class WP_Blocks_Functions {
 		 * @return string The serialized markup for the given block, with the markup for any hooked blocks prepended to it.
 		 */
 		return function ( &$block, &$parent_block = null, $prev = null ) use ( $hooked_blocks, $context, $callback ) {
-			_inject_theme_attribute_in_template_part_block( $block );
+			WP_Block_Template_Utils_Functions::_inject_theme_attribute_in_template_part_block( $block );
 
 			$markup = '';
 
@@ -1831,24 +1831,24 @@ class WP_Blocks_Functions {
 
 	/** @see _wp_apply_block_content_filters() */
 	public static function _wp_apply_block_content_filters( $content, $context = '', &$seen_ids = null, $id = null ) {
-		$content = shortcode_unautop( $content );
-		$content = do_shortcode( $content );
+		$content = WP_Formatting_Functions::shortcode_unautop( $content );
+		$content = WP_Shortcodes_Functions::do_shortcode( $content );
 
 		if ( null !== $seen_ids && null !== $id ) {
 			$seen_ids[ $id ] = true;
 		}
 
 		try {
-			$content = do_blocks( $content );
+			$content = WP_Blocks_Functions::do_blocks( $content );
 		} finally {
 			if ( null !== $seen_ids && null !== $id ) {
 				unset( $seen_ids[ $id ] );
 			}
 		}
 
-		$content = wptexturize( $content );
-		$content = convert_smilies( $content );
-		$content = wp_filter_content_tags( $content, $context );
+		$content = WP_Formatting_Functions::wptexturize( $content );
+		$content = WP_Formatting_Functions::convert_smilies( $content );
+		$content = WP_Media_Functions::wp_filter_content_tags( $content, $context );
 
 		global $wp_embed;
 		$content = $wp_embed->autoembed( $content );
@@ -1869,12 +1869,12 @@ class WP_Blocks_Functions {
 		if ( isset( $block->context['query'] ) ) {
 			if ( ! empty( $block->context['query']['postType'] ) ) {
 				$post_type_param = $block->context['query']['postType'];
-				if ( is_post_type_viewable( $post_type_param ) ) {
+				if ( WP_Post_Functions::is_post_type_viewable( $post_type_param ) ) {
 					$query['post_type'] = $post_type_param;
 				}
 			}
 			if ( isset( $block->context['query']['sticky'] ) && ! empty( $block->context['query']['sticky'] ) ) {
-				$sticky = get_option( 'sticky_posts' );
+				$sticky = WP_Option_Functions::get_option( 'sticky_posts' );
 				if ( 'only' === $block->context['query']['sticky'] ) {
 					/*
 					 * Passing an empty array to post__in will return have_posts() as true (and all posts will be returned).
@@ -1897,7 +1897,7 @@ class WP_Blocks_Functions {
 				$query['post__not_in'] = array_merge( $query['post__not_in'], $excluded_post_ids );
 			}
 			if ( ! empty( $block->context['query']['excludeCurrent'] ) ) {
-				$current_post_id = get_the_ID();
+				$current_post_id = WP_Post_Template_Functions::get_the_ID();
 				if ( $current_post_id ) {
 					$query['post__not_in'][] = $current_post_id;
 				}
@@ -1906,14 +1906,14 @@ class WP_Blocks_Functions {
 				isset( $block->context['query']['perPage'] ) &&
 				is_numeric( $block->context['query']['perPage'] )
 			) {
-				$per_page = absint( $block->context['query']['perPage'] );
+				$per_page = WP_Load_Functions::absint( $block->context['query']['perPage'] );
 				$offset   = 0;
 
 				if (
 					isset( $block->context['query']['offset'] ) &&
 					is_numeric( $block->context['query']['offset'] )
 				) {
-					$offset = absint( $block->context['query']['offset'] );
+					$offset = WP_Load_Functions::absint( $block->context['query']['offset'] );
 				}
 
 				$query['offset']         = ( $per_page * ( $page - 1 ) ) + $offset;
@@ -1946,7 +1946,7 @@ class WP_Blocks_Functions {
 				// format e.g. "taxQuery":{"category":[4]}
 				if ( ! empty( array_diff( array_keys( $tax_query_input ), array( 'include', 'exclude' ) ) ) ) {
 					foreach ( $block->context['query']['taxQuery'] as $taxonomy => $terms ) {
-						if ( is_taxonomy_viewable( $taxonomy ) && ! empty( $terms ) ) {
+						if ( WP_Taxonomy_Functions::is_taxonomy_viewable( $taxonomy ) && ! empty( $terms ) ) {
 							$tax_query[] = array(
 								'taxonomy'         => $taxonomy,
 								'terms'            => array_filter( array_map( 'intval', $terms ) ),
@@ -1962,7 +1962,7 @@ class WP_Blocks_Functions {
 						$terms      = (array) $terms;
 						$conditions = array();
 						foreach ( $terms as $taxonomy => $tax_terms ) {
-							if ( ! empty( $tax_terms ) && is_taxonomy_viewable( $taxonomy ) ) {
+							if ( ! empty( $tax_terms ) && WP_Taxonomy_Functions::is_taxonomy_viewable( $taxonomy ) ) {
 								$conditions[] = array(
 									'taxonomy'         => $taxonomy,
 									'terms'            => array_filter( array_map( 'intval', $tax_terms ) ),
@@ -2000,7 +2000,7 @@ class WP_Blocks_Functions {
 				 * - First, add `standard` to the array of valid formats.
 				 * - Then, remove any invalid formats.
 				 */
-				$valid_formats = array_merge( array( 'standard' ), get_post_format_slugs() );
+				$valid_formats = array_merge( array( 'standard' ), WP_Post_Formats_Functions::get_post_format_slugs() );
 				$formats       = array_intersect( $formats, $valid_formats );
 
 				/*
@@ -2083,7 +2083,7 @@ class WP_Blocks_Functions {
 			if ( ! empty( $block->context['query']['search'] ) ) {
 				$query['s'] = $block->context['query']['search'];
 			}
-			if ( ! empty( $block->context['query']['parents'] ) && is_post_type_hierarchical( $query['post_type'] ) ) {
+			if ( ! empty( $block->context['query']['parents'] ) && WP_Post_Functions::is_post_type_hierarchical( $query['post_type'] ) ) {
 				$query['post_parent__in'] = array_unique( array_map( 'intval', $block->context['query']['parents'] ) );
 			}
 		}
@@ -2125,20 +2125,20 @@ class WP_Blocks_Functions {
 			$module_id = $module_id[ $index ];
 		}
 
-		$module_path = remove_block_asset_path_prefix( $module_id );
+		$module_path = WP_Blocks_Functions::remove_block_asset_path_prefix( $module_id );
 		if ( $module_id === $module_path ) {
 			return $module_id;
 		}
 
 		$path                  = dirname( $metadata['file'] );
 		$module_asset_raw_path = $path . '/' . substr_replace( $module_path, '.asset.php', - strlen( '.js' ) );
-		$module_id             = generate_block_asset_handle( $metadata['name'], $field_name, $index );
+		$module_id             = WP_Blocks_Functions::generate_block_asset_handle( $metadata['name'], $field_name, $index );
 		$module_asset_path     = wp_normalize_path(
 			realpath( $module_asset_raw_path )
 		);
 
 		$module_path_norm = wp_normalize_path( realpath( $path . '/' . $module_path ) );
-		$module_uri       = get_block_asset_url( $module_path_norm );
+		$module_uri       = WP_Blocks_Functions::get_block_asset_url( $module_path_norm );
 
 		/** @var array{ dependencies?: list<non-falsy-string|array{id: non-falsy-string, import?: 'static'|'dynamic'}>, version?: string|false|null, ... } $module_asset */
 		$module_asset        = ! empty( $module_asset_path ) ? require $module_asset_path : array();
@@ -2162,10 +2162,10 @@ class WP_Blocks_Functions {
 		// Blocks using the Interactivity API that support client-side navigation
 		// must be marked as such in their script modules.
 		if ( $is_interactive && $supports_client_navigation ) {
-			wp_interactivity()->add_client_navigation_support_to_script_module( $module_id );
+			WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->add_client_navigation_support_to_script_module( $module_id );
 		}
 
-		wp_register_script_module(
+		WP_Script_Modules_Functions::wp_register_script_module(
 			$module_id,
 			$module_uri,
 			$module_dependencies,
@@ -2190,7 +2190,7 @@ class WP_Blocks_Functions {
 			$script_handle_or_path = $script_handle_or_path[ $index ];
 		}
 
-		$script_path = remove_block_asset_path_prefix( $script_handle_or_path );
+		$script_path = WP_Blocks_Functions::remove_block_asset_path_prefix( $script_handle_or_path );
 		if ( $script_handle_or_path === $script_path ) {
 			return $script_handle_or_path;
 		}
@@ -2205,13 +2205,13 @@ class WP_Blocks_Functions {
 		/** @var array{ handle?: non-falsy-string, dependencies?: list<non-falsy-string>, version?: string|false|null, ... } $script_asset */
 		$script_asset  = ! empty( $script_asset_path ) ? require $script_asset_path : array();
 		$script_handle = $script_asset['handle'] ??
-			generate_block_asset_handle( $metadata['name'], $field_name, $index );
-		if ( wp_script_is( $script_handle, 'registered' ) ) {
+			WP_Blocks_Functions::generate_block_asset_handle( $metadata['name'], $field_name, $index );
+		if ( WP_Functions_Wp_Scripts_Functions::wp_script_is( $script_handle, 'registered' ) ) {
 			return $script_handle;
 		}
 
 		$script_path_norm    = wp_normalize_path( realpath( $path . '/' . $script_path ) );
-		$script_uri          = get_block_asset_url( $script_path_norm );
+		$script_uri          = WP_Blocks_Functions::get_block_asset_url( $script_path_norm );
 		$script_dependencies = $script_asset['dependencies'] ?? array();
 		$block_version       = $metadata['version'] ?? false;
 		$script_version      = $script_asset['version'] ?? $block_version;
@@ -2220,7 +2220,7 @@ class WP_Blocks_Functions {
 			$script_args['strategy'] = 'defer';
 		}
 
-		$result = wp_register_script(
+		$result = WP_Functions_Wp_Scripts_Functions::wp_register_script(
 			$script_handle,
 			$script_uri,
 			$script_dependencies,
@@ -2232,7 +2232,7 @@ class WP_Blocks_Functions {
 		}
 
 		if ( ! empty( $metadata['textdomain'] ) && in_array( 'wp-i18n', $script_dependencies, true ) ) {
-			wp_set_script_translations( $script_handle, $metadata['textdomain'] );
+			WP_Functions_Wp_Scripts_Functions::wp_set_script_translations( $script_handle, $metadata['textdomain'] );
 		}
 
 		return $script_handle;
@@ -2250,7 +2250,7 @@ class WP_Blocks_Functions {
 		$file_or_folder = wp_normalize_path( $file_or_folder );
 
 		$metadata_file = ( ! str_ends_with( $file_or_folder, 'block.json' ) ) ?
-			trailingslashit( $file_or_folder ) . 'block.json' :
+			WP_Formatting_Functions::trailingslashit( $file_or_folder ) . 'block.json' :
 			$file_or_folder;
 
 		$is_core_block        = str_starts_with( $file_or_folder, wp_normalize_path( ABSPATH . WPINC ) );
@@ -2260,7 +2260,7 @@ class WP_Blocks_Functions {
 		if ( $registry_metadata ) {
 			$metadata = $registry_metadata;
 		} elseif ( $metadata_file_exists ) {
-			$metadata = wp_json_file_decode( $metadata_file, array( 'associative' => true ) );
+			$metadata = WP_Functions_Functions::wp_json_file_decode( $metadata_file, array( 'associative' => true ) );
 		} else {
 			$metadata = array();
 		}
@@ -2287,7 +2287,7 @@ class WP_Blocks_Functions {
 			if ( ! isset( $metadata['style'] ) ) {
 				$metadata['style'] = "wp-block-$block_name";
 			}
-			if ( current_theme_supports( 'wp-block-styles' ) && wp_should_load_separate_core_block_assets() ) {
+			if ( WP_Theme_Functions::current_theme_supports( 'wp-block-styles' ) && WP_Script_Loader_Functions::wp_should_load_separate_core_block_assets() ) {
 				$metadata['style']   = (array) $metadata['style'];
 				$metadata['style'][] = "wp-block-{$block_name}-theme";
 			}
@@ -2318,13 +2318,13 @@ class WP_Blocks_Functions {
 			'allowedBlocks'   => 'allowed_blocks',
 		);
 		$textdomain        = ! empty( $metadata['textdomain'] ) ? $metadata['textdomain'] : null;
-		$i18n_schema       = get_block_metadata_i18n_schema();
+		$i18n_schema       = WP_Blocks_Functions::get_block_metadata_i18n_schema();
 
 		foreach ( $property_mappings as $key => $mapped_key ) {
 			if ( isset( $metadata[ $key ] ) ) {
 				$settings[ $mapped_key ] = $metadata[ $key ];
 				if ( $metadata_file_exists && $textdomain && isset( $i18n_schema->$key ) ) {
-					$settings[ $mapped_key ] = translate_settings_using_i18n_schema( $i18n_schema->$key, $settings[ $key ], $textdomain );
+					$settings[ $mapped_key ] = WP_L10n_Functions::translate_settings_using_i18n_schema( $i18n_schema->$key, $settings[ $key ], $textdomain );
 				}
 			}
 		}
@@ -2333,7 +2333,7 @@ class WP_Blocks_Functions {
 			$template_path = wp_normalize_path(
 				realpath(
 					dirname( $metadata['file'] ) . '/' .
-					remove_block_asset_path_prefix( $metadata['render'] )
+					WP_Blocks_Functions::remove_block_asset_path_prefix( $metadata['render'] )
 				)
 			);
 			if ( $template_path ) {
@@ -2361,7 +2361,7 @@ class WP_Blocks_Functions {
 			$variations_path = wp_normalize_path(
 				realpath(
 					dirname( $metadata['file'] ) . '/' .
-					remove_block_asset_path_prefix( $metadata['variations'] )
+					WP_Blocks_Functions::remove_block_asset_path_prefix( $metadata['variations'] )
 				)
 			);
 			if ( $variations_path ) {
@@ -2399,7 +2399,7 @@ class WP_Blocks_Functions {
 				$processed_scripts = array();
 				if ( is_array( $scripts ) ) {
 					for ( $index = 0, $length = count( $scripts ); $index < $length; $index++ ) {
-						$result = register_block_script_handle(
+						$result = WP_Blocks_Functions::register_block_script_handle(
 							$metadata,
 							$metadata_field_name,
 							$index
@@ -2409,7 +2409,7 @@ class WP_Blocks_Functions {
 						}
 					}
 				} else {
-					$result = register_block_script_handle(
+					$result = WP_Blocks_Functions::register_block_script_handle(
 						$metadata,
 						$metadata_field_name
 					);
@@ -2433,7 +2433,7 @@ class WP_Blocks_Functions {
 				$processed_modules = array();
 				if ( is_array( $modules ) ) {
 					for ( $index = 0, $length = count( $modules ); $index < $length; $index++ ) {
-						$result = register_block_script_module_id(
+						$result = WP_Blocks_Functions::register_block_script_module_id(
 							$metadata,
 							$metadata_field_name,
 							$index
@@ -2443,7 +2443,7 @@ class WP_Blocks_Functions {
 						}
 					}
 				} else {
-					$result = register_block_script_module_id(
+					$result = WP_Blocks_Functions::register_block_script_module_id(
 						$metadata,
 						$metadata_field_name
 					);
@@ -2469,7 +2469,7 @@ class WP_Blocks_Functions {
 				$processed_styles = array();
 				if ( is_array( $styles ) ) {
 					for ( $index = 0, $length = count( $styles ); $index < $length; $index++ ) {
-						$result = register_block_style_handle(
+						$result = WP_Blocks_Functions::register_block_style_handle(
 							$metadata,
 							$metadata_field_name,
 							$index
@@ -2479,7 +2479,7 @@ class WP_Blocks_Functions {
 						}
 					}
 				} else {
-					$result = register_block_style_handle(
+					$result = WP_Blocks_Functions::register_block_style_handle(
 						$metadata,
 						$metadata_field_name
 					);
@@ -2508,7 +2508,7 @@ class WP_Blocks_Functions {
 			foreach ( $metadata['blockHooks'] as $anchor_block_name => $position ) {
 				// Avoid infinite recursion (hooking to itself).
 				if ( $metadata['name'] === $anchor_block_name ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'register_block_type_from_metadata',
 						__( 'Cannot hook block to itself.' ),
 						'6.4.0'

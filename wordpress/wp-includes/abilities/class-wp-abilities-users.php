@@ -111,7 +111,7 @@ final class WP_Abilities_Users {
 	 * @since 7.2.0
 	 */
 	private function register_users_query(): void {
-		wp_register_ability(
+		WP_Abilities_Api_Functions::wp_register_ability(
 			'core/users-query',
 			array(
 				'label'               => __( 'Query Users' ),
@@ -149,7 +149,7 @@ final class WP_Abilities_Users {
 	 * @return bool True if the request may proceed, false otherwise.
 	 */
 	private function check_permission( $input = array() ): bool {
-		$input = rest_sanitize_object( $input );
+		$input = WP_REST_Api_Functions::rest_sanitize_object( $input );
 
 		if ( ! is_user_logged_in() ) {
 			return false;
@@ -162,7 +162,7 @@ final class WP_Abilities_Users {
 		$where = $this->get_input_object( $input, 'where' ) ?? array();
 
 		// Roles and usernames are not public, so only callers who can list users may filter by them.
-		return ( empty( $where['roles'] ) && empty( $where['usernames'] ) ) || current_user_can( 'list_users' );
+		return ( empty( $where['roles'] ) && empty( $where['usernames'] ) ) || WP_Capabilities_Functions::current_user_can( 'list_users' );
 	}
 
 	/**
@@ -174,7 +174,7 @@ final class WP_Abilities_Users {
 	 * @return array<string, mixed>|WP_Error A page of user data, or a WP_Error on failure.
 	 */
 	private function execute_users_query( $input = array() ) {
-		$input  = rest_sanitize_object( $input );
+		$input  = WP_REST_Api_Functions::rest_sanitize_object( $input );
 		$fields = $this->normalize_fields( $input );
 
 		/*
@@ -234,12 +234,12 @@ final class WP_Abilities_Users {
 		 * who cannot list users. Refuse them here too, rather than dropping them, which would
 		 * widen the query to every public author, so a direct call fails closed.
 		 */
-		$can_list_users = current_user_can( 'list_users' );
+		$can_list_users = WP_Capabilities_Functions::current_user_can( 'list_users' );
 		if ( isset( $where['roles'] ) && ! $can_list_users ) {
 			return new WP_Error(
 				'users_cannot_filter_by_role',
 				__( 'Sorry, you are not allowed to filter users by role.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -247,7 +247,7 @@ final class WP_Abilities_Users {
 			return new WP_Error(
 				'users_cannot_filter_by_username',
 				__( 'Sorry, you are not allowed to filter users by username.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -333,7 +333,7 @@ final class WP_Abilities_Users {
 			return array();
 		}
 
-		return rest_is_object( $input[ $key ] ) ? rest_sanitize_object( $input[ $key ] ) : null;
+		return WP_REST_Api_Functions::rest_is_object( $input[ $key ] ) ? WP_REST_Api_Functions::rest_sanitize_object( $input[ $key ] ) : null;
 	}
 
 	/**
@@ -363,7 +363,7 @@ final class WP_Abilities_Users {
 			return $int >= $min ? $int : null;
 		}
 
-		if ( ! rest_is_integer( $value ) ) {
+		if ( ! WP_REST_Api_Functions::rest_is_integer( $value ) ) {
 			return null;
 		}
 
@@ -391,7 +391,7 @@ final class WP_Abilities_Users {
 	 * @return string[] Publicly viewable post type names.
 	 */
 	private function get_public_post_types(): array {
-		return array_values( array_filter( get_post_types(), 'is_post_type_viewable' ) );
+		return array_values( array_filter( WP_Post_Functions::get_post_types(), 'is_post_type_viewable' ) );
 	}
 
 	/**
@@ -579,7 +579,7 @@ final class WP_Abilities_Users {
 	 * @return bool Whether the field path is requested.
 	 */
 	private function is_field_requested( string $path, array $fields ): bool {
-		return rest_is_field_included( $path, $fields );
+		return WP_REST_Api_Functions::rest_is_field_included( $path, $fields );
 	}
 
 	/**
@@ -597,7 +597,7 @@ final class WP_Abilities_Users {
 	 * @return int[] Unique user IDs.
 	 */
 	private function normalize_id_list( $value ): array {
-		$items = is_array( $value ) || is_string( $value ) ? wp_parse_list( $value ) : array( $value );
+		$items = is_array( $value ) || is_string( $value ) ? WP_Functions_Functions::wp_parse_list( $value ) : array( $value );
 		$ids   = array();
 		foreach ( $items as $item ) {
 			$ids[] = $this->parse_filter_int( $item, 1 );
@@ -629,7 +629,7 @@ final class WP_Abilities_Users {
 
 		return array_values(
 			array_filter(
-				wp_parse_list( $value ),
+				WP_Functions_Functions::wp_parse_list( $value ),
 				static fn( $item ) => is_string( $item ) && '' !== trim( $item )
 			)
 		);
@@ -655,7 +655,7 @@ final class WP_Abilities_Users {
 
 		$value = $where['has_published_posts'];
 
-		if ( rest_is_boolean( $value ) && rest_sanitize_boolean( $value ) ) {
+		if ( WP_REST_Api_Functions::rest_is_boolean( $value ) && WP_REST_Api_Functions::rest_sanitize_boolean( $value ) ) {
 			return true;
 		}
 
@@ -681,7 +681,7 @@ final class WP_Abilities_Users {
 		 * ability registration time. This makes the schema a stable contract that
 		 * developers can filter when registering the ability.
 		 */
-		$role_names        = array_keys( wp_roles()->roles );
+		$role_names        = array_keys( WP_Capabilities_Functions::wp_roles()->roles );
 		$public_post_types = $this->get_public_post_types();
 
 		return array(
@@ -855,7 +855,7 @@ final class WP_Abilities_Users {
 	 * @return array<string, mixed> The formatted user data.
 	 */
 	private function format_user( WP_User $user, array $fields ): array {
-		$can_view_sensitive = get_current_user_id() === $user->ID || current_user_can( 'edit_user', $user->ID );
+		$can_view_sensitive = WP_User_Functions::get_current_user_id() === $user->ID || WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID );
 
 		$data = array();
 
@@ -872,7 +872,7 @@ final class WP_Abilities_Users {
 			$data['url'] = (string) $user->user_url;
 		}
 		if ( $this->is_field_requested( 'link', $fields ) ) {
-			$data['link'] = (string) get_author_posts_url( $user->ID, $user->user_nicename );
+			$data['link'] = (string) WP_Author_Template_Functions::get_author_posts_url( $user->ID, $user->user_nicename );
 		}
 		if ( $this->is_field_requested( 'slug', $fields ) ) {
 			$data['slug'] = (string) $user->user_nicename;
@@ -881,12 +881,12 @@ final class WP_Abilities_Users {
 		 * The schemas always declare avatar_urls; availability is enforced here,
 		 * since the option can change after the schemas are registered.
 		 */
-		if ( $this->is_field_requested( 'avatar_urls', $fields ) && get_option( 'show_avatars' ) ) {
+		if ( $this->is_field_requested( 'avatar_urls', $fields ) && WP_Option_Functions::get_option( 'show_avatars' ) ) {
 			$data['avatar_urls'] = array_map(
 				static function ( $url ) {
 					return is_string( $url ) ? $url : null;
 				},
-				rest_get_avatar_urls( $user )
+				WP_REST_Api_Functions::rest_get_avatar_urls( $user )
 			);
 		}
 
@@ -895,7 +895,7 @@ final class WP_Abilities_Users {
 				$data['username'] = (string) $user->user_login;
 			}
 			if ( $this->is_field_requested( 'email', $fields ) ) {
-				$data['email'] = is_email( $user->user_email ) ? (string) $user->user_email : null;
+				$data['email'] = WP_Formatting_Functions::is_email( $user->user_email ) ? (string) $user->user_email : null;
 			}
 			if ( $this->is_field_requested( 'first_name', $fields ) ) {
 				$data['first_name'] = (string) $user->first_name;
@@ -907,12 +907,12 @@ final class WP_Abilities_Users {
 				$data['nickname'] = (string) $user->nickname;
 			}
 			if ( $this->is_field_requested( 'locale', $fields ) ) {
-				$data['locale'] = (string) get_user_locale( $user );
+				$data['locale'] = (string) WP_L10n_Functions::get_user_locale( $user );
 			}
 
 			$registered = array();
 			if ( $this->is_field_requested( 'registered.site', $fields ) ) {
-				$registered['site'] = $this->format_registered_date( $user, wp_timezone() );
+				$registered['site'] = $this->format_registered_date( $user, WP_Functions_Functions::wp_timezone() );
 			}
 			if ( $this->is_field_requested( 'registered.gmt', $fields ) ) {
 				$registered['gmt'] = $this->format_registered_date( $user, new DateTimeZone( 'UTC' ) );
@@ -963,7 +963,7 @@ final class WP_Abilities_Users {
 		 */
 		$date = $datetime->setTimezone( $timezone )->format( 'c' );
 
-		return false !== rest_parse_date( $date ) ? $date : null;
+		return false !== WP_REST_Api_Functions::rest_parse_date( $date ) ? $date : null;
 	}
 
 	/**

@@ -101,8 +101,8 @@ class WP_Customize_Background_Position_Control extends WP_Customize_Control {
 					<div class="button-group">
 					<?php foreach ( $group as $value => $input ) : ?>
 						<label>
-							<input class="ui-helper-hidden-accessible" name="background-position" type="radio" value="<?php echo esc_attr( $value ); ?>">
-							<span class="button display-options position"><span class="<?php echo esc_attr( $input['icon'] ); ?>" aria-hidden="true"></span></span>
+							<input class="ui-helper-hidden-accessible" name="background-position" type="radio" value="<?php echo WP_Formatting_Functions::esc_attr( $value ); ?>">
+							<span class="button display-options position"><span class="<?php echo WP_Formatting_Functions::esc_attr( $input['icon'] ); ?>" aria-hidden="true"></span></span>
 							<span class="screen-reader-text"><?php echo $input['label']; ?></span>
 						</label>
 					<?php endforeach; ?>

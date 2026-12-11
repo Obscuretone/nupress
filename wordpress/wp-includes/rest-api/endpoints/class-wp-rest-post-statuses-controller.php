@@ -35,7 +35,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -49,7 +49,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/(?P<status>[\w-]+)',
 			array(
@@ -82,10 +82,10 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		if ( 'edit' === $request['context'] ) {
-			$types = get_post_types( array( 'show_in_rest' => true ), 'objects' );
+			$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' );
 
 			foreach ( $types as $type ) {
-				if ( current_user_can( $type->cap->edit_posts ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( $type->cap->edit_posts ) ) {
 					return true;
 				}
 			}
@@ -93,7 +93,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_view',
 				__( 'Sorry, you are not allowed to manage post statuses.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -110,8 +110,8 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 */
 	public function get_items( $request ) {
 		$data              = array();
-		$statuses          = get_post_stati( array( 'internal' => false ), 'object' );
-		$statuses['trash'] = get_post_status_object( 'trash' );
+		$statuses          = WP_Post_Functions::get_post_stati( array( 'internal' => false ), 'object' );
+		$statuses['trash'] = WP_Post_Functions::get_post_status_object( 'trash' );
 
 		foreach ( $statuses as $obj ) {
 			$ret = $this->check_read_permission( $obj );
@@ -124,7 +124,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 			$data[ $obj->name ] = $this->prepare_response_for_collection( $status );
 		}
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -136,7 +136,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access for the item, WP_Error object otherwise.
 	 */
 	public function get_item_permissions_check( $request ) {
-		$status = get_post_status_object( $request['status'] );
+		$status = WP_Post_Functions::get_post_status_object( $request['status'] );
 
 		if ( empty( $status ) ) {
 			return new WP_Error(
@@ -152,7 +152,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 			return new WP_Error(
 				'rest_cannot_read_status',
 				__( 'Cannot view status.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -173,10 +173,10 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 		}
 
 		if ( false === $status->internal || 'trash' === $status->name ) {
-			$types = get_post_types( array( 'show_in_rest' => true ), 'objects' );
+			$types = WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' );
 
 			foreach ( $types as $type ) {
-				if ( current_user_can( $type->cap->edit_posts ) ) {
+				if ( WP_Capabilities_Functions::current_user_can( $type->cap->edit_posts ) ) {
 					return true;
 				}
 			}
@@ -194,7 +194,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$obj = get_post_status_object( $request['status'] );
+		$obj = WP_Post_Functions::get_post_status_object( $request['status'] );
 
 		if ( empty( $obj ) ) {
 			return new WP_Error(
@@ -206,7 +206,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 
 		$data = $this->prepare_item_for_response( $obj, $request );
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -262,13 +262,13 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		$rest_url = rest_url( rest_get_route_for_post_type_items( 'post' ) );
+		$rest_url = WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post_type_items( 'post' ) );
 		if ( 'publish' === $status->name ) {
 			$response->add_link( 'archives', $rest_url );
 		} else {
-			$response->add_link( 'archives', add_query_arg( 'status', $status->name, $rest_url ) );
+			$response->add_link( 'archives', WP_Functions_Functions::add_query_arg( 'status', $status->name, $rest_url ) );
 		}
 
 		/**

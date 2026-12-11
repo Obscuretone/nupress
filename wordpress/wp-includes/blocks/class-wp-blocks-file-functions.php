@@ -13,7 +13,7 @@ class WP_Blocks_File_Functions {
 		}
 
 		// If it's interactive, enqueue the script module and add the directives.
-		wp_enqueue_script_module( '@wordpress/block-library/file/view' );
+		WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/file/view' );
 
 		$processor = new WP_HTML_Tag_Processor( $content );
 		if ( $processor->next_tag() ) {
@@ -45,7 +45,7 @@ class WP_Blocks_File_Functions {
 
 	/** @see register_block_core_file() */
 	public static function register_block_core_file() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/file',
 			array(
 				'render_callback' => 'render_block_core_file',

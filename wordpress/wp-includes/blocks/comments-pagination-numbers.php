@@ -28,4 +28,4 @@ function render_block_core_comments_pagination_numbers( $attributes, $content, $
 function register_block_core_comments_pagination_numbers() {
 	return WP_Blocks_Comments_Pagination_Numbers_Functions::register_block_core_comments_pagination_numbers();
 }
-add_action( 'init', 'register_block_core_comments_pagination_numbers' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comments_pagination_numbers' );

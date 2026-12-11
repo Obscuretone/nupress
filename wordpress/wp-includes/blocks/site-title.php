@@ -26,4 +26,4 @@ function render_block_core_site_title( $attributes ) {
 function register_block_core_site_title() {
 	return WP_Blocks_Site_Title_Functions::register_block_core_site_title();
 }
-add_action( 'init', 'register_block_core_site_title' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_site_title' );

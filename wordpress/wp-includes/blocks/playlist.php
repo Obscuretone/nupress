@@ -28,4 +28,4 @@ function render_block_core_playlist( $attributes, $content, $block ) {
 function register_block_core_playlist() {
 	return WP_Blocks_Playlist_Functions::register_block_core_playlist();
 }
-add_action( 'init', 'register_block_core_playlist' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_playlist' );

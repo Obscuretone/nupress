@@ -10,8 +10,8 @@ class WP_Blocks_Avatar_Functions {
 	public static function render_block_core_avatar( $attributes, $content, $block ) {
 		$size               = $attributes['size'] ?? 96;
 		$wrapper_attributes = get_block_wrapper_attributes();
-		$border_attributes  = get_block_core_avatar_border_attributes( $attributes );
-		$shadow_styles      = wp_style_engine_get_styles( array( 'shadow' => $attributes['style']['shadow'] ?? null ) );
+		$border_attributes  = WP_Blocks_Avatar_Functions::get_block_core_avatar_border_attributes( $attributes );
+		$shadow_styles      = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'shadow' => $attributes['style']['shadow'] ?? null ) );
 
 		// Class gets passed through `esc_attr` via `get_avatar`.
 		$image_classes = ! empty( $border_attributes['class'] )
@@ -23,23 +23,23 @@ class WP_Blocks_Avatar_Functions {
 		// `safecss_filter_attr` however.
 		$image_css    = ( $border_attributes['style'] ?? '' ) . ( $shadow_styles['css'] ?? '' );
 		$image_styles = ! empty( $image_css )
-			? sprintf( ' style="%s"', esc_attr( $image_css ) )
+			? sprintf( ' style="%s"', WP_Formatting_Functions::esc_attr( $image_css ) )
 			: '';
 
 		if ( ! isset( $block->context['commentId'] ) ) {
 			if ( isset( $attributes['userId'] ) ) {
 				$author_id = $attributes['userId'];
 			} elseif ( isset( $block->context['postId'] ) ) {
-				$author_id = get_post_field( 'post_author', $block->context['postId'] );
+				$author_id = WP_Post_Functions::get_post_field( 'post_author', $block->context['postId'] );
 			} else {
-				$author_id = get_query_var( 'author' );
+				$author_id = WP_Query_Functions::get_query_var( 'author' );
 			}
 
 			if ( empty( $author_id ) ) {
 				return '';
 			}
 
-			$author_name = get_the_author_meta( 'display_name', $author_id );
+			$author_name = WP_Author_Template_Functions::get_the_author_meta( 'display_name', $author_id );
 			// translators: %s: Author name.
 			$alt          = sprintf( __( '%s Avatar' ), $author_name );
 			$avatar_block = get_avatar(
@@ -56,14 +56,14 @@ class WP_Blocks_Avatar_Functions {
 				$label = '';
 				if ( '_blank' === $attributes['linkTarget'] ) {
 					// translators: %s is the Author name.
-					$label = 'aria-label="' . esc_attr( sprintf( __( '(%s author archive, opens in a new tab)' ), $author_name ) ) . '"';
+					$label = 'aria-label="' . WP_Formatting_Functions::esc_attr( sprintf( __( '(%s author archive, opens in a new tab)' ), $author_name ) ) . '"';
 				}
 				// translators: 1: Author archive link. 2: Link target. %3$s Aria label. %4$s Avatar image.
-				$avatar_block = sprintf( '<a href="%1$s" target="%2$s" %3$s class="wp-block-avatar__link">%4$s</a>', esc_url( get_author_posts_url( $author_id ) ), esc_attr( $attributes['linkTarget'] ), $label, $avatar_block );
+				$avatar_block = sprintf( '<a href="%1$s" target="%2$s" %3$s class="wp-block-avatar__link">%4$s</a>', WP_Formatting_Functions::esc_url( WP_Author_Template_Functions::get_author_posts_url( $author_id ) ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $label, $avatar_block );
 			}
 			return sprintf( '<div %1$s>%2$s</div>', $wrapper_attributes, $avatar_block );
 		}
-		$comment = get_comment( $block->context['commentId'] );
+		$comment = WP_Comment_Functions::get_comment( $block->context['commentId'] );
 		if ( ! $comment ) {
 			return '';
 		}
@@ -83,9 +83,9 @@ class WP_Blocks_Avatar_Functions {
 			$label = '';
 			if ( '_blank' === $attributes['linkTarget'] ) {
 				// translators: %s: Comment author name.
-				$label = 'aria-label="' . esc_attr( sprintf( __( '(%s website link, opens in a new tab)' ), $comment->comment_author ) ) . '"';
+				$label = 'aria-label="' . WP_Formatting_Functions::esc_attr( sprintf( __( '(%s website link, opens in a new tab)' ), $comment->comment_author ) ) . '"';
 			}
-			$avatar_block = sprintf( '<a href="%1$s" target="%2$s" %3$s class="wp-block-avatar__link">%4$s</a>', esc_url( $comment->comment_author_url ), esc_attr( $attributes['linkTarget'] ), $label, $avatar_block );
+			$avatar_block = sprintf( '<a href="%1$s" target="%2$s" %3$s class="wp-block-avatar__link">%4$s</a>', WP_Formatting_Functions::esc_url( $comment->comment_author_url ), WP_Formatting_Functions::esc_attr( $attributes['linkTarget'] ), $label, $avatar_block );
 		}
 		return sprintf( '<div %1$s>%2$s</div>', $wrapper_attributes, $avatar_block );
 	}
@@ -125,7 +125,7 @@ class WP_Blocks_Avatar_Functions {
 			);
 		}
 
-		$styles     = wp_style_engine_get_styles( array( 'border' => $border_styles ) );
+		$styles     = WP_Style_Engine_Functions::wp_style_engine_get_styles( array( 'border' => $border_styles ) );
 		$attributes = array();
 		if ( ! empty( $styles['classnames'] ) ) {
 			$attributes['class'] = $styles['classnames'];
@@ -138,7 +138,7 @@ class WP_Blocks_Avatar_Functions {
 
 	/** @see register_block_core_avatar() */
 	public static function register_block_core_avatar() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/avatar',
 			array(
 				'render_callback' => 'render_block_core_avatar',

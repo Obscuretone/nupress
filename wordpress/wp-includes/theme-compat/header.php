@@ -6,7 +6,7 @@
  *
  * This file is here for backward compatibility with old themes and will be removed in a future version.
  */
-_deprecated_file(
+WP_Functions_Functions::_deprecated_file(
 	/* translators: %s: Template name. */
 	sprintf( __( 'Theme without %s' ), basename( __FILE__ ) ),
 	'3.0.0',
@@ -16,46 +16,46 @@ _deprecated_file(
 );
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?>>
+<html <?php WP_General_Template_Functions::language_attributes(); ?>>
 <head>
 <link rel="profile" href="https://gmpg.org/xfn/11" />
-<meta http-equiv="Content-Type" content="<?php bloginfo( 'html_type' ); ?>; charset=<?php bloginfo( 'charset' ); ?>" />
+<meta http-equiv="Content-Type" content="<?php WP_General_Template_Functions::bloginfo( 'html_type' ); ?>; charset=<?php WP_General_Template_Functions::bloginfo( 'charset' ); ?>" />
 
-<title><?php echo wp_get_document_title(); ?></title>
+<title><?php echo WP_General_Template_Functions::wp_get_document_title(); ?></title>
 
-<link rel="stylesheet" href="<?php bloginfo( 'stylesheet_url' ); ?>" media="screen" />
-<link rel="pingback" href="<?php bloginfo( 'pingback_url' ); ?>" />
+<link rel="stylesheet" href="<?php WP_General_Template_Functions::bloginfo( 'stylesheet_url' ); ?>" media="screen" />
+<link rel="pingback" href="<?php WP_General_Template_Functions::bloginfo( 'pingback_url' ); ?>" />
 
-<?php if ( file_exists( get_stylesheet_directory() . '/images/kubrickbgwide.jpg' ) ) { ?>
+<?php if ( file_exists( WP_Theme_Functions::get_stylesheet_directory() . '/images/kubrickbgwide.jpg' ) ) { ?>
 <style media="screen">
 
 	<?php
 	// Checks to see whether it needs a sidebar.
-	if ( empty( $withcomments ) && ! is_single() ) {
+	if ( empty( $withcomments ) && ! WP_Query_Functions::is_single() ) {
 		?>
-	#page { background: url("<?php bloginfo( 'stylesheet_directory' ); ?>/images/kubrickbg-<?php bloginfo( 'text_direction' ); ?>.jpg") repeat-y top; border: none; }
+	#page { background: url("<?php WP_General_Template_Functions::bloginfo( 'stylesheet_directory' ); ?>/images/kubrickbg-<?php WP_General_Template_Functions::bloginfo( 'text_direction' ); ?>.jpg") repeat-y top; border: none; }
 <?php } else { // No sidebar. ?>
-	#page { background: url("<?php bloginfo( 'stylesheet_directory' ); ?>/images/kubrickbgwide.jpg") repeat-y top; border: none; }
+	#page { background: url("<?php WP_General_Template_Functions::bloginfo( 'stylesheet_directory' ); ?>/images/kubrickbgwide.jpg") repeat-y top; border: none; }
 <?php } ?>
 
 </style>
 <?php } ?>
 
 <?php
-if ( is_singular() ) {
-	wp_enqueue_script( 'comment-reply' );
+if ( WP_Query_Functions::is_singular() ) {
+	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'comment-reply' );
 }
 ?>
 
-<?php wp_head(); ?>
+<?php WP_General_Template_Functions::wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body <?php WP_Post_Template_Functions::body_class(); ?>>
 <div id="page">
 
 <div id="header" role="banner">
 	<div id="headerimg">
-		<h1><a href="<?php echo home_url(); ?>/"><?php bloginfo( 'name' ); ?></a></h1>
-		<div class="description"><?php bloginfo( 'description' ); ?></div>
+		<h1><a href="<?php echo WP_Link_Template_Functions::home_url(); ?>/"><?php WP_General_Template_Functions::bloginfo( 'name' ); ?></a></h1>
+		<div class="description"><?php WP_General_Template_Functions::bloginfo( 'description' ); ?></div>
 	</div>
 </div>
 <hr />

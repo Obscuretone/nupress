@@ -19,7 +19,7 @@
 			printf(
 				/* translators: %s: A link to the embedded site. */
 				__( 'It looks like nothing was found at this location. Maybe try visiting %s directly?' ),
-				'<strong><a href="' . esc_url( home_url() ) . '">' . esc_html( get_bloginfo( 'name' ) ) . '</a></strong>'
+				'<strong><a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url() ) . '">' . WP_Formatting_Functions::esc_html( WP_General_Template_Functions::get_bloginfo( 'name' ) ) . '</a></strong>'
 			);
 			?>
 		</p>
@@ -31,6 +31,6 @@
 	?>
 
 	<div class="wp-embed-footer">
-		<?php the_embed_site_title(); ?>
+		<?php WP_Embed_Functions::the_embed_site_title(); ?>
 	</div>
 </div>

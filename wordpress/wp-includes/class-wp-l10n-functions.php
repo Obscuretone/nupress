@@ -35,14 +35,14 @@ class WP_L10n_Functions {
 		}
 
 		// If multisite, check options.
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			// Don't check blog option when installing.
-			if ( wp_installing() ) {
-				$ms_locale = get_site_option( 'WPLANG' );
+			if ( WP_Load_Functions::wp_installing() ) {
+				$ms_locale = WP_Option_Functions::get_site_option( 'WPLANG' );
 			} else {
-				$ms_locale = get_option( 'WPLANG' );
+				$ms_locale = WP_Option_Functions::get_option( 'WPLANG' );
 				if ( false === $ms_locale ) {
-					$ms_locale = get_site_option( 'WPLANG' );
+					$ms_locale = WP_Option_Functions::get_site_option( 'WPLANG' );
 				}
 			}
 
@@ -50,7 +50,7 @@ class WP_L10n_Functions {
 				$locale = $ms_locale;
 			}
 		} else {
-			$db_locale = get_option( 'WPLANG' );
+			$db_locale = WP_Option_Functions::get_option( 'WPLANG' );
 			if ( false !== $db_locale ) {
 				$locale = $db_locale;
 			}
@@ -91,13 +91,13 @@ class WP_L10n_Functions {
 		}
 
 		if ( ! $user_object ) {
-			return get_locale();
+			return WP_L10n_Functions::get_locale();
 		}
 
 		$locale = $user_object->locale;
 
 		if ( empty( $locale ) || ! is_string( $locale ) ) {
-			return get_locale();
+			return WP_L10n_Functions::get_locale();
 		}
 
 		return $locale;
@@ -125,28 +125,28 @@ class WP_L10n_Functions {
 			( ! empty( $_GET['wp_lang'] ) || ! empty( $_COOKIE['wp_lang'] ) )
 		) {
 			if ( ! empty( $_GET['wp_lang'] ) ) {
-				$determined_locale = sanitize_locale_name( $_GET['wp_lang'] );
+				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $_GET['wp_lang'] );
 			} else {
-				$determined_locale = sanitize_locale_name( $_COOKIE['wp_lang'] );
+				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $_COOKIE['wp_lang'] );
 			}
 		} elseif (
-			is_admin() ||
-			( isset( $_GET['_locale'] ) && 'user' === $_GET['_locale'] && wp_is_json_request() )
+			WP_Load_Functions::is_admin() ||
+			( isset( $_GET['_locale'] ) && 'user' === $_GET['_locale'] && WP_Load_Functions::wp_is_json_request() )
 		) {
-			$determined_locale = get_user_locale();
+			$determined_locale = WP_L10n_Functions::get_user_locale();
 		} elseif (
 			( ! empty( $_REQUEST['language'] ) || isset( $GLOBALS['wp_local_package'] ) )
-			&& wp_installing()
+			&& WP_Load_Functions::wp_installing()
 		) {
 			if ( ! empty( $_REQUEST['language'] ) ) {
-				$determined_locale = sanitize_locale_name( $_REQUEST['language'] );
+				$determined_locale = WP_Formatting_Functions::sanitize_locale_name( $_REQUEST['language'] );
 			} else {
 				$determined_locale = $GLOBALS['wp_local_package'];
 			}
 		}
 
 		if ( empty( $determined_locale ) || ! is_string( $determined_locale ) ) {
-			$determined_locale = get_locale();
+			$determined_locale = WP_L10n_Functions::get_locale();
 		}
 
 		/**
@@ -169,7 +169,7 @@ class WP_L10n_Functions {
 
 	/** @see translate() */
 	public static function translate( $text, $domain = 'default' ) {
-		$translations = get_translations_for_domain( $domain );
+		$translations = WP_L10n_Functions::get_translations_for_domain( $domain );
 		$translation  = $translations->translate( $text );
 
 		/**
@@ -211,7 +211,7 @@ class WP_L10n_Functions {
 
 	/** @see translate_with_gettext_context() */
 	public static function translate_with_gettext_context( $text, $context, $domain = 'default' ) {
-		$translations = get_translations_for_domain( $domain );
+		$translations = WP_L10n_Functions::get_translations_for_domain( $domain );
 		$translation  = $translations->translate( $text, $context );
 
 		/**
@@ -245,37 +245,37 @@ class WP_L10n_Functions {
 
 	/** @see __() */
 	public static function __( $text, $domain = 'default' ) {
-		return translate( $text, $domain );
+		return WP_L10n_Functions::translate( $text, $domain );
 	}
 
 	/** @see esc_attr__() */
 	public static function esc_attr__( $text, $domain = 'default' ) {
-		return esc_attr( translate( $text, $domain ) );
+		return WP_Formatting_Functions::esc_attr( WP_L10n_Functions::translate( $text, $domain ) );
 	}
 
 	/** @see esc_html__() */
 	public static function esc_html__( $text, $domain = 'default' ) {
-		return esc_html( translate( $text, $domain ) );
+		return WP_Formatting_Functions::esc_html( WP_L10n_Functions::translate( $text, $domain ) );
 	}
 
 	/** @see _e() */
 	public static function _e( $text, $domain = 'default' ) {
-		echo translate( $text, $domain );
+		echo WP_L10n_Functions::translate( $text, $domain );
 	}
 
 	/** @see esc_attr_e() */
 	public static function esc_attr_e( $text, $domain = 'default' ) {
-		echo esc_attr( translate( $text, $domain ) );
+		echo WP_Formatting_Functions::esc_attr( WP_L10n_Functions::translate( $text, $domain ) );
 	}
 
 	/** @see esc_html_e() */
 	public static function esc_html_e( $text, $domain = 'default' ) {
-		echo esc_html( translate( $text, $domain ) );
+		echo WP_Formatting_Functions::esc_html( WP_L10n_Functions::translate( $text, $domain ) );
 	}
 
 	/** @see _x() */
 	public static function _x( $text, $context, $domain = 'default' ) {
-		return translate_with_gettext_context( $text, $context, $domain );
+		return WP_L10n_Functions::translate_with_gettext_context( $text, $context, $domain );
 	}
 
 	/** @see _ex() */
@@ -285,17 +285,17 @@ class WP_L10n_Functions {
 
 	/** @see esc_attr_x() */
 	public static function esc_attr_x( $text, $context, $domain = 'default' ) {
-		return esc_attr( translate_with_gettext_context( $text, $context, $domain ) );
+		return WP_Formatting_Functions::esc_attr( WP_L10n_Functions::translate_with_gettext_context( $text, $context, $domain ) );
 	}
 
 	/** @see esc_html_x() */
 	public static function esc_html_x( $text, $context, $domain = 'default' ) {
-		return esc_html( translate_with_gettext_context( $text, $context, $domain ) );
+		return WP_Formatting_Functions::esc_html( WP_L10n_Functions::translate_with_gettext_context( $text, $context, $domain ) );
 	}
 
 	/** @see _n() */
 	public static function _n( $single, $plural, $number, $domain = 'default' ) {
-		$translations = get_translations_for_domain( $domain );
+		$translations = WP_L10n_Functions::get_translations_for_domain( $domain );
 		$translation  = $translations->translate_plural( $single, $plural, $number );
 
 		/**
@@ -331,7 +331,7 @@ class WP_L10n_Functions {
 
 	/** @see _nx() */
 	public static function _nx( $single, $plural, $number, $context, $domain = 'default' ) {
-		$translations = get_translations_for_domain( $domain );
+		$translations = WP_L10n_Functions::get_translations_for_domain( $domain );
 		$translation  = $translations->translate_plural( $single, $plural, $number, $context );
 
 		/**
@@ -477,7 +477,7 @@ class WP_L10n_Functions {
 		$mofile = apply_filters( 'load_textdomain_mofile', $mofile, $domain );
 
 		if ( ! $locale ) {
-			$locale = determine_locale();
+			$locale = WP_L10n_Functions::determine_locale();
 		}
 
 		$i18n_controller = WP_Translation_Controller::get_instance();
@@ -609,25 +609,25 @@ class WP_L10n_Functions {
 	/** @see load_default_textdomain() */
 	public static function load_default_textdomain( $locale = null ) {
 		if ( null === $locale ) {
-			$locale = determine_locale();
+			$locale = WP_L10n_Functions::determine_locale();
 		}
 
 		// Unload previously loaded strings so we can switch translations.
-		unload_textdomain( 'default', true );
+		WP_L10n_Functions::unload_textdomain( 'default', true );
 
-		$return = load_textdomain( 'default', WP_LANG_DIR . "/$locale.mo", $locale );
+		$return = WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/$locale.mo", $locale );
 
-		if ( ( is_multisite() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK ) ) && ! file_exists( WP_LANG_DIR . "/admin-$locale.mo" ) ) {
-			load_textdomain( 'default', WP_LANG_DIR . "/ms-$locale.mo", $locale );
+		if ( ( WP_Load_Functions::is_multisite() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK ) ) && ! file_exists( WP_LANG_DIR . "/admin-$locale.mo" ) ) {
+			WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/ms-$locale.mo", $locale );
 			return $return;
 		}
 
-		if ( is_admin() || wp_installing() || ( defined( 'WP_REPAIRING' ) && WP_REPAIRING ) || doing_action( 'wp_maybe_auto_update' ) ) {
-			load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
+		if ( WP_Load_Functions::is_admin() || WP_Load_Functions::wp_installing() || ( defined( 'WP_REPAIRING' ) && WP_REPAIRING ) || WP_Plugin_Functions::doing_action( 'wp_maybe_auto_update' ) ) {
+			WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/admin-$locale.mo", $locale );
 		}
 
-		if ( is_network_admin() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK ) ) {
-			load_textdomain( 'default', WP_LANG_DIR . "/admin-network-$locale.mo", $locale );
+		if ( WP_Load_Functions::is_network_admin() || ( defined( 'WP_INSTALLING_NETWORK' ) && WP_INSTALLING_NETWORK ) ) {
+			WP_L10n_Functions::load_textdomain( 'default', WP_LANG_DIR . "/admin-network-$locale.mo", $locale );
 		}
 
 		return $return;
@@ -644,7 +644,7 @@ class WP_L10n_Functions {
 		if ( false !== $plugin_rel_path ) {
 			$path = WP_PLUGIN_DIR . '/' . trim( $plugin_rel_path, '/' );
 		} elseif ( false !== $deprecated ) {
-			_deprecated_argument( 'load_plugin_textdomain', '2.7.0' );
+			WP_Functions_Functions::_deprecated_argument( 'load_plugin_textdomain', '2.7.0' );
 			$path = ABSPATH . trim( $deprecated, '/' );
 		} else {
 			$path = WP_PLUGIN_DIR;
@@ -689,7 +689,7 @@ class WP_L10n_Functions {
 		}
 
 		if ( ! $path ) {
-			$path = get_template_directory();
+			$path = WP_Theme_Functions::get_template_directory();
 		}
 
 		$wp_textdomain_registry->set_custom_path( $domain, $path );
@@ -705,14 +705,14 @@ class WP_L10n_Functions {
 	/** @see load_child_theme_textdomain() */
 	public static function load_child_theme_textdomain( $domain, $path = false ) {
 		if ( ! $path ) {
-			$path = get_stylesheet_directory();
+			$path = WP_Theme_Functions::get_stylesheet_directory();
 		}
-		return load_theme_textdomain( $domain, $path );
+		return WP_L10n_Functions::load_theme_textdomain( $domain, $path );
 	}
 
 	/** @see load_script_textdomain() */
 	public static function load_script_textdomain( $handle, $domain = 'default', $path = '' ) {
-		$wp_scripts = wp_scripts();
+		$wp_scripts = WP_Functions_Wp_Scripts_Functions::wp_scripts();
 
 		if ( ! isset( $wp_scripts->registered[ $handle ] ) ) {
 			return false;
@@ -724,12 +724,12 @@ class WP_L10n_Functions {
 			$src = $wp_scripts->base_url . $src;
 		}
 
-		return _load_script_textdomain_from_src( $handle, $src, $domain, $path, false );
+		return WP_L10n_Functions::_load_script_textdomain_from_src( $handle, $src, $domain, $path, false );
 	}
 
 	/** @see load_script_module_textdomain() */
 	public static function load_script_module_textdomain( string $id, string $domain = 'default', string $path = '' ) {
-		$module = wp_script_modules()->get_registered( $id );
+		$module = WP_Script_Modules_Functions::wp_script_modules()->get_registered( $id );
 		if ( null === $module ) {
 			return false;
 		}
@@ -737,24 +737,24 @@ class WP_L10n_Functions {
 
 		// Ensure src is an absolute URL for path resolution.
 		if ( ! preg_match( '|^(https?:)?//|', $src ) ) {
-			$src = site_url( $src );
+			$src = WP_Link_Template_Functions::site_url( $src );
 		}
 
-		return _load_script_textdomain_from_src( $id, $src, $domain, $path, true );
+		return WP_L10n_Functions::_load_script_textdomain_from_src( $id, $src, $domain, $path, true );
 	}
 
 	/** @see _load_script_textdomain_from_src() */
 	public static function _load_script_textdomain_from_src( string $handle, string $src, string $domain, string $path, bool $is_module ) {
 		global $wp_textdomain_registry;
 
-		$locale = determine_locale();
+		$locale = WP_L10n_Functions::determine_locale();
 
 		if ( ! $path ) {
 			$path = $wp_textdomain_registry->get( $domain, $locale );
 		}
 
 		if ( $path ) {
-			$path = untrailingslashit( $path );
+			$path = WP_Formatting_Functions::untrailingslashit( $path );
 		}
 
 		// If a path was given and the handle file exists simply return it.
@@ -762,7 +762,7 @@ class WP_L10n_Functions {
 		$handle_filename = $file_base . '-' . $handle . '.json';
 
 		if ( $path ) {
-			$translations = load_script_translations( $path . '/' . $handle_filename, $handle, $domain );
+			$translations = WP_L10n_Functions::load_script_translations( $path . '/' . $handle_filename, $handle, $domain );
 
 			if ( $translations ) {
 				return $translations;
@@ -772,20 +772,20 @@ class WP_L10n_Functions {
 		$relative       = false;
 		$languages_path = WP_LANG_DIR;
 
-		$src_url = wp_parse_url( $src );
+		$src_url = WP_HTTP_Functions::wp_parse_url( $src );
 		if ( ! $src_url ) {
-			return load_script_translations( false, $handle, $domain );
+			return WP_L10n_Functions::load_script_translations( false, $handle, $domain );
 		}
 		$src_url['path'] ??= '';
 
-		$content_url = wp_parse_url( content_url() );
+		$content_url = WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::content_url() );
 		if ( ! $content_url ) {
-			return load_script_translations( false, $handle, $domain );
+			return WP_L10n_Functions::load_script_translations( false, $handle, $domain );
 		}
 
-		$plugins_url = wp_parse_url( plugins_url() );
-		$site_url    = wp_parse_url( site_url() );
-		$theme_root  = get_theme_root();
+		$plugins_url = WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::plugins_url() );
+		$site_url    = WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::site_url() );
+		$theme_root  = WP_Theme_Functions::get_theme_root();
 
 		// If the host is the same or it's a relative URL.
 		if (
@@ -834,7 +834,7 @@ class WP_L10n_Functions {
 		} elseif ( ! isset( $src_url['host'] ) || ! isset( $site_url['host'] ) || $src_url['host'] === $site_url['host'] ) {
 			if ( ! isset( $site_url['path'] ) ) {
 				$relative = trim( $src_url['path'], '/' );
-			} elseif ( str_starts_with( $src_url['path'], trailingslashit( $site_url['path'] ) ) ) {
+			} elseif ( str_starts_with( $src_url['path'], WP_Formatting_Functions::trailingslashit( $site_url['path'] ) ) ) {
 				// Make the src relative to the WP root.
 				$relative = substr( $src_url['path'], strlen( $site_url['path'] ) );
 				$relative = trim( $relative, '/' );
@@ -855,7 +855,7 @@ class WP_L10n_Functions {
 
 		// If the source is not from WP.
 		if ( ! is_string( $relative ) ) {
-			return load_script_translations( false, $handle, $domain );
+			return WP_L10n_Functions::load_script_translations( false, $handle, $domain );
 		}
 
 		// Translations are always based on the unminified filename.
@@ -866,20 +866,20 @@ class WP_L10n_Functions {
 		$md5_filename = $file_base . '-' . md5( $relative ) . '.json';
 
 		if ( $path ) {
-			$translations = load_script_translations( $path . '/' . $md5_filename, $handle, $domain );
+			$translations = WP_L10n_Functions::load_script_translations( $path . '/' . $md5_filename, $handle, $domain );
 
 			if ( $translations ) {
 				return $translations;
 			}
 		}
 
-		$translations = load_script_translations( $languages_path . '/' . $md5_filename, $handle, $domain );
+		$translations = WP_L10n_Functions::load_script_translations( $languages_path . '/' . $md5_filename, $handle, $domain );
 
 		if ( $translations ) {
 			return $translations;
 		}
 
-		return load_script_translations( false, $handle, $domain );
+		return WP_L10n_Functions::load_script_translations( false, $handle, $domain );
 	}
 
 	/** @see load_script_translations() */
@@ -947,14 +947,14 @@ class WP_L10n_Functions {
 			return false;
 		}
 
-		$locale = determine_locale();
+		$locale = WP_L10n_Functions::determine_locale();
 		$path   = $wp_textdomain_registry->get( $domain, $locale );
 		if ( ! $path ) {
 			return false;
 		}
 
-		if ( ! doing_action( 'after_setup_theme' ) && ! did_action( 'after_setup_theme' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::doing_action( 'after_setup_theme' ) && ! WP_Plugin_Functions::did_action( 'after_setup_theme' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				'_load_textdomain_just_in_time',
 				sprintf(
 					/* translators: 1: The text domain. 2: 'init'. */
@@ -967,21 +967,21 @@ class WP_L10n_Functions {
 		}
 
 		// Themes with their language directory outside of WP_LANG_DIR have a different file name.
-		$template_directory   = trailingslashit( get_template_directory() );
-		$stylesheet_directory = trailingslashit( get_stylesheet_directory() );
+		$template_directory   = WP_Formatting_Functions::trailingslashit( WP_Theme_Functions::get_template_directory() );
+		$stylesheet_directory = WP_Formatting_Functions::trailingslashit( WP_Theme_Functions::get_stylesheet_directory() );
 		if ( str_starts_with( $path, $template_directory ) || str_starts_with( $path, $stylesheet_directory ) ) {
 			$mofile = "{$path}{$locale}.mo";
 		} else {
 			$mofile = "{$path}{$domain}-{$locale}.mo";
 		}
 
-		return load_textdomain( $domain, $mofile, $locale );
+		return WP_L10n_Functions::load_textdomain( $domain, $mofile, $locale );
 	}
 
 	/** @see get_translations_for_domain() */
 	public static function get_translations_for_domain( $domain ) {
 		global $l10n;
-		if ( isset( $l10n[ $domain ] ) || ( _load_textdomain_just_in_time( $domain ) && isset( $l10n[ $domain ] ) ) ) {
+		if ( isset( $l10n[ $domain ] ) || ( WP_L10n_Functions::_load_textdomain_just_in_time( $domain ) && isset( $l10n[ $domain ] ) ) ) {
 			return $l10n[ $domain ];
 		}
 
@@ -1003,7 +1003,7 @@ class WP_L10n_Functions {
 
 	/** @see translate_user_role() */
 	public static function translate_user_role( $name, $domain = 'default' ) {
-		return translate_with_gettext_context( before_last_bar( $name ), 'User role', $domain );
+		return WP_L10n_Functions::translate_with_gettext_context( WP_L10n_Functions::before_last_bar( $name ), 'User role', $domain );
 	}
 
 	/** @see get_available_languages() */
@@ -1076,7 +1076,7 @@ class WP_L10n_Functions {
 					continue;
 				}
 
-				$language_data[ $textdomain ][ $language ] = wp_get_pomo_file_data( $pofile );
+				$language_data[ $textdomain ][ $language ] = WP_L10n_Functions::wp_get_pomo_file_data( $pofile );
 			} else {
 				$pofile = substr_replace( $file, '.po', - strlen( '.l10n.php' ) );
 
@@ -1085,7 +1085,7 @@ class WP_L10n_Functions {
 					continue;
 				}
 
-				$language_data[ $textdomain ][ $language ] = wp_get_l10n_php_file_data( $file );
+				$language_data[ $textdomain ][ $language ] = WP_L10n_Functions::wp_get_l10n_php_file_data( $file );
 			}
 		}
 		return $language_data;
@@ -1093,7 +1093,7 @@ class WP_L10n_Functions {
 
 	/** @see wp_get_pomo_file_data() */
 	public static function wp_get_pomo_file_data( $po_file ) {
-		$headers = get_file_data(
+		$headers = WP_Functions_Functions::get_file_data(
 			$po_file,
 			array(
 				'POT-Creation-Date'  => '"POT-Creation-Date',
@@ -1199,12 +1199,12 @@ class WP_L10n_Functions {
 		}
 
 		if ( is_string( $i18n_schema ) && is_string( $settings ) ) {
-			return translate_with_gettext_context( $settings, $i18n_schema, $textdomain );
+			return WP_L10n_Functions::translate_with_gettext_context( $settings, $i18n_schema, $textdomain );
 		}
 		if ( is_array( $i18n_schema ) && is_array( $settings ) ) {
 			$translated_settings = array();
 			foreach ( $settings as $value ) {
-				$translated_settings[] = translate_settings_using_i18n_schema( $i18n_schema[0], $value, $textdomain );
+				$translated_settings[] = WP_L10n_Functions::translate_settings_using_i18n_schema( $i18n_schema[0], $value, $textdomain );
 			}
 			return $translated_settings;
 		}
@@ -1213,9 +1213,9 @@ class WP_L10n_Functions {
 			$translated_settings = array();
 			foreach ( $settings as $key => $value ) {
 				if ( isset( $i18n_schema->$key ) ) {
-					$translated_settings[ $key ] = translate_settings_using_i18n_schema( $i18n_schema->$key, $value, $textdomain );
+					$translated_settings[ $key ] = WP_L10n_Functions::translate_settings_using_i18n_schema( $i18n_schema->$key, $value, $textdomain );
 				} elseif ( isset( $i18n_schema->$group_key ) ) {
-					$translated_settings[ $key ] = translate_settings_using_i18n_schema( $i18n_schema->$group_key, $value, $textdomain );
+					$translated_settings[ $key ] = WP_L10n_Functions::translate_settings_using_i18n_schema( $i18n_schema->$group_key, $value, $textdomain );
 				} else {
 					$translated_settings[ $key ] = $value;
 				}
@@ -1286,7 +1286,7 @@ class WP_L10n_Functions {
 	/** @see wp_dropdown_languages() */
 	public static function wp_dropdown_languages( $args = array() ) {
 
-		$parsed_args = wp_parse_args(
+		$parsed_args = WP_Functions_Functions::wp_parse_args(
 			$args,
 			array(
 				'id'                          => 'locale',
@@ -1315,7 +1315,7 @@ class WP_L10n_Functions {
 		$translations = $parsed_args['translations'];
 		if ( empty( $translations ) ) {
 			WP_Admin_Translation_Install_Functions::register_legacy_functions();
-			$translations = wp_get_available_translations();
+			$translations = WP_Admin_Translation_Install_Functions::wp_get_available_translations();
 		}
 
 		/*
@@ -1357,7 +1357,7 @@ class WP_L10n_Functions {
 		if ( $parsed_args['show_option_site_default'] ) {
 			$structure[] = sprintf(
 				'<option value="site-default" data-installed="1"%s>%s</option>',
-				selected( 'site-default', $parsed_args['selected'], false ),
+				WP_General_Template_Functions::selected( 'site-default', $parsed_args['selected'], false ),
 				_x( 'Site Default', 'default site language' )
 			);
 		}
@@ -1366,8 +1366,8 @@ class WP_L10n_Functions {
 			$value       = ( $parsed_args['explicit_option_en_us'] ) ? 'en_US' : '';
 			$structure[] = sprintf(
 				'<option value="%s" lang="en" data-installed="1"%s>English (United States)</option>',
-				esc_attr( $value ),
-				selected( '', $parsed_args['selected'], false )
+				WP_Formatting_Functions::esc_attr( $value ),
+				WP_General_Template_Functions::selected( '', $parsed_args['selected'], false )
 			);
 		}
 
@@ -1375,10 +1375,10 @@ class WP_L10n_Functions {
 		foreach ( $languages as $language ) {
 			$structure[] = sprintf(
 				'<option value="%s" lang="%s"%s data-installed="1">%s</option>',
-				esc_attr( $language['language'] ),
-				esc_attr( $language['lang'] ),
-				selected( $language['language'], $parsed_args['selected'], false ),
-				esc_html( $language['native_name'] )
+				WP_Formatting_Functions::esc_attr( $language['language'] ),
+				WP_Formatting_Functions::esc_attr( $language['lang'] ),
+				WP_General_Template_Functions::selected( $language['language'], $parsed_args['selected'], false ),
+				WP_Formatting_Functions::esc_html( $language['native_name'] )
 			);
 		}
 		if ( $translations_available ) {
@@ -1391,17 +1391,17 @@ class WP_L10n_Functions {
 			foreach ( $translations as $translation ) {
 				$structure[] = sprintf(
 					'<option value="%s" lang="%s"%s>%s</option>',
-					esc_attr( $translation['language'] ),
-					esc_attr( current( $translation['iso'] ) ),
-					selected( $translation['language'], $parsed_args['selected'], false ),
-					esc_html( $translation['native_name'] )
+					WP_Formatting_Functions::esc_attr( $translation['language'] ),
+					WP_Formatting_Functions::esc_attr( current( $translation['iso'] ) ),
+					WP_General_Template_Functions::selected( $translation['language'], $parsed_args['selected'], false ),
+					WP_Formatting_Functions::esc_html( $translation['native_name'] )
 				);
 			}
 			$structure[] = '</optgroup>';
 		}
 
 		// Combine the output string.
-		$output  = sprintf( '<select name="%s" id="%s">', esc_attr( $parsed_args['name'] ), esc_attr( $parsed_args['id'] ) );
+		$output  = sprintf( '<select name="%s" id="%s">', WP_Formatting_Functions::esc_attr( $parsed_args['name'] ), WP_Formatting_Functions::esc_attr( $parsed_args['id'] ) );
 		$output .= implode( "\n", $structure );
 		$output .= '</select>';
 

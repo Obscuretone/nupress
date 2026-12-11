@@ -28,7 +28,7 @@ function render_block_core_footnotes( $attributes, $content, $block ) {
 function register_block_core_footnotes() {
 	return WP_Blocks_Footnotes_Functions::register_block_core_footnotes();
 }
-add_action( 'init', 'register_block_core_footnotes' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_footnotes' );
 
 
 /**
@@ -44,7 +44,7 @@ function register_block_core_footnotes_post_meta() {
  * Most post types are registered at priority 10, so use priority 20 here in
  * order to catch them.
 */
-add_action( 'init', 'register_block_core_footnotes_post_meta', 20 );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_footnotes_post_meta', 20 );
 
 /**
  * Adds the footnotes field to the revisions display.
@@ -57,7 +57,7 @@ add_action( 'init', 'register_block_core_footnotes_post_meta', 20 );
 function wp_add_footnotes_to_revision( $fields ) {
 	return WP_Blocks_Footnotes_Functions::wp_add_footnotes_to_revision( $fields );
 }
-add_filter( '_wp_post_revision_fields', 'wp_add_footnotes_to_revision' );
+WP_Plugin_Functions::add_filter( '_wp_post_revision_fields', 'wp_add_footnotes_to_revision' );
 
 /**
  * Gets the footnotes field from the revision for the revisions screen.
@@ -73,4 +73,4 @@ add_filter( '_wp_post_revision_fields', 'wp_add_footnotes_to_revision' );
 function wp_get_footnotes_from_revision( $revision_field, $field, $revision ) {
 	return WP_Blocks_Footnotes_Functions::wp_get_footnotes_from_revision( $revision_field, $field, $revision );
 }
-add_filter( '_wp_post_revision_field_footnotes', 'wp_get_footnotes_from_revision', 10, 3 );
+WP_Plugin_Functions::add_filter( '_wp_post_revision_field_footnotes', 'wp_get_footnotes_from_revision', 10, 3 );

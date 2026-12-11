@@ -22,4 +22,4 @@ function block_core_accordion_item_render( array $attributes, string $content ):
 function register_block_core_accordion_item() {
 	return WP_Blocks_Accordion_Item_Functions::register_block_core_accordion_item();
 }
-add_action( 'init', 'register_block_core_accordion_item' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_accordion_item' );

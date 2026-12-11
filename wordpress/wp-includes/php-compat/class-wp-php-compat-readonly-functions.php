@@ -8,8 +8,8 @@
 class WP_Php_Compat_Readonly_Functions {
 	/** @see readonly() */
 	public static function readonly( $readonly_value, $current = true, $display = true ) {
-		_deprecated_function( 'readonly', '5.9.0', 'wp_readonly()' );
-		return wp_readonly( $readonly_value, $current, $display );
+		WP_Functions_Functions::_deprecated_function( 'readonly', '5.9.0', 'wp_readonly()' );
+		return WP_General_Template_Functions::wp_readonly( $readonly_value, $current, $display );
 	}
 
 	/** Registers the public functions declared by readonly.php. */

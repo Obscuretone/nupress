@@ -33,7 +33,7 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 	 * @return array<string, WP_Taxonomy> Array of registered taxonomy objects keyed by their name.
 	 */
 	public function get_object_subtypes() {
-		$taxonomies = get_taxonomies( array( 'public' => true ), 'objects' );
+		$taxonomies = WP_Taxonomy_Functions::get_taxonomies( array( 'public' => true ), 'objects' );
 
 		$taxonomies = array_filter( $taxonomies, 'is_taxonomy_viewable' );
 
@@ -95,7 +95,7 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 		$url_list = array();
 
 		// Offset by how many terms should be included in previous pages.
-		$offset = ( $page_num - 1 ) * wp_sitemaps_get_max_urls( $this->object_type );
+		$offset = ( $page_num - 1 ) * WP_Sitemaps_Functions::wp_sitemaps_get_max_urls( $this->object_type );
 
 		$args           = $this->get_taxonomies_query_args( $taxonomy );
 		$args['fields'] = 'all';
@@ -105,9 +105,9 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 
 		if ( ! empty( $taxonomy_terms->terms ) ) {
 			foreach ( $taxonomy_terms->terms as $term ) {
-				$term_link = get_term_link( $term, $taxonomy );
+				$term_link = WP_Taxonomy_Functions::get_term_link( $term, $taxonomy );
 
-				if ( is_wp_error( $term_link ) ) {
+				if ( WP_Load_Functions::is_wp_error( $term_link ) ) {
 					continue;
 				}
 
@@ -169,9 +169,9 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 			return $max_num_pages;
 		}
 
-		$term_count = wp_count_terms( $this->get_taxonomies_query_args( $taxonomy ) );
+		$term_count = WP_Taxonomy_Functions::wp_count_terms( $this->get_taxonomies_query_args( $taxonomy ) );
 
-		return (int) ceil( (int) $term_count / wp_sitemaps_get_max_urls( $this->object_type ) );
+		return (int) ceil( (int) $term_count / WP_Sitemaps_Functions::wp_sitemaps_get_max_urls( $this->object_type ) );
 	}
 
 	/**
@@ -200,7 +200,7 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 			array(
 				'taxonomy'               => $taxonomy,
 				'orderby'                => 'term_order',
-				'number'                 => wp_sitemaps_get_max_urls( $this->object_type ),
+				'number'                 => WP_Sitemaps_Functions::wp_sitemaps_get_max_urls( $this->object_type ),
 				'hide_empty'             => true,
 				'hierarchical'           => false,
 				'update_term_meta_cache' => false,

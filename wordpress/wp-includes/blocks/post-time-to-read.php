@@ -53,4 +53,4 @@ function register_block_core_post_time_to_read() {
 	return WP_Blocks_Post_Time_To_Read_Functions::register_block_core_post_time_to_read();
 }
 
-add_action( 'init', 'register_block_core_post_time_to_read' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_time_to_read' );

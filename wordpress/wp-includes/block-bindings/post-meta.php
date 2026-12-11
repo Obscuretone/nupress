@@ -32,4 +32,4 @@ function _register_block_bindings_post_meta_source() {
 	return WP_Block_Bindings_Post_Meta_Functions::_register_block_bindings_post_meta_source();
 }
 
-add_action( 'init', '_register_block_bindings_post_meta_source' );
+WP_Plugin_Functions::add_action( 'init', '_register_block_bindings_post_meta_source' );

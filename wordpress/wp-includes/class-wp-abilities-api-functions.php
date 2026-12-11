@@ -10,14 +10,14 @@ declare( strict_types = 1 );
 class WP_Abilities_Api_Functions {
 	/** @see wp_register_ability() */
 	public static function wp_register_ability( string $name, array $args ): ?WP_Ability {
-		if ( ! doing_action( 'wp_abilities_api_init' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::doing_action( 'wp_abilities_api_init' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_register_ability',
 				sprintf(
 					/* translators: 1: wp_abilities_api_init, 2: string value of the ability name. */
 					__( 'Abilities must be registered on the %1$s action. The ability %2$s was not registered.' ),
 					'<code>wp_abilities_api_init</code>',
-					'<code>' . esc_html( $name ) . '</code>'
+					'<code>' . WP_Formatting_Functions::esc_html( $name ) . '</code>'
 				),
 				'6.9.0'
 			);
@@ -92,14 +92,14 @@ class WP_Abilities_Api_Functions {
 			}
 
 			// Step 1c: Filter by meta key/value pairs (AND logic, supports nested arrays).
-			if ( ! empty( $meta ) && ! _wp_get_abilities_match_meta( $ability->get_meta(), $meta ) ) {
+			if ( ! empty( $meta ) && ! WP_Abilities_Api_Functions::_wp_get_abilities_match_meta( $ability->get_meta(), $meta ) ) {
 				continue;
 			}
 
 			// Step 1d: Leave out abilities whose required capabilities the current user doesn't have.
 			if ( $has_required_capabilities ) {
 				foreach ( $ability->get_required_capabilities() as $capability ) {
-					if ( ! current_user_can( $capability ) ) {
+					if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
 						continue 2;
 					}
 				}
@@ -158,7 +158,7 @@ class WP_Abilities_Api_Functions {
 			}
 
 			if ( is_array( $value ) ) {
-				if ( ! is_array( $meta[ $key ] ) || ! _wp_get_abilities_match_meta( $meta[ $key ], $value ) ) {
+				if ( ! is_array( $meta[ $key ] ) || ! WP_Abilities_Api_Functions::_wp_get_abilities_match_meta( $meta[ $key ], $value ) ) {
 					return false;
 				}
 			} elseif ( $meta[ $key ] !== $value ) {
@@ -171,14 +171,14 @@ class WP_Abilities_Api_Functions {
 
 	/** @see wp_register_ability_category() */
 	public static function wp_register_ability_category( string $slug, array $args ): ?WP_Ability_Category {
-		if ( ! doing_action( 'wp_abilities_api_categories_init' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::doing_action( 'wp_abilities_api_categories_init' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_register_ability_category',
 				sprintf(
 					/* translators: 1: wp_abilities_api_categories_init, 2: ability category slug. */
 					__( 'Ability categories must be registered on the %1$s action. The ability category %2$s was not registered.' ),
 					'<code>wp_abilities_api_categories_init</code>',
-					'<code>' . esc_html( $slug ) . '</code>'
+					'<code>' . WP_Formatting_Functions::esc_html( $slug ) . '</code>'
 				),
 				'6.9.0'
 			);

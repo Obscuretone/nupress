@@ -8,7 +8,7 @@
 class WP_Capabilities_Functions {
 	/** @see get_role() */
 	public static function get_role( $role ) {
-		return wp_roles()->get_role( $role );
+		return WP_Capabilities_Functions::wp_roles()->get_role( $role );
 	}
 
 	/** @see add_role() */
@@ -17,19 +17,19 @@ class WP_Capabilities_Functions {
 			return null;
 		}
 
-		return wp_roles()->add_role( $role, $display_name, $capabilities );
+		return WP_Capabilities_Functions::wp_roles()->add_role( $role, $display_name, $capabilities );
 	}
 
 	/** @see remove_role() */
 	public static function remove_role( $role ) {
-		wp_roles()->remove_role( $role );
+		WP_Capabilities_Functions::wp_roles()->remove_role( $role );
 	}
 
 	/** @see get_super_admins() */
 	public static function get_super_admins() {
 		global $super_admins;
 
-		return $super_admins ?? get_site_option( 'site_admins', array( 'admin' ) );
+		return $super_admins ?? WP_Option_Functions::get_site_option( 'site_admins', array( 'admin' ) );
 	}
 
 	/** @see is_super_admin() */
@@ -44,8 +44,8 @@ class WP_Capabilities_Functions {
 			return false;
 		}
 
-		if ( is_multisite() ) {
-			$super_admins = get_super_admins();
+		if ( WP_Load_Functions::is_multisite() ) {
+			$super_admins = WP_Capabilities_Functions::get_super_admins();
 			if ( is_array( $super_admins ) && in_array( $user->user_login, $super_admins, true ) ) {
 				return true;
 			}
@@ -59,7 +59,7 @@ class WP_Capabilities_Functions {
 	/** @see grant_super_admin() */
 	public static function grant_super_admin( $user_id ) {
 		// If global super_admins override is defined, there is nothing to do here.
-		if ( isset( $GLOBALS['super_admins'] ) || ! is_multisite() ) {
+		if ( isset( $GLOBALS['super_admins'] ) || ! WP_Load_Functions::is_multisite() ) {
 			return false;
 		}
 
@@ -73,12 +73,12 @@ class WP_Capabilities_Functions {
 		do_action( 'grant_super_admin', $user_id );
 
 		// Directly fetch site_admins instead of using get_super_admins().
-		$super_admins = get_site_option( 'site_admins', array( 'admin' ) );
+		$super_admins = WP_Option_Functions::get_site_option( 'site_admins', array( 'admin' ) );
 
 		$user = get_userdata( $user_id );
 		if ( $user && ! in_array( $user->user_login, $super_admins, true ) ) {
 			$super_admins[] = $user->user_login;
-			update_site_option( 'site_admins', $super_admins );
+			WP_Option_Functions::update_site_option( 'site_admins', $super_admins );
 
 			/**
 			 * Fires after the user is granted Super Admin privileges.
@@ -96,7 +96,7 @@ class WP_Capabilities_Functions {
 	/** @see revoke_super_admin() */
 	public static function revoke_super_admin( $user_id ) {
 		// If global super_admins override is defined, there is nothing to do here.
-		if ( isset( $GLOBALS['super_admins'] ) || ! is_multisite() ) {
+		if ( isset( $GLOBALS['super_admins'] ) || ! WP_Load_Functions::is_multisite() ) {
 			return false;
 		}
 
@@ -110,14 +110,14 @@ class WP_Capabilities_Functions {
 		do_action( 'revoke_super_admin', $user_id );
 
 		// Directly fetch site_admins instead of using get_super_admins().
-		$super_admins = get_site_option( 'site_admins', array( 'admin' ) );
+		$super_admins = WP_Option_Functions::get_site_option( 'site_admins', array( 'admin' ) );
 
 		$user = get_userdata( $user_id );
 		if ( $user ) {
 			$key = array_search( $user->user_login, $super_admins, true );
 			if ( false !== $key ) {
 				unset( $super_admins[ $key ] );
-				update_site_option( 'site_admins', $super_admins );
+				WP_Option_Functions::update_site_option( 'site_admins', $super_admins );
 
 				/**
 				 * Fires after the user's Super Admin privileges are revoked.
@@ -159,7 +159,7 @@ class WP_Capabilities_Functions {
 
 	/** @see wp_maybe_grant_site_health_caps() */
 	public static function wp_maybe_grant_site_health_caps( $allcaps, $caps, $args, $user ) {
-		if ( ! empty( $allcaps['install_plugins'] ) && ( ! is_multisite() || is_super_admin( $user->ID ) ) ) {
+		if ( ! empty( $allcaps['install_plugins'] ) && ( ! WP_Load_Functions::is_multisite() || WP_Capabilities_Functions::is_super_admin( $user->ID ) ) ) {
 			$allcaps['view_site_health_checks'] = true;
 		}
 
@@ -173,7 +173,7 @@ class WP_Capabilities_Functions {
 		switch ( $cap ) {
 			case 'remove_user':
 				// In multisite the user must be a super admin to remove themselves.
-				if ( isset( $args[0] ) && $user_id === (int) $args[0] && ! is_super_admin( $user_id ) ) {
+				if ( isset( $args[0] ) && $user_id === (int) $args[0] && ! WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 					$caps[] = 'do_not_allow';
 				} else {
 					$caps[] = 'remove_users';
@@ -197,7 +197,7 @@ class WP_Capabilities_Functions {
 				}
 
 				// In multisite the user must have manage_network_users caps. If editing a super admin, the user must be a super admin.
-				if ( is_multisite() && ( ( ! is_super_admin( $user_id ) && 'edit_user' === $cap && is_super_admin( $args[0] ) ) || ! user_can( $user_id, 'manage_network_users' ) ) ) {
+				if ( WP_Load_Functions::is_multisite() && ( ( ! WP_Capabilities_Functions::is_super_admin( $user_id ) && 'edit_user' === $cap && WP_Capabilities_Functions::is_super_admin( $args[0] ) ) || ! WP_Capabilities_Functions::user_can( $user_id, 'manage_network_users' ) ) ) {
 					$caps[] = 'do_not_allow';
 				} else {
 					$caps[] = 'edit_users'; // edit_user maps to edit_users.
@@ -214,7 +214,7 @@ class WP_Capabilities_Functions {
 						$message = __( 'When checking for the %s capability, you must always check it against a specific page.' );
 					}
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf( $message, '<code>' . $cap . '</code>' ),
 						'6.1.0'
@@ -224,7 +224,7 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = get_post( $args[0] );
+				$post = WP_Post_Functions::get_post( $args[0] );
 				if ( ! $post ) {
 					$caps[] = 'do_not_allow';
 					break;
@@ -235,19 +235,19 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				if ( (int) get_option( 'page_for_posts' ) === $post->ID
-					|| (int) get_option( 'page_on_front' ) === $post->ID
+				if ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) === $post->ID
+					|| (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID
 				) {
 					$caps[] = 'manage_options';
 					break;
 				}
 
-				$post_type = get_post_type_object( $post->post_type );
+				$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 				if ( ! $post_type ) {
 					/* translators: 1: Post type, 2: Capability name. */
 					$message = __( 'The post type %1$s is not registered, so it may not be reliable to check the capability %2$s against a post of that type.' );
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf(
 							$message,
@@ -276,7 +276,7 @@ class WP_Capabilities_Functions {
 					if ( in_array( $post->post_status, array( 'publish', 'future' ), true ) ) {
 						$caps[] = $post_type->cap->delete_published_posts;
 					} elseif ( 'trash' === $post->post_status ) {
-						$status = get_post_meta( $post->ID, '_wp_trash_meta_status', true );
+						$status = WP_Post_Functions::get_post_meta( $post->ID, '_wp_trash_meta_status', true );
 						if ( in_array( $status, array( 'publish', 'future' ), true ) ) {
 							$caps[] = $post_type->cap->delete_published_posts;
 						} else {
@@ -301,8 +301,8 @@ class WP_Capabilities_Functions {
 				 * Setting the privacy policy page requires `manage_privacy_options`,
 				 * so deleting it should require that too.
 				 */
-				if ( (int) get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
-					$caps = array_merge( $caps, map_meta_cap( 'manage_privacy_options', $user_id ) );
+				if ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
+					$caps = array_merge( $caps, WP_Capabilities_Functions::map_meta_cap( 'manage_privacy_options', $user_id ) );
 				}
 
 				break;
@@ -321,7 +321,7 @@ class WP_Capabilities_Functions {
 						$message = __( 'When checking for the %s capability, you must always check it against a specific page.' );
 					}
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf( $message, '<code>' . $cap . '</code>' ),
 						'6.1.0'
@@ -331,26 +331,26 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = get_post( $args[0] );
+				$post = WP_Post_Functions::get_post( $args[0] );
 				if ( ! $post ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
 				if ( 'revision' === $post->post_type ) {
-					$post = get_post( $post->post_parent );
+					$post = WP_Post_Functions::get_post( $post->post_parent );
 					if ( ! $post ) {
 						$caps[] = 'do_not_allow';
 						break;
 					}
 				}
 
-				$post_type = get_post_type_object( $post->post_type );
+				$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 				if ( ! $post_type ) {
 					/* translators: 1: Post type, 2: Capability name. */
 					$message = __( 'The post type %1$s is not registered, so it may not be reliable to check the capability %2$s against a post of that type.' );
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf(
 							$message,
@@ -379,7 +379,7 @@ class WP_Capabilities_Functions {
 					if ( in_array( $post->post_status, array( 'publish', 'future' ), true ) ) {
 						$caps[] = $post_type->cap->edit_published_posts;
 					} elseif ( 'trash' === $post->post_status ) {
-						$status = get_post_meta( $post->ID, '_wp_trash_meta_status', true );
+						$status = WP_Post_Functions::get_post_meta( $post->ID, '_wp_trash_meta_status', true );
 						if ( in_array( $status, array( 'publish', 'future' ), true ) ) {
 							$caps[] = $post_type->cap->edit_published_posts;
 						} else {
@@ -404,8 +404,8 @@ class WP_Capabilities_Functions {
 				 * Setting the privacy policy page requires `manage_privacy_options`,
 				 * so editing it should require that too.
 				 */
-				if ( (int) get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
-					$caps = array_merge( $caps, map_meta_cap( 'manage_privacy_options', $user_id ) );
+				if ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
+					$caps = array_merge( $caps, WP_Capabilities_Functions::map_meta_cap( 'manage_privacy_options', $user_id ) );
 				}
 
 				break;
@@ -420,7 +420,7 @@ class WP_Capabilities_Functions {
 						$message = __( 'When checking for the %s capability, you must always check it against a specific page.' );
 					}
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf( $message, '<code>' . $cap . '</code>' ),
 						'6.1.0'
@@ -430,26 +430,26 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = get_post( $args[0] );
+				$post = WP_Post_Functions::get_post( $args[0] );
 				if ( ! $post ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
 				if ( 'revision' === $post->post_type ) {
-					$post = get_post( $post->post_parent );
+					$post = WP_Post_Functions::get_post( $post->post_parent );
 					if ( ! $post ) {
 						$caps[] = 'do_not_allow';
 						break;
 					}
 				}
 
-				$post_type = get_post_type_object( $post->post_type );
+				$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 				if ( ! $post_type ) {
 					/* translators: 1: Post type, 2: Capability name. */
 					$message = __( 'The post type %1$s is not registered, so it may not be reliable to check the capability %2$s against a post of that type.' );
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf(
 							$message,
@@ -472,16 +472,16 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$status_obj = get_post_status_object( get_post_status( $post ) );
+				$status_obj = WP_Post_Functions::get_post_status_object( WP_Post_Functions::get_post_status( $post ) );
 				if ( ! $status_obj ) {
 					/* translators: 1: Post status, 2: Capability name. */
 					$message = __( 'The post status %1$s is not registered, so it may not be reliable to check the capability %2$s against a post with that status.' );
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf(
 							$message,
-							'<code>' . get_post_status( $post ) . '</code>',
+							'<code>' . WP_Post_Functions::get_post_status( $post ) . '</code>',
 							'<code>' . $cap . '</code>'
 						),
 						'5.4.0'
@@ -501,7 +501,7 @@ class WP_Capabilities_Functions {
 				} elseif ( $status_obj->private ) {
 					$caps[] = $post_type->cap->read_private_posts;
 				} else {
-					$caps = map_meta_cap( 'edit_post', $user_id, $post->ID );
+					$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_post', $user_id, $post->ID );
 				}
 				break;
 			case 'publish_post':
@@ -509,7 +509,7 @@ class WP_Capabilities_Functions {
 					/* translators: %s: Capability name. */
 					$message = __( 'When checking for the %s capability, you must always check it against a specific post.' );
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf( $message, '<code>' . $cap . '</code>' ),
 						'6.1.0'
@@ -519,18 +519,18 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$post = get_post( $args[0] );
+				$post = WP_Post_Functions::get_post( $args[0] );
 				if ( ! $post ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
-				$post_type = get_post_type_object( $post->post_type );
+				$post_type = WP_Post_Functions::get_post_type_object( $post->post_type );
 				if ( ! $post_type ) {
 					/* translators: 1: Post type, 2: Capability name. */
 					$message = __( 'The post type %1$s is not registered, so it may not be reliable to check the capability %2$s against a post of that type.' );
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf(
 							$message,
@@ -575,7 +575,7 @@ class WP_Capabilities_Functions {
 						$message = __( 'When checking for the %s capability, you must always check it against a specific user.' );
 					}
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf( $message, '<code>' . $cap . '</code>' ),
 						'6.1.0'
@@ -587,21 +587,21 @@ class WP_Capabilities_Functions {
 
 				$object_id = (int) $args[0];
 
-				$object_subtype = get_object_subtype( $object_type, $object_id );
+				$object_subtype = WP_Meta_Functions::get_object_subtype( $object_type, $object_id );
 
 				if ( empty( $object_subtype ) ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
-				$caps = map_meta_cap( "edit_{$object_type}", $user_id, $object_id );
+				$caps = WP_Capabilities_Functions::map_meta_cap( "edit_{$object_type}", $user_id, $object_id );
 
 				$meta_key = $args[1] ?? false;
 
 				if ( $meta_key ) {
-					$allowed = ! is_protected_meta( $meta_key, $object_type );
+					$allowed = ! WP_Meta_Functions::is_protected_meta( $meta_key, $object_type );
 
-					if ( has_filter( "auth_{$object_type}_meta_{$meta_key}_for_{$object_subtype}" ) ) {
+					if ( WP_Plugin_Functions::has_filter( "auth_{$object_type}_meta_{$meta_key}_for_{$object_subtype}" ) ) {
 
 						/**
 						 * Filters whether the user is allowed to edit a specific meta key of a specific object type and subtype.
@@ -664,7 +664,7 @@ class WP_Capabilities_Functions {
 					 * @param string   $cap       Capability name.
 					 * @param string[] $caps      Array of the user's capabilities.
 					 */
-					$allowed = apply_filters_deprecated(
+					$allowed = WP_Plugin_Functions::apply_filters_deprecated(
 						"auth_{$object_type}_{$object_subtype}_meta_{$meta_key}",
 						array( $allowed, $meta_key, $object_id, $user_id, $cap, $caps ),
 						'4.9.8',
@@ -681,7 +681,7 @@ class WP_Capabilities_Functions {
 					/* translators: %s: Capability name. */
 					$message = __( 'When checking for the %s capability, you must always check it against a specific comment.' );
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf( $message, '<code>' . $cap . '</code>' ),
 						'6.1.0'
@@ -691,26 +691,26 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$comment = get_comment( $args[0] );
+				$comment = WP_Comment_Functions::get_comment( $args[0] );
 				if ( ! $comment ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
-				$post = get_post( $comment->comment_post_ID );
+				$post = WP_Post_Functions::get_post( $comment->comment_post_ID );
 
 				/*
 				 * If the post doesn't exist, we have an orphaned comment.
 				 * Fall back to the edit_posts capability, instead.
 				 */
 				if ( $post ) {
-					$caps = map_meta_cap( 'edit_post', $user_id, $post->ID );
+					$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_post', $user_id, $post->ID );
 				} else {
-					$caps = map_meta_cap( 'edit_posts', $user_id );
+					$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_posts', $user_id );
 				}
 				break;
 			case 'unfiltered_upload':
-				if ( defined( 'ALLOW_UNFILTERED_UPLOADS' ) && ALLOW_UNFILTERED_UPLOADS && ( ! is_multisite() || is_super_admin( $user_id ) ) ) {
+				if ( defined( 'ALLOW_UNFILTERED_UPLOADS' ) && ALLOW_UNFILTERED_UPLOADS && ( ! WP_Load_Functions::is_multisite() || WP_Capabilities_Functions::is_super_admin( $user_id ) ) ) {
 					$caps[] = $cap;
 				} else {
 					$caps[] = 'do_not_allow';
@@ -721,7 +721,7 @@ class WP_Capabilities_Functions {
 				// Disallow unfiltered_html for all users, even admins and super admins.
 				if ( defined( 'DISALLOW_UNFILTERED_HTML' ) && DISALLOW_UNFILTERED_HTML ) {
 					$caps[] = 'do_not_allow';
-				} elseif ( is_multisite() && ! is_super_admin( $user_id ) ) {
+				} elseif ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 					$caps[] = 'do_not_allow';
 				} else {
 					$caps[] = 'unfiltered_html';
@@ -733,9 +733,9 @@ class WP_Capabilities_Functions {
 				// Disallow the file editors.
 				if ( defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT ) {
 					$caps[] = 'do_not_allow';
-				} elseif ( ! wp_is_file_mod_allowed( 'capability_edit_themes' ) ) {
+				} elseif ( ! WP_Load_Functions::wp_is_file_mod_allowed( 'capability_edit_themes' ) ) {
 					$caps[] = 'do_not_allow';
-				} elseif ( is_multisite() && ! is_super_admin( $user_id ) ) {
+				} elseif ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 					$caps[] = 'do_not_allow';
 				} else {
 					$caps[] = $cap;
@@ -754,9 +754,9 @@ class WP_Capabilities_Functions {
 				 * Disallow anything that creates, deletes, or updates core, plugin, or theme files.
 				 * Files in uploads are excepted.
 				 */
-				if ( ! wp_is_file_mod_allowed( 'capability_update_core' ) ) {
+				if ( ! WP_Load_Functions::wp_is_file_mod_allowed( 'capability_update_core' ) ) {
 					$caps[] = 'do_not_allow';
-				} elseif ( is_multisite() && ! is_super_admin( $user_id ) ) {
+				} elseif ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 					$caps[] = 'do_not_allow';
 				} elseif ( 'upload_themes' === $cap ) {
 					$caps[] = 'install_themes';
@@ -768,9 +768,9 @@ class WP_Capabilities_Functions {
 				break;
 			case 'install_languages':
 			case 'update_languages':
-				if ( ! wp_is_file_mod_allowed( 'can_install_language_pack' ) ) {
+				if ( ! WP_Load_Functions::wp_is_file_mod_allowed( 'can_install_language_pack' ) ) {
 					$caps[] = 'do_not_allow';
-				} elseif ( is_multisite() && ! is_super_admin( $user_id ) ) {
+				} elseif ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 					$caps[] = 'do_not_allow';
 				} else {
 					$caps[] = 'install_languages';
@@ -781,9 +781,9 @@ class WP_Capabilities_Functions {
 			case 'activate_plugin':
 			case 'deactivate_plugin':
 				$caps[] = 'activate_plugins';
-				if ( is_multisite() ) {
+				if ( WP_Load_Functions::is_multisite() ) {
 					// update_, install_, and delete_ are handled above with is_super_admin().
-					$menu_perms = get_site_option( 'menu_items', array() );
+					$menu_perms = WP_Option_Functions::get_site_option( 'menu_items', array() );
 					if ( empty( $menu_perms['plugins'] ) ) {
 						$caps[] = 'manage_network_plugins';
 					}
@@ -798,23 +798,23 @@ class WP_Capabilities_Functions {
 			case 'delete_user':
 			case 'delete_users':
 				// If multisite only super admins can delete users.
-				if ( is_multisite() && ! is_super_admin( $user_id ) ) {
+				if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 					$caps[] = 'do_not_allow';
 				} else {
 					$caps[] = 'delete_users'; // delete_user maps to delete_users.
 				}
 				break;
 			case 'create_users':
-				if ( ! is_multisite() ) {
+				if ( ! WP_Load_Functions::is_multisite() ) {
 					$caps[] = $cap;
-				} elseif ( is_super_admin( $user_id ) || get_site_option( 'add_new_users' ) ) {
+				} elseif ( WP_Capabilities_Functions::is_super_admin( $user_id ) || WP_Option_Functions::get_site_option( 'add_new_users' ) ) {
 					$caps[] = $cap;
 				} else {
 					$caps[] = 'do_not_allow';
 				}
 				break;
 			case 'manage_links':
-				if ( get_option( 'link_manager_enabled' ) ) {
+				if ( WP_Option_Functions::get_option( 'link_manager_enabled' ) ) {
 					$caps[] = $cap;
 				} else {
 					$caps[] = 'do_not_allow';
@@ -824,7 +824,7 @@ class WP_Capabilities_Functions {
 				$caps[] = 'edit_theme_options';
 				break;
 			case 'delete_site':
-				if ( is_multisite() ) {
+				if ( WP_Load_Functions::is_multisite() ) {
 					$caps[] = 'manage_options';
 				} else {
 					$caps[] = 'do_not_allow';
@@ -837,7 +837,7 @@ class WP_Capabilities_Functions {
 					/* translators: %s: Capability name. */
 					$message = __( 'When checking for the %s capability, you must always check it against a specific term.' );
 
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						'map_meta_cap',
 						sprintf( $message, '<code>' . $cap . '</code>' ),
 						'6.1.0'
@@ -848,21 +848,21 @@ class WP_Capabilities_Functions {
 				}
 
 				$term_id = (int) $args[0];
-				$term    = get_term( $term_id );
-				if ( ! $term || is_wp_error( $term ) ) {
+				$term    = WP_Taxonomy_Functions::get_term( $term_id );
+				if ( ! $term || WP_Load_Functions::is_wp_error( $term ) ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
-				$tax = get_taxonomy( $term->taxonomy );
+				$tax = WP_Taxonomy_Functions::get_taxonomy( $term->taxonomy );
 				if ( ! $tax ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
 
 				if ( 'delete_term' === $cap
-					&& ( (int) get_option( 'default_' . $term->taxonomy ) === $term->term_id
-						|| (int) get_option( 'default_term_' . $term->taxonomy ) === $term->term_id )
+					&& ( (int) WP_Option_Functions::get_option( 'default_' . $term->taxonomy ) === $term->term_id
+						|| (int) WP_Option_Functions::get_option( 'default_term_' . $term->taxonomy ) === $term->term_id )
 				) {
 					$caps[] = 'do_not_allow';
 					break;
@@ -870,7 +870,7 @@ class WP_Capabilities_Functions {
 
 				$taxo_cap = $cap . 's';
 
-				$caps = map_meta_cap( $tax->cap->$taxo_cap, $user_id, $term_id );
+				$caps = WP_Capabilities_Functions::map_meta_cap( $tax->cap->$taxo_cap, $user_id, $term_id );
 
 				break;
 			case 'manage_post_tags':
@@ -896,21 +896,21 @@ class WP_Capabilities_Functions {
 				$caps[] = $cap;
 				break;
 			case 'setup_network':
-				if ( is_multisite() ) {
+				if ( WP_Load_Functions::is_multisite() ) {
 					$caps[] = 'manage_network_options';
 				} else {
 					$caps[] = 'manage_options';
 				}
 				break;
 			case 'update_php':
-				if ( is_multisite() && ! is_super_admin( $user_id ) ) {
+				if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 					$caps[] = 'do_not_allow';
 				} else {
 					$caps[] = 'update_core';
 				}
 				break;
 			case 'update_https':
-				if ( is_multisite() && ! is_super_admin( $user_id ) ) {
+				if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::is_super_admin( $user_id ) ) {
 					$caps[] = 'do_not_allow';
 				} else {
 					$caps[] = 'manage_options';
@@ -920,7 +920,7 @@ class WP_Capabilities_Functions {
 			case 'export_others_personal_data':
 			case 'erase_others_personal_data':
 			case 'manage_privacy_options':
-				$caps[] = is_multisite() ? 'manage_network' : 'manage_options';
+				$caps[] = WP_Load_Functions::is_multisite() ? 'manage_network' : 'manage_options';
 				break;
 			case 'create_app_password':
 			case 'list_app_passwords':
@@ -928,7 +928,7 @@ class WP_Capabilities_Functions {
 			case 'edit_app_password':
 			case 'delete_app_passwords':
 			case 'delete_app_password':
-				$caps = map_meta_cap( 'edit_user', $user_id, $args[0] );
+				$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_user', $user_id, $args[0] );
 				break;
 			case 'edit_block_binding':
 				$block_editor_context = $args[0];
@@ -944,26 +944,26 @@ class WP_Capabilities_Functions {
 						$caps[] = 'do_not_allow';
 						break;
 					}
-					$caps = map_meta_cap( 'edit_theme_options', $user_id );
+					$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_theme_options', $user_id );
 					break;
 				}
 
-				$object_subtype = get_object_subtype( 'post', (int) $object_id );
+				$object_subtype = WP_Meta_Functions::get_object_subtype( 'post', (int) $object_id );
 				if ( empty( $object_subtype ) ) {
 					$caps[] = 'do_not_allow';
 					break;
 				}
-				$post_type_object = get_post_type_object( $object_subtype );
+				$post_type_object = WP_Post_Functions::get_post_type_object( $object_subtype );
 				// Initialize empty array if it doesn't exist.
 				$post_type_object->capabilities ??= array();
-				$post_type_capabilities           = get_post_type_capabilities( $post_type_object );
-				$caps                             = map_meta_cap( $post_type_capabilities->edit_post, $user_id, $object_id );
+				$post_type_capabilities           = WP_Post_Functions::get_post_type_capabilities( $post_type_object );
+				$caps                             = WP_Capabilities_Functions::map_meta_cap( $post_type_capabilities->edit_post, $user_id, $object_id );
 				break;
 			default:
 				// Handle meta capabilities for custom post types.
 				global $post_type_meta_caps;
 				if ( isset( $post_type_meta_caps[ $cap ] ) ) {
-					return map_meta_cap( $post_type_meta_caps[ $cap ], $user_id, ...$args );
+					return WP_Capabilities_Functions::map_meta_cap( $post_type_meta_caps[ $cap ], $user_id, ...$args );
 				}
 
 				// Block capabilities map to their post equivalent.
@@ -1004,17 +1004,17 @@ class WP_Capabilities_Functions {
 
 	/** @see current_user_can() */
 	public static function current_user_can( $capability, ...$args ) {
-		return user_can( wp_get_current_user(), $capability, ...$args );
+		return WP_Capabilities_Functions::user_can( wp_get_current_user(), $capability, ...$args );
 	}
 
 	/** @see current_user_can_for_site() */
 	public static function current_user_can_for_site( $site_id, $capability, ...$args ) {
-		$switched = is_multisite() ? switch_to_blog( $site_id ) : false;
+		$switched = WP_Load_Functions::is_multisite() ? WP_MS_Blogs_Functions::switch_to_blog( $site_id ) : false;
 
-		$can = current_user_can( $capability, ...$args );
+		$can = WP_Capabilities_Functions::current_user_can( $capability, ...$args );
 
 		if ( $switched ) {
-			restore_current_blog();
+			WP_MS_Blogs_Functions::restore_current_blog();
 		}
 
 		return $can;
@@ -1022,7 +1022,7 @@ class WP_Capabilities_Functions {
 
 	/** @see author_can() */
 	public static function author_can( $post, $capability, ...$args ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 		if ( ! $post ) {
 			return false;
 		}
@@ -1068,12 +1068,12 @@ class WP_Capabilities_Functions {
 			return false;
 		}
 
-		$switched = is_multisite() ? switch_to_blog( $site_id ) : false;
+		$switched = WP_Load_Functions::is_multisite() ? WP_MS_Blogs_Functions::switch_to_blog( $site_id ) : false;
 
-		$can = user_can( $user->ID, $capability, ...$args );
+		$can = WP_Capabilities_Functions::user_can( $user->ID, $capability, ...$args );
 
 		if ( $switched ) {
-			restore_current_blog();
+			WP_MS_Blogs_Functions::restore_current_blog();
 		}
 
 		return $can;

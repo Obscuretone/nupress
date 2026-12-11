@@ -54,7 +54,7 @@ class WP_Blocks_Home_Link_Functions {
 
 	/** @see block_core_home_link_build_li_wrapper_attributes() */
 	public static function block_core_home_link_build_li_wrapper_attributes( $context ) {
-		$colors  = block_core_home_link_build_css_colors( $context );
+		$colors  = WP_Blocks_Home_Link_Functions::block_core_home_link_build_css_colors( $context );
 		$classes = array_merge(
 			$colors['css_classes']
 		);
@@ -62,9 +62,9 @@ class WP_Blocks_Home_Link_Functions {
 		$style_attribute = $colors['inline_styles'];
 		$classes[]       = 'wp-block-navigation-item';
 
-		if ( is_front_page() ) {
+		if ( WP_Query_Functions::is_front_page() ) {
 			$classes[] = 'current-menu-item';
-		} elseif ( is_home() && ( (int) get_option( 'page_for_posts' ) !== get_queried_object_id() ) ) {
+		} elseif ( WP_Query_Functions::is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== WP_Query_Functions::get_queried_object_id() ) ) {
 			// Edge case where the Reading settings has a posts page set but not a static homepage.
 			$classes[] = 'current-menu-item';
 		}
@@ -86,9 +86,9 @@ class WP_Blocks_Home_Link_Functions {
 		}
 		$aria_current = '';
 
-		if ( is_front_page() ) {
+		if ( WP_Query_Functions::is_front_page() ) {
 			$aria_current = ' aria-current="page"';
-		} elseif ( is_home() && ( (int) get_option( 'page_for_posts' ) !== get_queried_object_id() ) ) {
+		} elseif ( WP_Query_Functions::is_home() && ( (int) WP_Option_Functions::get_option( 'page_for_posts' ) !== WP_Query_Functions::get_queried_object_id() ) ) {
 			// Edge case where the Reading settings has a posts page set but not a static homepage.
 			$aria_current = ' aria-current="page"';
 		}
@@ -100,23 +100,23 @@ class WP_Blocks_Home_Link_Functions {
 
 		$description = '';
 		if ( ! empty( $attributes['description'] ) ) {
-			$description = '<span class="wp-block-navigation-item__description">' . wp_kses_post( $attributes['description'] ) . '</span>';
+			$description = '<span class="wp-block-navigation-item__description">' . WP_Kses_Functions::wp_kses_post( $attributes['description'] ) . '</span>';
 		}
 
 		return sprintf(
 			'<li %1$s><a class="wp-block-home-link__content wp-block-navigation-item__content" href="%2$s" rel="home" %3$s%4$s>%5$s%6$s</a></li>',
-			block_core_home_link_build_li_wrapper_attributes( $block->context ),
-			esc_url( home_url() ),
+			WP_Blocks_Home_Link_Functions::block_core_home_link_build_li_wrapper_attributes( $block->context ),
+			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::home_url() ),
 			$target,
 			$aria_current,
-			wp_kses_post( $attributes['label'] ),
+			WP_Kses_Functions::wp_kses_post( $attributes['label'] ),
 			$description
 		);
 	}
 
 	/** @see register_block_core_home_link() */
 	public static function register_block_core_home_link() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/home-link',
 			array(
 				'render_callback' => 'render_block_core_home_link',

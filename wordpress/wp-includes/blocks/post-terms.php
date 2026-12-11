@@ -38,4 +38,4 @@ function block_core_post_terms_build_variations() {
 function register_block_core_post_terms() {
 	return WP_Blocks_Post_Terms_Functions::register_block_core_post_terms();
 }
-add_action( 'init', 'register_block_core_post_terms' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_post_terms' );

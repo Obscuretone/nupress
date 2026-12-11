@@ -224,7 +224,7 @@ final class WP_Interactivity_API {
 	public function state( ?string $store_namespace = null, ?array $state = null ): array {
 		if ( ! $store_namespace ) {
 			if ( $state ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'The namespace is required when state data is passed.' ),
 					'6.6.0'
@@ -232,7 +232,7 @@ final class WP_Interactivity_API {
 				return array();
 			}
 			if ( null !== $store_namespace ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'The namespace should be a non-empty string.' ),
 					'6.6.0'
@@ -240,7 +240,7 @@ final class WP_Interactivity_API {
 				return array();
 			}
 			if ( null === $this->namespace_stack ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'The namespace can only be omitted during directive processing.' ),
 					'6.6.0'
@@ -299,7 +299,7 @@ final class WP_Interactivity_API {
 	 * @deprecated 6.7.0 Client data passing is handled by the {@see "script_module_data_{$module_id}"} filter.
 	 */
 	public function print_client_interactivity_data() {
-		_deprecated_function( __METHOD__, '6.7.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.7.0' );
 	}
 
 	/**
@@ -385,7 +385,7 @@ final class WP_Interactivity_API {
 	 */
 	public function get_context( ?string $store_namespace = null ): array {
 		if ( null === $this->context_stack ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The context can only be read during directive processing.' ),
 				'6.6.0'
@@ -395,7 +395,7 @@ final class WP_Interactivity_API {
 
 		if ( ! $store_namespace ) {
 			if ( null !== $store_namespace ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'The namespace should be a non-empty string.' ),
 					'6.6.0'
@@ -424,7 +424,7 @@ final class WP_Interactivity_API {
 	 */
 	public function get_element(): ?array {
 		if ( null === $this->current_element ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The element can only be read during directive processing.' ),
 				'6.7.0'
@@ -441,7 +441,7 @@ final class WP_Interactivity_API {
 	 * @deprecated 6.7.0 Script Modules registration is handled by {@see wp_default_script_modules()}.
 	 */
 	public function register_script_modules() {
-		_deprecated_function( __METHOD__, '6.7.0', 'wp_default_script_modules' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.7.0', 'wp_default_script_modules' );
 	}
 
 	/**
@@ -451,9 +451,9 @@ final class WP_Interactivity_API {
 	 * @since 6.9.0 Adds support for client-side navigation in script modules.
 	 */
 	public function add_hooks() {
-		add_filter( 'script_module_data_@wordpress/interactivity', array( $this, 'filter_script_module_interactivity_data' ) );
-		add_filter( 'script_module_data_@wordpress/interactivity-router', array( $this, 'filter_script_module_interactivity_router_data' ) );
-		add_filter( 'wp_script_attributes', array( $this, 'add_load_on_client_navigation_attribute_to_script_modules' ) );
+		WP_Plugin_Functions::add_filter( 'script_module_data_@wordpress/interactivity', array( $this, 'filter_script_module_interactivity_data' ) );
+		WP_Plugin_Functions::add_filter( 'script_module_data_@wordpress/interactivity-router', array( $this, 'filter_script_module_interactivity_router_data' ) );
+		WP_Plugin_Functions::add_filter( 'wp_script_attributes', array( $this, 'add_load_on_client_navigation_attribute_to_script_modules' ) );
 	}
 
 	/**
@@ -479,7 +479,7 @@ final class WP_Interactivity_API {
 				$this->script_modules_that_can_load_on_client_navigation
 			)
 		) {
-			$attributes['data-wp-router-options'] = wp_json_encode( array( 'loadOnClientNavigation' => true ) );
+			$attributes['data-wp-router-options'] = WP_Functions_Functions::wp_json_encode( array( 'loadOnClientNavigation' => true ) );
 		}
 		return $attributes;
 	}
@@ -607,7 +607,7 @@ final class WP_Interactivity_API {
 				if ( $p->get_attribute_names_with_prefix( 'data-wp-' ) ) {
 					/* translators: 1: SVG or MATH HTML tag, 2: Namespace of the interactive block. */
 					$message = sprintf( __( 'Interactivity directives were detected on an incompatible %1$s tag when processing "%2$s". These directives will be ignored in the server side render.' ), $tag_name, end( $this->namespace_stack ) );
-					_doing_it_wrong( __METHOD__, $message, '6.6.0' );
+					WP_Functions_Functions::_doing_it_wrong( __METHOD__, $message, '6.6.0' );
 				}
 				$p->skip_to_tag_closer();
 				continue;
@@ -777,7 +777,7 @@ final class WP_Interactivity_API {
 		if ( ! $ns || ! $path ) {
 			/* translators: %s: The directive value referenced. */
 			$message = sprintf( __( 'Namespace or reference path cannot be empty. Directive value referenced: %s' ), json_encode( $entry ) );
-			_doing_it_wrong( __METHOD__, $message, '6.6.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, $message, '6.6.0' );
 			return null;
 		}
 
@@ -857,7 +857,7 @@ final class WP_Interactivity_API {
 						$this->derived_state_closures[ $ns ][] = $current_path;
 					}
 				} catch ( Throwable $e ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: 1: Path pointing to an Interactivity API state property, 2: Namespace for an Interactivity API store. */
@@ -1248,12 +1248,12 @@ final class WP_Interactivity_API {
 				// Binding event handler attributes is not supported.
 				if ( str_starts_with( $entry['attribute_name'], $event_handler_prefix ) ) {
 					$p->remove_attribute( $entry['attribute_name'] );
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: %s: The directive, e.g. data-wp-on--click. */
 							__( 'Binding event handler attributes is not supported. Please use "%s" instead.' ),
-							esc_attr( 'data-wp-on--' . substr( $entry['attribute_name'], strlen( $event_handler_prefix ) ) )
+							WP_Formatting_Functions::esc_attr( 'data-wp-on--' . substr( $entry['attribute_name'], strlen( $event_handler_prefix ) ) )
 						),
 						'6.9.2'
 					);
@@ -1270,12 +1270,12 @@ final class WP_Interactivity_API {
 				 */
 				if ( 'OBJECT' === $p->get_tag() && ! self::is_bindable_object_attribute( $entry['suffix'] ) ) {
 					$p->remove_attribute( $entry['attribute_name'] );
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: %s: The attribute name. */
 							__( 'The "%s" attribute cannot be bound on an "object" element, so the binding was ignored.' ),
-							esc_html( $entry['suffix'] )
+							WP_Formatting_Functions::esc_html( $entry['suffix'] )
 						),
 						'7.1.4'
 					);
@@ -1305,7 +1305,7 @@ final class WP_Interactivity_API {
 				 */
 				if ( is_object( $result ) ) {
 					try {
-						$encoded = wp_json_encode( $result );
+						$encoded = WP_Functions_Functions::wp_json_encode( $result );
 					} catch ( Throwable $e ) {
 						$encoded = false;
 					}
@@ -1327,12 +1327,12 @@ final class WP_Interactivity_API {
 				 */
 				if ( null !== $result ) {
 					if ( ! is_scalar( $result ) ) {
-						_doing_it_wrong(
+						WP_Functions_Functions::_doing_it_wrong(
 							__METHOD__,
 							sprintf(
 								/* translators: %s: The attribute name. */
 								__( 'Attempted to bind a non-scalar value to the "%s" attribute. Ensure the state/context property or the derived state closure resolves to a string, number, or boolean.' ),
-								esc_html( $entry['suffix'] )
+								WP_Formatting_Functions::esc_html( $entry['suffix'] )
 							),
 							'7.1.0'
 						);
@@ -1350,7 +1350,7 @@ final class WP_Interactivity_API {
 						 * can represent exactly is rounded once it reaches the client. Casting diverged on all
 						 * three as well, so none is a regression.
 						 */
-						$encoded = wp_json_encode( $result );
+						$encoded = WP_Functions_Functions::wp_json_encode( $result );
 						if ( JSON_ERROR_INF_OR_NAN === json_last_error() ) {
 							/*
 							 * The encoder only rejects INF and NAN, of which JSON can represent neither. When such
@@ -1359,12 +1359,12 @@ final class WP_Interactivity_API {
 							 * removing the value from the state resolves that. A derived state closure returning
 							 * one never reaches the store, so there only the binding itself is affected.
 							 */
-							_doing_it_wrong(
+							WP_Functions_Functions::_doing_it_wrong(
 								__METHOD__,
 								sprintf(
 									/* translators: %s: The attribute name. */
 									__( 'Attempted to bind a non-finite number to the "%s" attribute. Ensure the state/context property or the derived state closure resolves to a finite number or a string.' ),
-									esc_html( $entry['suffix'] )
+									WP_Formatting_Functions::esc_html( $entry['suffix'] )
 								),
 								'7.1.0'
 							);
@@ -1590,7 +1590,7 @@ final class WP_Interactivity_API {
 			 * content.
 			 */
 			if ( is_string( $result ) || is_numeric( $result ) ) {
-				$p->set_content_between_balanced_tags( esc_html( $result ) );
+				$p->set_content_between_balanced_tags( WP_Formatting_Functions::esc_html( $result ) );
 			} else {
 				$p->set_content_between_balanced_tags( '' );
 			}
@@ -1639,12 +1639,12 @@ final class WP_Interactivity_API {
 
 		foreach ( array( 'text', 'each', 'router-region' ) as $conflicting_prefix ) {
 			if ( ! empty( $directives[ $conflicting_prefix ] ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: The directive combined with data-wp-html, such as data-wp-text. */
 						__( 'The "data-wp-html" directive cannot be combined with the "%s" directive on the same element. The "data-wp-html" directive is ignored.' ),
-						esc_html( 'data-wp-' . $conflicting_prefix )
+						WP_Formatting_Functions::esc_html( 'data-wp-' . $conflicting_prefix )
 					),
 					'7.2.0'
 				);
@@ -1661,12 +1661,12 @@ final class WP_Interactivity_API {
 		}
 
 		if ( ! $p->has_and_visits_its_closer_tag() ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %s: The HTML tag name of the element, in lowercase. */
 					__( 'The "data-wp-html" directive is not supported on <%s> elements. The directive is ignored.' ),
-					esc_html( strtolower( $p->get_tag() ) )
+					WP_Formatting_Functions::esc_html( strtolower( $p->get_tag() ) )
 				),
 				'7.2.0'
 			);
@@ -1677,7 +1677,7 @@ final class WP_Interactivity_API {
 		$html   = WP_Interactivity_Dangerous_HTML::get_html( $result );
 
 		if ( null === $html && null !== $result ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The "data-wp-html" directive requires a reference that resolves to the value returned by wp_interactivity_as_dangerous_html(). Other values, such as strings of HTML, are not rendered and the content of the element is removed.' ),
 				'7.2.0'
@@ -1697,7 +1697,7 @@ final class WP_Interactivity_API {
 		 * realistically contain a placeholder.
 		 */
 		if ( '' === $this->html_placeholder_marker ) {
-			$this->html_placeholder_marker = 'wp-interactivity-dangerous-html-' . wp_generate_uuid4();
+			$this->html_placeholder_marker = 'wp-interactivity-dangerous-html-' . WP_Functions_Functions::wp_generate_uuid4();
 		}
 		$placeholder = '<!--' . $this->html_placeholder_marker . ':' . count( $this->html_placeholders ) . '-->';
 		if ( $p->skip_to_balanced_tag_closer( $placeholder ) ) {
@@ -1872,7 +1872,7 @@ CSS;
 	 * @deprecated 6.7.0 Use {@see WP_Interactivity_API::print_router_markup} instead.
 	 */
 	public function print_router_loading_and_screen_reader_markup() {
-		_deprecated_function( __METHOD__, '6.7.0', 'WP_Interactivity_API::print_router_markup' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '6.7.0', 'WP_Interactivity_API::print_router_markup' );
 
 		// Call the new method.
 		$this->print_router_markup();
@@ -1918,17 +1918,17 @@ HTML;
 			$this->state(
 				'core/router',
 				array(
-					'url' => get_self_link(),
+					'url' => WP_Feed_Functions::get_self_link(),
 				)
 			);
 
 			// Enqueues as an inline style.
-			wp_register_style( 'wp-interactivity-router-animations', false );
-			wp_add_inline_style( 'wp-interactivity-router-animations', $this->get_router_animation_styles() );
-			wp_enqueue_style( 'wp-interactivity-router-animations' );
+			WP_Functions_Wp_Styles_Functions::wp_register_style( 'wp-interactivity-router-animations', false );
+			WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'wp-interactivity-router-animations', $this->get_router_animation_styles() );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-interactivity-router-animations' );
 
 			// Adds the necessary markup to the footer.
-			add_action( 'wp_footer', array( $this, 'print_router_markup' ) );
+			WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'print_router_markup' ) );
 		}
 	}
 

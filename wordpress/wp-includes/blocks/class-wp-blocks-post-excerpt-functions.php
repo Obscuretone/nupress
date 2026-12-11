@@ -12,7 +12,7 @@ class WP_Blocks_Post_Excerpt_Functions {
 			return '';
 		}
 
-		$more_text           = ! empty( $attributes['moreText'] ) ? '<a class="wp-block-post-excerpt__more-link" href="' . esc_url( get_the_permalink( $block->context['postId'] ) ) . '">' . wp_kses_post( $attributes['moreText'] ) . '</a>' : '';
+		$more_text           = ! empty( $attributes['moreText'] ) ? '<a class="wp-block-post-excerpt__more-link" href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_the_permalink( $block->context['postId'] ) ) . '">' . WP_Kses_Functions::wp_kses_post( $attributes['moreText'] ) . '</a>' : '';
 		$filter_excerpt_more = static function ( $more ) use ( $more_text ) {
 			return empty( $more_text ) ? $more : '';
 		};
@@ -28,7 +28,7 @@ class WP_Blocks_Post_Excerpt_Functions {
 		 * This hook needs to be applied before the excerpt is retrieved with get_the_excerpt.
 		 * Otherwise, the read more link filter from the theme is not removed.
 		 */
-		add_filter( 'excerpt_more', $filter_excerpt_more );
+		WP_Plugin_Functions::add_filter( 'excerpt_more', $filter_excerpt_more );
 
 		/*
 		 * The purpose of the excerpt length setting is to limit the length of both
@@ -42,14 +42,14 @@ class WP_Blocks_Post_Excerpt_Functions {
 		 * apply the user's desired length.
 		 */
 		$excerpt_length = $attributes['excerptLength'];
-		add_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
+		WP_Plugin_Functions::add_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
 
-		$excerpt = get_the_excerpt( $block->context['postId'] );
+		$excerpt = WP_Post_Template_Functions::get_the_excerpt( $block->context['postId'] );
 
-		remove_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
+		WP_Plugin_Functions::remove_filter( 'excerpt_length', 'block_core_post_excerpt_excerpt_length', PHP_INT_MAX );
 
 		if ( isset( $excerpt_length ) ) {
-			$excerpt = wp_trim_words( $excerpt, $excerpt_length );
+			$excerpt = WP_Formatting_Functions::wp_trim_words( $excerpt, $excerpt_length );
 		}
 
 		$classes = array();
@@ -71,13 +71,13 @@ class WP_Blocks_Post_Excerpt_Functions {
 			$separator = '' === $excerpt ? '' : ' ';
 			$content  .= $separator . $more_text . '</p>';
 		}
-		remove_filter( 'excerpt_more', $filter_excerpt_more );
+		WP_Plugin_Functions::remove_filter( 'excerpt_more', $filter_excerpt_more );
 		return sprintf( '<div %1$s>%2$s</div>', $wrapper_attributes, $content );
 	}
 
 	/** @see register_block_core_post_excerpt() */
 	public static function register_block_core_post_excerpt() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-excerpt',
 			array(
 				'render_callback' => 'render_block_core_post_excerpt',

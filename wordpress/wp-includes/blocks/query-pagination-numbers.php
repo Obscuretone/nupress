@@ -30,4 +30,4 @@ function render_block_core_query_pagination_numbers( $attributes, $content, $blo
 function register_block_core_query_pagination_numbers() {
 	return WP_Blocks_Query_Pagination_Numbers_Functions::register_block_core_query_pagination_numbers();
 }
-add_action( 'init', 'register_block_core_query_pagination_numbers' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_query_pagination_numbers' );

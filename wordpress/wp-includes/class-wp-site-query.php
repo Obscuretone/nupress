@@ -245,7 +245,7 @@ class WP_Site_Query {
 			$query = $this->query_vars;
 		}
 
-		$this->query_vars = wp_parse_args( $query, $this->query_var_defaults );
+		$this->query_vars = WP_Functions_Functions::wp_parse_args( $query, $this->query_var_defaults );
 
 		/**
 		 * Fires after the site query vars have been parsed.
@@ -273,7 +273,7 @@ class WP_Site_Query {
 	 * )
 	 */
 	public function query( $query ) {
-		$this->query_vars = wp_parse_args( $query );
+		$this->query_vars = WP_Functions_Functions::wp_parse_args( $query );
 
 		return $this->get_sites();
 	}
@@ -355,13 +355,13 @@ class WP_Site_Query {
 		}
 
 		// $args can include anything. Only use the args defined in the query_var_defaults to compute the key.
-		$_args = wp_array_slice_assoc( $this->query_vars, array_keys( $this->query_var_defaults ) );
+		$_args = WP_Functions_Functions::wp_array_slice_assoc( $this->query_vars, array_keys( $this->query_var_defaults ) );
 
 		// Ignore the $fields, $update_site_cache, $update_site_meta_cache argument as the queried result will be the same regardless.
 		unset( $_args['fields'], $_args['update_site_cache'], $_args['update_site_meta_cache'] );
 
 		$key          = md5( serialize( $_args ) );
-		$last_changed = wp_cache_get_last_changed( 'sites' );
+		$last_changed = WP_Functions_Functions::wp_cache_get_last_changed( 'sites' );
 
 		$cache_key   = "get_sites:$key";
 		$cache_value = wp_cache_get_salted( $cache_key, 'site-queries', $last_changed );
@@ -395,7 +395,7 @@ class WP_Site_Query {
 		$site_ids = array_map( 'intval', $site_ids );
 
 		if ( $this->query_vars['update_site_meta_cache'] ) {
-			wp_lazyload_site_meta( $site_ids );
+			WP_MS_Site_Functions::wp_lazyload_site_meta( $site_ids );
 		}
 
 		if ( 'ids' === $this->query_vars['fields'] ) {
@@ -406,13 +406,13 @@ class WP_Site_Query {
 
 		// Prime site network caches.
 		if ( $this->query_vars['update_site_cache'] ) {
-			_prime_site_caches( $site_ids, false );
+			WP_MS_Site_Functions::_prime_site_caches( $site_ids, false );
 		}
 
 		// Fetch full site objects from the primed cache.
 		$_sites = array();
 		foreach ( $site_ids as $site_id ) {
-			$_site = get_site( $site_id );
+			$_site = WP_MS_Site_Functions::get_site( $site_id );
 			if ( $_site ) {
 				$_sites[] = $_site;
 			}
@@ -489,8 +489,8 @@ class WP_Site_Query {
 			$orderby = "{$wpdb->blogs}.blog_id $order";
 		}
 
-		$number = absint( $this->query_vars['number'] );
-		$offset = absint( $this->query_vars['offset'] );
+		$number = WP_Load_Functions::absint( $this->query_vars['number'] );
+		$offset = WP_Load_Functions::absint( $this->query_vars['offset'] );
 		$limits = '';
 
 		if ( ! empty( $number ) ) {
@@ -508,22 +508,22 @@ class WP_Site_Query {
 		}
 
 		// Parse site IDs for an IN clause.
-		$site_id = absint( $this->query_vars['ID'] );
+		$site_id = WP_Load_Functions::absint( $this->query_vars['ID'] );
 		if ( ! empty( $site_id ) ) {
 			$this->sql_clauses['where']['ID'] = $wpdb->prepare( "{$wpdb->blogs}.blog_id = %d", $site_id );
 		}
 
 		// Parse site IDs for an IN clause.
 		if ( ! empty( $this->query_vars['site__in'] ) ) {
-			$this->sql_clauses['where']['site__in'] = "{$wpdb->blogs}.blog_id IN ( " . implode( ',', wp_parse_id_list( $this->query_vars['site__in'] ) ) . ' )';
+			$this->sql_clauses['where']['site__in'] = "{$wpdb->blogs}.blog_id IN ( " . implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['site__in'] ) ) . ' )';
 		}
 
 		// Parse site IDs for a NOT IN clause.
 		if ( ! empty( $this->query_vars['site__not_in'] ) ) {
-			$this->sql_clauses['where']['site__not_in'] = "{$wpdb->blogs}.blog_id NOT IN ( " . implode( ',', wp_parse_id_list( $this->query_vars['site__not_in'] ) ) . ' )';
+			$this->sql_clauses['where']['site__not_in'] = "{$wpdb->blogs}.blog_id NOT IN ( " . implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['site__not_in'] ) ) . ' )';
 		}
 
-		$network_id = absint( $this->query_vars['network_id'] );
+		$network_id = WP_Load_Functions::absint( $this->query_vars['network_id'] );
 
 		if ( ! empty( $network_id ) ) {
 			$this->sql_clauses['where']['network_id'] = $wpdb->prepare( 'site_id = %d', $network_id );
@@ -531,12 +531,12 @@ class WP_Site_Query {
 
 		// Parse site network IDs for an IN clause.
 		if ( ! empty( $this->query_vars['network__in'] ) ) {
-			$this->sql_clauses['where']['network__in'] = 'site_id IN ( ' . implode( ',', wp_parse_id_list( $this->query_vars['network__in'] ) ) . ' )';
+			$this->sql_clauses['where']['network__in'] = 'site_id IN ( ' . implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['network__in'] ) ) . ' )';
 		}
 
 		// Parse site network IDs for a NOT IN clause.
 		if ( ! empty( $this->query_vars['network__not_in'] ) ) {
-			$this->sql_clauses['where']['network__not_in'] = 'site_id NOT IN ( ' . implode( ',', wp_parse_id_list( $this->query_vars['network__not_in'] ) ) . ' )';
+			$this->sql_clauses['where']['network__not_in'] = 'site_id NOT IN ( ' . implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['network__not_in'] ) ) . ' )';
 		}
 
 		if ( ! empty( $this->query_vars['domain'] ) ) {
@@ -568,43 +568,43 @@ class WP_Site_Query {
 		}
 
 		if ( is_numeric( $this->query_vars['archived'] ) ) {
-			$archived                               = absint( $this->query_vars['archived'] );
-			$this->sql_clauses['where']['archived'] = $wpdb->prepare( 'archived = %s ', absint( $archived ) );
+			$archived                               = WP_Load_Functions::absint( $this->query_vars['archived'] );
+			$this->sql_clauses['where']['archived'] = $wpdb->prepare( 'archived = %s ', WP_Load_Functions::absint( $archived ) );
 		}
 
 		if ( is_numeric( $this->query_vars['mature'] ) ) {
-			$mature                               = absint( $this->query_vars['mature'] );
+			$mature                               = WP_Load_Functions::absint( $this->query_vars['mature'] );
 			$this->sql_clauses['where']['mature'] = $wpdb->prepare( 'mature = %d ', $mature );
 		}
 
 		if ( is_numeric( $this->query_vars['spam'] ) ) {
-			$spam                               = absint( $this->query_vars['spam'] );
+			$spam                               = WP_Load_Functions::absint( $this->query_vars['spam'] );
 			$this->sql_clauses['where']['spam'] = $wpdb->prepare( 'spam = %d ', $spam );
 		}
 
 		if ( is_numeric( $this->query_vars['deleted'] ) ) {
-			$deleted                               = absint( $this->query_vars['deleted'] );
+			$deleted                               = WP_Load_Functions::absint( $this->query_vars['deleted'] );
 			$this->sql_clauses['where']['deleted'] = $wpdb->prepare( 'deleted = %d ', $deleted );
 		}
 
 		if ( is_numeric( $this->query_vars['public'] ) ) {
-			$public                               = absint( $this->query_vars['public'] );
+			$public                               = WP_Load_Functions::absint( $this->query_vars['public'] );
 			$this->sql_clauses['where']['public'] = $wpdb->prepare( 'public = %d ', $public );
 		}
 
 		if ( is_numeric( $this->query_vars['lang_id'] ) ) {
-			$lang_id                               = absint( $this->query_vars['lang_id'] );
+			$lang_id                               = WP_Load_Functions::absint( $this->query_vars['lang_id'] );
 			$this->sql_clauses['where']['lang_id'] = $wpdb->prepare( 'lang_id = %d ', $lang_id );
 		}
 
 		// Parse site language IDs for an IN clause.
 		if ( ! empty( $this->query_vars['lang__in'] ) ) {
-			$this->sql_clauses['where']['lang__in'] = 'lang_id IN ( ' . implode( ',', wp_parse_id_list( $this->query_vars['lang__in'] ) ) . ' )';
+			$this->sql_clauses['where']['lang__in'] = 'lang_id IN ( ' . implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['lang__in'] ) ) . ' )';
 		}
 
 		// Parse site language IDs for a NOT IN clause.
 		if ( ! empty( $this->query_vars['lang__not_in'] ) ) {
-			$this->sql_clauses['where']['lang__not_in'] = 'lang_id NOT IN ( ' . implode( ',', wp_parse_id_list( $this->query_vars['lang__not_in'] ) ) . ' )';
+			$this->sql_clauses['where']['lang__not_in'] = 'lang_id NOT IN ( ' . implode( ',', WP_Functions_Functions::wp_parse_id_list( $this->query_vars['lang__not_in'] ) ) . ' )';
 		}
 
 		// Falsey search strings are ignored.

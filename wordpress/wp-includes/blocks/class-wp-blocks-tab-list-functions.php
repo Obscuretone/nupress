@@ -9,7 +9,7 @@ class WP_Blocks_Tab_List_Functions {
 	/** @see block_core_tab_list_render_callback() */
 	public static function block_core_tab_list_render_callback( array $attributes, string $content, \WP_Block $block ): string {
 		$tabs_list  = $block->context['core/tabs-list'] ?? array();
-		$aria_label = empty( $attributes['ariaLabel'] ) ? __( 'Tabbed content' ) : wp_strip_all_tags( $attributes['ariaLabel'] );
+		$aria_label = empty( $attributes['ariaLabel'] ) ? __( 'Tabbed content' ) : WP_Formatting_Functions::wp_strip_all_tags( $attributes['ariaLabel'] );
 
 		$tag_processor = new WP_HTML_Tag_Processor( $content );
 		if ( $tag_processor->next_tag( array( 'class_name' => 'wp-block-tab-list' ) ) ) {
@@ -37,7 +37,7 @@ class WP_Blocks_Tab_List_Functions {
 			$tag_processor->set_attribute( 'data-wp-bind--tabindex', 'state.tabIndexAttribute' );
 			$tag_processor->set_attribute(
 				'data-wp-context',
-				wp_json_encode( array( 'tabIndex' => $tab_index ) )
+				WP_Functions_Functions::wp_json_encode( array( 'tabIndex' => $tab_index ) )
 			);
 
 			++$tab_index;
@@ -48,7 +48,7 @@ class WP_Blocks_Tab_List_Functions {
 
 	/** @see register_block_core_tab_list() */
 	public static function register_block_core_tab_list() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/tab-list',
 			array(
 				'render_callback' => 'block_core_tab_list_render_callback',

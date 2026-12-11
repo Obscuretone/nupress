@@ -14,7 +14,7 @@ class WP_Blocks_Navigation_Link_Shared_Item_Should_Render_Functions {
 
 		// Don't render the block's subtree if it is a draft or if the ID does not exist.
 		if ( $is_post_type && $navigation_link_has_id ) {
-			$post = get_post( $attributes['id'] );
+			$post = WP_Post_Functions::get_post( $attributes['id'] );
 			/**
 			 * Filter allowed post_status for navigation link block to render.
 			 *

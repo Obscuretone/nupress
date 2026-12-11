@@ -85,7 +85,7 @@ class WP_Font_Face {
 		 * as CSS in the browser. Using wp_strip_all_tags() is sufficient escaping
 		 * to avoid malicious attempts to close </style> and open a <script>.
 		 */
-		$css = wp_strip_all_tags( $css );
+		$css = WP_Formatting_Functions::wp_strip_all_tags( $css );
 
 		// Bail out if there is no CSS to print.
 		if ( empty( $css ) ) {
@@ -133,12 +133,12 @@ class WP_Font_Face {
 	 * @return array|false Validated font-face on success, or false on failure.
 	 */
 	private function validate_font_face_declarations( array $font_face ) {
-		$font_face = wp_parse_args( $font_face, $this->font_face_property_defaults );
+		$font_face = WP_Functions_Functions::wp_parse_args( $font_face, $this->font_face_property_defaults );
 
 		// Check the font-family.
 		if ( empty( $font_face['font-family'] ) || ! is_string( $font_face['font-family'] ) ) {
 			// @todo replace with `wp_trigger_error()`.
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Font font-family must be a non-empty string.' ),
 				'6.4.0'
@@ -149,7 +149,7 @@ class WP_Font_Face {
 		// Make sure that local fonts have 'src' defined.
 		if ( empty( $font_face['src'] ) || ( ! is_string( $font_face['src'] ) && ! is_array( $font_face['src'] ) ) ) {
 			// @todo replace with `wp_trigger_error()`.
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Font src must be a non-empty string or an array of strings.' ),
 				'6.4.0'
@@ -161,7 +161,7 @@ class WP_Font_Face {
 		foreach ( (array) $font_face['src'] as $src ) {
 			if ( empty( $src ) || ! is_string( $src ) ) {
 				// @todo replace with `wp_trigger_error()`.
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Each font src must be a non-empty string.' ),
 					'6.4.0'
@@ -173,7 +173,7 @@ class WP_Font_Face {
 		// Check the font-weight.
 		if ( ! is_string( $font_face['font-weight'] ) && ! is_int( $font_face['font-weight'] ) ) {
 			// @todo replace with `wp_trigger_error()`.
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'Font font-weight must be a properly formatted string or integer.' ),
 				'6.4.0'

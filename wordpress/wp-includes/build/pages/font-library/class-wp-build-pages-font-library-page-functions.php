@@ -72,11 +72,11 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 		);
 
 		// Register the preloading middleware with wp-api-fetch
-		wp_add_inline_script(
+		WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 			'wp-api-fetch',
 			sprintf(
 				'wp.apiFetch.use( wp.apiFetch.createPreloadingMiddleware( %s ) );',
-				wp_json_encode( $preload_data )
+				WP_Functions_Functions::wp_json_encode( $preload_data )
 			),
 			'after'
 		);
@@ -88,17 +88,17 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 		$build_constants = require __DIR__ . '/../../constants.php';
 
 		// Set current screen
-		set_current_screen();
+		WP_Admin_Screen_Functions::set_current_screen();
 
 		// Remove unwanted deprecated handler
-		remove_action( 'admin_head', 'wp_admin_bar_header' );
+		WP_Plugin_Functions::remove_action( 'admin_head', 'wp_admin_bar_header' );
 
 		// Remove unwanted scripts and styles that were enqueued during `admin_init`
-		foreach ( wp_scripts()->queue as $script ) {
-			wp_dequeue_script( $script );
+		foreach ( WP_Functions_Wp_Scripts_Functions::wp_scripts()->queue as $script ) {
+			WP_Functions_Wp_Scripts_Functions::wp_dequeue_script( $script );
 		}
-		foreach ( wp_styles()->queue as $style ) {
-			wp_dequeue_style( $style );
+		foreach ( WP_Functions_Wp_Styles_Functions::wp_styles()->queue as $style ) {
+			WP_Functions_Wp_Styles_Functions::wp_dequeue_style( $style );
 		}
 
 		/**
@@ -108,15 +108,15 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 
 		// Enqueue command palette assets for boot-based pages
 		if ( function_exists( 'wp_enqueue_command_palette_assets' ) ) {
-			wp_enqueue_command_palette_assets();
+			WP_Script_Loader_Functions::wp_enqueue_command_palette_assets();
 		}
 
 		// Preload REST API data
-		wp_font_library_preload_data();
+		WP_Build_Pages_Font_Library_Page_Functions::wp_font_library_preload_data();
 
 		// Get all registered routes and menu items
-		$menu_items = wp_get_font_library_menu_items();
-		$routes = wp_get_font_library_routes();
+		$menu_items = WP_Build_Pages_Font_Library_Page_Functions::wp_get_font_library_menu_items();
+		$routes = WP_Build_Pages_Font_Library_Page_Functions::wp_get_font_library_routes();
 
 		// Get boot module asset file for dependencies. Plugins that build their own
 		// boot module use it; everyone else falls back to the copy bundled with Core.
@@ -130,19 +130,19 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 			// This script serves two purposes:
 			// 1. It ensures all the globals that are made available to the modules are loaded.
 			// 2. It initializes the boot module as an inline script.
-			wp_register_script( 'font-library-prerequisites', '', $asset['dependencies'], $asset['version'], true );
+			WP_Functions_Wp_Scripts_Functions::wp_register_script( 'font-library-prerequisites', '', $asset['dependencies'], $asset['version'], true );
 
 			// Add inline script to initialize the app
 			$init_modules = [];
-			wp_add_inline_script(
+			WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 				'font-library-prerequisites',
 				sprintf(
 					'import("@wordpress/boot").then(mod => mod.init({mountId: "%s", menuItems: %s, routes: %s, initModules: %s, dashboardLink: "%s"}));',
 					'font-library-app',
-					wp_json_encode( $menu_items, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-					wp_json_encode( $routes, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-					wp_json_encode( $init_modules, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-					esc_url( admin_url( '/' ) )
+					WP_Functions_Functions::wp_json_encode( $menu_items, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+					WP_Functions_Functions::wp_json_encode( $routes, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+					WP_Functions_Functions::wp_json_encode( $init_modules, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+					WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( '/' ) )
 				)
 			);
 
@@ -150,10 +150,10 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 			$style_dependencies = array_filter(
 				$asset['dependencies'],
 				function ( $handle ) {
-					return wp_style_is( $handle, 'registered' );
+					return WP_Functions_Wp_Styles_Functions::wp_style_is( $handle, 'registered' );
 				}
 			);
-			wp_register_style( 'font-library-prerequisites', false, $style_dependencies, $asset['version'] );
+			WP_Functions_Wp_Styles_Functions::wp_register_style( 'font-library-prerequisites', false, $style_dependencies, $asset['version'] );
 
 			// Build dependencies for font-library module
 			$boot_dependencies = array(
@@ -198,26 +198,26 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 			);
 
 			// Dummy script module to ensure dependencies are loaded
-			wp_register_script_module(
+			WP_Script_Modules_Functions::wp_register_script_module(
 				'font-library',
 				$build_constants['build_url'] . 'pages/font-library/loader.js',
 				$boot_dependencies
 			);
 
 			// Enqueue the boot scripts and styles
-			wp_enqueue_script( 'font-library-prerequisites' );
-			wp_enqueue_script_module( 'font-library' );
-			wp_enqueue_style( 'font-library-prerequisites' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'font-library-prerequisites' );
+			WP_Script_Modules_Functions::wp_enqueue_script_module( 'font-library' );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'font-library-prerequisites' );
 		}
 
 		// Output the HTML
 		?>
 	<!DOCTYPE html>
-	<html <?php language_attributes(); ?>>
+	<html <?php WP_General_Template_Functions::language_attributes(); ?>>
 	<head>
-		<meta charset="<?php bloginfo( 'charset' ); ?>">
+		<meta charset="<?php WP_General_Template_Functions::bloginfo( 'charset' ); ?>">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title><?php echo esc_html( get_admin_page_title() ); ?></title>
+		<title><?php echo WP_Formatting_Functions::esc_html( WP_Admin_Plugin_Functions::get_admin_page_title() ); ?></title>
 		<style>
 			html {
 				background: #f1f1f1;
@@ -237,8 +237,8 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 		$hook_suffix = 'font-library';
 
 		// BEGIN see wp-admin/admin-header.php
-		print_admin_styles();
-		print_head_scripts();
+		WP_Script_Loader_Functions::print_admin_styles();
+		WP_Script_Loader_Functions::print_head_scripts();
 
 		/** This action is documented in wp-admin/admin-header.php */
 		do_action( "admin_head-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
@@ -259,9 +259,9 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 		// END see wp-admin/admin-header.php
 		?>
 		<div class="wrap hide-if-js" style="margin: 20px;">
-			<h1 class="wp-heading-inline"><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<h1 class="wp-heading-inline"><?php echo WP_Formatting_Functions::esc_html( WP_Admin_Plugin_Functions::get_admin_page_title() ); ?></h1>
 			<?php
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					__( 'This screen requires JavaScript. Enable JavaScript in your browser settings and reload the page.' ),
 					array( 'type' => 'error' )
 				);
@@ -275,11 +275,11 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 		do_action( 'admin_footer', $hook_suffix );
 
 		// Print import map first so it's available for inline scripts
-		wp_script_modules()->print_import_map();
-		print_footer_scripts();
-		wp_script_modules()->print_enqueued_script_modules();
-		wp_script_modules()->print_script_module_preloads();
-		wp_script_modules()->print_script_module_data();
+		WP_Script_Modules_Functions::wp_script_modules()->print_import_map();
+		WP_Script_Loader_Functions::print_footer_scripts();
+		WP_Script_Modules_Functions::wp_script_modules()->print_enqueued_script_modules();
+		WP_Script_Modules_Functions::wp_script_modules()->print_script_module_preloads();
+		WP_Script_Modules_Functions::wp_script_modules()->print_script_module_data();
 
 		/** This action is documented in wp-admin/admin-footer.php */
 		do_action( "admin_footer-{$hook_suffix}" ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
@@ -304,14 +304,14 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 				auth_redirect();
 			}
 
-			if ( ! current_user_can( 'edit_theme_options' ) ) {
-				wp_die(
+			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
+				WP_Functions_Functions::wp_die(
 					__( 'Sorry, you are not allowed to access this page.' ),
 					403
 				);
 			}
 
-			wp_font_library_render_page();
+			WP_Build_Pages_Font_Library_Page_Functions::wp_font_library_render_page();
 			exit;
 		}
 	}

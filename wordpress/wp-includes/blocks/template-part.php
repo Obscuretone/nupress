@@ -63,4 +63,4 @@ function build_template_part_block_variations() {
 function register_block_core_template_part() {
 	return WP_Blocks_Template_Part_Functions::register_block_core_template_part();
 }
-add_action( 'init', 'register_block_core_template_part' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_template_part' );

@@ -12,15 +12,15 @@ class WP_Blocks_Comment_Content_Functions {
 			return '';
 		}
 
-		$comment            = get_comment( $block->context['commentId'] );
-		$commenter          = wp_get_current_commenter();
+		$comment            = WP_Comment_Functions::get_comment( $block->context['commentId'] );
+		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
 		$show_pending_links = isset( $commenter['comment_author'] ) && $commenter['comment_author'];
 		if ( empty( $comment ) ) {
 			return '';
 		}
 
 		$args         = array();
-		$comment_text = get_comment_text( $comment, $args );
+		$comment_text = WP_Comment_Template_Functions::get_comment_text( $comment, $args );
 		if ( ! $comment_text ) {
 			return '';
 		}
@@ -30,7 +30,7 @@ class WP_Blocks_Comment_Content_Functions {
 
 		$moderation_note = '';
 		if ( '0' === $comment->comment_approved ) {
-			$commenter = wp_get_current_commenter();
+			$commenter = WP_Comment_Functions::wp_get_current_commenter();
 
 			if ( $commenter['comment_author_email'] ) {
 				$moderation_note = __( 'Your comment is awaiting moderation.' );
@@ -39,7 +39,7 @@ class WP_Blocks_Comment_Content_Functions {
 			}
 			$moderation_note = '<p><em class="comment-awaiting-moderation">' . $moderation_note . '</em></p>';
 			if ( ! $show_pending_links ) {
-				$comment_text = wp_kses( $comment_text, array() );
+				$comment_text = WP_Kses_Functions::wp_kses( $comment_text, array() );
 			}
 		}
 
@@ -63,7 +63,7 @@ class WP_Blocks_Comment_Content_Functions {
 
 	/** @see register_block_core_comment_content() */
 	public static function register_block_core_comment_content() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/comment-content',
 			array(
 				'render_callback' => 'render_block_core_comment_content',

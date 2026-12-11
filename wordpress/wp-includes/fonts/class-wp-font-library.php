@@ -52,7 +52,7 @@ class WP_Font_Library {
 				__( 'Font collection with slug: "%s" is already registered.' ),
 				$new_collection->slug
 			);
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				$error_message,
 				'6.5.0'
@@ -73,7 +73,7 @@ class WP_Font_Library {
 	 */
 	public function unregister_font_collection( string $slug ) {
 		if ( ! $this->is_collection_registered( $slug ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Font collection slug. */
 				sprintf( __( 'Font collection "%s" not found.' ), $slug ),

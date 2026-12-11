@@ -49,7 +49,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	 */
 	public function __construct( $parent_post_type = 'wp_global_styles' ) {
 		parent::__construct( $parent_post_type );
-		$post_type_object  = get_post_type_object( $parent_post_type );
+		$post_type_object  = WP_Post_Functions::get_post_type_object( $parent_post_type );
 		$parent_controller = $post_type_object->get_rest_controller();
 
 		if ( ! $parent_controller ) {
@@ -69,7 +69,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	 * @since 6.6.0 Added route to fetch individual global styles revisions.
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->parent_base . '/(?P<parent>[\d]+)/' . $this->rest_base,
 			array(
@@ -89,7 +89,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->parent_base . '/(?P<parent>[\d]+)/' . $this->rest_base . '/(?P<id>[\d]+)',
 			array(
@@ -153,19 +153,19 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 	public function get_items( $request ) {
 		$parent = $this->get_parent( $request['parent'] );
 
-		if ( is_wp_error( $parent ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parent ) ) {
 			return $parent;
 		}
 
 		$global_styles_config = $this->get_decoded_global_styles_json( $parent->post_content );
 
-		if ( is_wp_error( $global_styles_config ) ) {
+		if ( WP_Load_Functions::is_wp_error( $global_styles_config ) ) {
 			return $global_styles_config;
 		}
 
 		$is_head_request = $request->is_method( 'HEAD' );
 
-		if ( wp_revisions_enabled( $parent ) ) {
+		if ( WP_Revision_Functions::wp_revisions_enabled( $parent ) ) {
 			$registered = $this->get_collection_params();
 			$query_args = array(
 				'post_parent'    => $parent->ID,
@@ -252,7 +252,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 				$response[] = $this->prepare_response_for_collection( $data );
 			}
 
-			$response = rest_ensure_response( $response );
+			$response = WP_REST_Api_Functions::rest_ensure_response( $response );
 		} else {
 			$response = new WP_REST_Response( array() );
 		}
@@ -261,8 +261,8 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 		$response->header( 'X-WP-TotalPages', (int) $max_pages );
 
 		$request_params = $request->get_query_params();
-		$base_path      = rest_url( sprintf( '%s/%s/%d/%s', $this->namespace, $this->parent_base, $request['parent'], $this->rest_base ) );
-		$base           = add_query_arg( urlencode_deep( $request_params ), $base_path );
+		$base_path      = WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d/%s', $this->namespace, $this->parent_base, $request['parent'], $this->rest_base ) );
+		$base           = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), $base_path );
 
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
@@ -271,12 +271,12 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = add_query_arg( 'page', $prev_page, $base );
+			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $max_pages > $page ) {
 			$next_page = $page + 1;
-			$next_link = add_query_arg( 'page', $next_page, $base );
+			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}
@@ -303,7 +303,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 		$parent               = $this->get_parent( $request['parent'] );
 		$global_styles_config = $this->get_decoded_global_styles_json( $post->post_content );
 
-		if ( is_wp_error( $global_styles_config ) ) {
+		if ( WP_Load_Functions::is_wp_error( $global_styles_config ) ) {
 			return $global_styles_config;
 		}
 
@@ -318,51 +318,51 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 			 */
 			if ( ! empty( $global_styles_config['styles']['blocks'] ) ) {
 				$variations = WP_Theme_JSON_Resolver::get_style_variations( 'block' );
-				wp_register_block_style_variations_from_theme_json_partials( $variations );
+				WP_Block_Supports_Block_Style_Variations_Functions::wp_register_block_style_variations_from_theme_json_partials( $variations );
 			}
 
 			$theme_json           = new WP_Theme_JSON( $global_styles_config, 'custom' );
 			$global_styles_config = $theme_json->get_raw_data();
-			if ( rest_is_field_included( 'settings', $fields ) ) {
+			if ( WP_REST_Api_Functions::rest_is_field_included( 'settings', $fields ) ) {
 				$data['settings'] = ! empty( $global_styles_config['settings'] ) ? $global_styles_config['settings'] : new stdClass();
 			}
-			if ( rest_is_field_included( 'styles', $fields ) ) {
+			if ( WP_REST_Api_Functions::rest_is_field_included( 'styles', $fields ) ) {
 				$data['styles'] = ! empty( $global_styles_config['styles'] ) ? $global_styles_config['styles'] : new stdClass();
 			}
 		}
 
-		if ( rest_is_field_included( 'author', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'author', $fields ) ) {
 			$data['author'] = (int) $post->post_author;
 		}
 
-		if ( rest_is_field_included( 'date', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'date', $fields ) ) {
 			$data['date'] = $this->prepare_date_response( $post->post_date_gmt, $post->post_date );
 		}
 
-		if ( rest_is_field_included( 'date_gmt', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'date_gmt', $fields ) ) {
 			$data['date_gmt'] = $this->prepare_date_response( $post->post_date_gmt );
 		}
 
-		if ( rest_is_field_included( 'id', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'id', $fields ) ) {
 			$data['id'] = (int) $post->ID;
 		}
 
-		if ( rest_is_field_included( 'modified', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'modified', $fields ) ) {
 			$data['modified'] = $this->prepare_date_response( $post->post_modified_gmt, $post->post_modified );
 		}
 
-		if ( rest_is_field_included( 'modified_gmt', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'modified_gmt', $fields ) ) {
 			$data['modified_gmt'] = $this->prepare_date_response( $post->post_modified_gmt );
 		}
 
-		if ( rest_is_field_included( 'parent', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'parent', $fields ) ) {
 			$data['parent'] = (int) $parent->ID;
 		}
 
 		$context             = ! empty( $request['context'] ) ? $request['context'] : 'view';
 		$data                = $this->add_additional_fields_to_object( $data, $request );
 		$data                = $this->filter_response_by_context( $data, $context );
-		$response            = rest_ensure_response( $data );
+		$response            = WP_REST_Api_Functions::rest_ensure_response( $data );
 		$resolved_theme_uris = WP_Theme_JSON_Resolver::get_resolved_theme_uris( $theme_json );
 
 		if ( ! empty( $resolved_theme_uris ) ) {

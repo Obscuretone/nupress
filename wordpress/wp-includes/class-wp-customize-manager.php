@@ -268,7 +268,7 @@ final class WP_Customize_Manager {
 
 		// Note that the UUID format will be validated in the setup_theme() method.
 		if ( ! isset( $args['changeset_uuid'] ) ) {
-			$args['changeset_uuid'] = wp_generate_uuid4();
+			$args['changeset_uuid'] = WP_Functions_Functions::wp_generate_uuid4();
 		}
 
 		/*
@@ -277,22 +277,22 @@ final class WP_Customize_Manager {
 		 */
 		if ( ! isset( $args['theme'] ) ) {
 			if ( isset( $_REQUEST['customize_theme'] ) ) {
-				$args['theme'] = wp_unslash( $_REQUEST['customize_theme'] );
+				$args['theme'] = WP_Formatting_Functions::wp_unslash( $_REQUEST['customize_theme'] );
 			} elseif ( isset( $_REQUEST['theme'] ) ) { // Deprecated.
-				$args['theme'] = wp_unslash( $_REQUEST['theme'] );
+				$args['theme'] = WP_Formatting_Functions::wp_unslash( $_REQUEST['theme'] );
 			}
 		}
 		if ( ! isset( $args['messenger_channel'] ) && isset( $_REQUEST['customize_messenger_channel'] ) ) {
-			$args['messenger_channel'] = sanitize_key( wp_unslash( $_REQUEST['customize_messenger_channel'] ) );
+			$args['messenger_channel'] = WP_Formatting_Functions::sanitize_key( WP_Formatting_Functions::wp_unslash( $_REQUEST['customize_messenger_channel'] ) );
 		}
 
 		// Do not load 'widgets' component if a block theme is activated.
-		if ( ! wp_is_block_theme() ) {
+		if ( ! WP_Theme_Functions::wp_is_block_theme() ) {
 			$this->components[] = 'widgets';
 		}
 
-		$this->original_stylesheet = get_stylesheet();
-		$this->theme               = wp_get_theme( 0 === validate_file( $args['theme'] ) ? $args['theme'] : null );
+		$this->original_stylesheet = WP_Theme_Functions::get_stylesheet();
+		$this->theme               = WP_Theme_Functions::wp_get_theme( 0 === WP_Functions_Functions::validate_file( $args['theme'] ) ? $args['theme'] : null );
 		$this->messenger_channel   = $args['messenger_channel'];
 		$this->_changeset_uuid     = $args['changeset_uuid'];
 
@@ -371,46 +371,46 @@ final class WP_Customize_Manager {
 			$this->nav_menus = new WP_Customize_Nav_Menus( $this );
 		}
 
-		add_action( 'setup_theme', array( $this, 'setup_theme' ) );
-		add_action( 'wp_loaded', array( $this, 'wp_loaded' ) );
+		WP_Plugin_Functions::add_action( 'setup_theme', array( $this, 'setup_theme' ) );
+		WP_Plugin_Functions::add_action( 'wp_loaded', array( $this, 'wp_loaded' ) );
 
 		// Do not spawn cron (especially the alternate cron) while running the Customizer.
-		remove_action( 'init', 'wp_cron' );
+		WP_Plugin_Functions::remove_action( 'init', 'wp_cron' );
 
 		// Do not run update checks when rendering the controls.
-		remove_action( 'admin_init', '_maybe_update_core' );
-		remove_action( 'admin_init', '_maybe_update_plugins' );
-		remove_action( 'admin_init', '_maybe_update_themes' );
+		WP_Plugin_Functions::remove_action( 'admin_init', '_maybe_update_core' );
+		WP_Plugin_Functions::remove_action( 'admin_init', '_maybe_update_plugins' );
+		WP_Plugin_Functions::remove_action( 'admin_init', '_maybe_update_themes' );
 
-		add_action( 'wp_ajax_customize_save', array( $this, 'save' ) );
-		add_action( 'wp_ajax_customize_trash', array( $this, 'handle_changeset_trash_request' ) );
-		add_action( 'wp_ajax_customize_refresh_nonces', array( $this, 'refresh_nonces' ) );
-		add_action( 'wp_ajax_customize_load_themes', array( $this, 'handle_load_themes_request' ) );
-		add_filter( 'heartbeat_settings', array( $this, 'add_customize_screen_to_heartbeat_settings' ) );
-		add_filter( 'heartbeat_received', array( $this, 'check_changeset_lock_with_heartbeat' ), 10, 3 );
-		add_action( 'wp_ajax_customize_override_changeset_lock', array( $this, 'handle_override_changeset_lock_request' ) );
-		add_action( 'wp_ajax_customize_dismiss_autosave_or_lock', array( $this, 'handle_dismiss_autosave_or_lock_request' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_customize_save', array( $this, 'save' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_customize_trash', array( $this, 'handle_changeset_trash_request' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_customize_refresh_nonces', array( $this, 'refresh_nonces' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_customize_load_themes', array( $this, 'handle_load_themes_request' ) );
+		WP_Plugin_Functions::add_filter( 'heartbeat_settings', array( $this, 'add_customize_screen_to_heartbeat_settings' ) );
+		WP_Plugin_Functions::add_filter( 'heartbeat_received', array( $this, 'check_changeset_lock_with_heartbeat' ), 10, 3 );
+		WP_Plugin_Functions::add_action( 'wp_ajax_customize_override_changeset_lock', array( $this, 'handle_override_changeset_lock_request' ) );
+		WP_Plugin_Functions::add_action( 'wp_ajax_customize_dismiss_autosave_or_lock', array( $this, 'handle_dismiss_autosave_or_lock_request' ) );
 
-		add_action( 'customize_register', array( $this, 'register_controls' ) );
-		add_action( 'customize_register', array( $this, 'register_dynamic_settings' ), 11 ); // Allow code to create settings first.
-		add_action( 'customize_controls_init', array( $this, 'prepare_controls' ) );
-		add_action( 'customize_controls_enqueue_scripts', array( $this, 'enqueue_control_scripts' ) );
+		WP_Plugin_Functions::add_action( 'customize_register', array( $this, 'register_controls' ) );
+		WP_Plugin_Functions::add_action( 'customize_register', array( $this, 'register_dynamic_settings' ), 11 ); // Allow code to create settings first.
+		WP_Plugin_Functions::add_action( 'customize_controls_init', array( $this, 'prepare_controls' ) );
+		WP_Plugin_Functions::add_action( 'customize_controls_enqueue_scripts', array( $this, 'enqueue_control_scripts' ) );
 
 		// Render Common, Panel, Section, and Control templates.
-		add_action( 'customize_controls_print_footer_scripts', array( $this, 'render_panel_templates' ), 1 );
-		add_action( 'customize_controls_print_footer_scripts', array( $this, 'render_section_templates' ), 1 );
-		add_action( 'customize_controls_print_footer_scripts', array( $this, 'render_control_templates' ), 1 );
+		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'render_panel_templates' ), 1 );
+		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'render_section_templates' ), 1 );
+		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'render_control_templates' ), 1 );
 
 		// Export header video settings with the partial response.
-		add_filter( 'customize_render_partials_response', array( $this, 'export_header_video_settings' ), 10, 3 );
+		WP_Plugin_Functions::add_filter( 'customize_render_partials_response', array( $this, 'export_header_video_settings' ), 10, 3 );
 
 		// Export the settings to JS via the _wpCustomizeSettings variable.
-		add_action( 'customize_controls_print_footer_scripts', array( $this, 'customize_pane_settings' ), 1000 );
+		WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', array( $this, 'customize_pane_settings' ), 1000 );
 
 		// Add theme update notices.
-		if ( current_user_can( 'install_themes' ) || current_user_can( 'update_themes' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) || WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
 			WP_Admin_Update_Functions::register_legacy_functions();
-			add_action( 'customize_controls_print_footer_scripts', 'wp_print_admin_notice_templates' );
+			WP_Plugin_Functions::add_action( 'customize_controls_print_footer_scripts', 'wp_print_admin_notice_templates' );
 		}
 	}
 
@@ -424,7 +424,7 @@ final class WP_Customize_Manager {
 	 * @return bool True if it's an Ajax request, false otherwise.
 	 */
 	public function doing_ajax( $action = null ) {
-		if ( ! wp_doing_ajax() ) {
+		if ( ! WP_Load_Functions::wp_doing_ajax() ) {
 			return false;
 		}
 
@@ -435,7 +435,7 @@ final class WP_Customize_Manager {
 			 * Note: we can't just use doing_action( "wp_ajax_{$action}" ) because we need
 			 * to check before admin-ajax.php gets to that point.
 			 */
-			return isset( $_REQUEST['action'] ) && wp_unslash( $_REQUEST['action'] ) === $action;
+			return isset( $_REQUEST['action'] ) && WP_Formatting_Functions::wp_unslash( $_REQUEST['action'] ) === $action;
 		}
 	}
 
@@ -451,7 +451,7 @@ final class WP_Customize_Manager {
 	 */
 	protected function wp_die( $ajax_message, $message = null ) {
 		if ( $this->doing_ajax() ) {
-			wp_die( $ajax_message );
+			WP_Functions_Functions::wp_die( $ajax_message );
 		}
 
 		if ( ! $message ) {
@@ -460,13 +460,13 @@ final class WP_Customize_Manager {
 
 		if ( $this->messenger_channel ) {
 			ob_start();
-			wp_enqueue_scripts();
-			wp_print_scripts( array( 'customize-base' ) );
+			WP_Script_Loader_Functions::wp_enqueue_scripts();
+			WP_Functions_Wp_Scripts_Functions::wp_print_scripts( array( 'customize-base' ) );
 
 			$settings = array(
 				'messengerArgs' => array(
 					'channel' => $this->messenger_channel,
-					'url'     => wp_customize_url(),
+					'url'     => WP_Theme_Functions::wp_customize_url(),
 				),
 				'error'         => $ajax_message,
 			);
@@ -477,13 +477,13 @@ final class WP_Customize_Manager {
 			( function( api, settings ) {
 				var preview = new api.Messenger( settings.messengerArgs );
 				preview.send( 'iframe-loading-error', settings.error );
-			} )( wp.customize, <?php echo wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
+			} )( wp.customize, <?php echo WP_Functions_Functions::wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
 			</script>
 			<?php
-			$message .= wp_get_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
+			$message .= WP_Script_Loader_Functions::wp_get_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 		}
 
-		wp_die( $message );
+		WP_Functions_Functions::wp_die( $message );
 	}
 
 	/**
@@ -495,7 +495,7 @@ final class WP_Customize_Manager {
 	 * @return callable Die handler.
 	 */
 	public function wp_die_handler() {
-		_deprecated_function( __METHOD__, '4.7.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.7.0' );
 
 		if ( $this->doing_ajax() || isset( $_POST['customized'] ) ) {
 			return '_ajax_wp_die_handler';
@@ -517,11 +517,11 @@ final class WP_Customize_Manager {
 		global $pagenow;
 
 		// Check permissions for customize.php access since this method is called before customize.php can run any code.
-		if ( 'customize.php' === $pagenow && ! current_user_can( 'customize' ) ) {
+		if ( 'customize.php' === $pagenow && ! WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 			if ( ! is_user_logged_in() ) {
 				auth_redirect();
 			} else {
-				wp_die(
+				WP_Functions_Functions::wp_die(
 					'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 					'<p>' . __( 'Sorry, you are not allowed to customize this site.' ) . '</p>',
 					403
@@ -531,7 +531,7 @@ final class WP_Customize_Manager {
 		}
 
 		// If a changeset was provided is invalid.
-		if ( isset( $this->_changeset_uuid ) && false !== $this->_changeset_uuid && ! wp_is_uuid( $this->_changeset_uuid ) ) {
+		if ( isset( $this->_changeset_uuid ) && false !== $this->_changeset_uuid && ! WP_Functions_Functions::wp_is_uuid( $this->_changeset_uuid ) ) {
 			$this->wp_die( -1, __( 'Invalid changeset UUID' ) );
 		}
 
@@ -548,7 +548,7 @@ final class WP_Customize_Manager {
 			||
 			check_ajax_referer( 'preview-customize_' . $this->get_stylesheet(), 'customize_preview_nonce', false )
 		);
-		if ( ! current_user_can( 'customize' ) || ! $has_post_data_nonce ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) || ! $has_post_data_nonce ) {
 			unset( $_POST['customized'] );
 			unset( $_REQUEST['customized'] );
 		}
@@ -558,28 +558,28 @@ final class WP_Customize_Manager {
 		 * In this way, the UUID serves as a secret key. If the messenger channel is present,
 		 * then send unauthenticated code to prompt re-auth.
 		 */
-		if ( ! current_user_can( 'customize' ) && ! $this->changeset_post_id() ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) && ! $this->changeset_post_id() ) {
 			$this->wp_die( $this->messenger_channel ? 0 : -1, __( 'Non-existent changeset UUID.' ) );
 		}
 
 		if ( ! headers_sent() ) {
-			send_origin_headers();
+			WP_HTTP_Functions::send_origin_headers();
 		}
 
 		// Hide the admin bar if we're embedded in the customizer iframe.
 		if ( $this->messenger_channel ) {
-			show_admin_bar( false );
+			WP_Admin_Bar_Functions::show_admin_bar( false );
 		}
 
 		if ( $this->is_theme_active() ) {
 			// Once the theme is loaded, we'll validate it.
-			add_action( 'after_setup_theme', array( $this, 'after_setup_theme' ) );
+			WP_Plugin_Functions::add_action( 'after_setup_theme', array( $this, 'after_setup_theme' ) );
 		} else {
 			/*
 			 * If the requested theme is not the active theme and the user doesn't have
 			 * the switch_themes cap, bail.
 			 */
-			if ( ! current_user_can( 'switch_themes' ) ) {
+			if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 				$this->wp_die( -1, __( 'Sorry, you are not allowed to edit theme options on this site.' ) );
 			}
 
@@ -595,15 +595,15 @@ final class WP_Customize_Manager {
 		}
 
 		// Make sure changeset UUID is established immediately after the theme is loaded.
-		add_action( 'after_setup_theme', array( $this, 'establish_loaded_changeset' ), 5 );
+		WP_Plugin_Functions::add_action( 'after_setup_theme', array( $this, 'establish_loaded_changeset' ), 5 );
 
 		/*
 		 * Import theme starter content for fresh installations when landing in the customizer.
 		 * Import starter content at after_setup_theme:100 so that any
 		 * add_theme_support( 'starter-content' ) calls will have been made.
 		 */
-		if ( get_option( 'fresh_site' ) && 'customize.php' === $pagenow ) {
-			add_action( 'after_setup_theme', array( $this, 'import_theme_starter_content' ), 100 );
+		if ( WP_Option_Functions::get_option( 'fresh_site' ) && 'customize.php' === $pagenow ) {
+			WP_Plugin_Functions::add_action( 'after_setup_theme', array( $this, 'import_theme_starter_content' ), 100 );
 		}
 
 		$this->start_previewing_theme();
@@ -634,10 +634,10 @@ final class WP_Customize_Manager {
 			 * disclose its state, since the UUID serves as the secret key for previewing. Unauthorized requests
 			 * get a fresh UUID instead, which matches no changeset and is rejected in {@see self::setup_theme()}.
 			 */
-			if ( ! $this->branching() && $this->is_theme_active() && current_user_can( 'customize' ) ) {
+			if ( ! $this->branching() && $this->is_theme_active() && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 				$unpublished_changeset_posts = $this->get_changeset_posts(
 					array(
-						'post_status'               => array_diff( get_post_stati(), array( 'auto-draft', 'publish', 'trash', 'inherit', 'private' ) ),
+						'post_status'               => array_diff( WP_Post_Functions::get_post_stati(), array( 'auto-draft', 'publish', 'trash', 'inherit', 'private' ) ),
 						'exclude_restore_dismissed' => false,
 						'author'                    => 'any',
 						'posts_per_page'            => 1,
@@ -646,20 +646,20 @@ final class WP_Customize_Manager {
 					)
 				);
 				$unpublished_changeset_post  = array_shift( $unpublished_changeset_posts );
-				if ( ! empty( $unpublished_changeset_post ) && wp_is_uuid( $unpublished_changeset_post->post_name ) ) {
+				if ( ! empty( $unpublished_changeset_post ) && WP_Functions_Functions::wp_is_uuid( $unpublished_changeset_post->post_name ) ) {
 					$changeset_uuid = $unpublished_changeset_post->post_name;
 				}
 			}
 
 			// If no changeset UUID has been set yet, then generate a new one.
 			if ( empty( $changeset_uuid ) ) {
-				$changeset_uuid = wp_generate_uuid4();
+				$changeset_uuid = WP_Functions_Functions::wp_generate_uuid4();
 			}
 
 			$this->_changeset_uuid = $changeset_uuid;
 		}
 
-		if ( is_admin() && 'customize.php' === $pagenow ) {
+		if ( WP_Load_Functions::is_admin() && 'customize.php' === $pagenow ) {
 			$this->set_changeset_lock( $this->changeset_post_id() );
 		}
 	}
@@ -671,7 +671,7 @@ final class WP_Customize_Manager {
 	 */
 	public function after_setup_theme() {
 		$doing_ajax_or_is_customized = ( $this->doing_ajax() || isset( $_POST['customized'] ) );
-		if ( ! $doing_ajax_or_is_customized && ! validate_current_theme() ) {
+		if ( ! $doing_ajax_or_is_customized && ! WP_Theme_Functions::validate_current_theme() ) {
 			wp_redirect( 'themes.php?broken=true' );
 			exit;
 		}
@@ -692,17 +692,17 @@ final class WP_Customize_Manager {
 		$this->previewing = true;
 
 		if ( ! $this->is_theme_active() ) {
-			add_filter( 'template', array( $this, 'get_template' ) );
-			add_filter( 'stylesheet', array( $this, 'get_stylesheet' ) );
-			add_filter( 'pre_option_current_theme', array( $this, 'current_theme' ) );
+			WP_Plugin_Functions::add_filter( 'template', array( $this, 'get_template' ) );
+			WP_Plugin_Functions::add_filter( 'stylesheet', array( $this, 'get_stylesheet' ) );
+			WP_Plugin_Functions::add_filter( 'pre_option_current_theme', array( $this, 'current_theme' ) );
 
 			// @link: https://core.trac.wordpress.org/ticket/20027
-			add_filter( 'pre_option_stylesheet', array( $this, 'get_stylesheet' ) );
-			add_filter( 'pre_option_template', array( $this, 'get_template' ) );
+			WP_Plugin_Functions::add_filter( 'pre_option_stylesheet', array( $this, 'get_stylesheet' ) );
+			WP_Plugin_Functions::add_filter( 'pre_option_template', array( $this, 'get_template' ) );
 
 			// Handle custom theme roots.
-			add_filter( 'pre_option_stylesheet_root', array( $this, 'get_stylesheet_root' ) );
-			add_filter( 'pre_option_template_root', array( $this, 'get_template_root' ) );
+			WP_Plugin_Functions::add_filter( 'pre_option_stylesheet_root', array( $this, 'get_stylesheet_root' ) );
+			WP_Plugin_Functions::add_filter( 'pre_option_template_root', array( $this, 'get_template_root' ) );
 		}
 
 		/**
@@ -730,17 +730,17 @@ final class WP_Customize_Manager {
 		$this->previewing = false;
 
 		if ( ! $this->is_theme_active() ) {
-			remove_filter( 'template', array( $this, 'get_template' ) );
-			remove_filter( 'stylesheet', array( $this, 'get_stylesheet' ) );
-			remove_filter( 'pre_option_current_theme', array( $this, 'current_theme' ) );
+			WP_Plugin_Functions::remove_filter( 'template', array( $this, 'get_template' ) );
+			WP_Plugin_Functions::remove_filter( 'stylesheet', array( $this, 'get_stylesheet' ) );
+			WP_Plugin_Functions::remove_filter( 'pre_option_current_theme', array( $this, 'current_theme' ) );
 
 			// @link: https://core.trac.wordpress.org/ticket/20027
-			remove_filter( 'pre_option_stylesheet', array( $this, 'get_stylesheet' ) );
-			remove_filter( 'pre_option_template', array( $this, 'get_template' ) );
+			WP_Plugin_Functions::remove_filter( 'pre_option_stylesheet', array( $this, 'get_stylesheet' ) );
+			WP_Plugin_Functions::remove_filter( 'pre_option_template', array( $this, 'get_template' ) );
 
 			// Handle custom theme roots.
-			remove_filter( 'pre_option_stylesheet_root', array( $this, 'get_stylesheet_root' ) );
-			remove_filter( 'pre_option_template_root', array( $this, 'get_template_root' ) );
+			WP_Plugin_Functions::remove_filter( 'pre_option_stylesheet_root', array( $this, 'get_stylesheet_root' ) );
+			WP_Plugin_Functions::remove_filter( 'pre_option_template_root', array( $this, 'get_template_root' ) );
 		}
 
 		/**
@@ -845,7 +845,7 @@ final class WP_Customize_Manager {
 	 */
 	public function theme() {
 		if ( ! $this->theme ) {
-			$this->theme = wp_get_theme();
+			$this->theme = WP_Theme_Functions::wp_get_theme();
 		}
 		return $this->theme;
 	}
@@ -959,7 +959,7 @@ final class WP_Customize_Manager {
 			}
 		}
 
-		if ( $this->is_preview() && ! is_admin() ) {
+		if ( $this->is_preview() && ! WP_Load_Functions::is_admin() ) {
 			$this->customize_preview_init();
 		}
 	}
@@ -977,9 +977,9 @@ final class WP_Customize_Manager {
 	 * @return int
 	 */
 	public function wp_redirect_status( $status ) {
-		_deprecated_function( __FUNCTION__, '4.7.0' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '4.7.0' );
 
-		if ( $this->is_preview() && ! is_admin() ) {
+		if ( $this->is_preview() && ! WP_Load_Functions::is_admin() ) {
 			return 200;
 		}
 
@@ -997,14 +997,14 @@ final class WP_Customize_Manager {
 	public function find_changeset_post_id( $uuid ) {
 		$cache_group       = 'customize_changeset_post';
 		$changeset_post_id = wp_cache_get( $uuid, $cache_group );
-		if ( $changeset_post_id && 'customize_changeset' === get_post_type( $changeset_post_id ) ) {
+		if ( $changeset_post_id && 'customize_changeset' === WP_Post_Functions::get_post_type( $changeset_post_id ) ) {
 			return $changeset_post_id;
 		}
 
 		$changeset_post_query = new WP_Query(
 			array(
 				'post_type'              => 'customize_changeset',
-				'post_status'            => get_post_stati(),
+				'post_status'            => WP_Post_Functions::get_post_stati(),
 				'name'                   => $uuid,
 				'posts_per_page'         => 1,
 				'no_found_rows'          => true,
@@ -1053,8 +1053,8 @@ final class WP_Customize_Manager {
 			'update_post_term_cache'    => false,
 			'lazy_load_term_meta'       => false,
 		);
-		if ( get_current_user_id() ) {
-			$default_args['author'] = get_current_user_id();
+		if ( WP_User_Functions::get_current_user_id() ) {
+			$default_args['author'] = WP_User_Functions::get_current_user_id();
 		}
 		$args = array_merge( $default_args, $args );
 
@@ -1068,7 +1068,7 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		return get_posts( $args );
+		return WP_Post_Functions::get_posts( $args );
 	}
 
 	/**
@@ -1090,7 +1090,7 @@ final class WP_Customize_Manager {
 			if ( $autosave_autodraft_post->ID === $this->changeset_post_id() ) {
 				continue;
 			}
-			if ( update_post_meta( $autosave_autodraft_post->ID, '_customize_restore_dismissed', true ) ) {
+			if ( WP_Post_Functions::update_post_meta( $autosave_autodraft_post->ID, '_customize_restore_dismissed', true ) ) {
 				++$dismissed;
 			}
 		}
@@ -1130,12 +1130,12 @@ final class WP_Customize_Manager {
 		if ( ! $post_id ) {
 			return new WP_Error( 'empty_post_id' );
 		}
-		$changeset_post = get_post( $post_id );
+		$changeset_post = WP_Post_Functions::get_post( $post_id );
 		if ( ! $changeset_post ) {
 			return new WP_Error( 'missing_post' );
 		}
 		if ( 'revision' === $changeset_post->post_type ) {
-			if ( 'customize_changeset' !== get_post_type( $changeset_post->post_parent ) ) {
+			if ( 'customize_changeset' !== WP_Post_Functions::get_post_type( $changeset_post->post_parent ) ) {
 				return new WP_Error( 'wrong_post_type' );
 			}
 		} elseif ( 'customize_changeset' !== $changeset_post->post_type ) {
@@ -1169,10 +1169,10 @@ final class WP_Customize_Manager {
 			$this->_changeset_data = array();
 		} else {
 			if ( $this->autosaved() && is_user_logged_in() ) {
-				$autosave_post = wp_get_post_autosave( $changeset_post_id, get_current_user_id() );
+				$autosave_post = WP_Revision_Functions::wp_get_post_autosave( $changeset_post_id, WP_User_Functions::get_current_user_id() );
 				if ( $autosave_post ) {
 					$data = $this->get_changeset_post_data( $autosave_post->ID );
-					if ( ! is_wp_error( $data ) ) {
+					if ( ! WP_Load_Functions::is_wp_error( $data ) ) {
 						$this->_changeset_data = $data;
 					}
 				}
@@ -1181,7 +1181,7 @@ final class WP_Customize_Manager {
 			// Load data from the changeset if it was not loaded from an autosave.
 			if ( ! isset( $this->_changeset_data ) ) {
 				$data = $this->get_changeset_post_data( $changeset_post_id );
-				if ( ! is_wp_error( $data ) ) {
+				if ( ! WP_Load_Functions::is_wp_error( $data ) ) {
 					$this->_changeset_data = $data;
 				} else {
 					$this->_changeset_data = array();
@@ -1208,7 +1208,7 @@ final class WP_Customize_Manager {
 	 */
 	public function import_theme_starter_content( $starter_content = array() ) {
 		if ( empty( $starter_content ) ) {
-			$starter_content = get_theme_starter_content();
+			$starter_content = WP_Theme_Functions::get_theme_starter_content();
 		}
 
 		$changeset_data = array();
@@ -1223,7 +1223,7 @@ final class WP_Customize_Manager {
 			 * flags, thus resulting in duplicates being created since they fail
 			 * to get re-used. See #40146.
 			 */
-			if ( 'auto-draft' !== get_post_status( $this->changeset_post_id() ) ) {
+			if ( 'auto-draft' !== WP_Post_Functions::get_post_status( $this->changeset_post_id() ) ) {
 				return;
 			}
 
@@ -1247,7 +1247,7 @@ final class WP_Customize_Manager {
 				if ( ! isset( $max_widget_numbers[ $id_base ] ) ) {
 
 					// When $settings is an array-like object, get an intrinsic array for use with array_keys().
-					$settings = get_option( "widget_{$id_base}", array() );
+					$settings = WP_Option_Functions::get_option( "widget_{$id_base}", array() );
 					if ( $settings instanceof ArrayObject || $settings instanceof ArrayIterator ) {
 						$settings = $settings->getArrayCopy();
 					}
@@ -1301,7 +1301,7 @@ final class WP_Customize_Manager {
 				continue;
 			}
 			if ( empty( $posts[ $post_symbol ]['post_name'] ) ) {
-				$posts[ $post_symbol ]['post_name'] = sanitize_title( $posts[ $post_symbol ]['post_title'] );
+				$posts[ $post_symbol ]['post_name'] = WP_Formatting_Functions::sanitize_title( $posts[ $post_symbol ]['post_title'] );
 			}
 			if ( empty( $posts[ $post_symbol ]['post_type'] ) ) {
 				$posts[ $post_symbol ]['post_type'] = 'post';
@@ -1309,15 +1309,15 @@ final class WP_Customize_Manager {
 			$needed_posts[ $posts[ $post_symbol ]['post_type'] . ':' . $posts[ $post_symbol ]['post_name'] ] = true;
 		}
 		$all_post_slugs = array_merge(
-			wp_list_pluck( $attachments, 'post_name' ),
-			wp_list_pluck( $posts, 'post_name' )
+			WP_Functions_Functions::wp_list_pluck( $attachments, 'post_name' ),
+			WP_Functions_Functions::wp_list_pluck( $posts, 'post_name' )
 		);
 
 		/*
 		 * Obtain all post types referenced in starter content to use in query.
 		 * This is needed because 'any' will not account for post types not yet registered.
 		 */
-		$post_types = array_filter( array_merge( array( 'attachment' ), wp_list_pluck( $posts, 'post_type' ) ) );
+		$post_types = array_filter( array_merge( array( 'attachment' ), WP_Functions_Functions::wp_list_pluck( $posts, 'post_type' ) ) );
 
 		// Re-use auto-draft starter content posts referenced in the current customized state.
 		$existing_starter_content_posts = array();
@@ -1333,7 +1333,7 @@ final class WP_Customize_Manager {
 			foreach ( $existing_posts_query->posts as $existing_post ) {
 				$post_name = $existing_post->post_name;
 				if ( empty( $post_name ) ) {
-					$post_name = get_post_meta( $existing_post->ID, '_customize_draft_post_name', true );
+					$post_name = WP_Post_Functions::get_post_meta( $existing_post->ID, '_customize_draft_post_name', true );
 				}
 				$existing_starter_content_posts[ $existing_post->post_type . ':' . $post_name ] = $existing_post;
 			}
@@ -1344,7 +1344,7 @@ final class WP_Customize_Manager {
 			$existing_posts_query = new WP_Query(
 				array(
 					'post_name__in'  => $all_post_slugs,
-					'post_status'    => array_diff( get_post_stati(), array( 'auto-draft' ) ),
+					'post_status'    => array_diff( WP_Post_Functions::get_post_stati(), array( 'auto-draft' ) ),
 					'post_type'      => 'any',
 					'posts_per_page' => -1,
 				)
@@ -1372,16 +1372,16 @@ final class WP_Customize_Manager {
 				if ( isset( $existing_starter_content_posts[ 'attachment:' . $attachment['post_name'] ] ) ) {
 					$attachment_post = $existing_starter_content_posts[ 'attachment:' . $attachment['post_name'] ];
 					$attachment_id   = $attachment_post->ID;
-					$attached_file   = get_attached_file( $attachment_id );
+					$attached_file   = WP_Post_Functions::get_attached_file( $attachment_id );
 					if ( empty( $attached_file ) || ! file_exists( $attached_file ) ) {
 						$attachment_id = null;
 						$attached_file = null;
-					} elseif ( $this->get_stylesheet() !== get_post_meta( $attachment_post->ID, '_starter_content_theme', true ) ) {
+					} elseif ( $this->get_stylesheet() !== WP_Post_Functions::get_post_meta( $attachment_post->ID, '_starter_content_theme', true ) ) {
 
 						// Re-generate attachment metadata since it was previously generated for a different theme.
-						$metadata = wp_generate_attachment_metadata( $attachment_post->ID, $attached_file );
-						wp_update_attachment_metadata( $attachment_id, $metadata );
-						update_post_meta( $attachment_id, '_starter_content_theme', $this->get_stylesheet() );
+						$metadata = WP_Admin_Image_Functions::wp_generate_attachment_metadata( $attachment_post->ID, $attached_file );
+						WP_Post_Functions::wp_update_attachment_metadata( $attachment_id, $metadata );
+						WP_Post_Functions::update_post_meta( $attachment_id, '_starter_content_theme', $this->get_stylesheet() );
 					}
 				}
 
@@ -1389,7 +1389,7 @@ final class WP_Customize_Manager {
 				if ( ! $attachment_id ) {
 
 					// Copy file to temp location so that original file won't get deleted from theme after sideloading.
-					$temp_file_name = wp_tempnam( wp_basename( $file_path ) );
+					$temp_file_name = WP_Admin_File_Functions::wp_tempnam( WP_Formatting_Functions::wp_basename( $file_path ) );
 					if ( $temp_file_name && copy( $file_path, $temp_file_name ) ) {
 						$file_array['tmp_name'] = $temp_file_name;
 					}
@@ -1398,18 +1398,18 @@ final class WP_Customize_Manager {
 					}
 
 					$attachment_post_data = array_merge(
-						wp_array_slice_assoc( $attachment, array( 'post_title', 'post_content', 'post_excerpt' ) ),
+						WP_Functions_Functions::wp_array_slice_assoc( $attachment, array( 'post_title', 'post_content', 'post_excerpt' ) ),
 						array(
 							'post_status' => 'auto-draft', // So attachment will be garbage collected in a week if changeset is never published.
 						)
 					);
 
-					$attachment_id = media_handle_sideload( $file_array, 0, null, $attachment_post_data );
-					if ( is_wp_error( $attachment_id ) ) {
+					$attachment_id = WP_Admin_Media_Functions::media_handle_sideload( $file_array, 0, null, $attachment_post_data );
+					if ( WP_Load_Functions::is_wp_error( $attachment_id ) ) {
 						continue;
 					}
-					update_post_meta( $attachment_id, '_starter_content_theme', $this->get_stylesheet() );
-					update_post_meta( $attachment_id, '_customize_draft_post_name', $attachment['post_name'] );
+					WP_Post_Functions::update_post_meta( $attachment_id, '_starter_content_theme', $this->get_stylesheet() );
+					WP_Post_Functions::update_post_meta( $attachment_id, '_customize_draft_post_name', $attachment['post_name'] );
 				}
 
 				$attachment_ids[ $symbol ] = $attachment_id;
@@ -1427,7 +1427,7 @@ final class WP_Customize_Manager {
 				if ( ! empty( $posts[ $post_symbol ]['post_name'] ) ) {
 					$post_name = $posts[ $post_symbol ]['post_name'];
 				} elseif ( ! empty( $posts[ $post_symbol ]['post_title'] ) ) {
-					$post_name = sanitize_title( $posts[ $post_symbol ]['post_title'] );
+					$post_name = WP_Formatting_Functions::sanitize_title( $posts[ $post_symbol ]['post_title'] );
 				} else {
 					continue;
 				}
@@ -1455,7 +1455,7 @@ final class WP_Customize_Manager {
 				}
 			}
 
-			$starter_content_auto_draft_post_ids = array_merge( $starter_content_auto_draft_post_ids, wp_list_pluck( $posts, 'ID' ) );
+			$starter_content_auto_draft_post_ids = array_merge( $starter_content_auto_draft_post_ids, WP_Functions_Functions::wp_list_pluck( $posts, 'ID' ) );
 		}
 
 		// The nav_menus_created_posts setting is why nav_menus component is dependency for adding posts.
@@ -1520,7 +1520,7 @@ final class WP_Customize_Manager {
 					if ( 'post_type' === $nav_menu_item['type'] && preg_match( '/^{{(?P<symbol>.+)}}$/', $nav_menu_item['object_id'], $matches ) && isset( $posts[ $matches['symbol'] ] ) ) {
 						$nav_menu_item['object_id'] = $posts[ $matches['symbol'] ]['ID'];
 						if ( empty( $nav_menu_item['title'] ) ) {
-							$original_object        = get_post( $nav_menu_item['object_id'] );
+							$original_object        = WP_Post_Functions::get_post( $nav_menu_item['object_id'] );
 							$nav_menu_item['title'] = $original_object->post_title;
 						}
 					} else {
@@ -1547,9 +1547,9 @@ final class WP_Customize_Manager {
 		foreach ( $options as $name => $value ) {
 
 			// Serialize the value to check for post symbols.
-			$value = maybe_serialize( $value );
+			$value = WP_Functions_Functions::maybe_serialize( $value );
 
-			if ( is_serialized( $value ) ) {
+			if ( WP_Functions_Functions::is_serialized( $value ) ) {
 				if ( preg_match( '/s:\d+:"{{(?P<symbol>.+)}}"/', $value, $matches ) ) {
 					if ( isset( $posts[ $matches['symbol'] ] ) ) {
 						$symbol_match = $posts[ $matches['symbol'] ]['ID'];
@@ -1576,7 +1576,7 @@ final class WP_Customize_Manager {
 			}
 
 			// Unserialize values after checking for post symbols, so they can be properly referenced.
-			$value = maybe_unserialize( $value );
+			$value = WP_Functions_Functions::maybe_unserialize( $value );
 
 			if ( empty( $changeset_data[ $name ] ) || ! empty( $changeset_data[ $name ]['starter_content'] ) ) {
 				$this->set_post_value( $name, $value );
@@ -1588,10 +1588,10 @@ final class WP_Customize_Manager {
 		foreach ( $theme_mods as $name => $value ) {
 
 			// Serialize the value to check for post symbols.
-			$value = maybe_serialize( $value );
+			$value = WP_Functions_Functions::maybe_serialize( $value );
 
 			// Check if value was serialized.
-			if ( is_serialized( $value ) ) {
+			if ( WP_Functions_Functions::is_serialized( $value ) ) {
 				if ( preg_match( '/s:\d+:"{{(?P<symbol>.+)}}"/', $value, $matches ) ) {
 					if ( isset( $posts[ $matches['symbol'] ] ) ) {
 						$symbol_match = $posts[ $matches['symbol'] ]['ID'];
@@ -1618,23 +1618,23 @@ final class WP_Customize_Manager {
 			}
 
 			// Unserialize values after checking for post symbols, so they can be properly referenced.
-			$value = maybe_unserialize( $value );
+			$value = WP_Functions_Functions::maybe_unserialize( $value );
 
 			// Handle header image as special case since setting has a legacy format.
 			if ( 'header_image' === $name ) {
 				$name     = 'header_image_data';
-				$metadata = wp_get_attachment_metadata( $value );
+				$metadata = WP_Post_Functions::wp_get_attachment_metadata( $value );
 				if ( empty( $metadata ) ) {
 					continue;
 				}
 				$value = array(
 					'attachment_id' => $value,
-					'url'           => wp_get_attachment_url( $value ),
+					'url'           => WP_Post_Functions::wp_get_attachment_url( $value ),
 					'height'        => $metadata['height'],
 					'width'         => $metadata['width'],
 				);
 			} elseif ( 'background_image' === $name ) {
-				$value = wp_get_attachment_url( $value );
+				$value = WP_Post_Functions::wp_get_attachment_url( $value );
 			}
 
 			if ( empty( $changeset_data[ $name ] ) || ! empty( $changeset_data[ $name ]['starter_content'] ) ) {
@@ -1644,10 +1644,10 @@ final class WP_Customize_Manager {
 		}
 
 		if ( ! empty( $this->pending_starter_content_settings_ids ) ) {
-			if ( did_action( 'customize_register' ) ) {
+			if ( WP_Plugin_Functions::did_action( 'customize_register' ) ) {
 				$this->_save_starter_content_changeset();
 			} else {
-				add_action( 'customize_register', array( $this, '_save_starter_content_changeset' ), 1000 );
+				WP_Plugin_Functions::add_action( 'customize_register', array( $this, '_save_starter_content_changeset' ), 1000 );
 			}
 		}
 	}
@@ -1683,17 +1683,17 @@ final class WP_Customize_Manager {
 			$file_path = null;
 			if ( file_exists( $attachment['file'] ) ) {
 				$file_path = $attachment['file']; // Could be absolute path to file in plugin.
-			} elseif ( is_child_theme() && file_exists( get_stylesheet_directory() . '/' . $attachment['file'] ) ) {
-				$file_path = get_stylesheet_directory() . '/' . $attachment['file'];
-			} elseif ( file_exists( get_template_directory() . '/' . $attachment['file'] ) ) {
-				$file_path = get_template_directory() . '/' . $attachment['file'];
+			} elseif ( WP_Theme_Functions::is_child_theme() && file_exists( WP_Theme_Functions::get_stylesheet_directory() . '/' . $attachment['file'] ) ) {
+				$file_path = WP_Theme_Functions::get_stylesheet_directory() . '/' . $attachment['file'];
+			} elseif ( file_exists( WP_Theme_Functions::get_template_directory() . '/' . $attachment['file'] ) ) {
+				$file_path = WP_Theme_Functions::get_template_directory() . '/' . $attachment['file'];
 			} else {
 				continue;
 			}
-			$file_name = wp_basename( $attachment['file'] );
+			$file_name = WP_Formatting_Functions::wp_basename( $attachment['file'] );
 
 			// Skip file types that are not recognized.
-			$checked_filetype = wp_check_filetype( $file_name );
+			$checked_filetype = WP_Functions_Functions::wp_check_filetype( $file_name );
 			if ( empty( $checked_filetype['type'] ) ) {
 				continue;
 			}
@@ -1701,9 +1701,9 @@ final class WP_Customize_Manager {
 			// Ensure post_name is set since not automatically derived from post_title for new auto-draft posts.
 			if ( empty( $attachment['post_name'] ) ) {
 				if ( ! empty( $attachment['post_title'] ) ) {
-					$attachment['post_name'] = sanitize_title( $attachment['post_title'] );
+					$attachment['post_name'] = WP_Formatting_Functions::sanitize_title( $attachment['post_title'] );
 				} else {
-					$attachment['post_name'] = sanitize_title( preg_replace( '/\.\w+$/', '', $file_name ) );
+					$attachment['post_name'] = WP_Formatting_Functions::sanitize_title( preg_replace( '/\.\w+$/', '', $file_name ) );
 				}
 			}
 
@@ -1767,7 +1767,7 @@ final class WP_Customize_Manager {
 		$args = array_merge(
 			array(
 				'exclude_changeset' => false,
-				'exclude_post_data' => ! current_user_can( 'customize' ),
+				'exclude_post_data' => ! WP_Capabilities_Functions::current_user_can( 'customize' ),
 			),
 			$args
 		);
@@ -1776,10 +1776,10 @@ final class WP_Customize_Manager {
 
 		// Let default values be from the stashed theme mods if doing a theme switch and if no changeset is present.
 		if ( ! $this->is_theme_active() ) {
-			$stashed_theme_mods = get_option( 'customize_stashed_theme_mods' );
+			$stashed_theme_mods = WP_Option_Functions::get_option( 'customize_stashed_theme_mods' );
 			$stylesheet         = $this->get_stylesheet();
 			if ( isset( $stashed_theme_mods[ $stylesheet ] ) ) {
-				$values = array_merge( $values, wp_list_pluck( $stashed_theme_mods[ $stylesheet ], 'value' ) );
+				$values = array_merge( $values, WP_Functions_Functions::wp_list_pluck( $stashed_theme_mods[ $stylesheet ], 'value' ) );
 			}
 		}
 
@@ -1804,7 +1804,7 @@ final class WP_Customize_Manager {
 		if ( ! $args['exclude_post_data'] ) {
 			if ( ! isset( $this->_post_values ) ) {
 				if ( isset( $_POST['customized'] ) ) {
-					$post_values = json_decode( wp_unslash( $_POST['customized'] ), true );
+					$post_values = json_decode( WP_Formatting_Functions::wp_unslash( $_POST['customized'] ), true );
 				} else {
 					$post_values = array();
 				}
@@ -1847,12 +1847,12 @@ final class WP_Customize_Manager {
 
 		$value = $post_values[ $setting->id ];
 		$valid = $setting->validate( $value );
-		if ( is_wp_error( $valid ) ) {
+		if ( WP_Load_Functions::is_wp_error( $valid ) ) {
 			return $default_value;
 		}
 
 		$value = $setting->sanitize( $value );
-		if ( is_null( $value ) || is_wp_error( $value ) ) {
+		if ( is_null( $value ) || WP_Load_Functions::is_wp_error( $value ) ) {
 			return $default_value;
 		}
 
@@ -1921,19 +1921,19 @@ final class WP_Customize_Manager {
 		 * not send no-cache headers by default.
 		 */
 		if ( ! headers_sent() ) {
-			nocache_headers();
+			WP_Functions_Functions::nocache_headers();
 			header( 'X-Robots: noindex, nofollow, noarchive' );
 			header( 'X-Robots-Tag: noindex, nofollow, noarchive' );
 		}
-		add_filter( 'wp_robots', 'wp_robots_no_robots' );
-		add_filter( 'wp_headers', array( $this, 'filter_iframe_security_headers' ) );
+		WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		WP_Plugin_Functions::add_filter( 'wp_headers', array( $this, 'filter_iframe_security_headers' ) );
 
 		/*
 		 * If preview is being served inside the customizer preview iframe, and
 		 * if the user doesn't have customize capability, then it is assumed
 		 * that the user's session has expired and they need to re-authenticate.
 		 */
-		if ( $this->messenger_channel && ! current_user_can( 'customize' ) ) {
+		if ( $this->messenger_channel && ! WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 			$this->wp_die(
 				-1,
 				sprintf(
@@ -1946,14 +1946,14 @@ final class WP_Customize_Manager {
 
 		$this->prepare_controls();
 
-		add_filter( 'wp_redirect', array( $this, 'add_state_query_params' ) );
+		WP_Plugin_Functions::add_filter( 'wp_redirect', array( $this, 'add_state_query_params' ) );
 
-		wp_enqueue_script( 'customize-preview' );
-		wp_enqueue_style( 'customize-preview' );
-		add_action( 'wp_head', array( $this, 'customize_preview_loading_style' ) );
-		add_action( 'wp_head', array( $this, 'remove_frameless_preview_messenger_channel' ) );
-		add_action( 'wp_footer', array( $this, 'customize_preview_settings' ), 20 );
-		add_filter( 'get_edit_post_link', '__return_empty_string' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-preview' );
+		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'customize-preview' );
+		WP_Plugin_Functions::add_action( 'wp_head', array( $this, 'customize_preview_loading_style' ) );
+		WP_Plugin_Functions::add_action( 'wp_head', array( $this, 'remove_frameless_preview_messenger_channel' ) );
+		WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'customize_preview_settings' ), 20 );
+		WP_Plugin_Functions::add_filter( 'get_edit_post_link', '__return_empty_string' );
 
 		/**
 		 * Fires once the Customizer preview has initialized and JavaScript
@@ -1992,10 +1992,10 @@ final class WP_Customize_Manager {
 	 * @return string URL.
 	 */
 	public function add_state_query_params( $url ) {
-		$parsed_original_url = wp_parse_url( $url );
+		$parsed_original_url = WP_HTTP_Functions::wp_parse_url( $url );
 		$is_allowed          = false;
 		foreach ( $this->get_allowed_urls() as $allowed_url ) {
-			$parsed_allowed_url = wp_parse_url( $allowed_url );
+			$parsed_allowed_url = WP_HTTP_Functions::wp_parse_url( $allowed_url );
 			$is_allowed         = (
 				$parsed_allowed_url['scheme'] === $parsed_original_url['scheme']
 				&&
@@ -2018,7 +2018,7 @@ final class WP_Customize_Manager {
 			if ( $this->messenger_channel ) {
 				$query_params['customize_messenger_channel'] = $this->messenger_channel;
 			}
-			$url = add_query_arg( $query_params, $url );
+			$url = WP_Functions_Functions::add_query_arg( $query_params, $url );
 		}
 
 		return $url;
@@ -2032,7 +2032,7 @@ final class WP_Customize_Manager {
 	 * @deprecated 4.7.0
 	 */
 	public function customize_preview_override_404_status() {
-		_deprecated_function( __METHOD__, '4.7.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.7.0' );
 	}
 
 	/**
@@ -2042,7 +2042,7 @@ final class WP_Customize_Manager {
 	 * @deprecated 4.7.0
 	 */
 	public function customize_preview_base() {
-		_deprecated_function( __METHOD__, '4.7.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.7.0' );
 	}
 
 	/**
@@ -2052,7 +2052,7 @@ final class WP_Customize_Manager {
 	 * @deprecated 4.7.0 Customizer no longer supports IE8, so all supported browsers recognize HTML5.
 	 */
 	public function customize_preview_html5() {
-		_deprecated_function( __FUNCTION__, '4.7.0' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '4.7.0' );
 	}
 
 	/**
@@ -2111,7 +2111,7 @@ final class WP_Customize_Manager {
 		} )();
 		</script>
 		<?php
-		wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 	}
 
 	/**
@@ -2125,18 +2125,18 @@ final class WP_Customize_Manager {
 		$exported_setting_validities = array_map( array( $this, 'prepare_setting_validity_for_js' ), $setting_validities );
 
 		// Note that the REQUEST_URI is not passed into home_url() since this breaks subdirectory installations.
-		$self_url           = empty( $_SERVER['REQUEST_URI'] ) ? home_url( '/' ) : sanitize_url( wp_unslash( $_SERVER['REQUEST_URI'] ) );
+		$self_url           = empty( $_SERVER['REQUEST_URI'] ) ? WP_Link_Template_Functions::home_url( '/' ) : WP_Formatting_Functions::sanitize_url( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
 		$state_query_params = array(
 			'customize_theme',
 			'customize_changeset_uuid',
 			'customize_messenger_channel',
 		);
-		$self_url           = remove_query_arg( $state_query_params, $self_url );
+		$self_url           = WP_Functions_Functions::remove_query_arg( $state_query_params, $self_url );
 
 		$allowed_urls  = $this->get_allowed_urls();
 		$allowed_hosts = array();
 		foreach ( $allowed_urls as $allowed_url ) {
-			$parsed = wp_parse_url( $allowed_url );
+			$parsed = WP_HTTP_Functions::wp_parse_url( $allowed_url );
 			if ( empty( $parsed['host'] ) ) {
 				continue;
 			}
@@ -2147,14 +2147,14 @@ final class WP_Customize_Manager {
 			$allowed_hosts[] = $host;
 		}
 
-		$switched_locale = switch_to_user_locale( get_current_user_id() );
+		$switched_locale = WP_L10n_Functions::switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 		$l10n            = array(
 			'shiftClickToEdit'  => __( 'Shift-click to edit this element.' ),
 			'linkUnpreviewable' => __( 'This link is not live-previewable.' ),
 			'formUnpreviewable' => __( 'This form is not live-previewable.' ),
 		);
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 
 		$settings = array(
@@ -2169,7 +2169,7 @@ final class WP_Customize_Manager {
 			'theme'             => array(
 				'stylesheet'   => $this->get_stylesheet(),
 				'active'       => $this->is_theme_active(),
-				'isBlockTheme' => wp_is_block_theme(),
+				'isBlockTheme' => WP_Theme_Functions::wp_is_block_theme(),
 			),
 			'url'               => array(
 				'self'          => $self_url,
@@ -2182,7 +2182,7 @@ final class WP_Customize_Manager {
 			'activeSections'    => array(),
 			'activeControls'    => array(),
 			'settingValidities' => $exported_setting_validities,
-			'nonce'             => current_user_can( 'customize' ) ? $this->get_nonces() : array(),
+			'nonce'             => WP_Capabilities_Functions::current_user_can( 'customize' ) ? $this->get_nonces() : array(),
 			'l10n'              => $l10n,
 			'_dirty'            => array_keys( $post_values ),
 		);
@@ -2211,7 +2211,7 @@ final class WP_Customize_Manager {
 		ob_start();
 		?>
 		<script>
-			var _wpCustomizeSettings = <?php echo wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>;
+			var _wpCustomizeSettings = <?php echo WP_Functions_Functions::wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>;
 			_wpCustomizeSettings.values = {};
 			(function( v ) {
 				<?php
@@ -2224,8 +2224,8 @@ final class WP_Customize_Manager {
 					if ( $setting->check_capabilities() ) {
 						printf(
 							"v[%s] = %s;\n",
-							wp_json_encode( $id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-							wp_json_encode( $setting->js_value(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+							WP_Functions_Functions::wp_json_encode( $id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+							WP_Functions_Functions::wp_json_encode( $setting->js_value(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 						);
 					}
 				}
@@ -2233,7 +2233,7 @@ final class WP_Customize_Manager {
 			})( _wpCustomizeSettings.values );
 		</script>
 		<?php
-		wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 	}
 
 	/**
@@ -2243,7 +2243,7 @@ final class WP_Customize_Manager {
 	 * @deprecated 4.7.0
 	 */
 	public function customize_preview_signature() {
-		_deprecated_function( __METHOD__, '4.7.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.7.0' );
 	}
 
 	/**
@@ -2257,7 +2257,7 @@ final class WP_Customize_Manager {
 	 * @return callable|null Value passed through for {@see 'wp_die_handler'} filter.
 	 */
 	public function remove_preview_signature( $callback = null ) {
-		_deprecated_function( __METHOD__, '4.7.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.7.0' );
 
 		return $callback;
 	}
@@ -2303,7 +2303,7 @@ final class WP_Customize_Manager {
 	 * @return string Theme root.
 	 */
 	public function get_template_root() {
-		return get_raw_theme_root( $this->get_template(), true );
+		return WP_Theme_Functions::get_raw_theme_root( $this->get_template(), true );
 	}
 
 	/**
@@ -2314,7 +2314,7 @@ final class WP_Customize_Manager {
 	 * @return string Theme root.
 	 */
 	public function get_stylesheet_root() {
-		return get_raw_theme_root( $this->get_stylesheet(), true );
+		return WP_Theme_Functions::get_raw_theme_root( $this->get_stylesheet(), true );
 	}
 
 	/**
@@ -2352,7 +2352,7 @@ final class WP_Customize_Manager {
 	 * @return array Mapping of setting IDs to return value of validate method calls, either `true` or `WP_Error`.
 	 */
 	public function validate_setting_values( $setting_values, $options = array() ) {
-		$options = wp_parse_args(
+		$options = WP_Functions_Functions::wp_parse_args(
 			$options,
 			array(
 				'validate_capability' => false,
@@ -2369,7 +2369,7 @@ final class WP_Customize_Manager {
 				}
 				continue;
 			}
-			if ( $options['validate_capability'] && ! current_user_can( $setting->capability ) ) {
+			if ( $options['validate_capability'] && ! WP_Capabilities_Functions::current_user_can( $setting->capability ) ) {
 				$validity = new WP_Error( 'unauthorized', __( 'Unauthorized to modify setting due to capability.' ) );
 			} else {
 				if ( is_null( $unsanitized_value ) ) {
@@ -2377,18 +2377,18 @@ final class WP_Customize_Manager {
 				}
 				$validity = $setting->validate( $unsanitized_value );
 			}
-			if ( ! is_wp_error( $validity ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $validity ) ) {
 				/** This filter is documented in wp-includes/class-wp-customize-setting.php */
 				$late_validity = apply_filters( "customize_validate_{$setting->id}", new WP_Error(), $unsanitized_value, $setting );
-				if ( is_wp_error( $late_validity ) && $late_validity->has_errors() ) {
+				if ( WP_Load_Functions::is_wp_error( $late_validity ) && $late_validity->has_errors() ) {
 					$validity = $late_validity;
 				}
 			}
-			if ( ! is_wp_error( $validity ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $validity ) ) {
 				$value = $setting->sanitize( $unsanitized_value );
 				if ( is_null( $value ) ) {
 					$validity = false;
-				} elseif ( is_wp_error( $value ) ) {
+				} elseif ( WP_Load_Functions::is_wp_error( $value ) ) {
 					$validity = $value;
 				}
 			}
@@ -2414,7 +2414,7 @@ final class WP_Customize_Manager {
 	 *                    `wp.customize.Notification` JS model.
 	 */
 	public function prepare_setting_validity_for_js( $validity ) {
-		if ( is_wp_error( $validity ) ) {
+		if ( WP_Load_Functions::is_wp_error( $validity ) ) {
 			$notification = array();
 			foreach ( $validity->errors as $error_code => $error_messages ) {
 				$notification[ $error_code ] = array(
@@ -2438,34 +2438,34 @@ final class WP_Customize_Manager {
 	 */
 	public function save() {
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( 'unauthenticated' );
+			WP_Functions_Functions::wp_send_json_error( 'unauthenticated' );
 		}
 
 		if ( ! $this->is_preview() ) {
-			wp_send_json_error( 'not_preview' );
+			WP_Functions_Functions::wp_send_json_error( 'not_preview' );
 		}
 
 		$action = 'save-customize_' . $this->get_stylesheet();
 		if ( ! check_ajax_referer( $action, 'nonce', false ) ) {
-			wp_send_json_error( 'invalid_nonce' );
+			WP_Functions_Functions::wp_send_json_error( 'invalid_nonce' );
 		}
 
 		$changeset_post_id = $this->changeset_post_id();
 		$is_new_changeset  = empty( $changeset_post_id );
 		if ( $is_new_changeset ) {
-			if ( ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->create_posts ) ) {
-				wp_send_json_error( 'cannot_create_changeset_post' );
+			if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->create_posts ) ) {
+				WP_Functions_Functions::wp_send_json_error( 'cannot_create_changeset_post' );
 			}
 		} else {
-			if ( ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) ) {
-				wp_send_json_error( 'cannot_edit_changeset_post' );
+			if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) ) {
+				WP_Functions_Functions::wp_send_json_error( 'cannot_edit_changeset_post' );
 			}
 		}
 
 		if ( ! empty( $_POST['customize_changeset_data'] ) ) {
-			$input_changeset_data = json_decode( wp_unslash( $_POST['customize_changeset_data'] ), true );
+			$input_changeset_data = json_decode( WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_data'] ), true );
 			if ( ! is_array( $input_changeset_data ) ) {
-				wp_send_json_error( 'invalid_customize_changeset_data' );
+				WP_Functions_Functions::wp_send_json_error( 'invalid_customize_changeset_data' );
 			}
 		} else {
 			$input_changeset_data = array();
@@ -2474,20 +2474,20 @@ final class WP_Customize_Manager {
 		// Validate title.
 		$changeset_title = null;
 		if ( isset( $_POST['customize_changeset_title'] ) ) {
-			$changeset_title = sanitize_text_field( wp_unslash( $_POST['customize_changeset_title'] ) );
+			$changeset_title = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_title'] ) );
 		}
 
 		// Validate changeset status param.
 		$is_publish       = null;
 		$changeset_status = null;
 		if ( isset( $_POST['customize_changeset_status'] ) ) {
-			$changeset_status = wp_unslash( $_POST['customize_changeset_status'] );
-			if ( ! get_post_status_object( $changeset_status ) || ! in_array( $changeset_status, array( 'draft', 'pending', 'publish', 'future' ), true ) ) {
-				wp_send_json_error( 'bad_customize_changeset_status', 400 );
+			$changeset_status = WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_status'] );
+			if ( ! WP_Post_Functions::get_post_status_object( $changeset_status ) || ! in_array( $changeset_status, array( 'draft', 'pending', 'publish', 'future' ), true ) ) {
+				WP_Functions_Functions::wp_send_json_error( 'bad_customize_changeset_status', 400 );
 			}
 			$is_publish = ( 'publish' === $changeset_status || 'future' === $changeset_status );
-			if ( $is_publish && ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->publish_posts ) ) {
-				wp_send_json_error( 'changeset_publish_unauthorized', 403 );
+			if ( $is_publish && ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->publish_posts ) ) {
+				WP_Functions_Functions::wp_send_json_error( 'changeset_publish_unauthorized', 403 );
 			}
 		}
 
@@ -2499,20 +2499,20 @@ final class WP_Customize_Manager {
 		 */
 		$changeset_date_gmt = null;
 		if ( isset( $_POST['customize_changeset_date'] ) ) {
-			$changeset_date = wp_unslash( $_POST['customize_changeset_date'] );
+			$changeset_date = WP_Formatting_Functions::wp_unslash( $_POST['customize_changeset_date'] );
 			if ( preg_match( '/^\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d$/', $changeset_date ) ) {
 				$mm         = substr( $changeset_date, 5, 2 );
 				$jj         = substr( $changeset_date, 8, 2 );
 				$aa         = substr( $changeset_date, 0, 4 );
-				$valid_date = wp_checkdate( $mm, $jj, $aa, $changeset_date );
+				$valid_date = WP_Functions_Functions::wp_checkdate( $mm, $jj, $aa, $changeset_date );
 				if ( ! $valid_date ) {
-					wp_send_json_error( 'bad_customize_changeset_date', 400 );
+					WP_Functions_Functions::wp_send_json_error( 'bad_customize_changeset_date', 400 );
 				}
-				$changeset_date_gmt = get_gmt_from_date( $changeset_date );
+				$changeset_date_gmt = WP_Formatting_Functions::get_gmt_from_date( $changeset_date );
 			} else {
 				$timestamp = strtotime( $changeset_date );
 				if ( ! $timestamp ) {
-					wp_send_json_error( 'bad_customize_changeset_date', 400 );
+					WP_Functions_Functions::wp_send_json_error( 'bad_customize_changeset_date', 400 );
 				}
 				$changeset_date_gmt = gmdate( 'Y-m-d H:i:s', $timestamp );
 			}
@@ -2521,7 +2521,7 @@ final class WP_Customize_Manager {
 		$lock_user_id = null;
 		$autosave     = ! empty( $_POST['customize_changeset_autosave'] );
 		if ( ! $is_new_changeset ) {
-			$lock_user_id = wp_check_post_lock( $this->changeset_post_id() );
+			$lock_user_id = WP_Admin_Post_Functions::wp_check_post_lock( $this->changeset_post_id() );
 		}
 
 		// Force request to autosave when changeset is locked.
@@ -2545,12 +2545,12 @@ final class WP_Customize_Manager {
 				'autosave' => $autosave,
 			)
 		);
-		if ( $autosave && ! is_wp_error( $r ) ) {
+		if ( $autosave && ! WP_Load_Functions::is_wp_error( $r ) ) {
 			$autosaved = true;
 		}
 
 		// If the changeset was locked and an autosave request wasn't itself an error, then now explicitly return with a failure.
-		if ( $lock_user_id && ! is_wp_error( $r ) ) {
+		if ( $lock_user_id && ! WP_Load_Functions::is_wp_error( $r ) ) {
 			$r = new WP_Error(
 				'changeset_locked',
 				__( 'Changeset is being edited by other user.' ),
@@ -2560,7 +2560,7 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		if ( is_wp_error( $r ) ) {
+		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			$response = array(
 				'message' => $r->get_error_message(),
 				'code'    => $r->get_error_code(),
@@ -2572,7 +2572,7 @@ final class WP_Customize_Manager {
 			}
 		} else {
 			$response       = $r;
-			$changeset_post = get_post( $this->changeset_post_id() );
+			$changeset_post = WP_Post_Functions::get_post( $this->changeset_post_id() );
 
 			// Dismiss all other auto-draft changeset posts for this user (they serve like autosave revisions), as there should only be one.
 			if ( $is_new_changeset ) {
@@ -2594,7 +2594,7 @@ final class WP_Customize_Manager {
 			}
 
 			if ( 'publish' === $response['changeset_status'] || 'trash' === $response['changeset_status'] ) {
-				$response['next_changeset_uuid'] = wp_generate_uuid4();
+				$response['next_changeset_uuid'] = WP_Functions_Functions::wp_generate_uuid4();
 			}
 		}
 
@@ -2619,10 +2619,10 @@ final class WP_Customize_Manager {
 		 */
 		$response = apply_filters( 'customize_save_response', $response, $this );
 
-		if ( is_wp_error( $r ) ) {
-			wp_send_json_error( $response );
+		if ( WP_Load_Functions::is_wp_error( $r ) ) {
+			WP_Functions_Functions::wp_send_json_error( $response );
 		} else {
-			wp_send_json_success( $response );
+			WP_Functions_Functions::wp_send_json_success( $response );
 		}
 	}
 
@@ -2653,7 +2653,7 @@ final class WP_Customize_Manager {
 				'title'           => null,
 				'data'            => array(),
 				'date_gmt'        => null,
-				'user_id'         => get_current_user_id(),
+				'user_id'         => WP_User_Functions::get_current_user_id(),
 				'starter_content' => false,
 				'autosave'        => false,
 			),
@@ -2663,32 +2663,32 @@ final class WP_Customize_Manager {
 		$changeset_post_id       = $this->changeset_post_id();
 		$existing_changeset_data = array();
 		if ( $changeset_post_id ) {
-			$existing_status = get_post_status( $changeset_post_id );
+			$existing_status = WP_Post_Functions::get_post_status( $changeset_post_id );
 			if ( 'publish' === $existing_status || 'trash' === $existing_status ) {
 				return new WP_Error(
 					'changeset_already_published',
 					__( 'The previous set of changes has already been published. Please try saving your current set of changes again.' ),
 					array(
-						'next_changeset_uuid' => wp_generate_uuid4(),
+						'next_changeset_uuid' => WP_Functions_Functions::wp_generate_uuid4(),
 					)
 				);
 			}
 
 			$existing_changeset_data = $this->get_changeset_post_data( $changeset_post_id );
-			if ( is_wp_error( $existing_changeset_data ) ) {
+			if ( WP_Load_Functions::is_wp_error( $existing_changeset_data ) ) {
 				return $existing_changeset_data;
 			}
 		}
 
 		// Fail if attempting to publish but publish hook is missing.
-		if ( 'publish' === $args['status'] && false === has_action( 'transition_post_status', '_wp_customize_publish_changeset' ) ) {
+		if ( 'publish' === $args['status'] && false === WP_Plugin_Functions::has_action( 'transition_post_status', '_wp_customize_publish_changeset' ) ) {
 			return new WP_Error( 'missing_publish_callback' );
 		}
 
 		// Validate date.
 		$now = gmdate( 'Y-m-d H:i:59' );
 		if ( $args['date_gmt'] ) {
-			$is_future_dated = ( mysql2date( 'U', $args['date_gmt'], false ) > mysql2date( 'U', $now, false ) );
+			$is_future_dated = ( WP_Functions_Functions::mysql2date( 'U', $args['date_gmt'], false ) > WP_Functions_Functions::mysql2date( 'U', $now, false ) );
 			if ( ! $is_future_dated ) {
 				return new WP_Error( 'not_future_date', __( 'You must supply a future date to schedule.' ) ); // Only future dates are allowed.
 			}
@@ -2696,15 +2696,15 @@ final class WP_Customize_Manager {
 			if ( ! $this->is_theme_active() ) {
 				return new WP_Error( 'cannot_schedule_theme_switches' ); // This should be allowed in the future, when theme is a regular setting.
 			}
-			$will_remain_auto_draft = ( ! $args['status'] && ( ! $changeset_post_id || 'auto-draft' === get_post_status( $changeset_post_id ) ) );
+			$will_remain_auto_draft = ( ! $args['status'] && ( ! $changeset_post_id || 'auto-draft' === WP_Post_Functions::get_post_status( $changeset_post_id ) ) );
 			if ( $will_remain_auto_draft ) {
 				return new WP_Error( 'cannot_supply_date_for_auto_draft_changeset' );
 			}
 		} elseif ( $changeset_post_id && 'future' === $args['status'] ) {
 
 			// Fail if the new status is future but the existing post's date is not in the future.
-			$changeset_post = get_post( $changeset_post_id );
-			if ( mysql2date( 'U', $changeset_post->post_date_gmt, false ) <= mysql2date( 'U', $now, false ) ) {
+			$changeset_post = WP_Post_Functions::get_post( $changeset_post_id );
+			if ( WP_Functions_Functions::mysql2date( 'U', $changeset_post->post_date_gmt, false ) <= WP_Functions_Functions::mysql2date( 'U', $now, false ) ) {
 				return new WP_Error( 'not_future_date', __( 'You must supply a future date to schedule.' ) );
 			}
 		}
@@ -2719,7 +2719,7 @@ final class WP_Customize_Manager {
 				return new WP_Error( 'illegal_autosave_with_date_gmt' );
 			} elseif ( $args['status'] ) {
 				return new WP_Error( 'illegal_autosave_with_status' );
-			} elseif ( $args['user_id'] && get_current_user_id() !== $args['user_id'] ) {
+			} elseif ( $args['user_id'] && WP_User_Functions::get_current_user_id() !== $args['user_id'] ) {
 				return new WP_Error( 'illegal_autosave_with_non_current_user' );
 			}
 		}
@@ -2809,7 +2809,7 @@ final class WP_Customize_Manager {
 			$response = array(
 				'setting_validities' => $setting_validities,
 				/* translators: %s: Number of invalid settings. */
-				'message'            => sprintf( _n( 'Unable to save due to %s invalid setting.', 'Unable to save due to %s invalid settings.', $invalid_setting_count ), number_format_i18n( $invalid_setting_count ) ),
+				'message'            => sprintf( _n( 'Unable to save due to %s invalid setting.', 'Unable to save due to %s invalid settings.', $invalid_setting_count ), WP_Functions_Functions::number_format_i18n( $invalid_setting_count ) ),
 			);
 			return new WP_Error( 'transaction_fail', '', $response );
 		}
@@ -2817,7 +2817,7 @@ final class WP_Customize_Manager {
 		// Obtain/merge data for changeset.
 		$original_changeset_data = $this->get_changeset_post_data( $changeset_post_id );
 		$data                    = $original_changeset_data;
-		if ( is_wp_error( $data ) ) {
+		if ( WP_Load_Functions::is_wp_error( $data ) ) {
 			$data = array();
 		}
 
@@ -2836,7 +2836,7 @@ final class WP_Customize_Manager {
 			}
 
 			// Skip updating changeset for invalid setting values.
-			if ( isset( $setting_validities[ $setting_id ] ) && is_wp_error( $setting_validities[ $setting_id ] ) ) {
+			if ( isset( $setting_validities[ $setting_id ] ) && WP_Load_Functions::is_wp_error( $setting_validities[ $setting_id ] ) ) {
 				continue;
 			}
 
@@ -2865,7 +2865,7 @@ final class WP_Customize_Manager {
 					array(
 						'type'              => $setting->type,
 						'user_id'           => $args['user_id'],
-						'date_modified_gmt' => current_time( 'mysql', true ),
+						'date_modified_gmt' => WP_Functions_Functions::current_time( 'mysql', true ),
 					)
 				);
 
@@ -2882,7 +2882,7 @@ final class WP_Customize_Manager {
 			'status'        => $args['status'],
 			'date_gmt'      => $args['date_gmt'],
 			'post_id'       => $changeset_post_id,
-			'previous_data' => is_wp_error( $original_changeset_data ) ? array() : $original_changeset_data,
+			'previous_data' => WP_Load_Functions::is_wp_error( $original_changeset_data ) ? array() : $original_changeset_data,
 			'manager'       => $this,
 		);
 
@@ -2912,15 +2912,15 @@ final class WP_Customize_Manager {
 		if ( 'publish' === $args['status'] && ! $this->is_theme_active() ) {
 			// Temporarily stop previewing the theme to allow switch_themes() to operate properly.
 			$this->stop_previewing_theme();
-			switch_theme( $this->get_stylesheet() );
-			update_option( 'theme_switched_via_customizer', true );
+			WP_Theme_Functions::switch_theme( $this->get_stylesheet() );
+			WP_Option_Functions::update_option( 'theme_switched_via_customizer', true );
 			$this->start_previewing_theme();
 		}
 
 		// Gather the data for wp_insert_post()/wp_update_post().
 		$post_array = array(
 			// JSON_UNESCAPED_SLASHES is only to improve readability as slashes needn't be escaped in storage.
-			'post_content' => wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ),
+			'post_content' => WP_Functions_Functions::wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ),
 		);
 		if ( $args['title'] ) {
 			$post_array['post_title'] = $args['title'];
@@ -2942,67 +2942,67 @@ final class WP_Customize_Manager {
 			$post_array['post_date']     = '0000-00-00 00:00:00';
 		} elseif ( $args['date_gmt'] ) {
 			$post_array['post_date_gmt'] = $args['date_gmt'];
-			$post_array['post_date']     = get_date_from_gmt( $args['date_gmt'] );
-		} elseif ( $changeset_post_id && 'auto-draft' === get_post_status( $changeset_post_id ) ) {
+			$post_array['post_date']     = WP_Formatting_Functions::get_date_from_gmt( $args['date_gmt'] );
+		} elseif ( $changeset_post_id && 'auto-draft' === WP_Post_Functions::get_post_status( $changeset_post_id ) ) {
 			/*
 			 * Keep bumping the date for the auto-draft whenever it is modified;
 			 * this extends its life, preserving it from garbage-collection via
 			 * wp_delete_auto_drafts().
 			 */
-			$post_array['post_date']     = current_time( 'mysql' );
+			$post_array['post_date']     = WP_Functions_Functions::current_time( 'mysql' );
 			$post_array['post_date_gmt'] = '';
 		}
 
 		$this->store_changeset_revision = $allow_revision;
-		add_filter( 'wp_save_post_revision_post_has_changed', array( $this, '_filter_revision_post_has_changed' ), 5, 3 );
+		WP_Plugin_Functions::add_filter( 'wp_save_post_revision_post_has_changed', array( $this, '_filter_revision_post_has_changed' ), 5, 3 );
 
 		/*
 		 * Update the changeset post. The publish_customize_changeset action will cause the settings in the
 		 * changeset to be saved via WP_Customize_Setting::save(). Updating a post with publish status will
 		 * trigger WP_Customize_Manager::publish_changeset_values().
 		 */
-		add_filter( 'wp_insert_post_data', array( $this, 'preserve_insert_changeset_post_content' ), 5, 3 );
+		WP_Plugin_Functions::add_filter( 'wp_insert_post_data', array( $this, 'preserve_insert_changeset_post_content' ), 5, 3 );
 		if ( $changeset_post_id ) {
-			if ( $args['autosave'] && 'auto-draft' !== get_post_status( $changeset_post_id ) ) {
+			if ( $args['autosave'] && 'auto-draft' !== WP_Post_Functions::get_post_status( $changeset_post_id ) ) {
 				// See _wp_translate_postdata() for why this is required as it will use the edit_post meta capability.
-				add_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10, 4 );
+				WP_Plugin_Functions::add_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10, 4 );
 
 				$post_array['post_ID']   = $post_array['ID'];
 				$post_array['post_type'] = 'customize_changeset';
 
-				$r = wp_create_post_autosave( wp_slash( $post_array ) );
+				$r = WP_Admin_Post_Functions::wp_create_post_autosave( WP_Formatting_Functions::wp_slash( $post_array ) );
 
-				remove_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10 );
+				WP_Plugin_Functions::remove_filter( 'map_meta_cap', array( $this, 'grant_edit_post_capability_for_changeset' ), 10 );
 			} else {
 				$post_array['edit_date'] = true; // Prevent date clearing.
 
-				$r = wp_update_post( wp_slash( $post_array ), true );
+				$r = WP_Post_Functions::wp_update_post( WP_Formatting_Functions::wp_slash( $post_array ), true );
 
 				// Delete autosave revision for user when the changeset is updated.
 				if ( ! empty( $args['user_id'] ) ) {
-					$autosave_draft = wp_get_post_autosave( $changeset_post_id, $args['user_id'] );
+					$autosave_draft = WP_Revision_Functions::wp_get_post_autosave( $changeset_post_id, $args['user_id'] );
 					if ( $autosave_draft ) {
-						wp_delete_post( $autosave_draft->ID, true );
+						WP_Post_Functions::wp_delete_post( $autosave_draft->ID, true );
 					}
 				}
 			}
 		} else {
-			$r = wp_insert_post( wp_slash( $post_array ), true );
-			if ( ! is_wp_error( $r ) ) {
+			$r = WP_Post_Functions::wp_insert_post( WP_Formatting_Functions::wp_slash( $post_array ), true );
+			if ( ! WP_Load_Functions::is_wp_error( $r ) ) {
 				$this->_changeset_post_id = $r; // Update cached post ID for the loaded changeset.
 			}
 		}
-		remove_filter( 'wp_insert_post_data', array( $this, 'preserve_insert_changeset_post_content' ), 5 );
+		WP_Plugin_Functions::remove_filter( 'wp_insert_post_data', array( $this, 'preserve_insert_changeset_post_content' ), 5 );
 
 		$this->_changeset_data = null; // Reset so WP_Customize_Manager::changeset_data() will re-populate with updated contents.
 
-		remove_filter( 'wp_save_post_revision_post_has_changed', array( $this, '_filter_revision_post_has_changed' ) );
+		WP_Plugin_Functions::remove_filter( 'wp_save_post_revision_post_has_changed', array( $this, '_filter_revision_post_has_changed' ) );
 
 		$response = array(
 			'setting_validities' => $setting_validities,
 		);
 
-		if ( is_wp_error( $r ) ) {
+		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			$response['changeset_post_save_failure'] = $r->get_error_code();
 			return new WP_Error( 'changeset_post_save_failure', '', $response );
 		}
@@ -3047,7 +3047,7 @@ final class WP_Customize_Manager {
 			(
 				'revision' === $data['post_type'] &&
 				! empty( $data['post_parent'] ) &&
-				'customize_changeset' === get_post_type( $data['post_parent'] )
+				'customize_changeset' === WP_Post_Functions::get_post_type( $data['post_parent'] )
 			)
 		) {
 			$data['post_content'] = $unsanitized_postarr['post_content'];
@@ -3074,7 +3074,7 @@ final class WP_Customize_Manager {
 	public function trash_changeset_post( $post ) {
 		global $wpdb;
 
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! ( $post instanceof WP_Post ) ) {
 			return $post;
@@ -3082,10 +3082,10 @@ final class WP_Customize_Manager {
 		$post_id = $post->ID;
 
 		if ( ! EMPTY_TRASH_DAYS ) {
-			return wp_delete_post( $post_id, true );
+			return WP_Post_Functions::wp_delete_post( $post_id, true );
 		}
 
-		if ( 'trash' === get_post_status( $post ) ) {
+		if ( 'trash' === WP_Post_Functions::get_post_status( $post ) ) {
 			return false;
 		}
 
@@ -3100,15 +3100,15 @@ final class WP_Customize_Manager {
 		/** This action is documented in wp-includes/post.php */
 		do_action( 'wp_trash_post', $post_id, $previous_status );
 
-		add_post_meta( $post_id, '_wp_trash_meta_status', $previous_status );
-		add_post_meta( $post_id, '_wp_trash_meta_time', time() );
+		WP_Post_Functions::add_post_meta( $post_id, '_wp_trash_meta_status', $previous_status );
+		WP_Post_Functions::add_post_meta( $post_id, '_wp_trash_meta_time', time() );
 
 		$new_status = 'trash';
 		$wpdb->update( $wpdb->posts, array( 'post_status' => $new_status ), array( 'ID' => $post->ID ) );
-		clean_post_cache( $post->ID );
+		WP_Post_Functions::clean_post_cache( $post->ID );
 
 		$post->post_status = $new_status;
-		wp_transition_post_status( $new_status, $previous_status, $post );
+		WP_Post_Functions::wp_transition_post_status( $new_status, $previous_status, $post );
 
 		/** This action is documented in wp-includes/post.php */
 		do_action( "edit_post_{$post->post_type}", $post->ID, $post );
@@ -3125,9 +3125,9 @@ final class WP_Customize_Manager {
 		/** This action is documented in wp-includes/post.php */
 		do_action( 'wp_insert_post', $post->ID, $post, true );
 
-		wp_after_insert_post( get_post( $post_id ), true, $post );
+		WP_Post_Functions::wp_after_insert_post( WP_Post_Functions::get_post( $post_id ), true, $post );
 
-		wp_trash_post_comments( $post_id );
+		WP_Post_Functions::wp_trash_post_comments( $post_id );
 
 		/** This action is documented in wp-includes/post.php */
 		do_action( 'trashed_post', $post_id, $previous_status );
@@ -3142,15 +3142,15 @@ final class WP_Customize_Manager {
 	 */
 	public function handle_changeset_trash_request() {
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( 'unauthenticated' );
+			WP_Functions_Functions::wp_send_json_error( 'unauthenticated' );
 		}
 
 		if ( ! $this->is_preview() ) {
-			wp_send_json_error( 'not_preview' );
+			WP_Functions_Functions::wp_send_json_error( 'not_preview' );
 		}
 
 		if ( ! check_ajax_referer( 'trash_customize_changeset', 'nonce', false ) ) {
-			wp_send_json_error(
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'    => 'invalid_nonce',
 					'message' => __( 'There was an authentication problem. Please reload and try again.' ),
@@ -3161,7 +3161,7 @@ final class WP_Customize_Manager {
 		$changeset_post_id = $this->changeset_post_id();
 
 		if ( ! $changeset_post_id ) {
-			wp_send_json_error(
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'message' => __( 'No changes saved yet, so there is nothing to trash.' ),
 					'code'    => 'non_existent_changeset',
@@ -3169,8 +3169,8 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		if ( ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->delete_post, $changeset_post_id ) ) {
-			wp_send_json_error(
+		if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->delete_post, $changeset_post_id ) ) {
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'    => 'changeset_trash_unauthorized',
 					'message' => __( 'Unable to trash changes.' ),
@@ -3178,10 +3178,10 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		$lock_user = (int) wp_check_post_lock( $changeset_post_id );
+		$lock_user = (int) WP_Admin_Post_Functions::wp_check_post_lock( $changeset_post_id );
 
-		if ( $lock_user && get_current_user_id() !== $lock_user ) {
-			wp_send_json_error(
+		if ( $lock_user && WP_User_Functions::get_current_user_id() !== $lock_user ) {
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'     => 'changeset_locked',
 					'message'  => __( 'Changeset is being edited by other user.' ),
@@ -3190,8 +3190,8 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		if ( 'trash' === get_post_status( $changeset_post_id ) ) {
-			wp_send_json_error(
+		if ( 'trash' === WP_Post_Functions::get_post_status( $changeset_post_id ) ) {
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'message' => __( 'Changes have already been trashed.' ),
 					'code'    => 'changeset_already_trashed',
@@ -3201,7 +3201,7 @@ final class WP_Customize_Manager {
 
 		$r = $this->trash_changeset_post( $changeset_post_id );
 		if ( ! ( $r instanceof WP_Post ) ) {
-			wp_send_json_error(
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'    => 'changeset_trash_failure',
 					'message' => __( 'Unable to trash changes.' ),
@@ -3209,7 +3209,7 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		wp_send_json_success(
+		WP_Functions_Functions::wp_send_json_success(
 			array(
 				'message' => __( 'Changes trashed successfully.' ),
 			)
@@ -3239,9 +3239,9 @@ final class WP_Customize_Manager {
 	 * @return array Capabilities.
 	 */
 	public function grant_edit_post_capability_for_changeset( $caps, $cap, $user_id, $args ) {
-		if ( 'edit_post' === $cap && ! empty( $args[0] ) && 'customize_changeset' === get_post_type( $args[0] ) ) {
-			$post_type_obj = get_post_type_object( 'customize_changeset' );
-			$caps          = map_meta_cap( $post_type_obj->cap->$cap, $user_id );
+		if ( 'edit_post' === $cap && ! empty( $args[0] ) && 'customize_changeset' === WP_Post_Functions::get_post_type( $args[0] ) ) {
+			$post_type_obj = WP_Post_Functions::get_post_type_object( 'customize_changeset' );
+			$caps          = WP_Capabilities_Functions::map_meta_cap( $post_type_obj->cap->$cap, $user_id );
 		}
 		return $caps;
 	}
@@ -3256,15 +3256,15 @@ final class WP_Customize_Manager {
 	 */
 	public function set_changeset_lock( $changeset_post_id, $take_over = false ) {
 		if ( $changeset_post_id ) {
-			$can_override = ! (bool) get_post_meta( $changeset_post_id, '_edit_lock', true );
+			$can_override = ! (bool) WP_Post_Functions::get_post_meta( $changeset_post_id, '_edit_lock', true );
 
 			if ( $take_over ) {
 				$can_override = true;
 			}
 
 			if ( $can_override ) {
-				$lock = sprintf( '%s:%s', time(), get_current_user_id() );
-				update_post_meta( $changeset_post_id, '_edit_lock', $lock );
+				$lock = sprintf( '%s:%s', time(), WP_User_Functions::get_current_user_id() );
+				WP_Post_Functions::update_post_meta( $changeset_post_id, '_edit_lock', $lock );
 			} else {
 				$this->refresh_changeset_lock( $changeset_post_id );
 			}
@@ -3283,15 +3283,15 @@ final class WP_Customize_Manager {
 			return;
 		}
 
-		$lock = get_post_meta( $changeset_post_id, '_edit_lock', true );
+		$lock = WP_Post_Functions::get_post_meta( $changeset_post_id, '_edit_lock', true );
 		$lock = explode( ':', $lock );
 
 		if ( $lock && ! empty( $lock[1] ) ) {
 			$user_id         = (int) $lock[1];
-			$current_user_id = get_current_user_id();
+			$current_user_id = WP_User_Functions::get_current_user_id();
 			if ( $user_id === $current_user_id ) {
 				$lock = sprintf( '%s:%s', time(), $user_id );
-				update_post_meta( $changeset_post_id, '_edit_lock', $lock );
+				WP_Post_Functions::update_post_meta( $changeset_post_id, '_edit_lock', $lock );
 			}
 		}
 	}
@@ -3340,8 +3340,8 @@ final class WP_Customize_Manager {
 			'name' => $lock_user->display_name,
 		);
 
-		if ( get_option( 'show_avatars' ) ) {
-			$user_details['avatar'] = get_avatar_url( $lock_user->ID, array( 'size' => 128 ) );
+		if ( WP_Option_Functions::get_option( 'show_avatars' ) ) {
+			$user_details['avatar'] = WP_Link_Template_Functions::get_avatar_url( $lock_user->ID, array( 'size' => 128 ) );
 		}
 
 		return $user_details;
@@ -3368,9 +3368,9 @@ final class WP_Customize_Manager {
 			array_key_exists( 'check_changeset_lock', $data )
 			&& 'customize' === $screen_id
 			&& $changeset_post_id
-			&& current_user_can( get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id )
+			&& WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id )
 		) {
-			$lock_user_id = wp_check_post_lock( $changeset_post_id );
+			$lock_user_id = WP_Admin_Post_Functions::wp_check_post_lock( $changeset_post_id );
 
 			if ( $lock_user_id ) {
 				$response['customize_changeset_lock_user'] = $this->get_lock_user_data( $lock_user_id );
@@ -3393,11 +3393,11 @@ final class WP_Customize_Manager {
 	 */
 	public function handle_override_changeset_lock_request() {
 		if ( ! $this->is_preview() ) {
-			wp_send_json_error( 'not_preview', 400 );
+			WP_Functions_Functions::wp_send_json_error( 'not_preview', 400 );
 		}
 
 		if ( ! check_ajax_referer( 'customize_override_changeset_lock', 'nonce', false ) ) {
-			wp_send_json_error(
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'    => 'invalid_nonce',
 					'message' => __( 'Security check failed.' ),
@@ -3408,7 +3408,7 @@ final class WP_Customize_Manager {
 		$changeset_post_id = $this->changeset_post_id();
 
 		if ( empty( $changeset_post_id ) ) {
-			wp_send_json_error(
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'    => 'no_changeset_found_to_take_over',
 					'message' => __( 'No changeset found to take over' ),
@@ -3416,8 +3416,8 @@ final class WP_Customize_Manager {
 			);
 		}
 
-		if ( ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) ) {
-			wp_send_json_error(
+		if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) ) {
+			WP_Functions_Functions::wp_send_json_error(
 				array(
 					'code'    => 'cannot_remove_changeset_lock',
 					'message' => __( 'Sorry, you are not allowed to take over.' ),
@@ -3427,7 +3427,7 @@ final class WP_Customize_Manager {
 
 		$this->set_changeset_lock( $changeset_post_id, true );
 
-		wp_send_json_success( 'changeset_taken_over' );
+		WP_Functions_Functions::wp_send_json_success( 'changeset_taken_over' );
 	}
 
 	/**
@@ -3483,11 +3483,11 @@ final class WP_Customize_Manager {
 		global $wpdb;
 
 		$publishing_changeset_data = $this->get_changeset_post_data( $changeset_post_id );
-		if ( is_wp_error( $publishing_changeset_data ) ) {
+		if ( WP_Load_Functions::is_wp_error( $publishing_changeset_data ) ) {
 			return $publishing_changeset_data;
 		}
 
-		$changeset_post = get_post( $changeset_post_id );
+		$changeset_post = WP_Post_Functions::get_post( $changeset_post_id );
 
 		/*
 		 * Temporarily override the changeset context so that it will be read
@@ -3567,7 +3567,7 @@ final class WP_Customize_Manager {
 			}
 		}
 
-		$original_user_id = get_current_user_id();
+		$original_user_id = WP_User_Functions::get_current_user_id();
 		foreach ( $changeset_setting_ids as $setting_id ) {
 			$setting = $this->get_setting( $setting_id );
 			if ( $setting ) {
@@ -3590,7 +3590,7 @@ final class WP_Customize_Manager {
 		wp_set_current_user( $original_user_id );
 
 		// Update the stashed theme mod settings, removing the active theme's stashed settings, if activated.
-		if ( did_action( 'switch_theme' ) ) {
+		if ( WP_Plugin_Functions::did_action( 'switch_theme' ) ) {
 			$other_theme_mod_settings = $theme_mod_settings;
 			unset( $other_theme_mod_settings[ $this->get_stylesheet() ] );
 			$this->update_stashed_theme_mod_settings( $other_theme_mod_settings );
@@ -3623,7 +3623,7 @@ final class WP_Customize_Manager {
 		 * restore them when a changeset is published, but they had been locked out from including
 		 * their changes in the changeset.
 		 */
-		$revisions = wp_get_post_revisions( $changeset_post_id, array( 'check_enabled' => false ) );
+		$revisions = WP_Revision_Functions::wp_get_post_revisions( $changeset_post_id, array( 'check_enabled' => false ) );
 		foreach ( $revisions as $revision ) {
 			if ( str_contains( $revision->post_name, "{$changeset_post_id}-autosave" ) ) {
 				$wpdb->update(
@@ -3631,14 +3631,14 @@ final class WP_Customize_Manager {
 					array(
 						'post_status' => 'auto-draft',
 						'post_type'   => 'customize_changeset',
-						'post_name'   => wp_generate_uuid4(),
+						'post_name'   => WP_Functions_Functions::wp_generate_uuid4(),
 						'post_parent' => 0,
 					),
 					array(
 						'ID' => $revision->ID,
 					)
 				);
-				clean_post_cache( $revision->ID );
+				WP_Post_Functions::clean_post_cache( $revision->ID );
 			}
 		}
 
@@ -3654,7 +3654,7 @@ final class WP_Customize_Manager {
 	 * @return array|false Returns array of updated stashed theme mods or false if the update failed or there were no changes.
 	 */
 	protected function update_stashed_theme_mod_settings( $inactive_theme_mod_settings ) {
-		$stashed_theme_mod_settings = get_option( 'customize_stashed_theme_mods' );
+		$stashed_theme_mod_settings = WP_Option_Functions::get_option( 'customize_stashed_theme_mods' );
 		if ( empty( $stashed_theme_mod_settings ) ) {
 			$stashed_theme_mod_settings = array();
 		}
@@ -3673,7 +3673,7 @@ final class WP_Customize_Manager {
 		}
 
 		$autoload = false;
-		$result   = update_option( 'customize_stashed_theme_mods', $stashed_theme_mod_settings, $autoload );
+		$result   = WP_Option_Functions::update_option( 'customize_stashed_theme_mods', $stashed_theme_mod_settings, $autoload );
 		if ( ! $result ) {
 			return false;
 		}
@@ -3689,10 +3689,10 @@ final class WP_Customize_Manager {
 	 */
 	public function refresh_nonces() {
 		if ( ! $this->is_preview() ) {
-			wp_send_json_error( 'not_preview' );
+			WP_Functions_Functions::wp_send_json_error( 'not_preview' );
 		}
 
-		wp_send_json_success( $this->get_nonces() );
+		WP_Functions_Functions::wp_send_json_success( $this->get_nonces() );
 	}
 
 	/**
@@ -3705,15 +3705,15 @@ final class WP_Customize_Manager {
 	public function handle_dismiss_autosave_or_lock_request() {
 		// Calls to dismiss_user_auto_draft_changesets() and wp_get_post_autosave() require non-zero get_current_user_id().
 		if ( ! is_user_logged_in() ) {
-			wp_send_json_error( 'unauthenticated', 401 );
+			WP_Functions_Functions::wp_send_json_error( 'unauthenticated', 401 );
 		}
 
 		if ( ! $this->is_preview() ) {
-			wp_send_json_error( 'not_preview', 400 );
+			WP_Functions_Functions::wp_send_json_error( 'not_preview', 400 );
 		}
 
 		if ( ! check_ajax_referer( 'customize_dismiss_autosave_or_lock', 'nonce', false ) ) {
-			wp_send_json_error( 'invalid_nonce', 403 );
+			WP_Functions_Functions::wp_send_json_error( 'invalid_nonce', 403 );
 		}
 
 		$changeset_post_id = $this->changeset_post_id();
@@ -3722,47 +3722,47 @@ final class WP_Customize_Manager {
 
 		if ( $dismiss_lock ) {
 			if ( empty( $changeset_post_id ) && ! $dismiss_autosave ) {
-				wp_send_json_error( 'no_changeset_to_dismiss_lock', 404 );
+				WP_Functions_Functions::wp_send_json_error( 'no_changeset_to_dismiss_lock', 404 );
 			}
-			if ( ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) && ! $dismiss_autosave ) {
-				wp_send_json_error( 'cannot_remove_changeset_lock', 403 );
+			if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post_id ) && ! $dismiss_autosave ) {
+				WP_Functions_Functions::wp_send_json_error( 'cannot_remove_changeset_lock', 403 );
 			}
 
-			delete_post_meta( $changeset_post_id, '_edit_lock' );
+			WP_Post_Functions::delete_post_meta( $changeset_post_id, '_edit_lock' );
 
 			if ( ! $dismiss_autosave ) {
-				wp_send_json_success( 'changeset_lock_dismissed' );
+				WP_Functions_Functions::wp_send_json_success( 'changeset_lock_dismissed' );
 			}
 		}
 
 		if ( $dismiss_autosave ) {
-			if ( empty( $changeset_post_id ) || 'auto-draft' === get_post_status( $changeset_post_id ) ) {
+			if ( empty( $changeset_post_id ) || 'auto-draft' === WP_Post_Functions::get_post_status( $changeset_post_id ) ) {
 				$dismissed = $this->dismiss_user_auto_draft_changesets();
 				if ( $dismissed > 0 ) {
-					wp_send_json_success( 'auto_draft_dismissed' );
+					WP_Functions_Functions::wp_send_json_success( 'auto_draft_dismissed' );
 				} else {
-					wp_send_json_error( 'no_auto_draft_to_delete', 404 );
+					WP_Functions_Functions::wp_send_json_error( 'no_auto_draft_to_delete', 404 );
 				}
 			} else {
-				$revision = wp_get_post_autosave( $changeset_post_id, get_current_user_id() );
+				$revision = WP_Revision_Functions::wp_get_post_autosave( $changeset_post_id, WP_User_Functions::get_current_user_id() );
 
 				if ( $revision ) {
-					if ( ! current_user_can( get_post_type_object( 'customize_changeset' )->cap->delete_post, $changeset_post_id ) ) {
-						wp_send_json_error( 'cannot_delete_autosave_revision', 403 );
+					if ( ! WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->delete_post, $changeset_post_id ) ) {
+						WP_Functions_Functions::wp_send_json_error( 'cannot_delete_autosave_revision', 403 );
 					}
 
-					if ( ! wp_delete_post( $revision->ID, true ) ) {
-						wp_send_json_error( 'autosave_revision_deletion_failure', 500 );
+					if ( ! WP_Post_Functions::wp_delete_post( $revision->ID, true ) ) {
+						WP_Functions_Functions::wp_send_json_error( 'autosave_revision_deletion_failure', 500 );
 					} else {
-						wp_send_json_success( 'autosave_revision_deleted' );
+						WP_Functions_Functions::wp_send_json_success( 'autosave_revision_deleted' );
 					}
 				} else {
-					wp_send_json_error( 'no_autosave_revision_to_delete', 404 );
+					WP_Functions_Functions::wp_send_json_error( 'no_autosave_revision_to_delete', 404 );
 				}
 			}
 		}
 
-		wp_send_json_error( 'unknown_error', 500 );
+		WP_Functions_Functions::wp_send_json_error( 'unknown_error', 500 );
 	}
 
 	/**
@@ -3934,7 +3934,7 @@ final class WP_Customize_Manager {
 	public function remove_panel( $id ) {
 		// Removing core components this way is _doing_it_wrong().
 		if ( in_array( $id, $this->components, true ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: Panel ID, 2: Link to 'customize_loaded_components' filter reference. */
@@ -3942,7 +3942,7 @@ final class WP_Customize_Manager {
 					$id,
 					sprintf(
 						'<a href="%1$s">%2$s</a>',
-						esc_url( 'https://developer.wordpress.org/reference/hooks/customize_loaded_components/' ),
+						WP_Formatting_Functions::esc_url( 'https://developer.wordpress.org/reference/hooks/customize_loaded_components/' ),
 						'<code>customize_loaded_components</code>'
 					)
 				),
@@ -4315,11 +4315,11 @@ final class WP_Customize_Manager {
 							{{{ data.message }}}
 						<# } else if ( data.allowOverride ) { #>
 							<?php
-							echo esc_html( sprintf( $l10n['locked_allow_override'], '{{ data.lockUser.name }}' ) );
+							echo WP_Formatting_Functions::esc_html( sprintf( $l10n['locked_allow_override'], '{{ data.lockUser.name }}' ) );
 							?>
 						<# } else { #>
 							<?php
-							echo esc_html( sprintf( $l10n['locked'], '{{ data.lockUser.name }}' ) );
+							echo WP_Formatting_Functions::esc_html( sprintf( $l10n['locked'], '{{ data.lockUser.name }}' ) );
 							?>
 						<# } #>
 					</p>
@@ -4418,7 +4418,7 @@ final class WP_Customize_Manager {
 	 * @return int
 	 */
 	protected function _cmp_priority( $a, $b ) {
-		_deprecated_function( __METHOD__, '4.7.0', 'wp_list_sort' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.7.0', 'wp_list_sort' );
 
 		if ( $a->priority === $b->priority ) {
 			return $a->instance_number - $b->instance_number;
@@ -4439,7 +4439,7 @@ final class WP_Customize_Manager {
 	public function prepare_controls() {
 
 		$controls       = array();
-		$this->controls = wp_list_sort(
+		$this->controls = WP_Functions_Functions::wp_list_sort(
 			$this->controls,
 			array(
 				'priority'        => 'ASC',
@@ -4460,7 +4460,7 @@ final class WP_Customize_Manager {
 		$this->controls = $controls;
 
 		// Prepare sections.
-		$this->sections = wp_list_sort(
+		$this->sections = WP_Functions_Functions::wp_list_sort(
 			$this->sections,
 			array(
 				'priority'        => 'ASC',
@@ -4476,7 +4476,7 @@ final class WP_Customize_Manager {
 				continue;
 			}
 
-			$section->controls = wp_list_sort(
+			$section->controls = WP_Functions_Functions::wp_list_sort(
 				$section->controls,
 				array(
 					'priority'        => 'ASC',
@@ -4497,7 +4497,7 @@ final class WP_Customize_Manager {
 		$this->sections = $sections;
 
 		// Prepare panels.
-		$this->panels = wp_list_sort(
+		$this->panels = WP_Functions_Functions::wp_list_sort(
 			$this->panels,
 			array(
 				'priority'        => 'ASC',
@@ -4513,7 +4513,7 @@ final class WP_Customize_Manager {
 				continue;
 			}
 
-			$panel->sections      = wp_list_sort(
+			$panel->sections      = WP_Functions_Functions::wp_list_sort(
 				$panel->sections,
 				array(
 					'priority'        => 'ASC',
@@ -4528,7 +4528,7 @@ final class WP_Customize_Manager {
 
 		// Sort panels and top-level sections together.
 		$this->containers = array_merge( $this->panels, $this->sections );
-		$this->containers = wp_list_sort(
+		$this->containers = WP_Functions_Functions::wp_list_sort(
 			$this->containers,
 			array(
 				'priority'        => 'ASC',
@@ -4549,13 +4549,13 @@ final class WP_Customize_Manager {
 			$control->enqueue();
 		}
 
-		if ( ! is_multisite() && ( current_user_can( 'install_themes' ) || current_user_can( 'update_themes' ) || current_user_can( 'delete_themes' ) ) ) {
-			wp_enqueue_script( 'updates' );
-			wp_localize_script(
+		if ( ! WP_Load_Functions::is_multisite() && ( WP_Capabilities_Functions::current_user_can( 'install_themes' ) || WP_Capabilities_Functions::current_user_can( 'update_themes' ) || WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) ) {
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'updates' );
+			WP_Functions_Wp_Scripts_Functions::wp_localize_script(
 				'updates',
 				'_wpUpdatesItemCounts',
 				array(
-					'totals' => wp_get_update_data(),
+					'totals' => WP_Update_Functions::wp_get_update_data(),
 				)
 			);
 		}
@@ -4569,7 +4569,7 @@ final class WP_Customize_Manager {
 	 * @return bool Whether the user agent is iOS.
 	 */
 	public function is_ios() {
-		return wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', $_SERVER['HTTP_USER_AGENT'] );
+		return WP_Vars_Functions::wp_is_mobile() && preg_match( '/iPad|iPod|iPhone/', $_SERVER['HTTP_USER_AGENT'] );
 	}
 
 	/**
@@ -4601,8 +4601,8 @@ final class WP_Customize_Manager {
 	 * @param string $preview_url URL to be previewed.
 	 */
 	public function set_preview_url( $preview_url ) {
-		$preview_url       = sanitize_url( $preview_url );
-		$this->preview_url = wp_validate_redirect( $preview_url, home_url( '/' ) );
+		$preview_url       = WP_Formatting_Functions::sanitize_url( $preview_url );
+		$this->preview_url = wp_validate_redirect( $preview_url, WP_Link_Template_Functions::home_url( '/' ) );
 	}
 
 	/**
@@ -4614,7 +4614,7 @@ final class WP_Customize_Manager {
 	 */
 	public function get_preview_url() {
 		if ( empty( $this->preview_url ) ) {
-			$preview_url = home_url( '/' );
+			$preview_url = WP_Link_Template_Functions::home_url( '/' );
 		} else {
 			$preview_url = $this->preview_url;
 		}
@@ -4629,8 +4629,8 @@ final class WP_Customize_Manager {
 	 * @return bool Whether cross-domain.
 	 */
 	public function is_cross_domain() {
-		$admin_origin = wp_parse_url( admin_url() );
-		$home_origin  = wp_parse_url( home_url() );
+		$admin_origin = WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::admin_url() );
+		$home_origin  = WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::home_url() );
 		$cross_domain = ( strtolower( $admin_origin['host'] ) !== strtolower( $home_origin['host'] ) );
 		return $cross_domain;
 	}
@@ -4650,10 +4650,10 @@ final class WP_Customize_Manager {
 	 * @return array Allowed URLs.
 	 */
 	public function get_allowed_urls() {
-		$allowed_urls = array( home_url( '/' ) );
+		$allowed_urls = array( WP_Link_Template_Functions::home_url( '/' ) );
 
-		if ( is_ssl() && ! $this->is_cross_domain() ) {
-			$allowed_urls[] = home_url( '/', 'https' );
+		if ( WP_Load_Functions::is_ssl() && ! $this->is_cross_domain() ) {
+			$allowed_urls[] = WP_Link_Template_Functions::home_url( '/', 'https' );
 		}
 
 		/**
@@ -4689,8 +4689,8 @@ final class WP_Customize_Manager {
 	 * @param string $return_url URL for return link.
 	 */
 	public function set_return_url( $return_url ) {
-		$return_url       = sanitize_url( $return_url );
-		$return_url       = remove_query_arg( wp_removable_query_args(), $return_url );
+		$return_url       = WP_Formatting_Functions::sanitize_url( $return_url );
+		$return_url       = WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), $return_url );
 		$return_url       = wp_validate_redirect( $return_url );
 		$this->return_url = $return_url;
 	}
@@ -4707,13 +4707,13 @@ final class WP_Customize_Manager {
 	public function get_return_url() {
 		global $_registered_pages;
 
-		$referer                    = wp_get_referer();
+		$referer                    = WP_Functions_Functions::wp_get_referer();
 		$excluded_referer_basenames = array( 'customize.php', 'wp-login.php' );
 
 		if ( $this->return_url ) {
 			$return_url = $this->return_url;
 
-			$return_url_basename = wp_basename( parse_url( $this->return_url, PHP_URL_PATH ) );
+			$return_url_basename = WP_Formatting_Functions::wp_basename( parse_url( $this->return_url, PHP_URL_PATH ) );
 			$return_url_query    = parse_url( $this->return_url, PHP_URL_QUERY );
 
 			if ( 'themes.php' === $return_url_basename && $return_url_query ) {
@@ -4724,15 +4724,15 @@ final class WP_Customize_Manager {
 				 * verify that it belongs to the active theme, otherwise fall back to the Themes screen.
 				 */
 				if ( isset( $query_vars['page'] ) && ! isset( $_registered_pages[ "appearance_page_{$query_vars['page']}" ] ) ) {
-					$return_url = admin_url( 'themes.php' );
+					$return_url = WP_Link_Template_Functions::admin_url( 'themes.php' );
 				}
 			}
-		} elseif ( $referer && ! in_array( wp_basename( parse_url( $referer, PHP_URL_PATH ) ), $excluded_referer_basenames, true ) ) {
+		} elseif ( $referer && ! in_array( WP_Formatting_Functions::wp_basename( parse_url( $referer, PHP_URL_PATH ) ), $excluded_referer_basenames, true ) ) {
 			$return_url = $referer;
 		} elseif ( $this->preview_url ) {
 			$return_url = $this->preview_url;
 		} else {
-			$return_url = home_url( '/' );
+			$return_url = WP_Link_Template_Functions::home_url( '/' );
 		}
 
 		return $return_url;
@@ -4752,7 +4752,7 @@ final class WP_Customize_Manager {
 	 * }
 	 */
 	public function set_autofocus( $autofocus ) {
-		$this->autofocus = array_filter( wp_array_slice_assoc( $autofocus, array( 'panel', 'section', 'control' ) ), 'is_string' );
+		$this->autofocus = array_filter( WP_Functions_Functions::wp_array_slice_assoc( $autofocus, array( 'panel', 'section', 'control' ) ), 'is_string' );
 	}
 
 	/**
@@ -4810,12 +4810,12 @@ final class WP_Customize_Manager {
 	 */
 	public function customize_pane_settings() {
 
-		$login_url = add_query_arg(
+		$login_url = WP_Functions_Functions::add_query_arg(
 			array(
 				'interim-login'   => 1,
 				'customize-login' => 1,
 			),
-			wp_login_url()
+			WP_General_Template_Functions::wp_login_url()
 		);
 
 		// Ensure dirty flags are set for modified settings.
@@ -4832,7 +4832,7 @@ final class WP_Customize_Manager {
 		if ( ! $this->saved_starter_content_changeset && ! $this->autosaved() ) {
 			if ( $changeset_post_id ) {
 				if ( is_user_logged_in() ) {
-					$autosave_revision_post = wp_get_post_autosave( $changeset_post_id, get_current_user_id() );
+					$autosave_revision_post = WP_Revision_Functions::wp_get_post_autosave( $changeset_post_id, WP_User_Functions::get_current_user_id() );
 				}
 			} else {
 				$autosave_autodraft_posts = $this->get_changeset_posts(
@@ -4848,7 +4848,7 @@ final class WP_Customize_Manager {
 			}
 		}
 
-		$current_user_can_publish = current_user_can( get_post_type_object( 'customize_changeset' )->cap->publish_posts );
+		$current_user_can_publish = WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'customize_changeset' )->cap->publish_posts );
 
 		// @todo Include all of the status labels here from script-loader.php, and then allow it to be filtered.
 		$status_choices = array();
@@ -4872,14 +4872,14 @@ final class WP_Customize_Manager {
 		// Prepare Customizer settings to pass to JavaScript.
 		$changeset_post = null;
 		if ( $changeset_post_id ) {
-			$changeset_post = get_post( $changeset_post_id );
+			$changeset_post = WP_Post_Functions::get_post( $changeset_post_id );
 		}
 
 		// Determine initial date to be at present or future, not past.
-		$current_time = current_time( 'mysql', false );
+		$current_time = WP_Functions_Functions::current_time( 'mysql', false );
 		$initial_date = $current_time;
 		if ( $changeset_post ) {
-			$initial_date = get_the_time( 'Y-m-d H:i:s', $changeset_post->ID );
+			$initial_date = WP_General_Template_Functions::get_the_time( 'Y-m-d H:i:s', $changeset_post->ID );
 			if ( $initial_date < $current_time ) {
 				$initial_date = $current_time;
 			}
@@ -4887,7 +4887,7 @@ final class WP_Customize_Manager {
 
 		$lock_user_id = false;
 		if ( $this->changeset_post_id() ) {
-			$lock_user_id = wp_check_post_lock( $this->changeset_post_id() );
+			$lock_user_id = WP_Admin_Post_Functions::wp_check_post_lock( $this->changeset_post_id() );
 		}
 
 		$settings = array(
@@ -4904,8 +4904,8 @@ final class WP_Customize_Manager {
 				'lockUser'              => $lock_user_id ? $this->get_lock_user_data( $lock_user_id ) : null,
 			),
 			'initialServerDate'      => $current_time,
-			'dateFormat'             => get_option( 'date_format' ),
-			'timeFormat'             => get_option( 'time_format' ),
+			'dateFormat'             => WP_Option_Functions::get_option( 'date_format' ),
+			'timeFormat'             => WP_Option_Functions::get_option( 'time_format' ),
 			'initialServerTimestamp' => floor( microtime( true ) * 1000 ),
 			'initialClientTimestamp' => -1, // To be set with JS below.
 			'timeouts'               => array(
@@ -4918,21 +4918,21 @@ final class WP_Customize_Manager {
 			'theme'                  => array(
 				'stylesheet'  => $this->get_stylesheet(),
 				'active'      => $this->is_theme_active(),
-				'_canInstall' => current_user_can( 'install_themes' ),
+				'_canInstall' => WP_Capabilities_Functions::current_user_can( 'install_themes' ),
 			),
 			'url'                    => array(
-				'preview'       => sanitize_url( $this->get_preview_url() ),
-				'return'        => sanitize_url( $this->get_return_url() ),
-				'parent'        => sanitize_url( admin_url() ),
-				'activated'     => sanitize_url( home_url( '/' ) ),
-				'ajax'          => sanitize_url( admin_url( 'admin-ajax.php', 'relative' ) ),
+				'preview'       => WP_Formatting_Functions::sanitize_url( $this->get_preview_url() ),
+				'return'        => WP_Formatting_Functions::sanitize_url( $this->get_return_url() ),
+				'parent'        => WP_Formatting_Functions::sanitize_url( WP_Link_Template_Functions::admin_url() ),
+				'activated'     => WP_Formatting_Functions::sanitize_url( WP_Link_Template_Functions::home_url( '/' ) ),
+				'ajax'          => WP_Formatting_Functions::sanitize_url( WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ) ),
 				'allowed'       => array_map( 'sanitize_url', $this->get_allowed_urls() ),
 				'isCrossDomain' => $this->is_cross_domain(),
-				'home'          => sanitize_url( home_url( '/' ) ),
-				'login'         => sanitize_url( $login_url ),
+				'home'          => WP_Formatting_Functions::sanitize_url( WP_Link_Template_Functions::home_url( '/' ) ),
+				'login'         => WP_Formatting_Functions::sanitize_url( $login_url ),
 			),
 			'browser'                => array(
-				'mobile' => wp_is_mobile(),
+				'mobile' => WP_Vars_Functions::wp_is_mobile(),
 				'ios'    => $this->is_ios(),
 			),
 			'panels'                 => array(),
@@ -4953,9 +4953,9 @@ final class WP_Customize_Manager {
 		);
 
 		// Temporarily disable installation in Customizer. See #42184.
-		$filesystem_method = get_filesystem_method();
+		$filesystem_method = WP_Admin_File_Functions::get_filesystem_method();
 		ob_start();
-		$filesystem_credentials_are_stored = request_filesystem_credentials( self_admin_url() );
+		$filesystem_credentials_are_stored = WP_Admin_File_Functions::request_filesystem_credentials( WP_Link_Template_Functions::self_admin_url() );
 		ob_end_clean();
 		if ( 'direct' !== $filesystem_method && ! $filesystem_credentials_are_stored ) {
 			$settings['theme']['_filesystemCredentialsNeeded'] = true;
@@ -4983,7 +4983,7 @@ final class WP_Customize_Manager {
 		ob_start();
 		?>
 		<script>
-			var _wpCustomizeSettings = <?php echo wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>;
+			var _wpCustomizeSettings = <?php echo WP_Functions_Functions::wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>;
 			_wpCustomizeSettings.initialClientTimestamp = _.now();
 			_wpCustomizeSettings.controls = {};
 			_wpCustomizeSettings.settings = {};
@@ -4995,8 +4995,8 @@ final class WP_Customize_Manager {
 				if ( $setting->check_capabilities() ) {
 					printf(
 						"s[%s] = %s;\n",
-						wp_json_encode( $setting->id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-						wp_json_encode( $setting->json(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+						WP_Functions_Functions::wp_json_encode( $setting->id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+						WP_Functions_Functions::wp_json_encode( $setting->json(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 					);
 				}
 			}
@@ -5008,8 +5008,8 @@ final class WP_Customize_Manager {
 				if ( $control->check_capabilities() ) {
 					printf(
 						"c[%s] = %s;\n",
-						wp_json_encode( $control->id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-						wp_json_encode( $control->json(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+						WP_Functions_Functions::wp_json_encode( $control->id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+						WP_Functions_Functions::wp_json_encode( $control->json(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 					);
 				}
 			}
@@ -5017,7 +5017,7 @@ final class WP_Customize_Manager {
 			?>
 		</script>
 		<?php
-		wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 	}
 
 	/**
@@ -5094,7 +5094,7 @@ final class WP_Customize_Manager {
 			)
 		);
 
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			$this->add_section(
 				new WP_Customize_Themes_Section(
 					$this,
@@ -5135,7 +5135,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'blogname',
 			array(
-				'default'    => get_option( 'blogname' ),
+				'default'    => WP_Option_Functions::get_option( 'blogname' ),
 				'type'       => 'option',
 				'capability' => 'manage_options',
 			)
@@ -5152,7 +5152,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'blogdescription',
 			array(
-				'default'    => get_option( 'blogdescription' ),
+				'default'    => WP_Option_Functions::get_option( 'blogdescription' ),
 				'type'       => 'option',
 				'capability' => 'manage_options',
 			)
@@ -5167,7 +5167,7 @@ final class WP_Customize_Manager {
 		);
 
 		// Add a setting to hide header text if the theme doesn't support custom headers.
-		if ( ! current_theme_supports( 'custom-header', 'header-text' ) ) {
+		if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'header-text' ) ) {
 			$this->add_setting(
 				'header_text',
 				array(
@@ -5226,7 +5226,7 @@ final class WP_Customize_Manager {
 			)
 		);
 
-		$custom_logo_args = get_theme_support( 'custom-logo' );
+		$custom_logo_args = WP_Theme_Functions::get_theme_support( 'custom-logo' );
 		$this->add_control(
 			new WP_Customize_Cropped_Image_Control(
 				$this,
@@ -5276,7 +5276,7 @@ final class WP_Customize_Manager {
 			'header_textcolor',
 			array(
 				'theme_supports'       => array( 'custom-header', 'header-text' ),
-				'default'              => get_theme_support( 'custom-header', 'default-text-color' ),
+				'default'              => WP_Theme_Functions::get_theme_support( 'custom-header', 'default-text-color' ),
 
 				'sanitize_callback'    => array( $this, '_sanitize_header_textcolor' ),
 				'sanitize_js_callback' => 'maybe_hash_hex_color',
@@ -5310,7 +5310,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_color',
 			array(
-				'default'              => get_theme_support( 'custom-background', 'default-color' ),
+				'default'              => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-color' ),
 				'theme_supports'       => 'custom-background',
 
 				'sanitize_callback'    => 'sanitize_hex_color_no_hash',
@@ -5331,12 +5331,12 @@ final class WP_Customize_Manager {
 
 		/* Custom Header */
 
-		if ( current_theme_supports( 'custom-header', 'video' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'video' ) ) {
 			$title       = __( 'Header Media' );
 			$description = '<p>' . __( 'If you add a video, the image will be used as a fallback while the video loads.' ) . '</p>';
 
-			$width  = absint( get_theme_support( 'custom-header', 'width' ) );
-			$height = absint( get_theme_support( 'custom-header', 'height' ) );
+			$width  = WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'width' ) );
+			$height = WP_Load_Functions::absint( WP_Theme_Functions::get_theme_support( 'custom-header', 'height' ) );
 			if ( $width && $height ) {
 				$control_description = sprintf(
 					/* translators: 1: .mp4, 2: Header size in pixels. */
@@ -5400,7 +5400,7 @@ final class WP_Customize_Manager {
 				$this,
 				'header_image',
 				array(
-					'default'        => sprintf( get_theme_support( 'custom-header', 'default-image' ), get_template_directory_uri(), get_stylesheet_directory_uri() ),
+					'default'        => sprintf( WP_Theme_Functions::get_theme_support( 'custom-header', 'default-image' ), WP_Theme_Functions::get_template_directory_uri(), WP_Theme_Functions::get_stylesheet_directory_uri() ),
 					'theme_supports' => 'custom-header',
 				)
 			)
@@ -5421,7 +5421,7 @@ final class WP_Customize_Manager {
 		 * it entails that the_custom_header_markup() will be used, and thus selective
 		 * refresh can be utilized.
 		 */
-		if ( current_theme_supports( 'custom-header', 'video' ) ) {
+		if ( WP_Theme_Functions::current_theme_supports( 'custom-header', 'video' ) ) {
 			$this->get_setting( 'header_image' )->transport      = 'postMessage';
 			$this->get_setting( 'header_image_data' )->transport = 'postMessage';
 		}
@@ -5478,7 +5478,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_image',
 			array(
-				'default'           => get_theme_support( 'custom-background', 'default-image' ),
+				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-image' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5500,7 +5500,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_preset',
 			array(
-				'default'           => get_theme_support( 'custom-background', 'default-preset' ),
+				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-preset' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5525,7 +5525,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_position_x',
 			array(
-				'default'           => get_theme_support( 'custom-background', 'default-position-x' ),
+				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-x' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5534,7 +5534,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_position_y',
 			array(
-				'default'           => get_theme_support( 'custom-background', 'default-position-y' ),
+				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-position-y' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5558,7 +5558,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_size',
 			array(
-				'default'           => get_theme_support( 'custom-background', 'default-size' ),
+				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-size' ),
 				'theme_supports'    => 'custom-background',
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 			)
@@ -5581,7 +5581,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_repeat',
 			array(
-				'default'           => get_theme_support( 'custom-background', 'default-repeat' ),
+				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-repeat' ),
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 				'theme_supports'    => 'custom-background',
 			)
@@ -5599,7 +5599,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'background_attachment',
 			array(
-				'default'           => get_theme_support( 'custom-background', 'default-attachment' ),
+				'default'           => WP_Theme_Functions::get_theme_support( 'custom-background', 'default-attachment' ),
 				'sanitize_callback' => array( $this, '_sanitize_background_setting' ),
 				'theme_supports'    => 'custom-background',
 			)
@@ -5618,7 +5618,7 @@ final class WP_Customize_Manager {
 		 * If the theme is using the default background callback, we can update
 		 * the background CSS using postMessage.
 		 */
-		if ( get_theme_support( 'custom-background', 'wp-head-callback' ) === '_custom_background_cb' ) {
+		if ( WP_Theme_Functions::get_theme_support( 'custom-background', 'wp-head-callback' ) === '_custom_background_cb' ) {
 			foreach ( array( 'color', 'image', 'preset', 'position_x', 'position_y', 'size', 'repeat', 'attachment' ) as $prop ) {
 				$this->get_setting( 'background_' . $prop )->transport = 'postMessage';
 			}
@@ -5643,7 +5643,7 @@ final class WP_Customize_Manager {
 		$this->add_setting(
 			'show_on_front',
 			array(
-				'default'    => get_option( 'show_on_front' ),
+				'default'    => WP_Option_Functions::get_option( 'show_on_front' ),
 				'capability' => 'manage_options',
 				'type'       => 'option',
 			)
@@ -5703,7 +5703,7 @@ final class WP_Customize_Manager {
 		$section_description .= __( 'Add your own CSS code here to customize the appearance and layout of your site.' );
 		$section_description .= sprintf(
 			' <a href="%1$s" class="external-link" target="_blank">%2$s<span class="screen-reader-text"> %3$s</span></a>',
-			esc_url( __( 'https://developer.wordpress.org/advanced-administration/wordpress/css/' ) ),
+			WP_Formatting_Functions::esc_url( __( 'https://developer.wordpress.org/advanced-administration/wordpress/css/' ) ),
 			__( 'Learn more about CSS' ),
 			/* translators: Hidden accessibility text. */
 			__( '(opens in a new tab)' )
@@ -5722,7 +5722,7 @@ final class WP_Customize_Manager {
 			$section_description .= sprintf(
 				/* translators: 1: Link to user profile, 2: Additional link attributes, 3: Accessibility text. */
 				__( 'The edit field automatically highlights code syntax. You can disable this in your <a href="%1$s" %2$s>user profile%3$s</a> to work in plain text mode.' ),
-				esc_url( get_edit_profile_url() ),
+				WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_profile_url() ),
 				'class="external-link" target="_blank"',
 				sprintf(
 					'<span class="screen-reader-text"> %s</span>',
@@ -5749,7 +5749,7 @@ final class WP_Customize_Manager {
 
 		$custom_css_setting = new WP_Customize_Custom_CSS_Setting(
 			$this,
-			sprintf( 'custom_css[%s]', get_stylesheet() ),
+			sprintf( 'custom_css[%s]', WP_Theme_Functions::get_stylesheet() ),
 			array(
 				'capability' => 'edit_css',
 				'default'    => '',
@@ -5788,14 +5788,14 @@ final class WP_Customize_Manager {
 		$setting = $this->get_setting( 'nav_menus_created_posts' );
 		if ( $setting ) {
 			foreach ( $setting->value() as $post_id ) {
-				if ( 'page' === get_post_type( $post_id ) ) {
+				if ( 'page' === WP_Post_Functions::get_post_type( $post_id ) ) {
 					return true;
 				}
 			}
 		}
 
 		return 0 !== count(
-			get_pages(
+			WP_Post_Functions::get_pages(
 				array(
 					'number'       => 1,
 					'hierarchical' => false,
@@ -5826,14 +5826,14 @@ final class WP_Customize_Manager {
 	public function handle_load_themes_request() {
 		check_ajax_referer( 'switch_themes', 'nonce' );
 
-		if ( ! current_user_can( 'switch_themes' ) ) {
-			wp_die( -1 );
+		if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
+			WP_Functions_Functions::wp_die( -1 );
 		}
 
 		if ( empty( $_POST['theme_action'] ) ) {
-			wp_send_json_error( 'missing_theme_action' );
+			WP_Functions_Functions::wp_send_json_error( 'missing_theme_action' );
 		}
-		$theme_action = sanitize_key( $_POST['theme_action'] );
+		$theme_action = WP_Formatting_Functions::sanitize_key( $_POST['theme_action'] );
 		$themes       = array();
 		$args         = array();
 
@@ -5841,19 +5841,19 @@ final class WP_Customize_Manager {
 		if ( ! array_key_exists( 'search', $_POST ) ) {
 			$args['search'] = '';
 		} else {
-			$args['search'] = sanitize_text_field( wp_unslash( $_POST['search'] ) );
+			$args['search'] = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_POST['search'] ) );
 		}
 
 		if ( ! array_key_exists( 'tags', $_POST ) ) {
 			$args['tag'] = '';
 		} else {
-			$args['tag'] = array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['tags'] ) );
+			$args['tag'] = array_map( 'sanitize_text_field', WP_Formatting_Functions::wp_unslash( (array) $_POST['tags'] ) );
 		}
 
 		if ( ! array_key_exists( 'page', $_POST ) ) {
 			$args['page'] = 1;
 		} else {
-			$args['page'] = absint( $_POST['page'] );
+			$args['page'] = WP_Load_Functions::absint( $_POST['page'] );
 		}
 
 		WP_Admin_Theme_Functions::register_legacy_functions();
@@ -5862,7 +5862,7 @@ final class WP_Customize_Manager {
 
 			// Load all installed themes from wp_prepare_themes_for_js().
 			$themes = array( 'themes' => array() );
-			foreach ( wp_prepare_themes_for_js() as $theme ) {
+			foreach ( WP_Admin_Theme_Functions::wp_prepare_themes_for_js() as $theme ) {
 				$theme['type']      = 'installed';
 				$theme['active']    = ( isset( $_POST['customized_theme'] ) && $_POST['customized_theme'] === $theme['id'] );
 				$themes['themes'][] = $theme;
@@ -5870,8 +5870,8 @@ final class WP_Customize_Manager {
 		} elseif ( 'wporg' === $theme_action ) {
 
 			// Load WordPress.org themes from the .org API and normalize data to match installed theme objects.
-			if ( ! current_user_can( 'install_themes' ) ) {
-				wp_die( -1 );
+			if ( ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
+				WP_Functions_Functions::wp_die( -1 );
 			}
 
 			// Arguments for all queries.
@@ -5889,9 +5889,9 @@ final class WP_Customize_Manager {
 			}
 
 			// Load themes from the .org API.
-			$themes = themes_api( 'query_themes', $args );
-			if ( is_wp_error( $themes ) ) {
-				wp_send_json_error();
+			$themes = WP_Admin_Theme_Functions::themes_api( 'query_themes', $args );
+			if ( WP_Load_Functions::is_wp_error( $themes ) ) {
+				WP_Functions_Functions::wp_send_json_error();
 			}
 
 			// This list matches the allowed tags in wp-admin/includes/theme-install.php.
@@ -5906,15 +5906,15 @@ final class WP_Customize_Manager {
 
 			// Prepare a list of installed themes to check against before the loop.
 			$installed_themes = array();
-			$wp_themes        = wp_get_themes();
+			$wp_themes        = WP_Theme_Functions::wp_get_themes();
 			foreach ( $wp_themes as $theme ) {
 				$installed_themes[] = $theme->get_stylesheet();
 			}
-			$update_php = network_admin_url( 'update.php?action=install-theme' );
+			$update_php = WP_Link_Template_Functions::network_admin_url( 'update.php?action=install-theme' );
 
 			// Set up properties for themes available on WordPress.org.
 			foreach ( $themes->themes as &$theme ) {
-				$theme->install_url = add_query_arg(
+				$theme->install_url = WP_Functions_Functions::add_query_arg(
 					array(
 						'theme'    => $theme->slug,
 						'_wpnonce' => wp_create_nonce( 'install-theme_' . $theme->slug ),
@@ -5922,10 +5922,10 @@ final class WP_Customize_Manager {
 					$update_php
 				);
 
-				$theme->name        = wp_kses( $theme->name, $themes_allowedtags );
-				$theme->version     = wp_kses( $theme->version, $themes_allowedtags );
-				$theme->description = wp_kses( $theme->description, $themes_allowedtags );
-				$theme->stars       = wp_star_rating(
+				$theme->name        = WP_Kses_Functions::wp_kses( $theme->name, $themes_allowedtags );
+				$theme->version     = WP_Kses_Functions::wp_kses( $theme->version, $themes_allowedtags );
+				$theme->description = WP_Kses_Functions::wp_kses( $theme->description, $themes_allowedtags );
+				$theme->stars       = WP_Admin_Template_Functions::wp_star_rating(
 					array(
 						'rating' => $theme->rating,
 						'type'   => 'percent',
@@ -5933,8 +5933,8 @@ final class WP_Customize_Manager {
 						'echo'   => false,
 					)
 				);
-				$theme->num_ratings = number_format_i18n( $theme->num_ratings );
-				$theme->preview_url = set_url_scheme( $theme->preview_url );
+				$theme->num_ratings = WP_Functions_Functions::number_format_i18n( $theme->num_ratings );
+				$theme->preview_url = WP_Link_Template_Functions::set_url_scheme( $theme->preview_url );
 
 				// Handle themes that are already installed as installed themes.
 				if ( in_array( $theme->slug, $installed_themes, true ) ) {
@@ -5949,9 +5949,9 @@ final class WP_Customize_Manager {
 				// Map available theme properties to installed theme properties.
 				$theme->id            = $theme->slug;
 				$theme->screenshot    = array( $theme->screenshot_url );
-				$theme->authorAndUri  = wp_kses( $theme->author['display_name'], $themes_allowedtags );
-				$theme->compatibleWP  = is_wp_version_compatible( $theme->requires ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
-				$theme->compatiblePHP = is_php_version_compatible( $theme->requires_php ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
+				$theme->authorAndUri  = WP_Kses_Functions::wp_kses( $theme->author['display_name'], $themes_allowedtags );
+				$theme->compatibleWP  = WP_Functions_Functions::is_wp_version_compatible( $theme->requires ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
+				$theme->compatiblePHP = WP_Functions_Functions::is_php_version_compatible( $theme->requires_php ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
 
 				if ( isset( $theme->parent ) ) {
 					$theme->parent = $theme->parent['slug'];
@@ -5983,7 +5983,7 @@ final class WP_Customize_Manager {
 		 */
 		$themes = apply_filters( 'customize_load_themes', $themes, $args, $this );
 
-		wp_send_json_success( $themes );
+		WP_Functions_Functions::wp_send_json_success( $themes );
 	}
 
 	/**
@@ -6002,9 +6002,9 @@ final class WP_Customize_Manager {
 			return 'blank';
 		}
 
-		$color = sanitize_hex_color_no_hash( $color );
+		$color = WP_Formatting_Functions::sanitize_hex_color_no_hash( $color );
 		if ( empty( $color ) ) {
-			$color = get_theme_support( 'custom-header', 'default-text-color' );
+			$color = WP_Theme_Functions::get_theme_support( 'custom-header', 'default-text-color' );
 		}
 
 		return $color;
@@ -6045,7 +6045,7 @@ final class WP_Customize_Manager {
 				return new WP_Error( 'invalid_value', __( 'Invalid value for background size.' ) );
 			}
 		} elseif ( 'background_image' === $setting->id || 'background_image_thumb' === $setting->id ) {
-			$value = empty( $value ) ? '' : sanitize_url( $value );
+			$value = empty( $value ) ? '' : WP_Formatting_Functions::sanitize_url( $value );
 		} else {
 			return new WP_Error( 'unrecognized_setting', __( 'Unrecognized background setting.' ) );
 		}
@@ -6064,7 +6064,7 @@ final class WP_Customize_Manager {
 	 */
 	public function export_header_video_settings( $response, $selective_refresh, $partials ) {
 		if ( isset( $partials['custom_header'] ) ) {
-			$response['custom_header_settings'] = get_header_video_settings();
+			$response['custom_header_settings'] = WP_Theme_Functions::get_header_video_settings();
 		}
 
 		return $response;
@@ -6082,7 +6082,7 @@ final class WP_Customize_Manager {
 	 * @return mixed
 	 */
 	public function _validate_header_video( $validity, $value ) {
-		$video = get_attached_file( absint( $value ) );
+		$video = WP_Post_Functions::get_attached_file( WP_Load_Functions::absint( $value ) );
 		if ( $video ) {
 			$size = filesize( $video );
 			if ( $size > 8 * MB_IN_BYTES ) {
@@ -6118,7 +6118,7 @@ final class WP_Customize_Manager {
 	 * @return mixed
 	 */
 	public function _validate_external_header_video( $validity, $value ) {
-		$video = sanitize_url( $value );
+		$video = WP_Formatting_Functions::sanitize_url( $value );
 		if ( $video ) {
 			if ( ! preg_match( '#^https?://(?:www\.)?(?:youtube\.com/watch|youtu\.be/)#', $video ) ) {
 				$validity->add( 'invalid_url', __( 'Please enter a valid YouTube URL.' ) );
@@ -6136,7 +6136,7 @@ final class WP_Customize_Manager {
 	 * @return string Sanitized URL.
 	 */
 	public function _sanitize_external_header_video( $value ) {
-		return sanitize_url( trim( $value ) );
+		return WP_Formatting_Functions::sanitize_url( trim( $value ) );
 	}
 
 	/**
@@ -6154,6 +6154,6 @@ final class WP_Customize_Manager {
 	 * @return string Custom logo.
 	 */
 	public function _render_custom_logo_partial() {
-		return get_custom_logo();
+		return WP_General_Template_Functions::get_custom_logo();
 	}
 }

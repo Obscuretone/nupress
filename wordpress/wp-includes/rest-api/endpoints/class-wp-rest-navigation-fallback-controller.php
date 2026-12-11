@@ -44,7 +44,7 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 	public function register_routes() {
 
 		// Lists a single nav item based on the given id or slug.
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -69,22 +69,22 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 	 */
 	public function get_item_permissions_check( $request ) {
 
-		$post_type = get_post_type_object( $this->post_type );
+		$post_type = WP_Post_Functions::get_post_type_object( $this->post_type );
 
 		// Getting fallbacks requires creating and reading `wp_navigation` posts.
-		if ( ! current_user_can( $post_type->cap->create_posts ) || ! current_user_can( 'edit_theme_options' ) || ! current_user_can( 'edit_posts' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( $post_type->cap->create_posts ) || ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return new WP_Error(
 				'rest_cannot_create',
 				__( 'Sorry, you are not allowed to create Navigation Menus as this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
-		if ( 'edit' === $request['context'] && ! current_user_can( $post_type->cap->edit_posts ) ) {
+		if ( 'edit' === $request['context'] && ! WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 			return new WP_Error(
 				'rest_forbidden_context',
 				__( 'Sorry, you are not allowed to edit Navigation Menus as this user.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -103,7 +103,7 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 		$post = WP_Navigation_Fallback::get_fallback();
 
 		if ( empty( $post ) ) {
-			return rest_ensure_response( new WP_Error( 'no_fallback_menu', __( 'No fallback menu found.' ), array( 'status' => 404 ) ) );
+			return WP_REST_Api_Functions::rest_ensure_response( new WP_Error( 'no_fallback_menu', __( 'No fallback menu found.' ), array( 'status' => 404 ) ) );
 		}
 
 		$response = $this->prepare_item_for_response( $post, $request );
@@ -154,7 +154,7 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 
 		$fields = $this->get_fields_for_response( $request );
 
-		if ( rest_is_field_included( 'id', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'id', $fields ) ) {
 			$data['id'] = (int) $item->ID;
 		}
 
@@ -162,9 +162,9 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 		$data    = $this->add_additional_fields_to_object( $data, $request );
 		$data    = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$links = $this->prepare_links( $item );
 			$response->add_links( $links );
 		}
@@ -183,7 +183,7 @@ class WP_REST_Navigation_Fallback_Controller extends WP_REST_Controller {
 	private function prepare_links( $post ) {
 		return array(
 			'self' => array(
-				'href'       => rest_url( rest_get_route_for_post( $post->ID ) ),
+				'href'       => WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post( $post->ID ) ),
 				'embeddable' => true,
 			),
 		);

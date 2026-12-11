@@ -29,4 +29,4 @@ function render_block_core_comments_pagination_next( $attributes, $content, $blo
 function register_block_core_comments_pagination_next() {
 	return WP_Blocks_Comments_Pagination_Next_Functions::register_block_core_comments_pagination_next();
 }
-add_action( 'init', 'register_block_core_comments_pagination_next' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comments_pagination_next' );

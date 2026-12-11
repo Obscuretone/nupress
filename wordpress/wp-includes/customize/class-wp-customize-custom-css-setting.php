@@ -85,7 +85,7 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 			return false;
 		}
 		$this->is_previewed = true;
-		add_filter( 'wp_get_custom_css', array( $this, 'filter_previewed_wp_get_custom_css' ), 9, 2 );
+		WP_Plugin_Functions::add_filter( 'wp_get_custom_css', array( $this, 'filter_previewed_wp_get_custom_css' ), 9, 2 );
 		return true;
 	}
 
@@ -130,7 +130,7 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 		}
 		$id_base = $this->id_data['base'];
 		$value   = '';
-		$post    = wp_get_custom_css_post( $this->stylesheet );
+		$post    = WP_Theme_Functions::wp_get_custom_css_post( $this->stylesheet );
 		if ( $post ) {
 			$value = $post->post_content;
 		}
@@ -217,7 +217,7 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 						sprintf(
 							/* translators: %s is the CSS that was provided. */
 							__( 'The CSS must not end in "%s".' ),
-							esc_html( substr( $css, $at ) )
+							WP_Formatting_Functions::esc_html( substr( $css, $at ) )
 						)
 					);
 					break;
@@ -229,7 +229,7 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 						sprintf(
 							/* translators: %s is the CSS that was provided. */
 							__( 'The CSS must not contain "%s".' ),
-							esc_html( substr( $css, $at, 8 ) )
+							WP_Formatting_Functions::esc_html( substr( $css, $at, 8 ) )
 						)
 					);
 					break;
@@ -260,14 +260,14 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 			$css = '';
 		}
 
-		$r = wp_update_custom_css_post(
+		$r = WP_Theme_Functions::wp_update_custom_css_post(
 			$css,
 			array(
 				'stylesheet' => $this->stylesheet,
 			)
 		);
 
-		if ( is_wp_error( $r ) ) {
+		if ( WP_Load_Functions::is_wp_error( $r ) ) {
 			return false;
 		}
 
@@ -275,7 +275,7 @@ final class WP_Customize_Custom_CSS_Setting extends WP_Customize_Setting {
 
 		// Cache post ID in theme mod for performance to avoid additional DB query.
 		if ( $this->manager->get_stylesheet() === $this->stylesheet ) {
-			set_theme_mod( 'custom_css_post_id', $post_id );
+			WP_Theme_Functions::set_theme_mod( 'custom_css_post_id', $post_id );
 		}
 
 		return $post_id;

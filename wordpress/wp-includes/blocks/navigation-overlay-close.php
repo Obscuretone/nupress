@@ -26,4 +26,4 @@ function render_block_core_navigation_overlay_close( $attributes ) {
 function register_block_core_navigation_overlay_close() {
 	return WP_Blocks_Navigation_Overlay_Close_Functions::register_block_core_navigation_overlay_close();
 }
-add_action( 'init', 'register_block_core_navigation_overlay_close' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_navigation_overlay_close' );

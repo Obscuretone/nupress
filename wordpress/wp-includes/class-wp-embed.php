@@ -30,21 +30,21 @@ class WP_Embed {
 	 */
 	public function __construct() {
 		// Hack to get the [embed] shortcode to run before wpautop().
-		add_filter( 'the_content', array( $this, 'run_shortcode' ), 8 );
-		add_filter( 'widget_text_content', array( $this, 'run_shortcode' ), 8 );
-		add_filter( 'widget_block_content', array( $this, 'run_shortcode' ), 8 );
+		WP_Plugin_Functions::add_filter( 'the_content', array( $this, 'run_shortcode' ), 8 );
+		WP_Plugin_Functions::add_filter( 'widget_text_content', array( $this, 'run_shortcode' ), 8 );
+		WP_Plugin_Functions::add_filter( 'widget_block_content', array( $this, 'run_shortcode' ), 8 );
 
 		// Shortcode placeholder for strip_shortcodes().
-		add_shortcode( 'embed', '__return_false' );
+		WP_Shortcodes_Functions::add_shortcode( 'embed', '__return_false' );
 
 		// Attempts to embed all URLs in a post.
-		add_filter( 'the_content', array( $this, 'autoembed' ), 8 );
-		add_filter( 'widget_text_content', array( $this, 'autoembed' ), 8 );
-		add_filter( 'widget_block_content', array( $this, 'autoembed' ), 8 );
+		WP_Plugin_Functions::add_filter( 'the_content', array( $this, 'autoembed' ), 8 );
+		WP_Plugin_Functions::add_filter( 'widget_text_content', array( $this, 'autoembed' ), 8 );
+		WP_Plugin_Functions::add_filter( 'widget_block_content', array( $this, 'autoembed' ), 8 );
 
 		// After a post is saved, cache oEmbed items via Ajax.
-		add_action( 'edit_form_advanced', array( $this, 'maybe_run_ajax_cache' ) );
-		add_action( 'edit_page_form', array( $this, 'maybe_run_ajax_cache' ) );
+		WP_Plugin_Functions::add_action( 'edit_form_advanced', array( $this, 'maybe_run_ajax_cache' ) );
+		WP_Plugin_Functions::add_action( 'edit_page_form', array( $this, 'maybe_run_ajax_cache' ) );
 	}
 
 	/**
@@ -64,12 +64,12 @@ class WP_Embed {
 
 		// Back up current registered shortcodes and clear them all out.
 		$orig_shortcode_tags = $shortcode_tags;
-		remove_all_shortcodes();
+		WP_Shortcodes_Functions::remove_all_shortcodes();
 
-		add_shortcode( 'embed', array( $this, 'shortcode' ) );
+		WP_Shortcodes_Functions::add_shortcode( 'embed', array( $this, 'shortcode' ) );
 
 		// Do the shortcode (only the [embed] one is registered).
-		$content = do_shortcode( $content, true );
+		$content = WP_Shortcodes_Functions::do_shortcode( $content, true );
 
 		// Put the original shortcodes back.
 		$shortcode_tags = $orig_shortcode_tags;
@@ -82,7 +82,7 @@ class WP_Embed {
 	 * an Ajax request that will call WP_Embed::cache_oembed().
 	 */
 	public function maybe_run_ajax_cache() {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
 		if ( ! $post || empty( $_GET['message'] ) ) {
 			return;
@@ -90,7 +90,7 @@ class WP_Embed {
 		?>
 <script>
 	jQuery( function($) {
-		$.get("<?php echo esc_url( admin_url( 'admin-ajax.php', 'relative' ) ) . '?action=oembed-cache&post=' . $post->ID; ?>");
+		$.get("<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::admin_url( 'admin-ajax.php', 'relative' ) ) . '?action=oembed-cache&post=' . $post->ID; ?>");
 	} );
 </script>
 		<?php
@@ -148,7 +148,7 @@ class WP_Embed {
 	 */
 	public function get_embed_handler_html( $attr, $url ) {
 		$rawattr = $attr;
-		$attr    = wp_parse_args( $attr, wp_embed_defaults( $url ) );
+		$attr    = WP_Functions_Functions::wp_parse_args( $attr, WP_Embed_Functions::wp_embed_defaults( $url ) );
 
 		ksort( $this->handlers );
 		foreach ( $this->handlers as $priority => $handlers ) {
@@ -194,7 +194,7 @@ class WP_Embed {
 	 *                      `->maybe_make_link()` can return false on failure.
 	 */
 	public function shortcode( $attr, $url = '' ) {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
 		if ( empty( $url ) && ! empty( $attr['src'] ) ) {
 			$url = $attr['src'];
@@ -208,7 +208,7 @@ class WP_Embed {
 		}
 
 		$rawattr = $attr;
-		$attr    = wp_parse_args( $attr, wp_embed_defaults( $url ) );
+		$attr    = WP_Functions_Functions::wp_parse_args( $attr, WP_Embed_Functions::wp_embed_defaults( $url ) );
 
 		$this->last_attr = $attr;
 
@@ -254,14 +254,14 @@ class WP_Embed {
 		$cached_post_id = $this->find_oembed_post_id( $key_suffix );
 
 		if ( $post_id ) {
-			$cache      = get_post_meta( $post_id, $cachekey, true );
-			$cache_time = get_post_meta( $post_id, $cachekey_time, true );
+			$cache      = WP_Post_Functions::get_post_meta( $post_id, $cachekey, true );
+			$cache_time = WP_Post_Functions::get_post_meta( $post_id, $cachekey_time, true );
 
 			if ( ! $cache_time ) {
 				$cache_time = 0;
 			}
 		} elseif ( $cached_post_id ) {
-			$cached_post = get_post( $cached_post_id );
+			$cached_post = WP_Post_Functions::get_post( $cached_post_id );
 
 			$cache      = $cached_post->post_content;
 			$cache_time = strtotime( $cached_post->post_modified_gmt );
@@ -305,21 +305,21 @@ class WP_Embed {
 		$attr['discover'] = apply_filters( 'embed_oembed_discover', true );
 
 		// Use oEmbed to get the HTML.
-		$html = wp_oembed_get( $url, $attr );
+		$html = WP_Embed_Functions::wp_oembed_get( $url, $attr );
 
 		if ( $post_id ) {
 			if ( $html ) {
-				update_post_meta( $post_id, $cachekey, $html );
-				update_post_meta( $post_id, $cachekey_time, time() );
+				WP_Post_Functions::update_post_meta( $post_id, $cachekey, $html );
+				WP_Post_Functions::update_post_meta( $post_id, $cachekey_time, time() );
 			} elseif ( ! $cache ) {
-				update_post_meta( $post_id, $cachekey, '{{unknown}}' );
+				WP_Post_Functions::update_post_meta( $post_id, $cachekey, '{{unknown}}' );
 			}
 		} else {
-			$has_kses = false !== has_filter( 'content_save_pre', 'wp_filter_post_kses' );
+			$has_kses = false !== WP_Plugin_Functions::has_filter( 'content_save_pre', 'wp_filter_post_kses' );
 
 			if ( $has_kses ) {
 				// Prevent KSES from corrupting JSON in post_content.
-				kses_remove_filters();
+				WP_Kses_Functions::kses_remove_filters();
 			}
 
 			$insert_post_args = array(
@@ -330,8 +330,8 @@ class WP_Embed {
 
 			if ( $html ) {
 				if ( $cached_post_id ) {
-					wp_update_post(
-						wp_slash(
+					WP_Post_Functions::wp_update_post(
+						WP_Formatting_Functions::wp_slash(
 							array(
 								'ID'           => $cached_post_id,
 								'post_content' => $html,
@@ -339,8 +339,8 @@ class WP_Embed {
 						)
 					);
 				} else {
-					wp_insert_post(
-						wp_slash(
+					WP_Post_Functions::wp_insert_post(
+						WP_Formatting_Functions::wp_slash(
 							array_merge(
 								$insert_post_args,
 								array(
@@ -351,8 +351,8 @@ class WP_Embed {
 					);
 				}
 			} elseif ( ! $cache ) {
-				wp_insert_post(
-					wp_slash(
+				WP_Post_Functions::wp_insert_post(
+					WP_Formatting_Functions::wp_slash(
 						array_merge(
 							$insert_post_args,
 							array(
@@ -364,7 +364,7 @@ class WP_Embed {
 			}
 
 			if ( $has_kses ) {
-				kses_init_filters();
+				WP_Kses_Functions::kses_init_filters();
 			}
 		}
 
@@ -384,14 +384,14 @@ class WP_Embed {
 	 * @param int $post_id Post ID to delete the caches for.
 	 */
 	public function delete_oembed_caches( $post_id ) {
-		$post_metas = get_post_custom_keys( $post_id );
+		$post_metas = WP_Post_Functions::get_post_custom_keys( $post_id );
 		if ( empty( $post_metas ) ) {
 			return;
 		}
 
 		foreach ( $post_metas as $post_meta_key ) {
 			if ( str_starts_with( $post_meta_key, '_oembed_' ) ) {
-				delete_post_meta( $post_id, $post_meta_key );
+				WP_Post_Functions::delete_post_meta( $post_id, $post_meta_key );
 			}
 		}
 	}
@@ -402,9 +402,9 @@ class WP_Embed {
 	 * @param int $post_id Post ID to do the caching for.
 	 */
 	public function cache_oembed( $post_id ) {
-		$post = get_post( $post_id );
+		$post = WP_Post_Functions::get_post( $post_id );
 
-		$post_types = get_post_types( array( 'show_ui' => true ) );
+		$post_types = WP_Post_Functions::get_post_types( array( 'show_ui' => true ) );
 
 		/**
 		 * Filters the array of post types to cache oEmbed results for.
@@ -441,7 +441,7 @@ class WP_Embed {
 	 */
 	public function autoembed( $content ) {
 		// Replace line breaks from all HTML elements with placeholders.
-		$content = wp_replace_in_html_tags( $content, array( "\n" => '<!-- wp-line-break -->' ) );
+		$content = WP_Formatting_Functions::wp_replace_in_html_tags( $content, array( "\n" => '<!-- wp-line-break -->' ) );
 
 		if ( preg_match( '#(^|\s|>)https?://#i', $content ) ) {
 			// Find URLs on their own line.
@@ -480,7 +480,7 @@ class WP_Embed {
 			return false;
 		}
 
-		$output = ( $this->linkifunknown ) ? '<a href="' . esc_url( $url ) . '">' . esc_html( $url ) . '</a>' : $url;
+		$output = ( $this->linkifunknown ) ? '<a href="' . WP_Formatting_Functions::esc_url( $url ) . '">' . WP_Formatting_Functions::esc_html( $url ) . '</a>' : $url;
 
 		/**
 		 * Filters the returned, maybe-linked embed URL.
@@ -505,7 +505,7 @@ class WP_Embed {
 		$cache_group    = 'oembed_cache_post';
 		$oembed_post_id = wp_cache_get( $cache_key, $cache_group );
 
-		if ( $oembed_post_id && 'oembed_cache' === get_post_type( $oembed_post_id ) ) {
+		if ( $oembed_post_id && 'oembed_cache' === WP_Post_Functions::get_post_type( $oembed_post_id ) ) {
 			return $oembed_post_id;
 		}
 

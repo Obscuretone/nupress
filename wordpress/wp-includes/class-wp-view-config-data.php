@@ -185,7 +185,7 @@ class WP_View_Config_Data {
 		 * }
 		 */
 		apply_filters(
-			wp_get_entity_view_config_hook_name( $kind, $name ),
+			WP_View_Config_Functions::wp_get_entity_view_config_hook_name( $kind, $name ),
 			$this,
 			array(
 				'kind' => $kind,
@@ -260,7 +260,7 @@ class WP_View_Config_Data {
 	 */
 	public function remove( array $spec, int $version ) {
 		if ( $version <= 0 || $version > self::LATEST_VERSION ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				esc_html__( 'A view configuration patch must declare a supported schema version.' ),
 				'7.1.0'
@@ -276,12 +276,12 @@ class WP_View_Config_Data {
 			$key = $spec_is_list ? $spec_value : $spec_key;
 
 			if ( ! in_array( $key, self::CONFIG_KEYS, true ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: the configuration key. */
 						esc_html__( '"%s" is not a documented view configuration key.' ),
-						esc_html( $key )
+						WP_Formatting_Functions::esc_html( $key )
 					),
 					'7.1.0'
 				);
@@ -409,8 +409,8 @@ class WP_View_Config_Data {
 	 */
 	private function apply( array $patch, int $version, $method, $mode ) {
 		if ( $version <= 0 || $version > self::LATEST_VERSION ) {
-			_doing_it_wrong(
-				esc_html( $method ),
+			WP_Functions_Functions::_doing_it_wrong(
+				WP_Formatting_Functions::esc_html( $method ),
 				esc_html__( 'A view configuration patch must declare a supported schema version.' ),
 				'7.1.0'
 			);
@@ -420,12 +420,12 @@ class WP_View_Config_Data {
 
 		foreach ( $patch as $key => $value ) {
 			if ( ! in_array( $key, self::CONFIG_KEYS, true ) ) {
-				_doing_it_wrong(
-					esc_html( $method ),
+				WP_Functions_Functions::_doing_it_wrong(
+					WP_Formatting_Functions::esc_html( $method ),
 					sprintf(
 						/* translators: %s: the configuration key. */
 						esc_html__( '"%s" is not a documented view configuration key.' ),
-						esc_html( $key )
+						WP_Formatting_Functions::esc_html( $key )
 					),
 					'7.1.0'
 				);
@@ -524,7 +524,7 @@ class WP_View_Config_Data {
 			// merge() and replace() alike. An empty array is shape-ambiguous and
 			// exempt, so replace() with an empty list can still clear a list.
 			if ( array() !== $incoming && is_array( $current ) && ! array_is_list( $current ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					esc_html__( 'A view configuration patch value must match the shape of the value it patches: a list merges into a list, and an associative array into an associative array.' ),
 					'7.1.0'
@@ -554,7 +554,7 @@ class WP_View_Config_Data {
 
 		// Consider any other array as associative (keys are strings).
 		if ( is_array( $current ) && array_is_list( $current ) && array() !== $current ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				esc_html__( 'A view configuration patch value must match the shape of the value it patches: a list merges into a list, and an associative array into an associative array.' ),
 				'7.1.0'

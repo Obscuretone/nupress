@@ -8,7 +8,7 @@
 class WP_Block_Supports_Anchor_Functions {
 	/** @see wp_register_anchor_support() */
 	public static function wp_register_anchor_support( WP_Block_Type $block_type ) {
-		if ( ! block_has_support( $block_type, array( 'anchor' ) ) ) {
+		if ( ! WP_Blocks_Functions::block_has_support( $block_type, array( 'anchor' ) ) ) {
 			return;
 		}
 
@@ -27,7 +27,7 @@ class WP_Block_Supports_Anchor_Functions {
 			return array();
 		}
 
-		if ( ! block_has_support( $block_type, array( 'anchor' ) ) ) {
+		if ( ! WP_Blocks_Functions::block_has_support( $block_type, array( 'anchor' ) ) ) {
 			return array();
 		}
 

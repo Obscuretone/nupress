@@ -27,7 +27,7 @@ class WP_Blocks_Heading_Functions {
 
 	/** @see register_block_core_heading() */
 	public static function register_block_core_heading() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/heading',
 			array(
 				'render_callback' => 'block_core_heading_render',

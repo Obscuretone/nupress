@@ -28,4 +28,4 @@ function render_block_core_comments_pagination_previous( $attributes, $content, 
 function register_block_core_comments_pagination_previous() {
 	return WP_Blocks_Comments_Pagination_Previous_Functions::register_block_core_comments_pagination_previous();
 }
-add_action( 'init', 'register_block_core_comments_pagination_previous' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comments_pagination_previous' );

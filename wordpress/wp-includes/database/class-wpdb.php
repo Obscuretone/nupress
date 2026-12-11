@@ -827,7 +827,7 @@ class wpdb {
 		$charset = '';
 		$collate = '';
 
-		if ( function_exists( 'is_multisite' ) && is_multisite() ) {
+		if ( function_exists( 'is_multisite' ) && WP_Load_Functions::is_multisite() ) {
 			$charset = 'utf8';
 			if ( defined( 'DB_COLLATE' ) && DB_COLLATE ) {
 				$collate = DB_COLLATE;
@@ -987,7 +987,7 @@ class wpdb {
 			return new WP_Error( 'invalid_db_prefix', 'Invalid database prefix' );
 		}
 
-		$old_prefix = is_multisite() ? '' : $prefix;
+		$old_prefix = WP_Load_Functions::is_multisite() ? '' : $prefix;
 
 		if ( isset( $this->base_prefix ) ) {
 			$old_prefix = $this->base_prefix;
@@ -1000,7 +1000,7 @@ class wpdb {
 				$this->$table = $prefixed_table;
 			}
 
-			if ( is_multisite() && empty( $this->blogid ) ) {
+			if ( WP_Load_Functions::is_multisite() && empty( $this->blogid ) ) {
 				return $old_prefix;
 			}
 
@@ -1057,7 +1057,7 @@ class wpdb {
 	 * @return string Blog prefix.
 	 */
 	public function get_blog_prefix( $blog_id = null ) {
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			if ( null === $blog_id ) {
 				$blog_id = $this->blogid;
 			}
@@ -1109,7 +1109,7 @@ class wpdb {
 		switch ( $scope ) {
 			case 'all':
 				$tables = array_merge( $this->global_tables, $this->tables );
-				if ( is_multisite() ) {
+				if ( WP_Load_Functions::is_multisite() ) {
 					$tables = array_merge( $tables, $this->ms_global_tables );
 				}
 				break;
@@ -1118,7 +1118,7 @@ class wpdb {
 				break;
 			case 'global':
 				$tables = $this->global_tables;
-				if ( is_multisite() ) {
+				if ( WP_Load_Functions::is_multisite() ) {
 					$tables = array_merge( $tables, $this->ms_global_tables );
 				}
 				break;
@@ -1127,7 +1127,7 @@ class wpdb {
 				break;
 			case 'old':
 				$tables = $this->old_tables;
-				if ( is_multisite() ) {
+				if ( WP_Load_Functions::is_multisite() ) {
 					$tables = array_merge( $tables, $this->old_ms_global_tables );
 				}
 				break;
@@ -1184,8 +1184,8 @@ class wpdb {
 
 		if ( ! $success ) {
 			$this->ready = false;
-			if ( ! did_action( 'template_redirect' ) ) {
-				wp_load_translations_early();
+			if ( ! WP_Plugin_Functions::did_action( 'template_redirect' ) ) {
+				WP_Load_Functions::wp_load_translations_early();
 
 				$message = '<h1>' . __( 'Cannot select database' ) . "</h1>\n";
 
@@ -1239,7 +1239,7 @@ class wpdb {
 	 */
 	public function _weak_escape( $data ) {
 		if ( func_num_args() === 1 && function_exists( '_deprecated_function' ) ) {
-			_deprecated_function( __METHOD__, '3.6.0', 'wpdb::prepare() or esc_sql()' );
+			WP_Functions_Functions::_deprecated_function( __METHOD__, '3.6.0', 'wpdb::prepare() or esc_sql()' );
 		}
 		return addslashes( $data );
 	}
@@ -1264,9 +1264,9 @@ class wpdb {
 		} else {
 			$class = get_class( $this );
 
-			wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early();
 			/* translators: %s: Database access abstraction class, usually wpdb or a class extending wpdb. */
-			_doing_it_wrong( $class, sprintf( __( '%s must set a database connection for use with escaping.' ), $class ), '3.6.0' );
+			WP_Functions_Functions::_doing_it_wrong( $class, sprintf( __( '%s must set a database connection for use with escaping.' ), $class ), '3.6.0' );
 
 			$escaped = addslashes( $data );
 		}
@@ -1326,7 +1326,7 @@ class wpdb {
 	 */
 	public function escape( $data ) {
 		if ( func_num_args() === 1 && function_exists( '_deprecated_function' ) ) {
-			_deprecated_function( __METHOD__, '3.6.0', 'wpdb::prepare() or esc_sql()' );
+			WP_Functions_Functions::_deprecated_function( __METHOD__, '3.6.0', 'wpdb::prepare() or esc_sql()' );
 		}
 		if ( is_array( $data ) ) {
 			foreach ( $data as $k => $v ) {
@@ -1465,8 +1465,8 @@ class wpdb {
 		 * the polyfills from wp-includes/compat.php are not loaded.
 		 */
 		if ( false === strpos( $query, '%' ) ) {
-			wp_load_translations_early();
-			_doing_it_wrong(
+			WP_Load_Functions::wp_load_translations_early();
+			WP_Functions_Functions::_doing_it_wrong(
 				'wpdb::prepare',
 				sprintf(
 					/* translators: %s: wpdb::prepare() */
@@ -1622,7 +1622,7 @@ class wpdb {
 		$dual_use = array_intersect( $arg_identifiers, $arg_strings );
 
 		if ( count( $dual_use ) > 0 ) {
-			wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early();
 
 			$used_placeholders = array();
 
@@ -1653,7 +1653,7 @@ class wpdb {
 				$conflicts[] = implode( ' and ', $used_placeholders[ $arg_pos ] );
 			}
 
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'wpdb::prepare',
 				sprintf(
 					/* translators: %s: A list of placeholders found to be a problem. */
@@ -1674,8 +1674,8 @@ class wpdb {
 				 * If the passed query only expected one argument,
 				 * but the wrong number of arguments was sent as an array, bail.
 				 */
-				wp_load_translations_early();
-				_doing_it_wrong(
+				WP_Load_Functions::wp_load_translations_early();
+				WP_Functions_Functions::_doing_it_wrong(
 					'wpdb::prepare',
 					__( 'The query only expected one placeholder, but an array of multiple placeholders was sent.' ),
 					'4.9.0'
@@ -1688,8 +1688,8 @@ class wpdb {
 				 * but they were passed as individual arguments,
 				 * or we were expecting multiple arguments in an array, throw a warning.
 				 */
-				wp_load_translations_early();
-				_doing_it_wrong(
+				WP_Load_Functions::wp_load_translations_early();
+				WP_Functions_Functions::_doing_it_wrong(
 					'wpdb::prepare',
 					sprintf(
 						/* translators: 1: Number of placeholders, 2: Number of arguments passed. */
@@ -1732,8 +1732,8 @@ class wpdb {
 				$args_escaped[] = $value;
 			} else {
 				if ( ! is_scalar( $value ) && ! is_null( $value ) ) {
-					wp_load_translations_early();
-					_doing_it_wrong(
+					WP_Load_Functions::wp_load_translations_early();
+					WP_Functions_Functions::_doing_it_wrong(
 						'wpdb::prepare',
 						sprintf(
 							/* translators: %s: Value type. */
@@ -1824,10 +1824,10 @@ class wpdb {
 			return false;
 		}
 
-		wp_load_translations_early();
+		WP_Load_Functions::wp_load_translations_early();
 
 		// If there is an error then take note of it.
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			$msg = sprintf(
 				"%s [%s]\n%s\n",
 				__( 'WordPress database error:' ),
@@ -1839,7 +1839,7 @@ class wpdb {
 				error_log( $msg, 3, ERRORLOGFILE );
 			}
 			if ( defined( 'DIEONDBERROR' ) ) {
-				wp_die( $msg );
+				WP_Functions_Functions::wp_die( $msg );
 			}
 		} else {
 			$str   = htmlspecialchars( $str, ENT_QUOTES );
@@ -1994,15 +1994,15 @@ class wpdb {
 		}
 
 		if ( ! $this->dbh && $allow_bail ) {
-			wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early();
 
 			/*
 			 * Load custom DB error template, if present.
 			 * A 500 status header and no-cache headers are now sent before loading a custom db-error.php drop-in.
 			 */
 			if ( file_exists( WP_CONTENT_DIR . '/db-error.php' ) ) {
-				status_header( 500 );
-				nocache_headers();
+				WP_Functions_Functions::status_header( 500 );
+				WP_Functions_Functions::nocache_headers();
 				require_once WP_CONTENT_DIR . '/db-error.php';
 				die();
 			}
@@ -2104,7 +2104,7 @@ class wpdb {
 
 		$host = ! empty( $matches['host'] ) ? $matches['host'] : '';
 		// Port cannot be a string; must be null or an integer.
-		$port = ! empty( $matches['port'] ) ? absint( $matches['port'] ) : null;
+		$port = ! empty( $matches['port'] ) ? WP_Load_Functions::absint( $matches['port'] ) : null;
 
 		return array( $host, $port, $socket, $is_ipv6 );
 	}
@@ -2160,7 +2160,7 @@ class wpdb {
 		 * If template_redirect has already happened, it's too late for wp_die()/dead_db().
 		 * Let's just return and hope for the best.
 		 */
-		if ( did_action( 'template_redirect' ) ) {
+		if ( WP_Plugin_Functions::did_action( 'template_redirect' ) ) {
 			return false;
 		}
 
@@ -2168,7 +2168,7 @@ class wpdb {
 			return false;
 		}
 
-		wp_load_translations_early();
+		WP_Load_Functions::wp_load_translations_early();
 
 		$message = '<h1>' . __( 'Error reconnecting to the database' ) . "</h1>\n";
 
@@ -2196,7 +2196,7 @@ class wpdb {
 		 * Call dead_db() if bail didn't die, because this database is no more.
 		 * It has ceased to be (at least temporarily).
 		 */
-		dead_db();
+		WP_Functions_Functions::dead_db();
 	}
 
 	/**
@@ -2252,7 +2252,7 @@ class wpdb {
 				$this->insert_id  = 0;
 				$this->last_query = $query;
 
-				wp_load_translations_early();
+				WP_Load_Functions::wp_load_translations_early();
 
 				$this->last_error = __( 'WordPress database error: Could not perform query because it contains invalid data.' );
 
@@ -2425,8 +2425,8 @@ class wpdb {
 		 * Add the filter to remove the placeholder escaper. Uses priority 0, so that anything
 		 * else attached to this filter will receive the query with the placeholder string removed.
 		 */
-		if ( false === has_filter( 'query', array( $this, 'remove_placeholder_escape' ) ) ) {
-			add_filter( 'query', array( $this, 'remove_placeholder_escape' ), 0 );
+		if ( false === WP_Plugin_Functions::has_filter( 'query', array( $this, 'remove_placeholder_escape' ) ) ) {
+			WP_Plugin_Functions::add_filter( 'query', array( $this, 'remove_placeholder_escape' ), 0 );
 		}
 
 		return $placeholder;
@@ -2837,7 +2837,7 @@ class wpdb {
 				}
 			}
 
-			wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early();
 
 			if ( 1 === count( $problem_fields ) ) {
 				$this->last_error = sprintf(
@@ -2942,7 +2942,7 @@ class wpdb {
 				$value['charset'] = false;
 			} else {
 				$value['charset'] = $this->get_col_charset( $table, $field );
-				if ( is_wp_error( $value['charset'] ) ) {
+				if ( WP_Load_Functions::is_wp_error( $value['charset'] ) ) {
 					return false;
 				}
 			}
@@ -3001,7 +3001,7 @@ class wpdb {
 				$value['length'] = false;
 			} else {
 				$value['length'] = $this->get_col_length( $table, $field );
-				if ( is_wp_error( $value['length'] ) ) {
+				if ( WP_Load_Functions::is_wp_error( $value['length'] ) ) {
 					return false;
 				}
 			}
@@ -3402,7 +3402,7 @@ class wpdb {
 		if ( empty( $this->table_charset[ $tablekey ] ) ) {
 			// This primes column information for us.
 			$table_charset = $this->get_table_charset( $table );
-			if ( is_wp_error( $table_charset ) ) {
+			if ( WP_Load_Functions::is_wp_error( $table_charset ) ) {
 				return $table_charset;
 			}
 		}
@@ -3455,7 +3455,7 @@ class wpdb {
 		if ( empty( $this->col_meta[ $tablekey ] ) ) {
 			// This primes column information for us.
 			$table_charset = $this->get_table_charset( $table );
-			if ( is_wp_error( $table_charset ) ) {
+			if ( WP_Load_Functions::is_wp_error( $table_charset ) ) {
 				return $table_charset;
 			}
 		}
@@ -3663,11 +3663,11 @@ class wpdb {
 			}
 
 			if ( $truncate_by_byte_length ) {
-				mbstring_binary_safe_encoding();
+				WP_Functions_Functions::mbstring_binary_safe_encoding();
 				if ( false !== $length && strlen( $value['value'] ) > $length ) {
 					$value['value'] = substr( $value['value'], 0, $length );
 				}
-				reset_mbstring_encoding();
+				WP_Functions_Functions::reset_mbstring_encoding();
 
 				if ( ! $needs_validation ) {
 					continue;
@@ -3784,7 +3784,7 @@ class wpdb {
 		$table = $this->get_table_from_query( $query );
 		if ( $table ) {
 			$charset = $this->get_table_charset( $table );
-			if ( is_wp_error( $charset ) ) {
+			if ( WP_Load_Functions::is_wp_error( $charset ) ) {
 				return $charset;
 			}
 
@@ -3804,7 +3804,7 @@ class wpdb {
 		);
 
 		$data = $this->strip_invalid_text( array( $data ) );
-		if ( is_wp_error( $data ) ) {
+		if ( WP_Load_Functions::is_wp_error( $data ) ) {
 			return $data;
 		}
 
@@ -3830,7 +3830,7 @@ class wpdb {
 		if ( ! $charset ) {
 			// Not a string column.
 			return $value;
-		} elseif ( is_wp_error( $charset ) ) {
+		} elseif ( WP_Load_Functions::is_wp_error( $charset ) ) {
 			// Bail on real errors.
 			return $charset;
 		}
@@ -3844,7 +3844,7 @@ class wpdb {
 		);
 
 		$data = $this->strip_invalid_text( $data );
-		if ( is_wp_error( $data ) ) {
+		if ( WP_Load_Functions::is_wp_error( $data ) ) {
 			return $data;
 		}
 
@@ -4027,7 +4027,7 @@ class wpdb {
 				$message = '<p><code>' . $error . "</code></p>\n" . $message;
 			}
 
-			wp_die( $message );
+			WP_Functions_Functions::wp_die( $message );
 		} else {
 			if ( class_exists( 'WP_Error', false ) ) {
 				$this->error = new WP_Error( $error_code, $message );
@@ -4073,7 +4073,7 @@ class wpdb {
 	 */
 	public function check_database_version() {
 		global $required_mysql_version;
-		$wp_version = wp_get_wp_version();
+		$wp_version = WP_Functions_Functions::wp_get_wp_version();
 
 		// Make sure the server has the required MySQL version.
 		if ( version_compare( $this->db_version(), $required_mysql_version, '<' ) ) {
@@ -4095,7 +4095,7 @@ class wpdb {
 	 * @return bool True if collation is supported, false if not.
 	 */
 	public function supports_collation() {
-		_deprecated_function( __FUNCTION__, '3.5.0', 'wpdb::has_cap( \'collation\' )' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '3.5.0', 'wpdb::has_cap( \'collation\' )' );
 		return $this->has_cap( 'collation' );
 	}
 

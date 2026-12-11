@@ -80,7 +80,7 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 				<div class="theme-screenshot blank"></div>
 			<# } #>
 
-			<span class="more-details theme-details" id="{{ data.section }}-{{ data.theme.id }}-action" aria-label="<?php echo esc_attr( $details_label ); ?>"><?php _e( 'Theme Details' ); ?></span>
+			<span class="more-details theme-details" id="{{ data.section }}-{{ data.theme.id }}-action" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $details_label ); ?>"><?php _e( 'Theme Details' ); ?></span>
 
 			<div class="theme-author">
 			<?php
@@ -94,7 +94,7 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 					<div class="update-message notice inline notice-warning notice-alt" data-slug="{{ data.theme.id }}">
 						<p>
 							<?php
-							if ( is_multisite() ) {
+							if ( WP_Load_Functions::is_multisite() ) {
 								_e( 'New version available.' );
 							} else {
 								printf(
@@ -116,27 +116,27 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 									__( 'There is a new version of %s available, but it does not work with your versions of WordPress and PHP.' ),
 									'{{{ data.theme.name }}}'
 								);
-								if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+								if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 									printf(
 										/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
 										' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
-										self_admin_url( 'update-core.php' ),
-										esc_url( wp_get_update_php_url() )
+										WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
+										WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 									);
-									wp_update_php_annotation( '</p><p><em>', '</em>' );
-								} elseif ( current_user_can( 'update_core' ) ) {
+									WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
+								} elseif ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 									printf(
 										/* translators: %s: URL to WordPress Updates screen. */
 										' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-										self_admin_url( 'update-core.php' )
+										WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 									);
-								} elseif ( current_user_can( 'update_php' ) ) {
+								} elseif ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 									printf(
 										/* translators: %s: URL to Update PHP page. */
 										' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-										esc_url( wp_get_update_php_url() )
+										WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 									);
-									wp_update_php_annotation( '</p><p><em>', '</em>' );
+									WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 								}
 								?>
 							<# } else if ( ! data.theme.updateResponse.compatibleWP ) { #>
@@ -146,11 +146,11 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 									__( 'There is a new version of %s available, but it does not work with your version of WordPress.' ),
 									'{{{ data.theme.name }}}'
 								);
-								if ( current_user_can( 'update_core' ) ) {
+								if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 									printf(
 										/* translators: %s: URL to WordPress Updates screen. */
 										' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-										self_admin_url( 'update-core.php' )
+										WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 									);
 								}
 								?>
@@ -161,13 +161,13 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 									__( 'There is a new version of %s available, but it does not work with your version of PHP.' ),
 									'{{{ data.theme.name }}}'
 								);
-								if ( current_user_can( 'update_php' ) ) {
+								if ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 									printf(
 										/* translators: %s: URL to Update PHP page. */
 										' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-										esc_url( wp_get_update_php_url() )
+										WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 									);
-									wp_update_php_annotation( '</p><p><em>', '</em>' );
+									WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 								}
 								?>
 							<# } #>
@@ -181,50 +181,50 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 					<# if ( ! data.theme.compatibleWP && ! data.theme.compatiblePHP ) { #>
 						<?php
 						_e( 'This theme does not work with your versions of WordPress and PHP.' );
-						if ( current_user_can( 'update_core' ) && current_user_can( 'update_php' ) ) {
+						if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) && WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 							printf(
 								/* translators: 1: URL to WordPress Updates screen, 2: URL to Update PHP page. */
 								' ' . __( '<a href="%1$s">Please update WordPress</a>, and then <a href="%2$s">learn more about updating PHP</a>.' ),
-								self_admin_url( 'update-core.php' ),
-								esc_url( wp_get_update_php_url() )
+								WP_Link_Template_Functions::self_admin_url( 'update-core.php' ),
+								WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 							);
-							wp_update_php_annotation( '</p><p><em>', '</em>' );
-						} elseif ( current_user_can( 'update_core' ) ) {
+							WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
+						} elseif ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 							printf(
 								/* translators: %s: URL to WordPress Updates screen. */
 								' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-								self_admin_url( 'update-core.php' )
+								WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 							);
-						} elseif ( current_user_can( 'update_php' ) ) {
+						} elseif ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 							printf(
 								/* translators: %s: URL to Update PHP page. */
 								' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-								esc_url( wp_get_update_php_url() )
+								WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 							);
-							wp_update_php_annotation( '</p><p><em>', '</em>' );
+							WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 						}
 						?>
 					<# } else if ( ! data.theme.compatibleWP ) { #>
 						<?php
 						_e( 'This theme does not work with your version of WordPress.' );
-						if ( current_user_can( 'update_core' ) ) {
+						if ( WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
 							printf(
 								/* translators: %s: URL to WordPress Updates screen. */
 								' ' . __( '<a href="%s">Please update WordPress</a>.' ),
-								self_admin_url( 'update-core.php' )
+								WP_Link_Template_Functions::self_admin_url( 'update-core.php' )
 							);
 						}
 						?>
 					<# } else if ( ! data.theme.compatiblePHP ) { #>
 						<?php
 						_e( 'This theme does not work with your version of PHP.' );
-						if ( current_user_can( 'update_php' ) ) {
+						if ( WP_Capabilities_Functions::current_user_can( 'update_php' ) ) {
 							printf(
 								/* translators: %s: URL to Update PHP page. */
 								' ' . __( '<a href="%s">Learn more about updating PHP</a>.' ),
-								esc_url( wp_get_update_php_url() )
+								WP_Formatting_Functions::esc_url( WP_Functions_Functions::wp_get_update_php_url() )
 							);
-							wp_update_php_annotation( '</p><p><em>', '</em>' );
+							WP_Functions_Functions::wp_update_php_annotation( '</p><p><em>', '</em>' );
 						}
 						?>
 					<# } #>
@@ -237,11 +237,11 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 						<span><?php _ex( 'Previewing:', 'theme' ); ?></span> {{ data.theme.name }}
 					</h3>
 					<div class="theme-actions">
-						<button type="button" class="button button-primary customize-theme" aria-label="<?php echo esc_attr( $customize_label ); ?>"><?php _e( 'Customize' ); ?></button>
+						<button type="button" class="button button-primary customize-theme" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $customize_label ); ?>"><?php _e( 'Customize' ); ?></button>
 					</div>
 				</div>
 				<?php
-				wp_admin_notice(
+				WP_Functions_Functions::wp_admin_notice(
 					_x( 'Installed', 'theme' ),
 					array(
 						'type'               => 'success',
@@ -259,7 +259,7 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 									/* translators: %s: Theme name. */
 									$aria_label = sprintf( _x( 'Activate %s', 'theme' ), '{{ data.name }}' );
 								?>
-								<a href="{{{ data.theme.actions.activate }}}" class="button button-primary activate" aria-label="<?php echo esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
+								<a href="{{{ data.theme.actions.activate }}}" class="button button-primary activate" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $aria_label ); ?>"><?php _e( 'Activate' ); ?></a>
 							<# } #>
 						</div>
 					</div>
@@ -275,7 +275,7 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 					<# } #>
 
 					<?php
-					wp_admin_notice(
+					WP_Functions_Functions::wp_admin_notice(
 						$customizer_not_supported_message,
 						array(
 							'type'               => 'error',
@@ -288,14 +288,14 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 						<h3 class="theme-name" id="{{ data.section }}-{{ data.theme.id }}-name">{{ data.theme.name }}</h3>
 						<div class="theme-actions">
 							<# if ( data.theme.compatibleWP && data.theme.compatiblePHP ) { #>
-								<button type="button" class="button button-primary preview-theme" aria-label="<?php echo esc_attr( $preview_label ); ?>" data-slug="{{ data.theme.id }}"><?php _e( 'Live Preview' ); ?></button>
+								<button type="button" class="button button-primary preview-theme" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $preview_label ); ?>" data-slug="{{ data.theme.id }}"><?php _e( 'Live Preview' ); ?></button>
 							<# } else { #>
-								<button type="button" class="button button-primary disabled" aria-label="<?php echo esc_attr( $preview_label ); ?>"><?php _e( 'Live Preview' ); ?></button>
+								<button type="button" class="button button-primary disabled" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $preview_label ); ?>"><?php _e( 'Live Preview' ); ?></button>
 							<# } #>
 						</div>
 					</div>
 					<?php
-					wp_admin_notice(
+					WP_Functions_Functions::wp_admin_notice(
 						_x( 'Installed', 'theme' ),
 						array(
 							'type'               => 'success',
@@ -309,9 +309,9 @@ class WP_Customize_Theme_Control extends WP_Customize_Control {
 					<h3 class="theme-name" id="{{ data.section }}-{{ data.theme.id }}-name">{{ data.theme.name }}</h3>
 					<div class="theme-actions">
 						<# if ( data.theme.compatibleWP && data.theme.compatiblePHP ) { #>
-							<button type="button" class="button button-primary theme-install preview" aria-label="<?php echo esc_attr( $install_label ); ?>" data-slug="{{ data.theme.id }}" data-name="{{ data.theme.name }}"><?php _e( 'Install &amp; Preview' ); ?></button>
+							<button type="button" class="button button-primary theme-install preview" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $install_label ); ?>" data-slug="{{ data.theme.id }}" data-name="{{ data.theme.name }}"><?php _e( 'Install &amp; Preview' ); ?></button>
 						<# } else { #>
-							<button type="button" class="button button-primary disabled" aria-label="<?php echo esc_attr( $install_label ); ?>" disabled><?php _e( 'Install &amp; Preview' ); ?></button>
+							<button type="button" class="button button-primary disabled" aria-label="<?php echo WP_Formatting_Functions::esc_attr( $install_label ); ?>" disabled><?php _e( 'Install &amp; Preview' ); ?></button>
 						<# } #>
 					</div>
 				</div>

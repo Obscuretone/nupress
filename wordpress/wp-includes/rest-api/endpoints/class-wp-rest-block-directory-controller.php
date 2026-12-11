@@ -32,7 +32,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	 * @since 5.5.0
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base . '/search',
 			array(
@@ -56,11 +56,11 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has permission, WP_Error object otherwise.
 	 */
 	public function get_items_permissions_check( $request ) {
-		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'activate_plugins' ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'install_plugins' ) || ! WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
 			return new WP_Error(
 				'rest_block_directory_cannot_view',
 				__( 'Sorry, you are not allowed to browse the block directory.' ),
-				array( 'status' => rest_authorization_required_code() )
+				array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 			);
 		}
 
@@ -79,7 +79,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 		WP_Admin_Plugin_Install_Functions::register_legacy_functions();
 		WP_Admin_Plugin_Functions::register_legacy_functions();
 
-		$response = plugins_api(
+		$response = WP_Admin_Plugin_Install_Functions::plugins_api(
 			'query_plugins',
 			array(
 				'block'    => $request['term'],
@@ -88,7 +88,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 			)
 		);
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			$response->add_data( array( 'status' => 500 ) );
 
 			return $response;
@@ -106,7 +106,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 			$result[] = $this->prepare_response_for_collection( $data );
 		}
 
-		return rest_ensure_response( $result );
+		return WP_REST_Api_Functions::rest_ensure_response( $result );
 	}
 
 	/**
@@ -132,20 +132,20 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 		$block = array(
 			'name'                => $block_data['name'],
 			'title'               => ( $block_data['title'] ? $block_data['title'] : $plugin['name'] ),
-			'description'         => wp_trim_words( $plugin['short_description'], 30, '...' ),
+			'description'         => WP_Formatting_Functions::wp_trim_words( $plugin['short_description'], 30, '...' ),
 			'id'                  => $plugin['slug'],
 			'rating'              => $plugin['rating'] / 20,
 			'rating_count'        => (int) $plugin['num_ratings'],
 			'active_installs'     => (int) $plugin['active_installs'],
 			'author_block_rating' => $plugin['author_block_rating'] / 20,
 			'author_block_count'  => (int) $plugin['author_block_count'],
-			'author'              => wp_strip_all_tags( $plugin['author'] ),
+			'author'              => WP_Formatting_Functions::wp_strip_all_tags( $plugin['author'] ),
 			'icon'                => $plugin['icons']['1x'] ?? 'block-default',
 			'last_updated'        => gmdate( 'Y-m-d\TH:i:s', strtotime( $plugin['last_updated'] ) ),
 			'humanized_updated'   => sprintf(
 				/* translators: %s: Human-readable time difference. */
 				__( '%s ago' ),
-				human_time_diff( strtotime( $plugin['last_updated'] ) )
+				WP_Formatting_Functions::human_time_diff( strtotime( $plugin['last_updated'] ) )
 			),
 		);
 
@@ -153,7 +153,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 
 		$response = new WP_REST_Response( $block );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $plugin ) );
 		}
 
@@ -171,7 +171,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	protected function prepare_links( $plugin ) {
 		$links = array(
 			'https://api.w.org/install-plugin' => array(
-				'href' => add_query_arg( 'slug', urlencode( $plugin['slug'] ), rest_url( 'wp/v2/plugins' ) ),
+				'href' => WP_Functions_Functions::add_query_arg( 'slug', urlencode( $plugin['slug'] ), WP_REST_Api_Functions::rest_url( 'wp/v2/plugins' ) ),
 			),
 		);
 
@@ -179,7 +179,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 
 		if ( $plugin_file ) {
 			$links['https://api.w.org/plugin'] = array(
-				'href'       => rest_url( 'wp/v2/plugins/' . substr( $plugin_file, 0, - 4 ) ),
+				'href'       => WP_REST_Api_Functions::rest_url( 'wp/v2/plugins/' . substr( $plugin_file, 0, - 4 ) ),
 				'embeddable' => true,
 			);
 		}
@@ -198,7 +198,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	protected function find_plugin_for_slug( $slug ) {
 		WP_Admin_Plugin_Functions::register_legacy_functions();
 
-		$plugin_files = get_plugins( '/' . $slug );
+		$plugin_files = WP_Admin_Plugin_Functions::get_plugins( '/' . $slug );
 
 		if ( ! $plugin_files ) {
 			return '';

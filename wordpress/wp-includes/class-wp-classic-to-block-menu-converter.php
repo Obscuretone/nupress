@@ -25,14 +25,14 @@ class WP_Classic_To_Block_Menu_Converter {
 	 */
 	public static function convert( $menu ) {
 
-		if ( ! is_nav_menu( $menu ) ) {
+		if ( ! WP_Nav_Menu_Functions::is_nav_menu( $menu ) ) {
 			return new WP_Error(
 				'invalid_menu',
 				__( 'The menu provided is not a valid menu.' )
 			);
 		}
 
-		$menu_items = wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) );
+		$menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) );
 
 		if ( empty( $menu_items ) ) {
 			return '';
@@ -40,7 +40,7 @@ class WP_Classic_To_Block_Menu_Converter {
 
 		// Set up the $menu_item variables.
 		// Adds the class property classes for the current context, if applicable.
-		_wp_menu_item_classes_by_context( $menu_items );
+		WP_Nav_Menu_Template_Functions::_wp_menu_item_classes_by_context( $menu_items );
 
 		$menu_items_by_parent_id = self::group_by_parent_id( $menu_items );
 
@@ -51,7 +51,7 @@ class WP_Classic_To_Block_Menu_Converter {
 			$menu_items_by_parent_id
 		);
 
-		return serialize_blocks( $inner_blocks );
+		return WP_Blocks_Functions::serialize_blocks( $inner_blocks );
 	}
 
 	/**

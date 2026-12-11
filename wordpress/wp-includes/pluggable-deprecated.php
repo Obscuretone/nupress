@@ -108,7 +108,7 @@ function wp_setcookie(
 	return WP_Pluggable_Deprecated_Functions::wp_setcookie( $username, $password, $already_md5, $home, $siteurl, $remember );
 }
 else :
-	_deprecated_function( 'wp_setcookie', '2.5.0', 'wp_set_auth_cookie()' );
+	WP_Functions_Functions::_deprecated_function( 'wp_setcookie', '2.5.0', 'wp_set_auth_cookie()' );
 endif;
 
 if ( !function_exists('wp_clearcookie') ) :
@@ -123,7 +123,7 @@ function wp_clearcookie() {
 	return WP_Pluggable_Deprecated_Functions::wp_clearcookie();
 }
 else :
-	_deprecated_function( 'wp_clearcookie', '2.5.0', 'wp_clear_auth_cookie()' );
+	WP_Functions_Functions::_deprecated_function( 'wp_clearcookie', '2.5.0', 'wp_clear_auth_cookie()' );
 endif;
 
 if ( !function_exists('wp_get_cookie_login') ):
@@ -142,7 +142,7 @@ function wp_get_cookie_login() {
 	return WP_Pluggable_Deprecated_Functions::wp_get_cookie_login();
 }
 else :
-	_deprecated_function( 'wp_get_cookie_login', '2.5.0' );
+	WP_Functions_Functions::_deprecated_function( 'wp_get_cookie_login', '2.5.0' );
 endif;
 
 if ( !function_exists('wp_login') ) :
@@ -176,7 +176,7 @@ function wp_login(
 	return WP_Pluggable_Deprecated_Functions::wp_login( $username, $password, $deprecated );
 }
 else :
-	_deprecated_function( 'wp_login', '2.5.0', 'wp_signon()' );
+	WP_Functions_Functions::_deprecated_function( 'wp_login', '2.5.0', 'wp_signon()' );
 endif;
 
 /**
@@ -193,11 +193,11 @@ endif;
 if ( ! class_exists( 'wp_atom_server', false ) ) {
 	class wp_atom_server {
 		public function __call( $name, $arguments ) {
-			_deprecated_function( __CLASS__ . '::' . $name, '3.5.0', 'the Atom Publishing Protocol plugin' );
+			WP_Functions_Functions::_deprecated_function( __CLASS__ . '::' . $name, '3.5.0', 'the Atom Publishing Protocol plugin' );
 		}
 
 		public static function __callStatic( $name, $arguments ) {
-			_deprecated_function( __CLASS__ . '::' . $name, '3.5.0', 'the Atom Publishing Protocol plugin' );
+			WP_Functions_Functions::_deprecated_function( __CLASS__ . '::' . $name, '3.5.0', 'the Atom Publishing Protocol plugin' );
 		}
 	}
 }

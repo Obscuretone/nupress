@@ -144,7 +144,7 @@ class WP_Script_Modules {
 	 */
 	public function register( string $id, string $src, array $deps = array(), $version = false, array $args = array() ) {
 		if ( '' === $id ) {
-			_doing_it_wrong( __METHOD__, __( 'Non-empty string required for id.' ), '6.9.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, __( 'Non-empty string required for id.' ), '6.9.0' );
 			return;
 		}
 
@@ -153,7 +153,7 @@ class WP_Script_Modules {
 			foreach ( $deps as $dependency ) {
 				if ( is_array( $dependency ) ) {
 					if ( ! isset( $dependency['id'] ) || ! is_string( $dependency['id'] ) ) {
-						_doing_it_wrong( __METHOD__, __( 'Missing required id key in entry among dependencies array.' ), '6.5.0' );
+						WP_Functions_Functions::_doing_it_wrong( __METHOD__, __( 'Missing required id key in entry among dependencies array.' ), '6.5.0' );
 						continue;
 					}
 					$dependencies[] = array(
@@ -166,7 +166,7 @@ class WP_Script_Modules {
 						'import' => 'static',
 					);
 				} else {
-					_doing_it_wrong( __METHOD__, __( 'Entries in dependencies array must be either strings or arrays with an id key.' ), '6.5.0' );
+					WP_Functions_Functions::_doing_it_wrong( __METHOD__, __( 'Entries in dependencies array must be either strings or arrays with an id key.' ), '6.5.0' );
 				}
 			}
 
@@ -177,7 +177,7 @@ class WP_Script_Modules {
 				if ( $this->is_valid_fetchpriority( $args['fetchpriority'] ) ) {
 					$fetchpriority = $args['fetchpriority'];
 				} else {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: 1: $fetchpriority, 2: $id */
@@ -242,7 +242,7 @@ class WP_Script_Modules {
 		}
 
 		if ( ! $this->is_valid_fetchpriority( $priority ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Invalid fetchpriority. */
 				sprintf( __( 'Invalid fetchpriority: %s' ), $priority ),
@@ -316,7 +316,7 @@ class WP_Script_Modules {
 	 */
 	public function enqueue( string $id, string $src = '', array $deps = array(), $version = false, array $args = array() ) {
 		if ( '' === $id ) {
-			_doing_it_wrong( __METHOD__, __( 'Non-empty string required for id.' ), '6.9.0' );
+			WP_Functions_Functions::_doing_it_wrong( __METHOD__, __( 'Non-empty string required for id.' ), '6.9.0' );
 			return;
 		}
 
@@ -422,7 +422,7 @@ class WP_Script_Modules {
 			$domain = $this->registered[ $id ]['textdomain'] ?? 'default';
 			$path   = $this->registered[ $id ]['translations_path'] ?? '';
 
-			$json_translations = load_script_module_textdomain( $id, $domain, $path );
+			$json_translations = WP_L10n_Functions::load_script_module_textdomain( $id, $domain, $path );
 
 			if ( ! $json_translations ) {
 				continue;
@@ -431,18 +431,18 @@ class WP_Script_Modules {
 			$output    = sprintf(
 				'( %s )( %s, %s );',
 				$set_locale_data_js_function,
-				wp_json_encode( $domain, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+				WP_Functions_Functions::wp_json_encode( $domain, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
 				$json_translations
 			);
 			$script_id = "wp-script-module-translation-data-{$id}";
 			$output   .= "\n//# sourceURL=" . rawurlencode( $script_id );
 
 			// Ensure wp-i18n is printed; the inline script below relies on wp.i18n.setLocaleData().
-			if ( ! wp_script_is( 'wp-i18n', 'done' ) ) {
-				wp_scripts()->do_items( array( 'wp-i18n' ) );
+			if ( ! WP_Functions_Wp_Scripts_Functions::wp_script_is( 'wp-i18n', 'done' ) ) {
+				WP_Functions_Wp_Scripts_Functions::wp_scripts()->do_items( array( 'wp-i18n' ) );
 			}
 
-			wp_print_inline_script_tag( $output, array( 'id' => $script_id ) );
+			WP_Script_Loader_Functions::wp_print_inline_script_tag( $output, array( 'id' => $script_id ) );
 		}
 	}
 
@@ -457,9 +457,9 @@ class WP_Script_Modules {
 	 * @since 6.5.0
 	 */
 	public function add_hooks() {
-		$is_block_theme = wp_is_block_theme();
+		$is_block_theme = WP_Theme_Functions::wp_is_block_theme();
 		$position       = $is_block_theme ? 'wp_head' : 'wp_footer';
-		add_action( $position, array( $this, 'print_import_map' ) );
+		WP_Plugin_Functions::add_action( $position, array( $this, 'print_import_map' ) );
 		if ( $is_block_theme ) {
 			/*
 			 * Modules can only be printed in the head for block themes because only with
@@ -468,14 +468,14 @@ class WP_Script_Modules {
 			 * template rendering, thus the import map must be printed in the footer,
 			 * followed by all enqueued modules.
 			 */
-			add_action( 'wp_head', array( $this, 'print_head_enqueued_script_modules' ) );
+			WP_Plugin_Functions::add_action( 'wp_head', array( $this, 'print_head_enqueued_script_modules' ) );
 		}
-		add_action( 'wp_footer', array( $this, 'print_enqueued_script_modules' ) );
-		add_action( $position, array( $this, 'print_script_module_preloads' ) );
+		WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'print_enqueued_script_modules' ) );
+		WP_Plugin_Functions::add_action( $position, array( $this, 'print_script_module_preloads' ) );
 
-		add_action( 'admin_print_footer_scripts', array( $this, 'print_import_map' ), 9 );
-		add_action( 'admin_print_footer_scripts', array( $this, 'print_enqueued_script_modules' ) );
-		add_action( 'admin_print_footer_scripts', array( $this, 'print_script_module_preloads' ) );
+		WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( $this, 'print_import_map' ), 9 );
+		WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( $this, 'print_enqueued_script_modules' ) );
+		WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( $this, 'print_script_module_preloads' ) );
 
 		/*
 		 * Print translations after classic scripts like wp-i18n are loaded (at
@@ -487,13 +487,13 @@ class WP_Script_Modules {
 		 * executes may evaluate that script module before these translations
 		 * are printed.
 		 */
-		add_action( 'wp_footer', array( $this, 'print_script_module_translations' ), 21 );
-		add_action( 'admin_print_footer_scripts', array( $this, 'print_script_module_translations' ), 11 );
+		WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'print_script_module_translations' ), 21 );
+		WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( $this, 'print_script_module_translations' ), 11 );
 
-		add_action( 'wp_footer', array( $this, 'print_script_module_data' ) );
-		add_action( 'admin_print_footer_scripts', array( $this, 'print_script_module_data' ) );
-		add_action( 'wp_footer', array( $this, 'print_a11y_script_module_html' ), 20 );
-		add_action( 'admin_print_footer_scripts', array( $this, 'print_a11y_script_module_html' ), 20 );
+		WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'print_script_module_data' ) );
+		WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( $this, 'print_script_module_data' ) );
+		WP_Plugin_Functions::add_action( 'wp_footer', array( $this, 'print_a11y_script_module_html' ), 20 );
+		WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', array( $this, 'print_a11y_script_module_html' ), 20 );
 	}
 
 	/**
@@ -601,7 +601,7 @@ class WP_Script_Modules {
 		if ( $fetchpriority !== $script_module['fetchpriority'] ) {
 			$attributes['data-wp-fetchpriority'] = $script_module['fetchpriority'];
 		}
-		wp_print_script_tag( $attributes );
+		WP_Script_Loader_Functions::wp_print_script_tag( $attributes );
 	}
 
 	/**
@@ -629,14 +629,14 @@ class WP_Script_Modules {
 			$highest_fetchpriority = $this->get_highest_fetchpriority( $enqueued_dependents );
 			printf(
 				'<link rel="modulepreload" href="%s" id="%s"',
-				esc_url( $src ),
-				esc_attr( $id . '-js-modulepreload' )
+				WP_Formatting_Functions::esc_url( $src ),
+				WP_Formatting_Functions::esc_attr( $id . '-js-modulepreload' )
 			);
 			if ( 'auto' !== $highest_fetchpriority ) {
-				printf( ' fetchpriority="%s"', esc_attr( $highest_fetchpriority ) );
+				printf( ' fetchpriority="%s"', WP_Formatting_Functions::esc_attr( $highest_fetchpriority ) );
 			}
 			if ( $highest_fetchpriority !== $this->registered[ $id ]['fetchpriority'] && 'auto' !== $this->registered[ $id ]['fetchpriority'] ) {
-				printf( ' data-wp-fetchpriority="%s"', esc_attr( $this->registered[ $id ]['fetchpriority'] ) );
+				printf( ' data-wp-fetchpriority="%s"', WP_Formatting_Functions::esc_attr( $this->registered[ $id ]['fetchpriority'] ) );
 			}
 			echo ">\n";
 		}
@@ -650,8 +650,8 @@ class WP_Script_Modules {
 	public function print_import_map() {
 		$import_map = $this->get_import_map();
 		if ( ! empty( $import_map['imports'] ) ) {
-			wp_print_inline_script_tag(
-				(string) wp_json_encode( $import_map, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+			WP_Script_Loader_Functions::wp_print_inline_script_tag(
+				(string) WP_Functions_Functions::wp_json_encode( $import_map, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
 				array(
 					'type' => 'importmap',
 					'id'   => 'wp-importmap',
@@ -718,14 +718,14 @@ class WP_Script_Modules {
 						count( $missing_module_dependencies ) > 0 &&
 						! in_array( $handle, $this->scripts_with_missing_module_dependencies, true )
 					) {
-						_doing_it_wrong(
+						WP_Functions_Functions::_doing_it_wrong(
 							'WP_Scripts::add_data',
 							sprintf(
 								/* translators: 1: Script handle, 2: 'module_dependencies', 3: List of missing dependency IDs. */
 								__( 'The script with the handle "%1$s" was enqueued with script module dependencies ("%2$s") that are not registered: %3$s.' ),
 								$handle,
 								'module_dependencies',
-								implode( wp_get_list_item_separator(), $missing_module_dependencies )
+								implode( WP_L10n_Functions::wp_get_list_item_separator(), $missing_module_dependencies )
 							),
 							'7.0.0'
 						);
@@ -789,7 +789,7 @@ class WP_Script_Modules {
 	 * @phpstan-return array<string, ScriptModule>
 	 */
 	private function get_marked_for_enqueue(): array {
-		return wp_array_slice_assoc(
+		return WP_Functions_Functions::wp_array_slice_assoc(
 			$this->registered,
 			$this->queue
 		);
@@ -859,7 +859,7 @@ class WP_Script_Modules {
 
 		// Iterate over all registered scripts, finding dependents of the script passed to this method.
 		foreach ( $this->registered as $registered_id => $args ) {
-			if ( in_array( $id, wp_list_pluck( $args['dependencies'], 'id' ), true ) ) {
+			if ( in_array( $id, WP_Functions_Functions::wp_list_pluck( $args['dependencies'], 'id' ), true ) ) {
 				$dependents[] = $registered_id;
 			}
 		}
@@ -967,13 +967,13 @@ class WP_Script_Modules {
 		$missing_dependencies = array_diff( $dependency_ids, array_keys( $this->registered ) );
 		if ( count( $missing_dependencies ) > 0 ) {
 			if ( ! in_array( $id, $this->modules_with_missing_dependencies, true ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					get_class( $this ) . '::register',
 					sprintf(
 						/* translators: 1: Script module ID, 2: List of missing dependency IDs. */
 						__( 'The script module with the ID "%1$s" was enqueued with dependencies that are not registered: %2$s.' ),
 						$id,
-						implode( wp_get_list_item_separator(), $missing_dependencies )
+						implode( WP_L10n_Functions::wp_get_list_item_separator(), $missing_dependencies )
 					),
 					'6.9.1'
 				);
@@ -1032,9 +1032,9 @@ class WP_Script_Modules {
 
 		if ( '' !== $src ) {
 			if ( false === $script_module['version'] ) {
-				$src = add_query_arg( 'ver', get_bloginfo( 'version' ), $src );
+				$src = WP_Functions_Functions::add_query_arg( 'ver', WP_General_Template_Functions::get_bloginfo( 'version' ), $src );
 			} elseif ( null !== $script_module['version'] ) {
-				$src = add_query_arg( 'ver', $script_module['version'], $src );
+				$src = WP_Functions_Functions::add_query_arg( 'ver', $script_module['version'], $src );
 			}
 		}
 
@@ -1153,12 +1153,12 @@ class WP_Script_Modules {
 				 * @link https://html.spec.whatwg.org/#script-data-state for details on script tag parsing.
 				 */
 				$json_encode_flags = JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS;
-				if ( ! is_utf8_charset() ) {
+				if ( ! WP_Functions_Functions::is_utf8_charset() ) {
 					$json_encode_flags = JSON_HEX_TAG | JSON_UNESCAPED_SLASHES;
 				}
 
-				wp_print_inline_script_tag(
-					(string) wp_json_encode(
+				WP_Script_Loader_Functions::wp_print_inline_script_tag(
+					(string) WP_Functions_Functions::wp_json_encode(
 						$data,
 						$json_encode_flags
 					),

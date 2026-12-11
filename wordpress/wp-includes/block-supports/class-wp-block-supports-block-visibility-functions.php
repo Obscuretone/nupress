@@ -24,7 +24,7 @@ class WP_Block_Supports_Block_Visibility_Functions {
 			return '';
 		}
 
-		if ( ! block_has_support( $block_type, 'visibility', true ) ) {
+		if ( ! WP_Blocks_Functions::block_has_support( $block_type, 'visibility', true ) ) {
 			return $block_content;
 		}
 
@@ -34,7 +34,7 @@ class WP_Block_Supports_Block_Visibility_Functions {
 			if ( ! is_array( $viewport_config ) || empty( $viewport_config ) ) {
 				return $block_content;
 			}
-			$viewport_settings      = wp_get_global_settings( array( 'viewport' ) );
+			$viewport_settings      = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings( array( 'viewport' ) );
 			$viewport_media_queries = WP_Theme_JSON::get_viewport_media_queries(
 				$viewport_settings,
 				array(
@@ -89,7 +89,7 @@ class WP_Block_Supports_Block_Visibility_Functions {
 				);
 			}
 
-			wp_style_engine_get_stylesheet_from_css_rules(
+			WP_Style_Engine_Functions::wp_style_engine_get_stylesheet_from_css_rules(
 				$css_rules,
 				array(
 					'context'  => 'block-supports',

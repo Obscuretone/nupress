@@ -55,9 +55,9 @@ class WP_Rewrite_Functions {
 		$hook = 'do_feed_' . $feedname;
 
 		// Remove default function hook.
-		remove_action( $hook, $hook );
+		WP_Plugin_Functions::remove_action( $hook, $hook );
 
-		add_action( $hook, $callback, 10, 2 );
+		WP_Plugin_Functions::add_action( $hook, $callback, 10, 2 );
 
 		return $hook;
 	}
@@ -93,7 +93,7 @@ class WP_Rewrite_Functions {
 		}
 
 		// Identify the 'postname' position in the permastruct array.
-		$permastructs   = array_values( array_filter( explode( '/', get_option( 'permalink_structure' ) ) ) );
+		$permastructs   = array_values( array_filter( explode( '/', WP_Option_Functions::get_option( 'permalink_structure' ) ) ) );
 		$postname_index = array_search( '%postname%', $permastructs, true );
 
 		if ( false === $postname_index ) {
@@ -125,7 +125,7 @@ class WP_Rewrite_Functions {
 			$value = $query_vars[ $compare ];
 		}
 
-		$post = get_page_by_path( $value, OBJECT, 'post' );
+		$post = WP_Post_Functions::get_page_by_path( $value, OBJECT, 'post' );
 		if ( ! ( $post instanceof WP_Post ) ) {
 			return $query_vars;
 		}
@@ -205,7 +205,7 @@ class WP_Rewrite_Functions {
 			$url_host = '';
 		}
 
-		$home_url_host = parse_url( home_url(), PHP_URL_HOST );
+		$home_url_host = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_HOST );
 
 		if ( is_string( $home_url_host ) ) {
 			$home_url_host = preg_replace( '|^www\.|', '', $home_url_host );
@@ -220,7 +220,7 @@ class WP_Rewrite_Functions {
 
 		// First, check to see if there is a 'p=N' or 'page_id=N' to match against.
 		if ( preg_match( '#[?&](p|page_id|attachment_id)=(\d+)#', $url, $values ) ) {
-			$id = absint( $values[2] );
+			$id = WP_Load_Functions::absint( $values[2] );
 			if ( $id ) {
 				return $id;
 			}
@@ -235,23 +235,23 @@ class WP_Rewrite_Functions {
 		$url       = $url_split[0];
 
 		// Set the correct URL scheme.
-		$scheme = parse_url( home_url(), PHP_URL_SCHEME );
-		$url    = set_url_scheme( $url, $scheme );
+		$scheme = parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_SCHEME );
+		$url    = WP_Link_Template_Functions::set_url_scheme( $url, $scheme );
 
 		// Add 'www.' if it is absent and should be there.
-		if ( str_contains( home_url(), '://www.' ) && ! str_contains( $url, '://www.' ) ) {
+		if ( str_contains( WP_Link_Template_Functions::home_url(), '://www.' ) && ! str_contains( $url, '://www.' ) ) {
 			$url = str_replace( '://', '://www.', $url );
 		}
 
 		// Strip 'www.' if it is present and shouldn't be.
-		if ( ! str_contains( home_url(), '://www.' ) ) {
+		if ( ! str_contains( WP_Link_Template_Functions::home_url(), '://www.' ) ) {
 			$url = str_replace( '://www.', '://', $url );
 		}
 
-		if ( trim( $url, '/' ) === home_url() && 'page' === get_option( 'show_on_front' ) ) {
-			$page_on_front = get_option( 'page_on_front' );
+		if ( trim( $url, '/' ) === WP_Link_Template_Functions::home_url() && 'page' === WP_Option_Functions::get_option( 'show_on_front' ) ) {
+			$page_on_front = WP_Option_Functions::get_option( 'page_on_front' );
 
-			if ( $page_on_front && get_post( $page_on_front ) instanceof WP_Post ) {
+			if ( $page_on_front && WP_Post_Functions::get_post( $page_on_front ) instanceof WP_Post ) {
 				return (int) $page_on_front;
 			}
 		}
@@ -269,14 +269,14 @@ class WP_Rewrite_Functions {
 			$url = str_replace( $wp_rewrite->index . '/', '', $url );
 		}
 
-		if ( str_contains( trailingslashit( $url ), home_url( '/' ) ) ) {
+		if ( str_contains( WP_Formatting_Functions::trailingslashit( $url ), WP_Link_Template_Functions::home_url( '/' ) ) ) {
 			// Chop off http://domain.com/[path].
-			$url = str_replace( home_url(), '', $url );
+			$url = str_replace( WP_Link_Template_Functions::home_url(), '', $url );
 		} else {
 			// Chop off /path/to/blog.
-			$home_path = parse_url( home_url( '/' ) );
+			$home_path = parse_url( WP_Link_Template_Functions::home_url( '/' ) );
 			$home_path = $home_path['path'] ?? '';
-			$url       = preg_replace( sprintf( '#^%s#', preg_quote( $home_path ) ), '', trailingslashit( $url ) );
+			$url       = preg_replace( sprintf( '#^%s#', preg_quote( $home_path ) ), '', WP_Formatting_Functions::trailingslashit( $url ) );
 		}
 
 		// Trim leading and lagging slashes.
@@ -285,7 +285,7 @@ class WP_Rewrite_Functions {
 		$request              = $url;
 		$post_type_query_vars = array();
 
-		foreach ( get_post_types( array(), 'objects' ) as $post_type => $t ) {
+		foreach ( WP_Post_Functions::get_post_types( array(), 'objects' ) as $post_type => $t ) {
 			if ( ! empty( $t->query_var ) ) {
 				$post_type_query_vars[ $t->query_var ] = $post_type;
 			}
@@ -307,12 +307,12 @@ class WP_Rewrite_Functions {
 
 				if ( $wp_rewrite->use_verbose_page_rules && preg_match( '/pagename=\$matches\[([0-9]+)\]/', $query, $varmatch ) ) {
 					// This is a verbose page match, let's check to be sure about it.
-					$page = get_page_by_path( $matches[ $varmatch[1] ] );
+					$page = WP_Post_Functions::get_page_by_path( $matches[ $varmatch[1] ] );
 					if ( ! $page ) {
 						continue;
 					}
 
-					$post_status_obj = get_post_status_object( $page->post_status );
+					$post_status_obj = WP_Post_Functions::get_post_status_object( $page->post_status );
 					if ( ! $post_status_obj->public && ! $post_status_obj->protected
 						&& ! $post_status_obj->private && $post_status_obj->exclude_from_search ) {
 						continue;
@@ -343,7 +343,7 @@ class WP_Rewrite_Functions {
 				}
 
 				// Resolve conflicts between posts with numeric slugs and date archive queries.
-				$query = wp_resolve_numeric_slug_conflicts( $query );
+				$query = WP_Rewrite_Functions::wp_resolve_numeric_slug_conflicts( $query );
 
 				// Do the query.
 				$query = new WP_Query( $query );
@@ -375,6 +375,6 @@ class WP_Rewrite_Functions {
 
 	/** @see wp_flush_rewrite_rules_on_site_language_change() */
 	public static function wp_flush_rewrite_rules_on_site_language_change(): void {
-		update_option( 'rewrite_rules', '' );
+		WP_Option_Functions::update_option( 'rewrite_rules', '' );
 	}
 }

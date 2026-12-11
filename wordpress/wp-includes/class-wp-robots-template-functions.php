@@ -36,13 +36,13 @@ class WP_Robots_Template_Functions {
 			return;
 		}
 
-		echo "<meta name='robots' content='" . esc_attr( implode( ', ', $robots_strings ) ) . "' />\n";
+		echo "<meta name='robots' content='" . WP_Formatting_Functions::esc_attr( implode( ', ', $robots_strings ) ) . "' />\n";
 	}
 
 	/** @see wp_robots_noindex() */
 	public static function wp_robots_noindex( array $robots ) {
-		if ( ! get_option( 'blog_public' ) ) {
-			return wp_robots_no_robots( $robots );
+		if ( ! WP_Option_Functions::get_option( 'blog_public' ) ) {
+			return WP_Robots_Template_Functions::wp_robots_no_robots( $robots );
 		}
 
 		return $robots;
@@ -50,8 +50,8 @@ class WP_Robots_Template_Functions {
 
 	/** @see wp_robots_noindex_embeds() */
 	public static function wp_robots_noindex_embeds( array $robots ) {
-		if ( is_embed() ) {
-			return wp_robots_no_robots( $robots );
+		if ( WP_Query_Functions::is_embed() ) {
+			return WP_Robots_Template_Functions::wp_robots_no_robots( $robots );
 		}
 
 		return $robots;
@@ -59,8 +59,8 @@ class WP_Robots_Template_Functions {
 
 	/** @see wp_robots_noindex_search() */
 	public static function wp_robots_noindex_search( array $robots ) {
-		if ( is_search() ) {
-			return wp_robots_no_robots( $robots );
+		if ( WP_Query_Functions::is_search() ) {
+			return WP_Robots_Template_Functions::wp_robots_no_robots( $robots );
 		}
 
 		return $robots;
@@ -70,7 +70,7 @@ class WP_Robots_Template_Functions {
 	public static function wp_robots_no_robots( array $robots ) {
 		$robots['noindex'] = true;
 
-		if ( get_option( 'blog_public' ) ) {
+		if ( WP_Option_Functions::get_option( 'blog_public' ) ) {
 			$robots['follow'] = true;
 		} else {
 			$robots['nofollow'] = true;
@@ -88,7 +88,7 @@ class WP_Robots_Template_Functions {
 
 	/** @see wp_robots_max_image_preview_large() */
 	public static function wp_robots_max_image_preview_large( array $robots ) {
-		if ( get_option( 'blog_public' ) ) {
+		if ( WP_Option_Functions::get_option( 'blog_public' ) ) {
 			$robots['max-image-preview'] = 'large';
 		}
 		return $robots;

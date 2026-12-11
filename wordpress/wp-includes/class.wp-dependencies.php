@@ -8,7 +8,7 @@
  * @package WordPress
  */
 
-_deprecated_file( basename( __FILE__ ), '6.1.0', WPINC . '/class-wp-dependencies.php' );
+WP_Functions_Functions::_deprecated_file( basename( __FILE__ ), '6.1.0', WPINC . '/class-wp-dependencies.php' );
 
 /** WP_Dependencies class */
 class_exists( 'WP_Dependencies' );

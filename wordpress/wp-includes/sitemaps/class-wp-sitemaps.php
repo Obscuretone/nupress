@@ -66,7 +66,7 @@ class WP_Sitemaps {
 		// These will all fire on the init hook.
 		$this->register_rewrites();
 
-		add_action( 'template_redirect', array( $this, 'render_sitemaps' ) );
+		WP_Plugin_Functions::add_action( 'template_redirect', array( $this, 'render_sitemaps' ) );
 
 		if ( ! $this->sitemaps_enabled() ) {
 			return;
@@ -75,7 +75,7 @@ class WP_Sitemaps {
 		$this->register_sitemaps();
 
 		// Add additional action callbacks.
-		add_filter( 'robots_txt', array( $this, 'add_robots' ), 0, 2 );
+		WP_Plugin_Functions::add_filter( 'robots_txt', array( $this, 'add_robots' ), 0, 2 );
 	}
 
 	/**
@@ -86,7 +86,7 @@ class WP_Sitemaps {
 	 * @return bool Whether sitemaps are enabled.
 	 */
 	public function sitemaps_enabled() {
-		$is_enabled = (bool) get_option( 'blog_public' );
+		$is_enabled = (bool) WP_Option_Functions::get_option( 'blog_public' );
 
 		/**
 		 * Filters whether XML Sitemaps are enabled or not.
@@ -129,19 +129,19 @@ class WP_Sitemaps {
 	 */
 	public function register_rewrites() {
 		// Add rewrite tags.
-		add_rewrite_tag( '%sitemap%', '([^?]+)' );
-		add_rewrite_tag( '%sitemap-subtype%', '([^?]+)' );
+		WP_Rewrite_Functions::add_rewrite_tag( '%sitemap%', '([^?]+)' );
+		WP_Rewrite_Functions::add_rewrite_tag( '%sitemap-subtype%', '([^?]+)' );
 
 		// Register index route.
-		add_rewrite_rule( '^wp-sitemap\.xml$', 'index.php?sitemap=index', 'top' );
+		WP_Rewrite_Functions::add_rewrite_rule( '^wp-sitemap\.xml$', 'index.php?sitemap=index', 'top' );
 
 		// Register routes for providers.
-		add_rewrite_rule(
+		WP_Rewrite_Functions::add_rewrite_rule(
 			'^wp-sitemap-([a-z]+?)-([a-z\d_-]+?)-(\d+?)\.xml$',
 			'index.php?sitemap=$matches[1]&sitemap-subtype=$matches[2]&paged=$matches[3]',
 			'top'
 		);
-		add_rewrite_rule(
+		WP_Rewrite_Functions::add_rewrite_rule(
 			'^wp-sitemap-([a-z]+?)-(\d+?)\.xml$',
 			'index.php?sitemap=$matches[1]&paged=$matches[2]',
 			'top'
@@ -163,13 +163,13 @@ class WP_Sitemaps {
 		 * the same basis. Testing the sanitized values instead would let a
 		 * request that handle_404() exempted fall through both, leaving it a 200.
 		 */
-		if ( ! get_query_var( 'sitemap' ) ) {
+		if ( ! WP_Query_Functions::get_query_var( 'sitemap' ) ) {
 			return;
 		}
 
-		$sitemap        = sanitize_text_field( get_query_var( 'sitemap' ) );
-		$object_subtype = sanitize_text_field( get_query_var( 'sitemap-subtype' ) );
-		$paged          = absint( get_query_var( 'paged' ) );
+		$sitemap        = WP_Formatting_Functions::sanitize_text_field( WP_Query_Functions::get_query_var( 'sitemap' ) );
+		$object_subtype = WP_Formatting_Functions::sanitize_text_field( WP_Query_Functions::get_query_var( 'sitemap-subtype' ) );
+		$paged          = WP_Load_Functions::absint( WP_Query_Functions::get_query_var( 'paged' ) );
 
 		// Force a 404 and bail early if the route did not survive sanitizing.
 		if ( ! $sitemap ) {
@@ -238,8 +238,8 @@ class WP_Sitemaps {
 		global $wp_query;
 
 		$wp_query->set_404();
-		status_header( 404 );
-		nocache_headers();
+		WP_Functions_Functions::status_header( 404 );
+		WP_Functions_Functions::nocache_headers();
 	}
 
 	/**
@@ -253,7 +253,7 @@ class WP_Sitemaps {
 	 * @return bool Bypass value.
 	 */
 	public function redirect_sitemapxml( $bypass, $query ) {
-		_deprecated_function( __FUNCTION__, '6.7.0' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '6.7.0' );
 
 		// If a plugin has already utilized the pre_handle_404 function, return without action to avoid conflicts.
 		if ( $bypass ) {
@@ -282,7 +282,7 @@ class WP_Sitemaps {
 	 */
 	public function add_robots( $output, $is_public ) {
 		if ( $is_public ) {
-			$output .= "\nSitemap: " . esc_url( $this->index->get_index_url() ) . "\n";
+			$output .= "\nSitemap: " . WP_Formatting_Functions::esc_url( $this->index->get_index_url() ) . "\n";
 		}
 
 		return $output;

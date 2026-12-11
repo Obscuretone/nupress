@@ -131,9 +131,9 @@ function block_core_navigation_link_build_variations() {
 function register_block_core_navigation_link() {
 	return WP_Blocks_Navigation_Link_Functions::register_block_core_navigation_link();
 }
-add_action( 'init', 'register_block_core_navigation_link' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_navigation_link' );
 /**
  * Creates all variations for post types / taxonomies dynamically (= each time when variations are requested).
  * Do not use variation_callback, to also account for unregistering post types/taxonomies later on.
  */
-add_filter( 'get_block_type_variations', 'block_core_navigation_link_filter_variations', 10, 2 );
+WP_Plugin_Functions::add_filter( 'get_block_type_variations', 'block_core_navigation_link_filter_variations', 10, 2 );

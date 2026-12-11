@@ -47,10 +47,10 @@ final class WP_Recovery_Mode_Cookie_Service {
 
 		$expire = time() + $length;
 
-		setcookie( RECOVERY_MODE_COOKIE, $value, $expire, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+		setcookie( RECOVERY_MODE_COOKIE, $value, $expire, COOKIEPATH, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
 
 		if ( COOKIEPATH !== SITECOOKIEPATH ) {
-			setcookie( RECOVERY_MODE_COOKIE, $value, $expire, SITECOOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+			setcookie( RECOVERY_MODE_COOKIE, $value, $expire, SITECOOKIEPATH, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
 		}
 	}
 
@@ -85,7 +85,7 @@ final class WP_Recovery_Mode_Cookie_Service {
 
 		$parts = $this->parse_cookie( $cookie );
 
-		if ( is_wp_error( $parts ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parts ) ) {
 			return $parts;
 		}
 
@@ -133,7 +133,7 @@ final class WP_Recovery_Mode_Cookie_Service {
 		}
 
 		$parts = $this->parse_cookie( $cookie );
-		if ( is_wp_error( $parts ) ) {
+		if ( WP_Load_Functions::is_wp_error( $parts ) ) {
 			return $parts;
 		}
 
@@ -211,7 +211,7 @@ final class WP_Recovery_Mode_Cookie_Service {
 		);
 
 		if ( ! defined( 'AUTH_KEY' ) || in_array( AUTH_KEY, $default_keys, true ) ) {
-			$auth_key = get_site_option( 'recovery_mode_auth_key' );
+			$auth_key = WP_Option_Functions::get_site_option( 'recovery_mode_auth_key' );
 
 			if ( ! $auth_key ) {
 				if ( ! function_exists( 'wp_generate_password' ) ) {
@@ -219,14 +219,14 @@ final class WP_Recovery_Mode_Cookie_Service {
 				}
 
 				$auth_key = wp_generate_password( 64, true, true );
-				update_site_option( 'recovery_mode_auth_key', $auth_key );
+				WP_Option_Functions::update_site_option( 'recovery_mode_auth_key', $auth_key );
 			}
 		} else {
 			$auth_key = AUTH_KEY;
 		}
 
 		if ( ! defined( 'AUTH_SALT' ) || in_array( AUTH_SALT, $default_keys, true ) || AUTH_SALT === $auth_key ) {
-			$auth_salt = get_site_option( 'recovery_mode_auth_salt' );
+			$auth_salt = WP_Option_Functions::get_site_option( 'recovery_mode_auth_salt' );
 
 			if ( ! $auth_salt ) {
 				if ( ! function_exists( 'wp_generate_password' ) ) {
@@ -234,7 +234,7 @@ final class WP_Recovery_Mode_Cookie_Service {
 				}
 
 				$auth_salt = wp_generate_password( 64, true, true );
-				update_site_option( 'recovery_mode_auth_salt', $auth_salt );
+				WP_Option_Functions::update_site_option( 'recovery_mode_auth_salt', $auth_salt );
 			}
 		} else {
 			$auth_salt = AUTH_SALT;

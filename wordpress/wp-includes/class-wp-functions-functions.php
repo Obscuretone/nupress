@@ -12,7 +12,7 @@ class WP_Functions_Functions {
 			return false;
 		}
 
-		$timezone = wp_timezone();
+		$timezone = WP_Functions_Functions::wp_timezone();
 		$datetime = date_create( $date, $timezone );
 
 		if ( false === $datetime ) {
@@ -25,7 +25,7 @@ class WP_Functions_Functions {
 		}
 
 		if ( $translate ) {
-			return wp_date( $format, $datetime->getTimestamp(), $timezone );
+			return WP_Functions_Functions::wp_date( $format, $datetime->getTimestamp(), $timezone );
 		}
 
 		return $datetime->format( $format );
@@ -35,14 +35,14 @@ class WP_Functions_Functions {
 	public static function current_time( $type, $gmt = false ) {
 		// Don't use non-GMT timestamp, unless you know the difference and really need to.
 		if ( 'timestamp' === $type || 'U' === $type ) {
-			return $gmt ? time() : time() + (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
+			return $gmt ? time() : time() + (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
 		}
 
 		if ( 'mysql' === $type ) {
 			$type = 'Y-m-d H:i:s';
 		}
 
-		$timezone = $gmt ? new DateTimeZone( 'UTC' ) : wp_timezone();
+		$timezone = $gmt ? new DateTimeZone( 'UTC' ) : WP_Functions_Functions::wp_timezone();
 		$datetime = new DateTime( 'now', $timezone );
 
 		return $datetime->format( $type );
@@ -50,18 +50,18 @@ class WP_Functions_Functions {
 
 	/** @see current_datetime() */
 	public static function current_datetime() {
-		return new DateTimeImmutable( 'now', wp_timezone() );
+		return new DateTimeImmutable( 'now', WP_Functions_Functions::wp_timezone() );
 	}
 
 	/** @see wp_timezone_string() */
 	public static function wp_timezone_string() {
-		$timezone_string = get_option( 'timezone_string' );
+		$timezone_string = WP_Option_Functions::get_option( 'timezone_string' );
 
 		if ( $timezone_string ) {
 			return $timezone_string;
 		}
 
-		$offset  = (float) get_option( 'gmt_offset' );
+		$offset  = (float) WP_Option_Functions::get_option( 'gmt_offset' );
 		$hours   = (int) $offset;
 		$minutes = ( $offset - $hours );
 
@@ -75,7 +75,7 @@ class WP_Functions_Functions {
 
 	/** @see wp_timezone() */
 	public static function wp_timezone() {
-		return new DateTimeZone( wp_timezone_string() );
+		return new DateTimeZone( WP_Functions_Functions::wp_timezone_string() );
 	}
 
 	/** @see date_i18n() */
@@ -85,7 +85,7 @@ class WP_Functions_Functions {
 		// If timestamp is omitted it should be current time (summed with offset, unless `$gmt` is true).
 		if ( ! is_numeric( $timestamp ) ) {
 			// phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
-			$timestamp = current_time( 'timestamp', $gmt );
+			$timestamp = WP_Functions_Functions::current_time( 'timestamp', $gmt );
 		}
 
 		/*
@@ -95,18 +95,18 @@ class WP_Functions_Functions {
 		if ( 'U' === $format ) {
 			$date = $timestamp;
 		} elseif ( $gmt && false === $timestamp_with_offset ) { // Current time in UTC.
-			$date = wp_date( $format, null, new DateTimeZone( 'UTC' ) );
+			$date = WP_Functions_Functions::wp_date( $format, null, new DateTimeZone( 'UTC' ) );
 		} elseif ( false === $timestamp_with_offset ) { // Current time in site's timezone.
-			$date = wp_date( $format );
+			$date = WP_Functions_Functions::wp_date( $format );
 		} else {
 			/*
 			 * Timestamp with offset is typically produced by a UTC `strtotime()` call on an input without timezone.
 			 * This is the best attempt to reverse that operation into a local time to use.
 			 */
 			$local_time = gmdate( 'Y-m-d H:i:s', $timestamp );
-			$timezone   = wp_timezone();
+			$timezone   = WP_Functions_Functions::wp_timezone();
 			$datetime   = date_create( $local_time, $timezone );
-			$date       = wp_date( $format, $datetime->getTimestamp(), $timezone );
+			$date       = WP_Functions_Functions::wp_date( $format, $datetime->getTimestamp(), $timezone );
 		}
 
 		/**
@@ -136,7 +136,7 @@ class WP_Functions_Functions {
 		}
 
 		if ( ! $timezone ) {
-			$timezone = wp_timezone();
+			$timezone = WP_Functions_Functions::wp_timezone();
 		}
 
 		$datetime = date_create( '@' . $timestamp );
@@ -193,7 +193,7 @@ class WP_Functions_Functions {
 			}
 
 			$date = $datetime->format( $new_format );
-			$date = wp_maybe_decline_date( $date, $format );
+			$date = WP_Functions_Functions::wp_maybe_decline_date( $date, $format );
 		}
 
 		/**
@@ -277,7 +277,7 @@ class WP_Functions_Functions {
 		}
 
 		// Used for locale-specific rules.
-		$locale = get_locale();
+		$locale = WP_L10n_Functions::get_locale();
 
 		if ( 'ca' === $locale ) {
 			// " de abril| de agost| de octubre..." -> " d'abril| d'agost| d'octubre..."
@@ -292,9 +292,9 @@ class WP_Functions_Functions {
 		global $wp_locale;
 
 		if ( isset( $wp_locale ) ) {
-			$formatted = number_format( $number, absint( $decimals ), $wp_locale->number_format['decimal_point'], $wp_locale->number_format['thousands_sep'] );
+			$formatted = number_format( $number, WP_Load_Functions::absint( $decimals ), $wp_locale->number_format['decimal_point'], $wp_locale->number_format['thousands_sep'] );
 		} else {
-			$formatted = number_format( $number, absint( $decimals ) );
+			$formatted = number_format( $number, WP_Load_Functions::absint( $decimals ) );
 		}
 
 		/**
@@ -341,12 +341,12 @@ class WP_Functions_Functions {
 
 		if ( 0.0 === $bytes ) {
 			/* translators: Unit symbol for byte. */
-			return number_format_i18n( 0, $decimals ) . ' ' . _x( 'B', 'unit symbol' );
+			return WP_Functions_Functions::number_format_i18n( 0, $decimals ) . ' ' . _x( 'B', 'unit symbol' );
 		}
 
 		foreach ( $quant as $unit => $mag ) {
 			if ( $bytes >= $mag ) {
-				return number_format_i18n( $bytes / $mag, $decimals ) . ' ' . $unit;
+				return WP_Functions_Functions::number_format_i18n( $bytes / $mag, $decimals ) . ' ' . $unit;
 			}
 		}
 
@@ -433,7 +433,7 @@ class WP_Functions_Functions {
 		$weekday = (int) gmdate( 'w', $day );
 
 		if ( ! is_numeric( $start_of_week ) ) {
-			$start_of_week = (int) get_option( 'start_of_week' );
+			$start_of_week = (int) WP_Option_Functions::get_option( 'start_of_week' );
 		}
 
 		if ( $weekday < $start_of_week ) {
@@ -460,7 +460,7 @@ class WP_Functions_Functions {
 		 * See https://core.trac.wordpress.org/ticket/12930
 		 * Also the world will end. See WP 3.6.1.
 		 */
-		if ( is_serialized( $data, false ) ) {
+		if ( WP_Functions_Functions::is_serialized( $data, false ) ) {
 			return serialize( $data );
 		}
 
@@ -469,7 +469,7 @@ class WP_Functions_Functions {
 
 	/** @see maybe_unserialize() */
 	public static function maybe_unserialize( $data ) {
-		if ( is_serialized( $data ) ) { // Don't attempt to unserialize data that wasn't serialized going in.
+		if ( WP_Functions_Functions::is_serialized( $data ) ) { // Don't attempt to unserialize data that wasn't serialized going in.
 			return @unserialize( trim( $data ) );
 		}
 
@@ -626,16 +626,16 @@ class WP_Functions_Functions {
 	/** @see wp_get_http_headers() */
 	public static function wp_get_http_headers( $url, $deprecated = false ) {
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( 'wp_get_http_headers', '2.7.0' );
+			WP_Functions_Functions::_deprecated_argument( 'wp_get_http_headers', '2.7.0' );
 		}
 
-		$response = wp_safe_remote_head( $url );
+		$response = WP_HTTP_Functions::wp_safe_remote_head( $url );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return false;
 		}
 
-		return wp_remote_retrieve_headers( $response );
+		return WP_HTTP_Functions::wp_remote_retrieve_headers( $response );
 	}
 
 	/** @see is_new_day() */
@@ -651,7 +651,7 @@ class WP_Functions_Functions {
 
 	/** @see build_query() */
 	public static function build_query( $data ) {
-		return _http_build_query( $data, null, '&', '', false );
+		return WP_Functions_Functions::_http_build_query( $data, null, '&', '', false );
 	}
 
 	/** @see _http_build_query() */
@@ -678,7 +678,7 @@ class WP_Functions_Functions {
 			}
 
 			if ( is_array( $v ) || is_object( $v ) ) {
-				array_push( $ret, _http_build_query( $v, '', $sep, $k, $urlencode ) );
+				array_push( $ret, WP_Functions_Functions::_http_build_query( $v, '', $sep, $k, $urlencode ) );
 			} elseif ( $urlencode ) {
 				array_push( $ret, $k . '=' . urlencode( $v ) );
 			} else {
@@ -737,8 +737,8 @@ class WP_Functions_Functions {
 			$query = $uri;
 		}
 
-		wp_parse_str( $query, $qs );
-		$qs = urlencode_deep( $qs ); // This re-URL-encodes things that were already in the query string.
+		WP_Formatting_Functions::wp_parse_str( $query, $qs );
+		$qs = WP_Formatting_Functions::urlencode_deep( $qs ); // This re-URL-encodes things that were already in the query string.
 		if ( is_array( $args[0] ) ) {
 			foreach ( $args[0] as $k => $v ) {
 				$qs[ $k ] = $v;
@@ -753,7 +753,7 @@ class WP_Functions_Functions {
 			}
 		}
 
-		$ret = build_query( $qs );
+		$ret = WP_Functions_Functions::build_query( $qs );
 		$ret = trim( $ret, '?' );
 		$ret = preg_replace( '#=(&|$)#', '$1', $ret );
 		$ret = $protocol . $base . $ret . $frag;
@@ -766,11 +766,11 @@ class WP_Functions_Functions {
 	public static function remove_query_arg( $key, $query = false ) {
 		if ( is_array( $key ) ) { // Removing multiple keys.
 			foreach ( $key as $k ) {
-				$query = add_query_arg( $k, false, $query );
+				$query = WP_Functions_Functions::add_query_arg( $k, false, $query );
 			}
 			return $query;
 		}
-		return add_query_arg( $key, false, $query );
+		return WP_Functions_Functions::add_query_arg( $key, false, $query );
 	}
 
 	/** @see wp_removable_query_args() */
@@ -823,7 +823,7 @@ class WP_Functions_Functions {
 	public static function add_magic_quotes( $input_array ) {
 		foreach ( (array) $input_array as $k => $v ) {
 			if ( is_array( $v ) ) {
-				$input_array[ $k ] = add_magic_quotes( $v );
+				$input_array[ $k ] = WP_Functions_Functions::add_magic_quotes( $v );
 			} elseif ( is_string( $v ) ) {
 				$input_array[ $k ] = addslashes( $v );
 			}
@@ -843,13 +843,13 @@ class WP_Functions_Functions {
 		$options            = array();
 		$options['timeout'] = 10;
 
-		$response = wp_safe_remote_get( $uri, $options );
+		$response = WP_HTTP_Functions::wp_safe_remote_get( $uri, $options );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return false;
 		}
 
-		return wp_remote_retrieve_body( $response );
+		return WP_HTTP_Functions::wp_remote_retrieve_body( $response );
 	}
 
 	/** @see wp() */
@@ -867,7 +867,7 @@ class WP_Functions_Functions {
 	public static function get_status_header_desc( $code ) {
 		global $wp_header_to_desc;
 
-		$code = absint( $code );
+		$code = WP_Load_Functions::absint( $code );
 
 		if ( ! isset( $wp_header_to_desc ) ) {
 			$wp_header_to_desc = array(
@@ -945,14 +945,14 @@ class WP_Functions_Functions {
 	/** @see status_header() */
 	public static function status_header( $code, $description = '' ) {
 		if ( ! $description ) {
-			$description = get_status_header_desc( $code );
+			$description = WP_Functions_Functions::get_status_header_desc( $code );
 		}
 
 		if ( empty( $description ) ) {
 			return;
 		}
 
-		$protocol      = wp_get_server_protocol();
+		$protocol      = WP_Load_Functions::wp_get_server_protocol();
 		$status_header = "$protocol $code $description";
 		if ( function_exists( 'apply_filters' ) ) {
 
@@ -1005,7 +1005,7 @@ class WP_Functions_Functions {
 			return;
 		}
 
-		$headers = wp_get_nocache_headers();
+		$headers = WP_Functions_Functions::wp_get_nocache_headers();
 
 		unset( $headers['Last-Modified'] );
 
@@ -1020,7 +1020,7 @@ class WP_Functions_Functions {
 	public static function cache_javascript_headers() {
 		$expires_offset = 10 * DAY_IN_SECONDS;
 
-		header( 'Content-Type: text/javascript; charset=' . get_bloginfo( 'charset' ) );
+		header( 'Content-Type: text/javascript; charset=' . WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 		header( 'Vary: Accept-Encoding' ); // Handle proxies.
 		header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', time() + $expires_offset ) . ' GMT' );
 	}
@@ -1040,17 +1040,17 @@ class WP_Functions_Functions {
 	public static function do_feed() {
 		global $wp_query;
 
-		$feed = get_query_var( 'feed' );
+		$feed = WP_Query_Functions::get_query_var( 'feed' );
 
 		// Remove the pad, if present.
 		$feed = preg_replace( '/^_+/', '', $feed );
 
 		if ( '' === $feed || 'feed' === $feed ) {
-			$feed = get_default_feed();
+			$feed = WP_Feed_Functions::get_default_feed();
 		}
 
-		if ( ! has_action( "do_feed_{$feed}" ) ) {
-			wp_die( __( '<strong>Error:</strong> This is not a valid feed template.' ), '', array( 'response' => 404 ) );
+		if ( ! WP_Plugin_Functions::has_action( "do_feed_{$feed}" ) ) {
+			WP_Functions_Functions::wp_die( __( '<strong>Error:</strong> This is not a valid feed template.' ), '', array( 'response' => 404 ) );
 		}
 
 		/**
@@ -1076,29 +1076,29 @@ class WP_Functions_Functions {
 
 	/** @see do_feed_rdf() */
 	public static function do_feed_rdf() {
-		load_template( ABSPATH . WPINC . '/feed-rdf.php' );
+		WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-rdf.php' );
 	}
 
 	/** @see do_feed_rss() */
 	public static function do_feed_rss() {
-		load_template( ABSPATH . WPINC . '/feed-rss.php' );
+		WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-rss.php' );
 	}
 
 	/** @see do_feed_rss2() */
 	public static function do_feed_rss2( $for_comments ) {
 		if ( $for_comments ) {
-			load_template( ABSPATH . WPINC . '/feed-rss2-comments.php' );
+			WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-rss2-comments.php' );
 		} else {
-			load_template( ABSPATH . WPINC . '/feed-rss2.php' );
+			WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-rss2.php' );
 		}
 	}
 
 	/** @see do_feed_atom() */
 	public static function do_feed_atom( $for_comments ) {
 		if ( $for_comments ) {
-			load_template( ABSPATH . WPINC . '/feed-atom-comments.php' );
+			WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-atom-comments.php' );
 		} else {
-			load_template( ABSPATH . WPINC . '/feed-atom.php' );
+			WP_Template_Functions::load_template( ABSPATH . WPINC . '/feed-atom.php' );
 		}
 	}
 
@@ -1116,10 +1116,10 @@ class WP_Functions_Functions {
 		do_action( 'do_robotstxt' );
 
 		$output = "User-agent: *\n";
-		$public = (bool) get_option( 'blog_public' );
+		$public = (bool) WP_Option_Functions::get_option( 'blog_public' );
 
-		$output .= 'Disallow: ' . wp_parse_url( admin_url(), PHP_URL_PATH ) . "\n";
-		$output .= 'Allow: ' . wp_parse_url( admin_url( 'admin-ajax.php' ), PHP_URL_PATH ) . "\n";
+		$output .= 'Disallow: ' . WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::admin_url(), PHP_URL_PATH ) . "\n";
+		$output .= 'Allow: ' . WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::admin_url( 'admin-ajax.php' ), PHP_URL_PATH ) . "\n";
 
 		/**
 		 * Filters the robots.txt output.
@@ -1141,7 +1141,7 @@ class WP_Functions_Functions {
 		 */
 		do_action( 'do_faviconico' );
 
-		wp_redirect( get_site_icon_url( 32, includes_url( 'images/w-logo-gray-white-bg.png' ) ) );
+		wp_redirect( WP_General_Template_Functions::get_site_icon_url( 32, WP_Link_Template_Functions::includes_url( 'images/w-logo-gray-white-bg.png' ) ) );
 		exit;
 	}
 
@@ -1159,8 +1159,8 @@ class WP_Functions_Functions {
 
 		$suppress = $wpdb->suppress_errors();
 
-		if ( ! wp_installing() ) {
-			$alloptions = wp_load_alloptions();
+		if ( ! WP_Load_Functions::wp_installing() ) {
+			$alloptions = WP_Option_Functions::wp_load_alloptions();
 		}
 
 		// If siteurl is not set to autoload, check it specifically.
@@ -1212,7 +1212,7 @@ class WP_Functions_Functions {
 
 			// One or more tables exist. This is not good.
 
-			wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early();
 
 			// Die with a DB error.
 			$wpdb->error = sprintf(
@@ -1221,7 +1221,7 @@ class WP_Functions_Functions {
 				'maint/repair.php?referrer=is_blog_installed'
 			);
 
-			dead_db();
+			WP_Functions_Functions::dead_db();
 		}
 
 		$wpdb->suppress_errors( $suppress );
@@ -1234,16 +1234,16 @@ class WP_Functions_Functions {
 	/** @see wp_nonce_url() */
 	public static function wp_nonce_url( $actionurl, $action = -1, $name = '_wpnonce' ) {
 		$actionurl = str_replace( '&amp;', '&', $actionurl );
-		return esc_html( add_query_arg( $name, wp_create_nonce( $action ), $actionurl ) );
+		return WP_Formatting_Functions::esc_html( WP_Functions_Functions::add_query_arg( $name, wp_create_nonce( $action ), $actionurl ) );
 	}
 
 	/** @see wp_nonce_field() */
 	public static function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $display = true ) {
-		$name        = esc_attr( $name );
+		$name        = WP_Formatting_Functions::esc_attr( $name );
 		$nonce_field = '<input type="hidden" id="' . $name . '" name="' . $name . '" value="' . wp_create_nonce( $action ) . '" />';
 
 		if ( $referer ) {
-			$nonce_field .= wp_referer_field( false );
+			$nonce_field .= WP_Functions_Functions::wp_referer_field( false );
 		}
 
 		if ( $display ) {
@@ -1255,8 +1255,8 @@ class WP_Functions_Functions {
 
 	/** @see wp_referer_field() */
 	public static function wp_referer_field( $display = true ) {
-		$request_url   = remove_query_arg( '_wp_http_referer' );
-		$referer_field = '<input type="hidden" name="_wp_http_referer" value="' . esc_url( $request_url ) . '" />';
+		$request_url   = WP_Functions_Functions::remove_query_arg( '_wp_http_referer' );
+		$referer_field = '<input type="hidden" name="_wp_http_referer" value="' . WP_Formatting_Functions::esc_url( $request_url ) . '" />';
 
 		if ( $display ) {
 			echo $referer_field;
@@ -1267,13 +1267,13 @@ class WP_Functions_Functions {
 
 	/** @see wp_original_referer_field() */
 	public static function wp_original_referer_field( $display = true, $jump_back_to = 'current' ) {
-		$ref = wp_get_original_referer();
+		$ref = WP_Functions_Functions::wp_get_original_referer();
 
 		if ( ! $ref ) {
-			$ref = ( 'previous' === $jump_back_to ) ? wp_get_referer() : wp_unslash( $_SERVER['REQUEST_URI'] );
+			$ref = ( 'previous' === $jump_back_to ) ? WP_Functions_Functions::wp_get_referer() : WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] );
 		}
 
-		$orig_referer_field = '<input type="hidden" name="_wp_original_http_referer" value="' . esc_attr( $ref ) . '" />';
+		$orig_referer_field = '<input type="hidden" name="_wp_original_http_referer" value="' . WP_Formatting_Functions::esc_attr( $ref ) . '" />';
 
 		if ( $display ) {
 			echo $orig_referer_field;
@@ -1289,10 +1289,10 @@ class WP_Functions_Functions {
 			return false;
 		}
 
-		$ref = wp_get_raw_referer();
+		$ref = WP_Functions_Functions::wp_get_raw_referer();
 
-		if ( $ref && wp_unslash( $_SERVER['REQUEST_URI'] ) !== $ref
-			&& home_url() . wp_unslash( $_SERVER['REQUEST_URI'] ) !== $ref
+		if ( $ref && WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) !== $ref
+			&& WP_Link_Template_Functions::home_url() . WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) !== $ref
 		) {
 			return wp_validate_redirect( $ref, false );
 		}
@@ -1303,9 +1303,9 @@ class WP_Functions_Functions {
 	/** @see wp_get_raw_referer() */
 	public static function wp_get_raw_referer() {
 		if ( ! empty( $_REQUEST['_wp_http_referer'] ) && is_string( $_REQUEST['_wp_http_referer'] ) ) {
-			return wp_unslash( $_REQUEST['_wp_http_referer'] );
+			return WP_Formatting_Functions::wp_unslash( $_REQUEST['_wp_http_referer'] );
 		} elseif ( ! empty( $_SERVER['HTTP_REFERER'] ) ) {
-			return wp_unslash( $_SERVER['HTTP_REFERER'] );
+			return WP_Formatting_Functions::wp_unslash( $_SERVER['HTTP_REFERER'] );
 		}
 
 		return false;
@@ -1319,7 +1319,7 @@ class WP_Functions_Functions {
 		}
 
 		if ( ! empty( $_REQUEST['_wp_original_http_referer'] ) ) {
-			return wp_validate_redirect( wp_unslash( $_REQUEST['_wp_original_http_referer'] ), false );
+			return wp_validate_redirect( WP_Formatting_Functions::wp_unslash( $_REQUEST['_wp_original_http_referer'] ), false );
 		}
 
 		return false;
@@ -1330,7 +1330,7 @@ class WP_Functions_Functions {
 		$wrapper = null;
 
 		// Strip the protocol.
-		if ( wp_is_stream( $target ) ) {
+		if ( WP_Functions_Functions::wp_is_stream( $target ) ) {
 			list( $wrapper, $target ) = explode( '://', $target, 2 );
 		}
 
@@ -1403,7 +1403,7 @@ class WP_Functions_Functions {
 		 * Check to see if the path is a stream and check to see if its an actual
 		 * path or file as realpath() does not support stream wrappers.
 		 */
-		if ( wp_is_stream( $path ) && ( is_dir( $path ) || is_file( $path ) ) ) {
+		if ( WP_Functions_Functions::wp_is_stream( $path ) && ( is_dir( $path ) || is_file( $path ) ) ) {
 			return true;
 		}
 
@@ -1430,7 +1430,7 @@ class WP_Functions_Functions {
 
 	/** @see path_join() */
 	public static function path_join( $base, $path ) {
-		if ( path_is_absolute( $path ) ) {
+		if ( WP_Functions_Functions::path_is_absolute( $path ) ) {
 			return $path;
 		}
 
@@ -1441,7 +1441,7 @@ class WP_Functions_Functions {
 	public static function normalize_path_uncached( string $path ): string {
 		$wrapper = '';
 
-		if ( wp_is_stream( $path ) ) {
+		if ( WP_Functions_Functions::wp_is_stream( $path ) ) {
 			list( $wrapper, $path ) = explode( '://', $path, 2 );
 
 			$wrapper .= '://';
@@ -1465,27 +1465,27 @@ class WP_Functions_Functions {
 	public static function get_temp_dir() {
 		static $temp = '';
 		if ( defined( 'WP_TEMP_DIR' ) ) {
-			return trailingslashit( WP_TEMP_DIR );
+			return WP_Formatting_Functions::trailingslashit( WP_TEMP_DIR );
 		}
 
 		if ( $temp ) {
-			return trailingslashit( $temp );
+			return WP_Formatting_Functions::trailingslashit( $temp );
 		}
 
 		if ( function_exists( 'sys_get_temp_dir' ) ) {
 			$temp = sys_get_temp_dir();
-			if ( @is_dir( $temp ) && wp_is_writable( $temp ) ) {
-				return trailingslashit( $temp );
+			if ( @is_dir( $temp ) && WP_Functions_Functions::wp_is_writable( $temp ) ) {
+				return WP_Formatting_Functions::trailingslashit( $temp );
 			}
 		}
 
 		$temp = ini_get( 'upload_tmp_dir' );
-		if ( @is_dir( $temp ) && wp_is_writable( $temp ) ) {
-			return trailingslashit( $temp );
+		if ( @is_dir( $temp ) && WP_Functions_Functions::wp_is_writable( $temp ) ) {
+			return WP_Formatting_Functions::trailingslashit( $temp );
 		}
 
 		$temp = WP_CONTENT_DIR . '/';
-		if ( is_dir( $temp ) && wp_is_writable( $temp ) ) {
+		if ( is_dir( $temp ) && WP_Functions_Functions::wp_is_writable( $temp ) ) {
 			return $temp;
 		}
 
@@ -1495,7 +1495,7 @@ class WP_Functions_Functions {
 	/** @see wp_is_writable() */
 	public static function wp_is_writable( $path ) {
 		if ( 'Windows' === PHP_OS_FAMILY ) {
-			return win_is_writable( $path );
+			return WP_Functions_Functions::win_is_writable( $path );
 		}
 
 		return @is_writable( $path );
@@ -1505,10 +1505,10 @@ class WP_Functions_Functions {
 	public static function win_is_writable( $path ) {
 		if ( '/' === $path[ strlen( $path ) - 1 ] ) {
 			// If it looks like a directory, check a random file within the directory.
-			return win_is_writable( $path . uniqid( mt_rand() ) . '.tmp' );
+			return WP_Functions_Functions::win_is_writable( $path . uniqid( mt_rand() ) . '.tmp' );
 		} elseif ( is_dir( $path ) ) {
 			// If it's a directory (and not a file), check a random file within the directory.
-			return win_is_writable( $path . '/' . uniqid( mt_rand() ) . '.tmp' );
+			return WP_Functions_Functions::win_is_writable( $path . '/' . uniqid( mt_rand() ) . '.tmp' );
 		}
 
 		// Check tmp file for read/write capabilities.
@@ -1529,17 +1529,17 @@ class WP_Functions_Functions {
 
 	/** @see wp_get_upload_dir() */
 	public static function wp_get_upload_dir() {
-		return wp_upload_dir( null, false );
+		return WP_Functions_Functions::wp_upload_dir( null, false );
 	}
 
 	/** @see wp_upload_dir() */
 	public static function wp_upload_dir( $time = null, $create_dir = true, $refresh_cache = false ) {
 		static $cache = array(), $tested_paths = array();
 
-		$key = sprintf( '%d-%s', get_current_blog_id(), (string) $time );
+		$key = sprintf( '%d-%s', WP_Load_Functions::get_current_blog_id(), (string) $time );
 
 		if ( $refresh_cache || empty( $cache[ $key ] ) ) {
-			$cache[ $key ] = _wp_upload_dir( $time );
+			$cache[ $key ] = WP_Functions_Functions::_wp_upload_dir( $time );
 		}
 
 		/**
@@ -1566,17 +1566,17 @@ class WP_Functions_Functions {
 			if ( array_key_exists( $path, $tested_paths ) ) {
 				$uploads['error'] = $tested_paths[ $path ];
 			} else {
-				if ( ! wp_mkdir_p( $path ) ) {
+				if ( ! WP_Functions_Functions::wp_mkdir_p( $path ) ) {
 					if ( str_starts_with( $uploads['basedir'], ABSPATH ) ) {
 						$error_path = str_replace( ABSPATH, '', $uploads['basedir'] ) . $uploads['subdir'];
 					} else {
-						$error_path = wp_basename( $uploads['basedir'] ) . $uploads['subdir'];
+						$error_path = WP_Formatting_Functions::wp_basename( $uploads['basedir'] ) . $uploads['subdir'];
 					}
 
 					$uploads['error'] = sprintf(
 						/* translators: %s: Directory path. */
 						__( 'Unable to create directory %s. Is its parent directory writable by the server?' ),
-						esc_html( $error_path )
+						WP_Formatting_Functions::esc_html( $error_path )
 					);
 				}
 
@@ -1589,24 +1589,24 @@ class WP_Functions_Functions {
 
 	/** @see _wp_upload_dir() */
 	public static function _wp_upload_dir( $time = null ) {
-		$siteurl     = get_option( 'siteurl' );
-		$upload_path = trim( get_option( 'upload_path' ) );
+		$siteurl     = WP_Option_Functions::get_option( 'siteurl' );
+		$upload_path = trim( WP_Option_Functions::get_option( 'upload_path' ) );
 
 		if ( empty( $upload_path ) || 'wp-content/uploads' === $upload_path ) {
 			$dir = WP_CONTENT_DIR . '/uploads';
 		} elseif ( ! str_starts_with( $upload_path, ABSPATH ) ) {
 			// $dir is absolute, $upload_path is (maybe) relative to ABSPATH.
-			$dir = path_join( ABSPATH, $upload_path );
+			$dir = WP_Functions_Functions::path_join( ABSPATH, $upload_path );
 		} else {
 			$dir = $upload_path;
 		}
 
-		$url = get_option( 'upload_url_path' );
+		$url = WP_Option_Functions::get_option( 'upload_url_path' );
 		if ( ! $url ) {
 			if ( empty( $upload_path ) || ( 'wp-content/uploads' === $upload_path ) || ( $upload_path === $dir ) ) {
 				$url = WP_CONTENT_URL . '/uploads';
 			} else {
-				$url = trailingslashit( $siteurl ) . $upload_path;
+				$url = WP_Formatting_Functions::trailingslashit( $siteurl ) . $upload_path;
 			}
 		}
 
@@ -1614,15 +1614,15 @@ class WP_Functions_Functions {
 		 * Honor the value of UPLOADS. This happens as long as ms-files rewriting is disabled.
 		 * We also sometimes obey UPLOADS when rewriting is enabled -- see the next block.
 		 */
-		if ( defined( 'UPLOADS' ) && ! ( is_multisite() && get_site_option( 'ms_files_rewriting' ) ) ) {
+		if ( defined( 'UPLOADS' ) && ! ( WP_Load_Functions::is_multisite() && WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) ) ) {
 			$dir = ABSPATH . UPLOADS;
-			$url = trailingslashit( $siteurl ) . UPLOADS;
+			$url = WP_Formatting_Functions::trailingslashit( $siteurl ) . UPLOADS;
 		}
 
 		// If multisite (and if not the main site in a post-MU network).
-		if ( is_multisite() && ! ( is_main_network() && is_main_site() && defined( 'MULTISITE' ) ) ) {
+		if ( WP_Load_Functions::is_multisite() && ! ( WP_Functions_Functions::is_main_network() && WP_Functions_Functions::is_main_site() && defined( 'MULTISITE' ) ) ) {
 
-			if ( ! get_site_option( 'ms_files_rewriting' ) ) {
+			if ( ! WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) ) {
 				/*
 				 * If ms-files rewriting is disabled (networks created post-3.5), it is fairly
 				 * straightforward: Append sites/%d if we're not on the main site (for post-MU
@@ -1633,15 +1633,15 @@ class WP_Functions_Functions {
 				 */
 
 				if ( defined( 'MULTISITE' ) ) {
-					$ms_dir = '/sites/' . get_current_blog_id();
+					$ms_dir = '/sites/' . WP_Load_Functions::get_current_blog_id();
 				} else {
-					$ms_dir = '/' . get_current_blog_id();
+					$ms_dir = '/' . WP_Load_Functions::get_current_blog_id();
 				}
 
 				$dir .= $ms_dir;
 				$url .= $ms_dir;
 
-			} elseif ( defined( 'UPLOADS' ) && ! ms_is_switched() ) {
+			} elseif ( defined( 'UPLOADS' ) && ! WP_MS_Blogs_Functions::ms_is_switched() ) {
 				/*
 				 * Handle the old-form ms-files.php rewriting if the network still has that enabled.
 				 * When ms-files rewriting is enabled, then we only listen to UPLOADS when:
@@ -1657,11 +1657,11 @@ class WP_Functions_Functions {
 				 */
 
 				if ( defined( 'BLOGUPLOADDIR' ) ) {
-					$dir = untrailingslashit( BLOGUPLOADDIR );
+					$dir = WP_Formatting_Functions::untrailingslashit( BLOGUPLOADDIR );
 				} else {
 					$dir = ABSPATH . UPLOADS;
 				}
-				$url = trailingslashit( $siteurl ) . 'files';
+				$url = WP_Formatting_Functions::trailingslashit( $siteurl ) . 'files';
 			}
 		}
 
@@ -1669,10 +1669,10 @@ class WP_Functions_Functions {
 		$baseurl = $url;
 
 		$subdir = '';
-		if ( get_option( 'uploads_use_yearmonth_folders' ) ) {
+		if ( WP_Option_Functions::get_option( 'uploads_use_yearmonth_folders' ) ) {
 			// Generate the yearly and monthly directories.
 			if ( ! $time ) {
-				$time = current_time( 'mysql' );
+				$time = WP_Functions_Functions::current_time( 'mysql' );
 			}
 			$y      = substr( $time, 0, 4 );
 			$m      = substr( $time, 5, 2 );
@@ -1695,7 +1695,7 @@ class WP_Functions_Functions {
 	/** @see wp_unique_filename() */
 	public static function wp_unique_filename( $dir, $filename, $unique_filename_callback = null ) {
 		// Sanitize the file name before we begin processing.
-		$filename = sanitize_file_name( $filename );
+		$filename = WP_Formatting_Functions::sanitize_file_name( $filename );
 
 		// Initialize vars used in the wp_unique_filename filter.
 		$number        = '';
@@ -1735,15 +1735,15 @@ class WP_Functions_Functions {
 			 * Get the mime type. Uploaded files were already checked with wp_check_filetype_and_ext()
 			 * in _wp_handle_upload(). Using wp_check_filetype() would be sufficient here.
 			 */
-			$file_type = wp_check_filetype( $filename );
+			$file_type = WP_Functions_Functions::wp_check_filetype( $filename );
 			$mime_type = $file_type['type'];
 
 			$is_image    = ( ! empty( $mime_type ) && str_starts_with( $mime_type, 'image/' ) );
-			$upload_dir  = wp_get_upload_dir();
+			$upload_dir  = WP_Functions_Functions::wp_get_upload_dir();
 			$lc_filename = null;
 
 			$lc_ext = strtolower( $ext );
-			$_dir   = trailingslashit( $dir );
+			$_dir   = WP_Formatting_Functions::trailingslashit( $dir );
 
 			/*
 			 * If the extension is uppercase add an alternate file name with lowercase extension.
@@ -1833,7 +1833,7 @@ class WP_Functions_Functions {
 					 */
 					$i = 0;
 
-					while ( $i <= $count && _wp_check_existing_file_names( $filename, $files ) ) {
+					while ( $i <= $count && WP_Functions_Functions::_wp_check_existing_file_names( $filename, $files ) ) {
 						$new_number = (int) $number + 1;
 
 						// If $ext is uppercase it was replaced with the lowercase version after the previous loop.
@@ -1854,7 +1854,7 @@ class WP_Functions_Functions {
 			 * when regenerated. If yes, ensure the new file name will be unique and will produce unique sub-sizes.
 			 */
 			if ( $is_image ) {
-				$output_formats = wp_get_image_editor_output_format( $_dir . $filename, $mime_type );
+				$output_formats = WP_Media_Functions::wp_get_image_editor_output_format( $_dir . $filename, $mime_type );
 				$alt_types      = array();
 
 				if ( ! empty( $output_formats[ $mime_type ] ) ) {
@@ -1872,7 +1872,7 @@ class WP_Functions_Functions {
 				$alt_types = array_unique( array_diff( $alt_types, array( $mime_type ) ) );
 
 				foreach ( $alt_types as $alt_type ) {
-					$alt_ext = wp_get_default_extension_for_mime_type( $alt_type );
+					$alt_ext = WP_Functions_Functions::wp_get_default_extension_for_mime_type( $alt_type );
 
 					if ( ! $alt_ext ) {
 						continue;
@@ -1894,7 +1894,7 @@ class WP_Functions_Functions {
 					// Ensure no infinite loop.
 					$i = 0;
 
-					while ( $i <= $count && _wp_check_alternate_file_names( $alt_filenames, $_dir, $files ) ) {
+					while ( $i <= $count && WP_Functions_Functions::_wp_check_alternate_file_names( $alt_filenames, $_dir, $files ) ) {
 						$new_number = (int) $number + 1;
 
 						foreach ( $alt_filenames as $alt_ext => $alt_filename ) {
@@ -1946,7 +1946,7 @@ class WP_Functions_Functions {
 				return true;
 			}
 
-			if ( ! empty( $files ) && _wp_check_existing_file_names( $filename, $files ) ) {
+			if ( ! empty( $files ) && WP_Functions_Functions::_wp_check_existing_file_names( $filename, $files ) ) {
 				return true;
 			}
 		}
@@ -1983,19 +1983,19 @@ class WP_Functions_Functions {
 	/** @see wp_upload_bits() */
 	public static function wp_upload_bits( $name, $deprecated, $bits, $time = null ) {
 		if ( ! empty( $deprecated ) ) {
-			_deprecated_argument( 'wp_upload_bits', '2.0.0' );
+			WP_Functions_Functions::_deprecated_argument( 'wp_upload_bits', '2.0.0' );
 		}
 
 		if ( empty( $name ) ) {
 			return array( 'error' => __( 'Empty filename' ) );
 		}
 
-		$wp_filetype = wp_check_filetype( $name );
-		if ( ! $wp_filetype['ext'] && ! current_user_can( 'unfiltered_upload' ) ) {
+		$wp_filetype = WP_Functions_Functions::wp_check_filetype( $name );
+		if ( ! $wp_filetype['ext'] && ! WP_Capabilities_Functions::current_user_can( 'unfiltered_upload' ) ) {
 			return array( 'error' => __( 'Sorry, you are not allowed to upload this file type.' ) );
 		}
 
-		$upload = wp_upload_dir( $time );
+		$upload = WP_Functions_Functions::wp_upload_dir( $time );
 
 		if ( false !== $upload['error'] ) {
 			return $upload;
@@ -2024,14 +2024,14 @@ class WP_Functions_Functions {
 			return $upload;
 		}
 
-		$filename = wp_unique_filename( $upload['path'], $name );
+		$filename = WP_Functions_Functions::wp_unique_filename( $upload['path'], $name );
 
 		$new_file = $upload['path'] . "/$filename";
-		if ( ! wp_mkdir_p( dirname( $new_file ) ) ) {
+		if ( ! WP_Functions_Functions::wp_mkdir_p( dirname( $new_file ) ) ) {
 			if ( str_starts_with( $upload['basedir'], ABSPATH ) ) {
 				$error_path = str_replace( ABSPATH, '', $upload['basedir'] ) . $upload['subdir'];
 			} else {
-				$error_path = wp_basename( $upload['basedir'] ) . $upload['subdir'];
+				$error_path = WP_Formatting_Functions::wp_basename( $upload['basedir'] ) . $upload['subdir'];
 			}
 
 			$message = sprintf(
@@ -2064,8 +2064,8 @@ class WP_Functions_Functions {
 		// Compute the URL.
 		$url = $upload['url'] . "/$filename";
 
-		if ( is_multisite() ) {
-			clean_dirsize_cache( $new_file );
+		if ( WP_Load_Functions::is_multisite() ) {
+			WP_Functions_Functions::clean_dirsize_cache( $new_file );
 		}
 
 		/** This filter is documented in wp-admin/includes/file.php */
@@ -2085,7 +2085,7 @@ class WP_Functions_Functions {
 	public static function wp_ext2type( $ext ) {
 		$ext = strtolower( $ext );
 
-		$ext2type = wp_get_ext_types();
+		$ext2type = WP_Functions_Functions::wp_get_ext_types();
 
 		return array_find_key(
 			$ext2type,
@@ -2095,7 +2095,7 @@ class WP_Functions_Functions {
 
 	/** @see wp_get_default_extension_for_mime_type() */
 	public static function wp_get_default_extension_for_mime_type( $mime_type ) {
-		$extensions = explode( '|', array_search( $mime_type, wp_get_mime_types(), true ) );
+		$extensions = explode( '|', array_search( $mime_type, WP_Functions_Functions::wp_get_mime_types(), true ) );
 
 		if ( empty( $extensions[0] ) ) {
 			return false;
@@ -2107,7 +2107,7 @@ class WP_Functions_Functions {
 	/** @see wp_check_filetype() */
 	public static function wp_check_filetype( $filename, $mimes = null ) {
 		if ( empty( $mimes ) ) {
-			$mimes = get_allowed_mime_types();
+			$mimes = WP_Functions_Functions::get_allowed_mime_types();
 		}
 		$type = false;
 		$ext  = false;
@@ -2129,7 +2129,7 @@ class WP_Functions_Functions {
 		$proper_filename = false;
 
 		// Do basic extension validation and MIME mapping.
-		$wp_filetype = wp_check_filetype( $filename, $mimes );
+		$wp_filetype = WP_Functions_Functions::wp_check_filetype( $filename, $mimes );
 		$ext         = $wp_filetype['ext'];
 		$type        = $wp_filetype['type'];
 
@@ -2144,7 +2144,7 @@ class WP_Functions_Functions {
 		if ( $type && str_starts_with( $type, 'image/' ) ) {
 
 			// Attempt to figure out what type of image it actually is.
-			$real_mime = wp_get_image_mime( $file );
+			$real_mime = WP_Functions_Functions::wp_get_image_mime( $file );
 
 			$heic_images_extensions = array(
 				'heif',
@@ -2197,7 +2197,7 @@ class WP_Functions_Functions {
 					}
 
 					// Redefine the extension / MIME.
-					$wp_filetype = wp_check_filetype( $new_filename, $mimes );
+					$wp_filetype = WP_Functions_Functions::wp_check_filetype( $new_filename, $mimes );
 					$ext         = $wp_filetype['ext'];
 					$type        = $wp_filetype['type'];
 				} else {
@@ -2354,7 +2354,7 @@ class WP_Functions_Functions {
 
 		// The mime type must be allowed.
 		if ( $type ) {
-			$allowed = get_allowed_mime_types();
+			$allowed = WP_Functions_Functions::get_allowed_mime_types();
 
 			if ( ! in_array( $type, $allowed, true ) ) {
 				$type = false;
@@ -2465,7 +2465,7 @@ class WP_Functions_Functions {
 							finfo_close( $fileinfo );
 						}
 
-						if ( wp_is_heic_image_mime_type( $mime_type ) ) {
+						if ( WP_Functions_Functions::wp_is_heic_image_mime_type( $mime_type ) ) {
 							$mime = $mime_type;
 						}
 					}
@@ -2677,11 +2677,11 @@ class WP_Functions_Functions {
 
 	/** @see get_allowed_mime_types() */
 	public static function get_allowed_mime_types( $user = null ) {
-		$t = wp_get_mime_types();
+		$t = WP_Functions_Functions::wp_get_mime_types();
 
 		unset( $t['swf'], $t['exe'] );
 		if ( function_exists( 'current_user_can' ) ) {
-			$unfiltered = $user ? user_can( $user, 'unfiltered_html' ) : current_user_can( 'unfiltered_html' );
+			$unfiltered = $user ? WP_Capabilities_Functions::user_can( $user, 'unfiltered_html' ) : WP_Capabilities_Functions::current_user_can( 'unfiltered_html' );
 		}
 
 		if ( empty( $unfiltered ) ) {
@@ -2709,7 +2709,7 @@ class WP_Functions_Functions {
 			$title = sprintf(
 				/* translators: %s: Site title. */
 				__( 'You are attempting to log out of %s' ),
-				get_bloginfo( 'name' )
+				WP_General_Template_Functions::get_bloginfo( 'name' )
 			);
 
 			$redirect_to = $_REQUEST['redirect_to'] ?? '';
@@ -2719,25 +2719,25 @@ class WP_Functions_Functions {
 			$html .= sprintf(
 				/* translators: %s: Logout URL. */
 				__( 'Do you really want to <a href="%s">log out</a>?' ),
-				wp_logout_url( $redirect_to )
+				WP_General_Template_Functions::wp_logout_url( $redirect_to )
 			);
 		} else {
 			$html = __( 'The link you followed has expired.' );
 
-			if ( wp_get_referer() ) {
-				$wp_http_referer = remove_query_arg( 'updated', wp_get_referer() );
-				$wp_http_referer = wp_validate_redirect( sanitize_url( $wp_http_referer ) );
+			if ( WP_Functions_Functions::wp_get_referer() ) {
+				$wp_http_referer = WP_Functions_Functions::remove_query_arg( 'updated', WP_Functions_Functions::wp_get_referer() );
+				$wp_http_referer = wp_validate_redirect( WP_Formatting_Functions::sanitize_url( $wp_http_referer ) );
 
 				$html .= '</p><p>';
 				$html .= sprintf(
 					'<a href="%s">%s</a>',
-					esc_url( $wp_http_referer ),
+					WP_Formatting_Functions::esc_url( $wp_http_referer ),
 					__( 'Please try again.' )
 				);
 			}
 		}
 
-		wp_die( $html, $title, $response_code );
+		WP_Functions_Functions::wp_die( $html, $title, $response_code );
 	}
 
 	/** @see wp_die() */
@@ -2751,7 +2751,7 @@ class WP_Functions_Functions {
 			$title = '';
 		}
 
-		if ( wp_doing_ajax() ) {
+		if ( WP_Load_Functions::wp_doing_ajax() ) {
 			/**
 			 * Filters the callback for killing WordPress execution for Ajax requests.
 			 *
@@ -2760,7 +2760,7 @@ class WP_Functions_Functions {
 			 * @param callable $callback Callback function name.
 			 */
 			$callback = apply_filters( 'wp_die_ajax_handler', '_ajax_wp_die_handler' );
-		} elseif ( wp_is_json_request() ) {
+		} elseif ( WP_Load_Functions::wp_is_json_request() ) {
 			/**
 			 * Filters the callback for killing WordPress execution for JSON requests.
 			 *
@@ -2769,7 +2769,7 @@ class WP_Functions_Functions {
 			 * @param callable $callback Callback function name.
 			 */
 			$callback = apply_filters( 'wp_die_json_handler', '_json_wp_die_handler' );
-		} elseif ( wp_is_serving_rest_request() && wp_is_jsonp_request() ) {
+		} elseif ( WP_Functions_Functions::wp_is_serving_rest_request() && WP_Load_Functions::wp_is_jsonp_request() ) {
 			/**
 			 * Filters the callback for killing WordPress execution for JSONP REST requests.
 			 *
@@ -2787,11 +2787,11 @@ class WP_Functions_Functions {
 			 * @param callable $callback Callback function name.
 			 */
 			$callback = apply_filters( 'wp_die_xmlrpc_handler', '_xmlrpc_wp_die_handler' );
-		} elseif ( wp_is_xml_request()
+		} elseif ( WP_Load_Functions::wp_is_xml_request()
 			|| isset( $wp_query ) &&
-				( function_exists( 'is_feed' ) && is_feed()
-				|| function_exists( 'is_comment_feed' ) && is_comment_feed()
-				|| function_exists( 'is_trackback' ) && is_trackback() ) ) {
+				( function_exists( 'is_feed' ) && WP_Query_Functions::is_feed()
+				|| function_exists( 'is_comment_feed' ) && WP_Query_Functions::is_comment_feed()
+				|| function_exists( 'is_trackback' ) && WP_Query_Functions::is_trackback() ) ) {
 			/**
 			 * Filters the callback for killing WordPress execution for XML requests.
 			 *
@@ -2817,19 +2817,19 @@ class WP_Functions_Functions {
 	/** @see _ajax_wp_die_handler() */
 	public static function _ajax_wp_die_handler( $message, $title = '', $args = array() ) {
 		// Set default 'response' to 200 for Ajax requests.
-		$args = wp_parse_args(
+		$args = WP_Functions_Functions::wp_parse_args(
 			$args,
 			array( 'response' => 200 )
 		);
 
-		list( $message, $title, $parsed_args ) = _wp_die_process_input( $message, $title, $args );
+		list( $message, $title, $parsed_args ) = WP_Functions_Functions::_wp_die_process_input( $message, $title, $args );
 
 		if ( ! headers_sent() ) {
 			// This is intentional. For backward-compatibility, support passing null here.
 			if ( null !== $args['response'] ) {
-				status_header( $parsed_args['response'] );
+				WP_Functions_Functions::status_header( $parsed_args['response'] );
 			}
-			nocache_headers();
+			WP_Functions_Functions::nocache_headers();
 		}
 
 		if ( is_scalar( $message ) ) {
@@ -2847,7 +2847,7 @@ class WP_Functions_Functions {
 
 	/** @see _json_wp_die_handler() */
 	public static function _json_wp_die_handler( $message, $title = '', $args = array() ) {
-		list( $message, $title, $parsed_args ) = _wp_die_process_input( $message, $title, $args );
+		list( $message, $title, $parsed_args ) = WP_Functions_Functions::_wp_die_process_input( $message, $title, $args );
 
 		$data = array(
 			'code'              => $parsed_args['code'],
@@ -2865,12 +2865,12 @@ class WP_Functions_Functions {
 		if ( ! headers_sent() ) {
 			header( "Content-Type: application/json; charset={$parsed_args['charset']}" );
 			if ( null !== $parsed_args['response'] ) {
-				status_header( $parsed_args['response'] );
+				WP_Functions_Functions::status_header( $parsed_args['response'] );
 			}
-			nocache_headers();
+			WP_Functions_Functions::nocache_headers();
 		}
 
-		echo wp_json_encode( $data );
+		echo WP_Functions_Functions::wp_json_encode( $data );
 		if ( $parsed_args['exit'] ) {
 			die();
 		}
@@ -2878,7 +2878,7 @@ class WP_Functions_Functions {
 
 	/** @see _jsonp_wp_die_handler() */
 	public static function _jsonp_wp_die_handler( $message, $title = '', $args = array() ) {
-		list( $message, $title, $parsed_args ) = _wp_die_process_input( $message, $title, $args );
+		list( $message, $title, $parsed_args ) = WP_Functions_Functions::_wp_die_process_input( $message, $title, $args );
 
 		$data = array(
 			'code'              => $parsed_args['code'],
@@ -2898,12 +2898,12 @@ class WP_Functions_Functions {
 			header( 'X-Content-Type-Options: nosniff' );
 			header( 'X-Robots-Tag: noindex' );
 			if ( null !== $parsed_args['response'] ) {
-				status_header( $parsed_args['response'] );
+				WP_Functions_Functions::status_header( $parsed_args['response'] );
 			}
-			nocache_headers();
+			WP_Functions_Functions::nocache_headers();
 		}
 
-		$result         = wp_json_encode( $data );
+		$result         = WP_Functions_Functions::wp_json_encode( $data );
 		$jsonp_callback = $_GET['_jsonp'];
 		echo '/**/' . $jsonp_callback . '(' . $result . ')';
 		if ( $parsed_args['exit'] ) {
@@ -2915,10 +2915,10 @@ class WP_Functions_Functions {
 	public static function _xmlrpc_wp_die_handler( $message, $title = '', $args = array() ) {
 		global $wp_xmlrpc_server;
 
-		list( $message, $title, $parsed_args ) = _wp_die_process_input( $message, $title, $args );
+		list( $message, $title, $parsed_args ) = WP_Functions_Functions::_wp_die_process_input( $message, $title, $args );
 
 		if ( ! headers_sent() ) {
-			nocache_headers();
+			WP_Functions_Functions::nocache_headers();
 		}
 
 		if ( $wp_xmlrpc_server ) {
@@ -2932,7 +2932,7 @@ class WP_Functions_Functions {
 
 	/** @see _xml_wp_die_handler() */
 	public static function _xml_wp_die_handler( $message, $title = '', $args = array() ) {
-		list( $message, $title, $parsed_args ) = _wp_die_process_input( $message, $title, $args );
+		list( $message, $title, $parsed_args ) = WP_Functions_Functions::_wp_die_process_input( $message, $title, $args );
 
 		$message = htmlspecialchars( $message );
 		$title   = htmlspecialchars( $title );
@@ -2952,9 +2952,9 @@ EOD;
 		if ( ! headers_sent() ) {
 			header( "Content-Type: text/xml; charset={$parsed_args['charset']}" );
 			if ( null !== $parsed_args['response'] ) {
-				status_header( $parsed_args['response'] );
+				WP_Functions_Functions::status_header( $parsed_args['response'] );
 			}
-			nocache_headers();
+			WP_Functions_Functions::nocache_headers();
 		}
 
 		echo $xml;
@@ -2965,7 +2965,7 @@ EOD;
 
 	/** @see _scalar_wp_die_handler() */
 	public static function _scalar_wp_die_handler( $message = '', $title = '', $args = array() ) {
-		list( $message, $title, $parsed_args ) = _wp_die_process_input( $message, $title, $args );
+		list( $message, $title, $parsed_args ) = WP_Functions_Functions::_wp_die_process_input( $message, $title, $args );
 
 		if ( $parsed_args['exit'] ) {
 			if ( is_scalar( $message ) ) {
@@ -2993,9 +2993,9 @@ EOD;
 			'additional_errors' => array(),
 		);
 
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
-		if ( function_exists( 'is_wp_error' ) && is_wp_error( $message ) ) {
+		if ( function_exists( 'is_wp_error' ) && WP_Load_Functions::is_wp_error( $message ) ) {
 			if ( ! empty( $message->errors ) ) {
 				$errors = array();
 				foreach ( (array) $message->errors as $error_code => $error_messages ) {
@@ -3043,13 +3043,13 @@ EOD;
 		}
 		if ( empty( $args['text_direction'] ) || ! in_array( $args['text_direction'], array( 'ltr', 'rtl' ), true ) ) {
 			$args['text_direction'] = 'ltr';
-			if ( function_exists( 'is_rtl' ) && is_rtl() ) {
+			if ( function_exists( 'is_rtl' ) && WP_L10n_Functions::is_rtl() ) {
 				$args['text_direction'] = 'rtl';
 			}
 		}
 
 		if ( ! empty( $args['charset'] ) ) {
-			$args['charset'] = _canonical_charset( $args['charset'] );
+			$args['charset'] = WP_Functions_Functions::_canonical_charset( $args['charset'] );
 		}
 
 		return array( $message, $title, $args );
@@ -3065,7 +3065,7 @@ EOD;
 		}
 
 		try {
-			$value = _wp_json_sanity_check( $value, $depth );
+			$value = WP_Functions_Functions::_wp_json_sanity_check( $value, $depth );
 		} catch ( Exception $e ) {
 			return false;
 		}
@@ -3084,16 +3084,16 @@ EOD;
 			foreach ( $value as $id => $el ) {
 				// Don't forget to sanitize the ID!
 				if ( is_string( $id ) ) {
-					$clean_id = _wp_json_convert_string( $id );
+					$clean_id = WP_Functions_Functions::_wp_json_convert_string( $id );
 				} else {
 					$clean_id = $id;
 				}
 
 				// Check the element type, so that we're only recursing if we really have to.
 				if ( is_array( $el ) || is_object( $el ) ) {
-					$output[ $clean_id ] = _wp_json_sanity_check( $el, $depth - 1 );
+					$output[ $clean_id ] = WP_Functions_Functions::_wp_json_sanity_check( $el, $depth - 1 );
 				} elseif ( is_string( $el ) ) {
-					$output[ $clean_id ] = _wp_json_convert_string( $el );
+					$output[ $clean_id ] = WP_Functions_Functions::_wp_json_convert_string( $el );
 				} else {
 					$output[ $clean_id ] = $el;
 				}
@@ -3102,21 +3102,21 @@ EOD;
 			$output = new stdClass();
 			foreach ( $value as $id => $el ) {
 				if ( is_string( $id ) ) {
-					$clean_id = _wp_json_convert_string( $id );
+					$clean_id = WP_Functions_Functions::_wp_json_convert_string( $id );
 				} else {
 					$clean_id = $id;
 				}
 
 				if ( is_array( $el ) || is_object( $el ) ) {
-					$output->$clean_id = _wp_json_sanity_check( $el, $depth - 1 );
+					$output->$clean_id = WP_Functions_Functions::_wp_json_sanity_check( $el, $depth - 1 );
 				} elseif ( is_string( $el ) ) {
-					$output->$clean_id = _wp_json_convert_string( $el );
+					$output->$clean_id = WP_Functions_Functions::_wp_json_convert_string( $el );
 				} else {
 					$output->$clean_id = $el;
 				}
 			}
 		} elseif ( is_string( $value ) ) {
-			return _wp_json_convert_string( $value );
+			return WP_Functions_Functions::_wp_json_convert_string( $value );
 		} else {
 			return $value;
 		}
@@ -3139,20 +3139,20 @@ EOD;
 				return mb_convert_encoding( $input_string, 'UTF-8', 'UTF-8' );
 			}
 		} else {
-			return wp_check_invalid_utf8( $input_string, true );
+			return WP_Formatting_Functions::wp_check_invalid_utf8( $input_string, true );
 		}
 	}
 
 	/** @see _wp_json_prepare_data() */
 	public static function _wp_json_prepare_data( $value ) {
-		_deprecated_function( '_wp_json_prepare_data', '5.3.0' );
+		WP_Functions_Functions::_deprecated_function( '_wp_json_prepare_data', '5.3.0' );
 		return $value;
 	}
 
 	/** @see wp_send_json() */
 	public static function wp_send_json( $response, $status_code = null, $flags = 0 ) {
-		if ( wp_is_serving_rest_request() ) {
-			_doing_it_wrong(
+		if ( WP_Functions_Functions::wp_is_serving_rest_request() ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_send_json',
 				sprintf(
 					/* translators: 1: WP_REST_Response, 2: WP_Error */
@@ -3165,16 +3165,16 @@ EOD;
 		}
 
 		if ( ! headers_sent() ) {
-			header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) );
+			header( 'Content-Type: application/json; charset=' . WP_Option_Functions::get_option( 'blog_charset' ) );
 			if ( null !== $status_code ) {
-				status_header( $status_code );
+				WP_Functions_Functions::status_header( $status_code );
 			}
 		}
 
-		echo wp_json_encode( $response, $flags );
+		echo WP_Functions_Functions::wp_json_encode( $response, $flags );
 
-		if ( wp_doing_ajax() ) {
-			wp_die(
+		if ( WP_Load_Functions::wp_doing_ajax() ) {
+			WP_Functions_Functions::wp_die(
 				'',
 				'',
 				array(
@@ -3194,7 +3194,7 @@ EOD;
 			$response['data'] = $value;
 		}
 
-		wp_send_json( $response, $status_code, $flags );
+		WP_Functions_Functions::wp_send_json( $response, $status_code, $flags );
 	}
 
 	/** @see wp_send_json_error() */
@@ -3202,7 +3202,7 @@ EOD;
 		$response = array( 'success' => false );
 
 		if ( isset( $value ) ) {
-			if ( is_wp_error( $value ) ) {
+			if ( WP_Load_Functions::is_wp_error( $value ) ) {
 				$result = array();
 				foreach ( $value->errors as $code => $messages ) {
 					foreach ( $messages as $message ) {
@@ -3219,7 +3219,7 @@ EOD;
 			}
 		}
 
-		wp_send_json( $response, $status_code, $flags );
+		WP_Functions_Functions::wp_send_json( $response, $status_code, $flags );
 	}
 
 	/** @see wp_check_jsonp_callback() */
@@ -3239,7 +3239,7 @@ EOD;
 		$filename = wp_normalize_path( realpath( $filename ) );
 
 		if ( ! $filename ) {
-			wp_trigger_error(
+			WP_Functions_Functions::wp_trigger_error(
 				'wp_json_file_decode',
 				sprintf(
 					/* translators: %s: Path to the JSON file. */
@@ -3250,11 +3250,11 @@ EOD;
 			return $result;
 		}
 
-		$options      = wp_parse_args( $options, array( 'associative' => false ) );
+		$options      = WP_Functions_Functions::wp_parse_args( $options, array( 'associative' => false ) );
 		$decoded_file = json_decode( file_get_contents( $filename ), $options['associative'] );
 
 		if ( JSON_ERROR_NONE !== json_last_error() ) {
-			wp_trigger_error(
+			WP_Functions_Functions::wp_trigger_error(
 				'wp_json_file_decode',
 				sprintf(
 					/* translators: 1: Path to the JSON file, 2: Error message. */
@@ -3272,7 +3272,7 @@ EOD;
 	/** @see _config_wp_home() */
 	public static function _config_wp_home( $url = '' ) {
 		if ( defined( 'WP_HOME' ) ) {
-			return untrailingslashit( WP_HOME );
+			return WP_Formatting_Functions::untrailingslashit( WP_HOME );
 		}
 		return $url;
 	}
@@ -3280,19 +3280,19 @@ EOD;
 	/** @see _config_wp_siteurl() */
 	public static function _config_wp_siteurl( $url = '' ) {
 		if ( defined( 'WP_SITEURL' ) ) {
-			return untrailingslashit( WP_SITEURL );
+			return WP_Formatting_Functions::untrailingslashit( WP_SITEURL );
 		}
 		return $url;
 	}
 
 	/** @see _delete_option_fresh_site() */
 	public static function _delete_option_fresh_site() {
-		update_option( 'fresh_site', '0', false );
+		WP_Option_Functions::update_option( 'fresh_site', '0', false );
 	}
 
 	/** @see _mce_set_direction() */
 	public static function _mce_set_direction( $mce_init ) {
-		if ( is_rtl() ) {
+		if ( WP_L10n_Functions::is_rtl() ) {
 			$mce_init['directionality'] = 'rtl';
 			$mce_init['rtl_ui']         = true;
 
@@ -3318,7 +3318,7 @@ EOD;
 		global $wpsmiliestrans, $wp_smiliessearch;
 
 		// Don't bother setting up smilies if they are disabled.
-		if ( ! get_option( 'use_smilies' ) ) {
+		if ( ! WP_Option_Functions::get_option( 'use_smilies' ) ) {
 			return;
 		}
 
@@ -3395,7 +3395,7 @@ EOD;
 		 */
 		krsort( $wpsmiliestrans );
 
-		$spaces = wp_spaces_regexp();
+		$spaces = WP_Formatting_Functions::wp_spaces_regexp();
 
 		// Begin first "subpattern".
 		$wp_smiliessearch = '/(?<=' . $spaces . '|^)';
@@ -3431,7 +3431,7 @@ EOD;
 		} elseif ( is_array( $args ) ) {
 			$parsed_args =& $args;
 		} else {
-			wp_parse_str( $args, $parsed_args );
+			WP_Formatting_Functions::wp_parse_str( $args, $parsed_args );
 		}
 
 		if ( is_array( $defaults ) && $defaults ) {
@@ -3457,14 +3457,14 @@ EOD;
 
 	/** @see wp_parse_id_list() */
 	public static function wp_parse_id_list( $input_list ): array {
-		$input_list = wp_parse_list( $input_list );
+		$input_list = WP_Functions_Functions::wp_parse_list( $input_list );
 
 		return array_unique( array_map( 'absint', $input_list ) );
 	}
 
 	/** @see wp_parse_slug_list() */
 	public static function wp_parse_slug_list( $input_list ): array {
-		$input_list = wp_parse_list( $input_list );
+		$input_list = WP_Functions_Functions::wp_parse_list( $input_list );
 
 		return array_unique(
 			array_map(
@@ -3498,7 +3498,7 @@ EOD;
 	public static function wp_recursive_ksort( &$input_array ) {
 		foreach ( $input_array as &$value ) {
 			if ( is_array( $value ) ) {
-				wp_recursive_ksort( $value );
+				WP_Functions_Functions::wp_recursive_ksort( $value );
 			}
 		}
 
@@ -3668,7 +3668,7 @@ EOD;
 
 	/** @see wp_list_filter() */
 	public static function wp_list_filter( $input_list, $args = array(), $operator = 'and' ) {
-		return wp_filter_object_list( $input_list, $args, $operator );
+		return WP_Functions_Functions::wp_filter_object_list( $input_list, $args, $operator );
 	}
 
 	/** @see wp_list_pluck() */
@@ -3697,12 +3697,12 @@ EOD;
 	public static function wp_widgets_add_menu() {
 		global $submenu;
 
-		if ( ! current_theme_supports( 'widgets' ) ) {
+		if ( ! WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
 			return;
 		}
 
 		$menu_name = __( 'Widgets' );
-		if ( wp_is_block_theme() ) {
+		if ( WP_Theme_Functions::wp_is_block_theme() ) {
 			$submenu['themes.php'][] = array( $menu_name, 'edit_theme_options', 'widgets.php' );
 		} else {
 			$submenu['themes.php'][9] = array( $menu_name, 'edit_theme_options', 'widgets.php' );
@@ -3775,7 +3775,7 @@ EOD;
 				}
 			}
 
-			wp_trigger_error( '', $message, E_USER_DEPRECATED );
+			WP_Functions_Functions::wp_trigger_error( '', $message, E_USER_DEPRECATED );
 		}
 	}
 
@@ -3842,7 +3842,7 @@ EOD;
 				}
 			}
 
-			wp_trigger_error( '', $message, E_USER_DEPRECATED );
+			WP_Functions_Functions::wp_trigger_error( '', $message, E_USER_DEPRECATED );
 		}
 	}
 
@@ -3902,7 +3902,7 @@ EOD;
 				}
 			}
 
-			wp_trigger_error( '', $message, E_USER_DEPRECATED );
+			WP_Functions_Functions::wp_trigger_error( '', $message, E_USER_DEPRECATED );
 		}
 	}
 
@@ -3965,7 +3965,7 @@ EOD;
 				}
 			}
 
-			wp_trigger_error( '', $message, E_USER_DEPRECATED );
+			WP_Functions_Functions::wp_trigger_error( '', $message, E_USER_DEPRECATED );
 		}
 	}
 
@@ -4025,7 +4025,7 @@ EOD;
 				}
 			}
 
-			wp_trigger_error( '', $message, E_USER_DEPRECATED );
+			WP_Functions_Functions::wp_trigger_error( '', $message, E_USER_DEPRECATED );
 		}
 	}
 
@@ -4071,7 +4071,7 @@ EOD;
 				) . $message;
 			}
 
-			wp_trigger_error( '', $message, E_USER_DEPRECATED );
+			WP_Functions_Functions::wp_trigger_error( '', $message, E_USER_DEPRECATED );
 		}
 	}
 
@@ -4138,7 +4138,7 @@ EOD;
 				);
 			}
 
-			wp_trigger_error( '', $message );
+			WP_Functions_Functions::wp_trigger_error( '', $message );
 		}
 	}
 
@@ -4193,7 +4193,7 @@ EOD;
 			$message = sprintf( '%s(): %s', $function_name, $message );
 		}
 
-		$message = wp_kses(
+		$message = WP_Kses_Functions::wp_kses(
 			$message,
 			array(
 				'a'      => array( 'href' => true ),
@@ -4380,7 +4380,7 @@ EOD;
 				}
 			}
 
-			$schema = is_ssl() ? 'https://' : 'http://'; // set_url_scheme() is not defined yet.
+			$schema = WP_Load_Functions::is_ssl() ? 'https://' : 'http://'; // set_url_scheme() is not defined yet.
 			$url    = $schema . $_SERVER['HTTP_HOST'] . $path;
 		}
 
@@ -4409,26 +4409,26 @@ EOD;
 
 	/** @see is_main_site() */
 	public static function is_main_site( $site_id = null, $network_id = null ) {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return true;
 		}
 
 		if ( ! $site_id ) {
-			$site_id = get_current_blog_id();
+			$site_id = WP_Load_Functions::get_current_blog_id();
 		}
 
 		$site_id = (int) $site_id;
 
-		return get_main_site_id( $network_id ) === $site_id;
+		return WP_Functions_Functions::get_main_site_id( $network_id ) === $site_id;
 	}
 
 	/** @see get_main_site_id() */
 	public static function get_main_site_id( $network_id = null ) {
-		if ( ! is_multisite() ) {
-			return get_current_blog_id();
+		if ( ! WP_Load_Functions::is_multisite() ) {
+			return WP_Load_Functions::get_current_blog_id();
 		}
 
-		$network = get_network( $network_id );
+		$network = WP_MS_Network_Functions::get_network( $network_id );
 		if ( ! $network ) {
 			return 0;
 		}
@@ -4438,26 +4438,26 @@ EOD;
 
 	/** @see is_main_network() */
 	public static function is_main_network( $network_id = null ) {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return true;
 		}
 
 		if ( null === $network_id ) {
-			$network_id = get_current_network_id();
+			$network_id = WP_Load_Functions::get_current_network_id();
 		}
 
 		$network_id = (int) $network_id;
 
-		return ( get_main_network_id() === $network_id );
+		return ( WP_Functions_Functions::get_main_network_id() === $network_id );
 	}
 
 	/** @see get_main_network_id() */
 	public static function get_main_network_id() {
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return 1;
 		}
 
-		$current_network = get_network();
+		$current_network = WP_MS_Network_Functions::get_network();
 
 		if ( defined( 'PRIMARY_NETWORK_ID' ) ) {
 			$main_network_id = PRIMARY_NETWORK_ID;
@@ -4465,7 +4465,7 @@ EOD;
 			// If the current network has an ID of 1, assume it is the main network.
 			$main_network_id = 1;
 		} else {
-			$_networks       = get_networks(
+			$_networks       = WP_MS_Network_Functions::get_networks(
 				array(
 					'fields' => 'ids',
 					'number' => 1,
@@ -4488,17 +4488,17 @@ EOD;
 	public static function is_site_meta_supported() {
 		global $wpdb;
 
-		if ( ! is_multisite() ) {
+		if ( ! WP_Load_Functions::is_multisite() ) {
 			return false;
 		}
 
-		$network_id = get_main_network_id();
+		$network_id = WP_Functions_Functions::get_main_network_id();
 
-		$supported = get_network_option( $network_id, 'site_meta_supported', false );
+		$supported = WP_Option_Functions::get_network_option( $network_id, 'site_meta_supported', false );
 		if ( false === $supported ) {
 			$supported = $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->blogmeta}'" ) ? 1 : 0;
 
-			update_network_option( $network_id, 'site_meta_supported', $supported );
+			WP_Option_Functions::update_network_option( $network_id, 'site_meta_supported', $supported );
 		}
 
 		return (bool) $supported;
@@ -4506,7 +4506,7 @@ EOD;
 
 	/** @see wp_timezone_override_offset() */
 	public static function wp_timezone_override_offset() {
-		$timezone_string = get_option( 'timezone_string' );
+		$timezone_string = WP_Option_Functions::get_option( 'timezone_string' );
 		if ( ! $timezone_string ) {
 			return false;
 		}
@@ -4576,10 +4576,10 @@ EOD;
 
 		// Load translations for continents and cities.
 		if ( ! $mo_loaded || $locale !== $locale_loaded ) {
-			$locale_loaded = $locale ? $locale : get_locale();
+			$locale_loaded = $locale ? $locale : WP_L10n_Functions::get_locale();
 			$mofile        = WP_LANG_DIR . '/continents-cities-' . $locale_loaded . '.mo';
-			unload_textdomain( 'continents-cities', true );
-			load_textdomain( 'continents-cities', $mofile, $locale_loaded );
+			WP_L10n_Functions::unload_textdomain( 'continents-cities', true );
+			WP_L10n_Functions::load_textdomain( 'continents-cities', $mofile, $locale_loaded );
 			$mo_loaded = true;
 		}
 
@@ -4607,9 +4607,9 @@ EOD;
 				'continent'   => ( $exists[0] ? $zone[0] : '' ),
 				'city'        => ( $exists[1] ? $zone[1] : '' ),
 				'subcity'     => ( $exists[2] ? $zone[2] : '' ),
-				't_continent' => ( $exists[3] ? translate( str_replace( '_', ' ', $zone[0] ), 'continents-cities' ) : '' ),
-				't_city'      => ( $exists[4] ? translate( str_replace( '_', ' ', $zone[1] ), 'continents-cities' ) : '' ),
-				't_subcity'   => ( $exists[5] ? translate( str_replace( '_', ' ', $zone[2] ), 'continents-cities' ) : '' ),
+				't_continent' => ( $exists[3] ? WP_L10n_Functions::translate( str_replace( '_', ' ', $zone[0] ), 'continents-cities' ) : '' ),
+				't_city'      => ( $exists[4] ? WP_L10n_Functions::translate( str_replace( '_', ' ', $zone[1] ), 'continents-cities' ) : '' ),
+				't_subcity'   => ( $exists[5] ? WP_L10n_Functions::translate( str_replace( '_', ' ', $zone[2] ), 'continents-cities' ) : '' ),
 			);
 			// phpcs:enable
 		}
@@ -4625,7 +4625,7 @@ EOD;
 		if ( in_array( $selected_zone, $tz_identifiers, true ) === false
 			&& in_array( $selected_zone, timezone_identifiers_list( DateTimeZone::ALL_WITH_BC ), true )
 		) {
-			$structure[] = '<option selected="selected" value="' . esc_attr( $selected_zone ) . '" dir="auto">' . esc_html( $selected_zone ) . '</option>';
+			$structure[] = '<option selected="selected" value="' . WP_Formatting_Functions::esc_attr( $selected_zone ) . '" dir="auto">' . WP_Formatting_Functions::esc_html( $selected_zone ) . '</option>';
 		}
 
 		foreach ( $zonen as $key => $zone ) {
@@ -4641,7 +4641,7 @@ EOD;
 				// Continent optgroup.
 				if ( ! isset( $zonen[ $key - 1 ] ) || $zonen[ $key - 1 ]['continent'] !== $zone['continent'] ) {
 					$label       = $zone['t_continent'];
-					$structure[] = '<optgroup label="' . esc_attr( $label ) . '" dir="auto">';
+					$structure[] = '<optgroup label="' . WP_Formatting_Functions::esc_attr( $label ) . '" dir="auto">';
 				}
 
 				// Add the city to the value.
@@ -4661,7 +4661,7 @@ EOD;
 			if ( $value === $selected_zone ) {
 				$selected = 'selected="selected" ';
 			}
-			$structure[] = '<option ' . $selected . 'value="' . esc_attr( $value ) . '" dir="auto">' . esc_html( $display ) . '</option>';
+			$structure[] = '<option ' . $selected . 'value="' . WP_Formatting_Functions::esc_attr( $value ) . '" dir="auto">' . WP_Formatting_Functions::esc_html( $display ) . '</option>';
 
 			// Close continent optgroup.
 			if ( ! empty( $zone['city'] ) && ( ! isset( $zonen[ $key + 1 ] ) || $zonen[ $key + 1 ]['continent'] !== $zone['continent'] ) ) {
@@ -4675,7 +4675,7 @@ EOD;
 		if ( 'UTC' === $selected_zone ) {
 			$selected = 'selected="selected" ';
 		}
-		$structure[] = '<option ' . $selected . 'value="' . esc_attr( 'UTC' ) . '" dir="auto">' . __( 'UTC' ) . '</option>';
+		$structure[] = '<option ' . $selected . 'value="' . WP_Formatting_Functions::esc_attr( 'UTC' ) . '" dir="auto">' . __( 'UTC' ) . '</option>';
 		$structure[] = '</optgroup>';
 
 		// Do manual UTC offsets.
@@ -4752,7 +4752,7 @@ EOD;
 			if ( $offset_value === $selected_zone ) {
 				$selected = 'selected="selected" ';
 			}
-			$structure[] = '<option ' . $selected . 'value="' . esc_attr( $offset_value ) . '" dir="auto">' . esc_html( $offset_name ) . '</option>';
+			$structure[] = '<option ' . $selected . 'value="' . WP_Formatting_Functions::esc_attr( $offset_value ) . '" dir="auto">' . WP_Formatting_Functions::esc_html( $offset_name ) . '</option>';
 		}
 		$structure[] = '</optgroup>';
 
@@ -4778,13 +4778,13 @@ EOD;
 				continue;
 			}
 
-			$del_post = get_post( $post_id );
+			$del_post = WP_Post_Functions::get_post( $post_id );
 
 			if ( ! $del_post || 'trash' !== $del_post->post_status ) {
-				delete_post_meta( $post_id, '_wp_trash_meta_status' );
-				delete_post_meta( $post_id, '_wp_trash_meta_time' );
+				WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_status' );
+				WP_Post_Functions::delete_post_meta( $post_id, '_wp_trash_meta_time' );
 			} else {
-				wp_delete_post( $post_id );
+				WP_Post_Functions::wp_delete_post( $post_id );
 			}
 		}
 
@@ -4796,13 +4796,13 @@ EOD;
 				continue;
 			}
 
-			$del_comment = get_comment( $comment_id );
+			$del_comment = WP_Comment_Functions::get_comment( $comment_id );
 
 			if ( ! $del_comment || 'trash' !== $del_comment->comment_approved ) {
-				delete_comment_meta( $comment_id, '_wp_trash_meta_time' );
-				delete_comment_meta( $comment_id, '_wp_trash_meta_status' );
+				WP_Comment_Functions::delete_comment_meta( $comment_id, '_wp_trash_meta_time' );
+				WP_Comment_Functions::delete_comment_meta( $comment_id, '_wp_trash_meta_status' );
 			} else {
-				wp_delete_comment( $del_comment );
+				WP_Comment_Functions::wp_delete_comment( $del_comment );
 			}
 		}
 	}
@@ -4839,7 +4839,7 @@ EOD;
 
 		foreach ( $all_headers as $field => $regex ) {
 			if ( preg_match( '/^(?:[ \t]*<\?(?:php)?)?[ \t\/*#@]*' . preg_quote( $regex, '/' ) . ':(.*)$/mi', $file_data, $match ) && $match[1] ) {
-				$all_headers[ $field ] = _cleanup_header_comment( $match[1] );
+				$all_headers[ $field ] = WP_Functions_Functions::_cleanup_header_comment( $match[1] );
 			} else {
 				$all_headers[ $field ] = '';
 			}
@@ -4885,7 +4885,7 @@ EOD;
 
 	/** @see _wp_mysql_week() */
 	public static function _wp_mysql_week( $column ) {
-		$start_of_week = (int) get_option( 'start_of_week' );
+		$start_of_week = (int) WP_Option_Functions::get_option( 'start_of_week' );
 		switch ( $start_of_week ) {
 			case 1:
 				return "WEEK( $column, 1 )";
@@ -4905,12 +4905,12 @@ EOD;
 	public static function wp_find_hierarchy_loop( $callback, $start, $start_parent, $callback_args = array() ) {
 		$override = is_null( $start_parent ) ? array() : array( $start => $start_parent );
 
-		$arbitrary_loop_member = wp_find_hierarchy_loop_tortoise_hare( $callback, $start, $override, $callback_args );
+		$arbitrary_loop_member = WP_Functions_Functions::wp_find_hierarchy_loop_tortoise_hare( $callback, $start, $override, $callback_args );
 		if ( ! $arbitrary_loop_member ) {
 			return array();
 		}
 
-		return wp_find_hierarchy_loop_tortoise_hare( $callback, $arbitrary_loop_member, $override, $callback_args, true );
+		return WP_Functions_Functions::wp_find_hierarchy_loop_tortoise_hare( $callback, $arbitrary_loop_member, $override, $callback_args, true );
 	}
 
 	/** @see wp_find_hierarchy_loop_tortoise_hare() */
@@ -4981,7 +4981,7 @@ EOD;
 			$protocols = array( 'http', 'https', 'ftp', 'ftps', 'mailto', 'news', 'irc', 'irc6', 'ircs', 'gopher', 'nntp', 'feed', 'telnet', 'mms', 'rtsp', 'sms', 'svn', 'tel', 'fax', 'xmpp', 'webcal', 'urn' );
 		}
 
-		if ( ! did_action( 'wp_loaded' ) ) {
+		if ( ! WP_Plugin_Functions::did_action( 'wp_loaded' ) ) {
 			/**
 			 * Filters the list of protocols allowed in HTML attributes.
 			 *
@@ -5029,14 +5029,14 @@ EOD;
 
 		/* translators: %s: The type of the given object ID. */
 		$message = sprintf( __( 'Object ID must be an integer, %s given.' ), gettype( $object_id ) );
-		_doing_it_wrong( '_get_non_cached_ids', $message, '6.3.0' );
+		WP_Functions_Functions::_doing_it_wrong( '_get_non_cached_ids', $message, '6.3.0' );
 
 		return false;
 	}
 
 	/** @see _device_can_upload() */
 	public static function _device_can_upload() {
-		if ( ! wp_is_mobile() ) {
+		if ( ! WP_Vars_Functions::wp_is_mobile() ) {
 			return true;
 		}
 
@@ -5085,7 +5085,7 @@ EOD;
 
 	/** @see wp_auth_check_load() */
 	public static function wp_auth_check_load() {
-		if ( ! is_admin() && ! is_user_logged_in() ) {
+		if ( ! WP_Load_Functions::is_admin() && ! is_user_logged_in() ) {
 			return;
 		}
 
@@ -5093,7 +5093,7 @@ EOD;
 			return;
 		}
 
-		$screen = get_current_screen();
+		$screen = WP_Admin_Screen_Functions::get_current_screen();
 		$hidden = array( 'update', 'update-network', 'update-core', 'update-core-network', 'upgrade', 'upgrade-network', 'network' );
 		$show   = ! in_array( $screen->id, $hidden, true );
 
@@ -5110,11 +5110,11 @@ EOD;
 		 */
 		if ( apply_filters( 'wp_auth_check_load', $show, $screen ) ) {
 			// Prefetched from the login screen by wp_prefetch_admin_assets(), which needs updating if this changes.
-			wp_enqueue_style( 'wp-auth-check' );
-			wp_enqueue_script( 'wp-auth-check' );
+			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'wp-auth-check' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-auth-check' );
 
-			add_action( 'admin_print_footer_scripts', 'wp_auth_check_html', 5 );
-			add_action( 'wp_print_footer_scripts', 'wp_auth_check_html', 5 );
+			WP_Plugin_Functions::add_action( 'admin_print_footer_scripts', 'wp_auth_check_html', 5 );
+			WP_Plugin_Functions::add_action( 'wp_print_footer_scripts', 'wp_auth_check_html', 5 );
 		}
 	}
 
@@ -5129,17 +5129,17 @@ EOD;
 		if ( empty( $tag ) ) {
 			return '';
 		}
-		return sprintf( '<%1$s[^<]*?(?:>[\s\S]*?<\/%1$s>|\s*\/>)', tag_escape( $tag ) );
+		return sprintf( '<%1$s[^<]*?(?:>[\s\S]*?<\/%1$s>|\s*\/>)', WP_Formatting_Functions::tag_escape( $tag ) );
 	}
 
 	/** @see is_utf8_charset() */
 	public static function is_utf8_charset( $blog_charset = null ) {
-		return _is_utf8_charset( $blog_charset ?? get_option( 'blog_charset' ) );
+		return _is_utf8_charset( $blog_charset ?? WP_Option_Functions::get_option( 'blog_charset' ) );
 	}
 
 	/** @see _canonical_charset() */
 	public static function _canonical_charset( $charset ) {
-		if ( is_utf8_charset( $charset ) ) {
+		if ( WP_Functions_Functions::is_utf8_charset( $charset ) ) {
 			return 'UTF-8';
 		}
 
@@ -5195,7 +5195,7 @@ EOD;
 
 	/** @see reset_mbstring_encoding() */
 	public static function reset_mbstring_encoding() {
-		mbstring_binary_safe_encoding( true );
+		WP_Functions_Functions::mbstring_binary_safe_encoding( true );
 	}
 
 	/** @see wp_validate_boolean() */
@@ -5231,7 +5231,7 @@ EOD;
 
 	/** @see wp_delete_file_from_directory() */
 	public static function wp_delete_file_from_directory( $file, $directory ) {
-		if ( wp_is_stream( $file ) ) {
+		if ( WP_Functions_Functions::wp_is_stream( $file ) ) {
 			$real_file      = $file;
 			$real_directory = $directory;
 		} else {
@@ -5247,34 +5247,34 @@ EOD;
 			$real_directory = wp_normalize_path( $real_directory );
 		}
 
-		if ( false === $real_file || false === $real_directory || ! str_starts_with( $real_file, trailingslashit( $real_directory ) ) ) {
+		if ( false === $real_file || false === $real_directory || ! str_starts_with( $real_file, WP_Formatting_Functions::trailingslashit( $real_directory ) ) ) {
 			return false;
 		}
 
-		return wp_delete_file( $file );
+		return WP_Functions_Functions::wp_delete_file( $file );
 	}
 
 	/** @see mysql_to_rfc3339() */
 	public static function mysql_to_rfc3339( $date_string ) {
-		return mysql2date( 'Y-m-d\TH:i:s', $date_string, false );
+		return WP_Functions_Functions::mysql2date( 'Y-m-d\TH:i:s', $date_string, false );
 	}
 
 	/** @see wp_raise_memory_limit() */
 	public static function wp_raise_memory_limit( $context = 'admin' ) {
 		// Exit early if the limit cannot be changed.
-		if ( false === wp_is_ini_value_changeable( 'memory_limit' ) ) {
+		if ( false === WP_Load_Functions::wp_is_ini_value_changeable( 'memory_limit' ) ) {
 			return false;
 		}
 
 		$current_limit     = ini_get( 'memory_limit' );
-		$current_limit_int = wp_convert_hr_to_bytes( $current_limit );
+		$current_limit_int = WP_Load_Functions::wp_convert_hr_to_bytes( $current_limit );
 
 		if ( -1 === $current_limit_int ) {
 			return false;
 		}
 
 		$wp_max_limit     = WP_MAX_MEMORY_LIMIT;
-		$wp_max_limit_int = wp_convert_hr_to_bytes( $wp_max_limit );
+		$wp_max_limit_int = WP_Load_Functions::wp_convert_hr_to_bytes( $wp_max_limit );
 		$filtered_limit   = $wp_max_limit;
 
 		switch ( $context ) {
@@ -5350,7 +5350,7 @@ EOD;
 				break;
 		}
 
-		$filtered_limit_int = wp_convert_hr_to_bytes( $filtered_limit );
+		$filtered_limit_int = WP_Load_Functions::wp_convert_hr_to_bytes( $filtered_limit );
 
 		if ( -1 === $filtered_limit_int || ( $filtered_limit_int > $wp_max_limit_int && $filtered_limit_int > $current_limit_int ) ) {
 			if ( false !== ini_set( 'memory_limit', $filtered_limit ) ) {
@@ -5409,7 +5409,7 @@ EOD;
 
 		if ( is_numeric( $version ) ) {
 			if ( 4 !== (int) $version ) {
-				_doing_it_wrong( 'wp_is_uuid', __( 'Only UUID V4 is supported at this time.' ), '4.9.0' );
+				WP_Functions_Functions::_doing_it_wrong( 'wp_is_uuid', __( 'Only UUID V4 is supported at this time.' ), '4.9.0' );
 				return false;
 			}
 			$regex = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
@@ -5431,7 +5431,7 @@ EOD;
 		static $id_counters = array();
 
 		if ( ! is_string( $prefix ) ) {
-			wp_trigger_error(
+			WP_Functions_Functions::wp_trigger_error(
 				'wp_unique_prefixed_id',
 				sprintf( 'The prefix must be a string. "%s" data type given.', gettype( $prefix ) )
 			);
@@ -5450,7 +5450,7 @@ EOD;
 	/** @see wp_unique_id_from_values() */
 	public static function wp_unique_id_from_values( array $data, string $prefix = '' ): string {
 		if ( empty( $data ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_unique_id_from_values',
 				sprintf(
 					/* translators: %s: The parameter name. */
@@ -5461,7 +5461,7 @@ EOD;
 			);
 		}
 
-		$serialized = wp_json_encode( $data );
+		$serialized = WP_Functions_Functions::wp_json_encode( $data );
 		$hash       = substr( md5( $serialized ), 0, 8 );
 
 		return $prefix . $hash;
@@ -5475,7 +5475,7 @@ EOD;
 			return $last_changed;
 		}
 
-		return wp_cache_set_last_changed( $group );
+		return WP_Functions_Functions::wp_cache_set_last_changed( $group );
 	}
 
 	/** @see wp_cache_set_last_changed() */
@@ -5550,7 +5550,7 @@ All at ###SITENAME###
 		);
 
 		// Get site name.
-		$site_name = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+		$site_name = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
 
 		/**
 		 * Filters the contents of the email notification sent when the site admin email address is changed.
@@ -5578,7 +5578,7 @@ All at ###SITENAME###
 		$email_change_email['message'] = str_replace( '###OLD_EMAIL###', $old_email, $email_change_email['message'] );
 		$email_change_email['message'] = str_replace( '###NEW_EMAIL###', $new_email, $email_change_email['message'] );
 		$email_change_email['message'] = str_replace( '###SITENAME###', $site_name, $email_change_email['message'] );
-		$email_change_email['message'] = str_replace( '###SITEURL###', home_url(), $email_change_email['message'] );
+		$email_change_email['message'] = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $email_change_email['message'] );
 
 		wp_mail(
 			$email_change_email['to'],
@@ -5667,7 +5667,7 @@ All at ###SITENAME###
 				$anonymous = 'https://site.invalid';
 				break;
 			case 'ip':
-				$anonymous = wp_privacy_anonymize_ip( $data );
+				$anonymous = WP_Functions_Functions::wp_privacy_anonymize_ip( $data );
 				break;
 			case 'date':
 				$anonymous = '0000-00-00 00:00:00';
@@ -5699,8 +5699,8 @@ All at ###SITENAME###
 
 	/** @see wp_privacy_exports_dir() */
 	public static function wp_privacy_exports_dir() {
-		$upload_dir  = wp_upload_dir();
-		$exports_dir = trailingslashit( $upload_dir['basedir'] ) . 'wp-personal-data-exports/';
+		$upload_dir  = WP_Functions_Functions::wp_upload_dir();
+		$exports_dir = WP_Formatting_Functions::trailingslashit( $upload_dir['basedir'] ) . 'wp-personal-data-exports/';
 
 		/**
 		 * Filters the directory used to store personal data export files.
@@ -5716,8 +5716,8 @@ All at ###SITENAME###
 
 	/** @see wp_privacy_exports_url() */
 	public static function wp_privacy_exports_url() {
-		$upload_dir  = wp_upload_dir();
-		$exports_url = trailingslashit( $upload_dir['baseurl'] ) . 'wp-personal-data-exports/';
+		$upload_dir  = WP_Functions_Functions::wp_upload_dir();
+		$exports_url = WP_Formatting_Functions::trailingslashit( $upload_dir['baseurl'] ) . 'wp-personal-data-exports/';
 
 		/**
 		 * Filters the URL of the directory used to store personal data export files.
@@ -5733,29 +5733,29 @@ All at ###SITENAME###
 
 	/** @see wp_schedule_delete_old_privacy_export_files() */
 	public static function wp_schedule_delete_old_privacy_export_files() {
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
-		if ( ! wp_next_scheduled( 'wp_privacy_delete_old_export_files' ) ) {
-			wp_schedule_event( time(), 'hourly', 'wp_privacy_delete_old_export_files' );
+		if ( ! WP_Cron_Functions::wp_next_scheduled( 'wp_privacy_delete_old_export_files' ) ) {
+			WP_Cron_Functions::wp_schedule_event( time(), 'hourly', 'wp_privacy_delete_old_export_files' );
 		}
 	}
 
 	/** @see wp_schedule_personal_data_cleanup_requests() */
 	public static function wp_schedule_personal_data_cleanup_requests(): void {
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
-		if ( ! wp_next_scheduled( 'wp_privacy_personal_data_cleanup_requests' ) ) {
-			wp_schedule_event( time(), 'daily', 'wp_privacy_personal_data_cleanup_requests' );
+		if ( ! WP_Cron_Functions::wp_next_scheduled( 'wp_privacy_personal_data_cleanup_requests' ) ) {
+			WP_Cron_Functions::wp_schedule_event( time(), 'daily', 'wp_privacy_personal_data_cleanup_requests' );
 		}
 	}
 
 	/** @see wp_get_update_php_url() */
 	public static function wp_get_update_php_url() {
-		$default_url = wp_get_default_update_php_url();
+		$default_url = WP_Functions_Functions::wp_get_default_update_php_url();
 
 		$update_url = $default_url;
 		if ( false !== getenv( 'WP_UPDATE_PHP_URL' ) ) {
@@ -5788,7 +5788,7 @@ All at ###SITENAME###
 
 	/** @see wp_update_php_annotation() */
 	public static function wp_update_php_annotation( $before = '<p class="description">', $after = '</p>', $display = true ) {
-		$annotation = wp_get_update_php_annotation();
+		$annotation = WP_Functions_Functions::wp_get_update_php_annotation();
 
 		if ( ! $annotation ) {
 			return null;
@@ -5803,8 +5803,8 @@ All at ###SITENAME###
 
 	/** @see wp_get_update_php_annotation() */
 	public static function wp_get_update_php_annotation() {
-		$update_url  = wp_get_update_php_url();
-		$default_url = wp_get_default_update_php_url();
+		$update_url  = WP_Functions_Functions::wp_get_update_php_url();
+		$default_url = WP_Functions_Functions::wp_get_default_update_php_url();
 
 		if ( $update_url === $default_url ) {
 			return '';
@@ -5813,7 +5813,7 @@ All at ###SITENAME###
 		$annotation = sprintf(
 			/* translators: %s: Default Update PHP page URL. */
 			__( 'This resource is provided by your web host, and is specific to your site. For more information, <a href="%s" target="_blank">see the official WordPress documentation</a>.' ),
-			esc_url( $default_url )
+			WP_Formatting_Functions::esc_url( $default_url )
 		);
 
 		return $annotation;
@@ -5841,7 +5841,7 @@ All at ###SITENAME###
 
 	/** @see wp_direct_php_update_button() */
 	public static function wp_direct_php_update_button() {
-		$direct_update_url = wp_get_direct_php_update_url();
+		$direct_update_url = WP_Functions_Functions::wp_get_direct_php_update_url();
 
 		if ( empty( $direct_update_url ) ) {
 			return;
@@ -5850,7 +5850,7 @@ All at ###SITENAME###
 		echo '<p class="button-container">';
 		printf(
 			'<a class="button button-primary" href="%1$s" target="_blank">%2$s<span class="screen-reader-text"> %3$s</span><span aria-hidden="true" class="dashicons dashicons-external"></span></a>',
-			esc_url( $direct_update_url ),
+			WP_Formatting_Functions::esc_url( $direct_update_url ),
 			__( 'Update PHP' ),
 			/* translators: Hidden accessibility text. */
 			__( '(opens in a new tab)' )
@@ -5860,7 +5860,7 @@ All at ###SITENAME###
 
 	/** @see wp_get_update_https_url() */
 	public static function wp_get_update_https_url() {
-		$default_url = wp_get_default_update_https_url();
+		$default_url = WP_Functions_Functions::wp_get_default_update_https_url();
 
 		$update_url = $default_url;
 		if ( false !== getenv( 'WP_UPDATE_HTTPS_URL' ) ) {
@@ -5918,10 +5918,10 @@ All at ###SITENAME###
 		 * Exclude individual site directories from the total when checking the main site of a network,
 		 * as they are subdirectories and should not be counted.
 		 */
-		if ( is_multisite() && is_main_site() ) {
-			$size = recurse_dirsize( $directory, $directory . '/sites', $max_execution_time );
+		if ( WP_Load_Functions::is_multisite() && WP_Functions_Functions::is_main_site() ) {
+			$size = WP_Functions_Functions::recurse_dirsize( $directory, $directory . '/sites', $max_execution_time );
 		} else {
-			$size = recurse_dirsize( $directory, null, $max_execution_time );
+			$size = WP_Functions_Functions::recurse_dirsize( $directory, null, $max_execution_time );
 		}
 
 		return $size;
@@ -5929,11 +5929,11 @@ All at ###SITENAME###
 
 	/** @see recurse_dirsize() */
 	public static function recurse_dirsize( $directory, $exclude = null, $max_execution_time = null, &$directory_cache = null ) {
-		$directory  = untrailingslashit( $directory );
+		$directory  = WP_Formatting_Functions::untrailingslashit( $directory );
 		$save_cache = false;
 
 		if ( ! isset( $directory_cache ) ) {
-			$directory_cache = get_transient( 'dirsize_cache' );
+			$directory_cache = WP_Option_Functions::get_transient( 'dirsize_cache' );
 			$save_cache      = true;
 		}
 
@@ -5990,7 +5990,7 @@ All at ###SITENAME###
 						if ( is_file( $path ) ) {
 							$size += filesize( $path );
 						} elseif ( is_dir( $path ) ) {
-							$handlesize = recurse_dirsize( $path, $exclude, $max_execution_time, $directory_cache );
+							$handlesize = WP_Functions_Functions::recurse_dirsize( $path, $exclude, $max_execution_time, $directory_cache );
 							if ( $handlesize > 0 ) {
 								$size += $handlesize;
 							}
@@ -6017,8 +6017,8 @@ All at ###SITENAME###
 
 		// Only write the transient on the top level call and not on recursive calls.
 		if ( $save_cache ) {
-			$expiration = ( wp_using_ext_object_cache() ) ? 0 : 10 * YEAR_IN_SECONDS;
-			set_transient( 'dirsize_cache', $directory_cache, $expiration );
+			$expiration = ( WP_Load_Functions::wp_using_ext_object_cache() ) ? 0 : 10 * YEAR_IN_SECONDS;
+			WP_Option_Functions::set_transient( 'dirsize_cache', $directory_cache, $expiration );
 		}
 
 		return $size;
@@ -6027,7 +6027,7 @@ All at ###SITENAME###
 	/** @see clean_dirsize_cache() */
 	public static function clean_dirsize_cache( $path ) {
 		if ( ! is_string( $path ) || empty( $path ) ) {
-			wp_trigger_error(
+			WP_Functions_Functions::wp_trigger_error(
 				'',
 				sprintf(
 					/* translators: 1: Function name, 2: A variable type, like "boolean" or "integer". */
@@ -6039,24 +6039,24 @@ All at ###SITENAME###
 			return;
 		}
 
-		$directory_cache = get_transient( 'dirsize_cache' );
+		$directory_cache = WP_Option_Functions::get_transient( 'dirsize_cache' );
 
 		if ( empty( $directory_cache ) ) {
 			return;
 		}
 
-		$expiration = ( wp_using_ext_object_cache() ) ? 0 : 10 * YEAR_IN_SECONDS;
+		$expiration = ( WP_Load_Functions::wp_using_ext_object_cache() ) ? 0 : 10 * YEAR_IN_SECONDS;
 		if (
 			! str_contains( $path, '/' ) &&
 			! str_contains( $path, '\\' )
 		) {
 			unset( $directory_cache[ $path ] );
-			set_transient( 'dirsize_cache', $directory_cache, $expiration );
+			WP_Option_Functions::set_transient( 'dirsize_cache', $directory_cache, $expiration );
 			return;
 		}
 
 		$last_path = null;
-		$path      = untrailingslashit( $path );
+		$path      = WP_Formatting_Functions::untrailingslashit( $path );
 		unset( $directory_cache[ $path ] );
 
 		while (
@@ -6070,7 +6070,7 @@ All at ###SITENAME###
 			unset( $directory_cache[ $path ] );
 		}
 
-		set_transient( 'dirsize_cache', $directory_cache, $expiration );
+		WP_Option_Functions::set_transient( 'dirsize_cache', $directory_cache, $expiration );
 	}
 
 	/** @see is_wp_version_compatible() */
@@ -6082,7 +6082,7 @@ All at ###SITENAME###
 		) {
 			$wp_version = $GLOBALS['_wp_tests_wp_version'];
 		} else {
-			$wp_version = wp_get_wp_version();
+			$wp_version = WP_Functions_Functions::wp_get_wp_version();
 		}
 
 		// Strip off any -alpha, -RC, -beta, -src suffixes.
@@ -6120,7 +6120,7 @@ All at ###SITENAME###
 			'paragraph_wrap'     => true,
 		);
 
-		$args = wp_parse_args( $args, $defaults );
+		$args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		/**
 		 * Filters the arguments for an admin notice.
@@ -6150,7 +6150,7 @@ All at ###SITENAME###
 			$type = trim( $args['type'] );
 
 			if ( strlen( $type ) !== strcspn( $type, " \f\t\r\n" ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					'wp_get_admin_notice',
 					sprintf(
 						/* translators: %s: The "type" key. */
@@ -6221,7 +6221,7 @@ All at ###SITENAME###
 		 */
 		do_action( 'wp_admin_notice', $message, $args );
 
-		echo wp_kses_post( wp_get_admin_notice( $message, $args ) );
+		echo WP_Kses_Functions::wp_kses_post( WP_Functions_Functions::wp_get_admin_notice( $message, $args ) );
 	}
 
 	/** @see wp_is_heic_image_mime_type() */
@@ -6256,7 +6256,7 @@ All at ###SITENAME###
 			return;
 		}
 
-		if ( ! is_email( $user->user_email ) ) {
+		if ( ! WP_Formatting_Functions::is_email( $user->user_email ) ) {
 			return;
 		}
 
@@ -6290,7 +6290,7 @@ All at ###SITENAME###
 			return;
 		}
 
-		$switched_locale = switch_to_user_locale( $user->ID );
+		$switched_locale = WP_L10n_Functions::switch_to_user_locale( $user->ID );
 
 		/* translators: Do not translate USERNAME, APPLICATION_PASSWORD_NAME, ADMIN_EMAIL, SITENAME, SITEURL, EMAIL: those are placeholders. */
 		$application_password_create_text = __(
@@ -6322,7 +6322,7 @@ All at ###SITENAME###
 		);
 
 		// Get site name.
-		$site_name = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+		$site_name = WP_Formatting_Functions::wp_specialchars_decode( WP_Option_Functions::get_option( 'blogname' ), ENT_QUOTES );
 
 		/**
 		 * Filters the contents of the email notification sent to a user when a new application password is created.
@@ -6361,10 +6361,10 @@ All at ###SITENAME###
 
 		$email['message'] = str_replace( '###USERNAME###', $user->display_name, $email['message'] );
 		$email['message'] = str_replace( '###APPLICATION_PASSWORD_NAME###', $new_item['name'], $email['message'] );
-		$email['message'] = str_replace( '###ADMIN_EMAIL###', get_option( 'admin_email' ), $email['message'] );
+		$email['message'] = str_replace( '###ADMIN_EMAIL###', WP_Option_Functions::get_option( 'admin_email' ), $email['message'] );
 		$email['message'] = str_replace( '###EMAIL###', $user->user_email, $email['message'] );
 		$email['message'] = str_replace( '###SITENAME###', $site_name, $email['message'] );
-		$email['message'] = str_replace( '###SITEURL###', home_url(), $email['message'] );
+		$email['message'] = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $email['message'] );
 
 		wp_mail(
 			$email['to'],
@@ -6377,20 +6377,20 @@ All at ###SITENAME###
 		);
 
 		if ( $switched_locale ) {
-			restore_previous_locale();
+			WP_L10n_Functions::restore_previous_locale();
 		}
 	}
 
 
 	/** @see _default_wp_die_handler() */
 	public static function _default_wp_die_handler( $message, $title = '', $args = array() ) {
-		list( $message, $title, $parsed_args ) = _wp_die_process_input( $message, $title, $args );
+		list( $message, $title, $parsed_args ) = WP_Functions_Functions::_wp_die_process_input( $message, $title, $args );
 
 		if ( is_string( $message ) ) {
 			if ( ! empty( $parsed_args['additional_errors'] ) ) {
 				$message = array_merge(
 					array( $message ),
-					wp_list_pluck( $parsed_args['additional_errors'], 'message' )
+					WP_Functions_Functions::wp_list_pluck( $parsed_args['additional_errors'], 'message' )
 				);
 				$message = "<ul>\n\t\t<li>" . implode( "</li>\n\t\t<li>", $message ) . "</li>\n\t</ul>";
 			}
@@ -6406,7 +6406,7 @@ All at ###SITENAME###
 		if ( ! empty( $parsed_args['link_url'] ) && ! empty( $parsed_args['link_text'] ) ) {
 			$link_url = $parsed_args['link_url'];
 			if ( function_exists( 'esc_url' ) ) {
-				$link_url = esc_url( $link_url );
+				$link_url = WP_Formatting_Functions::esc_url( $link_url );
 			}
 			$link_text = $parsed_args['link_text'];
 			$message  .= "\n<p><a href='{$link_url}'>{$link_text}</a></p>";
@@ -6417,11 +6417,11 @@ All at ###SITENAME###
 			$message  .= "\n<p><a href='javascript:history.back()'>$back_text</a></p>";
 		}
 
-		if ( ! did_action( 'admin_head' ) ) :
+		if ( ! WP_Plugin_Functions::did_action( 'admin_head' ) ) :
 			if ( ! headers_sent() ) {
 				header( "Content-Type: text/html; charset={$parsed_args['charset']}" );
-				status_header( $parsed_args['response'] );
-				nocache_headers();
+				WP_Functions_Functions::status_header( $parsed_args['response'] );
+				WP_Functions_Functions::nocache_headers();
 			}
 
 			$text_direction = $parsed_args['text_direction'];
@@ -6434,7 +6434,7 @@ All at ###SITENAME###
 			if ( empty( $args['text_direction'] )
 				&& function_exists( 'language_attributes' ) && function_exists( 'is_rtl' )
 			) {
-				$dir_attr = get_language_attributes();
+				$dir_attr = WP_General_Template_Functions::get_language_attributes();
 			}
 			?>
 <!DOCTYPE html>
@@ -6444,11 +6444,11 @@ All at ###SITENAME###
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<?php
 			if ( function_exists( 'wp_robots' ) && function_exists( 'wp_robots_no_robots' ) && function_exists( 'add_filter' ) ) {
-				add_filter( 'wp_robots', 'wp_robots_no_robots' );
+				WP_Plugin_Functions::add_filter( 'wp_robots', 'wp_robots_no_robots' );
 				// Prevent warnings because of $wp_query not existing.
-				remove_filter( 'wp_robots', 'wp_robots_noindex_embeds' );
-				remove_filter( 'wp_robots', 'wp_robots_noindex_search' );
-				wp_robots();
+				WP_Plugin_Functions::remove_filter( 'wp_robots', 'wp_robots_noindex_embeds' );
+				WP_Plugin_Functions::remove_filter( 'wp_robots', 'wp_robots_noindex_search' );
+				WP_Robots_Template_Functions::wp_robots();
 			}
 			?>
 	<title><?php echo $title; ?></title>
@@ -6575,8 +6575,8 @@ All at ###SITENAME###
 
 	/** @see wp_auth_check_html() */
 	public static function wp_auth_check_html() {
-		$login_url      = wp_login_url();
-		$current_domain = ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'];
+		$login_url      = WP_General_Template_Functions::wp_login_url();
+		$current_domain = ( WP_Load_Functions::is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'];
 		$same_domain    = str_starts_with( $login_url, $current_domain );
 
 		/**
@@ -6602,22 +6602,22 @@ All at ###SITENAME###
 	<?php
 
 		if ( $same_domain ) {
-			$login_src = add_query_arg(
+			$login_src = WP_Functions_Functions::add_query_arg(
 				array(
 					'interim-login' => '1',
-					'wp_lang'       => get_user_locale(),
+					'wp_lang'       => WP_L10n_Functions::get_user_locale(),
 				),
 				$login_url
 			);
 			?>
-		<div id="wp-auth-check-form" class="loading" data-src="<?php echo esc_url( $login_src ); ?>"></div>
+		<div id="wp-auth-check-form" class="loading" data-src="<?php echo WP_Formatting_Functions::esc_url( $login_src ); ?>"></div>
 		<?php
 		}
 
 		?>
 	<div class="wp-auth-fallback">
 		<p><b class="wp-auth-fallback-expired" tabindex="0"><?php _e( 'Session expired' ); ?></b></p>
-		<p><a href="<?php echo esc_url( $login_url ); ?>" target="_blank"><?php _e( 'Please log in again.' ); ?></a>
+		<p><a href="<?php echo WP_Formatting_Functions::esc_url( $login_url ); ?>" target="_blank"><?php _e( 'Please log in again.' ); ?></a>
 		<?php _e( 'The login page will open in a new tab. After logging in you can close it and return to this page.' ); ?></p>
 	</div>
 	</div>
@@ -6629,7 +6629,7 @@ All at ###SITENAME###
 	public static function wp_post_preview_js() {
 		global $post;
 
-		if ( ! is_preview() || empty( $post ) ) {
+		if ( ! WP_Query_Functions::is_preview() || empty( $post ) ) {
 			return;
 		}
 
@@ -6653,7 +6653,7 @@ All at ###SITENAME###
 	//# sourceURL=<?php echo rawurlencode( 'wp_post_preview_js' ); ?>
 	</script>
 	<?php
-		wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
 	}
 
 	/** @see do_enclose() */
@@ -6663,7 +6663,7 @@ All at ###SITENAME###
 		// @todo Tidy this code and make the debug code optional.
 		require_once ABSPATH . WPINC . '/class-IXR.php';
 
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 		if ( ! $post ) {
 			return false;
 		}
@@ -6674,16 +6674,16 @@ All at ###SITENAME###
 
 		$post_links = array();
 
-		$pung = get_enclosed( $post->ID );
+		$pung = WP_Post_Functions::get_enclosed( $post->ID );
 
-		$post_links_temp = wp_extract_urls( $content );
+		$post_links_temp = WP_Functions_Functions::wp_extract_urls( $content );
 
 		foreach ( $pung as $link_test ) {
 			// Link is no longer in post.
 			if ( ! in_array( $link_test, $post_links_temp, true ) ) {
 				$mids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post->ID, $wpdb->esc_like( $link_test ) . '%' ) );
 				foreach ( $mids as $mid ) {
-					delete_metadata_by_mid( 'post', $mid );
+					WP_Meta_Functions::delete_metadata_by_mid( 'post', $mid );
 				}
 			}
 		}
@@ -6717,11 +6717,11 @@ All at ###SITENAME###
 		$post_links = apply_filters( 'enclosure_links', $post_links, $post->ID );
 
 		foreach ( (array) $post_links as $url ) {
-			$url = strip_fragment_from_url( $url );
+			$url = WP_Canonical_Functions::strip_fragment_from_url( $url );
 
 			if ( '' !== $url && ! $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM $wpdb->postmeta WHERE post_id = %d AND meta_key = 'enclosure' AND meta_value LIKE %s", $post->ID, $wpdb->esc_like( $url ) . '%' ) ) ) {
 
-				$headers = wp_get_http_headers( $url );
+				$headers = WP_Functions_Functions::wp_get_http_headers( $url );
 				if ( $headers ) {
 					$len           = (int) ( $headers['Content-Length'] ?? 0 );
 					$type          = $headers['Content-Type'] ?? '';
@@ -6732,7 +6732,7 @@ All at ###SITENAME###
 					if ( false !== $url_parts && ! empty( $url_parts['path'] ) ) {
 						$extension = pathinfo( $url_parts['path'], PATHINFO_EXTENSION );
 						if ( ! empty( $extension ) ) {
-							foreach ( wp_get_mime_types() as $exts => $mime ) {
+							foreach ( WP_Functions_Functions::wp_get_mime_types() as $exts => $mime ) {
 								if ( preg_match( '!^(' . $exts . ')$!i', $extension ) ) {
 									$type = $mime;
 									break;
@@ -6742,7 +6742,7 @@ All at ###SITENAME###
 					}
 
 					if ( in_array( substr( $type, 0, strpos( $type, '/' ) ), $allowed_types, true ) ) {
-						add_post_meta( $post->ID, 'enclosure', "$url\n$len\n$mime\n" );
+						WP_Post_Functions::add_post_meta( $post->ID, 'enclosure', "$url\n$len\n$mime\n" );
 					}
 				}
 			}
@@ -6768,30 +6768,30 @@ All at ###SITENAME###
 
 		require_once ABSPATH . WPINC . '/default-widgets.php';
 
-		add_action( '_admin_menu', 'wp_widgets_add_menu' );
+		WP_Plugin_Functions::add_action( '_admin_menu', 'wp_widgets_add_menu' );
 	}
 
 	/** @see dead_db() */
 	public static function dead_db() {
 		global $wpdb;
 
-		wp_load_translations_early();
+		WP_Load_Functions::wp_load_translations_early();
 
 		// Load custom DB error template, if present.
 		if ( file_exists( WP_CONTENT_DIR . '/db-error.php' ) ) {
-			status_header( 500 );
-			nocache_headers();
+			WP_Functions_Functions::status_header( 500 );
+			WP_Functions_Functions::nocache_headers();
 			require_once WP_CONTENT_DIR . '/db-error.php';
 			die();
 		}
 
 		// If installing or in the admin, provide the verbose message.
-		if ( wp_installing() || defined( 'WP_ADMIN' ) ) {
-			wp_die( $wpdb->error );
+		if ( WP_Load_Functions::wp_installing() || defined( 'WP_ADMIN' ) ) {
+			WP_Functions_Functions::wp_die( $wpdb->error );
 		}
 
 		// Otherwise, be terse.
-		wp_die( '<h1>' . __( 'Error establishing a database connection' ) . '</h1>', __( 'Database Error' ) );
+		WP_Functions_Functions::wp_die( '<h1>' . __( 'Error establishing a database connection' ) . '</h1>', __( 'Database Error' ) );
 	}
 
 	/** @see wp_privacy_personal_data_cleanup_requests() */
@@ -6799,18 +6799,18 @@ All at ###SITENAME###
 		if ( ! function_exists( '_wp_personal_data_cleanup_requests' ) ) {
 			WP_Admin_Privacy_Tools_Functions::register_legacy_functions();
 		}
-		_wp_personal_data_cleanup_requests();
+		WP_Admin_Privacy_Tools_Functions::_wp_personal_data_cleanup_requests();
 	}
 
 	/** @see wp_privacy_delete_old_export_files() */
 	public static function wp_privacy_delete_old_export_files() {
-		$exports_dir = wp_privacy_exports_dir();
+		$exports_dir = WP_Functions_Functions::wp_privacy_exports_dir();
 		if ( ! is_dir( $exports_dir ) ) {
 			return;
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
-		$export_files = list_files( $exports_dir, 100, array( 'index.php' ) );
+		$export_files = WP_Admin_File_Functions::list_files( $exports_dir, 100, array( 'index.php' ) );
 
 		/**
 		 * Filters the lifetime, in seconds, of a personal data export file.
@@ -6857,7 +6857,7 @@ All at ###SITENAME###
 			return ( new PasswordHash( 8, true ) )->CheckPassword( $message, $hash );
 		}
 
-		return hash_equals( $hash, wp_fast_hash( $message ) );
+		return hash_equals( $hash, WP_Functions_Functions::wp_fast_hash( $message ) );
 	}
 
 	/** @see wp_debug_backtrace_summary() */

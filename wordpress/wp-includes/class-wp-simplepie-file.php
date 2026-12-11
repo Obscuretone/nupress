@@ -66,14 +66,14 @@ class WP_SimplePie_File extends SimplePie\File {
 				$args['user-agent'] = $this->useragent;
 			}
 
-			$res = wp_safe_remote_request( $url, $args );
+			$res = WP_HTTP_Functions::wp_safe_remote_request( $url, $args );
 
-			if ( is_wp_error( $res ) ) {
+			if ( WP_Load_Functions::is_wp_error( $res ) ) {
 				$this->error   = 'WP HTTP Error: ' . $res->get_error_message();
 				$this->success = false;
 
 			} else {
-				$this->headers = wp_remote_retrieve_headers( $res );
+				$this->headers = WP_HTTP_Functions::wp_remote_retrieve_headers( $res );
 
 				if ( $this->headers instanceof \WpOrg\Requests\Utility\CaseInsensitiveDictionary ) {
 					$this->headers = $this->headers->getAll();
@@ -101,8 +101,8 @@ class WP_SimplePie_File extends SimplePie\File {
 					}
 				}
 
-				$this->body        = wp_remote_retrieve_body( $res );
-				$this->status_code = wp_remote_retrieve_response_code( $res );
+				$this->body        = WP_HTTP_Functions::wp_remote_retrieve_body( $res );
+				$this->status_code = WP_HTTP_Functions::wp_remote_retrieve_response_code( $res );
 			}
 		} else {
 			$this->error   = '';

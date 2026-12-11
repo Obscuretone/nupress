@@ -8,7 +8,7 @@
 class WP_Block_Supports_Aria_Label_Functions {
 	/** @see wp_register_aria_label_support() */
 	public static function wp_register_aria_label_support( $block_type ) {
-		$has_aria_label_support = block_has_support( $block_type, array( 'ariaLabel' ), false );
+		$has_aria_label_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'ariaLabel' ), false );
 
 		if ( ! $has_aria_label_support ) {
 			return;
@@ -31,10 +31,10 @@ class WP_Block_Supports_Aria_Label_Functions {
 			return array();
 		}
 
-		$has_aria_label_support = block_has_support( $block_type, array( 'ariaLabel' ), false );
+		$has_aria_label_support = WP_Blocks_Functions::block_has_support( $block_type, array( 'ariaLabel' ), false );
 		if (
 			! $has_aria_label_support ||
-			wp_should_skip_block_supports_serialization( $block_type, 'ariaLabel' )
+			WP_Block_Supports_Utils_Functions::wp_should_skip_block_supports_serialization( $block_type, 'ariaLabel' )
 		) {
 			return array();
 		}

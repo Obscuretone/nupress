@@ -12,7 +12,7 @@ class WP_Blocks_Post_Terms_Functions {
 			return '';
 		}
 
-		if ( ! is_taxonomy_viewable( $attributes['term'] ) ) {
+		if ( ! WP_Taxonomy_Functions::is_taxonomy_viewable( $attributes['term'] ) ) {
 			return '';
 		}
 
@@ -38,15 +38,15 @@ class WP_Blocks_Post_Terms_Functions {
 			$suffix = '<span class="wp-block-post-terms__suffix">' . $attributes['suffix'] . '</span>' . $suffix;
 		}
 
-		$post_terms = get_the_term_list(
+		$post_terms = WP_Category_Template_Functions::get_the_term_list(
 			$block->context['postId'],
 			$attributes['term'],
-			wp_kses_post( $prefix ),
-			'<span class="wp-block-post-terms__separator">' . esc_html( $separator ) . '</span>',
-			wp_kses_post( $suffix )
+			WP_Kses_Functions::wp_kses_post( $prefix ),
+			'<span class="wp-block-post-terms__separator">' . WP_Formatting_Functions::esc_html( $separator ) . '</span>',
+			WP_Kses_Functions::wp_kses_post( $suffix )
 		);
 
-		if ( is_wp_error( $post_terms ) || empty( $post_terms ) ) {
+		if ( WP_Load_Functions::is_wp_error( $post_terms ) || empty( $post_terms ) ) {
 			return '';
 		}
 
@@ -55,7 +55,7 @@ class WP_Blocks_Post_Terms_Functions {
 
 	/** @see block_core_post_terms_build_variations() */
 	public static function block_core_post_terms_build_variations() {
-		$taxonomies = get_taxonomies(
+		$taxonomies = WP_Taxonomy_Functions::get_taxonomies(
 			array(
 				'publicly_queryable' => true,
 				'show_in_rest'       => true,
@@ -101,7 +101,7 @@ class WP_Blocks_Post_Terms_Functions {
 
 	/** @see register_block_core_post_terms() */
 	public static function register_block_core_post_terms() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-terms',
 			array(
 				'render_callback'    => 'render_block_core_post_terms',

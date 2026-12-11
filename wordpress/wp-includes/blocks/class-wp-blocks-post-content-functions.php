@@ -32,10 +32,10 @@ class WP_Blocks_Post_Content_Functions {
 		// When inside the main loop, we want to use queried object
 		// so that `the_preview` for the current post can apply.
 		// We force this behavior by omitting the third argument (post ID) from the `get_the_content`.
-		$content = get_the_content();
+		$content = WP_Post_Template_Functions::get_the_content();
 		// Check for nextpage to display page links for paginated posts.
-		if ( has_block( 'core/nextpage' ) ) {
-			$content .= wp_link_pages( array( 'echo' => 0 ) );
+		if ( WP_Blocks_Functions::has_block( 'core/nextpage' ) ) {
+			$content .= WP_Post_Template_Functions::wp_link_pages( array( 'echo' => 0 ) );
 		}
 
 		/** This filter is documented in wp-includes/post-template.php */
@@ -74,7 +74,7 @@ class WP_Blocks_Post_Content_Functions {
 
 	/** @see register_block_core_post_content() */
 	public static function register_block_core_post_content() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/post-content',
 			array(
 				'render_callback' => 'render_block_core_post_content',

@@ -30,4 +30,4 @@ function block_core_tab_panel_render( array $attributes, string $content, \WP_Bl
 function register_block_core_tab_panel() {
 	return WP_Blocks_Tab_Panel_Functions::register_block_core_tab_panel();
 }
-add_action( 'init', 'register_block_core_tab_panel' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_tab_panel' );

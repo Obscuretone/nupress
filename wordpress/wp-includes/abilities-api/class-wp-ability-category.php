@@ -86,13 +86,13 @@ final class WP_Ability_Category {
 
 		foreach ( $properties as $property_name => $property_value ) {
 			if ( ! property_exists( $this, $property_name ) ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: %s: Property name. */
 						__( 'Property "%1$s" is not a valid property for ability category "%2$s". Please check the %3$s class for allowed properties.' ),
-						'<code>' . esc_html( $property_name ) . '</code>',
-						'<code>' . esc_html( $this->slug ) . '</code>',
+						'<code>' . WP_Formatting_Functions::esc_html( $property_name ) . '</code>',
+						'<code>' . WP_Formatting_Functions::esc_html( $this->slug ) . '</code>',
 						'<code>' . __CLASS__ . '</code>'
 					),
 					'6.9.0'

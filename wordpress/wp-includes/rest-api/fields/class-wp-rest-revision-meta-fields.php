@@ -36,7 +36,7 @@ class WP_REST_Revision_Meta_Fields extends WP_REST_Post_Meta_Fields {
 	 * @return array Array containing the meta values keyed by name.
 	 */
 	public function get_value( $object_id, $request ) {
-		if ( 'revision' !== get_post_type( $object_id ) ) {
+		if ( 'revision' !== WP_Post_Functions::get_post_type( $object_id ) ) {
 			$post_meta = new WP_REST_Post_Meta_Fields( $this->post_type );
 			return $post_meta->get_value( $object_id, $request );
 		}
@@ -53,7 +53,7 @@ class WP_REST_Revision_Meta_Fields extends WP_REST_Post_Meta_Fields {
 	 */
 	protected function get_registered_fields() {
 		// The keys are filterable, so ignore anything that isn't a meta key.
-		$revisioned_keys = array_filter( (array) wp_post_revision_meta_keys( $this->post_type ), 'is_string' );
+		$revisioned_keys = array_filter( (array) WP_Revision_Functions::wp_post_revision_meta_keys( $this->post_type ), 'is_string' );
 
 		return array_intersect_key(
 			parent::get_registered_fields(),

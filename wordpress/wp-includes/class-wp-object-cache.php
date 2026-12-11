@@ -80,8 +80,8 @@ class WP_Object_Cache {
 	 * @since 2.0.8
 	 */
 	public function __construct() {
-		$this->multisite   = is_multisite();
-		$this->blog_prefix = $this->multisite ? get_current_blog_id() . ':' : '';
+		$this->multisite   = WP_Load_Functions::is_multisite();
+		$this->blog_prefix = $this->multisite ? WP_Load_Functions::get_current_blog_id() . ':' : '';
 	}
 
 	/**
@@ -151,7 +151,7 @@ class WP_Object_Cache {
 		$type = gettype( $key );
 
 		if ( ! function_exists( '__' ) ) {
-			wp_load_translations_early();
+			WP_Load_Functions::wp_load_translations_early();
 		}
 
 		$message = is_string( $key )
@@ -159,7 +159,7 @@ class WP_Object_Cache {
 			/* translators: %s: The type of the given cache key. */
 			: sprintf( __( 'Cache key must be an integer or a non-empty string, %s given.' ), $type );
 
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			sprintf( '%s::%s', __CLASS__, debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 2 )[1]['function'] ),
 			$message,
 			'6.1.0'
@@ -198,7 +198,7 @@ class WP_Object_Cache {
 	 * @return bool True on success, false if cache key and group already exist.
 	 */
 	public function add( $key, $data, $group = 'default', $expire = 0 ) {
-		if ( wp_suspend_cache_addition() ) {
+		if ( WP_Functions_Functions::wp_suspend_cache_addition() ) {
 			return false;
 		}
 
@@ -616,7 +616,7 @@ class WP_Object_Cache {
 	 * @see switch_to_blog()
 	 */
 	public function reset() {
-		_deprecated_function( __FUNCTION__, '3.5.0', 'WP_Object_Cache::switch_to_blog()' );
+		WP_Functions_Functions::_deprecated_function( __FUNCTION__, '3.5.0', 'WP_Object_Cache::switch_to_blog()' );
 
 		// Clear out non-global caches since the blog ID has changed.
 		foreach ( array_keys( $this->cache ) as $group ) {
@@ -641,7 +641,7 @@ class WP_Object_Cache {
 		echo '</p>';
 		echo '<ul>';
 		foreach ( $this->cache as $group => $cache ) {
-			echo '<li><strong>Group:</strong> ' . esc_html( $group ) . ' - ( ' . number_format( strlen( serialize( $cache ) ) / KB_IN_BYTES, 2 ) . 'k )</li>';
+			echo '<li><strong>Group:</strong> ' . WP_Formatting_Functions::esc_html( $group ) . ' - ( ' . number_format( strlen( serialize( $cache ) ) / KB_IN_BYTES, 2 ) . 'k )</li>';
 		}
 		echo '</ul>';
 	}

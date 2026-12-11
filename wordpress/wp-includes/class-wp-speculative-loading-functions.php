@@ -9,7 +9,7 @@ class WP_Speculative_Loading_Functions {
 	/** @see wp_get_speculation_rules_configuration() */
 	public static function wp_get_speculation_rules_configuration(): ?array {
 		// By default, speculative loading is only enabled for sites with pretty permalinks when no user is logged in.
-		if ( ! is_user_logged_in() && get_option( 'permalink_structure' ) ) {
+		if ( ! is_user_logged_in() && WP_Option_Functions::get_option( 'permalink_structure' ) ) {
 			$config = array(
 				'mode'      => 'auto',
 				'eagerness' => 'auto',
@@ -51,7 +51,7 @@ class WP_Speculative_Loading_Functions {
 		}
 
 		// Sanitize the configuration and replace 'auto' with current defaults.
-		$defaults          = wp_get_speculation_rules_default_configuration();
+		$defaults          = WP_Speculative_Loading_Functions::wp_get_speculation_rules_default_configuration();
 		$default_mode      = $defaults['mode'];
 		$default_eagerness = $defaults['eagerness'];
 
@@ -87,13 +87,13 @@ class WP_Speculative_Loading_Functions {
 	/** @see wp_get_speculation_rules_default_configuration() */
 	public static function wp_get_speculation_rules_default_configuration(): array {
 		$default_mode = 'prefetch';
-		$mode         = wp_get_speculative_loading_override( 'WP_SPECULATIVE_LOADING_DEFAULT_MODE' );
+		$mode         = WP_Speculative_Loading_Functions::wp_get_speculative_loading_override( 'WP_SPECULATIVE_LOADING_DEFAULT_MODE' );
 		if ( WP_Speculation_Rules::is_valid_mode( $mode ) ) {
 			$default_mode = $mode;
 		}
 
 		$default_eagerness = 'conservative';
-		$eagerness         = wp_get_speculative_loading_override( 'WP_SPECULATIVE_LOADING_DEFAULT_EAGERNESS' );
+		$eagerness         = WP_Speculative_Loading_Functions::wp_get_speculative_loading_override( 'WP_SPECULATIVE_LOADING_DEFAULT_EAGERNESS' );
 		if (
 			WP_Speculation_Rules::is_valid_eagerness( $eagerness ) &&
 			// 'immediate' is a valid eagerness, but for safety WordPress does not allow it for document-level rules.
@@ -133,7 +133,7 @@ class WP_Speculative_Loading_Functions {
 
 	/** @see wp_get_speculation_rules() */
 	public static function wp_get_speculation_rules(): ?WP_Speculation_Rules {
-		$configuration = wp_get_speculation_rules_configuration();
+		$configuration = WP_Speculative_Loading_Functions::wp_get_speculation_rules_configuration();
 		if ( null === $configuration ) {
 			return null;
 		}
@@ -158,7 +158,7 @@ class WP_Speculative_Loading_Functions {
 		 * Otherwise, exclude specifically the URLs with a `_wpnonce` query parameter or any other query parameter
 		 * containing the word `nonce`.
 		 */
-		if ( get_option( 'permalink_structure' ) ) {
+		if ( WP_Option_Functions::get_option( 'permalink_structure' ) ) {
 			$base_href_exclude_paths[] = $prefixer->prefix_path_pattern( '/*\\?(.+)', 'home' );
 		} else {
 			$base_href_exclude_paths[] = $prefixer->prefix_path_pattern( '/*\\?*(^|&)*nonce*=*', 'home' );
@@ -261,13 +261,13 @@ class WP_Speculative_Loading_Functions {
 
 	/** @see wp_print_speculation_rules() */
 	public static function wp_print_speculation_rules(): void {
-		$speculation_rules = wp_get_speculation_rules();
+		$speculation_rules = WP_Speculative_Loading_Functions::wp_get_speculation_rules();
 		if ( null === $speculation_rules ) {
 			return;
 		}
 
-		wp_print_inline_script_tag(
-			(string) wp_json_encode(
+		WP_Script_Loader_Functions::wp_print_inline_script_tag(
+			(string) WP_Functions_Functions::wp_json_encode(
 				$speculation_rules,
 				JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
 			),

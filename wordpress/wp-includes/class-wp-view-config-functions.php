@@ -119,7 +119,7 @@ class WP_View_Config_Functions {
 		);
 		$all_items_title = __( 'All items' );
 		if ( 'postType' === $kind ) {
-			$post_type_object = get_post_type_object( $name );
+			$post_type_object = WP_Post_Functions::get_post_type_object( $name );
 			if ( $post_type_object && ! empty( $post_type_object->labels->all_items ) ) {
 				$all_items_title = $post_type_object->labels->all_items;
 			}
@@ -135,7 +135,7 @@ class WP_View_Config_Functions {
 			'default_view'    => $default_view,
 			'default_layouts' => $default_layouts,
 			'view_list'       => $view_list,
-			'form'            => 'postType' === $kind ? _wp_get_default_posttype_form() : array(),
+			'form'            => 'postType' === $kind ? WP_View_Config_Functions::_wp_get_default_posttype_form() : array(),
 		);
 
 		$data = new WP_View_Config_Data( $config );
@@ -330,14 +330,14 @@ class WP_View_Config_Functions {
 		$categories['uncategorized'] ??= __( 'Uncategorized' );
 
 		// Also gather user-created pattern categories (wp_pattern_category taxonomy).
-		$user_terms = get_terms(
+		$user_terms = WP_Taxonomy_Functions::get_terms(
 			array(
 				'taxonomy'   => 'wp_pattern_category',
 				'hide_empty' => false,
 			)
 		);
 
-		if ( ! is_wp_error( $user_terms ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $user_terms ) ) {
 			foreach ( $user_terms as $term ) {
 				$categories[ $term->slug ] = $term->name;
 			}
@@ -423,7 +423,7 @@ class WP_View_Config_Functions {
 			),
 		);
 
-		$areas = get_allowed_block_template_part_areas();
+		$areas = WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas();
 
 		// Ensure default areas appear in a consistent order.
 		$preferred_order = array( 'header', 'footer', 'sidebar', 'navigation-overlay', 'uncategorized' );
@@ -583,7 +583,7 @@ class WP_View_Config_Functions {
 			),
 		);
 
-		$templates = get_block_templates( array(), 'wp_template' );
+		$templates = WP_Block_Template_Utils_Functions::get_block_templates( array(), 'wp_template' );
 
 		// Collect unique authors, tracking whether they come from a registered
 		// source (theme, plugin, site) so we can sort those before user ones.
@@ -635,7 +635,7 @@ class WP_View_Config_Functions {
 			$author_text = '';
 			switch ( $original_source ) {
 				case 'theme':
-					$theme_name  = wp_get_theme( $template->theme )->get( 'Name' );
+					$theme_name  = WP_Theme_Functions::wp_get_theme( $template->theme )->get( 'Name' );
 					$author_text = empty( $theme_name ) ? $template->theme : $theme_name;
 					break;
 				case 'plugin':
@@ -644,14 +644,14 @@ class WP_View_Config_Functions {
 					}
 					$plugin_name = '';
 					if ( isset( $template->plugin ) ) {
-						$plugins = wp_get_active_and_valid_plugins();
+						$plugins = WP_Load_Functions::wp_get_active_and_valid_plugins();
 
 						foreach ( $plugins as $plugin_file ) {
-							$plugin_basename      = plugin_basename( $plugin_file );
+							$plugin_basename      = WP_Plugin_Functions::plugin_basename( $plugin_file );
 							list( $plugin_slug, ) = explode( '/', $plugin_basename );
 
 							if ( $plugin_slug === $template->plugin ) {
-								$plugin_data = get_plugin_data( $plugin_file );
+								$plugin_data = WP_Admin_Plugin_Functions::get_plugin_data( $plugin_file );
 
 								if ( ! empty( $plugin_data['Name'] ) ) {
 									$plugin_name = $plugin_data['Name'];
@@ -667,8 +667,8 @@ class WP_View_Config_Functions {
 					 * compatibility with templates that were registered before the plugin attribute was added.
 					 */
 					if ( '' === $plugin_name ) {
-						$plugins         = get_plugins();
-						$plugin_basename = plugin_basename( sanitize_text_field( $template->theme . '.php' ) );
+						$plugins         = WP_Admin_Plugin_Functions::get_plugins();
+						$plugin_basename = WP_Plugin_Functions::plugin_basename( WP_Formatting_Functions::sanitize_text_field( $template->theme . '.php' ) );
 						if ( isset( $plugins[ $plugin_basename ] ) && isset( $plugins[ $plugin_basename ]['Name'] ) ) {
 							$plugin_name = $plugins[ $plugin_basename ]['Name'];
 						} else {
@@ -678,7 +678,7 @@ class WP_View_Config_Functions {
 					$author_text = $plugin_name;
 					break;
 				case 'site':
-					$author_text = get_bloginfo( 'name' );
+					$author_text = WP_General_Template_Functions::get_bloginfo( 'name' );
 					break;
 				case 'user':
 					$author = get_user_by( 'id', $template->author );

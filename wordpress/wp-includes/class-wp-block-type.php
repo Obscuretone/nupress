@@ -439,7 +439,7 @@ class WP_Block_Type {
 			$filtered = array_filter( $value, 'is_string' );
 
 			if ( count( $filtered ) !== count( $value ) ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: %s: The '$value' argument. */
@@ -521,8 +521,8 @@ class WP_Block_Type {
 			// its default, if one exists. This occurs by virtue of the missing
 			// attributes loop immediately following. If there is not a default
 			// assigned, the attribute value should remain unset.
-			$is_valid = rest_validate_value_from_schema( $value, $schema, $attribute_name );
-			if ( is_wp_error( $is_valid ) ) {
+			$is_valid = WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema, $attribute_name );
+			if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
 				unset( $attributes[ $attribute_name ] );
 			}
 		}
@@ -548,7 +548,7 @@ class WP_Block_Type {
 	 *                           See WP_Block_Type::__construct() for information on accepted arguments.
 	 */
 	public function set_props( $args ) {
-		$args = wp_parse_args(
+		$args = WP_Functions_Functions::wp_parse_args(
 			$args,
 			array(
 				'render_callback' => null,

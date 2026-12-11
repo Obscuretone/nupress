@@ -149,7 +149,7 @@ final class WP_Connector_Registry {
 	 */
 	public function register( string $id, array $args ): ?array {
 		if ( ! preg_match( '/^[a-z0-9_-]+$/', $id ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__(
 					'Connector ID must contain only lowercase alphanumeric characters, hyphens, and underscores.'
@@ -160,10 +160,10 @@ final class WP_Connector_Registry {
 		}
 
 		if ( $this->is_registered( $id ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Connector ID. */
-				sprintf( __( 'Connector "%s" is already registered.' ), esc_html( $id ) ),
+				sprintf( __( 'Connector "%s" is already registered.' ), WP_Formatting_Functions::esc_html( $id ) ),
 				'7.0.0'
 			);
 			return null;
@@ -171,46 +171,46 @@ final class WP_Connector_Registry {
 
 		// Validate required fields.
 		if ( empty( $args['name'] ) || ! is_string( $args['name'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Connector ID. */
-				sprintf( __( 'Connector "%s" requires a non-empty "name" string.' ), esc_html( $id ) ),
+				sprintf( __( 'Connector "%s" requires a non-empty "name" string.' ), WP_Formatting_Functions::esc_html( $id ) ),
 				'7.0.0'
 			);
 			return null;
 		}
 
 		if ( empty( $args['type'] ) || ! is_string( $args['type'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Connector ID. */
-				sprintf( __( 'Connector "%s" requires a non-empty "type" string.' ), esc_html( $id ) ),
+				sprintf( __( 'Connector "%s" requires a non-empty "type" string.' ), WP_Formatting_Functions::esc_html( $id ) ),
 				'7.0.0'
 			);
 			return null;
 		}
 
 		if ( ! isset( $args['authentication'] ) || ! is_array( $args['authentication'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Connector ID. */
-				sprintf( __( 'Connector "%s" requires an "authentication" array.' ), esc_html( $id ) ),
+				sprintf( __( 'Connector "%s" requires an "authentication" array.' ), WP_Formatting_Functions::esc_html( $id ) ),
 				'7.0.0'
 			);
 			return null;
 		}
 
 		if ( empty( $args['authentication']['method'] ) || ! in_array( $args['authentication']['method'], array( 'api_key', 'application_password', 'none' ), true ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Connector ID. */
-				sprintf( __( 'Connector "%s" authentication method must be "api_key", "application_password", or "none".' ), esc_html( $id ) ),
+				sprintf( __( 'Connector "%s" authentication method must be "api_key", "application_password", or "none".' ), WP_Formatting_Functions::esc_html( $id ) ),
 				'7.0.0'
 			);
 			return null;
 		}
 
-		if ( 'ai_provider' === $args['type'] && ! wp_supports_ai() ) {
+		if ( 'ai_provider' === $args['type'] && ! WP_Ai_Client_Functions::wp_supports_ai() ) {
 			// No need for a `doing_it_wrong` as AI support is disabled intentionally.
 			return null;
 		}
@@ -237,10 +237,10 @@ final class WP_Connector_Registry {
 
 			if ( isset( $args['authentication']['setting_name'] ) ) {
 				if ( ! is_string( $args['authentication']['setting_name'] ) || '' === $args['authentication']['setting_name'] ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						/* translators: %s: Connector ID. */
-						sprintf( __( 'Connector "%s" authentication setting_name must be a non-empty string.' ), esc_html( $id ) ),
+						sprintf( __( 'Connector "%s" authentication setting_name must be a non-empty string.' ), WP_Formatting_Functions::esc_html( $id ) ),
 						'7.0.0'
 					);
 					return null;
@@ -252,10 +252,10 @@ final class WP_Connector_Registry {
 
 			if ( isset( $args['authentication']['constant_name'] ) ) {
 				if ( ! is_string( $args['authentication']['constant_name'] ) || '' === $args['authentication']['constant_name'] ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						/* translators: %s: Connector ID. */
-						sprintf( __( 'Connector "%s" authentication constant_name must be a non-empty string.' ), esc_html( $id ) ),
+						sprintf( __( 'Connector "%s" authentication constant_name must be a non-empty string.' ), WP_Formatting_Functions::esc_html( $id ) ),
 						'7.0.0'
 					);
 					return null;
@@ -264,10 +264,10 @@ final class WP_Connector_Registry {
 			}
 			if ( isset( $args['authentication']['env_var_name'] ) ) {
 				if ( ! is_string( $args['authentication']['env_var_name'] ) || '' === $args['authentication']['env_var_name'] ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						/* translators: %s: Connector ID. */
-						sprintf( __( 'Connector "%s" authentication env_var_name must be a non-empty string.' ), esc_html( $id ) ),
+						sprintf( __( 'Connector "%s" authentication env_var_name must be a non-empty string.' ), WP_Formatting_Functions::esc_html( $id ) ),
 						'7.0.0'
 					);
 					return null;
@@ -285,10 +285,10 @@ final class WP_Connector_Registry {
 
 			if ( isset( $args['plugin']['is_active'] ) ) {
 				if ( ! is_callable( $args['plugin']['is_active'] ) ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						/* translators: %s: Connector ID. */
-						sprintf( __( 'Connector "%s" plugin is_active must be callable.' ), esc_html( $id ) ),
+						sprintf( __( 'Connector "%s" plugin is_active must be callable.' ), WP_Formatting_Functions::esc_html( $id ) ),
 						'7.0.0'
 					);
 					return null;
@@ -327,10 +327,10 @@ final class WP_Connector_Registry {
 	 */
 	public function unregister( string $id ): ?array {
 		if ( ! $this->is_registered( $id ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Connector ID. */
-				sprintf( __( 'Connector "%s" not found.' ), esc_html( $id ) ),
+				sprintf( __( 'Connector "%s" not found.' ), WP_Formatting_Functions::esc_html( $id ) ),
 				'7.0.0'
 			);
 			return null;
@@ -393,10 +393,10 @@ final class WP_Connector_Registry {
 	 */
 	public function get_registered( string $id ): ?array {
 		if ( ! $this->is_registered( $id ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Connector ID. */
-				sprintf( __( 'Connector "%s" not found.' ), esc_html( $id ) ),
+				sprintf( __( 'Connector "%s" not found.' ), WP_Formatting_Functions::esc_html( $id ) ),
 				'7.0.0'
 			);
 			return null;
@@ -429,8 +429,8 @@ final class WP_Connector_Registry {
 	 * @param WP_Connector_Registry $registry The registry instance.
 	 */
 	public static function set_instance( WP_Connector_Registry $registry ): void {
-		if ( ! doing_action( 'init' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::doing_action( 'init' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The connector registry instance must be set during the <code>init</code> action.' ),
 				'7.0.0'

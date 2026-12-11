@@ -169,14 +169,14 @@ class WP_AI_Client_Prompt_Builder extends WP_AI_Client_Builder {
 		foreach ( $abilities as $ability ) {
 			if ( is_string( $ability ) ) {
 				$ability_name = $ability;
-				$ability      = wp_get_ability( $ability );
+				$ability      = WP_Abilities_Api_Functions::wp_get_ability( $ability );
 				if ( ! $ability ) {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						sprintf(
 							/* translators: %s: string value of the ability name. */
 							__( 'The ability %s was not found.' ),
-							'<code>' . esc_html( $ability_name ) . '</code>'
+							'<code>' . WP_Formatting_Functions::esc_html( $ability_name ) . '</code>'
 						),
 						'7.0.0'
 					);
@@ -190,7 +190,7 @@ class WP_AI_Client_Prompt_Builder extends WP_AI_Client_Builder {
 			}
 
 			$function_name = WP_AI_Client_Ability_Function_Resolver::ability_name_to_function_name( $ability->get_name() );
-			$input_schema  = wp_prepare_json_schema_for_client( $ability->get_input_schema() );
+			$input_schema  = WP_Json_Schema_Functions::wp_prepare_json_schema_for_client( $ability->get_input_schema() );
 
 			$declarations[] = new FunctionDeclaration(
 				$function_name,

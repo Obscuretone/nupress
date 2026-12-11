@@ -85,7 +85,7 @@ class WP_Http_Curl {
 			'filename'    => null,
 		);
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
 		if ( isset( $parsed_args['headers']['User-Agent'] ) ) {
 			$parsed_args['user-agent'] = $parsed_args['headers']['User-Agent'];

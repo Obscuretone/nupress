@@ -62,7 +62,7 @@ class WP_Font_Utils {
 			return '';
 		}
 
-		$output          = sanitize_text_field( $font_family );
+		$output          = WP_Formatting_Functions::sanitize_text_field( $font_family );
 		$formatted_items = array();
 		if ( str_contains( $output, ',' ) ) {
 			$items = explode( ',', $output );
@@ -109,7 +109,7 @@ class WP_Font_Utils {
 			'fontStretch'  => '100%',
 			'unicodeRange' => 'U+0-10FFFF',
 		);
-		$settings = wp_parse_args( $settings, $defaults );
+		$settings = WP_Functions_Functions::wp_parse_args( $settings, $defaults );
 		if ( function_exists( 'mb_strtolower' ) ) {
 			$font_family = mb_strtolower( $settings['fontFamily'] );
 		} else {
@@ -153,7 +153,7 @@ class WP_Font_Utils {
 			$slug_elements
 		);
 
-		return sanitize_text_field( implode( ';', $slug_elements ) );
+		return WP_Formatting_Functions::sanitize_text_field( implode( ';', $slug_elements ) );
 	}
 
 	/**
@@ -188,7 +188,7 @@ class WP_Font_Utils {
 			$is_schema_array = is_array( $schema[ $key ] ) && ! is_callable( $schema[ $key ] );
 
 			if ( $is_value_array && $is_schema_array ) {
-				if ( wp_is_numeric_array( $value ) ) {
+				if ( WP_Functions_Functions::wp_is_numeric_array( $value ) ) {
 					// If indexed, process each item in the array.
 					foreach ( $value as $item_key => $item_value ) {
 						$tree[ $key ][ $item_key ] = isset( $schema[ $key ][0] ) && is_array( $schema[ $key ][0] )

@@ -8,7 +8,7 @@
 class WP_Blocks_Playlist_Functions {
 	/** @see render_block_core_playlist() */
 	public static function render_block_core_playlist( $attributes, $content, $block ) {
-		$playlist_id              = wp_unique_id( 'playlist-' );
+		$playlist_id              = WP_Functions_Functions::wp_unique_id( 'playlist-' );
 		$playlist_tracks          = array();
 		$tracks_data              = array();
 		$show_play_button_artwork = ! empty( $attributes['showPlayButtonArtwork'] );
@@ -56,13 +56,13 @@ class WP_Blocks_Playlist_Functions {
 					// so we use wp_strip_all_tags() instead of esc_html() to prevent
 					// HTML injection without double-encoding. URLs still use esc_url().
 					$tracks_data[ $track_id ] = array(
-						'url'       => esc_url( $url ),
-						'title'     => wp_strip_all_tags( $title ),
-						'artist'    => wp_strip_all_tags( $artist ),
-						'album'     => wp_strip_all_tags( $album ),
-						'image'     => esc_url( $image ),
-						'imageAlt'  => wp_strip_all_tags( $image_alt ),
-						'ariaLabel' => wp_strip_all_tags( $aria_label ),
+						'url'       => WP_Formatting_Functions::esc_url( $url ),
+						'title'     => WP_Formatting_Functions::wp_strip_all_tags( $title ),
+						'artist'    => WP_Formatting_Functions::wp_strip_all_tags( $artist ),
+						'album'     => WP_Formatting_Functions::wp_strip_all_tags( $album ),
+						'image'     => WP_Formatting_Functions::esc_url( $image ),
+						'imageAlt'  => WP_Formatting_Functions::wp_strip_all_tags( $image_alt ),
+						'ariaLabel' => WP_Formatting_Functions::wp_strip_all_tags( $aria_label ),
 					);
 				}
 			}
@@ -72,11 +72,11 @@ class WP_Blocks_Playlist_Functions {
 			return '';
 		}
 
-		wp_enqueue_script_module( '@wordpress/block-library/playlist/view' );
+		WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/playlist/view' );
 
 		// Add the playlist tracks to the global state,
 		// but keep them isolated from other playlists with the help of playlistId.
-		wp_interactivity_state(
+		WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_state(
 			'core/playlist',
 			array(
 				'playlists' => array(
@@ -103,25 +103,25 @@ class WP_Blocks_Playlist_Functions {
 		if ( ! empty( $attributes['waveformColor'] ) ) {
 			$waveform_color_attribute = sprintf(
 				' data-waveform-player-color="%s"',
-				esc_attr( $attributes['waveformColor'] )
+				WP_Formatting_Functions::esc_attr( $attributes['waveformColor'] )
 			);
 		}
 		if ( ! empty( $attributes['waveformGradient'] ) ) {
 			$waveform_gradient_attribute = sprintf(
 				' data-waveform-player-gradient="%s"',
-				esc_attr( $attributes['waveformGradient'] )
+				WP_Formatting_Functions::esc_attr( $attributes['waveformGradient'] )
 			);
 		}
 		if ( ! empty( $attributes['waveformBackgroundColor'] ) ) {
 			$waveform_background_color_attribute = sprintf(
 				' data-waveform-player-background-color="%s"',
-				esc_attr( $attributes['waveformBackgroundColor'] )
+				WP_Formatting_Functions::esc_attr( $attributes['waveformBackgroundColor'] )
 			);
 		}
 		if ( ! empty( $attributes['waveformBackgroundGradient'] ) ) {
 			$waveform_background_gradient_attribute = sprintf(
 				' data-waveform-player-background-gradient="%s"',
-				esc_attr( $attributes['waveformBackgroundGradient'] )
+				WP_Formatting_Functions::esc_attr( $attributes['waveformBackgroundGradient'] )
 			);
 		}
 		$html = '<div class="wp-block-playlist__waveform-player"' .
@@ -160,7 +160,7 @@ class WP_Blocks_Playlist_Functions {
 			$processor->set_attribute( 'data-wp-interactive', 'core/playlist' );
 			$processor->set_attribute(
 				'data-wp-context',
-				wp_json_encode(
+				WP_Functions_Functions::wp_json_encode(
 					array(
 						'playlistId'            => $playlist_id,
 						'currentId'             => $playlist_tracks[0],
@@ -188,7 +188,7 @@ class WP_Blocks_Playlist_Functions {
 
 			$processor->set_attribute(
 				'data-wp-context',
-				wp_json_encode(
+				WP_Functions_Functions::wp_json_encode(
 					array(
 						'trackId' => $track_id,
 					)
@@ -203,7 +203,7 @@ class WP_Blocks_Playlist_Functions {
 
 	/** @see register_block_core_playlist() */
 	public static function register_block_core_playlist() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/playlist',
 			array(
 				'render_callback' => 'render_block_core_playlist',

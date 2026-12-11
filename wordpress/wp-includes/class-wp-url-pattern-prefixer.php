@@ -38,7 +38,7 @@ class WP_URL_Pattern_Prefixer {
 		if ( count( $contexts ) > 0 ) {
 			$this->contexts = array_map(
 				static function ( string $str ): string {
-					return self::escape_pattern_string( trailingslashit( $str ) );
+					return self::escape_pattern_string( WP_Formatting_Functions::trailingslashit( $str ) );
 				},
 				$contexts
 			);
@@ -64,9 +64,9 @@ class WP_URL_Pattern_Prefixer {
 	public function prefix_path_pattern( string $path_pattern, string $context = 'home' ): string {
 		// If context path does not exist, the context is invalid.
 		if ( ! isset( $this->contexts[ $context ] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__FUNCTION__,
-				esc_html(
+				WP_Formatting_Functions::esc_html(
 					sprintf(
 						/* translators: %s: context string */
 						__( 'Invalid URL pattern context %s.' ),
@@ -110,13 +110,13 @@ class WP_URL_Pattern_Prefixer {
 	 */
 	public static function get_default_contexts(): array {
 		return array(
-			'home'       => self::escape_pattern_string( trailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ) ),
-			'site'       => self::escape_pattern_string( trailingslashit( (string) wp_parse_url( site_url( '/' ), PHP_URL_PATH ) ) ),
-			'uploads'    => self::escape_pattern_string( trailingslashit( (string) wp_parse_url( wp_upload_dir( null, false )['baseurl'], PHP_URL_PATH ) ) ),
-			'content'    => self::escape_pattern_string( trailingslashit( (string) wp_parse_url( content_url(), PHP_URL_PATH ) ) ),
-			'plugins'    => self::escape_pattern_string( trailingslashit( (string) wp_parse_url( plugins_url(), PHP_URL_PATH ) ) ),
-			'template'   => self::escape_pattern_string( trailingslashit( (string) wp_parse_url( get_stylesheet_directory_uri(), PHP_URL_PATH ) ) ),
-			'stylesheet' => self::escape_pattern_string( trailingslashit( (string) wp_parse_url( get_template_directory_uri(), PHP_URL_PATH ) ) ),
+			'home'       => self::escape_pattern_string( WP_Formatting_Functions::trailingslashit( (string) WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::home_url( '/' ), PHP_URL_PATH ) ) ),
+			'site'       => self::escape_pattern_string( WP_Formatting_Functions::trailingslashit( (string) WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::site_url( '/' ), PHP_URL_PATH ) ) ),
+			'uploads'    => self::escape_pattern_string( WP_Formatting_Functions::trailingslashit( (string) WP_HTTP_Functions::wp_parse_url( WP_Functions_Functions::wp_upload_dir( null, false )['baseurl'], PHP_URL_PATH ) ) ),
+			'content'    => self::escape_pattern_string( WP_Formatting_Functions::trailingslashit( (string) WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::content_url(), PHP_URL_PATH ) ) ),
+			'plugins'    => self::escape_pattern_string( WP_Formatting_Functions::trailingslashit( (string) WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::plugins_url(), PHP_URL_PATH ) ) ),
+			'template'   => self::escape_pattern_string( WP_Formatting_Functions::trailingslashit( (string) WP_HTTP_Functions::wp_parse_url( WP_Theme_Functions::get_stylesheet_directory_uri(), PHP_URL_PATH ) ) ),
+			'stylesheet' => self::escape_pattern_string( WP_Formatting_Functions::trailingslashit( (string) WP_HTTP_Functions::wp_parse_url( WP_Theme_Functions::get_template_directory_uri(), PHP_URL_PATH ) ) ),
 		);
 	}
 

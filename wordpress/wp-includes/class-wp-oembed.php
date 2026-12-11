@@ -52,7 +52,7 @@ class WP_oEmbed {
 	 * @since 2.9.0
 	 */
 	public function __construct() {
-		$host      = urlencode( home_url() );
+		$host      = urlencode( WP_Link_Template_Functions::home_url() );
 		$providers = array(
 			'#https?://((m|www)\.)?youtube\.com/watch.*#i' => array( 'https://www.youtube.com/oembed', true ),
 			'#https?://((m|www)\.)?youtube\.com/playlist.*#i' => array( 'https://www.youtube.com/oembed', true ),
@@ -228,13 +228,13 @@ class WP_oEmbed {
 		foreach ( $providers as $match_mask => $data ) {
 			$provider = $this->sanitize_provider( $match_mask, $data );
 			if ( null === $provider ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					sprintf(
 						/* translators: 1: oembed_providers, 2: The oEmbed provider URL pattern. */
 						__( 'The oEmbed provider data returned by the %1$s filter at key %2$s is malformed. The providers array must be a mapping of provider URL patterns to a tuple array consisting of a provider endpoint URL string at index 0 and an optional boolean regex flag at index 1.' ),
 						'<code>oembed_providers</code>',
-						'<code>' . esc_html( (string) $match_mask ) . '</code>'
+						'<code>' . WP_Formatting_Functions::esc_html( (string) $match_mask ) . '</code>'
 					),
 					'7.1.0'
 				);
@@ -244,7 +244,7 @@ class WP_oEmbed {
 		}
 
 		// Fix any embeds that contain new lines in the middle of the HTML which breaks wpautop().
-		add_filter( 'oembed_dataparse', array( $this, '_strip_newlines' ), 10, 3 );
+		WP_Plugin_Functions::add_filter( 'oembed_dataparse', array( $this, '_strip_newlines' ), 10, 3 );
 	}
 
 	/**
@@ -313,7 +313,7 @@ class WP_oEmbed {
 	 * @return string|false The oEmbed provider URL on success, false on failure.
 	 */
 	public function get_provider( $url, $args = '' ) {
-		$args = wp_parse_args( $args );
+		$args = WP_Functions_Functions::wp_parse_args( $args );
 
 		$provider = false;
 
@@ -409,7 +409,7 @@ class WP_oEmbed {
 	 * @return object|false The result in the form of an object on success, false on failure.
 	 */
 	public function get_data( $url, $args = '' ) {
-		$args = wp_parse_args( $args );
+		$args = WP_Functions_Functions::wp_parse_args( $args );
 
 		$provider = $this->get_provider( $url, $args );
 
@@ -504,8 +504,8 @@ class WP_oEmbed {
 		$args = apply_filters( 'oembed_remote_get_args', $args, $url );
 
 		// Fetch URL content.
-		$request = wp_safe_remote_get( $url, $args );
-		$html    = wp_remote_retrieve_body( $request );
+		$request = WP_HTTP_Functions::wp_safe_remote_get( $url, $args );
+		$html    = WP_HTTP_Functions::wp_remote_retrieve_body( $request );
 		if ( $html ) {
 
 			/**
@@ -543,7 +543,7 @@ class WP_oEmbed {
 
 			if ( $tagfound && preg_match_all( '#<link([^<>]+)/?>#iU', $html, $links ) ) {
 				foreach ( $links[1] as $link ) {
-					$atts = shortcode_parse_atts( $link );
+					$atts = WP_Shortcodes_Functions::shortcode_parse_atts( $link );
 
 					if ( ! empty( $atts['type'] ) && ! empty( $linktypes[ $atts['type'] ] ) && ! empty( $atts['href'] ) ) {
 						$providers[ $linktypes[ $atts['type'] ] ] = htmlspecialchars_decode( $atts['href'] );
@@ -579,12 +579,12 @@ class WP_oEmbed {
 	 * @return object|false The result in the form of an object on success, false on failure.
 	 */
 	public function fetch( $provider, $url, $args = '' ) {
-		$args = wp_parse_args( $args, wp_embed_defaults( $url ) );
+		$args = WP_Functions_Functions::wp_parse_args( $args, WP_Embed_Functions::wp_embed_defaults( $url ) );
 
-		$provider = add_query_arg( 'maxwidth', (int) $args['width'], $provider );
-		$provider = add_query_arg( 'maxheight', (int) $args['height'], $provider );
-		$provider = add_query_arg( 'url', urlencode( $url ), $provider );
-		$provider = add_query_arg( 'dnt', 1, $provider );
+		$provider = WP_Functions_Functions::add_query_arg( 'maxwidth', (int) $args['width'], $provider );
+		$provider = WP_Functions_Functions::add_query_arg( 'maxheight', (int) $args['height'], $provider );
+		$provider = WP_Functions_Functions::add_query_arg( 'url', urlencode( $url ), $provider );
+		$provider = WP_Functions_Functions::add_query_arg( 'dnt', 1, $provider );
 
 		/**
 		 * Filters the oEmbed URL to be fetched.
@@ -601,11 +601,11 @@ class WP_oEmbed {
 
 		foreach ( array( 'json', 'xml' ) as $format ) {
 			$result = $this->_fetch_with_format( $provider, $format );
-			if ( is_wp_error( $result ) && 'not-implemented' === $result->get_error_code() ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) && 'not-implemented' === $result->get_error_code() ) {
 				continue;
 			}
 
-			return ( $result && ! is_wp_error( $result ) ) ? $result : false;
+			return ( $result && ! WP_Load_Functions::is_wp_error( $result ) ) ? $result : false;
 		}
 
 		return false;
@@ -621,18 +621,18 @@ class WP_oEmbed {
 	 * @return object|false|WP_Error The result in the form of an object on success, false on failure.
 	 */
 	private function _fetch_with_format( $provider_url_with_args, $format ) {
-		$provider_url_with_args = add_query_arg( 'format', $format, $provider_url_with_args );
+		$provider_url_with_args = WP_Functions_Functions::add_query_arg( 'format', $format, $provider_url_with_args );
 
 		/** This filter is documented in wp-includes/class-wp-oembed.php */
 		$args = apply_filters( 'oembed_remote_get_args', array(), $provider_url_with_args );
 
-		$response = wp_safe_remote_get( $provider_url_with_args, $args );
+		$response = WP_HTTP_Functions::wp_safe_remote_get( $provider_url_with_args, $args );
 
-		if ( 501 === wp_remote_retrieve_response_code( $response ) ) {
+		if ( 501 === WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
 			return new WP_Error( 'not-implemented' );
 		}
 
-		$body = wp_remote_retrieve_body( $response );
+		$body = WP_HTTP_Functions::wp_remote_retrieve_body( $response );
 		if ( ! $body ) {
 			return false;
 		}
@@ -760,7 +760,7 @@ class WP_oEmbed {
 				}
 
 				$title  = ! empty( $data->title ) && is_string( $data->title ) ? $data->title : '';
-				$return = '<a href="' . esc_url( $url ) . '"><img src="' . esc_url( $data->url ) . '" alt="' . esc_attr( $title ) . '" width="' . esc_attr( $data->width ) . '" height="' . esc_attr( $data->height ) . '" /></a>';
+				$return = '<a href="' . WP_Formatting_Functions::esc_url( $url ) . '"><img src="' . WP_Formatting_Functions::esc_url( $data->url ) . '" alt="' . WP_Formatting_Functions::esc_attr( $title ) . '" width="' . WP_Formatting_Functions::esc_attr( $data->width ) . '" height="' . WP_Formatting_Functions::esc_attr( $data->height ) . '" /></a>';
 				break;
 
 			case 'video':
@@ -772,7 +772,7 @@ class WP_oEmbed {
 
 			case 'link':
 				if ( ! empty( $data->title ) && is_string( $data->title ) ) {
-					$return = '<a href="' . esc_url( $url ) . '">' . esc_html( $data->title ) . '</a>';
+					$return = '<a href="' . WP_Formatting_Functions::esc_url( $url ) . '">' . WP_Formatting_Functions::esc_html( $data->title ) . '</a>';
 				}
 				break;
 

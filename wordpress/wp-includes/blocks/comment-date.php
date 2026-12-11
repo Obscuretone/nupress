@@ -27,4 +27,4 @@ function render_block_core_comment_date( $attributes, $content, $block ) {
 function register_block_core_comment_date() {
 	return WP_Blocks_Comment_Date_Functions::register_block_core_comment_date();
 }
-add_action( 'init', 'register_block_core_comment_date' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comment_date' );

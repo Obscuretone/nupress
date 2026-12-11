@@ -9,7 +9,7 @@ class WP_Blocks_Comments_Title_Functions {
 	/** @see render_block_core_comments_title() */
 	public static function render_block_core_comments_title( $attributes ) {
 
-		if ( post_password_required() ) {
+		if ( WP_Post_Template_Functions::post_password_required() ) {
 			return;
 		}
 
@@ -17,8 +17,8 @@ class WP_Blocks_Comments_Title_Functions {
 		$show_post_title     = ! empty( $attributes['showPostTitle'] ) && $attributes['showPostTitle'];
 		$show_comments_count = ! empty( $attributes['showCommentsCount'] ) && $attributes['showCommentsCount'];
 		$wrapper_attributes  = get_block_wrapper_attributes( array( 'class' => $align_class_name ) );
-		$comments_count      = get_comments_number();
-		$post_title          = get_the_title();
+		$comments_count      = WP_Comment_Template_Functions::get_comments_number();
+		$post_title          = WP_Post_Template_Functions::get_the_title();
 		$tag_name            = 'h2';
 		if ( isset( $attributes['level'] ) ) {
 			$tag_name = 'h' . $attributes['level'];
@@ -41,7 +41,7 @@ class WP_Blocks_Comments_Title_Functions {
 							'%1$s responses to &#8220;%2$s&#8221;',
 							$comments_count
 						),
-						number_format_i18n( $comments_count ),
+						WP_Functions_Functions::number_format_i18n( $comments_count ),
 						$post_title
 					);
 				}
@@ -51,7 +51,7 @@ class WP_Blocks_Comments_Title_Functions {
 				$comments_title = sprintf(
 					/* translators: %s: Number of comments. */
 					_n( '%s response', '%s responses', $comments_count ),
-					number_format_i18n( $comments_count )
+					WP_Functions_Functions::number_format_i18n( $comments_count )
 				);
 			}
 		} elseif ( $show_post_title ) {
@@ -78,7 +78,7 @@ class WP_Blocks_Comments_Title_Functions {
 
 	/** @see register_block_core_comments_title() */
 	public static function register_block_core_comments_title() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/comments-title',
 			array(
 				'render_callback' => 'render_block_core_comments_title',

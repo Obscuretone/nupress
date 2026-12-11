@@ -33,7 +33,7 @@ class WP_Json_Schema_Functions {
 						$candidate_schema['type'] = $schema['type'];
 					}
 
-					if ( _wp_json_schema_matches_type( $value, $candidate_schema, 'array' ) ) {
+					if ( WP_Json_Schema_Functions::_wp_json_schema_matches_type( $value, $candidate_schema, 'array' ) ) {
 						$matching_schema = $candidate_schema;
 						break;
 					}
@@ -43,11 +43,11 @@ class WP_Json_Schema_Functions {
 			// Like rest_filter_response_by_context(), use the first matching oneOf branch.
 			if ( null === $matching_schema ) {
 				$matching_schema = 'anyOf' === $keyword
-					? rest_find_any_matching_schema( $value, $schema, '' )
-					: rest_find_one_matching_schema( $value, $schema, '', true );
+					? WP_REST_Api_Functions::rest_find_any_matching_schema( $value, $schema, '' )
+					: WP_REST_Api_Functions::rest_find_one_matching_schema( $value, $schema, '', true );
 			}
 
-			if ( is_wp_error( $matching_schema ) ) {
+			if ( WP_Load_Functions::is_wp_error( $matching_schema ) ) {
 				continue;
 			}
 
@@ -55,7 +55,7 @@ class WP_Json_Schema_Functions {
 				$schema['type'] = $matching_schema['type'];
 			}
 
-			$value = wp_prepare_json_value_for_client( $value, $matching_schema );
+			$value = WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $value, $matching_schema );
 		}
 
 		$is_array_value = is_array( $value );
@@ -78,7 +78,7 @@ class WP_Json_Schema_Functions {
 				if ( isset( $schema['properties'][ $property ] ) && is_array( $schema['properties'][ $property ] ) ) {
 					$property_schema = $schema['properties'][ $property ];
 				} else {
-					$property_schema = rest_find_matching_pattern_property_schema( $property, $schema );
+					$property_schema = WP_REST_Api_Functions::rest_find_matching_pattern_property_schema( $property, $schema );
 					if ( null === $property_schema && isset( $schema['additionalProperties'] ) && is_array( $schema['additionalProperties'] ) ) {
 						$property_schema = $schema['additionalProperties'];
 					}
@@ -88,7 +88,7 @@ class WP_Json_Schema_Functions {
 					continue;
 				}
 
-				$property_value = wp_prepare_json_value_for_client( $property_value, $property_schema );
+				$property_value = WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $property_value, $property_schema );
 				if ( is_array( $value ) ) {
 					$value[ $property ] = $property_value;
 				} else {
@@ -97,7 +97,7 @@ class WP_Json_Schema_Functions {
 			}
 		} elseif ( $allows_array && $is_array_value && isset( $schema['items'] ) && is_array( $schema['items'] ) ) {
 			foreach ( $value as $index => $item ) {
-				$value[ $index ] = wp_prepare_json_value_for_client( $item, $schema['items'] );
+				$value[ $index ] = WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $item, $schema['items'] );
 			}
 		}
 
@@ -106,7 +106,7 @@ class WP_Json_Schema_Functions {
 
 	/** @see wp_get_json_schema_allowed_keywords() */
 	public static function wp_get_json_schema_allowed_keywords( string $schema_profile = 'rest-api' ): array {
-		$rest_keywords = rest_get_allowed_schema_keywords();
+		$rest_keywords = WP_REST_Api_Functions::rest_get_allowed_schema_keywords();
 
 		$keywords_by_profile = array(
 			'rest-api' => $rest_keywords,
@@ -146,15 +146,15 @@ class WP_Json_Schema_Functions {
 
 	/** @see wp_prepare_json_schema_for_client() */
 	public static function wp_prepare_json_schema_for_client( array $schema, string $schema_profile = 'draft-04' ): array {
-		$allowed_keywords = array_fill_keys( wp_get_json_schema_allowed_keywords( $schema_profile ), true );
+		$allowed_keywords = array_fill_keys( WP_Json_Schema_Functions::wp_get_json_schema_allowed_keywords( $schema_profile ), true );
 
-		return _wp_prepare_json_schema_for_client_with_allowed_keywords( $schema, $allowed_keywords );
+		return WP_Json_Schema_Functions::_wp_prepare_json_schema_for_client_with_allowed_keywords( $schema, $allowed_keywords );
 	}
 
 	/** @see _wp_prepare_json_schema_for_client_with_allowed_keywords() */
 	public static function _wp_prepare_json_schema_for_client_with_allowed_keywords( array $schema, array $allowed_keywords ): array {
 		if ( array_key_exists( 'default', $schema ) ) {
-			$schema['default'] = wp_prepare_json_value_for_client( $schema['default'], $schema );
+			$schema['default'] = WP_Json_Schema_Functions::wp_prepare_json_value_for_client( $schema['default'], $schema );
 		}
 
 		$schema = array_intersect_key( $schema, $allowed_keywords );
@@ -173,7 +173,7 @@ class WP_Json_Schema_Functions {
 			$has_required_array = isset( $schema['required'] ) && is_array( $schema['required'] );
 			$required           = array();
 			foreach ( $schema['properties'] as $property => &$property_schema ) {
-				if ( is_array( $property_schema ) && ! wp_is_numeric_array( $property_schema ) && isset( $property_schema['required'] ) && is_bool( $property_schema['required'] ) ) {
+				if ( is_array( $property_schema ) && ! WP_Functions_Functions::wp_is_numeric_array( $property_schema ) && isset( $property_schema['required'] ) && is_bool( $property_schema['required'] ) ) {
 					if ( ! $has_required_array && true === $property_schema['required'] ) {
 						$required[] = (string) $property;
 					}
@@ -207,8 +207,8 @@ class WP_Json_Schema_Functions {
 		foreach ( array( 'properties', 'patternProperties', 'definitions', 'dependencies' ) as $keyword ) {
 			if ( isset( $schema[ $keyword ] ) && is_array( $schema[ $keyword ] ) ) {
 				foreach ( $schema[ $keyword ] as $key => $child_schema ) {
-					if ( is_array( $child_schema ) && ! wp_is_numeric_array( $child_schema ) ) {
-						$schema[ $keyword ][ $key ] = _wp_prepare_json_schema_for_client_with_allowed_keywords( $child_schema, $allowed_keywords );
+					if ( is_array( $child_schema ) && ! WP_Functions_Functions::wp_is_numeric_array( $child_schema ) ) {
+						$schema[ $keyword ][ $key ] = WP_Json_Schema_Functions::_wp_prepare_json_schema_for_client_with_allowed_keywords( $child_schema, $allowed_keywords );
 					}
 				}
 			}
@@ -216,19 +216,19 @@ class WP_Json_Schema_Functions {
 
 		// Single sub-schema keywords.
 		foreach ( array( 'not', 'additionalProperties', 'additionalItems' ) as $keyword ) {
-			if ( isset( $schema[ $keyword ] ) && is_array( $schema[ $keyword ] ) && ! wp_is_numeric_array( $schema[ $keyword ] ) ) {
-				$schema[ $keyword ] = _wp_prepare_json_schema_for_client_with_allowed_keywords( $schema[ $keyword ], $allowed_keywords );
+			if ( isset( $schema[ $keyword ] ) && is_array( $schema[ $keyword ] ) && ! WP_Functions_Functions::wp_is_numeric_array( $schema[ $keyword ] ) ) {
+				$schema[ $keyword ] = WP_Json_Schema_Functions::_wp_prepare_json_schema_for_client_with_allowed_keywords( $schema[ $keyword ], $allowed_keywords );
 			}
 		}
 
 		// Items: single schema or tuple array of schemas.
 		if ( isset( $schema['items'] ) && is_array( $schema['items'] ) ) {
-			if ( ! wp_is_numeric_array( $schema['items'] ) ) {
-				$schema['items'] = _wp_prepare_json_schema_for_client_with_allowed_keywords( $schema['items'], $allowed_keywords );
+			if ( ! WP_Functions_Functions::wp_is_numeric_array( $schema['items'] ) ) {
+				$schema['items'] = WP_Json_Schema_Functions::_wp_prepare_json_schema_for_client_with_allowed_keywords( $schema['items'], $allowed_keywords );
 			} else {
 				foreach ( $schema['items'] as $index => $item_schema ) {
-					if ( is_array( $item_schema ) && ! wp_is_numeric_array( $item_schema ) ) {
-						$schema['items'][ $index ] = _wp_prepare_json_schema_for_client_with_allowed_keywords( $item_schema, $allowed_keywords );
+					if ( is_array( $item_schema ) && ! WP_Functions_Functions::wp_is_numeric_array( $item_schema ) ) {
+						$schema['items'][ $index ] = WP_Json_Schema_Functions::_wp_prepare_json_schema_for_client_with_allowed_keywords( $item_schema, $allowed_keywords );
 					}
 				}
 			}
@@ -238,8 +238,8 @@ class WP_Json_Schema_Functions {
 		foreach ( array( 'anyOf', 'oneOf', 'allOf' ) as $keyword ) {
 			if ( isset( $schema[ $keyword ] ) && is_array( $schema[ $keyword ] ) ) {
 				foreach ( $schema[ $keyword ] as $index => $sub_schema ) {
-					if ( is_array( $sub_schema ) && ! wp_is_numeric_array( $sub_schema ) ) {
-						$schema[ $keyword ][ $index ] = _wp_prepare_json_schema_for_client_with_allowed_keywords( $sub_schema, $allowed_keywords );
+					if ( is_array( $sub_schema ) && ! WP_Functions_Functions::wp_is_numeric_array( $sub_schema ) ) {
+						$schema[ $keyword ][ $index ] = WP_Json_Schema_Functions::_wp_prepare_json_schema_for_client_with_allowed_keywords( $sub_schema, $allowed_keywords );
 					}
 				}
 			}
@@ -269,7 +269,7 @@ class WP_Json_Schema_Functions {
 					$sub_schema['type'] = $schema['type'];
 				}
 
-				if ( _wp_json_schema_matches_type( $value, $sub_schema, $type ) ) {
+				if ( WP_Json_Schema_Functions::_wp_json_schema_matches_type( $value, $sub_schema, $type ) ) {
 					continue 2;
 				}
 			}
@@ -284,7 +284,7 @@ class WP_Json_Schema_Functions {
 		// Explicit and inferred types must both validate through the requested type only.
 		$schema['type'] = $type;
 
-		return ! is_wp_error( rest_validate_value_from_schema( $value, $schema ) );
+		return ! WP_Load_Functions::is_wp_error( WP_REST_Api_Functions::rest_validate_value_from_schema( $value, $schema ) );
 	}
 
 	/** Registers the public functions declared by json-schema.php. */

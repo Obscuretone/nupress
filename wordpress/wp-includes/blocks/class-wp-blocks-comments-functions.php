@@ -16,7 +16,7 @@ class WP_Blocks_Comments_Functions {
 
 		$post_id = $block->context['postId'];
 		// Return early if there are no comments and comments are closed.
-		if ( ! comments_open( $post_id ) && (int) get_comments_number( $post_id ) === 0 ) {
+		if ( ! WP_Comment_Template_Functions::comments_open( $post_id ) && (int) WP_Comment_Template_Functions::get_comments_number( $post_id ) === 0 ) {
 			return '';
 		}
 
@@ -27,8 +27,8 @@ class WP_Blocks_Comments_Functions {
 		}
 
 		$post_before = $post;
-		$post        = get_post( $post_id );
-		setup_postdata( $post );
+		$post        = WP_Post_Functions::get_post( $post_id );
+		WP_Query_Functions::setup_postdata( $post );
 
 		ob_start();
 
@@ -37,9 +37,9 @@ class WP_Blocks_Comments_Functions {
 		 * Ideally this deprecation is removed from Core.
 		 * In the meantime, this removes it from the output.
 		 */
-		add_filter( 'deprecated_file_trigger_error', '__return_false' );
-		comments_template();
-		remove_filter( 'deprecated_file_trigger_error', '__return_false' );
+		WP_Plugin_Functions::add_filter( 'deprecated_file_trigger_error', '__return_false' );
+		WP_Comment_Template_Functions::comments_template();
+		WP_Plugin_Functions::remove_filter( 'deprecated_file_trigger_error', '__return_false' );
 
 		$output = ob_get_clean();
 		$post   = $post_before;
@@ -61,15 +61,15 @@ class WP_Blocks_Comments_Functions {
 		 * Enqueues scripts and styles required only for the legacy version. That is
 		 * why they are not defined in `block.json`.
 		 */
-		wp_enqueue_script( 'comment-reply' );
-		enqueue_legacy_post_comments_block_styles( $block->name );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'comment-reply' );
+		WP_Blocks_Comments_Functions::enqueue_legacy_post_comments_block_styles( $block->name );
 
 		return sprintf( '<div %1$s>%2$s</div>', $wrapper_attributes, $output );
 	}
 
 	/** @see register_block_core_comments() */
 	public static function register_block_core_comments() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/comments',
 			array(
 				'render_callback'   => 'render_block_core_comments',
@@ -80,8 +80,8 @@ class WP_Blocks_Comments_Functions {
 
 	/** @see comments_block_form_defaults() */
 	public static function comments_block_form_defaults( $fields ) {
-		if ( wp_is_block_theme() ) {
-			$fields['submit_button'] = '<input name="%1$s" type="submit" id="%2$s" class="%3$s wp-block-button__link ' . wp_theme_get_element_class_name( 'button' ) . '" value="%4$s" />';
+		if ( WP_Theme_Functions::wp_is_block_theme() ) {
+			$fields['submit_button'] = '<input name="%1$s" type="submit" id="%2$s" class="%3$s wp-block-button__link ' . WP_Theme_Functions::wp_theme_get_element_class_name( 'button' ) . '" value="%4$s" />';
 			$fields['submit_field']  = '<p class="form-submit wp-block-button">%1$s %2$s</p>';
 		}
 
@@ -99,7 +99,7 @@ class WP_Blocks_Comments_Functions {
 				'wp-block-button',
 			);
 			foreach ( $handles as $handle ) {
-				wp_enqueue_block_style( $block_name, array( 'handle' => $handle ) );
+				WP_Script_Loader_Functions::wp_enqueue_block_style( $block_name, array( 'handle' => $handle ) );
 			}
 			$are_styles_enqueued = true;
 		}
@@ -114,7 +114,7 @@ class WP_Blocks_Comments_Functions {
 		 * is about to be replaced by the type defined below.
 		 */
 		if ( $registry->is_registered( 'core/post-comments' ) ) {
-			unregister_block_type( 'core/post-comments' );
+			WP_Blocks_Functions::unregister_block_type( 'core/post-comments' );
 		}
 
 		// Recreate the legacy block metadata.
@@ -172,6 +172,6 @@ class WP_Blocks_Comments_Functions {
 		/** This filter is documented in wp-includes/blocks.php */
 		$metadata = apply_filters( 'block_type_metadata', $metadata );
 
-		register_block_type( 'core/post-comments', $metadata );
+		WP_Blocks_Functions::register_block_type( 'core/post-comments', $metadata );
 	}
 }

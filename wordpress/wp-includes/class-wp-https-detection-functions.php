@@ -8,16 +8,16 @@
 class WP_HTTPS_Detection_Functions {
 	/** @see wp_is_using_https() */
 	public static function wp_is_using_https() {
-		if ( ! wp_is_home_url_using_https() ) {
+		if ( ! WP_HTTPS_Detection_Functions::wp_is_home_url_using_https() ) {
 			return false;
 		}
 
-		return wp_is_site_url_using_https();
+		return WP_HTTPS_Detection_Functions::wp_is_site_url_using_https();
 	}
 
 	/** @see wp_is_home_url_using_https() */
 	public static function wp_is_home_url_using_https() {
-		return 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME );
+		return 'https' === WP_HTTP_Functions::wp_parse_url( WP_Link_Template_Functions::home_url(), PHP_URL_SCHEME );
 	}
 
 	/** @see wp_is_site_url_using_https() */
@@ -28,14 +28,14 @@ class WP_HTTPS_Detection_Functions {
 		 * current request is using.
 		 */
 		/** This filter is documented in wp-includes/link-template.php */
-		$site_url = apply_filters( 'site_url', get_option( 'siteurl' ), '', null, null );
+		$site_url = apply_filters( 'site_url', WP_Option_Functions::get_option( 'siteurl' ), '', null, null );
 
-		return 'https' === wp_parse_url( $site_url, PHP_URL_SCHEME );
+		return 'https' === WP_HTTP_Functions::wp_parse_url( $site_url, PHP_URL_SCHEME );
 	}
 
 	/** @see wp_is_https_supported() */
 	public static function wp_is_https_supported() {
-		$https_detection_errors = wp_get_https_detection_errors();
+		$https_detection_errors = WP_HTTPS_Detection_Functions::wp_get_https_detection_errors();
 
 		// If there are errors, HTTPS is not supported.
 		return empty( $https_detection_errors );
@@ -55,14 +55,14 @@ class WP_HTTPS_Detection_Functions {
 		 *                           or null to continue with the default behavior.
 		 */
 		$support_errors = apply_filters( 'pre_wp_get_https_detection_errors', null );
-		if ( is_wp_error( $support_errors ) ) {
+		if ( WP_Load_Functions::is_wp_error( $support_errors ) ) {
 			return $support_errors->errors;
 		}
 
 		$support_errors = new WP_Error();
 
-		$response = wp_remote_request(
-			home_url( '/', 'https' ),
+		$response = WP_HTTP_Functions::wp_remote_request(
+			WP_Link_Template_Functions::home_url( '/', 'https' ),
 			array(
 				'headers'   => array(
 					'Cache-Control' => 'no-cache',
@@ -71,9 +71,9 @@ class WP_HTTPS_Detection_Functions {
 			)
 		);
 
-		if ( is_wp_error( $response ) ) {
-			$unverified_response = wp_remote_request(
-				home_url( '/', 'https' ),
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
+			$unverified_response = WP_HTTP_Functions::wp_remote_request(
+				WP_Link_Template_Functions::home_url( '/', 'https' ),
 				array(
 					'headers'   => array(
 						'Cache-Control' => 'no-cache',
@@ -82,7 +82,7 @@ class WP_HTTPS_Detection_Functions {
 				)
 			);
 
-			if ( is_wp_error( $unverified_response ) ) {
+			if ( WP_Load_Functions::is_wp_error( $unverified_response ) ) {
 				$support_errors->add(
 					'https_request_failed',
 					__( 'HTTPS request failed.' )
@@ -97,10 +97,10 @@ class WP_HTTPS_Detection_Functions {
 			$response = $unverified_response;
 		}
 
-		if ( ! is_wp_error( $response ) ) {
-			if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
-				$support_errors->add( 'bad_response_code', wp_remote_retrieve_response_message( $response ) );
-			} elseif ( false === wp_is_local_html_output( wp_remote_retrieve_body( $response ) ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $response ) ) {
+			if ( 200 !== WP_HTTP_Functions::wp_remote_retrieve_response_code( $response ) ) {
+				$support_errors->add( 'bad_response_code', WP_HTTP_Functions::wp_remote_retrieve_response_message( $response ) );
+			} elseif ( false === WP_HTTPS_Detection_Functions::wp_is_local_html_output( WP_HTTP_Functions::wp_remote_retrieve_body( $response ) ) ) {
 				$support_errors->add( 'bad_response_source', __( 'It looks like the response did not come from this site.' ) );
 			}
 		}
@@ -111,15 +111,15 @@ class WP_HTTPS_Detection_Functions {
 	/** @see wp_is_local_html_output() */
 	public static function wp_is_local_html_output( $html ) {
 		// 1. Check if HTML includes the site's Really Simple Discovery link.
-		if ( has_action( 'wp_head', 'rsd_link' ) ) {
-			$pattern = preg_replace( '#^https?:(?=//)#', '', esc_url( site_url( 'xmlrpc.php?rsd', 'rpc' ) ) ); // See rsd_link().
+		if ( WP_Plugin_Functions::has_action( 'wp_head', 'rsd_link' ) ) {
+			$pattern = preg_replace( '#^https?:(?=//)#', '', WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::site_url( 'xmlrpc.php?rsd', 'rpc' ) ) ); // See rsd_link().
 			return str_contains( $html, $pattern );
 		}
 
 		// 2. Check if HTML includes the site's REST API link.
-		if ( has_action( 'wp_head', 'rest_output_link_wp_head' ) ) {
+		if ( WP_Plugin_Functions::has_action( 'wp_head', 'rest_output_link_wp_head' ) ) {
 			// Try both HTTPS and HTTP since the URL depends on context.
-			$pattern = preg_replace( '#^https?:(?=//)#', '', esc_url( get_rest_url() ) ); // See rest_output_link_wp_head().
+			$pattern = preg_replace( '#^https?:(?=//)#', '', WP_Formatting_Functions::esc_url( WP_REST_Api_Functions::get_rest_url() ) ); // See rest_output_link_wp_head().
 			return str_contains( $html, $pattern );
 		}
 

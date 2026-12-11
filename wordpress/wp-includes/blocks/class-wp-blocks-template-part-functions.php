@@ -13,9 +13,9 @@ class WP_Blocks_Template_Part_Functions {
 		$template_part_id = null;
 		$content          = null;
 		$area             = WP_TEMPLATE_PART_AREA_UNCATEGORIZED;
-		$theme            = $attributes['theme'] ?? get_stylesheet();
+		$theme            = $attributes['theme'] ?? WP_Theme_Functions::get_stylesheet();
 
-		if ( isset( $attributes['slug'] ) && get_stylesheet() === $theme ) {
+		if ( isset( $attributes['slug'] ) && WP_Theme_Functions::get_stylesheet() === $theme ) {
 			$template_part_id    = $theme . '//' . $attributes['slug'];
 			$template_part_query = new WP_Query(
 				array(
@@ -35,11 +35,11 @@ class WP_Blocks_Template_Part_Functions {
 				)
 			);
 			$template_part_post  = $template_part_query->have_posts() ? $template_part_query->next_post() : null;
-			$block_template      = $template_part_post ? _build_block_template_result_from_post( $template_part_post ) : null;
+			$block_template      = $template_part_post ? WP_Block_Template_Utils_Functions::_build_block_template_result_from_post( $template_part_post ) : null;
 			// Can be a WP_Error if the post's `wp_theme` terms can't be read, even though the query
 			// matched on them. Report it and fall back to the theme file.
-			if ( is_wp_error( $block_template ) ) {
-				wp_trigger_error(
+			if ( WP_Load_Functions::is_wp_error( $block_template ) ) {
+				WP_Functions_Functions::wp_trigger_error(
 					'render_block_core_template_part',
 					sprintf(
 						/* translators: 1: Template part ID, 2: Error message. */
@@ -49,7 +49,7 @@ class WP_Blocks_Template_Part_Functions {
 					)
 				);
 			}
-			if ( $block_template && ! is_wp_error( $block_template ) ) {
+			if ( $block_template && ! WP_Load_Functions::is_wp_error( $block_template ) ) {
 				// A published post might already exist if this template part was customized elsewhere
 				// or if it's part of a customized template.
 				$content = $block_template->content;
@@ -71,8 +71,8 @@ class WP_Blocks_Template_Part_Functions {
 				$template_part_file_path = '';
 				// Else, if the template part was provided by the active theme,
 				// render the corresponding file content.
-				if ( 0 === validate_file( $attributes['slug'] ) ) {
-					$block_template = get_block_file_template( $template_part_id, 'wp_template_part' );
+				if ( 0 === WP_Functions_Functions::validate_file( $attributes['slug'] ) ) {
+					$block_template = WP_Block_Template_Utils_Functions::get_block_file_template( $template_part_id, 'wp_template_part' );
 
 					if ( isset( $block_template->content ) ) {
 						$content = $block_template->content;
@@ -82,7 +82,7 @@ class WP_Blocks_Template_Part_Functions {
 					}
 
 					// Needed for the `render_block_core_template_part_file` and `render_block_core_template_part_none` actions below.
-					$block_template_file = _get_block_template_file( 'wp_template_part', $attributes['slug'] );
+					$block_template_file = WP_Block_Template_Utils_Functions::_get_block_template_file( 'wp_template_part', $attributes['slug'] );
 					if ( $block_template_file ) {
 						$template_part_file_path = $block_template_file['path'];
 					}
@@ -140,7 +140,7 @@ class WP_Blocks_Template_Part_Functions {
 
 		// Look up area definition.
 		$area_definition = null;
-		$defined_areas   = get_allowed_block_template_part_areas();
+		$defined_areas   = WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas();
 		foreach ( $defined_areas as $defined_area ) {
 			if ( $defined_area['area'] === $area ) {
 				$area_definition = $defined_area;
@@ -154,17 +154,17 @@ class WP_Blocks_Template_Part_Functions {
 		}
 
 		// Run through the actions that are typically taken on the_content.
-		$content = _wp_apply_block_content_filters( $content, "template_part_{$area}", $seen_ids, $template_part_id );
+		$content = WP_Blocks_Functions::_wp_apply_block_content_filters( $content, "template_part_{$area}", $seen_ids, $template_part_id );
 
 		$tag_name = $attributes['tagName'] ?? null;
-		if ( empty( $tag_name ) || ! is_string( $tag_name ) || tag_escape( $tag_name ) !== $tag_name ) {
+		if ( empty( $tag_name ) || ! is_string( $tag_name ) || WP_Formatting_Functions::tag_escape( $tag_name ) !== $tag_name ) {
 			$area_tag = 'div';
 			if ( $area_definition && isset( $area_definition['area_tag'] ) ) {
 				$area_tag = $area_definition['area_tag'];
 			}
 			$html_tag = $area_tag;
 		} else {
-			$html_tag = esc_attr( $attributes['tagName'] );
+			$html_tag = WP_Formatting_Functions::esc_attr( $attributes['tagName'] );
 		}
 		$wrapper_attributes = get_block_wrapper_attributes();
 
@@ -174,7 +174,7 @@ class WP_Blocks_Template_Part_Functions {
 	/** @see build_template_part_block_area_variations() */
 	public static function build_template_part_block_area_variations( $instance_variations ) {
 		$variations    = array();
-		$defined_areas = get_allowed_block_template_part_areas();
+		$defined_areas = WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas();
 
 		foreach ( $defined_areas as $area ) {
 			if ( 'uncategorized' !== $area['area'] && 'navigation-overlay' !== $area['area'] ) {
@@ -206,23 +206,23 @@ class WP_Blocks_Template_Part_Functions {
 	/** @see build_template_part_block_instance_variations() */
 	public static function build_template_part_block_instance_variations() {
 		// Block themes are unavailable during installation.
-		if ( wp_installing() ) {
+		if ( WP_Load_Functions::wp_installing() ) {
 			return array();
 		}
 
-		if ( ! current_theme_supports( 'block-templates' ) && ! current_theme_supports( 'block-template-parts' ) ) {
+		if ( ! WP_Theme_Functions::current_theme_supports( 'block-templates' ) && ! WP_Theme_Functions::current_theme_supports( 'block-template-parts' ) ) {
 			return array();
 		}
 
 		$variations     = array();
-		$template_parts = get_block_templates(
+		$template_parts = WP_Block_Template_Utils_Functions::get_block_templates(
 			array(
 				'post_type' => 'wp_template_part',
 			),
 			'wp_template_part'
 		);
 
-		$defined_areas = get_allowed_block_template_part_areas();
+		$defined_areas = WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas();
 		$icon_by_area  = array_combine( array_column( $defined_areas, 'area' ), array_column( $defined_areas, 'icon' ) );
 
 		foreach ( $template_parts as $template_part ) {
@@ -234,7 +234,7 @@ class WP_Blocks_Template_Part_Functions {
 				: array( 'inserter' );
 
 			$variations[] = array(
-				'name'        => 'instance_' . sanitize_title( $template_part->slug ),
+				'name'        => 'instance_' . WP_Formatting_Functions::sanitize_title( $template_part->slug ),
 				'title'       => $template_part->title,
 				// If there's no description for the template part don't show the
 				// block description. This is a bit hacky, but prevent the fallback
@@ -262,14 +262,14 @@ class WP_Blocks_Template_Part_Functions {
 
 	/** @see build_template_part_block_variations() */
 	public static function build_template_part_block_variations() {
-		$instance_variations = build_template_part_block_instance_variations();
-		$area_variations     = build_template_part_block_area_variations( $instance_variations );
+		$instance_variations = WP_Blocks_Template_Part_Functions::build_template_part_block_instance_variations();
+		$area_variations     = WP_Blocks_Template_Part_Functions::build_template_part_block_area_variations( $instance_variations );
 		return array_merge( $area_variations, $instance_variations );
 	}
 
 	/** @see register_block_core_template_part() */
 	public static function register_block_core_template_part() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/template-part',
 			array(
 				'render_callback'    => 'render_block_core_template_part',

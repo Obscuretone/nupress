@@ -97,7 +97,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 		}
 
 		// Set artificially high because GD uses uncompressed images in memory.
-		wp_raise_memory_limit( 'image' );
+		WP_Functions_Functions::wp_raise_memory_limit( 'image' );
 
 		$file_contents = @file_get_contents( $this->file );
 
@@ -107,22 +107,22 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 
 		// Handle WebP and AVIF mime types explicitly, falling back to imagecreatefromstring.
 		if (
-			function_exists( 'imagecreatefromwebp' ) && ( 'image/webp' === wp_get_image_mime( $this->file ) )
+			function_exists( 'imagecreatefromwebp' ) && ( 'image/webp' === WP_Functions_Functions::wp_get_image_mime( $this->file ) )
 		) {
 			$this->image = @imagecreatefromwebp( $this->file );
 		} elseif (
-			function_exists( 'imagecreatefromavif' ) && ( 'image/avif' === wp_get_image_mime( $this->file ) )
+			function_exists( 'imagecreatefromavif' ) && ( 'image/avif' === WP_Functions_Functions::wp_get_image_mime( $this->file ) )
 		) {
 			$this->image = @imagecreatefromavif( $this->file );
 		} else {
 			$this->image = @imagecreatefromstring( $file_contents );
 		}
 
-		if ( ! is_gd_image( $this->image ) ) {
+		if ( ! WP_Media_Functions::is_gd_image( $this->image ) ) {
 			return new WP_Error( 'invalid_image', __( 'File is not an image.' ), $this->file );
 		}
 
-		$size = wp_getimagesize( $this->file );
+		$size = WP_Media_Functions::wp_getimagesize( $this->file );
 
 		if ( ! $size ) {
 			return new WP_Error( 'invalid_image', __( 'Could not read image size.' ), $this->file );
@@ -189,7 +189,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 
 		$resized = $this->_resize( $max_w, $max_h, $crop );
 
-		if ( is_gd_image( $resized ) ) {
+		if ( WP_Media_Functions::is_gd_image( $resized ) ) {
 			if ( PHP_VERSION_ID < 80000 ) { // imagedestroy() has no effect as of PHP 8.0.
 				imagedestroy( $this->image );
 			}
@@ -198,7 +198,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 
 			return true;
 
-		} elseif ( is_wp_error( $resized ) ) {
+		} elseif ( WP_Load_Functions::is_wp_error( $resized ) ) {
 			return $resized;
 		}
 
@@ -219,7 +219,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 	 * @return resource|GdImage|WP_Error
 	 */
 	protected function _resize( $max_w, $max_h, $crop = false ) {
-		$dims = image_resize_dimensions( $this->size['width'], $this->size['height'], $max_w, $max_h, $crop );
+		$dims = WP_Media_Functions::image_resize_dimensions( $this->size['width'], $this->size['height'], $max_w, $max_h, $crop );
 
 		if ( ! $dims ) {
 			return new WP_Error( 'error_getting_dimensions', __( 'Could not calculate resized image dimensions' ), $this->file );
@@ -235,10 +235,10 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 			)
 		);
 
-		$resized = wp_imagecreatetruecolor( $dst_w, $dst_h );
+		$resized = WP_Media_Functions::wp_imagecreatetruecolor( $dst_w, $dst_h );
 		imagecopyresampled( $resized, $this->image, $dst_x, $dst_y, $src_x, $src_y, $dst_w, $dst_h, $src_w, $src_h );
 
-		if ( is_gd_image( $resized ) ) {
+		if ( WP_Media_Functions::is_gd_image( $resized ) ) {
 			$this->update_size( $dst_w, $dst_h );
 			return $resized;
 		}
@@ -282,7 +282,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 		foreach ( $sizes as $size => $size_data ) {
 			$meta = $this->make_subsize( $size_data );
 
-			if ( ! is_wp_error( $meta ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $meta ) ) {
 				$metadata[ $size ] = $meta;
 			}
 		}
@@ -318,7 +318,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 
 		$resized = $this->_resize( $size_data['width'], $size_data['height'], $size_data['crop'] );
 
-		if ( is_wp_error( $resized ) ) {
+		if ( WP_Load_Functions::is_wp_error( $resized ) ) {
 			$saved = $resized;
 		} else {
 			$saved = $this->_save( $resized );
@@ -330,7 +330,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 
 		$this->size = $orig_size;
 
-		if ( ! is_wp_error( $saved ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $saved ) ) {
 			unset( $saved['path'] );
 		}
 
@@ -369,7 +369,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 			}
 		}
 
-		$dst = wp_imagecreatetruecolor( (int) $dst_w, (int) $dst_h );
+		$dst = WP_Media_Functions::wp_imagecreatetruecolor( (int) $dst_w, (int) $dst_h );
 
 		if ( $src_abs ) {
 			$src_w -= $src_x;
@@ -382,7 +382,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 
 		imagecopyresampled( $dst, $this->image, 0, 0, (int) $src_x, (int) $src_y, (int) $dst_w, (int) $dst_h, (int) $src_w, (int) $src_h );
 
-		if ( is_gd_image( $dst ) ) {
+		if ( WP_Media_Functions::is_gd_image( $dst ) ) {
 			if ( PHP_VERSION_ID < 80000 ) { // imagedestroy() has no effect as of PHP 8.0.
 				imagedestroy( $this->image );
 			}
@@ -410,7 +410,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 			$transparency = imagecolorallocatealpha( $this->image, 255, 255, 255, 127 );
 			$rotated      = imagerotate( $this->image, $angle, $transparency );
 
-			if ( is_gd_image( $rotated ) ) {
+			if ( WP_Media_Functions::is_gd_image( $rotated ) ) {
 				imagealphablending( $rotated, true );
 				imagesavealpha( $rotated, true );
 
@@ -439,7 +439,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 	 * @return true|WP_Error
 	 */
 	public function flip( $horz, $vert ) {
-		if ( ! is_gd_image( $this->image ) ) {
+		if ( ! WP_Media_Functions::is_gd_image( $this->image ) ) {
 			return new WP_Error( 'image_flip_error', __( 'Image flip failed.' ), $this->file );
 		}
 
@@ -514,7 +514,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 	public function save( $destfilename = null, $mime_type = null ) {
 		$saved = $this->_save( $this->image, $destfilename, $mime_type );
 
-		if ( ! is_wp_error( $saved ) ) {
+		if ( ! WP_Load_Functions::is_wp_error( $saved ) ) {
 			$this->file      = $saved['path'];
 			$this->mime_type = $saved['mime-type'];
 		}
@@ -606,11 +606,11 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 			 *
 			 * @param string $filename Name of the file.
 			 */
-			'file'      => wp_basename( apply_filters( 'image_make_intermediate_size', $filename ) ),
+			'file'      => WP_Formatting_Functions::wp_basename( apply_filters( 'image_make_intermediate_size', $filename ) ),
 			'width'     => $this->size['width'],
 			'height'    => $this->size['height'],
 			'mime-type' => $mime_type,
-			'filesize'  => wp_filesize( $filename ),
+			'filesize'  => WP_Functions_Functions::wp_filesize( $filename ),
 		);
 	}
 
@@ -626,7 +626,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 	 */
 	public function set_quality( $quality = null, $dims = array() ) {
 		$quality_result = parent::set_quality( $quality, $dims );
-		if ( is_wp_error( $quality_result ) ) {
+		if ( WP_Load_Functions::is_wp_error( $quality_result ) ) {
 			return $quality_result;
 		} else {
 			$quality = $this->get_quality();
@@ -635,7 +635,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 		// Handle setting the quality for WebP lossless images, see https://php.watch/versions/8.1/gd-webp-lossless.
 		try {
 			if ( 'image/webp' === $this->mime_type && defined( 'IMG_WEBP_LOSSLESS' ) ) {
-				$webp_info = wp_get_webp_info( $this->file );
+				$webp_info = WP_Media_Functions::wp_get_webp_info( $this->file );
 				if ( ! empty( $webp_info['type'] ) && 'lossless' === $webp_info['type'] ) {
 					$quality = IMG_WEBP_LOSSLESS;
 					parent::set_quality( $quality, $dims );
@@ -698,7 +698,7 @@ class WP_Image_Editor_GD extends WP_Image_Editor {
 	 * @return bool
 	 */
 	protected function make_image( $filename, $callback, $arguments ) {
-		if ( wp_is_stream( $filename ) ) {
+		if ( WP_Functions_Functions::wp_is_stream( $filename ) ) {
 			$arguments[1] = null;
 		}
 

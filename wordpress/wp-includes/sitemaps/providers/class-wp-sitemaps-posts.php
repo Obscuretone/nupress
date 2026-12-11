@@ -34,7 +34,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 	 * @return array<string, WP_Post_Type> Array of registered post type objects keyed by their name.
 	 */
 	public function get_object_subtypes() {
-		$post_types = get_post_types( array( 'public' => true ), 'objects' );
+		$post_types = WP_Post_Functions::get_post_types( array( 'public' => true ), 'objects' );
 		unset( $post_types['attachment'] );
 
 		$post_types = array_filter( $post_types, 'is_post_type_viewable' );
@@ -105,10 +105,10 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 		 * Add a URL for the homepage in the pages sitemap.
 		 * Shows only on the first page if the reading settings are set to display latest posts.
 		 */
-		if ( 'page' === $post_type && 1 === $page_num && 'posts' === get_option( 'show_on_front' ) ) {
+		if ( 'page' === $post_type && 1 === $page_num && 'posts' === WP_Option_Functions::get_option( 'show_on_front' ) ) {
 			// Extract the data needed for home URL to add to the array.
 			$sitemap_entry = array(
-				'loc' => home_url( '/' ),
+				'loc' => WP_Link_Template_Functions::home_url( '/' ),
 			);
 
 			/*
@@ -129,9 +129,9 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 			);
 
 			if ( ! empty( $latest_posts->posts ) ) {
-				$posts = wp_list_sort( $latest_posts->posts, 'post_modified_gmt', 'DESC' );
+				$posts = WP_Functions_Functions::wp_list_sort( $latest_posts->posts, 'post_modified_gmt', 'DESC' );
 
-				$sitemap_entry['lastmod'] = wp_date( DATE_W3C, strtotime( $posts[0]->post_modified_gmt ) );
+				$sitemap_entry['lastmod'] = WP_Functions_Functions::wp_date( DATE_W3C, strtotime( $posts[0]->post_modified_gmt ) );
 			}
 
 			/**
@@ -147,8 +147,8 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 
 		foreach ( $query->posts as $post ) {
 			$sitemap_entry = array(
-				'loc'     => get_permalink( $post ),
-				'lastmod' => wp_date( DATE_W3C, strtotime( $post->post_modified_gmt ) ),
+				'loc'     => WP_Link_Template_Functions::get_permalink( $post ),
+				'lastmod' => WP_Functions_Functions::wp_date( DATE_W3C, strtotime( $post->post_modified_gmt ) ),
 			);
 
 			/**
@@ -208,7 +208,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 
 		$query = new WP_Query( $args );
 
-		$min_num_pages = ( 'page' === $post_type && 'posts' === get_option( 'show_on_front' ) ) ? 1 : 0;
+		$min_num_pages = ( 'page' === $post_type && 'posts' === WP_Option_Functions::get_option( 'show_on_front' ) ) ? 1 : 0;
 		return max( $min_num_pages, $query->max_num_pages );
 	}
 
@@ -239,7 +239,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 				'orderby'                => 'ID',
 				'order'                  => 'ASC',
 				'post_type'              => $post_type,
-				'posts_per_page'         => wp_sitemaps_get_max_urls( $this->object_type ),
+				'posts_per_page'         => WP_Sitemaps_Functions::wp_sitemaps_get_max_urls( $this->object_type ),
 				'post_status'            => array( 'publish' ),
 				'no_found_rows'          => true,
 				'update_post_term_cache' => false,

@@ -8,4 +8,4 @@
  * @deprecated 4.7.0
  */
 
-_deprecated_file( basename( __FILE__ ), '4.7.0' );
+WP_Functions_Functions::_deprecated_file( basename( __FILE__ ), '4.7.0' );

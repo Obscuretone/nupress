@@ -19,7 +19,7 @@ class WP_Functions_Wp_Styles_Functions {
 
 	/** @see wp_style_add_data() */
 	public static function wp_style_add_data( $handle, $key, $value ) {
-		return wp_styles()->add_data( $handle, $key, $value );
+		return WP_Functions_Wp_Styles_Functions::wp_styles()->add_data( $handle, $key, $value );
 	}
 
 	/** @see wp_print_styles() */
@@ -39,7 +39,7 @@ class WP_Functions_Wp_Styles_Functions {
 			do_action( 'wp_print_styles' );
 		}
 
-		_wp_scripts_maybe_doing_it_wrong( 'wp_print_styles' );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_print_styles' );
 
 		if ( ! ( $wp_styles instanceof WP_Styles ) ) {
 			if ( ! $handles ) {
@@ -47,15 +47,15 @@ class WP_Functions_Wp_Styles_Functions {
 			}
 		}
 
-		return wp_styles()->do_items( $handles );
+		return WP_Functions_Wp_Styles_Functions::wp_styles()->do_items( $handles );
 	}
 
 	/** @see wp_add_inline_style() */
 	public static function wp_add_inline_style( $handle, $data ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_add_inline_style', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_add_inline_style', $handle );
 
 		if ( false !== stripos( $data, '</style>' ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				'wp_add_inline_style',
 				sprintf(
 					/* translators: 1: <style>, 2: wp_add_inline_style() */
@@ -68,28 +68,28 @@ class WP_Functions_Wp_Styles_Functions {
 			$data = trim( (string) preg_replace( '#<style[^>]*>(.*)</style>#is', '$1', $data ) );
 		}
 
-		return wp_styles()->add_inline_style( $handle, $data );
+		return WP_Functions_Wp_Styles_Functions::wp_styles()->add_inline_style( $handle, $data );
 	}
 
 	/** @see wp_register_style() */
 	public static function wp_register_style( $handle, $src, $deps = array(), $ver = false, $media = 'all' ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_register_style', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_register_style', $handle );
 
-		return wp_styles()->add( $handle, $src, $deps, $ver, $media );
+		return WP_Functions_Wp_Styles_Functions::wp_styles()->add( $handle, $src, $deps, $ver, $media );
 	}
 
 	/** @see wp_deregister_style() */
 	public static function wp_deregister_style( $handle ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_deregister_style', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_deregister_style', $handle );
 
-		wp_styles()->remove( $handle );
+		WP_Functions_Wp_Styles_Functions::wp_styles()->remove( $handle );
 	}
 
 	/** @see wp_enqueue_style() */
 	public static function wp_enqueue_style( $handle, $src = '', $deps = array(), $ver = false, $media = 'all' ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_enqueue_style', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_enqueue_style', $handle );
 
-		$wp_styles = wp_styles();
+		$wp_styles = WP_Functions_Wp_Styles_Functions::wp_styles();
 
 		if ( $src ) {
 			$_handle = explode( '?', $handle );
@@ -101,16 +101,16 @@ class WP_Functions_Wp_Styles_Functions {
 
 	/** @see wp_dequeue_style() */
 	public static function wp_dequeue_style( $handle ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_dequeue_style', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_dequeue_style', $handle );
 
-		wp_styles()->dequeue( $handle );
+		WP_Functions_Wp_Styles_Functions::wp_styles()->dequeue( $handle );
 	}
 
 	/** @see wp_style_is() */
 	public static function wp_style_is( $handle, $status = 'enqueued' ) {
-		_wp_scripts_maybe_doing_it_wrong( 'wp_style_is', $handle );
+		WP_Functions_Wp_Scripts_Functions::_wp_scripts_maybe_doing_it_wrong( 'wp_style_is', $handle );
 
-		return (bool) wp_styles()->query( $handle, $status );
+		return (bool) WP_Functions_Wp_Styles_Functions::wp_styles()->query( $handle, $status );
 	}
 
 	/** Registers the public functions declared by functions.wp-styles.php. */

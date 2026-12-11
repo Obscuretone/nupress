@@ -27,4 +27,4 @@ function render_block_core_cover( $attributes, $content ) {
 function register_block_core_cover() {
 	return WP_Blocks_Cover_Functions::register_block_core_cover();
 }
-add_action( 'init', 'register_block_core_cover' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_cover' );

@@ -67,7 +67,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 
 		foreach ( $users as $user ) {
 			$sitemap_entry = array(
-				'loc' => get_author_posts_url( $user->ID ),
+				'loc' => WP_Author_Template_Functions::get_author_posts_url( $user->ID ),
 			);
 
 			/**
@@ -119,7 +119,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 
 		$total_users = $query->get_total();
 
-		return (int) ceil( $total_users / wp_sitemaps_get_max_urls( $this->object_type ) );
+		return (int) ceil( $total_users / WP_Sitemaps_Functions::wp_sitemaps_get_max_urls( $this->object_type ) );
 	}
 
 	/**
@@ -130,7 +130,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 	 * @return array Array of WP_User_Query arguments.
 	 */
 	protected function get_users_query_args() {
-		$public_post_types = get_post_types(
+		$public_post_types = WP_Post_Functions::get_post_types(
 			array(
 				'public' => true,
 			)
@@ -155,7 +155,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 			'wp_sitemaps_users_query_args',
 			array(
 				'has_published_posts' => array_keys( $public_post_types ),
-				'number'              => wp_sitemaps_get_max_urls( $this->object_type ),
+				'number'              => WP_Sitemaps_Functions::wp_sitemaps_get_max_urls( $this->object_type ),
 			)
 		);
 

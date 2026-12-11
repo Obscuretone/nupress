@@ -186,7 +186,7 @@ class Walker_Comment extends Walker {
 		}
 
 		if ( 'comment' === $comment->comment_type ) {
-			add_filter( 'comment_text', array( $this, 'filter_comment_text' ), 40, 2 );
+			WP_Plugin_Functions::add_filter( 'comment_text', array( $this, 'filter_comment_text' ), 40, 2 );
 		}
 
 		if ( ( 'pingback' === $comment->comment_type || 'trackback' === $comment->comment_type ) && $args['short_ping'] ) {
@@ -204,7 +204,7 @@ class Walker_Comment extends Walker {
 		}
 
 		if ( 'comment' === $comment->comment_type ) {
-			remove_filter( 'comment_text', array( $this, 'filter_comment_text' ), 40 );
+			WP_Plugin_Functions::remove_filter( 'comment_text', array( $this, 'filter_comment_text' ), 40 );
 		}
 	}
 
@@ -255,9 +255,9 @@ class Walker_Comment extends Walker {
 	protected function ping( $comment, $depth, $args ) {
 		$tag = ( 'div' === $args['style'] ) ? 'div' : 'li';
 		?>
-		<<?php echo $tag; ?> id="comment-<?php comment_ID(); ?>" <?php comment_class( '', $comment ); ?>>
+		<<?php echo $tag; ?> id="comment-<?php WP_Comment_Template_Functions::comment_ID(); ?>" <?php WP_Comment_Template_Functions::comment_class( '', $comment ); ?>>
 			<div class="comment-body">
-				<?php _e( 'Pingback:' ); ?> <?php comment_author_link( $comment ); ?> <?php edit_comment_link( __( 'Edit' ), '<span class="edit-link">', '</span>' ); ?>
+				<?php _e( 'Pingback:' ); ?> <?php WP_Comment_Template_Functions::comment_author_link( $comment ); ?> <?php WP_Link_Template_Functions::edit_comment_link( __( 'Edit' ), '<span class="edit-link">', '</span>' ); ?>
 			</div>
 		<?php
 	}
@@ -275,11 +275,11 @@ class Walker_Comment extends Walker {
 	 * @return string Filtered text of the current comment.
 	 */
 	public function filter_comment_text( $comment_text, $comment ) {
-		$commenter          = wp_get_current_commenter();
+		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
 		$show_pending_links = ! empty( $commenter['comment_author'] );
 
 		if ( $comment && '0' === $comment->comment_approved && ! $show_pending_links ) {
-			$comment_text = wp_kses( $comment_text, array() );
+			$comment_text = WP_Kses_Functions::wp_kses( $comment_text, array() );
 		}
 
 		return $comment_text;
@@ -305,7 +305,7 @@ class Walker_Comment extends Walker {
 			$add_below = 'div-comment';
 		}
 
-		$commenter          = wp_get_current_commenter();
+		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
 		$show_pending_links = isset( $commenter['comment_author'] ) && $commenter['comment_author'];
 
 		if ( $commenter['comment_author_email'] ) {
@@ -314,9 +314,9 @@ class Walker_Comment extends Walker {
 			$moderation_note = __( 'Your comment is awaiting moderation. This is a preview; your comment will be visible after it has been approved.' );
 		}
 		?>
-		<<?php echo $tag; ?> <?php comment_class( $this->has_children ? 'parent' : '', $comment ); ?> id="comment-<?php comment_ID(); ?>">
+		<<?php echo $tag; ?> <?php WP_Comment_Template_Functions::comment_class( $this->has_children ? 'parent' : '', $comment ); ?> id="comment-<?php WP_Comment_Template_Functions::comment_ID(); ?>">
 		<?php if ( 'div' !== $args['style'] ) : ?>
-		<div id="div-comment-<?php comment_ID(); ?>" class="comment-body">
+		<div id="div-comment-<?php WP_Comment_Template_Functions::comment_ID(); ?>" class="comment-body">
 		<?php endif; ?>
 		<div class="comment-author vcard">
 			<?php
@@ -325,10 +325,10 @@ class Walker_Comment extends Walker {
 			}
 			?>
 			<?php
-			$comment_author = get_comment_author_link( $comment );
+			$comment_author = WP_Comment_Template_Functions::get_comment_author_link( $comment );
 
 			if ( '0' === $comment->comment_approved && ! $show_pending_links ) {
-				$comment_author = get_comment_author( $comment );
+				$comment_author = WP_Comment_Template_Functions::get_comment_author( $comment );
 			}
 
 			printf(
@@ -347,21 +347,21 @@ class Walker_Comment extends Walker {
 			<?php
 			printf(
 				'<a href="%s">%s</a>',
-				esc_url( get_comment_link( $comment, $args ) ),
+				WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment, $args ) ),
 				sprintf(
 					/* translators: 1: Comment date, 2: Comment time. */
 					__( '%1$s at %2$s' ),
-					get_comment_date( '', $comment ),
-					get_comment_time()
+					WP_Comment_Template_Functions::get_comment_date( '', $comment ),
+					WP_Comment_Template_Functions::get_comment_time()
 				)
 			);
 
-			edit_comment_link( __( '(Edit)' ), ' &nbsp;&nbsp;', '' );
+			WP_Link_Template_Functions::edit_comment_link( __( '(Edit)' ), ' &nbsp;&nbsp;', '' );
 			?>
 		</div>
 
 		<?php
-		comment_text(
+		WP_Comment_Template_Functions::comment_text(
 			$comment,
 			array_merge(
 				$args,
@@ -375,7 +375,7 @@ class Walker_Comment extends Walker {
 		?>
 
 		<?php
-		comment_reply_link(
+		WP_Comment_Template_Functions::comment_reply_link(
 			array_merge(
 				$args,
 				array(
@@ -409,7 +409,7 @@ class Walker_Comment extends Walker {
 	protected function html5_comment( $comment, $depth, $args ) {
 		$tag = ( 'div' === $args['style'] ) ? 'div' : 'li';
 
-		$commenter          = wp_get_current_commenter();
+		$commenter          = WP_Comment_Functions::wp_get_current_commenter();
 		$show_pending_links = ! empty( $commenter['comment_author'] );
 
 		if ( $commenter['comment_author_email'] ) {
@@ -418,8 +418,8 @@ class Walker_Comment extends Walker {
 			$moderation_note = __( 'Your comment is awaiting moderation. This is a preview; your comment will be visible after it has been approved.' );
 		}
 		?>
-		<<?php echo $tag; ?> id="comment-<?php comment_ID(); ?>" <?php comment_class( $this->has_children ? 'parent' : '', $comment ); ?>>
-			<article id="div-comment-<?php comment_ID(); ?>" class="comment-body">
+		<<?php echo $tag; ?> id="comment-<?php WP_Comment_Template_Functions::comment_ID(); ?>" <?php WP_Comment_Template_Functions::comment_class( $this->has_children ? 'parent' : '', $comment ); ?>>
+			<article id="div-comment-<?php WP_Comment_Template_Functions::comment_ID(); ?>" class="comment-body">
 				<footer class="comment-meta">
 					<div class="comment-author vcard">
 						<?php
@@ -428,10 +428,10 @@ class Walker_Comment extends Walker {
 						}
 						?>
 						<?php
-						$comment_author = get_comment_author_link( $comment );
+						$comment_author = WP_Comment_Template_Functions::get_comment_author_link( $comment );
 
 						if ( '0' === $comment->comment_approved && ! $show_pending_links ) {
-							$comment_author = get_comment_author( $comment );
+							$comment_author = WP_Comment_Template_Functions::get_comment_author( $comment );
 						}
 
 						printf(
@@ -446,17 +446,17 @@ class Walker_Comment extends Walker {
 						<?php
 						printf(
 							'<a href="%s"><time datetime="%s">%s</time></a>',
-							esc_url( get_comment_link( $comment, $args ) ),
-							get_comment_time( 'c' ),
+							WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment, $args ) ),
+							WP_Comment_Template_Functions::get_comment_time( 'c' ),
 							sprintf(
 								/* translators: 1: Comment date, 2: Comment time. */
 								__( '%1$s at %2$s' ),
-								get_comment_date( '', $comment ),
-								get_comment_time()
+								WP_Comment_Template_Functions::get_comment_date( '', $comment ),
+								WP_Comment_Template_Functions::get_comment_time()
 							)
 						);
 
-						edit_comment_link( __( 'Edit' ), ' <span class="edit-link">', '</span>' );
+						WP_Link_Template_Functions::edit_comment_link( __( 'Edit' ), ' <span class="edit-link">', '</span>' );
 						?>
 					</div><!-- .comment-metadata -->
 
@@ -466,12 +466,12 @@ class Walker_Comment extends Walker {
 				</footer><!-- .comment-meta -->
 
 				<div class="comment-content">
-					<?php comment_text(); ?>
+					<?php WP_Comment_Template_Functions::comment_text(); ?>
 				</div><!-- .comment-content -->
 
 				<?php
 				if ( '1' === $comment->comment_approved || $show_pending_links ) {
-					comment_reply_link(
+					WP_Comment_Template_Functions::comment_reply_link(
 						array_merge(
 							$args,
 							array(

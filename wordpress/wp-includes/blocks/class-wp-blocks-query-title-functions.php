@@ -9,9 +9,9 @@ class WP_Blocks_Query_Title_Functions {
 	/** @see render_block_core_query_title() */
 	public static function render_block_core_query_title( $attributes, $content, $block ) {
 		$type       = $attributes['type'] ?? null;
-		$is_archive = is_archive();
-		$is_search  = is_search();
-		$post_type  = $block->context['query']['postType'] ?? get_post_type();
+		$is_archive = WP_Query_Functions::is_archive();
+		$is_search  = WP_Query_Functions::is_search();
+		$post_type  = $block->context['query']['postType'] ?? WP_Post_Functions::get_post_type();
 
 		if ( ! $type ||
 			( 'archive' === $type && ! $is_archive ) ||
@@ -24,11 +24,11 @@ class WP_Blocks_Query_Title_Functions {
 		if ( $is_archive ) {
 			$show_prefix = $attributes['showPrefix'] ?? true;
 			if ( ! $show_prefix ) {
-				add_filter( 'get_the_archive_title_prefix', '__return_empty_string', 1 );
-				$title = get_the_archive_title();
-				remove_filter( 'get_the_archive_title_prefix', '__return_empty_string', 1 );
+				WP_Plugin_Functions::add_filter( 'get_the_archive_title_prefix', '__return_empty_string', 1 );
+				$title = WP_General_Template_Functions::get_the_archive_title();
+				WP_Plugin_Functions::remove_filter( 'get_the_archive_title_prefix', '__return_empty_string', 1 );
 			} else {
-				$title = get_the_archive_title();
+				$title = WP_General_Template_Functions::get_the_archive_title();
 			}
 		}
 		if ( $is_search ) {
@@ -38,12 +38,12 @@ class WP_Blocks_Query_Title_Functions {
 				$title = sprintf(
 					/* translators: %s is the search term. */
 					__( 'Search results for: &#8220;%s&#8221;' ),
-					get_search_query()
+					WP_General_Template_Functions::get_search_query()
 				);
 			}
 		}
 		if ( 'post-type' === $type ) {
-			$post_type_object = get_post_type_object( $post_type );
+			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 
 			if ( ! $post_type_object ) {
 				return '';
@@ -78,7 +78,7 @@ class WP_Blocks_Query_Title_Functions {
 
 	/** @see register_block_core_query_title() */
 	public static function register_block_core_query_title() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/query-title',
 			array(
 				'render_callback' => 'render_block_core_query_title',

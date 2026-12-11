@@ -30,4 +30,4 @@ function render_block_core_query_total( $attributes, $content, $block ) {
 function register_block_core_query_total() {
 	return WP_Blocks_Query_Total_Functions::register_block_core_query_total();
 }
-add_action( 'init', 'register_block_core_query_total' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_query_total' );

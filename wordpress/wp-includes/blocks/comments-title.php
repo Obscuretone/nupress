@@ -27,4 +27,4 @@ function register_block_core_comments_title() {
 	return WP_Blocks_Comments_Title_Functions::register_block_core_comments_title();
 }
 
-add_action( 'init', 'register_block_core_comments_title' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_comments_title' );

@@ -45,7 +45,7 @@ class WP_Blocks_Page_List_Functions {
 
 		if ( $has_named_text_color ) {
 			// Add the color class.
-			$colors['css_classes'][] = sprintf( 'has-%s-color', _wp_to_kebab_case( $context['textColor'] ) );
+			$colors['css_classes'][] = sprintf( 'has-%s-color', WP_Functions_Functions::_wp_to_kebab_case( $context['textColor'] ) );
 		} elseif ( $has_picked_text_color ) {
 			$colors['inline_styles'] .= sprintf( 'color: %s;', $context['customTextColor'] );
 		} elseif ( $has_custom_text_color ) {
@@ -66,7 +66,7 @@ class WP_Blocks_Page_List_Functions {
 
 		if ( $has_named_background_color ) {
 			// Add the background-color class.
-			$colors['css_classes'][] = sprintf( 'has-%s-background-color', _wp_to_kebab_case( $context['backgroundColor'] ) );
+			$colors['css_classes'][] = sprintf( 'has-%s-background-color', WP_Functions_Functions::_wp_to_kebab_case( $context['backgroundColor'] ) );
 		} elseif ( $has_picked_background_color ) {
 			$colors['inline_styles'] .= sprintf( 'background-color: %s;', $context['customBackgroundColor'] );
 		} elseif ( $has_custom_background_color ) {
@@ -85,7 +85,7 @@ class WP_Blocks_Page_List_Functions {
 
 		// Give overlay colors priority, fall back to Navigation block colors, then global styles.
 		if ( $has_named_overlay_text_color ) {
-			$colors['overlay_css_classes'][] = sprintf( 'has-%s-color', _wp_to_kebab_case( $context['overlayTextColor'] ) );
+			$colors['overlay_css_classes'][] = sprintf( 'has-%s-color', WP_Functions_Functions::_wp_to_kebab_case( $context['overlayTextColor'] ) );
 		} elseif ( $has_picked_overlay_text_color ) {
 			$colors['overlay_inline_styles'] .= sprintf( 'color: %s;', $context['customOverlayTextColor'] );
 		}
@@ -100,7 +100,7 @@ class WP_Blocks_Page_List_Functions {
 		}
 
 		if ( $has_named_overlay_background_color ) {
-			$colors['overlay_css_classes'][] = sprintf( 'has-%s-background-color', _wp_to_kebab_case( $context['overlayBackgroundColor'] ) );
+			$colors['overlay_css_classes'][] = sprintf( 'has-%s-background-color', WP_Functions_Functions::_wp_to_kebab_case( $context['overlayBackgroundColor'] ) );
 		} elseif ( $has_picked_overlay_background_color ) {
 			$colors['overlay_inline_styles'] .= sprintf( 'background-color: %s;', $context['customOverlayBackgroundColor'] );
 		}
@@ -113,7 +113,7 @@ class WP_Blocks_Page_List_Functions {
 		if ( empty( $nested_pages ) ) {
 			return;
 		}
-		$front_page_id = (int) get_option( 'page_on_front' );
+		$front_page_id = (int) WP_Option_Functions::get_option( 'page_on_front' );
 		$markup        = '';
 
 		// Compute visibility mode flags once
@@ -151,7 +151,7 @@ class WP_Blocks_Page_List_Functions {
 			if ( ( ( 0 < $depth && ! $is_nested ) || $is_nested ) && isset( $colors['overlay_css_classes'], $colors['overlay_inline_styles'] ) ) {
 				$css_class .= ' ' . trim( implode( ' ', $colors['overlay_css_classes'] ) );
 				if ( '' !== $colors['overlay_inline_styles'] ) {
-					$style_attribute = sprintf( ' style="%s"', esc_attr( $colors['overlay_inline_styles'] ) );
+					$style_attribute = sprintf( ' style="%s"', WP_Formatting_Functions::esc_attr( $colors['overlay_inline_styles'] ) );
 				}
 			}
 
@@ -164,26 +164,26 @@ class WP_Blocks_Page_List_Functions {
 			$aria_label = sprintf(
 				/* translators: Accessibility text. %s: Parent page title. */
 				__( '%s submenu' ),
-				wp_strip_all_tags( $title )
+				WP_Formatting_Functions::wp_strip_all_tags( $title )
 			);
 
-			$markup .= '<li class="wp-block-pages-list__item' . esc_attr( $css_class ) . '"' . $style_attribute . '>';
+			$markup .= '<li class="wp-block-pages-list__item' . WP_Formatting_Functions::esc_attr( $css_class ) . '"' . $style_attribute . '>';
 
 			if ( isset( $page['children'] ) && $is_navigation_child && $open_on_click ) {
-				$markup .= '<button aria-label="' . esc_attr( $aria_label ) . '" class="' . esc_attr( $navigation_child_content_class ) . ' wp-block-navigation-submenu__toggle" aria-expanded="false">' . wp_kses_post( $title ) .
+				$markup .= '<button aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '" class="' . WP_Formatting_Functions::esc_attr( $navigation_child_content_class ) . ' wp-block-navigation-submenu__toggle" aria-expanded="false">' . WP_Kses_Functions::wp_kses_post( $title ) .
 				'</button><span class="wp-block-page-list__submenu-icon wp-block-navigation__submenu-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M1.50002 4L6.00002 8L10.5 4" stroke-width="1.5"></path></svg></span>';
 			} else {
-				$markup .= '<a class="wp-block-pages-list__item__link' . esc_attr( $navigation_child_content_class ) . '" href="' . esc_url( $page['link'] ) . '"' . $aria_current . '>' . wp_kses_post( $title ) . '</a>';
+				$markup .= '<a class="wp-block-pages-list__item__link' . WP_Formatting_Functions::esc_attr( $navigation_child_content_class ) . '" href="' . WP_Formatting_Functions::esc_url( $page['link'] ) . '"' . $aria_current . '>' . WP_Kses_Functions::wp_kses_post( $title ) . '</a>';
 			}
 
 			if ( isset( $page['children'] ) ) {
 				if ( $is_navigation_child && $show_submenu_icons && ! $open_on_click ) {
-					$markup .= '<button aria-label="' . esc_attr( $aria_label ) . '" class="wp-block-navigation__submenu-icon wp-block-navigation-submenu__toggle" aria-expanded="false">';
+					$markup .= '<button aria-label="' . WP_Formatting_Functions::esc_attr( $aria_label ) . '" class="wp-block-navigation__submenu-icon wp-block-navigation-submenu__toggle" aria-expanded="false">';
 					$markup .= '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M1.50002 4L6.00002 8L10.5 4" stroke-width="1.5"></path></svg>';
 					$markup .= '</button>';
 				}
 				$markup .= '<ul class="wp-block-navigation__submenu-container">';
-				$markup .= block_core_page_list_render_nested_page_list( $submenu_visibility, $show_submenu_icons, $is_navigation_child, $page['children'], $is_nested, $active_page_ancestor_ids, $colors, $depth + 1 );
+				$markup .= WP_Blocks_Page_List_Functions::block_core_page_list_render_nested_page_list( $submenu_visibility, $show_submenu_icons, $is_navigation_child, $page['children'], $is_nested, $active_page_ancestor_ids, $colors, $depth + 1 );
 				$markup .= '</ul>';
 			}
 			$markup .= '</li>';
@@ -198,7 +198,7 @@ class WP_Blocks_Page_List_Functions {
 		}
 		foreach ( (array) $current_level as $key => $current ) {
 			if ( isset( $children[ $key ] ) ) {
-				$current_level[ $key ]['children'] = block_core_page_list_nest_pages( $children[ $key ], $children );
+				$current_level[ $key ]['children'] = WP_Blocks_Page_List_Functions::block_core_page_list_nest_pages( $children[ $key ], $children );
 			}
 		}
 		return $current_level;
@@ -213,7 +213,7 @@ class WP_Blocks_Page_List_Functions {
 		$parent_page_id      = is_scalar( $parent_page_id_attr ) ? (int) $parent_page_id_attr : 0;
 		$is_nested           = ! empty( $block->context['core/isInsideSubmenu'] );
 
-		$all_pages = get_pages(
+		$all_pages = WP_Post_Functions::get_pages(
 			array(
 				'sort_column' => 'menu_order,post_title',
 				'order'       => 'asc',
@@ -232,31 +232,31 @@ class WP_Blocks_Page_List_Functions {
 		$active_page_ancestor_ids = array();
 
 		foreach ( (array) $all_pages as $page ) {
-			$is_active = ! empty( $page->ID ) && ( get_queried_object_id() === $page->ID );
+			$is_active = ! empty( $page->ID ) && ( WP_Query_Functions::get_queried_object_id() === $page->ID );
 
 			if ( $is_active ) {
-				$active_page_ancestor_ids = get_post_ancestors( $page->ID );
+				$active_page_ancestor_ids = WP_Post_Functions::get_post_ancestors( $page->ID );
 			}
 
 			if ( $page->post_parent ) {
 				$pages_with_children[ $page->post_parent ][ $page->ID ] = array(
 					'page_id'   => $page->ID,
 					'title'     => $page->post_title,
-					'link'      => get_permalink( $page ),
+					'link'      => WP_Link_Template_Functions::get_permalink( $page ),
 					'is_active' => $is_active,
 				);
 			} else {
 				$top_level_pages[ $page->ID ] = array(
 					'page_id'   => $page->ID,
 					'title'     => $page->post_title,
-					'link'      => get_permalink( $page ),
+					'link'      => WP_Link_Template_Functions::get_permalink( $page ),
 					'is_active' => $is_active,
 				);
 
 			}
 		}
 
-		$colors  = block_core_page_list_build_css_colors( $attributes, $block->context );
+		$colors  = WP_Blocks_Page_List_Functions::block_core_page_list_build_css_colors( $attributes, $block->context );
 		$classes = array_merge(
 			$colors['css_classes']
 		);
@@ -264,7 +264,7 @@ class WP_Blocks_Page_List_Functions {
 		$style_attribute = $colors['inline_styles'];
 		$css_classes     = trim( implode( ' ', $classes ) );
 
-		$nested_pages = block_core_page_list_nest_pages( $top_level_pages, $pages_with_children );
+		$nested_pages = WP_Blocks_Page_List_Functions::block_core_page_list_nest_pages( $top_level_pages, $pages_with_children );
 
 		if ( 0 !== $parent_page_id ) {
 			// If the parent page has no child pages, there is nothing to show.
@@ -272,7 +272,7 @@ class WP_Blocks_Page_List_Functions {
 				return;
 			}
 
-			$nested_pages = block_core_page_list_nest_pages(
+			$nested_pages = WP_Blocks_Page_List_Functions::block_core_page_list_nest_pages(
 				$pages_with_children[ $parent_page_id ],
 				$pages_with_children
 			);
@@ -281,13 +281,13 @@ class WP_Blocks_Page_List_Functions {
 		$is_navigation_child = array_key_exists( 'showSubmenuIcon', $block->context );
 
 		// Get submenu visibility with backward compatibility for openSubmenusOnClick.
-		$submenu_visibility = $is_navigation_child ? block_core_page_list_get_submenu_visibility( $block->context ) : 'hover';
+		$submenu_visibility = $is_navigation_child ? WP_Blocks_Page_List_Functions::block_core_page_list_get_submenu_visibility( $block->context ) : 'hover';
 
 		$show_submenu_icons = array_key_exists( 'showSubmenuIcon', $block->context ) ? $block->context['showSubmenuIcon'] : false;
 
 		$wrapper_markup = $is_nested ? '%2$s' : '<ul %1$s>%2$s</ul>';
 
-		$items_markup = block_core_page_list_render_nested_page_list( $submenu_visibility, $show_submenu_icons, $is_navigation_child, $nested_pages, $is_nested, $active_page_ancestor_ids, $colors );
+		$items_markup = WP_Blocks_Page_List_Functions::block_core_page_list_render_nested_page_list( $submenu_visibility, $show_submenu_icons, $is_navigation_child, $nested_pages, $is_nested, $active_page_ancestor_ids, $colors );
 
 		$wrapper_attributes = get_block_wrapper_attributes(
 			array(
@@ -305,7 +305,7 @@ class WP_Blocks_Page_List_Functions {
 
 	/** @see register_block_core_page_list() */
 	public static function register_block_core_page_list() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/page-list',
 			array(
 				'render_callback' => 'render_block_core_page_list',

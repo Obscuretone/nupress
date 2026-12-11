@@ -93,7 +93,7 @@ final class WP_Hook implements Iterator, ArrayAccess {
 			$priority = 0;
 		}
 
-		$idx = _wp_filter_build_unique_id( $hook_name, $callback, $priority );
+		$idx = WP_Plugin_Functions::_wp_filter_build_unique_id( $hook_name, $callback, $priority );
 		if ( null === $idx ) {
 			return;
 		}
@@ -208,7 +208,7 @@ final class WP_Hook implements Iterator, ArrayAccess {
 			$priority = 0;
 		}
 
-		$function_key = _wp_filter_build_unique_id( $hook_name, $callback, $priority );
+		$function_key = WP_Plugin_Functions::_wp_filter_build_unique_id( $hook_name, $callback, $priority );
 
 		$exists = isset( $function_key, $this->callbacks[ $priority ][ $function_key ] );
 
@@ -263,7 +263,7 @@ final class WP_Hook implements Iterator, ArrayAccess {
 			return $this->has_filters();
 		}
 
-		$function_key = _wp_filter_build_unique_id( $hook_name, $callback, is_int( $priority ) ? $priority : 10 );
+		$function_key = WP_Plugin_Functions::_wp_filter_build_unique_id( $hook_name, $callback, is_int( $priority ) ? $priority : 10 );
 
 		if ( ! $function_key ) {
 			return false;

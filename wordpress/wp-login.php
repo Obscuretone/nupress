@@ -12,9 +12,9 @@
 require __DIR__ . '/wp-load.php';
 
 // Redirect to HTTPS login if forced to use SSL.
-if ( force_ssl_admin() && ! is_ssl() ) {
+if ( WP_Functions_Functions::force_ssl_admin() && ! WP_Load_Functions::is_ssl() ) {
 	if ( str_starts_with( $_SERVER['REQUEST_URI'], 'http' ) ) {
-		wp_safe_redirect( set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
+		wp_safe_redirect( WP_Link_Template_Functions::set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
 		exit;
 	} else {
 		wp_safe_redirect( 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
@@ -107,28 +107,28 @@ $default_actions = array(
 );
 
 // Validate action so as to default to the login screen.
-if ( ! in_array( $action, $default_actions, true ) && false === has_filter( 'login_form_' . $action ) ) {
+if ( ! in_array( $action, $default_actions, true ) && false === WP_Plugin_Functions::has_filter( 'login_form_' . $action ) ) {
 	$action = 'login';
 }
 
-nocache_headers();
+WP_Functions_Functions::nocache_headers();
 
-header( 'Content-Type: ' . get_bloginfo( 'html_type' ) . '; charset=' . get_bloginfo( 'charset' ) );
+header( 'Content-Type: ' . WP_General_Template_Functions::get_bloginfo( 'html_type' ) . '; charset=' . WP_General_Template_Functions::get_bloginfo( 'charset' ) );
 
 if ( defined( 'RELOCATE' ) && RELOCATE ) { // Move flag is set.
 	if ( isset( $_SERVER['PATH_INFO'] ) && ( $_SERVER['PATH_INFO'] !== $_SERVER['PHP_SELF'] ) ) {
 		$_SERVER['PHP_SELF'] = str_replace( $_SERVER['PATH_INFO'], '', $_SERVER['PHP_SELF'] );
 	}
 
-	$url = dirname( set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'] ) );
+	$url = dirname( WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['PHP_SELF'] ) );
 
-	if ( get_option( 'siteurl' ) !== $url ) {
-		update_option( 'siteurl', $url );
+	if ( WP_Option_Functions::get_option( 'siteurl' ) !== $url ) {
+		WP_Option_Functions::update_option( 'siteurl', $url );
 	}
 }
 
 // Set a cookie now to see if they are supported by the browser.
-$secure = ( 'https' === parse_url( wp_login_url(), PHP_URL_SCHEME ) );
+$secure = ( 'https' === parse_url( WP_General_Template_Functions::wp_login_url(), PHP_URL_SCHEME ) );
 setcookie( TEST_COOKIE, 'WP Cookie check', 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true );
 
 if ( SITECOOKIEPATH !== COOKIEPATH ) {
@@ -136,7 +136,7 @@ if ( SITECOOKIEPATH !== COOKIEPATH ) {
 }
 
 if ( isset( $_GET['wp_lang'] ) ) {
-	setcookie( 'wp_lang', sanitize_text_field( $_GET['wp_lang'] ), 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true );
+	setcookie( 'wp_lang', WP_Formatting_Functions::sanitize_text_field( $_GET['wp_lang'] ), 0, COOKIEPATH, COOKIE_DOMAIN, $secure, true );
 }
 
 /**
@@ -192,18 +192,18 @@ switch ( $action ) {
 		 * However this action runs on a redirect after logging in.
 		 */
 		if ( ! is_user_logged_in() ) {
-			wp_safe_redirect( wp_login_url() );
+			wp_safe_redirect( WP_General_Template_Functions::wp_login_url() );
 			exit;
 		}
 
 		if ( ! empty( $_REQUEST['redirect_to'] ) ) {
 			$redirect_to = $_REQUEST['redirect_to'];
 		} else {
-			$redirect_to = admin_url();
+			$redirect_to = WP_Link_Template_Functions::admin_url();
 		}
 
-		if ( current_user_can( 'manage_options' ) ) {
-			$admin_email = get_option( 'admin_email' );
+		if ( WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
+			$admin_email = WP_Option_Functions::get_option( 'admin_email' );
 		} else {
 			wp_safe_redirect( $redirect_to );
 			exit;
@@ -222,22 +222,22 @@ switch ( $action ) {
 
 		if ( ! empty( $_GET['remind_me_later'] ) ) {
 			if ( ! wp_verify_nonce( $_GET['remind_me_later'], 'remind_me_later_nonce' ) ) {
-				wp_safe_redirect( wp_login_url() );
+				wp_safe_redirect( WP_General_Template_Functions::wp_login_url() );
 				exit;
 			}
 
 			if ( $remind_interval > 0 ) {
-				update_option( 'admin_email_lifespan', time() + $remind_interval );
+				WP_Option_Functions::update_option( 'admin_email_lifespan', time() + $remind_interval );
 			}
 
-			$redirect_to = add_query_arg( 'admin_email_remind_later', 1, $redirect_to );
+			$redirect_to = WP_Functions_Functions::add_query_arg( 'admin_email_remind_later', 1, $redirect_to );
 			wp_safe_redirect( $redirect_to );
 			exit;
 		}
 
 		if ( ! empty( $_POST['correct-admin-email'] ) ) {
 			if ( ! check_admin_referer( 'confirm_admin_email', 'confirm_admin_email_nonce' ) ) {
-				wp_safe_redirect( wp_login_url() );
+				wp_safe_redirect( WP_General_Template_Functions::wp_login_url() );
 				exit;
 			}
 
@@ -253,14 +253,14 @@ switch ( $action ) {
 			$admin_email_check_interval = (int) apply_filters( 'admin_email_check_interval', 6 * MONTH_IN_SECONDS );
 
 			if ( $admin_email_check_interval > 0 ) {
-				update_option( 'admin_email_lifespan', time() + $admin_email_check_interval );
+				WP_Option_Functions::update_option( 'admin_email_lifespan', time() + $admin_email_check_interval );
 			}
 
 			wp_safe_redirect( $redirect_to );
 			exit;
 		}
 
-		login_header( __( 'Confirm your administration email' ), '', $errors );
+		WP_Page_Wp_Login_Functions::login_header( __( 'Confirm your administration email' ), '', $errors );
 
 		/**
 		 * Fires before the admin email confirm form.
@@ -274,7 +274,7 @@ switch ( $action ) {
 
 		?>
 
-		<form class="admin-email-confirm-form" name="admin-email-confirm-form" action="<?php echo esc_url( site_url( 'wp-login.php?action=confirm_admin_email', 'login_post' ) ); ?>" method="post">
+		<form class="admin-email-confirm-form" name="admin-email-confirm-form" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::site_url( 'wp-login.php?action=confirm_admin_email', 'login_post' ) ); ?>" method="post">
 			<?php
 			/**
 			 * Fires inside the admin-email-confirm-form form tags, before the hidden fields.
@@ -283,10 +283,10 @@ switch ( $action ) {
 			 */
 			do_action( 'admin_email_confirm_form' );
 
-			wp_nonce_field( 'confirm_admin_email', 'confirm_admin_email_nonce' );
+			WP_Functions_Functions::wp_nonce_field( 'confirm_admin_email', 'confirm_admin_email_nonce' );
 
 			?>
-			<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>" />
+			<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::esc_attr( $redirect_to ); ?>" />
 
 			<h1 class="admin-email__heading">
 				<?php _e( 'Administration email verification' ); ?>
@@ -306,7 +306,7 @@ switch ( $action ) {
 
 				printf(
 					'<a href="%s" target="_blank">%s%s</a>',
-					esc_url( $admin_email_help_url ),
+					WP_Formatting_Functions::esc_url( $admin_email_help_url ),
 					__( 'Why is this important?' ),
 					$accessibility_text
 				);
@@ -319,7 +319,7 @@ switch ( $action ) {
 				printf(
 					/* translators: %s: Admin email address. */
 					__( 'Current administration email: %s' ),
-					'<strong>' . esc_html( $admin_email ) . '</strong>'
+					'<strong>' . WP_Formatting_Functions::esc_html( $admin_email ) . '</strong>'
 				);
 
 				?>
@@ -332,19 +332,19 @@ switch ( $action ) {
 				<div class="admin-email__actions-primary">
 					<?php
 
-					$change_link = admin_url( 'options-general.php' );
-					$change_link = add_query_arg( 'highlight', 'confirm_admin_email', $change_link );
+					$change_link = WP_Link_Template_Functions::admin_url( 'options-general.php' );
+					$change_link = WP_Functions_Functions::add_query_arg( 'highlight', 'confirm_admin_email', $change_link );
 
 					?>
-					<a class="button button-large" href="<?php echo esc_url( $change_link ); ?>"><?php _e( 'Update' ); ?></a>
+					<a class="button button-large" href="<?php echo WP_Formatting_Functions::esc_url( $change_link ); ?>"><?php _e( 'Update' ); ?></a>
 					<input type="submit" name="correct-admin-email" id="correct-admin-email" class="button button-primary button-large" value="<?php esc_attr_e( 'The email is correct' ); ?>" />
 				</div>
 				<?php if ( $remind_interval > 0 ) : ?>
 					<div class="admin-email__actions-secondary">
 						<?php
 
-						$remind_me_link = wp_login_url( $redirect_to );
-						$remind_me_link = add_query_arg(
+						$remind_me_link = WP_General_Template_Functions::wp_login_url( $redirect_to );
+						$remind_me_link = WP_Functions_Functions::add_query_arg(
 							array(
 								'action'          => 'confirm_admin_email',
 								'remind_me_later' => wp_create_nonce( 'remind_me_later_nonce' ),
@@ -353,7 +353,7 @@ switch ( $action ) {
 						);
 
 						?>
-						<a href="<?php echo esc_url( $remind_me_link ); ?>"><?php _e( 'Remind me later' ); ?></a>
+						<a href="<?php echo WP_Formatting_Functions::esc_url( $remind_me_link ); ?>"><?php _e( 'Remind me later' ); ?></a>
 					</div>
 				<?php endif; ?>
 			</div>
@@ -361,11 +361,11 @@ switch ( $action ) {
 
 		<?php
 
-		login_footer();
+		WP_Page_Wp_Login_Functions::login_footer();
 		break;
 
 	case 'postpass':
-		$redirect_to = $_POST['redirect_to'] ?? wp_get_referer();
+		$redirect_to = $_POST['redirect_to'] ?? WP_Functions_Functions::wp_get_referer();
 
 		if ( ! isset( $_POST['post_password'] ) || ! is_string( $_POST['post_password'] ) ) {
 			wp_safe_redirect( $redirect_to );
@@ -393,7 +393,7 @@ switch ( $action ) {
 			$secure = false;
 		}
 
-		setcookie( 'wp-postpass_' . COOKIEHASH, $hasher->HashPassword( wp_unslash( $_POST['post_password'] ) ), $expire, COOKIEPATH, COOKIE_DOMAIN, $secure );
+		setcookie( 'wp-postpass_' . COOKIEHASH, $hasher->HashPassword( WP_Formatting_Functions::wp_unslash( $_POST['post_password'] ) ), $expire, COOKIEPATH, COOKIE_DOMAIN, $secure );
 
 		wp_safe_redirect( $redirect_to );
 		exit;
@@ -409,12 +409,12 @@ switch ( $action ) {
 			$redirect_to           = $_REQUEST['redirect_to'];
 			$requested_redirect_to = $redirect_to;
 		} else {
-			$redirect_to = add_query_arg(
+			$redirect_to = WP_Functions_Functions::add_query_arg(
 				array(
 					'loggedout' => 'true',
-					'wp_lang'   => get_user_locale( $user ),
+					'wp_lang'   => WP_L10n_Functions::get_user_locale( $user ),
 				),
-				wp_login_url()
+				WP_General_Template_Functions::wp_login_url()
 			);
 
 			$requested_redirect_to = '';
@@ -437,9 +437,9 @@ switch ( $action ) {
 	case 'lostpassword':
 	case 'retrievepassword':
 		if ( $http_post ) {
-			$errors = retrieve_password();
+			$errors = WP_User_Functions::retrieve_password();
 
-			if ( ! is_wp_error( $errors ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
 				$redirect_to = ! empty( $_REQUEST['redirect_to'] ) ? $_REQUEST['redirect_to'] : 'wp-login.php?checkemail=confirm';
 				wp_safe_redirect( $redirect_to );
 				exit;
@@ -475,9 +475,9 @@ switch ( $action ) {
 		 */
 		do_action( 'lost_password', $errors );
 
-		login_header(
+		WP_Page_Wp_Login_Functions::login_header(
 			__( 'Lost Password' ),
-			wp_get_admin_notice(
+			WP_Functions_Functions::wp_get_admin_notice(
 				__( 'Please enter your username or email address. You will receive an email message with instructions on how to reset your password.' ),
 				array(
 					'type'               => 'info',
@@ -490,15 +490,15 @@ switch ( $action ) {
 		$user_login = '';
 
 		if ( isset( $_POST['user_login'] ) && is_string( $_POST['user_login'] ) ) {
-			$user_login = wp_unslash( $_POST['user_login'] );
+			$user_login = WP_Formatting_Functions::wp_unslash( $_POST['user_login'] );
 		}
 
 		?>
 
-		<form name="lostpasswordform" id="lostpasswordform" action="<?php echo esc_url( network_site_url( 'wp-login.php?action=lostpassword', 'login_post' ) ); ?>" method="post">
+		<form name="lostpasswordform" id="lostpasswordform" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_site_url( 'wp-login.php?action=lostpassword', 'login_post' ) ); ?>" method="post">
 			<p>
 				<label for="user_login"><?php _e( 'Username or Email Address' ); ?></label>
-				<input type="text" name="user_login" id="user_login" class="input ltr" value="<?php echo esc_attr( $user_login ); ?>" size="20" autocapitalize="off" autocomplete="username" required="required" />
+				<input type="text" name="user_login" id="user_login" class="input ltr" value="<?php echo WP_Formatting_Functions::esc_attr( $user_login ); ?>" size="20" autocapitalize="off" autocomplete="username" required="required" />
 			</p>
 			<?php
 
@@ -510,20 +510,20 @@ switch ( $action ) {
 			do_action( 'lostpassword_form' );
 
 			?>
-			<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>" />
+			<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::esc_attr( $redirect_to ); ?>" />
 			<p class="submit">
 				<input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="<?php esc_attr_e( 'Get New Password' ); ?>" />
 			</p>
 		</form>
 
 		<p id="nav">
-			<a class="wp-login-log-in" href="<?php echo esc_url( wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
+			<a class="wp-login-log-in" href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
 			<?php
 
-			if ( get_option( 'users_can_register' ) ) {
-				$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', esc_url( wp_registration_url() ), __( 'Register' ) );
+			if ( WP_Option_Functions::get_option( 'users_can_register' ) ) {
+				$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_registration_url() ), __( 'Register' ) );
 
-				echo esc_html( $login_link_separator );
+				echo WP_Formatting_Functions::esc_html( $login_link_separator );
 
 				/** This filter is documented in wp-includes/general-template.php */
 				echo apply_filters( 'register', $registration_url );
@@ -533,26 +533,26 @@ switch ( $action ) {
 		</p>
 		<?php
 
-		login_footer( 'user_login' );
+		WP_Page_Wp_Login_Functions::login_footer( 'user_login' );
 		break;
 
 	case 'resetpass':
 	case 'rp':
-		list( $rp_path ) = explode( '?', wp_unslash( $_SERVER['REQUEST_URI'] ) );
+		list( $rp_path ) = explode( '?', WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
 		$rp_cookie       = 'wp-resetpass-' . COOKIEHASH;
 
 		if ( isset( $_GET['key'] ) && isset( $_GET['login'] ) ) {
-			$value = sprintf( '%s:%s', wp_unslash( $_GET['login'] ), wp_unslash( $_GET['key'] ) );
-			setcookie( $rp_cookie, $value, 0, $rp_path, COOKIE_DOMAIN, is_ssl(), true );
+			$value = sprintf( '%s:%s', WP_Formatting_Functions::wp_unslash( $_GET['login'] ), WP_Formatting_Functions::wp_unslash( $_GET['key'] ) );
+			setcookie( $rp_cookie, $value, 0, $rp_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
 
-			wp_safe_redirect( remove_query_arg( array( 'key', 'login' ) ) );
+			wp_safe_redirect( WP_Functions_Functions::remove_query_arg( array( 'key', 'login' ) ) );
 			exit;
 		}
 
 		if ( isset( $_COOKIE[ $rp_cookie ] ) && 0 < strpos( $_COOKIE[ $rp_cookie ], ':' ) ) {
-			list( $rp_login, $rp_key ) = explode( ':', wp_unslash( $_COOKIE[ $rp_cookie ] ), 2 );
+			list( $rp_login, $rp_key ) = explode( ':', WP_Formatting_Functions::wp_unslash( $_COOKIE[ $rp_cookie ] ), 2 );
 
-			$user = check_password_reset_key( $rp_key, $rp_login );
+			$user = WP_User_Functions::check_password_reset_key( $rp_key, $rp_login );
 
 			if ( isset( $_POST['pass1'] ) && ! hash_equals( $rp_key, $_POST['rp_key'] ) ) {
 				$user = false;
@@ -561,13 +561,13 @@ switch ( $action ) {
 			$user = false;
 		}
 
-		if ( ! $user || is_wp_error( $user ) ) {
-			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, is_ssl(), true );
+		if ( ! $user || WP_Load_Functions::is_wp_error( $user ) ) {
+			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
 
 			if ( $user && $user->get_error_code() === 'expired_key' ) {
-				wp_redirect( site_url( 'wp-login.php?action=lostpassword&error=expiredkey' ) );
+				wp_redirect( WP_Link_Template_Functions::site_url( 'wp-login.php?action=lostpassword&error=expiredkey' ) );
 			} else {
-				wp_redirect( site_url( 'wp-login.php?action=lostpassword&error=invalidkey' ) );
+				wp_redirect( WP_Link_Template_Functions::site_url( 'wp-login.php?action=lostpassword&error=invalidkey' ) );
 			}
 
 			exit;
@@ -600,27 +600,27 @@ switch ( $action ) {
 		do_action( 'validate_password_reset', $errors, $user );
 
 		if ( ( ! $errors->has_errors() ) && isset( $_POST['pass1'] ) && ! empty( $_POST['pass1'] ) ) {
-			reset_password( $user, $_POST['pass1'] );
-			login_header(
+			WP_User_Functions::reset_password( $user, $_POST['pass1'] );
+			WP_Page_Wp_Login_Functions::login_header(
 				__( 'Password Reset' ),
-				wp_get_admin_notice(
-					__( 'Your password has been reset.' ) . ' <a href="' . esc_url( wp_login_url() ) . '">' . __( 'Log in' ) . '</a>',
+				WP_Functions_Functions::wp_get_admin_notice(
+					__( 'Your password has been reset.' ) . ' <a href="' . WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ) . '">' . __( 'Log in' ) . '</a>',
 					array(
 						'type'               => 'info',
 						'additional_classes' => array( 'message', 'reset-pass' ),
 					)
 				)
 			);
-			login_footer();
+			WP_Page_Wp_Login_Functions::login_footer();
 			exit;
 		}
 
-		wp_enqueue_script( 'utils' );
-		wp_enqueue_script( 'user-profile' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'utils' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-profile' );
 
-		login_header(
+		WP_Page_Wp_Login_Functions::login_header(
 			__( 'Reset Password' ),
-			wp_get_admin_notice(
+			WP_Functions_Functions::wp_get_admin_notice(
 				__( 'Enter your new password below or generate one.' ),
 				array(
 					'type'               => 'info',
@@ -631,8 +631,8 @@ switch ( $action ) {
 		);
 
 		?>
-		<form name="resetpassform" id="resetpassform" action="<?php echo esc_url( network_site_url( 'wp-login.php?action=resetpass', 'login_post' ) ); ?>" method="post" autocomplete="off">
-			<input type="hidden" id="user_login" value="<?php echo esc_attr( $rp_login ); ?>" autocomplete="off" />
+		<form name="resetpassform" id="resetpassform" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_site_url( 'wp-login.php?action=resetpass', 'login_post' ) ); ?>" method="post" autocomplete="off">
+			<input type="hidden" id="user_login" value="<?php echo WP_Formatting_Functions::esc_attr( $rp_login ); ?>" autocomplete="off" />
 
 			<div class="user-pass1-wrap">
 				<p>
@@ -640,7 +640,7 @@ switch ( $action ) {
 				</p>
 
 				<div class="wp-pwd">
-					<input type="password" name="pass1" id="pass1" class="input password-input ltr" size="24" value="" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="<?php echo esc_attr( wp_generate_password( 16 ) ); ?>" aria-describedby="pass-strength-result" />
+					<input type="password" name="pass1" id="pass1" class="input password-input ltr" size="24" value="" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="<?php echo WP_Formatting_Functions::esc_attr( wp_generate_password( 16 ) ); ?>" aria-describedby="pass-strength-result" />
 
 					<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" data-toggle="0" aria-label="<?php esc_attr_e( 'Hide password' ); ?>">
 						<span class="dashicons dashicons-hidden" aria-hidden="true"></span>
@@ -658,7 +658,7 @@ switch ( $action ) {
 				<input type="password" name="pass2" id="pass2" class="input" size="20" value="" autocomplete="new-password" spellcheck="false" />
 			</p>
 
-			<p class="description indicator-hint"><?php echo wp_get_password_hint(); ?></p>
+			<p class="description indicator-hint"><?php echo WP_User_Functions::wp_get_password_hint(); ?></p>
 
 			<?php
 
@@ -672,7 +672,7 @@ switch ( $action ) {
 			do_action( 'resetpass_form', $user );
 
 			?>
-			<input type="hidden" name="rp_key" value="<?php echo esc_attr( $rp_key ); ?>" />
+			<input type="hidden" name="rp_key" value="<?php echo WP_Formatting_Functions::esc_attr( $rp_key ); ?>" />
 			<p class="submit reset-pass-submit">
 				<button type="button" class="button wp-generate-pw hide-if-no-js skip-aria-expanded"><?php _e( 'Generate Password' ); ?></button>
 				<input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="<?php esc_attr_e( 'Save Password' ); ?>" />
@@ -680,13 +680,13 @@ switch ( $action ) {
 		</form>
 
 		<p id="nav">
-			<a class="wp-login-log-in" href="<?php echo esc_url( wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
+			<a class="wp-login-log-in" href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
 			<?php
 
-			if ( get_option( 'users_can_register' ) ) {
-				$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', esc_url( wp_registration_url() ), __( 'Register' ) );
+			if ( WP_Option_Functions::get_option( 'users_can_register' ) ) {
+				$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_registration_url() ), __( 'Register' ) );
 
-				echo esc_html( $login_link_separator );
+				echo WP_Formatting_Functions::esc_html( $login_link_separator );
 
 				/** This filter is documented in wp-includes/general-template.php */
 				echo apply_filters( 'register', $registration_url );
@@ -696,11 +696,11 @@ switch ( $action ) {
 		</p>
 		<?php
 
-		login_footer( 'pass1' );
+		WP_Page_Wp_Login_Functions::login_footer( 'pass1' );
 		break;
 
 	case 'register':
-		if ( is_multisite() ) {
+		if ( WP_Load_Functions::is_multisite() ) {
 			/**
 			 * Filters the Multisite sign up URL.
 			 *
@@ -708,12 +708,12 @@ switch ( $action ) {
 			 *
 			 * @param string $sign_up_url The sign up URL.
 			 */
-			wp_redirect( apply_filters( 'wp_signup_location', network_site_url( 'wp-signup.php' ) ) );
+			wp_redirect( apply_filters( 'wp_signup_location', WP_Link_Template_Functions::network_site_url( 'wp-signup.php' ) ) );
 			exit;
 		}
 
-		if ( ! get_option( 'users_can_register' ) ) {
-			wp_redirect( site_url( 'wp-login.php?registration=disabled' ) );
+		if ( ! WP_Option_Functions::get_option( 'users_can_register' ) ) {
+			wp_redirect( WP_Link_Template_Functions::site_url( 'wp-login.php?registration=disabled' ) );
 			exit;
 		}
 
@@ -722,16 +722,16 @@ switch ( $action ) {
 
 		if ( $http_post ) {
 			if ( isset( $_POST['user_login'] ) && is_string( $_POST['user_login'] ) ) {
-				$user_login = wp_unslash( $_POST['user_login'] );
+				$user_login = WP_Formatting_Functions::wp_unslash( $_POST['user_login'] );
 			}
 
 			if ( isset( $_POST['user_email'] ) && is_string( $_POST['user_email'] ) ) {
-				$user_email = wp_unslash( $_POST['user_email'] );
+				$user_email = WP_Formatting_Functions::wp_unslash( $_POST['user_email'] );
 			}
 
-			$errors = register_new_user( $user_login, $user_email );
+			$errors = WP_User_Functions::register_new_user( $user_login, $user_email );
 
-			if ( ! is_wp_error( $errors ) ) {
+			if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
 				$redirect_to = ! empty( $_POST['redirect_to'] ) ? $_POST['redirect_to'] : 'wp-login.php?checkemail=registered';
 				wp_safe_redirect( $redirect_to );
 				exit;
@@ -752,9 +752,9 @@ switch ( $action ) {
 		 */
 		$redirect_to = apply_filters( 'registration_redirect', $registration_redirect, $errors );
 
-		login_header(
+		WP_Page_Wp_Login_Functions::login_header(
 			__( 'Registration Form' ),
-			wp_get_admin_notice(
+			WP_Functions_Functions::wp_get_admin_notice(
 				__( 'Register For This Site' ),
 				array(
 					'type'               => 'info',
@@ -765,14 +765,14 @@ switch ( $action ) {
 		);
 
 		?>
-		<form name="registerform" id="registerform" action="<?php echo esc_url( site_url( 'wp-login.php?action=register', 'login_post' ) ); ?>" method="post" novalidate="novalidate">
+		<form name="registerform" id="registerform" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::site_url( 'wp-login.php?action=register', 'login_post' ) ); ?>" method="post" novalidate="novalidate">
 			<p>
 				<label for="user_login"><?php _e( 'Username' ); ?></label>
-				<input type="text" name="user_login" id="user_login" class="input ltr" value="<?php echo esc_attr( $user_login ); ?>" size="20" autocapitalize="off" autocomplete="username" required="required" />
+				<input type="text" name="user_login" id="user_login" class="input ltr" value="<?php echo WP_Formatting_Functions::esc_attr( $user_login ); ?>" size="20" autocapitalize="off" autocomplete="username" required="required" />
 			</p>
 			<p>
 				<label for="user_email"><?php _e( 'Email' ); ?></label>
-				<input type="email" name="user_email" id="user_email" class="input" value="<?php echo esc_attr( $user_email ); ?>" size="25" autocomplete="email" required="required" />
+				<input type="email" name="user_email" id="user_email" class="input" value="<?php echo WP_Formatting_Functions::esc_attr( $user_email ); ?>" size="25" autocomplete="email" required="required" />
 			</p>
 			<?php
 
@@ -787,19 +787,19 @@ switch ( $action ) {
 			<p id="reg_passmail">
 				<?php _e( 'Registration confirmation will be emailed to you.' ); ?>
 			</p>
-			<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>" />
+			<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::esc_attr( $redirect_to ); ?>" />
 			<p class="submit">
 				<input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="<?php esc_attr_e( 'Register' ); ?>" />
 			</p>
 		</form>
 
 		<p id="nav">
-			<a class="wp-login-log-in" href="<?php echo esc_url( wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
+			<a class="wp-login-log-in" href="<?php echo WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() ); ?>"><?php _e( 'Log in' ); ?></a>
 			<?php
 
-			echo esc_html( $login_link_separator );
+			echo WP_Formatting_Functions::esc_html( $login_link_separator );
 
-			$html_link = sprintf( '<a class="wp-login-lost-password" href="%s">%s</a>', esc_url( wp_lostpassword_url() ), __( 'Lost your password?' ) );
+			$html_link = sprintf( '<a class="wp-login-lost-password" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_lostpassword_url() ), __( 'Lost your password?' ) );
 
 			/** This filter is documented in wp-login.php */
 			echo apply_filters( 'lost_password_html_link', $html_link );
@@ -808,11 +808,11 @@ switch ( $action ) {
 		</p>
 		<?php
 
-		login_footer( 'user_login' );
+		WP_Page_Wp_Login_Functions::login_footer( 'user_login' );
 		break;
 
 	case 'checkemail':
-		$redirect_to = admin_url();
+		$redirect_to = WP_Link_Template_Functions::admin_url();
 		$errors      = new WP_Error();
 
 		if ( 'confirm' === $_GET['checkemail'] ) {
@@ -821,7 +821,7 @@ switch ( $action ) {
 				sprintf(
 					/* translators: %s: Link to the login page. */
 					__( 'Check your email for the confirmation link, then visit the <a href="%s">login page</a>.' ),
-					esc_url( wp_login_url() )
+					WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() )
 				),
 				'message'
 			);
@@ -831,7 +831,7 @@ switch ( $action ) {
 				sprintf(
 					/* translators: %s: Link to the login page. */
 					__( 'Registration complete. Please check your email, then visit the <a href="%s">login page</a>.' ),
-					esc_url( wp_login_url() )
+					WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_login_url() )
 				),
 				'message'
 			);
@@ -840,25 +840,25 @@ switch ( $action ) {
 		/** This action is documented in wp-login.php */
 		$errors = apply_filters( 'wp_login_errors', $errors, $redirect_to );
 
-		login_header( __( 'Check your email' ), '', $errors );
-		login_footer();
+		WP_Page_Wp_Login_Functions::login_header( __( 'Check your email' ), '', $errors );
+		WP_Page_Wp_Login_Functions::login_footer();
 		break;
 
 	case 'confirmaction':
 		if ( ! isset( $_GET['request_id'] ) ) {
-			wp_die( __( 'Missing request ID.' ) );
+			WP_Functions_Functions::wp_die( __( 'Missing request ID.' ) );
 		}
 
 		if ( ! isset( $_GET['confirm_key'] ) ) {
-			wp_die( __( 'Missing confirm key.' ) );
+			WP_Functions_Functions::wp_die( __( 'Missing confirm key.' ) );
 		}
 
 		$request_id = (int) $_GET['request_id'];
-		$key        = sanitize_text_field( wp_unslash( $_GET['confirm_key'] ) );
-		$result     = wp_validate_user_request_key( $request_id, $key );
+		$key        = WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_GET['confirm_key'] ) );
+		$result     = WP_User_Functions::wp_validate_user_request_key( $request_id, $key );
 
-		if ( is_wp_error( $result ) ) {
-			wp_die( $result );
+		if ( WP_Load_Functions::is_wp_error( $result ) ) {
+			WP_Functions_Functions::wp_die( $result );
 		}
 
 		/**
@@ -876,10 +876,10 @@ switch ( $action ) {
 		 */
 		do_action( 'user_request_action_confirmed', $request_id );
 
-		$message = _wp_privacy_account_request_confirmed_message( $request_id );
+		$message = WP_User_Functions::_wp_privacy_account_request_confirmed_message( $request_id );
 
-		login_header( __( 'User action confirmed.' ), $message );
-		login_footer();
+		WP_Page_Wp_Login_Functions::login_header( __( 'User action confirmed.' ), $message );
+		WP_Page_Wp_Login_Functions::login_footer();
 		exit;
 
 	case 'login':
@@ -888,12 +888,12 @@ switch ( $action ) {
 		$customize_login = isset( $_REQUEST['customize-login'] );
 
 		if ( $customize_login ) {
-			wp_enqueue_script( 'customize-base' );
+			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-base' );
 		}
 
 		// If the user wants SSL but the session is not SSL, force a secure cookie.
-		if ( ! empty( $_POST['log'] ) && ! force_ssl_admin() ) {
-			$user_name = sanitize_user( wp_unslash( $_POST['log'] ) );
+		if ( ! empty( $_POST['log'] ) && ! WP_Functions_Functions::force_ssl_admin() ) {
+			$user_name = WP_Formatting_Functions::sanitize_user( WP_Formatting_Functions::wp_unslash( $_POST['log'] ) );
 			$user      = get_user_by( 'login', $user_name );
 
 			if ( ! $user && strpos( $user_name, '@' ) ) {
@@ -901,9 +901,9 @@ switch ( $action ) {
 			}
 
 			if ( $user ) {
-				if ( get_user_option( 'use_ssl', $user->ID ) ) {
+				if ( WP_User_Functions::get_user_option( 'use_ssl', $user->ID ) ) {
 					$secure_cookie = true;
-					force_ssl_admin( true );
+					WP_Functions_Functions::force_ssl_admin( true );
 				}
 			}
 		}
@@ -915,12 +915,12 @@ switch ( $action ) {
 				$redirect_to = preg_replace( '|^http://|', 'https://', $redirect_to );
 			}
 		} else {
-			$redirect_to = admin_url();
+			$redirect_to = WP_Link_Template_Functions::admin_url();
 		}
 
 		$reauth = ! empty( $_REQUEST['reauth'] );
 
-		$user = wp_signon( array(), $secure_cookie );
+		$user = WP_User_Functions::wp_signon( array(), $secure_cookie );
 
 		if ( empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) ) {
 			if ( headers_sent() ) {
@@ -959,11 +959,11 @@ switch ( $action ) {
 		 */
 		$redirect_to = apply_filters( 'login_redirect', $redirect_to, $requested_redirect_to, $user );
 
-		if ( ! is_wp_error( $user ) && ! $reauth ) {
+		if ( ! WP_Load_Functions::is_wp_error( $user ) && ! $reauth ) {
 			if ( $interim_login ) {
 				$message       = '<p class="message">' . __( 'You have logged in successfully.' ) . '</p>';
 				$interim_login = 'success';
-				login_header( '', $message );
+				WP_Page_Wp_Login_Functions::login_header( '', $message );
 
 				?>
 				</div>
@@ -975,9 +975,9 @@ switch ( $action ) {
 				if ( $customize_login ) {
 					ob_start();
 					?>
-					<script>setTimeout( function(){ new wp.customize.Messenger({ url: '<?php echo wp_customize_url(); ?>', channel: 'login' }).send('login') }, 1000 );</script>
+					<script>setTimeout( function(){ new wp.customize.Messenger({ url: '<?php echo WP_Theme_Functions::wp_customize_url(); ?>', channel: 'login' }).send('login') }, 1000 );</script>
 					<?php
-					wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
+					WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
 				}
 
 				?>
@@ -989,7 +989,7 @@ switch ( $action ) {
 
 			// Check if it is time to add a redirect to the admin email confirmation screen.
 			if ( $user instanceof WP_User && $user->exists() && $user->has_cap( 'manage_options' ) ) {
-				$admin_email_lifespan = (int) get_option( 'admin_email_lifespan' );
+				$admin_email_lifespan = (int) WP_Option_Functions::get_option( 'admin_email_lifespan' );
 
 				/*
 				 * If `0` (or anything "falsey" as it is cast to int) is returned, the user will not be redirected
@@ -999,24 +999,24 @@ switch ( $action ) {
 				$admin_email_check_interval = (int) apply_filters( 'admin_email_check_interval', 6 * MONTH_IN_SECONDS );
 
 				if ( $admin_email_check_interval > 0 && time() > $admin_email_lifespan ) {
-					$redirect_to = add_query_arg(
+					$redirect_to = WP_Functions_Functions::add_query_arg(
 						array(
 							'action'  => 'confirm_admin_email',
-							'wp_lang' => get_user_locale( $user ),
+							'wp_lang' => WP_L10n_Functions::get_user_locale( $user ),
 						),
-						wp_login_url( $redirect_to )
+						WP_General_Template_Functions::wp_login_url( $redirect_to )
 					);
 				}
 			}
 
-			if ( ( empty( $redirect_to ) || 'wp-admin/' === $redirect_to || admin_url() === $redirect_to ) ) {
+			if ( ( empty( $redirect_to ) || 'wp-admin/' === $redirect_to || WP_Link_Template_Functions::admin_url() === $redirect_to ) ) {
 				// If the user doesn't belong to a blog, send them to user admin. If the user can't edit posts, send them to their profile.
-				if ( is_multisite() && ! get_active_blog_for_user( $user->ID ) && ! is_super_admin( $user->ID ) ) {
-					$redirect_to = user_admin_url();
-				} elseif ( is_multisite() && ! $user->has_cap( 'read' ) ) {
-					$redirect_to = get_dashboard_url( $user->ID );
+				if ( WP_Load_Functions::is_multisite() && ! WP_MS_Functions_Functions::get_active_blog_for_user( $user->ID ) && ! WP_Capabilities_Functions::is_super_admin( $user->ID ) ) {
+					$redirect_to = WP_Link_Template_Functions::user_admin_url();
+				} elseif ( WP_Load_Functions::is_multisite() && ! $user->has_cap( 'read' ) ) {
+					$redirect_to = WP_Link_Template_Functions::get_dashboard_url( $user->ID );
 				} elseif ( ! $user->has_cap( 'edit_posts' ) ) {
-					$redirect_to = $user->has_cap( 'read' ) ? admin_url( 'profile.php' ) : home_url();
+					$redirect_to = $user->has_cap( 'read' ) ? WP_Link_Template_Functions::admin_url( 'profile.php' ) : WP_Link_Template_Functions::home_url();
 				}
 
 				wp_redirect( $redirect_to );
@@ -1054,7 +1054,7 @@ switch ( $action ) {
 			} elseif ( isset( $_GET['redirect_to'] ) && is_string( $_GET['redirect_to'] )
 				&& str_contains( $_GET['redirect_to'], 'wp-admin/authorize-application.php' )
 			) {
-				$query_component = wp_parse_url( $_GET['redirect_to'], PHP_URL_QUERY );
+				$query_component = WP_HTTP_Functions::wp_parse_url( $_GET['redirect_to'], PHP_URL_QUERY );
 				$query           = array();
 				if ( $query_component ) {
 					parse_str( $query_component, $query );
@@ -1062,10 +1062,10 @@ switch ( $action ) {
 
 				if ( ! empty( $query['app_name'] ) ) {
 					/* translators: 1: Website name, 2: Application name. */
-					$message = sprintf( __( 'Please log in to %1$s to authorize %2$s to connect to your account.' ), get_bloginfo( 'name', 'display' ), '<strong>' . esc_html( $query['app_name'] ) . '</strong>' );
+					$message = sprintf( __( 'Please log in to %1$s to authorize %2$s to connect to your account.' ), WP_General_Template_Functions::get_bloginfo( 'name', 'display' ), '<strong>' . WP_Formatting_Functions::esc_html( $query['app_name'] ) . '</strong>' );
 				} else {
 					/* translators: %s: Website name. */
-					$message = sprintf( __( 'Please log in to %s to proceed with authorization.' ), get_bloginfo( 'name', 'display' ) );
+					$message = sprintf( __( 'Please log in to %s to proceed with authorization.' ), WP_General_Template_Functions::get_bloginfo( 'name', 'display' ) );
 				}
 
 				$errors->add( 'authorize_application', $message, 'message' );
@@ -1090,15 +1090,15 @@ switch ( $action ) {
 		// Obtain user from password reset cookie flow before clearing the cookie.
 		$rp_cookie = 'wp-resetpass-' . COOKIEHASH;
 		if ( isset( $_COOKIE[ $rp_cookie ] ) && is_string( $_COOKIE[ $rp_cookie ] ) ) {
-			$user_login      = sanitize_user( strtok( wp_unslash( $_COOKIE[ $rp_cookie ] ), ':' ) );
-			list( $rp_path ) = explode( '?', wp_unslash( $_SERVER['REQUEST_URI'] ) );
-			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, is_ssl(), true );
+			$user_login      = WP_Formatting_Functions::sanitize_user( strtok( WP_Formatting_Functions::wp_unslash( $_COOKIE[ $rp_cookie ] ), ':' ) );
+			list( $rp_path ) = explode( '?', WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
+			setcookie( $rp_cookie, ' ', time() - YEAR_IN_SECONDS, $rp_path, COOKIE_DOMAIN, WP_Load_Functions::is_ssl(), true );
 		}
 
-		login_header( __( 'Log In' ), '', $errors );
+		WP_Page_Wp_Login_Functions::login_header( __( 'Log In' ), '', $errors );
 
 		if ( isset( $_POST['log'] ) ) {
-			$user_login = ( 'incorrect_password' === $errors->get_error_code() || 'empty_password' === $errors->get_error_code() ) ? wp_unslash( $_POST['log'] ) : '';
+			$user_login = ( 'incorrect_password' === $errors->get_error_code() || 'empty_password' === $errors->get_error_code() ) ? WP_Formatting_Functions::wp_unslash( $_POST['log'] ) : '';
 		}
 
 		$rememberme = ! empty( $_POST['rememberme'] );
@@ -1114,14 +1114,14 @@ switch ( $action ) {
 			$aria_describedby = ' aria-describedby="login-message"';
 		}
 
-		wp_enqueue_script( 'user-profile' );
-		wp_enqueue_script( 'wp-tooltip' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-profile' );
+		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'wp-tooltip' );
 		?>
 
-		<form name="loginform" id="loginform" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
+		<form name="loginform" id="loginform" action="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
 			<p>
 				<label for="user_login"><?php _e( 'Username or Email Address' ); ?></label>
-				<input type="text" name="log" id="user_login"<?php echo $aria_describedby; ?> class="input ltr" value="<?php echo esc_attr( $user_login ); ?>" size="20" autocapitalize="off" autocomplete="username" required="required" />
+				<input type="text" name="log" id="user_login"<?php echo $aria_describedby; ?> class="input ltr" value="<?php echo WP_Formatting_Functions::esc_attr( $user_login ); ?>" size="20" autocapitalize="off" autocomplete="username" required="required" />
 			</p>
 
 			<div class="user-pass-wrap">
@@ -1159,10 +1159,10 @@ switch ( $action ) {
 			);
 			?>
 			<p class="forgetmenot">
-				<input name="rememberme" type="checkbox" id="rememberme" value="forever" <?php checked( $rememberme ); ?> />
+				<input name="rememberme" type="checkbox" id="rememberme" value="forever" <?php WP_General_Template_Functions::checked( $rememberme ); ?> />
 				<label for="rememberme"><?php esc_html_e( 'Remember Me' ); ?></label>
 				<?php
-				echo wp_get_toggletip(
+				echo WP_General_Template_Functions::wp_get_toggletip(
 					$rememberme_help_text,
 					array(
 						'id'    => 'rememberme-help-toggletip',
@@ -1181,7 +1181,7 @@ switch ( $action ) {
 					<?php
 				} else {
 					?>
-					<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>" />
+					<input type="hidden" name="redirect_to" value="<?php echo WP_Formatting_Functions::esc_attr( $redirect_to ); ?>" />
 					<?php
 				}
 
@@ -1203,16 +1203,16 @@ switch ( $action ) {
 			<p id="nav">
 				<?php
 
-				if ( get_option( 'users_can_register' ) ) {
-					$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', esc_url( wp_registration_url() ), __( 'Register' ) );
+				if ( WP_Option_Functions::get_option( 'users_can_register' ) ) {
+					$registration_url = sprintf( '<a class="wp-login-register" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_registration_url() ), __( 'Register' ) );
 
 					/** This filter is documented in wp-includes/general-template.php */
 					echo apply_filters( 'register', $registration_url );
 
-					echo esc_html( $login_link_separator );
+					echo WP_Formatting_Functions::esc_html( $login_link_separator );
 				}
 
-				$html_link = sprintf( '<a class="wp-login-lost-password" href="%s">%s</a>', esc_url( wp_lostpassword_url() ), __( 'Lost your password?' ) );
+				$html_link = sprintf( '<a class="wp-login-lost-password" href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_General_Template_Functions::wp_lostpassword_url() ), __( 'Lost your password?' ) );
 
 				/**
 				 * Filters the link that allows the user to reset the lost password.
@@ -1261,7 +1261,7 @@ switch ( $action ) {
 		// Run `wpOnload()` if defined.
 		$login_script .= "if ( typeof wpOnload === 'function' ) { wpOnload() }";
 
-		wp_print_inline_script_tag( $login_script );
+		WP_Script_Loader_Functions::wp_print_inline_script_tag( $login_script );
 
 		if ( $interim_login ) {
 			ob_start();
@@ -1279,9 +1279,9 @@ switch ( $action ) {
 			}());
 			</script>
 			<?php
-			wp_print_inline_script_tag( wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
+			WP_Script_Loader_Functions::wp_print_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) );
 		}
 
-		login_footer();
+		WP_Page_Wp_Login_Functions::login_footer();
 		break;
 } // End action switch.

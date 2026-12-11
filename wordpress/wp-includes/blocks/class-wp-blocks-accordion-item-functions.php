@@ -13,15 +13,15 @@ class WP_Blocks_Accordion_Item_Functions {
 		}
 
 		$p         = new WP_HTML_Tag_Processor( $content );
-		$unique_id = wp_unique_id( 'accordion-item-' );
+		$unique_id = WP_Functions_Functions::wp_unique_id( 'accordion-item-' );
 
 		// Initialize the state of the item on the server using a closure,
 		// since we need to get derived state based on the current context.
-		wp_interactivity_state(
+		WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_state(
 			'core/accordion',
 			array(
 				'isOpen' => function () {
-					$context = wp_interactivity_get_context();
+					$context = WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_get_context();
 					return $context['openByDefault'];
 				},
 			)
@@ -70,7 +70,7 @@ class WP_Blocks_Accordion_Item_Functions {
 
 	/** @see register_block_core_accordion_item() */
 	public static function register_block_core_accordion_item() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/accordion-item',
 			array(
 				'render_callback' => 'block_core_accordion_item_render',

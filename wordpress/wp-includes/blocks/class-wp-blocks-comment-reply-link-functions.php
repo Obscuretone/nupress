@@ -12,27 +12,27 @@ class WP_Blocks_Comment_Reply_Link_Functions {
 			return '';
 		}
 
-		$thread_comments = get_option( 'thread_comments' );
+		$thread_comments = WP_Option_Functions::get_option( 'thread_comments' );
 		if ( ! $thread_comments ) {
 			return '';
 		}
 
-		$comment = get_comment( $block->context['commentId'] );
+		$comment = WP_Comment_Functions::get_comment( $block->context['commentId'] );
 		if ( empty( $comment ) ) {
 			return '';
 		}
 
 		$depth     = 1;
-		$max_depth = get_option( 'thread_comments_depth' );
+		$max_depth = WP_Option_Functions::get_option( 'thread_comments_depth' );
 		$parent_id = $comment->comment_parent;
 
 		// Compute comment's depth iterating over its ancestors.
 		while ( ! empty( $parent_id ) ) {
 			++$depth;
-			$parent_id = get_comment( $parent_id )->comment_parent;
+			$parent_id = WP_Comment_Functions::get_comment( $parent_id )->comment_parent;
 		}
 
-		$comment_reply_link = get_comment_reply_link(
+		$comment_reply_link = WP_Comment_Template_Functions::get_comment_reply_link(
 			array(
 				'depth'     => $depth,
 				'max_depth' => $max_depth,
@@ -64,7 +64,7 @@ class WP_Blocks_Comment_Reply_Link_Functions {
 
 	/** @see register_block_core_comment_reply_link() */
 	public static function register_block_core_comment_reply_link() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/comment-reply-link',
 			array(
 				'render_callback' => 'render_block_core_comment_reply_link',

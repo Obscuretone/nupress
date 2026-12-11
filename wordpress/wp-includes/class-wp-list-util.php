@@ -171,7 +171,7 @@ class WP_List_Util {
 				} elseif ( is_array( $value ) ) {
 					$newlist[ $key ] = $value[ $field ];
 				} else {
-					_doing_it_wrong(
+					WP_Functions_Functions::_doing_it_wrong(
 						__METHOD__,
 						__( 'Values for the input array must be either objects or arrays.' ),
 						'6.2.0'
@@ -202,7 +202,7 @@ class WP_List_Util {
 					$newlist[] = $value[ $field ];
 				}
 			} else {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					__METHOD__,
 					__( 'Values for the input array must be either objects or arrays.' ),
 					'6.2.0'

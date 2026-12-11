@@ -29,8 +29,8 @@ class WP_Sitemaps_Stylesheet {
 	 */
 	public function render_stylesheet( $type ) {
 		unset( $type );
-		status_header( 410 );
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::status_header( 410 );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 		exit;
 	}
 
@@ -43,7 +43,7 @@ class WP_Sitemaps_Stylesheet {
 	 * @return string Empty string.
 	 */
 	public function get_sitemap_stylesheet() {
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 		return '';
 	}
 
@@ -56,7 +56,7 @@ class WP_Sitemaps_Stylesheet {
 	 * @return string Empty string.
 	 */
 	public function get_sitemap_index_stylesheet() {
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 		return '';
 	}
 
@@ -69,7 +69,7 @@ class WP_Sitemaps_Stylesheet {
 	 * @return string Empty string.
 	 */
 	public function get_stylesheet_css() {
-		_deprecated_function( __METHOD__, '7.2.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '7.2.0' );
 
 		/**
 		 * Filters the CSS only for the sitemap stylesheet.
@@ -82,7 +82,7 @@ class WP_Sitemaps_Stylesheet {
 		 *
 		 * @param string $css CSS to be applied to default XSL file.
 		 */
-		apply_filters_deprecated( 'wp_sitemaps_stylesheet_css', array( '' ), '7.2.0' );
+		WP_Plugin_Functions::apply_filters_deprecated( 'wp_sitemaps_stylesheet_css', array( '' ), '7.2.0' );
 
 		return '';
 	}

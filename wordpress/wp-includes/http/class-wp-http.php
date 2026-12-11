@@ -195,7 +195,7 @@ class WP_Http {
 			 * @param string $user_agent WordPress user agent string.
 			 * @param string $url        The request URL.
 			 */
-			'user-agent'          => apply_filters( 'http_headers_useragent', 'WordPress/' . get_bloginfo( 'version' ) . '; ' . get_bloginfo( 'url' ), $url ),
+			'user-agent'          => apply_filters( 'http_headers_useragent', 'WordPress/' . WP_General_Template_Functions::get_bloginfo( 'version' ) . '; ' . WP_General_Template_Functions::get_bloginfo( 'url' ), $url ),
 			/**
 			 * Filters whether to pass URLs through wp_http_validate_url() in an HTTP request.
 			 *
@@ -220,14 +220,14 @@ class WP_Http {
 		);
 
 		// Pre-parse for the HEAD checks.
-		$args = wp_parse_args( $args );
+		$args = WP_Functions_Functions::wp_parse_args( $args );
 
 		// By default, HEAD requests do not cause redirections.
 		if ( isset( $args['method'] ) && 'HEAD' === $args['method'] ) {
 			$defaults['redirection'] = 0;
 		}
 
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		/**
 		 * Filters the arguments used in an HTTP request.
 		 *
@@ -269,10 +269,10 @@ class WP_Http {
 
 		if ( function_exists( 'wp_kses_bad_protocol' ) ) {
 			if ( $parsed_args['reject_unsafe_urls'] ) {
-				$url = wp_http_validate_url( $url );
+				$url = WP_HTTP_Functions::wp_http_validate_url( $url );
 			}
 			if ( $url ) {
-				$url = wp_kses_bad_protocol( $url, array( 'http', 'https', 'ssl' ) );
+				$url = WP_Kses_Functions::wp_kses_bad_protocol( $url, array( 'http', 'https', 'ssl' ) );
 			}
 		}
 
@@ -297,13 +297,13 @@ class WP_Http {
 		// and pick its name using the basename of the $url.
 		if ( $parsed_args['stream'] ) {
 			if ( empty( $parsed_args['filename'] ) ) {
-				$parsed_args['filename'] = get_temp_dir() . basename( $url );
+				$parsed_args['filename'] = WP_Functions_Functions::get_temp_dir() . basename( $url );
 			}
 
 			// Force some settings if we are streaming to a file and check for existence
 			// and perms of destination directory.
 			$parsed_args['blocking'] = true;
-			if ( ! wp_is_writable( dirname( $parsed_args['filename'] ) ) ) {
+			if ( ! WP_Functions_Functions::wp_is_writable( dirname( $parsed_args['filename'] ) ) ) {
 				$response = new WP_Error( 'http_request_failed', __( 'Destination directory for file streaming does not exist or is not writable.' ) );
 				/** This action is documented in wp-includes/class-wp-http.php */
 				do_action( 'http_api_debug', $response, 'response', 'WpOrg\Requests\Requests', $parsed_args, $url );
@@ -397,7 +397,7 @@ class WP_Http {
 		}
 
 		// Avoid issues where mbstring.func_overload is enabled.
-		mbstring_binary_safe_encoding();
+		WP_Functions_Functions::mbstring_binary_safe_encoding();
 
 		try {
 			$requests_response = WpOrg\Requests\Requests::request( $url, $headers, $data, $type, $options );
@@ -412,7 +412,7 @@ class WP_Http {
 			$response = new WP_Error( 'http_request_failed', $e->getMessage() );
 		}
 
-		reset_mbstring_encoding();
+		WP_Functions_Functions::reset_mbstring_encoding();
 
 		/**
 		 * Fires after an HTTP API response is received and before the response is returned.
@@ -426,7 +426,7 @@ class WP_Http {
 		 * @param string         $url         The request URL.
 		 */
 		do_action( 'http_api_debug', $response, 'response', 'WpOrg\Requests\Requests', $parsed_args, $url );
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
@@ -528,7 +528,7 @@ class WP_Http {
 	 * @param string $location URL to redirect to.
 	 */
 	public static function validate_redirects( $location ) {
-		if ( ! wp_http_validate_url( $location ) ) {
+		if ( ! WP_HTTP_Functions::wp_http_validate_url( $location ) ) {
 			throw new WpOrg\Requests\Exception( __( 'A valid URL was not provided.' ), 'wp_http.redirect_failed_validation' );
 		}
 	}
@@ -559,7 +559,7 @@ class WP_Http {
 		 * @param array    $args       HTTP request arguments.
 		 * @param string   $url        The URL to request.
 		 */
-		$request_order = apply_filters_deprecated( 'http_api_transports', array( $transports, $args, $url ), '6.4.0' );
+		$request_order = WP_Plugin_Functions::apply_filters_deprecated( 'http_api_transports', array( $transports, $args, $url ), '6.4.0' );
 
 		// Loop over each transport on each HTTP request looking for one which will serve this request's needs.
 		foreach ( $request_order as $transport ) {
@@ -614,7 +614,7 @@ class WP_Http {
 		/** This action is documented in wp-includes/class-wp-http.php */
 		do_action( 'http_api_debug', $response, 'response', $class, $args, $url );
 
-		if ( is_wp_error( $response ) ) {
+		if ( WP_Load_Functions::is_wp_error( $response ) ) {
 			return $response;
 		}
 
@@ -636,7 +636,7 @@ class WP_Http {
 	 */
 	public function post( $url, $args = array() ) {
 		$defaults    = array( 'method' => 'POST' );
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		return $this->request( $url, $parsed_args );
 	}
 
@@ -654,7 +654,7 @@ class WP_Http {
 	 */
 	public function get( $url, $args = array() ) {
 		$defaults    = array( 'method' => 'GET' );
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		return $this->request( $url, $parsed_args );
 	}
 
@@ -672,7 +672,7 @@ class WP_Http {
 	 */
 	public function head( $url, $args = array() ) {
 		$defaults    = array( 'method' => 'HEAD' );
-		$parsed_args = wp_parse_args( $args, $defaults );
+		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 		return $this->request( $url, $parsed_args );
 	}
 
@@ -904,7 +904,7 @@ class WP_Http {
 			return true;
 		}
 
-		$home = parse_url( get_option( 'siteurl' ) );
+		$home = parse_url( WP_Option_Functions::get_option( 'siteurl' ) );
 
 		// Don't block requests back to ourselves by default.
 		if ( 'localhost' === $check['host'] || ( isset( $home['host'] ) && $home['host'] === $check['host'] ) ) {
@@ -956,8 +956,8 @@ class WP_Http {
 	 *                    See parse_url()'s return values.
 	 */
 	protected static function parse_url( $url ) {
-		_deprecated_function( __METHOD__, '4.4.0', 'wp_parse_url()' );
-		return wp_parse_url( $url );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '4.4.0', 'wp_parse_url()' );
+		return WP_HTTP_Functions::wp_parse_url( $url );
 	}
 
 	/**
@@ -976,12 +976,12 @@ class WP_Http {
 			return $maybe_relative_path;
 		}
 
-		$url_parts = wp_parse_url( $url );
+		$url_parts = WP_HTTP_Functions::wp_parse_url( $url );
 		if ( ! $url_parts ) {
 			return $maybe_relative_path;
 		}
 
-		$relative_url_parts = wp_parse_url( $maybe_relative_path );
+		$relative_url_parts = WP_HTTP_Functions::wp_parse_url( $maybe_relative_path );
 		if ( ! $relative_url_parts ) {
 			return $maybe_relative_path;
 		}
@@ -1099,7 +1099,7 @@ class WP_Http {
 			}
 		}
 
-		return wp_remote_request( $redirect_location, $args );
+		return WP_HTTP_Functions::wp_remote_request( $redirect_location, $args );
 	}
 
 	/**

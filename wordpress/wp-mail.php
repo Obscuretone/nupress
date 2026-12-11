@@ -12,13 +12,13 @@ require __DIR__ . '/wp-load.php';
 
 /** This filter is documented in wp-admin/options.php */
 if ( ! apply_filters( 'enable_post_by_email_configuration', true ) ) {
-	wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
+	WP_Functions_Functions::wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
 }
 
-$mailserver_url = get_option( 'mailserver_url' );
+$mailserver_url = WP_Option_Functions::get_option( 'mailserver_url' );
 
 if ( empty( $mailserver_url ) || 'mail.example.com' === $mailserver_url ) {
-	wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
+	WP_Functions_Functions::wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
 }
 
 /**
@@ -36,47 +36,47 @@ if ( ! defined( 'WP_MAIL_INTERVAL' ) ) {
 	define( 'WP_MAIL_INTERVAL', 5 * MINUTE_IN_SECONDS );
 }
 
-$last_checked = get_transient( 'mailserver_last_checked' );
+$last_checked = WP_Option_Functions::get_transient( 'mailserver_last_checked' );
 
 if ( $last_checked ) {
-	wp_die(
+	WP_Functions_Functions::wp_die(
 		sprintf(
 			// translators: %s human readable rate limit.
 			__( 'Email checks are rate limited to once every %s.' ),
-			human_time_diff( time() - WP_MAIL_INTERVAL, time() )
+			WP_Formatting_Functions::human_time_diff( time() - WP_MAIL_INTERVAL, time() )
 		),
 		__( 'Slow down, no need to check for new mails so often!' ),
 		429
 	);
 }
 
-set_transient( 'mailserver_last_checked', true, WP_MAIL_INTERVAL );
+WP_Option_Functions::set_transient( 'mailserver_last_checked', true, WP_MAIL_INTERVAL );
 
-$time_difference = (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
+$time_difference = (int) ( (float) WP_Option_Functions::get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
 
 $phone_delim = '::';
 
 $pop3 = new POP3();
 
-if ( ! $pop3->connect( get_option( 'mailserver_url' ), get_option( 'mailserver_port' ) ) || ! $pop3->user( get_option( 'mailserver_login' ) ) ) {
-	wp_die( esc_html( $pop3->ERROR ) );
+if ( ! $pop3->connect( WP_Option_Functions::get_option( 'mailserver_url' ), WP_Option_Functions::get_option( 'mailserver_port' ) ) || ! $pop3->user( WP_Option_Functions::get_option( 'mailserver_login' ) ) ) {
+	WP_Functions_Functions::wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
 }
 
-$count = $pop3->pass( get_option( 'mailserver_pass' ) );
+$count = $pop3->pass( WP_Option_Functions::get_option( 'mailserver_pass' ) );
 
 if ( false === $count ) {
-	wp_die( esc_html( $pop3->ERROR ) );
+	WP_Functions_Functions::wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
 }
 
 if ( 0 === $count ) {
 	$pop3->quit();
-	wp_die( __( 'There does not seem to be any new mail.' ) );
+	WP_Functions_Functions::wp_die( __( 'There does not seem to be any new mail.' ) );
 }
 
 // Always run as an unauthenticated user.
 wp_set_current_user( 0 );
 
-$blog_charset = get_option( 'blog_charset' );
+$blog_charset = WP_Option_Functions::get_option( 'blog_charset' );
 
 for ( $i = 1; $i <= $count; $i++ ) {
 
@@ -130,7 +130,7 @@ for ( $i = 1; $i <= $count; $i++ ) {
 				if ( function_exists( 'iconv_mime_decode' ) ) {
 					$subject = iconv_mime_decode( $subject, 2, $blog_charset );
 				} else {
-					$subject = wp_iso_descrambler( $subject );
+					$subject = WP_Formatting_Functions::wp_iso_descrambler( $subject );
 				}
 				$subject = explode( $phone_delim, $subject );
 				$subject = $subject[0];
@@ -146,8 +146,8 @@ for ( $i = 1; $i <= $count; $i++ ) {
 				} else {
 					$author = trim( $line );
 				}
-				$author = sanitize_email( $author );
-				if ( is_email( $author ) ) {
+				$author = WP_Formatting_Functions::sanitize_email( $author );
+				if ( WP_Formatting_Functions::is_email( $author ) ) {
 					$userdata = get_user_by( 'email', $author );
 					if ( ! empty( $userdata ) ) {
 						$post_author  = $userdata->ID;
@@ -226,19 +226,19 @@ for ( $i = 1; $i <= $count; $i++ ) {
 	 */
 	$post_content = apply_filters( 'phone_content', $content );
 
-	$post_title = xmlrpc_getposttitle( $content );
+	$post_title = WP_Functions_Functions::xmlrpc_getposttitle( $content );
 
 	if ( '' === trim( $post_title ) ) {
 		$post_title = $subject;
 	}
 
-	$post_category = array( get_option( 'default_email_category' ) );
+	$post_category = array( WP_Option_Functions::get_option( 'default_email_category' ) );
 
 	$post_data = compact( 'post_content', 'post_title', 'post_date', 'post_date_gmt', 'post_author', 'post_category', 'post_status' );
-	$post_data = wp_slash( $post_data );
+	$post_data = WP_Formatting_Functions::wp_slash( $post_data );
 
-	$post_ID = wp_insert_post( $post_data );
-	if ( is_wp_error( $post_ID ) ) {
+	$post_ID = WP_Post_Functions::wp_insert_post( $post_data );
+	if ( WP_Load_Functions::is_wp_error( $post_ID ) ) {
 		echo "\n" . $post_ID->get_error_message();
 	}
 
@@ -256,14 +256,14 @@ for ( $i = 1; $i <= $count; $i++ ) {
 	 */
 	do_action( 'publish_phone', $post_ID );
 
-	echo "\n<p><strong>" . __( 'Author:' ) . '</strong> ' . esc_html( $post_author ) . '</p>';
-	echo "\n<p><strong>" . __( 'Posted title:' ) . '</strong> ' . esc_html( $post_title ) . '</p>';
+	echo "\n<p><strong>" . __( 'Author:' ) . '</strong> ' . WP_Formatting_Functions::esc_html( $post_author ) . '</p>';
+	echo "\n<p><strong>" . __( 'Posted title:' ) . '</strong> ' . WP_Formatting_Functions::esc_html( $post_title ) . '</p>';
 
 	if ( ! $pop3->delete( $i ) ) {
 		echo '<p>' . sprintf(
 			/* translators: %s: POP3 error. */
 			__( 'Oops: %s' ),
-			esc_html( $pop3->ERROR )
+			WP_Formatting_Functions::esc_html( $pop3->ERROR )
 		) . '</p>';
 		$pop3->reset();
 		exit;

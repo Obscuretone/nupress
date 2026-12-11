@@ -11,7 +11,7 @@ class WP_Blocks_Categories_Functions {
 		static $block_id = 0;
 		++$block_id;
 
-		$taxonomy = get_taxonomy( $attributes['taxonomy'] );
+		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $attributes['taxonomy'] );
 
 		if ( ! $taxonomy ) {
 			return '';
@@ -42,20 +42,20 @@ class WP_Blocks_Categories_Functions {
 			);
 
 			// Pre-select the current term using query var.
-			$args['selected'] = get_query_var( $taxonomy->query_var );
+			$args['selected'] = WP_Query_Functions::get_query_var( $taxonomy->query_var );
 
 			$show_label     = empty( $attributes['showLabel'] ) ? ' screen-reader-text' : '';
 			$default_label  = $taxonomy->label;
-			$label_text     = ! empty( $attributes['label'] ) ? wp_kses_post( $attributes['label'] ) : $default_label;
-			$wrapper_markup = '<div %1$s><label class="wp-block-categories__label' . $show_label . '" for="' . esc_attr( $id ) . '">%3$s</label>%2$s</div>';
-			$items_markup   = wp_dropdown_categories( $args );
+			$label_text     = ! empty( $attributes['label'] ) ? WP_Kses_Functions::wp_kses_post( $attributes['label'] ) : $default_label;
+			$wrapper_markup = '<div %1$s><label class="wp-block-categories__label' . $show_label . '" for="' . WP_Formatting_Functions::esc_attr( $id ) . '">%3$s</label>%2$s</div>';
+			$items_markup   = WP_Category_Template_Functions::wp_dropdown_categories( $args );
 			$type           = 'dropdown';
 
-			if ( ! is_admin() ) {
+			if ( ! WP_Load_Functions::is_admin() ) {
 				// Inject the dropdown script immediately after the select dropdown.
 				$items_markup = preg_replace(
 					'#(?<=</select>)#',
-					build_dropdown_script_block_core_categories( $id ),
+					WP_Blocks_Categories_Functions::build_dropdown_script_block_core_categories( $id ),
 					$items_markup,
 					1
 				);
@@ -65,7 +65,7 @@ class WP_Blocks_Categories_Functions {
 
 			$label_text     = '';
 			$wrapper_markup = '<ul %1$s>%2$s</ul>';
-			$items_markup   = wp_list_categories( $args );
+			$items_markup   = WP_Category_Template_Functions::wp_list_categories( $args );
 			$type           = 'list';
 
 			if ( ! empty( $block->context['enhancedPagination'] ) ) {
@@ -91,7 +91,7 @@ class WP_Blocks_Categories_Functions {
 	public static function build_dropdown_script_block_core_categories( $dropdown_id ) {
 		ob_start();
 
-		$exports = array( $dropdown_id, home_url() );
+		$exports = array( $dropdown_id, WP_Link_Template_Functions::home_url() );
 		?>
 	<script>
 	( ( [ dropdownId, homeUrl ] ) => {
@@ -122,10 +122,10 @@ class WP_Blocks_Categories_Functions {
 		dropdown.addEventListener( 'keyup', onKeyUp );
 		dropdown.addEventListener( 'click', onClick );
 		dropdown.addEventListener( 'change', onSelectChange );
-	} )( <?php echo wp_json_encode( $exports, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
+	} )( <?php echo WP_Functions_Functions::wp_json_encode( $exports, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?> );
 	</script>
 	<?php
-		return wp_get_inline_script_tag(
+		return WP_Script_Loader_Functions::wp_get_inline_script_tag(
 			trim( str_replace( array( '<script>', '</script>' ), '', ob_get_clean() ) ) .
 			"\n//# sourceURL=" . rawurlencode( 'build_dropdown_script_block_core_categories' )
 		);
@@ -133,7 +133,7 @@ class WP_Blocks_Categories_Functions {
 
 	/** @see register_block_core_categories() */
 	public static function register_block_core_categories() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/categories',
 			array(
 				'render_callback' => 'render_block_core_categories',

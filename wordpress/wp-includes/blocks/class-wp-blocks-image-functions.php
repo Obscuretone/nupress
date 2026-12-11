@@ -85,7 +85,7 @@ class WP_Blocks_Image_Functions {
 		}
 
 		$link_destination  = $attributes['linkDestination'] ?? 'none';
-		$lightbox_settings = block_core_image_get_lightbox_settings( $block->parsed_block );
+		$lightbox_settings = WP_Blocks_Image_Functions::block_core_image_get_lightbox_settings( $block->parsed_block );
 
 		/*
 		 * If the lightbox is enabled and the image is not linked, adds the filter and
@@ -97,7 +97,7 @@ class WP_Blocks_Image_Functions {
 			isset( $lightbox_settings['enabled'] ) &&
 			true === $lightbox_settings['enabled']
 		) {
-			wp_enqueue_script_module( '@wordpress/block-library/image/view' );
+			WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/image/view' );
 
 			/*
 			 * This render needs to happen in a filter with priority 15 to ensure that
@@ -107,12 +107,12 @@ class WP_Blocks_Image_Functions {
 			 * if the way the blocks are rendered changes, or if a new kind of filter is
 			 * introduced.
 			 */
-			add_filter( 'render_block_core/image', 'block_core_image_render_lightbox', 15, 3 );
+			WP_Plugin_Functions::add_filter( 'render_block_core/image', 'block_core_image_render_lightbox', 15, 3 );
 		} else {
 			/*
 			 * Remove the filter if previously added by other Image blocks.
 			 */
-			remove_filter( 'render_block_core/image', 'block_core_image_render_lightbox', 15 );
+			WP_Plugin_Functions::remove_filter( 'render_block_core/image', 'block_core_image_render_lightbox', 15 );
 		}
 
 		$output = $processor->get_updated_html();
@@ -130,7 +130,7 @@ class WP_Blocks_Image_Functions {
 		}
 
 		if ( ! isset( $lightbox_settings ) ) {
-			$lightbox_settings = wp_get_global_settings( array( 'lightbox' ), array( 'block_name' => 'core/image' ) );
+			$lightbox_settings = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings( array( 'lightbox' ), array( 'block_name' => 'core/image' ) );
 
 			// If not present in global settings, check the top-level global settings.
 			//
@@ -139,7 +139,7 @@ class WP_Blocks_Image_Functions {
 			// which case we can check if the "lightbox" key is present at the top-level
 			// of the global settings and use its value.
 			if ( isset( $lightbox_settings['lightbox'] ) ) {
-				$lightbox_settings = wp_get_global_settings( array( 'lightbox' ) );
+				$lightbox_settings = WP_Global_Styles_And_Settings_Functions::wp_get_global_settings( array( 'lightbox' ) );
 			}
 		}
 
@@ -170,7 +170,7 @@ class WP_Blocks_Image_Functions {
 		$img_height       = 'none';
 		$img_srcset       = false;
 
-		wp_interactivity_config(
+		WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_config(
 			'core/image',
 			array(
 				'defaultAriaLabel' => __( 'Enlarged image' ),
@@ -186,11 +186,11 @@ class WP_Blocks_Image_Functions {
 		}
 
 		if ( isset( $block['attrs']['id'] ) ) {
-			$img_uploaded_src = wp_get_attachment_url( $block['attrs']['id'] );
-			$img_metadata     = wp_get_attachment_metadata( $block['attrs']['id'] );
+			$img_uploaded_src = WP_Post_Functions::wp_get_attachment_url( $block['attrs']['id'] );
+			$img_metadata     = WP_Post_Functions::wp_get_attachment_metadata( $block['attrs']['id'] );
 			$has_dimensions   = ( $img_metadata['width'] ?? '' ) && ( $img_metadata['height'] ?? '' );
 			$srcset_size      = $has_dimensions ? array( $img_metadata['width'], $img_metadata['height'] ) : 'large';
-			$img_srcset       = wp_get_attachment_image_srcset( $block['attrs']['id'], $srcset_size );
+			$img_srcset       = WP_Media_Functions::wp_get_attachment_image_srcset( $block['attrs']['id'], $srcset_size );
 			$img_width        = $img_metadata['width'] ?? 'none';
 			$img_height       = $img_metadata['height'] ?? 'none';
 		}
@@ -202,7 +202,7 @@ class WP_Blocks_Image_Functions {
 
 		// Create unique id and set the image metadata in the state.
 		$unique_image_id = uniqid();
-		wp_interactivity_state(
+		WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity_state(
 			'core/image',
 			array(
 				'metadata' => array(
@@ -230,7 +230,7 @@ class WP_Blocks_Image_Functions {
 		$processor->set_attribute( 'data-wp-interactive', 'core/image' );
 		$processor->set_attribute(
 			'data-wp-context',
-			wp_json_encode(
+			WP_Functions_Functions::wp_json_encode(
 				array( 'imageId' => $unique_image_id ),
 				JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
 			)
@@ -297,7 +297,7 @@ class WP_Blocks_Image_Functions {
 		}
 		$body_content = $button_processor->get_updated_html();
 
-		add_action( 'wp_footer', 'block_core_image_print_lightbox_overlay' );
+		WP_Plugin_Functions::add_action( 'wp_footer', 'block_core_image_print_lightbox_overlay' );
 
 		return $body_content;
 	}
@@ -317,13 +317,13 @@ class WP_Blocks_Image_Functions {
 		// default values because it can't get them from the Global Styles.
 		$background_color   = '#fff';
 		$close_button_color = '#000';
-		if ( wp_theme_has_theme_json() ) {
-			$global_styles_color = wp_get_global_styles( array( 'color' ) );
+		if ( WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
+			$global_styles_color = WP_Global_Styles_And_Settings_Functions::wp_get_global_styles( array( 'color' ) );
 			if ( ! empty( $global_styles_color['background'] ) ) {
-				$background_color = esc_attr( $global_styles_color['background'] );
+				$background_color = WP_Formatting_Functions::esc_attr( $global_styles_color['background'] );
 			}
 			if ( ! empty( $global_styles_color['text'] ) ) {
-				$close_button_color = esc_attr( $global_styles_color['text'] );
+				$close_button_color = WP_Formatting_Functions::esc_attr( $global_styles_color['text'] );
 			}
 		}
 
@@ -389,7 +389,7 @@ HTML;
 
 	/** @see register_block_core_image() */
 	public static function register_block_core_image() {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/image',
 			array(
 				'render_callback' => 'render_block_core_image',

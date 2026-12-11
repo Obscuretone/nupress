@@ -92,7 +92,7 @@ final class WP_Abilities_Registry {
 	 */
 	public function register( string $name, array $args ): ?WP_Ability {
 		if ( ! preg_match( '/^[a-z0-9-]+\/[a-z0-9-]+$/', $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__(
 					'Ability name must be a string containing a namespace prefix, i.e. "my-plugin/my-ability". It can only contain lowercase alphanumeric characters, dashes and the forward slash.'
@@ -103,10 +103,10 @@ final class WP_Abilities_Registry {
 		}
 
 		if ( $this->is_registered( $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Ability name. */
-				sprintf( __( 'Ability "%s" is already registered.' ), esc_html( $name ) ),
+				sprintf( __( 'Ability "%s" is already registered.' ), WP_Formatting_Functions::esc_html( $name ) ),
 				'6.9.0'
 			);
 			return null;
@@ -153,7 +153,7 @@ final class WP_Abilities_Registry {
 		$args = apply_filters( 'wp_register_ability_args', $args, $name );
 
 		if ( ! isset( $args['category'] ) || ! is_string( $args['category'] ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The ability properties must contain a `category` string.' ),
 				'6.9.0'
@@ -161,14 +161,14 @@ final class WP_Abilities_Registry {
 			return null;
 		}
 
-		if ( ! wp_has_ability_category( $args['category'] ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Abilities_Api_Functions::wp_has_ability_category( $args['category'] ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: %1$s: ability category slug, %2$s: ability name */
 					__( 'Ability category "%1$s" is not registered. Please register the ability category before assigning it to ability "%2$s".' ),
-					esc_html( $args['category'] ),
-					esc_html( $name )
+					WP_Formatting_Functions::esc_html( $args['category'] ),
+					WP_Formatting_Functions::esc_html( $name )
 				),
 				'6.9.0'
 			);
@@ -177,7 +177,7 @@ final class WP_Abilities_Registry {
 
 		// The class is only used to instantiate the ability, and is not a property of the ability itself.
 		if ( isset( $args['ability_class'] ) && ! is_a( $args['ability_class'], WP_Ability::class, true ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The ability args should provide a valid `ability_class` that extends WP_Ability.' ),
 				'6.9.0'
@@ -193,7 +193,7 @@ final class WP_Abilities_Registry {
 			// WP_Ability::prepare_properties() will throw an exception if the properties are invalid.
 			$ability = new $ability_class( $name, $args );
 		} catch ( InvalidArgumentException $e ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				$e->getMessage(),
 				'6.9.0'
@@ -219,10 +219,10 @@ final class WP_Abilities_Registry {
 	 */
 	public function unregister( string $name ): ?WP_Ability {
 		if ( ! $this->is_registered( $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Ability name. */
-				sprintf( __( 'Ability "%s" not found.' ), esc_html( $name ) ),
+				sprintf( __( 'Ability "%s" not found.' ), WP_Formatting_Functions::esc_html( $name ) ),
 				'6.9.0'
 			);
 			return null;
@@ -279,10 +279,10 @@ final class WP_Abilities_Registry {
 	 */
 	public function get_registered( string $name ): ?WP_Ability {
 		if ( ! $this->is_registered( $name ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				/* translators: %s: Ability name. */
-				sprintf( __( 'Ability "%s" not found.' ), esc_html( $name ) ),
+				sprintf( __( 'Ability "%s" not found.' ), WP_Formatting_Functions::esc_html( $name ) ),
 				'6.9.0'
 			);
 			return null;
@@ -300,8 +300,8 @@ final class WP_Abilities_Registry {
 	 * @return WP_Abilities_Registry|null The main registry instance, or null when `init` action has not fired.
 	 */
 	public static function get_instance(): ?self {
-		if ( ! did_action( 'init' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::did_action( 'init' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					// translators: %s: init action.

@@ -176,7 +176,7 @@ class WP_Entity_Actions_Registry {
 		}
 
 		if ( $duplicated ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of action ids. */
@@ -190,7 +190,7 @@ class WP_Entity_Actions_Registry {
 		}
 
 		if ( $registered_ids ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				sprintf(
 					/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of action ids. */
@@ -253,7 +253,7 @@ class WP_Entity_Actions_Registry {
 					$invalid[] = sprintf(
 						'%1$s (%2$s)',
 						$id,
-						wp_sprintf(
+						WP_Formatting_Functions::wp_sprintf(
 							/* translators: 1: Property name, e.g. context. 2: List of the values DataViews supports. */
 							__( '%1$s is not one of %2$l.' ),
 							$property,
@@ -275,7 +275,7 @@ class WP_Entity_Actions_Registry {
 			}
 		}
 		if ( $invalid ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				sprintf(
 					/* translators: 1: Entity kind, e.g. postType. 2: Entity name, e.g. page. 3: Comma-separated list of action ids, each with the error of a value. */
@@ -478,8 +478,8 @@ class WP_Entity_Actions_Registry {
 			return;
 		}
 
-		if ( ! did_action( 'init' ) || doing_action( 'init' ) ) {
-			_doing_it_wrong(
+		if ( ! WP_Plugin_Functions::did_action( 'init' ) || WP_Plugin_Functions::doing_action( 'init' ) ) {
+			WP_Functions_Functions::_doing_it_wrong(
 				__METHOD__,
 				__( 'The registered actions cannot be read until the `init` action has completed: the post types and supports they derive from are registered on `init`. Read them once `init` has completed, or hook `wp_entity_actions_api_init`.' ),
 				'7.2.0'
@@ -534,7 +534,7 @@ class WP_Entity_Actions_Registry {
 			return true;
 		}
 
-		_doing_it_wrong(
+		WP_Functions_Functions::_doing_it_wrong(
 			$method,
 			__( 'Actions can only be registered and unregistered on the `wp_entity_actions_api_init` action.' ),
 			'7.2.0'
@@ -562,7 +562,7 @@ class WP_Entity_Actions_Registry {
 		}
 
 		if ( ! is_string( $origin ) || '' === $origin ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				__( 'The origin must be a non-empty string.' ),
 				'7.2.0'
@@ -575,7 +575,7 @@ class WP_Entity_Actions_Registry {
 		}
 
 		if ( ! is_array( $actions ) || empty( $actions ) || ! array_is_list( $actions ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				__( 'The actions must be a list of non-empty action definitions.' ),
 				'7.2.0'
@@ -584,7 +584,7 @@ class WP_Entity_Actions_Registry {
 		}
 
 		if ( null !== $script_module && ( ! is_string( $script_module ) || '' === $script_module ) ) {
-			_doing_it_wrong(
+			WP_Functions_Functions::_doing_it_wrong(
 				$method,
 				__( 'The script module must be the id of a script module.' ),
 				'7.2.0'
@@ -609,7 +609,7 @@ class WP_Entity_Actions_Registry {
 	protected function validate_entity( $method, $kind, $name ) {
 		foreach ( array( $kind, $name ) as $argument ) {
 			if ( ! is_string( $argument ) || '' === $argument ) {
-				_doing_it_wrong(
+				WP_Functions_Functions::_doing_it_wrong(
 					$method,
 					__( 'The entity kind and the entity name must be non-empty strings.' ),
 					'7.2.0'
@@ -656,7 +656,7 @@ class WP_Entity_Actions_Registry {
 			if ( $valid ) {
 				$message .= ' ' . __( 'The rest of the actions of the call are stored.' );
 			}
-			_doing_it_wrong( $method, $message, '7.2.0' );
+			WP_Functions_Functions::_doing_it_wrong( $method, $message, '7.2.0' );
 		}
 
 		return $valid;
@@ -697,7 +697,7 @@ class WP_Entity_Actions_Registry {
 			if ( $valid ) {
 				$message .= ' ' . __( 'The rest of the actions of the call are unregistered.' );
 			}
-			_doing_it_wrong( $method, $message, '7.2.0' );
+			WP_Functions_Functions::_doing_it_wrong( $method, $message, '7.2.0' );
 		}
 
 		return $valid;

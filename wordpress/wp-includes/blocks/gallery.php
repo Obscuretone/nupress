@@ -22,7 +22,7 @@ function block_core_gallery_data_id_backcompatibility( $parsed_block ) {
 	return WP_Blocks_Gallery_Functions::block_core_gallery_data_id_backcompatibility( $parsed_block );
 }
 
-add_filter( 'render_block_data', 'block_core_gallery_data_id_backcompatibility' );
+WP_Plugin_Functions::add_filter( 'render_block_data', 'block_core_gallery_data_id_backcompatibility' );
 
 /**
  * Adds a unique ID to the gallery block context.
@@ -37,7 +37,7 @@ function block_core_gallery_render_context( $context, $parsed_block ) {
 	return WP_Blocks_Gallery_Functions::block_core_gallery_render_context( $context, $parsed_block );
 }
 
-add_filter( 'render_block_context', 'block_core_gallery_render_context', 10, 2 );
+WP_Plugin_Functions::add_filter( 'render_block_context', 'block_core_gallery_render_context', 10, 2 );
 
 /**
  * Returns the column gap value used for Gallery image width calculations.
@@ -186,4 +186,4 @@ function register_block_core_gallery() {
 	return WP_Blocks_Gallery_Functions::register_block_core_gallery();
 }
 
-add_action( 'init', 'register_block_core_gallery' );
+WP_Plugin_Functions::add_action( 'init', 'register_block_core_gallery' );

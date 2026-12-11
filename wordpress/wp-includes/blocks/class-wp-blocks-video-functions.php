@@ -30,7 +30,7 @@ class WP_Blocks_Video_Functions {
 			$autoplay_processor->next_tag( array( 'tag_name' => 'VIDEO' ) ) &&
 			null !== $autoplay_processor->get_attribute( 'autoplay' )
 		) {
-			wp_enqueue_script_module( '@wordpress/block-library/video/view' );
+			WP_Script_Modules_Functions::wp_enqueue_script_module( '@wordpress/block-library/video/view' );
 
 			$autoplay_processor->set_attribute( 'data-wp-interactive', 'core/video' );
 			$autoplay_processor->set_attribute( 'data-wp-init', 'callbacks.stopAutoplay' );
@@ -48,12 +48,12 @@ class WP_Blocks_Video_Functions {
 		}
 
 		// If the 'id' attribute wasn't for an attachment, abort.
-		if ( get_post_type( $attributes['id'] ) !== 'attachment' ) {
+		if ( WP_Post_Functions::get_post_type( $attributes['id'] ) !== 'attachment' ) {
 			return $content;
 		}
 
 		// Get the width and height metadata for the video, and abort if absent or invalid.
-		$metadata = wp_get_attachment_metadata( $attributes['id'] );
+		$metadata = WP_Post_Functions::wp_get_attachment_metadata( $attributes['id'] );
 		if (
 			! isset( $metadata['width'], $metadata['height'] ) ||
 			! ( is_int( $metadata['width'] ) && is_int( $metadata['height'] ) ) ||
@@ -93,7 +93,7 @@ class WP_Blocks_Video_Functions {
 
 	/** @see register_block_core_video() */
 	public static function register_block_core_video(): void {
-		register_block_type_from_metadata(
+		WP_Blocks_Functions::register_block_type_from_metadata(
 			__DIR__ . '/video',
 			array(
 				'render_callback' => 'render_block_core_video',

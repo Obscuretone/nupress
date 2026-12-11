@@ -42,7 +42,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	 * @see register_rest_route()
 	 */
 	public function register_routes() {
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			'/' . $this->rest_base,
 			array(
@@ -56,7 +56,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			)
 		);
 
-		register_rest_route(
+		WP_REST_Api_Functions::register_rest_route(
 			$this->namespace,
 			sprintf( '/%s/(?P<stylesheet>%s)', $this->rest_base, self::PATTERN ),
 			array(
@@ -98,7 +98,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access for the item, otherwise WP_Error object.
 	 */
 	public function get_items_permissions_check( $request ) {
-		if ( current_user_can( 'switch_themes' ) || current_user_can( 'manage_network_themes' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) || WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
 			return true;
 		}
 
@@ -110,7 +110,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 		return new WP_Error(
 			'rest_cannot_view_themes',
 			__( 'Sorry, you are not allowed to view themes.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -123,12 +123,12 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the request has read access for the item, otherwise WP_Error object.
 	 */
 	public function get_item_permissions_check( $request ) {
-		if ( current_user_can( 'switch_themes' ) || current_user_can( 'manage_network_themes' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) || WP_Capabilities_Functions::current_user_can( 'manage_network_themes' ) ) {
 			return true;
 		}
 
-		$wp_theme      = wp_get_theme( $request['stylesheet'] );
-		$current_theme = wp_get_theme();
+		$wp_theme      = WP_Theme_Functions::wp_get_theme( $request['stylesheet'] );
+		$current_theme = WP_Theme_Functions::wp_get_theme();
 
 		if ( $this->is_same_theme( $wp_theme, $current_theme ) ) {
 			return $this->check_read_active_theme_permission();
@@ -137,7 +137,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 		return new WP_Error(
 			'rest_cannot_view_themes',
 			__( 'Sorry, you are not allowed to view themes.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -149,12 +149,12 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	 * @return true|WP_Error True if the theme can be read, WP_Error object otherwise.
 	 */
 	protected function check_read_active_theme_permission() {
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
 
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-			if ( current_user_can( $post_type->cap->edit_posts ) ) {
+		foreach ( WP_Post_Functions::get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+			if ( WP_Capabilities_Functions::current_user_can( $post_type->cap->edit_posts ) ) {
 				return true;
 			}
 		}
@@ -162,7 +162,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 		return new WP_Error(
 			'rest_cannot_view_active_theme',
 			__( 'Sorry, you are not allowed to view the active theme.' ),
-			array( 'status' => rest_authorization_required_code() )
+			array( 'status' => WP_REST_Api_Functions::rest_authorization_required_code() )
 		);
 	}
 
@@ -175,7 +175,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$wp_theme = wp_get_theme( $request['stylesheet'] );
+		$wp_theme = WP_Theme_Functions::wp_get_theme( $request['stylesheet'] );
 		if ( ! $wp_theme->exists() ) {
 			return new WP_Error(
 				'rest_theme_not_found',
@@ -185,7 +185,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 		}
 		$data = $this->prepare_item_for_response( $wp_theme, $request );
 
-		return rest_ensure_response( $data );
+		return WP_REST_Api_Functions::rest_ensure_response( $data );
 	}
 
 	/**
@@ -199,14 +199,14 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		$themes = array();
 
-		$current_theme = wp_get_theme();
+		$current_theme = WP_Theme_Functions::wp_get_theme();
 		$status        = $request['status'];
 
 		if ( array( 'active' ) === $status ) {
 			$prepared = $this->prepare_item_for_response( $current_theme, $request );
 			$themes[] = $this->prepare_response_for_collection( $prepared );
 		} else {
-			foreach ( wp_get_themes() as $theme ) {
+			foreach ( WP_Theme_Functions::wp_get_themes() as $theme ) {
 				$theme_status = ( $this->is_same_theme( $theme, $current_theme ) ) ? 'active' : 'inactive';
 				if ( is_array( $status ) && ! in_array( $theme_status, $status, true ) ) {
 					continue;
@@ -217,7 +217,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$response = rest_ensure_response( $themes );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $themes );
 
 		$response->header( 'X-WP-Total', count( $themes ) );
 		$response->header( 'X-WP-TotalPages', 1 );
@@ -243,11 +243,11 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 		$fields = $this->get_fields_for_response( $request );
 		$data   = array();
 
-		if ( rest_is_field_included( 'stylesheet', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'stylesheet', $fields ) ) {
 			$data['stylesheet'] = $theme->get_stylesheet();
 		}
 
-		if ( rest_is_field_included( 'template', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'template', $fields ) ) {
 			/**
 			 * Use the get_template() method, not the 'Template' header, for finding the template.
 			 * The 'Template' header is only good for what was written in the style.css, while
@@ -265,12 +265,12 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 		);
 
 		foreach ( $plain_field_mappings as $field => $header ) {
-			if ( rest_is_field_included( $field, $fields ) ) {
+			if ( WP_REST_Api_Functions::rest_is_field_included( $field, $fields ) ) {
 				$data[ $field ] = $theme->get( $header );
 			}
 		}
 
-		if ( rest_is_field_included( 'screenshot', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'screenshot', $fields ) ) {
 			// Using $theme->get_screenshot() with no args to get absolute URL.
 			$data['screenshot'] = $theme->get_screenshot() ? $theme->get_screenshot() : '';
 		}
@@ -285,38 +285,38 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 		);
 
 		foreach ( $rich_field_mappings as $field => $header ) {
-			if ( rest_is_field_included( "{$field}.raw", $fields ) ) {
+			if ( WP_REST_Api_Functions::rest_is_field_included( "{$field}.raw", $fields ) ) {
 				$data[ $field ]['raw'] = $theme->display( $header, false, true );
 			}
 
-			if ( rest_is_field_included( "{$field}.rendered", $fields ) ) {
+			if ( WP_REST_Api_Functions::rest_is_field_included( "{$field}.rendered", $fields ) ) {
 				$data[ $field ]['rendered'] = $theme->display( $header );
 			}
 		}
 
-		$current_theme = wp_get_theme();
-		if ( rest_is_field_included( 'status', $fields ) ) {
+		$current_theme = WP_Theme_Functions::wp_get_theme();
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'status', $fields ) ) {
 			$data['status'] = ( $this->is_same_theme( $theme, $current_theme ) ) ? 'active' : 'inactive';
 		}
 
-		if ( rest_is_field_included( 'theme_supports', $fields ) && $this->is_same_theme( $theme, $current_theme ) ) {
-			foreach ( get_registered_theme_features() as $feature => $config ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'theme_supports', $fields ) && $this->is_same_theme( $theme, $current_theme ) ) {
+			foreach ( WP_Theme_Functions::get_registered_theme_features() as $feature => $config ) {
 				if ( ! is_array( $config['show_in_rest'] ) ) {
 					continue;
 				}
 
 				$name = $config['show_in_rest']['name'];
 
-				if ( ! rest_is_field_included( "theme_supports.{$name}", $fields ) ) {
+				if ( ! WP_REST_Api_Functions::rest_is_field_included( "theme_supports.{$name}", $fields ) ) {
 					continue;
 				}
 
-				if ( ! current_theme_supports( $feature ) ) {
+				if ( ! WP_Theme_Functions::current_theme_supports( $feature ) ) {
 					$data['theme_supports'][ $name ] = $config['show_in_rest']['schema']['default'];
 					continue;
 				}
 
-				$support = get_theme_support( $feature );
+				$support = WP_Theme_Functions::get_theme_support( $feature );
 
 				if ( isset( $config['show_in_rest']['prepare_callback'] ) ) {
 					$prepare = $config['show_in_rest']['prepare_callback'];
@@ -326,7 +326,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 
 				$prepared = $prepare( $support, $config, $feature, $request );
 
-				if ( is_wp_error( $prepared ) ) {
+				if ( WP_Load_Functions::is_wp_error( $prepared ) ) {
 					continue;
 				}
 
@@ -334,45 +334,45 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			}
 		}
 
-		if ( rest_is_field_included( 'is_block_theme', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'is_block_theme', $fields ) ) {
 			$data['is_block_theme'] = $theme->is_block_theme();
 		}
 
-		if ( rest_is_field_included( 'stylesheet_uri', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'stylesheet_uri', $fields ) ) {
 			if ( $this->is_same_theme( $theme, $current_theme ) ) {
-				$data['stylesheet_uri'] = get_stylesheet_directory_uri();
+				$data['stylesheet_uri'] = WP_Theme_Functions::get_stylesheet_directory_uri();
 			} else {
 				$data['stylesheet_uri'] = $theme->get_stylesheet_directory_uri();
 			}
 		}
 
-		if ( rest_is_field_included( 'template_uri', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'template_uri', $fields ) ) {
 			if ( $this->is_same_theme( $theme, $current_theme ) ) {
-				$data['template_uri'] = get_template_directory_uri();
+				$data['template_uri'] = WP_Theme_Functions::get_template_directory_uri();
 			} else {
 				$data['template_uri'] = $theme->get_template_directory_uri();
 			}
 		}
 
-		if ( rest_is_field_included( 'default_template_types', $fields ) && $this->is_same_theme( $theme, $current_theme ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'default_template_types', $fields ) && $this->is_same_theme( $theme, $current_theme ) ) {
 			$default_template_types = array();
-			foreach ( get_default_block_template_types() as $slug => $template_type ) {
+			foreach ( WP_Block_Template_Utils_Functions::get_default_block_template_types() as $slug => $template_type ) {
 				$template_type['slug']    = (string) $slug;
 				$default_template_types[] = $template_type;
 			}
 			$data['default_template_types'] = $default_template_types;
 		}
 
-		if ( rest_is_field_included( 'default_template_part_areas', $fields ) && $this->is_same_theme( $theme, $current_theme ) ) {
-			$data['default_template_part_areas'] = get_allowed_block_template_part_areas();
+		if ( WP_REST_Api_Functions::rest_is_field_included( 'default_template_part_areas', $fields ) && $this->is_same_theme( $theme, $current_theme ) ) {
+			$data['default_template_part_areas'] = WP_Block_Template_Utils_Functions::get_allowed_block_template_part_areas();
 		}
 
 		$data = $this->add_additional_fields_to_object( $data, $request );
 
 		// Wrap the data in a response object.
-		$response = rest_ensure_response( $data );
+		$response = WP_REST_Api_Functions::rest_ensure_response( $data );
 
-		if ( rest_is_field_included( '_links', $fields ) || rest_is_field_included( '_embedded', $fields ) ) {
+		if ( WP_REST_Api_Functions::rest_is_field_included( '_links', $fields ) || WP_REST_Api_Functions::rest_is_field_included( '_embedded', $fields ) ) {
 			$response->add_links( $this->prepare_links( $theme ) );
 		}
 
@@ -399,14 +399,14 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	protected function prepare_links( $theme ) {
 		$links = array(
 			'self'       => array(
-				'href' => rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $theme->get_stylesheet() ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $theme->get_stylesheet() ) ),
 			),
 			'collection' => array(
-				'href' => rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
+				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ),
 			),
 		);
 
-		if ( $this->is_same_theme( $theme, wp_get_theme() ) ) {
+		if ( $this->is_same_theme( $theme, WP_Theme_Functions::wp_get_theme() ) ) {
 			// This creates a record for the active theme if not existent.
 			$id = WP_Theme_JSON_Resolver::get_user_global_styles_post_id();
 		} else {
@@ -416,15 +416,15 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 
 		if ( $id ) {
 			$links['https://api.w.org/user-global-styles'] = array(
-				'href' => rest_url( 'wp/v2/global-styles/' . $id ),
+				'href' => WP_REST_Api_Functions::rest_url( 'wp/v2/global-styles/' . $id ),
 			);
 		}
 
-		if ( $theme->is_block_theme() && $this->is_same_theme( $theme, wp_get_theme() ) ) {
+		if ( $theme->is_block_theme() && $this->is_same_theme( $theme, WP_Theme_Functions::wp_get_theme() ) ) {
 			$links['https://api.w.org/export-theme'] = array(
-				'href'        => rest_url( 'wp-block-editor/v1/export' ),
+				'href'        => WP_REST_Api_Functions::rest_url( 'wp-block-editor/v1/export' ),
 				'targetHints' => array(
-					'allow' => current_user_can( 'export' ) ? array( 'GET' ) : array(),
+					'allow' => WP_Capabilities_Functions::current_user_can( 'export' ) ? array( 'GET' ) : array(),
 				),
 			);
 		}
@@ -467,7 +467,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			$support = $support[0];
 		}
 
-		return rest_sanitize_value_from_schema( $support, $schema );
+		return WP_REST_Api_Functions::rest_sanitize_value_from_schema( $support, $schema );
 	}
 
 	/**
@@ -695,7 +695,7 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 			),
 		);
 
-		foreach ( get_registered_theme_features() as $feature => $config ) {
+		foreach ( WP_Theme_Functions::get_registered_theme_features() as $feature => $config ) {
 			if ( ! is_array( $config['show_in_rest'] ) ) {
 				continue;
 			}
@@ -751,14 +751,14 @@ class WP_REST_Themes_Controller extends WP_REST_Controller {
 	 * @return array|WP_Error A list of valid statuses, otherwise WP_Error object.
 	 */
 	public function sanitize_theme_status( $statuses, $request, $parameter ) {
-		_deprecated_function( __METHOD__, '5.7.0' );
+		WP_Functions_Functions::_deprecated_function( __METHOD__, '5.7.0' );
 
-		$statuses = wp_parse_slug_list( $statuses );
+		$statuses = WP_Functions_Functions::wp_parse_slug_list( $statuses );
 
 		foreach ( $statuses as $status ) {
-			$result = rest_validate_request_arg( $status, $request, $parameter );
+			$result = WP_REST_Api_Functions::rest_validate_request_arg( $status, $request, $parameter );
 
-			if ( is_wp_error( $result ) ) {
+			if ( WP_Load_Functions::is_wp_error( $result ) ) {
 				return $result;
 			}
 		}
