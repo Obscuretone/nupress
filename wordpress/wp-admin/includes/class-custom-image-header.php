@@ -13,6 +13,13 @@
  */
 #[AllowDynamicProperties]
 class Custom_Image_Header {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', '_wp_default_headers' ) );
+	}
+
 
 	/**
 	 * Callback for administration header.
@@ -63,7 +70,9 @@ class Custom_Image_Header {
 	 * @phpstan-param ''|(callable(): mixed)|null $admin_header_callback
 	 * @phpstan-param ''|(callable(): mixed)|null $admin_image_div_callback
 	 */
-	public function __construct( $admin_header_callback, $admin_image_div_callback = '' ) {
+	public function __construct( $admin_header_callback, $admin_image_div_callback = '', ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->admin_header_callback    = $admin_header_callback;
 		$this->admin_image_div_callback = $admin_image_div_callback;
 
@@ -163,14 +172,14 @@ class Custom_Image_Header {
 	 * @return int Current step.
 	 */
 	public function step() {
-		if ( ! isset( $_GET['step'] ) ) {
+		if ( ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['step'] ) ) {
 			return 1;
 		}
 
-		$step = (int) $_GET['step'];
+		$step = (int) ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['step'];
 		if ( $step < 1 || 3 < $step ||
-			( 2 === $step && ! wp_verify_nonce( $_REQUEST['_wpnonce-custom-header-upload'], 'custom-header-upload' ) ) ||
-			( 3 === $step && ! wp_verify_nonce( $_REQUEST['_wpnonce'], 'custom-header-crop-image' ) )
+			( 2 === $step && ! wp_verify_nonce( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['_wpnonce-custom-header-upload'], 'custom-header-upload' ) ) ||
+			( 3 === $step && ! wp_verify_nonce( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['_wpnonce'], 'custom-header-crop-image' ) )
 		) {
 			return 1;
 		}
@@ -222,13 +231,13 @@ class Custom_Image_Header {
 			return;
 		}
 
-		if ( empty( $_POST ) ) {
+		if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' ) ) ) {
 			return;
 		}
 
 		$this->updated = true;
 
-		if ( isset( $_POST['resetheader'] ) ) {
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['resetheader'] ) ) {
 			check_admin_referer( 'custom-header-options', '_wpnonce-custom-header-options' );
 
 			$this->reset_header_image();
@@ -236,7 +245,7 @@ class Custom_Image_Header {
 			return;
 		}
 
-		if ( isset( $_POST['removeheader'] ) ) {
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['removeheader'] ) ) {
 			check_admin_referer( 'custom-header-options', '_wpnonce-custom-header-options' );
 
 			$this->remove_header_image();
@@ -244,16 +253,16 @@ class Custom_Image_Header {
 			return;
 		}
 
-		if ( isset( $_POST['text-color'] ) && ! isset( $_POST['display-header-text'] ) ) {
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['text-color'] ) && ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['display-header-text'] ) ) {
 			check_admin_referer( 'custom-header-options', '_wpnonce-custom-header-options' );
 
 			WP_Theme_Functions::set_theme_mod( 'header_textcolor', 'blank' );
-		} elseif ( isset( $_POST['text-color'] ) ) {
+		} elseif ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['text-color'] ) ) {
 			check_admin_referer( 'custom-header-options', '_wpnonce-custom-header-options' );
 
-			$_POST['text-color'] = str_replace( '#', '', $_POST['text-color'] );
+			( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['text-color'] = str_replace( '#', '', ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['text-color'] );
 
-			$color = preg_replace( '/[^0-9a-fA-F]/', '', $_POST['text-color'] );
+			$color = preg_replace( '/[^0-9a-fA-F]/', '', ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['text-color'] );
 
 			if ( strlen( $color ) === 6 || strlen( $color ) === 3 ) {
 				WP_Theme_Functions::set_theme_mod( 'header_textcolor', $color );
@@ -262,10 +271,10 @@ class Custom_Image_Header {
 			}
 		}
 
-		if ( isset( $_POST['default-header'] ) ) {
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['default-header'] ) ) {
 			check_admin_referer( 'custom-header-options', '_wpnonce-custom-header-options' );
 
-			$this->set_header_image( $_POST['default-header'] );
+			$this->set_header_image( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['default-header'] );
 
 			return;
 		}
@@ -279,7 +288,7 @@ class Custom_Image_Header {
 	 * @global array $_wp_default_headers Default headers registered for themes.
 	 */
 	public function process_default_headers() {
-		global $_wp_default_headers;
+		$_wp_default_headers =& ( $this->wp_instance_dependencies()['_wp_default_headers'] )( '_wp_default_headers' );
 
 		if ( ! isset( $_wp_default_headers ) ) {
 			return;
@@ -844,8 +853,8 @@ endif;
 			);
 		}
 
-		if ( empty( $_POST ) && isset( $_GET['file'] ) ) {
-			$attachment_id = WP_Load_Functions::absint( $_GET['file'] );
+		if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' ) ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['file'] ) ) {
+			$attachment_id = WP_Load_Functions::absint( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['file'] );
 			$file          = WP_Post_Functions::get_attached_file( $attachment_id, true );
 			$url           = WP_Media_Functions::wp_get_attachment_image_src( $attachment_id, 'full' );
 			$url           = $url[0];
@@ -951,7 +960,7 @@ endif;
 	<input type="hidden" name="height" id="height" value="<?php echo WP_Formatting_Functions::esc_attr( $height ); ?>" />
 	<input type="hidden" name="attachment_id" id="attachment_id" value="<?php echo WP_Formatting_Functions::esc_attr( $attachment_id ); ?>" />
 	<input type="hidden" name="oitar" id="oitar" value="<?php echo WP_Formatting_Functions::esc_attr( $oitar ); ?>" />
-		<?php if ( empty( $_POST ) && isset( $_GET['file'] ) ) { ?>
+		<?php if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' ) ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['file'] ) ) { ?>
 	<input type="hidden" name="create-new-attachment" value="true" />
 	<?php } ?>
 		<?php WP_Functions_Functions::wp_nonce_field( 'custom-header-crop-image' ); ?>
@@ -981,7 +990,7 @@ endif;
 	public function step_2_manage_upload() {
 		$overrides = array( 'test_form' => false );
 
-		$uploaded_file = $_FILES['import'];
+		$uploaded_file = ( $this->wp_instance_dependencies()['@request'] )()->data( 'files' )['import'];
 		$wp_filetype   = WP_Functions_Functions::wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'] );
 
 		if ( ! WP_Post_Functions::wp_match_mime_types( 'image', $wp_filetype['type'] ) ) {
@@ -1032,7 +1041,7 @@ endif;
 			);
 		}
 
-		if ( ! empty( $_POST['skip-cropping'] )
+		if ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['skip-cropping'] )
 			&& ! \current_theme_supports( 'custom-header', 'flex-height' )
 			&& ! \current_theme_supports( 'custom-header', 'flex-width' )
 		) {
@@ -1043,36 +1052,36 @@ endif;
 			);
 		}
 
-		if ( $_POST['oitar'] > 1 ) {
-			$_POST['x1']     = $_POST['x1'] * $_POST['oitar'];
-			$_POST['y1']     = $_POST['y1'] * $_POST['oitar'];
-			$_POST['width']  = $_POST['width'] * $_POST['oitar'];
-			$_POST['height'] = $_POST['height'] * $_POST['oitar'];
+		if ( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['oitar'] > 1 ) {
+			( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['x1']     = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['x1'] * ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['oitar'];
+			( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['y1']     = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['y1'] * ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['oitar'];
+			( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['width']  = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['width'] * ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['oitar'];
+			( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['height'] = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['height'] * ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['oitar'];
 		}
 
-		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['attachment_id'] );
 		$original      = WP_Post_Functions::get_attached_file( $attachment_id );
 
 		$dimensions = $this->get_header_dimensions(
 			array(
-				'height' => $_POST['height'],
-				'width'  => $_POST['width'],
+				'height' => ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['height'],
+				'width'  => ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['width'],
 			)
 		);
 		$height     = $dimensions['dst_height'];
 		$width      = $dimensions['dst_width'];
 
-		if ( empty( $_POST['skip-cropping'] ) ) {
+		if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['skip-cropping'] ) ) {
 			$cropped = WP_Admin_Image_Functions::wp_crop_image(
 				$attachment_id,
-				(int) $_POST['x1'],
-				(int) $_POST['y1'],
-				(int) $_POST['width'],
-				(int) $_POST['height'],
+				(int) ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['x1'],
+				(int) ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['y1'],
+				(int) ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['width'],
+				(int) ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['height'],
 				$width,
 				$height
 			);
-		} elseif ( ! empty( $_POST['create-new-attachment'] ) ) {
+		} elseif ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['create-new-attachment'] ) ) {
 			$cropped = WP_Admin_Image_Functions::_copy_image_file( $attachment_id );
 		} else {
 			$cropped = WP_Post_Functions::get_attached_file( $attachment_id );
@@ -1087,7 +1096,7 @@ endif;
 
 		$attachment = WP_Admin_Image_Functions::wp_copy_parent_attachment_properties( $cropped, $attachment_id, 'custom-header' );
 
-		if ( ! empty( $_POST['create-new-attachment'] ) ) {
+		if ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['create-new-attachment'] ) ) {
 			unset( $attachment['ID'] );
 		}
 
@@ -1103,7 +1112,7 @@ endif;
 			WP_Functions_Functions::wp_delete_file( $medium );
 		}
 
-		if ( empty( $_POST['create-new-attachment'] ) && empty( $_POST['skip-cropping'] ) ) {
+		if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['create-new-attachment'] ) && empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['skip-cropping'] ) ) {
 			WP_Functions_Functions::wp_delete_file( $original );
 		}
 
@@ -1401,7 +1410,7 @@ endif;
 	 * @return never
 	 */
 	public function ajax_header_crop() {
-		check_ajax_referer( 'image_editor-' . $_POST['id'], 'nonce' );
+		check_ajax_referer( 'image_editor-' . ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['id'], 'nonce' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 			WP_Functions_Functions::wp_send_json_error();
@@ -1411,7 +1420,7 @@ endif;
 			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$crop_details = $_POST['cropDetails'];
+		$crop_details = ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['cropDetails'];
 
 		$dimensions = $this->get_header_dimensions(
 			array(
@@ -1420,7 +1429,7 @@ endif;
 			)
 		);
 
-		$attachment_id = WP_Load_Functions::absint( $_POST['id'] );
+		$attachment_id = WP_Load_Functions::absint( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['id'] );
 
 		$cropped = WP_Admin_Image_Functions::wp_crop_image(
 			$attachment_id,
@@ -1478,7 +1487,7 @@ endif;
 			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['attachment_id'] );
 		if ( $attachment_id < 1 ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}
@@ -1508,7 +1517,7 @@ endif;
 			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['attachment_id'] );
 		if ( $attachment_id < 1 ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}

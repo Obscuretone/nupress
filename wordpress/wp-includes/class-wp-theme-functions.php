@@ -1784,7 +1784,7 @@ class WP_Theme_Functions {
 
 			if ( WP_Load_Functions::is_admin() ) {
 				class_exists( 'Custom_Image_Header' );
-				$custom_image_header = new Custom_Image_Header( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'] );
+				$custom_image_header = new Custom_Image_Header( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'], _wp_compose_instance_dependencies( array( '@request', '_wp_default_headers' ) ) );
 			}
 		}
 

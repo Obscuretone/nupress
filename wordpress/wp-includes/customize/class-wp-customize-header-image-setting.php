@@ -55,7 +55,7 @@ final class WP_Customize_Header_Image_Setting extends WP_Customize_Setting {
 			$args                   = \get_theme_support( 'custom-header' );
 			$admin_head_callback    = $args[0]['admin-head-callback'] ?? null;
 			$admin_preview_callback = $args[0]['admin-preview-callback'] ?? null;
-			$custom_image_header    = new Custom_Image_Header( $admin_head_callback, $admin_preview_callback );
+			$custom_image_header    = new Custom_Image_Header( $admin_head_callback, $admin_preview_callback, _wp_compose_instance_dependencies( array( '@request', '_wp_default_headers' ) ) );
 		}
 
 		/*
