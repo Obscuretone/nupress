@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/autoload.php';
-require ABSPATH . WPINC . '/option.php';
+WP_Option_Functions::register_legacy_functions();
 
 /**
  * Converts given MySQL date string into a different format.

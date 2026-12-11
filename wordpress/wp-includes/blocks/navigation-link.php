@@ -5,8 +5,8 @@
  * @package WordPress
  */
 
-require_once __DIR__ . '/navigation-link/shared/item-should-render.php';
-require_once __DIR__ . '/navigation-link/shared/render-submenu-icon.php';
+WP_Blocks_Navigation_Link_Shared_Item_Should_Render_Functions::register_legacy_functions();
+WP_Blocks_Navigation_Link_Shared_Render_Submenu_Icon_Functions::register_legacy_functions();
 
 /**
  * Build an array with CSS classes and inline styles defining the colors

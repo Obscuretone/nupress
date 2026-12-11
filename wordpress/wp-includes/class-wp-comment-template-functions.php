@@ -2177,4 +2177,1046 @@ class WP_Comment_Template_Functions {
 			require ABSPATH . WPINC . '/theme-compat/comments.php';
 		}
 	}
+
+	/** Registers the public functions declared by comment-template.php. */
+	public static function register_legacy_functions(): void {
+		static $registered = false;
+
+		if ( $registered ) {
+			return;
+		}
+
+		$registered = true;
+
+		/**
+		 * Retrieves the author of the current comment.
+		 *
+		 * If the comment has an empty comment_author field, then 'Anonymous' person is
+		 * assumed.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to retrieve the author.
+		 *                                   Default current comment.
+		 * @return string The comment author
+		 */
+		function get_comment_author( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_author( $comment_id );
+		}
+
+		/**
+		 * Displays the author of the current comment.
+		 *
+		 * @since 0.71
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to print the author.
+		 *                                   Default current comment.
+		 */
+		function comment_author( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::comment_author( $comment_id );
+		}
+
+		/**
+		 * Retrieves the email of the author of the current comment.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to get the author's email.
+		 *                                   Default current comment.
+		 * @return string The current comment author's email
+		 */
+		function get_comment_author_email( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_author_email( $comment_id );
+		}
+
+		/**
+		 * Displays the email of the author of the current global $comment.
+		 *
+		 * Care should be taken to protect the email address and assure that email
+		 * harvesters do not capture your commenter's email address. Most assume that
+		 * their email address will not appear in raw form on the site. Doing so will
+		 * enable anyone, including those that people don't want to get the email
+		 * address and use it for their own means good and bad.
+		 *
+		 * @since 0.71
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to print the author's email.
+		 *                                   Default current comment.
+		 */
+		function comment_author_email( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::comment_author_email( $comment_id );
+		}
+
+		/**
+		 * Displays the HTML email link to the author of the current comment.
+		 *
+		 * Care should be taken to protect the email address and assure that email
+		 * harvesters do not capture your commenter's email address. Most assume that
+		 * their email address will not appear in raw form on the site. Doing so will
+		 * enable anyone, including those that people don't want to get the email
+		 * address and use it for their own means good and bad.
+		 *
+		 * @since 0.71
+		 * @since 4.6.0 Added the `$comment` parameter.
+		 *
+		 * @param string         $link_text Optional. Text to display instead of the comment author's email address.
+		 *                                  Default empty.
+		 * @param string         $before    Optional. Text or HTML to display before the email link. Default empty.
+		 * @param string         $after     Optional. Text or HTML to display after the email link. Default empty.
+		 * @param int|WP_Comment $comment   Optional. Comment ID or WP_Comment object. Default is the current comment.
+		 */
+		function comment_author_email_link( $link_text = '', $before = '', $after = '', $comment = null ) {
+			return WP_Comment_Template_Functions::comment_author_email_link( $link_text, $before, $after, $comment );
+		}
+
+		/**
+		 * Returns the HTML email link to the author of the current comment.
+		 *
+		 * Care should be taken to protect the email address and assure that email
+		 * harvesters do not capture your commenter's email address. Most assume that
+		 * their email address will not appear in raw form on the site. Doing so will
+		 * enable anyone, including those that people don't want to get the email
+		 * address and use it for their own means good and bad.
+		 *
+		 * @since 2.7.0
+		 * @since 4.6.0 Added the `$comment` parameter.
+		 *
+		 * @param string         $link_text Optional. Text to display instead of the comment author's email address.
+		 *                                  Default empty.
+		 * @param string         $before    Optional. Text or HTML to display before the email link. Default empty.
+		 * @param string         $after     Optional. Text or HTML to display after the email link. Default empty.
+		 * @param int|WP_Comment $comment   Optional. Comment ID or WP_Comment object. Default is the current comment.
+		 * @return string HTML markup for the comment author email link. By default, the email address is obfuscated
+		 *                via the {@see 'comment_email'} filter with antispambot().
+		 */
+		function get_comment_author_email_link( $link_text = '', $before = '', $after = '', $comment = null ) {
+			return WP_Comment_Template_Functions::get_comment_author_email_link( $link_text, $before, $after, $comment );
+		}
+
+		/**
+		 * Retrieves the HTML link to the URL of the author of the current comment.
+		 *
+		 * Both get_comment_author_url() and get_comment_author() rely on get_comment(),
+		 * which falls back to the global comment variable if the $comment_id argument is empty.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to get the author's link.
+		 *                                   Default current comment.
+		 * @return string The comment author name or HTML link for author's URL.
+		 */
+		function get_comment_author_link( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_author_link( $comment_id );
+		}
+
+		/**
+		 * Displays the HTML link to the URL of the author of the current comment.
+		 *
+		 * @since 0.71
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to print the author's link.
+		 *                                   Default current comment.
+		 */
+		function comment_author_link( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::comment_author_link( $comment_id );
+		}
+
+		/**
+		 * Retrieves the IP address of the author of the current comment.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to get the author's IP address.
+		 *                                   Default current comment.
+		 * @return string Comment author's IP address, or an empty string if it's not available.
+		 */
+		function get_comment_author_IP( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_author_IP( $comment_id );
+		}
+
+		/**
+		 * Displays the IP address of the author of the current comment.
+		 *
+		 * @since 0.71
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to print the author's IP address.
+		 *                                   Default current comment.
+		 */
+		function comment_author_IP( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::comment_author_IP( $comment_id );
+		}
+
+		/**
+		 * Retrieves the URL of the author of the current comment, not linked.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to get the author's URL.
+		 *                                   Default current comment.
+		 * @return string Comment author URL, if provided, an empty string otherwise.
+		 */
+		function get_comment_author_url( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_author_url( $comment_id );
+		}
+
+		/**
+		 * Displays the URL of the author of the current comment, not linked.
+		 *
+		 * @since 0.71
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or the ID of the comment for which to print the author's URL.
+		 *                                   Default current comment.
+		 */
+		function comment_author_url( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::comment_author_url( $comment_id );
+		}
+
+		/**
+		 * Retrieves the HTML link of the URL of the author of the current comment.
+		 *
+		 * $link_text parameter is only used if the URL does not exist for the comment
+		 * author. If the URL does exist then the URL will be used and the $link_text
+		 * will be ignored.
+		 *
+		 * Encapsulate the HTML link between the $before and $after. So it will appear
+		 * in the order of $before, link, and finally $after.
+		 *
+		 * @since 1.5.0
+		 * @since 4.6.0 Added the `$comment` parameter.
+		 *
+		 * @param string         $link_text Optional. The text to display instead of the comment
+		 *                                  author's email address. Default empty.
+		 * @param string         $before    Optional. The text or HTML to display before the email link.
+		 *                                  Default empty.
+		 * @param string         $after     Optional. The text or HTML to display after the email link.
+		 *                                  Default empty.
+		 * @param int|WP_Comment $comment   Optional. Comment ID or WP_Comment object.
+		 *                                  Default is the current comment.
+		 * @return string The HTML link between the $before and $after parameters.
+		 */
+		function get_comment_author_url_link( $link_text = '', $before = '', $after = '', $comment = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_author_url_link( $link_text, $before, $after, $comment );
+		}
+
+		/**
+		 * Displays the HTML link of the URL of the author of the current comment.
+		 *
+		 * @since 0.71
+		 * @since 4.6.0 Added the `$comment` parameter.
+		 *
+		 * @param string         $link_text Optional. Text to display instead of the comment author's
+		 *                                  email address. Default empty.
+		 * @param string         $before    Optional. Text or HTML to display before the email link.
+		 *                                  Default empty.
+		 * @param string         $after     Optional. Text or HTML to display after the email link.
+		 *                                  Default empty.
+		 * @param int|WP_Comment $comment   Optional. Comment ID or WP_Comment object.
+		 *                                  Default is the current comment.
+		 */
+		function comment_author_url_link( $link_text = '', $before = '', $after = '', $comment = 0 ) {
+			return WP_Comment_Template_Functions::comment_author_url_link( $link_text, $before, $after, $comment );
+		}
+
+		/**
+		 * Generates semantic classes for each comment element.
+		 *
+		 * @since 2.7.0
+		 * @since 4.4.0 Added the ability for `$comment` to also accept a WP_Comment object.
+		 *
+		 * @param string|string[] $css_class Optional. One or more classes to add to the class list.
+		 *                                   Default empty.
+		 * @param int|WP_Comment  $comment   Optional. Comment ID or WP_Comment object. Default current comment.
+		 * @param int|WP_Post     $post      Optional. Post ID or WP_Post object. Default current post.
+		 * @param bool            $display   Optional. Whether to print or return the output.
+		 *                                   Default true.
+		 * @return string|void Comment classes if `$display` is false, nothing otherwise.
+		 * @phpstan-return ( $display is true ? void : string )
+		 */
+		function comment_class( $css_class = '', $comment = null, $post = null, $display = true ) {
+			return WP_Comment_Template_Functions::comment_class( $css_class, $comment, $post, $display );
+		}
+
+		/**
+		 * Returns the classes for the comment div as an array.
+		 *
+		 * @since 2.7.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @global int $comment_alt
+		 * @global int $comment_depth
+		 * @global int $comment_thread_alt
+		 *
+		 * @param string|string[] $css_class  Optional. One or more classes to add to the class list.
+		 *                                    Default empty.
+		 * @param int|WP_Comment  $comment_id Optional. Comment ID or WP_Comment object. Default current comment.
+		 * @param int|WP_Post     $post       Optional. Post ID or WP_Post object. Default current post.
+		 * @return string[] An array of classes.
+		 */
+		function get_comment_class( $css_class = '', $comment_id = null, $post = null ) {
+			return WP_Comment_Template_Functions::get_comment_class( $css_class, $comment_id, $post );
+		}
+
+		/**
+		 * Retrieves the comment date of the current comment.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param string         $format     Optional. PHP date format. Defaults to the 'date_format' option.
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to get the date.
+		 *                                   Default current comment.
+		 * @return string|int|false The comment's date. Integer if `$format` is 'U' or 'G', string otherwise.
+		 *                          False on failure.
+		 *
+		 * @phpstan-return ( $format is 'U'|'G' ? int|false : string|false )
+		 */
+		function get_comment_date( $format = '', $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_date( $format, $comment_id );
+		}
+
+		/**
+		 * Displays the comment date of the current comment.
+		 *
+		 * @since 0.71
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param string         $format     Optional. PHP date format. Defaults to the 'date_format' option.
+		 * @param int|WP_Comment $comment_id WP_Comment or ID of the comment for which to print the date.
+		 *                                   Default current comment.
+		 */
+		function comment_date( $format = '', $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::comment_date( $format, $comment_id );
+		}
+
+		/**
+		 * Retrieves the excerpt of the given comment.
+		 *
+		 * Returns a maximum of 20 words with an ellipsis appended if necessary.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to get the excerpt.
+		 *                                   Default current comment.
+		 * @return string The possibly truncated comment excerpt.
+		 */
+		function get_comment_excerpt( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_excerpt( $comment_id );
+		}
+
+		/**
+		 * Displays the excerpt of the current comment.
+		 *
+		 * @since 1.2.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to print the excerpt.
+		 *                                   Default current comment.
+		 */
+		function comment_excerpt( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::comment_excerpt( $comment_id );
+		}
+
+		/**
+		 * Retrieves the comment ID of the current comment.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @return string The comment ID as a numeric string.
+		 */
+		function get_comment_ID() {
+			return WP_Comment_Template_Functions::get_comment_ID();
+		}
+
+		/**
+		 * Displays the comment ID of the current comment.
+		 *
+		 * @since 0.71
+		 */
+		function comment_ID() {
+			return WP_Comment_Template_Functions::comment_ID();
+		}
+
+		/**
+		 * Retrieves the link to a given comment.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment` to also accept a WP_Comment object. Added `$cpage` argument.
+		 *
+		 * @see get_page_of_comment()
+		 *
+		 * @global WP_Rewrite $wp_rewrite      WordPress rewrite component.
+		 * @global bool       $in_comment_loop
+		 *
+		 * @param WP_Comment|int|null $comment Optional. Comment to retrieve. Default current comment.
+		 * @param array               $args {
+		 *     An array of optional arguments to override the defaults.
+		 *
+		 *     @type string     $type      Passed to get_page_of_comment().
+		 *     @type int        $page      Current page of comments, for calculating comment pagination.
+		 *     @type int        $per_page  Per-page value for comment pagination.
+		 *     @type int        $max_depth Passed to get_page_of_comment().
+		 *     @type int|string $cpage     Value to use for the comment's "comment-page" or "cpage" value.
+		 *                                 If provided, this value overrides any value calculated from `$page`
+		 *                                 and `$per_page`.
+		 * }
+		 * @return string The permalink to the given comment.
+		 */
+		function get_comment_link( $comment = null, $args = array() ) {
+			return WP_Comment_Template_Functions::get_comment_link( $comment, $args );
+		}
+
+		/**
+		 * Retrieves the link to the current post comments.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param int|WP_Post $post Optional. Post ID or WP_Post object. Default is global $post.
+		 * @return string The link to the comments.
+		 */
+		function get_comments_link( $post = 0 ) {
+			return WP_Comment_Template_Functions::get_comments_link( $post );
+		}
+
+		/**
+		 * Displays the link to the current post comments.
+		 *
+		 * @since 0.71
+		 *
+		 * @param string $deprecated   Not Used.
+		 * @param string $deprecated_2 Not Used.
+		 *
+		 * @phpstan-param '' $deprecated
+		 * @phpstan-param '' $deprecated_2
+		 */
+		function comments_link( $deprecated = '', $deprecated_2 = '' ) {
+			return WP_Comment_Template_Functions::comments_link( $deprecated, $deprecated_2 );
+		}
+
+		/**
+		 * Retrieves the amount of comments a post has.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param int|WP_Post $post Optional. Post ID or WP_Post object. Default is the global `$post`.
+		 * @return string|int If the post exists, a numeric string representing the number of comments
+		 *                    the post has, otherwise 0.
+		 */
+		function get_comments_number( $post = 0 ) {
+			return WP_Comment_Template_Functions::get_comments_number( $post );
+		}
+
+		/**
+		 * Displays the language string for the number of comments the current post has.
+		 *
+		 * @since 0.71
+		 * @since 5.4.0 The `$deprecated` parameter was changed to `$post`.
+		 *
+		 * @param string|false $zero Optional. Text for no comments. Default false.
+		 * @param string|false $one  Optional. Text for one comment. Default false.
+		 * @param string|false $more Optional. Text for more than one comment. Default false.
+		 * @param int|WP_Post  $post Optional. Post ID or WP_Post object. Default is the global `$post`.
+		 */
+		function comments_number( $zero = false, $one = false, $more = false, $post = 0 ) {
+			return WP_Comment_Template_Functions::comments_number( $zero, $one, $more, $post );
+		}
+
+		/**
+		 * Displays the language string for the number of comments the current post has.
+		 *
+		 * @since 4.0.0
+		 * @since 5.4.0 Added the `$post` parameter to allow using the function outside of the loop.
+		 *
+		 * @param string|false $zero Optional. Text for no comments. Default false.
+		 * @param string|false $one  Optional. Text for one comment. Default false.
+		 * @param string|false $more Optional. Text for more than one comment. Default false.
+		 * @param int|WP_Post  $post Optional. Post ID or WP_Post object. Default is the global `$post`.
+		 * @return string Language string for the number of comments a post has.
+		 */
+		function get_comments_number_text( $zero = false, $one = false, $more = false, $post = 0 ) {
+			return WP_Comment_Template_Functions::get_comments_number_text( $zero, $one, $more, $post );
+		}
+
+		/**
+		 * Retrieves the text of the current comment.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 * @since 5.4.0 Added 'In reply to %s.' prefix to child comments in comments feed.
+		 *
+		 * @see Walker_Comment::comment()
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to get the text.
+		 *                                   Default current comment.
+		 * @param array          $args       Optional. An array of arguments. Default empty array.
+		 * @return string The comment content.
+		 */
+		function get_comment_text( $comment_id = 0, $args = array() ) {
+			return WP_Comment_Template_Functions::get_comment_text( $comment_id, $args );
+		}
+
+		/**
+		 * Displays the text of the current comment.
+		 *
+		 * @since 0.71
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @see Walker_Comment::comment()
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to print the text.
+		 *                                   Default current comment.
+		 * @param array          $args       Optional. An array of arguments. Default empty array.
+		 */
+		function comment_text( $comment_id = 0, $args = array() ) {
+			return WP_Comment_Template_Functions::comment_text( $comment_id, $args );
+		}
+
+		/**
+		 * Retrieves the comment time of the current comment.
+		 *
+		 * @since 1.5.0
+		 * @since 6.2.0 Added the `$comment_id` parameter.
+		 *
+		 * @param string         $format     Optional. PHP date format. Defaults to the 'time_format' option.
+		 * @param bool           $gmt        Optional. Whether to use the GMT date. Default false.
+		 * @param bool           $translate  Optional. Whether to translate the time (for use in feeds).
+		 *                                   Default true.
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to get the time.
+		 *                                   Default current comment.
+		 * @return string|int|false The formatted time. Integer if `$format` is 'U' or 'G', string otherwise.
+		 *                          False on failure, or an empty string if the comment does not exist.
+		 *
+		 * @phpstan-return ( $format is 'U'|'G' ? int|false|'' : string|false )
+		 */
+		function get_comment_time( $format = '', $gmt = false, $translate = true, $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_time( $format, $gmt, $translate, $comment_id );
+		}
+
+		/**
+		 * Displays the comment time of the current comment.
+		 *
+		 * @since 0.71
+		 * @since 6.2.0 Added the `$comment_id` parameter.
+		 *
+		 * @param string         $format     Optional. PHP time format. Defaults to the 'time_format' option.
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to print the time.
+		 *                                   Default current comment.
+		 */
+		function comment_time( $format = '', $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::comment_time( $format, $comment_id );
+		}
+
+		/**
+		 * Retrieves the comment type of the current comment.
+		 *
+		 * @since 1.5.0
+		 * @since 4.4.0 Added the ability for `$comment_id` to also accept a WP_Comment object.
+		 *
+		 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to get the type.
+		 *                                   Default current comment.
+		 * @return string The comment type.
+		 */
+		function get_comment_type( $comment_id = 0 ) {
+			return WP_Comment_Template_Functions::get_comment_type( $comment_id );
+		}
+
+		/**
+		 * Displays the comment type of the current comment.
+		 *
+		 * @since 0.71
+		 *
+		 * @param string|false $comment_text   Optional. String to display for comment type. Default false.
+		 * @param string|false $trackback_text Optional. String to display for trackback type. Default false.
+		 * @param string|false $pingback_text  Optional. String to display for pingback type. Default false.
+		 */
+		function comment_type( $comment_text = false, $trackback_text = false, $pingback_text = false ) {
+			return WP_Comment_Template_Functions::comment_type( $comment_text, $trackback_text, $pingback_text );
+		}
+
+		/**
+		 * Retrieves the current post's trackback URL.
+		 *
+		 * There is a check to see if permalink's have been enabled and if so, will
+		 * retrieve the pretty path. If permalinks weren't enabled, the ID of the
+		 * current post is used and appended to the correct page to go to.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @return string The trackback URL after being filtered.
+		 */
+		function get_trackback_url() {
+			return WP_Comment_Template_Functions::get_trackback_url();
+		}
+
+		/**
+		 * Displays the current post's trackback URL.
+		 *
+		 * @since 0.71
+		 * @since 2.5.0 Deprecated the `$deprecated_echo` argument.
+		 *
+		 * @see get_trackback_url()
+		 *
+		 * @param true $deprecated_echo Deprecated. Use {@see get_trackback_url()}. Echo the URL or
+		 *                              return it. Default true.
+		 * @return string|void The trackback URL when `$deprecated_echo` is false, nothing otherwise.
+		 * @phpstan-return ( $deprecated_echo is true ? void : string )
+		 *
+		 * @phpstan-ignore conditionalType.alwaysTrue (Typed `true` to flag the deprecated argument.)
+		 */
+		function trackback_url( $deprecated_echo = true ) {
+			return WP_Comment_Template_Functions::trackback_url( $deprecated_echo );
+		}
+
+		/**
+		 * Generates and displays the RDF for the trackback information of current post.
+		 *
+		 * Deprecated in 3.0.0, and restored in 3.0.1.
+		 *
+		 * @since 0.71
+		 *
+		 * @param int|string $deprecated Not used (Was $timezone = 0).
+		 *
+		 * @phpstan-param '' $deprecated
+		 */
+		function trackback_rdf( $deprecated = '' ) {
+			return WP_Comment_Template_Functions::trackback_rdf( $deprecated );
+		}
+
+		/**
+		 * Determines whether the current post is open for comments.
+		 *
+		 * For more information on this and similar theme functions, check out
+		 * the {@link https://developer.wordpress.org/themes/basics/conditional-tags/
+		 * Conditional Tags} article in the Theme Developer Handbook.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param int|WP_Post $post Optional. Post ID or WP_Post object. Default current post.
+		 * @return bool True if the comments are open.
+		 */
+		function comments_open( $post = null ) {
+			return WP_Comment_Template_Functions::comments_open( $post );
+		}
+
+		/**
+		 * Determines whether the current post is open for pings.
+		 *
+		 * For more information on this and similar theme functions, check out
+		 * the {@link https://developer.wordpress.org/themes/basics/conditional-tags/
+		 * Conditional Tags} article in the Theme Developer Handbook.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param int|WP_Post $post Optional. Post ID or WP_Post object. Default current post.
+		 * @return bool True if pings are accepted
+		 */
+		function pings_open( $post = null ) {
+			return WP_Comment_Template_Functions::pings_open( $post );
+		}
+
+		/**
+		 * Displays form token for unfiltered comments.
+		 *
+		 * Will only display nonce token if the current user has permissions for
+		 * unfiltered html. Won't display the token for other users.
+		 *
+		 * The function was backported to 2.0.10 and was added to versions 2.1.3 and
+		 * above. Does not exist in versions prior to 2.0.10 in the 2.0 branch and in
+		 * the 2.1 branch, prior to 2.1.3. Technically added in 2.2.0.
+		 *
+		 * Backported to 2.0.10.
+		 *
+		 * @since 2.1.3
+		 */
+		function wp_comment_form_unfiltered_html_nonce() {
+			return WP_Comment_Template_Functions::wp_comment_form_unfiltered_html_nonce();
+		}
+
+		/**
+		 * Loads the comment template specified in $file.
+		 *
+		 * Will not display the comments template if not on single post or page, or if
+		 * the post does not have comments.
+		 *
+		 * Uses the WordPress database object to query for the comments. The comments
+		 * are passed through the {@see 'comments_array'} filter hook with the list of comments
+		 * and the post ID respectively.
+		 *
+		 * The `$file` path is passed through a filter hook called {@see 'comments_template'},
+		 * which includes the template directory and $file combined. Tries the $filtered path
+		 * first and if it fails it will require the default comment template from the
+		 * default theme. If either does not exist, then the WordPress process will be
+		 * halted. It is advised for that reason, that the default theme is not deleted.
+		 *
+		 * Will not try to get the comments if the post has none.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @global WP_Query   $wp_query           WordPress Query object.
+		 * @global WP_Post    $post               Global post object.
+		 * @global wpdb       $wpdb               WordPress database abstraction object.
+		 * @global int        $id
+		 * @global WP_Comment $comment            Global comment object.
+		 * @global string     $user_login
+		 * @global string     $user_identity
+		 * @global bool       $overridden_cpage
+		 * @global bool       $withcomments
+		 * @global string     $wp_stylesheet_path Path to current theme's stylesheet directory.
+		 * @global string     $wp_template_path   Path to current theme's template directory.
+		 *
+		 * @param string $file              Optional. The file to load. Default '/comments.php'.
+		 * @param bool   $separate_comments Optional. Whether to separate the comments by comment type.
+		 *                                  Default false.
+		 */
+		function comments_template( $file = '/comments.php', $separate_comments = false ) {
+			return WP_Comment_Template_Functions::comments_template( $file, $separate_comments );
+		}
+
+		/**
+		 * Displays the link to the comments for the current post ID.
+		 *
+		 * @since 0.71
+		 *
+		 * @param false|string $zero      Optional. String to display when no comments. Default false.
+		 * @param false|string $one       Optional. String to display when only one comment is available. Default false.
+		 * @param false|string $more      Optional. String to display when there are more than one comment. Default false.
+		 * @param string       $css_class Optional. CSS class to use for comments. Default empty.
+		 * @param false|string $none      Optional. String to display when comments have been turned off. Default false.
+		 */
+		function comments_popup_link( $zero = false, $one = false, $more = false, $css_class = '', $none = false ) {
+			return WP_Comment_Template_Functions::comments_popup_link( $zero, $one, $more, $css_class, $none );
+		}
+
+		/**
+		 * Retrieves HTML content for reply to comment link.
+		 *
+		 * @since 2.7.0
+		 * @since 4.4.0 Added the ability for `$comment` to also accept a WP_Comment object.
+		 *
+		 * @param array          $args {
+		 *     Optional. Override default arguments.
+		 *
+		 *     @type string $add_below          The first part of the selector used to identify the comment to respond below.
+		 *                                      The resulting value is passed as the first parameter to addComment.moveForm(),
+		 *                                      concatenated as $add_below-$comment->comment_ID. Default 'comment'.
+		 *     @type string $respond_id         The selector identifying the responding comment. Passed as the third parameter
+		 *                                      to addComment.moveForm(), and appended to the link URL as a hash value.
+		 *                                      Default 'respond'.
+		 *     @type string $reply_text         The visible text of the Reply link. Default 'Reply'.
+		 *     @type string $reply_to_text      The accessible name of the Reply link, using `%s` as a placeholder
+		 *                                      for the comment author's name. Default 'Reply to %s'.
+		 *                                      Should start with the visible `reply_text` value.
+		 *     @type bool   $show_reply_to_text Whether to use `reply_to_text` as visible link text. Default false.
+		 *     @type string $login_text         The text of the link to reply if logged out. Default 'Log in to Reply'.
+		 *     @type int    $max_depth          The max depth of the comment tree. Default 0.
+		 *     @type int    $depth              The depth of the new comment. Must be greater than 0 and less than the value
+		 *                                      of the 'thread_comments_depth' option set in Settings > Discussion. Default 0.
+		 *     @type string $before             The text or HTML to add before the reply link. Default empty.
+		 *     @type string $after              The text or HTML to add after the reply link. Default empty.
+		 * }
+		 * @param int|WP_Comment $comment Optional. Comment being replied to. Default current comment.
+		 * @param int|WP_Post    $post    Optional. Post ID or WP_Post object the comment is going to be displayed on.
+		 *                                Default current post.
+		 * @return string|false|null Link to show comment form on success. False if comments are closed. Null on failure.
+		 */
+		function get_comment_reply_link( $args = array(), $comment = null, $post = null ) {
+			return WP_Comment_Template_Functions::get_comment_reply_link( $args, $comment, $post );
+		}
+
+		/**
+		 * Displays the HTML content for reply to comment link.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @see get_comment_reply_link()
+		 *
+		 * @param array          $args    Optional. Override default options. Default empty array.
+		 * @param int|WP_Comment $comment Optional. Comment being replied to. Default current comment.
+		 * @param int|WP_Post    $post    Optional. Post ID or WP_Post object the comment is going to be displayed on.
+		 *                                Default current post.
+		 */
+		function comment_reply_link( $args = array(), $comment = null, $post = null ) {
+			return WP_Comment_Template_Functions::comment_reply_link( $args, $comment, $post );
+		}
+
+		/**
+		 * Retrieves HTML content for reply to post link.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param array       $args {
+		 *     Optional. Override default arguments.
+		 *
+		 *     @type string $add_below  The first part of the selector used to identify the comment to respond below.
+		 *                              The resulting value is passed as the first parameter to addComment.moveForm(),
+		 *                              concatenated as $add_below-$comment->comment_ID. Default is 'post'.
+		 *     @type string $respond_id The selector identifying the responding comment. Passed as the third parameter
+		 *                              to addComment.moveForm(), and appended to the link URL as a hash value.
+		 *                              Default 'respond'.
+		 *     @type string $reply_text Text of the Reply link. Default is 'Leave a Comment'.
+		 *     @type string $login_text Text of the link to reply if logged out. Default is 'Log in to leave a Comment'.
+		 *     @type string $before     Text or HTML to add before the reply link. Default empty.
+		 *     @type string $after      Text or HTML to add after the reply link. Default empty.
+		 * }
+		 * @param int|WP_Post $post Optional. Post ID or WP_Post object the comment is going to be displayed on.
+		 *                          Default current post.
+		 * @return string|false Link to show comment form on success. False if comments are closed.
+		 */
+		function get_post_reply_link( $args = array(), $post = null ) {
+			return WP_Comment_Template_Functions::get_post_reply_link( $args, $post );
+		}
+
+		/**
+		 * Displays the HTML content for reply to post link.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @see get_post_reply_link()
+		 *
+		 * @param array       $args Optional. Override default options. Default empty array.
+		 * @param int|WP_Post $post Optional. Post ID or WP_Post object the comment is going to be displayed on.
+		 *                          Default current post.
+		 */
+		function post_reply_link( $args = array(), $post = null ) {
+			return WP_Comment_Template_Functions::post_reply_link( $args, $post );
+		}
+
+		/**
+		 * Retrieves HTML content for cancel comment reply link.
+		 *
+		 * @since 2.7.0
+		 * @since 6.2.0 Added the `$post` parameter.
+		 *
+		 * @param string           $link_text Optional. Text to display for cancel reply link. If empty,
+		 *                                    defaults to 'Click here to cancel reply'. Default empty.
+		 * @param int|WP_Post|null $post      Optional. The post the comment thread is being
+		 *                                    displayed for. Defaults to the current global post.
+		 * @return string
+		 */
+		function get_cancel_comment_reply_link( $link_text = '', $post = null ) {
+			return WP_Comment_Template_Functions::get_cancel_comment_reply_link( $link_text, $post );
+		}
+
+		/**
+		 * Displays HTML content for cancel comment reply link.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param string $link_text Optional. Text to display for cancel reply link. If empty,
+		 *                     defaults to 'Click here to cancel reply'. Default empty.
+		 */
+		function cancel_comment_reply_link( $link_text = '' ) {
+			return WP_Comment_Template_Functions::cancel_comment_reply_link( $link_text );
+		}
+
+		/**
+		 * Retrieves hidden input HTML for replying to comments.
+		 *
+		 * @since 3.0.0
+		 * @since 6.2.0 Renamed `$post_id` to `$post` and added WP_Post support.
+		 *
+		 * @param int|WP_Post|null $post Optional. The post the comment is being displayed for.
+		 *                               Defaults to the current global post.
+		 * @return string Hidden input HTML for replying to comments.
+		 */
+		function get_comment_id_fields( $post = null ) {
+			return WP_Comment_Template_Functions::get_comment_id_fields( $post );
+		}
+
+		/**
+		 * Outputs hidden input HTML for replying to comments.
+		 *
+		 * Adds two hidden inputs to the comment form to identify the `comment_post_ID`
+		 * and `comment_parent` values for threaded comments.
+		 *
+		 * This tag must be within the `<form>` section of the `comments.php` template.
+		 *
+		 * @since 2.7.0
+		 * @since 6.2.0 Renamed `$post_id` to `$post` and added WP_Post support.
+		 *
+		 * @see get_comment_id_fields()
+		 *
+		 * @param int|WP_Post|null $post Optional. The post the comment is being displayed for.
+		 *                               Defaults to the current global post.
+		 */
+		function comment_id_fields( $post = null ) {
+			return WP_Comment_Template_Functions::comment_id_fields( $post );
+		}
+
+		/**
+		 * Displays text based on comment reply status.
+		 *
+		 * Only affects users with JavaScript disabled.
+		 *
+		 * {@internal The $comment global must be present to allow template tags access to the current
+		 * comment. See https://core.trac.wordpress.org/changeset/36512.}
+		 *
+		 * @since 2.7.0
+		 * @since 6.2.0 Added the `$post` parameter.
+		 *
+		 * @global WP_Comment $comment Global comment object.
+		 *
+		 * @param string|false     $no_reply_text  Optional. Text to display when not replying to a comment.
+		 *                                         Default false.
+		 * @param string|false     $reply_text     Optional. Text to display when replying to a comment.
+		 *                                         Default false. Accepts "%s" for the author of the comment
+		 *                                         being replied to.
+		 * @param bool             $link_to_parent Optional. Boolean to control making the author's name a link
+		 *                                         to their comment. Default true.
+		 * @param int|WP_Post|null $post           Optional. The post that the comment form is being displayed for.
+		 *                                         Defaults to the current global post.
+		 */
+		function comment_form_title( $no_reply_text = false, $reply_text = false, $link_to_parent = true, $post = null ) {
+			return WP_Comment_Template_Functions::comment_form_title( $no_reply_text, $reply_text, $link_to_parent, $post );
+		}
+
+		/**
+		 * Gets the comment's reply to ID from the $_GET['replytocom'].
+		 *
+		 * @since 6.2.0
+		 *
+		 * @access private
+		 *
+		 * @param int|WP_Post|null $post The post the comment is being displayed for.
+		 *                               Defaults to the current global post.
+		 * @return int Comment's reply to ID.
+		 */
+		function _get_comment_reply_id( $post = null ) {
+			return WP_Comment_Template_Functions::_get_comment_reply_id( $post );
+		}
+
+		/**
+		 * Displays a list of comments.
+		 *
+		 * Used in the comments.php template to list comments for a particular post.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @see WP_Query::$comments
+		 *
+		 * @global WP_Query $wp_query           WordPress Query object.
+		 * @global int      $comment_alt
+		 * @global int      $comment_depth
+		 * @global int      $comment_thread_alt
+		 * @global bool     $overridden_cpage
+		 * @global bool     $in_comment_loop
+		 *
+		 * @param string|array $args {
+		 *     Optional. Formatting options.
+		 *
+		 *     @type object   $walker            Instance of a Walker class to list comments. Default null.
+		 *     @type int      $max_depth         The maximum comments depth. Default empty.
+		 *     @type string   $style             The style of list ordering. Accepts 'ul', 'ol', or 'div'.
+		 *                                       'div' will result in no additional list markup. Default 'ul'.
+		 *     @type callable $callback          Callback function to use. Default null.
+		 *     @type callable $end-callback      Callback function to use at the end. Default null.
+		 *     @type string   $type              Type of comments to list. Accepts 'all', 'comment',
+		 *                                       'pingback', 'trackback', 'pings'. Default 'all'.
+		 *     @type int      $page              Page ID to list comments for. Default empty.
+		 *     @type int      $per_page          Number of comments to list per page. Default empty.
+		 *     @type int      $avatar_size       Height and width dimensions of the avatar size. Default 32.
+		 *     @type bool     $reverse_top_level Ordering of the listed comments. If true, will display
+		 *                                       newest comments first. Default null.
+		 *     @type bool     $reverse_children  Whether to reverse child comments in the list. Default null.
+		 *     @type string   $format            How to format the comments list. Accepts 'html5', 'xhtml'.
+		 *                                       Default 'html5' if the theme supports it.
+		 *     @type bool     $short_ping        Whether to output short pings. Default false.
+		 *     @type bool     $echo              Whether to echo the output or return it. Default true.
+		 * }
+		 * @param WP_Comment[] $comments Optional. Array of WP_Comment objects. Default null.
+		 * @return string|null|void HTML list of comments when 'echo' is false, null when there are
+		 *                          no comments to list. Nothing otherwise.
+		 * @phpstan-return (
+		 *     $args is array{ echo: false|0|''|'0', ... }
+		 *         ? string|null
+		 *         : ( $args is ''|'0'|array ? void : string|null )
+		 * )
+		 */
+		function wp_list_comments( $args = array(), $comments = null ) {
+			return WP_Comment_Template_Functions::wp_list_comments( $args, $comments );
+		}
+
+		/**
+		 * Outputs a complete commenting form for use within a template.
+		 *
+		 * Most strings and form fields may be controlled through the `$args` array passed
+		 * into the function, while you may also choose to use the {@see 'comment_form_default_fields'}
+		 * filter to modify the array of default fields if you'd just like to add a new
+		 * one or remove a single field. All fields are also individually passed through
+		 * a filter of the {@see 'comment_form_field_$name'} where `$name` is the key used
+		 * in the array of fields.
+		 *
+		 * @since 3.0.0
+		 * @since 4.1.0 Introduced the 'class_submit' argument.
+		 * @since 4.2.0 Introduced the 'submit_button' and 'submit_fields' arguments.
+		 * @since 4.4.0 Introduced the 'class_form', 'title_reply_before', 'title_reply_after',
+		 *              'cancel_reply_before', and 'cancel_reply_after' arguments.
+		 * @since 4.5.0 The 'author', 'email', and 'url' form fields are limited to 245, 100,
+		 *              and 200 characters, respectively.
+		 * @since 4.6.0 Introduced the 'action' argument.
+		 * @since 4.9.6 Introduced the 'cookies' default comment field.
+		 * @since 5.5.0 Introduced the 'class_container' argument.
+		 * @since 6.8.2 Introduced the 'novalidate' argument.
+		 *
+		 * @param array       $args {
+		 *     Optional. Default arguments and form fields to override.
+		 *
+		 *     @type array $fields {
+		 *         Default comment fields, filterable by default via the {@see 'comment_form_default_fields'} hook.
+		 *
+		 *         @type string $author  Comment author field HTML.
+		 *         @type string $email   Comment author email field HTML.
+		 *         @type string $url     Comment author URL field HTML.
+		 *         @type string $cookies Comment cookie opt-in field HTML.
+		 *     }
+		 *     @type string $comment_field        The comment textarea field HTML.
+		 *     @type string $must_log_in          HTML element for a 'must be logged in to comment' message.
+		 *     @type string $logged_in_as         The HTML for the 'logged in as [user]' message, the Edit profile link,
+		 *                                        and the Log out link.
+		 *     @type string $comment_notes_before HTML element for a message displayed before the comment fields
+		 *                                        if the user is not logged in.
+		 *                                        Default 'Your email address will not be published.'.
+		 *     @type string $comment_notes_after  HTML element for a message displayed after the textarea field.
+		 *     @type string $action               The comment form element action attribute. Default '/wp-comments-post.php'.
+		 *     @type bool   $novalidate           Whether the novalidate attribute is added to the comment form. Default false.
+		 *     @type string $id_form              The comment form element id attribute. Default 'commentform'.
+		 *     @type string $id_submit            The comment submit element id attribute. Default 'submit'.
+		 *     @type string $class_container      The comment form container class attribute. Default 'comment-respond'.
+		 *     @type string $class_form           The comment form element class attribute. Default 'comment-form'.
+		 *     @type string $class_submit         The comment submit element class attribute. Default 'submit'.
+		 *     @type string $name_submit          The comment submit element name attribute. Default 'submit'.
+		 *     @type string $title_reply          The translatable 'reply' button label. Default 'Leave a Reply'.
+		 *     @type string $title_reply_to       The translatable 'reply-to' button label. Default 'Leave a Reply to %s',
+		 *                                        where %s is the author of the comment being replied to.
+		 *     @type string $title_reply_before   HTML displayed before the comment form title.
+		 *                                        Default: '<h3 id="reply-title" class="comment-reply-title">'.
+		 *     @type string $title_reply_after    HTML displayed after the comment form title.
+		 *                                        Default: '</h3>'.
+		 *     @type string $cancel_reply_before  HTML displayed before the cancel reply link.
+		 *     @type string $cancel_reply_after   HTML displayed after the cancel reply link.
+		 *     @type string $cancel_reply_link    The translatable 'cancel reply' button label. Default 'Cancel reply'.
+		 *     @type string $label_submit         The translatable 'submit' button label. Default 'Post a comment'.
+		 *     @type string $submit_button        HTML format for the Submit button.
+		 *                                        Default: '<input name="%1$s" type="submit" id="%2$s" class="%3$s" value="%4$s" />'.
+		 *     @type string $submit_field         HTML format for the markup surrounding the Submit button and comment hidden
+		 *                                        fields. Default: '<p class="form-submit">%1$s %2$s</p>', where %1$s is the
+		 *                                        submit button markup and %2$s is the comment hidden fields.
+		 *     @type string $format               The comment form format. Default 'xhtml'. Accepts 'xhtml', 'html5'.
+		 * }
+		 * @param int|WP_Post $post Optional. Post ID or WP_Post object to generate the form for. Default current post.
+		 */
+		function comment_form( $args = array(), $post = null ) {
+			return WP_Comment_Template_Functions::comment_form( $args, $post );
+		}
+	}
 }

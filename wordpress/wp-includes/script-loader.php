@@ -18,13 +18,13 @@ class_exists( 'WP_Dependencies' );
 class_exists( 'WP_Scripts' );
 
 /** WordPress Scripts Functions */
-require ABSPATH . WPINC . '/functions.wp-scripts.php';
+WP_Functions_Wp_Scripts_Functions::register_legacy_functions();
 
 /** WordPress Styles Class */
 class_exists( 'WP_Styles' );
 
 /** WordPress Styles Functions */
-require ABSPATH . WPINC . '/functions.wp-styles.php';
+WP_Functions_Wp_Styles_Functions::register_legacy_functions();
 
 /**
  * Registers TinyMCE scripts.

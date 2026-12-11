@@ -10,7 +10,7 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 
-require_once ABSPATH . WPINC . '/http.php';
+WP_HTTP_Functions::register_legacy_functions();
 
 /**
  * @global int $wp_db_version WordPress database version.

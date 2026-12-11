@@ -43,10 +43,10 @@ class_exists( 'WP_Network' );
 class_exists( 'WP_Site' );
 
 /** Multisite loader */
-require_once ABSPATH . WPINC . '/ms-load.php';
+WP_MS_Load_Functions::register_legacy_functions();
 
 /** Default Multisite constants */
-require_once ABSPATH . WPINC . '/ms-default-constants.php';
+WP_MS_Default_Constants_Functions::register_legacy_functions();
 
 if ( defined( 'SUNRISE' ) ) {
 	include_once WP_CONTENT_DIR . '/sunrise.php';

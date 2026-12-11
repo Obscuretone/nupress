@@ -5370,7 +5370,7 @@ class WP_Media_Functions {
 		wp_enqueue_style( 'imgareaselect' );
 		wp_plupload_default_settings();
 
-		require_once ABSPATH . WPINC . '/media-template.php';
+		WP_Media_Template_Functions::register_legacy_functions();
 		add_action( 'admin_footer', 'wp_print_media_templates' );
 		add_action( 'wp_footer', 'wp_print_media_templates' );
 		add_action( 'customize_controls_print_footer_scripts', 'wp_print_media_templates' );

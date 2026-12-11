@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once ABSPATH . WPINC . '/ms-site.php';
-require_once ABSPATH . WPINC . '/ms-network.php';
+WP_MS_Site_Functions::register_legacy_functions();
+WP_MS_Network_Functions::register_legacy_functions();
 
 /**
  * Updates the last_updated field for the current site.

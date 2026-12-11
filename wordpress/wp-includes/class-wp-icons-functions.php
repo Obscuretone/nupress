@@ -172,4 +172,152 @@ class WP_Icons_Functions {
 			}
 		}
 	}
+
+	/** Registers the public functions declared by icons.php. */
+	public static function register_legacy_functions(): void {
+		static $registered = false;
+
+		if ( $registered ) {
+			return;
+		}
+
+		$registered = true;
+
+		/**
+		 * Registers a new icon collection.
+		 *
+		 * @since 7.1.0
+		 * @since 7.2.0 Added the `public` property.
+		 *
+		 * @param string $slug Icon collection slug.
+		 * @param array  $args {
+		 *     Arguments for registering an icon collection.
+		 *
+		 *     @type string $label       Required. A human-readable label for the icon collection.
+		 *     @type string $description Optional. A human-readable description for the icon collection.
+		 *     @type bool   $public      Optional. Whether the collection and its icons are exposed through
+		 *                               the REST API, and therefore selectable in the editor's icon picker.
+		 *                               Icons in non-public collections stay available to server-side code
+		 *                               via {@see wp_get_icon()}. Default true.
+		 * }
+		 * @return bool True if the icon collection was registered successfully, else false.
+		 *
+		 * @phpstan-param lowercase-string&non-empty-string $slug
+		 */
+		function wp_register_icon_collection( $slug, $args ) {
+			return WP_Icons_Functions::wp_register_icon_collection( $slug, $args );
+		}
+
+		/**
+		 * Unregisters an icon collection.
+		 *
+		 * @since 7.1.0
+		 *
+		 * @param string $slug Icon collection slug.
+		 * @return bool True if the icon collection was unregistered successfully, else false.
+		 */
+		function wp_unregister_icon_collection( $slug ) {
+			return WP_Icons_Functions::wp_unregister_icon_collection( $slug );
+		}
+
+		/**
+		 * Registers a new icon.
+		 *
+		 * @since 7.1.0
+		 * @since 7.2.0 Added the `keywords` property.
+		 *
+		 * @param string $icon_name Namespaced icon name in the form "collection/icon-name"
+		 *                          (e.g. "my-plugin/arrow-left"). The "core" and "core-admin"
+		 *                          collections are reserved for WordPress core icons; third-party
+		 *                          code should register icons under its own collection rather than
+		 *                          a reserved one.
+		 * @param array  $args      {
+		 *     List of properties for the icon.
+		 *
+		 *     @type string   $label     Required. A human-readable label for the icon.
+		 *     @type string   $content   Optional. SVG markup for the icon.
+		 *                               If not provided, the content will be retrieved from the `file_path` if set.
+		 *                               If both `content` and `file_path` are not set, the icon will not be registered.
+		 *     @type string   $file_path Optional. The full path to the file containing the icon content.
+		 *     @type string[] $keywords  Optional. Additional search terms for the icon, matched by
+		 *                               `get_registered_icons()` alongside the name and label.
+		 * }
+		 * @return bool True if the icon was registered successfully, else false.
+		 *
+		 * @phpstan-param lowercase-string&non-falsy-string $icon_name
+		 */
+		function wp_register_icon( $icon_name, $args ) {
+			return WP_Icons_Functions::wp_register_icon( $icon_name, $args );
+		}
+
+		/**
+		 * Unregisters an icon.
+		 *
+		 * @since 7.1.0
+		 *
+		 * @param string $icon_name Namespaced icon name in the form "collection/icon-name"
+		 *                          (e.g. "core/arrow-left").
+		 * @return bool True if the icon was unregistered successfully, else false.
+		 */
+		function wp_unregister_icon( $icon_name ) {
+			return WP_Icons_Functions::wp_unregister_icon( $icon_name );
+		}
+
+		/**
+		 * Registers the default icon collections.
+		 *
+		 * @since 7.1.0
+		 * @access private
+		 */
+		function _wp_register_default_icon_collections() {
+			return WP_Icons_Functions::_wp_register_default_icon_collections();
+		}
+
+		/**
+		 * Registers the default core and core-admin icons from the manifest.
+		 *
+		 * @since 7.1.0
+		 * @access private
+		 */
+		function _wp_register_default_icons() {
+			return WP_Icons_Functions::_wp_register_default_icons();
+		}
+
+		/**
+		 * Checks whether a value has the form of a namespaced icon name, i.e. "collection/icon-name".
+		 *
+		 * @since 7.2.0
+		 *
+		 * @param mixed $icon_name The value to check.
+		 * @return bool True if the value has the form of a namespaced icon name, else false.
+		 */
+		function wp_is_valid_icon_name( $icon_name ) {
+			return WP_Icons_Functions::wp_is_valid_icon_name( $icon_name );
+		}
+
+		/**
+		 * Returns the SVG markup for a registered icon.
+		 *
+		 * @since 7.1.0
+		 *
+		 * @param string $name The namespaced icon name (e.g. 'core/plus',
+		 *                     'core/arrow-down', 'my-plugin/custom-icon').
+		 * @param array  $args {
+		 *     Optional. Arguments for the icon. Default empty array.
+		 *
+		 *     @type int|null $size  Width and height in pixels. Pass null to leave the
+		 *                           SVG's intrinsic dimensions untouched. Default 24.
+		 *     @type string   $class Additional CSS class names. Multiple classes may be
+		 *                           provided as a space-separated string. Default empty string.
+		 *     @type string   $label Accessible label. If provided, the SVG gets
+		 *                           role="img" and aria-label. If omitted, the SVG
+		 *                           gets aria-hidden="true" and focusable="false".
+		 *                           Default empty string.
+		 * }
+		 * @return string SVG markup for the icon, or empty string if not found.
+		 */
+		function wp_get_icon( $name, $args = array() ) {
+			return WP_Icons_Functions::wp_get_icon( $name, $args );
+		}
+	}
 }

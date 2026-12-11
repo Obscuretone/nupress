@@ -5,65 +5,6 @@
  * @package WordPress
  */
 
-/**
- * Defines initial WordPress constants.
- *
- * @see wp_debug_mode()
- *
- * @since 3.0.0
- *
- * @global int    $blog_id    The current site ID.
- * @global string $wp_version The WordPress version string.
- */
-function wp_initial_constants() {
-	return WP_Default_Constants_Functions::wp_initial_constants();
-}
+require_once __DIR__ . '/autoload.php';
 
-/**
- * Defines plugin directory WordPress constants.
- *
- * Defines must-use plugin directory constants, which may be overridden in the sunrise.php drop-in.
- *
- * @since 3.0.0
- */
-function wp_plugin_directory_constants() {
-	return WP_Default_Constants_Functions::wp_plugin_directory_constants();
-}
-
-/**
- * Defines cookie-related WordPress constants.
- *
- * Defines constants after multisite is loaded.
- *
- * @since 3.0.0
- */
-function wp_cookie_constants() {
-	return WP_Default_Constants_Functions::wp_cookie_constants();
-}
-
-/**
- * Defines SSL-related WordPress constants.
- *
- * @since 3.0.0
- */
-function wp_ssl_constants() {
-	return WP_Default_Constants_Functions::wp_ssl_constants();
-}
-
-/**
- * Defines functionality-related WordPress constants.
- *
- * @since 3.0.0
- */
-function wp_functionality_constants() {
-	return WP_Default_Constants_Functions::wp_functionality_constants();
-}
-
-/**
- * Defines templating-related WordPress constants.
- *
- * @since 3.0.0
- */
-function wp_templating_constants() {
-	return WP_Default_Constants_Functions::wp_templating_constants();
-}
+WP_Default_Constants_Functions::register_legacy_functions();

@@ -1832,7 +1832,7 @@ function wp_readonly( $readonly_value, $current = true, $display = true ) {
  * to a separate file and is only included conditionally on PHP < 8.1.
  */
 if ( PHP_VERSION_ID < 80100 ) {
-	require_once __DIR__ . '/php-compat/readonly.php';
+	WP_Php_Compat_Readonly_Functions::register_legacy_functions();
 }
 
 /**
