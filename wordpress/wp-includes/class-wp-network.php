@@ -98,8 +98,11 @@ class WP_Network {
 	 * @return WP_Network|false The network's object if found. False if not.
 	 */
 	public static function get_instance( $network_id ) {
-		global $wpdb;
+		return self::get_instance_with_database( _wp_current_database(), $network_id );
+	}
 
+	/** @internal Implements get_instance with the supplied database. */
+	private static function get_instance_with_database( $wpdb, $network_id ) {
 		$network_id = (int) $network_id;
 		if ( ! $network_id ) {
 			return false;
