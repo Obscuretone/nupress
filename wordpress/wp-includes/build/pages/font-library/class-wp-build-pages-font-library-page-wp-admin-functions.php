@@ -7,9 +7,7 @@
 
 class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 	/** @see wp_register_font_library_wp_admin_route() */
-	public static function wp_register_font_library_wp_admin_route( $path, $content_module = null, $route_module = null ) {
-		global $wp_font_library_wp_admin_routes;
-
+	public static function wp_register_font_library_wp_admin_route( &$wp_font_library_wp_admin_routes, $path, $content_module = null, $route_module = null ) {
 		$route = array( 'path' => $path );
 		if ( ! empty( $content_module ) ) {
 			$route['content_module'] = $content_module;
@@ -22,9 +20,7 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 	}
 
 	/** @see wp_register_font_library_wp_admin_menu_item() */
-	public static function wp_register_font_library_wp_admin_menu_item( $id, $label, $to, $parent_id = '' ) {
-		global $wp_font_library_wp_admin_menu_items;
-
+	public static function wp_register_font_library_wp_admin_menu_item( &$wp_font_library_wp_admin_menu_items, $id, $label, $to, $parent_id = '' ) {
 		$menu_item = array(
 			'id'    => $id,
 			'label' => $label,
@@ -39,14 +35,12 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 	}
 
 	/** @see wp_get_font_library_wp_admin_routes() */
-	public static function wp_get_font_library_wp_admin_routes() {
-		global $wp_font_library_wp_admin_routes;
+	public static function wp_get_font_library_wp_admin_routes( &$wp_font_library_wp_admin_routes ) {
 		return $wp_font_library_wp_admin_routes ?? array();
 	}
 
 	/** @see wp_get_font_library_wp_admin_menu_items() */
-	public static function wp_get_font_library_wp_admin_menu_items() {
-		global $wp_font_library_wp_admin_menu_items;
+	public static function wp_get_font_library_wp_admin_menu_items( &$wp_font_library_wp_admin_menu_items ) {
 		return $wp_font_library_wp_admin_menu_items ?? array();
 	}
 
@@ -91,13 +85,13 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 	}
 
 	/** @see wp_font_library_wp_admin_enqueue_scripts() */
-	public static function wp_font_library_wp_admin_enqueue_scripts( $hook_suffix ) {
+	public static function wp_font_library_wp_admin_enqueue_scripts( &$request_get, &$wp_font_library_wp_admin_routes, $hook_suffix ) {
 		// Check all possible ways this page can be accessed:
 		// 1. Menu page via admin.php?page=font-library-wp-admin (plugin)
 		// 2. Direct file via font-library.php (Core) - screen ID will be 'font-library'
 		$current_screen = \get_current_screen();
 		$is_our_page = (
-			( isset( $_GET['page'] ) && 'font-library-wp-admin' === $_GET['page'] ) || // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			( isset( $request_get['page'] ) && 'font-library-wp-admin' === $request_get['page'] ) || // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			( $current_screen && 'font-library' === $current_screen->id )
 		);
 
@@ -117,7 +111,7 @@ class WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions {
 		WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions::wp_font_library_wp_admin_preload_data();
 
 		// Get all registered routes
-		$routes = WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions::wp_get_font_library_wp_admin_routes();
+		$routes = WP_Build_Pages_Font_Library_Page_Wp_Admin_Functions::wp_get_font_library_wp_admin_routes( $wp_font_library_wp_admin_routes );
 
 		// Get boot module asset file for dependencies. Plugins that build their own
 		// boot module use it; everyone else falls back to the copy bundled with Core.
