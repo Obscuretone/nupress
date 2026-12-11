@@ -307,39 +307,39 @@ final class WP_Customize_Manager {
 		require_once ABSPATH . WPINC . '/class-wp-customize-section.php';
 		require_once ABSPATH . WPINC . '/class-wp-customize-control.php';
 
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-color-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-media-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-upload-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-image-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-background-image-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-background-position-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-cropped-image-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-site-icon-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-header-image-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-theme-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-code-editor-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-widget-area-customize-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-widget-form-customize-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-item-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-location-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-name-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-locations-control.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-auto-add-control.php';
+		class_exists( 'WP_Customize_Color_Control' );
+		class_exists( 'WP_Customize_Media_Control' );
+		class_exists( 'WP_Customize_Upload_Control' );
+		class_exists( 'WP_Customize_Image_Control' );
+		class_exists( 'WP_Customize_Background_Image_Control' );
+		class_exists( 'WP_Customize_Background_Position_Control' );
+		class_exists( 'WP_Customize_Cropped_Image_Control' );
+		class_exists( 'WP_Customize_Site_Icon_Control' );
+		class_exists( 'WP_Customize_Header_Image_Control' );
+		class_exists( 'WP_Customize_Theme_Control' );
+		class_exists( 'WP_Customize_Code_Editor_Control' );
+		class_exists( 'WP_Widget_Area_Customize_Control' );
+		class_exists( 'WP_Widget_Form_Customize_Control' );
+		class_exists( 'WP_Customize_Nav_Menu_Control' );
+		class_exists( 'WP_Customize_Nav_Menu_Item_Control' );
+		class_exists( 'WP_Customize_Nav_Menu_Location_Control' );
+		class_exists( 'WP_Customize_Nav_Menu_Name_Control' );
+		class_exists( 'WP_Customize_Nav_Menu_Locations_Control' );
+		class_exists( 'WP_Customize_Nav_Menu_Auto_Add_Control' );
 
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menus-panel.php';
+		class_exists( 'WP_Customize_Nav_Menus_Panel' );
 
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-themes-panel.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-themes-section.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-sidebar-section.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-section.php';
+		class_exists( 'WP_Customize_Themes_Panel' );
+		class_exists( 'WP_Customize_Themes_Section' );
+		class_exists( 'WP_Customize_Sidebar_Section' );
+		class_exists( 'WP_Customize_Nav_Menu_Section' );
 
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-custom-css-setting.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-filter-setting.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-header-image-setting.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-background-image-setting.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-item-setting.php';
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-setting.php';
+		class_exists( 'WP_Customize_Custom_CSS_Setting' );
+		class_exists( 'WP_Customize_Filter_Setting' );
+		class_exists( 'WP_Customize_Header_Image_Setting' );
+		class_exists( 'WP_Customize_Background_Image_Setting' );
+		class_exists( 'WP_Customize_Nav_Menu_Item_Setting' );
+		class_exists( 'WP_Customize_Nav_Menu_Setting' );
 
 		/**
 		 * Filters the core Customizer components to load.

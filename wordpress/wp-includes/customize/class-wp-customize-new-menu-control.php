@@ -10,4 +10,4 @@
 
 _deprecated_file( basename( __FILE__ ), '4.9.0' );
 
-require_once __DIR__ . '/deprecated/class-wp-customize-new-menu-control.php';
+class_exists( 'WP_Customize_New_Menu_Control' );

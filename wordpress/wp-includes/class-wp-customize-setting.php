@@ -7,34 +7,36 @@
  * @since 3.4.0
  */
 
+require_once __DIR__ . '/autoload.php';
+
 // Don't load directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/customize/class-wp-customize-setting.php';
+class_exists( 'WP_Customize_Setting' );
 
 /**
  * WP_Customize_Filter_Setting class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-filter-setting.php';
+class_exists( 'WP_Customize_Filter_Setting' );
 
 /**
  * WP_Customize_Header_Image_Setting class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-header-image-setting.php';
+class_exists( 'WP_Customize_Header_Image_Setting' );
 
 /**
  * WP_Customize_Background_Image_Setting class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-background-image-setting.php';
+class_exists( 'WP_Customize_Background_Image_Setting' );
 
 /**
  * WP_Customize_Nav_Menu_Item_Setting class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-item-setting.php';
+class_exists( 'WP_Customize_Nav_Menu_Item_Setting' );
 
 /**
  * WP_Customize_Nav_Menu_Setting class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-setting.php';
+class_exists( 'WP_Customize_Nav_Menu_Setting' );

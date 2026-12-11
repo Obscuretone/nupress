@@ -7,87 +7,89 @@
  * @since 3.4.0
  */
 
+require_once __DIR__ . '/autoload.php';
+
 // Don't load directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/customize/class-wp-customize-control.php';
+class_exists( 'WP_Customize_Control' );
 
 /**
  * WP_Customize_Color_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-color-control.php';
+class_exists( 'WP_Customize_Color_Control' );
 
 /**
  * WP_Customize_Media_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-media-control.php';
+class_exists( 'WP_Customize_Media_Control' );
 
 /**
  * WP_Customize_Upload_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-upload-control.php';
+class_exists( 'WP_Customize_Upload_Control' );
 
 /**
  * WP_Customize_Image_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-image-control.php';
+class_exists( 'WP_Customize_Image_Control' );
 
 /**
  * WP_Customize_Background_Image_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-background-image-control.php';
+class_exists( 'WP_Customize_Background_Image_Control' );
 
 /**
  * WP_Customize_Background_Position_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-background-position-control.php';
+class_exists( 'WP_Customize_Background_Position_Control' );
 
 /**
  * WP_Customize_Cropped_Image_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-cropped-image-control.php';
+class_exists( 'WP_Customize_Cropped_Image_Control' );
 
 /**
  * WP_Customize_Site_Icon_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-site-icon-control.php';
+class_exists( 'WP_Customize_Site_Icon_Control' );
 
 /**
  * WP_Customize_Header_Image_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-header-image-control.php';
+class_exists( 'WP_Customize_Header_Image_Control' );
 
 /**
  * WP_Customize_Theme_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-theme-control.php';
+class_exists( 'WP_Customize_Theme_Control' );
 
 /**
  * WP_Widget_Area_Customize_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-widget-area-customize-control.php';
+class_exists( 'WP_Widget_Area_Customize_Control' );
 
 /**
  * WP_Widget_Form_Customize_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-widget-form-customize-control.php';
+class_exists( 'WP_Widget_Form_Customize_Control' );
 
 /**
  * WP_Customize_Nav_Menu_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-control.php';
+class_exists( 'WP_Customize_Nav_Menu_Control' );
 
 /**
  * WP_Customize_Nav_Menu_Item_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-item-control.php';
+class_exists( 'WP_Customize_Nav_Menu_Item_Control' );
 
 /**
  * WP_Customize_Nav_Menu_Location_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-location-control.php';
+class_exists( 'WP_Customize_Nav_Menu_Location_Control' );
 
 /**
  * WP_Customize_Nav_Menu_Name_Control class.
@@ -98,24 +100,24 @@ require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-location-
  *
  * @deprecated 4.9.0 This file is no longer used due to new menu creation UX.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-name-control.php';
+class_exists( 'WP_Customize_Nav_Menu_Name_Control' );
 
 /**
  * WP_Customize_Nav_Menu_Locations_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-locations-control.php';
+class_exists( 'WP_Customize_Nav_Menu_Locations_Control' );
 
 /**
  * WP_Customize_Nav_Menu_Auto_Add_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-nav-menu-auto-add-control.php';
+class_exists( 'WP_Customize_Nav_Menu_Auto_Add_Control' );
 
 /**
  * WP_Customize_Date_Time_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-customize-date-time-control.php';
+class_exists( 'WP_Customize_Date_Time_Control' );
 
 /**
  * WP_Sidebar_Block_Editor_Control class.
  */
-require_once ABSPATH . WPINC . '/customize/class-wp-sidebar-block-editor-control.php';
+class_exists( 'WP_Sidebar_Block_Editor_Control' );
