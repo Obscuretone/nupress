@@ -9,6 +9,13 @@
 
 #[AllowDynamicProperties]
 class WP_Site_Health {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'wp_filesystem', 'wpdb' ) );
+	}
+
 	private static $instance = null;
 
 	private $is_acceptable_mysql_version;
@@ -34,7 +41,9 @@ class WP_Site_Health {
 	 *
 	 * @since 5.2.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->maybe_create_scheduled_event();
 
 		// Save memory limit before it's affected by wp_raise_memory_limit( 'admin' ).
@@ -77,7 +86,7 @@ class WP_Site_Health {
 	 * @return WP_Site_Health|null
 	 */
 	public static function get_instance() {
-		self::$instance ??= new WP_Site_Health();
+		self::$instance ??= new WP_Site_Health( _wp_compose_instance_dependencies( array( '@request', 'wp_filesystem', 'wpdb' ) ) );
 
 		return self::$instance;
 	}
@@ -118,7 +127,7 @@ class WP_Site_Health {
 			$health_check_js_variables['site_status']['issues'] = $issue_counts;
 		}
 
-		if ( 'site-health' === $screen->id && ( ! isset( $_GET['tab'] ) || empty( $_GET['tab'] ) ) ) {
+		if ( 'site-health' === $screen->id && ( ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['tab'] ) || empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['tab'] ) ) ) {
 			$tests = WP_Site_Health::get_tests();
 
 			// Don't run https test on development environments.
@@ -213,7 +222,7 @@ class WP_Site_Health {
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	private function prepare_sql_data() {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		$mysql_server_type = $wpdb->db_server_info();
 
@@ -240,7 +249,7 @@ class WP_Site_Health {
 	 * @since 5.2.0
 	 */
 	public function check_wp_version_check_exists() {
-		if ( ! WP_Load_Functions::is_admin() || ! is_user_logged_in() || ! WP_Capabilities_Functions::current_user_can( 'update_core' ) || ! isset( $_GET['health-check-test-wp_version_check'] ) ) {
+		if ( ! WP_Load_Functions::is_admin() || ! is_user_logged_in() || ! WP_Capabilities_Functions::current_user_can( 'update_core' ) || ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['health-check-test-wp_version_check'] ) ) {
 			return;
 		}
 
@@ -1936,7 +1945,7 @@ class WP_Site_Health {
 	 * @return array The test results.
 	 */
 	public function get_test_update_temp_backup_writable() {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		$result = array(
 			'label'       => __( 'Plugin and theme temporary backup directory is writable' ),
@@ -2204,15 +2213,15 @@ class WP_Site_Health {
 			'test'        => 'rest_availability',
 		);
 
-		$cookies = WP_Formatting_Functions::wp_unslash( $_COOKIE );
+		$cookies = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'cookies' ) );
 		$timeout = 10; // 10 seconds.
 		$headers = array(
 			'Cache-Control' => 'no-cache',
 			'X-WP-Nonce'    => wp_create_nonce( 'wp_rest' ),
 		);
 		// Include Basic auth in loopback requests.
-		if ( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) ) {
-			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) ) {
+			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) );
 		}
 
 		$url = WP_REST_Api_Functions::rest_url( 'wp/v2/types/post' );
@@ -2397,9 +2406,9 @@ class WP_Site_Health {
 			'test'        => 'authorization_header',
 		);
 
-		if ( ! isset( $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'] ) ) {
+		if ( ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'], ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) ) {
 			$result['label'] = __( 'The authorization header is missing' );
-		} elseif ( 'user' !== $_SERVER['PHP_AUTH_USER'] || 'pwd' !== $_SERVER['PHP_AUTH_PW'] ) {
+		} elseif ( 'user' !== ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] || 'pwd' !== ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) {
 			$result['label'] = __( 'The authorization header is invalid' );
 		} else {
 			return $result;
@@ -3272,15 +3281,15 @@ class WP_Site_Health {
 	 */
 	public function can_perform_loopback() {
 		$body    = array( 'site-health' => 'loopback-test' );
-		$cookies = WP_Formatting_Functions::wp_unslash( $_COOKIE );
+		$cookies = WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'cookies' ) );
 		$timeout = 10; // 10 seconds.
 		$headers = array(
 			'Cache-Control' => 'no-cache',
 		);
 
 		// Include Basic auth in loopback requests.
-		if ( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) ) {
-			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) ) {
+			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) );
 		}
 
 		$url = WP_Link_Template_Functions::site_url( 'wp-cron.php' );
@@ -3619,8 +3628,8 @@ class WP_Site_Health {
 		 * initiating the test. If a site requires basic auth, the test will fail when it runs in WP Cron as part of
 		 * wp_site_health_scheduled_check. This logic is copied from WP_Site_Health::can_perform_loopback().
 		 */
-		if ( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) ) {
-			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( $_SERVER['PHP_AUTH_PW'] ) );
+		if ( isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) ) {
+			$headers['Authorization'] = 'Basic ' . base64_encode( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_USER'] ) . ':' . WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' )['PHP_AUTH_PW'] ) );
 		}
 
 		$caching_headers               = $this->get_page_cache_headers();
@@ -3752,7 +3761,7 @@ class WP_Site_Health {
 	 * @return bool Whether to suggest using a persistent object cache.
 	 */
 	public function should_suggest_persistent_object_cache() {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		/**
 		 * Filters whether to suggest use of a persistent object cache and bypass default threshold checks.
