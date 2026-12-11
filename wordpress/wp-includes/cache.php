@@ -20,7 +20,9 @@ class_exists( 'WP_Object_Cache' );
  * @global WP_Object_Cache $wp_object_cache
  */
 function wp_cache_init() {
-	return WP_Cache_Functions::wp_cache_init();
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_init( $wp_object_cache );
 }
 
 /**
@@ -40,7 +42,9 @@ function wp_cache_init() {
  * @return bool True on success, false if cache key and group already exist.
  */
 function wp_cache_add( $key, $data, $group = '', $expire = 0 ) {
-	return WP_Cache_Functions::wp_cache_add( $key, $data, $group, $expire );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_add( $wp_object_cache, $key, $data, $group, $expire );
 }
 
 /**
@@ -59,7 +63,9 @@ function wp_cache_add( $key, $data, $group = '', $expire = 0 ) {
  *                true on success, or false if cache key and group already exist.
  */
 function wp_cache_add_multiple( array $data, $group = '', $expire = 0 ) {
-	return WP_Cache_Functions::wp_cache_add_multiple( $data, $group, $expire );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_add_multiple( $wp_object_cache, $data, $group, $expire );
 }
 
 /**
@@ -79,7 +85,9 @@ function wp_cache_add_multiple( array $data, $group = '', $expire = 0 ) {
  * @return bool True if contents were replaced, false if original value does not exist.
  */
 function wp_cache_replace( $key, $data, $group = '', $expire = 0 ) {
-	return WP_Cache_Functions::wp_cache_replace( $key, $data, $group, $expire );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_replace( $wp_object_cache, $key, $data, $group, $expire );
 }
 
 /**
@@ -101,7 +109,9 @@ function wp_cache_replace( $key, $data, $group = '', $expire = 0 ) {
  * @return bool True on success, false on failure.
  */
 function wp_cache_set( $key, $data, $group = '', $expire = 0 ) {
-	return WP_Cache_Functions::wp_cache_set( $key, $data, $group, $expire );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_set( $wp_object_cache, $key, $data, $group, $expire );
 }
 
 /**
@@ -120,7 +130,9 @@ function wp_cache_set( $key, $data, $group = '', $expire = 0 ) {
  *                true on success, or false on failure.
  */
 function wp_cache_set_multiple( array $data, $group = '', $expire = 0 ) {
-	return WP_Cache_Functions::wp_cache_set_multiple( $data, $group, $expire );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_set_multiple( $wp_object_cache, $data, $group, $expire );
 }
 
 /**
@@ -140,7 +152,9 @@ function wp_cache_set_multiple( array $data, $group = '', $expire = 0 ) {
  * @return mixed|false The cache contents on success, false on failure to retrieve contents.
  */
 function wp_cache_get( $key, $group = '', $force = false, &$found = null ) {
-	return WP_Cache_Functions::wp_cache_get( $key, $group, $force, $found );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_get( $wp_object_cache, $key, $group, $force, $found );
 }
 
 /**
@@ -159,7 +173,9 @@ function wp_cache_get( $key, $group = '', $force = false, &$found = null ) {
  *               the cache contents on success, or false on failure.
  */
 function wp_cache_get_multiple( $keys, $group = '', $force = false ) {
-	return WP_Cache_Functions::wp_cache_get_multiple( $keys, $group, $force );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_get_multiple( $wp_object_cache, $keys, $group, $force );
 }
 
 /**
@@ -175,7 +191,9 @@ function wp_cache_get_multiple( $keys, $group = '', $force = false ) {
  * @return bool True on successful removal, false on failure.
  */
 function wp_cache_delete( $key, $group = '' ) {
-	return WP_Cache_Functions::wp_cache_delete( $key, $group );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_delete( $wp_object_cache, $key, $group );
 }
 
 /**
@@ -192,7 +210,9 @@ function wp_cache_delete( $key, $group = '' ) {
  *                true on success, or false if the contents were not deleted.
  */
 function wp_cache_delete_multiple( array $keys, $group = '' ) {
-	return WP_Cache_Functions::wp_cache_delete_multiple( $keys, $group );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_delete_multiple( $wp_object_cache, $keys, $group );
 }
 
 /**
@@ -210,7 +230,9 @@ function wp_cache_delete_multiple( array $keys, $group = '' ) {
  * @return int|false The item's new value on success, false on failure.
  */
 function wp_cache_incr( $key, $offset = 1, $group = '' ) {
-	return WP_Cache_Functions::wp_cache_incr( $key, $offset, $group );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_incr( $wp_object_cache, $key, $offset, $group );
 }
 
 /**
@@ -228,7 +250,9 @@ function wp_cache_incr( $key, $offset = 1, $group = '' ) {
  * @return int|false The item's new value on success, false on failure.
  */
 function wp_cache_decr( $key, $offset = 1, $group = '' ) {
-	return WP_Cache_Functions::wp_cache_decr( $key, $offset, $group );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_decr( $wp_object_cache, $key, $offset, $group );
 }
 
 /**
@@ -242,7 +266,9 @@ function wp_cache_decr( $key, $offset = 1, $group = '' ) {
  * @return bool True on success, false on failure.
  */
 function wp_cache_flush() {
-	return WP_Cache_Functions::wp_cache_flush();
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_flush( $wp_object_cache );
 }
 
 /**
@@ -273,7 +299,9 @@ function wp_cache_flush_runtime() {
  * @return bool True if group was flushed, false otherwise.
  */
 function wp_cache_flush_group( $group ) {
-	return WP_Cache_Functions::wp_cache_flush_group( $group );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_flush_group( $wp_object_cache, $group );
 }
 
 /**
@@ -318,7 +346,9 @@ function wp_cache_close() {
  * @param string|string[] $groups A group or an array of groups to add.
  */
 function wp_cache_add_global_groups( $groups ) {
-	return WP_Cache_Functions::wp_cache_add_global_groups( $groups );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_add_global_groups( $wp_object_cache, $groups );
 }
 
 /**
@@ -345,7 +375,9 @@ function wp_cache_add_non_persistent_groups( $groups ) {
  * @param int $blog_id Site ID.
  */
 function wp_cache_switch_to_blog( $blog_id ) {
-	return WP_Cache_Functions::wp_cache_switch_to_blog( $blog_id );
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_switch_to_blog( $wp_object_cache, $blog_id );
 }
 
 /**
@@ -367,5 +399,7 @@ function wp_cache_switch_to_blog( $blog_id ) {
  * @global WP_Object_Cache $wp_object_cache Object cache global instance.
  */
 function wp_cache_reset() {
-	return WP_Cache_Functions::wp_cache_reset();
+	global $wp_object_cache;
+
+	return WP_Cache_Functions::wp_cache_reset( $wp_object_cache );
 }
