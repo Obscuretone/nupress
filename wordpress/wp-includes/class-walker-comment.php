@@ -15,6 +15,17 @@
  * @see Walker
  */
 class Walker_Comment extends Walker {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@set' ) );
+	}
+
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+	}
+
 
 	/**
 	 * What the class handles.
@@ -53,7 +64,7 @@ class Walker_Comment extends Walker {
 	 * @param array  $args   Optional. Uses 'style' argument for type of HTML list. Default empty array.
 	 */
 	public function start_lvl( &$output, $depth = 0, $args = array() ) {
-		$GLOBALS['comment_depth'] = $depth + 1;
+		( $this->wp_instance_dependencies()['@set'] )( 'comment_depth', $depth + 1 );
 
 		switch ( $args['style'] ) {
 			case 'div':
@@ -82,7 +93,7 @@ class Walker_Comment extends Walker {
 	 *                       Default empty array.
 	 */
 	public function end_lvl( &$output, $depth = 0, $args = array() ) {
-		$GLOBALS['comment_depth'] = $depth + 1;
+		( $this->wp_instance_dependencies()['@set'] )( 'comment_depth', $depth + 1 );
 
 		switch ( $args['style'] ) {
 			case 'div':
@@ -175,8 +186,8 @@ class Walker_Comment extends Walker {
 		$comment = $data_object;
 
 		++$depth;
-		$GLOBALS['comment_depth'] = $depth;
-		$GLOBALS['comment']       = $comment;
+		( $this->wp_instance_dependencies()['@set'] )( 'comment_depth', $depth );
+		( $this->wp_instance_dependencies()['@set'] )( 'comment', $comment );
 
 		if ( ! empty( $args['callback'] ) ) {
 			ob_start();

@@ -713,7 +713,7 @@ class WP_Comment_Functions {
 		$threaded ??= \get_option( 'thread_comments' );
 
 		if ( $threaded ) {
-			$walker = new Walker_Comment();
+			$walker = new Walker_Comment( _wp_compose_instance_dependencies( array( '@set' ) ) );
 			$count  = ceil( $walker->get_number_of_root_elements( $comments ) / $per_page );
 		} else {
 			$count = ceil( count( $comments ) / $per_page );
