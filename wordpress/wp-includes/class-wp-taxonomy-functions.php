@@ -517,10 +517,10 @@ class WP_Taxonomy_Functions {
 				$_term = WP_Taxonomy_Functions::sanitize_term( $term, $taxonomy, 'raw' );
 				$_term = new WP_Term( $_term );
 			} else {
-				$_term = WP_Term::get_instance( $term->term_id );
+				$_term = WP_Term::get_instance( $term->term_id, null, _wp_current_database() );
 			}
 		} else {
-			$_term = WP_Term::get_instance( $term, $taxonomy );
+			$_term = WP_Term::get_instance( $term, $taxonomy, _wp_current_database() );
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $_term ) ) {
