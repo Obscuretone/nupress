@@ -35,9 +35,7 @@ class WP_Admin_Translation_Install_Functions {
 	}
 
 	/** @see wp_install_language_form() */
-	public static function wp_install_language_form( $languages ) {
-		global $wp_local_package;
-
+	public static function wp_install_language_form( &$wp_local_package, $languages ) {
 		$installed_languages = \get_available_languages();
 
 		echo "<label for='language'>Select a default language</label>\n";
@@ -322,7 +320,9 @@ class WP_Admin_Translation_Install_Functions {
 		 * @param array[] $languages Array of available languages (populated via the Translation API).
 		 */
 		function wp_install_language_form( $languages ) {
-			return WP_Admin_Translation_Install_Functions::wp_install_language_form( $languages );
+			global $wp_local_package;
+
+			return WP_Admin_Translation_Install_Functions::wp_install_language_form( $wp_local_package, $languages );
 		}
 
 		/**

@@ -222,7 +222,7 @@ switch ( $step ) {
 				$scripts_to_print[] = 'language-chooser';
 				WP_Admin_Page_Install_Functions::display_header( 'language-chooser' );
 				echo '<form id="setup" method="post" action="?step=1">';
-				WP_Admin_Translation_Install_Functions::wp_install_language_form( $languages );
+				\wp_install_language_form( $languages );
 				echo '</form>';
 				break;
 			}

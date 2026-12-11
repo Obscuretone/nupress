@@ -130,7 +130,7 @@ switch ( $step ) {
 				WP_Admin_Page_Setup_Config_Functions::setup_config_display_header( 'language-chooser' );
 				echo '<h1 class="screen-reader-text">Welcome to WordPress</h1>';
 				echo '<form id="setup" method="post" action="?step=0">';
-				WP_Admin_Translation_Install_Functions::wp_install_language_form( $languages );
+				\wp_install_language_form( $languages );
 				echo '</form>';
 				break;
 			}
