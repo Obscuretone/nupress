@@ -1236,7 +1236,7 @@ class WP_Admin_Dashboard_Functions {
 
 			$actions['view'] = sprintf(
 				'<a class="comment-link" href="%s" aria-label="%s">%s</a>',
-				WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ),
+				WP_Formatting_Functions::esc_url( \get_comment_link( $comment ) ),
 				esc_attr__( 'View this comment' ),
 				__( 'View' )
 			);

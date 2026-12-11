@@ -321,7 +321,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			}
 
 			if ( 1 === (int) $comment_status ) {
-				$comment_link = WP_Comment_Template_Functions::get_comment_link( $comment );
+				$comment_link = \get_comment_link( $comment );
 			}
 
 			$counts = WP_Comment_Functions::wp_count_comments();

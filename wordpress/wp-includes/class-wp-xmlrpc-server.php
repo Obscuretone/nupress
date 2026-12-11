@@ -1264,7 +1264,7 @@ class wp_xmlrpc_server extends IXR_Server {
 			'parent'           => $comment->comment_parent,
 			'status'           => $comment_status,
 			'content'          => $comment->comment_content,
-			'link'             => WP_Comment_Template_Functions::get_comment_link( $comment ),
+			'link'             => \get_comment_link( $comment ),
 			'post_id'          => $comment->comment_post_ID,
 			'post_title'       => WP_Post_Template_Functions::get_the_title( $comment->comment_post_ID ),
 			'author'           => $comment->comment_author,

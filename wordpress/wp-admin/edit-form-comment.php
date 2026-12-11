@@ -30,7 +30,7 @@ global $comment;
 <div id="post-body-content" class="edit-form-section edit-comment-section">
 <?php
 if ( 'approved' === WP_Comment_Functions::wp_get_comment_status( $comment ) && $comment->comment_post_ID > 0 ) :
-	$comment_link = WP_Comment_Template_Functions::get_comment_link( $comment );
+	$comment_link = \get_comment_link( $comment );
 	?>
 <div class="inside">
 	<div id="comment-link-box">
@@ -209,7 +209,7 @@ if ( $comment->comment_parent ) {
 	if ( $parent ) {
 		$parent_display = sprintf(
 			'<a href="%s">%s</a>',
-			WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $parent ) ),
+			WP_Formatting_Functions::esc_url( \get_comment_link( $parent ) ),
 			WP_Formatting_Functions::esc_html( WP_Comment_Template_Functions::get_comment_author( $parent ) )
 		);
 	}

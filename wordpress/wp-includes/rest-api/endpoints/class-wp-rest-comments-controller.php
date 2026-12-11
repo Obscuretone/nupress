@@ -1595,7 +1595,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		}
 
 		if ( in_array( 'link', $fields, true ) ) {
-			$data['link'] = WP_Comment_Template_Functions::get_comment_link( $comment );
+			$data['link'] = \get_comment_link( $comment );
 		}
 
 		if ( in_array( 'status', $fields, true ) ) {

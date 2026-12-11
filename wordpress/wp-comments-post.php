@@ -54,7 +54,7 @@ $cookies_consent = ( isset( $_POST['wp-comment-cookies-consent'] ) );
  */
 do_action( 'set_comment_cookies', $comment, $user, $cookies_consent );
 
-$location = empty( $_POST['redirect_to'] ) ? WP_Comment_Template_Functions::get_comment_link( $comment ) : $_POST['redirect_to'] . '#comment-' . $comment->comment_ID;
+$location = empty( $_POST['redirect_to'] ) ? \get_comment_link( $comment ) : $_POST['redirect_to'] . '#comment-' . $comment->comment_ID;
 
 // If user didn't consent to cookies, add specific query arguments to display the awaiting moderation message.
 if ( ! $cookies_consent && 'unapproved' === WP_Comment_Functions::wp_get_comment_status( $comment ) && ! empty( $comment->comment_author_email ) ) {

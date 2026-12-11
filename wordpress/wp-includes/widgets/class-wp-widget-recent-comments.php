@@ -144,7 +144,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 					/* translators: Comments widget. 1: Comment author, 2: Post link. */
 					_x( '%1$s on %2$s', 'widgets' ),
 					'<span class="comment-author-link">' . WP_Comment_Template_Functions::get_comment_author_link( $comment ) . '</span>',
-					'<a href="' . WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ) . '">' . WP_Post_Template_Functions::get_the_title( $comment->comment_post_ID ) . '</a>'
+					'<a href="' . WP_Formatting_Functions::esc_url( \get_comment_link( $comment ) ) . '">' . WP_Post_Template_Functions::get_the_title( $comment->comment_post_ID ) . '</a>'
 				);
 				$output .= '</li>';
 			}

@@ -695,7 +695,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 			$the_comment_class = '';
 		}
 
-		$the_comment_class = implode( ' ', WP_Comment_Template_Functions::get_comment_class( $the_comment_class, $comment, $comment->comment_post_ID ) );
+		$the_comment_class = implode( ' ', \get_comment_class( $the_comment_class, $comment, $comment->comment_post_ID ) );
 
 		$this->user_can = WP_Capabilities_Functions::current_user_can( 'edit_comment', $comment->comment_ID );
 
@@ -983,7 +983,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 			$parent = WP_Comment_Functions::get_comment( $comment->comment_parent );
 
 			if ( $parent ) {
-				$parent_link = WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $parent ) );
+				$parent_link = WP_Formatting_Functions::esc_url( \get_comment_link( $parent ) );
 				$name        = WP_Comment_Template_Functions::get_comment_author( $parent );
 				printf(
 					/* translators: %s: Comment link. */
@@ -1091,7 +1091,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 		if ( 'approved' === WP_Comment_Functions::wp_get_comment_status( $comment ) && ! empty( $comment->comment_post_ID ) ) {
 			printf(
 				'<a href="%s">%s</a>',
-				WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ),
+				WP_Formatting_Functions::esc_url( \get_comment_link( $comment ) ),
 				$submitted
 			);
 		} else {

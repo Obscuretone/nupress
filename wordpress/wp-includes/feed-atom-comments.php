@@ -130,7 +130,7 @@ while ( WP_Query_Functions::have_comments() ) :
 			 * Either way, it's more important that they both use the same system.
 			 */
 			?>
-			<thr:in-reply-to ref="<?php WP_Feed_Functions::comment_guid( $parent_comment ); ?>" href="<?php echo WP_Comment_Template_Functions::get_comment_link( $parent_comment ); ?>" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" />
+			<thr:in-reply-to ref="<?php WP_Feed_Functions::comment_guid( $parent_comment ); ?>" href="<?php echo \get_comment_link( $parent_comment ); ?>" type="<?php WP_Feed_Functions::bloginfo_rss( 'html_type' ); ?>" />
 			<?php
 		endif;
 

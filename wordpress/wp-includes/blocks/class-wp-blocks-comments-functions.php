@@ -38,7 +38,7 @@ class WP_Blocks_Comments_Functions {
 		 * In the meantime, this removes it from the output.
 		 */
 		WP_Plugin_Functions::add_filter( 'deprecated_file_trigger_error', '__return_false' );
-		WP_Comment_Template_Functions::comments_template();
+		\comments_template();
 		WP_Plugin_Functions::remove_filter( 'deprecated_file_trigger_error', '__return_false' );
 
 		$output = ob_get_clean();

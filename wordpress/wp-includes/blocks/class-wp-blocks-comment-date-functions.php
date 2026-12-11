@@ -26,7 +26,7 @@ class WP_Blocks_Comment_Date_Functions {
 		} else {
 			$formatted_date = WP_Comment_Template_Functions::get_comment_date( empty( $attributes['format'] ) ? '' : $attributes['format'], $comment );
 		}
-		$link = WP_Comment_Template_Functions::get_comment_link( $comment );
+		$link = \get_comment_link( $comment );
 
 		if ( ! empty( $attributes['isLink'] ) ) {
 			$formatted_date = sprintf( '<a href="%1$s">%2$s</a>', WP_Formatting_Functions::esc_url( $link ), WP_Formatting_Functions::esc_html( $formatted_date ) );

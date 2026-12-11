@@ -286,7 +286,7 @@ class WP_Comment_Template_Functions {
 	/** @see comment_class() */
 	public static function comment_class( $css_class = '', $comment = null, $post = null, $display = true ) {
 		// Separates classes with a single space, collates classes for comment DIV.
-		$css_class = 'class="' . implode( ' ', WP_Comment_Template_Functions::get_comment_class( $css_class, $comment, $post ) ) . '"';
+		$css_class = 'class="' . implode( ' ', \get_comment_class( $css_class, $comment, $post ) ) . '"';
 
 		if ( $display ) {
 			echo $css_class;
@@ -296,9 +296,7 @@ class WP_Comment_Template_Functions {
 	}
 
 	/** @see get_comment_class() */
-	public static function get_comment_class( $css_class = '', $comment_id = null, $post = null ) {
-		global $comment_alt, $comment_depth, $comment_thread_alt;
-
+	public static function get_comment_class( &$comment_alt, &$comment_depth, &$comment_thread_alt, $css_class = '', $comment_id = null, $post = null ) {
 		$classes = array();
 
 		$comment = WP_Comment_Functions::get_comment( $comment_id );
@@ -464,9 +462,7 @@ class WP_Comment_Template_Functions {
 	}
 
 	/** @see get_comment_link() */
-	public static function get_comment_link( $comment = null, $args = array() ) {
-		global $wp_rewrite, $in_comment_loop;
-
+	public static function get_comment_link( &$wp_rewrite, &$in_comment_loop, $comment = null, $args = array() ) {
 		$comment = WP_Comment_Functions::get_comment( $comment );
 
 		// Back-compat.
@@ -656,7 +652,7 @@ class WP_Comment_Template_Functions {
 		if ( WP_Query_Functions::is_comment_feed() && $comment->comment_parent ) {
 			$parent = WP_Comment_Functions::get_comment( $comment->comment_parent );
 			if ( $parent ) {
-				$parent_link = WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $parent ) );
+				$parent_link = WP_Formatting_Functions::esc_url( \get_comment_link( $parent ) );
 				$name        = WP_Comment_Template_Functions::get_comment_author( $parent );
 
 				$comment_text = sprintf(
@@ -957,7 +953,7 @@ class WP_Comment_Template_Functions {
 		}
 
 		if ( WP_Option_Functions::get_option( 'page_comments' ) ) {
-			$permalink = str_replace( '#comment-' . $comment->comment_ID, '', WP_Comment_Template_Functions::get_comment_link( $comment ) );
+			$permalink = str_replace( '#comment-' . $comment->comment_ID, '', \get_comment_link( $comment ) );
 		} else {
 			$permalink = WP_Link_Template_Functions::get_permalink( $post->ID );
 		}
@@ -1107,7 +1103,7 @@ class WP_Comment_Template_Functions {
 		}
 
 		$post        = WP_Post_Functions::get_post( $post );
-		$reply_to_id = $post ? WP_Comment_Template_Functions::_get_comment_reply_id( $post->ID ) : 0;
+		$reply_to_id = $post ? \_get_comment_reply_id( $post->ID ) : 0;
 		$link_style  = 0 !== $reply_to_id ? '' : ' style="display:none;"';
 		$link_url    = WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( array( 'replytocom', 'unapproved', 'moderation-hash' ) ) ) . '#respond';
 
@@ -1143,7 +1139,7 @@ class WP_Comment_Template_Functions {
 		}
 
 		$post_id     = $post->ID;
-		$reply_to_id = WP_Comment_Template_Functions::_get_comment_reply_id( $post_id );
+		$reply_to_id = \_get_comment_reply_id( $post_id );
 
 		$comment_id_fields  = "<input type='hidden' name='comment_post_ID' value='$post_id' id='comment_post_ID' />\n";
 		$comment_id_fields .= "<input type='hidden' name='comment_parent' id='comment_parent' value='$reply_to_id' />\n";
@@ -1166,9 +1162,7 @@ class WP_Comment_Template_Functions {
 	}
 
 	/** @see comment_form_title() */
-	public static function comment_form_title( $no_reply_text = false, $reply_text = false, $link_to_parent = true, $post = null ) {
-		global $comment;
-
+	public static function comment_form_title( &$comment, &$request_get, $no_reply_text = false, $reply_text = false, $link_to_parent = true, $post = null ) {
 		if ( false === $no_reply_text ) {
 			$no_reply_text = __( 'Leave a Reply' );
 		}
@@ -1184,7 +1178,7 @@ class WP_Comment_Template_Functions {
 			return;
 		}
 
-		$reply_to_id = WP_Comment_Template_Functions::_get_comment_reply_id( $post->ID );
+		$reply_to_id = WP_Comment_Template_Functions::_get_comment_reply_id( $request_get, $post->ID );
 
 		if ( 0 === $reply_to_id ) {
 			echo $no_reply_text;
@@ -1208,14 +1202,14 @@ class WP_Comment_Template_Functions {
 	}
 
 	/** @see _get_comment_reply_id() */
-	public static function _get_comment_reply_id( $post = null ) {
+	public static function _get_comment_reply_id( &$request_get, $post = null ) {
 		$post = WP_Post_Functions::get_post( $post );
 
-		if ( ! $post || ! isset( $_GET['replytocom'] ) || ! is_numeric( $_GET['replytocom'] ) ) {
+		if ( ! $post || ! isset( $request_get['replytocom'] ) || ! is_numeric( $request_get['replytocom'] ) ) {
 			return 0;
 		}
 
-		$reply_to_id = (int) $_GET['replytocom'];
+		$reply_to_id = (int) $request_get['replytocom'];
 
 		/*
 		 * Validate the comment.
@@ -1236,9 +1230,7 @@ class WP_Comment_Template_Functions {
 	}
 
 	/** @see wp_list_comments() */
-	public static function wp_list_comments( $args = array(), $comments = null ) {
-		global $wp_query, $comment_alt, $comment_depth, $comment_thread_alt, $overridden_cpage, $in_comment_loop;
-
+	public static function wp_list_comments( &$wp_query, &$comment_alt, &$comment_depth, &$comment_thread_alt, &$overridden_cpage, &$in_comment_loop, $args = array(), $comments = null ) {
 		$in_comment_loop = true;
 
 		$comment_alt        = 0;
@@ -1506,12 +1498,12 @@ class WP_Comment_Template_Functions {
 	}
 
 	/** @see trackback_rdf() */
-	public static function trackback_rdf( $deprecated = '' ) {
+	public static function trackback_rdf( &$request_server, $deprecated = '' ) {
 		if ( ! empty( $deprecated ) ) {
 			WP_Functions_Functions::_deprecated_argument( 'trackback_rdf', '2.5.0' );
 		}
 
-		if ( isset( $_SERVER['HTTP_USER_AGENT'] ) && false !== stripos( $_SERVER['HTTP_USER_AGENT'], 'W3C_Validator' ) ) {
+		if ( isset( $request_server['HTTP_USER_AGENT'] ) && false !== stripos( $request_server['HTTP_USER_AGENT'], 'W3C_Validator' ) ) {
 			return;
 		}
 
@@ -1751,7 +1743,7 @@ class WP_Comment_Template_Functions {
 		<?php
 			echo $args['title_reply_before'];
 
-			WP_Comment_Template_Functions::comment_form_title( $args['title_reply'], $args['title_reply_to'], true, $post_id );
+			\comment_form_title( $args['title_reply'], $args['title_reply_to'], true, $post_id );
 
 			if ( WP_Option_Functions::get_option( 'thread_comments' ) ) {
 				echo $args['cancel_reply_before'];
@@ -1962,9 +1954,7 @@ class WP_Comment_Template_Functions {
 	}
 
 	/** @see comments_template() */
-	public static function comments_template( $file = '/comments.php', $separate_comments = false ) {
-		global $wp_query, $withcomments, $post, $wpdb, $id, $comment, $user_login, $user_identity, $overridden_cpage, $wp_stylesheet_path, $wp_template_path;
-
+	public static function comments_template( &$wp_query, &$withcomments, &$post, &$wpdb, &$id, &$comment, &$user_login, &$user_identity, &$overridden_cpage, &$wp_stylesheet_path, &$wp_template_path, $file = '/comments.php', $separate_comments = false ) {
 		if ( ! ( WP_Query_Functions::is_single() || WP_Query_Functions::is_page() || $withcomments ) || empty( $post ) ) {
 			return;
 		}
@@ -2463,7 +2453,9 @@ class WP_Comment_Template_Functions {
 		 * @return string[] An array of classes.
 		 */
 		function get_comment_class( $css_class = '', $comment_id = null, $post = null ) {
-			return WP_Comment_Template_Functions::get_comment_class( $css_class, $comment_id, $post );
+			global $comment_alt, $comment_depth, $comment_thread_alt;
+
+			return WP_Comment_Template_Functions::get_comment_class( $comment_alt, $comment_depth, $comment_thread_alt, $css_class, $comment_id, $post );
 		}
 
 		/**
@@ -2573,7 +2565,9 @@ class WP_Comment_Template_Functions {
 		 * @return string The permalink to the given comment.
 		 */
 		function get_comment_link( $comment = null, $args = array() ) {
-			return WP_Comment_Template_Functions::get_comment_link( $comment, $args );
+			global $wp_rewrite, $in_comment_loop;
+
+			return WP_Comment_Template_Functions::get_comment_link( $wp_rewrite, $in_comment_loop, $comment, $args );
 		}
 
 		/**
@@ -2789,7 +2783,7 @@ class WP_Comment_Template_Functions {
 		 * @phpstan-param '' $deprecated
 		 */
 		function trackback_rdf( $deprecated = '' ) {
-			return WP_Comment_Template_Functions::trackback_rdf( $deprecated );
+			return WP_Comment_Template_Functions::trackback_rdf( $_SERVER, $deprecated );
 		}
 
 		/**
@@ -2879,7 +2873,9 @@ class WP_Comment_Template_Functions {
 		 *                                  Default false.
 		 */
 		function comments_template( $file = '/comments.php', $separate_comments = false ) {
-			return WP_Comment_Template_Functions::comments_template( $file, $separate_comments );
+			global $wp_query, $withcomments, $post, $wpdb, $id, $comment, $user_login, $user_identity, $overridden_cpage, $wp_stylesheet_path, $wp_template_path;
+
+			return WP_Comment_Template_Functions::comments_template( $wp_query, $withcomments, $post, $wpdb, $id, $comment, $user_login, $user_identity, $overridden_cpage, $wp_stylesheet_path, $wp_template_path, $file, $separate_comments );
 		}
 
 		/**
@@ -3077,7 +3073,9 @@ class WP_Comment_Template_Functions {
 		 *                                         Defaults to the current global post.
 		 */
 		function comment_form_title( $no_reply_text = false, $reply_text = false, $link_to_parent = true, $post = null ) {
-			return WP_Comment_Template_Functions::comment_form_title( $no_reply_text, $reply_text, $link_to_parent, $post );
+			global $comment;
+
+			return WP_Comment_Template_Functions::comment_form_title( $comment, $_GET, $no_reply_text, $reply_text, $link_to_parent, $post );
 		}
 
 		/**
@@ -3092,7 +3090,7 @@ class WP_Comment_Template_Functions {
 		 * @return int Comment's reply to ID.
 		 */
 		function _get_comment_reply_id( $post = null ) {
-			return WP_Comment_Template_Functions::_get_comment_reply_id( $post );
+			return WP_Comment_Template_Functions::_get_comment_reply_id( $_GET, $post );
 		}
 
 		/**
@@ -3143,7 +3141,9 @@ class WP_Comment_Template_Functions {
 		 * )
 		 */
 		function wp_list_comments( $args = array(), $comments = null ) {
-			return WP_Comment_Template_Functions::wp_list_comments( $args, $comments );
+			global $wp_query, $comment_alt, $comment_depth, $comment_thread_alt, $overridden_cpage, $in_comment_loop;
+
+			return WP_Comment_Template_Functions::wp_list_comments( $wp_query, $comment_alt, $comment_depth, $comment_thread_alt, $overridden_cpage, $in_comment_loop, $args, $comments );
 		}
 
 		/**

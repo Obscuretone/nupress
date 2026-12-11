@@ -213,7 +213,7 @@ switch ( $action ) {
 
 		if ( $comment->comment_parent ) {
 			$parent      = WP_Comment_Functions::get_comment( $comment->comment_parent );
-			$parent_link = WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $parent ) );
+			$parent_link = WP_Formatting_Functions::esc_url( \get_comment_link( $parent ) );
 			$name        = WP_Comment_Template_Functions::get_comment_author( $parent );
 			printf(
 				/* translators: %s: Comment link. */
@@ -237,7 +237,7 @@ switch ( $action ) {
 			WP_Comment_Template_Functions::get_comment_date( __( 'g:i a' ), $comment )
 		);
 		if ( 'approved' === WP_Comment_Functions::wp_get_comment_status( $comment ) && ! empty( $comment->comment_post_ID ) ) {
-			echo '<a href="' . WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ) . '">' . $submitted . '</a>';
+			echo '<a href="' . WP_Formatting_Functions::esc_url( \get_comment_link( $comment ) ) . '">' . $submitted . '</a>';
 		} else {
 			echo $submitted;
 		}

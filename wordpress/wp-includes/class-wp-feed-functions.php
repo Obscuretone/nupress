@@ -164,7 +164,7 @@ class WP_Feed_Functions {
 		 *
 		 * @param string $comment_permalink The current comment permalink.
 		 */
-		echo WP_Formatting_Functions::esc_url( apply_filters( 'comment_link', WP_Comment_Template_Functions::get_comment_link( $comment ) ) );
+		echo WP_Formatting_Functions::esc_url( apply_filters( 'comment_link', \get_comment_link( $comment ) ) );
 	}
 
 	/** @see get_comment_author_rss() */

@@ -2822,7 +2822,7 @@ class WP_Comment_Functions {
 						break;
 
 					case 'comment_link':
-						$value = WP_Comment_Template_Functions::get_comment_link( $comment->comment_ID );
+						$value = \get_comment_link( $comment->comment_ID );
 						$value = sprintf(
 							'<a href="%s" target="_blank">%s</a>',
 							WP_Formatting_Functions::esc_url( $value ),

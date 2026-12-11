@@ -55,7 +55,7 @@ if ( WP_Post_Template_Functions::post_password_required() ) { ?>
 	</div>
 
 	<ol class="commentlist">
-	<?php WP_Comment_Template_Functions::wp_list_comments(); ?>
+	<?php \wp_list_comments(); ?>
 	</ol>
 
 	<div class="navigation">

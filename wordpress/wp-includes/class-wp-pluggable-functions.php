@@ -2727,7 +2727,7 @@ class WP_Pluggable_Functions {
 			} else {
 				$notify_message .= WP_Link_Template_Functions::get_permalink( $comment->comment_post_ID ) . "#comments\r\n\r\n";
 				/* translators: %s: Comment URL. */
-				$notify_message .= sprintf( __( 'Permalink: %s' ), WP_Comment_Template_Functions::get_comment_link( $comment ) ) . "\r\n";
+				$notify_message .= sprintf( __( 'Permalink: %s' ), \get_comment_link( $comment ) ) . "\r\n";
 			}
 
 			if ( 'note' !== $comment->comment_type && WP_Capabilities_Functions::user_can( $post->post_author, 'edit_comment', $comment->comment_ID ) ) {

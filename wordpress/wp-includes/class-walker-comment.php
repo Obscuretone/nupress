@@ -347,7 +347,7 @@ class Walker_Comment extends Walker {
 			<?php
 			printf(
 				'<a href="%s">%s</a>',
-				WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment, $args ) ),
+				WP_Formatting_Functions::esc_url( \get_comment_link( $comment, $args ) ),
 				sprintf(
 					/* translators: 1: Comment date, 2: Comment time. */
 					__( '%1$s at %2$s' ),
@@ -446,7 +446,7 @@ class Walker_Comment extends Walker {
 						<?php
 						printf(
 							'<a href="%s"><time datetime="%s">%s</time></a>',
-							WP_Formatting_Functions::esc_url( WP_Comment_Template_Functions::get_comment_link( $comment, $args ) ),
+							WP_Formatting_Functions::esc_url( \get_comment_link( $comment, $args ) ),
 							WP_Comment_Template_Functions::get_comment_time( 'c' ),
 							sprintf(
 								/* translators: 1: Comment date, 2: Comment time. */
