@@ -15,6 +15,13 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Posts_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@set' ) );
+	}
+
 	/**
 	 * Post type.
 	 *
@@ -54,7 +61,9 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 	 *
 	 * @param string $post_type Post type.
 	 */
-	public function __construct( $post_type ) {
+	public function __construct( $post_type, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->post_type = $post_type;
 		$obj             = \get_post_type_object( $post_type );
 		$this->rest_base = ! empty( $obj->rest_base ) ? $obj->rest_base : $obj->name;
@@ -1884,7 +1893,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		// Restores the more descriptive, specific name for use within this method.
 		$post = $item;
 
-		$GLOBALS['post'] = $post;
+		( $this->wp_instance_dependencies()['@set'] )( 'post', $post );
 
 		\setup_postdata( $post );
 

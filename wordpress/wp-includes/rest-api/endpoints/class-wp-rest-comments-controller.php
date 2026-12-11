@@ -2378,7 +2378,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		 * before using methods specific to that controller.
 		 */
 		if ( ! $posts_controller instanceof WP_REST_Posts_Controller ) {
-			$posts_controller = new WP_REST_Posts_Controller( $post->post_type );
+			$posts_controller = new WP_REST_Posts_Controller( $post->post_type, _wp_compose_instance_dependencies( array( '@set' ) ) );
 		}
 
 		$has_password_filter = false;
