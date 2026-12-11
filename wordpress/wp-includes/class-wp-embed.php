@@ -8,6 +8,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Embed {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'shortcode_tags' ) );
+	}
+
 	public $handlers = array();
 	public $post_ID;
 	public $usecache      = true;
@@ -28,7 +35,9 @@ class WP_Embed {
 	/**
 	 * Constructor
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		// Hack to get the [embed] shortcode to run before wpautop().
 		\add_filter( 'the_content', array( $this, 'run_shortcode' ), 8 );
 		\add_filter( 'widget_text_content', array( $this, 'run_shortcode' ), 8 );
@@ -60,7 +69,7 @@ class WP_Embed {
 	 * @return string Content with shortcode parsed.
 	 */
 	public function run_shortcode( $content ) {
-		global $shortcode_tags;
+		$shortcode_tags =& ( $this->wp_instance_dependencies()['shortcode_tags'] )( 'shortcode_tags' );
 
 		// Back up current registered shortcodes and clear them all out.
 		$orig_shortcode_tags = $shortcode_tags;
@@ -84,7 +93,7 @@ class WP_Embed {
 	public function maybe_run_ajax_cache() {
 		$post = \get_post();
 
-		if ( ! $post || empty( $_GET['message'] ) ) {
+		if ( ! $post || empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['message'] ) ) {
 			return;
 		}
 		?>

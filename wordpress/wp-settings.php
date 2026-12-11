@@ -486,7 +486,7 @@ WP_Plugin_Functions::add_action( 'after_setup_theme', array( \wp_interactivity()
  *
  * @global WP_Embed $wp_embed WordPress Embed object.
  */
-$GLOBALS['wp_embed'] = new WP_Embed();
+$GLOBALS['wp_embed'] = new WP_Embed( _wp_compose_instance_dependencies( array( '@request', 'shortcode_tags' ) ) );
 
 /**
  * WordPress Textdomain Registry object.
