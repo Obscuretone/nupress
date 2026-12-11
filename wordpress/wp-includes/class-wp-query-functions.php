@@ -27,8 +27,10 @@ class WP_Query_Functions {
 	}
 
 	/** @see query_posts() */
-	public static function query_posts( &$wp_dependency_wp_query, $query ) {
-		$wp_dependency_wp_query = new WP_Query( '', _wp_query_dependencies() );
+	public static function query_posts( &$wp_dependency_wp_query, $query, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
+		$wp_dependency_wp_query = $create_query( '' );
 		return $wp_dependency_wp_query->query( $query );
 	}
 

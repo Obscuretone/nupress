@@ -813,11 +813,13 @@ class WP_Nav_Menu_Functions {
 	}
 
 	/** @see wp_get_associated_nav_menu_items() */
-	public static function wp_get_associated_nav_menu_items( $object_id = 0, $object_type = 'post_type', $taxonomy = '' ) {
+	public static function wp_get_associated_nav_menu_items( $object_id = 0, $object_type = 'post_type', $taxonomy = '', ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$object_id     = (int) $object_id;
 		$menu_item_ids = array();
 
-		$query      = new WP_Query( '', _wp_query_dependencies() );
+		$query      = $create_query( '' );
 		$menu_items = $query->query(
 			array(
 				'meta_key'       => '_menu_item_object_id',

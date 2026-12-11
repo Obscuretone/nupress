@@ -1625,7 +1625,9 @@ class WP_Post_Functions {
 	}
 
 	/** @see get_posts() */
-	public static function get_posts( $args = null ) {
+	public static function get_posts( $args = null, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$defaults = array(
 			'numberposts'      => 5,
 			'category'         => 0,
@@ -1660,7 +1662,7 @@ class WP_Post_Functions {
 		$parsed_args['ignore_sticky_posts'] = true;
 		$parsed_args['no_found_rows']       = true;
 
-		$get_posts = new WP_Query( '', _wp_query_dependencies() );
+		$get_posts = $create_query( '' );
 		return $get_posts->query( $parsed_args );
 	}
 
@@ -6325,7 +6327,9 @@ class WP_Post_Functions {
 	}
 
 	/** @see get_pages() */
-	public static function get_pages( $args = array() ) {
+	public static function get_pages( $args = array(), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$defaults = array(
 			'child_of'     => 0,
 			'sort_order'   => 'ASC',
@@ -6468,7 +6472,7 @@ class WP_Post_Functions {
 		 */
 		$query_args = apply_filters( 'get_pages_query_args', $query_args, $parsed_args );
 
-		$pages = new WP_Query( '', _wp_query_dependencies() );
+		$pages = $create_query( '' );
 		$pages = $pages->query( $query_args );
 
 		if ( $child_of || $hierarchical ) {

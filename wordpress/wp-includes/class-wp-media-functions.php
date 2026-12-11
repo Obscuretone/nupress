@@ -3837,7 +3837,9 @@ class WP_Media_Functions {
 	}
 
 	/** @see wp_media_personal_data_exporter() */
-	public static function wp_media_personal_data_exporter( $email_address, $page = 1 ) {
+	public static function wp_media_personal_data_exporter( $email_address, $page = 1, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		// Limit us to 50 attachments at a time to avoid timing out.
 		$number = 50;
 		$page   = (int) $page;
@@ -3852,7 +3854,7 @@ class WP_Media_Functions {
 			);
 		}
 
-		$post_query = new WP_Query(
+		$post_query = $create_query(
 			array(
 				'author'         => $user->ID,
 				'posts_per_page' => $number,
@@ -3861,8 +3863,7 @@ class WP_Media_Functions {
 				'post_status'    => 'any',
 				'orderby'        => 'ID',
 				'order'          => 'ASC',
-			),
-			_wp_query_dependencies()
+			)
 		);
 
 		foreach ( (array) $post_query->posts as $post ) {

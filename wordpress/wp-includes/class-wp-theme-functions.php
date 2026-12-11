@@ -1222,7 +1222,9 @@ class WP_Theme_Functions {
 	}
 
 	/** @see wp_get_custom_css_post() */
-	public static function wp_get_custom_css_post( $stylesheet = '' ) {
+	public static function wp_get_custom_css_post( $stylesheet = '', ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		if ( empty( $stylesheet ) ) {
 			$stylesheet = WP_Theme_Functions::get_stylesheet();
 		}
@@ -1249,7 +1251,7 @@ class WP_Theme_Functions {
 
 			// `-1` indicates no post exists; no query necessary.
 			if ( ! $post && -1 !== $post_id ) {
-				$query = new WP_Query( $custom_css_query_vars, _wp_query_dependencies() );
+				$query = $create_query( $custom_css_query_vars );
 				$post  = $query->post;
 				/*
 				 * Cache the lookup. See wp_update_custom_css_post().
@@ -1258,7 +1260,7 @@ class WP_Theme_Functions {
 				WP_Theme_Functions::set_theme_mod( 'custom_css_post_id', $post ? $post->ID : -1 );
 			}
 		} else {
-			$query = new WP_Query( $custom_css_query_vars, _wp_query_dependencies() );
+			$query = $create_query( $custom_css_query_vars );
 			$post  = $query->post;
 		}
 

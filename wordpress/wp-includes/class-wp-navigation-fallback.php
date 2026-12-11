@@ -67,7 +67,9 @@ class WP_Navigation_Fallback {
 	 *
 	 * @return WP_Post|null the fallback Navigation Post or null.
 	 */
-	public static function get_fallback() {
+	public static function get_fallback( ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		/**
 		 * Filters whether or not a fallback should be created.
 		 *
@@ -77,7 +79,7 @@ class WP_Navigation_Fallback {
 		 */
 		$should_create_fallback = apply_filters( 'wp_navigation_should_create_fallback', true );
 
-		$fallback = self::get_most_recently_published_navigation();
+		$fallback = self::get_most_recently_published_navigation( $create_query );
 
 		if ( $fallback || ! $should_create_fallback ) {
 			return $fallback;
@@ -87,14 +89,14 @@ class WP_Navigation_Fallback {
 
 		if ( $fallback && ! WP_Load_Functions::is_wp_error( $fallback ) ) {
 			// Return the newly created fallback post object which will now be the most recently created navigation menu.
-			return $fallback instanceof WP_Post ? $fallback : self::get_most_recently_published_navigation();
+			return $fallback instanceof WP_Post ? $fallback : self::get_most_recently_published_navigation( $create_query );
 		}
 
 		$fallback = self::create_default_fallback();
 
 		if ( $fallback && ! WP_Load_Functions::is_wp_error( $fallback ) ) {
 			// Return the newly created fallback post object which will now be the most recently created navigation menu.
-			return $fallback instanceof WP_Post ? $fallback : self::get_most_recently_published_navigation();
+			return $fallback instanceof WP_Post ? $fallback : self::get_most_recently_published_navigation( $create_query );
 		}
 
 		return null;
@@ -107,7 +109,7 @@ class WP_Navigation_Fallback {
 	 *
 	 * @return WP_Post|null the first non-empty Navigation or null.
 	 */
-	private static function get_most_recently_published_navigation() {
+	private static function get_most_recently_published_navigation( callable $create_query ) {
 
 		$parsed_args = array(
 			'post_type'              => 'wp_navigation',
@@ -120,7 +122,7 @@ class WP_Navigation_Fallback {
 			'posts_per_page'         => 1,
 		);
 
-		$navigation_post = new WP_Query( $parsed_args, _wp_query_dependencies() );
+		$navigation_post = $create_query( $parsed_args );
 
 		if ( count( $navigation_post->posts ) > 0 ) {
 			return $navigation_post->posts[0];

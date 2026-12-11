@@ -489,7 +489,9 @@ class WP_Theme_JSON_Resolver {
 	 *                                     so it only fetches published posts.
 	 * @return array Custom Post Type for the user's origin config.
 	 */
-	public static function get_user_data_from_wp_global_styles( $theme, $create_post = false, $post_status_filter = array( 'publish' ) ) {
+	public static function get_user_data_from_wp_global_styles( $theme, $create_post = false, $post_status_filter = array( 'publish' ), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		if ( ! $theme instanceof WP_Theme ) {
 			$theme = \wp_get_theme();
 		}
@@ -516,7 +518,7 @@ class WP_Theme_JSON_Resolver {
 			),
 		);
 
-		$global_style_query = new WP_Query( '', _wp_query_dependencies() );
+		$global_style_query = $create_query( '' );
 		$recent_posts       = $global_style_query->query( $args );
 		if ( count( $recent_posts ) === 1 && $recent_posts[0] instanceof WP_Post ) {
 			$user_cpt = get_object_vars( $recent_posts[0] );

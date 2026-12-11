@@ -7,7 +7,9 @@
 
 class WP_Admin_Nav_Menu_Functions {
 	/** @see _wp_ajax_menu_quick_search() */
-	public static function _wp_ajax_menu_quick_search( $request = array() ) {
+	public static function _wp_ajax_menu_quick_search( $request = array(), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$args            = array();
 		$type            = $request['type'] ?? '';
 		$object_type     = $request['object_type'] ?? '';
@@ -103,7 +105,7 @@ class WP_Admin_Nav_Menu_Functions {
 					$args = array_merge( $args, (array) $post_type_obj->_default_query );
 				}
 
-				$search_results_query = new WP_Query( $args, _wp_query_dependencies() );
+				$search_results_query = $create_query( $args );
 				if ( ! $search_results_query->have_posts() ) {
 					return;
 				}
@@ -717,7 +719,9 @@ class WP_Admin_Nav_Menu_Functions {
 	}
 
 	/** @see wp_nav_menu_item_post_type_meta_box() */
-	public static function wp_nav_menu_item_post_type_meta_box( &$_nav_menu_placeholder, &$nav_menu_selected_id, &$request_parameters, &$one_theme_location_no_menus, $data_object, $box ) {
+	public static function wp_nav_menu_item_post_type_meta_box( &$_nav_menu_placeholder, &$nav_menu_selected_id, &$request_parameters, &$one_theme_location_no_menus, $data_object, $box, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$post_type_name = $box['args']->name;
 		$post_type      = \get_post_type_object( $post_type_name );
 		$tab_name       = $post_type_name . '-tab';
@@ -816,14 +820,14 @@ class WP_Admin_Nav_Menu_Functions {
 			}
 		}
 
-		$get_posts = new WP_Query( '', _wp_query_dependencies() );
+		$get_posts = $create_query( '' );
 		$posts     = $get_posts->query( $args );
 
 		// Only suppress and insert when more than just suppression pages available.
 		if ( ! $get_posts->post_count ) {
 			if ( ! empty( $suppress_page_ids ) ) {
 				unset( $args['post__not_in'] );
-				$get_posts = new WP_Query( '', _wp_query_dependencies() );
+				$get_posts = $create_query( '' );
 				$posts     = $get_posts->query( $args );
 			} else {
 				echo '<p>' . __( 'No items.' ) . '</p>';

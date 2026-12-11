@@ -172,7 +172,9 @@ class WP_Rewrite_Functions {
 	}
 
 	/** @see url_to_postid() */
-	public static function url_to_postid( &$wp_rewrite, &$wp_dependency_wp, $url ) {
+	public static function url_to_postid( &$wp_rewrite, &$wp_dependency_wp, $url, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		/**
 		 * Filters the URL to derive the post ID from.
 		 *
@@ -332,7 +334,7 @@ class WP_Rewrite_Functions {
 				$query = WP_Rewrite_Functions::wp_resolve_numeric_slug_conflicts( $query );
 
 				// Do the query.
-				$query = new WP_Query( $query, _wp_query_dependencies() );
+				$query = $create_query( $query );
 				if ( ! empty( $query->posts ) && $query->is_singular ) {
 					return $query->post->ID;
 				} else {

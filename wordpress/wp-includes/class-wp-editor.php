@@ -1774,7 +1774,9 @@ final class _WP_Editors {
 	 *     }
 	 * }
 	 */
-	public static function wp_link_query( $args = array() ) {
+	public static function wp_link_query( $args = array(), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$pts      = \get_post_types( array( 'public' => true ), 'objects' );
 		$pt_names = array_keys( $pts );
 
@@ -1809,7 +1811,7 @@ final class _WP_Editors {
 		$query = apply_filters( 'wp_link_query_args', $query );
 
 		// Do main query.
-		$get_posts = new WP_Query( '', _wp_query_dependencies() );
+		$get_posts = $create_query( '' );
 		$posts     = $get_posts->query( $query );
 
 		// Build results.

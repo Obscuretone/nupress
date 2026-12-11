@@ -2610,7 +2610,9 @@ All at ###SITENAME###
 	}
 
 	/** @see wp_create_user_request() */
-	public static function wp_create_user_request( $email_address = '', $action_name = '', $request_data = array(), $status = 'pending' ) {
+	public static function wp_create_user_request( $email_address = '', $action_name = '', $request_data = array(), $status = 'pending', ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$email_address = WP_Formatting_Functions::sanitize_email( $email_address );
 		$action_name   = WP_Formatting_Functions::sanitize_key( $action_name );
 
@@ -2630,7 +2632,7 @@ All at ###SITENAME###
 		$user_id = $user && ! WP_Load_Functions::is_wp_error( $user ) ? $user->ID : 0;
 
 		// Check for duplicates.
-		$requests_query = new WP_Query(
+		$requests_query = $create_query(
 			array(
 				'post_type'     => 'user_request',
 				'post_name__in' => array( $action_name ), // Action name stored in post_name column.
@@ -2640,8 +2642,7 @@ All at ###SITENAME###
 					'request-confirmed',
 				),
 				'fields'        => 'ids',
-			),
-			_wp_query_dependencies()
+			)
 		);
 
 		if ( $requests_query->found_posts ) {

@@ -321,7 +321,9 @@ class WP_Admin_Dashboard_Functions {
 	}
 
 	/** @see wp_dashboard_recent_posts() */
-	public static function wp_dashboard_recent_posts( $args ) {
+	public static function wp_dashboard_recent_posts( $args, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$query_args = array(
 			'post_type'      => 'post',
 			'post_status'    => $args['status'],
@@ -342,7 +344,7 @@ class WP_Admin_Dashboard_Functions {
 		 */
 		$query_args = apply_filters( 'dashboard_recent_posts_query_args', $query_args );
 
-		$posts = new WP_Query( $query_args, _wp_query_dependencies() );
+		$posts = $create_query( $query_args );
 
 		if ( $posts->have_posts() ) {
 

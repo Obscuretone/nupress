@@ -166,11 +166,13 @@ class WP_Admin_Privacy_Tools_Functions {
 	}
 
 	/** @see _wp_personal_data_cleanup_requests() */
-	public static function _wp_personal_data_cleanup_requests() {
+	public static function _wp_personal_data_cleanup_requests( ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		/** This filter is documented in wp-includes/user.php */
 		$expires = (int) apply_filters( 'user_request_key_expiration', DAY_IN_SECONDS );
 
-		$requests_query = new WP_Query(
+		$requests_query = $create_query(
 			array(
 				'post_type'      => 'user_request',
 				'posts_per_page' => -1,
@@ -188,8 +190,7 @@ class WP_Admin_Privacy_Tools_Functions {
 						'before' => $expires . ' seconds ago',
 					),
 				),
-			),
-			_wp_query_dependencies()
+			)
 		);
 
 		$request_ids = $requests_query->posts;

@@ -222,7 +222,9 @@ class WP_Revision_Functions {
 	}
 
 	/** @see wp_get_post_autosave() */
-	public static function wp_get_post_autosave( $post_id, $user_id = 0 ) {
+	public static function wp_get_post_autosave( $post_id, $user_id = 0, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$args = array(
 			'post_type'      => 'revision',
 			'post_status'    => 'inherit',
@@ -239,7 +241,7 @@ class WP_Revision_Functions {
 			$args['author'] = $user_id;
 		}
 
-		$query = new WP_Query( $args, _wp_query_dependencies() );
+		$query = $create_query( $args );
 
 		if ( ! $query->have_posts() ) {
 			return false;
@@ -506,7 +508,9 @@ class WP_Revision_Functions {
 	}
 
 	/** @see wp_get_latest_revision_id_and_total_count() */
-	public static function wp_get_latest_revision_id_and_total_count( $post = 0 ) {
+	public static function wp_get_latest_revision_id_and_total_count( $post = 0, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		$post = \get_post( $post );
 
 		if ( ! $post ) {
@@ -528,7 +532,7 @@ class WP_Revision_Functions {
 			'ignore_sticky_posts' => true,
 		);
 
-		$revision_query = new WP_Query( '', _wp_query_dependencies() );
+		$revision_query = $create_query( '' );
 		$revisions      = $revision_query->query( $args );
 
 		if ( ! $revisions ) {

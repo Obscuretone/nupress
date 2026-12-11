@@ -2228,7 +2228,9 @@ class WP_Admin_Ajax_Actions_Functions {
 	}
 
 	/** @see wp_ajax_query_attachments() */
-	public static function wp_ajax_query_attachments( &$request_parameters ) {
+	public static function wp_ajax_query_attachments( &$request_parameters, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_post_query' );
+
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}
@@ -2288,7 +2290,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		 * @param array $query An array of query variables.
 		 */
 		$query             = apply_filters( 'ajax_query_attachments_args', $query );
-		$attachments_query = new WP_Query( $query, _wp_query_dependencies() );
+		$attachments_query = $create_query( $query );
 		WP_Post_Functions::update_post_parent_caches( $attachments_query->posts );
 
 		$posts       = array_map( 'wp_prepare_attachment_for_js', $attachments_query->posts );
@@ -2299,7 +2301,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			// Out-of-bounds, run the query again without LIMIT for total count.
 			unset( $query['paged'] );
 
-			$count_query = new WP_Query( '', _wp_query_dependencies() );
+			$count_query = $create_query( '' );
 			$count_query->query( $query );
 			$total_posts = $count_query->found_posts;
 		}
