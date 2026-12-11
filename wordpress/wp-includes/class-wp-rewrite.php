@@ -24,6 +24,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Rewrite {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp', 'wpdb' ) );
+	}
+
 	/**
 	 * Permalink structure for posts.
 	 *
@@ -437,7 +444,7 @@ class WP_Rewrite {
 	 * @return array Array of page URIs as first element and attachment URIs as second element.
 	 */
 	public function page_uri_index() {
-		global $wpdb;
+		$wpdb =& ( $this->wp_instance_dependencies()['wpdb'] )( 'wpdb' );
 
 		// Get pages in order of hierarchy, i.e. children after parents.
 		$pages = $wpdb->get_results( "SELECT ID, post_name, post_parent FROM $wpdb->posts WHERE post_type = 'page' AND post_status != 'auto-draft'" );
@@ -1922,7 +1929,7 @@ class WP_Rewrite {
 	 *                               value of `$name`.
 	 */
 	public function add_endpoint( $name, $places, $query_var = true ) {
-		global $wp;
+		$wp =& ( $this->wp_instance_dependencies()['wp'] )( 'wp' );
 
 		// For backward compatibility, if null has explicitly been passed as `$query_var`, assume `true`.
 		if ( true === $query_var || null === $query_var ) {
@@ -2272,7 +2279,9 @@ class WP_Rewrite {
 	 *
 	 * @since 1.5.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->init();
 	}
 }

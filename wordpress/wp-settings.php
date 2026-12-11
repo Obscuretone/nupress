@@ -700,7 +700,7 @@ $GLOBALS['wp_query'] = $GLOBALS['wp_the_query'];
  *
  * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
  */
-$GLOBALS['wp_rewrite'] = new WP_Rewrite();
+$GLOBALS['wp_rewrite'] = new WP_Rewrite( _wp_compose_instance_dependencies( array( 'wp', 'wpdb' ) ) );
 
 /**
  * WordPress Object

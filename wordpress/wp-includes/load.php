@@ -19,6 +19,57 @@ function _wp_current_query_parameters(): array {
 	return $_GET ?? array();
 }
 
+/**
+ * Composes the named state providers supplied to a core object.
+ *
+ * @internal
+ * @param string[] $names Providers required by the object.
+ * @return array<string, callable>
+ */
+function _wp_compose_instance_dependencies( array $names ): array {
+	$providers = array_fill_keys( $names, '_wp_instance_global_reference' );
+	$operations = array(
+		'@request' => '_wp_request_environment',
+		'@read'    => '_wp_instance_global_read',
+		'@has'     => '_wp_instance_global_has',
+		'@empty'   => '_wp_instance_global_empty',
+		'@set'     => '_wp_instance_global_set',
+		'@unset'   => '_wp_instance_global_unset',
+	);
+
+	return array_replace( $providers, array_intersect_key( $operations, $providers ) );
+}
+
+/** @internal Borrows the active value for a declared dependency. */
+function &_wp_instance_global_reference( string $name ) {
+	return $GLOBALS[ $name ];
+}
+
+/** @internal Reads a declared dependency without creating it. */
+function _wp_instance_global_read( string $name ) {
+	return $GLOBALS[ $name ];
+}
+
+/** @internal Checks whether a declared dependency is set. */
+function _wp_instance_global_has( string $name ): bool {
+	return isset( $GLOBALS[ $name ] );
+}
+
+/** @internal Tests whether a declared dependency is empty. */
+function _wp_instance_global_empty( string $name ): bool {
+	return empty( $GLOBALS[ $name ] );
+}
+
+/** @internal Writes a declared dependency at the composition boundary. */
+function _wp_instance_global_set( string $name, $value ): void {
+	$GLOBALS[ $name ] = $value;
+}
+
+/** @internal Removes a declared dependency at the composition boundary. */
+function _wp_instance_global_unset( string $name ): void {
+	unset( $GLOBALS[ $name ] );
+}
+
 /** @internal Composes the state used by WordPress admin list tables. */
 function _wp_list_table_state(): WP_List_Table_State {
 	static $state;
