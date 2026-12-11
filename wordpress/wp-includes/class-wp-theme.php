@@ -1136,7 +1136,7 @@ final class WP_Theme implements ArrayAccess {
 						'seasonal'          => __( 'Seasonal' ),
 					);
 
-					$feature_list = get_theme_feature_list( false ); // No API.
+					$feature_list = WP_Admin_Theme_Functions::get_theme_feature_list( false ); // No API.
 
 					foreach ( $feature_list as $tags ) {
 						$tags_list += $tags;
@@ -1286,7 +1286,7 @@ final class WP_Theme implements ArrayAccess {
 	 */
 	public function get_theme_root_uri() {
 		if ( ! isset( $this->theme_root_uri ) ) {
-			$this->theme_root_uri = get_theme_root_uri( $this->stylesheet, $this->theme_root );
+			$this->theme_root_uri = WP_Theme_Functions::get_theme_root_uri( $this->stylesheet, $this->theme_root );
 		}
 		return $this->theme_root_uri;
 	}
@@ -1406,7 +1406,7 @@ final class WP_Theme implements ArrayAccess {
 
 		if ( current_theme_supports( 'block-templates' ) ) {
 			$block_templates = get_block_templates( array(), 'wp_template' );
-			foreach ( get_post_types( array( 'public' => true ) ) as $type ) {
+			foreach ( WP_Post_Functions::get_post_types( array( 'public' => true ) ) as $type ) {
 				foreach ( $block_templates as $block_template ) {
 					if ( ! $block_template->is_custom ) {
 						continue;
@@ -1445,7 +1445,7 @@ final class WP_Theme implements ArrayAccess {
 	 */
 	public function get_page_templates( $post = null, $post_type = 'page' ) {
 		if ( $post ) {
-			$post_type = get_post_type( $post );
+			$post_type = WP_Post_Functions::get_post_type( $post );
 		}
 
 		$post_templates = $this->get_post_templates();
@@ -1689,7 +1689,7 @@ final class WP_Theme implements ArrayAccess {
 	 */
 	public static function get_core_default_theme() {
 		foreach ( array_reverse( self::$default_themes ) as $slug => $name ) {
-			$theme = wp_get_theme( $slug );
+			$theme = WP_Theme_Functions::wp_get_theme( $slug );
 			if ( $theme->exists() ) {
 				return $theme;
 			}
@@ -1731,7 +1731,7 @@ final class WP_Theme implements ArrayAccess {
 	public static function get_allowed_on_network() {
 		static $allowed_themes;
 		if ( ! isset( $allowed_themes ) ) {
-			$allowed_themes = (array) get_site_option( 'allowedthemes' );
+			$allowed_themes = (array) WP_Option_Functions::get_site_option( 'allowedthemes' );
 		}
 
 		/**
@@ -1778,9 +1778,9 @@ final class WP_Theme implements ArrayAccess {
 		if ( $current ) {
 			$allowed_themes[ $blog_id ] = get_option( 'allowedthemes' );
 		} else {
-			switch_to_blog( $blog_id );
+			WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
 			$allowed_themes[ $blog_id ] = get_option( 'allowedthemes' );
-			restore_current_blog();
+			WP_MS_Blogs_Functions::restore_current_blog();
 		}
 
 		/*
@@ -1791,16 +1791,16 @@ final class WP_Theme implements ArrayAccess {
 			if ( $current ) {
 				$allowed_themes[ $blog_id ] = get_option( 'allowed_themes' );
 			} else {
-				switch_to_blog( $blog_id );
+				WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
 				$allowed_themes[ $blog_id ] = get_option( 'allowed_themes' );
-				restore_current_blog();
+				WP_MS_Blogs_Functions::restore_current_blog();
 			}
 
 			if ( ! is_array( $allowed_themes[ $blog_id ] ) || empty( $allowed_themes[ $blog_id ] ) ) {
 				$allowed_themes[ $blog_id ] = array();
 			} else {
 				$converted = array();
-				$themes    = wp_get_themes();
+				$themes    = WP_Theme_Functions::wp_get_themes();
 				foreach ( $themes as $stylesheet => $theme_data ) {
 					if ( isset( $allowed_themes[ $blog_id ][ $theme_data->get( 'Name' ) ] ) ) {
 						$converted[ $stylesheet ] = true;
@@ -1812,12 +1812,12 @@ final class WP_Theme implements ArrayAccess {
 			if ( is_admin() && $allowed_themes[ $blog_id ] ) {
 				if ( $current ) {
 					update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
-					delete_option( 'allowed_themes' );
+					WP_Option_Functions::delete_option( 'allowed_themes' );
 				} else {
-					switch_to_blog( $blog_id );
+					WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
 					update_option( 'allowedthemes', $allowed_themes[ $blog_id ], false );
-					delete_option( 'allowed_themes' );
-					restore_current_blog();
+					WP_Option_Functions::delete_option( 'allowed_themes' );
+					WP_MS_Blogs_Functions::restore_current_blog();
 				}
 			}
 		}
@@ -2049,7 +2049,7 @@ final class WP_Theme implements ArrayAccess {
 			return false;
 		}
 
-		$pattern_data = get_site_transient( 'wp_theme_files_patterns-' . $this->cache_hash );
+		$pattern_data = WP_Option_Functions::get_site_transient( 'wp_theme_files_patterns-' . $this->cache_hash );
 
 		if ( is_array( $pattern_data ) && $pattern_data['version'] === $this->get( 'Version' ) ) {
 			return $pattern_data['patterns'];
@@ -2096,7 +2096,7 @@ final class WP_Theme implements ArrayAccess {
 			$cache_expiration = self::$cache_expiration;
 		}
 
-		set_site_transient( 'wp_theme_files_patterns-' . $this->cache_hash, $pattern_data, $cache_expiration );
+		WP_Option_Functions::set_site_transient( 'wp_theme_files_patterns-' . $this->cache_hash, $pattern_data, $cache_expiration );
 	}
 
 	/**
@@ -2106,7 +2106,7 @@ final class WP_Theme implements ArrayAccess {
 	 * @since 6.6.0 Uses transients to cache regardless of site environment.
 	 */
 	public function delete_pattern_cache() {
-		delete_site_transient( 'wp_theme_files_patterns-' . $this->cache_hash );
+		WP_Option_Functions::delete_site_transient( 'wp_theme_files_patterns-' . $this->cache_hash );
 	}
 
 	/**
@@ -2125,12 +2125,12 @@ final class WP_Theme implements ArrayAccess {
 			$stylesheets = array( $stylesheets );
 		}
 
-		$allowed_themes = get_site_option( 'allowedthemes' );
+		$allowed_themes = WP_Option_Functions::get_site_option( 'allowedthemes' );
 		foreach ( $stylesheets as $stylesheet ) {
 			$allowed_themes[ $stylesheet ] = true;
 		}
 
-		update_site_option( 'allowedthemes', $allowed_themes );
+		WP_Option_Functions::update_site_option( 'allowedthemes', $allowed_themes );
 	}
 
 	/**
@@ -2149,14 +2149,14 @@ final class WP_Theme implements ArrayAccess {
 			$stylesheets = array( $stylesheets );
 		}
 
-		$allowed_themes = get_site_option( 'allowedthemes' );
+		$allowed_themes = WP_Option_Functions::get_site_option( 'allowedthemes' );
 		foreach ( $stylesheets as $stylesheet ) {
 			if ( isset( $allowed_themes[ $stylesheet ] ) ) {
 				unset( $allowed_themes[ $stylesheet ] );
 			}
 		}
 
-		update_site_option( 'allowedthemes', $allowed_themes );
+		WP_Option_Functions::update_site_option( 'allowedthemes', $allowed_themes );
 	}
 
 	/**

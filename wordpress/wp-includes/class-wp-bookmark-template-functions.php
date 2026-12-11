@@ -37,8 +37,8 @@ class WP_Bookmark_Template_Functions {
 			if ( ! empty( $bookmark->link_url ) ) {
 				$the_link = esc_url( $bookmark->link_url );
 			}
-			$desc  = esc_attr( sanitize_bookmark_field( 'link_description', $bookmark->link_description, $bookmark->link_id, 'display' ) );
-			$name  = esc_attr( sanitize_bookmark_field( 'link_name', $bookmark->link_name, $bookmark->link_id, 'display' ) );
+			$desc  = esc_attr( WP_Bookmark_Functions::sanitize_bookmark_field( 'link_description', $bookmark->link_description, $bookmark->link_id, 'display' ) );
+			$name  = esc_attr( WP_Bookmark_Functions::sanitize_bookmark_field( 'link_name', $bookmark->link_name, $bookmark->link_id, 'display' ) );
 			$title = $desc;
 
 			if ( $parsed_args['show_updated'] ) {
@@ -101,7 +101,7 @@ class WP_Bookmark_Template_Functions {
 			}
 
 			if ( $parsed_args['show_rating'] ) {
-				$output .= $parsed_args['between'] . sanitize_bookmark_field(
+				$output .= $parsed_args['between'] . WP_Bookmark_Functions::sanitize_bookmark_field(
 					'link_rating',
 					$bookmark->link_rating,
 					$bookmark->link_id,
@@ -148,7 +148,7 @@ class WP_Bookmark_Template_Functions {
 		$parsed_args['class'] = trim( implode( ' ', $parsed_args['class'] ) );
 
 		if ( $parsed_args['categorize'] ) {
-			$cats = get_terms(
+			$cats = WP_Taxonomy_Functions::get_terms(
 				array(
 					'taxonomy'     => 'link_category',
 					'name__like'   => $parsed_args['category_name'],
@@ -168,7 +168,7 @@ class WP_Bookmark_Template_Functions {
 			// Split the bookmarks into ul's for each category.
 			foreach ( (array) $cats as $cat ) {
 				$params    = array_merge( $parsed_args, array( 'category' => $cat->term_id ) );
-				$bookmarks = get_bookmarks( $params );
+				$bookmarks = WP_Bookmark_Functions::get_bookmarks( $params );
 				if ( empty( $bookmarks ) ) {
 					continue;
 				}
@@ -190,13 +190,13 @@ class WP_Bookmark_Template_Functions {
 				$output .= $catname;
 				$output .= $parsed_args['title_after'];
 				$output .= "\n\t<ul class='xoxo blogroll'>\n";
-				$output .= _walk_bookmarks( $bookmarks, $parsed_args );
+				$output .= WP_Bookmark_Template_Functions::_walk_bookmarks( $bookmarks, $parsed_args );
 				$output .= "\n\t</ul>\n";
 				$output .= $parsed_args['category_after'] . "\n";
 			}
 		} else {
 			// Output one single list using title_li for the title.
-			$bookmarks = get_bookmarks( $parsed_args );
+			$bookmarks = WP_Bookmark_Functions::get_bookmarks( $parsed_args );
 
 			if ( ! empty( $bookmarks ) ) {
 				if ( ! empty( $parsed_args['title_li'] ) ) {
@@ -209,11 +209,11 @@ class WP_Bookmark_Template_Functions {
 					$output .= $parsed_args['title_li'];
 					$output .= $parsed_args['title_after'];
 					$output .= "\n\t<ul class='xoxo blogroll'>\n";
-					$output .= _walk_bookmarks( $bookmarks, $parsed_args );
+					$output .= WP_Bookmark_Template_Functions::_walk_bookmarks( $bookmarks, $parsed_args );
 					$output .= "\n\t</ul>\n";
 					$output .= $parsed_args['category_after'] . "\n";
 				} else {
-					$output .= _walk_bookmarks( $bookmarks, $parsed_args );
+					$output .= WP_Bookmark_Template_Functions::_walk_bookmarks( $bookmarks, $parsed_args );
 				}
 			}
 		}

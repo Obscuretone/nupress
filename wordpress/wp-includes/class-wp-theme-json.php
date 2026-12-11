@@ -1959,7 +1959,7 @@ class WP_Theme_JSON {
 		}
 
 		foreach ( $blocks as $block_name => $block_type ) {
-			$root_selector = wp_get_block_css_selector( $block_type );
+			$root_selector = WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type );
 
 			static::$blocks_metadata[ $block_name ]['selector']  = $root_selector;
 			static::$blocks_metadata[ $block_name ]['selectors'] = static::get_block_selectors( $block_type, $root_selector );
@@ -1970,14 +1970,14 @@ class WP_Theme_JSON {
 			}
 
 			// The block may or may not have a duotone selector.
-			$duotone_selector = wp_get_block_css_selector( $block_type, 'filter.duotone' );
+			$duotone_selector = WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type, 'filter.duotone' );
 
 			// Keep backwards compatibility for support.color.__experimentalDuotone.
 			if ( null === $duotone_selector ) {
 				$duotone_support = $block_type->supports['color']['__experimentalDuotone'] ?? null;
 
 				if ( $duotone_support ) {
-					$root_selector    = wp_get_block_css_selector( $block_type );
+					$root_selector    = WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type );
 					$duotone_selector = static::scope_selector( $root_selector, $duotone_support );
 				}
 			}
@@ -2398,7 +2398,7 @@ class WP_Theme_JSON {
 
 		if ( isset( $block_metadata['name'] ) ) {
 			$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block_metadata['name'] );
-			if ( ! block_has_support( $block_type, 'layout', false ) && ! block_has_support( $block_type, '__experimentalLayout', false ) ) {
+			if ( ! WP_Blocks_Functions::block_has_support( $block_type, 'layout', false ) && ! WP_Blocks_Functions::block_has_support( $block_type, '__experimentalLayout', false ) ) {
 				return $block_rules;
 			}
 		}
@@ -3241,7 +3241,7 @@ class WP_Theme_JSON {
 					$background_image_input['gradient'] = $gradient_value;
 				}
 				if ( ! empty( $background_image_input ) ) {
-					$background_styles = wp_style_engine_get_styles(
+					$background_styles = WP_Style_Engine_Functions::wp_style_engine_get_styles(
 						array( 'background' => $background_image_input )
 					);
 					$value             = $background_styles['declarations'][ $css_property ] ?? null;
@@ -6008,7 +6008,7 @@ class WP_Theme_JSON {
 
 		$feature_selectors = array();
 		foreach ( static::BLOCK_SUPPORT_FEATURE_LEVEL_SELECTORS as $key => $feature ) {
-			$feature_selector = wp_get_block_css_selector( $block_type, $key );
+			$feature_selector = WP_Global_Styles_And_Settings_Functions::wp_get_block_css_selector( $block_type, $key );
 			if ( null !== $feature_selector ) {
 				$feature_selectors[ $feature ] = array( 'root' => $feature_selector );
 			}

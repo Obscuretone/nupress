@@ -19,19 +19,19 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = _get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
 
-		$meta_subtype = get_object_subtype( $meta_type, $object_id );
+		$meta_subtype = WP_Meta_Functions::get_object_subtype( $meta_type, $object_id );
 
 		$column = sanitize_key( $meta_type . '_id' );
 
 		// expected_slashed ($meta_key)
 		$meta_key   = wp_unslash( $meta_key );
 		$meta_value = wp_unslash( $meta_value );
-		$meta_value = sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
+		$meta_value = WP_Meta_Functions::sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
 
 		/**
 		 * Short-circuits adding metadata of a specific type.
@@ -153,12 +153,12 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = _get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
 
-		$meta_subtype = get_object_subtype( $meta_type, $object_id );
+		$meta_subtype = WP_Meta_Functions::get_object_subtype( $meta_type, $object_id );
 
 		$column    = sanitize_key( $meta_type . '_id' );
 		$id_column = ( 'user' === $meta_type ) ? 'umeta_id' : 'meta_id';
@@ -168,7 +168,7 @@ class WP_Meta_Functions {
 		$meta_key     = wp_unslash( $meta_key );
 		$passed_value = $meta_value;
 		$meta_value   = wp_unslash( $meta_value );
-		$meta_value   = sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
+		$meta_value   = WP_Meta_Functions::sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
 
 		/**
 		 * Short-circuits updating metadata of a specific type.
@@ -202,7 +202,7 @@ class WP_Meta_Functions {
 
 		// Compare existing value to new value if no prev value given and the key exists only once.
 		if ( empty( $prev_value ) ) {
-			$old_value = get_metadata_raw( $meta_type, $object_id, $meta_key );
+			$old_value = WP_Meta_Functions::get_metadata_raw( $meta_type, $object_id, $meta_key );
 			if ( is_countable( $old_value ) && count( $old_value ) === 1 ) {
 				if ( $old_value[0] === $meta_value ) {
 					return false;
@@ -212,7 +212,7 @@ class WP_Meta_Functions {
 
 		$meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT $id_column FROM $table WHERE meta_key = %s AND $column = %d", $meta_key, $object_id ) );
 		if ( empty( $meta_ids ) ) {
-			return add_metadata( $meta_type, $object_id, $raw_meta_key, $passed_value );
+			return WP_Meta_Functions::add_metadata( $meta_type, $object_id, $raw_meta_key, $passed_value );
 		}
 
 		$_meta_value = $meta_value;
@@ -332,7 +332,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = _get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -490,12 +490,12 @@ class WP_Meta_Functions {
 
 	/** @see get_metadata() */
 	public static function get_metadata( $meta_type, $object_id, $meta_key = '', $single = false ) {
-		$value = get_metadata_raw( $meta_type, $object_id, $meta_key, $single );
+		$value = WP_Meta_Functions::get_metadata_raw( $meta_type, $object_id, $meta_key, $single );
 		if ( ! is_null( $value ) ) {
 			return $value;
 		}
 
-		return get_metadata_default( $meta_type, $object_id, $meta_key, $single );
+		return WP_Meta_Functions::get_metadata_default( $meta_type, $object_id, $meta_key, $single );
 	}
 
 	/** @see get_metadata_raw() */
@@ -548,7 +548,7 @@ class WP_Meta_Functions {
 
 		// A cached value that is not an array is unusable, treat it as a cache miss.
 		if ( ! $meta_cache || ! is_array( $meta_cache ) ) {
-			$meta_cache = update_meta_cache( $meta_type, array( $object_id ) );
+			$meta_cache = WP_Meta_Functions::update_meta_cache( $meta_type, array( $object_id ) );
 			$meta_cache = $meta_cache[ $object_id ] ?? null;
 		}
 
@@ -629,7 +629,7 @@ class WP_Meta_Functions {
 
 		// A cached value that is not an array is unusable, treat it as a cache miss.
 		if ( ! $meta_cache || ! is_array( $meta_cache ) ) {
-			$meta_cache = update_meta_cache( $meta_type, array( $object_id ) );
+			$meta_cache = WP_Meta_Functions::update_meta_cache( $meta_type, array( $object_id ) );
 			$meta_cache = $meta_cache[ $object_id ] ?? null;
 		}
 
@@ -653,7 +653,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = _get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -712,7 +712,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = _get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -748,7 +748,7 @@ class WP_Meta_Functions {
 		}
 
 		// Fetch the meta and go on if it's found.
-		$meta = get_metadata_by_mid( $meta_type, $meta_id );
+		$meta = WP_Meta_Functions::get_metadata_by_mid( $meta_type, $meta_id );
 		if ( $meta ) {
 			$original_key = $meta->meta_key;
 			$object_id    = $meta->{$column};
@@ -763,11 +763,11 @@ class WP_Meta_Functions {
 				return false;
 			}
 
-			$meta_subtype = get_object_subtype( $meta_type, $object_id );
+			$meta_subtype = WP_Meta_Functions::get_object_subtype( $meta_type, $object_id );
 
 			// Sanitize the meta.
 			$_meta_value = $meta_value;
-			$meta_value  = sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
+			$meta_value  = WP_Meta_Functions::sanitize_meta( $meta_key, $meta_value, $meta_type, $meta_subtype );
 			$meta_value  = maybe_serialize( $meta_value );
 
 			// Format the data query arguments.
@@ -826,7 +826,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = _get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -861,7 +861,7 @@ class WP_Meta_Functions {
 		}
 
 		// Fetch the meta and go on if it's found.
-		$meta = get_metadata_by_mid( $meta_type, $meta_id );
+		$meta = WP_Meta_Functions::get_metadata_by_mid( $meta_type, $meta_id );
 		if ( $meta ) {
 			$object_id = (int) $meta->{$column};
 
@@ -933,7 +933,7 @@ class WP_Meta_Functions {
 			return false;
 		}
 
-		$table = _get_meta_table( $meta_type );
+		$table = WP_Meta_Functions::_get_meta_table( $meta_type );
 		if ( ! $table ) {
 			return false;
 		}
@@ -1155,7 +1155,7 @@ class WP_Meta_Functions {
 		if ( isset( $defaults[''] ) ) {
 			$metadata = $defaults[''];
 		} else {
-			$sub_type = get_object_subtype( $meta_type, $object_id );
+			$sub_type = WP_Meta_Functions::get_object_subtype( $meta_type, $object_id );
 			if ( ! isset( $defaults[ $sub_type ] ) ) {
 				return $value;
 			}
@@ -1173,7 +1173,7 @@ class WP_Meta_Functions {
 
 	/** @see registered_meta_key_exists() */
 	public static function registered_meta_key_exists( $object_type, $meta_key, $object_subtype = '' ) {
-		$meta_keys = get_registered_meta_keys( $object_type, $object_subtype );
+		$meta_keys = WP_Meta_Functions::get_registered_meta_keys( $object_type, $object_subtype );
 
 		return isset( $meta_keys[ $meta_key ] );
 	}
@@ -1182,7 +1182,7 @@ class WP_Meta_Functions {
 	public static function unregister_meta_key( $object_type, $meta_key, $object_subtype = '' ) {
 		global $wp_meta_keys;
 
-		if ( ! registered_meta_key_exists( $object_type, $meta_key, $object_subtype ) ) {
+		if ( ! WP_Meta_Functions::registered_meta_key_exists( $object_type, $meta_key, $object_subtype ) ) {
 			return false;
 		}
 
@@ -1230,33 +1230,33 @@ class WP_Meta_Functions {
 
 	/** @see get_registered_metadata() */
 	public static function get_registered_metadata( $object_type, $object_id, $meta_key = '' ) {
-		$object_subtype = get_object_subtype( $object_type, $object_id );
+		$object_subtype = WP_Meta_Functions::get_object_subtype( $object_type, $object_id );
 
 		if ( ! empty( $meta_key ) ) {
-			if ( ! empty( $object_subtype ) && ! registered_meta_key_exists( $object_type, $meta_key, $object_subtype ) ) {
+			if ( ! empty( $object_subtype ) && ! WP_Meta_Functions::registered_meta_key_exists( $object_type, $meta_key, $object_subtype ) ) {
 				$object_subtype = '';
 			}
 
-			if ( ! registered_meta_key_exists( $object_type, $meta_key, $object_subtype ) ) {
+			if ( ! WP_Meta_Functions::registered_meta_key_exists( $object_type, $meta_key, $object_subtype ) ) {
 				return false;
 			}
 
-			$meta_keys     = get_registered_meta_keys( $object_type, $object_subtype );
+			$meta_keys     = WP_Meta_Functions::get_registered_meta_keys( $object_type, $object_subtype );
 			$meta_key_data = $meta_keys[ $meta_key ];
 
-			$data = get_metadata( $object_type, $object_id, $meta_key, $meta_key_data['single'] );
+			$data = WP_Meta_Functions::get_metadata( $object_type, $object_id, $meta_key, $meta_key_data['single'] );
 
 			return $data;
 		}
 
-		$data = get_metadata( $object_type, $object_id );
+		$data = WP_Meta_Functions::get_metadata( $object_type, $object_id );
 		if ( ! $data ) {
 			return array();
 		}
 
-		$meta_keys = get_registered_meta_keys( $object_type );
+		$meta_keys = WP_Meta_Functions::get_registered_meta_keys( $object_type );
 		if ( ! empty( $object_subtype ) ) {
-			$meta_keys = array_merge( $meta_keys, get_registered_meta_keys( $object_type, $object_subtype ) );
+			$meta_keys = array_merge( $meta_keys, WP_Meta_Functions::get_registered_meta_keys( $object_type, $object_subtype ) );
 		}
 
 		return array_intersect_key( $data, $meta_keys );
@@ -1274,7 +1274,7 @@ class WP_Meta_Functions {
 
 		switch ( $object_type ) {
 			case 'post':
-				$post_type = get_post_type( $object_id );
+				$post_type = WP_Post_Functions::get_post_type( $object_id );
 
 				if ( ! empty( $post_type ) ) {
 					$object_subtype = $post_type;
@@ -1282,7 +1282,7 @@ class WP_Meta_Functions {
 				break;
 
 			case 'term':
-				$term = get_term( $object_id );
+				$term = WP_Taxonomy_Functions::get_term( $object_id );
 				if ( ! $term instanceof WP_Term ) {
 					break;
 				}
@@ -1291,7 +1291,7 @@ class WP_Meta_Functions {
 				break;
 
 			case 'comment':
-				$comment = get_comment( $object_id );
+				$comment = WP_Comment_Functions::get_comment( $object_id );
 				if ( ! $comment ) {
 					break;
 				}
@@ -1313,7 +1313,7 @@ class WP_Meta_Functions {
 					break;
 				}
 
-				$site = get_site( $object_id );
+				$site = WP_MS_Site_Functions::get_site( $object_id );
 				if ( ! $site ) {
 					break;
 				}

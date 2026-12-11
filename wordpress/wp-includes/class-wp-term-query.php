@@ -388,7 +388,7 @@ class WP_Term_Query {
 		$has_hierarchical_tax = false;
 		if ( $taxonomies ) {
 			foreach ( $taxonomies as $_tax ) {
-				if ( is_taxonomy_hierarchical( $_tax ) ) {
+				if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $_tax ) ) {
 					$has_hierarchical_tax = true;
 				}
 			}
@@ -440,7 +440,7 @@ class WP_Term_Query {
 		if ( $_parent ) {
 			$in_hierarchy = false;
 			foreach ( $taxonomies as $_tax ) {
-				$hierarchy = _get_term_hierarchy( $_tax );
+				$hierarchy = WP_Taxonomy_Functions::_get_term_hierarchy( $_tax );
 
 				if ( isset( $hierarchy[ $_parent ] ) ) {
 					$in_hierarchy = true;
@@ -504,7 +504,7 @@ class WP_Term_Query {
 			foreach ( $exclude_tree as $extrunk ) {
 				$excluded_children = array_merge(
 					$excluded_children,
-					(array) get_terms(
+					(array) WP_Taxonomy_Functions::get_terms(
 						array(
 							'taxonomy'   => reset( $taxonomies ),
 							'child_of'   => (int) $extrunk,
@@ -526,7 +526,7 @@ class WP_Term_Query {
 		$childless = (bool) $args['childless'];
 		if ( $childless ) {
 			foreach ( $taxonomies as $_tax ) {
-				$term_hierarchy = _get_term_hierarchy( $_tax );
+				$term_hierarchy = WP_Taxonomy_Functions::_get_term_hierarchy( $_tax );
 				$exclusions     = array_merge( array_keys( $term_hierarchy ), $exclusions );
 			}
 		}
@@ -564,7 +564,7 @@ class WP_Term_Query {
 
 			foreach ( $names as &$_name ) {
 				// `sanitize_term_field()` returns slashed data.
-				$_name = stripslashes( sanitize_term_field( 'name', $_name, 0, reset( $taxonomies ), 'db' ) );
+				$_name = stripslashes( WP_Taxonomy_Functions::sanitize_term_field( 'name', $_name, 0, reset( $taxonomies ), 'db' ) );
 			}
 
 			$this->sql_clauses['where']['name'] = "t.name IN ('" . implode( "', '", array_map( 'esc_sql', $names ) ) . "')";
@@ -808,7 +808,7 @@ class WP_Term_Query {
 						$term_ids = array_map( 'intval', $cache );
 					}
 
-					_prime_term_caches( $term_ids, $args['update_term_meta_cache'] );
+					WP_Taxonomy_Functions::_prime_term_caches( $term_ids, $args['update_term_meta_cache'] );
 
 					$term_objects = $this->populate_terms( $cache );
 					$cache        = $this->format_terms( $term_objects, $_fields );
@@ -842,12 +842,12 @@ class WP_Term_Query {
 		}
 
 		$term_ids = wp_list_pluck( $terms, 'term_id' );
-		_prime_term_caches( $term_ids, false );
+		WP_Taxonomy_Functions::_prime_term_caches( $term_ids, false );
 		$term_objects = $this->populate_terms( $terms );
 
 		if ( $child_of ) {
 			foreach ( $taxonomies as $_tax ) {
-				$children = _get_term_hierarchy( $_tax );
+				$children = WP_Taxonomy_Functions::_get_term_hierarchy( $_tax );
 				if ( ! empty( $children ) ) {
 					$term_objects = _get_term_children( $child_of, $term_objects, $_tax );
 				}
@@ -865,11 +865,11 @@ class WP_Term_Query {
 		if ( $hierarchical && $args['hide_empty'] && is_array( $term_objects ) ) {
 			foreach ( $term_objects as $k => $term ) {
 				if ( ! $term->count ) {
-					$children = get_term_children( $term->term_id, $term->taxonomy );
+					$children = WP_Taxonomy_Functions::get_term_children( $term->term_id, $term->taxonomy );
 
 					if ( is_array( $children ) ) {
 						foreach ( $children as $child_id ) {
-							$child = get_term( $child_id, $term->taxonomy );
+							$child = WP_Taxonomy_Functions::get_term( $child_id, $term->taxonomy );
 
 							if ( $child instanceof WP_Term && $child->count ) {
 								continue 2;
@@ -895,7 +895,7 @@ class WP_Term_Query {
 		// Prime termmeta cache.
 		if ( $args['update_term_meta_cache'] ) {
 			$term_ids = wp_list_pluck( $term_objects, 'term_id' );
-			wp_lazyload_term_meta( $term_ids );
+			WP_Taxonomy_Functions::wp_lazyload_term_meta( $term_ids );
 		}
 
 		if ( 'all_with_object_id' === $_fields && ! empty( $args['object_ids'] ) ) {
@@ -1147,7 +1147,7 @@ class WP_Term_Query {
 
 		foreach ( $terms as $key => $term_data ) {
 			if ( is_object( $term_data ) && property_exists( $term_data, 'term_id' ) ) {
-				$term = get_term( $term_data->term_id );
+				$term = WP_Taxonomy_Functions::get_term( $term_data->term_id );
 				if ( property_exists( $term_data, 'object_id' ) ) {
 					$term->object_id = (int) $term_data->object_id;
 				}
@@ -1155,7 +1155,7 @@ class WP_Term_Query {
 					$term->count = (int) $term_data->count;
 				}
 			} else {
-				$term = get_term( $term_data );
+				$term = WP_Taxonomy_Functions::get_term( $term_data );
 			}
 
 			if ( $term instanceof WP_Term ) {

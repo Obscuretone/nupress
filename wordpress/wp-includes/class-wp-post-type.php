@@ -644,7 +644,7 @@ final class WP_Post_Type {
 			$args['_edit_link'] = '';
 		}
 
-		$this->cap = get_post_type_capabilities( (object) $args );
+		$this->cap = WP_Post_Functions::get_post_type_capabilities( (object) $args );
 		unset( $args['capabilities'] );
 
 		if ( is_array( $args['capability_type'] ) ) {
@@ -682,7 +682,7 @@ final class WP_Post_Type {
 			$this->$property_name = $property_value;
 		}
 
-		$this->labels = get_post_type_labels( $this );
+		$this->labels = WP_Post_Functions::get_post_type_labels( $this );
 		$this->label  = $this->labels->name;
 	}
 
@@ -707,8 +707,8 @@ final class WP_Post_Type {
 			 * 'autosave' support needs to be explicitly removed if not desired.
 			 */
 			if (
-				post_type_supports( $this->name, 'editor' ) &&
-				! post_type_supports( $this->name, 'autosave' )
+				WP_Post_Functions::post_type_supports( $this->name, 'editor' ) &&
+				! WP_Post_Functions::post_type_supports( $this->name, 'autosave' )
 			) {
 				add_post_type_support( $this->name, 'autosave' );
 			}
@@ -729,15 +729,15 @@ final class WP_Post_Type {
 	public function add_rewrite_rules() {
 		global $wp_rewrite, $wp;
 
-		if ( false !== $this->query_var && $wp && is_post_type_viewable( $this ) ) {
+		if ( false !== $this->query_var && $wp && WP_Post_Functions::is_post_type_viewable( $this ) ) {
 			$wp->add_query_var( $this->query_var );
 		}
 
 		if ( false !== $this->rewrite && ( is_admin() || get_option( 'permalink_structure' ) ) ) {
 			if ( $this->hierarchical ) {
-				add_rewrite_tag( "%$this->name%", '(.+?)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&pagename=" );
+				WP_Rewrite_Functions::add_rewrite_tag( "%$this->name%", '(.+?)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&pagename=" );
 			} else {
-				add_rewrite_tag( "%$this->name%", '([^/]+)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&name=" );
+				WP_Rewrite_Functions::add_rewrite_tag( "%$this->name%", '([^/]+)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&name=" );
 			}
 
 			if ( $this->has_archive ) {
@@ -748,14 +748,14 @@ final class WP_Post_Type {
 					$archive_slug = $wp_rewrite->root . $archive_slug;
 				}
 
-				add_rewrite_rule( "{$archive_slug}/?$", "index.php?post_type=$this->name", 'top' );
+				WP_Rewrite_Functions::add_rewrite_rule( "{$archive_slug}/?$", "index.php?post_type=$this->name", 'top' );
 				if ( $this->rewrite['feeds'] && $wp_rewrite->feeds ) {
 					$feeds = '(' . trim( implode( '|', $wp_rewrite->feeds ) ) . ')';
-					add_rewrite_rule( "{$archive_slug}/feed/$feeds/?$", "index.php?post_type=$this->name" . '&feed=$matches[1]', 'top' );
-					add_rewrite_rule( "{$archive_slug}/$feeds/?$", "index.php?post_type=$this->name" . '&feed=$matches[1]', 'top' );
+					WP_Rewrite_Functions::add_rewrite_rule( "{$archive_slug}/feed/$feeds/?$", "index.php?post_type=$this->name" . '&feed=$matches[1]', 'top' );
+					WP_Rewrite_Functions::add_rewrite_rule( "{$archive_slug}/$feeds/?$", "index.php?post_type=$this->name" . '&feed=$matches[1]', 'top' );
 				}
 				if ( $this->rewrite['pages'] ) {
-					add_rewrite_rule( "{$archive_slug}/{$wp_rewrite->pagination_base}/([0-9]{1,})/?$", "index.php?post_type=$this->name" . '&paged=$matches[1]', 'top' );
+					WP_Rewrite_Functions::add_rewrite_rule( "{$archive_slug}/{$wp_rewrite->pagination_base}/([0-9]{1,})/?$", "index.php?post_type=$this->name" . '&paged=$matches[1]', 'top' );
 				}
 			}
 
@@ -792,7 +792,7 @@ final class WP_Post_Type {
 	 */
 	public function register_taxonomies() {
 		foreach ( $this->taxonomies as $taxonomy ) {
-			register_taxonomy_for_object_type( $taxonomy, $this->name );
+			WP_Taxonomy_Functions::register_taxonomy_for_object_type( $taxonomy, $this->name );
 		}
 	}
 
@@ -829,8 +829,8 @@ final class WP_Post_Type {
 
 		// Remove any rewrite rules, permastructs, and rules.
 		if ( false !== $this->rewrite ) {
-			remove_rewrite_tag( "%$this->name%" );
-			remove_permastruct( $this->name );
+			WP_Rewrite_Functions::remove_rewrite_tag( "%$this->name%" );
+			WP_Rewrite_Functions::remove_permastruct( $this->name );
 			foreach ( $wp_rewrite->extra_rules_top as $regex => $query ) {
 				if ( str_contains( $query, "index.php?post_type=$this->name" ) ) {
 					unset( $wp_rewrite->extra_rules_top[ $regex ] );
@@ -856,8 +856,8 @@ final class WP_Post_Type {
 	 * @since 4.6.0
 	 */
 	public function unregister_taxonomies() {
-		foreach ( get_object_taxonomies( $this->name ) as $taxonomy ) {
-			unregister_taxonomy_for_object_type( $taxonomy, $this->name );
+		foreach ( WP_Taxonomy_Functions::get_object_taxonomies( $this->name ) as $taxonomy ) {
+			WP_Taxonomy_Functions::unregister_taxonomy_for_object_type( $taxonomy, $this->name );
 		}
 	}
 
@@ -921,7 +921,7 @@ final class WP_Post_Type {
 			return null;
 		}
 
-		if ( ! post_type_supports( $this->name, 'revisions' ) ) {
+		if ( ! WP_Post_Functions::post_type_supports( $this->name, 'revisions' ) ) {
 			return null;
 		}
 
@@ -960,7 +960,7 @@ final class WP_Post_Type {
 			return null;
 		}
 
-		if ( ! post_type_supports( $this->name, 'autosave' ) ) {
+		if ( ! WP_Post_Functions::post_type_supports( $this->name, 'autosave' ) ) {
 			return null;
 		}
 

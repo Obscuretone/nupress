@@ -266,7 +266,7 @@ class WP_User {
 			return false;
 		}
 
-		update_user_caches( $user );
+		WP_User_Functions::update_user_caches( $user );
 
 		return $user;
 	}
@@ -301,7 +301,7 @@ class WP_User {
 			$key = self::$back_compat_keys[ $key ];
 		}
 
-		return metadata_exists( 'user', $this->ID, $key );
+		return WP_Meta_Functions::metadata_exists( 'user', $this->ID, $key );
 	}
 
 	/**
@@ -332,11 +332,11 @@ class WP_User {
 			if ( isset( self::$back_compat_keys[ $key ] ) ) {
 				$key = self::$back_compat_keys[ $key ];
 			}
-			$value = get_user_meta( $this->ID, $key, true );
+			$value = WP_User_Functions::get_user_meta( $this->ID, $key, true );
 		}
 
 		if ( $this->filter ) {
-			$value = sanitize_user_field( $key, $value, $this->ID, $this->filter );
+			$value = WP_User_Functions::sanitize_user_field( $key, $value, $this->ID, $this->filter );
 		}
 
 		return $value;
@@ -515,7 +515,7 @@ class WP_User {
 		if ( is_multisite() && get_current_blog_id() !== $this->site_id ) {
 			$switch_site = true;
 
-			switch_to_blog( $this->site_id );
+			WP_MS_Blogs_Functions::switch_to_blog( $this->site_id );
 		}
 
 		$wp_roles = wp_roles();
@@ -540,7 +540,7 @@ class WP_User {
 		$this->allcaps = array_merge( (array) $this->allcaps, (array) $this->caps );
 
 		if ( $switch_site ) {
-			restore_current_blog();
+			WP_MS_Blogs_Functions::restore_current_blog();
 		}
 
 		return $this->allcaps;
@@ -565,7 +565,7 @@ class WP_User {
 		}
 
 		$this->caps[ $role ] = true;
-		update_user_meta( $this->ID, $this->cap_key, $this->caps );
+		WP_User_Functions::update_user_meta( $this->ID, $this->cap_key, $this->caps );
 		$this->get_role_caps();
 		$this->update_user_level_from_caps();
 
@@ -593,7 +593,7 @@ class WP_User {
 		}
 
 		unset( $this->caps[ $role ] );
-		update_user_meta( $this->ID, $this->cap_key, $this->caps );
+		WP_User_Functions::update_user_meta( $this->ID, $this->cap_key, $this->caps );
 		$this->get_role_caps();
 		$this->update_user_level_from_caps();
 
@@ -637,7 +637,7 @@ class WP_User {
 			$this->roles = array();
 		}
 
-		update_user_meta( $this->ID, $this->cap_key, $this->caps );
+		WP_User_Functions::update_user_meta( $this->ID, $this->cap_key, $this->caps );
 		$this->get_role_caps();
 		$this->update_user_level_from_caps();
 
@@ -709,7 +709,7 @@ class WP_User {
 	public function update_user_level_from_caps() {
 		global $wpdb;
 		$this->user_level = array_reduce( array_keys( $this->allcaps ), array( $this, 'level_reduction' ), 0 );
-		update_user_meta( $this->ID, $wpdb->get_blog_prefix() . 'user_level', $this->user_level );
+		WP_User_Functions::update_user_meta( $this->ID, $wpdb->get_blog_prefix() . 'user_level', $this->user_level );
 	}
 
 	/**
@@ -722,7 +722,7 @@ class WP_User {
 	 */
 	public function add_cap( $cap, $grant = true ) {
 		$this->caps[ $cap ] = $grant;
-		update_user_meta( $this->ID, $this->cap_key, $this->caps );
+		WP_User_Functions::update_user_meta( $this->ID, $this->cap_key, $this->caps );
 		$this->get_role_caps();
 		$this->update_user_level_from_caps();
 	}
@@ -739,7 +739,7 @@ class WP_User {
 			return;
 		}
 		unset( $this->caps[ $cap ] );
-		update_user_meta( $this->ID, $this->cap_key, $this->caps );
+		WP_User_Functions::update_user_meta( $this->ID, $this->cap_key, $this->caps );
 		$this->get_role_caps();
 		$this->update_user_level_from_caps();
 	}
@@ -754,8 +754,8 @@ class WP_User {
 	public function remove_all_caps() {
 		global $wpdb;
 		$this->caps = array();
-		delete_user_meta( $this->ID, $this->cap_key );
-		delete_user_meta( $this->ID, $wpdb->get_blog_prefix() . 'user_level' );
+		WP_User_Functions::delete_user_meta( $this->ID, $this->cap_key );
+		WP_User_Functions::delete_user_meta( $this->ID, $wpdb->get_blog_prefix() . 'user_level' );
 		$this->get_role_caps();
 	}
 
@@ -795,7 +795,7 @@ class WP_User {
 		$caps = map_meta_cap( $cap, $this->ID, ...$args );
 
 		// Multisite super admin has all caps by definition, Unless specifically denied.
-		if ( is_multisite() && is_super_admin( $this->ID ) ) {
+		if ( is_multisite() && WP_Capabilities_Functions::is_super_admin( $this->ID ) ) {
 			if ( in_array( 'do_not_allow', $caps, true ) ) {
 				return false;
 			}
@@ -908,7 +908,7 @@ class WP_User {
 	 *                e.g. `array( 'edit_posts' => true, 'delete_posts' => false )`.
 	 */
 	private function get_caps_data() {
-		$caps = get_user_meta( $this->ID, $this->cap_key, true );
+		$caps = WP_User_Functions::get_user_meta( $this->ID, $this->cap_key, true );
 
 		if ( ! is_array( $caps ) ) {
 			return array();

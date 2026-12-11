@@ -31,7 +31,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		parent::__construct( 'recent-comments', __( 'Recent Comments' ), $widget_ops );
 		$this->alt_option_name = 'widget_recent_comments';
 
-		if ( is_active_widget( false, false, $this->id_base ) || is_customize_preview() ) {
+		if ( WP_Widgets_Functions::is_active_widget( false, false, $this->id_base ) || WP_Theme_Functions::is_customize_preview() ) {
 			add_action( 'wp_head', array( $this, 'recent_comments_style' ) );
 		}
 	}
@@ -89,7 +89,7 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 			$number = 5;
 		}
 
-		$comments = get_comments(
+		$comments = WP_Comment_Functions::get_comments(
 			/**
 			 * Filters the arguments for the Recent Comments widget.
 			 *
@@ -136,15 +136,15 @@ class WP_Widget_Recent_Comments extends WP_Widget {
 		if ( is_array( $comments ) && $comments ) {
 			// Prime cache for associated posts. (Prime post term cache if we need it for permalinks.)
 			$post_ids = array_unique( wp_list_pluck( $comments, 'comment_post_ID' ) );
-			_prime_post_caches( $post_ids, strpos( get_option( 'permalink_structure' ), '%category%' ), false );
+			WP_Post_Functions::_prime_post_caches( $post_ids, strpos( get_option( 'permalink_structure' ), '%category%' ), false );
 
 			foreach ( (array) $comments as $comment ) {
 				$output .= '<li class="recentcomments">';
 				$output .= sprintf(
 					/* translators: Comments widget. 1: Comment author, 2: Post link. */
 					_x( '%1$s on %2$s', 'widgets' ),
-					'<span class="comment-author-link">' . get_comment_author_link( $comment ) . '</span>',
-					'<a href="' . esc_url( get_comment_link( $comment ) ) . '">' . get_the_title( $comment->comment_post_ID ) . '</a>'
+					'<span class="comment-author-link">' . WP_Comment_Template_Functions::get_comment_author_link( $comment ) . '</span>',
+					'<a href="' . esc_url( WP_Comment_Template_Functions::get_comment_link( $comment ) ) . '">' . WP_Post_Template_Functions::get_the_title( $comment->comment_post_ID ) . '</a>'
 				);
 				$output .= '</li>';
 			}

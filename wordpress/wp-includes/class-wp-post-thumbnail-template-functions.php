@@ -8,7 +8,7 @@
 class WP_Post_Thumbnail_Template_Functions {
 	/** @see has_post_thumbnail() */
 	public static function has_post_thumbnail( $post = null ) {
-		$thumbnail_id  = get_post_thumbnail_id( $post );
+		$thumbnail_id  = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post );
 		$has_thumbnail = (bool) $thumbnail_id;
 
 		/**
@@ -25,13 +25,13 @@ class WP_Post_Thumbnail_Template_Functions {
 
 	/** @see get_post_thumbnail_id() */
 	public static function get_post_thumbnail_id( $post = null ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post ) {
 			return false;
 		}
 
-		$thumbnail_id = (int) get_post_meta( $post->ID, '_thumbnail_id', true );
+		$thumbnail_id = (int) WP_Post_Functions::get_post_meta( $post->ID, '_thumbnail_id', true );
 
 		/**
 		 * Filters the post thumbnail ID.
@@ -46,7 +46,7 @@ class WP_Post_Thumbnail_Template_Functions {
 
 	/** @see the_post_thumbnail() */
 	public static function the_post_thumbnail( $size = 'post-thumbnail', $attr = '' ) {
-		echo get_the_post_thumbnail( null, $size, $attr );
+		echo WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail( null, $size, $attr );
 	}
 
 	/** @see update_post_thumbnail_cache() */
@@ -76,17 +76,17 @@ class WP_Post_Thumbnail_Template_Functions {
 				$parent_post_ids[] = $post;
 			}
 		}
-		_prime_post_caches( $parent_post_ids, false, true );
+		WP_Post_Functions::_prime_post_caches( $parent_post_ids, false, true );
 
 		foreach ( $wp_query->posts as $post ) {
-			$id = get_post_thumbnail_id( $post );
+			$id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post );
 			if ( $id ) {
 				$thumb_ids[] = $id;
 			}
 		}
 
 		if ( ! empty( $thumb_ids ) ) {
-			_prime_post_caches( $thumb_ids, false, true );
+			WP_Post_Functions::_prime_post_caches( $thumb_ids, false, true );
 		}
 
 		$wp_query->thumbnails_cached = true;
@@ -94,13 +94,13 @@ class WP_Post_Thumbnail_Template_Functions {
 
 	/** @see get_the_post_thumbnail() */
 	public static function get_the_post_thumbnail( $post = null, $size = 'post-thumbnail', $attr = '' ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post ) {
 			return '';
 		}
 
-		$post_thumbnail_id = get_post_thumbnail_id( $post );
+		$post_thumbnail_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post );
 
 		/**
 		 * Filters the post thumbnail size.
@@ -130,8 +130,8 @@ class WP_Post_Thumbnail_Template_Functions {
 			 */
 			do_action( 'begin_fetch_post_thumbnail_html', $post->ID, $post_thumbnail_id, $size );
 
-			if ( in_the_loop() ) {
-				update_post_thumbnail_cache();
+			if ( WP_Query_Functions::in_the_loop() ) {
+				WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache();
 			}
 
 			$html = wp_get_attachment_image( $post_thumbnail_id, $size, false, $attr );
@@ -169,7 +169,7 @@ class WP_Post_Thumbnail_Template_Functions {
 
 	/** @see get_the_post_thumbnail_url() */
 	public static function get_the_post_thumbnail_url( $post = null, $size = 'post-thumbnail' ) {
-		$post_thumbnail_id = get_post_thumbnail_id( $post );
+		$post_thumbnail_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post );
 
 		if ( ! $post_thumbnail_id ) {
 			return false;
@@ -192,7 +192,7 @@ class WP_Post_Thumbnail_Template_Functions {
 
 	/** @see the_post_thumbnail_url() */
 	public static function the_post_thumbnail_url( $size = 'post-thumbnail' ) {
-		$url = get_the_post_thumbnail_url( null, $size );
+		$url = WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail_url( null, $size );
 
 		if ( $url ) {
 			echo esc_url( $url );
@@ -201,13 +201,13 @@ class WP_Post_Thumbnail_Template_Functions {
 
 	/** @see get_the_post_thumbnail_caption() */
 	public static function get_the_post_thumbnail_caption( $post = null ) {
-		$post_thumbnail_id = get_post_thumbnail_id( $post );
+		$post_thumbnail_id = WP_Post_Thumbnail_Template_Functions::get_post_thumbnail_id( $post );
 
 		if ( ! $post_thumbnail_id ) {
 			return '';
 		}
 
-		$caption = wp_get_attachment_caption( $post_thumbnail_id );
+		$caption = WP_Post_Functions::wp_get_attachment_caption( $post_thumbnail_id );
 
 		if ( ! $caption ) {
 			$caption = '';
@@ -225,6 +225,6 @@ class WP_Post_Thumbnail_Template_Functions {
 		 *
 		 * @param string $caption Caption for the given attachment.
 		 */
-		echo apply_filters( 'the_post_thumbnail_caption', get_the_post_thumbnail_caption( $post ) );
+		echo apply_filters( 'the_post_thumbnail_caption', WP_Post_Thumbnail_Template_Functions::get_the_post_thumbnail_caption( $post ) );
 	}
 }

@@ -75,19 +75,19 @@ class WP_Nav_Menu_Template_Functions {
 		}
 
 		// Get the nav menu based on the requested menu.
-		$menu = wp_get_nav_menu_object( $args->menu );
+		$menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $args->menu );
 
 		// Get the nav menu based on the theme_location.
-		$locations = get_nav_menu_locations();
+		$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		if ( ! $menu && $args->theme_location && $locations && isset( $locations[ $args->theme_location ] ) ) {
-			$menu = wp_get_nav_menu_object( $locations[ $args->theme_location ] );
+			$menu = WP_Nav_Menu_Functions::wp_get_nav_menu_object( $locations[ $args->theme_location ] );
 		}
 
 		// Get the first menu that has items if we still can't find a menu.
 		if ( ! $menu && ! $args->theme_location ) {
-			$menus = wp_get_nav_menus();
+			$menus = WP_Nav_Menu_Functions::wp_get_nav_menus();
 			foreach ( $menus as $menu_maybe ) {
-				$menu_items = wp_get_nav_menu_items( $menu_maybe->term_id, array( 'update_post_term_cache' => false ) );
+				$menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu_maybe->term_id, array( 'update_post_term_cache' => false ) );
 				if ( $menu_items ) {
 					$menu = $menu_maybe;
 					break;
@@ -101,7 +101,7 @@ class WP_Nav_Menu_Template_Functions {
 
 		// If the menu exists, get its items.
 		if ( $menu && ! is_wp_error( $menu ) && ! isset( $menu_items ) ) {
-			$menu_items = wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) );
+			$menu_items = WP_Nav_Menu_Functions::wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) );
 		}
 
 		/*
@@ -186,7 +186,7 @@ class WP_Nav_Menu_Template_Functions {
 		 */
 		$sorted_menu_items = apply_filters( 'wp_nav_menu_objects', $sorted_menu_items, $args );
 
-		$items .= walk_nav_menu_tree( $sorted_menu_items, $args->depth, $args );
+		$items .= WP_Nav_Menu_Template_Functions::walk_nav_menu_tree( $sorted_menu_items, $args->depth, $args );
 		unset( $sorted_menu_items );
 
 		// Attributes.

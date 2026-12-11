@@ -294,12 +294,12 @@ final class WP_Post {
 				return false;
 			}
 
-			$_post = sanitize_post( $_post, 'raw' );
+			$_post = WP_Post_Functions::sanitize_post( $_post, 'raw' );
 
 			// Not wp_cache_add(), since an unusable cached value may still be present and must be replaced.
 			wp_cache_set( (int) $_post->ID, $_post, 'posts' );
 		} elseif ( empty( $_post->filter ) || 'raw' !== $_post->filter ) {
-			$_post = sanitize_post( $_post, 'raw' );
+			$_post = WP_Post_Functions::sanitize_post( $_post, 'raw' );
 		}
 
 		return new WP_Post( $_post );
@@ -343,7 +343,7 @@ final class WP_Post {
 			return true;
 		}
 
-		return metadata_exists( 'post', $this->ID, $key );
+		return WP_Meta_Functions::metadata_exists( 'post', $this->ID, $key );
 	}
 
 	/**
@@ -356,12 +356,12 @@ final class WP_Post {
 	 */
 	public function __get( $key ) {
 		if ( 'page_template' === $key && $this->__isset( $key ) ) {
-			return get_post_meta( $this->ID, '_wp_page_template', true );
+			return WP_Post_Functions::get_post_meta( $this->ID, '_wp_page_template', true );
 		}
 
 		if ( 'post_category' === $key ) {
-			if ( is_object_in_taxonomy( $this->post_type, 'category' ) ) {
-				$terms = get_the_terms( $this, 'category' );
+			if ( WP_Taxonomy_Functions::is_object_in_taxonomy( $this->post_type, 'category' ) ) {
+				$terms = WP_Category_Template_Functions::get_the_terms( $this, 'category' );
 			}
 
 			if ( empty( $terms ) || $terms instanceof WP_Error ) {
@@ -372,8 +372,8 @@ final class WP_Post {
 		}
 
 		if ( 'tags_input' === $key ) {
-			if ( is_object_in_taxonomy( $this->post_type, 'post_tag' ) ) {
-				$terms = get_the_terms( $this, 'post_tag' );
+			if ( WP_Taxonomy_Functions::is_object_in_taxonomy( $this->post_type, 'post_tag' ) ) {
+				$terms = WP_Category_Template_Functions::get_the_terms( $this, 'post_tag' );
 			}
 
 			if ( empty( $terms ) || $terms instanceof WP_Error ) {
@@ -385,13 +385,13 @@ final class WP_Post {
 
 		// Rest of the values need filtering.
 		if ( 'ancestors' === $key ) {
-			$value = get_post_ancestors( $this );
+			$value = WP_Post_Functions::get_post_ancestors( $this );
 		} else {
-			$value = get_post_meta( $this->ID, $key, true );
+			$value = WP_Post_Functions::get_post_meta( $this->ID, $key, true );
 		}
 
 		if ( $this->filter ) {
-			$value = sanitize_post_field( $key, $value, $this->ID, $this->filter );
+			$value = WP_Post_Functions::sanitize_post_field( $key, $value, $this->ID, $this->filter );
 		}
 
 		return $value;
@@ -424,7 +424,7 @@ final class WP_Post {
 			return self::get_instance( $this->ID );
 		}
 
-		return sanitize_post( $this, $filter );
+		return WP_Post_Functions::sanitize_post( $this, $filter );
 	}
 
 	/**

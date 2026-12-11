@@ -28,7 +28,7 @@ class WP_Bookmark_Functions {
 				if ( ! $_bookmark ) {
 					$_bookmark = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->links WHERE link_id = %d LIMIT 1", $bookmark ) );
 					if ( $_bookmark ) {
-						$_bookmark->link_category = array_unique( wp_get_object_terms( $_bookmark->link_id, 'link_category', array( 'fields' => 'ids' ) ) );
+						$_bookmark->link_category = array_unique( WP_Taxonomy_Functions::wp_get_object_terms( $_bookmark->link_id, 'link_category', array( 'fields' => 'ids' ) ) );
 						wp_cache_add( $_bookmark->link_id, $_bookmark, 'bookmark' );
 					}
 				}
@@ -39,7 +39,7 @@ class WP_Bookmark_Functions {
 			return $_bookmark;
 		}
 
-		$_bookmark = sanitize_bookmark( $_bookmark, $filter );
+		$_bookmark = WP_Bookmark_Functions::sanitize_bookmark( $_bookmark, $filter );
 
 		if ( OBJECT === $output ) {
 			return $_bookmark;
@@ -55,7 +55,7 @@ class WP_Bookmark_Functions {
 	/** @see get_bookmark_field() */
 	public static function get_bookmark_field( $field, $bookmark, $context = 'display' ) {
 		$bookmark = (int) $bookmark;
-		$bookmark = get_bookmark( $bookmark );
+		$bookmark = WP_Bookmark_Functions::get_bookmark( $bookmark );
 
 		if ( is_wp_error( $bookmark ) ) {
 			return $bookmark;
@@ -69,7 +69,7 @@ class WP_Bookmark_Functions {
 			return '';
 		}
 
-		return sanitize_bookmark_field( $field, $bookmark->$field, $bookmark->link_id, $context );
+		return WP_Bookmark_Functions::sanitize_bookmark_field( $field, $bookmark->$field, $bookmark->link_id, $context );
 	}
 
 	/** @see get_bookmarks() */
@@ -159,7 +159,7 @@ class WP_Bookmark_Functions {
 		}
 
 		if ( ! empty( $parsed_args['category_name'] ) ) {
-			$parsed_args['category'] = get_term_by( 'name', $parsed_args['category_name'], 'link_category' );
+			$parsed_args['category'] = WP_Taxonomy_Functions::get_term_by( 'name', $parsed_args['category_name'], 'link_category' );
 			if ( $parsed_args['category'] ) {
 				$parsed_args['category'] = $parsed_args['category']->term_id;
 			} else {
@@ -292,11 +292,11 @@ class WP_Bookmark_Functions {
 		foreach ( $fields as $field ) {
 			if ( $do_object ) {
 				if ( isset( $bookmark->$field ) ) {
-					$bookmark->$field = sanitize_bookmark_field( $field, $bookmark->$field, $link_id, $context );
+					$bookmark->$field = WP_Bookmark_Functions::sanitize_bookmark_field( $field, $bookmark->$field, $link_id, $context );
 				}
 			} else {
 				if ( isset( $bookmark[ $field ] ) ) {
-					$bookmark[ $field ] = sanitize_bookmark_field( $field, $bookmark[ $field ], $link_id, $context );
+					$bookmark[ $field ] = WP_Bookmark_Functions::sanitize_bookmark_field( $field, $bookmark[ $field ], $link_id, $context );
 				}
 			}
 		}
@@ -370,6 +370,6 @@ class WP_Bookmark_Functions {
 	public static function clean_bookmark_cache( $bookmark_id ) {
 		wp_cache_delete( $bookmark_id, 'bookmark' );
 		wp_cache_delete( 'get_bookmarks', 'bookmark' );
-		clean_object_term_cache( $bookmark_id, 'link' );
+		WP_Taxonomy_Functions::clean_object_term_cache( $bookmark_id, 'link' );
 	}
 }

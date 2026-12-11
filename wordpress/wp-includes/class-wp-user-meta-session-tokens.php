@@ -24,7 +24,7 @@ class WP_User_Meta_Session_Tokens extends WP_Session_Tokens {
 	 * @return array Sessions of the user.
 	 */
 	protected function get_sessions() {
-		$sessions = get_user_meta( $this->user_id, 'session_tokens', true );
+		$sessions = WP_User_Functions::get_user_meta( $this->user_id, 'session_tokens', true );
 
 		if ( ! is_array( $sessions ) ) {
 			return array();
@@ -92,9 +92,9 @@ class WP_User_Meta_Session_Tokens extends WP_Session_Tokens {
 	 */
 	protected function update_sessions( $sessions ) {
 		if ( $sessions ) {
-			update_user_meta( $this->user_id, 'session_tokens', $sessions );
+			WP_User_Functions::update_user_meta( $this->user_id, 'session_tokens', $sessions );
 		} else {
-			delete_user_meta( $this->user_id, 'session_tokens' );
+			WP_User_Functions::delete_user_meta( $this->user_id, 'session_tokens' );
 		}
 	}
 
@@ -125,6 +125,6 @@ class WP_User_Meta_Session_Tokens extends WP_Session_Tokens {
 	 * @since 4.0.0
 	 */
 	public static function drop_sessions() {
-		delete_metadata( 'user', 0, 'session_tokens', false, true );
+		WP_Meta_Functions::delete_metadata( 'user', 0, 'session_tokens', false, true );
 	}
 }

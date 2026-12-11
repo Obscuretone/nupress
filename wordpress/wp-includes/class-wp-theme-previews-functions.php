@@ -13,7 +13,7 @@ class WP_Theme_Previews_Functions {
 		}
 
 		$preview_stylesheet = ! empty( $_GET['wp_theme_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['wp_theme_preview'] ) ) : null;
-		$wp_theme           = wp_get_theme( $preview_stylesheet );
+		$wp_theme           = WP_Theme_Functions::wp_get_theme( $preview_stylesheet );
 		if ( ! is_wp_error( $wp_theme->errors() ) ) {
 			if ( current_filter() === 'template' ) {
 				$theme_path = $wp_theme->get_template();

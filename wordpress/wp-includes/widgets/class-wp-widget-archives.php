@@ -103,7 +103,7 @@ class WP_Widget_Archives extends WP_Widget {
 			?>
 
 			<option value=""><?php echo esc_html( $label ); ?></option>
-			<?php wp_get_archives( $dropdown_args ); ?>
+			<?php WP_General_Template_Functions::wp_get_archives( $dropdown_args ); ?>
 
 		</select>
 
@@ -154,7 +154,7 @@ class WP_Widget_Archives extends WP_Widget {
 
 			<ul>
 				<?php
-				wp_get_archives(
+				WP_General_Template_Functions::wp_get_archives(
 					/**
 					 * Filters the arguments for the Archives widget.
 					 *
@@ -236,10 +236,10 @@ class WP_Widget_Archives extends WP_Widget {
 			<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $instance['title'] ); ?>" />
 		</p>
 		<p>
-			<input class="checkbox" type="checkbox"<?php checked( $instance['dropdown'] ); ?> id="<?php echo $this->get_field_id( 'dropdown' ); ?>" name="<?php echo $this->get_field_name( 'dropdown' ); ?>" />
+			<input class="checkbox" type="checkbox"<?php WP_General_Template_Functions::checked( $instance['dropdown'] ); ?> id="<?php echo $this->get_field_id( 'dropdown' ); ?>" name="<?php echo $this->get_field_name( 'dropdown' ); ?>" />
 			<label for="<?php echo $this->get_field_id( 'dropdown' ); ?>"><?php _e( 'Display as dropdown' ); ?></label>
 			<br />
-			<input class="checkbox" type="checkbox"<?php checked( $instance['count'] ); ?> id="<?php echo $this->get_field_id( 'count' ); ?>" name="<?php echo $this->get_field_name( 'count' ); ?>" />
+			<input class="checkbox" type="checkbox"<?php WP_General_Template_Functions::checked( $instance['count'] ); ?> id="<?php echo $this->get_field_id( 'count' ); ?>" name="<?php echo $this->get_field_name( 'count' ); ?>" />
 			<label for="<?php echo $this->get_field_id( 'count' ); ?>"><?php _e( 'Show post counts' ); ?></label>
 		</p>
 		<?php

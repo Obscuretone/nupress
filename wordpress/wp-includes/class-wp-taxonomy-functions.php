@@ -288,7 +288,7 @@ class WP_Taxonomy_Functions {
 	public static function get_taxonomy( $taxonomy ) {
 		global $wp_taxonomies;
 
-		if ( ! taxonomy_exists( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return false;
 		}
 
@@ -304,11 +304,11 @@ class WP_Taxonomy_Functions {
 
 	/** @see is_taxonomy_hierarchical() */
 	public static function is_taxonomy_hierarchical( $taxonomy ) {
-		if ( ! taxonomy_exists( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return false;
 		}
 
-		$taxonomy = get_taxonomy( $taxonomy );
+		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 		return $taxonomy->hierarchical;
 	}
 
@@ -316,11 +316,11 @@ class WP_Taxonomy_Functions {
 	public static function unregister_taxonomy( $taxonomy ) {
 		global $wp_taxonomies;
 
-		if ( ! taxonomy_exists( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 		}
 
-		$taxonomy_object = get_taxonomy( $taxonomy );
+		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 		// Do not allow unregistering internal taxonomies.
 		if ( $taxonomy_object->_builtin ) {
@@ -361,7 +361,7 @@ class WP_Taxonomy_Functions {
 
 		$nohier_vs_hier_defaults['menu_name'] = $nohier_vs_hier_defaults['name'];
 
-		$labels = _get_custom_object_labels( $tax, $nohier_vs_hier_defaults );
+		$labels = WP_Post_Functions::_get_custom_object_labels( $tax, $nohier_vs_hier_defaults );
 
 		if ( ! isset( $tax->labels->template_name ) && isset( $labels->singular_name ) ) {
 			/* translators: %s: Taxonomy name. */
@@ -404,7 +404,7 @@ class WP_Taxonomy_Functions {
 			return false;
 		}
 
-		if ( ! get_post_type_object( $object_type ) ) {
+		if ( ! WP_Post_Functions::get_post_type_object( $object_type ) ) {
 			return false;
 		}
 
@@ -436,7 +436,7 @@ class WP_Taxonomy_Functions {
 			return false;
 		}
 
-		if ( ! get_post_type_object( $object_type ) ) {
+		if ( ! WP_Post_Functions::get_post_type_object( $object_type ) ) {
 			return false;
 		}
 
@@ -471,7 +471,7 @@ class WP_Taxonomy_Functions {
 			$taxonomies = array( $taxonomies );
 		}
 		foreach ( (array) $taxonomies as $taxonomy ) {
-			if ( ! taxonomy_exists( $taxonomy ) ) {
+			if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 				return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 			}
 		}
@@ -516,7 +516,7 @@ class WP_Taxonomy_Functions {
 			return new WP_Error( 'invalid_term', __( 'Empty Term.' ) );
 		}
 
-		if ( $taxonomy && ! taxonomy_exists( $taxonomy ) ) {
+		if ( $taxonomy && ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 		}
 
@@ -524,7 +524,7 @@ class WP_Taxonomy_Functions {
 			$_term = $term;
 		} elseif ( is_object( $term ) ) {
 			if ( empty( $term->filter ) || 'raw' === $term->filter ) {
-				$_term = sanitize_term( $term, $taxonomy, 'raw' );
+				$_term = WP_Taxonomy_Functions::sanitize_term( $term, $taxonomy, 'raw' );
 				$_term = new WP_Term( $_term );
 			} else {
 				$_term = WP_Term::get_instance( $term->term_id );
@@ -599,7 +599,7 @@ class WP_Taxonomy_Functions {
 	public static function get_term_by( $field, $value, $taxonomy = '', $output = OBJECT, $filter = 'raw' ) {
 
 		// 'term_taxonomy_id' lookups don't require taxonomy checks.
-		if ( 'term_taxonomy_id' !== $field && ! taxonomy_exists( $taxonomy ) ) {
+		if ( 'term_taxonomy_id' !== $field && ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return false;
 		}
 
@@ -613,7 +613,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		if ( 'id' === $field || 'ID' === $field || 'term_id' === $field ) {
-			$term = get_term( (int) $value, $taxonomy, $output, $filter );
+			$term = WP_Taxonomy_Functions::get_term( (int) $value, $taxonomy, $output, $filter );
 			if ( is_wp_error( $term ) || null === $term ) {
 				$term = false;
 			}
@@ -644,7 +644,7 @@ class WP_Taxonomy_Functions {
 				return false;
 		}
 
-		$terms = get_terms( $args );
+		$terms = WP_Taxonomy_Functions::get_terms( $args );
 		if ( is_wp_error( $terms ) || empty( $terms ) ) {
 			return false;
 		}
@@ -656,18 +656,18 @@ class WP_Taxonomy_Functions {
 			$taxonomy = $term->taxonomy;
 		}
 
-		return get_term( $term, $taxonomy, $output, $filter );
+		return WP_Taxonomy_Functions::get_term( $term, $taxonomy, $output, $filter );
 	}
 
 	/** @see get_term_children() */
 	public static function get_term_children( $term_id, $taxonomy ) {
-		if ( ! taxonomy_exists( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 		}
 
 		$term_id = (int) $term_id;
 
-		$terms = _get_term_hierarchy( $taxonomy );
+		$terms = WP_Taxonomy_Functions::_get_term_hierarchy( $taxonomy );
 
 		if ( ! isset( $terms[ $term_id ] ) ) {
 			return array();
@@ -681,7 +681,7 @@ class WP_Taxonomy_Functions {
 			}
 
 			if ( isset( $terms[ $child ] ) ) {
-				$children = array_merge( $children, get_term_children( $child, $taxonomy ) );
+				$children = array_merge( $children, WP_Taxonomy_Functions::get_term_children( $child, $taxonomy ) );
 			}
 		}
 
@@ -690,7 +690,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see get_term_field() */
 	public static function get_term_field( $field, $term, $taxonomy = '', $context = 'display' ) {
-		$term = get_term( $term, $taxonomy );
+		$term = WP_Taxonomy_Functions::get_term( $term, $taxonomy );
 		if ( is_wp_error( $term ) ) {
 			return $term;
 		}
@@ -703,12 +703,12 @@ class WP_Taxonomy_Functions {
 			return '';
 		}
 
-		return sanitize_term_field( $field, $term->$field, $term->term_id, $term->taxonomy, $context );
+		return WP_Taxonomy_Functions::sanitize_term_field( $field, $term->$field, $term->term_id, $term->taxonomy, $context );
 	}
 
 	/** @see get_term_to_edit() */
 	public static function get_term_to_edit( $id, $taxonomy ) {
-		$term = get_term( $id, $taxonomy );
+		$term = WP_Taxonomy_Functions::get_term( $id, $taxonomy );
 
 		if ( is_wp_error( $term ) ) {
 			return $term;
@@ -718,7 +718,7 @@ class WP_Taxonomy_Functions {
 			return '';
 		}
 
-		return sanitize_term( $term, $taxonomy, 'edit' );
+		return WP_Taxonomy_Functions::sanitize_term( $term, $taxonomy, 'edit' );
 	}
 
 	/** @see get_terms() */
@@ -753,7 +753,7 @@ class WP_Taxonomy_Functions {
 
 		if ( ! empty( $args['taxonomy'] ) ) {
 			foreach ( $args['taxonomy'] as $taxonomy ) {
-				if ( ! taxonomy_exists( $taxonomy ) ) {
+				if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 					return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 				}
 			}
@@ -790,35 +790,35 @@ class WP_Taxonomy_Functions {
 
 	/** @see add_term_meta() */
 	public static function add_term_meta( $term_id, $meta_key, $meta_value, $unique = false ) {
-		if ( wp_term_is_shared( $term_id ) ) {
+		if ( WP_Taxonomy_Functions::wp_term_is_shared( $term_id ) ) {
 			return new WP_Error( 'ambiguous_term_id', __( 'Term meta cannot be added to terms that are shared between taxonomies.' ), $term_id );
 		}
 
-		return add_metadata( 'term', $term_id, $meta_key, $meta_value, $unique );
+		return WP_Meta_Functions::add_metadata( 'term', $term_id, $meta_key, $meta_value, $unique );
 	}
 
 	/** @see delete_term_meta() */
 	public static function delete_term_meta( $term_id, $meta_key, $meta_value = '' ) {
-		return delete_metadata( 'term', $term_id, $meta_key, $meta_value );
+		return WP_Meta_Functions::delete_metadata( 'term', $term_id, $meta_key, $meta_value );
 	}
 
 	/** @see get_term_meta() */
 	public static function get_term_meta( $term_id, $key = '', $single = false ) {
-		return get_metadata( 'term', $term_id, $key, $single );
+		return WP_Meta_Functions::get_metadata( 'term', $term_id, $key, $single );
 	}
 
 	/** @see update_term_meta() */
 	public static function update_term_meta( $term_id, $meta_key, $meta_value, $prev_value = '' ) {
-		if ( wp_term_is_shared( $term_id ) ) {
+		if ( WP_Taxonomy_Functions::wp_term_is_shared( $term_id ) ) {
 			return new WP_Error( 'ambiguous_term_id', __( 'Term meta cannot be added to terms that are shared between taxonomies.' ), $term_id );
 		}
 
-		return update_metadata( 'term', $term_id, $meta_key, $meta_value, $prev_value );
+		return WP_Meta_Functions::update_metadata( 'term', $term_id, $meta_key, $meta_value, $prev_value );
 	}
 
 	/** @see update_termmeta_cache() */
 	public static function update_termmeta_cache( $term_ids ) {
-		return update_meta_cache( 'term', $term_ids );
+		return WP_Meta_Functions::update_meta_cache( 'term', $term_ids );
 	}
 
 	/** @see wp_lazyload_term_meta() */
@@ -826,13 +826,13 @@ class WP_Taxonomy_Functions {
 		if ( empty( $term_ids ) ) {
 			return;
 		}
-		$lazyloader = wp_metadata_lazyloader();
+		$lazyloader = WP_Meta_Functions::wp_metadata_lazyloader();
 		$lazyloader->queue_objects( 'term', $term_ids );
 	}
 
 	/** @see has_term_meta() */
 	public static function has_term_meta( $term_id ) {
-		$check = wp_check_term_meta_support_prefilter( null );
+		$check = WP_Taxonomy_Functions::wp_check_term_meta_support_prefilter( null );
 		if ( null !== $check ) {
 			return $check;
 		}
@@ -851,7 +851,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see unregister_term_meta() */
 	public static function unregister_term_meta( $taxonomy, $meta_key ) {
-		return unregister_meta_key( 'term', $meta_key, $taxonomy );
+		return WP_Meta_Functions::unregister_meta_key( 'term', $meta_key, $taxonomy );
 	}
 
 	/** @see term_exists() */
@@ -905,7 +905,7 @@ class WP_Taxonomy_Functions {
 				return 0;
 			}
 			$args  = wp_parse_args( array( 'include' => array( $term ) ), $defaults );
-			$terms = get_terms( $args );
+			$terms = WP_Taxonomy_Functions::get_terms( $args );
 		} else {
 			$term = trim( wp_unslash( $term ) );
 			if ( '' === $term ) {
@@ -913,10 +913,10 @@ class WP_Taxonomy_Functions {
 			}
 
 			$args  = wp_parse_args( array( 'slug' => sanitize_title( $term ) ), $defaults );
-			$terms = get_terms( $args );
+			$terms = WP_Taxonomy_Functions::get_terms( $args );
 			if ( empty( $terms ) || is_wp_error( $terms ) ) {
 				$args  = wp_parse_args( array( 'name' => $term ), $defaults );
-				$terms = get_terms( $args );
+				$terms = WP_Taxonomy_Functions::get_terms( $args );
 			}
 		}
 
@@ -939,10 +939,10 @@ class WP_Taxonomy_Functions {
 	/** @see term_is_ancestor_of() */
 	public static function term_is_ancestor_of( $term1, $term2, $taxonomy ) {
 		if ( ! isset( $term1->term_id ) ) {
-			$term1 = get_term( $term1, $taxonomy );
+			$term1 = WP_Taxonomy_Functions::get_term( $term1, $taxonomy );
 		}
 		if ( ! isset( $term2->parent ) ) {
-			$term2 = get_term( $term2, $taxonomy );
+			$term2 = WP_Taxonomy_Functions::get_term( $term2, $taxonomy );
 		}
 
 		if ( empty( $term1->term_id ) || empty( $term2->parent ) ) {
@@ -952,7 +952,7 @@ class WP_Taxonomy_Functions {
 			return true;
 		}
 
-		return term_is_ancestor_of( $term1, get_term( $term2->parent, $taxonomy ), $taxonomy );
+		return WP_Taxonomy_Functions::term_is_ancestor_of( $term1, WP_Taxonomy_Functions::get_term( $term2->parent, $taxonomy ), $taxonomy );
 	}
 
 	/** @see sanitize_term() */
@@ -966,11 +966,11 @@ class WP_Taxonomy_Functions {
 		foreach ( (array) $fields as $field ) {
 			if ( $do_object ) {
 				if ( isset( $term->$field ) ) {
-					$term->$field = sanitize_term_field( $field, $term->$field, $term_id, $taxonomy, $context );
+					$term->$field = WP_Taxonomy_Functions::sanitize_term_field( $field, $term->$field, $term_id, $taxonomy, $context );
 				}
 			} else {
 				if ( isset( $term[ $field ] ) ) {
-					$term[ $field ] = sanitize_term_field( $field, $term[ $field ], $term_id, $taxonomy, $context );
+					$term[ $field ] = WP_Taxonomy_Functions::sanitize_term_field( $field, $term[ $field ], $term_id, $taxonomy, $context );
 				}
 			}
 		}
@@ -1149,7 +1149,7 @@ class WP_Taxonomy_Functions {
 
 		// Check whether function is used with legacy signature: `$taxonomy` and `$args`.
 		if ( $args
-			&& ( is_string( $args ) && taxonomy_exists( $args )
+			&& ( is_string( $args ) && WP_Taxonomy_Functions::taxonomy_exists( $args )
 				|| is_array( $args ) && wp_is_numeric_array( $args ) )
 		) {
 			$use_legacy_args = true;
@@ -1175,7 +1175,7 @@ class WP_Taxonomy_Functions {
 			array( 'fields' => 'count' )
 		);
 
-		return get_terms( $args );
+		return WP_Taxonomy_Functions::get_terms( $args );
 	}
 
 	/** @see wp_delete_object_term_relationships() */
@@ -1187,13 +1187,13 @@ class WP_Taxonomy_Functions {
 		}
 
 		foreach ( (array) $taxonomies as $taxonomy ) {
-			$term_ids = wp_get_object_terms( $object_id, $taxonomy, array( 'fields' => 'ids' ) );
+			$term_ids = WP_Taxonomy_Functions::wp_get_object_terms( $object_id, $taxonomy, array( 'fields' => 'ids' ) );
 			if ( ! is_array( $term_ids ) ) {
 				// Skip return value in the case of an error or the 'wp_get_object_terms' filter returning an invalid value.
 				continue;
 			}
 			$term_ids = array_map( 'intval', $term_ids );
-			wp_remove_object_terms( $object_id, $term_ids, $taxonomy );
+			WP_Taxonomy_Functions::wp_remove_object_terms( $object_id, $term_ids, $taxonomy );
 		}
 	}
 
@@ -1203,7 +1203,7 @@ class WP_Taxonomy_Functions {
 
 		$term = (int) $term;
 
-		$ids = term_exists( $term, $taxonomy );
+		$ids = WP_Taxonomy_Functions::term_exists( $term, $taxonomy );
 		if ( ! $ids ) {
 			return false;
 		}
@@ -1223,7 +1223,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		// Don't delete the default custom taxonomy term.
-		$taxonomy_object = get_taxonomy( $taxonomy );
+		$taxonomy_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 		if ( ! empty( $taxonomy_object->default_term ) ) {
 			$defaults['default'] = (int) get_option( 'default_term_' . $taxonomy );
 			if ( $defaults['default'] === $term ) {
@@ -1235,7 +1235,7 @@ class WP_Taxonomy_Functions {
 
 		if ( isset( $args['default'] ) ) {
 			$default = (int) $args['default'];
-			if ( ! term_exists( $default, $taxonomy ) ) {
+			if ( ! WP_Taxonomy_Functions::term_exists( $default, $taxonomy ) ) {
 				unset( $default );
 			}
 		}
@@ -1255,8 +1255,8 @@ class WP_Taxonomy_Functions {
 		do_action( 'pre_delete_term', $term, $taxonomy );
 
 		// Update children to point to new parent.
-		if ( is_taxonomy_hierarchical( $taxonomy ) ) {
-			$term_obj = get_term( $term, $taxonomy );
+		if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
+			$term_obj = WP_Taxonomy_Functions::get_term( $term, $taxonomy );
 			if ( is_wp_error( $term_obj ) ) {
 				return $term_obj;
 			}
@@ -1278,7 +1278,7 @@ class WP_Taxonomy_Functions {
 
 			// Clean the cache for all child terms.
 			$edit_term_ids = wp_list_pluck( $edit_ids, 'term_id' );
-			clean_term_cache( $edit_term_ids, $taxonomy );
+			WP_Taxonomy_Functions::clean_term_cache( $edit_term_ids, $taxonomy );
 
 			/**
 			 * Fires immediately after a term to delete's children are reassigned a parent.
@@ -1291,17 +1291,17 @@ class WP_Taxonomy_Functions {
 		}
 
 		// Get the term before deleting it or its term relationships so we can pass to actions below.
-		$deleted_term = get_term( $term, $taxonomy );
+		$deleted_term = WP_Taxonomy_Functions::get_term( $term, $taxonomy );
 
 		$object_ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT object_id FROM $wpdb->term_relationships WHERE term_taxonomy_id = %d", $tt_id ) );
 
 		foreach ( $object_ids as $object_id ) {
 			if ( ! isset( $default ) ) {
-				wp_remove_object_terms( $object_id, $term, $taxonomy );
+				WP_Taxonomy_Functions::wp_remove_object_terms( $object_id, $term, $taxonomy );
 				continue;
 			}
 
-			$terms = wp_get_object_terms(
+			$terms = WP_Taxonomy_Functions::wp_get_object_terms(
 				$object_id,
 				$taxonomy,
 				array(
@@ -1320,18 +1320,18 @@ class WP_Taxonomy_Functions {
 			}
 
 			$terms = array_map( 'intval', $terms );
-			wp_set_object_terms( $object_id, $terms, $taxonomy );
+			WP_Taxonomy_Functions::wp_set_object_terms( $object_id, $terms, $taxonomy );
 		}
 
 		// Clean the relationship caches for all object types using this term.
-		$tax_object = get_taxonomy( $taxonomy );
+		$tax_object = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 		foreach ( $tax_object->object_type as $object_type ) {
-			clean_object_term_cache( $object_ids, $object_type );
+			WP_Taxonomy_Functions::clean_object_term_cache( $object_ids, $object_type );
 		}
 
 		$term_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->termmeta WHERE term_id = %d ", $term ) );
 		foreach ( $term_meta_ids as $mid ) {
-			delete_metadata_by_mid( 'term', $mid );
+			WP_Meta_Functions::delete_metadata_by_mid( 'term', $mid );
 		}
 
 		/**
@@ -1359,7 +1359,7 @@ class WP_Taxonomy_Functions {
 			$wpdb->delete( $wpdb->terms, array( 'term_id' => $term ) );
 		}
 
-		clean_term_cache( $term, $taxonomy );
+		WP_Taxonomy_Functions::clean_term_cache( $term, $taxonomy );
 
 		/**
 		 * Fires after a term is deleted from the database and the cache is cleaned.
@@ -1404,7 +1404,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see wp_delete_category() */
 	public static function wp_delete_category( $cat_id ) {
-		return wp_delete_term( $cat_id, 'category' );
+		return WP_Taxonomy_Functions::wp_delete_term( $cat_id, 'category' );
 	}
 
 	/** @see wp_get_object_terms() */
@@ -1424,7 +1424,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		foreach ( $taxonomies as $taxonomy ) {
-			if ( ! taxonomy_exists( $taxonomy ) ) {
+			if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 				return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 			}
 		}
@@ -1466,12 +1466,12 @@ class WP_Taxonomy_Functions {
 		$terms = array();
 		if ( count( $taxonomies ) > 1 ) {
 			foreach ( $taxonomies as $index => $taxonomy ) {
-				$t = get_taxonomy( $taxonomy );
+				$t = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 				if ( isset( $t->args ) && is_array( $t->args ) && array_merge( $args, $t->args ) != $args ) {
 					unset( $taxonomies[ $index ] );
 
 					// Cast because a count is returned as a numeric string. The counts are summed below.
-					$terms_from_taxonomy = (array) wp_get_object_terms( $object_ids, $taxonomy, array_merge( $args, $t->args ) );
+					$terms_from_taxonomy = (array) WP_Taxonomy_Functions::wp_get_object_terms( $object_ids, $taxonomy, array_merge( $args, $t->args ) );
 
 					// Array keys should be preserved for values of $fields that use term_id for keys.
 					if ( ! empty( $args['fields'] ) && str_starts_with( $args['fields'], 'id=>' ) ) {
@@ -1482,7 +1482,7 @@ class WP_Taxonomy_Functions {
 				}
 			}
 		} else {
-			$t = get_taxonomy( $taxonomies[0] );
+			$t = WP_Taxonomy_Functions::get_taxonomy( $taxonomies[0] );
 			if ( isset( $t->args ) && is_array( $t->args ) ) {
 				$args = array_merge( $args, $t->args );
 			}
@@ -1494,7 +1494,7 @@ class WP_Taxonomy_Functions {
 		// Taxonomies registered without an 'args' param are handled here.
 		if ( ! empty( $taxonomies ) ) {
 			// Cast because a count is returned as a numeric string. The counts are summed below.
-			$terms_from_remaining_taxonomies = (array) get_terms( $args );
+			$terms_from_remaining_taxonomies = (array) WP_Taxonomy_Functions::get_terms( $args );
 
 			// Array keys should be preserved for values of $fields that use term_id for keys.
 			if ( ! empty( $args['fields'] ) && str_starts_with( $args['fields'], 'id=>' ) ) {
@@ -1545,7 +1545,7 @@ class WP_Taxonomy_Functions {
 	public static function wp_insert_term( $term, $taxonomy, $args = array() ) {
 		global $wpdb;
 
-		if ( ! taxonomy_exists( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 		}
 
@@ -1581,7 +1581,7 @@ class WP_Taxonomy_Functions {
 		);
 		$args     = wp_parse_args( $args, $defaults );
 
-		if ( (int) $args['parent'] > 0 && ! term_exists( (int) $args['parent'] ) ) {
+		if ( (int) $args['parent'] > 0 && ! WP_Taxonomy_Functions::term_exists( (int) $args['parent'] ) ) {
 			return new WP_Error( 'missing_parent', __( 'Parent term does not exist.' ) );
 		}
 
@@ -1591,7 +1591,7 @@ class WP_Taxonomy_Functions {
 		// Coerce null description to strings, to avoid database errors.
 		$args['description'] = (string) $args['description'];
 
-		$args = sanitize_term( $args, $taxonomy, 'db' );
+		$args = WP_Taxonomy_Functions::sanitize_term( $args, $taxonomy, 'db' );
 
 		// expected_slashed ($name)
 		$name        = wp_unslash( $args['name'] );
@@ -1612,7 +1612,7 @@ class WP_Taxonomy_Functions {
 
 		$term_group = 0;
 		if ( $args['alias_of'] ) {
-			$alias = get_term_by( 'slug', $args['alias_of'], $taxonomy );
+			$alias = WP_Taxonomy_Functions::get_term_by( 'slug', $args['alias_of'], $taxonomy );
 			if ( ! empty( $alias->term_group ) ) {
 				// The alias we want is already in a group, so let's use that one.
 				$term_group = $alias->term_group;
@@ -1623,7 +1623,7 @@ class WP_Taxonomy_Functions {
 				 */
 				$term_group = $wpdb->get_var( "SELECT MAX(term_group) FROM $wpdb->terms" ) + 1;
 
-				wp_update_term(
+				WP_Taxonomy_Functions::wp_update_term(
 					$alias->term_id,
 					$taxonomy,
 					array(
@@ -1637,7 +1637,7 @@ class WP_Taxonomy_Functions {
 		 * Prevent the creation of terms with duplicate names at the same level of a taxonomy hierarchy,
 		 * unless a unique slug has been explicitly provided.
 		 */
-		$name_matches = get_terms(
+		$name_matches = WP_Taxonomy_Functions::get_terms(
 			array(
 				'taxonomy'               => $taxonomy,
 				'name'                   => $name,
@@ -1662,10 +1662,10 @@ class WP_Taxonomy_Functions {
 		}
 
 		if ( $name_match ) {
-			$slug_match = get_term_by( 'slug', $slug, $taxonomy );
+			$slug_match = WP_Taxonomy_Functions::get_term_by( 'slug', $slug, $taxonomy );
 			if ( ! $slug_provided || $name_match->slug === $slug || $slug_match ) {
-				if ( is_taxonomy_hierarchical( $taxonomy ) ) {
-					$siblings = get_terms(
+				if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
+					$siblings = WP_Taxonomy_Functions::get_terms(
 						array(
 							'taxonomy'               => $taxonomy,
 							'get'                    => 'all',
@@ -1693,7 +1693,7 @@ class WP_Taxonomy_Functions {
 			}
 		}
 
-		$slug = wp_unique_term_slug( $slug, (object) $args );
+		$slug = WP_Taxonomy_Functions::wp_unique_term_slug( $slug, (object) $args );
 
 		$data = compact( 'name', 'slug', 'term_group' );
 
@@ -1775,7 +1775,7 @@ class WP_Taxonomy_Functions {
 			$term_id = (int) $duplicate_term->term_id;
 			$tt_id   = (int) $duplicate_term->term_taxonomy_id;
 
-			clean_term_cache( $term_id, $taxonomy );
+			WP_Taxonomy_Functions::clean_term_cache( $term_id, $taxonomy );
 			return array(
 				'term_id'          => $term_id,
 				'term_taxonomy_id' => $tt_id,
@@ -1830,7 +1830,7 @@ class WP_Taxonomy_Functions {
 		 */
 		$term_id = apply_filters( 'term_id_filter', $term_id, $tt_id, $args );
 
-		clean_term_cache( $term_id, $taxonomy );
+		WP_Taxonomy_Functions::clean_term_cache( $term_id, $taxonomy );
 
 		/**
 		 * Fires after a new term is created, and after the term cache has been cleaned.
@@ -1918,7 +1918,7 @@ class WP_Taxonomy_Functions {
 
 		$object_id = (int) $object_id;
 
-		if ( ! taxonomy_exists( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 		}
 
@@ -1929,7 +1929,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		if ( ! $append ) {
-			$old_tt_ids = wp_get_object_terms(
+			$old_tt_ids = WP_Taxonomy_Functions::wp_get_object_terms(
 				$object_id,
 				$taxonomy,
 				array(
@@ -1950,7 +1950,7 @@ class WP_Taxonomy_Functions {
 				continue;
 			}
 
-			$term_info = term_exists( $term, $taxonomy );
+			$term_info = WP_Taxonomy_Functions::term_exists( $term, $taxonomy );
 
 			if ( ! $term_info ) {
 				// Skip if a non-existent term ID is passed.
@@ -1958,7 +1958,7 @@ class WP_Taxonomy_Functions {
 					continue;
 				}
 
-				$term_info = wp_insert_term( $term, $taxonomy );
+				$term_info = WP_Taxonomy_Functions::wp_insert_term( $term, $taxonomy );
 			}
 
 			if ( is_wp_error( $term_info ) ) {
@@ -2008,7 +2008,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		if ( $new_tt_ids ) {
-			wp_update_term_count( $new_tt_ids, $taxonomy );
+			WP_Taxonomy_Functions::wp_update_term_count( $new_tt_ids, $taxonomy );
 		}
 
 		if ( ! $append ) {
@@ -2019,20 +2019,20 @@ class WP_Taxonomy_Functions {
 				$delete_term_ids  = $wpdb->get_col( $wpdb->prepare( "SELECT tt.term_id FROM $wpdb->term_taxonomy AS tt WHERE tt.taxonomy = %s AND tt.term_taxonomy_id IN ($in_delete_tt_ids)", $taxonomy ) );
 				$delete_term_ids  = array_map( 'intval', $delete_term_ids );
 
-				$remove = wp_remove_object_terms( $object_id, $delete_term_ids, $taxonomy );
+				$remove = WP_Taxonomy_Functions::wp_remove_object_terms( $object_id, $delete_term_ids, $taxonomy );
 				if ( is_wp_error( $remove ) ) {
 					return $remove;
 				}
 			}
 		}
 
-		$t = get_taxonomy( $taxonomy );
+		$t = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 		if ( ! $append && isset( $t->sort ) && $t->sort ) {
 			$values     = array();
 			$term_order = 0;
 
-			$final_tt_ids = wp_get_object_terms(
+			$final_tt_ids = WP_Taxonomy_Functions::wp_get_object_terms(
 				$object_id,
 				$taxonomy,
 				array(
@@ -2055,7 +2055,7 @@ class WP_Taxonomy_Functions {
 		}
 
 		wp_cache_delete( $object_id, $taxonomy . '_relationships' );
-		wp_cache_set_terms_last_changed();
+		WP_Taxonomy_Functions::wp_cache_set_terms_last_changed();
 
 		/**
 		 * Fires after an object's terms have been set.
@@ -2076,7 +2076,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see wp_add_object_terms() */
 	public static function wp_add_object_terms( $object_id, $terms, $taxonomy ) {
-		return wp_set_object_terms( $object_id, $terms, $taxonomy, true );
+		return WP_Taxonomy_Functions::wp_set_object_terms( $object_id, $terms, $taxonomy, true );
 	}
 
 	/** @see wp_remove_object_terms() */
@@ -2085,7 +2085,7 @@ class WP_Taxonomy_Functions {
 
 		$object_id = (int) $object_id;
 
-		if ( ! taxonomy_exists( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 		}
 
@@ -2100,7 +2100,7 @@ class WP_Taxonomy_Functions {
 				continue;
 			}
 
-			$term_info = term_exists( $term, $taxonomy );
+			$term_info = WP_Taxonomy_Functions::term_exists( $term, $taxonomy );
 			if ( ! $term_info ) {
 				// Skip if a non-existent term ID is passed.
 				if ( is_int( $term ) ) {
@@ -2133,7 +2133,7 @@ class WP_Taxonomy_Functions {
 			$deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->term_relationships WHERE object_id = %d AND term_taxonomy_id IN ($in_tt_ids)", $object_id ) );
 
 			wp_cache_delete( $object_id, $taxonomy . '_relationships' );
-			wp_cache_set_terms_last_changed();
+			WP_Taxonomy_Functions::wp_cache_set_terms_last_changed();
 
 			/**
 			 * Fires immediately after an object-term relationship is deleted.
@@ -2147,7 +2147,7 @@ class WP_Taxonomy_Functions {
 			 */
 			do_action( 'deleted_term_relationships', $object_id, $tt_ids, $taxonomy );
 
-			wp_update_term_count( $tt_ids, $taxonomy );
+			WP_Taxonomy_Functions::wp_update_term_count( $tt_ids, $taxonomy );
 
 			return (bool) $deleted;
 		}
@@ -2163,7 +2163,7 @@ class WP_Taxonomy_Functions {
 		$original_slug = $slug;
 
 		// As of 4.1, duplicate slugs are allowed as long as they're in different taxonomies.
-		if ( ! term_exists( $slug ) || get_option( 'db_version' ) >= 30133 && ! get_term_by( 'slug', $slug, $term->taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::term_exists( $slug ) || get_option( 'db_version' ) >= 30133 && ! WP_Taxonomy_Functions::get_term_by( 'slug', $slug, $term->taxonomy ) ) {
 			$needs_suffix = false;
 		}
 
@@ -2172,15 +2172,15 @@ class WP_Taxonomy_Functions {
 		 * by incorporating parent slugs.
 		 */
 		$parent_suffix = '';
-		if ( $needs_suffix && is_taxonomy_hierarchical( $term->taxonomy ) && ! empty( $term->parent ) ) {
+		if ( $needs_suffix && WP_Taxonomy_Functions::is_taxonomy_hierarchical( $term->taxonomy ) && ! empty( $term->parent ) ) {
 			$the_parent = $term->parent;
 			while ( ! empty( $the_parent ) ) {
-				$parent_term = get_term( $the_parent, $term->taxonomy );
+				$parent_term = WP_Taxonomy_Functions::get_term( $the_parent, $term->taxonomy );
 				if ( is_wp_error( $parent_term ) || empty( $parent_term ) ) {
 					break;
 				}
 				$parent_suffix .= '-' . $parent_term->slug;
-				if ( ! term_exists( $slug . $parent_suffix ) ) {
+				if ( ! WP_Taxonomy_Functions::term_exists( $slug . $parent_suffix ) ) {
 					break;
 				}
 
@@ -2242,14 +2242,14 @@ class WP_Taxonomy_Functions {
 	public static function wp_update_term( $term_id, $taxonomy, $args = array() ) {
 		global $wpdb;
 
-		if ( ! taxonomy_exists( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
 			return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 		}
 
 		$term_id = (int) $term_id;
 
 		// First, get all of the original args.
-		$term = get_term( $term_id, $taxonomy );
+		$term = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy );
 
 		if ( is_wp_error( $term ) ) {
 			return $term;
@@ -2274,7 +2274,7 @@ class WP_Taxonomy_Functions {
 			'slug'        => '',
 		);
 		$args        = wp_parse_args( $args, $defaults );
-		$args        = sanitize_term( $args, $taxonomy, 'db' );
+		$args        = WP_Taxonomy_Functions::sanitize_term( $args, $taxonomy, 'db' );
 		$parsed_args = $args;
 
 		// expected_slashed ($name)
@@ -2288,7 +2288,7 @@ class WP_Taxonomy_Functions {
 			return new WP_Error( 'empty_term_name', __( 'A name is required for this term.' ) );
 		}
 
-		if ( (int) $parsed_args['parent'] > 0 && ! term_exists( (int) $parsed_args['parent'] ) ) {
+		if ( (int) $parsed_args['parent'] > 0 && ! WP_Taxonomy_Functions::term_exists( (int) $parsed_args['parent'] ) ) {
 			return new WP_Error( 'missing_parent', __( 'Parent term does not exist.' ) );
 		}
 
@@ -2304,7 +2304,7 @@ class WP_Taxonomy_Functions {
 
 		$term_group = $parsed_args['term_group'] ?? 0;
 		if ( $args['alias_of'] ) {
-			$alias = get_term_by( 'slug', $args['alias_of'], $taxonomy );
+			$alias = WP_Taxonomy_Functions::get_term_by( 'slug', $args['alias_of'], $taxonomy );
 			if ( ! empty( $alias->term_group ) ) {
 				// The alias we want is already in a group, so let's use that one.
 				$term_group = $alias->term_group;
@@ -2315,7 +2315,7 @@ class WP_Taxonomy_Functions {
 				 */
 				$term_group = $wpdb->get_var( "SELECT MAX(term_group) FROM $wpdb->terms" ) + 1;
 
-				wp_update_term(
+				WP_Taxonomy_Functions::wp_update_term(
 					$alias->term_id,
 					$taxonomy,
 					array(
@@ -2343,14 +2343,14 @@ class WP_Taxonomy_Functions {
 		$parent = (int) apply_filters( 'wp_update_term_parent', $args['parent'], $term_id, $taxonomy, $parsed_args, $args );
 
 		// Check for duplicate slug.
-		$duplicate = get_term_by( 'slug', $slug, $taxonomy );
+		$duplicate = WP_Taxonomy_Functions::get_term_by( 'slug', $slug, $taxonomy );
 		if ( $duplicate && $duplicate->term_id !== $term_id ) {
 			/*
 			 * If an empty slug was passed or the parent changed, reset the slug to something unique.
 			 * Otherwise, bail.
 			 */
 			if ( $empty_slug || ( $parent !== (int) $term['parent'] ) ) {
-				$slug = wp_unique_term_slug( $slug, (object) $args );
+				$slug = WP_Taxonomy_Functions::wp_unique_term_slug( $slug, (object) $args );
 			} else {
 				/* translators: %s: Taxonomy term slug. */
 				return new WP_Error( 'duplicate_term_slug', sprintf( __( 'The slug &#8220;%s&#8221; is already in use by another term.' ), $slug ) );
@@ -2360,7 +2360,7 @@ class WP_Taxonomy_Functions {
 		$tt_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT tt.term_taxonomy_id FROM $wpdb->term_taxonomy AS tt INNER JOIN $wpdb->terms AS t ON tt.term_id = t.term_id WHERE tt.taxonomy = %s AND t.term_id = %d", $taxonomy, $term_id ) );
 
 		// Check whether this is a shared term that needs splitting.
-		$_term_id = _split_shared_term( $term_id, $tt_id );
+		$_term_id = WP_Taxonomy_Functions::_split_shared_term( $term_id, $tt_id );
 		if ( ! is_wp_error( $_term_id ) ) {
 			$term_id = $_term_id;
 		}
@@ -2476,7 +2476,7 @@ class WP_Taxonomy_Functions {
 		/** This filter is documented in wp-includes/taxonomy.php */
 		$term_id = apply_filters( 'term_id_filter', $term_id, $tt_id, $args );
 
-		clean_term_cache( $term_id, $taxonomy );
+		WP_Taxonomy_Functions::clean_term_cache( $term_id, $taxonomy );
 
 		/**
 		 * Fires after a term has been updated, and the term cache has been cleaned.
@@ -2534,7 +2534,7 @@ class WP_Taxonomy_Functions {
 			$_defer = $defer;
 			// Flush any deferred counts.
 			if ( ! $defer ) {
-				wp_update_term_count( null, null, true );
+				WP_Taxonomy_Functions::wp_update_term_count( null, null, true );
 			}
 		}
 
@@ -2547,7 +2547,7 @@ class WP_Taxonomy_Functions {
 
 		if ( $do_deferred ) {
 			foreach ( (array) array_keys( $_deferred ) as $tax ) {
-				wp_update_term_count_now( $_deferred[ $tax ], $tax );
+				WP_Taxonomy_Functions::wp_update_term_count_now( $_deferred[ $tax ], $tax );
 				unset( $_deferred[ $tax ] );
 			}
 		}
@@ -2560,19 +2560,19 @@ class WP_Taxonomy_Functions {
 			$terms = array( $terms );
 		}
 
-		if ( wp_defer_term_counting() ) {
+		if ( WP_Taxonomy_Functions::wp_defer_term_counting() ) {
 			$_deferred[ $taxonomy ] = array_unique( array_merge( $_deferred[ $taxonomy ] ?? array(), $terms ) );
 			return true;
 		}
 
-		return wp_update_term_count_now( $terms, $taxonomy );
+		return WP_Taxonomy_Functions::wp_update_term_count_now( $terms, $taxonomy );
 	}
 
 	/** @see wp_update_term_count_now() */
 	public static function wp_update_term_count_now( $terms, $taxonomy ) {
 		$terms = array_map( 'intval', $terms );
 
-		$taxonomy = get_taxonomy( $taxonomy );
+		$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 		if ( ! empty( $taxonomy->update_count_callback ) ) {
 			call_user_func( $taxonomy->update_count_callback, $terms, $taxonomy );
 		} else {
@@ -2585,14 +2585,14 @@ class WP_Taxonomy_Functions {
 
 			if ( array_filter( $object_types, 'post_type_exists' ) == $object_types ) {
 				// Only post types are attached to this taxonomy.
-				_update_post_term_count( $terms, $taxonomy );
+				WP_Taxonomy_Functions::_update_post_term_count( $terms, $taxonomy );
 			} else {
 				// Default count updater.
-				_update_generic_term_count( $terms, $taxonomy );
+				WP_Taxonomy_Functions::_update_generic_term_count( $terms, $taxonomy );
 			}
 		}
 
-		clean_term_cache( $terms, '', false );
+		WP_Taxonomy_Functions::clean_term_cache( $terms, '', false );
 
 		return true;
 	}
@@ -2609,13 +2609,13 @@ class WP_Taxonomy_Functions {
 			$object_ids = array( $object_ids );
 		}
 
-		$taxonomies = get_object_taxonomies( $object_type );
+		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $object_type );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			wp_cache_delete_multiple( $object_ids, "{$taxonomy}_relationships" );
 		}
 
-		wp_cache_set_terms_last_changed();
+		WP_Taxonomy_Functions::wp_cache_set_terms_last_changed();
 
 		/**
 		 * Fires after the object term cache has been cleaned.
@@ -2661,7 +2661,7 @@ class WP_Taxonomy_Functions {
 
 		foreach ( $taxonomies as $taxonomy ) {
 			if ( $clean_taxonomy ) {
-				clean_taxonomy_cache( $taxonomy );
+				WP_Taxonomy_Functions::clean_taxonomy_cache( $taxonomy );
 			}
 
 			/**
@@ -2677,19 +2677,19 @@ class WP_Taxonomy_Functions {
 			do_action( 'clean_term_cache', $ids, $taxonomy, $clean_taxonomy );
 		}
 
-		wp_cache_set_terms_last_changed();
+		WP_Taxonomy_Functions::wp_cache_set_terms_last_changed();
 	}
 
 	/** @see clean_taxonomy_cache() */
 	public static function clean_taxonomy_cache( $taxonomy ) {
 		wp_cache_delete( 'all_ids', $taxonomy );
 		wp_cache_delete( 'get', $taxonomy );
-		wp_cache_set_terms_last_changed();
+		WP_Taxonomy_Functions::wp_cache_set_terms_last_changed();
 
 		// Regenerate cached hierarchy.
-		if ( is_taxonomy_hierarchical( $taxonomy ) ) {
-			delete_option( "{$taxonomy}_children" );
-			_get_term_hierarchy( $taxonomy );
+		if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
+			WP_Option_Functions::delete_option( "{$taxonomy}_children" );
+			WP_Taxonomy_Functions::_get_term_hierarchy( $taxonomy );
 		}
 
 		/**
@@ -2722,11 +2722,11 @@ class WP_Taxonomy_Functions {
 		}
 
 		// Fill the term objects.
-		_prime_term_caches( $term_ids );
+		WP_Taxonomy_Functions::_prime_term_caches( $term_ids );
 
 		$terms = array();
 		foreach ( $term_ids as $term_id ) {
-			$term = get_term( $term_id, $taxonomy );
+			$term = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy );
 			if ( is_wp_error( $term ) ) {
 				return $term;
 			}
@@ -2750,7 +2750,7 @@ class WP_Taxonomy_Functions {
 		$object_ids     = array_map( 'intval', $object_ids );
 		$non_cached_ids = array();
 
-		$taxonomies = get_object_taxonomies( $object_type );
+		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $object_type );
 
 		foreach ( $taxonomies as $taxonomy ) {
 			$cache_values = wp_cache_get_multiple( (array) $object_ids, "{$taxonomy}_relationships" );
@@ -2768,7 +2768,7 @@ class WP_Taxonomy_Functions {
 
 		$non_cached_ids = array_unique( $non_cached_ids );
 
-		$terms = wp_get_object_terms(
+		$terms = WP_Taxonomy_Functions::wp_get_object_terms(
 			$non_cached_ids,
 			$taxonomies,
 			array(
@@ -2819,7 +2819,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see _get_term_hierarchy() */
 	public static function _get_term_hierarchy( $taxonomy ) {
-		if ( ! is_taxonomy_hierarchical( $taxonomy ) ) {
+		if ( ! WP_Taxonomy_Functions::is_taxonomy_hierarchical( $taxonomy ) ) {
 			return array();
 		}
 		$children = get_option( "{$taxonomy}_children" );
@@ -2828,7 +2828,7 @@ class WP_Taxonomy_Functions {
 			return $children;
 		}
 		$children = array();
-		$terms    = get_terms(
+		$terms    = WP_Taxonomy_Functions::get_terms(
 			array(
 				'taxonomy'               => $taxonomy,
 				'get'                    => 'all',
@@ -2855,11 +2855,11 @@ class WP_Taxonomy_Functions {
 		if ( ! empty( $non_cached_ids ) ) {
 			$fresh_terms = $wpdb->get_results( sprintf( "SELECT t.*, tt.* FROM $wpdb->terms AS t INNER JOIN $wpdb->term_taxonomy AS tt ON t.term_id = tt.term_id WHERE t.term_id IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) );
 
-			update_term_cache( $fresh_terms );
+			WP_Taxonomy_Functions::update_term_cache( $fresh_terms );
 		}
 
 		if ( $update_meta_cache ) {
-			wp_lazyload_term_meta( $term_ids );
+			WP_Taxonomy_Functions::wp_lazyload_term_meta( $term_ids );
 		}
 	}
 
@@ -3017,14 +3017,14 @@ class WP_Taxonomy_Functions {
 					array( 'parent' => $new_term_id ),
 					array( 'term_taxonomy_id' => $child_tt_id )
 				);
-				clean_term_cache( (int) $child_tt_id, '', false );
+				WP_Taxonomy_Functions::clean_term_cache( (int) $child_tt_id, '', false );
 			}
 		} else {
 			// If the term has no children, we must force its taxonomy cache to be rebuilt separately.
-			clean_term_cache( $new_term_id, $term_taxonomy->taxonomy, false );
+			WP_Taxonomy_Functions::clean_term_cache( $new_term_id, $term_taxonomy->taxonomy, false );
 		}
 
-		clean_term_cache( $term_id, $term_taxonomy->taxonomy, false );
+		WP_Taxonomy_Functions::clean_term_cache( $term_id, $term_taxonomy->taxonomy, false );
 
 		/*
 		 * Taxonomy cache clearing is delayed to avoid race conditions that may occur when
@@ -3037,7 +3037,7 @@ class WP_Taxonomy_Functions {
 		$taxonomies_to_clean    = array_merge( $taxonomies_to_clean, $shared_term_taxonomies );
 
 		foreach ( $taxonomies_to_clean as $taxonomy_to_clean ) {
-			clean_taxonomy_cache( $taxonomy_to_clean );
+			WP_Taxonomy_Functions::clean_taxonomy_cache( $taxonomy_to_clean );
 		}
 
 		// Keep a record of term_ids that have been split, keyed by old term_id. See wp_get_split_term().
@@ -3090,7 +3090,7 @@ class WP_Taxonomy_Functions {
 
 			// Bail if we were unable to create a lock, or if the existing lock is still valid.
 			if ( ! $lock_result || ( $lock_result > ( time() - HOUR_IN_SECONDS ) ) ) {
-				wp_schedule_single_event( time() + ( 5 * MINUTE_IN_SECONDS ), 'wp_split_shared_term_batch' );
+				WP_Cron_Functions::wp_schedule_single_event( time() + ( 5 * MINUTE_IN_SECONDS ), 'wp_split_shared_term_batch' );
 				return;
 			}
 		}
@@ -3110,12 +3110,12 @@ class WP_Taxonomy_Functions {
 		// No more terms, we're done here.
 		if ( ! $shared_terms ) {
 			update_option( 'finished_splitting_shared_terms', true );
-			delete_option( $lock_name );
+			WP_Option_Functions::delete_option( $lock_name );
 			return;
 		}
 
 		// Shared terms found? We'll need to run this script again.
-		wp_schedule_single_event( time() + ( 2 * MINUTE_IN_SECONDS ), 'wp_split_shared_term_batch' );
+		WP_Cron_Functions::wp_schedule_single_event( time() + ( 2 * MINUTE_IN_SECONDS ), 'wp_split_shared_term_batch' );
 
 		// Rekey shared term array for faster lookups.
 		$_shared_terms = array();
@@ -3150,24 +3150,24 @@ class WP_Taxonomy_Functions {
 			}
 
 			// Split the term.
-			$split_term_data[ $term_id ][ $shared_tt->taxonomy ] = _split_shared_term( $shared_terms[ $term_id ], $shared_tt, false );
+			$split_term_data[ $term_id ][ $shared_tt->taxonomy ] = WP_Taxonomy_Functions::_split_shared_term( $shared_terms[ $term_id ], $shared_tt, false );
 		}
 
 		// Rebuild the cached hierarchy for each affected taxonomy.
 		foreach ( array_keys( $taxonomies ) as $tax ) {
-			delete_option( "{$tax}_children" );
-			_get_term_hierarchy( $tax );
+			WP_Option_Functions::delete_option( "{$tax}_children" );
+			WP_Taxonomy_Functions::_get_term_hierarchy( $tax );
 		}
 
 		update_option( '_split_terms', $split_term_data );
 
-		delete_option( $lock_name );
+		WP_Option_Functions::delete_option( $lock_name );
 	}
 
 	/** @see _wp_check_for_scheduled_split_terms() */
 	public static function _wp_check_for_scheduled_split_terms() {
-		if ( ! get_option( 'finished_splitting_shared_terms' ) && ! wp_next_scheduled( 'wp_split_shared_term_batch' ) ) {
-			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'wp_split_shared_term_batch' );
+		if ( ! get_option( 'finished_splitting_shared_terms' ) && ! WP_Cron_Functions::wp_next_scheduled( 'wp_split_shared_term_batch' ) ) {
+			WP_Cron_Functions::wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'wp_split_shared_term_batch' );
 		}
 	}
 
@@ -3203,7 +3203,7 @@ class WP_Taxonomy_Functions {
 
 		if ( $post_ids ) {
 			foreach ( $post_ids as $post_id ) {
-				update_post_meta( $post_id, '_menu_item_object_id', $new_term_id, $term_id );
+				WP_Post_Functions::update_post_meta( $post_id, '_menu_item_object_id', $new_term_id, $term_id );
 			}
 		}
 	}
@@ -3215,13 +3215,13 @@ class WP_Taxonomy_Functions {
 		}
 
 		// Update menu locations.
-		$locations = get_nav_menu_locations();
+		$locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 		foreach ( $locations as $location => $menu_id ) {
 			if ( $term_id === $menu_id ) {
 				$locations[ $location ] = $new_term_id;
 			}
 		}
-		set_theme_mod( 'nav_menu_locations', $locations );
+		WP_Theme_Functions::set_theme_mod( 'nav_menu_locations', $locations );
 	}
 
 	/** @see wp_get_split_terms() */
@@ -3238,7 +3238,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see wp_get_split_term() */
 	public static function wp_get_split_term( $old_term_id, $taxonomy ) {
-		$split_terms = wp_get_split_terms( $old_term_id );
+		$split_terms = WP_Taxonomy_Functions::wp_get_split_terms( $old_term_id );
 
 		$term_id = false;
 		if ( isset( $split_terms[ $taxonomy ] ) ) {
@@ -3267,9 +3267,9 @@ class WP_Taxonomy_Functions {
 
 		if ( ! is_object( $term ) ) {
 			if ( is_int( $term ) ) {
-				$term = get_term( $term, $taxonomy );
+				$term = WP_Taxonomy_Functions::get_term( $term, $taxonomy );
 			} else {
-				$term = get_term_by( 'slug', $term, $taxonomy );
+				$term = WP_Taxonomy_Functions::get_term_by( 'slug', $term, $taxonomy );
 			}
 		}
 
@@ -3296,7 +3296,7 @@ class WP_Taxonomy_Functions {
 		$termlink = apply_filters( 'pre_term_link', $termlink, $term );
 
 		$slug = $term->slug;
-		$t    = get_taxonomy( $taxonomy );
+		$t    = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 
 		if ( empty( $termlink ) ) {
 			if ( 'category' === $taxonomy ) {
@@ -3306,13 +3306,13 @@ class WP_Taxonomy_Functions {
 			} else {
 				$termlink = "?taxonomy=$taxonomy&term=$slug";
 			}
-			$termlink = home_url( $termlink );
+			$termlink = WP_Link_Template_Functions::home_url( $termlink );
 		} else {
 			if ( ! empty( $t->rewrite['hierarchical'] ) ) {
 				$hierarchical_slugs = array();
-				$ancestors          = get_ancestors( $term->term_id, $taxonomy, 'taxonomy' );
+				$ancestors          = WP_Taxonomy_Functions::get_ancestors( $term->term_id, $taxonomy, 'taxonomy' );
 				foreach ( (array) $ancestors as $ancestor ) {
-					$ancestor_term        = get_term( $ancestor, $taxonomy );
+					$ancestor_term        = WP_Taxonomy_Functions::get_term( $ancestor, $taxonomy );
 					$hierarchical_slugs[] = $ancestor_term->slug;
 				}
 				$hierarchical_slugs   = array_reverse( $hierarchical_slugs );
@@ -3321,7 +3321,7 @@ class WP_Taxonomy_Functions {
 			} else {
 				$termlink = str_replace( "%$taxonomy%", $slug, $termlink );
 			}
-			$termlink = home_url( user_trailingslashit( $termlink, 'category' ) );
+			$termlink = WP_Link_Template_Functions::home_url( WP_Link_Template_Functions::user_trailingslashit( $termlink, 'category' ) );
 		}
 
 		// Back compat filters.
@@ -3376,12 +3376,12 @@ class WP_Taxonomy_Functions {
 
 		$parsed_args = wp_parse_args( $args, $defaults );
 
-		echo $parsed_args['before'] . implode( $parsed_args['sep'], get_the_taxonomies( $parsed_args['post'], $parsed_args ) ) . $parsed_args['after'];
+		echo $parsed_args['before'] . implode( $parsed_args['sep'], WP_Taxonomy_Functions::get_the_taxonomies( $parsed_args['post'], $parsed_args ) ) . $parsed_args['after'];
 	}
 
 	/** @see get_the_taxonomies() */
 	public static function get_the_taxonomies( $post = 0, $args = array() ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		$args = wp_parse_args(
 			$args,
@@ -3398,8 +3398,8 @@ class WP_Taxonomy_Functions {
 			return $taxonomies;
 		}
 
-		foreach ( get_object_taxonomies( $post ) as $taxonomy ) {
-			$t = (array) get_taxonomy( $taxonomy );
+		foreach ( WP_Taxonomy_Functions::get_object_taxonomies( $post ) as $taxonomy ) {
+			$t = (array) WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 			if ( empty( $t['label'] ) ) {
 				$t['label'] = $taxonomy;
 			}
@@ -3413,14 +3413,14 @@ class WP_Taxonomy_Functions {
 				$t['term_template'] = $args['term_template'];
 			}
 
-			$terms = get_object_term_cache( $post->ID, $taxonomy );
+			$terms = WP_Taxonomy_Functions::get_object_term_cache( $post->ID, $taxonomy );
 			if ( false === $terms ) {
-				$terms = wp_get_object_terms( $post->ID, $taxonomy, $t['args'] );
+				$terms = WP_Taxonomy_Functions::wp_get_object_terms( $post->ID, $taxonomy, $t['args'] );
 			}
 			$links = array();
 
 			foreach ( $terms as $term ) {
-				$links[] = wp_sprintf( $t['term_template'], esc_attr( get_term_link( $term ) ), $term->name );
+				$links[] = wp_sprintf( $t['term_template'], esc_attr( WP_Taxonomy_Functions::get_term_link( $term ) ), $term->name );
 			}
 			if ( $links ) {
 				$taxonomies[ $taxonomy ] = wp_sprintf( $t['template'], $t['label'], $links, $terms );
@@ -3431,9 +3431,9 @@ class WP_Taxonomy_Functions {
 
 	/** @see get_post_taxonomies() */
 	public static function get_post_taxonomies( $post = 0 ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
-		return get_object_taxonomies( $post );
+		return WP_Taxonomy_Functions::get_object_taxonomies( $post );
 	}
 
 	/** @see is_object_in_term() */
@@ -3443,9 +3443,9 @@ class WP_Taxonomy_Functions {
 			return new WP_Error( 'invalid_object', __( 'Invalid object ID.' ) );
 		}
 
-		$object_terms = get_object_term_cache( $object_id, $taxonomy );
+		$object_terms = WP_Taxonomy_Functions::get_object_term_cache( $object_id, $taxonomy );
 		if ( false === $object_terms ) {
-			$object_terms = wp_get_object_terms( $object_id, $taxonomy, array( 'update_term_meta_cache' => false ) );
+			$object_terms = WP_Taxonomy_Functions::wp_get_object_terms( $object_id, $taxonomy, array( 'update_term_meta_cache' => false ) );
 			if ( is_wp_error( $object_terms ) ) {
 				return $object_terms;
 			}
@@ -3501,7 +3501,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see is_object_in_taxonomy() */
 	public static function is_object_in_taxonomy( $object_type, $taxonomy ) {
-		$taxonomies = get_object_taxonomies( $object_type );
+		$taxonomies = WP_Taxonomy_Functions::get_object_taxonomies( $object_type );
 		if ( empty( $taxonomies ) ) {
 			return false;
 		}
@@ -3521,21 +3521,21 @@ class WP_Taxonomy_Functions {
 		}
 
 		if ( ! $resource_type ) {
-			if ( is_taxonomy_hierarchical( $object_type ) ) {
+			if ( WP_Taxonomy_Functions::is_taxonomy_hierarchical( $object_type ) ) {
 				$resource_type = 'taxonomy';
-			} elseif ( post_type_exists( $object_type ) ) {
+			} elseif ( WP_Post_Functions::post_type_exists( $object_type ) ) {
 				$resource_type = 'post_type';
 			}
 		}
 
 		if ( 'taxonomy' === $resource_type ) {
-			$term = get_term( $object_id, $object_type );
+			$term = WP_Taxonomy_Functions::get_term( $object_id, $object_type );
 			while ( ! is_wp_error( $term ) && ! empty( $term->parent ) && ! in_array( $term->parent, $ancestors, true ) ) {
 				$ancestors[] = (int) $term->parent;
-				$term        = get_term( $term->parent, $object_type );
+				$term        = WP_Taxonomy_Functions::get_term( $term->parent, $object_type );
 			}
 		} elseif ( 'post_type' === $resource_type ) {
-			$ancestors = get_post_ancestors( $object_id );
+			$ancestors = WP_Post_Functions::get_post_ancestors( $object_id );
 		}
 
 		/**
@@ -3554,7 +3554,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see wp_get_term_taxonomy_parent_id() */
 	public static function wp_get_term_taxonomy_parent_id( $term_id, $taxonomy ) {
-		$term = get_term( $term_id, $taxonomy );
+		$term = WP_Taxonomy_Functions::get_term( $term_id, $taxonomy );
 		if ( ! $term || is_wp_error( $term ) ) {
 			return false;
 		}
@@ -3586,7 +3586,7 @@ class WP_Taxonomy_Functions {
 
 		// There's a loop, but it doesn't contain $term_id. Break the loop.
 		foreach ( array_keys( $loop ) as $loop_member ) {
-			wp_update_term( $loop_member, $taxonomy, array( 'parent' => 0 ) );
+			WP_Taxonomy_Functions::wp_update_term( $loop_member, $taxonomy, array( 'parent' => 0 ) );
 		}
 
 		return $parent_term;
@@ -3595,7 +3595,7 @@ class WP_Taxonomy_Functions {
 	/** @see is_taxonomy_viewable() */
 	public static function is_taxonomy_viewable( $taxonomy ) {
 		if ( is_scalar( $taxonomy ) ) {
-			$taxonomy = get_taxonomy( $taxonomy );
+			$taxonomy = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
 			if ( ! $taxonomy ) {
 				return false;
 			}
@@ -3606,13 +3606,13 @@ class WP_Taxonomy_Functions {
 
 	/** @see is_term_publicly_viewable() */
 	public static function is_term_publicly_viewable( $term ) {
-		$term = get_term( $term );
+		$term = WP_Taxonomy_Functions::get_term( $term );
 
 		if ( ! $term ) {
 			return false;
 		}
 
-		return is_taxonomy_viewable( $term->taxonomy );
+		return WP_Taxonomy_Functions::is_taxonomy_viewable( $term->taxonomy );
 	}
 
 	/** @see wp_cache_set_terms_last_changed() */

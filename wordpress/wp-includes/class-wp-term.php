@@ -159,7 +159,7 @@ final class WP_Term {
 			} else {
 				// If the term is shared only with invalid taxonomies, return the one valid term.
 				foreach ( $terms as $t ) {
-					if ( ! taxonomy_exists( $t->taxonomy ) ) {
+					if ( ! WP_Taxonomy_Functions::taxonomy_exists( $t->taxonomy ) ) {
 						continue;
 					}
 
@@ -177,11 +177,11 @@ final class WP_Term {
 			}
 
 			// Don't return terms from invalid taxonomies.
-			if ( ! taxonomy_exists( $_term->taxonomy ) ) {
+			if ( ! WP_Taxonomy_Functions::taxonomy_exists( $_term->taxonomy ) ) {
 				return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy.' ) );
 			}
 
-			$_term = sanitize_term( $_term, $_term->taxonomy, 'raw' );
+			$_term = WP_Taxonomy_Functions::sanitize_term( $_term, $_term->taxonomy, 'raw' );
 
 			// Don't cache terms that are shared between taxonomies.
 			if ( 1 === count( $terms ) ) {
@@ -217,7 +217,7 @@ final class WP_Term {
 	 * @param string $filter Filter context. Accepts 'edit', 'db', 'display', 'attribute', 'js', 'rss', or 'raw'.
 	 */
 	public function filter( $filter ) {
-		sanitize_term( $this, $this->taxonomy, $filter );
+		WP_Taxonomy_Functions::sanitize_term( $this, $this->taxonomy, $filter );
 	}
 
 	/**
@@ -248,7 +248,7 @@ final class WP_Term {
 					$data->{$column} = $this->{$column} ?? null;
 				}
 
-				return sanitize_term( $data, $data->taxonomy, 'raw' );
+				return WP_Taxonomy_Functions::sanitize_term( $data, $data->taxonomy, 'raw' );
 		}
 	}
 }

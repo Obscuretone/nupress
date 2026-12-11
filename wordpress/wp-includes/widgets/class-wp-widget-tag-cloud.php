@@ -48,7 +48,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 			if ( 'post_tag' === $current_taxonomy ) {
 				$title = __( 'Tags' );
 			} else {
-				$tax   = get_taxonomy( $current_taxonomy );
+				$tax   = WP_Taxonomy_Functions::get_taxonomy( $current_taxonomy );
 				$title = $tax->labels->name;
 			}
 		}
@@ -57,7 +57,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 
 		$show_count = ! empty( $instance['count'] );
 
-		$tag_cloud = wp_tag_cloud(
+		$tag_cloud = WP_Category_Template_Functions::wp_tag_cloud(
 			/**
 			 * Filters the taxonomy used in the Tag Cloud widget.
 			 *
@@ -152,7 +152,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 			<input type="text" class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo esc_attr( $title ); ?>" />
 		</p>
 		<?php
-		$taxonomies       = get_taxonomies( array( 'show_tagcloud' => true ), 'object' );
+		$taxonomies       = WP_Taxonomy_Functions::get_taxonomies( array( 'show_tagcloud' => true ), 'object' );
 		$current_taxonomy = $this->_get_current_taxonomy( $instance );
 
 		switch ( count( $taxonomies ) ) {
@@ -182,7 +182,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 					<label for="<?php echo $this->get_field_id( 'taxonomy' ); ?>"><?php _e( 'Taxonomy:' ); ?></label>
 					<select class="widefat" id="<?php echo $this->get_field_id( 'taxonomy' ); ?>" name="<?php echo $this->get_field_name( 'taxonomy' ); ?>">
 					<?php foreach ( $taxonomies as $taxonomy => $tax ) : ?>
-						<option value="<?php echo esc_attr( $taxonomy ); ?>" <?php selected( $taxonomy, $current_taxonomy ); ?>>
+						<option value="<?php echo esc_attr( $taxonomy ); ?>" <?php WP_General_Template_Functions::selected( $taxonomy, $current_taxonomy ); ?>>
 							<?php echo esc_html( $tax->labels->name ); ?>
 						</option>
 					<?php endforeach; ?>
@@ -194,7 +194,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 		if ( count( $taxonomies ) > 0 ) {
 			?>
 			<p>
-				<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'count' ); ?>" name="<?php echo $this->get_field_name( 'count' ); ?>" <?php checked( $count, true ); ?> />
+				<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'count' ); ?>" name="<?php echo $this->get_field_name( 'count' ); ?>" <?php WP_General_Template_Functions::checked( $count, true ); ?> />
 				<label for="<?php echo $this->get_field_id( 'count' ); ?>"><?php _e( 'Show tag counts' ); ?></label>
 			</p>
 			<?php
@@ -210,7 +210,7 @@ class WP_Widget_Tag_Cloud extends WP_Widget {
 	 * @return string Name of the current taxonomy if set, otherwise 'post_tag'.
 	 */
 	public function _get_current_taxonomy( $instance ) {
-		if ( ! empty( $instance['taxonomy'] ) && taxonomy_exists( $instance['taxonomy'] ) ) {
+		if ( ! empty( $instance['taxonomy'] ) && WP_Taxonomy_Functions::taxonomy_exists( $instance['taxonomy'] ) ) {
 			return $instance['taxonomy'];
 		}
 

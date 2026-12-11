@@ -42,7 +42,7 @@ class WP_Widget_Media_Audio extends WP_Widget_Media {
 				'missing_attachment'         => sprintf(
 					/* translators: %s: URL to media library. */
 					__( 'That audio file cannot be found. Check your <a href="%s">media library</a> and make sure it was not deleted.' ),
-					esc_url( admin_url( 'upload.php' ) )
+					esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) )
 				),
 				/* translators: %d: Widget count. */
 				'media_library_state_multi'  => _n_noop( 'Audio Widget (%d)', 'Audio Widget (%d)' ),
@@ -103,11 +103,11 @@ class WP_Widget_Media_Audio extends WP_Widget_Media {
 		$attachment = null;
 
 		if ( $this->is_attachment_with_mime_type( $instance['attachment_id'], $this->widget_options['mime_type'] ) ) {
-			$attachment = get_post( $instance['attachment_id'] );
+			$attachment = WP_Post_Functions::get_post( $instance['attachment_id'] );
 		}
 
 		if ( $attachment ) {
-			$src = wp_get_attachment_url( $attachment->ID );
+			$src = WP_Post_Functions::wp_get_attachment_url( $attachment->ID );
 		} else {
 			$src = $instance['url'];
 		}

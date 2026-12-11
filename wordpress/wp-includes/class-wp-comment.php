@@ -408,10 +408,10 @@ final class WP_Comment {
 		 * safe to overwrite in the 'ids' branch.
 		 */
 		if ( ! empty( $_args['count'] ) ) {
-			return get_comments( $_args );
+			return WP_Comment_Functions::get_comments( $_args );
 		} elseif ( isset( $_args['fields'] ) && 'ids' === $_args['fields'] ) {
 			$_args['count'] = false; // For static analysis of the conditional return type.
-			return get_comments( $_args );
+			return WP_Comment_Functions::get_comments( $_args );
 		}
 
 		// Only WP_Comment objects are returned past this point. Stated positively for static analysis.
@@ -422,7 +422,7 @@ final class WP_Comment {
 			if ( $this->populated_children ) {
 				$this->children = array();
 			} else {
-				$this->children = get_comments( $_args );
+				$this->children = WP_Comment_Functions::get_comments( $_args );
 			}
 		}
 
@@ -495,7 +495,7 @@ final class WP_Comment {
 	 */
 	public function __isset( $name ) {
 		if ( in_array( $name, $this->post_fields, true ) && 0 !== (int) $this->comment_post_ID ) {
-			$post = get_post( (int) $this->comment_post_ID );
+			$post = WP_Post_Functions::get_post( (int) $this->comment_post_ID );
 			return $post && property_exists( $post, $name );
 		}
 
@@ -516,7 +516,7 @@ final class WP_Comment {
 	 */
 	public function __get( $name ) {
 		if ( in_array( $name, $this->post_fields, true ) && 0 !== (int) $this->comment_post_ID ) {
-			$post = get_post( (int) $this->comment_post_ID );
+			$post = WP_Post_Functions::get_post( (int) $this->comment_post_ID );
 			if ( ! $post ) {
 				return null;
 			}

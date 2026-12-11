@@ -77,7 +77,7 @@ class WP_Widget_Links extends WP_Widget {
 		 * @param array $widget_links_args An array of arguments to retrieve the links list.
 		 * @param array $instance          The settings for the particular instance of the widget.
 		 */
-		wp_list_bookmarks( apply_filters( 'widget_links_args', $widget_links_args, $instance ) );
+		WP_Bookmark_Template_Functions::wp_list_bookmarks( apply_filters( 'widget_links_args', $widget_links_args, $instance ) );
 	}
 
 	/**
@@ -137,7 +137,7 @@ class WP_Widget_Links extends WP_Widget {
 				'limit'       => -1,
 			)
 		);
-		$link_cats = get_terms( array( 'taxonomy' => 'link_category' ) );
+		$link_cats = WP_Taxonomy_Functions::get_terms( array( 'taxonomy' => 'link_category' ) );
 		$limit     = (int) $instance['limit'];
 		if ( ! $limit ) {
 			$limit = -1;
@@ -148,34 +148,34 @@ class WP_Widget_Links extends WP_Widget {
 			<select class="widefat" id="<?php echo $this->get_field_id( 'category' ); ?>" name="<?php echo $this->get_field_name( 'category' ); ?>">
 				<option value=""><?php _ex( 'All Links', 'links widget' ); ?></option>
 				<?php foreach ( $link_cats as $link_cat ) : ?>
-					<option value="<?php echo (int) $link_cat->term_id; ?>" <?php selected( $instance['category'], $link_cat->term_id ); ?>>
+					<option value="<?php echo (int) $link_cat->term_id; ?>" <?php WP_General_Template_Functions::selected( $instance['category'], $link_cat->term_id ); ?>>
 						<?php echo esc_html( $link_cat->name ); ?>
 					</option>
 				<?php endforeach; ?>
 			</select>
 			<label for="<?php echo $this->get_field_id( 'orderby' ); ?>"><?php _e( 'Sort by:' ); ?></label>
 			<select name="<?php echo $this->get_field_name( 'orderby' ); ?>" id="<?php echo $this->get_field_id( 'orderby' ); ?>" class="widefat">
-				<option value="name"<?php selected( $instance['orderby'], 'name' ); ?>><?php _e( 'Link title' ); ?></option>
-				<option value="rating"<?php selected( $instance['orderby'], 'rating' ); ?>><?php _e( 'Link rating' ); ?></option>
-				<option value="id"<?php selected( $instance['orderby'], 'id' ); ?>><?php _e( 'Link ID' ); ?></option>
-				<option value="rand"<?php selected( $instance['orderby'], 'rand' ); ?>><?php _ex( 'Random', 'Links widget' ); ?></option>
+				<option value="name"<?php WP_General_Template_Functions::selected( $instance['orderby'], 'name' ); ?>><?php _e( 'Link title' ); ?></option>
+				<option value="rating"<?php WP_General_Template_Functions::selected( $instance['orderby'], 'rating' ); ?>><?php _e( 'Link rating' ); ?></option>
+				<option value="id"<?php WP_General_Template_Functions::selected( $instance['orderby'], 'id' ); ?>><?php _e( 'Link ID' ); ?></option>
+				<option value="rand"<?php WP_General_Template_Functions::selected( $instance['orderby'], 'rand' ); ?>><?php _ex( 'Random', 'Links widget' ); ?></option>
 			</select>
 		</p>
 
 		<p>
-			<input class="checkbox" type="checkbox"<?php checked( $instance['images'], true ); ?> id="<?php echo $this->get_field_id( 'images' ); ?>" name="<?php echo $this->get_field_name( 'images' ); ?>" />
+			<input class="checkbox" type="checkbox"<?php WP_General_Template_Functions::checked( $instance['images'], true ); ?> id="<?php echo $this->get_field_id( 'images' ); ?>" name="<?php echo $this->get_field_name( 'images' ); ?>" />
 			<label for="<?php echo $this->get_field_id( 'images' ); ?>"><?php _e( 'Show Link Image' ); ?></label>
 			<br />
 
-			<input class="checkbox" type="checkbox"<?php checked( $instance['name'], true ); ?> id="<?php echo $this->get_field_id( 'name' ); ?>" name="<?php echo $this->get_field_name( 'name' ); ?>" />
+			<input class="checkbox" type="checkbox"<?php WP_General_Template_Functions::checked( $instance['name'], true ); ?> id="<?php echo $this->get_field_id( 'name' ); ?>" name="<?php echo $this->get_field_name( 'name' ); ?>" />
 			<label for="<?php echo $this->get_field_id( 'name' ); ?>"><?php _e( 'Show Link Name' ); ?></label>
 			<br />
 
-			<input class="checkbox" type="checkbox"<?php checked( $instance['description'], true ); ?> id="<?php echo $this->get_field_id( 'description' ); ?>" name="<?php echo $this->get_field_name( 'description' ); ?>" />
+			<input class="checkbox" type="checkbox"<?php WP_General_Template_Functions::checked( $instance['description'], true ); ?> id="<?php echo $this->get_field_id( 'description' ); ?>" name="<?php echo $this->get_field_name( 'description' ); ?>" />
 			<label for="<?php echo $this->get_field_id( 'description' ); ?>"><?php _e( 'Show Link Description' ); ?></label>
 			<br />
 
-			<input class="checkbox" type="checkbox"<?php checked( $instance['rating'], true ); ?> id="<?php echo $this->get_field_id( 'rating' ); ?>" name="<?php echo $this->get_field_name( 'rating' ); ?>" />
+			<input class="checkbox" type="checkbox"<?php WP_General_Template_Functions::checked( $instance['rating'], true ); ?> id="<?php echo $this->get_field_id( 'rating' ); ?>" name="<?php echo $this->get_field_name( 'rating' ); ?>" />
 			<label for="<?php echo $this->get_field_id( 'rating' ); ?>"><?php _e( 'Show Link Rating' ); ?></label>
 		</p>
 

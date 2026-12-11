@@ -186,7 +186,7 @@ class WP_Metadata_Lazyloader {
 			$object_ids[] = $object_id;
 		}
 
-		update_meta_cache( $meta_type, $object_ids );
+		WP_Meta_Functions::update_meta_cache( $meta_type, $object_ids );
 
 		// No need to run again for this set of objects.
 		$this->reset_queue( $meta_type );

@@ -187,14 +187,14 @@ abstract class WP_Widget_Media extends WP_Widget {
 		if ( empty( $attachment ) ) {
 			return false;
 		}
-		$attachment = get_post( $attachment );
+		$attachment = WP_Post_Functions::get_post( $attachment );
 		if ( ! $attachment ) {
 			return false;
 		}
 		if ( 'attachment' !== $attachment->post_type ) {
 			return false;
 		}
-		return wp_attachment_is( $mime_type, $attachment );
+		return WP_Post_Functions::wp_attachment_is( $mime_type, $attachment );
 	}
 
 	/**
@@ -366,7 +366,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 */
 	public function display_media_state( $states, $post = null ) {
 		if ( ! $post ) {
-			$post = get_post();
+			$post = WP_Post_Functions::get_post();
 		}
 
 		// Count how many times this attachment is used in widgets.
@@ -463,7 +463,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 	 * @return bool Whether widget has content.
 	 */
 	protected function has_content( $instance ) {
-		return ( $instance['attachment_id'] && 'attachment' === get_post_type( $instance['attachment_id'] ) ) || $instance['url'];
+		return ( $instance['attachment_id'] && 'attachment' === WP_Post_Functions::get_post_type( $instance['attachment_id'] ) ) || $instance['url'];
 	}
 
 	/**
@@ -503,7 +503,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 			'missing_attachment'         => sprintf(
 				/* translators: %s: URL to media library. */
 				__( 'That file cannot be found. Check your <a href="%s">media library</a> and make sure it was not deleted.' ),
-				esc_url( admin_url( 'upload.php' ) )
+				esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) )
 			),
 			/* translators: %d: Widget count. */
 			'media_library_state_multi'  => _n_noop( 'Media Widget (%d)', 'Media Widget (%d)' ),

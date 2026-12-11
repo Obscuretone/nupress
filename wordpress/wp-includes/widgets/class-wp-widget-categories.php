@@ -87,7 +87,7 @@ class WP_Widget_Categories extends WP_Widget {
 		);
 
 		if ( $dropdown ) {
-			printf( '<form action="%s" method="get">', esc_url( home_url() ) );
+			printf( '<form action="%s" method="get">', esc_url( WP_Link_Template_Functions::home_url() ) );
 			$dropdown_id    = ( $first_dropdown ) ? 'cat' : "{$this->id_base}-dropdown-{$this->number}";
 			$first_dropdown = false;
 
@@ -207,7 +207,7 @@ class WP_Widget_Categories extends WP_Widget {
 				 *     @type 0|1    $dropdown     Whether to display the categories as a drop-down.
 				 * }
 				 */
-				wp_list_categories( apply_filters( 'widget_categories_args', $cat_args, $instance ) );
+				WP_Category_Template_Functions::wp_list_categories( apply_filters( 'widget_categories_args', $cat_args, $instance ) );
 				?>
 			</ul>
 
@@ -289,15 +289,15 @@ class WP_Widget_Categories extends WP_Widget {
 		</p>
 
 		<p>
-			<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'dropdown' ); ?>" name="<?php echo $this->get_field_name( 'dropdown' ); ?>"<?php checked( $dropdown ); ?> />
+			<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'dropdown' ); ?>" name="<?php echo $this->get_field_name( 'dropdown' ); ?>"<?php WP_General_Template_Functions::checked( $dropdown ); ?> />
 			<label for="<?php echo $this->get_field_id( 'dropdown' ); ?>"><?php _e( 'Display as dropdown' ); ?></label>
 			<br />
 
-			<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'count' ); ?>" name="<?php echo $this->get_field_name( 'count' ); ?>"<?php checked( $count ); ?> />
+			<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'count' ); ?>" name="<?php echo $this->get_field_name( 'count' ); ?>"<?php WP_General_Template_Functions::checked( $count ); ?> />
 			<label for="<?php echo $this->get_field_id( 'count' ); ?>"><?php _e( 'Show post counts' ); ?></label>
 			<br />
 
-			<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'hierarchical' ); ?>" name="<?php echo $this->get_field_name( 'hierarchical' ); ?>"<?php checked( $hierarchical ); ?> />
+			<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'hierarchical' ); ?>" name="<?php echo $this->get_field_name( 'hierarchical' ); ?>"<?php WP_General_Template_Functions::checked( $hierarchical ); ?> />
 			<label for="<?php echo $this->get_field_id( 'hierarchical' ); ?>"><?php _e( 'Show hierarchy' ); ?></label>
 		</p>
 		<?php

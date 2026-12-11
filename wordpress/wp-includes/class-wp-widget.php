@@ -628,7 +628,7 @@ class WP_Widget {
 				$settings = get_option( $this->alt_option_name, array() );
 
 				// Delete the alternative (legacy) option as the new option will be created using `$this->option_name`.
-				delete_option( $this->alt_option_name );
+				WP_Option_Functions::delete_option( $this->alt_option_name );
 			}
 			// Save an option so it can be autoloaded next time.
 			$this->save_settings( $settings );
@@ -640,7 +640,7 @@ class WP_Widget {
 
 		if ( ! empty( $settings ) && ! isset( $settings['_multiwidget'] ) ) {
 			// Old format, convert if single widget.
-			$settings = wp_convert_widget_settings( $this->id_base, $this->option_name, $settings );
+			$settings = WP_Widgets_Functions::wp_convert_widget_settings( $this->id_base, $this->option_name, $settings );
 		}
 
 		unset( $settings['_multiwidget'], $settings['__i__'] );

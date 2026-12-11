@@ -494,7 +494,7 @@ class WP_Comment_Query {
 		$comment_ids = array_map( 'intval', $comment_ids );
 
 		if ( $this->query_vars['update_comment_meta_cache'] ) {
-			wp_lazyload_comment_meta( $comment_ids );
+			WP_Comment_Functions::wp_lazyload_comment_meta( $comment_ids );
 		}
 
 		if ( 'ids' === $this->query_vars['fields'] ) {
@@ -502,12 +502,12 @@ class WP_Comment_Query {
 			return $this->comments;
 		}
 
-		_prime_comment_caches( $comment_ids, false );
+		WP_Comment_Functions::_prime_comment_caches( $comment_ids, false );
 
 		// Fetch full comment objects from the primed cache.
 		$_comments = array();
 		foreach ( $comment_ids as $comment_id ) {
-			$_comment = get_comment( $comment_id );
+			$_comment = WP_Comment_Functions::get_comment( $comment_id );
 			if ( $_comment ) {
 				$_comments[] = $_comment;
 			}
@@ -520,7 +520,7 @@ class WP_Comment_Query {
 				$comment_post_ids[] = $_comment->comment_post_ID;
 			}
 
-			_prime_post_caches( $comment_post_ids, false, false );
+			WP_Post_Functions::_prime_post_caches( $comment_post_ids, false, false );
 		}
 
 		/**
@@ -1092,7 +1092,7 @@ class WP_Comment_Query {
 				$parent_query_args['offset']        = 0;
 				$parent_query_args['number']        = 0;
 
-				$level_comments = get_comments( $parent_query_args );
+				$level_comments = WP_Comment_Functions::get_comments( $parent_query_args );
 
 				// Cache parent-child relationships.
 				$parent_map = array_fill_keys( $uncached_parent_ids, array() );
@@ -1119,12 +1119,12 @@ class WP_Comment_Query {
 			$descendant_ids = array_merge( $descendant_ids, $levels[ $i ] );
 		}
 
-		_prime_comment_caches( $descendant_ids, $this->query_vars['update_comment_meta_cache'] );
+		WP_Comment_Functions::_prime_comment_caches( $descendant_ids, $this->query_vars['update_comment_meta_cache'] );
 
 		// Assemble a flat array of all comments + descendants.
 		$all_comments = $comments;
 		foreach ( $descendant_ids as $descendant_id ) {
-			$descendant = get_comment( $descendant_id );
+			$descendant = WP_Comment_Functions::get_comment( $descendant_id );
 			if ( $descendant instanceof WP_Comment ) {
 				$all_comments[] = $descendant;
 			}
@@ -1135,7 +1135,7 @@ class WP_Comment_Query {
 			$threaded_comments = array();
 			$ref               = array();
 			foreach ( $all_comments as $k => $c ) {
-				$_c = get_comment( $c->comment_ID );
+				$_c = WP_Comment_Functions::get_comment( $c->comment_ID );
 
 				// If the comment isn't in the reference array, it goes in the top level of the thread.
 				if ( ! isset( $ref[ $c->comment_parent ] ) ) {

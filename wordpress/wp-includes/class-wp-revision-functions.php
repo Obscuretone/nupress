@@ -11,7 +11,7 @@ class WP_Revision_Functions {
 		static $fields = null;
 
 		if ( ! is_array( $post ) ) {
-			$post = get_post( $post, ARRAY_A );
+			$post = WP_Post_Functions::get_post( $post, ARRAY_A );
 		}
 
 		if ( is_null( $fields ) ) {
@@ -52,10 +52,10 @@ class WP_Revision_Functions {
 	/** @see _wp_post_revision_data() */
 	public static function _wp_post_revision_data( $post = array(), $autosave = false ) {
 		if ( ! is_array( $post ) ) {
-			$post = get_post( $post, ARRAY_A );
+			$post = WP_Post_Functions::get_post( $post, ARRAY_A );
 		}
 
-		$fields = _wp_post_revision_fields( $post );
+		$fields = WP_Revision_Functions::_wp_post_revision_fields( $post );
 
 		$revision_data = array();
 
@@ -83,7 +83,7 @@ class WP_Revision_Functions {
 			return;
 		}
 
-		wp_save_post_revision( $post_id );
+		WP_Revision_Functions::wp_save_post_revision( $post_id );
 	}
 
 	/** @see wp_save_post_revision() */
@@ -97,13 +97,13 @@ class WP_Revision_Functions {
 			return null;
 		}
 
-		$post = get_post( $post_id );
+		$post = WP_Post_Functions::get_post( $post_id );
 
 		if ( ! $post ) {
 			return null;
 		}
 
-		if ( ! post_type_supports( $post->post_type, 'revisions' ) ) {
+		if ( ! WP_Post_Functions::post_type_supports( $post->post_type, 'revisions' ) ) {
 			return null;
 		}
 
@@ -111,7 +111,7 @@ class WP_Revision_Functions {
 			return null;
 		}
 
-		if ( ! wp_revisions_enabled( $post ) ) {
+		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
 			return null;
 		}
 
@@ -120,7 +120,7 @@ class WP_Revision_Functions {
 		 * they are different, unless a plugin tells us to always save regardless.
 		 * If no previous revisions, save one.
 		 */
-		$revisions = wp_get_post_revisions( $post_id );
+		$revisions = WP_Revision_Functions::wp_get_post_revisions( $post_id );
 		if ( $revisions ) {
 			// Grab the latest revision, but not an autosave.
 			foreach ( $revisions as $revision ) {
@@ -146,7 +146,7 @@ class WP_Revision_Functions {
 			if ( isset( $latest_revision ) && apply_filters( 'wp_save_post_revision_check_for_changes', true, $latest_revision, $post ) ) {
 				$post_has_changed = false;
 
-				foreach ( array_keys( _wp_post_revision_fields( $post ) ) as $field ) {
+				foreach ( array_keys( WP_Revision_Functions::_wp_post_revision_fields( $post ) ) as $field ) {
 					if ( normalize_whitespace( maybe_serialize( $post->$field ) ) !== normalize_whitespace( maybe_serialize( $latest_revision->$field ) ) ) {
 						$post_has_changed = true;
 						break;
@@ -174,19 +174,19 @@ class WP_Revision_Functions {
 			}
 		}
 
-		$return = _wp_put_post_revision( $post );
+		$return = WP_Revision_Functions::_wp_put_post_revision( $post );
 
 		/*
 		 * If a limit for the number of revisions to keep has been set,
 		 * delete the oldest ones.
 		 */
-		$revisions_to_keep = wp_revisions_to_keep( $post );
+		$revisions_to_keep = WP_Revision_Functions::wp_revisions_to_keep( $post );
 
 		if ( $revisions_to_keep < 0 ) {
 			return $return;
 		}
 
-		$revisions = wp_get_post_revisions( $post_id, array( 'order' => 'ASC' ) );
+		$revisions = WP_Revision_Functions::wp_get_post_revisions( $post_id, array( 'order' => 'ASC' ) );
 
 		/**
 		 * Filters the revisions to be considered for deletion.
@@ -215,7 +215,7 @@ class WP_Revision_Functions {
 				continue;
 			}
 
-			wp_delete_post_revision( $revisions[ $i ]->ID );
+			WP_Revision_Functions::wp_delete_post_revision( $revisions[ $i ]->ID );
 		}
 
 		return $return;
@@ -245,7 +245,7 @@ class WP_Revision_Functions {
 			return false;
 		}
 
-		return get_post( $query->posts[0] );
+		return WP_Post_Functions::get_post( $query->posts[0] );
 	}
 
 	/** @see wp_is_post_revision() */
@@ -279,7 +279,7 @@ class WP_Revision_Functions {
 		if ( is_object( $post ) ) {
 			$post = get_object_vars( $post );
 		} elseif ( ! is_array( $post ) ) {
-			$post = get_post( $post, ARRAY_A );
+			$post = WP_Post_Functions::get_post( $post, ARRAY_A );
 		}
 
 		if ( ! $post || empty( $post['ID'] ) ) {
@@ -290,7 +290,7 @@ class WP_Revision_Functions {
 			return new WP_Error( 'post_type', __( 'Cannot create a revision of a revision' ) );
 		}
 
-		$post = _wp_post_revision_data( $post, $autosave );
+		$post = WP_Revision_Functions::_wp_post_revision_data( $post, $autosave );
 		$post = wp_slash( $post ); // Since data is from DB.
 
 		$revision_id = wp_insert_post( $post, true );
@@ -316,14 +316,14 @@ class WP_Revision_Functions {
 
 	/** @see wp_save_revisioned_meta_fields() */
 	public static function wp_save_revisioned_meta_fields( $revision_id, $post_id ) {
-		$post_type = get_post_type( $post_id );
+		$post_type = WP_Post_Functions::get_post_type( $post_id );
 		if ( ! $post_type ) {
 			return;
 		}
 
-		foreach ( wp_post_revision_meta_keys( $post_type ) as $meta_key ) {
-			if ( metadata_exists( 'post', $post_id, $meta_key ) ) {
-				_wp_copy_post_meta( $post_id, $revision_id, $meta_key );
+		foreach ( WP_Revision_Functions::wp_post_revision_meta_keys( $post_type ) as $meta_key ) {
+			if ( WP_Meta_Functions::metadata_exists( 'post', $post_id, $meta_key ) ) {
+				WP_Revision_Functions::_wp_copy_post_meta( $post_id, $revision_id, $meta_key );
 			}
 		}
 	}
@@ -337,7 +337,7 @@ class WP_Revision_Functions {
 		}
 
 		if ( ! is_array( $fields ) ) {
-			$fields = array_keys( _wp_post_revision_fields( $revision ) );
+			$fields = array_keys( WP_Revision_Functions::_wp_post_revision_fields( $revision ) );
 		}
 
 		$update = array();
@@ -353,14 +353,14 @@ class WP_Revision_Functions {
 
 		$update = wp_slash( $update ); // Since data is from DB.
 
-		$post_id = wp_update_post( $update );
+		$post_id = WP_Post_Functions::wp_update_post( $update );
 
 		if ( ! $post_id || is_wp_error( $post_id ) ) {
 			return $post_id;
 		}
 
 		// Update last edit user.
-		update_post_meta( $post_id, '_edit_last', get_current_user_id() );
+		WP_Post_Functions::update_post_meta( $post_id, '_edit_last', WP_User_Functions::get_current_user_id() );
 
 		/**
 		 * Fires after a post revision has been restored.
@@ -377,38 +377,38 @@ class WP_Revision_Functions {
 
 	/** @see wp_restore_post_revision_meta() */
 	public static function wp_restore_post_revision_meta( $post_id, $revision_id ) {
-		$post_type = get_post_type( $post_id );
+		$post_type = WP_Post_Functions::get_post_type( $post_id );
 		if ( ! $post_type ) {
 			return;
 		}
 
 		// Restore revisioned meta fields.
-		foreach ( wp_post_revision_meta_keys( $post_type ) as $meta_key ) {
+		foreach ( WP_Revision_Functions::wp_post_revision_meta_keys( $post_type ) as $meta_key ) {
 
 			// Clear any existing meta.
-			delete_post_meta( $post_id, $meta_key );
+			WP_Post_Functions::delete_post_meta( $post_id, $meta_key );
 
-			_wp_copy_post_meta( $revision_id, $post_id, $meta_key );
+			WP_Revision_Functions::_wp_copy_post_meta( $revision_id, $post_id, $meta_key );
 		}
 	}
 
 	/** @see _wp_copy_post_meta() */
 	public static function _wp_copy_post_meta( $source_post_id, $target_post_id, $meta_key ) {
 
-		foreach ( get_post_meta( $source_post_id, $meta_key ) as $meta_value ) {
+		foreach ( WP_Post_Functions::get_post_meta( $source_post_id, $meta_key ) as $meta_value ) {
 			/**
 			 * We use add_metadata() function vs add_post_meta() here
 			 * to allow for a revision post target OR regular post.
 			 */
-			add_metadata( 'post', $target_post_id, $meta_key, wp_slash( $meta_value ) );
+			WP_Meta_Functions::add_metadata( 'post', $target_post_id, $meta_key, wp_slash( $meta_value ) );
 		}
 	}
 
 	/** @see wp_post_revision_meta_keys() */
 	public static function wp_post_revision_meta_keys( $post_type ) {
 		$registered_meta = array_merge(
-			get_registered_meta_keys( 'post' ),
-			get_registered_meta_keys( 'post', $post_type )
+			WP_Meta_Functions::get_registered_meta_keys( 'post' ),
+			WP_Meta_Functions::get_registered_meta_keys( 'post', $post_type )
 		);
 
 		$wp_revisioned_meta_keys = array();
@@ -434,8 +434,8 @@ class WP_Revision_Functions {
 
 	/** @see wp_check_revisioned_meta_fields_have_changed() */
 	public static function wp_check_revisioned_meta_fields_have_changed( $post_has_changed, WP_Post $last_revision, WP_Post $post ) {
-		foreach ( wp_post_revision_meta_keys( $post->post_type ) as $meta_key ) {
-			if ( get_post_meta( $post->ID, $meta_key ) !== get_post_meta( $last_revision->ID, $meta_key ) ) {
+		foreach ( WP_Revision_Functions::wp_post_revision_meta_keys( $post->post_type ) as $meta_key ) {
+			if ( WP_Post_Functions::get_post_meta( $post->ID, $meta_key ) !== WP_Post_Functions::get_post_meta( $last_revision->ID, $meta_key ) ) {
 				$post_has_changed = true;
 				break;
 			}
@@ -470,7 +470,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_get_post_revisions() */
 	public static function wp_get_post_revisions( $post = 0, $args = null ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post || empty( $post->ID ) ) {
 			return array();
@@ -483,7 +483,7 @@ class WP_Revision_Functions {
 		);
 		$args     = wp_parse_args( $args, $defaults );
 
-		if ( $args['check_enabled'] && ! wp_revisions_enabled( $post ) ) {
+		if ( $args['check_enabled'] && ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
 			return array();
 		}
 
@@ -496,7 +496,7 @@ class WP_Revision_Functions {
 			)
 		);
 
-		$revisions = get_children( $args );
+		$revisions = WP_Post_Functions::get_children( $args );
 
 		if ( ! $revisions ) {
 			return array();
@@ -507,13 +507,13 @@ class WP_Revision_Functions {
 
 	/** @see wp_get_latest_revision_id_and_total_count() */
 	public static function wp_get_latest_revision_id_and_total_count( $post = 0 ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post ) {
 			return new WP_Error( 'invalid_post', __( 'Invalid post.' ) );
 		}
 
-		if ( ! wp_revisions_enabled( $post ) ) {
+		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
 			return new WP_Error( 'revisions_not_enabled', __( 'Revisions not enabled.' ) );
 		}
 
@@ -546,7 +546,7 @@ class WP_Revision_Functions {
 
 	/** @see wp_get_post_revisions_url() */
 	public static function wp_get_post_revisions_url( $post = 0 ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post instanceof WP_Post ) {
 			return null;
@@ -554,25 +554,25 @@ class WP_Revision_Functions {
 
 		// If the post is a revision, return early.
 		if ( 'revision' === $post->post_type ) {
-			return get_edit_post_link( $post );
+			return WP_Link_Template_Functions::get_edit_post_link( $post );
 		}
 
-		if ( ! wp_revisions_enabled( $post ) ) {
+		if ( ! WP_Revision_Functions::wp_revisions_enabled( $post ) ) {
 			return null;
 		}
 
-		$revisions = wp_get_latest_revision_id_and_total_count( $post->ID );
+		$revisions = WP_Revision_Functions::wp_get_latest_revision_id_and_total_count( $post->ID );
 
 		if ( is_wp_error( $revisions ) || 0 === $revisions['count'] ) {
 			return null;
 		}
 
-		return get_edit_post_link( $revisions['latest_id'] );
+		return WP_Link_Template_Functions::get_edit_post_link( $revisions['latest_id'] );
 	}
 
 	/** @see wp_revisions_enabled() */
 	public static function wp_revisions_enabled( $post ) {
-		return wp_revisions_to_keep( $post ) !== 0;
+		return WP_Revision_Functions::wp_revisions_to_keep( $post ) !== 0;
 	}
 
 	/** @see wp_revisions_to_keep() */
@@ -585,7 +585,7 @@ class WP_Revision_Functions {
 			$num = (int) $num;
 		}
 
-		if ( ! post_type_supports( $post->post_type, 'revisions' ) ) {
+		if ( ! WP_Post_Functions::post_type_supports( $post->post_type, 'revisions' ) ) {
 			$num = 0;
 		}
 
@@ -626,10 +626,10 @@ class WP_Revision_Functions {
 
 	/** @see _set_preview() */
 	public static function _set_preview( $post ) {
-		$preview = wp_get_post_autosave( $post->ID );
+		$preview = WP_Revision_Functions::wp_get_post_autosave( $post->ID );
 
 		if ( is_object( $preview ) ) {
-			$preview = sanitize_post( $preview );
+			$preview = WP_Post_Functions::sanitize_post( $preview );
 
 			$post->post_content = $preview->post_content;
 			$post->post_title   = $preview->post_title;
@@ -658,7 +658,7 @@ class WP_Revision_Functions {
 
 	/** @see _wp_preview_terms_filter() */
 	public static function _wp_preview_terms_filter( $terms, $post_id, $taxonomy ) {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
 		if ( ! $post ) {
 			return $terms;
@@ -673,7 +673,7 @@ class WP_Revision_Functions {
 		if ( 'standard' === $_REQUEST['post_format'] ) {
 			$terms = array();
 		} else {
-			$term = get_term_by( 'slug', 'post-format-' . sanitize_key( $_REQUEST['post_format'] ), 'post_format' );
+			$term = WP_Taxonomy_Functions::get_term_by( 'slug', 'post-format-' . sanitize_key( $_REQUEST['post_format'] ), 'post_format' );
 
 			if ( $term ) {
 				$terms = array( $term ); // Can only have one post format.
@@ -685,7 +685,7 @@ class WP_Revision_Functions {
 
 	/** @see _wp_preview_post_thumbnail_filter() */
 	public static function _wp_preview_post_thumbnail_filter( $value, $post_id, $meta_key ) {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
 		if ( ! $post ) {
 			return $value;
@@ -761,7 +761,7 @@ class WP_Revision_Functions {
 			$this_revision = current( $revisions );
 			$prev_revision = next( $revisions );
 
-			$this_revision_version = _wp_get_post_revision_version( $this_revision );
+			$this_revision_version = WP_Revision_Functions::_wp_get_post_revision_version( $this_revision );
 
 			// Something terrible happened.
 			if ( false === $this_revision_version ) {
@@ -788,7 +788,7 @@ class WP_Revision_Functions {
 			 * Update the revision version only and Leave the author as-is.
 			 */
 			if ( $prev_revision ) {
-				$prev_revision_version = _wp_get_post_revision_version( $prev_revision );
+				$prev_revision_version = WP_Revision_Functions::_wp_get_post_revision_version( $prev_revision );
 
 				// If the previous revision is already up to date, it no longer has the information we need :(
 				if ( $prev_revision_version < 1 ) {
@@ -804,11 +804,11 @@ class WP_Revision_Functions {
 			}
 		} while ( $prev_revision );
 
-		delete_option( $lock );
+		WP_Option_Functions::delete_option( $lock );
 
 		// Add a copy of the post as latest revision.
 		if ( $add_last ) {
-			wp_save_post_revision( $post->ID );
+			WP_Revision_Functions::wp_save_post_revision( $post->ID );
 		}
 
 		return true;
@@ -816,22 +816,22 @@ class WP_Revision_Functions {
 
 	/** @see _wp_preview_meta_filter() */
 	public static function _wp_preview_meta_filter( $value, $object_id, $meta_key, $single ) {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 
 		if ( empty( $post )
 			|| $post->ID !== $object_id
-			|| ! in_array( $meta_key, wp_post_revision_meta_keys( $post->post_type ), true )
+			|| ! in_array( $meta_key, WP_Revision_Functions::wp_post_revision_meta_keys( $post->post_type ), true )
 			|| 'revision' === $post->post_type
 		) {
 			return $value;
 		}
 
-		$preview = wp_get_post_autosave( $post->ID );
+		$preview = WP_Revision_Functions::wp_get_post_autosave( $post->ID );
 
 		if ( false === $preview ) {
 			return $value;
 		}
 
-		return get_post_meta( $preview->ID, $meta_key, $single );
+		return WP_Post_Functions::get_post_meta( $preview->ID, $meta_key, $single );
 	}
 }

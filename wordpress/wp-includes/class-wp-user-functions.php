@@ -116,7 +116,7 @@ class WP_User_Functions {
 			return $input_user;
 		}
 
-		if ( ! wp_is_application_passwords_available() ) {
+		if ( ! WP_User_Functions::wp_is_application_passwords_available() ) {
 			return $input_user;
 		}
 
@@ -146,7 +146,7 @@ class WP_User_Functions {
 			 * @param bool    $spammed Whether the user is considered a spammer.
 			 * @param WP_User $user    User to check against.
 			 */
-			$spammed = apply_filters( 'check_is_user_spammed', is_user_spammy( $user ), $user );
+			$spammed = apply_filters( 'check_is_user_spammed', WP_MS_Functions_Functions::is_user_spammy( $user ), $user );
 
 			if ( $spammed ) {
 				return new WP_Error( 'spammer_account', __( '<strong>Error:</strong> Your account has been marked as a spammer.' ) );
@@ -175,7 +175,7 @@ class WP_User_Functions {
 		$post_type = array_unique( (array) $post_type );
 		sort( $post_type );
 
-		$where = get_posts_by_author_sql( $post_type, true, $userid, $public_only );
+		$where = WP_Post_Functions::get_posts_by_author_sql( $post_type, true, $userid, $public_only );
 		$query = "SELECT COUNT(*) FROM $wpdb->posts $where";
 
 		$last_changed = wp_cache_get_last_changed( 'posts' );
@@ -236,7 +236,7 @@ class WP_User_Functions {
 		sort( $post_type );
 
 		$userlist    = implode( ',', $users );
-		$where       = get_posts_by_author_sql( $post_type, true, null, $public_only );
+		$where       = WP_Post_Functions::get_posts_by_author_sql( $post_type, true, null, $public_only );
 		$query       = "SELECT post_author, COUNT(*) FROM $wpdb->posts $where AND post_author IN ($userlist) GROUP BY post_author";
 		$cache_key   = 'count_many_users_posts:' . md5( $query );
 		$cache_salts = array( wp_cache_get_last_changed( 'posts' ), wp_cache_get_last_changed( 'users' ) );
@@ -273,7 +273,7 @@ class WP_User_Functions {
 			$option_name = $wpdb->get_blog_prefix() . $option_name;
 		}
 
-		return update_user_meta( $user_id, $option_name, $newvalue );
+		return WP_User_Functions::update_user_meta( $user_id, $option_name, $newvalue );
 	}
 
 	/** @see delete_user_option() */
@@ -284,7 +284,7 @@ class WP_User_Functions {
 			$option_name = $wpdb->get_blog_prefix() . $option_name;
 		}
 
-		return delete_user_meta( $user_id, $option_name );
+		return WP_User_Functions::delete_user_meta( $user_id, $option_name );
 	}
 
 	/** @see get_user() */
@@ -338,7 +338,7 @@ class WP_User_Functions {
 		 */
 		$query_args = apply_filters( 'wp_list_users_args', $query_args, $parsed_args );
 
-		$users = get_users( $query_args );
+		$users = WP_User_Functions::get_users( $query_args );
 
 		foreach ( $users as $user_id ) {
 			$user = get_userdata( $user_id );
@@ -376,7 +376,7 @@ class WP_User_Functions {
 					$row .= '(';
 				}
 
-				$row .= '<a href="' . get_author_feed_link( $user->ID, $parsed_args['feed_type'] ) . '"';
+				$row .= '<a href="' . WP_Link_Template_Functions::get_author_feed_link( $user->ID, $parsed_args['feed_type'] ) . '"';
 
 				$alt = '';
 				if ( ! empty( $parsed_args['feed'] ) ) {
@@ -442,7 +442,7 @@ class WP_User_Functions {
 			return $sites;
 		}
 
-		$keys = get_user_meta( $user_id );
+		$keys = WP_User_Functions::get_user_meta( $user_id );
 		if ( empty( $keys ) ) {
 			return array();
 		}
@@ -499,7 +499,7 @@ class WP_User_Functions {
 				$args['deleted']  = 0;
 			}
 
-			$_sites = get_sites( $args );
+			$_sites = WP_MS_Site_Functions::get_sites( $args );
 
 			foreach ( $_sites as $site ) {
 				$sites[ $site->id ] = (object) array(
@@ -538,7 +538,7 @@ class WP_User_Functions {
 		$blog_id = (int) $blog_id;
 
 		if ( empty( $user_id ) ) {
-			$user_id = get_current_user_id();
+			$user_id = WP_User_Functions::get_current_user_id();
 		}
 
 		/*
@@ -562,7 +562,7 @@ class WP_User_Functions {
 			$blog_id = get_current_blog_id();
 		}
 
-		$blog = get_site( $blog_id );
+		$blog = WP_MS_Site_Functions::get_site( $blog_id );
 
 		if ( ! $blog || ! isset( $blog->domain ) || $blog->archived || $blog->spam || $blog->deleted ) {
 			return false;
@@ -574,7 +574,7 @@ class WP_User_Functions {
 			$capabilities_key = $wpdb->base_prefix . $blog_id . '_capabilities';
 		}
 
-		$has_cap   = get_user_meta( $user_id, $capabilities_key, true );
+		$has_cap   = WP_User_Functions::get_user_meta( $user_id, $capabilities_key, true );
 		$is_member = is_array( $has_cap );
 
 		/**
@@ -595,22 +595,22 @@ class WP_User_Functions {
 
 	/** @see add_user_meta() */
 	public static function add_user_meta( $user_id, $meta_key, $meta_value, $unique = false ) {
-		return add_metadata( 'user', $user_id, $meta_key, $meta_value, $unique );
+		return WP_Meta_Functions::add_metadata( 'user', $user_id, $meta_key, $meta_value, $unique );
 	}
 
 	/** @see delete_user_meta() */
 	public static function delete_user_meta( $user_id, $meta_key, $meta_value = '' ) {
-		return delete_metadata( 'user', $user_id, $meta_key, $meta_value );
+		return WP_Meta_Functions::delete_metadata( 'user', $user_id, $meta_key, $meta_value );
 	}
 
 	/** @see get_user_meta() */
 	public static function get_user_meta( $user_id, $key = '', $single = false ) {
-		return get_metadata( 'user', $user_id, $key, $single );
+		return WP_Meta_Functions::get_metadata( 'user', $user_id, $key, $single );
 	}
 
 	/** @see update_user_meta() */
 	public static function update_user_meta( $user_id, $meta_key, $meta_value, $prev_value = '' ) {
-		return update_metadata( 'user', $user_id, $meta_key, $meta_value, $prev_value );
+		return WP_Meta_Functions::update_metadata( 'user', $user_id, $meta_key, $meta_value, $prev_value );
 	}
 
 	/** @see count_users() */
@@ -645,9 +645,9 @@ class WP_User_Functions {
 
 		if ( 'time' === $strategy ) {
 			if ( is_multisite() && get_current_blog_id() !== $site_id ) {
-				switch_to_blog( $site_id );
+				WP_MS_Blogs_Functions::switch_to_blog( $site_id );
 				$avail_roles = wp_roles()->get_names();
-				restore_current_blog();
+				WP_MS_Blogs_Functions::restore_current_blog();
 			} else {
 				$avail_roles = wp_roles()->get_names();
 			}
@@ -732,8 +732,8 @@ class WP_User_Functions {
 			return;
 		}
 
-		if ( ! wp_next_scheduled( 'wp_update_user_counts' ) && ! wp_installing() ) {
-			wp_schedule_event( time(), 'twicedaily', 'wp_update_user_counts' );
+		if ( ! WP_Cron_Functions::wp_next_scheduled( 'wp_update_user_counts' ) && ! wp_installing() ) {
+			WP_Cron_Functions::wp_schedule_event( time(), 'twicedaily', 'wp_update_user_counts' );
 		}
 	}
 
@@ -742,7 +742,7 @@ class WP_User_Functions {
 		global $user_login, $userdata, $user_level, $user_ID, $user_email, $user_url, $user_identity;
 
 		if ( ! $for_user_id ) {
-			$for_user_id = get_current_user_id();
+			$for_user_id = WP_User_Functions::get_current_user_id();
 		}
 		$user = get_userdata( $for_user_id );
 
@@ -795,7 +795,7 @@ class WP_User_Functions {
 			'capability__not_in'      => array(),
 		);
 
-		$defaults['selected'] = is_author() ? get_query_var( 'author' ) : 0;
+		$defaults['selected'] = is_author() ? WP_Query_Functions::get_query_var( 'author' ) : 0;
 
 		$parsed_args = wp_parse_args( $args, $defaults );
 
@@ -842,7 +842,7 @@ class WP_User_Functions {
 		 */
 		$query_args = apply_filters( 'wp_dropdown_users_args', $query_args, $parsed_args );
 
-		$users = get_users( $query_args );
+		$users = WP_User_Functions::get_users( $query_args );
 
 		$output = '';
 		if ( ! empty( $users ) && ( empty( $parsed_args['hide_if_only_one_author'] ) || count( $users ) > 1 ) ) {
@@ -859,7 +859,7 @@ class WP_User_Functions {
 			}
 
 			if ( $show_option_none ) {
-				$_selected = selected( $option_none_value, $parsed_args['selected'], false );
+				$_selected = WP_General_Template_Functions::selected( $option_none_value, $parsed_args['selected'], false );
 				$output   .= "\t<option value='" . esc_attr( $option_none_value ) . "'$_selected>$show_option_none</option>\n";
 			}
 
@@ -892,7 +892,7 @@ class WP_User_Functions {
 					$display = '(' . $user->user_login . ')';
 				}
 
-				$_selected = selected( $user->ID, $parsed_args['selected'], false );
+				$_selected = WP_General_Template_Functions::selected( $user->ID, $parsed_args['selected'], false );
 				$output   .= "\t<option value='$user->ID'$_selected>" . esc_html( $display ) . "</option>\n";
 			}
 
@@ -1055,7 +1055,7 @@ class WP_User_Functions {
 		}
 
 		wp_cache_delete( $user->ID, 'user_meta' );
-		wp_cache_set_users_last_changed();
+		WP_User_Functions::wp_cache_set_users_last_changed();
 
 		/**
 		 * Fires immediately after the given user's cache is cleaned.
@@ -1150,8 +1150,8 @@ class WP_User_Functions {
 		$user = $user_obj->to_array();
 
 		// Add additional custom fields.
-		foreach ( _get_additional_user_keys( $user_obj ) as $key ) {
-			$user[ $key ] = get_user_meta( $user_id, $key, true );
+		foreach ( WP_User_Functions::_get_additional_user_keys( $user_obj ) as $key ) {
+			$user[ $key ] = WP_User_Functions::get_user_meta( $user_id, $key, true );
 		}
 
 		// Escape data pulled from DB.
@@ -1194,7 +1194,7 @@ class WP_User_Functions {
 			$send_email_change_email = apply_filters( 'send_email_change_email', true, $user, $userdata );
 		}
 
-		clean_user_cache( $user_obj );
+		WP_User_Functions::clean_user_cache( $user_obj );
 
 		// Merge old and new fields with new fields overwriting old ones.
 		$userdata = array_merge( $user, $userdata );
@@ -1264,7 +1264,7 @@ All at ###SITENAME###
 			$pass_change_email['message'] = str_replace( '###ADMIN_EMAIL###', get_option( 'admin_email' ), $pass_change_email['message'] );
 			$pass_change_email['message'] = str_replace( '###EMAIL###', $user['user_email'], $pass_change_email['message'] );
 			$pass_change_email['message'] = str_replace( '###SITENAME###', $blog_name, $pass_change_email['message'] );
-			$pass_change_email['message'] = str_replace( '###SITEURL###', home_url(), $pass_change_email['message'] );
+			$pass_change_email['message'] = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $pass_change_email['message'] );
 
 			wp_mail( $pass_change_email['to'], sprintf( $pass_change_email['subject'], $blog_name ), $pass_change_email['message'], $pass_change_email['headers'] );
 		}
@@ -1324,7 +1324,7 @@ All at ###SITENAME###
 			$email_change_email['message'] = str_replace( '###NEW_EMAIL###', $userdata['user_email'], $email_change_email['message'] );
 			$email_change_email['message'] = str_replace( '###EMAIL###', $user['user_email'], $email_change_email['message'] );
 			$email_change_email['message'] = str_replace( '###SITENAME###', $blog_name, $email_change_email['message'] );
-			$email_change_email['message'] = str_replace( '###SITEURL###', home_url(), $email_change_email['message'] );
+			$email_change_email['message'] = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $email_change_email['message'] );
 
 			wp_mail( $email_change_email['to'], sprintf( $email_change_email['subject'], $blog_name ), $email_change_email['message'], $email_change_email['headers'] );
 		}
@@ -1379,7 +1379,7 @@ All at ###SITENAME###
 	/** @see _get_additional_user_keys() */
 	public static function _get_additional_user_keys( $user ) {
 		$keys = array( 'first_name', 'last_name', 'nickname', 'description', 'rich_editing', 'syntax_highlighting', 'infinite_scrolling', 'comment_shortcuts', 'admin_color', 'use_ssl', 'show_admin_bar_front', 'locale' );
-		return array_merge( $keys, array_keys( wp_get_user_contact_methods( $user ) ) );
+		return array_merge( $keys, array_keys( WP_User_Functions::wp_get_user_contact_methods( $user ) ) );
 	}
 
 	/** @see wp_get_user_contact_methods() */
@@ -1399,7 +1399,7 @@ All at ###SITENAME###
 
 	/** @see _wp_get_user_contactmethods() */
 	public static function _wp_get_user_contactmethods( $user = null ) {
-		return wp_get_user_contact_methods( $user );
+		return WP_User_Functions::wp_get_user_contact_methods( $user );
 	}
 
 	/** @see wp_get_password_hint() */
@@ -1443,7 +1443,7 @@ All at ###SITENAME###
 		 */
 		do_action( 'retrieve_password', $user->user_login );
 
-		$password_reset_allowed = wp_is_password_reset_allowed_for_user( $user );
+		$password_reset_allowed = WP_User_Functions::wp_is_password_reset_allowed_for_user( $user );
 		if ( ! $password_reset_allowed ) {
 			return new WP_Error( 'no_password_reset', __( 'Password reset is not allowed for this user' ) );
 		} elseif ( is_wp_error( $password_reset_allowed ) ) {
@@ -1465,7 +1465,7 @@ All at ###SITENAME###
 
 		$hashed = time() . ':' . wp_fast_hash( $key );
 
-		$key_saved = wp_update_user(
+		$key_saved = WP_User_Functions::wp_update_user(
 			array(
 				'ID'                  => $user->ID,
 				'user_activation_key' => $hashed,
@@ -1577,7 +1577,7 @@ All at ###SITENAME###
 		// Redefining user_login ensures we return the right case in the email.
 		$user_login = $user_data->user_login;
 		$user_email = $user_data->user_email;
-		$key        = get_password_reset_key( $user_data );
+		$key        = WP_User_Functions::get_password_reset_key( $user_data );
 
 		if ( is_wp_error( $key ) ) {
 			return $key;
@@ -1589,7 +1589,7 @@ All at ###SITENAME###
 		$switched_locale = switch_to_user_locale( $user_data->ID );
 
 		if ( is_multisite() ) {
-			$site_name = get_network()->site_name;
+			$site_name = WP_MS_Network_Functions::get_network()->site_name;
 		} else {
 			/*
 			 * The blogname option is escaped with esc_html on the way into the database
@@ -1613,7 +1613,7 @@ All at ###SITENAME###
 		 *
 		 * @link https://core.trac.wordpress.org/ticket/42957
 		 */
-		$message .= network_site_url( 'wp-login.php?login=' . rawurlencode( $user_login ) . "&key=$key&action=rp", 'login' ) . '&wp_lang=' . $locale . "\r\n\r\n";
+		$message .= WP_Link_Template_Functions::network_site_url( 'wp-login.php?login=' . rawurlencode( $user_login ) . "&key=$key&action=rp", 'login' ) . '&wp_lang=' . $locale . "\r\n\r\n";
 
 		if ( ! is_user_logged_in() ) {
 			$requester_ip = $_SERVER['REMOTE_ADDR'];
@@ -1738,10 +1738,10 @@ All at ###SITENAME###
 		// Check the username.
 		if ( '' === $sanitized_user_login ) {
 			$errors->add( 'empty_username', __( '<strong>Error:</strong> Please enter a username.' ) );
-		} elseif ( ! validate_username( $user_login ) ) {
+		} elseif ( ! WP_User_Functions::validate_username( $user_login ) ) {
 			$errors->add( 'invalid_username', __( '<strong>Error:</strong> This username is invalid because it uses illegal characters. Please enter a valid username.' ) );
 			$sanitized_user_login = '';
-		} elseif ( username_exists( $sanitized_user_login ) ) {
+		} elseif ( WP_User_Functions::username_exists( $sanitized_user_login ) ) {
 			$errors->add( 'username_exists', __( '<strong>Error:</strong> This username is already registered. Please choose another one.' ) );
 		} else {
 			/** This filter is documented in wp-includes/user.php */
@@ -1757,13 +1757,13 @@ All at ###SITENAME###
 		} elseif ( ! is_email( $user_email ) ) {
 			$errors->add( 'invalid_email', __( '<strong>Error:</strong> The email address is not correct.' ) );
 			$user_email = '';
-		} elseif ( email_exists( $user_email ) ) {
+		} elseif ( WP_User_Functions::email_exists( $user_email ) ) {
 			$errors->add(
 				'email_exists',
 				sprintf(
 					/* translators: %s: Link to the login page. */
 					__( '<strong>Error:</strong> This email address is already registered. <a href="%s">Log in</a> with this address or choose another one.' ),
-					esc_url( wp_login_url() )
+					esc_url( WP_General_Template_Functions::wp_login_url() )
 				)
 			);
 		}
@@ -1817,12 +1817,12 @@ All at ###SITENAME###
 			return $errors;
 		}
 
-		update_user_meta( $user_id, 'default_password_nag', true ); // Set up the password change nag.
+		WP_User_Functions::update_user_meta( $user_id, 'default_password_nag', true ); // Set up the password change nag.
 
 		if ( ! empty( $_COOKIE['wp_lang'] ) ) {
 			$wp_lang = sanitize_text_field( $_COOKIE['wp_lang'] );
 			if ( in_array( $wp_lang, get_available_languages(), true ) ) {
-				update_user_meta( $user_id, 'locale', $wp_lang ); // Set user locale if defined on registration.
+				WP_User_Functions::update_user_meta( $user_id, 'locale', $wp_lang ); // Set user locale if defined on registration.
 			}
 		}
 
@@ -1851,31 +1851,31 @@ All at ###SITENAME###
 
 	/** @see wp_get_all_sessions() */
 	public static function wp_get_all_sessions() {
-		$manager = WP_Session_Tokens::get_instance( get_current_user_id() );
+		$manager = WP_Session_Tokens::get_instance( WP_User_Functions::get_current_user_id() );
 		return $manager->get_all();
 	}
 
 	/** @see wp_destroy_current_session() */
 	public static function wp_destroy_current_session() {
-		$token = wp_get_session_token();
+		$token = WP_User_Functions::wp_get_session_token();
 		if ( $token ) {
-			$manager = WP_Session_Tokens::get_instance( get_current_user_id() );
+			$manager = WP_Session_Tokens::get_instance( WP_User_Functions::get_current_user_id() );
 			$manager->destroy( $token );
 		}
 	}
 
 	/** @see wp_destroy_other_sessions() */
 	public static function wp_destroy_other_sessions() {
-		$token = wp_get_session_token();
+		$token = WP_User_Functions::wp_get_session_token();
 		if ( $token ) {
-			$manager = WP_Session_Tokens::get_instance( get_current_user_id() );
+			$manager = WP_Session_Tokens::get_instance( WP_User_Functions::get_current_user_id() );
 			$manager->destroy_others( $token );
 		}
 	}
 
 	/** @see wp_destroy_all_sessions() */
 	public static function wp_destroy_all_sessions() {
-		$manager = WP_Session_Tokens::get_instance( get_current_user_id() );
+		$manager = WP_Session_Tokens::get_instance( WP_User_Functions::get_current_user_id() );
 		$manager->destroy_all();
 	}
 
@@ -1890,9 +1890,9 @@ All at ###SITENAME###
 		$prefix = $wpdb->get_blog_prefix( $site_id );
 
 		if ( is_multisite() && get_current_blog_id() !== $site_id ) {
-			switch_to_blog( $site_id );
+			WP_MS_Blogs_Functions::switch_to_blog( $site_id );
 			$role_names = wp_roles()->get_names();
-			restore_current_blog();
+			WP_MS_Blogs_Functions::restore_current_blog();
 		} else {
 			$role_names = wp_roles()->get_names();
 		}
@@ -1996,7 +1996,7 @@ All at ###SITENAME###
 				return;
 			}
 
-			if ( email_exists( $_POST['email'] ) ) {
+			if ( WP_User_Functions::email_exists( $_POST['email'] ) ) {
 				$errors->add(
 					'user_email',
 					__( '<strong>Error:</strong> The email address is already used.' ),
@@ -2004,7 +2004,7 @@ All at ###SITENAME###
 						'form-field' => 'email',
 					)
 				);
-				delete_user_meta( $current_user->ID, '_new_email' );
+				WP_User_Functions::delete_user_meta( $current_user->ID, '_new_email' );
 
 				$_POST['email'] = addslashes( $current_user->user_email );
 				return;
@@ -2015,7 +2015,7 @@ All at ###SITENAME###
 				'hash'     => $hash,
 				'newemail' => $_POST['email'],
 			);
-			update_user_meta( $current_user->ID, '_new_email', $new_user_email );
+			WP_User_Functions::update_user_meta( $current_user->ID, '_new_email', $new_user_email );
 
 			$sitename = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
 
@@ -2063,10 +2063,10 @@ All at ###SITENAME###
 			$content = apply_filters( 'new_user_email_content', $email_text, $new_user_email );
 
 			$content = str_replace( '###USERNAME###', $current_user->user_login, $content );
-			$content = str_replace( '###ADMIN_URL###', esc_url( self_admin_url( 'profile.php?newuseremail=' . $hash ) ), $content );
+			$content = str_replace( '###ADMIN_URL###', esc_url( WP_Link_Template_Functions::self_admin_url( 'profile.php?newuseremail=' . $hash ) ), $content );
 			$content = str_replace( '###EMAIL###', $_POST['email'], $content );
 			$content = str_replace( '###SITENAME###', $sitename, $content );
-			$content = str_replace( '###SITEURL###', home_url(), $content );
+			$content = str_replace( '###SITEURL###', WP_Link_Template_Functions::home_url(), $content );
 
 			/* translators: New email address notification email subject. %s: Site title. */
 			wp_mail( $_POST['email'], sprintf( __( '[%s] Email Change Request' ), $sitename ), $content );
@@ -2080,8 +2080,8 @@ All at ###SITENAME###
 		global $pagenow;
 
 		if ( 'profile.php' === $pagenow ) {
-			$current_user_id = get_current_user_id();
-			$email           = get_user_meta( $current_user_id, '_new_email', true );
+			$current_user_id = WP_User_Functions::get_current_user_id();
+			$email           = WP_User_Functions::get_user_meta( $current_user_id, '_new_email', true );
 			if ( $email ) {
 				$message = sprintf(
 					/* translators: %s: New email address. */
@@ -2090,7 +2090,7 @@ All at ###SITENAME###
 				);
 				$message .= sprintf(
 					' <a href="%1$s">%2$s</a>',
-					esc_url( wp_nonce_url( self_admin_url( 'profile.php?dismiss=' . $current_user_id . '_new_email' ), 'dismiss-' . $current_user_id . '_new_email' ) ),
+					esc_url( wp_nonce_url( WP_Link_Template_Functions::self_admin_url( 'profile.php?dismiss=' . $current_user_id . '_new_email' ), 'dismiss-' . $current_user_id . '_new_email' ) ),
 					_x( 'Cancel request', 'user email change' )
 				);
 				wp_admin_notice( $message, array( 'type' => 'info' ) );
@@ -2118,7 +2118,7 @@ All at ###SITENAME###
 
 	/** @see _wp_privacy_account_request_confirmed() */
 	public static function _wp_privacy_account_request_confirmed( $request_id ) {
-		$request = wp_get_user_request( $request_id );
+		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request ) {
 			return;
@@ -2128,8 +2128,8 @@ All at ###SITENAME###
 			return;
 		}
 
-		update_post_meta( $request_id, '_wp_user_request_confirmed_timestamp', time() );
-		wp_update_post(
+		WP_Post_Functions::update_post_meta( $request_id, '_wp_user_request_confirmed_timestamp', time() );
+		WP_Post_Functions::wp_update_post(
 			array(
 				'ID'          => $request_id,
 				'post_status' => 'request-confirmed',
@@ -2139,13 +2139,13 @@ All at ###SITENAME###
 
 	/** @see _wp_privacy_send_request_confirmation_notification() */
 	public static function _wp_privacy_send_request_confirmation_notification( $request_id ) {
-		$request = wp_get_user_request( $request_id );
+		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! ( $request instanceof WP_User_Request ) || 'request-confirmed' !== $request->status ) {
 			return;
 		}
 
-		$already_notified = (bool) get_post_meta( $request_id, '_wp_admin_notified', true );
+		$already_notified = (bool) WP_Post_Functions::get_post_meta( $request_id, '_wp_admin_notified', true );
 
 		if ( $already_notified ) {
 			return;
@@ -2153,11 +2153,11 @@ All at ###SITENAME###
 
 		$manage_url = '';
 		if ( 'export_personal_data' === $request->action_name ) {
-			$manage_url = admin_url( 'export-personal-data.php' );
+			$manage_url = WP_Link_Template_Functions::admin_url( 'export-personal-data.php' );
 		} elseif ( 'remove_personal_data' === $request->action_name ) {
-			$manage_url = admin_url( 'erase-personal-data.php' );
+			$manage_url = WP_Link_Template_Functions::admin_url( 'erase-personal-data.php' );
 		}
-		$action_description = wp_user_request_action_description( $request->action_name );
+		$action_description = WP_User_Functions::wp_user_request_action_description( $request->action_name );
 
 		/**
 		 * Filters the recipient of the data request confirmation notification.
@@ -2173,7 +2173,7 @@ All at ###SITENAME###
 		 * @param string          $admin_email The email address of the notification recipient.
 		 * @param WP_User_Request $request     The request that is initiating the notification.
 		 */
-		$admin_email = apply_filters( 'user_request_confirmed_email_to', get_site_option( 'admin_email' ), $request );
+		$admin_email = apply_filters( 'user_request_confirmed_email_to', WP_Option_Functions::get_site_option( 'admin_email' ), $request );
 
 		$email_data = array(
 			'request'     => $request,
@@ -2181,7 +2181,7 @@ All at ###SITENAME###
 			'description' => $action_description,
 			'manage_url'  => $manage_url,
 			'sitename'    => wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
-			'siteurl'     => home_url(),
+			'siteurl'     => WP_Link_Template_Functions::home_url(),
 			'admin_email' => $admin_email,
 		);
 
@@ -2338,19 +2338,19 @@ All at ###SITENAME###
 		$email_sent = wp_mail( $email_data['admin_email'], $subject, $content, $headers );
 
 		if ( $email_sent ) {
-			update_post_meta( $request_id, '_wp_admin_notified', true );
+			WP_Post_Functions::update_post_meta( $request_id, '_wp_admin_notified', true );
 		}
 	}
 
 	/** @see _wp_privacy_send_erasure_fulfillment_notification() */
 	public static function _wp_privacy_send_erasure_fulfillment_notification( $request_id ) {
-		$request = wp_get_user_request( $request_id );
+		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! ( $request instanceof WP_User_Request ) || 'request-completed' !== $request->status ) {
 			return;
 		}
 
-		$already_notified = (bool) get_post_meta( $request_id, '_wp_user_notified', true );
+		$already_notified = (bool) WP_Post_Functions::get_post_meta( $request_id, '_wp_user_notified', true );
 
 		if ( $already_notified ) {
 			return;
@@ -2376,9 +2376,9 @@ All at ###SITENAME###
 		$email_data = array(
 			'request'            => $request,
 			'message_recipient'  => $user_email,
-			'privacy_policy_url' => get_privacy_policy_url(),
+			'privacy_policy_url' => WP_Link_Template_Functions::get_privacy_policy_url(),
 			'sitename'           => wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
-			'siteurl'            => home_url(),
+			'siteurl'            => WP_Link_Template_Functions::home_url(),
 		);
 
 		$subject = sprintf(
@@ -2601,18 +2601,18 @@ All at ###SITENAME###
 		}
 
 		if ( $email_sent ) {
-			update_post_meta( $request_id, '_wp_user_notified', true );
+			WP_Post_Functions::update_post_meta( $request_id, '_wp_user_notified', true );
 		}
 	}
 
 	/** @see _wp_privacy_account_request_confirmed_message() */
 	public static function _wp_privacy_account_request_confirmed_message( $request_id ) {
-		$request = wp_get_user_request( $request_id );
+		$request = WP_User_Functions::wp_get_user_request( $request_id );
 
 		$message  = '<p class="success">' . __( 'Action has been confirmed.' ) . '</p>';
 		$message .= '<p>' . __( 'The site administrator has been notified and will fulfill your request as soon as possible.' ) . '</p>';
 
-		if ( $request && in_array( $request->action_name, _wp_privacy_action_request_types(), true ) ) {
+		if ( $request && in_array( $request->action_name, WP_User_Functions::_wp_privacy_action_request_types(), true ) ) {
 			if ( 'export_personal_data' === $request->action_name ) {
 				$message  = '<p class="success">' . __( 'Thanks for confirming your export request.' ) . '</p>';
 				$message .= '<p>' . __( 'The site administrator has been notified. You will receive a link to download your export via email when they fulfill your request.' ) . '</p>';
@@ -2644,7 +2644,7 @@ All at ###SITENAME###
 			return new WP_Error( 'invalid_email', __( 'Invalid email address.' ) );
 		}
 
-		if ( ! in_array( $action_name, _wp_privacy_action_request_types(), true ) ) {
+		if ( ! in_array( $action_name, WP_User_Functions::_wp_privacy_action_request_types(), true ) ) {
 			return new WP_Error( 'invalid_action', __( 'Invalid action name.' ) );
 		}
 
@@ -2719,7 +2719,7 @@ All at ###SITENAME###
 	/** @see wp_send_user_request() */
 	public static function wp_send_user_request( $request_id ) {
 		$request_id = absint( $request_id );
-		$request    = wp_get_user_request( $request_id );
+		$request    = WP_User_Functions::wp_get_user_request( $request_id );
 
 		if ( ! $request ) {
 			return new WP_Error( 'invalid_request', __( 'Invalid personal data request.' ) );
@@ -2737,22 +2737,22 @@ All at ###SITENAME###
 		 * object and the confirm_url array.
 		 * See https://core.trac.wordpress.org/ticket/44940
 		 */
-		$request->confirm_key = wp_generate_user_request_key( $request_id );
+		$request->confirm_key = WP_User_Functions::wp_generate_user_request_key( $request_id );
 
 		$email_data = array(
 			'request'     => $request,
 			'email'       => $request->email,
-			'description' => wp_user_request_action_description( $request->action_name ),
+			'description' => WP_User_Functions::wp_user_request_action_description( $request->action_name ),
 			'confirm_url' => add_query_arg(
 				array(
 					'action'      => 'confirmaction',
 					'request_id'  => $request_id,
 					'confirm_key' => $request->confirm_key,
 				),
-				wp_login_url()
+				WP_General_Template_Functions::wp_login_url()
 			),
 			'sitename'    => wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
-			'siteurl'     => home_url(),
+			'siteurl'     => WP_Link_Template_Functions::home_url(),
 		);
 
 		/* translators: Confirm privacy data request notification email subject. 1: Site title, 2: Name of the action. */
@@ -2872,7 +2872,7 @@ All at ###SITENAME###
 		$key = wp_generate_password( 20, false );
 
 		// Save the key, hashed.
-		wp_update_post(
+		WP_Post_Functions::wp_update_post(
 			array(
 				'ID'            => $request_id,
 				'post_status'   => 'request-pending',
@@ -2886,7 +2886,7 @@ All at ###SITENAME###
 	/** @see wp_get_user_request() */
 	public static function wp_get_user_request( $request_id ) {
 		$request_id = absint( $request_id );
-		$post       = get_post( $request_id );
+		$post       = WP_Post_Functions::get_post( $request_id );
 
 		if ( ! $post || 'user_request' !== $post->post_type ) {
 			return false;
@@ -2909,12 +2909,12 @@ All at ###SITENAME###
 		 *
 		 * @param bool $available True if available, false otherwise.
 		 */
-		return apply_filters( 'wp_is_application_passwords_available', wp_is_application_passwords_supported() );
+		return apply_filters( 'wp_is_application_passwords_available', WP_User_Functions::wp_is_application_passwords_supported() );
 	}
 
 	/** @see wp_is_application_passwords_available_for_user() */
 	public static function wp_is_application_passwords_available_for_user( $user ) {
-		if ( ! wp_is_application_passwords_available() ) {
+		if ( ! WP_User_Functions::wp_is_application_passwords_available() ) {
 			return false;
 		}
 
@@ -2988,7 +2988,7 @@ All at ###SITENAME###
 			return false;
 		}
 		$allow = true;
-		if ( is_multisite() && is_user_spammy( $user ) ) {
+		if ( is_multisite() && WP_MS_Functions_Functions::is_user_spammy( $user ) ) {
 			$allow = false;
 		}
 

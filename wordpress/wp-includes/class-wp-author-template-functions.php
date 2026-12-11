@@ -8,12 +8,12 @@
 class WP_Author_Template_Functions {
 	/** @see get_the_modified_author() */
 	public static function get_the_modified_author( $post = null ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 		if ( ! $post ) {
 			return null;
 		}
 
-		$last_id = get_post_meta( $post->ID, '_edit_last', true );
+		$last_id = WP_Post_Functions::get_post_meta( $post->ID, '_edit_last', true );
 		if ( ! $last_id ) {
 			return null;
 		}
@@ -31,7 +31,7 @@ class WP_Author_Template_Functions {
 
 	/** @see the_modified_author() */
 	public static function the_modified_author() {
-		echo get_the_modified_author();
+		echo WP_Author_Template_Functions::get_the_modified_author();
 	}
 
 	/** @see get_the_author_meta() */
@@ -68,7 +68,7 @@ class WP_Author_Template_Functions {
 
 	/** @see the_author_meta() */
 	public static function the_author_meta( $field = '', $user_id = false ) {
-		$author_meta = get_the_author_meta( $field, $user_id );
+		$author_meta = WP_Author_Template_Functions::get_the_author_meta( $field, $user_id );
 
 		/**
 		 * Filters the value of the requested user metadata.
@@ -85,10 +85,10 @@ class WP_Author_Template_Functions {
 
 	/** @see get_the_author_link() */
 	public static function get_the_author_link( $use_title_attr = true ) {
-		if ( get_the_author_meta( 'url' ) ) {
+		if ( WP_Author_Template_Functions::get_the_author_meta( 'url' ) ) {
 			global $authordata;
 
-			$author_url          = get_the_author_meta( 'url' );
+			$author_url          = WP_Author_Template_Functions::get_the_author_meta( 'url' );
 			$author_display_name = get_the_author();
 
 			/* translators: %s: Author's display name. */
@@ -118,21 +118,21 @@ class WP_Author_Template_Functions {
 
 	/** @see the_author_link() */
 	public static function the_author_link( $use_title_attr = true ) {
-		echo get_the_author_link( $use_title_attr );
+		echo WP_Author_Template_Functions::get_the_author_link( $use_title_attr );
 	}
 
 	/** @see get_the_author_posts() */
 	public static function get_the_author_posts() {
-		$post = get_post();
+		$post = WP_Post_Functions::get_post();
 		if ( ! $post ) {
 			return 0;
 		}
-		return (int) count_user_posts( $post->post_author, $post->post_type );
+		return (int) WP_User_Functions::count_user_posts( $post->post_author, $post->post_type );
 	}
 
 	/** @see the_author_posts() */
 	public static function the_author_posts() {
-		echo get_the_author_posts();
+		echo WP_Author_Template_Functions::get_the_author_posts();
 	}
 
 	/** @see get_the_author_posts_link() */
@@ -149,7 +149,7 @@ class WP_Author_Template_Functions {
 
 		$link = sprintf(
 			'<a href="%1$s" rel="author">%2$s</a>',
-			esc_url( get_author_posts_url( $authordata->ID, $authordata->user_nicename ) ),
+			esc_url( WP_Author_Template_Functions::get_author_posts_url( $authordata->ID, $authordata->user_nicename ) ),
 			$author
 		);
 
@@ -174,7 +174,7 @@ class WP_Author_Template_Functions {
 		$link      = $wp_rewrite->get_author_permastruct();
 
 		if ( empty( $link ) ) {
-			$file = home_url( '/' );
+			$file = WP_Link_Template_Functions::home_url( '/' );
 			$link = $file . '?author=' . $author_id;
 		} else {
 			if ( '' === $author_nicename ) {
@@ -184,7 +184,7 @@ class WP_Author_Template_Functions {
 				}
 			}
 			$link = str_replace( '%author%', $author_nicename, $link );
-			$link = home_url( user_trailingslashit( $link ) );
+			$link = WP_Link_Template_Functions::home_url( WP_Link_Template_Functions::user_trailingslashit( $link ) );
 		}
 
 		/**
@@ -240,7 +240,7 @@ class WP_Author_Template_Functions {
 		 */
 		$query_args = apply_filters( 'wp_list_authors_args', $query_args, $parsed_args );
 
-		$authors = get_users( $query_args );
+		$authors = WP_User_Functions::get_users( $query_args );
 
 		/**
 		 * Filters whether to short-circuit performing the query for author post counts.
@@ -257,7 +257,7 @@ class WP_Author_Template_Functions {
 			$post_counts_query = $wpdb->get_results(
 				"SELECT DISTINCT post_author, COUNT(ID) AS count
 			FROM $wpdb->posts
-			WHERE " . get_private_posts_cap_sql( 'post' ) . '
+			WHERE " . WP_Post_Functions::get_private_posts_cap_sql( 'post' ) . '
 			GROUP BY post_author'
 			);
 
@@ -302,7 +302,7 @@ class WP_Author_Template_Functions {
 
 			$link = sprintf(
 				'<a href="%1$s">%2$s</a>',
-				esc_url( get_author_posts_url( $author->ID, $author->user_nicename ) ),
+				esc_url( WP_Author_Template_Functions::get_author_posts_url( $author->ID, $author->user_nicename ) ),
 				$name
 			);
 
@@ -312,7 +312,7 @@ class WP_Author_Template_Functions {
 					$link .= '(';
 				}
 
-				$link .= '<a href="' . get_author_feed_link( $author->ID, $parsed_args['feed_type'] ) . '"';
+				$link .= '<a href="' . WP_Link_Template_Functions::get_author_feed_link( $author->ID, $parsed_args['feed_type'] ) . '"';
 
 				$alt = '';
 				if ( ! empty( $parsed_args['feed'] ) ) {
@@ -356,11 +356,11 @@ class WP_Author_Template_Functions {
 	public static function is_multi_author() {
 		global $wpdb;
 
-		$is_multi_author = get_transient( 'is_multi_author' );
+		$is_multi_author = WP_Option_Functions::get_transient( 'is_multi_author' );
 		if ( false === $is_multi_author ) {
 			$rows            = (array) $wpdb->get_col( "SELECT DISTINCT post_author FROM $wpdb->posts WHERE post_type = 'post' AND post_status = 'publish' LIMIT 2" );
 			$is_multi_author = 1 < count( $rows ) ? 1 : 0;
-			set_transient( 'is_multi_author', $is_multi_author );
+			WP_Option_Functions::set_transient( 'is_multi_author', $is_multi_author );
 		}
 
 		/**

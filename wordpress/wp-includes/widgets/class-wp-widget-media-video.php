@@ -42,7 +42,7 @@ class WP_Widget_Media_Video extends WP_Widget_Media {
 				'missing_attachment'         => sprintf(
 					/* translators: %s: URL to media library. */
 					__( 'That video cannot be found. Check your <a href="%s">media library</a> and make sure it was not deleted.' ),
-					esc_url( admin_url( 'upload.php' ) )
+					esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) )
 				),
 				/* translators: %d: Widget count. */
 				'media_library_state_multi'  => _n_noop( 'Video Widget (%d)', 'Video Widget (%d)' ),
@@ -114,12 +114,12 @@ class WP_Widget_Media_Video extends WP_Widget_Media {
 		$attachment = null;
 
 		if ( $this->is_attachment_with_mime_type( $instance['attachment_id'], $this->widget_options['mime_type'] ) ) {
-			$attachment = get_post( $instance['attachment_id'] );
+			$attachment = WP_Post_Functions::get_post( $instance['attachment_id'] );
 		}
 
 		$src = $instance['url'];
 		if ( $attachment ) {
-			$src = wp_get_attachment_url( $attachment->ID );
+			$src = WP_Post_Functions::wp_get_attachment_url( $attachment->ID );
 		}
 
 		if ( empty( $src ) ) {
@@ -142,7 +142,7 @@ class WP_Widget_Media_Video extends WP_Widget_Media {
 
 			remove_filter( 'wp_video_shortcode', array( $this, 'inject_video_max_width_style' ) );
 		} else {
-			echo $this->inject_video_max_width_style( wp_oembed_get( $src ) );
+			echo $this->inject_video_max_width_style( WP_Embed_Functions::wp_oembed_get( $src ) );
 		}
 	}
 

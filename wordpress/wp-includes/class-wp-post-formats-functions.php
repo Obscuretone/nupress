@@ -8,17 +8,17 @@
 class WP_Post_Formats_Functions {
 	/** @see get_post_format() */
 	public static function get_post_format( $post = null ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post ) {
 			return false;
 		}
 
-		if ( ! post_type_supports( $post->post_type, 'post-formats' ) ) {
+		if ( ! WP_Post_Functions::post_type_supports( $post->post_type, 'post-formats' ) ) {
 			return false;
 		}
 
-		$_format = get_the_terms( $post->ID, 'post_format' );
+		$_format = WP_Category_Template_Functions::get_the_terms( $post->ID, 'post_format' );
 
 		if ( empty( $_format ) ) {
 			return false;
@@ -39,12 +39,12 @@ class WP_Post_Formats_Functions {
 			}
 		}
 
-		return has_term( $prefixed, 'post_format', $post );
+		return WP_Category_Template_Functions::has_term( $prefixed, 'post_format', $post );
 	}
 
 	/** @see set_post_format() */
 	public static function set_post_format( $post, $format ) {
-		$post = get_post( $post );
+		$post = WP_Post_Functions::get_post( $post );
 
 		if ( ! $post ) {
 			return new WP_Error( 'invalid_post', __( 'Invalid post.' ) );
@@ -52,14 +52,14 @@ class WP_Post_Formats_Functions {
 
 		if ( ! empty( $format ) ) {
 			$format = sanitize_key( $format );
-			if ( 'standard' === $format || ! in_array( $format, get_post_format_slugs(), true ) ) {
+			if ( 'standard' === $format || ! in_array( $format, WP_Post_Formats_Functions::get_post_format_slugs(), true ) ) {
 				$format = '';
 			} else {
 				$format = 'post-format-' . $format;
 			}
 		}
 
-		return wp_set_post_terms( $post->ID, $format, 'post_format' );
+		return WP_Post_Functions::wp_set_post_terms( $post->ID, $format, 'post_format' );
 	}
 
 	/** @see get_post_format_strings() */
@@ -81,13 +81,13 @@ class WP_Post_Formats_Functions {
 
 	/** @see get_post_format_slugs() */
 	public static function get_post_format_slugs() {
-		$slugs = array_keys( get_post_format_strings() );
+		$slugs = array_keys( WP_Post_Formats_Functions::get_post_format_strings() );
 		return array_combine( $slugs, $slugs );
 	}
 
 	/** @see get_post_format_string() */
 	public static function get_post_format_string( $slug ) {
-		$strings = get_post_format_strings();
+		$strings = WP_Post_Formats_Functions::get_post_format_strings();
 		if ( ! $slug ) {
 			return $strings['standard'];
 		} else {
@@ -97,11 +97,11 @@ class WP_Post_Formats_Functions {
 
 	/** @see get_post_format_link() */
 	public static function get_post_format_link( $format ) {
-		$term = get_term_by( 'slug', 'post-format-' . $format, 'post_format' );
+		$term = WP_Taxonomy_Functions::get_term_by( 'slug', 'post-format-' . $format, 'post_format' );
 		if ( ! $term || is_wp_error( $term ) ) {
 			return false;
 		}
-		return get_term_link( $term );
+		return WP_Taxonomy_Functions::get_term_link( $term );
 	}
 
 	/** @see _post_format_request() */
@@ -109,11 +109,11 @@ class WP_Post_Formats_Functions {
 		if ( ! isset( $qvs['post_format'] ) ) {
 			return $qvs;
 		}
-		$slugs = get_post_format_slugs();
+		$slugs = WP_Post_Formats_Functions::get_post_format_slugs();
 		if ( isset( $slugs[ $qvs['post_format'] ] ) ) {
 			$qvs['post_format'] = 'post-format-' . $slugs[ $qvs['post_format'] ];
 		}
-		$tax = get_taxonomy( 'post_format' );
+		$tax = WP_Taxonomy_Functions::get_taxonomy( 'post_format' );
 		if ( ! is_admin() ) {
 			$qvs['post_type'] = $tax->object_type;
 		}
@@ -137,7 +137,7 @@ class WP_Post_Formats_Functions {
 	/** @see _post_format_get_term() */
 	public static function _post_format_get_term( $term ) {
 		if ( isset( $term->slug ) ) {
-			$term->name = get_post_format_string( str_replace( 'post-format-', '', $term->slug ) );
+			$term->name = WP_Post_Formats_Functions::get_post_format_string( str_replace( 'post-format-', '', $term->slug ) );
 		}
 		return $term;
 	}
@@ -147,12 +147,12 @@ class WP_Post_Formats_Functions {
 		if ( in_array( 'post_format', (array) $taxonomies, true ) ) {
 			if ( isset( $args['fields'] ) && 'names' === $args['fields'] ) {
 				foreach ( $terms as $order => $name ) {
-					$terms[ $order ] = get_post_format_string( str_replace( 'post-format-', '', $name ) );
+					$terms[ $order ] = WP_Post_Formats_Functions::get_post_format_string( str_replace( 'post-format-', '', $name ) );
 				}
 			} else {
 				foreach ( (array) $terms as $order => $term ) {
 					if ( isset( $term->taxonomy ) && 'post_format' === $term->taxonomy ) {
-						$terms[ $order ]->name = get_post_format_string( str_replace( 'post-format-', '', $term->slug ) );
+						$terms[ $order ]->name = WP_Post_Formats_Functions::get_post_format_string( str_replace( 'post-format-', '', $term->slug ) );
 					}
 				}
 			}
@@ -164,7 +164,7 @@ class WP_Post_Formats_Functions {
 	public static function _post_format_wp_get_object_terms( $terms ) {
 		foreach ( (array) $terms as $order => $term ) {
 			if ( isset( $term->taxonomy ) && 'post_format' === $term->taxonomy ) {
-				$terms[ $order ]->name = get_post_format_string( str_replace( 'post-format-', '', $term->slug ) );
+				$terms[ $order ]->name = WP_Post_Formats_Functions::get_post_format_string( str_replace( 'post-format-', '', $term->slug ) );
 			}
 		}
 		return $terms;

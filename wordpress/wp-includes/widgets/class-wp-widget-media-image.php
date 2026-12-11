@@ -42,7 +42,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 				'missing_attachment'         => sprintf(
 					/* translators: %s: URL to media library. */
 					__( 'That image cannot be found. Check your <a href="%s">media library</a> and make sure it was not deleted.' ),
-					esc_url( admin_url( 'upload.php' ) )
+					esc_url( WP_Link_Template_Functions::admin_url( 'upload.php' ) )
 				),
 				/* translators: %d: Widget count. */
 				'media_library_state_multi'  => _n_noop( 'Image Widget (%d)', 'Image Widget (%d)' ),
@@ -186,7 +186,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 		$attachment = null;
 
 		if ( $this->is_attachment_with_mime_type( $instance['attachment_id'], $this->widget_options['mime_type'] ) ) {
-			$attachment = get_post( $instance['attachment_id'] );
+			$attachment = WP_Post_Functions::get_post( $instance['attachment_id'] );
 		}
 
 		if ( $attachment ) {
@@ -215,7 +215,7 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 				$size  = array( $instance['width'], $instance['height'] );
 				$width = $instance['width'];
 			} else {
-				$caption_size = _wp_get_image_size_from_meta( $instance['size'], wp_get_attachment_metadata( $attachment->ID ) );
+				$caption_size = _wp_get_image_size_from_meta( $instance['size'], WP_Post_Functions::wp_get_attachment_metadata( $attachment->ID ) );
 				$width        = empty( $caption_size[0] ) ? 0 : $caption_size[0];
 			}
 
@@ -267,9 +267,9 @@ class WP_Widget_Media_Image extends WP_Widget_Media {
 
 		$url = '';
 		if ( 'file' === $instance['link_type'] ) {
-			$url = $attachment ? wp_get_attachment_url( $attachment->ID ) : $instance['url'];
+			$url = $attachment ? WP_Post_Functions::wp_get_attachment_url( $attachment->ID ) : $instance['url'];
 		} elseif ( $attachment && 'post' === $instance['link_type'] ) {
-			$url = get_attachment_link( $attachment->ID );
+			$url = WP_Link_Template_Functions::get_attachment_link( $attachment->ID );
 		} elseif ( 'custom' === $instance['link_type'] && ! empty( $instance['link_url'] ) ) {
 			$url = $instance['link_url'];
 		}

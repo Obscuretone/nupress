@@ -1017,7 +1017,7 @@ class WP_Query {
 			}
 
 			if ( ! empty( $query_vars['post_type'] ) && ! is_array( $query_vars['post_type'] ) ) {
-				$post_type_obj = get_post_type_object( $query_vars['post_type'] );
+				$post_type_obj = WP_Post_Functions::get_post_type_object( $query_vars['post_type'] );
 				if ( ! empty( $post_type_obj->has_archive ) ) {
 					$this->is_post_type_archive = true;
 				}
@@ -1093,12 +1093,12 @@ class WP_Query {
 		}
 
 		if ( '' !== $query_vars['pagename'] ) {
-			$this->queried_object = get_page_by_path( $query_vars['pagename'] );
+			$this->queried_object = WP_Post_Functions::get_page_by_path( $query_vars['pagename'] );
 
 			if ( $this->queried_object && 'attachment' === $this->queried_object->post_type ) {
 				if ( preg_match( '/^[^%]*%(?:postname)%/', get_option( 'permalink_structure' ) ) ) {
 					// See if we also have a post with the same slug.
-					$post = get_page_by_path( $query_vars['pagename'], OBJECT, 'post' );
+					$post = WP_Post_Functions::get_page_by_path( $query_vars['pagename'], OBJECT, 'post' );
 					if ( $post ) {
 						$this->queried_object = $post;
 						$this->is_page        = false;
@@ -1213,7 +1213,7 @@ class WP_Query {
 			);
 		}
 
-		foreach ( get_taxonomies( array(), 'objects' ) as $taxonomy => $t ) {
+		foreach ( WP_Taxonomy_Functions::get_taxonomies( array(), 'objects' ) as $taxonomy => $t ) {
 			if ( 'post_tag' === $taxonomy ) {
 				continue; // Handled further down in the $query_vars['tag'] block.
 			}
@@ -1356,18 +1356,18 @@ class WP_Query {
 				// @todo Handle normalizing `tag` query string.
 				$tags = preg_split( '/[,\r\n\t ]+/', $query_vars['tag'] );
 				foreach ( (array) $tags as $tag ) {
-					$tag                          = sanitize_term_field( 'slug', $tag, 0, 'post_tag', 'db' );
+					$tag                          = WP_Taxonomy_Functions::sanitize_term_field( 'slug', $tag, 0, 'post_tag', 'db' );
 					$query_vars['tag_slug__in'][] = $tag;
 					sort( $query_vars['tag_slug__in'] );
 				}
 			} elseif ( preg_match( '/[+\r\n\t ]+/', $query_vars['tag'] ) || ! empty( $query_vars['cat'] ) ) {
 				$tags = preg_split( '/[+\r\n\t ]+/', $query_vars['tag'] );
 				foreach ( (array) $tags as $tag ) {
-					$tag                           = sanitize_term_field( 'slug', $tag, 0, 'post_tag', 'db' );
+					$tag                           = WP_Taxonomy_Functions::sanitize_term_field( 'slug', $tag, 0, 'post_tag', 'db' );
 					$query_vars['tag_slug__and'][] = $tag;
 				}
 			} else {
-				$query_vars['tag']            = sanitize_term_field( 'slug', $query_vars['tag'], 0, 'post_tag', 'db' );
+				$query_vars['tag']            = WP_Taxonomy_Functions::sanitize_term_field( 'slug', $query_vars['tag'], 0, 'post_tag', 'db' );
 				$query_vars['tag_slug__in'][] = $query_vars['tag'];
 				sort( $query_vars['tag_slug__in'] );
 			}
@@ -2166,7 +2166,7 @@ class WP_Query {
 		// If we've got a post_type AND it's not "any" post_type.
 		if ( ! empty( $query_vars['post_type'] ) && 'any' !== $query_vars['post_type'] ) {
 			foreach ( (array) $query_vars['post_type'] as $_post_type ) {
-				$ptype_obj = get_post_type_object( $_post_type );
+				$ptype_obj = WP_Post_Functions::get_post_type_object( $_post_type );
 				if ( ! $ptype_obj || ! $ptype_obj->query_var || empty( $query_vars[ $ptype_obj->query_var ] ) ) {
 					continue;
 				}
@@ -2200,19 +2200,19 @@ class WP_Query {
 			} else {
 				if ( 'page' !== $query_vars['post_type'] ) {
 					foreach ( (array) $query_vars['post_type'] as $_post_type ) {
-						$ptype_obj = get_post_type_object( $_post_type );
+						$ptype_obj = WP_Post_Functions::get_post_type_object( $_post_type );
 						if ( ! $ptype_obj || ! $ptype_obj->hierarchical ) {
 							continue;
 						}
 
-						$reqpage = get_page_by_path( $query_vars['pagename'], OBJECT, $_post_type );
+						$reqpage = WP_Post_Functions::get_page_by_path( $query_vars['pagename'], OBJECT, $_post_type );
 						if ( $reqpage ) {
 							break;
 						}
 					}
 					unset( $ptype_obj );
 				} else {
-					$reqpage = get_page_by_path( $query_vars['pagename'] );
+					$reqpage = WP_Post_Functions::get_page_by_path( $query_vars['pagename'] );
 				}
 				if ( ! empty( $reqpage ) ) {
 					$reqpage = $reqpage->ID;
@@ -2227,7 +2227,7 @@ class WP_Query {
 				$query_vars['name']     = $query_vars['pagename'];
 				// The value is wrapped in an array so that an array value is queried as 0 instead of dropping the condition.
 				$where      .= $wpdb->prepare( " AND ({$wpdb->posts}.ID = '%d')", array( $reqpage ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.QuotedSimplePlaceholder -- Quoted to keep the SQL unchanged for filters.
-				$reqpage_obj = get_post( $reqpage );
+				$reqpage_obj = WP_Post_Functions::get_post( $reqpage );
 				if ( is_object( $reqpage_obj ) && 'attachment' === $reqpage_obj->post_type ) {
 					$this->is_attachment         = true;
 					$post_type                   = 'attachment';
@@ -2326,8 +2326,8 @@ class WP_Query {
 				// Do a fully inclusive search for currently registered post types of queried taxonomies.
 				$post_type  = array();
 				$taxonomies = array_keys( $this->tax_query->queried_terms );
-				foreach ( get_post_types( array( 'exclude_from_search' => false ) ) as $pt ) {
-					$object_taxonomies = 'attachment' === $pt ? get_taxonomies_for_attachments() : get_object_taxonomies( $pt );
+				foreach ( WP_Post_Functions::get_post_types( array( 'exclude_from_search' => false ) ) as $pt ) {
+					$object_taxonomies = 'attachment' === $pt ? get_taxonomies_for_attachments() : WP_Taxonomy_Functions::get_object_taxonomies( $pt );
 					if ( array_intersect( $taxonomies, $object_taxonomies ) ) {
 						$post_type[] = $pt;
 					}
@@ -2385,7 +2385,7 @@ class WP_Query {
 				}
 
 				if ( 'category' === $queried_taxonomy ) {
-					$the_cat = get_term_by( $queried_items['field'], $queried_items['terms'][0], 'category' );
+					$the_cat = WP_Taxonomy_Functions::get_term_by( $queried_items['field'], $queried_items['terms'][0], 'category' );
 					if ( $the_cat ) {
 						$this->set( 'cat', $the_cat->term_id );
 						$this->set( 'category_name', $the_cat->slug );
@@ -2394,7 +2394,7 @@ class WP_Query {
 				}
 
 				if ( 'post_tag' === $queried_taxonomy ) {
-					$the_tag = get_term_by( $queried_items['field'], $queried_items['terms'][0], 'post_tag' );
+					$the_tag = WP_Taxonomy_Functions::get_term_by( $queried_items['field'], $queried_items['terms'][0], 'post_tag' );
 					if ( $the_tag ) {
 						$this->set( 'tag_id', $the_tag->term_id );
 					}
@@ -2491,7 +2491,7 @@ class WP_Query {
 		// MIME-Type stuff for attachment browsing.
 
 		if ( isset( $query_vars['post_mime_type'] ) && '' !== $query_vars['post_mime_type'] ) {
-			$whichmimetype = wp_post_mime_type_where( $query_vars['post_mime_type'], $wpdb->posts );
+			$whichmimetype = WP_Post_Functions::wp_post_mime_type_where( $query_vars['post_mime_type'], $wpdb->posts );
 		}
 		$where .= $search . $whichauthor . $whichmimetype;
 
@@ -2599,7 +2599,7 @@ class WP_Query {
 			if ( is_array( $post_type ) ) {
 				$post_type = reset( $post_type );
 			}
-			$post_type_object = get_post_type_object( $post_type );
+			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 			if ( empty( $post_type_object ) ) {
 				$post_type_cap = $post_type;
 			}
@@ -2624,7 +2624,7 @@ class WP_Query {
 
 		$skip_post_status = false;
 		if ( 'any' === $post_type ) {
-			$in_search_post_types = get_post_types( array( 'exclude_from_search' => false ) );
+			$in_search_post_types = WP_Post_Functions::get_post_types( array( 'exclude_from_search' => false ) );
 			if ( empty( $in_search_post_types ) ) {
 				$post_type_where  = ' AND 1=0 ';
 				$skip_post_status = true;
@@ -2637,16 +2637,16 @@ class WP_Query {
 			$post_type_where = " AND {$wpdb->posts}.post_type IN ('" . implode( "', '", esc_sql( $post_type ) ) . "')";
 		} elseif ( ! empty( $post_type ) ) {
 			$post_type_where  = $wpdb->prepare( " AND {$wpdb->posts}.post_type = %s", $post_type );
-			$post_type_object = get_post_type_object( $post_type );
+			$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 		} elseif ( $this->is_attachment ) {
 			$post_type_where  = " AND {$wpdb->posts}.post_type = 'attachment'";
-			$post_type_object = get_post_type_object( 'attachment' );
+			$post_type_object = WP_Post_Functions::get_post_type_object( 'attachment' );
 		} elseif ( $this->is_page ) {
 			$post_type_where  = " AND {$wpdb->posts}.post_type = 'page'";
-			$post_type_object = get_post_type_object( 'page' );
+			$post_type_object = WP_Post_Functions::get_post_type_object( 'page' );
 		} else {
 			$post_type_where  = " AND {$wpdb->posts}.post_type = 'post'";
-			$post_type_object = get_post_type_object( 'post' );
+			$post_type_object = WP_Post_Functions::get_post_type_object( 'post' );
 		}
 
 		$edit_cap = 'edit_post';
@@ -2660,7 +2660,7 @@ class WP_Query {
 			$read_private_cap = 'read_private_' . $post_type_cap . 's';
 		}
 
-		$user_id = get_current_user_id();
+		$user_id = WP_User_Functions::get_current_user_id();
 
 		$q_status = array();
 		if ( $skip_post_status ) {
@@ -2679,13 +2679,13 @@ class WP_Query {
 			$p_status = array();
 			$e_status = array();
 			if ( in_array( 'any', $q_status, true ) ) {
-				foreach ( get_post_stati( array( 'exclude_from_search' => true ) ) as $status ) {
+				foreach ( WP_Post_Functions::get_post_stati( array( 'exclude_from_search' => true ) ) as $status ) {
 					if ( ! in_array( $status, $q_status, true ) ) {
 						$e_status[] = $wpdb->prepare( "{$wpdb->posts}.post_status <> %s", $status );
 					}
 				}
 			} else {
-				foreach ( get_post_stati() as $status ) {
+				foreach ( WP_Post_Functions::get_post_stati() as $status ) {
 					if ( in_array( $status, $q_status, true ) ) {
 						if ( 'private' === $status ) {
 							$p_status[] = $wpdb->prepare( "{$wpdb->posts}.post_status = %s", $status );
@@ -2730,7 +2730,7 @@ class WP_Query {
 			}
 		} elseif ( ! $this->is_singular ) {
 			if ( 'any' === $post_type ) {
-				$queried_post_types = get_post_types( array( 'exclude_from_search' => false ) );
+				$queried_post_types = WP_Post_Functions::get_post_types( array( 'exclude_from_search' => false ) );
 			} elseif ( is_array( $post_type ) ) {
 				$queried_post_types = $post_type;
 			} elseif ( ! empty( $post_type ) ) {
@@ -2745,12 +2745,12 @@ class WP_Query {
 
 				foreach ( $queried_post_types as $queried_post_type ) {
 
-					$queried_post_type_object = get_post_type_object( $queried_post_type );
+					$queried_post_type_object = WP_Post_Functions::get_post_type_object( $queried_post_type );
 
 					$type_where = '(' . $wpdb->prepare( "{$wpdb->posts}.post_type = %s AND (", $queried_post_type );
 
 					// Public statuses.
-					$public_statuses = get_post_stati( array( 'public' => true ) );
+					$public_statuses = WP_Post_Functions::get_post_stati( array( 'public' => true ) );
 					$status_clauses  = array();
 					foreach ( $public_statuses as $public_status ) {
 						$status_clauses[] = $wpdb->prepare( "{$wpdb->posts}.post_status = %s", $public_status );
@@ -2759,7 +2759,7 @@ class WP_Query {
 
 					// Add protected states that should show in the admin all list.
 					if ( $this->is_admin ) {
-						$admin_all_statuses = get_post_stati(
+						$admin_all_statuses = WP_Post_Functions::get_post_stati(
 							array(
 								'protected'              => true,
 								'show_in_admin_all_list' => true,
@@ -2773,7 +2773,7 @@ class WP_Query {
 					// Add private states that are visible to current user.
 					if ( is_user_logged_in() && $queried_post_type_object instanceof WP_Post_Type ) {
 						$read_private_cap = $queried_post_type_object->cap->read_private_posts;
-						$private_statuses = get_post_stati( array( 'private' => true ) );
+						$private_statuses = WP_Post_Functions::get_post_stati( array( 'private' => true ) );
 						foreach ( $private_statuses as $private_status ) {
 							$type_where .= current_user_can( $read_private_cap ) ? $wpdb->prepare( " \nOR {$wpdb->posts}.post_status = %s", $private_status ) : $wpdb->prepare( " \nOR ({$wpdb->posts}.post_author = %d AND {$wpdb->posts}.post_status = %s)", $user_id, $private_status );
 						}
@@ -2922,7 +2922,7 @@ class WP_Query {
 				$comment_ids = $wpdb->get_col( $comments_request );
 				wp_cache_set_salted( $cache_key, $comment_ids, 'comment-queries', $last_changed );
 			}
-			_prime_comment_caches( $comment_ids );
+			WP_Comment_Functions::_prime_comment_caches( $comment_ids );
 
 			// Convert to WP_Comment.
 			/** @var WP_Comment[] */
@@ -3305,7 +3305,7 @@ class WP_Query {
 
 						return $this->posts;
 					} elseif ( 'id=>parent' === $query_vars['fields'] ) {
-						_prime_post_parent_id_caches( $post_ids );
+						WP_Post_Functions::_prime_post_parent_id_caches( $post_ids );
 
 						$post_parent_cache_keys = array();
 						foreach ( $post_ids as $post_id ) {
@@ -3330,7 +3330,7 @@ class WP_Query {
 
 						return $post_parents;
 					} else {
-						_prime_post_caches( $post_ids, $query_vars['update_post_term_cache'], $query_vars['update_post_meta_cache'] );
+						WP_Post_Functions::_prime_post_caches( $post_ids, $query_vars['update_post_term_cache'], $query_vars['update_post_meta_cache'] );
 						/** @var WP_Post[] */
 						$this->posts = array_map( 'get_post', $post_ids );
 					}
@@ -3460,7 +3460,7 @@ class WP_Query {
 				if ( $post_ids ) {
 					$this->posts = $post_ids;
 					$this->set_found_posts( $query_vars, $limits );
-					_prime_post_caches( $post_ids, $query_vars['update_post_term_cache'], $query_vars['update_post_meta_cache'] );
+					WP_Post_Functions::_prime_post_caches( $post_ids, $query_vars['update_post_term_cache'], $query_vars['update_post_meta_cache'] );
 				} else {
 					$this->posts = array();
 				}
@@ -3504,7 +3504,7 @@ class WP_Query {
 
 		// Check post status to determine if post should be displayed.
 		if ( ! empty( $this->posts ) && ( $this->is_single || $this->is_page ) ) {
-			$status = get_post_status( $this->posts[0] );
+			$status = WP_Post_Functions::get_post_status( $this->posts[0] );
 
 			if ( 'attachment' === $this->posts[0]->post_type && 0 === (int) $this->posts[0]->post_parent ) {
 				$this->is_page       = false;
@@ -3514,7 +3514,7 @@ class WP_Query {
 
 			// If the post_status was specifically requested, let it pass through.
 			if ( ! in_array( $status, $q_status, true ) ) {
-				$post_status_obj = get_post_status_object( $status );
+				$post_status_obj = WP_Post_Functions::get_post_status_object( $status );
 
 				if ( $post_status_obj && ! $post_status_obj->public ) {
 					if ( ! is_user_logged_in() ) {
@@ -3556,7 +3556,7 @@ class WP_Query {
 				 * @param WP_Post  $post_preview  The Post object.
 				 * @param WP_Query $query         The WP_Query instance (passed by reference).
 				 */
-				$this->posts[0] = get_post( apply_filters_ref_array( 'the_preview', array( $this->posts[0], &$this ) ) );
+				$this->posts[0] = WP_Post_Functions::get_post( apply_filters_ref_array( 'the_preview', array( $this->posts[0], &$this ) ) );
 			}
 		}
 
@@ -3592,7 +3592,7 @@ class WP_Query {
 				$comment_ids = $wpdb->get_col( $comments_request );
 				wp_cache_set_salted( $comment_cache_key, $comment_ids, 'comment-queries', $comment_last_changed );
 			}
-			_prime_comment_caches( $comment_ids );
+			WP_Comment_Functions::_prime_comment_caches( $comment_ids );
 
 			// Convert to WP_Comment.
 			/** @var WP_Comment[] */
@@ -3628,7 +3628,7 @@ class WP_Query {
 
 			// Fetch sticky posts that weren't in the query results.
 			if ( ! empty( $sticky_posts ) ) {
-				$stickies = get_posts(
+				$stickies = WP_Post_Functions::get_posts(
 					array(
 						'post__in'               => $sticky_posts,
 						'post_type'              => $post_type,
@@ -3677,7 +3677,7 @@ class WP_Query {
 					update_post_caches( $this->posts, $post_type, $query_vars['update_post_term_cache'], $query_vars['update_post_meta_cache'] );
 				} else {
 					$post_ids = wp_list_pluck( $this->posts, 'ID' );
-					_prime_post_caches( $post_ids, $query_vars['update_post_term_cache'], $query_vars['update_post_meta_cache'] );
+					WP_Post_Functions::_prime_post_caches( $post_ids, $query_vars['update_post_term_cache'], $query_vars['update_post_meta_cache'] );
 				}
 			}
 
@@ -3689,11 +3689,11 @@ class WP_Query {
 		}
 
 		if ( ! empty( $this->posts ) && $query_vars['update_menu_item_cache'] ) {
-			update_menu_item_cache( $this->posts );
+			WP_Nav_Menu_Functions::update_menu_item_cache( $this->posts );
 		}
 
 		if ( $query_vars['lazy_load_term_meta'] ) {
-			wp_queue_posts_for_term_meta_lazyload( $this->posts );
+			WP_Post_Functions::wp_queue_posts_for_term_meta_lazyload( $this->posts );
 		}
 
 		return $this->posts;
@@ -3815,10 +3815,10 @@ class WP_Query {
 						array()
 					);
 				}
-				_prime_post_caches( $post_ids, $this->query_vars['update_post_term_cache'], $this->query_vars['update_post_meta_cache'] );
+				WP_Post_Functions::_prime_post_caches( $post_ids, $this->query_vars['update_post_term_cache'], $this->query_vars['update_post_meta_cache'] );
 				$post_objects = array_map( 'get_post', $post_ids );
 			}
-			update_post_author_caches( $post_objects );
+			WP_Post_Functions::update_post_author_caches( $post_objects );
 		}
 
 		$this->in_the_loop = true;
@@ -3841,7 +3841,7 @@ class WP_Query {
 		if ( 'all' !== $this->query_vars['fields'] ) {
 			if ( 'ids' === $this->query_vars['fields'] ) {
 				// Post IDs queried.
-				$post = get_post( $post );
+				$post = WP_Post_Functions::get_post( $post );
 			} elseif ( isset( $post->ID ) ) {
 				/*
 				 * Partial object queried.
@@ -3849,7 +3849,7 @@ class WP_Query {
 				 * The post object was queried with a partial set of
 				 * fields, populate the entire object for the loop.
 				 */
-				$post = get_post( $post->ID );
+				$post = WP_Post_Functions::get_post( $post->ID );
 			}
 		}
 
@@ -4032,18 +4032,18 @@ class WP_Query {
 				$category_name = $this->get( 'category_name' );
 
 				if ( $cat ) {
-					$term = get_term( $cat, 'category' );
+					$term = WP_Taxonomy_Functions::get_term( $cat, 'category' );
 				} elseif ( $category_name ) {
-					$term = get_term_by( 'slug', $category_name, 'category' );
+					$term = WP_Taxonomy_Functions::get_term_by( 'slug', $category_name, 'category' );
 				}
 			} elseif ( $this->is_tag ) {
 				$tag_id = $this->get( 'tag_id' );
 				$tag    = $this->get( 'tag' );
 
 				if ( $tag_id ) {
-					$term = get_term( $tag_id, 'post_tag' );
+					$term = WP_Taxonomy_Functions::get_term( $tag_id, 'post_tag' );
 				} elseif ( $tag ) {
-					$term = get_term_by( 'slug', $tag, 'post_tag' );
+					$term = WP_Taxonomy_Functions::get_term_by( 'slug', $tag, 'post_tag' );
 				}
 			} else {
 				// For other tax queries, grab the first term from the first clause.
@@ -4053,9 +4053,9 @@ class WP_Query {
 
 					if ( ! empty( $query['terms'] ) ) {
 						if ( 'term_id' === $query['field'] ) {
-							$term = get_term( reset( $query['terms'] ), $matched_taxonomy );
+							$term = WP_Taxonomy_Functions::get_term( reset( $query['terms'] ), $matched_taxonomy );
 						} else {
-							$term = get_term_by( $query['field'], reset( $query['terms'] ), $matched_taxonomy );
+							$term = WP_Taxonomy_Functions::get_term_by( $query['field'], reset( $query['terms'] ), $matched_taxonomy );
 						}
 					}
 				}
@@ -4075,9 +4075,9 @@ class WP_Query {
 				$post_type = reset( $post_type );
 			}
 
-			$this->queried_object = get_post_type_object( $post_type );
+			$this->queried_object = WP_Post_Functions::get_post_type_object( $post_type );
 		} elseif ( $this->is_posts_page ) {
-			$posts_page = get_post( get_option( 'page_for_posts' ) );
+			$posts_page = WP_Post_Functions::get_post( get_option( 'page_for_posts' ) );
 			if ( $posts_page ) {
 				$this->queried_object    = $posts_page;
 				$this->queried_object_id = (int) $posts_page->ID;
@@ -4223,7 +4223,7 @@ class WP_Query {
 		if ( is_array( $post_type ) ) {
 			$post_type = reset( $post_type );
 		}
-		$post_type_object = get_post_type_object( $post_type );
+		$post_type_object = WP_Post_Functions::get_post_type_object( $post_type );
 
 		if ( ! $post_type_object ) {
 			return false;
@@ -4492,7 +4492,7 @@ class WP_Query {
 
 		$query_var = $this->get( 'feed' );
 		if ( 'feed' === $query_var ) {
-			$query_var = get_default_feed();
+			$query_var = WP_Feed_Functions::get_default_feed();
 		}
 
 		return in_array( $query_var, (array) $feeds, true );
@@ -4635,7 +4635,7 @@ class WP_Query {
 					continue;
 				}
 
-				$pagepath_obj = get_page_by_path( $pagepath );
+				$pagepath_obj = WP_Post_Functions::get_page_by_path( $pagepath );
 
 				if ( $pagepath_obj && ( $pagepath_obj->ID === $page_obj->ID ) ) {
 					return true;
@@ -4770,7 +4770,7 @@ class WP_Query {
 					continue;
 				}
 
-				$postpath_obj = get_page_by_path( $postpath, OBJECT, $post_obj->post_type );
+				$postpath_obj = WP_Post_Functions::get_page_by_path( $postpath, OBJECT, $post_obj->post_type );
 
 				if ( $postpath_obj && ( $postpath_obj->ID === $post_obj->ID ) ) {
 					return true;
@@ -4902,7 +4902,7 @@ class WP_Query {
 		global $id, $authordata, $currentday, $currentmonth, $page, $pages, $multipage, $more, $numpages;
 
 		if ( ! ( $post instanceof WP_Post ) ) {
-			$post = get_post( $post );
+			$post = WP_Post_Functions::get_post( $post );
 		}
 
 		if ( ! $post ) {
@@ -4949,7 +4949,7 @@ class WP_Query {
 	public function generate_postdata( $post ) {
 
 		if ( ! ( $post instanceof WP_Post ) ) {
-			$post = get_post( $post );
+			$post = WP_Post_Functions::get_post( $post );
 		}
 
 		if ( ! $post ) {
@@ -4984,7 +4984,7 @@ class WP_Query {
 		 * Force full post content when viewing the permalink for the $post,
 		 * or when on an RSS feed. Otherwise respect the 'more' tag.
 		 */
-		if ( get_queried_object_id() === $post->ID && ( $this->is_page() || $this->is_single() ) ) {
+		if ( WP_Query_Functions::get_queried_object_id() === $post->ID && ( $this->is_page() || $this->is_single() ) ) {
 			$more = 1;
 		} elseif ( $this->is_feed() ) {
 			$more = 1;
@@ -5074,7 +5074,7 @@ class WP_Query {
 				$args['post_type'] = 'post';
 			}
 		} elseif ( 'any' === $args['post_type'] ) {
-			$args['post_type'] = array_values( get_post_types( array( 'exclude_from_search' => false ) ) );
+			$args['post_type'] = array_values( WP_Post_Functions::get_post_types( array( 'exclude_from_search' => false ) ) );
 		}
 		$args['post_type'] = (array) $args['post_type'];
 		// Sort post types to ensure same cache key generation.

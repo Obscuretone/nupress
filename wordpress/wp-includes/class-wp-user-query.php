@@ -345,7 +345,7 @@ class WP_User_Query {
 
 		if ( $qv['has_published_posts'] && $blog_id ) {
 			if ( true === $qv['has_published_posts'] ) {
-				$post_types = get_post_types( array( 'public' => true ) );
+				$post_types = WP_Post_Functions::get_post_types( array( 'public' => true ) );
 			} else {
 				$post_types = (array) $qv['has_published_posts'];
 			}
@@ -719,7 +719,7 @@ class WP_User_Query {
 					$search_columns = array( 'user_email' );
 				} elseif ( is_numeric( $search ) ) {
 					$search_columns = array( 'user_login', 'ID' );
-				} elseif ( preg_match( '|^https?://|', $search ) && ! ( is_multisite() && wp_is_large_network( 'users' ) ) ) {
+				} elseif ( preg_match( '|^https?://|', $search ) && ! ( is_multisite() && WP_MS_Functions_Functions::wp_is_large_network( 'users' ) ) ) {
 					$search_columns = array( 'user_url' );
 				} else {
 					$search_columns = array( 'user_login', 'user_url', 'user_email', 'user_nicename', 'display_name' );
@@ -1004,7 +1004,7 @@ class WP_User_Query {
 			$_orderby = 'display_name';
 		} elseif ( 'post_count' === $orderby ) {
 			// @todo Avoid the JOIN.
-			$where             = get_posts_by_author_sql( 'post' );
+			$where             = WP_Post_Functions::get_posts_by_author_sql( 'post' );
 			$this->query_from .= " LEFT OUTER JOIN (
 				SELECT post_author, COUNT(*) as post_count
 				FROM $wpdb->posts
@@ -1090,13 +1090,13 @@ class WP_User_Query {
 		if ( $args['has_published_posts'] || in_array( 'post_count', $ordersby, true ) ) {
 			$switch = $blog_id && get_current_blog_id() !== $blog_id;
 			if ( $switch ) {
-				switch_to_blog( $blog_id );
+				WP_MS_Blogs_Functions::switch_to_blog( $blog_id );
 			}
 
 			$last_changed[] = wp_cache_get_last_changed( 'posts' );
 
 			if ( $switch ) {
-				restore_current_blog();
+				WP_MS_Blogs_Functions::restore_current_blog();
 			}
 		}
 

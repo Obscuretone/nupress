@@ -41,7 +41,7 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 	 */
 	public function widget( $args, $instance ) {
 		// Get menu.
-		$nav_menu = ! empty( $instance['nav_menu'] ) ? wp_get_nav_menu_object( $instance['nav_menu'] ) : false;
+		$nav_menu = ! empty( $instance['nav_menu'] ) ? WP_Nav_Menu_Functions::wp_get_nav_menu_object( $instance['nav_menu'] ) : false;
 
 		if ( ! $nav_menu ) {
 			return;
@@ -106,7 +106,7 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 		 * @param array   $args          Display arguments for the current widget.
 		 * @param array   $instance      Array of settings for the current widget.
 		 */
-		wp_nav_menu( apply_filters( 'widget_nav_menu_args', $nav_menu_args, $nav_menu, $args, $instance ) );
+		WP_Nav_Menu_Template_Functions::wp_nav_menu( apply_filters( 'widget_nav_menu_args', $nav_menu_args, $nav_menu, $args, $instance ) );
 
 		echo $args['after_widget'];
 	}
@@ -147,7 +147,7 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 		$nav_menu = $instance['nav_menu'] ?? '';
 
 		// Get menus.
-		$menus = wp_get_nav_menus();
+		$menus = WP_Nav_Menu_Functions::wp_get_nav_menus();
 
 		$empty_menus_style     = '';
 		$not_empty_menus_style = '';
@@ -169,7 +169,7 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 			if ( $wp_customize instanceof WP_Customize_Manager ) {
 				$url = 'javascript: wp.customize.panel( "nav_menus" ).focus();';
 			} else {
-				$url = admin_url( 'nav-menus.php' );
+				$url = WP_Link_Template_Functions::admin_url( 'nav-menus.php' );
 			}
 
 			printf(
@@ -190,7 +190,7 @@ class WP_Nav_Menu_Widget extends WP_Widget {
 				<select id="<?php echo $this->get_field_id( 'nav_menu' ); ?>" name="<?php echo $this->get_field_name( 'nav_menu' ); ?>">
 					<option value="0"><?php _e( '&mdash; Select &mdash;' ); ?></option>
 					<?php foreach ( $menus as $menu ) : ?>
-						<option value="<?php echo esc_attr( $menu->term_id ); ?>" <?php selected( $nav_menu, $menu->term_id ); ?>>
+						<option value="<?php echo esc_attr( $menu->term_id ); ?>" <?php WP_General_Template_Functions::selected( $nav_menu, $menu->term_id ); ?>>
 							<?php echo esc_html( $menu->name ); ?>
 						</option>
 					<?php endforeach; ?>

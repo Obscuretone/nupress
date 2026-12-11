@@ -59,7 +59,7 @@ class WP_Widget_RSS extends WP_Widget {
 		}
 
 		// Self-URL destruction sequence.
-		if ( in_array( untrailingslashit( $url ), array( site_url(), home_url() ), true ) ) {
+		if ( in_array( untrailingslashit( $url ), array( WP_Link_Template_Functions::site_url(), WP_Link_Template_Functions::home_url() ), true ) ) {
 			return;
 		}
 
@@ -88,7 +88,7 @@ class WP_Widget_RSS extends WP_Widget {
 
 		if ( $title ) {
 			$feed_url  = strip_tags( $url );
-			$feed_icon = includes_url( 'images/rss.png' );
+			$feed_icon = WP_Link_Template_Functions::includes_url( 'images/rss.png' );
 
 			$feed_link = sprintf(
 				'<a class="rsswidget rss-widget-feed" href="%1$s"><img class="rss-widget-icon" style="border:0" width="14" height="14" src="%2$s" alt="%3$s"%4$s /></a> ',
@@ -131,7 +131,7 @@ class WP_Widget_RSS extends WP_Widget {
 			echo '<nav aria-label="' . esc_attr( $aria_label ) . '">';
 		}
 
-		wp_widget_rss_output( $rss, $instance );
+		WP_Widgets_Functions::wp_widget_rss_output( $rss, $instance );
 
 		if ( 'html5' === $format ) {
 			echo '</nav>';
@@ -157,7 +157,7 @@ class WP_Widget_RSS extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$testurl = ( isset( $new_instance['url'] ) && ( ! isset( $old_instance['url'] ) || ( $new_instance['url'] !== $old_instance['url'] ) ) );
-		return wp_widget_rss_process( $new_instance, $testurl );
+		return WP_Widgets_Functions::wp_widget_rss_process( $new_instance, $testurl );
 	}
 
 	/**

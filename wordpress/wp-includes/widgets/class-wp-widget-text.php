@@ -260,7 +260,7 @@ class WP_Widget_Text extends WP_Widget {
 		$original_post = $post;
 		if ( is_singular() ) {
 			// Make sure post is always the queried object on singular queries (not from another sub-query that failed to clean up the global $post).
-			$post = get_queried_object();
+			$post = WP_Query_Functions::get_queried_object();
 		} else {
 			// Nullify the $post global during widget rendering to prevent shortcodes from running with the unexpected context on archive queries.
 			$post = null;
@@ -314,7 +314,7 @@ class WP_Widget_Text extends WP_Widget {
 				if ( ! empty( $instance['filter'] ) ) {
 					$text = shortcode_unautop( $text );
 				}
-				$text = do_shortcode( $text );
+				$text = WP_Shortcodes_Functions::do_shortcode( $text );
 			}
 		}
 
@@ -432,7 +432,7 @@ class WP_Widget_Text extends WP_Widget {
 	 * @since 4.8.0
 	 */
 	public function enqueue_admin_scripts() {
-		wp_enqueue_editor();
+		WP_General_Template_Functions::wp_enqueue_editor();
 		wp_enqueue_media();
 		wp_enqueue_script( 'text-widgets' );
 		wp_add_inline_script( 'text-widgets', sprintf( 'wp.textWidgets.idBases.push( %s );', wp_json_encode( $this->id_base, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ) );
@@ -463,7 +463,7 @@ class WP_Widget_Text extends WP_Widget {
 		<?php if ( ! $this->is_legacy_instance( $instance ) ) : ?>
 			<?php
 
-			if ( user_can_richedit() ) {
+			if ( WP_General_Template_Functions::user_can_richedit() ) {
 				add_filter( 'the_editor_content', 'format_for_editor', 10, 2 );
 				$default_editor = 'tinymce';
 			} else {
@@ -474,7 +474,7 @@ class WP_Widget_Text extends WP_Widget {
 			$text = apply_filters( 'the_editor_content', $instance['text'], $default_editor );
 
 			// Reset filter addition.
-			if ( user_can_richedit() ) {
+			if ( WP_General_Template_Functions::user_can_richedit() ) {
 				remove_filter( 'the_editor_content', 'format_for_editor' );
 			}
 
@@ -512,7 +512,7 @@ class WP_Widget_Text extends WP_Widget {
 				<textarea class="widefat" rows="16" cols="20" id="<?php echo $this->get_field_id( 'text' ); ?>" name="<?php echo $this->get_field_name( 'text' ); ?>"><?php echo esc_textarea( $instance['text'] ); ?></textarea>
 			</p>
 			<p>
-				<input id="<?php echo $this->get_field_id( 'filter' ); ?>" name="<?php echo $this->get_field_name( 'filter' ); ?>" type="checkbox"<?php checked( ! empty( $instance['filter'] ) ); ?> />&nbsp;<label for="<?php echo $this->get_field_id( 'filter' ); ?>"><?php _e( 'Automatically add paragraphs' ); ?></label>
+				<input id="<?php echo $this->get_field_id( 'filter' ); ?>" name="<?php echo $this->get_field_name( 'filter' ); ?>" type="checkbox"<?php WP_General_Template_Functions::checked( ! empty( $instance['filter'] ) ); ?> />&nbsp;<label for="<?php echo $this->get_field_id( 'filter' ); ?>"><?php _e( 'Automatically add paragraphs' ); ?></label>
 			</p>
 			<?php
 		endif;
@@ -525,7 +525,7 @@ class WP_Widget_Text extends WP_Widget {
 	 * @since 4.9.0 The method is now static.
 	 */
 	public static function render_control_template_scripts() {
-		$dismissed_pointers = explode( ',', (string) get_user_meta( get_current_user_id(), 'dismissed_wp_pointers', true ) );
+		$dismissed_pointers = explode( ',', (string) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'dismissed_wp_pointers', true ) );
 		?>
 		<script type="text/html" id="tmpl-widget-text-control-fields">
 			<# var elementIdPrefix = 'el' + String( Math.random() ).replace( /\D/g, '' ) + '_' #>
@@ -538,7 +538,7 @@ class WP_Widget_Text extends WP_Widget {
 				<div hidden class="wp-pointer custom-html-widget-pointer wp-pointer-top">
 					<div class="wp-pointer-content">
 						<h3><?php _e( 'New Custom HTML Widget' ); ?></h3>
-						<?php if ( is_customize_preview() ) : ?>
+						<?php if ( WP_Theme_Functions::is_customize_preview() ) : ?>
 							<p><?php _e( 'Did you know there is a &#8220;Custom HTML&#8221; widget now? You can find it by pressing the &#8220;<a class="add-widget" href="#">Add a Widget</a>&#8221; button and searching for &#8220;HTML&#8221;. Check it out to add some custom code to your site!' ); ?></p>
 						<?php else : ?>
 							<p><?php _e( 'Did you know there is a &#8220;Custom HTML&#8221; widget now? You can find it by scanning the list of available widgets on this screen. Check it out to add some custom code to your site!' ); ?></p>

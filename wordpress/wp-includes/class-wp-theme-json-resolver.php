@@ -263,7 +263,7 @@ class WP_Theme_JSON_Resolver {
 		$options = wp_parse_args( $options, array( 'with_supports' => true ) );
 
 		if ( null === static::$theme || ! static::has_same_registered_blocks( 'theme' ) ) {
-			$wp_theme        = wp_get_theme();
+			$wp_theme        = WP_Theme_Functions::wp_get_theme();
 			$theme_json_file = $wp_theme->get_file_path( 'theme.json' );
 			if ( is_readable( $theme_json_file ) ) {
 				$theme_json_data = static::read_json_file( $theme_json_file );
@@ -344,8 +344,8 @@ class WP_Theme_JSON_Resolver {
 		 * So we take theme supports, transform it to theme.json shape
 		 * and merge the static::$theme upon that.
 		 */
-		$theme_support_data = WP_Theme_JSON::get_from_editor_settings( get_classic_theme_supports_block_editor_settings() );
-		if ( ! wp_theme_has_theme_json() ) {
+		$theme_support_data = WP_Theme_JSON::get_from_editor_settings( WP_Block_Editor_Functions::get_classic_theme_supports_block_editor_settings() );
+		if ( ! WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			/*
 			 * Unlike block themes, classic themes without a theme.json disable
 			 * default presets when custom preset theme support is added. This
@@ -491,7 +491,7 @@ class WP_Theme_JSON_Resolver {
 	 */
 	public static function get_user_data_from_wp_global_styles( $theme, $create_post = false, $post_status_filter = array( 'publish' ) ) {
 		if ( ! $theme instanceof WP_Theme ) {
-			$theme = wp_get_theme();
+			$theme = WP_Theme_Functions::wp_get_theme();
 		}
 
 		$user_cpt         = array();
@@ -535,7 +535,7 @@ class WP_Theme_JSON_Resolver {
 				true
 			);
 			if ( ! is_wp_error( $cpt_post_id ) ) {
-				$post = get_post( $cpt_post_id );
+				$post = WP_Post_Functions::get_post( $cpt_post_id );
 				if ( $post instanceof WP_Post ) {
 					$user_cpt = get_object_vars( $post );
 				}
@@ -560,7 +560,7 @@ class WP_Theme_JSON_Resolver {
 		}
 
 		$config   = array();
-		$user_cpt = static::get_user_data_from_wp_global_styles( wp_get_theme() );
+		$user_cpt = static::get_user_data_from_wp_global_styles( WP_Theme_Functions::wp_get_theme() );
 
 		if ( array_key_exists( 'post_content', $user_cpt ) ) {
 			$decoded_data = json_decode( $user_cpt['post_content'], true );
@@ -709,7 +709,7 @@ class WP_Theme_JSON_Resolver {
 			return static::$user_custom_post_type_id;
 		}
 
-		$user_cpt = static::get_user_data_from_wp_global_styles( wp_get_theme(), true );
+		$user_cpt = static::get_user_data_from_wp_global_styles( WP_Theme_Functions::wp_get_theme(), true );
 
 		if ( array_key_exists( 'ID', $user_cpt ) ) {
 			static::$user_custom_post_type_id = $user_cpt['ID'];
@@ -730,7 +730,7 @@ class WP_Theme_JSON_Resolver {
 	public static function theme_has_support() {
 		_deprecated_function( __METHOD__, '6.2.0', 'wp_theme_has_theme_json()' );
 
-		return wp_theme_has_theme_json();
+		return WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json();
 	}
 
 	/**
@@ -746,7 +746,7 @@ class WP_Theme_JSON_Resolver {
 	 * @return string The whole file path or empty if the file doesn't exist.
 	 */
 	protected static function get_file_path_from_theme( $file_name, $template = false ) {
-		$path      = $template ? get_template_directory() : get_stylesheet_directory();
+		$path      = $template ? WP_Theme_Functions::get_template_directory() : WP_Theme_Functions::get_stylesheet_directory();
 		$candidate = $path . '/' . $file_name;
 
 		return is_readable( $candidate ) ? $candidate : '';
@@ -828,8 +828,8 @@ class WP_Theme_JSON_Resolver {
 	public static function get_style_variations( $scope = 'theme' ) {
 		$variation_files    = array();
 		$variations         = array();
-		$base_directory     = get_stylesheet_directory() . '/styles';
-		$template_directory = get_template_directory() . '/styles';
+		$base_directory     = WP_Theme_Functions::get_stylesheet_directory() . '/styles';
+		$template_directory = WP_Theme_Functions::get_template_directory() . '/styles';
 		if ( is_dir( $base_directory ) ) {
 			$variation_files = self::recursively_iterate_json( $base_directory );
 		}
@@ -849,7 +849,7 @@ class WP_Theme_JSON_Resolver {
 		foreach ( $variation_files as $path => $file ) {
 			$decoded_file = self::read_json_file( $path );
 			if ( is_array( $decoded_file ) && self::style_variation_has_scope( $decoded_file, $scope ) ) {
-				$translated = static::translate( $decoded_file, wp_get_theme()->get( 'TextDomain' ) );
+				$translated = static::translate( $decoded_file, WP_Theme_Functions::wp_get_theme()->get( 'TextDomain' ) );
 				$variation  = ( new WP_Theme_JSON( $translated ) )->get_raw_data();
 				if ( empty( $variation['title'] ) ) {
 					$variation['title'] = basename( $path, '.json' );
@@ -897,7 +897,7 @@ class WP_Theme_JSON_Resolver {
 			$src_url            = str_replace( $placeholder, '', $background_image_url );
 			$resolved_theme_uri = array(
 				'name'   => $background_image_url,
-				'href'   => sanitize_url( get_theme_file_uri( $src_url ) ),
+				'href'   => sanitize_url( WP_Link_Template_Functions::get_theme_file_uri( $src_url ) ),
 				'target' => 'styles.background.backgroundImage.url',
 			);
 			if ( isset( $file_type['type'] ) ) {
@@ -922,7 +922,7 @@ class WP_Theme_JSON_Resolver {
 					$src_url            = str_replace( $placeholder, '', $background_image_url );
 					$resolved_theme_uri = array(
 						'name'   => $background_image_url,
-						'href'   => sanitize_url( get_theme_file_uri( $src_url ) ),
+						'href'   => sanitize_url( WP_Link_Template_Functions::get_theme_file_uri( $src_url ) ),
 						'target' => "styles.blocks.{$block_name}.background.backgroundImage.url",
 					);
 					if ( isset( $file_type['type'] ) ) {

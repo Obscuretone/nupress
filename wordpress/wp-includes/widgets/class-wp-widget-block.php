@@ -101,7 +101,7 @@ class WP_Widget_Block extends WP_Widget {
 	 * @return string The classname to use in the block widget's container HTML.
 	 */
 	private function get_dynamic_classname( $content ) {
-		$blocks = parse_blocks( $content );
+		$blocks = WP_Blocks_Functions::parse_blocks( $content );
 
 		$block_name = isset( $blocks[0] ) ? $blocks[0]['blockName'] : null;
 

@@ -8,13 +8,13 @@
 class WP_Theme_Templates_Functions {
 	/** @see wp_set_unique_slug_on_create_template_part() */
 	public static function wp_set_unique_slug_on_create_template_part( $post_id ) {
-		$post = get_post( $post_id );
+		$post = WP_Post_Functions::get_post( $post_id );
 		if ( 'auto-draft' !== $post->post_status ) {
 			return;
 		}
 
 		if ( ! $post->post_name ) {
-			wp_update_post(
+			WP_Post_Functions::wp_update_post(
 				array(
 					'ID'        => $post_id,
 					'post_name' => 'custom_slug_' . uniqid(),
@@ -22,9 +22,9 @@ class WP_Theme_Templates_Functions {
 			);
 		}
 
-		$terms = get_the_terms( $post_id, 'wp_theme' );
+		$terms = WP_Category_Template_Functions::get_the_terms( $post_id, 'wp_theme' );
 		if ( ! is_array( $terms ) || ! count( $terms ) ) {
-			wp_set_post_terms( $post_id, get_stylesheet(), 'wp_theme' );
+			WP_Post_Functions::wp_set_post_terms( $post_id, WP_Theme_Functions::get_stylesheet(), 'wp_theme' );
 		}
 	}
 
@@ -45,8 +45,8 @@ class WP_Theme_Templates_Functions {
 		 * in the case of new entities since is too early in the process to have been saved
 		 * to the entity. So for now we use the currently activated theme for creation.
 		 */
-		$theme = get_stylesheet();
-		$terms = get_the_terms( $post_id, 'wp_theme' );
+		$theme = WP_Theme_Functions::get_stylesheet();
+		$terms = WP_Category_Template_Functions::get_the_terms( $post_id, 'wp_theme' );
 		if ( $terms && ! is_wp_error( $terms ) ) {
 			$theme = $terms[0]->name;
 		}
@@ -108,7 +108,7 @@ class WP_Theme_Templates_Functions {
 
 	/** @see wp_enable_block_templates() */
 	public static function wp_enable_block_templates() {
-		if ( wp_is_block_theme() || wp_theme_has_theme_json() ) {
+		if ( wp_is_block_theme() || WP_Global_Styles_And_Settings_Functions::wp_theme_has_theme_json() ) {
 			add_theme_support( 'block-templates' );
 		}
 	}
