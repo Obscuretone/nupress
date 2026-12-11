@@ -50,7 +50,7 @@
  *                  call. Empty when none is.
  */
 function wp_register_entity_fields( $origin, $kind, $name, $fields, $script_module = null ) {
-	return WP_Entity_Fields_Registry::get_instance()->register( $origin, $kind, $name, $fields, $script_module );
+	return WP_Entity_Fields_Functions::wp_register_entity_fields( $origin, $kind, $name, $fields, $script_module );
 }
 
 /**
@@ -73,7 +73,7 @@ function wp_register_entity_fields( $origin, $kind, $name, $fields, $script_modu
  *                  call. Empty when none is.
  */
 function wp_update_entity_fields( $origin, $kind, $name, $fields, $script_module = null ) {
-	return WP_Entity_Fields_Registry::get_instance()->update( $origin, $kind, $name, $fields, $script_module );
+	return WP_Entity_Fields_Functions::wp_update_entity_fields( $origin, $kind, $name, $fields, $script_module );
 }
 
 /**
@@ -92,7 +92,7 @@ function wp_update_entity_fields( $origin, $kind, $name, $fields, $script_module
  *                 registration order. Empty when none is.
  */
 function wp_unregister_entity_fields( $kind, $name, $ids = null ) {
-	return WP_Entity_Fields_Registry::get_instance()->unregister( $kind, $name, $ids );
+	return WP_Entity_Fields_Functions::wp_unregister_entity_fields( $kind, $name, $ids );
 }
 
 /**
@@ -107,7 +107,7 @@ function wp_unregister_entity_fields( $kind, $name, $ids = null ) {
  *                 read before then is refused.
  */
 function wp_get_registered_entity_fields( $kind, $name ) {
-	return WP_Entity_Fields_Registry::get_instance()->get_registered( $kind, $name );
+	return WP_Entity_Fields_Functions::wp_get_registered_entity_fields( $kind, $name );
 }
 
 /**
@@ -129,7 +129,7 @@ function wp_get_registered_entity_fields( $kind, $name ) {
  * }
  */
 function wp_get_registered_entity_field_modules( $kind, $name ) {
-	return WP_Entity_Fields_Registry::get_instance()->get_registered_field_modules( $kind, $name );
+	return WP_Entity_Fields_Functions::wp_get_registered_entity_field_modules( $kind, $name );
 }
 
 /**
@@ -145,7 +145,7 @@ function wp_get_registered_entity_field_modules( $kind, $name ) {
  *                                                then is refused.
  */
 function wp_get_all_registered_entity_field_modules() {
-	return WP_Entity_Fields_Registry::get_instance()->get_all_registered_field_modules();
+	return WP_Entity_Fields_Functions::wp_get_all_registered_entity_field_modules();
 }
 
 /**
@@ -167,7 +167,7 @@ function wp_get_all_registered_entity_field_modules() {
  *                                 the global one.
  */
 function _wp_add_entity_field_modules_to_editor_script( $scripts = null ) {
-	_wp_add_entity_modules_to_editor_script( $scripts, 'wp_get_all_registered_entity_field_modules' );
+	return WP_Entity_Fields_Functions::_wp_add_entity_field_modules_to_editor_script( $scripts );
 }
 
 /**
@@ -181,7 +181,7 @@ function _wp_add_entity_field_modules_to_editor_script( $scripts = null ) {
  *                              the alphabetical order of their folders.
  */
 function wp_get_entity_field_collection_fields( $directory ) {
-	return WP_Entity_Fields_Registry::get_instance()->get_collection_fields( $directory );
+	return WP_Entity_Fields_Functions::wp_get_entity_field_collection_fields( $directory );
 }
 
 /**
@@ -199,7 +199,7 @@ function wp_get_entity_field_collection_fields( $directory ) {
  *              registered. True as well when it has no fields.
  */
 function wp_register_entity_field_collection( $directory ) {
-	return WP_Entity_Fields_Registry::get_instance()->register_collection( $directory );
+	return WP_Entity_Fields_Functions::wp_register_entity_field_collection( $directory );
 }
 
 /**
@@ -221,5 +221,5 @@ function wp_register_entity_field_collection( $directory ) {
  * @return mixed Filtered preload paths. See _wp_add_entity_preload_paths().
  */
 function _wp_preload_entity_fields( $paths, $context = null ) {
-	return _wp_add_entity_preload_paths( $paths, $context, '/wp/v2/entity-fields' );
+	return WP_Entity_Fields_Functions::_wp_preload_entity_fields( $paths, $context );
 }

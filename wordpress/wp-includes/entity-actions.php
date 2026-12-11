@@ -42,7 +42,7 @@
  *                  call. Empty when none is.
  */
 function wp_register_entity_actions( $origin, $kind, $name, $actions, $script_module = null ) {
-	return WP_Entity_Actions_Registry::get_instance()->register( $origin, $kind, $name, $actions, $script_module );
+	return WP_Entity_Actions_Functions::wp_register_entity_actions( $origin, $kind, $name, $actions, $script_module );
 }
 
 /**
@@ -61,7 +61,7 @@ function wp_register_entity_actions( $origin, $kind, $name, $actions, $script_mo
  *                 registration order. Empty when none is.
  */
 function wp_unregister_entity_actions( $kind, $name, $ids = null ) {
-	return WP_Entity_Actions_Registry::get_instance()->unregister( $kind, $name, $ids );
+	return WP_Entity_Actions_Functions::wp_unregister_entity_actions( $kind, $name, $ids );
 }
 
 /**
@@ -76,7 +76,7 @@ function wp_unregister_entity_actions( $kind, $name, $ids = null ) {
  *                 completed: a read before then is refused.
  */
 function wp_get_registered_entity_actions( $kind, $name ) {
-	return WP_Entity_Actions_Registry::get_instance()->get_registered( $kind, $name );
+	return WP_Entity_Actions_Functions::wp_get_registered_entity_actions( $kind, $name );
 }
 
 /**
@@ -98,7 +98,7 @@ function wp_get_registered_entity_actions( $kind, $name ) {
  * }
  */
 function wp_get_registered_entity_action_modules( $kind, $name ) {
-	return WP_Entity_Actions_Registry::get_instance()->get_registered_action_modules( $kind, $name );
+	return WP_Entity_Actions_Functions::wp_get_registered_entity_action_modules( $kind, $name );
 }
 
 /**
@@ -114,7 +114,7 @@ function wp_get_registered_entity_action_modules( $kind, $name ) {
  *                                                then is refused.
  */
 function wp_get_all_registered_entity_action_modules() {
-	return WP_Entity_Actions_Registry::get_instance()->get_all_registered_action_modules();
+	return WP_Entity_Actions_Functions::wp_get_all_registered_entity_action_modules();
 }
 
 /**
@@ -133,7 +133,7 @@ function wp_get_all_registered_entity_action_modules() {
  * @param WP_Scripts|null $scripts The scripts registry. Defaults to the global one.
  */
 function _wp_add_entity_action_modules_to_editor_script( $scripts = null ) {
-	_wp_add_entity_modules_to_editor_script( $scripts, 'wp_get_all_registered_entity_action_modules' );
+	return WP_Entity_Actions_Functions::_wp_add_entity_action_modules_to_editor_script( $scripts );
 }
 
 /**
@@ -156,5 +156,5 @@ function _wp_add_entity_action_modules_to_editor_script( $scripts = null ) {
  * @return mixed Filtered preload paths. See _wp_add_entity_preload_paths().
  */
 function _wp_preload_entity_actions( $paths, $context = null ) {
-	return _wp_add_entity_preload_paths( $paths, $context, '/wp/v2/entity-actions' );
+	return WP_Entity_Actions_Functions::_wp_preload_entity_actions( $paths, $context );
 }
