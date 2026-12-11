@@ -17,6 +17,13 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Sidebars_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_registered_sidebars', 'wp_registered_widgets' ) );
+	}
+
 
 	/**
 	 * Tracks whether {@see retrieve_widgets()} has been called in the current request.
@@ -31,7 +38,9 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.8.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'sidebars';
 	}
@@ -321,7 +330,8 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response Prepared response object.
 	 */
 	public function prepare_item_for_response( $item, $request ) {
-		global $wp_registered_sidebars, $wp_registered_widgets;
+		$wp_registered_sidebars =& ( $this->wp_instance_dependencies()['wp_registered_sidebars'] )( 'wp_registered_sidebars' );
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 
 		// Restores the more descriptive, specific name for use within this method.
 		$raw_sidebar = $item;

@@ -163,7 +163,7 @@ class WP_REST_Api_Functions {
 		$controller->register_routes();
 
 		// Sidebars.
-		$controller = new WP_REST_Sidebars_Controller();
+		$controller = new WP_REST_Sidebars_Controller( _wp_compose_instance_dependencies( array( 'wp_registered_sidebars', 'wp_registered_widgets' ) ) );
 		$controller->register_routes();
 
 		// Widget Types.
