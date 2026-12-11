@@ -16,8 +16,7 @@
  * @deprecated 3.0.0
  */
 function wpmu_menu() {
-	_deprecated_function( __FUNCTION__, '3.0.0' );
-	// Deprecated. See #11763.
+	return WP_Admin_MS_Deprecated_Functions::wpmu_menu();
 }
 
 /**
@@ -27,15 +26,7 @@ function wpmu_menu() {
  * @see is_upload_space_available()
  */
 function wpmu_checkAvailableSpace() {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'is_upload_space_available()' );
-
-	if ( ! is_upload_space_available() ) {
-		wp_die( sprintf(
-			/* translators: %s: Allowed space allocation. */
-			__( 'Sorry, you have used your space allocation of %s. Please delete some files to upload more files.' ),
-			size_format( get_space_allowed() * MB_IN_BYTES )
-		) );
-	}
+	return WP_Admin_MS_Deprecated_Functions::wpmu_checkAvailableSpace();
 }
 
 /**
@@ -44,8 +35,7 @@ function wpmu_checkAvailableSpace() {
  * @deprecated 3.0.0
  */
 function mu_options( $options ) {
-	_deprecated_function( __FUNCTION__, '3.0.0' );
-	return $options;
+	return WP_Admin_MS_Deprecated_Functions::mu_options( $options );
 }
 
 /**
@@ -55,8 +45,7 @@ function mu_options( $options ) {
  * @see activate_plugin()
  */
 function activate_sitewide_plugin() {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'activate_plugin()' );
-	return false;
+	return WP_Admin_MS_Deprecated_Functions::activate_sitewide_plugin();
 }
 
 /**
@@ -66,7 +55,7 @@ function activate_sitewide_plugin() {
  * @see deactivate_plugin()
  */
 function deactivate_sitewide_plugin( $plugin = false ) {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'deactivate_plugin()' );
+	return WP_Admin_MS_Deprecated_Functions::deactivate_sitewide_plugin( $plugin );
 }
 
 /**
@@ -76,8 +65,7 @@ function deactivate_sitewide_plugin( $plugin = false ) {
  * @see is_network_only_plugin()
  */
 function is_wpmu_sitewide_plugin( $file ) {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'is_network_only_plugin()' );
-	return is_network_only_plugin( $file );
+	return WP_Admin_MS_Deprecated_Functions::is_wpmu_sitewide_plugin( $file );
 }
 
 /**
@@ -87,8 +75,7 @@ function is_wpmu_sitewide_plugin( $file ) {
  * @see WP_Theme::get_allowed_on_network()
  */
 function get_site_allowed_themes() {
-	_deprecated_function( __FUNCTION__, '3.4.0', 'WP_Theme::get_allowed_on_network()' );
-	return array_map( 'intval', WP_Theme::get_allowed_on_network() );
+	return WP_Admin_MS_Deprecated_Functions::get_site_allowed_themes();
 }
 
 /**
@@ -98,8 +85,7 @@ function get_site_allowed_themes() {
  * @see WP_Theme::get_allowed_on_site()
  */
 function wpmu_get_blog_allowedthemes( $blog_id = 0 ) {
-	_deprecated_function( __FUNCTION__, '3.4.0', 'WP_Theme::get_allowed_on_site()' );
-	return array_map( 'intval', WP_Theme::get_allowed_on_site( $blog_id ) );
+	return WP_Admin_MS_Deprecated_Functions::wpmu_get_blog_allowedthemes( $blog_id );
 }
 
 /**
@@ -107,7 +93,9 @@ function wpmu_get_blog_allowedthemes( $blog_id = 0 ) {
  *
  * @deprecated 3.5.0
  */
-function ms_deprecated_blogs_file() {}
+function ms_deprecated_blogs_file() {
+	return WP_Admin_MS_Deprecated_Functions::ms_deprecated_blogs_file();
+}
 
 if ( ! function_exists( 'install_global_terms' ) ) :
 	/**
@@ -134,7 +122,5 @@ endif;
  * @return WP_Term|array Always returns `$term`.
  */
 function sync_category_tag_slugs( $term, $taxonomy ) {
-	_deprecated_function( __FUNCTION__, '6.1.0' );
-
-	return $term;
+	return WP_Admin_MS_Deprecated_Functions::sync_category_tag_slugs( $term, $taxonomy );
 }

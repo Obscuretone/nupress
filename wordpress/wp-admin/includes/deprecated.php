@@ -18,9 +18,7 @@
  * @see wp_editor()
  */
 function tinymce_include() {
-	_deprecated_function( __FUNCTION__, '2.1.0', 'wp_editor()' );
-
-	wp_tiny_mce();
+	return WP_Admin_Deprecated_Functions::tinymce_include();
 }
 
 /**
@@ -31,7 +29,7 @@ function tinymce_include() {
  *
  */
 function documentation_link() {
-	_deprecated_function( __FUNCTION__, '2.5.0' );
+	return WP_Admin_Deprecated_Functions::documentation_link();
 }
 
 /**
@@ -48,8 +46,7 @@ function documentation_link() {
  * @return array Shrunk dimensions (width, height).
  */
 function wp_shrink_dimensions( $width, $height, $wmax = 128, $hmax = 96 ) {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'wp_constrain_dimensions()' );
-	return wp_constrain_dimensions( $width, $height, $wmax, $hmax );
+	return WP_Admin_Deprecated_Functions::wp_shrink_dimensions( $width, $height, $wmax, $hmax );
 }
 
 /**
@@ -64,8 +61,7 @@ function wp_shrink_dimensions( $width, $height, $wmax = 128, $hmax = 96 ) {
  * @return array Shrunk dimensions (width, height).
  */
 function get_udims( $width, $height ) {
-	_deprecated_function( __FUNCTION__, '3.5.0', 'wp_constrain_dimensions()' );
-	return wp_constrain_dimensions( $width, $height, 128, 96 );
+	return WP_Admin_Deprecated_Functions::get_udims( $width, $height );
 }
 
 /**
@@ -82,9 +78,7 @@ function get_udims( $width, $height ) {
  * @param array $popular_ids      Unused.
  */
 function dropdown_categories( $default_category = 0, $category_parent = 0, $popular_ids = array() ) {
-	_deprecated_function( __FUNCTION__, '2.6.0', 'wp_category_checklist()' );
-	global $post_ID;
-	wp_category_checklist( $post_ID );
+	return WP_Admin_Deprecated_Functions::dropdown_categories( $default_category, $category_parent, $popular_ids );
 }
 
 /**
@@ -99,9 +93,7 @@ function dropdown_categories( $default_category = 0, $category_parent = 0, $popu
  * @param int $default_link_category Unused.
  */
 function dropdown_link_categories( $default_link_category = 0 ) {
-	_deprecated_function( __FUNCTION__, '2.6.0', 'wp_link_category_checklist()' );
-	global $link_id;
-	wp_link_category_checklist( $link_id );
+	return WP_Admin_Deprecated_Functions::dropdown_link_categories( $default_link_category );
 }
 
 /**
@@ -115,9 +107,7 @@ function dropdown_link_categories( $default_link_category = 0 ) {
  * @return string Full filesystem path to edit.
  */
 function get_real_file_to_edit( $file ) {
-	_deprecated_function( __FUNCTION__, '2.9.0' );
-
-	return WP_CONTENT_DIR . $file;
+	return WP_Admin_Deprecated_Functions::get_real_file_to_edit( $file );
 }
 
 /**
@@ -135,25 +125,7 @@ function get_real_file_to_edit( $file ) {
  * @return void|false Void on success, false if no categories were found.
  */
 function wp_dropdown_cats( $current_cat = 0, $current_parent = 0, $category_parent = 0, $level = 0, $categories = 0 ) {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'wp_dropdown_categories()' );
-	if (!$categories )
-		$categories = get_categories( array('hide_empty' => 0) );
-
-	if ( $categories ) {
-		foreach ( $categories as $category ) {
-			if ( $current_cat != $category->term_id && $category_parent == $category->parent) {
-				$pad = str_repeat( '&#8211; ', $level );
-				$category->name = esc_html( $category->name );
-				echo "\n\t<option value='$category->term_id'";
-				if ( $current_parent == $category->term_id )
-					echo " selected='selected'";
-				echo ">$pad$category->name</option>";
-				wp_dropdown_cats( $current_cat, $current_parent, $category->term_id, $level +1, $categories );
-			}
-		}
-	} else {
-		return false;
-	}
+	return WP_Admin_Deprecated_Functions::wp_dropdown_cats( $current_cat, $current_parent, $category_parent, $level, $categories );
 }
 
 /**
@@ -170,8 +142,7 @@ function wp_dropdown_cats( $current_cat = 0, $current_parent = 0, $category_pare
  * @param callable $sanitize_callback Optional. A callback function that sanitizes the option's value.
  */
 function add_option_update_handler( $option_group, $option_name, $sanitize_callback = '' ) {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'register_setting()' );
-	register_setting( $option_group, $option_name, $sanitize_callback );
+	return WP_Admin_Deprecated_Functions::add_option_update_handler( $option_group, $option_name, $sanitize_callback );
 }
 
 /**
@@ -186,8 +157,7 @@ function add_option_update_handler( $option_group, $option_name, $sanitize_callb
  * @param callable $sanitize_callback Optional. Deprecated.
  */
 function remove_option_update_handler( $option_group, $option_name, $sanitize_callback = '' ) {
-	_deprecated_function( __FUNCTION__, '3.0.0', 'unregister_setting()' );
-	unregister_setting( $option_group, $option_name, $sanitize_callback );
+	return WP_Admin_Deprecated_Functions::remove_option_update_handler( $option_group, $option_name, $sanitize_callback );
 }
 
 /**
@@ -199,7 +169,7 @@ function remove_option_update_handler( $option_group, $option_name, $sanitize_ca
  * @param string $filename
  */
 function codepress_get_lang( $filename ) {
-	_deprecated_function( __FUNCTION__, '3.0.0' );
+	return WP_Admin_Deprecated_Functions::codepress_get_lang( $filename );
 }
 
 /**
@@ -209,7 +179,7 @@ function codepress_get_lang( $filename ) {
  * @deprecated 3.0.0
  */
 function codepress_footer_js() {
-	_deprecated_function( __FUNCTION__, '3.0.0' );
+	return WP_Admin_Deprecated_Functions::codepress_footer_js();
 }
 
 /**
@@ -219,7 +189,7 @@ function codepress_footer_js() {
  * @deprecated 3.0.0
  */
 function use_codepress() {
-	_deprecated_function( __FUNCTION__, '3.0.0' );
+	return WP_Admin_Deprecated_Functions::use_codepress();
 }
 
 /**
@@ -232,15 +202,7 @@ function use_codepress() {
  * @return array List of user IDs.
  */
 function get_author_user_ids() {
-	_deprecated_function( __FUNCTION__, '3.1.0', 'get_users()' );
-
-	global $wpdb;
-	if ( !is_multisite() )
-		$level_key = $wpdb->get_blog_prefix() . 'user_level';
-	else
-		$level_key = $wpdb->get_blog_prefix() . 'capabilities'; // WPMU site admins don't have user_levels.
-
-	return $wpdb->get_col( $wpdb->prepare("SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value != '0'", $level_key) );
+	return WP_Admin_Deprecated_Functions::get_author_user_ids();
 }
 
 /**
@@ -254,20 +216,7 @@ function get_author_user_ids() {
  * @return array|false List of editable authors. False if no editable users.
  */
 function get_editable_authors( $user_id ) {
-	_deprecated_function( __FUNCTION__, '3.1.0', 'get_users()' );
-
-	global $wpdb;
-
-	$editable = get_editable_user_ids( $user_id );
-
-	if ( !$editable ) {
-		return false;
-	} else {
-		$editable = join(',', $editable);
-		$authors = $wpdb->get_results( "SELECT * FROM $wpdb->users WHERE ID IN ($editable) ORDER BY display_name" );
-	}
-
-	return apply_filters('get_editable_authors', $authors);
+	return WP_Admin_Deprecated_Functions::get_editable_authors( $user_id );
 }
 
 /**
@@ -282,31 +231,7 @@ function get_editable_authors( $user_id ) {
  * @return array Array of editable user IDs, empty array otherwise.
  */
 function get_editable_user_ids( $user_id, $exclude_zeros = true, $post_type = 'post' ) {
-	_deprecated_function( __FUNCTION__, '3.1.0', 'get_users()' );
-
-	global $wpdb;
-
-	if ( ! $user = get_userdata( $user_id ) )
-		return array();
-	$post_type_obj = get_post_type_object($post_type);
-
-	if ( ! $user->has_cap($post_type_obj->cap->edit_others_posts) ) {
-		if ( $user->has_cap($post_type_obj->cap->edit_posts) || ! $exclude_zeros )
-			return array($user->ID);
-		else
-			return array();
-	}
-
-	if ( !is_multisite() )
-		$level_key = $wpdb->get_blog_prefix() . 'user_level';
-	else
-		$level_key = $wpdb->get_blog_prefix() . 'capabilities'; // WPMU site admins don't have user_levels.
-
-	$query = $wpdb->prepare("SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s", $level_key);
-	if ( $exclude_zeros )
-		$query .= " AND meta_value != '0'";
-
-	return $wpdb->get_col( $query );
+	return WP_Admin_Deprecated_Functions::get_editable_user_ids( $user_id, $exclude_zeros, $post_type );
 }
 
 /**
@@ -317,16 +242,7 @@ function get_editable_user_ids( $user_id, $exclude_zeros = true, $post_type = 'p
  * @global wpdb $wpdb WordPress database abstraction object.
  */
 function get_nonauthor_user_ids() {
-	_deprecated_function( __FUNCTION__, '3.1.0', 'get_users()' );
-
-	global $wpdb;
-
-	if ( !is_multisite() )
-		$level_key = $wpdb->get_blog_prefix() . 'user_level';
-	else
-		$level_key = $wpdb->get_blog_prefix() . 'capabilities'; // WPMU site admins don't have user_levels.
-
-	return $wpdb->get_col( $wpdb->prepare("SELECT user_id FROM $wpdb->usermeta WHERE meta_key = %s AND meta_value = '0'", $level_key) );
+	return WP_Admin_Deprecated_Functions::get_nonauthor_user_ids();
 }
 
 if ( ! class_exists( 'WP_User_Search', false ) ) :
@@ -692,27 +608,7 @@ endif;
  * @return array List of posts from others.
  */
 function get_others_unpublished_posts( $user_id, $type = 'any' ) {
-	_deprecated_function( __FUNCTION__, '3.1.0' );
-
-	global $wpdb;
-
-	$editable = get_editable_user_ids( $user_id );
-
-	if ( in_array($type, array('draft', 'pending')) )
-		$type_sql = " post_status = '$type' ";
-	else
-		$type_sql = " ( post_status = 'draft' OR post_status = 'pending' ) ";
-
-	$dir = ( 'pending' == $type ) ? 'ASC' : 'DESC';
-
-	if ( !$editable ) {
-		$other_unpubs = '';
-	} else {
-		$editable = join(',', $editable);
-		$other_unpubs = $wpdb->get_results( $wpdb->prepare("SELECT ID, post_title, post_author FROM $wpdb->posts WHERE post_type = 'post' AND $type_sql AND post_author IN ($editable) AND post_author != %d ORDER BY post_modified $dir", $user_id) );
-	}
-
-	return apply_filters('get_others_drafts', $other_unpubs);
+	return WP_Admin_Deprecated_Functions::get_others_unpublished_posts( $user_id, $type );
 }
 
 /**
@@ -725,9 +621,7 @@ function get_others_unpublished_posts( $user_id, $type = 'any' ) {
  * @return array List of drafts from other users.
  */
 function get_others_drafts($user_id) {
-	_deprecated_function( __FUNCTION__, '3.1.0' );
-
-	return get_others_unpublished_posts($user_id, 'draft');
+	return WP_Admin_Deprecated_Functions::get_others_drafts( $user_id );
 }
 
 /**
@@ -740,9 +634,7 @@ function get_others_drafts($user_id) {
  * @return array List of posts with pending review post type from other users.
  */
 function get_others_pending($user_id) {
-	_deprecated_function( __FUNCTION__, '3.1.0' );
-
-	return get_others_unpublished_posts($user_id, 'pending');
+	return WP_Admin_Deprecated_Functions::get_others_pending( $user_id );
 }
 
 /**
@@ -753,8 +645,7 @@ function get_others_pending($user_id) {
  * @see wp_dashboard_quick_press()
  */
 function wp_dashboard_quick_press_output() {
-	_deprecated_function( __FUNCTION__, '3.2.0', 'wp_dashboard_quick_press()' );
-	wp_dashboard_quick_press();
+	return WP_Admin_Deprecated_Functions::wp_dashboard_quick_press_output();
 }
 
 /**
@@ -765,23 +656,7 @@ function wp_dashboard_quick_press_output() {
  * @see wp_editor()
  */
 function wp_tiny_mce( $teeny = false, $settings = false ) {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'wp_editor()' );
-
-	static $num = 1;
-
-	if ( ! class_exists( '_WP_Editors', false ) )
-		class_exists( '_WP_Editors' );
-
-	$editor_id = 'content' . $num++;
-
-	$set = array(
-		'teeny' => $teeny,
-		'tinymce' => $settings ? $settings : true,
-		'quicktags' => false
-	);
-
-	$set = _WP_Editors::parse_settings($editor_id, $set);
-	_WP_Editors::editor_settings($editor_id, $set);
+	return WP_Admin_Deprecated_Functions::wp_tiny_mce( $teeny, $settings );
 }
 
 /**
@@ -791,7 +666,7 @@ function wp_tiny_mce( $teeny = false, $settings = false ) {
  * @see wp_editor()
  */
 function wp_preload_dialogs() {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'wp_editor()' );
+	return WP_Admin_Deprecated_Functions::wp_preload_dialogs();
 }
 
 /**
@@ -801,7 +676,7 @@ function wp_preload_dialogs() {
  * @see wp_editor()
  */
 function wp_print_editor_js() {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'wp_editor()' );
+	return WP_Admin_Deprecated_Functions::wp_print_editor_js();
 }
 
 /**
@@ -811,7 +686,7 @@ function wp_print_editor_js() {
  * @see wp_editor()
  */
 function wp_quicktags() {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'wp_editor()' );
+	return WP_Admin_Deprecated_Functions::wp_quicktags();
 }
 
 /**
@@ -822,16 +697,7 @@ function wp_quicktags() {
  * @see WP_Screen::render_screen_layout()
  */
 function screen_layout( $screen ) {
-	_deprecated_function( __FUNCTION__, '3.3.0', '$current_screen->render_screen_layout()' );
-
-	$current_screen = get_current_screen();
-
-	if ( ! $current_screen )
-		return '';
-
-	ob_start();
-	$current_screen->render_screen_layout();
-	return ob_get_clean();
+	return WP_Admin_Deprecated_Functions::screen_layout( $screen );
 }
 
 /**
@@ -842,16 +708,7 @@ function screen_layout( $screen ) {
  * @see WP_Screen::render_per_page_options()
  */
 function screen_options( $screen ) {
-	_deprecated_function( __FUNCTION__, '3.3.0', '$current_screen->render_per_page_options()' );
-
-	$current_screen = get_current_screen();
-
-	if ( ! $current_screen )
-		return '';
-
-	ob_start();
-	$current_screen->render_per_page_options();
-	return ob_get_clean();
+	return WP_Admin_Deprecated_Functions::screen_options( $screen );
 }
 
 /**
@@ -862,8 +719,7 @@ function screen_options( $screen ) {
  * @see WP_Screen::render_screen_meta()
  */
 function screen_meta( $screen ) {
-	$current_screen = get_current_screen();
-	$current_screen->render_screen_meta();
+	return WP_Admin_Deprecated_Functions::screen_meta( $screen );
 }
 
 /**
@@ -874,7 +730,7 @@ function screen_meta( $screen ) {
  * @see WP_Admin_Bar
  */
 function favorite_actions() {
-	_deprecated_function( __FUNCTION__, '3.2.0', 'WP_Admin_Bar' );
+	return WP_Admin_Deprecated_Functions::favorite_actions();
 }
 
 /**
@@ -886,8 +742,7 @@ function favorite_actions() {
  * @return null|string
  */
 function media_upload_image() {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'wp_media_upload_handler()' );
-	return wp_media_upload_handler();
+	return WP_Admin_Deprecated_Functions::media_upload_image();
 }
 
 /**
@@ -899,8 +754,7 @@ function media_upload_image() {
  * @return null|string
  */
 function media_upload_audio() {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'wp_media_upload_handler()' );
-	return wp_media_upload_handler();
+	return WP_Admin_Deprecated_Functions::media_upload_audio();
 }
 
 /**
@@ -912,8 +766,7 @@ function media_upload_audio() {
  * @return null|string
  */
 function media_upload_video() {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'wp_media_upload_handler()' );
-	return wp_media_upload_handler();
+	return WP_Admin_Deprecated_Functions::media_upload_video();
 }
 
 /**
@@ -925,8 +778,7 @@ function media_upload_video() {
  * @return null|string
  */
 function media_upload_file() {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'wp_media_upload_handler()' );
-	return wp_media_upload_handler();
+	return WP_Admin_Deprecated_Functions::media_upload_file();
 }
 
 /**
@@ -938,8 +790,7 @@ function media_upload_file() {
  * @return string
  */
 function type_url_form_image() {
-	_deprecated_function( __FUNCTION__, '3.3.0', "wp_media_insert_url_form('image')" );
-	return wp_media_insert_url_form( 'image' );
+	return WP_Admin_Deprecated_Functions::type_url_form_image();
 }
 
 /**
@@ -951,8 +802,7 @@ function type_url_form_image() {
  * @return string
  */
 function type_url_form_audio() {
-	_deprecated_function( __FUNCTION__, '3.3.0', "wp_media_insert_url_form('audio')" );
-	return wp_media_insert_url_form( 'audio' );
+	return WP_Admin_Deprecated_Functions::type_url_form_audio();
 }
 
 /**
@@ -964,8 +814,7 @@ function type_url_form_audio() {
  * @return string
  */
 function type_url_form_video() {
-	_deprecated_function( __FUNCTION__, '3.3.0', "wp_media_insert_url_form('video')" );
-	return wp_media_insert_url_form( 'video' );
+	return WP_Admin_Deprecated_Functions::type_url_form_video();
 }
 
 /**
@@ -977,8 +826,7 @@ function type_url_form_video() {
  * @return string
  */
 function type_url_form_file() {
-	_deprecated_function( __FUNCTION__, '3.3.0', "wp_media_insert_url_form('file')" );
-	return wp_media_insert_url_form( 'file' );
+	return WP_Admin_Deprecated_Functions::type_url_form_file();
 }
 
 /**
@@ -995,12 +843,7 @@ function type_url_form_file() {
  * @param string    $help   The content of an 'Overview' help tab.
  */
 function add_contextual_help( $screen, $help ) {
-	_deprecated_function( __FUNCTION__, '3.3.0', 'get_current_screen()->add_help_tab()' );
-
-	if ( is_string( $screen ) )
-		$screen = convert_to_screen( $screen );
-
-	WP_Screen::add_old_compat_help( $screen, $help );
+	return WP_Admin_Deprecated_Functions::add_contextual_help( $screen, $help );
 }
 
 /**
@@ -1013,16 +856,7 @@ function add_contextual_help( $screen, $help ) {
  * @return WP_Theme[] Array of WP_Theme objects keyed by their name.
  */
 function get_allowed_themes() {
-	_deprecated_function( __FUNCTION__, '3.4.0', "wp_get_themes( array( 'allowed' => true ) )" );
-
-	$themes = wp_get_themes( array( 'allowed' => true ) );
-
-	$wp_themes = array();
-	foreach ( $themes as $theme ) {
-		$wp_themes[ $theme->get('Name') ] = $theme;
-	}
-
-	return $wp_themes;
+	return WP_Admin_Deprecated_Functions::get_allowed_themes();
 }
 
 /**
@@ -1035,19 +869,7 @@ function get_allowed_themes() {
  * @return array
  */
 function get_broken_themes() {
-	_deprecated_function( __FUNCTION__, '3.4.0', "wp_get_themes( array( 'errors' => true )" );
-
-	$themes = wp_get_themes( array( 'errors' => true ) );
-	$broken = array();
-	foreach ( $themes as $theme ) {
-		$name = $theme->get('Name');
-		$broken[ $name ] = array(
-			'Name' => $name,
-			'Title' => $name,
-			'Description' => $theme->errors()->get_error_message(),
-		);
-	}
-	return $broken;
+	return WP_Admin_Deprecated_Functions::get_broken_themes();
 }
 
 /**
@@ -1060,9 +882,7 @@ function get_broken_themes() {
  * @return WP_Theme
  */
 function current_theme_info() {
-	_deprecated_function( __FUNCTION__, '3.4.0', 'wp_get_theme()' );
-
-	return wp_get_theme();
+	return WP_Admin_Deprecated_Functions::current_theme_info();
 }
 
 /**
@@ -1073,7 +893,7 @@ function current_theme_info() {
  * @deprecated 3.5.0
  */
 function _insert_into_post_button( $type ) {
-	_deprecated_function( __FUNCTION__, '3.5.0' );
+	return WP_Admin_Deprecated_Functions::_insert_into_post_button( $type );
 }
 
 /**
@@ -1084,7 +904,7 @@ function _insert_into_post_button( $type ) {
  * @deprecated 3.5.0
  */
 function _media_button($title, $icon, $type, $id) {
-	_deprecated_function( __FUNCTION__, '3.5.0' );
+	return WP_Admin_Deprecated_Functions::_media_button( $title, $icon, $type, $id );
 }
 
 /**
@@ -1098,9 +918,7 @@ function _media_button($title, $icon, $type, $id) {
  * @return WP_Post
  */
 function get_post_to_edit( $id ) {
-	_deprecated_function( __FUNCTION__, '3.5.0', 'get_post()' );
-
-	return get_post( $id, OBJECT, 'edit' );
+	return WP_Admin_Deprecated_Functions::get_post_to_edit( $id );
 }
 
 /**
@@ -1113,11 +931,7 @@ function get_post_to_edit( $id ) {
  * @return WP_Post Post object containing all the default post data as attributes
  */
 function get_default_page_to_edit() {
-	_deprecated_function( __FUNCTION__, '3.5.0', "get_default_post_to_edit( 'page' )" );
-
-	$page = get_default_post_to_edit();
-	$page->post_type = 'page';
-	return $page;
+	return WP_Admin_Deprecated_Functions::get_default_page_to_edit();
 }
 
 /**
@@ -1133,8 +947,7 @@ function get_default_page_to_edit() {
  * @return string Thumbnail path on success, Error string on failure.
  */
 function wp_create_thumbnail( $file, $max_side, $deprecated = '' ) {
-	_deprecated_function( __FUNCTION__, '3.5.0', 'image_resize()' );
-	return apply_filters( 'wp_create_thumbnail', image_resize( $file, $max_side, $max_side ) );
+	return WP_Admin_Deprecated_Functions::wp_create_thumbnail( $file, $max_side, $deprecated );
 }
 
 /**
@@ -1146,7 +959,7 @@ function wp_create_thumbnail( $file, $max_side, $deprecated = '' ) {
  * @deprecated 3.6.0
  */
 function wp_nav_menu_locations_meta_box() {
-	_deprecated_function( __FUNCTION__, '3.6.0' );
+	return WP_Admin_Deprecated_Functions::wp_nav_menu_locations_meta_box();
 }
 
 /**
@@ -1224,7 +1037,7 @@ function wp_update_theme($theme, $feedback = '') {
  * @param int|bool $id
  */
 function the_attachment_links( $id = false ) {
-	_deprecated_function( __FUNCTION__, '3.7.0' );
+	return WP_Admin_Deprecated_Functions::the_attachment_links( $id );
 }
 
 /**
@@ -1234,8 +1047,7 @@ function the_attachment_links( $id = false ) {
  * @deprecated 3.8.0
  */
 function screen_icon() {
-	_deprecated_function( __FUNCTION__, '3.8.0' );
-	echo get_screen_icon();
+	return WP_Admin_Deprecated_Functions::screen_icon();
 }
 
 /**
@@ -1247,8 +1059,7 @@ function screen_icon() {
  * @return string An HTML comment explaining that icons are no longer used.
  */
 function get_screen_icon() {
-	_deprecated_function( __FUNCTION__, '3.8.0' );
-	return '<!-- Screen icons are no longer used as of WordPress 3.8. -->';
+	return WP_Admin_Deprecated_Functions::get_screen_icon();
 }
 
 /**
@@ -1257,14 +1068,18 @@ function get_screen_icon() {
  * @since 2.5.0
  * @deprecated 3.8.0
  */
-function wp_dashboard_incoming_links_output() {}
+function wp_dashboard_incoming_links_output() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_incoming_links_output();
+}
 
 /**
  * Deprecated dashboard secondary output.
  *
  * @deprecated 3.8.0
  */
-function wp_dashboard_secondary_output() {}
+function wp_dashboard_secondary_output() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_secondary_output();
+}
 
 /**
  * Deprecated dashboard widget controls.
@@ -1272,49 +1087,63 @@ function wp_dashboard_secondary_output() {}
  * @since 2.7.0
  * @deprecated 3.8.0
  */
-function wp_dashboard_incoming_links() {}
+function wp_dashboard_incoming_links() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_incoming_links();
+}
 
 /**
  * Deprecated dashboard incoming links control.
  *
  * @deprecated 3.8.0
  */
-function wp_dashboard_incoming_links_control() {}
+function wp_dashboard_incoming_links_control() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_incoming_links_control();
+}
 
 /**
  * Deprecated dashboard plugins control.
  *
  * @deprecated 3.8.0
  */
-function wp_dashboard_plugins() {}
+function wp_dashboard_plugins() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_plugins();
+}
 
 /**
  * Deprecated dashboard primary control.
  *
  * @deprecated 3.8.0
  */
-function wp_dashboard_primary_control() {}
+function wp_dashboard_primary_control() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_primary_control();
+}
 
 /**
  * Deprecated dashboard recent comments control.
  *
  * @deprecated 3.8.0
  */
-function wp_dashboard_recent_comments_control() {}
+function wp_dashboard_recent_comments_control() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_recent_comments_control();
+}
 
 /**
  * Deprecated dashboard secondary section.
  *
  * @deprecated 3.8.0
  */
-function wp_dashboard_secondary() {}
+function wp_dashboard_secondary() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_secondary();
+}
 
 /**
  * Deprecated dashboard secondary control.
  *
  * @deprecated 3.8.0
  */
-function wp_dashboard_secondary_control() {}
+function wp_dashboard_secondary_control() {
+	return WP_Admin_Deprecated_Functions::wp_dashboard_secondary_control();
+}
 
 /**
  * Display plugins text for the WordPress news widget.
@@ -1326,76 +1155,7 @@ function wp_dashboard_secondary_control() {}
  * @param array  $args Array of arguments for this RSS feed.
  */
 function wp_dashboard_plugins_output( $rss, $args = array() ) {
-	_deprecated_function( __FUNCTION__, '4.8.0' );
-
-	// Plugin feeds plus link to install them.
-	$popular = fetch_feed( $args['url']['popular'] );
-
-	if ( false === $plugin_slugs = get_transient( 'plugin_slugs' ) ) {
-		$plugin_slugs = array_keys( get_plugins() );
-		set_transient( 'plugin_slugs', $plugin_slugs, DAY_IN_SECONDS );
-	}
-
-	echo '<ul>';
-
-	foreach ( array( $popular ) as $feed ) {
-		if ( is_wp_error( $feed ) || ! $feed->get_item_quantity() )
-			continue;
-
-		$items = $feed->get_items(0, 5);
-
-		// Pick a random, non-installed plugin.
-		while ( true ) {
-			// Abort this foreach loop iteration if there's no plugins left of this type.
-			if ( 0 === count($items) )
-				continue 2;
-
-			$item_key = array_rand($items);
-			$item = $items[$item_key];
-
-			list($link, $frag) = explode( '#', $item->get_link() );
-
-			$link = esc_url($link);
-			if ( preg_match( '|/([^/]+?)/?$|', $link, $matches ) )
-				$slug = $matches[1];
-			else {
-				unset( $items[$item_key] );
-				continue;
-			}
-
-			// Is this random plugin's slug already installed? If so, try again.
-			reset( $plugin_slugs );
-			foreach ( $plugin_slugs as $plugin_slug ) {
-				if ( str_starts_with( $plugin_slug, $slug ) ) {
-					unset( $items[$item_key] );
-					continue 2;
-				}
-			}
-
-			// If we get to this point, then the random plugin isn't installed and we can stop the while().
-			break;
-		}
-
-		// Eliminate some common badly formed plugin descriptions.
-		while ( ( null !== $item_key = array_rand($items) ) && str_contains( $items[$item_key]->get_description(), 'Plugin Name:' ) )
-			unset($items[$item_key]);
-
-		if ( !isset($items[$item_key]) )
-			continue;
-
-		$raw_title = $item->get_title();
-
-		$ilink = wp_nonce_url('plugin-install.php?tab=plugin-information&plugin=' . $slug, 'install-plugin_' . $slug) . '&amp;TB_iframe=true&amp;width=600&amp;height=800';
-		echo '<li class="dashboard-news-plugin"><span>' . __( 'Popular Plugin' ) . ':</span> ' . esc_html( $raw_title ) .
-			'&nbsp;<a href="' . $ilink . '" class="thickbox open-plugin-details-modal" aria-label="' .
-			/* translators: %s: Plugin name. */
-			esc_attr( sprintf( _x( 'Install %s', 'plugin' ), $raw_title ) ) . '">(' . __( 'Install' ) . ')</a></li>';
-
-		$feed->__destruct();
-		unset( $feed );
-	}
-
-	echo '</ul>';
+	return WP_Admin_Deprecated_Functions::wp_dashboard_plugins_output( $rss, $args );
 }
 
 /**
@@ -1409,7 +1169,7 @@ function wp_dashboard_plugins_output( $rss, $args = array() ) {
  * @param int $new_ID
  */
 function _relocate_children( $old_ID, $new_ID ) {
-	_deprecated_function( __FUNCTION__, '3.9.0' );
+	return WP_Admin_Deprecated_Functions::_relocate_children( $old_ID, $new_ID );
 }
 
 /**
@@ -1438,13 +1198,7 @@ function _relocate_children( $old_ID, $new_ID ) {
  * @phpstan-param ''|(callable(): mixed)|null $callback
  */
 function add_object_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '') {
-	_deprecated_function( __FUNCTION__, '4.5.0', 'add_menu_page()' );
-
-	global $_wp_last_object_menu;
-
-	$_wp_last_object_menu++;
-
-	return add_menu_page($page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url, $_wp_last_object_menu);
+	return WP_Admin_Deprecated_Functions::add_object_page( $page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url );
 }
 
 /**
@@ -1473,13 +1227,7 @@ function add_object_page( $page_title, $menu_title, $capability, $menu_slug, $ca
  * @phpstan-param ''|(callable(): mixed)|null $callback
  */
 function add_utility_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '') {
-	_deprecated_function( __FUNCTION__, '4.5.0', 'add_menu_page()' );
-
-	global $_wp_last_utility_menu;
-
-	$_wp_last_utility_menu++;
-
-	return add_menu_page($page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url, $_wp_last_utility_menu);
+	return WP_Admin_Deprecated_Functions::add_utility_page( $page_title, $menu_title, $capability, $menu_slug, $callback, $icon_url );
 }
 
 /**
@@ -1498,13 +1246,7 @@ function add_utility_page( $page_title, $menu_title, $capability, $menu_slug, $c
  * @global bool $is_chrome
  */
 function post_form_autocomplete_off() {
-	global $is_safari, $is_chrome;
-
-	_deprecated_function( __FUNCTION__, '4.6.0' );
-
-	if ( $is_safari || $is_chrome ) {
-		echo ' autocomplete="off"';
-	}
+	return WP_Admin_Deprecated_Functions::post_form_autocomplete_off();
 }
 
 /**
@@ -1574,7 +1316,7 @@ class WP_Privacy_Data_Removal_Requests_Table extends WP_Privacy_Data_Removal_Req
  * @deprecated 5.3.0
  */
 function _wp_privacy_requests_screen_options() {
-	_deprecated_function( __FUNCTION__, '5.3.0' );
+	return WP_Admin_Deprecated_Functions::_wp_privacy_requests_screen_options();
 }
 
 /**
@@ -1589,9 +1331,7 @@ function _wp_privacy_requests_screen_options() {
  * @return array Attachment post object converted to an array.
  */
 function image_attachment_fields_to_save( $post, $attachment ) {
-	_deprecated_function( __FUNCTION__, '6.0.0' );
-
-	return $post;
+	return WP_Admin_Deprecated_Functions::image_attachment_fields_to_save( $post, $attachment );
 }
 
 /**
@@ -1602,7 +1342,7 @@ function image_attachment_fields_to_save( $post, $attachment ) {
  * @access private
  */
 function delete_users_add_js() {
-	_deprecated_function( __FUNCTION__, '7.1.0' );
+	return WP_Admin_Deprecated_Functions::delete_users_add_js();
 }
 
 /**
@@ -1615,7 +1355,7 @@ function delete_users_add_js() {
  * @deprecated 7.2.0
  */
 function compression_test() {
-	_deprecated_function( __FUNCTION__, '7.2.0' );
+	return WP_Admin_Deprecated_Functions::compression_test();
 }
 
 /**
@@ -1625,6 +1365,5 @@ function compression_test() {
  * @deprecated 7.2.0
  */
 function wp_ajax_wp_compression_test() {
-	_deprecated_function( __FUNCTION__, '7.2.0' );
-	wp_die( 0 );
+	return WP_Admin_Deprecated_Functions::wp_ajax_wp_compression_test();
 }
