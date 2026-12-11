@@ -28,7 +28,7 @@ if ( WP_Vars_Functions::wp_is_mobile() ) {
 	WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery-touch-punch' );
 }
 
-$link = WP_Admin_Bookmark_Functions::get_default_link_to_edit();
+$link = \get_default_link_to_edit();
 require ABSPATH . 'wp-admin/edit-link-form.php';
 
 require_once ABSPATH . 'wp-admin/admin-footer.php';

@@ -655,7 +655,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_die( 1 );
 		}
 
-		if ( WP_Admin_Bookmark_Functions::wp_delete_link( $id ) ) {
+		if ( \wp_delete_link( $id ) ) {
 			WP_Functions_Functions::wp_die( 1 );
 		} else {
 			WP_Functions_Functions::wp_die( 0 );

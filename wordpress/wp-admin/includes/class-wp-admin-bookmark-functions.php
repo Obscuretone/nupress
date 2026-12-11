@@ -7,12 +7,12 @@
 
 class WP_Admin_Bookmark_Functions {
 	/** @see add_link() */
-	public static function add_link() {
-		return WP_Admin_Bookmark_Functions::edit_link();
+	public static function add_link( &$request_post, &$wpdb, &$current_link ) {
+		return self::edit_link( $request_post, $wpdb, $current_link );
 	}
 
 	/** @see edit_link() */
-	public static function edit_link( $link_id = 0 ) {
+	public static function edit_link( &$request_post, &$wpdb, &$current_link, $link_id = 0 ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
 			WP_Functions_Functions::wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
@@ -21,33 +21,33 @@ class WP_Admin_Bookmark_Functions {
 			);
 		}
 
-		$_POST['link_url']   = WP_Formatting_Functions::esc_url( $_POST['link_url'] );
-		$_POST['link_name']  = WP_Formatting_Functions::esc_html( $_POST['link_name'] );
-		$_POST['link_image'] = WP_Formatting_Functions::esc_html( $_POST['link_image'] );
-		$_POST['link_rss']   = WP_Formatting_Functions::esc_url( $_POST['link_rss'] );
-		if ( ! isset( $_POST['link_visible'] ) || 'N' !== $_POST['link_visible'] ) {
-			$_POST['link_visible'] = 'Y';
+		$request_post['link_url']   = WP_Formatting_Functions::esc_url( $request_post['link_url'] );
+		$request_post['link_name']  = WP_Formatting_Functions::esc_html( $request_post['link_name'] );
+		$request_post['link_image'] = WP_Formatting_Functions::esc_html( $request_post['link_image'] );
+		$request_post['link_rss']   = WP_Formatting_Functions::esc_url( $request_post['link_rss'] );
+		if ( ! isset( $request_post['link_visible'] ) || 'N' !== $request_post['link_visible'] ) {
+			$request_post['link_visible'] = 'Y';
 		}
 
 		if ( ! empty( $link_id ) ) {
-			$_POST['link_id'] = $link_id;
-			return WP_Admin_Bookmark_Functions::wp_update_link( $_POST );
+			$request_post['link_id'] = $link_id;
+			return self::wp_update_link( $wpdb, $current_link, $request_post );
 		} else {
-			return WP_Admin_Bookmark_Functions::wp_insert_link( $_POST );
+			return WP_Admin_Bookmark_Functions::wp_insert_link( $wpdb, $request_post );
 		}
 	}
 
 	/** @see get_default_link_to_edit() */
-	public static function get_default_link_to_edit() {
+	public static function get_default_link_to_edit( &$request_get ) {
 		$link = new stdClass();
-		if ( isset( $_GET['linkurl'] ) ) {
-			$link->link_url = WP_Formatting_Functions::esc_url( WP_Formatting_Functions::wp_unslash( $_GET['linkurl'] ) );
+		if ( isset( $request_get['linkurl'] ) ) {
+			$link->link_url = WP_Formatting_Functions::esc_url( WP_Formatting_Functions::wp_unslash( $request_get['linkurl'] ) );
 		} else {
 			$link->link_url = '';
 		}
 
-		if ( isset( $_GET['name'] ) ) {
-			$link->link_name = WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $_GET['name'] ) );
+		if ( isset( $request_get['name'] ) ) {
+			$link->link_name = WP_Formatting_Functions::esc_attr( WP_Formatting_Functions::wp_unslash( $request_get['name'] ) );
 		} else {
 			$link->link_name = '';
 		}
@@ -58,8 +58,7 @@ class WP_Admin_Bookmark_Functions {
 	}
 
 	/** @see wp_delete_link() */
-	public static function wp_delete_link( $link_id ) {
-		global $wpdb;
+	public static function wp_delete_link( &$wpdb, $link_id ) {
 		/**
 		 * Fires before a link is deleted.
 		 *
@@ -97,14 +96,12 @@ class WP_Admin_Bookmark_Functions {
 	}
 
 	/** @see get_link_to_edit() */
-	public static function get_link_to_edit( $link ) {
-		return get_bookmark( $link, OBJECT, 'edit' );
+	public static function get_link_to_edit( &$wpdb, &$current_link, $link ) {
+		return WP_Bookmark_Functions::get_bookmark( $wpdb, $current_link, $link, OBJECT, 'edit' );
 	}
 
 	/** @see wp_insert_link() */
-	public static function wp_insert_link( $linkdata, $wp_error = false ) {
-		global $wpdb;
-
+	public static function wp_insert_link( &$wpdb, $linkdata, $wp_error = false ) {
 		$defaults = array(
 			'link_id'     => 0,
 			'link_name'   => '',
@@ -214,10 +211,10 @@ class WP_Admin_Bookmark_Functions {
 	}
 
 	/** @see wp_update_link() */
-	public static function wp_update_link( $linkdata ) {
+	public static function wp_update_link( &$wpdb, &$current_link, $linkdata ) {
 		$link_id = (int) $linkdata['link_id'];
 
-		$link = get_bookmark( $link_id, ARRAY_A );
+		$link = WP_Bookmark_Functions::get_bookmark( $wpdb, $current_link, $link_id, ARRAY_A );
 
 		// Escape data pulled from DB.
 		$link = WP_Formatting_Functions::wp_slash( $link );
@@ -235,13 +232,11 @@ class WP_Admin_Bookmark_Functions {
 		$linkdata                  = array_merge( $link, $linkdata );
 		$linkdata['link_category'] = $link_cats;
 
-		return WP_Admin_Bookmark_Functions::wp_insert_link( $linkdata );
+		return self::wp_insert_link( $wpdb, $linkdata );
 	}
 
 	/** @see wp_link_manager_disabled_message() */
-	public static function wp_link_manager_disabled_message() {
-		global $pagenow;
-
+	public static function wp_link_manager_disabled_message( &$pagenow ) {
 		if ( ! in_array( $pagenow, array( 'link-manager.php', 'link-add.php', 'link.php' ), true ) ) {
 			return;
 		}
@@ -307,7 +302,11 @@ class WP_Admin_Bookmark_Functions {
 		 * @return int The link ID on success. The value 0 on failure.
 		 */
 		function add_link() {
-			return WP_Admin_Bookmark_Functions::add_link();
+			global $wpdb;
+
+			$current_link =& _wp_bookmark_current_link();
+
+			return WP_Admin_Bookmark_Functions::add_link( $_POST, $wpdb, $current_link );
 		}
 
 		/**
@@ -319,7 +318,11 @@ class WP_Admin_Bookmark_Functions {
 		 * @return int The link ID on success. The value 0 on failure.
 		 */
 		function edit_link( $link_id = 0 ) {
-			return WP_Admin_Bookmark_Functions::edit_link( $link_id );
+			global $wpdb;
+
+			$current_link =& _wp_bookmark_current_link();
+
+			return WP_Admin_Bookmark_Functions::edit_link( $_POST, $wpdb, $current_link, $link_id );
 		}
 
 		/**
@@ -330,7 +333,7 @@ class WP_Admin_Bookmark_Functions {
 		 * @return stdClass Default link object.
 		 */
 		function get_default_link_to_edit() {
-			return WP_Admin_Bookmark_Functions::get_default_link_to_edit();
+			return WP_Admin_Bookmark_Functions::get_default_link_to_edit( $_GET );
 		}
 
 		/**
@@ -344,7 +347,9 @@ class WP_Admin_Bookmark_Functions {
 		 * @return true Always true.
 		 */
 		function wp_delete_link( $link_id ) {
-			return WP_Admin_Bookmark_Functions::wp_delete_link( $link_id );
+			global $wpdb;
+
+			return WP_Admin_Bookmark_Functions::wp_delete_link( $wpdb, $link_id );
 		}
 
 		/**
@@ -368,7 +373,11 @@ class WP_Admin_Bookmark_Functions {
 		 * @return object Link object for editing.
 		 */
 		function get_link_to_edit( $link ) {
-			return WP_Admin_Bookmark_Functions::get_link_to_edit( $link );
+			global $wpdb;
+
+			$current_link =& _wp_bookmark_current_link();
+
+			return WP_Admin_Bookmark_Functions::get_link_to_edit( $wpdb, $current_link, $link );
 		}
 
 		/**
@@ -405,7 +414,9 @@ class WP_Admin_Bookmark_Functions {
 		 * @phpstan-return ( $wp_error is false ? int : int|WP_Error )
 		 */
 		function wp_insert_link( $linkdata, $wp_error = false ) {
-			return WP_Admin_Bookmark_Functions::wp_insert_link( $linkdata, $wp_error );
+			global $wpdb;
+
+			return WP_Admin_Bookmark_Functions::wp_insert_link( $wpdb, $linkdata, $wp_error );
 		}
 
 		/**
@@ -429,7 +440,11 @@ class WP_Admin_Bookmark_Functions {
 		 * @return int The updated link ID on success. The value 0 on failure.
 		 */
 		function wp_update_link( $linkdata ) {
-			return WP_Admin_Bookmark_Functions::wp_update_link( $linkdata );
+			global $wpdb;
+
+			$current_link =& _wp_bookmark_current_link();
+
+			return WP_Admin_Bookmark_Functions::wp_update_link( $wpdb, $current_link, $linkdata );
 		}
 
 		/**
@@ -441,7 +456,9 @@ class WP_Admin_Bookmark_Functions {
 		 * @global string $pagenow The filename of the current screen.
 		 */
 		function wp_link_manager_disabled_message() {
-			return WP_Admin_Bookmark_Functions::wp_link_manager_disabled_message();
+			global $pagenow;
+
+			return WP_Admin_Bookmark_Functions::wp_link_manager_disabled_message( $pagenow );
 		}
 	}
 }

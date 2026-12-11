@@ -379,6 +379,16 @@ class WP_Bookmark_Functions {
 
 		$registered = true;
 
+		/** @internal Provides the optional current link by reference at the legacy API boundary. */
+		function & _wp_bookmark_current_link() {
+			if ( isset( $GLOBALS['link'] ) ) {
+				return $GLOBALS['link'];
+			}
+
+			$current_link = null;
+			return $current_link;
+		}
+
 		/**
 		 * Retrieves bookmark data.
 		 *
@@ -404,10 +414,7 @@ class WP_Bookmark_Functions {
 		function get_bookmark( $bookmark, $output = OBJECT, $filter = 'raw' ) {
 			global $wpdb;
 
-			$current_link = null;
-			if ( isset( $GLOBALS['link'] ) ) {
-				$current_link =& $GLOBALS['link'];
-			}
+			$current_link =& _wp_bookmark_current_link();
 
 			return WP_Bookmark_Functions::get_bookmark( $wpdb, $current_link, $bookmark, $output, $filter );
 		}
@@ -425,10 +432,7 @@ class WP_Bookmark_Functions {
 		function get_bookmark_field( $field, $bookmark, $context = 'display' ) {
 			global $wpdb;
 
-			$current_link = null;
-			if ( isset( $GLOBALS['link'] ) ) {
-				$current_link =& $GLOBALS['link'];
-			}
+			$current_link =& _wp_bookmark_current_link();
 
 			return WP_Bookmark_Functions::get_bookmark_field( $wpdb, $current_link, $field, $bookmark, $context );
 		}

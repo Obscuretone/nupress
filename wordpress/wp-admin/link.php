@@ -17,7 +17,7 @@ $cat_id  = ! empty( $_REQUEST['cat_id'] ) ? WP_Load_Functions::absint( $_REQUEST
 $link_id = ! empty( $_REQUEST['link_id'] ) ? WP_Load_Functions::absint( $_REQUEST['link_id'] ) : 0;
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
-	WP_Admin_Bookmark_Functions::wp_link_manager_disabled_message();
+	\wp_link_manager_disabled_message();
 }
 
 if ( ! empty( $_POST['deletebookmarks'] ) ) {
@@ -46,7 +46,7 @@ switch ( $action ) {
 		foreach ( $linkcheck as $link_id ) {
 			$link_id = (int) $link_id;
 
-			if ( WP_Admin_Bookmark_Functions::wp_delete_link( $link_id ) ) {
+			if ( \wp_delete_link( $link_id ) ) {
 				++$deleted;
 			}
 		}
@@ -75,7 +75,7 @@ switch ( $action ) {
 		check_admin_referer( 'add-bookmark' );
 
 		$redir = WP_Functions_Functions::wp_get_referer();
-		if ( WP_Admin_Bookmark_Functions::add_link() ) {
+		if ( add_link() ) {
 			$redir = WP_Functions_Functions::add_query_arg( 'added', 'true', $redir );
 		}
 
@@ -86,7 +86,7 @@ switch ( $action ) {
 		$link_id = (int) $_POST['link_id'];
 		check_admin_referer( 'update-bookmark_' . $link_id );
 
-		WP_Admin_Bookmark_Functions::edit_link( $link_id );
+		\edit_link( $link_id );
 
 		wp_redirect( $this_file );
 		exit;
@@ -95,7 +95,7 @@ switch ( $action ) {
 		$link_id = (int) $_GET['link_id'];
 		check_admin_referer( 'delete-bookmark_' . $link_id );
 
-		WP_Admin_Bookmark_Functions::wp_delete_link( $link_id );
+		\wp_delete_link( $link_id );
 
 		wp_redirect( $this_file );
 		exit;
@@ -115,7 +115,7 @@ switch ( $action ) {
 
 		$link_id = (int) $_GET['link_id'];
 
-		$link = WP_Admin_Bookmark_Functions::get_link_to_edit( $link_id );
+		$link = get_link_to_edit( $link_id );
 		if ( ! $link ) {
 			WP_Functions_Functions::wp_die( __( 'Link not found.' ) );
 		}

@@ -27,7 +27,7 @@ if ( $doaction && isset( $_REQUEST['linkcheck'] ) ) {
 		foreach ( $bulklinks as $link_id ) {
 			$link_id = (int) $link_id;
 
-			WP_Admin_Bookmark_Functions::wp_delete_link( $link_id );
+			\wp_delete_link( $link_id );
 		}
 
 		$redirect_to = WP_Functions_Functions::add_query_arg( 'deleted', count( $bulklinks ), $redirect_to );

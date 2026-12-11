@@ -29,3 +29,11 @@ if ( $current_link !== $bookmark || '' !== $current_link->link_target ) {
 }
 
 echo "PASS bookmark lookup uses the injected database and current link.\n";
+
+$request = array( 'linkurl' => 'https://example.test/bookmark', 'name' => 'Explicit request' );
+$default_link = WP_Admin_Bookmark_Functions::get_default_link_to_edit( $request );
+if ( 'https://example.test/bookmark' !== $default_link->link_url || 'Explicit request' !== $default_link->link_name ) {
+	throw new RuntimeException( 'The admin bookmark editor ignored the injected request parameters.' );
+}
+
+echo "PASS the admin bookmark editor uses the injected request data.\n";

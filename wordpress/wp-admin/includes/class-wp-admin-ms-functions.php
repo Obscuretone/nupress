@@ -158,7 +158,7 @@ class WP_Admin_MS_Functions {
 
 				if ( $link_ids ) {
 					foreach ( $link_ids as $link_id ) {
-						WP_Admin_Bookmark_Functions::wp_delete_link( $link_id );
+						\wp_delete_link( $link_id );
 					}
 				}
 
