@@ -576,7 +576,7 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		// In case it is set, but blank, update "home".
-		if ( ! WP_Admin_Upgrade_Functions::__get_option( 'home' ) ) {
+		if ( ! \__get_option( 'home' ) ) {
 			WP_Option_Functions::update_option( 'home', $guessurl );
 		}
 
@@ -1293,6 +1293,6 @@ We hope you enjoy your new site. Thanks!
 			define( 'WP_INSTALLING_NETWORK', true );
 		}
 
-		WP_Admin_Upgrade_Functions::dbDelta( \wp_get_db_schema( 'global' ) );
+		\dbDelta( \wp_get_db_schema( 'global' ) );
 	}
 }

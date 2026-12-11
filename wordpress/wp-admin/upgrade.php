@@ -161,9 +161,9 @@ else :
 		case 1:
 			wp_upgrade();
 
-			$backto = ! empty( $_GET['backto'] ) ? WP_Formatting_Functions::wp_unslash( urldecode( $_GET['backto'] ) ) : WP_Admin_Upgrade_Functions::__get_option( 'home' ) . '/';
+			$backto = ! empty( $_GET['backto'] ) ? WP_Formatting_Functions::wp_unslash( urldecode( $_GET['backto'] ) ) : \__get_option( 'home' ) . '/';
 			$backto = WP_Formatting_Functions::esc_url( $backto );
-			$backto = wp_validate_redirect( $backto, WP_Admin_Upgrade_Functions::__get_option( 'home' ) . '/' );
+			$backto = wp_validate_redirect( $backto, \__get_option( 'home' ) . '/' );
 			?>
 	<h1><?php _e( 'Update Complete' ); ?></h1>
 	<p><?php _e( 'Your WordPress database has been successfully updated!' ); ?></p>

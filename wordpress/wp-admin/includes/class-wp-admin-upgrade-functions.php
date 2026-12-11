@@ -7,9 +7,7 @@
 
 class WP_Admin_Upgrade_Functions {
 	/** @see wp_install_maybe_enable_pretty_permalinks() */
-	public static function wp_install_maybe_enable_pretty_permalinks() {
-		global $wp_rewrite;
-
+	public static function wp_install_maybe_enable_pretty_permalinks( &$wp_rewrite ) {
 		// Bail if a permalink structure is already enabled.
 		if ( WP_Option_Functions::get_option( 'permalink_structure' ) ) {
 			return true;
@@ -72,10 +70,8 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_all() */
-	public static function upgrade_all() {
-		global $wp_current_db_version, $wp_db_version;
-
-		$wp_current_db_version = (int) WP_Admin_Upgrade_Functions::__get_option( 'db_version' );
+	public static function upgrade_all( &$wp_current_db_version, &$wp_db_version, &$wpdb, &$wp_registered_widgets, &$sidebars_widgets ) {
+		$wp_current_db_version = (int) WP_Admin_Upgrade_Functions::__get_option( $wpdb, 'db_version' );
 
 		// We are up to date. Nothing to do.
 		if ( $wp_db_version === $wp_current_db_version ) {
@@ -87,103 +83,103 @@ class WP_Admin_Upgrade_Functions {
 			$wp_current_db_version = 0;
 
 			// If the template option exists, we have 1.5.
-			$template = WP_Admin_Upgrade_Functions::__get_option( 'template' );
+			$template = WP_Admin_Upgrade_Functions::__get_option( $wpdb, 'template' );
 			if ( ! empty( $template ) ) {
 				$wp_current_db_version = 2541;
 			}
 		}
 
 		if ( $wp_current_db_version < 6039 ) {
-			WP_Admin_Upgrade_Functions::upgrade_230_options_table();
+			WP_Admin_Upgrade_Functions::upgrade_230_options_table( $wpdb );
 		}
 
 		\populate_options();
 
 		if ( $wp_current_db_version < 2541 ) {
-			WP_Admin_Upgrade_Functions::upgrade_100();
-			WP_Admin_Upgrade_Functions::upgrade_101();
-			WP_Admin_Upgrade_Functions::upgrade_110();
-			WP_Admin_Upgrade_Functions::upgrade_130();
+			WP_Admin_Upgrade_Functions::upgrade_100( $wpdb );
+			WP_Admin_Upgrade_Functions::upgrade_101( $wpdb );
+			WP_Admin_Upgrade_Functions::upgrade_110( $wpdb );
+			WP_Admin_Upgrade_Functions::upgrade_130( $wpdb );
 		}
 
 		if ( $wp_current_db_version < 3308 ) {
-			WP_Admin_Upgrade_Functions::upgrade_160();
+			WP_Admin_Upgrade_Functions::upgrade_160( $wpdb, $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 4772 ) {
-			WP_Admin_Upgrade_Functions::upgrade_210();
+			WP_Admin_Upgrade_Functions::upgrade_210( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 4351 ) {
-			WP_Admin_Upgrade_Functions::upgrade_old_slugs();
+			WP_Admin_Upgrade_Functions::upgrade_old_slugs( $wpdb );
 		}
 
 		if ( $wp_current_db_version < 5539 ) {
-			WP_Admin_Upgrade_Functions::upgrade_230();
+			WP_Admin_Upgrade_Functions::upgrade_230( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 6124 ) {
-			WP_Admin_Upgrade_Functions::upgrade_230_old_tables();
+			WP_Admin_Upgrade_Functions::upgrade_230_old_tables( $wpdb );
 		}
 
 		if ( $wp_current_db_version < 7499 ) {
-			WP_Admin_Upgrade_Functions::upgrade_250();
+			WP_Admin_Upgrade_Functions::upgrade_250( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 7935 ) {
-			WP_Admin_Upgrade_Functions::upgrade_252();
+			WP_Admin_Upgrade_Functions::upgrade_252( $wpdb );
 		}
 
 		if ( $wp_current_db_version < 8201 ) {
-			WP_Admin_Upgrade_Functions::upgrade_260();
+			WP_Admin_Upgrade_Functions::upgrade_260( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 8989 ) {
-			WP_Admin_Upgrade_Functions::upgrade_270();
+			WP_Admin_Upgrade_Functions::upgrade_270( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 10360 ) {
-			WP_Admin_Upgrade_Functions::upgrade_280();
+			WP_Admin_Upgrade_Functions::upgrade_280( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 11958 ) {
-			WP_Admin_Upgrade_Functions::upgrade_290();
+			WP_Admin_Upgrade_Functions::upgrade_290( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 15260 ) {
-			WP_Admin_Upgrade_Functions::upgrade_300();
+			WP_Admin_Upgrade_Functions::upgrade_300( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 19389 ) {
-			WP_Admin_Upgrade_Functions::upgrade_330();
+			WP_Admin_Upgrade_Functions::upgrade_330( $wp_current_db_version, $wpdb, $wp_registered_widgets, $sidebars_widgets );
 		}
 
 		if ( $wp_current_db_version < 20080 ) {
-			WP_Admin_Upgrade_Functions::upgrade_340();
+			WP_Admin_Upgrade_Functions::upgrade_340( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 22422 ) {
-			WP_Admin_Upgrade_Functions::upgrade_350();
+			WP_Admin_Upgrade_Functions::upgrade_350( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 25824 ) {
-			WP_Admin_Upgrade_Functions::upgrade_370();
+			WP_Admin_Upgrade_Functions::upgrade_370( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 26148 ) {
-			WP_Admin_Upgrade_Functions::upgrade_372();
+			WP_Admin_Upgrade_Functions::upgrade_372( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 26691 ) {
-			WP_Admin_Upgrade_Functions::upgrade_380();
+			WP_Admin_Upgrade_Functions::upgrade_380( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 29630 ) {
-			WP_Admin_Upgrade_Functions::upgrade_400();
+			WP_Admin_Upgrade_Functions::upgrade_400( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 33055 ) {
-			WP_Admin_Upgrade_Functions::upgrade_430();
+			WP_Admin_Upgrade_Functions::upgrade_430( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 33056 ) {
@@ -191,15 +187,15 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		if ( $wp_current_db_version < 35700 ) {
-			WP_Admin_Upgrade_Functions::upgrade_440();
+			WP_Admin_Upgrade_Functions::upgrade_440( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 36686 ) {
-			WP_Admin_Upgrade_Functions::upgrade_450();
+			WP_Admin_Upgrade_Functions::upgrade_450( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 37965 ) {
-			WP_Admin_Upgrade_Functions::upgrade_460();
+			WP_Admin_Upgrade_Functions::upgrade_460( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 44719 ) {
@@ -211,46 +207,46 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		if ( $wp_current_db_version < 48575 ) {
-			WP_Admin_Upgrade_Functions::upgrade_550();
+			WP_Admin_Upgrade_Functions::upgrade_550( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 49752 ) {
-			WP_Admin_Upgrade_Functions::upgrade_560();
+			WP_Admin_Upgrade_Functions::upgrade_560( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 51917 ) {
-			WP_Admin_Upgrade_Functions::upgrade_590();
+			WP_Admin_Upgrade_Functions::upgrade_590( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 53011 ) {
-			WP_Admin_Upgrade_Functions::upgrade_600();
+			WP_Admin_Upgrade_Functions::upgrade_600( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 55853 ) {
-			WP_Admin_Upgrade_Functions::upgrade_630();
+			WP_Admin_Upgrade_Functions::upgrade_630( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 56657 ) {
-			WP_Admin_Upgrade_Functions::upgrade_640();
+			WP_Admin_Upgrade_Functions::upgrade_640( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 57155 ) {
-			WP_Admin_Upgrade_Functions::upgrade_650();
+			WP_Admin_Upgrade_Functions::upgrade_650( $wp_current_db_version, $wpdb );
 		}
 
 		if ( $wp_current_db_version < 58975 ) {
-			WP_Admin_Upgrade_Functions::upgrade_670();
+			WP_Admin_Upgrade_Functions::upgrade_670( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 60421 ) {
-			WP_Admin_Upgrade_Functions::upgrade_682();
+			WP_Admin_Upgrade_Functions::upgrade_682( $wp_current_db_version );
 		}
 
 		if ( $wp_current_db_version < 61644 ) {
-			WP_Admin_Upgrade_Functions::upgrade_700();
+			WP_Admin_Upgrade_Functions::upgrade_700( $wp_current_db_version, $wpdb );
 		}
 
-		WP_Admin_Upgrade_Functions::maybe_disable_link_manager();
+		WP_Admin_Upgrade_Functions::maybe_disable_link_manager( $wp_current_db_version, $wpdb );
 
 		WP_Admin_Upgrade_Functions::maybe_disable_automattic_widgets();
 
@@ -259,9 +255,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_100() */
-	public static function upgrade_100() {
-		global $wpdb;
-
+	public static function upgrade_100( &$wpdb ) {
 		// Get the title and ID of every post, post_name to check if it already has a value.
 		$posts = $wpdb->get_results( "SELECT ID, post_title, post_name FROM $wpdb->posts WHERE post_name = ''" );
 		if ( $posts ) {
@@ -317,23 +311,19 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_101() */
-	public static function upgrade_101() {
-		global $wpdb;
-
+	public static function upgrade_101( &$wpdb ) {
 		// Clean up indices, add a few.
-		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb->posts, 'post_name' );
-		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb->posts, 'post_status' );
-		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb->categories, 'category_nicename' );
-		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb->comments, 'comment_approved' );
-		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb->comments, 'comment_post_ID' );
-		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb->links, 'link_category' );
-		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb->links, 'link_visible' );
+		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb, $wpdb->posts, 'post_name' );
+		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb, $wpdb->posts, 'post_status' );
+		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb, $wpdb->categories, 'category_nicename' );
+		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb, $wpdb->comments, 'comment_approved' );
+		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb, $wpdb->comments, 'comment_post_ID' );
+		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb, $wpdb->links, 'link_category' );
+		WP_Admin_Upgrade_Functions::add_clean_index( $wpdb, $wpdb->links, 'link_visible' );
 	}
 
 	/** @see upgrade_110() */
-	public static function upgrade_110() {
-		global $wpdb;
-
+	public static function upgrade_110( &$wpdb ) {
 		// Set user_nicename.
 		$users = $wpdb->get_results( "SELECT ID, user_nickname, user_nicename FROM $wpdb->users" );
 		foreach ( $users as $user ) {
@@ -344,7 +334,7 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		// Get the GMT offset, we'll use that later on.
-		$all_options = WP_Admin_Upgrade_Functions::get_alloptions_110();
+		$all_options = WP_Admin_Upgrade_Functions::get_alloptions_110( $wpdb );
 
 		$time_difference = $all_options->time_difference;
 
@@ -381,9 +371,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_130() */
-	public static function upgrade_130() {
-		global $wpdb;
-
+	public static function upgrade_130( &$wpdb ) {
 		// Remove extraneous backslashes.
 		$posts = $wpdb->get_results( "SELECT ID, post_title, post_content, post_excerpt, guid, post_date, post_name, post_status, post_author FROM $wpdb->posts" );
 		if ( $posts ) {
@@ -424,7 +412,7 @@ class WP_Admin_Upgrade_Functions {
 			}
 		}
 
-		$active_plugins = WP_Admin_Upgrade_Functions::__get_option( 'active_plugins' );
+		$active_plugins = WP_Admin_Upgrade_Functions::__get_option( $wpdb, 'active_plugins' );
 
 		/*
 		 * If plugins are not stored in an array, they're stored in the old
@@ -462,9 +450,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_160() */
-	public static function upgrade_160() {
-		global $wpdb, $wp_current_db_version;
-
+	public static function upgrade_160( &$wpdb, &$wp_current_db_version ) {
 		WP_Admin_Schema_Functions::populate_roles_160();
 
 		$users = $wpdb->get_results( "SELECT * FROM $wpdb->users" );
@@ -573,9 +559,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_210() */
-	public static function upgrade_210() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_210( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 3506 ) {
 			// Update status and type.
 			$posts = $wpdb->get_results( "SELECT ID, post_status FROM $wpdb->posts" );
@@ -617,9 +601,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_230() */
-	public static function upgrade_230() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_230( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 5200 ) {
 			WP_Admin_Schema_Functions::populate_roles_230();
 		}
@@ -836,8 +818,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_230_options_table() */
-	public static function upgrade_230_options_table() {
-		global $wpdb;
+	public static function upgrade_230_options_table( &$wpdb ) {
 		$old_options_fields = array( 'option_can_override', 'option_type', 'option_width', 'option_height', 'option_description', 'option_admin_level' );
 		$wpdb->hide_errors();
 		foreach ( $old_options_fields as $old ) {
@@ -847,49 +828,39 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_230_old_tables() */
-	public static function upgrade_230_old_tables() {
-		global $wpdb;
+	public static function upgrade_230_old_tables( &$wpdb ) {
 		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'categories' );
 		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'link2cat' );
 		$wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'post2cat' );
 	}
 
 	/** @see upgrade_old_slugs() */
-	public static function upgrade_old_slugs() {
+	public static function upgrade_old_slugs( &$wpdb ) {
 		// Upgrade people who were using the Redirect Old Slugs plugin.
-		global $wpdb;
 		$wpdb->query( "UPDATE $wpdb->postmeta SET meta_key = '_wp_old_slug' WHERE meta_key = 'old_slug'" );
 	}
 
 	/** @see upgrade_250() */
-	public static function upgrade_250() {
-		global $wp_current_db_version;
-
+	public static function upgrade_250( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 6689 ) {
 			WP_Admin_Schema_Functions::populate_roles_250();
 		}
 	}
 
 	/** @see upgrade_252() */
-	public static function upgrade_252() {
-		global $wpdb;
-
+	public static function upgrade_252( &$wpdb ) {
 		$wpdb->query( "UPDATE $wpdb->users SET user_activation_key = ''" );
 	}
 
 	/** @see upgrade_260() */
-	public static function upgrade_260() {
-		global $wp_current_db_version;
-
+	public static function upgrade_260( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 8000 ) {
 			WP_Admin_Schema_Functions::populate_roles_260();
 		}
 	}
 
 	/** @see upgrade_270() */
-	public static function upgrade_270() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_270( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 8980 ) {
 			WP_Admin_Schema_Functions::populate_roles_270();
 		}
@@ -901,9 +872,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_280() */
-	public static function upgrade_280() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_280( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 10360 ) {
 			WP_Admin_Schema_Functions::populate_roles_280();
 		}
@@ -926,9 +895,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_290() */
-	public static function upgrade_290() {
-		global $wp_current_db_version;
-
+	public static function upgrade_290( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 11958 ) {
 			/*
 			 * Previously, setting depth to 1 would redundantly disable threading,
@@ -942,9 +909,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_300() */
-	public static function upgrade_300() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_300( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 15093 ) {
 			WP_Admin_Schema_Functions::populate_roles_300();
 		}
@@ -984,9 +949,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_330() */
-	public static function upgrade_330() {
-		global $wp_current_db_version, $wpdb, $wp_registered_widgets, $sidebars_widgets;
-
+	public static function upgrade_330( &$wp_current_db_version, &$wpdb, &$wp_registered_widgets, &$sidebars_widgets ) {
 		if ( $wp_current_db_version < 19061 && WP_Admin_Upgrade_Functions::wp_should_upgrade_global_tables() ) {
 			$wpdb->query( "DELETE FROM $wpdb->usermeta WHERE meta_key IN ('show_admin_bar_admin', 'plugins_last_view')" );
 		}
@@ -1058,9 +1021,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_340() */
-	public static function upgrade_340() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_340( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 19798 ) {
 			$wpdb->hide_errors();
 			$wpdb->query( "ALTER TABLE $wpdb->options DROP COLUMN blog_id" );
@@ -1087,9 +1048,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_350() */
-	public static function upgrade_350() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_350( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 22006 && $wpdb->get_var( "SELECT link_id FROM $wpdb->links LIMIT 1" ) ) {
 			WP_Option_Functions::update_option( 'link_manager_enabled', 1 ); // Previously set to 0 by populate_options().
 		}
@@ -1116,36 +1075,28 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_370() */
-	public static function upgrade_370() {
-		global $wp_current_db_version;
-
+	public static function upgrade_370( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 25824 ) {
 			WP_Cron_Functions::wp_clear_scheduled_hook( 'wp_auto_updates_maybe_update' );
 		}
 	}
 
 	/** @see upgrade_372() */
-	public static function upgrade_372() {
-		global $wp_current_db_version;
-
+	public static function upgrade_372( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 26148 ) {
 			WP_Cron_Functions::wp_clear_scheduled_hook( 'wp_maybe_auto_update' );
 		}
 	}
 
 	/** @see upgrade_380() */
-	public static function upgrade_380() {
-		global $wp_current_db_version;
-
+	public static function upgrade_380( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 26691 ) {
 			WP_Admin_Plugin_Functions::deactivate_plugins( array( 'mp6/mp6.php' ), true );
 		}
 	}
 
 	/** @see upgrade_400() */
-	public static function upgrade_400() {
-		global $wp_current_db_version;
-
+	public static function upgrade_400( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 29630 ) {
 			if ( ! WP_Load_Functions::is_multisite() && false === WP_Option_Functions::get_option( 'WPLANG' ) ) {
 				if ( defined( 'WPLANG' ) && ( '' !== WPLANG ) && in_array( WPLANG, WP_L10n_Functions::get_available_languages(), true ) ) {
@@ -1161,11 +1112,9 @@ class WP_Admin_Upgrade_Functions {
 	public static function upgrade_420() {}
 
 	/** @see upgrade_430() */
-	public static function upgrade_430() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_430( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 32364 ) {
-			WP_Admin_Upgrade_Functions::upgrade_430_fix_comments();
+			WP_Admin_Upgrade_Functions::upgrade_430_fix_comments( $wpdb );
 		}
 
 		// Shared terms are split in a separate process.
@@ -1186,15 +1135,13 @@ class WP_Admin_Upgrade_Functions {
 			}
 
 			foreach ( $tables as $table ) {
-				WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $table );
+				WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $wpdb, $table );
 			}
 		}
 	}
 
 	/** @see upgrade_430_fix_comments() */
-	public static function upgrade_430_fix_comments() {
-		global $wpdb;
-
+	public static function upgrade_430_fix_comments( &$wpdb ) {
 		$content_length = $wpdb->get_col_length( $wpdb->comments, 'comment_content' );
 
 		if ( false === $content_length ) {
@@ -1234,9 +1181,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_440() */
-	public static function upgrade_440() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_440( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 34030 ) {
 			$wpdb->query( "ALTER TABLE {$wpdb->options} MODIFY option_name VARCHAR(191)" );
 		}
@@ -1251,9 +1196,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_450() */
-	public static function upgrade_450() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_450( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 36180 ) {
 			WP_Cron_Functions::wp_clear_scheduled_hook( 'wp_maybe_auto_update' );
 		}
@@ -1268,9 +1211,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_460() */
-	public static function upgrade_460() {
-		global $wp_current_db_version;
-
+	public static function upgrade_460( &$wp_current_db_version ) {
 		// Remove unused post meta.
 		if ( $wp_current_db_version < 37854 ) {
 			WP_Post_Functions::delete_post_meta_by_key( '_post_restored_from' );
@@ -1316,9 +1257,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_550() */
-	public static function upgrade_550() {
-		global $wp_current_db_version;
-
+	public static function upgrade_550( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 48121 ) {
 			$comment_previously_approved = WP_Option_Functions::get_option( 'comment_whitelist', '' );
 			WP_Option_Functions::update_option( 'comment_previously_approved', $comment_previously_approved );
@@ -1349,9 +1288,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_560() */
-	public static function upgrade_560() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_560( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 49572 ) {
 			/*
 			 * Clean up the `post_category` column removed from schema in version 2.8.0.
@@ -1398,9 +1335,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_590() */
-	public static function upgrade_590() {
-		global $wp_current_db_version;
-
+	public static function upgrade_590( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 51917 ) {
 			$crons = WP_Cron_Functions::_get_cron_array();
 
@@ -1413,18 +1348,14 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_600() */
-	public static function upgrade_600() {
-		global $wp_current_db_version;
-
+	public static function upgrade_600( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 53011 ) {
 			WP_User_Functions::wp_update_user_counts();
 		}
 	}
 
 	/** @see upgrade_630() */
-	public static function upgrade_630() {
-		global $wp_current_db_version;
-
+	public static function upgrade_630( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 55853 ) {
 			if ( ! WP_Load_Functions::is_multisite() ) {
 				// Replace non-autoload option can_compress_scripts with autoload option, see #55270
@@ -1438,9 +1369,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_640() */
-	public static function upgrade_640() {
-		global $wp_current_db_version;
-
+	public static function upgrade_640( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 56657 ) {
 			// Enable attachment pages.
 			WP_Option_Functions::update_option( 'wp_attachment_pages_enabled', 1 );
@@ -1454,9 +1383,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_650() */
-	public static function upgrade_650() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_650( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version < 57155 ) {
 			$stylesheet = WP_Theme_Functions::get_stylesheet();
 
@@ -1475,9 +1402,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_670() */
-	public static function upgrade_670() {
-		global $wp_current_db_version;
-
+	public static function upgrade_670( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 58975 ) {
 			$options = array(
 				'recently_activated',
@@ -1499,9 +1424,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_682() */
-	public static function upgrade_682() {
-		global $wp_current_db_version;
-
+	public static function upgrade_682( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 60421 ) {
 			// Upgrade Ping-O-Matic and Twingly to use HTTPS.
 			$ping_sites_value = WP_Option_Functions::get_option( 'ping_sites' );
@@ -1527,9 +1450,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_700() */
-	public static function upgrade_700() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_700( &$wp_current_db_version, &$wpdb ) {
 		// Migrate users with 'fresh' admin color to 'modern'.
 		if ( $wp_current_db_version < 61644 ) {
 			$wpdb->update(
@@ -1544,9 +1465,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see upgrade_network() */
-	public static function upgrade_network() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function upgrade_network( &$wp_current_db_version, &$wpdb ) {
 		// Always clear expired transients.
 		WP_Option_Functions::delete_expired_transients( true );
 
@@ -1646,7 +1565,7 @@ class WP_Admin_Upgrade_Functions {
 				}
 
 				foreach ( $tables as $table ) {
-					WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $table );
+					WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $wpdb, $table );
 				}
 			}
 		}
@@ -1675,7 +1594,7 @@ class WP_Admin_Upgrade_Functions {
 				}
 
 				foreach ( $tables as $table ) {
-					WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $table );
+					WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $wpdb, $table );
 				}
 			}
 		}
@@ -1695,9 +1614,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see maybe_create_table() */
-	public static function maybe_create_table( $table_name, $create_ddl ) {
-		global $wpdb;
-
+	public static function maybe_create_table( &$wpdb, $table_name, $create_ddl ) {
 		$query = $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) );
 
 		if ( $wpdb->get_var( $query ) === $table_name ) {
@@ -1716,9 +1633,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see drop_index() */
-	public static function drop_index( $table, $index ) {
-		global $wpdb;
-
+	public static function drop_index( &$wpdb, $table, $index ) {
 		$wpdb->hide_errors();
 
 		$wpdb->query( "ALTER TABLE `$table` DROP INDEX `$index`" );
@@ -1734,19 +1649,15 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see add_clean_index() */
-	public static function add_clean_index( $table, $index ) {
-		global $wpdb;
-
-		WP_Admin_Upgrade_Functions::drop_index( $table, $index );
+	public static function add_clean_index( &$wpdb, $table, $index ) {
+		WP_Admin_Upgrade_Functions::drop_index( $wpdb, $table, $index );
 		$wpdb->query( "ALTER TABLE `$table` ADD INDEX ( `$index` )" );
 
 		return true;
 	}
 
 	/** @see maybe_add_column() */
-	public static function maybe_add_column( $table_name, $column_name, $create_ddl ) {
-		global $wpdb;
-
+	public static function maybe_add_column( &$wpdb, $table_name, $column_name, $create_ddl ) {
 		foreach ( $wpdb->get_col( "DESC $table_name", 0 ) as $column ) {
 			if ( $column === $column_name ) {
 				return true;
@@ -1767,9 +1678,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see maybe_convert_table_to_utf8mb4() */
-	public static function maybe_convert_table_to_utf8mb4( $table ) {
-		global $wpdb;
-
+	public static function maybe_convert_table_to_utf8mb4( &$wpdb, $table ) {
 		$results = $wpdb->get_results( "SHOW FULL COLUMNS FROM `$table`" );
 		if ( ! $results ) {
 			return false;
@@ -1801,8 +1710,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see get_alloptions_110() */
-	public static function get_alloptions_110() {
-		global $wpdb;
+	public static function get_alloptions_110( &$wpdb ) {
 		$all_options = new stdClass();
 		$options     = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options" );
 		if ( $options ) {
@@ -1817,9 +1725,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see __get_option() */
-	public static function __get_option( $setting ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionDoubleUnderscore,PHPCompatibility.FunctionNameRestrictions.ReservedFunctionNames.FunctionDoubleUnderscore
-		global $wpdb;
-
+	public static function __get_option( &$wpdb, $setting ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionDoubleUnderscore,PHPCompatibility.FunctionNameRestrictions.ReservedFunctionNames.FunctionDoubleUnderscore
 		if ( 'home' === $setting && defined( 'WP_HOME' ) ) {
 			return WP_Formatting_Functions::untrailingslashit( WP_HOME );
 		}
@@ -1831,7 +1737,7 @@ class WP_Admin_Upgrade_Functions {
 		$option = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", $setting ) );
 
 		if ( 'home' === $setting && ! $option ) {
-			return WP_Admin_Upgrade_Functions::__get_option( 'siteurl' );
+			return WP_Admin_Upgrade_Functions::__get_option( $wpdb, 'siteurl' );
 		}
 
 		if ( in_array( $setting, array( 'siteurl', 'home', 'category_base', 'tag_base', 'wp_random_base' ), true ) ) {
@@ -1864,9 +1770,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see dbDelta() */
-	public static function dbDelta( $queries = '', $execute = true ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
-		global $wpdb;
-
+	public static function dbDelta( &$wpdb, $queries = '', $execute = true ) { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid
 		if ( in_array( $queries, array( '', 'all', 'blog', 'global', 'ms_global' ), true ) ) {
 			$queries = \wp_get_db_schema( $queries );
 		}
@@ -2339,7 +2243,7 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see make_db_current() */
 	public static function make_db_current( $tables = 'all' ) {
-		$alterations = WP_Admin_Upgrade_Functions::dbDelta( $tables );
+		$alterations = \dbDelta( $tables );
 		echo "<ol>\n";
 		foreach ( $alterations as $alteration ) {
 			echo "<li>$alteration</li>\n";
@@ -2349,7 +2253,7 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see make_db_current_silent() */
 	public static function make_db_current_silent( $tables = 'all' ) {
-		WP_Admin_Upgrade_Functions::dbDelta( $tables );
+		\dbDelta( $tables );
 	}
 
 	/** @see make_site_theme_from_oldschool() */
@@ -2432,7 +2336,7 @@ class WP_Admin_Upgrade_Functions {
 		// Add a theme header.
 		$header = "/*\n" .
 			"Theme Name: $theme_name\n" .
-			'Theme URI: ' . WP_Admin_Upgrade_Functions::__get_option( 'siteurl' ) . "\n" .
+			'Theme URI: ' . \__get_option( 'siteurl' ) . "\n" .
 			"Description: A theme automatically created by the update.\n" .
 			"Version: 1.0\n" .
 			"Author: Moi\n" .
@@ -2484,7 +2388,7 @@ class WP_Admin_Upgrade_Functions {
 
 			$headers = array(
 				'Theme Name:'  => $theme_name,
-				'Theme URI:'   => WP_Admin_Upgrade_Functions::__get_option( 'url' ),
+				'Theme URI:'   => \__get_option( 'url' ),
 				'Description:' => 'Your theme.',
 				'Version:'     => '1',
 				'Author:'      => 'You',
@@ -2531,7 +2435,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see make_site_theme() */
 	public static function make_site_theme() {
 		// Name the theme after the blog.
-		$theme_name = WP_Admin_Upgrade_Functions::__get_option( 'blogname' );
+		$theme_name = \__get_option( 'blogname' );
 		$template   = WP_Formatting_Functions::sanitize_title( $theme_name );
 		$site_dir   = WP_CONTENT_DIR . "/themes/$template";
 
@@ -2563,7 +2467,7 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		// Make the new site theme active.
-		$current_template = WP_Admin_Upgrade_Functions::__get_option( 'template' );
+		$current_template = \__get_option( 'template' );
 		if ( WP_DEFAULT_THEME === $current_template ) {
 			WP_Option_Functions::update_option( 'template', $template );
 			WP_Option_Functions::update_option( 'stylesheet', $template );
@@ -2595,8 +2499,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see wp_check_mysql_version() */
-	public static function wp_check_mysql_version() {
-		global $wpdb;
+	public static function wp_check_mysql_version( &$wpdb ) {
 		$result = $wpdb->check_database_version();
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			WP_Functions_Functions::wp_die( $result );
@@ -2605,7 +2508,7 @@ class WP_Admin_Upgrade_Functions {
 
 	/** @see maybe_disable_automattic_widgets() */
 	public static function maybe_disable_automattic_widgets() {
-		$plugins = WP_Admin_Upgrade_Functions::__get_option( 'active_plugins' );
+		$plugins = \__get_option( 'active_plugins' );
 
 		foreach ( (array) $plugins as $plugin ) {
 			if ( 'widgets.php' === basename( $plugin ) ) {
@@ -2617,18 +2520,14 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see maybe_disable_link_manager() */
-	public static function maybe_disable_link_manager() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function maybe_disable_link_manager( &$wp_current_db_version, &$wpdb ) {
 		if ( $wp_current_db_version >= 22006 && WP_Option_Functions::get_option( 'link_manager_enabled' ) && ! $wpdb->get_var( "SELECT link_id FROM $wpdb->links LIMIT 1" ) ) {
 			WP_Option_Functions::update_option( 'link_manager_enabled', 0 );
 		}
 	}
 
 	/** @see pre_schema_upgrade() */
-	public static function pre_schema_upgrade() {
-		global $wp_current_db_version, $wpdb;
-
+	public static function pre_schema_upgrade( &$wp_current_db_version, &$wpdb ) {
 		// Upgrade versions prior to 2.9.
 		if ( $wp_current_db_version < 11557 ) {
 			// Delete duplicate options. Keep the option with the highest option_id.
@@ -2689,7 +2588,7 @@ class WP_Admin_Upgrade_Functions {
 			// If compatible termmeta table is found, use it, but enforce a proper index and update collation.
 			if ( $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->termmeta}'" ) && $wpdb->get_results( "SHOW INDEX FROM {$wpdb->termmeta} WHERE Column_name = 'meta_key'" ) ) {
 				$wpdb->query( "ALTER TABLE $wpdb->termmeta DROP INDEX meta_key, ADD INDEX meta_key(meta_key(191))" );
-				WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $wpdb->termmeta );
+				WP_Admin_Upgrade_Functions::maybe_convert_table_to_utf8mb4( $wpdb, $wpdb->termmeta );
 			}
 		}
 	}
@@ -2740,7 +2639,7 @@ class WP_Admin_Upgrade_Functions {
 			WP_Functions_Functions::_deprecated_argument( 'wp_install', '2.6.0' );
 		}
 
-		WP_Admin_Upgrade_Functions::wp_check_mysql_version();
+		\wp_check_mysql_version();
 		wp_cache_flush();
 		WP_Admin_Upgrade_Functions::make_db_current_silent();
 
@@ -2816,7 +2715,7 @@ class WP_Admin_Upgrade_Functions {
 
 		wp_install_defaults( $user_id );
 
-		WP_Admin_Upgrade_Functions::wp_install_maybe_enable_pretty_permalinks();
+		\wp_install_maybe_enable_pretty_permalinks();
 
 		\flush_rewrite_rules();
 
@@ -2842,9 +2741,7 @@ class WP_Admin_Upgrade_Functions {
 	}
 
 	/** @see wp_install_defaults() */
-	public static function wp_install_defaults( $user_id ) {
-		global $wpdb, $wp_rewrite, $table_prefix;
-
+	public static function wp_install_defaults( &$wpdb, &$wp_rewrite, &$table_prefix, $user_id ) {
 		// Default category.
 		$cat_name = __( 'Uncategorized' );
 		/* translators: Default category slug. */
@@ -3223,10 +3120,8 @@ https://wordpress.org/
 	}
 
 	/** @see wp_upgrade() */
-	public static function wp_upgrade() {
-		global $wp_current_db_version, $wp_db_version;
-
-		$wp_current_db_version = (int) WP_Admin_Upgrade_Functions::__get_option( 'db_version' );
+	public static function wp_upgrade( &$wp_current_db_version, &$wp_db_version, &$wpdb, &$wp_registered_widgets, &$sidebars_widgets ) {
+		$wp_current_db_version = (int) WP_Admin_Upgrade_Functions::__get_option( $wpdb, 'db_version' );
 
 		// We are up to date. Nothing to do.
 		if ( $wp_db_version === $wp_current_db_version ) {
@@ -3237,13 +3132,13 @@ https://wordpress.org/
 			return;
 		}
 
-		WP_Admin_Upgrade_Functions::wp_check_mysql_version();
+		WP_Admin_Upgrade_Functions::wp_check_mysql_version( $wpdb );
 		wp_cache_flush();
-		WP_Admin_Upgrade_Functions::pre_schema_upgrade();
+		WP_Admin_Upgrade_Functions::pre_schema_upgrade( $wp_current_db_version, $wpdb );
 		WP_Admin_Upgrade_Functions::make_db_current_silent();
-		WP_Admin_Upgrade_Functions::upgrade_all();
+		WP_Admin_Upgrade_Functions::upgrade_all( $wp_current_db_version, $wp_db_version, $wpdb, $wp_registered_widgets, $sidebars_widgets );
 		if ( WP_Load_Functions::is_multisite() && WP_Functions_Functions::is_main_site() ) {
-			WP_Admin_Upgrade_Functions::upgrade_network();
+			WP_Admin_Upgrade_Functions::upgrade_network( $wp_current_db_version, $wpdb );
 		}
 		wp_cache_flush();
 
