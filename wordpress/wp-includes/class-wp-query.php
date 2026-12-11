@@ -2152,14 +2152,14 @@ class WP_Query {
 		}
 
 		if ( $date_parameters ) {
-			$date_query = new WP_Date_Query( array( $date_parameters ) );
+			$date_query = new WP_Date_Query( array( $date_parameters ), 'post_date', '_wp_current_database' );
 			$where     .= $date_query->get_sql();
 		}
 		unset( $date_parameters, $date_query );
 
 		// Handle complex date queries.
 		if ( ! empty( $query_vars['date_query'] ) ) {
-			$this->date_query = new WP_Date_Query( $query_vars['date_query'] );
+			$this->date_query = new WP_Date_Query( $query_vars['date_query'], 'post_date', '_wp_current_database' );
 			$where           .= $this->date_query->get_sql();
 		}
 

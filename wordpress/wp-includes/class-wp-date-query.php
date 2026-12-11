@@ -18,6 +18,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Date_Query {
+	/** @var callable Provides the active database connection by reference. */
+	private $database = '_wp_current_database';
+
 	/**
 	 * Array of date queries.
 	 *
@@ -144,8 +147,11 @@ class WP_Date_Query {
 	 * @param string $default_column Optional. Default column to query against. See WP_Date_Query::validate_column()
 	 *                               and the {@see 'date_query_valid_columns'} filter for the list of accepted values.
 	 *                               Default 'post_date'.
+	 * @param callable|null $database Optional. Supplies the database connection by reference.
 	 */
-	public function __construct( $date_query, $default_column = 'post_date' ) {
+	public function __construct( $date_query, $default_column = 'post_date', ?callable $database = null ) {
+		$this->database = $database ?? '_wp_current_database';
+
 		if ( empty( $date_query ) || ! is_array( $date_query ) ) {
 			return;
 		}
@@ -471,13 +477,11 @@ class WP_Date_Query {
 	 *
 	 * @since 3.7.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string $column The user-supplied column name.
 	 * @return string A validated column name value.
 	 */
 	public function validate_column( $column ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$valid_columns = array(
 			'post_date',         // Part of $wpdb->posts.
@@ -710,8 +714,6 @@ class WP_Date_Query {
 	 *
 	 * @since 4.1.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param array $query        Date query clause.
 	 * @param array $parent_query Parent query of the current date query.
 	 * @return array {
@@ -722,7 +724,7 @@ class WP_Date_Query {
 	 * }
 	 */
 	protected function get_sql_for_clause( $query, $parent_query ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		// The sub-parts of a $where part.
 		$where_parts = array();
@@ -968,8 +970,6 @@ class WP_Date_Query {
 	 *
 	 * @since 3.7.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string   $column  The column to query against. Needs to be pre-validated!
 	 * @param string   $compare The comparison operator. Needs to be pre-validated!
 	 * @param int|null $hour    Optional. An hour value (0-23).
@@ -980,7 +980,7 @@ class WP_Date_Query {
 	 * @phpstan-param Date_Query_Compare $compare
 	 */
 	public function build_time_query( $column, $compare, $hour = null, $minute = null, $second = null ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		// Have to have at least one.
 		if ( ! isset( $hour ) && ! isset( $minute ) && ! isset( $second ) ) {

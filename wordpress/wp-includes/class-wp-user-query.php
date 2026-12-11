@@ -754,7 +754,7 @@ class WP_User_Query {
 
 		// Date queries are allowed for the user_registered field.
 		if ( ! empty( $qv['date_query'] ) && is_array( $qv['date_query'] ) ) {
-			$date_query         = new WP_Date_Query( $qv['date_query'], 'user_registered' );
+			$date_query         = new WP_Date_Query( $qv['date_query'], 'user_registered', '_wp_current_database' );
 			$this->query_where .= $date_query->get_sql();
 		}
 
