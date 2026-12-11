@@ -441,7 +441,7 @@ class WP_Embed_Functions {
 				$path = reset( $path );
 
 				if ( $path ) {
-					$qv['path'] = WP_MS_Network_Functions::get_network()->path . $path . '/';
+					$qv['path'] = \get_network()->path . $path . '/';
 				}
 			}
 

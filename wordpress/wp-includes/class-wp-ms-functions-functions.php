@@ -458,7 +458,7 @@ class WP_MS_Functions_Functions {
 
 	/** @see wpmu_validate_blog_signup() */
 	public static function wpmu_validate_blog_signup( &$wpdb, &$domain, $blogname, $blog_title, $user = '' ) {
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 		$base            = $current_network->path;
 
 		$blog_title = strip_tags( $blog_title );
@@ -926,7 +926,7 @@ Disable these notifications: %3$s'
 		$subject = sprintf(
 			/* translators: New site notification email subject. %s: Network title. */
 			__( '[%s] New Site Created' ),
-			WP_MS_Network_Functions::get_network()->site_name
+			\get_network()->site_name
 		);
 
 		$message = sprintf(
@@ -1075,7 +1075,7 @@ Name: %3$s'
 
 	/** @see redirect_this_site() */
 	public static function redirect_this_site( $deprecated = '' ) {
-		return array( WP_MS_Network_Functions::get_network()->domain );
+		return array( \get_network()->domain );
 	}
 
 	/** @see upload_is_file_too_big() */
@@ -1201,7 +1201,7 @@ Name: %3$s'
 
 	/** @see fix_phpmailer_messageid() */
 	public static function fix_phpmailer_messageid( $phpmailer ) {
-		$phpmailer->Hostname = WP_MS_Network_Functions::get_network()->domain;
+		$phpmailer->Hostname = \get_network()->domain;
 	}
 
 	/** @see is_user_spammy() */
@@ -2038,7 +2038,7 @@ All at ###SITENAME###
 		$title,
 		$meta = array()
 	) {
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 
 		/**
 		 * Filters whether to bypass the welcome email sent to the site administrator after site activation.
@@ -2149,7 +2149,7 @@ We hope you enjoy your new site. Thanks!
 		$password,
 		$meta = array()
 	) {
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 
 		/**
 		 * Filters whether to bypass the welcome email after user activation.
@@ -2235,7 +2235,7 @@ We hope you enjoy your new site. Thanks!
 		if ( ! empty( $meta['add_to_blog'] ) ) {
 			$blog_id = $meta['add_to_blog'];
 			$role    = $meta['new_role'];
-			\remove_user_from_blog( $user_id, WP_MS_Network_Functions::get_network()->site_id ); // Remove user from main blog.
+			\remove_user_from_blog( $user_id, \get_network()->site_id ); // Remove user from main blog.
 
 			$result = WP_MS_Functions_Functions::add_user_to_blog( $blog_id, $user_id, $role );
 

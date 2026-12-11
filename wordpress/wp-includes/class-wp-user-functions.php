@@ -1571,7 +1571,7 @@ All at ###SITENAME###
 		$switched_locale = \switch_to_user_locale( $user_data->ID );
 
 		if ( WP_Load_Functions::is_multisite() ) {
-			$site_name = WP_MS_Network_Functions::get_network()->site_name;
+			$site_name = \get_network()->site_name;
 		} else {
 			/*
 			 * The blogname option is escaped with esc_html on the way into the database

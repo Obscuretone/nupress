@@ -42,10 +42,10 @@ $title = strip_tags( $title );
 
 if ( WP_Load_Functions::is_network_admin() ) {
 	/* translators: Network admin screen title. %s: Network title. */
-	$admin_title = sprintf( __( 'Network Admin: %s' ), WP_MS_Network_Functions::get_network()->site_name );
+	$admin_title = sprintf( __( 'Network Admin: %s' ), \get_network()->site_name );
 } elseif ( WP_Load_Functions::is_user_admin() ) {
 	/* translators: User dashboard screen title. %s: Network title. */
-	$admin_title = sprintf( __( 'User Dashboard: %s' ), WP_MS_Network_Functions::get_network()->site_name );
+	$admin_title = sprintf( __( 'User Dashboard: %s' ), \get_network()->site_name );
 } else {
 	$admin_title = \get_bloginfo( 'name' );
 }

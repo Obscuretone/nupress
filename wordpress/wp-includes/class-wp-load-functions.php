@@ -808,7 +808,7 @@ class WP_Load_Functions {
 			return 1;
 		}
 
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 
 		if ( ! isset( $current_network->id ) ) {
 			return WP_Functions_Functions::get_main_network_id();

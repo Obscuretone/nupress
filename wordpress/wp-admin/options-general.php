@@ -116,7 +116,7 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 	$sample_tagline = __( 'Just another WordPress site' );
 } else {
 	/* translators: %s: Network title. */
-	$sample_tagline = sprintf( __( 'Just another %s site' ), WP_MS_Network_Functions::get_network()->site_name );
+	$sample_tagline = sprintf( __( 'Just another %s site' ), \get_network()->site_name );
 }
 $tagline_description = sprintf(
 	/* translators: %s: Site tagline example. */

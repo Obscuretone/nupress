@@ -342,10 +342,10 @@ class WP_Admin_Bar_Functions {
 
 		if ( WP_Load_Functions::is_network_admin() ) {
 			/* translators: %s: Site title. */
-			$blogname = sprintf( __( 'Network Admin: %s' ), WP_Formatting_Functions::esc_html( WP_MS_Network_Functions::get_network()->site_name ) );
+			$blogname = sprintf( __( 'Network Admin: %s' ), WP_Formatting_Functions::esc_html( \get_network()->site_name ) );
 		} elseif ( WP_Load_Functions::is_user_admin() ) {
 			/* translators: %s: Site title. */
-			$blogname = sprintf( __( 'User Dashboard: %s' ), WP_Formatting_Functions::esc_html( WP_MS_Network_Functions::get_network()->site_name ) );
+			$blogname = sprintf( __( 'User Dashboard: %s' ), WP_Formatting_Functions::esc_html( \get_network()->site_name ) );
 		}
 
 		$title = WP_Formatting_Functions::wp_html_excerpt( $blogname, 40, '&hellip;' );

@@ -919,7 +919,7 @@ CREATE TABLE $wpdb->signups (
 
 		// Check for network collision.
 		if ( WP_Load_Functions::is_multisite() ) {
-			if ( WP_MS_Network_Functions::get_network( $network_id ) ) {
+			if ( \get_network( $network_id ) ) {
 				$errors->add( 'siteid_exists', __( 'The network already exists.' ) );
 			}
 		} else {
@@ -1143,7 +1143,7 @@ CREATE TABLE $wpdb->signups (
 		}
 
 		if ( function_exists( 'clean_network_cache' ) ) {
-			WP_MS_Network_Functions::clean_network_cache( $network_id );
+			\clean_network_cache( $network_id );
 		} else {
 			wp_cache_delete( $network_id, 'networks' );
 		}

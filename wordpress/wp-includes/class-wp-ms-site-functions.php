@@ -905,9 +905,9 @@ class WP_MS_Site_Functions {
 			return new WP_Error( 'site_already_initialized', __( 'The site appears to be already initialized.' ) );
 		}
 
-		$network = WP_MS_Network_Functions::get_network( $site->network_id );
+		$network = \get_network( $site->network_id );
 		if ( ! $network ) {
-			$network = WP_MS_Network_Functions::get_network();
+			$network = \get_network();
 		}
 
 		$args = WP_Functions_Functions::wp_parse_args(

@@ -72,7 +72,7 @@ class WP_MS_Load_Functions {
 			if ( file_exists( WP_CONTENT_DIR . '/blog-inactive.php' ) ) {
 				return WP_CONTENT_DIR . '/blog-inactive.php';
 			} else {
-				$admin_email = str_replace( '@', ' AT ', WP_Option_Functions::get_site_option( 'admin_email', 'support@' . WP_MS_Network_Functions::get_network()->domain ) );
+				$admin_email = str_replace( '@', ' AT ', WP_Option_Functions::get_site_option( 'admin_email', 'support@' . \get_network()->domain ) );
 				\wp_die(
 					sprintf(
 						/* translators: %s: Admin email link. */
@@ -429,7 +429,7 @@ class WP_MS_Load_Functions {
 	public static function wp_get_network( $network ) {
 		WP_Functions_Functions::_deprecated_function( 'wp_get_network', '4.7.0', 'get_network()' );
 
-		$network = WP_MS_Network_Functions::get_network( $network );
+		$network = \get_network( $network );
 		if ( null === $network ) {
 			return false;
 		}

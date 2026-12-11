@@ -56,7 +56,7 @@ class WP_Admin_MS_Functions {
 
 		$blog = WP_MS_Site_Functions::get_site( $blog_id );
 
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 
 		// If a full blog object is not available, do not destroy anything.
 		if ( $drop && ! $blog ) {

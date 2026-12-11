@@ -405,7 +405,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 				echo '<span>';
 			}
 
-			echo '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . $site->userblog_id ) ) . '">' . str_replace( '.' . WP_MS_Network_Functions::get_network()->domain, '', $site->domain . $path ) . '</a>';
+			echo '<a href="' . WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-info.php?id=' . $site->userblog_id ) ) . '">' . str_replace( '.' . \get_network()->domain, '', $site->domain . $path ) . '</a>';
 			echo ' <small class="row-actions">';
 
 			$actions         = array();

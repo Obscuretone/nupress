@@ -60,7 +60,7 @@ class WP_Page_Wp_Signup_Functions {
 			$errors = new WP_Error();
 		}
 
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 		// Site name.
 		if ( ! WP_MS_Load_Functions::is_subdomain_install() ) {
 			echo '<label for="blogname">' . __( 'Site Name (subdirectory only)' ) . '</label>';
@@ -280,7 +280,7 @@ class WP_Page_Wp_Signup_Functions {
 		$errors     = $filtered_results['errors'];
 
 		/* translators: %s: Network title. */
-		echo '<h2>' . sprintf( __( 'Get <em>another</em> %s site in seconds' ), WP_MS_Network_Functions::get_network()->site_name ) . '</h2>';
+		echo '<h2>' . sprintf( __( 'Get <em>another</em> %s site in seconds' ), \get_network()->site_name ) . '</h2>';
 
 		if ( $errors->has_errors() ) {
 			echo '<p>' . __( 'There was a problem, please correct the form below and try again.' ) . '</p>';
@@ -497,7 +497,7 @@ class WP_Page_Wp_Signup_Functions {
 	<h2>
 	<?php
 			/* translators: %s: Name of the network. */
-			printf( __( 'Get your own %s account in seconds' ), WP_MS_Network_Functions::get_network()->site_name );
+			printf( __( 'Get your own %s account in seconds' ), \get_network()->site_name );
 		?>
 	</h2>
 	<form id="setupform" method="post" action="wp-signup.php" novalidate="novalidate">

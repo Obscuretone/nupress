@@ -7,8 +7,7 @@
 
 class WP_MS_Network_Functions {
 	/** @see get_network() */
-	public static function get_network( $network = null ) {
-		global $current_site;
+	public static function get_network( &$current_site, $network = null ) {
 		if ( empty( $network ) && isset( $current_site ) ) {
 			$network = $current_site;
 		}
@@ -45,9 +44,7 @@ class WP_MS_Network_Functions {
 	}
 
 	/** @see clean_network_cache() */
-	public static function clean_network_cache( $ids ) {
-		global $_wp_suspend_cache_invalidation;
-
+	public static function clean_network_cache( &$_wp_suspend_cache_invalidation, $ids ) {
 		if ( ! empty( $_wp_suspend_cache_invalidation ) ) {
 			return;
 		}
@@ -79,9 +76,7 @@ class WP_MS_Network_Functions {
 	}
 
 	/** @see _prime_network_caches() */
-	public static function _prime_network_caches( $network_ids ) {
-		global $wpdb;
-
+	public static function _prime_network_caches( &$wpdb, $network_ids ) {
 		$non_cached_ids = WP_Functions_Functions::_get_non_cached_ids( $network_ids, 'networks' );
 		if ( ! empty( $non_cached_ids ) ) {
 			$fresh_networks = $wpdb->get_results( sprintf( "SELECT $wpdb->site.* FROM $wpdb->site WHERE id IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -114,7 +109,9 @@ class WP_MS_Network_Functions {
 		 * @return WP_Network|null The network object or null if not found.
 		 */
 		function get_network( $network = null ) {
-			return WP_MS_Network_Functions::get_network( $network );
+			global $current_site;
+
+			return WP_MS_Network_Functions::get_network( $current_site, $network );
 		}
 
 		/**
@@ -147,7 +144,9 @@ class WP_MS_Network_Functions {
 		 * @param int|array $ids Network ID or an array of network IDs to remove from cache.
 		 */
 		function clean_network_cache( $ids ) {
-			return WP_MS_Network_Functions::clean_network_cache( $ids );
+			global $_wp_suspend_cache_invalidation;
+
+			return WP_MS_Network_Functions::clean_network_cache( $_wp_suspend_cache_invalidation, $ids );
 		}
 
 		/**
@@ -177,7 +176,9 @@ class WP_MS_Network_Functions {
 		 * @param array $network_ids Array of network IDs.
 		 */
 		function _prime_network_caches( $network_ids ) {
-			return WP_MS_Network_Functions::_prime_network_caches( $network_ids );
+			global $wpdb;
+
+			return WP_MS_Network_Functions::_prime_network_caches( $wpdb, $network_ids );
 		}
 	}
 }

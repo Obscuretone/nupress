@@ -101,11 +101,11 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	}
 
 	if ( WP_MS_Load_Functions::is_subdomain_install() ) {
-		$newdomain = $domain . '.' . preg_replace( '|^www\.|', '', WP_MS_Network_Functions::get_network()->domain );
-		$path      = WP_MS_Network_Functions::get_network()->path;
+		$newdomain = $domain . '.' . preg_replace( '|^www\.|', '', \get_network()->domain );
+		$path      = \get_network()->path;
 	} else {
-		$newdomain = WP_MS_Network_Functions::get_network()->domain;
-		$path      = WP_MS_Network_Functions::get_network()->path . $domain . '/';
+		$newdomain = \get_network()->domain;
+		$path      = \get_network()->path . $domain . '/';
 	}
 
 	$password = 'N/A';
@@ -225,9 +225,9 @@ if ( ! empty( $messages ) ) {
 				<span class="code">
 					<?php if ( WP_MS_Load_Functions::is_subdomain_install() ) : ?>
 						<input name="blog[domain]" type="text" class="regular-text code" id="site-address" aria-describedby="site-address-desc" autocapitalize="none" autocorrect="off" required /><!--
-						--><code class="no-break"><?php echo WP_Formatting_Functions::esc_html( '.' . preg_replace( '|^www\.|', '', WP_MS_Network_Functions::get_network()->domain ) ); ?></code>
+						--><code class="no-break"><?php echo WP_Formatting_Functions::esc_html( '.' . preg_replace( '|^www\.|', '', \get_network()->domain ) ); ?></code>
 					<?php else : ?>
-						<code class="no-break"><?php echo WP_Formatting_Functions::esc_html( WP_MS_Network_Functions::get_network()->domain . WP_MS_Network_Functions::get_network()->path ); ?></code><!--
+						<code class="no-break"><?php echo WP_Formatting_Functions::esc_html( \get_network()->domain . \get_network()->path ); ?></code><!--
 						--><input name="blog[domain]" type="text" class="regular-text code" id="site-address" aria-describedby="site-address-desc" autocapitalize="none" autocorrect="off" required />
 					<?php endif; ?>
 				</span>

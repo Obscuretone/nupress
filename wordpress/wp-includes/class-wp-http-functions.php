@@ -385,7 +385,7 @@ class WP_HTTP_Functions {
 		if ( $is_external ) {
 			return $is_external;
 		}
-		if ( WP_MS_Network_Functions::get_network()->domain === $host ) {
+		if ( \get_network()->domain === $host ) {
 			return true;
 		}
 		if ( isset( $queried[ $host ] ) ) {

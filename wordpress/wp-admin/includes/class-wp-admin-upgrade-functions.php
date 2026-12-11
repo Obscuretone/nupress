@@ -2787,12 +2787,12 @@ class WP_Admin_Upgrade_Functions {
 
 			$first_post = sprintf(
 				$first_post,
-				sprintf( '<a href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_home_url() ), WP_MS_Network_Functions::get_network()->site_name )
+				sprintf( '<a href="%s">%s</a>', WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_home_url() ), \get_network()->site_name )
 			);
 
 			// Back-compat for pre-4.4.
 			$first_post = str_replace( 'SITE_URL', WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_home_url() ), $first_post );
-			$first_post = str_replace( 'SITE_NAME', WP_MS_Network_Functions::get_network()->site_name, $first_post );
+			$first_post = str_replace( 'SITE_NAME', \get_network()->site_name, $first_post );
 		} else {
 			$first_post = "<!-- wp:paragraph -->\n<p>" .
 			/* translators: First post content. %s: Site link. */

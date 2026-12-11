@@ -195,7 +195,7 @@ $pending_new_network_admin_email = $new_network_admin_email && WP_Option_Functio
 			<tr>
 				<th scope="row"><label for="site_name"><?php _e( 'Network Title' ); ?></label></th>
 				<td>
-					<input name="site_name" type="text" id="site_name" class="regular-text" value="<?php echo WP_Formatting_Functions::esc_attr( WP_MS_Network_Functions::get_network()->site_name ); ?>" />
+					<input name="site_name" type="text" id="site_name" class="regular-text" value="<?php echo WP_Formatting_Functions::esc_attr( \get_network()->site_name ); ?>" />
 				</td>
 			</tr>
 

@@ -53,7 +53,7 @@ class WP_MS_Blogs_Functions {
 
 	/** @see get_id_from_blogname() */
 	public static function get_id_from_blogname( $slug ) {
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 		$slug            = trim( $slug, '/' );
 
 		if ( WP_MS_Load_Functions::is_subdomain_install() ) {

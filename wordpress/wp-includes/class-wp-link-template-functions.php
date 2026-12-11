@@ -2398,7 +2398,7 @@ class WP_Link_Template_Functions {
 			return WP_Link_Template_Functions::site_url( $path, $scheme );
 		}
 
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 
 		if ( 'relative' === $scheme ) {
 			$url = $current_network->path;
@@ -2430,7 +2430,7 @@ class WP_Link_Template_Functions {
 			return WP_Link_Template_Functions::home_url( $path, $scheme );
 		}
 
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 		$orig_scheme     = $scheme;
 
 		if ( ! in_array( $scheme, array( 'http', 'https', 'relative' ), true ) ) {

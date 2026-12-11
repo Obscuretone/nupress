@@ -13,7 +13,7 @@ class WP_MS_Deprecated_Functions {
 		    return WP_MS_Site_Functions::get_site( $blog );
 	    }
 
-	    return WP_MS_Site_Functions::get_site( WP_MS_Network_Functions::get_network()->site_id );
+	    return WP_MS_Site_Functions::get_site( \get_network()->site_id );
 	}
 
 	/** @see generate_random_password() */
@@ -402,7 +402,7 @@ class WP_MS_Deprecated_Functions {
 			if ( 'https' === parse_url( WP_Option_Functions::get_site_option( 'siteurl' ), PHP_URL_SCHEME ) ) {
 				$siteurl = WP_Link_Template_Functions::set_url_scheme( $siteurl, 'https' );
 			}
-			if ( 'https' === parse_url( WP_Link_Template_Functions::get_home_url( WP_MS_Network_Functions::get_network()->site_id ), PHP_URL_SCHEME ) ) {
+			if ( 'https' === parse_url( WP_Link_Template_Functions::get_home_url( \get_network()->site_id ), PHP_URL_SCHEME ) ) {
 				$home = WP_Link_Template_Functions::set_url_scheme( $home, 'https' );
 			}
 		}
@@ -413,7 +413,7 @@ class WP_MS_Deprecated_Functions {
 		if ( WP_Option_Functions::get_site_option( 'ms_files_rewriting' ) ) {
 			\update_option( 'upload_path', UPLOADBLOGSDIR . "/$blog_id/files" );
 		} else {
-			\update_option( 'upload_path', WP_MS_Blogs_Functions::get_blog_option( WP_MS_Network_Functions::get_network()->site_id, 'upload_path' ) );
+			\update_option( 'upload_path', WP_MS_Blogs_Functions::get_blog_option( \get_network()->site_id, 'upload_path' ) );
 		}
 
 		\update_option( 'blogname', WP_Formatting_Functions::wp_unslash( $blog_title ) );

@@ -24,7 +24,7 @@ if ( isset( $_GET['h'] ) && '' !== $_GET['h'] && false !== \get_option( 'delete_
 			sprintf(
 				/* translators: %s: Network title. */
 				__( 'Thank you for using %s, your site has been deleted. Happy trails to you until we meet again.' ),
-				WP_MS_Network_Functions::get_network()->site_name
+				\get_network()->site_name
 			)
 		);
 	} else {
@@ -90,7 +90,7 @@ All at ###SITENAME###
 
 	$content = str_replace( '###USERNAME###', $user->user_login, $content );
 	$content = str_replace( '###URL_DELETE###', $url_delete, $content );
-	$content = str_replace( '###SITENAME###', WP_MS_Network_Functions::get_network()->site_name, $content );
+	$content = str_replace( '###SITENAME###', \get_network()->site_name, $content );
 	$content = str_replace( '###SITEURL###', WP_Link_Template_Functions::network_home_url(), $content );
 
 	wp_mail(
@@ -118,7 +118,7 @@ All at ###SITENAME###
 		printf(
 			/* translators: %s: Network title. */
 			__( 'If you do not want to use your %s site any more, you can delete it using the form below. When you click <strong>Delete My Site Permanently</strong> you will be sent an email with a link in it. Click on this link to delete your site.' ),
-			WP_MS_Network_Functions::get_network()->site_name
+			\get_network()->site_name
 		);
 	?>
 	</p>

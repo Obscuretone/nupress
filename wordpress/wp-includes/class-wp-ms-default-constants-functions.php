@@ -38,7 +38,7 @@ class WP_MS_Default_Constants_Functions {
 
 	/** @see ms_cookie_constants() */
 	public static function ms_cookie_constants() {
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 
 		/**
 		 * @since 1.2.0

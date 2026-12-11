@@ -4395,7 +4395,7 @@ EOD;
 			return WP_Load_Functions::get_current_blog_id();
 		}
 
-		$network = WP_MS_Network_Functions::get_network( $network_id );
+		$network = \get_network( $network_id );
 		if ( ! $network ) {
 			return 0;
 		}
@@ -4424,7 +4424,7 @@ EOD;
 			return 1;
 		}
 
-		$current_network = WP_MS_Network_Functions::get_network();
+		$current_network = \get_network();
 
 		if ( defined( 'PRIMARY_NETWORK_ID' ) ) {
 			$main_network_id = PRIMARY_NETWORK_ID;
