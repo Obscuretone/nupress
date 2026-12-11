@@ -7,9 +7,7 @@
 
 class WP_Admin_Network_Functions {
 	/** @see network_domain_check() */
-	public static function network_domain_check() {
-		global $wpdb;
-
+	public static function network_domain_check( &$wpdb ) {
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->site ) ) ) ) {
 			return $wpdb->get_var( "SELECT domain FROM $wpdb->site ORDER BY id ASC LIMIT 1" );
 		}
@@ -29,9 +27,7 @@ class WP_Admin_Network_Functions {
 	}
 
 	/** @see allow_subdirectory_install() */
-	public static function allow_subdirectory_install() {
-		global $wpdb;
-
+	public static function allow_subdirectory_install( &$wpdb ) {
 		/**
 		 * Filters whether to enable the subdirectory installation feature in Multisite.
 		 *
@@ -58,7 +54,7 @@ class WP_Admin_Network_Functions {
 
 	/** @see get_clean_basedomain() */
 	public static function get_clean_basedomain() {
-		$existing_domain = WP_Admin_Network_Functions::network_domain_check();
+		$existing_domain = \network_domain_check();
 		if ( $existing_domain ) {
 			return $existing_domain;
 		}
@@ -71,13 +67,11 @@ class WP_Admin_Network_Functions {
 	}
 
 	/** @see network_step2() */
-	public static function network_step2( $errors = false ) {
-		global $wpdb, $is_nginx;
-
+	public static function network_step2( &$wpdb, &$is_nginx, &$request_server, &$request_post, $errors = false ) {
 		$hostname          = WP_Admin_Network_Functions::get_clean_basedomain();
 		$slashed_home      = WP_Formatting_Functions::trailingslashit( WP_Option_Functions::get_option( 'home' ) );
 		$base              = parse_url( $slashed_home, PHP_URL_PATH );
-		$document_root_fix = str_replace( '\\', '/', realpath( $_SERVER['DOCUMENT_ROOT'] ) );
+		$document_root_fix = str_replace( '\\', '/', realpath( $request_server['DOCUMENT_ROOT'] ) );
 		$abspath_fix       = str_replace( '\\', '/', ABSPATH );
 		$home_path         = str_starts_with( $abspath_fix, $document_root_fix ) ? $document_root_fix . $base : WP_Admin_File_Functions::get_home_path();
 		$wp_siteurl_subdir = preg_replace( '#^' . preg_quote( $home_path, '#' ) . '#', '', $abspath_fix );
@@ -99,9 +93,9 @@ class WP_Admin_Network_Functions {
 			);
 		}
 
-		if ( $_POST ) {
+		if ( $request_post ) {
 			if ( WP_Admin_Network_Functions::allow_subdomain_install() ) {
-				$subdomain_install = WP_Admin_Network_Functions::allow_subdirectory_install() ? ! empty( $_POST['subdomain_install'] ) : true;
+				$subdomain_install = WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb ) ? ! empty( $request_post['subdomain_install'] ) : true;
 			} else {
 				$subdomain_install = false;
 			}
@@ -130,7 +124,7 @@ class WP_Admin_Network_Functions {
 		$subdir_replacement_01 = $subdomain_install ? '' : '$1';
 		$subdir_replacement_12 = $subdomain_install ? '$1' : '$2';
 
-		if ( $_POST || ! WP_Load_Functions::is_multisite() ) {
+		if ( $request_post || ! WP_Load_Functions::is_multisite() ) {
 			?>
 		<h2><?php esc_html_e( 'Enabling the Network' ); ?></h2>
 		<p><?php _e( 'Complete the following steps to enable the features for creating a network of sites.' ); ?></p>
@@ -408,9 +402,7 @@ EOF;
 	}
 
 	/** @see network_step1() */
-	public static function network_step1( $errors = false ) {
-		global $is_apache;
-
+	public static function network_step1( &$is_apache, &$request_post, &$wpdb, $errors = false ) {
 		if ( defined( 'DO_NOT_UPGRADE_GLOBAL_TABLES' ) ) {
 			$cannot_define_constant_message  = '<strong>' . __( 'Error:' ) . '</strong> ';
 			$cannot_define_constant_message .= sprintf(
@@ -470,15 +462,15 @@ EOF;
 			$error_codes = $errors->get_error_codes();
 		}
 
-		if ( ! empty( $_POST['sitename'] ) && ! in_array( 'empty_sitename', $error_codes, true ) ) {
-			$site_name = $_POST['sitename'];
+		if ( ! empty( $request_post['sitename'] ) && ! in_array( 'empty_sitename', $error_codes, true ) ) {
+			$site_name = $request_post['sitename'];
 		} else {
 			/* translators: %s: Default network title. */
 			$site_name = sprintf( __( '%s Sites' ), WP_Option_Functions::get_option( 'blogname' ) );
 		}
 
-		if ( ! empty( $_POST['email'] ) && ! in_array( 'invalid_email', $error_codes, true ) ) {
-			$admin_email = $_POST['email'];
+		if ( ! empty( $request_post['email'] ) && ! in_array( 'invalid_email', $error_codes, true ) ) {
+			$admin_email = $request_post['email'];
 		} else {
 			$admin_email = WP_Option_Functions::get_option( 'admin_email' );
 		}
@@ -487,11 +479,11 @@ EOF;
 	<p><?php _e( 'Fill in the information below and you&#8217;ll be on your way to creating a network of WordPress sites. Configuration files will be created in the next step.' ); ?></p>
 	<?php
 
-		if ( isset( $_POST['subdomain_install'] ) ) {
-			$subdomain_install = (bool) $_POST['subdomain_install'];
+		if ( isset( $request_post['subdomain_install'] ) ) {
+			$subdomain_install = (bool) $request_post['subdomain_install'];
 		} elseif ( WP_Functions_Functions::apache_mod_loaded( 'mod_rewrite' ) ) { // Assume nothing.
 			$subdomain_install = true;
-		} elseif ( ! WP_Admin_Network_Functions::allow_subdirectory_install() ) {
+		} elseif ( ! WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb ) ) {
 			$subdomain_install = true;
 		} else {
 			$subdomain_install = false;
@@ -536,7 +528,7 @@ EOF;
 			}
 		}
 
-		if ( WP_Admin_Network_Functions::allow_subdomain_install() && WP_Admin_Network_Functions::allow_subdirectory_install() ) :
+		if ( WP_Admin_Network_Functions::allow_subdomain_install() && WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb ) ) :
 			?>
 		<h2><?php esc_html_e( 'Addresses of Sites in your Network' ); ?></h2>
 		<p><?php _e( 'Please choose whether you would like sites in your WordPress network to use sub-domains or sub-directories.' ); ?>
@@ -573,7 +565,7 @@ EOF;
 		<?php
 		endif;
 
-		if ( WP_CONTENT_DIR !== ABSPATH . 'wp-content' && ( WP_Admin_Network_Functions::allow_subdirectory_install() || ! WP_Admin_Network_Functions::allow_subdomain_install() ) ) {
+		if ( WP_CONTENT_DIR !== ABSPATH . 'wp-content' && ( WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb ) || ! WP_Admin_Network_Functions::allow_subdomain_install() ) ) {
 			$subdirectory_warning_message  = '<strong>' . __( 'Warning:' ) . '</strong> ';
 			$subdirectory_warning_message .= __( 'Subdirectory networks may not be fully compatible with custom wp-content directories.' );
 			WP_Functions_Functions::wp_admin_notice(
@@ -629,7 +621,7 @@ EOF;
 							'<code>localhost.localdomain</code>'
 						);
 						// Uh oh:
-					if ( ! WP_Admin_Network_Functions::allow_subdirectory_install() ) {
+					if ( ! WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb ) ) {
 						echo ' <strong>' . __( 'Warning:' ) . ' ' . __( 'The main site in a sub-directory installation will need to use a modified permalink structure, potentially breaking existing links.' ) . '</strong>';
 					}
 					?>
@@ -642,13 +634,13 @@ EOF;
 				<?php
 						_e( 'Because your installation is in a directory, the sites in your WordPress network must use sub-directories.' );
 						// Uh oh:
-					if ( ! WP_Admin_Network_Functions::allow_subdirectory_install() ) {
+					if ( ! WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb ) ) {
 						echo ' <strong>' . __( 'Warning:' ) . ' ' . __( 'The main site in a sub-directory installation will need to use a modified permalink structure, potentially breaking existing links.' ) . '</strong>';
 					}
 					?>
 				</td>
 			</tr>
-		<?php elseif ( ! WP_Admin_Network_Functions::allow_subdirectory_install() ) : ?>
+		<?php elseif ( ! WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb ) ) : ?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Sub-domain Installation' ); ?></th>
 				<td>
@@ -717,7 +709,9 @@ EOF;
 		 * @return string|false Base domain if network exists, otherwise false.
 		 */
 		function network_domain_check() {
-			return WP_Admin_Network_Functions::network_domain_check();
+			global $wpdb;
+
+			return WP_Admin_Network_Functions::network_domain_check( $wpdb );
 		}
 
 		/**
@@ -740,7 +734,9 @@ EOF;
 		 * @return bool Whether subdirectory installation is allowed
 		 */
 		function allow_subdirectory_install() {
-			return WP_Admin_Network_Functions::allow_subdirectory_install();
+			global $wpdb;
+
+			return WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb );
 		}
 
 		/**
@@ -767,7 +763,9 @@ EOF;
 		 * @param false|WP_Error $errors Optional. Error object. Default false.
 		 */
 		function network_step1( $errors = false ) {
-			return WP_Admin_Network_Functions::network_step1( $errors );
+			global $is_apache, $wpdb;
+
+			return WP_Admin_Network_Functions::network_step1( $is_apache, $_POST, $wpdb, $errors );
 		}
 
 		/**
@@ -781,7 +779,9 @@ EOF;
 		 * @param false|WP_Error $errors Optional. Error object. Default false.
 		 */
 		function network_step2( $errors = false ) {
-			return WP_Admin_Network_Functions::network_step2( $errors );
+			global $wpdb, $is_nginx;
+
+			return WP_Admin_Network_Functions::network_step2( $wpdb, $is_nginx, $_SERVER, $_POST, $errors );
 		}
 	}
 }

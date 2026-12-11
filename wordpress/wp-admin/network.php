@@ -37,7 +37,7 @@ foreach ( $wpdb->tables( 'ms_global' ) as $table => $prefixed_table ) {
 	$wpdb->$table = $prefixed_table;
 }
 
-if ( ! WP_Admin_Network_Functions::network_domain_check() && ( ! defined( 'WP_ALLOW_MULTISITE' ) || ! WP_ALLOW_MULTISITE ) ) {
+if ( ! \network_domain_check() && ( ! defined( 'WP_ALLOW_MULTISITE' ) || ! WP_ALLOW_MULTISITE ) ) {
 	WP_Functions_Functions::wp_die(
 		sprintf(
 			/* translators: 1: WP_ALLOW_MULTISITE, 2: wp-config.php */
@@ -98,24 +98,24 @@ if ( $_POST ) {
 	install_network();
 	$base              = parse_url( WP_Formatting_Functions::trailingslashit( WP_Option_Functions::get_option( 'home' ) ), PHP_URL_PATH );
 	$subdomain_install = WP_Admin_Network_Functions::allow_subdomain_install() ? ! empty( $_POST['subdomain_install'] ) : false;
-	if ( ! WP_Admin_Network_Functions::network_domain_check() ) {
+	if ( ! \network_domain_check() ) {
 		$result = \populate_network( 1, WP_Admin_Network_Functions::get_clean_basedomain(), WP_Formatting_Functions::sanitize_email( $_POST['email'] ), WP_Formatting_Functions::wp_unslash( $_POST['sitename'] ), $base, $subdomain_install );
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
 			if ( 1 === count( $result->get_error_codes() ) && 'no_wildcard_dns' === $result->get_error_code() ) {
-				WP_Admin_Network_Functions::network_step2( $result );
+				\network_step2( $result );
 			} else {
-				WP_Admin_Network_Functions::network_step1( $result );
+				\network_step1( $result );
 			}
 		} else {
-			WP_Admin_Network_Functions::network_step2();
+			\network_step2();
 		}
 	} else {
-		WP_Admin_Network_Functions::network_step2();
+		\network_step2();
 	}
-} elseif ( WP_Load_Functions::is_multisite() || WP_Admin_Network_Functions::network_domain_check() ) {
-	WP_Admin_Network_Functions::network_step2();
+} elseif ( WP_Load_Functions::is_multisite() || \network_domain_check() ) {
+	\network_step2();
 } else {
-	WP_Admin_Network_Functions::network_step1();
+	\network_step1();
 }
 ?>
 </div>
