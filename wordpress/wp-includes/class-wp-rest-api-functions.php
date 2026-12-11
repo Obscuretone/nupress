@@ -159,7 +159,7 @@ class WP_REST_Api_Functions {
 		$controller->register_routes();
 
 		// Plugins.
-		$controller = new WP_REST_Plugins_Controller();
+		$controller = new WP_REST_Plugins_Controller( _wp_compose_instance_dependencies( array( 'wp_filesystem' ) ) );
 		$controller->register_routes();
 
 		// Sidebars.

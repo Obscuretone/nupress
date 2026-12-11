@@ -15,6 +15,13 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Plugins_Controller extends WP_REST_Controller {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_filesystem' ) );
+	}
+
 
 	const PATTERN = '[^.\/]+(?:\/[^.\/]+)?';
 
@@ -23,7 +30,9 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 *
 	 * @since 5.5.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->namespace = 'wp/v2';
 		$this->rest_base = 'plugins';
 	}
@@ -271,7 +280,7 @@ class WP_REST_Plugins_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function create_item( $request ) {
-		global $wp_filesystem;
+		$wp_filesystem =& ( $this->wp_instance_dependencies()['wp_filesystem'] )( 'wp_filesystem' );
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		WP_Admin_Plugin_Functions::register_legacy_functions();
