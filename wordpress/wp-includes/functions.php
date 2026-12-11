@@ -1079,7 +1079,14 @@ function path_join( $base, $path ) {
  * @return string Normalized path.
  */
 function wp_normalize_path( $path ): string {
-	return WP_Functions_Functions::wp_normalize_path( $path );
+	$path = (string) $path;
+
+	static $cache = array();
+	if ( ! isset( $cache[ $path ] ) ) {
+		$cache[ $path ] = WP_Functions_Functions::normalize_path_uncached( $path );
+	}
+
+	return $cache[ $path ];
 }
 
 /**

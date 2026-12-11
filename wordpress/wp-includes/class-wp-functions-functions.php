@@ -1438,16 +1438,8 @@ class WP_Functions_Functions {
 	}
 
 	/** @see wp_normalize_path() */
-	public static function wp_normalize_path( $path ): string {
-		$path = (string) $path;
-
-		static $cache = array();
-		if ( isset( $cache[ $path ] ) ) {
-			return $cache[ $path ];
-		}
-
-		$original_path = $path;
-		$wrapper       = '';
+	public static function normalize_path_uncached( string $path ): string {
+		$wrapper = '';
 
 		if ( wp_is_stream( $path ) ) {
 			list( $wrapper, $path ) = explode( '://', $path, 2 );
@@ -1466,8 +1458,7 @@ class WP_Functions_Functions {
 			$path = ucfirst( $path );
 		}
 
-		$cache[ $original_path ] = $wrapper . $path;
-		return $cache[ $original_path ];
+		return $wrapper . $path;
 	}
 
 	/** @see get_temp_dir() */
