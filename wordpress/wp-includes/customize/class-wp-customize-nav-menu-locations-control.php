@@ -65,7 +65,7 @@ class WP_Customize_Nav_Menu_Locations_Control extends WP_Customize_Control {
 					<# } #>
 				</li>
 
-				<?php foreach ( WP_Nav_Menu_Functions::get_registered_nav_menus() as $location => $description ) : ?>
+				<?php foreach ( \get_registered_nav_menus() as $location => $description ) : ?>
 					<# elementId = _.uniqueId( 'customize-nav-menu-control-location-' ); #>
 					<li class="customize-control customize-control-checkbox assigned-menu-location">
 						<span class="customize-inside-control-row">

@@ -47,7 +47,7 @@ $nav_menu_selected_title = '';
 $nav_menu_selected_id = isset( $_REQUEST['menu'] ) ? (int) $_REQUEST['menu'] : 0;
 
 // Get existing menu locations assignments.
-$locations      = WP_Nav_Menu_Functions::get_registered_nav_menus();
+$locations      = \get_registered_nav_menus();
 $menu_locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 $num_locations  = count( array_keys( $locations ) );
 
@@ -427,7 +427,7 @@ switch ( $action ) {
 					}
 
 					if ( isset( $_REQUEST['use-location'] ) ) {
-						$locations      = WP_Nav_Menu_Functions::get_registered_nav_menus();
+						$locations      = \get_registered_nav_menus();
 						$menu_locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 
 						if ( isset( $locations[ $_REQUEST['use-location'] ] ) ) {
@@ -558,7 +558,7 @@ $page_count = WP_Post_Functions::wp_count_posts( 'page' );
  * If we have one registered menu location, and zero menus, we take them right
  * into editing their first menu.
  */
-if ( 1 === count( WP_Nav_Menu_Functions::get_registered_nav_menus() ) && ! $add_new_screen
+if ( 1 === count( \get_registered_nav_menus() ) && ! $add_new_screen
 	&& empty( $nav_menus ) && ! empty( $page_count->publish )
 ) {
 	$one_theme_location_no_menus = true;
@@ -651,7 +651,7 @@ foreach ( (array) $nav_menus as $key => $_nav_menu ) {
 
 // Retrieve menu locations.
 if ( WP_Theme_Functions::current_theme_supports( 'menus' ) ) {
-	$locations      = WP_Nav_Menu_Functions::get_registered_nav_menus();
+	$locations      = \get_registered_nav_menus();
 	$menu_locations = WP_Nav_Menu_Functions::get_nav_menu_locations();
 }
 

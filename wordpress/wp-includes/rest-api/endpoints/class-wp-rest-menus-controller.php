@@ -491,7 +491,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 			return true;
 		}
 
-		$menu_locations = WP_Nav_Menu_Functions::get_registered_nav_menus();
+		$menu_locations = \get_registered_nav_menus();
 		$menu_locations = array_keys( $menu_locations );
 		$new_locations  = array();
 		foreach ( $request['locations'] as $location ) {
@@ -552,7 +552,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 					$locations = WP_REST_Api_Functions::rest_sanitize_request_arg( $locations, $request, $param );
 
 					foreach ( $locations as $location ) {
-						if ( ! array_key_exists( $location, WP_Nav_Menu_Functions::get_registered_nav_menus() ) ) {
+						if ( ! array_key_exists( $location, \get_registered_nav_menus() ) ) {
 							return new WP_Error(
 								'rest_invalid_menu_location',
 								__( 'Invalid menu location.' ),

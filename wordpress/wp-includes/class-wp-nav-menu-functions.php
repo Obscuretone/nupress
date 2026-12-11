@@ -62,9 +62,7 @@ class WP_Nav_Menu_Functions {
 	}
 
 	/** @see unregister_nav_menu() */
-	public static function unregister_nav_menu( $location ) {
-		global $_wp_registered_nav_menus;
-
+	public static function unregister_nav_menu( &$_wp_registered_nav_menus, $location ) {
 		if ( is_array( $_wp_registered_nav_menus ) && isset( $_wp_registered_nav_menus[ $location ] ) ) {
 			unset( $_wp_registered_nav_menus[ $location ] );
 			if ( empty( $_wp_registered_nav_menus ) ) {
@@ -77,12 +75,11 @@ class WP_Nav_Menu_Functions {
 
 	/** @see register_nav_menu() */
 	public static function register_nav_menu( $location, $description ) {
-		WP_Nav_Menu_Functions::register_nav_menus( array( $location => $description ) );
+		\register_nav_menus( array( $location => $description ) );
 	}
 
 	/** @see get_registered_nav_menus() */
-	public static function get_registered_nav_menus() {
-		global $_wp_registered_nav_menus;
+	public static function get_registered_nav_menus( &$_wp_registered_nav_menus ) {
 		return $_wp_registered_nav_menus ?? array();
 	}
 
@@ -96,7 +93,7 @@ class WP_Nav_Menu_Functions {
 	public static function has_nav_menu( $location ) {
 		$has_nav_menu = false;
 
-		$registered_nav_menus = WP_Nav_Menu_Functions::get_registered_nav_menus();
+		$registered_nav_menus = \get_registered_nav_menus();
 		if ( isset( $registered_nav_menus[ $location ] ) ) {
 			$locations    = WP_Nav_Menu_Functions::get_nav_menu_locations();
 			$has_nav_menu = ! empty( $locations[ $location ] );
@@ -950,7 +947,7 @@ class WP_Nav_Menu_Functions {
 
 	/** @see wp_map_nav_menu_locations() */
 	public static function wp_map_nav_menu_locations( $new_nav_menu_locations, $old_nav_menu_locations ) {
-		$registered_nav_menus   = WP_Nav_Menu_Functions::get_registered_nav_menus();
+		$registered_nav_menus   = \get_registered_nav_menus();
 		$new_nav_menu_locations = array_intersect_key( $new_nav_menu_locations, $registered_nav_menus );
 
 		// Short-circuit if there are no old nav menu location assignments to map.
@@ -1057,9 +1054,7 @@ class WP_Nav_Menu_Functions {
 	}
 
 	/** @see register_nav_menus() */
-	public static function register_nav_menus( $locations = array() ) {
-		global $_wp_registered_nav_menus;
-
+	public static function register_nav_menus( &$_wp_registered_nav_menus, $locations = array() ) {
 		WP_Theme_Functions::add_theme_support( 'menus' );
 
 		foreach ( $locations as $key => $value ) {
@@ -1118,7 +1113,9 @@ class WP_Nav_Menu_Functions {
 		 * @param string[] $locations Associative array of menu location identifiers (like a slug) and descriptive text.
 		 */
 		function register_nav_menus( $locations = array() ) {
-			return WP_Nav_Menu_Functions::register_nav_menus( $locations );
+			global $_wp_registered_nav_menus;
+
+			return WP_Nav_Menu_Functions::register_nav_menus( $_wp_registered_nav_menus, $locations );
 		}
 
 		/**
@@ -1132,7 +1129,9 @@ class WP_Nav_Menu_Functions {
 		 * @return bool True on success, false on failure.
 		 */
 		function unregister_nav_menu( $location ) {
-			return WP_Nav_Menu_Functions::unregister_nav_menu( $location );
+			global $_wp_registered_nav_menus;
+
+			return WP_Nav_Menu_Functions::unregister_nav_menu( $_wp_registered_nav_menus, $location );
 		}
 
 		/**
@@ -1158,7 +1157,9 @@ class WP_Nav_Menu_Functions {
 		 *                  by their location. If none are registered, an empty array.
 		 */
 		function get_registered_nav_menus() {
-			return WP_Nav_Menu_Functions::get_registered_nav_menus();
+			global $_wp_registered_nav_menus;
+
+			return WP_Nav_Menu_Functions::get_registered_nav_menus( $_wp_registered_nav_menus );
 		}
 
 		/**

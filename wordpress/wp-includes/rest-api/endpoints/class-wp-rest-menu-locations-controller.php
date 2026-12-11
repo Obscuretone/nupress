@@ -94,7 +94,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 	public function get_items( $request ) {
 		$data = array();
 
-		foreach ( WP_Nav_Menu_Functions::get_registered_nav_menus() as $name => $description ) {
+		foreach ( \get_registered_nav_menus() as $name => $description ) {
 			$location              = new stdClass();
 			$location->name        = $name;
 			$location->description = $description;
@@ -127,7 +127,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$registered_menus = WP_Nav_Menu_Functions::get_registered_nav_menus();
+		$registered_menus = \get_registered_nav_menus();
 		if ( ! array_key_exists( $request['location'], $registered_menus ) ) {
 			return new WP_Error( 'rest_menu_location_invalid', __( 'Invalid menu location.' ), array( 'status' => 404 ) );
 		}

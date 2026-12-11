@@ -498,7 +498,7 @@ final class WP_Customize_Nav_Menus {
 		$temp_nav_menu_setting      = new WP_Customize_Nav_Menu_Setting( $this->manager, 'nav_menu[-1]' );
 		$temp_nav_menu_item_setting = new WP_Customize_Nav_Menu_Item_Setting( $this->manager, 'nav_menu_item[-1]' );
 
-		$num_locations = count( WP_Nav_Menu_Functions::get_registered_nav_menus() );
+		$num_locations = count( \get_registered_nav_menus() );
 
 		if ( 1 === $num_locations ) {
 			$locations_description = __( 'Your theme can display menus in one location.' );
@@ -552,7 +552,7 @@ final class WP_Customize_Nav_Menus {
 				'nav_menu'      => $temp_nav_menu_setting->default,
 				'nav_menu_item' => $temp_nav_menu_item_setting->default,
 			),
-			'locationSlugMappedToName' => WP_Nav_Menu_Functions::get_registered_nav_menus(),
+			'locationSlugMappedToName' => \get_registered_nav_menus(),
 		);
 
 		$data = sprintf( 'var _wpCustomizeNavMenusSettings = %s;', WP_Functions_Functions::wp_json_encode( $settings, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) );
@@ -691,7 +691,7 @@ final class WP_Customize_Nav_Menus {
 		$menus = WP_Nav_Menu_Functions::wp_get_nav_menus();
 
 		// Menu locations.
-		$locations     = WP_Nav_Menu_Functions::get_registered_nav_menus();
+		$locations     = \get_registered_nav_menus();
 		$num_locations = count( $locations );
 
 		if ( 1 === $num_locations ) {
