@@ -16,6 +16,9 @@
  */
 class WP_Users_List_Table extends WP_List_Table {
 
+	/** @var callable Factory for user queries. */
+	private $wp_query_factory = array( WP_Query_Factory::class, 'create_user_query' );
+
 	/**
 	 * Site ID to generate the Users list table for.
 	 *
@@ -41,7 +44,8 @@ class WP_Users_List_Table extends WP_List_Table {
 	 *
 	 * @param array $args An associative array of arguments.
 	 */
-	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null, ?callable $create_query = null ) {
+		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 		$this->list_table_state = $list_table_state;
 
 		parent::__construct(
@@ -141,7 +145,7 @@ class WP_Users_List_Table extends WP_List_Table {
 		$args = apply_filters( 'users_list_table_query_args', $args );
 
 		// Query the user IDs for this page.
-		$wp_user_search = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
+		$wp_user_search = ( $this->wp_query_factory )( $args );
 
 		$this->items = $wp_user_search->get_results();
 

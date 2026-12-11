@@ -33,7 +33,9 @@ class WP_Debug_Data {
 	 *
 	 * @return array The debug data for the site.
 	 */
-	public static function debug_data() {
+	public static function debug_data( ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_network_query' );
+
 		/*
 		 * Set up the array that holds all debug information.
 		 *
@@ -44,7 +46,7 @@ class WP_Debug_Data {
 		 * be automatically be removed.
 		 */
 		$info = array(
-			'wp-core'             => self::get_wp_core(),
+			'wp-core'             => self::get_wp_core( $create_query ),
 			'wp-paths-sizes'      => self::get_wp_paths_sizes(),
 			'wp-dropins'          => self::get_wp_dropins(),
 			'wp-active-theme'     => self::get_wp_active_theme( _wp_instance_global_reference( '_wp_theme_features' ) ),
@@ -144,7 +146,7 @@ class WP_Debug_Data {
 	 *
 	 * @return array<string, string|array> The debug data for the Info screen.
 	 */
-	private static function get_wp_core(): array {
+	private static function get_wp_core( callable $create_query ): array {
 		// Save few function calls.
 		$permalink_structure    = \get_option( 'permalink_structure' );
 		$is_ssl                 = \is_ssl();
@@ -242,7 +244,7 @@ class WP_Debug_Data {
 				'debug' => $site_id,
 			);
 
-			$network_query = new WP_Network_Query( '', '_wp_current_database' );
+			$network_query = $create_query( '' );
 			$network_ids   = $network_query->query(
 				array(
 					'fields'        => 'ids',

@@ -168,7 +168,9 @@ class WP_Comment_Functions {
 	}
 
 	/** @see get_approved_comments() */
-	public static function get_approved_comments( $post_id, $args = array() ) {
+	public static function get_approved_comments( $post_id, $args = array(), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_comment_query' );
+
 		if ( ! $post_id ) {
 			return array();
 		}
@@ -180,7 +182,7 @@ class WP_Comment_Functions {
 		);
 		$parsed_args = WP_Functions_Functions::wp_parse_args( $args, $defaults );
 
-		$query = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
+		$query = $create_query( '' );
 		return $query->query( $parsed_args );
 	}
 
@@ -227,8 +229,10 @@ class WP_Comment_Functions {
 	}
 
 	/** @see get_comments() */
-	public static function get_comments( $args = '' ) {
-		$query = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
+	public static function get_comments( $args = '', ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_comment_query' );
+
+		$query = $create_query( '' );
 		return $query->query( $args );
 	}
 
@@ -723,7 +727,9 @@ class WP_Comment_Functions {
 	}
 
 	/** @see get_page_of_comment() */
-	public static function get_page_of_comment( &$wpdb, &$wp_dependency_comment, &$request_get, &$request_cookies, $comment_id, $args = array() ) {
+	public static function get_page_of_comment( &$wpdb, &$wp_dependency_comment, &$request_get, &$request_cookies, $comment_id, $args = array(), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_comment_query' );
+
 		$page = null;
 
 		$comment = WP_Comment_Functions::get_comment( $wp_dependency_comment, $comment_id );
@@ -826,7 +832,7 @@ class WP_Comment_Functions {
 			 */
 			$comment_args = apply_filters( 'get_page_of_comment_query_args', $comment_args );
 
-			$comment_query       = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
+			$comment_query       = $create_query( '' );
 			$older_comment_count = $comment_query->query( $comment_args );
 
 			// No older comments? Then it's page #1.

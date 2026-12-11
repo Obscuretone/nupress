@@ -283,12 +283,14 @@ class WP_User_Functions {
 	}
 
 	/** @see get_users() */
-	public static function get_users( $args = array() ) {
+	public static function get_users( $args = array(), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_user_query' );
+
 
 		$args                = WP_Functions_Functions::wp_parse_args( $args );
 		$args['count_total'] = false;
 
-		$user_search = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
+		$user_search = $create_query( $args );
 
 		return (array) $user_search->get_results();
 	}

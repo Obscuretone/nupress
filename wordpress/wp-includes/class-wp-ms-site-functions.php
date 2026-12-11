@@ -322,8 +322,10 @@ class WP_MS_Site_Functions {
 	}
 
 	/** @see get_sites() */
-	public static function get_sites( $args = array() ) {
-		$query = new WP_Site_Query( '', '_wp_current_database' );
+	public static function get_sites( $args = array(), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_site_query' );
+
+		$query = $create_query( '' );
 
 		return $query->query( $args );
 	}

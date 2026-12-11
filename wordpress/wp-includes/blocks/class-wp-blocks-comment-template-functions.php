@@ -82,7 +82,9 @@ class WP_Blocks_Comment_Template_Functions {
 	}
 
 	/** @see render_block_core_comment_template() */
-	public static function render_block_core_comment_template( $attributes, $content, $block ) {
+	public static function render_block_core_comment_template( $attributes, $content, $block, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_comment_query' );
+
 		// Bail out early if the post ID is not set for some reason.
 		if ( empty( $block->context['postId'] ) ) {
 			return '';
@@ -92,10 +94,8 @@ class WP_Blocks_Comment_Template_Functions {
 			return;
 		}
 
-		$comment_query = new WP_Comment_Query(
-			WP_Blocks_Functions::build_comment_query_vars_from_block( $block ),
-			'_wp_current_database',
-			'_wp_current_query_parameters'
+		$comment_query = $create_query(
+			WP_Blocks_Functions::build_comment_query_vars_from_block( $block )
 		);
 
 		// Get an array of comments for the current post.

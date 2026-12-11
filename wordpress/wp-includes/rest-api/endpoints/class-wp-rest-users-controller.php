@@ -15,6 +15,9 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Users_Controller extends WP_REST_Controller {
+
+	/** @var callable Factory for user queries. */
+	private $wp_query_factory = array( WP_Query_Factory::class, 'create_user_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -44,7 +47,8 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null ) {
+		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->namespace = 'wp/v2';
@@ -389,7 +393,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		 */
 		$prepared_args = apply_filters( 'rest_user_query', $prepared_args, $request );
 
-		$query = new WP_User_Query( $prepared_args, '_wp_current_database', '_wp_current_role_manager' );
+		$query = ( $this->wp_query_factory )( $prepared_args );
 
 		if ( ! $is_head_request ) {
 			$users = array();
@@ -420,7 +424,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 			$prepared_args['number'] = 1;
 			$prepared_args['fields'] = 'ID';
-			$count_query             = new WP_User_Query( $prepared_args, '_wp_current_database', '_wp_current_role_manager' );
+			$count_query             = ( $this->wp_query_factory )( $prepared_args );
 			$total_users             = $count_query->get_total();
 		}
 

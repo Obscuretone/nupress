@@ -16,12 +16,16 @@
  */
 class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 
+	/** @var callable Factory for term queries. */
+	private $wp_query_factory = array( WP_Query_Factory::class, 'create_term_query' );
+
 	/**
 	 * Constructor.
 	 *
 	 * @since 5.6.0
 	 */
-	public function __construct() {
+	public function __construct( ?callable $create_query = null ) {
+		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 		$this->type = 'term';
 
 		$this->subtypes = array_values(
@@ -97,7 +101,7 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 			);
 		}
 
-		$query       = new WP_Term_Query( '', '_wp_current_database' );
+		$query       = ( $this->wp_query_factory )( '' );
 		$found_terms = $query->query( $query_args );
 		$found_ids   = WP_Functions_Functions::wp_list_pluck( $found_terms, 'term_id' );
 

@@ -21,6 +21,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Tax_Query {
+
+	/** @var callable Factory for term queries. */
+	private $wp_query_factory = array( WP_Query_Factory::class, 'create_term_query' );
 	/** @var callable Provides the active database connection by reference. */
 	private $database = '_wp_current_database';
 
@@ -116,7 +119,8 @@ class WP_Tax_Query {
 	 * }
 	 * @param callable|null $database Optional. Supplies the database connection by reference.
 	 */
-	public function __construct( $tax_query, ?callable $database = null ) {
+	public function __construct( $tax_query, ?callable $database = null, ?callable $create_query = null ) {
+		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 		$this->database = $database ?? '_wp_current_database';
 
 		if ( isset( $tax_query['relation'] ) ) {
@@ -641,7 +645,7 @@ class WP_Tax_Query {
 			$args['number'] = count( $terms );
 		}
 
-		$term_query = new WP_Term_Query( '', '_wp_current_database' );
+		$term_query = ( $this->wp_query_factory )( '' );
 		$term_list  = $term_query->query( $args );
 
 		if ( WP_Load_Functions::is_wp_error( $term_list ) ) {

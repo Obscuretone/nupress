@@ -15,6 +15,9 @@
  * @see WP_REST_Controller
  */
 class WP_REST_Comments_Controller extends WP_REST_Controller {
+
+	/** @var callable Factory for comment queries. */
+	private $wp_query_factory = array( WP_Query_Factory::class, 'create_comment_query' );
 	/** @var array<string, callable>|null The configured dependencies. */
 	private $wp_instance_dependencies;
 
@@ -64,7 +67,8 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct( ?array $instance_dependencies = null ) {
+	public function __construct( ?array $instance_dependencies = null, ?callable $create_query = null ) {
+		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->namespace = 'wp/v2';
@@ -361,7 +365,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		 */
 		$prepared_args = apply_filters( 'rest_comment_query', $prepared_args, $request );
 
-		$query        = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
+		$query        = ( $this->wp_query_factory )( '' );
 		$query_result = $query->query( $prepared_args );
 		$comments     = array();
 
@@ -402,7 +406,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 			// Out-of-bounds, run the query without pagination/offset to get the total count.
 			unset( $prepared_args['number'], $prepared_args['offset'] );
 
-			$query                                      = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
+			$query                                      = ( $this->wp_query_factory )( '' );
 			$prepared_args['count']                     = true;
 			$prepared_args['orderby']                   = 'none';
 			$prepared_args['update_comment_meta_cache'] = false;

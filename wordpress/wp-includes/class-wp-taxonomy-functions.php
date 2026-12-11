@@ -712,8 +712,10 @@ class WP_Taxonomy_Functions {
 	}
 
 	/** @see get_terms() */
-	public static function get_terms( $args = array(), $deprecated = '' ) {
-		$term_query = new WP_Term_Query( '', '_wp_current_database' );
+	public static function get_terms( $args = array(), $deprecated = '', ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_term_query' );
+
+		$term_query = $create_query( '' );
 
 		$defaults = array(
 			'suppress_filter' => false,

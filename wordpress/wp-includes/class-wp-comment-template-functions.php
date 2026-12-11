@@ -1954,7 +1954,9 @@ class WP_Comment_Template_Functions {
 	}
 
 	/** @see comments_template() */
-	public static function comments_template( &$wp_query, &$withcomments, &$post, &$wpdb, &$id, &$comment, &$user_login, &$user_identity, &$overridden_cpage, &$wp_stylesheet_path, &$wp_template_path, $file = '/comments.php', $separate_comments = false ) {
+	public static function comments_template( &$wp_query, &$withcomments, &$post, &$wpdb, &$id, &$comment, &$user_login, &$user_identity, &$overridden_cpage, &$wp_stylesheet_path, &$wp_template_path, $file = '/comments.php', $separate_comments = false, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_comment_query' );
+
 		if ( ! ( \is_single() || \is_page() || $withcomments ) || empty( $post ) ) {
 			return;
 		}
@@ -2027,7 +2029,7 @@ class WP_Comment_Template_Functions {
 				$comment_args['offset'] = 0;
 			} else {
 				// If fetching the first page of 'newest', we need a top-level comment count.
-				$top_level_query = new WP_Comment_Query( '', '_wp_current_database', '_wp_current_query_parameters' );
+				$top_level_query = $create_query( '' );
 				$top_level_args  = array(
 					'count'   => true,
 					'orderby' => false,
@@ -2092,7 +2094,7 @@ class WP_Comment_Template_Functions {
 		 */
 		$comment_args = apply_filters( 'comments_template_query_args', $comment_args );
 
-		$comment_query = new WP_Comment_Query( $comment_args, '_wp_current_database', '_wp_current_query_parameters' );
+		$comment_query = $create_query( $comment_args );
 		$_comments     = $comment_query->comments;
 
 		// Trees must be flattened before they're passed to the walker.

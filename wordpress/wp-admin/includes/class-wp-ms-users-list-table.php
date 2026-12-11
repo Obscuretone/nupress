@@ -15,6 +15,14 @@
  * @see WP_List_Table
  */
 class WP_MS_Users_List_Table extends WP_List_Table {
+
+	/** @var callable Factory for user queries. */
+	private $wp_query_factory = array( WP_Query_Factory::class, 'create_user_query' );
+
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null, ?callable $create_query = null ) {
+		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
+		parent::__construct( $args, $list_table_state );
+	}
 	/**
 	 * Checks if the current user has permissions to perform an Ajax action.
 	 *
@@ -94,7 +102,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		$args = apply_filters( 'users_list_table_query_args', $args );
 
 		// Query the user IDs for this page.
-		$wp_user_search = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
+		$wp_user_search = ( $this->wp_query_factory )( $args );
 
 		$this->items = $wp_user_search->get_results();
 

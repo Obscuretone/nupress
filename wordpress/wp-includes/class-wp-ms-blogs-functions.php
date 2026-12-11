@@ -589,7 +589,9 @@ class WP_MS_Blogs_Functions {
 	}
 
 	/** @see wp_count_sites() */
-	public static function wp_count_sites( $network_id = null ) {
+	public static function wp_count_sites( $network_id = null, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_site_query' );
+
 		if ( empty( $network_id ) ) {
 			$network_id = WP_Load_Functions::get_current_network_id();
 		}
@@ -602,7 +604,7 @@ class WP_MS_Blogs_Functions {
 			'no_found_rows' => false,
 		);
 
-		$q             = new WP_Site_Query( $args, '_wp_current_database' );
+		$q             = $create_query( $args );
 		$counts['all'] = $q->found_sites;
 
 		$_args    = $args;
@@ -612,7 +614,7 @@ class WP_MS_Blogs_Functions {
 			$_args            = $args;
 			$_args[ $status ] = 1;
 
-			$q                 = new WP_Site_Query( $_args );
+			$q                 = $create_query( $_args );
 			$counts[ $status ] = $q->found_sites;
 		}
 

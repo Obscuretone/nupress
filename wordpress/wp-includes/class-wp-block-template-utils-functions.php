@@ -516,7 +516,7 @@ class WP_Block_Template_Utils_Functions {
 
 	/** @see _wp_build_title_and_description_for_taxonomy_block_template() */
 	public static function _wp_build_title_and_description_for_taxonomy_block_template( $taxonomy, $slug, WP_Block_Template $template, ?callable $create_query = null ) {
-		$create_query ??= array( WP_Block_Template_Factory::class, 'create_term_query' );
+		$create_query ??= array( WP_Query_Factory::class, 'create_term_query' );
 
 		$taxonomy_object = \get_taxonomy( $taxonomy );
 

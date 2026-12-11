@@ -16,6 +16,9 @@
  */
 class WP_MS_Sites_List_Table extends WP_List_Table {
 
+	/** @var callable Factory for user queries. */
+	private $wp_query_factory = array( WP_Query_Factory::class, 'create_user_query' );
+
 	/**
 	 * Site status list.
 	 *
@@ -33,7 +36,8 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 *
 	 * @param array $args An associative array of arguments.
 	 */
-	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null, ?callable $create_query = null ) {
+		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
 		$this->list_table_state = $list_table_state;
 
 		$this->status_list = array(
@@ -513,15 +517,13 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	public function column_users( $blog ) {
 		$user_count = wp_cache_get( $blog['blog_id'] . '_user_count', 'blog-details' );
 		if ( ! $user_count ) {
-			$blog_users = new WP_User_Query(
+			$blog_users = ( $this->wp_query_factory )(
 				array(
 					'blog_id'     => $blog['blog_id'],
 					'fields'      => 'ID',
 					'number'      => 1,
 					'count_total' => true,
-				),
-				'_wp_current_database',
-				'_wp_current_role_manager'
+				)
 			);
 			$user_count = $blog_users->get_total();
 			wp_cache_set( $blog['blog_id'] . '_user_count', $user_count, 'blog-details', 12 * HOUR_IN_SECONDS );

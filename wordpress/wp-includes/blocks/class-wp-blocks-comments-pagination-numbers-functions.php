@@ -7,7 +7,9 @@
 
 class WP_Blocks_Comments_Pagination_Numbers_Functions {
 	/** @see render_block_core_comments_pagination_numbers() */
-	public static function render_block_core_comments_pagination_numbers( $attributes, $content, $block ) {
+	public static function render_block_core_comments_pagination_numbers( $attributes, $content, $block, ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_comment_query' );
+
 		// Bail out early if the post ID is not set for some reason.
 		if ( empty( $block->context['postId'] ) ) {
 			return '';
@@ -15,7 +17,7 @@ class WP_Blocks_Comments_Pagination_Numbers_Functions {
 
 		$comment_vars = WP_Blocks_Functions::build_comment_query_vars_from_block( $block );
 
-		$total   = ( new WP_Comment_Query( $comment_vars, '_wp_current_database', '_wp_current_query_parameters' ) )->max_num_pages;
+		$total   = ( $create_query( $comment_vars ) )->max_num_pages;
 		$current = ! empty( $comment_vars['paged'] ) ? $comment_vars['paged'] : null;
 
 		// Render links.

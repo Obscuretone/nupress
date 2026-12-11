@@ -35,6 +35,13 @@ declare( strict_types = 1 );
  */
 final class WP_Abilities_Users {
 
+	/** @var callable Factory for user queries. */
+	private $wp_query_factory = array( WP_Query_Factory::class, 'create_user_query' );
+
+	public function __construct( ?callable $create_query = null ) {
+		$this->wp_query_factory = $create_query ?? $this->wp_query_factory;
+	}
+
 	/**
 	 * The ability category used for user abilities.
 	 *
@@ -283,7 +290,7 @@ final class WP_Abilities_Users {
 			$query_args['has_published_posts'] = $has_published_posts;
 		}
 
-		$query = new WP_User_Query( $query_args, '_wp_current_database', '_wp_current_role_manager' );
+		$query = ( $this->wp_query_factory )( $query_args );
 
 		/*
 		 * The rows and the totals come from the same query, so they agree. As in the REST

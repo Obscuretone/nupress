@@ -37,8 +37,10 @@ class WP_MS_Network_Functions {
 	}
 
 	/** @see get_networks() */
-	public static function get_networks( $args = array() ) {
-		$query = new WP_Network_Query( '', '_wp_current_database' );
+	public static function get_networks( $args = array(), ?callable $create_query = null ) {
+		$create_query ??= array( WP_Query_Factory::class, 'create_network_query' );
+
+		$query = $create_query( '' );
 
 		return $query->query( $args );
 	}

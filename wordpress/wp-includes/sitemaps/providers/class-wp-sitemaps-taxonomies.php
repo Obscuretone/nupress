@@ -28,7 +28,7 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 	public function __construct( ?callable $using_permalinks = null, ?callable $create_query = null ) {
 		parent::__construct( $using_permalinks );
 
-		$this->create_query = $create_query ?? array( WP_Sitemaps_Factory::class, 'create_term_query' );
+		$this->create_query = $create_query ?? array( WP_Query_Factory::class, 'create_term_query' );
 
 		$this->name        = 'taxonomies';
 		$this->object_type = 'term';
