@@ -1,9 +1,9 @@
 <?php
 
 // Keep the upstream source-inspection assertions pointed at the moved implementations.
-function replace_test_source( string $path, string $previous, string $replacement ): void {
+function replace_test_source( string $path, string $previous, string $replacement, int $occurrences = 1 ): void {
 	$source = file_get_contents( $path );
-	if ( false === $source || 1 !== substr_count( $source, $previous ) ) {
+	if ( false === $source || $occurrences !== substr_count( $source, $previous ) ) {
 		throw new RuntimeException( "Unexpected upstream test source in $path" );
 	}
 	if ( false === file_put_contents( $path, str_replace( $previous, $replacement, $source ) ) ) {
@@ -35,3 +35,10 @@ $replacement = <<<'PHP'
 		$matched = preg_match_all( '/^[\t]{2,3}case \'([^\']+)/m', $function, $cases );
 PHP;
 replace_test_source( 'tests/phpunit/tests/user/capabilities.php', $previous, $replacement );
+
+replace_test_source(
+	'tests/phpunit/tests/template.php',
+	'preg_quote( basename( __FILE__ ), \'#\' )',
+	"'(?:' . preg_quote( basename( __FILE__ ), '#' ) . '|' . preg_quote( 'class-wp-template-functions.php', '#' ) . ')'",
+	2
+);
