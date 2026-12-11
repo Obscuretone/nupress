@@ -133,7 +133,7 @@ $preload_paths = array(
 
 WP_Functions_Wp_Scripts_Functions::wp_add_inline_script(
 	'wp-blocks',
-	sprintf( 'wp.blocks.setCategories( %s );', WP_Functions_Functions::wp_json_encode( WP_Block_Editor_Functions::get_block_categories( $post ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ),
+	sprintf( 'wp.blocks.setCategories( %s );', WP_Functions_Functions::wp_json_encode( get_block_categories( $post ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) ),
 	'after'
 );
 

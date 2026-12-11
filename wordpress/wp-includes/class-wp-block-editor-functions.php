@@ -48,14 +48,8 @@ class WP_Block_Editor_Functions {
 	}
 
 	/** @see get_block_categories() */
-	public static function get_block_categories( $post_or_block_editor_context ) {
-		$block_categories     = WP_Block_Editor_Functions::get_default_block_categories();
-		$block_editor_context = $post_or_block_editor_context instanceof WP_Post ?
-			new WP_Block_Editor_Context(
-				array(
-					'post' => $post_or_block_editor_context,
-				)
-			) : $post_or_block_editor_context;
+	public static function get_block_categories( $block_editor_context ) {
+		$block_categories = WP_Block_Editor_Functions::get_default_block_categories();
 
 		/**
 		 * Filters the default array of categories for block types.
@@ -246,14 +240,14 @@ class WP_Block_Editor_Functions {
 	}
 
 	/** @see _wp_get_iframed_editor_assets() */
-	public static function _wp_get_iframed_editor_assets( &$wp_styles, &$wp_scripts ) {
+	public static function _wp_get_iframed_editor_assets( &$wp_styles, &$wp_scripts, callable $create_styles, callable $create_scripts ) {
 		// Keep track of the styles and scripts instance to restore later.
 		$current_wp_styles  = $wp_styles;
 		$current_wp_scripts = $wp_scripts;
 
 		// Create new instances to collect the assets.
-		$wp_styles  = new WP_Styles();
-		$wp_scripts = new WP_Scripts();
+		$wp_styles  = $create_styles();
+		$wp_scripts = $create_scripts();
 
 		/*
 		 * Register all currently registered styles and scripts. The actions that
@@ -787,7 +781,11 @@ class WP_Block_Editor_Functions {
 		 * @return array[] Array of categories for block types.
 		 */
 		function get_block_categories( $post_or_block_editor_context ) {
-			return WP_Block_Editor_Functions::get_block_categories( $post_or_block_editor_context );
+			$block_editor_context = $post_or_block_editor_context instanceof WP_Post
+				? new WP_Block_Editor_Context( array( 'post' => $post_or_block_editor_context ) )
+				: $post_or_block_editor_context;
+
+			return WP_Block_Editor_Functions::get_block_categories( $block_editor_context );
 		}
 
 		/**
@@ -844,7 +842,12 @@ class WP_Block_Editor_Functions {
 		function _wp_get_iframed_editor_assets() {
 			global $wp_styles, $wp_scripts;
 
-			return WP_Block_Editor_Functions::_wp_get_iframed_editor_assets( $wp_styles, $wp_scripts );
+			return WP_Block_Editor_Functions::_wp_get_iframed_editor_assets(
+				$wp_styles,
+				$wp_scripts,
+				static fn() => new WP_Styles(),
+				static fn() => new WP_Scripts()
+			);
 		}
 
 		/**
