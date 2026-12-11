@@ -515,7 +515,9 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 					'fields'      => 'ID',
 					'number'      => 1,
 					'count_total' => true,
-				)
+				),
+				'_wp_current_database',
+				'_wp_current_role_manager'
 			);
 			$user_count = $blog_users->get_total();
 			wp_cache_set( $blog['blog_id'] . '_user_count', $user_count, 'blog-details', 12 * HOUR_IN_SECONDS );

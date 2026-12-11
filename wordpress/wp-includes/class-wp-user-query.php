@@ -16,6 +16,12 @@
  */
 #[AllowDynamicProperties]
 class WP_User_Query {
+	/** @var callable Provides the active database connection by reference. */
+	private $database = '_wp_current_database';
+
+	/** @var callable Supplies the active role manager by reference. */
+	private $role_manager = '_wp_current_role_manager';
+
 
 	/**
 	 * Query vars, after parsing
@@ -73,8 +79,13 @@ class WP_User_Query {
 	 *
 	 * @param null|string|array $query Optional. The query variables.
 	 *                                 See WP_User_Query::prepare_query() for information on accepted arguments.
+	 * @param callable|null $database Supplies the active database connection by reference.
+	 * @param callable|null $role_manager Supplies the active role manager by reference.
 	 */
-	public function __construct( $query = null ) {
+	public function __construct( $query = null, ?callable $database = null, ?callable $role_manager = null ) {
+		$this->database = $database ?? '_wp_current_database';
+		$this->role_manager = $role_manager ?? '_wp_current_role_manager';
+
 		if ( ! empty( $query ) ) {
 			$this->prepare_query( $query );
 			$this->query();
@@ -144,9 +155,6 @@ class WP_User_Query {
 	 * @since 5.9.0 Added 'capability', 'capability__in', and 'capability__not_in' parameters.
 	 *              Deprecated the 'who' parameter.
 	 * @since 6.3.0 Added 'cache_results' parameter.
-	 *
-	 * @global wpdb     $wpdb     WordPress database abstraction object.
-	 * @global WP_Roles $wp_roles WordPress role management object.
 	 *
 	 * @param string|array $query {
 	 *     Optional. Array or string of query parameters.
@@ -263,7 +271,8 @@ class WP_User_Query {
 	 * }
 	 */
 	public function prepare_query( $query = array() ) {
-		global $wpdb, $wp_roles;
+		$wpdb     =& ( $this->database )();
+		$wp_roles =& ( $this->role_manager )();
 
 		if ( empty( $this->query_vars ) || ! empty( $query ) ) {
 			$this->query_limit = null;
@@ -393,7 +402,7 @@ class WP_User_Query {
 		}
 
 		// Meta query.
-		$this->meta_query = new WP_Meta_Query( array(), '_wp_current_database' );
+		$this->meta_query = new WP_Meta_Query( array(), $this->database );
 		$this->meta_query->parse_query_vars( $qv );
 
 		if ( isset( $qv['who'] ) && 'authors' === $qv['who'] && $blog_id ) {
@@ -754,7 +763,7 @@ class WP_User_Query {
 
 		// Date queries are allowed for the user_registered field.
 		if ( ! empty( $qv['date_query'] ) && is_array( $qv['date_query'] ) ) {
-			$date_query         = new WP_Date_Query( $qv['date_query'], 'user_registered', '_wp_current_database' );
+			$date_query         = new WP_Date_Query( $qv['date_query'], 'user_registered', $this->database );
 			$this->query_where .= $date_query->get_sql();
 		}
 
@@ -777,10 +786,9 @@ class WP_User_Query {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 */
 	public function query() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		if ( ! \did_action( 'plugins_loaded' ) ) {
 			WP_Functions_Functions::_doing_it_wrong(
@@ -930,8 +938,6 @@ class WP_User_Query {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string   $search  Search string.
 	 * @param string[] $columns Array of columns to search.
 	 * @param bool     $wild    Whether to allow wildcard searches. Default is false for Network Admin, true for single site.
@@ -939,7 +945,7 @@ class WP_User_Query {
 	 * @return string
 	 */
 	protected function get_search_sql( $search, $columns, $wild = false ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$searches      = array();
 		$leading_wild  = ( 'leading' === $wild || 'both' === $wild ) ? '%' : '';
@@ -985,13 +991,11 @@ class WP_User_Query {
 	 *
 	 * @since 4.2.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string $orderby Alias for the field to order by.
 	 * @return string Value to used in the ORDER clause, if `$orderby` is valid.
 	 */
 	protected function parse_orderby( $orderby ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$meta_query_clauses = $this->meta_query->get_clauses();
 
@@ -1044,14 +1048,12 @@ class WP_User_Query {
 	 * @since 6.3.0
 	 * @since 6.9.0 The `$args` parameter was deprecated and renamed to `$deprecated`.
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param array  $deprecated Unused.
 	 * @param string $sql        SQL statement.
 	 * @return string Cache key.
 	 */
 	protected function generate_cache_key( array $deprecated, $sql ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		// Replace wpdb placeholder in the SQL statement used by the cache key.
 		$sql = $wpdb->remove_placeholder_escape( $sql );

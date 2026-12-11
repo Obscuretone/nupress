@@ -93,7 +93,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		$args = apply_filters( 'users_list_table_query_args', $args );
 
 		// Query the user IDs for this page.
-		$wp_user_search = new WP_User_Query( $args );
+		$wp_user_search = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
 
 		$this->items = $wp_user_search->get_results();
 

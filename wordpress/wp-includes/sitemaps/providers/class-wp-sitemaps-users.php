@@ -64,7 +64,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 		$args          = $this->get_users_query_args();
 		$args['paged'] = $page_num;
 
-		$query    = new WP_User_Query( $args );
+		$query    = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
 		$users    = $query->get_results();
 		$url_list = array();
 
@@ -118,7 +118,7 @@ class WP_Sitemaps_Users extends WP_Sitemaps_Provider {
 		}
 
 		$args  = $this->get_users_query_args();
-		$query = new WP_User_Query( $args );
+		$query = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
 
 		$total_users = $query->get_total();
 

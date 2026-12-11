@@ -14,6 +14,13 @@ function &_wp_current_database() {
 	return $wpdb;
 }
 
+/** @internal Supplies the active role manager by reference. */
+function &_wp_current_role_manager() {
+	global $wp_roles;
+
+	return $wp_roles;
+}
+
 /**
  * Returns the HTTP protocol sent by the server.
  *

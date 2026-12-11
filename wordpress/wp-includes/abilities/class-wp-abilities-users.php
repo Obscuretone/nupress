@@ -283,7 +283,7 @@ final class WP_Abilities_Users {
 			$query_args['has_published_posts'] = $has_published_posts;
 		}
 
-		$query = new WP_User_Query( $query_args );
+		$query = new WP_User_Query( $query_args, '_wp_current_database', '_wp_current_role_manager' );
 
 		/*
 		 * The rows and the totals come from the same query, so they agree. As in the REST

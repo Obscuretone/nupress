@@ -380,7 +380,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 		 */
 		$prepared_args = apply_filters( 'rest_user_query', $prepared_args, $request );
 
-		$query = new WP_User_Query( $prepared_args );
+		$query = new WP_User_Query( $prepared_args, '_wp_current_database', '_wp_current_role_manager' );
 
 		if ( ! $is_head_request ) {
 			$users = array();
@@ -411,7 +411,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 			$prepared_args['number'] = 1;
 			$prepared_args['fields'] = 'ID';
-			$count_query             = new WP_User_Query( $prepared_args );
+			$count_query             = new WP_User_Query( $prepared_args, '_wp_current_database', '_wp_current_role_manager' );
 			$total_users             = $count_query->get_total();
 		}
 

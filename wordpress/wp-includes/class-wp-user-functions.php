@@ -288,7 +288,7 @@ class WP_User_Functions {
 		$args                = WP_Functions_Functions::wp_parse_args( $args );
 		$args['count_total'] = false;
 
-		$user_search = new WP_User_Query( $args );
+		$user_search = new WP_User_Query( $args, '_wp_current_database', '_wp_current_role_manager' );
 
 		return (array) $user_search->get_results();
 	}
