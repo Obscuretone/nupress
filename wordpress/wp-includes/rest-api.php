@@ -180,21 +180,7 @@ function register_rest_route( $route_namespace, $route, $args = array(), $overri
  * }
  */
 function register_rest_field( $object_type, $attribute, $args = array() ) {
-	global $wp_rest_additional_fields;
-
-	$defaults = array(
-		'get_callback'    => null,
-		'update_callback' => null,
-		'schema'          => null,
-	);
-
-	$args = wp_parse_args( $args, $defaults );
-
-	$object_types = (array) $object_type;
-
-	foreach ( $object_types as $object_type ) {
-		$wp_rest_additional_fields[ $object_type ][ $attribute ] = $args;
-	}
+	return WP_REST_Api_Functions::register_rest_field( $object_type, $attribute, $args );
 }
 
 /**
@@ -206,10 +192,7 @@ function register_rest_field( $object_type, $attribute, $args = array() ) {
  * @global WP $wp Current WordPress environment instance.
  */
 function rest_api_init() {
-	rest_api_register_rewrites();
-
-	global $wp;
-	$wp->add_query_var( 'rest_route' );
+	return WP_REST_Api_Functions::rest_api_init();
 }
 
 /**
@@ -221,12 +204,7 @@ function rest_api_init() {
  * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
  */
 function rest_api_register_rewrites() {
-	global $wp_rewrite;
-
-	add_rewrite_rule( '^' . rest_get_url_prefix() . '/?$', 'index.php?rest_route=/', 'top' );
-	add_rewrite_rule( '^' . rest_get_url_prefix() . '/(.*)?', 'index.php?rest_route=/$matches[1]', 'top' );
-	add_rewrite_rule( '^' . $wp_rewrite->index . '/' . rest_get_url_prefix() . '/?$', 'index.php?rest_route=/', 'top' );
-	add_rewrite_rule( '^' . $wp_rewrite->index . '/' . rest_get_url_prefix() . '/(.*)?', 'index.php?rest_route=/$matches[1]', 'top' );
+	return WP_REST_Api_Functions::rest_api_register_rewrites();
 }
 
 /**
@@ -238,23 +216,7 @@ function rest_api_register_rewrites() {
  * @since 4.4.0
  */
 function rest_api_default_filters() {
-	if ( wp_is_serving_rest_request() ) {
-		// Deprecated reporting.
-		add_action( 'deprecated_function_run', 'rest_handle_deprecated_function', 10, 3 );
-		add_filter( 'deprecated_function_trigger_error', '__return_false' );
-		add_action( 'deprecated_argument_run', 'rest_handle_deprecated_argument', 10, 3 );
-		add_filter( 'deprecated_argument_trigger_error', '__return_false' );
-		add_action( 'doing_it_wrong_run', 'rest_handle_doing_it_wrong', 10, 3 );
-		add_filter( 'doing_it_wrong_trigger_error', '__return_false' );
-	}
-
-	// Default serving.
-	add_filter( 'rest_pre_serve_request', 'rest_send_cors_headers', 10, 4 );
-	add_filter( 'rest_post_dispatch', 'rest_send_allow_header', 10, 3 );
-	add_filter( 'rest_post_dispatch', 'rest_filter_response_fields', 10, 3 );
-
-	add_filter( 'rest_pre_dispatch', 'rest_handle_options_request', 10, 3 );
-	add_filter( 'rest_index', 'rest_add_application_passwords_to_index' );
+	return WP_REST_Api_Functions::rest_api_default_filters();
 }
 
 /**
@@ -263,187 +225,7 @@ function rest_api_default_filters() {
  * @since 4.7.0
  */
 function create_initial_rest_routes() {
-	foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
-		$controller = $post_type->get_rest_controller();
-
-		if ( ! $controller ) {
-			continue;
-		}
-
-		if ( ! $post_type->late_route_registration ) {
-			$controller->register_routes();
-		}
-
-		$revisions_controller = $post_type->get_revisions_rest_controller();
-		if ( $revisions_controller ) {
-			$revisions_controller->register_routes();
-		}
-
-		$autosaves_controller = $post_type->get_autosave_rest_controller();
-		if ( $autosaves_controller ) {
-			$autosaves_controller->register_routes();
-		}
-
-		if ( $post_type->late_route_registration ) {
-			$controller->register_routes();
-		}
-	}
-
-	// Post types.
-	$controller = new WP_REST_Post_Types_Controller();
-	$controller->register_routes();
-
-	// Post statuses.
-	$controller = new WP_REST_Post_Statuses_Controller();
-	$controller->register_routes();
-
-	// Taxonomies.
-	$controller = new WP_REST_Taxonomies_Controller();
-	$controller->register_routes();
-
-	// Terms.
-	foreach ( get_taxonomies( array( 'show_in_rest' => true ), 'object' ) as $taxonomy ) {
-		$controller = $taxonomy->get_rest_controller();
-
-		if ( ! $controller ) {
-			continue;
-		}
-
-		$controller->register_routes();
-	}
-
-	// Users.
-	$controller = new WP_REST_Users_Controller();
-	$controller->register_routes();
-
-	// Application Passwords
-	$controller = new WP_REST_Application_Passwords_Controller();
-	$controller->register_routes();
-
-	// Comments.
-	$controller = new WP_REST_Comments_Controller();
-	$controller->register_routes();
-
-	$search_handlers = array(
-		new WP_REST_Post_Search_Handler(),
-		new WP_REST_Term_Search_Handler(),
-		new WP_REST_Post_Format_Search_Handler(),
-	);
-
-	/**
-	 * Filters the search handlers to use in the REST search controller.
-	 *
-	 * @since 5.0.0
-	 *
-	 * @param array $search_handlers List of search handlers to use in the controller. Each search
-	 *                               handler instance must extend the `WP_REST_Search_Handler` class.
-	 *                               Default is only a handler for posts.
-	 */
-	$search_handlers = apply_filters( 'wp_rest_search_handlers', $search_handlers );
-
-	$controller = new WP_REST_Search_Controller( $search_handlers );
-	$controller->register_routes();
-
-	// Block Renderer.
-	$controller = new WP_REST_Block_Renderer_Controller();
-	$controller->register_routes();
-
-	// Block Types.
-	$controller = new WP_REST_Block_Types_Controller();
-	$controller->register_routes();
-
-	// Settings.
-	$controller = new WP_REST_Settings_Controller();
-	$controller->register_routes();
-
-	// Themes.
-	$controller = new WP_REST_Themes_Controller();
-	$controller->register_routes();
-
-	// Plugins.
-	$controller = new WP_REST_Plugins_Controller();
-	$controller->register_routes();
-
-	// Sidebars.
-	$controller = new WP_REST_Sidebars_Controller();
-	$controller->register_routes();
-
-	// Widget Types.
-	$controller = new WP_REST_Widget_Types_Controller();
-	$controller->register_routes();
-
-	// Widgets.
-	$controller = new WP_REST_Widgets_Controller();
-	$controller->register_routes();
-
-	// Block Directory.
-	$controller = new WP_REST_Block_Directory_Controller();
-	$controller->register_routes();
-
-	// Pattern Directory.
-	$controller = new WP_REST_Pattern_Directory_Controller();
-	$controller->register_routes();
-
-	// Block Patterns.
-	$controller = new WP_REST_Block_Patterns_Controller();
-	$controller->register_routes();
-
-	// Block Pattern Categories.
-	$controller = new WP_REST_Block_Pattern_Categories_Controller();
-	$controller->register_routes();
-
-	// Site Health.
-	$site_health = WP_Site_Health::get_instance();
-	$controller  = new WP_REST_Site_Health_Controller( $site_health );
-	$controller->register_routes();
-
-	// URL Details.
-	$controller = new WP_REST_URL_Details_Controller();
-	$controller->register_routes();
-
-	// Menu Locations.
-	$controller = new WP_REST_Menu_Locations_Controller();
-	$controller->register_routes();
-
-	// Site Editor Export.
-	$controller = new WP_REST_Edit_Site_Export_Controller();
-	$controller->register_routes();
-
-	// Navigation Fallback.
-	$controller = new WP_REST_Navigation_Fallback_Controller();
-	$controller->register_routes();
-
-	// Font Collections.
-	$font_collections_controller = new WP_REST_Font_Collections_Controller();
-	$font_collections_controller->register_routes();
-
-	// Abilities.
-	$abilities_categories_controller = new WP_REST_Abilities_V1_Categories_Controller();
-	$abilities_categories_controller->register_routes();
-	$abilities_run_controller = new WP_REST_Abilities_V1_Run_Controller();
-	$abilities_run_controller->register_routes();
-	$abilities_list_controller = new WP_REST_Abilities_V1_List_Controller();
-	$abilities_list_controller->register_routes();
-
-	// Icons.
-	$icons_controller = new WP_REST_Icons_Controller();
-	$icons_controller->register_routes();
-
-	// Icon Collections.
-	$icon_collections_controller = new WP_REST_Icon_Collections_Controller();
-	$icon_collections_controller->register_routes();
-
-	// View Config.
-	$view_config_controller = new WP_REST_View_Config_Controller();
-	$view_config_controller->register_routes();
-
-	// Entity Actions.
-	$entity_actions_controller = new WP_REST_Entity_Actions_Controller();
-	$entity_actions_controller->register_routes();
-
-	// Entity Fields.
-	$entity_fields_controller = new WP_REST_Entity_Fields_Controller();
-	$entity_fields_controller->register_routes();
+	return WP_REST_Api_Functions::create_initial_rest_routes();
 }
 
 /**
@@ -454,53 +236,7 @@ function create_initial_rest_routes() {
  * @global WP $wp Current WordPress environment instance.
  */
 function rest_api_loaded() {
-	/*
-	 * Admin screens call wp() for list queries; they are never REST entry points.
-	 * Check WP_ADMIN rather than is_admin(), which follows the current screen.
-	 */
-	if ( empty( $GLOBALS['wp']->query_vars['rest_route'] ) || defined( 'WP_ADMIN' ) ) {
-		return;
-	}
-
-	// Short-circuit before define()/die() if a REST dispatch is already in flight.
-	// serve_request() enforces this too; guarding here avoids the trailing die().
-	if ( isset( $GLOBALS['wp_rest_server'] )
-		&& $GLOBALS['wp_rest_server'] instanceof WP_REST_Server
-		&& $GLOBALS['wp_rest_server']->is_dispatching()
-	) {
-		return;
-	}
-
-	// Return an error message if query_var is not a string.
-	if ( ! is_string( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
-		$rest_type_error = new WP_Error(
-			'rest_path_invalid_type',
-			__( 'The REST route parameter must be a string.' ),
-			array( 'status' => 400 )
-		);
-		wp_die( $rest_type_error );
-	}
-
-	/**
-	 * Whether this is a REST Request.
-	 *
-	 * @since 4.4.0
-	 * @var bool
-	 */
-	define( 'REST_REQUEST', true );
-
-	// Initialize the server.
-	$server = rest_get_server();
-
-	// Fire off the request.
-	$route = untrailingslashit( $GLOBALS['wp']->query_vars['rest_route'] );
-	if ( empty( $route ) ) {
-		$route = '/';
-	}
-	$server->serve_request( $route );
-
-	// We're done.
-	die();
+	return WP_REST_Api_Functions::rest_api_loaded();
 }
 
 /**
@@ -511,14 +247,7 @@ function rest_api_loaded() {
  * @return string Prefix.
  */
 function rest_get_url_prefix() {
-	/**
-	 * Filters the REST URL prefix.
-	 *
-	 * @since 4.4.0
-	 *
-	 * @param string $prefix URL prefix. Default 'wp-json'.
-	 */
-	return apply_filters( 'rest_url_prefix', 'wp-json' );
+	return WP_REST_Api_Functions::rest_get_url_prefix();
 }
 
 /**
@@ -539,66 +268,7 @@ function rest_get_url_prefix() {
  * @phpstan-return non-falsy-string
  */
 function get_rest_url( $blog_id = null, $path = '/', $scheme = 'rest' ) {
-	if ( empty( $path ) ) {
-		$path = '/';
-	}
-
-	$path = '/' . ltrim( $path, '/' );
-
-	if ( is_multisite() && get_blog_option( $blog_id, 'permalink_structure' ) || get_option( 'permalink_structure' ) ) {
-		global $wp_rewrite;
-
-		if ( $wp_rewrite->using_index_permalinks() ) {
-			$url = get_home_url( $blog_id, $wp_rewrite->index . '/' . rest_get_url_prefix(), $scheme );
-		} else {
-			$url = get_home_url( $blog_id, rest_get_url_prefix(), $scheme );
-		}
-
-		$url .= $path;
-	} else {
-		$url = trailingslashit( get_home_url( $blog_id, '', $scheme ) );
-		/*
-		 * nginx only allows HTTP/1.0 methods when redirecting from / to /index.php.
-		 * To work around this, we manually add index.php to the URL, avoiding the redirect.
-		 */
-		if ( ! str_ends_with( $url, 'index.php' ) ) {
-			$url .= 'index.php';
-		}
-
-		$url = add_query_arg( 'rest_route', $path, $url );
-	}
-
-	if ( is_ssl() && isset( $_SERVER['SERVER_NAME'] ) ) {
-		// If the current host is the same as the REST URL host, force the REST URL scheme to HTTPS.
-		if ( parse_url( get_home_url( $blog_id ), PHP_URL_HOST ) === $_SERVER['SERVER_NAME'] ) {
-			$url = set_url_scheme( $url, 'https' );
-		}
-	}
-
-	if ( is_admin() && force_ssl_admin() ) {
-		/*
-		 * In this situation the home URL may be http:, and `is_ssl()` may be false,
-		 * but the admin is served over https: (one way or another), so REST API usage
-		 * will be blocked by browsers unless it is also served over HTTPS.
-		 */
-		$url = set_url_scheme( $url, 'https' );
-	}
-
-	/**
-	 * Filters the REST URL.
-	 *
-	 * Use this filter to adjust the url returned by the get_rest_url() function.
-	 *
-	 * @since 4.4.0
-	 *
-	 * @param string   $url     REST URL.
-	 * @param string   $path    REST route.
-	 * @param int|null $blog_id Blog ID.
-	 * @param string   $scheme  Sanitization scheme.
-	 *
-	 * @phpstan-param non-falsy-string $url
-	 */
-	return apply_filters( 'rest_url', $url, $path, $blog_id, $scheme );
+	return WP_REST_Api_Functions::get_rest_url( $blog_id, $path, $scheme );
 }
 
 /**
@@ -615,7 +285,7 @@ function get_rest_url( $blog_id = null, $path = '/', $scheme = 'rest' ) {
  * @phpstan-return non-falsy-string
  */
 function rest_url( $path = '', $scheme = 'rest' ) {
-	return get_rest_url( null, $path, $scheme );
+	return WP_REST_Api_Functions::rest_url( $path, $scheme );
 }
 
 /**
@@ -629,8 +299,7 @@ function rest_url( $path = '', $scheme = 'rest' ) {
  * @return WP_REST_Response REST response.
  */
 function rest_do_request( $request ) {
-	$request = rest_ensure_request( $request );
-	return rest_get_server()->dispatch( $request );
+	return WP_REST_Api_Functions::rest_do_request( $request );
 }
 
 /**
@@ -645,37 +314,7 @@ function rest_do_request( $request ) {
  * @return WP_REST_Server REST server instance.
  */
 function rest_get_server() {
-	/* @var WP_REST_Server $wp_rest_server */
-	global $wp_rest_server;
-
-	if ( empty( $wp_rest_server ) ) {
-		/**
-		 * Filters the REST Server Class.
-		 *
-		 * This filter allows you to adjust the server class used by the REST API, using a
-		 * different class to handle requests.
-		 *
-		 * @since 4.4.0
-		 *
-		 * @param string $class_name The name of the server class. Default 'WP_REST_Server'.
-		 */
-		$wp_rest_server_class = apply_filters( 'wp_rest_server_class', 'WP_REST_Server' );
-		$wp_rest_server       = new $wp_rest_server_class();
-
-		/**
-		 * Fires when preparing to serve a REST API request.
-		 *
-		 * Endpoint objects should be created and register their hooks on this action rather
-		 * than another action to ensure they're only loaded when needed.
-		 *
-		 * @since 4.4.0
-		 *
-		 * @param WP_REST_Server $wp_rest_server Server object.
-		 */
-		do_action( 'rest_api_init', $wp_rest_server );
-	}
-
-	return $wp_rest_server;
+	return WP_REST_Api_Functions::rest_get_server();
 }
 
 /**
@@ -688,15 +327,7 @@ function rest_get_server() {
  * @return WP_REST_Request REST request instance.
  */
 function rest_ensure_request( $request ) {
-	if ( $request instanceof WP_REST_Request ) {
-		return $request;
-	}
-
-	if ( is_string( $request ) ) {
-		return new WP_REST_Request( 'GET', $request );
-	}
-
-	return new WP_REST_Request( 'GET', '', $request );
+	return WP_REST_Api_Functions::rest_ensure_request( $request );
 }
 
 /**
@@ -716,27 +347,7 @@ function rest_ensure_request( $request ) {
  * @phpstan-return ( $response is WP_Error ? WP_Error : WP_REST_Response )
  */
 function rest_ensure_response( $response ) {
-	if ( is_wp_error( $response ) ) {
-		return $response;
-	}
-
-	if ( $response instanceof WP_REST_Response ) {
-		return $response;
-	}
-
-	/*
-	 * While WP_HTTP_Response is the base class of WP_REST_Response, it doesn't provide
-	 * all the required methods used in WP_REST_Server::dispatch().
-	 */
-	if ( $response instanceof WP_HTTP_Response ) {
-		return new WP_REST_Response(
-			$response->get_data(),
-			$response->get_status(),
-			$response->get_headers()
-		);
-	}
-
-	return new WP_REST_Response( $response );
+	return WP_REST_Api_Functions::rest_ensure_response( $response );
 }
 
 /**
@@ -749,18 +360,7 @@ function rest_ensure_response( $response ) {
  * @param string $version       Version.
  */
 function rest_handle_deprecated_function( $function_name, $replacement, $version ) {
-	if ( ! WP_DEBUG || headers_sent() ) {
-		return;
-	}
-	if ( ! empty( $replacement ) ) {
-		/* translators: 1: Function name, 2: WordPress version number, 3: New function name. */
-		$string = sprintf( __( '%1$s (since %2$s; use %3$s instead)' ), $function_name, $version, $replacement );
-	} else {
-		/* translators: 1: Function name, 2: WordPress version number. */
-		$string = sprintf( __( '%1$s (since %2$s; no alternative available)' ), $function_name, $version );
-	}
-
-	header( sprintf( 'X-WP-DeprecatedFunction: %s', $string ) );
+	return WP_REST_Api_Functions::rest_handle_deprecated_function( $function_name, $replacement, $version );
 }
 
 /**
@@ -773,18 +373,7 @@ function rest_handle_deprecated_function( $function_name, $replacement, $version
  * @param string $version       Version.
  */
 function rest_handle_deprecated_argument( $function_name, $message, $version ) {
-	if ( ! WP_DEBUG || headers_sent() ) {
-		return;
-	}
-	if ( $message ) {
-		/* translators: 1: Function name, 2: WordPress version number, 3: Error message. */
-		$string = sprintf( __( '%1$s (since %2$s; %3$s)' ), $function_name, $version, $message );
-	} else {
-		/* translators: 1: Function name, 2: WordPress version number. */
-		$string = sprintf( __( '%1$s (since %2$s; no alternative available)' ), $function_name, $version );
-	}
-
-	header( sprintf( 'X-WP-DeprecatedParam: %s', $string ) );
+	return WP_REST_Api_Functions::rest_handle_deprecated_argument( $function_name, $message, $version );
 }
 
 /**
@@ -797,21 +386,7 @@ function rest_handle_deprecated_argument( $function_name, $message, $version ) {
  * @param string|null $version       The version of WordPress where the message was added.
  */
 function rest_handle_doing_it_wrong( $function_name, $message, $version ) {
-	if ( ! WP_DEBUG || headers_sent() ) {
-		return;
-	}
-
-	if ( $version ) {
-		/* translators: Developer debugging message. 1: PHP function name, 2: WordPress version number, 3: Explanatory message. */
-		$string = __( '%1$s (since %2$s; %3$s)' );
-		$string = sprintf( $string, $function_name, $version, $message );
-	} else {
-		/* translators: Developer debugging message. 1: PHP function name, 2: Explanatory message. */
-		$string = __( '%1$s (%2$s)' );
-		$string = sprintf( $string, $function_name, $message );
-	}
-
-	header( sprintf( 'X-WP-DoingItWrong: %s', $string ) );
+	return WP_REST_Api_Functions::rest_handle_doing_it_wrong( $function_name, $message, $version );
 }
 
 /**
@@ -942,39 +517,7 @@ function rest_send_cors_headers( $value, $result = null, $request = null, $serve
  * @return WP_REST_Response Modified response, either response or `null` to indicate pass-through.
  */
 function rest_handle_options_request( $response, $handler, $request ) {
-	if ( ! empty( $response ) || $request->get_method() !== 'OPTIONS' ) {
-		return $response;
-	}
-
-	$response = new WP_REST_Response();
-	$data     = array();
-
-	foreach ( $handler->get_routes() as $route => $endpoints ) {
-		$match = preg_match( '@^' . $route . '$@i', $request->get_route(), $matches );
-
-		if ( ! $match ) {
-			continue;
-		}
-
-		$args = array();
-		foreach ( $matches as $param => $value ) {
-			if ( ! is_int( $param ) ) {
-				$args[ $param ] = $value;
-			}
-		}
-
-		foreach ( $endpoints as $endpoint ) {
-			$request->set_url_params( $args );
-			$request->set_attributes( $endpoint );
-		}
-
-		$data = $handler->get_data_for_route( $route, $endpoints, 'help' );
-		$response->set_matched_route( $route );
-		break;
-	}
-
-	$response->set_data( $data );
-	return $response;
+	return WP_REST_Api_Functions::rest_handle_options_request( $response, $handler, $request );
 }
 
 /**
@@ -988,39 +531,7 @@ function rest_handle_options_request( $response, $handler, $request ) {
  * @return WP_REST_Response Response to be served, with "Allow" header if route has allowed methods.
  */
 function rest_send_allow_header( $response, $server, $request ) {
-	$matched_route = $response->get_matched_route();
-
-	if ( ! $matched_route ) {
-		return $response;
-	}
-
-	$routes = $server->get_routes();
-
-	$allowed_methods = array();
-
-	// Get the allowed methods across the routes.
-	foreach ( $routes[ $matched_route ] as $_handler ) {
-		foreach ( $_handler['methods'] as $handler_method => $value ) {
-
-			if ( ! empty( $_handler['permission_callback'] ) ) {
-
-				$permission = call_user_func( $_handler['permission_callback'], $request );
-
-				$allowed_methods[ $handler_method ] = true === $permission;
-			} else {
-				$allowed_methods[ $handler_method ] = true;
-			}
-		}
-	}
-
-	// Strip out all the methods that are not allowed (false values).
-	$allowed_methods = array_filter( $allowed_methods );
-
-	if ( $allowed_methods ) {
-		$response->header( 'Allow', implode( ', ', array_map( 'strtoupper', array_keys( $allowed_methods ) ) ) );
-	}
-
-	return $response;
+	return WP_REST_Api_Functions::rest_send_allow_header( $response, $server, $request );
 }
 
 /**
@@ -1034,13 +545,7 @@ function rest_send_allow_header( $response, $server, $request ) {
  *               that are present in all arguments.
  */
 function _rest_array_intersect_key_recursive( $array1, $array2 ) {
-	$array1 = array_intersect_key( $array1, $array2 );
-	foreach ( $array1 as $key => $value ) {
-		if ( is_array( $value ) && is_array( $array2[ $key ] ) ) {
-			$array1[ $key ] = _rest_array_intersect_key_recursive( $value, $array2[ $key ] );
-		}
-	}
-	return $array1;
+	return WP_REST_Api_Functions::_rest_array_intersect_key_recursive( $array1, $array2 );
 }
 
 /**
@@ -1056,62 +561,7 @@ function _rest_array_intersect_key_recursive( $array1, $array2 ) {
  * @return WP_REST_Response Response to be served, trimmed down to contain a subset of fields.
  */
 function rest_filter_response_fields( $response, $server, $request ) {
-	if ( ! isset( $request['_fields'] ) || $response->is_error() ) {
-		return $response;
-	}
-
-	$processing = $response->get_data_processing();
-	if ( ! $processing['fields'] ) {
-		return $response;
-	}
-
-	$data = $response->get_data();
-
-	// Only arrays have fields to filter.
-	if ( ! is_array( $data ) ) {
-		return $response;
-	}
-
-	$fields = wp_parse_list( $request['_fields'] );
-
-	if ( 0 === count( $fields ) ) {
-		return $response;
-	}
-
-	// Trim off outside whitespace from the comma delimited list.
-	$fields = array_map( 'trim', $fields );
-
-	// Create nested array of accepted field hierarchy.
-	/** @var array<string, mixed> $fields_as_keyed */
-	$fields_as_keyed = array();
-	foreach ( $fields as $field ) {
-		$parts = explode( '.', $field );
-		$ref   = &$fields_as_keyed;
-		while ( count( $parts ) > 1 ) {
-			$next = array_shift( $parts );
-			if ( isset( $ref[ $next ] ) && true === $ref[ $next ] ) {
-				// Skip any sub-properties if their parent prop is already marked for inclusion.
-				break 2;
-			}
-			$ref[ $next ] ??= array();
-			$ref            = &$ref[ $next ];
-		}
-		$last         = array_shift( $parts );
-		$ref[ $last ] = true;
-	}
-
-	if ( wp_is_numeric_array( $data ) ) {
-		$new_data = array();
-		foreach ( $data as $item ) {
-			$new_data[] = is_array( $item ) ? _rest_array_intersect_key_recursive( $item, $fields_as_keyed ) : $item;
-		}
-	} else {
-		$new_data = _rest_array_intersect_key_recursive( $data, $fields_as_keyed );
-	}
-
-	$response->set_data( $new_data );
-
-	return $response;
+	return WP_REST_Api_Functions::rest_filter_response_fields( $response, $server, $request );
 }
 
 /**
@@ -1131,28 +581,7 @@ function rest_filter_response_fields( $response, $server, $request ) {
  * @return bool Whether to include the field or not.
  */
 function rest_is_field_included( $field, $fields ) {
-	if ( in_array( $field, $fields, true ) ) {
-		return true;
-	}
-
-	foreach ( $fields as $accepted_field ) {
-		/*
-		 * Check to see if $field is the parent of any item in $fields.
-		 * A field "parent" should be accepted if "parent.child" is accepted.
-		 */
-		if ( str_starts_with( $accepted_field, "$field." ) ) {
-			return true;
-		}
-		/*
-		 * Conversely, if "parent" is accepted, all "parent.child" fields
-		 * should also be accepted.
-		 */
-		if ( str_starts_with( $field, "$accepted_field." ) ) {
-			return true;
-		}
-	}
-
-	return false;
+	return WP_REST_Api_Functions::rest_is_field_included( $field, $fields );
 }
 
 /**
@@ -1181,23 +610,7 @@ function rest_output_rsd() {
  * @see get_rest_url()
  */
 function rest_output_link_wp_head() {
-	$api_root = get_rest_url();
-
-	if ( empty( $api_root ) ) {
-		return;
-	}
-
-	printf( '<link rel="https://api.w.org/" href="%s" />', esc_url( $api_root ) );
-
-	$resource = rest_get_queried_resource_route();
-
-	if ( $resource ) {
-		printf(
-			'<link rel="alternate" title="%1$s" type="application/json" href="%2$s" />',
-			_x( 'JSON', 'REST API resource link name' ),
-			esc_url( rest_url( $resource ) )
-		);
-	}
+	return WP_REST_Api_Functions::rest_output_link_wp_head();
 }
 
 /**
@@ -1206,30 +619,7 @@ function rest_output_link_wp_head() {
  * @since 4.4.0
  */
 function rest_output_link_header() {
-	if ( headers_sent() ) {
-		return;
-	}
-
-	$api_root = get_rest_url();
-
-	if ( empty( $api_root ) ) {
-		return;
-	}
-
-	header( sprintf( 'Link: <%s>; rel="https://api.w.org/"', sanitize_url( $api_root ) ), false );
-
-	$resource = rest_get_queried_resource_route();
-
-	if ( $resource ) {
-		header(
-			sprintf(
-				'Link: <%1$s>; rel="alternate"; title="%2$s"; type="application/json"',
-				sanitize_url( rest_url( $resource ) ),
-				_x( 'JSON', 'REST API resource link name' )
-			),
-			false
-		);
-	}
+	return WP_REST_Api_Functions::rest_output_link_header();
 }
 
 /**
@@ -1248,48 +638,7 @@ function rest_output_link_header() {
  * @return WP_Error|mixed|bool WP_Error if the cookie is invalid, the $result, otherwise true.
  */
 function rest_cookie_check_errors( $result ) {
-	if ( ! empty( $result ) ) {
-		return $result;
-	}
-
-	global $wp_rest_auth_cookie;
-
-	/*
-	 * Is cookie authentication being used? (If we get an auth
-	 * error, but we're still logged in, another authentication
-	 * must have been used).
-	 */
-	if ( true !== $wp_rest_auth_cookie && is_user_logged_in() ) {
-		return $result;
-	}
-
-	// Determine if there is a nonce.
-	$nonce = null;
-
-	if ( isset( $_REQUEST['_wpnonce'] ) ) {
-		$nonce = $_REQUEST['_wpnonce'];
-	} elseif ( isset( $_SERVER['HTTP_X_WP_NONCE'] ) ) {
-		$nonce = $_SERVER['HTTP_X_WP_NONCE'];
-	}
-
-	if ( null === $nonce ) {
-		// No nonce at all, so act as if it's an unauthenticated request.
-		wp_set_current_user( 0 );
-		return true;
-	}
-
-	// Check the nonce.
-	$result = wp_verify_nonce( $nonce, 'wp_rest' );
-
-	if ( ! $result ) {
-		add_filter( 'rest_send_nocache_headers', '__return_true', 20 );
-		return new WP_Error( 'rest_cookie_invalid_nonce', __( 'Cookie check failed' ), array( 'status' => 403 ) );
-	}
-
-	// Send a refreshed nonce in header.
-	rest_get_server()->send_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
-
-	return true;
+	return WP_REST_Api_Functions::rest_cookie_check_errors( $result );
 }
 
 /**
@@ -1303,16 +652,7 @@ function rest_cookie_check_errors( $result ) {
  * @global mixed $wp_rest_auth_cookie
  */
 function rest_cookie_collect_status() {
-	global $wp_rest_auth_cookie;
-
-	$status_type = current_action();
-
-	if ( 'auth_cookie_valid' !== $status_type ) {
-		$wp_rest_auth_cookie = substr( $status_type, 12 );
-		return;
-	}
-
-	$wp_rest_auth_cookie = true;
+	return WP_REST_Api_Functions::rest_cookie_collect_status();
 }
 
 /**
@@ -1328,15 +668,7 @@ function rest_cookie_collect_status() {
  * @param array    $app_password  The Application Password used to authenticate.
  */
 function rest_application_password_collect_status( $user_or_error, $app_password = array() ) {
-	global $wp_rest_application_password_status, $wp_rest_application_password_uuid;
-
-	$wp_rest_application_password_status = $user_or_error;
-
-	if ( empty( $app_password['uuid'] ) ) {
-		$wp_rest_application_password_uuid = null;
-	} else {
-		$wp_rest_application_password_uuid = $app_password['uuid'];
-	}
+	return WP_REST_Api_Functions::rest_application_password_collect_status( $user_or_error, $app_password );
 }
 
 /**
@@ -1349,9 +681,7 @@ function rest_application_password_collect_status( $user_or_error, $app_password
  * @return string|null The Application Password UUID, or null if Application Passwords was not used.
  */
 function rest_get_authenticated_app_password() {
-	global $wp_rest_application_password_uuid;
-
-	return $wp_rest_application_password_uuid;
+	return WP_REST_Api_Functions::rest_get_authenticated_app_password();
 }
 
 /**
@@ -1366,29 +696,7 @@ function rest_get_authenticated_app_password() {
  * @return WP_Error|null|true WP_Error if the application password is invalid, the $result, otherwise true.
  */
 function rest_application_password_check_errors( $result ) {
-	global $wp_rest_application_password_status;
-
-	if ( ! empty( $result ) ) {
-		return $result;
-	}
-
-	if ( is_wp_error( $wp_rest_application_password_status ) ) {
-		$data = $wp_rest_application_password_status->get_error_data();
-
-		if ( ! isset( $data['status'] ) ) {
-			$data['status'] = 401;
-		}
-
-		$wp_rest_application_password_status->add_data( $data );
-
-		return $wp_rest_application_password_status;
-	}
-
-	if ( $wp_rest_application_password_status instanceof WP_User ) {
-		return true;
-	}
-
-	return $result;
+	return WP_REST_Api_Functions::rest_application_password_check_errors( $result );
 }
 
 /**
@@ -1400,17 +708,7 @@ function rest_application_password_check_errors( $result ) {
  * @return WP_REST_Response
  */
 function rest_add_application_passwords_to_index( $response ) {
-	if ( ! wp_is_application_passwords_available() ) {
-		return $response;
-	}
-
-	$response->data['authentication']['application-passwords'] = array(
-		'endpoints' => array(
-			'authorization' => admin_url( 'authorize-application.php' ),
-		),
-	);
-
-	return $response;
+	return WP_REST_Api_Functions::rest_add_application_passwords_to_index( $response );
 }
 
 /**
@@ -1425,14 +723,7 @@ function rest_add_application_passwords_to_index( $response ) {
  * @return (string|false)[] Avatar URLs keyed by size. Each value can be a URL string or boolean false.
  */
 function rest_get_avatar_urls( $id_or_email ) {
-	$avatar_sizes = rest_get_avatar_sizes();
-
-	$urls = array();
-	foreach ( $avatar_sizes as $size ) {
-		$urls[ $size ] = get_avatar_url( $id_or_email, array( 'size' => $size ) );
-	}
-
-	return $urls;
+	return WP_REST_Api_Functions::rest_get_avatar_urls( $id_or_email );
 }
 
 /**
@@ -1443,18 +734,7 @@ function rest_get_avatar_urls( $id_or_email ) {
  * @return int[] List of pixel sizes for avatars. Default `[ 24, 48, 96 ]`.
  */
 function rest_get_avatar_sizes() {
-	/**
-	 * Filters the REST avatar sizes.
-	 *
-	 * Use this filter to adjust the array of sizes returned by the
-	 * `rest_get_avatar_sizes` function.
-	 *
-	 * @since 4.4.0
-	 *
-	 * @param int[] $sizes An array of int values that are the pixel sizes for avatars.
-	 *                     Default `[ 24, 48, 96 ]`.
-	 */
-	return apply_filters( 'rest_avatar_sizes', array( 24, 48, 96 ) );
+	return WP_REST_Api_Functions::rest_get_avatar_sizes();
 }
 
 /**
@@ -1471,17 +751,7 @@ function rest_get_avatar_sizes() {
  * @return int|false Unix timestamp on success, false on failure.
  */
 function rest_parse_date( $date, $force_utc = false ) {
-	if ( $force_utc ) {
-		$date = preg_replace( '/[+-]\d+:?\d+$/', '+00:00', $date );
-	}
-
-	$regex = '#^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}(?::\d{2})?)?$#';
-
-	if ( ! preg_match( $regex, $date, $matches ) ) {
-		return false;
-	}
-
-	return strtotime( $date );
+	return WP_REST_Api_Functions::rest_parse_date( $date, $force_utc );
 }
 
 /**
@@ -1493,12 +763,7 @@ function rest_parse_date( $date, $force_utc = false ) {
  * @return string|false Color value on success, false on failure.
  */
 function rest_parse_hex_color( $color ) {
-	$regex = '|^#([A-Fa-f0-9]{3}){1,2}$|';
-	if ( ! preg_match( $regex, $color, $matches ) ) {
-		return false;
-	}
-
-	return $color;
+	return WP_REST_Api_Functions::rest_parse_hex_color( $color );
 }
 
 /**
@@ -1519,33 +784,7 @@ function rest_parse_hex_color( $color ) {
  * }
  */
 function rest_get_date_with_gmt( $date, $is_utc = false ) {
-	/*
-	 * Whether or not the original date actually has a timezone string
-	 * changes the way we need to do timezone conversion.
-	 * Store this info before parsing the date, and use it later.
-	 */
-	$has_timezone = preg_match( '#(Z|[+-]\d{2}(:\d{2})?)$#', $date );
-
-	$date = rest_parse_date( $date );
-
-	if ( false === $date ) {
-		return null;
-	}
-
-	/*
-	 * At this point $date could either be a local date (if we were passed
-	 * a *local* date without a timezone offset) or a UTC date (otherwise).
-	 * Timezone conversion needs to be handled differently between these two cases.
-	 */
-	if ( ! $is_utc && ! $has_timezone ) {
-		$local = gmdate( 'Y-m-d H:i:s', $date );
-		$utc   = get_gmt_from_date( $local );
-	} else {
-		$utc   = gmdate( 'Y-m-d H:i:s', $date );
-		$local = get_date_from_gmt( $utc );
-	}
-
-	return array( $local, $utc );
+	return WP_REST_Api_Functions::rest_get_date_with_gmt( $date, $is_utc );
 }
 
 /**
@@ -1556,7 +795,7 @@ function rest_get_date_with_gmt( $date, $is_utc = false ) {
  * @return int 401 if the user is not logged in, 403 if the user is logged in.
  */
 function rest_authorization_required_code() {
-	return is_user_logged_in() ? 403 : 401;
+	return WP_REST_Api_Functions::rest_authorization_required_code();
 }
 
 /**
@@ -1570,13 +809,7 @@ function rest_authorization_required_code() {
  * @return true|WP_Error
  */
 function rest_validate_request_arg( $value, $request, $param ) {
-	$attributes = $request->get_attributes();
-	if ( ! isset( $attributes['args'][ $param ] ) || ! is_array( $attributes['args'][ $param ] ) ) {
-		return true;
-	}
-	$args = $attributes['args'][ $param ];
-
-	return rest_validate_value_from_schema( $value, $args, $param );
+	return WP_REST_Api_Functions::rest_validate_request_arg( $value, $request, $param );
 }
 
 /**
@@ -1590,13 +823,7 @@ function rest_validate_request_arg( $value, $request, $param ) {
  * @return mixed
  */
 function rest_sanitize_request_arg( $value, $request, $param ) {
-	$attributes = $request->get_attributes();
-	if ( ! isset( $attributes['args'][ $param ] ) || ! is_array( $attributes['args'][ $param ] ) ) {
-		return $value;
-	}
-	$args = $attributes['args'][ $param ];
-
-	return rest_sanitize_value_from_schema( $value, $args, $param );
+	return WP_REST_Api_Functions::rest_sanitize_request_arg( $value, $request, $param );
 }
 
 /**
@@ -1613,15 +840,7 @@ function rest_sanitize_request_arg( $value, $request, $param ) {
  * @return mixed
  */
 function rest_parse_request_arg( $value, $request, $param ) {
-	$is_valid = rest_validate_request_arg( $value, $request, $param );
-
-	if ( is_wp_error( $is_valid ) ) {
-		return $is_valid;
-	}
-
-	$value = rest_sanitize_request_arg( $value, $request, $param );
-
-	return $value;
+	return WP_REST_Api_Functions::rest_parse_request_arg( $value, $request, $param );
 }
 
 /**
@@ -1635,13 +854,7 @@ function rest_parse_request_arg( $value, $request, $param ) {
  * @return string|false The valid IP address, otherwise false.
  */
 function rest_is_ip_address( $ip ) {
-	$ipv4_pattern = '/^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/';
-
-	if ( ! preg_match( $ipv4_pattern, $ip ) && ! WpOrg\Requests\Ipv6::check_ipv6( $ip ) ) {
-		return false;
-	}
-
-	return $ip;
+	return WP_REST_Api_Functions::rest_is_ip_address( $ip );
 }
 
 /**
@@ -1659,16 +872,7 @@ function rest_is_ip_address( $ip ) {
  * )
  */
 function rest_sanitize_boolean( $value ) {
-	// String values are translated to `true`; make sure 'false' is false.
-	if ( is_string( $value ) ) {
-		$value = strtolower( $value );
-		if ( in_array( $value, array( 'false', '0' ), true ) ) {
-			$value = false;
-		}
-	}
-
-	// Everything else will map nicely to boolean.
-	return (bool) $value;
+	return WP_REST_Api_Functions::rest_sanitize_boolean( $value );
 }
 
 /**
@@ -1680,28 +884,7 @@ function rest_sanitize_boolean( $value ) {
  * @return bool True if a boolean, otherwise false.
  */
 function rest_is_boolean( $maybe_bool ) {
-	if ( is_bool( $maybe_bool ) ) {
-		return true;
-	}
-
-	if ( is_string( $maybe_bool ) ) {
-		$maybe_bool = strtolower( $maybe_bool );
-
-		$valid_boolean_values = array(
-			'false',
-			'true',
-			'0',
-			'1',
-		);
-
-		return in_array( $maybe_bool, $valid_boolean_values, true );
-	}
-
-	if ( is_int( $maybe_bool ) ) {
-		return in_array( $maybe_bool, array( 0, 1 ), true );
-	}
-
-	return false;
+	return WP_REST_Api_Functions::rest_is_boolean( $maybe_bool );
 }
 
 /**
@@ -1755,11 +938,7 @@ function rest_is_integer( $maybe_integer ): bool {
  * @return bool
  */
 function rest_is_array( $maybe_array ) {
-	if ( is_scalar( $maybe_array ) ) {
-		$maybe_array = wp_parse_list( $maybe_array );
-	}
-
-	return wp_is_numeric_array( $maybe_array );
+	return WP_REST_Api_Functions::rest_is_array( $maybe_array );
 }
 
 /**
@@ -1771,16 +950,7 @@ function rest_is_array( $maybe_array ) {
  * @return array Returns the array extracted from the value.
  */
 function rest_sanitize_array( $maybe_array ) {
-	if ( is_scalar( $maybe_array ) ) {
-		return wp_parse_list( $maybe_array );
-	}
-
-	if ( ! is_array( $maybe_array ) ) {
-		return array();
-	}
-
-	// Normalize to numeric array so nothing unexpected is in the keys.
-	return array_values( $maybe_array );
+	return WP_REST_Api_Functions::rest_sanitize_array( $maybe_array );
 }
 
 /**
@@ -1792,19 +962,7 @@ function rest_sanitize_array( $maybe_array ) {
  * @return bool True if object like, otherwise false.
  */
 function rest_is_object( $maybe_object ) {
-	if ( '' === $maybe_object ) {
-		return true;
-	}
-
-	if ( $maybe_object instanceof stdClass ) {
-		return true;
-	}
-
-	if ( $maybe_object instanceof JsonSerializable ) {
-		$maybe_object = $maybe_object->jsonSerialize();
-	}
-
-	return is_array( $maybe_object );
+	return WP_REST_Api_Functions::rest_is_object( $maybe_object );
 }
 
 /**
@@ -1816,23 +974,7 @@ function rest_is_object( $maybe_object ) {
  * @return array Returns the object extracted from the value as an associative array.
  */
 function rest_sanitize_object( $maybe_object ) {
-	if ( '' === $maybe_object ) {
-		return array();
-	}
-
-	if ( $maybe_object instanceof stdClass ) {
-		return (array) $maybe_object;
-	}
-
-	if ( $maybe_object instanceof JsonSerializable ) {
-		$maybe_object = $maybe_object->jsonSerialize();
-	}
-
-	if ( ! is_array( $maybe_object ) ) {
-		return array();
-	}
-
-	return $maybe_object;
+	return WP_REST_Api_Functions::rest_sanitize_object( $maybe_object );
 }
 
 /**
@@ -1845,31 +987,7 @@ function rest_sanitize_object( $maybe_object ) {
  * @return string The best matching type, an empty string if no types match.
  */
 function rest_get_best_type_for_value( $value, $types ) {
-	static $checks = array(
-		'array'   => 'rest_is_array',
-		'object'  => 'rest_is_object',
-		'integer' => 'rest_is_integer',
-		'number'  => 'is_numeric',
-		'boolean' => 'rest_is_boolean',
-		'string'  => 'is_string',
-		'null'    => 'is_null',
-	);
-
-	/*
-	 * Both arrays and objects allow empty strings to be converted to their types.
-	 * But the best answer for this type is a string.
-	 */
-	if ( '' === $value && in_array( 'string', $types, true ) ) {
-		return 'string';
-	}
-
-	foreach ( $types as $type ) {
-		if ( isset( $checks[ $type ] ) && $checks[ $type ]( $value ) ) {
-			return $type;
-		}
-	}
-
-	return '';
+	return WP_REST_Api_Functions::rest_get_best_type_for_value( $value, $types );
 }
 
 /**
@@ -1921,22 +1039,7 @@ function rest_handle_multi_type_schema( $value, $args, $param = '' ) {
  * @return bool True if the array contains unique items, false otherwise.
  */
 function rest_validate_array_contains_unique_items( $input_array ) {
-	$seen = array();
-
-	foreach ( $input_array as $item ) {
-		$stabilized = rest_stabilize_value( $item );
-		$key        = serialize( $stabilized );
-
-		if ( ! isset( $seen[ $key ] ) ) {
-			$seen[ $key ] = true;
-
-			continue;
-		}
-
-		return false;
-	}
-
-	return true;
+	return WP_REST_Api_Functions::rest_validate_array_contains_unique_items( $input_array );
 }
 
 /**
@@ -1979,9 +1082,7 @@ function rest_stabilize_value( $value ) {
  * @return bool           True if the pattern matches the given value, false otherwise.
  */
 function rest_validate_json_schema_pattern( $pattern, $value ) {
-	$escaped_pattern = str_replace( '#', '\\#', $pattern );
-
-	return 1 === preg_match( '#' . $escaped_pattern . '#u', $value );
+	return WP_REST_Api_Functions::rest_validate_json_schema_pattern( $pattern, $value );
 }
 
 /**
@@ -1994,15 +1095,7 @@ function rest_validate_json_schema_pattern( $pattern, $value ) {
  * @return array|null      The schema of matching pattern property, or null if no patterns match.
  */
 function rest_find_matching_pattern_property_schema( $property, $args ) {
-	if ( isset( $args['patternProperties'] ) ) {
-		foreach ( $args['patternProperties'] as $pattern => $child_schema ) {
-			if ( rest_validate_json_schema_pattern( $pattern, $property ) ) {
-				return $child_schema;
-			}
-		}
-	}
-
-	return null;
+	return WP_REST_Api_Functions::rest_find_matching_pattern_property_schema( $property, $args );
 }
 
 /**
@@ -2015,26 +1108,7 @@ function rest_find_matching_pattern_property_schema( $property, $args ) {
  * @return WP_Error
  */
 function rest_format_combining_operation_error( $param, $error ) {
-	$position = $error['index'];
-	$reason   = $error['error_object']->get_error_message();
-
-	if ( isset( $error['schema']['title'] ) ) {
-		$title = $error['schema']['title'];
-
-		return new WP_Error(
-			'rest_no_matching_schema',
-			/* translators: 1: Parameter, 2: Schema title, 3: Reason. */
-			sprintf( __( '%1$s is not a valid %2$s. Reason: %3$s' ), $param, $title, $reason ),
-			array( 'position' => $position )
-		);
-	}
-
-	return new WP_Error(
-		'rest_no_matching_schema',
-		/* translators: 1: Parameter, 2: Reason. */
-		sprintf( __( '%1$s does not match the expected format. Reason: %2$s' ), $param, $reason ),
-		array( 'position' => $position )
-	);
+	return WP_REST_Api_Functions::rest_format_combining_operation_error( $param, $error );
 }
 
 /**
@@ -2048,62 +1122,7 @@ function rest_format_combining_operation_error( $param, $error ) {
  * @return WP_Error      The combining operation error.
  */
 function rest_get_combining_operation_error( $value, $param, $errors ) {
-	// If there is only one error, simply return it.
-	if ( 1 === count( $errors ) ) {
-		return rest_format_combining_operation_error( $param, $errors[0] );
-	}
-
-	// Filter out all errors related to type validation.
-	$filtered_errors = array();
-	foreach ( $errors as $error ) {
-		$error_code = $error['error_object']->get_error_code();
-		$error_data = $error['error_object']->get_error_data();
-
-		if ( 'rest_invalid_type' !== $error_code || ( isset( $error_data['param'] ) && $param !== $error_data['param'] ) ) {
-			$filtered_errors[] = $error;
-		}
-	}
-
-	// If there is only one error left, simply return it.
-	if ( 1 === count( $filtered_errors ) ) {
-		return rest_format_combining_operation_error( $param, $filtered_errors[0] );
-	}
-
-	// If there are only errors related to object validation, try choosing the most appropriate one.
-	if ( count( $filtered_errors ) > 1 && 'object' === $filtered_errors[0]['schema']['type'] ) {
-		$result = null;
-		$number = 0;
-
-		foreach ( $filtered_errors as $error ) {
-			if ( isset( $error['schema']['properties'] ) ) {
-				$n = count( array_intersect_key( $error['schema']['properties'], $value ) );
-				if ( $n > $number ) {
-					$result = $error;
-					$number = $n;
-				}
-			}
-		}
-
-		if ( null !== $result ) {
-			return rest_format_combining_operation_error( $param, $result );
-		}
-	}
-
-	// If each schema has a title, include those titles in the error message.
-	$schema_titles = array();
-	foreach ( $errors as $error ) {
-		if ( isset( $error['schema']['title'] ) ) {
-			$schema_titles[] = $error['schema']['title'];
-		}
-	}
-
-	if ( count( $schema_titles ) === count( $errors ) ) {
-		/* translators: 1: Parameter, 2: Schema titles. */
-		return new WP_Error( 'rest_no_matching_schema', wp_sprintf( __( '%1$s is not a valid %2$l.' ), $param, $schema_titles ) );
-	}
-
-	/* translators: %s: Parameter. */
-	return new WP_Error( 'rest_no_matching_schema', sprintf( __( '%s does not match any of the expected formats.' ), $param ) );
+	return WP_REST_Api_Functions::rest_get_combining_operation_error( $value, $param, $errors );
 }
 
 /**
@@ -2117,26 +1136,7 @@ function rest_get_combining_operation_error( $value, $param, $errors ) {
  * @return array|WP_Error The matching schema or WP_Error instance if all schemas do not match.
  */
 function rest_find_any_matching_schema( $value, $args, $param ) {
-	$errors = array();
-
-	foreach ( $args['anyOf'] as $index => $schema ) {
-		if ( ! isset( $schema['type'] ) && isset( $args['type'] ) ) {
-			$schema['type'] = $args['type'];
-		}
-
-		$is_valid = rest_validate_value_from_schema( $value, $schema, $param );
-		if ( ! is_wp_error( $is_valid ) ) {
-			return $schema;
-		}
-
-		$errors[] = array(
-			'error_object' => $is_valid,
-			'schema'       => $schema,
-			'index'        => $index,
-		);
-	}
-
-	return rest_get_combining_operation_error( $value, $param, $errors );
+	return WP_REST_Api_Functions::rest_find_any_matching_schema( $value, $args, $param );
 }
 
 /**
@@ -2151,68 +1151,7 @@ function rest_find_any_matching_schema( $value, $args, $param ) {
  * @return array|WP_Error                The matching schema or WP_Error instance if the number of matching schemas is not equal to one.
  */
 function rest_find_one_matching_schema( $value, $args, $param, $stop_after_first_match = false ) {
-	$matching_schemas = array();
-	$errors           = array();
-
-	foreach ( $args['oneOf'] as $index => $schema ) {
-		if ( ! isset( $schema['type'] ) && isset( $args['type'] ) ) {
-			$schema['type'] = $args['type'];
-		}
-
-		$is_valid = rest_validate_value_from_schema( $value, $schema, $param );
-		if ( ! is_wp_error( $is_valid ) ) {
-			if ( $stop_after_first_match ) {
-				return $schema;
-			}
-
-			$matching_schemas[] = array(
-				'schema_object' => $schema,
-				'index'         => $index,
-			);
-		} else {
-			$errors[] = array(
-				'error_object' => $is_valid,
-				'schema'       => $schema,
-				'index'        => $index,
-			);
-		}
-	}
-
-	if ( ! $matching_schemas ) {
-		return rest_get_combining_operation_error( $value, $param, $errors );
-	}
-
-	if ( count( $matching_schemas ) > 1 ) {
-		$schema_positions = array();
-		$schema_titles    = array();
-
-		foreach ( $matching_schemas as $schema ) {
-			$schema_positions[] = $schema['index'];
-
-			if ( isset( $schema['schema_object']['title'] ) ) {
-				$schema_titles[] = $schema['schema_object']['title'];
-			}
-		}
-
-		// If each schema has a title, include those titles in the error message.
-		if ( count( $schema_titles ) === count( $matching_schemas ) ) {
-			return new WP_Error(
-				'rest_one_of_multiple_matches',
-				/* translators: 1: Parameter, 2: Schema titles. */
-				wp_sprintf( __( '%1$s matches %2$l, but should match only one.' ), $param, $schema_titles ),
-				array( 'positions' => $schema_positions )
-			);
-		}
-
-		return new WP_Error(
-			'rest_one_of_multiple_matches',
-			/* translators: %s: Parameter. */
-			sprintf( __( '%s matches more than one of the expected formats.' ), $param ),
-			array( 'positions' => $schema_positions )
-		);
-	}
-
-	return $matching_schemas[0]['schema_object'];
+	return WP_REST_Api_Functions::rest_find_one_matching_schema( $value, $args, $param, $stop_after_first_match );
 }
 
 /**
@@ -2260,29 +1199,7 @@ function rest_are_values_equal( $value1, $value2 ) {
  * @return true|WP_Error True if the "enum" contains the value or a WP_Error instance otherwise.
  */
 function rest_validate_enum( $value, $args, $param ) {
-	$sanitized_value = rest_sanitize_value_from_schema( $value, $args, $param );
-	if ( is_wp_error( $sanitized_value ) ) {
-		return $sanitized_value;
-	}
-
-	foreach ( $args['enum'] as $enum_value ) {
-		if ( rest_are_values_equal( $sanitized_value, $enum_value ) ) {
-			return true;
-		}
-	}
-
-	$encoded_enum_values = array();
-	foreach ( $args['enum'] as $enum_value ) {
-		$encoded_enum_values[] = is_scalar( $enum_value ) ? $enum_value : wp_json_encode( $enum_value );
-	}
-
-	if ( count( $encoded_enum_values ) === 1 ) {
-		/* translators: 1: Parameter, 2: Valid values. */
-		return new WP_Error( 'rest_not_in_enum', wp_sprintf( __( '%1$s is not %2$s.' ), $param, $encoded_enum_values[0] ) );
-	}
-
-	/* translators: 1: Parameter, 2: List of valid values. */
-	return new WP_Error( 'rest_not_in_enum', wp_sprintf( __( '%1$s is not one of %2$l.' ), $param, $encoded_enum_values ) );
+	return WP_REST_Api_Functions::rest_validate_enum( $value, $args, $param );
 }
 
 /**
@@ -2293,33 +1210,7 @@ function rest_validate_enum( $value, $args, $param ) {
  * @return string[] All valid JSON schema properties.
  */
 function rest_get_allowed_schema_keywords() {
-	return array(
-		'title',
-		'description',
-		'default',
-		'type',
-		'format',
-		'enum',
-		'items',
-		'properties',
-		'additionalProperties',
-		'patternProperties',
-		'minProperties',
-		'maxProperties',
-		'minimum',
-		'maximum',
-		'exclusiveMinimum',
-		'exclusiveMaximum',
-		'multipleOf',
-		'minLength',
-		'maxLength',
-		'pattern',
-		'minItems',
-		'maxItems',
-		'uniqueItems',
-		'anyOf',
-		'oneOf',
-	);
+	return WP_REST_Api_Functions::rest_get_allowed_schema_keywords();
 }
 
 /**
@@ -2489,16 +1380,7 @@ function rest_validate_value_from_schema( $value, $args, $param = '' ) {
  * @return true|WP_Error
  */
 function rest_validate_null_value_from_schema( $value, $param ) {
-	if ( null !== $value ) {
-		return new WP_Error(
-			'rest_invalid_type',
-			/* translators: 1: Parameter, 2: Type name. */
-			sprintf( __( '%1$s is not of type %2$s.' ), $param, 'null' ),
-			array( 'param' => $param )
-		);
-	}
-
-	return true;
+	return WP_REST_Api_Functions::rest_validate_null_value_from_schema( $value, $param );
 }
 
 /**
@@ -2511,16 +1393,7 @@ function rest_validate_null_value_from_schema( $value, $param ) {
  * @return true|WP_Error
  */
 function rest_validate_boolean_value_from_schema( $value, $param ) {
-	if ( ! rest_is_boolean( $value ) ) {
-		return new WP_Error(
-			'rest_invalid_type',
-			/* translators: 1: Parameter, 2: Type name. */
-			sprintf( __( '%1$s is not of type %2$s.' ), $param, 'boolean' ),
-			array( 'param' => $param )
-		);
-	}
-
-	return true;
+	return WP_REST_Api_Functions::rest_validate_boolean_value_from_schema( $value, $param );
 }
 
 /**
@@ -2534,108 +1407,7 @@ function rest_validate_boolean_value_from_schema( $value, $param ) {
  * @return true|WP_Error
  */
 function rest_validate_object_value_from_schema( $value, $args, $param ) {
-	if ( ! rest_is_object( $value ) ) {
-		return new WP_Error(
-			'rest_invalid_type',
-			/* translators: 1: Parameter, 2: Type name. */
-			sprintf( __( '%1$s is not of type %2$s.' ), $param, 'object' ),
-			array( 'param' => $param )
-		);
-	}
-
-	$value = rest_sanitize_object( $value );
-
-	if ( isset( $args['required'] ) && is_array( $args['required'] ) ) { // schema version 4
-		foreach ( $args['required'] as $name ) {
-			if ( ! array_key_exists( $name, $value ) ) {
-				return new WP_Error(
-					'rest_property_required',
-					/* translators: 1: Property of an object, 2: Parameter. */
-					sprintf( __( '%1$s is a required property of %2$s.' ), $name, $param )
-				);
-			}
-		}
-	} elseif ( isset( $args['properties'] ) ) { // schema version 3
-		foreach ( $args['properties'] as $name => $property ) {
-			if ( isset( $property['required'] ) && true === $property['required'] && ! array_key_exists( $name, $value ) ) {
-				return new WP_Error(
-					'rest_property_required',
-					/* translators: 1: Property of an object, 2: Parameter. */
-					sprintf( __( '%1$s is a required property of %2$s.' ), $name, $param )
-				);
-			}
-		}
-	}
-
-	foreach ( $value as $property => $v ) {
-		if ( isset( $args['properties'][ $property ] ) ) {
-			$is_valid = rest_validate_value_from_schema( $v, $args['properties'][ $property ], $param . '[' . $property . ']' );
-			if ( is_wp_error( $is_valid ) ) {
-				return $is_valid;
-			}
-			continue;
-		}
-
-		$pattern_property_schema = rest_find_matching_pattern_property_schema( $property, $args );
-		if ( null !== $pattern_property_schema ) {
-			$is_valid = rest_validate_value_from_schema( $v, $pattern_property_schema, $param . '[' . $property . ']' );
-			if ( is_wp_error( $is_valid ) ) {
-				return $is_valid;
-			}
-			continue;
-		}
-
-		if ( isset( $args['additionalProperties'] ) ) {
-			if ( false === $args['additionalProperties'] ) {
-				return new WP_Error(
-					'rest_additional_properties_forbidden',
-					/* translators: %s: Property of an object. */
-					sprintf( __( '%1$s is not a valid property of Object.' ), $property )
-				);
-			}
-
-			if ( is_array( $args['additionalProperties'] ) ) {
-				$is_valid = rest_validate_value_from_schema( $v, $args['additionalProperties'], $param . '[' . $property . ']' );
-				if ( is_wp_error( $is_valid ) ) {
-					return $is_valid;
-				}
-			}
-		}
-	}
-
-	if ( isset( $args['minProperties'] ) && count( $value ) < $args['minProperties'] ) {
-		return new WP_Error(
-			'rest_too_few_properties',
-			sprintf(
-				/* translators: 1: Parameter, 2: Number. */
-				_n(
-					'%1$s must contain at least %2$s property.',
-					'%1$s must contain at least %2$s properties.',
-					$args['minProperties']
-				),
-				$param,
-				number_format_i18n( $args['minProperties'] )
-			)
-		);
-	}
-
-	if ( isset( $args['maxProperties'] ) && count( $value ) > $args['maxProperties'] ) {
-		return new WP_Error(
-			'rest_too_many_properties',
-			sprintf(
-				/* translators: 1: Parameter, 2: Number. */
-				_n(
-					'%1$s must contain at most %2$s property.',
-					'%1$s must contain at most %2$s properties.',
-					$args['maxProperties']
-				),
-				$param,
-				number_format_i18n( $args['maxProperties'] )
-			)
-		);
-	}
-
-	return true;
+	return WP_REST_Api_Functions::rest_validate_object_value_from_schema( $value, $args, $param );
 }
 
 /**
@@ -2649,64 +1421,7 @@ function rest_validate_object_value_from_schema( $value, $args, $param ) {
  * @return true|WP_Error
  */
 function rest_validate_array_value_from_schema( $value, $args, $param ) {
-	if ( ! rest_is_array( $value ) ) {
-		return new WP_Error(
-			'rest_invalid_type',
-			/* translators: 1: Parameter, 2: Type name. */
-			sprintf( __( '%1$s is not of type %2$s.' ), $param, 'array' ),
-			array( 'param' => $param )
-		);
-	}
-
-	$value = rest_sanitize_array( $value );
-
-	if ( isset( $args['items'] ) ) {
-		foreach ( $value as $index => $v ) {
-			$is_valid = rest_validate_value_from_schema( $v, $args['items'], $param . '[' . $index . ']' );
-			if ( is_wp_error( $is_valid ) ) {
-				return $is_valid;
-			}
-		}
-	}
-
-	if ( isset( $args['minItems'] ) && count( $value ) < $args['minItems'] ) {
-		return new WP_Error(
-			'rest_too_few_items',
-			sprintf(
-				/* translators: 1: Parameter, 2: Number. */
-				_n(
-					'%1$s must contain at least %2$s item.',
-					'%1$s must contain at least %2$s items.',
-					$args['minItems']
-				),
-				$param,
-				number_format_i18n( $args['minItems'] )
-			)
-		);
-	}
-
-	if ( isset( $args['maxItems'] ) && count( $value ) > $args['maxItems'] ) {
-		return new WP_Error(
-			'rest_too_many_items',
-			sprintf(
-				/* translators: 1: Parameter, 2: Number. */
-				_n(
-					'%1$s must contain at most %2$s item.',
-					'%1$s must contain at most %2$s items.',
-					$args['maxItems']
-				),
-				$param,
-				number_format_i18n( $args['maxItems'] )
-			)
-		);
-	}
-
-	if ( ! empty( $args['uniqueItems'] ) && ! rest_validate_array_contains_unique_items( $value ) ) {
-		/* translators: %s: Parameter. */
-		return new WP_Error( 'rest_duplicate_items', sprintf( __( '%s has duplicate items.' ), $param ) );
-	}
-
-	return true;
+	return WP_REST_Api_Functions::rest_validate_array_value_from_schema( $value, $args, $param );
 }
 
 /**
@@ -2720,122 +1435,7 @@ function rest_validate_array_value_from_schema( $value, $args, $param ) {
  * @return true|WP_Error
  */
 function rest_validate_number_value_from_schema( $value, $args, $param ) {
-	if ( ! is_numeric( $value ) ) {
-		return new WP_Error(
-			'rest_invalid_type',
-			/* translators: 1: Parameter, 2: Type name. */
-			sprintf( __( '%1$s is not of type %2$s.' ), $param, $args['type'] ),
-			array( 'param' => $param )
-		);
-	}
-
-	if ( isset( $args['multipleOf'] ) && fmod( $value, $args['multipleOf'] ) !== 0.0 ) {
-		return new WP_Error(
-			'rest_invalid_multiple',
-			/* translators: 1: Parameter, 2: Multiplier. */
-			sprintf( __( '%1$s must be a multiple of %2$s.' ), $param, $args['multipleOf'] )
-		);
-	}
-
-	if ( isset( $args['minimum'] ) && ! isset( $args['maximum'] ) ) {
-		if ( ! empty( $args['exclusiveMinimum'] ) && $value <= $args['minimum'] ) {
-			return new WP_Error(
-				'rest_out_of_bounds',
-				/* translators: 1: Parameter, 2: Minimum number. */
-				sprintf( __( '%1$s must be greater than %2$d' ), $param, $args['minimum'] )
-			);
-		}
-
-		if ( empty( $args['exclusiveMinimum'] ) && $value < $args['minimum'] ) {
-			return new WP_Error(
-				'rest_out_of_bounds',
-				/* translators: 1: Parameter, 2: Minimum number. */
-				sprintf( __( '%1$s must be greater than or equal to %2$d' ), $param, $args['minimum'] )
-			);
-		}
-	}
-
-	if ( isset( $args['maximum'] ) && ! isset( $args['minimum'] ) ) {
-		if ( ! empty( $args['exclusiveMaximum'] ) && $value >= $args['maximum'] ) {
-			return new WP_Error(
-				'rest_out_of_bounds',
-				/* translators: 1: Parameter, 2: Maximum number. */
-				sprintf( __( '%1$s must be less than %2$d' ), $param, $args['maximum'] )
-			);
-		}
-
-		if ( empty( $args['exclusiveMaximum'] ) && $value > $args['maximum'] ) {
-			return new WP_Error(
-				'rest_out_of_bounds',
-				/* translators: 1: Parameter, 2: Maximum number. */
-				sprintf( __( '%1$s must be less than or equal to %2$d' ), $param, $args['maximum'] )
-			);
-		}
-	}
-
-	if ( isset( $args['minimum'], $args['maximum'] ) ) {
-		if ( ! empty( $args['exclusiveMinimum'] ) && ! empty( $args['exclusiveMaximum'] ) ) {
-			if ( $value >= $args['maximum'] || $value <= $args['minimum'] ) {
-				return new WP_Error(
-					'rest_out_of_bounds',
-					sprintf(
-						/* translators: 1: Parameter, 2: Minimum number, 3: Maximum number. */
-						__( '%1$s must be between %2$d (exclusive) and %3$d (exclusive)' ),
-						$param,
-						$args['minimum'],
-						$args['maximum']
-					)
-				);
-			}
-		}
-
-		if ( ! empty( $args['exclusiveMinimum'] ) && empty( $args['exclusiveMaximum'] ) ) {
-			if ( $value > $args['maximum'] || $value <= $args['minimum'] ) {
-				return new WP_Error(
-					'rest_out_of_bounds',
-					sprintf(
-						/* translators: 1: Parameter, 2: Minimum number, 3: Maximum number. */
-						__( '%1$s must be between %2$d (exclusive) and %3$d (inclusive)' ),
-						$param,
-						$args['minimum'],
-						$args['maximum']
-					)
-				);
-			}
-		}
-
-		if ( ! empty( $args['exclusiveMaximum'] ) && empty( $args['exclusiveMinimum'] ) ) {
-			if ( $value >= $args['maximum'] || $value < $args['minimum'] ) {
-				return new WP_Error(
-					'rest_out_of_bounds',
-					sprintf(
-						/* translators: 1: Parameter, 2: Minimum number, 3: Maximum number. */
-						__( '%1$s must be between %2$d (inclusive) and %3$d (exclusive)' ),
-						$param,
-						$args['minimum'],
-						$args['maximum']
-					)
-				);
-			}
-		}
-
-		if ( empty( $args['exclusiveMinimum'] ) && empty( $args['exclusiveMaximum'] ) ) {
-			if ( $value > $args['maximum'] || $value < $args['minimum'] ) {
-				return new WP_Error(
-					'rest_out_of_bounds',
-					sprintf(
-						/* translators: 1: Parameter, 2: Minimum number, 3: Maximum number. */
-						__( '%1$s must be between %2$d (inclusive) and %3$d (inclusive)' ),
-						$param,
-						$args['minimum'],
-						$args['maximum']
-					)
-				);
-			}
-		}
-	}
-
-	return true;
+	return WP_REST_Api_Functions::rest_validate_number_value_from_schema( $value, $args, $param );
 }
 
 /**
@@ -2849,56 +1449,7 @@ function rest_validate_number_value_from_schema( $value, $args, $param ) {
  * @return true|WP_Error
  */
 function rest_validate_string_value_from_schema( $value, $args, $param ) {
-	if ( ! is_string( $value ) ) {
-		return new WP_Error(
-			'rest_invalid_type',
-			/* translators: 1: Parameter, 2: Type name. */
-			sprintf( __( '%1$s is not of type %2$s.' ), $param, 'string' ),
-			array( 'param' => $param )
-		);
-	}
-
-	if ( isset( $args['minLength'] ) && mb_strlen( $value ) < $args['minLength'] ) {
-		return new WP_Error(
-			'rest_too_short',
-			sprintf(
-				/* translators: 1: Parameter, 2: Number of characters. */
-				_n(
-					'%1$s must be at least %2$s character long.',
-					'%1$s must be at least %2$s characters long.',
-					$args['minLength']
-				),
-				$param,
-				number_format_i18n( $args['minLength'] )
-			)
-		);
-	}
-
-	if ( isset( $args['maxLength'] ) && mb_strlen( $value ) > $args['maxLength'] ) {
-		return new WP_Error(
-			'rest_too_long',
-			sprintf(
-				/* translators: 1: Parameter, 2: Number of characters. */
-				_n(
-					'%1$s must be at most %2$s character long.',
-					'%1$s must be at most %2$s characters long.',
-					$args['maxLength']
-				),
-				$param,
-				number_format_i18n( $args['maxLength'] )
-			)
-		);
-	}
-
-	if ( isset( $args['pattern'] ) && ! rest_validate_json_schema_pattern( $args['pattern'], $value ) ) {
-		return new WP_Error(
-			'rest_invalid_pattern',
-			/* translators: 1: Parameter, 2: Pattern. */
-			sprintf( __( '%1$s does not match pattern %2$s.' ), $param, $args['pattern'] )
-		);
-	}
-
-	return true;
+	return WP_REST_Api_Functions::rest_validate_string_value_from_schema( $value, $args, $param );
 }
 
 /**
@@ -2912,21 +1463,7 @@ function rest_validate_string_value_from_schema( $value, $args, $param ) {
  * @return true|WP_Error
  */
 function rest_validate_integer_value_from_schema( $value, $args, $param ) {
-	$is_valid_number = rest_validate_number_value_from_schema( $value, $args, $param );
-	if ( is_wp_error( $is_valid_number ) ) {
-		return $is_valid_number;
-	}
-
-	if ( ! rest_is_integer( $value ) ) {
-		return new WP_Error(
-			'rest_invalid_type',
-			/* translators: 1: Parameter, 2: Type name. */
-			sprintf( __( '%1$s is not of type %2$s.' ), $param, 'integer' ),
-			array( 'param' => $param )
-		);
-	}
-
-	return true;
+	return WP_REST_Api_Functions::rest_validate_integer_value_from_schema( $value, $args, $param );
 }
 
 /**
@@ -3105,75 +1642,7 @@ function rest_sanitize_value_from_schema( $value, $args, $param = '' ) {
  * @return array Modified reduce accumulator.
  */
 function rest_preload_api_request( $memo, $path ) {
-	/*
-	 * array_reduce() doesn't support passing an array in PHP 5.2,
-	 * so we need to make sure we start with one.
-	 */
-	if ( ! is_array( $memo ) ) {
-		$memo = array();
-	}
-
-	if ( empty( $path ) ) {
-		return $memo;
-	}
-
-	$method = 'GET';
-	if ( is_array( $path ) && 2 === count( $path ) ) {
-		$method = end( $path );
-		$path   = reset( $path );
-
-		if ( ! in_array( $method, array( 'GET', 'OPTIONS' ), true ) ) {
-			$method = 'GET';
-		}
-	}
-
-	// Remove trailing slashes at the end of the REST API path (query part).
-	$path = untrailingslashit( $path );
-	if ( empty( $path ) ) {
-		$path = '/';
-	}
-
-	$path_parts = parse_url( $path );
-	if ( false === $path_parts ) {
-		return $memo;
-	}
-
-	if ( isset( $path_parts['path'] ) && '/' !== $path_parts['path'] ) {
-		// Remove trailing slashes from the "path" part of the REST API path.
-		$path_parts['path'] = untrailingslashit( $path_parts['path'] );
-		$path               = str_contains( $path, '?' ) ?
-			$path_parts['path'] . '?' . ( $path_parts['query'] ?? '' ) :
-			$path_parts['path'];
-	}
-
-	$request = new WP_REST_Request( $method, $path_parts['path'] );
-	if ( ! empty( $path_parts['query'] ) ) {
-		parse_str( $path_parts['query'], $query_params );
-		$request->set_query_params( $query_params );
-	}
-
-	$response = rest_do_request( $request );
-	if ( 200 === $response->status ) {
-		$server = rest_get_server();
-		/** This filter is documented in wp-includes/rest-api/class-wp-rest-server.php */
-		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $response ), $server, $request );
-		$embed    = $request->has_param( '_embed' ) ? rest_parse_embed_param( $request['_embed'] ) : false;
-		$data     = $server->response_to_data( $response, $embed );
-
-		if ( 'OPTIONS' === $method ) {
-			$memo[ $method ][ $path ] = array(
-				'body'    => $data,
-				'headers' => $response->headers,
-			);
-		} else {
-			$memo[ $path ] = array(
-				'body'    => $data,
-				'headers' => $response->headers,
-			);
-		}
-	}
-
-	return $memo;
+	return WP_REST_Api_Functions::rest_preload_api_request( $memo, $path );
 }
 
 /**
@@ -3185,17 +1654,7 @@ function rest_preload_api_request( $memo, $path ) {
  * @return true|string[] Either true to embed all embeds, or a list of relations to embed.
  */
 function rest_parse_embed_param( $embed ) {
-	if ( ! $embed || 'true' === $embed || '1' === $embed ) {
-		return true;
-	}
-
-	$rels = wp_parse_list( $embed );
-
-	if ( ! $rels ) {
-		return true;
-	}
-
-	return $rels;
+	return WP_REST_Api_Functions::rest_parse_embed_param( $embed );
 }
 
 /**
@@ -3211,99 +1670,7 @@ function rest_parse_embed_param( $embed ) {
  * @return array|object The filtered response data.
  */
 function rest_filter_response_by_context( $response_data, $schema, $context ) {
-	if ( isset( $schema['anyOf'] ) ) {
-		$matching_schema = rest_find_any_matching_schema( $response_data, $schema, '' );
-		if ( ! is_wp_error( $matching_schema ) ) {
-			if ( ! isset( $schema['type'] ) ) {
-				$schema['type'] = $matching_schema['type'];
-			}
-
-			$response_data = rest_filter_response_by_context( $response_data, $matching_schema, $context );
-		}
-	}
-
-	if ( isset( $schema['oneOf'] ) ) {
-		$matching_schema = rest_find_one_matching_schema( $response_data, $schema, '', true );
-		if ( ! is_wp_error( $matching_schema ) ) {
-			if ( ! isset( $schema['type'] ) ) {
-				$schema['type'] = $matching_schema['type'];
-			}
-
-			$response_data = rest_filter_response_by_context( $response_data, $matching_schema, $context );
-		}
-	}
-
-	if ( ! is_array( $response_data ) && ! is_object( $response_data ) ) {
-		return $response_data;
-	}
-
-	if ( isset( $schema['type'] ) ) {
-		$type = $schema['type'];
-	} elseif ( isset( $schema['properties'] ) ) {
-		$type = 'object'; // Back compat if a developer accidentally omitted the type.
-	} else {
-		return $response_data;
-	}
-
-	$is_array_type  = 'array' === $type || ( is_array( $type ) && in_array( 'array', $type, true ) );
-	$is_object_type = 'object' === $type || ( is_array( $type ) && in_array( 'object', $type, true ) );
-
-	if ( $is_array_type && $is_object_type ) {
-		if ( rest_is_array( $response_data ) ) {
-			$is_object_type = false;
-		} else {
-			$is_array_type = false;
-		}
-	}
-
-	$has_additional_properties = $is_object_type && isset( $schema['additionalProperties'] ) && is_array( $schema['additionalProperties'] );
-
-	foreach ( $response_data as $key => $value ) {
-		$check = array();
-
-		if ( $is_array_type ) {
-			$check = $schema['items'] ?? array();
-		} elseif ( $is_object_type ) {
-			if ( isset( $schema['properties'][ $key ] ) ) {
-				$check = $schema['properties'][ $key ];
-			} else {
-				$pattern_property_schema = rest_find_matching_pattern_property_schema( $key, $schema );
-				if ( null !== $pattern_property_schema ) {
-					$check = $pattern_property_schema;
-				} elseif ( $has_additional_properties ) {
-					$check = $schema['additionalProperties'];
-				}
-			}
-		}
-
-		if ( ! isset( $check['context'] ) ) {
-			continue;
-		}
-
-		if ( ! in_array( $context, $check['context'], true ) ) {
-			if ( $is_array_type ) {
-				// All array items share schema, so there's no need to check each one.
-				$response_data = array();
-				break;
-			}
-
-			if ( is_object( $response_data ) ) {
-				unset( $response_data->$key );
-			} else {
-				unset( $response_data[ $key ] );
-			}
-		} elseif ( is_array( $value ) || is_object( $value ) ) {
-			$new_value = rest_filter_response_by_context( $value, $check, $context );
-
-			if ( is_object( $response_data ) ) {
-				$response_data->$key = $new_value;
-			} else {
-				$response_data[ $key ] = $new_value;
-			}
-		}
-	}
-
-	return $response_data;
+	return WP_REST_Api_Functions::rest_filter_response_by_context( $response_data, $schema, $context );
 }
 
 /**
@@ -3316,33 +1683,7 @@ function rest_filter_response_by_context( $response_data, $schema, $context ) {
  * @return array The modified schema.
  */
 function rest_default_additional_properties_to_false( $schema ) {
-	$type = (array) $schema['type'];
-
-	if ( in_array( 'object', $type, true ) ) {
-		if ( isset( $schema['properties'] ) ) {
-			foreach ( $schema['properties'] as $key => $child_schema ) {
-				$schema['properties'][ $key ] = rest_default_additional_properties_to_false( $child_schema );
-			}
-		}
-
-		if ( isset( $schema['patternProperties'] ) ) {
-			foreach ( $schema['patternProperties'] as $key => $child_schema ) {
-				$schema['patternProperties'][ $key ] = rest_default_additional_properties_to_false( $child_schema );
-			}
-		}
-
-		if ( ! isset( $schema['additionalProperties'] ) ) {
-			$schema['additionalProperties'] = false;
-		}
-	}
-
-	if ( in_array( 'array', $type, true ) ) {
-		if ( isset( $schema['items'] ) ) {
-			$schema['items'] = rest_default_additional_properties_to_false( $schema['items'] );
-		}
-	}
-
-	return $schema;
+	return WP_REST_Api_Functions::rest_default_additional_properties_to_false( $schema );
 }
 
 /**
@@ -3355,28 +1696,7 @@ function rest_default_additional_properties_to_false( $schema ) {
  *                or an empty string if there is not a route.
  */
 function rest_get_route_for_post( $post ) {
-	$post = get_post( $post );
-
-	if ( ! $post instanceof WP_Post ) {
-		return '';
-	}
-
-	$post_type_route = rest_get_route_for_post_type_items( $post->post_type );
-	if ( ! $post_type_route ) {
-		return '';
-	}
-
-	$route = sprintf( '%s/%d', $post_type_route, $post->ID );
-
-	/**
-	 * Filters the REST API route for a post.
-	 *
-	 * @since 5.5.0
-	 *
-	 * @param string  $route The route path.
-	 * @param WP_Post $post  The post object.
-	 */
-	return apply_filters( 'rest_route_for_post', $route, $post );
+	return WP_REST_Api_Functions::rest_get_route_for_post( $post );
 }
 
 /**
@@ -3389,28 +1709,7 @@ function rest_get_route_for_post( $post ) {
  *                or an empty string if there is not a route.
  */
 function rest_get_route_for_post_type_items( $post_type ) {
-	$post_type = get_post_type_object( $post_type );
-	if ( ! $post_type ) {
-		return '';
-	}
-
-	if ( ! $post_type->show_in_rest ) {
-		return '';
-	}
-
-	$namespace = ! empty( $post_type->rest_namespace ) ? $post_type->rest_namespace : 'wp/v2';
-	$rest_base = ! empty( $post_type->rest_base ) ? $post_type->rest_base : $post_type->name;
-	$route     = sprintf( '/%s/%s', $namespace, $rest_base );
-
-	/**
-	 * Filters the REST API route for a post type.
-	 *
-	 * @since 5.9.0
-	 *
-	 * @param string       $route      The route path.
-	 * @param WP_Post_Type $post_type  The post type object.
-	 */
-	return apply_filters( 'rest_route_for_post_type_items', $route, $post_type );
+	return WP_REST_Api_Functions::rest_get_route_for_post_type_items( $post_type );
 }
 
 /**
@@ -3423,28 +1722,7 @@ function rest_get_route_for_post_type_items( $post_type ) {
  *                or an empty string if there is not a route.
  */
 function rest_get_route_for_term( $term ) {
-	$term = get_term( $term );
-
-	if ( ! $term instanceof WP_Term ) {
-		return '';
-	}
-
-	$taxonomy_route = rest_get_route_for_taxonomy_items( $term->taxonomy );
-	if ( ! $taxonomy_route ) {
-		return '';
-	}
-
-	$route = sprintf( '%s/%d', $taxonomy_route, $term->term_id );
-
-	/**
-	 * Filters the REST API route for a term.
-	 *
-	 * @since 5.5.0
-	 *
-	 * @param string  $route The route path.
-	 * @param WP_Term $term  The term object.
-	 */
-	return apply_filters( 'rest_route_for_term', $route, $term );
+	return WP_REST_Api_Functions::rest_get_route_for_term( $term );
 }
 
 /**
@@ -3456,28 +1734,7 @@ function rest_get_route_for_term( $term ) {
  * @return string The route path with a leading slash for the given taxonomy.
  */
 function rest_get_route_for_taxonomy_items( $taxonomy ) {
-	$taxonomy = get_taxonomy( $taxonomy );
-	if ( ! $taxonomy ) {
-		return '';
-	}
-
-	if ( ! $taxonomy->show_in_rest ) {
-		return '';
-	}
-
-	$namespace = ! empty( $taxonomy->rest_namespace ) ? $taxonomy->rest_namespace : 'wp/v2';
-	$rest_base = ! empty( $taxonomy->rest_base ) ? $taxonomy->rest_base : $taxonomy->name;
-	$route     = sprintf( '/%s/%s', $namespace, $rest_base );
-
-	/**
-	 * Filters the REST API route for a taxonomy.
-	 *
-	 * @since 5.9.0
-	 *
-	 * @param string      $route    The route path.
-	 * @param WP_Taxonomy $taxonomy The taxonomy object.
-	 */
-	return apply_filters( 'rest_route_for_taxonomy_items', $route, $taxonomy );
+	return WP_REST_Api_Functions::rest_get_route_for_taxonomy_items( $taxonomy );
 }
 
 /**
@@ -3488,24 +1745,7 @@ function rest_get_route_for_taxonomy_items( $taxonomy ) {
  * @return string The REST route of the resource, or an empty string if no resource identified.
  */
 function rest_get_queried_resource_route() {
-	if ( is_singular() ) {
-		$route = rest_get_route_for_post( get_queried_object() );
-	} elseif ( is_category() || is_tag() || is_tax() ) {
-		$route = rest_get_route_for_term( get_queried_object() );
-	} elseif ( is_author() ) {
-		$route = '/wp/v2/users/' . get_queried_object_id();
-	} else {
-		$route = '';
-	}
-
-	/**
-	 * Filters the REST route for the currently queried object.
-	 *
-	 * @since 5.5.0
-	 *
-	 * @param string $link The route with a leading slash, or an empty string.
-	 */
-	return apply_filters( 'rest_queried_resource_route', $route );
+	return WP_REST_Api_Functions::rest_get_queried_resource_route();
 }
 
 /**
@@ -3520,57 +1760,7 @@ function rest_get_queried_resource_route() {
  * @return array The endpoint arguments.
  */
 function rest_get_endpoint_args_for_schema( $schema, $method = WP_REST_Server::CREATABLE ) {
-
-	$schema_properties       = ! empty( $schema['properties'] ) ? $schema['properties'] : array();
-	$endpoint_args           = array();
-	$valid_schema_properties = rest_get_allowed_schema_keywords();
-	$valid_schema_properties = array_diff( $valid_schema_properties, array( 'default', 'required' ) );
-
-	foreach ( $schema_properties as $field_id => $params ) {
-
-		// Arguments specified as `readonly` are not allowed to be set.
-		if ( ! empty( $params['readonly'] ) ) {
-			continue;
-		}
-
-		$endpoint_args[ $field_id ] = array(
-			'validate_callback' => 'rest_validate_request_arg',
-			'sanitize_callback' => 'rest_sanitize_request_arg',
-		);
-
-		if ( WP_REST_Server::CREATABLE === $method && isset( $params['default'] ) ) {
-			$endpoint_args[ $field_id ]['default'] = $params['default'];
-		}
-
-		if ( WP_REST_Server::CREATABLE === $method && ! empty( $params['required'] ) ) {
-			$endpoint_args[ $field_id ]['required'] = true;
-		}
-
-		foreach ( $valid_schema_properties as $schema_prop ) {
-			if ( isset( $params[ $schema_prop ] ) ) {
-				$endpoint_args[ $field_id ][ $schema_prop ] = $params[ $schema_prop ];
-			}
-		}
-
-		// Merge in any options provided by the schema property.
-		if ( isset( $params['arg_options'] ) ) {
-
-			// Only use required / default from arg_options on CREATABLE endpoints.
-			if ( WP_REST_Server::CREATABLE !== $method ) {
-				$params['arg_options'] = array_diff_key(
-					$params['arg_options'],
-					array(
-						'required' => '',
-						'default'  => '',
-					)
-				);
-			}
-
-			$endpoint_args[ $field_id ] = array_merge( $endpoint_args[ $field_id ], $params['arg_options'] );
-		}
-	}
-
-	return $endpoint_args;
+	return WP_REST_Api_Functions::rest_get_endpoint_args_for_schema( $schema, $method );
 }
 
 /**
@@ -3589,10 +1779,7 @@ function rest_get_endpoint_args_for_schema( $schema, $method = WP_REST_Server::C
  * @return bool Whether to short-circuit the update.
  */
 function rest_restrict_privacy_policy_page_setting_update( $updated, $name ) {
-	if ( 'page_for_privacy_policy' === $name && ! current_user_can( 'manage_privacy_options' ) ) {
-		return true;
-	}
-	return $updated;
+	return WP_REST_Api_Functions::rest_restrict_privacy_policy_page_setting_update( $updated, $name );
 }
 
 /**
@@ -3666,25 +1853,5 @@ function rest_convert_error_to_response( $error ) {
  * @return bool True if a REST endpoint request is currently being handled, false otherwise.
  */
 function wp_is_rest_endpoint() {
-	/* @var WP_REST_Server $wp_rest_server */
-	global $wp_rest_server;
-
-	// Check whether this is a standalone REST request.
-	$is_rest_endpoint = wp_is_serving_rest_request();
-	if ( ! $is_rest_endpoint ) {
-		// Otherwise, check whether an internal REST request is currently being handled.
-		$is_rest_endpoint = isset( $wp_rest_server )
-			&& $wp_rest_server->is_dispatching();
-	}
-
-	/**
-	 * Filters whether a REST endpoint request is currently being handled.
-	 *
-	 * This may be a standalone REST API request, or an internal request dispatched from within a regular page load.
-	 *
-	 * @since 6.5.0
-	 *
-	 * @param bool $is_request_endpoint Whether a REST endpoint request is currently being handled.
-	 */
-	return (bool) apply_filters( 'wp_is_rest_endpoint', $is_rest_endpoint );
+	return WP_REST_Api_Functions::wp_is_rest_endpoint();
 }
