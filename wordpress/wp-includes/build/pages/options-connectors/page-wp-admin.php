@@ -23,7 +23,9 @@ $wp_options_connectors_wp_admin_menu_items = array();
  * @param string|null $route_module   Script module ID for route lifecycle hooks.
  */
 function wp_register_options_connectors_wp_admin_route( $path, $content_module = null, $route_module = null ) {
-	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_register_options_connectors_wp_admin_route( $path, $content_module, $route_module );
+	global $wp_options_connectors_wp_admin_routes;
+
+	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_register_options_connectors_wp_admin_route( $wp_options_connectors_wp_admin_routes, $path, $content_module, $route_module );
 }
 
 /**
@@ -36,7 +38,9 @@ function wp_register_options_connectors_wp_admin_route( $path, $content_module =
  * @param string $parent_id Optional. Parent menu item ID.
  */
 function wp_register_options_connectors_wp_admin_menu_item( $id, $label, $to, $parent_id = '' ) {
-	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_register_options_connectors_wp_admin_menu_item( $id, $label, $to, $parent_id );
+	global $wp_options_connectors_wp_admin_menu_items;
+
+	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_register_options_connectors_wp_admin_menu_item( $wp_options_connectors_wp_admin_menu_items, $id, $label, $to, $parent_id );
 }
 
 /**
@@ -45,7 +49,9 @@ function wp_register_options_connectors_wp_admin_menu_item( $id, $label, $to, $p
  * @return array Array of route objects.
  */
 function wp_get_options_connectors_wp_admin_routes() {
-	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_get_options_connectors_wp_admin_routes();
+	global $wp_options_connectors_wp_admin_routes;
+
+	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_get_options_connectors_wp_admin_routes( $wp_options_connectors_wp_admin_routes );
 }
 
 /**
@@ -54,7 +60,9 @@ function wp_get_options_connectors_wp_admin_routes() {
  * @return array Array of menu item objects.
  */
 function wp_get_options_connectors_wp_admin_menu_items() {
-	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_get_options_connectors_wp_admin_menu_items();
+	global $wp_options_connectors_wp_admin_menu_items;
+
+	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_get_options_connectors_wp_admin_menu_items( $wp_options_connectors_wp_admin_menu_items );
 }
 
 /**
@@ -72,7 +80,9 @@ function wp_options_connectors_wp_admin_preload_data() {
  * @param string $hook_suffix The current admin page.
  */
 function wp_options_connectors_wp_admin_enqueue_scripts( $hook_suffix ) {
-	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_options_connectors_wp_admin_enqueue_scripts( $hook_suffix );
+	global $wp_options_connectors_wp_admin_routes;
+
+	return WP_Build_Pages_Options_Connectors_Page_Wp_Admin_Functions::wp_options_connectors_wp_admin_enqueue_scripts( $_GET, $wp_options_connectors_wp_admin_routes, $hook_suffix );
 }
 
 /**
