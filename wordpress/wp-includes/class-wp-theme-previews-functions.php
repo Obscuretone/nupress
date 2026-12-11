@@ -7,12 +7,12 @@
 
 class WP_Theme_Previews_Functions {
 	/** @see wp_get_theme_preview_path() */
-	public static function wp_get_theme_preview_path( $current_stylesheet = null ) {
+	public static function wp_get_theme_preview_path( &$request_get, $current_stylesheet = null ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 			return $current_stylesheet;
 		}
 
-		$preview_stylesheet = ! empty( $_GET['wp_theme_preview'] ) ? WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_GET['wp_theme_preview'] ) ) : null;
+		$preview_stylesheet = ! empty( $request_get['wp_theme_preview'] ) ? WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $request_get['wp_theme_preview'] ) ) : null;
 		$wp_theme           = WP_Theme_Functions::wp_get_theme( $preview_stylesheet );
 		if ( ! WP_Load_Functions::is_wp_error( $wp_theme->errors() ) ) {
 			if ( \current_filter() === 'template' ) {
@@ -28,7 +28,7 @@ class WP_Theme_Previews_Functions {
 	}
 
 	/** @see wp_attach_theme_preview_middleware() */
-	public static function wp_attach_theme_preview_middleware() {
+	public static function wp_attach_theme_preview_middleware( &$request_get ) {
 		// Don't allow non-admins to preview themes.
 		if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 			return;
@@ -38,15 +38,15 @@ class WP_Theme_Previews_Functions {
 			'wp-api-fetch',
 			sprintf(
 				'wp.apiFetch.use( wp.apiFetch.createThemePreviewMiddleware( %s ) );',
-				WP_Functions_Functions::wp_json_encode( WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $_GET['wp_theme_preview'] ) ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
+				WP_Functions_Functions::wp_json_encode( WP_Formatting_Functions::sanitize_text_field( WP_Formatting_Functions::wp_unslash( $request_get['wp_theme_preview'] ) ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES )
 			),
 			'after'
 		);
 	}
 
 	/** @see wp_initialize_theme_preview_hooks() */
-	public static function wp_initialize_theme_preview_hooks() {
-		if ( ! empty( $_GET['wp_theme_preview'] ) ) {
+	public static function wp_initialize_theme_preview_hooks( &$request_get ) {
+		if ( ! empty( $request_get['wp_theme_preview'] ) ) {
 			\add_filter( 'stylesheet', 'wp_get_theme_preview_path' );
 			\add_filter( 'template', 'wp_get_theme_preview_path' );
 			WP_Plugin_Functions::add_action( 'init', 'wp_attach_theme_preview_middleware' );
@@ -56,7 +56,7 @@ class WP_Theme_Previews_Functions {
 
 	/** @see wp_block_theme_activate_nonce() */
 	public static function wp_block_theme_activate_nonce() {
-		$nonce_handle = 'switch-theme_' . WP_Theme_Previews_Functions::wp_get_theme_preview_path();
+		$nonce_handle = 'switch-theme_' . \wp_get_theme_preview_path();
 		?>
 	<script>
 		window.WP_BLOCK_THEME_ACTIVATE_NONCE = <?php echo WP_Functions_Functions::wp_json_encode( wp_create_nonce( $nonce_handle ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); ?>;
@@ -83,7 +83,7 @@ class WP_Theme_Previews_Functions {
 		 * @return string The previewed theme's stylesheet or template path.
 		 */
 		function wp_get_theme_preview_path( $current_stylesheet = null ) {
-			return WP_Theme_Previews_Functions::wp_get_theme_preview_path( $current_stylesheet );
+			return WP_Theme_Previews_Functions::wp_get_theme_preview_path( $_GET, $current_stylesheet );
 		}
 
 		/**
@@ -93,7 +93,7 @@ class WP_Theme_Previews_Functions {
 		 * @since 6.3.0
 		 */
 		function wp_attach_theme_preview_middleware() {
-			return WP_Theme_Previews_Functions::wp_attach_theme_preview_middleware();
+			return WP_Theme_Previews_Functions::wp_attach_theme_preview_middleware( $_GET );
 		}
 
 		/**
@@ -120,7 +120,7 @@ class WP_Theme_Previews_Functions {
 		 * @since 6.3.2
 		 */
 		function wp_initialize_theme_preview_hooks() {
-			return WP_Theme_Previews_Functions::wp_initialize_theme_preview_hooks();
+			return WP_Theme_Previews_Functions::wp_initialize_theme_preview_hooks( $_GET );
 		}
 	}
 }
