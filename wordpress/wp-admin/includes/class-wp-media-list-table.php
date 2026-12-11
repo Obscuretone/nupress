@@ -48,7 +48,9 @@ class WP_Media_List_Table extends WP_List_Table {
 	 *
 	 * @param array $args An associative array of arguments.
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
+		$this->list_table_state = $list_table_state;
+
 		$this->detached = ( isset( $_REQUEST['attachment-filter'] ) && 'detached' === $_REQUEST['attachment-filter'] );
 
 		$this->modes = array(
@@ -60,7 +62,8 @@ class WP_Media_List_Table extends WP_List_Table {
 			array(
 				'plural' => 'media',
 				'screen' => $args['screen'] ?? null,
-			)
+			),
+			$list_table_state
 		);
 	}
 

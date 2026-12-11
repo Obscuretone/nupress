@@ -17,6 +17,12 @@
  */
 #[AllowDynamicProperties]
 class WP_List_Table {
+	/** @var WP_List_Table_State|null State supplied by the table's caller. */
+	protected $list_table_state;
+
+	protected function list_table_state(): WP_List_Table_State {
+		return $this->list_table_state ??= _wp_list_table_state();
+	}
 
 	/**
 	 * The current list of items.
@@ -165,7 +171,9 @@ class WP_List_Table {
 	 *     ...
 	 * }|string $args
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
+		$this->list_table_state = $list_table_state;
+
 		$args = WP_Functions_Functions::wp_parse_args(
 			$args,
 			array(
@@ -406,29 +414,29 @@ class WP_List_Table {
 	 * @param string $input_id ID attribute value for the search input field.
 	 */
 	public function search_box( $text, $input_id ) {
-		if ( empty( $_REQUEST['s'] ) && ! $this->has_items() ) {
+		if ( empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) && ! $this->has_items() ) {
 			return;
 		}
 
 		$input_id = $input_id . '-search-input';
 
-		if ( ! empty( $_REQUEST['orderby'] ) ) {
-			if ( is_array( $_REQUEST['orderby'] ) ) {
-				foreach ( $_REQUEST['orderby'] as $key => $value ) {
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ) {
+			if ( is_array( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ) {
+				foreach ( $this->list_table_state()->request->data( 'parameters' )['orderby'] as $key => $value ) {
 					echo '<input type="hidden" name="orderby[' . WP_Formatting_Functions::esc_attr( $key ) . ']" value="' . WP_Formatting_Functions::esc_attr( $value ) . '" />';
 				}
 			} else {
-				echo '<input type="hidden" name="orderby" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['orderby'] ) . '" />';
+				echo '<input type="hidden" name="orderby" value="' . WP_Formatting_Functions::esc_attr( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) . '" />';
 			}
 		}
-		if ( ! empty( $_REQUEST['order'] ) ) {
-			echo '<input type="hidden" name="order" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['order'] ) . '" />';
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['order'] ) ) {
+			echo '<input type="hidden" name="order" value="' . WP_Formatting_Functions::esc_attr( $this->list_table_state()->request->data( 'parameters' )['order'] ) . '" />';
 		}
-		if ( ! empty( $_REQUEST['post_mime_type'] ) ) {
-			echo '<input type="hidden" name="post_mime_type" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['post_mime_type'] ) . '" />';
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['post_mime_type'] ) ) {
+			echo '<input type="hidden" name="post_mime_type" value="' . WP_Formatting_Functions::esc_attr( $this->list_table_state()->request->data( 'parameters' )['post_mime_type'] ) . '" />';
 		}
-		if ( ! empty( $_REQUEST['detached'] ) ) {
-			echo '<input type="hidden" name="detached" value="' . WP_Formatting_Functions::esc_attr( $_REQUEST['detached'] ) . '" />';
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['detached'] ) ) {
+			echo '<input type="hidden" name="detached" value="' . WP_Formatting_Functions::esc_attr( $this->list_table_state()->request->data( 'parameters' )['detached'] ) . '" />';
 		}
 		?>
 <p class="search-box">
@@ -670,12 +678,12 @@ class WP_List_Table {
 	 * @return string|false The action name. False if no action was selected.
 	 */
 	public function current_action() {
-		if ( isset( $_REQUEST['filter_action'] ) && ! empty( $_REQUEST['filter_action'] ) ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['filter_action'] ) && ! empty( $this->list_table_state()->request->data( 'parameters' )['filter_action'] ) ) {
 			return false;
 		}
 
-		if ( isset( $_REQUEST['action'] ) && '-1' !== $_REQUEST['action'] ) {
-			return $_REQUEST['action'];
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['action'] ) && '-1' !== $this->list_table_state()->request->data( 'parameters' )['action'] ) {
+			return $this->list_table_state()->request->data( 'parameters' )['action'];
 		}
 
 		return false;
@@ -736,7 +744,8 @@ class WP_List_Table {
 	 * @param string $post_type The post type.
 	 */
 	protected function months_dropdown( $post_type ) {
-		global $wpdb, $wp_locale;
+		$wpdb =& $this->list_table_state()->value( 'wpdb' );
+		$wp_locale =& $this->list_table_state()->value( 'wp_locale' );
 
 		/**
 		 * Filters whether to remove the 'Months' drop-down from the post list table.
@@ -762,10 +771,10 @@ class WP_List_Table {
 
 		if ( ! is_array( $months ) ) {
 			$extra_checks = "AND post_status != 'auto-draft'";
-			if ( ! isset( $_GET['post_status'] ) || 'trash' !== $_GET['post_status'] ) {
+			if ( ! isset( $this->list_table_state()->request->data( 'query' )['post_status'] ) || 'trash' !== $this->list_table_state()->request->data( 'query' )['post_status'] ) {
 				$extra_checks .= " AND post_status != 'trash'";
-			} elseif ( isset( $_GET['post_status'] ) ) {
-				$extra_checks = $wpdb->prepare( ' AND post_status = %s', $_GET['post_status'] );
+			} elseif ( isset( $this->list_table_state()->request->data( 'query' )['post_status'] ) ) {
+				$extra_checks = $wpdb->prepare( ' AND post_status = %s', $this->list_table_state()->request->data( 'query' )['post_status'] );
 			}
 
 			$months = $wpdb->get_results(
@@ -796,7 +805,7 @@ class WP_List_Table {
 			return;
 		}
 
-		$selected_month = isset( $_GET['m'] ) ? (int) $_GET['m'] : 0;
+		$selected_month = isset( $this->list_table_state()->request->data( 'query' )['m'] ) ? (int) $this->list_table_state()->request->data( 'query' )['m'] : 0;
 		?>
 		<label for="filter-by-date" class="screen-reader-text"><?php echo \get_post_type_object( $post_type )->labels->filter_by_date; ?></label>
 		<select name="m" id="filter-by-date">
@@ -995,7 +1004,7 @@ class WP_List_Table {
 	 * @return int Current page number.
 	 */
 	public function get_pagenum() {
-		$pagenum = isset( $_REQUEST['paged'] ) ? WP_Load_Functions::absint( $_REQUEST['paged'] ) : 0;
+		$pagenum = isset( $this->list_table_state()->request->data( 'parameters' )['paged'] ) ? WP_Load_Functions::absint( $this->list_table_state()->request->data( 'parameters' )['paged'] ) : 0;
 
 		if ( isset( $this->_pagination_args['total_pages'] ) && $pagenum > $this->_pagination_args['total_pages'] ) {
 			$pagenum = $this->_pagination_args['total_pages'];
@@ -1082,7 +1091,7 @@ class WP_List_Table {
 		$current              = $this->get_pagenum();
 		$removable_query_args = WP_Functions_Functions::wp_removable_query_args();
 
-		$current_url = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+		$current_url = WP_Link_Template_Functions::set_url_scheme( 'http://' . $this->list_table_state()->request->data( 'server' )['HTTP_HOST'] . $this->list_table_state()->request->data( 'server' )['REQUEST_URI'] );
 
 		$current_url = WP_Functions_Functions::remove_query_arg( $removable_query_args, $current_url );
 
@@ -1436,19 +1445,19 @@ class WP_List_Table {
 	public function print_column_headers( $with_id = true ) {
 		list( $columns, $hidden, $sortable, $primary ) = $this->get_column_info();
 
-		$current_url = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+		$current_url = WP_Link_Template_Functions::set_url_scheme( 'http://' . $this->list_table_state()->request->data( 'server' )['HTTP_HOST'] . $this->list_table_state()->request->data( 'server' )['REQUEST_URI'] );
 		$current_url = WP_Functions_Functions::remove_query_arg( 'paged', $current_url );
 
 		// When users click on a column header to sort by other columns.
-		if ( isset( $_GET['orderby'] ) ) {
-			$current_orderby = $_GET['orderby'];
+		if ( isset( $this->list_table_state()->request->data( 'query' )['orderby'] ) ) {
+			$current_orderby = $this->list_table_state()->request->data( 'query' )['orderby'];
 			// In the initial view there's no orderby parameter.
 		} else {
 			$current_orderby = '';
 		}
 
 		// Not in the initial view and descending order.
-		if ( isset( $_GET['order'] ) && 'desc' === $_GET['order'] ) {
+		if ( isset( $this->list_table_state()->request->data( 'query' )['order'] ) && 'desc' === $this->list_table_state()->request->data( 'query' )['order'] ) {
 			$current_order = 'desc';
 		} else {
 			// The initial view is not always 'asc', we'll take care of this below.
@@ -1586,15 +1595,15 @@ class WP_List_Table {
 		}
 
 		// When users click on a column header to sort by other columns.
-		if ( isset( $_GET['orderby'] ) ) {
-			$current_orderby = $_GET['orderby'];
+		if ( isset( $this->list_table_state()->request->data( 'query' )['orderby'] ) ) {
+			$current_orderby = $this->list_table_state()->request->data( 'query' )['orderby'];
 			// In the initial view there's no orderby parameter.
 		} else {
 			$current_orderby = '';
 		}
 
 		// Not in the initial view and descending order.
-		if ( isset( $_GET['order'] ) && 'desc' === $_GET['order'] ) {
+		if ( isset( $this->list_table_state()->request->data( 'query' )['order'] ) && 'desc' === $this->list_table_state()->request->data( 'query' )['order'] ) {
 			$current_order = 'desc';
 		} else {
 			// The initial view is not always 'asc', we'll take care of this below.
@@ -1921,7 +1930,7 @@ class WP_List_Table {
 		$this->prepare_items();
 
 		ob_start();
-		if ( ! empty( $_REQUEST['no_placeholder'] ) ) {
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['no_placeholder'] ) ) {
 			$this->display_rows();
 		} else {
 			$this->display_rows_or_placeholder();

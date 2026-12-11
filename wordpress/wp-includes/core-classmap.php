@@ -392,6 +392,7 @@ return array(
 	'wp_link_template_functions' => 'wp-includes/class-wp-link-template-functions.php',
 	'wp_links_list_table' => 'wp-admin/includes/class-wp-links-list-table.php',
 	'wp_list_table' => 'wp-admin/includes/class-wp-list-table.php',
+	'wp_list_table_state' => 'wp-admin/includes/class-wp-list-table-state.php',
 	'wp_list_util' => 'wp-includes/class-wp-list-util.php',
 	'wp_load_functions' => 'wp-includes/class-wp-load-functions.php',
 	'wp_locale' => 'wp-includes/class-wp-locale.php',

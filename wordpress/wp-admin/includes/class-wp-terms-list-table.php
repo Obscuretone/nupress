@@ -34,7 +34,9 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 *
 	 * @param array $args An associative array of arguments.
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
+		$this->list_table_state = $list_table_state;
+
 		global $post_type, $taxonomy, $action, $tax;
 
 		parent::__construct(
@@ -42,7 +44,8 @@ class WP_Terms_List_Table extends WP_List_Table {
 				'plural'   => 'tags',
 				'singular' => 'tag',
 				'screen'   => $args['screen'] ?? null,
-			)
+			),
+			$list_table_state
 		);
 
 		$action    = $this->screen->action;

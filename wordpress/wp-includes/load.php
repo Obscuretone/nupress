@@ -19,6 +19,24 @@ function _wp_current_query_parameters(): array {
 	return $_GET ?? array();
 }
 
+/** @internal Composes the state used by WordPress admin list tables. */
+function _wp_list_table_state(): WP_List_Table_State {
+	static $state;
+
+	return $state ??= new WP_List_Table_State(
+		_wp_request_environment(),
+		static function & ( string $name ) {
+			return $GLOBALS[ $name ];
+		},
+		static function ( string $name ): bool {
+			return isset( $GLOBALS[ $name ] );
+		},
+		static function ( string $name ): void {
+			unset( $GLOBALS[ $name ] );
+		}
+	);
+}
+
 /** @internal Composes the shared PHP request environment for the current request. */
 function _wp_request_environment(): WP_Request_Environment {
 	static $environment;

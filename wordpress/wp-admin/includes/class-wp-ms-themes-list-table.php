@@ -53,14 +53,17 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 	 *
 	 * @param array $args An associative array of arguments.
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
+		$this->list_table_state = $list_table_state;
+
 		global $status, $page;
 
 		parent::__construct(
 			array(
 				'plural' => 'themes',
 				'screen' => $args['screen'] ?? null,
-			)
+			),
+			$list_table_state
 		);
 
 		$status = $_REQUEST['theme_status'] ?? 'all';

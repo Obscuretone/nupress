@@ -35,7 +35,9 @@ class WP_Comments_List_Table extends WP_List_Table {
 	 *
 	 * @param array $args An associative array of arguments.
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
+		$this->list_table_state = $list_table_state;
+
 		global $post_id;
 
 		$post_id = isset( $_REQUEST['p'] ) ? WP_Load_Functions::absint( $_REQUEST['p'] ) : 0;
@@ -50,7 +52,8 @@ class WP_Comments_List_Table extends WP_List_Table {
 				'singular' => 'comment',
 				'ajax'     => true,
 				'screen'   => $args['screen'] ?? null,
-			)
+			),
+			$list_table_state
 		);
 	}
 

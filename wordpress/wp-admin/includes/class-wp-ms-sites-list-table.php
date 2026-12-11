@@ -33,7 +33,9 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 *
 	 * @param array $args An associative array of arguments.
 	 */
-	public function __construct( $args = array() ) {
+	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
+		$this->list_table_state = $list_table_state;
+
 		$this->status_list = array(
 			'archived' => array( 'site-archived', __( 'Archived' ) ),
 			'spam'     => array( 'site-spammed', _x( 'Spam', 'site' ) ),
@@ -45,7 +47,8 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			array(
 				'plural' => 'sites',
 				'screen' => $args['screen'] ?? null,
-			)
+			),
+			$list_table_state
 		);
 	}
 

@@ -8,18 +8,18 @@
 class WP_Admin_List_Table_Functions {
 	/** @see register_column_headers() */
 	public static function register_column_headers( $screen, $columns ) {
-		new _WP_List_Table_Compat( $screen, $columns );
+		new _WP_List_Table_Compat( $screen, $columns, _wp_list_table_state() );
 	}
 
 	/** @see print_column_headers() */
 	public static function print_column_headers( $screen, $with_id = true ) {
-		$wp_list_table = new _WP_List_Table_Compat( $screen );
+		$wp_list_table = new _WP_List_Table_Compat( $screen, array(), _wp_list_table_state() );
 
 		$wp_list_table->print_column_headers( $with_id );
 	}
 
 	/** @see _get_list_table() */
-	public static function _get_list_table( &$wp_dependency_hook_suffix, $class_name, $args = array() ) {
+	public static function _get_list_table( &$wp_dependency_hook_suffix, WP_List_Table_State $list_table_state, $class_name, $args = array() ) {
 		$core_classes = array(
 			// Site Admin.
 			'WP_Posts_List_Table'                         => 'posts',
@@ -75,6 +75,10 @@ class WP_Admin_List_Table_Functions {
 				$class_name = $custom_class_name;
 			}
 
+			if ( isset( $core_classes[ $class_name ] ) ) {
+				return new $class_name( $args, $list_table_state );
+			}
+
 			return new $class_name( $args );
 		}
 
@@ -125,7 +129,7 @@ class WP_Admin_List_Table_Functions {
 		function _get_list_table( $class_name, $args = array() ) {
 			global $hook_suffix;
 
-			return WP_Admin_List_Table_Functions::_get_list_table( $hook_suffix, $class_name, $args );
+			return WP_Admin_List_Table_Functions::_get_list_table( $hook_suffix, _wp_list_table_state(), $class_name, $args );
 		}
 
 		/**

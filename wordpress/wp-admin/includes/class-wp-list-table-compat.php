@@ -25,7 +25,9 @@ class _WP_List_Table_Compat extends WP_List_Table {
 	 * @param string[]         $columns An array of columns with column IDs as the keys
 	 *                                  and translated column names as the values.
 	 */
-	public function __construct( $screen, $columns = array() ) {
+	public function __construct( $screen, $columns = array(), ?WP_List_Table_State $list_table_state = null ) {
+		$this->list_table_state = $list_table_state;
+
 		if ( is_string( $screen ) ) {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
