@@ -72,13 +72,14 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 	 * @global wpdb   $wpdb WordPress database abstraction object.
 	 */
 	public function prepare_items() {
-		global $s, $wpdb;
+		$s =& $this->list_table_state()->value( 's' );
+		$wpdb =& $this->list_table_state()->value( 'wpdb' );
 
 		$per_page = $this->get_items_per_page( 'sites_network_per_page' );
 
 		$pagenum = $this->get_pagenum();
 
-		$s    = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['s'] ) ) : '';
+		$s    = isset( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? WP_Formatting_Functions::wp_unslash( trim( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) : '';
 		$wild = '';
 		if ( str_contains( $s, '*' ) ) {
 			$wild = '*';
@@ -90,13 +91,13 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		 * the latest sites with no paging in order to avoid expensive count queries.
 		 */
 		if ( ! $s && WP_MS_Functions_Functions::wp_is_large_network() ) {
-			if ( ! isset( $_REQUEST['orderby'] ) ) {
-				$_GET['orderby']     = '';
-				$_REQUEST['orderby'] = '';
+			if ( ! isset( $this->list_table_state()->request->data( 'parameters' )['orderby'] ) ) {
+				$this->list_table_state()->request->data( 'query' )['orderby']     = '';
+				$this->list_table_state()->request->data( 'parameters' )['orderby'] = '';
 			}
-			if ( ! isset( $_REQUEST['order'] ) ) {
-				$_GET['order']     = 'DESC';
-				$_REQUEST['order'] = 'DESC';
+			if ( ! isset( $this->list_table_state()->request->data( 'parameters' )['order'] ) ) {
+				$this->list_table_state()->request->data( 'query' )['order']     = 'DESC';
+				$this->list_table_state()->request->data( 'parameters' )['order'] = 'DESC';
 			}
 		}
 
@@ -134,7 +135,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			}
 		}
 
-		$order_by = $_REQUEST['orderby'] ?? '';
+		$order_by = $this->list_table_state()->request->data( 'parameters' )['orderby'] ?? '';
 		if ( 'registered' === $order_by ) {
 			// 'registered' is a valid field name.
 		} elseif ( 'lastupdated' === $order_by ) {
@@ -154,7 +155,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		$args['orderby'] = $order_by;
 
 		if ( $order_by ) {
-			$args['order'] = ( isset( $_REQUEST['order'] ) && 'DESC' === strtoupper( $_REQUEST['order'] ) ) ? 'DESC' : 'ASC';
+			$args['order'] = ( isset( $this->list_table_state()->request->data( 'parameters' )['order'] ) && 'DESC' === strtoupper( $this->list_table_state()->request->data( 'parameters' )['order'] ) ) ? 'DESC' : 'ASC';
 		}
 
 		if ( WP_MS_Functions_Functions::wp_is_large_network() ) {
@@ -164,7 +165,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		}
 
 		// Take into account the role the user has selected.
-		$status = isset( $_REQUEST['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['status'] ) ) : '';
+		$status = isset( $this->list_table_state()->request->data( 'parameters' )['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $this->list_table_state()->request->data( 'parameters' )['status'] ) ) : '';
 		if ( in_array( $status, array( 'public', 'archived', 'mature', 'spam', 'deleted' ), true ) ) {
 			$args[ $status ] = 1;
 		}
@@ -264,7 +265,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		);
 
 		$view_links       = array();
-		$requested_status = isset( $_REQUEST['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['status'] ) ) : '';
+		$requested_status = isset( $this->list_table_state()->request->data( 'parameters' )['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $this->list_table_state()->request->data( 'parameters' )['status'] ) ) : '';
 		$url              = 'sites.php';
 
 		foreach ( $statuses as $status => $label_count ) {
@@ -623,7 +624,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 
 		reset( $this->status_list );
 
-		$site_status = isset( $_REQUEST['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $_REQUEST['status'] ) ) : '';
+		$site_status = isset( $this->list_table_state()->request->data( 'parameters' )['status'] ) ? WP_Formatting_Functions::wp_unslash( trim( $this->list_table_state()->request->data( 'parameters' )['status'] ) ) : '';
 		foreach ( $this->status_list as $status => $col ) {
 			if ( '1' === $_site->{$status} && $site_status !== $status ) {
 				$site_states[ $col[0] ] = $col[1];
