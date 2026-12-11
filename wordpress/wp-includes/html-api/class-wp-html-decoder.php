@@ -256,12 +256,11 @@ class WP_HTML_Decoder {
 	 * @return ?string Decoded character reference in UTF-8 if found, otherwise null.
 	 */
 	public static function read_character_reference( $context, $text, $at = 0, &$match_byte_length = null ) {
-		/**
-		 * Mappings for HTML5 named character references.
-		 *
-		 * @var WP_Token_Map $html5_named_character_references
-		 */
-		global $html5_named_character_references;
+		return self::read_reference_with_token_map( $context, $text, $at, $match_byte_length, _wp_instance_global_reference( 'html5_named_character_references' ) );
+	}
+
+	/** @internal Implements read_character_reference with the supplied state. */
+	private static function read_reference_with_token_map( $context, $text, $at, &$match_byte_length, $html5_named_character_references ) {
 
 		$length = strlen( $text );
 		if ( $at + 1 >= $length ) {
