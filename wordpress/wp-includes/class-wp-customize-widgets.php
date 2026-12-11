@@ -18,6 +18,13 @@
  */
 #[AllowDynamicProperties]
 final class WP_Customize_Widgets {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@read', '@request', '@unset', 'sidebars_widgets', 'wp_registered_sidebars', 'wp_registered_widget_controls', 'wp_registered_widget_updates', 'wp_registered_widgets', 'wp_scripts', 'wp_widget_factory' ) );
+	}
+
 
 	/**
 	 * WP_Customize_Manager instance.
@@ -97,7 +104,9 @@ final class WP_Customize_Widgets {
 	 *
 	 * @param WP_Customize_Manager $manager Customizer bootstrap instance.
 	 */
-	public function __construct( $manager ) {
+	public function __construct( $manager, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->manager = $manager;
 
 		// See https://github.com/xwp/wp-customize-snapshots/blob/962586659688a5b1fd9ae93618b7ce2d4e7a421c/php/class-customize-snapshot-manager.php#L420-L449
@@ -144,7 +153,7 @@ final class WP_Customize_Widgets {
 	 *               selective refresh, an empty array is returned.
 	 */
 	public function get_selective_refreshable_widgets() {
-		global $wp_widget_factory;
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
 		if ( ! \current_theme_supports( 'customize-selective-refresh-widgets' ) ) {
 			return array();
 		}
@@ -207,8 +216,8 @@ final class WP_Customize_Widgets {
 				$widget_setting_ids[] = $setting_id;
 			}
 		}
-		if ( $this->manager->doing_ajax( 'update-widget' ) && isset( $_REQUEST['widget-id'] ) ) {
-			$widget_setting_ids[] = $this->get_setting_id( WP_Formatting_Functions::wp_unslash( $_REQUEST['widget-id'] ) );
+		if ( $this->manager->doing_ajax( 'update-widget' ) && isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['widget-id'] ) ) {
+			$widget_setting_ids[] = $this->get_setting_id( WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )['widget-id'] ) );
 		}
 
 		$settings = $this->manager->add_dynamic_settings( array_unique( $widget_setting_ids ) );
@@ -246,11 +255,11 @@ final class WP_Customize_Widgets {
 	 * @return mixed Unslashed post value or default value.
 	 */
 	protected function get_post_value( $name, $default_value = null ) {
-		if ( ! isset( $_POST[ $name ] ) ) {
+		if ( ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $name ] ) ) {
 			return $default_value;
 		}
 
-		return WP_Formatting_Functions::wp_unslash( $_POST[ $name ] );
+		return WP_Formatting_Functions::wp_unslash( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $name ] );
 	}
 
 	/**
@@ -268,7 +277,7 @@ final class WP_Customize_Widgets {
 	 * @global array $_wp_sidebars_widgets
 	 */
 	public function override_sidebars_widgets_for_theme_switch() {
-		global $sidebars_widgets;
+		$sidebars_widgets =& ( $this->wp_instance_dependencies()['sidebars_widgets'] )( 'sidebars_widgets' );
 
 		if ( $this->manager->doing_ajax() || $this->manager->is_theme_active() ) {
 			return;
@@ -283,7 +292,7 @@ final class WP_Customize_Widgets {
 		$sidebars_widgets = \retrieve_widgets( 'customize' );
 		\add_filter( 'option_sidebars_widgets', array( $this, 'filter_option_sidebars_widgets_for_theme_switch' ), 1 );
 		// Reset global cache var used by wp_get_sidebars_widgets().
-		unset( $GLOBALS['_wp_sidebars_widgets'] );
+		( $this->wp_instance_dependencies()['@unset'] )( '_wp_sidebars_widgets' );
 	}
 
 	/**
@@ -321,7 +330,7 @@ final class WP_Customize_Widgets {
 	 * @return array
 	 */
 	public function filter_option_sidebars_widgets_for_theme_switch( $sidebars_widgets ) {
-		$sidebars_widgets                  = $GLOBALS['sidebars_widgets'];
+		$sidebars_widgets                  = ( $this->wp_instance_dependencies()['@read'] )( 'sidebars_widgets' );
 		$sidebars_widgets['array_version'] = 3;
 		return $sidebars_widgets;
 	}
@@ -370,7 +379,9 @@ final class WP_Customize_Widgets {
 	 * @global array $wp_registered_sidebars
 	 */
 	public function customize_register() {
-		global $wp_registered_widgets, $wp_registered_widget_controls, $wp_registered_sidebars;
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
+		$wp_registered_widget_controls =& ( $this->wp_instance_dependencies()['wp_registered_widget_controls'] )( 'wp_registered_widget_controls' );
+		$wp_registered_sidebars =& ( $this->wp_instance_dependencies()['wp_registered_sidebars'] )( 'wp_registered_sidebars' );
 
 		$use_widgets_block_editor = WP_Widgets_Functions::wp_use_widgets_block_editor();
 
@@ -560,7 +571,7 @@ final class WP_Customize_Widgets {
 	 * @return bool Active.
 	 */
 	public function is_panel_active() {
-		global $wp_registered_sidebars;
+		$wp_registered_sidebars =& ( $this->wp_instance_dependencies()['wp_registered_sidebars'] )( 'wp_registered_sidebars' );
 		return ! empty( $wp_registered_sidebars );
 	}
 
@@ -600,7 +611,7 @@ final class WP_Customize_Widgets {
 	 * @return bool Whether or not the widget is a "wide" widget.
 	 */
 	public function is_wide_widget( $widget_id ) {
-		global $wp_registered_widget_controls;
+		$wp_registered_widget_controls =& ( $this->wp_instance_dependencies()['wp_registered_widget_controls'] )( 'wp_registered_widget_controls' );
 
 		$parsed_widget_id = $this->parse_widget_id( $widget_id );
 		$width            = $wp_registered_widget_controls[ $widget_id ]['width'];
@@ -700,7 +711,9 @@ final class WP_Customize_Widgets {
 	 * @global array $wp_registered_widgets
 	 */
 	public function enqueue_scripts() {
-		global $wp_scripts, $wp_registered_sidebars, $wp_registered_widgets;
+		$wp_scripts =& ( $this->wp_instance_dependencies()['wp_scripts'] )( 'wp_scripts' );
+		$wp_registered_sidebars =& ( $this->wp_instance_dependencies()['wp_registered_sidebars'] )( 'wp_registered_sidebars' );
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'customize-widgets' );
 		WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'customize-widgets' );
@@ -1067,7 +1080,8 @@ final class WP_Customize_Widgets {
 			return $available_widgets;
 		}
 
-		global $wp_registered_widgets, $wp_registered_widget_controls;
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
+		$wp_registered_widget_controls =& ( $this->wp_instance_dependencies()['wp_registered_widget_controls'] )( 'wp_registered_widget_controls' );
 		WP_Admin_Widgets_Functions::register_legacy_functions(); // For next_widget_id_number().
 
 		$sort = $wp_registered_widgets;
@@ -1304,7 +1318,8 @@ final class WP_Customize_Widgets {
 	 * @global array $wp_registered_widgets
 	 */
 	public function export_preview_data() {
-		global $wp_registered_sidebars, $wp_registered_widgets;
+		$wp_registered_sidebars =& ( $this->wp_instance_dependencies()['wp_registered_sidebars'] )( 'wp_registered_sidebars' );
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 
 		$switched_locale = \switch_to_user_locale( WP_User_Functions::get_current_user_id() );
 
@@ -1455,7 +1470,7 @@ final class WP_Customize_Widgets {
 	 * @return array|null Sanitized widget instance.
 	 */
 	public function sanitize_widget_instance( $value, $id_base = null ) {
-		global $wp_widget_factory;
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
 
 		if ( array() === $value ) {
 			return $value;
@@ -1514,7 +1529,7 @@ final class WP_Customize_Widgets {
 	 * @return array JSON-converted widget instance.
 	 */
 	public function sanitize_widget_js_instance( $value, $id_base = null ) {
-		global $wp_widget_factory;
+		$wp_widget_factory =& ( $this->wp_instance_dependencies()['wp_widget_factory'] )( 'wp_widget_factory' );
 
 		if ( empty( $value['is_widget_customizer_js_value'] ) ) {
 			$serialized = serialize( $value );
@@ -1553,7 +1568,7 @@ final class WP_Customize_Widgets {
 	 * @return array Parsed list of widget IDs.
 	 */
 	public function sanitize_sidebar_widgets_js_instance( $widget_ids ) {
-		global $wp_registered_widgets;
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 		$widget_ids = array_values( array_intersect( $widget_ids, array_keys( $wp_registered_widgets ) ) );
 		return $widget_ids;
 	}
@@ -1573,7 +1588,8 @@ final class WP_Customize_Widgets {
 	 *                        A WP_Error object, otherwise.
 	 */
 	public function call_widget_update( $widget_id ) {
-		global $wp_registered_widget_updates, $wp_registered_widget_controls;
+		$wp_registered_widget_updates =& ( $this->wp_instance_dependencies()['wp_registered_widget_updates'] )( 'wp_registered_widget_updates' );
+		$wp_registered_widget_controls =& ( $this->wp_instance_dependencies()['wp_registered_widget_controls'] )( 'wp_registered_widget_controls' );
 
 		$setting_id = $this->get_setting_id( $widget_id );
 
@@ -1598,7 +1614,7 @@ final class WP_Customize_Widgets {
 		 * with its values so that the widget update callback will read this instance
 		 */
 		$added_input_vars = array();
-		if ( ! empty( $_POST['sanitized_widget_setting'] ) ) {
+		if ( ! empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['sanitized_widget_setting'] ) ) {
 			$sanitized_widget_setting = json_decode( $this->get_post_value( 'sanitized_widget_setting' ), true );
 			if ( false === $sanitized_widget_setting ) {
 				$this->stop_capturing_option_updates();
@@ -1615,13 +1631,13 @@ final class WP_Customize_Widgets {
 				$value                         = array();
 				$value[ $parsed_id['number'] ] = $instance;
 				$key                           = 'widget-' . $parsed_id['id_base'];
-				$_REQUEST[ $key ]              = WP_Formatting_Functions::wp_slash( $value );
-				$_POST[ $key ]                 = $_REQUEST[ $key ];
+				( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )[ $key ]              = WP_Formatting_Functions::wp_slash( $value );
+				( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $key ]                 = ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )[ $key ];
 				$added_input_vars[]            = $key;
 			} else {
 				foreach ( $instance as $key => $value ) {
-					$_REQUEST[ $key ]   = WP_Formatting_Functions::wp_slash( $value );
-					$_POST[ $key ]      = $_REQUEST[ $key ];
+					( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )[ $key ]   = WP_Formatting_Functions::wp_slash( $value );
+					( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $key ]      = ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )[ $key ];
 					$added_input_vars[] = $key;
 				}
 			}
@@ -1639,8 +1655,8 @@ final class WP_Customize_Widgets {
 
 		// Clean up any input vars that were manually added.
 		foreach ( $added_input_vars as $key ) {
-			unset( $_POST[ $key ] );
-			unset( $_REQUEST[ $key ] );
+			unset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ $key ] );
+			unset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'parameters' )[ $key ] );
 		}
 
 		// Make sure the expected option was updated.
@@ -1712,7 +1728,7 @@ final class WP_Customize_Widgets {
 			\wp_die( -1 );
 		}
 
-		if ( empty( $_POST['widget-id'] ) ) {
+		if ( empty( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )['widget-id'] ) ) {
 			WP_Functions_Functions::wp_send_json_error( 'missing_widget-id' );
 		}
 
@@ -1730,11 +1746,11 @@ final class WP_Customize_Widgets {
 		$id_base   = $parsed_id['id_base'];
 
 		$is_updating_widget_template = (
-			isset( $_POST[ 'widget-' . $id_base ] )
+			isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ 'widget-' . $id_base ] )
 			&&
-			is_array( $_POST[ 'widget-' . $id_base ] )
+			is_array( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ 'widget-' . $id_base ] )
 			&&
-			preg_match( '/__i__|%i%/', key( $_POST[ 'widget-' . $id_base ] ) )
+			preg_match( '/__i__|%i%/', key( ( $this->wp_instance_dependencies()['@request'] )()->data( 'form' )[ 'widget-' . $id_base ] ) )
 		);
 		if ( $is_updating_widget_template ) {
 			WP_Functions_Functions::wp_send_json_error( 'template_widget_not_updatable' );

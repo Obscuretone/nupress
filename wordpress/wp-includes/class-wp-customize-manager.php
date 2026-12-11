@@ -372,7 +372,7 @@ final class WP_Customize_Manager {
 
 		if ( in_array( 'widgets', $components, true ) ) {
 			class_exists( 'WP_Customize_Widgets' );
-			$this->widgets = new WP_Customize_Widgets( $this );
+			$this->widgets = new WP_Customize_Widgets( $this, _wp_compose_instance_dependencies( array( '@read', '@request', '@unset', 'sidebars_widgets', 'wp_registered_sidebars', 'wp_registered_widget_controls', 'wp_registered_widget_updates', 'wp_registered_widgets', 'wp_scripts', 'wp_widget_factory' ) ) );
 		}
 
 		if ( in_array( 'nav_menus', $components, true ) ) {
