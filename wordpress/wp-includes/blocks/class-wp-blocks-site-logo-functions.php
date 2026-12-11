@@ -111,9 +111,7 @@ class WP_Blocks_Site_Logo_Functions {
 	}
 
 	/** @see _delete_site_logo_on_remove_custom_logo() */
-	public static function _delete_site_logo_on_remove_custom_logo( $old_value, $value ) {
-		global $_ignore_site_logo_changes;
-
+	public static function _delete_site_logo_on_remove_custom_logo( &$_ignore_site_logo_changes, $old_value, $value ) {
 		if ( $_ignore_site_logo_changes ) {
 			return;
 		}
@@ -125,9 +123,7 @@ class WP_Blocks_Site_Logo_Functions {
 	}
 
 	/** @see _delete_site_logo_on_remove_theme_mods() */
-	public static function _delete_site_logo_on_remove_theme_mods() {
-		global $_ignore_site_logo_changes;
-
+	public static function _delete_site_logo_on_remove_theme_mods( &$_ignore_site_logo_changes ) {
 		if ( $_ignore_site_logo_changes ) {
 			return;
 		}
@@ -145,9 +141,7 @@ class WP_Blocks_Site_Logo_Functions {
 	}
 
 	/** @see _delete_custom_logo_on_remove_site_logo() */
-	public static function _delete_custom_logo_on_remove_site_logo() {
-		global $_ignore_site_logo_changes;
-
+	public static function _delete_custom_logo_on_remove_site_logo( &$_ignore_site_logo_changes ) {
 		// Prevent _delete_site_logo_on_remove_custom_logo and
 		// _delete_site_logo_on_remove_theme_mods from firing and causing an
 		// infinite loop.

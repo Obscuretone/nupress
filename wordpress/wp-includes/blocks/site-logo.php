@@ -91,7 +91,9 @@ function _sync_custom_logo_to_site_logo( $value ) {
  * @param array $value     Updated theme mod settings.
  */
 function _delete_site_logo_on_remove_custom_logo( $old_value, $value ) {
-	return WP_Blocks_Site_Logo_Functions::_delete_site_logo_on_remove_custom_logo( $old_value, $value );
+	global $_ignore_site_logo_changes;
+
+	return WP_Blocks_Site_Logo_Functions::_delete_site_logo_on_remove_custom_logo( $_ignore_site_logo_changes, $old_value, $value );
 }
 
 /**
@@ -102,7 +104,9 @@ function _delete_site_logo_on_remove_custom_logo( $old_value, $value ) {
  * @global array $_ignore_site_logo_changes
  */
 function _delete_site_logo_on_remove_theme_mods() {
-	return WP_Blocks_Site_Logo_Functions::_delete_site_logo_on_remove_theme_mods();
+	global $_ignore_site_logo_changes;
+
+	return WP_Blocks_Site_Logo_Functions::_delete_site_logo_on_remove_theme_mods( $_ignore_site_logo_changes );
 }
 
 /**
@@ -126,6 +130,8 @@ WP_Plugin_Functions::add_action( 'setup_theme', '_delete_site_logo_on_remove_cus
  * @global array $_ignore_site_logo_changes
  */
 function _delete_custom_logo_on_remove_site_logo() {
-	return WP_Blocks_Site_Logo_Functions::_delete_custom_logo_on_remove_site_logo();
+	global $_ignore_site_logo_changes;
+
+	return WP_Blocks_Site_Logo_Functions::_delete_custom_logo_on_remove_site_logo( $_ignore_site_logo_changes );
 }
 WP_Plugin_Functions::add_action( 'delete_option_site_logo', '_delete_custom_logo_on_remove_site_logo' );
