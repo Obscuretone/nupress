@@ -766,7 +766,7 @@ $GLOBALS['wp_locale'] = new WP_Locale();
  *
  * @global WP_Locale_Switcher $wp_locale_switcher WordPress locale switcher object.
  */
-$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
+$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher( _wp_compose_instance_dependencies( array( 'l10n', 'phpmailer', 'wp_locale' ) ) );
 $GLOBALS['wp_locale_switcher']->init();
 
 // Load the functions for the active theme, for both parent and child theme if applicable.

@@ -14,6 +14,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Locale_Switcher {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'l10n', 'phpmailer', 'wp_locale' ) );
+	}
+
 	/**
 	 * Locale switching stack.
 	 *
@@ -45,7 +52,9 @@ class WP_Locale_Switcher {
 	 *
 	 * @since 4.7.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->original_locale     = \determine_locale();
 		$this->available_languages = array_merge( array( 'en_US' ), \get_available_languages() );
 	}
@@ -243,7 +252,7 @@ class WP_Locale_Switcher {
 	 * @param string $locale The locale to load translations for.
 	 */
 	private function load_translations( $locale ) {
-		global $l10n;
+		$l10n =& ( $this->wp_instance_dependencies()['l10n'] )( 'l10n' );
 
 		$domains = $l10n ? array_keys( $l10n ) : array();
 
@@ -278,7 +287,8 @@ class WP_Locale_Switcher {
 	 * @param string $locale The locale to change to.
 	 */
 	private function change_locale( $locale ) {
-		global $wp_locale, $phpmailer;
+		$wp_locale =& ( $this->wp_instance_dependencies()['wp_locale'] )( 'wp_locale' );
+		$phpmailer =& ( $this->wp_instance_dependencies()['phpmailer'] )( 'phpmailer' );
 
 		$this->load_translations( $locale );
 
