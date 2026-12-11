@@ -133,9 +133,13 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 	public function prepare_items() {
 		WP_Admin_Plugin_Install_Functions::register_legacy_functions();
 
-		global $tabs, $tab, $paged, $type, $term;
+		$tabs =& $this->list_table_state()->value( 'tabs' );
+		$tab =& $this->list_table_state()->value( 'tab' );
+		$paged =& $this->list_table_state()->value( 'paged' );
+		$type =& $this->list_table_state()->value( 'type' );
+		$term =& $this->list_table_state()->value( 'term' );
 
-		$tab = ! empty( $_REQUEST['tab'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['tab'] ) : '';
+		$tab = ! empty( $this->list_table_state()->request->data( 'parameters' )['tab'] ) ? WP_Formatting_Functions::sanitize_text_field( $this->list_table_state()->request->data( 'parameters' )['tab'] ) : '';
 
 		$paged = $this->get_pagenum();
 
@@ -203,8 +207,8 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 
 		switch ( $tab ) {
 			case 'search':
-				$type = isset( $_REQUEST['type'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['type'] ) : 'term';
-				$term = isset( $_REQUEST['s'] ) ? WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) : '';
+				$type = isset( $this->list_table_state()->request->data( 'parameters' )['type'] ) ? WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['type'] ) : 'term';
+				$term = isset( $this->list_table_state()->request->data( 'parameters' )['s'] ) ? WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'parameters' )['s'] ) : '';
 
 				switch ( $type ) {
 					case 'tag':
@@ -234,11 +238,11 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 
 			case 'favorites':
 				$action = 'save_wporg_username_' . WP_User_Functions::get_current_user_id();
-				if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( WP_Formatting_Functions::wp_unslash( $_GET['_wpnonce'] ), $action ) ) {
-					$user = isset( $_GET['user'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['user'] ) : \get_user_option( 'wporg_favorites' );
+				if ( isset( $this->list_table_state()->request->data( 'query' )['_wpnonce'] ) && wp_verify_nonce( WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'query' )['_wpnonce'] ), $action ) ) {
+					$user = isset( $this->list_table_state()->request->data( 'query' )['user'] ) ? WP_Formatting_Functions::wp_unslash( $this->list_table_state()->request->data( 'query' )['user'] ) : \get_user_option( 'wporg_favorites' );
 
 					// If the save url parameter is passed with a falsey value, don't save the favorite user.
-					if ( ! isset( $_GET['save'] ) || $_GET['save'] ) {
+					if ( ! isset( $this->list_table_state()->request->data( 'query' )['save'] ) || $this->list_table_state()->request->data( 'query' )['save'] ) {
 						WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'wporg_favorites', $user );
 					}
 				} else {
@@ -365,7 +369,8 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 	 * @return array<string, string> View link markup keyed by view ID ('plugin-install-' followed by the tab slug).
 	 */
 	protected function get_views() {
-		global $tabs, $tab;
+		$tabs =& $this->list_table_state()->value( 'tabs' );
+		$tab =& $this->list_table_state()->value( 'tab' );
 
 		$display_tabs = array();
 		foreach ( (array) $tabs as $action => $text ) {
@@ -389,7 +394,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 	 * @global string $tab The current tab.
 	 */
 	public function views() {
-		global $tab;
+		$tab =& $this->list_table_state()->value( 'tab' );
 
 		$views = $this->get_views();
 
@@ -468,7 +473,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 	 * @phpstan-param 'top'|'bottom' $which
 	 */
 	protected function display_tablenav( $which ) {
-		if ( 'featured' === $GLOBALS['tab'] ) {
+		if ( $this->list_table_state()->has( 'tab' ) && 'featured' === $this->list_table_state()->value( 'tab' ) ) {
 			return;
 		}
 
