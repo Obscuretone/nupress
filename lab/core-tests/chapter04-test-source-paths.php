@@ -1,0 +1,37 @@
+<?php
+
+// Keep the upstream source-inspection assertions pointed at the moved implementations.
+function replace_test_source( string $path, string $previous, string $replacement ): void {
+	$source = file_get_contents( $path );
+	if ( false === $source || 1 !== substr_count( $source, $previous ) ) {
+		throw new RuntimeException( "Unexpected upstream test source in $path" );
+	}
+	if ( false === file_put_contents( $path, str_replace( $previous, $replacement, $source ) ) ) {
+		throw new RuntimeException( "Cannot update the isolated test copy at $path" );
+	}
+}
+
+replace_test_source(
+	'tests/phpunit/tests/theme.php',
+	'$default_constants = file_get_contents( ABSPATH . WPINC . \'/default-constants.php\' );',
+	'$default_constants = file_get_contents( ABSPATH . WPINC . \'/class-wp-default-constants-functions.php\' );'
+);
+
+$previous = <<<'PHP'
+		$file   = file_get_contents( ABSPATH . WPINC . '/capabilities.php' );
+
+		$matched = preg_match( '/^function map_meta_cap\((.*?)^\}/ms', $file, $function );
+		$this->assertSame( 1, $matched );
+		$this->assertNotEmpty( $function );
+
+		$matched = preg_match_all( '/^[\t]{1,2}case \'([^\']+)/m', $function[0], $cases );
+PHP;
+$replacement = <<<'PHP'
+		$method = new ReflectionMethod( WP_Capabilities_Functions::class, 'map_meta_cap' );
+		$lines = file( $method->getFileName() );
+		$function = implode( '', array_slice( $lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1 ) );
+		$this->assertNotEmpty( $function );
+
+		$matched = preg_match_all( '/^[\t]{2,3}case \'([^\']+)/m', $function, $cases );
+PHP;
+replace_test_source( 'tests/phpunit/tests/user/capabilities.php', $previous, $replacement );

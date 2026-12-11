@@ -71,6 +71,7 @@ sudo -n docker run --rm --network "$run" --user "$(id -u):$(id -g)" --cpus 2 \
     --add-host example.com:172.66.147.243 --add-host example.org:104.20.26.136 \
     --tmpfs /tmp:exec,size=1g --entrypoint /bin/sh \
     -v "$fixtures:/fixtures:ro" -v "$PWD/wordpress:/candidate:ro" \
+    -v "$PWD/lab/core-tests/chapter04-test-source-paths.php:/test-source-paths.php:ro" \
     -v "$PWD/lab/wp-tests-config.php:/test-config.php:ro" "$wordpress_image" -ec '
         mkdir -p /tmp/suite/build /tmp/suite/src/wp-includes
         cp -a /candidate/. /tmp/suite/build/
@@ -83,5 +84,6 @@ sudo -n docker run --rm --network "$run" --user "$(id -u):$(id -g)" --cpus 2 \
         cp /test-config.php /tmp/suite/wp-tests-config.php
         ln -s /fixtures/vendor /tmp/suite/vendor
         cd /tmp/suite
+        php /test-source-paths.php
         exec php -d memory_limit=512M ./vendor/bin/phpunit --do-not-cache-result "$@"
     ' sh "$@"
