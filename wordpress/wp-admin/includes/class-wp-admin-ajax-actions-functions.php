@@ -348,7 +348,8 @@ class WP_Admin_Ajax_Actions_Functions {
 						),
 						'comment_link'         => $comment_link,
 					),
-				)
+				),
+				_wp_request_environment()
 			);
 			$response->send();
 		}
@@ -418,7 +419,8 @@ class WP_Admin_Ajax_Actions_Functions {
 						\number_format_i18n( $counts->moderated )
 					),
 				),
-			)
+			),
+			_wp_request_environment()
 		);
 		$response->send();
 	}
@@ -547,7 +549,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		$add['supplemental'] = array( 'newcat_parent' => $supplemental );
 
-		$response = new WP_Ajax_Response( $add );
+		$response = new WP_Ajax_Response( $add, _wp_request_environment() );
 		$response->send();
 	}
 
@@ -785,7 +787,8 @@ class WP_Admin_Ajax_Actions_Functions {
 						/* translators: %d: Comment ID. */
 						sprintf( __( 'Comment %d does not exist' ), $id )
 					),
-				)
+				),
+				_wp_request_environment()
 			);
 			$response->send();
 		}
@@ -813,7 +816,8 @@ class WP_Admin_Ajax_Actions_Functions {
 				array(
 					'what' => 'comment',
 					'id'   => $result,
-				)
+				),
+				_wp_request_environment()
 			);
 			$response->send();
 		}
@@ -838,7 +842,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		}
 
 		$names    = explode( ',', WP_Formatting_Functions::wp_unslash( $wp_request_post['newcat'] ) );
-		$response = new WP_Ajax_Response();
+		$response = new WP_Ajax_Response( '', _wp_request_environment() );
 
 		foreach ( $names as $category_name ) {
 			$category_name = trim( $category_name );
@@ -958,7 +962,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			\wp_die( 1 );
 		}
 
-		$response = new WP_Ajax_Response();
+		$response = new WP_Ajax_Response( '', _wp_request_environment() );
 
 		ob_start();
 		foreach ( $wp_list_table->items as $comment ) {
@@ -1021,7 +1025,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$wp_list_table->single_row( $comment );
 		$comment_list_item = ob_get_clean();
 
-		$response = new WP_Ajax_Response();
+		$response = new WP_Ajax_Response( '', _wp_request_environment() );
 
 		$response->add(
 			array(
@@ -1075,7 +1079,8 @@ class WP_Admin_Ajax_Actions_Functions {
 							array(
 								'what' => 'meta',
 								'data' => $post_id,
-							)
+							),
+							_wp_request_environment()
 						);
 						$response->send();
 					}
@@ -1107,7 +1112,8 @@ class WP_Admin_Ajax_Actions_Functions {
 					'data'         => WP_Admin_Template_Functions::_list_meta_row( $meta, $count ),
 					'position'     => 1,
 					'supplemental' => array( 'postid' => $post_id ),
-				)
+				),
+				_wp_request_environment()
 			);
 		} else { // Update?
 			$meta_id = (int) key( $wp_request_post['meta'] );
@@ -1155,7 +1161,8 @@ class WP_Admin_Ajax_Actions_Functions {
 					),
 					'position'     => 0,
 					'supplemental' => array( 'postid' => $meta->post_id ),
-				)
+				),
+				_wp_request_environment()
 			);
 		}
 
@@ -1183,7 +1190,8 @@ class WP_Admin_Ajax_Actions_Functions {
 				array(
 					'what' => 'user',
 					'id'   => $user_id,
-				)
+				),
+				_wp_request_environment()
 			);
 			$response->send();
 		}
@@ -1206,7 +1214,8 @@ class WP_Admin_Ajax_Actions_Functions {
 					),
 					'role'      => $role,
 				),
-			)
+			),
+			_wp_request_environment()
 		);
 		$response->send();
 	}
@@ -4171,7 +4180,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			\wp_die( -1 );
 		}
 
-		$response = new WP_Ajax_Response();
+		$response = new WP_Ajax_Response( '', _wp_request_environment() );
 
 		$tag = \wp_insert_term( $wp_request_post['tag-name'], $taxonomy, $wp_request_post );
 
@@ -4419,7 +4428,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			$response_data['supplemental']['parent_post_id']  = $parent->comment_post_ID;
 		}
 
-		$response = new WP_Ajax_Response();
+		$response = new WP_Ajax_Response( '', _wp_request_environment() );
 		$response->add( $response_data );
 		$response->send();
 	}

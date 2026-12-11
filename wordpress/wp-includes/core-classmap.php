@@ -459,6 +459,7 @@ return array(
 	'wp_recovery_mode_email_service' => 'wp-includes/class-wp-recovery-mode-email-service.php',
 	'wp_recovery_mode_key_service' => 'wp-includes/class-wp-recovery-mode-key-service.php',
 	'wp_recovery_mode_link_service' => 'wp-includes/class-wp-recovery-mode-link-service.php',
+	'wp_request_environment' => 'wp-includes/class-wp-request-environment.php',
 	'wp_rest_abilities_v1_categories_controller' => 'wp-includes/rest-api/endpoints/class-wp-rest-abilities-v1-categories-controller.php',
 	'wp_rest_abilities_v1_list_controller' => 'wp-includes/rest-api/endpoints/class-wp-rest-abilities-v1-list-controller.php',
 	'wp_rest_abilities_v1_run_controller' => 'wp-includes/rest-api/endpoints/class-wp-rest-abilities-v1-run-controller.php',

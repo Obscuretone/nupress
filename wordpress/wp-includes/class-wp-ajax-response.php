@@ -7,6 +7,9 @@
  */
 #[AllowDynamicProperties]
 class WP_Ajax_Response {
+	/** @var WP_Request_Environment|null Request data for the response. */
+	private $request_environment;
+
 	/**
 	 * Store XML responses to send.
 	 *
@@ -23,8 +26,11 @@ class WP_Ajax_Response {
 	 * @see WP_Ajax_Response::add()
 	 *
 	 * @param string|array $args Optional. Will be passed to add() method.
+	 * @param WP_Request_Environment|null $request_environment Optional. The request data to use.
 	 */
-	public function __construct( $args = '' ) {
+	public function __construct( $args = '', ?WP_Request_Environment $request_environment = null ) {
+		$this->request_environment = $request_environment;
+
 		if ( ! empty( $args ) ) {
 			$this->add( $args );
 		}
@@ -130,7 +136,8 @@ class WP_Ajax_Response {
 		}
 
 		if ( false === $action ) {
-			$action = $_POST['action'];
+			$request_environment = $this->request_environment ?? _wp_request_environment();
+			$action = $request_environment->data( 'form' )['action'];
 		}
 		$x  = '';
 		$x .= "<response action='{$action}_$id'>"; // The action attribute in the xml output is formatted like a nonce action.

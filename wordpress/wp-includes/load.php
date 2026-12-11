@@ -19,6 +19,44 @@ function _wp_current_query_parameters(): array {
 	return $_GET ?? array();
 }
 
+/** @internal Composes the shared PHP request environment for the current request. */
+function _wp_request_environment(): WP_Request_Environment {
+	static $environment;
+
+	if ( null === $environment ) {
+		$environment = new WP_Request_Environment(
+			array(
+				'cookies' => static function & () {
+					return $_COOKIE;
+				},
+				'environment' => static function & () {
+					return $_ENV;
+				},
+				'files' => static function & () {
+					return $_FILES;
+				},
+				'query' => static function & () {
+					return $_GET;
+				},
+				'form' => static function & () {
+					return $_POST;
+				},
+				'parameters' => static function & () {
+					return $_REQUEST;
+				},
+				'server' => static function & () {
+					return $_SERVER;
+				},
+				'session' => static function & () {
+					return $_SESSION;
+				},
+			)
+		);
+	}
+
+	return $environment;
+}
+
 /** @internal Supplies the WordPress state providers used when composing a query. */
 function _wp_query_dependencies(): array {
 	return array(
