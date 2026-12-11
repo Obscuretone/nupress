@@ -1125,7 +1125,7 @@ class WP_Blocks_Functions {
 	}
 
 	/** @see parse_blocks() */
-	public static function parse_blocks( $content ) {
+	public static function parse_blocks( $content, ?callable $create_parser = null ) {
 		/**
 		 * Filter to allow plugins to replace the server-side block parser.
 		 *
@@ -1135,7 +1135,8 @@ class WP_Blocks_Functions {
 		 */
 		$parser_class = apply_filters( 'block_parser_class', 'WP_Block_Parser' );
 
-		$parser = new $parser_class();
+		$create_parser ??= array( WP_Block_Factory::class, 'create_parser' );
+		$parser = $create_parser( $parser_class );
 		return $parser->parse( $content );
 	}
 

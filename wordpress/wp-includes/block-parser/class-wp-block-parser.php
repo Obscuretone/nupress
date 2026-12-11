@@ -60,6 +60,26 @@ class WP_Block_Parser {
 	 */
 	private $block_processor = null;
 
+	/** @var callable Factory for the document processor. */
+	private $create_processor = array( WP_Block_Factory::class, 'create_processor' );
+
+	/** @var callable Factory for parsed blocks. */
+	private $create_block = array( WP_Block_Factory::class, 'create_parser_block' );
+
+	/** @var callable Factory for parser stack frames. */
+	private $create_frame = array( WP_Block_Factory::class, 'create_parser_frame' );
+
+	/**
+	 * @param callable|null $create_processor Factory for the document processor.
+	 * @param callable|null $create_block     Factory for parsed blocks.
+	 * @param callable|null $create_frame     Factory for parser stack frames.
+	 */
+	public function __construct( ?callable $create_processor = null, ?callable $create_block = null, ?callable $create_frame = null ) {
+		$this->create_processor = $create_processor ?? $this->create_processor;
+		$this->create_block     = $create_block ?? $this->create_block;
+		$this->create_frame     = $create_frame ?? $this->create_frame;
+	}
+
 	/**
 	 * Parses a document and returns a list of block structures
 	 *
@@ -113,7 +133,7 @@ class WP_Block_Parser {
 		$this->output   = array();
 		$this->stack    = array();
 
-		$this->block_processor = new WP_Block_Processor( $document );
+		$this->block_processor = ( $this->create_processor )( $document );
 
 		while ( $this->proceed() ) {
 			continue;
@@ -139,7 +159,7 @@ class WP_Block_Parser {
 	 */
 	public function proceed() {
 		// Ensure this is initialized, because some legacy code calls this method directly.
-		$this->block_processor ??= new WP_Block_Processor( $this->document );
+		$this->block_processor ??= ( $this->create_processor )( $this->document );
 
 		$processor   = $this->block_processor;
 		$stack_depth = count( $this->stack );
@@ -206,14 +226,14 @@ class WP_Block_Parser {
 						);
 					}
 
-					$this->output[] = (array) new WP_Block_Parser_Block( $block_name, $attrs, array(), '', array() );
+					$this->output[] = (array) ( $this->create_block )( $block_name, $attrs );
 					$this->offset   = $start_offset + $token_length;
 					return true;
 				}
 
 				// otherwise we found an inner block.
 				$this->add_inner_block(
-					new WP_Block_Parser_Block( $block_name, $attrs, array(), '', array() ),
+					( $this->create_block )( $block_name, $attrs ),
 					$start_offset,
 					$token_length
 				);
@@ -222,8 +242,8 @@ class WP_Block_Parser {
 
 			case WP_Block_Processor::OPENER:
 				// track all newly-opened blocks on the stack.
-				$this->stack[] = new WP_Block_Parser_Frame(
-					new WP_Block_Parser_Block( $block_name, $attrs, array(), '', array() ),
+				$this->stack[] = ( $this->create_frame )(
+					( $this->create_block )( $block_name, $attrs ),
 					$start_offset,
 					$token_length,
 					$start_offset + $token_length,
@@ -300,7 +320,7 @@ class WP_Block_Parser {
 	 */
 	public function next_token() {
 		// Ensure this is initialized, because some legacy code calls this method directly.
-		$this->block_processor ??= new WP_Block_Processor( $this->document );
+		$this->block_processor ??= ( $this->create_processor )( $this->document );
 
 		$processor = $this->block_processor;
 
@@ -343,7 +363,7 @@ class WP_Block_Parser {
 	 * @return WP_Block_Parser_Block freeform block object.
 	 */
 	public function freeform( $inner_html ) {
-		return new WP_Block_Parser_Block( null, array(), array(), $inner_html, array( $inner_html ) );
+		return ( $this->create_block )( null, array(), $inner_html, array( $inner_html ) );
 	}
 
 	/**

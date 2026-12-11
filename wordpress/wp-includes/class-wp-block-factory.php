@@ -31,4 +31,20 @@ final class WP_Block_Factory {
 	public static function create_pattern_directory_request(): WP_REST_Request {
 		return new WP_REST_Request( 'GET', '/wp/v2/pattern-directory/patterns' );
 	}
+
+	public static function create_parser( $parser_class ): object {
+		return new $parser_class();
+	}
+
+	public static function create_processor( $document ): WP_Block_Processor {
+		return new WP_Block_Processor( $document );
+	}
+
+	public static function create_parser_block( $name, $attrs, $html = '', $content = array() ): WP_Block_Parser_Block {
+		return new WP_Block_Parser_Block( $name, $attrs, array(), $html, $content );
+	}
+
+	public static function create_parser_frame( $block, $offset, $length, $previous_offset, $leading_html_start ): WP_Block_Parser_Frame {
+		return new WP_Block_Parser_Frame( $block, $offset, $length, $previous_offset, $leading_html_start );
+	}
 }
