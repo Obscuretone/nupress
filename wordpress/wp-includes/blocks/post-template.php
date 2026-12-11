@@ -32,7 +32,9 @@ function block_core_post_template_uses_featured_image( $inner_blocks ) {
  * @return string Returns the output of the query, structured using the layout defined by the block's inner blocks.
  */
 function render_block_core_post_template( $attributes, $content, $block ) {
-	return WP_Blocks_Post_Template_Functions::render_block_core_post_template( $attributes, $content, $block );
+	global $wp_query;
+
+	return WP_Blocks_Post_Template_Functions::render_block_core_post_template( $wp_query, $_GET, $attributes, $content, $block );
 }
 
 /**

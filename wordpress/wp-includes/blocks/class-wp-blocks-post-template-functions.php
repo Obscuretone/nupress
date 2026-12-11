@@ -27,15 +27,15 @@ class WP_Blocks_Post_Template_Functions {
 	}
 
 	/** @see render_block_core_post_template() */
-	public static function render_block_core_post_template( $attributes, $content, $block ) {
+	public static function render_block_core_post_template( &$wp_dependency_wp_query, &$request_get, $attributes, $content, $block ) {
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
 		$enhanced_pagination = (bool) ( $block->context['enhancedPagination'] ?? false );
-		$page                = empty( $_GET[ $page_key ] ) ? 1 : (int) $_GET[ $page_key ];
+		$page                = empty( $request_get[ $page_key ] ) ? 1 : (int) $request_get[ $page_key ];
 
 		// Use global query if needed.
 		$use_global_query = (bool) ( $block->context['query']['inherit'] ?? false );
 		if ( $use_global_query ) {
-			global $wp_query;
+			$wp_query =& $wp_dependency_wp_query;
 
 			/*
 			 * If already in the main query loop, duplicate the query instance to not tamper with the main instance.
