@@ -7,11 +7,11 @@
 
 class WP_Blocks_Query_Pagination_Previous_Functions {
 	/** @see render_block_core_query_pagination_previous() */
-	public static function render_block_core_query_pagination_previous( $attributes, $content, $block ) {
+	public static function render_block_core_query_pagination_previous( &$request_get, $attributes, $content, $block ) {
 		$page_key            = isset( $block->context['queryId'] ) ? 'query-' . $block->context['queryId'] . '-page' : 'query-page';
 		$enhanced_pagination = (bool) ( $block->context['enhancedPagination'] ?? false );
 		$max_page            = (int) ( $block->context['query']['pages'] ?? 0 );
-		$page                = empty( $_GET[ $page_key ] ) ? 1 : (int) $_GET[ $page_key ];
+		$page                = empty( $request_get[ $page_key ] ) ? 1 : (int) $request_get[ $page_key ];
 		$wrapper_attributes  = get_block_wrapper_attributes();
 		$show_label          = (bool) ( $block->context['showLabel'] ?? true );
 		$default_label       = __( 'Previous Page' );

@@ -17,7 +17,7 @@
  * @return string Returns the previous posts link for the query.
  */
 function render_block_core_query_pagination_previous( $attributes, $content, $block ) {
-	return WP_Blocks_Query_Pagination_Previous_Functions::render_block_core_query_pagination_previous( $attributes, $content, $block );
+	return WP_Blocks_Query_Pagination_Previous_Functions::render_block_core_query_pagination_previous( $_GET, $attributes, $content, $block );
 }
 
 /**
