@@ -2317,7 +2317,7 @@ class WP_REST_Api_Functions {
 
 	/** @see rest_send_cors_headers() */
 	public static function rest_send_cors_headers( &$request_server, $value, $result = null, $request = null, $server = null ) {
-		$origin = WP_HTTP_Functions::get_http_origin();
+		$origin = \get_http_origin();
 
 		if ( $origin ) {
 			// Requests from file:// and data: URLs send "Origin: null".

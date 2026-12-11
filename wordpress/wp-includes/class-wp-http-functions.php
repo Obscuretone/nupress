@@ -172,10 +172,10 @@ class WP_HTTP_Functions {
 	}
 
 	/** @see get_http_origin() */
-	public static function get_http_origin() {
+	public static function get_http_origin( &$request_server ) {
 		$origin = '';
-		if ( ! empty( $_SERVER['HTTP_ORIGIN'] ) ) {
-			$origin = $_SERVER['HTTP_ORIGIN'];
+		if ( ! empty( $request_server['HTTP_ORIGIN'] ) ) {
+			$origin = $request_server['HTTP_ORIGIN'];
 		}
 
 		/**
@@ -218,7 +218,7 @@ class WP_HTTP_Functions {
 		$origin_arg = $origin;
 
 		if ( null === $origin ) {
-			$origin = WP_HTTP_Functions::get_http_origin();
+			$origin = \get_http_origin();
 		}
 
 		if ( $origin && ! in_array( $origin, WP_HTTP_Functions::get_allowed_http_origins(), true ) ) {
@@ -237,19 +237,19 @@ class WP_HTTP_Functions {
 	}
 
 	/** @see send_origin_headers() */
-	public static function send_origin_headers() {
-		$origin = WP_HTTP_Functions::get_http_origin();
+	public static function send_origin_headers( &$request_server ) {
+		$origin = WP_HTTP_Functions::get_http_origin( $request_server );
 
 		if ( WP_HTTP_Functions::is_allowed_http_origin( $origin ) ) {
 			header( 'Access-Control-Allow-Origin: ' . $origin );
 			header( 'Access-Control-Allow-Credentials: true' );
-			if ( 'OPTIONS' === $_SERVER['REQUEST_METHOD'] ) {
+			if ( 'OPTIONS' === $request_server['REQUEST_METHOD'] ) {
 				exit;
 			}
 			return $origin;
 		}
 
-		if ( 'OPTIONS' === $_SERVER['REQUEST_METHOD'] ) {
+		if ( 'OPTIONS' === $request_server['REQUEST_METHOD'] ) {
 			WP_Functions_Functions::status_header( 403 );
 			exit;
 		}
@@ -380,8 +380,7 @@ class WP_HTTP_Functions {
 	}
 
 	/** @see ms_allowed_http_request_hosts() */
-	public static function ms_allowed_http_request_hosts( $is_external, $host ) {
-		global $wpdb;
+	public static function ms_allowed_http_request_hosts( &$wpdb, $is_external, $host ) {
 		static $queried = array();
 		if ( $is_external ) {
 			return $is_external;
@@ -804,7 +803,7 @@ class WP_HTTP_Functions {
 		 * @return string URL of the origin. Empty string if no origin.
 		 */
 		function get_http_origin() {
-			return WP_HTTP_Functions::get_http_origin();
+			return WP_HTTP_Functions::get_http_origin( $_SERVER );
 		}
 
 		/**
@@ -844,7 +843,7 @@ class WP_HTTP_Functions {
 		 *                      if headers are not sent.
 		 */
 		function send_origin_headers() {
-			return WP_HTTP_Functions::send_origin_headers();
+			return WP_HTTP_Functions::send_origin_headers( $_SERVER );
 		}
 
 		/**
@@ -907,7 +906,9 @@ class WP_HTTP_Functions {
 		 * @return bool
 		 */
 		function ms_allowed_http_request_hosts( $is_external, $host ) {
-			return WP_HTTP_Functions::ms_allowed_http_request_hosts( $is_external, $host );
+			global $wpdb;
+
+			return WP_HTTP_Functions::ms_allowed_http_request_hosts( $wpdb, $is_external, $host );
 		}
 
 		/**

@@ -563,7 +563,7 @@ final class WP_Customize_Manager {
 		}
 
 		if ( ! headers_sent() ) {
-			WP_HTTP_Functions::send_origin_headers();
+			\send_origin_headers();
 		}
 
 		// Hide the admin bar if we're embedded in the customizer iframe.
