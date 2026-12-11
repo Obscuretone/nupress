@@ -57,7 +57,7 @@ $quick_tasks .= '<li>' . __( 'To search for a site, <strong>enter the path or do
 	'<p>' . __( '<a href="https://wordpress.org/support/forum/multisite/">Support forums</a>' ) . '</p>'
 );
 
-WP_Admin_Dashboard_Functions::wp_dashboard_setup();
+\wp_dashboard_setup();
 
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'dashboard' );
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plugin-install' );

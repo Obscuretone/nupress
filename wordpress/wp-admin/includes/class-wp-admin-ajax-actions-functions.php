@@ -4397,7 +4397,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		ob_start();
 		if ( isset( $_REQUEST['mode'] ) && 'dashboard' === $_REQUEST['mode'] ) {
 			WP_Admin_Dashboard_Functions::register_legacy_functions();
-			WP_Admin_Dashboard_Functions::_wp_dashboard_recent_comments_row( $comment );
+			\_wp_dashboard_recent_comments_row( $comment );
 		} else {
 			if ( isset( $_REQUEST['mode'] ) && 'single' === $_REQUEST['mode'] ) {
 				$wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Post_Comments_List_Table', array( 'screen' => 'edit-comments' ) );

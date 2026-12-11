@@ -7,24 +7,22 @@
 
 class WP_Admin_Dashboard_Functions {
 	/** @see wp_dashboard_setup() */
-	public static function wp_dashboard_setup() {
-		global $wp_registered_widgets, $wp_registered_widget_controls, $wp_dashboard_control_callbacks;
-
+	public static function wp_dashboard_setup( &$wp_registered_widgets, &$wp_registered_widget_controls, &$wp_dashboard_control_callbacks, &$request_server, &$request_post, &$request_get ) {
 		$screen = \get_current_screen();
 
 		/* Register Widgets and Controls */
 		$wp_dashboard_control_callbacks = array();
 
 		// Browser version
-		$check_browser = WP_Admin_Dashboard_Functions::wp_check_browser_version();
+		$check_browser = WP_Admin_Dashboard_Functions::wp_check_browser_version( $request_server );
 
 		if ( $check_browser && $check_browser['upgrade'] ) {
 			WP_Plugin_Functions::add_filter( 'postbox_classes_dashboard_dashboard_browser_nag', 'dashboard_browser_nag_class' );
 
 			if ( $check_browser['insecure'] ) {
-				WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_browser_nag', __( 'You are using an insecure browser!' ), 'wp_dashboard_browser_nag' );
+				WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_browser_nag', __( 'You are using an insecure browser!' ), 'wp_dashboard_browser_nag' );
 			} else {
-				WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_browser_nag', __( 'Your browser is out of date!' ), 'wp_dashboard_browser_nag' );
+				WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_browser_nag', __( 'Your browser is out of date!' ), 'wp_dashboard_browser_nag' );
 			}
 		}
 
@@ -37,9 +35,9 @@ class WP_Admin_Dashboard_Functions {
 				WP_Plugin_Functions::add_filter( 'postbox_classes_dashboard_dashboard_php_nag', 'dashboard_php_nag_class' );
 
 				if ( $check_php['is_lower_than_future_minimum'] ) {
-					WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_php_nag', __( 'PHP Update Required' ), 'wp_dashboard_php_nag' );
+					WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_php_nag', __( 'PHP Update Required' ), 'wp_dashboard_php_nag' );
 				} else {
-					WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_php_nag', __( 'PHP Update Recommended' ), 'wp_dashboard_php_nag' );
+					WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_php_nag', __( 'PHP Update Recommended' ), 'wp_dashboard_php_nag' );
 				}
 			}
 		}
@@ -55,31 +53,31 @@ class WP_Admin_Dashboard_Functions {
 			WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'site-health' );
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'site-health' );
 
-			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_site_health', __( 'Site Health Status' ), 'wp_dashboard_site_health' );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_site_health', __( 'Site Health Status' ), 'wp_dashboard_site_health' );
 		}
 
 		// Right Now.
 		if ( WP_Load_Functions::is_blog_admin() && WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_right_now', __( 'At a Glance' ), 'wp_dashboard_right_now' );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_right_now', __( 'At a Glance' ), 'wp_dashboard_right_now' );
 		}
 
 		if ( WP_Load_Functions::is_network_admin() ) {
-			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'network_dashboard_right_now', __( 'Right Now' ), 'wp_network_dashboard_right_now' );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'network_dashboard_right_now', __( 'Right Now' ), 'wp_network_dashboard_right_now' );
 		}
 
 		// Activity Widget.
 		if ( WP_Load_Functions::is_blog_admin() ) {
-			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_activity', __( 'Activity' ), 'wp_dashboard_site_activity' );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_activity', __( 'Activity' ), 'wp_dashboard_site_activity' );
 		}
 
 		// QuickPress Widget.
 		if ( WP_Load_Functions::is_blog_admin() && WP_Capabilities_Functions::current_user_can( WP_Post_Functions::get_post_type_object( 'post' )->cap->create_posts ) ) {
 			$quick_draft_title = sprintf( '<span class="hide-if-no-js">%1$s</span> <span class="hide-if-js">%2$s</span>', __( 'Quick Draft' ), __( 'Your Recent Drafts' ) );
-			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_quick_press', $quick_draft_title, 'wp_dashboard_quick_press' );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_quick_press', $quick_draft_title, 'wp_dashboard_quick_press' );
 		}
 
 		// WordPress Events and News.
-		WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( 'dashboard_primary', __( 'WordPress Events and News' ), 'wp_dashboard_events_news' );
+		WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, 'dashboard_primary', __( 'WordPress Events and News' ), 'wp_dashboard_events_news' );
 
 		if ( WP_Load_Functions::is_network_admin() ) {
 
@@ -136,13 +134,13 @@ class WP_Admin_Dashboard_Functions {
 
 		foreach ( $dashboard_widgets as $widget_id ) {
 			$name = empty( $wp_registered_widgets[ $widget_id ]['all_link'] ) ? $wp_registered_widgets[ $widget_id ]['name'] : $wp_registered_widgets[ $widget_id ]['name'] . " <a href='{$wp_registered_widgets[$widget_id]['all_link']}' class='edit-box open-box'>" . __( 'View all' ) . '</a>';
-			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $widget_id, $name, $wp_registered_widgets[ $widget_id ]['callback'], $wp_registered_widget_controls[ $widget_id ]['callback'] );
+			WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $request_get, $widget_id, $name, $wp_registered_widgets[ $widget_id ]['callback'], $wp_registered_widget_controls[ $widget_id ]['callback'] );
 		}
 
-		if ( 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['widget_id'] ) ) {
-			check_admin_referer( 'edit-dashboard-widget_' . $_POST['widget_id'], 'dashboard-widget-nonce' );
+		if ( 'POST' === $request_server['REQUEST_METHOD'] && isset( $request_post['widget_id'] ) ) {
+			check_admin_referer( 'edit-dashboard-widget_' . $request_post['widget_id'], 'dashboard-widget-nonce' );
 			ob_start(); // Hack - but the same hack wp-admin/widgets.php uses.
-			WP_Admin_Dashboard_Functions::wp_dashboard_trigger_widget_control( $_POST['widget_id'] );
+			WP_Admin_Dashboard_Functions::wp_dashboard_trigger_widget_control( $wp_dashboard_control_callbacks, $request_post['widget_id'] );
 			ob_end_clean();
 			wp_redirect( WP_Functions_Functions::remove_query_arg( 'edit' ) );
 			exit;
@@ -156,9 +154,7 @@ class WP_Admin_Dashboard_Functions {
 	}
 
 	/** @see wp_add_dashboard_widget() */
-	public static function wp_add_dashboard_widget( $widget_id, $widget_name, $callback, $control_callback = null, $callback_args = null, $context = 'normal', $priority = 'core' ) {
-		global $wp_dashboard_control_callbacks;
-
+	public static function wp_add_dashboard_widget( &$wp_dashboard_control_callbacks, &$request_get, $widget_id, $widget_name, $callback, $control_callback = null, $callback_args = null, $context = 'normal', $priority = 'core' ) {
 		$screen = \get_current_screen();
 
 		$private_callback_args = array( '__widget_basename' => $widget_name );
@@ -172,7 +168,7 @@ class WP_Admin_Dashboard_Functions {
 		if ( $control_callback && is_callable( $control_callback ) && WP_Capabilities_Functions::current_user_can( 'edit_dashboard' ) ) {
 			$wp_dashboard_control_callbacks[ $widget_id ] = $control_callback;
 
-			if ( isset( $_GET['edit'] ) && $widget_id === $_GET['edit'] ) {
+			if ( isset( $request_get['edit'] ) && $widget_id === $request_get['edit'] ) {
 				list($url)    = explode( '#', WP_Functions_Functions::add_query_arg( 'edit', false ), 2 );
 				$widget_name .= ' <span class="postbox-title-action"><a href="' . WP_Formatting_Functions::esc_url( $url ) . '">' . __( 'Cancel' ) . '</a></span>';
 				$callback     = '_wp_dashboard_control_callback';
@@ -208,7 +204,7 @@ class WP_Admin_Dashboard_Functions {
 	/** @see _wp_dashboard_control_callback() */
 	public static function _wp_dashboard_control_callback( $dashboard, $meta_box ) {
 		echo '<form method="post" class="dashboard-widget-control-form wp-clearfix">';
-		WP_Admin_Dashboard_Functions::wp_dashboard_trigger_widget_control( $meta_box['id'] );
+		\wp_dashboard_trigger_widget_control( $meta_box['id'] );
 		WP_Functions_Functions::wp_nonce_field( 'edit-dashboard-widget_' . $meta_box['id'], 'dashboard-widget-nonce' );
 		echo '<input type="hidden" name="widget_id" value="' . WP_Formatting_Functions::esc_attr( $meta_box['id'] ) . '" />';
 		WP_Admin_Template_Functions::submit_button( __( 'Save Changes' ) );
@@ -456,7 +452,7 @@ class WP_Admin_Dashboard_Functions {
 
 			echo '<ul id="the-comment-list" data-wp-lists="list:comment">';
 			foreach ( $comments as $comment ) {
-				WP_Admin_Dashboard_Functions::_wp_dashboard_recent_comments_row( $comment );
+				\_wp_dashboard_recent_comments_row( $comment );
 			}
 			echo '</ul>';
 
@@ -487,9 +483,7 @@ class WP_Admin_Dashboard_Functions {
 	}
 
 	/** @see wp_dashboard_trigger_widget_control() */
-	public static function wp_dashboard_trigger_widget_control( $widget_control_id = false ) {
-		global $wp_dashboard_control_callbacks;
-
+	public static function wp_dashboard_trigger_widget_control( &$wp_dashboard_control_callbacks, $widget_control_id = false ) {
 		if ( is_scalar( $widget_control_id ) && $widget_control_id
 			&& isset( $wp_dashboard_control_callbacks[ $widget_control_id ] )
 			&& is_callable( $wp_dashboard_control_callbacks[ $widget_control_id ] )
@@ -506,7 +500,7 @@ class WP_Admin_Dashboard_Functions {
 	}
 
 	/** @see wp_dashboard_rss_control() */
-	public static function wp_dashboard_rss_control( $widget_id, $form_inputs = array() ) {
+	public static function wp_dashboard_rss_control( &$request_server, &$request_post, $widget_id, $form_inputs = array() ) {
 		$widget_options = WP_Option_Functions::get_option( 'dashboard_widget_options' );
 
 		if ( ! $widget_options ) {
@@ -519,13 +513,13 @@ class WP_Admin_Dashboard_Functions {
 
 		$widget_options[ $widget_id ]['number'] = $number;
 
-		if ( 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['widget-rss'][ $number ] ) ) {
-			$_POST['widget-rss'][ $number ]         = WP_Formatting_Functions::wp_unslash( $_POST['widget-rss'][ $number ] );
-			$widget_options[ $widget_id ]           = WP_Widgets_Functions::wp_widget_rss_process( $_POST['widget-rss'][ $number ] );
+		if ( 'POST' === $request_server['REQUEST_METHOD'] && isset( $request_post['widget-rss'][ $number ] ) ) {
+			$request_post['widget-rss'][ $number ]         = WP_Formatting_Functions::wp_unslash( $request_post['widget-rss'][ $number ] );
+			$widget_options[ $widget_id ]           = WP_Widgets_Functions::wp_widget_rss_process( $request_post['widget-rss'][ $number ] );
 			$widget_options[ $widget_id ]['number'] = $number;
 
 			// Title is optional. If blank, fill it if possible.
-			if ( ! $widget_options[ $widget_id ]['title'] && isset( $_POST['widget-rss'][ $number ]['title'] ) ) {
+			if ( ! $widget_options[ $widget_id ]['title'] && isset( $request_post['widget-rss'][ $number ]['title'] ) ) {
 				$rss = WP_Feed_Functions::fetch_feed( $widget_options[ $widget_id ]['url'] );
 				if ( WP_Load_Functions::is_wp_error( $rss ) ) {
 					$widget_options[ $widget_id ]['title'] = htmlentities( __( 'Unknown Feed' ) );
@@ -647,11 +641,9 @@ class WP_Admin_Dashboard_Functions {
 	}
 
 	/** @see wp_dashboard_browser_nag() */
-	public static function wp_dashboard_browser_nag() {
-		global $is_IE;
-
+	public static function wp_dashboard_browser_nag( &$is_IE, &$request_server ) {
 		$notice   = '';
-		$response = WP_Admin_Dashboard_Functions::wp_check_browser_version();
+		$response = WP_Admin_Dashboard_Functions::wp_check_browser_version( $request_server );
 
 		if ( $response ) {
 			if ( $is_IE ) {
@@ -720,7 +712,7 @@ class WP_Admin_Dashboard_Functions {
 
 	/** @see dashboard_browser_nag_class() */
 	public static function dashboard_browser_nag_class( $classes ) {
-		$response = WP_Admin_Dashboard_Functions::wp_check_browser_version();
+		$response = \wp_check_browser_version();
 
 		if ( $response && $response['insecure'] ) {
 			$classes[] = 'browser-insecure';
@@ -730,19 +722,19 @@ class WP_Admin_Dashboard_Functions {
 	}
 
 	/** @see wp_check_browser_version() */
-	public static function wp_check_browser_version() {
-		if ( empty( $_SERVER['HTTP_USER_AGENT'] ) ) {
+	public static function wp_check_browser_version( &$request_server ) {
+		if ( empty( $request_server['HTTP_USER_AGENT'] ) ) {
 			return false;
 		}
 
-		$key = md5( $_SERVER['HTTP_USER_AGENT'] );
+		$key = md5( $request_server['HTTP_USER_AGENT'] );
 
 		$response = WP_Option_Functions::get_site_transient( 'browser_' . $key );
 
 		if ( false === $response ) {
 			$url     = 'http://api.wordpress.org/core/browse-happy/1.1/';
 			$options = array(
-				'body'       => array( 'useragent' => $_SERVER['HTTP_USER_AGENT'] ),
+				'body'       => array( 'useragent' => $request_server['HTTP_USER_AGENT'] ),
 				'user-agent' => 'WordPress/' . WP_Functions_Functions::wp_get_wp_version() . '; ' . WP_Link_Template_Functions::home_url( '/' ),
 			);
 
@@ -1069,9 +1061,7 @@ class WP_Admin_Dashboard_Functions {
 	}
 
 	/** @see wp_dashboard_quick_press() */
-	public static function wp_dashboard_quick_press( $message = false, $notice_type = 'error' ) {
-		global $post_ID;
-
+	public static function wp_dashboard_quick_press( &$post_ID, $message = false, $notice_type = 'error' ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 			return;
 		}
@@ -1149,8 +1139,8 @@ class WP_Admin_Dashboard_Functions {
 	}
 
 	/** @see _wp_dashboard_recent_comments_row() */
-	public static function _wp_dashboard_recent_comments_row( &$comment, $show_date = true ) {
-		$GLOBALS['comment'] = clone $comment;
+	public static function _wp_dashboard_recent_comments_row( &$wp_dependency_comment, &$comment, $show_date = true ) {
+		$wp_dependency_comment = clone $comment;
 
 		if ( $comment->comment_post_ID > 0 ) {
 			$comment_post_title = WP_Admin_Template_Functions::_draft_or_post_title( $comment->comment_post_ID );
@@ -1363,7 +1353,7 @@ class WP_Admin_Dashboard_Functions {
 			</div>
 		</li>
 	<?php
-		$GLOBALS['comment'] = null;
+		$wp_dependency_comment = null;
 	}
 
 	/** @see wp_dashboard_cached_rss_widget() */
@@ -1942,7 +1932,9 @@ class WP_Admin_Dashboard_Functions {
 		 * @global callable[] $wp_dashboard_control_callbacks
 		 */
 		function wp_dashboard_setup() {
-			return WP_Admin_Dashboard_Functions::wp_dashboard_setup();
+			global $wp_registered_widgets, $wp_registered_widget_controls, $wp_dashboard_control_callbacks;
+
+			return WP_Admin_Dashboard_Functions::wp_dashboard_setup( $wp_registered_widgets, $wp_registered_widget_controls, $wp_dashboard_control_callbacks, $_SERVER, $_POST, $_GET );
 		}
 
 		/**
@@ -1966,7 +1958,9 @@ class WP_Admin_Dashboard_Functions {
 		 *                                   Accepts 'high', 'core', 'default', or 'low'. Default 'core'.
 		 */
 		function wp_add_dashboard_widget( $widget_id, $widget_name, $callback, $control_callback = null, $callback_args = null, $context = 'normal', $priority = 'core' ) {
-			return WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $widget_id, $widget_name, $callback, $control_callback, $callback_args, $context, $priority );
+			global $wp_dashboard_control_callbacks;
+
+			return WP_Admin_Dashboard_Functions::wp_add_dashboard_widget( $wp_dashboard_control_callbacks, $_GET, $widget_id, $widget_name, $callback, $control_callback, $callback_args, $context, $priority );
 		}
 
 		/**
@@ -2021,7 +2015,9 @@ class WP_Admin_Dashboard_Functions {
 		 * @param string       $notice_type Optional. Admin notice type. Default 'error'.
 		 */
 		function wp_dashboard_quick_press( $message = false, $notice_type = 'error' ) {
-			return WP_Admin_Dashboard_Functions::wp_dashboard_quick_press( $message, $notice_type );
+			global $post_ID;
+
+			return WP_Admin_Dashboard_Functions::wp_dashboard_quick_press( $post_ID, $message, $notice_type );
 		}
 
 		/**
@@ -2047,7 +2043,9 @@ class WP_Admin_Dashboard_Functions {
 		 * @param bool       $show_date Optional. Whether to display the date.
 		 */
 		function _wp_dashboard_recent_comments_row( &$comment, $show_date = true ) {
-			return WP_Admin_Dashboard_Functions::_wp_dashboard_recent_comments_row( $comment, $show_date );
+			global $comment;
+
+			return WP_Admin_Dashboard_Functions::_wp_dashboard_recent_comments_row( $comment, $comment, $show_date );
 		}
 
 		/**
@@ -2136,7 +2134,9 @@ class WP_Admin_Dashboard_Functions {
 		 * @param int|false $widget_control_id Optional. Registered widget ID. Default false.
 		 */
 		function wp_dashboard_trigger_widget_control( $widget_control_id = false ) {
-			return WP_Admin_Dashboard_Functions::wp_dashboard_trigger_widget_control( $widget_control_id );
+			global $wp_dashboard_control_callbacks;
+
+			return WP_Admin_Dashboard_Functions::wp_dashboard_trigger_widget_control( $wp_dashboard_control_callbacks, $widget_control_id );
 		}
 
 		/**
@@ -2150,7 +2150,7 @@ class WP_Admin_Dashboard_Functions {
 		 * @param array  $form_inputs
 		 */
 		function wp_dashboard_rss_control( $widget_id, $form_inputs = array() ) {
-			return WP_Admin_Dashboard_Functions::wp_dashboard_rss_control( $widget_id, $form_inputs );
+			return WP_Admin_Dashboard_Functions::wp_dashboard_rss_control( $_SERVER, $_POST, $widget_id, $form_inputs );
 		}
 
 		/**
@@ -2225,7 +2225,9 @@ class WP_Admin_Dashboard_Functions {
 		 * @global bool $is_IE
 		 */
 		function wp_dashboard_browser_nag() {
-			return WP_Admin_Dashboard_Functions::wp_dashboard_browser_nag();
+			global $is_IE;
+
+			return WP_Admin_Dashboard_Functions::wp_dashboard_browser_nag( $is_IE, $_SERVER );
 		}
 
 		/**
@@ -2248,7 +2250,7 @@ class WP_Admin_Dashboard_Functions {
 		 * @return array|false Array of browser data on success, false on failure.
 		 */
 		function wp_check_browser_version() {
-			return WP_Admin_Dashboard_Functions::wp_check_browser_version();
+			return WP_Admin_Dashboard_Functions::wp_check_browser_version( $_SERVER );
 		}
 
 		/**

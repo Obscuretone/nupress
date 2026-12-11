@@ -87,7 +87,7 @@ switch ( $action ) {
 		}
 
 		if ( $error_msg ) {
-			return WP_Admin_Dashboard_Functions::wp_dashboard_quick_press( $error_msg );
+			return \wp_dashboard_quick_press( $error_msg );
 		}
 
 		$post = WP_Post_Functions::get_post( $_REQUEST['post_ID'] );
@@ -100,7 +100,7 @@ switch ( $action ) {
 		$quickdraft_post_content = trim( $_POST['content'] );
 
 		if ( empty( $quickdraft_post_title ) && empty( $quickdraft_post_content ) ) {
-			return WP_Admin_Dashboard_Functions::wp_dashboard_quick_press( __( 'Cannot create a draft post with empty title and content.' ) );
+			return \wp_dashboard_quick_press( __( 'Cannot create a draft post with empty title and content.' ) );
 		}
 
 		// Wrap Quick Draft content in a Paragraph block.
@@ -117,7 +117,7 @@ switch ( $action ) {
 		}
 
 		WP_Admin_Post_Functions::edit_post();
-		WP_Admin_Dashboard_Functions::wp_dashboard_quick_press( __( 'Draft created successfully.' ), 'success' );
+		\wp_dashboard_quick_press( __( 'Draft created successfully.' ), 'success' );
 		exit;
 
 	case 'postajaxpost':

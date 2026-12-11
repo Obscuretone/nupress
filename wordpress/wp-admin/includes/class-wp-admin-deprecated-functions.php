@@ -217,7 +217,7 @@ class WP_Admin_Deprecated_Functions {
 	/** @see wp_dashboard_quick_press_output() */
 	public static function wp_dashboard_quick_press_output() {
 		WP_Functions_Functions::_deprecated_function( 'wp_dashboard_quick_press_output', '3.2.0', 'wp_dashboard_quick_press()' );
-		WP_Admin_Dashboard_Functions::wp_dashboard_quick_press();
+		\wp_dashboard_quick_press();
 	}
 
 	/** @see wp_tiny_mce() */

@@ -12,7 +12,7 @@ require_once __DIR__ . '/admin.php';
 /** Load WordPress dashboard API */
 WP_Admin_Dashboard_Functions::register_legacy_functions();
 
-WP_Admin_Dashboard_Functions::wp_dashboard_setup();
+\wp_dashboard_setup();
 
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'dashboard' );
 
