@@ -1042,7 +1042,7 @@ class WP {
 			$author = \get_query_var( 'author' );
 
 			// Don't 404 for authors without posts as long as they matched an author on this site.
-			if ( \is_author() && is_numeric( $author ) && $author > 0 && WP_User_Functions::is_user_member_of_blog( $author )
+			if ( \is_author() && is_numeric( $author ) && $author > 0 && \is_user_member_of_blog( $author )
 				// Don't 404 for these queries if they matched an object.
 				|| ( \is_tag() || \is_category() || \is_tax() || \is_post_type_archive() ) && \get_queried_object()
 				// Don't 404 for these queries either.

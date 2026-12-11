@@ -235,14 +235,14 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 			case 'favorites':
 				$action = 'save_wporg_username_' . WP_User_Functions::get_current_user_id();
 				if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( WP_Formatting_Functions::wp_unslash( $_GET['_wpnonce'] ), $action ) ) {
-					$user = isset( $_GET['user'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['user'] ) : WP_User_Functions::get_user_option( 'wporg_favorites' );
+					$user = isset( $_GET['user'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['user'] ) : \get_user_option( 'wporg_favorites' );
 
 					// If the save url parameter is passed with a falsey value, don't save the favorite user.
 					if ( ! isset( $_GET['save'] ) || $_GET['save'] ) {
 						WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'wporg_favorites', $user );
 					}
 				} else {
-					$user = WP_User_Functions::get_user_option( 'wporg_favorites' );
+					$user = \get_user_option( 'wporg_favorites' );
 				}
 				if ( $user ) {
 					$args['user'] = $user;

@@ -16,7 +16,7 @@ class WP_Pluggable_Deprecated_Functions {
 	public static function get_currentuserinfo() {
 		WP_Functions_Functions::_deprecated_function( 'get_currentuserinfo', '4.5.0', 'wp_get_current_user()' );
 
-		return WP_User_Functions::_wp_get_current_user();
+		return \_wp_get_current_user();
 	}
 
 	/** @see get_userdatabylogin() */

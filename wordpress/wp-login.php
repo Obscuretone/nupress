@@ -437,7 +437,7 @@ switch ( $action ) {
 	case 'lostpassword':
 	case 'retrievepassword':
 		if ( $http_post ) {
-			$errors = WP_User_Functions::retrieve_password();
+			$errors = \retrieve_password();
 
 			if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
 				$redirect_to = ! empty( $_REQUEST['redirect_to'] ) ? $_REQUEST['redirect_to'] : 'wp-login.php?checkemail=confirm';
@@ -729,7 +729,7 @@ switch ( $action ) {
 				$user_email = WP_Formatting_Functions::wp_unslash( $_POST['user_email'] );
 			}
 
-			$errors = WP_User_Functions::register_new_user( $user_login, $user_email );
+			$errors = \register_new_user( $user_login, $user_email );
 
 			if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
 				$redirect_to = ! empty( $_POST['redirect_to'] ) ? $_POST['redirect_to'] : 'wp-login.php?checkemail=registered';
@@ -901,7 +901,7 @@ switch ( $action ) {
 			}
 
 			if ( $user ) {
-				if ( WP_User_Functions::get_user_option( 'use_ssl', $user->ID ) ) {
+				if ( \get_user_option( 'use_ssl', $user->ID ) ) {
 					$secure_cookie = true;
 					WP_Functions_Functions::force_ssl_admin( true );
 				}
@@ -920,7 +920,7 @@ switch ( $action ) {
 
 		$reauth = ! empty( $_REQUEST['reauth'] );
 
-		$user = WP_User_Functions::wp_signon( array(), $secure_cookie );
+		$user = \wp_signon( array(), $secure_cookie );
 
 		if ( empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) ) {
 			if ( headers_sent() ) {

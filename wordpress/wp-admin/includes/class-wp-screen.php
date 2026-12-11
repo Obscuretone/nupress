@@ -949,7 +949,7 @@ final class WP_Screen {
 		}
 
 		if ( $this->get_option( 'layout_columns' ) ) {
-			$this->columns = (int) WP_User_Functions::get_user_option( "screen_layout_$this->id" );
+			$this->columns = (int) \get_user_option( "screen_layout_$this->id" );
 
 			$layout_columns = (int) $this->get_option( 'layout_columns', 'default' );
 			if ( ! $this->columns && $layout_columns ) {
@@ -1299,7 +1299,7 @@ final class WP_Screen {
 			$option = str_replace( '-', '_', "{$this->id}_per_page" );
 		}
 
-		$per_page = (int) WP_User_Functions::get_user_option( $option );
+		$per_page = (int) \get_user_option( $option );
 		if ( empty( $per_page ) || $per_page < 1 ) {
 			$per_page = $this->get_option( 'per_page', 'default' );
 			if ( ! $per_page ) {

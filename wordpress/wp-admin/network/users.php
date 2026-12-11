@@ -103,7 +103,7 @@ if ( isset( $_GET['action'] ) ) {
 								 * @param int  $user_id   User ID.
 								 */
 								if ( apply_filters( 'propagate_network_user_spam_to_blogs', false, $user_id ) ) {
-									foreach ( WP_User_Functions::get_blogs_of_user( $user_id, true ) as $details ) {
+									foreach ( \get_blogs_of_user( $user_id, true ) as $details ) {
 										// Assuming the main site is not a spam.
 										if ( ! WP_Functions_Functions::is_main_site( $details->userblog_id ) ) {
 											\update_blog_status( $details->userblog_id, 'spam', '1' );
@@ -132,11 +132,11 @@ if ( isset( $_GET['action'] ) ) {
 								}
 
 								$userfunction = 'all_notspam';
-								$blogs        = WP_User_Functions::get_blogs_of_user( $user_id, true );
+								$blogs        = \get_blogs_of_user( $user_id, true );
 
 								/** This filter is documented in wp-admin/network/users.php */
 								if ( apply_filters( 'propagate_network_user_spam_to_blogs', false, $user_id ) ) {
-									foreach ( WP_User_Functions::get_blogs_of_user( $user_id, true ) as $details ) {
+									foreach ( \get_blogs_of_user( $user_id, true ) as $details ) {
 										if ( ! WP_Functions_Functions::is_main_site( $details->userblog_id ) && WP_Load_Functions::get_current_network_id() === $details->site_id ) {
 											// Assuming main site is never a spam and part of the current network.
 											\update_blog_status( $details->userblog_id, 'spam', '0' );

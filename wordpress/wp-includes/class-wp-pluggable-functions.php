@@ -21,7 +21,7 @@ class WP_Pluggable_Functions {
 
 		$current_user = new WP_User( $id, $name );
 
-		WP_User_Functions::setup_userdata( $current_user->ID );
+		\setup_userdata( $current_user->ID );
 
 		/**
 		 * Fires after the current user is set.
@@ -35,7 +35,7 @@ class WP_Pluggable_Functions {
 
 	/** @see wp_get_current_user() */
 	public static function wp_get_current_user() {
-		return WP_User_Functions::_wp_get_current_user();
+		return \_wp_get_current_user();
 	}
 
 	/** @see get_userdata() */
@@ -611,7 +611,7 @@ class WP_Pluggable_Functions {
 			do_action( 'auth_redirect', $user_id );
 
 			// If the user wants ssl but the session is not ssl, redirect.
-			if ( ! $secure && WP_User_Functions::get_user_option( 'use_ssl', $user_id ) && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
+			if ( ! $secure && \get_user_option( 'use_ssl', $user_id ) && str_contains( $_SERVER['REQUEST_URI'], 'wp-admin' ) ) {
 				if ( str_starts_with( $_SERVER['REQUEST_URI'], 'http' ) ) {
 					wp_redirect( WP_Link_Template_Functions::set_url_scheme( $_SERVER['REQUEST_URI'], 'https' ) );
 					exit;

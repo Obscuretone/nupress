@@ -147,7 +147,7 @@ if ( WP_L10n_Functions::is_rtl() ) {
 	$body_class .= ' rtl';
 }
 $body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
-$admin_color = WP_User_Functions::get_user_option( 'admin_color' );
+$admin_color = \get_user_option( 'admin_color' );
 $body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( is_string( $admin_color ) ? $admin_color : '', 'modern' );
 
 if ( WP_Widgets_Functions::wp_use_widgets_block_editor() ) {

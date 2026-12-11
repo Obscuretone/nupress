@@ -1350,7 +1350,7 @@ class WP_Admin_Upgrade_Functions {
 	/** @see upgrade_600() */
 	public static function upgrade_600( &$wp_current_db_version ) {
 		if ( $wp_current_db_version < 53011 ) {
-			WP_User_Functions::wp_update_user_counts();
+			\wp_update_user_counts();
 		}
 	}
 

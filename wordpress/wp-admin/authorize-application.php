@@ -166,7 +166,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 
 		<?php
 		if ( WP_Load_Functions::is_multisite() ) {
-			$blogs       = WP_User_Functions::get_blogs_of_user( $user->ID, true );
+			$blogs       = \get_blogs_of_user( $user->ID, true );
 			$blogs_count = count( $blogs );
 
 			if ( $blogs_count > 1 ) {

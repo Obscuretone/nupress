@@ -224,10 +224,10 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			<?php
 			$action = 'save_wporg_username_' . WP_User_Functions::get_current_user_id();
 			if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( WP_Formatting_Functions::wp_unslash( $_GET['_wpnonce'] ), $action ) ) {
-				$user = isset( $_GET['user'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['user'] ) : WP_User_Functions::get_user_option( 'wporg_favorites' );
+				$user = isset( $_GET['user'] ) ? WP_Formatting_Functions::wp_unslash( $_GET['user'] ) : \get_user_option( 'wporg_favorites' );
 				WP_User_Functions::update_user_meta( WP_User_Functions::get_current_user_id(), 'wporg_favorites', $user );
 			} else {
-				$user = WP_User_Functions::get_user_option( 'wporg_favorites' );
+				$user = \get_user_option( 'wporg_favorites' );
 			}
 			?>
 			<p class="install-help"><?php _e( 'If you have marked themes as favorites on WordPress.org, you can browse them here.' ); ?></p>

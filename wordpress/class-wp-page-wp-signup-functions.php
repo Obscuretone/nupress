@@ -297,7 +297,7 @@ class WP_Page_Wp_Signup_Functions {
 	</p>
 
 	<?php
-		$blogs = WP_User_Functions::get_blogs_of_user( $current_user->ID );
+		$blogs = \get_blogs_of_user( $current_user->ID );
 		if ( ! empty( $blogs ) ) {
 			?>
 

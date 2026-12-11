@@ -183,7 +183,7 @@ class WP_Admin_Nav_Menu_Functions {
 		WP_Plugin_Functions::add_filter( 'manage_nav-menus_columns', 'wp_nav_menu_manage_columns' );
 
 		// If first time editing, disable advanced items by default.
-		if ( false === WP_User_Functions::get_user_option( 'managenav-menuscolumnshidden' ) ) {
+		if ( false === \get_user_option( 'managenav-menuscolumnshidden' ) ) {
 			$user = wp_get_current_user();
 			WP_User_Functions::update_user_meta(
 				$user->ID,
@@ -201,7 +201,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 	/** @see wp_initial_nav_menu_meta_boxes() */
 	public static function wp_initial_nav_menu_meta_boxes( &$wp_meta_boxes ) {
-		if ( WP_User_Functions::get_user_option( 'metaboxhidden_nav-menus' ) !== false || ! is_array( $wp_meta_boxes ) ) {
+		if ( \get_user_option( 'metaboxhidden_nav-menus' ) !== false || ! is_array( $wp_meta_boxes ) ) {
 			return;
 		}
 

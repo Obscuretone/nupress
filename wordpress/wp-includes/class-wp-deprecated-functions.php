@@ -1281,7 +1281,7 @@ class WP_Deprecated_Functions {
 	/** @see get_usernumposts() */
 	public static function get_usernumposts( $userid ) {
 		WP_Functions_Functions::_deprecated_function( 'get_usernumposts', '3.0.0', 'count_user_posts()' );
-		return WP_User_Functions::count_user_posts( $userid );
+		return \count_user_posts( $userid );
 	}
 
 	/** @see funky_javascript_callback() */
@@ -1500,7 +1500,7 @@ class WP_Deprecated_Functions {
 	public static function is_blog_user( $blog_id = 0 ) {
 		WP_Functions_Functions::_deprecated_function( 'is_blog_user', '3.3.0', 'is_user_member_of_blog()' );
 
-		return WP_User_Functions::is_user_member_of_blog( WP_User_Functions::get_current_user_id(), $blog_id );
+		return \is_user_member_of_blog( WP_User_Functions::get_current_user_id(), $blog_id );
 	}
 
 	/** @see debug_fopen() */

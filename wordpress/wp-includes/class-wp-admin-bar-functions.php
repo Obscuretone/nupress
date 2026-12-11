@@ -330,7 +330,7 @@ class WP_Admin_Bar_Functions {
 		}
 
 		// Show only when the user is a member of this site, or they're a super admin.
-		if ( ! WP_User_Functions::is_user_member_of_blog() && ! WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
+		if ( ! \is_user_member_of_blog() && ! WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
 			return;
 		}
 
@@ -1311,7 +1311,7 @@ class WP_Admin_Bar_Functions {
 
 	/** @see _get_admin_bar_pref() */
 	public static function _get_admin_bar_pref( $context = 'front', $user = 0 ) {
-		$pref = WP_User_Functions::get_user_option( "show_admin_bar_{$context}", $user );
+		$pref = \get_user_option( "show_admin_bar_{$context}", $user );
 		if ( false === $pref ) {
 			return true;
 		}

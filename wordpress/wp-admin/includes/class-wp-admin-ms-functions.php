@@ -139,7 +139,7 @@ class WP_Admin_MS_Functions {
 		 */
 		do_action( 'wpmu_delete_user', $id, $user );
 
-		$blogs = WP_User_Functions::get_blogs_of_user( $id );
+		$blogs = \get_blogs_of_user( $id );
 
 		if ( ! empty( $blogs ) ) {
 			foreach ( $blogs as $blog ) {
@@ -483,7 +483,7 @@ class WP_Admin_MS_Functions {
 			return;
 		}
 
-		$blogs = WP_User_Functions::get_blogs_of_user( WP_User_Functions::get_current_user_id() );
+		$blogs = \get_blogs_of_user( WP_User_Functions::get_current_user_id() );
 
 		if ( WP_Functions_Functions::wp_list_filter( $blogs, array( 'userblog_id' => WP_Load_Functions::get_current_blog_id() ) ) ) {
 			return;
@@ -643,7 +643,7 @@ class WP_Admin_MS_Functions {
 		<th scope="row"><label for="primary_blog"><?php _e( 'Primary Site' ); ?></label></th>
 		<td>
 		<?php
-			$all_blogs    = WP_User_Functions::get_blogs_of_user( WP_User_Functions::get_current_user_id() );
+			$all_blogs    = \get_blogs_of_user( WP_User_Functions::get_current_user_id() );
 			$primary_blog = (int) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'primary_blog', true );
 			if ( count( $all_blogs ) > 1 ) {
 				$found = false;
@@ -763,7 +763,7 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 					<?php echo '<input type="hidden" name="user[]" value="' . WP_Formatting_Functions::esc_attr( $user_id ) . '" />' . "\n"; ?>
 				</th>
 			<?php
-				$blogs = WP_User_Functions::get_blogs_of_user( $user_id, true );
+				$blogs = \get_blogs_of_user( $user_id, true );
 
 				if ( ! empty( $blogs ) ) {
 					?>

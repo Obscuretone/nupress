@@ -18,7 +18,7 @@ class WP_MS_Functions_Functions {
 
 	/** @see get_active_blog_for_user() */
 	public static function get_active_blog_for_user( $user_id ) {
-		$blogs = WP_User_Functions::get_blogs_of_user( $user_id );
+		$blogs = \get_blogs_of_user( $user_id );
 		if ( empty( $blogs ) ) {
 			return null;
 		}
@@ -50,7 +50,7 @@ class WP_MS_Functions_Functions {
 		if ( ( ! is_object( $primary ) )
 			|| ( '1' === $primary->archived || '1' === $primary->spam || '1' === $primary->deleted )
 		) {
-			$blogs = WP_User_Functions::get_blogs_of_user( $user_id, true ); // If a user's primary blog is shut down, check their other blogs.
+			$blogs = \get_blogs_of_user( $user_id, true ); // If a user's primary blog is shut down, check their other blogs.
 			$ret   = false;
 
 			if ( is_array( $blogs ) && count( $blogs ) > 0 ) {
@@ -189,7 +189,7 @@ class WP_MS_Functions_Functions {
 		if ( $primary_blog === $blog_id ) {
 			$new_id     = '';
 			$new_domain = '';
-			$blogs      = WP_User_Functions::get_blogs_of_user( $user_id );
+			$blogs      = \get_blogs_of_user( $user_id );
 			foreach ( (array) $blogs as $blog ) {
 				if ( $blog->userblog_id === $blog_id ) {
 					continue;
@@ -211,7 +211,7 @@ class WP_MS_Functions_Functions {
 
 		$user->remove_all_caps();
 
-		$blogs = WP_User_Functions::get_blogs_of_user( $user_id );
+		$blogs = \get_blogs_of_user( $user_id );
 		if ( count( $blogs ) === 0 ) {
 			WP_User_Functions::update_user_meta( $user_id, 'primary_blog', '' );
 			WP_User_Functions::update_user_meta( $user_id, 'source_domain', '' );
@@ -1011,7 +1011,7 @@ Name: %3$s'
 	public static function get_most_recent_post_of_user( $user_id ) {
 		global $wpdb;
 
-		$user_blogs       = WP_User_Functions::get_blogs_of_user( (int) $user_id );
+		$user_blogs       = \get_blogs_of_user( (int) $user_id );
 		$most_recent_post = array();
 
 		/*
@@ -1357,7 +1357,7 @@ Thanks!
 
 	/** @see wp_update_network_user_counts() */
 	public static function wp_update_network_user_counts( $network_id = null ) {
-		WP_User_Functions::wp_update_user_counts( $network_id );
+		\wp_update_user_counts( $network_id );
 	}
 
 	/** @see get_space_used() */
@@ -2033,8 +2033,8 @@ All at ###SITENAME###
 		}
 
 		// Newly created users have no roles or caps until they are added to a blog.
-		WP_User_Functions::delete_user_option( $user_id, 'capabilities' );
-		WP_User_Functions::delete_user_option( $user_id, 'user_level' );
+		\delete_user_option( $user_id, 'capabilities' );
+		\delete_user_option( $user_id, 'user_level' );
 
 		/**
 		 * Fires immediately after a new user is created.

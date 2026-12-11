@@ -71,7 +71,7 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 	$username       = $user_details->user_login;
 	$user_id        = $user_details->ID;
 
-	if ( array_key_exists( $blog_id, WP_User_Functions::get_blogs_of_user( $user_id ) ) ) {
+	if ( array_key_exists( $blog_id, \get_blogs_of_user( $user_id ) ) ) {
 		$redirect = \add_query_arg( array( 'update' => 'addexisting' ), 'user-new.php' );
 	} else {
 		if ( isset( $_POST['noconfirmation'] ) && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
@@ -250,7 +250,7 @@ Please click the following link to confirm the invite:
 				$new_user = WP_MS_Functions_Functions::wpmu_activate_signup( $key );
 				if ( WP_Load_Functions::is_wp_error( $new_user ) ) {
 					$redirect = \add_query_arg( array( 'update' => 'addnoconfirmation' ), 'user-new.php' );
-				} elseif ( ! WP_User_Functions::is_user_member_of_blog( $new_user['user_id'] ) ) {
+				} elseif ( ! \is_user_member_of_blog( $new_user['user_id'] ) ) {
 					$redirect = \add_query_arg( array( 'update' => 'created_could_not_add' ), 'user-new.php' );
 				} else {
 					$redirect = \add_query_arg(

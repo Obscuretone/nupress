@@ -258,7 +258,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		$search         = isset( $wp_request_post['location'] ) ? WP_Formatting_Functions::wp_unslash( $wp_request_post['location'] ) : '';
 		$timezone       = isset( $wp_request_post['timezone'] ) ? WP_Formatting_Functions::wp_unslash( $wp_request_post['timezone'] ) : '';
 		$user_id        = WP_User_Functions::get_current_user_id();
-		$saved_location = WP_User_Functions::get_user_option( 'community-events-location', $user_id );
+		$saved_location = \get_user_option( 'community-events-location', $user_id );
 		$events_client  = new WP_Community_Events( $user_id, $saved_location );
 		$events         = $events_client->get_events( $search, $timezone );
 		$ip_changed     = false;
@@ -1269,7 +1269,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		check_ajax_referer( 'screen-options-nonce', 'screenoptionnonce' );
 
 		$enabled = isset( $wp_request_post['enabled'] ) && '1' === (string) $wp_request_post['enabled'];
-		WP_User_Functions::update_user_option( WP_User_Functions::get_current_user_id(), 'meta_box_reordering', $enabled ? 'enabled' : 'disabled' );
+		\update_user_option( WP_User_Functions::get_current_user_id(), 'meta_box_reordering', $enabled ? 'enabled' : 'disabled' );
 
 		\wp_die( 1 );
 	}
@@ -2740,7 +2740,7 @@ class WP_Admin_Ajax_Actions_Functions {
 		);
 
 		if ( isset( $args['browse'] ) && 'favorites' === $args['browse'] && ! isset( $args['user'] ) ) {
-			$user = WP_User_Functions::get_user_option( 'wporg_favorites' );
+			$user = \get_user_option( 'wporg_favorites' );
 			if ( $user ) {
 				$args['user'] = $user;
 			}
@@ -4113,7 +4113,7 @@ class WP_Admin_Ajax_Actions_Functions {
 
 		// Send the password reset link.
 		$user    = get_userdata( $user_id );
-		$results = WP_User_Functions::retrieve_password( $user->user_login );
+		$results = \retrieve_password( $user->user_login );
 
 		if ( true === $results ) {
 			WP_Functions_Functions::wp_send_json_success(

@@ -132,9 +132,9 @@ $modes = array( 'grid', 'list' );
 
 if ( isset( $_GET['mode'] ) && in_array( $_GET['mode'], $modes, true ) ) {
 	$mode = $_GET['mode'];
-	WP_User_Functions::update_user_option( WP_User_Functions::get_current_user_id(), 'media_library_mode', $mode );
+	\update_user_option( WP_User_Functions::get_current_user_id(), 'media_library_mode', $mode );
 } else {
-	$mode = WP_User_Functions::get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() ) ? WP_User_Functions::get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() ) : 'grid';
+	$mode = \get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() ) ? \get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() ) : 'grid';
 }
 
 if ( 'grid' === $mode ) {

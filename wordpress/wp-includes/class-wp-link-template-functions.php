@@ -2576,7 +2576,7 @@ class WP_Link_Template_Functions {
 	public static function get_dashboard_url( $user_id = 0, $path = '', $scheme = 'admin' ) {
 		$user_id = $user_id ? (int) $user_id : WP_User_Functions::get_current_user_id();
 
-		$blogs = WP_User_Functions::get_blogs_of_user( $user_id );
+		$blogs = \get_blogs_of_user( $user_id );
 
 		if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::user_can( $user_id, 'manage_network' ) && empty( $blogs ) ) {
 			$url = WP_Link_Template_Functions::user_admin_url( $path, $scheme );

@@ -1363,7 +1363,7 @@ final class WP_Abilities_Content {
 
 		if ( ! isset( $this->visible_authors[ $user_id ] ) ) {
 			$post_types                        = array_values( array_filter( \get_post_types( array( 'show_in_abilities' => true ), 'names' ), 'is_post_type_viewable' ) );
-			$this->visible_authors[ $user_id ] = (int) WP_User_Functions::count_user_posts( $user_id, $post_types ) > 0;
+			$this->visible_authors[ $user_id ] = (int) \count_user_posts( $user_id, $post_types ) > 0;
 		}
 
 		return $this->visible_authors[ $user_id ] ? $user : null;

@@ -1802,7 +1802,7 @@ class WP_Script_Loader_Functions {
 		class_exists( 'WP_Community_Events' );
 
 		$user_id            = WP_User_Functions::get_current_user_id();
-		$saved_location     = WP_User_Functions::get_user_option( 'community-events-location', $user_id );
+		$saved_location     = \get_user_option( 'community-events-location', $user_id );
 		$saved_ip_address   = $saved_location['ip'] ?? false;
 		$current_ip_address = WP_Community_Events::get_unsafe_client_ip();
 
@@ -1840,7 +1840,7 @@ class WP_Script_Loader_Functions {
 		}
 
 		if ( 'colors' === $handle ) {
-			$color = WP_User_Functions::get_user_option( 'admin_color' );
+			$color = \get_user_option( 'admin_color' );
 
 			if ( empty( $color ) || ! isset( $_wp_admin_css_colors[ $color ] ) ) {
 				$color = 'modern';

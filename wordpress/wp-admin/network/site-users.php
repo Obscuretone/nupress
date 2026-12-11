@@ -98,7 +98,7 @@ if ( $action ) {
 				$newuser = $_POST['newuser'];
 				$user    = get_user_by( 'login', $newuser );
 				if ( $user && $user->exists() ) {
-					if ( ! WP_User_Functions::is_user_member_of_blog( $user->ID, $id ) ) {
+					if ( ! \is_user_member_of_blog( $user->ID, $id ) ) {
 						$result = WP_MS_Functions_Functions::add_user_to_blog( $id, $user->ID, $_POST['new_role'] );
 
 						if ( WP_Load_Functions::is_wp_error( $result ) ) {
@@ -171,7 +171,7 @@ if ( $action ) {
 					}
 
 					// If the user doesn't already belong to the blog, bail.
-					if ( ! WP_User_Functions::is_user_member_of_blog( $user_id ) ) {
+					if ( ! \is_user_member_of_blog( $user_id ) ) {
 						\wp_die(
 							'<h1>' . __( 'An error occurred.' ) . '</h1>' .
 							'<p>' . __( 'One of the selected users is not a member of this site.' ) . '</p>',

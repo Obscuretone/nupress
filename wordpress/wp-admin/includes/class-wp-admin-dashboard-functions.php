@@ -1067,26 +1067,26 @@ class WP_Admin_Dashboard_Functions {
 		}
 
 		// Check if a new auto-draft (= no new post_ID) is needed or if the old can be used.
-		$last_post_id = (int) WP_User_Functions::get_user_option( 'dashboard_quick_press_last_post_id' ); // Get the last post_ID.
+		$last_post_id = (int) \get_user_option( 'dashboard_quick_press_last_post_id' ); // Get the last post_ID.
 
 		if ( $last_post_id ) {
 			$post = \get_post( $last_post_id );
 
 			if ( empty( $post ) || 'auto-draft' !== $post->post_status ) { // auto-draft doesn't exist anymore.
 				$post = WP_Admin_Post_Functions::get_default_post_to_edit( 'post', true );
-				WP_User_Functions::update_user_option( WP_User_Functions::get_current_user_id(), 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
+				\update_user_option( WP_User_Functions::get_current_user_id(), 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
 			} else {
 				$post->post_title = ''; // Remove the auto draft title.
 			}
 		} else {
 			$post            = WP_Admin_Post_Functions::get_default_post_to_edit( 'post', true );
 			$user_id         = WP_User_Functions::get_current_user_id();
-			$user_blogs      = WP_User_Functions::get_blogs_of_user( $user_id );
+			$user_blogs      = \get_blogs_of_user( $user_id );
 			$current_blog_id = WP_Load_Functions::get_current_blog_id();
 
 			// Don't create an option if this is a super admin who does not belong to this site.
 			if ( isset( $user_blogs[ $current_blog_id ] ) ) {
-				WP_User_Functions::update_user_option( $user_id, 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
+				\update_user_option( $user_id, 'dashboard_quick_press_last_post_id', (int) $post->ID ); // Save post_ID.
 			}
 		}
 

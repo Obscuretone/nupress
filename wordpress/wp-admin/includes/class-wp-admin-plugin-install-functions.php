@@ -448,7 +448,7 @@ class WP_Admin_Plugin_Install_Functions {
 
 	/** @see install_plugins_favorites_form() */
 	public static function install_plugins_favorites_form() {
-		$user   = WP_User_Functions::get_user_option( 'wporg_favorites' );
+		$user   = \get_user_option( 'wporg_favorites' );
 		$action = 'save_wporg_username_' . WP_User_Functions::get_current_user_id();
 		?>
 	<p><?php _e( 'If you have marked plugins as favorites on WordPress.org, you can browse them here.' ); ?></p>
@@ -481,7 +481,7 @@ class WP_Admin_Plugin_Install_Functions {
 				echo '<p>' . __( 'These suggestions are based on the plugins you and other users have installed.' ) . '</p>';
 				break;
 			case 'install_plugins_favorites':
-				if ( empty( $request_get['user'] ) && ! WP_User_Functions::get_user_option( 'wporg_favorites' ) ) {
+				if ( empty( $request_get['user'] ) && ! \get_user_option( 'wporg_favorites' ) ) {
 					return;
 				}
 				break;

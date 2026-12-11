@@ -4461,7 +4461,7 @@ class WP_Media_Functions {
 			return $_GET['mode'];
 		}
 
-		$mode = WP_User_Functions::get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() );
+		$mode = \get_user_option( 'media_library_mode', WP_User_Functions::get_current_user_id() );
 
 		if ( in_array( $mode, $valid_modes, true ) ) {
 			return $mode;
@@ -5120,7 +5120,7 @@ class WP_Media_Functions {
 		$infinite_scrolling = true;
 
 		// A user can opt out of infinite scrolling via their profile's personal options.
-		if ( 'false' === WP_User_Functions::get_user_option( 'infinite_scrolling' ) ) {
+		if ( 'false' === \get_user_option( 'infinite_scrolling' ) ) {
 			$infinite_scrolling = false;
 		}
 

@@ -610,7 +610,7 @@ if ( 0 === $menu_count && ! $add_new_screen && ! $one_theme_location_no_menus ) 
 }
 
 // Get recently edited nav menu.
-$recently_edited = WP_Load_Functions::absint( WP_User_Functions::get_user_option( 'nav_menu_recently_edited' ) );
+$recently_edited = WP_Load_Functions::absint( \get_user_option( 'nav_menu_recently_edited' ) );
 if ( empty( $recently_edited ) && WP_Nav_Menu_Functions::is_nav_menu( $nav_menu_selected_id ) ) {
 	$recently_edited = $nav_menu_selected_id;
 }

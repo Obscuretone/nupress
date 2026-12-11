@@ -779,7 +779,7 @@ class wp_xmlrpc_server extends IXR_Server {
 		 */
 		do_action( 'xmlrpc_call', 'wp.getUsersBlogs', $args, $this );
 
-		$blogs  = (array) WP_User_Functions::get_blogs_of_user( $user->ID );
+		$blogs  = (array) \get_blogs_of_user( $user->ID );
 		$struct = array();
 
 		$primary_blog_id = 0;

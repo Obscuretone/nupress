@@ -288,7 +288,7 @@ class WP_Admin_Comment_Functions {
 
 	/** @see enqueue_comment_hotkeys_js() */
 	public static function enqueue_comment_hotkeys_js() {
-		if ( 'true' === WP_User_Functions::get_user_option( 'comment_shortcuts' ) ) {
+		if ( 'true' === \get_user_option( 'comment_shortcuts' ) ) {
 			WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'jquery-table-hotkeys' );
 		}
 	}

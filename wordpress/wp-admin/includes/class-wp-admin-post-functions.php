@@ -1099,7 +1099,7 @@ class WP_Admin_Post_Functions {
 		}
 
 		$per_page       = "edit_{$post_type}_per_page";
-		$posts_per_page = (int) WP_User_Functions::get_user_option( $per_page );
+		$posts_per_page = (int) \get_user_option( $per_page );
 		if ( empty( $posts_per_page ) || $posts_per_page < 1 ) {
 			$posts_per_page = 20;
 		}
@@ -1169,7 +1169,7 @@ class WP_Admin_Post_Functions {
 		$q['post_status'] = isset( $q['status'] ) && 'trash' === $q['status'] ? 'trash' : $states;
 		$q['post_status'] = isset( $q['attachment-filter'] ) && 'trash' === $q['attachment-filter'] ? 'trash' : $states;
 
-		$media_per_page = (int) WP_User_Functions::get_user_option( 'upload_per_page' );
+		$media_per_page = (int) \get_user_option( 'upload_per_page' );
 		if ( empty( $media_per_page ) || $media_per_page < 1 ) {
 			$media_per_page = 20;
 		}
@@ -1225,8 +1225,8 @@ class WP_Admin_Post_Functions {
 	public static function postbox_classes( $box_id, $screen_id ) {
 		if ( isset( $_GET['edit'] ) && $_GET['edit'] === $box_id ) {
 			$classes = array( '' );
-		} elseif ( WP_User_Functions::get_user_option( 'closedpostboxes_' . $screen_id ) ) {
-			$closed = WP_User_Functions::get_user_option( 'closedpostboxes_' . $screen_id );
+		} elseif ( \get_user_option( 'closedpostboxes_' . $screen_id ) ) {
+			$closed = \get_user_option( 'closedpostboxes_' . $screen_id );
 			if ( ! is_array( $closed ) ) {
 				$classes = array( '' );
 			} else {

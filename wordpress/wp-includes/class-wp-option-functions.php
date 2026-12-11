@@ -838,11 +838,11 @@ class WP_Option_Functions {
 			return;
 		}
 
-		if ( ! WP_User_Functions::is_user_member_of_blog() ) {
+		if ( ! \is_user_member_of_blog() ) {
 			return;
 		}
 
-		$settings = (string) WP_User_Functions::get_user_option( 'user-settings', $user_id );
+		$settings = (string) \get_user_option( 'user-settings', $user_id );
 
 		if ( isset( $_COOKIE[ 'wp-settings-' . $user_id ] ) ) {
 			$cookie = preg_replace( '/[^A-Za-z0-9=&_]/', '', $_COOKIE[ 'wp-settings-' . $user_id ] );
@@ -852,7 +852,7 @@ class WP_Option_Functions {
 				return;
 			}
 
-			$last_saved = (int) WP_User_Functions::get_user_option( 'user-settings-time', $user_id );
+			$last_saved = (int) \get_user_option( 'user-settings-time', $user_id );
 			$current    = 0;
 
 			if ( isset( $_COOKIE[ 'wp-settings-time-' . $user_id ] ) ) {
@@ -861,8 +861,8 @@ class WP_Option_Functions {
 
 			// The cookie is newer than the saved value. Update the user_option and leave the cookie as-is.
 			if ( $current > $last_saved ) {
-				WP_User_Functions::update_user_option( $user_id, 'user-settings', $cookie, false );
-				WP_User_Functions::update_user_option( $user_id, 'user-settings-time', time() - 5, false );
+				\update_user_option( $user_id, 'user-settings', $cookie, false );
+				\update_user_option( $user_id, 'user-settings-time', time() - 5, false );
 				return;
 			}
 		}
@@ -939,7 +939,7 @@ class WP_Option_Functions {
 				parse_str( $cookie, $user_settings );
 			}
 		} else {
-			$option = WP_User_Functions::get_user_option( 'user-settings', $user_id );
+			$option = \get_user_option( 'user-settings', $user_id );
 
 			if ( $option && is_string( $option ) ) {
 				parse_str( $option, $user_settings );
@@ -959,7 +959,7 @@ class WP_Option_Functions {
 			return false;
 		}
 
-		if ( ! WP_User_Functions::is_user_member_of_blog() ) {
+		if ( ! \is_user_member_of_blog() ) {
 			return null;
 		}
 
@@ -976,8 +976,8 @@ class WP_Option_Functions {
 		$settings = rtrim( $settings, '&' );
 		parse_str( $settings, $_updated_user_settings );
 
-		WP_User_Functions::update_user_option( $user_id, 'user-settings', $settings, false );
-		WP_User_Functions::update_user_option( $user_id, 'user-settings-time', time(), false );
+		\update_user_option( $user_id, 'user-settings', $settings, false );
+		\update_user_option( $user_id, 'user-settings-time', time(), false );
 
 		return true;
 	}
@@ -989,7 +989,7 @@ class WP_Option_Functions {
 			return;
 		}
 
-		WP_User_Functions::update_user_option( $user_id, 'user-settings', '', false );
+		\update_user_option( $user_id, 'user-settings', '', false );
 		setcookie( 'wp-settings-' . $user_id, ' ', time() - YEAR_IN_SECONDS, SITECOOKIEPATH );
 	}
 

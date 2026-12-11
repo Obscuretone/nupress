@@ -629,7 +629,7 @@ Any changes to the directives between these markers will be overwritten.'
 	public static function wp_color_scheme_settings() {
 		global $_wp_admin_css_colors;
 
-		$color_scheme = WP_User_Functions::get_user_option( 'admin_color' );
+		$color_scheme = \get_user_option( 'admin_color' );
 
 		// It's possible to have a color scheme set that is no longer registered.
 		if ( empty( $_wp_admin_css_colors[ $color_scheme ] ) ) {
@@ -654,7 +654,7 @@ Any changes to the directives between these markers will be overwritten.'
 
 	/** @see wp_color_scheme_menu_icon_styles() */
 	public static function wp_color_scheme_menu_icon_styles() {
-		$styles = WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( WP_User_Functions::get_user_option( 'admin_color' ) );
+		$styles = WP_Admin_Misc_Functions::_wp_get_color_scheme_menu_icon_styles( \get_user_option( 'admin_color' ) );
 
 		if ( '' !== $styles ) {
 			WP_Functions_Wp_Styles_Functions::wp_add_inline_style( 'admin-menu', $styles );
@@ -1230,7 +1230,7 @@ All at ###SITENAME###
 			);
 		}
 
-		$current_color = WP_User_Functions::get_user_option( 'admin_color', $user_id );
+		$current_color = \get_user_option( 'admin_color', $user_id );
 
 		if ( empty( $current_color ) || ! isset( $_wp_admin_css_colors[ $current_color ] ) ) {
 			$current_color = 'modern';

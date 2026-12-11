@@ -2091,7 +2091,7 @@ class WP_Admin_Media_Functions {
 
 		?>
 	</head>
-	<body<?php echo $body_id_attr; ?> class="wp-core-ui no-js <?php echo 'admin-color-' . WP_Formatting_Functions::sanitize_html_class( WP_User_Functions::get_user_option( 'admin_color' ), 'modern' ); ?>">
+	<body<?php echo $body_id_attr; ?> class="wp-core-ui no-js <?php echo 'admin-color-' . WP_Formatting_Functions::sanitize_html_class( \get_user_option( 'admin_color' ), 'modern' ); ?>">
 	<?php
 		WP_Script_Loader_Functions::wp_print_inline_script_tag(
 			<<<'JS'

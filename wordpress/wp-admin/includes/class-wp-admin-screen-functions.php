@@ -39,7 +39,7 @@ class WP_Admin_Screen_Functions {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
 
-		$hidden = WP_User_Functions::get_user_option( 'manage' . $screen->id . 'columnshidden' );
+		$hidden = \get_user_option( 'manage' . $screen->id . 'columnshidden' );
 
 		$use_defaults = ! is_array( $hidden );
 
@@ -123,7 +123,7 @@ class WP_Admin_Screen_Functions {
 			$screen = WP_Admin_Template_Functions::convert_to_screen( $screen );
 		}
 
-		$hidden = WP_User_Functions::get_user_option( "metaboxhidden_{$screen->id}" );
+		$hidden = \get_user_option( "metaboxhidden_{$screen->id}" );
 
 		$use_defaults = ! is_array( $hidden );
 
@@ -165,7 +165,7 @@ class WP_Admin_Screen_Functions {
 
 	/** @see wp_is_meta_box_reordering_enabled() */
 	public static function wp_is_meta_box_reordering_enabled() {
-		$setting = WP_User_Functions::get_user_option( 'meta_box_reordering' );
+		$setting = \get_user_option( 'meta_box_reordering' );
 
 		return false === $setting ? true : 'disabled' !== $setting;
 	}

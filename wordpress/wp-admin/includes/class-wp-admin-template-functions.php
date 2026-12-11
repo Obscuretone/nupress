@@ -577,7 +577,7 @@ class WP_Admin_Template_Functions {
 		 * Grab the ones the user has manually sorted.
 		 * Pull them out of their previous context/priority and into the one the user chose.
 		 */
-		$sorted = WP_User_Functions::get_user_option( "meta-box-order_$page" );
+		$sorted = \get_user_option( "meta-box-order_$page" );
 
 		if ( ! $already_sorted && $sorted ) {
 			foreach ( $sorted as $box_context => $ids ) {
@@ -2095,7 +2095,7 @@ class WP_Admin_Template_Functions {
 		do_action( 'admin_head' );
 
 		$admin_body_class .= ' locale-' . WP_Formatting_Functions::sanitize_html_class( strtolower( str_replace( '_', '-', WP_L10n_Functions::get_user_locale() ) ) );
-		$admin_body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( WP_User_Functions::get_user_option( 'admin_color' ), 'modern' );
+		$admin_body_class .= ' admin-color-' . WP_Formatting_Functions::sanitize_html_class( \get_user_option( 'admin_color' ), 'modern' );
 
 		if ( WP_L10n_Functions::is_rtl() ) {
 			$admin_body_class .= ' rtl';

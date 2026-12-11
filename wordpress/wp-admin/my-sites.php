@@ -19,7 +19,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'read' ) ) {
 
 $action = $_POST['action'] ?? 'splash';
 
-$blogs = WP_User_Functions::get_blogs_of_user( $current_user->ID );
+$blogs = \get_blogs_of_user( $current_user->ID );
 
 $updated = false;
 if ( 'updateblogsettings' === $action && isset( $_POST['primary_blog'] ) ) {

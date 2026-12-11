@@ -2626,7 +2626,7 @@ class WP_General_Template_Functions {
 		if ( ! isset( $wp_rich_edit ) ) {
 			$wp_rich_edit = false;
 
-			if ( 'true' === WP_User_Functions::get_user_option( 'rich_editing' ) || ! is_user_logged_in() ) { // Default to 'true' for logged out users.
+			if ( 'true' === \get_user_option( 'rich_editing' ) || ! is_user_logged_in() ) { // Default to 'true' for logged out users.
 				if ( $is_safari ) {
 					$wp_rich_edit = ! WP_Vars_Functions::wp_is_mobile() || ( preg_match( '!AppleWebKit/(\d+)!', $_SERVER['HTTP_USER_AGENT'], $match ) && (int) $match[1] >= 534 );
 				} elseif ( $is_IE ) {

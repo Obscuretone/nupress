@@ -719,7 +719,7 @@ class WP_REST_Application_Passwords_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::user_can( $user->ID, 'manage_sites' ) && ! WP_User_Functions::is_user_member_of_blog( $user->ID ) ) {
+		if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::user_can( $user->ID, 'manage_sites' ) && ! \is_user_member_of_blog( $user->ID ) ) {
 			return $error;
 		}
 

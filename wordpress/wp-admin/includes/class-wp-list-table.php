@@ -1014,7 +1014,7 @@ class WP_List_Table {
 	 * @return int Number of items to display per page.
 	 */
 	protected function get_items_per_page( $option, $default_value = 20 ) {
-		$per_page = (int) WP_User_Functions::get_user_option( $option );
+		$per_page = (int) \get_user_option( $option );
 		if ( empty( $per_page ) || $per_page < 1 ) {
 			$per_page = $default_value;
 		}

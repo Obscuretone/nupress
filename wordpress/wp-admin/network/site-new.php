@@ -150,8 +150,8 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	$wpdb->show_errors();
 
 	if ( ! WP_Load_Functions::is_wp_error( $id ) ) {
-		if ( ! WP_Capabilities_Functions::is_super_admin( $user_id ) && ! WP_User_Functions::get_user_option( 'primary_blog', $user_id ) ) {
-			WP_User_Functions::update_user_option( $user_id, 'primary_blog', $id, true );
+		if ( ! WP_Capabilities_Functions::is_super_admin( $user_id ) && ! \get_user_option( 'primary_blog', $user_id ) ) {
+			\update_user_option( $user_id, 'primary_blog', $id, true );
 		}
 
 		WP_MS_Functions_Functions::wpmu_new_site_admin_notification( $id, $user_id );

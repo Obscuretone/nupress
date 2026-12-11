@@ -96,7 +96,7 @@ class WP_Users_List_Table extends WP_List_Table {
 			$args = array(
 				'number'  => $users_per_page,
 				'offset'  => ( $paged - 1 ) * $users_per_page,
-				'include' => WP_User_Functions::wp_get_users_with_no_role( $this->site_id ),
+				'include' => \wp_get_users_with_no_role( $this->site_id ),
 				'search'  => $usersearch,
 				'fields'  => 'all_with_meta',
 			);
@@ -191,10 +191,10 @@ class WP_Users_List_Table extends WP_List_Table {
 		if ( $count_users ) {
 			if ( $this->is_site_users ) {
 				\switch_to_blog( $this->site_id );
-				$users_of_blog = WP_User_Functions::count_users( 'time', $this->site_id );
+				$users_of_blog = \count_users( 'time', $this->site_id );
 				\restore_current_blog();
 			} else {
-				$users_of_blog = WP_User_Functions::count_users();
+				$users_of_blog = \count_users();
 			}
 
 			$total_users = $users_of_blog['total_users'];
@@ -408,7 +408,7 @@ class WP_Users_List_Table extends WP_List_Table {
 	public function display_rows() {
 		// Query the post counts for this page.
 		if ( ! $this->is_site_users ) {
-			$post_counts = WP_User_Functions::count_many_users_posts( array_keys( $this->items ) );
+			$post_counts = \count_many_users_posts( array_keys( $this->items ) );
 		}
 
 		foreach ( $this->items as $userid => $user_object ) {

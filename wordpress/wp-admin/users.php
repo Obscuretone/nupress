@@ -168,7 +168,7 @@ switch ( $wp_list_table->current_action() ) {
 			}
 
 			// If the user doesn't already belong to the blog, bail.
-			if ( WP_Load_Functions::is_multisite() && ! WP_User_Functions::is_user_member_of_blog( $id ) ) {
+			if ( WP_Load_Functions::is_multisite() && ! \is_user_member_of_blog( $id ) ) {
 				\wp_die(
 					'<h1>' . __( 'An error occurred.' ) . '</h1>' .
 					'<p>' . __( 'One of the selected users is not a member of this site.' ) . '</p>',
@@ -278,7 +278,7 @@ switch ( $wp_list_table->current_action() ) {
 
 			// Send the password reset link.
 			$user = get_userdata( $id );
-			if ( true === WP_User_Functions::retrieve_password( $user->user_login ) ) {
+			if ( true === \retrieve_password( $user->user_login ) ) {
 				++$reset_count;
 			}
 		}

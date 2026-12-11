@@ -2556,7 +2556,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 	 * @return bool Whether the comment can be attributed to the user.
 	 */
 	protected function check_assign_author_permission( $author_id ) {
-		return WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) && WP_User_Functions::is_user_member_of_blog( $author_id );
+		return WP_Capabilities_Functions::current_user_can( 'moderate_comments' ) && \is_user_member_of_blog( $author_id );
 	}
 
 	/**

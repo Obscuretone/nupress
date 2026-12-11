@@ -278,7 +278,7 @@ switch ( $action ) {
 
 			<?php
 			if ( IS_PROFILE_PAGE ) {
-				WP_User_Functions::new_user_email_admin_notice();
+				\new_user_email_admin_notice();
 			}
 			?>
 
@@ -824,7 +824,7 @@ switch ( $action ) {
 							<?php if ( WP_User_Functions::wp_is_application_passwords_available_for_user( $user_id ) ) : ?>
 								<?php
 								if ( WP_Load_Functions::is_multisite() ) :
-									$blogs       = WP_User_Functions::get_blogs_of_user( $user_id, true );
+									$blogs       = \get_blogs_of_user( $user_id, true );
 									$blogs_count = count( $blogs );
 
 									if ( $blogs_count > 1 ) :

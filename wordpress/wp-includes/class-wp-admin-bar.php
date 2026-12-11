@@ -38,7 +38,7 @@ class WP_Admin_Bar {
 
 		if ( is_user_logged_in() ) {
 			/* Populate settings we need for the menu based on the current user. */
-			$this->user->blogs = WP_User_Functions::get_blogs_of_user( WP_User_Functions::get_current_user_id() );
+			$this->user->blogs = \get_blogs_of_user( WP_User_Functions::get_current_user_id() );
 			if ( WP_Load_Functions::is_multisite() ) {
 				$this->user->active_blog    = WP_MS_Functions_Functions::get_active_blog_for_user( WP_User_Functions::get_current_user_id() );
 				$this->user->domain         = empty( $this->user->active_blog ) ? WP_Link_Template_Functions::user_admin_url() : WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_home_url( $this->user->active_blog->blog_id ) );

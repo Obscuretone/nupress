@@ -223,7 +223,7 @@ class WP_Admin_User_Functions {
 		if ( $update ) {
 			$user_id = WP_User_Functions::wp_update_user( $user );
 		} else {
-			$user_id = WP_User_Functions::wp_insert_user( $user );
+			$user_id = \wp_insert_user( $user );
 			$notify  = isset( $request_post['send_user_notification'] ) ? 'both' : 'admin';
 
 			/**
@@ -415,7 +415,7 @@ class WP_Admin_User_Functions {
 	/** @see default_password_nag_handler() */
 	public static function default_password_nag_handler( &$user_ID, &$request_get, $errors = false ) {
 		// Short-circuit it.
-		if ( ! WP_User_Functions::get_user_option( 'default_password_nag' ) ) {
+		if ( ! \get_user_option( 'default_password_nag' ) ) {
 			return;
 		}
 
@@ -431,7 +431,7 @@ class WP_Admin_User_Functions {
 	/** @see default_password_nag_edit_user() */
 	public static function default_password_nag_edit_user( $user_ID, $old_data ) {
 		// Short-circuit it.
-		if ( ! WP_User_Functions::get_user_option( 'default_password_nag', $user_ID ) ) {
+		if ( ! \get_user_option( 'default_password_nag', $user_ID ) ) {
 			return;
 		}
 
@@ -447,7 +447,7 @@ class WP_Admin_User_Functions {
 	/** @see default_password_nag() */
 	public static function default_password_nag( &$pagenow ) {
 		// Short-circuit it.
-		if ( 'profile.php' === $pagenow || ! WP_User_Functions::get_user_option( 'default_password_nag' ) ) {
+		if ( 'profile.php' === $pagenow || ! \get_user_option( 'default_password_nag' ) ) {
 			return;
 		}
 

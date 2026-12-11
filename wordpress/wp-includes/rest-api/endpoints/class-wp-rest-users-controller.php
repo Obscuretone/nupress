@@ -466,7 +466,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			return $error;
 		}
 
-		if ( WP_Load_Functions::is_multisite() && ! WP_User_Functions::is_user_member_of_blog( $user->ID ) ) {
+		if ( WP_Load_Functions::is_multisite() && ! \is_user_member_of_blog( $user->ID ) ) {
 			return $error;
 		}
 
@@ -501,7 +501,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 			);
 		}
 
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) && ! WP_Capabilities_Functions::current_user_can( 'list_users' ) && ! WP_User_Functions::count_user_posts( $user->ID, $types ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) && ! WP_Capabilities_Functions::current_user_can( 'list_users' ) && ! \count_user_posts( $user->ID, $types ) ) {
 			return new WP_Error(
 				'rest_user_cannot_view',
 				__( 'Sorry, you are not allowed to list users.' ),
@@ -656,7 +656,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 				return $result;
 			}
 		} else {
-			$user_id = WP_User_Functions::wp_insert_user( WP_Formatting_Functions::wp_slash( (array) $user ) );
+			$user_id = \wp_insert_user( WP_Formatting_Functions::wp_slash( (array) $user ) );
 
 			if ( WP_Load_Functions::is_wp_error( $user_id ) ) {
 				return $user_id;
