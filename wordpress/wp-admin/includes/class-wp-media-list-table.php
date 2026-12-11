@@ -131,7 +131,7 @@ class WP_Media_List_Table extends WP_List_Table {
 			)
 		);
 		if ( $wp_query->posts ) {
-			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $wp_query );
+			\update_post_thumbnail_cache( $wp_query );
 			WP_Post_Functions::update_post_parent_caches( $wp_query->posts );
 		}
 	}

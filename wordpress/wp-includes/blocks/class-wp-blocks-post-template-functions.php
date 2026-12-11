@@ -58,7 +58,7 @@ class WP_Blocks_Post_Template_Functions {
 		}
 
 		if ( WP_Blocks_Post_Template_Functions::block_core_post_template_uses_featured_image( $block->inner_blocks ) ) {
-			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $query );
+			\update_post_thumbnail_cache( $query );
 		}
 
 		$classnames = '';

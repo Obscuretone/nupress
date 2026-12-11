@@ -38,7 +38,7 @@ class WP_Blocks_Latest_Posts_Functions {
 		$query = new WP_Query( $args, _wp_query_dependencies() );
 
 		if ( isset( $attributes['displayFeaturedImage'] ) && $attributes['displayFeaturedImage'] ) {
-			WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $query );
+			\update_post_thumbnail_cache( $query );
 		}
 
 		$list_items_markup = '';

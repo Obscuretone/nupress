@@ -50,9 +50,9 @@ class WP_Post_Thumbnail_Template_Functions {
 	}
 
 	/** @see update_post_thumbnail_cache() */
-	public static function update_post_thumbnail_cache( $wp_query = null ) {
+	public static function update_post_thumbnail_cache( &$wp_dependency_wp_query, $wp_query = null ) {
 		if ( ! $wp_query ) {
-			$wp_query = $GLOBALS['wp_query'];
+			$wp_query = $wp_dependency_wp_query;
 		}
 
 		if ( $wp_query->thumbnails_cached ) {
@@ -131,7 +131,7 @@ class WP_Post_Thumbnail_Template_Functions {
 			do_action( 'begin_fetch_post_thumbnail_html', $post->ID, $post_thumbnail_id, $size );
 
 			if ( \in_the_loop() ) {
-				WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache();
+				\update_post_thumbnail_cache();
 			}
 
 			$html = WP_Media_Functions::wp_get_attachment_image( $post_thumbnail_id, $size, false, $attr );
@@ -303,7 +303,7 @@ class WP_Post_Thumbnail_Template_Functions {
 		 * @param WP_Query|null $wp_query Optional. A WP_Query instance. Defaults to the $wp_query global.
 		 */
 		function update_post_thumbnail_cache( $wp_query = null ) {
-			return WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $wp_query );
+			return WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $GLOBALS['wp_query'], $wp_query );
 		}
 
 		/**

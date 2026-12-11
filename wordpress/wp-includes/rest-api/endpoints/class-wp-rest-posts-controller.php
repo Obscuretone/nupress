@@ -461,7 +461,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 			WP_Post_Functions::update_post_parent_caches( $query_result );
 
 			if ( \post_type_supports( $this->post_type, 'thumbnail' ) ) {
-				WP_Post_Thumbnail_Template_Functions::update_post_thumbnail_cache( $posts_query );
+				\update_post_thumbnail_cache( $posts_query );
 			}
 
 			foreach ( $query_result as $post ) {
