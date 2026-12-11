@@ -42,107 +42,7 @@
  * @return int|WP_Error The new site's ID on success, or error object on failure.
  */
 function wp_insert_site( array $data ) {
-	global $wpdb;
-
-	$now = current_time( 'mysql', true );
-
-	$defaults = array(
-		'domain'       => '',
-		'path'         => '/',
-		'network_id'   => get_current_network_id(),
-		'registered'   => $now,
-		'last_updated' => $now,
-		'public'       => 1,
-		'archived'     => 0,
-		'mature'       => 0,
-		'spam'         => 0,
-		'deleted'      => 0,
-		'lang_id'      => 0,
-	);
-
-	$prepared_data = wp_prepare_site_data( $data, $defaults );
-	if ( is_wp_error( $prepared_data ) ) {
-		return $prepared_data;
-	}
-
-	if ( false === $wpdb->insert( $wpdb->blogs, $prepared_data ) ) {
-		return new WP_Error( 'db_insert_error', __( 'Could not insert site into the database.' ), $wpdb->last_error );
-	}
-
-	$site_id = (int) $wpdb->insert_id;
-
-	clean_blog_cache( $site_id );
-
-	$new_site = get_site( $site_id );
-
-	if ( ! $new_site ) {
-		return new WP_Error( 'get_site_error', __( 'Could not retrieve site data.' ) );
-	}
-
-	/**
-	 * Fires once a site has been inserted into the database.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param WP_Site $new_site New site object.
-	 */
-	do_action( 'wp_insert_site', $new_site );
-
-	// Extract the passed arguments that may be relevant for site initialization.
-	$args = array_diff_key( $data, $defaults );
-	if ( isset( $args['site_id'] ) ) {
-		unset( $args['site_id'] );
-	}
-
-	/**
-	 * Fires when a site's initialization routine should be executed.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param WP_Site $new_site New site object.
-	 * @param array   $args     Arguments for the initialization.
-	 */
-	do_action( 'wp_initialize_site', $new_site, $args );
-
-	// Only compute extra hook parameters if the deprecated hook is actually in use.
-	if ( has_action( 'wpmu_new_blog' ) ) {
-		$user_id = ! empty( $args['user_id'] ) ? $args['user_id'] : 0;
-		$meta    = ! empty( $args['options'] ) ? $args['options'] : array();
-
-		// WPLANG was passed with `$meta` to the `wpmu_new_blog` hook prior to 5.1.0.
-		if ( ! array_key_exists( 'WPLANG', $meta ) ) {
-			$meta['WPLANG'] = get_network_option( $new_site->network_id, 'WPLANG' );
-		}
-
-		/*
-		 * Rebuild the data expected by the `wpmu_new_blog` hook prior to 5.1.0 using allowed keys.
-		 * The `$allowed_data_fields` matches the one used in `wpmu_create_blog()`.
-		 */
-		$allowed_data_fields = array( 'public', 'archived', 'mature', 'spam', 'deleted', 'lang_id' );
-		$meta                = array_merge( array_intersect_key( $data, array_flip( $allowed_data_fields ) ), $meta );
-
-		/**
-		 * Fires immediately after a new site is created.
-		 *
-		 * @since MU (3.0.0)
-		 * @deprecated 5.1.0 Use {@see 'wp_initialize_site'} instead.
-		 *
-		 * @param int    $site_id    Site ID.
-		 * @param int    $user_id    User ID.
-		 * @param string $domain     Site domain.
-		 * @param string $path       Site path.
-		 * @param int    $network_id Network ID. Only relevant on multi-network installations.
-		 * @param array  $meta       Meta data. Used to set initial site options.
-		 */
-		do_action_deprecated(
-			'wpmu_new_blog',
-			array( $new_site->id, $user_id, $new_site->domain, $new_site->path, $new_site->network_id, $meta ),
-			'5.1.0',
-			'wp_initialize_site'
-		);
-	}
-
-	return (int) $new_site->id;
+	return WP_MS_Site_Functions::wp_insert_site( $data );
 }
 
 /**
@@ -157,46 +57,7 @@ function wp_insert_site( array $data ) {
  * @return int|WP_Error The updated site's ID on success, or error object on failure.
  */
 function wp_update_site( $site_id, array $data ) {
-	global $wpdb;
-
-	if ( empty( $site_id ) ) {
-		return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
-	}
-
-	$old_site = get_site( $site_id );
-	if ( ! $old_site ) {
-		return new WP_Error( 'site_not_exist', __( 'Site does not exist.' ) );
-	}
-
-	$defaults                 = $old_site->to_array();
-	$defaults['network_id']   = (int) $defaults['site_id'];
-	$defaults['last_updated'] = current_time( 'mysql', true );
-	unset( $defaults['blog_id'], $defaults['site_id'] );
-
-	$data = wp_prepare_site_data( $data, $defaults, $old_site );
-	if ( is_wp_error( $data ) ) {
-		return $data;
-	}
-
-	if ( false === $wpdb->update( $wpdb->blogs, $data, array( 'blog_id' => $old_site->id ) ) ) {
-		return new WP_Error( 'db_update_error', __( 'Could not update site in the database.' ), $wpdb->last_error );
-	}
-
-	clean_blog_cache( $old_site );
-
-	$new_site = get_site( $old_site->id );
-
-	/**
-	 * Fires once a site has been updated in the database.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param WP_Site $new_site New site object.
-	 * @param WP_Site $old_site Old site object.
-	 */
-	do_action( 'wp_update_site', $new_site, $old_site );
-
-	return (int) $new_site->id;
+	return WP_MS_Site_Functions::wp_update_site( $site_id, $data );
 }
 
 /**
@@ -210,90 +71,7 @@ function wp_update_site( $site_id, array $data ) {
  * @return WP_Site|WP_Error The deleted site object on success, or error object on failure.
  */
 function wp_delete_site( $site_id ) {
-	global $wpdb;
-
-	if ( empty( $site_id ) ) {
-		return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
-	}
-
-	$old_site = get_site( $site_id );
-	if ( ! $old_site ) {
-		return new WP_Error( 'site_not_exist', __( 'Site does not exist.' ) );
-	}
-
-	$errors = new WP_Error();
-
-	/**
-	 * Fires before a site should be deleted from the database.
-	 *
-	 * Plugins should amend the `$errors` object via its `WP_Error::add()` method. If any errors
-	 * are present, the site will not be deleted.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param WP_Error $errors   Error object to add validation errors to.
-	 * @param WP_Site  $old_site The site object to be deleted.
-	 */
-	do_action( 'wp_validate_site_deletion', $errors, $old_site );
-
-	if ( ! empty( $errors->errors ) ) {
-		return $errors;
-	}
-
-	/**
-	 * Fires before a site is deleted.
-	 *
-	 * @since MU (3.0.0)
-	 * @deprecated 5.1.0
-	 *
-	 * @param int  $site_id The site ID.
-	 * @param bool $drop    True if site's table should be dropped. Default false.
-	 */
-	do_action_deprecated( 'delete_blog', array( $old_site->id, true ), '5.1.0' );
-
-	/**
-	 * Fires when a site's uninitialization routine should be executed.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param WP_Site $old_site Deleted site object.
-	 */
-	do_action( 'wp_uninitialize_site', $old_site );
-
-	if ( is_site_meta_supported() ) {
-		$blog_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->blogmeta WHERE blog_id = %d ", $old_site->id ) );
-		foreach ( $blog_meta_ids as $mid ) {
-			delete_metadata_by_mid( 'blog', $mid );
-		}
-	}
-
-	if ( false === $wpdb->delete( $wpdb->blogs, array( 'blog_id' => $old_site->id ) ) ) {
-		return new WP_Error( 'db_delete_error', __( 'Could not delete site from the database.' ), $wpdb->last_error );
-	}
-
-	clean_blog_cache( $old_site );
-
-	/**
-	 * Fires once a site has been deleted from the database.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param WP_Site $old_site Deleted site object.
-	 */
-	do_action( 'wp_delete_site', $old_site );
-
-	/**
-	 * Fires after the site is deleted from the network.
-	 *
-	 * @since 4.8.0
-	 * @deprecated 5.1.0
-	 *
-	 * @param int  $site_id The site ID.
-	 * @param bool $drop    True if site's tables should be dropped. Default false.
-	 */
-	do_action_deprecated( 'deleted_blog', array( $old_site->id, true ), '5.1.0' );
-
-	return $old_site;
+	return WP_MS_Site_Functions::wp_delete_site( $site_id );
 }
 
 /**
@@ -308,32 +86,7 @@ function wp_delete_site( $site_id ) {
  * @return WP_Site|null The site object or null if not found.
  */
 function get_site( $site = null ) {
-	if ( empty( $site ) ) {
-		$site = get_current_blog_id();
-	}
-
-	if ( $site instanceof WP_Site ) {
-		$_site = $site;
-	} elseif ( is_object( $site ) ) {
-		$_site = new WP_Site( $site );
-	} else {
-		$_site = WP_Site::get_instance( $site );
-	}
-
-	if ( ! $_site ) {
-		return null;
-	}
-
-	/**
-	 * Fires after a site is retrieved.
-	 *
-	 * @since 4.6.0
-	 *
-	 * @param WP_Site $_site Site data.
-	 */
-	$_site = apply_filters( 'get_site', $_site );
-
-	return $_site;
+	return WP_MS_Site_Functions::get_site( $site );
 }
 
 /**
@@ -351,18 +104,7 @@ function get_site( $site = null ) {
  * @param bool  $update_meta_cache Optional. Whether to update the meta cache. Default true.
  */
 function _prime_site_caches( $ids, $update_meta_cache = true ) {
-	global $wpdb;
-
-	$non_cached_ids = _get_non_cached_ids( $ids, 'sites' );
-	if ( ! empty( $non_cached_ids ) ) {
-		$fresh_sites = $wpdb->get_results( sprintf( "SELECT * FROM $wpdb->blogs WHERE blog_id IN (%s)", implode( ',', array_map( 'intval', $non_cached_ids ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-
-		update_site_cache( $fresh_sites, false );
-	}
-
-	if ( $update_meta_cache ) {
-		wp_lazyload_site_meta( $ids );
-	}
+	return WP_MS_Site_Functions::_prime_site_caches( $ids, $update_meta_cache );
 }
 
 /**
@@ -373,11 +115,7 @@ function _prime_site_caches( $ids, $update_meta_cache = true ) {
  * @param array $site_ids List of site IDs.
  */
 function wp_lazyload_site_meta( array $site_ids ) {
-	if ( empty( $site_ids ) ) {
-		return;
-	}
-	$lazyloader = wp_metadata_lazyloader();
-	$lazyloader->queue_objects( 'blog', $site_ids );
+	return WP_MS_Site_Functions::wp_lazyload_site_meta( $site_ids );
 }
 
 /**
@@ -390,24 +128,7 @@ function wp_lazyload_site_meta( array $site_ids ) {
  * @param bool  $update_meta_cache Whether to update site meta cache. Default true.
  */
 function update_site_cache( $sites, $update_meta_cache = true ) {
-	if ( ! $sites ) {
-		return;
-	}
-	$site_ids          = array();
-	$site_data         = array();
-	$blog_details_data = array();
-	foreach ( $sites as $site ) {
-		$site_ids[]                                    = $site->blog_id;
-		$site_data[ $site->blog_id ]                   = $site;
-		$blog_details_data[ $site->blog_id . 'short' ] = $site;
-
-	}
-	wp_cache_add_multiple( $site_data, 'sites' );
-	wp_cache_add_multiple( $blog_details_data, 'blog-details' );
-
-	if ( $update_meta_cache ) {
-		update_sitemeta_cache( $site_ids );
-	}
+	return WP_MS_Site_Functions::update_site_cache( $sites, $update_meta_cache );
 }
 
 /**
@@ -422,11 +143,7 @@ function update_site_cache( $sites, $update_meta_cache = true ) {
  * @return array|false An array of metadata on success, false if there is nothing to update.
  */
 function update_sitemeta_cache( $site_ids ) {
-	// Ensure this filter is hooked in even if the function is called early.
-	if ( ! has_filter( 'update_blog_metadata_cache', 'wp_check_site_meta_support_prefilter' ) ) {
-		add_filter( 'update_blog_metadata_cache', 'wp_check_site_meta_support_prefilter' );
-	}
-	return update_meta_cache( 'blog', $site_ids );
+	return WP_MS_Site_Functions::update_sitemeta_cache( $site_ids );
 }
 
 /**
@@ -449,9 +166,7 @@ function update_sitemeta_cache( $site_ids ) {
  * )
  */
 function get_sites( $args = array() ) {
-	$query = new WP_Site_Query();
-
-	return $query->query( $args );
+	return WP_MS_Site_Functions::get_sites( $args );
 }
 
 /**
@@ -468,54 +183,7 @@ function get_sites( $args = array() ) {
  *                        error occurred.
  */
 function wp_prepare_site_data( $data, $defaults, $old_site = null ) {
-
-	// Maintain backward-compatibility with `$site_id` as network ID.
-	if ( isset( $data['site_id'] ) ) {
-		if ( ! empty( $data['site_id'] ) && empty( $data['network_id'] ) ) {
-			$data['network_id'] = $data['site_id'];
-		}
-		unset( $data['site_id'] );
-	}
-
-	/**
-	 * Filters passed site data in order to normalize it.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param array $data Associative array of site data passed to the respective function.
-	 *                    See {@see wp_insert_site()} for the possibly included data.
-	 */
-	$data = apply_filters( 'wp_normalize_site_data', $data );
-
-	$allowed_data_fields = array( 'domain', 'path', 'network_id', 'registered', 'last_updated', 'public', 'archived', 'mature', 'spam', 'deleted', 'lang_id' );
-	$data                = array_intersect_key( wp_parse_args( $data, $defaults ), array_flip( $allowed_data_fields ) );
-
-	$errors = new WP_Error();
-
-	/**
-	 * Fires when data should be validated for a site prior to inserting or updating in the database.
-	 *
-	 * Plugins should amend the `$errors` object via its `WP_Error::add()` method.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param WP_Error     $errors   Error object to add validation errors to.
-	 * @param array        $data     Associative array of complete site data. See {@see wp_insert_site()}
-	 *                               for the included data.
-	 * @param WP_Site|null $old_site The old site object if the data belongs to a site being updated,
-	 *                               or null if it is a new site being inserted.
-	 */
-	do_action( 'wp_validate_site_data', $errors, $data, $old_site );
-
-	if ( ! empty( $errors->errors ) ) {
-		return $errors;
-	}
-
-	// Prepare for database.
-	$data['site_id'] = $data['network_id'];
-	unset( $data['network_id'] );
-
-	return $data;
+	return WP_MS_Site_Functions::wp_prepare_site_data( $data, $defaults, $old_site );
 }
 
 /**
@@ -528,42 +196,7 @@ function wp_prepare_site_data( $data, $defaults, $old_site = null ) {
  * @return array Normalized site data.
  */
 function wp_normalize_site_data( $data ) {
-	// Sanitize domain if passed.
-	if ( array_key_exists( 'domain', $data ) ) {
-		$data['domain'] = preg_replace( '/[^a-z0-9\-.:]+/i', '', $data['domain'] );
-	}
-
-	// Sanitize path if passed.
-	if ( array_key_exists( 'path', $data ) ) {
-		$data['path'] = trailingslashit( '/' . trim( $data['path'], '/' ) );
-	}
-
-	// Sanitize network ID if passed.
-	if ( array_key_exists( 'network_id', $data ) ) {
-		$data['network_id'] = (int) $data['network_id'];
-	}
-
-	// Sanitize status fields if passed.
-	$status_fields = array( 'public', 'archived', 'mature', 'spam', 'deleted' );
-	foreach ( $status_fields as $status_field ) {
-		if ( array_key_exists( $status_field, $data ) ) {
-			$data[ $status_field ] = (int) $data[ $status_field ];
-		}
-	}
-
-	// Strip date fields if empty.
-	$date_fields = array( 'registered', 'last_updated' );
-	foreach ( $date_fields as $date_field ) {
-		if ( ! array_key_exists( $date_field, $data ) ) {
-			continue;
-		}
-
-		if ( empty( $data[ $date_field ] ) || '0000-00-00 00:00:00' === $data[ $date_field ] ) {
-			unset( $data[ $date_field ] );
-		}
-	}
-
-	return $data;
+	return WP_MS_Site_Functions::wp_normalize_site_data( $data );
 }
 
 /**
@@ -579,56 +212,7 @@ function wp_normalize_site_data( $data ) {
  *                               or null if it is a new site being inserted.
  */
 function wp_validate_site_data( $errors, $data, $old_site = null ) {
-	// A domain must always be present.
-	if ( empty( $data['domain'] ) ) {
-		$errors->add( 'site_empty_domain', __( 'Site domain must not be empty.' ) );
-	}
-
-	// A path must always be present.
-	if ( empty( $data['path'] ) ) {
-		$errors->add( 'site_empty_path', __( 'Site path must not be empty.' ) );
-	}
-
-	// A network ID must always be present.
-	if ( empty( $data['network_id'] ) ) {
-		$errors->add( 'site_empty_network_id', __( 'Site network ID must be provided.' ) );
-	}
-
-	// Both registration and last updated dates must always be present and valid.
-	$date_fields = array( 'registered', 'last_updated' );
-	foreach ( $date_fields as $date_field ) {
-		if ( empty( $data[ $date_field ] ) ) {
-			$errors->add( 'site_empty_' . $date_field, __( 'Both registration and last updated dates must be provided.' ) );
-			break;
-		}
-
-		// Allow '0000-00-00 00:00:00', although it be stripped out at this point.
-		if ( '0000-00-00 00:00:00' !== $data[ $date_field ] ) {
-			$month      = substr( $data[ $date_field ], 5, 2 );
-			$day        = substr( $data[ $date_field ], 8, 2 );
-			$year       = substr( $data[ $date_field ], 0, 4 );
-			$valid_date = wp_checkdate( $month, $day, $year, $data[ $date_field ] );
-			if ( ! $valid_date ) {
-				$errors->add( 'site_invalid_' . $date_field, __( 'Both registration and last updated dates must be valid dates.' ) );
-				break;
-			}
-		}
-	}
-
-	if ( ! empty( $errors->errors ) ) {
-		return;
-	}
-
-	// If a new site, or domain/path/network ID have changed, ensure uniqueness.
-	if ( ! $old_site
-		|| $data['domain'] !== $old_site->domain
-		|| $data['path'] !== $old_site->path
-		|| $data['network_id'] !== $old_site->network_id
-	) {
-		if ( domain_exists( $data['domain'], $data['path'], $data['network_id'] ) ) {
-			$errors->add( 'site_taken', __( 'Sorry, that site already exists!' ) );
-		}
-	}
+	return WP_MS_Site_Functions::wp_validate_site_data( $errors, $data, $old_site );
 }
 
 /**
@@ -790,113 +374,7 @@ function wp_initialize_site( $site_id, array $args = array() ) {
  * @return true|WP_Error True on success, or error object on failure.
  */
 function wp_uninitialize_site( $site_id ) {
-	global $wpdb;
-
-	if ( empty( $site_id ) ) {
-		return new WP_Error( 'site_empty_id', __( 'Site ID must not be empty.' ) );
-	}
-
-	$site = get_site( $site_id );
-	if ( ! $site ) {
-		return new WP_Error( 'site_invalid_id', __( 'Site with the ID does not exist.' ) );
-	}
-
-	if ( ! wp_is_site_initialized( $site ) ) {
-		return new WP_Error( 'site_already_uninitialized', __( 'The site appears to be already uninitialized.' ) );
-	}
-
-	$users = get_users(
-		array(
-			'blog_id' => $site->id,
-			'fields'  => 'ids',
-		)
-	);
-
-	// Remove users from the site.
-	if ( ! empty( $users ) ) {
-		foreach ( $users as $user_id ) {
-			remove_user_from_blog( $user_id, $site->id );
-		}
-	}
-
-	$switch = false;
-	if ( get_current_blog_id() !== $site->id ) {
-		$switch = true;
-		switch_to_blog( $site->id );
-	}
-
-	$uploads = wp_get_upload_dir();
-
-	$tables = $wpdb->tables( 'blog' );
-
-	/**
-	 * Filters the tables to drop when the site is deleted.
-	 *
-	 * @since MU (3.0.0)
-	 *
-	 * @param string[] $tables  Array of names of the site tables to be dropped.
-	 * @param int      $site_id The ID of the site to drop tables for.
-	 */
-	$drop_tables = apply_filters( 'wpmu_drop_tables', $tables, $site->id );
-
-	foreach ( (array) $drop_tables as $table ) {
-		$wpdb->query( "DROP TABLE IF EXISTS `$table`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	}
-
-	/**
-	 * Filters the upload base directory to delete when the site is deleted.
-	 *
-	 * @since MU (3.0.0)
-	 *
-	 * @param string $basedir Uploads path without subdirectory. See {@see wp_upload_dir()}.
-	 * @param int    $site_id The site ID.
-	 */
-	$dir     = apply_filters( 'wpmu_delete_blog_upload_dir', $uploads['basedir'], $site->id );
-	$dir     = rtrim( $dir, DIRECTORY_SEPARATOR );
-	$top_dir = $dir;
-	$stack   = array( $dir );
-	$index   = 0;
-
-	while ( $index < count( $stack ) ) {
-		// Get indexed directory from stack.
-		$dir = $stack[ $index ];
-
-		// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged
-		$dh = @opendir( $dir );
-		if ( $dh ) {
-			$file = @readdir( $dh );
-			while ( false !== $file ) {
-				if ( '.' === $file || '..' === $file ) {
-					$file = @readdir( $dh );
-					continue;
-				}
-
-				if ( @is_dir( $dir . DIRECTORY_SEPARATOR . $file ) ) {
-					$stack[] = $dir . DIRECTORY_SEPARATOR . $file;
-				} elseif ( @is_file( $dir . DIRECTORY_SEPARATOR . $file ) ) {
-					@unlink( $dir . DIRECTORY_SEPARATOR . $file );
-				}
-
-				$file = @readdir( $dh );
-			}
-			@closedir( $dh );
-		}
-		++$index;
-	}
-
-	$stack = array_reverse( $stack ); // Last added directories are deepest.
-	foreach ( (array) $stack as $dir ) {
-		if ( $dir !== $top_dir ) {
-			@rmdir( $dir );
-		}
-	}
-
-	// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged
-	if ( $switch ) {
-		restore_current_blog();
-	}
-
-	return true;
+	return WP_MS_Site_Functions::wp_uninitialize_site( $site_id );
 }
 
 /**
@@ -912,47 +390,7 @@ function wp_uninitialize_site( $site_id ) {
  * @return bool True if the site is initialized, false otherwise.
  */
 function wp_is_site_initialized( $site_id ) {
-	global $wpdb;
-
-	if ( is_object( $site_id ) ) {
-		$site_id = $site_id->blog_id;
-	}
-	$site_id = (int) $site_id;
-
-	/**
-	 * Filters the check for whether a site is initialized before the database is accessed.
-	 *
-	 * Returning a non-null value will effectively short-circuit the function, returning
-	 * that value instead.
-	 *
-	 * @since 5.1.0
-	 *
-	 * @param bool|null $pre     The value to return instead. Default null
-	 *                           to continue with the check.
-	 * @param int       $site_id The site ID that is being checked.
-	 */
-	$pre = apply_filters( 'pre_wp_is_site_initialized', null, $site_id );
-	if ( null !== $pre ) {
-		return (bool) $pre;
-	}
-
-	$switch = false;
-	if ( get_current_blog_id() !== $site_id ) {
-		$switch = true;
-		remove_action( 'switch_blog', 'wp_switch_roles_and_user', 1 );
-		switch_to_blog( $site_id );
-	}
-
-	$suppress = $wpdb->suppress_errors();
-	$result   = (bool) $wpdb->get_results( "DESCRIBE {$wpdb->posts}" );
-	$wpdb->suppress_errors( $suppress );
-
-	if ( $switch ) {
-		restore_current_blog();
-		add_action( 'switch_blog', 'wp_switch_roles_and_user', 1, 2 );
-	}
-
-	return $result;
+	return WP_MS_Site_Functions::wp_is_site_initialized( $site_id );
 }
 
 /**
@@ -965,66 +403,7 @@ function wp_is_site_initialized( $site_id ) {
  * @param WP_Site|int $blog The site object or ID to be cleared from cache.
  */
 function clean_blog_cache( $blog ) {
-	global $_wp_suspend_cache_invalidation;
-
-	if ( ! empty( $_wp_suspend_cache_invalidation ) ) {
-		return;
-	}
-
-	if ( empty( $blog ) ) {
-		return;
-	}
-
-	$blog_id = $blog;
-	$blog    = get_site( $blog_id );
-	if ( ! $blog ) {
-		if ( ! is_numeric( $blog_id ) ) {
-			return;
-		}
-
-		// Make sure a WP_Site object exists even when the site has been deleted.
-		$blog = new WP_Site(
-			(object) array(
-				'blog_id' => $blog_id,
-				'domain'  => null,
-				'path'    => null,
-			)
-		);
-	}
-
-	$blog_id         = $blog->blog_id;
-	$domain_path_key = md5( $blog->domain . $blog->path );
-
-	wp_cache_delete( $blog_id, 'sites' );
-	wp_cache_delete( $blog_id, 'site-details' );
-	wp_cache_delete( $blog_id, 'blog-details' );
-	wp_cache_delete( $blog_id . 'short', 'blog-details' );
-	wp_cache_delete( $domain_path_key, 'blog-lookup' );
-	wp_cache_delete( $domain_path_key, 'blog-id-cache' );
-	wp_cache_delete( $blog_id, 'blog_meta' );
-
-	/**
-	 * Fires immediately after a site has been removed from the object cache.
-	 *
-	 * @since 4.6.0
-	 *
-	 * @param string  $id              Site ID as a numeric string.
-	 * @param WP_Site $blog            Site object.
-	 * @param string  $domain_path_key md5 hash of domain and path.
-	 */
-	do_action( 'clean_site_cache', $blog_id, $blog, $domain_path_key );
-
-	wp_cache_set_sites_last_changed();
-
-	/**
-	 * Fires after the blog details cache is cleared.
-	 *
-	 * @since 3.4.0
-	 * @deprecated 4.9.0 Use {@see 'clean_site_cache'} instead.
-	 *
-	 * @param int $blog_id Blog ID.
-	 */
-	do_action_deprecated( 'refresh_blog_details', array( $blog_id ), '4.9.0', 'clean_site_cache' );
+	return WP_MS_Site_Functions::clean_blog_cache( $blog );
 }
 
 /**
@@ -1048,7 +427,7 @@ function clean_blog_cache( $blog ) {
  * @return int|false Meta ID on success, false on failure.
  */
 function add_site_meta( $site_id, $meta_key, $meta_value, $unique = false ) {
-	return add_metadata( 'blog', $site_id, $meta_key, $meta_value, $unique );
+	return WP_MS_Site_Functions::add_site_meta( $site_id, $meta_key, $meta_value, $unique );
 }
 
 /**
@@ -1072,7 +451,7 @@ function add_site_meta( $site_id, $meta_key, $meta_value, $unique = false ) {
  * @phpstan-param positive-int $site_id
  */
 function delete_site_meta( $site_id, $meta_key, $meta_value = '' ) {
-	return delete_metadata( 'blog', $site_id, $meta_key, $meta_value );
+	return WP_MS_Site_Functions::delete_site_meta( $site_id, $meta_key, $meta_value );
 }
 
 /**
@@ -1110,7 +489,7 @@ function delete_site_meta( $site_id, $meta_key, $meta_value = '' ) {
  * )
  */
 function get_site_meta( $site_id, $key = '', $single = false ) {
-	return get_metadata( 'blog', $site_id, $key, $single );
+	return WP_MS_Site_Functions::get_site_meta( $site_id, $key, $single );
 }
 
 /**
@@ -1136,7 +515,7 @@ function get_site_meta( $site_id, $key = '', $single = false ) {
  *                  is the same as the one that is already in the database.
  */
 function update_site_meta( $site_id, $meta_key, $meta_value, $prev_value = '' ) {
-	return update_metadata( 'blog', $site_id, $meta_key, $meta_value, $prev_value );
+	return WP_MS_Site_Functions::update_site_meta( $site_id, $meta_key, $meta_value, $prev_value );
 }
 
 /**
@@ -1148,7 +527,7 @@ function update_site_meta( $site_id, $meta_key, $meta_value, $prev_value = '' ) 
  * @return bool Whether the site meta key was deleted from the database.
  */
 function delete_site_meta_by_key( $meta_key ) {
-	return delete_metadata( 'blog', 0, $meta_key, '', true );
+	return WP_MS_Site_Functions::delete_site_meta_by_key( $meta_key );
 }
 
 /**
@@ -1162,7 +541,7 @@ function delete_site_meta_by_key( $meta_key ) {
  * @return bool True if the meta key was successfully registered, false if not.
  */
 function register_site_meta( $meta_key, array $args ) {
-	return register_meta( 'blog', $meta_key, $args );
+	return WP_MS_Site_Functions::register_site_meta( $meta_key, $args );
 }
 
 /**
@@ -1174,7 +553,7 @@ function register_site_meta( $meta_key, array $args ) {
  * @return bool True on success, false if the meta key was not previously registered.
  */
 function unregister_site_meta( $meta_key ) {
-	return unregister_meta_key( 'blog', $meta_key );
+	return WP_MS_Site_Functions::unregister_site_meta( $meta_key );
 }
 
 /**
@@ -1187,15 +566,7 @@ function unregister_site_meta( $meta_key ) {
  *                               state of that site. Default null.
  */
 function wp_maybe_update_network_site_counts_on_update( $new_site, $old_site = null ) {
-	if ( null === $old_site ) {
-		wp_maybe_update_network_site_counts( $new_site->network_id );
-		return;
-	}
-
-	if ( $new_site->network_id !== $old_site->network_id ) {
-		wp_maybe_update_network_site_counts( $new_site->network_id );
-		wp_maybe_update_network_site_counts( $old_site->network_id );
-	}
+	return WP_MS_Site_Functions::wp_maybe_update_network_site_counts_on_update( $new_site, $old_site );
 }
 
 /**
@@ -1208,122 +579,7 @@ function wp_maybe_update_network_site_counts_on_update( $new_site, $old_site = n
  *                               state of that site. Default null.
  */
 function wp_maybe_transition_site_statuses_on_update( $new_site, $old_site = null ) {
-	$site_id = $new_site->id;
-
-	// Use the default values for a site if no previous state is given.
-	if ( ! $old_site ) {
-		$old_site = new WP_Site( new stdClass() );
-	}
-
-	if ( $new_site->spam !== $old_site->spam ) {
-		if ( '1' === $new_site->spam ) {
-
-			/**
-			 * Fires when the 'spam' status is added to a site.
-			 *
-			 * @since MU (3.0.0)
-			 *
-			 * @param int $site_id Site ID.
-			 */
-			do_action( 'make_spam_blog', $site_id );
-		} else {
-
-			/**
-			 * Fires when the 'spam' status is removed from a site.
-			 *
-			 * @since MU (3.0.0)
-			 *
-			 * @param int $site_id Site ID.
-			 */
-			do_action( 'make_ham_blog', $site_id );
-		}
-	}
-
-	if ( $new_site->mature !== $old_site->mature ) {
-		if ( '1' === $new_site->mature ) {
-
-			/**
-			 * Fires when the 'mature' status is added to a site.
-			 *
-			 * @since 3.1.0
-			 *
-			 * @param int $site_id Site ID.
-			 */
-			do_action( 'mature_blog', $site_id );
-		} else {
-
-			/**
-			 * Fires when the 'mature' status is removed from a site.
-			 *
-			 * @since 3.1.0
-			 *
-			 * @param int $site_id Site ID.
-			 */
-			do_action( 'unmature_blog', $site_id );
-		}
-	}
-
-	if ( $new_site->archived !== $old_site->archived ) {
-		if ( '1' === $new_site->archived ) {
-
-			/**
-			 * Fires when the 'archived' status is added to a site.
-			 *
-			 * @since MU (3.0.0)
-			 *
-			 * @param int $site_id Site ID.
-			 */
-			do_action( 'archive_blog', $site_id );
-		} else {
-
-			/**
-			 * Fires when the 'archived' status is removed from a site.
-			 *
-			 * @since MU (3.0.0)
-			 *
-			 * @param int $site_id Site ID.
-			 */
-			do_action( 'unarchive_blog', $site_id );
-		}
-	}
-
-	if ( $new_site->deleted !== $old_site->deleted ) {
-		if ( '1' === $new_site->deleted ) {
-
-			/**
-			 * Fires when the 'flagged for deletion' status is added to a site.
-			 *
-			 * @since 3.5.0
-			 *
-			 * @param int $site_id Site ID.
-			 */
-			do_action( 'make_delete_blog', $site_id );
-		} else {
-
-			/**
-			 * Fires when the 'flagged for deletion' status is removed from a site.
-			 *
-			 * @since 3.5.0
-			 *
-			 * @param int $site_id Site ID.
-			 */
-			do_action( 'make_undelete_blog', $site_id );
-		}
-	}
-
-	if ( $new_site->public !== $old_site->public ) {
-
-		/**
-		 * Fires after the current blog's 'public' setting is updated.
-		 *
-		 * @since MU (3.0.0)
-		 *
-		 * @param int    $site_id   Site ID.
-		 * @param string $is_public Whether the site is public. A numeric string,
-		 *                          for compatibility reasons. Accepts '1' or '0'.
-		 */
-		do_action( 'update_blog_public', $site_id, $new_site->public );
-	}
+	return WP_MS_Site_Functions::wp_maybe_transition_site_statuses_on_update( $new_site, $old_site );
 }
 
 /**
@@ -1335,9 +591,7 @@ function wp_maybe_transition_site_statuses_on_update( $new_site, $old_site = nul
  * @param WP_Site $old_site The site object prior to the update.
  */
 function wp_maybe_clean_new_site_cache_on_update( $new_site, $old_site ) {
-	if ( $old_site->domain !== $new_site->domain || $old_site->path !== $new_site->path ) {
-		clean_blog_cache( $new_site );
-	}
+	return WP_MS_Site_Functions::wp_maybe_clean_new_site_cache_on_update( $new_site, $old_site );
 }
 
 /**
@@ -1350,13 +604,7 @@ function wp_maybe_clean_new_site_cache_on_update( $new_site, $old_site ) {
  *                          for compatibility reasons. Accepts '1' or '0'.
  */
 function wp_update_blog_public_option_on_site_update( $site_id, $is_public ) {
-
-	// Bail if the site's database tables do not exist (yet).
-	if ( ! wp_is_site_initialized( $site_id ) ) {
-		return;
-	}
-
-	update_blog_option( $site_id, 'blog_public', $is_public );
+	return WP_MS_Site_Functions::wp_update_blog_public_option_on_site_update( $site_id, $is_public );
 }
 
 /**
@@ -1365,7 +613,7 @@ function wp_update_blog_public_option_on_site_update( $site_id, $is_public ) {
  * @since 5.1.0
  */
 function wp_cache_set_sites_last_changed() {
-	wp_cache_set_last_changed( 'sites' );
+	return WP_MS_Site_Functions::wp_cache_set_sites_last_changed();
 }
 
 /**

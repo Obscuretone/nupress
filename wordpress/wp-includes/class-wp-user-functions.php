@@ -1,0 +1,3006 @@
+<?php
+/**
+ * Implements functions declared in user.php.
+ *
+ * @package WordPress
+ */
+
+class WP_User_Functions {
+	/** @see wp_signon() */
+	public static function wp_signon( $credentials = array(), $secure_cookie = '' ) {
+		global $auth_secure_cookie, $wpdb;
+
+		if ( empty( $credentials ) ) {
+			$credentials = array(
+				'user_login'    => '',
+				'user_password' => '',
+				'remember'      => false,
+			);
+
+			if ( ! empty( $_POST['log'] ) && is_string( $_POST['log'] ) ) {
+				$credentials['user_login'] = wp_unslash( $_POST['log'] );
+			}
+			if ( ! empty( $_POST['pwd'] ) && is_string( $_POST['pwd'] ) ) {
+				$credentials['user_password'] = $_POST['pwd'];
+			}
+			if ( ! empty( $_POST['rememberme'] ) ) {
+				$credentials['remember'] = $_POST['rememberme'];
+			}
+		}
+
+		if ( ! empty( $credentials['remember'] ) ) {
+			$credentials['remember'] = true;
+		} else {
+			$credentials['remember'] = false;
+		}
+
+		/**
+		 * Fires before the user is authenticated.
+		 *
+		 * The variables passed to the callbacks are passed by reference,
+		 * and can be modified by callback functions.
+		 *
+		 * @since 1.5.1
+		 *
+		 * @todo Decide whether to deprecate the wp_authenticate action.
+		 *
+		 * @param string $user_login    Username (passed by reference).
+		 * @param string $user_password User password (passed by reference).
+		 */
+		do_action_ref_array( 'wp_authenticate', array( &$credentials['user_login'], &$credentials['user_password'] ) );
+
+		if ( '' === $secure_cookie ) {
+			$secure_cookie = is_ssl();
+		}
+
+		/**
+		 * Filters whether to use a secure sign-on cookie.
+		 *
+		 * @since 3.1.0
+		 *
+		 * @param bool  $secure_cookie Whether to use a secure sign-on cookie.
+		 * @param array $credentials {
+		 *     Array of entered sign-on data.
+		 *
+		 *     @type string $user_login    Username.
+		 *     @type string $user_password Password entered.
+		 *     @type bool   $remember      Whether to 'remember' the user. Increases the time
+		 *                                 that the cookie will be kept. Default false.
+		 * }
+		 */
+		$secure_cookie = apply_filters( 'secure_signon_cookie', $secure_cookie, $credentials );
+
+		// XXX ugly hack to pass this to wp_authenticate_cookie().
+		$auth_secure_cookie = $secure_cookie;
+
+		add_filter( 'authenticate', 'wp_authenticate_cookie', 30, 3 );
+
+		$user = wp_authenticate( $credentials['user_login'], $credentials['user_password'] );
+
+		if ( is_wp_error( $user ) ) {
+			return $user;
+		}
+
+		wp_set_auth_cookie( $user->ID, $credentials['remember'], $secure_cookie );
+
+		// Clear `user_activation_key` after a successful login.
+		if ( ! empty( $user->user_activation_key ) ) {
+			$wpdb->update(
+				$wpdb->users,
+				array(
+					'user_activation_key' => '',
+				),
+				array( 'ID' => $user->ID )
+			);
+
+			$user->user_activation_key = '';
+		}
+
+		/**
+		 * Fires after the user has successfully logged in.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string  $user_login Username.
+		 * @param WP_User $user       WP_User object of the logged-in user.
+		 */
+		do_action( 'wp_login', $user->user_login, $user );
+
+		return $user;
+	}
+
+	/** @see wp_validate_application_password() */
+	public static function wp_validate_application_password( $input_user ) {
+		// Don't authenticate twice.
+		if ( ! empty( $input_user ) ) {
+			return $input_user;
+		}
+
+		if ( ! wp_is_application_passwords_available() ) {
+			return $input_user;
+		}
+
+		// Both $_SERVER['PHP_AUTH_USER'] and $_SERVER['PHP_AUTH_PW'] must be set in order to attempt authentication.
+		if ( ! isset( $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'] ) ) {
+			return $input_user;
+		}
+
+		$authenticated = wp_authenticate_application_password( null, $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'] );
+
+		if ( $authenticated instanceof WP_User ) {
+			return $authenticated->ID;
+		}
+
+		// If it wasn't a user what got returned, just pass on what we had received originally.
+		return $input_user;
+	}
+
+	/** @see wp_authenticate_spam_check() */
+	public static function wp_authenticate_spam_check( $user ) {
+		if ( $user instanceof WP_User && is_multisite() ) {
+			/**
+			 * Filters whether the user has been marked as a spammer.
+			 *
+			 * @since 3.7.0
+			 *
+			 * @param bool    $spammed Whether the user is considered a spammer.
+			 * @param WP_User $user    User to check against.
+			 */
+			$spammed = apply_filters( 'check_is_user_spammed', is_user_spammy( $user ), $user );
+
+			if ( $spammed ) {
+				return new WP_Error( 'spammer_account', __( '<strong>Error:</strong> Your account has been marked as a spammer.' ) );
+			}
+		}
+		return $user;
+	}
+
+	/** @see wp_validate_logged_in_cookie() */
+	public static function wp_validate_logged_in_cookie( $user_id ) {
+		if ( $user_id ) {
+			return $user_id;
+		}
+
+		if ( is_blog_admin() || is_network_admin() || empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) ) {
+			return false;
+		}
+
+		return wp_validate_auth_cookie( $_COOKIE[ LOGGED_IN_COOKIE ], 'logged_in' );
+	}
+
+	/** @see count_user_posts() */
+	public static function count_user_posts( $userid, $post_type = 'post', $public_only = false ) {
+		global $wpdb;
+
+		$post_type = array_unique( (array) $post_type );
+		sort( $post_type );
+
+		$where = get_posts_by_author_sql( $post_type, true, $userid, $public_only );
+		$query = "SELECT COUNT(*) FROM $wpdb->posts $where";
+
+		$last_changed = wp_cache_get_last_changed( 'posts' );
+		$cache_key    = 'count_user_posts:' . md5( $query );
+		$count        = wp_cache_get_salted( $cache_key, 'post-queries', $last_changed );
+		if ( false === $count ) {
+			$count = $wpdb->get_var( $query );
+			wp_cache_set_salted( $cache_key, $count, 'post-queries', $last_changed );
+		}
+
+		/**
+		 * Filters the number of posts a user has written.
+		 *
+		 * @since 2.7.0
+		 * @since 4.1.0 Added `$post_type` argument.
+		 * @since 4.3.1 Added `$public_only` argument.
+		 *
+		 * @param string       $count       The user's post count as a numeric string.
+		 * @param int          $userid      User ID.
+		 * @param string|array $post_type   Single post type or array of post types to count the number of posts for.
+		 * @param bool         $public_only Whether to limit counted posts to public posts.
+		 */
+		return apply_filters( 'get_usernumposts', $count, $userid, $post_type, $public_only );
+	}
+
+	/** @see count_many_users_posts() */
+	public static function count_many_users_posts( $users, $post_type = 'post', $public_only = false ) {
+		global $wpdb;
+
+		if ( empty( $users ) || ! is_array( $users ) ) {
+			return array();
+		}
+
+		/**
+		 * Filters whether to short-circuit performing the post counts.
+		 *
+		 * When filtering, return an array of posts counts as strings, keyed
+		 * by the user ID.
+		 *
+		 * @since 6.8.0
+		 *
+		 * @param string[]|null   $count       The post counts. Return a non-null value to short-circuit.
+		 * @param int[]           $users       Array of user IDs.
+		 * @param string|string[] $post_type   Single post type or array of post types to check.
+		 * @param bool            $public_only Whether to only return counts for public posts.
+		 */
+		$pre = apply_filters( 'pre_count_many_users_posts', null, $users, $post_type, $public_only );
+		if ( null !== $pre ) {
+			return $pre;
+		}
+
+		// Cleanup the users array. Remove duplicates and sort for consistent ordering.
+		$users = array_unique( array_filter( array_map( 'intval', $users ) ) );
+		sort( $users );
+
+		// Cleanup the post type argument. Remove duplicates and sort for consistent ordering.
+		$post_type = array_unique( (array) $post_type );
+		sort( $post_type );
+
+		$userlist    = implode( ',', $users );
+		$where       = get_posts_by_author_sql( $post_type, true, null, $public_only );
+		$query       = "SELECT post_author, COUNT(*) FROM $wpdb->posts $where AND post_author IN ($userlist) GROUP BY post_author";
+		$cache_key   = 'count_many_users_posts:' . md5( $query );
+		$cache_salts = array( wp_cache_get_last_changed( 'posts' ), wp_cache_get_last_changed( 'users' ) );
+		$count       = wp_cache_get_salted( $cache_key, 'post-queries', $cache_salts );
+
+		if ( false === $count ) {
+			$result = $wpdb->get_results( $query, ARRAY_N );
+
+			$count = array_fill_keys( $users, 0 );
+			foreach ( $result as $row ) {
+				$count[ $row[0] ] = $row[1];
+			}
+
+			wp_cache_set_salted( $cache_key, $count, 'post-queries', $cache_salts, HOUR_IN_SECONDS );
+		}
+
+		return $count;
+	}
+
+	/** @see get_current_user_id() */
+	public static function get_current_user_id() {
+		if ( ! function_exists( 'wp_get_current_user' ) ) {
+			return 0;
+		}
+		$user = wp_get_current_user();
+		return (int) $user->ID;
+	}
+
+	/** @see update_user_option() */
+	public static function update_user_option( $user_id, $option_name, $newvalue, $is_global = false ) {
+		global $wpdb;
+
+		if ( ! $is_global ) {
+			$option_name = $wpdb->get_blog_prefix() . $option_name;
+		}
+
+		return update_user_meta( $user_id, $option_name, $newvalue );
+	}
+
+	/** @see delete_user_option() */
+	public static function delete_user_option( $user_id, $option_name, $is_global = false ) {
+		global $wpdb;
+
+		if ( ! $is_global ) {
+			$option_name = $wpdb->get_blog_prefix() . $option_name;
+		}
+
+		return delete_user_meta( $user_id, $option_name );
+	}
+
+	/** @see get_user() */
+	public static function get_user( $user_id ) {
+		return get_user_by( 'id', $user_id );
+	}
+
+	/** @see get_users() */
+	public static function get_users( $args = array() ) {
+
+		$args                = wp_parse_args( $args );
+		$args['count_total'] = false;
+
+		$user_search = new WP_User_Query( $args );
+
+		return (array) $user_search->get_results();
+	}
+
+	/** @see wp_list_users() */
+	public static function wp_list_users( $args = array() ) {
+		$defaults = array(
+			'orderby'       => 'name',
+			'order'         => 'ASC',
+			'number'        => '',
+			'exclude_admin' => true,
+			'show_fullname' => false,
+			'feed'          => '',
+			'feed_image'    => '',
+			'feed_type'     => '',
+			'echo'          => true,
+			'style'         => 'list',
+			'html'          => true,
+			'exclude'       => '',
+			'include'       => '',
+		);
+
+		$parsed_args = wp_parse_args( $args, $defaults );
+
+		$return = '';
+
+		$query_args           = wp_array_slice_assoc( $parsed_args, array( 'orderby', 'order', 'number', 'exclude', 'include' ) );
+		$query_args['fields'] = 'ids';
+
+		/**
+		 * Filters the query arguments for the list of all users of the site.
+		 *
+		 * @since 6.1.0
+		 *
+		 * @param array $query_args  The query arguments for get_users().
+		 * @param array $parsed_args The arguments passed to wp_list_users() combined with the defaults.
+		 */
+		$query_args = apply_filters( 'wp_list_users_args', $query_args, $parsed_args );
+
+		$users = get_users( $query_args );
+
+		foreach ( $users as $user_id ) {
+			$user = get_userdata( $user_id );
+
+			if ( $parsed_args['exclude_admin'] && 'admin' === $user->display_name ) {
+				continue;
+			}
+
+			if ( $parsed_args['show_fullname'] && '' !== $user->first_name && '' !== $user->last_name ) {
+				$name = sprintf(
+					/* translators: 1: User's first name, 2: Last name. */
+					_x( '%1$s %2$s', 'Display name based on first name and last name' ),
+					$user->first_name,
+					$user->last_name
+				);
+			} else {
+				$name = $user->display_name;
+			}
+
+			if ( ! $parsed_args['html'] ) {
+				$return .= $name . ', ';
+
+				continue; // No need to go further to process HTML.
+			}
+
+			if ( 'list' === $parsed_args['style'] ) {
+				$return .= '<li>';
+			}
+
+			$row = $name;
+
+			if ( ! empty( $parsed_args['feed_image'] ) || ! empty( $parsed_args['feed'] ) ) {
+				$row .= ' ';
+				if ( empty( $parsed_args['feed_image'] ) ) {
+					$row .= '(';
+				}
+
+				$row .= '<a href="' . get_author_feed_link( $user->ID, $parsed_args['feed_type'] ) . '"';
+
+				$alt = '';
+				if ( ! empty( $parsed_args['feed'] ) ) {
+					$alt  = ' alt="' . esc_attr( $parsed_args['feed'] ) . '"';
+					$name = $parsed_args['feed'];
+				}
+
+				$row .= '>';
+
+				if ( ! empty( $parsed_args['feed_image'] ) ) {
+					$row .= '<img src="' . esc_url( $parsed_args['feed_image'] ) . '" style="border: none;"' . $alt . ' />';
+				} else {
+					$row .= $name;
+				}
+
+				$row .= '</a>';
+
+				if ( empty( $parsed_args['feed_image'] ) ) {
+					$row .= ')';
+				}
+			}
+
+			$return .= $row;
+			$return .= ( 'list' === $parsed_args['style'] ) ? '</li>' : ', ';
+		}
+
+		$return = rtrim( $return, ', ' );
+
+		if ( ! $parsed_args['echo'] ) {
+			return $return;
+		}
+
+		echo $return;
+	}
+
+	/** @see get_blogs_of_user() */
+	public static function get_blogs_of_user( $user_id, $all = false ) {
+		global $wpdb;
+
+		$user_id = (int) $user_id;
+
+		// Logged out users can't have sites.
+		if ( empty( $user_id ) ) {
+			return array();
+		}
+
+		/**
+		 * Filters the list of a user's sites before it is populated.
+		 *
+		 * Returning a non-null value from the filter will effectively short circuit
+		 * get_blogs_of_user(), returning that value instead.
+		 *
+		 * @since 4.6.0
+		 *
+		 * @param null|object[] $sites   An array of site objects of which the user is a member.
+		 * @param int           $user_id User ID.
+		 * @param bool          $all     Whether the returned array should contain all sites, including
+		 *                               those marked 'deleted', 'archived', or 'spam'. Default false.
+		 */
+		$sites = apply_filters( 'pre_get_blogs_of_user', null, $user_id, $all );
+
+		if ( null !== $sites ) {
+			return $sites;
+		}
+
+		$keys = get_user_meta( $user_id );
+		if ( empty( $keys ) ) {
+			return array();
+		}
+
+		if ( ! is_multisite() ) {
+			$site_id                        = get_current_blog_id();
+			$sites                          = array( $site_id => new stdClass() );
+			$sites[ $site_id ]->userblog_id = $site_id;
+			$sites[ $site_id ]->blogname    = get_option( 'blogname' );
+			$sites[ $site_id ]->domain      = '';
+			$sites[ $site_id ]->path        = '';
+			$sites[ $site_id ]->site_id     = 1;
+			$sites[ $site_id ]->siteurl     = get_option( 'siteurl' );
+			$sites[ $site_id ]->archived    = 0;
+			$sites[ $site_id ]->spam        = 0;
+			$sites[ $site_id ]->deleted     = 0;
+			return $sites;
+		}
+
+		$site_ids = array();
+
+		if ( isset( $keys[ $wpdb->base_prefix . 'capabilities' ] ) && defined( 'MULTISITE' ) ) {
+			$site_ids[] = 1;
+			unset( $keys[ $wpdb->base_prefix . 'capabilities' ] );
+		}
+
+		$keys = array_keys( $keys );
+
+		foreach ( $keys as $key ) {
+			if ( ! str_ends_with( $key, 'capabilities' ) ) {
+				continue;
+			}
+			if ( $wpdb->base_prefix && ! str_starts_with( $key, $wpdb->base_prefix ) ) {
+				continue;
+			}
+			$site_id = str_replace( array( $wpdb->base_prefix, '_capabilities' ), '', $key );
+			if ( ! is_numeric( $site_id ) ) {
+				continue;
+			}
+
+			$site_ids[] = (int) $site_id;
+		}
+
+		$sites = array();
+
+		if ( ! empty( $site_ids ) ) {
+			$args = array(
+				'number'   => '',
+				'site__in' => $site_ids,
+			);
+			if ( ! $all ) {
+				$args['archived'] = 0;
+				$args['spam']     = 0;
+				$args['deleted']  = 0;
+			}
+
+			$_sites = get_sites( $args );
+
+			foreach ( $_sites as $site ) {
+				$sites[ $site->id ] = (object) array(
+					'userblog_id' => $site->id,
+					'blogname'    => $site->blogname,
+					'domain'      => $site->domain,
+					'path'        => $site->path,
+					'site_id'     => $site->network_id,
+					'siteurl'     => $site->siteurl,
+					'archived'    => $site->archived,
+					'mature'      => $site->mature,
+					'spam'        => $site->spam,
+					'deleted'     => $site->deleted,
+				);
+			}
+		}
+
+		/**
+		 * Filters the list of sites a user belongs to.
+		 *
+		 * @since MU (3.0.0)
+		 *
+		 * @param object[] $sites   An array of site objects belonging to the user.
+		 * @param int      $user_id User ID.
+		 * @param bool     $all     Whether the returned sites array should contain all sites, including
+		 *                          those flagged for deletion, archived, or marked as spam.
+		 */
+		return apply_filters( 'get_blogs_of_user', $sites, $user_id, $all );
+	}
+
+	/** @see is_user_member_of_blog() */
+	public static function is_user_member_of_blog( $user_id = 0, $blog_id = 0 ) {
+		global $wpdb;
+
+		$user_id = (int) $user_id;
+		$blog_id = (int) $blog_id;
+
+		if ( empty( $user_id ) ) {
+			$user_id = get_current_user_id();
+		}
+
+		/*
+		 * Technically not needed, but does save calls to get_site() and get_user_meta()
+		 * in the event that the function is called when a user isn't logged in.
+		 */
+		if ( empty( $user_id ) ) {
+			return false;
+		} else {
+			$user = get_userdata( $user_id );
+			if ( ! $user instanceof WP_User ) {
+				return false;
+			}
+		}
+
+		if ( ! is_multisite() ) {
+			return true;
+		}
+
+		if ( empty( $blog_id ) ) {
+			$blog_id = get_current_blog_id();
+		}
+
+		$blog = get_site( $blog_id );
+
+		if ( ! $blog || ! isset( $blog->domain ) || $blog->archived || $blog->spam || $blog->deleted ) {
+			return false;
+		}
+
+		if ( 1 === $blog_id ) {
+			$capabilities_key = $wpdb->base_prefix . 'capabilities';
+		} else {
+			$capabilities_key = $wpdb->base_prefix . $blog_id . '_capabilities';
+		}
+
+		$has_cap   = get_user_meta( $user_id, $capabilities_key, true );
+		$is_member = is_array( $has_cap );
+
+		/**
+		 * Filters whether the user is a member of a given blog.
+		 *
+		 * This filter only runs when the user and blog have both been resolved
+		 * to valid records on a multisite installation; it is not invoked for
+		 * logged-out requests, unknown users, or archived/spammed/deleted sites.
+		 *
+		 * @since 7.1.0
+		 *
+		 * @param bool $is_member Whether the user is a member of the blog.
+		 * @param int  $user_id   The user ID being checked.
+		 * @param int  $blog_id   The blog ID being checked.
+		 */
+		return (bool) apply_filters( 'is_user_member_of_blog', $is_member, $user_id, $blog_id );
+	}
+
+	/** @see add_user_meta() */
+	public static function add_user_meta( $user_id, $meta_key, $meta_value, $unique = false ) {
+		return add_metadata( 'user', $user_id, $meta_key, $meta_value, $unique );
+	}
+
+	/** @see delete_user_meta() */
+	public static function delete_user_meta( $user_id, $meta_key, $meta_value = '' ) {
+		return delete_metadata( 'user', $user_id, $meta_key, $meta_value );
+	}
+
+	/** @see get_user_meta() */
+	public static function get_user_meta( $user_id, $key = '', $single = false ) {
+		return get_metadata( 'user', $user_id, $key, $single );
+	}
+
+	/** @see update_user_meta() */
+	public static function update_user_meta( $user_id, $meta_key, $meta_value, $prev_value = '' ) {
+		return update_metadata( 'user', $user_id, $meta_key, $meta_value, $prev_value );
+	}
+
+	/** @see count_users() */
+	public static function count_users( $strategy = 'time', $site_id = null ) {
+		global $wpdb;
+
+		// Initialize.
+		if ( ! $site_id ) {
+			$site_id = get_current_blog_id();
+		}
+
+		/**
+		 * Filters the user count before queries are run.
+		 *
+		 * Return a non-null value to cause count_users() to return early.
+		 *
+		 * @since 5.1.0
+		 *
+		 * @param null|array $result   The value to return instead. Default null to continue with the query.
+		 * @param string     $strategy Optional. The computational strategy to use when counting the users.
+		 *                             Accepts either 'time' or 'memory'. Default 'time'.
+		 * @param int        $site_id  The site ID to count users for.
+		 */
+		$pre = apply_filters( 'pre_count_users', null, $strategy, $site_id );
+
+		if ( null !== $pre ) {
+			return $pre;
+		}
+
+		$blog_prefix = $wpdb->get_blog_prefix( $site_id );
+		$result      = array();
+
+		if ( 'time' === $strategy ) {
+			if ( is_multisite() && get_current_blog_id() !== $site_id ) {
+				switch_to_blog( $site_id );
+				$avail_roles = wp_roles()->get_names();
+				restore_current_blog();
+			} else {
+				$avail_roles = wp_roles()->get_names();
+			}
+
+			// Build a CPU-intensive query that will return concise information.
+			$select_count = array();
+			foreach ( $avail_roles as $this_role => $name ) {
+				$select_count[] = $wpdb->prepare( 'COUNT(NULLIF(`meta_value` LIKE %s, false))', '%' . $wpdb->esc_like( '"' . $this_role . '"' ) . '%' );
+			}
+			$select_count[] = "COUNT(NULLIF(`meta_value` = 'a:0:{}', false))";
+			$select_count   = implode( ', ', $select_count );
+
+			// Add the meta_value index to the selection list, then run the query.
+			$row = $wpdb->get_row(
+				"
+			SELECT {$select_count}, COUNT(*)
+			FROM {$wpdb->usermeta}
+			INNER JOIN {$wpdb->users} ON user_id = ID
+			WHERE meta_key = '{$blog_prefix}capabilities'
+		",
+				ARRAY_N
+			);
+
+			// Run the previous loop again to associate results with role names.
+			$col         = 0;
+			$role_counts = array();
+			foreach ( $avail_roles as $this_role => $name ) {
+				$count = (int) $row[ $col++ ];
+				if ( $count > 0 ) {
+					$role_counts[ $this_role ] = $count;
+				}
+			}
+
+			$role_counts['none'] = (int) $row[ $col++ ];
+
+			// Get the meta_value index from the end of the result set.
+			$total_users = (int) $row[ $col ];
+
+			$result['total_users'] = $total_users;
+			$result['avail_roles'] =& $role_counts;
+		} else {
+			$avail_roles = array(
+				'none' => 0,
+			);
+
+			$users_of_blog = $wpdb->get_col(
+				"
+			SELECT meta_value
+			FROM {$wpdb->usermeta}
+			INNER JOIN {$wpdb->users} ON user_id = ID
+			WHERE meta_key = '{$blog_prefix}capabilities'
+		"
+			);
+
+			foreach ( $users_of_blog as $caps_meta ) {
+				$b_roles = maybe_unserialize( $caps_meta );
+				if ( ! is_array( $b_roles ) ) {
+					continue;
+				}
+				if ( empty( $b_roles ) ) {
+					++$avail_roles['none'];
+				}
+				foreach ( $b_roles as $b_role => $val ) {
+					if ( isset( $avail_roles[ $b_role ] ) ) {
+						++$avail_roles[ $b_role ];
+					} else {
+						$avail_roles[ $b_role ] = 1;
+					}
+				}
+			}
+
+			$result['total_users'] = count( $users_of_blog );
+			$result['avail_roles'] =& $avail_roles;
+		}
+
+		return $result;
+	}
+
+	/** @see wp_schedule_update_user_counts() */
+	public static function wp_schedule_update_user_counts() {
+		if ( ! is_main_site() ) {
+			return;
+		}
+
+		if ( ! wp_next_scheduled( 'wp_update_user_counts' ) && ! wp_installing() ) {
+			wp_schedule_event( time(), 'twicedaily', 'wp_update_user_counts' );
+		}
+	}
+
+	/** @see setup_userdata() */
+	public static function setup_userdata( $for_user_id = 0 ) {
+		global $user_login, $userdata, $user_level, $user_ID, $user_email, $user_url, $user_identity;
+
+		if ( ! $for_user_id ) {
+			$for_user_id = get_current_user_id();
+		}
+		$user = get_userdata( $for_user_id );
+
+		if ( ! $user ) {
+			$user_ID       = 0;
+			$user_level    = 0;
+			$userdata      = null;
+			$user_login    = '';
+			$user_email    = '';
+			$user_url      = '';
+			$user_identity = '';
+			return;
+		}
+
+		$user_ID       = (int) $user->ID;
+		$user_level    = (int) $user->user_level;
+		$userdata      = $user;
+		$user_login    = $user->user_login;
+		$user_email    = $user->user_email;
+		$user_url      = $user->user_url;
+		$user_identity = $user->display_name;
+	}
+
+	/** @see wp_dropdown_users() */
+	public static function wp_dropdown_users( $args = '' ) {
+		$defaults = array(
+			'show_option_all'         => '',
+			'show_option_none'        => '',
+			'hide_if_only_one_author' => '',
+			'orderby'                 => 'display_name',
+			'order'                   => 'ASC',
+			'include'                 => '',
+			'exclude'                 => '',
+			'multi'                   => 0,
+			'show'                    => 'display_name',
+			'echo'                    => 1,
+			'selected'                => 0,
+			'name'                    => 'user',
+			'class'                   => '',
+			'id'                      => '',
+			'blog_id'                 => get_current_blog_id(),
+			'who'                     => '',
+			'include_selected'        => false,
+			'option_none_value'       => -1,
+			'role'                    => '',
+			'role__in'                => array(),
+			'role__not_in'            => array(),
+			'capability'              => '',
+			'capability__in'          => array(),
+			'capability__not_in'      => array(),
+		);
+
+		$defaults['selected'] = is_author() ? get_query_var( 'author' ) : 0;
+
+		$parsed_args = wp_parse_args( $args, $defaults );
+
+		$query_args = wp_array_slice_assoc(
+			$parsed_args,
+			array(
+				'blog_id',
+				'include',
+				'exclude',
+				'orderby',
+				'order',
+				'who',
+				'role',
+				'role__in',
+				'role__not_in',
+				'capability',
+				'capability__in',
+				'capability__not_in',
+			)
+		);
+
+		$fields = array( 'ID', 'user_login' );
+
+		$show = ! empty( $parsed_args['show'] ) ? $parsed_args['show'] : 'display_name';
+		if ( 'display_name_with_login' === $show ) {
+			$fields[] = 'display_name';
+		} else {
+			$fields[] = $show;
+		}
+
+		$query_args['fields'] = $fields;
+
+		$show_option_all   = $parsed_args['show_option_all'];
+		$show_option_none  = $parsed_args['show_option_none'];
+		$option_none_value = $parsed_args['option_none_value'];
+
+		/**
+		 * Filters the query arguments for the list of users in the dropdown.
+		 *
+		 * @since 4.4.0
+		 *
+		 * @param array $query_args  The query arguments for get_users().
+		 * @param array $parsed_args The arguments passed to wp_dropdown_users() combined with the defaults.
+		 */
+		$query_args = apply_filters( 'wp_dropdown_users_args', $query_args, $parsed_args );
+
+		$users = get_users( $query_args );
+
+		$output = '';
+		if ( ! empty( $users ) && ( empty( $parsed_args['hide_if_only_one_author'] ) || count( $users ) > 1 ) ) {
+			$name = esc_attr( $parsed_args['name'] );
+			if ( $parsed_args['multi'] && ! $parsed_args['id'] ) {
+				$id = '';
+			} else {
+				$id = $parsed_args['id'] ? " id='" . esc_attr( $parsed_args['id'] ) . "'" : " id='$name'";
+			}
+			$output = "<select name='{$name}'{$id} class='" . $parsed_args['class'] . "'>\n";
+
+			if ( $show_option_all ) {
+				$output .= "\t<option value='0'>$show_option_all</option>\n";
+			}
+
+			if ( $show_option_none ) {
+				$_selected = selected( $option_none_value, $parsed_args['selected'], false );
+				$output   .= "\t<option value='" . esc_attr( $option_none_value ) . "'$_selected>$show_option_none</option>\n";
+			}
+
+			if ( $parsed_args['include_selected'] && ( $parsed_args['selected'] > 0 ) ) {
+				$found_selected          = false;
+				$parsed_args['selected'] = (int) $parsed_args['selected'];
+
+				foreach ( (array) $users as $user ) {
+					$user->ID = (int) $user->ID;
+					if ( $user->ID === $parsed_args['selected'] ) {
+						$found_selected = true;
+					}
+				}
+
+				if ( ! $found_selected ) {
+					$selected_user = get_userdata( $parsed_args['selected'] );
+					if ( $selected_user ) {
+						$users[] = $selected_user;
+					}
+				}
+			}
+
+			foreach ( (array) $users as $user ) {
+				if ( 'display_name_with_login' === $show ) {
+					/* translators: 1: User's display name, 2: User login. */
+					$display = sprintf( _x( '%1$s (%2$s)', 'user dropdown' ), $user->display_name, $user->user_login );
+				} elseif ( ! empty( $user->$show ) ) {
+					$display = $user->$show;
+				} else {
+					$display = '(' . $user->user_login . ')';
+				}
+
+				$_selected = selected( $user->ID, $parsed_args['selected'], false );
+				$output   .= "\t<option value='$user->ID'$_selected>" . esc_html( $display ) . "</option>\n";
+			}
+
+			$output .= '</select>';
+		}
+
+		/**
+		 * Filters the wp_dropdown_users() HTML output.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param string $output HTML output generated by wp_dropdown_users().
+		 */
+		$html = apply_filters( 'wp_dropdown_users', $output );
+
+		if ( $parsed_args['echo'] ) {
+			echo $html;
+		}
+		return $html;
+	}
+
+	/** @see sanitize_user_field() */
+	public static function sanitize_user_field( $field, $value, $user_id, $context ) {
+		$int_fields = array( 'ID' );
+		if ( in_array( $field, $int_fields, true ) ) {
+			$value = (int) $value;
+		}
+
+		if ( 'raw' === $context ) {
+			return $value;
+		}
+
+		if ( ! is_string( $value ) && ! is_numeric( $value ) ) {
+			return $value;
+		}
+
+		$prefixed = str_contains( $field, 'user_' );
+
+		if ( 'edit' === $context ) {
+			if ( $prefixed ) {
+
+				/** This filter is documented in wp-includes/post.php */
+				$value = apply_filters( "edit_{$field}", $value, $user_id );
+			} else {
+
+				/**
+				 * Filters a user field value in the 'edit' context.
+				 *
+				 * The dynamic portion of the hook name, `$field`, refers to the prefixed user
+				 * field being filtered, such as 'user_login', 'user_email', 'first_name', etc.
+				 *
+				 * @since 2.9.0
+				 *
+				 * @param mixed $value   Value of the prefixed user field.
+				 * @param int   $user_id User ID.
+				 */
+				$value = apply_filters( "edit_user_{$field}", $value, $user_id );
+			}
+
+			if ( 'description' === $field ) {
+				$value = esc_html( $value ); // textarea_escaped?
+			} else {
+				$value = esc_attr( $value );
+			}
+		} elseif ( 'db' === $context ) {
+			if ( $prefixed ) {
+				/** This filter is documented in wp-includes/post.php */
+				$value = apply_filters( "pre_{$field}", $value );
+			} else {
+
+				/**
+				 * Filters the value of a user field in the 'db' context.
+				 *
+				 * The dynamic portion of the hook name, `$field`, refers to the prefixed user
+				 * field being filtered, such as 'user_login', 'user_email', 'first_name', etc.
+				 *
+				 * @since 2.9.0
+				 *
+				 * @param mixed $value Value of the prefixed user field.
+				 */
+				$value = apply_filters( "pre_user_{$field}", $value );
+			}
+		} else {
+			// Use display filters by default.
+			if ( $prefixed ) {
+
+				/** This filter is documented in wp-includes/post.php */
+				$value = apply_filters( "{$field}", $value, $user_id, $context );
+			} else {
+
+				/**
+				 * Filters the value of a user field in a standard context.
+				 *
+				 * The dynamic portion of the hook name, `$field`, refers to the prefixed user
+				 * field being filtered, such as 'user_login', 'user_email', 'first_name', etc.
+				 *
+				 * @since 2.9.0
+				 *
+				 * @param mixed  $value   The user object value to sanitize.
+				 * @param int    $user_id User ID.
+				 * @param string $context The context to filter within.
+				 */
+				$value = apply_filters( "user_{$field}", $value, $user_id, $context );
+			}
+		}
+
+		if ( 'user_url' === $field ) {
+			$value = esc_url( $value );
+		}
+
+		if ( 'attribute' === $context ) {
+			$value = esc_attr( $value );
+		} elseif ( 'js' === $context ) {
+			$value = esc_js( $value );
+		}
+
+		// Restore the type for integer fields after esc_attr().
+		if ( in_array( $field, $int_fields, true ) ) {
+			$value = (int) $value;
+		}
+
+		return $value;
+	}
+
+	/** @see update_user_caches() */
+	public static function update_user_caches( $user ) {
+		if ( $user instanceof WP_User ) {
+			if ( ! $user->exists() ) {
+				return false;
+			}
+
+			$user = $user->data;
+		}
+
+		wp_cache_add( $user->ID, $user, 'users' );
+		wp_cache_add( $user->user_login, $user->ID, 'userlogins' );
+		wp_cache_add( $user->user_nicename, $user->ID, 'userslugs' );
+
+		if ( ! empty( $user->user_email ) ) {
+			wp_cache_add( $user->user_email, $user->ID, 'useremail' );
+		}
+	}
+
+	/** @see clean_user_cache() */
+	public static function clean_user_cache( $user ) {
+		if ( is_numeric( $user ) ) {
+			$user = new WP_User( $user );
+		}
+
+		if ( ! $user->exists() ) {
+			return;
+		}
+
+		wp_cache_delete( $user->ID, 'users' );
+		wp_cache_delete( $user->user_login, 'userlogins' );
+		wp_cache_delete( $user->user_nicename, 'userslugs' );
+
+		if ( ! empty( $user->user_email ) ) {
+			wp_cache_delete( $user->user_email, 'useremail' );
+		}
+
+		wp_cache_delete( $user->ID, 'user_meta' );
+		wp_cache_set_users_last_changed();
+
+		/**
+		 * Fires immediately after the given user's cache is cleaned.
+		 *
+		 * @since 4.4.0
+		 *
+		 * @param int     $user_id User ID.
+		 * @param WP_User $user    User object.
+		 */
+		do_action( 'clean_user_cache', $user->ID, $user );
+	}
+
+	/** @see username_exists() */
+	public static function username_exists( $username ) {
+		$user = get_user_by( 'login', $username );
+		if ( $user ) {
+			$user_id = $user->ID;
+		} else {
+			$user_id = false;
+		}
+
+		/**
+		 * Filters whether the given username exists.
+		 *
+		 * @since 4.9.0
+		 *
+		 * @param int|false $user_id  The user ID associated with the username,
+		 *                            or false if the username does not exist.
+		 * @param string    $username The username to check for existence.
+		 */
+		return apply_filters( 'username_exists', $user_id, $username );
+	}
+
+	/** @see email_exists() */
+	public static function email_exists( $email ) {
+		$user = get_user_by( 'email', $email );
+		if ( $user ) {
+			$user_id = $user->ID;
+		} else {
+			$user_id = false;
+		}
+
+		/**
+		 * Filters whether the given email exists.
+		 *
+		 * @since 5.6.0
+		 *
+		 * @param int|false $user_id The user ID associated with the email,
+		 *                           or false if the email does not exist.
+		 * @param string    $email   The email to check for existence.
+		 */
+		return apply_filters( 'email_exists', $user_id, $email );
+	}
+
+	/** @see validate_username() */
+	public static function validate_username( $username ) {
+		$sanitized = sanitize_user( $username, true );
+		$valid     = ( $sanitized === $username && ! empty( $sanitized ) );
+
+		/**
+		 * Filters whether the provided username is valid.
+		 *
+		 * @since 2.0.1
+		 *
+		 * @param bool   $valid    Whether given username is valid.
+		 * @param string $username Username to check.
+		 */
+		return apply_filters( 'validate_username', $valid, $username );
+	}
+
+	/** @see wp_update_user() */
+	public static function wp_update_user( $userdata ) {
+		if ( $userdata instanceof stdClass ) {
+			$userdata = get_object_vars( $userdata );
+		} elseif ( $userdata instanceof WP_User ) {
+			$userdata = $userdata->to_array();
+		}
+
+		$userdata_raw = $userdata;
+
+		$user_id = (int) ( $userdata['ID'] ?? 0 );
+		if ( ! $user_id ) {
+			return new WP_Error( 'invalid_user_id', __( 'Invalid user ID.' ) );
+		}
+
+		// First, get all of the original fields.
+		$user_obj = get_userdata( $user_id );
+		if ( ! $user_obj ) {
+			return new WP_Error( 'invalid_user_id', __( 'Invalid user ID.' ) );
+		}
+
+		$user = $user_obj->to_array();
+
+		// Add additional custom fields.
+		foreach ( _get_additional_user_keys( $user_obj ) as $key ) {
+			$user[ $key ] = get_user_meta( $user_id, $key, true );
+		}
+
+		// Escape data pulled from DB.
+		$user = add_magic_quotes( $user );
+
+		if ( ! empty( $userdata['user_pass'] ) && $userdata['user_pass'] !== $user_obj->user_pass ) {
+			// If password is changing, hash it now.
+			$plaintext_pass        = $userdata['user_pass'];
+			$userdata['user_pass'] = wp_hash_password( $userdata['user_pass'] );
+
+			/** This action is documented in wp-includes/pluggable.php */
+			do_action( 'wp_set_password', $plaintext_pass, $user_id, $user_obj );
+
+			/**
+			 * Filters whether to send the password change email.
+			 *
+			 * @since 4.3.0
+			 *
+			 * @see wp_insert_user() For `$user` and `$userdata` fields.
+			 *
+			 * @param bool  $send     Whether to send the email.
+			 * @param array $user     The original user array.
+			 * @param array $userdata The updated user array.
+			 */
+			$send_password_change_email = apply_filters( 'send_password_change_email', true, $user, $userdata );
+		}
+
+		if ( isset( $userdata['user_email'] ) && $user['user_email'] !== $userdata['user_email'] ) {
+			/**
+			 * Filters whether to send the email change email.
+			 *
+			 * @since 4.3.0
+			 *
+			 * @see wp_insert_user() For `$user` and `$userdata` fields.
+			 *
+			 * @param bool  $send     Whether to send the email.
+			 * @param array $user     The original user array.
+			 * @param array $userdata The updated user array.
+			 */
+			$send_email_change_email = apply_filters( 'send_email_change_email', true, $user, $userdata );
+		}
+
+		clean_user_cache( $user_obj );
+
+		// Merge old and new fields with new fields overwriting old ones.
+		$userdata = array_merge( $user, $userdata );
+		$user_id  = wp_insert_user( $userdata );
+
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
+		}
+
+		$blog_name = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+
+		$switched_locale = false;
+		if ( ! empty( $send_password_change_email ) || ! empty( $send_email_change_email ) ) {
+			$switched_locale = switch_to_user_locale( $user_id );
+		}
+
+		if ( ! empty( $send_password_change_email ) ) {
+			/* translators: Do not translate USERNAME, ADMIN_EMAIL, EMAIL, SITENAME, SITEURL: those are placeholders. */
+			$pass_change_text = __(
+				'Hi ###USERNAME###,
+
+This notice confirms that your password was changed on ###SITENAME###.
+
+If you did not change your password, please contact the Site Administrator at
+###ADMIN_EMAIL###
+
+This email has been sent to ###EMAIL###
+
+Regards,
+All at ###SITENAME###
+###SITEURL###'
+			);
+
+			$pass_change_email = array(
+				'to'      => $user['user_email'],
+				/* translators: Password change notification email subject. %s: Site title. */
+				'subject' => __( '[%s] Password Changed' ),
+				'message' => $pass_change_text,
+				'headers' => '',
+			);
+
+			/**
+			 * Filters the contents of the email sent when the user's password is changed.
+			 *
+			 * @since 4.3.0
+			 *
+			 * @param array $pass_change_email {
+			 *     Used to build wp_mail().
+			 *
+			 *     @type string $to      The intended recipients. Add emails in a comma separated string.
+			 *     @type string $subject The subject of the email.
+			 *     @type string $message The content of the email.
+			 *         The following strings have a special meaning and will get replaced dynamically:
+			 *          - `###USERNAME###`    The current user's username.
+			 *          - `###ADMIN_EMAIL###` The admin email in case this was unexpected.
+			 *          - `###EMAIL###`       The user's email address.
+			 *          - `###SITENAME###`    The name of the site.
+			 *          - `###SITEURL###`     The URL to the site.
+			 *     @type string $headers Headers. Add headers in a newline (\r\n) separated string.
+			 * }
+			 * @param array $user     The original user array.
+			 * @param array $userdata The updated user array.
+			 */
+			$pass_change_email = apply_filters( 'password_change_email', $pass_change_email, $user, $userdata );
+
+			$pass_change_email['message'] = str_replace( '###USERNAME###', $user['user_login'], $pass_change_email['message'] );
+			$pass_change_email['message'] = str_replace( '###ADMIN_EMAIL###', get_option( 'admin_email' ), $pass_change_email['message'] );
+			$pass_change_email['message'] = str_replace( '###EMAIL###', $user['user_email'], $pass_change_email['message'] );
+			$pass_change_email['message'] = str_replace( '###SITENAME###', $blog_name, $pass_change_email['message'] );
+			$pass_change_email['message'] = str_replace( '###SITEURL###', home_url(), $pass_change_email['message'] );
+
+			wp_mail( $pass_change_email['to'], sprintf( $pass_change_email['subject'], $blog_name ), $pass_change_email['message'], $pass_change_email['headers'] );
+		}
+
+		if ( ! empty( $send_email_change_email ) ) {
+			/* translators: Do not translate USERNAME, ADMIN_EMAIL, NEW_EMAIL, EMAIL, SITENAME, SITEURL: those are placeholders. */
+			$email_change_text = __(
+				'Hi ###USERNAME###,
+
+This notice confirms that your email address on ###SITENAME### was changed to ###NEW_EMAIL###.
+
+If you did not change your email, please contact the Site Administrator at
+###ADMIN_EMAIL###
+
+This email has been sent to ###EMAIL###
+
+Regards,
+All at ###SITENAME###
+###SITEURL###'
+			);
+
+			$email_change_email = array(
+				'to'      => $user['user_email'],
+				/* translators: Email change notification email subject. %s: Site title. */
+				'subject' => __( '[%s] Email Changed' ),
+				'message' => $email_change_text,
+				'headers' => '',
+			);
+
+			/**
+			 * Filters the contents of the email sent when the user's email is changed.
+			 *
+			 * @since 4.3.0
+			 *
+			 * @param array $email_change_email {
+			 *     Used to build wp_mail().
+			 *
+			 *     @type string $to      The intended recipients.
+			 *     @type string $subject The subject of the email.
+			 *     @type string $message The content of the email.
+			 *         The following strings have a special meaning and will get replaced dynamically:
+			 *          - `###USERNAME###`    The current user's username.
+			 *          - `###ADMIN_EMAIL###` The admin email in case this was unexpected.
+			 *          - `###NEW_EMAIL###`   The new email address.
+			 *          - `###EMAIL###`       The old email address.
+			 *          - `###SITENAME###`    The name of the site.
+			 *          - `###SITEURL###`     The URL to the site.
+			 *     @type string $headers Headers.
+			 * }
+			 * @param array $user     The original user array.
+			 * @param array $userdata The updated user array.
+			 */
+			$email_change_email = apply_filters( 'email_change_email', $email_change_email, $user, $userdata );
+
+			$email_change_email['message'] = str_replace( '###USERNAME###', $user['user_login'], $email_change_email['message'] );
+			$email_change_email['message'] = str_replace( '###ADMIN_EMAIL###', get_option( 'admin_email' ), $email_change_email['message'] );
+			$email_change_email['message'] = str_replace( '###NEW_EMAIL###', $userdata['user_email'], $email_change_email['message'] );
+			$email_change_email['message'] = str_replace( '###EMAIL###', $user['user_email'], $email_change_email['message'] );
+			$email_change_email['message'] = str_replace( '###SITENAME###', $blog_name, $email_change_email['message'] );
+			$email_change_email['message'] = str_replace( '###SITEURL###', home_url(), $email_change_email['message'] );
+
+			wp_mail( $email_change_email['to'], sprintf( $email_change_email['subject'], $blog_name ), $email_change_email['message'], $email_change_email['headers'] );
+		}
+
+		if ( $switched_locale ) {
+			restore_previous_locale();
+		}
+
+		// Update the cookies if the password changed.
+		$current_user = wp_get_current_user();
+		if ( $current_user->ID === $user_id ) {
+			if ( isset( $plaintext_pass ) ) {
+				/*
+				 * Here we calculate the expiration length of the current auth cookie and compare it to the default expiration.
+				 * If it's greater than this, then we know the user checked 'Remember Me' when they logged in.
+				 */
+				$logged_in_cookie = wp_parse_auth_cookie( '', 'logged_in' );
+				/** This filter is documented in wp-includes/pluggable.php */
+				$default_cookie_life = apply_filters( 'auth_cookie_expiration', ( 2 * DAY_IN_SECONDS ), $user_id, false );
+
+				wp_clear_auth_cookie();
+
+				$remember = false;
+				$token    = '';
+
+				if ( false !== $logged_in_cookie ) {
+					$token = $logged_in_cookie['token'];
+				}
+
+				if ( false !== $logged_in_cookie && ( (int) $logged_in_cookie['expiration'] - time() ) > $default_cookie_life ) {
+					$remember = true;
+				}
+
+				wp_set_auth_cookie( $user_id, $remember, '', $token );
+			}
+		}
+
+		/**
+		 * Fires after the user has been updated and emails have been sent.
+		 *
+		 * @since 6.3.0
+		 *
+		 * @param int   $user_id      The ID of the user that was just updated.
+		 * @param array $userdata     The array of user data that was updated.
+		 * @param array $userdata_raw The unedited array of user data that was updated.
+		 */
+		do_action( 'wp_update_user', $user_id, $userdata, $userdata_raw );
+
+		return $user_id;
+	}
+
+	/** @see _get_additional_user_keys() */
+	public static function _get_additional_user_keys( $user ) {
+		$keys = array( 'first_name', 'last_name', 'nickname', 'description', 'rich_editing', 'syntax_highlighting', 'infinite_scrolling', 'comment_shortcuts', 'admin_color', 'use_ssl', 'show_admin_bar_front', 'locale' );
+		return array_merge( $keys, array_keys( wp_get_user_contact_methods( $user ) ) );
+	}
+
+	/** @see wp_get_user_contact_methods() */
+	public static function wp_get_user_contact_methods( $user = null ) {
+		$methods = array();
+
+		/**
+		 * Filters the user contact methods.
+		 *
+		 * @since 2.9.0
+		 *
+		 * @param string[]     $methods Array of contact method labels keyed by contact method.
+		 * @param WP_User|null $user    WP_User object or null if none was provided.
+		 */
+		return apply_filters( 'user_contactmethods', $methods, $user );
+	}
+
+	/** @see _wp_get_user_contactmethods() */
+	public static function _wp_get_user_contactmethods( $user = null ) {
+		return wp_get_user_contact_methods( $user );
+	}
+
+	/** @see wp_get_password_hint() */
+	public static function wp_get_password_hint() {
+		$hint = __( 'Hint: The password should be at least twelve characters long. To make it stronger, use upper and lower case letters, numbers, and symbols like ! " ? $ % ^ &amp; ).' );
+
+		/**
+		 * Filters the text describing the site's password complexity policy.
+		 *
+		 * @since 4.1.0
+		 *
+		 * @param string $hint The password hint text.
+		 */
+		return apply_filters( 'password_hint', $hint );
+	}
+
+	/** @see get_password_reset_key() */
+	public static function get_password_reset_key( $user ) {
+		if ( ! ( $user instanceof WP_User ) ) {
+			return new WP_Error( 'invalidcombo', __( '<strong>Error:</strong> There is no account with that username or email address.' ) );
+		}
+
+		/**
+		 * Fires before a new password is retrieved.
+		 *
+		 * Use the {@see 'retrieve_password'} hook instead.
+		 *
+		 * @since 1.5.0
+		 * @deprecated 1.5.1 Misspelled. Use {@see 'retrieve_password'} hook instead.
+		 *
+		 * @param string $user_login The user login name.
+		 */
+		do_action_deprecated( 'retreive_password', array( $user->user_login ), '1.5.1', 'retrieve_password' );
+
+		/**
+		 * Fires before a new password is retrieved.
+		 *
+		 * @since 1.5.1
+		 *
+		 * @param string $user_login The user login name.
+		 */
+		do_action( 'retrieve_password', $user->user_login );
+
+		$password_reset_allowed = wp_is_password_reset_allowed_for_user( $user );
+		if ( ! $password_reset_allowed ) {
+			return new WP_Error( 'no_password_reset', __( 'Password reset is not allowed for this user' ) );
+		} elseif ( is_wp_error( $password_reset_allowed ) ) {
+			return $password_reset_allowed;
+		}
+
+		// Generate something random for a password reset key.
+		$key = wp_generate_password( 20, false );
+
+		/**
+		 * Fires when a password reset key is generated.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param string $user_login The username for the user.
+		 * @param string $key        The generated password reset key.
+		 */
+		do_action( 'retrieve_password_key', $user->user_login, $key );
+
+		$hashed = time() . ':' . wp_fast_hash( $key );
+
+		$key_saved = wp_update_user(
+			array(
+				'ID'                  => $user->ID,
+				'user_activation_key' => $hashed,
+			)
+		);
+
+		if ( is_wp_error( $key_saved ) ) {
+			return $key_saved;
+		}
+
+		return $key;
+	}
+
+	/** @see retrieve_password() */
+	public static function retrieve_password( $user_login = '' ) {
+		$errors    = new WP_Error();
+		$user_data = false;
+
+		// Use the passed $user_login if available, otherwise use $_POST['user_login'].
+		if ( ! $user_login && ! empty( $_POST['user_login'] ) && is_string( $_POST['user_login'] ) ) {
+			$user_login = $_POST['user_login'];
+		}
+
+		$user_login = trim( wp_unslash( $user_login ) );
+
+		if ( empty( $user_login ) ) {
+			$errors->add( 'empty_username', __( '<strong>Error:</strong> Please enter a username or email address.' ) );
+		} elseif ( strpos( $user_login, '@' ) ) {
+			$user_data = get_user_by( 'email', $user_login );
+
+			if ( empty( $user_data ) ) {
+				$user_data = get_user_by( 'login', $user_login );
+			}
+
+			if ( empty( $user_data ) ) {
+				$errors->add( 'invalid_email', __( '<strong>Error:</strong> There is no account with that username or email address.' ) );
+			}
+		} else {
+			$user_data = get_user_by( 'login', $user_login );
+		}
+
+		/**
+		 * Filters the user data during a password reset request.
+		 *
+		 * Allows, for example, custom validation using data other than username or email address.
+		 *
+		 * @since 5.7.0
+		 *
+		 * @param WP_User|false $user_data WP_User object if found, false if the user does not exist.
+		 * @param WP_Error      $errors    A WP_Error object containing any errors generated
+		 *                                 by using invalid credentials.
+		 */
+		$user_data = apply_filters( 'lostpassword_user_data', $user_data, $errors );
+
+		/**
+		 * Fires before errors are returned from a password reset request.
+		 *
+		 * @since 2.1.0
+		 * @since 4.4.0 Added the `$errors` parameter.
+		 * @since 5.4.0 Added the `$user_data` parameter.
+		 *
+		 * @param WP_Error      $errors    A WP_Error object containing any errors generated
+		 *                                 by using invalid credentials.
+		 * @param WP_User|false $user_data WP_User object if found, false if the user does not exist.
+		 */
+		do_action( 'lostpassword_post', $errors, $user_data );
+
+		/**
+		 * Filters the errors encountered on a password reset request.
+		 *
+		 * The filtered WP_Error object may, for example, contain errors for an invalid
+		 * username or email address. A WP_Error object should always be returned,
+		 * but may or may not contain errors.
+		 *
+		 * If any errors are present in $errors, this will abort the password reset request.
+		 *
+		 * @since 5.5.0
+		 *
+		 * @param WP_Error      $errors    A WP_Error object containing any errors generated
+		 *                                 by using invalid credentials.
+		 * @param WP_User|false $user_data WP_User object if found, false if the user does not exist.
+		 */
+		$errors = apply_filters( 'lostpassword_errors', $errors, $user_data );
+
+		if ( $errors->has_errors() ) {
+			return $errors;
+		}
+
+		if ( ! $user_data ) {
+			$errors->add( 'invalidcombo', __( '<strong>Error:</strong> There is no account with that username or email address.' ) );
+			return $errors;
+		}
+
+		/**
+		 * Filters whether to send the retrieve password email.
+		 *
+		 * Return false to disable sending the email.
+		 *
+		 * @since 6.0.0
+		 *
+		 * @param bool    $send       Whether to send the email.
+		 * @param string  $user_login The username for the user.
+		 * @param WP_User $user_data  WP_User object.
+		 */
+		if ( ! apply_filters( 'send_retrieve_password_email', true, $user_login, $user_data ) ) {
+			return true;
+		}
+
+		// Redefining user_login ensures we return the right case in the email.
+		$user_login = $user_data->user_login;
+		$user_email = $user_data->user_email;
+		$key        = get_password_reset_key( $user_data );
+
+		if ( is_wp_error( $key ) ) {
+			return $key;
+		}
+
+		// Localize password reset message content for user.
+		$locale = get_user_locale( $user_data );
+
+		$switched_locale = switch_to_user_locale( $user_data->ID );
+
+		if ( is_multisite() ) {
+			$site_name = get_network()->site_name;
+		} else {
+			/*
+			 * The blogname option is escaped with esc_html on the way into the database
+			 * in sanitize_option. We want to reverse this for the plain text arena of emails.
+			 */
+			$site_name = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+		}
+
+		$message = __( 'Someone has requested a password reset for the following account:' ) . "\r\n\r\n";
+		/* translators: %s: Site name. */
+		$message .= sprintf( __( 'Site Name: %s' ), $site_name ) . "\r\n\r\n";
+		/* translators: %s: User login. */
+		$message .= sprintf( __( 'Username: %s' ), $user_login ) . "\r\n\r\n";
+		$message .= __( 'If this was a mistake, ignore this email and nothing will happen.' ) . "\r\n\r\n";
+		$message .= __( 'To reset your password, visit the following address:' ) . "\r\n\r\n";
+
+		/*
+		 * Since some user login names end in a period, this could produce ambiguous URLs that
+		 * end in a period. To avoid the ambiguity, ensure that the login is not the last query
+		 * arg in the URL. If moving it to the end, a trailing period will need to be escaped.
+		 *
+		 * @link https://core.trac.wordpress.org/ticket/42957
+		 */
+		$message .= network_site_url( 'wp-login.php?login=' . rawurlencode( $user_login ) . "&key=$key&action=rp", 'login' ) . '&wp_lang=' . $locale . "\r\n\r\n";
+
+		if ( ! is_user_logged_in() ) {
+			$requester_ip = $_SERVER['REMOTE_ADDR'];
+			if ( $requester_ip ) {
+				$message .= sprintf(
+					/* translators: %s: IP address of password reset requester. */
+					__( 'This password reset request originated from the IP address %s.' ),
+					$requester_ip
+				) . "\r\n";
+			}
+		}
+
+		/* translators: Password reset notification email subject. %s: Site title. */
+		$title = sprintf( __( '[%s] Password Reset' ), $site_name );
+
+		/**
+		 * Filters the subject of the password reset email.
+		 *
+		 * @since 2.8.0
+		 * @since 4.4.0 Added the `$user_login` and `$user_data` parameters.
+		 *
+		 * @param string  $title      Email subject.
+		 * @param string  $user_login The username for the user.
+		 * @param WP_User $user_data  WP_User object.
+		 */
+		$title = apply_filters( 'retrieve_password_title', $title, $user_login, $user_data );
+
+		/**
+		 * Filters the message body of the password reset mail.
+		 *
+		 * If the filtered message is empty, the password reset email will not be sent.
+		 *
+		 * @since 2.8.0
+		 * @since 4.1.0 Added `$user_login` and `$user_data` parameters.
+		 *
+		 * @param string  $message    Email message.
+		 * @param string  $key        The activation key.
+		 * @param string  $user_login The username for the user.
+		 * @param WP_User $user_data  WP_User object.
+		 */
+		$message = apply_filters( 'retrieve_password_message', $message, $key, $user_login, $user_data );
+
+		// Short-circuit on falsey $message value for backwards compatibility.
+		if ( ! $message ) {
+			return true;
+		}
+
+		/*
+		 * Wrap the single notification email arguments in an array
+		 * to pass them to the retrieve_password_notification_email filter.
+		 */
+		$defaults = array(
+			'to'      => $user_email,
+			'subject' => $title,
+			'message' => $message,
+			'headers' => '',
+		);
+
+		/**
+		 * Filters the contents of the reset password notification email sent to the user.
+		 *
+		 * @since 6.0.0
+		 *
+		 * @param array   $defaults {
+		 *     The default notification email arguments. Used to build wp_mail().
+		 *
+		 *     @type string $to      The intended recipient - user email address.
+		 *     @type string $subject The subject of the email.
+		 *     @type string $message The body of the email.
+		 *     @type string $headers The headers of the email.
+		 * }
+		 * @param string  $key        The activation key.
+		 * @param string  $user_login The username for the user.
+		 * @param WP_User $user_data  WP_User object.
+		 */
+		$notification_email = apply_filters( 'retrieve_password_notification_email', $defaults, $key, $user_login, $user_data );
+
+		if ( $switched_locale ) {
+			restore_previous_locale();
+		}
+
+		if ( is_array( $notification_email ) ) {
+			// Force key order and merge defaults in case any value is missing in the filtered array.
+			$notification_email = array_merge( $defaults, $notification_email );
+		} else {
+			$notification_email = $defaults;
+		}
+
+		list( $to, $subject, $message, $headers ) = array_values( $notification_email );
+
+		$subject = wp_specialchars_decode( $subject );
+
+		if ( ! wp_mail( $to, $subject, $message, $headers ) ) {
+			$errors->add(
+				'retrieve_password_email_failure',
+				sprintf(
+					/* translators: %s: Documentation URL. */
+					__( '<strong>Error:</strong> The email could not be sent. Your site may not be correctly configured to send emails. <a href="%s">Get support for resetting your password</a>.' ),
+					esc_url( __( 'https://wordpress.org/documentation/article/reset-your-password/' ) )
+				)
+			);
+			return $errors;
+		}
+
+		return true;
+	}
+
+	/** @see register_new_user() */
+	public static function register_new_user( $user_login, $user_email ) {
+		$errors = new WP_Error();
+
+		$sanitized_user_login = sanitize_user( $user_login );
+		/**
+		 * Filters the email address of a user being registered.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param string $user_email The email address of the new user.
+		 */
+		$user_email = apply_filters( 'user_registration_email', $user_email );
+
+		// Check the username.
+		if ( '' === $sanitized_user_login ) {
+			$errors->add( 'empty_username', __( '<strong>Error:</strong> Please enter a username.' ) );
+		} elseif ( ! validate_username( $user_login ) ) {
+			$errors->add( 'invalid_username', __( '<strong>Error:</strong> This username is invalid because it uses illegal characters. Please enter a valid username.' ) );
+			$sanitized_user_login = '';
+		} elseif ( username_exists( $sanitized_user_login ) ) {
+			$errors->add( 'username_exists', __( '<strong>Error:</strong> This username is already registered. Please choose another one.' ) );
+		} else {
+			/** This filter is documented in wp-includes/user.php */
+			$illegal_user_logins = (array) apply_filters( 'illegal_user_logins', array() );
+			if ( in_array( strtolower( $sanitized_user_login ), array_map( 'strtolower', $illegal_user_logins ), true ) ) {
+				$errors->add( 'invalid_username', __( '<strong>Error:</strong> Sorry, that username is not allowed.' ) );
+			}
+		}
+
+		// Check the email address.
+		if ( '' === $user_email ) {
+			$errors->add( 'empty_email', __( '<strong>Error:</strong> Please type your email address.' ) );
+		} elseif ( ! is_email( $user_email ) ) {
+			$errors->add( 'invalid_email', __( '<strong>Error:</strong> The email address is not correct.' ) );
+			$user_email = '';
+		} elseif ( email_exists( $user_email ) ) {
+			$errors->add(
+				'email_exists',
+				sprintf(
+					/* translators: %s: Link to the login page. */
+					__( '<strong>Error:</strong> This email address is already registered. <a href="%s">Log in</a> with this address or choose another one.' ),
+					esc_url( wp_login_url() )
+				)
+			);
+		}
+
+		/**
+		 * Fires when submitting registration form data, before the user is created.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param string   $sanitized_user_login The submitted username after being sanitized.
+		 * @param string   $user_email           The submitted email.
+		 * @param WP_Error $errors               Contains any errors with submitted username and email,
+		 *                                       e.g., an empty field, an invalid username or email,
+		 *                                       or an existing username or email.
+		 */
+		do_action( 'register_post', $sanitized_user_login, $user_email, $errors );
+
+		/**
+		 * Filters the errors encountered when a new user is being registered.
+		 *
+		 * The filtered WP_Error object may, for example, contain errors for an invalid
+		 * or existing username or email address. A WP_Error object should always be returned,
+		 * but may or may not contain errors.
+		 *
+		 * If any errors are present in $errors, this will abort the user's registration.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param WP_Error $errors               A WP_Error object containing any errors encountered
+		 *                                       during registration.
+		 * @param string   $sanitized_user_login User's username after it has been sanitized.
+		 * @param string   $user_email           User's email.
+		 */
+		$errors = apply_filters( 'registration_errors', $errors, $sanitized_user_login, $user_email );
+
+		if ( $errors->has_errors() ) {
+			return $errors;
+		}
+
+		$user_pass = wp_generate_password( 12, false );
+		$user_id   = wp_create_user( $sanitized_user_login, $user_pass, $user_email );
+		if ( ! $user_id || is_wp_error( $user_id ) ) {
+			$errors->add(
+				'registerfail',
+				sprintf(
+					/* translators: %s: Admin email address. */
+					__( '<strong>Error:</strong> Could not register you&hellip; please contact the <a href="mailto:%s">site admin</a>!' ),
+					esc_attr( get_option( 'admin_email' ) )
+				)
+			);
+			return $errors;
+		}
+
+		update_user_meta( $user_id, 'default_password_nag', true ); // Set up the password change nag.
+
+		if ( ! empty( $_COOKIE['wp_lang'] ) ) {
+			$wp_lang = sanitize_text_field( $_COOKIE['wp_lang'] );
+			if ( in_array( $wp_lang, get_available_languages(), true ) ) {
+				update_user_meta( $user_id, 'locale', $wp_lang ); // Set user locale if defined on registration.
+			}
+		}
+
+		/**
+		 * Fires after a new user registration has been recorded.
+		 *
+		 * @since 4.4.0
+		 *
+		 * @param int $user_id ID of the newly registered user.
+		 */
+		do_action( 'register_new_user', $user_id );
+
+		return $user_id;
+	}
+
+	/** @see wp_send_new_user_notifications() */
+	public static function wp_send_new_user_notifications( $user_id, $notify = 'both' ) {
+		wp_new_user_notification( $user_id, null, $notify );
+	}
+
+	/** @see wp_get_session_token() */
+	public static function wp_get_session_token() {
+		$cookie = wp_parse_auth_cookie( '', 'logged_in' );
+		return ! empty( $cookie['token'] ) ? $cookie['token'] : '';
+	}
+
+	/** @see wp_get_all_sessions() */
+	public static function wp_get_all_sessions() {
+		$manager = WP_Session_Tokens::get_instance( get_current_user_id() );
+		return $manager->get_all();
+	}
+
+	/** @see wp_destroy_current_session() */
+	public static function wp_destroy_current_session() {
+		$token = wp_get_session_token();
+		if ( $token ) {
+			$manager = WP_Session_Tokens::get_instance( get_current_user_id() );
+			$manager->destroy( $token );
+		}
+	}
+
+	/** @see wp_destroy_other_sessions() */
+	public static function wp_destroy_other_sessions() {
+		$token = wp_get_session_token();
+		if ( $token ) {
+			$manager = WP_Session_Tokens::get_instance( get_current_user_id() );
+			$manager->destroy_others( $token );
+		}
+	}
+
+	/** @see wp_destroy_all_sessions() */
+	public static function wp_destroy_all_sessions() {
+		$manager = WP_Session_Tokens::get_instance( get_current_user_id() );
+		$manager->destroy_all();
+	}
+
+	/** @see wp_get_users_with_no_role() */
+	public static function wp_get_users_with_no_role( $site_id = null ) {
+		global $wpdb;
+
+		if ( ! $site_id ) {
+			$site_id = get_current_blog_id();
+		}
+
+		$prefix = $wpdb->get_blog_prefix( $site_id );
+
+		if ( is_multisite() && get_current_blog_id() !== $site_id ) {
+			switch_to_blog( $site_id );
+			$role_names = wp_roles()->get_names();
+			restore_current_blog();
+		} else {
+			$role_names = wp_roles()->get_names();
+		}
+
+		$regex = implode( '|', array_keys( $role_names ) );
+		$regex = preg_replace( '/[^a-zA-Z_\|-]/', '', $regex );
+		$users = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT user_id
+			FROM $wpdb->usermeta
+			WHERE meta_key = '{$prefix}capabilities'
+			AND meta_value NOT REGEXP %s",
+				$regex
+			)
+		);
+
+		return $users;
+	}
+
+	/** @see _wp_get_current_user() */
+	public static function _wp_get_current_user() {
+		global $current_user;
+
+		if ( ! empty( $current_user ) ) {
+			if ( $current_user instanceof WP_User ) {
+				return $current_user;
+			}
+
+			// Upgrade stdClass to WP_User.
+			if ( is_object( $current_user ) && isset( $current_user->ID ) ) {
+				$cur_id       = $current_user->ID;
+				$current_user = null;
+				wp_set_current_user( $cur_id );
+				return $current_user;
+			}
+
+			// $current_user has a junk value. Force to WP_User with ID 0.
+			$current_user = null;
+			wp_set_current_user( 0 );
+			return $current_user;
+		}
+
+		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+			wp_set_current_user( 0 );
+			return $current_user;
+		}
+
+		/**
+		 * Filters the current user.
+		 *
+		 * The default filters use this to determine the current user from the
+		 * request's cookies, if available.
+		 *
+		 * Returning a value of false will effectively short-circuit setting
+		 * the current user.
+		 *
+		 * @since 3.9.0
+		 *
+		 * @param int|false $user_id User ID if one has been determined, false otherwise.
+		 */
+		$user_id = apply_filters( 'determine_current_user', false );
+		if ( ! $user_id ) {
+			wp_set_current_user( 0 );
+			return $current_user;
+		}
+
+		wp_set_current_user( $user_id );
+
+		return $current_user;
+	}
+
+	/** @see send_confirmation_on_profile_email() */
+	public static function send_confirmation_on_profile_email( $user_id = 0 ) {
+		global $errors;
+
+		// Maintain backward compatibility for those relying on a check based on $_POST['user_id'].
+		if ( ! $user_id && isset( $_POST['user_id'] ) ) {
+			$user_id = absint( $_POST['user_id'] );
+		}
+
+		$current_user = wp_get_current_user();
+		if ( ! is_object( $errors ) ) {
+			$errors = new WP_Error();
+		}
+
+		if ( 0 === $current_user->ID || $current_user->ID !== (int) $user_id ) {
+			return false;
+		}
+
+		if ( $current_user->user_email !== $_POST['email'] ) {
+			if ( ! is_email( $_POST['email'] ) ) {
+				$errors->add(
+					'user_email',
+					__( '<strong>Error:</strong> The email address is not correct.' ),
+					array(
+						'form-field' => 'email',
+					)
+				);
+
+				$_POST['email'] = addslashes( $current_user->user_email );
+				return;
+			}
+
+			if ( email_exists( $_POST['email'] ) ) {
+				$errors->add(
+					'user_email',
+					__( '<strong>Error:</strong> The email address is already used.' ),
+					array(
+						'form-field' => 'email',
+					)
+				);
+				delete_user_meta( $current_user->ID, '_new_email' );
+
+				$_POST['email'] = addslashes( $current_user->user_email );
+				return;
+			}
+
+			$hash           = md5( $_POST['email'] . time() . wp_rand() );
+			$new_user_email = array(
+				'hash'     => $hash,
+				'newemail' => $_POST['email'],
+			);
+			update_user_meta( $current_user->ID, '_new_email', $new_user_email );
+
+			$sitename = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
+
+			/* translators: Do not translate USERNAME, ADMIN_URL, EMAIL, SITENAME, SITEURL: those are placeholders. */
+			$email_text = __(
+				'Howdy ###USERNAME###,
+
+You recently requested to have the email address on your account changed.
+
+If this is correct, please click on the following link to change it:
+###ADMIN_URL###
+
+You can safely ignore and delete this email if you do not want to
+take this action.
+
+This email has been sent to ###EMAIL###
+
+Regards,
+All at ###SITENAME###
+###SITEURL###'
+			);
+
+			/**
+			 * Filters the text of the email sent when a change of user email address is attempted.
+			 *
+			 * The following strings have a special meaning and will get replaced dynamically:
+			 *
+			 *  - `###USERNAME###`  The current user's username.
+			 *  - `###ADMIN_URL###` The link to click on to confirm the email change.
+			 *  - `###EMAIL###`     The new email.
+			 *  - `###SITENAME###`  The name of the site.
+			 *  - `###SITEURL###`   The URL to the site.
+			 *
+			 * @since MU (3.0.0)
+			 * @since 4.9.0 This filter is no longer Multisite specific.
+			 *
+			 * @param string $email_text     Text in the email.
+			 * @param array  $new_user_email {
+			 *     Data relating to the new user email address.
+			 *
+			 *     @type string $hash     The secure hash used in the confirmation link URL.
+			 *     @type string $newemail The proposed new email address.
+			 * }
+			 */
+			$content = apply_filters( 'new_user_email_content', $email_text, $new_user_email );
+
+			$content = str_replace( '###USERNAME###', $current_user->user_login, $content );
+			$content = str_replace( '###ADMIN_URL###', esc_url( self_admin_url( 'profile.php?newuseremail=' . $hash ) ), $content );
+			$content = str_replace( '###EMAIL###', $_POST['email'], $content );
+			$content = str_replace( '###SITENAME###', $sitename, $content );
+			$content = str_replace( '###SITEURL###', home_url(), $content );
+
+			/* translators: New email address notification email subject. %s: Site title. */
+			wp_mail( $_POST['email'], sprintf( __( '[%s] Email Change Request' ), $sitename ), $content );
+
+			$_POST['email'] = $current_user->user_email;
+		}
+	}
+
+	/** @see new_user_email_admin_notice() */
+	public static function new_user_email_admin_notice() {
+		global $pagenow;
+
+		if ( 'profile.php' === $pagenow ) {
+			$current_user_id = get_current_user_id();
+			$email           = get_user_meta( $current_user_id, '_new_email', true );
+			if ( $email ) {
+				$message = sprintf(
+					/* translators: %s: New email address. */
+					__( 'Your email address has not been updated yet. Please check your inbox at %s for a confirmation email.' ),
+					'<code>' . esc_html( $email['newemail'] ) . '</code>'
+				);
+				$message .= sprintf(
+					' <a href="%1$s">%2$s</a>',
+					esc_url( wp_nonce_url( self_admin_url( 'profile.php?dismiss=' . $current_user_id . '_new_email' ), 'dismiss-' . $current_user_id . '_new_email' ) ),
+					_x( 'Cancel request', 'user email change' )
+				);
+				wp_admin_notice( $message, array( 'type' => 'info' ) );
+			}
+		}
+	}
+
+	/** @see _wp_privacy_action_request_types() */
+	public static function _wp_privacy_action_request_types() {
+		return array(
+			'export_personal_data',
+			'remove_personal_data',
+		);
+	}
+
+	/** @see wp_register_user_personal_data_exporter() */
+	public static function wp_register_user_personal_data_exporter( $exporters ) {
+		$exporters['wordpress-user'] = array(
+			'exporter_friendly_name' => __( 'WordPress User' ),
+			'callback'               => 'wp_user_personal_data_exporter',
+		);
+
+		return $exporters;
+	}
+
+	/** @see _wp_privacy_account_request_confirmed() */
+	public static function _wp_privacy_account_request_confirmed( $request_id ) {
+		$request = wp_get_user_request( $request_id );
+
+		if ( ! $request ) {
+			return;
+		}
+
+		if ( ! in_array( $request->status, array( 'request-pending', 'request-failed' ), true ) ) {
+			return;
+		}
+
+		update_post_meta( $request_id, '_wp_user_request_confirmed_timestamp', time() );
+		wp_update_post(
+			array(
+				'ID'          => $request_id,
+				'post_status' => 'request-confirmed',
+			)
+		);
+	}
+
+	/** @see _wp_privacy_send_request_confirmation_notification() */
+	public static function _wp_privacy_send_request_confirmation_notification( $request_id ) {
+		$request = wp_get_user_request( $request_id );
+
+		if ( ! ( $request instanceof WP_User_Request ) || 'request-confirmed' !== $request->status ) {
+			return;
+		}
+
+		$already_notified = (bool) get_post_meta( $request_id, '_wp_admin_notified', true );
+
+		if ( $already_notified ) {
+			return;
+		}
+
+		$manage_url = '';
+		if ( 'export_personal_data' === $request->action_name ) {
+			$manage_url = admin_url( 'export-personal-data.php' );
+		} elseif ( 'remove_personal_data' === $request->action_name ) {
+			$manage_url = admin_url( 'erase-personal-data.php' );
+		}
+		$action_description = wp_user_request_action_description( $request->action_name );
+
+		/**
+		 * Filters the recipient of the data request confirmation notification.
+		 *
+		 * In a Multisite environment, this will default to the email address of the
+		 * network admin because, by default, single site admins do not have the
+		 * capabilities required to process requests. Some networks may wish to
+		 * delegate those capabilities to a single-site admin, or a dedicated person
+		 * responsible for managing privacy requests.
+		 *
+		 * @since 4.9.6
+		 *
+		 * @param string          $admin_email The email address of the notification recipient.
+		 * @param WP_User_Request $request     The request that is initiating the notification.
+		 */
+		$admin_email = apply_filters( 'user_request_confirmed_email_to', get_site_option( 'admin_email' ), $request );
+
+		$email_data = array(
+			'request'     => $request,
+			'user_email'  => $request->email,
+			'description' => $action_description,
+			'manage_url'  => $manage_url,
+			'sitename'    => wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
+			'siteurl'     => home_url(),
+			'admin_email' => $admin_email,
+		);
+
+		$subject = sprintf(
+			/* translators: Privacy data request confirmed notification email subject. 1: Site title, 2: Name of the confirmed action. */
+			__( '[%1$s] Action Confirmed: %2$s' ),
+			$email_data['sitename'],
+			$action_description
+		);
+
+		/**
+		 * Filters the subject of the user request confirmation email.
+		 *
+		 * @since 4.9.8
+		 *
+		 * @param string $subject    The email subject.
+		 * @param string $sitename   The name of the site.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request     User request object.
+		 *     @type string          $user_email  The email address confirming a request.
+		 *     @type string          $description Description of the action being performed so the user knows what the email is for.
+		 *     @type string          $manage_url  The link to click manage privacy requests of this type.
+		 *     @type string          $sitename    The site name sending the mail.
+		 *     @type string          $siteurl     The site URL sending the mail.
+		 *     @type string          $admin_email The administrator email receiving the mail.
+		 * }
+		 */
+		$subject = apply_filters( 'user_request_confirmed_email_subject', $subject, $email_data['sitename'], $email_data );
+
+		/* translators: Do not translate SITENAME, USER_EMAIL, DESCRIPTION, MANAGE_URL, SITEURL; those are placeholders. */
+		$content = __(
+			'Howdy,
+
+A user data privacy request has been confirmed on ###SITENAME###:
+
+User: ###USER_EMAIL###
+Request: ###DESCRIPTION###
+
+You can view and manage these data privacy requests here:
+
+###MANAGE_URL###
+
+Regards,
+All at ###SITENAME###
+###SITEURL###'
+		);
+
+		/**
+		 * Filters the body of the user request confirmation email.
+		 *
+		 * The email is sent to an administrator when a user request is confirmed.
+		 *
+		 * The following strings have a special meaning and will get replaced dynamically:
+		 *
+		 *  - `###SITENAME###`    The name of the site.
+		 *  - `###USER_EMAIL###`  The user email for the request.
+		 *  - `###DESCRIPTION###` Description of the action being performed so the user knows what the email is for.
+		 *  - `###MANAGE_URL###`  The URL to manage requests.
+		 *  - `###SITEURL###`     The URL to the site.
+		 *
+		 * @since 4.9.6
+		 * @deprecated 5.8.0 Use {@see 'user_request_confirmed_email_content'} instead.
+		 *                   For user erasure fulfillment email content
+		 *                   use {@see 'user_erasure_fulfillment_email_content'} instead.
+		 *
+		 * @param string $content    The email content.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request     User request object.
+		 *     @type string          $user_email  The email address confirming a request.
+		 *     @type string          $description Description of the action being performed
+		 *                                        so the user knows what the email is for.
+		 *     @type string          $manage_url  The link to click manage privacy requests of this type.
+		 *     @type string          $sitename    The site name sending the mail.
+		 *     @type string          $siteurl     The site URL sending the mail.
+		 *     @type string          $admin_email The administrator email receiving the mail.
+		 * }
+		 */
+		$content = apply_filters_deprecated(
+			'user_confirmed_action_email_content',
+			array( $content, $email_data ),
+			'5.8.0',
+			sprintf(
+				/* translators: 1 & 2: Deprecation replacement options. */
+				__( '%1$s or %2$s' ),
+				'user_request_confirmed_email_content',
+				'user_erasure_fulfillment_email_content'
+			)
+		);
+
+		/**
+		 * Filters the body of the user request confirmation email.
+		 *
+		 * The email is sent to an administrator when a user request is confirmed.
+		 * The following strings have a special meaning and will get replaced dynamically:
+		 *
+		 *  - `###SITENAME###`    The name of the site.
+		 *  - `###USER_EMAIL###`  The user email for the request.
+		 *  - `###DESCRIPTION###` Description of the action being performed so the user knows what the email is for.
+		 *  - `###MANAGE_URL###`  The URL to manage requests.
+		 *  - `###SITEURL###`     The URL to the site.
+		 *
+		 * @since 5.8.0
+		 *
+		 * @param string $content    The email content.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request     User request object.
+		 *     @type string          $user_email  The email address confirming a request.
+		 *     @type string          $description Description of the action being performed so the user knows what the email is for.
+		 *     @type string          $manage_url  The link to click manage privacy requests of this type.
+		 *     @type string          $sitename    The site name sending the mail.
+		 *     @type string          $siteurl     The site URL sending the mail.
+		 *     @type string          $admin_email The administrator email receiving the mail.
+		 * }
+		 */
+		$content = apply_filters( 'user_request_confirmed_email_content', $content, $email_data );
+
+		$content = str_replace( '###SITENAME###', $email_data['sitename'], $content );
+		$content = str_replace( '###USER_EMAIL###', $email_data['user_email'], $content );
+		$content = str_replace( '###DESCRIPTION###', $email_data['description'], $content );
+		$content = str_replace( '###MANAGE_URL###', sanitize_url( $email_data['manage_url'] ), $content );
+		$content = str_replace( '###SITEURL###', sanitize_url( $email_data['siteurl'] ), $content );
+
+		$headers = '';
+
+		/**
+		 * Filters the headers of the user request confirmation email.
+		 *
+		 * @since 5.4.0
+		 *
+		 * @param string|array $headers    The email headers.
+		 * @param string       $subject    The email subject.
+		 * @param string       $content    The email content.
+		 * @param int          $request_id The request ID.
+		 * @param array        $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request     User request object.
+		 *     @type string          $user_email  The email address confirming a request.
+		 *     @type string          $description Description of the action being performed so the user knows what the email is for.
+		 *     @type string          $manage_url  The link to click manage privacy requests of this type.
+		 *     @type string          $sitename    The site name sending the mail.
+		 *     @type string          $siteurl     The site URL sending the mail.
+		 *     @type string          $admin_email The administrator email receiving the mail.
+		 * }
+		 */
+		$headers = apply_filters( 'user_request_confirmed_email_headers', $headers, $subject, $content, $request_id, $email_data );
+
+		$email_sent = wp_mail( $email_data['admin_email'], $subject, $content, $headers );
+
+		if ( $email_sent ) {
+			update_post_meta( $request_id, '_wp_admin_notified', true );
+		}
+	}
+
+	/** @see _wp_privacy_send_erasure_fulfillment_notification() */
+	public static function _wp_privacy_send_erasure_fulfillment_notification( $request_id ) {
+		$request = wp_get_user_request( $request_id );
+
+		if ( ! ( $request instanceof WP_User_Request ) || 'request-completed' !== $request->status ) {
+			return;
+		}
+
+		$already_notified = (bool) get_post_meta( $request_id, '_wp_user_notified', true );
+
+		if ( $already_notified ) {
+			return;
+		}
+
+		// Localize message content for user; fallback to site default for visitors.
+		if ( ! empty( $request->user_id ) ) {
+			$switched_locale = switch_to_user_locale( $request->user_id );
+		} else {
+			$switched_locale = switch_to_locale( get_locale() );
+		}
+
+		/**
+		 * Filters the recipient of the data erasure fulfillment notification.
+		 *
+		 * @since 4.9.6
+		 *
+		 * @param string          $user_email The email address of the notification recipient.
+		 * @param WP_User_Request $request    The request that is initiating the notification.
+		 */
+		$user_email = apply_filters( 'user_erasure_fulfillment_email_to', $request->email, $request );
+
+		$email_data = array(
+			'request'            => $request,
+			'message_recipient'  => $user_email,
+			'privacy_policy_url' => get_privacy_policy_url(),
+			'sitename'           => wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
+			'siteurl'            => home_url(),
+		);
+
+		$subject = sprintf(
+			/* translators: Erasure request fulfilled notification email subject. %s: Site title. */
+			__( '[%s] Erasure Request Fulfilled' ),
+			$email_data['sitename']
+		);
+
+		/**
+		 * Filters the subject of the email sent when an erasure request is completed.
+		 *
+		 * @since 4.9.8
+		 * @deprecated 5.8.0 Use {@see 'user_erasure_fulfillment_email_subject'} instead.
+		 *
+		 * @param string $subject    The email subject.
+		 * @param string $sitename   The name of the site.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request            User request object.
+		 *     @type string          $message_recipient  The address that the email will be sent to. Defaults
+		 *                                               to the value of `$request->email`, but can be changed
+		 *                                               by the `user_erasure_fulfillment_email_to` filter.
+		 *     @type string          $privacy_policy_url Privacy policy URL.
+		 *     @type string          $sitename           The site name sending the mail.
+		 *     @type string          $siteurl            The site URL sending the mail.
+		 * }
+		 */
+		$subject = apply_filters_deprecated(
+			'user_erasure_complete_email_subject',
+			array( $subject, $email_data['sitename'], $email_data ),
+			'5.8.0',
+			'user_erasure_fulfillment_email_subject'
+		);
+
+		/**
+		 * Filters the subject of the email sent when an erasure request is completed.
+		 *
+		 * @since 5.8.0
+		 *
+		 * @param string $subject    The email subject.
+		 * @param string $sitename   The name of the site.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request            User request object.
+		 *     @type string          $message_recipient  The address that the email will be sent to. Defaults
+		 *                                               to the value of `$request->email`, but can be changed
+		 *                                               by the `user_erasure_fulfillment_email_to` filter.
+		 *     @type string          $privacy_policy_url Privacy policy URL.
+		 *     @type string          $sitename           The site name sending the mail.
+		 *     @type string          $siteurl            The site URL sending the mail.
+		 * }
+		 */
+		$subject = apply_filters( 'user_erasure_fulfillment_email_subject', $subject, $email_data['sitename'], $email_data );
+
+		/* translators: Do not translate SITENAME, SITEURL; those are placeholders. */
+		$content = __(
+			'Howdy,
+
+Your request to erase your personal data on ###SITENAME### has been completed.
+
+If you have any follow-up questions or concerns, please contact the site administrator.
+
+Regards,
+All at ###SITENAME###
+###SITEURL###'
+		);
+
+		if ( ! empty( $email_data['privacy_policy_url'] ) ) {
+			/* translators: Do not translate SITENAME, SITEURL, PRIVACY_POLICY_URL; those are placeholders. */
+			$content = __(
+				'Howdy,
+
+Your request to erase your personal data on ###SITENAME### has been completed.
+
+If you have any follow-up questions or concerns, please contact the site administrator.
+
+For more information, you can also read our privacy policy: ###PRIVACY_POLICY_URL###
+
+Regards,
+All at ###SITENAME###
+###SITEURL###'
+			);
+		}
+
+		/**
+		 * Filters the body of the data erasure fulfillment notification.
+		 *
+		 * The email is sent to a user when their data erasure request is fulfilled
+		 * by an administrator.
+		 *
+		 * The following strings have a special meaning and will get replaced dynamically:
+		 *
+		 *  - `###SITENAME###`           The name of the site.
+		 *  - `###PRIVACY_POLICY_URL###` Privacy policy page URL.
+		 *  - `###SITEURL###`            The URL to the site.
+		 *
+		 * @since 4.9.6
+		 * @deprecated 5.8.0 Use {@see 'user_erasure_fulfillment_email_content'} instead.
+		 *                   For user request confirmation email content
+		 *                   use {@see 'user_request_confirmed_email_content'} instead.
+		 *
+		 * @param string $content The email content.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request            User request object.
+		 *     @type string          $message_recipient  The address that the email will be sent to. Defaults
+		 *                                               to the value of `$request->email`, but can be changed
+		 *                                               by the `user_erasure_fulfillment_email_to` filter.
+		 *     @type string          $privacy_policy_url Privacy policy URL.
+		 *     @type string          $sitename           The site name sending the mail.
+		 *     @type string          $siteurl            The site URL sending the mail.
+		 * }
+		 */
+		$content = apply_filters_deprecated(
+			'user_confirmed_action_email_content',
+			array( $content, $email_data ),
+			'5.8.0',
+			sprintf(
+				/* translators: 1 & 2: Deprecation replacement options. */
+				__( '%1$s or %2$s' ),
+				'user_erasure_fulfillment_email_content',
+				'user_request_confirmed_email_content'
+			)
+		);
+
+		/**
+		 * Filters the body of the data erasure fulfillment notification.
+		 *
+		 * The email is sent to a user when their data erasure request is fulfilled
+		 * by an administrator.
+		 *
+		 * The following strings have a special meaning and will get replaced dynamically:
+		 *
+		 *  - `###SITENAME###`           The name of the site.
+		 *  - `###PRIVACY_POLICY_URL###` Privacy policy page URL.
+		 *  - `###SITEURL###`            The URL to the site.
+		 *
+		 * @since 5.8.0
+		 *
+		 * @param string $content The email content.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request            User request object.
+		 *     @type string          $message_recipient  The address that the email will be sent to. Defaults
+		 *                                               to the value of `$request->email`, but can be changed
+		 *                                               by the `user_erasure_fulfillment_email_to` filter.
+		 *     @type string          $privacy_policy_url Privacy policy URL.
+		 *     @type string          $sitename           The site name sending the mail.
+		 *     @type string          $siteurl            The site URL sending the mail.
+		 * }
+		 */
+		$content = apply_filters( 'user_erasure_fulfillment_email_content', $content, $email_data );
+
+		$content = str_replace( '###SITENAME###', $email_data['sitename'], $content );
+		$content = str_replace( '###PRIVACY_POLICY_URL###', $email_data['privacy_policy_url'], $content );
+		$content = str_replace( '###SITEURL###', sanitize_url( $email_data['siteurl'] ), $content );
+
+		$headers = '';
+
+		/**
+		 * Filters the headers of the data erasure fulfillment notification.
+		 *
+		 * @since 5.4.0
+		 * @deprecated 5.8.0 Use {@see 'user_erasure_fulfillment_email_headers'} instead.
+		 *
+		 * @param string|array $headers    The email headers.
+		 * @param string       $subject    The email subject.
+		 * @param string       $content    The email content.
+		 * @param int          $request_id The request ID.
+		 * @param array        $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request            User request object.
+		 *     @type string          $message_recipient  The address that the email will be sent to. Defaults
+		 *                                               to the value of `$request->email`, but can be changed
+		 *                                               by the `user_erasure_fulfillment_email_to` filter.
+		 *     @type string          $privacy_policy_url Privacy policy URL.
+		 *     @type string          $sitename           The site name sending the mail.
+		 *     @type string          $siteurl            The site URL sending the mail.
+		 * }
+		 */
+		$headers = apply_filters_deprecated(
+			'user_erasure_complete_email_headers',
+			array( $headers, $subject, $content, $request_id, $email_data ),
+			'5.8.0',
+			'user_erasure_fulfillment_email_headers'
+		);
+
+		/**
+		 * Filters the headers of the data erasure fulfillment notification.
+		 *
+		 * @since 5.8.0
+		 *
+		 * @param string|array $headers    The email headers.
+		 * @param string       $subject    The email subject.
+		 * @param string       $content    The email content.
+		 * @param int          $request_id The request ID.
+		 * @param array        $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request            User request object.
+		 *     @type string          $message_recipient  The address that the email will be sent to. Defaults
+		 *                                               to the value of `$request->email`, but can be changed
+		 *                                               by the `user_erasure_fulfillment_email_to` filter.
+		 *     @type string          $privacy_policy_url Privacy policy URL.
+		 *     @type string          $sitename           The site name sending the mail.
+		 *     @type string          $siteurl            The site URL sending the mail.
+		 * }
+		 */
+		$headers = apply_filters( 'user_erasure_fulfillment_email_headers', $headers, $subject, $content, $request_id, $email_data );
+
+		$email_sent = wp_mail( $user_email, $subject, $content, $headers );
+
+		if ( $switched_locale ) {
+			restore_previous_locale();
+		}
+
+		if ( $email_sent ) {
+			update_post_meta( $request_id, '_wp_user_notified', true );
+		}
+	}
+
+	/** @see _wp_privacy_account_request_confirmed_message() */
+	public static function _wp_privacy_account_request_confirmed_message( $request_id ) {
+		$request = wp_get_user_request( $request_id );
+
+		$message  = '<p class="success">' . __( 'Action has been confirmed.' ) . '</p>';
+		$message .= '<p>' . __( 'The site administrator has been notified and will fulfill your request as soon as possible.' ) . '</p>';
+
+		if ( $request && in_array( $request->action_name, _wp_privacy_action_request_types(), true ) ) {
+			if ( 'export_personal_data' === $request->action_name ) {
+				$message  = '<p class="success">' . __( 'Thanks for confirming your export request.' ) . '</p>';
+				$message .= '<p>' . __( 'The site administrator has been notified. You will receive a link to download your export via email when they fulfill your request.' ) . '</p>';
+			} elseif ( 'remove_personal_data' === $request->action_name ) {
+				$message  = '<p class="success">' . __( 'Thanks for confirming your erasure request.' ) . '</p>';
+				$message .= '<p>' . __( 'The site administrator has been notified. You will receive an email confirmation when they erase your data.' ) . '</p>';
+			}
+		}
+
+		/**
+		 * Filters the message displayed to a user when they confirm a data request.
+		 *
+		 * @since 4.9.6
+		 *
+		 * @param string $message    The message to the user.
+		 * @param int    $request_id The ID of the request being confirmed.
+		 */
+		$message = apply_filters( 'user_request_action_confirmed_message', $message, $request_id );
+
+		return $message;
+	}
+
+	/** @see wp_create_user_request() */
+	public static function wp_create_user_request( $email_address = '', $action_name = '', $request_data = array(), $status = 'pending' ) {
+		$email_address = sanitize_email( $email_address );
+		$action_name   = sanitize_key( $action_name );
+
+		if ( ! is_email( $email_address ) ) {
+			return new WP_Error( 'invalid_email', __( 'Invalid email address.' ) );
+		}
+
+		if ( ! in_array( $action_name, _wp_privacy_action_request_types(), true ) ) {
+			return new WP_Error( 'invalid_action', __( 'Invalid action name.' ) );
+		}
+
+		if ( ! in_array( $status, array( 'pending', 'confirmed' ), true ) ) {
+			return new WP_Error( 'invalid_status', __( 'Invalid request status.' ) );
+		}
+
+		$user    = get_user_by( 'email', $email_address );
+		$user_id = $user && ! is_wp_error( $user ) ? $user->ID : 0;
+
+		// Check for duplicates.
+		$requests_query = new WP_Query(
+			array(
+				'post_type'     => 'user_request',
+				'post_name__in' => array( $action_name ), // Action name stored in post_name column.
+				'title'         => $email_address,        // Email address stored in post_title column.
+				'post_status'   => array(
+					'request-pending',
+					'request-confirmed',
+				),
+				'fields'        => 'ids',
+			)
+		);
+
+		if ( $requests_query->found_posts ) {
+			return new WP_Error( 'duplicate_request', __( 'An incomplete personal data request for this email address already exists.' ) );
+		}
+
+		$request_id = wp_insert_post(
+			array(
+				'post_author'   => $user_id,
+				'post_name'     => $action_name,
+				'post_title'    => $email_address,
+				'post_content'  => wp_json_encode( $request_data ),
+				'post_status'   => 'request-' . $status,
+				'post_type'     => 'user_request',
+				'post_date'     => current_time( 'mysql', false ),
+				'post_date_gmt' => current_time( 'mysql', true ),
+			),
+			true
+		);
+
+		return $request_id;
+	}
+
+	/** @see wp_user_request_action_description() */
+	public static function wp_user_request_action_description( $action_name ) {
+		switch ( $action_name ) {
+			case 'export_personal_data':
+				$description = __( 'Export Personal Data' );
+				break;
+			case 'remove_personal_data':
+				$description = __( 'Erase Personal Data' );
+				break;
+			default:
+				/* translators: %s: Action name. */
+				$description = sprintf( __( 'Confirm the "%s" action' ), $action_name );
+				break;
+		}
+
+		/**
+		 * Filters the user action description.
+		 *
+		 * @since 4.9.6
+		 *
+		 * @param string $description The default description.
+		 * @param string $action_name The name of the request.
+		 */
+		return apply_filters( 'user_request_action_description', $description, $action_name );
+	}
+
+	/** @see wp_send_user_request() */
+	public static function wp_send_user_request( $request_id ) {
+		$request_id = absint( $request_id );
+		$request    = wp_get_user_request( $request_id );
+
+		if ( ! $request ) {
+			return new WP_Error( 'invalid_request', __( 'Invalid personal data request.' ) );
+		}
+
+		// Localize message content for user; fallback to site default for visitors.
+		if ( ! empty( $request->user_id ) ) {
+			$switched_locale = switch_to_user_locale( $request->user_id );
+		} else {
+			$switched_locale = switch_to_locale( get_locale() );
+		}
+
+		/*
+		 * Generate the new user request key first, as it is used by both the $request
+		 * object and the confirm_url array.
+		 * See https://core.trac.wordpress.org/ticket/44940
+		 */
+		$request->confirm_key = wp_generate_user_request_key( $request_id );
+
+		$email_data = array(
+			'request'     => $request,
+			'email'       => $request->email,
+			'description' => wp_user_request_action_description( $request->action_name ),
+			'confirm_url' => add_query_arg(
+				array(
+					'action'      => 'confirmaction',
+					'request_id'  => $request_id,
+					'confirm_key' => $request->confirm_key,
+				),
+				wp_login_url()
+			),
+			'sitename'    => wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
+			'siteurl'     => home_url(),
+		);
+
+		/* translators: Confirm privacy data request notification email subject. 1: Site title, 2: Name of the action. */
+		$subject = sprintf( __( '[%1$s] Confirm Action: %2$s' ), $email_data['sitename'], $email_data['description'] );
+
+		/**
+		 * Filters the subject of the email sent when an account action is attempted.
+		 *
+		 * @since 4.9.6
+		 *
+		 * @param string $subject    The email subject.
+		 * @param string $sitename   The name of the site.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request     User request object.
+		 *     @type string          $email       The email address this is being sent to.
+		 *     @type string          $description Description of the action being performed so the user knows what the email is for.
+		 *     @type string          $confirm_url The link to click on to confirm the account action.
+		 *     @type string          $sitename    The site name sending the mail.
+		 *     @type string          $siteurl     The site URL sending the mail.
+		 * }
+		 */
+		$subject = apply_filters( 'user_request_action_email_subject', $subject, $email_data['sitename'], $email_data );
+
+		/* translators: Do not translate DESCRIPTION, CONFIRM_URL, SITENAME, SITEURL: those are placeholders. */
+		$content = __(
+			'Howdy,
+
+A request has been made to perform the following action on your account:
+
+     ###DESCRIPTION###
+
+To confirm this, please click on the following link:
+###CONFIRM_URL###
+
+You can safely ignore and delete this email if you do not want to
+take this action.
+
+Regards,
+All at ###SITENAME###
+###SITEURL###'
+		);
+
+		/**
+		 * Filters the text of the email sent when an account action is attempted.
+		 *
+		 * The following strings have a special meaning and will get replaced dynamically:
+		 *
+		 *  - `###DESCRIPTION###` Description of the action being performed so the user knows what the email is for.
+		 *  - `###CONFIRM_URL###` The link to click on to confirm the account action.
+		 *  - `###SITENAME###`    The name of the site.
+		 *  - `###SITEURL###`     The URL to the site.
+		 *
+		 * @since 4.9.6
+		 *
+		 * @param string $content Text in the email.
+		 * @param array  $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request     User request object.
+		 *     @type string          $email       The email address this is being sent to.
+		 *     @type string          $description Description of the action being performed so the user knows what the email is for.
+		 *     @type string          $confirm_url The link to click on to confirm the account action.
+		 *     @type string          $sitename    The site name sending the mail.
+		 *     @type string          $siteurl     The site URL sending the mail.
+		 * }
+		 */
+		$content = apply_filters( 'user_request_action_email_content', $content, $email_data );
+
+		$content = str_replace( '###DESCRIPTION###', $email_data['description'], $content );
+		$content = str_replace( '###CONFIRM_URL###', sanitize_url( $email_data['confirm_url'] ), $content );
+		$content = str_replace( '###EMAIL###', $email_data['email'], $content );
+		$content = str_replace( '###SITENAME###', $email_data['sitename'], $content );
+		$content = str_replace( '###SITEURL###', sanitize_url( $email_data['siteurl'] ), $content );
+
+		$headers = '';
+
+		/**
+		 * Filters the headers of the email sent when an account action is attempted.
+		 *
+		 * @since 5.4.0
+		 *
+		 * @param string|array $headers    The email headers.
+		 * @param string       $subject    The email subject.
+		 * @param string       $content    The email content.
+		 * @param int          $request_id The request ID.
+		 * @param array        $email_data {
+		 *     Data relating to the account action email.
+		 *
+		 *     @type WP_User_Request $request     User request object.
+		 *     @type string          $email       The email address this is being sent to.
+		 *     @type string          $description Description of the action being performed so the user knows what the email is for.
+		 *     @type string          $confirm_url The link to click on to confirm the account action.
+		 *     @type string          $sitename    The site name sending the mail.
+		 *     @type string          $siteurl     The site URL sending the mail.
+		 * }
+		 */
+		$headers = apply_filters( 'user_request_action_email_headers', $headers, $subject, $content, $request_id, $email_data );
+
+		$email_sent = wp_mail( $email_data['email'], $subject, $content, $headers );
+
+		if ( $switched_locale ) {
+			restore_previous_locale();
+		}
+
+		if ( ! $email_sent ) {
+			return new WP_Error( 'privacy_email_error', __( 'Unable to send personal data export confirmation email.' ) );
+		}
+
+		return true;
+	}
+
+	/** @see wp_generate_user_request_key() */
+	public static function wp_generate_user_request_key( $request_id ) {
+		// Generate something random for a confirmation key.
+		$key = wp_generate_password( 20, false );
+
+		// Save the key, hashed.
+		wp_update_post(
+			array(
+				'ID'            => $request_id,
+				'post_status'   => 'request-pending',
+				'post_password' => wp_fast_hash( $key ),
+			)
+		);
+
+		return $key;
+	}
+
+	/** @see wp_get_user_request() */
+	public static function wp_get_user_request( $request_id ) {
+		$request_id = absint( $request_id );
+		$post       = get_post( $request_id );
+
+		if ( ! $post || 'user_request' !== $post->post_type ) {
+			return false;
+		}
+
+		return new WP_User_Request( $post );
+	}
+
+	/** @see wp_is_application_passwords_supported() */
+	public static function wp_is_application_passwords_supported() {
+		return is_ssl() || 'local' === wp_get_environment_type();
+	}
+
+	/** @see wp_is_application_passwords_available() */
+	public static function wp_is_application_passwords_available() {
+		/**
+		 * Filters whether Application Passwords is available.
+		 *
+		 * @since 5.6.0
+		 *
+		 * @param bool $available True if available, false otherwise.
+		 */
+		return apply_filters( 'wp_is_application_passwords_available', wp_is_application_passwords_supported() );
+	}
+
+	/** @see wp_is_application_passwords_available_for_user() */
+	public static function wp_is_application_passwords_available_for_user( $user ) {
+		if ( ! wp_is_application_passwords_available() ) {
+			return false;
+		}
+
+		if ( ! is_object( $user ) ) {
+			$user = get_userdata( $user );
+		}
+
+		if ( ! $user || ! $user->exists() ) {
+			return false;
+		}
+
+		/**
+		 * Filters whether Application Passwords is available for a specific user.
+		 *
+		 * @since 5.6.0
+		 *
+		 * @param bool    $available True if available, false otherwise.
+		 * @param WP_User $user      The user to check.
+		 */
+		return apply_filters( 'wp_is_application_passwords_available_for_user', true, $user );
+	}
+
+	/** @see wp_register_persisted_preferences_meta() */
+	public static function wp_register_persisted_preferences_meta() {
+		/*
+		 * Create a meta key that incorporates the blog prefix so that each site
+		 * on a multisite can have distinct user preferences.
+		 */
+		global $wpdb;
+		$meta_key = $wpdb->get_blog_prefix() . 'persisted_preferences';
+
+		register_meta(
+			'user',
+			$meta_key,
+			array(
+				'type'         => 'object',
+				'single'       => true,
+				'show_in_rest' => array(
+					'name'   => 'persisted_preferences',
+					'type'   => 'object',
+					'schema' => array(
+						'type'                 => 'object',
+						'context'              => array( 'edit' ),
+						'properties'           => array(
+							'_modified' => array(
+								'description' => __( 'The date and time the preferences were updated.' ),
+								'type'        => 'string',
+								'format'      => 'date-time',
+								'readonly'    => false,
+							),
+						),
+						'additionalProperties' => true,
+					),
+				),
+			)
+		);
+	}
+
+	/** @see wp_cache_set_users_last_changed() */
+	public static function wp_cache_set_users_last_changed() {
+		wp_cache_set_last_changed( 'users' );
+	}
+
+	/** @see wp_is_password_reset_allowed_for_user() */
+	public static function wp_is_password_reset_allowed_for_user( $user ) {
+		if ( ! is_object( $user ) ) {
+			$user = get_userdata( $user );
+		}
+
+		if ( ! $user || ! $user->exists() ) {
+			return false;
+		}
+		$allow = true;
+		if ( is_multisite() && is_user_spammy( $user ) ) {
+			$allow = false;
+		}
+
+		/**
+		 * Filters whether to allow a password to be reset.
+		 *
+		 * @since 2.7.0
+		 *
+		 * @param bool|WP_Error $allow   Whether to allow the password to be reset, or a WP_Error to explain
+		 *                               why it is not allowed. Default true.
+		 * @param int           $user_id The ID of the user attempting to reset a password.
+		 */
+		return apply_filters( 'allow_password_reset', $allow, $user->ID );
+	}
+}

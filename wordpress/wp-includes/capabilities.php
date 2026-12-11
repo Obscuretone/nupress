@@ -1096,7 +1096,7 @@ function wp_roles(): WP_Roles {
  * @return WP_Role|null WP_Role object if found, null if the role does not exist.
  */
 function get_role( $role ) {
-	return wp_roles()->get_role( $role );
+	return WP_Capabilities_Functions::get_role( $role );
 }
 
 /**
@@ -1133,11 +1133,7 @@ function get_role( $role ) {
  * @return WP_Role|null WP_Role object, if the role is added.
  */
 function add_role( $role, $display_name, $capabilities = array() ) {
-	if ( empty( $role ) ) {
-		return null;
-	}
-
-	return wp_roles()->add_role( $role, $display_name, $capabilities );
+	return WP_Capabilities_Functions::add_role( $role, $display_name, $capabilities );
 }
 
 /**
@@ -1148,7 +1144,7 @@ function add_role( $role, $display_name, $capabilities = array() ) {
  * @param string $role Role name.
  */
 function remove_role( $role ) {
-	wp_roles()->remove_role( $role );
+	return WP_Capabilities_Functions::remove_role( $role );
 }
 
 /**
@@ -1161,9 +1157,7 @@ function remove_role( $role ) {
  * @return string[] List of super admin logins.
  */
 function get_super_admins() {
-	global $super_admins;
-
-	return $super_admins ?? get_site_option( 'site_admins', array( 'admin' ) );
+	return WP_Capabilities_Functions::get_super_admins();
 }
 
 /**
@@ -1175,26 +1169,7 @@ function get_super_admins() {
  * @return bool Whether the user is a site admin.
  */
 function is_super_admin( $user_id = false ) {
-	if ( ! $user_id ) {
-		$user = wp_get_current_user();
-	} else {
-		$user = get_userdata( $user_id );
-	}
-
-	if ( ! $user || ! $user->exists() ) {
-		return false;
-	}
-
-	if ( is_multisite() ) {
-		$super_admins = get_super_admins();
-		if ( is_array( $super_admins ) && in_array( $user->user_login, $super_admins, true ) ) {
-			return true;
-		}
-	} elseif ( $user->has_cap( 'delete_users' ) ) {
-		return true;
-	}
-
-	return false;
+	return WP_Capabilities_Functions::is_super_admin( $user_id );
 }
 
 /**
@@ -1209,39 +1184,7 @@ function is_super_admin( $user_id = false ) {
  *              already a super admin or when the `$super_admins` global is defined.
  */
 function grant_super_admin( $user_id ) {
-	// If global super_admins override is defined, there is nothing to do here.
-	if ( isset( $GLOBALS['super_admins'] ) || ! is_multisite() ) {
-		return false;
-	}
-
-	/**
-	 * Fires before the user is granted Super Admin privileges.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param int $user_id ID of the user that is about to be granted Super Admin privileges.
-	 */
-	do_action( 'grant_super_admin', $user_id );
-
-	// Directly fetch site_admins instead of using get_super_admins().
-	$super_admins = get_site_option( 'site_admins', array( 'admin' ) );
-
-	$user = get_userdata( $user_id );
-	if ( $user && ! in_array( $user->user_login, $super_admins, true ) ) {
-		$super_admins[] = $user->user_login;
-		update_site_option( 'site_admins', $super_admins );
-
-		/**
-		 * Fires after the user is granted Super Admin privileges.
-		 *
-		 * @since 3.0.0
-		 *
-		 * @param int $user_id ID of the user that was granted Super Admin privileges.
-		 */
-		do_action( 'granted_super_admin', $user_id );
-		return true;
-	}
-	return false;
+	return WP_Capabilities_Functions::grant_super_admin( $user_id );
 }
 
 /**
@@ -1257,42 +1200,7 @@ function grant_super_admin( $user_id ) {
  *              is the network admin email or when the `$super_admins` global is defined.
  */
 function revoke_super_admin( $user_id ) {
-	// If global super_admins override is defined, there is nothing to do here.
-	if ( isset( $GLOBALS['super_admins'] ) || ! is_multisite() ) {
-		return false;
-	}
-
-	/**
-	 * Fires before the user's Super Admin privileges are revoked.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param int $user_id ID of the user Super Admin privileges are being revoked from.
-	 */
-	do_action( 'revoke_super_admin', $user_id );
-
-	// Directly fetch site_admins instead of using get_super_admins().
-	$super_admins = get_site_option( 'site_admins', array( 'admin' ) );
-
-	$user = get_userdata( $user_id );
-	if ( $user ) {
-		$key = array_search( $user->user_login, $super_admins, true );
-		if ( false !== $key ) {
-			unset( $super_admins[ $key ] );
-			update_site_option( 'site_admins', $super_admins );
-
-			/**
-			 * Fires after the user's Super Admin privileges are revoked.
-			 *
-			 * @since 3.0.0
-			 *
-			 * @param int $user_id ID of the user Super Admin privileges were revoked from.
-			 */
-			do_action( 'revoked_super_admin', $user_id );
-			return true;
-		}
-	}
-	return false;
+	return WP_Capabilities_Functions::revoke_super_admin( $user_id );
 }
 
 /**
@@ -1307,11 +1215,7 @@ function revoke_super_admin( $user_id ) {
  * @return bool[] Filtered array of the user's capabilities.
  */
 function wp_maybe_grant_install_languages_cap( $allcaps ) {
-	if ( ! empty( $allcaps['update_core'] ) || ! empty( $allcaps['install_plugins'] ) || ! empty( $allcaps['install_themes'] ) ) {
-		$allcaps['install_languages'] = true;
-	}
-
-	return $allcaps;
+	return WP_Capabilities_Functions::wp_maybe_grant_install_languages_cap( $allcaps );
 }
 
 /**
@@ -1323,17 +1227,7 @@ function wp_maybe_grant_install_languages_cap( $allcaps ) {
  * @return bool[] Filtered array of the user's capabilities.
  */
 function wp_maybe_grant_resume_extensions_caps( $allcaps ) {
-	// Even in a multisite, regular administrators should be able to resume plugins.
-	if ( ! empty( $allcaps['activate_plugins'] ) ) {
-		$allcaps['resume_plugins'] = true;
-	}
-
-	// Even in a multisite, regular administrators should be able to resume themes.
-	if ( ! empty( $allcaps['switch_themes'] ) ) {
-		$allcaps['resume_themes'] = true;
-	}
-
-	return $allcaps;
+	return WP_Capabilities_Functions::wp_maybe_grant_resume_extensions_caps( $allcaps );
 }
 
 /**
@@ -1354,11 +1248,7 @@ function wp_maybe_grant_resume_extensions_caps( $allcaps ) {
  * @return bool[] Filtered array of the user's capabilities.
  */
 function wp_maybe_grant_site_health_caps( $allcaps, $caps, $args, $user ) {
-	if ( ! empty( $allcaps['install_plugins'] ) && ( ! is_multisite() || is_super_admin( $user->ID ) ) ) {
-		$allcaps['view_site_health_checks'] = true;
-	}
-
-	return $allcaps;
+	return WP_Capabilities_Functions::wp_maybe_grant_site_health_caps( $allcaps, $caps, $args, $user );
 }
 
 return;

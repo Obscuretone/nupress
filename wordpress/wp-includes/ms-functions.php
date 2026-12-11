@@ -20,12 +20,7 @@
  * }
  */
 function get_sitestats() {
-	$stats = array(
-		'blogs' => get_blog_count(),
-		'users' => get_user_count(),
-	);
-
-	return $stats;
+	return WP_MS_Functions_Functions::get_sitestats();
 }
 
 /**
@@ -43,71 +38,7 @@ function get_sitestats() {
  * @return WP_Site|object|null|false The blog object
  */
 function get_active_blog_for_user( $user_id ) {
-	$blogs = get_blogs_of_user( $user_id );
-	if ( empty( $blogs ) ) {
-		return null;
-	}
-
-	if ( ! is_multisite() ) {
-		return $blogs[ get_current_blog_id() ];
-	}
-
-	$primary      = null;
-	$primary_blog = get_user_meta( $user_id, 'primary_blog', true );
-	$first_blog   = current( $blogs );
-	if ( false !== $primary_blog ) {
-		if ( ! isset( $blogs[ $primary_blog ] ) ) {
-			update_user_meta( $user_id, 'primary_blog', $first_blog->userblog_id );
-			$primary = get_site( $first_blog->userblog_id );
-		} else {
-			$primary = get_site( $primary_blog );
-		}
-	} else {
-		// TODO: Review this call to add_user_to_blog too - to get here the user must have a role on this blog?
-		$result = add_user_to_blog( $first_blog->userblog_id, $user_id, 'subscriber' );
-
-		if ( ! is_wp_error( $result ) ) {
-			update_user_meta( $user_id, 'primary_blog', $first_blog->userblog_id );
-			$primary = $first_blog;
-		}
-	}
-
-	if ( ( ! is_object( $primary ) )
-		|| ( '1' === $primary->archived || '1' === $primary->spam || '1' === $primary->deleted )
-	) {
-		$blogs = get_blogs_of_user( $user_id, true ); // If a user's primary blog is shut down, check their other blogs.
-		$ret   = false;
-
-		if ( is_array( $blogs ) && count( $blogs ) > 0 ) {
-			$current_network_id = get_current_network_id();
-
-			foreach ( (array) $blogs as $blog_id => $blog ) {
-				if ( $blog->site_id !== $current_network_id ) {
-					continue;
-				}
-
-				$details = get_site( $blog_id );
-				if ( is_object( $details )
-					&& '0' === $details->archived && '0' === $details->spam && '0' === $details->deleted
-				) {
-					$ret = $details;
-					if ( (int) get_user_meta( $user_id, 'primary_blog', true ) !== $blog_id ) {
-						update_user_meta( $user_id, 'primary_blog', $blog_id );
-					}
-					if ( ! get_user_meta( $user_id, 'source_domain', true ) ) {
-						update_user_meta( $user_id, 'source_domain', $details->domain );
-					}
-					break;
-				}
-			}
-		} else {
-			return null;
-		}
-
-		return $ret;
-	} else {
-		return $primary;
-	}
+	return WP_MS_Functions_Functions::get_active_blog_for_user( $user_id );
 }
 
 /**
@@ -123,7 +54,7 @@ function get_active_blog_for_user( $user_id ) {
  * @return int Number of active sites on the network.
  */
 function get_blog_count( $network_id = null ) {
-	return get_network_option( $network_id, 'blog_count' );
+	return WP_MS_Functions_Functions::get_blog_count( $network_id );
 }
 
 /**
@@ -139,11 +70,7 @@ function get_blog_count( $network_id = null ) {
  * @return WP_Post|null WP_Post object on success, null on failure
  */
 function get_blog_post( $blog_id, $post_id ) {
-	switch_to_blog( $blog_id );
-	$post = get_post( $post_id );
-	restore_current_blog();
-
-	return $post;
+	return WP_MS_Functions_Functions::get_blog_post( $blog_id, $post_id );
 }
 
 /**
@@ -160,63 +87,7 @@ function get_blog_post( $blog_id, $post_id ) {
  *                       or could not be added.
  */
 function add_user_to_blog( $blog_id, $user_id, $role ) {
-	switch_to_blog( $blog_id );
-
-	$user = get_userdata( $user_id );
-
-	if ( ! $user ) {
-		restore_current_blog();
-		return new WP_Error( 'user_does_not_exist', __( 'The requested user does not exist.' ) );
-	}
-
-	/**
-	 * Filters whether a user should be added to a site.
-	 *
-	 * @since 4.9.0
-	 *
-	 * @param true|WP_Error $retval  True if the user should be added to the site, error
-	 *                               object otherwise.
-	 * @param int           $user_id User ID.
-	 * @param string        $role    User role.
-	 * @param int           $blog_id Site ID.
-	 */
-	$can_add_user = apply_filters( 'can_add_user_to_blog', true, $user_id, $role, $blog_id );
-
-	if ( true !== $can_add_user ) {
-		restore_current_blog();
-
-		if ( is_wp_error( $can_add_user ) ) {
-			return $can_add_user;
-		}
-
-		return new WP_Error( 'user_cannot_be_added', __( 'User cannot be added to this site.' ) );
-	}
-
-	if ( ! get_user_meta( $user_id, 'primary_blog', true ) ) {
-		update_user_meta( $user_id, 'primary_blog', $blog_id );
-		$site = get_site( $blog_id );
-		update_user_meta( $user_id, 'source_domain', $site->domain );
-	}
-
-	$user->set_role( $role );
-
-	/**
-	 * Fires immediately after a user is added to a site.
-	 *
-	 * @since MU (3.0.0)
-	 *
-	 * @param int    $user_id User ID.
-	 * @param string $role    User role.
-	 * @param int    $blog_id Blog ID.
-	 */
-	do_action( 'add_user_to_blog', $user_id, $role, $blog_id );
-
-	clean_user_cache( $user_id );
-	wp_cache_delete( $blog_id . '_user_count', 'blog-details' );
-
-	restore_current_blog();
-
-	return true;
+	return WP_MS_Functions_Functions::add_user_to_blog( $blog_id, $user_id, $role );
 }
 
 /**
@@ -238,81 +109,7 @@ function add_user_to_blog( $blog_id, $user_id, $role ) {
  * @return true|WP_Error True on success or a WP_Error object if the user doesn't exist.
  */
 function remove_user_from_blog( $user_id, $blog_id = 0, $reassign = 0 ) {
-	global $wpdb;
-
-	$user_id = (int) $user_id;
-	$blog_id = (int) $blog_id;
-
-	switch_to_blog( $blog_id );
-
-	/**
-	 * Fires before a user is removed from a site.
-	 *
-	 * @since MU (3.0.0)
-	 * @since 5.4.0 Added the `$reassign` parameter.
-	 *
-	 * @param int $user_id  ID of the user being removed.
-	 * @param int $blog_id  ID of the blog the user is being removed from.
-	 * @param int $reassign ID of the user to whom to reassign posts.
-	 */
-	do_action( 'remove_user_from_blog', $user_id, $blog_id, $reassign );
-
-	/*
-	 * If being removed from the primary blog, set a new primary
-	 * if the user is assigned to multiple blogs.
-	 */
-	$primary_blog = (int) get_user_meta( $user_id, 'primary_blog', true );
-	if ( $primary_blog === $blog_id ) {
-		$new_id     = '';
-		$new_domain = '';
-		$blogs      = get_blogs_of_user( $user_id );
-		foreach ( (array) $blogs as $blog ) {
-			if ( $blog->userblog_id === $blog_id ) {
-				continue;
-			}
-			$new_id     = $blog->userblog_id;
-			$new_domain = $blog->domain;
-			break;
-		}
-
-		update_user_meta( $user_id, 'primary_blog', $new_id );
-		update_user_meta( $user_id, 'source_domain', $new_domain );
-	}
-
-	$user = get_userdata( $user_id );
-	if ( ! $user ) {
-		restore_current_blog();
-		return new WP_Error( 'user_does_not_exist', __( 'That user does not exist.' ) );
-	}
-
-	$user->remove_all_caps();
-
-	$blogs = get_blogs_of_user( $user_id );
-	if ( count( $blogs ) === 0 ) {
-		update_user_meta( $user_id, 'primary_blog', '' );
-		update_user_meta( $user_id, 'source_domain', '' );
-	}
-
-	if ( $reassign ) {
-		$reassign = (int) $reassign;
-		$post_ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_author = %d", $user_id ) );
-		$link_ids = $wpdb->get_col( $wpdb->prepare( "SELECT link_id FROM $wpdb->links WHERE link_owner = %d", $user_id ) );
-
-		if ( ! empty( $post_ids ) ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->posts SET post_author = %d WHERE post_author = %d", $reassign, $user_id ) );
-			array_walk( $post_ids, 'clean_post_cache' );
-		}
-
-		if ( ! empty( $link_ids ) ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->links SET link_owner = %d WHERE link_owner = %d", $reassign, $user_id ) );
-			array_walk( $link_ids, 'clean_bookmark_cache' );
-		}
-	}
-
-	clean_user_cache( $user_id );
-	restore_current_blog();
-
-	return true;
+	return WP_MS_Functions_Functions::remove_user_from_blog( $user_id, $blog_id, $reassign );
 }
 
 /**
@@ -325,11 +122,7 @@ function remove_user_from_blog( $user_id, $blog_id = 0, $reassign = 0 ) {
  * @return string The post's permalink.
  */
 function get_blog_permalink( $blog_id, $post_id ) {
-	switch_to_blog( $blog_id );
-	$link = get_permalink( $post_id );
-	restore_current_blog();
-
-	return $link;
+	return WP_MS_Functions_Functions::get_blog_permalink( $blog_id, $post_id );
 }
 
 /**
@@ -349,34 +142,7 @@ function get_blog_permalink( $blog_id, $post_id ) {
  * @return int 0 if no blog found, otherwise the ID of the matching blog.
  */
 function get_blog_id_from_url( $domain, $path = '/' ) {
-	$domain = strtolower( $domain );
-	$path   = strtolower( $path );
-	$id     = wp_cache_get( md5( $domain . $path ), 'blog-id-cache' );
-
-	if ( -1 === $id ) { // Blog does not exist.
-		return 0;
-	} elseif ( $id ) {
-		return (int) $id;
-	}
-
-	$args   = array(
-		'domain'                 => $domain,
-		'path'                   => $path,
-		'fields'                 => 'ids',
-		'number'                 => 1,
-		'update_site_meta_cache' => false,
-	);
-	$result = get_sites( $args );
-	$id     = array_shift( $result );
-
-	if ( ! $id ) {
-		wp_cache_set( md5( $domain . $path ), -1, 'blog-id-cache' );
-		return 0;
-	}
-
-	wp_cache_set( md5( $domain . $path ), $id, 'blog-id-cache' );
-
-	return $id;
+	return WP_MS_Functions_Functions::get_blog_id_from_url( $domain, $path );
 }
 
 //
@@ -397,45 +163,7 @@ function get_blog_id_from_url( $domain, $path = '/' ) {
  * @return bool True when the email address is banned, false otherwise.
  */
 function is_email_address_unsafe( $user_email ) {
-	$banned_names = get_site_option( 'banned_email_domains' );
-	if ( $banned_names && ! is_array( $banned_names ) ) {
-		$banned_names = explode( "\n", $banned_names );
-	}
-
-	$is_email_address_unsafe = false;
-
-	if ( $banned_names && is_array( $banned_names ) && false !== strpos( $user_email, '@', 1 ) ) {
-		$banned_names     = array_map( 'strtolower', $banned_names );
-		$normalized_email = strtolower( $user_email );
-
-		list( $email_local_part, $email_domain ) = explode( '@', $normalized_email );
-
-		foreach ( $banned_names as $banned_domain ) {
-			if ( ! $banned_domain ) {
-				continue;
-			}
-
-			if ( $email_domain === $banned_domain ) {
-				$is_email_address_unsafe = true;
-				break;
-			}
-
-			if ( str_ends_with( $normalized_email, ".$banned_domain" ) ) {
-				$is_email_address_unsafe = true;
-				break;
-			}
-		}
-	}
-
-	/**
-	 * Filters whether an email address is unsafe.
-	 *
-	 * @since 3.5.0
-	 *
-	 * @param bool   $is_email_address_unsafe Whether the email address is "unsafe". Default false.
-	 * @param string $user_email              User email address.
-	 */
-	return apply_filters( 'is_email_address_unsafe', $is_email_address_unsafe, $user_email );
+	return WP_MS_Functions_Functions::is_email_address_unsafe( $user_email );
 }
 
 /**
@@ -467,139 +195,7 @@ function is_email_address_unsafe( $user_email ) {
  * }
  */
 function wpmu_validate_user_signup( $user_name, $user_email ) {
-	global $wpdb;
-
-	$errors = new WP_Error();
-
-	$orig_username = $user_name;
-	$user_name     = preg_replace( '/\s+/', '', sanitize_user( $user_name, true ) );
-
-	if ( $user_name !== $orig_username || preg_match( '/[^a-z0-9]/', $user_name ) ) {
-		$errors->add( 'user_name', __( 'Usernames can only contain lowercase letters (a-z) and numbers.' ) );
-		$user_name = $orig_username;
-	}
-
-	$user_email = sanitize_email( $user_email );
-
-	if ( empty( $user_name ) ) {
-		$errors->add( 'user_name', __( 'Please enter a username.' ) );
-	}
-
-	$illegal_names = get_site_option( 'illegal_names' );
-
-	if ( ! is_array( $illegal_names ) ) {
-		$illegal_names = array( 'www', 'web', 'root', 'admin', 'main', 'invite', 'administrator' );
-		add_site_option( 'illegal_names', $illegal_names );
-	}
-
-	if ( in_array( $user_name, $illegal_names, true ) ) {
-		$errors->add( 'user_name', __( 'Sorry, that username is not allowed.' ) );
-	}
-
-	/** This filter is documented in wp-includes/user.php */
-	$illegal_logins = (array) apply_filters( 'illegal_user_logins', array() );
-
-	if ( in_array( strtolower( $user_name ), array_map( 'strtolower', $illegal_logins ), true ) ) {
-		$errors->add( 'user_name', __( 'Sorry, that username is not allowed.' ) );
-	}
-
-	if ( ! is_email( $user_email ) ) {
-		$errors->add( 'user_email', __( 'Please enter a valid email address.' ) );
-	} elseif ( is_email_address_unsafe( $user_email ) ) {
-		$errors->add( 'user_email', __( 'You cannot use that email address to signup. There are problems with them blocking some emails from WordPress. Please use another email provider.' ) );
-	}
-
-	if ( strlen( $user_name ) < 4 ) {
-		$errors->add( 'user_name', __( 'Username must be at least 4 characters.' ) );
-	}
-
-	if ( strlen( $user_name ) > 60 ) {
-		$errors->add( 'user_name', __( 'Username may not be longer than 60 characters.' ) );
-	}
-
-	// All numeric?
-	if ( preg_match( '/^[0-9]*$/', $user_name ) ) {
-		$errors->add( 'user_name', __( 'Sorry, usernames must have letters too!' ) );
-	}
-
-	$limited_email_domains = get_site_option( 'limited_email_domains' );
-
-	if ( is_array( $limited_email_domains ) && ! empty( $limited_email_domains ) ) {
-		$limited_email_domains = array_map( 'strtolower', $limited_email_domains );
-		$email_domain          = strtolower( substr( $user_email, 1 + strpos( $user_email, '@' ) ) );
-
-		if ( ! in_array( $email_domain, $limited_email_domains, true ) ) {
-			$errors->add( 'user_email', __( 'Sorry, that email address is not allowed!' ) );
-		}
-	}
-
-	// Check if the username has been used already.
-	if ( username_exists( $user_name ) ) {
-		$errors->add( 'user_name', __( 'Sorry, that username already exists!' ) );
-	}
-
-	// Check if the email address has been used already.
-	if ( email_exists( $user_email ) ) {
-		$errors->add(
-			'user_email',
-			sprintf(
-				/* translators: %s: Link to the login page. */
-				__( '<strong>Error:</strong> This email address is already registered. <a href="%s">Log in</a> with this address or choose another one.' ),
-				wp_login_url()
-			)
-		);
-	}
-
-	// Has someone already signed up for this username?
-	$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE user_login = %s", $user_name ) );
-	if ( $signup instanceof stdClass ) {
-		$registered_at = mysql2date( 'U', $signup->registered );
-		$now           = time();
-		$diff          = $now - $registered_at;
-		// If registered more than two days ago, cancel registration and let this signup go through.
-		if ( $diff > 2 * DAY_IN_SECONDS ) {
-			$wpdb->delete( $wpdb->signups, array( 'user_login' => $user_name ) );
-		} else {
-			$errors->add( 'user_name', __( 'That username is currently reserved but may be available in a couple of days.' ) );
-		}
-	}
-
-	$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE user_email = %s", $user_email ) );
-	if ( $signup instanceof stdClass ) {
-		$diff = time() - mysql2date( 'U', $signup->registered );
-		// If registered more than two days ago, cancel registration and let this signup go through.
-		if ( $diff > 2 * DAY_IN_SECONDS ) {
-			$wpdb->delete( $wpdb->signups, array( 'user_email' => $user_email ) );
-		} else {
-			$errors->add( 'user_email', __( 'That email address is pending activation and is not available for new registration. If you made a previous attempt with this email address, please check your inbox for an activation email. If left unconfirmed, it will become available in a couple of days.' ) );
-		}
-	}
-
-	$result = array(
-		'user_name'     => $user_name,
-		'orig_username' => $orig_username,
-		'user_email'    => $user_email,
-		'errors'        => $errors,
-	);
-
-	/**
-	 * Filters the validated user registration details.
-	 *
-	 * This does not allow you to override the username or email of the user during
-	 * registration. The values are solely used for validation and error handling.
-	 *
-	 * @since MU (3.0.0)
-	 *
-	 * @param array $result {
-	 *     The array of user name, email, and the error messages.
-	 *
-	 *     @type string   $user_name     Sanitized and unique username.
-	 *     @type string   $orig_username Original username.
-	 *     @type string   $user_email    User email address.
-	 *     @type WP_Error $errors        WP_Error object containing any errors found.
-	 * }
-	 */
-	return apply_filters( 'wpmu_validate_user_signup', $result );
+	return WP_MS_Functions_Functions::wpmu_validate_user_signup( $user_name, $user_email );
 }
 
 /**
@@ -637,152 +233,7 @@ function wpmu_validate_user_signup( $user_name, $user_email ) {
  * }
  */
 function wpmu_validate_blog_signup( $blogname, $blog_title, $user = '' ) {
-	global $wpdb, $domain;
-
-	$current_network = get_network();
-	$base            = $current_network->path;
-
-	$blog_title = strip_tags( $blog_title );
-
-	$errors        = new WP_Error();
-	$illegal_names = get_site_option( 'illegal_names' );
-
-	if ( ! is_array( $illegal_names ) ) {
-		$illegal_names = array( 'www', 'web', 'root', 'admin', 'main', 'invite', 'administrator' );
-		add_site_option( 'illegal_names', $illegal_names );
-	}
-
-	/*
-	 * On sub dir installations, some names are so illegal, only a filter can
-	 * spring them from jail.
-	 */
-	if ( ! is_subdomain_install() ) {
-		$illegal_names = array_merge( $illegal_names, get_subdirectory_reserved_names() );
-	}
-
-	if ( empty( $blogname ) ) {
-		$errors->add( 'blogname', __( 'Please enter a site name.' ) );
-	}
-
-	if ( preg_match( '/[^a-z0-9]+/', $blogname ) ) {
-		$errors->add( 'blogname', __( 'Site names can only contain lowercase letters (a-z) and numbers.' ) );
-	}
-
-	if ( in_array( $blogname, $illegal_names, true ) ) {
-		$errors->add( 'blogname', __( 'That name is not allowed.' ) );
-	}
-
-	/**
-	 * Filters the minimum site name length required when validating a site signup.
-	 *
-	 * @since 4.8.0
-	 *
-	 * @param int $length The minimum site name length. Default 4.
-	 */
-	$minimum_site_name_length = apply_filters( 'minimum_site_name_length', 4 );
-
-	if ( strlen( $blogname ) < $minimum_site_name_length ) {
-		/* translators: %s: Minimum site name length. */
-		$errors->add( 'blogname', sprintf( _n( 'Site name must be at least %s character.', 'Site name must be at least %s characters.', $minimum_site_name_length ), number_format_i18n( $minimum_site_name_length ) ) );
-	}
-
-	// Do not allow users to create a site that conflicts with a page on the main blog.
-	if ( ! is_subdomain_install() && $wpdb->get_var( $wpdb->prepare( 'SELECT post_name FROM ' . $wpdb->get_blog_prefix( $current_network->site_id ) . "posts WHERE post_type = 'page' AND post_name = %s", $blogname ) ) ) {
-		$errors->add( 'blogname', __( 'Sorry, you may not use that site name.' ) );
-	}
-
-	// All numeric?
-	if ( preg_match( '/^[0-9]*$/', $blogname ) ) {
-		$errors->add( 'blogname', __( 'Sorry, site names must have letters too!' ) );
-	}
-
-	/**
-	 * Filters the new site name during registration.
-	 *
-	 * The name is the site's subdomain or the site's subdirectory
-	 * path depending on the network settings.
-	 *
-	 * @since MU (3.0.0)
-	 *
-	 * @param string $blogname Site name.
-	 */
-	$blogname = apply_filters( 'newblogname', $blogname );
-
-	$blog_title = wp_unslash( $blog_title );
-
-	if ( empty( $blog_title ) ) {
-		$errors->add( 'blog_title', __( 'Please enter a site title.' ) );
-	}
-
-	// Check if the domain/path has been used already.
-	if ( is_subdomain_install() ) {
-		$mydomain = $blogname . '.' . preg_replace( '|^www\.|', '', $domain );
-		$path     = $base;
-	} else {
-		$mydomain = $domain;
-		$path     = $base . $blogname . '/';
-	}
-	if ( domain_exists( $mydomain, $path, $current_network->id ) ) {
-		$errors->add( 'blogname', __( 'Sorry, that site already exists!' ) );
-	}
-
-	/*
-	 * Do not allow users to create a site that matches an existing user's login name,
-	 * unless it's the user's own username.
-	 */
-	if ( username_exists( $blogname ) ) {
-		if ( ! $user instanceof WP_User || $user->user_login !== $blogname ) {
-			$errors->add( 'blogname', __( 'Sorry, that site is reserved!' ) );
-		}
-	}
-
-	/*
-	 * Has someone already signed up for this domain?
-	 * TODO: Check email too?
-	 */
-	$signup = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $wpdb->signups WHERE domain = %s AND path = %s", $mydomain, $path ) );
-	if ( $signup instanceof stdClass ) {
-		$diff = time() - mysql2date( 'U', $signup->registered );
-		// If registered more than two days ago, cancel registration and let this signup go through.
-		if ( $diff > 2 * DAY_IN_SECONDS ) {
-			$wpdb->delete(
-				$wpdb->signups,
-				array(
-					'domain' => $mydomain,
-					'path'   => $path,
-				)
-			);
-		} else {
-			$errors->add( 'blogname', __( 'That site is currently reserved but may be available in a couple days.' ) );
-		}
-	}
-
-	$result = array(
-		'domain'     => $mydomain,
-		'path'       => $path,
-		'blogname'   => $blogname,
-		'blog_title' => $blog_title,
-		'user'       => $user,
-		'errors'     => $errors,
-	);
-
-	/**
-	 * Filters site details and error messages following registration.
-	 *
-	 * @since MU (3.0.0)
-	 *
-	 * @param array $result {
-	 *     Array of domain, path, site name, site title, user and error messages.
-	 *
-	 *     @type string         $domain     Domain for the site.
-	 *     @type string         $path       Path for the site. Used in subdirectory installations.
-	 *     @type string         $blogname   The unique site name (slug).
-	 *     @type string         $blog_title Site title.
-	 *     @type string|WP_User $user       By default, an empty string. A user object if provided.
-	 *     @type WP_Error       $errors     WP_Error containing any errors found.
-	 * }
-	 */
-	return apply_filters( 'wpmu_validate_blog_signup', $result );
+	return WP_MS_Functions_Functions::wpmu_validate_blog_signup( $blogname, $blog_title, $user );
 }
 
 /**
@@ -800,55 +251,7 @@ function wpmu_validate_blog_signup( $blogname, $blog_title, $user = '' ) {
  * @param array  $meta       Optional. Signup meta data. By default, contains the requested privacy setting and lang_id.
  */
 function wpmu_signup_blog( $domain, $path, $title, $user, $user_email, $meta = array() ) {
-	global $wpdb;
-
-	$key = substr( md5( time() . wp_rand() . $domain ), 0, 16 );
-
-	/**
-	 * Filters the metadata for a site signup.
-	 *
-	 * The metadata will be serialized prior to storing it in the database.
-	 *
-	 * @since 4.8.0
-	 *
-	 * @param array  $meta       Signup meta data. Default empty array.
-	 * @param string $domain     The requested domain.
-	 * @param string $path       The requested path.
-	 * @param string $title      The requested site title.
-	 * @param string $user       The user's requested login name.
-	 * @param string $user_email The user's email address.
-	 * @param string $key        The user's activation key.
-	 */
-	$meta = apply_filters( 'signup_site_meta', $meta, $domain, $path, $title, $user, $user_email, $key );
-
-	$wpdb->insert(
-		$wpdb->signups,
-		array(
-			'domain'         => $domain,
-			'path'           => $path,
-			'title'          => $title,
-			'user_login'     => $user,
-			'user_email'     => $user_email,
-			'registered'     => current_time( 'mysql', true ),
-			'activation_key' => $key,
-			'meta'           => serialize( $meta ),
-		)
-	);
-
-	/**
-	 * Fires after site signup information has been written to the database.
-	 *
-	 * @since 4.4.0
-	 *
-	 * @param string $domain     The requested domain.
-	 * @param string $path       The requested path.
-	 * @param string $title      The requested site title.
-	 * @param string $user       The user's requested login name.
-	 * @param string $user_email The user's email address.
-	 * @param string $key        The user's activation key.
-	 * @param array  $meta       Signup meta data. By default, contains the requested privacy setting and lang_id.
-	 */
-	do_action( 'after_signup_site', $domain, $path, $title, $user, $user_email, $key, $meta );
+	return WP_MS_Functions_Functions::wpmu_signup_blog( $domain, $path, $title, $user, $user_email, $meta );
 }
 
 /**
@@ -866,52 +269,7 @@ function wpmu_signup_blog( $domain, $path, $title, $user, $user_email, $meta = a
  * @param array  $meta       Optional. Signup meta data. Default empty array.
  */
 function wpmu_signup_user( $user, $user_email, $meta = array() ) {
-	global $wpdb;
-
-	// Format data.
-	$user       = preg_replace( '/\s+/', '', sanitize_user( $user, true ) );
-	$user_email = sanitize_email( $user_email );
-	$key        = substr( md5( time() . wp_rand() . $user_email ), 0, 16 );
-
-	/**
-	 * Filters the metadata for a user signup.
-	 *
-	 * The metadata will be serialized prior to storing it in the database.
-	 *
-	 * @since 4.8.0
-	 *
-	 * @param array  $meta       Signup meta data. Default empty array.
-	 * @param string $user       The user's requested login name.
-	 * @param string $user_email The user's email address.
-	 * @param string $key        The user's activation key.
-	 */
-	$meta = apply_filters( 'signup_user_meta', $meta, $user, $user_email, $key );
-
-	$wpdb->insert(
-		$wpdb->signups,
-		array(
-			'domain'         => '',
-			'path'           => '',
-			'title'          => '',
-			'user_login'     => $user,
-			'user_email'     => $user_email,
-			'registered'     => current_time( 'mysql', true ),
-			'activation_key' => $key,
-			'meta'           => serialize( $meta ),
-		)
-	);
-
-	/**
-	 * Fires after a user's signup information has been written to the database.
-	 *
-	 * @since 4.4.0
-	 *
-	 * @param string $user       The user's requested login name.
-	 * @param string $user_email The user's email address.
-	 * @param string $key        The user's activation key.
-	 * @param array  $meta       Signup meta data. Default empty array.
-	 */
-	do_action( 'after_signup_user', $user, $user_email, $key, $meta );
+	return WP_MS_Functions_Functions::wpmu_signup_user( $user, $user_email, $meta );
 }
 
 /**
@@ -1343,9 +701,7 @@ function wpmu_activate_signup(
  * @param WP_User  $user     User object.
  */
 function wp_delete_signup_on_user_delete( $id, $reassign, $user ) {
-	global $wpdb;
-
-	$wpdb->delete( $wpdb->signups, array( 'user_login' => $user->user_login ) );
+	return WP_MS_Functions_Functions::wp_delete_signup_on_user_delete( $id, $reassign, $user );
 }
 
 /**
@@ -1420,50 +776,7 @@ function wpmu_create_user(
  * @return int|WP_Error Returns WP_Error object on failure, the new site ID on success.
  */
 function wpmu_create_blog( $domain, $path, $title, $user_id, $options = array(), $network_id = 1 ) {
-	$defaults = array(
-		'public' => 0,
-	);
-	$options  = wp_parse_args( $options, $defaults );
-
-	$title   = strip_tags( $title );
-	$user_id = (int) $user_id;
-
-	// Check if the domain has been used already. We should return an error message.
-	if ( domain_exists( $domain, $path, $network_id ) ) {
-		return new WP_Error( 'blog_taken', __( 'Sorry, that site already exists!' ) );
-	}
-
-	if ( ! wp_installing() ) {
-		wp_installing( true );
-	}
-
-	$allowed_data_fields = array( 'public', 'archived', 'mature', 'spam', 'deleted', 'lang_id' );
-
-	$site_data = array_merge(
-		array(
-			'domain'     => $domain,
-			'path'       => $path,
-			'network_id' => $network_id,
-		),
-		array_intersect_key( $options, array_flip( $allowed_data_fields ) )
-	);
-
-	// Data to pass to wp_initialize_site().
-	$site_initialization_data = array(
-		'title'   => $title,
-		'user_id' => $user_id,
-		'options' => array_diff_key( $options, array_flip( $allowed_data_fields ) ),
-	);
-
-	$blog_id = wp_insert_site( array_merge( $site_data, $site_initialization_data ) );
-
-	if ( is_wp_error( $blog_id ) ) {
-		return $blog_id;
-	}
-
-	wp_cache_set_sites_last_changed();
-
-	return $blog_id;
+	return WP_MS_Functions_Functions::wpmu_create_blog( $domain, $path, $title, $user_id, $options, $network_id );
 }
 
 /**
@@ -1482,57 +795,7 @@ function wpmu_create_blog( $domain, $path, $title, $user_id, $options = array(),
  * @phpstan-param '' $deprecated
  */
 function newblog_notify_siteadmin( $blog_id, $deprecated = '' ) {
-	if ( is_object( $blog_id ) ) {
-		$blog_id = $blog_id->blog_id;
-	}
-
-	if ( 'yes' !== get_site_option( 'registrationnotification' ) ) {
-		return false;
-	}
-
-	$email = get_site_option( 'admin_email' );
-
-	if ( ! is_email( $email ) ) {
-		return false;
-	}
-
-	$options_site_url = esc_url( network_admin_url( 'settings.php' ) );
-
-	switch_to_blog( $blog_id );
-	$blogname = get_option( 'blogname' );
-	$siteurl  = site_url();
-	restore_current_blog();
-
-	$msg = sprintf(
-		/* translators: New site notification email. 1: Site URL, 2: User IP address, 3: URL to Network Settings screen. */
-		__(
-			'New Site: %1$s
-URL: %2$s
-Remote IP address: %3$s
-
-Disable these notifications: %4$s'
-		),
-		$blogname,
-		$siteurl,
-		wp_unslash( $_SERVER['REMOTE_ADDR'] ),
-		$options_site_url
-	);
-	/**
-	 * Filters the message body of the new site activation email sent
-	 * to the network administrator.
-	 *
-	 * @since MU (3.0.0)
-	 * @since 5.4.0 The `$blog_id` parameter was added.
-	 *
-	 * @param string     $msg     Email body.
-	 * @param int|string $blog_id The new site's ID as an integer or numeric string.
-	 */
-	$msg = apply_filters( 'newblog_notify_siteadmin', $msg, $blog_id );
-
-	/* translators: New site notification email subject. %s: New site URL. */
-	wp_mail( $email, sprintf( __( 'New Site Registration: %s' ), $siteurl ), $msg );
-
-	return true;
+	return WP_MS_Functions_Functions::newblog_notify_siteadmin( $blog_id, $deprecated );
 }
 
 /**
@@ -1547,48 +810,7 @@ Disable these notifications: %4$s'
  * @return bool
  */
 function newuser_notify_siteadmin( $user_id ) {
-	if ( 'yes' !== get_site_option( 'registrationnotification' ) ) {
-		return false;
-	}
-
-	$email = get_site_option( 'admin_email' );
-
-	if ( ! is_email( $email ) ) {
-		return false;
-	}
-
-	$user = get_userdata( $user_id );
-
-	$options_site_url = esc_url( network_admin_url( 'settings.php' ) );
-
-	$msg = sprintf(
-		/* translators: New user notification email. 1: User login, 2: User IP address, 3: URL to Network Settings screen. */
-		__(
-			'New User: %1$s
-Remote IP address: %2$s
-
-Disable these notifications: %3$s'
-		),
-		$user->user_login,
-		wp_unslash( $_SERVER['REMOTE_ADDR'] ),
-		$options_site_url
-	);
-
-	/**
-	 * Filters the message body of the new user activation email sent
-	 * to the network administrator.
-	 *
-	 * @since MU (3.0.0)
-	 *
-	 * @param string  $msg  Email body.
-	 * @param WP_User $user WP_User instance of the new user.
-	 */
-	$msg = apply_filters( 'newuser_notify_siteadmin', $msg, $user );
-
-	/* translators: New user notification email subject. %s: User login. */
-	wp_mail( $email, sprintf( __( 'New User Registration: %s' ), $user->user_login ), $msg );
-
-	return true;
+	return WP_MS_Functions_Functions::newuser_notify_siteadmin( $user_id );
 }
 
 /**
@@ -1609,32 +831,7 @@ Disable these notifications: %3$s'
  * @return int|null The site ID if the site name exists, null otherwise.
  */
 function domain_exists( $domain, $path, $network_id = 1 ) {
-	$path   = trailingslashit( $path );
-	$args   = array(
-		'network_id'             => $network_id,
-		'domain'                 => $domain,
-		'path'                   => $path,
-		'fields'                 => 'ids',
-		'number'                 => 1,
-		'update_site_meta_cache' => false,
-	);
-	$result = get_sites( $args );
-	$result = array_shift( $result );
-
-	/**
-	 * Filters whether a site name is taken.
-	 *
-	 * The name is the site's subdomain or the site's subdirectory
-	 * path depending on the network settings.
-	 *
-	 * @since 3.5.0
-	 *
-	 * @param int|null $result     The site ID if the site name exists, null otherwise.
-	 * @param string   $domain     Domain to be checked.
-	 * @param string   $path       Path to be checked.
-	 * @param int      $network_id Network ID. Only relevant on multi-network installations.
-	 */
-	return apply_filters( 'domain_exists', $result, $domain, $path, $network_id );
+	return WP_MS_Functions_Functions::domain_exists( $domain, $path, $network_id );
 }
 
 /**
@@ -1780,104 +977,7 @@ We hope you enjoy your new site. Thanks!
  * @return bool Whether the email notification was sent.
  */
 function wpmu_new_site_admin_notification( $site_id, $user_id ) {
-	$site  = get_site( $site_id );
-	$user  = get_userdata( $user_id );
-	$email = get_site_option( 'admin_email' );
-
-	if ( ! $site || ! $user || ! $email ) {
-		return false;
-	}
-
-	/**
-	 * Filters whether to send an email to the Multisite network administrator when a new site is created.
-	 *
-	 * Return false to disable sending the email.
-	 *
-	 * @since 5.6.0
-	 *
-	 * @param bool    $send Whether to send the email.
-	 * @param WP_Site $site Site object of the new site.
-	 * @param WP_User $user User object of the administrator of the new site.
-	 */
-	if ( ! apply_filters( 'send_new_site_email', true, $site, $user ) ) {
-		return false;
-	}
-
-	$switched_locale = false;
-	$network_admin   = get_user_by( 'email', $email );
-
-	if ( $network_admin ) {
-		// If the network admin email address corresponds to a user, switch to their locale.
-		$switched_locale = switch_to_user_locale( $network_admin->ID );
-	} else {
-		// Otherwise switch to the locale of the current site.
-		$switched_locale = switch_to_locale( get_locale() );
-	}
-
-	$subject = sprintf(
-		/* translators: New site notification email subject. %s: Network title. */
-		__( '[%s] New Site Created' ),
-		get_network()->site_name
-	);
-
-	$message = sprintf(
-		/* translators: New site notification email. 1: User login, 2: Site URL, 3: Site title. */
-		__(
-			'New site created by %1$s
-
-Address: %2$s
-Name: %3$s'
-		),
-		$user->user_login,
-		get_site_url( $site->id ),
-		get_blog_option( $site->id, 'blogname' )
-	);
-
-	$header = sprintf(
-		'From: "%1$s" <%2$s>',
-		_x( 'Site Admin', 'email "From" field' ),
-		$email
-	);
-
-	$new_site_email = array(
-		'to'      => $email,
-		'subject' => $subject,
-		'message' => $message,
-		'headers' => $header,
-	);
-
-	/**
-	 * Filters the content of the email sent to the Multisite network administrator when a new site is created.
-	 *
-	 * Content should be formatted for transmission via wp_mail().
-	 *
-	 * @since 5.6.0
-	 *
-	 * @param array   $new_site_email {
-	 *     Used to build wp_mail().
-	 *
-	 *     @type string $to      The email address of the recipient.
-	 *     @type string $subject The subject of the email.
-	 *     @type string $message The content of the email.
-	 *     @type string $headers Headers.
-	 * }
-	 * @param WP_Site $site           Site object of the new site.
-	 * @param WP_User $user           User object of the administrator of the new site.
-	 */
-	$new_site_email = apply_filters( 'new_site_email', $new_site_email, $site, $user );
-
-	wp_mail(
-		$new_site_email['to'],
-		wp_specialchars_decode( $new_site_email['subject'] ),
-		$new_site_email['message'],
-		$new_site_email['headers']
-	);
-
-	if ( $switched_locale ) {
-		restore_previous_locale();
-	}
-
-	return true;
+	return WP_MS_Functions_Functions::wpmu_new_site_admin_notification( $site_id, $user_id );
 }
 
 /**
@@ -1992,8 +1092,7 @@ function wpmu_welcome_user_notification(
  * @return WP_Network The current network.
  */
 function get_current_site() {
-	global $current_site;
-	return $current_site;
+	return WP_MS_Functions_Functions::get_current_site();
 }
 
 /**
@@ -2010,40 +1109,7 @@ function get_current_site() {
  * @return array Contains the blog_id, post_id, post_date_gmt, and post_gmt_ts.
  */
 function get_most_recent_post_of_user( $user_id ) {
-	global $wpdb;
-
-	$user_blogs       = get_blogs_of_user( (int) $user_id );
-	$most_recent_post = array();
-
-	/*
-	 * Walk through each blog and get the most recent post
-	 * published by $user_id.
-	 */
-	foreach ( (array) $user_blogs as $blog ) {
-		$prefix      = $wpdb->get_blog_prefix( $blog->userblog_id );
-		$recent_post = $wpdb->get_row( $wpdb->prepare( "SELECT ID, post_date_gmt FROM {$prefix}posts WHERE post_author = %d AND post_type = 'post' AND post_status = 'publish' ORDER BY post_date_gmt DESC LIMIT 1", $user_id ), ARRAY_A );
-
-		// Make sure we found a post.
-		if ( isset( $recent_post['ID'] ) ) {
-			$post_gmt_ts = strtotime( $recent_post['post_date_gmt'] );
-
-			/*
-			 * If this is the first post checked
-			 * or if this post is newer than the current recent post,
-			 * make it the new most recent post.
-			 */
-			if ( ! isset( $most_recent_post['post_gmt_ts'] ) || ( $post_gmt_ts > $most_recent_post['post_gmt_ts'] ) ) {
-				$most_recent_post = array(
-					'blog_id'       => $blog->userblog_id,
-					'post_id'       => $recent_post['ID'],
-					'post_date_gmt' => $recent_post['post_date_gmt'],
-					'post_gmt_ts'   => $post_gmt_ts,
-				);
-			}
-		}
-	}
-
-	return $most_recent_post;
+	return WP_MS_Functions_Functions::get_most_recent_post_of_user( $user_id );
 }
 
 //
@@ -2065,16 +1131,7 @@ function get_most_recent_post_of_user( $user_id ) {
  * @return array
  */
 function check_upload_mimes( $mimes ) {
-	$site_exts  = explode( ' ', get_site_option( 'upload_filetypes', 'jpg jpeg png gif' ) );
-	$site_mimes = array();
-	foreach ( $site_exts as $ext ) {
-		foreach ( $mimes as $ext_pattern => $mime ) {
-			if ( '' !== $ext && str_contains( $ext_pattern, $ext ) ) {
-				$site_mimes[ $ext_pattern ] = $mime;
-			}
-		}
-	}
-	return $site_mimes;
+	return WP_MS_Functions_Functions::check_upload_mimes( $mimes );
 }
 
 /**
@@ -2094,8 +1151,7 @@ function check_upload_mimes( $mimes ) {
  * @phpstan-param '' $deprecated
  */
 function update_posts_count( $deprecated = '' ) {
-	global $wpdb;
-	update_option( 'post_count', (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' and post_type = 'post'" ), true );
+	return WP_MS_Functions_Functions::update_posts_count( $deprecated );
 }
 
 /**
@@ -2110,28 +1166,7 @@ function update_posts_count( $deprecated = '' ) {
  * @param int|array   $user_id User ID, or array of arguments including 'user_id'.
  */
 function wpmu_log_new_registrations( $blog_id, $user_id ) {
-	global $wpdb;
-
-	if ( is_object( $blog_id ) ) {
-		$blog_id = $blog_id->blog_id;
-	}
-
-	if ( is_array( $user_id ) ) {
-		$user_id = ! empty( $user_id['user_id'] ) ? $user_id['user_id'] : 0;
-	}
-
-	$user = get_userdata( (int) $user_id );
-	if ( $user ) {
-		$wpdb->insert(
-			$wpdb->registration_log,
-			array(
-				'email'           => $user->user_email,
-				'IP'              => preg_replace( '/[^0-9., ]/', '', wp_unslash( $_SERVER['REMOTE_ADDR'] ) ),
-				'blog_id'         => $blog_id,
-				'date_registered' => current_time( 'mysql' ),
-			)
-		);
-	}
+	return WP_MS_Functions_Functions::wpmu_log_new_registrations( $blog_id, $user_id );
 }
 
 /**
@@ -2148,7 +1183,7 @@ function wpmu_log_new_registrations( $blog_id, $user_id ) {
  * }
  */
 function redirect_this_site( $deprecated = '' ) {
-	return array( get_network()->domain );
+	return WP_MS_Functions_Functions::redirect_this_site( $deprecated );
 }
 
 /**
@@ -2160,16 +1195,7 @@ function redirect_this_site( $deprecated = '' ) {
  * @return string|array If the upload is under the size limit, $upload is returned. Otherwise returns an error message.
  */
 function upload_is_file_too_big( $upload ) {
-	if ( ! is_array( $upload ) || defined( 'WP_IMPORTING' ) || get_site_option( 'upload_space_check_disabled' ) ) {
-		return $upload;
-	}
-
-	if ( strlen( $upload['bits'] ) > ( KB_IN_BYTES * get_site_option( 'fileupload_maxk', 1500 ) ) ) {
-		/* translators: %s: Maximum allowed file size in kilobytes. */
-		return sprintf( __( 'This file is too big. Files must be less than %s KB in size.' ) . '<br />', get_site_option( 'fileupload_maxk', 1500 ) );
-	}
-
-	return $upload;
+	return WP_MS_Functions_Functions::upload_is_file_too_big( $upload );
 }
 
 /**
@@ -2178,9 +1204,7 @@ function upload_is_file_too_big( $upload ) {
  * @since MU (3.0.0)
  */
 function signup_nonce_fields() {
-	$id = mt_rand();
-	echo "<input type='hidden' name='signup_form_id' value='{$id}' />";
-	wp_nonce_field( 'signup_form_' . $id, '_signup_form', false );
+	return WP_MS_Functions_Functions::signup_nonce_fields();
 }
 
 /**
@@ -2192,15 +1216,7 @@ function signup_nonce_fields() {
  * @return array
  */
 function signup_nonce_check( $result ) {
-	if ( ! strpos( $_SERVER['PHP_SELF'], 'wp-signup.php' ) ) {
-		return $result;
-	}
-
-	if ( ! wp_verify_nonce( $_POST['_signup_form'], 'signup_form_' . $_POST['signup_form_id'] ) ) {
-		$result['errors']->add( 'invalid_nonce', __( 'Unable to submit this form, please try again.' ) );
-	}
-
-	return $result;
+	return WP_MS_Functions_Functions::signup_nonce_check( $result );
 }
 
 /**
@@ -2209,27 +1225,7 @@ function signup_nonce_check( $result ) {
  * @since MU (3.0.0)
  */
 function maybe_redirect_404() {
-	if ( is_main_site() && is_404() && defined( 'NOBLOGREDIRECT' ) ) {
-		/**
-		 * Filters the redirect URL for 404s on the main site.
-		 *
-		 * The filter is only evaluated if the NOBLOGREDIRECT constant is defined.
-		 *
-		 * @since 3.0.0
-		 *
-		 * @param string $no_blog_redirect The redirect URL defined in NOBLOGREDIRECT.
-		 */
-		$destination = apply_filters( 'blog_redirect_404', NOBLOGREDIRECT );
-
-		if ( $destination ) {
-			if ( '%siteurl%' === $destination ) {
-				$destination = network_home_url();
-			}
-
-			wp_redirect( $destination );
-			exit;
-		}
-	}
+	return WP_MS_Functions_Functions::maybe_redirect_404();
 }
 
 /**
@@ -2242,42 +1238,7 @@ function maybe_redirect_404() {
  * @since MU (3.0.0)
  */
 function maybe_add_existing_user_to_blog() {
-	if ( ! str_contains( $_SERVER['REQUEST_URI'], '/newbloguser/' ) ) {
-		return;
-	}
-
-	$parts = explode( '/', $_SERVER['REQUEST_URI'] );
-	$key   = array_pop( $parts );
-
-	if ( '' === $key ) {
-		$key = array_pop( $parts );
-	}
-
-	$details = get_option( 'new_user_' . $key );
-	if ( ! empty( $details ) ) {
-		delete_option( 'new_user_' . $key );
-	}
-
-	if ( empty( $details ) || is_wp_error( add_existing_user_to_blog( $details ) ) ) {
-		wp_die(
-			sprintf(
-				/* translators: %s: Home URL. */
-				__( 'An error occurred adding you to this site. Go to the <a href="%s">homepage</a>.' ),
-				home_url()
-			)
-		);
-	}
-
-	wp_die(
-		sprintf(
-			/* translators: 1: Home URL, 2: Admin URL. */
-			__( 'You have been added to this site. Please visit the <a href="%1$s">homepage</a> or <a href="%2$s">log in</a> using your username and password.' ),
-			home_url(),
-			admin_url()
-		),
-		__( 'WordPress &rsaquo; Success' ),
-		array( 'response' => 200 )
-	);
+	return WP_MS_Functions_Functions::maybe_add_existing_user_to_blog();
 }
 
 /**
@@ -2295,24 +1256,7 @@ function maybe_add_existing_user_to_blog() {
  *                            or could not be added. Null if $details array was not provided.
  */
 function add_existing_user_to_blog( $details = false ) {
-	if ( is_array( $details ) ) {
-		$blog_id = get_current_blog_id();
-		$result  = add_user_to_blog( $blog_id, $details['user_id'], $details['role'] );
-
-		/**
-		 * Fires immediately after an existing user is added to a site.
-		 *
-		 * @since MU (3.0.0)
-		 *
-		 * @param int           $user_id User ID.
-		 * @param true|WP_Error $result  True on success or a WP_Error object if the user doesn't exist
-		 *                               or could not be added.
-		 */
-		do_action( 'added_existing_user', $details['user_id'], $result );
-
-		return $result;
-	}
-	return null;
+	return WP_MS_Functions_Functions::add_existing_user_to_blog( $details );
 }
 
 /**
@@ -2356,7 +1300,7 @@ function add_new_user_to_blog(
  * @param PHPMailer\PHPMailer\PHPMailer $phpmailer The PHPMailer instance (passed by reference).
  */
 function fix_phpmailer_messageid( $phpmailer ) {
-	$phpmailer->Hostname = get_network()->domain;
+	return WP_MS_Functions_Functions::fix_phpmailer_messageid( $phpmailer );
 }
 
 /**
@@ -2369,15 +1313,7 @@ function fix_phpmailer_messageid( $phpmailer ) {
  * @return bool
  */
 function is_user_spammy( $user = null ) {
-	if ( ! ( $user instanceof WP_User ) ) {
-		if ( $user ) {
-			$user = get_user_by( 'login', $user );
-		} else {
-			$user = wp_get_current_user();
-		}
-	}
-
-	return $user && isset( $user->spam ) && '1' === $user->spam;
+	return WP_MS_Functions_Functions::is_user_spammy( $user );
 }
 
 /**
@@ -2391,7 +1327,7 @@ function is_user_spammy( $user = null ) {
  * @param int $value     The new public value.
  */
 function update_blog_public( $old_value, $value ) {
-	update_blog_status( get_current_blog_id(), 'public', (int) $value );
+	return WP_MS_Functions_Functions::update_blog_public( $old_value, $value );
 }
 
 /**
@@ -2402,8 +1338,7 @@ function update_blog_public( $old_value, $value ) {
  * @return bool
  */
 function users_can_register_signup_filter() {
-	$registration = get_site_option( 'registration' );
-	return ( 'all' === $registration || 'user' === $registration );
+	return WP_MS_Functions_Functions::users_can_register_signup_filter();
 }
 
 /**
@@ -2415,27 +1350,7 @@ function users_can_register_signup_filter() {
  * @return string
  */
 function welcome_user_msg_filter( $text ) {
-	if ( ! $text ) {
-		remove_filter( 'site_option_welcome_user_email', 'welcome_user_msg_filter' );
-
-		/* translators: Do not translate USERNAME, PASSWORD, LOGINLINK, SITE_NAME: those are placeholders. */
-		$text = __(
-			'Howdy USERNAME,
-
-Your new account is set up.
-
-You can log in with the following information:
-Username: USERNAME
-Password: PASSWORD
-LOGINLINK
-
-Thanks!
-
---The Team @ SITE_NAME'
-		);
-		update_site_option( 'welcome_user_email', $text );
-	}
-	return $text;
+	return WP_MS_Functions_Functions::welcome_user_msg_filter( $text );
 }
 
 /**
@@ -2447,15 +1362,7 @@ Thanks!
  * @return bool True if forced, false if not forced.
  */
 function force_ssl_content( $force = null ) {
-	static $forced_content = false;
-
-	if ( ! is_null( $force ) ) {
-		$old_forced     = $forced_content;
-		$forced_content = (bool) $force;
-		return $old_forced;
-	}
-
-	return $forced_content;
+	return WP_MS_Functions_Functions::force_ssl_content( $force );
 }
 
 /**
@@ -2486,13 +1393,7 @@ function filter_SSL( $url ) {  // phpcs:ignore WordPress.NamingConventions.Valid
  * @since 3.1.0
  */
 function wp_schedule_update_network_counts() {
-	if ( ! is_main_site() ) {
-		return;
-	}
-
-	if ( ! wp_next_scheduled( 'update_network_counts' ) && ! wp_installing() ) {
-		wp_schedule_event( time(), 'twicedaily', 'update_network_counts' );
-	}
+	return WP_MS_Functions_Functions::wp_schedule_update_network_counts();
 }
 
 /**
@@ -2504,8 +1405,7 @@ function wp_schedule_update_network_counts() {
  * @param int|null $network_id ID of the network. Default is the current network.
  */
 function wp_update_network_counts( $network_id = null ) {
-	wp_update_network_user_counts( $network_id );
-	wp_update_network_site_counts( $network_id );
+	return WP_MS_Functions_Functions::wp_update_network_counts( $network_id );
 }
 
 /**
@@ -2520,23 +1420,7 @@ function wp_update_network_counts( $network_id = null ) {
  * @param int|null $network_id ID of the network. Default is the current network.
  */
 function wp_maybe_update_network_site_counts( $network_id = null ) {
-	$is_small_network = ! wp_is_large_network( 'sites', $network_id );
-
-	/**
-	 * Filters whether to update network site or user counts when a new site is created.
-	 *
-	 * @since 3.7.0
-	 *
-	 * @see wp_is_large_network()
-	 *
-	 * @param bool   $small_network Whether the network is considered small.
-	 * @param string $context       Context. Either 'users' or 'sites'.
-	 */
-	if ( ! apply_filters( 'enable_live_network_counts', $is_small_network, 'sites' ) ) {
-		return;
-	}
-
-	wp_update_network_site_counts( $network_id );
+	return WP_MS_Functions_Functions::wp_maybe_update_network_site_counts( $network_id );
 }
 
 /**
@@ -2551,14 +1435,7 @@ function wp_maybe_update_network_site_counts( $network_id = null ) {
  * @param int|null $network_id ID of the network. Default is the current network.
  */
 function wp_maybe_update_network_user_counts( $network_id = null ) {
-	$is_small_network = ! wp_is_large_network( 'users', $network_id );
-
-	/** This filter is documented in wp-includes/ms-functions.php */
-	if ( ! apply_filters( 'enable_live_network_counts', $is_small_network, 'users' ) ) {
-		return;
-	}
-
-	wp_update_network_user_counts( $network_id );
+	return WP_MS_Functions_Functions::wp_maybe_update_network_user_counts( $network_id );
 }
 
 /**
@@ -2570,23 +1447,7 @@ function wp_maybe_update_network_user_counts( $network_id = null ) {
  * @param int|null $network_id ID of the network. Default is the current network.
  */
 function wp_update_network_site_counts( $network_id = null ) {
-	$network_id = (int) $network_id;
-	if ( ! $network_id ) {
-		$network_id = get_current_network_id();
-	}
-
-	$count = get_sites(
-		array(
-			'network_id'             => $network_id,
-			'spam'                   => 0,
-			'deleted'                => 0,
-			'archived'               => 0,
-			'count'                  => true,
-			'update_site_meta_cache' => false,
-		)
-	);
-
-	update_network_option( $network_id, 'blog_count', $count );
+	return WP_MS_Functions_Functions::wp_update_network_site_counts( $network_id );
 }
 
 /**
@@ -2599,7 +1460,7 @@ function wp_update_network_site_counts( $network_id = null ) {
  * @param int|null $network_id ID of the network. Default is the current network.
  */
 function wp_update_network_user_counts( $network_id = null ) {
-	wp_update_user_counts( $network_id );
+	return WP_MS_Functions_Functions::wp_update_network_user_counts( $network_id );
 }
 
 /**
@@ -2610,21 +1471,7 @@ function wp_update_network_user_counts( $network_id = null ) {
  * @return int Used space in megabytes.
  */
 function get_space_used() {
-	/**
-	 * Filters the amount of storage space used by the current site, in megabytes.
-	 *
-	 * @since 3.5.0
-	 *
-	 * @param int|false $space_used The amount of used space, in megabytes. Default false.
-	 */
-	$space_used = apply_filters( 'pre_get_space_used', false );
-
-	if ( false === $space_used ) {
-		$upload_dir = wp_upload_dir();
-		$space_used = get_dirsize( $upload_dir['basedir'] ) / MB_IN_BYTES;
-	}
-
-	return $space_used;
+	return WP_MS_Functions_Functions::get_space_used();
 }
 
 /**
@@ -2635,24 +1482,7 @@ function get_space_used() {
  * @return int Quota in megabytes.
  */
 function get_space_allowed() {
-	$space_allowed = get_option( 'blog_upload_space' );
-
-	if ( ! is_numeric( $space_allowed ) ) {
-		$space_allowed = get_site_option( 'blog_upload_space' );
-	}
-
-	if ( ! is_numeric( $space_allowed ) ) {
-		$space_allowed = 100;
-	}
-
-	/**
-	 * Filters the upload quota for the current site.
-	 *
-	 * @since 3.7.0
-	 *
-	 * @param int $space_allowed Upload quota in megabytes for the current blog.
-	 */
-	return apply_filters( 'get_space_allowed', $space_allowed );
+	return WP_MS_Functions_Functions::get_space_allowed();
 }
 
 /**
@@ -2663,22 +1493,7 @@ function get_space_allowed() {
  * @return int of upload space available in bytes.
  */
 function get_upload_space_available() {
-	$allowed = get_space_allowed();
-	if ( $allowed < 0 ) {
-		$allowed = 0;
-	}
-	$space_allowed = $allowed * MB_IN_BYTES;
-	if ( get_site_option( 'upload_space_check_disabled' ) ) {
-		return $space_allowed;
-	}
-
-	$space_used = get_space_used() * MB_IN_BYTES;
-
-	if ( ( $space_allowed - $space_used ) <= 0 ) {
-		return 0;
-	}
-
-	return $space_allowed - $space_used;
+	return WP_MS_Functions_Functions::get_upload_space_available();
 }
 
 /**
@@ -2688,11 +1503,7 @@ function get_upload_space_available() {
  * @return bool True if space is available, false otherwise.
  */
 function is_upload_space_available() {
-	if ( get_site_option( 'upload_space_check_disabled' ) ) {
-		return true;
-	}
-
-	return (bool) get_upload_space_available();
+	return WP_MS_Functions_Functions::is_upload_space_available();
 }
 
 /**
@@ -2704,14 +1515,7 @@ function is_upload_space_available() {
  * @return int Upload size limit in bytes.
  */
 function upload_size_limit_filter( $size ) {
-	$fileupload_maxk         = (int) get_site_option( 'fileupload_maxk', 1500 );
-	$max_fileupload_in_bytes = KB_IN_BYTES * $fileupload_maxk;
-
-	if ( get_site_option( 'upload_space_check_disabled' ) ) {
-		return min( $size, $max_fileupload_in_bytes );
-	}
-
-	return min( $size, $max_fileupload_in_bytes, get_upload_space_available() );
+	return WP_MS_Functions_Functions::upload_size_limit_filter( $size );
 }
 
 /**
@@ -2728,34 +1532,7 @@ function upload_size_limit_filter( $size ) {
  * @return bool True if the network meets the criteria for large. False otherwise.
  */
 function wp_is_large_network( $using = 'sites', $network_id = null ) {
-	$network_id = (int) $network_id;
-	if ( ! $network_id ) {
-		$network_id = get_current_network_id();
-	}
-
-	if ( 'users' === $using ) {
-		$count = get_user_count( $network_id );
-
-		$is_large_network = wp_is_large_user_count( $network_id );
-
-		/**
-		 * Filters whether the network is considered large.
-		 *
-		 * @since 3.3.0
-		 * @since 4.8.0 The `$network_id` parameter has been added.
-		 *
-		 * @param bool   $is_large_network Whether the network has more than 10000 users or sites.
-		 * @param string $component        The component to count. Accepts 'users', or 'sites'.
-		 * @param int    $count            The count of items for the component.
-		 * @param int    $network_id       The ID of the network being checked.
-		 */
-		return apply_filters( 'wp_is_large_network', $is_large_network, 'users', $count, $network_id );
-	}
-
-	$count = get_blog_count( $network_id );
-
-	/** This filter is documented in wp-includes/ms-functions.php */
-	return apply_filters( 'wp_is_large_network', $count > 10000, 'sites', $count, $network_id );
+	return WP_MS_Functions_Functions::wp_is_large_network( $using, $network_id );
 }
 
 /**
@@ -2766,29 +1543,7 @@ function wp_is_large_network( $using = 'sites', $network_id = null ) {
  * @return string[] Array of reserved names.
  */
 function get_subdirectory_reserved_names() {
-	$names = array(
-		'page',
-		'comments',
-		'blog',
-		'files',
-		'feed',
-		'wp-admin',
-		'wp-content',
-		'wp-includes',
-		'wp-json',
-		'embed',
-	);
-
-	/**
-	 * Filters reserved site names on a sub-directory Multisite installation.
-	 *
-	 * @since 3.0.0
-	 * @since 4.4.0 'wp-admin', 'wp-content', 'wp-includes', 'wp-json', and 'embed' were added
-	 *              to the reserved names list.
-	 *
-	 * @param string[] $subdirectory_reserved_names Array of reserved names.
-	 */
-	return apply_filters( 'subdirectory_reserved_names', $names );
+	return WP_MS_Functions_Functions::get_subdirectory_reserved_names();
 }
 
 /**
@@ -2802,82 +1557,7 @@ function get_subdirectory_reserved_names() {
  * @param string $value     The proposed new network admin email address.
  */
 function update_network_option_new_admin_email( $old_value, $value ) {
-	if ( get_site_option( 'admin_email' ) === $value || ! is_email( $value ) ) {
-		return;
-	}
-
-	$hash            = md5( $value . time() . wp_rand() );
-	$new_admin_email = array(
-		'hash'     => $hash,
-		'newemail' => $value,
-	);
-	update_site_option( 'network_admin_hash', $new_admin_email );
-
-	$switched_locale = switch_to_user_locale( get_current_user_id() );
-
-	/* translators: Do not translate USERNAME, ADMIN_URL, EMAIL, SITENAME, SITEURL: those are placeholders. */
-	$email_text = __(
-		'Howdy ###USERNAME###,
-
-You recently requested to have the network admin email address on
-your network changed.
-
-If this is correct, please click on the following link to change it:
-###ADMIN_URL###
-
-You can safely ignore and delete this email if you do not want to
-take this action.
-
-This email has been sent to ###EMAIL###
-
-Regards,
-All at ###SITENAME###
-###SITEURL###'
-	);
-
-	/**
-	 * Filters the text of the email sent when a change of network admin email address is attempted.
-	 *
-	 * The following strings have a special meaning and will get replaced dynamically:
-	 *
-	 *  - `###USERNAME###`  The current user's username.
-	 *  - `###ADMIN_URL###` The link to click on to confirm the email change.
-	 *  - `###EMAIL###`     The proposed new network admin email address.
-	 *  - `###SITENAME###`  The name of the network.
-	 *  - `###SITEURL###`   The URL to the network.
-	 *
-	 * @since 4.9.0
-	 *
-	 * @param string $email_text      Text in the email.
-	 * @param array  $new_admin_email {
-	 *     Data relating to the new network admin email address.
-	 *
-	 *     @type string $hash     The secure hash used in the confirmation link URL.
-	 *     @type string $newemail The proposed new network admin email address.
-	 * }
-	 */
-	$content = apply_filters( 'new_network_admin_email_content', $email_text, $new_admin_email );
-
-	$current_user = wp_get_current_user();
-	$content      = str_replace( '###USERNAME###', $current_user->user_login, $content );
-	$content      = str_replace( '###ADMIN_URL###', esc_url( network_admin_url( 'settings.php?network_admin_hash=' . $hash ) ), $content );
-	$content      = str_replace( '###EMAIL###', $value, $content );
-	$content      = str_replace( '###SITENAME###', wp_specialchars_decode( get_site_option( 'site_name' ), ENT_QUOTES ), $content );
-	$content      = str_replace( '###SITEURL###', network_home_url(), $content );
-
-	wp_mail(
-		$value,
-		sprintf(
-			/* translators: Email change notification email subject. %s: Network title. */
-			__( '[%s] Network Admin Email Change Request' ),
-			wp_specialchars_decode( get_site_option( 'site_name' ), ENT_QUOTES )
-		),
-		$content
-	);
-
-	if ( $switched_locale ) {
-		restore_previous_locale();
-	}
+	return WP_MS_Functions_Functions::update_network_option_new_admin_email( $old_value, $value );
 }
 
 /**
@@ -2891,90 +1571,5 @@ All at ###SITENAME###
  * @param int    $network_id  ID of the network.
  */
 function wp_network_admin_email_change_notification( $option_name, $new_email, $old_email, $network_id ) {
-	$send = true;
-
-	// Don't send the notification for an empty email address or the default 'admin_email' value.
-	if ( empty( $old_email ) || 'you@example.com' === $old_email ) {
-		$send = false;
-	}
-
-	/**
-	 * Filters whether to send the network admin email change notification email.
-	 *
-	 * @since 4.9.0
-	 *
-	 * @param bool   $send       Whether to send the email notification.
-	 * @param string $old_email  The old network admin email address.
-	 * @param string $new_email  The new network admin email address.
-	 * @param int    $network_id ID of the network.
-	 */
-	$send = apply_filters( 'send_network_admin_email_change_email', $send, $old_email, $new_email, $network_id );
-
-	if ( ! $send ) {
-		return;
-	}
-
-	/* translators: Do not translate OLD_EMAIL, NEW_EMAIL, SITENAME, SITEURL: those are placeholders. */
-	$email_change_text = __(
-		'Hi,
-
-This notice confirms that the network admin email address was changed on ###SITENAME###.
-
-The new network admin email address is ###NEW_EMAIL###.
-
-This email has been sent to ###OLD_EMAIL###
-
-Regards,
-All at ###SITENAME###
-###SITEURL###'
-	);
-
-	$email_change_email = array(
-		'to'      => $old_email,
-		/* translators: Network admin email change notification email subject. %s: Network title. */
-		'subject' => __( '[%s] Network Admin Email Changed' ),
-		'message' => $email_change_text,
-		'headers' => '',
-	);
-	// Get network name.
-	$network_name = wp_specialchars_decode( get_site_option( 'site_name' ), ENT_QUOTES );
-
-	/**
-	 * Filters the contents of the email notification sent when the network admin email address is changed.
-	 *
-	 * @since 4.9.0
-	 *
-	 * @param array  $email_change_email {
-	 *     Used to build wp_mail().
-	 *
-	 *     @type string $to      The intended recipient.
-	 *     @type string $subject The subject of the email.
-	 *     @type string $message The content of the email.
-	 *         The following strings have a special meaning and will get replaced dynamically:
-	 *          - `###OLD_EMAIL###` The old network admin email address.
-	 *          - `###NEW_EMAIL###` The new network admin email address.
-	 *          - `###SITENAME###`  The name of the network.
-	 *          - `###SITEURL###`   The URL to the site.
-	 *     @type string $headers Headers.
-	 * }
-	 * @param string $old_email          The old network admin email address.
-	 * @param string $new_email          The new network admin email address.
-	 * @param int    $network_id         ID of the network.
-	 */
-	$email_change_email = apply_filters( 'network_admin_email_change_email', $email_change_email, $old_email, $new_email, $network_id );
-
-	$email_change_email['message'] = str_replace( '###OLD_EMAIL###', $old_email, $email_change_email['message'] );
-	$email_change_email['message'] = str_replace( '###NEW_EMAIL###', $new_email, $email_change_email['message'] );
-	$email_change_email['message'] = str_replace( '###SITENAME###', $network_name, $email_change_email['message'] );
-	$email_change_email['message'] = str_replace( '###SITEURL###', home_url(), $email_change_email['message'] );
-
-	wp_mail(
-		$email_change_email['to'],
-		sprintf(
-			$email_change_email['subject'],
-			$network_name
-		),
-		$email_change_email['message'],
-		$email_change_email['headers']
-	);
+	return WP_MS_Functions_Functions::wp_network_admin_email_change_notification( $option_name, $new_email, $old_email, $network_id );
 }
