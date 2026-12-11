@@ -15,6 +15,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Widget_Factory {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( 'wp_registered_widgets' ) );
+	}
+
 
 	/**
 	 * Prefix for the key under which a widget registered as an instance is stored.
@@ -43,7 +50,9 @@ class WP_Widget_Factory {
 	 *
 	 * @since 4.3.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		WP_Plugin_Functions::add_action( 'widgets_init', array( $this, '_register_widgets' ), 100 );
 	}
 
@@ -104,7 +113,7 @@ class WP_Widget_Factory {
 	 * @global array $wp_registered_widgets
 	 */
 	public function _register_widgets() {
-		global $wp_registered_widgets;
+		$wp_registered_widgets =& ( $this->wp_instance_dependencies()['wp_registered_widgets'] )( 'wp_registered_widgets' );
 		$keys       = array_keys( $this->widgets );
 		$registered = array_keys( $wp_registered_widgets );
 		$registered = array_map( '_get_widget_id_base', $registered );

@@ -718,7 +718,7 @@ $GLOBALS['wp'] = new WP();
  *
  * @global WP_Widget_Factory $wp_widget_factory
  */
-$GLOBALS['wp_widget_factory'] = new WP_Widget_Factory();
+$GLOBALS['wp_widget_factory'] = new WP_Widget_Factory( _wp_compose_instance_dependencies( array( 'wp_registered_widgets' ) ) );
 
 /**
  * WordPress User Roles
