@@ -256,7 +256,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return string The formatted link string.
 	 */
 	protected function get_edit_link( $args, $link_text, $css_class = '' ) {
-		$url = WP_Functions_Functions::add_query_arg( $args, 'edit.php' );
+		$url = \add_query_arg( $args, 'edit.php' );
 
 		$class_html   = '';
 		$aria_current = '';
@@ -322,11 +322,11 @@ class WP_Posts_List_Table extends WP_List_Table {
 					$this->user_posts_count,
 					'posts'
 				),
-				WP_Functions_Functions::number_format_i18n( $this->user_posts_count )
+				\number_format_i18n( $this->user_posts_count )
 			);
 
 			$mine = array(
-				'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $mine_args, 'edit.php' ) ),
+				'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( $mine_args, 'edit.php' ) ),
 				'label'   => $mine_inner_html,
 				'current' => isset( $_GET['author'] ) && ( $current_user_id === (int) $_GET['author'] ),
 			);
@@ -342,11 +342,11 @@ class WP_Posts_List_Table extends WP_List_Table {
 				$total_posts,
 				'posts'
 			),
-			WP_Functions_Functions::number_format_i18n( $total_posts )
+			\number_format_i18n( $total_posts )
 		);
 
 		$status_links['all'] = array(
-			'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $all_args, 'edit.php' ) ),
+			'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( $all_args, 'edit.php' ) ),
 			'label'   => $all_inner_html,
 			'current' => $this->is_base_request() || isset( $_REQUEST['all_posts'] ),
 		);
@@ -369,11 +369,11 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 			$status_label = sprintf(
 				WP_L10n_Functions::translate_nooped_plural( $status->label_count, $num_posts->$status_name ),
-				WP_Functions_Functions::number_format_i18n( $num_posts->$status_name )
+				\number_format_i18n( $num_posts->$status_name )
 			);
 
 			$status_links[ $status_name ] = array(
-				'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $status_args, 'edit.php' ) ),
+				'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( $status_args, 'edit.php' ) ),
 				'label'   => $status_label,
 				'current' => isset( $_REQUEST['post_status'] ) && $status_name === $_REQUEST['post_status'],
 			);
@@ -393,12 +393,12 @@ class WP_Posts_List_Table extends WP_List_Table {
 					$this->sticky_posts_count,
 					'posts'
 				),
-				WP_Functions_Functions::number_format_i18n( $this->sticky_posts_count )
+				\number_format_i18n( $this->sticky_posts_count )
 			);
 
 			$sticky_link = array(
 				'sticky' => array(
-					'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $sticky_args, 'edit.php' ) ),
+					'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( $sticky_args, 'edit.php' ) ),
 					'label'   => $sticky_inner_html,
 					'current' => ! empty( $_REQUEST['show_sticky'] ),
 				),

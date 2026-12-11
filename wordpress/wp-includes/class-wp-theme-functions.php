@@ -465,7 +465,7 @@ class WP_Theme_Functions {
 			'requires_php' => ! empty( $theme->get( 'RequiresPHP' ) ) ? $theme->get( 'RequiresPHP' ) : '',
 		);
 
-		$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requirements['requires'] );
+		$compatible_wp  = \is_wp_version_compatible( $requirements['requires'] );
 		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requirements['requires_php'] );
 
 		if ( ! $compatible_wp && ! $compatible_php ) {
@@ -2302,7 +2302,7 @@ class WP_Theme_Functions {
 	public static function wp_customize_url( $stylesheet = '' ) {
 		$url = WP_Link_Template_Functions::admin_url( 'customize.php' );
 		if ( $stylesheet ) {
-			$url = WP_Functions_Functions::add_query_arg( 'theme', urlencode( $stylesheet ), $url );
+			$url = \add_query_arg( 'theme', urlencode( $stylesheet ), $url );
 		}
 		return WP_Formatting_Functions::esc_url( $url );
 	}
@@ -2529,7 +2529,7 @@ class WP_Theme_Functions {
 
 		$requirements = WP_Theme_Functions::validate_theme_requirements( $stylesheet );
 		if ( WP_Load_Functions::is_wp_error( $requirements ) ) {
-			WP_Functions_Functions::wp_die( $requirements );
+			\wp_die( $requirements );
 		}
 
 		$_sidebars_widgets = null;

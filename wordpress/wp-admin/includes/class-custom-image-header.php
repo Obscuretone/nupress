@@ -666,7 +666,7 @@ class Custom_Image_Header {
 			}
 			?>
 	</p>
-	<form enctype="multipart/form-data" id="upload-form" class="wp-upload-form" method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'step', 2 ) ); ?>">
+	<form enctype="multipart/form-data" id="upload-form" class="wp-upload-form" method="post" action="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( 'step', 2 ) ); ?>">
 	<p>
 		<label for="upload"><?php _e( 'Choose an image from your computer:' ); ?></label><br />
 		<input type="file" id="upload" name="import" />
@@ -675,7 +675,7 @@ class Custom_Image_Header {
 			<?php WP_Admin_Template_Functions::submit_button( _x( 'Upload', 'verb' ), '', 'submit', false ); ?>
 	</p>
 			<?php
-			$modal_update_href = WP_Functions_Functions::add_query_arg(
+			$modal_update_href = \add_query_arg(
 				array(
 					'page'                          => 'custom-header',
 					'step'                          => 2,
@@ -698,7 +698,7 @@ class Custom_Image_Header {
 </tbody>
 </table>
 
-<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'step', 1 ) ); ?>">
+<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( 'step', 1 ) ); ?>">
 		<?php WP_Admin_Template_Functions::submit_button( null, 'screen-reader-text', 'save-header-options', false ); ?>
 <table class="form-table" role="presentation">
 <tbody>
@@ -837,7 +837,7 @@ endif;
 		check_admin_referer( 'custom-header-upload', '_wpnonce-custom-header-upload' );
 
 		if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'uploads' ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'An error occurred while processing your header image.' ) . '</h1>' .
 				'<p>' . __( 'The active theme does not support uploading a custom header image. Please ensure your theme supports custom headers and try again.' ) . '</p>',
 				403
@@ -920,7 +920,7 @@ endif;
 			);
 
 			if ( ! $image || WP_Load_Functions::is_wp_error( $image ) ) {
-				WP_Functions_Functions::wp_die( __( 'Image could not be processed. Please go back and try again.' ), __( 'Image Processing Error' ) );
+				\wp_die( __( 'Image could not be processed. Please go back and try again.' ), __( 'Image Processing Error' ) );
 			}
 
 			/** This filter is documented in wp-admin/includes/class-custom-image-header.php */
@@ -937,7 +937,7 @@ endif;
 <div class="wrap">
 <h1><?php _e( 'Crop Header Image' ); ?></h1>
 
-<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'step', 3 ) ); ?>">
+<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( 'step', 3 ) ); ?>">
 	<p class="hide-if-no-js"><?php _e( 'Choose the part of the image you want to use as your header.' ); ?></p>
 	<p class="hide-if-js"><strong><?php _e( 'You need JavaScript to choose a part of the image.' ); ?></strong></p>
 
@@ -985,13 +985,13 @@ endif;
 		$wp_filetype   = WP_Functions_Functions::wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'] );
 
 		if ( ! WP_Post_Functions::wp_match_mime_types( 'image', $wp_filetype['type'] ) ) {
-			WP_Functions_Functions::wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
+			\wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
 		}
 
 		$file = WP_Admin_File_Functions::wp_handle_upload( $uploaded_file, $overrides );
 
 		if ( isset( $file['error'] ) ) {
-			WP_Functions_Functions::wp_die( $file['error'], __( 'Image Upload Error' ) );
+			\wp_die( $file['error'], __( 'Image Upload Error' ) );
 		}
 
 		$url      = $file['url'];
@@ -1025,7 +1025,7 @@ endif;
 		check_admin_referer( 'custom-header-crop-image' );
 
 		if ( ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'uploads' ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'An error occurred while processing your header image.' ) . '</h1>' .
 				'<p>' . __( 'The active theme does not support uploading a custom header image. Please ensure your theme supports custom headers and try again.' ) . '</p>',
 				403
@@ -1036,7 +1036,7 @@ endif;
 			&& ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-height' )
 			&& ! WP_Theme_Functions::current_theme_supports( 'custom-header', 'flex-width' )
 		) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'An error occurred while processing your header image.' ) . '</h1>' .
 				'<p>' . __( 'The active theme does not support a flexible sized header image.' ) . '</p>',
 				403
@@ -1079,7 +1079,7 @@ endif;
 		}
 
 		if ( ! $cropped || WP_Load_Functions::is_wp_error( $cropped ) ) {
-			WP_Functions_Functions::wp_die( __( 'Image could not be processed. Please go back and try again.' ), __( 'Image Processing Error' ) );
+			\wp_die( __( 'Image could not be processed. Please go back and try again.' ), __( 'Image Processing Error' ) );
 		}
 
 		/** This filter is documented in wp-admin/includes/class-custom-image-header.php */
@@ -1127,7 +1127,7 @@ endif;
 	 */
 	public function admin_page() {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to customize headers.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to customize headers.' ) );
 		}
 
 		$step = $this->step();

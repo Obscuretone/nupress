@@ -11,7 +11,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage themes for this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to manage themes for this site.' ) );
 }
 
 \get_current_screen()->add_help_tab( WP_Admin_MS_Functions::get_site_screen_help_tab_args() );
@@ -34,27 +34,27 @@ $s = $_REQUEST['s'] ?? '';
 // Clean up request URI from temporary args for screen options/paging uri's to work as expected.
 $temp_args              = array( 'enabled', 'disabled', 'error' );
 $_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( $temp_args, $_SERVER['REQUEST_URI'] );
-$referer                = WP_Functions_Functions::remove_query_arg( $temp_args, WP_Functions_Functions::wp_get_referer() );
+$referer                = WP_Functions_Functions::remove_query_arg( $temp_args, \wp_get_referer() );
 
 if ( ! empty( $_REQUEST['paged'] ) ) {
-	$referer = WP_Functions_Functions::add_query_arg( 'paged', (int) $_REQUEST['paged'], $referer );
+	$referer = \add_query_arg( 'paged', (int) $_REQUEST['paged'], $referer );
 }
 
 $id = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : 0;
 
 if ( ! $id ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid site ID.' ) );
+	\wp_die( __( 'Invalid site ID.' ) );
 }
 
 $wp_list_table->prepare_items();
 
 $details = WP_MS_Site_Functions::get_site( $id );
 if ( ! $details ) {
-	WP_Functions_Functions::wp_die( __( 'The requested site does not exist.' ) );
+	\wp_die( __( 'The requested site does not exist.' ) );
 }
 
 if ( ! WP_Admin_MS_Functions::can_edit_network( $details->site_id ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 $is_main_site = WP_Functions_Functions::is_main_site( $id );
@@ -147,7 +147,7 @@ if ( $action ) {
 	\restore_current_blog();
 
 	wp_safe_redirect(
-		WP_Functions_Functions::add_query_arg(
+		\add_query_arg(
 			array(
 				'id'    => $id,
 				$action => $n,
@@ -198,7 +198,7 @@ if ( isset( $_GET['enabled'] ) ) {
 	}
 
 	WP_Functions_Functions::wp_admin_notice(
-		sprintf( $message, WP_Functions_Functions::number_format_i18n( $enabled ) ),
+		sprintf( $message, \number_format_i18n( $enabled ) ),
 		array(
 			'type'        => 'success',
 			'dismissible' => true,
@@ -215,7 +215,7 @@ if ( isset( $_GET['enabled'] ) ) {
 	}
 
 	WP_Functions_Functions::wp_admin_notice(
-		sprintf( $message, WP_Functions_Functions::number_format_i18n( $disabled ) ),
+		sprintf( $message, \number_format_i18n( $disabled ) ),
 		array(
 			'type'        => 'success',
 			'dismissible' => true,

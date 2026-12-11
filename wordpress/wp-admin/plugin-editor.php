@@ -15,7 +15,7 @@ if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin(
 }
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'edit_plugins' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit plugins for this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to edit plugins for this site.' ) );
 }
 
 // Used in the HTML title tag.
@@ -102,7 +102,7 @@ if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 		}
 	} else {
 		wp_redirect(
-			WP_Functions_Functions::add_query_arg(
+			\add_query_arg(
 				array(
 					'a'      => 1, // This means "success" for some reason.
 					'plugin' => $plugin,
@@ -119,7 +119,7 @@ if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 $editable_extensions = WP_Admin_File_Functions::wp_get_plugin_file_editable_extensions( $plugin );
 
 if ( ! is_file( $real_file ) ) {
-	WP_Functions_Functions::wp_die( sprintf( '<p>%s</p>', __( 'File does not exist! Please double check the name and try again.' ) ) );
+	\wp_die( sprintf( '<p>%s</p>', __( 'File does not exist! Please double check the name and try again.' ) ) );
 } else {
 	// Get the extension of the file.
 	if ( preg_match( '/\.([^.]+)$/', $real_file, $matches ) ) {
@@ -127,7 +127,7 @@ if ( ! is_file( $real_file ) ) {
 
 		// If extension is not in the acceptable list, skip it.
 		if ( ! in_array( $extension, $editable_extensions, true ) ) {
-			WP_Functions_Functions::wp_die( sprintf( '<p>%s</p>', __( 'Files of this type are not editable.' ) ) );
+			\wp_die( sprintf( '<p>%s</p>', __( 'Files of this type are not editable.' ) ) );
 		}
 	}
 }
@@ -350,7 +350,7 @@ printf(
 $dismissed_pointers = explode( ',', (string) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'dismissed_wp_pointers', true ) );
 if ( ! in_array( 'plugin_editor_notice', $dismissed_pointers, true ) ) :
 	// Get a back URL.
-	$referer = WP_Functions_Functions::wp_get_referer();
+	$referer = \wp_get_referer();
 
 	$excluded_referer_basenames = array( 'plugin-editor.php', 'wp-login.php' );
 

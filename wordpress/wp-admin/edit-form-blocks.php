@@ -61,7 +61,7 @@ if ( ! empty( $post->post_name ) ) {
 $preload_paths = array(
 	'/wp/v2/types?context=view',
 	'/wp/v2/taxonomies?context=view',
-	WP_Functions_Functions::add_query_arg( 'context', 'edit', $rest_path ),
+	\add_query_arg( 'context', 'edit', $rest_path ),
 	sprintf( '/wp/v2/types/%s?context=edit', $post_type ),
 	'/wp/v2/users/me',
 	array( WP_REST_Api_Functions::rest_get_route_for_post_type_items( 'attachment' ), 'OPTIONS' ),
@@ -112,7 +112,7 @@ $preload_paths = array(
 			'show_on_front',
 		)
 	),
-	WP_Functions_Functions::add_query_arg(
+	\add_query_arg(
 		'slug',
 		// @link https://github.com/WordPress/gutenberg/blob/e093fefd041eb6cc4a4e7f67b92ab54fd75c8858/packages/core-data/src/private-selectors.ts#L244-L254
 		$template_lookup_slug,
@@ -185,7 +185,7 @@ if ( ! empty( $registered_sources ) ) {
 
 // Get admin url for handling meta boxes.
 $meta_box_url = WP_Link_Template_Functions::admin_url( 'post.php' );
-$meta_box_url = WP_Functions_Functions::add_query_arg(
+$meta_box_url = \add_query_arg(
 	array(
 		'post'                  => $post->ID,
 		'action'                => 'edit',

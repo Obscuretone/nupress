@@ -134,17 +134,17 @@ class WP_REST_Abilities_V1_List_Controller extends WP_REST_Controller {
 		$response->header( 'X-WP-TotalPages', (string) $max_pages );
 
 		$query_params = $request->get_query_params();
-		$base         = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $query_params ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
+		$base         = \add_query_arg( WP_Formatting_Functions::urlencode_deep( $query_params ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
 
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
-			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
+			$prev_link = \add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 
 		if ( $page < $max_pages ) {
 			$next_page = $page + 1;
-			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
+			$next_link = \add_query_arg( 'page', $next_page, $base );
 			$response->link_header( 'next', $next_link );
 		}
 

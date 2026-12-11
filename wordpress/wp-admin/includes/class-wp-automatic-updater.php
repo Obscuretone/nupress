@@ -1950,7 +1950,7 @@ Thanks! -- The WordPress Team"
 
 		$needle_start = "###### wp_scraping_result_start:$scrape_key ######";
 		$needle_end   = "###### wp_scraping_result_end:$scrape_key ######";
-		$url          = WP_Functions_Functions::add_query_arg( $scrape_params, WP_Link_Template_Functions::home_url( '/' ) );
+		$url          = \add_query_arg( $scrape_params, WP_Link_Template_Functions::home_url( '/' ) );
 
 		/** This filter is documented in wp-includes/class-wp-http-streams.php */
 		$sslverify = apply_filters( 'https_local_ssl_verify', false, $url );

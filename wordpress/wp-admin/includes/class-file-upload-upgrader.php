@@ -54,7 +54,7 @@ class File_Upload_Upgrader {
 	public function __construct( $form, $urlholder ) {
 
 		if ( empty( $_FILES[ $form ]['name'] ) && empty( $_GET[ $urlholder ] ) ) {
-			WP_Functions_Functions::wp_die( __( 'Please select a file' ) );
+			\wp_die( __( 'Please select a file' ) );
 		}
 
 		// Handle a newly uploaded file. Else, assume it's already been uploaded.
@@ -66,7 +66,7 @@ class File_Upload_Upgrader {
 			$file      = WP_Admin_File_Functions::wp_handle_upload( $_FILES[ $form ], $overrides );
 
 			if ( isset( $file['error'] ) ) {
-				WP_Functions_Functions::wp_die( $file['error'] );
+				\wp_die( $file['error'] );
 			}
 
 			if ( 'pluginzip' === $form || 'themezip' === $form ) {
@@ -79,14 +79,14 @@ class File_Upload_Upgrader {
 							WP_Link_Template_Functions::self_admin_url( 'plugin-install.php' ),
 							__( 'Return to the Plugin Installer' )
 						);
-						WP_Functions_Functions::wp_die( __( 'Incompatible Archive.' ) . '<br />' . $plugins_page );
+						\wp_die( __( 'Incompatible Archive.' ) . '<br />' . $plugins_page );
 					} else {
 						$themes_page = sprintf(
 							'<a href="%s" target="_parent">%s</a>',
 							WP_Link_Template_Functions::self_admin_url( 'theme-install.php' ),
 							__( 'Return to the Theme Installer' )
 						);
-						WP_Functions_Functions::wp_die( __( 'Incompatible Archive.' ) . '<br />' . $themes_page );
+						\wp_die( __( 'Incompatible Archive.' ) . '<br />' . $themes_page );
 					}
 				}
 			}
@@ -115,7 +115,7 @@ class File_Upload_Upgrader {
 			$this->id   = (int) $_GET[ $urlholder ];
 			$attachment = \get_post( $this->id );
 			if ( empty( $attachment ) ) {
-				WP_Functions_Functions::wp_die( __( 'Please select a file' ) );
+				\wp_die( __( 'Please select a file' ) );
 			}
 
 			$this->filename = $attachment->post_title;
@@ -124,14 +124,14 @@ class File_Upload_Upgrader {
 			// Else, It's set to something, Back compat for plugins using the old (pre-3.3) File_Uploader handler.
 			$uploads = WP_Functions_Functions::wp_upload_dir();
 			if ( ! ( $uploads && false === $uploads['error'] ) ) {
-				WP_Functions_Functions::wp_die( $uploads['error'] );
+				\wp_die( $uploads['error'] );
 			}
 
 			$this->filename = WP_Formatting_Functions::sanitize_file_name( $_GET[ $urlholder ] );
 			$this->package  = $uploads['basedir'] . '/' . $this->filename;
 
 			if ( ! str_starts_with( realpath( $this->package ), realpath( $uploads['basedir'] ) ) ) {
-				WP_Functions_Functions::wp_die( __( 'Please select a file' ) );
+				\wp_die( __( 'Please select a file' ) );
 			}
 		}
 	}

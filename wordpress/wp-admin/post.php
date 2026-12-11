@@ -17,7 +17,7 @@ $submenu_file = 'edit.php';
 $action = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['action'] ) : '';
 
 if ( isset( $_GET['post'] ) && isset( $_POST['post_ID'] ) && (int) $_GET['post'] !== (int) $_POST['post_ID'] ) {
-	WP_Functions_Functions::wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
+	\wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
 } elseif ( isset( $_GET['post'] ) ) {
 	$post_id = (int) $_GET['post'];
 } elseif ( isset( $_POST['post_ID'] ) ) {
@@ -44,7 +44,7 @@ if ( $post ) {
 }
 
 if ( isset( $_POST['post_type'] ) && $post && $post_type !== $_POST['post_type'] ) {
-	WP_Functions_Functions::wp_die( __( 'A post type mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
+	\wp_die( __( 'A post type mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
 }
 
 if ( isset( $_POST['deletepost'] ) ) {
@@ -53,7 +53,7 @@ if ( isset( $_POST['deletepost'] ) ) {
 	$action = 'preview';
 }
 
-$sendback = WP_Functions_Functions::wp_get_referer();
+$sendback = \wp_get_referer();
 if ( ! $sendback ||
 	str_contains( $sendback, 'post.php' ) ||
 	str_contains( $sendback, 'post-new.php' ) ) {
@@ -62,7 +62,7 @@ if ( ! $sendback ||
 	} else {
 		$sendback = WP_Link_Template_Functions::admin_url( 'edit.php' );
 		if ( ! empty( $post_type ) ) {
-			$sendback = WP_Functions_Functions::add_query_arg( 'post_type', $post_type, $sendback );
+			$sendback = \add_query_arg( 'post_type', $post_type, $sendback );
 		}
 	}
 } else {
@@ -136,23 +136,23 @@ switch ( $action ) {
 		}
 
 		if ( ! $post ) {
-			WP_Functions_Functions::wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ), 404 );
+			\wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ), 404 );
 		}
 
 		if ( ! $post_type_object ) {
-			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
+			\wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
 		if ( ! in_array( $typenow, \get_post_types( array( 'show_ui' => true ) ), true ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ), 403 );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this item.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to edit this item.' ), 403 );
 		}
 
 		if ( 'trash' === $post->post_status ) {
-			WP_Functions_Functions::wp_die( __( 'You cannot edit this item because it is in the Trash. Please restore it and try again.' ), 409 );
+			\wp_die( __( 'You cannot edit this item because it is in the Trash. Please restore it and try again.' ), 409 );
 		}
 
 		if ( ! empty( $_GET['get-post-lock'] ) ) {
@@ -251,30 +251,30 @@ switch ( $action ) {
 		check_admin_referer( 'trash-post_' . $post_id );
 
 		if ( ! $post ) {
-			WP_Functions_Functions::wp_die( __( 'The item you are trying to move to the Trash no longer exists.' ), 410 );
+			\wp_die( __( 'The item you are trying to move to the Trash no longer exists.' ), 410 );
 		}
 
 		if ( ! $post_type_object ) {
-			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
+			\wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ), 403 );
 		}
 
 		$user_id = WP_Admin_Post_Functions::wp_check_post_lock( $post_id );
 		if ( $user_id ) {
 			$user = get_userdata( $user_id );
 			/* translators: %s: User's display name. */
-			WP_Functions_Functions::wp_die( sprintf( __( 'You cannot move this item to the Trash. %s is currently editing.' ), $user->display_name ), 409 );
+			\wp_die( sprintf( __( 'You cannot move this item to the Trash. %s is currently editing.' ), $user->display_name ), 409 );
 		}
 
 		if ( ! WP_Post_Functions::wp_trash_post( $post_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Error in moving the item to Trash.' ), 500 );
+			\wp_die( __( 'Error in moving the item to Trash.' ), 500 );
 		}
 
 		wp_redirect(
-			WP_Functions_Functions::add_query_arg(
+			\add_query_arg(
 				array(
 					'trashed' => 1,
 					'ids'     => $post_id,
@@ -288,22 +288,22 @@ switch ( $action ) {
 		check_admin_referer( 'untrash-post_' . $post_id );
 
 		if ( ! $post ) {
-			WP_Functions_Functions::wp_die( __( 'The item you are trying to restore from the Trash no longer exists.' ), 410 );
+			\wp_die( __( 'The item you are trying to restore from the Trash no longer exists.' ), 410 );
 		}
 
 		if ( ! $post_type_object ) {
-			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
+			\wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ), 403 );
 		}
 
 		if ( ! WP_Post_Functions::wp_untrash_post( $post_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Error in restoring the item from Trash.' ), 500 );
+			\wp_die( __( 'Error in restoring the item from Trash.' ), 500 );
 		}
 
-		$sendback = WP_Functions_Functions::add_query_arg(
+		$sendback = \add_query_arg(
 			array(
 				'untrashed' => 1,
 				'ids'       => $post_id,
@@ -317,29 +317,29 @@ switch ( $action ) {
 		check_admin_referer( 'delete-post_' . $post_id );
 
 		if ( ! $post ) {
-			WP_Functions_Functions::wp_die( __( 'This item has already been deleted.' ), 410 );
+			\wp_die( __( 'This item has already been deleted.' ), 410 );
 		}
 
 		if ( ! $post_type_object ) {
-			WP_Functions_Functions::wp_die( __( 'Invalid post type.' ), 400 );
+			\wp_die( __( 'Invalid post type.' ), 400 );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete this item.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to delete this item.' ), 403 );
 		}
 
 		if ( 'attachment' === $post->post_type ) {
 			$force = ( ! MEDIA_TRASH );
 			if ( ! \wp_delete_attachment( $post_id, $force ) ) {
-				WP_Functions_Functions::wp_die( __( 'Error in deleting the attachment.' ), 500 );
+				\wp_die( __( 'Error in deleting the attachment.' ), 500 );
 			}
 		} else {
 			if ( ! \wp_delete_post( $post_id, true ) ) {
-				WP_Functions_Functions::wp_die( __( 'Error in deleting the item.' ), 500 );
+				\wp_die( __( 'Error in deleting the item.' ), 500 );
 			}
 		}
 
-		wp_redirect( WP_Functions_Functions::add_query_arg( 'deleted', 1, $sendback ) );
+		wp_redirect( \add_query_arg( 'deleted', 1, $sendback ) );
 		exit;
 
 	case 'preview':
@@ -359,7 +359,7 @@ switch ( $action ) {
 			WP_User_Functions::update_user_meta( $current_user_id, 'enable_custom_fields', ! $enable_custom_fields );
 		}
 
-		wp_safe_redirect( WP_Functions_Functions::wp_get_referer() );
+		wp_safe_redirect( \wp_get_referer() );
 		exit;
 
 	default:

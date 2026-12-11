@@ -41,7 +41,7 @@ class WP_Blocks_Comments_Title_Functions {
 							'%1$s responses to &#8220;%2$s&#8221;',
 							$comments_count
 						),
-						WP_Functions_Functions::number_format_i18n( $comments_count ),
+						\number_format_i18n( $comments_count ),
 						$post_title
 					);
 				}
@@ -51,7 +51,7 @@ class WP_Blocks_Comments_Title_Functions {
 				$comments_title = sprintf(
 					/* translators: %s: Number of comments. */
 					_n( '%s response', '%s responses', $comments_count ),
-					WP_Functions_Functions::number_format_i18n( $comments_count )
+					\number_format_i18n( $comments_count )
 				);
 			}
 		} elseif ( $show_post_title ) {

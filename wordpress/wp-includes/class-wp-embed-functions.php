@@ -242,7 +242,7 @@ class WP_Embed_Functions {
 		$path_conflict = \get_page_by_path( str_replace( WP_Link_Template_Functions::home_url(), '', $embed_url ), OBJECT, \get_post_types( array( 'public' => true ) ) );
 
 		if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) || $path_conflict ) {
-			$embed_url = WP_Functions_Functions::add_query_arg( array( 'embed' => 'true' ), WP_Link_Template_Functions::get_permalink( $post ) );
+			$embed_url = \add_query_arg( array( 'embed' => 'true' ), WP_Link_Template_Functions::get_permalink( $post ) );
 		}
 
 		/**
@@ -261,7 +261,7 @@ class WP_Embed_Functions {
 		$url = WP_REST_Api_Functions::rest_url( 'oembed/1.0/embed' );
 
 		if ( '' !== $permalink ) {
-			$url = WP_Functions_Functions::add_query_arg(
+			$url = \add_query_arg(
 				array(
 					'url'    => urlencode( $permalink ),
 					'format' => ( 'json' !== $format ) ? $format : false,
@@ -545,7 +545,7 @@ class WP_Embed_Functions {
 
 		if ( ! class_exists( 'SimpleXMLElement' ) ) {
 			WP_Functions_Functions::status_header( 501 );
-			die( WP_Functions_Functions::get_status_header_desc( 501 ) );
+			die( \get_status_header_desc( 501 ) );
 		}
 
 		$result = WP_Embed_Functions::_oembed_create_xml( $data );
@@ -553,7 +553,7 @@ class WP_Embed_Functions {
 		// Bail if there's no XML.
 		if ( ! $result ) {
 			WP_Functions_Functions::status_header( 501 );
-			die( WP_Functions_Functions::get_status_header_desc( 501 ) );
+			die( \get_status_header_desc( 501 ) );
 		}
 
 		if ( ! headers_sent() ) {
@@ -859,7 +859,7 @@ class WP_Embed_Functions {
 						'%s <span class="screen-reader-text">Comments</span>',
 						WP_Comment_Template_Functions::get_comments_number()
 					),
-					WP_Functions_Functions::number_format_i18n( WP_Comment_Template_Functions::get_comments_number() )
+					\number_format_i18n( WP_Comment_Template_Functions::get_comments_number() )
 				);
 				?>
 		</a>

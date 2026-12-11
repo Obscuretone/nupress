@@ -497,7 +497,7 @@ class WP_Debug_Data {
 							'value' => sprintf(
 								/* translators: 1: Percentage used, 2: Total memory, 3: Free memory */
 								__( '%1$s%% of %2$s (%3$s free)' ),
-								WP_Functions_Functions::number_format_i18n( ( $opcache_status['interned_strings_usage']['used_memory'] / $opcache_status['interned_strings_usage']['buffer_size'] ) * 100, 2 ),
+								\number_format_i18n( ( $opcache_status['interned_strings_usage']['used_memory'] / $opcache_status['interned_strings_usage']['buffer_size'] ) * 100, 2 ),
 								WP_Functions_Functions::size_format( $opcache_status['interned_strings_usage']['buffer_size'] ),
 								WP_Functions_Functions::size_format( $opcache_status['interned_strings_usage']['free_memory'] )
 							),
@@ -515,7 +515,7 @@ class WP_Debug_Data {
 						'value' => sprintf(
 							/* translators: %s: Hit rate percentage */
 							__( '%s%%' ),
-							WP_Functions_Functions::number_format_i18n( $opcache_status['opcache_statistics']['opcache_hit_rate'], 2 )
+							\number_format_i18n( $opcache_status['opcache_statistics']['opcache_hit_rate'], 2 )
 						),
 						'debug' => round( $opcache_status['opcache_statistics']['opcache_hit_rate'], 2 ),
 					);
@@ -609,7 +609,7 @@ class WP_Debug_Data {
 		);
 		$fields['server-time'] = array(
 			'label' => __( 'Current Server time' ),
-			'value' => isset( $_SERVER['REQUEST_TIME'] ) ? WP_Functions_Functions::wp_date( 'c', (int) $_SERVER['REQUEST_TIME'] ) : __( 'Unable to determine server time' ),
+			'value' => isset( $_SERVER['REQUEST_TIME'] ) ? \wp_date( 'c', (int) $_SERVER['REQUEST_TIME'] ) : __( 'Unable to determine server time' ),
 		);
 
 		return array(

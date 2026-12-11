@@ -60,7 +60,7 @@ class WP_Blocks_Post_Date_Functions {
 			}
 		} else {
 			$format         = empty( $attributes['format'] ) ? WP_Option_Functions::get_option( 'date_format' ) : $attributes['format'];
-			$formatted_date = WP_Functions_Functions::wp_date( $format, $post_timestamp );
+			$formatted_date = \wp_date( $format, $post_timestamp );
 		}
 
 		if ( isset( $attributes['textAlign'] ) ) {

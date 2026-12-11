@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
 }
 
 // Used in the HTML title tag.
@@ -73,7 +73,7 @@ unset( $help_sidebar_content );
 global $wp_rewrite;
 
 $home_path           = WP_Admin_File_Functions::get_home_path();
-$iis7_permalinks     = WP_Functions_Functions::iis7_supports_permalinks();
+$iis7_permalinks     = \iis7_supports_permalinks();
 $permalink_structure = WP_Option_Functions::get_option( 'permalink_structure' );
 
 $index_php_prefix = '';

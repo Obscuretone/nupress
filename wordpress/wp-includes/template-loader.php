@@ -55,7 +55,7 @@ if ( \is_robots() ) {
 	do_action( 'do_favicon' );
 	return;
 } elseif ( \is_feed() ) {
-	WP_Functions_Functions::do_feed();
+	\do_feed();
 	return;
 } elseif ( \is_trackback() ) {
 	require ABSPATH . 'wp-trackback.php';
@@ -133,7 +133,7 @@ if ( WP_Load_Functions::wp_using_themes() ) {
 	} elseif ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
 		$theme = WP_Theme_Functions::wp_get_theme();
 		if ( $theme->errors() ) {
-			WP_Functions_Functions::wp_die( $theme->errors() );
+			\wp_die( $theme->errors() );
 		}
 	}
 	return;

@@ -481,7 +481,7 @@ WP_Functions_Functions::wp_admin_notice(
  */
 do_action( 'post_edit_form_tag', $post );
 
-$referer = WP_Functions_Functions::wp_get_referer();
+$referer = \wp_get_referer();
 ?>
 >
 <?php WP_Functions_Functions::wp_nonce_field( $nonce_action ); ?>
@@ -497,7 +497,7 @@ $referer = WP_Functions_Functions::wp_get_referer();
 	<?php
 }
 if ( 'draft' !== WP_Post_Functions::get_post_status( $post ) ) {
-	WP_Functions_Functions::wp_original_referer_field( true, 'previous' );
+	\wp_original_referer_field( true, 'previous' );
 }
 
 echo $form_extra;

@@ -649,7 +649,7 @@ class WP_Revision_Functions {
 			$id = (int) $request_get['preview_id'];
 
 			if ( false === wp_verify_nonce( $request_get['preview_nonce'], 'post_preview_' . $id ) ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to preview drafts.' ), 403 );
+				\wp_die( __( 'Sorry, you are not allowed to preview drafts.' ), 403 );
 			}
 
 			WP_Plugin_Functions::add_filter( 'the_preview', '_set_preview' );

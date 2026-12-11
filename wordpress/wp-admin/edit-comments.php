@@ -9,7 +9,7 @@
 /** WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit comments.' ) . '</p>',
 		403
@@ -46,8 +46,8 @@ if ( $doaction ) {
 		$doaction    = $_REQUEST['action'];
 	} elseif ( isset( $_REQUEST['ids'] ) ) {
 		$comment_ids = array_map( 'absint', explode( ',', $_REQUEST['ids'] ) );
-	} elseif ( WP_Functions_Functions::wp_get_referer() ) {
-		wp_safe_redirect( WP_Functions_Functions::wp_get_referer() );
+	} elseif ( \wp_get_referer() ) {
+		wp_safe_redirect( \wp_get_referer() );
 		exit;
 	}
 
@@ -70,9 +70,9 @@ if ( $doaction ) {
 			'unapproved',
 			'ids',
 		),
-		WP_Functions_Functions::wp_get_referer()
+		\wp_get_referer()
 	);
-	$redirect_to = WP_Functions_Functions::add_query_arg( 'paged', $pagenum, $redirect_to );
+	$redirect_to = \add_query_arg( 'paged', $pagenum, $redirect_to );
 
 	WP_Comment_Functions::wp_defer_comment_counting( true );
 
@@ -123,28 +123,28 @@ if ( $doaction ) {
 	WP_Comment_Functions::wp_defer_comment_counting( false );
 
 	if ( $approved ) {
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'approved', $approved, $redirect_to );
+		$redirect_to = \add_query_arg( 'approved', $approved, $redirect_to );
 	}
 	if ( $unapproved ) {
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'unapproved', $unapproved, $redirect_to );
+		$redirect_to = \add_query_arg( 'unapproved', $unapproved, $redirect_to );
 	}
 	if ( $spammed ) {
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'spammed', $spammed, $redirect_to );
+		$redirect_to = \add_query_arg( 'spammed', $spammed, $redirect_to );
 	}
 	if ( $unspammed ) {
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'unspammed', $unspammed, $redirect_to );
+		$redirect_to = \add_query_arg( 'unspammed', $unspammed, $redirect_to );
 	}
 	if ( $trashed ) {
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'trashed', $trashed, $redirect_to );
+		$redirect_to = \add_query_arg( 'trashed', $trashed, $redirect_to );
 	}
 	if ( $untrashed ) {
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'untrashed', $untrashed, $redirect_to );
+		$redirect_to = \add_query_arg( 'untrashed', $untrashed, $redirect_to );
 	}
 	if ( $deleted ) {
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'deleted', $deleted, $redirect_to );
+		$redirect_to = \add_query_arg( 'deleted', $deleted, $redirect_to );
 	}
 	if ( $trashed || $spammed ) {
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'ids', implode( ',', $comment_ids ), $redirect_to );
+		$redirect_to = \add_query_arg( 'ids', implode( ',', $comment_ids ), $redirect_to );
 	}
 
 	wp_safe_redirect( $redirect_to );
@@ -173,7 +173,7 @@ if ( $post_id ) {
 		$title = sprintf(
 			/* translators: 1: Comments count, 2: Post title. */
 			__( 'Comments (%1$s) on &#8220;%2$s&#8221;' ),
-			WP_Functions_Functions::number_format_i18n( $comments_count->moderated ),
+			\number_format_i18n( $comments_count->moderated ),
 			$draft_or_post_title
 		);
 	} else {
@@ -192,7 +192,7 @@ if ( $post_id ) {
 		$title = sprintf(
 			/* translators: %s: Comments count. */
 			__( 'Comments (%s)' ),
-			WP_Functions_Functions::number_format_i18n( $comments_count->moderated )
+			\number_format_i18n( $comments_count->moderated )
 		);
 	} else {
 		// Used in the HTML title tag.

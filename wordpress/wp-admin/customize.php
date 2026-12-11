@@ -13,7 +13,7 @@ define( 'IFRAME_REQUEST', true );
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to customize this site.' ) . '</p>',
 		403
@@ -30,7 +30,7 @@ if ( $wp_customize->changeset_post_id() ) {
 	$changeset_post = \get_post( $wp_customize->changeset_post_id() );
 
 	if ( ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'customize_changeset' )->cap->edit_post, $changeset_post->ID ) ) {
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to edit this changeset.' ) . '</p>',
 			403
@@ -67,7 +67,7 @@ if ( $wp_customize->changeset_post_id() ) {
 		<?php
 		$script = ob_get_clean();
 
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			'<h1>' . __( 'Your scheduled changes just published' ) . '</h1>' .
 			'<p><a href="' . WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( 'changeset_uuid' ) ) . '">' . __( 'Customize New Changes' ) . '</a></p>' . $script,
 			200
@@ -75,7 +75,7 @@ if ( $wp_customize->changeset_post_id() ) {
 	}
 
 	if ( in_array( WP_Post_Functions::get_post_status( $changeset_post->ID ), array( 'publish', 'trash' ), true ) ) {
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			'<h1>' . __( 'An error occurred while saving your changeset.' ) . '</h1>' .
 			'<p>' . __( 'Please try again or start a new changeset. This changeset cannot be further modified.' ) . '</p>' .
 			'<p><a href="' . WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( 'changeset_uuid' ) ) . '">' . __( 'Customize New Changes' ) . '</a></p>',
@@ -198,7 +198,7 @@ if ( is_string( $additional_body_class ) && '' !== $additional_body_class ) {
 	<form id="customize-controls" class="wrap wp-full-overlay-sidebar">
 		<div id="customize-header-actions" class="wp-full-overlay-header">
 			<?php
-			$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $wp_customize->theme()->get( 'RequiresWP' ) );
+			$compatible_wp  = \is_wp_version_compatible( $wp_customize->theme()->get( 'RequiresWP' ) );
 			$compatible_php = WP_Functions_Functions::is_php_version_compatible( $wp_customize->theme()->get( 'RequiresPHP' ) );
 			?>
 			<?php if ( $compatible_wp && $compatible_php ) : ?>

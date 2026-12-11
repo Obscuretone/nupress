@@ -17,7 +17,7 @@ class WP_Admin_MS_Deprecated_Functions {
 		WP_Functions_Functions::_deprecated_function( 'wpmu_checkAvailableSpace', '3.0.0', 'is_upload_space_available()' );
 
 		if ( ! WP_MS_Functions_Functions::is_upload_space_available() ) {
-			WP_Functions_Functions::wp_die( sprintf(
+			\wp_die( sprintf(
 				/* translators: %s: Allowed space allocation. */
 				__( 'Sorry, you have used your space allocation of %s. Please delete some files to upload more files.' ),
 				WP_Functions_Functions::size_format( WP_MS_Functions_Functions::get_space_allowed() * MB_IN_BYTES )

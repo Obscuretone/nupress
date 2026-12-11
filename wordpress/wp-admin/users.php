@@ -20,7 +20,7 @@ require_once __DIR__ . '/admin.php';
 global $current_user, $wp_roles, $wpdb, $usersearch, $blog_id;
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to list users.' ) . '</p>',
 		403
@@ -121,7 +121,7 @@ switch ( $wp_list_table->current_action() ) {
 		check_admin_referer( 'bulk-users' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to edit this user.' ), 403 );
 		}
 
 		if ( empty( $_REQUEST['users'] ) ) {
@@ -138,7 +138,7 @@ switch ( $wp_list_table->current_action() ) {
 		);
 
 		if ( ! $role || empty( $editable_roles[ $role ] ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
 		}
 
 		if ( 'none' === $role ) {
@@ -150,13 +150,13 @@ switch ( $wp_list_table->current_action() ) {
 
 		foreach ( $user_ids as $id ) {
 			if ( ! WP_Capabilities_Functions::current_user_can( 'promote_user', $id ) ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ), 403 );
+				\wp_die( __( 'Sorry, you are not allowed to edit this user.' ), 403 );
 			}
 
 			// The new role of the current user must also have the promote_users cap, be a multisite super admin and must not be empty.
 			if ( $id === $current_user->ID ) {
 				if ( '' === $role ) {
-					WP_Functions_Functions::wp_die( __( 'Sorry, you cannot remove your own role.' ), 403 );
+					\wp_die( __( 'Sorry, you cannot remove your own role.' ), 403 );
 				}
 
 				if ( $wp_roles->role_objects[ $role ]->has_cap( 'promote_users' ) || ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) ) {
@@ -169,7 +169,7 @@ switch ( $wp_list_table->current_action() ) {
 
 			// If the user doesn't already belong to the blog, bail.
 			if ( WP_Load_Functions::is_multisite() && ! WP_User_Functions::is_user_member_of_blog( $id ) ) {
-				WP_Functions_Functions::wp_die(
+				\wp_die(
 					'<h1>' . __( 'An error occurred.' ) . '</h1>' .
 					'<p>' . __( 'One of the selected users is not a member of this site.' ) . '</p>',
 					403
@@ -182,12 +182,12 @@ switch ( $wp_list_table->current_action() ) {
 			$user->set_role( $role );
 		}
 
-		wp_redirect( WP_Functions_Functions::add_query_arg( 'update', $update, $redirect ) );
+		wp_redirect( \add_query_arg( 'update', $update, $redirect ) );
 		exit;
 
 	case 'dodelete':
 		if ( WP_Load_Functions::is_multisite() ) {
-			WP_Functions_Functions::wp_die( __( 'User deletion is not allowed from this screen.' ), 400 );
+			\wp_die( __( 'User deletion is not allowed from this screen.' ), 400 );
 		}
 
 		check_admin_referer( 'delete-users' );
@@ -207,7 +207,7 @@ switch ( $wp_list_table->current_action() ) {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete users.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to delete users.' ), 403 );
 		}
 
 		$update       = 'del';
@@ -215,7 +215,7 @@ switch ( $wp_list_table->current_action() ) {
 
 		foreach ( $user_ids as $id ) {
 			if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $id ) ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete that user.' ), 403 );
+				\wp_die( __( 'Sorry, you are not allowed to delete that user.' ), 403 );
 			}
 
 			if ( $id === $current_user->ID ) {
@@ -240,7 +240,7 @@ switch ( $wp_list_table->current_action() ) {
 			++$delete_count;
 		}
 
-		$redirect = WP_Functions_Functions::add_query_arg(
+		$redirect = \add_query_arg(
 			array(
 				'delete_count' => $delete_count,
 				'update'       => $update,
@@ -268,7 +268,7 @@ switch ( $wp_list_table->current_action() ) {
 
 		foreach ( $user_ids as $id ) {
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $id ) ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
+				\wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
 			}
 
 			if ( $id === $current_user->ID ) {
@@ -283,7 +283,7 @@ switch ( $wp_list_table->current_action() ) {
 			}
 		}
 
-		$redirect = WP_Functions_Functions::add_query_arg(
+		$redirect = \add_query_arg(
 			array(
 				'reset_count' => $reset_count,
 				'update'      => 'resetpassword',
@@ -295,7 +295,7 @@ switch ( $wp_list_table->current_action() ) {
 
 	case 'delete':
 		if ( WP_Load_Functions::is_multisite() ) {
-			WP_Functions_Functions::wp_die( __( 'User deletion is not allowed from this screen.' ), 400 );
+			\wp_die( __( 'User deletion is not allowed from this screen.' ), 400 );
 		}
 
 		check_admin_referer( 'bulk-users' );
@@ -505,7 +505,7 @@ switch ( $wp_list_table->current_action() ) {
 		check_admin_referer( 'remove-users' );
 
 		if ( ! WP_Load_Functions::is_multisite() ) {
-			WP_Functions_Functions::wp_die( __( 'You cannot remove users.' ), 400 );
+			\wp_die( __( 'You cannot remove users.' ), 400 );
 		}
 
 		if ( empty( $_REQUEST['users'] ) ) {
@@ -514,7 +514,7 @@ switch ( $wp_list_table->current_action() ) {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'remove_users' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to remove users.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to remove users.' ), 403 );
 		}
 
 		$user_ids = array_map( 'intval', (array) $_REQUEST['users'] );
@@ -529,7 +529,7 @@ switch ( $wp_list_table->current_action() ) {
 			WP_MS_Functions_Functions::remove_user_from_blog( $id, $blog_id );
 		}
 
-		$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => $update ), $redirect );
+		$redirect = \add_query_arg( array( 'update' => $update ), $redirect );
 		wp_redirect( $redirect );
 		exit;
 
@@ -537,7 +537,7 @@ switch ( $wp_list_table->current_action() ) {
 		check_admin_referer( 'bulk-users' );
 
 		if ( ! WP_Load_Functions::is_multisite() ) {
-			WP_Functions_Functions::wp_die( __( 'You cannot remove users.' ), 400 );
+			\wp_die( __( 'You cannot remove users.' ), 400 );
 		}
 
 		if ( empty( $_REQUEST['users'] ) && empty( $_REQUEST['user'] ) ) {
@@ -630,7 +630,7 @@ switch ( $wp_list_table->current_action() ) {
 
 		if ( $wp_list_table->current_action() && ! empty( $_REQUEST['users'] ) ) {
 			$screen   = \get_current_screen()->id;
-			$sendback = WP_Functions_Functions::wp_get_referer();
+			$sendback = \wp_get_referer();
 			$user_ids = array_map( 'intval', (array) $_REQUEST['users'] );
 
 			/** This action is documented in wp-admin/edit.php */
@@ -644,7 +644,7 @@ switch ( $wp_list_table->current_action() ) {
 		$total_pages = $wp_list_table->get_pagination_arg( 'total_pages' );
 
 		if ( $pagenum > $total_pages && $total_pages > 0 ) {
-			wp_redirect( WP_Functions_Functions::add_query_arg( 'paged', $total_pages ) );
+			wp_redirect( \add_query_arg( 'paged', $total_pages ) );
 			exit;
 		}
 
@@ -663,7 +663,7 @@ switch ( $wp_list_table->current_action() ) {
 						/* translators: %s: Number of users. */
 						$message = _n( '%s user deleted.', '%s users deleted.', $delete_count );
 					}
-					$message    = sprintf( $message, WP_Functions_Functions::number_format_i18n( $delete_count ) );
+					$message    = sprintf( $message, \number_format_i18n( $delete_count ) );
 					$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 						$message,
 						array(
@@ -680,7 +680,7 @@ switch ( $wp_list_table->current_action() ) {
 						$message .= sprintf(
 							' <a href="%1$s">%2$s</a>',
 							WP_Formatting_Functions::esc_url(
-								WP_Functions_Functions::add_query_arg(
+								\add_query_arg(
 									'wp_http_referer',
 									urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ),
 									WP_Link_Template_Functions::self_admin_url( 'user-edit.php?user_id=' . $user_id )
@@ -707,7 +707,7 @@ switch ( $wp_list_table->current_action() ) {
 						/* translators: %s: Number of users. */
 						$message = _n( 'Password reset links sent to %s user.', 'Password reset links sent to %s users.', $reset_count );
 					}
-					$message    = sprintf( $message, WP_Functions_Functions::number_format_i18n( $reset_count ) );
+					$message    = sprintf( $message, \number_format_i18n( $reset_count ) );
 					$messages[] = WP_Functions_Functions::wp_get_admin_notice(
 						$message,
 						array(

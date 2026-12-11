@@ -508,7 +508,7 @@ class WP_MS_Functions_Functions {
 
 		if ( strlen( $blogname ) < $minimum_site_name_length ) {
 			/* translators: %s: Minimum site name length. */
-			$errors->add( 'blogname', sprintf( _n( 'Site name must be at least %s character.', 'Site name must be at least %s characters.', $minimum_site_name_length ), WP_Functions_Functions::number_format_i18n( $minimum_site_name_length ) ) );
+			$errors->add( 'blogname', sprintf( _n( 'Site name must be at least %s character.', 'Site name must be at least %s characters.', $minimum_site_name_length ), \number_format_i18n( $minimum_site_name_length ) ) );
 		}
 
 		// Do not allow users to create a site that conflicts with a page on the main blog.
@@ -1174,7 +1174,7 @@ Name: %3$s'
 		}
 
 		if ( empty( $details ) || WP_Load_Functions::is_wp_error( WP_MS_Functions_Functions::add_existing_user_to_blog( $details ) ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				sprintf(
 					/* translators: %s: Home URL. */
 					__( 'An error occurred adding you to this site. Go to the <a href="%s">homepage</a>.' ),
@@ -1183,7 +1183,7 @@ Name: %3$s'
 			);
 		}
 
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			sprintf(
 				/* translators: 1: Home URL, 2: Admin URL. */
 				__( 'You have been added to this site. Please visit the <a href="%1$s">homepage</a> or <a href="%2$s">log in</a> using your username and password.' ),

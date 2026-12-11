@@ -354,7 +354,7 @@ class WP_List_Table {
 
 		// Redirect if page number is invalid and headers are not already sent.
 		if ( ! headers_sent() && ! WP_Load_Functions::wp_doing_ajax() && $args['total_pages'] > 0 && $this->get_pagenum() > $args['total_pages'] ) {
-			wp_redirect( WP_Functions_Functions::add_query_arg( 'paged', $args['total_pages'] ) );
+			wp_redirect( \add_query_arg( 'paged', $args['total_pages'] ) );
 			exit;
 		}
 
@@ -848,7 +848,7 @@ class WP_List_Table {
 				"<a href='%s' class='%s' id='view-switch-$mode'$aria_current>" .
 					"<span class='screen-reader-text'>%s</span>" .
 				"</a>\n",
-				WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( 'attachment-filter', WP_Functions_Functions::add_query_arg( 'mode', $mode ) ) ),
+				WP_Formatting_Functions::esc_url( WP_Functions_Functions::remove_query_arg( 'attachment-filter', \add_query_arg( 'mode', $mode ) ) ),
 				implode( ' ', $classes ),
 				$title
 			);
@@ -880,8 +880,8 @@ class WP_List_Table {
 
 		$approved_comments = WP_Comment_Template_Functions::get_comments_number();
 
-		$approved_comments_number = WP_Functions_Functions::number_format_i18n( $approved_comments );
-		$pending_comments_number  = WP_Functions_Functions::number_format_i18n( $pending_comments );
+		$approved_comments_number = \number_format_i18n( $approved_comments );
+		$pending_comments_number  = \number_format_i18n( $pending_comments );
 
 		$approved_only_phrase = sprintf(
 			/* translators: %s: Number of comments. */
@@ -926,7 +926,7 @@ class WP_List_Table {
 					'<span class="screen-reader-text">%s</span>' .
 				'</a>',
 				WP_Formatting_Functions::esc_url(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						array(
 							'p'              => $post_id,
 							'comment_status' => 'approved',
@@ -960,7 +960,7 @@ class WP_List_Table {
 					'<span class="screen-reader-text">%s</span>' .
 				'</a>',
 				WP_Formatting_Functions::esc_url(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						array(
 							'p'              => $post_id,
 							'comment_status' => 'moderated',
@@ -1076,7 +1076,7 @@ class WP_List_Table {
 		$output = '<span class="displaying-num">' . sprintf(
 			/* translators: %s: Number of items. */
 			_n( '%s item', '%s items', $total_items ),
-			WP_Functions_Functions::number_format_i18n( $total_items )
+			\number_format_i18n( $total_items )
 		) . '</span>';
 
 		$current              = $this->get_pagenum();
@@ -1128,7 +1128,7 @@ class WP_List_Table {
 					"<span class='screen-reader-text'>%s</span>" .
 					"<span aria-hidden='true'>%s</span>" .
 				'</a>',
-				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'paged', max( 1, $current - 1 ), $current_url ) ),
+				WP_Formatting_Functions::esc_url( \add_query_arg( 'paged', max( 1, $current - 1 ), $current_url ) ),
 				/* translators: Hidden accessibility text. */
 				__( 'Previous page' ),
 				'&lsaquo;'
@@ -1157,7 +1157,7 @@ class WP_List_Table {
 			);
 		}
 
-		$html_total_pages = sprintf( "<span class='total-pages'>%s</span>", WP_Functions_Functions::number_format_i18n( $total_pages ) );
+		$html_total_pages = sprintf( "<span class='total-pages'>%s</span>", \number_format_i18n( $total_pages ) );
 
 		$page_links[] = $total_pages_before . sprintf(
 			/* translators: 1: Current page, 2: Total pages. */
@@ -1174,7 +1174,7 @@ class WP_List_Table {
 					"<span class='screen-reader-text'>%s</span>" .
 					"<span aria-hidden='true'>%s</span>" .
 				'</a>',
-				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'paged', min( $total_pages, $current + 1 ), $current_url ) ),
+				WP_Formatting_Functions::esc_url( \add_query_arg( 'paged', min( $total_pages, $current + 1 ), $current_url ) ),
 				/* translators: Hidden accessibility text. */
 				__( 'Next page' ),
 				'&rsaquo;'
@@ -1189,7 +1189,7 @@ class WP_List_Table {
 					"<span class='screen-reader-text'>%s</span>" .
 					"<span aria-hidden='true'>%s</span>" .
 				'</a>',
-				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'paged', $total_pages, $current_url ) ),
+				WP_Formatting_Functions::esc_url( \add_query_arg( 'paged', $total_pages, $current_url ) ),
 				/* translators: Hidden accessibility text. */
 				__( 'Last page' ),
 				'&raquo;'
@@ -1555,7 +1555,7 @@ class WP_List_Table {
 						'</span>' .
 						'%3$s' .
 					'</a>',
-					WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( compact( 'orderby', 'order' ), $current_url ) ),
+					WP_Formatting_Functions::esc_url( \add_query_arg( compact( 'orderby', 'order' ), $current_url ) ),
 					$column_display_name,
 					$order_text
 				);
@@ -1935,12 +1935,12 @@ class WP_List_Table {
 			$response['total_items_i18n'] = sprintf(
 				/* translators: Number of items. */
 				_n( '%s item', '%s items', $this->_pagination_args['total_items'] ),
-				WP_Functions_Functions::number_format_i18n( $this->_pagination_args['total_items'] )
+				\number_format_i18n( $this->_pagination_args['total_items'] )
 			);
 		}
 		if ( isset( $this->_pagination_args['total_pages'] ) ) {
 			$response['total_pages']      = $this->_pagination_args['total_pages'];
-			$response['total_pages_i18n'] = WP_Functions_Functions::number_format_i18n( $this->_pagination_args['total_pages'] );
+			$response['total_pages_i18n'] = \number_format_i18n( $this->_pagination_args['total_pages'] );
 		}
 
 		die( WP_Functions_Functions::wp_json_encode( $response ) );

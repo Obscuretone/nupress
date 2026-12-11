@@ -2743,7 +2743,7 @@ All at ###SITENAME###
 			'request'     => $request,
 			'email'       => $request->email,
 			'description' => WP_User_Functions::wp_user_request_action_description( $request->action_name ),
-			'confirm_url' => WP_Functions_Functions::add_query_arg(
+			'confirm_url' => \add_query_arg(
 				array(
 					'action'      => 'confirmaction',
 					'request_id'  => $request_id,

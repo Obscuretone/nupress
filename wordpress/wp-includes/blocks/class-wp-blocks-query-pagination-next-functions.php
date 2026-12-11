@@ -48,7 +48,7 @@ class WP_Blocks_Query_Pagination_Next_Functions {
 			if ( $custom_query_max_pages && $custom_query_max_pages !== $page ) {
 				$content = sprintf(
 					'<a href="%1$s" %2$s>%3$s</a>',
-					WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $page_key, $page + 1 ) ),
+					WP_Formatting_Functions::esc_url( \add_query_arg( $page_key, $page + 1 ) ),
 					$wrapper_attributes,
 					$label
 				);

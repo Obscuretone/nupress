@@ -268,7 +268,7 @@ class WP_REST_Post_Statuses_Controller extends WP_REST_Controller {
 		if ( 'publish' === $status->name ) {
 			$response->add_link( 'archives', $rest_url );
 		} else {
-			$response->add_link( 'archives', WP_Functions_Functions::add_query_arg( 'status', $status->name, $rest_url ) );
+			$response->add_link( 'archives', \add_query_arg( 'status', $status->name, $rest_url ) );
 		}
 
 		/**

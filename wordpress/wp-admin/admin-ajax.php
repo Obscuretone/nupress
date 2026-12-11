@@ -29,7 +29,7 @@ header( 'X-Robots-Tag: noindex' );
 
 // Require a valid action parameter.
 if ( empty( $_REQUEST['action'] ) || ! is_scalar( $_REQUEST['action'] ) ) {
-	WP_Functions_Functions::wp_die( '0', 400 );
+	\wp_die( '0', 400 );
 }
 
 /** Load WordPress Administration APIs */
@@ -178,7 +178,7 @@ $action = $_REQUEST['action'];
 if ( is_user_logged_in() ) {
 	// If no action is registered, return a Bad Request response.
 	if ( ! WP_Plugin_Functions::has_action( "wp_ajax_{$action}" ) ) {
-		WP_Functions_Functions::wp_die( '0', 400 );
+		\wp_die( '0', 400 );
 	}
 
 	/**
@@ -193,7 +193,7 @@ if ( is_user_logged_in() ) {
 } else {
 	// If no action is registered, return a Bad Request response.
 	if ( ! WP_Plugin_Functions::has_action( "wp_ajax_nopriv_{$action}" ) ) {
-		WP_Functions_Functions::wp_die( '0', 400 );
+		\wp_die( '0', 400 );
 	}
 
 	/**
@@ -208,4 +208,4 @@ if ( is_user_logged_in() ) {
 }
 
 // Default status.
-WP_Functions_Functions::wp_die( '0' );
+\wp_die( '0' );

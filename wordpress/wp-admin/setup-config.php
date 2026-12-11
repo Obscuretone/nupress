@@ -57,7 +57,7 @@ if ( $existing_config_location ) {
 		);
 	}
 
-	WP_Functions_Functions::wp_die( '<p>' . $message . '</p>', 409 );
+	\wp_die( '<p>' . $message . '</p>', 409 );
 }
 
 /**
@@ -88,7 +88,7 @@ if ( file_exists( ABSPATH . 'wp-config-sample.php' ) ) {
 } elseif ( file_exists( dirname( ABSPATH ) . '/wp-config-sample.php' ) ) {
 	$config_file = file( dirname( ABSPATH ) . '/wp-config-sample.php' );
 } else {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		sprintf(
 			/* translators: %s: wp-config-sample.php */
 			__( 'Sorry, I need a %s file to work from. Please re-upload this file to your WordPress installation.' ),
@@ -296,12 +296,12 @@ switch ( $step ) {
 		$tryagain_link = '</p><p class="step"><a href="' . $step_1 . '" onclick="javascript:history.go(-1);return false;" class="button button-large">' . __( 'Try Again' ) . '</a>';
 
 		if ( empty( $prefix ) ) {
-			WP_Functions_Functions::wp_die( __( '<strong>Error:</strong> "Table Prefix" must not be empty.' ) . $tryagain_link );
+			\wp_die( __( '<strong>Error:</strong> "Table Prefix" must not be empty.' ) . $tryagain_link );
 		}
 
 		// Validate $prefix: it can only contain letters, numbers and underscores.
 		if ( preg_match( '|[^a-z0-9_]|i', $prefix ) ) {
-			WP_Functions_Functions::wp_die( __( '<strong>Error:</strong> "Table Prefix" can only contain numbers, letters, and underscores.' ) . $tryagain_link );
+			\wp_die( __( '<strong>Error:</strong> "Table Prefix" can only contain numbers, letters, and underscores.' ) . $tryagain_link );
 		}
 
 		// Test the DB connection.
@@ -326,7 +326,7 @@ switch ( $step ) {
 		$wpdb->db_connect();
 
 		if ( ! empty( $wpdb->error ) ) {
-			WP_Functions_Functions::wp_die( $wpdb->error->get_error_message() . $tryagain_link );
+			\wp_die( $wpdb->error->get_error_message() . $tryagain_link );
 		}
 
 		$errors = $wpdb->suppress_errors();
@@ -335,7 +335,7 @@ switch ( $step ) {
 
 		if ( ! $wpdb->last_error ) {
 			// MySQL was able to parse the prefix as a value, which we don't want. Bail.
-			WP_Functions_Functions::wp_die( __( '<strong>Error:</strong> "Table Prefix" is invalid.' ) );
+			\wp_die( __( '<strong>Error:</strong> "Table Prefix" is invalid.' ) );
 		}
 
 		// Generate keys and salts using secure CSPRNG; fallback to API if enabled; further fallback to original wp_generate_password().

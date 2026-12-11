@@ -13,7 +13,7 @@ require ABSPATH . 'wp-admin/includes/theme-install.php';
 $tab = ! empty( $_REQUEST['tab'] ) ? WP_Formatting_Functions::sanitize_text_field( $_REQUEST['tab'] ) : '';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
 }
 
 if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {

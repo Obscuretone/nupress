@@ -340,7 +340,7 @@ class WP_Deprecated_Functions {
 
 		$vars = compact('show_option_all', 'show_option_none', 'orderby', 'order',
 						'show_last_update', 'show_count', 'hide_empty', 'selected', 'exclude');
-		$query = WP_Functions_Functions::add_query_arg($vars, '');
+		$query = \add_query_arg($vars, '');
 		return WP_Category_Template_Functions::wp_dropdown_categories($query);
 	}
 
@@ -416,7 +416,7 @@ class WP_Deprecated_Functions {
 
 		if ( ! str_contains( $args, '=' ) ) {
 			$cat_id = $args;
-			$args = WP_Functions_Functions::add_query_arg( 'category', $cat_id, $args );
+			$args = \add_query_arg( 'category', $cat_id, $args );
 		}
 
 		$defaults = array(

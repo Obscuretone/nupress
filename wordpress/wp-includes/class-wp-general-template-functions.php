@@ -314,7 +314,7 @@ class WP_General_Template_Functions {
 			$args['redirect_to'] = urlencode( $redirect );
 		}
 
-		$logout_url = WP_Functions_Functions::add_query_arg( $args, WP_Link_Template_Functions::site_url( 'wp-login.php?action=logout', 'login' ) );
+		$logout_url = \add_query_arg( $args, WP_Link_Template_Functions::site_url( 'wp-login.php?action=logout', 'login' ) );
 		$logout_url = WP_Functions_Functions::wp_nonce_url( $logout_url, 'log-out' );
 
 		/**
@@ -333,11 +333,11 @@ class WP_General_Template_Functions {
 		$login_url = WP_Link_Template_Functions::site_url( 'wp-login.php', 'login' );
 
 		if ( ! empty( $redirect ) ) {
-			$login_url = WP_Functions_Functions::add_query_arg( 'redirect_to', urlencode( $redirect ), $login_url );
+			$login_url = \add_query_arg( 'redirect_to', urlencode( $redirect ), $login_url );
 		}
 
 		if ( $force_reauth ) {
-			$login_url = WP_Functions_Functions::add_query_arg( 'reauth', '1', $login_url );
+			$login_url = \add_query_arg( 'reauth', '1', $login_url );
 		}
 
 		/**
@@ -513,7 +513,7 @@ class WP_General_Template_Functions {
 			$wp_login_path = 'wp-login.php';
 		}
 
-		$lostpassword_url = WP_Functions_Functions::add_query_arg( $args, WP_Link_Template_Functions::network_site_url( $wp_login_path, 'login' ) );
+		$lostpassword_url = \add_query_arg( $args, WP_Link_Template_Functions::network_site_url( $wp_login_path, 'login' ) );
 
 		/**
 		 * Filters the Lost Password URL.
@@ -1457,7 +1457,7 @@ class WP_General_Template_Functions {
 				foreach ( (array) $results as $result ) {
 					$url = WP_Link_Template_Functions::get_month_link( $result->year, $result->month );
 					if ( 'post' !== $parsed_args['post_type'] ) {
-						$url = WP_Functions_Functions::add_query_arg( 'post_type', $parsed_args['post_type'], $url );
+						$url = \add_query_arg( 'post_type', $parsed_args['post_type'], $url );
 					}
 					/* translators: 1: Month name, 2: 4-digit year. */
 					$text = sprintf( __( '%1$s %2$d' ), $wp_locale->get_month( $result->month ), $result->year );
@@ -1482,7 +1482,7 @@ class WP_General_Template_Functions {
 				foreach ( (array) $results as $result ) {
 					$url = WP_Link_Template_Functions::get_year_link( $result->year );
 					if ( 'post' !== $parsed_args['post_type'] ) {
-						$url = WP_Functions_Functions::add_query_arg( 'post_type', $parsed_args['post_type'], $url );
+						$url = \add_query_arg( 'post_type', $parsed_args['post_type'], $url );
 					}
 					$text = sprintf( '%d', $result->year );
 					if ( $parsed_args['show_post_count'] ) {
@@ -1507,7 +1507,7 @@ class WP_General_Template_Functions {
 				foreach ( (array) $results as $result ) {
 					$url = WP_Link_Template_Functions::get_day_link( $result->year, $result->month, $result->dayofmonth );
 					if ( 'post' !== $parsed_args['post_type'] ) {
-						$url = WP_Functions_Functions::add_query_arg( 'post_type', $parsed_args['post_type'], $url );
+						$url = \add_query_arg( 'post_type', $parsed_args['post_type'], $url );
 					}
 					$date = sprintf( '%1$d-%2$02d-%3$02d 00:00:00', $result->year, $result->month, $result->dayofmonth );
 					$text = WP_Functions_Functions::mysql2date( $date_format, $date );
@@ -1540,7 +1540,7 @@ class WP_General_Template_Functions {
 						$arc_week       = WP_Functions_Functions::get_weekstartend( $result->yyyymmdd, $start_of_week );
 						$arc_week_start = WP_Functions_Functions::date_i18n( $date_format, $arc_week['start'] );
 						$arc_week_end   = WP_Functions_Functions::date_i18n( $date_format, $arc_week['end'] );
-						$url            = WP_Functions_Functions::add_query_arg(
+						$url            = \add_query_arg(
 							array(
 								'm' => $arc_year,
 								'w' => $result->week,
@@ -1548,7 +1548,7 @@ class WP_General_Template_Functions {
 							WP_Link_Template_Functions::home_url( '/' )
 						);
 						if ( 'post' !== $parsed_args['post_type'] ) {
-							$url = WP_Functions_Functions::add_query_arg( 'post_type', $parsed_args['post_type'], $url );
+							$url = \add_query_arg( 'post_type', $parsed_args['post_type'], $url );
 						}
 						$text = $arc_week_start . $archive_week_separator . $arc_week_end;
 						if ( $parsed_args['show_post_count'] ) {
@@ -1631,7 +1631,7 @@ class WP_General_Template_Functions {
 
 		$the_date = '';
 
-		if ( WP_Functions_Functions::is_new_day() ) {
+		if ( \is_new_day() ) {
 			$the_date    = $before . WP_General_Template_Functions::get_the_date( $format ) . $after;
 			$previousday = $currentday;
 		}
@@ -1790,7 +1790,7 @@ class WP_General_Template_Functions {
 				$time += $datetime->getOffset();
 			}
 		} elseif ( $translate ) {
-			$time = WP_Functions_Functions::wp_date( $format, $datetime->getTimestamp(), $gmt ? new DateTimeZone( 'UTC' ) : null );
+			$time = \wp_date( $format, $datetime->getTimestamp(), $gmt ? new DateTimeZone( 'UTC' ) : null );
 		} else {
 			if ( $gmt ) {
 				$datetime = $datetime->setTimezone( new DateTimeZone( 'UTC' ) );
@@ -1924,7 +1924,7 @@ class WP_General_Template_Functions {
 				$time += $datetime->getOffset();
 			}
 		} elseif ( $translate ) {
-			$time = WP_Functions_Functions::wp_date( $format, $datetime->getTimestamp(), $gmt ? new DateTimeZone( 'UTC' ) : null );
+			$time = \wp_date( $format, $datetime->getTimestamp(), $gmt ? new DateTimeZone( 'UTC' ) : null );
 		} else {
 			if ( $gmt ) {
 				$datetime = $datetime->setTimezone( new DateTimeZone( 'UTC' ) );
@@ -2787,7 +2787,7 @@ class WP_General_Template_Functions {
 
 				// This script module URL is intentionally referenced here instead of registering an espree script module
 				// in wp_default_script_modules(). This is a first stab at a core-only private module.
-				'espreeModuleUrl' => WP_Functions_Functions::add_query_arg( 'ver', '9.6.1', WP_Link_Template_Functions::includes_url( 'js/codemirror/espree.min.js' ) ),
+				'espreeModuleUrl' => \add_query_arg( 'ver', '9.6.1', WP_Link_Template_Functions::includes_url( 'js/codemirror/espree.min.js' ) ),
 
 				// The following JSHint *linting rule* options are copied from
 				// <https://github.com/WordPress/wordpress-develop/blob/6.9.0/.jshintrc>.
@@ -3275,7 +3275,7 @@ class WP_General_Template_Functions {
 			$link = str_replace( '%_%', 2 === $current ? '' : $args['format'], $args['base'] );
 			$link = str_replace( '%#%', $current - 1, $link );
 			if ( $add_args ) {
-				$link = WP_Functions_Functions::add_query_arg( $add_args, $link );
+				$link = \add_query_arg( $add_args, $link );
 			}
 			$link .= $args['add_fragment'];
 
@@ -3298,7 +3298,7 @@ class WP_General_Template_Functions {
 				$page_links[] = sprintf(
 					'<span aria-current="%s" class="page-numbers current">%s</span>',
 					WP_Formatting_Functions::esc_attr( $args['aria_current'] ),
-					$args['before_page_number'] . WP_Functions_Functions::number_format_i18n( $n ) . $args['after_page_number']
+					$args['before_page_number'] . \number_format_i18n( $n ) . $args['after_page_number']
 				);
 
 				$dots = true;
@@ -3307,7 +3307,7 @@ class WP_General_Template_Functions {
 					$link = str_replace( '%_%', 1 === $n ? '' : $args['format'], $args['base'] );
 					$link = str_replace( '%#%', $n, $link );
 					if ( $add_args ) {
-						$link = WP_Functions_Functions::add_query_arg( $add_args, $link );
+						$link = \add_query_arg( $add_args, $link );
 					}
 					$link .= $args['add_fragment'];
 
@@ -3315,7 +3315,7 @@ class WP_General_Template_Functions {
 						'<a class="page-numbers" href="%s">%s</a>',
 						/** This filter is documented in wp-includes/general-template.php */
 						WP_Formatting_Functions::esc_url( apply_filters( 'paginate_links', $link ) ),
-						$args['before_page_number'] . WP_Functions_Functions::number_format_i18n( $n ) . $args['after_page_number']
+						$args['before_page_number'] . \number_format_i18n( $n ) . $args['after_page_number']
 					);
 
 					$dots = true;
@@ -3331,7 +3331,7 @@ class WP_General_Template_Functions {
 			$link = str_replace( '%_%', $args['format'], $args['base'] );
 			$link = str_replace( '%#%', $current + 1, $link );
 			if ( $add_args ) {
-				$link = WP_Functions_Functions::add_query_arg( $add_args, $link );
+				$link = \add_query_arg( $add_args, $link );
 			}
 			$link .= $args['add_fragment'];
 
@@ -3507,7 +3507,7 @@ class WP_General_Template_Functions {
 		} else {
 			$_file = WP_Link_Template_Functions::admin_url( "$file.css" );
 		}
-		$_file = WP_Functions_Functions::add_query_arg( 'version', WP_General_Template_Functions::get_bloginfo( 'version' ), $_file );
+		$_file = \add_query_arg( 'version', WP_General_Template_Functions::get_bloginfo( 'version' ), $_file );
 
 		/**
 		 * Filters the URI of a WordPress admin CSS file.

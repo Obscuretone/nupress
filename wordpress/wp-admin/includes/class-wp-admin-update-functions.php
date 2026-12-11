@@ -314,7 +314,7 @@ class WP_Admin_Update_Functions {
 			$details_url = $plugin_data['PluginURI'];
 		}
 
-		$details_url = WP_Functions_Functions::add_query_arg(
+		$details_url = \add_query_arg(
 			array(
 				'TB_iframe' => 'true',
 				'width'     => 600,
@@ -603,7 +603,7 @@ class WP_Admin_Update_Functions {
 
 		$response = $current->response[ $theme_key ];
 
-		$details_url = WP_Functions_Functions::add_query_arg(
+		$details_url = \add_query_arg(
 			array(
 				'TB_iframe' => 'true',
 				'width'     => 1024,
@@ -620,7 +620,7 @@ class WP_Admin_Update_Functions {
 		$requires_wp  = $response['requires'] ?? null;
 		$requires_php = $response['requires_php'] ?? null;
 
-		$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requires_wp );
+		$compatible_wp  = \is_wp_version_compatible( $requires_wp );
 		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
 
 		printf(
@@ -817,7 +817,7 @@ class WP_Admin_Update_Functions {
 		}
 
 		$url = WP_General_Template_Functions::wp_login_url();
-		$url = WP_Functions_Functions::add_query_arg( 'action', WP_Recovery_Mode::EXIT_ACTION, $url );
+		$url = \add_query_arg( 'action', WP_Recovery_Mode::EXIT_ACTION, $url );
 		$url = WP_Functions_Functions::wp_nonce_url( $url, WP_Recovery_Mode::EXIT_ACTION );
 
 		$message = sprintf(

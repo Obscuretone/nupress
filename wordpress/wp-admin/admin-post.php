@@ -30,7 +30,7 @@ $action = ! empty( $_REQUEST['action'] ) ? WP_Formatting_Functions::sanitize_tex
 
 // Reject invalid parameters.
 if ( ! is_scalar( $action ) ) {
-	WP_Functions_Functions::wp_die( '', 400 );
+	\wp_die( '', 400 );
 }
 
 if ( ! is_user_logged_in() ) {
@@ -44,7 +44,7 @@ if ( ! is_user_logged_in() ) {
 	} else {
 		// If no action is registered, return a Bad Request response.
 		if ( ! WP_Plugin_Functions::has_action( "admin_post_nopriv_{$action}" ) ) {
-			WP_Functions_Functions::wp_die( '', 400 );
+			\wp_die( '', 400 );
 		}
 
 		/**
@@ -68,7 +68,7 @@ if ( ! is_user_logged_in() ) {
 	} else {
 		// If no action is registered, return a Bad Request response.
 		if ( ! WP_Plugin_Functions::has_action( "admin_post_{$action}" ) ) {
-			WP_Functions_Functions::wp_die( '', 400 );
+			\wp_die( '', 400 );
 		}
 
 		/**

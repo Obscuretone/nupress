@@ -14,7 +14,7 @@ require_once __DIR__ . '/admin.php';
 WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 // Used in the HTML title tag.
@@ -24,12 +24,12 @@ $parent_file = 'settings.php';
 // Handle network admin email change requests.
 if ( ! empty( $_GET['network_admin_hash'] ) ) {
 	$new_admin_details = WP_Option_Functions::get_site_option( 'network_admin_hash' );
-	$redirect          = WP_Functions_Functions::add_query_arg( array( 'updated' => 'false' ), 'settings.php' );
+	$redirect          = \add_query_arg( array( 'updated' => 'false' ), 'settings.php' );
 	if ( is_array( $new_admin_details ) && hash_equals( $new_admin_details['hash'], $_GET['network_admin_hash'] ) && ! empty( $new_admin_details['newemail'] ) ) {
 		WP_Option_Functions::update_site_option( 'admin_email', $new_admin_details['newemail'] );
 		WP_Option_Functions::delete_site_option( 'network_admin_hash' );
 		WP_Option_Functions::delete_site_option( 'new_admin_email' );
-		$redirect = WP_Functions_Functions::add_query_arg(
+		$redirect = \add_query_arg(
 			array(
 				'updated'                     => 'true',
 				'network_admin_email_updated' => 'true',
@@ -137,7 +137,7 @@ if ( $_POST ) {
 	 */
 	do_action( 'update_wpmu_options' );
 
-	wp_redirect( WP_Functions_Functions::add_query_arg( 'updated', 'true', WP_Link_Template_Functions::network_admin_url( 'settings.php' ) ) );
+	wp_redirect( \add_query_arg( 'updated', 'true', WP_Link_Template_Functions::network_admin_url( 'settings.php' ) ) );
 	exit;
 }
 

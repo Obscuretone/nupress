@@ -419,7 +419,7 @@ class WP_REST_Sidebars_Controller extends WP_REST_Controller {
 				'href' => WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', $this->namespace, $this->rest_base, $sidebar['id'] ) ),
 			),
 			'https://api.w.org/widget' => array(
-				'href'       => WP_Functions_Functions::add_query_arg( 'sidebar', $sidebar['id'], WP_REST_Api_Functions::rest_url( '/wp/v2/widgets' ) ),
+				'href'       => \add_query_arg( 'sidebar', $sidebar['id'], WP_REST_Api_Functions::rest_url( '/wp/v2/widgets' ) ),
 				'embeddable' => true,
 			),
 		);

@@ -166,7 +166,7 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 				$total_requests,
 				'requests'
 			),
-			WP_Functions_Functions::number_format_i18n( $total_requests )
+			\number_format_i18n( $total_requests )
 		);
 
 		$views['all'] = array(
@@ -189,10 +189,10 @@ abstract class WP_Privacy_Requests_Table extends WP_List_Table {
 
 			$status_label = sprintf(
 				WP_L10n_Functions::translate_nooped_plural( $post_status->label_count, $total_status_requests ),
-				WP_Functions_Functions::number_format_i18n( $total_status_requests )
+				\number_format_i18n( $total_status_requests )
 			);
 
-			$status_link = WP_Functions_Functions::add_query_arg( 'filter-status', $status, $admin_url );
+			$status_link = \add_query_arg( 'filter-status', $status, $admin_url );
 
 			$views[ $status ] = array(
 				'url'     => WP_Formatting_Functions::esc_url( $status_link ),

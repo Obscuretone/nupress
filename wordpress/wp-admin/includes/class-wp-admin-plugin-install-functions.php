@@ -188,7 +188,7 @@ class WP_Admin_Plugin_Install_Functions {
 							$button_text = _x( 'Activate', 'plugin' );
 							/* translators: %s: Plugin name. */
 							$button_label = _x( 'Activate %s', 'plugin' );
-							$activate_url = WP_Functions_Functions::add_query_arg(
+							$activate_url = \add_query_arg(
 								array(
 									'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $status['file'] ),
 									'action'   => 'activate',
@@ -201,7 +201,7 @@ class WP_Admin_Plugin_Install_Functions {
 								$button_text = _x( 'Network Activate', 'plugin' );
 								/* translators: %s: Plugin name. */
 								$button_label = _x( 'Network Activate %s', 'plugin' );
-								$activate_url = WP_Functions_Functions::add_query_arg( array( 'networkwide' => 1 ), $activate_url );
+								$activate_url = \add_query_arg( array( 'networkwide' => 1 ), $activate_url );
 							}
 
 							$button = sprintf(
@@ -276,7 +276,7 @@ class WP_Admin_Plugin_Install_Functions {
 		if ( false === $res ) {
 
 			$url = 'http://api.wordpress.org/plugins/info/1.2/';
-			$url = WP_Functions_Functions::add_query_arg(
+			$url = \add_query_arg(
 				array(
 					'action'  => $action,
 					'request' => $args,
@@ -507,7 +507,7 @@ class WP_Admin_Plugin_Install_Functions {
 		);
 
 		if ( WP_Load_Functions::is_wp_error( $api ) ) {
-			WP_Functions_Functions::wp_die( $api );
+			\wp_die( $api );
 		}
 
 		$plugins_allowedtags = array(
@@ -610,7 +610,7 @@ class WP_Admin_Plugin_Install_Functions {
 			}
 
 			$class       = ( $section_name === $section ) ? ' class="current"' : '';
-			$href        = WP_Functions_Functions::add_query_arg(
+			$href        = \add_query_arg(
 				array(
 					'tab'     => $tab,
 					'section' => $section_name,
@@ -664,12 +664,12 @@ class WP_Admin_Plugin_Install_Functions {
 						printf(
 							/* translators: %s: Number of millions. */
 							_nx( '%s+ Million', '%s+ Million', $active_installs_millions, 'Active plugin installations' ),
-							WP_Functions_Functions::number_format_i18n( $active_installs_millions )
+							\number_format_i18n( $active_installs_millions )
 						);
 					} elseif ( $api->active_installs < 10 ) {
 						_ex( 'Less Than 10', 'Active plugin installations' );
 					} else {
-						echo WP_Functions_Functions::number_format_i18n( $api->active_installs ) . '+';
+						echo \number_format_i18n( $api->active_installs ) . '+';
 					}
 					?>
 				</li>
@@ -697,7 +697,7 @@ class WP_Admin_Plugin_Install_Functions {
 					printf(
 						/* translators: %s: Number of ratings. */
 						_n( '(based on %s rating)', '(based on %s ratings)', $api->num_ratings ),
-						WP_Functions_Functions::number_format_i18n( $api->num_ratings )
+						\number_format_i18n( $api->num_ratings )
 					);
 					?>
 			</p>
@@ -721,7 +721,7 @@ class WP_Admin_Plugin_Install_Functions {
 								$key
 							),
 							$key,
-							WP_Functions_Functions::number_format_i18n( $ratecount )
+							\number_format_i18n( $ratecount )
 						)
 					);
 					?>
@@ -740,7 +740,7 @@ class WP_Admin_Plugin_Install_Functions {
 						<span class="counter-back">
 							<span class="counter-bar" style="width: <?php echo 92 * $_rating; ?>px;"></span>
 						</span>
-					<span class="counter-count" aria-hidden="true"><?php echo WP_Functions_Functions::number_format_i18n( $ratecount ); ?></span>
+					<span class="counter-count" aria-hidden="true"><?php echo \number_format_i18n( $ratecount ); ?></span>
 				</div>
 				<?php
 				}
@@ -758,7 +758,7 @@ class WP_Admin_Plugin_Install_Functions {
 						$contrib_name = WP_Formatting_Functions::esc_html( $contrib_name );
 
 						$contrib_profile = WP_Formatting_Functions::esc_url( $contrib_details['profile'] );
-						$contrib_avatar  = WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 's', '36', $contrib_details['avatar'] ) );
+						$contrib_avatar  = WP_Formatting_Functions::esc_url( \add_query_arg( 's', '36', $contrib_details['avatar'] ) );
 
 						echo "<li><a href='{$contrib_profile}' target='_blank'><img src='{$contrib_avatar}' width='18' height='18' alt='' />{$contrib_name}</a></li>";
 					}
@@ -775,7 +775,7 @@ class WP_Admin_Plugin_Install_Functions {
 		$requires_wp  = $api->requires ?? null;
 
 		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
-		$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requires_wp );
+		$compatible_wp  = \is_wp_version_compatible( $requires_wp );
 		$tested_wp      = ( empty( $api->tested ) || version_compare( WP_General_Template_Functions::get_bloginfo( 'version' ), $api->tested, '<=' ) );
 
 		if ( ! $compatible_php ) {

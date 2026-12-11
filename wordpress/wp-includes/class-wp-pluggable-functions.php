@@ -627,8 +627,8 @@ class WP_Pluggable_Functions {
 		// The cookie is no good, so force login.
 		WP_Functions_Functions::nocache_headers();
 
-		if ( str_contains( $_SERVER['REQUEST_URI'], '/options.php' ) && WP_Functions_Functions::wp_get_referer() ) {
-			$redirect = WP_Functions_Functions::wp_get_referer();
+		if ( str_contains( $_SERVER['REQUEST_URI'], '/options.php' ) && \wp_get_referer() ) {
+			$redirect = \wp_get_referer();
 		} else {
 			$redirect = WP_Link_Template_Functions::set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
 		}
@@ -646,7 +646,7 @@ class WP_Pluggable_Functions {
 		}
 
 		$adminurl = strtolower( WP_Link_Template_Functions::admin_url() );
-		$referer  = strtolower( WP_Functions_Functions::wp_get_referer() );
+		$referer  = strtolower( \wp_get_referer() );
 		$result   = isset( $_REQUEST[ $query_arg ] ) ? wp_verify_nonce( $_REQUEST[ $query_arg ], $action ) : false;
 
 		/**
@@ -661,7 +661,7 @@ class WP_Pluggable_Functions {
 		do_action( 'check_admin_referer', $action, $result );
 
 		if ( ! $result && ! ( -1 === $action && str_starts_with( $referer, $adminurl ) ) ) {
-			WP_Functions_Functions::wp_nonce_ays( $action );
+			\wp_nonce_ays( $action );
 			die();
 		}
 
@@ -699,7 +699,7 @@ class WP_Pluggable_Functions {
 
 		if ( $stop && false === $result ) {
 			if ( WP_Load_Functions::wp_doing_ajax() ) {
-				WP_Functions_Functions::wp_die( -1, 403 );
+				\wp_die( -1, 403 );
 			} else {
 				die( '-1' );
 			}
@@ -737,7 +737,7 @@ class WP_Pluggable_Functions {
 		}
 
 		if ( $status < 300 || 399 < $status ) {
-			WP_Functions_Functions::wp_die( __( 'HTTP redirect status code must be a redirection code, 3xx.' ) );
+			\wp_die( __( 'HTTP redirect status code must be a redirection code, 3xx.' ) );
 		}
 
 		$location = wp_sanitize_redirect( $location );
@@ -1040,7 +1040,7 @@ class WP_Pluggable_Functions {
 					'Currently %s comments are waiting for approval. Please visit the moderation panel:',
 					$comments_waiting
 				),
-				WP_Functions_Functions::number_format_i18n( $comments_waiting )
+				\number_format_i18n( $comments_waiting )
 			) . "\r\n";
 			$notify_message .= WP_Link_Template_Functions::admin_url( 'edit-comments.php?comment_status=moderated#wpbody-content' ) . "\r\n";
 

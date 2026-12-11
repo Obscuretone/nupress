@@ -393,7 +393,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
 	printf(
 		' <a class="page-title-action hide-if-no-customize" href="%1$s">%2$s</a>',
 		WP_Formatting_Functions::esc_url(
-			WP_Functions_Functions::add_query_arg(
+			\add_query_arg(
 				array(
 					array( 'autofocus' => array( 'panel' => 'widgets' ) ),
 					'return' => urlencode( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ),

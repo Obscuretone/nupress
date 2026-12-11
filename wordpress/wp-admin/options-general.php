@@ -13,7 +13,7 @@ require_once __DIR__ . '/admin.php';
 WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
 }
 
 // Used in the HTML title tag.
@@ -496,7 +496,7 @@ if ( empty( $tzstring ) ) { // Create a UTC+- zone if no timezone string exists.
 			printf(
 				$message,
 				/* translators: Localized date and time format, see https://www.php.net/manual/datetime.format.php */
-				'<code>' . WP_Functions_Functions::wp_date( __( 'F j, Y g:i a' ), $transitions[1]['ts'] ) . '</code>'
+				'<code>' . \wp_date( __( 'F j, Y g:i a' ), $transitions[1]['ts'] ) . '</code>'
 			);
 		} else {
 			_e( 'This timezone does not observe daylight saving time.' );

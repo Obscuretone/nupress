@@ -12,7 +12,7 @@ define( 'WP_LOAD_IMPORTERS', true );
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'import' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to import content into this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to import content into this site.' ) );
 }
 
 // Used in the HTML title tag.
@@ -120,7 +120,7 @@ if ( empty( $importers ) ) {
 				if ( ! empty( $plugins ) ) {
 					$plugin_file = $plugin_slug . '/' . array_key_first( $plugins );
 					$url         = WP_Functions_Functions::wp_nonce_url(
-						WP_Functions_Functions::add_query_arg(
+						\add_query_arg(
 							array(
 								'action' => 'activate',
 								'plugin' => $plugin_file,
@@ -145,7 +145,7 @@ if ( empty( $importers ) ) {
 			if ( empty( $action ) ) {
 				if ( WP_Functions_Functions::is_main_site() ) {
 					$url    = WP_Functions_Functions::wp_nonce_url(
-						WP_Functions_Functions::add_query_arg(
+						\add_query_arg(
 							array(
 								'action' => 'install-plugin',
 								'plugin' => $plugin_slug,
@@ -173,7 +173,7 @@ if ( empty( $importers ) ) {
 				}
 			}
 		} else {
-			$url    = WP_Functions_Functions::add_query_arg(
+			$url    = \add_query_arg(
 				array(
 					'import' => $importer_id,
 				),
@@ -191,7 +191,7 @@ if ( empty( $importers ) ) {
 		}
 
 		if ( ! $is_plugin_installed && WP_Functions_Functions::is_main_site() ) {
-			$url     = WP_Functions_Functions::add_query_arg(
+			$url     = \add_query_arg(
 				array(
 					'tab'       => 'plugin-information',
 					'plugin'    => $plugin_slug,

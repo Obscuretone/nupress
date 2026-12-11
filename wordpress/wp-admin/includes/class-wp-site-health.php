@@ -1566,7 +1566,7 @@ class WP_Site_Health {
 						)
 					);
 				} elseif ( WP_Capabilities_Functions::current_user_can( 'update_https' ) ) {
-					$default_direct_update_url = WP_Functions_Functions::add_query_arg( 'action', 'update_https', WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'site-health.php' ), 'wp_update_https' ) );
+					$default_direct_update_url = \add_query_arg( 'action', 'update_https', WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::admin_url( 'site-health.php' ), 'wp_update_https' ) );
 					$direct_update_url         = WP_Functions_Functions::wp_get_direct_update_https_url();
 
 					if ( ! empty( $direct_update_url ) ) {
@@ -2218,7 +2218,7 @@ class WP_Site_Health {
 		$url = WP_REST_Api_Functions::rest_url( 'wp/v2/types/post' );
 
 		// The context for this is editing with the new block editor.
-		$url = WP_Functions_Functions::add_query_arg(
+		$url = \add_query_arg(
 			array(
 				'context' => 'edit',
 			),
@@ -2507,15 +2507,15 @@ class WP_Site_Health {
 				$page_cache_test_summary[] = '<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> ' . sprintf(
 					/* translators: 1: The response time in milliseconds, 2: The recommended threshold in milliseconds. */
 					__( 'Median server response time was %1$s milliseconds. This is less than the recommended %2$s milliseconds threshold.' ),
-					WP_Functions_Functions::number_format_i18n( $page_cache_detail['response_time'] ),
-					WP_Functions_Functions::number_format_i18n( $threshold )
+					\number_format_i18n( $page_cache_detail['response_time'] ),
+					\number_format_i18n( $threshold )
 				);
 			} else {
 				$page_cache_test_summary[] = '<span class="dashicons dashicons-warning" aria-hidden="true"></span> ' . sprintf(
 					/* translators: 1: The response time in milliseconds, 2: The recommended threshold in milliseconds. */
 					__( 'Median server response time was %1$s milliseconds. It should be less than the recommended %2$s milliseconds threshold.' ),
-					WP_Functions_Functions::number_format_i18n( $page_cache_detail['response_time'] ),
-					WP_Functions_Functions::number_format_i18n( $threshold )
+					\number_format_i18n( $page_cache_detail['response_time'] ),
+					\number_format_i18n( $threshold )
 				);
 			}
 

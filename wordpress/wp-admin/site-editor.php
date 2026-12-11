@@ -12,7 +12,7 @@ global $editor_styles;
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit theme options on this site.' ) . '</p>',
 		403
@@ -90,7 +90,7 @@ $editor_settings = WP_Block_Editor_Functions::get_block_editor_settings( $custom
 if ( isset( $_GET['postType'] ) && ! isset( $_GET['postId'] ) ) {
 	$post_type = \get_post_type_object( $_GET['postType'] );
 	if ( ! $post_type ) {
-		WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
+		\wp_die( __( 'Invalid post type.' ) );
 	}
 }
 
@@ -116,7 +116,7 @@ $preload_paths = array(
 	'/wp/v2/global-styles/themes/' . $active_theme . '/variations?context=view',
 	array( $navigation_rest_route, 'OPTIONS' ),
 	array(
-		WP_Functions_Functions::add_query_arg(
+		\add_query_arg(
 			array(
 				'context'   => 'edit',
 				'per_page'  => 100,
@@ -166,9 +166,9 @@ $preload_paths = array(
 if ( $block_editor_context->post ) {
 	$route_for_post = WP_REST_Api_Functions::rest_get_route_for_post( $block_editor_context->post );
 	if ( $route_for_post ) {
-		$preload_paths[] = WP_Functions_Functions::add_query_arg( 'context', 'edit', $route_for_post );
+		$preload_paths[] = \add_query_arg( 'context', 'edit', $route_for_post );
 		if ( 'page' === $block_editor_context->post->post_type ) {
-			$preload_paths[] = WP_Functions_Functions::add_query_arg(
+			$preload_paths[] = \add_query_arg(
 				'slug',
 				// @link https://github.com/WordPress/gutenberg/blob/e093fefd041eb6cc4a4e7f67b92ab54fd75c8858/packages/core-data/src/private-selectors.ts#L244-L254
 				empty( $block_editor_context->post->post_name ) ? 'page' : 'page-' . $block_editor_context->post->post_name,

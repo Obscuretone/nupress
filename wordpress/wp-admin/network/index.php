@@ -14,7 +14,7 @@ require_once __DIR__ . '/admin.php';
 WP_Admin_Dashboard_Functions::register_legacy_functions();
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 // Used in the HTML title tag.

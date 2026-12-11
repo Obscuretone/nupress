@@ -429,7 +429,7 @@ class WP_Community_Events {
 							);
 						}
 
-						$formatted_date = WP_Functions_Functions::wp_maybe_decline_date( $formatted_date, 'F j, Y' );
+						$formatted_date = \wp_maybe_decline_date( $formatted_date, 'F j, Y' );
 					}
 				}
 

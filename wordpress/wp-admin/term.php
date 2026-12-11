@@ -13,11 +13,11 @@ require_once __DIR__ . '/admin.php';
 if ( empty( $_REQUEST['tag_ID'] ) ) {
 	$sendback = WP_Link_Template_Functions::admin_url( 'edit-tags.php' );
 	if ( ! empty( $taxnow ) ) {
-		$sendback = WP_Functions_Functions::add_query_arg( array( 'taxonomy' => $taxnow ), $sendback );
+		$sendback = \add_query_arg( array( 'taxonomy' => $taxnow ), $sendback );
 	}
 
 	if ( 'post' !== \get_current_screen()->post_type ) {
-		$sendback = WP_Functions_Functions::add_query_arg( 'post_type', \get_current_screen()->post_type, $sendback );
+		$sendback = \add_query_arg( 'post_type', \get_current_screen()->post_type, $sendback );
 	}
 
 	wp_redirect( WP_Formatting_Functions::sanitize_url( $sendback ) );
@@ -28,7 +28,7 @@ $tag_ID = WP_Load_Functions::absint( $_REQUEST['tag_ID'] );
 $tag    = WP_Taxonomy_Functions::get_term( $tag_ID, $taxnow, OBJECT, 'edit' );
 
 if ( ! $tag instanceof WP_Term ) {
-	WP_Functions_Functions::wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
+	\wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
 }
 
 $tax      = WP_Taxonomy_Functions::get_taxonomy( $tag->taxonomy );
@@ -38,7 +38,7 @@ $title    = $tax->labels->edit_item;
 if ( ! in_array( $taxonomy, WP_Taxonomy_Functions::get_taxonomies( array( 'show_ui' => true ) ), true )
 	|| ! WP_Capabilities_Functions::current_user_can( 'edit_term', $tag->term_id )
 ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit this item.' ) . '</p>',
 		403

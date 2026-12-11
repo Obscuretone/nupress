@@ -421,7 +421,7 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 
 		$response->header( 'X-WP-TotalPages', $max_pages );
 
-		$base = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request->get_query_params() ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
+		$base = \add_query_arg( WP_Formatting_Functions::urlencode_deep( $request->get_query_params() ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
 
@@ -429,12 +429,12 @@ class WP_REST_Users_Controller extends WP_REST_Controller {
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
+			$prev_link = \add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $max_pages > $page ) {
 			$next_page = $page + 1;
-			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
+			$next_link = \add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}

@@ -20,7 +20,7 @@ if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin(
 }
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) && ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) && ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) && ! WP_Capabilities_Functions::current_user_can( 'update_languages' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 }
 
 /**
@@ -319,7 +319,7 @@ if ( 'upgrade-core' === $action ) {
 } elseif ( 'do-core-upgrade' === $action || 'do-core-reinstall' === $action ) {
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
-		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	check_admin_referer( 'upgrade-core' );
@@ -355,7 +355,7 @@ if ( 'upgrade-core' === $action ) {
 } elseif ( 'do-plugin-upgrade' === $action ) {
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	check_admin_referer( 'upgrade-core' );
@@ -396,7 +396,7 @@ if ( 'upgrade-core' === $action ) {
 } elseif ( 'do-theme-upgrade' === $action ) {
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
-		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	check_admin_referer( 'upgrade-core' );
@@ -437,7 +437,7 @@ if ( 'upgrade-core' === $action ) {
 } elseif ( 'do-translation-upgrade' === $action ) {
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'update_languages' ) ) {
-		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	check_admin_referer( 'upgrade-translations' );
@@ -481,7 +481,7 @@ if ( 'upgrade-core' === $action ) {
 	}
 
 	if ( empty( $selected_translation_updates ) ) {
-		wp_redirect( WP_Functions_Functions::add_query_arg( 'translation_updates', 'deferred', WP_Link_Template_Functions::self_admin_url( 'update-core.php' ) ) );
+		wp_redirect( \add_query_arg( 'translation_updates', 'deferred', WP_Link_Template_Functions::self_admin_url( 'update-core.php' ) ) );
 		exit;
 	}
 
@@ -509,7 +509,7 @@ if ( 'upgrade-core' === $action ) {
 } elseif ( 'core-major-auto-updates-settings' === $action ) {
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'update_core' ) ) {
-		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
+		\wp_die( __( 'Sorry, you are not allowed to update this site.' ) );
 	}
 
 	$redirect_url = WP_Link_Template_Functions::self_admin_url( 'update-core.php' );
@@ -519,10 +519,10 @@ if ( 'upgrade-core' === $action ) {
 
 		if ( 'enable' === $_GET['value'] ) {
 			WP_Option_Functions::update_site_option( 'auto_update_core_major', 'enabled' );
-			$redirect_url = WP_Functions_Functions::add_query_arg( 'core-major-auto-updates-saved', 'enabled', $redirect_url );
+			$redirect_url = \add_query_arg( 'core-major-auto-updates-saved', 'enabled', $redirect_url );
 		} elseif ( 'disable' === $_GET['value'] ) {
 			WP_Option_Functions::update_site_option( 'auto_update_core_major', 'disabled' );
-			$redirect_url = WP_Functions_Functions::add_query_arg( 'core-major-auto-updates-saved', 'disabled', $redirect_url );
+			$redirect_url = \add_query_arg( 'core-major-auto-updates-saved', 'disabled', $redirect_url );
 		}
 	}
 

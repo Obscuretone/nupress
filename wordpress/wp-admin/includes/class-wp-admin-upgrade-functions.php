@@ -1603,7 +1603,7 @@ class WP_Admin_Upgrade_Functions {
 		if ( $wp_current_db_version < 44467 ) {
 			$network_id = WP_Functions_Functions::get_main_network_id();
 			WP_Option_Functions::delete_network_option( $network_id, 'site_meta_supported' );
-			WP_Functions_Functions::is_site_meta_supported();
+			\is_site_meta_supported();
 		}
 
 		// 7.2.0
@@ -2502,7 +2502,7 @@ class WP_Admin_Upgrade_Functions {
 	public static function wp_check_mysql_version( &$wpdb ) {
 		$result = $wpdb->check_database_version();
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			WP_Functions_Functions::wp_die( $result );
+			\wp_die( $result );
 		}
 	}
 
@@ -2671,7 +2671,7 @@ class WP_Admin_Upgrade_Functions {
 			WP_Option_Functions::update_option( 'WPLANG', $language );
 		}
 
-		$guessurl = WP_Functions_Functions::wp_guess_url();
+		$guessurl = \wp_guess_url();
 
 		WP_Option_Functions::update_option( 'siteurl', $guessurl );
 
@@ -3128,7 +3128,7 @@ https://wordpress.org/
 			return;
 		}
 
-		if ( ! WP_Functions_Functions::is_blog_installed() ) {
+		if ( ! \is_blog_installed() ) {
 			return;
 		}
 

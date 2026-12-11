@@ -609,7 +609,7 @@ class WP_Admin_Deprecated_Functions {
 	/** @see wp_ajax_wp_compression_test() */
 	public static function wp_ajax_wp_compression_test() {
 		WP_Functions_Functions::_deprecated_function( 'wp_ajax_wp_compression_test', '7.2.0' );
-		WP_Functions_Functions::wp_die( 0 );
+		\wp_die( 0 );
 	}
 
 	/** @see options_permalink_add_js() */

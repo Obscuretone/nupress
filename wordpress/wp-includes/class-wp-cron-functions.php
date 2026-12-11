@@ -951,7 +951,7 @@ class WP_Cron_Functions {
 			WP_Option_Functions::set_transient( 'doing_cron', $doing_wp_cron );
 
 			ob_start();
-			wp_redirect( WP_Functions_Functions::add_query_arg( 'doing_wp_cron', $doing_wp_cron, WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
+			wp_redirect( \add_query_arg( 'doing_wp_cron', $doing_wp_cron, WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
 			echo ' ';
 
 			// Flush any buffers and send the headers.
@@ -966,7 +966,7 @@ class WP_Cron_Functions {
 		$doing_wp_cron = sprintf( '%.22F', $gmt_time );
 		WP_Option_Functions::set_transient( 'doing_cron', $doing_wp_cron );
 
-		$cron_url = WP_Functions_Functions::add_query_arg( 'doing_wp_cron', $doing_wp_cron, WP_Link_Template_Functions::site_url( 'wp-cron.php' ) );
+		$cron_url = \add_query_arg( 'doing_wp_cron', $doing_wp_cron, WP_Link_Template_Functions::site_url( 'wp-cron.php' ) );
 
 		/**
 		 * Filters the cron request arguments.

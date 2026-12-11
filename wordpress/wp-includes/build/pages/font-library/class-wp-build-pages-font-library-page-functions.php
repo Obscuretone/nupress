@@ -298,7 +298,7 @@ class WP_Build_Pages_Font_Library_Page_Functions {
 			}
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-				WP_Functions_Functions::wp_die(
+				\wp_die(
 					__( 'Sorry, you are not allowed to access this page.' ),
 					403
 				);

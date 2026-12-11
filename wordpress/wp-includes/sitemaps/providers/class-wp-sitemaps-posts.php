@@ -134,7 +134,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 			if ( ! empty( $latest_posts->posts ) ) {
 				$posts = WP_Functions_Functions::wp_list_sort( $latest_posts->posts, 'post_modified_gmt', 'DESC' );
 
-				$sitemap_entry['lastmod'] = WP_Functions_Functions::wp_date( DATE_W3C, strtotime( $posts[0]->post_modified_gmt ) );
+				$sitemap_entry['lastmod'] = \wp_date( DATE_W3C, strtotime( $posts[0]->post_modified_gmt ) );
 			}
 
 			/**
@@ -151,7 +151,7 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 		foreach ( $query->posts as $post ) {
 			$sitemap_entry = array(
 				'loc'     => WP_Link_Template_Functions::get_permalink( $post ),
-				'lastmod' => WP_Functions_Functions::wp_date( DATE_W3C, strtotime( $post->post_modified_gmt ) ),
+				'lastmod' => \wp_date( DATE_W3C, strtotime( $post->post_modified_gmt ) ),
 			);
 
 			/**

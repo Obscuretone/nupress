@@ -406,7 +406,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 		$response->header( 'X-WP-Total', (string) $total_comments );
 		$response->header( 'X-WP-TotalPages', (string) $max_pages );
 
-		$base = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request->get_query_params() ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
+		$base = \add_query_arg( WP_Formatting_Functions::urlencode_deep( $request->get_query_params() ), WP_REST_Api_Functions::rest_url( sprintf( '%s/%s', $this->namespace, $this->rest_base ) ) );
 
 		if ( $request['page'] > 1 ) {
 			$prev_page = $request['page'] - 1;
@@ -415,13 +415,13 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
+			$prev_link = \add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 
 		if ( $max_pages > $request['page'] ) {
 			$next_page = $request['page'] + 1;
-			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
+			$next_link = \add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}
@@ -1728,7 +1728,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				'parent' => $comment->comment_ID,
 			);
 
-			$rest_url = WP_Functions_Functions::add_query_arg( $args, WP_REST_Api_Functions::rest_url( $this->namespace . '/' . $this->rest_base ) );
+			$rest_url = \add_query_arg( $args, WP_REST_Api_Functions::rest_url( $this->namespace . '/' . $this->rest_base ) );
 
 			$links['children'] = array(
 				'href'       => $rest_url,
@@ -1744,7 +1744,7 @@ class WP_REST_Comments_Controller extends WP_REST_Controller {
 				'status' => 'all',
 			);
 
-			$rest_url = WP_Functions_Functions::add_query_arg( $args, WP_REST_Api_Functions::rest_url( $this->namespace . '/' . $this->rest_base ) );
+			$rest_url = \add_query_arg( $args, WP_REST_Api_Functions::rest_url( $this->namespace . '/' . $this->rest_base ) );
 
 			$links['children'] = array(
 				'href'       => $rest_url,

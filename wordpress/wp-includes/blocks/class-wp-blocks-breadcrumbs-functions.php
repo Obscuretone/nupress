@@ -219,7 +219,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 				'label' => sprintf(
 					/* translators: %s: comment page number */
 					__( 'Comments Page %s' ),
-					WP_Functions_Functions::number_format_i18n( $paged )
+					\number_format_i18n( $paged )
 				),
 			);
 		}
@@ -228,7 +228,7 @@ class WP_Blocks_Breadcrumbs_Functions {
 			'label' => sprintf(
 				/* translators: %s: page number */
 				__( 'Page %s' ),
-				WP_Functions_Functions::number_format_i18n( $paged )
+				\number_format_i18n( $paged )
 			),
 		);
 	}

@@ -15,11 +15,11 @@ require_once __DIR__ . '/admin.php';
 global $typenow;
 
 if ( ! $typenow ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
+	\wp_die( __( 'Invalid post type.' ) );
 }
 
 if ( ! in_array( $typenow, \get_post_types( array( 'show_ui' => true ) ), true ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to edit posts in this post type.' ) );
 }
 
 if ( 'attachment' === $typenow ) {
@@ -38,11 +38,11 @@ $post_type        = $typenow;
 $post_type_object = \get_post_type_object( $post_type );
 
 if ( ! $post_type_object ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
+	\wp_die( __( 'Invalid post type.' ) );
 }
 
 if ( ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_posts ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit posts in this post type.' ) . '</p>',
 		403
@@ -76,11 +76,11 @@ $doaction = $wp_list_table->current_action();
 if ( $doaction ) {
 	check_admin_referer( 'bulk-posts' );
 
-	$sendback = WP_Functions_Functions::remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'locked', 'ids' ), WP_Functions_Functions::wp_get_referer() );
+	$sendback = WP_Functions_Functions::remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'locked', 'ids' ), \wp_get_referer() );
 	if ( ! $sendback ) {
 		$sendback = WP_Link_Template_Functions::admin_url( $parent_file );
 	}
-	$sendback = WP_Functions_Functions::add_query_arg( 'paged', $pagenum, $sendback );
+	$sendback = \add_query_arg( 'paged', $pagenum, $sendback );
 	if ( str_contains( $sendback, 'post.php' ) ) {
 		$sendback = WP_Link_Template_Functions::admin_url( $post_new_file );
 	}
@@ -120,7 +120,7 @@ if ( $doaction ) {
 
 			foreach ( (array) $post_ids as $post_id ) {
 				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ) );
+					\wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ) );
 				}
 
 				if ( WP_Admin_Post_Functions::wp_check_post_lock( $post_id ) ) {
@@ -129,13 +129,13 @@ if ( $doaction ) {
 				}
 
 				if ( ! WP_Post_Functions::wp_trash_post( $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Error in moving the item to Trash.' ) );
+					\wp_die( __( 'Error in moving the item to Trash.' ) );
 				}
 
 				++$trashed;
 			}
 
-			$sendback = WP_Functions_Functions::add_query_arg(
+			$sendback = \add_query_arg(
 				array(
 					'trashed' => $trashed,
 					'ids'     => implode( ',', $post_ids ),
@@ -153,16 +153,16 @@ if ( $doaction ) {
 
 			foreach ( (array) $post_ids as $post_id ) {
 				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ) );
+					\wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ) );
 				}
 
 				if ( ! WP_Post_Functions::wp_untrash_post( $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Error in restoring the item from Trash.' ) );
+					\wp_die( __( 'Error in restoring the item from Trash.' ) );
 				}
 
 				++$untrashed;
 			}
-			$sendback = WP_Functions_Functions::add_query_arg( 'untrashed', $untrashed, $sendback );
+			$sendback = \add_query_arg( 'untrashed', $untrashed, $sendback );
 
 			WP_Plugin_Functions::remove_filter( 'wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10 );
 
@@ -173,21 +173,21 @@ if ( $doaction ) {
 				$post_del = \get_post( $post_id );
 
 				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
+					\wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
 				}
 
 				if ( 'attachment' === $post_del->post_type ) {
 					if ( ! \wp_delete_attachment( $post_id ) ) {
-						WP_Functions_Functions::wp_die( __( 'Error in deleting the attachment.' ) );
+						\wp_die( __( 'Error in deleting the attachment.' ) );
 					}
 				} else {
 					if ( ! \wp_delete_post( $post_id ) ) {
-						WP_Functions_Functions::wp_die( __( 'Error in deleting the item.' ) );
+						\wp_die( __( 'Error in deleting the item.' ) );
 					}
 				}
 				++$deleted;
 			}
-			$sendback = WP_Functions_Functions::add_query_arg( 'deleted', $deleted, $sendback );
+			$sendback = \add_query_arg( 'deleted', $deleted, $sendback );
 			break;
 		case 'edit':
 			if ( isset( $_REQUEST['bulk_edit'] ) ) {
@@ -197,7 +197,7 @@ if ( $doaction ) {
 					$done['updated'] = count( $done['updated'] );
 					$done['skipped'] = count( $done['skipped'] );
 					$done['locked']  = count( $done['locked'] );
-					$sendback        = WP_Functions_Functions::add_query_arg( $done, $sendback );
+					$sendback        = \add_query_arg( $done, $sendback );
 				}
 			}
 			break;
@@ -440,9 +440,9 @@ if ( isset( $_REQUEST['s'] ) && strlen( $_REQUEST['s'] ) ) {
 $messages = array();
 foreach ( $bulk_counts as $message => $count ) {
 	if ( isset( $bulk_messages[ $post_type ][ $message ] ) ) {
-		$messages[] = sprintf( $bulk_messages[ $post_type ][ $message ], WP_Functions_Functions::number_format_i18n( $count ) );
+		$messages[] = sprintf( $bulk_messages[ $post_type ][ $message ], \number_format_i18n( $count ) );
 	} elseif ( isset( $bulk_messages['post'][ $message ] ) ) {
-		$messages[] = sprintf( $bulk_messages['post'][ $message ], WP_Functions_Functions::number_format_i18n( $count ) );
+		$messages[] = sprintf( $bulk_messages['post'][ $message ], \number_format_i18n( $count ) );
 	}
 
 	if ( 'trashed' === $message && isset( $_REQUEST['ids'] ) ) {

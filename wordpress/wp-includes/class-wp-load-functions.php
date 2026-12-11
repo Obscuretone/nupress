@@ -247,7 +247,7 @@ class WP_Load_Functions {
 		$timetotal = $timeend - $timestart;
 
 		if ( function_exists( 'number_format_i18n' ) ) {
-			$r = WP_Functions_Functions::number_format_i18n( $timetotal, $precision );
+			$r = \number_format_i18n( $timetotal, $precision );
 		} else {
 			$r = number_format( $timetotal, $precision );
 		}
@@ -374,7 +374,7 @@ class WP_Load_Functions {
 		global $wpdb, $table_prefix;
 
 		if ( ! empty( $wpdb->error ) ) {
-			WP_Functions_Functions::dead_db();
+			\dead_db();
 		}
 
 		$wpdb->field_types = array(
@@ -419,7 +419,7 @@ class WP_Load_Functions {
 
 		if ( WP_Load_Functions::is_wp_error( $prefix ) ) {
 			WP_Load_Functions::wp_load_translations_early();
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				sprintf(
 					/* translators: 1: $table_prefix, 2: wp-config.php */
 					__( '<strong>Error:</strong> %1$s in %2$s can only contain numbers, letters, and underscores.' ),
@@ -1168,7 +1168,7 @@ class WP_Load_Functions {
 				'exit' => false,
 				'code' => 'mysql_not_found',
 			);
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				$message,
 				__( 'Requirements Not Met' ),
 				$args
@@ -1198,7 +1198,7 @@ class WP_Load_Functions {
 
 		header( 'Retry-After: 600' );
 
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			__( 'Briefly unavailable for scheduled maintenance. Check back in a minute.' ),
 			__( 'Maintenance' ),
 			503
@@ -1376,20 +1376,20 @@ class WP_Load_Functions {
 
 	/** @see wp_not_installed() */
 	public static function wp_not_installed() {
-		if ( WP_Functions_Functions::is_blog_installed() || WP_Load_Functions::wp_installing() ) {
+		if ( \is_blog_installed() || WP_Load_Functions::wp_installing() ) {
 			return;
 		}
 
 		WP_Functions_Functions::nocache_headers();
 
 		if ( WP_Load_Functions::is_multisite() ) {
-			WP_Functions_Functions::wp_die( __( 'The site you have requested is not installed properly. Please contact the system administrator.' ) );
+			\wp_die( __( 'The site you have requested is not installed properly. Please contact the system administrator.' ) );
 		}
 
 		require ABSPATH . WPINC . '/kses.php';
 		require ABSPATH . WPINC . '/pluggable.php';
 
-		$link = WP_Functions_Functions::wp_guess_url() . '/wp-admin/install.php';
+		$link = \wp_guess_url() . '/wp-admin/install.php';
 
 		wp_redirect( $link );
 		die();

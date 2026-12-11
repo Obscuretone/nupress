@@ -17,7 +17,7 @@ if ( ! isset( $_GET['inline'] ) ) {
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to upload files.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to upload files.' ), 403 );
 }
 
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plupload-handlers' );
@@ -34,7 +34,7 @@ $post_id = isset( $post_id ) ? (int) $post_id : 0;
 
 // Require an ID for the edit screen.
 if ( isset( $action ) && 'edit' === $action && ! $ID ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'An error occurred during the upload process.' ) . '</h1>' .
 		'<p>' . __( 'Invalid item ID. You can view all media items in the <a href="upload.php">Media Library</a>.' ) . '</p>',
 		403
@@ -42,7 +42,7 @@ if ( isset( $action ) && 'edit' === $action && ! $ID ) { // phpcs:ignore WordPre
 }
 
 if ( ! empty( $_REQUEST['post_id'] ) && ! WP_Capabilities_Functions::current_user_can( 'edit_post', $_REQUEST['post_id'] ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit this item.' ) . '</p>',
 		403

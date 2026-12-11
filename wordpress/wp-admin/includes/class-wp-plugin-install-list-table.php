@@ -638,7 +638,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 			$requires_wp  = $plugin['requires'] ?? null;
 
 			$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
-			$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requires_wp );
+			$compatible_wp  = \is_wp_version_compatible( $requires_wp );
 			$tested_wp      = ( empty( $plugin['tested'] ) || version_compare( WP_General_Template_Functions::get_bloginfo( 'version' ), $plugin['tested'], '<=' ) );
 
 			$action_links = array();
@@ -779,7 +779,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 						)
 					);
 					?>
-					<span class="num-ratings" aria-hidden="true">(<?php echo WP_Functions_Functions::number_format_i18n( $plugin['num_ratings'] ); ?>)</span>
+					<span class="num-ratings" aria-hidden="true">(<?php echo \number_format_i18n( $plugin['num_ratings'] ); ?>)</span>
 				</div>
 				<div class="column-updated">
 					<strong><?php _e( 'Last Updated:' ); ?></strong>
@@ -795,12 +795,12 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 						$active_installs_text     = sprintf(
 							/* translators: %s: Number of millions. */
 							_nx( '%s+ Million', '%s+ Million', $active_installs_millions, 'Active plugin installations' ),
-							WP_Functions_Functions::number_format_i18n( $active_installs_millions )
+							\number_format_i18n( $active_installs_millions )
 						);
 					} elseif ( 0 === $plugin['active_installs'] ) {
 						$active_installs_text = _x( 'Less Than 10', 'Active plugin installations' );
 					} else {
-						$active_installs_text = WP_Functions_Functions::number_format_i18n( $plugin['active_installs'] ) . '+';
+						$active_installs_text = \number_format_i18n( $plugin['active_installs'] ) . '+';
 					}
 					/* translators: %s: Number of installations. */
 					printf( __( '%s Active Installations' ), $active_installs_text );
@@ -891,7 +891,7 @@ class WP_Plugin_Install_List_Table extends WP_List_Table {
 	 * @return string The 'More details' link for the plugin.
 	 */
 	protected function get_more_details_link( $name, $slug ) {
-		$url = WP_Functions_Functions::add_query_arg(
+		$url = \add_query_arg(
 			array(
 				'tab'       => 'plugin-information',
 				'plugin'    => $slug,

@@ -10,17 +10,17 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Load_Functions::is_multisite() ) {
-	WP_Functions_Functions::wp_die( __( 'Multisite support is not enabled.' ) );
+	\wp_die( __( 'Multisite support is not enabled.' ) );
 }
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'delete_site' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to delete this site.' ) );
 }
 
 if ( isset( $_GET['h'] ) && '' !== $_GET['h'] && false !== WP_Option_Functions::get_option( 'delete_blog_hash' ) ) {
 	if ( hash_equals( WP_Option_Functions::get_option( 'delete_blog_hash' ), $_GET['h'] ) ) {
 		WP_Admin_MS_Functions::wpmu_delete_blog( WP_Load_Functions::get_current_blog_id() );
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			sprintf(
 				/* translators: %s: Network title. */
 				__( 'Thank you for using %s, your site has been deleted. Happy trails to you until we meet again.' ),
@@ -28,7 +28,7 @@ if ( isset( $_GET['h'] ) && '' !== $_GET['h'] && false !== WP_Option_Functions::
 			)
 		);
 	} else {
-		WP_Functions_Functions::wp_die( __( 'Sorry, the link you clicked is stale. Please select another option.' ) );
+		\wp_die( __( 'Sorry, the link you clicked is stale. Please select another option.' ) );
 	}
 }
 

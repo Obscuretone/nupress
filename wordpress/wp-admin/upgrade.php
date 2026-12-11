@@ -83,7 +83,7 @@ header( 'Content-Type: ' . WP_Option_Functions::get_option( 'html_type' ) . '; c
 <body class="wp-core-ui admin-color-modern">
 <p id="logo"><?php _e( 'WordPress' ); ?></p>
 
-<?php if ( (int) WP_Option_Functions::get_option( 'db_version' ) === $wp_db_version || ! WP_Functions_Functions::is_blog_installed() ) : ?>
+<?php if ( (int) WP_Option_Functions::get_option( 'db_version' ) === $wp_db_version || ! \is_blog_installed() ) : ?>
 
 <h1><?php _e( 'No Update Required' ); ?></h1>
 <p><?php _e( 'Your WordPress database is already up to date!' ); ?></p>
@@ -146,7 +146,7 @@ elseif ( count( $missing_extensions ) > 0 ) :
 else :
 	switch ( $step ) :
 		case 0:
-			$goback = WP_Functions_Functions::wp_get_referer();
+			$goback = \wp_get_referer();
 			if ( $goback ) {
 				$goback = WP_Formatting_Functions::sanitize_url( $goback );
 				$goback = urlencode( $goback );

@@ -26,7 +26,7 @@ $comment = WP_Comment_Functions::wp_handle_comment_submission( WP_Formatting_Fun
 if ( WP_Load_Functions::is_wp_error( $comment ) ) {
 	$data = (int) $comment->get_error_data();
 	if ( ! empty( $data ) ) {
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			'<p>' . $comment->get_error_message() . '</p>',
 			__( 'Comment Submission Failure' ),
 			array(
@@ -58,7 +58,7 @@ $location = empty( $_POST['redirect_to'] ) ? \get_comment_link( $comment ) : $_P
 
 // If user didn't consent to cookies, add specific query arguments to display the awaiting moderation message.
 if ( ! $cookies_consent && 'unapproved' === WP_Comment_Functions::wp_get_comment_status( $comment ) && ! empty( $comment->comment_author_email ) ) {
-	$location = WP_Functions_Functions::add_query_arg(
+	$location = \add_query_arg(
 		array(
 			'unapproved'      => $comment->comment_ID,
 			'moderation-hash' => wp_hash( $comment->comment_date_gmt ),

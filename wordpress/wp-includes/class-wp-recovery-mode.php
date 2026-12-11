@@ -223,7 +223,7 @@ class WP_Recovery_Mode {
 	 * @since 5.2.0
 	 */
 	public function handle_exit_recovery_mode() {
-		$redirect_to = WP_Functions_Functions::wp_get_referer();
+		$redirect_to = \wp_get_referer();
 
 		// Safety check in case referrer returns false.
 		if ( ! $redirect_to ) {
@@ -240,11 +240,11 @@ class WP_Recovery_Mode {
 		}
 
 		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], self::EXIT_ACTION ) ) {
-			WP_Functions_Functions::wp_die( __( 'Exit recovery mode link expired.' ), 403 );
+			\wp_die( __( 'Exit recovery mode link expired.' ), 403 );
 		}
 
 		if ( ! $this->exit_recovery_mode() ) {
-			WP_Functions_Functions::wp_die( __( 'Failed to exit recovery mode. Please try again later.' ) );
+			\wp_die( __( 'Failed to exit recovery mode. Please try again later.' ) );
 		}
 
 		wp_safe_redirect( $redirect_to );
@@ -274,7 +274,7 @@ class WP_Recovery_Mode {
 			$this->cookie_service->clear_cookie();
 
 			$validated->add_data( array( 'status' => 403 ) );
-			WP_Functions_Functions::wp_die( $validated );
+			\wp_die( $validated );
 		}
 
 		$session_id = $this->cookie_service->get_session_id_from_cookie();
@@ -282,7 +282,7 @@ class WP_Recovery_Mode {
 			$this->cookie_service->clear_cookie();
 
 			$session_id->add_data( array( 'status' => 403 ) );
-			WP_Functions_Functions::wp_die( $session_id );
+			\wp_die( $session_id );
 		}
 
 		$this->is_active  = true;

@@ -157,7 +157,7 @@ class WP_Script_Loader_Functions {
 			}
 
 			if ( ! empty( $ver ) ) {
-				$src = WP_Functions_Functions::add_query_arg( 'ver', $ver, $src );
+				$src = \add_query_arg( 'ver', $ver, $src );
 			}
 
 			/** This filter is documented in wp-includes/class-wp-scripts.php */
@@ -535,7 +535,7 @@ class WP_Script_Loader_Functions {
 
 		if ( ! $guessurl ) {
 			$guessed_url = true;
-			$guessurl    = WP_Functions_Functions::wp_guess_url();
+			$guessurl    = \wp_guess_url();
 		}
 
 		$scripts->base_url        = $guessurl;
@@ -1345,7 +1345,7 @@ class WP_Script_Loader_Functions {
 		$guessurl = WP_Link_Template_Functions::site_url();
 
 		if ( ! $guessurl ) {
-			$guessurl = WP_Functions_Functions::wp_guess_url();
+			$guessurl = \wp_guess_url();
 		}
 
 		$styles->base_url        = $guessurl;
@@ -1856,7 +1856,7 @@ class WP_Script_Loader_Functions {
 			$parsed = parse_url( $src );
 			if ( isset( $parsed['query'] ) && $parsed['query'] ) {
 				WP_Formatting_Functions::wp_parse_str( $parsed['query'], $qv );
-				$url = WP_Functions_Functions::add_query_arg( $qv, $url );
+				$url = \add_query_arg( $qv, $url );
 			}
 
 			return $url;
@@ -2119,7 +2119,7 @@ class WP_Script_Loader_Functions {
 				return;
 			}
 
-			$next_screen = WP_Functions_Functions::add_query_arg( 'post_type', $post_type, WP_Link_Template_Functions::admin_url( 'post-new.php' ) );
+			$next_screen = \add_query_arg( 'post_type', $post_type, WP_Link_Template_Functions::admin_url( 'post-new.php' ) );
 		}
 
 		if ( $on_login ) {

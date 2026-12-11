@@ -399,7 +399,7 @@ class WP_REST_Block_Types_Controller extends WP_REST_Controller {
 
 		if ( $block_type->is_dynamic() ) {
 			$links['https://api.w.org/render-block'] = array(
-				'href' => WP_Functions_Functions::add_query_arg(
+				'href' => \add_query_arg(
 					'context',
 					'edit',
 					WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%s', 'wp/v2', 'block-renderer', $block_type->name ) )

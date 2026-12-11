@@ -12,7 +12,7 @@ class WP_Admin_Page_Press_This_Functions {
 		$plugin_file = 'press-this/press-this-plugin.php';
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_posts' ) || ! WP_Capabilities_Functions::current_user_can( \get_post_type_object( 'post' )->cap->create_posts ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				__( 'Sorry, you are not allowed to create posts as this user.' ),
 				__( 'You need a higher level of permission.' ),
 				403
@@ -24,7 +24,7 @@ class WP_Admin_Page_Press_This_Functions {
 		} elseif ( WP_Capabilities_Functions::current_user_can( 'activate_plugins' ) ) {
 			if ( file_exists( WP_PLUGIN_DIR . '/' . $plugin_file ) ) {
 				$url    = WP_Functions_Functions::wp_nonce_url(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						array(
 							'action' => 'activate',
 							'plugin' => $plugin_file,
@@ -42,7 +42,7 @@ class WP_Admin_Page_Press_This_Functions {
 			} else {
 				if ( WP_Functions_Functions::is_main_site() ) {
 					$url    = WP_Functions_Functions::wp_nonce_url(
-						WP_Functions_Functions::add_query_arg(
+						\add_query_arg(
 							array(
 								'action' => 'install-plugin',
 								'plugin' => $plugin_slug,
@@ -66,13 +66,13 @@ class WP_Admin_Page_Press_This_Functions {
 					);
 				}
 			}
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				__( 'The Press This plugin is required.' ) . '<br />' . $action,
 				__( 'Installation Required' ),
 				200
 			);
 		} else {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				__( 'Press This is not available. Please contact your site administrator.' ),
 				__( 'Installation Required' ),
 				200

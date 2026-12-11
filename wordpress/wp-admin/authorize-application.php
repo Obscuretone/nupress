@@ -43,7 +43,7 @@ if ( isset( $_POST['action'] ) && 'authorize_application_password' === $_POST['a
 			list( $new_password ) = $created;
 
 			if ( $success_url ) {
-				$redirect = WP_Functions_Functions::add_query_arg(
+				$redirect = \add_query_arg(
 					array(
 						'site_url'   => urlencode( WP_Link_Template_Functions::site_url() ),
 						'user_login' => urlencode( wp_get_current_user()->user_login ),
@@ -72,7 +72,7 @@ $success_url = ! empty( $_REQUEST['success_url'] ) ? $_REQUEST['success_url'] : 
 if ( ! empty( $_REQUEST['reject_url'] ) ) {
 	$reject_url = $_REQUEST['reject_url'];
 } elseif ( $success_url ) {
-	$reject_url = WP_Functions_Functions::add_query_arg( 'success', 'false', $success_url );
+	$reject_url = \add_query_arg( 'success', 'false', $success_url );
 } else {
 	$reject_url = null;
 }
@@ -83,20 +83,20 @@ $request  = compact( 'app_name', 'app_id', 'success_url', 'reject_url' );
 $is_valid = WP_Admin_User_Functions::wp_is_authorize_application_password_request_valid( $request, $user );
 
 if ( WP_Load_Functions::is_wp_error( $is_valid ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		__( 'The Authorize Application request is not allowed.' ) . ' ' . implode( ' ', $is_valid->get_error_messages() ),
 		__( 'Cannot Authorize Application' )
 	);
 }
 
 if ( WP_Load_Functions::wp_is_site_protected_by_basic_auth( 'front' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		__( 'Your website appears to use Basic Authentication, which is not currently compatible with application passwords.' ),
 		__( 'Cannot Authorize Application' ),
 		array(
 			'response'  => 501,
 			'link_text' => __( 'Go Back' ),
-			'link_url'  => $reject_url ? WP_Functions_Functions::add_query_arg( 'error', 'disabled', $reject_url ) : WP_Link_Template_Functions::admin_url(),
+			'link_url'  => $reject_url ? \add_query_arg( 'error', 'disabled', $reject_url ) : WP_Link_Template_Functions::admin_url(),
 		)
 	);
 }
@@ -108,13 +108,13 @@ if ( ! WP_User_Functions::wp_is_application_passwords_available_for_user( $user 
 		$message = __( 'Application passwords are not available.' );
 	}
 
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		$message,
 		__( 'Cannot Authorize Application' ),
 		array(
 			'response'  => 501,
 			'link_text' => __( 'Go Back' ),
-			'link_url'  => $reject_url ? WP_Functions_Functions::add_query_arg( 'error', 'disabled', $reject_url ) : WP_Link_Template_Functions::admin_url(),
+			'link_url'  => $reject_url ? \add_query_arg( 'error', 'disabled', $reject_url ) : WP_Link_Template_Functions::admin_url(),
 		)
 	);
 }
@@ -192,7 +192,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					printf(
 						$message,
 						WP_Link_Template_Functions::admin_url( 'my-sites.php' ),
-						WP_Functions_Functions::number_format_i18n( $blogs_count )
+						\number_format_i18n( $blogs_count )
 					);
 					?>
 				</p>
@@ -284,7 +284,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 							/* translators: %s: The URL the user is being redirected to. */
 							__( 'You will be sent to %s' ),
 							'<strong><code>' . WP_Formatting_Functions::esc_html(
-								WP_Functions_Functions::add_query_arg(
+								\add_query_arg(
 									array(
 										'site_url'   => WP_Link_Template_Functions::site_url(),
 										'user_login' => $user->user_login,

@@ -288,7 +288,7 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 			$can_update       = false;
 		}
 
-		if ( ! WP_Functions_Functions::is_wp_version_compatible( $requires_wp ) ) {
+		if ( ! \is_wp_version_compatible( $requires_wp ) ) {
 			$error = sprintf(
 				/* translators: 1: Current WordPress version, 2: Version required by the uploaded plugin. */
 				__( 'Your WordPress version is %1$s, however the uploaded plugin requires %2$s.' ),
@@ -323,14 +323,14 @@ class Plugin_Installer_Skin extends WP_Upgrader_Skin {
 
 			$install_actions['overwrite_plugin'] = sprintf(
 				'<a class="button button-primary update-from-upload-overwrite" href="%s" target="_parent">%s</a>',
-				WP_Functions_Functions::wp_nonce_url( WP_Functions_Functions::add_query_arg( 'overwrite', $overwrite, $this->url ), 'plugin-upload' ),
+				WP_Functions_Functions::wp_nonce_url( \add_query_arg( 'overwrite', $overwrite, $this->url ), 'plugin-upload' ),
 				_x( 'Replace current with uploaded', 'plugin' )
 			);
 		} else {
 			echo $blocked_message;
 		}
 
-		$cancel_url = WP_Functions_Functions::add_query_arg( 'action', 'upload-plugin-cancel-overwrite', $this->url );
+		$cancel_url = \add_query_arg( 'action', 'upload-plugin-cancel-overwrite', $this->url );
 
 		$install_actions['plugins_page'] = sprintf(
 			'<a class="button" href="%s">%s</a>',

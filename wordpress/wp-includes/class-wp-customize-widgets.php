@@ -768,7 +768,7 @@ final class WP_Customize_Widgets {
 						'Your theme has %s other widget areas, but this particular page does not display them.',
 						$non_rendered_count
 					),
-					WP_Functions_Functions::number_format_i18n( $non_rendered_count )
+					\number_format_i18n( $non_rendered_count )
 				),
 				ENT_QUOTES,
 				WP_General_Template_Functions::get_bloginfo( 'charset' )
@@ -790,7 +790,7 @@ final class WP_Customize_Widgets {
 						'Your theme has %s widget areas, but this particular page does not display them.',
 						$registered_sidebar_count
 					),
-					WP_Functions_Functions::number_format_i18n( $registered_sidebar_count )
+					\number_format_i18n( $registered_sidebar_count )
 				),
 				ENT_QUOTES,
 				WP_General_Template_Functions::get_bloginfo( 'charset' )
@@ -1703,13 +1703,13 @@ final class WP_Customize_Widgets {
 	public function wp_ajax_update_widget() {
 
 		if ( ! is_user_logged_in() ) {
-			WP_Functions_Functions::wp_die( 0 );
+			\wp_die( 0 );
 		}
 
 		check_ajax_referer( 'update-widget', 'nonce' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			WP_Functions_Functions::wp_die( -1 );
+			\wp_die( -1 );
 		}
 
 		if ( empty( $_POST['widget-id'] ) ) {

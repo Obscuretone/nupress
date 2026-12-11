@@ -207,7 +207,7 @@ class WP_MS_Site_Functions {
 		 */
 		do_action( 'wp_uninitialize_site', $old_site );
 
-		if ( WP_Functions_Functions::is_site_meta_supported() ) {
+		if ( \is_site_meta_supported() ) {
 			$blog_meta_ids = $wpdb->get_col( $wpdb->prepare( "SELECT meta_id FROM $wpdb->blogmeta WHERE blog_id = %d ", $old_site->id ) );
 			foreach ( $blog_meta_ids as $mid ) {
 				\delete_metadata_by_mid( 'blog', $mid );
@@ -895,7 +895,7 @@ class WP_MS_Site_Functions {
 
 	/** @see wp_check_site_meta_support_prefilter() */
 	public static function wp_check_site_meta_support_prefilter( $check ) {
-		if ( ! WP_Functions_Functions::is_site_meta_supported() ) {
+		if ( ! \is_site_meta_supported() ) {
 			/* translators: %s: Database table name. */
 			WP_Functions_Functions::_doing_it_wrong( 'wp_check_site_meta_support_prefilter', sprintf( __( 'The %s table is not installed. Please run the network database upgrade.' ), $GLOBALS['wpdb']->blogmeta ), '5.1.0' );
 			return false;

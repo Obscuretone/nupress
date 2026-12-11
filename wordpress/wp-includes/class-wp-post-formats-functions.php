@@ -129,7 +129,7 @@ class WP_Post_Formats_Functions {
 			return str_replace( "/{$term->slug}", '/' . str_replace( 'post-format-', '', $term->slug ), $link );
 		} else {
 			$link = WP_Functions_Functions::remove_query_arg( 'post_format', $link );
-			return WP_Functions_Functions::add_query_arg( 'post_format', str_replace( 'post-format-', '', $term->slug ), $link );
+			return \add_query_arg( 'post_format', str_replace( 'post-format-', '', $term->slug ), $link );
 		}
 	}
 

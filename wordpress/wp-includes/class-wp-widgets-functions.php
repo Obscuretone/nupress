@@ -887,7 +887,7 @@ class WP_Widgets_Functions {
 
 	/** @see wp_widgets_init() */
 	public static function wp_widgets_init() {
-		if ( ! WP_Functions_Functions::is_blog_installed() ) {
+		if ( ! \is_blog_installed() ) {
 			return;
 		}
 

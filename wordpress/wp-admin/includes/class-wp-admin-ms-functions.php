@@ -38,7 +38,7 @@ class WP_Admin_MS_Functions {
 		}
 
 		if ( $file['error'] > 0 && ! isset( $request_post['html-upload'] ) && ! WP_Load_Functions::wp_doing_ajax() ) {
-			WP_Functions_Functions::wp_die( $file['error'] . ' <a href="javascript:history.go(-1)">' . __( 'Back' ) . '</a>' );
+			\wp_die( $file['error'] . ' <a href="javascript:history.go(-1)">' . __( 'Back' ) . '</a>' );
 		}
 
 		return $file;
@@ -492,7 +492,7 @@ class WP_Admin_MS_Functions {
 		$blog_name = WP_General_Template_Functions::get_bloginfo( 'name' );
 
 		if ( empty( $blogs ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				sprintf(
 					/* translators: 1: Site title. */
 					__( 'You attempted to access the "%1$s" dashboard, but you do not currently have privileges on this site. If you believe you should be able to access the "%1$s" dashboard, please contact your network administrator.' ),
@@ -522,7 +522,7 @@ class WP_Admin_MS_Functions {
 
 		$output .= '</table>';
 
-		WP_Functions_Functions::wp_die( $output, 403 );
+		\wp_die( $output, 403 );
 	}
 
 	/** @see check_import_new_users() */
@@ -738,7 +738,7 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 				$delete_user = get_userdata( $user_id );
 
 				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_user', $delete_user->ID ) ) {
-					WP_Functions_Functions::wp_die(
+					\wp_die(
 						sprintf(
 							/* translators: %s: User login. */
 							__( 'Warning! User %s cannot be deleted.' ),
@@ -748,7 +748,7 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 				}
 
 				if ( in_array( $delete_user->user_login, $site_admins, true ) ) {
-					WP_Functions_Functions::wp_die(
+					\wp_die(
 						sprintf(
 							/* translators: %s: User login. */
 							__( 'Warning! User cannot be deleted. The user %s is a network administrator.' ),
@@ -1004,7 +1004,7 @@ jQuery( function($) {
 			$esc_classes = implode( ' ', $classes );
 
 			// Get the URL for this link.
-			$url = WP_Functions_Functions::add_query_arg( array( 'id' => $parsed_args['blog_id'] ), WP_Link_Template_Functions::network_admin_url( $link['url'] ) );
+			$url = \add_query_arg( array( 'id' => $parsed_args['blog_id'] ), WP_Link_Template_Functions::network_admin_url( $link['url'] ) );
 
 			// Add link to nav links.
 			$screen_links[ $link_id ] = '<a href="' . WP_Formatting_Functions::esc_url( $url ) . '" id="' . WP_Formatting_Functions::esc_attr( $link_id ) . '" class="' . $esc_classes . '"' . $aria_current . '>' . WP_Formatting_Functions::esc_html( $link['label'] ) . '</a>';
@@ -1045,7 +1045,7 @@ jQuery( function($) {
 	public static function wp_ensure_editable_role( $role ) {
 		$roles = WP_Admin_User_Functions::get_editable_roles();
 		if ( ! isset( $roles[ $role ] ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
+			\wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
 		}
 	}
 

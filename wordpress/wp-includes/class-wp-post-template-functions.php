@@ -762,7 +762,7 @@ class WP_Post_Template_Functions {
 			$url = WP_Link_Template_Functions::get_permalink();
 		} else {
 			if ( ! WP_Option_Functions::get_option( 'permalink_structure' ) || in_array( $post->post_status, array( 'draft', 'pending' ), true ) ) {
-				$url = WP_Functions_Functions::add_query_arg( 'page', $i, WP_Link_Template_Functions::get_permalink() );
+				$url = \add_query_arg( 'page', $i, WP_Link_Template_Functions::get_permalink() );
 			} elseif ( 'page' === WP_Option_Functions::get_option( 'show_on_front' ) && (int) WP_Option_Functions::get_option( 'page_on_front' ) === $post->ID ) {
 				$url = WP_Formatting_Functions::trailingslashit( WP_Link_Template_Functions::get_permalink() ) . WP_Link_Template_Functions::user_trailingslashit( "$wp_rewrite->pagination_base/" . $i, 'single_paged' );
 			} else {
@@ -1207,7 +1207,7 @@ class WP_Post_Template_Functions {
 		$redirect_field        = '';
 
 		// If the referrer is the same as the current request, the user has entered an invalid password.
-		if ( ! empty( $post->ID ) && WP_Functions_Functions::wp_get_raw_referer() === WP_Link_Template_Functions::get_permalink( $post->ID ) && isset( $request_cookies[ 'wp-postpass_' . COOKIEHASH ] ) ) {
+		if ( ! empty( $post->ID ) && \wp_get_raw_referer() === WP_Link_Template_Functions::get_permalink( $post->ID ) && isset( $request_cookies[ 'wp-postpass_' . COOKIEHASH ] ) ) {
 			/**
 			 * Filters the invalid password message shown on password-protected posts.
 			 * The filter is only applied if the post is password-protected.

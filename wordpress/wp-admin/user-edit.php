@@ -32,9 +32,9 @@ if ( ! defined( 'IS_PROFILE_PAGE' ) ) {
 if ( ! $user_id && IS_PROFILE_PAGE ) {
 	$user_id = $current_user->ID;
 } elseif ( ! $user_id && ! IS_PROFILE_PAGE ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid user ID.' ) );
+	\wp_die( __( 'Invalid user ID.' ) );
 } elseif ( ! get_userdata( $user_id ) ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid user ID.' ) );
+	\wp_die( __( 'Invalid user ID.' ) );
 }
 
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'user-profile' );
@@ -108,7 +108,7 @@ if ( WP_Load_Functions::is_multisite()
 	&& $user_id !== $current_user->ID
 	&& ! apply_filters( 'enable_edit_any_user_configuration', true )
 ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
 }
 
 /**
@@ -128,15 +128,15 @@ if ( IS_PROFILE_PAGE && isset( $_GET['newuseremail'] ) && $current_user->ID ) {
 		}
 		WP_User_Functions::wp_update_user( $user );
 		WP_User_Functions::delete_user_meta( $current_user->ID, '_new_email' );
-		wp_redirect( WP_Functions_Functions::add_query_arg( array( 'updated' => 'true' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
+		wp_redirect( \add_query_arg( array( 'updated' => 'true' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
 		die();
 	} else {
-		wp_redirect( WP_Functions_Functions::add_query_arg( array( 'error' => 'new-email' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
+		wp_redirect( \add_query_arg( array( 'error' => 'new-email' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
 	}
 } elseif ( IS_PROFILE_PAGE && ! empty( $_GET['dismiss'] ) && $current_user->ID . '_new_email' === $_GET['dismiss'] ) {
 	check_admin_referer( 'dismiss-' . $current_user->ID . '_new_email' );
 	WP_User_Functions::delete_user_meta( $current_user->ID, '_new_email' );
-	wp_redirect( WP_Functions_Functions::add_query_arg( array( 'updated' => 'true' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
+	wp_redirect( \add_query_arg( array( 'updated' => 'true' ), WP_Link_Template_Functions::self_admin_url( 'profile.php' ) ) );
 	die();
 }
 
@@ -145,7 +145,7 @@ switch ( $action ) {
 		check_admin_referer( 'update-user_' . $user_id );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
 		}
 
 		if ( IS_PROFILE_PAGE ) {
@@ -191,9 +191,9 @@ switch ( $action ) {
 		}
 
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {
-			$redirect = WP_Functions_Functions::add_query_arg( 'updated', true, WP_Link_Template_Functions::get_edit_user_link( $user_id ) );
+			$redirect = \add_query_arg( 'updated', true, WP_Link_Template_Functions::get_edit_user_link( $user_id ) );
 			if ( $wp_http_referer ) {
-				$redirect = WP_Functions_Functions::add_query_arg( 'wp_http_referer', urlencode( $wp_http_referer ), $redirect );
+				$redirect = \add_query_arg( 'wp_http_referer', urlencode( $wp_http_referer ), $redirect );
 			}
 			wp_redirect( $redirect );
 			exit;
@@ -204,7 +204,7 @@ switch ( $action ) {
 		$profile_user = WP_Admin_User_Functions::get_user_to_edit( $user_id );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_user', $user_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to edit this user.' ) );
 		}
 
 		$title    = sprintf( $title, $profile_user->display_name );
@@ -850,7 +850,7 @@ switch ( $action ) {
 											printf(
 												$message,
 												WP_Link_Template_Functions::admin_url( 'my-sites.php' ),
-												WP_Functions_Functions::number_format_i18n( $blogs_count )
+												\number_format_i18n( $blogs_count )
 											);
 											?>
 										</p>

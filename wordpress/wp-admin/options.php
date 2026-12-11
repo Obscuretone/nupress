@@ -47,7 +47,7 @@ if ( empty( $option_page ) ) {
 $capability = apply_filters( "option_page_capability_{$option_page}", $capability );
 
 if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to manage options for this site.' ) . '</p>',
 		403
@@ -57,7 +57,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( $capability ) ) {
 // Handle admin email change requests.
 if ( ! empty( $_GET['adminhash'] ) ) {
 	$new_admin_details = WP_Option_Functions::get_option( 'adminhash' );
-	$redirect          = WP_Functions_Functions::add_query_arg( array( 'updated' => 'false' ), 'options-general.php' );
+	$redirect          = \add_query_arg( array( 'updated' => 'false' ), 'options-general.php' );
 
 	if ( is_array( $new_admin_details )
 		&& hash_equals( $new_admin_details['hash'], $_GET['adminhash'] )
@@ -66,7 +66,7 @@ if ( ! empty( $_GET['adminhash'] ) ) {
 		WP_Option_Functions::update_option( 'admin_email', $new_admin_details['newemail'] );
 		WP_Option_Functions::delete_option( 'adminhash' );
 		WP_Option_Functions::delete_option( 'new_admin_email' );
-		$redirect = WP_Functions_Functions::add_query_arg(
+		$redirect = \add_query_arg(
 			array(
 				'updated'             => 'true',
 				'admin_email_updated' => 'true',
@@ -86,7 +86,7 @@ if ( ! empty( $_GET['adminhash'] ) ) {
 }
 
 if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) && 'update' !== $action ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to delete these items.' ) . '</p>',
 		403
@@ -253,7 +253,7 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 	}
 
 	if ( ! isset( $allowed_options[ $option_page ] ) ) {
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			sprintf(
 				/* translators: %s: The options page name. */
 				__( '<strong>Error:</strong> The %s options page is not in the allowed options list.' ),
@@ -264,7 +264,7 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 
 	if ( 'options' === $option_page ) {
 		if ( WP_Load_Functions::is_multisite() && ! WP_Capabilities_Functions::current_user_can( 'manage_network_options' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to modify unregistered settings for this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to modify unregistered settings for this site.' ) );
 		}
 		$options = isset( $_POST['page_options'] ) ? explode( ',', WP_Formatting_Functions::wp_unslash( $_POST['page_options'] ) ) : null;
 	} else {
@@ -377,7 +377,7 @@ if ( 'update' === $action ) { // We are saving settings sent from a settings pag
 	WP_Option_Functions::set_transient( 'settings_errors', WP_Admin_Template_Functions::get_settings_errors(), 30 ); // 30 seconds.
 
 	// Redirect back to the settings page that was submitted.
-	$goback = WP_Functions_Functions::add_query_arg( 'settings-updated', 'true', WP_Functions_Functions::wp_get_referer() );
+	$goback = \add_query_arg( 'settings-updated', 'true', \wp_get_referer() );
 	wp_redirect( $goback );
 	exit;
 }

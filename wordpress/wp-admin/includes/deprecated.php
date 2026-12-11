@@ -528,9 +528,9 @@ class WP_User_Search {
 				$this->paging_text = sprintf(
 					/* translators: 1: Starting number of users on the current page, 2: Ending number of users, 3: Total number of users. */
 					'<span class="displaying-num">' . __( 'Displaying %1$s&#8211;%2$s of %3$s' ) . '</span>%s',
-					WP_Functions_Functions::number_format_i18n( ( $this->page - 1 ) * $this->users_per_page + 1 ),
-					WP_Functions_Functions::number_format_i18n( min( $this->page * $this->users_per_page, $this->total_users_for_query ) ),
-					WP_Functions_Functions::number_format_i18n( $this->total_users_for_query ),
+					\number_format_i18n( ( $this->page - 1 ) * $this->users_per_page + 1 ),
+					\number_format_i18n( min( $this->page * $this->users_per_page, $this->total_users_for_query ) ),
+					\number_format_i18n( $this->total_users_for_query ),
 					$this->paging_text
 				);
 			}

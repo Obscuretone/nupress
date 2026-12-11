@@ -51,7 +51,7 @@ class WP_Entity_Utils_Functions {
 			if ( ! WP_Post_Functions::post_type_exists( $post_type ) ) {
 				continue;
 			}
-			$paths[] = WP_Functions_Functions::add_query_arg(
+			$paths[] = \add_query_arg(
 				array(
 					'kind' => 'postType',
 					'name' => $post_type,

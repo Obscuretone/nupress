@@ -118,7 +118,7 @@ do_action( "{$taxonomy}_term_edit_form_tag" );
 <input type="hidden" name="tag_ID" value="<?php echo WP_Formatting_Functions::esc_attr( $tag_ID ); ?>" />
 <input type="hidden" name="taxonomy" value="<?php echo WP_Formatting_Functions::esc_attr( $taxonomy ); ?>" />
 <?php
-WP_Functions_Functions::wp_original_referer_field( true, 'previous' );
+\wp_original_referer_field( true, 'previous' );
 WP_Functions_Functions::wp_nonce_field( 'update-tag_' . $tag_ID );
 
 /**

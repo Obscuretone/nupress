@@ -73,7 +73,7 @@ class Theme_Upgrader_Skin extends WP_Upgrader_Skin {
 			$stylesheet = $this->upgrader->result['destination_name'];
 			$template   = $theme_info->get_template();
 
-			$activate_link = WP_Functions_Functions::add_query_arg(
+			$activate_link = \add_query_arg(
 				array(
 					'action'     => 'activate',
 					'template'   => urlencode( $template ),
@@ -83,7 +83,7 @@ class Theme_Upgrader_Skin extends WP_Upgrader_Skin {
 			);
 			$activate_link = WP_Functions_Functions::wp_nonce_url( $activate_link, 'switch-theme_' . $stylesheet );
 
-			$customize_url = WP_Functions_Functions::add_query_arg(
+			$customize_url = \add_query_arg(
 				array(
 					'theme'  => urlencode( $stylesheet ),
 					'return' => urlencode( WP_Link_Template_Functions::admin_url( 'themes.php' ) ),

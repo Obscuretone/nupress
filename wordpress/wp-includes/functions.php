@@ -157,7 +157,9 @@ function date_i18n( $format, $timestamp_with_offset = false, $gmt = false ) {
  * @return string|false The date, translated if locale specifies it. False on invalid timestamp input.
  */
 function wp_date( $format, $timestamp = null, $timezone = null ) {
-	return WP_Functions_Functions::wp_date( $format, $timestamp, $timezone );
+	global $wp_locale;
+
+	return WP_Functions_Functions::wp_date( $wp_locale, $format, $timestamp, $timezone );
 }
 
 /**
@@ -176,7 +178,9 @@ function wp_date( $format, $timestamp = null, $timezone = null ) {
  * @return string The date, declined if locale specifies it.
  */
 function wp_maybe_decline_date( $date, $format = '' ) {
-	return WP_Functions_Functions::wp_maybe_decline_date( $date, $format );
+	global $wp_locale;
+
+	return WP_Functions_Functions::wp_maybe_decline_date( $wp_locale, $date, $format );
 }
 
 /**
@@ -191,7 +195,9 @@ function wp_maybe_decline_date( $date, $format = '' ) {
  * @return string Converted number in string format.
  */
 function number_format_i18n( $number, $decimals = 0 ) {
-	return WP_Functions_Functions::number_format_i18n( $number, $decimals );
+	global $wp_locale;
+
+	return WP_Functions_Functions::number_format_i18n( $wp_locale, $number, $decimals );
 }
 
 /**
@@ -325,7 +331,9 @@ function is_serialized_string( $data ) {
  * @return string Post title.
  */
 function xmlrpc_getposttitle( $content ) {
-	return WP_Functions_Functions::xmlrpc_getposttitle( $content );
+	global $post_default_title;
+
+	return WP_Functions_Functions::xmlrpc_getposttitle( $post_default_title, $content );
 }
 
 /**
@@ -345,7 +353,9 @@ function xmlrpc_getposttitle( $content ) {
  * @return string[]|string An array of category names or default category name.
  */
 function xmlrpc_getpostcategory( $content ) {
-	return WP_Functions_Functions::xmlrpc_getpostcategory( $content );
+	global $post_default_category;
+
+	return WP_Functions_Functions::xmlrpc_getpostcategory( $post_default_category, $content );
 }
 
 /**
@@ -395,7 +405,9 @@ function wp_extract_urls( $content ) {
  * @return void|false Void on success, false if the post is not found.
  */
 function do_enclose( $content, $post ) {
-	return WP_Functions_Functions::do_enclose( $content, $post );
+	global $wpdb;
+
+	return WP_Functions_Functions::do_enclose( $wpdb, $content, $post );
 }
 
 /**
@@ -429,7 +441,9 @@ function wp_get_http_headers( $url, $deprecated = false ) {
  * @return int 1 when new day, 0 if not a new day.
  */
 function is_new_day() {
-	return WP_Functions_Functions::is_new_day();
+	global $currentday, $previousday;
+
+	return WP_Functions_Functions::is_new_day( $currentday, $previousday );
 }
 
 /**
@@ -516,7 +530,7 @@ function _http_build_query( $data, $prefix = null, $sep = null, $key = '', $urle
  * @return string New URL query string (unescaped).
  */
 function add_query_arg( ...$args ) {
-	return WP_Functions_Functions::add_query_arg( ...$args );
+	return WP_Functions_Functions::add_query_arg( $_SERVER, ...$args );
 }
 
 /**
@@ -590,7 +604,9 @@ function wp_remote_fopen( $uri ) {
  * @param string|array $query_vars Default WP_Query arguments.
  */
 function wp( $query_vars = '' ) {
-	return WP_Functions_Functions::wp( $query_vars );
+	global $wp, $wp_query, $wp_the_query;
+
+	return WP_Functions_Functions::wp( $wp, $wp_query, $wp_the_query, $query_vars );
 }
 
 /**
@@ -608,7 +624,9 @@ function wp( $query_vars = '' ) {
  * @return string Status description if found, an empty string otherwise.
  */
 function get_status_header_desc( $code ) {
-	return WP_Functions_Functions::get_status_header_desc( $code );
+	global $wp_header_to_desc;
+
+	return WP_Functions_Functions::get_status_header_desc( $wp_header_to_desc, $code );
 }
 
 /**
@@ -679,7 +697,9 @@ function cache_javascript_headers() {
  * @return int Number of database queries.
  */
 function get_num_queries() {
-	return WP_Functions_Functions::get_num_queries();
+	global $wpdb;
+
+	return WP_Functions_Functions::get_num_queries( $wpdb );
 }
 
 /**
@@ -711,7 +731,9 @@ function bool_from_yn( $yn ) {
  * @global WP_Query $wp_query WordPress Query object.
  */
 function do_feed() {
-	return WP_Functions_Functions::do_feed();
+	global $wp_query;
+
+	return WP_Functions_Functions::do_feed( $wp_query );
 }
 
 /**
@@ -805,7 +827,9 @@ function do_favicon() {
  * @return bool Whether the site is already installed.
  */
 function is_blog_installed() {
-	return WP_Functions_Functions::is_blog_installed();
+	global $wpdb, $wp_query;
+
+	return WP_Functions_Functions::is_blog_installed( $wpdb, $wp_query );
 }
 
 /**
@@ -882,7 +906,7 @@ function wp_referer_field( $display = true ) {
  * @return string Original referer field.
  */
 function wp_original_referer_field( $display = true, $jump_back_to = 'current' ) {
-	return WP_Functions_Functions::wp_original_referer_field( $display, $jump_back_to );
+	return WP_Functions_Functions::wp_original_referer_field( $_SERVER, $_REQUEST, $display, $jump_back_to );
 }
 
 /**
@@ -895,7 +919,7 @@ function wp_original_referer_field( $display = true, $jump_back_to = 'current' )
  * @return string|false Referer URL on success, false on failure.
  */
 function wp_get_referer() {
-	return WP_Functions_Functions::wp_get_referer();
+	return WP_Functions_Functions::wp_get_referer( $_SERVER, $_REQUEST );
 }
 
 /**
@@ -910,7 +934,7 @@ function wp_get_referer() {
  * @return string|false Referer URL on success, false on failure.
  */
 function wp_get_raw_referer() {
-	return WP_Functions_Functions::wp_get_raw_referer();
+	return WP_Functions_Functions::wp_get_raw_referer( $_REQUEST, $_SERVER );
 }
 
 /**
@@ -921,7 +945,7 @@ function wp_get_raw_referer() {
  * @return string|false Original referer URL on success, false on failure.
  */
 function wp_get_original_referer() {
-	return WP_Functions_Functions::wp_get_original_referer();
+	return WP_Functions_Functions::wp_get_original_referer( $_REQUEST );
 }
 
 /**
@@ -1402,7 +1426,9 @@ function get_allowed_mime_types( $user = null ) {
  * @return never
  */
 function wp_nonce_ays( $action ) {
-	return WP_Functions_Functions::wp_nonce_ays( $action );
+	global $wp_query;
+
+	return WP_Functions_Functions::wp_nonce_ays( $_REQUEST, $_SERVER, $wp_query, $action );
 }
 
 /**
@@ -1461,7 +1487,9 @@ function wp_nonce_ays( $action ) {
  * @phpstan-return ( $args is array{exit: false} ? void : never )
  */
 function wp_die( $message = '', $title = '', $args = array() ) {
-	return WP_Functions_Functions::wp_die( $message, $title, $args );
+	global $wp_query;
+
+	return WP_Functions_Functions::wp_die( $wp_query, $message, $title, $args );
 }
 
 /**
@@ -1530,7 +1558,7 @@ function _json_wp_die_handler( $message, $title = '', $args = array() ) {
  * @phpstan-return ( $args is array{exit: false} ? void : never )
  */
 function _jsonp_wp_die_handler( $message, $title = '', $args = array() ) {
-	return WP_Functions_Functions::_jsonp_wp_die_handler( $message, $title, $args );
+	return WP_Functions_Functions::_jsonp_wp_die_handler( $_GET, $message, $title, $args );
 }
 
 /**
@@ -1549,7 +1577,9 @@ function _jsonp_wp_die_handler( $message, $title = '', $args = array() ) {
  * @phpstan-return ( $args is array{exit: false} ? void : never )
  */
 function _xmlrpc_wp_die_handler( $message, $title = '', $args = array() ) {
-	return WP_Functions_Functions::_xmlrpc_wp_die_handler( $message, $title, $args );
+	global $wp_xmlrpc_server;
+
+	return WP_Functions_Functions::_xmlrpc_wp_die_handler( $wp_xmlrpc_server, $message, $title, $args );
 }
 
 /**
@@ -1882,7 +1912,9 @@ function wp_is_serving_rest_request() {
  * @global array $wp_smiliessearch
  */
 function smilies_init() {
-	return WP_Functions_Functions::smilies_init();
+	global $wpsmiliestrans, $wp_smiliessearch;
+
+	return WP_Functions_Functions::smilies_init( $wpsmiliestrans, $wp_smiliessearch );
 }
 
 /**
@@ -2249,7 +2281,9 @@ function wp_maybe_load_widgets() {
  * @global array $submenu
  */
 function wp_widgets_add_menu() {
-	return WP_Functions_Functions::wp_widgets_add_menu();
+	global $submenu;
+
+	return WP_Functions_Functions::wp_widgets_add_menu( $submenu );
 }
 
 /**
@@ -2285,7 +2319,9 @@ function wp_ob_end_flush_all() {
  * @return never
  */
 function dead_db() {
-	return WP_Functions_Functions::dead_db();
+	global $wpdb, $wp_query;
+
+	return WP_Functions_Functions::dead_db( $wpdb, $wp_query );
 }
 
 /**
@@ -2481,7 +2517,7 @@ function wp_trigger_error( $function_name, $message, $error_level = E_USER_NOTIC
  * @return bool Whether the server is running lighttpd < 1.5.0.
  */
 function is_lighttpd_before_150() {
-	return WP_Functions_Functions::is_lighttpd_before_150();
+	return WP_Functions_Functions::is_lighttpd_before_150( $_SERVER );
 }
 
 /**
@@ -2496,7 +2532,9 @@ function is_lighttpd_before_150() {
  * @return bool Whether the specified module is loaded.
  */
 function apache_mod_loaded( $mod, $default_value = false ) {
-	return WP_Functions_Functions::apache_mod_loaded( $mod, $default_value );
+	global $is_apache;
+
+	return WP_Functions_Functions::apache_mod_loaded( $is_apache, $mod, $default_value );
 }
 
 /**
@@ -2509,7 +2547,9 @@ function apache_mod_loaded( $mod, $default_value = false ) {
  * @return bool Whether IIS7 supports permalinks.
  */
 function iis7_supports_permalinks() {
-	return WP_Functions_Functions::iis7_supports_permalinks();
+	global $is_iis7;
+
+	return WP_Functions_Functions::iis7_supports_permalinks( $is_iis7, $_SERVER );
 }
 
 /**
@@ -2567,7 +2607,7 @@ function force_ssl_admin( $force = null ) {
  * @return string The guessed URL.
  */
 function wp_guess_url() {
-	return WP_Functions_Functions::wp_guess_url();
+	return WP_Functions_Functions::wp_guess_url( $_SERVER );
 }
 
 /**
@@ -2605,7 +2645,9 @@ function wp_suspend_cache_addition( $suspend = null ) {
  * @return bool The current suspend setting.
  */
 function wp_suspend_cache_invalidation( $suspend = true ) {
-	return WP_Functions_Functions::wp_suspend_cache_invalidation( $suspend );
+	global $_wp_suspend_cache_invalidation;
+
+	return WP_Functions_Functions::wp_suspend_cache_invalidation( $_wp_suspend_cache_invalidation, $suspend );
 }
 
 /**
@@ -2674,7 +2716,9 @@ function get_main_network_id() {
  * @return bool True if site meta is supported, false otherwise.
  */
 function is_site_meta_supported() {
-	return WP_Functions_Functions::is_site_meta_supported();
+	global $wpdb;
+
+	return WP_Functions_Functions::is_site_meta_supported( $wpdb );
 }
 
 /**
@@ -2744,7 +2788,9 @@ function _cleanup_header_comment( $str ) {
  * @global wpdb $wpdb WordPress database abstraction object.
  */
 function wp_scheduled_delete() {
-	return WP_Functions_Functions::wp_scheduled_delete();
+	global $wpdb;
+
+	return WP_Functions_Functions::wp_scheduled_delete( $wpdb );
 }
 
 /**
@@ -3030,7 +3076,7 @@ function _validate_cache_id( $object_id ) {
  * @return bool Whether the device is able to upload files.
  */
 function _device_can_upload() {
-	return WP_Functions_Functions::_device_can_upload();
+	return WP_Functions_Functions::_device_can_upload( $_SERVER );
 }
 
 /**
@@ -3089,7 +3135,7 @@ function wp_auth_check_load() {
  * @since 3.6.0
  */
 function wp_auth_check_html() {
-	return WP_Functions_Functions::wp_auth_check_html();
+	return WP_Functions_Functions::wp_auth_check_html( $_SERVER );
 }
 
 /**
@@ -3106,7 +3152,9 @@ function wp_auth_check_html() {
  * @return array The Heartbeat response with 'wp-auth-check' value set.
  */
 function wp_auth_check( $response ) {
-	return WP_Functions_Functions::wp_auth_check( $response );
+	global $login_grace_period;
+
+	return WP_Functions_Functions::wp_auth_check( $login_grace_period, $response );
 }
 
 /**
@@ -3269,7 +3317,9 @@ function wp_delete_file_from_directory( $file, $directory ) {
  * @global WP_Post $post Global post object.
  */
 function wp_post_preview_js() {
-	return WP_Functions_Functions::wp_post_preview_js();
+	global $post;
+
+	return WP_Functions_Functions::wp_post_preview_js( $post );
 }
 
 /**
@@ -3769,7 +3819,9 @@ function wp_get_wp_version() {
  * @return bool True if required version is compatible or empty, false if not.
  */
 function is_wp_version_compatible( $required ) {
-	return WP_Functions_Functions::is_wp_version_compatible( $required );
+	global $_wp_tests_wp_version;
+
+	return WP_Functions_Functions::is_wp_version_compatible( $_wp_tests_wp_version, $required );
 }
 
 /**

@@ -296,7 +296,7 @@ class WP_Sitemaps_Renderer {
 				}
 			);
 
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				sprintf(
 					/* translators: %s: SimpleXML */
 					WP_Formatting_Functions::esc_xml( __( 'Could not generate XML sitemap due to missing %s extension' ) ),

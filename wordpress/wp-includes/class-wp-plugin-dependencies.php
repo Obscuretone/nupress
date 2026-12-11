@@ -467,7 +467,7 @@ class WP_Plugin_Dependencies {
 		$status['plugin']     = $plugin_file;
 
 		if ( WP_Capabilities_Functions::current_user_can( 'activate_plugin', $plugin_file ) && WP_Admin_Plugin_Functions::is_plugin_inactive( $plugin_file ) ) {
-			$status['activateUrl'] = WP_Functions_Functions::add_query_arg(
+			$status['activateUrl'] = \add_query_arg(
 				array(
 					'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $plugin_file ),
 					'action'   => 'activate',
@@ -478,7 +478,7 @@ class WP_Plugin_Dependencies {
 		}
 
 		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_network_plugins' ) ) {
-			$status['activateUrl'] = WP_Functions_Functions::add_query_arg( array( 'networkwide' => 1 ), $status['activateUrl'] );
+			$status['activateUrl'] = \add_query_arg( array( 'networkwide' => 1 ), $status['activateUrl'] );
 		}
 
 		self::initialize();

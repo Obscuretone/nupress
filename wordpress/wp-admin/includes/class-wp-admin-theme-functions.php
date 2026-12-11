@@ -44,7 +44,7 @@ class WP_Admin_Theme_Functions {
 		if ( isset( $themes_update->response[ $stylesheet ] ) ) {
 			$update      = $themes_update->response[ $stylesheet ];
 			$theme_name  = $theme->display( 'Name' );
-			$details_url = WP_Functions_Functions::add_query_arg(
+			$details_url = \add_query_arg(
 				array(
 					'TB_iframe' => 'true',
 					'width'     => 1024,
@@ -275,13 +275,13 @@ class WP_Admin_Theme_Functions {
 			if ( $is_block_theme && $can_edit_theme_options ) {
 				$customize_action = WP_Link_Template_Functions::admin_url( 'site-editor.php' );
 				if ( $current_theme !== $slug ) {
-					$customize_action = WP_Functions_Functions::add_query_arg( 'wp_theme_preview', $slug, $customize_action );
+					$customize_action = \add_query_arg( 'wp_theme_preview', $slug, $customize_action );
 				}
 			} elseif ( ! $is_block_theme && $can_customize && $can_edit_theme_options ) {
 				$customize_action = WP_Theme_Functions::wp_customize_url( $slug );
 			}
 			if ( null !== $customize_action ) {
-				$customize_action = WP_Functions_Functions::add_query_arg(
+				$customize_action = \add_query_arg(
 					array(
 						'return' => urlencode( WP_Formatting_Functions::sanitize_url( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $request_server['REQUEST_URI'] ) ) ) ),
 					),
@@ -329,10 +329,10 @@ class WP_Admin_Theme_Functions {
 				'authorAndUri'   => $theme->display( 'Author' ),
 				'tags'           => $theme->display( 'Tags' ),
 				'version'        => $theme->get( 'Version' ),
-				'compatibleWP'   => WP_Functions_Functions::is_wp_version_compatible( $theme->get( 'RequiresWP' ) ),
+				'compatibleWP'   => \is_wp_version_compatible( $theme->get( 'RequiresWP' ) ),
 				'compatiblePHP'  => WP_Functions_Functions::is_php_version_compatible( $theme->get( 'RequiresPHP' ) ),
 				'updateResponse' => array(
-					'compatibleWP'  => WP_Functions_Functions::is_wp_version_compatible( $update_requires_wp ),
+					'compatibleWP'  => \is_wp_version_compatible( $update_requires_wp ),
 					'compatiblePHP' => WP_Functions_Functions::is_php_version_compatible( $update_requires_php ),
 				),
 				'parent'         => $parent,
@@ -477,7 +477,7 @@ class WP_Admin_Theme_Functions {
 
 		if ( ! $res ) {
 			$url = 'http://api.wordpress.org/themes/info/1.2/';
-			$url = WP_Functions_Functions::add_query_arg(
+			$url = \add_query_arg(
 				array(
 					'action'  => $action,
 					'request' => $args,
@@ -985,7 +985,7 @@ class WP_Admin_Theme_Functions {
 
 			if ( ! empty( $functions_path ) ) {
 				wp_redirect(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						'_error_nonce',
 						wp_create_nonce( 'theme-resume-error_' . $theme ),
 						$redirect

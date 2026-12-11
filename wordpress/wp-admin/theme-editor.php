@@ -15,7 +15,7 @@ if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin(
 }
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'edit_themes' ) ) {
-	WP_Functions_Functions::wp_die( '<p>' . __( 'Sorry, you are not allowed to edit templates for this site.' ) . '</p>' );
+	\wp_die( '<p>' . __( 'Sorry, you are not allowed to edit templates for this site.' ) . '</p>' );
 }
 
 // Used in the HTML title tag.
@@ -70,11 +70,11 @@ if ( $theme ) {
 $theme = WP_Theme_Functions::wp_get_theme( $stylesheet );
 
 if ( ! $theme->exists() ) {
-	WP_Functions_Functions::wp_die( __( 'The requested theme does not exist.' ) );
+	\wp_die( __( 'The requested theme does not exist.' ) );
 }
 
 if ( $theme->errors() && 'theme_no_stylesheet' === $theme->errors()->get_error_code() ) {
-	WP_Functions_Functions::wp_die( __( 'The requested theme does not exist.' ) . ' ' . $theme->errors()->get_error_message() );
+	\wp_die( __( 'The requested theme does not exist.' ) . ' ' . $theme->errors()->get_error_message() );
 }
 
 $allowed_files = array();
@@ -131,7 +131,7 @@ if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 		}
 	} else {
 		wp_redirect(
-			WP_Functions_Functions::add_query_arg(
+			\add_query_arg(
 				array(
 					'a'     => 1, // This means "success" for some reason.
 					'theme' => $stylesheet,
@@ -217,7 +217,7 @@ if ( preg_match( '/\.css$/', $file ) ) {
 		$message = '<p><strong>' . __( 'Did you know?' ) . '</strong></p><p>' . sprintf(
 			/* translators: %s: Link to add custom CSS section in either the Customizer (classic themes) or Site Editor (block themes). */
 			__( 'There is no need to change your CSS here &mdash; you can edit and live preview CSS changes in the <a href="%s">built-in CSS editor</a>.' ),
-			WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'autofocus[section]', 'custom_css', WP_Link_Template_Functions::admin_url( 'customize.php' ) ) )
+			WP_Formatting_Functions::esc_url( \add_query_arg( 'autofocus[section]', 'custom_css', WP_Link_Template_Functions::admin_url( 'customize.php' ) ) )
 		) . '</p>';
 		WP_Functions_Functions::wp_admin_notice(
 			$message,
@@ -228,7 +228,7 @@ if ( preg_match( '/\.css$/', $file ) ) {
 		);
 	} elseif ( WP_Theme_Functions::wp_is_block_theme() && WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 		$site_editor_url = WP_Link_Template_Functions::admin_url(
-			WP_Functions_Functions::add_query_arg(
+			\add_query_arg(
 				WP_Formatting_Functions::urlencode_deep(
 					array(
 						'p'       => '/styles',
@@ -424,7 +424,7 @@ endif; // End if $error.
 $dismissed_pointers = explode( ',', (string) WP_User_Functions::get_user_meta( WP_User_Functions::get_current_user_id(), 'dismissed_wp_pointers', true ) );
 if ( ! in_array( 'theme_editor_notice', $dismissed_pointers, true ) ) {
 	// Get a back URL.
-	$referer = WP_Functions_Functions::wp_get_referer();
+	$referer = \wp_get_referer();
 
 	$excluded_referer_basenames = array( 'theme-editor.php', 'wp-login.php' );
 

@@ -117,7 +117,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 		$stylesheet = $this->upgrader->result['destination_name'];
 		$template   = $theme_info->get_template();
 
-		$activate_link = WP_Functions_Functions::add_query_arg(
+		$activate_link = \add_query_arg(
 			array(
 				'action'     => 'activate',
 				'template'   => urlencode( $template ),
@@ -131,7 +131,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 
 		if ( WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) && ( $theme_info->is_block_theme() || WP_Capabilities_Functions::current_user_can( 'customize' ) ) ) {
 			if ( $theme_info->is_block_theme() ) {
-				$customize_url = WP_Functions_Functions::add_query_arg(
+				$customize_url = \add_query_arg(
 					array(
 						'wp_theme_preview' => urlencode( $stylesheet ),
 						'return'           => urlencode( WP_Link_Template_Functions::admin_url( 'web' === $this->type ? 'theme-install.php' : 'themes.php' ) ),
@@ -139,7 +139,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 					WP_Link_Template_Functions::admin_url( 'site-editor.php' )
 				);
 			} else {
-				$customize_url = WP_Functions_Functions::add_query_arg(
+				$customize_url = \add_query_arg(
 					array(
 						'theme'  => urlencode( $stylesheet ),
 						'return' => urlencode( WP_Link_Template_Functions::admin_url( 'web' === $this->type ? 'theme-install.php' : 'themes.php' ) ),
@@ -333,7 +333,7 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 			$can_update       = false;
 		}
 
-		if ( ! WP_Functions_Functions::is_wp_version_compatible( $requires_wp ) ) {
+		if ( ! \is_wp_version_compatible( $requires_wp ) ) {
 			$error = sprintf(
 				/* translators: 1: Current WordPress version, 2: Version required by the uploaded theme. */
 				__( 'Your WordPress version is %1$s, however the uploaded theme requires %2$s.' ),
@@ -368,14 +368,14 @@ class Theme_Installer_Skin extends WP_Upgrader_Skin {
 
 			$install_actions['overwrite_theme'] = sprintf(
 				'<a class="button button-primary update-from-upload-overwrite" href="%s" target="_parent">%s</a>',
-				WP_Functions_Functions::wp_nonce_url( WP_Functions_Functions::add_query_arg( 'overwrite', $overwrite, $this->url ), 'theme-upload' ),
+				WP_Functions_Functions::wp_nonce_url( \add_query_arg( 'overwrite', $overwrite, $this->url ), 'theme-upload' ),
 				_x( 'Replace installed with uploaded', 'theme' )
 			);
 		} else {
 			echo $blocked_message;
 		}
 
-		$cancel_url = WP_Functions_Functions::add_query_arg( 'action', 'upload-theme-cancel-overwrite', $this->url );
+		$cancel_url = \add_query_arg( 'action', 'upload-theme-cancel-overwrite', $this->url );
 
 		$install_actions['themes_page'] = sprintf(
 			'<a class="button" href="%s" target="_parent">%s</a>',

@@ -54,7 +54,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 		}
 
 		if ( ! WP_Taxonomy_Functions::taxonomy_exists( $taxonomy ) ) {
-			WP_Functions_Functions::wp_die( __( 'Invalid taxonomy.' ) );
+			\wp_die( __( 'Invalid taxonomy.' ) );
 		}
 
 		$tax = WP_Taxonomy_Functions::get_taxonomy( $taxonomy );
@@ -402,12 +402,12 @@ class WP_Terms_List_Table extends WP_List_Table {
 
 		$qe_data = WP_Taxonomy_Functions::get_term( $tag->term_id, $taxonomy, OBJECT, 'edit' );
 
-		$uri = WP_Load_Functions::wp_doing_ajax() ? WP_Functions_Functions::wp_get_referer() : $_SERVER['REQUEST_URI'];
+		$uri = WP_Load_Functions::wp_doing_ajax() ? \wp_get_referer() : $_SERVER['REQUEST_URI'];
 
 		$edit_link = WP_Link_Template_Functions::get_edit_term_link( $tag, $taxonomy, $this->screen->post_type );
 
 		if ( $edit_link ) {
-			$edit_link = WP_Functions_Functions::add_query_arg(
+			$edit_link = \add_query_arg(
 				'wp_http_referer',
 				urlencode( WP_Formatting_Functions::wp_unslash( $uri ) ),
 				$edit_link
@@ -471,7 +471,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 		$tag = $item;
 
 		$taxonomy = $this->screen->taxonomy;
-		$uri      = WP_Load_Functions::wp_doing_ajax() ? WP_Functions_Functions::wp_get_referer() : $_SERVER['REQUEST_URI'];
+		$uri      = WP_Load_Functions::wp_doing_ajax() ? \wp_get_referer() : $_SERVER['REQUEST_URI'];
 
 		$actions = array();
 
@@ -479,7 +479,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 			$actions['edit'] = sprintf(
 				'<a href="%s" aria-label="%s">%s</a>',
 				WP_Formatting_Functions::esc_url(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						'wp_http_referer',
 						urlencode( WP_Formatting_Functions::wp_unslash( $uri ) ),
 						WP_Link_Template_Functions::get_edit_term_link( $tag, $taxonomy, $this->screen->post_type )
@@ -593,7 +593,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @return string
 	 */
 	public function column_posts( $tag ) {
-		$count = WP_Functions_Functions::number_format_i18n( $tag->count );
+		$count = \number_format_i18n( $tag->count );
 
 		$tax = WP_Taxonomy_Functions::get_taxonomy( $this->screen->taxonomy );
 
@@ -616,10 +616,10 @@ class WP_Terms_List_Table extends WP_List_Table {
 		}
 
 		if ( 'attachment' === $this->screen->post_type ) {
-			return "<a href='" . WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $args, 'upload.php' ) ) . "'>$count</a>";
+			return "<a href='" . WP_Formatting_Functions::esc_url( \add_query_arg( $args, 'upload.php' ) ) . "'>$count</a>";
 		}
 
-		return "<a href='" . WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $args, 'edit.php' ) ) . "'>$count</a>";
+		return "<a href='" . WP_Formatting_Functions::esc_url( \add_query_arg( $args, 'edit.php' ) ) . "'>$count</a>";
 	}
 
 	/**
@@ -627,7 +627,7 @@ class WP_Terms_List_Table extends WP_List_Table {
 	 * @return string
 	 */
 	public function column_links( $tag ) {
-		$count = WP_Functions_Functions::number_format_i18n( $tag->count );
+		$count = \number_format_i18n( $tag->count );
 
 		if ( $count ) {
 			$count = "<a href='link-manager.php?cat_id=$tag->term_id'>$count</a>";

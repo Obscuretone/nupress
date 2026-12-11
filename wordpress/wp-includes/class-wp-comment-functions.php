@@ -541,7 +541,7 @@ class WP_Comment_Functions {
 					die( $comment_duplicate_message );
 				}
 
-				WP_Functions_Functions::wp_die( $comment_duplicate_message, 409 );
+				\wp_die( $comment_duplicate_message, 409 );
 			}
 		}
 
@@ -682,7 +682,7 @@ class WP_Comment_Functions {
 						die( $comment_flood_message );
 					}
 
-					WP_Functions_Functions::wp_die( $comment_flood_message, 429 );
+					\wp_die( $comment_flood_message, 429 );
 				}
 			}
 		}
@@ -2237,7 +2237,7 @@ class WP_Comment_Functions {
 
 		foreach ( $enclosures as $enclosure ) {
 			WP_Post_Functions::delete_post_meta( $enclosure, '_encloseme' );
-			WP_Functions_Functions::do_enclose( null, $enclosure );
+			\do_enclose( null, $enclosure );
 		}
 	}
 

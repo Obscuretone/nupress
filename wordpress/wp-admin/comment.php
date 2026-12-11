@@ -43,7 +43,7 @@ if ( isset( $_REQUEST['c'] ) ) {
 
 	// Prevent actions on a comment associated with a trashed post.
 	if ( $comment && 'trash' === WP_Post_Functions::get_post_status( $comment->comment_post_ID ) ) {
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			__( 'You cannot edit this comment because the associated post is in the Trash. Please restore the post first, then try again.' )
 		);
 	}
@@ -296,10 +296,10 @@ switch ( $action ) {
 			WP_Admin_Comment_Functions::comment_footer_die( __( 'Sorry, you are not allowed to edit comments on this post.' ) );
 		}
 
-		if ( WP_Functions_Functions::wp_get_referer() && ! $noredir && ! str_contains( WP_Functions_Functions::wp_get_referer(), 'comment.php' ) ) {
-			$redir = WP_Functions_Functions::wp_get_referer();
-		} elseif ( WP_Functions_Functions::wp_get_original_referer() && ! $noredir ) {
-			$redir = WP_Functions_Functions::wp_get_original_referer();
+		if ( \wp_get_referer() && ! $noredir && ! str_contains( \wp_get_referer(), 'comment.php' ) ) {
+			$redir = \wp_get_referer();
+		} elseif ( \wp_get_original_referer() && ! $noredir ) {
+			$redir = \wp_get_original_referer();
 		} elseif ( in_array( $action, array( 'approvecomment', 'unapprovecomment' ), true ) ) {
 			$redir = WP_Link_Template_Functions::admin_url( 'edit-comments.php?p=' . WP_Load_Functions::absint( $comment->comment_post_ID ) );
 		} else {
@@ -311,11 +311,11 @@ switch ( $action ) {
 		switch ( $action ) {
 			case 'deletecomment':
 				WP_Comment_Functions::wp_delete_comment( $comment );
-				$redir = WP_Functions_Functions::add_query_arg( array( 'deleted' => '1' ), $redir );
+				$redir = \add_query_arg( array( 'deleted' => '1' ), $redir );
 				break;
 			case 'trashcomment':
 				WP_Comment_Functions::wp_trash_comment( $comment );
-				$redir = WP_Functions_Functions::add_query_arg(
+				$redir = \add_query_arg(
 					array(
 						'trashed' => '1',
 						'ids'     => $comment_id,
@@ -325,11 +325,11 @@ switch ( $action ) {
 				break;
 			case 'untrashcomment':
 				WP_Comment_Functions::wp_untrash_comment( $comment );
-				$redir = WP_Functions_Functions::add_query_arg( array( 'untrashed' => '1' ), $redir );
+				$redir = \add_query_arg( array( 'untrashed' => '1' ), $redir );
 				break;
 			case 'spamcomment':
 				WP_Comment_Functions::wp_spam_comment( $comment );
-				$redir = WP_Functions_Functions::add_query_arg(
+				$redir = \add_query_arg(
 					array(
 						'spammed' => '1',
 						'ids'     => $comment_id,
@@ -339,15 +339,15 @@ switch ( $action ) {
 				break;
 			case 'unspamcomment':
 				WP_Comment_Functions::wp_unspam_comment( $comment );
-				$redir = WP_Functions_Functions::add_query_arg( array( 'unspammed' => '1' ), $redir );
+				$redir = \add_query_arg( array( 'unspammed' => '1' ), $redir );
 				break;
 			case 'approvecomment':
 				WP_Comment_Functions::wp_set_comment_status( $comment, 'approve' );
-				$redir = WP_Functions_Functions::add_query_arg( array( 'approved' => 1 ), $redir );
+				$redir = \add_query_arg( array( 'approved' => 1 ), $redir );
 				break;
 			case 'unapprovecomment':
 				WP_Comment_Functions::wp_set_comment_status( $comment, 'hold' );
-				$redir = WP_Functions_Functions::add_query_arg( array( 'unapproved' => 1 ), $redir );
+				$redir = \add_query_arg( array( 'unapproved' => 1 ), $redir );
 				break;
 		}
 
@@ -362,7 +362,7 @@ switch ( $action ) {
 
 		$updated = WP_Admin_Comment_Functions::edit_comment();
 		if ( WP_Load_Functions::is_wp_error( $updated ) ) {
-			WP_Functions_Functions::wp_die( $updated->get_error_message() );
+			\wp_die( $updated->get_error_message() );
 		}
 
 		$location = ( empty( $_POST['referredby'] ) ? "edit-comments.php?p=$comment_post_id" : $_POST['referredby'] ) . '#comment-' . $comment_id;
@@ -381,7 +381,7 @@ switch ( $action ) {
 		exit;
 
 	default:
-		WP_Functions_Functions::wp_die( __( 'Unknown action.' ) );
+		\wp_die( __( 'Unknown action.' ) );
 
 } // End switch.
 

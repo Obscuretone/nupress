@@ -14,7 +14,7 @@ class WP_Admin_Bookmark_Functions {
 	/** @see edit_link() */
 	public static function edit_link( &$request_post, &$wpdb, &$current_link, $link_id = 0 ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to edit the links for this site.' ) . '</p>',
 				403
@@ -255,7 +255,7 @@ class WP_Admin_Bookmark_Functions {
 						'install-plugin_link-manager'
 					);
 
-					WP_Functions_Functions::wp_die(
+					\wp_die(
 						sprintf(
 							/* translators: %s: A link to install the Link Manager plugin. */
 							__( 'If you are looking to use the link manager, please install the <a href="%s">Link Manager plugin</a>.' ),
@@ -270,7 +270,7 @@ class WP_Admin_Bookmark_Functions {
 						'activate-plugin_link-manager/link-manager.php'
 					);
 
-					WP_Functions_Functions::wp_die(
+					\wp_die(
 						sprintf(
 							/* translators: %s: A link to activate the Link Manager plugin. */
 							__( 'Please activate the <a href="%s">Link Manager plugin</a> to use the link manager.' ),
@@ -281,7 +281,7 @@ class WP_Admin_Bookmark_Functions {
 			}
 		}
 
-		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
+		\wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
 	}
 
 	/** Registers the public functions declared by bookmark.php. */

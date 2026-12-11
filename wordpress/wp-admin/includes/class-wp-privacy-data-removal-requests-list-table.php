@@ -74,7 +74,7 @@ class WP_Privacy_Data_Removal_Requests_List_Table extends WP_Privacy_Requests_Ta
 				'<a href="%s" class="complete-request" aria-label="%s">%s</a>',
 				WP_Formatting_Functions::esc_url(
 					WP_Functions_Functions::wp_nonce_url(
-						WP_Functions_Functions::add_query_arg(
+						\add_query_arg(
 							array(
 								'action'     => 'complete',
 								'request_id' => array( $request_id ),
@@ -147,7 +147,7 @@ class WP_Privacy_Data_Removal_Requests_List_Table extends WP_Privacy_Requests_Ta
 			case 'request-completed':
 				echo '<a href="' . WP_Formatting_Functions::esc_url(
 					WP_Functions_Functions::wp_nonce_url(
-						WP_Functions_Functions::add_query_arg(
+						\add_query_arg(
 							array(
 								'action'     => 'delete',
 								'request_id' => array( $item->ID ),

@@ -42,7 +42,7 @@ if ( \post_password_required() ) { ?>
 			printf(
 				/* translators: 1: Number of comments, 2: Post title. */
 				_n( '%1$s response to %2$s', '%1$s responses to %2$s', WP_Comment_Template_Functions::get_comments_number() ),
-				WP_Functions_Functions::number_format_i18n( WP_Comment_Template_Functions::get_comments_number() ),
+				\number_format_i18n( WP_Comment_Template_Functions::get_comments_number() ),
 				'&#8220;' . WP_Post_Template_Functions::get_the_title() . '&#8221;'
 			);
 		}

@@ -190,7 +190,7 @@ class WP_Admin_Revision_Functions {
 					'&amp;',
 					'&',
 					WP_Functions_Functions::wp_nonce_url(
-						WP_Functions_Functions::add_query_arg(
+						\add_query_arg(
 							array(
 								'revision' => $revision->ID,
 								'action'   => 'restore',

@@ -28,7 +28,7 @@ class WP_Admin_Comment_Functions {
 	/** @see edit_comment() */
 	public static function edit_comment() {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_comment', (int) $_POST['comment_ID'] ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit comments on this post.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to edit comments on this post.' ) );
 		}
 
 		if ( isset( $_POST['newcomment_author'] ) ) {
@@ -55,7 +55,7 @@ class WP_Admin_Comment_Functions {
 
 		// Reactions are only validated on creation. Removing one is a delete.
 		if ( $comment && 'reaction' === $comment->comment_type ) {
-			WP_Functions_Functions::wp_die( __( 'Reactions cannot be edited. Remove the reaction and add a new one instead.' ), 403 );
+			\wp_die( __( 'Reactions cannot be edited. Remove the reaction and add a new one instead.' ), 403 );
 		}
 
 		/*

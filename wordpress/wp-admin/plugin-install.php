@@ -16,7 +16,7 @@ if ( ! defined( 'IFRAME_REQUEST' ) && isset( $_GET['tab'] ) && ( 'plugin-informa
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
 }
 
 if ( WP_Load_Functions::is_multisite() && ! WP_Load_Functions::is_network_admin() ) {
@@ -31,7 +31,7 @@ if ( ! empty( $_REQUEST['_wp_http_referer'] ) ) {
 	$location = WP_Functions_Functions::remove_query_arg( '_wp_http_referer', WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) );
 
 	if ( ! empty( $_REQUEST['paged'] ) ) {
-		$location = WP_Functions_Functions::add_query_arg( 'paged', (int) $_REQUEST['paged'], $location );
+		$location = \add_query_arg( 'paged', (int) $_REQUEST['paged'], $location );
 	}
 
 	wp_redirect( $location );
@@ -52,7 +52,7 @@ global $tab, $paged;
 $total_pages = $wp_list_table->get_pagination_arg( 'total_pages' );
 
 if ( $pagenum > $total_pages && $total_pages > 0 ) {
-	wp_redirect( WP_Functions_Functions::add_query_arg( 'paged', $total_pages ) );
+	wp_redirect( \add_query_arg( 'paged', $total_pages ) );
 	exit;
 }
 

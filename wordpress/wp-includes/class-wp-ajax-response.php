@@ -161,7 +161,7 @@ class WP_Ajax_Response {
 		}
 		echo '</wp_ajax>';
 		if ( WP_Load_Functions::wp_doing_ajax() ) {
-			WP_Functions_Functions::wp_die();
+			\wp_die();
 		} else {
 			die();
 		}

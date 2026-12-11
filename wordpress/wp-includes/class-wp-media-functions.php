@@ -2570,7 +2570,7 @@ class WP_Media_Functions {
 				}
 
 				$type  = WP_Functions_Functions::wp_check_filetype( $atts[ $fallback ], WP_Functions_Functions::wp_get_mime_types() );
-				$url   = WP_Functions_Functions::add_query_arg( '_', $instance, $atts[ $fallback ] );
+				$url   = \add_query_arg( '_', $instance, $atts[ $fallback ] );
 				$html .= sprintf( $source, $type['type'], WP_Formatting_Functions::esc_url( $url ) );
 			}
 		}
@@ -2752,7 +2752,7 @@ class WP_Media_Functions {
 
 				// Add loop param for mejs bug - see #40977, not needed after #39686.
 				$loop        = $atts['loop'] ? '1' : '0';
-				$atts['src'] = WP_Functions_Functions::add_query_arg( 'loop', $loop, $vimeo_src );
+				$atts['src'] = \add_query_arg( 'loop', $loop, $vimeo_src );
 			}
 		}
 
@@ -2819,7 +2819,7 @@ class WP_Media_Functions {
 				} else {
 					$type = WP_Functions_Functions::wp_check_filetype( $atts[ $fallback ], WP_Functions_Functions::wp_get_mime_types() );
 				}
-				$url   = WP_Functions_Functions::add_query_arg( '_', $instance, $atts[ $fallback ] );
+				$url   = \add_query_arg( '_', $instance, $atts[ $fallback ] );
 				$html .= sprintf( $source, $type['type'], WP_Formatting_Functions::esc_url( $url ) );
 			}
 		}
@@ -3196,7 +3196,7 @@ class WP_Media_Functions {
 			'defaults'      => $defaults,
 			'browser'       => array(
 				'mobile'    => WP_Vars_Functions::wp_is_mobile(),
-				'supported' => WP_Functions_Functions::_device_can_upload(),
+				'supported' => \_device_can_upload(),
 			),
 			'limitExceeded' => WP_Load_Functions::is_multisite() && ! WP_MS_Functions_Functions::is_upload_space_available(),
 		);
@@ -5139,7 +5139,7 @@ class WP_Media_Functions {
 
 		$settings = array(
 			'tabs'              => $tabs,
-			'tabUrl'            => WP_Functions_Functions::add_query_arg( array( 'chromeless' => true ), WP_Link_Template_Functions::admin_url( 'media-upload.php' ) ),
+			'tabUrl'            => \add_query_arg( array( 'chromeless' => true ), WP_Link_Template_Functions::admin_url( 'media-upload.php' ) ),
 			'mimeTypes'         => WP_Functions_Functions::wp_list_pluck( WP_Post_Functions::get_post_mime_types(), 0 ),
 			/** This filter is documented in wp-admin/includes/media.php */
 			'captions'          => ! apply_filters( 'disable_captions', '' ),

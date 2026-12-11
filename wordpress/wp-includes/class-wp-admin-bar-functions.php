@@ -452,7 +452,7 @@ class WP_Admin_Bar_Functions {
 				'id'    => 'site-editor',
 				'icon'  => 'core-admin/brush',
 				'title' => __( 'Edit Site' ),
-				'href'  => WP_Functions_Functions::add_query_arg(
+				'href'  => \add_query_arg(
 					array(
 						'postType' => 'wp_template',
 						'postId'   => $_wp_current_template_id,
@@ -488,9 +488,9 @@ class WP_Admin_Bar_Functions {
 			$current_url = WP_Functions_Functions::remove_query_arg( 'customize_changeset_uuid', $current_url );
 		}
 
-		$customize_url = WP_Functions_Functions::add_query_arg( 'url', urlencode( $current_url ), WP_Theme_Functions::wp_customize_url() );
+		$customize_url = \add_query_arg( 'url', urlencode( $current_url ), WP_Theme_Functions::wp_customize_url() );
 		if ( WP_Theme_Functions::is_customize_preview() ) {
-			$customize_url = WP_Functions_Functions::add_query_arg( array( 'changeset_uuid' => $wp_customize->changeset_uuid() ), $customize_url );
+			$customize_url = \add_query_arg( array( 'changeset_uuid' => $wp_customize->changeset_uuid() ), $customize_url );
 		}
 
 		$wp_admin_bar->add_node(
@@ -1035,10 +1035,10 @@ class WP_Admin_Bar_Functions {
 		$awaiting_text = sprintf(
 			/* translators: Hidden accessibility text. %s: Number of comments. */
 			_n( '%s Comment in moderation', '%s Comments in moderation', $awaiting_mod ),
-			WP_Functions_Functions::number_format_i18n( $awaiting_mod )
+			\number_format_i18n( $awaiting_mod )
 		);
 
-		$title  = '<span class="ab-label awaiting-mod pending-count count-' . $awaiting_mod . '" aria-hidden="true">' . WP_Functions_Functions::number_format_i18n( $awaiting_mod ) . '</span>';
+		$title  = '<span class="ab-label awaiting-mod pending-count count-' . $awaiting_mod . '" aria-hidden="true">' . \number_format_i18n( $awaiting_mod ) . '</span>';
 		$title .= '<span class="screen-reader-text comments-in-moderation-text">' . $awaiting_text . '</span>';
 
 		$wp_admin_bar->add_node(
@@ -1138,10 +1138,10 @@ class WP_Admin_Bar_Functions {
 		$updates_text = sprintf(
 			/* translators: Hidden accessibility text. %s: Total number of updates available. */
 			_n( '%s update available', '%s updates available', $update_data['counts']['total'] ),
-			WP_Functions_Functions::number_format_i18n( $update_data['counts']['total'] )
+			\number_format_i18n( $update_data['counts']['total'] )
 		);
 
-		$title  = '<span class="ab-label" aria-hidden="true">' . WP_Functions_Functions::number_format_i18n( $update_data['counts']['total'] ) . '</span>';
+		$title  = '<span class="ab-label" aria-hidden="true">' . \number_format_i18n( $update_data['counts']['total'] ) . '</span>';
 		$title .= '<span class="screen-reader-text updates-available-text">' . $updates_text . '</span>';
 
 		$wp_admin_bar->add_node(
@@ -1190,7 +1190,7 @@ class WP_Admin_Bar_Functions {
 		}
 
 		$url = WP_General_Template_Functions::wp_login_url();
-		$url = WP_Functions_Functions::add_query_arg( 'action', WP_Recovery_Mode::EXIT_ACTION, $url );
+		$url = \add_query_arg( 'action', WP_Recovery_Mode::EXIT_ACTION, $url );
 		$url = WP_Functions_Functions::wp_nonce_url( $url, WP_Recovery_Mode::EXIT_ACTION );
 
 		$wp_admin_bar->add_node(

@@ -521,7 +521,7 @@ class WP_Comment_Template_Functions {
 			if ( $wp_rewrite->using_permalinks() ) {
 				$comment_link = WP_Formatting_Functions::trailingslashit( $comment_link ) . $wp_rewrite->comments_pagination_base . '-' . $cpage;
 			} else {
-				$comment_link = WP_Functions_Functions::add_query_arg( 'cpage', $cpage, $comment_link );
+				$comment_link = \add_query_arg( 'cpage', $cpage, $comment_link );
 			}
 		}
 
@@ -595,7 +595,7 @@ class WP_Comment_Template_Functions {
 				$comments_number_text = sprintf(
 					/* translators: %s: Number of comments. */
 					_n( '%s Comment', '%s Comments', $comments_number ),
-					WP_Functions_Functions::number_format_i18n( $comments_number )
+					\number_format_i18n( $comments_number )
 				);
 			} else {
 				// % Comments
@@ -621,7 +621,7 @@ class WP_Comment_Template_Functions {
 					}
 				}
 
-				$comments_number_text = str_replace( '%', WP_Functions_Functions::number_format_i18n( $comments_number ), $more );
+				$comments_number_text = str_replace( '%', \number_format_i18n( $comments_number ), $more );
 			}
 		} elseif ( 0 === $comments_number ) {
 			$comments_number_text = ( false === $zero ) ? __( 'No Comments' ) : $zero;
@@ -853,7 +853,7 @@ class WP_Comment_Template_Functions {
 				'%1$s Comments<span class="screen-reader-text"> on %2$s</span>',
 				$comments_number
 			);
-			$more = sprintf( $more, WP_Functions_Functions::number_format_i18n( $comments_number ), $post_title );
+			$more = sprintf( $more, \number_format_i18n( $comments_number ), $post_title );
 		}
 
 		if ( false === $none ) {
@@ -1002,7 +1002,7 @@ class WP_Comment_Template_Functions {
 			$link = sprintf(
 				'<a rel="nofollow" class="comment-reply-link" href="%s" %s%s>%s</a>',
 				WP_Formatting_Functions::esc_url(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						array(
 							'replytocom'      => $comment->comment_ID,
 							'unapproved'      => false,

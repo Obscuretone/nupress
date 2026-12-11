@@ -11,7 +11,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to add users to this network.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to add users to this network.' ) );
 }
 
 \get_current_screen()->add_help_tab(
@@ -34,11 +34,11 @@ if ( isset( $_REQUEST['action'] ) && 'add-user' === $_REQUEST['action'] ) {
 	check_admin_referer( 'add-user', '_wpnonce_add-user' );
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
-		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+		\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 	}
 
 	if ( ! is_array( $_POST['user'] ) ) {
-		WP_Functions_Functions::wp_die( __( 'Cannot create an empty user.' ) );
+		\wp_die( __( 'Cannot create an empty user.' ) );
 	}
 
 	$user = WP_Formatting_Functions::wp_unslash( $_POST['user'] );
@@ -64,7 +64,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-user' === $_REQUEST['action'] ) {
 			do_action( 'network_user_new_created_user', $user_id );
 
 			wp_redirect(
-				WP_Functions_Functions::add_query_arg(
+				\add_query_arg(
 					array(
 						'update'  => 'added',
 						'user_id' => $user_id,
@@ -84,7 +84,7 @@ if ( isset( $_GET['update'] ) ) {
 		if ( isset( $_GET['user_id'] ) ) {
 			$user_id_new = WP_Load_Functions::absint( $_GET['user_id'] );
 			if ( $user_id_new ) {
-				$edit_link = WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user_id_new ) ) );
+				$edit_link = WP_Formatting_Functions::esc_url( \add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user_id_new ) ) );
 			}
 		}
 

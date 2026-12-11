@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_privacy_options' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage privacy options on this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to manage privacy options on this site.' ) );
 }
 
 if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {

@@ -528,13 +528,13 @@ class Custom_Background {
 		$uploaded_file = $_FILES['import'];
 		$wp_filetype   = WP_Functions_Functions::wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'] );
 		if ( ! WP_Post_Functions::wp_match_mime_types( 'image', $wp_filetype['type'] ) ) {
-			WP_Functions_Functions::wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
+			\wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
 		}
 
 		$file = WP_Admin_File_Functions::wp_handle_upload( $uploaded_file, $overrides );
 
 		if ( isset( $file['error'] ) ) {
-			WP_Functions_Functions::wp_die( $file['error'] );
+			\wp_die( $file['error'] );
 		}
 
 		$url      = $file['url'];

@@ -127,7 +127,7 @@ class WP_MS_Deprecated_Functions {
 
 		$ref = '';
 		if ( isset( $request_get['ref'] ) && isset( $request_post['ref'] ) && $request_get['ref'] !== $request_post['ref'] ) {
-			WP_Functions_Functions::wp_die( __( 'A variable mismatch has been detected.' ), __( 'Sorry, you are not allowed to view this item.' ), 400 );
+			\wp_die( __( 'A variable mismatch has been detected.' ), __( 'Sorry, you are not allowed to view this item.' ), 400 );
 		} elseif ( isset( $request_post['ref'] ) ) {
 			$ref = $request_post['ref'];
 		} elseif ( isset( $request_get['ref'] ) ) {
@@ -146,7 +146,7 @@ class WP_MS_Deprecated_Functions {
 
 		$url = WP_MS_Deprecated_Functions::wpmu_admin_redirect_add_updated_param( $url );
 		if ( isset( $request_get['redirect'] ) && isset( $request_post['redirect'] ) && $request_get['redirect'] !== $request_post['redirect'] ) {
-			WP_Functions_Functions::wp_die( __( 'A variable mismatch has been detected.' ), __( 'Sorry, you are not allowed to view this item.' ), 400 );
+			\wp_die( __( 'A variable mismatch has been detected.' ), __( 'Sorry, you are not allowed to view this item.' ), 400 );
 		} elseif ( isset( $request_get['redirect'] ) ) {
 			if ( str_starts_with( $request_get['redirect'], 's_' ) )
 				$url .= '&action=blogs&s='. WP_Formatting_Functions::esc_html( substr( $request_get['redirect'], 2 ) );

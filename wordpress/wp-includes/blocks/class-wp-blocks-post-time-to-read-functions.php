@@ -118,11 +118,11 @@ class WP_Blocks_Post_Time_To_Read_Functions {
 			$word_count_string = 'words' === $word_count_type ? sprintf(
 				/* translators: %s: the number of words in the post. */
 				_n( '%s word', '%s words', $total_words ),
-				WP_Functions_Functions::number_format_i18n( $total_words )
+				\number_format_i18n( $total_words )
 			) : sprintf(
 				/* translators: %s: the number of characters in the post. */
 				_n( '%s character', '%s characters', $total_words ),
-				WP_Functions_Functions::number_format_i18n( $total_words )
+				\number_format_i18n( $total_words )
 			);
 			$parts[] = $word_count_string;
 		}

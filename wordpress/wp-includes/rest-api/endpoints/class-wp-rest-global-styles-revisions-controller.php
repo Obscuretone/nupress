@@ -262,7 +262,7 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 
 		$request_params = $request->get_query_params();
 		$base_path      = WP_REST_Api_Functions::rest_url( sprintf( '%s/%s/%d/%s', $this->namespace, $this->parent_base, $request['parent'], $this->rest_base ) );
-		$base           = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), $base_path );
+		$base           = \add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), $base_path );
 
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
@@ -271,12 +271,12 @@ class WP_REST_Global_Styles_Revisions_Controller extends WP_REST_Revisions_Contr
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
+			$prev_link = \add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $max_pages > $page ) {
 			$next_page = $page + 1;
-			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
+			$next_link = \add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}

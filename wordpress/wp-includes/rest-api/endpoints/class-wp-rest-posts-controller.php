@@ -519,7 +519,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		$request_params = $request->get_query_params();
 		$collection_url = WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post_type_items( $this->post_type ) );
-		$base           = WP_Functions_Functions::add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), $collection_url );
+		$base           = \add_query_arg( WP_Formatting_Functions::urlencode_deep( $request_params ), $collection_url );
 
 		if ( $page > 1 ) {
 			$prev_page = $page - 1;
@@ -528,12 +528,12 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				$prev_page = $max_pages;
 			}
 
-			$prev_link = WP_Functions_Functions::add_query_arg( 'page', $prev_page, $base );
+			$prev_link = \add_query_arg( 'page', $prev_page, $base );
 			$response->link_header( 'prev', $prev_link );
 		}
 		if ( $max_pages > $page ) {
 			$next_page = $page + 1;
-			$next_link = WP_Functions_Functions::add_query_arg( 'page', $next_page, $base );
+			$next_link = \add_query_arg( 'page', $next_page, $base );
 
 			$response->link_header( 'next', $next_link );
 		}
@@ -2244,7 +2244,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		if ( in_array( $post->post_type, array( 'post', 'page' ), true ) || \post_type_supports( $post->post_type, 'comments' ) ) {
 			$replies_url = WP_REST_Api_Functions::rest_url( 'wp/v2/comments' );
-			$replies_url = WP_Functions_Functions::add_query_arg( 'post', $post->ID, $replies_url );
+			$replies_url = \add_query_arg( 'post', $post->ID, $replies_url );
 
 			$links['replies'] = array(
 				'href'       => $replies_url,
@@ -2292,7 +2292,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 
 		if ( ! in_array( $post->post_type, array( 'attachment', 'nav_menu_item', 'revision' ), true ) ) {
 			$attachments_url = WP_REST_Api_Functions::rest_url( WP_REST_Api_Functions::rest_get_route_for_post_type_items( 'attachment' ) );
-			$attachments_url = WP_Functions_Functions::add_query_arg( 'parent', $post->ID, $attachments_url );
+			$attachments_url = \add_query_arg( 'parent', $post->ID, $attachments_url );
 
 			$links['https://api.w.org/attachment'] = array(
 				'href' => $attachments_url,
@@ -2311,7 +2311,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 				if ( empty( $taxonomy_route ) ) {
 					continue;
 				}
-				$terms_url = WP_Functions_Functions::add_query_arg(
+				$terms_url = \add_query_arg(
 					'post',
 					$post->ID,
 					WP_REST_Api_Functions::rest_url( $taxonomy_route )

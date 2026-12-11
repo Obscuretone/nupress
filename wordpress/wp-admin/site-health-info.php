@@ -82,7 +82,7 @@ WP_Functions_Functions::wp_admin_notice(
 						if ( isset( $details['show_count'] ) && $details['show_count'] ) {
 							printf(
 								'(%s)',
-								WP_Functions_Functions::number_format_i18n( count( $details['fields'] ) )
+								\number_format_i18n( count( $details['fields'] ) )
 							);
 						}
 

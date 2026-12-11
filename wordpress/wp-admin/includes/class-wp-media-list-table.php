@@ -542,7 +542,7 @@ class WP_Media_List_Table extends WP_List_Table {
 		if ( ! empty( $author ) ) {
 			printf(
 				'<a href="%s">%s</a>',
-				WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( array( 'author' => \get_the_author_meta( 'ID' ) ), 'upload.php' ) ),
+				WP_Formatting_Functions::esc_url( \add_query_arg( array( 'author' => \get_the_author_meta( 'ID' ) ), 'upload.php' ) ),
 				WP_Formatting_Functions::esc_html( $author )
 			);
 		} else {
@@ -627,7 +627,7 @@ class WP_Media_List_Table extends WP_List_Table {
 			}
 
 			if ( $user_can_edit ) :
-				$detach_url = WP_Functions_Functions::add_query_arg(
+				$detach_url = \add_query_arg(
 					array(
 						'parent_post_id' => $post->post_parent,
 						'media[]'        => $post->ID,
@@ -717,7 +717,7 @@ class WP_Media_List_Table extends WP_List_Table {
 
 					$output[] = sprintf(
 						'<a href="%s">%s</a>',
-						WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( $posts_in_term_qv, 'upload.php' ) ),
+						WP_Formatting_Functions::esc_url( \add_query_arg( $posts_in_term_qv, 'upload.php' ) ),
 						WP_Formatting_Functions::esc_html( WP_Taxonomy_Functions::sanitize_term_field( 'name', $t->name, $t->term_id, $taxonomy, 'display' ) )
 					);
 				}

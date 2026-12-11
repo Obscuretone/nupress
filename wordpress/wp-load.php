@@ -72,7 +72,7 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 	define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
 	require_once ABSPATH . WPINC . '/functions.php';
 
-	$path = WP_Functions_Functions::wp_guess_url() . '/wp-admin/setup-config.php';
+	$path = \wp_guess_url() . '/wp-admin/setup-config.php';
 
 	// Redirect to setup-config.php.
 	if ( ! str_contains( $_SERVER['REQUEST_URI'], 'setup-config' ) ) {
@@ -101,5 +101,5 @@ if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 	) . '</p>';
 	$die .= '<p><a href="' . $path . '" class="button button-large">' . __( 'Create a Configuration File' ) . '</a></p>';
 
-	WP_Functions_Functions::wp_die( $die, __( 'WordPress &rsaquo; Error' ) );
+	\wp_die( $die, __( 'WordPress &rsaquo; Error' ) );
 }

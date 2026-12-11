@@ -86,12 +86,12 @@ class WP_Recovery_Mode_Link_Service {
 		$validated = $this->key_service->validate_recovery_mode_key( $_GET['rm_token'], $_GET['rm_key'], $ttl );
 
 		if ( WP_Load_Functions::is_wp_error( $validated ) ) {
-			WP_Functions_Functions::wp_die( $validated, '' );
+			\wp_die( $validated, '' );
 		}
 
 		$this->cookie_service->set_cookie();
 
-		$url = WP_Functions_Functions::add_query_arg( 'action', self::LOGIN_ACTION_ENTERED, WP_General_Template_Functions::wp_login_url() );
+		$url = \add_query_arg( 'action', self::LOGIN_ACTION_ENTERED, WP_General_Template_Functions::wp_login_url() );
 		wp_redirect( $url );
 		die;
 	}
@@ -107,7 +107,7 @@ class WP_Recovery_Mode_Link_Service {
 	 */
 	private function get_recovery_mode_begin_url( $token, $key ) {
 
-		$url = WP_Functions_Functions::add_query_arg(
+		$url = \add_query_arg(
 			array(
 				'action'   => self::LOGIN_ACTION_ENTER,
 				'rm_token' => $token,

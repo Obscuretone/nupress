@@ -11,7 +11,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to edit this site.' ) );
 }
 
 \get_current_screen()->add_help_tab( WP_Admin_MS_Functions::get_site_screen_help_tab_args() );
@@ -20,16 +20,16 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
 $id = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : 0;
 
 if ( ! $id ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid site ID.' ) );
+	\wp_die( __( 'Invalid site ID.' ) );
 }
 
 $details = WP_MS_Site_Functions::get_site( $id );
 if ( ! $details ) {
-	WP_Functions_Functions::wp_die( __( 'The requested site does not exist.' ) );
+	\wp_die( __( 'The requested site does not exist.' ) );
 }
 
 if ( ! WP_Admin_MS_Functions::can_edit_network( $details->site_id ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 $is_main_site = WP_Functions_Functions::is_main_site( $id );
@@ -61,7 +61,7 @@ if ( isset( $_REQUEST['action'] ) && 'update-site' === $_REQUEST['action'] && is
 
 	\restore_current_blog();
 	wp_redirect(
-		WP_Functions_Functions::add_query_arg(
+		\add_query_arg(
 			array(
 				'update' => 'updated',
 				'id'     => $id,

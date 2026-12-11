@@ -5320,8 +5320,8 @@ class wp_xmlrpc_server extends IXR_Server {
 
 		$post_author = $user->ID;
 
-		$post_title    = WP_Functions_Functions::xmlrpc_getposttitle( $content );
-		$post_category = WP_Functions_Functions::xmlrpc_getpostcategory( $content );
+		$post_title    = \xmlrpc_getposttitle( $content );
+		$post_category = \xmlrpc_getpostcategory( $content );
 		$post_content  = WP_Functions_Functions::xmlrpc_removepostdata( $content );
 
 		$post_date     = WP_Functions_Functions::current_time( 'mysql' );
@@ -5414,8 +5414,8 @@ class wp_xmlrpc_server extends IXR_Server {
 		$postdata                  = array();
 		$postdata['ID']            = $actual_post['ID'];
 		$postdata['post_content']  = WP_Functions_Functions::xmlrpc_removepostdata( $content );
-		$postdata['post_title']    = WP_Functions_Functions::xmlrpc_getposttitle( $content );
-		$postdata['post_category'] = WP_Functions_Functions::xmlrpc_getpostcategory( $content );
+		$postdata['post_title']    = \xmlrpc_getposttitle( $content );
+		$postdata['post_category'] = \xmlrpc_getpostcategory( $content );
 		$postdata['post_status']   = $actual_post['post_status'];
 		$postdata['post_excerpt']  = $actual_post['post_excerpt'];
 		$postdata['post_status']   = $publish ? 'publish' : 'draft';

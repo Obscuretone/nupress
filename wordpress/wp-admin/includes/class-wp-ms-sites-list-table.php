@@ -268,10 +268,10 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 			if ( (int) $counts[ $status ] > 0 ) {
 				$label = sprintf(
 					WP_L10n_Functions::translate_nooped_plural( $label_count, $counts[ $status ] ),
-					WP_Functions_Functions::number_format_i18n( $counts[ $status ] )
+					\number_format_i18n( $counts[ $status ] )
 				);
 
-				$full_url = 'all' === $status ? $url : WP_Functions_Functions::add_query_arg( 'status', $status, $url );
+				$full_url = 'all' === $status ? $url : \add_query_arg( 'status', $status, $url );
 
 				$view_links[ $status ] = array(
 					'url'     => WP_Formatting_Functions::esc_url( $full_url ),
@@ -524,7 +524,7 @@ class WP_MS_Sites_List_Table extends WP_List_Table {
 		printf(
 			'<a href="%1$s">%2$s</a>',
 			WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::network_admin_url( 'site-users.php?id=' . $blog['blog_id'] ) ),
-			WP_Functions_Functions::number_format_i18n( $user_count )
+			\number_format_i18n( $user_count )
 		);
 	}
 

@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
 }
 
 $message = '';
@@ -30,7 +30,7 @@ if ( ! empty( $_GET['attached'] ) && WP_Load_Functions::absint( $_GET['attached'
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file attached.', '%s media files attached.', $attached ),
-			WP_Functions_Functions::number_format_i18n( $attached )
+			\number_format_i18n( $attached )
 		);
 	}
 
@@ -47,7 +47,7 @@ if ( ! empty( $_GET['detach'] ) && WP_Load_Functions::absint( $_GET['detach'] ) 
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file detached.', '%s media files detached.', $detached ),
-			WP_Functions_Functions::number_format_i18n( $detached )
+			\number_format_i18n( $detached )
 		);
 	}
 
@@ -64,7 +64,7 @@ if ( ! empty( $_GET['deleted'] ) && WP_Load_Functions::absint( $_GET['deleted'] 
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file permanently deleted.', '%s media files permanently deleted.', $deleted ),
-			WP_Functions_Functions::number_format_i18n( $deleted )
+			\number_format_i18n( $deleted )
 		);
 	}
 
@@ -81,7 +81,7 @@ if ( ! empty( $_GET['trashed'] ) && WP_Load_Functions::absint( $_GET['trashed'] 
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file moved to the Trash.', '%s media files moved to the Trash.', $trashed ),
-			WP_Functions_Functions::number_format_i18n( $trashed )
+			\number_format_i18n( $trashed )
 		);
 	}
 
@@ -104,7 +104,7 @@ if ( ! empty( $_GET['untrashed'] ) && WP_Load_Functions::absint( $_GET['untrashe
 		$message = sprintf(
 			/* translators: %s: Number of media files. */
 			_n( '%s media file restored from the Trash.', '%s media files restored from the Trash.', $untrashed ),
-			WP_Functions_Functions::number_format_i18n( $untrashed )
+			\number_format_i18n( $untrashed )
 		);
 	}
 
@@ -277,7 +277,7 @@ if ( $doaction ) {
 	$post_ids = array_map( 'intval', (array) $post_ids );
 
 	$location = 'upload.php';
-	$referer  = WP_Functions_Functions::wp_get_referer();
+	$referer  = \wp_get_referer();
 	if ( $referer ) {
 		if ( str_contains( $referer, 'upload.php' ) ) {
 			$location = WP_Functions_Functions::remove_query_arg( array( 'trashed', 'untrashed', 'deleted', 'message', 'ids', 'posted' ), $referer );
@@ -299,14 +299,14 @@ if ( $doaction ) {
 			}
 			foreach ( $post_ids as $post_id ) {
 				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ) );
+					\wp_die( __( 'Sorry, you are not allowed to move this item to the Trash.' ) );
 				}
 
 				if ( ! WP_Post_Functions::wp_trash_post( $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Error in moving the item to Trash.' ) );
+					\wp_die( __( 'Error in moving the item to Trash.' ) );
 				}
 			}
-			$location = WP_Functions_Functions::add_query_arg(
+			$location = \add_query_arg(
 				array(
 					'trashed' => count( $post_ids ),
 					'ids'     => implode( ',', $post_ids ),
@@ -320,14 +320,14 @@ if ( $doaction ) {
 			}
 			foreach ( $post_ids as $post_id ) {
 				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ) );
+					\wp_die( __( 'Sorry, you are not allowed to restore this item from the Trash.' ) );
 				}
 
 				if ( ! WP_Post_Functions::wp_untrash_post( $post_id ) ) {
-					WP_Functions_Functions::wp_die( __( 'Error in restoring the item from Trash.' ) );
+					\wp_die( __( 'Error in restoring the item from Trash.' ) );
 				}
 			}
-			$location = WP_Functions_Functions::add_query_arg( 'untrashed', count( $post_ids ), $location );
+			$location = \add_query_arg( 'untrashed', count( $post_ids ), $location );
 			break;
 		case 'delete':
 			if ( empty( $post_ids ) ) {
@@ -335,14 +335,14 @@ if ( $doaction ) {
 			}
 			foreach ( $post_ids as $post_id_del ) {
 				if ( ! WP_Capabilities_Functions::current_user_can( 'delete_post', $post_id_del ) ) {
-					WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
+					\wp_die( __( 'Sorry, you are not allowed to delete this item.' ) );
 				}
 
 				if ( ! \wp_delete_attachment( $post_id_del ) ) {
-					WP_Functions_Functions::wp_die( __( 'Error in deleting the attachment.' ) );
+					\wp_die( __( 'Error in deleting the attachment.' ) );
 				}
 			}
-			$location = WP_Functions_Functions::add_query_arg( 'deleted', count( $post_ids ), $location );
+			$location = \add_query_arg( 'deleted', count( $post_ids ), $location );
 			break;
 		default:
 			$screen = \get_current_screen()->id;

@@ -73,7 +73,7 @@ switch ( $action ) {
 		// Restore the global $post as it was before.
 		$post = $backup_global_post;
 
-		$redirect = WP_Functions_Functions::add_query_arg(
+		$redirect = \add_query_arg(
 			array(
 				'message'  => 5,
 				'revision' => $revision->ID,

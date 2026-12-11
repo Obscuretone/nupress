@@ -21,7 +21,7 @@ if ( ! isset( $_GET['post_type'] ) ) {
 } elseif ( in_array( $_GET['post_type'], \get_post_types( array( 'show_ui' => true ) ), true ) ) {
 	$post_type = $_GET['post_type'];
 } else {
-	WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
+	\wp_die( __( 'Invalid post type.' ) );
 }
 $post_type_object = \get_post_type_object( $post_type );
 
@@ -56,7 +56,7 @@ $title = $post_type_object->labels->add_new_item;
 $editing = true;
 
 if ( ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_posts ) || ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->create_posts ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to create posts as this user.' ) . '</p>',
 		403

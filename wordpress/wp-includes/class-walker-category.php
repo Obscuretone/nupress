@@ -191,7 +191,7 @@ class Walker_Category extends Walker {
 		}
 
 		if ( ! empty( $args['show_count'] ) ) {
-			$link .= ' (' . WP_Functions_Functions::number_format_i18n( $category->count ) . ')';
+			$link .= ' (' . \number_format_i18n( $category->count ) . ')';
 		}
 
 		if ( 'list' === $args['style'] ) {

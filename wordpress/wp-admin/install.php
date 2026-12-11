@@ -72,7 +72,7 @@ function display_setup_form( $error = null ) {
 } // End display_setup_form().
 
 // Let's check to make sure WP isn't already installed.
-if ( WP_Functions_Functions::is_blog_installed() ) {
+if ( \is_blog_installed() ) {
 	WP_Admin_Page_Install_Functions::display_header();
 	die(
 		'<h1>' . __( 'Already Installed' ) . '</h1>' .
@@ -259,7 +259,7 @@ switch ( $step ) {
 		}
 
 		if ( ! empty( $wpdb->error ) ) {
-			WP_Functions_Functions::wp_die( $wpdb->error->get_error_message() );
+			\wp_die( $wpdb->error->get_error_message() );
 		}
 
 		$scripts_to_print[] = 'user-profile';

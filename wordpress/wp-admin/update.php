@@ -26,7 +26,7 @@ if ( isset( $_GET['action'] ) ) {
 
 	if ( 'update-selected' === $action ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
 		}
 
 		check_admin_referer( 'bulk-update-plugins' );
@@ -54,7 +54,7 @@ if ( isset( $_GET['action'] ) ) {
 
 	} elseif ( 'upgrade-plugin' === $action ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
 		}
 
 		check_admin_referer( 'upgrade-plugin_' . $plugin );
@@ -77,7 +77,7 @@ if ( isset( $_GET['action'] ) ) {
 
 	} elseif ( 'activate-plugin' === $action ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_plugins' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to update plugins for this site.' ) );
 		}
 
 		check_admin_referer( 'activate-plugin_' . $plugin );
@@ -104,7 +104,7 @@ if ( isset( $_GET['action'] ) ) {
 	} elseif ( 'install-plugin' === $action ) {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'install_plugins' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
 		}
 
 		WP_Admin_Plugin_Install_Functions::register_legacy_functions(); // For plugins_api().
@@ -121,7 +121,7 @@ if ( isset( $_GET['action'] ) ) {
 		);
 
 		if ( WP_Load_Functions::is_wp_error( $api ) ) {
-			WP_Functions_Functions::wp_die( $api );
+			\wp_die( $api );
 		}
 
 		// Used in the HTML title tag.
@@ -149,13 +149,13 @@ if ( isset( $_GET['action'] ) ) {
 	} elseif ( 'upload-plugin' === $action ) {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_plugins' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
 		}
 
 		check_admin_referer( 'plugin-upload' );
 
 		if ( isset( $_FILES['pluginzip']['name'] ) && ! str_ends_with( strtolower( $_FILES['pluginzip']['name'] ), '.zip' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Only .zip archives may be uploaded.' ) );
+			\wp_die( __( 'Only .zip archives may be uploaded.' ) );
 		}
 
 		$file_upload = new File_Upload_Upgrader( 'pluginzip', 'package' );
@@ -170,7 +170,7 @@ if ( isset( $_GET['action'] ) ) {
 		/* translators: %s: File name. */
 		$title = sprintf( __( 'Installing plugin from uploaded file: %s' ), WP_Formatting_Functions::esc_html( basename( $file_upload->filename ) ) );
 		$nonce = 'plugin-upload';
-		$url   = WP_Functions_Functions::add_query_arg( array( 'package' => $file_upload->id ), 'update.php?action=upload-plugin' );
+		$url   = \add_query_arg( array( 'package' => $file_upload->id ), 'update.php?action=upload-plugin' );
 		$type  = 'upload'; // Install plugin type, From Web or an Upload.
 
 		$overwrite = isset( $_GET['overwrite'] ) ? WP_Formatting_Functions::sanitize_text_field( $_GET['overwrite'] ) : '';
@@ -187,7 +187,7 @@ if ( isset( $_GET['action'] ) ) {
 
 	} elseif ( 'upload-plugin-cancel-overwrite' === $action ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_plugins' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to install plugins on this site.' ) );
 		}
 
 		check_admin_referer( 'plugin-upload-cancel-overwrite' );
@@ -208,7 +208,7 @@ if ( isset( $_GET['action'] ) ) {
 	} elseif ( 'upgrade-theme' === $action ) {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update themes for this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to update themes for this site.' ) );
 		}
 
 		check_admin_referer( 'upgrade-theme_' . $theme );
@@ -231,7 +231,7 @@ if ( isset( $_GET['action'] ) ) {
 		require_once ABSPATH . 'wp-admin/admin-footer.php';
 	} elseif ( 'update-selected-themes' === $action ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'update_themes' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update themes for this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to update themes for this site.' ) );
 		}
 
 		check_admin_referer( 'bulk-update-themes' );
@@ -259,7 +259,7 @@ if ( isset( $_GET['action'] ) ) {
 	} elseif ( 'install-theme' === $action ) {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php'; // For themes_api().
@@ -277,7 +277,7 @@ if ( isset( $_GET['action'] ) ) {
 		); // Save on a bit of bandwidth.
 
 		if ( WP_Load_Functions::is_wp_error( $api ) ) {
-			WP_Functions_Functions::wp_die( $api );
+			\wp_die( $api );
 		}
 
 		// Used in the HTML title tag.
@@ -301,13 +301,13 @@ if ( isset( $_GET['action'] ) ) {
 	} elseif ( 'upload-theme' === $action ) {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_themes' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
 		}
 
 		check_admin_referer( 'theme-upload' );
 
 		if ( isset( $_FILES['themezip']['name'] ) && ! str_ends_with( strtolower( $_FILES['themezip']['name'] ), '.zip' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Only .zip archives may be uploaded.' ) );
+			\wp_die( __( 'Only .zip archives may be uploaded.' ) );
 		}
 
 		$file_upload = new File_Upload_Upgrader( 'themezip', 'package' );
@@ -322,7 +322,7 @@ if ( isset( $_GET['action'] ) ) {
 		/* translators: %s: File name. */
 		$title = sprintf( __( 'Installing theme from uploaded file: %s' ), WP_Formatting_Functions::esc_html( basename( $file_upload->filename ) ) );
 		$nonce = 'theme-upload';
-		$url   = WP_Functions_Functions::add_query_arg( array( 'package' => $file_upload->id ), 'update.php?action=upload-theme' );
+		$url   = \add_query_arg( array( 'package' => $file_upload->id ), 'update.php?action=upload-theme' );
 		$type  = 'upload'; // Install theme type, From Web or an Upload.
 
 		$overwrite = isset( $_GET['overwrite'] ) ? WP_Formatting_Functions::sanitize_text_field( $_GET['overwrite'] ) : '';
@@ -339,7 +339,7 @@ if ( isset( $_GET['action'] ) ) {
 
 	} elseif ( 'upload-theme-cancel-overwrite' === $action ) {
 		if ( ! WP_Capabilities_Functions::current_user_can( 'upload_themes' ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to install themes on this site.' ) );
 		}
 
 		check_admin_referer( 'theme-upload-cancel-overwrite' );

@@ -16,7 +16,7 @@ define( 'WP_INSTALLING_NETWORK', true );
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'setup_network' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to manage options for this site.' ) );
 }
 
 if ( WP_Load_Functions::is_multisite() ) {
@@ -26,7 +26,7 @@ if ( WP_Load_Functions::is_multisite() ) {
 	}
 
 	if ( ! defined( 'MULTISITE' ) ) {
-		WP_Functions_Functions::wp_die( __( 'The Network creation panel is not for WordPress MU networks.' ) );
+		\wp_die( __( 'The Network creation panel is not for WordPress MU networks.' ) );
 	}
 }
 
@@ -38,7 +38,7 @@ foreach ( $wpdb->tables( 'ms_global' ) as $table => $prefixed_table ) {
 }
 
 if ( ! \network_domain_check() && ( ! defined( 'WP_ALLOW_MULTISITE' ) || ! WP_ALLOW_MULTISITE ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		sprintf(
 			/* translators: 1: WP_ALLOW_MULTISITE, 2: wp-config.php */
 			__( 'You must define the %1$s constant as true in your %2$s file to allow creation of a Network.' ),

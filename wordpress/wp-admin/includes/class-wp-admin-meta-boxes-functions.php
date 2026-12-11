@@ -247,7 +247,7 @@ class WP_Admin_Meta_Boxes_Functions {
 			<div class="misc-pub-section misc-pub-revisions">
 				<?php
 					/* translators: Post revisions heading. %s: The number of available revisions. */
-					printf( __( 'Revisions: %s' ), '<b>' . WP_Functions_Functions::number_format_i18n( $args['args']['revisions_count'] ) . '</b>' );
+					printf( __( 'Revisions: %s' ), '<b>' . \number_format_i18n( $args['args']['revisions_count'] ) . '</b>' );
 					?>
 				<a class="hide-if-no-js" href="<?php echo WP_Formatting_Functions::esc_url( WP_Link_Template_Functions::get_edit_post_link( $args['args']['revision_id'] ) ); ?>"><span aria-hidden="true"><?php _ex( 'Browse', 'revisions' ); ?></span> <span class="screen-reader-text">
 					<?php
@@ -292,7 +292,7 @@ class WP_Admin_Meta_Boxes_Functions {
 					/* translators: %s: URL to the Customizer. */
 					__( 'This draft comes from your <a href="%s">unpublished customization changes</a>. You can edit, but there is no need to publish now. It will be published automatically with those changes.' ),
 					WP_Formatting_Functions::esc_url(
-						WP_Functions_Functions::add_query_arg(
+						\add_query_arg(
 							'changeset_uuid',
 							rawurlencode( WP_Post_Functions::get_post_meta( $post_id, '_customize_changeset_uuid', true ) ),
 							WP_Link_Template_Functions::admin_url( 'customize.php' )

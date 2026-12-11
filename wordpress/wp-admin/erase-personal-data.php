@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'erase_others_personal_data' ) || ! WP_Capabilities_Functions::current_user_can( 'delete_users' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to erase personal data on this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to erase personal data on this site.' ) );
 }
 
 // Used in the HTML title tag.

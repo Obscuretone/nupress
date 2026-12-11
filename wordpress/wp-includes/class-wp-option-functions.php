@@ -225,7 +225,7 @@ class WP_Option_Functions {
 	/** @see wp_protect_special_option() */
 	public static function wp_protect_special_option( $option ) {
 		if ( 'alloptions' === $option || 'notoptions' === $option ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				sprintf(
 					/* translators: %s: Option name. */
 					__( '%s is a protected WP option and may not be modified' ),

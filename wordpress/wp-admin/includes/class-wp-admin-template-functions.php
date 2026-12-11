@@ -503,7 +503,7 @@ class WP_Admin_Template_Functions {
 				echo '</p>';
 			}
 		} elseif ( $data_object instanceof WP_Post ) {
-			$edit_url = WP_Functions_Functions::add_query_arg(
+			$edit_url = \add_query_arg(
 				array(
 					'classic-editor'         => '',
 					'classic-editor__forget' => '',
@@ -1368,10 +1368,10 @@ class WP_Admin_Template_Functions {
 		if ( $parsed_args['number'] ) {
 			/* translators: Hidden accessibility text. 1: The rating, 2: The number of ratings. */
 			$format = _n( '%1$s rating based on %2$s rating', '%1$s rating based on %2$s ratings', $parsed_args['number'] );
-			$title  = sprintf( $format, WP_Functions_Functions::number_format_i18n( $rating, 1 ), WP_Functions_Functions::number_format_i18n( $parsed_args['number'] ) );
+			$title  = sprintf( $format, \number_format_i18n( $rating, 1 ), \number_format_i18n( $parsed_args['number'] ) );
 		} else {
 			/* translators: Hidden accessibility text. %s: The rating. */
-			$title = sprintf( __( '%s rating' ), WP_Functions_Functions::number_format_i18n( $rating, 1 ) );
+			$title = sprintf( __( '%s rating' ), \number_format_i18n( $rating, 1 ) );
 		}
 
 		$output  = '<div class="star-rating">';

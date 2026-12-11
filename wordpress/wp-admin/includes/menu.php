@@ -322,7 +322,7 @@ if ( ! WP_Admin_Plugin_Functions::wp_admin_page_exists() ) {
 	 */
 	do_action( 'wp_admin_page_not_found' );
 
-	WP_Functions_Functions::wp_die( __( 'The requested page does not exist.' ), 404 );
+	\wp_die( __( 'The requested page does not exist.' ), 404 );
 } elseif ( ! WP_Admin_Plugin_Functions::user_can_access_admin_page() ) {
 
 	/**
@@ -332,7 +332,7 @@ if ( ! WP_Admin_Plugin_Functions::wp_admin_page_exists() ) {
 	 */
 	do_action( 'admin_page_access_denied' );
 
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 $menu = WP_Admin_Menu_Functions::add_menu_classes( $menu );

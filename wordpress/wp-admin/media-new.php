@@ -13,7 +13,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
 }
 
 WP_Functions_Wp_Scripts_Functions::wp_enqueue_script( 'plupload-handlers' );
@@ -33,7 +33,7 @@ if ( $_POST ) {
 		// Upload File button was clicked.
 		$upload_id = WP_Admin_Media_Functions::media_handle_upload( 'async-upload', $post_id );
 		if ( WP_Load_Functions::is_wp_error( $upload_id ) ) {
-			WP_Functions_Functions::wp_die( $upload_id );
+			\wp_die( $upload_id );
 		}
 	}
 	wp_redirect( WP_Link_Template_Functions::admin_url( 'upload.php' ) );

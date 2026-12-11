@@ -63,7 +63,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		}
 
 		if ( isset( $_REQUEST['s'] ) ) {
-			$_SERVER['REQUEST_URI'] = WP_Functions_Functions::add_query_arg( 's', WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) );
+			$_SERVER['REQUEST_URI'] = \add_query_arg( 's', WP_Formatting_Functions::wp_unslash( $_REQUEST['s'] ) );
 		}
 
 		$page = $this->get_pagenum();
@@ -649,15 +649,15 @@ class WP_Plugins_List_Table extends WP_List_Table {
 					}
 					$text = WP_Formatting_Functions::esc_html( $text ) . ' ' . sprintf(
 						'<span class="count">(%s)</span>',
-						WP_Functions_Functions::number_format_i18n( $count )
+						\number_format_i18n( $count )
 					);
 					break;
 			}
 
 			if ( 'search' !== $type ) {
 				$status_links[ $type ] = array(
-					'url'     => WP_Functions_Functions::add_query_arg( 'plugin_status', $type, 'plugins.php' ),
-					'label'   => sprintf( $text, WP_Functions_Functions::number_format_i18n( $count ) ),
+					'url'     => \add_query_arg( 'plugin_status', $type, 'plugins.php' ),
+					'label'   => sprintf( $text, \number_format_i18n( $count ) ),
 					'current' => $type === $status,
 				);
 			}
@@ -852,7 +852,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 		$requires_wp  = $plugin_data['RequiresWP'] ?? null;
 
 		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
-		$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requires_wp );
+		$compatible_wp  = \is_wp_version_compatible( $requires_wp );
 
 		$has_dependents          = WP_Plugin_Dependencies::has_dependents( $plugin_file );
 		$has_active_dependents   = WP_Plugin_Dependencies::has_active_dependents( $plugin_file );
@@ -1428,7 +1428,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 						'plugin_status' => $status,
 					);
 
-					$url = WP_Functions_Functions::add_query_arg( $query_args, 'plugins.php' );
+					$url = \add_query_arg( $query_args, 'plugins.php' );
 
 					if ( 'unavailable' === $action ) {
 						$html[] = '<span class="label">' . $text . '</span>';
@@ -1765,7 +1765,7 @@ class WP_Plugins_List_Table extends WP_List_Table {
 	 * @return string A 'View details' link for the plugin.
 	 */
 	protected function get_view_details_link( $name, $slug ) {
-		$url = WP_Functions_Functions::add_query_arg(
+		$url = \add_query_arg(
 			array(
 				'tab'       => 'plugin-information',
 				'plugin'    => $slug,

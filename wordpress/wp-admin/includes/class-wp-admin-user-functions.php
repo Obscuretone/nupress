@@ -46,7 +46,7 @@ class WP_Admin_User_Functions {
 			// If the new role isn't editable by the logged-in user die with error.
 			$editable_roles = WP_Admin_User_Functions::get_editable_roles();
 			if ( ! empty( $new_role ) && empty( $editable_roles[ $new_role ] ) ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
+				\wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
 			}
 
 			$potential_role = $wp_roles->role_objects[ $new_role ] ?? false;

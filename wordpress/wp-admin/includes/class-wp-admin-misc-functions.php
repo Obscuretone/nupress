@@ -8,7 +8,7 @@
 class WP_Admin_Misc_Functions {
 	/** @see got_mod_rewrite() */
 	public static function got_mod_rewrite() {
-		$got_rewrite = WP_Functions_Functions::apache_mod_loaded( 'mod_rewrite', true );
+		$got_rewrite = \apache_mod_loaded( 'mod_rewrite', true );
 
 		/**
 		 * Filters whether Apache and mod_rewrite are present.
@@ -27,7 +27,7 @@ class WP_Admin_Misc_Functions {
 
 	/** @see got_url_rewrite() */
 	public static function got_url_rewrite() {
-		$got_url_rewrite = ( WP_Admin_Misc_Functions::got_mod_rewrite() || $GLOBALS['is_nginx'] || $GLOBALS['is_caddy'] || WP_Functions_Functions::iis7_supports_permalinks() );
+		$got_url_rewrite = ( WP_Admin_Misc_Functions::got_mod_rewrite() || $GLOBALS['is_nginx'] || $GLOBALS['is_caddy'] || \iis7_supports_permalinks() );
 
 		/**
 		 * Filters whether URL rewriting is available.
@@ -478,10 +478,10 @@ Any changes to the directives between these markers will be overwritten.'
 
 		WP_User_Functions::update_user_meta( $user->ID, $option, $value );
 
-		$url = WP_Functions_Functions::remove_query_arg( array( 'pagenum', 'apage', 'paged' ), WP_Functions_Functions::wp_get_referer() );
+		$url = WP_Functions_Functions::remove_query_arg( array( 'pagenum', 'apage', 'paged' ), \wp_get_referer() );
 
 		if ( isset( $_POST['mode'] ) ) {
-			$url = WP_Functions_Functions::add_query_arg( array( 'mode' => $_POST['mode'] ), $url );
+			$url = \add_query_arg( array( 'mode' => $_POST['mode'] ), $url );
 		}
 
 		wp_safe_redirect( $url );
@@ -1030,7 +1030,7 @@ All at ###SITENAME###
 				$url = WP_Link_Template_Functions::set_url_scheme( $url, 'https' );
 			}
 
-			$url = WP_Functions_Functions::add_query_arg( 'php_version', $version, $url );
+			$url = \add_query_arg( 'php_version', $version, $url );
 
 			$response = WP_HTTP_Functions::wp_remote_get( $url );
 
@@ -1109,7 +1109,7 @@ All at ###SITENAME###
 			endforeach;
 		} else {
 			$filename = $tree;
-			$url      = WP_Functions_Functions::add_query_arg(
+			$url      = \add_query_arg(
 				array(
 					'file'  => rawurlencode( $tree ),
 					'theme' => rawurlencode( $stylesheet ),
@@ -1173,7 +1173,7 @@ All at ###SITENAME###
 			<?php
 			endforeach;
 		} else {
-			$url = WP_Functions_Functions::add_query_arg(
+			$url = \add_query_arg(
 				array(
 					'file'   => rawurlencode( $tree ),
 					'plugin' => rawurlencode( $plugin ),
@@ -1354,7 +1354,7 @@ All at ###SITENAME###
 		$web_config_file = $home_path . 'web.config';
 
 		// Using win_is_writable() instead of is_writable() because of a bug in Windows PHP.
-		if ( WP_Functions_Functions::iis7_supports_permalinks()
+		if ( \iis7_supports_permalinks()
 			&& ( ! file_exists( $web_config_file ) && WP_Functions_Functions::win_is_writable( $home_path ) && $wp_rewrite->using_mod_rewrite_permalinks()
 				|| WP_Functions_Functions::win_is_writable( $web_config_file ) )
 		) {

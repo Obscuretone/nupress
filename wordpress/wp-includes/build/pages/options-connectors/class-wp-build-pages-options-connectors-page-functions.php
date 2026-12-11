@@ -298,7 +298,7 @@ class WP_Build_Pages_Options_Connectors_Page_Functions {
 			}
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
-				WP_Functions_Functions::wp_die(
+				\wp_die(
 					__( 'Sorry, you are not allowed to access this page.' ),
 					403
 				);

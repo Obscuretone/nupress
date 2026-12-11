@@ -275,7 +275,7 @@ class WP_REST_Api_Functions {
 				__( 'The REST route parameter must be a string.' ),
 				array( 'status' => 400 )
 			);
-			WP_Functions_Functions::wp_die( $rest_type_error );
+			\wp_die( $rest_type_error );
 		}
 
 		/**
@@ -340,7 +340,7 @@ class WP_REST_Api_Functions {
 				$url .= 'index.php';
 			}
 
-			$url = WP_Functions_Functions::add_query_arg( 'rest_route', $path, $url );
+			$url = \add_query_arg( 'rest_route', $path, $url );
 		}
 
 		if ( WP_Load_Functions::is_ssl() && isset( $_SERVER['SERVER_NAME'] ) ) {
@@ -1500,7 +1500,7 @@ class WP_REST_Api_Functions {
 						$args['minProperties']
 					),
 					$param,
-					WP_Functions_Functions::number_format_i18n( $args['minProperties'] )
+					\number_format_i18n( $args['minProperties'] )
 				)
 			);
 		}
@@ -1516,7 +1516,7 @@ class WP_REST_Api_Functions {
 						$args['maxProperties']
 					),
 					$param,
-					WP_Functions_Functions::number_format_i18n( $args['maxProperties'] )
+					\number_format_i18n( $args['maxProperties'] )
 				)
 			);
 		}
@@ -1557,7 +1557,7 @@ class WP_REST_Api_Functions {
 						$args['minItems']
 					),
 					$param,
-					WP_Functions_Functions::number_format_i18n( $args['minItems'] )
+					\number_format_i18n( $args['minItems'] )
 				)
 			);
 		}
@@ -1573,7 +1573,7 @@ class WP_REST_Api_Functions {
 						$args['maxItems']
 					),
 					$param,
-					WP_Functions_Functions::number_format_i18n( $args['maxItems'] )
+					\number_format_i18n( $args['maxItems'] )
 				)
 			);
 		}
@@ -1728,7 +1728,7 @@ class WP_REST_Api_Functions {
 						$args['minLength']
 					),
 					$param,
-					WP_Functions_Functions::number_format_i18n( $args['minLength'] )
+					\number_format_i18n( $args['minLength'] )
 				)
 			);
 		}
@@ -1744,7 +1744,7 @@ class WP_REST_Api_Functions {
 						$args['maxLength']
 					),
 					$param,
-					WP_Functions_Functions::number_format_i18n( $args['maxLength'] )
+					\number_format_i18n( $args['maxLength'] )
 				)
 			);
 		}

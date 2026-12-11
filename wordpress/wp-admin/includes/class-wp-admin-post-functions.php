@@ -259,9 +259,9 @@ class WP_Admin_Post_Functions {
 		$ptype = \get_post_type_object( $post_data['post_type'] );
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post_id ) ) {
 			if ( 'page' === $post_data['post_type'] ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this page.' ) );
+				\wp_die( __( 'Sorry, you are not allowed to edit this page.' ) );
 			} else {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
+				\wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
 			}
 		}
 
@@ -299,7 +299,7 @@ class WP_Admin_Post_Functions {
 
 		$post_data = WP_Admin_Post_Functions::_wp_translate_postdata( true, $post_data );
 		if ( WP_Load_Functions::is_wp_error( $post_data ) ) {
-			WP_Functions_Functions::wp_die( $post_data->get_error_message() );
+			\wp_die( $post_data->get_error_message() );
 		}
 		$translated = WP_Admin_Post_Functions::_wp_get_allowed_postdata( $post_data );
 
@@ -473,9 +473,9 @@ class WP_Admin_Post_Functions {
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $ptype->cap->edit_posts ) ) {
 			if ( 'page' === $ptype->name ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit pages.' ) );
+				\wp_die( __( 'Sorry, you are not allowed to edit pages.' ) );
 			} else {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit posts.' ) );
+				\wp_die( __( 'Sorry, you are not allowed to edit posts.' ) );
 			}
 		}
 
@@ -722,7 +722,7 @@ class WP_Admin_Post_Functions {
 			);
 
 			if ( WP_Load_Functions::is_wp_error( $post_id ) ) {
-				WP_Functions_Functions::wp_die( $post_id->get_error_message() );
+				\wp_die( $post_id->get_error_message() );
 			}
 
 			$post = \get_post( $post_id );
@@ -911,7 +911,7 @@ class WP_Admin_Post_Functions {
 	public static function write_post() {
 		$result = WP_Admin_Post_Functions::wp_write_post();
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			WP_Functions_Functions::wp_die( $result->get_error_message() );
+			\wp_die( $result->get_error_message() );
 		}
 
 		return $result;
@@ -1147,7 +1147,7 @@ class WP_Admin_Post_Functions {
 			$query['post__in'] = (array) WP_Option_Functions::get_option( 'sticky_posts' );
 		}
 
-		WP_Functions_Functions::wp( $query );
+		\wp( $query );
 
 		return $avail_post_stati;
 	}
@@ -1213,7 +1213,7 @@ class WP_Admin_Post_Functions {
 
 	/** @see wp_edit_attachments_query() */
 	public static function wp_edit_attachments_query( $q = false ) {
-		WP_Functions_Functions::wp( WP_Admin_Post_Functions::wp_edit_attachments_query_vars( $q ) );
+		\wp( WP_Admin_Post_Functions::wp_edit_attachments_query_vars( $q ) );
 
 		$post_mime_types       = WP_Post_Functions::get_post_mime_types();
 		$avail_post_mime_types = \get_available_post_mime_types( 'attachment' );
@@ -1577,11 +1577,11 @@ class WP_Admin_Post_Functions {
 		$post = \get_post( $post_id );
 
 		if ( ! $post ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $post->ID ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		$is_autosave = false;
@@ -1601,7 +1601,7 @@ class WP_Admin_Post_Functions {
 		}
 
 		if ( WP_Load_Functions::is_wp_error( $saved_post_id ) ) {
-			WP_Functions_Functions::wp_die( $saved_post_id->get_error_message() );
+			\wp_die( $saved_post_id->get_error_message() );
 		}
 
 		$query_args = array();
@@ -1685,17 +1685,17 @@ class WP_Admin_Post_Functions {
 					break;
 			}
 
-			$location = WP_Functions_Functions::add_query_arg( 'message', $message, WP_Link_Template_Functions::get_edit_post_link( $post_id, 'url' ) );
+			$location = \add_query_arg( 'message', $message, WP_Link_Template_Functions::get_edit_post_link( $post_id, 'url' ) );
 		} elseif ( isset( $_POST['addmeta'] ) && $_POST['addmeta'] ) {
-			$location = WP_Functions_Functions::add_query_arg( 'message', 2, WP_Functions_Functions::wp_get_referer() );
+			$location = \add_query_arg( 'message', 2, \wp_get_referer() );
 			$location = explode( '#', $location );
 			$location = $location[0] . '#postcustom';
 		} elseif ( isset( $_POST['deletemeta'] ) && $_POST['deletemeta'] ) {
-			$location = WP_Functions_Functions::add_query_arg( 'message', 3, WP_Functions_Functions::wp_get_referer() );
+			$location = \add_query_arg( 'message', 3, \wp_get_referer() );
 			$location = explode( '#', $location );
 			$location = $location[0] . '#postcustom';
 		} else {
-			$location = WP_Functions_Functions::add_query_arg( 'message', 4, WP_Link_Template_Functions::get_edit_post_link( $post_id, 'url' ) );
+			$location = \add_query_arg( 'message', 4, WP_Link_Template_Functions::get_edit_post_link( $post_id, 'url' ) );
 		}
 
 		/**
@@ -1863,14 +1863,14 @@ class WP_Admin_Post_Functions {
 			$locked = false;
 		}
 
-		$sendback      = WP_Functions_Functions::wp_get_referer();
+		$sendback      = \wp_get_referer();
 		$sendback_text = __( 'Go back' );
 
 		if ( ! $locked || ! $sendback || str_contains( $sendback, 'post.php' ) || str_contains( $sendback, 'post-new.php' ) ) {
 			$sendback = WP_Link_Template_Functions::admin_url( 'edit.php' );
 
 			if ( 'post' !== $post->post_type ) {
-				$sendback = WP_Functions_Functions::add_query_arg( 'post_type', $post->post_type, $sendback );
+				$sendback = \add_query_arg( 'post_type', $post->post_type, $sendback );
 			}
 
 			$post_type_object = \get_post_type_object( $post->post_type );
@@ -1952,7 +1952,7 @@ class WP_Admin_Post_Functions {
 			// Allow plugins to prevent some users overriding the post lock.
 			if ( $override ) {
 				?>
-	<a class="button button-primary wp-tab-last" href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'get-post-lock', '1', WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::get_edit_post_link( $post->ID, 'url' ), 'lock-post_' . $post->ID ) ) ); ?>"><?php _e( 'Take over' ); ?></a>
+	<a class="button button-primary wp-tab-last" href="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( 'get-post-lock', '1', WP_Functions_Functions::wp_nonce_url( WP_Link_Template_Functions::get_edit_post_link( $post->ID, 'url' ), 'lock-post_' . $post->ID ) ) ); ?>"><?php _e( 'Take over' ); ?></a>
 			<?php
 			}
 
@@ -2235,7 +2235,7 @@ class WP_Admin_Post_Functions {
 		$form_action  = 'editpost';
 		$nonce_action = 'update-post_' . $post->ID;
 		$form_extra  .= "<input type='hidden' id='post_ID' name='post_ID' value='" . WP_Formatting_Functions::esc_attr( $post->ID ) . "' />";
-		$referer      = WP_Functions_Functions::wp_get_referer();
+		$referer      = \wp_get_referer();
 		$current_user = wp_get_current_user();
 		$user_id      = $current_user->ID;
 		WP_Functions_Functions::wp_nonce_field( $nonce_action );
@@ -2273,7 +2273,7 @@ class WP_Admin_Post_Functions {
 
 	<?php
 		if ( 'draft' !== WP_Post_Functions::get_post_status( $post ) ) {
-			WP_Functions_Functions::wp_original_referer_field( true, 'previous' );
+			\wp_original_referer_field( true, 'previous' );
 		}
 		echo $form_extra;
 		WP_Functions_Functions::wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );

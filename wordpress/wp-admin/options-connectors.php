@@ -11,7 +11,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to manage connectors on this site.' ) . '</p>',
 		403
@@ -19,7 +19,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'manage_options' ) ) {
 }
 
 if ( ! class_exists( '\WordPress\AiClient\AiClient' ) || ! function_exists( 'wp_options_connectors_wp_admin_render_page' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'The Connectors are not available.' ) . '</h1>' .
 		'<p>' . __( 'The Connectors page requires build files. Please build WordPress and try again.' ) . '</p>',
 		503

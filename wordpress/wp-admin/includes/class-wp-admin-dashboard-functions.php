@@ -169,11 +169,11 @@ class WP_Admin_Dashboard_Functions {
 			$wp_dashboard_control_callbacks[ $widget_id ] = $control_callback;
 
 			if ( isset( $request_get['edit'] ) && $widget_id === $request_get['edit'] ) {
-				list($url)    = explode( '#', WP_Functions_Functions::add_query_arg( 'edit', false ), 2 );
+				list($url)    = explode( '#', \add_query_arg( 'edit', false ), 2 );
 				$widget_name .= ' <span class="postbox-title-action"><a href="' . WP_Formatting_Functions::esc_url( $url ) . '">' . __( 'Cancel' ) . '</a></span>';
 				$callback     = '_wp_dashboard_control_callback';
 			} else {
-				list($url)    = explode( '#', WP_Functions_Functions::add_query_arg( 'edit', $widget_id ), 2 );
+				list($url)    = explode( '#', \add_query_arg( 'edit', $widget_id ), 2 );
 				$widget_name .= ' <span class="postbox-title-action"><a href="' . WP_Formatting_Functions::esc_url( "$url#$widget_id" ) . '" class="edit-box open-box">' . __( 'Configure' ) . '</a></span>';
 			}
 		}
@@ -674,7 +674,7 @@ class WP_Admin_Dashboard_Functions {
 			$browsehappy = 'https://browsehappy.com/';
 			$locale      = WP_L10n_Functions::get_user_locale();
 			if ( 'en_US' !== $locale ) {
-				$browsehappy = WP_Functions_Functions::add_query_arg( 'locale', $locale, $browsehappy );
+				$browsehappy = \add_query_arg( 'locale', $locale, $browsehappy );
 			}
 
 			if ( $is_IE ) {
@@ -838,12 +838,12 @@ class WP_Admin_Dashboard_Functions {
 					$text = _n( '%s Published page', '%s Published pages', $num_posts->publish );
 				}
 
-				$text             = sprintf( $text, WP_Functions_Functions::number_format_i18n( $num_posts->publish ) );
+				$text             = sprintf( $text, \number_format_i18n( $num_posts->publish ) );
 				$post_type_object = \get_post_type_object( $post_type );
 				$icon             = WP_Icons_Functions::wp_get_icon( 'post' === $post_type ? 'core-admin/pin' : 'core-admin/page', array( 'size' => 20 ) );
 
 				if ( $post_type_object && WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_posts ) ) {
-					$url = WP_Functions_Functions::add_query_arg(
+					$url = \add_query_arg(
 						array(
 							'post_status' => 'publish',
 							'post_type'   => $post_type,
@@ -862,13 +862,13 @@ class WP_Admin_Dashboard_Functions {
 
 		if ( $num_comm && ( $num_comm->approved || $num_comm->moderated ) ) {
 			/* translators: %s: Number of comments. */
-			$text = sprintf( _n( '%s Comment', '%s Comments', $num_comm->approved ), WP_Functions_Functions::number_format_i18n( $num_comm->approved ) );
+			$text = sprintf( _n( '%s Comment', '%s Comments', $num_comm->approved ), \number_format_i18n( $num_comm->approved ) );
 			?>
 		<li class="comment-count">
 			<a href="edit-comments.php"><?php echo WP_Icons_Functions::wp_get_icon( 'core-admin/comment', array( 'size' => 20 ) ); ?><span class="comments-count-text"><?php echo $text; ?></span></a>
 		</li>
 		<?php
-			$moderated_comments_count_i18n = WP_Functions_Functions::number_format_i18n( $num_comm->moderated );
+			$moderated_comments_count_i18n = \number_format_i18n( $num_comm->moderated );
 			/* translators: %s: Number of comments. */
 			$text = sprintf( _n( '%s Comment in moderation', '%s Comments in moderation', $num_comm->moderated ), $moderated_comments_count_i18n );
 			?>
@@ -988,9 +988,9 @@ class WP_Admin_Dashboard_Functions {
 		$c_blogs = WP_MS_Functions_Functions::get_blog_count();
 
 		/* translators: %s: Number of users on the network. */
-		$user_text = sprintf( _n( '%s user', '%s users', $c_users ), WP_Functions_Functions::number_format_i18n( $c_users ) );
+		$user_text = sprintf( _n( '%s user', '%s users', $c_users ), \number_format_i18n( $c_users ) );
 		/* translators: %s: Number of sites on the network. */
-		$blog_text = sprintf( _n( '%s site', '%s sites', $c_blogs ), WP_Functions_Functions::number_format_i18n( $c_blogs ) );
+		$blog_text = sprintf( _n( '%s site', '%s sites', $c_blogs ), \number_format_i18n( $c_blogs ) );
 
 		/* translators: 1: Text indicating the number of sites on the network, 2: Text indicating the number of users on the network. */
 		$sentence = sprintf( __( 'You have %1$s and %2$s.' ), $blog_text, $user_text );
@@ -1639,7 +1639,7 @@ class WP_Admin_Dashboard_Functions {
 				$text = sprintf(
 					/* translators: %s: Number of megabytes. */
 					__( '%s MB Space Allowed' ),
-					WP_Functions_Functions::number_format_i18n( $quota )
+					\number_format_i18n( $quota )
 				);
 				printf(
 					'<a href="%1$s">%2$s%3$s<span class="screen-reader-text"> (%4$s)</span></a>',
@@ -1655,7 +1655,7 @@ class WP_Admin_Dashboard_Functions {
 				$text = sprintf(
 					/* translators: 1: Number of megabytes, 2: Percentage. */
 					__( '%1$s MB (%2$s%%) Space Used' ),
-					WP_Functions_Functions::number_format_i18n( $used, 2 ),
+					\number_format_i18n( $used, 2 ),
 					$percentused
 				);
 				printf(
@@ -1897,7 +1897,7 @@ class WP_Admin_Dashboard_Functions {
 			<?php if ( $is_block_theme ) : ?>
 				<h3><?php _e( 'Switch up your site&#8217;s look & feel with Styles' ); ?></h3>
 				<p><?php _e( 'Tweak your site, or give it a whole new look! Get creative &#8212; how about a new color palette or font?' ); ?></p>
-				<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'p', rawurlencode( '/styles' ), WP_Link_Template_Functions::admin_url( 'site-editor.php' ) ) ); ?>"><?php _e( 'Edit styles' ); ?></a>
+				<a href="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( 'p', rawurlencode( '/styles' ), WP_Link_Template_Functions::admin_url( 'site-editor.php' ) ) ); ?>"><?php _e( 'Edit styles' ); ?></a>
 			<?php else : ?>
 				<h3><?php _e( 'Discover a new way to build your site.' ); ?></h3>
 				<p><?php _e( 'There is a new kind of WordPress theme, called a block theme, that lets you build the site you&#8217;ve always wanted &#8212; with blocks and styles.' ); ?></p>

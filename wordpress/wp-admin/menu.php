@@ -57,7 +57,7 @@ if ( ! WP_Load_Functions::is_multisite() ) {
 			sprintf(
 				'<span class="update-plugins count-%s"><span class="update-count">%s</span></span>',
 				$update_data['counts']['total'],
-				WP_Functions_Functions::number_format_i18n( $update_data['counts']['total'] )
+				\number_format_i18n( $update_data['counts']['total'] )
 			)
 		),
 		$capability,
@@ -99,7 +99,7 @@ $menu[15] = array( __( 'Links' ), 'manage_links', 'link-manager.php', '', 'menu-
 if ( WP_Capabilities_Functions::current_user_can( 'edit_posts' ) ) {
 	$awaiting_moderation      = WP_Comment_Functions::wp_count_comments();
 	$awaiting_moderation      = $awaiting_moderation->moderated;
-	$awaiting_moderation_i18n = WP_Functions_Functions::number_format_i18n( $awaiting_moderation );
+	$awaiting_moderation_i18n = \number_format_i18n( $awaiting_moderation );
 	/* translators: %s: Number of comments. */
 	$awaiting_moderation_text = sprintf( _n( '%s Comment in moderation', '%s Comments in moderation', $awaiting_moderation ), $awaiting_moderation_i18n );
 
@@ -219,7 +219,7 @@ if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_u
 	$count = sprintf(
 		'<span class="update-plugins count-%s"><span class="theme-count">%s</span></span>',
 		$update_data['counts']['themes'],
-		WP_Functions_Functions::number_format_i18n( $update_data['counts']['themes'] )
+		\number_format_i18n( $update_data['counts']['themes'] )
 	);
 }
 
@@ -245,7 +245,7 @@ if ( WP_Theme_Functions::wp_is_block_theme() ) {
 // Font Library menu item.
 $submenu['themes.php'][10] = array( __( 'Fonts' ), 'edit_theme_options', 'font-library.php' );
 
-$customize_url = WP_Functions_Functions::add_query_arg( 'return', urlencode( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ), 'customize.php' );
+$customize_url = \add_query_arg( 'return', urlencode( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ), 'customize.php' );
 
 // Hide Customize link on block themes unless a plugin or theme
 // is using 'customize_register' to add a setting.
@@ -258,12 +258,12 @@ if ( WP_Theme_Functions::current_theme_supports( 'menus' ) || WP_Theme_Functions
 }
 
 if ( WP_Theme_Functions::current_theme_supports( 'custom-header' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
-	$customize_header_url      = WP_Functions_Functions::add_query_arg( array( 'autofocus' => array( 'control' => 'header_image' ) ), $customize_url );
+	$customize_header_url      = \add_query_arg( array( 'autofocus' => array( 'control' => 'header_image' ) ), $customize_url );
 	$submenu['themes.php'][15] = array( _x( 'Header', 'custom image header' ), $appearance_capability, WP_Formatting_Functions::esc_url( $customize_header_url ), '', 'hide-if-no-customize' );
 }
 
 if ( WP_Theme_Functions::current_theme_supports( 'custom-background' ) && WP_Capabilities_Functions::current_user_can( 'customize' ) ) {
-	$customize_background_url  = WP_Functions_Functions::add_query_arg( array( 'autofocus' => array( 'control' => 'background_image' ) ), $customize_url );
+	$customize_background_url  = \add_query_arg( array( 'autofocus' => array( 'control' => 'background_image' ) ), $customize_url );
 	$submenu['themes.php'][20] = array( _x( 'Background', 'custom background' ), $appearance_capability, WP_Formatting_Functions::esc_url( $customize_background_url ), '', 'hide-if-no-customize' );
 }
 
@@ -306,7 +306,7 @@ if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_u
 	$count = sprintf(
 		'<span class="update-plugins count-%s"><span class="plugin-count">%s</span></span>',
 		$update_data['counts']['plugins'],
-		WP_Functions_Functions::number_format_i18n( $update_data['counts']['plugins'] )
+		\number_format_i18n( $update_data['counts']['plugins'] )
 	);
 }
 
@@ -374,7 +374,7 @@ if ( ! WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_u
 	$site_health_count = sprintf(
 		'<span class="menu-counter site-health-counter count-%s"><span class="count">%s</span></span>',
 		$issue_counts['critical'],
-		WP_Functions_Functions::number_format_i18n( $issue_counts['critical'] )
+		\number_format_i18n( $issue_counts['critical'] )
 	);
 }
 

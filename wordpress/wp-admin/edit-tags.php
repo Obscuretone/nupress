@@ -10,21 +10,21 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! $taxnow ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid taxonomy.' ) );
+	\wp_die( __( 'Invalid taxonomy.' ) );
 }
 
 $tax = WP_Taxonomy_Functions::get_taxonomy( $taxnow );
 
 if ( ! $tax ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid taxonomy.' ) );
+	\wp_die( __( 'Invalid taxonomy.' ) );
 }
 
 if ( ! in_array( $tax->name, WP_Taxonomy_Functions::get_taxonomies( array( 'show_ui' => true ) ), true ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit terms in this taxonomy.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to edit terms in this taxonomy.' ) );
 }
 
 if ( ! WP_Capabilities_Functions::current_user_can( $tax->cap->manage_terms ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to manage terms in this taxonomy.' ) . '</p>',
 		403
@@ -70,7 +70,7 @@ WP_Admin_Screen_Functions::add_screen_option(
 );
 
 $location = false;
-$referer  = WP_Functions_Functions::wp_get_referer();
+$referer  = \wp_get_referer();
 if ( ! $referer ) { // For POST requests.
 	$referer = WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] );
 }
@@ -81,7 +81,7 @@ switch ( $wp_list_table->current_action() ) {
 		check_admin_referer( 'add-tag', '_wpnonce_add-tag' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $tax->cap->edit_terms ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to create terms in this taxonomy.' ) . '</p>',
 				403
@@ -90,9 +90,9 @@ switch ( $wp_list_table->current_action() ) {
 
 		$ret = WP_Taxonomy_Functions::wp_insert_term( $_POST['tag-name'], $taxonomy, $_POST );
 		if ( $ret && ! WP_Load_Functions::is_wp_error( $ret ) ) {
-			$location = WP_Functions_Functions::add_query_arg( 'message', 1, $referer );
+			$location = \add_query_arg( 'message', 1, $referer );
 		} else {
-			$location = WP_Functions_Functions::add_query_arg(
+			$location = \add_query_arg(
 				array(
 					'error'   => true,
 					'message' => 4,
@@ -112,7 +112,7 @@ switch ( $wp_list_table->current_action() ) {
 		check_admin_referer( 'delete-tag_' . $tag_ID );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_term', $tag_ID ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to delete this item.' ) . '</p>',
 				403
@@ -121,7 +121,7 @@ switch ( $wp_list_table->current_action() ) {
 
 		WP_Taxonomy_Functions::wp_delete_term( $tag_ID, $taxonomy );
 
-		$location = WP_Functions_Functions::add_query_arg( 'message', 2, $referer );
+		$location = \add_query_arg( 'message', 2, $referer );
 
 		// When deleting a term, prevent the action from redirecting back to a term that no longer exists.
 		$location = WP_Functions_Functions::remove_query_arg( array( 'tag_ID', 'action' ), $location );
@@ -132,7 +132,7 @@ switch ( $wp_list_table->current_action() ) {
 		check_admin_referer( 'bulk-tags' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( $tax->cap->delete_terms ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to delete these items.' ) . '</p>',
 				403
@@ -144,7 +144,7 @@ switch ( $wp_list_table->current_action() ) {
 			WP_Taxonomy_Functions::wp_delete_term( $tag_ID, $taxonomy );
 		}
 
-		$location = WP_Functions_Functions::add_query_arg( 'message', 6, $referer );
+		$location = \add_query_arg( 'message', 6, $referer );
 
 		break;
 
@@ -157,7 +157,7 @@ switch ( $wp_list_table->current_action() ) {
 		$term    = WP_Taxonomy_Functions::get_term( $term_id );
 
 		if ( ! $term instanceof WP_Term ) {
-			WP_Functions_Functions::wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
+			\wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
 		}
 
 		wp_redirect( WP_Formatting_Functions::sanitize_url( WP_Link_Template_Functions::get_edit_term_link( $term_id, $taxonomy, $post_type ) ) );
@@ -168,7 +168,7 @@ switch ( $wp_list_table->current_action() ) {
 		check_admin_referer( 'update-tag_' . $tag_ID );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_term', $tag_ID ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to edit this item.' ) . '</p>',
 				403
@@ -177,15 +177,15 @@ switch ( $wp_list_table->current_action() ) {
 
 		$tag = WP_Taxonomy_Functions::get_term( $tag_ID, $taxonomy );
 		if ( ! $tag ) {
-			WP_Functions_Functions::wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
+			\wp_die( __( 'You attempted to edit an item that does not exist. Perhaps it was deleted?' ) );
 		}
 
 		$ret = WP_Taxonomy_Functions::wp_update_term( $tag_ID, $taxonomy, $_POST );
 
 		if ( $ret && ! WP_Load_Functions::is_wp_error( $ret ) ) {
-			$location = WP_Functions_Functions::add_query_arg( 'message', 3, $referer );
+			$location = \add_query_arg( 'message', 3, $referer );
 		} else {
-			$location = WP_Functions_Functions::add_query_arg(
+			$location = \add_query_arg(
 				array(
 					'error'   => true,
 					'message' => 5,
@@ -214,7 +214,7 @@ if ( ! $location && ! empty( $_REQUEST['_wp_http_referer'] ) ) {
 
 if ( $location ) {
 	if ( $pagenum > 1 ) {
-		$location = WP_Functions_Functions::add_query_arg( 'paged', $pagenum, $location ); // $pagenum takes care of $total_pages.
+		$location = \add_query_arg( 'paged', $pagenum, $location ); // $pagenum takes care of $total_pages.
 	}
 	if ( 1 === $pagenum ) {
 		$location = WP_Functions_Functions::remove_query_arg( 'paged', $location );
@@ -236,7 +236,7 @@ $wp_list_table->prepare_items();
 $total_pages = $wp_list_table->get_pagination_arg( 'total_pages' );
 
 if ( $pagenum > $total_pages && $total_pages > 0 ) {
-	wp_redirect( WP_Functions_Functions::add_query_arg( 'paged', $total_pages ) );
+	wp_redirect( \add_query_arg( 'paged', $total_pages ) );
 	exit;
 }
 

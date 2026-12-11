@@ -472,8 +472,8 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 
 			if ( 'search' !== $type ) {
 				$status_links[ $type ] = array(
-					'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'theme_status', $type, $url ) ),
-					'label'   => sprintf( $text, WP_Functions_Functions::number_format_i18n( $count ) ),
+					'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( 'theme_status', $type, $url ) ),
+					'label'   => sprintf( $text, \number_format_i18n( $count ) ),
 					'current' => $type === $status,
 				);
 			}
@@ -597,7 +597,7 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 
 		if ( ! $allowed ) {
 			if ( ! $theme->errors() ) {
-				$url = WP_Functions_Functions::add_query_arg(
+				$url = \add_query_arg(
 					array(
 						'action' => 'enable',
 						'theme'  => $theme_key,
@@ -623,7 +623,7 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 				);
 			}
 		} else {
-			$url = WP_Functions_Functions::add_query_arg(
+			$url = \add_query_arg(
 				array(
 					'action' => 'disable',
 					'theme'  => $theme_key,
@@ -654,7 +654,7 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 			&& WP_Option_Functions::get_option( 'stylesheet' ) !== $stylesheet
 			&& WP_Option_Functions::get_option( 'template' ) !== $stylesheet
 		) {
-			$url = WP_Functions_Functions::add_query_arg(
+			$url = \add_query_arg(
 				array(
 					'action'       => 'delete-selected',
 					'checked[]'    => $theme_key,
@@ -860,7 +860,7 @@ class WP_MS_Themes_List_Table extends WP_List_Table {
 			'theme_status' => $status,
 		);
 
-		$url = WP_Functions_Functions::add_query_arg( $query_args, 'themes.php' );
+		$url = \add_query_arg( $query_args, 'themes.php' );
 
 		if ( 'unavailable' === $action ) {
 			$html[] = '<span class="label">' . $text . '</span>';

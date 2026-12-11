@@ -581,10 +581,10 @@ class WP_oEmbed {
 	public function fetch( $provider, $url, $args = '' ) {
 		$args = WP_Functions_Functions::wp_parse_args( $args, \wp_embed_defaults( $url ) );
 
-		$provider = WP_Functions_Functions::add_query_arg( 'maxwidth', (int) $args['width'], $provider );
-		$provider = WP_Functions_Functions::add_query_arg( 'maxheight', (int) $args['height'], $provider );
-		$provider = WP_Functions_Functions::add_query_arg( 'url', urlencode( $url ), $provider );
-		$provider = WP_Functions_Functions::add_query_arg( 'dnt', 1, $provider );
+		$provider = \add_query_arg( 'maxwidth', (int) $args['width'], $provider );
+		$provider = \add_query_arg( 'maxheight', (int) $args['height'], $provider );
+		$provider = \add_query_arg( 'url', urlencode( $url ), $provider );
+		$provider = \add_query_arg( 'dnt', 1, $provider );
 
 		/**
 		 * Filters the oEmbed URL to be fetched.
@@ -621,7 +621,7 @@ class WP_oEmbed {
 	 * @return object|false|WP_Error The result in the form of an object on success, false on failure.
 	 */
 	private function _fetch_with_format( $provider_url_with_args, $format ) {
-		$provider_url_with_args = WP_Functions_Functions::add_query_arg( 'format', $format, $provider_url_with_args );
+		$provider_url_with_args = \add_query_arg( 'format', $format, $provider_url_with_args );
 
 		/** This filter is documented in wp-includes/class-wp-oembed.php */
 		$args = apply_filters( 'oembed_remote_get_args', array(), $provider_url_with_args );

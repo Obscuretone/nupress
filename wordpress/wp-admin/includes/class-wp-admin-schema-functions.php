@@ -318,7 +318,7 @@ CREATE TABLE $wpdb->signups (
 
 	/** @see populate_options() */
 	public static function populate_options( &$wpdb, &$wp_db_version, &$wp_current_db_version, array $options = array() ) {
-		$guessurl = WP_Functions_Functions::wp_guess_url();
+		$guessurl = \wp_guess_url();
 		/**
 		 * Fires before creating WordPress options and populating their default values.
 		 *
@@ -1252,7 +1252,7 @@ We hope you enjoy your new site. Thanks!
 	public static function populate_site_meta( &$wpdb, $site_id, array $meta = array() ) {
 		$site_id = (int) $site_id;
 
-		if ( ! WP_Functions_Functions::is_site_meta_supported() ) {
+		if ( ! \is_site_meta_supported() ) {
 			return;
 		}
 

@@ -451,7 +451,7 @@ final class WP_Customize_Manager {
 	 */
 	protected function wp_die( $ajax_message, $message = null ) {
 		if ( $this->doing_ajax() ) {
-			WP_Functions_Functions::wp_die( $ajax_message );
+			\wp_die( $ajax_message );
 		}
 
 		if ( ! $message ) {
@@ -483,7 +483,7 @@ final class WP_Customize_Manager {
 			$message .= WP_Script_Loader_Functions::wp_get_inline_script_tag( WP_Script_Loader_Functions::wp_remove_surrounding_empty_script_tags( ob_get_clean() ) . "\n//# sourceURL=" . rawurlencode( __METHOD__ ) );
 		}
 
-		WP_Functions_Functions::wp_die( $message );
+		\wp_die( $message );
 	}
 
 	/**
@@ -521,7 +521,7 @@ final class WP_Customize_Manager {
 			if ( ! is_user_logged_in() ) {
 				auth_redirect();
 			} else {
-				WP_Functions_Functions::wp_die(
+				\wp_die(
 					'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 					'<p>' . __( 'Sorry, you are not allowed to customize this site.' ) . '</p>',
 					403
@@ -2018,7 +2018,7 @@ final class WP_Customize_Manager {
 			if ( $this->messenger_channel ) {
 				$query_params['customize_messenger_channel'] = $this->messenger_channel;
 			}
-			$url = WP_Functions_Functions::add_query_arg( $query_params, $url );
+			$url = \add_query_arg( $query_params, $url );
 		}
 
 		return $url;
@@ -2809,7 +2809,7 @@ final class WP_Customize_Manager {
 			$response = array(
 				'setting_validities' => $setting_validities,
 				/* translators: %s: Number of invalid settings. */
-				'message'            => sprintf( _n( 'Unable to save due to %s invalid setting.', 'Unable to save due to %s invalid settings.', $invalid_setting_count ), WP_Functions_Functions::number_format_i18n( $invalid_setting_count ) ),
+				'message'            => sprintf( _n( 'Unable to save due to %s invalid setting.', 'Unable to save due to %s invalid settings.', $invalid_setting_count ), \number_format_i18n( $invalid_setting_count ) ),
 			);
 			return new WP_Error( 'transaction_fail', '', $response );
 		}
@@ -4707,7 +4707,7 @@ final class WP_Customize_Manager {
 	public function get_return_url() {
 		global $_registered_pages;
 
-		$referer                    = WP_Functions_Functions::wp_get_referer();
+		$referer                    = \wp_get_referer();
 		$excluded_referer_basenames = array( 'customize.php', 'wp-login.php' );
 
 		if ( $this->return_url ) {
@@ -4810,7 +4810,7 @@ final class WP_Customize_Manager {
 	 */
 	public function customize_pane_settings() {
 
-		$login_url = WP_Functions_Functions::add_query_arg(
+		$login_url = \add_query_arg(
 			array(
 				'interim-login'   => 1,
 				'customize-login' => 1,
@@ -5827,7 +5827,7 @@ final class WP_Customize_Manager {
 		check_ajax_referer( 'switch_themes', 'nonce' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) ) {
-			WP_Functions_Functions::wp_die( -1 );
+			\wp_die( -1 );
 		}
 
 		if ( empty( $_POST['theme_action'] ) ) {
@@ -5871,7 +5871,7 @@ final class WP_Customize_Manager {
 
 			// Load WordPress.org themes from the .org API and normalize data to match installed theme objects.
 			if ( ! WP_Capabilities_Functions::current_user_can( 'install_themes' ) ) {
-				WP_Functions_Functions::wp_die( -1 );
+				\wp_die( -1 );
 			}
 
 			// Arguments for all queries.
@@ -5914,7 +5914,7 @@ final class WP_Customize_Manager {
 
 			// Set up properties for themes available on WordPress.org.
 			foreach ( $themes->themes as &$theme ) {
-				$theme->install_url = WP_Functions_Functions::add_query_arg(
+				$theme->install_url = \add_query_arg(
 					array(
 						'theme'    => $theme->slug,
 						'_wpnonce' => wp_create_nonce( 'install-theme_' . $theme->slug ),
@@ -5933,7 +5933,7 @@ final class WP_Customize_Manager {
 						'echo'   => false,
 					)
 				);
-				$theme->num_ratings = WP_Functions_Functions::number_format_i18n( $theme->num_ratings );
+				$theme->num_ratings = \number_format_i18n( $theme->num_ratings );
 				$theme->preview_url = WP_Link_Template_Functions::set_url_scheme( $theme->preview_url );
 
 				// Handle themes that are already installed as installed themes.
@@ -5950,7 +5950,7 @@ final class WP_Customize_Manager {
 				$theme->id            = $theme->slug;
 				$theme->screenshot    = array( $theme->screenshot_url );
 				$theme->authorAndUri  = \wp_kses( $theme->author['display_name'], $themes_allowedtags );
-				$theme->compatibleWP  = WP_Functions_Functions::is_wp_version_compatible( $theme->requires ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
+				$theme->compatibleWP  = \is_wp_version_compatible( $theme->requires ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
 				$theme->compatiblePHP = WP_Functions_Functions::is_php_version_compatible( $theme->requires_php ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName
 
 				if ( isset( $theme->parent ) ) {

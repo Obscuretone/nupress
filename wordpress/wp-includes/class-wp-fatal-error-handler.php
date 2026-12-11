@@ -242,6 +242,6 @@ class WP_Fatal_Error_Handler {
 			)
 		);
 
-		WP_Functions_Functions::wp_die( $wp_error, '', $args );
+		\wp_die( $wp_error, '', $args );
 	}
 }

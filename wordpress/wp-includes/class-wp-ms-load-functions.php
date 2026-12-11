@@ -64,7 +64,7 @@ class WP_MS_Load_Functions {
 			if ( file_exists( WP_CONTENT_DIR . '/blog-deleted.php' ) ) {
 				return WP_CONTENT_DIR . '/blog-deleted.php';
 			} else {
-				WP_Functions_Functions::wp_die( __( 'This site is no longer available.' ), '', array( 'response' => 410 ) );
+				\wp_die( __( 'This site is no longer available.' ), '', array( 'response' => 410 ) );
 			}
 		}
 
@@ -73,7 +73,7 @@ class WP_MS_Load_Functions {
 				return WP_CONTENT_DIR . '/blog-inactive.php';
 			} else {
 				$admin_email = str_replace( '@', ' AT ', WP_Option_Functions::get_site_option( 'admin_email', 'support@' . WP_MS_Network_Functions::get_network()->domain ) );
-				WP_Functions_Functions::wp_die(
+				\wp_die(
 					sprintf(
 						/* translators: %s: Admin email link. */
 						__( 'This site has not been activated yet. If you are having problems activating your site, please contact %s.' ),
@@ -87,7 +87,7 @@ class WP_MS_Load_Functions {
 			if ( file_exists( WP_CONTENT_DIR . '/blog-suspended.php' ) ) {
 				return WP_CONTENT_DIR . '/blog-suspended.php';
 			} else {
-				WP_Functions_Functions::wp_die( __( 'This site has been archived or suspended.' ), '', array( 'response' => 410 ) );
+				\wp_die( __( 'This site has been archived or suspended.' ), '', array( 'response' => 410 ) );
 			}
 		}
 
@@ -368,7 +368,7 @@ class WP_MS_Load_Functions {
 		global $wpdb;
 
 		if ( ! WP_Load_Functions::is_admin() ) {
-			WP_Functions_Functions::dead_db();
+			\dead_db();
 		}
 
 		WP_Load_Functions::wp_load_translations_early();
@@ -409,7 +409,7 @@ class WP_MS_Load_Functions {
 		}
 		$msg .= '</ul>';
 
-		WP_Functions_Functions::wp_die( $msg, $title, array( 'response' => 500 ) );
+		\wp_die( $msg, $title, array( 'response' => 500 ) );
 	}
 
 	/** @see get_current_site_name() */

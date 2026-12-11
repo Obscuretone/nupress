@@ -1032,9 +1032,9 @@ class WP_Script_Modules {
 
 		if ( '' !== $src ) {
 			if ( false === $script_module['version'] ) {
-				$src = WP_Functions_Functions::add_query_arg( 'ver', WP_General_Template_Functions::get_bloginfo( 'version' ), $src );
+				$src = \add_query_arg( 'ver', WP_General_Template_Functions::get_bloginfo( 'version' ), $src );
 			} elseif ( null !== $script_module['version'] ) {
-				$src = WP_Functions_Functions::add_query_arg( 'ver', $script_module['version'], $src );
+				$src = \add_query_arg( 'ver', $script_module['version'], $src );
 			}
 		}
 

@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit theme options on this site.' ) . '</p>',
 		403
@@ -23,7 +23,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 		$theme = WP_Theme_Functions::wp_get_theme( $_GET['stylesheet'] );
 
 		if ( ! $theme->exists() || ! $theme->is_allowed() ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'An error occurred.' ) . '</h1>' .
 				'<p>' . __( 'The requested theme does not exist.' ) . '</p>',
 				403
@@ -38,7 +38,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 		$theme = WP_Theme_Functions::wp_get_theme( $_GET['stylesheet'] );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'resume_theme', $_GET['stylesheet'] ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to resume this theme.' ) . '</p>',
 				403
@@ -48,7 +48,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 		$result = \resume_theme( $theme->get_stylesheet(), WP_Link_Template_Functions::self_admin_url( 'themes.php?error=resuming' ) );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			WP_Functions_Functions::wp_die( $result );
+			\wp_die( $result );
 		}
 
 		wp_redirect( WP_Link_Template_Functions::admin_url( 'themes.php?resumed=true' ) );
@@ -58,7 +58,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 		$theme = WP_Theme_Functions::wp_get_theme( $_GET['stylesheet'] );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'delete_themes' ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 				'<p>' . __( 'Sorry, you are not allowed to delete this item.' ) . '</p>',
 				403
@@ -66,7 +66,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 		}
 
 		if ( ! $theme->exists() ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				'<h1>' . __( 'An error occurred while deleting the theme.' ) . '</h1>' .
 				'<p>' . __( 'The requested theme does not exist.' ) . '</p>',
 				403
@@ -83,7 +83,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 		exit;
 	} elseif ( 'enable-auto-update' === $_GET['action'] ) {
 		if ( ! ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to enable themes automatic updates.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to enable themes automatic updates.' ) );
 		}
 
 		check_admin_referer( 'updates' );
@@ -103,7 +103,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'switch_themes' ) && isset( $_
 		exit;
 	} elseif ( 'disable-auto-update' === $_GET['action'] ) {
 		if ( ! ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && WP_Admin_Update_Functions::wp_is_auto_update_enabled_for_type( 'theme' ) ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to disable themes automatic updates.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to disable themes automatic updates.' ) );
 		}
 
 		check_admin_referer( 'updates' );
@@ -714,7 +714,7 @@ if ( ! WP_Load_Functions::is_multisite() && $broken_themes ) {
 			if ( $can_resume ) {
 				if ( 'theme_paused' === $broken_theme->errors()->get_error_code() ) {
 					$stylesheet = $broken_theme->get_stylesheet();
-					$resume_url = WP_Functions_Functions::add_query_arg(
+					$resume_url = \add_query_arg(
 						array(
 							'action'     => 'resume',
 							'stylesheet' => urlencode( $stylesheet ),
@@ -734,7 +734,7 @@ if ( ! WP_Load_Functions::is_multisite() && $broken_themes ) {
 
 			if ( $can_delete ) {
 				$stylesheet = $broken_theme->get_stylesheet();
-				$delete_url = WP_Functions_Functions::add_query_arg(
+				$delete_url = \add_query_arg(
 					array(
 						'action'     => 'delete',
 						'stylesheet' => urlencode( $stylesheet ),
@@ -752,7 +752,7 @@ if ( ! WP_Load_Functions::is_multisite() && $broken_themes ) {
 				$parent_theme      = WP_Admin_Theme_Functions::themes_api( 'theme_information', array( 'slug' => urlencode( $parent_theme_name ) ) );
 
 				if ( ! WP_Load_Functions::is_wp_error( $parent_theme ) ) {
-					$install_url = WP_Functions_Functions::add_query_arg(
+					$install_url = \add_query_arg(
 						array(
 							'action' => 'install-theme',
 							'theme'  => urlencode( $parent_theme_name ),

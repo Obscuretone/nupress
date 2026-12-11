@@ -41,7 +41,7 @@ $parent_file = 'upgrade.php';
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'upgrade_network' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 echo '<div class="wrap">';
@@ -94,7 +94,7 @@ switch ( $action ) {
 			);
 
 			if ( WP_Load_Functions::is_wp_error( $response ) ) {
-				WP_Functions_Functions::wp_die(
+				\wp_die(
 					sprintf(
 						/* translators: 1: Site URL, 2: Server error message. */
 						__( 'Warning! Problem updating %1$s. Your server may not be able to connect to sites running on it. Error message: %2$s' ),

@@ -95,7 +95,7 @@ final class WP_Customize_Nav_Menus {
 		check_ajax_referer( 'customize-menus', 'customize-menus-nonce' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			WP_Functions_Functions::wp_die( -1 );
+			\wp_die( -1 );
 		}
 
 		$all_items  = array();
@@ -322,7 +322,7 @@ final class WP_Customize_Nav_Menus {
 		check_ajax_referer( 'customize-menus', 'customize-menus-nonce' );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-			WP_Functions_Functions::wp_die( -1 );
+			\wp_die( -1 );
 		}
 
 		if ( empty( $_POST['search'] ) ) {
@@ -504,7 +504,7 @@ final class WP_Customize_Nav_Menus {
 			$locations_description = __( 'Your theme can display menus in one location.' );
 		} else {
 			/* translators: %s: Number of menu locations. */
-			$locations_description = sprintf( _n( 'Your theme can display menus in %s location.', 'Your theme can display menus in %s locations.', $num_locations ), WP_Functions_Functions::number_format_i18n( $num_locations ) );
+			$locations_description = sprintf( _n( 'Your theme can display menus in %s location.', 'Your theme can display menus in %s locations.', $num_locations ), \number_format_i18n( $num_locations ) );
 		}
 
 		// Pass data to JS.
@@ -698,7 +698,7 @@ final class WP_Customize_Nav_Menus {
 			$description = '<p>' . __( 'Your theme can display menus in one location. Select which menu you would like to use.' ) . '</p>';
 		} else {
 			/* translators: %s: Number of menu locations. */
-			$description = '<p>' . sprintf( _n( 'Your theme can display menus in %s location. Select which menu you would like to use.', 'Your theme can display menus in %s locations. Select which menu appears in each location.', $num_locations ), WP_Functions_Functions::number_format_i18n( $num_locations ) ) . '</p>';
+			$description = '<p>' . sprintf( _n( 'Your theme can display menus in %s location. Select which menu you would like to use.', 'Your theme can display menus in %s locations. Select which menu appears in each location.', $num_locations ), \number_format_i18n( $num_locations ) ) . '</p>';
 		}
 
 		if ( WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {

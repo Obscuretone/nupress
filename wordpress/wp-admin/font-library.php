@@ -11,7 +11,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to manage fonts on this site.' ) . '</p>',
 		403
@@ -20,7 +20,7 @@ if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
 
 // Check if the build files are available.
 if ( ! function_exists( 'wp_font_library_wp_admin_render_page' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'The Font Library is not available.' ) . '</h1>' .
 		'<p>' . __( 'The Font Library requires build files. Please build WordPress and try again.' ) . '</p>',
 		503

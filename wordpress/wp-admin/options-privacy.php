@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_privacy_options' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to manage privacy options on this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to manage privacy options on this site.' ) );
 }
 
 if ( isset( $_GET['tab'] ) && 'policyguide' === $_GET['tab'] ) {
@@ -75,7 +75,7 @@ if ( ! empty( $action ) ) {
 				$privacy_page_updated_message = sprintf(
 					/* translators: %s: URL to Customizer -> Menus. */
 					__( 'Privacy Policy page setting updated successfully. Remember to <a href="%s">update your menus</a>!' ),
-					WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'autofocus[panel]', 'nav_menus', WP_Link_Template_Functions::admin_url( 'customize.php' ) ) )
+					WP_Formatting_Functions::esc_url( \add_query_arg( 'autofocus[panel]', 'nav_menus', WP_Link_Template_Functions::admin_url( 'customize.php' ) ) )
 				);
 			}
 		} elseif ( $previous_privacy_policy_page_id ) {
@@ -214,7 +214,7 @@ WP_Functions_Functions::wp_admin_notice(
 	<p>
 		<?php
 		if ( $privacy_policy_page_exists ) {
-			$edit_href = WP_Functions_Functions::add_query_arg(
+			$edit_href = \add_query_arg(
 				array(
 					'post'   => $privacy_policy_page_id,
 					'action' => 'edit',

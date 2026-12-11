@@ -14,7 +14,7 @@ require_once __DIR__ . '/admin.php';
 WP_Admin_Translation_Install_Functions::register_legacy_functions();
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'create_sites' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to add sites to this network.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to add sites to this network.' ) );
 }
 
 \get_current_screen()->add_help_tab(
@@ -37,7 +37,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	check_admin_referer( 'add-blog', '_wpnonce_add-blog' );
 
 	if ( ! is_array( $_POST['blog'] ) ) {
-		WP_Functions_Functions::wp_die( __( 'Cannot create an empty site.' ) );
+		\wp_die( __( 'Cannot create an empty site.' ) );
 	}
 
 	$blog   = $_POST['blog'];
@@ -53,7 +53,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 		$subdirectory_reserved_names = WP_MS_Functions_Functions::get_subdirectory_reserved_names();
 
 		if ( in_array( $domain, $subdirectory_reserved_names, true ) ) {
-			WP_Functions_Functions::wp_die(
+			\wp_die(
 				sprintf(
 					/* translators: %s: Reserved names list. */
 					__( 'The following words are reserved for use by WordPress functions and cannot be used as site names: %s' ),
@@ -84,20 +84,20 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 	}
 
 	if ( empty( $title ) ) {
-		WP_Functions_Functions::wp_die( __( 'Missing site title.' ) );
+		\wp_die( __( 'Missing site title.' ) );
 	}
 
 	if ( empty( $domain ) ) {
-		WP_Functions_Functions::wp_die( __( 'Missing or invalid site address.' ) );
+		\wp_die( __( 'Missing or invalid site address.' ) );
 	}
 
 	if ( isset( $blog['email'] ) && '' === trim( $blog['email'] ) ) {
-		WP_Functions_Functions::wp_die( __( 'Missing email address.' ) );
+		\wp_die( __( 'Missing email address.' ) );
 	}
 
 	$email = WP_Formatting_Functions::sanitize_email( $blog['email'] );
 	if ( ! WP_Formatting_Functions::is_email( $email ) ) {
-		WP_Functions_Functions::wp_die( __( 'Invalid email address.' ) );
+		\wp_die( __( 'Invalid email address.' ) );
 	}
 
 	if ( WP_MS_Load_Functions::is_subdomain_install() ) {
@@ -122,12 +122,12 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 
 		$user_id = WP_User_Functions::username_exists( $domain );
 		if ( $user_id ) {
-			WP_Functions_Functions::wp_die( __( 'The domain or path entered conflicts with an existing username.' ) );
+			\wp_die( __( 'The domain or path entered conflicts with an existing username.' ) );
 		}
 		$password = wp_generate_password( 12, false );
 		$user_id  = WP_MS_Functions_Functions::wpmu_create_user( $domain, $password, $email );
 		if ( false === $user_id ) {
-			WP_Functions_Functions::wp_die( __( 'There was an error creating the user.' ) );
+			\wp_die( __( 'There was an error creating the user.' ) );
 		}
 
 		/**
@@ -157,7 +157,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 		WP_MS_Functions_Functions::wpmu_new_site_admin_notification( $id, $user_id );
 		WP_MS_Functions_Functions::wpmu_welcome_notification( $id, $user_id, $password, $title, array( 'public' => 1 ) );
 		wp_redirect(
-			WP_Functions_Functions::add_query_arg(
+			\add_query_arg(
 				array(
 					'update' => 'added',
 					'id'     => $id,
@@ -167,7 +167,7 @@ if ( isset( $_REQUEST['action'] ) && 'add-site' === $_REQUEST['action'] ) {
 		);
 		exit;
 	} else {
-		WP_Functions_Functions::wp_die( $id->get_error_message() );
+		\wp_die( $id->get_error_message() );
 	}
 }
 

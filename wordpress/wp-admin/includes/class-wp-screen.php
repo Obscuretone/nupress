@@ -296,7 +296,7 @@ final class WP_Screen {
 			switch ( $base ) {
 				case 'post':
 					if ( isset( $_GET['post'] ) && isset( $_POST['post_ID'] ) && (int) $_GET['post'] !== (int) $_POST['post_ID'] ) {
-						WP_Functions_Functions::wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
+						\wp_die( __( 'A post ID mismatch has been detected.' ), __( 'Sorry, you are not allowed to edit this item.' ), 400 );
 					} elseif ( isset( $_GET['post'] ) ) {
 						$post_id = (int) $_GET['post'];
 					} elseif ( isset( $_POST['post_ID'] ) ) {
@@ -1270,7 +1270,7 @@ final class WP_Screen {
 				printf(
 					/* translators: %s: Number of columns on the page. */
 					_n( '%s column', '%s columns', $i ),
-					WP_Functions_Functions::number_format_i18n( $i )
+					\number_format_i18n( $i )
 				);
 			?>
 			</label>

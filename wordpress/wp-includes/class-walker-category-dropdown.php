@@ -80,7 +80,7 @@ class Walker_CategoryDropdown extends Walker {
 		$output .= '>';
 		$output .= $pad . $cat_name;
 		if ( $args['show_count'] ) {
-			$output .= '&nbsp;&nbsp;(' . WP_Functions_Functions::number_format_i18n( $category->count ) . ')';
+			$output .= '&nbsp;&nbsp;(' . \number_format_i18n( $category->count ) . ')';
 		}
 		$output .= "</option>\n";
 	}

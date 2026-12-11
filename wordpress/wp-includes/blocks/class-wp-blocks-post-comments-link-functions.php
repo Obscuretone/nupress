@@ -43,7 +43,7 @@ class WP_Blocks_Post_Comments_Link_Functions {
 					'%1$s comments<span class="screen-reader-text"> on %2$s</span>',
 					$comments_number
 				),
-				WP_Formatting_Functions::esc_html( WP_Functions_Functions::number_format_i18n( $comments_number ) ),
+				WP_Formatting_Functions::esc_html( \number_format_i18n( $comments_number ) ),
 				$post_title
 			);
 		}

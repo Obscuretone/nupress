@@ -17,14 +17,14 @@ global $wpdb, $blog_id;
 
 if ( WP_Load_Functions::is_multisite() ) {
 	if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) && ! WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) {
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to add users to this network.' ) . '</p>',
 			403
 		);
 	}
 } elseif ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to create users.' ) . '</p>',
 		403
@@ -47,18 +47,18 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 		if ( WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
 			$user_details = get_user_by( 'login', $user_email );
 		} else {
-			wp_redirect( WP_Functions_Functions::add_query_arg( array( 'update' => 'enter_email' ), 'user-new.php' ) );
+			wp_redirect( \add_query_arg( array( 'update' => 'enter_email' ), 'user-new.php' ) );
 			die();
 		}
 	}
 
 	if ( ! $user_details ) {
-		wp_redirect( WP_Functions_Functions::add_query_arg( array( 'update' => 'does_not_exist' ), 'user-new.php' ) );
+		wp_redirect( \add_query_arg( array( 'update' => 'does_not_exist' ), 'user-new.php' ) );
 		die();
 	}
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'promote_user', $user_details->ID ) ) {
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to add users to this network.' ) . '</p>',
 			403
@@ -72,7 +72,7 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 	$user_id        = $user_details->ID;
 
 	if ( array_key_exists( $blog_id, WP_User_Functions::get_blogs_of_user( $user_id ) ) ) {
-		$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'addexisting' ), 'user-new.php' );
+		$redirect = \add_query_arg( array( 'update' => 'addexisting' ), 'user-new.php' );
 	} else {
 		if ( isset( $_POST['noconfirmation'] ) && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
 
@@ -86,7 +86,7 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 			);
 
 			if ( ! WP_Load_Functions::is_wp_error( $result ) ) {
-				$redirect = WP_Functions_Functions::add_query_arg(
+				$redirect = \add_query_arg(
 					array(
 						'update'  => 'addnoconfirmation',
 						'user_id' => $user_id,
@@ -94,7 +94,7 @@ if ( isset( $_REQUEST['action'] ) && 'adduser' === $_REQUEST['action'] ) {
 					'user-new.php'
 				);
 			} else {
-				$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'could_not_add' ), 'user-new.php' );
+				$redirect = \add_query_arg( array( 'update' => 'could_not_add' ), 'user-new.php' );
 			}
 		} else {
 			$newuser_key = wp_generate_password( 20, false );
@@ -186,7 +186,7 @@ Please click the following link to confirm the invite:
 				WP_L10n_Functions::restore_previous_locale();
 			}
 
-			$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'add' ), 'user-new.php' );
+			$redirect = \add_query_arg( array( 'update' => 'add' ), 'user-new.php' );
 		}
 	}
 
@@ -196,7 +196,7 @@ Please click the following link to confirm the invite:
 	check_admin_referer( 'create-user', '_wpnonce_create-user' );
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'create_users' ) ) {
-		WP_Functions_Functions::wp_die(
+		\wp_die(
 			'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 			'<p>' . __( 'Sorry, you are not allowed to create users.' ) . '</p>',
 			403
@@ -212,7 +212,7 @@ Please click the following link to confirm the invite:
 			if ( WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 				$redirect = 'users.php?update=add&id=' . $user_id;
 			} else {
-				$redirect = WP_Functions_Functions::add_query_arg( 'update', 'add', 'user-new.php' );
+				$redirect = \add_query_arg( 'update', 'add', 'user-new.php' );
 			}
 
 			wp_redirect( $redirect );
@@ -249,11 +249,11 @@ Please click the following link to confirm the invite:
 				$key      = $wpdb->get_var( $wpdb->prepare( "SELECT activation_key FROM {$wpdb->signups} WHERE user_login = %s AND user_email = %s", $new_user_login, $new_user_email ) );
 				$new_user = WP_MS_Functions_Functions::wpmu_activate_signup( $key );
 				if ( WP_Load_Functions::is_wp_error( $new_user ) ) {
-					$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'addnoconfirmation' ), 'user-new.php' );
+					$redirect = \add_query_arg( array( 'update' => 'addnoconfirmation' ), 'user-new.php' );
 				} elseif ( ! WP_User_Functions::is_user_member_of_blog( $new_user['user_id'] ) ) {
-					$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'created_could_not_add' ), 'user-new.php' );
+					$redirect = \add_query_arg( array( 'update' => 'created_could_not_add' ), 'user-new.php' );
 				} else {
-					$redirect = WP_Functions_Functions::add_query_arg(
+					$redirect = \add_query_arg(
 						array(
 							'update'  => 'addnoconfirmation',
 							'user_id' => $new_user['user_id'],
@@ -262,7 +262,7 @@ Please click the following link to confirm the invite:
 					);
 				}
 			} else {
-				$redirect = WP_Functions_Functions::add_query_arg( array( 'update' => 'newuserconfirmation' ), 'user-new.php' );
+				$redirect = \add_query_arg( array( 'update' => 'newuserconfirmation' ), 'user-new.php' );
 			}
 
 			wp_redirect( $redirect );
@@ -347,7 +347,7 @@ if ( isset( $_GET['update'] ) ) {
 		if ( ( isset( $_GET['user_id'] ) ) ) {
 			$user_id_new = WP_Load_Functions::absint( $_GET['user_id'] );
 			if ( $user_id_new ) {
-				$edit_link = WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user_id_new ) ) );
+				$edit_link = WP_Formatting_Functions::esc_url( \add_query_arg( 'wp_http_referer', urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ), WP_Link_Template_Functions::get_edit_user_link( $user_id_new ) ) );
 			}
 		}
 

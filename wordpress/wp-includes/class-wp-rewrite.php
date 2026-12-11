@@ -1856,7 +1856,7 @@ class WP_Rewrite {
 	public function add_rule( $regex, $query, $after = 'bottom' ) {
 		if ( is_array( $query ) ) {
 			$external = false;
-			$query    = WP_Functions_Functions::add_query_arg( $query, 'index.php' );
+			$query    = \add_query_arg( $query, 'index.php' );
 		} else {
 			$index = ! str_contains( $query, '?' ) ? strlen( $query ) : strpos( $query, '?' );
 			$front = substr( $query, 0, $index );

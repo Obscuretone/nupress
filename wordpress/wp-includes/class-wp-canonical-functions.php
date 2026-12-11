@@ -40,7 +40,7 @@ class WP_Canonical_Functions {
 		}
 
 		if ( WP_Load_Functions::is_admin() || \is_search() || \is_preview() || \is_trackback() || \is_favicon()
-			|| ( $is_IIS && ! WP_Functions_Functions::iis7_supports_permalinks() )
+			|| ( $is_IIS && ! \iis7_supports_permalinks() )
 		) {
 			return null;
 		}
@@ -357,7 +357,7 @@ class WP_Canonical_Functions {
 								if ( ! empty( $tax_url['query'] ) ) {
 									// Taxonomy accessible via ?taxonomy=...&term=... or any custom query var.
 									parse_str( $tax_url['query'], $query_vars );
-									$redirect['query'] = WP_Functions_Functions::add_query_arg( $query_vars, $redirect['query'] );
+									$redirect['query'] = \add_query_arg( $query_vars, $redirect['query'] );
 								} else {
 									// Taxonomy is accessible via a "pretty URL".
 									$redirect['path'] = $tax_url['path'];
@@ -478,7 +478,7 @@ class WP_Canonical_Functions {
 							}
 						}
 					} elseif ( $paged > 1 ) {
-						$redirect['query'] = WP_Functions_Functions::add_query_arg( 'paged', $paged, $redirect['query'] );
+						$redirect['query'] = \add_query_arg( 'paged', $paged, $redirect['query'] );
 					}
 				}
 
@@ -568,7 +568,7 @@ class WP_Canonical_Functions {
 				WP_Formatting_Functions::rawurlencode_deep( array_values( $_parsed_query ) )
 			);
 
-			$redirect_url = WP_Functions_Functions::add_query_arg( $_parsed_query, $redirect_url );
+			$redirect_url = \add_query_arg( $_parsed_query, $redirect_url );
 		}
 
 		if ( $redirect_url ) {

@@ -32,7 +32,7 @@ if ( isset( $_REQUEST['action'] ) && 'upload-attachment' === $_REQUEST['action']
 }
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'upload_files' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to upload files.' ) );
 }
 
 // Just fetch the detail form for that attachment.
@@ -40,7 +40,7 @@ if ( isset( $_REQUEST['attachment_id'] ) && (int) $_REQUEST['attachment_id'] && 
 	$id   = (int) $_REQUEST['attachment_id'];
 	$post = \get_post( $id );
 	if ( 'attachment' !== $post->post_type ) {
-		WP_Functions_Functions::wp_die( __( 'Invalid post type.' ) );
+		\wp_die( __( 'Invalid post type.' ) );
 	}
 
 	switch ( $_REQUEST['fetch'] ) {

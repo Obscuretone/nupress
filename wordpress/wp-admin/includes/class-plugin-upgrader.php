@@ -350,7 +350,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 
 			$this->skin->plugin_active = WP_Admin_Plugin_Functions::is_plugin_active( $plugin );
 
-			if ( isset( $upgrade_data->requires ) && ! WP_Functions_Functions::is_wp_version_compatible( $upgrade_data->requires ) ) {
+			if ( isset( $upgrade_data->requires ) && ! \is_wp_version_compatible( $upgrade_data->requires ) ) {
 				$result = new WP_Error(
 					'incompatible_wp_required_version',
 					sprintf(
@@ -509,7 +509,7 @@ class Plugin_Upgrader extends WP_Upgrader {
 			return new WP_Error( 'incompatible_php_required_version', $this->strings['incompatible_archive'], $error );
 		}
 
-		if ( ! WP_Functions_Functions::is_wp_version_compatible( $requires_wp ) ) {
+		if ( ! \is_wp_version_compatible( $requires_wp ) ) {
 			$error = sprintf(
 				/* translators: 1: Current WordPress version, 2: Version required by the uploaded plugin. */
 				__( 'Your WordPress version is %1$s, however the uploaded plugin requires %2$s.' ),

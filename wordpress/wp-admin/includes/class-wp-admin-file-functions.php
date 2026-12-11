@@ -427,9 +427,9 @@ class WP_Admin_File_Functions {
 
 			// Attempt loopback request to editor to see if user just whitescreened themselves.
 			if ( $plugin ) {
-				$url = WP_Functions_Functions::add_query_arg( compact( 'plugin', 'file' ), WP_Link_Template_Functions::admin_url( 'plugin-editor.php' ) );
+				$url = \add_query_arg( compact( 'plugin', 'file' ), WP_Link_Template_Functions::admin_url( 'plugin-editor.php' ) );
 			} elseif ( $stylesheet ) {
-				$url = WP_Functions_Functions::add_query_arg(
+				$url = \add_query_arg(
 					array(
 						'theme' => $stylesheet,
 						'file'  => $file,
@@ -448,7 +448,7 @@ class WP_Admin_File_Functions {
 				session_write_close();
 			}
 
-			$url = WP_Functions_Functions::add_query_arg( $scrape_params, $url );
+			$url = \add_query_arg( $scrape_params, $url );
 
 			/** This filter is documented in wp-includes/class-wp-http-streams.php */
 			$sslverify = apply_filters( 'https_local_ssl_verify', false, $url );
@@ -481,7 +481,7 @@ class WP_Admin_File_Functions {
 			// Try making request to homepage as well to see if visitors have been whitescreened.
 			if ( true === $result ) {
 				$url                    = WP_Link_Template_Functions::home_url( '/' );
-				$url                    = WP_Functions_Functions::add_query_arg( $scrape_params, $url );
+				$url                    = \add_query_arg( $scrape_params, $url );
 				$r                      = WP_HTTP_Functions::wp_remote_get( $url, compact( 'cookies', 'headers', 'timeout', 'sslverify' ) );
 				$body                   = WP_HTTP_Functions::wp_remote_retrieve_body( $r );
 				$scrape_result_position = strpos( $body, $needle_start );
@@ -588,13 +588,13 @@ class WP_Admin_File_Functions {
 
 		switch ( $code ) {
 			case 1:
-				WP_Functions_Functions::wp_die( __( 'Sorry, that file cannot be edited.' ) );
+				\wp_die( __( 'Sorry, that file cannot be edited.' ) );
 
 				// case 2 :
 				// wp_die( __('Sorry, cannot call files with their real path.' ));
 
 			case 3:
-				WP_Functions_Functions::wp_die( __( 'Sorry, that file cannot be edited.' ) );
+				\wp_die( __( 'Sorry, that file cannot be edited.' ) );
 		}
 		return null;
 	}

@@ -514,7 +514,7 @@ class WP_Category_Template_Functions {
 			$real_count = $real_counts[ $key ];
 
 			if ( $translate_nooped_plural ) {
-				$formatted_count = sprintf( WP_L10n_Functions::translate_nooped_plural( $translate_nooped_plural, $real_count ), WP_Functions_Functions::number_format_i18n( $real_count ) );
+				$formatted_count = sprintf( WP_L10n_Functions::translate_nooped_plural( $translate_nooped_plural, $real_count ), \number_format_i18n( $real_count ) );
 			} else {
 				$formatted_count = call_user_func( $args['topic_count_text_callback'], $real_count, $tag, $args );
 			}

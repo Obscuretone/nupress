@@ -837,7 +837,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 		$page_links = WP_General_Template_Functions::paginate_links(
 			array(
-				'base'               => WP_Functions_Functions::add_query_arg(
+				'base'               => \add_query_arg(
 					array(
 						$tab_name     => 'all',
 						'paged'       => '%#%',
@@ -889,9 +889,9 @@ class WP_Admin_Nav_Menu_Functions {
 		$search_url      = '';
 
 		if ( $nav_menu_selected_id ) {
-			$most_recent_url = WP_Functions_Functions::add_query_arg( $tab_name, 'most-recent', WP_Functions_Functions::remove_query_arg( $removed_args ) );
-			$view_all_url    = WP_Functions_Functions::add_query_arg( $tab_name, 'all', WP_Functions_Functions::remove_query_arg( $removed_args ) );
-			$search_url      = WP_Functions_Functions::add_query_arg( $tab_name, 'search', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$most_recent_url = \add_query_arg( $tab_name, 'most-recent', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$view_all_url    = \add_query_arg( $tab_name, 'all', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$search_url      = \add_query_arg( $tab_name, 'search', WP_Functions_Functions::remove_query_arg( $removed_args ) );
 		}
 		?>
 	<div id="<?php echo WP_Formatting_Functions::esc_attr( "posttype-{$post_type_name}" ); ?>" class="posttypediv">
@@ -1191,7 +1191,7 @@ class WP_Admin_Nav_Menu_Functions {
 
 		$page_links = WP_General_Template_Functions::paginate_links(
 			array(
-				'base'               => WP_Functions_Functions::add_query_arg(
+				'base'               => \add_query_arg(
 					array(
 						$tab_name     => 'all',
 						'paged'       => '%#%',
@@ -1243,9 +1243,9 @@ class WP_Admin_Nav_Menu_Functions {
 		$search_url    = '';
 
 		if ( $nav_menu_selected_id ) {
-			$most_used_url = WP_Functions_Functions::add_query_arg( $tab_name, 'most-used', WP_Functions_Functions::remove_query_arg( $removed_args ) );
-			$view_all_url  = WP_Functions_Functions::add_query_arg( $tab_name, 'all', WP_Functions_Functions::remove_query_arg( $removed_args ) );
-			$search_url    = WP_Functions_Functions::add_query_arg( $tab_name, 'search', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$most_used_url = \add_query_arg( $tab_name, 'most-used', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$view_all_url  = \add_query_arg( $tab_name, 'all', WP_Functions_Functions::remove_query_arg( $removed_args ) );
+			$search_url    = \add_query_arg( $tab_name, 'search', WP_Functions_Functions::remove_query_arg( $removed_args ) );
 		}
 		?>
 	<div id="<?php echo WP_Formatting_Functions::esc_attr( "taxonomy-{$taxonomy_name}" ); ?>" class="taxonomydiv">

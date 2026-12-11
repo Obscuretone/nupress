@@ -45,7 +45,7 @@ $title = sprintf(
 );
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'view_site_health_checks' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access site health information.' ), '', 403 );
+	\wp_die( __( 'Sorry, you are not allowed to access site health information.' ), '', 403 );
 }
 
 WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'site-health' );
@@ -59,16 +59,16 @@ if ( 'update_https' === $action ) {
 	check_admin_referer( 'wp_update_https' );
 
 	if ( ! WP_Capabilities_Functions::current_user_can( 'update_https' ) ) {
-		WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to update this site to HTTPS.' ), 403 );
+		\wp_die( __( 'Sorry, you are not allowed to update this site to HTTPS.' ), 403 );
 	}
 
 	if ( ! WP_HTTPS_Detection_Functions::wp_is_https_supported() ) {
-		WP_Functions_Functions::wp_die( __( 'It looks like HTTPS is not supported for your website at this point.' ) );
+		\wp_die( __( 'It looks like HTTPS is not supported for your website at this point.' ) );
 	}
 
 	$result = WP_HTTPS_Migration_Functions::wp_update_urls_to_https();
 
-	wp_redirect( WP_Functions_Functions::add_query_arg( 'https_updated', (int) $result, WP_Functions_Functions::wp_get_referer() ) );
+	wp_redirect( \add_query_arg( 'https_updated', (int) $result, \wp_get_referer() ) );
 	exit;
 }
 
@@ -154,7 +154,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 			printf(
 				'<a href="%s" class="health-check-tab %s">%s</a>',
 				WP_Formatting_Functions::esc_url(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						array(
 							'tab' => $slug,
 						),
@@ -185,7 +185,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 						printf(
 							'<a href="%s" class="health-check-tab %s">%s</a>',
 							WP_Formatting_Functions::esc_url(
-								WP_Functions_Functions::add_query_arg(
+								\add_query_arg(
 									array(
 										'tab' => $slug,
 									),

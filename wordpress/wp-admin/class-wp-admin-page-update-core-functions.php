@@ -224,7 +224,7 @@ class WP_Admin_Page_Update_Core_Functions {
 		printf(
 			'%s <span class="count">(%d)</span>',
 			__( 'Themes' ),
-			WP_Functions_Functions::number_format_i18n( $themes_count )
+			\number_format_i18n( $themes_count )
 		);
 		?>
 </h2>
@@ -261,7 +261,7 @@ class WP_Admin_Page_Update_Core_Functions {
 			$requires_wp  = $theme->update['requires'] ?? null;
 			$requires_php = $theme->update['requires_php'] ?? null;
 
-			$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requires_wp );
+			$compatible_wp  = \is_wp_version_compatible( $requires_wp );
 			$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requires_php );
 
 			$compat = '';
@@ -398,7 +398,7 @@ class WP_Admin_Page_Update_Core_Functions {
 		printf(
 			'%s <span class="count">(%s)</span>',
 			__( 'Translations' ),
-			WP_Functions_Functions::number_format_i18n( $updates_count )
+			\number_format_i18n( $updates_count )
 		);
 		?>
 	</h2>
@@ -664,7 +664,7 @@ class WP_Admin_Page_Update_Core_Functions {
 					echo '<br />';
 					printf(
 						'<a href="%s" class="core-auto-update-settings-link core-auto-update-settings-link-disable">%s</a>',
-						WP_Functions_Functions::wp_nonce_url( WP_Functions_Functions::add_query_arg( 'value', 'disable', $action_url ), 'core-major-auto-updates-nonce' ),
+						WP_Functions_Functions::wp_nonce_url( \add_query_arg( 'value', 'disable', $action_url ), 'core-major-auto-updates-nonce' ),
 						__( 'Switch to automatic updates for maintenance and security releases only.' )
 					);
 				}
@@ -675,7 +675,7 @@ class WP_Admin_Page_Update_Core_Functions {
 					echo '<br />';
 					printf(
 						'<a href="%s" class="core-auto-update-settings-link core-auto-update-settings-link-enable">%s</a>',
-						WP_Functions_Functions::wp_nonce_url( WP_Functions_Functions::add_query_arg( 'value', 'enable', $action_url ), 'core-major-auto-updates-nonce' ),
+						WP_Functions_Functions::wp_nonce_url( \add_query_arg( 'value', 'enable', $action_url ), 'core-major-auto-updates-nonce' ),
 						__( 'Enable automatic updates for all new versions of WordPress.' )
 					);
 				}
@@ -730,7 +730,7 @@ class WP_Admin_Page_Update_Core_Functions {
 		printf(
 			'%s <span class="count">(%d)</span>',
 			__( 'Plugins' ),
-			WP_Functions_Functions::number_format_i18n( $plugins_count )
+			\number_format_i18n( $plugins_count )
 		);
 		?>
 </h2>

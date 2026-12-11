@@ -10,7 +10,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'export' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to export the content of this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to export the content of this site.' ) );
 }
 
 /** Load WordPress export API */

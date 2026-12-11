@@ -74,9 +74,9 @@ switch ( $action ) {
 	case 'add':
 		check_admin_referer( 'add-bookmark' );
 
-		$redir = WP_Functions_Functions::wp_get_referer();
+		$redir = \wp_get_referer();
 		if ( add_link() ) {
-			$redir = WP_Functions_Functions::add_query_arg( 'added', 'true', $redir );
+			$redir = \add_query_arg( 'added', 'true', $redir );
 		}
 
 		wp_redirect( $redir );
@@ -117,7 +117,7 @@ switch ( $action ) {
 
 		$link = get_link_to_edit( $link_id );
 		if ( ! $link ) {
-			WP_Functions_Functions::wp_die( __( 'Link not found.' ) );
+			\wp_die( __( 'Link not found.' ) );
 		}
 
 		require ABSPATH . 'wp-admin/edit-link-form.php';

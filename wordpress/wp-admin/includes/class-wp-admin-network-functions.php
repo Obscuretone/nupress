@@ -251,7 +251,7 @@ define( 'BLOG_ID_CURRENT_SITE', 1 );
 			?>
 		</li>
 	<?php
-		if ( WP_Functions_Functions::iis7_supports_permalinks() ) :
+		if ( \iis7_supports_permalinks() ) :
 			// IIS doesn't support RewriteBase, all your RewriteBase are belong to us.
 			$iis_subdir_match       = ltrim( $base, '/' ) . $subdir_match;
 			$iis_rewrite_base       = ltrim( $base, '/' ) . $rewrite_base;
@@ -481,7 +481,7 @@ EOF;
 
 		if ( isset( $request_post['subdomain_install'] ) ) {
 			$subdomain_install = (bool) $request_post['subdomain_install'];
-		} elseif ( WP_Functions_Functions::apache_mod_loaded( 'mod_rewrite' ) ) { // Assume nothing.
+		} elseif ( \apache_mod_loaded( 'mod_rewrite' ) ) { // Assume nothing.
 			$subdomain_install = true;
 		} elseif ( ! WP_Admin_Network_Functions::allow_subdirectory_install( $wpdb ) ) {
 			$subdomain_install = true;

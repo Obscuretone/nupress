@@ -156,7 +156,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 		$api = WP_Admin_Theme_Functions::themes_api( 'query_themes', $args );
 
 		if ( WP_Load_Functions::is_wp_error( $api ) ) {
-			WP_Functions_Functions::wp_die( '<p>' . $api->get_error_message() . '</p> <p><a href="#" onclick="document.location.reload(); return false;">' . __( 'Try Again' ) . '</a></p>' );
+			\wp_die( '<p>' . $api->get_error_message() . '</p> <p><a href="#" onclick="document.location.reload(); return false;">' . __( 'Try Again' ) . '</a></p>' );
 		}
 
 		$this->items = $api->themes;
@@ -284,7 +284,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 
 		/* translators: %s: Theme name. */
 		$preview_title = sprintf( __( 'Preview &#8220;%s&#8221;' ), $name );
-		$preview_url   = WP_Functions_Functions::add_query_arg(
+		$preview_url   = \add_query_arg(
 			array(
 				'tab'   => 'theme-information',
 				'theme' => $theme->slug,
@@ -294,7 +294,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 
 		$actions = array();
 
-		$install_url = WP_Functions_Functions::add_query_arg(
+		$install_url = \add_query_arg(
 			array(
 				'action' => 'install-theme',
 				'theme'  => $theme->slug,
@@ -302,7 +302,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			WP_Link_Template_Functions::self_admin_url( 'update.php' )
 		);
 
-		$update_url = WP_Functions_Functions::add_query_arg(
+		$update_url = \add_query_arg(
 			array(
 				'action' => 'upgrade-theme',
 				'theme'  => $theme->slug,
@@ -448,7 +448,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 		$name   = \wp_kses( $theme->name, $themes_allowedtags );
 		$author = \wp_kses( $theme->author, $themes_allowedtags );
 
-		$install_url = WP_Functions_Functions::add_query_arg(
+		$install_url = \add_query_arg(
 			array(
 				'action' => 'install-theme',
 				'theme'  => $theme->slug,
@@ -456,7 +456,7 @@ class WP_Theme_Install_List_Table extends WP_Themes_List_Table {
 			WP_Link_Template_Functions::self_admin_url( 'update.php' )
 		);
 
-		$update_url = WP_Functions_Functions::add_query_arg(
+		$update_url = \add_query_arg(
 			array(
 				'action' => 'upgrade-theme',
 				'theme'  => $theme->slug,

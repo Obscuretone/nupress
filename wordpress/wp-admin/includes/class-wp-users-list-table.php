@@ -209,7 +209,7 @@ class WP_Users_List_Table extends WP_List_Table {
 					$total_users,
 					'users'
 				),
-				WP_Functions_Functions::number_format_i18n( $total_users )
+				\number_format_i18n( $total_users )
 			);
 		}
 
@@ -230,12 +230,12 @@ class WP_Users_List_Table extends WP_List_Table {
 					/* translators: 1: User role name, 2: Number of users. */
 					__( '%1$s <span class="count">(%2$s)</span>' ),
 					$name,
-					WP_Functions_Functions::number_format_i18n( $avail_roles[ $this_role ] )
+					\number_format_i18n( $avail_roles[ $this_role ] )
 				);
 			}
 
 			$role_links[ $this_role ] = array(
-				'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'role', $this_role, $url ) ),
+				'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( 'role', $this_role, $url ) ),
 				'label'   => $name,
 				'current' => $this_role === $role,
 			);
@@ -248,11 +248,11 @@ class WP_Users_List_Table extends WP_List_Table {
 				/* translators: 1: User role name, 2: Number of users. */
 				__( '%1$s <span class="count">(%2$s)</span>' ),
 				$name,
-				WP_Functions_Functions::number_format_i18n( $avail_roles['none'] )
+				\number_format_i18n( $avail_roles['none'] )
 			);
 
 			$role_links['none'] = array(
-				'url'     => WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'role', 'none', $url ) ),
+				'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( 'role', 'none', $url ) ),
 				'label'   => $name,
 				'current' => 'none' === $role,
 			);
@@ -460,7 +460,7 @@ class WP_Users_List_Table extends WP_List_Table {
 		if ( WP_Capabilities_Functions::current_user_can( 'list_users' ) ) {
 			// Set up the user editing link.
 			$edit_link = WP_Formatting_Functions::esc_url(
-				WP_Functions_Functions::add_query_arg(
+				\add_query_arg(
 					'wp_http_referer',
 					urlencode( WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ),
 					WP_Link_Template_Functions::get_edit_user_link( $user_object->ID )
@@ -612,7 +612,7 @@ class WP_Users_List_Table extends WP_List_Table {
 								sprintf(
 									/* translators: Hidden accessibility text. %s: Number of posts. */
 									_n( '%s post by this author', '%s posts by this author', $numposts ),
-									WP_Functions_Functions::number_format_i18n( $numposts )
+									\number_format_i18n( $numposts )
 								)
 							);
 						} else {

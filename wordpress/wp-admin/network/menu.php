@@ -36,7 +36,7 @@ if ( $update_data['counts']['total'] ) {
 			sprintf(
 				'<span class="update-plugins count-%s"><span class="update-count">%s</span></span>',
 				$update_data['counts']['total'],
-				WP_Functions_Functions::number_format_i18n( $update_data['counts']['total'] )
+				\number_format_i18n( $update_data['counts']['total'] )
 			)
 		),
 		$cap,
@@ -69,7 +69,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_themes' ) && $update_d
 			sprintf(
 				'<span class="update-plugins count-%s"><span class="theme-count">%s</span></span>',
 				$update_data['counts']['themes'],
-				WP_Functions_Functions::number_format_i18n( $update_data['counts']['themes'] )
+				\number_format_i18n( $update_data['counts']['themes'] )
 			)
 		),
 		'manage_network_themes',
@@ -94,7 +94,7 @@ if ( WP_Capabilities_Functions::current_user_can( 'update_plugins' ) && $update_
 			sprintf(
 				'<span class="update-plugins count-%s"><span class="plugin-count">%s</span></span>',
 				$update_data['counts']['plugins'],
-				WP_Functions_Functions::number_format_i18n( $update_data['counts']['plugins'] )
+				\number_format_i18n( $update_data['counts']['plugins'] )
 			)
 		),
 		'manage_network_plugins',

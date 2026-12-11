@@ -306,7 +306,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 		$link = WP_Link_Template_Functions::admin_url( 'edit-comments.php' );
 
 		if ( ! empty( $comment_type ) && 'all' !== $comment_type ) {
-			$link = WP_Functions_Functions::add_query_arg( 'comment_type', $comment_type, $link );
+			$link = \add_query_arg( 'comment_type', $comment_type, $link );
 		}
 
 		foreach ( $statuses as $status => $label ) {
@@ -320,7 +320,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 						'orderby' => 'none',
 					)
 				);
-				$link               = WP_Functions_Functions::add_query_arg( 'user_id', $current_user_id, $link );
+				$link               = \add_query_arg( 'user_id', $current_user_id, $link );
 			} else {
 				$link = WP_Functions_Functions::remove_query_arg( 'user_id', $link );
 			}
@@ -329,10 +329,10 @@ class WP_Comments_List_Table extends WP_List_Table {
 				$num_comments->$status = 10;
 			}
 
-			$link = WP_Functions_Functions::add_query_arg( 'comment_status', $status, $link );
+			$link = \add_query_arg( 'comment_status', $status, $link );
 
 			if ( $post_id ) {
-				$link = WP_Functions_Functions::add_query_arg( 'p', WP_Load_Functions::absint( $post_id ), $link );
+				$link = \add_query_arg( 'p', WP_Load_Functions::absint( $post_id ), $link );
 			}
 
 			/*
@@ -348,7 +348,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 					sprintf(
 						'<span class="%s-count">%s</span>',
 						( 'moderated' === $status ) ? 'pending' : $status,
-						WP_Functions_Functions::number_format_i18n( $num_comments->$status )
+						\number_format_i18n( $num_comments->$status )
 					)
 				),
 				'current' => $status === $comment_status,
@@ -1054,7 +1054,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 			$author_ip = WP_Comment_Template_Functions::get_comment_author_IP( $comment );
 
 			if ( $author_ip ) {
-				$author_ip_url = WP_Functions_Functions::add_query_arg(
+				$author_ip_url = \add_query_arg(
 					array(
 						's'    => $author_ip,
 						'mode' => 'detail',
@@ -1063,7 +1063,7 @@ class WP_Comments_List_Table extends WP_List_Table {
 				);
 
 				if ( 'spam' === $comment_status ) {
-					$author_ip_url = WP_Functions_Functions::add_query_arg( 'comment_status', 'spam', $author_ip_url );
+					$author_ip_url = \add_query_arg( 'comment_status', 'spam', $author_ip_url );
 				}
 
 				printf( '<a href="%1$s">%2$s</a>', WP_Formatting_Functions::esc_url( $author_ip_url ), WP_Formatting_Functions::esc_html( $author_ip ) );

@@ -188,7 +188,7 @@ class WP_HTTP_Requests_Response extends WP_HTTP_Response {
 			'body'     => $this->get_data(),
 			'response' => array(
 				'code'    => $this->get_status(),
-				'message' => WP_Functions_Functions::get_status_header_desc( $this->get_status() ),
+				'message' => \get_status_header_desc( $this->get_status() ),
 			),
 			'cookies'  => $this->get_cookies(),
 			'filename' => $this->filename,

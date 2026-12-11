@@ -12,13 +12,13 @@ require __DIR__ . '/wp-load.php';
 
 /** This filter is documented in wp-admin/options.php */
 if ( ! apply_filters( 'enable_post_by_email_configuration', true ) ) {
-	WP_Functions_Functions::wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
+	\wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
 }
 
 $mailserver_url = WP_Option_Functions::get_option( 'mailserver_url' );
 
 if ( empty( $mailserver_url ) || 'mail.example.com' === $mailserver_url ) {
-	WP_Functions_Functions::wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
+	\wp_die( __( 'This action has been disabled by the administrator.' ), 403 );
 }
 
 /**
@@ -39,7 +39,7 @@ if ( ! defined( 'WP_MAIL_INTERVAL' ) ) {
 $last_checked = WP_Option_Functions::get_transient( 'mailserver_last_checked' );
 
 if ( $last_checked ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		sprintf(
 			// translators: %s human readable rate limit.
 			__( 'Email checks are rate limited to once every %s.' ),
@@ -59,18 +59,18 @@ $phone_delim = '::';
 $pop3 = new POP3();
 
 if ( ! $pop3->connect( WP_Option_Functions::get_option( 'mailserver_url' ), WP_Option_Functions::get_option( 'mailserver_port' ) ) || ! $pop3->user( WP_Option_Functions::get_option( 'mailserver_login' ) ) ) {
-	WP_Functions_Functions::wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
+	\wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
 }
 
 $count = $pop3->pass( WP_Option_Functions::get_option( 'mailserver_pass' ) );
 
 if ( false === $count ) {
-	WP_Functions_Functions::wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
+	\wp_die( WP_Formatting_Functions::esc_html( $pop3->ERROR ) );
 }
 
 if ( 0 === $count ) {
 	$pop3->quit();
-	WP_Functions_Functions::wp_die( __( 'There does not seem to be any new mail.' ) );
+	\wp_die( __( 'There does not seem to be any new mail.' ) );
 }
 
 // Always run as an unauthenticated user.
@@ -226,7 +226,7 @@ for ( $i = 1; $i <= $count; $i++ ) {
 	 */
 	$post_content = apply_filters( 'phone_content', $content );
 
-	$post_title = WP_Functions_Functions::xmlrpc_getposttitle( $content );
+	$post_title = \xmlrpc_getposttitle( $content );
 
 	if ( '' === trim( $post_title ) ) {
 		$post_title = $subject;

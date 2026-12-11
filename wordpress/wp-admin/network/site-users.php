@@ -11,7 +11,7 @@
 require_once __DIR__ . '/admin.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_sites' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this site.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to edit this site.' ), 403 );
 }
 
 $wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Users_List_Table' );
@@ -29,25 +29,25 @@ $wp_list_table->prepare_items();
 );
 
 $_SERVER['REQUEST_URI'] = WP_Functions_Functions::remove_query_arg( 'update', $_SERVER['REQUEST_URI'] );
-$referer                = WP_Functions_Functions::remove_query_arg( 'update', WP_Functions_Functions::wp_get_referer() );
+$referer                = WP_Functions_Functions::remove_query_arg( 'update', \wp_get_referer() );
 
 if ( ! empty( $_REQUEST['paged'] ) ) {
-	$referer = WP_Functions_Functions::add_query_arg( 'paged', (int) $_REQUEST['paged'], $referer );
+	$referer = \add_query_arg( 'paged', (int) $_REQUEST['paged'], $referer );
 }
 
 $id = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : 0;
 
 if ( ! $id ) {
-	WP_Functions_Functions::wp_die( __( 'Invalid site ID.' ) );
+	\wp_die( __( 'Invalid site ID.' ) );
 }
 
 $details = WP_MS_Site_Functions::get_site( $id );
 if ( ! $details ) {
-	WP_Functions_Functions::wp_die( __( 'The requested site does not exist.' ) );
+	\wp_die( __( 'The requested site does not exist.' ) );
 }
 
 if ( ! WP_Admin_MS_Functions::can_edit_network( $details->site_id ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
+	\wp_die( __( 'Sorry, you are not allowed to access this page.' ), 403 );
 }
 
 $is_main_site = WP_Functions_Functions::is_main_site( $id );
@@ -117,7 +117,7 @@ if ( $action ) {
 
 		case 'remove':
 			if ( ! WP_Capabilities_Functions::current_user_can( 'remove_users' ) ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to remove users.' ), 403 );
+				\wp_die( __( 'Sorry, you are not allowed to remove users.' ), 403 );
 			}
 
 			check_admin_referer( 'bulk-users' );
@@ -141,7 +141,7 @@ if ( $action ) {
 			check_admin_referer( 'bulk-users' );
 
 			if ( ! WP_Capabilities_Functions::current_user_can( 'promote_users' ) ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ), 403 );
+				\wp_die( __( 'Sorry, you are not allowed to edit this user.' ), 403 );
 			}
 
 			$editable_roles = WP_Admin_User_Functions::get_editable_roles();
@@ -153,7 +153,7 @@ if ( $action ) {
 			);
 
 			if ( empty( $editable_roles[ $role ] ) ) {
-				WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
+				\wp_die( __( 'Sorry, you are not allowed to give users that role.' ), 403 );
 			}
 
 			if ( 'none' === $role ) {
@@ -167,12 +167,12 @@ if ( $action ) {
 					$user_id = (int) $user_id;
 
 					if ( ! WP_Capabilities_Functions::current_user_can( 'promote_user', $user_id ) ) {
-						WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this user.' ), 403 );
+						\wp_die( __( 'Sorry, you are not allowed to edit this user.' ), 403 );
 					}
 
 					// If the user doesn't already belong to the blog, bail.
 					if ( ! WP_User_Functions::is_user_member_of_blog( $user_id ) ) {
-						WP_Functions_Functions::wp_die(
+						\wp_die(
 							'<h1>' . __( 'An error occurred.' ) . '</h1>' .
 							'<p>' . __( 'One of the selected users is not a member of this site.' ) . '</p>',
 							403
@@ -202,7 +202,7 @@ if ( $action ) {
 			break;
 	}
 
-	wp_safe_redirect( WP_Functions_Functions::add_query_arg( 'update', $update, $referer ) );
+	wp_safe_redirect( \add_query_arg( 'update', $update, $referer ) );
 	exit;
 }
 

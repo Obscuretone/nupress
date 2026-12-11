@@ -16,12 +16,12 @@ require_once __DIR__ . '/admin.php';
 require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
 
 if ( ! WP_Theme_Functions::current_theme_supports( 'menus' ) && ! WP_Theme_Functions::current_theme_supports( 'widgets' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Your theme does not support navigation menus or widgets.' ) );
+	\wp_die( __( 'Your theme does not support navigation menus or widgets.' ) );
 }
 
 // Permissions check.
 if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) ) {
-	WP_Functions_Functions::wp_die(
+	\wp_die(
 		'<h1>' . __( 'You need a higher level of permission.' ) . '</h1>' .
 		'<p>' . __( 'Sorry, you are not allowed to edit theme options on this site.' ) . '</p>',
 		403
@@ -785,7 +785,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 		printf(
 			' <a class="page-title-action hide-if-no-customize" href="%1$s">%2$s</a>',
 			WP_Formatting_Functions::esc_url(
-				WP_Functions_Functions::add_query_arg(
+				\add_query_arg(
 					array(
 						array( 'autofocus' => $focus ),
 						'return' => urlencode( WP_Functions_Functions::remove_query_arg( WP_Functions_Functions::wp_removable_query_args(), WP_Formatting_Functions::wp_unslash( $_SERVER['REQUEST_URI'] ) ) ),
@@ -820,7 +820,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				$aria_current     = ' aria-current="page"';
 			}
 			?>
-			<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( array( 'action' => 'locations' ), WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ) ); ?>" class="nav-tab<?php echo $active_tab_class; ?>"<?php echo $aria_current; ?>><?php esc_html_e( 'Manage Locations' ); ?></a>
+			<a href="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( array( 'action' => 'locations' ), WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ) ); ?>" class="nav-tab<?php echo $active_tab_class; ?>"<?php echo $aria_current; ?>><?php esc_html_e( 'Manage Locations' ); ?></a>
 			<?php
 		}
 		?>
@@ -842,12 +842,12 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					'Your theme supports %s menus. Select which menu appears in each location.',
 					$num_locations
 				),
-				WP_Functions_Functions::number_format_i18n( $num_locations )
+				\number_format_i18n( $num_locations )
 			) . '</p>';
 		}
 		?>
 	<div id="menu-locations-wrap">
-		<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( array( 'action' => 'locations' ), WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ) ); ?>">
+		<form method="post" action="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( array( 'action' => 'locations' ), WP_Link_Template_Functions::admin_url( 'nav-menus.php' ) ) ); ?>">
 			<table class="widefat fixed" id="menu-locations-table">
 				<thead>
 				<tr>
@@ -886,7 +886,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 											<span class="screen-reader-text">%3$s</span>
 										</a>',
 										WP_Formatting_Functions::esc_url(
-											WP_Functions_Functions::add_query_arg(
+											\add_query_arg(
 												array(
 													'action' => 'edit',
 													'menu' => $menu_locations[ $_location ],
@@ -906,7 +906,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 									printf(
 										'<a href="%1$s">%2$s</a>',
 										WP_Formatting_Functions::esc_url(
-											WP_Functions_Functions::add_query_arg(
+											\add_query_arg(
 												array(
 													'action' => 'edit',
 													'menu' => 0,
@@ -957,7 +957,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 				/* translators: %s: URL to create a new menu. */
 				__( 'Edit your menu below, or <a href="%s">create a new menu</a>. Do not forget to save your changes!' ),
 				WP_Formatting_Functions::esc_url(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						array(
 							'action' => 'edit',
 							'menu'   => 0,
@@ -1027,7 +1027,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 					/* translators: %s: URL to create a new menu. */
 					__( 'or <a href="%s">create a new menu</a>. Do not forget to save your changes!' ),
 					WP_Formatting_Functions::esc_url(
-						WP_Functions_Functions::add_query_arg(
+						\add_query_arg(
 							array(
 								'action' => 'edit',
 								'menu'   => 0,
@@ -1270,7 +1270,7 @@ require_once ABSPATH . 'wp-admin/admin-header.php';
 										'<a class="submitdelete deletion menu-delete" href="%1$s">%2$s</a>',
 										WP_Formatting_Functions::esc_url(
 											WP_Functions_Functions::wp_nonce_url(
-												WP_Functions_Functions::add_query_arg(
+												\add_query_arg(
 													array(
 														'action' => 'delete',
 														'menu' => $nav_menu_selected_id,

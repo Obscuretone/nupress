@@ -380,7 +380,7 @@ abstract class WP_Widget_Media extends WP_Widget {
 		if ( 1 === $use_count ) {
 			$states[] = $this->l10n['media_library_state_single'];
 		} elseif ( $use_count > 0 ) {
-			$states[] = sprintf( WP_L10n_Functions::translate_nooped_plural( $this->l10n['media_library_state_multi'], $use_count ), WP_Functions_Functions::number_format_i18n( $use_count ) );
+			$states[] = sprintf( WP_L10n_Functions::translate_nooped_plural( $this->l10n['media_library_state_multi'], $use_count ), \number_format_i18n( $use_count ) );
 		}
 
 		return $states;

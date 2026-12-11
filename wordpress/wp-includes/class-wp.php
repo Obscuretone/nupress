@@ -321,7 +321,7 @@ class WP {
 			} elseif ( isset( $_GET[ $wpvar ] ) && isset( $_POST[ $wpvar ] )
 				&& $_GET[ $wpvar ] !== $_POST[ $wpvar ]
 			) {
-				WP_Functions_Functions::wp_die(
+				\wp_die(
 					__( 'A variable mismatch has been detected.' ),
 					__( 'Sorry, you are not allowed to view this item.' ),
 					400
@@ -907,7 +907,7 @@ class WP {
 
 		unset( $query_args['random'] );
 
-		$location = WP_Functions_Functions::add_query_arg( $this->urlencode_query_args( $query_args ), WP_Link_Template_Functions::home_url( '/' . $path ) );
+		$location = \add_query_arg( $this->urlencode_query_args( $query_args ), WP_Link_Template_Functions::home_url( '/' . $path ) );
 
 		/*
 		 * The redirect removes the random request from the URL. If there is nothing to
@@ -915,7 +915,7 @@ class WP {
 		 * is the case when random content is not requested by the URL, for example by a
 		 * filter, or is requested by a rewrite rule for the home page.
 		 */
-		if ( WP_Functions_Functions::add_query_arg( $this->urlencode_query_args( $_GET ), WP_Link_Template_Functions::home_url( '/' . $requested_path ) ) === $location ) {
+		if ( \add_query_arg( $this->urlencode_query_args( $_GET ), WP_Link_Template_Functions::home_url( '/' . $requested_path ) ) === $location ) {
 			return;
 		}
 

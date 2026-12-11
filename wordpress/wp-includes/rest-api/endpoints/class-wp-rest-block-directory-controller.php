@@ -171,7 +171,7 @@ class WP_REST_Block_Directory_Controller extends WP_REST_Controller {
 	protected function prepare_links( $plugin ) {
 		$links = array(
 			'https://api.w.org/install-plugin' => array(
-				'href' => WP_Functions_Functions::add_query_arg( 'slug', urlencode( $plugin['slug'] ), WP_REST_Api_Functions::rest_url( 'wp/v2/plugins' ) ),
+				'href' => \add_query_arg( 'slug', urlencode( $plugin['slug'] ), WP_REST_Api_Functions::rest_url( 'wp/v2/plugins' ) ),
 			),
 		);
 

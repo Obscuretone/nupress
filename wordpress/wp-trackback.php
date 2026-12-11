@@ -10,7 +10,7 @@
 
 if ( empty( $wp ) ) {
 	require_once __DIR__ . '/wp-load.php';
-	WP_Functions_Functions::wp( array( 'tb' => '1' ) );
+	\wp( array( 'tb' => '1' ) );
 }
 
 // Always run as an unauthenticated user.

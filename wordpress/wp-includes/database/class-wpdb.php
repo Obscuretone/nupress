@@ -1839,7 +1839,7 @@ class wpdb {
 				error_log( $msg, 3, ERRORLOGFILE );
 			}
 			if ( defined( 'DIEONDBERROR' ) ) {
-				WP_Functions_Functions::wp_die( $msg );
+				\wp_die( $msg );
 			}
 		} else {
 			$str   = htmlspecialchars( $str, ENT_QUOTES );
@@ -2196,7 +2196,7 @@ class wpdb {
 		 * Call dead_db() if bail didn't die, because this database is no more.
 		 * It has ceased to be (at least temporarily).
 		 */
-		WP_Functions_Functions::dead_db();
+		\dead_db();
 	}
 
 	/**
@@ -4027,7 +4027,7 @@ class wpdb {
 				$message = '<p><code>' . $error . "</code></p>\n" . $message;
 			}
 
-			WP_Functions_Functions::wp_die( $message );
+			\wp_die( $message );
 		} else {
 			if ( class_exists( 'WP_Error', false ) ) {
 				$this->error = new WP_Error( $error_code, $message );

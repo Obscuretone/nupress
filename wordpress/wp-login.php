@@ -230,7 +230,7 @@ switch ( $action ) {
 				WP_Option_Functions::update_option( 'admin_email_lifespan', time() + $remind_interval );
 			}
 
-			$redirect_to = WP_Functions_Functions::add_query_arg( 'admin_email_remind_later', 1, $redirect_to );
+			$redirect_to = \add_query_arg( 'admin_email_remind_later', 1, $redirect_to );
 			wp_safe_redirect( $redirect_to );
 			exit;
 		}
@@ -333,7 +333,7 @@ switch ( $action ) {
 					<?php
 
 					$change_link = WP_Link_Template_Functions::admin_url( 'options-general.php' );
-					$change_link = WP_Functions_Functions::add_query_arg( 'highlight', 'confirm_admin_email', $change_link );
+					$change_link = \add_query_arg( 'highlight', 'confirm_admin_email', $change_link );
 
 					?>
 					<a class="button button-large" href="<?php echo WP_Formatting_Functions::esc_url( $change_link ); ?>"><?php _e( 'Update' ); ?></a>
@@ -344,7 +344,7 @@ switch ( $action ) {
 						<?php
 
 						$remind_me_link = WP_General_Template_Functions::wp_login_url( $redirect_to );
-						$remind_me_link = WP_Functions_Functions::add_query_arg(
+						$remind_me_link = \add_query_arg(
 							array(
 								'action'          => 'confirm_admin_email',
 								'remind_me_later' => wp_create_nonce( 'remind_me_later_nonce' ),
@@ -365,7 +365,7 @@ switch ( $action ) {
 		break;
 
 	case 'postpass':
-		$redirect_to = $_POST['redirect_to'] ?? WP_Functions_Functions::wp_get_referer();
+		$redirect_to = $_POST['redirect_to'] ?? \wp_get_referer();
 
 		if ( ! isset( $_POST['post_password'] ) || ! is_string( $_POST['post_password'] ) ) {
 			wp_safe_redirect( $redirect_to );
@@ -409,7 +409,7 @@ switch ( $action ) {
 			$redirect_to           = $_REQUEST['redirect_to'];
 			$requested_redirect_to = $redirect_to;
 		} else {
-			$redirect_to = WP_Functions_Functions::add_query_arg(
+			$redirect_to = \add_query_arg(
 				array(
 					'loggedout' => 'true',
 					'wp_lang'   => WP_L10n_Functions::get_user_locale( $user ),
@@ -846,11 +846,11 @@ switch ( $action ) {
 
 	case 'confirmaction':
 		if ( ! isset( $_GET['request_id'] ) ) {
-			WP_Functions_Functions::wp_die( __( 'Missing request ID.' ) );
+			\wp_die( __( 'Missing request ID.' ) );
 		}
 
 		if ( ! isset( $_GET['confirm_key'] ) ) {
-			WP_Functions_Functions::wp_die( __( 'Missing confirm key.' ) );
+			\wp_die( __( 'Missing confirm key.' ) );
 		}
 
 		$request_id = (int) $_GET['request_id'];
@@ -858,7 +858,7 @@ switch ( $action ) {
 		$result     = WP_User_Functions::wp_validate_user_request_key( $request_id, $key );
 
 		if ( WP_Load_Functions::is_wp_error( $result ) ) {
-			WP_Functions_Functions::wp_die( $result );
+			\wp_die( $result );
 		}
 
 		/**
@@ -999,7 +999,7 @@ switch ( $action ) {
 				$admin_email_check_interval = (int) apply_filters( 'admin_email_check_interval', 6 * MONTH_IN_SECONDS );
 
 				if ( $admin_email_check_interval > 0 && time() > $admin_email_lifespan ) {
-					$redirect_to = WP_Functions_Functions::add_query_arg(
+					$redirect_to = \add_query_arg(
 						array(
 							'action'  => 'confirm_admin_email',
 							'wp_lang' => WP_L10n_Functions::get_user_locale( $user ),

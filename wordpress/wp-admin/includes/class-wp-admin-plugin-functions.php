@@ -436,7 +436,7 @@ class WP_Admin_Plugin_Functions {
 		) {
 			if ( ! empty( $redirect ) ) {
 				// We'll override this later if the plugin can be included without fatal error.
-				wp_redirect( WP_Functions_Functions::add_query_arg( '_error_nonce', wp_create_nonce( 'plugin-activation-error_' . $plugin ), $redirect ) );
+				wp_redirect( \add_query_arg( '_error_nonce', wp_create_nonce( 'plugin-activation-error_' . $plugin ), $redirect ) );
 			}
 
 			ob_start();
@@ -617,7 +617,7 @@ class WP_Admin_Plugin_Functions {
 		$errors = array();
 		foreach ( $plugins as $plugin ) {
 			if ( ! empty( $redirect ) ) {
-				$redirect = WP_Functions_Functions::add_query_arg( 'plugin', $plugin, $redirect );
+				$redirect = \add_query_arg( 'plugin', $plugin, $redirect );
 			}
 			$result = WP_Admin_Plugin_Functions::activate_plugin( $plugin, $redirect, $network_wide, $silent );
 			if ( WP_Load_Functions::is_wp_error( $result ) ) {
@@ -689,7 +689,7 @@ class WP_Admin_Plugin_Functions {
 			'requires_plugins' => ! empty( $plugin_headers['RequiresPlugins'] ) ? $plugin_headers['RequiresPlugins'] : '',
 		);
 
-		$compatible_wp  = WP_Functions_Functions::is_wp_version_compatible( $requirements['requires'] );
+		$compatible_wp  = \is_wp_version_compatible( $requirements['requires'] );
 		$compatible_php = WP_Functions_Functions::is_php_version_compatible( $requirements['requires_php'] );
 
 		$php_update_message = '</p><p>' . sprintf(
@@ -1084,7 +1084,7 @@ class WP_Admin_Plugin_Functions {
 			$parent_slug = $_parent_pages[ $menu_slug ];
 
 			if ( $parent_slug && ! isset( $_parent_pages[ $parent_slug ] ) ) {
-				$url = WP_Link_Template_Functions::admin_url( WP_Functions_Functions::add_query_arg( 'page', $menu_slug, $parent_slug ) );
+				$url = WP_Link_Template_Functions::admin_url( \add_query_arg( 'page', $menu_slug, $parent_slug ) );
 			} else {
 				$url = WP_Link_Template_Functions::admin_url( 'admin.php?page=' . $menu_slug );
 			}
@@ -1502,7 +1502,7 @@ class WP_Admin_Plugin_Functions {
 		 */
 		if ( ! empty( $redirect ) ) {
 			wp_redirect(
-				WP_Functions_Functions::add_query_arg(
+				\add_query_arg(
 					'_error_nonce',
 					wp_create_nonce( 'plugin-resume-error_' . $plugin ),
 					$redirect

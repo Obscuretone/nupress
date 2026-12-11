@@ -400,7 +400,7 @@ printf(
 
 <div id="major-publishing-actions">
 <div id="delete-action">
-<?php echo "<a class='submitdelete deletion' href='" . WP_Functions_Functions::wp_nonce_url( 'comment.php?action=' . ( ! EMPTY_TRASH_DAYS ? 'deletecomment' : 'trashcomment' ) . "&amp;c=$comment->comment_ID&amp;_wp_original_http_referer=" . urlencode( WP_Functions_Functions::wp_get_referer() ), 'delete-comment_' . $comment->comment_ID ) . "'>" . ( ! EMPTY_TRASH_DAYS ? __( 'Delete Permanently' ) : __( 'Move to Trash' ) ) . "</a>\n"; ?>
+<?php echo "<a class='submitdelete deletion' href='" . WP_Functions_Functions::wp_nonce_url( 'comment.php?action=' . ( ! EMPTY_TRASH_DAYS ? 'deletecomment' : 'trashcomment' ) . "&amp;c=$comment->comment_ID&amp;_wp_original_http_referer=" . urlencode( \wp_get_referer() ), 'delete-comment_' . $comment->comment_ID ) . "'>" . ( ! EMPTY_TRASH_DAYS ? __( 'Delete Permanently' ) : __( 'Move to Trash' ) ) . "</a>\n"; ?>
 </div>
 <div id="publishing-action">
 <?php WP_Admin_Template_Functions::submit_button( __( 'Update' ), 'primary large', 'save', false ); ?>
@@ -428,14 +428,14 @@ do_action( 'add_meta_boxes_comment', $comment );
 
 WP_Admin_Template_Functions::do_meta_boxes( null, 'normal', $comment );
 
-$referer = WP_Functions_Functions::wp_get_referer();
+$referer = \wp_get_referer();
 ?>
 </div>
 
 <input type="hidden" name="c" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_ID ); ?>" />
 <input type="hidden" name="p" value="<?php echo WP_Formatting_Functions::esc_attr( $comment->comment_post_ID ); ?>" />
 <input name="referredby" type="hidden" id="referredby" value="<?php echo $referer ? WP_Formatting_Functions::esc_url( $referer ) : ''; ?>" />
-<?php WP_Functions_Functions::wp_original_referer_field( true, 'previous' ); ?>
+<?php \wp_original_referer_field( true, 'previous' ); ?>
 <input type="hidden" name="noredir" value="1" />
 
 </div><!-- /post-body -->

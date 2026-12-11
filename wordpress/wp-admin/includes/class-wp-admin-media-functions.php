@@ -76,7 +76,7 @@ class WP_Admin_Media_Functions {
 					$class = " class='current'";
 				}
 
-				$href = WP_Functions_Functions::add_query_arg(
+				$href = \add_query_arg(
 					array(
 						'tab'            => $callback,
 						's'              => false,
@@ -295,14 +295,14 @@ class WP_Admin_Media_Functions {
 						$content .= ' ' . sprintf(
 							/* translators: Audio file track information. 1: Audio track number, 2: Total audio tracks. */
 							__( 'Track %1$s of %2$s.' ),
-							WP_Functions_Functions::number_format_i18n( $track_number[0] ),
-							WP_Functions_Functions::number_format_i18n( $track_number[1] )
+							\number_format_i18n( $track_number[0] ),
+							\number_format_i18n( $track_number[1] )
 						);
 					} else {
 						$content .= ' ' . sprintf(
 							/* translators: Audio file track information. %s: Audio track number. */
 							__( 'Track %s.' ),
-							WP_Functions_Functions::number_format_i18n( $track_number[0] )
+							\number_format_i18n( $track_number[0] )
 						);
 					}
 				}
@@ -504,14 +504,14 @@ class WP_Admin_Media_Functions {
 			$post_id = $post_ID;
 		}
 
-		$upload_iframe_src = WP_Functions_Functions::add_query_arg( 'post_id', (int) $post_id, WP_Link_Template_Functions::admin_url( 'media-upload.php' ) );
+		$upload_iframe_src = \add_query_arg( 'post_id', (int) $post_id, WP_Link_Template_Functions::admin_url( 'media-upload.php' ) );
 
 		if ( $type && 'media' !== $type ) {
-			$upload_iframe_src = WP_Functions_Functions::add_query_arg( 'type', $type, $upload_iframe_src );
+			$upload_iframe_src = \add_query_arg( 'type', $type, $upload_iframe_src );
 		}
 
 		if ( ! empty( $tab ) ) {
-			$upload_iframe_src = WP_Functions_Functions::add_query_arg( 'tab', $tab, $upload_iframe_src );
+			$upload_iframe_src = \add_query_arg( 'tab', $tab, $upload_iframe_src );
 		}
 
 		/**
@@ -531,7 +531,7 @@ class WP_Admin_Media_Functions {
 		 */
 		$upload_iframe_src = apply_filters( "{$type}_upload_iframe_src", $upload_iframe_src );
 
-		return WP_Functions_Functions::add_query_arg( 'TB_iframe', true, $upload_iframe_src );
+		return \add_query_arg( 'TB_iframe', true, $upload_iframe_src );
 	}
 
 	/** @see media_upload_form_handler() */
@@ -1927,7 +1927,7 @@ class WP_Admin_Media_Functions {
 		}
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_post', $parent_id ) ) {
-			WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
+			\wp_die( __( 'Sorry, you are not allowed to edit this post.' ) );
 		}
 
 		$ids = array();
@@ -1969,7 +1969,7 @@ class WP_Admin_Media_Functions {
 			}
 
 			$location = 'upload.php';
-			$referer  = WP_Functions_Functions::wp_get_referer();
+			$referer  = \wp_get_referer();
 
 			if ( $referer ) {
 				if ( str_contains( $referer, 'upload.php' ) ) {
@@ -1978,7 +1978,7 @@ class WP_Admin_Media_Functions {
 			}
 
 			$key      = 'attach' === $action ? 'attached' : 'detach';
-			$location = WP_Functions_Functions::add_query_arg( array( $key => $result ), $location );
+			$location = \add_query_arg( array( $key => $result ), $location );
 
 			wp_redirect( $location );
 			exit;
@@ -2121,7 +2121,7 @@ class WP_Admin_Media_Functions {
 	public static function media_upload_form( $errors = null ) {
 		global $type, $tab;
 
-		if ( ! WP_Functions_Functions::_device_can_upload() ) {
+		if ( ! \_device_can_upload() ) {
 			echo '<p>' . sprintf(
 				/* translators: %s: https://apps.wordpress.org/ */
 				__( 'The web browser on your device cannot be used to upload files. You may be able to use the <a href="%s">native app for your device</a> instead.' ),
@@ -2796,7 +2796,7 @@ class WP_Admin_Media_Functions {
 				$class = '';
 			}
 			$type_links[] = '<li><a href="' . WP_Formatting_Functions::esc_url(
-				WP_Functions_Functions::add_query_arg(
+				\add_query_arg(
 					array(
 						'post_mime_type' => 'all',
 						'paged'          => false,
@@ -2816,13 +2816,13 @@ class WP_Admin_Media_Functions {
 				}
 
 				$type_links[] = '<li><a href="' . WP_Formatting_Functions::esc_url(
-					WP_Functions_Functions::add_query_arg(
+					\add_query_arg(
 						array(
 							'post_mime_type' => $mime_type,
 							'paged'          => false,
 						)
 					)
-				) . '"' . $class . '>' . sprintf( WP_L10n_Functions::translate_nooped_plural( $label[2], $num_posts[ $mime_type ] ), '<span id="' . $mime_type . '-counter">' . WP_Functions_Functions::number_format_i18n( $num_posts[ $mime_type ] ) . '</span>' ) . '</a>';
+				) . '"' . $class . '>' . sprintf( WP_L10n_Functions::translate_nooped_plural( $label[2], $num_posts[ $mime_type ] ), '<span id="' . $mime_type . '-counter">' . \number_format_i18n( $num_posts[ $mime_type ] ) . '</span>' ) . '</a>';
 			}
 			/**
 			 * Filters the media upload mime type list items.
@@ -2843,7 +2843,7 @@ class WP_Admin_Media_Functions {
 		<?php
 			$page_links = WP_General_Template_Functions::paginate_links(
 				array(
-					'base'      => WP_Functions_Functions::add_query_arg( 'paged', '%#%' ),
+					'base'      => \add_query_arg( 'paged', '%#%' ),
 					'format'    => '',
 					'prev_text' => __( '&laquo;' ),
 					'next_text' => __( '&raquo;' ),

@@ -223,7 +223,7 @@ class WP_Media_Template_Functions {
 		<# if ( data.message ) { #>
 			<h2 class="upload-message">{{ data.message }}</h2>
 		<# } #>
-		<?php if ( ! WP_Functions_Functions::_device_can_upload() ) : ?>
+		<?php if ( ! \_device_can_upload() ) : ?>
 			<div class="upload-ui">
 				<h2 class="upload-instructions"><?php _e( 'Your browser cannot upload files' ); ?></h2>
 				<p>
@@ -305,7 +305,7 @@ class WP_Media_Template_Functions {
 
 	<?php // Template for the view switchers, used for example in the Media Grid. ?>
 	<script type="text/html" id="tmpl-media-library-view-switcher">
-		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'mode', 'list', WP_Link_Template_Functions::admin_url( 'upload.php' ) ) ); ?>" class="view-list">
+		<a href="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( 'mode', 'list', WP_Link_Template_Functions::admin_url( 'upload.php' ) ) ); ?>" class="view-list">
 			<span class="screen-reader-text">
 				<?php
 					/* translators: Hidden accessibility text. */
@@ -313,7 +313,7 @@ class WP_Media_Template_Functions {
 					?>
 			</span>
 		</a>
-		<a href="<?php echo WP_Formatting_Functions::esc_url( WP_Functions_Functions::add_query_arg( 'mode', 'grid', WP_Link_Template_Functions::admin_url( 'upload.php' ) ) ); ?>" class="view-grid current" aria-current="page">
+		<a href="<?php echo WP_Formatting_Functions::esc_url( \add_query_arg( 'mode', 'grid', WP_Link_Template_Functions::admin_url( 'upload.php' ) ) ); ?>" class="view-grid current" aria-current="page">
 			<span class="screen-reader-text">
 				<?php
 					/* translators: Hidden accessibility text. */

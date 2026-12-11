@@ -9,7 +9,7 @@
 /** Load WordPress Administration Bootstrap */
 require_once __DIR__ . '/admin.php';
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
 }
 
 $wp_list_table = WP_Admin_List_Table_Functions::_get_list_table( 'WP_Links_List_Table' );
@@ -30,7 +30,7 @@ if ( $doaction && isset( $_REQUEST['linkcheck'] ) ) {
 			\wp_delete_link( $link_id );
 		}
 
-		$redirect_to = WP_Functions_Functions::add_query_arg( 'deleted', count( $bulklinks ), $redirect_to );
+		$redirect_to = \add_query_arg( 'deleted', count( $bulklinks ), $redirect_to );
 	} else {
 		$screen = \get_current_screen()->id;
 
@@ -89,7 +89,7 @@ $parent_file = $this_file;
 require_once ABSPATH . 'wp-admin/admin-header.php';
 
 if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
-	WP_Functions_Functions::wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
+	\wp_die( __( 'Sorry, you are not allowed to edit the links for this site.' ) );
 }
 
 ?>

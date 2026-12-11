@@ -20,7 +20,7 @@ class WP_Admin_Theme_Install_Functions {
 		$theme = WP_Admin_Theme_Functions::themes_api( 'theme_information', array( 'slug' => WP_Formatting_Functions::wp_unslash( $request_parameters['theme'] ) ) );
 
 		if ( WP_Load_Functions::is_wp_error( $theme ) ) {
-			WP_Functions_Functions::wp_die( $theme );
+			\wp_die( $theme );
 		}
 
 		WP_Admin_Template_Functions::iframe_header( __( 'Theme Installation' ) );

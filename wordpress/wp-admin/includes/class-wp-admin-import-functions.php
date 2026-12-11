@@ -91,7 +91,7 @@ class WP_Admin_Import_Functions {
 		$popular_importers = WP_Option_Functions::get_site_transient( $cache_key );
 
 		if ( ! $popular_importers ) {
-			$url     = WP_Functions_Functions::add_query_arg(
+			$url     = \add_query_arg(
 				array(
 					'locale'  => $locale,
 					'version' => WP_Functions_Functions::wp_get_wp_version(),

@@ -227,9 +227,9 @@ class WP_Admin_Page_Menu_Header_Functions {
 					) {
 						// If admin.php is the current page or if the parent exists as a file in the plugins or admin directory.
 						if ( ( ! $admin_is_parent && file_exists( WP_PLUGIN_DIR . "/$menu_file" ) && ! is_dir( WP_PLUGIN_DIR . "/{$item[2]}" ) ) || file_exists( $menu_file ) ) {
-							$sub_item_url = WP_Functions_Functions::add_query_arg( array( 'page' => $sub_item[2] ), $item[2] );
+							$sub_item_url = \add_query_arg( array( 'page' => $sub_item[2] ), $item[2] );
 						} else {
-							$sub_item_url = WP_Functions_Functions::add_query_arg( array( 'page' => $sub_item[2] ), 'admin.php' );
+							$sub_item_url = \add_query_arg( array( 'page' => $sub_item[2] ), 'admin.php' );
 						}
 
 						$sub_item_url = WP_Formatting_Functions::esc_url( $sub_item_url );

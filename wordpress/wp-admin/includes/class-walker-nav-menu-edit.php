@@ -136,7 +136,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 							printf(
 								'<a href="%s" class="item-move-up" aria-label="%s">&#8593;</a>',
 								WP_Functions_Functions::wp_nonce_url(
-									WP_Functions_Functions::add_query_arg(
+									\add_query_arg(
 										array(
 											'action'    => 'move-up-menu-item',
 											'menu-item' => $item_id,
@@ -153,7 +153,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 							printf(
 								'<a href="%s" class="item-move-down" aria-label="%s">&#8595;</a>',
 								WP_Functions_Functions::wp_nonce_url(
-									WP_Functions_Functions::add_query_arg(
+									\add_query_arg(
 										array(
 											'action'    => 'move-down-menu-item',
 											'menu-item' => $item_id,
@@ -170,7 +170,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 						if ( isset( $_GET['edit-menu-item'] ) && $item_id === $_GET['edit-menu-item'] ) {
 							$edit_url = WP_Link_Template_Functions::admin_url( 'nav-menus.php' );
 						} else {
-							$edit_url = WP_Functions_Functions::add_query_arg(
+							$edit_url = \add_query_arg(
 								array(
 									'edit-menu-item' => $item_id,
 								),
@@ -304,7 +304,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 						'<a class="item-delete submitdelete deletion" id="delete-%s" href="%s">%s</a>',
 						$item_id,
 						WP_Functions_Functions::wp_nonce_url(
-							WP_Functions_Functions::add_query_arg(
+							\add_query_arg(
 								array(
 									'action'    => 'delete-menu-item',
 									'menu-item' => $item_id,
@@ -322,7 +322,7 @@ class Walker_Nav_Menu_Edit extends Walker_Nav_Menu {
 						'<a class="item-cancel submitcancel hide-if-no-js" id="cancel-%s" href="%s#menu-item-settings-%s">%s</a>',
 						$item_id,
 						WP_Formatting_Functions::esc_url(
-							WP_Functions_Functions::add_query_arg(
+							\add_query_arg(
 								array(
 									'edit-menu-item' => $item_id,
 									'cancel'         => time(),
