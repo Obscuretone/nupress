@@ -104,7 +104,7 @@ class WP_Sitemaps_Taxonomies extends WP_Sitemaps_Provider {
 		$args['fields'] = 'all';
 		$args['offset'] = $offset;
 
-		$taxonomy_terms = new WP_Term_Query( $args );
+		$taxonomy_terms = new WP_Term_Query( $args, '_wp_current_database' );
 
 		if ( ! empty( $taxonomy_terms->terms ) ) {
 			foreach ( $taxonomy_terms->terms as $term ) {

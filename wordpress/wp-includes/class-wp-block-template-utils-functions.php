@@ -520,7 +520,7 @@ class WP_Block_Template_Utils_Functions {
 			'update_term_meta_cache' => false,
 		);
 
-		$term_query = new WP_Term_Query();
+		$term_query = new WP_Term_Query( '', '_wp_current_database' );
 
 		$args = array(
 			'number' => 1,
@@ -555,7 +555,7 @@ class WP_Block_Template_Utils_Functions {
 			$term_title
 		);
 
-		$term_query = new WP_Term_Query();
+		$term_query = new WP_Term_Query( '', '_wp_current_database' );
 
 		$args = array(
 			'number' => 2,

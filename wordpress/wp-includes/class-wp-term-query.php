@@ -18,6 +18,9 @@
 #[AllowDynamicProperties]
 class WP_Term_Query {
 
+	/** @var callable Provides the active database connection by reference. */
+	private $database;
+
 	/**
 	 * SQL string used to perform database query.
 	 *
@@ -192,8 +195,11 @@ class WP_Term_Query {
 	 *     @type array           $meta_query             An associative array of WP_Meta_Query arguments.
 	 *                                                   See WP_Meta_Query::__construct() for accepted values.
 	 * }
+	 * @param callable|null $database Supplies the database connection by reference.
 	 */
-	public function __construct( $query = '' ) {
+	public function __construct( $query = '', ?callable $database = null ) {
+		$this->database = $database ?? '_wp_current_database';
+
 		$this->query_var_defaults = array(
 			'taxonomy'               => null,
 			'object_ids'             => null,
@@ -354,8 +360,6 @@ class WP_Term_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @return WP_Term[]|int[]|string[]|int|string Array of terms, or number of terms as numeric string
 	 *                                             when 'count' is passed to `$args['fields']`, or the
 	 *                                             integer 0 when the queried parent term is not in the
@@ -364,7 +368,7 @@ class WP_Term_Query {
 	 * @phpstan-return 0|decimal-int-string|int[]|array<int, int>|string[]|array<int, string>|WP_Term[]
 	 */
 	public function get_terms() {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$this->parse_query( $this->query_vars );
 		$args = &$this->query_vars;
@@ -1116,13 +1120,11 @@ class WP_Term_Query {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param string $search Search string.
 	 * @return string Search SQL.
 	 */
 	protected function get_search_sql( $search ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 
 		$like = '%' . $wpdb->esc_like( $search ) . '%';
 
@@ -1171,14 +1173,12 @@ class WP_Term_Query {
 	 *
 	 * @since 6.2.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
-	 *
 	 * @param array  $args WP_Term_Query arguments.
 	 * @param string $sql  SQL statement.
 	 * @return string Cache key.
 	 */
 	protected function generate_cache_key( array $args, $sql ) {
-		global $wpdb;
+		$wpdb =& ( $this->database )();
 		// $args can be anything. Only use the args defined in defaults to compute the key.
 		$cache_args = WP_Functions_Functions::wp_array_slice_assoc( $args, array_keys( $this->query_var_defaults ) );
 

@@ -723,7 +723,7 @@ class WP_Taxonomy_Functions {
 
 	/** @see get_terms() */
 	public static function get_terms( $args = array(), $deprecated = '' ) {
-		$term_query = new WP_Term_Query();
+		$term_query = new WP_Term_Query( '', '_wp_current_database' );
 
 		$defaults = array(
 			'suppress_filter' => false,

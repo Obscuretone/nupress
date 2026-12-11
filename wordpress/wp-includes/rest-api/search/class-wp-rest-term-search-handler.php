@@ -97,7 +97,7 @@ class WP_REST_Term_Search_Handler extends WP_REST_Search_Handler {
 			);
 		}
 
-		$query       = new WP_Term_Query();
+		$query       = new WP_Term_Query( '', '_wp_current_database' );
 		$found_terms = $query->query( $query_args );
 		$found_ids   = WP_Functions_Functions::wp_list_pluck( $found_terms, 'term_id' );
 

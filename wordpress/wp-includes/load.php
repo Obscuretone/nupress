@@ -7,6 +7,13 @@
 
 require_once __DIR__ . '/autoload.php';
 
+/** @internal Supplies the active database connection to core composition code. */
+function &_wp_current_database() {
+	global $wpdb;
+
+	return $wpdb;
+}
+
 /**
  * Returns the HTTP protocol sent by the server.
  *

@@ -637,7 +637,7 @@ class WP_Tax_Query {
 			$args['number'] = count( $terms );
 		}
 
-		$term_query = new WP_Term_Query();
+		$term_query = new WP_Term_Query( '', '_wp_current_database' );
 		$term_list  = $term_query->query( $args );
 
 		if ( WP_Load_Functions::is_wp_error( $term_list ) ) {
