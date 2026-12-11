@@ -48,7 +48,9 @@ function wp_register_page_routes( $page_routes, $register_function_name ) {
  * Register routes for options-connectors page (full-page mode).
  */
 function wp_register_options_connectors_page_routes() {
-	return WP_Build_Routes_Functions::wp_register_options_connectors_page_routes();
+	global $wp_options_connectors_routes_data;
+
+	return WP_Build_Routes_Functions::wp_register_options_connectors_page_routes( $wp_options_connectors_routes_data );
 }
 WP_Plugin_Functions::add_action( 'options-connectors_init', 'wp_register_options_connectors_page_routes' );
 
@@ -56,7 +58,9 @@ WP_Plugin_Functions::add_action( 'options-connectors_init', 'wp_register_options
  * Register routes for options-connectors page (wp-admin mode).
  */
 function wp_register_options_connectors_wp_admin_page_routes() {
-	return WP_Build_Routes_Functions::wp_register_options_connectors_wp_admin_page_routes();
+	global $wp_options_connectors_routes_data;
+
+	return WP_Build_Routes_Functions::wp_register_options_connectors_wp_admin_page_routes( $wp_options_connectors_routes_data );
 }
 WP_Plugin_Functions::add_action( 'options-connectors-wp-admin_init', 'wp_register_options_connectors_wp_admin_page_routes' );
 
@@ -65,7 +69,9 @@ WP_Plugin_Functions::add_action( 'options-connectors-wp-admin_init', 'wp_registe
  * Register routes for font-library page (full-page mode).
  */
 function wp_register_font_library_page_routes() {
-	return WP_Build_Routes_Functions::wp_register_font_library_page_routes();
+	global $wp_font_library_routes_data;
+
+	return WP_Build_Routes_Functions::wp_register_font_library_page_routes( $wp_font_library_routes_data );
 }
 WP_Plugin_Functions::add_action( 'font-library_init', 'wp_register_font_library_page_routes' );
 
@@ -73,7 +79,9 @@ WP_Plugin_Functions::add_action( 'font-library_init', 'wp_register_font_library_
  * Register routes for font-library page (wp-admin mode).
  */
 function wp_register_font_library_wp_admin_page_routes() {
-	return WP_Build_Routes_Functions::wp_register_font_library_wp_admin_page_routes();
+	global $wp_font_library_routes_data;
+
+	return WP_Build_Routes_Functions::wp_register_font_library_wp_admin_page_routes( $wp_font_library_routes_data );
 }
 WP_Plugin_Functions::add_action( 'font-library-wp-admin_init', 'wp_register_font_library_wp_admin_page_routes' );
 

@@ -61,26 +61,22 @@ class WP_Build_Routes_Functions {
 	}
 
 	/** @see wp_register_options_connectors_page_routes() */
-	public static function wp_register_options_connectors_page_routes() {
-		global $wp_options_connectors_routes_data;
+	public static function wp_register_options_connectors_page_routes( &$wp_options_connectors_routes_data ) {
 		WP_Build_Routes_Functions::wp_register_page_routes( $wp_options_connectors_routes_data, 'wp_register_options_connectors_route' );
 	}
 
 	/** @see wp_register_options_connectors_wp_admin_page_routes() */
-	public static function wp_register_options_connectors_wp_admin_page_routes() {
-		global $wp_options_connectors_routes_data;
+	public static function wp_register_options_connectors_wp_admin_page_routes( &$wp_options_connectors_routes_data ) {
 		WP_Build_Routes_Functions::wp_register_page_routes( $wp_options_connectors_routes_data, 'wp_register_options_connectors_wp_admin_route' );
 	}
 
 	/** @see wp_register_font_library_page_routes() */
-	public static function wp_register_font_library_page_routes() {
-		global $wp_font_library_routes_data;
+	public static function wp_register_font_library_page_routes( &$wp_font_library_routes_data ) {
 		WP_Build_Routes_Functions::wp_register_page_routes( $wp_font_library_routes_data, 'wp_register_font_library_route' );
 	}
 
 	/** @see wp_register_font_library_wp_admin_page_routes() */
-	public static function wp_register_font_library_wp_admin_page_routes() {
-		global $wp_font_library_routes_data;
+	public static function wp_register_font_library_wp_admin_page_routes( &$wp_font_library_routes_data ) {
 		WP_Build_Routes_Functions::wp_register_page_routes( $wp_font_library_routes_data, 'wp_register_font_library_wp_admin_route' );
 	}
 }
