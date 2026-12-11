@@ -1257,7 +1257,7 @@ function wp_recovery_mode_nag() {
  */
 function wp_is_auto_update_enabled_for_type( $type ) {
 	if ( ! class_exists( 'WP_Automatic_Updater' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-automatic-updater.php';
+		class_exists( 'WP_Automatic_Updater' );
 	}
 
 	$updater = new WP_Automatic_Updater();

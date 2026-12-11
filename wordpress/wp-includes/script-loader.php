@@ -9,19 +9,19 @@
  */
 
 /** WordPress Dependency Class */
-require ABSPATH . WPINC . '/class-wp-dependency.php';
+class_exists( '_WP_Dependency' );
 
 /** WordPress Dependencies Class */
-require ABSPATH . WPINC . '/class-wp-dependencies.php';
+class_exists( 'WP_Dependencies' );
 
 /** WordPress Scripts Class */
-require ABSPATH . WPINC . '/class-wp-scripts.php';
+class_exists( 'WP_Scripts' );
 
 /** WordPress Scripts Functions */
 require ABSPATH . WPINC . '/functions.wp-scripts.php';
 
 /** WordPress Styles Class */
-require ABSPATH . WPINC . '/class-wp-styles.php';
+class_exists( 'WP_Styles' );
 
 /** WordPress Styles Functions */
 require ABSPATH . WPINC . '/functions.wp-styles.php';
@@ -2029,7 +2029,7 @@ function wp_localize_community_events() {
 		return;
 	}
 
-	require_once ABSPATH . 'wp-admin/includes/class-wp-community-events.php';
+	class_exists( 'WP_Community_Events' );
 
 	$user_id            = get_current_user_id();
 	$saved_location     = get_user_option( 'community-events-location', $user_id );

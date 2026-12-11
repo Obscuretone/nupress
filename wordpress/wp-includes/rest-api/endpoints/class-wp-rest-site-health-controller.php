@@ -282,7 +282,7 @@ class WP_REST_Site_Health_Controller extends WP_REST_Controller {
 	 */
 	public function get_directory_sizes() {
 		if ( ! class_exists( 'WP_Debug_Data' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/class-wp-debug-data.php';
+			class_exists( 'WP_Debug_Data' );
 		}
 
 		$this->load_admin_textdomain();

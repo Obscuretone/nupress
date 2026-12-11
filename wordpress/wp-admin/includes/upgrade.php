@@ -378,7 +378,7 @@ Commenter avatars come from <a href="%s">Gravatar</a>.'
 			$privacy_policy_content = get_site_option( 'default_privacy_policy_content' );
 		} else {
 			if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php';
+				class_exists( 'WP_Privacy_Policy_Content' );
 			}
 
 			$privacy_policy_content = WP_Privacy_Policy_Content::get_default_content();

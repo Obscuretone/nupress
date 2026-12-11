@@ -2535,7 +2535,7 @@ function wp_add_privacy_policy_content( $plugin_name, $policy_text ) {
 	}
 
 	if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php';
+		class_exists( 'WP_Privacy_Policy_Content' );
 	}
 
 	WP_Privacy_Policy_Content::add( $plugin_name, $policy_text );

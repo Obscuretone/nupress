@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Walker_Nav_Menu class */
-require_once ABSPATH . WPINC . '/class-walker-nav-menu.php';
+class_exists( 'Walker_Nav_Menu' );
 
 /**
  * Displays a navigation menu.

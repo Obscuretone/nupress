@@ -358,16 +358,16 @@ final class WP_Customize_Manager {
 		 */
 		$components = apply_filters( 'customize_loaded_components', $this->components, $this );
 
-		require_once ABSPATH . WPINC . '/customize/class-wp-customize-selective-refresh.php';
+		class_exists( 'WP_Customize_Selective_Refresh' );
 		$this->selective_refresh = new WP_Customize_Selective_Refresh( $this );
 
 		if ( in_array( 'widgets', $components, true ) ) {
-			require_once ABSPATH . WPINC . '/class-wp-customize-widgets.php';
+			class_exists( 'WP_Customize_Widgets' );
 			$this->widgets = new WP_Customize_Widgets( $this );
 		}
 
 		if ( in_array( 'nav_menus', $components, true ) ) {
-			require_once ABSPATH . WPINC . '/class-wp-customize-nav-menus.php';
+			class_exists( 'WP_Customize_Nav_Menus' );
 			$this->nav_menus = new WP_Customize_Nav_Menus( $this );
 		}
 

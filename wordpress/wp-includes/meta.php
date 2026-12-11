@@ -10,7 +10,7 @@
  * @subpackage Meta
  */
 
-require ABSPATH . WPINC . '/class-wp-metadata-lazyloader.php';
+class_exists( 'WP_Metadata_Lazyloader' );
 
 /**
  * Adds metadata for the specified object.

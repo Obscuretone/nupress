@@ -1751,7 +1751,7 @@ class WP_Site_Health {
 		);
 
 		if ( ! class_exists( 'WP_Site_Health_Auto_Updates' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/class-wp-site-health-auto-updates.php';
+			class_exists( 'WP_Site_Health_Auto_Updates' );
 		}
 
 		/*
