@@ -149,9 +149,7 @@ class WP_Global_Styles_And_Settings_Functions {
 	}
 
 	/** @see wp_add_global_styles_for_blocks() */
-	public static function wp_add_global_styles_for_blocks() {
-		global $wp_styles;
-
+	public static function wp_add_global_styles_for_blocks( &$wp_styles ) {
 		$tree        = WP_Theme_JSON_Resolver::get_merged_data();
 		$tree        = WP_Theme_JSON_Resolver::resolve_theme_file_uris( $tree );
 		$block_nodes = $tree->get_styles_block_nodes();
@@ -546,7 +544,9 @@ class WP_Global_Styles_And_Settings_Functions {
 		 * @global WP_Styles $wp_styles
 		 */
 		function wp_add_global_styles_for_blocks() {
-			return WP_Global_Styles_And_Settings_Functions::wp_add_global_styles_for_blocks();
+			global $wp_styles;
+
+			return WP_Global_Styles_And_Settings_Functions::wp_add_global_styles_for_blocks( $wp_styles );
 		}
 
 		/**

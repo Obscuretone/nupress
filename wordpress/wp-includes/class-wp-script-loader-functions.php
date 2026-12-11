@@ -2576,7 +2576,7 @@ class WP_Script_Loader_Functions {
 		WP_Functions_Wp_Styles_Functions::wp_enqueue_style( 'global-styles' );
 
 		// Add each block as an inline css.
-		WP_Global_Styles_And_Settings_Functions::wp_add_global_styles_for_blocks();
+		\wp_add_global_styles_for_blocks();
 	}
 
 	/** @see wp_should_load_block_editor_scripts_and_styles() */
