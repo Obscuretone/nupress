@@ -52,7 +52,9 @@ if ( ! function_exists( 'maybe_create_table' ) ) :
 	 * @return bool True on success or if the table already exists. False on failure.
 	 */
 	function maybe_create_table( $table_name, $create_ddl ) {
-		return WP_Admin_Page_Install_Helper_Functions::maybe_create_table( $table_name, $create_ddl );
+		global $wpdb;
+
+		return WP_Admin_Page_Install_Helper_Functions::maybe_create_table( $wpdb, $table_name, $create_ddl );
 	}
 endif;
 
@@ -70,7 +72,9 @@ if ( ! function_exists( 'maybe_add_column' ) ) :
 	 * @return bool True on success or if the column already exists. False on failure.
 	 */
 	function maybe_add_column( $table_name, $column_name, $create_ddl ) {
-		return WP_Admin_Page_Install_Helper_Functions::maybe_add_column( $table_name, $column_name, $create_ddl );
+		global $wpdb;
+
+		return WP_Admin_Page_Install_Helper_Functions::maybe_add_column( $wpdb, $table_name, $column_name, $create_ddl );
 	}
 endif;
 
@@ -87,7 +91,9 @@ endif;
  * @return bool True on success or if the column doesn't exist. False on failure.
  */
 function maybe_drop_column( $table_name, $column_name, $drop_ddl ) {
-	return WP_Admin_Page_Install_Helper_Functions::maybe_drop_column( $table_name, $column_name, $drop_ddl );
+	global $wpdb;
+
+	return WP_Admin_Page_Install_Helper_Functions::maybe_drop_column( $wpdb, $table_name, $column_name, $drop_ddl );
 }
 
 /**
@@ -120,5 +126,7 @@ function maybe_drop_column( $table_name, $column_name, $drop_ddl ) {
  * @return bool True, if matches. False, if not matching.
  */
 function check_column( $table_name, $col_name, $col_type, $is_null = null, $key = null, $default_value = null, $extra = null ) {
-	return WP_Admin_Page_Install_Helper_Functions::check_column( $table_name, $col_name, $col_type, $is_null, $key, $default_value, $extra );
+	global $wpdb;
+
+	return WP_Admin_Page_Install_Helper_Functions::check_column( $wpdb, $table_name, $col_name, $col_type, $is_null, $key, $default_value, $extra );
 }
