@@ -29,7 +29,7 @@
  * @phpstan-param lowercase-string&non-empty-string $slug
  */
 function wp_register_icon_collection( $slug, $args ) {
-	return WP_Icon_Collections_Registry::get_instance()->register( $slug, $args );
+	return WP_Icons_Functions::wp_register_icon_collection( $slug, $args );
 }
 
 /**
@@ -41,7 +41,7 @@ function wp_register_icon_collection( $slug, $args ) {
  * @return bool True if the icon collection was unregistered successfully, else false.
  */
 function wp_unregister_icon_collection( $slug ) {
-	return WP_Icon_Collections_Registry::get_instance()->unregister( $slug );
+	return WP_Icons_Functions::wp_unregister_icon_collection( $slug );
 }
 
 /**
@@ -71,7 +71,7 @@ function wp_unregister_icon_collection( $slug ) {
  * @phpstan-param lowercase-string&non-falsy-string $icon_name
  */
 function wp_register_icon( $icon_name, $args ) {
-	return WP_Icons_Registry::get_instance()->register( $icon_name, $args );
+	return WP_Icons_Functions::wp_register_icon( $icon_name, $args );
 }
 
 /**
@@ -84,7 +84,7 @@ function wp_register_icon( $icon_name, $args ) {
  * @return bool True if the icon was unregistered successfully, else false.
  */
 function wp_unregister_icon( $icon_name ) {
-	return WP_Icons_Registry::get_instance()->unregister( $icon_name );
+	return WP_Icons_Functions::wp_unregister_icon( $icon_name );
 }
 
 /**
@@ -94,21 +94,7 @@ function wp_unregister_icon( $icon_name ) {
  * @access private
  */
 function _wp_register_default_icon_collections() {
-	wp_register_icon_collection(
-		'core',
-		array(
-			'label'       => __( 'WordPress' ),
-			'description' => __( 'Default icon collection.' ),
-		)
-	);
-	wp_register_icon_collection(
-		'core-admin',
-		array(
-			'label'       => __( 'WordPress Admin' ),
-			'description' => __( 'Icon collection used by the WordPress admin interface.' ),
-			'public'      => false,
-		)
-	);
+	return WP_Icons_Functions::_wp_register_default_icon_collections();
 }
 
 /**
@@ -194,8 +180,7 @@ function _wp_register_default_icons() {
  * @return bool True if the value has the form of a namespaced icon name, else false.
  */
 function wp_is_valid_icon_name( $icon_name ) {
-	return is_string( $icon_name )
-		&& preg_match( '#^[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?/[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?$#D', $icon_name );
+	return WP_Icons_Functions::wp_is_valid_icon_name( $icon_name );
 }
 
 /**
@@ -220,53 +205,5 @@ function wp_is_valid_icon_name( $icon_name ) {
  * @return string SVG markup for the icon, or empty string if not found.
  */
 function wp_get_icon( $name, $args = array() ) {
-	$icon = WP_Icons_Registry::get_instance()->get_registered_icon( $name );
-	if ( is_null( $icon ) ) {
-		return '';
-	}
-
-	$svg = $icon['content'];
-	if ( empty( $svg ) ) {
-		return '';
-	}
-
-	$args = wp_parse_args(
-		$args,
-		array(
-			'size'  => 24,
-			'class' => '',
-			'label' => '',
-		)
-	);
-
-	$processor = new WP_HTML_Tag_Processor( $svg );
-	if ( ! $processor->next_tag( 'svg' ) ) {
-		return '';
-	}
-
-	if ( is_numeric( $args['size'] ) ) {
-		$size = absint( $args['size'] );
-		$processor->set_attribute( 'width', (string) $size );
-		$processor->set_attribute( 'height', (string) $size );
-	}
-
-	if ( ! empty( $args['class'] ) ) {
-		foreach ( preg_split( '/\s+/', $args['class'], -1, PREG_SPLIT_NO_EMPTY ) as $class_name ) {
-			$processor->add_class( $class_name );
-		}
-	}
-
-	if ( ! empty( $args['label'] ) ) {
-		$processor->set_attribute( 'role', 'img' );
-		$processor->set_attribute( 'aria-label', $args['label'] );
-		$processor->remove_attribute( 'aria-hidden' );
-		$processor->remove_attribute( 'focusable' );
-	} else {
-		$processor->set_attribute( 'aria-hidden', 'true' );
-		$processor->set_attribute( 'focusable', 'false' );
-		$processor->remove_attribute( 'role' );
-		$processor->remove_attribute( 'aria-label' );
-	}
-
-	return $processor->get_updated_html();
+	return WP_Icons_Functions::wp_get_icon( $name, $args );
 }

@@ -115,15 +115,7 @@ function get_categories( $args = '' ) {
  * )
  */
 function get_category( $category, $output = OBJECT, $filter = 'raw' ) {
-	$category = get_term( $category, 'category', $output, $filter );
-
-	if ( is_wp_error( $category ) ) {
-		return $category;
-	}
-
-	_make_cat_compat( $category );
-
-	return $category;
+	return WP_Category_Functions::get_category( $category, $output, $filter );
 }
 
 /**
@@ -155,61 +147,7 @@ function get_category( $category, $output = OBJECT, $filter = 'raw' ) {
  * )
  */
 function get_category_by_path( $category_path, $full_match = true, $output = OBJECT ) {
-	$category_path  = rawurlencode( urldecode( $category_path ) );
-	$category_path  = str_replace( '%2F', '/', $category_path );
-	$category_path  = str_replace( '%20', ' ', $category_path );
-	$category_paths = '/' . trim( $category_path, '/' );
-	$leaf_path      = sanitize_title( basename( $category_paths ) );
-	$category_paths = explode( '/', $category_paths );
-	$full_path      = '';
-
-	foreach ( (array) $category_paths as $pathdir ) {
-		$full_path .= ( '' !== $pathdir ? '/' : '' ) . sanitize_title( $pathdir );
-	}
-
-	$categories = get_terms(
-		array(
-			'taxonomy' => 'category',
-			'get'      => 'all',
-			'slug'     => $leaf_path,
-		)
-	);
-
-	if ( empty( $categories ) ) {
-		return null;
-	}
-
-	foreach ( $categories as $category ) {
-		$path        = '/' . $leaf_path;
-		$curcategory = $category;
-
-		while ( ( 0 !== $curcategory->parent ) && ( $curcategory->parent !== $curcategory->term_id ) ) {
-			$curcategory = get_term( $curcategory->parent, 'category' );
-
-			if ( is_wp_error( $curcategory ) ) {
-				return $curcategory;
-			}
-
-			$path = '/' . $curcategory->slug . $path;
-		}
-
-		if ( $path === $full_path ) {
-			$category = get_term( $category->term_id, 'category', $output );
-			_make_cat_compat( $category );
-
-			return $category;
-		}
-	}
-
-	// If full matching is not required, return the first cat that matches the leaf.
-	if ( ! $full_match ) {
-		$category = get_term( reset( $categories )->term_id, 'category', $output );
-		_make_cat_compat( $category );
-
-		return $category;
-	}
-
-	return null;
+	return WP_Category_Functions::get_category_by_path( $category_path, $full_match, $output );
 }
 
 /**
@@ -221,13 +159,7 @@ function get_category_by_path( $category_path, $full_match = true, $output = OBJ
  * @return object|false Category data object on success, false if not found.
  */
 function get_category_by_slug( $slug ) {
-	$category = get_term_by( 'slug', $slug, 'category' );
-
-	if ( $category ) {
-		_make_cat_compat( $category );
-	}
-
-	return $category;
+	return WP_Category_Functions::get_category_by_slug( $slug );
 }
 
 /**
@@ -257,14 +189,7 @@ function get_cat_ID( $cat_name ) { // phpcs:ignore WordPress.NamingConventions.V
  * @return string Category name, or an empty string if the category doesn't exist.
  */
 function get_cat_name( $cat_id ) {
-	$cat_id   = (int) $cat_id;
-	$category = get_term( $cat_id, 'category' );
-
-	if ( ! $category || is_wp_error( $category ) ) {
-		return '';
-	}
-
-	return $category->name;
+	return WP_Category_Functions::get_cat_name( $cat_id );
 }
 
 /**
@@ -280,7 +205,7 @@ function get_cat_name( $cat_id ) {
  * @return bool Whether $cat2 is child of $cat1.
  */
 function cat_is_ancestor_of( $cat1, $cat2 ) {
-	return term_is_ancestor_of( $cat1, $cat2, 'category' );
+	return WP_Category_Functions::cat_is_ancestor_of( $cat1, $cat2 );
 }
 
 /**
@@ -293,7 +218,7 @@ function cat_is_ancestor_of( $cat1, $cat2 ) {
  * @return object|array Same type as $category with sanitized data for safe use.
  */
 function sanitize_category( $category, $context = 'display' ) {
-	return sanitize_term( $category, 'category', $context );
+	return WP_Category_Functions::sanitize_category( $category, $context );
 }
 
 /**
@@ -308,7 +233,7 @@ function sanitize_category( $category, $context = 'display' ) {
  * @return mixed Value after $value has been sanitized.
  */
 function sanitize_category_field( $field, $value, $cat_id, $context ) {
-	return sanitize_term_field( $field, $value, $cat_id, 'category', $context );
+	return WP_Category_Functions::sanitize_category_field( $field, $value, $cat_id, $context );
 }
 
 /* Tags */
@@ -341,27 +266,7 @@ function sanitize_category_field( $field, $value, $cat_id, $context ) {
  * )|WP_Error
  */
 function get_tags( $args = '' ) {
-	$defaults = array( 'taxonomy' => 'post_tag' );
-	$args     = wp_parse_args( $args, $defaults );
-
-	$tags = get_terms( $args );
-
-	if ( empty( $tags ) ) {
-		$tags = array();
-	} else {
-		/**
-		 * Filters the array of term objects returned for the 'post_tag' taxonomy.
-		 *
-		 * @since 2.3.0
-		 *
-		 * @param WP_Term[]|int|WP_Error $tags Array of 'post_tag' term objects, a count thereof,
-		 *                                     or WP_Error if any of the taxonomies do not exist.
-		 * @param array                  $args An array of arguments. See {@see get_terms()}.
-		 */
-		$tags = apply_filters( 'get_tags', $tags, $args );
-	}
-
-	return $tags;
+	return WP_Category_Functions::get_tags( $args );
 }
 
 /**
@@ -394,7 +299,7 @@ function get_tags( $args = '' ) {
  * )
  */
 function get_tag( $tag, $output = OBJECT, $filter = 'raw' ) {
-	return get_term( $tag, 'post_tag', $output, $filter );
+	return WP_Category_Functions::get_tag( $tag, $output, $filter );
 }
 
 /* Cache */
@@ -407,7 +312,7 @@ function get_tag( $tag, $output = OBJECT, $filter = 'raw' ) {
  * @param int $id Category ID
  */
 function clean_category_cache( $id ) {
-	clean_term_cache( $id, 'category' );
+	return WP_Category_Functions::clean_category_cache( $id );
 }
 
 /**

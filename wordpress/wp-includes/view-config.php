@@ -28,7 +28,7 @@
  * @return string The filter name.
  */
 function wp_get_entity_view_config_hook_name( $kind, $name ) {
-	return strtolower( "get_entity_view_config_{$kind}_{$name}" );
+	return WP_View_Config_Functions::wp_get_entity_view_config_hook_name( $kind, $name );
 }
 
 /**
@@ -51,90 +51,7 @@ function wp_get_entity_view_config_hook_name( $kind, $name ) {
  * @return array The default form configuration.
  */
 function _wp_get_default_posttype_form() {
-	return array(
-		'layout' => array( 'type' => 'panel' ),
-		'fields' => array(
-			array(
-				'id'     => 'featured_media',
-				'layout' => array(
-					'type'          => 'regular',
-					'labelPosition' => 'none',
-				),
-			),
-			array(
-				'id'     => 'post-content-info',
-				'layout' => array(
-					'type'          => 'regular',
-					'labelPosition' => 'none',
-				),
-			),
-			array(
-				'id'     => 'excerpt',
-				'layout' => array(
-					'type'                   => 'panel',
-					'labelPosition'          => 'top',
-					'showPlaceholderIfEmpty' => true,
-				),
-			),
-			array(
-				'id'       => 'status',
-				'label'    => __( 'Status' ),
-				'layout'   => array(
-					'type'    => 'panel',
-					'summary' => 'status',
-				),
-				'children' => array(
-					array(
-						'id'     => 'status',
-						'layout' => array(
-							'type'          => 'regular',
-							'labelPosition' => 'none',
-						),
-					),
-					'scheduled_date',
-					'password',
-					'sticky',
-				),
-			),
-			array(
-				'id'     => 'date',
-				'layout' => array(
-					'type'    => 'panel',
-					'summary' => 'publish_date',
-				),
-			),
-			'slug',
-			array(
-				'id'     => 'author',
-				'layout' => array(
-					'type'                   => 'panel',
-					'showPlaceholderIfEmpty' => true,
-				),
-			),
-			'template',
-			array(
-				'id'       => 'discussion',
-				'label'    => __( 'Discussion' ),
-				'layout'   => array(
-					'type'    => 'panel',
-					'summary' => 'discussion',
-				),
-				'children' => array(
-					array(
-						'id'     => 'comment_status',
-						'layout' => array(
-							'type'          => 'regular',
-							'labelPosition' => 'none',
-						),
-					),
-					'ping_status',
-				),
-			),
-			'parent',
-			'format',
-			'revisions',
-		),
-	);
+	return WP_View_Config_Functions::_wp_get_default_posttype_form();
 }
 
 /**
@@ -160,46 +77,7 @@ function _wp_get_default_posttype_form() {
  * }
  */
 function wp_get_entity_view_config( $kind, $name ) {
-	$default_view    = array(
-		'type'       => 'table',
-		'filters'    => array(),
-		'sort'       => array(
-			'field'     => 'title',
-			'direction' => 'asc',
-		),
-		'perPage'    => 20,
-		'fields'     => array( 'author', 'status' ),
-		'titleField' => 'title',
-	);
-	$default_layouts = array(
-		'table' => array(),
-		'grid'  => array(),
-		'list'  => array(),
-	);
-	$all_items_title = __( 'All items' );
-	if ( 'postType' === $kind ) {
-		$post_type_object = get_post_type_object( $name );
-		if ( $post_type_object && ! empty( $post_type_object->labels->all_items ) ) {
-			$all_items_title = $post_type_object->labels->all_items;
-		}
-	}
-	$view_list = array(
-		array(
-			'title' => $all_items_title,
-			'slug'  => 'all',
-		),
-	);
-
-	$config = array(
-		'default_view'    => $default_view,
-		'default_layouts' => $default_layouts,
-		'view_list'       => $view_list,
-		'form'            => 'postType' === $kind ? _wp_get_default_posttype_form() : array(),
-	);
-
-	$data = new WP_View_Config_Data( $config );
-
-	return $data->apply_filters( $kind, $name );
+	return WP_View_Config_Functions::wp_get_entity_view_config( $kind, $name );
 }
 
 /**
@@ -211,135 +89,7 @@ function wp_get_entity_view_config( $kind, $name ) {
  * @return WP_View_Config_Data The updated view configuration container.
  */
 function _wp_get_entity_view_config_posttype_page( $data ) {
-	$default_layouts = array(
-		'table' => array(
-			'layout' => array(
-				'styles' => array(
-					'author' => array(
-						'align' => 'start',
-					),
-				),
-			),
-		),
-		'grid'  => array(),
-		'list'  => array(),
-	);
-
-	$default_view = array(
-		'type'       => 'list',
-		'filters'    => array(),
-		'perPage'    => 20,
-		'sort'       => array(
-			'field'     => 'title',
-			'direction' => 'asc',
-		),
-		'showLevels' => true,
-		'titleField' => 'title',
-		'mediaField' => 'featured_media',
-		'fields'     => array( 'author', 'status' ),
-	);
-
-	$view_list = array(
-		array(
-			'title' => __( 'Published' ),
-			'slug'  => 'published',
-			'view'  => array(
-				'filters' => array(
-					array(
-						'field'    => 'status',
-						'operator' => 'isAny',
-						'value'    => 'publish',
-						'isLocked' => true,
-					),
-				),
-			),
-		),
-		array(
-			'title' => __( 'Scheduled' ),
-			'slug'  => 'future',
-			'view'  => array(
-				'filters' => array(
-					array(
-						'field'    => 'status',
-						'operator' => 'isAny',
-						'value'    => 'future',
-						'isLocked' => true,
-					),
-				),
-			),
-		),
-		array(
-			'title' => __( 'Drafts' ),
-			'slug'  => 'drafts',
-			'view'  => array(
-				'filters' => array(
-					array(
-						'field'    => 'status',
-						'operator' => 'isAny',
-						'value'    => 'draft',
-						'isLocked' => true,
-					),
-				),
-			),
-		),
-		array(
-			'title' => __( 'Pending' ),
-			'slug'  => 'pending',
-			'view'  => array(
-				'filters' => array(
-					array(
-						'field'    => 'status',
-						'operator' => 'isAny',
-						'value'    => 'pending',
-						'isLocked' => true,
-					),
-				),
-			),
-		),
-		array(
-			'title' => __( 'Private' ),
-			'slug'  => 'private',
-			'view'  => array(
-				'filters' => array(
-					array(
-						'field'    => 'status',
-						'operator' => 'isAny',
-						'value'    => 'private',
-						'isLocked' => true,
-					),
-				),
-			),
-		),
-		array(
-			'title' => __( 'Trash' ),
-			'slug'  => 'trash',
-			'view'  => array(
-				'type'    => 'table',
-				'layout'  => $default_layouts['table']['layout'],
-				'filters' => array(
-					array(
-						'field'    => 'status',
-						'operator' => 'isAny',
-						'value'    => 'trash',
-						'isLocked' => true,
-					),
-				),
-			),
-		),
-	);
-
-	$data->set(
-		array(
-			'default_view'    => $default_view,
-			'default_layouts' => $default_layouts,
-		),
-		1
-	);
-	// Append the status views, thereby preserving the base "all items" view,
-	// so its post-type-specific title is kept.
-	$data->merge( array( 'view_list' => $view_list ), 1 );
-
-	return $data;
+	return WP_View_Config_Functions::_wp_get_entity_view_config_posttype_page( $data );
 }
 
 /**
@@ -352,115 +102,7 @@ function _wp_get_entity_view_config_posttype_page( $data ) {
  * @return WP_View_Config_Data The updated view configuration container.
  */
 function _wp_get_entity_view_config_posttype_wp_block( $data ) {
-	$default_layouts = array(
-		'table' => array(
-			'layout' => array(
-				'styles' => array(
-					'author' => array(
-						'width' => '1%',
-						'align' => 'start',
-					),
-				),
-			),
-		),
-		'grid'  => array(
-			'layout' => array(
-				'badgeFields' => array( 'sync-status' ),
-			),
-		),
-	);
-
-	$default_view = array(
-		'type'       => 'grid',
-		'perPage'    => 20,
-		'titleField' => 'title',
-		'mediaField' => 'preview',
-		'fields'     => array( 'sync-status' ),
-		'filters'    => array(),
-		'layout'     => $default_layouts['grid']['layout'],
-	);
-
-	$view_list = array(
-		array(
-			'title' => __( 'All patterns' ),
-			'slug'  => 'all-patterns',
-		),
-		array(
-			'title' => __( 'Site patterns' ),
-			'slug'  => 'my-patterns',
-		),
-	);
-
-	// Gather categories from the block pattern categories registry.
-	$registry   = WP_Block_Pattern_Categories_Registry::get_instance();
-	$categories = array();
-
-	foreach ( $registry->get_all_registered() as $category ) {
-		$categories[ $category['name'] ] = $category['label'];
-	}
-
-	// Ensure "Uncategorized" is always included for patterns
-	// that have no category assigned.
-	$categories['uncategorized'] ??= __( 'Uncategorized' );
-
-	// Also gather user-created pattern categories (wp_pattern_category taxonomy).
-	$user_terms = get_terms(
-		array(
-			'taxonomy'   => 'wp_pattern_category',
-			'hide_empty' => false,
-		)
-	);
-
-	if ( ! is_wp_error( $user_terms ) ) {
-		foreach ( $user_terms as $term ) {
-			$categories[ $term->slug ] = $term->name;
-		}
-	}
-
-	// Sort categories alphabetically by label.
-	asort( $categories, SORT_NATURAL | SORT_FLAG_CASE );
-
-	foreach ( $categories as $category_name => $label ) {
-		$view_list[] = array(
-			'title' => $label,
-			'slug'  => $category_name,
-		);
-	}
-
-	$form = array(
-		'layout' => array( 'type' => 'panel' ),
-		'fields' => array(
-			array(
-				'id'     => 'excerpt',
-				'layout' => array(
-					'type'                   => 'panel',
-					'labelPosition'          => 'top',
-					'showPlaceholderIfEmpty' => true,
-				),
-			),
-			array(
-				'id'     => 'post-content-info',
-				'layout' => array(
-					'type'          => 'regular',
-					'labelPosition' => 'none',
-				),
-			),
-			'sync-status',
-			'revisions',
-		),
-	);
-
-	$data->set(
-		array(
-			'default_view'    => $default_view,
-			'default_layouts' => $default_layouts,
-			'view_list'       => $view_list,
-			'form'            => $form,
-		),
-		1
-	);
-
-	return $data;
+	return WP_View_Config_Functions::_wp_get_entity_view_config_posttype_wp_block( $data );
 }
 
 /**
@@ -472,97 +114,7 @@ function _wp_get_entity_view_config_posttype_wp_block( $data ) {
  * @return WP_View_Config_Data The updated view configuration container.
  */
 function _wp_get_entity_view_config_posttype_wp_template_part( $data ) {
-	$default_layouts = array(
-		'table' => array(
-			'layout' => array(
-				'styles' => array(
-					'author' => array(
-						'width' => '1%',
-					),
-				),
-			),
-		),
-		'grid'  => array(
-			'layout' => array(),
-		),
-	);
-
-	$default_view = array(
-		'type'       => 'grid',
-		'perPage'    => 20,
-		'titleField' => 'title',
-		'mediaField' => 'preview',
-		'fields'     => array( 'author' ),
-		'filters'    => array(),
-		'layout'     => $default_layouts['grid']['layout'],
-	);
-
-	$view_list = array(
-		array(
-			'title' => __( 'All template parts' ),
-			'slug'  => 'all-parts',
-		),
-	);
-
-	$areas = get_allowed_block_template_part_areas();
-
-	// Ensure default areas appear in a consistent order.
-	$preferred_order = array( 'header', 'footer', 'sidebar', 'navigation-overlay', 'uncategorized' );
-	$ordered_areas   = array();
-	$remaining_areas = array();
-	foreach ( $areas as $area ) {
-		$position = array_search( $area['area'], $preferred_order, true );
-		if ( false !== $position ) {
-			$ordered_areas[ $position ] = $area;
-		} else {
-			$remaining_areas[] = $area;
-		}
-	}
-	ksort( $ordered_areas );
-	$areas = array_merge( array_values( $ordered_areas ), $remaining_areas );
-
-	foreach ( $areas as $area ) {
-		$view_list[] = array(
-			'title' => $area['label'],
-			'slug'  => $area['area'],
-			'view'  => array(
-				'filters' => array(
-					array(
-						'field'    => 'area',
-						'operator' => 'is',
-						'value'    => $area['area'],
-						'isLocked' => true,
-					),
-				),
-			),
-		);
-	}
-
-	$form = array(
-		'layout' => array( 'type' => 'panel' ),
-		'fields' => array(
-			array(
-				'id'     => 'last_edited_date',
-				'layout' => array(
-					'type'          => 'panel',
-					'labelPosition' => 'none',
-				),
-			),
-			'revisions',
-		),
-	);
-
-	$data->set(
-		array(
-			'default_view'    => $default_view,
-			'default_layouts' => $default_layouts,
-			'view_list'       => $view_list,
-			'form'            => $form,
-		),
-		1
-	);
-
-	return $data;
+	return WP_View_Config_Functions::_wp_get_entity_view_config_posttype_wp_template_part( $data );
 }
 
 /**
@@ -805,50 +357,7 @@ function _wp_get_entity_view_config_posttype_wp_template( $data ) {
  * @return WP_View_Config_Data The updated view configuration container.
  */
 function _wp_get_entity_view_config_posttype_attachment( $data ) {
-	$regular_layout = array(
-		'type'          => 'regular',
-		'labelPosition' => 'top',
-	);
-
-	return $data->set(
-		array(
-			'form' => array(
-				'layout' => array( 'type' => 'panel' ),
-				'fields' => array(
-					array(
-						'id'     => 'title',
-						'layout' => $regular_layout,
-					),
-					array(
-						'id'     => 'alt_text',
-						'layout' => $regular_layout,
-					),
-					array(
-						'id'     => 'caption',
-						'layout' => $regular_layout,
-					),
-					array(
-						'id'     => 'description',
-						'layout' => $regular_layout,
-					),
-					'date',
-					array(
-						'id'     => 'author',
-						'layout' => array(
-							'type'                   => 'panel',
-							'showPlaceholderIfEmpty' => true,
-						),
-					),
-					'filename',
-					'mime_type',
-					'filesize',
-					'media_dimensions',
-					'attached_to',
-				),
-			),
-		),
-		1
-	);
+	return WP_View_Config_Functions::_wp_get_entity_view_config_posttype_attachment( $data );
 }
 
 /**
@@ -865,21 +374,5 @@ function _wp_get_entity_view_config_posttype_attachment( $data ) {
  * @return WP_View_Config_Data The updated view configuration container.
  */
 function _wp_get_entity_view_config_root_site( $data ) {
-	return $data->set(
-		array(
-			'form' => array(
-				'layout' => array(
-					'type'          => 'regular',
-					'labelPosition' => 'top',
-				),
-				'fields' => array(
-					'title',
-					'description',
-					'site_logo',
-					'site_icon',
-				),
-			),
-		),
-		1
-	);
+	return WP_View_Config_Functions::_wp_get_entity_view_config_root_site( $data );
 }

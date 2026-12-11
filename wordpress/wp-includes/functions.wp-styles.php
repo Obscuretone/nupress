@@ -18,13 +18,7 @@
  * @return WP_Styles WP_Styles instance.
  */
 function wp_styles() {
-	global $wp_styles;
-
-	if ( ! ( $wp_styles instanceof WP_Styles ) ) {
-		$wp_styles = new WP_Styles();
-	}
-
-	return $wp_styles;
+	return WP_Functions_Wp_Styles_Functions::wp_styles();
 }
 
 /**
@@ -242,5 +236,5 @@ function wp_style_is( $handle, $status = 'enqueued' ) {
  * @return bool True on success, false on failure.
  */
 function wp_style_add_data( $handle, $key, $value ) {
-	return wp_styles()->add_data( $handle, $key, $value );
+	return WP_Functions_Wp_Styles_Functions::wp_style_add_data( $handle, $key, $value );
 }
