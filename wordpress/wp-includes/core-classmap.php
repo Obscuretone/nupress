@@ -115,6 +115,7 @@ return array(
 	'wp_block_bindings_term_data_functions' => 'wp-includes/block-bindings/class-wp-block-bindings-term-data-functions.php',
 	'wp_block_editor_context' => 'wp-includes/class-wp-block-editor-context.php',
 	'wp_block_editor_functions' => 'wp-includes/class-wp-block-editor-functions.php',
+	'wp_block_factory' => 'wp-includes/class-wp-block-factory.php',
 	'wp_block_list' => 'wp-includes/class-wp-block-list.php',
 	'wp_block_metadata_registry' => 'wp-includes/class-wp-block-metadata-registry.php',
 	'wp_block_parser' => 'wp-includes/block-parser/class-wp-block-parser.php',

@@ -41,6 +41,9 @@ class WP_Block_List implements Iterator, ArrayAccess, Countable {
 	 */
 	protected $registry;
 
+	/** @var callable Factory for the lazy block instance. */
+	private $create_block;
+
 	/**
 	 * Constructor.
 	 *
@@ -51,8 +54,11 @@ class WP_Block_List implements Iterator, ArrayAccess, Countable {
 	 * @param array[]|WP_Block[]     $blocks            Array of parsed block data, or block instances.
 	 * @param array                  $available_context Optional array of ancestry context values.
 	 * @param WP_Block_Type_Registry $registry          Optional block type registry.
+	 * @param callable|null          $create_block      Factory for lazy child block creation.
 	 */
-	public function __construct( $blocks, $available_context = array(), $registry = null ) {
+	public function __construct( $blocks, $available_context = array(), $registry = null, ?callable $create_block = null ) {
+		$this->create_block = $create_block ?? array( WP_Block_Factory::class, 'create_block' );
+
 		if ( ! $registry instanceof WP_Block_Type_Registry ) {
 			$registry = WP_Block_Type_Registry::get_instance();
 		}
@@ -93,7 +99,7 @@ class WP_Block_List implements Iterator, ArrayAccess, Countable {
 		$block = $this->blocks[ $offset ];
 
 		if ( isset( $block ) && is_array( $block ) ) {
-			$block = new WP_Block( $block, $this->available_context, $this->registry, _wp_compose_instance_dependencies( array( 'post' ) ) );
+			$block = ( $this->create_block )( $block, $this->available_context, $this->registry );
 
 			$this->blocks[ $offset ] = $block;
 		}

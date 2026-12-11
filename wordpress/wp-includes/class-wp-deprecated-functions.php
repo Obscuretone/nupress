@@ -2809,7 +2809,7 @@ class WP_Deprecated_Functions {
 	/** @see wp_render_duotone_support() */
 	public static function wp_render_duotone_support( $block_content, $block ) {
 		WP_Functions_Functions::_deprecated_function( 'wp_render_duotone_support', '6.3.0', 'WP_Duotone::render_duotone_support()' );
-		$wp_block = new WP_Block( $block, array(), null, _wp_compose_instance_dependencies( array( 'post' ) ) );
+		$wp_block = WP_Block_Factory::create_block( $block );
 		return WP_Duotone::render_duotone_support( $block_content, $block, $wp_block );
 	}
 

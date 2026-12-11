@@ -1119,7 +1119,7 @@ class WP_Blocks_Functions {
 		 */
 		$context = apply_filters( 'render_block_context', $context, $parsed_block, $parent_block );
 
-		$block = new WP_Block( $parsed_block, $context, null, _wp_compose_instance_dependencies( array( 'post' ) ) );
+		$block = WP_Block_Factory::create_block( $parsed_block, $context );
 
 		return $block->render();
 	}

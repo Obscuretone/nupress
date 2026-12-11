@@ -105,6 +105,9 @@ class WP_Block {
 	 */
 	public $inner_content = array();
 
+	/** @var callable Factory for the child block list. */
+	private $create_list;
+
 	/**
 	 * Constructor.
 	 *
@@ -130,8 +133,12 @@ class WP_Block {
 	 * }
 	 * @param array                  $available_context Optional array of ancestry context values.
 	 * @param WP_Block_Type_Registry $registry          Optional block type registry.
+	 * @param array|null             $instance_dependencies Internal post dependencies.
+	 * @param callable|null          $create_list            Factory for child block lists.
 	 */
-	public function __construct( $block, $available_context = array(), $registry = null, ?array $instance_dependencies = null ) {
+	public function __construct( $block, $available_context = array(), $registry = null, ?array $instance_dependencies = null, ?callable $create_list = null ) {
+		$this->create_list = $create_list ?? array( WP_Block_Factory::class, 'create_list' );
+
 		$this->wp_instance_dependencies = $instance_dependencies;
 
 		$this->parsed_block = $block;
@@ -204,7 +211,7 @@ class WP_Block {
 				}
 			}
 
-			$this->inner_blocks = new WP_Block_List( $this->parsed_block['innerBlocks'], $child_context, $this->registry );
+			$this->inner_blocks = ( $this->create_list )( $this->parsed_block['innerBlocks'], $child_context, $this->registry );
 		}
 
 		if ( ! empty( $this->parsed_block['innerHTML'] ) ) {
