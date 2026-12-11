@@ -96,7 +96,7 @@ class WP_Error_Protection_Functions {
 		static $wp_recovery_mode;
 
 		if ( ! $wp_recovery_mode ) {
-			$wp_recovery_mode = new WP_Recovery_Mode();
+			$wp_recovery_mode = new WP_Recovery_Mode( _wp_compose_instance_dependencies( array( '@request', 'wp_theme_directories' ) ) );
 		}
 
 		return $wp_recovery_mode;

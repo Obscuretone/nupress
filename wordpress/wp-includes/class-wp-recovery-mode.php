@@ -13,6 +13,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Recovery_Mode {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@request', 'wp_theme_directories' ) );
+	}
+
 
 	const EXIT_ACTION = 'exit_recovery_mode';
 
@@ -77,7 +84,9 @@ class WP_Recovery_Mode {
 	 *
 	 * @since 5.2.0
 	 */
-	public function __construct() {
+	public function __construct( ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->cookie_service = new WP_Recovery_Mode_Cookie_Service( _wp_request_environment() );
 		$this->key_service    = new WP_Recovery_Mode_Key_Service();
 		$this->link_service   = new WP_Recovery_Mode_Link_Service( $this->cookie_service, $this->key_service, _wp_compose_instance_dependencies( array( '@has', '@read', '@request' ) ) );
@@ -235,11 +244,11 @@ class WP_Recovery_Mode {
 			die;
 		}
 
-		if ( ! isset( $_GET['action'] ) || self::EXIT_ACTION !== $_GET['action'] ) {
+		if ( ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['action'] ) || self::EXIT_ACTION !== ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['action'] ) {
 			return;
 		}
 
-		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], self::EXIT_ACTION ) ) {
+		if ( ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_wpnonce'] ) || ! wp_verify_nonce( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['_wpnonce'], self::EXIT_ACTION ) ) {
 			\wp_die( __( 'Exit recovery mode link expired.' ), 403 );
 		}
 
@@ -349,7 +358,7 @@ class WP_Recovery_Mode {
 	 * }
 	 */
 	protected function get_extension_for_error( $error ) {
-		global $wp_theme_directories;
+		$wp_theme_directories =& ( $this->wp_instance_dependencies()['wp_theme_directories'] )( 'wp_theme_directories' );
 
 		if ( ! isset( $error['file'] ) ) {
 			return false;
@@ -469,7 +478,8 @@ class WP_Recovery_Mode {
 
 		$scheme = \is_ssl() ? 'https://' : 'http://';
 
-		$url = "{$scheme}{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
+		$server = ( $this->wp_instance_dependencies()['@request'] )()->data( 'server' );
+		$url    = "{$scheme}{$server['HTTP_HOST']}{$server['REQUEST_URI']}";
 		wp_safe_redirect( $url );
 		exit;
 	}
