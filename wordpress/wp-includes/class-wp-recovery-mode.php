@@ -80,7 +80,7 @@ class WP_Recovery_Mode {
 	public function __construct() {
 		$this->cookie_service = new WP_Recovery_Mode_Cookie_Service( _wp_request_environment() );
 		$this->key_service    = new WP_Recovery_Mode_Key_Service();
-		$this->link_service   = new WP_Recovery_Mode_Link_Service( $this->cookie_service, $this->key_service );
+		$this->link_service   = new WP_Recovery_Mode_Link_Service( $this->cookie_service, $this->key_service, _wp_compose_instance_dependencies( array( '@has', '@read', '@request' ) ) );
 		$this->email_service  = new WP_Recovery_Mode_Email_Service( $this->link_service, _wp_request_environment() );
 	}
 

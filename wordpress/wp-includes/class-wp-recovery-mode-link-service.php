@@ -13,6 +13,13 @@
  */
 #[AllowDynamicProperties]
 class WP_Recovery_Mode_Link_Service {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '@has', '@read', '@request' ) );
+	}
+
 	const LOGIN_ACTION_ENTER   = 'enter_recovery_mode';
 	const LOGIN_ACTION_ENTERED = 'entered_recovery_mode';
 
@@ -40,7 +47,9 @@ class WP_Recovery_Mode_Link_Service {
 	 * @param WP_Recovery_Mode_Cookie_Service $cookie_service Service to handle setting the recovery mode cookie.
 	 * @param WP_Recovery_Mode_Key_Service    $key_service    Service to handle generating recovery mode keys.
 	 */
-	public function __construct( WP_Recovery_Mode_Cookie_Service $cookie_service, WP_Recovery_Mode_Key_Service $key_service ) {
+	public function __construct( WP_Recovery_Mode_Cookie_Service $cookie_service, WP_Recovery_Mode_Key_Service $key_service, ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->cookie_service = $cookie_service;
 		$this->key_service    = $key_service;
 	}
@@ -71,11 +80,11 @@ class WP_Recovery_Mode_Link_Service {
 	 * @param int $ttl Number of seconds the link should be valid for.
 	 */
 	public function handle_begin_link( $ttl ) {
-		if ( ! isset( $GLOBALS['pagenow'] ) || 'wp-login.php' !== $GLOBALS['pagenow'] ) {
+		if ( ! ( $this->wp_instance_dependencies()['@has'] )( 'pagenow' ) || 'wp-login.php' !== ( $this->wp_instance_dependencies()['@read'] )( 'pagenow' ) ) {
 			return;
 		}
 
-		if ( ! isset( $_GET['action'], $_GET['rm_token'], $_GET['rm_key'] ) || self::LOGIN_ACTION_ENTER !== $_GET['action'] ) {
+		if ( ! isset( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['action'], ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['rm_token'], ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['rm_key'] ) || self::LOGIN_ACTION_ENTER !== ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['action'] ) {
 			return;
 		}
 
@@ -83,7 +92,7 @@ class WP_Recovery_Mode_Link_Service {
 			require_once ABSPATH . WPINC . '/pluggable.php';
 		}
 
-		$validated = $this->key_service->validate_recovery_mode_key( $_GET['rm_token'], $_GET['rm_key'], $ttl );
+		$validated = $this->key_service->validate_recovery_mode_key( ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['rm_token'], ( $this->wp_instance_dependencies()['@request'] )()->data( 'query' )['rm_key'], $ttl );
 
 		if ( WP_Load_Functions::is_wp_error( $validated ) ) {
 			\wp_die( $validated, '' );
