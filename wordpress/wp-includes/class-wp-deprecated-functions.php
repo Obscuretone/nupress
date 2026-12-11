@@ -258,7 +258,7 @@ class WP_Deprecated_Functions {
 	public static function get_linkobjects($category = 0, $orderby = 'name', $limit = 0) {
 		WP_Functions_Functions::_deprecated_function( 'get_linkobjects', '2.1.0', 'get_bookmarks()' );
 
-		$links = WP_Bookmark_Functions::get_bookmarks( array( 'category' => $category, 'orderby' => $orderby, 'limit' => $limit ) ) ;
+		$links = get_bookmarks( array( 'category' => $category, 'orderby' => $orderby, 'limit' => $limit ) ) ;
 
 		$links_array = array();
 		foreach ($links as $link)
@@ -454,7 +454,7 @@ class WP_Deprecated_Functions {
 		if ( $category == -1 ) // get_bookmarks() uses '' to signify all categories.
 			$category = '';
 
-		$results = WP_Bookmark_Functions::get_bookmarks(array('category' => $category, 'orderby' => $orderby, 'order' => $order, 'show_updated' => $show_updated, 'limit' => $limit));
+		$results = get_bookmarks(array('category' => $category, 'orderby' => $orderby, 'order' => $order, 'show_updated' => $show_updated, 'limit' => $limit));
 
 		if ( !$results )
 			return;
@@ -1047,7 +1047,7 @@ class WP_Deprecated_Functions {
 	/** @see get_link() */
 	public static function get_link( $bookmark_id, $output = OBJECT, $filter = 'raw' ) {
 		WP_Functions_Functions::_deprecated_function( 'get_link', '2.1.0', 'get_bookmark()' );
-		return WP_Bookmark_Functions::get_bookmark($bookmark_id, $output, $filter);
+		return get_bookmark($bookmark_id, $output, $filter);
 	}
 
 	/** @see clean_url() */

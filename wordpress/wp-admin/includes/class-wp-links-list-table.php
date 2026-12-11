@@ -73,7 +73,7 @@ class WP_Links_List_Table extends WP_List_Table {
 			$args['order'] = $order;
 		}
 
-		$this->items = WP_Bookmark_Functions::get_bookmarks( $args );
+		$this->items = get_bookmarks( $args );
 	}
 
 	/**

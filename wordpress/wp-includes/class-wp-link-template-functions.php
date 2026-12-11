@@ -1240,7 +1240,7 @@ class WP_Link_Template_Functions {
 
 	/** @see get_edit_bookmark_link() */
 	public static function get_edit_bookmark_link( $link = 0 ) {
-		$link = WP_Bookmark_Functions::get_bookmark( $link );
+		$link = get_bookmark( $link );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
 			return null;
@@ -1261,7 +1261,7 @@ class WP_Link_Template_Functions {
 
 	/** @see edit_bookmark_link() */
 	public static function edit_bookmark_link( $link = '', $before = '', $after = '', $bookmark = null ) {
-		$bookmark = WP_Bookmark_Functions::get_bookmark( $bookmark );
+		$bookmark = get_bookmark( $bookmark );
 
 		if ( ! WP_Capabilities_Functions::current_user_can( 'manage_links' ) ) {
 			return;

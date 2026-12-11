@@ -168,7 +168,7 @@ class WP_Bookmark_Template_Functions {
 			// Split the bookmarks into ul's for each category.
 			foreach ( (array) $cats as $cat ) {
 				$params    = array_merge( $parsed_args, array( 'category' => $cat->term_id ) );
-				$bookmarks = WP_Bookmark_Functions::get_bookmarks( $params );
+				$bookmarks = get_bookmarks( $params );
 				if ( empty( $bookmarks ) ) {
 					continue;
 				}
@@ -196,7 +196,7 @@ class WP_Bookmark_Template_Functions {
 			}
 		} else {
 			// Output one single list using title_li for the title.
-			$bookmarks = WP_Bookmark_Functions::get_bookmarks( $parsed_args );
+			$bookmarks = get_bookmarks( $parsed_args );
 
 			if ( ! empty( $bookmarks ) ) {
 				if ( ! empty( $parsed_args['title_li'] ) ) {

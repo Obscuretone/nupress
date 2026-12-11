@@ -650,7 +650,7 @@ class WP_Admin_Ajax_Actions_Functions {
 			WP_Functions_Functions::wp_die( -1 );
 		}
 
-		$link = WP_Bookmark_Functions::get_bookmark( $id );
+		$link = get_bookmark( $id );
 		if ( ! $link || WP_Load_Functions::is_wp_error( $link ) ) {
 			WP_Functions_Functions::wp_die( 1 );
 		}

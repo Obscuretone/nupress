@@ -69,7 +69,7 @@ foreach ( (array) $cats as $cat ) :
 	?>
 <outline type="category" title="<?php echo WP_Formatting_Functions::esc_attr( $catname ); ?>">
 	<?php
-	$bookmarks = WP_Bookmark_Functions::get_bookmarks( array( 'category' => $cat->term_id ) );
+	$bookmarks = get_bookmarks( array( 'category' => $cat->term_id ) );
 	foreach ( (array) $bookmarks as $bookmark ) :
 		/**
 		 * Filters the OPML outline link title text.

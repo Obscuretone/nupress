@@ -98,7 +98,7 @@ class WP_Admin_Bookmark_Functions {
 
 	/** @see get_link_to_edit() */
 	public static function get_link_to_edit( $link ) {
-		return WP_Bookmark_Functions::get_bookmark( $link, OBJECT, 'edit' );
+		return get_bookmark( $link, OBJECT, 'edit' );
 	}
 
 	/** @see wp_insert_link() */
@@ -217,7 +217,7 @@ class WP_Admin_Bookmark_Functions {
 	public static function wp_update_link( $linkdata ) {
 		$link_id = (int) $linkdata['link_id'];
 
-		$link = WP_Bookmark_Functions::get_bookmark( $link_id, ARRAY_A );
+		$link = get_bookmark( $link_id, ARRAY_A );
 
 		// Escape data pulled from DB.
 		$link = WP_Formatting_Functions::wp_slash( $link );
