@@ -1797,7 +1797,7 @@ class WP_Theme_Functions {
 
 			if ( WP_Load_Functions::is_admin() ) {
 				class_exists( 'Custom_Background' );
-				$custom_background = new Custom_Background( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'] );
+				$custom_background = new Custom_Background( $args[0]['admin-head-callback'], $args[0]['admin-preview-callback'], _wp_request_environment() );
 			}
 		}
 	}

@@ -14,6 +14,13 @@
 #[AllowDynamicProperties]
 class Custom_Background {
 
+	/** @var WP_Request_Environment|null Request data used by the service. */
+	private $request_environment;
+
+	private function get_request_environment(): WP_Request_Environment {
+		return $this->request_environment ??= _wp_request_environment();
+	}
+
 	/**
 	 * Callback for administration header.
 	 *
@@ -54,8 +61,11 @@ class Custom_Background {
 	 *
 	 * @phpstan-param ''|(callable(): mixed)|null $admin_header_callback
 	 * @phpstan-param ''|(callable(): mixed)|null $admin_image_div_callback
+	 * @param WP_Request_Environment|null $request_environment Optional. The request data to use.
 	 */
-	public function __construct( $admin_header_callback = '', $admin_image_div_callback = '' ) {
+	public function __construct( $admin_header_callback = '', $admin_image_div_callback = '', ?WP_Request_Environment $request_environment = null ) {
+		$this->request_environment = $request_environment;
+
 		$this->admin_header_callback    = $admin_header_callback;
 		$this->admin_image_div_callback = $admin_image_div_callback;
 
@@ -129,11 +139,11 @@ class Custom_Background {
 	 * @since 3.0.0
 	 */
 	public function take_action() {
-		if ( empty( $_POST ) ) {
+		if ( empty( $this->get_request_environment()->data( 'form' ) ) ) {
 			return;
 		}
 
-		if ( isset( $_POST['reset-background'] ) ) {
+		if ( isset( $this->get_request_environment()->data( 'form' )['reset-background'] ) ) {
 			check_admin_referer( 'custom-background-reset', '_wpnonce-custom-background-reset' );
 
 			WP_Theme_Functions::remove_theme_mod( 'background_image' );
@@ -143,7 +153,7 @@ class Custom_Background {
 			return;
 		}
 
-		if ( isset( $_POST['remove-background'] ) ) {
+		if ( isset( $this->get_request_environment()->data( 'form' )['remove-background'] ) ) {
 			// @todo Uploaded files are not removed here.
 			check_admin_referer( 'custom-background-remove', '_wpnonce-custom-background-remove' );
 
@@ -151,15 +161,15 @@ class Custom_Background {
 			WP_Theme_Functions::set_theme_mod( 'background_image_thumb', '' );
 
 			$this->updated = true;
-			wp_safe_redirect( $_POST['_wp_http_referer'] );
+			wp_safe_redirect( $this->get_request_environment()->data( 'form' )['_wp_http_referer'] );
 			return;
 		}
 
-		if ( isset( $_POST['background-preset'] ) ) {
+		if ( isset( $this->get_request_environment()->data( 'form' )['background-preset'] ) ) {
 			check_admin_referer( 'custom-background' );
 
-			if ( in_array( $_POST['background-preset'], array( 'default', 'fill', 'fit', 'repeat', 'custom' ), true ) ) {
-				$preset = $_POST['background-preset'];
+			if ( in_array( $this->get_request_environment()->data( 'form' )['background-preset'], array( 'default', 'fill', 'fit', 'repeat', 'custom' ), true ) ) {
+				$preset = $this->get_request_environment()->data( 'form' )['background-preset'];
 			} else {
 				$preset = 'default';
 			}
@@ -167,10 +177,10 @@ class Custom_Background {
 			WP_Theme_Functions::set_theme_mod( 'background_preset', $preset );
 		}
 
-		if ( isset( $_POST['background-position'] ) ) {
+		if ( isset( $this->get_request_environment()->data( 'form' )['background-position'] ) ) {
 			check_admin_referer( 'custom-background' );
 
-			$position = explode( ' ', $_POST['background-position'] );
+			$position = explode( ' ', $this->get_request_environment()->data( 'form' )['background-position'] );
 
 			if ( in_array( $position[0], array( 'left', 'center', 'right' ), true ) ) {
 				$position_x = $position[0];
@@ -188,11 +198,11 @@ class Custom_Background {
 			WP_Theme_Functions::set_theme_mod( 'background_position_y', $position_y );
 		}
 
-		if ( isset( $_POST['background-size'] ) ) {
+		if ( isset( $this->get_request_environment()->data( 'form' )['background-size'] ) ) {
 			check_admin_referer( 'custom-background' );
 
-			if ( in_array( $_POST['background-size'], array( 'auto', 'contain', 'cover' ), true ) ) {
-				$size = $_POST['background-size'];
+			if ( in_array( $this->get_request_environment()->data( 'form' )['background-size'], array( 'auto', 'contain', 'cover' ), true ) ) {
+				$size = $this->get_request_environment()->data( 'form' )['background-size'];
 			} else {
 				$size = 'auto';
 			}
@@ -200,10 +210,10 @@ class Custom_Background {
 			WP_Theme_Functions::set_theme_mod( 'background_size', $size );
 		}
 
-		if ( isset( $_POST['background-repeat'] ) ) {
+		if ( isset( $this->get_request_environment()->data( 'form' )['background-repeat'] ) ) {
 			check_admin_referer( 'custom-background' );
 
-			$repeat = $_POST['background-repeat'];
+			$repeat = $this->get_request_environment()->data( 'form' )['background-repeat'];
 
 			if ( 'no-repeat' !== $repeat ) {
 				$repeat = 'repeat';
@@ -212,10 +222,10 @@ class Custom_Background {
 			WP_Theme_Functions::set_theme_mod( 'background_repeat', $repeat );
 		}
 
-		if ( isset( $_POST['background-attachment'] ) ) {
+		if ( isset( $this->get_request_environment()->data( 'form' )['background-attachment'] ) ) {
 			check_admin_referer( 'custom-background' );
 
-			$attachment = $_POST['background-attachment'];
+			$attachment = $this->get_request_environment()->data( 'form' )['background-attachment'];
 
 			if ( 'fixed' !== $attachment ) {
 				$attachment = 'scroll';
@@ -224,10 +234,10 @@ class Custom_Background {
 			WP_Theme_Functions::set_theme_mod( 'background_attachment', $attachment );
 		}
 
-		if ( isset( $_POST['background-color'] ) ) {
+		if ( isset( $this->get_request_environment()->data( 'form' )['background-color'] ) ) {
 			check_admin_referer( 'custom-background' );
 
-			$color = preg_replace( '/[^0-9a-fA-F]/', '', $_POST['background-color'] );
+			$color = preg_replace( '/[^0-9a-fA-F]/', '', $this->get_request_environment()->data( 'form' )['background-color'] );
 
 			if ( strlen( $color ) === 6 || strlen( $color ) === 3 ) {
 				WP_Theme_Functions::set_theme_mod( 'background_color', $color );
@@ -517,7 +527,7 @@ class Custom_Background {
 	 * @since 3.0.0
 	 */
 	public function handle_upload() {
-		if ( empty( $_FILES ) ) {
+		if ( empty( $this->get_request_environment()->data( 'files' ) ) ) {
 			return;
 		}
 
@@ -525,7 +535,7 @@ class Custom_Background {
 
 		$overrides = array( 'test_form' => false );
 
-		$uploaded_file = $_FILES['import'];
+		$uploaded_file = $this->get_request_environment()->data( 'files' )['import'];
 		$wp_filetype   = WP_Functions_Functions::wp_check_filetype_and_ext( $uploaded_file['tmp_name'], $uploaded_file['name'] );
 		if ( ! WP_Post_Functions::wp_match_mime_types( 'image', $wp_filetype['type'] ) ) {
 			\wp_die( __( 'The uploaded file is not a valid image. Please try again.' ) );
@@ -586,7 +596,7 @@ class Custom_Background {
 			WP_Functions_Functions::wp_send_json_error();
 		}
 
-		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( $this->get_request_environment()->data( 'form' )['attachment_id'] );
 		if ( $attachment_id < 1 ) {
 			WP_Functions_Functions::wp_send_json_error();
 		}
@@ -627,11 +637,11 @@ class Custom_Background {
 	public function wp_set_background_image() {
 		check_ajax_referer( 'custom-background' );
 
-		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || ! isset( $_POST['attachment_id'] ) ) {
+		if ( ! WP_Capabilities_Functions::current_user_can( 'edit_theme_options' ) || ! isset( $this->get_request_environment()->data( 'form' )['attachment_id'] ) ) {
 			exit;
 		}
 
-		$attachment_id = WP_Load_Functions::absint( $_POST['attachment_id'] );
+		$attachment_id = WP_Load_Functions::absint( $this->get_request_environment()->data( 'form' )['attachment_id'] );
 
 		$sizes = array_keys(
 			/** This filter is documented in wp-admin/includes/media.php */
@@ -647,8 +657,8 @@ class Custom_Background {
 		);
 
 		$size = 'thumbnail';
-		if ( in_array( $_POST['size'], $sizes, true ) ) {
-			$size = WP_Formatting_Functions::esc_attr( $_POST['size'] );
+		if ( in_array( $this->get_request_environment()->data( 'form' )['size'], $sizes, true ) ) {
+			$size = WP_Formatting_Functions::esc_attr( $this->get_request_environment()->data( 'form' )['size'] );
 		}
 
 		WP_Post_Functions::update_post_meta( $attachment_id, '_wp_attachment_is_custom_background', \get_option( 'stylesheet' ) );
