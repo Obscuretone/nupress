@@ -99,5 +99,7 @@ exit;
  * @param string $msg Information describing logging reason.
  */
 function logIO( $io, $msg ) {
-	return WP_Page_Xmlrpc_Functions::logIO( $io, $msg );
+	global $xmlrpc_logging;
+
+	return WP_Page_Xmlrpc_Functions::logIO( $xmlrpc_logging, $io, $msg );
 }
