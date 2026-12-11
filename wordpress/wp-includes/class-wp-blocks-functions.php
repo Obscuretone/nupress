@@ -2160,7 +2160,7 @@ class WP_Blocks_Functions {
 		// Blocks using the Interactivity API that support client-side navigation
 		// must be marked as such in their script modules.
 		if ( $is_interactive && $supports_client_navigation ) {
-			WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->add_client_navigation_support_to_script_module( $module_id );
+			\wp_interactivity()->add_client_navigation_support_to_script_module( $module_id );
 		}
 
 		WP_Script_Modules_Functions::wp_register_script_module(

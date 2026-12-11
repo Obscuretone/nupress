@@ -7,8 +7,7 @@
 
 class WP_Interactivity_Api_Interactivity_Api_Functions {
 	/** @see wp_interactivity() */
-	public static function wp_interactivity(): WP_Interactivity_API {
-		global $wp_interactivity;
+	public static function wp_interactivity( &$wp_interactivity ): WP_Interactivity_API {
 		if ( ! ( $wp_interactivity instanceof WP_Interactivity_API ) ) {
 			$wp_interactivity = new WP_Interactivity_API();
 		}
@@ -17,17 +16,17 @@ class WP_Interactivity_Api_Interactivity_Api_Functions {
 
 	/** @see wp_interactivity_process_directives() */
 	public static function wp_interactivity_process_directives( string $html ): string {
-		return WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->process_directives( $html );
+		return \wp_interactivity()->process_directives( $html );
 	}
 
 	/** @see wp_interactivity_state() */
 	public static function wp_interactivity_state( ?string $store_namespace = null, array $state = array() ): array {
-		return WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->state( $store_namespace, $state );
+		return \wp_interactivity()->state( $store_namespace, $state );
 	}
 
 	/** @see wp_interactivity_config() */
 	public static function wp_interactivity_config( string $store_namespace, array $config = array() ): array {
-		return WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->config( $store_namespace, $config );
+		return \wp_interactivity()->config( $store_namespace, $config );
 	}
 
 	/** @see wp_interactivity_data_wp_context() */
@@ -40,12 +39,12 @@ class WP_Interactivity_Api_Interactivity_Api_Functions {
 
 	/** @see wp_interactivity_get_context() */
 	public static function wp_interactivity_get_context( ?string $store_namespace = null ): array {
-		return WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->get_context( $store_namespace );
+		return \wp_interactivity()->get_context( $store_namespace );
 	}
 
 	/** @see wp_interactivity_get_element() */
 	public static function wp_interactivity_get_element(): ?array {
-		return WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->get_element();
+		return \wp_interactivity()->get_element();
 	}
 
 	/** @see wp_interactivity_as_dangerous_html() */
@@ -76,7 +75,9 @@ class WP_Interactivity_Api_Interactivity_Api_Functions {
 		 * @return WP_Interactivity_API The main WP_Interactivity_API instance.
 		 */
 		function wp_interactivity(): WP_Interactivity_API {
-			return WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity();
+			global $wp_interactivity;
+
+			return WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity( $wp_interactivity );
 		}
 
 		/**

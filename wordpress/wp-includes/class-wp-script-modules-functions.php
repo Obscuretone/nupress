@@ -94,7 +94,7 @@ class WP_Script_Modules_Functions {
 
 			// Marks all Core blocks as compatible with client-side navigation.
 			if ( str_starts_with( $script_module_id, '@wordpress/block-library' ) ) {
-				WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity()->add_client_navigation_support_to_script_module( $script_module_id );
+				\wp_interactivity()->add_client_navigation_support_to_script_module( $script_module_id );
 			}
 
 			// VIPS files and the video-conversion worker are always minified — the

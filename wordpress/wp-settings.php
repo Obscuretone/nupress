@@ -479,7 +479,7 @@ WP_Speculative_Loading_Functions::register_legacy_functions();
 WP_View_Transitions_Functions::register_legacy_functions();
 
 WP_Plugin_Functions::add_action( 'after_setup_theme', array( \wp_script_modules(), 'add_hooks' ) );
-WP_Plugin_Functions::add_action( 'after_setup_theme', array( WP_Interactivity_Api_Interactivity_Api_Functions::wp_interactivity(), 'add_hooks' ) );
+WP_Plugin_Functions::add_action( 'after_setup_theme', array( \wp_interactivity(), 'add_hooks' ) );
 
 /**
  * @since 3.3.0
