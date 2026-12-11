@@ -13,7 +13,7 @@ class WP_Admin_User_Functions {
 
 	/** @see edit_user() */
 	public static function edit_user( &$request_post, $user_id = 0 ) {
-		$wp_roles = WP_Capabilities_Functions::wp_roles();
+		$wp_roles = \wp_roles();
 		$user     = new stdClass();
 		$user_id  = (int) $user_id;
 		if ( $user_id ) {
@@ -242,7 +242,7 @@ class WP_Admin_User_Functions {
 
 	/** @see get_editable_roles() */
 	public static function get_editable_roles() {
-		$all_roles = WP_Capabilities_Functions::wp_roles()->roles;
+		$all_roles = \wp_roles()->roles;
 
 		/**
 		 * Filters the list of editable roles.

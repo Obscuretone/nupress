@@ -3241,7 +3241,7 @@ final class WP_Customize_Manager {
 	public function grant_edit_post_capability_for_changeset( $caps, $cap, $user_id, $args ) {
 		if ( 'edit_post' === $cap && ! empty( $args[0] ) && 'customize_changeset' === WP_Post_Functions::get_post_type( $args[0] ) ) {
 			$post_type_obj = WP_Post_Functions::get_post_type_object( 'customize_changeset' );
-			$caps          = WP_Capabilities_Functions::map_meta_cap( $post_type_obj->cap->$cap, $user_id );
+			$caps          = \map_meta_cap( $post_type_obj->cap->$cap, $user_id );
 		}
 		return $caps;
 	}

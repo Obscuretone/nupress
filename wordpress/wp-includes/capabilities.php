@@ -43,7 +43,9 @@
  * @return string[] Primitive capabilities required of the user.
  */
 function map_meta_cap( $cap, $user_id, ...$args ) {
-	return WP_Capabilities_Functions::map_meta_cap( $cap, $user_id, ...$args );
+	global $post_type_meta_caps;
+
+	return WP_Capabilities_Functions::map_meta_cap( $post_type_meta_caps, $cap, $user_id, ...$args );
 }
 
 /**
@@ -196,7 +198,9 @@ function user_can_for_site( $user, $site_id, $capability, ...$args ) {
  * @return WP_Roles WP_Roles global instance if not already instantiated.
  */
 function wp_roles(): WP_Roles {
-	return WP_Capabilities_Functions::wp_roles();
+	global $wp_roles;
+
+	return WP_Capabilities_Functions::wp_roles( $wp_roles );
 }
 
 /**
@@ -269,7 +273,9 @@ function remove_role( $role ) {
  * @return string[] List of super admin logins.
  */
 function get_super_admins() {
-	return WP_Capabilities_Functions::get_super_admins();
+	global $super_admins;
+
+	return WP_Capabilities_Functions::get_super_admins( $super_admins );
 }
 
 /**
@@ -296,7 +302,9 @@ function is_super_admin( $user_id = false ) {
  *              already a super admin or when the `$super_admins` global is defined.
  */
 function grant_super_admin( $user_id ) {
-	return WP_Capabilities_Functions::grant_super_admin( $user_id );
+	global $super_admins;
+
+	return WP_Capabilities_Functions::grant_super_admin( $super_admins, $user_id );
 }
 
 /**
@@ -312,7 +320,9 @@ function grant_super_admin( $user_id ) {
  *              is the network admin email or when the `$super_admins` global is defined.
  */
 function revoke_super_admin( $user_id ) {
-	return WP_Capabilities_Functions::revoke_super_admin( $user_id );
+	global $super_admins;
+
+	return WP_Capabilities_Functions::revoke_super_admin( $super_admins, $user_id );
 }
 
 /**

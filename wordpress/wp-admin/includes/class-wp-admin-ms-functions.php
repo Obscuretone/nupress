@@ -123,7 +123,7 @@ class WP_Admin_MS_Functions {
 		}
 
 		// Global super-administrators are protected, and cannot be deleted.
-		$_super_admins = WP_Capabilities_Functions::get_super_admins();
+		$_super_admins = \get_super_admins();
 		if ( in_array( $user->user_login, $_super_admins, true ) ) {
 			return false;
 		}
@@ -729,7 +729,7 @@ var tb_pathToImage = "<?php echo WP_Formatting_Functions::esc_js( WP_Link_Templa
 	<input type="hidden" name="dodelete" />
 	<?php
 		WP_Functions_Functions::wp_nonce_field( 'ms-users-delete' );
-		$site_admins = WP_Capabilities_Functions::get_super_admins();
+		$site_admins = \get_super_admins();
 		?>
 	<table class="form-table" role="presentation">
 	<?php

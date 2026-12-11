@@ -500,7 +500,7 @@ class WP_MS_Blogs_Functions {
 			return;
 		}
 
-		WP_Capabilities_Functions::wp_roles()->for_site( $new_site_id );
+		\wp_roles()->for_site( $new_site_id );
 		wp_get_current_user()->for_site( $new_site_id );
 	}
 

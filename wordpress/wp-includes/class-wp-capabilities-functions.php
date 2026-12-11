@@ -8,7 +8,7 @@
 class WP_Capabilities_Functions {
 	/** @see get_role() */
 	public static function get_role( $role ) {
-		return WP_Capabilities_Functions::wp_roles()->get_role( $role );
+		return \wp_roles()->get_role( $role );
 	}
 
 	/** @see add_role() */
@@ -17,18 +17,16 @@ class WP_Capabilities_Functions {
 			return null;
 		}
 
-		return WP_Capabilities_Functions::wp_roles()->add_role( $role, $display_name, $capabilities );
+		return \wp_roles()->add_role( $role, $display_name, $capabilities );
 	}
 
 	/** @see remove_role() */
 	public static function remove_role( $role ) {
-		WP_Capabilities_Functions::wp_roles()->remove_role( $role );
+		\wp_roles()->remove_role( $role );
 	}
 
 	/** @see get_super_admins() */
-	public static function get_super_admins() {
-		global $super_admins;
-
+	public static function get_super_admins( &$super_admins ) {
 		return $super_admins ?? WP_Option_Functions::get_site_option( 'site_admins', array( 'admin' ) );
 	}
 
@@ -45,7 +43,7 @@ class WP_Capabilities_Functions {
 		}
 
 		if ( WP_Load_Functions::is_multisite() ) {
-			$super_admins = WP_Capabilities_Functions::get_super_admins();
+			$super_admins = \get_super_admins();
 			if ( is_array( $super_admins ) && in_array( $user->user_login, $super_admins, true ) ) {
 				return true;
 			}
@@ -57,9 +55,9 @@ class WP_Capabilities_Functions {
 	}
 
 	/** @see grant_super_admin() */
-	public static function grant_super_admin( $user_id ) {
+	public static function grant_super_admin( &$wp_dependency_super_admins, $user_id ) {
 		// If global super_admins override is defined, there is nothing to do here.
-		if ( isset( $GLOBALS['super_admins'] ) || ! WP_Load_Functions::is_multisite() ) {
+		if ( isset( $wp_dependency_super_admins ) || ! WP_Load_Functions::is_multisite() ) {
 			return false;
 		}
 
@@ -94,9 +92,9 @@ class WP_Capabilities_Functions {
 	}
 
 	/** @see revoke_super_admin() */
-	public static function revoke_super_admin( $user_id ) {
+	public static function revoke_super_admin( &$wp_dependency_super_admins, $user_id ) {
 		// If global super_admins override is defined, there is nothing to do here.
-		if ( isset( $GLOBALS['super_admins'] ) || ! WP_Load_Functions::is_multisite() ) {
+		if ( isset( $wp_dependency_super_admins ) || ! WP_Load_Functions::is_multisite() ) {
 			return false;
 		}
 
@@ -167,7 +165,7 @@ class WP_Capabilities_Functions {
 	}
 
 	/** @see map_meta_cap() */
-	public static function map_meta_cap( $cap, $user_id, ...$args ) {
+	public static function map_meta_cap( &$wp_dependency_post_type_meta_caps, $cap, $user_id, ...$args ) {
 		$caps = array();
 
 		switch ( $cap ) {
@@ -302,7 +300,7 @@ class WP_Capabilities_Functions {
 				 * so deleting it should require that too.
 				 */
 				if ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
-					$caps = array_merge( $caps, WP_Capabilities_Functions::map_meta_cap( 'manage_privacy_options', $user_id ) );
+					$caps = array_merge( $caps, WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'manage_privacy_options', $user_id ) );
 				}
 
 				break;
@@ -405,7 +403,7 @@ class WP_Capabilities_Functions {
 				 * so editing it should require that too.
 				 */
 				if ( (int) WP_Option_Functions::get_option( 'wp_page_for_privacy_policy' ) === $post->ID ) {
-					$caps = array_merge( $caps, WP_Capabilities_Functions::map_meta_cap( 'manage_privacy_options', $user_id ) );
+					$caps = array_merge( $caps, WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'manage_privacy_options', $user_id ) );
 				}
 
 				break;
@@ -501,7 +499,7 @@ class WP_Capabilities_Functions {
 				} elseif ( $status_obj->private ) {
 					$caps[] = $post_type->cap->read_private_posts;
 				} else {
-					$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_post', $user_id, $post->ID );
+					$caps = WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'edit_post', $user_id, $post->ID );
 				}
 				break;
 			case 'publish_post':
@@ -594,7 +592,7 @@ class WP_Capabilities_Functions {
 					break;
 				}
 
-				$caps = WP_Capabilities_Functions::map_meta_cap( "edit_{$object_type}", $user_id, $object_id );
+				$caps = WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, "edit_{$object_type}", $user_id, $object_id );
 
 				$meta_key = $args[1] ?? false;
 
@@ -704,9 +702,9 @@ class WP_Capabilities_Functions {
 				 * Fall back to the edit_posts capability, instead.
 				 */
 				if ( $post ) {
-					$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_post', $user_id, $post->ID );
+					$caps = WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'edit_post', $user_id, $post->ID );
 				} else {
-					$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_posts', $user_id );
+					$caps = WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'edit_posts', $user_id );
 				}
 				break;
 			case 'unfiltered_upload':
@@ -870,7 +868,7 @@ class WP_Capabilities_Functions {
 
 				$taxo_cap = $cap . 's';
 
-				$caps = WP_Capabilities_Functions::map_meta_cap( $tax->cap->$taxo_cap, $user_id, $term_id );
+				$caps = WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, $tax->cap->$taxo_cap, $user_id, $term_id );
 
 				break;
 			case 'manage_post_tags':
@@ -928,7 +926,7 @@ class WP_Capabilities_Functions {
 			case 'edit_app_password':
 			case 'delete_app_passwords':
 			case 'delete_app_password':
-				$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_user', $user_id, $args[0] );
+				$caps = WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'edit_user', $user_id, $args[0] );
 				break;
 			case 'edit_block_binding':
 				$block_editor_context = $args[0];
@@ -944,7 +942,7 @@ class WP_Capabilities_Functions {
 						$caps[] = 'do_not_allow';
 						break;
 					}
-					$caps = WP_Capabilities_Functions::map_meta_cap( 'edit_theme_options', $user_id );
+					$caps = WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, 'edit_theme_options', $user_id );
 					break;
 				}
 
@@ -957,13 +955,13 @@ class WP_Capabilities_Functions {
 				// Initialize empty array if it doesn't exist.
 				$post_type_object->capabilities ??= array();
 				$post_type_capabilities           = WP_Post_Functions::get_post_type_capabilities( $post_type_object );
-				$caps                             = WP_Capabilities_Functions::map_meta_cap( $post_type_capabilities->edit_post, $user_id, $object_id );
+				$caps                             = WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, $post_type_capabilities->edit_post, $user_id, $object_id );
 				break;
 			default:
 				// Handle meta capabilities for custom post types.
-				global $post_type_meta_caps;
+				$post_type_meta_caps =& $wp_dependency_post_type_meta_caps;
 				if ( isset( $post_type_meta_caps[ $cap ] ) ) {
-					return WP_Capabilities_Functions::map_meta_cap( $post_type_meta_caps[ $cap ], $user_id, ...$args );
+					return WP_Capabilities_Functions::map_meta_cap( $wp_dependency_post_type_meta_caps, $post_type_meta_caps[ $cap ], $user_id, ...$args );
 				}
 
 				// Block capabilities map to their post equivalent.
@@ -1080,9 +1078,7 @@ class WP_Capabilities_Functions {
 	}
 
 	/** @see wp_roles() */
-	public static function wp_roles(): WP_Roles {
-		global $wp_roles;
-
+	public static function wp_roles( &$wp_roles ): WP_Roles {
 		if ( ! ( $wp_roles instanceof WP_Roles ) ) {
 			$wp_roles = new WP_Roles();
 		}

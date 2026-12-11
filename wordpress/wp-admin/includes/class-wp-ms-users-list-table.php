@@ -61,7 +61,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		}
 
 		if ( 'super' === $role ) {
-			$args['login__in'] = WP_Capabilities_Functions::get_super_admins();
+			$args['login__in'] = \get_super_admins();
 		}
 
 		/*
@@ -145,7 +145,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		global $role;
 
 		$total_users  = WP_User_Functions::get_user_count();
-		$super_admins = WP_Capabilities_Functions::get_super_admins();
+		$super_admins = \get_super_admins();
 		$total_admins = count( $super_admins );
 
 		$role_links        = array();
@@ -273,7 +273,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 	 * @param WP_User $user The current WP_User object.
 	 */
 	public function column_username( $user ) {
-		$super_admins = WP_Capabilities_Functions::get_super_admins();
+		$super_admins = \get_super_admins();
 		$avatar       = get_avatar( $user->user_email, 32 );
 
 		echo $avatar;
@@ -541,7 +541,7 @@ class WP_MS_Users_List_Table extends WP_List_Table {
 		// Restores the more descriptive, specific name for use within this method.
 		$user = $item;
 
-		$super_admins = WP_Capabilities_Functions::get_super_admins();
+		$super_admins = \get_super_admins();
 		$actions      = array();
 
 		if ( WP_Capabilities_Functions::current_user_can( 'edit_user', $user->ID ) ) {

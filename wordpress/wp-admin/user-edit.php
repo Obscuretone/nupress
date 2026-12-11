@@ -187,7 +187,7 @@ switch ( $action ) {
 			&& ! IS_PROFILE_PAGE && WP_Capabilities_Functions::current_user_can( 'manage_network_options' )
 			&& ! isset( $super_admins ) && empty( $_POST['super_admin'] ) === WP_Capabilities_Functions::is_super_admin( $user_id )
 		) {
-			empty( $_POST['super_admin'] ) ? WP_Capabilities_Functions::revoke_super_admin( $user_id ) : WP_Capabilities_Functions::grant_super_admin( $user_id );
+			empty( $_POST['super_admin'] ) ? \revoke_super_admin( $user_id ) : \grant_super_admin( $user_id );
 		}
 
 		if ( ! WP_Load_Functions::is_wp_error( $errors ) ) {

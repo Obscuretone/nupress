@@ -518,7 +518,7 @@ class WP_User {
 			\switch_to_blog( $this->site_id );
 		}
 
-		$wp_roles = WP_Capabilities_Functions::wp_roles();
+		$wp_roles = \wp_roles();
 
 		// Select caps that are role names and assign to $this->roles.
 		if ( is_array( $this->caps ) ) {
@@ -792,7 +792,7 @@ class WP_User {
 			$cap = $this->translate_level_to_cap( $cap );
 		}
 
-		$caps = WP_Capabilities_Functions::map_meta_cap( $cap, $this->ID, ...$args );
+		$caps = \map_meta_cap( $cap, $this->ID, ...$args );
 
 		// Multisite super admin has all caps by definition, Unless specifically denied.
 		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::is_super_admin( $this->ID ) ) {

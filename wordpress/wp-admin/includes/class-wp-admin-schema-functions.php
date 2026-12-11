@@ -672,7 +672,7 @@ CREATE TABLE $wpdb->signups (
 
 	/** @see populate_roles() */
 	public static function populate_roles() {
-		$wp_roles = WP_Capabilities_Functions::wp_roles();
+		$wp_roles = \wp_roles();
 
 		// Disable role updates to the database while populating roles.
 		$original_use_db  = $wp_roles->use_db;

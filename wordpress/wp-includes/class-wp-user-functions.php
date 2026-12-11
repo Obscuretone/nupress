@@ -646,10 +646,10 @@ class WP_User_Functions {
 		if ( 'time' === $strategy ) {
 			if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $site_id ) {
 				\switch_to_blog( $site_id );
-				$avail_roles = WP_Capabilities_Functions::wp_roles()->get_names();
+				$avail_roles = \wp_roles()->get_names();
 				\restore_current_blog();
 			} else {
-				$avail_roles = WP_Capabilities_Functions::wp_roles()->get_names();
+				$avail_roles = \wp_roles()->get_names();
 			}
 
 			// Build a CPU-intensive query that will return concise information.
@@ -1891,10 +1891,10 @@ All at ###SITENAME###
 
 		if ( WP_Load_Functions::is_multisite() && WP_Load_Functions::get_current_blog_id() !== $site_id ) {
 			\switch_to_blog( $site_id );
-			$role_names = WP_Capabilities_Functions::wp_roles()->get_names();
+			$role_names = \wp_roles()->get_names();
 			\restore_current_blog();
 		} else {
-			$role_names = WP_Capabilities_Functions::wp_roles()->get_names();
+			$role_names = \wp_roles()->get_names();
 		}
 
 		$regex = implode( '|', array_keys( $role_names ) );

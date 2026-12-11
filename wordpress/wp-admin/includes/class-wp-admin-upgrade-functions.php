@@ -1242,7 +1242,7 @@ class WP_Admin_Upgrade_Functions {
 		}
 
 		// Remove the unused 'add_users' role.
-		$roles = WP_Capabilities_Functions::wp_roles();
+		$roles = \wp_roles();
 		foreach ( $roles->role_objects as $role ) {
 			if ( $role->has_cap( 'add_users' ) ) {
 				$role->remove_cap( 'add_users' );

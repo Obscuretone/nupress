@@ -174,7 +174,7 @@ class WP_Users_List_Table extends WP_List_Table {
 	protected function get_views() {
 		global $role;
 
-		$wp_roles = WP_Capabilities_Functions::wp_roles();
+		$wp_roles = \wp_roles();
 
 		$count_users = ! WP_User_Functions::wp_is_large_user_count();
 
@@ -451,7 +451,7 @@ class WP_Users_List_Table extends WP_List_Table {
 		$super_admin = '';
 
 		if ( WP_Load_Functions::is_multisite() && WP_Capabilities_Functions::current_user_can( 'manage_network_users' ) ) {
-			if ( in_array( $user_object->user_login, WP_Capabilities_Functions::get_super_admins(), true ) ) {
+			if ( in_array( $user_object->user_login, \get_super_admins(), true ) ) {
 				$super_admin = ' &mdash; ' . __( 'Super Admin' );
 			}
 		}
@@ -664,7 +664,7 @@ class WP_Users_List_Table extends WP_List_Table {
 	 * @return string[] An array of user role names keyed by role.
 	 */
 	protected function get_role_list( $user_object ) {
-		$wp_roles = WP_Capabilities_Functions::wp_roles();
+		$wp_roles = \wp_roles();
 
 		$role_list = array();
 

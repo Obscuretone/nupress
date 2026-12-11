@@ -681,7 +681,7 @@ final class WP_Abilities_Users {
 		 * ability registration time. This makes the schema a stable contract that
 		 * developers can filter when registering the ability.
 		 */
-		$role_names        = array_keys( WP_Capabilities_Functions::wp_roles()->roles );
+		$role_names        = array_keys( \wp_roles()->roles );
 		$public_post_types = $this->get_public_post_types();
 
 		return array(
