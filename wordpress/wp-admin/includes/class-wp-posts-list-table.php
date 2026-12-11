@@ -73,7 +73,8 @@ class WP_Posts_List_Table extends WP_List_Table {
 	public function __construct( $args = array(), ?WP_List_Table_State $list_table_state = null ) {
 		$this->list_table_state = $list_table_state;
 
-		global $post_type_object, $wpdb;
+		$post_type_object =& $this->list_table_state()->value( 'post_type_object' );
+		$wpdb =& $this->list_table_state()->value( 'wpdb' );
 
 		parent::__construct(
 			array(
@@ -106,10 +107,10 @@ class WP_Posts_List_Table extends WP_List_Table {
 
 		if ( $this->user_posts_count
 			&& ! WP_Capabilities_Functions::current_user_can( $post_type_object->cap->edit_others_posts )
-			&& empty( $_REQUEST['post_status'] ) && empty( $_REQUEST['all_posts'] )
-			&& empty( $_REQUEST['author'] ) && empty( $_REQUEST['show_sticky'] )
+			&& empty( $this->list_table_state()->request->data( 'parameters' )['post_status'] ) && empty( $this->list_table_state()->request->data( 'parameters' )['all_posts'] )
+			&& empty( $this->list_table_state()->request->data( 'parameters' )['author'] ) && empty( $this->list_table_state()->request->data( 'parameters' )['show_sticky'] )
 		) {
-			$_GET['author'] = WP_User_Functions::get_current_user_id();
+			$this->list_table_state()->request->data( 'query' )['author'] = WP_User_Functions::get_current_user_id();
 		}
 
 		$sticky_posts = \get_option( 'sticky_posts' );
@@ -155,10 +156,13 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @global int      $per_page
 	 */
 	public function prepare_items() {
-		global $mode, $avail_post_stati, $wp_query, $per_page;
+		$mode =& $this->list_table_state()->value( 'mode' );
+		$avail_post_stati =& $this->list_table_state()->value( 'avail_post_stati' );
+		$wp_query =& $this->list_table_state()->value( 'wp_query' );
+		$per_page =& $this->list_table_state()->value( 'per_page' );
 
-		if ( ! empty( $_REQUEST['mode'] ) ) {
-			$mode = 'excerpt' === $_REQUEST['mode'] ? 'excerpt' : 'list';
+		if ( ! empty( $this->list_table_state()->request->data( 'parameters' )['mode'] ) ) {
+			$mode = 'excerpt' === $this->list_table_state()->request->data( 'parameters' )['mode'] ? 'excerpt' : 'list';
 			WP_Option_Functions::set_user_setting( 'posts_list_mode', $mode );
 		} else {
 			$mode = WP_Option_Functions::get_user_setting( 'posts_list_mode', 'list' );
@@ -185,11 +189,11 @@ class WP_Posts_List_Table extends WP_List_Table {
 		} else {
 			$post_counts = (array) \wp_count_posts( $post_type, 'readable' );
 
-			if ( isset( $_REQUEST['post_status'] ) && in_array( $_REQUEST['post_status'], $avail_post_stati, true ) ) {
-				$total_items = $post_counts[ $_REQUEST['post_status'] ];
-			} elseif ( isset( $_REQUEST['show_sticky'] ) && $_REQUEST['show_sticky'] ) {
+			if ( isset( $this->list_table_state()->request->data( 'parameters' )['post_status'] ) && in_array( $this->list_table_state()->request->data( 'parameters' )['post_status'], $avail_post_stati, true ) ) {
+				$total_items = $post_counts[ $this->list_table_state()->request->data( 'parameters' )['post_status'] ];
+			} elseif ( isset( $this->list_table_state()->request->data( 'parameters' )['show_sticky'] ) && $this->list_table_state()->request->data( 'parameters' )['show_sticky'] ) {
 				$total_items = $this->sticky_posts_count;
-			} elseif ( isset( $_GET['author'] ) && WP_User_Functions::get_current_user_id() === (int) $_GET['author'] ) {
+			} elseif ( isset( $this->list_table_state()->request->data( 'query' )['author'] ) && WP_User_Functions::get_current_user_id() === (int) $this->list_table_state()->request->data( 'query' )['author'] ) {
 				$total_items = $this->user_posts_count;
 			} else {
 				$total_items = array_sum( $post_counts );
@@ -201,7 +205,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			}
 		}
 
-		$this->is_trash = isset( $_REQUEST['post_status'] ) && 'trash' === $_REQUEST['post_status'];
+		$this->is_trash = isset( $this->list_table_state()->request->data( 'parameters' )['post_status'] ) && 'trash' === $this->list_table_state()->request->data( 'parameters' )['post_status'];
 
 		$this->set_pagination_args(
 			array(
@@ -221,7 +225,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	/**
 	 */
 	public function no_items() {
-		if ( isset( $_REQUEST['post_status'] ) && 'trash' === $_REQUEST['post_status'] ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['post_status'] ) && 'trash' === $this->list_table_state()->request->data( 'parameters' )['post_status'] ) {
 			echo \get_post_type_object( $this->screen->post_type )->labels->not_found_in_trash;
 		} else {
 			echo \get_post_type_object( $this->screen->post_type )->labels->not_found;
@@ -236,7 +240,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return bool Whether the current view is the "All" view.
 	 */
 	protected function is_base_request() {
-		$vars = $_GET;
+		$vars = $this->list_table_state()->request->data( 'query' );
 		unset( $vars['paged'] );
 
 		if ( empty( $vars ) ) {
@@ -290,7 +294,8 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return array
 	 */
 	protected function get_views() {
-		global $locked_post_status, $avail_post_stati;
+		$locked_post_status =& $this->list_table_state()->value( 'locked_post_status' );
+		$avail_post_stati =& $this->list_table_state()->value( 'avail_post_stati' );
 
 		$post_type = $this->screen->post_type;
 
@@ -331,7 +336,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$mine = array(
 				'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( $mine_args, 'edit.php' ) ),
 				'label'   => $mine_inner_html,
-				'current' => isset( $_GET['author'] ) && ( $current_user_id === (int) $_GET['author'] ),
+				'current' => isset( $this->list_table_state()->request->data( 'query' )['author'] ) && ( $current_user_id === (int) $this->list_table_state()->request->data( 'query' )['author'] ),
 			);
 
 			$all_args['all_posts'] = 1;
@@ -351,7 +356,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$status_links['all'] = array(
 			'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( $all_args, 'edit.php' ) ),
 			'label'   => $all_inner_html,
-			'current' => $this->is_base_request() || isset( $_REQUEST['all_posts'] ),
+			'current' => $this->is_base_request() || isset( $this->list_table_state()->request->data( 'parameters' )['all_posts'] ),
 		);
 
 		if ( $mine ) {
@@ -378,7 +383,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$status_links[ $status_name ] = array(
 				'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( $status_args, 'edit.php' ) ),
 				'label'   => $status_label,
-				'current' => isset( $_REQUEST['post_status'] ) && $status_name === $_REQUEST['post_status'],
+				'current' => isset( $this->list_table_state()->request->data( 'parameters' )['post_status'] ) && $status_name === $this->list_table_state()->request->data( 'parameters' )['post_status'],
 			);
 		}
 
@@ -403,7 +408,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 				'sticky' => array(
 					'url'     => WP_Formatting_Functions::esc_url( \add_query_arg( $sticky_args, 'edit.php' ) ),
 					'label'   => $sticky_inner_html,
-					'current' => ! empty( $_REQUEST['show_sticky'] ),
+					'current' => ! empty( $this->list_table_state()->request->data( 'parameters' )['show_sticky'] ),
 				),
 			);
 
@@ -451,7 +456,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @param string $post_type Post type slug.
 	 */
 	protected function categories_dropdown( $post_type ) {
-		global $cat;
+		$cat =& $this->list_table_state()->value( 'cat' );
 
 		/**
 		 * Filters whether to remove the 'Categories' drop-down from the post list table.
@@ -520,7 +525,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			return;
 		}
 
-		$displayed_post_format = $_GET['post_format'] ?? '';
+		$displayed_post_format = $this->list_table_state()->request->data( 'query' )['post_format'] ?? '';
 		?>
 		<label for="filter-by-format" class="screen-reader-text">
 			<?php
@@ -612,7 +617,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return string
 	 */
 	public function current_action() {
-		if ( isset( $_REQUEST['delete_all'] ) || isset( $_REQUEST['delete_all2'] ) ) {
+		if ( isset( $this->list_table_state()->request->data( 'parameters' )['delete_all'] ) || isset( $this->list_table_state()->request->data( 'parameters' )['delete_all2'] ) ) {
 			return 'delete_all';
 		}
 
@@ -631,7 +636,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @phpstan-return non-empty-list<string>
 	 */
 	protected function get_table_classes() {
-		global $mode;
+		$mode =& $this->list_table_state()->value( 'mode' );
 
 		$mode_class = WP_Formatting_Functions::esc_attr( 'table-view-' . $mode );
 
@@ -695,7 +700,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			$posts_columns[ $column_key ] = \get_taxonomy( $taxonomy )->labels->name;
 		}
 
-		$post_status = ! empty( $_REQUEST['post_status'] ) ? $_REQUEST['post_status'] : 'all';
+		$post_status = ! empty( $this->list_table_state()->request->data( 'parameters' )['post_status'] ) ? $this->list_table_state()->request->data( 'parameters' )['post_status'] : 'all';
 
 		if ( \post_type_supports( $post_type, 'comments' )
 			&& ! in_array( $post_status, array( 'pending', 'draft', 'future' ), true )
@@ -758,7 +763,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$post_type = $this->screen->post_type;
 
 		if ( 'page' === $post_type ) {
-			if ( isset( $_GET['orderby'] ) ) {
+			if ( isset( $this->list_table_state()->request->data( 'query' )['orderby'] ) ) {
 				$title_orderby_text = __( 'Table ordered by Title.' );
 			} else {
 				$title_orderby_text = __( 'Table ordered by Hierarchical Menu Order and Title.' );
@@ -795,7 +800,8 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @param int   $level
 	 */
 	public function display_rows( $posts = array(), $level = 0 ) {
-		global $wp_query, $per_page;
+		$wp_query =& $this->list_table_state()->value( 'wp_query' );
+		$per_page =& $this->list_table_state()->value( 'per_page' );
 
 		if ( empty( $posts ) ) {
 			$posts = $wp_query->posts;
@@ -842,7 +848,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @param int   $per_page
 	 */
 	private function _display_rows_hierarchical( $pages, $pagenum = 1, $per_page = 20 ) {
-		global $wpdb;
+		$wpdb =& $this->list_table_state()->value( 'wpdb' );
 
 		$level = 0;
 
@@ -861,7 +867,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		 * It only takes O( N ) to arrange this and it takes O( 1 ) for subsequent lookup operations
 		 * If searching, ignore hierarchy and treat everything as top level
 		 */
-		if ( empty( $_REQUEST['s'] ) ) {
+		if ( empty( $this->list_table_state()->request->data( 'parameters' )['s'] ) ) {
 			$top_level_pages = array();
 			$children_pages  = array();
 
@@ -926,8 +932,8 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$_posts = array_map( 'get_post', $ids );
 		WP_Post_Functions::update_post_author_caches( $_posts );
 
-		if ( ! isset( $GLOBALS['post'] ) ) {
-			$GLOBALS['post'] = reset( $ids );
+		if ( ! $this->list_table_state()->has( 'post' ) ) {
+			$this->list_table_state()->set( 'post', reset( $ids ) );
 		}
 
 		foreach ( $to_display as $page_id => $level ) {
@@ -1021,7 +1027,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @return string The escaped, trimmed excerpt, or an empty string.
 	 */
 	protected function get_no_title_excerpt( $post ) {
-		global $mode;
+		$mode =& $this->list_table_state()->value( 'mode' );
 
 		if ( 'excerpt' === $mode
 			|| '' !== WP_Post_Template_Functions::get_the_title( $post )
@@ -1144,7 +1150,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @param WP_Post $post The current WP_Post object.
 	 */
 	public function column_title( $post ) {
-		global $mode;
+		$mode =& $this->list_table_state()->value( 'mode' );
 
 		if ( $this->hierarchical_display ) {
 			if ( 0 === $this->current_level && (int) $post->post_parent > 0 ) {
@@ -1284,7 +1290,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @param WP_Post $post The current WP_Post object.
 	 */
 	public function column_date( $post ) {
-		global $mode;
+		$mode =& $this->list_table_state()->value( 'mode' );
 
 		if ( '0000-00-00 00:00:00' === $post->post_date ) {
 			$t_time    = __( 'Unpublished' );
@@ -1515,7 +1521,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 		$post                = \get_post( $post );
 		$this->current_level = $level;
 
-		$GLOBALS['post'] = $post;
+		$this->list_table_state()->set( 'post', $post );
 		\setup_postdata( $post );
 
 		$classes = 'iedit author-' . ( WP_User_Functions::get_current_user_id() === (int) $post->post_author ? 'self' : 'other' );
@@ -1537,7 +1543,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			<?php $this->single_row_columns( $post ); ?>
 		</tr>
 		<?php
-		$GLOBALS['post'] = $global_post;
+		$this->list_table_state()->set( 'post', $global_post );
 	}
 
 	/**
@@ -1711,7 +1717,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 	 * @global string $mode List table view mode.
 	 */
 	public function inline_edit() {
-		global $mode;
+		$mode =& $this->list_table_state()->value( 'mode' );
 
 		$screen = $this->screen;
 
