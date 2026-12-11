@@ -5288,7 +5288,7 @@ class WP_Post_Functions {
 			return new WP_Error( 'post_type_length_invalid', __( 'Post type names must be between 1 and 20 characters in length.' ) );
 		}
 
-		$post_type_object = new WP_Post_Type( $post_type, $args );
+		$post_type_object = new WP_Post_Type( $post_type, $args, _wp_compose_instance_dependencies( array( '_wp_post_type_features', 'wp', 'wp_rewrite' ) ) );
 		$post_type_object->add_supports();
 		$post_type_object->add_rewrite_rules();
 		$post_type_object->register_meta_boxes();

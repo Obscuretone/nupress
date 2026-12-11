@@ -16,6 +16,13 @@
  */
 #[AllowDynamicProperties]
 final class WP_Post_Type {
+	/** @var array<string, callable>|null The configured dependencies. */
+	private $wp_instance_dependencies;
+
+	private function wp_instance_dependencies(): array {
+		return $this->wp_instance_dependencies ??= _wp_compose_instance_dependencies( array( '_wp_post_type_features', 'wp', 'wp_rewrite' ) );
+	}
+
 	/**
 	 * Post type key.
 	 *
@@ -498,7 +505,9 @@ final class WP_Post_Type {
 	 *                                See register_post_type() for information on accepted arguments.
 	 *                                Default empty array.
 	 */
-	public function __construct( $post_type, $args = array() ) {
+	public function __construct( $post_type, $args = array(), ?array $instance_dependencies = null ) {
+		$this->wp_instance_dependencies = $instance_dependencies;
+
 		$this->name = $post_type;
 
 		$this->set_props( $args );
@@ -727,7 +736,8 @@ final class WP_Post_Type {
 	 * @global WP         $wp         Current WordPress environment instance.
 	 */
 	public function add_rewrite_rules() {
-		global $wp_rewrite, $wp;
+		$wp_rewrite =& ( $this->wp_instance_dependencies()['wp_rewrite'] )( 'wp_rewrite' );
+		$wp =& ( $this->wp_instance_dependencies()['wp'] )( 'wp' );
 
 		if ( false !== $this->query_var && $wp && WP_Post_Functions::is_post_type_viewable( $this ) ) {
 			$wp->add_query_var( $this->query_var );
@@ -804,7 +814,7 @@ final class WP_Post_Type {
 	 * @global array $_wp_post_type_features Post type features.
 	 */
 	public function remove_supports() {
-		global $_wp_post_type_features;
+		$_wp_post_type_features =& ( $this->wp_instance_dependencies()['_wp_post_type_features'] )( '_wp_post_type_features' );
 
 		unset( $_wp_post_type_features[ $this->name ] );
 	}
@@ -820,7 +830,8 @@ final class WP_Post_Type {
 	 * @global WP         $wp         Current WordPress environment instance.
 	 */
 	public function remove_rewrite_rules() {
-		global $wp, $wp_rewrite;
+		$wp =& ( $this->wp_instance_dependencies()['wp'] )( 'wp' );
+		$wp_rewrite =& ( $this->wp_instance_dependencies()['wp_rewrite'] )( 'wp_rewrite' );
 
 		// Remove query var.
 		if ( false !== $this->query_var ) {
